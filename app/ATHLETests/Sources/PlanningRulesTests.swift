@@ -60,7 +60,10 @@ final class PlanningRulesTests: XCTestCase {
         XCTAssertEqual(PlanningRules.evaluate(context { $0.daysTrainedInARow = 5 }).decision, .planAsReviewed)
         var competition = context { $0.daysTrainedInARow = 6 }
         competition.competitionToday = true
-        XCTAssertNotEqual(PlanningRules.evaluate(competition).decision, .noExtraTraining, "a game day is the athlete's own schedule")
+        // A game day is the athlete's own schedule: the streak rule stays out of it (the game-day rule decides).
+        let gameDay = PlanningRules.evaluate(competition)
+        XCTAssertFalse(gameDay.reasonCodes.contains("NO_REST_DAY_THIS_WEEK"), "the streak rule doesn't fire on a game day")
+        XCTAssertTrue(gameDay.reasonCodes.contains("COMPETITION_TODAY"))
     }
 
     func testMissingDataIsUnknownNotRest() {
