@@ -1,10 +1,18 @@
 import XCTest
+#if canImport(Engine)
+@testable import Engine
+#endif
 
 /// Pain in an area takes everything that loads it out of today's workout.
+///
+/// Fixtures that are meant to stay safe carry a movement profile: since 2026-12-13 (owner, Phase 2.2a:
+/// "unknown is never safe") an item without one counts as loading every placed painful area — the
+/// packs give every real exercise its profile. The assertions are unchanged.
 final class PainFilterTests: XCTestCase {
     private func item(_ slug: String, muscles: [String: Double], quality: String = "lower-body-strength",
-                      dose: Dose = Dose(kind: "reps", sets: 3, reps: 8)) -> CatalogueItem {
-        CatalogueItem(
+                      dose: Dose = Dose(kind: "reps", sets: 3, reps: 8), pattern: String? = nil,
+                      regions: [String] = ["lower"]) -> CatalogueItem {
+        var made = CatalogueItem(
             slug: slug, name: slug, kind: "exercise", qualities: [quality: 1.0], muscles: muscles,
             equipment: [], surface: "anywhere", minAge: 13, supervisionLevel: "SELF",
             setup: [], execution: [], cues: [], mistakes: [], progressions: [], regressions: [], substitutes: [],
@@ -13,6 +21,11 @@ final class PainFilterTests: XCTestCase {
             constraintAxes: nil, equipmentChain: nil, unilateralPosePattern: nil, unilateralStabilityQuality: nil,
             itemSportSlug: nil
         )
+        if let pattern {
+            made.profile = ExerciseProfile(pattern: pattern, role: "primary", regions: regions, fatigue: 2, impact: 0,
+                                           technique: 1, legLoad: regions.contains("lower") ? 2 : 0, group: pattern)
+        }
+        return made
     }
 
     private func planned(_ slug: String, _ order: Int, quality: String = "lower-body-strength") -> GeneratedPlannedItem {
@@ -22,13 +35,17 @@ final class PainFilterTests: XCTestCase {
     func testLegPainTakesOutLegWorkAndJumpsButKeepsTheRest() {
         let squat = item("squat", muscles: ["vastus-lateralis": 0.8, "gluteus-maximus": 0.6])
         let hop = item("pogo", muscles: [:], quality: "reactive-strength", dose: Dose(kind: plyometricDoseKind, sets: 2, contacts: 10))
-        let press = item("push-up", muscles: ["pectoralis-major": 0.8, "triceps-brachii": 0.5], quality: "upper-body-push")
-        let plank = item("side-plank", muscles: ["obliques-external": 0.8], quality: "trunk-anti-rotation")
+        let press = item("push-up", muscles: ["pectoralis-major": 0.8, "triceps-brachii": 0.5], quality: "upper-body-push",
+                         pattern: "push", regions: ["upper"])
+        let plank = item("side-plank", muscles: ["obliques-external": 0.8], quality: "trunk-anti-rotation",
+                         pattern: "anti-rotation", regions: ["trunk"])
         XCTAssertTrue(PainFilter.loads(squat, areas: [.leg]))
         XCTAssertTrue(PainFilter.loads(hop, areas: [.knee]), "no jumping on a sore knee")
         XCTAssertFalse(PainFilter.loads(press, areas: [.leg]))
         XCTAssertTrue(PainFilter.loads(press, areas: [.shoulder]))
         XCTAssertFalse(PainFilter.loads(squat, areas: []))
+        XCTAssertTrue(PainFilter.loads(item("unknown", muscles: [:], quality: "upper-body-push"), areas: [.leg]),
+                      "an item without a profile is never taken as safe")
 
         let catalogue = Catalogue(itemsBySlug: Dictionary(uniqueKeysWithValues: [squat, hop, press, plank].map { ($0.slug, $0) }))
         let session = GeneratedSession(date: .now, title: "Strength", focusQualities: [], estimatedMinutes: 30,
@@ -44,7 +61,7 @@ final class PainFilterTests: XCTestCase {
     func testASwapOnlyCountsWhenItLeavesTheAreaAlone() {
         let squat = item("squat", muscles: ["vastus-lateralis": 0.8])
         let lunge = item("lunge", muscles: ["vastus-medialis": 0.7])
-        let bridge = item("hip-thrust", muscles: ["gluteus-maximus": 0.9])
+        let bridge = item("hip-thrust", muscles: ["gluteus-maximus": 0.9], pattern: "hinge")
         let catalogue = Catalogue(itemsBySlug: Dictionary(uniqueKeysWithValues: [squat, lunge, bridge].map { ($0.slug, $0) }))
         let session = GeneratedSession(date: .now, title: "S", focusQualities: [], estimatedMinutes: 10, items: [planned("squat", 0)])
         let badSwap = PainFilter.apply(to: session, areas: [.knee], catalogue: catalogue) { item, _ in
@@ -59,7 +76,7 @@ final class PainFilterTests: XCTestCase {
 
     func testThePlanGeneratorLeavesSoreAreasOutToo() {
         let squat = item("squat", muscles: ["vastus-lateralis": 0.8])
-        let bridge = item("hip-thrust", muscles: ["gluteus-maximus": 0.9])
+        let bridge = item("hip-thrust", muscles: ["gluteus-maximus": 0.9], pattern: "hinge")
         let catalogue = Catalogue(itemsBySlug: [squat.slug: squat, bridge.slug: bridge])
         let day = Date(timeIntervalSince1970: 1_790_000_000)
         let input = PlanGeneratorInput(sportProfile: ["lower-body-strength": 1], seasonStart: day.addingTimeInterval(200 * 86_400),
@@ -75,7 +92,7 @@ final class PainFilterTests: XCTestCase {
         let bench = item("bench", muscles: ["pectoralis-major": 0.8], quality: "upper-body-push")
         let crunch = item("dead-bug", muscles: ["rectus-abdominis": 0.8], quality: "trunk-anti-rotation")
         let curl = item("curl", muscles: ["biceps-brachii": 0.9], quality: "upper-body-pull")
-        let squat = item("squat", muscles: ["vastus-lateralis": 0.8])
+        let squat = item("squat", muscles: ["vastus-lateralis": 0.8], pattern: "squat")
         XCTAssertTrue(PainFilter.loads(row, areas: [.back]), "upper back counts as back")
         XCTAssertTrue(PainFilter.loads(bench, areas: [.chest]))
         XCTAssertTrue(PainFilter.loads(crunch, areas: [.core]))
