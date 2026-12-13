@@ -246,6 +246,18 @@ final class WeeklyProgrammingTests: XCTestCase {
         XCTAssertLessThan(practice.union(days).count, 7, "the week keeps a day off")
     }
 
+    /// A gymnast-like week (practice Mon–Fri, hard Mon, Wed, Fri): gym days go after the easier practices.
+    func testGymDaysPreferTheEasierPractices() {
+        let practice: Set<Int> = [0, 1, 2, 3, 4]
+        let hard: Set<Int> = [0, 2, 4]
+        let placed = WeekPlacement.align(week(sessions: 3), isPracticeDay: { practice.contains(self.weekday($0)) },
+                                         preferredDays: [], gameDays: [],
+                                         isHardPracticeDay: { hard.contains(self.weekday($0)) }, calendar: calendar)!
+        let days = placed.sessions.map { weekday($0.date) }
+        XCTAssertEqual(days.count, 3)
+        XCTAssertTrue(hard.isDisjoint(with: days), "no gym day after a hard practice while an easier one is free")
+    }
+
     /// Hockey-like week: practice Mon, Tue, Thu, games Wed, Fri, Sat. The Sunday session
     /// could only be a seventh day, and no practice day can take it: it is removed with
     /// its reason, and nothing is added anywhere else in its place.

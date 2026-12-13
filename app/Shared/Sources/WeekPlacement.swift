@@ -52,7 +52,11 @@ public enum WeekPlacement {
         let count = min(week.sessions.count, pool.count)
         // Cancelled practices first, then the best kind of day, spread out within it.
         var chosen = Array(pool.filter { preferred.contains(calendar.startOfDay(for: $0)) }.prefix(count))
-        for tier in [freeAway, practiceAway, freeNext] where chosen.count < count {
+        // Within practice days, a hard practice comes last: the session after it would be the
+        // day's second hard thing (practice intensity is part of the day's content).
+        let practiceEasy = practiceAway.filter { !isHardPracticeDay($0) }
+        let practiceHard = practiceAway.filter(isHardPracticeDay)
+        for tier in [freeAway, practiceEasy, practiceHard, freeNext] where chosen.count < count {
             let left = tier.filter { !chosen.contains($0) }
             let need = min(count - chosen.count, left.count)
             guard need > 0 else { continue }
