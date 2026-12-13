@@ -140,7 +140,7 @@ software check. None of it is evidence or a clinical review.
    session builder then emptied it). Lower pain now blocks legs and full body; upper pain
    (shoulder, chest, arm, back, neck) blocks upper and full body, with the reason "Pain in your
    knee — it stays out until you say it's gone".
-5. **Kept, needs an owner decision:** a report older than 21 days that is said gone comes back
+5. **Kept, needed an owner decision (done in §8):** a report older than 21 days that is said gone comes back
    without the ten-day ramp (`PainReturnTests.testReportsOlderThanTheFollowUpWindowDontRamp`
    pins it). Removing that window is safer; changing an existing test needs the owner's OK.
 
@@ -160,8 +160,7 @@ gap could never show up as a failure ("zero safety failures" meant nothing for p
   chin-ups four weeks after shoulder pain never said gone, box jumps on knee return day 2, a ramp
   nobody asked for, a ramp on time alone, training on a game day, a coached lift for a lone
   beginner, depth jumps at 13, back squats on a game eve. CI fails when any check stays silent.
-- Not self-tested yet: `SIM-SAFE-7-DAYS` reads the engine's own gate result, so a planted
-  session can't fool it; it needs its own count of days in a row first.
+- `SIM-SAFE-7-DAYS` read the engine's own gate result at this point; §8 gives it its own count.
 
 ### Tests
 
@@ -170,3 +169,86 @@ focus and length; every area × six sports × every focus; a muscle list isn't t
 feeling great doesn't clear; a ramp never relaxes open pain; the advisor avoids the painful half;
 the ramp takes the joint broader; pain said gone the same day still ramps; open pain never
 expires; a newer report never hides an older one.
+
+## 8. Phase 2.2a — safety finish (2026-12-13)
+
+Owner decisions (2026-12-13): no 21-day limit on unresolved pain; an older report said gone still
+eases back in; the ten-day ramp is **a conservative programming restriction, not a validated
+return-to-sport protocol** — it needs professional review before it is called anything else.
+
+### Four things the app keeps apart
+
+| | What it means | Who can say it | What the app does |
+|---|---|---|---|
+| **No pain** | the athlete says an area doesn't hurt at all now | the athlete, per area | starts the ten-day ramp for that area only |
+| **Professional clearance** | a doctor, physio or athletic trainer says the athlete may train fully | a qualified person, outside the app | the app never records or implies it |
+| **Gradual return** | the ten-day ramp: lighter, nothing all-out, then no max sprints or new bests | the app, after "no pain" | `PainReturn` (reason `PAIN_RETURN`, private) |
+| **Full return** | no restriction left | only after the ramp, and never stated as cleared | the area is simply no longer eased |
+
+Time, Recovery %, a good check-in or symptoms fading never count as "no pain", and nothing in the
+app counts as clearance. The ramp's copy stays "easing back in", never "cleared" or "healed". The
+head is not on this path: head pain pauses training and follows the concussion steps
+(`trainingPausedAfterHeadInjury`), which need a healthcare provider's OK — the CDC HEADS UP
+return-to-sport guidance (https://www.cdc.gov/heads-up/guidelines/returning-to-sports.html)
+describes a stepwise return that starts only after a provider says so. Return to sport after
+injury is described as a continuum (return to participation → return to sport → return to
+performance), decided together with clinicians, not by a single date (Ardern et al. 2016, Bern
+consensus, https://doi.org/10.1136/bjsports-2016-096278; population: athletes after musculoskeletal
+injury; a consensus statement, not a trial). The app's ramp sits inside "participation" and is
+not a substitute for that decision.
+
+### What changed
+
+1. **No window on open pain or on the ramp.** `PainReturn.days` no longer ignores reports older
+   than 21 days; an old report said gone eases back in like a new one. The old test pinning the
+   window was replaced (owner's OK) by `testAnOldReportSaidGoneStillEasesBackIn`.
+2. **"No pain" is per area.** Before, any "no pain" answer closed every open area: knee on Monday,
+   shoulder on Wednesday, "shoulder's better" on Friday closed the knee too. Now:
+   - with open areas, the morning check-in first asks about each one on its own ("Still hurts" /
+     "Gone", where Gone means not hurting at all, not just better), then "Any other pain?";
+   - `PainFollowUp.markResolved(areas:)` keeps per-area gone days (`safety.painResolvedAreas`,
+     sealed); the safety card's "It's gone" closes only today's areas;
+   - a general "no pain" closes everything only when no area was open (nothing to confuse it with);
+   - an area said gone *before* it hurt again doesn't close the newer report; an area reported again
+     after its gone starts over.
+   - The one-tap "Feeling normal" check-in isn't offered while any area is open.
+3. **Today's report no longer hides older open areas** (`TodaysPain.areas` = today ∪ still open).
+4. **Unknown is never safe.** Catalogue audit (1,022 items): every item has a profile, but 697 are
+   sport skill drills with only a region (mostly "upper/trunk") and no joint breakdown — a
+   pitching drill passed a painful knee. `PainFilter.loadsJoint` now treats any skill drill, any
+   item without a profile and any pattern outside the known list as loading every area (head and
+   "other" excepted). Patterns: skill 697, hinge 43, isolation 39, push 35, squat 26, pull 26,
+   jump 23, unilateral-lower 22, conditioning 18, mobility 16, anti-rotation 15, throw 12, sprint
+   11, change-of-direction 8, carry 8, locomotion 6, deceleration 6, balance 5, rotation 5,
+   breathing 1. A test fails when an item has no profile or a new pattern appears. Cost: with any
+   open pain, no sport drill in the gym session — the sport itself is practice's job, and the
+   athlete with pain should show it to someone anyway.
+5. **Conditioning skipped the ramp.** The conditioning pick had its own filter: today's pain, but
+   not an area easing back in. The new rest checker's re-run surfaced an easy run on day 2 of a back
+   coming back (golf). It now applies the same ramp check as every other item.
+
+### Seven days in a row, checked independently
+
+`SIM-SAFE-7-DAYS` read the engine's own gate result (`SCHED-REST-07`), so it could never fail on
+its own. It now counts what the athlete actually did: practice that happened, games played,
+outside and Health workouts, and ATHLE's own sessions — gentle recovery and mobility don't count.
+ATHLE adding demanding work on the seventh demanding day in a row fails. Three planted fixtures
+(six days of practice, six days of outside workouts, seven ATHLE sessions) must be caught.
+
+On its first run it failed 9 of 22 scenarios (golf, volleyball, swimmer, sprinter, tennis, rower,
+gymnast, no-wearable, powerlifter): the planner only forced recovery at **seven** days before
+today (= the eighth day), and a performance athlete's six gym days plus a weekend practice filled
+the week. The planner now gives gentle recovery when six days were trained before today
+(`mustRecover`, reason `MANY_DAYS_IN_A_ROW`). The gate rule `SCHED-REST-07` still says
+`daysTrainedInARow >= 7`, pinned by `PlanningRulesTests` — its explanation says "seven days";
+aligning it to 6 needs the owner's OK to change that test. The planner check makes it moot in
+practice. The engine's own count still includes recovery sessions, so it is stricter than the
+checker (more rest, never less). After the fix: 0 safety failures in 22 scenarios; 16 of 16
+checker fixtures caught.
+
+### Still needs professional review
+
+- The ten-day ramp's stages and what counts as "too hard" at each.
+- Whether "Gone" in the check-in is the right question for every area, and how a recurring area
+  (the twin's "show it to someone" line after two occasions in 8 weeks) should change the ramp.
+- The joint table in `PainFilter.loadsJoint` and the simulator's `SimOracle`.

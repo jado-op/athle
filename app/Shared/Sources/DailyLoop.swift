@@ -97,16 +97,16 @@ public enum PainStore {
         defaults.data(forKey: clearedKey).flatMap { try? JSONDecoder().decode([PainReport].self, from: $0) } ?? []
     }
 
-    /// The athlete says today's pain is gone: today no longer holds the area out, the area comes back over the
-    /// ten-day ramp from today (day 1), and any earlier open report counts as gone too — the same as "no pain" in
-    /// a check-in. Never from time, readiness or a good feeling: only this answer.
+    /// The athlete says today's pain is gone: today no longer holds those areas out and they come back over the
+    /// ten-day ramp from today (day 1). Only today's areas: pain from an earlier day stays open until the athlete
+    /// says that area is gone too (a better shoulder never closes the knee). Never from time, readiness or a good
+    /// feeling: only this answer.
     public static func clearToday(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
-        if let today = report(on: date, calendar: calendar, defaults) {
-            let kept = (cleared(defaults).filter { $0.day != today.day } + [today]).sorted { $0.day < $1.day }.suffix(60)
-            defaults.set(try? JSONEncoder().encode(Array(kept)), forKey: clearedKey)
-            set(nil, on: date, calendar: calendar, defaults)
-        }
-        PainFollowUp.markResolved(on: date, calendar: calendar, defaults)
+        guard let today = report(on: date, calendar: calendar, defaults) else { return }
+        let kept = (cleared(defaults).filter { $0.day != today.day } + [today]).sorted { $0.day < $1.day }.suffix(60)
+        defaults.set(try? JSONEncoder().encode(Array(kept)), forKey: clearedKey)
+        set(nil, on: date, calendar: calendar, defaults)
+        PainFollowUp.markResolved(areas: Set(today.areas), on: date, calendar: calendar, defaults)
     }
 }
 
@@ -123,19 +123,44 @@ public enum PainFollowUp {
     /// report never hides a knee said with it or before it). Every report after the athlete's last
     /// "no pain" stays open, joined into one (every area, the higher level, the newest day) — however
     /// long ago it was: time is never clearance, and a newer report never hides an older one.
-    public static func pending(reports: [PainReport], resolvedDays: [String], today: Date, calendar: Calendar = .current) -> PainReport? {
-        PainReturn.stillOpen(reports: reports, resolvedDays: resolvedDays, today: today, calendar: calendar)
+    public static func pending(reports: [PainReport], resolvedDays: [String], today: Date, calendar: Calendar = .current,
+                               resolvedAreas: [PainReturn.Report] = []) -> PainReport? {
+        PainReturn.stillOpen(reports: reports, resolvedDays: resolvedDays, today: today, calendar: calendar, resolvedAreas: resolvedAreas)
+    }
+
+    /// The open pain from the stores (before today), every area said gone on its own counted.
+    public static func pending(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> PainReport? {
+        pending(reports: PainStore.all(defaults), resolvedDays: resolvedDays(defaults), today: date, calendar: calendar,
+                resolvedAreas: resolvedAreas(defaults))
     }
 
     public static func resolvedDays(_ defaults: UserDefaults = .standard) -> [String] {
         defaults.stringArray(forKey: resolvedKey) ?? []
     }
 
-    /// The athlete said the pain is gone (no pain in today's check-in).
+    static let resolvedAreasKey = "safety.painResolvedAreas"
+
+    /// Areas the athlete said are gone, one by one, with the day.
+    public static func resolvedAreas(_ defaults: UserDefaults = .standard) -> [PainReturn.Report] {
+        defaults.data(forKey: resolvedAreasKey).flatMap { try? JSONDecoder().decode([PainReturn.Report].self, from: $0) } ?? []
+    }
+
+    /// "No pain" in today's check-in with nothing open from before: every area is gone. With open pain the
+    /// check-in asks about each open area on its own and calls `markResolved(areas:)` instead.
     public static func markResolved(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
         let day = DayKey.of(date, calendar: calendar)
         let days = (resolvedDays(defaults).filter { $0 != day } + [day]).sorted().suffix(30)
         defaults.set(Array(days), forKey: resolvedKey)
+    }
+
+    /// These areas are gone (said one by one); every other open area stays open.
+    public static func markResolved(areas: Set<PainArea>, on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
+        guard !areas.isEmpty else { return }
+        let day = DayKey.of(date, calendar: calendar)
+        var all = resolvedAreas(defaults)
+        if let index = all.firstIndex(where: { $0.day == day }) { all[index].areas.formUnion(areas) } else { all.append(.init(day: day, areas: areas)) }
+        // Kept as long as the reports (60): an old "gone" must keep closing its old report.
+        defaults.set(try? JSONEncoder().encode(Array(all.sorted { $0.day < $1.day }.suffix(60))), forKey: resolvedAreasKey)
     }
 
     /// Areas easing back in on `date` after the athlete said their pain is gone
@@ -143,7 +168,8 @@ public enum PainFollowUp {
     public static func returning(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> [PainArea: Int] {
         PainReturn.days(reports: PainStore.all(defaults).map { PainReturn.Report(day: $0.day, areas: Set($0.areas)) },
                         resolvedDays: resolvedDays(defaults), today: date, calendar: calendar,
-                        clearedSameDay: PainStore.cleared(defaults).map { PainReturn.Report(day: $0.day, areas: Set($0.areas)) })
+                        clearedSameDay: PainStore.cleared(defaults).map { PainReturn.Report(day: $0.day, areas: Set($0.areas)) },
+                        resolvedAreas: resolvedAreas(defaults))
     }
 
     public static func reason(_ report: PainReport) -> String {

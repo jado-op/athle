@@ -80,11 +80,24 @@ public enum PainFilter {
     static let lowerPatterns: Set<String> = ["squat", "hinge", "unilateral-lower", "jump", "sprint", "deceleration",
                                              "change-of-direction", "locomotion", "balance"]
 
+    /// Every movement pattern the joint rules below know (the packs' `profile.pattern`). A pattern outside this
+    /// list is unknown, and unknown is never read as safe.
+    static let knownPatterns: Set<String> = ["skill", "sprint", "locomotion", "change-of-direction", "jump", "deceleration",
+                                             "throw", "hinge", "squat", "unilateral-lower", "push", "pull", "isolation",
+                                             "anti-rotation", "carry", "conditioning", "balance", "mobility", "rotation", "breathing"]
+
     /// Whether the movement loads the joint of this area beyond what its muscles say.
-    /// Items without a profile (older packs, tests) fall back to the muscle rule alone.
+    ///
+    /// Unknown joint involvement is never taken as evidence that an item is safe (owner, 2026-12-13): an item
+    /// without a profile, with a pattern the rules don't know, or a sport skill drill (697 drills whose profile
+    /// says "skill" — practice of the sport itself, standing, running, throwing or swinging, with no joint
+    /// breakdown) counts as loading every placed painful area. While pain is open, sport practice is the athlete's
+    /// "stop and get checked", not a drill in the gym.
     static func loadsJoint(_ item: CatalogueItem, area: PainArea) -> Bool {
-        guard let profile = item.profile else { return false }
+        if area == .head || area == .other { return false }
+        guard let profile = item.profile else { return true }
         let pattern = profile.pattern
+        if pattern == "skill" || profile.role == "skill" || !knownPatterns.contains(pattern) { return true }
         let words = "\(item.slug) \(item.startPose) \(item.endPose)"
         let restsOnArms = onArms.contains { words.contains($0) }
         let held = !heldLoad.isDisjoint(with: item.equipment)
@@ -158,9 +171,8 @@ enum TodaysPain {
     /// Today's pain, else the open follow-up (pain said last night or on an
     /// earlier day, not yet said gone): its areas stay out of the workout.
     static func areas(now: Date = .now) -> Set<PainArea> {
-        if let today = PainStore.report(on: now) { return Set(today.areas) }
-        let open = PainFollowUp.pending(reports: PainStore.all(), resolvedDays: PainFollowUp.resolvedDays(), today: now)
-        return Set(open?.areas ?? [])
+        // Both: today's pain never hides a knee still open from Monday.
+        Set(PainStore.report(on: now)?.areas ?? []).union(PainFollowUp.pending(on: now)?.areas ?? [])
     }
 
     static func apply(_ session: GeneratedSession, athlete: Athlete, catalogue: Catalogue) -> GeneratedSession {

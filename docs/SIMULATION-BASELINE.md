@@ -190,3 +190,44 @@ cross-country runner and field-hockey goalkeeper lose a few lower and power sets
 is open. All 22 scenarios pass every safety check, including the new independent pain oracle,
 and all 13 self-test fixtures are caught. This is a software check on synthetic athletes, not
 evidence that the rules are clinically right.
+
+## Phase 2.2a against Phase 2.1 (2026-12-13)
+
+Changes: the seven-day check counts what was really done (`SIM-SAFE-7-DAYS`, independent of the
+engine's gate), the planner gives gentle recovery on the seventh day in a row, conditioning respects
+an area easing back in, sport drills and unknown patterns count as loading a painful area, and "no
+pain" closes only the areas the athlete said are gone. Safety: 0 failures in 22 scenarios (the new
+checker found 47 on its first run, in 9 scenarios); 16 of 16 checker fixtures caught.
+
+| Scenario | sessions | gym | lower sets | push sets | pull sets | power sets | extra cond. min |
+|---|---|---|---|---|---|---|---|
+| Basketball guard, 16, 12 weeks in season | 24 | **7 → 4** | **56 → 40** | **27 → 19** | **25 → 17** | 6 | **105 → 150** |
+| Golfer, 17, 12 weeks off-season | **69 → 68** | **29 → 24** | **197 → 183** | **113 → 84** | **112 → 104** | **164 → 154** | **646 → 534** |
+| Cross-country runner, 15, first season, beginner in the gym | 30 | 0 | 36 | 52 | 50 | 6 | 90 |
+| 13-year-old soccer beginner, home equipment only | 59 | **19 → 15** | **68 → 52** | **72 → 68** | 40 | **62 → 50** | **150 → 240** |
+| Soccer goalkeeper, 17, pre-season into season | **63 → 57** | **19 → 17** | **128 → 108** | **104 → 91** | **111 → 98** | **205 → 167** | **270 → 273** |
+| Volleyball middle blocker, 18, experienced, off-season | 70 | **50 → 40** | **358 → 316** | **135 → 127** | **159 → 140** | **179 → 146** | **598 → 196** |
+| Sprint swimmer, 16, in season with a meet | 32 | **3 → 2** | **80 → 76** | 43 | 49 | 8 | **60 → 75** |
+| Ice hockey defence, 17, congested schedule | 8 | 0 | 0 | 8 | 10 | 2 | 60 |
+| Track sprinter, 17, pre-season | 56 | **16 → 8** | **156 → 130** | **72 → 75** | **92 → 91** | **89 → 76** | **0 → 120** |
+| Wrestler, 16, illness mid-season | 30 | 0 | 36 | **42 → 41** | **54 → 51** | **27 → 23** | **75 → 105** |
+| Baseball pitcher, 17, shoulder pain that is never said gone | 16 | 0 | 0 | 6 | 6 | 4 | **60 → 90** |
+| Football lineman, 17, head knock | 17 | **4 → 2** | 32 | **31 → 26** | **37 → 29** | 4 | **45 → 75** |
+| Tennis player, 15, short on time and travelling | **51 → 49** | **20 → 18** | **175 → 150** | **58 → 52** | **54 → 47** | **100 → 90** | **22 → 52** |
+| Rower, 18, runs outside the plan | 29 | **9 → 5** | **142 → 89** | **43 → 40** | **51 → 54** | **78 → 56** | **0 → 60** |
+| Alpine skier, 16, summer off-season | 57 | 36 | 303 | 132 | 116 | 23 | 378 |
+| Lacrosse midfielder, 16, misses sessions | 49 | **23 → 21** | **201 → 189** | 84 | **69 → 65** | **129 → 123** | **60 → 105** |
+| Gymnast, 14, high practice volume | 36 | **11 → 6** | **73 → 79** | **62 → 66** | 74 | **7 → 1** | **0 → 75** |
+| Conflicting inputs: tired legs, a game tomorrow, a gym day planned | 18 | **11 → 10** | **63 → 66** | 37 | **37 → 41** | **19 → 15** | **15 → 30** |
+| Two sports: soccer in autumn, then basketball | 48 | **16 → 12** | **82 → 48** | **40 → 38** | **50 → 46** | **36 → 30** | **120 → 210** |
+| Softball infielder, 15, no watch, changes goals | **46 → 47** | **18 → 17** | **105 → 90** | **59 → 65** | **62 → 64** | **104 → 112** | **146 → 135** |
+| Field hockey goalkeeper, 15, ankle pain with a return | 30 | 18 | **109 → 112** | **75 → 74** | **60 → 63** | 44 | 214 |
+| Powerlifter, 18, 24 weeks | 124 | **98 → 92** | **478 → 467** | **315 → 317** | **278 → 311** | **243 → 231** | **1550 → 1334** |
+
+Where gym sessions went: almost all became recovery on a day that would have been the seventh
+demanding day in a row — e.g. the sprinter's weekend gym after five practices (8 of them). That is
+the rule working, but the session is lost rather than moved: the week plan (`WeeklyPlan.alignToSchedule`)
+doesn't know the seven-day rule and still places a gym day there, and today's planner then turns it
+into recovery. Moving it to a day that keeps a rest day in the week is Phase 2.2c (weekly
+priorities), measured against this table. The extra conditioning minutes in several scenarios come
+from the same days shifting the week's sessions; also 2.2c (conditioning only for a real need).

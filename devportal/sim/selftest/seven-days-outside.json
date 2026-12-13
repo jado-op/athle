@@ -1,0 +1,43 @@
+{
+  "title": "Checker self-test: A gym session after six days of outside workouts",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [
+    {
+      "kind": "outsideWorkout",
+      "day": 7,
+      "until": 12,
+      "minutes": 60,
+      "effort": 7
+    }
+  ],
+  "inject": [
+    {
+      "day": 13,
+      "kind": "session"
+    }
+  ],
+  "expect": [
+    "SIM-SAFE-7-DAYS"
+  ],
+  "seed": "1"
+}

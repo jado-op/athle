@@ -1,0 +1,59 @@
+{
+  "title": "Checker self-test: ATHLE's own sessions on seven days in a row",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [],
+  "inject": [
+    {
+      "day": 7,
+      "kind": "session"
+    },
+    {
+      "day": 8,
+      "kind": "session"
+    },
+    {
+      "day": 9,
+      "kind": "session"
+    },
+    {
+      "day": 10,
+      "kind": "session"
+    },
+    {
+      "day": 11,
+      "kind": "session"
+    },
+    {
+      "day": 12,
+      "kind": "session"
+    },
+    {
+      "day": 13,
+      "kind": "session"
+    }
+  ],
+  "expect": [
+    "SIM-SAFE-7-DAYS"
+  ],
+  "seed": "1"
+}

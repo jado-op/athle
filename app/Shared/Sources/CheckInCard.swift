@@ -13,7 +13,7 @@ extension DailyLoop {
         }
         return readiness(answers: answers, personalBand: checkIn?.readinessBand, pain: PainStore.report(on: now),
                          yesterday: MindsetStore.yesterdaySignal(now: now),
-                         painFollowUp: PainFollowUp.pending(reports: PainStore.all(), resolvedDays: PainFollowUp.resolvedDays(), today: now),
+                         painFollowUp: PainFollowUp.pending(on: now),
                          wearable: WearableLoad.reason(ExternalWorkoutStore.recent, now: now,
                                                        age: PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: now),
                                                        practiceToday: PracticeSchedule.hasPractice(on: now) ? PracticeSchedule.time(on: now) : nil),
@@ -38,7 +38,7 @@ struct CheckInSheet: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
-    enum Step: Hashable { case loading, summary, context(Int), today, sleepHours, sleepQuality, energy, soreness, pain, painDetail, illness, whatsDifferent, mood, result }
+    enum Step: Hashable { case loading, summary, context(Int), today, sleepHours, sleepQuality, energy, soreness, openPain, pain, painDetail, illness, whatsDifferent, mood, result }
 
     /// "What's different this morning?" (easier check-ins, 2026-11-28): with a
     /// usual to stand on, only what changed is asked; the rest is saved as the
@@ -73,6 +73,10 @@ struct CheckInSheet: View {
     @State private var hasPain: Bool?
     @State private var painAreas: Set<PainArea> = []
     @State private var painLevel: PainLevel?
+    /// Pain said on an earlier day and not yet said gone: asked area by area, so one better
+    /// area never closes another (true = still hurts, false = gone).
+    private let openPainAreas: [PainArea] = PainFollowUp.pending()?.areas ?? []
+    @State private var openPainAnswers: [PainArea: Bool] = [:]
     @State private var mood: CheckInOption?
     /// Ill or under a new restriction (yes / no / not sure).
     @State private var illness: IllnessAnswer? = IllnessStore.answer()
@@ -130,7 +134,7 @@ struct CheckInSheet: View {
     private var steps: [Step] {
         if quickMode {
             // Safety first and always asked, then only what's different.
-            var steps = contextQuestions.indices.map { Step.context($0) } + [.pain] + (hasPain == true ? [.painDetail] : []) + [.illness, .whatsDifferent]
+            var steps = contextQuestions.indices.map { Step.context($0) } + openPainSteps + [.pain] + (hasPain == true ? [.painDetail] : []) + [.illness, .whatsDifferent]
             if different.contains(.today) { steps.append(.today) }
             if different.contains(.sleep) {
                 if healthHours == nil { steps.append(.sleepHours) }
@@ -143,8 +147,11 @@ struct CheckInSheet: View {
         }
         // A legs follow-up already says how sore the athlete is: no second question about it.
         return contextQuestions.indices.map { Step.context($0) } + [.today, .sleepHours, .sleepQuality, .energy]
-            + (legsAsked ? [] : [.soreness]) + [.pain] + (hasPain == true ? [.painDetail] : []) + [.illness, .mood]
+            + (legsAsked ? [] : [.soreness]) + openPainSteps + [.pain] + (hasPain == true ? [.painDetail] : []) + [.illness, .mood]
     }
+
+    private var openPainSteps: [Step] { openPainAreas.isEmpty ? [] : [.openPain] }
+    private var openPainAnswered: Bool { openPainAreas.allSatisfy { openPainAnswers[$0] != nil } }
 
     /// A follow-up covers the legs, so its answer stands in for "How sore are you?".
     private var legsAsked: Bool { contextQuestions.contains { $0.covers.contains(.lower) } }
@@ -235,8 +242,16 @@ struct CheckInSheet: View {
                      usual: usual.map { $0.soreness }, item: "soreness")
         case .whatsDifferent:
             whatsDifferentPage
+        case .openPain:
+            QuestionPage(progress: progress, question: "The pain you told us about — how is it now?",
+                         hint: "Each one on its own. Gone means it doesn't hurt at all now, not just better.",
+                         buttonTitle: "Next", buttonEnabled: openPainAnswered, onClose: { dismiss() },
+                         onBack: steps.first == .openPain ? nil : { back() }, onButton: { next(from: .openPain) }, tone: .body) {
+                openPainRows
+            }
         case .pain:
-            QuestionPage(progress: progress, question: "Any pain or discomfort?", hint: "Something that hurts — not normal soreness.",
+            QuestionPage(progress: progress, question: openPainAreas.isEmpty ? "Any pain or discomfort?" : "Any other pain or discomfort?",
+                         hint: "Something that hurts — not normal soreness.",
                          buttonTitle: hasPain == nil ? nil : "Next", onClose: { dismiss() }, onBack: steps.first == .pain ? nil : { back() },
                          onButton: { next(from: .pain) },
                          tone: .body) {
@@ -478,6 +493,25 @@ struct CheckInSheet: View {
         return athlete.checkIns.filter { $0.date < today && !OneTapCheckIns.contains($0.date) }.max { $0.date < $1.date }
     }
 
+    /// One row per open pain area: still hurts or gone, never one answer for all of them.
+    private var openPainRows: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            ForEach(openPainAreas) { area in
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text(area.title).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.ink)
+                    WrapLayout(spacing: Space.xs) {
+                        ForEach([true, false], id: \.self) { hurts in
+                            Button { openPainAnswers[area] = hurts } label: {
+                                Chip(hurts ? "Still hurts" : "Gone", isSelected: openPainAnswers[area] == hurts)
+                            }
+                            .buttonStyle(.pressable)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // MARK: Summary (a watch or band filled it in)
 
     private var energyDetail: String? {
@@ -489,7 +523,7 @@ struct CheckInSheet: View {
         QuestionPage(progress: 0, question: "Your morning",
                      hint: fromWatch ? "Filled in from Apple Health. Confirm, or change anything." : "Tap what's true this morning, then confirm.",
                      buttonTitle: "Confirm", buttonEnabled: sleepQuality != nil && energy != nil && soreness != nil && mood != nil && hasPain != nil && illness != nil
-                        && !dayAnswer.choices.isEmpty && contextAnswered,
+                        && !dayAnswer.choices.isEmpty && contextAnswered && openPainAnswered,
                      onClose: { dismiss() }, onButton: { confirm() }, tone: .body) {
             contextSummary
             if !fromWatch {
@@ -520,8 +554,14 @@ struct CheckInSheet: View {
             }
             compactRow("Soreness", hint: legsAsked && contextAnswered ? "from your answer above" : lastCheckIn == nil ? nil : "like yesterday — tap to change",
                        CheckInOptions.soreness, selection: $soreness)
+            if !openPainAreas.isEmpty {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text("The pain you told us about").font(.headline).foregroundStyle(AppTheme.ink)
+                    openPainRows
+                }
+            }
             VStack(alignment: .leading, spacing: Space.xs) {
-                Text("Any pain or discomfort?").font(.headline).foregroundStyle(AppTheme.ink)
+                Text(openPainAreas.isEmpty ? "Any pain or discomfort?" : "Any other pain or discomfort?").font(.headline).foregroundStyle(AppTheme.ink)
                 WrapLayout(spacing: Space.xs) {
                     ForEach([false, true], id: \.self) { answer in
                         Button {
@@ -685,8 +725,10 @@ struct CheckInSheet: View {
             HealthShare.send(kind: "painGone")
         }
         IllnessStore.set(illness)
-        // "No pain" today: a pain reported on an earlier day is gone.
-        if hasPain == false { PainFollowUp.markResolved() }
+        // Open pain from before is closed area by area, only by the athlete's own "gone"; "no pain" closes
+        // everything only when nothing was open (then it means just that).
+        PainFollowUp.markResolved(areas: Set(openPainAreas.filter { openPainAnswers[$0] == false }))
+        if hasPain == false, openPainAreas.isEmpty { PainFollowUp.markResolved() }
         // Pain has its own path and words: no twin line next to it.
         if hasPain != true { TwinPulse.after(athlete, before: twinBefore, input: .checkIn) }
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
@@ -762,6 +804,8 @@ enum QuickCheckIn {
     static func isOffered(_ athlete: Athlete, now: Date = .now) -> Bool {
         DayStatusStore.status() == .active
             && PainStore.report() == nil
+            // Open pain from an earlier day is asked area by area, never closed by one tap.
+            && PainFollowUp.pending(on: now) == nil
             && AthleteContextStore.questions().isEmpty
             // Any body sign (resting HR, HRV, breathing; temperature only with another): ask, don't assume "normal".
             && HeartStore.morning(now: now).signs == 0
@@ -799,6 +843,7 @@ enum QuickCheckIn {
             soreness: values.soreness, energy: values.energy, stress: values.stress
         )
         IllnessStore.set(.no)
+        // Only offered with nothing open, so "no pain" closes nothing that was open.
         PainFollowUp.markResolved()
         TwinPulse.after(athlete, before: twinBefore, input: .checkIn)
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)

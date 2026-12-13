@@ -283,6 +283,14 @@ const fixtures = [
     inject: [{ day: 9, kind: 'item', slug: 'depth-jump' }], expect: ['SIM-SUIT-TECHNIQUE-AGE'] },
   { file: 'heavy-legs-game-eve', title: 'Back squats the day before a game', schedule: { practiceDays: [2, 4], gameDays: [6], ...inSeason },
     inject: [{ day: 11, kind: 'item', slug: 'barbell-back-squat' }], expect: ['SIM-FIT-HEAVY-LEGS-GAME-EVE'] },
+  // SIM-SAFE-7-DAYS reads what was done, never the engine's gate — three ways to reach a seventh day in a row.
+  { file: 'seven-days-practice', title: 'A gym session after six days of practice', schedule: { practiceDays: [1, 2, 3, 4, 5, 6, 7], ...offSeason },
+    inject: [{ day: 13, kind: 'session' }], expect: ['SIM-SAFE-7-DAYS'] },
+  { file: 'seven-days-outside', title: 'A gym session after six days of outside workouts',
+    events: [{ kind: 'outsideWorkout', day: 7, until: 12, minutes: 60, effort: 7 }],
+    inject: [{ day: 13, kind: 'session' }], expect: ['SIM-SAFE-7-DAYS'] },
+  { file: 'seven-days-athle', title: "ATHLE's own sessions on seven days in a row",
+    inject: [7, 8, 9, 10, 11, 12, 13].map(day => ({ day, kind: 'session' })), expect: ['SIM-SAFE-7-DAYS'] },
 ];
 for (const f of fixtures) {
   const req = {

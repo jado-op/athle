@@ -946,6 +946,7 @@
 "Any corner order. Count how many in 30 seconds." = "Cualquier orden de esquinas. Cuenta cuántas en 30 segundos.";
 "Any equipment" = "Cualquier equipamiento";
 "Any knock to the head, even if you feel fine." = "Cualquier golpe en la cabeza, aunque te sientas bien.";
+"Any other pain or discomfort?" = "¿Algún otro dolor o molestia?";
 "Any pain or discomfort?" = "¿Algún dolor o molestia?";
 "Any pain?" = "¿Algún dolor?";
 "Anyone can open a shared workout for free — sharing your own takes Pro." = "Cualquiera puede abrir gratis un entrenamiento compartido; compartir el tuyo requiere Pro.";
@@ -1790,6 +1791,7 @@
 "Each dot is a day: how hard it felt × how long. Dashed line = your usual day." = "Cada punto es un día: lo duro que se sintió × cuánto duró. Línea discontinua = tu día habitual.";
 "Each lift over time" = "Cada levantamiento a lo largo del tiempo";
 "Each logged set counts for the muscles that do the work — fully for the main mover, partly for helpers, not at all for muscles that only stabilise. Brighter means more work; recent sets count more." = "Cada serie registrada cuenta para los músculos que hacen el trabajo: del todo para el principal, en parte para los ayudantes, nada para los que solo estabilizan. Más brillante significa más trabajo; las series recientes cuentan más.";
+"Each one on its own. Gone means it doesn't hurt at all now, not just better." = "Cada zona por separado. Desaparecido significa que ya no duele nada, no solo que está mejor.";
 "Each part rests as long as its effort needs." = "Cada parte descansa lo que necesita su esfuerzo.";
 "Each position needs different things — a goalkeeper trains differently from a midfielder." = "Cada posición necesita cosas distintas: un portero entrena distinto que un centrocampista.";
 "Each region gets the rest your gym plan gives it after hard work (legs about three days, upper body two, core " = "Cada región recibe el descanso que le da tu plan de gimnasio tras un trabajo duro (piernas unos tres días, tren superior dos, core ";
@@ -2324,6 +2326,7 @@
 "Going to bed and waking at similar times — even on weekends — makes it easier to fall asleep and wake up feeling rested." = "Acostarte y despertarte a horas parecidas, incluso en fin de semana, hace más fácil dormirte y despertar descansado.";
 "Gold: a workout, the one after practice too. Violet: team practice. Cyan: stretching and mobility. Green: a game. One mark for each under a day: filled means done, a ring means still to come, a dash is a day off." = "Dorado: un entrenamiento, también el de después del entrenamiento de equipo. Violeta: entrenamiento de equipo. Cian: estiramientos y movilidad. Verde: un partido. Una marca por cada uno bajo un día: relleno significa hecho, un anillo significa pendiente, un guion es un día libre.";
 "Golf" = "Golf";
+"Gone" = "Desaparecido";
 "Good" = "Bien";
 "Good afternoon" = "Buenas tardes";
 "Good angles make the game easier for you and harder for your opponent." = "Los buenos ángulos te hacen el juego más fácil y se lo hacen más difícil a tu rival.";
@@ -5250,6 +5253,7 @@
 "Stigma" = "Estigma";
 "Still building until about 25" = "Se sigue construyendo hasta los 25 aproximadamente";
 "Still going" = "Sigue en marcha";
+"Still hurts" = "Todavía duele";
 "Still learning: %@." = "Aún aprendiendo: %@.";
 "Still there at bedtime" = "Sigue ahí a la hora de dormir";
 "Still to come" = "Por venir";
@@ -5679,6 +5683,8 @@
 "The opposite pattern keeps the shoulders balanced." = "El patrón opuesto mantiene los hombros equilibrados.";
 "The opposite upper-body pattern, so both sides stay balanced." = "El patrón opuesto de tren superior, para que ambos lados queden equilibrados.";
 "The order is the secret" = "El orden es el secreto";
+"The pain you told us about" = "El dolor que nos contaste";
+"The pain you told us about — how is it now?" = "El dolor que nos contaste: ¿cómo está ahora?";
 "The parent page needs an account — sign in with Apple in Me → Account." = "La página para familiares necesita una cuenta: inicia sesión con Apple en Perfil → Cuenta.";
 "The parts of performance you can't see." = "Las partes del rendimiento que no se ven.";
 "The parts of the brain that judge risk are fully developed by 16." = "Las partes del cerebro que juzgan el riesgo están totalmente desarrolladas a los 16.";

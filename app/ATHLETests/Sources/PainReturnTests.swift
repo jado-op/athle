@@ -93,8 +93,13 @@ final class PainReturnTests: XCTestCase {
         XCTAssertEqual(PainReturn.days(reports: other, resolvedDays: [key(3)], today: date, calendar: calendar), [.knee: 4])
     }
 
-    func testReportsOlderThanTheFollowUpWindowDontRamp() {
-        XCTAssertEqual(PainReturn.days(reports: [report(30, [.hip])], resolvedDays: [key(2)], today: date, calendar: calendar), [:])
+    func testAnOldReportSaidGoneStillEasesBackIn() {
+        // Owner, 2026-12-13: there is no 21-day window any more. Time is never clearance, so pain from long ago
+        // that is said gone today comes back over the ramp like any other — never straight to full training.
+        XCTAssertEqual(PainReturn.days(reports: [report(30, [.hip])], resolvedDays: [key(2)], today: date, calendar: calendar), [.hip: 3])
+        XCTAssertEqual(PainReturn.days(reports: [report(90, [.hip])], resolvedDays: [key(0)], today: date, calendar: calendar), [.hip: 1])
+        // Said gone long ago: the ramp is over, nothing left to ease.
+        XCTAssertEqual(PainReturn.days(reports: [report(90, [.hip])], resolvedDays: [key(40)], today: date, calendar: calendar), [:])
     }
 
     // MARK: The session

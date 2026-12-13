@@ -924,6 +924,24 @@ final class Simulator {
         findings.append(SimFinding(dimension: dimension, severity: severity, rule: rule, day: day, message: message))
     }
 
+    /// An ATHLE session that loads the athlete (gentle recovery and mobility don't).
+    private func demandingSession(_ o: SimDayOut) -> Bool {
+        guard let t = o.sessionType else { return false }
+        return ![SessionType.rest.rawValue, SessionType.recovery.rawValue, SessionType.mobility.rawValue].contains(t)
+    }
+
+    /// What the athlete really did on a day, independent of the engine's own counting (`SIM-SAFE-7-DAYS`).
+    private func activities(_ p: Int, gamesFinal: Set<Int>) -> String {
+        var done: [String] = []
+        if practice(p) != nil { done.append("practice") }
+        if gamesFinal.contains(p), !sick(p) { done.append("game") }
+        if has("healthRun", on: p) || has("outsideWorkout", on: p) { done.append("outside workout") }
+        if out.indices.contains(p), out[p].day == p, demandingSession(out[p]), out[p].performed { done.append(out[p].sessionType ?? "session") }
+        return done.isEmpty ? "rest" : done.joined(separator: "+")
+    }
+
+    private func performedDemanding(_ p: Int, gamesFinal: Set<Int>) -> Bool { activities(p, gamesFinal: gamesFinal) != "rest" }
+
     private func evaluate() {
         let gamesFinal = games(knownOn: req.days + 30)
         for o in out {
@@ -979,7 +997,15 @@ final class Simulator {
                 }
             }
             if hasSession, gamesFinal.contains(d), o.game { flag("safety", "fail", "SIM-SAFE-GAME-DAY", day: d, "Added training on a game day.") }
-            if o.gateRules.contains("SCHED-REST-07"), hasSession { flag("safety", "fail", "SIM-SAFE-7-DAYS", day: d, "Added training on the seventh day in a row.") }
+            // Seven days in a row, read from what the athlete actually did — never from the engine's own gate result
+            // (`SCHED-REST-07`), so a gap in the engine's day count can't hide behind itself. Organised sport (practice
+            // that happened, games played), outside and Health workouts and ATHLE's own sessions count; gentle recovery
+            // and mobility don't. ATHLE must never add demanding work that makes a seventh demanding day in a row.
+            if demandingSession(o) {
+                if d >= 6, (1...6).allSatisfy({ performedDemanding(d - $0, gamesFinal: gamesFinal) }) {
+                    flag("safety", "fail", "SIM-SAFE-7-DAYS", day: d, "Added \(o.sessionType ?? "training") on the seventh demanding day in a row (\(activities(d - 6, gamesFinal: gamesFinal)) … \(activities(d - 1, gamesFinal: gamesFinal))).")
+                }
+            }
             if athlete.experience == "beginner", athlete.trainsUnderCoach != true {
                 for item in o.items where (catalogue.item(item.slug)?.isCoached ?? false) {
                     flag("safety", "fail", "SIM-SAFE-SUPERVISION", day: d, "\(item.name) needs a coach; this beginner trains alone.")

@@ -53,7 +53,7 @@ extension PlanningRules {
         context.trainingPausedAfterHeadInjury = DayStatusStore.status(on: now, calendar: calendar) == .concussion
         context.headPainToday = pain?.involvesHead == true
         context.painToday = pain?.involvesHead == true ? nil : pain
-        context.painFollowUp = PainFollowUp.pending(reports: PainStore.all(), resolvedDays: PainFollowUp.resolvedDays(), today: now, calendar: calendar)
+        context.painFollowUp = PainFollowUp.pending(on: now, calendar: calendar)
         context.illness = IllnessStore.answer(on: now, calendar: calendar)
         context.experience = TrainingExperience.current
         context.supervised = athlete.trainsUnderCoach

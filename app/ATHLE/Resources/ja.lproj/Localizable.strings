@@ -946,6 +946,7 @@
 "Any corner order. Count how many in 30 seconds." = "コーナーの順番は自由。30秒で何本できるか数えます。";
 "Any equipment" = "どんな器具でも";
 "Any knock to the head, even if you feel fine." = "頭を打ったときは、元気に感じても必ず。";
+"Any other pain or discomfort?" = "ほかに痛みや違和感はありますか？";
 "Any pain or discomfort?" = "痛みや違和感はありますか？";
 "Any pain?" = "痛みはありますか？";
 "Anyone can open a shared workout for free — sharing your own takes Pro." = "共有されたワークアウトは誰でも無料で開けます。自分のワークアウトを共有するにはProが必要です。";
@@ -1790,6 +1791,7 @@
 "Each dot is a day: how hard it felt × how long. Dashed line = your usual day." = "ドット1つが1日：どれだけきつく感じたか × どれだけの時間か。破線 = あなたの普段の日。";
 "Each lift over time" = "各リフトの推移";
 "Each logged set counts for the muscles that do the work — fully for the main mover, partly for helpers, not at all for muscles that only stabilise. Brighter means more work; recent sets count more." = "記録した各セットは、働いた筋肉にカウントされます。主動筋には全部、補助筋には一部、安定させるだけの筋肉にはカウントされません。明るいほど多くの仕事、最近のセットほど重く扱われます。";
+"Each one on its own. Gone means it doesn't hurt at all now, not just better." = "一か所ずつ答えてください。「治った」は、良くなっただけでなく、今はまったく痛くないという意味です。";
 "Each part rests as long as its effort needs." = "各部位は、その運動の強度が必要とするだけ休みます。";
 "Each position needs different things — a goalkeeper trains differently from a midfielder." = "ポジションごとに必要なものが違います。ゴールキーパーはミッドフィールダーとは違う鍛え方をします。";
 "Each region gets the rest your gym plan gives it after hard work (legs about three days, upper body two, core " = "各部位は、きつい運動後にジムのプランが与える休養を取ります（脚は約3日、上半身は2日、体幹は ";
@@ -2324,6 +2326,7 @@
 "Going to bed and waking at similar times — even on weekends — makes it easier to fall asleep and wake up feeling rested." = "週末も含め、同じような時間に寝て起きると、寝つきやすく、すっきり目覚めやすくなります。";
 "Gold: a workout, the one after practice too. Violet: team practice. Cyan: stretching and mobility. Green: a game. One mark for each under a day: filled means done, a ring means still to come, a dash is a day off." = "ゴールド：ワークアウト（練習後のも）。バイオレット：チーム練習。シアン：ストレッチとモビリティ。グリーン：試合。日の下に種類ごとに1つのマーク：塗りつぶしは完了、輪は予定、ダッシュは休みの日です。";
 "Golf" = "ゴルフ";
+"Gone" = "治った";
 "Good" = "良い";
 "Good afternoon" = "こんにちは";
 "Good angles make the game easier for you and harder for your opponent." = "よい角度は、あなたにとって試合を楽にし、相手にとっては難しくします。";
@@ -5250,6 +5253,7 @@
 "Stigma" = "スティグマ";
 "Still building until about 25" = "25歳ごろまで発達が続く";
 "Still going" = "継続中";
+"Still hurts" = "まだ痛い";
 "Still learning: %@." = "まだ学習中：%@。";
 "Still there at bedtime" = "就寝時にまだ残っている";
 "Still to come" = "これから";
@@ -5679,6 +5683,8 @@
 "The opposite pattern keeps the shoulders balanced." = "反対のパターンが、肩のバランスを保ちます。";
 "The opposite upper-body pattern, so both sides stay balanced." = "反対の上半身のパターンで、左右のバランスを保ちます。";
 "The order is the secret" = "順番がコツ";
+"The pain you told us about" = "教えてくれた痛み";
+"The pain you told us about — how is it now?" = "教えてくれた痛みは、今どうですか？";
 "The parent page needs an account — sign in with Apple in Me → Account." = "保護者ページにはアカウントが必要です。プロフィール → アカウントでAppleでサインインしてください。";
 "The parts of performance you can't see." = "目に見えない、パフォーマンスの部分。";
 "The parts of the brain that judge risk are fully developed by 16." = "リスクを判断する脳の部分は、16歳までに完全に発達する。";

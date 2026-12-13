@@ -52,8 +52,9 @@ public enum PainReturn {
     /// Whether an area is eased back in here at all.
     public static func ramps(_ area: PainArea) -> Bool { area != .head && area != .other }
 
-    /// One pain report, as the ramp needs it (the app's `PainReport`: its day key and areas).
-    public struct Report: Sendable, Equatable {
+    /// One pain report, as the ramp needs it (the app's `PainReport`: its day key and areas). Also an area
+    /// the athlete said is gone on a day (`PainFollowUp.markResolved(areas:)`).
+    public struct Report: Codable, Sendable, Equatable {
         public var day: String
         public var areas: Set<PainArea>
 
@@ -65,41 +66,59 @@ public enum PainReturn {
 
     /// Each area being eased back in today and its ramp day (1…10).
     ///
-    /// `resolvedDays` are the days the athlete said in the check-in that the
-    /// pain is gone (`PainFollowUp`). A report is open on such a day when it is
-    /// from the 21 days before and no earlier "gone" came after it. Every area of every
-    /// open report starts its ramp that day (a knee and a later shoulder both).
-    /// A report of that area on or after the day it was said gone ends the ramp:
-    /// the pain path has it again, and the next "gone" starts a new ramp.
+    /// Pain is said gone two ways: `resolvedDays` — "no pain" in a check-in with nothing else open, which
+    /// covers every area — and `resolvedAreas` — one area said gone on a day ("Knee: gone"), which covers only
+    /// that area, so a better shoulder never closes the knee. An area of a report is open on a "gone" day for it
+    /// when the report is from before that day and no earlier "gone" for that area came after it — however long
+    /// ago: time is never clearance, so an old report said gone still eases back in. Every such area starts its
+    /// ramp that day (a knee and a later shoulder both). A report of that area on or after the day it was said
+    /// gone ends the ramp: the pain path has it again, and the next "gone" starts a new ramp.
     /// `clearedSameDay`: pain said gone on the day it was reported ("It's gone" in the safety card, or "no pain"
     /// in a check-in after a Watch report that morning). Without them that pain would skip the ramp entirely.
+    ///
+    /// The ramp is a conservative programming restriction, not a return-to-sport protocol: it never says an
+    /// injury has healed, and it doesn't replace an assessment by an athletic trainer, physio or doctor.
     public static func days(reports: [Report], resolvedDays: [String], today: Date,
-                            calendar: Calendar = .current, clearedSameDay: [Report] = []) -> [PainArea: Int] {
+                            calendar: Calendar = .current, clearedSameDay: [Report] = [],
+                            resolvedAreas: [Report] = []) -> [PainArea: Int] {
         let todayKey = key(today, calendar)
-        let resolved = Array(Set(resolvedDays.filter { $0 <= todayKey })).sorted()
+        let gones = goneEvents(resolvedDays: resolvedDays, resolvedAreas: resolvedAreas, upTo: todayKey)
         var result: [PainArea: Int] = [:]
-        for gone in resolved {
+        for (gone, covers) in gones {
             guard let goneDate = date(gone, calendar),
                   let since = calendar.dateComponents([.day], from: goneDate, to: calendar.startOfDay(for: today)).day else { continue }
             let rampDay = since + 1
             guard rampDay >= 1, rampDay <= days else { continue }
-            // Reports from the 21 days before it was said gone. (An older one still open is held out by
-            // `stillOpen` but comes back without a ramp — kept until the owner OKs changing the test that pins it.)
-            let windowStart = key(calendar.date(byAdding: .day, value: -21, to: goneDate) ?? goneDate, calendar)
-            let open = reports.filter { report in
-                report.day < gone && report.day >= windowStart
-                    && !resolved.contains { $0 > report.day && $0 < gone }
-            } + clearedSameDay.filter { $0.day == gone }
-            for report in open {
-                for area in report.areas where ramps(area) {
-                    // Pain again in that area since: the pain path, not the ramp.
+            for report in reports where report.day < gone {
+                for area in report.areas.sorted(by: { $0.rawValue < $1.rawValue }) where ramps(area) && covers(area) {
+                    // Already said gone between the report and this day: that earlier "gone" started its ramp.
+                    if gones.contains(where: { $0.day > report.day && $0.day < gone && $0.covers(area) }) { continue }
                     if reports.contains(where: { $0.day >= gone && $0.day <= todayKey && $0.areas.contains(area) }) { continue }
                     // The latest "gone" counts (the lowest day: the most careful).
                     result[area] = min(result[area] ?? Int.max, rampDay)
                 }
             }
+            for report in clearedSameDay where report.day == gone {
+                for area in report.areas where ramps(area) && covers(area) {
+                    if reports.contains(where: { $0.day >= gone && $0.day <= todayKey && $0.areas.contains(area) }) { continue }
+                    result[area] = min(result[area] ?? Int.max, rampDay)
+                }
+            }
         }
         return result
+    }
+
+    /// Every "gone" up to today, oldest first: the day and which areas it covers (a "no pain" day covers all).
+    static func goneEvents(resolvedDays: [String], resolvedAreas: [Report], upTo todayKey: String)
+        -> [(day: String, covers: (PainArea) -> Bool)] {
+        let all = Set(resolvedDays.filter { $0 <= todayKey })
+        var byDay: [String: Set<PainArea>] = [:]
+        for gone in resolvedAreas where gone.day <= todayKey { byDay[gone.day, default: []].formUnion(gone.areas) }
+        return Set(all).union(byDay.keys).sorted().map { day in
+            if all.contains(day) { return (day, { _ in true }) }
+            let areas = byDay[day] ?? []
+            return (day, { areas.contains($0) })
+        }
     }
 
     // MARK: What it changes in a session
@@ -170,16 +189,19 @@ public enum PainReturn {
     }
 
     /// Pain not yet said gone before `today`, without the head (the concussion steps' — but a head report never
-    /// hides a knee said with it or before it). Every report after the athlete's last "no pain" stays open, joined
-    /// into one (every area, the higher level, the newest day), however long ago it was: time is never clearance,
-    /// and a newer report never hides an older one. `PainFollowUp.pending` in the app and the simulator both read this.
-    public static func stillOpen(reports: [PainReport], resolvedDays: [String], today: Date, calendar: Calendar = .current) -> PainReport? {
+    /// hides a knee said with it or before it). Per area: an area stays open from every report of it until a later
+    /// "gone" covers it — a "no pain" day (`resolvedDays`) or that area said gone (`resolvedAreas`); a better
+    /// shoulder never closes the knee. The open areas are joined into one (every area, the higher level, the
+    /// newest day), however long ago: time is never clearance, and a newer report never hides an older one.
+    /// `PainFollowUp.pending` in the app and the simulator both read this.
+    public static func stillOpen(reports: [PainReport], resolvedDays: [String], today: Date, calendar: Calendar = .current,
+                                 resolvedAreas: [Report] = []) -> PainReport? {
         let todayKey = key(today, calendar)
-        let lastGone = resolvedDays.filter { $0 <= todayKey }.max() ?? ""
+        let gones = goneEvents(resolvedDays: resolvedDays, resolvedAreas: resolvedAreas, upTo: todayKey)
         // Gone means said so on a day after the report.
-        let open = reports.filter { $0.day < todayKey && $0.day >= lastGone }.compactMap { report -> PainReport? in
+        let open = reports.filter { $0.day < todayKey }.compactMap { report -> PainReport? in
             var report = report
-            report.areas.removeAll { $0 == .head }
+            report.areas.removeAll { area in area == .head || gones.contains { $0.day > report.day && $0.covers(area) } }
             return report.areas.isEmpty ? nil : report
         }.sorted { $0.day < $1.day }
         guard let last = open.last else { return nil }

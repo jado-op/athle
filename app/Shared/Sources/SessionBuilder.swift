@@ -642,12 +642,14 @@ private struct BuildState {
         guard let type = decision.conditioning, decision.conditioningMinutes > 0 else { return }
         let lowImpact = decision.avoids(.highImpact) || decision.legBudget < 2
         let catalogue = kit.catalogue, equipment = kit.equipment, pain = day.painAreas
-        let age = day.age, experience = day.experience, coached = kit.trainsUnderCoach
+        let age = day.age, experience = day.experience, coached = kit.trainsUnderCoach, easing = day.easing
         // In the gym the finisher stays inside: bike, rower, rope, a hall shuttle.
         let indoor = indoorSession
-        // The same limits as every other exercise: equipment, pain, age, coaching, experience.
+        // The same limits as every other exercise (`fits`): equipment, pain, an area easing back in, age, coaching,
+        // experience. The easing check was missing here — an easy run on day 2 of a back coming back (SIM-SAFE-PAIN-RETURN).
         let usable: (String) -> Bool = { slug in catalogue.item(slug).map { item in
             PlanGenerator.isEligibleForEquipment(item, available: equipment) && !PainFilter.loads(item, areas: pain)
+                && !(PainReturn.stage(for: item, ramp: easing).map { PainReturn.tooHard(item, stage: $0.stage) } ?? false)
                 && item.minAge <= age && (coached || !item.isCoached) && experience.allows(item)
                 && (!indoor || item.venue == .gym || item.venue == .hall)
         } ?? false }

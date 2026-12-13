@@ -582,7 +582,9 @@ public enum SessionPlanner {
         if context.conditioningCovered { add(.practiceCoveredConditioning); avoid.insert(.hardConditioning) }
         if context.equipment != nil, !day.travelling { add(.limitedEquipment) }
 
-        let mustRecover = day.readiness == .low || (day.reflection?.somethingHurt ?? false) || day.daysTrainedInARow >= 7
+        // Six days trained before today: today would be the seventh in a row — only gentle recovery, whatever the week plan
+        // placed here (an independent check on what was really done, `SIM-SAFE-7-DAYS`, found ATHLE adding the seventh).
+        let mustRecover = day.readiness == .low || (day.reflection?.somethingHurt ?? false) || day.daysTrainedInARow >= 6
             || (day.illnessReturnDay.map { $0 <= 2 } ?? false)
         // What the athlete said today holds. Gym wins over "something light" when both.
         let saidGym = day.said.contains(.gym)
