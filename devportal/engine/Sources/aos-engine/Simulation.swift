@@ -176,6 +176,12 @@ struct SimWeek: Codable {
     var practiceConditioningScore: Int
     var mobilityItems: Int
     var qualities: [String: Int]
+    /// Internal development accounting (`WeekDevelopment`): quality → status. Never athlete-facing.
+    var development: [String: String] = [:]
+    /// Qualities marked "development required" that got no exposure this week (a review question, not an instruction).
+    var requiredWithoutExposure: [String] = []
+    /// Planned gym sessions the week placement removed, with their reasons.
+    var removedSessions: [String] = []
 }
 
 struct SimResult: Codable {
@@ -1165,6 +1171,27 @@ final class Simulator {
                     week.qualities[item.quality, default: 0] += 1
                 }
             }
+            // Development accounting. A restriction counts when it covers most of the week (4+ of its days).
+            let lowerAreas: Set<String> = ["hip", "leg", "knee", "ankle"]
+            let lowerPainDays = days.filter { !lowerAreas.isDisjoint(with: $0.painAreas) }.count
+            let illDays = range.filter { d in has("illness", on: d) || has("clearanceNeeded", on: d)
+                || (out.first { $0.day == d }?.painAreas.contains("head") ?? false) }.count
+            let facts = WeekDevelopmentFacts(
+                phase: phase(range.lowerBound), demands: sportInfo(range.lowerBound) == nil ? nil : demands,
+                practiceDays: week.practices,
+                restricted: WeekDevelopment.restricted(lowerBodyPain: lowerPainDays >= 4, illnessOrHead: illDays >= 4),
+                lighterWeek: (days.first?.deloadWeek ?? false) || range.contains { has("examWeek", on: $0) }
+                    || days.contains { $0.reasons.contains(PlanReason.taper.rawValue) })
+            let exposure: [DevelopmentQuality: Int] = [
+                .strength: week.lowerStrengthSets + week.upperPushSets + week.upperPullSets, .power: week.powerSets + week.landings,
+                .speed: week.sprintItems, .aerobic: week.supplementalConditioningMinutes,
+                .repeatedEffort: week.supplementalConditioningMinutes, .mobility: week.mobilityItems, .movementControl: week.trunkSets]
+            for (quality, status) in WeekDevelopment.statuses(facts) {
+                week.development[quality.rawValue] = status.rawValue
+                if status == .developmentRequired, (exposure[quality] ?? 0) == 0 { week.requiredWithoutExposure.append(quality.rawValue) }
+            }
+            week.requiredWithoutExposure.sort()
+            week.removedSessions = days.compactMap { o in o.removedSession.map { "\(o.weekday) \($0)" } }
             result.append(week)
         }
         return result

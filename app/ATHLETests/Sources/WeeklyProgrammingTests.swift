@@ -294,4 +294,61 @@ final class WeeklyProgrammingTests: XCTestCase {
             XCTAssertFalse(decision.reasons.contains(.weeklyHeavyLegs))
         }
     }
+
+    // MARK: Development accounting (internal; never athlete-facing)
+
+    /// Rows as in `SportDemandsTable` (cross country 3 aerobic-base, soccer 3 repeated-sprint, golf 0 none).
+    private func demands(_ sport: String) -> SportDemands {
+        let all = Dictionary(uniqueKeysWithValues: Capacity.allCases.map { ($0, 0.3) })
+        switch sport {
+        case "cross-country":
+            return SportDemands(practiceConditioning: 3, practiceConditioningType: .aerobicBase, practiceLegLoad: 3, need: .aerobicBase,
+                                weeklyMinutesWithoutPractice: 0, weights: all.merging([.aerobic: 1, .strength: 0.6]) { $1 })
+        case "golf":
+            return SportDemands(practiceConditioning: 0, practiceConditioningType: nil, practiceLegLoad: 0, need: .aerobicBase,
+                                weeklyMinutesWithoutPractice: 60, weights: all.merging([.power: 0.8, .mobility: 0.9]) { $1 })
+        default:
+            return SportDemands(practiceConditioning: 3, practiceConditioningType: .repeatedSprint, practiceLegLoad: 3, need: .aerobicPower,
+                                weeklyMinutesWithoutPractice: 60, weights: all.merging([.strength: 0.8, .speed: 0.9, .repeatedEffort: 1]) { $1 })
+        }
+    }
+
+    /// Nothing known: no guess.
+    func testNoPhaseOrSportIsInsufficientInformation() {
+        let facts = WeekDevelopmentFacts(phase: nil, demands: nil, practiceDays: 3)
+        XCTAssertTrue(WeekDevelopment.statuses(facts).values.allSatisfy { $0 == .insufficientInformation })
+    }
+
+    /// Cross-country practice is the conditioning: never "development required" for aerobic work on top.
+    func testConditioningFromPracticeIsAddressedThroughSport() {
+        let facts = WeekDevelopmentFacts(phase: .inSeason, demands: demands("cross-country"), practiceDays: 5)
+        XCTAssertEqual(WeekDevelopment.status(.aerobic, facts), .addressedThroughSport)
+        XCTAssertEqual(WeekDevelopment.status(.repeatedEffort, facts), .addressedThroughSport)
+    }
+
+    /// Safety comes first, then a lighter week, then the season.
+    func testRestrictionsAndLighterWeeksComeBeforeDevelopment() {
+        let base = WeekDevelopmentFacts(phase: .offSeason, demands: demands("soccer"), practiceDays: 0)
+        XCTAssertEqual(WeekDevelopment.status(.strength, base), .developmentRequired)
+        var painful = base
+        painful.restricted = WeekDevelopment.restricted(lowerBodyPain: true, illnessOrHead: false)
+        XCTAssertEqual(WeekDevelopment.status(.strength, painful), .restrictedByRecoveryOrSafety)
+        XCTAssertEqual(WeekDevelopment.status(.speed, painful), .restrictedByRecoveryOrSafety)
+        var ill = base
+        ill.restricted = WeekDevelopment.restricted(lowerBodyPain: false, illnessOrHead: true)
+        XCTAssertNotEqual(WeekDevelopment.status(.mobility, ill), .restrictedByRecoveryOrSafety, "easy mobility is never held back")
+        XCTAssertEqual(WeekDevelopment.status(.aerobic, ill), .restrictedByRecoveryOrSafety)
+        var taper = base
+        taper.lighterWeek = true
+        XCTAssertEqual(WeekDevelopment.status(.strength, taper), .temporarilyDeprioritized)
+        XCTAssertNotEqual(WeekDevelopment.status(.mobility, taper), .temporarilyDeprioritized)
+    }
+
+    /// In season, strength is kept, not built; a capacity the sport hardly needs is maintenance all year.
+    func testInSeasonIsMaintenanceAndMinorQualitiesAreMaintenance() {
+        let inSeason = WeekDevelopmentFacts(phase: .inSeason, demands: demands("soccer"), practiceDays: 4)
+        XCTAssertEqual(WeekDevelopment.status(.strength, inSeason), .maintenanceAppropriate)
+        let golf = WeekDevelopmentFacts(phase: .offSeason, demands: demands("golf"), practiceDays: 0)
+        XCTAssertEqual(WeekDevelopment.status(.repeatedEffort, golf), .maintenanceAppropriate)
+    }
 }
