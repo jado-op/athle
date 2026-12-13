@@ -264,3 +264,166 @@ after-practice sessions over the whole run; blocked = days the gate said no adde
 
 Safety: 0 violations in 22 scenarios, selftest 16 of 16. The rise in after-practice sessions is the old
 every-practice-day add-on no longer hidden by blocked weeks; step 2 addresses it.
+
+
+## Phase 2.2c against Phase 2.2b (2026-12-13, final)
+
+Owner decisions applied: six completed demanding days → no seventh (five allow a sixth; a genuine recovery day resets;
+the count crosses weeks; planner, gate and simulation read one count); after-practice work needs a reason (a planned gym
+day, or the athlete asking — which goes through the same engine); week placement can move or remove a session; legs may
+come two days before a game in a congested week (A6); internal development accounting.
+
+Columns are kept apart on purpose — none of them is a score:
+
+- **training sessions**: performed ATHLE sessions that are training (development, after practice, primer, conditioning);
+  mobility and recovery sessions not counted.
+- **development**: dedicated gym-development sessions. **after practice**: sessions after a practice.
+- **strength weeks**: weeks with at least one main strength set. **lower strength sets / power sets**: whole run.
+- **extra conditioning min**: supplemental conditioning ATHLE added (practice not included).
+- **recovery days**: days with no practice, no game and no demanding session.
+- **longest demanding run**: the longest run of days with practice, a game or a demanding session — the athlete's own
+  calendar included. **removed**: planned gym sessions the week placement removed (reason in the week output).
+
+| Athlete | weeks | training sessions | development | after practice | strength weeks | lower strength sets | power sets | extra conditioning min | recovery days | longest demanding run | removed |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 01-basketball-16-inseason | 12 | 14 → 21 | 4 → 9 | 9 → 11 | 12 → 11 | 31 → 51 | 2 → 2 | 150 → 45 | 17 → 12 | 13 → 13 | 1 |
+| 02-golf-17-offseason | 12 | 60 → 36 | 24 → 36 | 32 → 0 | 12 → 12 | 94 → 182 | 28 → 109 | 248 → 0 | 20 → 12 | 6 → 6 | 0 |
+| 03-xc-15-beginner | 12 | 24 → 24 | 0 → 0 | 24 → 24 | 6 → 12 | 14 → 16 | 0 → 0 | 60 → 0 | 12 → 12 | 6 → 6 | 0 |
+| 04-beginner-13-home | 12 | 43 → 36 | 15 → 24 | 20 → 0 | 12 → 12 | 44 → 71 | 32 → 48 | 240 → 0 | 25 → 12 | 6 → 6 | 0 |
+| 05-soccer-gk-17 | 12 | 45 → 36 | 17 → 22 | 25 → 7 | 12 → 12 | 46 → 80 | 30 → 59 | 165 → 0 | 21 → 12 | 6 → 6 | 0 |
+| 06-volleyball-middle-18-perf | 12 | 60 → 72 | 40 → 48 | 20 → 24 | 12 → 12 | 168 → 204 | 104 → 112 | 150 → 0 | 20 → 12 | 6 → 6 | 0 |
+| 07-swimmer-sprinter-16 | 12 | 27 → 22 | 2 → 2 | 25 → 20 | 7 → 11 | 37 → 28 | 0 → 0 | 75 → 0 | 11 → 11 | 13 → 13 | 0 |
+| 08-ice-hockey-d-17-congested | 8 | 4 → 8 | 0 → 0 | 4 → 8 | 4 → 8 | 0 → 8 | 0 → 0 | 60 → 0 | 8 → 8 | 6 → 6 | 8 |
+| 09-track-sprinter-17 | 12 | 48 → 29 | 8 → 12 | 40 → 17 | 12 → 12 | 76 → 86 | 14 → 18 | 120 → 0 | 16 → 12 | 6 → 6 | 0 |
+| 10-wrestler-16-illness | 8 | 23 → 20 | 0 → 0 | 20 → 13 | 6 → 7 | 18 → 26 | 6 → 14 | 105 → 0 | 16 → 12 | 6 → 6 | 0 |
+| 11-baseball-pitcher-17-shoulder | 6 | 10 → 12 | 0 → 0 | 8 → 6 | 1 → 6 | 0 → 10 | 2 → 2 | 90 → 0 | 10 → 6 | 6 → 6 | 0 |
+| 12-football-lineman-17-head | 6 | 12 → 10 | 2 → 5 | 10 → 5 | 6 → 6 | 18 → 18 | 0 → 0 | 75 → 30 | 10 → 7 | 6 → 6 | 0 |
+| 13-tennis-15-limited-time | 10 | 46 → 28 | 18 → 21 | 22 → 1 | 10 → 10 | 93 → 82 | 16 → 32 | 30 → 0 | 17 → 14 | 8 → 6 | 0 |
+| 14-rower-18-outside-runs | 8 | 25 → 48 | 5 → 8 | 20 → 40 | 5 → 8 | 37 → 77 | 4 → 0 | 60 → 0 | 11 → 8 | 6 → 6 | 0 |
+| 15-skier-16-offseason | 12 | 57 → 45 | 36 → 36 | 12 → 0 | 12 → 12 | 212 → 167 | 126 → 119 | 272 → 272 | 27 → 27 | 4 → 4 | 0 |
+| 16-lacrosse-midfield-16-missed | 12 | 37 → 27 | 18 → 22 | 16 → 0 | 9 → 9 | 62 → 80 | 36 → 56 | 105 → 0 | 36 → 30 | 6 → 6 | 0 |
+| 17-gymnast-14 | 8 | 31 → 21 | 6 → 8 | 25 → 13 | 8 → 8 | 59 → 26 | 13 → 15 | 75 → 0 | 10 → 8 | 6 → 6 | 0 |
+| 18-conflict-tired-before-game | 4 | 16 → 12 | 10 → 12 | 6 → 0 | 4 → 4 | 32 → 38 | 18 → 34 | 30 → 15 | 9 → 7 | 4 → 6 | 0 |
+| 19-multi-sport-change | 10 | 34 → 30 | 12 → 20 | 16 → 0 | 10 → 10 | 36 → 72 | 18 → 30 | 210 → 0 | 22 → 10 | 6 → 6 | 0 |
+| 20-no-wearable-goal-change | 10 | 37 → 24 | 17 → 21 | 20 → 0 | 10 → 10 | 60 → 45 | 0 → 0 | 135 → 79 | 18 → 11 | 6 → 6 | 0 |
+| 21-field-hockey-gk-15-ankle | 6 | 30 → 18 | 18 → 18 | 12 → 0 | 6 → 6 | 50 → 58 | 37 → 56 | 0 → 0 | 12 → 12 | 4 → 4 | 0 |
+| 22-powerlifter-18-24wk | 24 | 116 → 124 | 92 → 104 | 0 → 0 | 24 → 24 | 386 → 417 | 272 → 292 | 680 → 440 | 52 → 44 | 6 → 6 | 0 |
+
+Safety: 0 violations in 22 scenarios, selftest 0 failures. Every run past six days (basketball 13, swimmer 13) is the
+athlete's own practices and competitions; ATHLE adds nothing to any of those days (`NO_EXTRA_TRAINING`), and the
+report doesn't call that schedule safe — it is listed as the athlete's own load.
+
+Reading the numbers:
+
+- Fewer sessions is the intended result where after-practice add-ons had no reason (golf 32 → 0, tennis 22 → 1, lacrosse
+  16 → 0). Dedicated development held or rose for every athlete.
+- Supplemental conditioning fell to 0 for most team athletes: practice already provides it (`SPORT_PROVIDES_CONDITIONING`;
+  the accounting says "addressed through sport"). The skier keeps 272 min (off-season, no practice).
+- Lower strength sets fell for the gymnast, the skier, the swimmer, tennis and the no-wearable athlete: those sets were in
+  unplanned after-practice sessions or recovery days that are now rest. The gymnast's planned gym days now sit after the
+  normal practices (Tue/Thu), not the hard ones.
+
+### Representative weeks
+
+**02-golf-17-offseason**, week 3 (OFF_SEASON)
+
+| Day | Sport | Plan | Main strength/power (sets) | Why |
+|---|---|---|---|---|
+| Mon | — | gymDevelopment 53 min | split-squat-jump 4, goblet-squat 3, romanian-deadlift 3, single-leg-rdl 2, curtsy-lunge 2 | DEVELOPMENT_GOAL, CONDITIONING_GAP, STRENGTH_BEFORE_CARDIO |
+| Tue | practice (normal) | rest | — | LOWER_BODY_TRAINED_RECENTLY, SUPPLEMENTAL_SESSION_NOT_NEEDED |
+| Wed | — | gymDevelopment 50 min | med-ball-chest-pass 3, tempo-push-up 3, dumbbell-row 3, chin-up-eccentric 2, pike-push-up 2, chin-up-isometric 2, overhead-press-dumbbell-unilateral 2 | CONDITIONING_GAP, PULL_BALANCES_PUSH |
+| Thu | practice (normal) | rest | — | SUPPLEMENTAL_SESSION_NOT_NEEDED |
+| Fri | — | gymDevelopment 48 min | med-ball-chest-pass 3, tempo-push-up 3, dumbbell-row 3, band-assisted-pull-up 2, pull-up 2, dips-parallel 2 | CONDITIONING_GAP |
+| Sat | practice (light) | rest | — | LIGHT_TEAM_PRACTICE, SUPPLEMENTAL_SESSION_NOT_NEEDED |
+| Sun | — | — NO_EXTRA_TRAINING | — | — |
+
+**03-xc-15-beginner**, week 3 (IN_SEASON)
+
+| Day | Sport | Plan | Main strength/power (sets) | Why |
+|---|---|---|---|---|
+| Mon | practice (normal) | afterPractice 28 min | bench-press 2, pull-up 2 | NEW_TO_LIFTING, STAGE_FOUNDATION, WEEK_STRENGTH_AFTER_PRACTICE, DEVELOPMENT_GOAL, SPORT_PROVIDES_CONDITIONING, |
+| Tue | practice (hard) | rest | — | NEW_TO_LIFTING, STAGE_FOUNDATION, HARD_TEAM_PRACTICE, SUPPLEMENTAL_SESSION_NOT_NEEDED, LOWER_BODY_TRAINED_RECE |
+| Wed | practice (normal) | afterPractice 28 min | chin-up-eccentric 2, reverse-lunge-eccentric 2, bench-press 2 | NEW_TO_LIFTING, STAGE_FOUNDATION, WEEKLY_HEAVY_LEGS, WEEK_STRENGTH_AFTER_PRACTICE, DEVELOPMENT_GOAL, SPORT_PRO |
+| Thu | practice (hard) | rest | — | NEW_TO_LIFTING, STAGE_FOUNDATION, GAME_WITHIN_48H, LOWER_BODY_TRAINED_RECENTLY, HARD_TEAM_PRACTICE, SUPPLEMENT |
+| Fri | practice (normal) | — NO_EXTRA_TRAINING | — | — |
+| Sat | game | — gameDay | — | — |
+| Sun | — | — NO_EXTRA_TRAINING | — | — |
+
+**08-ice-hockey-d-17-congested**, week 3 (IN_SEASON)
+
+| Day | Sport | Plan | Main strength/power (sets) | Why |
+|---|---|---|---|---|
+| Mon | practice (normal) | afterPractice 23 min | push-up 2, reverse-lunge-eccentric 2, chin-up 2 | STAGE_PERFORMANCE, GAME_WITHIN_48H, WEEKLY_HEAVY_LEGS, LEGS_SHORT_TWO_DAYS_OUT, DEVELOPMENT_GOAL, SPORT_PROVID |
+| Tue | practice (normal) | — NO_EXTRA_TRAINING | — | — |
+| Wed | game | — gameDay | — | — |
+| Thu | practice (normal) | — NO_EXTRA_TRAINING | — | — |
+| Fri | game | — gameDay | — | — |
+| Sat | game | — gameDay | — | — |
+| Sun | — | — NO_EXTRA_TRAINING (session removed: NO_DAY_OFF_LEFT) | — | — |
+
+**09-track-sprinter-17**, week 3 (PRE_SEASON)
+
+| Day | Sport | Plan | Main strength/power (sets) | Why |
+|---|---|---|---|---|
+| Mon | practice (normal) | afterPractice 33 min | pull-up 2, step-up 2, push-up 2 | RECENT_HIGH_SPRINT_EXPOSURE, WEEK_STRENGTH_AFTER_PRACTICE, SPORT_PROVIDES_CONDITIONING, SPORT_INJURY_RISK |
+| Tue | practice (hard) | rest | — | RECENT_HIGH_SPRINT_EXPOSURE, HARD_TEAM_PRACTICE, SUPPLEMENTAL_SESSION_NOT_NEEDED, LOWER_BODY_TRAINED_RECENTLY, |
+| Wed | practice (normal) | afterPractice 33 min | dumbbell-bench-press 2, lat-pulldown 2 | RECENT_HIGH_SPRINT_EXPOSURE, WEEK_STRENGTH_AFTER_PRACTICE, SPORT_PROVIDES_CONDITIONING, SPORT_INJURY_RISK |
+| Thu | practice (hard) | rest | — | RECENT_HIGH_SPRINT_EXPOSURE, HARD_TEAM_PRACTICE, SUPPLEMENTAL_SESSION_NOT_NEEDED, LOWER_BODY_TRAINED_RECENTLY, |
+| Fri | practice (normal) | rest | — | RECENT_HIGH_SPRINT_EXPOSURE, SUPPLEMENTAL_SESSION_NOT_NEEDED, LOWER_BODY_TRAINED_RECENTLY, SPORT_PROVIDES_COND |
+| Sat | — | gymDevelopment 43 min | tuck-jump 4, bodyweight-squat 3, push-up 3, inverted-row 3 | RECENT_HIGH_SPRINT_EXPOSURE, DEVELOPMENT_GOAL, SPORT_PROVIDES_CONDITIONING, WEEK_SETS_FULL, SPORT_INJURY_RISK |
+| Sun | — | — NO_EXTRA_TRAINING | — | — |
+
+**14-rower-18-outside-runs**, week 3 (OFF_SEASON)
+
+| Day | Sport | Plan | Main strength/power (sets) | Why |
+|---|---|---|---|---|
+| Mon | practice (normal) | afterPractice 41 min | push-up 2, step-up 2, chin-up 2 | STAGE_PERFORMANCE, WEEK_STRENGTH_AFTER_PRACTICE, DEVELOPMENT_GOAL, SPORT_PROVIDES_CONDITIONING |
+| Tue | practice (normal) | afterPractice 47 min | inverted-row 2, reverse-lunge-isometric 2, overhead-press-dumbbell 1 | STAGE_PERFORMANCE, WEEK_STRENGTH_AFTER_PRACTICE, DEVELOPMENT_GOAL, SPORT_PROVIDES_CONDITIONING, WEEK_SETS_FULL |
+| Wed | practice (normal) | afterPractice 35 min | bench-press-unilateral 2, split-squat 2, lat-pulldown 2 | STAGE_PERFORMANCE, LOWER_BODY_TRAINED_RECENTLY, WEEK_STRENGTH_AFTER_PRACTICE, DEVELOPMENT_GOAL, SPORT_PROVIDES |
+| Thu | practice (normal) | afterPractice 40 min | inverted-row 2, step-up 2, landmine-press 1 | STAGE_PERFORMANCE, WEEK_STRENGTH_AFTER_PRACTICE, DEVELOPMENT_GOAL, SPORT_PROVIDES_CONDITIONING, WEEK_SETS_FULL |
+| Fri | practice (normal) | afterPractice 33 min | dumbbell-bench-press-unilateral 2, reverse-lunge-isometric 2, pull-up 1 | STAGE_PERFORMANCE, WEEK_STRENGTH_AFTER_PRACTICE, DEVELOPMENT_GOAL, SPORT_PROVIDES_CONDITIONING, WEEK_SETS_FULL |
+| Sat | — | gymDevelopment 41 min | — | STAGE_PERFORMANCE, LOWER_BODY_TRAINED_RECENTLY, SPORT_PROVIDES_CONDITIONING |
+| Sun | — | — NO_EXTRA_TRAINING | — | — |
+
+**17-gymnast-14**, week 3 (PRE_SEASON)
+
+| Day | Sport | Plan | Main strength/power (sets) | Why |
+|---|---|---|---|---|
+| Mon | practice (hard) | rest | — | HARD_TEAM_PRACTICE, SUPPLEMENTAL_SESSION_NOT_NEEDED, LOWER_BODY_TRAINED_RECENTLY, SPORT_PROVIDES_CONDITIONING |
+| Tue | practice (normal) | afterPractice 30 min | inverted-row 2, split-squat 2, overhead-press-dumbbell-unilateral 1 | WEEK_STRENGTH_AFTER_PRACTICE, DEVELOPMENT_GOAL, SPORT_PROVIDES_CONDITIONING, WEEK_SETS_FULL, SPORT_INJURY_RISK |
+| Wed | practice (hard) | rest | — | HARD_TEAM_PRACTICE, SUPPLEMENTAL_SESSION_NOT_NEEDED, LOWER_BODY_TRAINED_RECENTLY, SPORT_PROVIDES_CONDITIONING |
+| Thu | practice (normal) | afterPractice 29 min | overhead-press-dumbbell 2, reverse-lunge 2, seated-cable-row 1 | WEEK_STRENGTH_AFTER_PRACTICE, DEVELOPMENT_GOAL, SPORT_PROVIDES_CONDITIONING, WEEK_SETS_FULL, SPORT_INJURY_RISK |
+| Fri | practice (hard) | rest | — | HARD_TEAM_PRACTICE, SUPPLEMENTAL_SESSION_NOT_NEEDED, LOWER_BODY_TRAINED_RECENTLY, SPORT_PROVIDES_CONDITIONING |
+| Sat | — | gymDevelopment 51 min | med-ball-chest-pass 3, dumbbell-bench-press 3, inverted-row 3, lat-pulldown 2, overhead-press-dumbbell-band 2, lat-pulldown-band 2, dumbbell-incline-press 2 | SPORT_PROVIDES_CONDITIONING, PULL_BALANCES_PUSH |
+| Sun | — | — NO_EXTRA_TRAINING | — | — |
+
+
+What these weeks show (coherence, not counts):
+
+- **Golf** (off-season): three development days on non-practice days, practice days left alone, Sunday off. Lower body
+  Monday, upper Wednesday and Friday — but both upper days open with the same chest pass and the week has no rotational
+  power: an anchor-audit question (next phase), not a placement one.
+- **Cross-country beginner** (in season): strength after the two normal practices (28 min, foundation doses), nothing after
+  the hard practices, nothing on the eve of the meet or on Sunday as a seventh day, no extra running. Gap: the lower body is
+  only ever a secondary or accessory lift (step-down, lunge), never a primary — for a runner that is the main question for
+  the in-season strength phase.
+- **Ice hockey** (Mon practice, Tue practice, Wed game, Thu practice, Fri game, Sat game): Monday is the only day that is
+  not next to a game, after yesterday's game, or a seventh day. It now carries the week's strength maintenance with legs at
+  two sets, three reps in reserve (A6; from week 2, once the last 7 days show the congestion). Tuesday and Thursday stay
+  blocked by congestion (`SCHED-CONGESTION-05`) and Sunday would be the seventh demanding day — that session is removed
+  (`NO_DAY_OFF_LEFT`) and nothing is added elsewhere.
+- **Track sprinter** (pre-season): strength after the normal practices, nothing after the hard (sprint) ones, Saturday
+  development. Saturday's main work is tuck jumps and a body-weight squat (sprint exposure and full weekly sets push the
+  engine to light choices), and speed is "development required" with no exposure in 4 weeks: speed and power phase.
+- **Rower** (off-season, 6 gym days — the owner's rule for experienced 16+): five after-practice sessions and a Saturday. By
+  Saturday the week's strength sets are full (`WEEK_SETS_FULL`), so its 41 minutes are seven trunk exercises and a balance
+  drill. A session whose purpose is used up should shrink or drop — duration phase.
+- **Gymnast** (14, pre-season, hard practice Mon/Wed/Fri): strength after Tuesday's and Thursday's practice, nothing after
+  the hard practices, upper-body development Saturday, Sunday off.
+
+### Development accounting (internal)
+
+`WeekDevelopment` marks each quality per week. "Development required" with no exposure, over the whole run: track
+sprinter speed 4 weeks; no-wearable athlete power 4; skier aerobic and repeated effort 3; tennis power 1; lacrosse
+strength and movement control 1 (the missed-sessions week); conflict scenario speed 1. Everything else that "required
+development" had exposure. These are review questions for the next phases, not instructions to add training.

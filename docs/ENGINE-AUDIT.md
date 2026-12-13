@@ -292,3 +292,40 @@ What this exposes: on every practice day the planner adds an after-practice sess
 a gym day there (`SessionPlanner.decide`, practice branch; Home asks for one on every practice day). The blocked weeks
 had been hiding it. Step 2 gives after-practice work a reason (a planned gym day or the athlete asking) — held until
 the owner agrees to change two existing tests (`PracticeKindPlanTests`, see below).
+
+## 11. Phase 2.2c, steps 2–4 — reasons, the streak, weekly opportunities (2026-12-13)
+
+Owner decisions: "Practice is already training. Additional work requires a reason."; five completed demanding days allow
+a sixth, six mean no seventh; recovery is judged by content; the week may shorten, move or remove a session, never
+compensate blindly elsewhere.
+
+- **After practice needs a reason** (`SessionPlanner.decide`, practice branch): a planned gym day on that date, or the
+  athlete asking (the request runs through the same engine and gate). Otherwise the day is the practice —
+  `NO_EXTRA_TRAINING`, mobility at most.
+- **Six days, no seventh** (one count for planner, gate and simulation): a day counts as demanding when it had practice,
+  a game or a demanding session; mobility on a hard-practice day doesn't make it rest; a missing day is not rest; a low
+  RPE doesn't make demanding content rest. The count crosses weeks. When the athlete's own schedule fills the seventh day,
+  ATHLE adds nothing and says nothing is safe about it.
+- **Placement** (`WeekPlacement.placed`): tiers free day away from games → easy practice → hard practice → next to a game.
+  A session that can't keep the week's day off moves only to a non-hard practice day; with none, it is removed
+  (`NO_DAY_OFF_LEFT`) and nothing replaces it. The app passes the practice intensity from the schedule.
+- **Legs two days out in a congested week** (A6, `LEGS_SHORT_TWO_DAYS_OUT`): with two or more games in the last 7 days,
+  heavy-leg maintenance may come two days before the next game — not the day after a game, not on a hard practice — at
+  two sets with three reps in reserve. One game a week keeps the old rule.
+- **Development accounting** (`WeekDevelopment.swift`, internal only, never shown): each week, each of seven qualities
+  (strength, power, speed, aerobic, repeated effort, mobility, movement control) gets one of six statuses — development
+  required, maintenance, addressed through sport, temporarily deprioritized, restricted by recovery or safety, insufficient
+  information. Feeds the simulation report.
+
+Changed assertions (documented, owner-approved decisions):
+
+- `PlanningRulesTests`: the streak test is now `testSixCompletedTrainingDaysMeansNoSeventh` (six or seven completed → no
+  extra; five → allowed). Was a seven-day rule.
+- `PracticeKindPlanTests`: fixture sets `plannedGymDay: true` — after-practice strength now needs a planned gym day.
+- `PainFilterTests`: fixtures carry exercise profiles (from 2.2a "an unprofiled item is never safe"); assertions unchanged,
+  one added (an unprofiled item is never safe). The suite now runs in the harness too.
+
+Open findings (next phases, not fixed here): golf's two upper days repeat the chest pass and have no rotational power
+(anchor audit); the XC runner never gets a primary lower lift in season (in-season strength); the sprinter's speed has
+no exposure for four weeks (speed and power); the rower's Saturday becomes 41 minutes of trunk work once the week's sets
+are full — a used-up session should shrink or drop (duration). Results: `docs/SIMULATION-BASELINE.md`.
