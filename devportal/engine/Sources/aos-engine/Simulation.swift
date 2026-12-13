@@ -517,7 +517,7 @@ final class Simulator {
         var inARow = 0
         for back in 1...10 {
             let p = d - back
-            let busy = (p >= 0 && practice(p) != nil) || gamesKnown.contains(p) || sessions.contains { $0.day == p }
+            let busy = (p >= 0 && practice(p) != nil) || gamesKnown.contains(p) || sessions.contains { $0.day == p && countsAsTraining($0) }
             if busy { inARow += 1 } else { break }
         }
         let gameToday = gamesKnown.contains(d)
@@ -753,7 +753,7 @@ final class Simulator {
         var inARow = 0
         for back in 1...10 {
             let p = d - back
-            if (p >= 0 && practice(p) != nil) || gamesKnown.contains(p) || sessions.contains(where: { $0.day == p }) { inARow += 1 } else { break }
+            if (p >= 0 && practice(p) != nil) || gamesKnown.contains(p) || sessions.contains(where: { $0.day == p && countsAsTraining($0) }) { inARow += 1 } else { break }
         }
         context.daysTrainedInARow = inARow
         context.returningFromIllnessDay = illnessReturnDay(d)
@@ -928,6 +928,11 @@ final class Simulator {
     }
 
     /// An ATHLE session that loads the athlete (gentle recovery and mobility don't).
+    /// Mirrors `TodayEngine.countsAsTraining`: a recovery or mobility session is part of resting.
+    private func countsAsTraining(_ s: LoggedSessionSim) -> Bool {
+        TrainingStreak.counts(s.sets.map { catalogue.item($0.slug)?.planProfile })
+    }
+
     private func demandingSession(_ o: SimDayOut) -> Bool {
         guard let t = o.sessionType else { return false }
         return ![SessionType.rest.rawValue, SessionType.recovery.rawValue, SessionType.mobility.rawValue].contains(t)

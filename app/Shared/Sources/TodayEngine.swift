@@ -73,6 +73,11 @@ enum TodayEngine {
     }
 
     /// What a logged session trained, from its exercises' profiles.
+    /// A recovery or mobility session is part of resting, not a training day (`TrainingStreak`).
+    static func countsAsTraining(_ session: Session, catalogue: Catalogue) -> Bool {
+        TrainingStreak.counts(session.sets.map { catalogue.item($0.itemSlug)?.planProfile })
+    }
+
     static func load(of session: Session, daysAgo: Int, catalogue: Catalogue) -> DayLoad {
         var capacities: [Capacity] = []
         var lower: String?
@@ -193,7 +198,7 @@ enum TodayEngine {
         for back in 1...10 {
             guard let d = calendar.date(byAdding: .day, value: -back, to: day) else { break }
             let busy = PracticeSchedule.hasPractice(on: d, calendar: calendar) || games.contains(d)
-                || sessions.contains { calendar.isDate($0.startedAt, inSameDayAs: d) }
+                || sessions.contains { calendar.isDate($0.startedAt, inSameDayAs: d) && countsAsTraining($0, catalogue: catalogue) }
             if busy { inARow += 1 } else { break }
         }
         // Days told ahead (Tell ATHLE: "holiday Friday until Monday") count on their own day.

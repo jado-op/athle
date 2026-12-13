@@ -69,6 +69,10 @@ extension PlanningRules {
         // Missing data is shown as missing, never counted as rest (§9, §23).
         let checkInDays = Set(athlete.checkIns.map { DayKey.of($0.date, calendar: calendar) })
         let sessionDays = Set(sessions.map { DayKey.of($0.startedAt, calendar: calendar) })
+        // Recovery and mobility sessions are part of resting (`TrainingStreak`).
+        let catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
+        let trainingDays = Set(sessions.filter { TodayEngine.countsAsTraining($0, catalogue: catalogue) }
+            .map { DayKey.of($0.startedAt, calendar: calendar) })
         let practiceDays = Set(PracticeLogStore.logs.map(\.day))
         context.daysWithoutData = (1...14).filter { offset in
             guard let day = calendar.date(byAdding: .day, value: -offset, to: now) else { return false }
@@ -80,7 +84,7 @@ extension PlanningRules {
         for offset in 1...14 {
             guard let day = calendar.date(byAdding: .day, value: -offset, to: now) else { break }
             let key = DayKey.of(day, calendar: calendar)
-            let trained = sessionDays.contains(key) || practiceDays.contains(key) || gameDays.contains(key)
+            let trained = trainingDays.contains(key) || practiceDays.contains(key) || gameDays.contains(key)
                 || PracticeSchedule.hasPractice(on: day, calendar: calendar)
             guard trained else { break }
             streak += 1

@@ -43,11 +43,41 @@ public enum WeekPlacement {
             chosen += (0..<need).map { left[($0 * left.count) / need] }
         }
         chosen.sort()
+        chosen = keepADayOff(chosen, practiceAway: practiceAway, preferred: preferred, days: days,
+                             isPracticeDay: isPracticeDay, games: games, calendar: calendar)
         let sessions = week.sessions.prefix(chosen.count).enumerated().map { index, session in
             GeneratedSession(date: chosen[index], title: session.title, focusQualities: session.focusQualities,
                              estimatedMinutes: session.estimatedMinutes, items: session.items, slot: session.slot)
         }
         return GeneratedWeek(phase: week.phase, weekStart: week.weekStart, sessions: Array(sessions))
+    }
+
+    /// Seven training days would turn the last one into recovery (the engine's
+    /// seven-day rule), losing the session. When practice, games and the gym
+    /// days chosen would fill the whole week and a practice day is still free
+    /// of a gym session, the latest free-day gym session moves after that
+    /// practice instead — the session is kept and the week keeps its day off.
+    /// A cancelled practice's day is never moved.
+    static func keepADayOff(_ chosen: [Date], practiceAway: [Date], preferred: Set<Date>, days: [Date],
+                            isPracticeDay: (Date) -> Bool, games: Set<Date>, calendar: Calendar) -> [Date] {
+        var chosen = chosen
+        func busy(_ day: Date) -> Bool {
+            isPracticeDay(day) || games.contains(calendar.startOfDay(for: day)) || chosen.contains(day)
+        }
+        guard days.allSatisfy(busy) else { return chosen }
+        guard let free = chosen.last(where: { !isPracticeDay($0) && !preferred.contains(calendar.startOfDay(for: $0)) })
+        else { return chosen }
+        let rest = chosen.filter { $0 != free }
+        guard let target = practiceAway.filter({ !chosen.contains($0) })
+                .max(by: { a, b in distance(a, rest, calendar) < distance(b, rest, calendar) })
+        else { return chosen }
+        chosen = rest + [target]
+        return chosen.sorted()
+    }
+
+    /// Days to the nearest other gym day: a moved session goes where the week is emptiest.
+    private static func distance(_ day: Date, _ chosen: [Date], _ calendar: Calendar) -> Int {
+        chosen.map { abs(calendar.dateComponents([.day], from: $0, to: day).day ?? 0) }.min() ?? 7
     }
 }
 
@@ -82,5 +112,26 @@ public enum ExamWeek {
             )
         }
         return GeneratedWeek(phase: week.phase, weekStart: week.weekStart, sessions: lighter)
+    }
+}
+
+/// Which days count toward "days trained in a row" (the seven-day rule).
+/// A session whose every set is preparation, mobility or recovery work — or
+/// an easy aerobic flush (conditioning at the lowest fatigue, no impact) — is
+/// a recovery day, not a training day: easy movement is part of resting.
+/// Practice, games, Health workouts and any session with real work count.
+public enum TrainingStreak {
+    public static let restfulRoles: Set<String> = ["prep", "mobility", "recovery"]
+
+    public static func isRestful(_ profile: ExerciseProfile) -> Bool {
+        restfulRoles.contains(profile.role)
+            || (profile.role == "conditioning" && profile.fatigue <= 1 && profile.impact == 0)
+    }
+
+    /// `profiles`: the plan profile of each logged set's exercise (nil = unknown).
+    /// An unknown exercise or a session without sets counts as training.
+    public static func counts(_ profiles: [ExerciseProfile?]) -> Bool {
+        guard !profiles.isEmpty else { return true }
+        return !profiles.allSatisfy { $0.map(isRestful) ?? false }
     }
 }

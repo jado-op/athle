@@ -231,3 +231,36 @@ doesn't know the seven-day rule and still places a gym day there, and today's pl
 into recovery. Moving it to a day that keeps a rest day in the week is Phase 2.2c (weekly
 priorities), measured against this table. The extra conditioning minutes in several scenarios come
 from the same days shifting the week's sessions; also 2.2c (conditioning only for a real need).
+
+## Phase 2.2c step 1 against Phase 2.2b (2026-12-13)
+
+Recovery sessions no longer count as training days, and the week placement keeps one day off. Gym = development +
+after-practice sessions over the whole run; blocked = days the gate said no added training.
+
+| Scenario | Gym | Development | After practice | Recovery | Blocked days |
+|---|---|---|---|---|---|
+| 01-basketball-16-inseason | 13 → 22 | 4 → 10 | 9 → 12 | 10 → 9 | 34 → 26 |
+| 02-golf-17-offseason | 56 → 72 | 24 → 36 | 32 → 36 | 8 → 12 | 12 → 0 |
+| 03-xc-15-beginner | 24 → 48 | 0 → 0 | 24 → 48 | 6 → 12 | 42 → 12 |
+| 04-beginner-13-home | 35 → 48 | 15 → 24 | 20 → 24 | 16 → 12 | 13 → 0 |
+| 05-soccer-gk-17 | 42 → 58 | 17 → 22 | 25 → 36 | 11 → 12 | 18 → 0 |
+| 06-volleyball-middle-18-perf | 60 → 72 | 40 → 48 | 20 → 24 | 10 → 12 | 14 → 0 |
+| 07-swimmer-sprinter-16 | 27 → 47 | 2 → 2 | 25 → 45 | 5 → 10 | 40 → 15 |
+| 08-ice-hockey-d-17-congested | 4 → 8 | 0 → 0 | 4 → 8 | 4 → 8 | 24 → 16 |
+| 09-track-sprinter-17 | 48 → 72 | 8 → 12 | 40 → 60 | 8 → 12 | 28 → 0 |
+| 10-wrestler-16-illness | 20 → 28 | 0 → 0 | 20 → 28 | 7 → 7 | 14 → 2 |
+| 11-baseball-pitcher-17-shoulder | 8 → 12 | 0 → 0 | 8 → 12 | 6 → 6 | 14 → 6 |
+| 12-football-lineman-17-head | 12 → 21 | 2 → 5 | 10 → 16 | 5 → 5 | 15 → 6 |
+| 13-tennis-15-limited-time | 40 → 47 | 18 → 21 | 22 → 26 | 2 → 5 | 9 → 1 |
+| 14-rower-18-outside-runs | 25 → 48 | 5 → 8 | 20 → 40 | 4 → 8 | 27 → 0 |
+| 15-skier-16-offseason | 48 → 48 | 36 → 36 | 12 → 12 | 0 → 0 | 0 → 0 |
+| 16-lacrosse-midfield-16-missedo | 34 → 40 | 18 → 22 | 16 → 18 | 7 → 5 | 6 → 0 |
+| 17-gymnast-14 | 31 → 48 | 6 → 8 | 25 → 40 | 5 → 8 | 20 → 0 |
+| 18-conflict-tired-before-game | 16 → 19 | 10 → 12 | 6 → 7 | 2 → 2 | 3 → 1 |
+| 19-multi-sport-change | 28 → 40 | 12 → 20 | 16 → 20 | 14 → 10 | 12 → 0 |
+| 20-no-wearable-goal-change | 37 → 49 | 17 → 24 | 20 → 25 | 9 → 9 | 16 → 5 |
+| 21-field-hockey-gk-15-ankle | 30 → 30 | 18 → 18 | 12 → 12 | 0 → 0 | 0 → 0 |
+| 22-powerlifter-18-24wk | 92 → 104 | 92 → 104 | 0 → 0 | 8 → 12 | 8 → 0 |
+
+Safety: 0 violations in 22 scenarios, selftest 16 of 16. The rise in after-practice sessions is the old
+every-practice-day add-on no longer hidden by blocked weeks; step 2 addresses it.

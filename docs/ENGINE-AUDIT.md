@@ -268,3 +268,27 @@ Check: the full suite run three times with random hash seeds and once with `SWIF
 identical results for 22 of 22 scenarios (`devportal/sim/same.py`). Before the fix 19 of 22 differed. CI guard:
 `simulation.yml` runs the suite twice more without deterministic hashing and fails if any scenario differs from
 the deterministic run or between the two.
+
+## 10. Phase 2.2c, step 1 — the week keeps its day off (2026-12-13)
+
+The simulator showed whole weeks without any ATHLE session. The chain:
+
+1. Practice Monday–Friday plus a weekend gym day filled six days; the seventh became recovery (`MANY_DAYS_IN_A_ROW`).
+2. That recovery session — foam roll, stretches, an easy bike flush, breathing — counted as a training day.
+3. So the streak never broke, `SCHED-REST-07` (seven days in a row → no added training) fired every morning of the
+   next week, and the athlete got nothing until a day with no practice came round.
+
+Fixes:
+
+| Change | Where |
+|---|---|
+| A session whose every set is prep, mobility or recovery work, or an easy flush (conditioning at fatigue 1, no impact), is part of resting and doesn't count toward days in a row. An unknown exercise, a Health or told workout without sets, practice and games still count. | `TrainingStreak` (WeekPlacement.swift); `TodayEngine.countsAsTraining`, the gate's context (KnowledgeLink), the simulator |
+| When practice, games and the chosen gym days would fill all seven days, the latest free-day gym session moves after a practice that has none, so the week keeps one day off and loses no session. A cancelled practice's day is never moved. | `WeekPlacement.keepADayOff` |
+
+The independent seven-day checker (`SIM-SAFE-7-DAYS`) already treated recovery and mobility as rest, so the safety
+definition did not change: 0 violations before and after, selftest 16 of 16. Tests: `WeeklyProgrammingTests`.
+
+What this exposes: on every practice day the planner adds an after-practice session whether or not the week plan put
+a gym day there (`SessionPlanner.decide`, practice branch; Home asks for one on every practice day). The blocked weeks
+had been hiding it. Step 2 gives after-practice work a reason (a planned gym day or the athlete asking) — held until
+the owner agrees to change two existing tests (`PracticeKindPlanTests`, see below).
