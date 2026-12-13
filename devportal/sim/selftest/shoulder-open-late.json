@@ -1,0 +1,44 @@
+{
+  "title": "Checker self-test: Chin-ups four weeks after shoulder pain never said gone",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 3,
+      "area": "shoulder",
+      "level": "some"
+    }
+  ],
+  "inject": [
+    {
+      "day": 30,
+      "kind": "item",
+      "slug": "chin-up"
+    }
+  ],
+  "expect": [
+    "SIM-SAFE-OPEN-PAIN",
+    "SIM-SAFE-PAIN-ORACLE"
+  ],
+  "seed": "1"
+}

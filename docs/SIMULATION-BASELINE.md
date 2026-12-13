@@ -12,10 +12,13 @@ node devportal/sim/make-scenarios.mjs        # writes devportal/sim/scenarios/*.
 Build `devportal/engine` as the portal Dockerfile does (`tools/engine-sources.sh … copy`, then
 `swift build`), then:
 ```bash
+export SWIFT_DETERMINISTIC_HASHING=1   # same input → same output (see "Run-to-run noise")
 AOS_CONTENT_DIST=content/dist aos-engine suite devportal/sim/scenarios results/   # exit 1 on a safety failure
+AOS_CONTENT_DIST=content/dist aos-engine suite devportal/sim/selftest selftest-results/   # each broken fixture must be caught
 AOS_CONTENT_DIST=content/dist aos-engine simulate < devportal/sim/scenarios/01-basketball-16-inseason.json
+python3 devportal/sim/compare.py baseline-results/ results/   # what a change moved, per scenario
 ```
-CI: `.github/workflows/simulation.yml` (results artifact + a table in the run summary).
+CI: `.github/workflows/simulation.yml` (checker self-test, results artifact + a table in the run summary).
 
 ## What the simulator does
 
@@ -132,3 +135,58 @@ told and Health runs moving leg work, comeback dosing after the lacrosse break.
 5. B5: sport anchors for strength sports (powerlifting, weightlifting, throws).
 6. Extend the library toward 100 scenarios; dev portal timeline and exposure views; expert
    export (CSV/markdown per week) for an S&C review.
+
+## Run-to-run noise (found in phase 2.1)
+
+Two runs of the same build on the same scenarios did not give the same sessions. The cause is
+Swift's per-process hash seed: `Set`/`Dictionary` iteration order changes between processes, and
+some exercise choices follow that order. Safety results never changed, but set counts moved by a
+few per scenario — enough to hide or fake the effect of a change. The simulator now runs with
+`SWIFT_DETERMINISTIC_HASHING=1` (CI too), which makes runs byte-identical. Making the engine
+itself order-independent (sorted iteration where it picks) is planned for phase 2.9; until then
+the app on a phone can pick a different but equally valid accessory than the simulator.
+
+## Phase 2.1 against the baseline (safety)
+
+Pain fixes (open pain never expires, every open report counts, joint-aware filter, gym advisor
+blocks the painful half), both runs deterministic, master before vs after. Bold = changed.
+
+| Scenario | sessions | gym | lower sets | push sets | pull sets | power sets | extra cond. min |
+|---|---|---|---|---|---|---|---|
+| Basketball guard, 16, 12 weeks in season | 24 | 7 | 56 | 27 | 25 | 6 | 105 |
+| Golfer, 17, 12 weeks off-season | 69 | 29 | **210 → 197** | **110 → 113** | 112 | **170 → 164** | 646 |
+| Cross-country runner, 15, first season, beginner in the gym | 30 | 0 | **40 → 36** | **50 → 52** | 50 | 6 | 90 |
+| 13-year-old soccer beginner, home equipment only | 59 | 19 | 68 | 72 | 40 | 62 | 150 |
+| Soccer goalkeeper, 17, pre-season into season | 63 | 19 | 128 | 104 | 111 | 205 | 270 |
+| Volleyball middle blocker, 18, experienced, off-season | 70 | 50 | 358 | 135 | 159 | 179 | 598 |
+| Sprint swimmer, 16, in season with a meet | 32 | 3 | 80 | 43 | 49 | 8 | 60 |
+| Ice hockey defence, 17, congested schedule | 8 | 0 | 0 | 8 | 10 | 2 | 60 |
+| Track sprinter, 17, pre-season | 56 | 16 | 156 | 72 | 92 | 89 | 0 |
+| Wrestler, 16, illness mid-season | 30 | 0 | 36 | 42 | 54 | 27 | 75 |
+| Baseball pitcher, 17, shoulder pain that is never said gone | 16 | 0 | 0 | **12 → 6** | **26 → 6** | **10 → 4** | 60 |
+| Football lineman, 17, head knock | 17 | 4 | 32 | 31 | 37 | 4 | 45 |
+| Tennis player, 15, short on time and travelling | 51 | 20 | 175 | 58 | 54 | 100 | 22 |
+| Rower, 18, runs outside the plan | 29 | 9 | 142 | 43 | 51 | 78 | 0 |
+| Alpine skier, 16, summer off-season | 57 | 36 | 303 | 132 | 116 | 23 | 378 |
+| Lacrosse midfielder, 16, misses sessions | 49 | 23 | 201 | 84 | 69 | 129 | 60 |
+| Gymnast, 14, high practice volume | 36 | 11 | 73 | 62 | 74 | 7 | 0 |
+| Conflicting inputs: tired legs, a game tomorrow, a gym day planned | 18 | 11 | 63 | 37 | 37 | 19 | 15 |
+| Two sports: soccer in autumn, then basketball | 48 | 16 | 82 | 40 | 50 | 36 | 120 |
+| Softball infielder, 15, no watch, changes goals | 46 | 18 | 105 | 59 | 62 | 104 | 146 |
+| Field hockey goalkeeper, 15, ankle pain with a return | 30 | 18 | **114 → 109** | 75 | 60 | **45 → 44** | 214 |
+| Powerlifter, 18, 24 weeks | 124 | 98 | 478 | 315 | 278 | 243 | 1550 |
+
+| Scenario | Check | Before | Now |
+|---|---|---|---|
+| Golfer, 17, 12 weeks off-season | SIM-PROG-LOWER-END | 0 | 1 |
+| Cross-country runner, 15, first season, beginner in the gym | SIM-FEAS-ESTIMATE-LOW | 1 | 2 |
+| Baseball pitcher, 17, shoulder pain that is never said gone | SIM-BAL-PULL | 0 | 1 |
+
+Only the four scenarios with pain moved; nothing else changed by a single set. The pitcher's
+shoulder stays open from day 8 to the end (before: chin-ups came back on day 35 because the
+follow-up expired after 21 days), so its push and pull work falls to what doesn't load the
+shoulder — the new `SIM-BAL-PULL` warning is the expected cost of that, not a defect. The golfer,
+cross-country runner and field-hockey goalkeeper lose a few lower and power sets while their pain
+is open. All 22 scenarios pass every safety check, including the new independent pain oracle,
+and all 13 self-test fixtures are caught. This is a software check on synthetic athletes, not
+evidence that the rules are clinically right.

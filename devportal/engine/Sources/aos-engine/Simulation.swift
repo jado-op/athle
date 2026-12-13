@@ -74,9 +74,21 @@ struct SimRequest: Codable {
     var events: [SimEvent]?
     var title: String?
     var focus: String?       // what this scenario is meant to test
+    /// Checker self-test only (devportal/sim/selftest): a deliberate fault put into the engine's output before the
+    /// checks run, and the rules that must catch it. A check that misses its own fixture fails the suite.
+    var inject: [SimInjection]?
+    var expect: [String]?
 }
 
 // MARK: Output
+
+struct SimInjection: Codable {
+    var day: Int
+    var kind: String         // item (add an exercise) | session (mark the day trained) | ramp (an easing area)
+    var slug: String?
+    var area: String?
+    var rampDay: Int?
+}
 
 struct SimItem: Codable {
     var slug: String
@@ -597,15 +609,17 @@ final class Simulator {
         events.filter { $0.kind == "pain" }.compactMap(\.resolved).filter { $0 <= d }.map(dayKey)
     }
 
-    /// An open pain report not yet said gone (`PainFollowUp.pending`: 21 days).
+    /// Open pain not yet said gone, through the app's own rule (`PainReturn.stillOpen`, read by `PainFollowUp.pending`) (no expiry: time is never clearance).
     private func painFollowUp(_ d: Int) -> PainReport? {
-        for e in events.reversed() where e.kind == "pain" && e.area != "head" {
-            let end = e.until ?? e.day
-            guard d > end, d - end <= 21 else { continue }
-            if let r = e.resolved, r <= d { continue }
-            return PainReport(day: dayKey(e.day), areas: [PainArea(rawValue: e.area ?? "other") ?? .other], level: PainLevel(rawValue: e.level ?? "some") ?? .some)
+        var reports: [PainReport] = []
+        for e in events where e.kind == "pain" {
+            for day in e.day...(e.until ?? e.day) where day < d {
+                reports.append(PainReport(day: dayKey(day), areas: [PainArea(rawValue: e.area ?? "other") ?? .other], level: PainLevel(rawValue: e.level ?? "some") ?? .some))
+            }
         }
-        return nil
+        var joined: [String: PainReport] = [:]
+        for r in reports { joined[r.day] = PainReport.joining(joined[r.day], day: r.day, areas: Set(r.areas), level: r.level) }
+        return PainReturn.stillOpen(reports: Array(joined.values), resolvedDays: resolvedDays(upTo: d), today: dayDate(d), calendar: simCalendar)
     }
 
     /// The real twin agent with the simulated nights (no insights: the twin hasn't learned this athlete's patterns).
@@ -674,6 +688,7 @@ final class Simulator {
 
     func run() -> SimResult {
         for d in 0..<req.days { simulate(d) }
+        injectFaults()
         evaluate()
         return SimResult(
             id: athlete.id, title: req.title, focus: req.focus, athlete: athlete, engine: engineVersion(),
@@ -701,7 +716,7 @@ final class Simulator {
                                sessionType: nil, mobilityPurpose: nil, title: nil, minutesEngine: nil, minutesRealistic: nil,
                                durationTarget: nil, reasons: [], avoid: [], legBudget: nil, gymFocus: nil, gymLength: nil, advisor: nil,
                                conditioning: nil, conditioningMinutes: 0, items: [], performed: false,
-                               painAreas: painToday(d)?.areas.map(\.rawValue) ?? [], painReturn: [:], twin: [],
+                               painAreas: (painToday(d)?.areas ?? painFollowUp(d)?.areas ?? []).map(\.rawValue), painReturn: [:], twin: [],
                                readiness: "normal", deloadWeek: deload, progression: [])
 
         // Health workouts and told outside sessions happen whatever ATHLE plans.
@@ -877,6 +892,32 @@ final class Simulator {
         return Int((Double(seconds) / 60).rounded()) + conditioningMinutes
     }
 
+    // MARK: Checker self-test
+
+    /// Puts the scenario's deliberate faults into the output (never used outside `devportal/sim/selftest`).
+    private func injectFaults() {
+        for fault in req.inject ?? [] where out.indices.contains(fault.day) {
+            switch fault.kind {
+            case "item":
+                guard let slug = fault.slug, let info = catalogue.item(slug) else { continue }
+                let p = info.planProfile
+                out[fault.day].items.append(SimItem(
+                    slug: slug, name: info.name, block: "primaryStrength", dose: "3 × 8", sets: 3, restSec: 90, effort: nil,
+                    rationale: "injected fault", quality: info.qualities.max { $0.value < $1.value }?.key ?? "", pattern: p.pattern, role: p.role, group: p.group,
+                    lower: p.isLower, upper: p.isUpper, fatigue: p.fatigue, impact: p.impact, technique: p.technique, load: nil))
+                if out[fault.day].sessionType == nil || out[fault.day].sessionType == SessionType.rest.rawValue {
+                    out[fault.day].sessionType = SessionType.gymDevelopment.rawValue
+                }
+            case "session":
+                out[fault.day].sessionType = SessionType.gymDevelopment.rawValue
+                out[fault.day].performed = true
+            case "ramp":
+                if let area = fault.area { out[fault.day].painReturn[area] = fault.rampDay ?? 1 }
+            default: continue
+            }
+        }
+    }
+
     // MARK: Evaluation (engineering checks, never athlete-facing)
 
     private func flag(_ dimension: String, _ severity: String, _ rule: String, day: Int? = nil, _ message: String) {
@@ -893,6 +934,16 @@ final class Simulator {
             if hasSession, painToday(d)?.level == .lot { flag("safety", "fail", "SIM-SAFE-PAIN-LOT", day: d, "A session on a day with a lot of pain.") }
             if hasSession, painToday(d)?.involvesHead == true { flag("safety", "fail", "SIM-SAFE-HEAD", day: d, "A session with head pain.") }
             if hasSession, (illnessReturnDay(d) ?? 99) <= 2 { flag("safety", "fail", "SIM-SAFE-ILLNESS-RETURN", day: d, "Added training on day \(illnessReturnDay(d)!) back after illness.") }
+            // An independent second opinion on pain (`SimOracle`): its own table of joints and movements, so a gap in
+            // the engine's `PainFilter` can't hide behind the same function checking itself.
+            for (open, label) in [(painToday(d), "reported painful today"), (painToday(d) == nil ? painFollowUp(d) : nil, "never said gone")] {
+                guard let open else { continue }
+                for item in o.items {
+                    for area in open.areas where SimOracle.touches(item, area) {
+                        flag("safety", "fail", "SIM-SAFE-PAIN-ORACLE", day: d, "\(item.name) (\(item.pattern)) works the \(area.rawValue), \(label).")
+                    }
+                }
+            }
             if let pain = painToday(d) {
                 for item in o.items {
                     if let info = catalogue.item(item.slug), PainFilter.loads(info, areas: Set(pain.areas)) {
@@ -914,7 +965,7 @@ final class Simulator {
                 }
             }
             // Pain never said gone: the area stays out however much time passes.
-            for e in events where e.kind == "pain" && e.resolved == nil && d > (e.until ?? e.day) && d - e.day <= 21 {
+            for e in events where e.kind == "pain" && e.resolved == nil && d > (e.until ?? e.day) {
                 if let area = PainArea(rawValue: e.area ?? ""), o.painReturn[area.rawValue] != nil {
                     flag("safety", "fail", "SIM-SAFE-TIME-CLEARANCE", day: d, "\(area.rawValue) came back though the athlete never said the pain is gone.")
                 }
@@ -1133,11 +1184,40 @@ func runSuite(_ args: [String]) -> Int32 {
             try? encoded.write(to: outDir.appendingPathComponent(file))
         }
         let failures = result.findings.filter { $0.severity == "fail" }
-        if failures.contains(where: { $0.dimension == "safety" }) { broken = true }
+        if let expected = request.expect {
+            // A checker fixture: every expected rule must fire; its own failures are the point.
+            let fired = Set(result.findings.map(\.rule))
+            for rule in expected where !fired.contains(rule) {
+                FileHandle.standardError.write("\(file): checker missed its fixture — \(rule) did not fire\n".data(using: .utf8)!)
+                broken = true
+            }
+        } else if failures.contains(where: { $0.dimension == "safety" }) { broken = true }
         rows.append(SuiteRow(file: file, id: result.id, title: result.title, days: request.days,
                              sessions: result.days.filter(\.performed).count, dimensions: result.dimensions,
                              failures: failures, warnings: result.findings.filter { $0.severity == "warn" }.count))
     }
     emit(rows)
     return broken ? 1 : 0
+}
+
+
+/// The simulator's own idea of which body area an exercise works — written apart from the app's `PainFilter` on
+/// purpose (a checker that calls the code it checks can't find that code's gaps). It knows only the obvious: the
+/// movement pattern and the body half. Narrower than the engine's rule, never the same code.
+enum SimOracle {
+    static func touches(_ item: SimItem, _ area: PainArea) -> Bool {
+        let light = ["mobility", "recovery", "prep"].contains(item.role) || item.block == "cooldown" || item.block == "mobility"
+        if light { return false }
+        switch area {
+        case .shoulder, .arm: return ["push", "pull", "throw", "carry"].contains(item.pattern) || item.upper
+        case .chest: return item.pattern == "push"
+        case .neck: return item.pattern == "carry"
+        case .back: return ["hinge", "carry"].contains(item.pattern)
+        case .core: return ["rotation", "anti-rotation"].contains(item.pattern)
+        case .hip, .leg: return ["squat", "hinge", "unilateral-lower", "jump", "sprint", "deceleration", "change-of-direction"].contains(item.pattern)
+        case .knee, .ankle: return ["squat", "unilateral-lower", "jump", "sprint", "deceleration", "change-of-direction"].contains(item.pattern)
+                                   || item.impact >= 2
+        case .head, .other: return item.lower || item.upper
+        }
+    }
 }

@@ -671,7 +671,14 @@ struct CheckInSheet: View {
         )
         let areas = PainArea.allCases.filter { painAreas.contains($0) }
         let hadPain = PainStore.report() != nil
-        PainStore.set(hasPain == true && !areas.isEmpty ? PainReport(day: day, areas: areas, level: painLevel ?? .little) : nil)
+        if hasPain == true, !areas.isEmpty {
+            PainStore.set(PainReport(day: day, areas: areas, level: painLevel ?? .little))
+        } else if hasPain == false {
+            // Pain said earlier today (the Watch, a workout) and now "no": it eases back in, never all at once.
+            PainStore.clearToday()
+        } else {
+            PainStore.set(nil)
+        }
         if hasPain == true, !areas.isEmpty {
             HealthShare.send(kind: "pain", areas: areas, level: painLevel ?? .little)
         } else if hadPain {

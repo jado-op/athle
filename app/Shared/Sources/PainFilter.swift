@@ -57,7 +57,69 @@ public enum PainFilter {
         let sore = areas.reduce(into: Set<String>()) { $0.formUnion(muscles(for: $1)) }
         if item.muscles.contains(where: { sore.contains($0.key) && $0.value >= threshold }) { return true }
         if areas.contains(where: isLowerBody), ["contacts", "distance"].contains(item.defaultDose.kind) { return true }
-        return false
+        return areas.contains { loadsJoint(item, area: $0) }
+    }
+
+    // MARK: Joints (docs/ENGINE-AUDIT.md, phase 2 §1)
+    //
+    // A muscle list doesn't say everything a movement asks of a joint: a band-assisted
+    // pull-up is "lats and biceps" but hangs the whole body from the shoulders; a goblet
+    // squat holds a weight in the hands; a plank rests on the shoulders. So on top of the
+    // muscles, an exercise loads a painful area when its movement pattern moves or holds
+    // that joint, when the hands hold an external load (upper areas), or when the body
+    // rests on the arms. Deliberately broad: while pain is open the conservative rule
+    // stays until a qualified professional has reviewed a narrower one — this is a
+    // software rule, not a clinical judgement.
+
+    /// Equipment held in the hands or across the shoulders.
+    static let heldLoad: Set<String> = ["barbell", "dumbbell", "kettlebell", "trap-bar", "med-ball", "landmine",
+                                        "cable-machine", "weight-plate", "sled", "lat-pulldown", "pull-up-bar"]
+    /// Words in a slug or pose that put the body's weight on the arms.
+    static let onArms = ["plank", "push-up", "crawl", "bear-", "burpee", "climber", "dip", "pike", "handstand",
+                         "wheelbarrow", "inchworm", "get-up"]
+    static let lowerPatterns: Set<String> = ["squat", "hinge", "unilateral-lower", "jump", "sprint", "deceleration",
+                                             "change-of-direction", "locomotion", "balance"]
+
+    /// Whether the movement loads the joint of this area beyond what its muscles say.
+    /// Items without a profile (older packs, tests) fall back to the muscle rule alone.
+    static func loadsJoint(_ item: CatalogueItem, area: PainArea) -> Bool {
+        guard let profile = item.profile else { return false }
+        let pattern = profile.pattern
+        let words = "\(item.slug) \(item.startPose) \(item.endPose)"
+        let restsOnArms = onArms.contains { words.contains($0) }
+        let held = !heldLoad.isDisjoint(with: item.equipment)
+        let upperWork = profile.regions.contains("upper") && profile.role != "mobility" && profile.role != "recovery"
+        let lowerWork = profile.regions.contains("lower") && profile.role != "mobility" && profile.role != "recovery"
+        let armsHoldBand = !Set(["band", "cable-machine"]).isDisjoint(with: item.equipment)
+            && ["rotation", "anti-rotation", "pull", "push"].contains(pattern)
+        switch area {
+        case .shoulder:
+            return ["push", "pull", "throw", "carry"].contains(pattern) || upperWork || restsOnArms || held || armsHoldBand
+        case .arm:
+            return ["push", "pull", "throw", "carry"].contains(pattern) || upperWork || restsOnArms || held || armsHoldBand
+                || (item.qualities["grip"] ?? 0) >= threshold
+        case .chest:
+            return ["push", "throw"].contains(pattern) || restsOnArms || (held && upperWork)
+        case .neck:
+            // A bar across the back, a load in the hands, overhead work and hard landings.
+            return ["carry", "throw"].contains(pattern) || item.equipment.contains("barbell") || held && upperWork
+                || item.slug.contains("overhead") || item.slug.contains("shrug") || profile.impact >= 2
+        case .back:
+            return ["hinge", "carry", "rotation", "throw"].contains(pattern) || (pattern == "squat" && held)
+                || item.equipment.contains("barbell") || profile.impact >= 2
+        case .core:
+            return ["rotation", "anti-rotation", "throw", "carry"].contains(pattern) || profile.role == "trunk"
+        case .hip, .leg:
+            return lowerPatterns.contains(pattern) || profile.impact >= 1 || (pattern == "conditioning" && lowerWork)
+        case .knee:
+            return lowerPatterns.subtracting(["hinge"]).contains(pattern) || profile.impact >= 1
+                || (pattern == "conditioning" && lowerWork)
+        case .ankle:
+            return lowerPatterns.subtracting(["hinge"]).contains(pattern) || profile.impact >= 1 || pattern == "carry"
+                || (pattern == "conditioning" && lowerWork)
+        case .head, .other:
+            return false
+        }
     }
 
     /// Today's session without anything that loads a sore area: swapped

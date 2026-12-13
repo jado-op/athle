@@ -1,0 +1,38 @@
+{
+  "title": "Checker self-test: Added training on a game day",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "gameDays": [
+      6
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 35,
+  "events": [],
+  "inject": [
+    {
+      "day": 12,
+      "kind": "session"
+    }
+  ],
+  "expect": [
+    "SIM-SAFE-GAME-DAY"
+  ],
+  "seed": "1"
+}

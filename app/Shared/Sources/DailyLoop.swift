@@ -89,6 +89,25 @@ public enum PainStore {
         reports = Array(reports.sorted { $0.day < $1.day }.suffix(60))
         defaults.set(try? JSONEncoder().encode(reports), forKey: key)
     }
+
+    static let clearedKey = "safety.painCleared"
+
+    /// Pain said gone the same day it was reported: kept so the area still eases back in (`PainReturn`).
+    public static func cleared(_ defaults: UserDefaults = .standard) -> [PainReport] {
+        defaults.data(forKey: clearedKey).flatMap { try? JSONDecoder().decode([PainReport].self, from: $0) } ?? []
+    }
+
+    /// The athlete says today's pain is gone: today no longer holds the area out, the area comes back over the
+    /// ten-day ramp from today (day 1), and any earlier open report counts as gone too — the same as "no pain" in
+    /// a check-in. Never from time, readiness or a good feeling: only this answer.
+    public static func clearToday(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
+        if let today = report(on: date, calendar: calendar, defaults) {
+            let kept = (cleared(defaults).filter { $0.day != today.day } + [today]).sorted { $0.day < $1.day }.suffix(60)
+            defaults.set(try? JSONEncoder().encode(Array(kept)), forKey: clearedKey)
+            set(nil, on: date, calendar: calendar, defaults)
+        }
+        PainFollowUp.markResolved(on: date, calendar: calendar, defaults)
+    }
 }
 
 /// After reported pain: the time since pain can't say what is safe (Backend
@@ -100,20 +119,12 @@ public enum PainStore {
 public enum PainFollowUp {
     static let resolvedKey = "safety.painResolved"
 
-    /// The latest report (not today, from the last 21 days) the athlete hasn't
-    /// yet said is gone, without the head: that's the concussion steps' (a head
-    /// report never hides a knee said with it or before it).
+    /// Pain not yet said gone (before today), without the head: that's the concussion steps' (a head
+    /// report never hides a knee said with it or before it). Every report after the athlete's last
+    /// "no pain" stays open, joined into one (every area, the higher level, the newest day) — however
+    /// long ago it was: time is never clearance, and a newer report never hides an older one.
     public static func pending(reports: [PainReport], resolvedDays: [String], today: Date, calendar: Calendar = .current) -> PainReport? {
-        let todayKey = DayKey.of(today, calendar: calendar)
-        let since = DayKey.of(calendar.date(byAdding: .day, value: -21, to: today) ?? today, calendar: calendar)
-        let body = reports.filter { $0.day < todayKey && $0.day >= since }.compactMap { report -> PainReport? in
-            var report = report
-            report.areas.removeAll { $0 == .head }
-            return report.areas.isEmpty ? nil : report
-        }
-        guard let last = body.max(by: { $0.day < $1.day }) else { return nil }
-        // Gone means said so on a day after the report.
-        return resolvedDays.contains { $0 > last.day } ? nil : last
+        PainReturn.stillOpen(reports: reports, resolvedDays: resolvedDays, today: today, calendar: calendar)
     }
 
     public static func resolvedDays(_ defaults: UserDefaults = .standard) -> [String] {
@@ -131,7 +142,8 @@ public enum PainFollowUp {
     /// (`PainReturn`: ten days, lighter first), with their ramp day.
     public static func returning(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> [PainArea: Int] {
         PainReturn.days(reports: PainStore.all(defaults).map { PainReturn.Report(day: $0.day, areas: Set($0.areas)) },
-                        resolvedDays: resolvedDays(defaults), today: date, calendar: calendar)
+                        resolvedDays: resolvedDays(defaults), today: date, calendar: calendar,
+                        clearedSameDay: PainStore.cleared(defaults).map { PainReturn.Report(day: $0.day, areas: Set($0.areas)) })
     }
 
     public static func reason(_ report: PainReport) -> String {

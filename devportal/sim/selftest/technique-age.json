@@ -1,0 +1,36 @@
+{
+  "title": "Checker self-test: Depth jumps at 13",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 13,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [],
+  "inject": [
+    {
+      "day": 9,
+      "kind": "item",
+      "slug": "depth-jump"
+    }
+  ],
+  "expect": [
+    "SIM-SUIT-TECHNIQUE-AGE"
+  ],
+  "seed": "1"
+}

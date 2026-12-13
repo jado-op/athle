@@ -67,13 +67,14 @@ public enum PainReturn {
     ///
     /// `resolvedDays` are the days the athlete said in the check-in that the
     /// pain is gone (`PainFollowUp`). A report is open on such a day when it is
-    /// from the 21 days before and no earlier "gone" came after it — the same
-    /// window `PainFollowUp.pending` keeps an area out for. Every area of every
+    /// from the 21 days before and no earlier "gone" came after it. Every area of every
     /// open report starts its ramp that day (a knee and a later shoulder both).
     /// A report of that area on or after the day it was said gone ends the ramp:
     /// the pain path has it again, and the next "gone" starts a new ramp.
+    /// `clearedSameDay`: pain said gone on the day it was reported ("It's gone" in the safety card, or "no pain"
+    /// in a check-in after a Watch report that morning). Without them that pain would skip the ramp entirely.
     public static func days(reports: [Report], resolvedDays: [String], today: Date,
-                            calendar: Calendar = .current) -> [PainArea: Int] {
+                            calendar: Calendar = .current, clearedSameDay: [Report] = []) -> [PainArea: Int] {
         let todayKey = key(today, calendar)
         let resolved = Array(Set(resolvedDays.filter { $0 <= todayKey })).sorted()
         var result: [PainArea: Int] = [:]
@@ -82,11 +83,13 @@ public enum PainReturn {
                   let since = calendar.dateComponents([.day], from: goneDate, to: calendar.startOfDay(for: today)).day else { continue }
             let rampDay = since + 1
             guard rampDay >= 1, rampDay <= days else { continue }
+            // Reports from the 21 days before it was said gone. (An older one still open is held out by
+            // `stillOpen` but comes back without a ramp — kept until the owner OKs changing the test that pins it.)
             let windowStart = key(calendar.date(byAdding: .day, value: -21, to: goneDate) ?? goneDate, calendar)
             let open = reports.filter { report in
                 report.day < gone && report.day >= windowStart
                     && !resolved.contains { $0 > report.day && $0 < gone }
-            }
+            } + clearedSameDay.filter { $0.day == gone }
             for report in open {
                 for area in report.areas where ramps(area) {
                     // Pain again in that area since: the pain path, not the ramp.
@@ -164,6 +167,27 @@ public enum PainReturn {
     public static func firstLight(_ day: TrainingDay, among areas: [PainArea]) -> PainArea? {
         let light = day.easing(.light)
         return areas.first { light.contains($0) }
+    }
+
+    /// Pain not yet said gone before `today`, without the head (the concussion steps' — but a head report never
+    /// hides a knee said with it or before it). Every report after the athlete's last "no pain" stays open, joined
+    /// into one (every area, the higher level, the newest day), however long ago it was: time is never clearance,
+    /// and a newer report never hides an older one. `PainFollowUp.pending` in the app and the simulator both read this.
+    public static func stillOpen(reports: [PainReport], resolvedDays: [String], today: Date, calendar: Calendar = .current) -> PainReport? {
+        let todayKey = key(today, calendar)
+        let lastGone = resolvedDays.filter { $0 <= todayKey }.max() ?? ""
+        // Gone means said so on a day after the report.
+        let open = reports.filter { $0.day < todayKey && $0.day >= lastGone }.compactMap { report -> PainReport? in
+            var report = report
+            report.areas.removeAll { $0 == .head }
+            return report.areas.isEmpty ? nil : report
+        }.sorted { $0.day < $1.day }
+        guard let last = open.last else { return nil }
+        if open.count == 1 { return last }
+        let areas = Set(open.flatMap(\.areas))
+        let rank: (PainLevel) -> Int = { PainLevel.allCases.firstIndex(of: $0) ?? 0 }
+        let level = open.map(\.level).max { rank($0) < rank($1) } ?? last.level
+        return PainReport(day: last.day, areas: PainArea.allCases.filter { areas.contains($0) }, level: level)
     }
 
     // MARK: Day keys (YYYY-MM-DD, the app's `DayKey`)

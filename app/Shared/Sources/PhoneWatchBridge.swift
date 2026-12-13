@@ -73,6 +73,11 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
                 let merged = Array(Set((existing?.areas ?? []).filter { $0 != .other } + said)).sorted { $0.rawValue < $1.rawValue }
                 PainStore.set(PainReport(day: day, areas: merged, level: level ?? existing?.level ?? .some), on: date, calendar: calendar)
             }
+            // A head said on the Watch pauses training like everywhere else (phase 2 §1: every input surface the same).
+            if areas.contains(.head), DayStatusStore.status() != .concussion {
+                DayStatusStore.set(.concussion, days: nil)
+                HealthShare.send(kind: "paused")
+            }
         }
     }
 

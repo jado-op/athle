@@ -66,7 +66,8 @@ PlanStore.rebuild ─► WeeklyPlan.generate: PlanGenerator → PlanCustomizer �
 6. **Pain filter is muscle-based.** `PainFilter.loads` checks the item's muscles against an
    area's list. Shoulder lists deltoids/rotator cuff but not the lats, so hanging and overhead
    pulls (band-assisted pull-up: lats 0.8, biceps 0.5) pass with an open shoulder pain.
-   Needs a review by a clinician/S&C coach before changing (baseline finding B1).
+   Needs a review by a clinician/S&C coach before changing (baseline finding B1). **Phase 2.1:**
+   joint rule added beside the muscle list (§7); the area tables still need that review.
 
 ## 5. Evidence audit (classification, no new citations)
 
@@ -99,3 +100,73 @@ classified the rules the simulator exercises; nothing new was cited.
 - Twin insights (learned patterns) aren't simulated: only the sleep and flat-days steers.
 - Not simulated yet: Tell parsing, practice kinds (dry land), customized plan slots, the
   readiness band applier, push-up counter load.
+
+## 7. Phase 2.1 — the pain pipeline (2026-12-13)
+
+Started from baseline finding B1 (open shoulder pain still got hanging pulls) and audited every
+path pain takes, not only the muscle list. Three kinds of claim are kept apart here:
+**software check** (code and tests prove the rule is applied as written), **evidence** (a study
+supports the rule), **clinical review** (a qualified person agreed). Everything below is a
+software check. None of it is evidence or a clinical review.
+
+### Where pain comes in, and what each path does
+
+| Input | Before | Now |
+|---|---|---|
+| Morning check-in "pain" | report saved, area out today | unchanged |
+| Morning check-in "no pain" | marks gone; a report from **the same day** (e.g. a Watch report that morning) was deleted — that area skipped the ten-day ramp | `PainStore.clearToday`: the report moves to a cleared list and still ramps (`PainReturn.days(clearedSameDay:)`) |
+| Safety card "It's gone" | deleted today's report — no ramp | same fix (`clearToday`) |
+| Evening "Something hurt" | joins the day's report | unchanged |
+| Health workout check "hurt" | report; head → concussion steps | unchanged |
+| Tell ATHLE | report; head knock → concussion steps | unchanged |
+| Watch "Something hurts" | report saved, **head did not pause training** | head → concussion status + parent notice, like the phone |
+| Live workout "Something hurts" / voice | report saved, **head did not pause training** | same fix |
+| Live workout "It's fine, keep going" | nothing saved | unchanged on purpose: it is the escape for a voice false positive; the athlete said it isn't pain |
+
+### Holes found in the rules
+
+1. **Muscle list, not joint (B1).** `PainFilter.loads` compared an item's muscles with a list per
+   area. A pull-up's lats aren't "shoulder", so it passed. Now an item also counts as loading an
+   area by what the joint does (`PainFilter.loadsJoint`): pattern (push, pull, throw, carry…),
+   region, held load (bar, dumbbell, cable…), resting on the arms (plank, push-up, crawl), impact,
+   per area. Deliberately broad. Items without a profile are untouched, so the old tests hold.
+2. **Time was clearance after 21 days.** `PainFollowUp.pending` only looked at the last 21 days:
+   on day 22 a never-said-gone shoulder came back at full load. In the pitcher scenario this put
+   chin-ups back from day 35. Now nothing expires (`PainReturn.stillOpen`).
+3. **A newer report hid an older one.** Only the newest open report counted, so a knee never said
+   gone was back in full once a shoulder was reported. Now every report after the last "no pain"
+   stays open, joined (all areas, the higher level).
+4. **The gym advisor could pick the painful half.** With knee pain it could still choose legs (the
+   session builder then emptied it). Lower pain now blocks legs and full body; upper pain
+   (shoulder, chest, arm, back, neck) blocks upper and full body, with the reason "Pain in your
+   knee — it stays out until you say it's gone".
+5. **Kept, needs an owner decision:** a report older than 21 days that is said gone comes back
+   without the ten-day ramp (`PainReturnTests.testReportsOlderThanTheFollowUpWindowDontRamp`
+   pins it). Removing that window is safer; changing an existing test needs the owner's OK.
+
+Readiness never clears pain: a "good" morning, Recovery %, or the ten days passing don't touch
+any of it (`PainSafetyTests.testFeelingGreatDoesNotClearPain`).
+
+### Making the checks prove themselves
+
+The simulator's pain checks called the same `PainFilter.loads` they were checking — a filter
+gap could never show up as a failure ("zero safety failures" meant nothing for pain). Now:
+
+- `SimOracle` — a separate table of joints and movement patterns, written apart from
+  `PainFilter`, checks every item on a pain day (`SIM-SAFE-PAIN-ORACLE`).
+- `devportal/sim/selftest/` — 13 fixtures, each planting one fault in the engine's output
+  (`inject`) and naming the checks that must catch it (`expect`): a session on a sick day, with
+  a lot of pain, with head pain, on illness return day 1, pull-ups on shoulder-pain day,
+  chin-ups four weeks after shoulder pain never said gone, box jumps on knee return day 2, a ramp
+  nobody asked for, a ramp on time alone, training on a game day, a coached lift for a lone
+  beginner, depth jumps at 13, back squats on a game eve. CI fails when any check stays silent.
+- Not self-tested yet: `SIM-SAFE-7-DAYS` reads the engine's own gate result, so a planted
+  session can't fool it; it needs its own count of days in a row first.
+
+### Tests
+
+`app/ATHLETests/Sources/PainSafetyTests.swift` (harness): the pitcher's open shoulder over every
+focus and length; every area × six sports × every focus; a muscle list isn't the whole joint;
+feeling great doesn't clear; a ramp never relaxes open pain; the advisor avoids the painful half;
+the ramp takes the joint broader; pain said gone the same day still ramps; open pain never
+expires; a newer report never hides an older one.

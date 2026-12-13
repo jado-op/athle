@@ -244,7 +244,12 @@ public enum GymAdvisor {
         var notToday: [GymFocus: String] = [:]
         // Legs: recovery between sessions, games, practice, soreness.
         var legsBlocked: String?
-        if day.gameToday { legsBlocked = tr("\(day.Event) today") }
+        // Open pain first (stop-and-get-checked stays in force): the half it sits in isn't
+        // the session's focus, whatever else is due (phase 2 §1; `PainFilter` keeps it out).
+        let lowerPain = PainArea.allCases.first { PainFilter.isLowerBody($0) && day.painAreas.contains($0) }
+        let upperPain = PainArea.allCases.first { [.shoulder, .chest, .arm, .back, .neck].contains($0) && day.painAreas.contains($0) }
+        if let area = lowerPain { legsBlocked = tr("Pain in your \(area.title.lowercased()) — it stays out until you say it's gone") }
+        else if day.gameToday { legsBlocked = tr("\(day.Event) today") }
         else if day.daysToNextGame == 1 { legsBlocked = tr("\(day.Event) tomorrow — legs stay fresh") }
         else if day.daysSinceLastGame == 1 { legsBlocked = tr("You \(day.eventPast) yesterday") }
         else if day.twinHoldsLegsAfterGame { legsBlocked = tr("You usually still feel a \(day.event) two days later") }
@@ -274,7 +279,11 @@ public enum GymAdvisor {
             notToday[.lower] = legsBlocked
             notToday[.full] = legsBlocked
         }
-        if let area = PainReturn.firstLight(day, among: [.shoulder, .chest, .arm, .back, .neck]) {
+        if let area = upperPain {
+            let why = tr("Pain in your \(area.title.lowercased()) — it stays out until you say it's gone")
+            notToday[.upper] = why
+            if notToday[.full] == nil { notToday[.full] = why }
+        } else if let area = PainReturn.firstLight(day, among: [.shoulder, .chest, .arm, .back, .neck]) {
             let why = tr("Your \(area.title.lowercased()) is easing back in after the pain cleared")
             notToday[.upper] = why
             if notToday[.full] == nil { notToday[.full] = why }

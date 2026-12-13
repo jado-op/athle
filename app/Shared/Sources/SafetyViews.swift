@@ -319,7 +319,7 @@ struct SafetyCenterView: View {
                                 .font(.subheadline)
                                 .foregroundStyle(AppTheme.secondaryText)
                             Button("It's gone") {
-                                PainStore.set(nil)
+                                PainStore.clearToday()
                                 HealthShare.send(kind: "painGone")
                                 self.pain = nil
                             }

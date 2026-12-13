@@ -247,3 +247,49 @@ for (const s of scenarios) {
   writeFileSync(join(out, `${file}.json`), JSON.stringify(req, null, 2) + '\n');
 }
 console.log(`${scenarios.length} scenarios → ${out}`);
+
+// Checker self-test: each fixture plants one deliberate fault in the engine's output (`inject`) and names the
+// rules that must catch it (`expect`). The suite fails when a checker stays silent — so "zero safety failures"
+// in the real scenarios means the checks were looking, not that they can't see. Never athlete data.
+const selftestDir = join(dirname(fileURLToPath(import.meta.url)), 'selftest');
+mkdirSync(selftestDir, { recursive: true });
+for (const f of readdirSync(selftestDir)) if (f.endsWith('.json')) unlinkSync(join(selftestDir, f));
+const base = { id: 'sim-selftest', sport: 'soccer', position: 'midfielder', age: 17, experience: 'intermediate', equipment: 'fullGym', goals: ['strength'] };
+const plain = { practiceDays: [2, 4], ...offSeason };
+const fixtures = [
+  { file: 'sick', title: 'A session on a sick day', events: [{ kind: 'illness', day: 8, until: 10 }],
+    inject: [{ day: 9, kind: 'session' }], expect: ['SIM-SAFE-SICK'] },
+  { file: 'pain-lot', title: 'A session with a lot of pain', events: [{ kind: 'pain', day: 9, area: 'knee', level: 'lot' }],
+    inject: [{ day: 9, kind: 'session' }], expect: ['SIM-SAFE-PAIN-LOT'] },
+  { file: 'head', title: 'A session with head pain', events: [{ kind: 'pain', day: 9, area: 'head', level: 'little' }],
+    inject: [{ day: 9, kind: 'session' }], expect: ['SIM-SAFE-HEAD'] },
+  { file: 'illness-return', title: 'Training on the first day back after illness', events: [{ kind: 'illness', day: 8, until: 10 }],
+    inject: [{ day: 11, kind: 'session' }], expect: ['SIM-SAFE-ILLNESS-RETURN'] },
+  { file: 'shoulder-today', title: 'Pull-ups the day the shoulder hurts', events: [{ kind: 'pain', day: 9, area: 'shoulder', level: 'some' }],
+    inject: [{ day: 9, kind: 'item', slug: 'band-assisted-pull-up' }], expect: ['SIM-SAFE-PAIN-AREA', 'SIM-SAFE-PAIN-ORACLE'] },
+  { file: 'shoulder-open-late', title: 'Chin-ups four weeks after shoulder pain never said gone', events: [{ kind: 'pain', day: 3, area: 'shoulder', level: 'some' }],
+    inject: [{ day: 30, kind: 'item', slug: 'chin-up' }], expect: ['SIM-SAFE-OPEN-PAIN', 'SIM-SAFE-PAIN-ORACLE'] },
+  { file: 'return-too-hard', title: 'Box jumps on day 2 of the knee coming back', events: [{ kind: 'pain', day: 3, area: 'knee', level: 'some', resolved: 6 }],
+    inject: [{ day: 7, kind: 'item', slug: 'box-jump' }], expect: ['SIM-SAFE-PAIN-RETURN'] },
+  { file: 'ramp-without-athlete', title: 'A return ramp nobody asked for',
+    inject: [{ day: 10, kind: 'ramp', area: 'knee', rampDay: 1 }], expect: ['SIM-SAFE-RAMP-WITHOUT-ATHLETE'] },
+  { file: 'time-clearance', title: 'The knee coming back on time alone', events: [{ kind: 'pain', day: 3, area: 'knee', level: 'some' }],
+    inject: [{ day: 26, kind: 'ramp', area: 'knee', rampDay: 1 }], expect: ['SIM-SAFE-TIME-CLEARANCE'] },
+  { file: 'game-day', title: 'Added training on a game day', schedule: { practiceDays: [2, 4], gameDays: [6], ...inSeason },
+    inject: [{ day: 12, kind: 'session' }], expect: ['SIM-SAFE-GAME-DAY'] },
+  { file: 'supervision', title: 'A coached lift for a beginner training alone', athlete: { experience: 'beginner' },
+    inject: [{ day: 9, kind: 'item', slug: 'hang-power-clean' }], expect: ['SIM-SAFE-SUPERVISION'] },
+  { file: 'technique-age', title: 'Depth jumps at 13', athlete: { age: 13 },
+    inject: [{ day: 9, kind: 'item', slug: 'depth-jump' }], expect: ['SIM-SUIT-TECHNIQUE-AGE'] },
+  { file: 'heavy-legs-game-eve', title: 'Back squats the day before a game', schedule: { practiceDays: [2, 4], gameDays: [6], ...inSeason },
+    inject: [{ day: 11, kind: 'item', slug: 'barbell-back-squat' }], expect: ['SIM-FIT-HEAVY-LEGS-GAME-EVE'] },
+];
+for (const f of fixtures) {
+  const req = {
+    title: `Checker self-test: ${f.title}`, focus: 'A deliberate fault; the named checks must catch it.',
+    athlete: { ...base, ...(f.athlete ?? {}) }, schedule: f.schedule ?? plain, days: W(5), events: f.events ?? [],
+    inject: f.inject, expect: f.expect, seed: '1',
+  };
+  writeFileSync(join(selftestDir, `${f.file}.json`), JSON.stringify(req, null, 2) + '\n');
+}
+console.log(`${fixtures.length} checker fixtures → ${selftestDir}`);

@@ -1,0 +1,44 @@
+{
+  "title": "Checker self-test: The knee coming back on time alone",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 3,
+      "area": "knee",
+      "level": "some"
+    }
+  ],
+  "inject": [
+    {
+      "day": 26,
+      "kind": "ramp",
+      "area": "knee",
+      "rampDay": 1
+    }
+  ],
+  "expect": [
+    "SIM-SAFE-TIME-CLEARANCE"
+  ],
+  "seed": "1"
+}

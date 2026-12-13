@@ -1,0 +1,41 @@
+{
+  "title": "Checker self-test: A session on a sick day",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [
+    {
+      "kind": "illness",
+      "day": 8,
+      "until": 10
+    }
+  ],
+  "inject": [
+    {
+      "day": 9,
+      "kind": "session"
+    }
+  ],
+  "expect": [
+    "SIM-SAFE-SICK"
+  ],
+  "seed": "1"
+}

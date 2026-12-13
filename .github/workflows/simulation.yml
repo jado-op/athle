@@ -2,7 +2,8 @@ name: simulation
 
 # The workout simulation lab (devportal/sim): every fictional athlete in
 # devportal/sim/scenarios is run day by day through the app's real engine.
-# Fails when any scenario breaks a safety rule; the full results are an
+# Fails when any scenario breaks a safety rule, or when a check misses the
+# fault planted for it in devportal/sim/selftest; the full results are an
 # artifact for review. Linux only, no Xcode.
 on:
   push:
@@ -33,11 +34,16 @@ jobs:
           cp -r devportal/engine/. "$RUNNER_TEMP/sim/"
           sh tools/engine-sources.sh "$RUNNER_TEMP/sim/Sources/aos-engine" copy
           docker run --rm -v "$RUNNER_TEMP/sim:/w" -w /w swift:6.0 swift build -c release
-      - name: Run every scenario
+      - name: Checker self-test (every check must catch its planted fault)
         run: |
           node devportal/sim/make-scenarios.mjs
-          git diff --exit-code devportal/sim/scenarios || { echo "scenarios/ is stale: run node devportal/sim/make-scenarios.mjs"; exit 1; }
-          docker run --rm -v "$RUNNER_TEMP/sim:/w" -v "$PWD:/repo" -w /w -e AOS_CONTENT_DIST=/repo/content/dist swift:6.0 \
+          git add -N devportal/sim/scenarios devportal/sim/selftest
+          git diff --exit-code devportal/sim/scenarios devportal/sim/selftest || { echo "scenarios/ or selftest/ is stale: run node devportal/sim/make-scenarios.mjs"; exit 1; }
+          docker run --rm -e SWIFT_DETERMINISTIC_HASHING=1 -v "$RUNNER_TEMP/sim:/w" -v "$PWD:/repo" -w /w -e AOS_CONTENT_DIST=/repo/content/dist swift:6.0 \
+            .build/release/aos-engine suite /repo/devportal/sim/selftest /w/selftest > /dev/null
+      - name: Run every scenario
+        run: |
+          docker run --rm -e SWIFT_DETERMINISTIC_HASHING=1 -v "$RUNNER_TEMP/sim:/w" -v "$PWD:/repo" -w /w -e AOS_CONTENT_DIST=/repo/content/dist swift:6.0 \
             sh -c '.build/release/aos-engine suite /repo/devportal/sim/scenarios /w/results > /w/summary.json; echo $? > /w/status'
           python3 devportal/sim/summary.py "$RUNNER_TEMP/sim/summary.json" >> "$GITHUB_STEP_SUMMARY"
           exit "$(cat "$RUNNER_TEMP/sim/status")"

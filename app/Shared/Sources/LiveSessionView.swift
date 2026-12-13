@@ -1145,6 +1145,11 @@ public struct LiveSessionView: View {
         let existing = PainStore.report()
         let areas = Array(Set((existing?.areas ?? []) + [area]))
         PainStore.set(PainReport(day: today, areas: PainArea.allCases.filter { areas.contains($0) }, level: existing?.level ?? .some))
+        // A head pauses training at once, like the check-in, the Watch and the workout check.
+        if area == .head, DayStatusStore.status() != .concussion {
+            DayStatusStore.set(.concussion, days: nil)
+            HealthShare.send(kind: "paused")
+        }
         painHeard = nil
     }
 
