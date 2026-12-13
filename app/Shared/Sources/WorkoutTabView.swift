@@ -111,6 +111,12 @@ struct WorkoutTabView: View {
             if TodayEngine.said(on: .now)?.choices.contains(.rest) == true { return (nil, "You chose a rest day. Rest is part of the plan.") }
             if BusyDays.contains(.now) { return (nil, "You said you can't train today. Rest is part of the plan.") }
             if TodayEngine.gameOn(athlete, date: .now) { return (.mobility, tr("\(eventWord) day: just loosen up and save your energy.")) }
+            // Practice is the day's training (Phase 2.2c). Starting "after practice" here is the athlete's own ask:
+            // the engine still decides whether and how much.
+            if PracticeSchedule.hasPractice(on: .now) {
+                let practice = SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug).practice
+                return (.afterPractice, tr("Your \(practice) is today's training. Nothing to add today."))
+            }
             return (.mobility, "A rest day: a few minutes of movement keeps you fresh.")
         }
     }

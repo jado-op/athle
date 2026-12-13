@@ -7624,5 +7624,8 @@
  "The pain you told us about": "La douleur dont tu nous as parlé",
  "Still hurts": "Fait encore mal",
  "Gone": "Partie",
- "Six days of training in a row: no added workout today. A day off is part of the plan.": "Six jours d'entraînement d'affilée : pas de séance ajoutée aujourd'hui. Un jour de repos fait partie du plan."
+ "Six days of training in a row: no added workout today. A day off is part of the plan.": "Six jours d'entraînement d'affilée : pas de séance ajoutée aujourd'hui. Un jour de repos fait partie du plan.",
+ "Practice is today's training": "L'entraînement d'équipe suffit aujourd'hui",
+ "You asked for it": "Tu l'as demandé",
+ "Your %@ is today's training. Nothing to add today.": "Ton %@ est l'entraînement du jour. Rien à ajouter aujourd'hui."
 }

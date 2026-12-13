@@ -182,4 +182,51 @@ final class WeeklyProgrammingTests: XCTestCase {
         XCTAssertTrue(TrainingStreak.counts([profile("conditioning")], minutes: 50), "50 easy minutes are training")
         XCTAssertFalse(TrainingStreak.counts([profile("recovery")], minutes: 50), "long stretching stays rest")
     }
+
+    // MARK: After practice needs a reason (owner, Phase 2.2c: "Practice is already training")
+
+    /// An ordinary practice day with no gym day planned: nothing is added.
+    func testAnOrdinaryPracticeDayGetsNothingAdded() {
+        let decision = SessionPlanner.decide(planDay(inARow: 2, practice: .normal, planned: false))
+        XCTAssertEqual(decision.sessionType, .rest)
+        XCTAssertTrue(decision.reasons.contains(.supplementalNotNeeded))
+        XCTAssertTrue(decision.reasons.contains(.practiceToday))
+    }
+
+    /// The week plan put its gym day after practice: that development session stays.
+    func testAPlannedAfterPracticeSessionStays() {
+        let decision = SessionPlanner.decide(planDay(inARow: 2, practice: .normal, planned: true), requested: .afterPractice)
+        XCTAssertEqual(decision.sessionType, .afterPractice)
+        XCTAssertFalse(decision.reasons.contains(.supplementalNotNeeded))
+    }
+
+    /// The athlete asks for after-practice work: the same engine decides, and agrees on an ordinary day.
+    func testAnExplicitRequestGoesThroughTheEngine() {
+        let decision = SessionPlanner.decide(planDay(inARow: 2, practice: .normal, planned: false), requested: .afterPractice)
+        XCTAssertEqual(decision.sessionType, .afterPractice)
+        XCTAssertTrue(decision.reasons.contains(.askedAfterPractice))
+        XCTAssertFalse(decision.reasons.contains(.supplementalNotNeeded))
+        XCTAssertTrue(decision.avoids(.hardConditioning), "practice already gave the conditioning")
+    }
+
+    /// An explicit request never overrides safety, recovery or the game.
+    func testAnExplicitRequestIsBlockedBySafetyRecoveryAndTheGame() {
+        var low = planDay(inARow: 2, practice: .normal, planned: false)
+        low.readiness = .low
+        XCTAssertNotEqual(SessionPlanner.decide(low, requested: .afterPractice).sessionType, .afterPractice)
+        let seventh = planDay(inARow: 6, practice: .normal, planned: false)
+        XCTAssertNotEqual(SessionPlanner.decide(seventh, requested: .afterPractice).sessionType, .afterPractice)
+        var gameEve = planDay(inARow: 2, practice: .normal, planned: false)
+        gameEve.daysToNextGame = 1
+        let eve = SessionPlanner.decide(gameEve, requested: .afterPractice)
+        XCTAssertEqual(eve.sessionType, .mobility, "the day before a game, preparation comes first")
+        XCTAssertFalse(eve.reasons.contains(.askedAfterPractice))
+    }
+
+    /// The athlete saying "gym" is a reason too.
+    func testSayingGymIsAReason() {
+        var day = planDay(inARow: 2, practice: .normal, planned: false)
+        day.said = [.gym]
+        XCTAssertNotEqual(SessionPlanner.decide(day).sessionType, .rest)
+    }
 }

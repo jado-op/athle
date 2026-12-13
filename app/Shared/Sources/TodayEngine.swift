@@ -500,7 +500,17 @@ enum TodayEngine {
         // "Something light" (and no gym): mobility, whatever else the day holds.
         if let said, said.choices.contains(.light), !said.choices.contains(.gym) { return built(.mobility) }
         if status == .travel || status == .holiday { return built(.travel) }
-        if PracticeSchedule.hasPractice(on: .now, calendar: calendar) { return built(.afterPractice) }
+        // A practice day: after-practice work only with a reason — a gym day the week plan put here or the athlete
+        // asking for the gym; otherwise the engine decides (practice alone is the day's training, or recovery).
+        // The Workout tab's "After practice" is the athlete's explicit ask and goes through the same engine.
+        if PracticeSchedule.hasPractice(on: .now, calendar: calendar) {
+            if planned != nil || said?.choices.contains(.gym) == true { return built(.afterPractice) }
+            if isAvailable(catalogue) {
+                return session(nil, athlete: athlete, sessions: sessions, catalogue: catalogue, plannedGymDay: false)
+                    .map { (mode: WorkoutMode.afterPractice, session: $0) }
+            }
+            return built(.afterPractice)
+        }
         // The athlete's own version of this gym day stays exactly theirs.
         if let planned, let slot = planned.slot, PlanCustomizationStore.load().workout(for: .gym(slot)) != nil {
             return (mode: WorkoutMode.gymDay, session: old(planned))

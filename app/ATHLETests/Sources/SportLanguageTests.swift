@@ -65,9 +65,11 @@ final class SportLanguageTests: XCTestCase {
 
 /// Practice kinds steer the plan (owner, 2026-12-01): dry land already trained strength and fitness.
 final class PracticeKindPlanTests: XCTestCase {
+    // Phase 2.2c (owner-approved): the fixture is a planned gym day — after-practice work needs a reason, and the week
+    // plan's gym day is one. The practice-kind assertions are unchanged. (Was `plannedGymDay: false`.)
     private func day(covers: SportLanguage.Covers?) -> TrainingDay {
         var day = TrainingDay(date: Date(timeIntervalSince1970: 1_790_000_000), phase: .inSeason, age: 16, experience: .intermediate,
-                              demands: SportDemandsTable.demands(sport: nil, position: nil), practice: .normal, plannedGymDay: false)
+                              demands: SportDemandsTable.demands(sport: nil, position: nil), practice: .normal, plannedGymDay: true)
         day.practiceCovers = covers
         day.practiceKindNoun = covers == .dryLand ? "dry land" : nil
         return day

@@ -4151,6 +4151,7 @@
 "Practice gives some conditioning, but not the kind your sport needs most." = "練習である程度のコンディショニングは得られますが、あなたの競技が最も必要とする種類ではありません。";
 "Practice is a big part" = "練習は大きな部分";
 "Practice is conditioning too. Cross-country runners get huge aerobic work from their sport; basketball practice is full of repeated sprints. Extra conditioning should fill a real gap, not just add more." = "練習もコンディショニングです。クロスカントリーの選手は競技自体で大量の有酸素運動をこなします。バスケットボールの練習は繰り返しのスプリントだらけです。追加のコンディショニングは、実際の不足を埋めるもので、ただ増やすものではありません。";
+"Practice is today's training" = "今日は練習がトレーニング";
 "Practice is today's training." = "練習が今日のトレーニングです。";
 "Practice log" = "練習ログ";
 "Practice rarely trains the upper body: this is where it gets strong." = "練習ではめったに上半身を鍛えません。ここで強くなります。";
@@ -6644,6 +6645,7 @@
 "You already sent %@ a note this week. With Pro you can send as many as you like." = "今週は、すでに%@にメモを送りました。Proなら、好きなだけ送れます。";
 "You are more than your sport." = "あなたは、競技だけの存在ではありません。";
 "You aren't ready" = "準備ができていない";
+"You asked for it" = "あなたのリクエスト";
 "You asked for something light today." = "今日は何か軽いものを希望しました。";
 "You asked for something light. Easy movement keeps you loose without adding fatigue." = "軽いものを希望しました。楽な動きなら、疲れを足さずに体をほぐせます。";
 "You barely felt it." = "ほとんど感じなかった。";
@@ -6808,6 +6810,7 @@
 "Your %@ best-rated games so far all came after two nights of %@ or more sleep. Your other games averaged %@." = "これまでの評価の高い%@試合は、すべて2晩とも%@以上眠ったあとでした。ほかの試合の平均は%@でした。";
 "Your %@ is easing back in after the pain cleared" = "痛みが消えたあと、%@は徐々に戻しています";
 "Your %@ is nearly back to normal: weights you know, no new bests for it yet." = "%@はほぼ通常に戻りました：慣れた重量で、まだ新記録は出しません。";
+"Your %@ is today's training. Nothing to add today." = "今日は%@がトレーニングです。追加するものはありません。";
 "Your %@ is up %@ in %@ weeks." = "%@は%@週間で%@上がりました。";
 "Your %@ is up %@ — and your %@ got faster with it." = "%@が%@上がり、%@もそれに伴って速くなりました。";
 "Your %@ is up %@, your %@ hasn't moved. The strength isn't turning into speed yet." = "%@は%@上がりましたが、%@は変わっていません。筋力がまだスピードに変わっていません。";

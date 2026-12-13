@@ -766,7 +766,8 @@ final class Simulator {
         let saidNow = said(d)
         if saidNow.contains(.light), !saidNow.contains(.gym) { requested = .mobility }
         else if day.travelling { requested = .travel }
-        else if practiceToday != nil { requested = .afterPractice }
+        // Mirrors `TodayEngine.todaysPick`: the routine after-practice request only on a planned gym day or when asked.
+        else if practiceToday != nil, plannedToday || saidNow.contains(.gym) { requested = .afterPractice }
         let decision = SessionPlanner.decide(day, requested: requested)
         dayOut.sessionType = decision.sessionType.rawValue
         dayOut.mobilityPurpose = decision.mobilityPurpose.map { "\($0)" }

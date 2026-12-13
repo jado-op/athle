@@ -4151,6 +4151,7 @@
 "Practice gives some conditioning, but not the kind your sport needs most." = "El entrenamiento de equipo da algo de acondicionamiento, pero no del tipo que más necesita tu deporte.";
 "Practice is a big part" = "El entrenamiento de equipo es una parte importante";
 "Practice is conditioning too. Cross-country runners get huge aerobic work from their sport; basketball practice is full of repeated sprints. Extra conditioning should fill a real gap, not just add more." = "El entrenamiento de equipo también es acondicionamiento. Los corredores de campo a través obtienen un enorme trabajo aeróbico de su deporte; el entrenamiento de baloncesto está lleno de sprints repetidos. El acondicionamiento extra debe cubrir un hueco real, no solo añadir más.";
+"Practice is today's training" = "La práctica es el entrenamiento de hoy";
 "Practice is today's training." = "El entrenamiento de equipo es el entrenamiento de hoy.";
 "Practice log" = "Registro de entrenamiento de equipo";
 "Practice rarely trains the upper body: this is where it gets strong." = "El entrenamiento de equipo rara vez trabaja el tren superior: aquí es donde se hace fuerte.";
@@ -6644,6 +6645,7 @@
 "You already sent %@ a note this week. With Pro you can send as many as you like." = "Ya le enviaste a %@ una nota esta semana. Con Pro puedes enviar todas las que quieras.";
 "You are more than your sport." = "Eres más que tu deporte.";
 "You aren't ready" = "No estás listo";
+"You asked for it" = "Tú lo pediste";
 "You asked for something light today." = "Pediste algo ligero hoy.";
 "You asked for something light. Easy movement keeps you loose without adding fatigue." = "Pediste algo ligero. El movimiento suave te mantiene suelto sin añadir fatiga.";
 "You barely felt it." = "Apenas lo notaste.";
@@ -6808,6 +6810,7 @@
 "Your %@ best-rated games so far all came after two nights of %@ or more sleep. Your other games averaged %@." = "Tus %@ partidos mejor valorados hasta ahora vinieron todos tras dos noches de %@ o más de sueño. Tus otros partidos promediaron %@.";
 "Your %@ is easing back in after the pain cleared" = "Tu %@ vuelve poco a poco tras desaparecer el dolor";
 "Your %@ is nearly back to normal: weights you know, no new bests for it yet." = "Tu %@ está casi de vuelta a la normalidad: pesos que conoces, sin nuevas marcas todavía.";
+"Your %@ is today's training. Nothing to add today." = "Tu %@ es el entrenamiento de hoy. Hoy no hace falta añadir nada.";
 "Your %@ is up %@ in %@ weeks." = "Tu %@ ha subido %@ en %@ semanas.";
 "Your %@ is up %@ — and your %@ got faster with it." = "Tu %@ ha subido %@, y tu %@ se ha vuelto más rápido con ello.";
 "Your %@ is up %@, your %@ hasn't moved. The strength isn't turning into speed yet." = "Tu %@ ha subido %@, tu %@ no se ha movido. La fuerza aún no se está convirtiendo en velocidad.";

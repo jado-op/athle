@@ -103,6 +103,11 @@ public enum PlanReason: String, Codable, Sendable, CaseIterable {
     case conditioningGap = "CONDITIONING_GAP"
     case lowerBodyTrainedRecently = "LOWER_BODY_TRAINED_RECENTLY"
     case plannedRestDay = "PLANNED_REST_DAY"
+    /// Practice is the day's training and nothing gives a reason to add to it (Phase 2.2c): no gym day
+    /// planned here and the athlete didn't ask.
+    case supplementalNotNeeded = "SUPPLEMENTAL_SESSION_NOT_NEEDED"
+    /// The athlete asked for an after-practice session on a day without one; the engine agreed (safety still shapes it).
+    case askedAfterPractice = "ATHLETE_ASKED_AFTER_PRACTICE"
     case reflectionVeryHard = "REFLECTION_VERY_HARD"
     case reflectionSomethingHurt = "REFLECTION_SOMETHING_HURT"
     case beginner = "NEW_TO_LIFTING"
@@ -640,6 +645,14 @@ public enum SessionPlanner {
             if practice == .light { add(.lightTeamPractice) }
             type = mustRecover ? .mobility : .afterPractice
             if mustRecover { purpose = .recovery }
+            // Practice is already training; added work needs a reason (Phase 2.2c, owner): a gym day the
+            // week plan put here (its development session), or the athlete asking — an explicit
+            // after-practice request goes through the request mapping below, where safety, recovery and
+            // the game still decide. Otherwise nothing is added.
+            if !mustRecover, !day.plannedGymDay, !saidGym {
+                add(.supplementalNotNeeded)
+                type = .rest
+            }
             if saidGym {
                 // Practice and the gym: a full session only after a short, easy
                 // practice; otherwise the after-practice session is the gym part.
@@ -692,7 +705,23 @@ public enum SessionPlanner {
                 }
             case .gymDevelopment, .afterPractice, .primer, .conditioning:
                 // Asked for training on a day that says otherwise: the safe version of it.
-                if !mustRecover && !day.gameToday { type = requested }
+                if !mustRecover && !day.gameToday {
+                    if reasons.contains(.supplementalNotNeeded) {
+                        // The athlete's own ask on a practice day: the engine agrees only after practice, never a
+                        // second full session, and never the day before a game (preparation comes first).
+                        reasons.removeAll { $0 == .supplementalNotNeeded }
+                        if day.daysToNextGame == 1 {
+                            add(.gameTomorrow)
+                            type = .mobility
+                            purpose = .recovery
+                        } else {
+                            add(.askedAfterPractice)
+                            type = .afterPractice
+                        }
+                    } else {
+                        type = requested
+                    }
+                }
             case .travel:
                 if mustRecover { type = .mobility; purpose = .recovery } else { type = .travel }
             default:

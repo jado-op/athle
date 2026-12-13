@@ -37,7 +37,7 @@ const REASON = {
   IN_SEASON: ['season', 'In der Saison'], PRE_SEASON: ['season', 'Pre-Season'], OFF_SEASON: ['season', 'Off-Season'], POST_SEASON: ['season', 'Nach der Saison'],
   IN_SEASON_KEEP_INTENSITY: ['season', 'Saison: Intensität halten, Volumen runter'],
   EXAM_OR_LONG_SCHOOL_DAY: ['context', 'Prüfung / langer Schultag'], LIMITED_TIME: ['context', 'Wenig Zeit'], AVAILABLE_TIME_TODAY: ['context', 'Zeit heute begrenzt'],
-  TRAVELLING: ['context', 'Unterwegs'], PLANNED_REST_DAY: ['context', 'Geplanter Ruhetag'], ATHLETE_CHOSE_GYM: ['context', 'Athlet will Gym'],
+  TRAVELLING: ['context', 'Unterwegs'], PLANNED_REST_DAY: ['context', 'Geplanter Ruhetag'], SUPPLEMENTAL_SESSION_NOT_NEEDED: ['context', 'Training ist heute genug'], ATHLETE_ASKED_AFTER_PRACTICE: ['context', 'Athlet will nach dem Training etwas'], ATHLETE_CHOSE_GYM: ['context', 'Athlet will Gym'],
   ATHLETE_CHOSE_LIGHT: ['context', 'Athlet will etwas Leichtes'], ATHLETE_CHOSE_REST: ['context', 'Athlet will Ruhe'],
   ATHLETE_CHOSE_GYM_MADE_LIGHTER: ['context', 'Gym gewünscht, aber leichter'], TWIN_SLOW_GAME_RECOVERY: ['context', 'Twin: langsame Erholung nach Spielen'],
   TWIN_LOAD_SPIKE: ['context', 'Twin: Belastungssprung'], TWIN_SPEED_FOCUS: ['context', 'Twin: Schnelligkeit zuerst'],
