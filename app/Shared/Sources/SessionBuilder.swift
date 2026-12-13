@@ -814,6 +814,10 @@ private struct BuildState {
             }
             effort = strengthEffort(primary: true, easier: easier)
             if item.planProfile.isLower, decision.avoids(.highVolumeLowerBody) { dose.sets = 2 }
+            if item.planProfile.isLower, decision.reasons.contains(.legsShortBeforeGame) {
+                dose.sets = min(dose.sets, 2)
+                effort = tr("\(day.Event) in two days: stop each set with 3 reps left.")
+            }
             if dose.kind != "reps" { dose.reps = item.defaultDose.reps }
             // Bodyweight lifts: their own (higher) reps — 2 × 8 air squats isn't main strength.
             if item.defaultDose.load?.hasPrefix("bodyweight") ?? false, let own = item.defaultDose.reps {
@@ -824,6 +828,10 @@ private struct BuildState {
             if dose.kind == "reps" { dose.reps = day.experience == .experienced ? 8 : 10 }
             rest = 90
             effort = strengthEffort(primary: false, easier: easier)
+            if item.planProfile.isLower, decision.reasons.contains(.legsShortBeforeGame) {
+                dose.sets = min(dose.sets, 2)
+                effort = tr("\(day.Event) in two days: stop each set with 3 reps left.")
+            }
         case .accessory:
             dose.sets = day.experience == .experienced && !inSeason ? 3 : 2
             if dose.kind == "reps" { dose.reps = min(max(dose.reps ?? 10, 8), 15) }

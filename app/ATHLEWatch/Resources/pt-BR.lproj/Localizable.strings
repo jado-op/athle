@@ -177,6 +177,7 @@
 "%@ in 2 days" = "%@ em 2 dias";
 "%@ in two days, legs stay fresh" = "%@ em dois dias, as pernas ficam descansadas";
 "%@ in two days, so legs stay short and light" = "%@ em dois dias, então as pernas ficam curtas e leves";
+"%@ in two days: stop each set with 3 reps left." = "%@ em dois dias: pare cada série com 3 repetições sobrando.";
 "%@ is up %@." = "%@ subiu %@.";
 "%@ leave you sore for %@ — far more than training does." = "%@ deixam você dolorido por %@, muito mais do que o treino.";
 "%@ lesson to refresh" = "%@ lição para revisar";
@@ -4838,6 +4839,7 @@
 "Short follow-ups" = "Perguntas rápidas de acompanhamento";
 "Short ground contacts — spending as little time on the floor as possible." = "Contatos curtos com o chão — passando o mínimo de tempo possível no piso.";
 "Short hard efforts" = "Esforços curtos e intensos";
+"Short legs, two days out" = "Pernas curtas, a dois dias";
 "Short lessons" = "Lições curtas";
 "Short lessons on focus and pre-performance routines." = "Lições curtas sobre foco e rotinas pré-desempenho.";
 "Short nights for you" = "Noites curtas para você";

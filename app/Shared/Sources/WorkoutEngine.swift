@@ -108,6 +108,8 @@ public enum PlanReason: String, Codable, Sendable, CaseIterable {
     case supplementalNotNeeded = "SUPPLEMENTAL_SESSION_NOT_NEEDED"
     /// The athlete asked for an after-practice session on a day without one; the engine agreed (safety still shapes it).
     case askedAfterPractice = "ATHLETE_ASKED_AFTER_PRACTICE"
+    /// The week's only leg-strength chance is two days before a game (A6: MD-2 lower at reduced volume): ≤ 2 sets, 3 reps left.
+    case legsShortBeforeGame = "LEGS_SHORT_TWO_DAYS_OUT"
     case reflectionVeryHard = "REFLECTION_VERY_HARD"
     case reflectionSomethingHurt = "REFLECTION_SOMETHING_HURT"
     case beginner = "NEW_TO_LIFTING"
@@ -758,12 +760,20 @@ public enum SessionPlanner {
         // gone 6 days without a lower-body lift, with no game within 2 days
         // and a normal (or better) check-in. Few sets, so practice recovery holds.
         let lastLowerLift = day.recent.week.filter { $0.heavyLower || $0.lowerPattern != nil }.map(\.daysAgo).min()
+        // A congested week (games every few days) has no day three away from a game. A6
+        // (docs/GYM-ALGORITHM-RESEARCH.md): two days before a game, lower at reduced volume is allowed
+        // (≤ 2 sets per lift, ≥ 3 reps left) — unless the last game was the day before (games ≤ 3 days
+        // apart get primers only). The weekly exposure takes that day rather than none. Only in a
+        // congested week (2+ games in the last 7 days): with one game a week, a day three out exists.
+        let congested = day.recent.week.filter(\.game).count >= 2
+        let twoDaysOut = congested && day.daysToNextGame == 2 && (day.daysSinceLastGame ?? 99) >= 2
         if type == .afterPractice, day.practice != nil, legBudget < 2, day.recent.week.count >= 6, (lastLowerLift ?? 99) >= 6,
-           !day.gameToday, (day.daysToNextGame ?? 99) > 2, day.readiness >= .normal, !day.soreLegs,
-           !avoid.contains(.heavyLowerBody), !mustRecover {
+           !day.gameToday, (day.daysToNextGame ?? 99) > 2 || twoDaysOut, day.readiness >= .normal, !day.soreLegs,
+           !avoid.contains(.heavyLowerBody), !mustRecover, day.practice != .hard || !twoDaysOut {
             legBudget = 2
             avoid.insert(.highVolumeLowerBody)
             add(.weeklyHeavyLegs)
+            if twoDaysOut { add(.legsShortBeforeGame) }
         }
         // The week's strength session on a practice day: a proper dose after a
         // normal or light practice, away from the game, on a normal day. Few

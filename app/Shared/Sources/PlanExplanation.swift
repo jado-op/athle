@@ -387,6 +387,7 @@ public extension PlanExplanation {
             (.manyDaysInARow, "Many days in a row"),
             (.supplementalNotNeeded, "Practice is today's training"),
             (.askedAfterPractice, "You asked for it"),
+            (.legsShortBeforeGame, "Short legs, two days out"),
             (.availableTimeToday, "The time you have"),
             (.limitedTime, "The time you have"),
             (.limitedEquipment, "The kit you have"),

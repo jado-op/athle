@@ -17,11 +17,27 @@ public enum WeekPlacement {
     /// no real strength session all season.
     public static func align(_ week: GeneratedWeek?, isPracticeDay: (Date) -> Bool, preferredDays: [Date],
                              gameDays: [Date], isDryLandDay: (Date) -> Bool = { _ in false },
+                             isHardPracticeDay: (Date) -> Bool = { _ in false },
                              calendar: Calendar = .current) -> GeneratedWeek? {
-        guard let week, !week.sessions.isEmpty else { return week }
+        placed(week, isPracticeDay: isPracticeDay, preferredDays: preferredDays, gameDays: gameDays,
+               isDryLandDay: isDryLandDay, isHardPracticeDay: isHardPracticeDay, calendar: calendar).week
+    }
+
+    /// A gym session the week couldn't keep, and why (internal: the simulation's development accounting).
+    public struct Removed: Equatable, Sendable {
+        public var date: Date
+        public var reason: String
+    }
+
+    /// `align`, telling which sessions it removed.
+    public static func placed(_ week: GeneratedWeek?, isPracticeDay: (Date) -> Bool, preferredDays: [Date],
+                              gameDays: [Date], isDryLandDay: (Date) -> Bool = { _ in false },
+                              isHardPracticeDay: (Date) -> Bool = { _ in false },
+                              calendar: Calendar = .current) -> (week: GeneratedWeek?, removed: [Removed]) {
+        guard let week, !week.sessions.isEmpty else { return (week, []) }
         let days = (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: week.weekStart) }
         let preferred = Set(preferredDays.map { calendar.startOfDay(for: $0) })
-        guard days.contains(where: isPracticeDay) || !preferred.isEmpty else { return week }
+        guard days.contains(where: isPracticeDay) || !preferred.isEmpty else { return (week, []) }
         let games = Set(gameDays.map { calendar.startOfDay(for: $0) })
         func nextToGame(_ day: Date) -> Bool {
             let start = calendar.startOfDay(for: day)
@@ -32,7 +48,7 @@ public enum WeekPlacement {
         let practiceAway = open.filter { isPracticeDay($0) && !nextToGame($0) }
         let freeNext = open.filter { !isPracticeDay($0) && nextToGame($0) }
         let pool = freeAway + practiceAway + freeNext
-        guard !pool.isEmpty else { return week }
+        guard !pool.isEmpty else { return (week, []) }
         let count = min(week.sessions.count, pool.count)
         // Cancelled practices first, then the best kind of day, spread out within it.
         var chosen = Array(pool.filter { preferred.contains(calendar.startOfDay(for: $0)) }.prefix(count))
@@ -43,36 +59,43 @@ public enum WeekPlacement {
             chosen += (0..<need).map { left[($0 * left.count) / need] }
         }
         chosen.sort()
-        chosen = keepADayOff(chosen, practiceAway: practiceAway, preferred: preferred, days: days,
-                             isPracticeDay: isPracticeDay, games: games, calendar: calendar)
+        let kept = keepADayOff(chosen, practiceAway: practiceAway, preferred: preferred, days: days,
+                               isPracticeDay: isPracticeDay, isHardPracticeDay: isHardPracticeDay, games: games, calendar: calendar)
+        chosen = kept.days
         let sessions = week.sessions.prefix(chosen.count).enumerated().map { index, session in
             GeneratedSession(date: chosen[index], title: session.title, focusQualities: session.focusQualities,
                              estimatedMinutes: session.estimatedMinutes, items: session.items, slot: session.slot)
         }
-        return GeneratedWeek(phase: week.phase, weekStart: week.weekStart, sessions: Array(sessions))
+        return (GeneratedWeek(phase: week.phase, weekStart: week.weekStart, sessions: Array(sessions)), kept.removed)
     }
 
-    /// Seven training days would turn the last one into recovery (the engine's
-    /// seven-day rule), losing the session. When practice, games and the gym
-    /// days chosen would fill the whole week and a practice day is still free
-    /// of a gym session, the latest free-day gym session moves after that
-    /// practice instead — the session is kept and the week keeps its day off.
+    /// Why a session left the week: practice, games and gym days would fill all seven days
+    /// and no suitable practice day could take it.
+    public static let noDayOffLeft = "NO_DAY_OFF_LEFT"
+
+    /// Seven training days would make the last one a seventh demanding day (the
+    /// rest rule), losing the session. When practice, games and the gym days
+    /// chosen would fill the whole week, the latest free-day gym session moves
+    /// after a practice that is two or more days from a game and not a hard one
+    /// — the session is kept and the week keeps its day off. With no such
+    /// practice, the session is removed (`noDayOffLeft`): the athlete's own
+    /// schedule leaves no room, nothing is added elsewhere in its place, and
+    /// the week isn't shown with a session the rest rule would cancel.
     /// A cancelled practice's day is never moved.
     static func keepADayOff(_ chosen: [Date], practiceAway: [Date], preferred: Set<Date>, days: [Date],
-                            isPracticeDay: (Date) -> Bool, games: Set<Date>, calendar: Calendar) -> [Date] {
-        var chosen = chosen
+                            isPracticeDay: (Date) -> Bool, isHardPracticeDay: (Date) -> Bool = { _ in false },
+                            games: Set<Date>, calendar: Calendar) -> (days: [Date], removed: [Removed]) {
         func busy(_ day: Date) -> Bool {
             isPracticeDay(day) || games.contains(calendar.startOfDay(for: day)) || chosen.contains(day)
         }
-        guard days.allSatisfy(busy) else { return chosen }
+        guard days.allSatisfy(busy) else { return (chosen, []) }
         guard let free = chosen.last(where: { !isPracticeDay($0) && !preferred.contains(calendar.startOfDay(for: $0)) })
-        else { return chosen }
+        else { return (chosen, []) }
         let rest = chosen.filter { $0 != free }
-        guard let target = practiceAway.filter({ !chosen.contains($0) })
+        guard let target = practiceAway.filter({ !chosen.contains($0) && !isHardPracticeDay($0) })
                 .max(by: { a, b in distance(a, rest, calendar) < distance(b, rest, calendar) })
-        else { return chosen }
-        chosen = rest + [target]
-        return chosen.sorted()
+        else { return (rest, [Removed(date: free, reason: noDayOffLeft)]) }
+        return ((rest + [target]).sorted(), [])
     }
 
     /// Days to the nearest other gym day: a moved session goes where the week is emptiest.

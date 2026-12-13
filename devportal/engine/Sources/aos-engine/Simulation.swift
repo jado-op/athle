@@ -146,6 +146,8 @@ struct SimDayOut: Codable {
     var readiness: String
     var deloadWeek: Bool
     var progression: [String]
+    /// A planned gym session the week placement took out, and why (e.g. NO_DAY_OFF_LEFT).
+    var removedSession: String? = nil
 }
 
 struct SimFinding: Codable {
@@ -653,10 +655,10 @@ final class Simulator {
 
     // MARK: The week (mirrors `WeeklyPlan.generate`)
 
-    private func plannedGymDays(weekOf d: Int) -> (days: Set<Int>, deload: Bool) {
+    private func plannedGymDays(weekOf d: Int) -> (days: Set<Int>, deload: Bool, removed: [Int: String]) {
         let weekStartDay = d - (weekday(d) - 1)
         let weekStart = dayDate(weekStartDay)
-        guard let info = sportInfo(d) else { return ([], false) }
+        guard let info = sportInfo(d) else { return ([], false, [:]) }
         let positionProfile = position(d).flatMap { slug in info.positions.first { $0.slug == slug }?.qualityProfile }
         let input = PlanGeneratorInput(
             sportProfile: info.qualityProfile, positionProfile: positionProfile,
@@ -672,14 +674,15 @@ final class Simulator {
         let gameDays = games(knownOn: d).map(dayDate)
         let tapered = TaperApplier.apply(to: base, competitions: gameDays.filter { $0 >= dayDate(d) }, contactLevel: info.contactLevel, calendar: simCalendar)
         let cancelled = (weekStartDay..<(weekStartDay + 7)).filter { $0 >= d && has("practiceCancelled", on: $0) && req.schedule.practiceDays.contains(weekday($0)) }.map(dayDate)
-        let placed = WeekPlacement.align(tapered, isPracticeDay: { date in
-            let i = simCalendar.dateComponents([.day], from: simStart, to: date).day ?? 0
-            return self.practice(i) != nil
-        }, preferredDays: cancelled, gameDays: gameDays, calendar: simCalendar)
-        var week = placed ?? tapered
+        let index = { (date: Date) in simCalendar.dateComponents([.day], from: simStart, to: simCalendar.startOfDay(for: date)).day ?? 0 }
+        let placement = WeekPlacement.placed(tapered, isPracticeDay: { self.practice(index($0)) != nil },
+                                             preferredDays: cancelled, gameDays: gameDays,
+                                             isHardPracticeDay: { self.practice(index($0)) == .hard }, calendar: simCalendar)
+        var week = placement.week ?? tapered
+        let removed = Dictionary(placement.removed.map { (index($0.date), $0.reason) }, uniquingKeysWith: { a, _ in a })
         if (weekStartDay..<(weekStartDay + 7)).contains(where: { has("examWeek", on: $0) }) { week = ExamWeek.fewer(week) }
         let days = Set(week.sessions.map { simCalendar.dateComponents([.day], from: simStart, to: simCalendar.startOfDay(for: $0.date)).day ?? -1 })
-        return (days, deload)
+        return (days, deload, removed)
     }
 
     // MARK: Run
@@ -701,7 +704,7 @@ final class Simulator {
         let gameToday = gamesKnown.contains(d)
         let keyToday = keyEvents(knownOn: d).contains(d)
         let practiceToday = practice(d)
-        let (planned, deload) = plannedGymDays(weekOf: d)
+        let (planned, deload, removedSessions) = plannedGymDays(weekOf: d)
         let plannedToday = planned.contains(d)
         var notes: [String] = events.filter { d >= $0.day && d <= ($0.until ?? $0.day) }.map { e in
             [e.kind, e.area, e.level, e.value, e.minutes.map { "\($0) min" }].compactMap { $0 }.joined(separator: " ")
@@ -715,7 +718,8 @@ final class Simulator {
                                durationTarget: nil, reasons: [], avoid: [], legBudget: nil, gymFocus: nil, gymLength: nil, advisor: nil,
                                conditioning: nil, conditioningMinutes: 0, items: [], performed: false,
                                painAreas: (painToday(d)?.areas ?? painFollowUp(d)?.areas ?? []).map(\.rawValue), painReturn: [:], twin: [],
-                               readiness: "normal", deloadWeek: deload, progression: [])
+                               readiness: "normal", deloadWeek: deload, progression: [],
+                               removedSession: removedSessions[d])
 
         // Health workouts and told outside sessions happen whatever ATHLE plans.
         for e in active("healthRun", on: d) {

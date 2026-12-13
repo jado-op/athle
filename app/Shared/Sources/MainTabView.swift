@@ -521,6 +521,8 @@ enum WeeklyPlan {
                                       && PracticeSchedule.kind(on: day, sport: SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug),
                                                                calendar: calendar)?.covers == .dryLand
                               },
+                              // A gym session moved to keep a day off never goes after a hard practice.
+                              isHardPracticeDay: { TodayEngine.practiceIntensity(on: $0, calendar: calendar) == .hard },
                               calendar: calendar)
             : PlanCustomizer.place(tapered, weekdays: custom.settings.weekdays, calendar: calendar)
         // Days the athlete can't train: the workout moves to the nearest free day.
@@ -562,9 +564,10 @@ enum WeeklyPlan {
     /// portal's simulator places gym days exactly as the app does.
     static func alignToSchedule(_ week: GeneratedWeek?, isPracticeDay: (Date) -> Bool, preferredDays: [Date],
                                 gameDays: [Date], isDryLandDay: (Date) -> Bool = { _ in false },
+                                isHardPracticeDay: (Date) -> Bool = { _ in false },
                                 calendar: Calendar = .current) -> GeneratedWeek? {
         WeekPlacement.align(week, isPracticeDay: isPracticeDay, preferredDays: preferredDays, gameDays: gameDays,
-                            isDryLandDay: isDryLandDay, calendar: calendar)
+                            isDryLandDay: isDryLandDay, isHardPracticeDay: isHardPracticeDay, calendar: calendar)
     }
 }
 

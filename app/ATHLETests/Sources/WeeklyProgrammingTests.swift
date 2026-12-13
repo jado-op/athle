@@ -229,4 +229,69 @@ final class WeeklyProgrammingTests: XCTestCase {
         day.said = [.gym]
         XCTAssertNotEqual(SessionPlanner.decide(day).sessionType, .rest)
     }
+
+    // MARK: Placement that can say no (Phase 2.2c: "move or remove a session; never compensate")
+
+    /// A session moved to keep the day off never lands after a hard practice.
+    func testAMovedSessionSkipsAHardPracticeDay() {
+        let practice: Set<Int> = [0, 1, 2, 3, 4]
+        let hard: Set<Int> = [2, 3]
+        let result = WeekPlacement.placed(week(sessions: 3), isPracticeDay: { practice.contains(self.weekday($0)) },
+                                          preferredDays: [], gameDays: [],
+                                          isHardPracticeDay: { hard.contains(self.weekday($0)) }, calendar: calendar)
+        let days = result.week!.sessions.map { weekday($0.date) }
+        XCTAssertEqual(days.count, 3)
+        XCTAssertTrue(result.removed.isEmpty)
+        XCTAssertTrue(hard.isDisjoint(with: days), "no gym after Wednesday's or Thursday's hard practice")
+        XCTAssertLessThan(practice.union(days).count, 7, "the week keeps a day off")
+    }
+
+    /// Hockey-like week: practice Mon, Tue, Thu, games Wed, Fri, Sat. The Sunday session
+    /// could only be a seventh day, and no practice day can take it: it is removed with
+    /// its reason, and nothing is added anywhere else in its place.
+    func testASessionWithNoSuitableDayIsRemovedNotMoved() {
+        let practice: Set<Int> = [0, 1, 3]
+        let games = [day(2), day(4), day(5)]
+        let result = WeekPlacement.placed(week(sessions: 2), isPracticeDay: { practice.contains(self.weekday($0)) },
+                                          preferredDays: [], gameDays: games, calendar: calendar)
+        let days = result.week!.sessions.map { weekday($0.date) }
+        XCTAssertEqual(days, [0], "Monday, after practice two days from the game, keeps its session")
+        XCTAssertEqual(result.removed.map { weekday($0.date) }, [6])
+        XCTAssertEqual(result.removed.first?.reason, WeekPlacement.noDayOffLeft)
+        XCTAssertEqual(WeekPlacement.align(week(sessions: 2), isPracticeDay: { practice.contains(self.weekday($0)) },
+                                           preferredDays: [], gameDays: games, calendar: calendar)?.sessions.count, 1,
+                       "the app's plan and the internal report agree")
+    }
+
+    // MARK: Legs two days before a game in a congested week (A6)
+
+    private func congestedDay(nextGame: Int?, lastGame: Int?, practice: PracticeIntensity = .normal) -> TrainingDay {
+        var day = TrainingDay(date: day(0), phase: .inSeason, age: 17, experience: .intermediate,
+                              demands: SportDemandsTable.demands(sport: nil, position: nil), practice: practice,
+                              daysToNextGame: nextGame, daysSinceLastGame: lastGame,
+                              recent: RecentLoad(days: (1...7).map { DayLoad(daysAgo: $0, practice: .normal, game: [2, 3, 5].contains($0)) }),
+                              plannedGymDay: true)
+        day.daysTrainedInARow = 2
+        return day
+    }
+
+    /// Games every few days: two days before the next one, after a normal practice and two
+    /// days after the last game, the week's leg lift happens — short.
+    func testACongestedWeekGetsShortLegsTwoDaysOut() {
+        let decision = SessionPlanner.decide(congestedDay(nextGame: 2, lastGame: 2), requested: .afterPractice)
+        XCTAssertTrue(decision.reasons.contains(.weeklyHeavyLegs))
+        XCTAssertTrue(decision.reasons.contains(.legsShortBeforeGame))
+        XCTAssertTrue(decision.avoids(.highVolumeLowerBody))
+    }
+
+    /// Not the day after a game (games ≤ 3 days apart: primers only), not after a hard practice,
+    /// and never the day before the game.
+    func testNoShortLegsAfterYesterdaysGameAHardPracticeOrOnTheEve() {
+        for day in [congestedDay(nextGame: 2, lastGame: 1), congestedDay(nextGame: 2, lastGame: 2, practice: .hard),
+                    congestedDay(nextGame: 1, lastGame: 2)] {
+            let decision = SessionPlanner.decide(day, requested: .afterPractice)
+            XCTAssertFalse(decision.reasons.contains(.legsShortBeforeGame))
+            XCTAssertFalse(decision.reasons.contains(.weeklyHeavyLegs))
+        }
+    }
 }

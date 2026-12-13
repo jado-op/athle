@@ -177,6 +177,7 @@
 "%@ in 2 days" = "2日後に%@";
 "%@ in two days, legs stay fresh" = "2日後に%@。脚はフレッシュに保ちます";
 "%@ in two days, so legs stay short and light" = "2日後に%@があるので、脚は短く軽めに";
+"%@ in two days: stop each set with 3 reps left." = "%@まであと2日：各セットは3回余力を残して終える。";
 "%@ is up %@." = "%@が%@上がりました。";
 "%@ leave you sore for %@ — far more than training does." = "%@は%@のあいだ筋肉痛を残します。トレーニングよりずっと長くです。";
 "%@ lesson to refresh" = "復習するレッスン%@件";
@@ -4838,6 +4839,7 @@
 "Short follow-ups" = "短いフォローアップ";
 "Short ground contacts — spending as little time on the floor as possible." = "短い接地：床にいる時間をできるだけ短く。";
 "Short hard efforts" = "短くきつい全力";
+"Short legs, two days out" = "2日前：脚は短めに";
 "Short lessons" = "短いレッスン";
 "Short lessons on focus and pre-performance routines." = "集中とプレー前のルーティンについての短いレッスン。";
 "Short nights for you" = "あなたにとって短い夜";
