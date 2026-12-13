@@ -47,6 +47,13 @@ jobs:
             sh -c '.build/release/aos-engine suite /repo/devportal/sim/scenarios /w/results > /w/summary.json; echo $? > /w/status'
           python3 devportal/sim/summary.py "$RUNNER_TEMP/sim/summary.json" >> "$GITHUB_STEP_SUMMARY"
           exit "$(cat "$RUNNER_TEMP/sim/status")"
+      - name: Same plan under any hash seed
+        # Swift randomises Set/Dictionary order per launch; the engine must not follow it.
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/sim:/w" -v "$PWD:/repo" -w /w -e AOS_CONTENT_DIST=/repo/content/dist swift:6.0 \
+            sh -c 'for i in 1 2; do .build/release/aos-engine suite /repo/devportal/sim/scenarios /w/seed$i > /dev/null; done; true'
+          python3 devportal/sim/same.py "$RUNNER_TEMP/sim/results" "$RUNNER_TEMP/sim/seed1"
+          python3 devportal/sim/same.py "$RUNNER_TEMP/sim/seed1" "$RUNNER_TEMP/sim/seed2"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

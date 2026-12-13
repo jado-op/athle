@@ -214,7 +214,9 @@ private struct BuildState {
 
     static func relevance(_ item: CatalogueItem, weights: [String: Double], day: TrainingDay, kit: AthleteKit) -> Double {
         var score = 0.0
-        for (q, amount) in item.qualities { score += amount * (weights[q] ?? 0.1) }
+        // Summed in a fixed order: floating-point addition depends on order, and a dictionary's order changes with
+        // the process's hash seed — near-tied candidates then swapped places from one launch to the next.
+        for q in item.qualities.keys.sorted() { score += (item.qualities[q] ?? 0) * (weights[q] ?? 0.1) }
         if item.itemSportSlug != nil, item.itemSportSlug == kit.sport?.slug { score += 0.2 }
         // Learn the base movement before its variants.
         if item.baseSlug != nil { score -= day.experience == .experienced ? 0.15 : 0.6 }

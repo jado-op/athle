@@ -349,8 +349,8 @@ public enum PlanGenerator {
     /// a bonus for the sport's own drills.
     static func sportRelevance(_ item: CatalogueItem, input: PlanGeneratorInput) -> Double {
         var score = 0.0
-        for (quality, amount) in item.qualities {
-            score += amount * ((input.sportProfile[quality] ?? 0) + (input.positionProfile?[quality] ?? 0))
+        for quality in item.qualities.keys.sorted() {   // fixed order: the sum must not follow the hash seed
+            score += (item.qualities[quality] ?? 0) * ((input.sportProfile[quality] ?? 0) + (input.positionProfile?[quality] ?? 0))
         }
         if let sport = input.sportSlug, item.itemSportSlug == sport { score += 0.5 }
         return score

@@ -79,7 +79,10 @@ enum TodayEngine {
         var upper: String?
         var heavyLower = false
         var conditioningSeconds = 0
-        let slugs = Array(Set(session.sets.map(\.itemSlug)))
+        // In the order they were done (first appearance), never a Set's order: the first main push or pull decides the
+        // day's upper pattern, and a Set's order changes with each launch's hash seed (phase 2.2 determinism audit).
+        var seen = Set<String>()
+        let slugs = session.sets.map(\.itemSlug).filter { seen.insert($0).inserted }
         for slug in slugs {
             guard let item = catalogue.item(slug) else { continue }
             let p = item.planProfile

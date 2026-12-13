@@ -360,7 +360,10 @@ final class Simulator {
         var upper: String?
         var heavyLower = false
         var conditioningSeconds = 0
-        let slugs = Array(Set(s.sets.map(\.slug)))
+        // In the order they were done (first appearance), never a Set's order: the first main push or pull decides the
+        // day's upper pattern, and a Set's order changes with each launch's hash seed (phase 2.2 determinism audit).
+        var seen = Set<String>()
+        let slugs = s.sets.map(\.slug).filter { seen.insert($0).inserted }
         for slug in slugs {
             guard let item = catalogue.item(slug) else { continue }
             let p = item.planProfile
@@ -457,7 +460,7 @@ final class Simulator {
             }
         }
         var stalled: Set<String> = []
-        for (slug, values) in bests where values.count >= 4 {
+        for (slug, values) in bests.sorted(by: { $0.key < $1.key }) where values.count >= 4 {
             let before = values.dropLast(3).max() ?? 0
             let recentBest = values.suffix(3).max() ?? 0
             if recentBest <= before { stalled.insert(slug) }
@@ -1078,11 +1081,11 @@ final class Simulator {
         }
         // Continuity: anchors per 4-week block.
         // A focus has two or three anchor slots; one stall swap each is expected.
-        for (block, lifts) in anchorsOut where lifts.count > 5 {
+        for (block, lifts) in anchorsOut.sorted(by: { $0.key < $1.key }) where lifts.count > 5 {
             flag("continuity", "warn", "SIM-CONT-ANCHOR-CHURN", "\(block): \(lifts.count) different main lifts (\(lifts.sorted().joined(separator: ", "))) — little chance to progress any of them.")
         }
         // Progression: loads that went down without a deload, pain or missed weeks.
-        for (lift, values) in loadsOut where values.count >= 4 {
+        for (lift, values) in loadsOut.sorted(by: { $0.key < $1.key }) where values.count >= 4 {
             if let first = values.first, let last = values.last, last < first {
                 flag("progression", "info", "SIM-PROG-LOWER-END", "\(lift): prescribed load ended lower (\(last) kg) than it started (\(first) kg).")
             }
@@ -1093,7 +1096,7 @@ final class Simulator {
         // Variation: one exercise in most sessions.
         let total = out.filter { !$0.items.isEmpty && $0.performed }.count
         if total >= 10 {
-            for (name, count) in exerciseCounts() where Double(count) / Double(total) > 0.6 && !name.lowercased().contains("warm") {
+            for (name, count) in exerciseCounts().sorted(by: { $0.key < $1.key }) where Double(count) / Double(total) > 0.6 && !name.lowercased().contains("warm") {
                 flag("continuity", "info", "SIM-VAR-FREQUENT", "\(name) in \(count) of \(total) sessions.")
             }
         }

@@ -252,3 +252,19 @@ checker fixtures caught.
 - Whether "Gone" in the check-in is the right question for every area, and how a recurring area
   (the twin's "show it to someone" line after two occasions in 8 weeks) should change the ramp.
 - The joint table in `PainFilter.loadsJoint` and the simulator's `SimOracle`.
+
+## 9. Phase 2.2b — the same plan on every launch (2026-12-13)
+
+Swift seeds its hash function per process, so anything that walks a `Set` or `Dictionary` can come out in a
+different order on the next launch. Three places let that order reach the plan:
+
+| Where | What changed with the order | Fix |
+|---|---|---|
+| `SessionBuilder.relevance`, `PlanGenerator.sportRelevance` | float sums over an item's qualities — a different summing order rounds differently, and two near-tied exercises swap | sum over `qualities.keys.sorted()` |
+| `TodayEngine` (recent sessions → slugs) | `Array(Set(slugs))` fed the recent-pattern reading, which decided whether today's upper session leans push or pull — the same athlete could get a different session after relaunching the app | first-appearance order (`seen.insert`) — mirrored in `Simulation.swift` |
+| Simulation checkers (anchors, loads, exercise counts, bests) | only the order of reported findings | iterate sorted by key |
+
+Check: the full suite run three times with random hash seeds and once with `SWIFT_DETERMINISTIC_HASHING=1` gives
+identical results for 22 of 22 scenarios (`devportal/sim/same.py`). Before the fix 19 of 22 differed. CI guard:
+`simulation.yml` runs the suite twice more without deterministic hashing and fails if any scenario differs from
+the deterministic run or between the two.
