@@ -69,27 +69,15 @@ extension PlanningRules {
         // Missing data is shown as missing, never counted as rest (§9, §23).
         let checkInDays = Set(athlete.checkIns.map { DayKey.of($0.date, calendar: calendar) })
         let sessionDays = Set(sessions.map { DayKey.of($0.startedAt, calendar: calendar) })
-        // Recovery and mobility sessions are part of resting (`TrainingStreak`).
-        let catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
-        let trainingDays = Set(sessions.filter { TodayEngine.countsAsTraining($0, catalogue: catalogue) }
-            .map { DayKey.of($0.startedAt, calendar: calendar) })
         let practiceDays = Set(PracticeLogStore.logs.map(\.day))
         context.daysWithoutData = (1...14).filter { offset in
             guard let day = calendar.date(byAdding: .day, value: -offset, to: now) else { return false }
             let key = DayKey.of(day, calendar: calendar)
             return !checkInDays.contains(key) && !sessionDays.contains(key) && !practiceDays.contains(key)
         }.count
-        let gameDays = Set(athlete.competitions.map { DayKey.of($0.date, calendar: calendar) })
-        var streak = 0
-        for offset in 1...14 {
-            guard let day = calendar.date(byAdding: .day, value: -offset, to: now) else { break }
-            let key = DayKey.of(day, calendar: calendar)
-            let trained = trainingDays.contains(key) || practiceDays.contains(key) || gameDays.contains(key)
-                || PracticeSchedule.hasPractice(on: day, calendar: calendar)
-            guard trained else { break }
-            streak += 1
-        }
-        context.daysTrainedInARow = streak
+        // The same count the planner reads (`TodayEngine.demandingDaysInARow`, `TrainingStreak`).
+        context.daysTrainedInARow = TodayEngine.demandingDaysInARow(athlete, sessions: sessions,
+            catalogue: CatalogueLoader.load(from: AppConfig.packsDirectory()), before: now, calendar: calendar)
         context.returningFromIllnessDay = IllnessReturn.day(on: now, calendar: calendar)
         context.longSchoolDay = SchoolHours.isLongDay(now, calendar: calendar)
         context.examToday = ScheduleStore.imported.events.contains { $0.kind == .exam && !$0.cancelled && calendar.isDate($0.start, inSameDayAs: now) }

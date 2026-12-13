@@ -227,8 +227,9 @@ public enum PlanningRules {
                      when: { $0.practiceToday && ($0.competitionTomorrow || $0.competitionToday) && (($0.practiceEffort ?? 0) >= 4 || ($0.practiceMinutes ?? 0) >= 75 || $0.practiceEffort == nil) }),
         PlanningRule(id: "SCHED-REST-07", version: "1.0.0", priority: 580, label: .guidance, basis: ["R03", "R04"],
                      status: .draftRequiresExpertReview, reasonCode: "NO_REST_DAY_THIS_WEEK", decision: .noExtraTraining,
-                     explanation: "Seven days of training in a row: no added workout today. A day off is part of the plan.",
-                     when: { $0.daysTrainedInARow >= 7 && !$0.competitionToday }),
+                     explanation: "Six days of training in a row: no added workout today. A day off is part of the plan.",
+                     // Six completed demanding days (yesterday back, `TrainingStreak`): no seventh.
+                     when: { TrainingStreak.restNeeded(completedInARow: $0.daysTrainedInARow) && !$0.competitionToday }),
         PlanningRule(id: "RETURN-ILLNESS-08", version: "1.0.0", priority: 640, label: .heuristic, basis: ["R03"],
                      status: .draftRequiresExpertReview, reasonCode: "RETURN_AFTER_ILLNESS", decision: .noExtraTraining,
                      explanation: "Back after being ill: light movement only for the first two days. Fever or feeling worse? Stop and rest.",

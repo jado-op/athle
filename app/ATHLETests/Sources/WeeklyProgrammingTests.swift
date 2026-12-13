@@ -86,4 +86,100 @@ final class WeeklyProgrammingTests: XCTestCase {
         XCTAssertTrue(TrainingStreak.counts([profile("mobility"), nil]), "an unknown exercise counts as training")
         XCTAssertTrue(TrainingStreak.counts([]), "a Health or told workout without sets counts")
     }
+
+    // MARK: Demanding days in a row (one count for the planner, the gate and the simulation)
+
+    /// Completed demanding days, marked by days back (1 = yesterday).
+    private func streak(_ demandingBack: Set<Int>) -> Int {
+        TrainingStreak.completedInARow { demandingBack.contains($0) }
+    }
+
+    private func planDay(inARow: Int, practice: PracticeIntensity? = nil, planned: Bool = true) -> TrainingDay {
+        var day = TrainingDay(date: day(2), phase: .offSeason, age: 17, experience: .intermediate,
+                              demands: SportDemandsTable.demands(sport: nil, position: nil), practice: practice,
+                              plannedGymDay: planned)
+        day.daysTrainedInARow = inARow
+        return day
+    }
+
+    private func gate(_ inARow: Int) -> PlanDecision {
+        var context = PlanningContext()
+        context.checkedInToday = true
+        context.daysTrainedInARow = inARow
+        return PlanningRules.evaluate(context).decision
+    }
+
+    /// Five completed demanding days: a sixth may be planned — by the planner and the gate alike.
+    func testFiveCompletedDaysAllowASixth() {
+        let count = streak([1, 2, 3, 4, 5])
+        XCTAssertEqual(count, 5)
+        XCTAssertFalse(TrainingStreak.restNeeded(completedInARow: count))
+        let decision = SessionPlanner.decide(planDay(inARow: count))
+        XCTAssertFalse(decision.reasons.contains(.manyDaysInARow))
+        XCTAssertNotEqual(decision.sessionType, .mobility)
+        XCTAssertNotEqual(gate(count), .noExtraTraining)
+    }
+
+    /// Six completed demanding days: no seventh is prescribed — both paths agree.
+    func testSixCompletedDaysPreventASeventh() {
+        let count = streak([1, 2, 3, 4, 5, 6])
+        XCTAssertEqual(count, 6)
+        XCTAssertTrue(TrainingStreak.restNeeded(completedInARow: count))
+        let decision = SessionPlanner.decide(planDay(inARow: count))
+        XCTAssertTrue(decision.reasons.contains(.manyDaysInARow))
+        XCTAssertTrue([SessionType.mobility, .recovery, .rest].contains(decision.sessionType), "nothing demanding on day seven")
+        XCTAssertEqual(gate(count), .noExtraTraining)
+        let afterPractice = SessionPlanner.decide(planDay(inARow: count, practice: .normal))
+        XCTAssertNotEqual(afterPractice.sessionType, .afterPractice, "practice on day seven gets nothing added")
+    }
+
+    /// Today never counts itself: the count is the same whatever today holds.
+    func testTodayIsNeverPartOfTheCount() {
+        XCTAssertEqual(TrainingStreak.completedInARow(before: day(6), calendar: calendar) { (0..<6).contains(self.weekday($0)) }, 6)
+        XCTAssertEqual(TrainingStreak.completedInARow(before: day(6), calendar: calendar) { _ in true }, 14, "bounded")
+    }
+
+    /// A genuine day of rest resets the count.
+    func testARecoveryDayResetsTheStreak() {
+        XCTAssertEqual(streak([1, 2, 4, 5, 6, 7, 8]), 2)
+        XCTAssertEqual(streak([2, 3, 4, 5, 6, 7]), 0, "yesterday off: nothing in a row")
+    }
+
+    /// The count runs across the weekend into a new week: Sunday → Monday is no reset.
+    func testTheStreakCrossesSundayIntoMonday() {
+        // Today Wednesday 15 Jan; demanding Thu 9 → Tue 14, so Sunday and Monday are in the middle.
+        let today = day(9)
+        let count = TrainingStreak.completedInARow(before: today, calendar: calendar) { date in
+            (3...8).contains(self.weekday(date))
+        }
+        XCTAssertEqual(count, 6)
+        XCTAssertTrue(TrainingStreak.restNeeded(completedInARow: count))
+    }
+
+    /// Mobility after a hard practice doesn't make the day rest: the practice still counts.
+    /// (The day is demanding when any of its parts is — the practice here.)
+    func testMobilityOnAPracticeDayIsStillATrainingDay() {
+        let mobility = [profile("mobility"), profile("recovery")]
+        XCTAssertFalse(TrainingStreak.counts(mobility), "the mobility session alone is rest")
+        // Yesterday: hard practice + mobility; the days before: practice. Same rule as `TodayEngine.demandingDay`.
+        let practiceBack: Set<Int> = [1, 2, 3, 4, 5, 6]
+        let count = TrainingStreak.completedInARow { back in
+            practiceBack.contains(back) || (back == 1 && TrainingStreak.counts(mobility))
+        }
+        XCTAssertEqual(count, 6, "mobility after practice doesn't turn the day into rest")
+    }
+
+    /// An outside workout (Health or told, no sets) counts; a low effort rating never undoes content.
+    func testExternalWorkoutsCountAndLowEffortDoesNotUndoContent() {
+        XCTAssertTrue(TrainingStreak.counts([], minutes: 40), "a Health run without sets counts")
+        XCTAssertTrue(TrainingStreak.counts([profile("primary", fatigue: 3)], minutes: 20),
+                      "a short heavy session is training whatever it was rated")
+    }
+
+    /// An easy flush is recovery only while it stays short.
+    func testALongEasyFlushIsTraining() {
+        XCTAssertFalse(TrainingStreak.counts([profile("conditioning")], minutes: 25))
+        XCTAssertTrue(TrainingStreak.counts([profile("conditioning")], minutes: 50), "50 easy minutes are training")
+        XCTAssertFalse(TrainingStreak.counts([profile("recovery")], minutes: 50), "long stretching stays rest")
+    }
 }

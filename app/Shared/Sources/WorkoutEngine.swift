@@ -531,7 +531,7 @@ public enum SessionPlanner {
             if !day.easing(.light).isDisjoint(with: [.shoulder, .chest, .arm, .back, .neck]) { avoid.insert(.heavyUpperBody) }
         }
         if day.examOrLongDay { add(.examOrLongDay) }
-        if day.daysTrainedInARow >= 6 { add(.manyDaysInARow) }
+        if TrainingStreak.restNeeded(completedInARow: day.daysTrainedInARow) { add(.manyDaysInARow) }
         if let next = day.daysToNextGame {
             if next == 1 {
                 add(.gameTomorrow)
@@ -584,7 +584,7 @@ public enum SessionPlanner {
 
         // Six days trained before today: today would be the seventh in a row — only gentle recovery, whatever the week plan
         // placed here (an independent check on what was really done, `SIM-SAFE-7-DAYS`, found ATHLE adding the seventh).
-        let mustRecover = day.readiness == .low || (day.reflection?.somethingHurt ?? false) || day.daysTrainedInARow >= 6
+        let mustRecover = day.readiness == .low || (day.reflection?.somethingHurt ?? false) || TrainingStreak.restNeeded(completedInARow: day.daysTrainedInARow)
             || (day.illnessReturnDay.map { $0 <= 2 } ?? false)
         // What the athlete said today holds. Gym wins over "something light" when both.
         let saidGym = day.said.contains(.gym)

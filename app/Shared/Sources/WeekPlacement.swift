@@ -115,23 +115,61 @@ public enum ExamWeek {
     }
 }
 
-/// Which days count toward "days trained in a row" (the seven-day rule).
-/// A session whose every set is preparation, mobility or recovery work — or
-/// an easy aerobic flush (conditioning at the lowest fatigue, no impact) — is
-/// a recovery day, not a training day: easy movement is part of resting.
-/// Practice, games, Health workouts and any session with real work count.
+/// Which days count toward "days trained in a row" (the rest rule), and the
+/// rule itself — one definition for the daily safety gate (`SCHED-REST-07`),
+/// the session planner and the simulator (owner, 2026-12-13).
+///
+/// Counting: **completed** days only, from yesterday back, across week
+/// boundaries; today's own session is never part of the count. A day is
+/// demanding when anything demanding happened on it: practice (logged, or on
+/// the schedule and not reported skipped or sick), a game, an outside workout,
+/// or an ATHLE session with real work. A day ends the run only when nothing
+/// demanding is known for it — mobility after a hard practice leaves the day a
+/// practice day. Five completed demanding days in a row: a sixth may be
+/// planned. Six: no seventh is prescribed.
 public enum TrainingStreak {
-    public static let restfulRoles: Set<String> = ["prep", "mobility", "recovery"]
+    /// Completed demanding days in a row after which today gets no added training.
+    public static let maxInARow = 6
 
-    public static func isRestful(_ profile: ExerciseProfile) -> Bool {
-        restfulRoles.contains(profile.role)
-            || (profile.role == "conditioning" && profile.fatigue <= 1 && profile.impact == 0)
+    public static func restNeeded(completedInARow: Int) -> Bool { completedInARow >= maxInARow }
+
+    /// Completed demanding days in a row before `today` (yesterday back), up to `limit`.
+    public static func completedInARow(before today: Date, calendar: Calendar, limit: Int = 14,
+                                       demanding: (Date) -> Bool) -> Int {
+        completedInARow(limit: limit) { back in
+            calendar.date(byAdding: .day, value: -back, to: calendar.startOfDay(for: today)).map(demanding) ?? false
+        }
     }
 
-    /// `profiles`: the plan profile of each logged set's exercise (nil = unknown).
-    /// An unknown exercise or a session without sets counts as training.
-    public static func counts(_ profiles: [ExerciseProfile?]) -> Bool {
+    /// The same count by days back (1 = yesterday): the simulation's days are numbers.
+    public static func completedInARow(limit: Int = 14, demandingDaysBack: (Int) -> Bool) -> Int {
+        var count = 0
+        for back in 1...max(1, limit) {
+            guard demandingDaysBack(back) else { break }
+            count += 1
+        }
+        return count
+    }
+
+    public static let restfulRoles: Set<String> = ["prep", "mobility", "recovery"]
+
+    /// An easy flush is short: past this, easy conditioning is training again.
+    public static let flushMinutes = 30
+
+    /// Judged by what the exercise is (its plan profile), never by a session's name.
+    public static func isRestful(_ profile: ExerciseProfile, minutes: Int? = nil) -> Bool {
+        if restfulRoles.contains(profile.role) { return true }
+        let easyFlush = profile.role == "conditioning" && profile.fatigue <= 1 && profile.impact == 0
+        return easyFlush && (minutes ?? 0) <= flushMinutes
+    }
+
+    /// Whether a logged session makes its day a training day.
+    /// `profiles`: the plan profile of each logged set's exercise (nil = unknown);
+    /// `minutes`: the session's length. An unknown exercise or a session without
+    /// sets (a Health or told workout) counts; the athlete's effort rating is
+    /// never used — a low rating doesn't undo demanding content.
+    public static func counts(_ profiles: [ExerciseProfile?], minutes: Int? = nil) -> Bool {
         guard !profiles.isEmpty else { return true }
-        return !profiles.allSatisfy { $0.map(isRestful) ?? false }
+        return !profiles.allSatisfy { $0.map { isRestful($0, minutes: minutes) } ?? false }
     }
 }

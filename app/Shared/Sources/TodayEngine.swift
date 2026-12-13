@@ -75,7 +75,32 @@ enum TodayEngine {
     /// What a logged session trained, from its exercises' profiles.
     /// A recovery or mobility session is part of resting, not a training day (`TrainingStreak`).
     static func countsAsTraining(_ session: Session, catalogue: Catalogue) -> Bool {
-        TrainingStreak.counts(session.sets.map { catalogue.item($0.itemSlug)?.planProfile })
+        TrainingStreak.counts(session.sets.map { catalogue.item($0.itemSlug)?.planProfile }, minutes: session.minutes)
+    }
+
+    /// Whether anything demanding happened on a past day (`TrainingStreak`): a
+    /// game, a logged practice, a scheduled practice not reported skipped and
+    /// not a sick or head-injury day, or a session with real work (ATHLE's own,
+    /// Health's or a told one). Mobility on a practice day leaves it a practice day.
+    static func demandingDay(_ date: Date, athlete: Athlete, sessions: [Session], catalogue: Catalogue,
+                             calendar: Calendar = .current) -> Bool {
+        let key = DayKey.of(date, calendar: calendar)
+        if athlete.competitions.contains(where: { calendar.isDate($0.date, inSameDayAs: date) }) { return true }
+        if sessions.contains(where: { calendar.isDate($0.startedAt, inSameDayAs: date) && countsAsTraining($0, catalogue: catalogue) }) {
+            return true
+        }
+        if PracticeLogStore.log(on: key) != nil { return true }
+        guard PracticeSchedule.hasPractice(on: date, calendar: calendar), !EveningPractice.skipped(on: key) else { return false }
+        let status = DayStatusStore.status(on: date, calendar: calendar)
+        return status != .sick && status != .concussion
+    }
+
+    /// The one count of completed demanding days in a row before `date`, for the planner and the safety gate.
+    static func demandingDaysInARow(_ athlete: Athlete, sessions: [Session], catalogue: Catalogue, before date: Date,
+                                    calendar: Calendar = .current) -> Int {
+        TrainingStreak.completedInARow(before: date, calendar: calendar) {
+            demandingDay($0, athlete: athlete, sessions: sessions, catalogue: catalogue, calendar: calendar)
+        }
     }
 
     static func load(of session: Session, daysAgo: Int, catalogue: Catalogue) -> DayLoad {
@@ -193,14 +218,8 @@ enum TodayEngine {
                 reflection = ReflectionSignal(dayFelt: last.hardness, bodyFelt: last.body)
             }
         }
-        // Days in a row with practice, a game or a workout, up to yesterday.
-        var inARow = 0
-        for back in 1...10 {
-            guard let d = calendar.date(byAdding: .day, value: -back, to: day) else { break }
-            let busy = PracticeSchedule.hasPractice(on: d, calendar: calendar) || games.contains(d)
-                || sessions.contains { calendar.isDate($0.startedAt, inSameDayAs: d) && countsAsTraining($0, catalogue: catalogue) }
-            if busy { inARow += 1 } else { break }
-        }
+        // Completed demanding days in a row, up to yesterday (`TrainingStreak`, shared with the gate).
+        let inARow = demandingDaysInARow(athlete, sessions: sessions, catalogue: catalogue, before: day, calendar: calendar)
         // Days told ahead (Tell ATHLE: "holiday Friday until Monday") count on their own day.
         let status = isToday ? DayStatusStore.status() : DayStatusStore.status(on: date, calendar: calendar)
         let said = Self.said(on: date, calendar: calendar)

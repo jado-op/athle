@@ -51,9 +51,16 @@ final class PlanningRulesTests: XCTestCase {
         }
     }
 
-    func testSevenTrainingDaysInARowMeansNoAddedWorkout() {
+    // Phase 2.2c (owner-approved): `daysTrainedInARow` counts completed days before today, so six of
+    // them means today would be the seventh — no added workout. Five completed: a sixth may be planned.
+    // (Was 7 → blocked, 6 → allowed, which only stopped an eighth day.)
+    func testSixCompletedTrainingDaysMeansNoSeventh() {
         XCTAssertEqual(PlanningRules.evaluate(context { $0.daysTrainedInARow = 7 }).decision, .noExtraTraining)
-        XCTAssertEqual(PlanningRules.evaluate(context { $0.daysTrainedInARow = 6 }).decision, .planAsReviewed)
+        XCTAssertEqual(PlanningRules.evaluate(context { $0.daysTrainedInARow = 6 }).decision, .noExtraTraining)
+        XCTAssertEqual(PlanningRules.evaluate(context { $0.daysTrainedInARow = 5 }).decision, .planAsReviewed)
+        var competition = context { $0.daysTrainedInARow = 6 }
+        competition.competitionToday = true
+        XCTAssertNotEqual(PlanningRules.evaluate(competition).decision, .noExtraTraining, "a game day is the athlete's own schedule")
     }
 
     func testMissingDataIsUnknownNotRest() {

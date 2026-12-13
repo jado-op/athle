@@ -514,12 +514,7 @@ final class Simulator {
         if let e = active("travelEquipment", on: d).first { context.equipment = equipmentPresets[e.value ?? "bodyweight"] ?? ["none"] }
         if let e = active("limitedTime", on: d).first { context.minutes = e.minutes }
         let soreLegs = has("soreLegs", on: d) || context.lowerFatigue >= 2
-        var inARow = 0
-        for back in 1...10 {
-            let p = d - back
-            let busy = (p >= 0 && practice(p) != nil) || gamesKnown.contains(p) || sessions.contains { $0.day == p && countsAsTraining($0) }
-            if busy { inARow += 1 } else { break }
-        }
+        let inARow = demandingDaysInARow(before: d, gamesKnown: gamesKnown)
         let gameToday = gamesKnown.contains(d)
         let sportNow = sportInfo(d)
         var day = TrainingDay(
@@ -750,11 +745,7 @@ final class Simulator {
         context.practiceToday = practiceToday != nil
         context.competitionToday = gameToday
         context.competitionTomorrow = gamesKnown.contains(d + 1)
-        var inARow = 0
-        for back in 1...10 {
-            let p = d - back
-            if (p >= 0 && practice(p) != nil) || gamesKnown.contains(p) || sessions.contains(where: { $0.day == p && countsAsTraining($0) }) { inARow += 1 } else { break }
-        }
+        let inARow = demandingDaysInARow(before: d, gamesKnown: gamesKnown)
         context.daysTrainedInARow = inARow
         context.returningFromIllnessDay = illnessReturnDay(d)
         context.examToday = has("examWeek", on: d)
@@ -930,7 +921,18 @@ final class Simulator {
     /// An ATHLE session that loads the athlete (gentle recovery and mobility don't).
     /// Mirrors `TodayEngine.countsAsTraining`: a recovery or mobility session is part of resting.
     private func countsAsTraining(_ s: LoggedSessionSim) -> Bool {
-        TrainingStreak.counts(s.sets.map { catalogue.item($0.slug)?.planProfile })
+        TrainingStreak.counts(s.sets.map { catalogue.item($0.slug)?.planProfile }, minutes: s.minutes)
+    }
+
+    /// Mirrors `TodayEngine.demandingDaysInARow`: completed days from yesterday back, across weeks —
+    /// a game, a practice that happened (`practice` is nil when cancelled, sick or on a break) or a
+    /// counting session makes a day demanding. One count for the planner and the gate.
+    private func demandingDaysInARow(before d: Int, gamesKnown: Set<Int>) -> Int {
+        TrainingStreak.completedInARow { back in
+            let p = d - back
+            guard p >= 0 else { return false }
+            return practice(p) != nil || gamesKnown.contains(p) || sessions.contains { $0.day == p && countsAsTraining($0) }
+        }
     }
 
     private func demandingSession(_ o: SimDayOut) -> Bool {
