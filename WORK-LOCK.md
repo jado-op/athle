@@ -3,7 +3,5 @@
 Only one Claude session changes master at a time. Read CLAUDE.md, "Working
 together", before you start. Use `tools/work-lock.sh`; do not edit this by hand.
 
-- status: in-use
-- by: claude-ed462cc8
-- since: 2026-12-14T22:21:01Z
-- task: Google Health client ID
+- status: free
+- since: 2026-12-14T22:21:48Z
