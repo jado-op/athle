@@ -32,6 +32,8 @@ struct AthleApp: App {
                 // it isn't done yet. The lock-screen card's links
                 // (athle://checkin, athle://workout) open that screen.
                 .onOpenURL { url in
+                    // Google Health sign-in redirect (com.googleusercontent.apps.…:/oauth2redirect) first.
+                    if GoogleHealthSync.handlesRedirect(url) { return }
                     if !IntentRoute.open(url) { DeepLinkCenter.shared.open(url) }
                 }
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in

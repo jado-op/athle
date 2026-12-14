@@ -788,8 +788,8 @@ Reading files, CI logs or the GitHub API needs no lock.
   into the app's own things: workouts → `ExternalWorkoutStore` (one copy per session with Health's), main sleep →
   `MeasuredSleepStore.merge(google:)` (only mornings Health doesn't have), resting HR / HRV / breathing / temperature →
   `HeartStore.merge` as their own device. Read at most every 20 min on app open. Disconnect revokes at Google and forgets the
-  readings. Hidden until the build has an iOS OAuth client (`GOOGLE_HEALTH_CLIENT_ID` in project.yml → Info.plist
-  `GoogleHealthClientID`); every Google Health scope is restricted: Google's review (privacy policy section "Fitbit and Pixel
+  readings. On since 2026-12-14 (owner made the iOS OAuth client): `GOOGLE_HEALTH_CLIENT_ID` + its reversed form
+  `GOOGLE_HEALTH_URL_SCHEME` in project.yml → Info.plist `GoogleHealthClientID` and a URL type (change both together); every Google Health scope is restricted: Google's review (privacy policy section "Fitbit and Pixel
   Watch (Google)" with the Limited Use sentence) before more than 100 test users. **Garmin**: no API (data only reaches a
   server, and Garmin's program was paused) — Garmin Connect writes to Health; the same page shows the three taps to turn it on.
 - Apple Health is otherwise the only wearable integration (owner, 2026-11-19: "remove the Suunto API… HealthKit becomes the

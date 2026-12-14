@@ -75,7 +75,9 @@ targets:
         PRODUCT_NAME: ATHLE
         # Google Health API (Fitbit, Pixel Watch): the iOS OAuth client ID from Google Cloud. Public, not a
         # secret; empty keeps the connection hidden. Set it here once the owner has created the client.
-        GOOGLE_HEALTH_CLIENT_ID: ""
+        GOOGLE_HEALTH_CLIENT_ID: "546188124620-h00g1u55qnrr1run7rbls6gamkeopvbs.apps.googleusercontent.com"
+        # Its reversed form, the OAuth redirect scheme (Info.plist CFBundleURLTypes). Change both together.
+        GOOGLE_HEALTH_URL_SCHEME: "com.googleusercontent.apps.546188124620-h00g1u55qnrr1run7rbls6gamkeopvbs"
         # Food logging (owner, 2026-12-11): always in the code, off by default, on per build with FOOD_LOGGING=1
         # (tools/local-testflight.sh) or testflight.yml's food_logging input. Never delete the feature.
         FOOD_LOGGING_ENABLED: "NO"

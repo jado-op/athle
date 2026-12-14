@@ -103,6 +103,15 @@
 				<string>athleteos</string>
 			</array>
 		</dict>
+		<!-- Google Health sign-in: Google redirects to the reversed iOS client ID (GoogleHealthSync). -->
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.studentathlete.app.googlehealth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(GOOGLE_HEALTH_URL_SCHEME)</string>
+			</array>
+		</dict>
 	</array>
 	<!-- A push from the server wakes the app briefly so it can fetch what changed. -->
 	<key>UIBackgroundModes</key>
