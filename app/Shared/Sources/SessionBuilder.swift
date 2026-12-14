@@ -199,6 +199,8 @@ private struct BuildState {
     /// Sets added to a block when the session came out short (§7: more good
     /// sets before more exercises).
     var extraSets: [SessionBlock: Int] = [:]
+    /// Builds as a normal week (no `Deload.lighter`): the lighter week is this session with one set fewer (`fit`).
+    var ignoreDeload = false
 
     // MARK: Eligibility
 
@@ -1003,7 +1005,7 @@ private struct BuildState {
             // Phase 2.6 (owner, Q10): one reduction, by one hierarchy — pain return, then a taper, then the first
             // sessions back, then the deload. Work already cut by one of the earlier ones isn't cut again.
             let alreadyReduced = day.tapering || day.gymComeback || PainReturn.stage(for: pick.item, ramp: day.easing) != nil
-            if decision.reasons.contains(.deloadWeek), ![.prep, .mobility, .cooldown].contains(pick.block), !alreadyReduced {
+            if decision.reasons.contains(.deloadWeek), !ignoreDeload, ![.prep, .mobility, .cooldown].contains(pick.block), !alreadyReduced {
                 dose = Deload.lighter(dose)
             }
             var item = GeneratedPlannedItem(itemSlug: pick.item.slug, order: index, dose: dose, restSec: rest, rationale: pick.why, quality: pick.quality)
@@ -1044,6 +1046,18 @@ private struct BuildState {
     }
 
     mutating func fit() {
+        // Phase 2.7: the lighter week is the athlete's normal session — the same exercises, fitted and grown exactly
+        // as a normal week would be — with one set fewer on the work (`planned`). Fitting the lighter doses on their
+        // own let a normal week that ran over (trimmed to 3 main sets, fewer exercises) get a lighter week with
+        // more exercises and the same 3 sets: more work, not less. Never more exercises than the normal week.
+        if decision.reasons.contains(.deloadWeek), !ignoreDeload {
+            var normal = self
+            normal.ignoreDeload = true
+            normal.fit()
+            normal.ignoreDeload = false
+            self = normal
+            return
+        }
         let target = decision.durationTarget
         var guardCount = 0
         var trimmedHard = false
@@ -1090,21 +1104,10 @@ private struct BuildState {
         let intent = decision.intent ?? .develop
         let developing = intent == .develop
         let maintaining = intent == .maintain
-        // A lighter week ends when its work is done: the set it took off is never added back as more exercises.
-        let endsWhenDone = decision.reasons.contains(.deloadWeek)
-            || !developing && !(maintaining && decision.sessionType == .gymDevelopment && decision.gymFocus == nil)
+        // A lighter week never grows on its own: `fit` builds it as the normal week (`ignoreDeload`, grown here like
+        // any normal week), then `planned` takes one set off the work.
+        let endsWhenDone = !developing && !(maintaining && decision.sessionType == .gymDevelopment && decision.gymFocus == nil)
         if endsWhenDone, [.gymDevelopment, .afterPractice].contains(decision.sessionType) {
-            // Phase 2.7: a lighter week is one set fewer than the athlete's normal week. A normal developing gym
-            // session that has the time adds a set to its main and secondary work, so the lighter week keeps that
-            // set too (then `Deload.lighter` takes one off) — otherwise an adult's 4 sets would drop to 2, a
-            // double cut. No accessories, nothing else added.
-            // The same test as a normal week: a focus at its weekly set ceiling (or, without a focus, any full region) doesn't grow.
-            let atCeiling = decision.gymFocus.map { !day.setsFull.isDisjoint(with: $0.regions) } ?? !day.setsFull.isEmpty
-            if decision.reasons.contains(.deloadWeek), developing, decision.sessionType == .gymDevelopment, !atCeiling {
-                // The main lifts always keep it (`fit` takes it back if the time runs out); the rest only with room.
-                extraSets[.primaryStrength] = 1
-                if short(8) { extraSets[.secondaryStrength] = 1 }
-            }
             if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
             return
         }

@@ -47,6 +47,11 @@ jobs:
             sh -c '.build/release/aos-engine suite /repo/devportal/sim/scenarios /w/results > /w/summary.json; echo $? > /w/status'
           python3 devportal/sim/summary.py "$RUNNER_TEMP/sim/summary.json" >> "$GITHUB_STEP_SUMMARY"
           exit "$(cat "$RUNNER_TEMP/sim/status")"
+      - name: Reporting metrics reconcile
+        # Phase 2.7 part H: every total adds up (direct + preparation = fast sets, blocks = performed sets, whole weeks).
+        run: |
+          python3 devportal/sim/test_metrics.py "$RUNNER_TEMP/sim/results"
+          python3 devportal/sim/metrics.py "$RUNNER_TEMP/sim/results" >> "$GITHUB_STEP_SUMMARY"
       - name: Same plan under any hash seed
         # Swift randomises Set/Dictionary order per launch; the engine must not follow it.
         run: |

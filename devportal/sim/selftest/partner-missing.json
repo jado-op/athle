@@ -1,0 +1,36 @@
+{
+  "title": "Checker self-test: A partner drill for an athlete training alone at home",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "home",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [],
+  "inject": [
+    {
+      "day": 9,
+      "kind": "item",
+      "slug": "reactive-mirror-drill"
+    }
+  ],
+  "expect": [
+    "SIM-FAST-EQUIPMENT"
+  ],
+  "seed": "1"
+}

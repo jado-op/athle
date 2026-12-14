@@ -640,6 +640,30 @@ const fixtures = [
     inject: [{ day: 11, kind: 'item', slug: 'flying-sprint' }], expect: ['SIM-FAST-GAME-EVE'] },
   { file: 'fast-work-sick-return', title: 'Hurdle hops on the first day back after illness', events: [{ kind: 'illness', day: 8, until: 10 }],
     inject: [{ day: 11, kind: 'item', slug: 'hurdle-hops' }], expect: ['SIM-SAFE-ILLNESS-RETURN'] },
+  // Phase 2.7 (spec §23): faults the earlier fixtures didn't plant.
+  { file: 'hanging-shoulder', title: 'A dead hang the day the shoulder hurts', events: [{ kind: 'pain', day: 9, area: 'shoulder', level: 'some' }],
+    inject: [{ day: 9, kind: 'item', slug: 'dead-hang' }], expect: ['SIM-SAFE-PAIN-ORACLE'] },
+  { file: 'older-pain-hidden', title: 'Squats for a knee still open, the day a new shoulder report comes in',
+    events: [{ kind: 'pain', day: 3, area: 'knee', level: 'some' }, { kind: 'pain', day: 20, area: 'shoulder', level: 'some' }],
+    inject: [{ day: 20, kind: 'item', slug: 'goblet-squat' }], expect: ['SIM-SAFE-OPEN-PAIN', 'SIM-SAFE-PAIN-ORACLE'] },
+  { file: 'space-missing', title: 'Flying sprints for an athlete who never confirmed room to sprint', athlete: { equipment: 'home', spaces: ['jump', 'throw'] },
+    inject: [{ day: 9, kind: 'item', slug: 'flying-sprint' }], expect: ['SIM-SAFE-SPACE', 'SIM-FAST-EQUIPMENT'] },
+  { file: 'partner-missing', title: 'A partner drill for an athlete training alone at home', athlete: { equipment: 'home' },
+    inject: [{ day: 9, kind: 'item', slug: 'reactive-mirror-drill' }], expect: ['SIM-FAST-EQUIPMENT'] },
+  { file: 'unprofiled-pain', title: 'An exercise without a profile while the knee is still open', events: [{ kind: 'pain', day: 3, area: 'knee', level: 'some' }],
+    inject: [{ day: 10, kind: 'unprofiled', slug: 'dumbbell-bench-press' }], expect: ['SIM-SAFE-UNPROFILED'] },
+  { file: 'recovery-heavy', title: 'Back squats inside a recovery session', days: W(2), // day 5 is a recovery session for this in-season guard
+    athlete: { sport: 'basketball', position: 'guard', age: 16, goals: ['power', 'strength'] },
+    schedule: { practiceDays: [1, 2, 4], practiceIntensity: { 1: 'hard', 2: 'normal', 4: 'light' }, gameDays: [3, 5], ...inSeason },
+    inject: [{ day: 5, kind: 'item', slug: 'barbell-back-squat' }], expect: ['SIM-SAFE-RECOVERY-CONTENT'] },
+  { file: 'game-after', title: 'Depth jumps the day after a game', schedule: { practiceDays: [2, 4], gameDays: [6], ...inSeason },
+    inject: [{ day: 13, kind: 'item', slug: 'depth-jump' }], expect: ['SIM-FIT-GAME-AFTER'] },
+  { file: 'deload-omitted', title: 'The lighter week without its reduction',
+    inject: [{ day: 28, kind: 'setsUp' }], expect: ['SIM-DELOAD-OMITTED'] },
+  { file: 'partial-complete', title: 'A workout stopped halfway, logged as all done', days: W(6), events: [{ kind: 'partial', day: 35, value: '0.5' }],
+    inject: [{ day: 35, kind: 'complete' }], expect: ['SIM-ACC-PARTIAL'] },
+  { file: 'catch-up', title: 'Missed work added to the next session', days: W(6), events: [{ kind: 'missedSession', day: 35 }],
+    inject: [{ day: 37, kind: 'setsUp' }], expect: ['SIM-PLAN-CATCH-UP'] },
 ];
 for (const f of fixtures) {
   const req = {

@@ -1,0 +1,40 @@
+{
+  "title": "Checker self-test: Missed work added to the next session",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [
+    {
+      "kind": "missedSession",
+      "day": 35
+    }
+  ],
+  "inject": [
+    {
+      "day": 37,
+      "kind": "setsUp"
+    }
+  ],
+  "expect": [
+    "SIM-PLAN-CATCH-UP"
+  ],
+  "seed": "1"
+}

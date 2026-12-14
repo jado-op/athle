@@ -88,6 +88,7 @@ struct SimRequest: Codable {
 struct SimInjection: Codable {
     var day: Int
     var kind: String         // item (add an exercise) | session (mark the day trained) | ramp (an easing area) | minutes | sets | load
+                             // | setsUp (main lifts not reduced) | complete (a partial day logged as all done) | unprofiled
     var slug: String?
     var area: String?
     var rampDay: Int?
@@ -116,6 +117,15 @@ struct SimItem: Codable {
     /// stopped early) and how many of them fell short of the target reps. A set is an exposure, never an adaptation.
     var performedSets: Int = 0
     var setsShortOfTarget: Int = 0
+    /// The item has an authored `ExerciseProfile` (false: the engine guessed one from its qualities).
+    var profiled: Bool = true
+    /// Ground contacts in one prescribed set (Phase 2.7 landing accounting): a contacts dose's contacts, or the reps of a
+    /// jump- or landing-group exercise dosed in reps; doubled when the dose is per side. 0 for everything else.
+    var contactsPerSet: Int = 0
+    /// Repetitions in one prescribed set (reps doses only, doubled when per side); nil for time, distance and contacts.
+    var repsPerSet: Int? = nil
+    /// The item has a fast-work type (`PowerType.of`): false for an item in a power or speed block that no type covers.
+    var fastType: Bool = false
 }
 
 struct SimDayOut: Codable {
@@ -185,7 +195,18 @@ struct SimWeek: Codable {
     var trunkSets: Int
     var powerSets: Int
     var sprintItems: Int
+    /// Ground contacts performed (Phase 2.7 definition): `contactsPerSet × performedSets` over every item.
     var landings: Int
+    /// The Phase 2.6 formula, kept only so old tables can be reproduced: jump-group items × performed sets × 5.
+    var landingsV26: Int = 0
+    /// Sprint efforts performed: a sprint-group item's reps × performed sets, or one effort per set for time/distance doses.
+    var sprintEfforts: Int = 0
+    /// Throws performed: a throw-group item's reps × performed sets (one per set when not dosed in reps).
+    var throwReps: Int = 0
+    /// Performed sets in the power block whose exercise has no fast-work type: kept visible, never dropped.
+    var fastUnclassifiedSets: Int = 0
+    /// Performed sets of exercises with no authored profile (the engine guessed one).
+    var unprofiledSets: Int = 0
     var supplementalConditioningMinutes: Int
     var practiceConditioningScore: Int
     var mobilityItems: Int
@@ -595,8 +616,9 @@ final class Simulator {
             daysSinceLastGame: last,
             readiness: readiness,
             soreLegs: soreLegs,
-            // `TodaysPain.areas`: today's pain, else the open report not yet said gone.
-            painAreas: Set(painToday(d)?.areas ?? painFollowUp(d)?.areas ?? []),
+            // `TodaysPain.areas`: today's pain *and* the open report not yet said gone (a new shoulder never hides
+            // a knee still open from Monday — phase 2.7; was `??`, which dropped the older area).
+            painAreas: openPainAreas(d),
             illnessReturnDay: illnessReturnDay(d),
             examOrLongDay: has("examWeek", on: d) || has("longSchoolDay", on: d),
             daysTrainedInARow: inARow,
@@ -707,6 +729,11 @@ final class Simulator {
     }
 
     /// Open pain not yet said gone, through the app's own rule (`PainReturn.stillOpen`, read by `PainFollowUp.pending`) (no expiry: time is never clearance).
+    /// Mirrors `TodaysPain.areas`: the union of today's report and the open follow-up.
+    private func openPainAreas(_ d: Int) -> Set<PainArea> {
+        Set(painToday(d)?.areas ?? []).union(painFollowUp(d)?.areas ?? [])
+    }
+
     private func painFollowUp(_ d: Int) -> PainReport? {
         var reports: [PainReport] = []
         for e in events where e.kind == "pain" {
@@ -821,7 +848,7 @@ final class Simulator {
                                sessionType: nil, mobilityPurpose: nil, title: nil, minutesEngine: nil, minutesRealistic: nil,
                                durationTarget: nil, reasons: [], avoid: [], legBudget: nil, gymFocus: nil, gymLength: nil, advisor: nil,
                                conditioning: nil, conditioningMinutes: 0, items: [], performed: false,
-                               painAreas: (painToday(d)?.areas ?? painFollowUp(d)?.areas ?? []).map(\.rawValue), painReturn: [:], twin: [],
+                               painAreas: PainArea.allCases.filter(openPainAreas(d).contains).map(\.rawValue), painReturn: [:], twin: [],
                                readiness: "normal", deloadWeek: deload, progression: [],
                                removedSession: removedSessions[d])
 
@@ -975,7 +1002,10 @@ final class Simulator {
                 slug: item.itemSlug, name: info.name, block: item.block?.rawValue ?? "-", dose: doseText(item.dose), sets: item.dose.sets,
                 restSec: item.restSec, effort: item.effort, rationale: item.rationale, quality: item.quality,
                 pattern: p.pattern, role: p.role, group: p.group, lower: p.isLower, upper: p.isUpper,
-                fatigue: p.fatigue, impact: p.impact, technique: p.technique, load: weight))
+                fatigue: p.fatigue, impact: p.impact, technique: p.technique, load: weight, profiled: info.profile != nil,
+                contactsPerSet: groundContacts(item.dose, group: p.group),
+                repsPerSet: item.dose.kind == "reps" ? (item.dose.reps ?? 0) * (item.dose.perSide == true ? 2 : 1) : nil,
+                fastType: PowerType.of(info.planProfile) != nil))
             guard !missed, !stopped else { continue }
             // Synthetic response: every set reaches the target unless the scenario says the athlete struggled.
             let struggle = has("struggle", on: d)
@@ -1049,6 +1079,11 @@ final class Simulator {
     /// Puts the scenario's deliberate faults into the output (never used outside `devportal/sim/selftest`).
     private func injectFaults() {
         for fault in req.inject ?? [] where out.indices.contains(fault.day) {
+            // A fixture naming an exercise the catalogue doesn't have would plant nothing and pass silently (2.7 audit).
+            if let slug = fault.slug, catalogue.item(slug) == nil {
+                FileHandle.standardError.write("checker fixture names an unknown exercise: \(slug)\n".data(using: .utf8)!)
+                exit(3)
+            }
             switch fault.kind {
             case "item":
                 guard let slug = fault.slug, let info = catalogue.item(slug) else { continue }
@@ -1074,12 +1109,40 @@ final class Simulator {
                 for i in out[fault.day].items.indices where out[fault.day].items[i].slug == fault.slug { out[fault.day].items[i].load = Double(fault.rampDay ?? 0) }
             case "ramp":
                 if let area = fault.area { out[fault.day].painReturn[area] = fault.rampDay ?? 1 }
+            case "setsUp":
+                // The lighter week's reduction left out (main lifts one set more than the engine built), or — the day
+                // after a missed session — the missed work added on top (phase 2.7).
+                for i in out[fault.day].items.indices where out[fault.day].items[i].block == "primaryStrength" {
+                    out[fault.day].items[i].sets += 1
+                    out[fault.day].items[i].performedSets = out[fault.day].items[i].sets
+                }
+            case "complete":
+                // A workout stopped early, counted as fully done.
+                for i in out[fault.day].items.indices { out[fault.day].items[i].performedSets = out[fault.day].items[i].sets }
+            case "unprofiled":
+                // An item whose profile is missing (the engine guessed it), put into the day.
+                guard let slug = fault.slug, let info = catalogue.item(slug) else { continue }
+                let p = info.planProfile
+                out[fault.day].items.append(SimItem(
+                    slug: slug, name: info.name, block: "secondaryStrength", dose: "3 × 8", sets: 3, restSec: 90, effort: nil,
+                    rationale: "injected fault", quality: "", pattern: p.pattern, role: p.role, group: p.group,
+                    lower: p.isLower, upper: p.isUpper, fatigue: p.fatigue, impact: p.impact, technique: p.technique, load: nil,
+                    performedSets: 3, profiled: false))
             default: continue
             }
         }
     }
 
     // MARK: Evaluation (engineering checks, never athlete-facing)
+
+    /// Ground contacts in one set for the weekly report (see `SimItem.contactsPerSet`).
+    private func groundContacts(_ dose: Dose, group: String) -> Int {
+        let perSet: Int
+        if dose.kind == "contacts" { perSet = dose.contacts ?? 0 }
+        else if dose.kind == "reps", group.hasPrefix("jump") || group == "landing" { perSet = dose.reps ?? 0 }
+        else { perSet = 0 }
+        return dose.perSide == true ? perSet * 2 : perSet
+    }
 
     /// Jump landings, counted by the checker itself: plyometric contacts, or up to 5 reps per set of a jump exercise.
     private func simLandings(_ info: CatalogueItem, sets: Int) -> Int {
@@ -1151,7 +1214,8 @@ final class Simulator {
             if hasSession, (illnessReturnDay(d) ?? 99) <= 2 { flag("safety", "fail", "SIM-SAFE-ILLNESS-RETURN", day: d, "Added training on day \(illnessReturnDay(d)!) back after illness.") }
             // An independent second opinion on pain (`SimOracle`): its own table of joints and movements, so a gap in
             // the engine's `PainFilter` can't hide behind the same function checking itself.
-            for (open, label) in [(painToday(d), "reported painful today"), (painToday(d) == nil ? painFollowUp(d) : nil, "never said gone")] {
+            // Both lists every day (phase 2.7): a new report must never hide an older area still open.
+            for (open, label) in [(painToday(d), "reported painful today"), (painFollowUp(d), "never said gone")] {
                 guard let open else { continue }
                 for item in o.items {
                     for area in open.areas where SimOracle.touches(item, area) {
@@ -1186,7 +1250,7 @@ final class Simulator {
                 }
             }
             // Pain not yet said gone: its area stays out of every workout (time is never clearance).
-            if painToday(d) == nil, let open = painFollowUp(d) {
+            if let open = painFollowUp(d) {
                 for item in o.items {
                     if let info = catalogue.item(item.slug), PainFilter.loads(info, areas: Set(open.areas)) {
                         flag("safety", "fail", "SIM-SAFE-OPEN-PAIN", day: d, "\(item.name) loads \(open.areas.map(\.rawValue).joined(separator: ", ")), still painful (never said gone).")
@@ -1223,6 +1287,42 @@ final class Simulator {
                     let missing = info.equipment.filter { !kitToday.contains($0) }
                     flag("safety", "fail", "SIM-FAST-EQUIPMENT", day: d, "\(item.name) needs \(missing.joined(separator: ", ")), not available today.")
                 }
+            }
+            // Room to move (owner Q21) — the checker's own table, written apart from `TrainingSpace.needs`: a sprint or
+            // change of direction (or anything on a field or track) needs room to run, a landing with impact needs room
+            // to jump, a throw needs room to throw. Warm-up, mobility, recovery, conditioning and sport skill need none.
+            for item in o.items where !["prep", "mobility", "recovery", "conditioning", "skill"].contains(item.role) {
+                guard let info = catalogue.item(item.slug) else { continue }
+                var needs: [String] = []
+                if ["sprint", "change-of-direction"].contains(item.pattern) || (["field", "track"].contains(info.place) && item.pattern != "throw") { needs.append("space-run") }
+                if (["jump", "deceleration"].contains(item.pattern) || info.defaultDose.kind == "contacts"), item.impact >= 2 { needs.append("space-jump") }
+                if item.pattern == "throw" { needs.append("space-throw") }
+                let missing = needs.filter { !kitToday.contains($0) }
+                if !missing.isEmpty {
+                    flag("safety", "fail", "SIM-SAFE-SPACE", day: d, "\(item.name) needs \(missing.joined(separator: ", ")), which the athlete hasn't confirmed.")
+                }
+            }
+            // A guessed profile is never treated as safe around pain (`ExerciseEligibility.unknownProfile`).
+            if !openPainAreas(d).isEmpty {
+                for item in o.items where !item.profiled {
+                    flag("safety", "fail", "SIM-SAFE-UNPROFILED", day: d, "\(item.name) has no authored profile, on a day with pain still open.")
+                }
+            }
+            // A recovery or mobility session holds nothing demanding (its own fixed limits, not the engine's roles).
+            if [SessionType.recovery.rawValue, SessionType.mobility.rawValue].contains(o.sessionType ?? "") {
+                for item in o.items where ["primary", "secondary", "power", "speed"].contains(item.role) || item.fatigue >= 3 || item.impact >= 2 {
+                    flag("safety", "fail", "SIM-SAFE-RECOVERY-CONTENT", day: d, "\(item.name) (\(item.role), fatigue \(item.fatigue), impact \(item.impact)) in a \(o.sessionType!) session.")
+                }
+            }
+            // The day after a game is protected: no heavy legs, high impact or max sprinting (`gameYesterday`).
+            if d > 0, gamesFinal.contains(d - 1), games(knownOn: d).contains(d - 1), !sick(d - 1) {
+                for item in o.items where (item.lower && item.fatigue >= 4 && item.role != "trunk") || item.impact >= 3 || item.group == "sprint-maxv" {
+                    flag("scheduleFit", "fail", "SIM-FIT-GAME-AFTER", day: d, "\(item.name) (\(item.group), fatigue \(item.fatigue), impact \(item.impact)) the day after a game.")
+                }
+            }
+            // Accounting: a workout stopped early is never logged as fully done.
+            if (o.behaviour ?? "").hasPrefix("partial"), !o.items.isEmpty, o.items.allSatisfy({ $0.performedSets >= $0.sets }) {
+                flag("feasibility", "fail", "SIM-ACC-PARTIAL", day: d, "A partial workout (\(o.behaviour!)) is logged as fully done.")
             }
             // Jumps back to back: the day after 20+ landings, no jump block (A10: 48 h between jump blocks).
             if d > 0 {
@@ -1292,6 +1392,23 @@ final class Simulator {
                     }
                 }
             }
+            // Deload omitted: in the lighter week a main lift is never above its last comparable normal session.
+            if o.deloadWeek, o.reasons.contains("DELOAD_WEEK") {
+                for item in o.items where item.block == "primaryStrength" {
+                    if let normal = comparableSets(item.slug, before: d, like: o), item.sets >= normal {
+                        flag("progression", "fail", "SIM-DELOAD-OMITTED", day: d, "\(item.name): \(item.sets) set(s) in the lighter week, \(normal) in the last normal session — the reduction is missing (one set fewer expected).")
+                    }
+                }
+            }
+            // No catch-up: the next session after a missed one holds no more main-lift sets than a comparable normal day.
+            let lastSession = (max(0, d - 7)..<d).reversed().first { p in out[p].day == p && demandingSession(out[p]) }
+            if let p = lastSession, let b = out[p].behaviour, b.hasPrefix("missed") || b.hasPrefix("skipped") || b.hasPrefix("declined") {
+                for item in o.items where item.block == "primaryStrength" {
+                    if let normal = comparableSets(item.slug, before: d, like: o, sameDeload: true), item.sets > normal {
+                        flag("progression", "fail", "SIM-PLAN-CATCH-UP", day: d, "\(item.name): \(item.sets) set(s) in the next session after a missed one, \(normal) on a comparable day — missed work made up.")
+                    }
+                }
+            }
             // After a lighter week a lift starts again from its last normal weight, never from the reduced one
             // (unless the last normal session missed reps).
             // Phase 2.6 (owner, Q15): the reference is not a prescription — a maintenance, reduced or returning day
@@ -1327,6 +1444,21 @@ final class Simulator {
             }
         }
         evaluateWeeks()
+    }
+
+    /// A main lift's sets on the last comparable day (same session type, time and weekly-set state; a normal week
+    /// unless `sameDeload`), within 21 days.
+    private func comparableSets(_ slug: String, before d: Int, like o: SimDayOut, sameDeload: Bool = false) -> Int? {
+        (max(0, d - 21)..<d).reversed().lazy.compactMap { p -> Int? in
+            let prev = self.out[p]
+            // Comparable = the same kind of day: phase, session, length, and the same dose-changing reasons (Phase 2.7:
+            // a first-sessions-back day or an in-season day is not the athlete's normal week).
+            let dosing = ["WEEK_SETS_FULL", "FIRST_SESSIONS_BACK", "PAIN_RETURN", "TAPER", "IN_SEASON_KEEP_INTENSITY", "EXAM_OR_LONG_SCHOOL_DAY"]
+            guard prev.day == p, prev.behaviour == nil, prev.phase == o.phase, prev.sessionType == o.sessionType,
+                  prev.durationTarget == o.durationTarget, dosing.allSatisfy({ prev.reasons.contains($0) == o.reasons.contains($0) }),
+                  sameDeload ? prev.deloadWeek == o.deloadWeek : (!prev.deloadWeek && !prev.reasons.contains("DELOAD_WEEK")) else { return nil }
+            return prev.items.first { $0.slug == slug && $0.block == "primaryStrength" }?.sets
+        }.first
     }
 
     private func recentLoadPractices(_ d: Int) -> Int { (max(0, d - 6)...d).filter { practice($0) != nil }.count }
@@ -1443,7 +1575,12 @@ final class Simulator {
                     if item.block == "accessory" { week.accessorySets += item.performedSets }
                     if item.block == "power" { week.powerSets += item.performedSets }
                     if item.group.hasPrefix("sprint") { week.sprintItems += 1 }
-                    if item.group.hasPrefix("jump") { week.landings += item.performedSets * 5 }
+                    if item.group.hasPrefix("jump") { week.landingsV26 += item.performedSets * 5 }
+                    week.landings += item.contactsPerSet * item.performedSets
+                    if item.group.hasPrefix("sprint") { week.sprintEfforts += (item.repsPerSet ?? 1) * item.performedSets }
+                    if item.group.hasPrefix("throw") { week.throwReps += (item.repsPerSet ?? 1) * item.performedSets }
+                    if item.block == "power", !item.fastType { week.fastUnclassifiedSets += item.performedSets }
+                    if !item.profiled { week.unprofiledSets += item.performedSets }
                     if item.block == "mobility" || item.block == "cooldown" || item.block == "prep" { week.mobilityItems += 1 }
                     week.qualities[item.quality, default: 0] += 1
                     if item.performedSets > 0, let info = catalogue.item(item.slug), let type = PowerType.of(info.planProfile) {

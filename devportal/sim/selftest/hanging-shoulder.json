@@ -1,0 +1,43 @@
+{
+  "title": "Checker self-test: A dead hang the day the shoulder hurts",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 9,
+      "area": "shoulder",
+      "level": "some"
+    }
+  ],
+  "inject": [
+    {
+      "day": 9,
+      "kind": "item",
+      "slug": "dead-hang"
+    }
+  ],
+  "expect": [
+    "SIM-SAFE-PAIN-ORACLE"
+  ],
+  "seed": "1"
+}

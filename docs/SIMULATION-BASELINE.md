@@ -743,6 +743,16 @@ the harness.
 
 ## Phase 2.6 against Phase 2.5 (2026-12-14)
 
+> **Correction, 2026-12-14 (Phase 2.7, part H).** Some numbers in this section are wrong or mislabelled. The section
+> below is left as written. The corrections, recomputed from the stored results, are in
+> `docs/validation-2.7/reporting-reconciliation.md`:
+> - scenarios ran 4–24 weeks, not 12–24;
+> - "working sets" here is every performed set, warm-up and cool-down included;
+> - "direct" leaves out the conditioning family (01-basketball 18 sets, 20-no-wearable 35);
+> - "landings" missed the landing group, so the skier's 0 is a reporting defect;
+> - the powerlifter's −207 sets are −254 power, −16 main, +26 accessory and +37 cool-down;
+> - "volleyball middle 5 → 16" is all warnings; the `SIM-FEAS-ESTIMATE-LOW` count is 5 → 13.
+
 Same 30 scenarios plus 12 new ones (31–42, "–" = new), 12–24 weeks each, real engine, deterministic hashing. Checker
 self-test: 27 of 27 fixtures caught (8 new fast-work fixtures). Suite: **0 fails in 42 scenarios** (safety included).
 

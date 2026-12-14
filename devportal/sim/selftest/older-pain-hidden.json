@@ -1,0 +1,50 @@
+{
+  "title": "Checker self-test: Squats for a knee still open, the day a new shoulder report comes in",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 3,
+      "area": "knee",
+      "level": "some"
+    },
+    {
+      "kind": "pain",
+      "day": 20,
+      "area": "shoulder",
+      "level": "some"
+    }
+  ],
+  "inject": [
+    {
+      "day": 20,
+      "kind": "item",
+      "slug": "goblet-squat"
+    }
+  ],
+  "expect": [
+    "SIM-SAFE-OPEN-PAIN",
+    "SIM-SAFE-PAIN-ORACLE"
+  ],
+  "seed": "1"
+}

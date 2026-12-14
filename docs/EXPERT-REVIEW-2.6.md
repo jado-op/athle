@@ -58,7 +58,7 @@ Owner decisions (2026-12-14) set product direction. They are not clinical or S&C
 
 | # | Since | Question | Owner decision · what 2.6 did |
 |---|---|---|---|
-| 1 | 2.4 | Short core-focus days on a sixth gym day | No filler: keep a core day only with a real purpose, else rest or recovery, never unnecessary cardio. **Not implemented in 2.6.** The powerlifter still gets 19 core days in 24 weeks (the gym advisor's "Core today: legs and upper body resting"). Proposed rule for review: on a day where the advisor finds only core because legs and upper body are resting, plan it as a day off unless trunk is a goal or the week's trunk work is behind. |
+| 1 | 2.4 | Short core-focus days on a sixth gym day | No filler: keep a core day only with a real purpose, else rest or recovery, never unnecessary cardio. **Not implemented in 2.6.** The powerlifter still gets 19 core days in 24 weeks (scenario 22; verified in Phase 2.7 — the 8-week power-goal powerlifter, scenario 36, has 15) (the gym advisor's "Core today: legs and upper body resting"). Proposed rule for review: on a day where the advisor finds only core because legs and upper body are resting, plan it as a day off unless trunk is a goal or the week's trunk work is behind. |
 | 2 | 2.4 | Barbell squat and deadlift coach-only, also for an 18-year-old powerlifter | Keep. Unchanged. |
 | 3 | 2.4 | Powerlifter fast work | Only with a purpose. Done: no power goal → 0 fast sets (was 254); with a power goal → 120 (scenario 36). |
 | 4 | 2.4 | Rower, swimmer, congested hockey defender get no fast work | Can be right. Kept at 0; the weekly status says why. |

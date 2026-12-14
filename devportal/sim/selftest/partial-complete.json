@@ -1,0 +1,41 @@
+{
+  "title": "Checker self-test: A workout stopped halfway, logged as all done",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [
+    {
+      "kind": "partial",
+      "day": 35,
+      "value": "0.5"
+    }
+  ],
+  "inject": [
+    {
+      "day": 35,
+      "kind": "complete"
+    }
+  ],
+  "expect": [
+    "SIM-ACC-PARTIAL"
+  ],
+  "seed": "1"
+}

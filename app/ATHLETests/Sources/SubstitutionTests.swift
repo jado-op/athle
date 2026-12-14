@@ -236,6 +236,31 @@ final class SubstitutionTests: XCTestCase {
         }
     }
 
+    func testTheLighterWeekAlwaysTakesASetOffTheMainLifts() {
+        // Phase 2.7 (found by SIM-DELOAD-OMITTED, boccia 35): a normal week without time for the extra set has 3 main
+        // sets; the lighter week must be 2, never 3 + 1 − 1 = 3. And a normal week trimmed to fit its time keeps its lighter
+        // week from getting more exercises at the same sets. Every length, age and experience.
+        for minutes in [30, 45, 60, 90] {
+            for (age, experience) in [(35, TrainingExperience.beginner), (26, .experienced), (16, .intermediate), (17, .experienced)] {
+                var normal = day(age: age, experience: experience)
+                normal.context.minutes = minutes
+                var deload = normal
+                deload.deloadWeek = true
+                let deloadDecision = SessionPlanner.decide(deload)
+                guard deloadDecision.reasons.contains(.deloadWeek) else { continue }
+                let before = SessionBuilder.build(SessionPlanner.decide(normal), day: normal, kit: kit())
+                let after = SessionBuilder.build(deloadDecision, day: deload, kit: kit())
+                let normalSets = Dictionary(before.items.filter { $0.block == .primaryStrength }.map { ($0.itemSlug, $0.dose.sets) }, uniquingKeysWith: max)
+                for item in after.items where item.block == .primaryStrength {
+                    guard let n = normalSets[item.itemSlug], n > 1 else { continue }
+                    XCTAssertLessThan(item.dose.sets, n, "\(minutes) min, \(age), \(experience), \(item.itemSlug): \(item.dose.sets) vs normal \(n)")
+                }
+                // The same exercises as the normal week, never more.
+                XCTAssertTrue(Set(after.items.map(\.itemSlug)).isSubset(of: Set(before.items.map(\.itemSlug))), "\(minutes) min, \(age), \(experience): the lighter week added exercises")
+            }
+        }
+    }
+
     func testALongSportBlockNeverPushesASessionPastItsTime() {
         // A 45-minute steady ride is the sport's own training: when the session doesn't fit, it goes first.
         let tri = Self.catalogue.sportsBySlug["triathlon"]

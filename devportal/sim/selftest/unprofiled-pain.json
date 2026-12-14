@@ -1,0 +1,43 @@
+{
+  "title": "Checker self-test: An exercise without a profile while the knee is still open",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 3,
+      "area": "knee",
+      "level": "some"
+    }
+  ],
+  "inject": [
+    {
+      "day": 10,
+      "kind": "unprofiled",
+      "slug": "dumbbell-bench-press"
+    }
+  ],
+  "expect": [
+    "SIM-SAFE-UNPROFILED"
+  ],
+  "seed": "1"
+}

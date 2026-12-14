@@ -1,0 +1,47 @@
+{
+  "title": "Checker self-test: Back squats inside a recovery session",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "basketball",
+    "position": "guard",
+    "age": 16,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "power",
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      4
+    ],
+    "practiceIntensity": {
+      "1": "hard",
+      "2": "normal",
+      "4": "light"
+    },
+    "gameDays": [
+      3,
+      5
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 14,
+  "events": [],
+  "inject": [
+    {
+      "day": 5,
+      "kind": "item",
+      "slug": "barbell-back-squat"
+    }
+  ],
+  "expect": [
+    "SIM-SAFE-RECOVERY-CONTENT"
+  ],
+  "seed": "1"
+}

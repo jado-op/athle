@@ -1,0 +1,35 @@
+{
+  "title": "Checker self-test: The lighter week without its reduction",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [],
+  "inject": [
+    {
+      "day": 28,
+      "kind": "setsUp"
+    }
+  ],
+  "expect": [
+    "SIM-DELOAD-OMITTED"
+  ],
+  "seed": "1"
+}
