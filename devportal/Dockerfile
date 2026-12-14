@@ -5,6 +5,8 @@
 FROM node:22-bookworm-slim AS content
 WORKDIR /src/content
 COPY content/ ./
+# The Campus check needs the lesson ids written in the app's Swift (CampusLibrary and friends).
+COPY app/Shared/Sources /src/app/Shared/Sources
 RUN node scripts/build.mjs
 
 FROM swift:6.0-jammy AS engine

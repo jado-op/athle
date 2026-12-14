@@ -422,13 +422,9 @@ struct CheckInSheet: View {
 
     // MARK: Moving through
 
-    /// After a tap: a moment to see the choice, then the next question.
-    private func advance(from current: Step) {
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(220))
-            next(from: current)
-        }
-    }
+    /// A tap only picks the answer; Next (or Save) moves on (owner, 2026-12-13: "it shouldn't auto continue" —
+    /// the athlete sees and can change the choice first).
+    private func advance(from current: Step) {}
 
     private func next(from current: Step) {
         forward = true

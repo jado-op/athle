@@ -263,7 +263,7 @@ Reading files, CI logs or the GitHub API needs no lock.
   from hours. A history that barely moved (spread < 0.5) reads with the assumed one-point swing, capped (one item never red).
   **Easier check-ins** (owner, 2026-11-28: "more easy… more convenient"; `docs/CHECKIN-UX-RESEARCH.md`, review wins): no long
   summary page — one question at a time, ordered scales as one column of words (`ScaleList`), the usual as a "your usual"
-  marker, never preselected. With a usual (≥3 answered check-ins in 14 days): pain → illness (always asked) → "What's
+  marker, never preselected. A tap only selects; Next/Save moves on — never auto-continue (owner, 2026-12-13; check-in and evening). With a usual (≥3 answered check-ins in 14 days): pain → illness (always asked) → "What's
   different this morning?" (sleep, energy, soreness, mood, today's plan) → only those; the rest is saved as the usual and
   marked per item (`OneTapCheckIns.setItems`; whole one-tap days leave the readiness history; per item the usual median,
   the low-energy check and the twin read only answered values, `TwinAnalysis.Context.answered(_:)`; a reopened morning keeps
