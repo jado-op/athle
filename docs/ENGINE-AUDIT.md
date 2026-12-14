@@ -636,3 +636,27 @@ Not changed, for review: the rower's Saturday is a 21-minute core focus picked b
 trained within their recovery after five practice days). It follows the owner's rule of six gym days off-season for
 experienced athletes 16+, but its development value is low — a coaching question in §13.9.
 
+
+### 13.8 Positions and events (part C.18)
+
+Probe: a 17-year-old at standard length, full-body and legs focus, for one pair of positions per sport
+(`testPositionsGetTheirOwnSession`).
+
+| Sport | Pair | Same session? | What differs |
+|---|---|---|---|
+| Soccer | goalkeeper / midfielder | no | GK: lateral bound + set-and-shuffle; midfield: falling start + first-touch drill |
+| Track and field | sprints / distance | no | the event drill |
+| Baseball | pitcher / infield | no | pitcher: overhead med-ball throw, seated cable row; infield: lateral bound, dumbbell row |
+| Volleyball | middle blocker / libero | no | middle: drop-landing drill; libero: pepper drill |
+| Basketball | guard / center | **yes** | — |
+| Ice hockey | defence / forward | **yes** | — |
+
+Why basketball and hockey are the same: positions only change a session through the position's drill and the position's
+quality weights. Basketball has no gym-floor position drill in the catalogue, and its power slot below the performance stage
+is the landing-first rule for knee-risk sports (lateral hop to stick), which is right for both positions. Ice hockey has no
+position drills at all; both get the dryland stickhandling drill. The quality weights of the two positions are close enough
+that the same group order wins.
+
+Not changed in the engine: inventing a difference the catalogue cannot back would be noise. A content gap, listed for review
+in §13.9: a guard's deceleration/change-of-direction drill and a center's post-contact/rebounding drill; hockey defence
+(backward crossovers, gap control) and forward (shooting, battle) dryland drills. Goaltenders already differ.

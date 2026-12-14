@@ -295,5 +295,37 @@ final class ExerciseIntelligenceTests: XCTestCase {
         XCTAssertGreaterThan(core.items.filter { Self.catalogue.item($0.itemSlug)?.planProfile.role == "trunk" }.count, 2,
                              "a core focus is the athlete's own choice: it may hold more")
     }
+
+    // MARK: Part C.18 — positions and events get their own session
+
+    static let positionPairs: [(String, String, String)] = [
+        ("soccer", "goalkeeper", "midfielder"), ("track-and-field", "sprints", "distance"),
+        ("baseball", "pitcher", "infield"), ("volleyball", "middle-blocker", "libero"),
+        // Not here, on purpose (ENGINE-AUDIT §13.8): basketball guard/center and hockey defence/forward still get the
+        // same session — the catalogue has no position drills for them yet. A content gap, listed for review.
+    ]
+
+    private func positionGym(_ sport: String, _ position: String, focus: GymFocus) -> GeneratedSession {
+        var d = day(sport, age: 17)
+        d.demands = SportDemandsTable.demands(sport: Self.catalogue.sportsBySlug[sport],
+                                              position: position)
+        d.gym = GymRequest(focus: focus, length: .standard, anchorSeed: "athlete|1")
+        let decision = SessionPlanner.decide(d)
+        let kit = AthleteKit(catalogue: Self.catalogue, sport: Self.catalogue.sportsBySlug[sport], positionSlug: position,
+                             equipment: fullGym, seed: "test")
+        return SessionBuilder.build(decision, day: d, kit: kit)
+    }
+
+    func testPositionsGetTheirOwnSession() {
+        for (sport, a, b) in Self.positionPairs {
+            for focus in [GymFocus.full, .lower] {
+                let sa = positionGym(sport, a, focus: focus), sb = positionGym(sport, b, focus: focus)
+                let line = { (s: GeneratedSession) in s.items.filter { [.skill, .power, .primaryStrength].contains($0.block) }
+                    .map { "\($0.block?.rawValue ?? ""):\($0.itemSlug)" }.joined(separator: " ") }
+                                                XCTAssertNotEqual(sa.items.map(\.itemSlug), sb.items.map(\.itemSlug),
+                                  "\(sport) \(focus): \(a) and \(b) get the same session — \(line(sa))")
+            }
+        }
+    }
 }
 
