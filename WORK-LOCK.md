@@ -3,7 +3,5 @@
 Only one Claude session changes master at a time. Read CLAUDE.md, "Working
 together", before you start. Use `tools/work-lock.sh`; do not edit this by hand.
 
-- status: in-use
-- by: claude-ed462cc8
-- since: 2026-12-14T13:21:17Z
-- task: Impressum, Einwilligung Server, Map aus, ASC-Check
+- status: free
+- since: 2026-12-14T13:28:25Z
