@@ -668,3 +668,75 @@ prescribed sets (§13.10), fast work by type (§13.11). Expert export: `docs/EXP
 
 Harness: 586 tests, 3 failures — the three known `LocalizationTests.testTellReadsOtherLanguages` assertions, unchanged
 (not engine; still open).
+
+## Phase 2.5 against Phase 2.4 (2026-12-14)
+
+Same 30 scenarios, same seeds. Session counts per type are identical to 2.4 in all 30. Safety failures: 0. Checker
+self-test: 19 fixtures, all caught (three new: `over-ceiling`, `deload-twice`, `deload-restart`). The four new checks
+(`SIM-DUR-OVER-CEILING`, `SIM-DUR-BREAKDOWN`, `SIM-DELOAD-STACKED`, `SIM-PROG-DELOAD-RESTART`) fire in none of the 30
+scenarios. What changed is inside the sessions.
+
+Columns, for performed gym and after-practice sessions:
+- **Sets:** working sets prescribed (power, skill, main, secondary, accessory, conditioning).
+- **Deload-week sets:** the part of those sets that fell in a deload week.
+- **Median min:** the engine's own estimate (2.5: `SessionDuration`, which now counts ramp-up sets and moving between
+  exercises, so it is higher where nothing else changed).
+- **Over time:** sessions whose engine estimate is over the time available.
+- **Indep. > +5:** sessions whose independent estimate is more than 5 min over it.
+- **Main rest:** the median rest on main lifts, in seconds.
+- **Ramp sets:** ramp-up sets counted in 2.5.
+
+| Scenario | Sets | Deload-week sets | Median min | Over time | Indep. > +5 | Main rest | Ramp sets |
+|---|---|---|---|---|---|---|---|
+| 01-basketball-16-inseason | 136 → 136 | 0 → 0 | 12 → 14 | 0 → 0 | 0 → 0 | 120 → 120 | 35 |
+| 02-golf-17-offseason | 728 → 693 | 101 → 62 | 36 → 39 | 0 → 0 | 0 → 0 | 120 → 120 | 92 |
+| 03-xc-15-beginner | 350 → 348 | 0 → 0 | 20 → 23 | 0 → 0 | 0 → 0 | 90 → 90 | 61 |
+| 04-beginner-13-home | 256 → 234 | 0 → 0 | 21 → 21 | 0 → 0 | 0 → 0 | 90 → 90 | 24 |
+| 05-soccer-gk-17 | 553 → 528 | 89 → 54 | 26 → 32 | 0 → 0 | 13 → 11 | 150 → 150 | 75 |
+| 06-volleyball-middle-18-perf | 1423 → 1322 | 234 → 144 | 22 → 26 | 0 → 0 | 23 → 19 | 150 → 180 | 120 |
+| 07-swimmer-sprinter-16 | 245 → 245 | 0 → 0 | 20 → 24 | 0 → 0 | 0 → 0 | 90 → 90 | 58 |
+| 08-ice-hockey-d-17-congested | 94 → 94 | 0 → 0 | 19 → 22 | 0 → 0 | 0 → 0 | 90 → 90 | 20 |
+| 09-track-sprinter-17 | 397 → 381 | 49 → 28 | 20 → 23 | 0 → 0 | 0 → 0 | 90 → 90 | 62 |
+| 10-wrestler-16-illness | 156 → 156 | 0 → 0 | 20 → 24 | 0 → 0 | 0 → 0 | 90 → 90 | 32 |
+| 11-baseball-pitcher-17-shoulder | 48 → 46 | 0 → 0 | 10 → 10 | 0 → 0 | 0 → 0 | 90 → 90 | 3 |
+| 12-football-lineman-17-head | 110 → 110 | 0 → 0 | 19 → 22 | 0 → 0 | 0 → 0 | 90 → 90 | 15 |
+| 13-tennis-15-limited-time | 292 → 292 | 0 → 0 | 19 → 21 | 0 → 0 | 0 → 0 | 120 → 120 | 51 |
+| 14-rower-18-outside-runs | 767 → 685 | 98 → 45 | 32 → 35 | 10 → 0 | 1 → 0 | 90 → 90 | 77 |
+| 15-skier-16-offseason | 768 → 719 | 129 → 80 | 38 → 40 | 0 → 0 | 1 → 0 | 120 → 120 | 75 |
+| 16-lacrosse-midfield-16-missed | 378 → 350 | 62 → 36 | 30 → 26 | 0 → 0 | 1 → 0 | 120 → 120 | 42 |
+| 17-gymnast-14 | 346 → 319 | 55 → 26 | 31 → 27 | 0 → 0 | 0 → 0 | 90 → 90 | 52 |
+| 18-conflict-tired-before-game | 264 → 275 | 0 → 0 | 42 → 45 | 0 → 0 | 0 → 0 | 120 → 120 | 32 |
+| 19-multi-sport-change | 146 → 146 | 0 → 0 | 13 → 15 | 0 → 0 | 0 → 0 | 120 → 120 | 32 |
+| 20-no-wearable-goal-change | 252 → 235 | 26 → 15 | 20 → 24 | 0 → 0 | 0 → 0 | 90 → 90 | 39 |
+| 21-field-hockey-gk-15-ankle | 419 → 386 | 78 → 45 | 42 → 44 | 0 → 0 | 6 → 4 | 120 → 120 | 41 |
+| 22-powerlifter-18-24wk | 2311 → 2133 | 426 → 314 | 50 → 45 | 0 → 0 | 49 → 44 | 150 → 180 | 239 |
+| 23-variant-basketball-skips | 72 → 72 | 0 → 0 | 12 → 14 | 0 → 0 | 0 → 0 | 90 → 90 | 18 |
+| 24-variant-xc-partial | 350 → 348 | 0 → 0 | 20 → 23 | 0 → 0 | 0 → 0 | 90 → 90 | 61 |
+| 25-variant-rower-missed-reps | 767 → 685 | 98 → 45 | 32 → 35 | 10 → 0 | 1 → 0 | 90 → 90 | 77 |
+| 26-variant-skier-declines-optional | 784 → 744 | 144 → 81 | 38 → 41 | 0 → 0 | 1 → 0 | 120 → 120 | 89 |
+| 27-variant-volleyball-outside | 1432 → 1303 | 248 → 155 | 21 → 24 | 0 → 0 | 7 → 4 | 150 → 180 | 131 |
+| 28-variant-gk-practice-differs | 553 → 513 | 89 → 54 | 24 → 29 | 0 → 0 | 13 → 10 | 150 → 150 | 75 |
+| 29-variant-tennis-prolonged | 181 → 175 | 0 → 0 | 15 → 17 | 2 → 0 | 2 → 0 | 120 → 120 | 38 |
+| 30-variant-skier-answers-optional | 784 → 744 | 144 → 81 | 38 → 41 | 0 → 0 | 1 → 0 | 120 → 120 | 89 |
+
+What it shows:
+
+- **The deload now reaches the session the athlete does.** Deload-week sets fall 35–55 % where a deload week occurs
+  (rower 98 → 45, volleyball 234 → 144, powerlifter 426 → 314). In 2.4 the daily session in a deload week was full
+  volume. Scenarios without a deload week keep their sets, except where the time ceiling trimmed a session (beginner 13,
+  256 → 234; tennis prolonged, 181 → 175). One scenario rose: the conflict athlete, 264 → 275. On day 19 the gym advisor picked a 60-min upper session instead of
+  a 30-min core session, because the lift history behind it changed with the 2.5 progression rules, and an upper lift read
+  as stalled. That is a knock-on effect, not padding.
+- **No session is longer than the time available** by the engine's own estimate (rower 10 → 0, tennis prolonged 2 → 0).
+  By the independent estimate, sessions more than 5 min over fell from 119 to 92 of 907. The rest is mostly 60-minute
+  development sessions, where the two time models disagree about setup time (§14.4 of the engine audit).
+- **Rest:** adults at the performance stage (volleyball 18, powerlifter 18) rest 180 s on main lifts (was 150 s).
+  Foundation-stage athletes stay at ≤ 90 s.
+- **Progression:** the powerlifter's bench no longer compounds the deload. In 2.4 it went 42.5 → 37.5 in the deload week
+  and restarted from 40. Now it is 37.5 in the deload week, then back to 42.5, then +2.5 steps.
+
+Harness: 612 tests. The three `LocalizationTests.testTellReadsOtherLanguages` failures listed since Phase 2.2 were a stale
+local build product, not an app bug. `app/Shared/Sources/Generated/` is gitignored and CI regenerates it, while the
+harness container held an old `TellLexiconBundled.swift` (version 2, Spanish only). With it regenerated
+(`content/scripts/tellLexicon.mjs`, version 3: es, fr, pt-br, it, ja) they pass. Run `npm run build` in `content/` before
+the harness.

@@ -45,7 +45,7 @@ const REASON = {
   MANY_DAYS_IN_A_ROW: ['week', 'Viele Tage am Stück'], CONDITIONING_GAP: ['week', 'Kondition fehlt diese Woche'],
   LOWER_BODY_TRAINED_RECENTLY: ['week', 'Beine kürzlich trainiert'], LANDINGS_CAPPED: ['week', 'Sprünge gedeckelt'], JUMPS_YESTERDAY: ['week', 'Gestern Sprünge'],
   WEEKLY_HEAVY_LEGS: ['week', 'Schwere Beine diese Woche fällig'], LEGS_SHORT_TWO_DAYS_OUT: ['games', 'Beine kurz, zwei Tage vor dem Spiel'], RECENT_HIGH_SPRINT_EXPOSURE: ['week', 'Viele Sprints zuletzt'],
-  HARD_LEG_CARDIO: ['week', 'Harter Lauf / Ritt gestern'], HARD_PRACTICE_YESTERDAY: ['week', 'Hartes Training gestern (gemeldet)'], DELOAD_WEEK: ['week', 'Entlastungswoche (einmal angewendet)'], WEEK_PULL_BEHIND: ['week', 'Ziehen hängt hinter Drücken'], WEEK_SETS_FULL: ['week', 'Wochensätze voll'],
+  HARD_LEG_CARDIO: ['week', 'Harter Lauf / Ritt gestern'], HARD_PRACTICE_YESTERDAY: ['week', 'Hartes Training gestern (gemeldet)'], DELOAD_WEEK: ['season', 'Entlastungswoche (einmal angewendet)'], WEEK_PULL_BEHIND: ['week', 'Ziehen hängt hinter Drücken'], WEEK_SETS_FULL: ['week', 'Wochensätze voll'],
   FIRST_SESSIONS_BACK: ['week', 'Erste Einheiten zurück'],
   NEW_TO_LIFTING: ['athlete', 'Neu im Krafttraining'], DEVELOPMENT_GOAL: ['athlete', 'Entwicklungsziel'], YOUNG_ATHLETE: ['athlete', 'Junger Athlet'],
   STAGE_FOUNDATION: ['athlete', 'Stufe: Grundlagen'], STAGE_PERFORMANCE: ['athlete', 'Stufe: Leistung'], STRENGTH_BEFORE_CARDIO: ['athlete', 'Kraft vor Ausdauer'],
@@ -69,7 +69,7 @@ let META = null;
 // ------------------------------------------------------------------ Algorithmus-Baum: inputs
 const DEFAULTS = {
   sport: 'soccer', position: '', format: '', age: 16, experience: 'intermediate', equipment: 'fullGym', trainsUnderCoach: false, goals: [],
-  phase: 'IN_SEASON', daysToKeyEvent: '',
+  phase: 'IN_SEASON', daysToKeyEvent: '', deloadWeek: false,
   practice: '',
   gameToday: false, daysToNextGame: '', daysSinceLastGame: '',
   readiness: 'normal', soreLegs: false, painAreas: [], illnessReturnDay: '', painReturnArea: '', painReturnDay: '', reflectionDayFelt: '', reflectionBodyFelt: '',
@@ -79,7 +79,7 @@ const DEFAULTS = {
 };
 const FIELD_GROUP = {
   sport: 'athlete', position: 'athlete', format: 'athlete', age: 'athlete', experience: 'athlete', equipment: 'athlete', trainsUnderCoach: 'athlete', goals: 'athlete',
-  phase: 'season', daysToKeyEvent: 'season', practice: 'practice', gameToday: 'games', daysToNextGame: 'games', daysSinceLastGame: 'games',
+  phase: 'season', daysToKeyEvent: 'season', deloadWeek: 'season', practice: 'practice', gameToday: 'games', daysToNextGame: 'games', daysSinceLastGame: 'games',
   readiness: 'body', soreLegs: 'body', painAreas: 'body', illnessReturnDay: 'body', painReturnArea: 'body', painReturnDay: 'body', reflectionDayFelt: 'body', reflectionBodyFelt: 'body',
   recent: 'week', daysTrainedInARow: 'week', lowerDaysAgo: 'week', upperDaysAgo: 'week', coreDaysAgo: 'week', jumpedYesterday: 'week', contactsLeft: 'week',
   availableMinutes: 'context', plannedGymDay: 'context', travelling: 'context', examOrLongDay: 'context', beforeSession: 'context', evening: 'context',
@@ -114,7 +114,8 @@ function inputCards() {
       <div class="sub">Ziele</div>${multi('goals', c.capacity, CAP_DE)}`],
     ['season', 'Saison', `
       ${field('Phase', `<select name="phase">${c.phase.map((x) => opt(x, PHASE_DE[x] || x)).join('')}</select>`)}
-      ${field('Turnier in Tagen', num('daysToKeyEvent', 'keins', 0, 60))}`],
+      ${field('Turnier in Tagen', num('daysToKeyEvent', 'keins', 0, 60))}
+      ${check('deloadWeek', 'Leichtere Woche (Deload)')}`],
     ['practice', 'Training heute', `
       ${field('Teamtraining', `<select name="practice">${opt('', 'Keins')}${opt('light', 'Leicht')}${opt('normal', 'Normal')}${opt('hard', 'Hart')}</select>`)}`],
     ['games', 'Spiele', `
@@ -195,6 +196,19 @@ function readForm() {
     return { daysAgo: d, practice: v };
   }).filter(Boolean);
   return s;
+}
+
+// Where the minutes go (SessionDuration): work, rest, warm-up incl. ramp-up sets, moving between exercises, conditioning.
+// The available time is a ceiling — over it shows red.
+function timeLine(t, target) {
+  if (!t) return '';
+  const m = (s) => Math.round(s / 60);
+  const total = m(t.prepSeconds + t.workSeconds + t.restSeconds + t.rampSeconds + t.transitionSeconds + t.conditioningSeconds);
+  const parts = [['Arbeit', t.workSeconds], ['Pausen', t.restSeconds], ['Aufwärmen', t.prepSeconds],
+    [`Aufwärmsätze (${t.rampSets})`, t.rampSeconds], ['Wechsel', t.transitionSeconds], ['Kondition', t.conditioningSeconds]]
+    .filter(([, s]) => s > 0).map(([k, s]) => `${k} <b>${m(s)}</b>`).join(' · ');
+  const over = target && total > target;
+  return `<div class="dtime ${over ? 'over' : ''}">Zeit: ${parts}${over ? ` — über ${target} Min` : ''}</div>`;
 }
 
 function toRequest(s) {
@@ -290,6 +304,7 @@ function renderLab(cur, cmp) {
       <div class="dtitle">${esc(out.title || (TYPE[d.sessionType] || {}).de)}</div>
       <div class="dfigs"><span><b>${out.minutes ?? d.durationTarget}</b> Min</span><span><b>${out.items.length}</b> Übungen</span><span>Stufe <b>${esc(human(out.stage))}</b></span><span>Bein-Budget <b>${d.legBudget}</b></span></div>
       ${typeChanged || minsChanged ? `<div class="was">vorher: ${esc((TYPE[pd.sessionType] || {}).de || pd.sessionType)}, ${prev.minutes ?? pd.durationTarget} Min</div>` : ''}
+      ${timeLine(out.duration, d.durationTarget)}
       ${out.summary ? `<div class="dsum">${esc(out.summary)}</div>` : ''}`,
   };
 

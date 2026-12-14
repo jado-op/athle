@@ -330,11 +330,19 @@ const fixtures = [
     inject: [{ day: 13, kind: 'session' }], expect: ['SIM-SAFE-7-DAYS'] },
   { file: 'seven-days-athle', title: "ATHLE's own sessions on seven days in a row",
     inject: [7, 8, 9, 10, 11, 12, 13].map(day => ({ day, kind: 'session' })), expect: ['SIM-SAFE-7-DAYS'] },
+  // Phase 2.5: the available time is a ceiling, the breakdown adds up, a lighter week is one reduction, and a lift
+  // starts again from its last normal weight after it.
+  { file: 'over-ceiling', title: 'A session longer than the time the athlete has',
+    inject: [{ day: 28, kind: 'minutes' }], expect: ['SIM-DUR-OVER-CEILING', 'SIM-DUR-BREAKDOWN'] },
+  { file: 'deload-twice', title: 'The lighter week applied twice',
+    inject: [{ day: 28, kind: 'sets' }], expect: ['SIM-DELOAD-STACKED'] },
+  { file: 'deload-restart', title: 'A lift restarting from the lighter week weight', days: W(6),
+    inject: [{ day: 37, kind: 'load', slug: 'dumbbell-bench-press', rampDay: 2 }], expect: ['SIM-PROG-DELOAD-RESTART'] },
 ];
 for (const f of fixtures) {
   const req = {
     title: `Checker self-test: ${f.title}`, focus: 'A deliberate fault; the named checks must catch it.',
-    athlete: { ...base, ...(f.athlete ?? {}) }, schedule: f.schedule ?? plain, days: W(5), events: f.events ?? [],
+    athlete: { ...base, ...(f.athlete ?? {}) }, schedule: f.schedule ?? plain, days: f.days ?? W(5), events: f.events ?? [],
     inject: f.inject, expect: f.expect, seed: '1',
   };
   writeFileSync(join(selftestDir, `${f.file}.json`), JSON.stringify(req, null, 2) + '\n');

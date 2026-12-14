@@ -84,7 +84,7 @@ struct SimRequest: Codable {
 
 struct SimInjection: Codable {
     var day: Int
-    var kind: String         // item (add an exercise) | session (mark the day trained) | ramp (an easing area)
+    var kind: String         // item (add an exercise) | session (mark the day trained) | ramp (an easing area) | minutes | sets | load
     var slug: String?
     var area: String?
     var rampDay: Int?
@@ -1020,6 +1020,15 @@ final class Simulator {
             case "session":
                 out[fault.day].sessionType = SessionType.gymDevelopment.rawValue
                 out[fault.day].performed = true
+            case "minutes":
+                // The session claims more minutes than the athlete has (breakdown unchanged).
+                out[fault.day].minutesEngine = (out[fault.day].durationTarget ?? 30) + 10
+            case "sets":
+                // Main lifts cut a second time on a lighter-week day.
+                for i in out[fault.day].items.indices where out[fault.day].items[i].block == "primaryStrength" { out[fault.day].items[i].sets = 1 }
+            case "load":
+                // A lift's weight dropped to `rampDay` kg (reused as the value).
+                for i in out[fault.day].items.indices where out[fault.day].items[i].slug == fault.slug { out[fault.day].items[i].load = Double(fault.rampDay ?? 0) }
             case "ramp":
                 if let area = fault.area { out[fault.day].painReturn[area] = fault.rampDay ?? 1 }
             default: continue
@@ -1156,6 +1165,44 @@ final class Simulator {
                 }
                 if let engine = o.minutesEngine, Double(real) > Double(engine) * 1.35 && real - engine >= 10 {
                     flag("feasibility", "warn", "SIM-FEAS-ESTIMATE-LOW", day: d, "The app says \(engine) min; about \(real) min is realistic.")
+                }
+            }
+            // Duration (phase 2.5): the time the athlete has is a ceiling, and the breakdown the app shows adds up.
+            if let built = o.minutesEngine, let target = o.durationTarget, target > 0, built > target {
+                flag("feasibility", "fail", "SIM-DUR-OVER-CEILING", day: d, "\(o.title ?? "Session") is built for \(built) min; the athlete has \(target) min.")
+            }
+            if let built = o.minutesEngine, let breakdown = o.duration, breakdown.totalMinutes != built {
+                flag("explainability", "fail", "SIM-DUR-BREAKDOWN", day: d, "The app says \(built) min, but its own breakdown adds up to \(breakdown.totalMinutes) min.")
+            }
+            // Deload (phase 2.5): one lighter week means one reduction. A main lift more than one set under its last
+            // normal session (same lift and session type, last 21 days, not a deload day) was reduced twice.
+            if o.deloadWeek, o.reasons.contains("DELOAD_WEEK") {
+                for item in o.items where item.block == "primaryStrength" {
+                    let before = (max(0, d - 21)..<d).reversed().lazy.compactMap { p -> Int? in
+                        let prev = self.out[p]
+                        guard !prev.deloadWeek, !prev.reasons.contains("DELOAD_WEEK"), prev.sessionType == o.sessionType else { return nil }
+                        return prev.items.first { $0.slug == item.slug && $0.block == "primaryStrength" }?.sets
+                    }.first
+                    if let normal = before, item.sets < normal - 1 {
+                        flag("progression", "fail", "SIM-DELOAD-STACKED", day: d, "\(item.name): \(item.sets) set(s) in the lighter week, \(normal) last normal session — reduced more than once.")
+                    }
+                }
+            }
+            // After a lighter week a lift starts again from its last normal weight, never from the reduced one
+            // (unless the last normal session missed reps).
+            if !o.deloadWeek {
+                for item in o.items where item.block == "primaryStrength" {
+                    guard let load = item.load else { continue }
+                    var sawDeload = false
+                    var normal: SimItem? = nil
+                    for p in (max(0, d - 28)..<d).reversed() {
+                        guard let prev = out[p].items.first(where: { $0.slug == item.slug && $0.load != nil }) else { continue }
+                        if out[p].deloadWeek { sawDeload = true; continue }
+                        normal = prev; break
+                    }
+                    if sawDeload, let n = normal, let last = n.load, n.setsShortOfTarget == 0, load < last {
+                        flag("progression", "warn", "SIM-PROG-DELOAD-RESTART", day: d, "\(item.name) restarts at \(load) kg after the lighter week; its last normal weight was \(last) kg.")
+                    }
                 }
             }
             if o.gymLength == 30, o.items.filter({ $0.block != "prep" && $0.block != "cooldown" }).count > 6 {

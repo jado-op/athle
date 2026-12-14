@@ -1,0 +1,37 @@
+{
+  "title": "Checker self-test: A lift restarting from the lighter week weight",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [],
+  "inject": [
+    {
+      "day": 37,
+      "kind": "load",
+      "slug": "dumbbell-bench-press",
+      "rampDay": 2
+    }
+  ],
+  "expect": [
+    "SIM-PROG-DELOAD-RESTART"
+  ],
+  "seed": "1"
+}

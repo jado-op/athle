@@ -718,3 +718,131 @@ day by day (`devportal/sim/expert.py`), with the findings sorted into safety inv
 warnings, research findings and coaching questions. The coaching questions collect everything this audit left open
 (§13.5 powerlifter squat/deadlift, §13.7 core-focus days, §13.8 positions, §13.11 power types). Evidence per rule:
 `docs/EXERCISE-INTELLIGENCE-RESEARCH.md`.
+
+## 14. Phase 2.5 — substitution, session construction, duration and deload (2026-12-14)
+
+Baseline: Phase 2.4 (TestFlight 272), the same 30 scenarios and seeds. Evidence per rule:
+`docs/SESSION-CONSTRUCTION-RESEARCH.md`. Numbers: `docs/SIMULATION-BASELINE.md`, "Phase 2.5 against Phase 2.4".
+
+### 14.1 One eligibility rule (parts B–D)
+
+`ExerciseEligibility` (Foundation, harness `SubstitutionTests`) is the one place that says whether an exercise may be in
+today's session. The planner (`SessionBuilder.fits`/`relevance`), the live workout's swap list, the workout editor's
+"Add" list and an exercise added by hand all ask it. A refused pick says why in one line (`SwapRefusal`: pain area, easing
+area, legs resting, no landings or all-out sprints today, needs a coach, age, equipment, too technical for today, not the
+athlete's sport, already in the workout, the week's sets for that area done). No second rule set in the UI.
+
+### 14.2 The deload was applied twice, or not at all (part E)
+
+Found: the week plan made deload-week sessions lighter (`Deload.apply`), but the session the athlete actually opened came
+from the daily engine path, which never knew it was a deload week. In 2.4 that session was **full volume**, while the week
+view showed the lighter one. A second path (`MainTabView.generate`) applied the reduction to sessions that were already
+reduced. Fixed:
+
+- `TrainingDay.deloadWeek`; the planner adds `DELOAD_WEEK` for development and maintenance sessions (never on top of a taper,
+  a reduced day or a recovery day), and `SessionBuilder` applies `Deload.lighter` **once** (one set fewer on main work, a
+  minimum of one; three fifths of the plyometric contacts). `Deload.apply` skips any session that carries an engine
+  decision, and prep blocks are never reduced.
+- Progression: the deload week's sessions are not a reference. `ProgressionReference` reads the last two **normal**
+  sessions. The first session after a deload holds the last normal weight ("Back from the lighter week: your last normal
+  weight.") and never restarts from the reduced one. A session stopped early is not "steady".
+- Sim: `isDeloadWeek` feeds the same field; `SIM-DELOAD-STACKED` and `SIM-PROG-DELOAD-RESTART` check it (§14.7).
+
+The every-fourth-week deload is a heuristic (research §1): kept, labelled, applied once.
+
+### 14.3 Session-construction audit (part F)
+
+Block order: prep → power → skill → primary → secondary → accessory → conditioning → mobility → cooldown. This matches the
+evidence: fast work fresh (heuristic), main lift first (exercise-order studies, O2), strength before endurance work (O4).
+Not changed.
+
+### 14.4 Duration: one transparent model, the available time is a ceiling (parts G–I)
+
+`SessionDuration` (Foundation, in `tools/engine-sources.sh`) is the one time model. It counts:
+
+- **work:** 4 s per rep on main lifts, 3 s otherwise, both sides for single-side work, plus 10 s to switch sides;
+- **rest:** sets − 1 rests at the prescribed rest;
+- **warm-up** (the prep block) and **ramp-up sets** before loaded main lifts: two before the first, one before each later
+  one, 75 s each;
+- **moving between exercises:** 75 s before a main lift, 45 s before others, 15 s before warm-up and cool-down moves;
+- **conditioning:** its own minutes.
+
+The session carries the breakdown (`GeneratedSession.duration`); "Why this long?" ends with "Where the time goes: about
+24 min of work, 9 min of rest between sets, …". `fit()` trims until the session fits the time the athlete has (a
+ceiling; it was target + 4). It never pads: a session that is done is done. Every number is an assumption and labelled as
+one; §14.8 is how to measure it.
+
+Result over 907 gym and after-practice sessions:
+
+| | 2.4 | 2.5 |
+|---|---|---|
+| Engine estimate over the time available | 22 | 0 |
+| Simulator's independent estimate over the time available | 252 | 170 |
+| … by more than 5 min | 119 | 92 |
+| Median gap, independent − engine | 6 min | 3 min |
+
+The rest of the gap is mostly 60-minute development sessions. The simulator's oracle assumes a full minute to set up every
+exercise and 4 s per rep everywhere. Neither model has been measured.
+
+### 14.5 Preparation and rest (parts J–K)
+
+- **Ramp-up sets** are counted and shown. Before the first loaded main lift the live workout says "First, two lighter
+  warm-up sets, the second close to your working weight." Before a later one it says "First, one lighter warm-up set."
+  (`GeneratedPlannedItem.rampSets`). Bodyweight and time-based main work gets none.
+- **Rest by stage:** foundation-stage athletes rest at most 90 s between main sets (75 s on secondary work). Youth studies
+  used 60–120 s (research §2, §5). Trained adults rest 180 s on main lifts (youth 150 s). This is unchanged in kind and
+  now explicit per stage.
+
+### 14.6 Session intent through prescription and progression (part L)
+
+A **reduced** day (`decision.intent == .reduced`) is easier in the dose. The progression engine now **holds** the weight
+that day ("Lighter day: same weight as last time, no step up.") instead of stepping up on a day meant to be easier. The
+app (`LiveSessionView`) and the sim pass the same flag.
+
+### 14.7 Live adaptation (part M) and the sim's new checks (part N)
+
+Live changes go through the engine:
+
+- A swap lists only what `TodayEngine.substitutionCheck` allows and explains a refusal at the tap.
+- "Something hurts" → "Skip this exercise" leaves the whole painful area out of the rest of the workout
+  (`LivePain.leaveOut`), not just that exercise.
+- Ramp lines and the progression targets come from the session the engine built.
+
+New sim checks, each with a checker fixture that must catch its own fault (`devportal/sim/selftest`, 19 fixtures, all
+caught):
+
+| Check | Severity | Fixture |
+|---|---|---|
+| `SIM-DUR-OVER-CEILING` — built longer than the athlete has | fail | `over-ceiling` |
+| `SIM-DUR-BREAKDOWN` — the shown breakdown doesn't add up to the minutes | fail | `over-ceiling` |
+| `SIM-DELOAD-STACKED` — a main lift more than one set under its last normal session of the same type | fail | `deload-twice` |
+| `SIM-PROG-DELOAD-RESTART` — a lift restarts below its last normal weight after the deload | warn | `deload-restart` |
+
+All 30 scenarios: none of the four fire. The first version of `SIM-DELOAD-STACKED` compared an after-practice day
+(normally 2 sets) with a full gym day (4 sets). It flagged 8 correct deload days, so it now compares sessions of the same
+type only.
+
+### 14.8 Real-world timing protocol (part O) — no results yet
+
+None of the time constants above has been measured. To measure them, without inventing a result:
+
+1. **Who:** at least 5 athletes per stage (foundation, development, performance) using the app normally, with the
+   athlete's or parent's OK. No coaching changes during the measurement.
+2. **What:** the app already saves each set's time (`SetLog.date`). Per finished session, the measurement computes:
+   - work time: the first to the last rep of a set, from the timed sets, or reps × the athlete's own seconds per rep from a
+     few filmed sets;
+   - rest: from one set's save to the next set's start;
+   - setup: from an exercise's last set to the next exercise's first set;
+   - ramp-up: the time before the first working set of a loaded main lift;
+   - total: from Start to Finish, against `SessionDuration.totalMinutes` and the available time.
+3. **How many:** 30+ sessions per stage, at least 10 of them 60-minute sessions (where the models disagree most).
+4. **Decision rule:** change a constant only when its median measured value differs from the model by more than 15 %
+   in two stages. Report the median and middle half, never a single session.
+5. **Privacy:** timings stay on the phone unless the athlete opts in. No names. Nothing is used to grade the athlete.
+
+Until that exists, the model and the simulator's oracle are two labelled assumptions.
+
+### 14.9 Not changed (part V)
+
+No Phase 2.6 speed and power overhaul. The deload stays every fourth week of a development block (heuristic). No new
+athlete-facing score.

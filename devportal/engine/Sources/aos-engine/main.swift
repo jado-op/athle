@@ -53,6 +53,7 @@ struct Scenario: Codable {
     var daysToNextGame: Int?
     var daysSinceLastGame: Int?
     var daysToKeyEvent: Int?
+    var deloadWeek: Bool?            // the lighter week of the cycle (Deload.isDeloadWeek)
     var readiness: String?           // low | belowNormal | normal | good
     var soreLegs: Bool?
     var painAreas: [String]?
@@ -139,6 +140,7 @@ func trainingDay(_ s: Scenario) -> TrainingDay {
         twin: Set((s.twin ?? []).compactMap(TwinSteer.init(rawValue:))),
         said: Set((s.said ?? []).compactMap(DayChoice.init(rawValue:))))
     day.daysToKeyEvent = s.daysToKeyEvent
+    day.deloadWeek = s.deloadWeek ?? false
     if let area = s.painReturnArea.flatMap(PainArea.init(rawValue:)), let rampDay = s.painReturnDay {
         day.painReturn = [area: rampDay]
     }
@@ -179,6 +181,7 @@ struct PlanOut: Codable {
     var gym: AdviceOut?
     var title: String?
     var minutes: Int?
+    var duration: SessionDuration?   // where the minutes go (SessionDuration, phase 2.5)
     var summary: String?
     var explanation: [PlanExplanation.Part]
     var items: [ItemOut]
@@ -241,7 +244,7 @@ func plan(_ s: Scenario) -> PlanOut {
         gym: AdviceOut(focus: advice.focus.rawValue, length: advice.length.rawValue, reason: advice.reason,
                        notToday: Dictionary(uniqueKeysWithValues: advice.notToday.map { ($0.key.rawValue, $0.value) }),
                        chosenFocus: focus.rawValue, chosenLength: length.rawValue),
-        title: session?.title, minutes: session?.estimatedMinutes,
+        title: session?.title, minutes: session?.estimatedMinutes, duration: session?.duration,
         summary: session?.explanation?.summary,
         explanation: session?.explanation?.parts ?? [],
         items: items)

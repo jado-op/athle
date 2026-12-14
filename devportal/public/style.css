@@ -95,6 +95,8 @@ select, input[type=number], input[type=text] { background: var(--panel2); border
 .dfigs { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; font-size: 13px; color: var(--sec); }
 .dfigs b { color: var(--ink); font-weight: 600; }
 .dsum { margin-top: 10px; color: var(--sec); font-size: 13px; }
+.dtime { margin-top: 8px; color: var(--sec); font-size: 12px; }
+.dtime.over { color: var(--danger, #c0392b); }
 #lab-out .layer:nth-child(3) .tnode { width: 250px; }
 
 /* Blocks with exercises */
