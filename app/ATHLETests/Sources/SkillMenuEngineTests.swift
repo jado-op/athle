@@ -47,7 +47,7 @@ final class SkillMenuEngineTests: XCTestCase {
 
     private func baseInput(
         gameDate: Date, today: Date, catalogue: Catalogue, birthDate: Date = Date(timeIntervalSince1970: 0),
-        equipmentAvailable: Set<String> = [], seed: String = "skill-seed-1"
+        equipmentAvailable: Set<String> = TrainingSpace.tags, seed: String = "skill-seed-1"
     ) -> SkillMenuInput {
         SkillMenuInput(
             sportSlug: "soccer", skillSlug: "shooting-power", skillName: "Shooting power",
@@ -117,7 +117,7 @@ final class SkillMenuEngineTests: XCTestCase {
         let input = SkillMenuInput(
             sportSlug: "soccer", skillSlug: "test-skill", skillName: "Test skill",
             qualityWeights: ["vertical-power": 1.0], today: date(2026, 10, 1), gameDate: gameDay,
-            birthDate: fifteenYearsOld, catalogue: oversized, seed: "seed", now: date(2026, 10, 1)
+            birthDate: fifteenYearsOld, equipmentAvailable: TrainingSpace.tags, catalogue: oversized, seed: "seed", now: date(2026, 10, 1)
         )
 
         let block = SkillMenuEngine.generate(input)

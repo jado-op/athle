@@ -101,7 +101,7 @@ final class HomeLogicTests: XCTestCase {
     private func context(_ sport: String = "soccer", moment: PrepMoment = .anytime,
                          experience: TrainingExperience = .intermediate) -> WorkoutModeContext {
         WorkoutModeContext(catalogue: catalogue, sport: allSportsBySlug[sport], positionSlug: nil, formatSlug: nil,
-                           equipment: [], trainsUnderCoach: false, age: 16, experience: experience, prepMoment: moment)
+                           equipment: TrainingSpace.tags, trainsUnderCoach: false, age: 16, experience: experience, prepMoment: moment)
     }
 
     func testAfterPracticeIsShortStrengthAndPreventionWithNoJumping() throws {

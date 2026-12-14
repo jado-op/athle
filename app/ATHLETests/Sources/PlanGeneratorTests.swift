@@ -30,7 +30,7 @@ final class PlanGeneratorTests: XCTestCase {
     }
 
     private func baseInput(
-        sportProfile: [String: Double], catalogue: Catalogue, equipmentAvailable: Set<String> = [],
+        sportProfile: [String: Double], catalogue: Catalogue, equipmentAvailable: Set<String> = TrainingSpace.tags,
         birthDate: Date = Date(timeIntervalSince1970: 0), // very old -> adult, unless a test overrides it
         trainsUnderCoach: Bool = false, seed: String = "seed-1",
         timeBudgetMinutesPerSession: Int = 60
@@ -99,7 +99,8 @@ final class PlanGeneratorTests: XCTestCase {
         let items = [
             makeItem(slug: "wall-drill", qualities: ["acceleration": 1.0], equipment: ["wall"], defaultDose: Dose(kind: "reps", sets: 3, reps: 8)),
         ]
-        let input = baseInput(sportProfile: ["acceleration": 1.0], catalogue: catalogue(items), equipmentAvailable: [])
+        // Owns nothing, but has confirmed room to sprint (owner Q21).
+        let input = baseInput(sportProfile: ["acceleration": 1.0], catalogue: catalogue(items), equipmentAvailable: TrainingSpace.tags)
 
         let week = PlanGenerator.generate(input)
 
