@@ -698,7 +698,7 @@ effort. The week counts performed sets by type (`powerTypes`). Twelve weeks, sel
 | Soccer goalkeeper 17 | rotational 38, change of direction 32, vertical 18, deceleration 2 |
 | Tennis 15 | lateral 16, rotational 15 |
 | Field hockey goalkeeper 15 | lateral 31, rotational 27 |
-| XC runner 15 (beginner) | reactive 30 |
+| XC runner 15 (beginner) | reactive 30 (the running-form drill, ankle stiffness — not a power block) |
 | Beginner 13 | acceleration 24, rotational 24 |
 | Skier 16 off-season | deceleration 73, upper-body throw 54 |
 | Powerlifter 18 | upper-body throw 140, acceleration 48, vertical 44 |
@@ -709,3 +709,12 @@ the expert review (§13.12), not changed: the skier gets no lateral or vertical 
 (landing practice fills the slot below the performance stage, and the rest is throws); the powerlifter's power is mostly
 upper-body throws; the rower, swimmer and congested hockey defender get no fast work at all (after-practice sessions and the
 in-season maintenance path leave no power block). Whether each is right is a coaching call — the simulator only shows it.
+
+### 13.12 Expert review (part F)
+
+`docs/EXPERT-REVIEW-2.4.md`: seven athletes (13-year-old beginner, 15-year-old XC runner, 16-year-old basketball guard,
+congested hockey defender, 17-year-old golfer, 18-year-old rower, 18-year-old powerlifter), two consecutive weeks each,
+day by day (`devportal/sim/expert.py`), with the findings sorted into safety invariants, deterministic checks, programming
+warnings, research findings and coaching questions. The coaching questions collect everything this audit left open
+(§13.5 powerlifter squat/deadlift, §13.7 core-focus days, §13.8 positions, §13.11 power types). Evidence per rule:
+`docs/EXERCISE-INTELLIGENCE-RESEARCH.md`.

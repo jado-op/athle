@@ -642,3 +642,29 @@ first → highest → last working weight, base ⇒ variant.
   week inherited from the base scenario still has six short travel sessions.
 
 Harness: 561 tests, 3 failures — the three known `LocalizationTests.testTellReadsOtherLanguages` assertions, unchanged.
+
+## Phase 2.4 against Phase 2.3 (2026-12-14)
+
+Same 30 scenarios, same seeds. Session counts per type unchanged in every scenario; safety failures 0; three random-hash
+runs identical. What changed is what is inside the sessions. Seven expert-review athletes, twelve weeks (24 for the
+powerlifter), performed sessions:
+
+| Athlete | Sets | Trunk sets | Distinct main lifts | Most-used main lifts (sessions) | Fast work (top groups) |
+|---|---|---|---|---|---|
+| Beginner 13 (home) | 542 → 547 | 105 → 56 | 10 → 5 | DB row (band) 18, goblet squat 12, single-leg glute bridge 12 | unchanged: acceleration, rotational throws |
+| XC 15 beginner | 392 → 392 | 88 → 88 | 21 → 5 | goblet squat 13, DB bench 6, lat pulldown 6 | — |
+| Basketball 16 in season | 227 → 227 | 57 → 57 | 12 → 11 | goblet squat 5, DB bench 4, trap-bar deadlift 3 | unchanged |
+| Hockey D 17 congested | 102 → 102 | 16 → 16 | 7 → 6 | goblet squat 4 | — |
+| Golfer 17 off-season | 904 → 880 | 79 → 79 | 8 → 9 | DB bench 16, goblet squat 13, DB row 12 | chest passes 19 → rotational throws 18 |
+| Rower 18 | 925 → 849 | 336 → 229 | 10 → 6 | single-side goblet squat 12, goblet squat 11, DB bench 10 | — |
+| Powerlifter 18 | 2787 → 2845 | 351 → 371 | 8 → 7 | **bench press 41**, DB row 23, single-side goblet squat 22 | chest passes, acceleration, clean pulls |
+
+Heavy-leg sessions per week rose for every athlete (e.g. XC 4 → 13 in twelve weeks) because loaded lower-body main lifts
+now **count** as heavy legs (§13.6) — a counting change, not more heavy work; it makes the 48 h spacing hold more often.
+
+New in the week output: development statuses as planned on the first morning next to what happened (§13.9), performed vs
+prescribed sets (§13.10), fast work by type (§13.11). Expert export: `docs/EXPERT-REVIEW-2.4.md`. Engine audit:
+`docs/ENGINE-AUDIT.md` §13.3–13.12. Evidence per rule: `docs/EXERCISE-INTELLIGENCE-RESEARCH.md`.
+
+Harness: 586 tests, 3 failures — the three known `LocalizationTests.testTellReadsOtherLanguages` assertions, unchanged
+(not engine; still open).
