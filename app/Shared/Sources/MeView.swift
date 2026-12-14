@@ -117,7 +117,7 @@ struct MeView: View {
                                 detail: athlete.sports.count > 1 ? "\(sportInfo?.name ?? "") · \(seasonDetail)" : seasonDetail) { activeSheet = .season }
                         menuDivider
                         menuRow("Equipment", icon: "dumbbell.fill", tint: AppTheme.purple,
-                                detail: athlete.equipmentAvailable.isEmpty ? "Bodyweight only" : tr("\(athlete.equipmentAvailable.count) items")) { activeSheet = .equipment }
+                                detail: equipmentDetail) { activeSheet = .equipment }
                         menuDivider
                         menuRow("Training experience", icon: "figure.strengthtraining.traditional", tint: AppTheme.coral,
                                 detail: TrainingExperience.saved?.title ?? "Not set") { activeSheet = .experience }
@@ -537,6 +537,12 @@ struct MeView: View {
         }
     }
     #endif
+
+    /// The equipment row's detail: the items, not the room-to-move confirmations kept beside them.
+    private var equipmentDetail: String {
+        let items = athlete.equipmentAvailable.filter { !TrainingSpace.tags.contains($0) }
+        return items.isEmpty ? "Bodyweight only" : tr("\(items.count) items")
+    }
 
     /// The same row as the others, the switch where their chevron is.
     private var coachToggleRow: some View {

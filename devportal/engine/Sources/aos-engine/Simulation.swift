@@ -33,6 +33,9 @@ struct SimAthlete: Codable {
     var age: Int
     var experience: String           // beginner | intermediate | experienced
     var equipment: String            // fullGym | home | bodyweight
+    /// Room the athlete confirmed (owner Q21): run | jump | throw. nil: a full gym's athlete confirmed all three,
+    /// a home or bodyweight athlete none (unknown is never read as available).
+    var spaces: [String]?
     var goals: [String]?
     var trainsUnderCoach: Bool?
     var sessionsPerWeek: Int?        // the athlete's own say (nil: the engine's)
@@ -397,7 +400,13 @@ final class Simulator {
     }
 
     private func equipmentPreset(_ d: Int) -> Set<String> {
-        equipmentPresets[athlete.equipment] ?? equipmentPresets["fullGym"]!
+        (equipmentPresets[athlete.equipment] ?? equipmentPresets["fullGym"]!).subtracting(TrainingSpace.tags).union(spaceTags)
+    }
+
+    /// The athlete's confirmed room as the app stores it: tags beside the equipment (`TrainingSpace`).
+    private var spaceTags: Set<String> {
+        let named = athlete.spaces ?? (athlete.equipment == "fullGym" ? ["run", "jump", "throw"] : [])
+        return Set(named.compactMap { name in TrainingSpace.allCases.first { $0.tag == "space-\(name)" }?.tag })
     }
 
     private func nightHours(_ d: Int) -> Double {

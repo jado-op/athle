@@ -513,6 +513,7 @@
 "A few short routines have been tested on thousands of real athletes. They work — if you do them all season." = "Algumas rotinas curtas foram testadas em milhares de atletas reais. Funcionam, se você as fizer a temporada toda.";
 "A few words at a time." = "Algumas palavras de cada vez.";
 "A flexible hamstring can be stretched far by a partner. Mobility is being able to reach that range on your own, under control, in the movements your sport uses." = "Um posterior de coxa flexível pode ser alongado bastante por um parceiro. Mobilidade é conseguir chegar a essa amplitude sozinho, com controle, nos movimentos que o seu esporte usa.";
+"A floor that doesn't slip and enough height above you to land a jump." = "Um piso que não escorrega e altura suficiente acima de você para aterrissar um salto.";
 "A full ingredient list with amounts" = "Uma lista completa de ingredientes com quantidades";
 "A full week of sets" = "Uma semana cheia de séries";
 "A goal, a break, another sport — anything." = "Um gol, uma pausa, outro esporte: qualquer coisa.";
@@ -645,6 +646,7 @@
 "A small, easy snack if it's been a while: a banana, a cereal bar, toast, a yoghurt." = "Um lanche pequeno e leve se já faz um tempo: banana, barra de cereal, torrada, iogurte.";
 "A snack and water an hour before training, a proper warm-up, and enough sleep the night before give you real energy without the crash." = "Um lanche e água uma hora antes do treino, um aquecimento de verdade e sono suficiente na noite anterior dão energia real sem a queda depois.";
 "A snack, a warm-up and sleep are the real pre-workout." = "Um lanche, um aquecimento e sono são o verdadeiro pré-treino.";
+"A solid wall or open space to throw a med ball." = "Uma parede firme ou espaço aberto para arremessar uma medicine ball.";
 "A sports drink or salty snack replaces the salt you sweat out." = "Uma bebida esportiva ou um lanche salgado repõe o sal que você perde no suor.";
 "A stable" = "Um tronco";
 "A stable trunk transfers power." = "Um tronco estável transfere potência.";
@@ -717,6 +719,7 @@
 "About %@ of training, like a usual week, but much harder sessions. " = "Cerca de %@ de treino, como uma semana habitual, mas com sessões bem mais intensas. ";
 "About %@:%@ per 100 m" = "Cerca de %@:%@ por 100 m";
 "About 1.8 times as many in a 2018 review." = "Cerca de 1,8 vez mais em uma revisão de 2018.";
+"About 20 m of clear, flat ground: a field, track, hall or quiet path." = "Cerca de 20 m de chão plano e livre: um campo, uma pista, um ginásio ou um caminho tranquilo.";
 "About 20–30 minutes gives a boost without grogginess. Longer naps can leave you foggy and make night sleep harder." = "Cerca de 20–30 minutos dão um impulso sem deixar grogue. Cochilos mais longos podem deixar você aéreo e dificultar o sono da noite.";
 "About 31 % of women's tests vs about 3 % of men's" = "Cerca de 31 % dos testes de mulheres vs cerca de 3 % dos de homens";
 "About 5 %" = "Cerca de 5 %";
@@ -3541,6 +3544,7 @@
 "Needs a coach with you" = "Precisa de um treinador com você";
 "Needs a watch" = "Precisa de um relógio";
 "Needs equipment you don't have" = "Precisa de equipamento que você não tem";
+"Needs room you haven't added yet — Me → Equipment → Room to move" = "Precisa de um espaço que você ainda não adicionou — Perfil → Equipamento → Espaço para se mover";
 "Nerves and excitement feel the same in the body." = "Nervosismo e empolgação são sentidos igual no corpo.";
 "Nerves are normal" = "O nervosismo é normal";
 "Nerves are normal — they mean you care. These get you calm and sharp." = "O nervosismo é normal: significa que você se importa. Estes deixam você calmo e afiado.";
@@ -4636,6 +4640,10 @@
 "Roberts et al., Journal of Physiology, 2015" = "Roberts et al., Journal of Physiology, 2015";
 "Romanian deadlift" = "Levantamento terra romeno";
 "Room for the full session." = "Espaço para a sessão inteira.";
+"Room to jump" = "Espaço para saltar";
+"Room to move" = "Espaço para se mover";
+"Room to sprint" = "Espaço para correr";
+"Room to throw" = "Espaço para arremessar";
 "Rotates every session, so the work stays fresh." = "Muda a cada sessão, então o trabalho continua fresco.";
 "Rotation with control: throwing, swinging and striking." = "Rotação com controle: arremessar, balançar e golpear.";
 "Rotational power" = "Potência rotacional";
@@ -5210,6 +5218,7 @@
 "Sprinter" = "Velocista";
 "Sprinting again, and again, with short rest and little drop-off." = "Sprintar de novo e de novo, com descanso curto e pouca queda.";
 "Sprinting fast is mostly about moving your legs quickly in the air." = "Correr rápido é, em grande parte, mover as pernas rápido no ar.";
+"Sprints, jumps and throws only come into your plan once you tell ATHLE you have room for them." = "Sprints, saltos e arremessos só entram no seu plano quando você conta ao ATHLE que tem espaço para eles.";
 "Squash" = "Squash";
 "Squat" = "Agachamento";
 "Squat (hips and knees bend together), hinge (bend at the hips, back flat), push (away from you), pull (toward you), lunge or single-leg, carry, rotate, and resist rotation. Jumping, throwing and sprinting are the fast versions." = "Agachamento (quadris e joelhos dobram juntos), levantamento (dobrar nos quadris, costas retas), empurrar (para longe de você), puxar (em sua direção), afundo ou unilateral, carregar, rotacionar e resistir à rotação. Saltar, arremessar e sprintar são as versões rápidas.";

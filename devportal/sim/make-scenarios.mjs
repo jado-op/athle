@@ -315,7 +315,7 @@ scenarios.push(
     file: '34-soccer-16-home-acceleration',
     title: 'Soccer winger, 16, pre-season, home equipment, acceleration goal',
     focus: 'Environment: acceleration wanted, no gym and no track; what can be done at home, what is labelled for a field.',
-    athlete: { id: 'sim-soc16h', sport: 'soccer', position: 'forward', age: 16, experience: 'intermediate', equipment: 'home', goals: ['acceleration'] },
+    athlete: { id: 'sim-soc16h', sport: 'soccer', position: 'forward', age: 16, experience: 'intermediate', equipment: 'home', spaces: ['run'], goals: ['acceleration'] },
     schedule: { practiceDays: [2, 4], gameDays: [6], ...preSeason },
     days: W(8),
     events: [],

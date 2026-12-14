@@ -265,6 +265,42 @@ struct EquipmentChooser: View {
                     }
                 }
             }
+
+            // Room to move (owner Q21): sprints, jumps and throws need room the plan can't see. Unknown means
+            // not there, so these stay off until the athlete says so.
+            VStack(alignment: .leading, spacing: Space.s) {
+                Text("Room to move")
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(AppTheme.ink)
+                Text("Sprints, jumps and throws only come into your plan once you tell ATHLE you have room for them.")
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(TrainingSpace.allCases, id: \.self) { space in
+                    Button {
+                        if selection.contains(space.tag) { selection.remove(space.tag) } else { selection.insert(space.tag) }
+                    } label: {
+                        HStack(alignment: .top, spacing: Space.s) {
+                            Image(systemName: selection.contains(space.tag) ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(selection.contains(space.tag) ? AppTheme.ink : AppTheme.secondaryText)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(space.title)
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(AppTheme.ink)
+                                Text(space.detail)
+                                    .font(.footnote)
+                                    .foregroundStyle(AppTheme.secondaryText)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.pressable)
+                    .accessibilityAddTraits(selection.contains(space.tag) ? .isSelected : [])
+                }
+            }
         }
     }
 }

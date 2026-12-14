@@ -14,6 +14,9 @@ public enum IneligibleReason: String, Codable, Sendable, CaseIterable {
     case legBudget, highImpact, maxSprinting, heavyLowerBody, newHardExercise, highImpactUnderThirteen
     /// No movement profile: unknown is never read as safe for a swap.
     case unknownProfile
+    /// Needs room the athlete hasn't confirmed: to sprint, land a jump or throw (`TrainingSpace`, owner Q21).
+    /// Not person-level safety: the athlete who has the room may still add it on their own.
+    case space
 
     /// Person-level safety: holds whatever the session, so it also blocks the athlete's own additions.
     public var isSafety: Bool {
@@ -39,6 +42,7 @@ public enum IneligibleReason: String, Codable, Sendable, CaseIterable {
         case .newHardExercise: "Not a day for a new, technical exercise"
         case .highImpactUnderThirteen: "Not before 13"
         case .unknownProfile: "ATHLE doesn't know enough about this exercise yet"
+        case .space: "Needs room you haven't added yet — Me → Equipment → Room to move"
         }
     }
 }
@@ -50,7 +54,8 @@ public enum ExerciseEligibility {
         let p = item.planProfile
         var out: [IneligibleReason] = []
         if !item.fits(sport: kit.sport?.slug, position: kit.positionSlug, format: kit.formatSlug) { out.append(.otherSport) }
-        if !PlanGenerator.isEligibleForEquipment(item, available: kit.equipment) { out.append(.equipment) }
+        if !PlanGenerator.hasEquipment(item, available: kit.equipment) { out.append(.equipment) }
+        if !TrainingSpace.missing(item, available: kit.equipment).isEmpty { out.append(.space) }
         if !kit.trainsUnderCoach, item.isCoached { out.append(.needsCoach) }
         if item.minAge > day.age { out.append(.tooYoung) }
         if !day.experience.allows(item) { out.append(.experience) }

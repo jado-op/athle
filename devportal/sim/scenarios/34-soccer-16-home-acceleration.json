@@ -8,6 +8,9 @@
     "age": 16,
     "experience": "intermediate",
     "equipment": "home",
+    "spaces": [
+      "run"
+    ],
     "goals": [
       "acceleration"
     ]

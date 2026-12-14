@@ -440,7 +440,14 @@ public enum PlanGenerator {
     /// Not `private`: `SkillMenuEngine` (§8/M9) reuses this exact equipment
     /// eligibility check so the skill menu's item filtering can never mean
     /// something different from the weekly plan's.
+    /// The item's equipment is there *and* the room it needs is confirmed (`TrainingSpace`, owner Q21) — so every
+    /// path that checks equipment (plans, skill menus, the builder, swaps, additions) checks the room too.
     static func isEligibleForEquipment(_ item: CatalogueItem, available: Set<String>) -> Bool {
+        hasEquipment(item, available: available) && TrainingSpace.missing(item, available: available).isEmpty
+    }
+
+    /// Only the equipment tags (`ExerciseEligibility` reports missing room as its own reason).
+    static func hasEquipment(_ item: CatalogueItem, available: Set<String>) -> Bool {
         item.equipment.allSatisfy { tag in
             equipmentLevelByTag[tag, default: .full] == .none || available.contains(tag)
         }
