@@ -42,6 +42,9 @@ enum AthleteContextStore {
                 noted.checks = [.init(day: Calendar.current.startOfDay(for: now), level: 0)]
                 events = AthleteContext.adding(noted, to: events)
             }
+        } else if question.id == AthleteContext.practiceQuestionID(Calendar.current.date(byAdding: .day, value: -1, to: Calendar.current.startOfDay(for: now)) ?? now) {
+            // The question after a practice reported hard (no event to hang it on): remembered by its id.
+            events = AthleteContext.adding(AthleteContext.legsAnswer(answer, relatedTo: question.id, now: now), to: events)
         }
         all = events
     }
@@ -56,8 +59,23 @@ enum AthleteContextStore {
         return s
     }
 
-    static func questions(now: Date = .now) -> [ContextQuestion] {
-        AthleteContext.questions(all, now: now)
+    static func questions(athlete: Athlete? = nil, now: Date = .now) -> [ContextQuestion] {
+        AthleteContext.questions(all, now: now, hardPractice: hardPractice(athlete, now: now))
+    }
+
+    /// Yesterday's practice, when the athlete reported it hard and the sport's practice loads the legs (phase 2.4).
+    static func hardPractice(_ athlete: Athlete?, now: Date = .now) -> AthleteContext.HardPractice? {
+        guard let athlete, let active = athlete.activeSport else { return nil }
+        let calendar = Calendar.current
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)),
+              let read = TodayEngine.practiceRead(on: yesterday, calendar: calendar), read.intensity == .hard, read.reported,
+              SportDemandsTable.demands(sport: allSportsBySlug[active.sportSlug], position: active.positionSlug).practiceLegLoad >= 2
+        else { return nil }
+        let key = DayKey.of(yesterday, calendar: calendar)
+        let logs = PracticeLogStore.logs
+        let earlier = logs.filter { $0.day < key }.sorted { $0.day > $1.day }.prefix(28).compactMap(\.rpe)
+        let harder = logs.first { $0.day == key }?.rpe.flatMap { PracticeReport.harderThanUsual(rpe: $0, earlier: Array(earlier)) }
+        return .init(harderThanUsual: harder == true, word: SportLanguage.of(active.sportSlug, format: active.formatSlug).practice)
     }
 
     /// What ATHLE is using right now, newest first: open fatigue, equipment and

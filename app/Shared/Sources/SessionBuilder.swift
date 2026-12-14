@@ -67,6 +67,10 @@ public enum SessionBuilder {
     static let trunkGroups = ["anti-rotation", "anti-extension", "anti-lateral", "rotation", "carry"]
 
     public static func build(_ decision: SessionDecision, day: TrainingDay, kit: AthleteKit) -> GeneratedSession {
+        // A reported hard practice yesterday trims the legs' smaller work the same way a full week of leg sets does:
+        // the main lift stays, accessories one set lighter, no extra leg work to fill time (phase 2.4).
+        var day = day
+        if decision.reasons.contains(.hardPracticeYesterday) { day.setsFull.insert(.lower) }
         var state = BuildState(decision: decision, day: day, kit: kit)
         switch decision.sessionType {
         case .gymDevelopment:

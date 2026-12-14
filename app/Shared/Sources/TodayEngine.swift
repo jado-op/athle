@@ -34,30 +34,44 @@ enum TodayEngine {
     }
 
     static func practiceIntensity(on date: Date, calendar: Calendar = .current) -> PracticeIntensity? {
+        practiceRead(on: date, calendar: calendar)?.intensity
+    }
+
+    /// The day's practice as ATHLE knows it (phase 2.4): its intensity, and whether that came from the athlete
+    /// (evening rating, practice log, Tell, the day's own answer) or only from the schedule / calendar title.
+    /// "Didn't go" in the evening = no practice; a practice logged on a day without one scheduled counts.
+    static func practiceRead(on date: Date, calendar: Calendar = .current) -> (intensity: PracticeIntensity, reported: Bool)? {
+        let key = DayKey.of(date, calendar: calendar)
+        let logged = PracticeLogStore.log(on: key)
         // The athlete's own word on the day ("What's on today?") wins over the schedule.
         let said = DayChoiceStore.answer(on: date, calendar: calendar).flatMap { $0.isAuto ? nil : $0 }
         if let said {
             guard said.choices.contains(.practice) else { return nil }
         } else {
-            guard PracticeSchedule.hasPractice(on: date, calendar: calendar) else { return nil }
+            guard logged != nil || PracticeSchedule.hasPractice(on: date, calendar: calendar) else { return nil }
         }
+        if logged == nil, EveningPractice.skipped(on: key) { return nil }
         // That evening's reflection says how hard it was, when there is one;
         // before it, how hard the athlete said it would be.
         switch MindsetStore.reflection(on: date, calendar: calendar)?.hardness {
-        case 3?, 4?: return .hard
-        case 1?: return .light
+        case 3?, 4?: return (.hard, true)
+        case 1?: return (.light, true)
         default:
-            if let said = said?.practice { return said }
+            // The practice log's own effort (0–10, else its 1–5), when the athlete gave one.
+            if let logged, let reported = PracticeReport.intensity(rpe: logged.rpe, hard: logged.rpe == nil && logged.saidWent > 0 ? logged.hard : nil) {
+                return (reported, true)
+            }
+            if let said = said?.practice { return (said, true) }
             // What the athlete told ATHLE about that practice ("brutal", "barely ran").
             let told = AthleteContext.signals(AthleteContextStore.all, on: date, calendar: calendar)
-            if told.hardPractice { return .hard }
-            if told.lightPractice { return .light }
-            // The calendar's own word for it ("Scrimmage", "Walkthrough").
+            if told.hardPractice { return (.hard, true) }
+            if told.lightPractice { return (.light, true) }
+            // The calendar's own word for it ("Scrimmage", "Walkthrough"): expected, not reported.
             let character = ScheduleStore.imported.practices(on: date, calendar: calendar)
                 .filter { !$0.cancelled }.compactMap { ScheduleClassifier.practiceCharacter(title: $0.title) }
-            if character.contains(true) { return .hard }
-            if character.contains(false) { return .light }
-            return .normal
+            if character.contains(true) { return (.hard, false) }
+            if character.contains(false) { return (.light, false) }
+            return (.normal, false)
         }
     }
 
@@ -154,8 +168,9 @@ enum TodayEngine {
         var days: [DayLoad] = []
         for daysAgo in 1...7 {
             guard let day = calendar.date(byAdding: .day, value: -daysAgo, to: today) else { continue }
-            var load = DayLoad(daysAgo: daysAgo, practice: practiceIntensity(on: day, calendar: calendar),
-                               game: gameOn(athlete, date: day, calendar: calendar))
+            let practice = practiceRead(on: day, calendar: calendar)
+            var load = DayLoad(daysAgo: daysAgo, practice: practice?.intensity,
+                               game: gameOn(athlete, date: day, calendar: calendar), practiceReported: practice?.reported)
             for session in sessions where calendar.isDate(session.startedAt, inSameDayAs: day) {
                 let logged = self.load(of: session, daysAgo: daysAgo, catalogue: catalogue)
                 load.capacities = Array(Set(load.capacities + logged.capacities)).sorted { $0.rawValue < $1.rawValue }

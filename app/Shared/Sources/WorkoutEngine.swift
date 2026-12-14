@@ -176,6 +176,10 @@ public enum PlanReason: String, Codable, Sendable, CaseIterable {
     /// An area whose pain the athlete said is gone comes back over ten days (`PainReturn`):
     /// lighter work for it first, never a diagnosis, only ever less load.
     case painReturn = "PAIN_RETURN"
+    /// Yesterday's practice was reported hard by the athlete (evening, practice log or Tell) in a sport whose practice
+    /// loads the legs, and the morning gave no "legs fresh": less leg volume and no extra jumping today (phase 2.4).
+    /// A heuristic, not a recovery period: the athlete's own answer lifts it.
+    case hardPracticeYesterday = "HARD_PRACTICE_YESTERDAY"
 }
 
 /// Where an athlete is in their development (docs/TRAINING-RESEARCH.md §1:
@@ -249,6 +253,25 @@ public enum PracticeIntensity: Int, Codable, Sendable {
     case light = 1, normal = 2, hard = 3
 }
 
+/// A practice's intensity from what the athlete reported about it (phase 2.4). Never a guess: nil when nothing was said.
+public enum PracticeReport {
+    /// Effort 0–10 (CR-10) first: 7+ hard, 3 or less light. Else the 1–5 "how hard": 4+ hard, 1 light.
+    public static func intensity(rpe: Int?, hard: Int?) -> PracticeIntensity? {
+        if let rpe { return rpe >= 7 ? .hard : rpe <= 3 ? .light : .normal }
+        if let hard, (1...5).contains(hard) { return hard >= 4 ? .hard : hard == 1 ? .light : .normal }
+        return nil
+    }
+
+    /// Harder than the athlete's usual practice: their effort at least two points over the median of their own earlier
+    /// rated practices (6+ needed). nil = no usual yet.
+    public static func harderThanUsual(rpe: Int, earlier: [Int]) -> Bool? {
+        guard earlier.count >= 6 else { return nil }
+        let sorted = earlier.sorted()
+        let median = sorted.count % 2 == 1 ? Double(sorted[sorted.count / 2]) : Double(sorted[sorted.count / 2 - 1] + sorted[sorted.count / 2]) / 2
+        return Double(rpe) >= median + 2
+    }
+}
+
 /// One past day, for the fatigue budget and weekly balance.
 public struct DayLoad: Sendable, Equatable, Codable {
     public var daysAgo: Int
@@ -263,10 +286,14 @@ public struct DayLoad: Sendable, Equatable, Codable {
     public var heavyLower: Bool
     public var conditioningMinutes: Int
     public var sessionType: SessionType?
+    /// The practice's intensity came from the athlete (evening rating, practice log, Tell), not the schedule or the
+    /// calendar title (phase 2.4: planned, expected and reported practice kept apart). nil = not reported.
+    public var practiceReported: Bool?
 
     public init(daysAgo: Int, practice: PracticeIntensity? = nil, game: Bool = false, capacities: [Capacity] = [],
                 lowerPattern: String? = nil, upperPattern: String? = nil, heavyLower: Bool = false,
-                conditioningMinutes: Int = 0, sessionType: SessionType? = nil) {
+                conditioningMinutes: Int = 0, sessionType: SessionType? = nil, practiceReported: Bool? = nil) {
+        self.practiceReported = practiceReported
         self.daysAgo = daysAgo
         self.practice = practice
         self.game = game
@@ -300,6 +327,8 @@ public struct RecentLoad: Sendable, Equatable, Codable {
     public var lastLowerPattern: String? { week.filter { $0.lowerPattern != nil }.min { $0.daysAgo < $1.daysAgo }?.lowerPattern }
     public var lastUpperPattern: String? { week.filter { $0.upperPattern != nil }.min { $0.daysAgo < $1.daysAgo }?.upperPattern }
     public var yesterday: DayLoad? { days.first { $0.daysAgo == 1 } }
+    /// Yesterday's practice, reported hard by the athlete (never the schedule's guess).
+    public var reportedHardPracticeYesterday: Bool { yesterday.map { $0.practice == .hard && $0.practiceReported == true } ?? false }
 }
 
 /// What last night's reflection told the engine (§18).
@@ -752,6 +781,15 @@ public enum SessionPlanner {
             avoid.formUnion([.heavyLowerBody, .highImpact, .maxSprinting])
         }
 
+        // Yesterday's practice, reported hard, in a sport whose practice loads the legs: less leg volume and no extra
+        // jumps today, unless the athlete said this morning their legs are fresh. Heavy strength itself stays allowed at
+        // low volume — no blanket rest day after every hard practice (phase 2.4, docs/ENGINE-AUDIT.md §13).
+        if day.recent.reportedHardPracticeYesterday, day.demands.practiceLegLoad >= 2, !day.context.legsFresh,
+           [.gymDevelopment, .afterPractice, .conditioning].contains(type) {
+            add(.hardPracticeYesterday)
+            avoid.formUnion([.highVolumeLowerBody, .highImpact])
+        }
+
         // 2. How much leg loading is allowed.
         var legBudget = 3
         if let practice = day.practice {
@@ -792,6 +830,7 @@ public enum SessionPlanner {
             avoid.insert(.highVolumeLowerBody)
             add(.strengthAfterPractice)
         }
+        if reasons.contains(.hardPracticeYesterday) { legBudget = min(legBudget, 2) }
         // Legs the athlete said are tired: very tired = no leg loading, tired = light only.
         if day.context.lowerFatigue >= 3 { legBudget = 0 } else if day.context.lowerFatigue == 2 { legBudget = min(legBudget, 1) }
         if legBudget <= 1 { avoid.insert(.highVolumeLowerBody) }

@@ -433,3 +433,53 @@ fixtures, all caught.
 7. Short sessions where the week's room is used up (golf Friday: 11 minutes, one exercise): worth doing, or should the
    day become rest?
 8. Off-season aerobic work for youth skiers: no direct studies found; the target is the sport table's own minutes.
+
+## 13. Phase 2.4 — exercise intelligence and context integration (2026-12-14)
+
+Baseline: Phase 2.3 (`5a5f120`/`0bfdc4a`). Software behaviour only; nothing here claims an athletic-performance effect.
+
+### 13.1 Yesterday's practice reaches today (context integration)
+
+**Audit — what reached the planner before.** `TodayEngine.practiceIntensity` already read the evening reflection's
+"how hard", the day's own answer, Tell ATHLE ("brutal", "barely ran") and the calendar title ("Scrimmage"). It reached
+`RecentLoad.days[].practice`, but the planner only read it as counts (`practiceDays`, `conditioningPracticeDays`).
+Yesterday's intensity changed nothing today unless the evening said "very hard" (→ below-normal readiness) or Tell had
+created an exposure event (→ the check-in's legs question). Not read at all: the practice log's own effort (`rpe`,
+`hard`), "Didn't go" in the evening (a skipped practice still counted as practice), a practice logged on a day with none
+scheduled. The 2.3 variant `28-variant-gk-practice-differs` (Tuesdays reported hard) showed zero change.
+
+| What ATHLE knows about a practice | Source | Kept as |
+|---|---|---|
+| planned | schedule, team calendar | `DayLoad.practice` (normal), `practiceReported` nil |
+| expected demand | calendar title ("Scrimmage", "Walkthrough") | intensity, `practiceReported` false |
+| completed | practice log, evening "went", Health workout saved as practice | practice present; "Didn't go" = none |
+| reported effort | evening hardness, log `rpe` (0–10) / `hard` (1–5), Tell | intensity, `practiceReported` true |
+| observed duration | Health workout minutes, log minutes | log only (not yet a planner input) |
+| unknown | nothing said | normal, never a made-up effort |
+
+**Change.**
+- `TodayEngine.practiceRead` returns intensity *and* whether the athlete reported it; it reads the log's effort
+  (`PracticeReport.intensity`: rpe 7+ hard, ≤ 3 light; else 1–5), drops a practice the evening said didn't happen, and
+  counts a logged practice on an unscheduled day.
+- `DayLoad.practiceReported` (optional, so stored values still decode); the simulator sets it for `practiceReported` events.
+- Planner (`HARD_PRACTICE_YESTERDAY`): yesterday *reported* hard, the sport's practice loads the legs
+  (`practiceLegLoad ≥ 2`), and no "legs fresh" this morning → no high leg volume, no extra jumping, leg budget ≤ 2. Heavy
+  strength stays allowed at low volume, the session type doesn't change, and nothing happens for golf or swimming. A
+  calendar title alone never triggers it.
+- Builder: the same trim as a full week of leg sets (`setsFull.lower`): the main lift stays, leg accessories one set
+  lighter, no leg work added to fill time.
+- Check-in: after a reported hard practice (not already asked through Tell) one question, "Yesterday's practice was
+  harder than usual." (only when the athlete's own usual is known: ≥ 6 rated practices, effort ≥ median + 2) or "You said
+  yesterday's practice was hard.", then "How are your legs feeling?" (Fresh / A little tired / Very tired / Sore and heavy).
+  Tired answers become an open legs fatigue event (the existing path: tired = light legs only, very tired = none); "Fresh"
+  is saved as a resolved note and lifts the caution. A "fresh" answer never lifts an open fatigue or any safety floor.
+- Light practices still never count as conditioning (`conditioningPracticeDays` skips them; a reported-light practice is light).
+
+**Effect (simulator).** All 22 baselines are identical (none has reported practice). In the GK variant the eight
+Wednesdays after a reported-hard Tuesday carry the reason; the one lower-body Wednesday drops from 34 to 20 sets (14 → 10
+exercises), the upper-body Wednesdays are unchanged. The simulator does not model check-in answers, so it shows the
+no-answer path.
+
+**Heuristic, not evidence.** "Less leg volume the day after a reported hard practice" is a coaching heuristic in the same
+family as the 48-hour spacing between jump blocks (A10); no study gives a recovery period for a youth practice of unknown
+content. It is kept small on purpose and lifted by the athlete's answer.

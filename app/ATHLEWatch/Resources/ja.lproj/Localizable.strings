@@ -2413,6 +2413,7 @@
 "Hard practice" = "きつい練習";
 "Hard practice and game days need more carbohydrate; rest days a bit less. Your plate changes with your day — you don't need to count anything." = "きつい練習や試合の日は炭水化物を多めに、休養日は少し少なめに。食事はその日に合わせて変わり、何も数える必要はありません。";
 "Hard practice today already loads your legs" = "今日のきつい練習で、すでに脚に負荷がかかっています";
+"Hard practice yesterday" = "昨日はハードな練習";
 "Hard training, late games, stress and screens can keep you in 'go' mode at night — wired but tired." = "きついトレーニング、遅い試合、ストレス、画面は、夜になっても「オン」モードにしてしまうことがあります。興奮しているのに疲れている状態です。";
 "Hard — only a few words at a time" = "きつい — 一度に数語しか話せない";
 "Hard: stop with 1–2 reps left." = "きつい：あと1〜2レップ余して終える。";
@@ -2540,6 +2541,7 @@
 "How ATHLE works it out" = "ATHLEの算出方法";
 "How are you changing?" = "あなたはどう変わっていますか？";
 "How are you performing?" = "あなたのパフォーマンスはどうですか？";
+"How are your legs feeling?" = "脚の調子はどう？";
 "How calm you felt" = "どれだけ落ち着いていたか";
 "How common it is" = "どれくらいよくあるか";
 "How did %@ go?" = "%@はどうでしたか？";
@@ -6641,6 +6643,7 @@
 "Yesterday" = "昨日";
 "Yesterday was very hard, so today is a bit lighter." = "昨日はとてもきつかったので、今日は少し軽めです。";
 "Yesterday's %@" = "昨日の%@";
+"Yesterday's %@ was harder than usual." = "昨日の%@はいつもよりきつかった。";
 "Yo-Yo IR1" = "Yo-Yo IR1";
 "Yoga" = "ヨガ";
 "You" = "あなた";
@@ -6732,6 +6735,8 @@
 "You said something hurt. Tomorrow's plan stays gentle until you say it's gone — and if it's sharp, swelling or getting worse, tell an adult tonight." = "痛みがあったと答えました。治ったと言うまで、明日のプランは穏やかなままです。鋭い、腫れている、悪化している場合は、今夜大人に伝えてください。";
 "You said something light today. " = "今日は何か軽いものと答えました。 ";
 "You said they're tired" = "疲れていると答えました";
+"You said yesterday's %@ was hard, so today has fewer leg sets and no extra jumping. Say your legs feel fresh in the morning check-in and the full session comes back." = "昨日の%@はきつかったと答えたので、今日は脚のセットを減らし、追加のジャンプはありません。朝のチェックインで脚が軽いと答えれば、通常のセッションに戻ります。";
+"You said yesterday's %@ was hard." = "昨日の%@はきつかったと答えました。";
 "You said you can't train" = "トレーニングできないと答えました";
 "You said you can't train today. Rest is part of the plan." = "今日はトレーニングできないと答えました。休むこともプランの一部です。";
 "You said you have %@ minutes, so the session is built for that time: the most important work first, the rest left out." = "%@分あると答えたので、セッションはその時間に合わせてつくりました：最も大切なトレーニングが先で、残りは外しています。";

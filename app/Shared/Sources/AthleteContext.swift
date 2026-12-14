@@ -183,6 +183,8 @@ public struct ContextSignals: Sendable, Equatable {
     public var lightPractice = false
     /// Practice reported as very hard.
     public var hardPractice = false
+    /// This morning the athlete answered that their legs are fresh (after a hard session or practice yesterday).
+    public var legsFresh = false
 
     public init() {}
 
@@ -332,6 +334,11 @@ public enum AthleteContext {
         }
         // A whole-body or legs answer of "normal" leaves nothing to report.
         s.fatigue = s.fatigue.filter { $0.value > 0 }
+        // The legs answered "fresh" / "back to normal" this morning.
+        s.legsFresh = (s.fatigue[.lower] ?? 0) == 0 && events.contains { e in
+            e.kind == .fatigue && e.status != .superseded && e.regions.contains { $0.gymRegions.contains(.lower) }
+                && e.checks.contains { calendar.isDate($0.day, inSameDayAs: day) && $0.level == 0 }
+        }
         return s
     }
 
@@ -358,6 +365,7 @@ public enum AthleteContext {
             load.capacities = capacities.sorted { $0.rawValue < $1.rawValue }
             if e.practice, load.practice == nil {
                 load.practice = e.level >= 3 ? .hard : e.level <= 1 ? .light : .normal
+                load.practiceReported = true
             }
             if !e.practice {
                 if let lower = e.patterns.first(where: { ["squat", "hinge", "lunge"].contains($0) }) {
@@ -397,7 +405,28 @@ public enum AthleteContext {
     /// the budget. Only what can change today's plan: tired regions change leg
     /// or upper-body work; a hard session yesterday with nothing said about the
     /// body is asked about once. Pain is never here: the check-in always asks it.
-    public static func questions(_ events: [AthleteContextEvent], now: Date, calendar: Calendar = .current) -> [ContextQuestion] {
+    /// Yesterday's practice, reported hard by the athlete (evening rating, practice log, Tell) in a sport whose practice
+    /// loads the legs (phase 2.4). `harderThanUsual` only when the athlete's own usual is known.
+    public struct HardPractice: Sendable, Equatable {
+        public var harderThanUsual: Bool
+        /// The sport's own word ("practice", "training").
+        public var word: String
+        public init(harderThanUsual: Bool, word: String = "practice") {
+            self.harderThanUsual = harderThanUsual
+            self.word = word
+        }
+    }
+
+    /// The fixed id of the morning question after a reported hard practice on `day` (no event exists to hang it on):
+    /// the answer is saved with this id as its `relatedID`, so it is asked once.
+    public static func practiceQuestionID(_ day: Date, calendar: Calendar = .current) -> UUID {
+        let c = calendar.dateComponents([.year, .month, .day], from: day)
+        let digits = String(format: "%04d%02d%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+        return UUID(uuidString: "A7A7E000-0000-4000-8000-00" + digits + "00") ?? UUID()
+    }
+
+    public static func questions(_ events: [AthleteContextEvent], now: Date, calendar: Calendar = .current,
+                                 hardPractice: HardPractice? = nil) -> [ContextQuestion] {
         let today = calendar.startOfDay(for: now)
         let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today
         var out: [ContextQuestion] = []
@@ -431,6 +460,18 @@ public enum AthleteContext {
                     options: [.init(.backToNormal, "Fresh"), .init(.aLittleTired, "A little tired"), .init(.veryTired, "Very tired"),
                               .init(.worse, "Sore and heavy")],
                     covers: [.lower], region: .legs))
+            } else if let hardPractice {
+                // Reported hard in the evening or in the practice log (not through Tell): ask once, the answer moves the plan.
+                let id = practiceQuestionID(yesterday, calendar: calendar)
+                if !events.contains(where: { $0.relatedID == id }) {
+                    out.append(ContextQuestion(
+                        id: id, eyebrow: "Yesterday",
+                        context: hardPractice.harderThanUsual ? tr("Yesterday's \(hardPractice.word) was harder than usual.") : tr("You said yesterday's \(hardPractice.word) was hard."),
+                        question: "How are your legs feeling?",
+                        options: [.init(.backToNormal, "Fresh"), .init(.aLittleTired, "A little tired"), .init(.veryTired, "Very tired"),
+                                  .init(.worse, "Sore and heavy")],
+                        covers: [.lower], region: .legs))
+                }
             }
         }
         return Array(out.prefix(questionBudget))
@@ -475,13 +516,28 @@ public enum AthleteContext {
     /// event yet): tired legs become an open event the next mornings follow.
     public static func fatigueFromAnswer(_ answer: ContextQuestion.Answer, to exposure: AthleteContextEvent, now: Date,
                                          calendar: Calendar = .current) -> AthleteContextEvent? {
+        fatigueFromAnswer(answer, relatedTo: exposure.id, now: now, calendar: calendar)
+    }
+
+    /// The legs answer to a "hard yesterday" question: tired = an open fatigue event, fresh = a resolved note with
+    /// level 0 for today (so the question isn't asked again and today's plan reads "legs fresh").
+    public static func legsAnswer(_ answer: ContextQuestion.Answer, relatedTo id: UUID, now: Date,
+                                  calendar: Calendar = .current) -> AthleteContextEvent {
+        if let tired = fatigueFromAnswer(answer, relatedTo: id, now: now, calendar: calendar) { return tired }
+        let today = calendar.startOfDay(for: now)
+        return AthleteContextEvent(createdAt: now, from: today, kind: .fatigue, source: .morningCheckIn, reported: ["Legs fresh this morning"],
+                                   regions: [.legs], level: 0, status: .resolved, checks: [.init(day: today, level: 0)], relatedID: id)
+    }
+
+    public static func fatigueFromAnswer(_ answer: ContextQuestion.Answer, relatedTo id: UUID, now: Date,
+                                         calendar: Calendar = .current) -> AthleteContextEvent? {
         guard answer != .backToNormal else { return nil }
         let today = calendar.startOfDay(for: now)
         let level = answer.level(after: 2)
         let word = level >= 3 ? "very tired" : level == 2 ? "tired" : "a little tired"
         return AthleteContextEvent(createdAt: now, from: today, kind: .fatigue, source: .morningCheckIn,
                                    reported: [tr("Legs \(word) this morning")], regions: [.legs], level: level,
-                                   checks: [.init(day: today, level: level)], relatedID: exposure.id)
+                                   checks: [.init(day: today, level: level)], relatedID: id)
     }
 
     /// What a follow-up answer means for "How sore are you?" (the check-in's

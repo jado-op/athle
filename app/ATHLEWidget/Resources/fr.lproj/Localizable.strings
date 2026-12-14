@@ -2413,6 +2413,7 @@
 "Hard practice" = "Entraînement dur";
 "Hard practice and game days need more carbohydrate; rest days a bit less. Your plate changes with your day — you don't need to count anything." = "Les entraînements durs et les jours de match demandent plus de glucides ; les jours de repos un peu moins. Ton assiette change avec ta journée — tu n'as rien à compter.";
 "Hard practice today already loads your legs" = "Un entraînement dur aujourd'hui charge déjà tes jambes";
+"Hard practice yesterday" = "Entraînement difficile hier";
 "Hard training, late games, stress and screens can keep you in 'go' mode at night — wired but tired." = "Un entraînement dur, des matchs tardifs, le stress et les écrans peuvent te garder en mode « go » la nuit — survolté mais fatigué.";
 "Hard — only a few words at a time" = "Dur — seulement quelques mots à la fois";
 "Hard: stop with 1–2 reps left." = "Dur : arrête-toi avec 1 à 2 répétitions en réserve.";
@@ -2540,6 +2541,7 @@
 "How ATHLE works it out" = "Comment ATHLE le calcule";
 "How are you changing?" = "Comment évolues-tu ?";
 "How are you performing?" = "Comment performes-tu ?";
+"How are your legs feeling?" = "Comment se sentent tes jambes ?";
 "How calm you felt" = "Ton niveau de calme";
 "How common it is" = "À quel point c'est courant";
 "How did %@ go?" = "Comment s'est passé %@ ?";
@@ -6641,6 +6643,7 @@
 "Yesterday" = "Hier";
 "Yesterday was very hard, so today is a bit lighter." = "Hier était très dur, donc aujourd'hui est un peu plus léger.";
 "Yesterday's %@" = "%@ d'hier";
+"Yesterday's %@ was harder than usual." = "Ton %@ d'hier était plus dur que d'habitude.";
 "Yo-Yo IR1" = "Yo-Yo IR1";
 "Yoga" = "Yoga";
 "You" = "Toi";
@@ -6732,6 +6735,8 @@
 "You said something hurt. Tomorrow's plan stays gentle until you say it's gone — and if it's sharp, swelling or getting worse, tell an adult tonight." = "Tu as dit que quelque chose faisait mal. Le plan de demain reste doux jusqu'à ce que tu dises que c'est passé — et si c'est vif, gonflé ou que ça empire, préviens un adulte ce soir.";
 "You said something light today. " = "Tu as dit quelque chose de léger aujourd'hui. ";
 "You said they're tired" = "Tu as dit qu'ils sont fatigués";
+"You said yesterday's %@ was hard, so today has fewer leg sets and no extra jumping. Say your legs feel fresh in the morning check-in and the full session comes back." = "Tu as dit que ton %@ d'hier était dur : aujourd'hui, moins de séries pour les jambes et pas de sauts en plus. Dis au check-in du matin que tes jambes sont fraîches et la séance complète revient.";
+"You said yesterday's %@ was hard." = "Tu as dit que ton %@ d'hier était dur.";
 "You said you can't train" = "Tu as dit que tu ne peux pas t'entraîner";
 "You said you can't train today. Rest is part of the plan." = "Tu as dit que tu ne peux pas t'entraîner aujourd'hui. Le repos fait partie du plan.";
 "You said you have %@ minutes, so the session is built for that time: the most important work first, the rest left out." = "Tu as dit que tu as %@ minutes, donc la séance est construite pour ce temps : le travail le plus important d'abord, le reste mis de côté.";

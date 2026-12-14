@@ -208,6 +208,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         if r.contains(.hardLegCardio), let cardio = day.legCardio {
             behind.append(tr("Your \(cardio.noun) \(cardio.daysAgo == 0 ? "today" : cardio.daysAgo == 1 ? "yesterday" : "\(cardio.daysAgo) days ago") was hard on the legs. Legs stay a little weaker for a day or two after that, so no heavy or jumping leg work yet."))
         }
+        if r.contains(.hardPracticeYesterday) { behind.append(tr("You said yesterday's \(day.practiceWord) was hard, so today has fewer leg sets and no extra jumping. Say your legs feel fresh in the morning check-in and the full session comes back.")) }
         if r.contains(.dryLandToday) { behind.append(tr("Today's \(day.practiceKindNoun ?? "dry land") already trains strength and fitness, so after it there's only easy movement — the next session on its own day builds on it.")) }
         if r.contains(.weekSetsFull) { behind.append("You've already done a lot of hard sets this week. The main lifts stay and the extras are shorter: past a point, more sets add tiredness, not strength.") }
         if easing.count > 1 { behind.append(contentsOf: easing.dropFirst()) }
@@ -382,6 +383,7 @@ public extension PlanExplanation {
             (.recentHighSprintExposure, "Lots of sprinting lately"),
             (.lowerBodyTrainedRecently, "Legs trained recently"),
             (.hardLegCardio, "Legs trained recently"),
+            (.hardPracticeYesterday, "Hard practice yesterday"),
             (.jumpsYesterday, "Jumped yesterday"),
             (.practiceCoveredConditioning, "Practice covered conditioning"),
             (.manyDaysInARow, "Many days in a row"),

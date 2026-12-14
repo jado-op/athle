@@ -7637,5 +7637,10 @@
  "insufficient information": "informazioni insufficienti",
  "maintenance appropriate": "mantenimento adeguato",
  "restricted by recovery or safety": "limitato da recupero o sicurezza",
- "temporarily deprioritized": "temporaneamente in secondo piano"
+ "temporarily deprioritized": "temporaneamente in secondo piano",
+ "Hard practice yesterday": "Allenamento duro ieri",
+ "How are your legs feeling?": "Come senti le gambe?",
+ "Yesterday's %@ was harder than usual.": "Il tuo %@ di ieri è stato più duro del solito.",
+ "You said yesterday's %@ was hard.": "Hai detto che il tuo %@ di ieri è stato duro.",
+ "You said yesterday's %@ was hard, so today has fewer leg sets and no extra jumping. Say your legs feel fresh in the morning check-in and the full session comes back.": "Hai detto che il tuo %@ di ieri è stato duro, quindi oggi ci sono meno serie per le gambe e niente salti in più. Di' nel check-in del mattino che hai le gambe fresche e torna la sessione completa."
 }

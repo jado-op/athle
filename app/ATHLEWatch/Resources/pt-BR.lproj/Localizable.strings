@@ -2413,6 +2413,7 @@
 "Hard practice" = "Treino da equipe pesado";
 "Hard practice and game days need more carbohydrate; rest days a bit less. Your plate changes with your day — you don't need to count anything." = "Treinos da equipe pesados e dias de jogo pedem mais carboidrato; dias de descanso, um pouco menos. Seu prato muda com o seu dia: você não precisa contar nada.";
 "Hard practice today already loads your legs" = "O treino da equipe pesado de hoje já exige das suas pernas";
+"Hard practice yesterday" = "Treino puxado ontem";
 "Hard training, late games, stress and screens can keep you in 'go' mode at night — wired but tired." = "Treino pesado, jogos tardios, estresse e telas podem manter você no modo \"vai\" à noite: ligado, mas cansado.";
 "Hard — only a few words at a time" = "Pesado: só algumas palavras de cada vez";
 "Hard: stop with 1–2 reps left." = "Pesado: pare com 1–2 repetições sobrando.";
@@ -2540,6 +2541,7 @@
 "How ATHLE works it out" = "Como o ATHLE calcula";
 "How are you changing?" = "Como você está mudando?";
 "How are you performing?" = "Como você está rendendo?";
+"How are your legs feeling?" = "Como estão suas pernas?";
 "How calm you felt" = "Quão calmo você se sentiu";
 "How common it is" = "Quão comum é";
 "How did %@ go?" = "Como foi %@?";
@@ -6641,6 +6643,7 @@
 "Yesterday" = "Ontem";
 "Yesterday was very hard, so today is a bit lighter." = "Ontem foi muito pesado, então hoje fica um pouco mais leve.";
 "Yesterday's %@" = "%@ de ontem";
+"Yesterday's %@ was harder than usual." = "Seu %@ de ontem foi mais puxado que o normal.";
 "Yo-Yo IR1" = "Yo-Yo IR1";
 "Yoga" = "Yoga";
 "You" = "Você";
@@ -6732,6 +6735,8 @@
 "You said something hurt. Tomorrow's plan stays gentle until you say it's gone — and if it's sharp, swelling or getting worse, tell an adult tonight." = "Você disse que algo doeu. O plano de amanhã fica leve até você dizer que passou — e se for aguda, houver inchaço ou piorar, conte a um adulto esta noite.";
 "You said something light today. " = "Você disse algo leve hoje. ";
 "You said they're tired" = "Você disse que estão cansados";
+"You said yesterday's %@ was hard, so today has fewer leg sets and no extra jumping. Say your legs feel fresh in the morning check-in and the full session comes back." = "Você disse que seu %@ de ontem foi puxado, então hoje há menos séries de pernas e nenhum salto extra. Diga no check-in da manhã que suas pernas estão descansadas e a sessão completa volta.";
+"You said yesterday's %@ was hard." = "Você disse que seu %@ de ontem foi puxado.";
 "You said you can't train" = "Você disse que não pode treinar";
 "You said you can't train today. Rest is part of the plan." = "Você disse que não pode treinar hoje. Descansar faz parte do plano.";
 "You said you have %@ minutes, so the session is built for that time: the most important work first, the rest left out." = "Você disse que tem %@ minutos, então a sessão é montada para esse tempo: o trabalho mais importante primeiro, o resto fica de fora.";

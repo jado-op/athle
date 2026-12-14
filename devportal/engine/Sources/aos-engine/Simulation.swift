@@ -432,7 +432,8 @@ final class Simulator {
         var days: [DayLoad] = []
         for back in 1...7 {
             let day = d - back
-            var load = DayLoad(daysAgo: back, practice: day >= 0 ? practice(day) : nil, game: gamesKnown.contains(day))
+            var load = DayLoad(daysAgo: back, practice: day >= 0 ? practice(day) : nil, game: gamesKnown.contains(day),
+                               practiceReported: day >= 0 && practice(day) != nil && !active("practiceReported", on: day).isEmpty ? true : nil)
             for s in sessions where s.day == day {
                 let logged = self.load(of: s, daysAgo: back)
                 load.capacities = Array(Set(load.capacities + logged.capacities)).sorted { $0.rawValue < $1.rawValue }

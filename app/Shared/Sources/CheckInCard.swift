@@ -103,11 +103,12 @@ struct CheckInSheet: View {
     @State private var forward = true
     /// Follow-ups on what the athlete told ATHLE ("You said your legs were
     /// very tired. How do they feel this morning?"): only what can change today's plan.
-    @State private var contextQuestions: [ContextQuestion] = AthleteContextStore.questions()
+    @State private var contextQuestions: [ContextQuestion]
     @State private var contextAnswers: [UUID: ContextQuestion.Answer] = [:]
 
     init(athlete: Athlete) {
         self.athlete = athlete
+        _contextQuestions = State(initialValue: AthleteContextStore.questions(athlete: athlete))
         // A one-tap morning saved the athlete's usual, not answers: reopened,
         // the felt questions start empty (saving would turn the usual into answers).
         usual = QuickCheckIn.usual(athlete)
@@ -806,7 +807,7 @@ enum QuickCheckIn {
             && PainStore.report() == nil
             // Open pain from an earlier day is asked area by area, never closed by one tap.
             && PainFollowUp.pending(on: now) == nil
-            && AthleteContextStore.questions().isEmpty
+            && AthleteContextStore.questions(athlete: athlete, now: now).isEmpty
             // Any body sign (resting HR, HRV, breathing; temperature only with another): ask, don't assume "normal".
             && HeartStore.morning(now: now).signs == 0
             && usual(athlete, now: now) != nil
