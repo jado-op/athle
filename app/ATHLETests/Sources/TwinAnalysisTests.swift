@@ -168,6 +168,21 @@ final class TwinAnalysisTests: XCTestCase {
         XCTAssertNotNil(report.strengths.first { $0.kind == .strengthRising })
     }
 
+    // Q16 (phase 2.7): missing or old speed data is never read as "speed didn't improve" — no insight, no steer.
+    func testNoSpeedDataNeverMeansNoSpeedProgress() {
+        let lifts = squats([(40, 80), (33, 82), (12, 90), (5, 92)])
+        func steers(_ tests: [TwinInput.Test]) -> Set<TwinSteer> {
+            TwinSteer.from(TwinAnalysis.report(TwinInput(lifts: lifts, tests: tests, now: now), calendar: calendar).insights)
+        }
+        func sprint(_ daysAgo: Int, _ value: Double) -> TwinInput.Test {
+            TwinInput.Test(date: day(daysAgo), testID: "sprint30", name: "30 m sprint", value: value, higherIsBetter: false)
+        }
+        XCTAssertFalse(steers([]).contains(.strengthNotSpeed), "no sprint test at all")
+        XCTAssertFalse(steers([sprint(4, 4.21)]).contains(.strengthNotSpeed), "one sprint test")
+        XCTAssertFalse(steers([sprint(90, 4.22), sprint(60, 4.21)]).contains(.strengthNotSpeed), "both tests before the lifts")
+        XCTAssertTrue(steers([sprint(41, 4.22), sprint(4, 4.21)]).contains(.strengthNotSpeed), "measured during the gain")
+    }
+
     // MARK: Mind
 
     func testTheInterviewAndReflectionsFlagMistakesAndConfidence() {

@@ -229,6 +229,24 @@ final class WorkoutEngineTests: XCTestCase {
         XCTAssertTrue(text.contains("part of the plan"))
     }
 
+    // Q20 (phase 2.7): before the athlete says how practice went, the plan speaks of what practice usually gives —
+    // only a confirmed practice "already gave" anything, and no explanation carries a number from the schedule.
+    func testPracticeWordingIsExpectedUntilConfirmed() {
+        var expected = day("soccer", phase: .inSeason, practice: .hard, gymDay: false)
+        let decision = SessionPlanner.decide(expected)
+        func text(_ d: TrainingDay) -> String {
+            let e = PlanExplanation.make(decision: decision, day: d, items: [], catalogue: Self.catalogue, conditioning: nil)
+            return ([e.summary] + e.parts.map(\.answer)).joined(separator: " ")
+        }
+        let before = text(expected)
+        XCTAssertTrue(before.contains("Practice usually"), before)
+        XCTAssertFalse(before.contains("already gave"), before)
+        XCTAssertNil(before.range(of: #"\d+ (min|minutes|sprints|jumps|m\b)"#, options: .regularExpression), before)
+        expected.practiceConfirmed = true
+        let after = text(expected)
+        XCTAssertTrue(after.contains("Practice already gave you"), after)
+    }
+
     // §23: a conditioning goal adds programmed work, but never to a sport that is itself the conditioning.
     func testAnAerobicGoalAddsConditioning() {
         let practices = RecentLoad(days: (1...4).map { DayLoad(daysAgo: $0, practice: .normal) })

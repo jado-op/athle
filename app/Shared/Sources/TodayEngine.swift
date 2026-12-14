@@ -21,6 +21,16 @@ enum TodayEngine {
         return out
     }
 
+    /// The day's practice happened and the athlete said so (Q20): a practice log with an answer, that evening's
+    /// reflection, or Tell about the practice. The schedule, a calendar title or a plan said ahead never confirm it.
+    static func practiceConfirmed(on date: Date, calendar: Calendar = .current) -> Bool {
+        let key = DayKey.of(date, calendar: calendar)
+        if let logged = PracticeLogStore.log(on: key), logged.rpe != nil || logged.saidWent > 0 { return true }
+        if MindsetStore.reflection(on: date, calendar: calendar)?.hardness != nil { return true }
+        let told = AthleteContext.signals(AthleteContextStore.all, on: date, calendar: calendar)
+        return told.hardPractice || told.lightPractice
+    }
+
     static func practiceIntensity(on date: Date, calendar: Calendar = .current) -> PracticeIntensity? {
         practiceRead(on: date, calendar: calendar)?.intensity
     }
@@ -295,6 +305,7 @@ enum TodayEngine {
             built.practiceCovers = kind.covers == .sport ? nil : kind.covers
             built.practiceKindNoun = kind.noun
         }
+        if built.practice != nil { built.practiceConfirmed = practiceConfirmed(on: date, calendar: calendar) }
         // The week behind the session (`WeekBalance`): a hard run or game still in the legs, pulling
         // behind pushing, regions at the week's set ceiling. Read from the same history as the advisor.
         let history = GymHistoryBuilder.history(athlete, catalogue: catalogue, now: isToday ? .now : date, calendar: calendar)

@@ -463,6 +463,9 @@ public struct TrainingDay: Sendable {
     public var practiceCovers: SportLanguage.Covers? = nil
     /// Its name in a sentence ("dry land").
     public var practiceKindNoun: String? = nil
+    /// Today's practice already happened and the athlete said how it went (practice log, evening, Tell) — Q20, phase
+    /// 2.7: only then do explanations say what practice *gave*; otherwise it is what practice usually gives (expected).
+    public var practiceConfirmed: Bool = false
     var Event: String { event.prefix(1).uppercased() + event.dropFirst() }
     /// A hard run, ride or game from Health (`WeekBalance.legBand`): while it holds, no heavy legs.
     public var legCardio: LegCardio? = nil

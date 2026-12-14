@@ -30,7 +30,13 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
             var gave: [String] = []
             if day.demands.practiceLegLoad >= 2 || practice == .hard { gave.append(practice == .hard ? "substantial lower-body" : "lower-body") }
             if day.demands.practiceConditioning >= 2 { gave.append("conditioning") }
-            practiceCovered = gave.isEmpty ? "Practice trained your sport skills today." : tr("Practice already gave you \(list(gave)) load today.")
+            // Q20 (phase 2.7): what practice gave only once the athlete said how it went; before that, what it
+            // usually gives. Never a number taken from the schedule.
+            if day.practiceConfirmed {
+                practiceCovered = gave.isEmpty ? "Practice trained your sport skills today." : tr("Practice already gave you \(list(gave)) load today.")
+            } else {
+                practiceCovered = gave.isEmpty ? "Practice usually trains your sport skills." : tr("Practice usually gives you \(list(gave)) load.")
+            }
         }
 
         // Summary.
@@ -256,7 +262,11 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
             lines.append("Practice already gave you a lot of sprinting, so there's no sprinting or hard conditioning here.")
         }
         if r.contains(.highUpperBodyFatigue) { lines.append("You said your upper body is tired, so no heavy pressing or pulling today.") }
-        if r.contains(.practiceCoveredConditioning), !sprint { lines.append("Practice already covered the conditioning, so none is added.") }
+        if r.contains(.practiceCoveredConditioning), !sprint {
+            // Told ("practice was all running") = confirmed; from the practice kind alone = expected.
+            lines.append(day.context.conditioningCovered ? "Practice already covered the conditioning, so none is added."
+                : "Practice usually covers the conditioning, so none is added.")
+        }
         if r.contains(.availableTimeToday) {
             lines.append(tr("You said you have \(day.context.minutes ?? decision.durationTarget) minutes, so the session is built for that time: the most important work first, the rest left out."))
         }

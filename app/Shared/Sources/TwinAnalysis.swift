@@ -491,6 +491,10 @@ public enum TwinAnalysis {
         }
         let runs = sprints.filter { $0.testID == id }
         guard runs.count >= 2, let firstRun = runs.first, let lastRun = runs.last, firstRun.value > 0 else { return nil }
+        // Q16 (phase 2.7): "speed hasn't moved" needs speed measured while the strength rose — the latest sprint test
+        // after the lift's first session and within the last 8 weeks. Old or missing tests never count as no progress.
+        guard let liftStart = best.points.first?.date, lastRun.date > liftStart,
+              (c.calendar.dateComponents([.day], from: lastRun.date, to: c.input.now).day ?? .max) <= 56 else { return nil }
         let faster = (firstRun.value - lastRun.value) / firstRun.value
         guard faster < 0.015 else {
             return TwinInsight(

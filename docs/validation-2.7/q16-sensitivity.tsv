@@ -1,0 +1,61 @@
+sport	power	accel	speed	coord	near-threshold
+soccer	0.7	0.8	0.6	0.9	speed~0.5
+football	0.9	0.9	0.3	0.7	coord~0.6
+basketball	0.9	0.8	0.3	0.9	
+baseball	0.9	0.7	0.3	0.3	
+softball	0.9	0.7	0.3	0.3	
+volleyball	0.9	0.3	0.3	0.6	coord~0.6
+cross-country	0.3	0.3	0.3	0.3	
+track-and-field	0.6	0.8	0.8	0.3	power~0.5
+wrestling	0.6	0.3	0.3	0.3	power~0.5
+tennis	0.8	0.3	0.3	0.8	
+golf	0.9	0.3	0.3	0.3	
+swimming-diving	0.3	0.3	0.3	0.3	
+ice-hockey	0.8	0.9	0.3	0.9	
+field-hockey	0.6	0.3	0.3	0.8	power~0.5
+lacrosse	0.8	0.8	0.3	0.7	coord~0.6
+competitive-spirit	0.8	0.3	0.3	0.3	
+flag-football	0.6	0.8	0.9	0.9	power~0.5
+bowling	0.3	0.3	0.3	0.3	
+gymnastics	0.9	0.3	0.3	0.3	
+water-polo	0.7	0.3	0.3	0.3	
+rowing	0.3	0.3	0.3	0.3	
+skiing	0.3	0.3	0.3	0.6	coord~0.6
+rifle	0.3	0.3	0.3	0.3	
+fencing	0.7	0.8	0.3	0.5	coord~0.6
+ultimate	0.6	0.3	0.8	0.8	power~0.5
+badminton	0.8	0.3	0.3	0.7	coord~0.6
+table-tennis	0.7	0.3	0.3	0.5	coord~0.6
+squash	0.3	0.3	0.3	0.8	
+pickleball	0.6	0.3	0.3	0.6	power~0.5 coord~0.6
+team-handball	0.8	0.7	0.3	0.3	
+rugby	0.9	0.7	0.3	0.3	
+archery	0.3	0.3	0.3	0.3	
+cycling	0.3	0.3	0.3	0.3	
+mountain-biking	0.5	0.3	0.3	0.3	power~0.5
+sailing	0.3	0.3	0.3	0.3	
+surfing	0.7	0.3	0.3	0.3	
+judo	0.7	0.3	0.3	0.3	
+weightlifting	0.3	0.3	0.3	0.3	
+powerlifting	0.3	0.3	0.3	0.3	
+triathlon	0.3	0.3	0.3	0.3	
+equestrian	0.3	0.3	0.3	0.3	
+climbing	0.3	0.3	0.3	0.3	
+esports-physical-conditioning	0.3	0.3	0.3	0.3	
+step-team	0.7	0.3	0.3	0.3	
+competitive-dance	0.7	0.3	0.3	0.3	
+marching-band-athletics	0.3	0.3	0.3	0.3	
+color-guard	0.3	0.3	0.3	0.3	
+goalball	0.7	0.3	0.3	0.7	coord~0.6
+boccia	0.3	0.3	0.3	0.3	
+racquetball	0.7	0.3	0.3	0.7	coord~0.6
+orienteering	0.3	0.3	0.3	0.3	
+disc-golf	0.7	0.3	0.3	0.3	
+spikeball	0.7	0.3	0.3	0.6	coord~0.6
+skateboarding	0.7	0.3	0.3	0.3	
+bmx	0.7	0.3	0.3	0.3	
+crossfit-style-conditioning	0.3	0.3	0.3	0.3	
+netball	0.7	0.7	0.3	0.7	coord~0.6
+snowboarding	0.6	0.3	0.3	0.3	power~0.5
+indoor-track-and-field	0.7	0.9	0.7	0.3	
+unified-sports	0.3	0.6	0.3	0.6	acceleration~0.5 coord~0.6

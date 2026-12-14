@@ -4213,6 +4213,9 @@
 "Practice today was " = "今日の練習は";
 "Practice trained your sport skills today." = "今日の練習で競技のスキルを鍛えました。";
 "Practice trains your sport. A short supplement fills what practice doesn't train." = "練習が競技を鍛えます。短い補強が、練習で鍛えられないところを埋めます。";
+"Practice usually covers the conditioning, so none is added." = "練習でふだんコンディショニングは十分なので、追加はありません。";
+"Practice usually gives you %@ load." = "練習ではふだん%@の負荷がかかります。";
+"Practice usually trains your sport skills." = "練習ではふだん競技のスキルを鍛えます。";
 "Practice was…" = "練習は…";
 "Practice, games and PE all count toward your week. More sessions only help if you can recover from them." = "練習、試合、体育はすべて週にカウントされます。セッションを増やしても、回復できるときだけ役に立ちます。";
 "Practice, run, ride…" = "練習、ラン、ライド…";

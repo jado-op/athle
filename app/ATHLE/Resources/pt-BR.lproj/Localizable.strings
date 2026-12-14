@@ -4213,6 +4213,9 @@
 "Practice today was " = "O treino de hoje foi ";
 "Practice trained your sport skills today." = "O treino exercitou suas habilidades esportivas hoje.";
 "Practice trains your sport. A short supplement fills what practice doesn't train." = "O treino exercita seu esporte. Um complemento curto preenche o que o treino não exercita.";
+"Practice usually covers the conditioning, so none is added." = "O treino costuma cobrir o condicionamento, então nenhum foi adicionado.";
+"Practice usually gives you %@ load." = "O treino costuma dar a você %@ de carga.";
+"Practice usually trains your sport skills." = "O treino costuma exercitar suas habilidades esportivas.";
 "Practice was…" = "O treino foi…";
 "Practice, games and PE all count toward your week. More sessions only help if you can recover from them." = "Treinos, jogos e educação física contam para a sua semana. Mais sessões só ajudam se você conseguir se recuperar delas.";
 "Practice, run, ride…" = "Treino, corrida, bike…";
