@@ -47,6 +47,9 @@ public enum GymFocus: String, Codable, Sendable, CaseIterable, Identifiable {
         case .full: [.upper, .lower, .core]
         }
     }
+
+    /// The regions in a fixed order (a Set's order changes per launch; a choice or a sentence must not follow it).
+    public var regionsInOrder: [GymRegion] { GymRegion.allCases.filter(regions.contains) }
 }
 
 /// How long the athlete has.
@@ -403,14 +406,14 @@ public enum GymAdvisor {
         var sentence = tr("\(focus.title) today")
         if focus == .full {
             if parts.isEmpty { parts.append("everything is fresh") }
-        } else if let own = focus.regions.first, let days = history.daysSince[own], days >= 3 {
+        } else if let own = focus.regionsInOrder.first, let days = history.daysSince[own], days >= 3 {
             parts.append(tr("\(own.title) last \(ago(days))"))
-        } else if let own = focus.regions.first, history.daysSince[own] == nil {
+        } else if let own = focus.regionsInOrder.first, history.daysSince[own] == nil {
             parts.append(tr("\(own.title) not trained in two weeks"))
         }
         var notes: [String] = []
         if let legsNote { notes.append(legsNote) }
-        if let region = focus.regions.first(where: history.stalledRegions.contains) { notes.append(tr("\(region.title) stalled — new angle on it")) }
+        if let region = focus.regionsInOrder.first(where: history.stalledRegions.contains) { notes.append(tr("\(region.title) stalled — new angle on it")) }
         if day.daysToNextGame == 2, notToday[.lower] == nil {
             notes.append(focus.regions.contains(.lower) ? tr("\(day.event) in two days, so legs stay short and light") : tr("\(day.event) in two days, legs stay fresh"))
         } else if day.phase == .inSeason, focus.regions.contains(.lower), (history.daysSince[.lower] ?? 14) >= 8 {
