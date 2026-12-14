@@ -33,7 +33,7 @@ public struct PaywallView: View {
         let all: [ProFeature] = [
             .myWorkouts, .shareWorkouts, .unlimitedLessons, .skillBlocks,
             .multipleSports, .fullSeasonCalendar, .detailedTracking, .exerciseProgress, .fullHistory,
-            .videoJumpTest, .visualization, .moreCalendars, .coachWorkouts, .coachNotes, .dataExport,
+            .videoJumpTest, .visualization, .moreCalendars, .coachWorkouts, .coachNotes,
         ]
         guard let highlight, all.contains(highlight) else { return all }
         return [highlight] + all.filter { $0 != highlight }

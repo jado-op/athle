@@ -695,6 +695,10 @@ Reading files, CI logs or the GitHub API needs no lock.
   iPhone build, tests and UI tests are green and only the Watch job failed or was cancelled, dispatch anyway.
 
 ## Working rules
+- Legal pass (owner, 2026-12-14, the "20 things so your app doesn't get sued" list): the privacy policy names its service providers
+  (Cloudflare, encrypted backup storage, Apple, Google opt-in) and the rights section; terms point to Apple's EULA and refunds;
+  data export is free (never on a Pro list); the age gate opens on today and needs the athlete's own pick (no preset age);
+  sign-in links Terms and Privacy; no claim without a source (sleep ranges name the AASM). Impressum and a lawyer's review wait on the owner.
 - Every milestone ships with real, reachable UI — no headless engine code, no
   placeholder or debug text.
 - **Code goes to master** (owner, 2026-09-27; again 2026-11-17: "always put everything on

@@ -418,12 +418,12 @@ dl.rows { margin: 0; }
     position: fixed; inset: 76px 12px auto; z-index: 49; display: grid; gap: 4px; padding: 12px;
     border-radius: var(--r-card); background: rgba(246, 245, 249, .95); border: 1px solid var(--edge); box-shadow: var(--shadow);
     backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .2s, transform .25s var(--ease);
+    opacity: 0; transform: translateY(-8px); pointer-events: none; visibility: hidden; transition: opacity .2s, transform .25s var(--ease), visibility 0s .25s;
   }
   .mobile-nav a { padding: 14px 16px; border-radius: 16px; text-decoration: none; font-weight: 500; font-size: 18px; }
   .mobile-nav a[aria-current="page"] { background: var(--surface-up); }
   .mobile-nav .btn { margin-top: 6px; }
-  .nav-open .mobile-nav { opacity: 1; transform: none; pointer-events: auto; }
+  .nav-open .mobile-nav { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition: opacity .2s, transform .25s var(--ease), visibility 0s; }
   .hero .wrap, .split { grid-template-columns: 1fr; }
   .split.flip > :first-child { order: 0; }
   .tiles, .pillars, .plans { grid-template-columns: 1fr 1fr; }

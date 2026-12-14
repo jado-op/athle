@@ -131,6 +131,12 @@ public struct OnboardingView: View {
                     Text("By continuing you agree to the Terms and Privacy Policy.")
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
+                    HStack(spacing: Space.l) {
+                        Link("Terms of Use", destination: AppConfig.backendBaseURL.appending(path: "terms"))
+                        Link("Privacy Policy", destination: AppConfig.backendBaseURL.appending(path: "privacy"))
+                    }
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(AppTheme.ink)
                     // Guideline 5.1.1(v): the training itself needs no account.
                     Button("Continue without an account") { continueAsGuest() }
                         .buttonStyle(.quiet)

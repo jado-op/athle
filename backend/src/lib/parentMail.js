@@ -62,7 +62,7 @@ export async function dueParentEmails(prisma, now = new Date()) {
         subject: `This week: ${summary.sessions} workouts, ${summary.checkIns}/7 check-ins`,
         text: [
           `Training: ${summary.sessions} workouts, ${summary.minutes} minutes, ${summary.checkIns}/7 morning check-ins.`,
-          summary.averageSleepHours == null ? 'Sleep: not recorded.' : `Average sleep: ${summary.averageSleepHours.toFixed(1)} hours (teenage athletes need about 8–10).`,
+          summary.averageSleepHours == null ? 'Sleep: not recorded.' : `Average sleep: ${summary.averageSleepHours.toFixed(1)} hours (the American Academy of Sleep Medicine recommends 8–10 for teenagers).`,
           `Ready days: ${summary.readiness.green}, tired days: ${summary.readiness.amber + summary.readiness.red}.`,
           '',
           'Shared from the ATHLE app. Only numbers — never anything your athlete wrote.',

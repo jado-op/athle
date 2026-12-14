@@ -185,7 +185,7 @@ export function renderSummary(s) {
   parts.push(`<p class="updated">${escape(fmt(s.from))} – ${escape(fmt(s.to))}</p>`);
   parts.push(`<section><h2>Training</h2><div class="stats">${stat(s.sessions, 'workouts')}${stat(s.minutes, 'minutes')}${stat(`${s.checkIns}/7`, 'morning check-ins')}</div></section>`);
   parts.push(`<section><h2>Sleep &amp; recovery</h2><div class="stats">${stat(hours, 'average sleep')}${stat(s.readiness.green, 'ready days')}${stat(s.readiness.amber + s.readiness.red, 'tired days')}</div>
-    <p>Teenage athletes need about 8–10 hours of sleep. On tired days the app makes training lighter by itself.</p></section>`);
+    <p>The American Academy of Sleep Medicine recommends 8–10 hours of sleep for teenagers. On tired days the app makes training lighter by itself.</p></section>`);
   if (s.lowEnergyDays >= 4) {
     parts.push(`<section class="warn"><h2>Low energy on ${escape(s.lowEnergyDays)} of 7 days</h2>
       <p>Feeling drained most days while training hard can mean not eating enough for the training, too little sleep, or illness. Worth a relaxed conversation — and a doctor or sports dietitian if it keeps going.</p></section>`);

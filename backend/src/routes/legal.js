@@ -6,14 +6,14 @@ import express from 'express';
  * (website/build.mjs); the API only redirects its old addresses there.
  */
 
-export const UPDATED = '8 December 2026';
+export const UPDATED = '14 December 2026';
 
 export const PRIVACY_BODY = `
 <section><h2>The short version</h2>
-<p>ATHLE is a training app for athletes aged 13 and up. We collect the minimum needed to keep your training plan and history safe across devices. We never sell your data, never show ads, never use third-party analytics or trackers, and never share anything with anyone.</p></section>
+<p>ATHLE is a training app for athletes aged 13 and up. We collect the minimum needed to keep your training plan and history safe across devices. We never sell your data, never show ads, never use third-party analytics or trackers, and never share your data with anyone except the service providers listed under "Where your data lives".</p></section>
 <section><h2>What we store</h2>
 <ul>
-<li><strong>Your Apple sign-in identifier</strong> — the anonymous ID Apple gives us. We never request your name or email.</li>
+<li><strong>Your Apple sign-in identifier</strong> — the anonymous ID Apple gives us. Sign in with Apple never asks for your name or email.</li>
 <li><strong>Your date of birth</strong> — only to keep training age-appropriate and to confirm you are 13 or older.</li>
 <li><strong>Your training data</strong> — your sport, position, season dates, equipment, games, logged sessions and sets, and effort ratings.</li>
 <li><strong>Your daily check-ins</strong> — sleep, soreness, energy and stress scores, and the readiness result calculated from them.</li>
@@ -31,7 +31,7 @@ export const PRIVACY_BODY = `
 <li><strong>Coach dashboard sign-ins</strong> — to sign in on a computer, the browser shows a QR code and you approve it in the app. We store the browser and computer type (for example "Chrome on Mac") so you can recognise it, and when it was approved or denied. The sign-in request is deleted within about an hour and the computer stays signed in for at most 12 hours.</li>
 </ul></section>
 <section><h2>What we never collect</h2>
-<ul><li>Your name, email address, phone number, contacts or photos. Jump-test videos are filmed and measured on your phone and never uploaded.</li>
+<ul><li>Your phone number, contacts or photos, and your name or email address — except the email addresses you choose to give us (a parent's address, a support message) and, when you ask a parent to agree, the first name you type for that email. Jump-test videos are filmed and measured on your phone and never uploaded.</li>
 <li>Your location.</li>
 <li>Advertising identifiers, or any data for advertising or marketing.</li></ul></section>
 <section><h2>Apple Health</h2>
@@ -48,7 +48,9 @@ export const PRIVACY_BODY = `
 <section><h2>Reports and messages</h2>
 <p>If you report content, we store what you reported and when, linked to your account, to review it; deleting your account deletes your reports. Messages sent through the Support page are stored with the email address you give, only to answer you.</p></section>
 <section><h2>Where your data lives</h2>
-<p>Everything is stored on your device first and works offline. When you are online it is backed up to our own server so it survives a new phone. The server is operated by the developer; no third-party processors are used.</p></section>
+<p>Everything is stored on your device first and works offline. When you are online it is backed up to our own server so it survives a new phone. The server is operated by the developer. A few service providers handle data for us only to run the service: Cloudflare passes requests to the server and protects it from attacks (it sees your IP address and the request, not stored data); our nightly backups are encrypted before they are copied to a storage provider, which cannot read them; Apple delivers push notifications and handles Sign in with Apple and payments; and Google, only if you connect it, sends Fitbit or Pixel Watch data straight to your phone. None of them may use your data for anything else.</p></section>
+<section><h2>Your rights</h2>
+<p>You can see, export, correct and delete your data in the app at any time (Me → Export my data, Me → Delete account), and you can ask us about it through the Support page. If you live in the EU, the EEA or the UK you also have the right to object, to restrict processing and to complain to a data protection authority. We process your data to provide the app you asked for, and health-related data (check-ins, pain notes, sleep) only because you choose to enter or connect it — you can stop or delete it at any time.</p></section>
 <section><h2>Deleting your data</h2>
 <p>You can delete your account at any time in the app: <strong>Me → Delete account</strong>. This permanently deletes your account and every check-in, session, set, plan, game, backup, team membership, shared workout, shared health note, return-to-play step, report, training-together workout, push token, parent link and parent email stored on our server, revokes Sign in with Apple, and removes the copy on your device. Our nightly server backups are encrypted and kept for at most 30 days, so a deleted account is gone from them within 30 days. It is free and never behind a subscription. <strong>Me → Log out</strong> backs everything up and removes it from the device without deleting your account.</p></section>
 <section><h2>Not medical advice</h2>
@@ -64,6 +66,7 @@ export const TERMS_BODY = `
 <p>Some features require ATHLE Pro (monthly or yearly). Prices are shown in the app in your currency before you buy. Payment is charged to your Apple ID at confirmation of purchase. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period; your account is charged for renewal within 24 hours before the end of the period. Manage or cancel any time in your App Store account settings. An introductory price, when offered, applies once to new subscribers and is followed by the regular price. The daily check-in, your plan and all three kinds of workout, logging, the Apple Watch app, safety features, daily Campus lessons, sport guides and teams are free.</p></section>
 <section><h2>Community rules</h2>
 <p>Nicknames, team and workout names and coach notes can be seen by other people. There is no tolerance for objectionable content or abusive users: no insults, hate, harassment, sexual content, or anything you wouldn't say in front of your team. Names are checked when you save them. You can report a name, team or shared workout, and leave a team at any time; reports are reviewed within 24 hours, objectionable content is removed and accounts that break these rules are closed.</p></section>
+<section><h2>Purchases and refunds</h2><p>Subscriptions are sold and billed by Apple. Refunds follow Apple's rules: request one at reportaproblem.apple.com. Apple's standard <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Licensed Application End User License Agreement</a> applies to the app together with these terms.</p></section>
 <section><h2>Your content</h2><p>Your training data belongs to you. You can export it from Me → Export my data, and delete it at any time.</p></section>
 <section><h2>Acceptable use</h2><p>Don't attempt to access other people's data, interfere with the service, or reverse-engineer it for that purpose. Follow the community rules above.</p></section>
 <section><h2>Contact</h2><p>Questions or problems: use the form on the <a href="support">Support page</a>.</p></section>
@@ -86,7 +89,7 @@ export const SUPPORT_BODY = `
 <li><strong>How do I cancel Pro?</strong> iPhone Settings → your name → Subscriptions.</li>
 </ul></section>
 <section><h2>Contact us</h2>
-<p>Write to us here — we read every message and reply within a few days if you leave your email address.</p>
+<p>Write to us here — we read every message and reply within a few days if you leave your email address. We keep your message and email only to answer you (see the <a href="privacy">privacy policy</a>).</p>
 <form method="post" action="support/messages">
 <p><label>Your email (optional)<br><input type="email" name="email" autocomplete="email" style="width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid #999"></label></p>
 <p><label>Message<br><textarea name="message" rows="6" required minlength="5" style="width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid #999"></textarea></label></p>

@@ -397,7 +397,7 @@ export const safety = {
   <div class="reveal">
     <p class="kicker">Privacy</p>
     ${say('l', '<b>We collect</b> as little as we can.')}
-    ${list(['<b>You don\'t need an account.</b> Without one, everything stays on the phone.', '<b>Sign in with Apple</b> is only for backups and teams. We don\'t ask for a name or an email.', '<b>Apple Health data stays on the phone.</b> Heart rate, sleep and workouts never go to our server.', '<b>Encrypted before backup:</b> reflections, pain notes and the twin are encrypted on the phone. The key is in your iCloud Keychain, so we can\'t read them.', '<b>You can delete everything</b> in the app for free, and "Delete twin" deletes its backup too.'])}
+    ${list(['<b>You don\'t need an account.</b> Without one, everything stays on the phone.', '<b>Sign in with Apple</b> is only for backups and teams. We don\'t ask for a name or an email.', '<b>Apple Health data stays on the phone.</b> Only the hours you slept are saved with your check-in. Heart rate and workouts never go to our server.', '<b>Encrypted before backup:</b> reflections, pain notes and the twin are encrypted on the phone. The key is in your iCloud Keychain, so we can\'t read them.', '<b>You can delete everything</b> in the app for free, and "Delete twin" deletes its backup too.'])}
     ${list(['Ads or advertising IDs', 'Analytics SDKs or trackers', 'Location, contacts or photos', 'Selling or sharing your data'], 'no')}
     <div class="ctas"><a class="btn" href="/privacy/">Read the privacy policy <span class="arrow">→</span></a></div>
   </div>
@@ -442,7 +442,7 @@ export const pricing = {
     </div>
     <div class="tile plan reveal">
       <h3>Pro Yearly</h3><p class="muted">Covers the season and the off-season.</p>
-      <div class="price"><b class="num">$24.99</b><small>/ year</small></div><p class="note">Free for 7 days, then about $2.08 a month</p>
+      <div class="price"><b class="num">$24.99</b><small>/ year</small></div><p class="note">About $2.08 a month, billed once a year</p>
       ${list(['Everything in Pro Monthly', 'Billed once a year'])}
       <a class="btn" href="${APP_STORE}" rel="noopener">Start in the app <span class="arrow">→</span></a>
     </div>
@@ -472,7 +472,7 @@ export const pricing = {
       ${row('Detailed practice tracking', 0, 1)}
       ${row('Camera jump test and game-day visualization', 0, 1)}
       ${row('More than one sport', 0, 1)}
-      ${row('Export all your data', 0, 1)}
+      ${row('Export all your data', 1, 1)}
       ${row('For coaches: send workouts, unlimited private notes', 0, 1)}
     </tbody>
   </table></div>

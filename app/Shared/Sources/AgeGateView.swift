@@ -27,13 +27,15 @@ public enum AgeGate {
 /// explicitly out of scope, so this is a hard stop, not a soft warning.
 public struct AgeGateView: View {
     @State private var birthDate: Date
+    /// Nothing counts until the athlete has turned the wheel themselves.
+    @State private var picked = false
     private let onEligible: (Date) -> Void
 
     public init(onEligible: @escaping (Date) -> Void) {
         self.onEligible = onEligible
-        // A sensible default so the wheel doesn't open on today's date,
-        // which would read as "eligible" the instant the screen appears.
-        _birthDate = State(initialValue: Calendar.current.date(byAdding: .year, value: -14, to: .now) ?? .now)
+        // A neutral age screen: the wheel opens on today, never on an age that passes,
+        // and Continue waits until the athlete has picked their own date.
+        _birthDate = State(initialValue: .now)
     }
 
     private var result: AgeGateResult {
@@ -44,7 +46,7 @@ public struct AgeGateView: View {
         QuestionStep(
             progress: 0.12, question: "When's your birthday?",
             hint: "ATHLE is built for athletes 13 and up. We only use this to keep training age-appropriate.",
-            buttonEnabled: result == .eligible, onContinue: { onEligible(birthDate) }
+            buttonEnabled: picked && result == .eligible, onContinue: { onEligible(birthDate) }
         ) {
             HStack(spacing: Space.s) {
                 Image(AppLogo.assetName)
@@ -68,10 +70,11 @@ public struct AgeGateView: View {
                 .labelsHidden()
                 .frame(maxWidth: .infinity)
                 .accessibilityLabel("Date of birth")
+                .onChange(of: birthDate) { picked = true }
                 // The wheel brings its own air; a tight card keeps it from floating.
                 .cardStyle(padding: Space.xs)
 
-            if result == .underMinimum {
+            if picked && result == .underMinimum {
                 HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                     Image(systemName: "hand.raised")
                         .font(.subheadline)
