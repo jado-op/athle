@@ -103,6 +103,19 @@ public enum SessionBuilder {
             : item.block == .primaryStrength || item.block == .secondaryStrength ? 75 : 45
         return dose.sets * work + max(0, dose.sets - 1) * item.restSec + setup
     }
+
+    /// How well an item fits this athlete's day (shared by the builder and the swap picker).
+    public static func relevance(_ item: CatalogueItem, weights: [String: Double], day: TrainingDay, kit: AthleteKit) -> Double {
+        var score = 0.0
+        // Summed in a fixed order: floating-point addition depends on order, and a dictionary's order changes with
+        // the process's hash seed — near-tied candidates then swapped places from one launch to the next.
+        for q in item.qualities.keys.sorted() { score += (item.qualities[q] ?? 0) * (weights[q] ?? 0.1) }
+        if item.itemSportSlug != nil, item.itemSportSlug == kit.sport?.slug { score += 0.2 }
+        // Learn the base movement before its variants.
+        if item.baseSlug != nil { score -= day.experience == .experienced ? 0.15 : 0.6 }
+        if kit.avoidSlugs.contains(item.slug) { score -= 0.6 }
+        return score
+    }
 }
 
 private struct BuildState {
@@ -192,42 +205,15 @@ private struct BuildState {
 
     // MARK: Eligibility
 
-    /// Whether the athlete may get this item in this session at all.
+    /// Whether the athlete may get this item in this session at all — the one shared rule
+    /// (`ExerciseEligibility`), also read by the swap and add pickers.
     static func fits(_ item: CatalogueItem, _ p: ExerciseProfile, decision: SessionDecision, day: TrainingDay, kit: AthleteKit) -> Bool {
-        guard item.fits(sport: kit.sport?.slug, position: kit.positionSlug, format: kit.formatSlug),
-              PlanGenerator.isEligibleForEquipment(item, available: kit.equipment),
-              kit.trainsUnderCoach || !item.isCoached,
-              item.minAge <= day.age,
-              day.experience.allows(item),
-              !PainFilter.loads(item, areas: day.painAreas) else { return false }
-        // An area easing back in after pain (`PainReturn`): nothing too hard for it yet.
-        let easing = day.easing
-        if !easing.isEmpty, let eased = PainReturn.stage(for: item, ramp: easing), PainReturn.tooHard(item, stage: eased.stage) { return false }
-        let restful = ["prep", "mobility", "recovery"].contains(p.role)
-        if !restful {
-            let primerStart = decision.sessionType == .primer && p.group == "sprint-accel"
-            if p.isLower, p.legLoad > decision.legBudget, p.role != "trunk", !primerStart { return false }
-            if decision.avoids(.highImpact), p.impact >= 2, !primerStart { return false }
-            if decision.avoids(.maxSprinting), p.group == "sprint-maxv" { return false }
-            if decision.avoids(.heavyLowerBody), p.isLower, p.fatigue >= 4 { return false }
-            if decision.avoids(.newHardExercises) || day.age < 15, p.technique >= 3 { return false }
-        }
-        if p.impact >= 3, day.age < 13 { return false }
-        return true
+        ExerciseEligibility.allows(item, decision: decision, day: day, kit: kit)
     }
 
     static func relevance(_ item: CatalogueItem, weights: [String: Double], day: TrainingDay, kit: AthleteKit) -> Double {
-        var score = 0.0
-        // Summed in a fixed order: floating-point addition depends on order, and a dictionary's order changes with
-        // the process's hash seed — near-tied candidates then swapped places from one launch to the next.
-        for q in item.qualities.keys.sorted() { score += (item.qualities[q] ?? 0) * (weights[q] ?? 0.1) }
-        if item.itemSportSlug != nil, item.itemSportSlug == kit.sport?.slug { score += 0.2 }
-        // Learn the base movement before its variants.
-        if item.baseSlug != nil { score -= day.experience == .experienced ? 0.15 : 0.6 }
-        if kit.avoidSlugs.contains(item.slug) { score -= 0.6 }
-        return score
+        SessionBuilder.relevance(item, weights: weights, day: day, kit: kit)
     }
-
     /// Picks one exercise matching `filter`, best for the athlete first, with
     /// a little variety among the top few. Returns whether it found one.
     @discardableResult

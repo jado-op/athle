@@ -104,6 +104,10 @@ public struct GeneratedPlannedItem: Sendable, Equatable {
     /// How hard each set should feel, in words (reps in reserve, intent) —
     /// docs/TRAINING-RESEARCH.md §3. Nil for items from older builders.
     public var effort: String? = nil
+    /// Who put it there (phase 2.5): the engine (nil or `.prescribed`), the athlete swapping a
+    /// prescribed item (`.athleteSwap`, keeps that item's purpose and dose) or the athlete adding
+    /// independent work (`.athleteAdded`, never treated as the prescription).
+    public var origin: ItemOrigin? = nil
 }
 
 public enum PlanGenerator {

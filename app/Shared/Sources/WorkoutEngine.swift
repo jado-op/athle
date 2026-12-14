@@ -183,6 +183,9 @@ public enum PlanReason: String, Codable, Sendable, CaseIterable {
     /// Extra (optional) sessions are paused: the last few weren't done, or the athlete said why (`OptionalSessions`).
     /// Planned gym days stay; nothing is caught up.
     case optionalPaused = "OPTIONAL_PAUSED"
+    /// The planned lighter week of the five-week cycle (phase 2.5): one set fewer, fewer contacts,
+    /// the weight a step under the last normal week. Applied once, in the builder.
+    case deloadWeek = "DELOAD_WEEK"
 }
 
 /// Where an athlete is in their development (docs/TRAINING-RESEARCH.md §1:
