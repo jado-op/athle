@@ -161,6 +161,8 @@ public struct MainTabView: View {
         .onReceive(NotificationCenter.default.publisher(for: ExternalWorkoutStore.changed)) { _ in
             if !DemoData.isEnabled, !athlete.isDeleted, HealthWorkoutInbox.importNew(athlete: athlete, context: modelContext) > 0 { regenerate() }
         }
+        // A check-in answered on the Watch: filed as today's when the phone has none, then the day is planned again.
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("WatchCheckInInbox.arrived"))) { _ in fileWatchCheckIn() }
         // A "why" from the twin, tapped anywhere: its home is the Twin page.
         .onReceive(NotificationCenter.default.publisher(for: AcademyNavigation.openTwinRequested)) { _ in selectedTab = .academy }
         // A lesson picked in a briefing: Campus is its own tab now.
@@ -244,6 +246,7 @@ public struct MainTabView: View {
                 case nil: break
                 }
                 StreakFreeze.protectTodayIfResting()
+                fileWatchCheckIn()
                 Task {
                     await GoogleHealthSync.shared.refresh()
                     await ExternalWorkoutStore.refresh(sportSlug: athlete.activeSport?.sportSlug, birthDate: athlete.birthDate)
@@ -384,6 +387,14 @@ public struct MainTabView: View {
         if !healthPermissionAsked, HealthKitManager.shared.isAvailable, !DemoData.isEnabled {
             showingHealthPermission = true
         }
+    }
+
+    /// Today's Watch check-in, if one arrived and the phone has none (`WatchCheckInInbox`).
+    private func fileWatchCheckIn() {
+        #if canImport(WatchConnectivity) && !APP_EXTENSION
+        guard !athlete.isDeleted, !DemoData.isEnabled else { return }
+        if WatchCheckInInbox.apply(athlete: athlete, context: modelContext) { regenerate() }
+        #endif
     }
 
     private func regenerate() {

@@ -1,6 +1,9 @@
 #if canImport(WatchConnectivity) && !APP_EXTENSION
 import Foundation
 import WatchConnectivity
+#if os(iOS)
+import SwiftData
+#endif
 
 /// §16's phone → Watch hand-off. The phone pushes today's plan, the
 /// athlete's identity and the session token as application context (the
@@ -49,8 +52,10 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
         let areas = (userInfo["painAreas"] as? [String] ?? []).compactMap(PainArea.init(rawValue:))
         let level = (userInfo["painLevel"] as? String).flatMap(PainLevel.init(rawValue:))
         let pushUps = userInfo["pushUpsTotal"] as? Int
+        let checkIn = WatchCheckInInbox.Entry(day: day, userInfo: userInfo)
         Task { @MainActor in
             if let pushUps { PushUpStore.applyWatch(total: pushUps, on: day) }
+            if let checkIn { WatchCheckInInbox.add(checkIn) }
             Self.apply(day: day, hardness: hardness, body: body, pain: pain, areas: areas, level: level)
         }
     }
@@ -92,9 +97,11 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
     #if os(watchOS)
     /// Sends the Watch's evening reflection or a pain flag to the phone.
     public func sendToPhone(day: String, hardness: Int? = nil, body: Int? = nil, pain: Bool = false,
-                            painAreas: [PainArea] = [], painLevel: PainLevel? = nil, pushUpsTotal: Int? = nil) {
+                            painAreas: [PainArea] = [], painLevel: PainLevel? = nil, pushUpsTotal: Int? = nil,
+                            checkIn: WatchCheckInInbox.Entry? = nil) {
         guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
         var info: [String: Any] = ["day": day, "pain": pain]
+        if let checkIn { info.merge(checkIn.userInfo) { _, new in new } }
         if let hardness { info["hardness"] = hardness }
         if let body { info["body"] = body }
         if !painAreas.isEmpty { info["painAreas"] = painAreas.map(\.rawValue) }
@@ -113,6 +120,69 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
         else { return }
         payload.saveOnDevice()
         NotificationCenter.default.post(name: Self.payloadDidChange, object: nil)
+    }
+    #endif
+}
+#endif
+
+/// Phase 2.7 (context-flow audit): the Watch's morning check-in (sleep, soreness, energy, stress) used to stay on the
+/// Watch — the phone planned as if no check-in had happened. Now it travels with the pain flag and waits here until the
+/// phone's main screen files it as that day's check-in, only when the phone has none yet (the phone's own wins).
+public enum WatchCheckInInbox {
+    public struct Entry: Codable, Equatable, Sendable {
+        public var day: String
+        public var sleepQuality: Int
+        public var sleepHours: Double?
+        public var soreness: Int
+        public var energy: Int
+        public var stress: Int
+
+        public init(day: String, sleepQuality: Int, sleepHours: Double?, soreness: Int, energy: Int, stress: Int) {
+            self.day = day; self.sleepQuality = sleepQuality; self.sleepHours = sleepHours
+            self.soreness = soreness; self.energy = energy; self.stress = stress
+        }
+
+        init?(day: String, userInfo: [String: Any]) {
+            guard let sleep = userInfo["ciSleep"] as? Int, let soreness = userInfo["ciSoreness"] as? Int,
+                  let energy = userInfo["ciEnergy"] as? Int, let stress = userInfo["ciStress"] as? Int else { return nil }
+            self.init(day: day, sleepQuality: sleep, sleepHours: userInfo["ciHours"] as? Double, soreness: soreness, energy: energy, stress: stress)
+        }
+
+        var userInfo: [String: Any] {
+            var info: [String: Any] = ["ciSleep": sleepQuality, "ciSoreness": soreness, "ciEnergy": energy, "ciStress": stress]
+            if let sleepHours { info["ciHours"] = sleepHours }
+            return info
+        }
+    }
+
+    /// MainTabView listens by this same name (it also builds where WatchConnectivity is not compiled in).
+    public static let arrived = Notification.Name("WatchCheckInInbox.arrived")
+    static let key = "safety.watchCheckIns"
+
+    static var pending: [Entry] {
+        get { (UserDefaults.standard.data(forKey: key)).flatMap { try? JSONDecoder().decode([Entry].self, from: $0) } ?? [] }
+        set { UserDefaults.standard.set(try? JSONEncoder().encode(Array(newValue.suffix(7))), forKey: key) }
+    }
+
+    @MainActor
+    static func add(_ entry: Entry) {
+        pending = pending.filter { $0.day != entry.day } + [entry]
+        NotificationCenter.default.post(name: arrived, object: nil)
+    }
+
+    #if os(iOS)
+    /// Files today's Watch check-in when the phone has none for today; older ones are dropped (a check-in describes its
+    /// own morning). True when one was filed, so the plan is worked out again.
+    @MainActor
+    static func apply(athlete: Athlete, context: ModelContext, now: Date = .now, calendar: Calendar = .current) -> Bool {
+        let all = pending
+        guard !all.isEmpty else { return false }
+        pending = []
+        let today = DayKey.of(now, calendar: calendar)
+        guard let entry = all.last(where: { $0.day == today }), AthleteStats.todaysCheckIn(athlete) == nil else { return false }
+        return (try? CheckInStore(modelContext: context).submit(
+            athlete: athlete, sleepQuality: entry.sleepQuality, sleepHours: entry.sleepHours, soreness: entry.soreness,
+            energy: entry.energy, stress: entry.stress, now: now, calendar: calendar)) != nil
     }
     #endif
 }

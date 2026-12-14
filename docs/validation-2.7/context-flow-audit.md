@@ -176,15 +176,25 @@ decisions use it · how long it lasts · whether it can be corrected.
 
 ## Gaps and recommended minimal fixes
 
-None of these are done.
+Status (2026-12-14): 1 and 2 were verified in the code and fixed (see each). 3 was verified as described; whether a bare
+mention of sprints should count as a week's speed exposure is left as an expert-review question (it only lowers a
+priority on a reported exposure, it never adds load). The rest are leads until verified.
 
 1. **Watch check-in never reaches the phone engine** (safety, recovery). Sleep, energy and soreness answered on the Watch
    stay in the Watch's store (`WatchCheckInView.swift:111-122`). Only pain crosses (`PhoneWatchBridge.swift:44-80`).
    Consequence: the phone plans as if no check-in happened, and readiness stays "normal". Fix: add the five answers to
    `sendToPhone` and submit a `CheckIn` in `apply` when the phone has none for that day, as the reflection already does.
+   **Fixed:** the Watch sends sleep, sleep hours, soreness, energy and stress with the pain flag in one transfer
+   (`WatchCheckInView.save` → `sendToPhone(checkIn:)`). The phone keeps it in `WatchCheckInInbox` (`safety.watchCheckIns`)
+   and `MainTabView` files it as today's `CheckIn` only when the phone has none (on arrival and when the app becomes
+   active), then plans again. An older day's entry is dropped. The phone's own check-in always wins.
 2. **Check-in "ill: yes" stops at today's gate** (safety). `IllnessStore` is read only by the planning rules
    (`KnowledgeLink.swift:57`). No sick status starts, so there is no illness return and tomorrow plans normally.
    Fix: after "yes", offer the existing day status sheet ("Sick, for how long?"). Never set it silently.
+   **Fixed differently (no silent status):** every "yes" morning still holds added training through the gate. The first
+   check-in "no" after a "yes" in the 3 days before (an "unsure" is skipped) starts the existing illness return
+   (`IllnessCheckIn.endsIllness`, `IllnessStore.set` → `IllnessReturn.markRecovered`), so the next days ease back instead
+   of planning normally. Test: `PainSafetyTests.testTheFirstNoAfterAnIllMorningStartsTheReturn`.
 3. **Unknown volume becomes level 2** (volume). `TellParser.swift:480` defaults to 2, and `pastLoads` counts any level
    (`AthleteContext.swift:349-365`). A bare "we did sprints" lowers speed priority for a week. Fix: level 0 = not said,
    and `pastLoads` skips capacities at level 0.

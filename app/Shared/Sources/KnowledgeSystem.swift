@@ -160,6 +160,20 @@ public enum IllnessAnswer: String, Codable, Sendable, CaseIterable {
     }
 }
 
+/// Phase 2.7 (context-flow audit): a morning "yes, I'm ill" only held that day's added training; the next "no" went
+/// straight back to full training. Now the first "no" after a "yes" ends the illness the same way leaving the sick
+/// status does — the back-after-illness days start (`IllnessReturn`). "Not sure" neither starts nor ends it.
+public enum IllnessCheckIn {
+    /// `earlier`: the answers of the days before today, newest first (nil = not asked that day).
+    public static func endsIllness(today: IllnessAnswer?, earlier: [IllnessAnswer?]) -> Bool {
+        guard today == .no else { return false }
+        let last = earlier.compactMap { $0 }.first { $0 != .unsure }
+        return last == .yes
+    }
+    /// How many earlier days are read: an illness answered "yes" more than this long ago is too old to start a return.
+    public static let lookBackDays = 3
+}
+
 /// A human-readable, typed, versioned rule (§26). Rules are data plus a
 /// fixed predicate — never code from content or a model response.
 public struct PlanningRule: Sendable, Identifiable {

@@ -37,6 +37,10 @@ public enum IllnessStore {
     }
 
     public static func set(_ answer: IllnessAnswer?, on date: Date = .now, calendar: Calendar = .current) {
+        let earlier: [IllnessAnswer?] = (1...IllnessCheckIn.lookBackDays).map { back in
+            calendar.date(byAdding: .day, value: -back, to: date).flatMap { self.answer(on: $0, calendar: calendar) }
+        }
+        if IllnessCheckIn.endsIllness(today: answer, earlier: earlier) { IllnessReturn.markRecovered(on: date, calendar: calendar) }
         let day = DayKey.of(date, calendar: calendar)
         var entries = (UserDefaults.standard.stringArray(forKey: key) ?? []).filter { !$0.hasPrefix(day + "=") }
         if let answer { entries.append("\(day)=\(answer.rawValue)") }

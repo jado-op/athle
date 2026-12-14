@@ -111,18 +111,22 @@ struct WatchCheckInView: View {
 
     private func save(pain: PainArea?) {
         let yesterday = athlete.checkIns.max { $0.date < $1.date }
+        let entry: WatchCheckInInbox.Entry
         if let measured {
-            _ = try? CheckInStore(modelContext: modelContext).submit(
-                athlete: athlete, sleepQuality: measured.sleep, sleepHours: measured.hours, soreness: soreness ?? 2,
-                energy: measured.energy, stress: yesterday?.stress ?? 2
-            )
+            entry = .init(day: DayKey.of(.now), sleepQuality: measured.sleep, sleepHours: measured.hours, soreness: soreness ?? 2,
+                          energy: measured.energy, stress: yesterday?.stress ?? 2)
         } else {
-            _ = try? CheckInStore(modelContext: modelContext).submit(
-                athlete: athlete, sleepQuality: sleep ?? 3, soreness: soreness ?? 2, energy: energy ?? 3, stress: stress ?? 2
-            )
+            entry = .init(day: DayKey.of(.now), sleepQuality: sleep ?? 3, sleepHours: nil, soreness: soreness ?? 2,
+                          energy: energy ?? 3, stress: stress ?? 2)
         }
+        _ = try? CheckInStore(modelContext: modelContext).submit(
+            athlete: athlete, sleepQuality: entry.sleepQuality, sleepHours: entry.sleepHours, soreness: entry.soreness,
+            energy: entry.energy, stress: entry.stress
+        )
+        // The phone plans the day: the answers travel with the pain flag (one transfer), filed there as today's check-in.
+        PhoneWatchBridge.shared.sendToPhone(day: entry.day, pain: pain != nil, painAreas: pain.map { [$0] } ?? [],
+                                            painLevel: pain == nil ? nil : .some, checkIn: entry)
         if let pain {
-            PhoneWatchBridge.shared.sendToPhone(day: DayKey.of(.now), pain: true, painAreas: [pain], painLevel: .some)
             WKInterfaceDevice.current().play(.notification)
             askingPain = false
             painArea = pain

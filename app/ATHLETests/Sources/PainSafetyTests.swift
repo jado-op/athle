@@ -56,6 +56,19 @@ final class PainSafetyTests: XCTestCase {
 
     // MARK: The case the simulation found
 
+    func testTheFirstNoAfterAnIllMorningStartsTheReturn() {
+        // Phase 2.7: "yes, I'm ill" held only that day; the next "no" was full training at once.
+        XCTAssertTrue(IllnessCheckIn.endsIllness(today: .no, earlier: [.yes]))
+        XCTAssertTrue(IllnessCheckIn.endsIllness(today: .no, earlier: [nil, .yes]))
+        XCTAssertTrue(IllnessCheckIn.endsIllness(today: .no, earlier: [.unsure, .yes]))
+        // Only the first "no": the day after, the return is already running and isn't started again.
+        XCTAssertFalse(IllnessCheckIn.endsIllness(today: .no, earlier: [.no, .yes]))
+        XCTAssertFalse(IllnessCheckIn.endsIllness(today: .yes, earlier: [.yes]))
+        XCTAssertFalse(IllnessCheckIn.endsIllness(today: .unsure, earlier: [.yes]))
+        XCTAssertFalse(IllnessCheckIn.endsIllness(today: .no, earlier: [nil, nil, nil]))
+        XCTAssertFalse(IllnessCheckIn.endsIllness(today: nil, earlier: [.yes]))
+    }
+
     func testThePitchersOpenShoulderPainGetsNoPullUps() {
         let banned: Set<String> = ["band-assisted-pull-up", "scap-pull-up", "scapular-pull-up", "pull-up", "chin-up", "inverted-row",
                                    "push-up", "dead-hang", "plank-shoulder-tap", "bear-crawl-hold", "farmers-carry", "overhead-carry",
