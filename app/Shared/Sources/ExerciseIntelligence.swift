@@ -142,3 +142,42 @@ public enum PrimaryRanking {
         return out
     }
 }
+
+// MARK: - Power types (part D.21, internal)
+//
+// "Power" is not one thing: a sprint start, a vertical jump, a rotational throw and a hard stop train
+// different qualities and transfer to different sports. The week's accounting names the type of each fast
+// exercise from its profile (group first, then the trained quality), so a review can see a golfer's power
+// was rotational and a sprinter's was acceleration and max velocity. Never shown to the athlete, never a score.
+
+public enum PowerType: String, CaseIterable, Codable, Sendable {
+    case acceleration, maxVelocity, vertical, horizontal, lateral, rotational, upperBodyThrow
+    case reactive, deceleration, changeOfDirection, repeatedEffort
+
+    /// The type an exercise trains, or nil when it isn't fast work.
+    public static func of(_ profile: ExerciseProfile) -> PowerType? {
+        switch profile.group {
+        case "sprint-accel", "sprint-accel-drill", "sprint-accel-resisted": return .acceleration
+        case "sprint-maxv", "sprint-mechanics": return .maxVelocity
+        case "jump-vertical", "olympic", "hinge-ballistic":
+            return profile.trains == .reactive ? .reactive : .vertical
+        case "jump-horizontal": return .horizontal
+        case "jump-lateral": return .lateral
+        case "throw-rotational": return .rotational
+        case "throw-chest", "throw-overhead", "push-vertical-power": return .upperBodyThrow
+        case "reactive-hop": return .reactive
+        case "landing", "decel": return .deceleration
+        case "cod": return .changeOfDirection
+        default: break
+        }
+        switch profile.trains {
+        case .acceleration: return .acceleration
+        case .maxVelocity: return .maxVelocity
+        case .reactive: return .reactive
+        case .deceleration: return .deceleration
+        case .changeOfDirection: return .changeOfDirection
+        case .repeatedSprint: return .repeatedEffort
+        default: return nil
+        }
+    }
+}

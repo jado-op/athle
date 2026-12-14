@@ -601,7 +601,7 @@ Simulator, main lifts (distinct exercises / main-lift picks, before → after):
 
 Session counts by type are unchanged in all 30 scenarios; no safety violation; 30 of 30 identical across hash seeds.
 These are software-behaviour results. Whether the chosen lifts produce better athletes is an athletic claim the simulator
-can't make; it goes to the expert review (§13.9).
+can't make; it goes to the expert review (§13.12).
 
 ### 13.6 Loaded lower primaries count toward heavy-leg spacing (part A.3)
 
@@ -634,7 +634,7 @@ every other athlete unchanged; session counts unchanged in all 30 scenarios.
 
 Not changed, for review: the rower's Saturday is a 21-minute core focus picked by the gym advisor (legs and upper body both
 trained within their recovery after five practice days). It follows the owner's rule of six gym days off-season for
-experienced athletes 16+, but its development value is low — a coaching question in §13.9.
+experienced athletes 16+, but its development value is low — a coaching question in §13.12.
 
 
 ### 13.8 Positions and events (part C.18)
@@ -658,5 +658,54 @@ position drills at all; both get the dryland stickhandling drill. The quality we
 that the same group order wins.
 
 Not changed in the engine: inventing a difference the catalogue cannot back would be noise. A content gap, listed for review
-in §13.9: a guard's deceleration/change-of-direction drill and a center's post-contact/rebounding drill; hockey defence
+in §13.12: a guard's deceleration/change-of-direction drill and a center's post-contact/rebounding drill; hockey defence
 (backward crossovers, gap control) and forward (shooting, battle) dryland drills. Goaltenders already differ.
+
+### 13.9 Development statuses ahead of the week (part D.19)
+
+Each simulated week now carries its development accounting twice: `developmentPlanned` (what the week's first morning knew:
+the schedule's practices, games and events already announced or started, the deload plan, a key event within the week, that
+morning's pain and illness) and `development` (what happened, as before: a restriction counts at 4+ of its days). Where they
+differ, `developmentChanged` lists "quality: planned → happened". Rule in `Simulator.plannedFacts`, sim only (the app plans
+one day at a time; `WeekDevelopmentFacts(day:)` is unchanged).
+
+Across the 30 scenarios the two disagree only where the week brought news: the wrestler's illness (week 3), the XC runner's
+pain week (7), the basketball player's and swimmer's late taper (7, 9), the tennis player's exam week (6). The football
+lineman's head injury is the other way round (restricted on Monday, fewer than 4 days in the week) — the two thresholds are
+different questions, kept apart on purpose. Nothing in the engine changed.
+
+### 13.10 Prescribed vs performed (part D.20)
+
+A set is an exposure, not an adaptation. Every simulated item now carries `performedSets` (0 when skipped, declined or
+stopped early) and `setsShortOfTarget` (the synthetic athlete's missed reps); the week keeps `prescribedSets` beside
+`performedSets`, and every set count in the week (lower, push, pull, trunk, power…) is now performed sets. Unchanged in all
+scenarios without a behaviour variant; the XC partial-session variant did 310 of 392 prescribed sets (the dropped items are
+the session's last ones — mobility and cooldown — so its lower-body sets stay 26); the rower missed-reps variant did all 849
+sets, 378 of them short of target, and the progression engine held the load (§13.5). Skipped sessions were already outside
+the week's counts. No claim about what the sets built is made anywhere — the simulator has no physiology.
+
+### 13.11 Power by type (part D.21)
+
+`PowerType.of(profile)` (ExerciseIntelligence.swift, internal) names fast work: acceleration, max velocity, vertical,
+horizontal, lateral, rotational, upper-body throw, reactive, deceleration (landing and braking), change of direction, repeated
+effort. The week counts performed sets by type (`powerTypes`). Twelve weeks, selected athletes:
+
+| Athlete | Power by type (performed sets) |
+|---|---|
+| Golfer 17 | rotational 53, vertical 48 |
+| Track sprinter 17 | acceleration 20, reactive 12, vertical 6, max velocity 5 |
+| Volleyball middle 18 | deceleration 73, vertical 48, upper-body throw 44 |
+| Soccer goalkeeper 17 | rotational 38, change of direction 32, vertical 18, deceleration 2 |
+| Tennis 15 | lateral 16, rotational 15 |
+| Field hockey goalkeeper 15 | lateral 31, rotational 27 |
+| XC runner 15 (beginner) | reactive 30 |
+| Beginner 13 | acceleration 24, rotational 24 |
+| Skier 16 off-season | deceleration 73, upper-body throw 54 |
+| Powerlifter 18 | upper-body throw 140, acceleration 48, vertical 44 |
+| Rower 18, swimmer 16, hockey D 17 | none |
+
+Software behaviour: the types follow the sport's quality weights (§13.5 power order) and the landing-first rule. Questions for
+the expert review (§13.12), not changed: the skier gets no lateral or vertical lower-body power in twelve off-season weeks
+(landing practice fills the slot below the performance stage, and the rest is throws); the powerlifter's power is mostly
+upper-body throws; the rower, swimmer and congested hockey defender get no fast work at all (after-practice sessions and the
+in-season maintenance path leave no power block). Whether each is right is a coaching call — the simulator only shows it.

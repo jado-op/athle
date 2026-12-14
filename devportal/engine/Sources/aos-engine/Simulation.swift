@@ -109,6 +109,10 @@ struct SimItem: Codable {
     var impact: Int
     var technique: Int
     var load: Double?        // synthetic working load (kg) the progression engine set, nil = bodyweight/time
+    /// Prescribed (`sets`) vs performed (part D.20): sets the synthetic athlete really did (0 when skipped, declined or
+    /// stopped early) and how many of them fell short of the target reps. A set is an exposure, never an adaptation.
+    var performedSets: Int = 0
+    var setsShortOfTarget: Int = 0
 }
 
 struct SimDayOut: Codable {
@@ -185,6 +189,11 @@ struct SimWeek: Codable {
     var development: [String: String] = [:]
     /// Qualities marked "development required" that got no exposure this week (a review question, not an instruction).
     var requiredWithoutExposure: [String] = []
+    /// The same accounting as it looked on the week's first morning (part D.19): the schedule, the games and events
+    /// announced by then, the deload plan and that morning's restrictions — nothing that happened later.
+    var developmentPlanned: [String: String] = [:]
+    /// Qualities whose status the week changed, "quality: planned → happened" (pain, illness, a cancelled practice, a late taper).
+    var developmentChanged: [String] = []
     /// Planned gym sessions the week placement removed, with their reasons.
     var removedSessions: [String] = []
     /// Phase 2.3 accounting. Supplemental conditioning by what it trains: aerobic base / tempo → aerobic,
@@ -197,6 +206,12 @@ struct SimWeek: Codable {
     var accessorySets: Int = 0
     /// Minutes of the available window left unused (durationTarget − built minutes), summed: a limit, not a goal.
     var unusedMinutes: Int = 0
+    /// Prescribed vs performed (D.20). The set counts above are performed sets; these keep the plan beside them.
+    var prescribedSets: Int = 0
+    var performedSets: Int = 0
+    var setsShortOfTarget: Int = 0
+    /// Performed sets of fast work by type (D.21, `PowerType`): acceleration, vertical, rotational…
+    var powerTypes: [String: Int] = [:]
 }
 
 struct SimResult: Codable {
@@ -910,6 +925,8 @@ final class Simulator {
             guard !missed, !stopped else { continue }
             // Synthetic response: every set reaches the target unless the scenario says the athlete struggled.
             let struggle = has("struggle", on: d)
+            dayOut.items[dayOut.items.count - 1].performedSets = item.dose.sets
+            if struggle, item.dose.kind == "reps" { dayOut.items[dayOut.items.count - 1].setsShortOfTarget = item.dose.sets }
             for set in 0..<item.dose.sets {
                 logged.append(LoggedSetSim(slug: item.itemSlug, setIndex: set,
                                            reps: item.dose.kind == "reps" ? max(1, (item.dose.reps ?? 8) - (struggle ? 2 : 0)) : nil,
@@ -985,7 +1002,7 @@ final class Simulator {
                 out[fault.day].items.append(SimItem(
                     slug: slug, name: info.name, block: "primaryStrength", dose: "3 × 8", sets: 3, restSec: 90, effort: nil,
                     rationale: "injected fault", quality: info.qualities.max { $0.value < $1.value }?.key ?? "", pattern: p.pattern, role: p.role, group: p.group,
-                    lower: p.isLower, upper: p.isUpper, fatigue: p.fatigue, impact: p.impact, technique: p.technique, load: nil))
+                    lower: p.isLower, upper: p.isUpper, fatigue: p.fatigue, impact: p.impact, technique: p.technique, load: nil, performedSets: 3))
                 if out[fault.day].sessionType == nil || out[fault.day].sessionType == SessionType.rest.rawValue {
                     out[fault.day].sessionType = SessionType.gymDevelopment.rawValue
                 }
@@ -1243,25 +1260,31 @@ final class Simulator {
                 if let intent = o.intent, intent != "none" { week.intents[intent, default: 0] += 1 }
                 if let target = o.durationTarget, let built = o.minutesEngine, o.sessionType != "rest" { week.unusedMinutes += max(0, target - built) }
                 for item in o.items {
+                    week.prescribedSets += item.sets
+                    week.performedSets += item.performedSets
+                    week.setsShortOfTarget += item.setsShortOfTarget
                     let strength = ["primary", "secondary"].contains(item.role)
-                    if strength && item.lower { week.lowerStrengthSets += item.sets }
+                    if strength && item.lower { week.lowerStrengthSets += item.performedSets }
                     if strength && item.upper && !item.lower {
                         if let info = catalogue.item(item.slug) {
                             switch WeekBalance.side(info.planProfile) {
-                            case .push: week.upperPushSets += item.sets
-                            case .pull: week.upperPullSets += item.sets
+                            case .push: week.upperPushSets += item.performedSets
+                            case .pull: week.upperPullSets += item.performedSets
                             case nil: break
                             }
                         }
                     }
-                    if item.role == "trunk" { week.trunkSets += item.sets }
-                    if item.role == "primary" { week.primarySets += item.sets }
-                    if item.block == "accessory" { week.accessorySets += item.sets }
-                    if item.block == "power" { week.powerSets += item.sets }
+                    if item.role == "trunk" { week.trunkSets += item.performedSets }
+                    if item.role == "primary" { week.primarySets += item.performedSets }
+                    if item.block == "accessory" { week.accessorySets += item.performedSets }
+                    if item.block == "power" { week.powerSets += item.performedSets }
                     if item.group.hasPrefix("sprint") { week.sprintItems += 1 }
-                    if item.group.hasPrefix("jump") { week.landings += item.sets * 5 }
+                    if item.group.hasPrefix("jump") { week.landings += item.performedSets * 5 }
                     if item.block == "mobility" || item.block == "cooldown" || item.block == "prep" { week.mobilityItems += 1 }
                     week.qualities[item.quality, default: 0] += 1
+                    if item.performedSets > 0, let info = catalogue.item(item.slug), let type = PowerType.of(info.planProfile) {
+                        week.powerTypes[type.rawValue, default: 0] += item.performedSets
+                    }
                 }
             }
             // Development accounting. A restriction counts when it covers most of the week (4+ of its days).
@@ -1285,10 +1308,44 @@ final class Simulator {
                 if status == .developmentRequired, (exposure[quality] ?? 0) == 0 { week.requiredWithoutExposure.append(quality.rawValue) }
             }
             week.requiredWithoutExposure.sort()
+            let planned = WeekDevelopment.statuses(plannedFacts(range))
+            for (quality, status) in planned {
+                week.developmentPlanned[quality.rawValue] = status.rawValue
+                if let happened = week.development[quality.rawValue], happened != status.rawValue {
+                    week.developmentChanged.append("\(quality.rawValue): \(status.rawValue) → \(happened)")
+                }
+            }
+            week.developmentChanged.sort()
             week.removedSessions = days.compactMap { o in o.removedSession.map { "\(o.weekday) \($0)" } }
             result.append(week)
         }
         return result
+    }
+
+    /// What the week's first morning knows (prospective accounting, D.19): an event counts once it has started or was
+    /// announced; practice is the schedule's word; restrictions are that morning's; a taper only for a key event already known.
+    private func plannedFacts(_ range: Range<Int>) -> WeekDevelopmentFacts {
+        let d0 = range.lowerBound
+        let known: (SimEvent) -> Bool = { $0.day <= d0 || ($0.announced ?? 999_999) <= d0 }
+        let knownHas: (String, Int) -> Bool = { kind, d in self.active(kind, on: d).contains(where: known) }
+        let lowerAreas: Set<String> = ["hip", "leg", "knee", "ankle"]
+        let first = out.first { $0.day == d0 }
+        let lowerPain = !(first.map { lowerAreas.isDisjoint(with: $0.painAreas) } ?? true)
+        let ill = knownHas("illness", d0) || knownHas("clearanceNeeded", d0) || (first?.painAreas.contains("head") ?? false)
+        let practiceDays = range.filter { d in
+            guard !knownHas("break", d), !knownHas("illness", d), !knownHas("practiceCancelled", d) else { return false }
+            if let e = self.active("extraPractice", on: d).first(where: known) { return practiceIntensity(e.intensity) != .light }
+            guard self.req.schedule.practiceDays.contains(weekday(d)) else { return false }
+            if knownHas("lightPractice", d) { return false }
+            return (practiceIntensity(self.req.schedule.practiceIntensity?["\(weekday(d))"]) ?? .normal) != .light
+        }.count
+        let keyInWeek = keyEvents(knownOn: d0).contains { $0 >= d0 && $0 < range.upperBound + 3 }
+        return WeekDevelopmentFacts(
+            phase: phase(d0), demands: sportInfo(d0) == nil ? nil : SportDemandsTable.demands(sport: sportInfo(d0), position: position(d0)),
+            practiceDays: practiceDays,
+            restricted: WeekDevelopment.restricted(lowerBodyPain: lowerPain, illnessOrHead: ill),
+            lighterWeek: (first?.deloadWeek ?? false) || range.contains { knownHas("examWeek", $0) } || keyInWeek
+                || (first?.reasons.contains(PlanReason.taper.rawValue) ?? false))
     }
 
     private func exerciseCounts() -> [String: Int] {

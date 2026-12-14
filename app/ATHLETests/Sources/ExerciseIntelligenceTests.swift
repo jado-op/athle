@@ -327,5 +327,22 @@ final class ExerciseIntelligenceTests: XCTestCase {
             }
         }
     }
-}
 
+    /// D.21: power is named by type, from the profile, and slow work has no power type.
+    func testPowerIsNamedByType() {
+        func p(_ group: String, _ quality: String? = nil, role: String = "power") -> ExerciseProfile {
+            ExerciseProfile(pattern: "jump", role: role, regions: ["lower"], fatigue: 2, impact: 2, technique: 1,
+                            legLoad: 1, group: group, quality: quality)
+        }
+        XCTAssertEqual(PowerType.of(p("sprint-accel", "acceleration")), .acceleration)
+        XCTAssertEqual(PowerType.of(p("sprint-maxv", "max-velocity")), .maxVelocity)
+        XCTAssertEqual(PowerType.of(p("jump-vertical", "speed-strength")), .vertical)
+        XCTAssertEqual(PowerType.of(p("jump-vertical", "reactive")), .reactive)
+        XCTAssertEqual(PowerType.of(p("jump-horizontal", "speed-strength")), .horizontal)
+        XCTAssertEqual(PowerType.of(p("throw-rotational", "speed-strength")), .rotational)
+        XCTAssertEqual(PowerType.of(p("throw-chest", "speed-strength")), .upperBodyThrow)
+        XCTAssertEqual(PowerType.of(p("landing", "deceleration")), .deceleration)
+        XCTAssertEqual(PowerType.of(p("shuttle", "repeated-sprint", role: "conditioning")), .repeatedEffort)
+        XCTAssertNil(PowerType.of(p("squat-bilateral", "max-strength", role: "primary")))
+    }
+}
