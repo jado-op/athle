@@ -666,7 +666,19 @@ private struct BuildState {
 
     mutating func afterPractice() {
         skillBlock(why: "One focused drill of your sport — a few clean reps, not more volume.")
-        if decision.primaryTargets.contains(.strength), decision.legBudget >= 2 {
+        // A strength day after practice (the week's heavy leg dose or its strength-after-practice day)
+        // carries a real lower-body main lift: the reason promises it, so the session delivers it.
+        let legStrengthDay = decision.reasons.contains(.strengthAfterPractice) || decision.reasons.contains(.weeklyHeavyLegs)
+        var lowerMain = false
+        // Never two heavy leg days back to back: legs need 48 h or more between heavy sessions.
+        let legsRested = (day.recent.daysSinceHeavyLower ?? 9) >= 2
+        if legStrengthDay, legsRested, decision.primaryTargets.contains(.strength), decision.legBudget >= 2 {
+            // The day's pattern first; when it has no main lift that fits (a beginner's hinge), the other one.
+            let why = "The week's main leg strength: a few heavy sets, low volume, because practice already used your legs."
+            lowerMain = pickGroup(.primaryStrength, lowerGroups(decision.lowerPattern), role: "primary", why: why)
+                || pickGroup(.primaryStrength, lowerGroups(decision.lowerPattern == "hinge" ? "squat" : "hinge"), role: "primary", why: why)
+        }
+        if !lowerMain, decision.primaryTargets.contains(.strength), decision.legBudget >= 2 {
             pickGroup(.secondaryStrength, ["single-leg-knee", "single-leg-hip", "hinge-hip-extension"],
                       why: "A little single-leg strength — low volume, because practice already used your legs.")
         }
@@ -954,6 +966,8 @@ private struct BuildState {
         while minutes(planned()) > target + 4, guardCount < 16 {
             guardCount += 1
             if let i = picks.lastIndex(where: { $0.block == .cooldown }), picks.filter({ $0.block == .cooldown }).count > 1 { picks.remove(at: i); continue }
+            // A core session is its trunk work: a long sport drill (a steady erg) goes before the session's own purpose does.
+            if decision.gymFocus == .core, let i = picks.firstIndex(where: { $0.block == .skill }) { picks.remove(at: i); continue }
             if picks.filter({ $0.block == .accessory }).count > 2, let i = trimmableAccessory { picks.remove(at: i); continue }
             if picks.filter({ $0.block == .power }).count > 1, let i = picks.lastIndex(where: { $0.block == .power }) { picks.remove(at: i); continue }
             if picks.filter({ $0.block == .prep }).count > 3, let i = picks.lastIndex(where: { $0.block == .prep }) { picks.remove(at: i); continue }
@@ -979,6 +993,18 @@ private struct BuildState {
     mutating func grow() {
         let target = decision.durationTarget
         func short(_ margin: Int) -> Bool { minutes(planned()) < target - margin }
+        // Only a developing session adds volume (Phase 2.3). Keeping strength covers its main patterns
+        // at the kept dose — no extra sets, no accessories; a lighter day or a comeback ends when its
+        // work is done. At most a couple of minutes of easy range, never filler.
+        // A decision from before intents existed reads as develop (unchanged behaviour).
+        let intent = decision.intent ?? .develop
+        let developing = intent == .develop
+        let maintaining = intent == .maintain
+        let endsWhenDone = !developing && !(maintaining && decision.sessionType == .gymDevelopment && decision.gymFocus == nil)
+        if endsWhenDone, [.gymDevelopment, .afterPractice].contains(decision.sessionType) {
+            if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
+            return
+        }
         switch decision.sessionType {
         case .gymDevelopment where decision.gymFocus.map { !day.setsFull.isDisjoint(with: $0.regions) } ?? false:
             // A focus at the week's set ceiling: shorter is the point — only a little easy range to finish.
@@ -988,23 +1014,28 @@ private struct BuildState {
             // more accessory of the same focus — never another body part.
             if short(8) { extraSets[.primaryStrength] = 1 }
             if short(8) { extraSets[.secondaryStrength] = 1 }
-            if short(8), let focus = decision.gymFocus {
-                for groups in GymSlots.accessories(focus) where short(8) {
-                    pickAccessory(groups, avoid: day.gym?.lastAccessories ?? [], why: accessoryWhy(groups.first ?? ""))
+            // One more accessory of the same focus at most — never a loop of them, and none for core
+            // on its own (core rides along in every session; a second hour of it is padding).
+            if short(8), let focus = decision.gymFocus, focus != .core {
+                for groups in GymSlots.accessories(focus) {
+                    if pickAccessory(groups, avoid: day.gym?.lastAccessories ?? [], why: accessoryWhy(groups.first ?? "")) { break }
                 }
             }
             if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
         case .gymDevelopment where !day.setsFull.isEmpty:
             if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
         case .gymDevelopment:
-            // More good sets of the main work first, then more exercises.
-            if short(8) { extraSets[.primaryStrength] = 1 }
-            if short(8) { extraSets[.secondaryStrength] = 1 }
+            // More good sets of the main work first, then more exercises. Keeping strength: the patterns,
+            // not the volume (in season ≤ 2 sets per main lift — intensity kept, volume cut).
+            if developing, short(8) { extraSets[.primaryStrength] = 1 }
+            if developing, short(8) { extraSets[.secondaryStrength] = 1 }
             if short(10), !decision.avoids(.highVolumeLowerBody), decision.legBudget >= 2,
                !picks.contains(where: { $0.block == .secondaryStrength && $0.item.planProfile.isLower }) {
                 pickGroup(.secondaryStrength, ["single-leg-knee", "single-leg-hip", "single-leg-lateral"], why: "One leg at a time — how you actually run, cut and land.")
             }
-            if short(8) { pickGroup(.accessory, ["carry", "hamstring-eccentric", "shoulder-health", "calf-ankle"], why: "Extra resilience work while there's time.") }
+            if developing, short(8) { pickGroup(.accessory, ["carry", "hamstring-eccentric", "shoulder-health", "calf-ankle"], why: "Extra resilience work while there's time.") }
+            if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
+        case .afterPractice where !day.setsFull.isEmpty:
             if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
         case .afterPractice:
             if short(6) { pickGroup(.accessory, ["shoulder-health", "grip", "neck"], why: "Small shoulder work that keeps throwing, tackling and falling safe.") }

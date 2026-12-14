@@ -1256,7 +1256,8 @@ public struct LiveSessionView: View {
         if let target = ProgressionEngine.next(last: lastSets, dose: current.dose, sessionRPE: lastSession.sessionRPE,
                                                isYouth: age < 18, stepKg: unit.stepKg, deload: deload,
                                                previous: beforeSets, previousRPE: before?.sessionRPE, painInArea: painInArea,
-                                               shortSleep: shortSleep) {
+                                               shortSleep: shortSleep,
+                                               maintain: planned?.decision?.intent == .maintain) {
             if let value = target.reps { reps = value }
             if let value = target.weightKg { weightKg = value }
             if let value = target.seconds { seconds = value }

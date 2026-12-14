@@ -2948,6 +2948,7 @@
 "Keep what matters; mute the rest." = "大切なものは残し、ほかはミュートする。";
 "Keep what works" = "うまくいっていることを続ける";
 "Keep your bedroom dark and" = "寝室は暗く、そして";
+"Keeping strength this phase: same weight, clean reps." = "この時期は筋力をキープ:同じ重さで、きれいな反復を。";
 "Keeps hips, spine and ankles moving freely." = "股関節、背骨、足首を自由に動かし続けます。";
 "Keeps the hips moving after a hard day." = "きつい日のあとも、股関節を動かし続けます。";
 "Keeps your hips moving freely." = "股関節を自由に動かし続けます。";
@@ -5738,6 +5739,7 @@
 "The water bottle at practice can't fix what the hours before it didn't do." = "練習中の水筒は、その前の数時間にやらなかったことを補えません。";
 "The weather" = "天気";
 "The week ahead" = "これからの1週間";
+"The week's main leg strength: a few heavy sets, low volume, because practice already used your legs." = "今週のメインの脚の筋力:重めのセットを少しだけ、量は少なめ。練習ですでに脚を使っているから。";
 "The workout you undo at night" = "夜に打ち消してしまうワークアウト";
 "Their sport already gives them huge aerobic work." = "彼らの競技は、すでに大量の有酸素運動を与えてくれる。";
 "Their timed sprint dropped from 16.2 to 15.5 seconds, and free throws and three-pointers each went up about 9 %. They also said they felt more alert and less tired. It was a small study of 11 players, so treat it as a strong hint, not a promise." = "彼らのタイム計測スプリントは16.2秒から15.5秒に縮まり、フリースローとスリーポイントはそれぞれ約9 %向上しました。また、より覚醒して、疲れにくく感じたと答えました。11人の選手による小さな研究なので、約束ではなく、強い手がかりとして受け止めてください。";
@@ -7136,6 +7138,7 @@
 "academyTwin." = "academyTwin.";
 "act test" = "ACTテスト";
 "add game" = "試合を追加";
+"addressed through sport" = "競技でカバー済み";
 "aerobic fitness" = "有酸素の体力";
 "after a mistake." = "ミスのあと。";
 "after a soccer match, soreness and muscle damage were still not fully back to normal" = "サッカーの試合のあと、筋肉痛と筋損傷はまだ完全には元に戻っていなかった";
@@ -7218,6 +7221,7 @@
 "deep in the lower back" = "腰の奥";
 "deep side of the hip" = "股関節の深い側面";
 "deep stomach muscle" = "深層の腹筋";
+"development required" = "伸ばす必要あり";
 "different joints" = "異なる関節";
 "digital twin" = "デジタルツイン";
 "doctor or sports dietitian" = "医師またはスポーツ栄養士";
@@ -7315,6 +7319,7 @@
 "inner thigh above the knee" = "膝上の内もも";
 "inside of the forearm" = "前腕の内側";
 "instead of" = "の代わりに";
+"insufficient information" = "情報不足";
 "it's a long school day" = "学校の長い一日だから";
 "its usual exercises with one set fewer, nothing all-out" = "普段の種目を1セット減らして、全力は出さない";
 "jumping and other high-impact work" = "ジャンプなどの衝撃の大きいトレーニング";
@@ -7347,6 +7352,7 @@
 "lower than your usual" = "普段より低い";
 "lower-body strength" = "下半身の筋力";
 "made for rig model %@, this app has %@" = "リグモデル%@用に作られていますが、このアプリは%@です";
+"maintenance appropriate" = "維持で十分";
 "match" = "試合";
 "matches" = "試合";
 "max effort" = "最大の努力";
@@ -7465,6 +7471,7 @@
 "repeated-effort fitness" = "繰り返し運動の体力";
 "replay it" = "もう一度再生";
 "rest first" = "まず休む";
+"restricted by recovery or safety" = "回復または安全のため制限中";
 "ribs at the side" = "脇のあばら";
 "rice white cooked" = "ご飯（白米、炊いたもの）";
 "ride" = "ライド";
@@ -7527,6 +7534,7 @@
 "swim" = "水泳";
 "swim practice" = "水泳の練習";
 "talk to coach" = "コーチに話す";
+"temporarily deprioritized" = "一時的に後回し";
 "that's the time you said you have today" = "今日使えると言った時間です";
 "the injury risk for teenage athletes who slept under 8 hours, compared with 8 or more" = "8時間未満しか眠らない10代選手のケガのリスク（8時間以上眠る選手との比較）";
 "the odds of too little sleep for children and teens using a device at bedtime" = "就寝時に機器を使う子どもと10代の、睡眠不足になる確率";

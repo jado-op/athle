@@ -7629,5 +7629,13 @@
  "You asked for it": "あなたのリクエスト",
  "Your %@ is today's training. Nothing to add today.": "今日は%@がトレーニングです。追加するものはありません。",
  "%@ in two days: stop each set with 3 reps left.": "%@まであと2日：各セットは3回余力を残して終える。",
- "Short legs, two days out": "2日前：脚は短めに"
+ "Short legs, two days out": "2日前：脚は短めに",
+ "Keeping strength this phase: same weight, clean reps.": "この時期は筋力をキープ:同じ重さで、きれいな反復を。",
+ "The week's main leg strength: a few heavy sets, low volume, because practice already used your legs.": "今週のメインの脚の筋力:重めのセットを少しだけ、量は少なめ。練習ですでに脚を使っているから。",
+ "addressed through sport": "競技でカバー済み",
+ "development required": "伸ばす必要あり",
+ "insufficient information": "情報不足",
+ "maintenance appropriate": "維持で十分",
+ "restricted by recovery or safety": "回復または安全のため制限中",
+ "temporarily deprioritized": "一時的に後回し"
 }

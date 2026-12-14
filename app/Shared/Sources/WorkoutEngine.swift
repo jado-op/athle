@@ -290,6 +290,10 @@ public struct RecentLoad: Sendable, Equatable, Codable {
     public func exposure(_ capacity: Capacity) -> Int { week.reduce(0) { $0 + ($1.capacities.contains(capacity) ? 1 : 0) } }
     public var conditioningMinutes: Int { week.reduce(0) { $0 + $1.conditioningMinutes } }
     public var practiceDays: Int { week.filter { $0.practice != nil }.count }
+    /// Practices that can be expected to give the sport's conditioning: a practice known to be light
+    /// (a walkthrough, a technique session — from the schedule or the athlete's own word) doesn't count.
+    /// Unknown practice content stays the sport's expectation; nothing here is a measured minute.
+    public var conditioningPracticeDays: Int { week.filter { $0.practice != nil && $0.practice != .light }.count }
     public var gymSessions: Int { week.filter { $0.sessionType == .gymDevelopment }.count }
     public var daysSinceHeavyLower: Int? { week.filter(\.heavyLower).map(\.daysAgo).min() }
     /// The most recent main lower / upper pattern.
@@ -481,6 +485,10 @@ public struct SessionDecision: Sendable, Equatable, Codable {
     public var gymFocus: GymFocus? = nil
     /// Why that focus, in one sentence ("Legs today: upper body yesterday …").
     public var gymNote: String? = nil
+    /// Why the session exists (Phase 2.3): develop, maintain, reduced, returning, none. nil: decided before intents existed.
+    public var intent: TrainingIntent? = nil
+    /// The session's one main objective; the builder stops when it is met.
+    public var purpose: SessionPurpose? = nil
 
     public func avoids(_ avoid: AvoidToday) -> Bool { avoidToday.contains(avoid) }
 }
@@ -879,6 +887,7 @@ public enum SessionPlanner {
         }
 
         primary = Array(primary.prefix(3))
+        let intent = WeekDevelopment.intent(type: type, reasons: reasons, day: day)
         return SessionDecision(
             sessionType: type, mobilityPurpose: type == .mobility ? (purpose ?? .targeted) : nil,
             durationTarget: duration, primaryTargets: primary,
@@ -889,14 +898,25 @@ public enum SessionPlanner {
             upperPattern: [.gymDevelopment, .afterPractice, .primer, .travel].contains(type) ? upper : nil,
             stage: day.stage,
             gymFocus: gym?.focus,
-            gymNote: gymNote
+            gymNote: gymNote,
+            intent: intent,
+            purpose: WeekDevelopment.purpose(type: type, intent: intent, primary: primary, focus: gym?.focus, conditioning: conditioning)
         )
     }
 
     /// Conditioning minutes still to program this week.
     static func conditioningRemaining(_ day: TrainingDay) -> Int {
-        let practiceDays = day.recent.practiceDays + (day.practice != nil ? 1 : 0)
+        // Practices that give the sport's conditioning: a confirmed light one (walkthrough, technique) doesn't.
+        let practiceDays = day.recent.conditioningPracticeDays + (day.practice.map { $0 != .light } == true ? 1 : 0)
         var target = day.demands.conditioningMinutes(practiceDays: practiceDays, phase: day.phase)
+        // Development accounting, used ahead (Phase 2.3): when aerobic fitness is a development priority
+        // (off- or pre-season, it matters for the sport) and one or two practices a week don't cover it,
+        // the week aims for the sport's own weekly minutes without practice — the table's number, not a new
+        // one. A practice discount stays where the sport covers it (`addressedThroughSport` is 0 already).
+        let facts = WeekDevelopmentFacts(day: day)
+        if WeekDevelopment.status(.aerobic, facts) == .developmentRequired, practiceDays < 3 {
+            target = max(target, day.demands.weeklyMinutesWithoutPractice)
+        }
         // A conditioning goal adds programmed work — unless the sport is itself the conditioning.
         if day.demands.weeklyMinutesWithoutPractice > 0, day.goals.contains(where: { $0 == .aerobic || $0 == .repeatedEffort }) {
             target += 20

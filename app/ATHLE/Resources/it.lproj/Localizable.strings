@@ -2948,6 +2948,7 @@
 "Keep what matters; mute the rest." = "Tieni ciò che conta; silenzia il resto.";
 "Keep what works" = "Tieni ciò che funziona";
 "Keep your bedroom dark and" = "Tieni la camera buia e";
+"Keeping strength this phase: same weight, clean reps." = "Mantenere la forza in questa fase: stesso peso, ripetizioni pulite.";
 "Keeps hips, spine and ankles moving freely." = "Mantiene libere di muoversi anche, colonna e caviglie.";
 "Keeps the hips moving after a hard day." = "Mantiene le anche in movimento dopo una giornata dura.";
 "Keeps your hips moving freely." = "Mantiene le tue anche libere di muoversi.";
@@ -5738,6 +5739,7 @@
 "The water bottle at practice can't fix what the hours before it didn't do." = "La borraccia all'allenamento non può sistemare ciò che le ore prima non hanno fatto.";
 "The weather" = "Il meteo";
 "The week ahead" = "La settimana che viene";
+"The week's main leg strength: a few heavy sets, low volume, because practice already used your legs." = "La forza principale per le gambe della settimana: poche serie pesanti, poco volume, perché l’allenamento ha già usato le tue gambe.";
 "The workout you undo at night" = "Il workout che annulli la sera";
 "Their sport already gives them huge aerobic work." = "Il loro sport dà già un enorme lavoro aerobico.";
 "Their timed sprint dropped from 16.2 to 15.5 seconds, and free throws and three-pointers each went up about 9 %. They also said they felt more alert and less tired. It was a small study of 11 players, so treat it as a strong hint, not a promise." = "Il loro sprint cronometrato è sceso da 16,2 a 15,5 secondi, e tiri liberi e da tre punti sono saliti ciascuno di circa il 9 %. Hanno anche detto di sentirsi più svegli e meno stanchi. Era un piccolo studio su 11 giocatori, quindi consideralo un forte indizio, non una promessa.";
@@ -7136,6 +7138,7 @@
 "academyTwin." = "academyTwin.";
 "act test" = "act test";
 "add game" = "aggiungi partita";
+"addressed through sport" = "coperto dallo sport";
 "aerobic fitness" = "forma aerobica";
 "after a mistake." = "dopo un errore.";
 "after a soccer match, soreness and muscle damage were still not fully back to normal" = "dopo una partita di calcio, indolenzimento e danno muscolare non erano ancora del tutto tornati alla normalità";
@@ -7218,6 +7221,7 @@
 "deep in the lower back" = "in profondità nella zona lombare";
 "deep side of the hip" = "lato profondo dell'anca";
 "deep stomach muscle" = "muscolo profondo dello stomaco";
+"development required" = "sviluppo necessario";
 "different joints" = "articolazioni diverse";
 "digital twin" = "Twin digitale";
 "doctor or sports dietitian" = "medico o dietista sportivo";
@@ -7315,6 +7319,7 @@
 "inner thigh above the knee" = "interno coscia sopra il ginocchio";
 "inside of the forearm" = "parte interna dell'avambraccio";
 "instead of" = "invece di";
+"insufficient information" = "informazioni insufficienti";
 "it's a long school day" = "è una lunga giornata di scuola";
 "its usual exercises with one set fewer, nothing all-out" = "i suoi esercizi abituali con una serie in meno, niente a tutta";
 "jumping and other high-impact work" = "salti e altro lavoro ad alto impatto";
@@ -7347,6 +7352,7 @@
 "lower than your usual" = "più basso del tuo solito";
 "lower-body strength" = "forza della parte inferiore";
 "made for rig model %@, this app has %@" = "creato per il modello di rig %@, questa app ha %@";
+"maintenance appropriate" = "mantenimento adeguato";
 "match" = "partita";
 "matches" = "partite";
 "max effort" = "impegno massimo";
@@ -7465,6 +7471,7 @@
 "repeated-effort fitness" = "forma per sforzi ripetuti";
 "replay it" = "rivivila";
 "rest first" = "prima il riposo";
+"restricted by recovery or safety" = "limitato da recupero o sicurezza";
 "ribs at the side" = "costole sul fianco";
 "rice white cooked" = "rice white cooked";
 "ride" = "pedalato";
@@ -7527,6 +7534,7 @@
 "swim" = "nuotato";
 "swim practice" = "allenamento di nuoto";
 "talk to coach" = "parla con l'allenatore";
+"temporarily deprioritized" = "temporaneamente in secondo piano";
 "that's the time you said you have today" = "è il tempo che hai detto di avere oggi";
 "the injury risk for teenage athletes who slept under 8 hours, compared with 8 or more" = "il rischio di infortunio per gli atleti adolescenti che dormivano meno di 8 ore, rispetto a 8 o più";
 "the odds of too little sleep for children and teens using a device at bedtime" = "le probabilità di dormire troppo poco per bambini e adolescenti che usano un dispositivo a letto";

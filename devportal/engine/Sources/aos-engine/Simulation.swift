@@ -148,6 +148,9 @@ struct SimDayOut: Codable {
     var progression: [String]
     /// A planned gym session the week placement took out, and why (e.g. NO_DAY_OFF_LEFT).
     var removedSession: String? = nil
+    /// Why the session exists (`TrainingIntent`) and its one objective (`SessionPurpose`), Phase 2.3.
+    var intent: String? = nil
+    var purpose: String? = nil
 }
 
 struct SimFinding: Codable {
@@ -182,6 +185,16 @@ struct SimWeek: Codable {
     var requiredWithoutExposure: [String] = []
     /// Planned gym sessions the week placement removed, with their reasons.
     var removedSessions: [String] = []
+    /// Phase 2.3 accounting. Supplemental conditioning by what it trains: aerobic base / tempo → aerobic,
+    /// repeated sprints / anaerobic → repeated effort, aerobic power → both, recovery → neither.
+    var aerobicMinutes: Int = 0
+    var repeatedEffortMinutes: Int = 0
+    /// Sessions by intent (develop / maintain / reduced / returning), sets by role.
+    var intents: [String: Int] = [:]
+    var primarySets: Int = 0
+    var accessorySets: Int = 0
+    /// Minutes of the available window left unused (durationTarget − built minutes), summed: a limit, not a goal.
+    var unusedMinutes: Int = 0
 }
 
 struct SimResult: Codable {
@@ -782,6 +795,8 @@ final class Simulator {
         dayOut.sessionType = decision.sessionType.rawValue
         dayOut.mobilityPurpose = decision.mobilityPurpose.map { "\($0)" }
         dayOut.durationTarget = decision.durationTarget
+        dayOut.intent = decision.intent?.rawValue
+        dayOut.purpose = decision.purpose?.rawValue
         dayOut.legBudget = decision.legBudget
         dayOut.avoid = decision.avoidToday.map(\.rawValue)
         dayOut.gymFocus = decision.gymFocus?.rawValue
@@ -819,7 +834,8 @@ final class Simulator {
                 if !state.last.isEmpty, let target = ProgressionEngine.next(
                     last: state.last, dose: item.dose, sessionRPE: state.lastRPE, isYouth: day.age < 18,
                     stepKg: p.isLower ? 5 : 2.5, deload: deload, previous: state.previous, previousRPE: state.previousRPE,
-                    painInArea: !day.painAreas.isEmpty, shortSleep: nightHours(d) < 6.5) {
+                    painInArea: !day.painAreas.isEmpty, shortSleep: nightHours(d) < 6.5,
+                    maintain: (session.decision ?? decision).intent == .maintain) {
                     if let w = target.weightKg { state.weight = w }
                     progressionNotes.append("\(info.name): \(target.state.rawValue) — \(target.note)")
                 }
@@ -1150,7 +1166,19 @@ final class Simulator {
                 week.sessions[o.sessionType ?? "-", default: 0] += 1
                 week.minutes += o.minutesEngine ?? 0
                 if o.items.contains(where: { $0.lower && $0.fatigue >= 4 && ["primary", "secondary"].contains($0.role) }) { week.heavyLowerSessions += 1 }
-                if o.items.contains(where: { $0.block == "conditioning" }) { week.supplementalConditioningMinutes += o.conditioningMinutes }
+                if o.items.contains(where: { $0.block == "conditioning" }) {
+                    week.supplementalConditioningMinutes += o.conditioningMinutes
+                    switch o.conditioning.flatMap(ConditioningType.init(rawValue:)) {
+                    case .aerobicBase?, .tempo?: week.aerobicMinutes += o.conditioningMinutes
+                    case .repeatedSprint?, .anaerobic?: week.repeatedEffortMinutes += o.conditioningMinutes
+                    case .aerobicPower?:
+                        week.aerobicMinutes += o.conditioningMinutes
+                        week.repeatedEffortMinutes += o.conditioningMinutes
+                    default: break
+                    }
+                }
+                if let intent = o.intent, intent != "none" { week.intents[intent, default: 0] += 1 }
+                if let target = o.durationTarget, let built = o.minutesEngine, o.sessionType != "rest" { week.unusedMinutes += max(0, target - built) }
                 for item in o.items {
                     let strength = ["primary", "secondary"].contains(item.role)
                     if strength && item.lower { week.lowerStrengthSets += item.sets }
@@ -1164,6 +1192,8 @@ final class Simulator {
                         }
                     }
                     if item.role == "trunk" { week.trunkSets += item.sets }
+                    if item.role == "primary" { week.primarySets += item.sets }
+                    if item.block == "accessory" { week.accessorySets += item.sets }
                     if item.block == "power" { week.powerSets += item.sets }
                     if item.group.hasPrefix("sprint") { week.sprintItems += 1 }
                     if item.group.hasPrefix("jump") { week.landings += item.sets * 5 }
@@ -1178,14 +1208,15 @@ final class Simulator {
                 || (out.first { $0.day == d }?.painAreas.contains("head") ?? false) }.count
             let facts = WeekDevelopmentFacts(
                 phase: phase(range.lowerBound), demands: sportInfo(range.lowerBound) == nil ? nil : demands,
-                practiceDays: week.practices,
+                // Practices that give the sport's conditioning: a light one (walkthrough, technique) doesn't.
+                practiceDays: range.filter { practice($0).map { $0 != .light } ?? false }.count,
                 restricted: WeekDevelopment.restricted(lowerBodyPain: lowerPainDays >= 4, illnessOrHead: illDays >= 4),
                 lighterWeek: (days.first?.deloadWeek ?? false) || range.contains { has("examWeek", on: $0) }
                     || days.contains { $0.reasons.contains(PlanReason.taper.rawValue) })
             let exposure: [DevelopmentQuality: Int] = [
                 .strength: week.lowerStrengthSets + week.upperPushSets + week.upperPullSets, .power: week.powerSets + week.landings,
-                .speed: week.sprintItems, .aerobic: week.supplementalConditioningMinutes,
-                .repeatedEffort: week.supplementalConditioningMinutes, .mobility: week.mobilityItems, .movementControl: week.trunkSets]
+                .speed: week.sprintItems, .aerobic: week.aerobicMinutes,
+                .repeatedEffort: week.repeatedEffortMinutes, .mobility: week.mobilityItems, .movementControl: week.trunkSets]
             for (quality, status) in WeekDevelopment.statuses(facts) {
                 week.development[quality.rawValue] = status.rawValue
                 if status == .developmentRequired, (exposure[quality] ?? 0) == 0 { week.requiredWithoutExposure.append(quality.rawValue) }

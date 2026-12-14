@@ -7629,5 +7629,13 @@
  "You asked for it": "Tu l'as demandé",
  "Your %@ is today's training. Nothing to add today.": "Ton %@ est l'entraînement du jour. Rien à ajouter aujourd'hui.",
  "%@ in two days: stop each set with 3 reps left.": "%@ dans deux jours : arrête chaque série avec 3 répétitions en réserve.",
- "Short legs, two days out": "Jambes courtes, à deux jours"
+ "Short legs, two days out": "Jambes courtes, à deux jours",
+ "Keeping strength this phase: same weight, clean reps.": "Garder la force pendant cette phase : même charge, répétitions propres.",
+ "The week's main leg strength: a few heavy sets, low volume, because practice already used your legs.": "La force principale des jambes de la semaine : quelques séries lourdes, peu de volume, car l’entraînement a déjà sollicité tes jambes.",
+ "addressed through sport": "couvert par le sport",
+ "development required": "développement nécessaire",
+ "insufficient information": "informations insuffisantes",
+ "maintenance appropriate": "maintien adapté",
+ "restricted by recovery or safety": "limité par la récupération ou la sécurité",
+ "temporarily deprioritized": "temporairement mis de côté"
 }

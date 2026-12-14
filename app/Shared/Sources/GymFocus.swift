@@ -360,6 +360,12 @@ public enum GymAdvisor {
         } else if day.readiness < .normal {
             length = .quick
         }
+        // A focus with nothing left to build this week isn't stretched to fill the hour (Phase 2.3:
+        // the window is a limit, not a goal): its regions at the week's set ceiling, or core only
+        // because both halves are held or full — the session does its job and ends.
+        let regionsDone = !focus.regions.isEmpty && focus.regions.allSatisfy { full.contains($0) }
+        let fallbackCore = focus == .core && (notToday[.upper] != nil || full.contains(.upper)) && (notToday[.lower] != nil || full.contains(.lower))
+        if regionsDone || fallbackCore { length = .quick }
 
         return GymAdvice(focus: focus, length: length,
                          reason: reason(focus, history: history, notToday: notToday, sleepNote: sleepNote, day: day, full: full),

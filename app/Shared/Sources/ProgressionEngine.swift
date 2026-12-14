@@ -36,7 +36,8 @@ public struct ProgressionTarget: Sendable, Equatable {
 public enum ProgressionEngine {
     public static func next(
         last sets: [LoggedSet], dose: Dose, sessionRPE: Int?, isYouth: Bool, stepKg: Double, deload: Bool = false,
-        previous: [LoggedSet]? = nil, previousRPE: Int? = nil, painInArea: Bool = false, shortSleep: Bool = false
+        previous: [LoggedSet]? = nil, previousRPE: Int? = nil, painInArea: Bool = false, shortSleep: Bool = false,
+        maintain: Bool = false
     ) -> ProgressionTarget? {
         guard !sets.isEmpty else { return nil }
         func steady(_ sets: [LoggedSet], _ rpe: Int?) -> Bool {
@@ -62,6 +63,11 @@ public enum ProgressionEngine {
             && (sets.last?.reps ?? 0) >= target0 + 2 && (sets.last?.weightKg ?? 0) > 0
         // Short sleep this week: hold, don't add (Part 2, A27).
         let mayStep = !painInArea && !shortSleep
+        // Keeping strength (in season, an experienced athlete; Phase 2.3): the weight holds and the
+        // reps stay clean — no routine step up, no extra reps or seconds. A weight that is clearly
+        // light still steps up: maintenance keeps the intensity (Rønnestad 2011, Bosquet 2007).
+        let mayBuild = mayStep && !maintain
+        let keeping = "Keeping strength this phase: same weight, clean reps."
         // Why it doesn't step up: pain first, then not enough steady sessions.
         func holding(_ reps: Int?, _ kg: Double?, _ secs: Int?, _ same: String) -> ProgressionTarget {
             if painInArea {
@@ -88,7 +94,7 @@ public enum ProgressionEngine {
                     return ProgressionTarget(reps: target, weightKg: rounded(weight * 0.9, step: stepKg), seconds: nil,
                                              note: "Deload week: a bit lighter on purpose.", state: .deload)
                 }
-                if twoSteady && mayStep {
+                if twoSteady && mayBuild {
                     return ProgressionTarget(reps: target, weightKg: weight + stepKg, seconds: nil,
                                              note: "Two steady sessions in a row: one step heavier.", state: .progress)
                 }
@@ -96,12 +102,15 @@ public enum ProgressionEngine {
                     return ProgressionTarget(reps: target, weightKg: weight + stepKg, seconds: nil,
                                              note: "Two reps past the target last time: one step heavier.", state: .progress)
                 }
+                if maintain, mayStep, steadyNow {
+                    return ProgressionTarget(reps: target, weightKg: weight, seconds: nil, note: keeping, state: .hold)
+                }
                 return holding(target, weight, nil, tr("Same weight: aim for \(target) on every set."))
             }
             let best = sets.compactMap(\.reps).min() ?? target
             if deload { return ProgressionTarget(reps: max(1, best - 2), weightKg: nil, seconds: nil, note: "Deload week: a few reps fewer.", state: .deload) }
             let cap = isYouth ? 15 : 20
-            if twoSteady && mayStep && best < cap {
+            if twoSteady && mayBuild && best < cap {
                 return ProgressionTarget(reps: best + 1, weightKg: nil, seconds: nil, note: "Two steady sessions: one more rep.", state: .progress)
             }
             return holding(max(best, target), nil, nil, "Match last time with clean reps.")
@@ -109,7 +118,7 @@ public enum ProgressionEngine {
             let target = dose.seconds ?? 30
             let shortest = sets.compactMap(\.seconds).min() ?? target
             if deload { return ProgressionTarget(reps: nil, weightKg: nil, seconds: max(10, shortest - 10), note: "Deload week: a bit shorter.", state: .deload) }
-            if twoSteady && mayStep && shortest < 90 {
+            if twoSteady && mayBuild && shortest < 90 {
                 return ProgressionTarget(reps: nil, weightKg: nil, seconds: shortest + 5, note: "Two steady sessions: five seconds longer.", state: .progress)
             }
             return holding(nil, nil, max(shortest, 10), "Hold as long as last time.")

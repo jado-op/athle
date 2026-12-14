@@ -95,3 +95,89 @@ public enum WeekDevelopment {
         return lowerBodyPain ? [.strength, .power, .speed] : []
     }
 }
+
+// MARK: - Session intent and purpose (Phase 2.3)
+//
+// The accounting above says what the week owes each quality; a session's intent and purpose say what
+// one session is for, so the builder knows when it's done. Decided once, in `SessionPlanner.decide`
+// (one brain), and read by the builder (no filling the time with extras), the live workout's
+// progression (maintenance keeps the weight) and the simulation. Never shown as a score.
+
+/// Why a session exists, in development terms.
+public enum TrainingIntent: String, Sendable, Codable, CaseIterable {
+    /// The athlete has room to build a quality over the coming weeks.
+    case develop
+    /// Keep what's there while sport and competition take the space (in season, around games).
+    case maintain
+    /// Circumstances call for less today: a taper, a below-normal day, the twin easing, the athlete's own lighter ask.
+    case reduced
+    /// Coming back step by step: after pain, illness or a long gap. Every existing clearance rule still decides.
+    case returning
+    /// No training purpose: rest, recovery movement, preparation.
+    case none
+}
+
+/// The session's one main objective. It may serve others too, but this one decides what is picked,
+/// in which order, how much — and what is left out.
+public enum SessionPurpose: String, Sendable, Codable, CaseIterable {
+    case developStrength, maintainStrength, developPower, movementControl
+    case aerobicDevelopment, repeatedEffort, prepare, recoveryMovement, none
+}
+
+public extension WeekDevelopmentFacts {
+    /// The facts as the planner knows them on one day: the last 7 days' practice, today's restrictions.
+    /// (The simulation builds the same facts for a whole calendar week from its own record.)
+    init(day: TrainingDay) {
+        let lowerPain = day.painAreas.contains { PainFilter.isLowerBody($0) }
+        let ill = (day.illnessReturnDay.map { $0 <= 2 } ?? false) || day.painAreas.contains(.head)
+        self.init(phase: day.phase, demands: day.demands,
+                  practiceDays: day.recent.conditioningPracticeDays + (day.practice.map { $0 != .light } == true ? 1 : 0),
+                  restricted: WeekDevelopment.restricted(lowerBodyPain: lowerPain, illnessOrHead: ill),
+                  lighterWeek: day.tapering || day.examOrLongDay)
+    }
+}
+
+public extension WeekDevelopment {
+    /// The session's intent, from what the planner already decided. Safety and recovery reasons win.
+    static func intent(type: SessionType, reasons: [PlanReason], day: TrainingDay) -> TrainingIntent {
+        switch type {
+        case .rest, .mobility, .recovery, .primer: return .none
+        default: break
+        }
+        if reasons.contains(where: { [.painReturn, .firstSessionsBack, .returnAfterIllness].contains($0) }) { return .returning }
+        if day.readiness < .normal || reasons.contains(where: {
+            [.taper, .twinShortSleep, .twinFlatDays, .twinLoadSpike, .choseGymMadeLighter, .examOrLongDay, .choseLight].contains($0)
+        }) { return .reduced }
+        // A beginner has nothing built yet to keep: low-dose development continues in season
+        // (AAP 2020; Lesinski 2016 — youth gain strength from low volumes). Experienced athletes keep
+        // what they built while the season takes the space (Rønnestad 2011, Cuthbert 2021 — adult data).
+        let seasonal = day.phase == .inSeason || day.phase == .postSeason
+        if day.experience != .beginner,
+           seasonal || reasons.contains(where: { [.weeklyHeavyLegs, .legsShortBeforeGame, .askedAfterPractice].contains($0) }) {
+            return .maintain
+        }
+        if type == .travel { return .maintain }
+        return .develop
+    }
+
+    /// The session's main objective.
+    static func purpose(type: SessionType, intent: TrainingIntent, primary: [Capacity], focus: GymFocus?,
+                        conditioning: ConditioningType?) -> SessionPurpose {
+        switch type {
+        case .rest: return .none
+        case .mobility, .recovery: return .recoveryMovement
+        case .primer: return .prepare
+        case .conditioning:
+            switch conditioning {
+            case .repeatedSprint?, .anaerobic?: return .repeatedEffort
+            default: return .aerobicDevelopment
+            }
+        default: break
+        }
+        if focus == .core { return .movementControl }
+        let strength = primary.contains(.strength) || primary.contains(.upperStrength)
+        if !strength, primary.contains(where: { [.power, .acceleration, .speed].contains($0) }) { return .developPower }
+        if !strength, primary.contains(where: { [.trunk, .balance, .coordination, .resilience].contains($0) }) { return .movementControl }
+        return intent == .maintain ? .maintainStrength : .developStrength
+    }
+}
