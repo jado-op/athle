@@ -32,6 +32,8 @@ public enum ContentL10n {
         let t = value.trimmingCharacters(in: .whitespacesAndNewlines)
         guard t.count >= 2, t.unicodeScalars.contains(where: { CharacterSet.letters.contains($0) }) else { return false }
         if t.hasPrefix("http://") || t.hasPrefix("https://") || t.hasPrefix("10.") { return false }
+        // build timestamps: "2026-12-12T05:18:01.164Z"
+        if t.range(of: #"^\d{4}-\d{2}-\d{2}T[\d:.]+Z?$"#, options: .regularExpression) != nil { return false }
         // slugs and codes: "band-pull-apart", "max_strength", "E001"
         if t.range(of: #"^[a-z0-9]+([-_./][a-z0-9]+)*$"#, options: .regularExpression) != nil, t.contains(where: { "-_./".contains($0) }) { return false }
         if t.range(of: #"^[A-Z0-9_]{1,12}$"#, options: .regularExpression) != nil, t.contains(where: \.isNumber) || t.contains("_") { return false }

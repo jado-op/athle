@@ -188,6 +188,7 @@ function translatable(key, value) {
   const t = value.trim();
   if ([...t].length < 2 || !/\p{L}/u.test(t)) return false;
   if (/^https?:\/\//.test(t) || t.startsWith('10.')) return false;
+  if (/^\d{4}-\d{2}-\d{2}T[\d:.]+Z?$/.test(t)) return false; // build timestamps
   if (/^[a-z0-9]+([-_./][a-z0-9]+)*$/.test(t) && /[-_./]/.test(t)) return false;
   if (/^[A-Z0-9_]{1,12}$/.test(t) && /[0-9_]/.test(t)) return false;
   return true;
