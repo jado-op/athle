@@ -1,0 +1,40 @@
+{
+  "title": "Football skill position, 16, pre-season, ankle pain then return",
+  "focus": "Fast work restored only through the pain-return ramp: no sprints or jumps while the ankle is open or in its first days back.",
+  "athlete": {
+    "id": "sim-fb16",
+    "sport": "football",
+    "position": "skill",
+    "age": 16,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "acceleration",
+      "maxSpeed"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "practiceIntensity": {
+      "2": "hard"
+    },
+    "seasonStartDay": 35,
+    "seasonEndDay": 160
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 16,
+      "area": "ankle",
+      "level": "some",
+      "resolved": 22
+    }
+  ],
+  "seed": "1"
+}

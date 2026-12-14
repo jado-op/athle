@@ -1,0 +1,34 @@
+{
+  "title": "Tennis player, 17, two weeks travelling with bodyweight only",
+  "focus": "Environment and equipment: agility work with no kit and no court booked; nothing that needs a track, a box or a partner.",
+  "athlete": {
+    "id": "sim-ten17",
+    "sport": "tennis",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "agility",
+      "acceleration"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3,
+      5
+    ],
+    "seasonStartDay": 35,
+    "seasonEndDay": 160
+  },
+  "days": 42,
+  "events": [
+    {
+      "kind": "travelEquipment",
+      "day": 14,
+      "until": 27,
+      "value": "bodyweight"
+    }
+  ],
+  "seed": "1"
+}

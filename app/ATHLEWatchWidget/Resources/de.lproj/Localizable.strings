@@ -1833,6 +1833,7 @@
 "Easy means easy on recovery days." = "Locker heißt an Erholungstagen wirklich locker.";
 "Easy movement helps you feel fresher — it isn't training." = "Lockere Bewegung hilft dir, dich frischer zu fühlen — sie ist kein Training.";
 "Easy movement helps you recover faster than lying still. It isn't meant to make you tired." = "Lockere Bewegung hilft dir, dich schneller zu erholen als stilles Liegen. Sie soll dich nicht müde machen.";
+"Easy movement instead of conditioning" = "Leichte Bewegung statt Ausdauer";
 "Easy movement the day after a game often helps you feel better than complete rest." = "Lockere Bewegung am Tag nach einem Spiel hilft oft mehr als völlige Ruhe.";
 "Easy movement the next day." = "Lockere Bewegung am nächsten Tag.";
 "Easy movement to feel fresher." = "Lockere Bewegung, um dich frischer zu fühlen.";
@@ -1957,6 +1958,7 @@
 "Every change in how you feel." = "Jede Veränderung in deinem Befinden.";
 "Every change in how you perform." = "Jede Veränderung in deiner Leistung.";
 "Every change in your body and training." = "Jede Veränderung in deinem Körper und Training.";
+"Every conditioning option today would load what hurts or needs kit you don't have, so this is easy movement instead. Conditioning comes back when it fits again." = "Jede Ausdauer-Option würde heute belasten, was wehtut, oder braucht Ausrüstung, die du nicht hast – deshalb heute leichte Bewegung. Ausdauer kommt zurück, sobald sie wieder passt.";
 "Every day" = "Jeden Tag";
 "Every day — consistency is what makes the numbers useful." = "Jeden Tag — Beständigkeit macht die Zahlen nützlich.";
 "Every exercise and drill, with how it looks" = "Jede Übung und jeder Drill, mit Darstellung";
@@ -3128,7 +3130,7 @@
 "Lightens the session" = "Macht die Einheit leichter";
 "Lighter" = "Leichter";
 "Lighter after a big week" = "Leichter nach einer großen Woche";
-"Lighter day: same weight as last time, no step up." = "Leichterer Tag: dasselbe Gewicht wie letztes Mal, keine Steigerung.";
+"Lighter day: last time's weight at most — go lighter if it feels heavy." = "Leichterer Tag: höchstens das Gewicht vom letzten Mal – nimm weniger, wenn es sich schwer anfühlt.";
 "Lighter or adjusted" = "Leichter oder angepasst";
 "Lighter today" = "Heute leichter";
 "Lighter training and telling your coach" = "Leichter trainieren und deinem Coach Bescheid sagen";
@@ -7190,7 +7192,6 @@
 "academyTwin." = "academyTwin.";
 "act test" = "ACT-Test";
 "add game" = "Spiel hinzufügen";
-"addressed through sport" = "durch den Sport abgedeckt";
 "aerobic fitness" = "aerobe Fitness";
 "after a mistake." = "nach einem Fehler.";
 "after a soccer match, soreness and muscle damage were still not fully back to normal" = "nach einem Fußballspiel waren Muskelkater und Muskelschäden noch nicht ganz abgeklungen";
@@ -7259,6 +7260,7 @@
 "competed" = "angetreten";
 "competition" = "Event";
 "competition is close" = "der Wettkampf steht bevor";
+"confirmed through sport" = "durch den Sport bestätigt";
 "contest" = "Turnier";
 "core work" = "Rumpfarbeit";
 "course play" = "Spiel auf dem Platz";
@@ -7299,6 +7301,7 @@
 "everything is fresh" = "alles ist frisch";
 "exams next week" = "nächste Woche Prüfungen";
 "exams this week" = "diese Woche Prüfungen";
+"expected through sport" = "durch den Sport erwartet";
 "extra hour counts a bit less. Minutes nobody rated count as moderate (%@ of 10). " = "jede weitere Stunde zählt etwas weniger. Unbewertete Minuten zählen als mittel (%@ von 10). ";
 "fast and explosive work first, while you're fresh" = "schnelle und explosive Arbeit zuerst, solange du frisch bist";
 "fast — near full speed, stop the set if you slow down a lot" = "schnell — fast volles Tempo, brich den Satz ab, wenn du deutlich langsamer wirst";
@@ -7426,6 +7429,7 @@
 "new workout" = "neues Workout";
 "nights from your watch" = "Nächte von deiner Uhr";
 "no animations" = "keine Animationen";
+"no appropriate opportunity" = "keine passende Gelegenheit";
 "no change" = "keine Veränderung";
 "no equipment" = "keine Geräte";
 "no practice now" = "gerade kein Teamtraining";

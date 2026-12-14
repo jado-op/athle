@@ -1,0 +1,100 @@
+{
+  "title": "Track sprinter, 17, reports the sprint sessions at practice",
+  "focus": "Confirmed vs expected exposure: Tuesday and Thursday practices are reported as sprint sessions; the gym should not repeat max-velocity work the track already gave.",
+  "athlete": {
+    "id": "sim-sprint17r",
+    "sport": "track-and-field",
+    "position": "sprints",
+    "format": "standard",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "maxSpeed",
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "practiceIntensity": {
+      "2": "hard",
+      "4": "hard"
+    },
+    "seasonStartDay": 35,
+    "seasonEndDay": 160
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "sprintPractice",
+      "day": 1
+    },
+    {
+      "kind": "sprintPractice",
+      "day": 8
+    },
+    {
+      "kind": "sprintPractice",
+      "day": 15
+    },
+    {
+      "kind": "sprintPractice",
+      "day": 22
+    },
+    {
+      "kind": "sprintPractice",
+      "day": 29
+    },
+    {
+      "kind": "sprintPractice",
+      "day": 36
+    },
+    {
+      "kind": "sprintPractice",
+      "day": 43
+    },
+    {
+      "kind": "sprintPractice",
+      "day": 50
+    },
+    {
+      "kind": "sprintPractice",
+      "day": 3
+    },
+    {
+      "kind": "sprintPractice",
+      "day": 10
+    },
+    {
+      "kind": "sprintPractice",
+      "day": 17
+    },
+    {
+      "kind": "sprintPractice",
+      "day": 24
+    },
+    {
+      "kind": "sprintPractice",
+      "day": 31
+    },
+    {
+      "kind": "sprintPractice",
+      "day": 38
+    },
+    {
+      "kind": "sprintPractice",
+      "day": 45
+    },
+    {
+      "kind": "sprintPractice",
+      "day": 52
+    }
+  ],
+  "seed": "1"
+}

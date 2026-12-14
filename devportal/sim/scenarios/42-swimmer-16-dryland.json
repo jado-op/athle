@@ -1,0 +1,30 @@
+{
+  "title": "Swimmer (sprint), 16, off-season dry land",
+  "focus": "Power for starts and turns without running volume; investigate whether any fast work has a reason.",
+  "athlete": {
+    "id": "sim-swim16o",
+    "sport": "swimming-diving",
+    "position": "sprinter",
+    "format": "standard",
+    "age": 16,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [],
+  "seed": "1"
+}

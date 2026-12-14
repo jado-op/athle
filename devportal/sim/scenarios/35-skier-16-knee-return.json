@@ -1,0 +1,33 @@
+{
+  "title": "Alpine skier, 16, off-season, knee pain mid-block",
+  "focus": "Lateral power for a skier, then a knee that hurts and comes back: no fast lower-body work while it is open, a slow return.",
+  "athlete": {
+    "id": "sim-ski16k",
+    "sport": "skiing",
+    "age": 16,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength",
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      6
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 70,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 22,
+      "area": "knee",
+      "level": "some",
+      "resolved": 30
+    }
+  ],
+  "seed": "1"
+}

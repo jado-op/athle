@@ -206,6 +206,28 @@ final class GymFocusTests: XCTestCase {
     /// Owner, 2026-11-19: a skier's gym session sent them onto the snow. A
     /// gym session never holds a drill that needs snow, ice, water, a trail,
     /// a pitch or a court; at most one general sprint or jump may go outside.
+    /// A conditioning day always conditions — or says it can't: with every option loading what hurts, the day is easy
+    /// movement with `NO_SAFE_CONDITIONING`, never a few minutes of warm-up that count as training (phase 2.6).
+    func testConditioningWithNothingSafeBecomesEasyMovement() {
+        let cases: [(Set<PainArea>, Set<String>)] = [([], fullGym), ([.knee], fullGym), ([.knee, .ankle, .hip], ["none"])]
+        for (areas, kit) in cases {
+            var d = day(gym: nil)
+            d.painAreas = areas
+            let decision = SessionPlanner.decide(d, requested: .conditioning)
+            guard decision.sessionType == .conditioning else { continue }
+            let athleteKit = AthleteKit(catalogue: Self.catalogue, sport: Self.catalogue.sportsBySlug["soccer"], equipment: kit, seed: "c")
+            let session = SessionBuilder.build(decision, day: d, kit: athleteKit)
+            let built = session.decision ?? decision
+            if built.sessionType == .conditioning {
+                XCTAssertTrue(session.items.contains { $0.block == .conditioning }, "a conditioning session without conditioning (\(areas))")
+            } else {
+                XCTAssertEqual(built.sessionType, .mobility)
+                XCTAssertTrue(built.reasons.contains(.noSafeConditioning))
+                XCTAssertFalse(session.items.contains { $0.block == .conditioning })
+            }
+        }
+    }
+
     func testGymSessionsStayInTheGym() {
         XCTAssertEqual(Self.catalogue.item("skiing-hop-turns")?.venue, .away)
         let sports = ["skiing", "snowboarding", "soccer", "ice-hockey", "cross-country", "rowing", "ultimate", "mountain-biking", "basketball"]

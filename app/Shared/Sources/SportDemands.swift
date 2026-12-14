@@ -36,6 +36,24 @@ public enum Capacity: String, CaseIterable, Codable, Sendable {
     }
 
     /// Which catalogue qualities build it.
+    /// What an athlete's development goal (`Struggle`, by its raw name) asks the plan to lean towards — the one
+    /// table, read by the app (`TodayEngine.goals`) and the simulation alike (phase 2.6: the simulation used to
+    /// read goal names as capacities and silently dropped maxSpeed, verticalJump, agility and aerobicFitness).
+    public static func fromGoal(_ goal: String) -> Capacity? {
+        switch goal {
+        case "acceleration": .acceleration
+        case "maxSpeed": .speed
+        case "agility": .coordination
+        case "strength", "relativeStrength": .strength
+        case "power", "verticalJump": .power
+        case "conditioning": .repeatedEffort
+        case "aerobicFitness": .aerobic
+        case "mobility": .mobility
+        case "movementQuality": .balance
+        default: Capacity(rawValue: goal)
+        }
+    }
+
     static let fromQuality: [String: Capacity] = [
         "lower-body-strength": .strength,
         "upper-body-push": .upperStrength, "upper-body-pull": .upperStrength, "grip": .upperStrength,

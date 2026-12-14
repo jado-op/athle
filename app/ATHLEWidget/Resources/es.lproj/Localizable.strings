@@ -1833,6 +1833,7 @@
 "Easy means easy on recovery days." = "Suave significa suave en los días de recuperación.";
 "Easy movement helps you feel fresher — it isn't training." = "El movimiento suave te ayuda a sentirte más fresco; no es entrenar.";
 "Easy movement helps you recover faster than lying still. It isn't meant to make you tired." = "El movimiento suave te ayuda a recuperarte más rápido que estar quieto. No pretende cansarte.";
+"Easy movement instead of conditioning" = "Movimiento suave en lugar de resistencia";
 "Easy movement the day after a game often helps you feel better than complete rest." = "El movimiento suave el día después de un partido suele sentarte mejor que el descanso total.";
 "Easy movement the next day." = "Movimiento suave al día siguiente.";
 "Easy movement to feel fresher." = "Movimiento suave para sentirte más fresco.";
@@ -1957,6 +1958,7 @@
 "Every change in how you feel." = "Todos los cambios en cómo te sientes.";
 "Every change in how you perform." = "Todos los cambios en cómo rindes.";
 "Every change in your body and training." = "Todos los cambios en tu cuerpo y tu entrenamiento.";
+"Every conditioning option today would load what hurts or needs kit you don't have, so this is easy movement instead. Conditioning comes back when it fits again." = "Hoy cada opción de resistencia cargaría lo que te duele o necesita material que no tienes, así que hoy toca movimiento suave. La resistencia vuelve cuando encaje de nuevo.";
 "Every day" = "Cada día";
 "Every day — consistency is what makes the numbers useful." = "Cada día: la constancia es lo que hace útiles los números.";
 "Every exercise and drill, with how it looks" = "Todos los ejercicios y ejercicios técnicos, con su aspecto";
@@ -3128,7 +3130,7 @@
 "Lightens the session" = "Aligera la sesión";
 "Lighter" = "Más ligero";
 "Lighter after a big week" = "Más ligero tras una semana grande";
-"Lighter day: same weight as last time, no step up." = "Día más ligero: el mismo peso que la última vez, sin subir.";
+"Lighter day: last time's weight at most — go lighter if it feels heavy." = "Día más ligero: como mucho el peso de la última vez; baja si se siente pesado.";
 "Lighter or adjusted" = "Más ligero o ajustado";
 "Lighter today" = "Más ligero hoy";
 "Lighter training and telling your coach" = "Entrenamiento más ligero y avisar a tu entrenador";
@@ -7190,7 +7192,6 @@
 "academyTwin." = "academyTwin.";
 "act test" = "prueba ACT";
 "add game" = "añadir partido";
-"addressed through sport" = "cubierto por el deporte";
 "aerobic fitness" = "condición aeróbica";
 "after a mistake." = "tras un error.";
 "after a soccer match, soreness and muscle damage were still not fully back to normal" = "tras un partido de fútbol, las agujetas y el daño muscular aún no habían vuelto del todo a la normalidad";
@@ -7259,6 +7260,7 @@
 "competed" = "competiste";
 "competition" = "competición";
 "competition is close" = "la competición está cerca";
+"confirmed through sport" = "confirmado por el deporte";
 "contest" = "concurso";
 "core work" = "trabajo de core";
 "course play" = "juego en el campo";
@@ -7299,6 +7301,7 @@
 "everything is fresh" = "todo está fresco";
 "exams next week" = "exámenes la semana que viene";
 "exams this week" = "exámenes esta semana";
+"expected through sport" = "esperado por el deporte";
 "extra hour counts a bit less. Minutes nobody rated count as moderate (%@ of 10). " = "una hora extra cuenta un poco menos. Los minutos que nadie valoró cuentan como moderados (%@ de 10). ";
 "fast and explosive work first, while you're fresh" = "primero el trabajo rápido y explosivo, mientras estás fresco";
 "fast — near full speed, stop the set if you slow down a lot" = "rápido, cerca de la velocidad máxima; para la serie si vas mucho más lento";
@@ -7426,6 +7429,7 @@
 "new workout" = "nuevo entrenamiento";
 "nights from your watch" = "noches de tu reloj";
 "no animations" = "sin animaciones";
+"no appropriate opportunity" = "sin oportunidad adecuada";
 "no change" = "sin cambios";
 "no equipment" = "sin equipamiento";
 "no practice now" = "sin entrenamiento de equipo ahora";

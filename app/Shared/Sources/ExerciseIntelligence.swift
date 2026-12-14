@@ -153,21 +153,27 @@ public enum PrimaryRanking {
 public enum PowerType: String, CaseIterable, Codable, Sendable {
     case acceleration, maxVelocity, vertical, horizontal, lateral, rotational, upperBodyThrow
     case reactive, deceleration, changeOfDirection, repeatedEffort
+    /// Phase 2.6: landing skill (stick and hold) is not braking from speed; a partner's cue is not a planned
+    /// cut; an Olympic pull, a swing or a push press is loaded power, not a jump.
+    case landing, reactiveAgility, loadedPower
 
     /// The type an exercise trains, or nil when it isn't fast work.
     public static func of(_ profile: ExerciseProfile) -> PowerType? {
         switch profile.group {
         case "sprint-accel", "sprint-accel-drill", "sprint-accel-resisted": return .acceleration
         case "sprint-maxv", "sprint-mechanics": return .maxVelocity
-        case "jump-vertical", "olympic", "hinge-ballistic":
+        case "jump-vertical":
             return profile.trains == .reactive ? .reactive : .vertical
+        case "olympic", "hinge-ballistic", "push-vertical-power": return .loadedPower
         case "jump-horizontal": return .horizontal
         case "jump-lateral": return .lateral
         case "throw-rotational": return .rotational
-        case "throw-chest", "throw-overhead", "push-vertical-power": return .upperBodyThrow
+        case "throw-chest", "throw-overhead": return .upperBodyThrow
         case "reactive-hop": return .reactive
-        case "landing", "decel": return .deceleration
+        case "landing": return .landing
+        case "decel": return .deceleration
         case "cod": return .changeOfDirection
+        case "reactive-agility": return .reactiveAgility
         default: break
         }
         switch profile.trains {
@@ -179,5 +185,32 @@ public enum PowerType: String, CaseIterable, Codable, Sendable {
         case .repeatedSprint: return .repeatedEffort
         default: return nil
         }
+    }
+
+    /// The broad quality a type belongs to in the week's accounting (phase 2.6): sprints are speed, jumps,
+    /// throws and loaded power are power, landing / braking / cutting is movement control. Never shown.
+    public var family: FastFamily {
+        switch self {
+        case .acceleration, .maxVelocity: .speed
+        case .vertical, .horizontal, .lateral, .rotational, .upperBodyThrow, .reactive, .loadedPower: .power
+        case .landing, .deceleration, .changeOfDirection, .reactiveAgility: .movement
+        case .repeatedEffort: .conditioning
+        }
+    }
+}
+
+public enum FastFamily: String, Codable, Sendable { case speed, power, movement, conditioning }
+
+/// How a fast exercise was met (phase 2.6, part B): a drill in the warm-up prepares the quality, it doesn't
+/// develop it — an A-skip is not a max-velocity sprint. Only `direct` exposure counts as training the quality.
+public enum FastExposure: String, Codable, Sendable {
+    case direct, preparation
+
+    /// Preparation when the exercise sits in the warm-up, is a prep-role item, or belongs to a drill group
+    /// (sprint mechanics, acceleration drills) whatever block it was placed in.
+    public static func of(_ profile: ExerciseProfile, block: String?) -> FastExposure {
+        if block == "prep" || profile.role == "prep" { return .preparation }
+        if ["sprint-mechanics", "sprint-accel-drill"].contains(profile.group) { return .preparation }
+        return .direct
     }
 }

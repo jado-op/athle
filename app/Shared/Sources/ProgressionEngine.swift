@@ -106,7 +106,7 @@ public enum ProgressionEngine {
                 }
                 if reduced, mayStep {
                     return ProgressionTarget(reps: target, weightKg: weight, seconds: nil,
-                                             note: "Lighter day: same weight as last time, no step up.", state: .hold)
+                                             note: "Lighter day: last time's weight at most — go lighter if it feels heavy.", state: .hold)
                 }
                 if firstAfterDeload, mayStep {
                     return ProgressionTarget(reps: target, weightKg: weight, seconds: nil,

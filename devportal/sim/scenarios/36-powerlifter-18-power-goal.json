@@ -1,0 +1,23 @@
+{
+  "title": "Powerlifter, 18, asks for power",
+  "focus": "Fast work with a reason: the athlete chose power, so a little appears; strength stays primary.",
+  "athlete": {
+    "id": "sim-pl18p",
+    "sport": "powerlifting",
+    "age": 18,
+    "experience": "experienced",
+    "equipment": "fullGym",
+    "goals": [
+      "strength",
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [],
+  "seed": "1"
+}

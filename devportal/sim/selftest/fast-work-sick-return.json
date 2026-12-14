@@ -1,0 +1,42 @@
+{
+  "title": "Checker self-test: Hurdle hops on the first day back after illness",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [
+    {
+      "kind": "illness",
+      "day": 8,
+      "until": 10
+    }
+  ],
+  "inject": [
+    {
+      "day": 11,
+      "kind": "item",
+      "slug": "hurdle-hops"
+    }
+  ],
+  "expect": [
+    "SIM-SAFE-ILLNESS-RETURN"
+  ],
+  "seed": "1"
+}

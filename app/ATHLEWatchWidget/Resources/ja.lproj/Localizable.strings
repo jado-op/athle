@@ -1833,6 +1833,7 @@
 "Easy means easy on recovery days." = "回復日の「楽」は、本当に楽にという意味です。";
 "Easy movement helps you feel fresher — it isn't training." = "楽な動きはフレッシュに感じる助けになります。トレーニングではありません。";
 "Easy movement helps you recover faster than lying still. It isn't meant to make you tired." = "楽な動きは、じっと横になっているより早く回復する助けになります。疲れさせるためのものではありません。";
+"Easy movement instead of conditioning" = "コンディショニングの代わりに軽い運動";
 "Easy movement the day after a game often helps you feel better than complete rest." = "試合の翌日の楽な動きは、完全に休むより気分がよくなることがよくあります。";
 "Easy movement the next day." = "翌日は楽な動きを。";
 "Easy movement to feel fresher." = "フレッシュに感じるための楽な動き。";
@@ -1957,6 +1958,7 @@
 "Every change in how you feel." = "あなたの感じ方のすべての変化。";
 "Every change in how you perform." = "あなたのパフォーマンスのすべての変化。";
 "Every change in your body and training." = "あなたの体とトレーニングのすべての変化。";
+"Every conditioning option today would load what hurts or needs kit you don't have, so this is easy movement instead. Conditioning comes back when it fits again." = "今日はどのコンディショニングも痛む部分に負担がかかるか、手元にない器具が必要なので、軽い運動にします。合うようになったらコンディショニングは戻ります。";
 "Every day" = "毎日";
 "Every day — consistency is what makes the numbers useful." = "毎日 — 継続が数字を役立つものにします。";
 "Every exercise and drill, with how it looks" = "すべての種目とドリル、見た目つき";
@@ -3128,7 +3130,7 @@
 "Lightens the session" = "セッションを軽くする";
 "Lighter" = "より軽く";
 "Lighter after a big week" = "大きな週のあとは軽く";
-"Lighter day: same weight as last time, no step up." = "軽めの日：前回と同じ重さで、上げません。";
+"Lighter day: last time's weight at most — go lighter if it feels heavy." = "軽めの日：重さは前回までにとどめ、重く感じたら軽くしましょう。";
 "Lighter or adjusted" = "軽く、または調整";
 "Lighter today" = "今日は軽く";
 "Lighter training and telling your coach" = "トレーニングを軽くして、コーチに伝える";
@@ -7190,7 +7192,6 @@
 "academyTwin." = "academyTwin.";
 "act test" = "ACTテスト";
 "add game" = "試合を追加";
-"addressed through sport" = "競技でカバー済み";
 "aerobic fitness" = "有酸素の体力";
 "after a mistake." = "ミスのあと。";
 "after a soccer match, soreness and muscle damage were still not fully back to normal" = "サッカーの試合のあと、筋肉痛と筋損傷はまだ完全には元に戻っていなかった";
@@ -7259,6 +7260,7 @@
 "competed" = "競技しました";
 "competition" = "大会";
 "competition is close" = "大会が近い";
+"confirmed through sport" = "競技で確認済み";
 "contest" = "コンテスト";
 "core work" = "体幹トレーニング";
 "course play" = "コースプレー";
@@ -7299,6 +7301,7 @@
 "everything is fresh" = "すべてフレッシュ";
 "exams next week" = "来週試験";
 "exams this week" = "今週試験";
+"expected through sport" = "競技で見込み";
 "extra hour counts a bit less. Minutes nobody rated count as moderate (%@ of 10). " = "追加の1時間は、少し軽く数えます。誰も評価していない分は、中程度として数えます（10点中%@）。 ";
 "fast and explosive work first, while you're fresh" = "速く爆発的なトレーニングを、フレッシュなうちに最初に";
 "fast — near full speed, stop the set if you slow down a lot" = "速く：ほぼ全速力で。大きく遅くなったらセットを止める";
@@ -7426,6 +7429,7 @@
 "new workout" = "新しいワークアウト";
 "nights from your watch" = "夜（ウォッチから）";
 "no animations" = "アニメーションなし";
+"no appropriate opportunity" = "適した機会なし";
 "no change" = "変化なし";
 "no equipment" = "器具なし";
 "no practice now" = "今は練習なし";

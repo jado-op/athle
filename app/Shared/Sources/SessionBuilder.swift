@@ -83,6 +83,17 @@ public enum SessionBuilder {
         case .travel: state.travel()
         case .rest: break
         }
+        // Nothing safe to condition with (every option loads what hurts, or the kit is missing): the day becomes the
+        // easy movement it really is, never a five-minute "conditioning" that counts as training (phase 2.6).
+        if decision.sessionType == .conditioning, state.conditioning == nil {
+            var easy = decision
+            easy.sessionType = .mobility
+            easy.mobilityPurpose = .targeted
+            easy.conditioning = nil
+            easy.conditioningMinutes = 0
+            if !easy.reasons.contains(.noSafeConditioning) { easy.reasons.append(.noSafeConditioning) }
+            return build(easy, day: day, kit: kit)
+        }
         state.fit()
         return state.session()
     }
@@ -331,6 +342,15 @@ private struct BuildState {
         }
     }
 
+    /// Phase 2.6 (part G): an upper-body day leads with a throw only when the sport throws, strikes, swings or
+    /// presses overhead (its power, overhead or rotational weight 0.5+), power is a goal, or the athlete is at the
+    /// foundation stage — not on every upper day by default.
+    var upperPowerHasPurpose: Bool {
+        if day.goals.contains(.power) || stage == .foundation { return true }
+        if (day.demands.weights[.power] ?? 0) >= 0.5 { return true }
+        return (qualityWeight["overhead-power"] ?? 0) >= 0.5 || (qualityWeight["rotational-power"] ?? 0) >= 0.5
+    }
+
     mutating func powerBlock(count: Int) {
         let targets = decision.primaryTargets
         var placed = 0
@@ -461,7 +481,7 @@ private struct BuildState {
         if length != .quick, day.readiness >= .normal {
             if lowerHeavy, !decision.primaryTargets.filter({ [.power, .acceleration, .speed].contains($0) }).isEmpty {
                 powerBlock(count: length == .full ? 2 : 1)
-            } else if focus == .upper {
+            } else if focus == .upper, upperPowerHasPurpose {
                 pickGroup(.power, ["throw-chest", "throw-overhead", "throw-rotational", "push-vertical-power"], why: "Explosive upper-body work first, while you're fresh.")
             }
         }
@@ -832,8 +852,11 @@ private struct BuildState {
             // Rest by who is lifting (docs/SESSION-CONSTRUCTION-RESEARCH.md §2): trained adults keep more than two
             // minutes on heavy sets (R2, R5); 60–120 s is enough at lighter loads and for the untrained (R2); young
             // teens recover between moderate sets faster than adults (R6). The exact seconds are ours.
-            if stage == .foundation { rest = min(rest, 90) }
-            if decision.sessionType == .afterPractice || decision.sessionType == .primer || decision.sessionType == .travel { dose.sets = 2; rest = min(rest, 90) }
+            // Phase 2.6 (owner, Q12): 90 s is the foundation default, not a ceiling — a demanding lift (fatigue 4+)
+            // keeps its longer rest, and a short session never buys its time with shorter rest (it drops
+            // lower-priority work in `fit` instead).
+            if stage == .foundation, profile.fatigue < 4 { rest = min(rest, 90) }
+            if decision.sessionType == .afterPractice || decision.sessionType == .primer || decision.sessionType == .travel { dose.sets = 2 }
             if inSeason || easier { dose.sets = max(2, dose.sets - 1) }
             // In season: fewer sets, but the reps stay heavy (Rønnestad 2011).
             if inSeason, day.experience != .beginner, quality == .maxStrength, let reps = dose.reps, dose.kind == "reps",
@@ -962,14 +985,21 @@ private struct BuildState {
             }
             // The lighter week of the cycle (phase 2.5), applied here and only here: one set fewer on the work (at
             // least one), 40 % fewer jumps; the warm-up, mobility and cool-down stay whole.
-            if decision.reasons.contains(.deloadWeek), ![.prep, .mobility, .cooldown].contains(pick.block) {
+            // Phase 2.6 (owner, Q10): one reduction, by one hierarchy — pain return, then a taper, then the first
+            // sessions back, then the deload. Work already cut by one of the earlier ones isn't cut again.
+            let alreadyReduced = day.tapering || day.gymComeback || PainReturn.stage(for: pick.item, ramp: day.easing) != nil
+            if decision.reasons.contains(.deloadWeek), ![.prep, .mobility, .cooldown].contains(pick.block), !alreadyReduced {
                 dose = Deload.lighter(dose)
             }
             var item = GeneratedPlannedItem(itemSlug: pick.item.slug, order: index, dose: dose, restSec: rest, rationale: pick.why, quality: pick.quality)
             item.block = pick.block
             item.effort = effort
+            // Phase 2.6 (owner, Q13): ramp-up sets follow the exercise and its resistance — none before a light,
+            // simple loaded move (fatigue 2 or less), one before a moderate one, two before the first demanding
+            // lift. A provisional heuristic; never removed to make a session fit (`fit` drops whole exercises).
             if pick.block == .primaryStrength, dose.kind == "reps", SessionDuration.isLoaded(pick.item) {
-                item.rampSets = index == firstLoaded ? 2 : 1
+                let fatigue = pick.item.planProfile.fatigue
+                item.rampSets = fatigue <= 2 ? 0 : fatigue >= 4 && index == firstLoaded ? 2 : 1
             }
             return item
         }

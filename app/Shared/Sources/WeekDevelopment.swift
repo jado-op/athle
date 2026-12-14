@@ -37,7 +37,16 @@ public enum DevelopmentQuality: String, CaseIterable, Codable, Sendable {
 public enum DevelopmentStatus: String, Codable, Sendable {
     case developmentRequired = "development required"
     case maintenanceAppropriate = "maintenance appropriate"
-    case addressedThroughSport = "addressed through sport"
+    /// The sport's practice is expected to give it (the sport's table, the practice days) — nobody confirmed
+    /// it happened. Phase 2.6 renamed this from "addressed through sport", which claimed more than was known.
+    case addressedThroughSport = "expected through sport"
+    /// The athlete reported it this week (a practice with sprints, jumping or contact work told through Tell
+    /// or the evening) — a report, never a measurement.
+    case confirmedThroughSport = "confirmed through sport"
+    /// The quality matters, but no session this week could train it safely and sensibly (no free day, no
+    /// space or kit, every opportunity restricted). Said apart from "development required" so a gap is visible
+    /// without being mistaken for a session that forgot it.
+    case noAppropriateOpportunity = "no appropriate opportunity"
     case temporarilyDeprioritized = "temporarily deprioritized"
     case restrictedByRecoveryOrSafety = "restricted by recovery or safety"
     case insufficientInformation = "insufficient information"
@@ -52,6 +61,11 @@ public struct WeekDevelopmentFacts: Sendable {
     public var restricted: Set<DevelopmentQuality>
     /// A taper before a key event, an exam week or a deload week.
     public var lighterWeek: Bool
+    /// Qualities the athlete reported their sport gave this week (sprints, jumps) — phase 2.6.
+    public var confirmed: Set<DevelopmentQuality> = []
+    /// Sessions this week that could develop a quality (a gym development day that wasn't restricted); nil when
+    /// not known yet (the planner looks ahead, the simulation looks back).
+    public var opportunities: Int?
 
     public init(phase: SeasonPhase?, demands: SportDemands?, practiceDays: Int,
                 restricted: Set<DevelopmentQuality> = [], lighterWeek: Bool = false) {
@@ -60,6 +74,12 @@ public struct WeekDevelopmentFacts: Sendable {
         self.practiceDays = practiceDays
         self.restricted = restricted
         self.lighterWeek = lighterWeek
+    }
+
+    public init(phase: SeasonPhase?, demands: SportDemands?, practiceDays: Int,
+                restricted: Set<DevelopmentQuality> = [], lighterWeek: Bool = false, confirmed: Set<DevelopmentQuality>) {
+        self.init(phase: phase, demands: demands, practiceDays: practiceDays, restricted: restricted, lighterWeek: lighterWeek)
+        self.confirmed = confirmed
     }
 }
 
@@ -75,10 +95,21 @@ public enum WeekDevelopment {
            demands.conditioningMinutes(practiceDays: facts.practiceDays, phase: phase) == 0 {
             return .addressedThroughSport
         }
+        // Speed and power from the sport (phase 2.6, part J): a reported practice with sprints or jumps
+        // confirms it; a sport that weighs the quality, with two or more leg-heavy practices this week, is
+        // expected to give it. Accounting only — the planner reads neither, so nothing is taken away from a
+        // gym session because practice was assumed to cover it.
+        if quality == .speed || quality == .power {
+            if facts.confirmed.contains(quality) { return .confirmedThroughSport }
+            if facts.practiceDays >= 2, demands.practiceLegLoad >= 3, quality.weight(demands) >= mattersWeight,
+               phase == .inSeason || phase == .preSeason {
+                return .addressedThroughSport
+            }
+        }
         if facts.lighterWeek, quality != .mobility, quality != .movementControl { return .temporarilyDeprioritized }
         if quality.weight(demands) < mattersWeight { return .maintenanceAppropriate }
         switch phase {
-        case .offSeason, .preSeason: return .developmentRequired
+        case .offSeason, .preSeason: return facts.opportunities == 0 ? .noAppropriateOpportunity : .developmentRequired
         case .inSeason, .postSeason: return .maintenanceAppropriate
         }
     }
@@ -133,7 +164,8 @@ public extension WeekDevelopmentFacts {
         self.init(phase: day.phase, demands: day.demands,
                   practiceDays: day.recent.conditioningPracticeDays + (day.practice.map { $0 != .light } == true ? 1 : 0),
                   restricted: WeekDevelopment.restricted(lowerBodyPain: lowerPain, illnessOrHead: ill),
-                  lighterWeek: day.tapering || day.examOrLongDay)
+                  lighterWeek: day.tapering || day.examOrLongDay,
+                  confirmed: day.context.recentSprinting ? [.speed] : [])
     }
 }
 

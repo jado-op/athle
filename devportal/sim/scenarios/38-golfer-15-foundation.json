@@ -1,0 +1,26 @@
+{
+  "title": "Golfer, 15, beginner",
+  "focus": "Rotational power through throws, no sprinting or jumping volume without a reason.",
+  "athlete": {
+    "id": "sim-golf15",
+    "sport": "golf",
+    "age": 15,
+    "experience": "beginner",
+    "equipment": "fullGym",
+    "goals": [
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4,
+      6
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [],
+  "seed": "1"
+}

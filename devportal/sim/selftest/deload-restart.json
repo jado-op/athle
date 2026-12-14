@@ -24,7 +24,7 @@
   "events": [],
   "inject": [
     {
-      "day": 37,
+      "day": 35,
       "kind": "load",
       "slug": "dumbbell-bench-press",
       "rampDay": 2

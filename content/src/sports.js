@@ -678,6 +678,9 @@ export const SPORTS = [
     qualityProfile: {
       'single-leg-stability': 0.8, 'lower-body-strength': 0.7, 'aerobic-base': 0.6,
       'anaerobic-capacity': 0.5, 'hip-mobility': 0.5, 'trunk-anti-rotation': 0.5,
+      // Phase 2.6: turns are lateral force against the edge (this sport's own skills weigh lateral power 0.8).
+      // A heuristic weight for coach review (docs/EXPERT-REVIEW-2.6.md), not a measured demand.
+      'lateral-power': 0.6,
     },
     skills: [
       skill('edge-control', 'Edge control', { 'single-leg-stability': 0.9, 'lateral-power': 0.8, 'ankle-stiffness': 0.8, 'lower-body-strength': 0.7, 'trunk-anti-rotation': 0.6, 'hip-mobility': 0.6 }), skill('turn-power', 'Turn power', { 'lower-body-strength': 0.9, 'lateral-power': 0.8, 'single-leg-stability': 0.8, 'trunk-anti-rotation': 0.6, 'deceleration': 0.6 }),

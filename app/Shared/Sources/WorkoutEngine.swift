@@ -176,6 +176,9 @@ public enum PlanReason: String, Codable, Sendable, CaseIterable {
     /// An area whose pain the athlete said is gone comes back over ten days (`PainReturn`):
     /// lighter work for it first, never a diagnosis, only ever less load.
     case painReturn = "PAIN_RETURN"
+    /// A conditioning session found no conditioning exercise that fits today (what hurts, the area easing back in,
+    /// equipment, age): the builder makes it easy movement instead of a session with nothing in it (phase 2.6).
+    case noSafeConditioning = "NO_SAFE_CONDITIONING"
     /// Yesterday's practice was reported hard by the athlete (evening, practice log or Tell) in a sport whose practice
     /// loads the legs, and the morning gave no "legs fresh": less leg volume and no extra jumping today (phase 2.4).
     /// A heuristic, not a recovery period: the athlete's own answer lifts it.
@@ -1081,6 +1084,20 @@ public enum SessionPlanner {
         return value
     }
 
+    /// Phase 2.6 (owner, Q3/Q4): fast work needs a reason in this athlete's sport or goals — it is not added to
+    /// every development session by default. A reason: the sport weighs the quality (0.5+), lateral power or
+    /// cutting weighs 0.6+ (for power), it is one of the athlete's goals, the twin sees strength rising without
+    /// speed, or a foundation-stage athlete learning to land and jump (the YPD model's movement skill). A
+    /// powerlifter, rower or swimmer with none of these gets no fast block; their strength work stays primary.
+    static func fastHasPurpose(_ capacity: Capacity, day: TrainingDay) -> Bool {
+        if day.goals.contains(capacity) { return true }
+        if day.twin.contains(.strengthNotSpeed), [.power, .acceleration].contains(capacity) { return true }
+        if (day.demands.weights[capacity] ?? 0) >= 0.5 { return true }
+        if capacity == .power, (day.demands.weights[.coordination] ?? 0) >= 0.6 { return true }
+        if capacity == .power, day.stage == .foundation { return true }
+        return false
+    }
+
     static func ranked(_ candidates: [Capacity], day: TrainingDay) -> [Capacity] {
         candidates.sorted { lhs, rhs in
             let l = priority(lhs, day: day), r = priority(rhs, day: day)
@@ -1090,7 +1107,8 @@ public enum SessionPlanner {
 
     /// What a gym session with a focus develops.
     static func gymTargets(_ focus: GymFocus, day: TrainingDay, legBudget: Int, avoid: Set<AvoidToday>) -> (primary: [Capacity], maintain: [Capacity]) {
-        let fast = day.readiness >= .normal && !avoid.contains(.highImpact) ? ranked([.power, .acceleration], day: day).first : nil
+        let fast = day.readiness >= .normal && !avoid.contains(.highImpact)
+            ? ranked([.power, .acceleration].filter { fastHasPurpose($0, day: day) }, day: day).first : nil
         switch focus {
         case .upper: return ([.upperStrength, .trunk], [.resilience, .mobility])
         case .core: return ([.trunk, .resilience], [.balance, .mobility])
@@ -1108,7 +1126,7 @@ public enum SessionPlanner {
         case .gymDevelopment:
             var primary: [Capacity] = []
             if legBudget >= 2 { primary.append(.strength) } else { primary.append(.upperStrength) }
-            let speedPower = ranked([.power, .acceleration, .speed], day: day)
+            let speedPower = ranked([.power, .acceleration, .speed].filter { fastHasPurpose($0, day: day) }, day: day)
             if !avoid.contains(.highImpact) || !avoid.contains(.maxSprinting), day.readiness >= .normal, let first = speedPower.first {
                 primary.append(first)
             }

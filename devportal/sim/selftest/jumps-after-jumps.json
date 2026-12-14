@@ -1,0 +1,51 @@
+{
+  "title": "Checker self-test: A second jump block the day after 20+ landings",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [],
+  "inject": [
+    {
+      "day": 8,
+      "kind": "item",
+      "slug": "box-jump"
+    },
+    {
+      "day": 8,
+      "kind": "item",
+      "slug": "broad-jump"
+    },
+    {
+      "day": 8,
+      "kind": "item",
+      "slug": "countermovement-jump"
+    },
+    {
+      "day": 9,
+      "kind": "item",
+      "slug": "tuck-jump"
+    }
+  ],
+  "expect": [
+    "SIM-FAST-JUMPS-BACK-TO-BACK"
+  ],
+  "seed": "1"
+}

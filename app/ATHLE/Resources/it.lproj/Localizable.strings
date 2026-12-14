@@ -1833,6 +1833,7 @@
 "Easy means easy on recovery days." = "Facile significa facile nei giorni di recupero.";
 "Easy movement helps you feel fresher — it isn't training." = "Il movimento leggero ti aiuta a sentirti più fresco: non è allenamento.";
 "Easy movement helps you recover faster than lying still. It isn't meant to make you tired." = "Il movimento leggero ti aiuta a recuperare più in fretta che stando fermo. Non serve a stancarti.";
+"Easy movement instead of conditioning" = "Movimento leggero invece del condizionamento";
 "Easy movement the day after a game often helps you feel better than complete rest." = "Il movimento leggero il giorno dopo una partita spesso ti fa sentire meglio del riposo completo.";
 "Easy movement the next day." = "Movimento leggero il giorno dopo.";
 "Easy movement to feel fresher." = "Movimento leggero per sentirti più fresco.";
@@ -1957,6 +1958,7 @@
 "Every change in how you feel." = "Ogni cambiamento nel modo in cui ti senti.";
 "Every change in how you perform." = "Ogni cambiamento nel modo in cui rendi.";
 "Every change in your body and training." = "Ogni cambiamento nel tuo corpo e nel tuo allenamento.";
+"Every conditioning option today would load what hurts or needs kit you don't have, so this is easy movement instead. Conditioning comes back when it fits again." = "Oggi ogni opzione di condizionamento caricherebbe ciò che fa male o richiede attrezzatura che non hai, quindi oggi movimento leggero. Il condizionamento torna quando sarà di nuovo adatto.";
 "Every day" = "Ogni giorno";
 "Every day — consistency is what makes the numbers useful." = "Ogni giorno: è la costanza che rende utili i numeri.";
 "Every exercise and drill, with how it looks" = "Ogni esercizio e drill, con il suo aspetto";
@@ -3128,7 +3130,7 @@
 "Lightens the session" = "Alleggerisce la sessione";
 "Lighter" = "Più leggero";
 "Lighter after a big week" = "Più leggero dopo una grande settimana";
-"Lighter day: same weight as last time, no step up." = "Giorno più leggero: stesso peso dell'ultima volta, nessun aumento.";
+"Lighter day: last time's weight at most — go lighter if it feels heavy." = "Giornata più leggera: al massimo il peso dell'ultima volta — scendi se ti sembra pesante.";
 "Lighter or adjusted" = "Più leggero o adattato";
 "Lighter today" = "Più leggero oggi";
 "Lighter training and telling your coach" = "Allenamento più leggero e dirlo al tuo allenatore";
@@ -7190,7 +7192,6 @@
 "academyTwin." = "academyTwin.";
 "act test" = "act test";
 "add game" = "aggiungi partita";
-"addressed through sport" = "coperto dallo sport";
 "aerobic fitness" = "forma aerobica";
 "after a mistake." = "dopo un errore.";
 "after a soccer match, soreness and muscle damage were still not fully back to normal" = "dopo una partita di calcio, indolenzimento e danno muscolare non erano ancora del tutto tornati alla normalità";
@@ -7259,6 +7260,7 @@
 "competed" = "gareggiato";
 "competition" = "competizione";
 "competition is close" = "la competizione è vicina";
+"confirmed through sport" = "confermato dallo sport";
 "contest" = "gara";
 "core work" = "lavoro per il core";
 "course play" = "gioco sul percorso";
@@ -7299,6 +7301,7 @@
 "everything is fresh" = "tutto è fresco";
 "exams next week" = "esami la settimana prossima";
 "exams this week" = "esami questa settimana";
+"expected through sport" = "atteso dallo sport";
 "extra hour counts a bit less. Minutes nobody rated count as moderate (%@ of 10). " = "l'ora in più conta un po' meno. I minuti che nessuno ha valutato contano come moderati (%@ su 10). ";
 "fast and explosive work first, while you're fresh" = "prima il lavoro veloce ed esplosivo, finché sei fresco";
 "fast — near full speed, stop the set if you slow down a lot" = "veloce: quasi a piena velocità, ferma la serie se rallenti molto";
@@ -7426,6 +7429,7 @@
 "new workout" = "nuovo workout";
 "nights from your watch" = "notti dal tuo orologio";
 "no animations" = "nessuna animazione";
+"no appropriate opportunity" = "nessuna occasione adatta";
 "no change" = "nessun cambiamento";
 "no equipment" = "nessun attrezzo";
 "no practice now" = "ora niente allenamento di squadra";

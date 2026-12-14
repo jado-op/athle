@@ -1,0 +1,45 @@
+{
+  "title": "Volleyball outside hitter, 16, in season with jump-heavy practice",
+  "focus": "Practice already gives hundreds of jumps: the gym keeps landings low, no extra plyometric volume, a taper before a tournament.",
+  "athlete": {
+    "id": "sim-vb16",
+    "sport": "volleyball",
+    "position": "outside-hitter",
+    "format": "indoor",
+    "age": 16,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "verticalJump"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      4
+    ],
+    "practiceIntensity": {
+      "1": "hard",
+      "2": "hard",
+      "4": "normal"
+    },
+    "gameDays": [
+      3,
+      6
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "keyEvent",
+      "day": 40,
+      "until": 41,
+      "announced": 0,
+      "value": "tournament"
+    }
+  ],
+  "seed": "1"
+}

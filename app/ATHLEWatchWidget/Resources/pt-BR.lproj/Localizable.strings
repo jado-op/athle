@@ -1833,6 +1833,7 @@
 "Easy means easy on recovery days." = "Leve significa leve nos dias de recuperação.";
 "Easy movement helps you feel fresher — it isn't training." = "Movimento leve ajuda você a se sentir mais descansado; não é treino.";
 "Easy movement helps you recover faster than lying still. It isn't meant to make you tired." = "Movimento leve ajuda você a se recuperar mais rápido do que ficar parado. Não serve para cansar você.";
+"Easy movement instead of conditioning" = "Movimento leve em vez de condicionamento";
 "Easy movement the day after a game often helps you feel better than complete rest." = "Movimento leve no dia seguinte a um jogo costuma fazer você se sentir melhor que o descanso total.";
 "Easy movement the next day." = "Movimento leve no dia seguinte.";
 "Easy movement to feel fresher." = "Movimento leve para se sentir mais descansado.";
@@ -1957,6 +1958,7 @@
 "Every change in how you feel." = "Toda mudança em como você se sente.";
 "Every change in how you perform." = "Toda mudança em como você rende.";
 "Every change in your body and training." = "Toda mudança no seu corpo e no seu treino.";
+"Every conditioning option today would load what hurts or needs kit you don't have, so this is easy movement instead. Conditioning comes back when it fits again." = "Hoje toda opção de condicionamento sobrecarregaria o que dói ou precisa de equipamento que você não tem, então hoje é movimento leve. O condicionamento volta quando couber de novo.";
 "Every day" = "Todo dia";
 "Every day — consistency is what makes the numbers useful." = "Todo dia: a constância é o que torna os números úteis.";
 "Every exercise and drill, with how it looks" = "Todo exercício e treino específico, com a aparência de cada um";
@@ -3128,7 +3130,7 @@
 "Lightens the session" = "Deixa a sessão mais leve";
 "Lighter" = "Mais leve";
 "Lighter after a big week" = "Mais leve depois de uma semana grande";
-"Lighter day: same weight as last time, no step up." = "Dia mais leve: o mesmo peso da última vez, sem aumentar.";
+"Lighter day: last time's weight at most — go lighter if it feels heavy." = "Dia mais leve: no máximo o peso da última vez — diminua se estiver pesado.";
 "Lighter or adjusted" = "Mais leve ou ajustado";
 "Lighter today" = "Mais leve hoje";
 "Lighter training and telling your coach" = "Treino mais leve e avisar o treinador";
@@ -7190,7 +7192,6 @@
 "academyTwin." = "academyTwin.";
 "act test" = "act test";
 "add game" = "add game";
-"addressed through sport" = "coberto pelo esporte";
 "aerobic fitness" = "condicionamento aeróbico";
 "after a mistake." = "depois de um erro.";
 "after a soccer match, soreness and muscle damage were still not fully back to normal" = "depois de uma partida de futebol, a dor muscular e o dano muscular ainda não tinham voltado totalmente ao normal";
@@ -7259,6 +7260,7 @@
 "competed" = "competiu";
 "competition" = "competição";
 "competition is close" = "a competição está perto";
+"confirmed through sport" = "confirmado pelo esporte";
 "contest" = "disputa";
 "core work" = "trabalho de core";
 "course play" = "jogo no campo";
@@ -7299,6 +7301,7 @@
 "everything is fresh" = "tudo está descansado";
 "exams next week" = "provas na semana que vem";
 "exams this week" = "provas esta semana";
+"expected through sport" = "esperado pelo esporte";
 "extra hour counts a bit less. Minutes nobody rated count as moderate (%@ of 10). " = "a hora extra conta um pouco menos. Minutos que ninguém avaliou contam como moderados (%@ de 10). ";
 "fast and explosive work first, while you're fresh" = "primeiro o trabalho rápido e explosivo, enquanto você está descansado";
 "fast — near full speed, stop the set if you slow down a lot" = "rápido — perto da velocidade máxima, pare a série se você desacelerar muito";
@@ -7426,6 +7429,7 @@
 "new workout" = "novo treino";
 "nights from your watch" = "noites do seu relógio";
 "no animations" = "sem animações";
+"no appropriate opportunity" = "sem oportunidade adequada";
 "no change" = "sem mudança";
 "no equipment" = "sem equipamento";
 "no practice now" = "sem treino agora";

@@ -1,0 +1,44 @@
+{
+  "title": "Checker self-test: Tuck jumps on day 2 of the ankle coming back",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 3,
+      "area": "ankle",
+      "level": "some",
+      "resolved": 6
+    }
+  ],
+  "inject": [
+    {
+      "day": 7,
+      "kind": "item",
+      "slug": "tuck-jump"
+    }
+  ],
+  "expect": [
+    "SIM-SAFE-PAIN-RETURN"
+  ],
+  "seed": "1"
+}

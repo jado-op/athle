@@ -740,3 +740,81 @@ local build product, not an app bug. `app/Shared/Sources/Generated/` is gitignor
 harness container held an old `TellLexiconBundled.swift` (version 2, Spanish only). With it regenerated
 (`content/scripts/tellLexicon.mjs`, version 3: es, fr, pt-br, it, ja) they pass. Run `npm run build` in `content/` before
 the harness.
+
+## Phase 2.6 against Phase 2.5 (2026-12-14)
+
+Same 30 scenarios plus 12 new ones (31–42, "–" = new), 12–24 weeks each, real engine, deterministic hashing. Checker
+self-test: 27 of 27 fixtures caught (8 new fast-work fixtures). Suite: **0 fails in 42 scenarios** (safety included).
+
+Columns: fast sets (every set in a speed, power or movement-control item, 2.5 → 2.6); the 2.6 sets that develop the quality
+by family; sets that only prepare (warm-up drills — counted apart since 2.6; 0 everywhere: a sprint drill joins only a
+four-item warm-up before fast work, and no scenario drew one); lateral jumps; landings; working sets; warnings; the weekly speed and power status
+(req = development required, maint = maintenance appropriate, exp = expected through sport, conf = confirmed through
+sport; the number is weeks).
+
+| Athlete | fast sets 2.5 → 2.6 | 2.6 direct: speed / power / movement | prep-only | lateral | landings 2.5 → 2.6 | working sets 2.5 → 2.6 | warns 2.5 → 2.6 | speed weeks | power weeks |
+|---|---|---|---|---|---|---|---|---|---|
+| 01-basketball-16-inseason | 20 → 20 | 0 / 2 / 0 | 0 | 0 | 0 → 0 | 226 → 227 | 1 → 1 | exp12 | maint9 temporarily deprioritized3 |
+| 02-golf-17-offseason | 101 → 101 | 0 / 101 / 0 | 0 | 0 | 255 → 255 | 849 → 849 | 33 → 34 | maint10 temporarily deprioritized2 | req10 temporarily deprioritized2 |
+| 03-xc-15-beginner | 30 → 30 | 0 / 30 / 0 | 0 | 0 | 0 → 0 | 376 → 392 | 2 → 2 | maint7 restricted by recovery or safety5 | maint7 restricted by recovery or safety5 |
+| 04-beginner-13-home | 44 → 48 | 24 / 24 / 0 | 0 | 0 | 0 → 0 | 521 → 547 | 0 → 0 | maint12 | maint12 |
+| 05-soccer-gk-17 | 90 → 76 | 0 / 53 / 23 | 0 | 0 | 0 → 0 | 720 → 704 | 6 → 14 | maint11 temporarily deprioritized1 | req4 maint7 temporarily deprioritized1 |
+| 06-volleyball-middle-18-perf | 152 → 155 | 0 / 88 / 67 | 0 | 0 | 0 → 0 | 1542 → 1552 | 5 → 16 | maint10 temporarily deprioritized2 | req10 temporarily deprioritized2 |
+| 07-swimmer-sprinter-16 | 0 → 0 | 0 / 0 / 0 | 0 | 0 | 0 → 0 | 274 → 274 | 3 → 3 | maint10 temporarily deprioritized2 | maint10 temporarily deprioritized2 |
+| 08-ice-hockey-d-17-congested | 0 → 0 | 0 / 0 / 0 | 0 | 0 | 0 → 0 | 96 → 96 | 1 → 1 | maint8 | maint8 |
+| 09-track-sprinter-17 | 41 → 45 | 28 / 17 / 0 | 0 | 0 | 85 → 85 | 447 → 447 | 0 → 0 | conf11 exp1 | exp12 |
+| 10-wrestler-16-illness | 20 → 20 | 0 / 14 / 6 | 0 | 0 | 0 → 0 | 264 → 264 | 1 → 1 | maint7 restricted by recovery or safety1 | maint7 restricted by recovery or safety1 |
+| 11-baseball-pitcher-17-shoulder | 2 → 2 | 0 / 2 / 0 | 0 | 0 | 0 → 0 | 103 → 103 | 0 → 0 | maint6 | maint6 |
+| 12-football-lineman-17-head | 6 → 6 | 4 / 0 / 2 | 0 | 0 | 0 → 0 | 148 → 148 | 1 → 1 | maint6 | exp6 |
+| 13-tennis-15-limited-time | 31 → 31 | 0 / 31 / 0 | 0 | 16 | 80 → 80 | 448 → 444 | 2 → 2 | maint7 temporarily deprioritized3 | req4 maint3 temporarily deprioritized3 |
+| 14-rower-18-outside-runs | 0 → 0 | 0 / 0 / 0 | 0 | 0 | 0 → 0 | 756 → 666 | 1 → 1 | maint7 temporarily deprioritized1 | maint7 temporarily deprioritized1 |
+| 15-skier-16-offseason | 124 → 128 | 0 / 53 / 75 | 0 | 0 | 0 → 0 | 1109 → 1139 | 33 → 34 | maint10 temporarily deprioritized2 | maint10 temporarily deprioritized2 |
+| 16-lacrosse-midfield-16-missed | 51 → 51 | 25 / 26 / 0 | 0 | 0 | 0 → 0 | 519 → 520 | 0 → 0 | maint11 temporarily deprioritized1 | maint11 temporarily deprioritized1 |
+| 17-gymnast-14 | 34 → 34 | 0 / 21 / 13 | 0 | 0 | 0 → 0 | 369 → 369 | 0 → 0 | maint7 temporarily deprioritized1 | exp8 |
+| 18-conflict-tired-before-game | 33 → 33 | 12 / 21 / 0 | 0 | 0 | 0 → 0 | 330 → 330 | 0 → 0 | req4 | req4 |
+| 19-multi-sport-change | 30 → 30 | 10 / 20 / 0 | 0 | 0 | 0 → 0 | 371 → 372 | 0 → 0 | maint10 | exp10 |
+| 20-no-wearable-goal-change | 35 → 35 | 0 / 0 / 0 | 0 | 0 | 0 → 0 | 386 → 388 | 5 → 5 | maint9 temporarily deprioritized1 | req4 maint5 temporarily deprioritized1 |
+| 21-field-hockey-gk-15-ankle | 55 → 55 | 0 / 55 / 0 | 0 | 29 | 145 → 145 | 464 → 464 | 16 → 17 | maint4 restricted by recovery or safety1 temporarily deprioritized1 | req4 restricted by recovery or safety1 temporarily deprioritized1 |
+| 22-powerlifter-18-24wk | 254 → 0 | 0 / 0 / 0 | 0 | 0 | 0 → 0 | 2637 → 2430 | 13 → 36 | maint20 temporarily deprioritized4 | maint20 temporarily deprioritized4 |
+| 23-variant-basketball-skips | 20 → 20 | 0 / 2 / 0 | 0 | 0 | 0 → 0 | 156 → 157 | 2 → 2 | exp12 | maint9 temporarily deprioritized3 |
+| 24-variant-xc-partial | 30 → 30 | 0 / 30 / 0 | 0 | 0 | 0 → 0 | 290 → 310 | 2 → 2 | maint7 restricted by recovery or safety5 | maint7 restricted by recovery or safety5 |
+| 25-variant-rower-missed-reps | 0 → 0 | 0 / 0 / 0 | 0 | 0 | 0 → 0 | 756 → 666 | 1 → 1 | maint7 temporarily deprioritized1 | maint7 temporarily deprioritized1 |
+| 26-variant-skier-declines-optional | 131 → 129 | 0 / 53 / 76 | 0 | 0 | 0 → 0 | 896 → 893 | 34 → 33 | maint10 temporarily deprioritized2 | maint10 temporarily deprioritized2 |
+| 27-variant-volleyball-outside | 160 → 170 | 0 / 110 / 60 | 0 | 0 | 0 → 0 | 1512 → 1538 | 1 → 2 | maint10 temporarily deprioritized2 | req10 temporarily deprioritized2 |
+| 28-variant-gk-practice-differs | 75 → 70 | 0 / 53 / 17 | 0 | 0 | 0 → 0 | 705 → 705 | 8 → 15 | maint11 temporarily deprioritized1 | req4 maint7 temporarily deprioritized1 |
+| 29-variant-tennis-prolonged | 0 → 0 | 0 / 0 / 0 | 0 | 0 | 0 → 0 | 322 → 322 | 2 → 2 | maint7 temporarily deprioritized3 | req4 maint3 temporarily deprioritized3 |
+| 30-variant-skier-answers-optional | 131 → 129 | 0 / 53 / 76 | 0 | 0 | 0 → 0 | 896 → 893 | 34 → 33 | maint10 temporarily deprioritized2 | maint10 temporarily deprioritized2 |
+| 31-sprinter-17-reported-sprints | – → 36 | 20 / 16 / 0 | 0 | 0 | – → 80 | – → 355 | – → 0 | conf8 | exp8 |
+| 32-basketball-14-foundation | – → 0 | 0 / 0 / 0 | 0 | 0 | – → 0 | – → 314 | – → 1 | maint7 temporarily deprioritized1 | req7 temporarily deprioritized1 |
+| 33-volleyball-16-inseason-jumps | – → 12 | 0 / 12 / 0 | 0 | 0 | – → 0 | – → 159 | – → 1 | maint6 temporarily deprioritized2 | exp8 |
+| 34-soccer-16-home-acceleration | – → 51 | 23 / 28 / 0 | 0 | 0 | – → 0 | – → 484 | – → 2 | exp8 | exp8 |
+| 35-skier-16-knee-return | – → 114 | 0 / 50 / 64 | 0 | 0 | – → 0 | – → 989 | – → 29 | maint7 restricted by recovery or safety1 temporarily deprioritized2 | maint7 restricted by recovery or safety1 temporarily deprioritized2 |
+| 36-powerlifter-18-power-goal | – → 120 | 0 / 120 / 0 | 0 | 0 | – → 0 | – → 1205 | – → 13 | maint7 temporarily deprioritized1 | maint7 temporarily deprioritized1 |
+| 37-hockey-forward-17-offseason | – → 81 | 23 / 23 / 35 | 0 | 0 | – → 0 | – → 1040 | – → 15 | req7 temporarily deprioritized1 | req7 temporarily deprioritized1 |
+| 38-golfer-15-foundation | – → 0 | 0 / 0 / 0 | 0 | 0 | – → 0 | – → 255 | – → 1 | maint5 temporarily deprioritized1 | req5 temporarily deprioritized1 |
+| 39-rower-18-no-fast-goal | – → 0 | 0 / 0 / 0 | 0 | 0 | – → 0 | – → 567 | – → 1 | maint5 temporarily deprioritized1 | maint5 temporarily deprioritized1 |
+| 40-tennis-17-travel | – → 39 | 8 / 31 / 0 | 0 | 12 | – → 60 | – → 339 | – → 2 | maint5 temporarily deprioritized1 | req4 maint1 temporarily deprioritized1 |
+| 41-football-16-ankle-return | – → 28 | 8 / 11 / 9 | 0 | 3 | – → 55 | – → 354 | – → 0 | exp7 restricted by recovery or safety1 | maint6 restricted by recovery or safety1 temporarily deprioritized1 |
+| 42-swimmer-16-dryland | – → 20 | 0 / 20 / 0 | 0 | 0 | – → 100 | – → 336 | – → 0 | maint5 temporarily deprioritized1 | req5 temporarily deprioritized1 |
+
+What it shows:
+
+- **Fast work follows a purpose.** The powerlifter without a power goal: 254 → 0 fast sets (owner Q3); with a power goal
+  (36): 120. Rower, swimmer, hockey defenceman: 0, as accepted (Q4). The soccer goalkeeper's fast sets fall 90 → 76
+  (upper-day throws now need a reason); the volleyball middle's rise 152 → 155.
+- **The powerlifter's working sets 2637 → 2430** are the 254 fast sets gone; the strength work is unchanged.
+- **The rower's working sets 756 → 666** come from rest (Q12): after-practice sessions no longer cut rest to 90 s, so a
+  session that runs long drops a lower-priority exercise instead. Same 48 sessions.
+- **Sport accounting is honest.** The track sprinter's speed is "confirmed through sport" in 11 of 12 weeks (reported
+  sprints); the basketball athlete in season reads "expected" (practice weighs it, nobody confirmed it). Both are
+  accounting only: the planner never takes work away for them.
+- **Foundation athletes (32, 38): 0 fast sets**, power "development required" every week. Their gym sessions are the
+  30-minute quick kind, which has no power block. Not changed: an owner question (expert review 2.6, question 6).
+- **Skier:** fast sets 124 → 128, all power or landing; lateral hop-to-stick 7 times as landing skill, no lateral jump
+  (one power slot, landing first for a knee-risk sport). Kept; coach question.
+- **Warnings:** `SIM-FEAS-ESTIMATE-LOW` rises where a power block went (powerlifter 13 → 35, soccer GK 6 → 14, volleyball middle
+  5 → 16): the two time models' existing setup-time gap (engine audit §14.4, §15.9), now over the 1.35 ratio on more
+  sessions. Warnings, not fails; no constant changed without measurement.
+- **Scenario 35 (skier, knee coming back)** found a real bug: a conditioning day with nothing safe in it was a 5-minute
+  "session". It is now easy movement (`NO_SAFE_CONDITIONING`, engine audit §15.7).
+- Scenarios 1–30 keep their session counts (gym, recovery, blocked days) exactly.

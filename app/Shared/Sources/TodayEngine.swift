@@ -15,19 +15,7 @@ enum TodayEngine {
     static func goals() -> [Capacity] {
         var out: [Capacity] = []
         for struggle in Struggles.selected {
-            let capacity: Capacity?
-            switch struggle {
-            case .acceleration: capacity = .acceleration
-            case .maxSpeed: capacity = .speed
-            case .agility: capacity = .coordination
-            case .strength, .relativeStrength: capacity = .strength
-            case .power, .verticalJump: capacity = .power
-            case .conditioning: capacity = .repeatedEffort
-            case .aerobicFitness: capacity = .aerobic
-            case .mobility: capacity = .mobility
-            case .movementQuality: capacity = .balance
-            default: capacity = nil
-            }
+            let capacity = Capacity.fromGoal(struggle.rawValue)
             if let capacity, !out.contains(capacity) { out.append(capacity) }
         }
         return out

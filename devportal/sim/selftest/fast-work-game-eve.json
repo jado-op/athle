@@ -1,0 +1,39 @@
+{
+  "title": "Checker self-test: Max-velocity sprints the day before a game",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "gameDays": [
+      6
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 35,
+  "events": [],
+  "inject": [
+    {
+      "day": 11,
+      "kind": "item",
+      "slug": "flying-sprint"
+    }
+  ],
+  "expect": [
+    "SIM-FAST-GAME-EVE"
+  ],
+  "seed": "1"
+}

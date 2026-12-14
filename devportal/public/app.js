@@ -28,6 +28,7 @@ const REASON = {
   NO_PRACTICE_TODAY: ['practice', 'Kein Training heute'], SPORT_PROVIDES_CONDITIONING: ['practice', 'Sport liefert schon Kondition'],
   PRACTICE_COVERED_CONDITIONING: ['practice', 'Training deckte Kondition ab'], WEEK_STRENGTH_AFTER_PRACTICE: ['practice', 'Kraft nach dem Training'],
   DRY_LAND_TODAY: ['practice', 'Heute Trockentraining'],
+  NO_SAFE_CONDITIONING: ['body', 'Keine passende Ausdauer – leichte Bewegung'],
   GAME_TODAY: ['games', 'Spiel heute'], GAME_TOMORROW: ['games', 'Spiel morgen'], GAME_WITHIN_48H: ['games', 'Spiel in 48 h'], GAME_YESTERDAY: ['games', 'Spiel gestern'],
   TAPER: ['season', 'Turnier naht: weniger Volumen'],
   LOW_READINESS: ['body', 'Bereitschaft niedrig'], BELOW_NORMAL_READINESS: ['body', 'Bereitschaft unter normal'], SORE_LEGS: ['body', 'Muskelkater Beine'],
@@ -211,6 +212,16 @@ function timeLine(t, target) {
   return `<div class="dtime ${over ? 'over' : ''}">Zeit: ${parts}${over ? ` — über ${target} Min` : ''}</div>`;
 }
 
+// Phase 2.6: the session's fast work by family — what trains it (direct) and what only prepares it (warm-up drills).
+function fastLine(items) {
+  const fam = { speed: 'Schnelligkeit', power: 'Schnellkraft', movement: 'Bewegung', conditioning: 'Kondition' };
+  const fast = (items || []).filter((i) => i.fastType);
+  if (!fast.length) return '<div class="dtime">Schnelle Arbeit: keine</div>';
+  const part = (e) => fast.filter((i) => i.fastExposure === e).map((i) => `${esc(i.name)} <b>${esc(fam[i.fastFamily] || i.fastFamily)} · ${esc(i.fastType)}</b>`).join(' · ');
+  const direct = part('direct'), prep = part('preparation');
+  return `<div class="dtime">Schnelle Arbeit: ${direct || 'keine direkte'}${prep ? ` — nur Vorbereitung: ${prep}` : ''}</div>`;
+}
+
 function toRequest(s) {
   const out = {};
   const ints = ['age', 'daysToNextGame', 'daysSinceLastGame', 'daysToKeyEvent', 'illnessReturnDay', 'painReturnDay', 'daysTrainedInARow', 'availableMinutes',
@@ -305,6 +316,7 @@ function renderLab(cur, cmp) {
       <div class="dfigs"><span><b>${out.minutes ?? d.durationTarget}</b> Min</span><span><b>${out.items.length}</b> Übungen</span><span>Stufe <b>${esc(human(out.stage))}</b></span><span>Bein-Budget <b>${d.legBudget}</b></span></div>
       ${typeChanged || minsChanged ? `<div class="was">vorher: ${esc((TYPE[pd.sessionType] || {}).de || pd.sessionType)}, ${prev.minutes ?? pd.durationTarget} Min</div>` : ''}
       ${timeLine(out.duration, d.durationTarget)}
+      ${fastLine(out.items)}
       ${out.summary ? `<div class="dsum">${esc(out.summary)}</div>` : ''}`,
   };
 

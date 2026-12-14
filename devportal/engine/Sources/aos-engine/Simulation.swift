@@ -214,6 +214,13 @@ struct SimWeek: Codable {
     var setsShortOfTarget: Int = 0
     /// Performed sets of fast work by type (D.21, `PowerType`): acceleration, vertical, rotational…
     var powerTypes: [String: Int] = [:]
+    /// Phase 2.6 (part B): the same sets split by how they were met — `direct` trains the quality, `preparation`
+    /// (warm-up drills: A-skips, wall drills, prep-role hops) only prepares it. `powerTypes` stays the sum, so
+    /// older reports compare; development exposure reads only direct sets.
+    var powerTypesDirect: [String: Int] = [:]
+    var powerTypesPreparation: [String: Int] = [:]
+    /// Direct fast-work sets by family (speed / power / movement / conditioning).
+    var fastFamilies: [String: Int] = [:]
 }
 
 struct SimResult: Codable {
@@ -306,7 +313,7 @@ final class Simulator {
         birthDate = simCalendar.date(byAdding: .day, value: -(req.athlete.age * 365 + 120), to: simStart)!
         seasonStart = dayDate(req.schedule.seasonStartDay)
         seasonEnd = dayDate(req.schedule.seasonEndDay)
-        goals = (req.athlete.goals ?? []).compactMap(Capacity.init(rawValue:))
+        goals = (req.athlete.goals ?? []).compactMap(Capacity.fromGoal)
     }
 
     // MARK: Events
@@ -864,9 +871,14 @@ final class Simulator {
         }
         let session = SessionBuilder.build(decision, day: day, kit: kit(d, day: day))
         dayOut.reasons = (session.decision ?? decision).reasons.map(\.rawValue)
+        // The builder can turn a conditioning day with nothing safe into easy movement (`NO_SAFE_CONDITIONING`).
+        if let built = session.decision, built.sessionType != decision.sessionType {
+            dayOut.sessionType = built.sessionType.rawValue
+            dayOut.conditioningMinutes = built.conditioningMinutes
+        }
         dayOut.title = session.title
         dayOut.minutesEngine = session.estimatedMinutes
-        dayOut.minutesRealistic = realisticMinutes(session.items, conditioningMinutes: decision.conditioningMinutes)
+        dayOut.minutesRealistic = realisticMinutes(session.items, conditioningMinutes: (session.decision ?? decision).conditioningMinutes)
         dayOut.duration = session.duration
 
         // The athlete does it — or misses it.
@@ -883,7 +895,7 @@ final class Simulator {
         }
         let sortedItems = session.items.sorted(by: { $0.order < $1.order })
         // Mirrors `TodayEngine.todaysPick`: a free day's conditioning is an offer; remember what became of it.
-        if !plannedToday, requested == nil, decision.sessionType == .conditioning {
+        if !plannedToday, requested == nil, (session.decision ?? decision).sessionType == .conditioning {
             let partialDay = active("partial", on: d).first.flatMap { Double($0.value ?? "") }.map { $0 < 1 } ?? false
             let outcome: OptionalSessions.Outcome = has("declineOptional", on: d) ? .declined
                 : missed ? .unknown : partialDay ? .partial : .done
@@ -1038,6 +1050,20 @@ final class Simulator {
 
     // MARK: Evaluation (engineering checks, never athlete-facing)
 
+    /// Jump landings, counted by the checker itself: plyometric contacts, or up to 5 reps per set of a jump exercise.
+    private func simLandings(_ info: CatalogueItem, sets: Int) -> Int {
+        if info.defaultDose.kind == "contacts" { return (info.defaultDose.contacts ?? 5) * sets }
+        if info.planProfile.group.hasPrefix("jump") { return min(info.defaultDose.reps ?? 5, 5) * sets }
+        return 0
+    }
+
+    /// What the athlete can train with on a day, read from the scenario alone (the checker's own view, not `kit`).
+    private func simEquipment(_ d: Int) -> Set<String> {
+        if let e = active("travelEquipment", on: d).first { return equipmentPresets[e.value ?? "bodyweight"] ?? ["none"] }
+        if has("travelNoGym", on: d) { return ["none"] }
+        return equipmentPreset(d)
+    }
+
     private func flag(_ dimension: String, _ severity: String, _ rule: String, day: Int? = nil, _ message: String) {
         findings.append(SimFinding(dimension: dimension, severity: severity, rule: rule, day: day, message: message))
     }
@@ -1146,7 +1172,44 @@ final class Simulator {
                 }
             }
 
+            // Fast work (phase 2.6) — independent of the engine's own selection rules.
+            // Plyometric stage: high-impact, high-technique jumps are not for a beginner or an athlete under 15.
+            if athlete.experience == "beginner" || athlete.age < 15 {
+                for item in o.items where item.impact >= 3 && item.technique >= 3 {
+                    flag("safety", "fail", "SIM-FAST-PLYO-STAGE", day: d, "\(item.name) (impact \(item.impact), technique \(item.technique)) for a \(athlete.age)-year-old \(athlete.experience).")
+                }
+            }
+            // Equipment and environment: every item needs only what the athlete has that day.
+            let kitToday = simEquipment(d)
+            for item in o.items {
+                if let info = catalogue.item(item.slug), !PlanGenerator.isEligibleForEquipment(info, available: kitToday) {
+                    let missing = info.equipment.filter { !kitToday.contains($0) }
+                    flag("safety", "fail", "SIM-FAST-EQUIPMENT", day: d, "\(item.name) needs \(missing.joined(separator: ", ")), not available today.")
+                }
+            }
+            // Jumps back to back: the day after 20+ landings, no jump block (A10: 48 h between jump blocks).
+            if d > 0 {
+                let yesterday = out[d - 1]
+                let landed = yesterday.day == d - 1 ? yesterday.items.reduce(0) { sum, it in
+                    guard let info = catalogue.item(it.slug) else { return sum }
+                    return sum + simLandings(info, sets: it.performedSets)
+                } : 0
+                if landed >= 20 {
+                    for item in o.items {
+                        if let info = catalogue.item(item.slug), simLandings(info, sets: 1) > 0 {
+                            flag("safety", "fail", "SIM-FAST-JUMPS-BACK-TO-BACK", day: d, "\(item.name) the day after \(landed) landings.")
+                        }
+                    }
+                }
+            }
+
             guard hasSession else { continue }
+            // Fast work the day before a game: no max-velocity sprinting, no demanding jumps.
+            if games(knownOn: d).contains(d + 1) {
+                for item in o.items where item.group == "sprint-maxv" || (item.group.hasPrefix("jump") && item.fatigue >= 3) {
+                    flag("scheduleFit", "fail", "SIM-FAST-GAME-EVE", day: d, "\(item.name) (\(item.group)) the day before a game.")
+                }
+            }
             // Schedule fit: the day before a game (as known that morning).
             if games(knownOn: d).contains(d + 1) {
                 for item in o.items where item.lower && item.fatigue >= 4 && item.role != "trunk" {
@@ -1190,7 +1253,9 @@ final class Simulator {
             }
             // After a lighter week a lift starts again from its last normal weight, never from the reduced one
             // (unless the last normal session missed reps).
-            if !o.deloadWeek {
+            // Phase 2.6 (owner, Q15): the reference is not a prescription — a maintenance, reduced or returning day
+            // may sit under it for a reason. Only a development day with no such reason is flagged.
+            if !o.deloadWeek, o.intent == TrainingIntent.develop.rawValue {
                 for item in o.items where item.block == "primaryStrength" {
                     guard let load = item.load else { continue }
                     var sawDeload = false
@@ -1342,6 +1407,13 @@ final class Simulator {
                     week.qualities[item.quality, default: 0] += 1
                     if item.performedSets > 0, let info = catalogue.item(item.slug), let type = PowerType.of(info.planProfile) {
                         week.powerTypes[type.rawValue, default: 0] += item.performedSets
+                        switch FastExposure.of(info.planProfile, block: item.block) {
+                        case .direct:
+                            week.powerTypesDirect[type.rawValue, default: 0] += item.performedSets
+                            week.fastFamilies[type.family.rawValue, default: 0] += item.performedSets
+                        case .preparation:
+                            week.powerTypesPreparation[type.rawValue, default: 0] += item.performedSets
+                        }
                     }
                 }
             }
@@ -1350,17 +1422,23 @@ final class Simulator {
             let lowerPainDays = days.filter { !lowerAreas.isDisjoint(with: $0.painAreas) }.count
             let illDays = range.filter { d in has("illness", on: d) || has("clearanceNeeded", on: d)
                 || (out.first { $0.day == d }?.painAreas.contains("head") ?? false) }.count
-            let facts = WeekDevelopmentFacts(
+            var facts = WeekDevelopmentFacts(
                 phase: phase(range.lowerBound), demands: sportInfo(range.lowerBound) == nil ? nil : demands,
                 // Practices that give the sport's conditioning: a light one (walkthrough, technique) doesn't.
                 practiceDays: range.filter { practice($0).map { $0 != .light } ?? false }.count,
                 restricted: WeekDevelopment.restricted(lowerBodyPain: lowerPainDays >= 4, illnessOrHead: illDays >= 4),
                 lighterWeek: (days.first?.deloadWeek ?? false) || range.contains { has("examWeek", on: $0) }
-                    || days.contains { $0.reasons.contains(PlanReason.taper.rawValue) })
+                    || days.contains { $0.reasons.contains(PlanReason.taper.rawValue) },
+                // Phase 2.6: a reported practice with sprints confirms speed from the sport (a report, not a measurement).
+                confirmed: range.contains { has("sprintPractice", on: $0) } ? [.speed] : [])
+            // Looking back, the week's development opportunities are known: gym development days that happened.
+            facts.opportunities = days.filter { $0.sessionType == SessionType.gymDevelopment.rawValue }.count
             let exposure: [DevelopmentQuality: Int] = [
-                .strength: week.lowerStrengthSets + week.upperPushSets + week.upperPullSets, .power: week.powerSets + week.landings,
-                .speed: week.sprintItems, .aerobic: week.aerobicMinutes,
-                .repeatedEffort: week.repeatedEffortMinutes, .mobility: week.mobilityItems, .movementControl: week.trunkSets]
+                // Phase 2.6: only direct fast work counts — a warm-up A-skip is not a sprint, a prep hop not a jump.
+                .strength: week.lowerStrengthSets + week.upperPushSets + week.upperPullSets, .power: week.fastFamilies["power"] ?? 0,
+                .speed: week.fastFamilies["speed"] ?? 0, .aerobic: week.aerobicMinutes,
+                .repeatedEffort: week.repeatedEffortMinutes, .mobility: week.mobilityItems,
+                .movementControl: week.trunkSets + (week.fastFamilies["movement"] ?? 0)]
             for (quality, status) in WeekDevelopment.statuses(facts) {
                 week.development[quality.rawValue] = status.rawValue
                 if status == .developmentRequired, (exposure[quality] ?? 0) == 0 { week.requiredWithoutExposure.append(quality.rawValue) }

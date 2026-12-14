@@ -1,0 +1,29 @@
+{
+  "title": "Rower, 18, strength and aerobic goals only",
+  "focus": "Zero fast work may be right: no power goal, no sprint or jump demand — check nothing is added by default.",
+  "athlete": {
+    "id": "sim-row18b",
+    "sport": "rowing",
+    "age": 18,
+    "experience": "experienced",
+    "equipment": "fullGym",
+    "goals": [
+      "strength",
+      "aerobicFitness"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [],
+  "seed": "1"
+}

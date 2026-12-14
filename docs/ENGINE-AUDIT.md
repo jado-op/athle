@@ -846,3 +846,129 @@ Until that exists, the model and the simulator's oracle are two labelled assumpt
 
 No Phase 2.6 speed and power overhaul. The deload stays every fourth week of a development block (heuristic). No new
 athlete-facing score.
+
+## 15. Phase 2.6 — speed, power and athletic movement (2026-12-14)
+
+Baseline: Phase 2.5 (TestFlight build 273, commit e963b1c). One engine, no separate speed engine, no new score. Evidence for
+every rule below, with its level: `docs/SPEED-POWER-MOVEMENT-RESEARCH.md` §7. Coach questions: `docs/EXPERT-REVIEW-2.6.md`.
+
+### 15.1 Corrections to the Phase 2.5 report (part A.4)
+
+The 2.5 text stays as written. These corrections apply to it:
+
+- **The conflict athlete (scenario 18), 264 → 275.** These are *working sets*, not conflicts, as the 2.5 summary
+  to the owner called them. `SIMULATION-BASELINE.md` labelled the column correctly.
+- **Deload-week sets.** The baseline says "fall 35–55 %". That is true for the rower (98 → 45) and the volleyball athlete
+  (234 → 144). It is **not** true for the powerlifter: 426 → 314 is about 26 %.
+- **Deload rhythm.** The code (`Deload.cycleWeeks = 5`, deload when `(weeks + 1) % 5 == 0`) runs four build weeks, then one
+  lighter week: the fifth week of each block. §14.9 above and `EXPERT-REVIEW-2.5.md` say "every fourth week". That is wrong.
+  `SESSION-CONSTRUCTION-RESEARCH.md` says "five-week rhythm", which is right. Nothing in the engine changed.
+
+### 15.2 Bug: the simulation dropped four development goals
+
+The simulation read a goal's name as a capacity (`Capacity(rawValue:)`). So `maxSpeed`, `verticalJump`, `agility` and
+`aerobicFitness` silently became nothing, while the app mapped them. There is now one table, `Capacity.fromGoal`
+(`SportDemands.swift`), read by `TodayEngine.goals()`, the simulation and the portal lab.
+
+### 15.3 What fast work is (parts B–D)
+
+- `PowerType` gains `landing` (stick and hold), `reactiveAgility` (a partner's cue) and `loadedPower` (loaded jumps,
+  Olympic pulls). `reactive-mirror-drill` moves from change of direction to reactive agility in `profiles.js`.
+- `FastFamily` (speed / power / movement) groups the types. `FastExposure.of(profile, block:)` says whether an item
+  develops the quality (a power or skill block) or only prepares for it (warm-up drills). Accounting only: it is never
+  shown to the athlete and never a score.
+- The simulation's weekly record splits `powerTypesDirect` from `powerTypesPreparation` and counts `fastFamilies`. A
+  warm-up skip no longer counts as speed work.
+
+### 15.4 Fast work needs a purpose (parts E–G, owner Q3/Q4)
+
+`SessionPlanner.fastHasPurpose` makes a capacity a fast target only for one of these reasons:
+
+- it is the athlete's goal;
+- the twin sees strength rising without speed;
+- the sport weighs it 0.5 or more;
+- (power only) the sport's cutting or lateral weight is 0.6 or more;
+- (power only) the athlete is at the foundation stage.
+
+On upper days, `SessionBuilder.upperPowerHasPurpose` leads with a throw only for one of these reasons:
+
+- the sport throws, swings, strikes or presses overhead (weight 0.5 or more);
+- power is a goal;
+- the athlete is at the foundation stage.
+
+Effects:
+
+- The powerlifter's fast work falls from 254 sets to 0. With a power goal (scenario 36) it gets 120.
+- The rower, swimmer and hockey defenceman get none, which the owner accepted (Q4).
+
+The skier's qualities gain `'lateral-power': 0.6` (a heuristic for coach review).
+
+### 15.5 Weekly accounting (part J)
+
+| Speed / power status | When it applies |
+|---|---|
+| `expected through sport` (was "addressed through sport", which claimed more than was known) | The sport weighs the quality, there are 2+ leg-heavy practices this week, and it is pre-season or in season |
+| `confirmed through sport` | The athlete reported sprints or jumps from practice this week |
+| `no appropriate opportunity` | The quality matters, but no development session this week could train it |
+
+The planner reads none of these. Nothing is taken out of a gym session because practice was assumed to cover it.
+
+### 15.6 Session construction (owner Q10, Q12–Q14)
+
+- **Q10, one reduction.** Work is never cut twice. Already-reduced work skips the deload reduction: a pain-return item, a
+  taper, or the first sessions back.
+- **Q12, rest.** 90 s is the foundation default, not a ceiling: a demanding lift (fatigue 4+) keeps its rest. After-practice,
+  primer and travel sessions no longer cap rest at 90 s. A short session drops lower-priority exercises in `fit` instead. This
+  is why the rower's same 48 sessions hold 756 → 666 working sets.
+- **Q13, ramp sets.** Ramp-up sets follow the exercise: none before a light, simple loaded move (fatigue ≤ 2), one before a
+  moderate one, two before the first demanding lift (fatigue 4+). This is a provisional heuristic.
+- **Q14, reduced days.** A reduced day no longer holds the weight unconditionally. It says: "Lighter day: last time's weight at
+  most — go lighter if it feels heavy."
+
+### 15.7 Bug: conditioning with nothing safe in it (found by scenario 35)
+
+Knee pain emptied the conditioning menu. The skier then got a 5-minute "conditioning" session of warm-up only. It counted as
+training, so it caused SIM-SAFE-7-DAYS and SIM-DUR-BREAKDOWN.
+
+Fix: `SessionBuilder.build` now turns a conditioning session with no conditioning item into targeted easy movement, with reason
+`NO_SAFE_CONDITIONING`. The reason is private, so it never reaches the Lock Screen. It is translated into all languages and
+added to the portal's `REASON`. The simulation reads the built session type, not the planner's.
+
+### 15.8 New independent checks
+
+| Check | Level | Self-test fixture |
+|---|---|---|
+| `SIM-FAST-PLYO-STAGE`: impact 3+ and technique 3+ for a beginner or an athlete under 15 | safety fail | `advanced-jump-beginner` |
+| `SIM-FAST-EQUIPMENT`: an item the day's kit can't run (home, travel, no gym) | fail | `equipment-missing`, `environment-travel` |
+| `SIM-FAST-JUMPS-BACK-TO-BACK`: landings the day after 20+ landings | fail | `jumps-after-jumps` |
+| `SIM-FAST-GAME-EVE`: max-velocity sprints or fatiguing jumps the day before a known game | scheduleFit fail | `fast-work-game-eve` |
+
+Existing checks catch the other three new fixtures (`sprint-knee-pain`, `jump-ankle-return`, `fast-work-sick-return`).
+Self-test: 27 of 27 fixtures caught. Suite: 42 scenarios (12 new: 31–42), 0 fails.
+
+### 15.9 Investigated, not changed
+
+- **Skier lateral power (Q5).** Skiing is a knee-risk sport, so at development stage its one power slot goes to landing skill
+  first (Lloyd & Oliver 2012; Petushek 2019). Lateral hop-to-stick is one of those landings, picked 7 times in 12 weeks. A
+  lateral *jump* would need a second slot: a 90-minute session or a performance-stage athlete. `powerOrder` already ranks
+  lateral jumps first for this sport. Eligibility stays authoritative (Q5), so nothing changed. This is a question for the
+  coach review.
+- **Foundation athletes get no fast block (scenarios 32, 38).** The gym advisor gives a foundation-stage athlete, a
+  beginner or an athlete under 15 the 30-minute "quick" session: "the anchor lifts, nothing extra". Quick sessions have no
+  power block, so `fastHasPurpose`'s foundation reason never reaches them. The weekly status shows the gap honestly
+  ("development required"). Changing the quick session is an owner decision (expert review, question 6).
+  A tried change was reverted because it changed nothing in any scenario: keep a primary-target power item over the last
+  accessory when trimming to time.
+- **More `SIM-FEAS-ESTIMATE-LOW` warnings** (powerlifter 13 → 35, soccer GK 6 → 14, volleyball middle 5 → 16). Removing a power
+  block took about 10 min off the app's estimate but only about 9 min off the simulation's independent estimate. Sessions that
+  were just inside the 1.35 ratio now fall outside it. The gap itself is the §14.4 setup-time disagreement between the two time
+  models, which the timing protocol (§14.8) is meant to settle. These are warnings, not fails. No constant changed without
+  measurement.
+- **Sprint space (E5).** The catalogue has no item-level "needs 20+ m of running space" fact, so a home or hotel athlete's
+  sprint eligibility rests on the equipment tags only (`SIM-FAST-EQUIPMENT` checks those). This is a known limitation.
+
+### 15.10 Not changed (part V)
+
+No speed engine, score, injury prediction or measured-speed claim. Pain overrides everything, as before. No Phase 2.7 work.
+Content changes (`profiles.js`, `sports.js`) ship in the packs: the backend serves them after a redeploy on the server, and
+the app build carries its own copy.

@@ -1,0 +1,28 @@
+{
+  "title": "Ice hockey forward, 17, off-season",
+  "focus": "Acceleration and lateral power off the ice, off-ice sprint space, landing control.",
+  "athlete": {
+    "id": "sim-hockeyf17",
+    "sport": "ice-hockey",
+    "position": "forward",
+    "format": "ice",
+    "age": 17,
+    "experience": "experienced",
+    "equipment": "fullGym",
+    "goals": [
+      "acceleration",
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [],
+  "seed": "1"
+}

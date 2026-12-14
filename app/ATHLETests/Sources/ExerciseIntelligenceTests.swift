@@ -341,8 +341,39 @@ final class ExerciseIntelligenceTests: XCTestCase {
         XCTAssertEqual(PowerType.of(p("jump-horizontal", "speed-strength")), .horizontal)
         XCTAssertEqual(PowerType.of(p("throw-rotational", "speed-strength")), .rotational)
         XCTAssertEqual(PowerType.of(p("throw-chest", "speed-strength")), .upperBodyThrow)
-        XCTAssertEqual(PowerType.of(p("landing", "deceleration")), .deceleration)
+        XCTAssertEqual(PowerType.of(p("landing", "deceleration")), .landing)
+        XCTAssertEqual(PowerType.of(p("decel", "deceleration")), .deceleration)
+        XCTAssertEqual(PowerType.of(p("reactive-agility", "change-of-direction")), .reactiveAgility)
+        XCTAssertEqual(PowerType.of(p("olympic", "speed-strength")), .loadedPower)
+        XCTAssertEqual(PowerType.of(p("push-vertical-power", "strength-speed")), .loadedPower)
         XCTAssertEqual(PowerType.of(p("shuttle", "repeated-sprint", role: "conditioning")), .repeatedEffort)
         XCTAssertNil(PowerType.of(p("squat-bilateral", "max-strength", role: "primary")))
     }
+
+    /// Phase 2.6 (part B): a warm-up drill prepares a quality, it doesn't develop it.
+    func testPreparationIsNotDirectExposure() {
+        func p(_ group: String, _ quality: String, role: String) -> ExerciseProfile {
+            ExerciseProfile(pattern: "sprint", role: role, regions: ["lower"], fatigue: 1, impact: 1, technique: 1,
+                            legLoad: 1, group: group, quality: quality)
+        }
+        XCTAssertEqual(FastExposure.of(p("sprint-mechanics", "max-velocity", role: "prep"), block: "prep"), .preparation)
+        XCTAssertEqual(FastExposure.of(p("sprint-mechanics", "max-velocity", role: "prep"), block: "power"), .preparation)
+        XCTAssertEqual(FastExposure.of(p("sprint-accel-drill", "acceleration", role: "speed"), block: "power"), .preparation)
+        XCTAssertEqual(FastExposure.of(p("sprint-maxv", "max-velocity", role: "speed"), block: "prep"), .preparation)
+        XCTAssertEqual(FastExposure.of(p("sprint-maxv", "max-velocity", role: "speed"), block: "power"), .direct)
+        XCTAssertEqual(PowerType.maxVelocity.family, .speed)
+        XCTAssertEqual(PowerType.landing.family, .movement)
+        XCTAssertEqual(PowerType.loadedPower.family, .power)
+    }
+
+    /// Phase 2.6: one goal table for the app and the simulation — every goal the athlete can pick reaches the planner.
+    func testEveryGoalMapsToACapacity() {
+        XCTAssertEqual(Capacity.fromGoal("maxSpeed"), .speed)
+        XCTAssertEqual(Capacity.fromGoal("verticalJump"), .power)
+        XCTAssertEqual(Capacity.fromGoal("agility"), .coordination)
+        XCTAssertEqual(Capacity.fromGoal("aerobicFitness"), .aerobic)
+        XCTAssertEqual(Capacity.fromGoal("strength"), .strength)
+        XCTAssertNil(Capacity.fromGoal("confidence"))
+    }
+
 }

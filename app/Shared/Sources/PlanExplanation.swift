@@ -217,6 +217,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         if easing.count > 1 { behind.append(contentsOf: easing.dropFirst()) }
         if r.contains(.firstSessionsBack) { behind.append("Your first strength sessions back are a bit lighter: muscles get sorest after the first one, and they adapt fast — by the third session you're back to full.") }
         if r.contains(.taper) { behind.append("A tournament or meet is coming: half the sets at the same weights, so you arrive strong and fresh.") }
+        if r.contains(.noSafeConditioning) { behind.append("Every conditioning option today would load what hurts or needs kit you don't have, so this is easy movement instead. Conditioning comes back when it fits again.") }
         if r.contains(.jumpsYesterday) { behind.append("You jumped yesterday. Today's fast work is throws, because legs need about 48 hours between jump sessions.") }
         if r.contains(.landingsCapped) { behind.append("Jumps are capped at what you're ready to land in one session; more come as your training age grows.") }
         if !behind.isEmpty { add("What's behind it?", behind.joined(separator: " ")) }
@@ -370,7 +371,8 @@ public extension PlanExplanation {
     /// Screen anyone nearby can read (docs/PLAN-CHANGES-RESEARCH.md P13).
     static let privateReasons: Set<PlanReason> = [
         .reflectionSomethingHurt, .returnAfterIllness, .highLowerBodyFatigue, .lowerBodyFatigue,
-        .highUpperBodyFatigue, .lowReadiness, .belowNormalReadiness, .painReturn, .twinShortSleep, .twinFlatDays
+        .highUpperBodyFatigue, .lowReadiness, .belowNormalReadiness, .painReturn, .twinShortSleep, .twinFlatDays,
+        .noSafeConditioning
     ]
 
     /// The same short because, without anything private.
@@ -388,6 +390,7 @@ public extension PlanExplanation {
             (.reflectionSomethingHurt, "Something hurt yesterday"),
             (.returnAfterIllness, "Back from being sick"),
             (.painReturn, "Easing back in after pain"),
+            (.noSafeConditioning, "Easy movement instead of conditioning"),
             (.taper, tr("\(event) day close: fewer sets")),
             (.highLowerBodyFatigue, "Legs very tired"),
             (.lowerBodyFatigue, "Legs tired"),

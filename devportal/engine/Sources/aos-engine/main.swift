@@ -107,7 +107,7 @@ func trainingDay(_ s: Scenario) -> TrainingDay {
     let sport = catalogue.sportsBySlug[s.sport] ?? allSportsBySlug[s.sport]
     let recent = RecentLoad(days: (s.recent ?? []).map { r in
         DayLoad(daysAgo: r.daysAgo, practice: practiceIntensity(r.practice), game: r.game ?? false,
-                capacities: (r.capacities ?? []).compactMap(Capacity.init(rawValue:)),
+                capacities: (r.capacities ?? []).compactMap(Capacity.fromGoal),
                 lowerPattern: r.lowerPattern, upperPattern: r.upperPattern, heavyLower: r.heavyLower ?? false,
                 conditioningMinutes: r.conditioningMinutes ?? 0, sessionType: r.sessionType.flatMap(SessionType.init(rawValue:)))
     })
@@ -119,7 +119,7 @@ func trainingDay(_ s: Scenario) -> TrainingDay {
         age: s.age ?? 16,
         experience: s.experience.flatMap(TrainingExperience.init(rawValue:)) ?? .intermediate,
         demands: SportDemandsTable.demands(sport: sport, position: s.position),
-        goals: (s.goals ?? []).compactMap(Capacity.init(rawValue:)),
+        goals: (s.goals ?? []).compactMap(Capacity.fromGoal),
         practice: practiceIntensity(s.practice),
         gameToday: s.gameToday ?? false,
         daysToNextGame: s.daysToNextGame,
@@ -161,6 +161,11 @@ struct ItemOut: Codable {
     var quality: String
     var muscles: [String]
     var venue: String?
+    /// Phase 2.6: what kind of fast work this is (`PowerType`), its family and whether it trains it (direct)
+    /// or only prepares it (warm-up drills).
+    var fastType: String?
+    var fastFamily: String?
+    var fastExposure: String?
 }
 
 struct AdviceOut: Codable {
@@ -233,7 +238,10 @@ func plan(_ s: Scenario) -> PlanOut {
                        blockTitle: item.block?.title, dose: doseText(item.dose), restSec: item.restSec,
                        effort: item.effort, rationale: item.rationale, quality: item.quality,
                        muscles: info.map { Array($0.muscles.filter { $0.value >= 0.5 }.keys).sorted() } ?? [],
-                       venue: info.map { "\($0.venue)" })
+                       venue: info.map { "\($0.venue)" },
+                       fastType: info.flatMap { PowerType.of($0.planProfile)?.rawValue },
+                       fastFamily: info.flatMap { PowerType.of($0.planProfile).map { "\($0.family)" } },
+                       fastExposure: info.flatMap { i in PowerType.of(i.planProfile).map { _ in "\(FastExposure.of(i.planProfile, block: item.block?.rawValue))" } })
     }
     return PlanOut(
         stage: day.stage.rawValue,

@@ -1,0 +1,26 @@
+{
+  "title": "Basketball forward, 14, beginner, off-season",
+  "focus": "Foundation stage plyometrics: landing before jumping, low contacts, nothing coached, conservative progression.",
+  "athlete": {
+    "id": "sim-bb14",
+    "sport": "basketball",
+    "position": "forward",
+    "age": 14,
+    "experience": "beginner",
+    "equipment": "fullGym",
+    "goals": [
+      "verticalJump"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [],
+  "seed": "1"
+}

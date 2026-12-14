@@ -105,7 +105,7 @@ hill-bounds: jump power l 3 3 2 3 jump-horizontal
 t-drill: change-of-direction speed l 2 2 1 2 cod
 l-drill: change-of-direction speed l 2 2 1 2 cod
 pro-agility-plant-hold: deceleration power l 2 2 1 2 decel
-reactive-mirror-drill: change-of-direction speed l 2 2 1 2 cod
+reactive-mirror-drill: change-of-direction speed l 2 2 1 2 reactive-agility
 crossover-run-drill: change-of-direction speed l 2 2 2 2 cod
 backpedal-to-sprint: change-of-direction speed l 2 2 1 2 cod
 eccentric-step-down: unilateral-lower accessory l 2 0 1 1 single-leg-knee
