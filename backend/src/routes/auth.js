@@ -2,7 +2,7 @@ import express from 'express';
 
 import { AppleIdentityError, verifyAppleIdentityToken } from '../lib/appleIdentity.js';
 import { signSessionToken } from '../lib/sessionToken.js';
-import { hashSecret } from './consent.js';
+import { AGE_OF_CONSENT, CONSENT_REGIONS, hashSecret } from './consent.js';
 
 /**
  * Sign in with Apple, end to end (§3, §14, M4). The only account creation
@@ -16,7 +16,7 @@ export function authRouter({ prisma, keyStore, appleBundleId, sessionSecret, app
   const router = express.Router();
 
   router.post('/apple', async (req, res) => {
-    const { identityToken, rawNonce, birthDate, authorizationCode, athleteId: proposedId, consent } = req.body ?? {};
+    const { identityToken, rawNonce, birthDate, authorizationCode, athleteId: proposedId, consent, region } = req.body ?? {};
     if (typeof identityToken !== 'string' || identityToken.length === 0) {
       res.status(400).json({ error: 'missing_identity_token' });
       return;
@@ -38,6 +38,17 @@ export function authRouter({ prisma, keyStore, appleBundleId, sessionSecret, app
     }
 
     let athlete = await prisma.athlete.findUnique({ where: { appleUserId: sub } });
+
+    // Under 16 in the EU/EEA/CH (the phone's region, which the app sends): no account and
+    // no sign-in without a parent's yes (GDPR Art. 8). The app already holds everything
+    // back until then; this is the server not trusting the client on it. Same answer
+    // as the app's own hold-back (451 parent_consent_needed).
+    const knownBirth = athlete?.birthDate ?? (typeof birthDate === 'string' && !Number.isNaN(Date.parse(birthDate)) ? new Date(birthDate) : null);
+    if (knownBirth && needsParentConsent(knownBirth, region)
+      && !(await hasParentConsent(prisma, consent, athlete?.id ?? null))) {
+      res.status(451).json({ error: 'parent_consent_needed' });
+      return;
+    }
 
     if (!athlete) {
       // §2: the age gate happens client-side before an account is ever
@@ -122,8 +133,26 @@ export async function linkConsent(prisma, consent, athleteId) {
   }
 }
 
-function ageInYears(birthDate) {
-  const now = new Date();
+/** True when the phone's region asks for a parent's yes and the athlete is under 16. */
+export function needsParentConsent(birthDate, region, now = new Date()) {
+  if (typeof region !== 'string' || !CONSENT_REGIONS.has(region.toUpperCase())) return false;
+  return ageInYears(birthDate, now) < AGE_OF_CONSENT;
+}
+
+/** A yes already linked to this account, or the approved, not yet linked request the app holds. */
+async function hasParentConsent(prisma, consent, athleteId) {
+  if (athleteId && await prisma.consentRequest.findFirst({ where: { athleteId, status: 'approved' } })) return true;
+  if (!consent || typeof consent.id !== 'string' || typeof consent.secret !== 'string' || !UUID.test(consent.id)) return false;
+  const row = await prisma.consentRequest.findFirst({
+    where: {
+      id: consent.id, pollSecretHash: hashSecret(consent.secret), status: 'approved',
+      OR: athleteId ? [{ athleteId: null }, { athleteId }] : [{ athleteId: null }],
+    },
+  });
+  return Boolean(row);
+}
+
+function ageInYears(birthDate, now = new Date()) {
   let age = now.getUTCFullYear() - birthDate.getUTCFullYear();
   const hasHadBirthdayThisYear = (
     now.getUTCMonth() > birthDate.getUTCMonth()

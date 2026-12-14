@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PRIVACY_BODY, SUPPORT_BODY, TERMS_BODY, UPDATED } from '../backend/src/routes/legal.js';
+import { IMPRINT_BODY, PRIVACY_BODY, SUPPORT_BODY, TERMS_BODY, UPDATED } from '../backend/src/routes/legal.js';
 import { SITE, layout } from './src/parts.mjs';
 import * as pages from './src/pages.mjs';
 import { SPORT_VENUE, worldScript, unreachable } from './src/world.mjs';
@@ -61,13 +61,15 @@ const legalPage = (pathName, title, description, body) => ({
 </div></section>
 <div class="narrow prose">${body
     .replace('action="support/messages"', 'action="/athleteos/support/messages"')
-    .replace('href="support"', 'href="/support/"')}</div>`,
+    .replaceAll('href="support"', 'href="/support/"')
+    .replaceAll('href="privacy"', 'href="/privacy/"')}</div>`,
 });
 
 const all = [
   pages.home, pages.features, pages.coaches, pages.parents, pages.safety, pages.pricing, pages.sports, ...pages.venuePages, pages.notFound, pages.open,
   legalPage('/privacy/', 'Privacy Policy', 'How ATHLE handles data: the minimum needed, no ads, no tracking, nothing sold, and deletion at any time.', PRIVACY_BODY),
   legalPage('/terms/', 'Terms of Use', 'The terms for using ATHLE, its subscriptions and its community rules.', TERMS_BODY),
+  legalPage('/impressum/', 'Impressum', 'Who runs ATHLE and how to reach them (Angaben gemäß § 5 DDG).', IMPRINT_BODY),
   legalPage('/support/', 'Support', 'Get help with ATHLE: common questions and a form to contact us.', SUPPORT_BODY),
 ];
 

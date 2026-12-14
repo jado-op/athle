@@ -345,7 +345,9 @@ Reading files, CI logs or the GitHub API needs no lock.
   sends data up is held back in `APIClient.perform` (reads, deletes, asking a parent and reports pass);
   sign-in, team join and the parent page show `ParentConsentCard` ("Ask a parent"). The parent decides on
   an emailed link (`backend/src/routes/consent.js`, mailed by the parent-email cron); the yes is linked
-  to the account at sign-in and deleted with it. Log out keeps it on the phone; delete forgets it.
+  to the account at sign-in and deleted with it. The server enforces it too (owner, 2026-12-14): sign-in sends the phone's
+  region, under 16 there without an approved request = 451 `parent_consent_needed`; a parent withdrawing a yes deletes the
+  account (`lib/accountDeletion.js`, shared with Delete account). Log out keeps it on the phone; delete forgets it.
 - Competitions (owner, 2026-11-18): Home's trophy button opens the hub (`CompetitionViews.swift`):
   next competition with countdown and the athlete's own chance (self-rated, never a prediction),
   "until the next one" focus points (`CompetitionCoach`: last result's "to improve" + twin insights),
@@ -698,7 +700,8 @@ Reading files, CI logs or the GitHub API needs no lock.
 - Legal pass (owner, 2026-12-14, the "20 things so your app doesn't get sued" list): the privacy policy names its service providers
   (Cloudflare, encrypted backup storage, Apple, Google opt-in) and the rights section; terms point to Apple's EULA and refunds;
   data export is free (never on a Pro list); the age gate opens on today and needs the athlete's own pick (no preset age);
-  sign-in links Terms and Privacy; no claim without a source (sleep ranges name the AASM). Impressum and a lawyer's review wait on the owner.
+  sign-in links Terms and Privacy; no claim without a source (sleep ranges name the AASM). Impressum: `/impressum/` (name + email from `legal.js` OPERATOR/CONTACT_EMAIL).
+  The website's pixel world and map are off (`WORLD_ENABLED` in `website/src/parts.mjs`; ChatGPT images) — never delete them.
 - Every milestone ships with real, reachable UI — no headless engine code, no
   placeholder or debug text.
 - **Code goes to master** (owner, 2026-09-27; again 2026-11-17: "always put everything on

@@ -1,4 +1,5 @@
 import express from 'express';
+import { deleteAccount } from '../lib/accountDeletion.js';
 
 import { forgetAccount, requireAuth } from '../lib/requireAuth.js';
 
@@ -40,34 +41,8 @@ export function athleteRouter({ prisma, sessionSecret, appleRevoker = null }) {
   });
 
   router.delete('/me', async (req, res) => {
-    // Revoke the Sign in with Apple grant first (App Store 5.1.1(v)), while
-    // the refresh token still exists; a failure is logged, never blocks deletion.
-    if (appleRevoker) {
-      const athlete = await prisma.athlete.findUnique({ where: { id: req.athleteId } });
-      if (athlete?.appleRefreshToken) {
-        try {
-          const ok = await appleRevoker.revoke(athlete.appleRefreshToken);
-          if (!ok) console.error('[siwa] revoke was refused');
-        } catch (err) {
-          console.error('[siwa] revoke failed', err?.message ?? '');
-        }
-      }
-    }
-    // Rows that point at the athlete without a cascading relation go in the
-    // same transaction: return-to-play steps (health data, only tied to the
-    // team), their reports, training-together sessions/progress and web
-    // dashboard sign-ins. The athlete row last; deleteMany, so a retried
-    // request is not an error —
-    // the athlete is deleted either way, which is all this endpoint promises.
     const id = req.athleteId;
-    await prisma.$transaction([
-      prisma.rtpEntry.deleteMany({ where: { athleteId: id } }),
-      prisma.report.deleteMany({ where: { reporterId: id } }),
-      prisma.partnerProgress.deleteMany({ where: { athleteId: id } }),
-      prisma.partnerSession.deleteMany({ where: { createdBy: id } }),
-      prisma.webLogin.deleteMany({ where: { athleteId: id } }),
-      prisma.athlete.deleteMany({ where: { id } }),
-    ]);
+    await deleteAccount(prisma, id, { appleRevoker });
     // Every sign-in of this account ends now, on every device and the coach dashboard.
     forgetAccount(id);
     res.status(204).end();

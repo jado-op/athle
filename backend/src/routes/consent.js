@@ -2,6 +2,9 @@ import crypto from 'node:crypto';
 
 import express from 'express';
 
+import { deleteAccount } from '../lib/accountDeletion.js';
+import { forgetAccount } from '../lib/requireAuth.js';
+
 import { page } from './parent.js';
 
 const TOKEN = /^[A-Za-z0-9_-]{32,64}$/;
@@ -15,6 +18,14 @@ function escape(value) {
 }
 
 export const hashSecret = (secret) => crypto.createHash('sha256').update(String(secret)).digest('hex');
+
+/** EU27 + Iceland, Liechtenstein, Norway (EEA) + Switzerland — the same list as the app's ParentConsent.regions. */
+export const CONSENT_REGIONS = new Set([
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT',
+  'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
+  'IS', 'LI', 'NO', 'CH',
+]);
+export const AGE_OF_CONSENT = 16;
 
 /** pending | approved | declined | expired — what the app and the page see. */
 export function consentStatus(row, now = new Date()) {
@@ -38,13 +49,15 @@ function cleanName(value) {
  *   GET  /consent/requests/:id?secret=…   → { status }  (the app polls on foreground)
  *   GET  /consent/:token            the parent's page: what is stored, Approve / Decline
  *   POST /consent/:token/approve    (form) idempotent
- *   POST /consent/:token/decline    (form) idempotent; also withdraws an earlier yes
+ *   POST /consent/:token/decline    (form) idempotent; also withdraws an earlier yes — and a
+ *                                   withdrawn yes deletes the account it was linked to, with
+ *                                   everything on the server (GDPR Art. 7(3), 17(1)(b))
  *
  * The email goes out with the parent emails (src/lib/parentMail.js, host cron).
  * At sign-in the app sends { consent: { id, secret } } and the request is
  * linked to the account (src/routes/auth.js, linkConsent).
  */
-export function consentRouter({ prisma, now = () => new Date() }) {
+export function consentRouter({ prisma, appleRevoker = null, now = () => new Date() }) {
   const router = express.Router();
   const form = express.urlencoded({ extended: false, limit: '2kb' });
 
@@ -118,6 +131,13 @@ export function consentRouter({ prisma, now = () => new Date() }) {
           where: { token: row.token },
           data: { status: target, decidedAt: now() },
         });
+        // A withdrawn yes: the account it allowed goes, with everything stored for it
+        // (the request row cascades with the account). The phone keeps working on its own.
+        if (target === 'declined' && row.status === 'approved' && row.athleteId) {
+          await deleteAccount(prisma, row.athleteId, { appleRevoker });
+          forgetAccount(row.athleteId);
+          current = { ...current, athleteId: null };
+        }
       }
       res.type('html').send(renderConsentPage(current, consentStatus(current, now())));
     });
@@ -160,7 +180,7 @@ export function consentEmail(row, link) {
       `Read more and decide: ${link}`,
       '',
       `The link works for ${CONSENT_DAYS} days. If you say no, or do nothing, the app keeps working on the phone only.`,
-      'You can withdraw your permission later on the same page. If you don\'t know what this is, ignore this email.',
+      'You can withdraw your permission later on the same page; that deletes the account and everything stored on our server. If you don\'t know what this is, ignore this email.',
     ].join('\n'),
   };
 }
@@ -177,10 +197,10 @@ function renderConsentPage(row, status) {
     decide = `<section><p>${who} is under 16 and lives in the EU, so ATHLE works on their phone only until a parent agrees. Do you agree to the backup and the features above?</p>
 ${button('approve', 'Yes, I agree', true)}${button('decline', 'No', false)}</section>`;
   } else if (status === 'approved') {
-    decide = `<section><p>Thank you — you agreed. ${who}'s app can now back up and join a team. Changed your mind? You can withdraw here; the app goes back to the phone only.</p>
+    decide = `<section><p>Thank you — you agreed. ${who}'s app can now back up and join a team. Changed your mind? You can withdraw here: the account and everything stored on our server are deleted, and the app goes back to the phone only.</p>
 ${button('decline', 'Withdraw my permission', false)}</section>`;
   } else if (status === 'declined') {
-    decide = `<section><p>You said no. ATHLE keeps working on ${who === 'Your child' ? 'your child\'s' : `${who}'s`} phone only, and nothing is sent to our server.</p></section>`;
+    decide = `<section><p>You said no. ATHLE keeps working on ${who === 'Your child' ? 'your child\'s' : `${who}'s`} phone only, nothing is sent to our server, and anything that was stored there has been deleted.</p></section>`;
   } else {
     decide = '<section><p>This request has expired. Your athlete can ask again in the app.</p></section>';
   }

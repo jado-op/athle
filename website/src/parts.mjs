@@ -53,6 +53,9 @@ const NAV = [
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 // ---------- The world: the page's place, its doors, the map ----------
+// Switched off (owner, 2026-12-14: "disable erstmal die map funktion… aber lösche sie nicht"): its scenes are
+// ChatGPT images. Turning this back on restores the pixel button, the map and the world scripts as before.
+export const WORLD_ENABLED = false;
 const placeName = (p) => PLACES[p]?.name ?? '';
 
 export function worldStage(path) {
@@ -82,7 +85,7 @@ function mapDialog() {
 
 
 export function layout({ path, title, description, body, ogTitle, noindex = false, head = '' }) {
-  const stage = worldStage(path);
+  const stage = WORLD_ENABLED ? worldStage(path) : '';
   const fullTitle = path === '/' ? title : `${title} | ATHLE`;
   const canonical = `${SITE}${path === '/404.html' ? '/' : path}`;
   const nav = NAV.map(([href, label]) => `<a href="${href}"${path === href ? ' aria-current="page"' : ''}>${label}</a>`).join('');
@@ -112,7 +115,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=__V__">
-<script>(()=>{const h=document.documentElement,g=(k)=>{try{return localStorage.getItem(k)}catch(e){return null}};h.classList.add('js',matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'motion');if(g('aos-theme')==='dark'){h.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#0c0b10'}if(g('aos-world')==='on')h.classList.add('world-on');if([11,0,1].includes(new Date().getMonth()))h.dataset.season='winter'})()</script>
+<script>(()=>{const h=document.documentElement,g=(k)=>{try{return localStorage.getItem(k)}catch(e){return null}};h.classList.add('js',matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'motion');if(g('aos-theme')==='dark'){h.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#0c0b10'}${WORLD_ENABLED ? "if(g('aos-world')==='on')h.classList.add('world-on');" : ''}if([11,0,1].includes(new Date().getMonth()))h.dataset.season='winter'})()</script>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'ATHLE', operatingSystem: 'iOS', applicationCategory: 'HealthApplication', url: SITE, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } })}</script>
 ${head}</head>
 <body${stage ? ' class="has-world"' : ''}>
@@ -122,8 +125,8 @@ ${head}</head>
     <a class="logo" href="/" aria-label="ATHLE home">${logo()}</a>
     <span class="place" aria-live="polite">${esc(placeName(path))}</span>
     <nav class="menu" aria-label="Main">${nav}</nav>
-    <button class="icon-btn world-toggle" type="button" aria-pressed="false" title="Walk the campus (pixel world)" aria-label="Walk the campus">${PIXEL_ICON}</button>
-    <button class="btn small map-open" type="button" aria-haspopup="dialog" aria-controls="map">Map</button>
+${WORLD_ENABLED ? `    <button class="icon-btn world-toggle" type="button" aria-pressed="false" title="Walk the campus (pixel world)" aria-label="Walk the campus">${PIXEL_ICON}</button>
+    <button class="btn small map-open" type="button" aria-haspopup="dialog" aria-controls="map">Map</button>` : ''}
     <button class="icon-btn theme-toggle" type="button" aria-pressed="false" title="Dark mode" aria-label="Dark mode">${THEME_ICON}</button>
     <a class="btn small primary" href="${APP_STORE}" rel="noopener">Get the app</a>
     <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav"><span></span></button>
@@ -131,7 +134,7 @@ ${head}</head>
 </header>
 <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile" data-lenis-prevent>${nav}<a href="${DASHBOARD}">Coach dashboard</a><a class="btn primary" href="${APP_STORE}" rel="noopener">Get ATHLE</a></nav>
 ${stage}
-${mapDialog()}
+${WORLD_ENABLED ? mapDialog() : ''}
 <main id="main">
 ${body}
 </main>
@@ -145,7 +148,7 @@ ${body}
       </div>
       <div><h4>Product</h4><ul><li><a href="/features/">How it works</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/safety/">Safety &amp; privacy</a></li><li><a href="/sports/">All 60 sports</a></li></ul></div>
       <div><h4>For</h4><ul><li><a href="/coaches/">Coaches</a></li><li><a href="/coaches/#trainers">Athletic trainers</a></li><li><a href="/parents/">Parents</a></li><li><a href="${DASHBOARD}">Coach dashboard</a></li></ul></div>
-      <div><h4>Help</h4><ul><li><a href="/support/">Support</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="/support/">Support</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/impressum/">Impressum</a></li></ul></div>
     </div>
     <div class="fine">
       <p>ATHLE provides general training information for athletes 13 and older. It isn't medical advice. It doesn't predict injuries or clear anyone to return to play, and it doesn't replace a coach, athletic trainer or doctor.</p>
@@ -157,8 +160,8 @@ ${body}
 <script src="/assets/vendor/gsap.min.js" defer></script>
 <script src="/assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="/assets/site.js?v=__V__" defer></script>
-<script src="/assets/world.js?v=__V__" defer></script>
-<script src="/assets/world-engine.js?v=__V__" defer></script>
+${WORLD_ENABLED ? `<script src="/assets/world.js?v=__V__" defer></script>
+<script src="/assets/world-engine.js?v=__V__" defer></script>` : ''}
 </body>
 </html>
 `;

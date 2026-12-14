@@ -186,3 +186,40 @@ test('the privacy policy explains parental consent', () => {
   assert.match(PRIVACY_BODY, /under 16/);
   assert.match(PRIVACY_BODY, /parent/i);
 });
+
+test('under 16 with an EU/EEA/CH phone region needs a parent; elsewhere or at 16 it does not', async () => {
+  const { needsParentConsent } = await import('../src/routes/auth.js');
+  const now = new Date('2026-12-14T12:00:00Z');
+  const fifteen = new Date('2011-06-01T00:00:00Z');
+  const sixteen = new Date('2010-12-14T00:00:00Z');
+  assert.equal(needsParentConsent(fifteen, 'DE', now), true);
+  assert.equal(needsParentConsent(fifteen, 'ch', now), true);
+  assert.equal(needsParentConsent(fifteen, 'US', now), false);
+  assert.equal(needsParentConsent(fifteen, undefined, now), false);
+  assert.equal(needsParentConsent(sixteen, 'DE', now), false);
+});
+
+test('a withdrawn yes deletes the account it was linked to; a plain no deletes nothing', async () => {
+  const prisma = fakePrisma();
+  const deleted = [];
+  for (const model of ['rtpEntry', 'report', 'partnerProgress', 'partnerSession', 'webLogin', 'athlete']) {
+    prisma[model] = { async deleteMany({ where }) { deleted.push([model, where]); return { count: 1 }; } };
+  }
+  prisma.$transaction = (ops) => Promise.all(ops);
+  const { url, close } = await serve(prisma);
+  try {
+    assert.equal((await ask(url, { parentEmail: 'a@example.com' })).status, 201);
+    assert.equal((await ask(url, { parentEmail: 'b@example.com' }, '203.0.113.2')).status, 201);
+    const [linked, plain] = prisma.rows;
+    assert.equal((await decide(url, linked.token, 'approve')).status, 200);
+    linked.athleteId = 'athlete-1';
+    const page = await (await decide(url, linked.token, 'decline')).text();
+    assert.match(page, /deleted/);
+    assert.ok(deleted.some(([model, where]) => model === 'athlete' && where.id === 'athlete-1'));
+    const before = deleted.length;
+    assert.equal((await decide(url, plain.token, 'decline')).status, 200);
+    assert.equal(deleted.length, before);
+  } finally {
+    await close();
+  }
+});

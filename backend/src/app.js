@@ -129,7 +129,7 @@ export function createApp({
   if (prisma) {
     app.use(linksRouter({ prisma, packsDir }));
     // Parent consent (GDPR Art. 8): public, no sign-in.
-    app.use(consentRouter({ prisma }));
+    app.use(consentRouter({ prisma, appleRevoker }));
   }
 
   // §3: "content packs, per-sport bundles, versioned and served over HTTPS

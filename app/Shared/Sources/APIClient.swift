@@ -126,6 +126,9 @@ public struct APIClient: Sendable {
         if ParentConsentStore.status() == .approved, let consent = ParentConsentStore.request() {
             body["consent"] = ["id": consent.id, "secret": consent.secret]
         }
+        // The phone's region (a setting, not a location; never stored): the server checks the
+        // parent's yes for under-16s in the EU/EEA/CH itself.
+        if let region = Locale.current.region?.identifier { body["region"] = region }
         // A guest signing in keeps their id when the account is new.
         if let athleteId { body["athleteId"] = athleteId }
         if let rawNonce { body["rawNonce"] = rawNonce }

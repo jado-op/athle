@@ -442,7 +442,7 @@ export const pricing = {
     </div>
     <div class="tile plan reveal">
       <h3>Pro Yearly</h3><p class="muted">Covers the season and the off-season.</p>
-      <div class="price"><b class="num">$24.99</b><small>/ year</small></div><p class="note">About $2.08 a month, billed once a year</p>
+      <div class="price"><b class="num">$24.99</b><small>/ year</small></div><p class="note">Free for 7 days, then about $2.08 a month</p>
       ${list(['Everything in Pro Monthly', 'Billed once a year'])}
       <a class="btn" href="${APP_STORE}" rel="noopener">Start in the app <span class="arrow">→</span></a>
     </div>

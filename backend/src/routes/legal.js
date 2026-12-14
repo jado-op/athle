@@ -8,7 +8,21 @@ import express from 'express';
 
 export const UPDATED = '14 December 2026';
 
+export const OPERATOR = 'Jacob Schubert';
+export const CONTACT_EMAIL = 'contact@lejacob.dev';
+
+export const IMPRINT_BODY = `
+<section><h2>Angaben gemäß § 5 DDG</h2>
+<p>${OPERATOR}<br>E-Mail: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p></section>
+<section><h2>Verantwortlich für den Inhalt</h2>
+<p>${OPERATOR}</p></section>
+<section><h2>Legal notice (English)</h2>
+<p>ATHLE, its app and this website are run by ${OPERATOR}. Contact: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> or the <a href="support">Support page</a>.</p></section>
+`;
+
 export const PRIVACY_BODY = `
+<section><h2>Who is responsible</h2>
+<p>ATHLE is run by ${OPERATOR}, who is the controller for the data described here. Contact: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> or the <a href="support">Support page</a>. Full details: <a href="https://athle.lejacob.dev/impressum/">Impressum</a>.</p></section>
 <section><h2>The short version</h2>
 <p>ATHLE is a training app for athletes aged 13 and up. We collect the minimum needed to keep your training plan and history safe across devices. We never sell your data, never show ads, never use third-party analytics or trackers, and never share your data with anyone except the service providers listed under "Where your data lives".</p></section>
 <section><h2>What we store</h2>
@@ -44,7 +58,7 @@ export const PRIVACY_BODY = `
 <section><h2>Using the app without an account</h2>
 <p>If you continue without an account, everything stays on your device and nothing is sent to our server. Signing in with Apple later backs it up.</p></section>
 <section><h2>Under 16 in the EU</h2>
-<p>If you are under 16 and live in the EU, the EEA or Switzerland, ATHLE works on your phone only until a parent agrees: no account, backup, team or parent summary, and nothing about you is sent to our server. When you ask a parent, we store their email address and their answer, send them one email that explains what we store, and delete the request if it is not used. A parent's yes is kept with your account and deleted with it; a parent can withdraw it on the same page at any time.</p></section>
+<p>If you are under 16 and live in the EU, the EEA or Switzerland, ATHLE works on your phone only until a parent agrees: no account, backup, team or parent summary, and nothing about you is sent to our server. When you ask a parent, we store their email address and their answer, send them one email that explains what we store, and delete the request if it is not used. A parent's yes is kept with your account and deleted with it; a parent can withdraw it on the same page at any time, which deletes the account and everything stored on our server. To check this, the app sends your phone's region setting when you sign in; it is not stored.</p></section>
 <section><h2>Reports and messages</h2>
 <p>If you report content, we store what you reported and when, linked to your account, to review it; deleting your account deletes your reports. Messages sent through the Support page are stored with the email address you give, only to answer you.</p></section>
 <section><h2>Where your data lives</h2>
@@ -69,7 +83,8 @@ export const TERMS_BODY = `
 <section><h2>Purchases and refunds</h2><p>Subscriptions are sold and billed by Apple. Refunds follow Apple's rules: request one at reportaproblem.apple.com. Apple's standard <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Licensed Application End User License Agreement</a> applies to the app together with these terms.</p></section>
 <section><h2>Your content</h2><p>Your training data belongs to you. You can export it from Me → Export my data, and delete it at any time.</p></section>
 <section><h2>Acceptable use</h2><p>Don't attempt to access other people's data, interfere with the service, or reverse-engineer it for that purpose. Follow the community rules above.</p></section>
-<section><h2>Contact</h2><p>Questions or problems: use the form on the <a href="support">Support page</a>.</p></section>
+<section><h2>Who runs it</h2><p>ATHLE is run by ${OPERATOR} (<a href="https://athle.lejacob.dev/impressum/">Impressum</a>).</p></section>
+<section><h2>Contact</h2><p>Questions or problems: write to <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> or use the form on the <a href="support">Support page</a>.</p></section>
 <section><h2>Availability</h2><p>The app is designed to work offline. The backup service is provided as-is and may occasionally be unavailable.</p></section>
 `;
 
