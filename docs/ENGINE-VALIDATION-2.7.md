@@ -345,6 +345,7 @@ Each content type ships to the app with these checks:
 - Newest upload: **build 273**, code 282b493. VALID, in internal testing.
 - Build 274 was cancelled: no macOS runner picked it up.
 - No build contains Phase 2.6, the legal pass or Phase 2.7.
+- The Watch check-in hand-off (921ed0f) broke the app build twice: first a misplaced `#endif`, then an iOS-only call compiled in the Watch target. Both were fixed (36c6ad7 and the commit after it). Neither failure was a test failure.
 - A new build is dispatched only when `check.yml` is green (iPhone build, unit tests and UI tests) on the newest code commit.
   The final report for this phase states whether that happened.
 

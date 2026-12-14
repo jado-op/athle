@@ -391,7 +391,7 @@ public struct MainTabView: View {
 
     /// Today's Watch check-in, if one arrived and the phone has none (`WatchCheckInInbox`).
     private func fileWatchCheckIn() {
-        #if canImport(WatchConnectivity) && !APP_EXTENSION
+        #if os(iOS) && canImport(WatchConnectivity) && !APP_EXTENSION
         guard !athlete.isDeleted, !DemoData.isEnabled else { return }
         if WatchCheckInInbox.apply(athlete: athlete, context: modelContext) { regenerate() }
         #endif
