@@ -280,6 +280,18 @@ durationTarget, gymFocus, intent, purpose, conditioning). Items only once the se
   30 minutes" today, Wednesday said "plenty of time". Compare `gymComeback`, `illnessReturnDay`, gate
   (RETURN-ILLNESS-09), `context.minutes`, `gym.length` (30 today, 90 on Wednesday), durationTarget, intent.
 
+## Closed in 2.7 (after this inventory)
+
+- **Readiness (gap 1, part):** the readiness rule moved into `ReadinessRule.swift` (Foundation, in
+  `tools/engine-sources.sh`). The app's `DailyLoop.readiness` forwards to it; the sim now calls the same rule with
+  what it knows (pain today, the open pain follow-up, a watch night) and keeps its check-in events, the more careful
+  winning. One mapping to the planner's level, `ReadinessLevel(TodayReadiness?)`, is used by both. Effect on the 111
+  scenarios: readiness changed on pain days in 12 scenarios; no session type changed (pain was already gated).
+  Still not mirrored: check-in answers, the personal band, the evening reflection and Health-workout load reasons.
+- **Progression (gap 9):** one short-sleep rule, `ProgressionEngine.shortSleep(lastNight:average:)`, read by the live
+  workout and the sim. The sim steps every lift by 2.5 kg like the app (was 5 kg for lower-body lifts) and holds on
+  pain only when pain was reported today, like the app. Effect: lower-body loads in 81 result files climb half as fast.
+
 ## Shared helpers to extract first
 
 1. `DayFacts` + `TrainingDay.assemble` (Foundation), with readiness through `DailyLoop.readiness` and the reflection

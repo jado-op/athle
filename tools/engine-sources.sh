@@ -18,7 +18,7 @@ for f in CatalogueModels ExerciseProfile ExerciseEligibility TrainingSpace Sessi
          PlanGenerator SeasonPhase TrainingExperience SeededGenerator Mindset ReflectionInsight TodayPlan \
          CampusContent CampusQuiz CampusLibrary CampusLessonsSupplements CampusLessonsDigital CampusLessonsPsychology \
          CampusLessonsTraining CampusLessonsAnatomy CampusLessonsNutrition CampusLessonsSleep CampusLessonsSelfCoaching CampusLessonsBody CampusGrowth CampusLessonsResearch CampusPack \
-         AcademyModels TwinAnalysis Performances AcademyStore SupportResources UsageCounts TellParser TellSpelling TellLexicon TellModelReader CompetitionCoach MuscleTraining SleepMath GameTime ProgressionEngine WearableSignals HealthMetric HealthWidgetRegistry WorkoutTagging TwinWeek AthleteContext WorkoutVoice WeekBend TrainingCalendar PlanRecord PlanChanges TwinKnowledge PracticeRoutine HeartSignals TwinPage TwinAgent GoogleHealthModel TwinBand TwinChanges TwinReadings BodyScores LiveSet PushUps FoodLog Localization ContentLocalization WeekBalance SportLanguage ParentConsent PainReturn DistanceUnits ReminderTiming WeekReview WeekPlacement WeekDevelopment OptionalSessions ExerciseIntelligence TaperCalculator TaperApplier KnowledgeSystem \
+         AcademyModels TwinAnalysis Performances AcademyStore SupportResources UsageCounts TellParser TellSpelling TellLexicon TellModelReader CompetitionCoach MuscleTraining SleepMath GameTime ProgressionEngine WearableSignals HealthMetric HealthWidgetRegistry WorkoutTagging TwinWeek AthleteContext WorkoutVoice WeekBend TrainingCalendar PlanRecord PlanChanges TwinKnowledge PracticeRoutine HeartSignals TwinPage TwinAgent GoogleHealthModel TwinBand TwinChanges TwinReadings BodyScores LiveSet PushUps FoodLog Localization ContentLocalization WeekBalance SportLanguage ParentConsent PainReturn DistanceUnits ReminderTiming WeekReview WeekPlacement WeekDevelopment OptionalSessions ExerciseIntelligence TaperCalculator TaperApplier KnowledgeSystem ReadinessRule \
          Generated/Qualities Generated/Equipment Generated/AllSports Generated/AcademyContent Generated/Muscles Generated/TellLexiconBundled Generated/CampusPackContent; do
   put "$SRC/$f.swift" "$DEST/$(basename "$f").swift"
 done
@@ -32,6 +32,7 @@ awk '/^\/\/\/ Today.s workouts with today.s pain/{exit} {print}' "$SRC/PainFilte
   awk '/^public enum PainLevel/,/^}/' "$SRC/DailyLoop.swift"
   awk '/^public struct PainReport: Codable/,/^}/' "$SRC/DailyLoop.swift"
   awk '/^public struct EveningSignal/,/^}/' "$SRC/DailyLoop.swift"
+  awk '/^public enum ReadinessBand/,/^}/' "$SRC/AthleteModels.swift"
   awk '/^public struct Dose: Codable/,/^}/' "$SRC/AthleteModels.swift"
 } > "$DEST/Shims.swift"
 

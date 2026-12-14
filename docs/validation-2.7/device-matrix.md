@@ -19,6 +19,8 @@ How to record a run: build number, device and iOS/watchOS version, date, tester,
 | D5 | Pain report | Check-in → pain → knee, "some" | Today's plan drops knee-loading items with a "why". The stop-and-get-checked text shows. No diagnosis. | | |
 | D6 | Older pain + new pain | Knee open from an earlier day, report shoulder today | **Both** areas stay out of today's workout (`TodaysPain.areas`, phase 2.7 sim fix). | | |
 | D7 | Illness | Check-in → sick | No training today. Days 1–2 back: no added training. | | |
+| D7a | Illness ends in the check-in | Check-in "ill: yes" one morning, "no" the next | The "no" morning starts the five-day return: easier sessions, no added training on days 1–2 (phase 2.7, `IllnessCheckIn`). An "unsure" between them doesn't break it. | | |
+| D7b | Watch check-in | Answer the morning check-in on the Watch only, then open the phone | The phone shows today's check-in as done and plans with it (e.g. low energy → lighter). If the phone already had a check-in, the phone's answers stay. | | |
 | D8 | Tell ATHLE | "game moved to Friday" | A proposal shows and applies only after confirming. The plan rebuilds and tells "Plan adjusted". | | |
 | D9 | Practice schedule | Me → schedule → add Wednesday | Week plan moves gym days off/around it. Plan Changes card for changed days after today. | | |
 | D10 | Move a competition | Games hub → edit date | Eve: no heavy legs or max sprints. Day after: recovery limits. | | |

@@ -1303,7 +1303,7 @@ public struct LiveSessionView: View {
         let painInArea = PainStore.report() != nil
         // Watch-measured sleep: a short run of nights holds the weight (Part 2, A27).
         let sleep = MeasuredSleepStore.recent()
-        let shortSleep = (sleep?.average ?? 24) < 7 || (sleep?.lastNight ?? 24) < 6
+        let shortSleep = ProgressionEngine.shortSleep(lastNight: sleep?.lastNight, average: sleep?.average)
         if let target = ProgressionEngine.next(last: reference.last, dose: current.dose, sessionRPE: reference.lastRPE,
                                                isYouth: age < 18, stepKg: unit.stepKg, deload: deload,
                                                previous: reference.previous, previousRPE: reference.previousRPE,

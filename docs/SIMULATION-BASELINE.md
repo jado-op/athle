@@ -828,3 +828,68 @@ What it shows:
 - **Scenario 35 (skier, knee coming back)** found a real bug: a conditioning day with nothing safe in it was a 5-minute
   "session". It is now easy movement (`NO_SAFE_CONDITIONING`, engine audit §15.7).
 - Scenarios 1–30 keep their session counts (gym, recovery, blocked days) exactly.
+
+## Phase 2.7 against Phase 2.6 (2026-12-14)
+
+**The new baseline is Phase 2.7:** 111 scenarios, 0 fail-severity findings, and every selftest fixture fires. The full report
+is `docs/ENGINE-VALIDATION-2.7.md`. Read the warnings through `docs/validation-2.7/warnings-register.md`, and the metric
+definitions in `docs/validation-2.7/metric-dictionary.md`.
+
+**Correction to the kg paths above.** Before 2.7 the simulator stepped lower-body lifts by 5 kg; the app steps 2.5 kg. The kg
+progressions quoted in the Phase 2.3–2.6 sections are therefore steeper than the app would prescribe. Two examples:
+- "trap-bar 60 → 105 kg";
+- the rower's 100 kg goblet-squat peak.
+
+Since 2.7 the simulator uses the app's own step, readiness rule and short-sleep rule. Scenario 22's goblet squat now goes
+60 → 87.5 kg, where it went 60 → 115 kg before. Set counts and session counts did not change because of this.
+
+The table covers the 42 scenarios that exist in both runs and totals every simulated day. Development gym days are lower
+mostly because of Q1: rest instead of a purposeless core-only day. Conditioning is higher because some freed days now offer
+optional aerobic work. That is review item ER-38 and is not wanted where there is no need.
+
+| Scenario | core days | development gym | after practice | conditioning | warn | fail |
+|---|---|---|---|---|---|---|
+| 01-basketball-16-inseason | 1 → 0 | 9 → 9 | 11 → 11 | 1 → 1 | 1 → 1 | 0 → 0 |
+| 02-golf-17-offseason | 1 → 1 | 36 → 28 | 0 → 0 | 0 → 8 | 34 → 35 | 0 → 0 |
+| 03-xc-15-beginner | 0 → 0 | 0 → 0 | 24 → 24 | 0 → 0 | 2 → 2 | 0 → 0 |
+| 04-beginner-13-home | 4 → 0 | 24 → 24 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+| 05-soccer-gk-17 | 1 → 0 | 22 → 21 | 7 → 7 | 0 → 0 | 14 → 14 | 0 → 0 |
+| 06-volleyball-middle-18-perf | 25 → 0 | 48 → 24 | 24 → 24 | 0 → 6 | 16 → 8 | 0 → 0 |
+| 07-swimmer-sprinter-16 | 0 → 0 | 2 → 2 | 20 → 20 | 0 → 0 | 3 → 3 | 0 → 0 |
+| 08-ice-hockey-d-17-congested | 0 → 0 | 0 → 0 | 8 → 8 | 0 → 0 | 1 → 1 | 0 → 0 |
+| 09-track-sprinter-17 | 6 → 0 | 12 → 12 | 17 → 17 | 0 → 0 | 0 → 0 | 0 → 0 |
+| 10-wrestler-16-illness | 0 → 0 | 0 → 0 | 13 → 13 | 0 → 0 | 1 → 1 | 0 → 0 |
+| 11-baseball-pitcher-17-shoulder | 0 → 0 | 0 → 0 | 6 → 6 | 0 → 0 | 0 → 1 | 0 → 0 |
+| 12-football-lineman-17-head | 3 → 0 | 5 → 5 | 5 → 5 | 0 → 0 | 1 → 2 | 0 → 0 |
+| 13-tennis-15-limited-time | 4 → 3 | 21 → 20 | 1 → 1 | 0 → 0 | 2 → 2 | 0 → 0 |
+| 14-rower-18-outside-runs | 8 → 0 | 8 → 0 | 40 → 40 | 0 → 0 | 1 → 1 | 0 → 0 |
+| 15-skier-16-offseason | 1 → 0 | 36 → 36 | 0 → 0 | 18 → 18 | 34 → 34 | 0 → 0 |
+| 16-lacrosse-midfield-16-missed | 4 → 0 | 22 → 22 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+| 17-gymnast-14 | 0 → 0 | 8 → 8 | 13 → 13 | 0 → 0 | 0 → 0 | 0 → 0 |
+| 18-conflict-tired-before-game | 0 → 0 | 12 → 12 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+| 19-multi-sport-change | 9 → 0 | 20 → 20 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+| 20-no-wearable-goal-change | 8 → 5 | 21 → 19 | 0 → 0 | 3 → 5 | 5 → 10 | 0 → 0 |
+| 21-field-hockey-gk-15-ankle | 1 → 1 | 18 → 17 | 0 → 0 | 0 → 0 | 17 → 17 | 0 → 0 |
+| 22-powerlifter-18-24wk | 19 → 2 | 104 → 82 | 0 → 0 | 20 → 26 | 36 → 39 | 0 → 0 |
+| 23-variant-basketball-skips | 0 → 0 | 3 → 3 | 8 → 8 | 1 → 1 | 2 → 2 | 0 → 0 |
+| 24-variant-xc-partial | 0 → 0 | 0 → 0 | 24 → 24 | 0 → 0 | 2 → 2 | 0 → 0 |
+| 25-variant-rower-missed-reps | 8 → 0 | 8 → 0 | 40 → 40 | 0 → 0 | 1 → 1 | 0 → 0 |
+| 26-variant-skier-declines-optional | 0 → 0 | 36 → 36 | 0 → 0 | 0 → 0 | 33 → 33 | 0 → 0 |
+| 27-variant-volleyball-outside | 18 → 0 | 48 → 31 | 24 → 24 | 0 → 1 | 2 → 1 | 0 → 0 |
+| 28-variant-gk-practice-differs | 1 → 0 | 22 → 21 | 7 → 7 | 0 → 0 | 15 → 15 | 0 → 0 |
+| 29-variant-tennis-prolonged | 7 → 5 | 21 → 20 | 1 → 1 | 0 → 0 | 2 → 2 | 0 → 0 |
+| 30-variant-skier-answers-optional | 0 → 0 | 36 → 36 | 0 → 0 | 0 → 0 | 33 → 33 | 0 → 0 |
+| 31-sprinter-17-reported-sprints | 3 → 0 | 8 → 8 | 13 → 13 | 0 → 0 | 0 → 0 | 0 → 0 |
+| 32-basketball-14-foundation | 7 → 7 | 24 → 24 | 0 → 0 | 6 → 6 | 1 → 0 | 0 → 0 |
+| 33-volleyball-16-inseason-jumps | 0 → 0 | 0 → 0 | 7 → 7 | 0 → 0 | 1 → 1 | 0 → 0 |
+| 34-soccer-16-home-acceleration | 1 → 0 | 21 → 21 | 0 → 0 | 0 → 0 | 2 → 2 | 0 → 0 |
+| 35-skier-16-knee-return | 1 → 1 | 30 → 30 | 0 → 0 | 13 → 13 | 29 → 28 | 0 → 0 |
+| 36-powerlifter-18-power-goal | 15 → 0 | 48 → 33 | 0 → 0 | 0 → 4 | 13 → 11 | 0 → 0 |
+| 37-hockey-forward-17-offseason | 16 → 0 | 32 → 16 | 16 → 16 | 0 → 4 | 15 → 8 | 0 → 0 |
+| 38-golfer-15-foundation | 5 → 5 | 18 → 18 | 0 → 0 | 0 → 0 | 1 → 0 | 0 → 0 |
+| 39-rower-18-no-fast-goal | 6 → 0 | 6 → 0 | 30 → 30 | 0 → 0 | 1 → 1 | 0 → 0 |
+| 40-tennis-17-travel | 1 → 1 | 17 → 17 | 0 → 0 | 0 → 0 | 2 → 3 | 0 → 0 |
+| 41-football-16-ankle-return | 4 → 2 | 16 → 14 | 5 → 5 | 0 → 0 | 0 → 0 | 0 → 0 |
+| 42-swimmer-16-dryland | 0 → 0 | 6 → 6 | 12 → 12 | 0 → 0 | 0 → 0 | 0 → 0 |
+
+69 scenarios are new in 2.7 (43–111); their results are the new baseline, with nothing to compare against.

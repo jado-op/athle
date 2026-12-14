@@ -259,6 +259,16 @@ public enum TwinSteer: String, Codable, Sendable, CaseIterable {
 public enum ReadinessLevel: Int, Codable, Sendable, Comparable {
     case low = 0, belowNormal = 1, normal = 2, good = 3
     public static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
+
+    /// The planner's level from the day's readiness (`DailyLoop.readiness`): recovery → low, reduced → below normal.
+    /// One mapping for the app (`TodayEngine`) and the simulator (phase 2.7 fidelity).
+    public init(_ today: TodayReadiness?) {
+        switch today {
+        case .recovery?: self = .low
+        case .reduced?: self = .belowNormal
+        default: self = .normal
+        }
+    }
 }
 
 public enum PracticeIntensity: Int, Codable, Sendable {

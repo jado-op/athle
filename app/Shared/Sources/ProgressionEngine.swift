@@ -34,6 +34,12 @@ public struct ProgressionTarget: Sendable, Equatable {
 /// missed reps hold; reported pain pauses progression. Bodyweight moves add
 /// a rep, holds add five seconds. A deload week takes a little off.
 public enum ProgressionEngine {
+    /// Watch-measured short sleep holds the weight (Part 2, A27): the last three nights under 7 h on average, or last
+    /// night under 6 h. Read by the live workout and the simulator alike.
+    public static func shortSleep(lastNight: Double?, average: Double?) -> Bool {
+        (average ?? 24) < 7 || (lastNight ?? 24) < 6
+    }
+
     public static func next(
         last sets: [LoggedSet], dose: Dose, sessionRPE: Int?, isYouth: Bool, stepKg: Double, deload: Bool = false,
         previous: [LoggedSet]? = nil, previousRPE: Int? = nil, painInArea: Bool = false, shortSleep: Bool = false,

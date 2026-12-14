@@ -219,11 +219,7 @@ enum TodayEngine {
             // "Train as planned instead" chosen today: full readiness (pain
             // and illness are still handled on their own).
             if !ReadinessOverride.isOn(date, calendar: calendar) {
-                switch DailyLoop.today(athlete)?.level {
-                case .recovery?: readiness = .low
-                case .reduced?: readiness = .belowNormal
-                default: readiness = .normal
-                }
+                readiness = ReadinessLevel(DailyLoop.today(athlete)?.level)
             }
             if let checkIn = AthleteStats.todaysCheckIn(athlete) { soreLegs = checkIn.soreness >= 5 }
             if context.lowerFatigue >= 2 { soreLegs = true }

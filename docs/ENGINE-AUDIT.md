@@ -956,7 +956,7 @@ Self-test: 27 of 27 fixtures caught. Suite: 42 scenarios (12 new: 31–42), 0 fa
 - **Foundation athletes get no fast block (scenarios 32, 38).** The gym advisor gives a foundation-stage athlete, a
   beginner or an athlete under 15 the 30-minute "quick" session: "the anchor lifts, nothing extra". Quick sessions have no
   power block, so `fastHasPurpose`'s foundation reason never reaches them. The weekly status shows the gap honestly
-  ("development required"). Changing the quick session is an owner decision (expert review, question 6).
+  ("development required"). Changing the quick session is an owner decision (expert review, question 18 — corrected 2026-12-14, was "question 6").
   A tried change was reverted because it changed nothing in any scenario: keep a primary-target power item over the last
   accessory when trimming to time.
 - **More `SIM-FEAS-ESTIMATE-LOW` warnings** (powerlifter 13 → 35, soccer GK 6 → 14, volleyball middle 5 → 16). Removing a power
@@ -972,3 +972,52 @@ Self-test: 27 of 27 fixtures caught. Suite: 42 scenarios (12 new: 31–42), 0 fa
 No speed engine, score, injury prediction or measured-speed claim. Pain overrides everything, as before. No Phase 2.7 work.
 Content changes (`profiles.js`, `sports.js`) ship in the packs: the backend serves them after a redeploy on the server, and
 the app build carries its own copy.
+
+## 16. Phase 2.7 — validation, fidelity and evidence (2026-12-14)
+
+The full report is `docs/ENGINE-VALIDATION-2.7.md` (30 sections and the engine-status register). This section is the short
+version for this audit.
+
+### 16.1 Engine changes (owner decisions)
+
+- **Q1 (6af63b4):** rest instead of a purposeless core-only gym day. On the 42 Phase 2.6 scenarios core days went
+  188 → 33.
+- **Q18 (6af63b4):** one easy landing or start drill in quick foundation leg sessions.
+- **Q19 (6af63b4):** the foundation stage alone no longer justifies throws.
+- **Q21 (a2df6d1):** sprints, jumps and throws need confirmed room. Unknown counts as none (`TrainingSpace`).
+- **Q20 and Q16 (5d482f0):** expected vs confirmed practice wording; the twin's speed steer reads only real speed data.
+- **Q17:** left for the professional review.
+
+### 16.2 Defects found and fixed
+
+- **Deload (dc41f26):** the lighter week is now the normal session with one set fewer. Before, it was fitted on its own
+  doses and could hold more work than the normal week.
+- **Older open pain (c38d513):** an older open pain area was hidden by a newer report, in both the sim glue and the
+  checker.
+- **Context flow (921ed0f):**
+  - the Watch check-in now reaches the phone (`WatchCheckInInbox`);
+  - the first well morning after an ill one starts the illness return (`IllnessCheckIn.endsIllness`).
+
+### 16.3 One rule for app and sim
+
+- `ReadinessRule` (new Foundation file) holds the morning readiness rule and the pain follow-up reason. `DailyLoop`
+  forwards to it.
+- `ReadinessLevel.init(TodayReadiness?)` maps it to the engine level, for `TodayEngine` and the simulator alike.
+- `ProgressionEngine.shortSleep` is the one short-sleep rule for the live workout and the simulator.
+- The simulator now steps lower-body lifts by 2.5 kg, as the app does, and passes today's pain to progression.
+
+The glue that is still mirrored, and the §15 equivalence fixtures that were not built, are listed in
+`docs/validation-2.7/mirror-inventory.md`. Both are P1 in the validation report.
+
+### 16.4 Checks
+
+- **Checks and fixtures:** seven new checks and twelve new fault fixtures. Every check is classed (invariant / reference /
+  equivalence / warning / accounting / review) in `docs/validation-2.7/checker-audit.md`.
+- **Suite:** 111 scenarios and 0 fails. The selftest fires every fixture.
+- **Warnings:** classified by hand in `docs/validation-2.7/warnings-register.md`.
+
+### 16.5 Freeze
+
+After 2.7 the engine is frozen for expansion (spec Part T). Next comes professional review (`docs/EXPERT-REVIEW-MASTER.md`),
+the real-device matrix, measured timing and the real-athlete plan (`docs/REAL-ATHLETE-VALIDATION.md`). A change during the
+freeze needs a defect, a safety finding or a review answer behind it.

@@ -593,6 +593,13 @@ final class Simulator {
         var readiness: ReadinessLevel = .normal
         if has("lowReadiness", on: d) { readiness = .low }
         else if has("shortSleep", on: d) || has("belowNormal", on: d) { readiness = .belowNormal }
+        // The app's own readiness rule over what the sim knows (phase 2.7 fidelity): pain today (recovery unless
+        // "a little"), an open pain follow-up, a watch night under 5 h. Check-in answers stay the events above
+        // (the sim invents none); the more careful of the two wins.
+        let measured = history.measuredSleepHours.map { MeasuredSleep(lastNight: $0, average: history.measuredSleepAverage) }
+        let daily = ReadinessLevel(ReadinessRule.readiness(answers: nil, personalBand: nil, pain: painToday(d), yesterday: nil,
+                                                           painFollowUp: painFollowUp(d), measuredSleep: measured)?.level)
+        readiness = min(readiness, daily)
         var context = ContextSignals()
         if let e = active("legFatigue", on: d).first { context.fatigue[.lower] = Int(e.level ?? "") ?? 2 }
         if let e = active("upperFatigue", on: d).first { context.fatigue[.upper] = Int(e.level ?? "") ?? 2 }
@@ -986,8 +993,10 @@ final class Simulator {
                 var state = lifts[item.itemSlug] ?? LiftState(weight: startingLoad(p, age: day.age), reps: item.dose.reps)
                 if let reference = ProgressionReference.from(state.history), let target = ProgressionEngine.next(
                     last: reference.last, dose: item.dose, sessionRPE: reference.lastRPE, isYouth: day.age < 18,
-                    stepKg: p.isLower ? 5 : 2.5, deload: deload, previous: reference.previous, previousRPE: reference.previousRPE,
-                    painInArea: !day.painAreas.isEmpty, shortSleep: nightHours(d) < 6.5,
+                    stepKg: 2.5, deload: deload, previous: reference.previous, previousRPE: reference.previousRPE,
+                    painInArea: painToday(d) != nil,
+                    shortSleep: has("noWearable", on: d) ? false
+                        : ProgressionEngine.shortSleep(lastNight: nightHours(d), average: (max(0, d - 2)...d).map(nightHours).reduce(0, +) / Double(min(3, d + 1))),
                     maintain: (session.decision ?? decision).intent == .maintain, learning: day.experience == .beginner,
                     firstAfterDeload: reference.firstAfterDeload && !deload,
                     reduced: (session.decision ?? decision).intent == .reduced) {
