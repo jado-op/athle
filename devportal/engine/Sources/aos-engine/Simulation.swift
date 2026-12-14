@@ -406,7 +406,8 @@ final class Simulator {
                 if p.isLower, lower == nil { lower = ["hinge"].contains(p.pattern) ? "hinge" : "squat" }
                 if p.isUpper, !p.isLower, upper == nil, ["push", "pull"].contains(p.pattern) { upper = p.pattern }
             }
-            if p.isLower, p.fatigue >= 4 { heavyLower = true }
+            let loadedSets = s.sets.filter { $0.slug == slug && ($0.weightKg ?? 0) > 0 }.count
+            if RecentLoad.heavyLower(isLower: p.isLower, fatigue: p.fatigue, role: p.role, loadedSets: loadedSets) { heavyLower = true }
             if p.role == "conditioning" {
                 conditioningSeconds += s.sets.filter { $0.slug == slug }.reduce(0) { $0 + ($1.seconds ?? 30) }
             }
@@ -1224,7 +1225,10 @@ final class Simulator {
             for o in days where o.performed {
                 week.sessions[o.sessionType ?? "-", default: 0] += 1
                 week.minutes += o.minutesEngine ?? 0
-                if o.items.contains(where: { $0.lower && $0.fatigue >= 4 && ["primary", "secondary"].contains($0.role) }) { week.heavyLowerSessions += 1 }
+                // The same rule the planner's 48 h spacing reads (`RecentLoad.heavyLower`), from the logged sets.
+                if sessions.contains(where: { $0.day == o.day && $0.health == nil && $0.told == nil && load(of: $0, daysAgo: 0).heavyLower }) {
+                    week.heavyLowerSessions += 1
+                }
                 if o.items.contains(where: { $0.block == "conditioning" }) {
                     week.supplementalConditioningMinutes += o.conditioningMinutes
                     switch o.conditioning.flatMap(ConditioningType.init(rawValue:)) {

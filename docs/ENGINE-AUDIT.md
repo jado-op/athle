@@ -523,3 +523,21 @@ after a new run of three.
 
 **Heuristic, not evidence.** Three in a row, 14 days and the per-answer pauses are product choices to stop repeated prompting;
 no study sets them. They only remove offers, never add load.
+
+### 13.6 Loaded lower primaries count toward heavy-leg spacing (part A.3)
+
+Before: a lower-body day counted as "heavy legs" (the input to the 48 h spacing, `daysSinceHeavyLower`) only when an
+exercise's profile fatigue was 4 or more (back squat, trap-bar deadlift, RDL, split squat). A goblet squat (fatigue 3)
+done with real weight for several sets never counted, so a beginner could squat loaded on consecutive days.
+
+Change: `RecentLoad.heavyLower` (one rule, read by `TodayEngine.load(of:)` and the simulator) also counts a lower-body
+**primary** with **two or more sets logged with weight**. Bodyweight sets, a single loaded set and loaded accessories
+don't count. It only ever adds spacing.
+
+The 48 h is a **heuristic**, not a measured threshold: it follows common practice and the recovery time course in
+trained adults; no youth study tests the exact spacing. It stays as a conservative default.
+
+Simulator (30 scenarios vs step 2): session counts per type unchanged in all 30; more days carry
+`LOWER_BODY_TRAINED_RECENTLY` (e.g. rower, volleyball middle, swimmer, goalkeeper), and on a few days the lower dose
+shrinks (rower day 12: 19 → 16 sets). No safety violation.
+

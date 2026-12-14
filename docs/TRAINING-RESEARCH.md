@@ -18,8 +18,10 @@ trains), `PlanExplanation.swift` ("Why this plan?"). Exercise knowledge: `conten
 
 **Decision:** how specific, how fast and how hard the session may be.
 
-- Youth resistance training is safe and effective when supervised and progressed by technique first; loads are
-  set by competence, not age alone. *Faigenbaum et al. 2009, J Strength Cond Res 23(5 Suppl):S60–79,
+- Consensus statements judge youth resistance training effective and of low injury risk *under qualified
+  supervision*, progressed by technique first; loads are set by competence, not age alone. (Corrected in phase
+  2.4: earlier wording said "safe" without the condition. ATHLE cannot supervise or see technique, so it keeps
+  loads conservative, prefers simple movements, and doesn't add load on reps alone while technique is unknown.) *Faigenbaum et al. 2009, J Strength Cond Res 23(5 Suppl):S60–79,
   doi:10.1519/JSC.0b013e31819df407* and *Lloyd et al. 2014, Br J Sports Med 48(7):498–505,
   doi:10.1136/bjsports-2013-092952* (international consensus).
 - The Youth Physical Development model organises training by maturation and training age: movement skill,

@@ -188,4 +188,18 @@ final class ExerciseIntelligenceTests: XCTestCase {
         XCTAssertEqual(before.1.items.map(\.itemSlug), after.1.items.map(\.itemSlug), "no catch-up volume")
         XCTAssertFalse(after.0.reasons.contains(.optionalPaused))
     }
+
+    // MARK: Part A.3 — loaded lower primaries count toward heavy-leg spacing
+
+    func testLoadedLowerPrimariesCountAsHeavyLegs() {
+        // Goblet squat (fatigue 3) with two loaded sets counts; before 2.4 only fatigue 4+ did.
+        XCTAssertTrue(RecentLoad.heavyLower(isLower: true, fatigue: 3, role: "primary", loadedSets: 2))
+        // Bodyweight or a single loaded set doesn't.
+        XCTAssertFalse(RecentLoad.heavyLower(isLower: true, fatigue: 3, role: "primary", loadedSets: 0))
+        XCTAssertFalse(RecentLoad.heavyLower(isLower: true, fatigue: 3, role: "primary", loadedSets: 1))
+        // Loaded accessories don't; fatigue 4+ lower work always does; upper work never does.
+        XCTAssertFalse(RecentLoad.heavyLower(isLower: true, fatigue: 2, role: "accessory", loadedSets: 3))
+        XCTAssertTrue(RecentLoad.heavyLower(isLower: true, fatigue: 4, role: "secondary", loadedSets: 0))
+        XCTAssertFalse(RecentLoad.heavyLower(isLower: false, fatigue: 5, role: "primary", loadedSets: 4))
+    }
 }

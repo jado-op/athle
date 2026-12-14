@@ -326,6 +326,15 @@ public struct RecentLoad: Sendable, Equatable, Codable {
     public var conditioningPracticeDays: Int { week.filter { $0.practice != nil && $0.practice != .light }.count }
     public var gymSessions: Int { week.filter { $0.sessionType == .gymDevelopment }.count }
     public var daysSinceHeavyLower: Int? { week.filter(\.heavyLower).map(\.daysAgo).min() }
+
+    /// Whether one logged exercise makes its day a heavy-legs day (the ~48 h spacing between heavy leg sessions).
+    /// A hard, heavy compound (fatigue 4+) always does; since phase 2.4 a loaded lower-body primary does too — two or more
+    /// sets with weight, a goblet squat included — because its load, not its fatigue rating, is what legs recover from.
+    /// The 48 hours are a coaching heuristic (docs/ENGINE-AUDIT.md §13.6), not a measured recovery time.
+    public static func heavyLower(isLower: Bool, fatigue: Int, role: String, loadedSets: Int) -> Bool {
+        guard isLower else { return false }
+        return fatigue >= 4 || (role == "primary" && loadedSets >= 2)
+    }
     /// The most recent main lower / upper pattern.
     public var lastLowerPattern: String? { week.filter { $0.lowerPattern != nil }.min { $0.daysAgo < $1.daysAgo }?.lowerPattern }
     public var lastUpperPattern: String? { week.filter { $0.upperPattern != nil }.min { $0.daysAgo < $1.daysAgo }?.upperPattern }

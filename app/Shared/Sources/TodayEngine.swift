@@ -137,7 +137,8 @@ enum TodayEngine {
                 if p.isLower, lower == nil { lower = ["hinge"].contains(p.pattern) ? "hinge" : "squat" }
                 if p.isUpper, !p.isLower, upper == nil, ["push", "pull"].contains(p.pattern) { upper = p.pattern }
             }
-            if p.isLower, p.fatigue >= 4 { heavyLower = true }
+            let loadedSets = session.sets.filter { $0.itemSlug == slug && ($0.weightKg ?? 0) > 0 }.count
+            if RecentLoad.heavyLower(isLower: p.isLower, fatigue: p.fatigue, role: p.role, loadedSets: loadedSets) { heavyLower = true }
             if p.role == "conditioning" {
                 conditioningSeconds += session.sets.filter { $0.itemSlug == slug }.reduce(0) { $0 + ($1.seconds ?? 30) }
             }
