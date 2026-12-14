@@ -1257,7 +1257,8 @@ public struct LiveSessionView: View {
                                                isYouth: age < 18, stepKg: unit.stepKg, deload: deload,
                                                previous: beforeSets, previousRPE: before?.sessionRPE, painInArea: painInArea,
                                                shortSleep: shortSleep,
-                                               maintain: planned?.decision?.intent == .maintain) {
+                                               maintain: planned?.decision?.intent == .maintain,
+                                               learning: TrainingExperience.current == .beginner) {
             if let value = target.reps { reps = value }
             if let value = target.weightKg { weightKg = value }
             if let value = target.seconds { seconds = value }

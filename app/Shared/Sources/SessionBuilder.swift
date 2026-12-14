@@ -253,7 +253,13 @@ private struct BuildState {
         }
         if matching.isEmpty, skippedForLandings { landingsLimited = true }
         guard !matching.isEmpty else { return false }
-        let item: CatalogueItem = matching[Int(rng.next() % UInt64(matching.count))].item
+        let item: CatalogueItem
+        if block == .primaryStrength, let ranked = primaryChoice(filter) {
+            // Main lifts are ranked, not drawn (phase 2.4): the same lift session to session.
+            item = ranked
+        } else {
+            item = matching[Int(rng.next() % UInt64(matching.count))].item
+        }
         let best = item.qualities.max { (a: (key: String, value: Double), b: (key: String, value: Double)) -> Bool in
             a.value != b.value ? a.value < b.value : a.key > b.key
         }
@@ -268,6 +274,23 @@ private struct BuildState {
         // Charged at the sets it will actually get (power: up to 4).
         contactsLeft -= Self.landings(item, item.planProfile, sets: block == .power ? (decision.sessionType == .primer ? 2 : 4) : 3)
         return true
+    }
+
+    /// The main lift for a slot, ranked by `PrimaryRanking` over everything that fits (phase 2.4):
+    /// safety, equipment and experience are already settled by `fits`; then competence, the sport's
+    /// own lifts, the goal-weighted relevance (yesterday's penalty ignored: continuity), the slug.
+    /// Foundation keeps the top lift; others may swap between the top two once per four-week block.
+    func primaryChoice(_ filter: (CatalogueItem, ExerciseProfile) -> Bool) -> CatalogueItem? {
+        var matching: [PrimaryRanking.Candidate] = []
+        for candidate in pool where !used.contains(candidate.item.slug) {
+            if candidate.item.variant?.tempo == "explosive" { continue }
+            guard filter(candidate.item, candidate.profile), placeFits(candidate.item, .primaryStrength) else { continue }
+            if Self.landings(candidate.item, candidate.profile, sets: 3) > 0 { continue }
+            let score = candidate.score + (kit.avoidSlugs.contains(candidate.item.slug) ? 0.6 : 0)
+            matching.append(.init(item: candidate.item, profile: candidate.profile, score: score))
+        }
+        return PrimaryRanking.choose(matching, sport: kit.sport?.slug, stage: stage, experience: day.experience,
+                                     block: GymRequest.block(for: day.date))?.item
     }
 
     /// Every session type here happens in a gym or at home, except a
@@ -305,6 +328,7 @@ private struct BuildState {
 
     @discardableResult
     mutating func pickGroup(_ block: SessionBlock, _ groups: [String], role: String? = nil, why: String, pool: Int = 3) -> Bool {
+        let groups = block == .power ? PrimaryRanking.powerOrder(groups, weights: qualityWeight) : groups
         for group in groups {
             if pick(block, why: why, pool: pool, { _, p in p.group == group && (role == nil || p.role == role) }) { return true }
         }
@@ -403,7 +427,10 @@ private struct BuildState {
     /// (its own seed, and yesterday's penalty ignored), unless it stalled —
     /// then the next lift of the same family, a new angle on the same job.
     @discardableResult
-    mutating func pickAnchor(_ slot: GymSlots.Slot, seed: String, stalled: Set<String>) -> Bool {
+    mutating func pickAnchor(_ slot: GymSlots.Slot, seed: String, stalled reported: Set<String>) -> Bool {
+        // A stall swaps the lift only while building (phase 2.4): a new lifter is still learning the
+        // movement, and keeping strength has no progression to stall.
+        let stalled: Set<String> = stage == .foundation || day.experience == .beginner || decision.intent == .maintain ? [] : reported
         for group in slot.groups {
             var matching: [Candidate] = []
             for candidate in pool where candidate.profile.group == group && !used.contains(candidate.item.slug) {
@@ -412,13 +439,17 @@ private struct BuildState {
                 matching.append(candidate)
             }
             guard !matching.isEmpty else { continue }
-            // Stable order: relevance without the "trained yesterday" penalty.
-            matching.sort { lhs, rhs in
-                let l = lhs.score + (kit.avoidSlugs.contains(lhs.item.slug) ? 0.6 : 0)
-                let r = rhs.score + (kit.avoidSlugs.contains(rhs.item.slug) ? 0.6 : 0)
-                return l != r ? l > r : lhs.item.slug < rhs.item.slug
-            }
-            var choices = Array(matching.prefix(2))
+            // Ranked (phase 2.4, `PrimaryRanking`): competence, the sport's own lifts, plain before variant,
+            // relevance without the "trained yesterday" penalty, the slug.
+            let learning = stage == .foundation || day.experience == .beginner
+            let ranked = PrimaryRanking.ranked(matching.map {
+                PrimaryRanking.Candidate(item: $0.item, profile: $0.profile,
+                                         score: $0.score + (kit.avoidSlugs.contains($0.item.slug) ? 0.6 : 0))
+            }, sport: kit.sport?.slug, learning: learning)
+            matching = ranked.map { Candidate(item: $0.item, profile: $0.profile, score: $0.score) }
+            // A new lifter and a competition lift keep the top one; others the top two, one per block.
+            let keepsTop = learning || PrimaryRanking.anchorRank(matching[0].item.slug, sport: kit.sport?.slug) != nil
+            var choices = Array(matching.prefix(keepsTop ? 1 : 2))
             // Both stalled (a long plateau): keep both rather than leave nothing to pick.
             let fresh = choices.filter { !stalled.contains($0.item.slug) }
             if choices.count > 1, !fresh.isEmpty { choices = fresh }

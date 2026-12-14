@@ -524,6 +524,85 @@ after a new run of three.
 **Heuristic, not evidence.** Three in a row, 14 days and the per-answer pauses are product choices to stop repeated prompting;
 no study sets them. They only remove offers, never add load.
 
+### 13.3 Exercise-selection audit (part B.6–B.7)
+
+How a session's exercises are chosen today (`SessionBuilder`), first difference wins:
+
+1. **Eligibility** (`fits`): sport/position, equipment, supervision (`isCoached` needs a coach), minimum age, experience,
+   pain areas and the pain-return ramp, the day's leg budget and avoids (impact, max sprint, heavy legs, hard technique
+   under 15). Safety is never a ranking input: what doesn't fit is gone.
+2. **Group order**: hand-ordered group lists per slot; the first group with any eligible item wins.
+3. **Relevance** (`relevance`): catalogue qualities × the sport's, position's and goals' quality weights, +0.2 the athlete's
+   own sport, −0.6/−0.15 for a variant, −0.6 for yesterday's exercise.
+4. **Draw**: a seeded random pick among the top 3 (5 at foundation) — for every block, the main lifts included.
+
+The app always builds gym sessions through the focus path (`focusedGym` → `pickAnchor`, fixed anchor slots per focus,
+top two per four-week block); `gymDay()` runs only without a gym request (tests, the sim's after-practice days take
+`afterPractice()`).
+
+Metadata **used** in selection: group, role, fatigue/impact/legLoad/technique (as filters), qualities (score), sport and
+positions, equipment, surface/venue, minAge, supervision, variant axis (penalty). **Not used**: substitutes, regressions,
+progressions, equipmentChain, constraintAxes, skills, energy, conditioning modality (`ConditioningEngine` keeps its own
+lists), `SessionDecision.purpose`. Profiles: 697 of 1,022 items (every drill) are derived by rule in
+`content/src/profiles.js`, not hand-authored; distance runs read as upper body. These are content gaps, listed for a later
+content pass, not fixed here.
+
+Findings that mattered: the main lift changed from session to session (random draw, yesterday's penalty); a beginner got
+band, isometric and slow-eccentric variants as main lifts; a powerlifter never got the bench press (a push-up scored
+higher); a golfer's upper-day power was a chest pass and plyo push-up; a stall swapped any lifter's anchor, a new lifter's
+and an in-season one's included.
+
+Known gaps not changed in this step: the customise and live-workout swaps don't filter by equipment, age, pain or experience
+(UI pickers; the athlete chooses); an empty slot stays empty (the session is shorter, never padded — part A.5 holds).
+
+### 13.4 Purpose classes (part B.8, internal)
+
+`ExposureClass` (`ExerciseIntelligence.swift`): direct (the sport's competition lift or drill), supporting (its top
+quality is one the sport weighs ≥ 0.5), general, competence (foundation stage), prep, maintenance (keeping strength),
+recovery. Internal only — never shown, never a score. It names what an exercise is for, so the ranking and the reports
+speak the same words.
+
+### 13.5 Main-lift ranking, anchors and progression (parts B.9–B.12, C.14–C.16, A.4)
+
+`PrimaryRanking` ranks the main lift of a slot after eligibility (rules 1–3 of the hierarchy: safety, equipment and
+supervision, experience are `fits`):
+
+0. a main lift (role primary) before a smaller exercise of the same group;
+1. **competence** — foundation stage or a beginner: the plain base movement, then the least technique;
+2. **the sport's competition lift** — powerlifting squat, bench, deadlift; weightlifting front and back squat;
+3. plain before variant (tempo and constraint versions last);
+4. relevance to sport, position and goals, with yesterday's penalty taken out (continuity);
+5. the slug.
+
+Choice: new lifters and competition lifts keep the top lift; others take the top two in turn, one per four-week block
+(planned variation, Kassiano 2022 — not a daily draw). Used by `pickAnchor` (the app's path) and for every main-lift pick in
+`afterPractice`/`gymDay`. A stall swaps the anchor only while building: never for a new lifter or while keeping strength.
+
+Power groups follow the sport's quality weights within a kind (`PrimaryRanking.powerOrder`): throws among throws, jumps
+among jumps; throws lead only where the sport weighs no jump quality but a throw (golf). A chest pass ranks behind any
+throw the sport weighs.
+
+Progression (`ProgressionEngine.next(learning:)`): for a beginner the app can't see technique, so reps alone never add load —
+the "two reps past target" jump is off, and two steady sessions need the athlete's own effort answer for both.
+
+Supervision stays authoritative: barbell back squat and deadlift are coached lifts, so an unsupervised powerlifter gets the
+best eligible squat and hinge (goblet, trap-bar, RDL), not the competition lift.
+
+Simulator, main lifts (distinct exercises / main-lift picks, before → after):
+
+| Athlete | Before | After | What changed |
+|---|---|---|---|
+| 03 XC runner 15, beginner | 21 / 37 | 5 / 37 | band, isometric, eccentric goblet variants → goblet squat, DB bench, pulldown, row, DB press |
+| 04 beginner 13, home | 10 / 38 | 5 / 52 | plain base movements first |
+| 06 volleyball middle 18 | 16 / 85 | 11 / 83 | upper power: chest pass → overhead throws and slams |
+| 14 rower 18 | 9 / 63 | 6 / 63 | fewer tempo variants |
+| 22 powerlifter 18 | 8 / 164 | 7 / 159 | bench press is the press anchor (41 sessions); squat/deadlift stay unsupervised alternatives |
+| 02 golfer 17 | power: plyo push-up, chest pass | rotational step-through, rotational throw, scoop toss | |
+
+Session counts by type are unchanged in all 30 scenarios; no safety violation; 30 of 30 identical across hash seeds.
+These are software-behaviour results. Whether the chosen lifts produce better athletes is an athletic claim the simulator
+can't make; it goes to the expert review (§13.9).
+
 ### 13.6 Loaded lower primaries count toward heavy-leg spacing (part A.3)
 
 Before: a lower-body day counted as "heavy legs" (the input to the 48 h spacing, `daysSinceHeavyLower`) only when an

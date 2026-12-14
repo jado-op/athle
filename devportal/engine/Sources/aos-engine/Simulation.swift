@@ -894,7 +894,7 @@ final class Simulator {
                     last: state.last, dose: item.dose, sessionRPE: state.lastRPE, isYouth: day.age < 18,
                     stepKg: p.isLower ? 5 : 2.5, deload: deload, previous: state.previous, previousRPE: state.previousRPE,
                     painInArea: !day.painAreas.isEmpty, shortSleep: nightHours(d) < 6.5,
-                    maintain: (session.decision ?? decision).intent == .maintain) {
+                    maintain: (session.decision ?? decision).intent == .maintain, learning: day.experience == .beginner) {
                     if let w = target.weightKg { state.weight = w }
                     progressionNotes.append("\(info.name): \(target.state.rawValue) — \(target.note)")
                 }

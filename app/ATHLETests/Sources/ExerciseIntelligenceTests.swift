@@ -202,4 +202,81 @@ final class ExerciseIntelligenceTests: XCTestCase {
         XCTAssertTrue(RecentLoad.heavyLower(isLower: true, fatigue: 4, role: "secondary", loadedSets: 0))
         XCTAssertFalse(RecentLoad.heavyLower(isLower: false, fatigue: 5, role: "primary", loadedSets: 4))
     }
+
+    // MARK: Parts B/C — purpose-driven ranking of the main lifts
+
+    private func gym(_ sport: String, focus: GymFocus, age: Int = 17, experience: TrainingExperience = .intermediate,
+                     on date: Date? = nil, seed: String = "test", coach: Bool = false,
+                     stalled: Set<String> = []) -> GeneratedSession {
+        var d = day(sport, age: age, experience: experience)
+        if let date { d.date = date }
+        d.gym = GymRequest(focus: focus, length: .standard, anchorSeed: "athlete|1", stalledAnchors: stalled)
+        let decision = SessionPlanner.decide(d)
+        let kit = AthleteKit(catalogue: Self.catalogue, sport: Self.catalogue.sportsBySlug[sport], positionSlug: nil,
+                             equipment: fullGym, trainsUnderCoach: coach, seed: seed)
+        return SessionBuilder.build(decision, day: d, kit: kit)
+    }
+
+    private func mains(_ s: GeneratedSession) -> [String] { s.items.filter { $0.block == .primaryStrength }.map(\.itemSlug) }
+
+    func testBeginnerFoundationGetsPlainBaseLifts() {
+        let s = gym("soccer", focus: .full, age: 15, experience: .beginner)
+        XCTAssertFalse(mains(s).isEmpty)
+        for slug in mains(s) {
+            XCTAssertNil(Self.catalogue.item(slug)?.variant, "\(slug): a new lifter learns the base movement, not a variant")
+        }
+    }
+
+    func testExperiencedPowerlifterGetsTheCompetitionBench() {
+        let s = gym("powerlifting", focus: .upper, age: 18, experience: .experienced)
+        XCTAssertTrue(mains(s).contains("bench-press"), "\(mains(s))")
+        XCTAssertEqual(ExposureClass.of(Self.catalogue.item("bench-press")!, profile: Self.catalogue.item("bench-press")!.planProfile,
+                                        sport: "powerlifting", weights: [:], stage: .performance, intent: .develop), .direct)
+    }
+
+    func testSupervisionStaysAuthoritativeOverTheSportsOwnLifts() {
+        let alone = gym("powerlifting", focus: .lower, age: 18, experience: .experienced)
+        XCTAssertFalse(mains(alone).contains("barbell-back-squat"), "a coached lift needs a coach, competition lift or not")
+        for slug in mains(alone) { XCTAssertFalse(Self.catalogue.item(slug)?.isCoached ?? true) }
+    }
+
+    func testGolfPowerIsRotationalNotAChestPass() {
+        let s = gym("golf", focus: .upper)
+        let power = s.items.filter { $0.block == .power }.compactMap { Self.catalogue.item($0.itemSlug)?.planProfile.group }
+        XCTAssertEqual(power.first, "throw-rotational", "\(power)")
+        XCTAssertEqual(PrimaryRanking.powerOrder(["throw-chest", "throw-overhead", "throw-rotational", "push-vertical-power"],
+                                                 weights: ["rotational-power": 0.9]),
+                       ["throw-rotational", "throw-chest", "throw-overhead", "push-vertical-power"])
+        XCTAssertEqual(PrimaryRanking.powerOrder(["olympic", "jump-vertical", "jump-horizontal"], weights: [:]),
+                       ["olympic", "jump-vertical", "jump-horizontal"], "no weights: the listed order holds")
+    }
+
+    func testAnchorsStayAcrossSessionsInABlockAndBuildsAreDeterministic() {
+        let block = GymRequest.block(for: date)
+        let start = Date(timeIntervalSince1970: Double(block) * 28 * 86_400 + 3_600)
+        let a = gym("basketball", focus: .full, on: start, seed: "day-1")
+        let b = gym("basketball", focus: .full, on: start.addingTimeInterval(5 * 86_400), seed: "day-6")
+        XCTAssertEqual(mains(a), mains(b), "same block: same main lifts, whatever the day's seed")
+        XCTAssertEqual(gym("basketball", focus: .full, on: start, seed: "day-1").items.map(\.itemSlug), a.items.map(\.itemSlug))
+    }
+
+    func testAStallDoesNotSwapANewLiftersAnchor() {
+        let first = gym("soccer", focus: .full, age: 15, experience: .beginner)
+        let stalled = gym("soccer", focus: .full, age: 15, experience: .beginner, stalled: Set(mains(first)))
+        XCTAssertEqual(mains(first), mains(stalled), "a new lifter is still learning: a stall is not a reason to change")
+    }
+
+    func testBeginnerLoadNeverStepsUpOnRepsAlone() {
+        let dose = Dose(kind: "reps", sets: 2, reps: 8)
+        let sets = [LoggedSet(reps: 8, weightKg: 20), LoggedSet(reps: 11, weightKg: 20)]
+        let experienced = ProgressionEngine.next(last: sets, dose: dose, sessionRPE: nil, isYouth: true, stepKg: 2.5)
+        XCTAssertEqual(experienced?.weightKg, 22.5, "reps past the target step up when technique isn't the question")
+        let beginner = ProgressionEngine.next(last: sets, dose: dose, sessionRPE: nil, isYouth: true, stepKg: 2.5,
+                                              previous: sets, previousRPE: nil, learning: true)
+        XCTAssertEqual(beginner?.weightKg, 20, "no effort answer: the weight holds")
+        let rated = ProgressionEngine.next(last: sets, dose: dose, sessionRPE: 6, isYouth: true, stepKg: 2.5,
+                                           previous: sets, previousRPE: 6, learning: true)
+        XCTAssertEqual(rated?.weightKg, 22.5, "two steady sessions with the athlete's own effort answer still step up")
+    }
 }
+

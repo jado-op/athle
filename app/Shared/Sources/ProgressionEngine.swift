@@ -37,7 +37,7 @@ public enum ProgressionEngine {
     public static func next(
         last sets: [LoggedSet], dose: Dose, sessionRPE: Int?, isYouth: Bool, stepKg: Double, deload: Bool = false,
         previous: [LoggedSet]? = nil, previousRPE: Int? = nil, painInArea: Bool = false, shortSleep: Bool = false,
-        maintain: Bool = false
+        maintain: Bool = false, learning: Bool = false
     ) -> ProgressionTarget? {
         guard !sets.isEmpty else { return nil }
         func steady(_ sets: [LoggedSet], _ rpe: Int?) -> Bool {
@@ -54,12 +54,15 @@ public enum ProgressionEngine {
             }
         }
         let steadyNow = steady(sets, sessionRPE)
-        let twoSteady = steadyNow && previous.map { steady($0, previousRPE) } == true
+        // A new lifter (phase 2.4): the app can't see technique, so reps alone never add load — two steady
+        // sessions still need the athlete's own effort answer for both, and the APRE jump below is off.
+        let rated = !learning || (sessionRPE != nil && previousRPE != nil)
+        let twoSteady = steadyNow && rated && previous.map { steady($0, previousRPE) } == true
         // APRE (Mann 2010, college athletes): two or more reps past the target on
         // the last set means the weight is clearly light — step up now. Only for
         // sets of 12 or fewer reps, where effort is judged well (Halperin 2022).
         let target0 = dose.reps ?? 8
-        let clearlyLight = dose.kind == "reps" && steadyNow && target0 <= 12
+        let clearlyLight = !learning && dose.kind == "reps" && steadyNow && target0 <= 12
             && (sets.last?.reps ?? 0) >= target0 + 2 && (sets.last?.weightKg ?? 0) > 0
         // Short sleep this week: hold, don't add (Part 2, A27).
         let mayStep = !painInArea && !shortSleep
