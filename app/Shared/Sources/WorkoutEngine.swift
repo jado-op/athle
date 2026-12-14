@@ -180,6 +180,9 @@ public enum PlanReason: String, Codable, Sendable, CaseIterable {
     /// loads the legs, and the morning gave no "legs fresh": less leg volume and no extra jumping today (phase 2.4).
     /// A heuristic, not a recovery period: the athlete's own answer lifts it.
     case hardPracticeYesterday = "HARD_PRACTICE_YESTERDAY"
+    /// Extra (optional) sessions are paused: the last few weren't done, or the athlete said why (`OptionalSessions`).
+    /// Planned gym days stay; nothing is caught up.
+    case optionalPaused = "OPTIONAL_PAUSED"
 }
 
 /// Where an athlete is in their development (docs/TRAINING-RESEARCH.md §1:
@@ -405,6 +408,8 @@ public struct TrainingDay: Sendable {
     public var reflection: ReflectionSignal?
     /// Whether the week plan has a gym session on this day.
     public var plannedGymDay: Bool
+    /// Optional extra sessions are paused (`OptionalSessions.pausedThrough`): a free day stays free.
+    public var optionalPaused: Bool = false
     public var travelling: Bool
     /// Time of day: before today's practice or game, or the evening.
     public var beforeSession: Bool
@@ -722,7 +727,14 @@ public enum SessionPlanner {
             } else if day.plannedGymDay {
                 type = .gymDevelopment
             } else if conditioningRemaining(day) >= 20, day.readiness >= .normal, !avoid.contains(.hardConditioning) || day.demands.need == .aerobicBase {
-                type = .conditioning
+                if day.optionalPaused {
+                    // An offer, not the plan: paused after a few weren't done — the free day stays free.
+                    add(.optionalPaused)
+                    add(.plannedRestDay)
+                    type = .rest
+                } else {
+                    type = .conditioning
+                }
             } else {
                 add(.plannedRestDay)
                 type = .rest

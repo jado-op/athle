@@ -7642,5 +7642,16 @@
  "How are your legs feeling?": "Como estão suas pernas?",
  "Yesterday's %@ was harder than usual.": "Seu %@ de ontem foi mais puxado que o normal.",
  "You said yesterday's %@ was hard.": "Você disse que seu %@ de ontem foi puxado.",
- "You said yesterday's %@ was hard, so today has fewer leg sets and no extra jumping. Say your legs feel fresh in the morning check-in and the full session comes back.": "Você disse que seu %@ de ontem foi puxado, então hoje há menos séries de pernas e nenhum salto extra. Diga no check-in da manhã que suas pernas estão descansadas e a sessão completa volta."
+ "You said yesterday's %@ was hard, so today has fewer leg sets and no extra jumping. Say your legs feel fresh in the morning check-in and the full session comes back.": "Você disse que seu %@ de ontem foi puxado, então hoje há menos séries de pernas e nenhum salto extra. Diga no check-in da manhã que suas pernas estão descansadas e a sessão completa volta.",
+ "Already training outside ATHLE": "Já treino fora do ATHLE",
+ "Extra fitness sessions on free days are paused for now, so today stays free. Your planned gym days don't change, and nothing is added later to make up for it.": "As sessões extras de condicionamento nos dias livres estão pausadas por enquanto, então hoje fica livre. Seus dias de academia planejados não mudam, e nada é acrescentado depois para compensar.",
+ "Extra sessions": "Sessões extras",
+ "Extra sessions paused": "Sessões extras pausadas",
+ "Not a priority right now": "Não é prioridade agora",
+ "Not enough time": "Não tenho tempo suficiente",
+ "Prefer another activity": "Prefiro outra atividade",
+ "Something else": "Outra coisa",
+ "Too tired": "Cansado demais",
+ "You've skipped the last few optional conditioning sessions. Is time the main issue, or would you prefer a different type of training?": "Você pulou as últimas sessões opcionais de condicionamento. O principal problema é o tempo, ou você prefere outro tipo de treino?",
+ "Your planned gym days stay as they are. Extra sessions are paused for a while either way.": "Seus dias de academia planejados continuam iguais. As sessões extras ficam pausadas por um tempo de qualquer forma."
 }

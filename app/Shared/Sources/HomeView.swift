@@ -80,6 +80,8 @@ struct HomeView: View {
     /// Bumped when a practice card is answered, so the notices redraw.
     @State private var practiceRevision = 0
     @State private var reminderOfferAnswered = UserDefaults.standard.bool(forKey: ReminderOfferCard.answeredKey)
+    /// Bumped when the optional-sessions question is answered.
+    @State private var optionalAnswered = 0
     /// The Sunday look back, once opened (its card goes once opened or closed).
     @State private var weekReview: WeekReviewContent?
     @State private var weekReviewRevision = 0
@@ -1338,6 +1340,11 @@ struct HomeView: View {
 
     /// Slot 4: anything that needs a word today, always here, never above the
     /// plan — pain, constant tiredness, the coach's note, a missing schedule.
+    private var showsOptionalQuestion: Bool {
+        _ = optionalAnswered
+        return !DemoData.isEnabled && OptionalSessionStore.shouldAsk(sessions: athlete.sessions)
+    }
+
     private var showsReminderOffer: Bool {
         !reminderOfferAnswered && !ReminderScheduler.settings.checkInEnabled && athlete.checkIns.count >= 2
             && !DemoData.isEnabled
@@ -1394,6 +1401,15 @@ struct HomeView: View {
                     PracticeAskCard(day: day, noun: kind?.noun ?? words.practice) { answer in
                         PracticeAnswers.save(answer, on: day, sportSlug: athlete.activeSport?.sportSlug, kind: kind?.name)
                         withAnimation { practiceRevision += 1 }
+                    }
+                    .transition(noticeTransition)
+                }
+                // A few optional sessions in a row weren't done: ask why once (no guilt, no catch-up).
+                if showsOptionalQuestion {
+                    OptionalSessionsCard { reason in
+                        OptionalSessionStore.answer(reason)
+                        withAnimation { optionalAnswered += 1 }
+                        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
                     }
                     .transition(noticeTransition)
                 }

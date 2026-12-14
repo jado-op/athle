@@ -1,0 +1,37 @@
+{
+  "title": "Alpine skier declines extras and says why (synthetic behaviour variant of 15-skier-16-offseason)",
+  "focus": "Declining optional sessions, then answering Home's question \"Not a priority right now\": extras pause for six weeks at a time, planned gym days are untouched.",
+  "athlete": {
+    "id": "sim-ski16",
+    "sport": "skiing",
+    "age": 16,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength",
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      3
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 84,
+  "events": [
+    {
+      "kind": "declineOptional",
+      "day": 0,
+      "until": 84
+    },
+    {
+      "kind": "optionalAnswer",
+      "day": 0,
+      "until": 84,
+      "value": "notAPriority"
+    }
+  ],
+  "seed": "1"
+}

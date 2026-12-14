@@ -889,6 +889,7 @@
 "Almost everything a supplement promises, a normal meal already delivers — plus a lot more." = "Quasi tutto ciò che un integratore promette, un pasto normale lo offre già, e molto di più.";
 "Already allowed? Check Settings → Health → Data Access & Devices → ATHLE." = "Già consentito? Controlla Impostazioni → Salute → Accesso ai dati e dispositivi → ATHLE.";
 "Already planned for you" = "Già pianificato per te";
+"Already training outside ATHLE" = "Mi alleno già fuori da ATHLE";
 "Also today" = "Anche oggi";
 "Always free: check-in, your plan, every workout, logging, Watch, short lessons daily, the Academy, teams." = "Sempre gratis: check-in, il tuo piano, ogni workout, registrazione, Watch, brevi lezioni ogni giorno, l’Academy, squadre.";
 "Always having energy" = "Avere sempre energia";
@@ -2009,10 +2010,13 @@
 "External obliques" = "Obliqui esterni";
 "External rotation" = "Rotazione esterna";
 "Extra caffeine" = "Caffeina extra";
+"Extra fitness sessions on free days are paused for now, so today stays free. Your planned gym days don't change, and nothing is added later to make up for it." = "Le sessioni extra di preparazione fisica nei giorni liberi sono in pausa per ora, quindi oggi resta libero. I tuoi giorni in palestra pianificati non cambiano e più avanti non viene aggiunto nulla per recuperare.";
 "Extra information" = "Informazioni extra";
 "Extra practice on " = "Allenamento di squadra extra il ";
 "Extra range for your mobility goal." = "Escursione extra per il tuo obiettivo di mobilità.";
 "Extra resilience work while there's time." = "Lavoro extra di resilienza finché c’è tempo.";
+"Extra sessions" = "Sessioni extra";
+"Extra sessions paused" = "Sessioni extra in pausa";
 "Extra sleep over weeks can sharpen speed and skill." = "Sonno extra nell’arco di settimane può affinare velocità e tecnica.";
 "Extra trainings" = "Allenamenti extra";
 "Eyes" = "Occhi";
@@ -3671,6 +3675,7 @@
 "Normal soreness is dull, in the muscle, on both sides, and eases as you warm up. Sharp pain, pain in a joint, or pain that gets worse as you move is different — stop and tell someone." = "Il normale indolenzimento è sordo, nel muscolo, da entrambi i lati, e passa mentre ti scaldi. Un dolore acuto, un dolore in un'articolazione o un dolore che peggiora muovendoti è diverso: fermati e dillo a qualcuno.";
 "Normal training with contact, once a doctor has cleared you (in writing, where your school requires it)." = "Allenamento normale con contatto, una volta che un medico ti ha dato il via libera (per iscritto, dove la tua scuola lo richiede).";
 "Normal, sick, travel, holiday" = "Normale, malato, viaggio, vacanza";
+"Not a priority right now" = "Non è una priorità adesso";
 "Not a reason to diet" = "Non è un motivo per mettersi a dieta";
 "Not a replacement" = "Non è una sostituzione";
 "Not a safe choice" = "Non è una scelta sicura";
@@ -3681,6 +3686,7 @@
 "Not checked in yet" = "Check-in non ancora fatto";
 "Not counted yet" = "Non ancora conteggiato";
 "Not counted: under %@ min" = "Non conteggiato: meno di %@ min";
+"Not enough time" = "Non ho abbastanza tempo";
 "Not everything is backed up" = "Non tutto è nel backup";
 "Not having peed all day" = "Non aver fatto pipì per tutto il giorno";
 "Not much" = "Poco";
@@ -4191,6 +4197,7 @@
 "Pre-workout products" = "Prodotti pre-workout";
 "Pre-workouts are mainly stimulants." = "I pre-workout sono soprattutto stimolanti.";
 "Pre-workouts promise energy, focus and 'pumps'. Here's what's usually inside." = "I pre-workout promettono energia, concentrazione e \"pump\". Ecco cosa c'è di solito dentro.";
+"Prefer another activity" = "Preferisco un’altra attività";
 "Prep, fast, strong, secondary, trunk, conditioning." = "Preparazione, veloce, forte, secondario, tronco, condizionamento.";
 "Preparation evidence" = "Prove della preparazione";
 "Preparation you can point to" = "Una preparazione che puoi mostrare";
@@ -5078,6 +5085,7 @@
 "Someone to talk to" = "Qualcuno con cui parlare";
 "Someone who is confused, collapses or stops sweating needs emergency help: call your local emergency number." = "Chi è confuso, collassa o smette di sudare ha bisogno di aiuto d'emergenza: chiama il numero di emergenza locale.";
 "Someone you trust" = "Qualcuno di cui ti fidi";
+"Something else" = "Altro";
 "Something hurt" = "Qualcosa faceva male";
 "Something hurt today. Tell a coach or parent, and add it in tomorrow's check-in." = "Oggi qualcosa faceva male. Dillo a un allenatore o a un genitore e aggiungilo nel check-in di domani.";
 "Something hurt yesterday" = "Ieri qualcosa faceva male";
@@ -5914,6 +5922,7 @@
 "Too much plain water can be harmful. Drink to a plan and to thirst." = "Troppa acqua semplice può far male. Bevi seguendo un piano e la sete.";
 "Too much training at once" = "Troppo allenamento tutto insieme";
 "Too much water is a risk too." = "Anche troppa acqua è un rischio.";
+"Too tired" = "Troppo stanco";
 "Top" = "Alto";
 "Top left" = "In alto a sinistra";
 "Top players" = "I migliori giocatori";
@@ -6803,6 +6812,7 @@
 "You've felt flatter than usual for a few mornings, and your body signs agree. An easier day: no hard conditioning, nothing all-out." = "Ti sei sentito più giù del solito per qualche mattina e i segnali del tuo corpo concordano. Un giorno più facile: niente condizionamento intenso, niente a tutta.";
 "You've felt very tired on three of the last four evenings. Tomorrow is lighter — and an early night will help more than anything in the gym." = "Ti sei sentito molto stanco in tre delle ultime quattro sere. Domani è più leggero, e una notte presto aiuterà più di qualsiasi cosa in palestra.";
 "You've played it once already." = "L'hai già giocata una volta.";
+"You've skipped the last few optional conditioning sessions. Is time the main issue, or would you prefer a different type of training?" = "Hai saltato le ultime sessioni facoltative di condizionamento. Il problema è soprattutto il tempo, o preferiresti un altro tipo di allenamento?";
 "You've trained many days in a row. Rest today is part of the plan." = "Ti sei allenato molti giorni di fila. Oggi il riposo fa parte del piano.";
 "You've trained many days in a row. Today is easy, so the hard days keep working." = "Ti sei allenato molti giorni di fila. Oggi è facile, così i giorni duri continuano a funzionare.";
 "You've trained or competed at least twice every week for a month." = "Ti sei allenato o hai gareggiato almeno due volte ogni settimana per un mese.";
@@ -7006,6 +7016,7 @@
 "Your plan uses the drills for the way you play." = "Il tuo piano usa gli esercizi per il modo in cui giochi.";
 "Your plan uses the free day — or rest, your call." = "Il tuo piano usa il giorno libero, oppure riposo: decidi tu.";
 "Your plan's sets, reps and jumps follow this." = "Serie, ripetizioni e salti del tuo piano seguono questo.";
+"Your planned gym days stay as they are. Extra sessions are paused for a while either way." = "I tuoi giorni in palestra pianificati restano come sono. Le sessioni extra vengono comunque messe in pausa per un po’.";
 "Your planned workout with bodyweight exercises only. Skip it or do more — your call." = "Il tuo workout in programma con soli esercizi a corpo libero. Saltalo o fanne di più: decidi tu.";
 "Your position" = "Il tuo ruolo";
 "Your practice days" = "I tuoi giorni di allenamento di squadra";

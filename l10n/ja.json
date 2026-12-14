@@ -7642,5 +7642,16 @@
  "How are your legs feeling?": "脚の調子はどう？",
  "Yesterday's %@ was harder than usual.": "昨日の%@はいつもよりきつかった。",
  "You said yesterday's %@ was hard.": "昨日の%@はきつかったと答えました。",
- "You said yesterday's %@ was hard, so today has fewer leg sets and no extra jumping. Say your legs feel fresh in the morning check-in and the full session comes back.": "昨日の%@はきつかったと答えたので、今日は脚のセットを減らし、追加のジャンプはありません。朝のチェックインで脚が軽いと答えれば、通常のセッションに戻ります。"
+ "You said yesterday's %@ was hard, so today has fewer leg sets and no extra jumping. Say your legs feel fresh in the morning check-in and the full session comes back.": "昨日の%@はきつかったと答えたので、今日は脚のセットを減らし、追加のジャンプはありません。朝のチェックインで脚が軽いと答えれば、通常のセッションに戻ります。",
+ "Already training outside ATHLE": "ATHLE以外ですでにトレーニングしている",
+ "Extra fitness sessions on free days are paused for now, so today stays free. Your planned gym days don't change, and nothing is added later to make up for it.": "空いている日の追加フィットネスセッションは今はお休み中なので、今日はフリーです。予定しているジムの日は変わらず、あとで埋め合わせに何かが追加されることもありません。",
+ "Extra sessions": "追加セッション",
+ "Extra sessions paused": "追加セッションはお休み中",
+ "Not a priority right now": "今は優先していない",
+ "Not enough time": "時間が足りない",
+ "Prefer another activity": "別のアクティビティがいい",
+ "Something else": "その他",
+ "Too tired": "疲れすぎている",
+ "You've skipped the last few optional conditioning sessions. Is time the main issue, or would you prefer a different type of training?": "最近の任意のコンディショニングセッションをスキップしていますね。主な理由は時間ですか？それとも別の種類のトレーニングがいいですか？",
+ "Your planned gym days stay as they are. Extra sessions are paused for a while either way.": "予定しているジムの日はそのままです。どちらにしても、追加セッションはしばらくお休みになります。"
 }

@@ -274,6 +274,10 @@ scenarios.push(
     'Prolonged constraints: 20 minutes a day for six weeks, then two exam weeks; development waits, nothing is crammed in later.',
     [{ kind: 'limitedTime', day: 0, until: W(6) - 1, minutes: 20 },
      { kind: 'examWeek', day: W(6), until: W(7) + 4 }]),
+  variant('15-skier-16-offseason', '30-variant-skier-answers-optional', 'Alpine skier declines extras and says why',
+    'Declining optional sessions, then answering Home\'s question "Not a priority right now": extras pause for six weeks at a time, planned gym days are untouched.',
+    [{ kind: 'declineOptional', day: 0, until: W(12) },
+     { kind: 'optionalAnswer', day: 0, until: W(12), value: 'notAPriority' }]),
 );
 
 for (const s of scenarios) {

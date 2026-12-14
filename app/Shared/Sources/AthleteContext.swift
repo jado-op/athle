@@ -422,7 +422,7 @@ public enum AthleteContext {
     public static func practiceQuestionID(_ day: Date, calendar: Calendar = .current) -> UUID {
         let c = calendar.dateComponents([.year, .month, .day], from: day)
         let digits = String(format: "%04d%02d%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
-        return UUID(uuidString: "A7A7E000-0000-4000-8000-00" + digits + "00") ?? UUID()
+        return UUID(uuidString: "a7a7e000-0000-4000-8000-00" + digits + "00") ?? UUID()
     }
 
     public static func questions(_ events: [AthleteContextEvent], now: Date, calendar: Calendar = .current,

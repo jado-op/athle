@@ -7642,5 +7642,16 @@
  "How are your legs feeling?": "Come senti le gambe?",
  "Yesterday's %@ was harder than usual.": "Il tuo %@ di ieri è stato più duro del solito.",
  "You said yesterday's %@ was hard.": "Hai detto che il tuo %@ di ieri è stato duro.",
- "You said yesterday's %@ was hard, so today has fewer leg sets and no extra jumping. Say your legs feel fresh in the morning check-in and the full session comes back.": "Hai detto che il tuo %@ di ieri è stato duro, quindi oggi ci sono meno serie per le gambe e niente salti in più. Di' nel check-in del mattino che hai le gambe fresche e torna la sessione completa."
+ "You said yesterday's %@ was hard, so today has fewer leg sets and no extra jumping. Say your legs feel fresh in the morning check-in and the full session comes back.": "Hai detto che il tuo %@ di ieri è stato duro, quindi oggi ci sono meno serie per le gambe e niente salti in più. Di' nel check-in del mattino che hai le gambe fresche e torna la sessione completa.",
+ "Already training outside ATHLE": "Mi alleno già fuori da ATHLE",
+ "Extra fitness sessions on free days are paused for now, so today stays free. Your planned gym days don't change, and nothing is added later to make up for it.": "Le sessioni extra di preparazione fisica nei giorni liberi sono in pausa per ora, quindi oggi resta libero. I tuoi giorni in palestra pianificati non cambiano e più avanti non viene aggiunto nulla per recuperare.",
+ "Extra sessions": "Sessioni extra",
+ "Extra sessions paused": "Sessioni extra in pausa",
+ "Not a priority right now": "Non è una priorità adesso",
+ "Not enough time": "Non ho abbastanza tempo",
+ "Prefer another activity": "Preferisco un’altra attività",
+ "Something else": "Altro",
+ "Too tired": "Troppo stanco",
+ "You've skipped the last few optional conditioning sessions. Is time the main issue, or would you prefer a different type of training?": "Hai saltato le ultime sessioni facoltative di condizionamento. Il problema è soprattutto il tempo, o preferiresti un altro tipo di allenamento?",
+ "Your planned gym days stay as they are. Extra sessions are paused for a while either way.": "I tuoi giorni in palestra pianificati restano come sono. Le sessioni extra vengono comunque messe in pausa per un po’."
 }

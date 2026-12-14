@@ -483,3 +483,43 @@ no-answer path.
 **Heuristic, not evidence.** "Less leg volume the day after a reported hard practice" is a coaching heuristic in the same
 family as the 48-hour spacing between jump blocks (A10); no study gives a recovery period for a youth practice of unknown
 content. It is kept small on purpose and lifted by the athlete's answer.
+
+### 13.2 Declined optional sessions
+
+**Audit.** The only optional session the engine makes is extra conditioning on a free day that isn't a planned gym day
+(`SessionPlanner.decide`, no-practice branch). Before 2.4 nothing remembered whether it was done: the declining skier
+(variant 26) was offered conditioning on 36 days in twelve weeks and turned every one down. A planned gym day is the week's
+plan; the extra conditioning is an offer, and the two are now kept apart.
+
+**What ATHLE tells apart** (`OptionalSessions.Outcome`, from the logged sessions, the day's answer and what was told):
+done (a workout finished), partial (started, not finished), trained elsewhere (a watch or told workout), no time (the athlete
+said under 20 minutes), declined (the day's answer was rest), unknown (nothing said or logged). A missed *planned* gym day is
+not an offer and is not counted here.
+
+**Change.**
+- Three offers in a row not done within 14 days → extra sessions pause for 14 days from the last one
+  (`OptionalSessions.pausedThrough`; `TrainingDay.optionalPaused`; reason `OPTIONAL_PAUSED`). The free day stays free — no
+  catch-up volume, no changed goal, planned gym days untouched (`testAPausedOfferLeavesTheFreeDayFreeWithoutCatchUp`).
+- Once a pause starts on its own, Home asks once: "You've skipped the last few optional conditioning sessions. Is time the
+  main issue, or would you prefer a different type of training?" — Not enough time / Already training outside ATHLE / Prefer
+  another activity / Too tired / Not a priority right now / Something else / Skip (`OptionalSessionsCard`). At most once every
+  six weeks; Skip counts as asked.
+- The answer sets the pause: 4 weeks for time, outside training or another activity, 6 weeks for "not a priority", 2 weeks for
+  tired or something else. Answers stay on the phone (`schedule.optionalAnswers`, no private words).
+- The explanation is neutral: "Extra fitness sessions on free days are paused for now, so today stays free. Your planned gym
+  days don't change, and nothing is added later to make up for it."
+
+**Simulator** (`optionalOffers` / `optionalAnswers` mirror the store; new variant 30 answers "Not a priority right now"):
+
+| Variant | Offers (2.3 → 2.4) | Paused free days | Planned gym sessions |
+|---|---|---|---|
+| 26 skier declines everything optional (never answers) | 36 → 16 | 20 | 36 → 36 |
+| 30 skier declines and answers "not a priority" | — → 6 | 30 | 36 |
+| every other scenario and variant | unchanged | 0 | unchanged |
+
+In variant 26 the question would be shown after each run of three; the simulator models it as never answered, so offers come
+back in runs of three every ~17 days. Variant 30 shows the answered path: one question, six weeks quiet, asked again only
+after a new run of three.
+
+**Heuristic, not evidence.** Three in a row, 14 days and the per-answer pauses are product choices to stop repeated prompting;
+no study sets them. They only remove offers, never add load.

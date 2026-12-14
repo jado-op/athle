@@ -121,4 +121,71 @@ final class ExerciseIntelligenceTests: XCTestCase {
     func testNoQuestionWithoutAReport() {
         XCTAssertTrue(AthleteContext.questions([], now: date).isEmpty)
     }
+
+    // MARK: 2. Optional sessions
+
+    private var cal: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c }
+    private func daysAgo(_ n: Int) -> Date { cal.date(byAdding: .day, value: -n, to: cal.startOfDay(for: date))! }
+    private func offers(_ list: [(Int, OptionalSessions.Outcome)]) -> [(offer: OptionalSessions.Offer, outcome: OptionalSessions.Outcome)] {
+        list.map { (OptionalSessions.Offer(day: daysAgo($0.0), type: .conditioning), $0.1) }
+    }
+
+    func testOutcomesAreKeptApart() {
+        XCTAssertEqual(OptionalSessions.outcome(.init(finished: true, outside: true)), .done)
+        XCTAssertEqual(OptionalSessions.outcome(.init(started: true)), .partial)
+        XCTAssertEqual(OptionalSessions.outcome(.init(outside: true)), .trainedElsewhere)
+        XCTAssertEqual(OptionalSessions.outcome(.init(toldNoTime: true)), .noTime)
+        XCTAssertEqual(OptionalSessions.outcome(.init(saidRest: true)), .declined)
+        XCTAssertEqual(OptionalSessions.outcome(.init()), .unknown)
+        XCTAssertFalse(OptionalSessions.Outcome.partial.isNotDone, "a partial session isn't a refusal")
+    }
+
+    func testThreeUndoneOffersInARowPauseThemWithoutAnAnswer() {
+        let three = offers([(6, .unknown), (4, .declined), (2, .trainedElsewhere)])
+        let through = OptionalSessions.pausedThrough(three, answers: [], today: date, calendar: cal)
+        XCTAssertEqual(through, cal.date(byAdding: .day, value: 12, to: cal.startOfDay(for: date)), "14 days from the last offer")
+        XCTAssertTrue(OptionalSessions.shouldAsk(three, answers: [], today: date, calendar: cal))
+        // Two undone and one done: still offered, nothing asked.
+        let mixed = offers([(6, .unknown), (4, .done), (2, .declined)])
+        XCTAssertNil(OptionalSessions.pausedThrough(mixed, answers: [], today: date, calendar: cal))
+        XCTAssertFalse(OptionalSessions.shouldAsk(mixed, answers: [], today: date, calendar: cal))
+        // Old offers don't count.
+        XCTAssertNil(OptionalSessions.pausedThrough(offers([(30, .unknown), (25, .unknown), (20, .unknown)]), answers: [], today: date, calendar: cal))
+    }
+
+    func testDeclinesCauseNoRepeatedPressure() {
+        let three = offers([(6, .declined), (4, .declined), (2, .declined)])
+        // Asked once; any answer (Skip included) stops the question for six weeks.
+        let skipped = [OptionalSessions.Answer(day: daysAgo(1), reason: nil)]
+        XCTAssertFalse(OptionalSessions.shouldAsk(three, answers: skipped, today: date, calendar: cal))
+        XCTAssertNotNil(OptionalSessions.pausedThrough(three, answers: skipped, today: date, calendar: cal), "Skip keeps the automatic pause")
+        // The athlete's reason sets how long.
+        let time = [OptionalSessions.Answer(day: daysAgo(1), reason: .notEnoughTime)]
+        XCTAssertEqual(OptionalSessions.pausedThrough(three, answers: time, today: date, calendar: cal),
+                       cal.date(byAdding: .day, value: 26, to: cal.startOfDay(for: date)))
+        // The answer alone pauses, even once the offers are old.
+        XCTAssertNotNil(OptionalSessions.pausedThrough([], answers: time, today: date, calendar: cal))
+        XCTAssertNil(OptionalSessions.pausedThrough([], answers: [OptionalSessions.Answer(day: daysAgo(40), reason: .notEnoughTime)],
+                                                    today: date, calendar: cal), "and it ends")
+    }
+
+    func testAPausedOfferLeavesTheFreeDayFreeWithoutCatchUp() {
+        var free = day("soccer", phase: .preSeason, gymDay: false)
+        let offered = SessionPlanner.decide(free)
+        guard offered.sessionType == .conditioning else {
+            return XCTFail("precondition: a free pre-season soccer day offers conditioning, got \(offered.sessionType)")
+        }
+        free.optionalPaused = true
+        let paused = SessionPlanner.decide(free)
+        XCTAssertEqual(paused.sessionType, .rest)
+        XCTAssertTrue(paused.reasons.contains(.optionalPaused))
+        // A planned gym day is the plan, not an offer: the pause never touches it, and adds nothing to it.
+        var planned = day("soccer", phase: .preSeason, gymDay: true)
+        let before = build(planned, sport: "soccer")
+        planned.optionalPaused = true
+        let after = build(planned, sport: "soccer")
+        XCTAssertEqual(before.0.sessionType, after.0.sessionType)
+        XCTAssertEqual(before.1.items.map(\.itemSlug), after.1.items.map(\.itemSlug), "no catch-up volume")
+        XCTAssertFalse(after.0.reasons.contains(.optionalPaused))
+    }
 }

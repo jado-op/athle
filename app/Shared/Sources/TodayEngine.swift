@@ -278,6 +278,8 @@ enum TodayEngine {
             .min()
             .flatMap { calendar.dateComponents([.day], from: day, to: $0).day }
         built.context = context
+        // Optional extra sessions paused after a few weren't done, or for as long as the athlete's answer says.
+        built.optionalPaused = !plannedGymDay && OptionalSessionStore.paused(on: date, sessions: sessions, calendar: calendar)
         // An area whose pain the athlete said is gone comes back over ten days (`PainReturn`).
         built.painReturn = PainFollowUp.returning(on: date, calendar: calendar)
         // The first two strength sessions for a new lifter or after 14+ days
@@ -428,7 +430,8 @@ enum TodayEngine {
                 // The day's kind of practice (on snow, dry land) changes the plan.
                 PracticeSchedule.kind(on: date, sport: SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug),
                                       calendar: calendar)?.name ?? "",
-                twinSteers(athlete, date: date, calendar: calendar).map(\.rawValue).sorted().joined()].joined(separator: "|")
+                twinSteers(athlete, date: date, calendar: calendar).map(\.rawValue).sorted().joined(),
+                OptionalSessionStore.fingerprint].joined(separator: "|")
     }
 
     static func session(_ requested: SessionType?, athlete: Athlete, sessions: [Session], catalogue: Catalogue,
@@ -532,8 +535,12 @@ enum TodayEngine {
         }
         // The engine decides: a development day, a primer before a game, recovery, conditioning, or rest.
         if isAvailable(catalogue) {
-            return session(nil, athlete: athlete, sessions: sessions, catalogue: catalogue, plannedGymDay: planned != nil)
-                .map { (mode: WorkoutMode.gymDay, session: $0) }
+            let pick = session(nil, athlete: athlete, sessions: sessions, catalogue: catalogue, plannedGymDay: planned != nil)
+            // A free day's extra conditioning is an offer, not the plan: remember it, so offers that keep going undone pause.
+            if planned == nil, let type = pick?.decision?.sessionType, type == .conditioning {
+                OptionalSessionStore.recordOffer(type, calendar: calendar)
+            }
+            return pick.map { (mode: WorkoutMode.gymDay, session: $0) }
         }
         return planned.map { (mode: WorkoutMode.gymDay, session: old($0)) }
     }

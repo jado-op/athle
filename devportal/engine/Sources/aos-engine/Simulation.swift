@@ -580,6 +580,11 @@ final class Simulator {
         day.strengthAfterPractice = plannedGymDay && day.practice != nil
         day.daysToKeyEvent = keyEvents(knownOn: d).filter { $0 > d }.min().map { $0 - d }
         day.context = context
+        // Mirrors `TodayEngine.trainingDay`: optional extra sessions paused after a few in a row weren't done.
+        if !plannedGymDay, let through = OptionalSessions.pausedThrough(optionalOffers.filter { $0.offer.day < date },
+                                                                         answers: optionalAnswers, today: date, calendar: simCalendar) {
+            day.optionalPaused = date <= through
+        }
         day.painReturn = PainReturn.days(reports: painReports, resolvedDays: resolvedDays(upTo: d), today: date, calendar: simCalendar)
         let strengthDays = sessions.filter { s in
             s.told != nil || s.sets.contains { set in
@@ -612,6 +617,10 @@ final class Simulator {
     private var lastAdvice: GymAdvice?
     /// Sessions offered while a `skipEvery` variant runs (the athlete skips every Nth one).
     private var offeredInSkipRange = 0
+    /// Optional sessions offered on free days and what became of them (`OptionalSessionStore` in the app).
+    private var optionalOffers: [(offer: OptionalSessions.Offer, outcome: OptionalSessions.Outcome)] = []
+    /// The athlete's answers to Home's occasional question (`optionalAnswer` events; `OptionalSessionStore.answer`).
+    private var optionalAnswers: [OptionalSessions.Answer] = []
 
     private func currentGoals(_ d: Int) -> [Capacity] {
         if let e = events.filter({ $0.kind == "goalChange" && $0.day <= d }).last {
@@ -792,6 +801,12 @@ final class Simulator {
         guard gate.decision.allowsAddedTraining else { out.append(dayOut); return }
 
         let stage = TrainingStage.of(age: PlanGenerator.ageInYears(birthDate: birthDate, now: date, calendar: simCalendar), experience: experience)
+        // Home's occasional question about optional sessions, answered the way the scenario says.
+        if let e = active("optionalAnswer", on: d).first,
+           OptionalSessions.shouldAsk(optionalOffers.filter { $0.offer.day < date }, answers: optionalAnswers, today: date, calendar: simCalendar) {
+            optionalAnswers.append(OptionalSessions.Answer(day: date, reason: OptionalSessions.Reason(rawValue: e.value ?? "")))
+            dayOut.events.append("optional question answered: \(e.value ?? "skip")")
+        }
         var history = gymHistory(d, stage: stage, phase: phase(d))
         let day = trainingDay(d, plannedGymDay: plannedToday, history: &history)
         dayOut.readiness = "\(day.readiness)"
@@ -842,6 +857,14 @@ final class Simulator {
             missed = true; behaviour = "declined (not a planned gym day)"
         }
         let sortedItems = session.items.sorted(by: { $0.order < $1.order })
+        // Mirrors `TodayEngine.todaysPick`: a free day's conditioning is an offer; remember what became of it.
+        if !plannedToday, requested == nil, decision.sessionType == .conditioning {
+            let partialDay = active("partial", on: d).first.flatMap { Double($0.value ?? "") }.map { $0 < 1 } ?? false
+            let outcome: OptionalSessions.Outcome = has("declineOptional", on: d) ? .declined
+                : missed ? .unknown : partialDay ? .partial : .done
+            optionalOffers.append((OptionalSessions.Offer(day: date, type: .conditioning), outcome))
+            dayOut.events.append("optional offer: \(outcome.rawValue)")
+        }
         var keep = sortedItems.count
         if let e = active("partial", on: d).first, let f = Double(e.value ?? ""), !missed, f < 1 {
             keep = max(1, Int((Double(sortedItems.count) * f).rounded(.up)))

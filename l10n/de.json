@@ -7651,5 +7651,16 @@
  "How are your legs feeling?": "Wie fühlen sich deine Beine an?",
  "Yesterday's %@ was harder than usual.": "Dein %@ gestern war härter als sonst.",
  "You said yesterday's %@ was hard.": "Du hast gesagt, dein %@ gestern war hart.",
- "You said yesterday's %@ was hard, so today has fewer leg sets and no extra jumping. Say your legs feel fresh in the morning check-in and the full session comes back.": "Du hast gesagt, dein %@ gestern war hart – heute gibt es deshalb weniger Beinsätze und keine zusätzlichen Sprünge. Sag im Morgen-Check-in, dass deine Beine frisch sind, dann kommt die volle Einheit zurück."
+ "You said yesterday's %@ was hard, so today has fewer leg sets and no extra jumping. Say your legs feel fresh in the morning check-in and the full session comes back.": "Du hast gesagt, dein %@ gestern war hart – heute gibt es deshalb weniger Beinsätze und keine zusätzlichen Sprünge. Sag im Morgen-Check-in, dass deine Beine frisch sind, dann kommt die volle Einheit zurück.",
+ "Already training outside ATHLE": "Ich trainiere schon außerhalb von ATHLE",
+ "Extra fitness sessions on free days are paused for now, so today stays free. Your planned gym days don't change, and nothing is added later to make up for it.": "Zusätzliche Fitnesseinheiten an freien Tagen sind vorerst pausiert, heute bleibt also frei. Deine geplanten Krafttage ändern sich nicht, und später wird nichts nachgeholt.",
+ "Extra sessions": "Zusatzeinheiten",
+ "Extra sessions paused": "Zusatzeinheiten pausiert",
+ "Not a priority right now": "Gerade keine Priorität",
+ "Not enough time": "Nicht genug Zeit",
+ "Prefer another activity": "Lieber eine andere Aktivität",
+ "Something else": "Etwas anderes",
+ "Too tired": "Zu müde",
+ "You've skipped the last few optional conditioning sessions. Is time the main issue, or would you prefer a different type of training?": "Du hast die letzten optionalen Konditionseinheiten ausgelassen. Liegt es vor allem an der Zeit, oder hättest du lieber eine andere Art von Training?",
+ "Your planned gym days stay as they are. Extra sessions are paused for a while either way.": "Deine geplanten Krafttage bleiben, wie sie sind. Zusatzeinheiten werden so oder so eine Weile pausiert."
 }

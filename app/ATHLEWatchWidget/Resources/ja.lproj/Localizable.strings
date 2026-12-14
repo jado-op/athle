@@ -889,6 +889,7 @@
 "Almost everything a supplement promises, a normal meal already delivers — plus a lot more." = "サプリメントが約束することのほとんどは、普通の食事がすでに満たしてくれます。しかも、それ以上のものも一緒に。";
 "Already allowed? Check Settings → Health → Data Access & Devices → ATHLE." = "すでに許可していますか？ 設定 → ヘルスケア → データアクセスとデバイス → ATHLEを確認してください。";
 "Already planned for you" = "あなたのためにすでに計画済み";
+"Already training outside ATHLE" = "ATHLE以外ですでにトレーニングしている";
 "Also today" = "今日はほかにも";
 "Always free: check-in, your plan, every workout, logging, Watch, short lessons daily, the Academy, teams." = "いつでも無料：チェックイン、プラン、すべてのワークアウト、記録、Watch、毎日の短いレッスン、アカデミー、チーム。";
 "Always having energy" = "いつも元気があること";
@@ -2009,10 +2010,13 @@
 "External obliques" = "外腹斜筋";
 "External rotation" = "外旋";
 "Extra caffeine" = "追加のカフェイン";
+"Extra fitness sessions on free days are paused for now, so today stays free. Your planned gym days don't change, and nothing is added later to make up for it." = "空いている日の追加フィットネスセッションは今はお休み中なので、今日はフリーです。予定しているジムの日は変わらず、あとで埋め合わせに何かが追加されることもありません。";
 "Extra information" = "追加情報";
 "Extra practice on " = "追加の練習： ";
 "Extra range for your mobility goal." = "モビリティの目標のための追加の可動域。";
 "Extra resilience work while there's time." = "時間があるうちに、回復力を高める追加のトレーニング。";
+"Extra sessions" = "追加セッション";
+"Extra sessions paused" = "追加セッションはお休み中";
 "Extra sleep over weeks can sharpen speed and skill." = "数週間にわたる追加の睡眠は、スピードとスキルを鋭くします。";
 "Extra trainings" = "追加のトレーニング";
 "Eyes" = "目";
@@ -3671,6 +3675,7 @@
 "Normal soreness is dull, in the muscle, on both sides, and eases as you warm up. Sharp pain, pain in a joint, or pain that gets worse as you move is different — stop and tell someone." = "普通の筋肉痛は鈍く、筋肉の中にあり、左右両方に出て、体が温まると和らぎます。鋭い痛み、関節の痛み、動くほど悪化する痛みは別です。やめて、誰かに伝えてください。";
 "Normal training with contact, once a doctor has cleared you (in writing, where your school requires it)." = "医師の許可が出たら（学校が求める場合は書面で）、接触ありの通常トレーニング。";
 "Normal, sick, travel, holiday" = "通常、体調不良、移動、休暇";
+"Not a priority right now" = "今は優先していない";
 "Not a reason to diet" = "ダイエットの理由にはならない";
 "Not a replacement" = "代わりにはならない";
 "Not a safe choice" = "安全な選択ではない";
@@ -3681,6 +3686,7 @@
 "Not checked in yet" = "まだチェックインしていません";
 "Not counted yet" = "まだカウントされていません";
 "Not counted: under %@ min" = "カウントされません：%@分未満";
+"Not enough time" = "時間が足りない";
 "Not everything is backed up" = "すべてがバックアップされるわけではありません";
 "Not having peed all day" = "一日中トイレに行っていない";
 "Not much" = "あまりない";
@@ -4191,6 +4197,7 @@
 "Pre-workout products" = "プレワークアウト商品";
 "Pre-workouts are mainly stimulants." = "プレワークアウトは主に刺激物です。";
 "Pre-workouts promise energy, focus and 'pumps'. Here's what's usually inside." = "プレワークアウトは、エネルギー、集中力、「パンプ」を約束します。たいてい入っているものは次のとおりです。";
+"Prefer another activity" = "別のアクティビティがいい";
 "Prep, fast, strong, secondary, trunk, conditioning." = "準備、スピード、強さ、補助、体幹、コンディショニング。";
 "Preparation evidence" = "準備の根拠";
 "Preparation you can point to" = "示すことのできる準備";
@@ -5078,6 +5085,7 @@
 "Someone to talk to" = "話を聞いてくれる人";
 "Someone who is confused, collapses or stops sweating needs emergency help: call your local emergency number." = "混乱している、倒れる、汗が止まった人は、緊急の助けが必要です。お住まいの地域の緊急番号に電話してください。";
 "Someone you trust" = "信頼できる人";
+"Something else" = "その他";
 "Something hurt" = "痛みがあった";
 "Something hurt today. Tell a coach or parent, and add it in tomorrow's check-in." = "今日、痛みがありました。コーチか保護者に伝え、明日のチェックインに追加してください。";
 "Something hurt yesterday" = "昨日、痛みがあった";
@@ -5914,6 +5922,7 @@
 "Too much plain water can be harmful. Drink to a plan and to thirst." = "水だけをとりすぎると有害なことがあります。プランとのどの渇きに合わせて飲みましょう。";
 "Too much training at once" = "一度にトレーニングしすぎる";
 "Too much water is a risk too." = "水のとりすぎもリスクです。";
+"Too tired" = "疲れすぎている";
 "Top" = "上";
 "Top left" = "左上";
 "Top players" = "トップ選手";
@@ -6803,6 +6812,7 @@
 "You've felt flatter than usual for a few mornings, and your body signs agree. An easier day: no hard conditioning, nothing all-out." = "ここ数日の朝、いつもより平坦に感じていて、体のサインも同じことを示しています。楽な日にします：きついコンディショニングも全力もなし。";
 "You've felt very tired on three of the last four evenings. Tomorrow is lighter — and an early night will help more than anything in the gym." = "直近4日の夜のうち3日、とても疲れていました。明日は軽めです。ジムのどんなことより、早く寝るほうが役立ちます。";
 "You've played it once already." = "もうすでに一度プレーしています。";
+"You've skipped the last few optional conditioning sessions. Is time the main issue, or would you prefer a different type of training?" = "最近の任意のコンディショニングセッションをスキップしていますね。主な理由は時間ですか？それとも別の種類のトレーニングがいいですか？";
 "You've trained many days in a row. Rest today is part of the plan." = "何日も続けてトレーニングしました。今日休むのはプランの一部です。";
 "You've trained many days in a row. Today is easy, so the hard days keep working." = "何日も続けてトレーニングしました。今日は楽にして、きつい日が効き続けるようにします。";
 "You've trained or competed at least twice every week for a month." = "1か月間、毎週少なくとも2回、トレーニングまたは試合をしました。";
@@ -7006,6 +7016,7 @@
 "Your plan uses the drills for the way you play." = "プランは、あなたのプレースタイルに合わせたドリルを使います。";
 "Your plan uses the free day — or rest, your call." = "プランは空いた日を使います。または休みにしても、あなたの判断です。";
 "Your plan's sets, reps and jumps follow this." = "プランのセット、レップ、ジャンプは、これに従います。";
+"Your planned gym days stay as they are. Extra sessions are paused for a while either way." = "予定しているジムの日はそのままです。どちらにしても、追加セッションはしばらくお休みになります。";
 "Your planned workout with bodyweight exercises only. Skip it or do more — your call." = "自重の種目だけの、予定のワークアウトです。スキップしても、もっとやっても、あなたの判断です。";
 "Your position" = "あなたのポジション";
 "Your practice days" = "あなたの練習日";
