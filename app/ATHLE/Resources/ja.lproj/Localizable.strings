@@ -200,6 +200,7 @@
 "%@ min · next on %@" = "%@分 · 次は%@";
 "%@ min · your job in the %@" = "%@分 · %@でのあなたの役割";
 "%@ min, easy and steady" = "%@分、楽に一定のペースで";
+"%@ more exercises left out for your %@" = "%@ 種目をさらに外しました（%@ のため）";
 "%@ ms · usual %@" = "%@ ms · 普段は%@";
 "%@ new lesson left today · replays are always free" = "今日の新しいレッスンはあと%@件 · 復習はいつでも無料";
 "%@ new lessons left today · replays are always free" = "今日の新しいレッスンはあと%@件 · 復習はいつでも無料";
@@ -348,6 +349,7 @@
 "1 game ahead" = "この先1試合";
 "1 is ready for hard work, 4 is just trained hard." = "1はハードな運動ができる状態、4はきついトレーニングをしたばかり。";
 "1 minute" = "1分";
+"1 more exercise left out for your %@" = "1 種目をさらに外しました（%@ のため）";
 "1 poorly · 5 your best" = "1 まったくだめ · 5 最高";
 "1 serving" = "1食分";
 "1 still ahead" = "1件がこの先に控えています";
@@ -689,6 +691,7 @@
 "ATHLE app usage (counted on this phone only)\n\n" = "ATHLEの利用状況（このスマホ上でのみ集計）\n\n";
 "ATHLE can't read your calendars. Allow it in Settings → ATHLE → Calendars, or paste a link below." = "ATHLEはカレンダーを読み取れません。設定 → ATHLE → カレンダーで許可するか、下にリンクを貼り付けてください。";
 "ATHLE connects to no watch maker directly. It reads what your devices write to Apple Health, only on this phone, and never sends it to our server, to coaches or to parents." = "ATHLEはウォッチのメーカーに直接接続しません。あなたの機器がApple Healthに書き込んだ内容を、このスマホ上でのみ読み取り、サーバー、コーチ、保護者には送りません。";
+"ATHLE doesn't know enough about this exercise yet" = "ATHLE はまだこの種目について十分に知りません";
 "ATHLE export" = "ATHLEエクスポート";
 "ATHLE forgets the Google sign-in and the heart and sleep readings it kept from it. Workouts already in your training stay." = "ATHLEはGoogleのサインインと、そこから保存した心拍・睡眠の測定値を削除します。すでにトレーニングに入っているワークアウトは残ります。";
 "ATHLE gives general guidance, not medical advice, and can't diagnose anything. A doctor, athletic trainer or parent decides. In an emergency, call your local emergency number." = "ATHLEは一般的なガイダンスを提供するもので、医学的なアドバイスではなく、何かを診断することもできません。判断するのは医師、アスレティックトレーナー、保護者です。緊急の場合は、現地の緊急番号に電話してください。";
@@ -888,6 +891,7 @@
 "Almost every exercise is a version of a few basic movements." = "ほとんどの種目は、いくつかの基本動作のバリエーションです。";
 "Almost everything a supplement promises, a normal meal already delivers — plus a lot more." = "サプリメントが約束することのほとんどは、普通の食事がすでに満たしてくれます。しかも、それ以上のものも一緒に。";
 "Already allowed? Check Settings → Health → Data Access & Devices → ATHLE." = "すでに許可していますか？ 設定 → ヘルスケア → データアクセスとデバイス → ATHLEを確認してください。";
+"Already in this workout" = "すでにこのワークアウトにあります";
 "Already planned for you" = "あなたのためにすでに計画済み";
 "Already training outside ATHLE" = "ATHLE以外ですでにトレーニングしている";
 "Also today" = "今日はほかにも";
@@ -1070,6 +1074,7 @@
 "Back after being ill: light movement only for the first two days. Fever or feeling worse? Stop and rest." = "病気から戻った日：最初の2日間は軽い動きだけです。熱が出たり悪化したら、やめて休んでください。";
 "Back flat against a wall, thighs parallel to the floor, knees over ankles." = "背中を壁にぴったりつけ、太ももは床と平行、膝は足首の真上に。";
 "Back from being sick" = "体調不良から復帰";
+"Back from the lighter week: your last normal weight." = "軽めの週から戻りました：前回の通常の重さです。";
 "Back squat" = "バックスクワット";
 "Back to games" = "試合に戻る";
 "Back to my first plan" = "最初のプランに戻す";
@@ -1465,6 +1470,7 @@
 "Come back easy and build up." = "楽に戻って、積み上げましょう。";
 "Come back tomorrow, replay any lesson now, or keep learning with Pro." = "明日また来るか、今すぐ好きなレッスンを復習するか、Proで学び続けましょう。";
 "Come back with a few lighter days before full training." = "通常のトレーニングに戻る前に、軽めの日を数日はさみましょう。";
+"Comes after more training experience" = "もっとトレーニング経験を積んでから";
 "Coming back" = "復帰中";
 "Coming back without a setback." = "つまずかずに復帰する。";
 "Coming back, step by step" = "少しずつ復帰する";
@@ -2422,6 +2428,7 @@
 "Hard — only a few words at a time" = "きつい — 一度に数語しか話せない";
 "Hard: stop with 1–2 reps left." = "きつい：あと1〜2レップ余して終える。";
 "Harder efforts of a minute or a few minutes, with recovery between. They raise how much work your aerobic system can handle." = "1分から数分のよりきつい運動と、間の回復。有酸素系が扱える仕事量を高めます。";
+"Harder to learn than the exercise it would replace" = "置き換える種目より習得が難しい";
 "Harder training drills like passing, and weights. Still no contact." = "パスなどのよりきついトレーニングドリルと、ウェイト。まだ接触はなし。";
 "Hatzigeorgiadis et al. (2011). Self-talk and sports performance. PPS 6:348–356." = "Hatzigeorgiadis et al. (2011). Self-talk and sports performance. PPS 6:348–356.";
 "Hatzigeorgiadis et al., Perspectives on Psychological Science, 2011" = "Hatzigeorgiadis et al., Perspectives on Psychological Science, 2011";
@@ -3120,6 +3127,7 @@
 "Lighter training and telling your coach" = "トレーニングを軽くして、コーチに伝える";
 "Lighter training during exam week is a smart choice." = "試験週に軽めのトレーニングにするのは、賢い選択です。";
 "Lighter training in exam weeks is smart." = "試験週に軽めのトレーニングにするのは賢いことです。";
+"Lighter week" = "軽めの週";
 "Lighter, not nothing" = "軽く、ゼロではなく";
 "Lighter: " = "軽め： ";
 "Like last week" = "先週と同じ";
@@ -3146,6 +3154,7 @@
 "Load" = "負荷";
 "Loading your exercises…" = "種目を読み込み中…";
 "Loading…" = "読み込み中…";
+"Loads the area that hurts: leave it out until it's checked" = "痛む部位に負荷がかかります：診てもらうまで外しましょう";
 "Lock in" = "集中する";
 "Lock straight" = "まっすぐロック";
 "Log a few sets with weight and your main lifts draw their line here." = "重量つきで数セット記録すると、メインのリフトの線がここに描かれます。";
@@ -3382,6 +3391,7 @@
 "More advanced training ideas." = "より高度なトレーニングのアイデア。";
 "More braking, cutting and lateral power." = "ブレーキ、切り返し、横方向のパワーをもっと。";
 "More calendars" = "さらにカレンダー";
+"More demanding than today's session is meant to be" = "今日のセッションの狙いより負荷が高い";
 "More easy range for the areas your sport loads." = "競技で負荷のかかる部位のための、楽な可動域をもっと。";
 "More filters" = "さらにフィルター";
 "More first-step and short-sprint work." = "最初の一歩とショートスプリントをもっと。";
@@ -3518,7 +3528,9 @@
 "Needing caffeine to get through practice usually means…" = "練習を乗り切るのにカフェインが必要なのは、たいてい…";
 "Needing it to train is a sign to fix sleep and food." = "トレーニングに必要になるのは、睡眠と食事を見直すサインです。";
 "Needs " = "必要なもの： ";
+"Needs a coach with you" = "コーチの同伴が必要";
 "Needs a watch" = "ウォッチが必要";
+"Needs equipment you don't have" = "持っていない器具が必要";
 "Nerves and excitement feel the same in the body." = "緊張とワクワクは、体では同じように感じられます。";
 "Nerves are normal" = "緊張は普通のこと";
 "Nerves are normal — they mean you care. These get you calm and sharp." = "緊張は普通のことで、気にかけている証拠です。これらで落ち着き、鋭くなれます。";
@@ -3580,6 +3592,7 @@
 "No added training" = "追加のトレーニングなし";
 "No added training today." = "今日は追加のトレーニングはありません。";
 "No added workout" = "追加のワークアウトなし";
+"No all-out sprinting today" = "今日は全力スプリントなし";
 "No athlete shares health with this team yet." = "このチームで健康データを共有している選手はまだいません。";
 "No athletes yet." = "選手はまだいません。";
 "No calendars on this phone yet. Paste a link below." = "このiPhoneにカレンダーがまだありません。下にリンクを貼り付けてください。";
@@ -3604,6 +3617,7 @@
 "No gym %@." = "%@はジムなし。";
 "No gym from %@ for %@ days" = "%@から%@日間はジムなし";
 "No gym on the road, so bodyweight strength keeps the habit." = "遠征先ではジムがないので、自重の筋トレで習慣を保ちます。";
+"No hard landings today" = "今日は強い着地なし";
 "No more sport that day, even if you feel fine." = "たとえ調子が良くても、その日はもう競技はしません。";
 "No named problem, nothing for a product to solve." = "解決すべき課題が特にないなら、商品の出番もありません。";
 "No night measured since yesterday. Your usual is %@." = "昨日以降、測定された夜はありません。普段は%@です。";
@@ -3675,6 +3689,7 @@
 "Normal soreness is dull, in the muscle, on both sides, and eases as you warm up. Sharp pain, pain in a joint, or pain that gets worse as you move is different — stop and tell someone." = "普通の筋肉痛は鈍く、筋肉の中にあり、左右両方に出て、体が温まると和らぎます。鋭い痛み、関節の痛み、動くほど悪化する痛みは別です。やめて、誰かに伝えてください。";
 "Normal training with contact, once a doctor has cleared you (in writing, where your school requires it)." = "医師の許可が出たら（学校が求める場合は書面で）、接触ありの通常トレーニング。";
 "Normal, sick, travel, holiday" = "通常、体調不良、移動、休暇";
+"Not a day for a new, technical exercise" = "新しい技術的な種目の日ではありません";
 "Not a priority right now" = "今は優先していない";
 "Not a reason to diet" = "ダイエットの理由にはならない";
 "Not a replacement" = "代わりにはならない";
@@ -3683,15 +3698,19 @@
 "Not about cutting" = "減らすことではない";
 "Not all cardio is the same" = "有酸素運動はどれも同じではない";
 "Not at all" = "まったくない";
+"Not before 13" = "13歳になってから";
+"Not before you're older" = "もう少し大きくなってから";
 "Not checked in yet" = "まだチェックインしていません";
 "Not counted yet" = "まだカウントされていません";
 "Not counted: under %@ min" = "カウントされません：%@分未満";
 "Not enough time" = "時間が足りない";
 "Not everything is backed up" = "すべてがバックアップされるわけではありません";
 "Not having peed all day" = "一日中トイレに行っていない";
+"Not in the exercise library" = "種目ライブラリにありません";
 "Not much" = "あまりない";
 "Not my best" = "ベストではなかった";
 "Not now" = "今はしない";
+"Not part of your sport" = "あなたの競技には含まれません";
 "Not quite" = "ちょっと違う";
 "Not quite. The answer:" = "惜しい。答えは次のとおりです。";
 "Not rated" = "評価なし";
@@ -3704,6 +3723,8 @@
 "Not sure" = "わからない";
 "Not sure if you're ill? Tell an adult how you feel; until then today stays light." = "体調が悪いかわからないときは、大人に今の調子を伝えてください。それまで、今日は軽めにします。";
 "Not tested yet" = "まだテストしていません";
+"Not this one" = "これは違う";
+"Not today" = "今日はなし";
 "Not today: %@. Good exercise, wrong day." = "今日はやりません：%@。良い種目ですが、日が合いません。";
 "Not trained lately" = "最近鍛えていない";
 "Not training" = "トレーニングしていない";
@@ -3729,6 +3750,7 @@
 "Nothing from Apple Health yet." = "Apple Healthからはまだ何もありません。";
 "Nothing has moved enough yet." = "大きく動いたものはまだありません。";
 "Nothing hurt" = "痛みなし";
+"Nothing in the library does the same job safely today. You can skip this exercise instead." = "今日はライブラリに同じ役割を安全に果たす種目がありません。代わりにこの種目をスキップできます。";
 "Nothing in your data is holding you back right now — keep the habits that got you here." = "今のデータに、あなたを妨げているものはありません。ここまで来られた習慣を続けましょう。";
 "Nothing is forced: workouts stay optional, and you can change any day later." = "無理強いはしません。ワークアウトは任意で、あとから日を変更できます。";
 "Nothing left at the end." = "最後に余力は残らない。";
@@ -5808,6 +5830,7 @@
 "This is happening to me: open my check-in" = "これは自分のことです：チェックインを開く";
 "This is happening to me: someone to talk to" = "これは自分のことです：話を聞いてくれる人";
 "This is here because your sport rewards %@." = "あなたの競技が%@を重視するため、これが入っています。";
+"This is the lighter week of your cycle: one set fewer on the main work and a little less weight. It lets the last weeks' training settle in, and next week builds again." = "サイクルの軽めの週です：メインのセットを1つ減らし、重さも少し下げます。ここ数週間のトレーニングを定着させ、来週からまた積み上げます。";
 "This is the time for longer gym sessions, more sets, and building strength, power and fitness — usually three sessions a week with real progression." = "ジムのセッションを長く、セットを増やし、筋力、パワー、体力をつくる時期です。たいてい週3回で、しっかり進歩を求めます。";
 "This morning" = "今朝";
 "This morning: %@." = "今朝：%@。";
@@ -5829,6 +5852,7 @@
 "This week was bigger than your usual, so sessions are a little shorter and skip hard conditioning until it settles." = "今週は普段より大きな週だったので、落ち着くまでセッションを少し短くし、きついコンディショニングは入れません。";
 "This week was bigger than your usual." = "今週は普段より大きな週でした。";
 "This week was bigger than your usual. Don't cram before the {event} — steady sessions, longer sleep." = "今週は普段より大きな週でした。{event}の前に詰め込まず、安定したセッションと長めの睡眠を。";
+"This week's sets for that area are already done" = "今週のこの部位のセットはもう終わっています";
 "This week's strength session" = "今週の筋力セッション";
 "This workout" = "このワークアウト";
 "Three jumps; the best counts. Type the distance." = "3回跳んで、ベストがカウントされます。距離を入力してください。";
@@ -5914,6 +5938,7 @@
 "Tomorrow: %@" = "明日：%@";
 "Tonight" = "今夜";
 "Too close to build anything new. Short and sharp in training, sleep long, eat a proper meal before the {event}." = "新しいことを積み上げるには近すぎます。トレーニングは短く鋭く、睡眠は長めに、{event}の前にはしっかりした食事を。";
+"Too hard for the area easing back after pain" = "痛みから戻っている部位には負荷が高すぎます";
 "Too little rest" = "休みが少なすぎる";
 "Too many cues make movement stiff." = "キューが多すぎると、動きが硬くなります。";
 "Too many sessions" = "セッションが多すぎる";
@@ -6015,6 +6040,7 @@
 "Training's done." = "トレーニング完了。";
 "Training, food and sleep give the biggest gains while you're growing." = "成長期には、トレーニング、食事、睡眠が最も大きな伸びをもたらします。";
 "Trains" = "鍛える部位";
+"Trains something different from this exercise" = "この種目とは別のものを鍛えます";
 "Transferring force through a turning trunk into a throw, swing or strike." = "回旋する体幹を通して力を伝え、投げる、振る、打つ動作にする。";
 "Transverse abdominis" = "腹横筋";
 "Trap-bar deadlift" = "トラップバーデッドリフト";
@@ -6966,6 +6992,7 @@
 "Your legs are sore" = "脚が筋肉痛";
 "Your legs are still recovering. Ready for heavy work %@." = "脚はまだ回復中です。重いトレーニングは%@から可能です。";
 "Your legs haven't lifted for a week, so this short session adds one heavy leg lift with few sets: enough to keep your strength, not enough to slow your recovery." = "脚を1週間持ち上げていないので、この短いセッションでは、セット数を少なくして重い脚のリフトを1つ加えます。筋力を保つには十分で、回復を遅らせない量です。";
+"Your legs need the rest today" = "今日は脚を休ませましょう";
 "Your legs usually need %@ days after a hard session — ready %@" = "きついセッションのあと、脚にはたいてい%@日が必要です。%@に準備OK";
 "Your link is on" = "あなたのリンクはオンです";
 "Your logged workouts stay. Games for this sport are removed." = "記録したワークアウトは残ります。この競技の試合は削除されます。";

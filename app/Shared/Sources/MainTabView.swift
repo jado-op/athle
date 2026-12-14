@@ -485,9 +485,10 @@ enum WeeklyPlan {
         guard let planInput = Self.input(for: athlete, catalogue: catalogue, weekOf: reference) else { return nil }
         let catalogue = planInput.catalogue
         let customized = PlanCustomizer.apply(custom, to: PlanGenerator.generate(planInput), catalogue: catalogue)
-        // Every fifth week of the building phases is a planned deload.
-        let deloaded = Deload.isDeloadWeek(weekStart: weekStart, anchor: athlete.createdAt, phase: customized.phase, calendar: calendar)
-            ? Deload.apply(to: customized) : customized
+        // Every fifth week of the building phases is a planned deload, applied once at the end (phase 2.5): the
+        // engine's sessions carry it from their own decision, `Deload.apply` lightens only the others.
+        let isDeload = Deload.isDeloadWeek(weekStart: weekStart, anchor: athlete.createdAt, phase: customized.phase, calendar: calendar)
+        let deloaded = customized
         // Every gym day the app built starts with a warm-up for the sport
         // (the athlete's own versions stay exactly as they made them).
         let warmUpContext = WorkoutModeContext(
@@ -544,12 +545,12 @@ enum WeeklyPlan {
             var week = GeneratedWeek(phase: aligned.phase, weekStart: aligned.weekStart, sessions: rebuilt)
             // Exam weeks: two sessions at most (each already shorter from the engine).
             if ScheduleStore.isExamWeek(weekStart, calendar: calendar) { week = ExamWeek.fewer(week) }
-            return Deload.isDeloadWeek(weekStart: weekStart, anchor: athlete.createdAt, phase: week.phase, calendar: calendar)
-                ? Deload.apply(to: week) : week
+            return isDeload ? Deload.apply(to: week) : week
         }
-        // Exam weeks: fewer, shorter sessions.
-        guard let aligned, ScheduleStore.isExamWeek(weekStart, calendar: calendar) else { return aligned }
-        return ExamWeek.lighten(aligned)
+        // Exam weeks: fewer, shorter sessions — already lighter, so the deload isn't stacked on them.
+        guard let aligned else { return nil }
+        if ScheduleStore.isExamWeek(weekStart, calendar: calendar) { return ExamWeek.lighten(aligned) }
+        return isDeload ? Deload.apply(to: aligned) : aligned
     }
 
     /// Gym days go on free days away from games first, then after a practice

@@ -253,10 +253,8 @@ private struct LoggedSessionSim {
 private struct LiftState {
     var weight: Double?
     var reps: Int?
-    var last: [LoggedSet] = []
-    var lastRPE: Int?
-    var previous: [LoggedSet]?
-    var previousRPE: Int?
+    /// Every logged session of this lift (mirrors `LiveSessionView.prefill`, which reads them from SwiftData).
+    var history: [ProgressionSession] = []
 }
 
 private let simCalendar: Calendar = {
@@ -617,6 +615,8 @@ final class Simulator {
         day.legCardio = history.legCardio
         day.pullBehind = history.sides.pullBehind
         day.setsFull = WeekBalance.fullRegions(history.groupSets, stage: day.stage, phase: day.phase)
+        // Mirrors `TodayEngine.trainingDay`: the deload week reaches the planner (applied once, by the builder).
+        day.deloadWeek = isDeloadWeek(d)
         // Mirrors `GymHistoryBuilder.request`: the advisor's focus, the athlete's usual length.
         let advice = GymAdvisor.advise(day: day, history: history)
         var gym = GymRequest(focus: advice.focus, length: athlete.gymLength.flatMap(GymLength.init(rawValue:)) ?? advice.length,
@@ -712,6 +712,12 @@ final class Simulator {
     }
 
     // MARK: The week (mirrors `WeeklyPlan.generate`)
+
+    /// The day's week is a deload week (the same test `plannedGymDays` and the app use).
+    private func isDeloadWeek(_ d: Int) -> Bool {
+        let weekStart = dayDate(d - (weekday(d) - 1))
+        return Deload.isDeloadWeek(weekStart: weekStart, anchor: simStart, phase: phase(d), calendar: simCalendar)
+    }
 
     private func plannedGymDays(weekOf d: Int) -> (days: Set<Int>, deload: Bool, removed: [Int: String]) {
         let weekStartDay = d - (weekday(d) - 1)
@@ -905,11 +911,12 @@ final class Simulator {
             }
             if loaded {
                 var state = lifts[item.itemSlug] ?? LiftState(weight: startingLoad(p, age: day.age), reps: item.dose.reps)
-                if !state.last.isEmpty, let target = ProgressionEngine.next(
-                    last: state.last, dose: item.dose, sessionRPE: state.lastRPE, isYouth: day.age < 18,
-                    stepKg: p.isLower ? 5 : 2.5, deload: deload, previous: state.previous, previousRPE: state.previousRPE,
+                if let reference = ProgressionReference.from(state.history), let target = ProgressionEngine.next(
+                    last: reference.last, dose: item.dose, sessionRPE: reference.lastRPE, isYouth: day.age < 18,
+                    stepKg: p.isLower ? 5 : 2.5, deload: deload, previous: reference.previous, previousRPE: reference.previousRPE,
                     painInArea: !day.painAreas.isEmpty, shortSleep: nightHours(d) < 6.5,
-                    maintain: (session.decision ?? decision).intent == .maintain, learning: day.experience == .beginner) {
+                    maintain: (session.decision ?? decision).intent == .maintain, learning: day.experience == .beginner,
+                    firstAfterDeload: reference.firstAfterDeload && !deload) {
                     if let w = target.weightKg { state.weight = w }
                     progressionNotes.append("\(info.name): \(target.state.rawValue) — \(target.note)")
                 }
@@ -941,10 +948,9 @@ final class Simulator {
             // The progression engine's memory: this session's sets per lift.
             for slug in Set(logged.map(\.slug)) where lifts[slug] != nil {
                 var state = lifts[slug]!
-                state.previous = state.last.isEmpty ? nil : state.last
-                state.previousRPE = state.lastRPE
-                state.last = logged.filter { $0.slug == slug }.map { LoggedSet(reps: $0.reps, weightKg: $0.weightKg, seconds: $0.seconds) }
-                state.lastRPE = rpe
+                state.history.append(ProgressionSession(
+                    start: date, sets: logged.filter { $0.slug == slug }.map { LoggedSet(reps: $0.reps, weightKg: $0.weightKg, seconds: $0.seconds) },
+                    rpe: rpe, deload: deload))
                 lifts[slug] = state
             }
             dayOut.performed = true

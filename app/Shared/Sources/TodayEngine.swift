@@ -314,6 +314,10 @@ enum TodayEngine {
         built.pullBehind = history.sides.pullBehind
         built.pushUpsThisWeek = history.sides.pushUps > 0
         built.setsFull = WeekBalance.fullRegions(history.groupSets, stage: built.stage, phase: built.phase)
+        // The lighter week of the cycle, counted from the week the athlete started (the same rule the week view uses).
+        if let weekStart = calendar.dateInterval(of: .weekOfYear, for: date)?.start {
+            built.deloadWeek = Deload.isDeloadWeek(weekStart: weekStart, anchor: athlete.createdAt, phase: built.phase, calendar: calendar)
+        }
         // A gym day: what to train and for how long — the athlete's pick, or the advisor's.
         var gym = GymHistoryBuilder.request(athlete, day: built, catalogue: catalogue, calendar: calendar).0
         // Told "only 30 minutes": the session is composed for the length that
@@ -456,6 +460,16 @@ enum TodayEngine {
         return session.items.isEmpty ? nil : session
     }
 
+    /// The engine's view of today right now, to check a swap or an addition (phase 2.5). Never cached: pain
+    /// told after the workout was planned, a new check-in or a changed kit count at the moment of the swap.
+    /// The session type is the planned one, decided again with today's facts.
+    static func substitutionCheck(athlete: Athlete, catalogue: Catalogue, requested: SessionType?) -> SubstitutionCheck? {
+        guard isAvailable(catalogue),
+              let day = trainingDay(athlete, sessions: athlete.sessions, catalogue: catalogue, plannedGymDay: true) else { return nil }
+        let decision = SessionPlanner.decide(day, requested: requested ?? .gymDevelopment)
+        return SubstitutionCheck(decision: decision, day: day, kit: kit(athlete, catalogue: catalogue, date: .now, recent: day.recent))
+    }
+
     /// Today's decision on its own (for Home's "why" and rest days).
     static func decision(athlete: Athlete, sessions: [Session], catalogue: Catalogue, plannedGymDay: Bool) -> (SessionDecision, TrainingDay)? {
         guard let day = trainingDay(athlete, sessions: sessions, catalogue: catalogue, plannedGymDay: plannedGymDay) else { return nil }
@@ -561,5 +575,30 @@ enum TodayEngine {
             age: PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: .now), struggles: Struggles.selected,
             prepMoment: PrepMoment.at(.now, gameToday: gameToday)
         )
+    }
+}
+
+/// One moment's eligibility check for swaps and additions: the same rules the plan was built with.
+struct SubstitutionCheck {
+    let decision: SessionDecision
+    let day: TrainingDay
+    let kit: AthleteKit
+
+    /// Replacements that do the same job and pass every rule, best first (empty = none fits today).
+    func options(for slug: String, in session: Set<String>) -> [CatalogueItem] {
+        Substitution.options(for: slug, sessionSlugs: session, decision: decision, day: day, kit: kit)
+            .options.compactMap { kit.catalogue.item($0.slug) }
+    }
+
+    /// Why `item` may not replace `original` now, or nil when it may.
+    func refusal(replacing original: String, with item: CatalogueItem, in session: Set<String>) -> SwapRefusal? {
+        let refusals = Substitution.refusals(item, replacing: kit.catalogue.item(original), sessionSlugs: session,
+                                             decision: decision, day: day, kit: kit)
+        return refusals.first(where: \.isSafety) ?? refusals.first
+    }
+
+    /// The safety reason that keeps the athlete from adding `item` on their own, or nil.
+    func additionBlocked(_ item: CatalogueItem) -> IneligibleReason? {
+        Substitution.additionBlocked(item, decision: decision, day: day, kit: kit)
     }
 }

@@ -181,4 +181,50 @@ final class SubstitutionTests: XCTestCase {
             }
         }
     }
+
+    // MARK: Pain in the middle of a workout
+
+    func testPainMidWorkoutLeavesTheRestOfThatAreaOut() {
+        func item(_ slug: String, _ order: Int) -> GeneratedPlannedItem {
+            GeneratedPlannedItem(itemSlug: slug, order: order, dose: Self.catalogue.item(slug)?.defaultDose ?? Dose(kind: "reps", sets: 2, reps: 8),
+                                 restSec: 60, rationale: "", quality: "")
+        }
+        let queue = [item("goblet-squat", 0), item("pull-up", 1), item("split-squat", 2), item("bench-press", 3), item("not-in-the-library", 4)]
+        let left = LivePain.positionsToLeave(queue, catalogue: Self.catalogue, areas: [.shoulder], open: { $0 != 0 })
+        XCTAssertTrue(left.contains(1), "a hanging pull with a sore shoulder")
+        XCTAssertFalse(left.contains(2), "a split squat doesn't load the shoulder")
+        XCTAssertTrue(left.contains(4), "unknown never means safe with pain")
+        XCTAssertFalse(left.contains(0), "the current or finished exercise isn't touched")
+        XCTAssertEqual(LivePain.positionsToLeave(queue, catalogue: Self.catalogue, areas: [], open: { _ in true }), [])
+    }
+
+    // MARK: Deload (phase 2.5 step 3): applied once
+
+    func testADeloadWeekIsAppliedOnceByTheBuilder() {
+        let normal = day()
+        var deload = day()
+        deload.deloadWeek = true
+        let normalDecision = SessionPlanner.decide(normal)
+        let deloadDecision = SessionPlanner.decide(deload)
+        XCTAssertFalse(normalDecision.reasons.contains(.deloadWeek))
+        XCTAssertTrue(deloadDecision.reasons.contains(.deloadWeek))
+        let before = SessionBuilder.build(normalDecision, day: normal, kit: kit())
+        let after = SessionBuilder.build(deloadDecision, day: deload, kit: kit())
+        func work(_ s: GeneratedSession) -> Int {
+            s.items.filter { ![.prep, .mobility, .cooldown].contains($0.block) }.map(\.dose.sets).reduce(0, +)
+        }
+        XCTAssertLessThan(work(after), work(before), "the lighter week has fewer working sets")
+        // The week-level pass leaves an engine-built session alone: never one set off twice.
+        let week = GeneratedWeek(phase: .offSeason, weekStart: date, sessions: [after])
+        XCTAssertEqual(Deload.apply(to: week).sessions[0].items.map(\.dose), after.items.map(\.dose))
+    }
+
+    func testADeloadIsNotStackedOnATaper() {
+        var d = day()
+        d.deloadWeek = true
+        d.daysToKeyEvent = 5
+        let decision = SessionPlanner.decide(d)
+        XCTAssertFalse(decision.reasons.contains(.deloadWeek) && decision.reasons.contains(.taper),
+                       "a taper is already lighter; the deload is not added on top")
+    }
 }

@@ -153,9 +153,18 @@ struct WorkoutEditorView: View {
             .task { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
             .proFeature(isPresented: $showingPaywall, athlete: context?.athlete, feature: .workoutEditor)
             .sheet(item: $picking) { picking in
-                ExercisePickerView(catalogue: catalogue, sportSlug: sportSlug, suggestions: suggestions(for: picking)) { item in
+                // One check per opened list (the athlete's day, worked out once); the tap checks again.
+                let check = substitutionCheck
+                ExercisePickerView(catalogue: catalogue, sportSlug: sportSlug, suggestions: suggestions(for: picking, check: check),
+                                   isBlocked: { check?.additionBlocked($0) != nil },
+                                   refusal: { refusal(for: $0, replacing: picking.replacing) }) { item in
                     if let id = picking.replacing, let index = draft.items.firstIndex(where: { $0.id == id }) {
-                        draft.items[index] = CustomItem(item: item)
+                        // The swap keeps the slot's sets and rest (and its reps or time when the kind matches).
+                        let old = draft.items[index]
+                        var dose = item.defaultDose.kind == old.dose.kind ? old.dose : item.defaultDose
+                        dose.sets = old.dose.sets
+                        if item.defaultDose.kind == old.dose.kind { dose.perSide = item.defaultDose.perSide }
+                        draft.items[index] = CustomItem(id: old.id, itemSlug: item.slug, dose: dose, restSec: old.restSec)
                     } else {
                         draft.items.append(CustomItem(item: item))
                     }
@@ -183,9 +192,28 @@ struct WorkoutEditorView: View {
         return { offsets, destination in draft.items.move(fromOffsets: offsets, toOffset: destination) }
     }
 
-    private func suggestions(for picking: Picking) -> [CatalogueItem] {
+    private func suggestions(for picking: Picking, check: SubstitutionCheck?) -> [CatalogueItem] {
         guard let id = picking.replacing, let current = draft.items.first(where: { $0.id == id }) else { return [] }
+        // The engine's own list when it can judge today (same purpose, every safety rule); else the catalogue's.
+        if let check { return check.options(for: current.itemSlug, in: Set(draft.items.map(\.itemSlug))) }
         return alternatives(for: current)
+    }
+
+    /// Checked on the tap, with today's facts (phase 2.5): pain, coach, age and an unknown exercise keep it out;
+    /// a swap must also do the same job. Dose and difficulty stay the athlete's call in their own copy.
+    private func refusal(for item: CatalogueItem, replacing id: UUID?) -> String? {
+        guard let check = substitutionCheck else { return nil }
+        if let reason = check.additionBlocked(item) { return reason.sentence }
+        guard let id, let current = draft.items.first(where: { $0.id == id }),
+              let refusal = check.refusal(replacing: current.itemSlug, with: item, in: Set(draft.items.map(\.itemSlug))),
+              refusal.isSafety || refusal == .differentPurpose else { return nil }
+        return refusal.sentence
+    }
+
+    /// Today's eligibility rules for this athlete, worked out fresh each time the picker asks.
+    private var substitutionCheck: SubstitutionCheck? {
+        guard let athlete = context?.athlete else { return nil }
+        return TodayEngine.substitutionCheck(athlete: athlete, catalogue: catalogue, requested: nil)
     }
 
     private func row(_ item: CustomItem) -> some View {
@@ -307,12 +335,17 @@ struct ExercisePickerView: View {
     let catalogue: Catalogue
     let sportSlug: String?
     var suggestions: [CatalogueItem] = []
+    /// What today's safety rules keep out (pain, coach, age) is not listed.
+    var isBlocked: (CatalogueItem) -> Bool = { _ in false }
+    /// The last check, on the tap: why this one can't go in (nil = it can).
+    var refusal: (CatalogueItem) -> String? = { _ in nil }
     let onPick: (CatalogueItem) -> Void
     @State private var search = ""
+    @State private var refused: String?
     @Environment(\.dismiss) private var dismiss
 
     private var results: [CatalogueItem] {
-        let usable = catalogue.itemsBySlug.values.filter { $0.itemSportSlug == nil || $0.itemSportSlug == sportSlug }
+        let usable = catalogue.itemsBySlug.values.filter { ($0.itemSportSlug == nil || $0.itemSportSlug == sportSlug) && !isBlocked($0) }
         let query = search.trimmingCharacters(in: .whitespaces)
         if query.isEmpty { return usable.filter { $0.variant == nil }.sorted { $0.name < $1.name } }
         return CatalogueSearch.rank(Array(usable), query: query)
@@ -348,6 +381,11 @@ struct ExercisePickerView: View {
                     EmptyNote(systemImage: "arrow.down.circle", title: "Your exercise library is still downloading.")
                 }
             }
+            .alert("Not this one", isPresented: Binding(get: { refused != nil }, set: { if !$0 { refused = nil } })) {
+                Button("OK", role: .cancel) { refused = nil }
+            } message: {
+                Text(refused ?? "")
+            }
         }
     }
 
@@ -357,7 +395,9 @@ struct ExercisePickerView: View {
         NavigationLink {
             ItemDetailView(item: item)
                 .safeAreaInset(edge: .bottom) {
-                    Button { onPick(item) } label: {
+                    Button {
+                        if let why = refusal(item) { refused = why } else { onPick(item) }
+                    } label: {
                         Label(suggestions.isEmpty ? "Add to workout" : "Swap in", systemImage: suggestions.isEmpty ? "plus" : "arrow.left.arrow.right")
                     }
                     .buttonStyle(.primary)

@@ -257,3 +257,19 @@ public enum Substitution {
         return reasons.first(where: \.isSafety)
     }
 }
+
+/// Pain told in the middle of a workout (phase 2.5): the rest of the session leaves that area alone, the same rule
+/// the plan uses (`PainFilter`), so the athlete never has to skip each loading exercise by hand.
+public enum LivePain {
+    /// The positions still open in `queue` (not finished, not the current one) that load `areas`.
+    public static func positionsToLeave(_ queue: [GeneratedPlannedItem], catalogue: Catalogue, areas: Set<PainArea>,
+                                        open: (Int) -> Bool) -> [Int] {
+        guard !areas.isEmpty else { return [] }
+        return queue.indices.filter { position in
+            guard open(position) else { return false }
+            // An exercise ATHLE doesn't know is left out too: with pain, unknown never means safe.
+            guard let item = catalogue.item(queue[position].itemSlug) else { return true }
+            return PainFilter.loads(item, areas: areas)
+        }
+    }
+}

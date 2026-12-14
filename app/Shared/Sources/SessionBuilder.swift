@@ -965,6 +965,11 @@ private struct BuildState {
             if let mainSets, decision.gymFocus != .core, pick.item.planProfile.role == "trunk", dose.sets > mainSets {
                 dose.sets = max(1, mainSets)
             }
+            // The lighter week of the cycle (phase 2.5), applied here and only here: one set fewer on the work (at
+            // least one), 40 % fewer jumps; the warm-up, mobility and cool-down stay whole.
+            if decision.reasons.contains(.deloadWeek), ![.prep, .mobility, .cooldown].contains(pick.block) {
+                dose = Deload.lighter(dose)
+            }
             var item = GeneratedPlannedItem(itemSlug: pick.item.slug, order: index, dose: dose, restSec: rest, rationale: pick.why, quality: pick.quality)
             item.block = pick.block
             item.effort = effort
@@ -1030,7 +1035,9 @@ private struct BuildState {
         let intent = decision.intent ?? .develop
         let developing = intent == .develop
         let maintaining = intent == .maintain
-        let endsWhenDone = !developing && !(maintaining && decision.sessionType == .gymDevelopment && decision.gymFocus == nil)
+        // A lighter week ends when its work is done: the set it took off is never added back as more exercises.
+        let endsWhenDone = decision.reasons.contains(.deloadWeek)
+            || !developing && !(maintaining && decision.sessionType == .gymDevelopment && decision.gymFocus == nil)
         if endsWhenDone, [.gymDevelopment, .afterPractice].contains(decision.sessionType) {
             if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
             return

@@ -466,6 +466,8 @@ public struct TrainingDay: Sendable {
     public var pushUpsThisWeek: Bool = false
     /// Regions at the week's set ceiling (`WeekBalance.fullRegions`): main lifts stay, extras trimmed.
     public var setsFull: Set<GymRegion> = []
+    /// The planned lighter week of the five-week cycle (`Deload.isDeloadWeek`, off- and pre-season only).
+    public var deloadWeek: Bool = false
     /// Within ten days of a tournament or meet: half the gym sets, same weights.
     public var tapering: Bool { (daysToKeyEvent ?? 99) >= 1 && (daysToKeyEvent ?? 99) <= 10 }
     /// Training stage, from age and training age.
@@ -951,6 +953,12 @@ public enum SessionPlanner {
 
         primary = Array(primary.prefix(3))
         let intent = WeekDevelopment.intent(type: type, reasons: reasons, day: day)
+        // The lighter week of the cycle (phase 2.5): on sessions that build or keep, once. A session already
+        // reduced for another reason (a taper, a lighter day, a return after pain or illness) isn't cut again —
+        // its own reduction stands. The builder applies it (`Deload.lighter`), progression reads it.
+        if day.deloadWeek, [.gymDevelopment, .afterPractice, .conditioning].contains(type), intent == .develop || intent == .maintain {
+            add(.deloadWeek)
+        }
         return SessionDecision(
             sessionType: type, mobilityPurpose: type == .mobility ? (purpose ?? .targeted) : nil,
             durationTarget: duration, primaryTargets: primary,

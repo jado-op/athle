@@ -221,7 +221,12 @@ public struct LiveSessionView: View {
         .alert(painHeard == .head ? "Stop training now" : "Stop this exercise", isPresented: Binding(
             get: { painHeard != nil }, set: { if !$0 { painHeard = nil } })) {
             if painHeard != .head {
-                Button("Skip this exercise") { recordPain(); skipCurrent() }
+                Button("Skip this exercise") {
+                    let area = painHeard
+                    recordPain()
+                    skipCurrent()
+                    if let area { leaveOut(area) }
+                }
             }
             Button("End the workout", role: .destructive) {
                 recordPain()
@@ -236,7 +241,13 @@ public struct LiveSessionView: View {
                  : "Pain means stop. Tell a coach, athletic trainer or parent, and get it checked if it doesn't go away. Today's plan will leave it alone.")
         }
         .sheet(isPresented: $showingPicker) {
-            ExercisePickerSheet(catalogue: catalogue, sports: SportVisibility.sports(for: athlete)) { item in
+            // Phase 2.5: the same rules the plan was built with — a swap offers only same-purpose, eligible
+            // replacements; an addition leaves out what today's safety rules keep out. Both checked again on the tap.
+            let check = TodayEngine.substitutionCheck(athlete: athlete, catalogue: catalogue, requested: planned?.decision?.sessionType)
+            ExercisePickerSheet(catalogue: catalogue, sports: SportVisibility.sports(for: athlete),
+                                swapOptions: swapping ? current.flatMap { c in check?.options(for: c.itemSlug, in: Set(queue.map(\.itemSlug))) } : nil,
+                                isBlocked: { check?.additionBlocked($0) != nil },
+                                refusal: { item in pickRefusal(item) }) { item in
                 if swapping { swap(to: item) } else { add(item) }
                 swapping = false
             }
@@ -1157,19 +1168,40 @@ public struct LiveSessionView: View {
     /// of sets and rest, the new exercise's own reps or time.
     private func swap(to item: CatalogueItem) {
         guard queue.indices.contains(index), setsLogged[index, default: 0] == 0 else { return }
-        cancelHold()
         let old = queue[index]
-        var dose = item.defaultDose
-        dose.sets = old.dose.sets
-        var replacement = GeneratedPlannedItem(itemSlug: item.slug, order: old.order, dose: dose, restSec: old.restSec,
-                                               rationale: old.rationale, quality: item.primaryQuality?.id ?? old.quality)
-        replacement.block = old.block
-        queue[index] = replacement
+        // Checked again at the moment of the swap: pain told since the list opened still counts.
+        guard pickRefusal(item, swapping: true) == nil else { return }
+        cancelHold()
+        // The prescribed sets, rest, place and effort stay: a lighter week or a reduced session stays as reduced.
+        queue[index] = Substitution.replacement(for: old, with: item)
         prefill()
         updateActivity()
     }
 
     /// Leaves the current exercise out and moves to the next one still open.
+    /// Why `item` can't go in right now (nil = it can): a swap must do the same job and pass every rule, an
+    /// addition only today's safety rules. Worked out fresh on every tap (phase 2.5).
+    private func pickRefusal(_ item: CatalogueItem, swapping: Bool? = nil) -> String? {
+        guard let check = TodayEngine.substitutionCheck(athlete: athlete, catalogue: catalogue, requested: planned?.decision?.sessionType)
+        else { return nil }
+        if swapping ?? self.swapping, let old = current {
+            return check.refusal(replacing: old.itemSlug, with: item, in: Set(queue.map(\.itemSlug)))?.sentence
+        }
+        return check.additionBlocked(item)?.sentence
+    }
+
+    /// The rest of today's workout leaves the hurting area alone (the plan's own pain rule), said once.
+    private func leaveOut(_ area: PainArea) {
+        let positions = LivePain.positionsToLeave(queue, catalogue: catalogue, areas: [area],
+                                                  open: { $0 != index && !isFinished($0) && setsLogged[$0, default: 0] == 0 })
+        guard !positions.isEmpty else { return }
+        skipped.formUnion(positions)
+        showVoiceNote(positions.count == 1 ? tr("1 more exercise left out for your \(area.title.lowercased())")
+                                           : tr("\(positions.count) more exercises left out for your \(area.title.lowercased())"))
+        if isFinished(index), let next = queue.indices.first(where: { !isFinished($0) }) { jump(to: next) }
+        updateActivity()
+    }
+
     private func skipCurrent() {
         cancelHold()
         skipped.insert(index)
@@ -1182,10 +1214,14 @@ public struct LiveSessionView: View {
     }
 
     private func add(_ item: CatalogueItem) {
-        queue.append(GeneratedPlannedItem(
+        guard pickRefusal(item, swapping: false) == nil else { return }
+        var added = GeneratedPlannedItem(
             itemSlug: item.slug, order: queue.count, dose: item.defaultDose, restSec: item.restSeconds,
             rationale: "", quality: item.primaryQuality?.id ?? ""
-        ))
+        )
+        // The athlete's own addition: logged like any set, never read as part of the prescription.
+        added.origin = .athleteAdded
+        queue.append(added)
         jump(to: queue.count - 1)
     }
 
@@ -1233,32 +1269,42 @@ public struct LiveSessionView: View {
             editingDose = showsWeightRow(current) && weightKg < 0.1 && setsLogged[index, default: 0] == 0
         }
 
-        guard let lastSession else { return }
-        let lastSets = sameSession
-            .map { LoggedSet(reps: $0.reps, weightKg: $0.weightKg, seconds: $0.seconds) }
+        guard lastSession != nil else { return }
         let age = PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: .now)
         let calendar = Calendar.current
-        let deload = athlete.activeSport.map { sport -> Bool in
-            let weekStart = calendar.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now
-            let phase = PhaseCalculator.phase(today: .now, seasonStart: sport.seasonStart, seasonEnd: sport.seasonEnd)
+        func isDeload(_ date: Date) -> Bool {
+            guard let sport = athlete.activeSport else { return false }
+            let weekStart = calendar.dateInterval(of: .weekOfYear, for: date)?.start ?? date
+            let phase = PhaseCalculator.phase(today: date, seasonStart: sport.seasonStart, seasonEnd: sport.seasonEnd)
             return Deload.isDeloadWeek(weekStart: weekStart, anchor: athlete.createdAt, phase: phase)
-        } ?? false
-        // The session before that: progress needs two steady sessions in a row.
-        let before = earlier.filter { ($0.session?.startedAt ?? .distantFuture) < lastSession.startedAt }
-            .max { ($0.session?.startedAt ?? .distantPast) < ($1.session?.startedAt ?? .distantPast) }?.session
-        let beforeSets = before.map { session in
-            earlier.filter { $0.session?.id == session.id }.map { LoggedSet(reps: $0.reps, weightKg: $0.weightKg, seconds: $0.seconds) }
         }
+        let deload = isDeload(.now)
+        // What progression reads (phase 2.5): the last two normal sessions. A deload week's lighter sets are
+        // never the base for the next deload (0.9 × 0.9) or for the week after.
+        var bySession: [String: (start: Date, rpe: Int?, sets: [SetLog])] = [:]
+        for set in earlier {
+            guard let owner = set.session else { continue }
+            bySession[owner.id, default: (owner.startedAt, owner.sessionRPE, [])].sets.append(set)
+        }
+        let history = bySession.values.map { entry in
+            ProgressionSession(start: entry.start,
+                               sets: entry.sets.sorted { $0.setIndex < $1.setIndex }
+                                   .map { LoggedSet(reps: $0.reps, weightKg: $0.weightKg, seconds: $0.seconds) },
+                               rpe: entry.rpe, deload: isDeload(entry.start))
+        }
+        guard let reference = ProgressionReference.from(history) else { return }
         let painInArea = PainStore.report() != nil
         // Watch-measured sleep: a short run of nights holds the weight (Part 2, A27).
         let sleep = MeasuredSleepStore.recent()
         let shortSleep = (sleep?.average ?? 24) < 7 || (sleep?.lastNight ?? 24) < 6
-        if let target = ProgressionEngine.next(last: lastSets, dose: current.dose, sessionRPE: lastSession.sessionRPE,
+        if let target = ProgressionEngine.next(last: reference.last, dose: current.dose, sessionRPE: reference.lastRPE,
                                                isYouth: age < 18, stepKg: unit.stepKg, deload: deload,
-                                               previous: beforeSets, previousRPE: before?.sessionRPE, painInArea: painInArea,
+                                               previous: reference.previous, previousRPE: reference.previousRPE,
+                                               painInArea: painInArea,
                                                shortSleep: shortSleep,
                                                maintain: planned?.decision?.intent == .maintain,
-                                               learning: TrainingExperience.current == .beginner) {
+                                               learning: TrainingExperience.current == .beginner,
+                                               firstAfterDeload: reference.firstAfterDeload && !deload) {
             if let value = target.reps { reps = value }
             if let value = target.weightKg { weightKg = value }
             if let value = target.seconds { seconds = value }
@@ -1609,14 +1655,25 @@ struct ExercisePickerSheet: View {
     let catalogue: Catalogue
     /// Whose drills may show (SportVisibility): never another sport's.
     let sports: [SportVisibility.Sport]
+    /// Swapping: only these (the engine's eligible, same-purpose replacements, best first). Nil = adding.
+    var swapOptions: [CatalogueItem]? = nil
+    /// Adding: what today's safety rules keep out (pain, coach, age) is not listed.
+    var isBlocked: (CatalogueItem) -> Bool = { _ in false }
+    /// The last check, on the tap: why this one can't go in (nil = it can).
+    var refusal: (CatalogueItem) -> String? = { _ in nil }
     let onPick: (CatalogueItem) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var searchText = ""
+    @State private var refused: String?
     @State private var group: QualityGroup?
 
     private var items: [CatalogueItem] {
+        if let swapOptions {
+            let query = searchText.trimmingCharacters(in: .whitespaces)
+            return query.isEmpty ? swapOptions : CatalogueSearch.rank(swapOptions, query: query)
+        }
         let filtered = catalogue.itemsBySlug.values
-            .filter { (group == nil || $0.primaryQuality?.group == group) && SportVisibility.isVisible($0, sports: sports) }
+            .filter { (group == nil || $0.primaryQuality?.group == group) && SportVisibility.isVisible($0, sports: sports) && !isBlocked($0) }
             .sorted { $0.name < $1.name }
         return CatalogueSearch.rank(filtered, query: searchText)
     }
@@ -1625,8 +1682,14 @@ struct ExercisePickerSheet: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: Space.s) {
-                    ScreenTitle("Add exercise")
+                    ScreenTitle(swapOptions == nil ? "Add exercise" : "Swap exercise")
                         .padding(.bottom, Space.s)
+                    if let swapOptions, swapOptions.isEmpty {
+                        Text("Nothing in the library does the same job safely today. You can skip this exercise instead.")
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     HStack(spacing: Space.xs) {
                         Image(systemName: "magnifyingglass")
                             .foregroundStyle(AppTheme.secondaryText)
@@ -1635,6 +1698,7 @@ struct ExercisePickerSheet: View {
                     }
                     .fieldSurface()
                     // The chips scroll edge to edge and start on the page margin.
+                    if swapOptions == nil {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: Space.xs) {
                             Button { group = nil } label: { Chip("All", isSelected: group == nil) }
@@ -1647,8 +1711,10 @@ struct ExercisePickerSheet: View {
                         .pageMargins()
                     }
                     .padding(.horizontal, -Layout.page)
+                    }
                     ForEach(items) { item in
                         Button {
+                            if let why = refusal(item) { refused = why; return }
                             onPick(item)
                             dismiss()
                         } label: {
@@ -1663,6 +1729,11 @@ struct ExercisePickerSheet: View {
             }
             .appScreen()
             .sheetBar(onClose: { dismiss() })
+            .alert("Not today", isPresented: Binding(get: { refused != nil }, set: { if !$0 { refused = nil } })) {
+                Button("OK", role: .cancel) { refused = nil }
+            } message: {
+                Text(refused ?? "")
+            }
         }
     }
 }

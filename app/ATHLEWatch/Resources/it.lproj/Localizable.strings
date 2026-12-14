@@ -200,6 +200,7 @@
 "%@ min · next on %@" = "%@ min · prossimo: %@";
 "%@ min · your job in the %@" = "%@ min · il tuo compito in %@";
 "%@ min, easy and steady" = "%@ min, facile e costante";
+"%@ more exercises left out for your %@" = "Altri %@ esercizi lasciati fuori per la tua zona: %@";
 "%@ ms · usual %@" = "%@ ms · abituale %@";
 "%@ new lesson left today · replays are always free" = "%@ nuova lezione rimasta oggi · i ripassi sono sempre gratuiti";
 "%@ new lessons left today · replays are always free" = "%@ nuove lezioni rimaste oggi · i ripassi sono sempre gratuiti";
@@ -348,6 +349,7 @@
 "1 game ahead" = "1 partita in arrivo";
 "1 is ready for hard work, 4 is just trained hard." = "1 = pronto per un lavoro duro, 4 = appena allenato duro.";
 "1 minute" = "1 minuto";
+"1 more exercise left out for your %@" = "Un altro esercizio lasciato fuori per la tua zona: %@";
 "1 poorly · 5 your best" = "1 male · 5 il tuo meglio";
 "1 serving" = "1 porzione";
 "1 still ahead" = "1 ancora da fare";
@@ -689,6 +691,7 @@
 "ATHLE app usage (counted on this phone only)\n\n" = "Utilizzo di ATHLE (conteggiato solo su questo telefono)\n\n";
 "ATHLE can't read your calendars. Allow it in Settings → ATHLE → Calendars, or paste a link below." = "ATHLE non riesce a leggere i tuoi calendari. Consentilo in Impostazioni → ATHLE → Calendari, oppure incolla un link qui sotto.";
 "ATHLE connects to no watch maker directly. It reads what your devices write to Apple Health, only on this phone, and never sends it to our server, to coaches or to parents." = "ATHLE non si collega direttamente a nessun produttore di orologi. Legge ciò che i tuoi dispositivi scrivono su Apple Health, solo su questo telefono, e non lo invia mai al nostro server, agli allenatori o ai genitori.";
+"ATHLE doesn't know enough about this exercise yet" = "ATHLE non sa ancora abbastanza su questo esercizio";
 "ATHLE export" = "Esportazione ATHLE";
 "ATHLE forgets the Google sign-in and the heart and sleep readings it kept from it. Workouts already in your training stay." = "ATHLE dimentica l’accesso con Google e le rilevazioni di battito e sonno che ne aveva conservato. Gli allenamenti già nel tuo storico restano.";
 "ATHLE gives general guidance, not medical advice, and can't diagnose anything. A doctor, athletic trainer or parent decides. In an emergency, call your local emergency number." = "ATHLE offre indicazioni generali, non consigli medici, e non può diagnosticare nulla. Decide un medico, un fisioterapista sportivo o un genitore. In caso di emergenza, chiama il numero di emergenza locale.";
@@ -888,6 +891,7 @@
 "Almost every exercise is a version of a few basic movements." = "Quasi ogni esercizio è una versione di pochi movimenti di base.";
 "Almost everything a supplement promises, a normal meal already delivers — plus a lot more." = "Quasi tutto ciò che un integratore promette, un pasto normale lo offre già, e molto di più.";
 "Already allowed? Check Settings → Health → Data Access & Devices → ATHLE." = "Già consentito? Controlla Impostazioni → Salute → Accesso ai dati e dispositivi → ATHLE.";
+"Already in this workout" = "Già in questo allenamento";
 "Already planned for you" = "Già pianificato per te";
 "Already training outside ATHLE" = "Mi alleno già fuori da ATHLE";
 "Also today" = "Anche oggi";
@@ -1070,6 +1074,7 @@
 "Back after being ill: light movement only for the first two days. Fever or feeling worse? Stop and rest." = "Di ritorno dopo una malattia: solo movimento leggero nei primi due giorni. Febbre o ti senti peggio? Fermati e riposa.";
 "Back flat against a wall, thighs parallel to the floor, knees over ankles." = "Schiena piatta contro un muro, cosce parallele al pavimento, ginocchia sopra le caviglie.";
 "Back from being sick" = "Di ritorno dalla malattia";
+"Back from the lighter week: your last normal weight." = "Di ritorno dalla settimana più leggera: il tuo ultimo peso normale.";
 "Back squat" = "Back squat";
 "Back to games" = "Di nuovo alle partite";
 "Back to my first plan" = "Torna al mio primo piano";
@@ -1465,6 +1470,7 @@
 "Come back easy and build up." = "Torna piano e costruisci gradualmente.";
 "Come back tomorrow, replay any lesson now, or keep learning with Pro." = "Torna domani, rivedi qualsiasi lezione ora, o continua a imparare con Pro.";
 "Come back with a few lighter days before full training." = "Torna con qualche giorno più leggero prima dell’allenamento completo.";
+"Comes after more training experience" = "Arriva con più esperienza di allenamento";
 "Coming back" = "Il rientro";
 "Coming back without a setback." = "Rientrare senza battute d’arresto.";
 "Coming back, step by step" = "Il rientro, passo dopo passo";
@@ -2422,6 +2428,7 @@
 "Hard — only a few words at a time" = "Duro: solo poche parole alla volta";
 "Hard: stop with 1–2 reps left." = "Duro: fermati con 1–2 ripetizioni in riserva.";
 "Harder efforts of a minute or a few minutes, with recovery between. They raise how much work your aerobic system can handle." = "Sforzi più duri di un minuto o di qualche minuto, con recupero tra uno e l’altro. Aumentano quanto lavoro riesce a gestire il tuo sistema aerobico.";
+"Harder to learn than the exercise it would replace" = "Più difficile da imparare dell'esercizio che sostituirebbe";
 "Harder training drills like passing, and weights. Still no contact." = "Drill di allenamento più duri come i passaggi, e pesi. Ancora niente contatto.";
 "Hatzigeorgiadis et al. (2011). Self-talk and sports performance. PPS 6:348–356." = "Hatzigeorgiadis et al. (2011). Self-talk and sports performance. PPS 6:348–356.";
 "Hatzigeorgiadis et al., Perspectives on Psychological Science, 2011" = "Hatzigeorgiadis et al., Perspectives on Psychological Science, 2011";
@@ -3120,6 +3127,7 @@
 "Lighter training and telling your coach" = "Allenamento più leggero e dirlo al tuo allenatore";
 "Lighter training during exam week is a smart choice." = "Allenarsi più leggero nella settimana di esami è una scelta intelligente.";
 "Lighter training in exam weeks is smart." = "Allenarsi più leggero nelle settimane di esami è intelligente.";
+"Lighter week" = "Settimana più leggera";
 "Lighter, not nothing" = "Più leggero, non niente";
 "Lighter: " = "Più leggero: ";
 "Like last week" = "Come la settimana scorsa";
@@ -3146,6 +3154,7 @@
 "Load" = "Carico";
 "Loading your exercises…" = "Caricamento dei tuoi esercizi…";
 "Loading…" = "Caricamento…";
+"Loads the area that hurts: leave it out until it's checked" = "Carica la zona che fa male: lascialo fuori finché non viene controllata";
 "Lock in" = "Blocca";
 "Lock straight" = "Blocca dritto";
 "Log a few sets with weight and your main lifts draw their line here." = "Registra qualche serie con peso e i tuoi sollevamenti principali tracciano qui la loro linea.";
@@ -3382,6 +3391,7 @@
 "More advanced training ideas." = "Idee di allenamento più avanzate.";
 "More braking, cutting and lateral power." = "Più frenata, cambi di direzione e potenza laterale.";
 "More calendars" = "Altri calendari";
+"More demanding than today's session is meant to be" = "Più impegnativo di quanto debba essere la seduta di oggi";
 "More easy range for the areas your sport loads." = "Più escursione facile per le zone che il tuo sport carica.";
 "More filters" = "Altri filtri";
 "More first-step and short-sprint work." = "Più lavoro di primo passo e sprint brevi.";
@@ -3518,7 +3528,9 @@
 "Needing caffeine to get through practice usually means…" = "Avere bisogno di caffeina per arrivare in fondo all’allenamento di solito significa…";
 "Needing it to train is a sign to fix sleep and food." = "Averne bisogno per allenarsi è un segnale per sistemare sonno e alimentazione.";
 "Needs " = "Serve ";
+"Needs a coach with you" = "Serve un allenatore con te";
 "Needs a watch" = "Serve un orologio";
+"Needs equipment you don't have" = "Serve attrezzatura che non hai";
 "Nerves and excitement feel the same in the body." = "Nervosismo ed entusiasmo si sentono allo stesso modo nel corpo.";
 "Nerves are normal" = "Il nervosismo è normale";
 "Nerves are normal — they mean you care. These get you calm and sharp." = "Il nervosismo è normale: significa che ci tieni. Questi ti rendono calmo e lucido.";
@@ -3580,6 +3592,7 @@
 "No added training" = "Nessun allenamento aggiunto";
 "No added training today." = "Nessun allenamento aggiunto oggi.";
 "No added workout" = "Nessun workout aggiunto";
+"No all-out sprinting today" = "Niente sprint al massimo oggi";
 "No athlete shares health with this team yet." = "Nessun atleta condivide ancora i dati di salute con questa squadra.";
 "No athletes yet." = "Ancora nessun atleta.";
 "No calendars on this phone yet. Paste a link below." = "Nessun calendario su questo telefono. Incolla un link qui sotto.";
@@ -3604,6 +3617,7 @@
 "No gym %@." = "Niente palestra %@.";
 "No gym from %@ for %@ days" = "Niente palestra da %@ per %@ giorni";
 "No gym on the road, so bodyweight strength keeps the habit." = "Niente palestra in trasferta: la forza a corpo libero mantiene l'abitudine.";
+"No hard landings today" = "Niente atterraggi duri oggi";
 "No more sport that day, even if you feel fine." = "Niente altro sport quel giorno, anche se ti senti bene.";
 "No named problem, nothing for a product to solve." = "Nessun problema definito, niente che un prodotto possa risolvere.";
 "No night measured since yesterday. Your usual is %@." = "Nessuna notte misurata da ieri. Il tuo valore abituale è %@.";
@@ -3675,6 +3689,7 @@
 "Normal soreness is dull, in the muscle, on both sides, and eases as you warm up. Sharp pain, pain in a joint, or pain that gets worse as you move is different — stop and tell someone." = "Il normale indolenzimento è sordo, nel muscolo, da entrambi i lati, e passa mentre ti scaldi. Un dolore acuto, un dolore in un'articolazione o un dolore che peggiora muovendoti è diverso: fermati e dillo a qualcuno.";
 "Normal training with contact, once a doctor has cleared you (in writing, where your school requires it)." = "Allenamento normale con contatto, una volta che un medico ti ha dato il via libera (per iscritto, dove la tua scuola lo richiede).";
 "Normal, sick, travel, holiday" = "Normale, malato, viaggio, vacanza";
+"Not a day for a new, technical exercise" = "Non è giorno per un esercizio nuovo e tecnico";
 "Not a priority right now" = "Non è una priorità adesso";
 "Not a reason to diet" = "Non è un motivo per mettersi a dieta";
 "Not a replacement" = "Non è una sostituzione";
@@ -3683,15 +3698,19 @@
 "Not about cutting" = "Non si tratta di tagliare";
 "Not all cardio is the same" = "Non tutto il cardio è uguale";
 "Not at all" = "Per niente";
+"Not before 13" = "Non prima dei 13 anni";
+"Not before you're older" = "Quando sarai più grande";
 "Not checked in yet" = "Check-in non ancora fatto";
 "Not counted yet" = "Non ancora conteggiato";
 "Not counted: under %@ min" = "Non conteggiato: meno di %@ min";
 "Not enough time" = "Non ho abbastanza tempo";
 "Not everything is backed up" = "Non tutto è nel backup";
 "Not having peed all day" = "Non aver fatto pipì per tutto il giorno";
+"Not in the exercise library" = "Non è nella libreria degli esercizi";
 "Not much" = "Poco";
 "Not my best" = "Non il mio meglio";
 "Not now" = "Non ora";
+"Not part of your sport" = "Non fa parte del tuo sport";
 "Not quite" = "Non proprio";
 "Not quite. The answer:" = "Non proprio. La risposta:";
 "Not rated" = "Non valutato";
@@ -3704,6 +3723,8 @@
 "Not sure" = "Non so";
 "Not sure if you're ill? Tell an adult how you feel; until then today stays light." = "Non sei sicuro di essere malato? Dì a un adulto come ti senti; fino ad allora oggi resta leggero.";
 "Not tested yet" = "Non ancora testato";
+"Not this one" = "Non questo";
+"Not today" = "Non oggi";
 "Not today: %@. Good exercise, wrong day." = "Non oggi: %@. Buon esercizio, giorno sbagliato.";
 "Not trained lately" = "Non allenato di recente";
 "Not training" = "Non ti alleni";
@@ -3729,6 +3750,7 @@
 "Nothing from Apple Health yet." = "Ancora nulla da Apple Health.";
 "Nothing has moved enough yet." = "Ancora nulla si è mosso abbastanza.";
 "Nothing hurt" = "Niente faceva male";
+"Nothing in the library does the same job safely today. You can skip this exercise instead." = "Oggi niente nella libreria fa lo stesso lavoro in sicurezza. Puoi saltare questo esercizio.";
 "Nothing in your data is holding you back right now — keep the habits that got you here." = "Nei tuoi dati non c'è niente che ti freni in questo momento: mantieni le abitudini che ti hanno portato fin qui.";
 "Nothing is forced: workouts stay optional, and you can change any day later." = "Niente è obbligato: i workout restano facoltativi e puoi cambiare qualsiasi giorno più tardi.";
 "Nothing left at the end." = "Niente rimasto alla fine.";
@@ -5808,6 +5830,7 @@
 "This is happening to me: open my check-in" = "Mi sta succedendo: apri il mio check-in";
 "This is happening to me: someone to talk to" = "Mi sta succedendo: qualcuno con cui parlare";
 "This is here because your sport rewards %@." = "È qui perché il tuo sport premia %@.";
+"This is the lighter week of your cycle: one set fewer on the main work and a little less weight. It lets the last weeks' training settle in, and next week builds again." = "Questa è la settimana più leggera del tuo ciclo: una serie in meno sul lavoro principale e un po' meno peso. L'allenamento delle ultime settimane si assesta, e la prossima settimana si ricostruisce.";
 "This is the time for longer gym sessions, more sets, and building strength, power and fitness — usually three sessions a week with real progression." = "È il momento per sessioni di palestra più lunghe, più serie e per costruire forza, potenza e condizione, di solito tre sessioni a settimana con vera progressione.";
 "This morning" = "Stamattina";
 "This morning: %@." = "Stamattina: %@.";
@@ -5829,6 +5852,7 @@
 "This week was bigger than your usual, so sessions are a little shorter and skip hard conditioning until it settles." = "Questa settimana è stata più grande del tuo solito, quindi le sessioni sono un po' più brevi e saltano il condizionamento intenso finché non si assesta.";
 "This week was bigger than your usual." = "Questa settimana è stata più grande del tuo solito.";
 "This week was bigger than your usual. Don't cram before the {event} — steady sessions, longer sleep." = "Questa settimana è stata più grande del tuo solito. Non strafare prima della prossima competizione ({event}): sessioni regolari, sonno più lungo.";
+"This week's sets for that area are already done" = "Le serie di questa settimana per quella zona sono già fatte";
 "This week's strength session" = "La sessione di forza di questa settimana";
 "This workout" = "Questo workout";
 "Three jumps; the best counts. Type the distance." = "Tre salti; conta il migliore. Digita la distanza.";
@@ -5914,6 +5938,7 @@
 "Tomorrow: %@" = "Domani: %@";
 "Tonight" = "Stasera";
 "Too close to build anything new. Short and sharp in training, sleep long, eat a proper meal before the {event}." = "Troppo vicino per costruire qualcosa di nuovo. Breve e incisivo in allenamento, dormi a lungo, fai un pasto vero prima della prossima competizione ({event}).";
+"Too hard for the area easing back after pain" = "Troppo duro per la zona che riparte dopo il dolore";
 "Too little rest" = "Troppo poco riposo";
 "Too many cues make movement stiff." = "Troppe indicazioni irrigidiscono il movimento.";
 "Too many sessions" = "Troppe sessioni";
@@ -6015,6 +6040,7 @@
 "Training's done." = "L'allenamento è finito.";
 "Training, food and sleep give the biggest gains while you're growing." = "Allenamento, cibo e sonno danno i guadagni maggiori mentre cresci.";
 "Trains" = "Allena";
+"Trains something different from this exercise" = "Allena qualcosa di diverso da questo esercizio";
 "Transferring force through a turning trunk into a throw, swing or strike." = "Trasferire la forza attraverso un tronco che ruota in un lancio, un colpo o una battuta.";
 "Transverse abdominis" = "Trasverso dell'addome";
 "Trap-bar deadlift" = "Stacco con trap bar";
@@ -6966,6 +6992,7 @@
 "Your legs are sore" = "Le tue gambe sono doloranti";
 "Your legs are still recovering. Ready for heavy work %@." = "Le tue gambe stanno ancora recuperando. Pronte per lavorare pesante %@.";
 "Your legs haven't lifted for a week, so this short session adds one heavy leg lift with few sets: enough to keep your strength, not enough to slow your recovery." = "Le tue gambe non sollevano da una settimana, quindi questa breve sessione aggiunge un'alzata pesante per le gambe con poche serie: abbastanza per mantenere la forza, non abbastanza da rallentare il recupero.";
+"Your legs need the rest today" = "Le tue gambe hanno bisogno di riposo oggi";
 "Your legs usually need %@ days after a hard session — ready %@" = "Le tue gambe di solito hanno bisogno di %@ giorni dopo una sessione dura: pronte %@";
 "Your link is on" = "Il tuo link è attivo";
 "Your logged workouts stay. Games for this sport are removed." = "I tuoi workout registrati restano. Le partite per questo sport vengono rimosse.";

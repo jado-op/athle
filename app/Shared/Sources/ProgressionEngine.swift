@@ -37,11 +37,12 @@ public enum ProgressionEngine {
     public static func next(
         last sets: [LoggedSet], dose: Dose, sessionRPE: Int?, isYouth: Bool, stepKg: Double, deload: Bool = false,
         previous: [LoggedSet]? = nil, previousRPE: Int? = nil, painInArea: Bool = false, shortSleep: Bool = false,
-        maintain: Bool = false, learning: Bool = false
+        maintain: Bool = false, learning: Bool = false, firstAfterDeload: Bool = false
     ) -> ProgressionTarget? {
         guard !sets.isEmpty else { return nil }
         func steady(_ sets: [LoggedSet], _ rpe: Int?) -> Bool {
-            guard (rpe ?? 7) <= 8, !sets.isEmpty else { return false }
+            // A session stopped early (fewer than all but one of the planned sets) says nothing about the weight.
+            guard (rpe ?? 7) <= 8, !sets.isEmpty, sets.count >= max(1, dose.sets - 1) else { return false }
             switch dose.kind {
             case "reps":
                 let target = dose.reps ?? sets.compactMap(\.reps).max() ?? 8
@@ -69,7 +70,8 @@ public enum ProgressionEngine {
         // Keeping strength (in season, an experienced athlete; Phase 2.3): the weight holds and the
         // reps stay clean — no routine step up, no extra reps or seconds. A weight that is clearly
         // light still steps up: maintenance keeps the intensity (Rønnestad 2011, Bosquet 2007).
-        let mayBuild = mayStep && !maintain
+        // The first session after a lighter week goes back to the last normal week's weight: no step up yet.
+        let mayBuild = mayStep && !maintain && !firstAfterDeload
         let keeping = "Keeping strength this phase: same weight, clean reps."
         // Why it doesn't step up: pain first, then not enough steady sessions.
         func holding(_ reps: Int?, _ kg: Double?, _ secs: Int?, _ same: String) -> ProgressionTarget {
@@ -100,6 +102,10 @@ public enum ProgressionEngine {
                 if twoSteady && mayBuild {
                     return ProgressionTarget(reps: target, weightKg: weight + stepKg, seconds: nil,
                                              note: "Two steady sessions in a row: one step heavier.", state: .progress)
+                }
+                if firstAfterDeload, mayStep {
+                    return ProgressionTarget(reps: target, weightKg: weight, seconds: nil,
+                                             note: "Back from the lighter week: your last normal weight.", state: .hold)
                 }
                 if clearlyLight && mayStep {
                     return ProgressionTarget(reps: target, weightKg: weight + stepKg, seconds: nil,
@@ -136,6 +142,39 @@ public enum ProgressionEngine {
     }
 }
 
+/// One earlier session of an exercise, for choosing what progression reads.
+public struct ProgressionSession: Sendable, Equatable {
+    public var start: Date
+    public var sets: [LoggedSet]
+    public var rpe: Int?
+    /// Done in a deload week (deliberately lighter).
+    public var deload: Bool
+    public init(start: Date, sets: [LoggedSet], rpe: Int?, deload: Bool) {
+        self.start = start; self.sets = sets; self.rpe = rpe; self.deload = deload
+    }
+}
+
+/// What progression reads (phase 2.5): the last two normal sessions. A deload week's sets were lighter on
+/// purpose — never a sign the weight was too heavy, never the base for the next deload (0.9 × 0.9) or for the
+/// week after.
+public struct ProgressionReference: Sendable, Equatable {
+    public var last: [LoggedSet]
+    public var lastRPE: Int?
+    public var previous: [LoggedSet]?
+    public var previousRPE: Int?
+    /// The most recent session was in a deload week: the next normal one goes back to `last`, no step up.
+    public var firstAfterDeload: Bool
+
+    public static func from(_ sessions: [ProgressionSession]) -> ProgressionReference? {
+        let newestFirst = sessions.filter { !$0.sets.isEmpty }.sorted { $0.start > $1.start }
+        let normal = newestFirst.filter { !$0.deload }
+        guard let last = normal.first ?? newestFirst.first else { return nil }
+        let previous = normal.count > 1 ? normal[1] : nil
+        return ProgressionReference(last: last.sets, lastRPE: last.rpe, previous: previous?.sets, previousRPE: previous?.rpe,
+                                    firstAfterDeload: newestFirst.first?.deload == true && !normal.isEmpty)
+    }
+}
+
 /// Deload weeks: in the building phases (off- and pre-season) every fifth
 /// week is lighter, so the body catches up with the work. In season the
 /// plan is already maintenance-sized.
@@ -151,28 +190,39 @@ public enum Deload {
         return weeks > 0 && (weeks + 1) % cycleWeeks == 0
     }
 
-    /// A deload week: one set fewer on everything (at least one), 40% fewer
-    /// jumps.
+    /// The deload dose: one set fewer (at least one), 40 % fewer jumps. The one formula, used by the engine's
+    /// builder and by `apply` for workouts the engine didn't build.
+    public static func lighter(_ dose: Dose) -> Dose {
+        var dose = dose
+        dose.sets = max(1, dose.sets - 1)
+        if dose.kind == plyometricDoseKind, let contacts = dose.contacts { dose.contacts = max(1, contacts * 3 / 5) }
+        return dose
+    }
+
+    /// A deload week for the sessions the engine didn't build (the athlete's own versions of a gym day, older
+    /// packs): `lighter` on the work, the warm-up, mobility and cool-down whole. A session the engine decided is
+    /// left as it is — the engine already applied the lighter week, or chose not to (a taper, a return after
+    /// pain or illness already reduce it), so nothing is reduced twice (phase 2.5).
     public static func apply(to week: GeneratedWeek) -> GeneratedWeek {
         let sessions = week.sessions.map { session -> GeneratedSession in
+            guard session.decision == nil else { return session }
             let items = session.items.map { item -> GeneratedPlannedItem in
-                var dose = item.dose
-                dose.sets = max(1, dose.sets - 1)
-                if dose.kind == plyometricDoseKind, let contacts = dose.contacts { dose.contacts = max(1, contacts * 3 / 5) }
-                var lighterItem = GeneratedPlannedItem(itemSlug: item.itemSlug, order: item.order, dose: dose, restSec: item.restSec,
+                let whole: [SessionBlock] = [.prep, .mobility, .cooldown]
+                if let block = item.block, whole.contains(block) { return item }
+                var lighterItem = GeneratedPlannedItem(itemSlug: item.itemSlug, order: item.order, dose: Deload.lighter(item.dose), restSec: item.restSec,
                                                        rationale: item.rationale, quality: item.quality)
                 lighterItem.block = item.block
+                lighterItem.effort = item.effort
+                lighterItem.origin = item.origin
                 return lighterItem
             }
-            let minutes = session.decision != nil
-                ? max(5, items.reduce(0) { $0 + SessionBuilder.seconds($1) } / 60)
-                : items.reduce(0) { $0 + PlanGenerator.estimatedMinutes(dose: $1.dose, restSec: $1.restSec) }
-            var lighter = GeneratedSession(date: session.date, title: session.title, focusQualities: session.focusQualities,
+            let minutes = items.reduce(0) { $0 + PlanGenerator.estimatedMinutes(dose: $1.dose, restSec: $1.restSec) }
+            var reduced = GeneratedSession(date: session.date, title: session.title, focusQualities: session.focusQualities,
                                            estimatedMinutes: minutes, items: items)
-            lighter.slot = session.slot
-            lighter.decision = session.decision
-            lighter.explanation = session.explanation
-            return lighter
+            reduced.slot = session.slot
+            reduced.decision = session.decision
+            reduced.explanation = session.explanation
+            return reduced
         }
         return GeneratedWeek(phase: week.phase, weekStart: week.weekStart, sessions: sessions)
     }

@@ -87,4 +87,74 @@ final class ProgressionEngineTests: XCTestCase {
         XCTAssertEqual(lighter.slot, 0)
         XCTAssertLessThan(lighter.estimatedMinutes, 20)
     }
+
+    // MARK: Phase 2.5 — deload applied once, and progression never reads the lighter week as the athlete's level
+
+    private func at(_ day: Int) -> Date { Date(timeIntervalSince1970: 1_790_000_000 + Double(day) * 86_400) }
+
+    func testTheReferenceSkipsTheDeloadWeek() {
+        let normal = Array(repeating: LoggedSet(reps: 8, weightKg: 40), count: 3)
+        let light = Array(repeating: LoggedSet(reps: 8, weightKg: 35), count: 2)
+        let reference = ProgressionReference.from([
+            ProgressionSession(start: at(0), sets: normal, rpe: 7, deload: false),
+            ProgressionSession(start: at(7), sets: light, rpe: 6, deload: true),
+            ProgressionSession(start: at(9), sets: light, rpe: 6, deload: true),
+        ])
+        XCTAssertEqual(reference?.last, normal)
+        XCTAssertNil(reference?.previous)
+        XCTAssertEqual(reference?.firstAfterDeload, true)
+    }
+
+    func testASecondDeloadSessionDoesNotCompound() {
+        let normal = Array(repeating: LoggedSet(reps: 8, weightKg: 40), count: 3)
+        let light = Array(repeating: LoggedSet(reps: 8, weightKg: 35), count: 2)
+        let reference = ProgressionReference.from([
+            ProgressionSession(start: at(0), sets: normal, rpe: 7, deload: false),
+            ProgressionSession(start: at(7), sets: light, rpe: 6, deload: true),
+        ])!
+        // Second session of the lighter week: 0.9 × 40, never 0.9 × 35.
+        let target = ProgressionEngine.next(last: reference.last, dose: Dose(kind: "reps", sets: 2, reps: 8), sessionRPE: reference.lastRPE,
+                                            isYouth: false, stepKg: 2.5, deload: true, previous: reference.previous)
+        XCTAssertEqual(target?.weightKg, 35)
+        XCTAssertEqual(target?.state, .deload)
+    }
+
+    func testTheFirstSessionAfterADeloadGoesBackToTheNormalWeightWithoutAStep() {
+        let normal = Array(repeating: LoggedSet(reps: 8, weightKg: 40), count: 3)
+        let light = Array(repeating: LoggedSet(reps: 10, weightKg: 35), count: 2)
+        let reference = ProgressionReference.from([
+            ProgressionSession(start: at(0), sets: normal, rpe: 6, deload: false),
+            ProgressionSession(start: at(3), sets: normal, rpe: 6, deload: false),
+            ProgressionSession(start: at(7), sets: light, rpe: 5, deload: true),
+        ])!
+        XCTAssertEqual(reference.last, normal)
+        XCTAssertEqual(reference.previous, normal)
+        // Two steady normal sessions would step up — the first one after the lighter week holds at 40, not 35, not 42.5.
+        let target = ProgressionEngine.next(last: reference.last, dose: squat, sessionRPE: reference.lastRPE, isYouth: false, stepKg: 2.5,
+                                            previous: reference.previous, previousRPE: reference.previousRPE,
+                                            firstAfterDeload: reference.firstAfterDeload)
+        XCTAssertEqual(target?.weightKg, 40)
+        XCTAssertEqual(target?.state, .hold)
+        // The session after that one steps up as usual.
+        let later = ProgressionReference.from([
+            ProgressionSession(start: at(0), sets: normal, rpe: 6, deload: false),
+            ProgressionSession(start: at(7), sets: light, rpe: 5, deload: true),
+            ProgressionSession(start: at(14), sets: normal, rpe: 6, deload: false),
+        ])!
+        XCTAssertFalse(later.firstAfterDeload)
+        XCTAssertEqual(ProgressionEngine.next(last: later.last, dose: squat, sessionRPE: later.lastRPE, isYouth: false, stepKg: 2.5,
+                                              previous: later.previous, previousRPE: later.previousRPE)?.weightKg, 42.5)
+    }
+
+    func testASessionStoppedEarlyIsNotASteadySession() {
+        let one = [LoggedSet(reps: 8, weightKg: 40)]
+        let target = ProgressionEngine.next(last: one, dose: squat, sessionRPE: 6, isYouth: false, stepKg: 2.5, previous: one, previousRPE: 6)
+        XCTAssertEqual(target?.weightKg, 40, "one set of three tells nothing about the weight")
+    }
+
+    func testTheDeloadDoseTakesOneSetOff() {
+        XCTAssertEqual(Deload.lighter(squat).sets, 2)
+        XCTAssertEqual(Deload.lighter(Dose(kind: "reps", sets: 1, reps: 8)).sets, 1)
+        XCTAssertEqual(Deload.lighter(Dose(kind: plyometricDoseKind, sets: 2, contacts: 20)).contacts, 12)
+    }
 }
