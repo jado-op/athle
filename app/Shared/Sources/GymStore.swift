@@ -341,6 +341,9 @@ enum GymHistoryBuilder {
                                  anchorSeed: "\(athlete.id)|\(GymRequest.block(for: day.date))",
                                  stalledAnchors: history.stalledAnchors,
                                  lastAccessories: history.lastAccessories[focus] ?? [], note: note)
-        return (request, advice)
+        // The athlete's own pick always trains; only the advisor's "nothing meaningful left" becomes rest (owner Q1).
+        var planned = request
+        planned.noMeaningfulFocus = advice.noMeaningfulFocus && (choice == nil || choice?.focus == .auto)
+        return (planned, advice)
     }
 }

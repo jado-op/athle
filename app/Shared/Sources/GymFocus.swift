@@ -212,6 +212,9 @@ public struct GymRequest: Sendable, Equatable {
     public var lastAccessories: Set<String>
     /// Why this focus, in one sentence (from the advisor, or the athlete's own pick).
     public var note: String?
+    /// The advisor found nothing meaningful left to train today (Phase 2.7, owner Q1): only core was open and core
+    /// had no reason of its own. Set only when the athlete didn't pick the focus; the planner then plans rest.
+    public var noMeaningfulFocus: Bool = false
 
     public init(focus: GymFocus, length: GymLength, anchorSeed: String, stalledAnchors: Set<String> = [],
                 lastAccessories: Set<String> = [], note: String? = nil) {
@@ -237,6 +240,9 @@ public struct GymAdvice: Sendable, Equatable {
     public var reason: String
     /// Focuses that aren't a good idea today, with the reason ("Game tomorrow").
     public var notToday: [GymFocus: String]
+    /// Nothing meaningful left to train today (owner Q1, Phase 2.7): upper and lower body are resting or at the week's
+    /// ceiling, and a core session would have no reason of its own. Rest is the answer, not a filler session.
+    public var noMeaningfulFocus: Bool = false
 }
 
 public enum GymAdvisor {
@@ -347,7 +353,15 @@ public enum GymAdvisor {
         let ranked = GymFocus.choices
             .filter { notToday[$0] == nil }
             .sorted { (scores[$0] ?? 0) != (scores[$1] ?? 0) ? (scores[$0] ?? 0) > (scores[$1] ?? 0) : $0.rawValue < $1.rawValue }
-        let focus = ranked.first ?? .core
+        var focus = ranked.first ?? .core
+        // A core session needs its own reason (owner Q1, Phase 2.7): a trunk or movement-control goal, trunk work
+        // missing for a week, or a sport where the trunk leads with none in four days. Otherwise the next open focus
+        // that still has something to build trains; with none, nothing is added — rest, not a filler session.
+        var noMeaningfulFocus = false
+        if focus == .core, !coreHasPurpose(day: day, history: history) {
+            if let next = ranked.first(where: { $0 != .core && !$0.regions.allSatisfy(full.contains) }) { focus = next }
+            else { noMeaningfulFocus = true }
+        }
 
         // Length: shorter when sleep was short or the body is below normal;
         // in season the gym keeps strength, it doesn't chase more.
@@ -371,8 +385,34 @@ public enum GymAdvisor {
         if regionsDone || fallbackCore { length = .quick }
 
         return GymAdvice(focus: focus, length: length,
-                         reason: reason(focus, history: history, notToday: notToday, sleepNote: sleepNote, day: day, full: full),
-                         notToday: notToday)
+                         reason: noMeaningfulFocus ? noFocusReason(notToday: notToday, full: full)
+                             : reason(focus, history: history, notToday: notToday, sleepNote: sleepNote, day: day, full: full),
+                         notToday: notToday, noMeaningfulFocus: noMeaningfulFocus)
+    }
+
+    /// Days without trunk work before it is "repeatedly unavailable" (owner Q1). A coaching heuristic, not a finding.
+    static let coreGapDays = 7
+    /// A sport whose demand on the trunk is at least this weight may give the trunk its own session after
+    /// `coreSportGapDays` without any. Heuristic thresholds, listed in `docs/EXPERT-REVIEW-MASTER.md`.
+    static let coreSportWeight = 0.8
+    static let coreSportGapDays = 4
+
+    /// Whether a session whose focus is the trunk has a reason of its own (owner Q1, Phase 2.7). A high training
+    /// frequency, a resting upper or lower body, or an unused gym day are never reasons on their own.
+    static func coreHasPurpose(day: TrainingDay, history: GymHistory) -> Bool {
+        if day.goals.contains(.trunk) || day.goals.contains(.balance) { return true }
+        let since = history.daysSince[.core] ?? 14
+        if since >= coreGapDays { return true }
+        if (day.demands.weights[.trunk] ?? 0) >= coreSportWeight, since >= coreSportGapDays { return true }
+        return false
+    }
+
+    static func noFocusReason(notToday: [GymFocus: String], full: Set<GymRegion>) -> String {
+        let lower = notToday[.lower] ?? (full.contains(.lower) ? "Legs already had this week's hard sets" : nil)
+        let upper = notToday[.upper] ?? (full.contains(.upper) ? "Upper body already had this week's hard sets" : nil)
+        // Each piece is its own sentence and its own key (already said in the language when it came through `tr`).
+        let pieces = [lower, upper].compactMap { $0 }.map { AppLanguage.t($0) }.map { $0.hasSuffix(".") ? $0 : $0 + "." }
+        return (pieces + [AppLanguage.t("Nothing left to build today — rest is the plan.")]).joined(separator: " ")
     }
 
     static func hours(_ value: Double) -> String {

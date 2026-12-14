@@ -93,7 +93,8 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
             summary = "Away from home: strength with no equipment, so the week stays on track."
         case .rest:
             if r.contains(.choseRest) { summary = "You chose a rest day. Rest is part of the plan — it never costs you anything."; break }
-            summary = r.contains(.supplementalNotNeeded) ? tr("Your \(day.practiceWord) is today's training. Nothing to add today.")
+            summary = r.contains(.noMeaningfulFocus) ? "Your legs and upper body are still recovering or already had this week's work, and nothing else needs its own session today. Rest is the plan — it costs you nothing."
+                : r.contains(.supplementalNotNeeded) ? tr("Your \(day.practiceWord) is today's training. Nothing to add today.")
                 : r.contains(.manyDaysInARow) ? "You've trained many days in a row. Rest today is part of the plan."
                 : r.contains(.gameTomorrow) ? "You compete tomorrow. Resting today is the best preparation."
                 : "Rest is part of the plan today. Doing nothing is the right thing to do."
@@ -405,6 +406,7 @@ public extension PlanExplanation {
             (.hardPracticeYesterday, "Hard practice yesterday"),
             (.optionalPaused, "Extra sessions paused"),
             (.deloadWeek, "Lighter week"),
+            (.noMeaningfulFocus, "Nothing left to build today"),
             (.jumpsYesterday, "Jumped yesterday"),
             (.practiceCoveredConditioning, "Practice covered conditioning"),
             (.manyDaysInARow, "Many days in a row"),

@@ -272,4 +272,87 @@ final class GymFocusTests: XCTestCase {
         steered.twin = []
         XCTAssertNil(GymAdvisor.advise(day: steered, history: GymHistory(daysSince: [.lower: 9, .upper: 9])).notToday[.lower])
     }
+
+    // MARK: Phase 2.7 owner decisions (Q1, Q18, Q19)
+
+    /// Q1: legs trained yesterday and upper body trained today leave only core; with no reason of its own
+    /// that is no session — rest is the plan.
+    func testACoreDayWithoutItsOwnReasonBecomesRest() {
+        let history = GymHistory(daysSince: [.upper: 0, .lower: 1, .core: 2])
+        var held = day(gym: nil)
+        let advice = GymAdvisor.advise(day: held, history: history)
+        XCTAssertTrue(advice.noMeaningfulFocus, advice.reason)
+        var gym = request(.core, .quick)
+        gym.noMeaningfulFocus = true
+        held.gym = gym
+        let decision = SessionPlanner.decide(held, requested: nil)
+        XCTAssertEqual(decision.sessionType, .rest)
+        XCTAssertTrue(decision.reasons.contains(.noMeaningfulFocus))
+    }
+
+    func testACoreDayWithAReasonStillTrainsCore() {
+        let held = day(gym: nil)
+        // A trunk goal.
+        var goal = held
+        goal.goals = [.trunk]
+        let byGoal = GymAdvisor.advise(day: goal, history: GymHistory(daysSince: [.upper: 0, .lower: 1, .core: 2]))
+        XCTAssertFalse(byGoal.noMeaningfulFocus)
+        XCTAssertEqual(byGoal.focus, .core)
+        // No trunk work for a week.
+        let byGap = GymAdvisor.advise(day: held, history: GymHistory(daysSince: [.upper: 0, .lower: 1]))
+        XCTAssertFalse(byGap.noMeaningfulFocus)
+        XCTAssertEqual(byGap.focus, .core)
+    }
+
+    /// Q1: the athlete's own pick is never overruled — a chosen core session trains.
+    func testAPickedCoreSessionTrains() {
+        let (decision, session) = build(day(phase: .inSeason, nextGame: 1, gym: request(.core, .quick)))
+        XCTAssertEqual(decision.sessionType, .gymDevelopment)
+        XCTAssertFalse(session.items.isEmpty)
+    }
+
+    private func foundationDay(_ gym: GymRequest) -> TrainingDay {
+        var day = day(gym: gym)
+        day.experience = .beginner
+        return day
+    }
+
+    private func easyMovement(_ session: GeneratedSession) -> [String] {
+        session.items.filter { $0.block == .power }.map(\.itemSlug)
+    }
+
+    /// Q18: a quick foundation leg session with a power target carries one easy landing or start drill.
+    func testQuickFoundationLegSessionCarriesOneEasyMovementItem() {
+        let (decision, session) = build(foundationDay(request(.lower, .quick)))
+        XCTAssertFalse(decision.primaryTargets.filter { [.power, .acceleration, .deceleration].contains($0) }.isEmpty)
+        let fast = easyMovement(session)
+        XCTAssertEqual(fast.count, 1, "\(fast)")
+        for slug in fast {
+            let p = profile(slug)
+            XCTAssertLessThanOrEqual(p?.technique ?? 9, 1, slug)
+            XCTAssertLessThanOrEqual(p?.impact ?? 9, 2, slug)
+        }
+        XCTAssertLessThanOrEqual(session.estimatedMinutes, 35, "the quick session keeps its time")
+    }
+
+    /// Q18 exclusions: not for a non-foundation athlete, an upper session, below-normal readiness or a day that rules out impact.
+    func testQuickEasyMovementStaysOutWhereItDoesNotBelong() {
+        XCTAssertTrue(easyMovement(build(day(gym: request(.lower, .quick))).1).isEmpty, "not foundation")
+        XCTAssertTrue(easyMovement(build(foundationDay(request(.upper, .quick))).1).isEmpty, "upper focus")
+        var low = foundationDay(request(.lower, .quick))
+        low.readiness = .low
+        XCTAssertTrue(easyMovement(build(low).1).isEmpty, "readiness below normal")
+    }
+
+    /// Q19: the foundation stage alone doesn't put a throw on an upper day; a power goal does.
+    func testFoundationStageAloneDoesNotJustifyThrows() {
+        var rower = foundationDay(request(.upper, .standard))
+        rower.demands = SportDemandsTable.demands(sport: Self.catalogue.sportsBySlug["rowing"], position: nil)
+        let kit = AthleteKit(catalogue: Self.catalogue, sport: Self.catalogue.sportsBySlug["rowing"], equipment: fullGym, seed: "test")
+        let plain = SessionBuilder.build(SessionPlanner.decide(rower, requested: .gymDevelopment), day: rower, kit: kit)
+        XCTAssertTrue(easyMovement(plain).isEmpty, "\(easyMovement(plain))")
+        rower.goals = [.power]
+        let withGoal = SessionBuilder.build(SessionPlanner.decide(rower, requested: .gymDevelopment), day: rower, kit: kit)
+        XCTAssertFalse(easyMovement(withGoal).isEmpty)
+    }
 }

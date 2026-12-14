@@ -3068,6 +3068,7 @@
 "Leg strength with no equipment." = "器具なしの脚の筋力。";
 "Legs" = "脚";
 "Legs %@ this morning" = "今朝の脚：%@";
+"Legs already had this week's hard sets" = "脚は今週のハードなセットをすでに終えています";
 "Legs feel…" = "脚の感じは…";
 "Legs fresh this morning" = "今朝は脚がフレッシュ";
 "Legs ready %@" = "脚は%@に回復";
@@ -3763,6 +3764,8 @@
 "Nothing in your data is holding you back right now — keep the habits that got you here." = "今のデータに、あなたを妨げているものはありません。ここまで来られた習慣を続けましょう。";
 "Nothing is forced: workouts stay optional, and you can change any day later." = "無理強いはしません。ワークアウトは任意で、あとから日を変更できます。";
 "Nothing left at the end." = "最後に余力は残らない。";
+"Nothing left to build today" = "今日は積み上げるものが残っていません";
+"Nothing left to build today — rest is the plan." = "今日は積み上げるものが残っていません。休むことが今日のプランです。";
 "Nothing logged" = "記録なし";
 "Nothing logged yet today. A rest day reads 0, and that's fine." = "今日はまだ記録がありません。休養日は0と表示されますが、それで問題ありません。";
 "Nothing logged yet." = "まだ記録がありません。";
@@ -3865,6 +3868,7 @@
 "One body sign is outside your usual this morning. One alone changes nothing." = "今朝、体のサインが1つ普段の範囲を外れています。1つだけでは何も変わりません。";
 "One cue at a time" = "一度に1つのキュー";
 "One cue at a time." = "一度に1つのキュー。";
+"One easy landing or start drill: the movement skill every jump and sprint is built on." = "やさしい着地またはスタートのドリルをひとつ。すべてのジャンプとスプリントの土台になる動きのスキルです。";
 "One focus cue" = "フォーカスキュー1つ";
 "One focused drill of your sport — a few clean reps, not more volume." = "競技のドリルを1つ集中して。きれいな数回で、量は増やしません。";
 "One hard day's fatigue resets with sleep and food." = "きつい1日の疲れは、睡眠と食事でリセットされます。";
@@ -6167,6 +6171,7 @@
 "Upper" = "上半身";
 "Upper back" = "上背部";
 "Upper body" = "上半身";
+"Upper body already had this week's hard sets" = "上半身は今週のハードなセットをすでに終えています";
 "Upper body tired" = "上半身が疲れている";
 "Upper body trained today" = "今日、上半身を鍛えた";
 "Upper body trained yesterday" = "昨日、上半身を鍛えた";
@@ -6997,6 +7002,7 @@
 "Your last nights were short for you, so today's session is a bit shorter, with nothing all-out." = "ここ数晩はあなたにとって短かったので、今日のセッションは少し短めで、全力は出しません。";
 "Your latest reading." = "最新の測定値。";
 "Your legs after hard sessions" = "きついセッションのあとの脚";
+"Your legs and upper body are still recovering or already had this week's work, and nothing else needs its own session today. Rest is the plan — it costs you nothing." = "脚と上半身はまだ回復中か、今週の練習をすでに終えています。ほかに今日わざわざ取り組むものはありません。休むことがプランです。失うものは何もありません。";
 "Your legs are ready for hard work again %@.%@" = "%@に再びきつい脚のトレーニングができます。%@";
 "Your legs are ready for heavy work." = "脚は重いトレーニングの準備ができています。";
 "Your legs are sore" = "脚が筋肉痛";

@@ -189,6 +189,9 @@ public enum PlanReason: String, Codable, Sendable, CaseIterable {
     /// The planned lighter week of the five-week cycle (phase 2.5): one set fewer, fewer contacts,
     /// the weight a step under the last normal week. Applied once, in the builder.
     case deloadWeek = "DELOAD_WEEK"
+    /// A planned gym day with nothing meaningful left to train: core was the only open focus and had no reason of its
+    /// own (owner Q1, Phase 2.7). Rest is the plan.
+    case noMeaningfulFocus = "NO_MEANINGFUL_GYM_FOCUS"
 }
 
 /// Where an athlete is in their development (docs/TRAINING-RESEARCH.md §1:
@@ -741,6 +744,12 @@ public enum SessionPlanner {
                 type = .recovery
             } else if day.daysToNextGame == 1 {
                 type = .primer
+            } else if day.plannedGymDay, day.gym?.noMeaningfulFocus == true {
+                // The gym day's only open focus was core with no reason of its own (owner Q1): rest, not a filler
+                // session, and not swapped for conditioning or mobility.
+                add(.noMeaningfulFocus)
+                add(.plannedRestDay)
+                type = .rest
             } else if day.plannedGymDay {
                 type = .gymDevelopment
             } else if conditioningRemaining(day) >= 20, day.readiness >= .normal, !avoid.contains(.hardConditioning) || day.demands.need == .aerobicBase {

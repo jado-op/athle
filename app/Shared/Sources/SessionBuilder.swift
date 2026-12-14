@@ -343,12 +343,22 @@ private struct BuildState {
     }
 
     /// Phase 2.6 (part G): an upper-body day leads with a throw only when the sport throws, strikes, swings or
-    /// presses overhead (its power, overhead or rotational weight 0.5+), power is a goal, or the athlete is at the
-    /// foundation stage — not on every upper day by default.
+    /// presses overhead (its power, overhead or rotational weight 0.5+) or power is a goal — not on every upper day
+    /// by default. Phase 2.7 (owner, Q19): the foundation stage alone no longer justifies a throw.
     var upperPowerHasPurpose: Bool {
-        if day.goals.contains(.power) || stage == .foundation { return true }
+        if day.goals.contains(.power) { return true }
         if (day.demands.weights[.power] ?? 0) >= 0.5 { return true }
         return (qualityWeight["overhead-power"] ?? 0) >= 0.5 || (qualityWeight["rotational-power"] ?? 0) >= 0.5
+    }
+
+    /// Phase 2.7 (owner, Q18): a quick foundation-stage leg or full-body session may carry one small,
+    /// low-complexity landing or start drill (technique 1, impact ≤ 2) — only when the session's own targets
+    /// hold power, acceleration or deceleration, readiness is normal or better and nothing rules out impact.
+    /// The session's time target doesn't move: the fit-to-time pass trims it like any other power item.
+    func quickFoundationMovement(focus: GymFocus, gym: GymRequest) -> Bool {
+        guard gym.length == .quick, stage == .foundation, day.readiness >= .normal, !decision.avoids(.highImpact) else { return false }
+        guard (focus == .lower || focus == .full), decision.legBudget >= 2 else { return false }
+        return !decision.primaryTargets.filter({ [.power, .acceleration, .deceleration].contains($0) }).isEmpty
     }
 
     mutating func powerBlock(count: Int) {
@@ -483,6 +493,11 @@ private struct BuildState {
                 powerBlock(count: length == .full ? 2 : 1)
             } else if focus == .upper, upperPowerHasPurpose {
                 pickGroup(.power, ["throw-chest", "throw-overhead", "throw-rotational", "push-vertical-power"], why: "Explosive upper-body work first, while you're fresh.")
+            }
+        }
+        if quickFoundationMovement(focus: focus, gym: gym) {
+            _ = pick(.power, why: "One easy landing or start drill: the movement skill every jump and sprint is built on.") { _, p in
+                ["landing", "decel", "sprint-accel-drill"].contains(p.group) && p.technique <= 1 && p.impact <= 2
             }
         }
         skillBlock(why: "A drill of your sport while you're fresh: skill and strength in one session.")

@@ -632,6 +632,7 @@ final class Simulator {
                              anchorSeed: "\(athlete.id)|\(GymRequest.block(for: date))",
                              stalledAnchors: history.stalledAnchors,
                              lastAccessories: history.lastAccessories[advice.focus] ?? [], note: advice.reason)
+        gym.noMeaningfulFocus = advice.noMeaningfulFocus  // mirrors `GymHistoryBuilder.request` (no athlete pick in the sim)
         if let told = context.minutes, gym.length.minutes > told {
             gym.length = GymLength.allCases.filter { $0.minutes <= told }.max { $0.minutes < $1.minutes } ?? .quick
         }

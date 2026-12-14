@@ -46,7 +46,7 @@ const REASON = {
   MANY_DAYS_IN_A_ROW: ['week', 'Viele Tage am Stück'], CONDITIONING_GAP: ['week', 'Kondition fehlt diese Woche'],
   LOWER_BODY_TRAINED_RECENTLY: ['week', 'Beine kürzlich trainiert'], LANDINGS_CAPPED: ['week', 'Sprünge gedeckelt'], JUMPS_YESTERDAY: ['week', 'Gestern Sprünge'],
   WEEKLY_HEAVY_LEGS: ['week', 'Schwere Beine diese Woche fällig'], LEGS_SHORT_TWO_DAYS_OUT: ['games', 'Beine kurz, zwei Tage vor dem Spiel'], RECENT_HIGH_SPRINT_EXPOSURE: ['week', 'Viele Sprints zuletzt'],
-  HARD_LEG_CARDIO: ['week', 'Harter Lauf / Ritt gestern'], HARD_PRACTICE_YESTERDAY: ['week', 'Hartes Training gestern (gemeldet)'], DELOAD_WEEK: ['season', 'Entlastungswoche (einmal angewendet)'], WEEK_PULL_BEHIND: ['week', 'Ziehen hängt hinter Drücken'], WEEK_SETS_FULL: ['week', 'Wochensätze voll'],
+  HARD_LEG_CARDIO: ['week', 'Harter Lauf / Ritt gestern'], HARD_PRACTICE_YESTERDAY: ['week', 'Hartes Training gestern (gemeldet)'], DELOAD_WEEK: ['season', 'Entlastungswoche (einmal angewendet)'], NO_MEANINGFUL_GYM_FOCUS: ['week', 'Nur Rumpf offen, ohne eigenen Grund → Ruhe'], WEEK_PULL_BEHIND: ['week', 'Ziehen hängt hinter Drücken'], WEEK_SETS_FULL: ['week', 'Wochensätze voll'],
   FIRST_SESSIONS_BACK: ['week', 'Erste Einheiten zurück'],
   NEW_TO_LIFTING: ['athlete', 'Neu im Krafttraining'], DEVELOPMENT_GOAL: ['athlete', 'Entwicklungsziel'], YOUNG_ATHLETE: ['athlete', 'Junger Athlet'],
   STAGE_FOUNDATION: ['athlete', 'Stufe: Grundlagen'], STAGE_PERFORMANCE: ['athlete', 'Stufe: Leistung'], STRENGTH_BEFORE_CARDIO: ['athlete', 'Kraft vor Ausdauer'],

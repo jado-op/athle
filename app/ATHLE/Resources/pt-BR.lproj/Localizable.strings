@@ -3068,6 +3068,7 @@
 "Leg strength with no equipment." = "Força de pernas sem equipamento.";
 "Legs" = "Pernas";
 "Legs %@ this morning" = "Pernas %@ esta manhã";
+"Legs already had this week's hard sets" = "As pernas já tiveram as séries pesadas desta semana";
 "Legs feel…" = "As pernas estão…";
 "Legs fresh this morning" = "Pernas descansadas esta manhã";
 "Legs ready %@" = "Pernas prontas %@";
@@ -3763,6 +3764,8 @@
 "Nothing in your data is holding you back right now — keep the habits that got you here." = "Nada nos seus dados está te segurando agora — mantenha os hábitos que trouxeram você até aqui.";
 "Nothing is forced: workouts stay optional, and you can change any day later." = "Nada é obrigatório: os treinos continuam opcionais e você pode mudar qualquer dia depois.";
 "Nothing left at the end." = "Nada sobrando no final.";
+"Nothing left to build today" = "Nada mais a construir hoje";
+"Nothing left to build today — rest is the plan." = "Nada mais a construir hoje — descansar é o plano.";
 "Nothing logged" = "Nada registrado";
 "Nothing logged yet today. A rest day reads 0, and that's fine." = "Nada registrado hoje ainda. Um dia de descanso marca 0, e tudo bem.";
 "Nothing logged yet." = "Nada registrado ainda.";
@@ -3865,6 +3868,7 @@
 "One body sign is outside your usual this morning. One alone changes nothing." = "Um sinal do corpo está fora do seu normal esta manhã. Um sozinho não muda nada.";
 "One cue at a time" = "Uma deixa de cada vez";
 "One cue at a time." = "Uma deixa de cada vez.";
+"One easy landing or start drill: the movement skill every jump and sprint is built on." = "Um exercício fácil de aterrissagem ou de saída: a habilidade de movimento sobre a qual cada salto e cada sprint se constroem.";
 "One focus cue" = "Uma deixa de foco";
 "One focused drill of your sport — a few clean reps, not more volume." = "Um exercício focado do seu esporte — algumas repetições limpas, não mais volume.";
 "One hard day's fatigue resets with sleep and food." = "A fadiga de um dia pesado se resolve com sono e comida.";
@@ -6167,6 +6171,7 @@
 "Upper" = "Superior";
 "Upper back" = "Parte alta das costas";
 "Upper body" = "Parte superior do corpo";
+"Upper body already had this week's hard sets" = "A parte superior já teve as séries pesadas desta semana";
 "Upper body tired" = "Parte superior cansada";
 "Upper body trained today" = "Parte superior treinada hoje";
 "Upper body trained yesterday" = "Parte superior treinada ontem";
@@ -6997,6 +7002,7 @@
 "Your last nights were short for you, so today's session is a bit shorter, with nothing all-out." = "Suas últimas noites foram curtas para você, então a sessão de hoje é um pouco mais curta, sem nada no máximo.";
 "Your latest reading." = "Sua leitura mais recente.";
 "Your legs after hard sessions" = "Suas pernas depois de sessões pesadas";
+"Your legs and upper body are still recovering or already had this week's work, and nothing else needs its own session today. Rest is the plan — it costs you nothing." = "Suas pernas e a parte superior ainda estão se recuperando ou já fizeram o trabalho desta semana, e nada mais precisa de uma sessão própria hoje. Descansar é o plano — não custa nada.";
 "Your legs are ready for hard work again %@.%@" = "Suas pernas estão prontas para trabalho pesado de novo %@.%@";
 "Your legs are ready for heavy work." = "Suas pernas estão prontas para trabalho pesado.";
 "Your legs are sore" = "Suas pernas estão doloridas";
