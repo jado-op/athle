@@ -3,5 +3,7 @@
 Only one Claude session changes master at a time. Read CLAUDE.md, "Working
 together", before you start. Use `tools/work-lock.sh`; do not edit this by hand.
 
-- status: free
-- since: 2026-12-14T21:10:09Z
+- status: in-use
+- by: claude-fb3e2636
+- since: 2026-12-14T21:28:03Z
+- task: Phase 2.7 engine validation
