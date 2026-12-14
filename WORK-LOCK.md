@@ -5,5 +5,5 @@ together", before you start. Use `tools/work-lock.sh`; do not edit this by hand.
 
 - status: in-use
 - by: claude-ed462cc8
-- since: 2026-12-14T14:59:14Z
+- since: 2026-12-14T14:59:19Z
 - task: Inhalte übersetzen (merge)
