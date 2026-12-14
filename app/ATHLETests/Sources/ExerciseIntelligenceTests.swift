@@ -278,5 +278,22 @@ final class ExerciseIntelligenceTests: XCTestCase {
                                            previous: sets, previousRPE: 6, learning: true)
         XCTAssertEqual(rated?.weightKg, 22.5, "two steady sessions with the athlete's own effort answer still step up")
     }
+
+    // MARK: Part A.5 / C.17 — trunk work never fills time
+
+    func testTrunkNeverFillsASession() {
+        for sport in ["rowing", "volleyball", "soccer"] {
+            for practice in [PracticeIntensity.normal, nil] {
+                let (_, s) = build(day(sport, age: 18, experience: .experienced, practice: practice), sport: sport)
+                let trunk = s.items.filter { Self.catalogue.item($0.itemSlug)?.planProfile.role == "trunk" }
+                XCTAssertLessThanOrEqual(trunk.count, 2, "\(sport) \(String(describing: practice)): \(trunk.map(\.itemSlug))")
+                let main = s.items.filter { $0.block == .primaryStrength }.map(\.dose.sets).max() ?? 99
+                for item in trunk { XCTAssertLessThanOrEqual(item.dose.sets, main, "trunk never outweighs the main lift") }
+            }
+        }
+        let core = gym("rowing", focus: .core, age: 18, experience: .experienced)
+        XCTAssertGreaterThan(core.items.filter { Self.catalogue.item($0.itemSlug)?.planProfile.role == "trunk" }.count, 2,
+                             "a core focus is the athlete's own choice: it may hold more")
+    }
 }
 

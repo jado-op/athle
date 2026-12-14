@@ -620,3 +620,19 @@ Simulator (30 scenarios vs step 2): session counts per type unchanged in all 30;
 `LOWER_BODY_TRAINED_RECENTLY` (e.g. rower, volleyball middle, swimmer, goalkeeper), and on a few days the lower dose
 shrinks (rower day 12: 19 → 16 sets). No safety violation.
 
+### 13.7 Trunk work never fills time (parts A.5, C.17)
+
+Before: an after-practice session could carry three trunk exercises (the trunk pick, the sport's lower-back staple, and
+"a second trunk exercise" added by `grow()` when the session came out short), each at 3 sets while the main lifts had 2.
+The 18-year-old rower did 327 trunk sets of 939 in twelve weeks (35 %).
+
+Change: at most two trunk exercises a session (`pick`), and a trunk exercise never gets more sets than the session's main
+lift (`planned()`); a core focus is exempt (the focus is the point). A session that comes out short stays short.
+
+Simulator: rower 939 → 849 sets, trunk 327 → 229 (27 %), average gym session 40 → 38 min; volleyball middle trunk 411 → 378;
+every other athlete unchanged; session counts unchanged in all 30 scenarios.
+
+Not changed, for review: the rower's Saturday is a 21-minute core focus picked by the gym advisor (legs and upper body both
+trained within their recovery after five practice days). It follows the owner's rule of six gym days off-season for
+experienced athletes 16+, but its development value is low — a coaching question in §13.9.
+

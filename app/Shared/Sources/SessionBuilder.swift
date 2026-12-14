@@ -243,6 +243,9 @@ private struct BuildState {
             if matching.count == size { break }
             if used.contains(candidate.item.slug) { continue }
             if strengthBlock, candidate.item.variant?.tempo == "explosive" { continue }
+            // Trunk work never fills time (phase 2.4): two trunk exercises a session, except a core focus.
+            if candidate.profile.role == "trunk", decision.gymFocus != .core,
+               picks.filter({ $0.item.planProfile.role == "trunk" }).count >= 2 { continue }
             guard filter(candidate.item, candidate.profile) else { continue }
             guard placeFits(candidate.item, block) else { continue }
             if Self.landings(candidate.item, candidate.profile, sets: 1) > 0, contactsLeft < Self.landings(candidate.item, candidate.profile, sets: 3) {
@@ -968,8 +971,14 @@ private struct BuildState {
             }
             return lhs.offset < rhs.offset
         }.map(\.element)
+        // Trunk work never outweighs the main work (phase 2.4): a trunk exercise gets no more sets than the
+        // session's main lift, except on a core focus.
+        let mainSets = sorted.filter { $0.block == .primaryStrength }.map { dose($0.item, block: $0.block).0.sets }.max()
         return sorted.enumerated().map { index, pick in
-            let (dose, rest, effort) = dose(pick.item, block: pick.block)
+            var (dose, rest, effort) = dose(pick.item, block: pick.block)
+            if let mainSets, decision.gymFocus != .core, pick.item.planProfile.role == "trunk", dose.sets > mainSets {
+                dose.sets = max(1, mainSets)
+            }
             var item = GeneratedPlannedItem(itemSlug: pick.item.slug, order: index, dose: dose, restSec: rest, rationale: pick.why, quality: pick.quality)
             item.block = pick.block
             item.effort = effort
