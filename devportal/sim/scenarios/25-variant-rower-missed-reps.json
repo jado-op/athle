@@ -1,0 +1,56 @@
+{
+  "title": "Rower misses reps for five weeks (synthetic behaviour variant of 14-rower-18-outside-runs)",
+  "focus": "Rep shortfall: every set two reps short at effort 9 — loads hold or come down, never climb.",
+  "athlete": {
+    "id": "sim-row18",
+    "sport": "rowing",
+    "age": 18,
+    "experience": "experienced",
+    "equipment": "fullGym",
+    "goals": [
+      "strength",
+      "aerobicFitness"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "healthRun",
+      "day": 12,
+      "minutes": 75,
+      "effort": 8,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 26,
+      "minutes": 95,
+      "effort": 7,
+      "value": "Run"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 40,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "struggle",
+      "day": 14,
+      "until": 48
+    }
+  ],
+  "seed": "1"
+}

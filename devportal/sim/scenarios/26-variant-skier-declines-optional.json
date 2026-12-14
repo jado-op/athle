@@ -1,0 +1,31 @@
+{
+  "title": "Alpine skier only does the planned gym days (synthetic behaviour variant of 15-skier-16-offseason)",
+  "focus": "Declining optional sessions: everything outside the planned gym days is turned down; development must still be reachable.",
+  "athlete": {
+    "id": "sim-ski16",
+    "sport": "skiing",
+    "age": 16,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength",
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      3
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 84,
+  "events": [
+    {
+      "kind": "declineOptional",
+      "day": 0,
+      "until": 84
+    }
+  ],
+  "seed": "1"
+}

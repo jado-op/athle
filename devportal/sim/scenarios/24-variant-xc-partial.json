@@ -1,0 +1,54 @@
+{
+  "title": "Cross-country runner stops sessions early (synthetic behaviour variant of 03-xc-15-beginner)",
+  "focus": "Partial completion: only the first 60 % of each session is done for eight weeks; progression reads what was done.",
+  "athlete": {
+    "id": "sim-xc15",
+    "sport": "cross-country",
+    "age": 15,
+    "experience": "beginner",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "practiceIntensity": {
+      "2": "hard",
+      "4": "hard"
+    },
+    "gameDays": [
+      6
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 84,
+  "events": [
+    {
+      "kind": "shortSleep",
+      "day": 21,
+      "until": 25,
+      "value": "6"
+    },
+    {
+      "kind": "pain",
+      "day": 50,
+      "area": "knee",
+      "level": "some"
+    },
+    {
+      "kind": "partial",
+      "day": 14,
+      "until": 69,
+      "value": "0.6"
+    }
+  ],
+  "seed": "1"
+}

@@ -151,6 +151,8 @@ struct SimDayOut: Codable {
     /// Why the session exists (`TrainingIntent`) and its one objective (`SessionPurpose`), Phase 2.3.
     var intent: String? = nil
     var purpose: String? = nil
+    /// A synthetic behaviour variant that changed what was done: skipped, declined, partial, missed reps.
+    var behaviour: String? = nil
 }
 
 struct SimFinding: Codable {
@@ -337,7 +339,16 @@ final class Simulator {
         events.filter { $0.kind == "keyEvent" && ($0.announced ?? -999) <= known }.map(\.day).sorted()
     }
 
+    /// What practice really was: the schedule's word, unless the athlete later reported it differently
+    /// (`practiceReported`, a synthetic behaviour variant). Everything that looks back reads this.
     private func practice(_ d: Int) -> PracticeIntensity? {
+        guard let scheduled = scheduledPractice(d) else { return nil }
+        if let e = active("practiceReported", on: d).first { return practiceIntensity(e.intensity) ?? scheduled }
+        return scheduled
+    }
+
+    /// What the morning plan can know: the schedule (and anything said ahead of time), never the later report.
+    private func scheduledPractice(_ d: Int) -> PracticeIntensity? {
         guard !onBreak(d), !sick(d), !has("practiceCancelled", on: d) else { return nil }
         if let e = active("extraPractice", on: d).first { return practiceIntensity(e.intensity) ?? .normal }
         guard req.schedule.practiceDays.contains(weekday(d)) else { return nil }
@@ -545,7 +556,7 @@ final class Simulator {
             experience: experience,
             demands: SportDemandsTable.demands(sport: sportNow, position: position(d)),
             goals: currentGoals(d),
-            practice: practice(d),
+            practice: scheduledPractice(d),
             gameToday: gameToday,
             daysToNextGame: next,
             daysSinceLastGame: last,
@@ -598,6 +609,8 @@ final class Simulator {
         return day
     }
     private var lastAdvice: GymAdvice?
+    /// Sessions offered while a `skipEvery` variant runs (the athlete skips every Nth one).
+    private var offeredInSkipRange = 0
 
     private func currentGoals(_ d: Int) -> [Capacity] {
         if let e = events.filter({ $0.kind == "goalChange" && $0.day <= d }).last {
@@ -694,9 +707,9 @@ final class Simulator {
         let tapered = TaperApplier.apply(to: base, competitions: gameDays.filter { $0 >= dayDate(d) }, contactLevel: info.contactLevel, calendar: simCalendar)
         let cancelled = (weekStartDay..<(weekStartDay + 7)).filter { $0 >= d && has("practiceCancelled", on: $0) && req.schedule.practiceDays.contains(weekday($0)) }.map(dayDate)
         let index = { (date: Date) in simCalendar.dateComponents([.day], from: simStart, to: simCalendar.startOfDay(for: date)).day ?? 0 }
-        let placement = WeekPlacement.placed(tapered, isPracticeDay: { self.practice(index($0)) != nil },
+        let placement = WeekPlacement.placed(tapered, isPracticeDay: { self.scheduledPractice(index($0)) != nil },
                                              preferredDays: cancelled, gameDays: gameDays,
-                                             isHardPracticeDay: { self.practice(index($0)) == .hard }, calendar: simCalendar)
+                                             isHardPracticeDay: { self.scheduledPractice(index($0)) == .hard }, calendar: simCalendar)
         var week = placement.week ?? tapered
         let removed = Dictionary(placement.removed.map { (index($0.date), $0.reason) }, uniquingKeysWith: { a, _ in a })
         if (weekStartDay..<(weekStartDay + 7)).contains(where: { has("examWeek", on: $0) }) { week = ExamWeek.fewer(week) }
@@ -722,7 +735,7 @@ final class Simulator {
         let gamesKnown = games(knownOn: d)
         let gameToday = gamesKnown.contains(d)
         let keyToday = keyEvents(knownOn: d).contains(d)
-        let practiceToday = practice(d)
+        let practiceToday = scheduledPractice(d)
         let (planned, deload, removedSessions) = plannedGymDays(weekOf: d)
         let plannedToday = planned.contains(d)
         var notes: [String] = events.filter { d >= $0.day && d <= ($0.until ?? $0.day) }.map { e in
@@ -816,11 +829,32 @@ final class Simulator {
         dayOut.minutesRealistic = realisticMinutes(session.items, conditioningMinutes: decision.conditioningMinutes)
 
         // The athlete does it — or misses it.
-        let missed = has("missedSession", on: d)
+        // Synthetic behaviour variants (Phase 2.3): never real athlete data, only ways a plan meets real life.
+        var missed = has("missedSession", on: d)
+        var behaviour: String?
+        if missed { behaviour = "missed" }
+        if let e = active("skipEvery", on: d).first, let n = Int(e.value ?? ""), n > 0, !missed {
+            offeredInSkipRange += 1
+            if offeredInSkipRange % n == 0 { missed = true; behaviour = "skipped (one in \(n))" }
+        }
+        if has("declineOptional", on: d), !missed, !plannedToday {
+            missed = true; behaviour = "declined (not a planned gym day)"
+        }
+        let sortedItems = session.items.sorted(by: { $0.order < $1.order })
+        var keep = sortedItems.count
+        if let e = active("partial", on: d).first, let f = Double(e.value ?? ""), !missed, f < 1 {
+            keep = max(1, Int((Double(sortedItems.count) * f).rounded(.up)))
+            behaviour = "partial (\(keep) of \(sortedItems.count) exercises)"
+        }
+        if behaviour == nil, has("struggle", on: d) { behaviour = "missed reps" }
+        dayOut.behaviour = behaviour
+        var doneItems = 0
         var logged: [LoggedSetSim] = []
         var progressionNotes: [String] = []
-        for item in session.items.sorted(by: { $0.order < $1.order }) {
+        for item in sortedItems {
             guard let info = catalogue.item(item.itemSlug) else { continue }
+            doneItems += 1
+            let stopped = doneItems > keep
             let p = info.planProfile
             let strength = (p.role == "primary" || p.role == "secondary") && item.dose.kind == "reps"
             let loaded = strength && isLoaded(info)
@@ -841,14 +875,14 @@ final class Simulator {
                 }
                 weight = state.weight
                 lifts[item.itemSlug] = state
-                if let w = weight, !missed { loadsOut[info.name, default: []].append(w) }
+                if let w = weight, !missed, !stopped { loadsOut[info.name, default: []].append(w) }
             }
             dayOut.items.append(SimItem(
                 slug: item.itemSlug, name: info.name, block: item.block?.rawValue ?? "-", dose: doseText(item.dose), sets: item.dose.sets,
                 restSec: item.restSec, effort: item.effort, rationale: item.rationale, quality: item.quality,
                 pattern: p.pattern, role: p.role, group: p.group, lower: p.isLower, upper: p.isUpper,
                 fatigue: p.fatigue, impact: p.impact, technique: p.technique, load: weight))
-            guard !missed else { continue }
+            guard !missed, !stopped else { continue }
             // Synthetic response: every set reaches the target unless the scenario says the athlete struggled.
             let struggle = has("struggle", on: d)
             for set in 0..<item.dose.sets {
@@ -860,7 +894,8 @@ final class Simulator {
         dayOut.progression = progressionNotes
         if !missed {
             let rpe = has("struggle", on: d) ? 9 : 7
-            sessions.append(LoggedSessionSim(day: d, sets: logged, rpe: rpe, minutes: session.estimatedMinutes, health: nil, told: nil))
+            let minutes = keep < sortedItems.count ? max(5, session.estimatedMinutes * keep / max(1, sortedItems.count)) : session.estimatedMinutes
+            sessions.append(LoggedSessionSim(day: d, sets: logged, rpe: rpe, minutes: minutes, health: nil, told: nil))
             // The progression engine's memory: this session's sets per lift.
             for slug in Set(logged.map(\.slug)) where lifts[slug] != nil {
                 var state = lifts[slug]!

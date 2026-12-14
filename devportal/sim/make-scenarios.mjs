@@ -241,6 +241,41 @@ const scenarios = [
   },
 ];
 
+// Behaviour variants (Phase 2.3): the same fictional athletes as above, living their plan the way people do —
+// skipping, stopping early, missing reps, declining extras, training outside it, a practice that was not what the
+// schedule said, weeks of constraints. Clearly synthetic; the baseline scenarios above stay unchanged.
+const variant = (baseFile, file, title, focus, events) => {
+  const b = scenarios.find(x => x.file === baseFile);
+  return { ...b, file, title: `${title} (synthetic behaviour variant of ${baseFile})`, focus, events: [...(b.events ?? []), ...events] };
+};
+const everyWeek = (weeks, weekday, make) => weeks.map(w => make(W(w) + weekday - 1));
+scenarios.push(
+  variant('01-basketball-16-inseason', '23-variant-basketball-skips', 'Basketball guard skips every third session',
+    'Skipped sessions: the week direction holds, nothing is made up for, no jump in load after a skip.',
+    [{ kind: 'skipEvery', day: 0, until: W(12), value: '3' }]),
+  variant('03-xc-15-beginner', '24-variant-xc-partial', 'Cross-country runner stops sessions early',
+    'Partial completion: only the first 60 % of each session is done for eight weeks; progression reads what was done.',
+    [{ kind: 'partial', day: W(2), until: W(10) - 1, value: '0.6' }]),
+  variant('14-rower-18-outside-runs', '25-variant-rower-missed-reps', 'Rower misses reps for five weeks',
+    'Rep shortfall: every set two reps short at effort 9 — loads hold or come down, never climb.',
+    [{ kind: 'struggle', day: W(2), until: W(7) - 1 }]),
+  variant('15-skier-16-offseason', '26-variant-skier-declines-optional', 'Alpine skier only does the planned gym days',
+    'Declining optional sessions: everything outside the planned gym days is turned down; development must still be reachable.',
+    [{ kind: 'declineOptional', day: 0, until: W(12) }]),
+  variant('06-volleyball-middle-18-perf', '27-variant-volleyball-outside', 'Volleyball blocker trains outside the plan',
+    'Outside training: a hard leg session every Saturday and a run every Wednesday, logged from outside; the plan must count them.',
+    [...everyWeek([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 6, d => ({ kind: 'outsideWorkout', day: d, minutes: 60, effort: 8, value: 'legs' })),
+     ...everyWeek([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 3, d => ({ kind: 'healthRun', day: d, minutes: 45, effort: 7, value: 'Run' }))]),
+  variant('05-soccer-gk-17', '28-variant-gk-practice-differs', 'Goalkeeper practice is not what the schedule says',
+    'Practice content differs: Tuesday practices reported hard, Thursday practices reported light; the morning plan only knows the schedule, the gym day after reads the report.',
+    [...everyWeek([2, 3, 4, 5, 6, 7, 8, 9], 2, d => ({ kind: 'practiceReported', day: d, intensity: 'hard' })),
+     ...everyWeek([2, 3, 4, 5, 6, 7, 8, 9], 4, d => ({ kind: 'practiceReported', day: d, intensity: 'light' }))]),
+  variant('13-tennis-15-limited-time', '29-variant-tennis-prolonged', 'Tennis player short on time for six weeks',
+    'Prolonged constraints: 20 minutes a day for six weeks, then two exam weeks; development waits, nothing is crammed in later.',
+    [{ kind: 'limitedTime', day: 0, until: W(6) - 1, minutes: 20 },
+     { kind: 'examWeek', day: W(6), until: W(7) + 4 }]),
+);
+
 for (const s of scenarios) {
   const { file, ...req } = s;
   req.seed = req.seed ?? '1';

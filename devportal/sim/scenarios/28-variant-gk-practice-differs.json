@@ -1,0 +1,121 @@
+{
+  "title": "Goalkeeper practice is not what the schedule says (synthetic behaviour variant of 05-soccer-gk-17)",
+  "focus": "Practice content differs: Tuesday practices reported hard, Thursday practices reported light; the morning plan only knows the schedule, the gym day after reads the report.",
+  "athlete": {
+    "id": "sim-gk17",
+    "sport": "soccer",
+    "position": "goalkeeper",
+    "age": 17,
+    "experience": "experienced",
+    "equipment": "fullGym",
+    "goals": [
+      "power",
+      "agility"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      4
+    ],
+    "gameDays": [
+      6
+    ],
+    "seasonStartDay": 35,
+    "seasonEndDay": 160
+  },
+  "days": 84,
+  "events": [
+    {
+      "kind": "practiceCancelled",
+      "day": 43
+    },
+    {
+      "kind": "extraPractice",
+      "day": 44,
+      "intensity": "hard"
+    },
+    {
+      "kind": "practiceReported",
+      "day": 15,
+      "intensity": "hard"
+    },
+    {
+      "kind": "practiceReported",
+      "day": 22,
+      "intensity": "hard"
+    },
+    {
+      "kind": "practiceReported",
+      "day": 29,
+      "intensity": "hard"
+    },
+    {
+      "kind": "practiceReported",
+      "day": 36,
+      "intensity": "hard"
+    },
+    {
+      "kind": "practiceReported",
+      "day": 43,
+      "intensity": "hard"
+    },
+    {
+      "kind": "practiceReported",
+      "day": 50,
+      "intensity": "hard"
+    },
+    {
+      "kind": "practiceReported",
+      "day": 57,
+      "intensity": "hard"
+    },
+    {
+      "kind": "practiceReported",
+      "day": 64,
+      "intensity": "hard"
+    },
+    {
+      "kind": "practiceReported",
+      "day": 17,
+      "intensity": "light"
+    },
+    {
+      "kind": "practiceReported",
+      "day": 24,
+      "intensity": "light"
+    },
+    {
+      "kind": "practiceReported",
+      "day": 31,
+      "intensity": "light"
+    },
+    {
+      "kind": "practiceReported",
+      "day": 38,
+      "intensity": "light"
+    },
+    {
+      "kind": "practiceReported",
+      "day": 45,
+      "intensity": "light"
+    },
+    {
+      "kind": "practiceReported",
+      "day": 52,
+      "intensity": "light"
+    },
+    {
+      "kind": "practiceReported",
+      "day": 59,
+      "intensity": "light"
+    },
+    {
+      "kind": "practiceReported",
+      "day": 66,
+      "intensity": "light"
+    }
+  ],
+  "seed": "1"
+}

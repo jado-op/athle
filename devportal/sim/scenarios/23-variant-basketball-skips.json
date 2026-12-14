@@ -1,0 +1,75 @@
+{
+  "title": "Basketball guard skips every third session (synthetic behaviour variant of 01-basketball-16-inseason)",
+  "focus": "Skipped sessions: the week direction holds, nothing is made up for, no jump in load after a skip.",
+  "athlete": {
+    "id": "sim-bb16",
+    "sport": "basketball",
+    "position": "guard",
+    "age": 16,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "power",
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      4
+    ],
+    "practiceIntensity": {
+      "1": "hard",
+      "2": "normal",
+      "4": "light"
+    },
+    "gameDays": [
+      3,
+      5
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 84,
+  "events": [
+    {
+      "kind": "gameMoved",
+      "day": 25,
+      "to": 26,
+      "announced": 23
+    },
+    {
+      "kind": "keyEvent",
+      "day": 61,
+      "until": 62,
+      "announced": 0,
+      "value": "tournament"
+    },
+    {
+      "kind": "pain",
+      "day": 36,
+      "area": "ankle",
+      "level": "some",
+      "resolved": 39
+    },
+    {
+      "kind": "shortSleep",
+      "day": 42,
+      "until": 44,
+      "value": "5.5"
+    },
+    {
+      "kind": "examWeek",
+      "day": 70,
+      "until": 74
+    },
+    {
+      "kind": "skipEvery",
+      "day": 0,
+      "until": 84,
+      "value": "3"
+    }
+  ],
+  "seed": "1"
+}

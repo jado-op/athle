@@ -1,0 +1,56 @@
+{
+  "title": "Tennis player short on time for six weeks (synthetic behaviour variant of 13-tennis-15-limited-time)",
+  "focus": "Prolonged constraints: 20 minutes a day for six weeks, then two exam weeks; development waits, nothing is crammed in later.",
+  "athlete": {
+    "id": "sim-ten15",
+    "sport": "tennis",
+    "age": 15,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "availableMinutes": 40,
+    "goals": [
+      "agility"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3,
+      5
+    ],
+    "seasonStartDay": 35,
+    "seasonEndDay": 160
+  },
+  "days": 70,
+  "events": [
+    {
+      "kind": "travelNoGym",
+      "day": 28,
+      "until": 34
+    },
+    {
+      "kind": "limitedTime",
+      "day": 14,
+      "until": 18,
+      "minutes": 25
+    },
+    {
+      "kind": "keyEvent",
+      "day": 54,
+      "until": 55,
+      "announced": 0
+    },
+    {
+      "kind": "limitedTime",
+      "day": 0,
+      "until": 41,
+      "minutes": 20
+    },
+    {
+      "kind": "examWeek",
+      "day": 42,
+      "until": 53
+    }
+  ],
+  "seed": "1"
+}

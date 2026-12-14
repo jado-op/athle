@@ -1,0 +1,183 @@
+{
+  "title": "Volleyball blocker trains outside the plan (synthetic behaviour variant of 06-volleyball-middle-18-perf)",
+  "focus": "Outside training: a hard leg session every Saturday and a run every Wednesday, logged from outside; the plan must count them.",
+  "athlete": {
+    "id": "sim-vb18",
+    "sport": "volleyball",
+    "position": "middle-blocker",
+    "format": "indoor",
+    "age": 18,
+    "experience": "experienced",
+    "equipment": "fullGym",
+    "goals": [
+      "verticalJump",
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 84,
+  "events": [
+    {
+      "kind": "outsideWorkout",
+      "day": 12,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 19,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 26,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 33,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 40,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 47,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 54,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 61,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 68,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 75,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 82,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "healthRun",
+      "day": 9,
+      "minutes": 45,
+      "effort": 7,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 16,
+      "minutes": 45,
+      "effort": 7,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 23,
+      "minutes": 45,
+      "effort": 7,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 30,
+      "minutes": 45,
+      "effort": 7,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 37,
+      "minutes": 45,
+      "effort": 7,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 44,
+      "minutes": 45,
+      "effort": 7,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 51,
+      "minutes": 45,
+      "effort": 7,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 58,
+      "minutes": 45,
+      "effort": 7,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 65,
+      "minutes": 45,
+      "effort": 7,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 72,
+      "minutes": 45,
+      "effort": 7,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 79,
+      "minutes": 45,
+      "effort": 7,
+      "value": "Run"
+    }
+  ],
+  "seed": "1"
+}

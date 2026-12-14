@@ -329,3 +329,107 @@ Open findings (next phases, not fixed here): golf's two upper days repeat the ch
 (anchor audit); the XC runner never gets a primary lower lift in season (in-season strength); the sprinter's speed has
 no exposure for four weeks (speed and power); the rower's Saturday becomes 41 minutes of trunk work once the week's sets
 are full — a used-up session should shrink or drop (duration). Results: `docs/SIMULATION-BASELINE.md`.
+
+## 12. Phase 2.3 — strength development and conditioning intelligence (2026-12-14)
+
+Principle (owner): every exercise has a reason, every session a purpose, every week a direction. Volume is not the goal;
+a 60-minute window is a limit, not a target. Research: `docs/STRENGTH-CONDITIONING-RESEARCH.md` (rules R1–R10, each with
+its evidence level and a "do not put in the engine" list). Results: `docs/SIMULATION-BASELINE.md`, "Phase 2.3".
+
+### What 2.2c's accounting really steered (audit)
+
+`WeekDevelopment` only fed the simulation report. Nothing in the planner read it, so a quality marked "development
+required" never changed a session. Three causes were behind the open findings of 2.2c:
+
+- **XC runner, no main lower lift in season.** The after-practice builder only ever chose a single-leg *secondary* for the
+  legs, and every XC session is after practice. The runner's legs got accessory work only, for twelve weeks.
+- **Rower's 41-minute Saturday of trunk work.** `SessionBuilder.grow` filled every session up to its length; once the
+  week's leg and upper sets were full (`WEEK_SETS_FULL`), the only thing left to add was trunk work. The 30-minute
+  "Steady-State Erg" skill block then crowded out even that.
+- **Skier, aerobic "required" with no exposure.** Conditioning counted any practice as conditioning (the skier's one
+  light practice a week counted as a full one), and the accounting called any conditioning minute "aerobic" — repeated
+  sprints included.
+
+### What changed
+
+- **Every session has an intent and a purpose** (`TrainingIntent`, `SessionPurpose` in `WeekDevelopment.swift`, set once
+  in `SessionPlanner.decide`). Intent: develop · maintain · reduced · returning · none. Purpose: develop strength,
+  maintain strength, develop power, movement control, aerobic development, repeated effort, prepare, recovery movement.
+  Returning (pain return, first sessions back, after illness) and reduced (readiness under normal, taper, the twin's
+  short-sleep / flat / load steers, a lighter day the athlete chose, exam or long day) win over the season. A non-beginner
+  in or after the season, or on a day the week rules hold legs short, maintains; a beginner always develops (R6: technique
+  and basic patterns are the development, whatever the season).
+- **No padding** (`SessionBuilder.grow`). Only a developing session grows towards its length, and only with work that has
+  a reason. Maintain, reduced and returning sessions get at most a cool-down; a focused gym day gets at most one
+  accessory (none on a core day); extra sets are development only; an after-practice session in a week whose sets are
+  full gets nothing more. A session ends when its meaningful work ends (R3, R7).
+- **Core days shrink first** (`SessionBuilder.fit`, `GymAdvisor.advise`): on a core focus the skill block goes first; when
+  every region of the focus is full, or core is only the fallback because legs and upper are both held, the session is
+  quick (the rower's Saturday: 41 → 15 min, four trunk exercises).
+- **The week's main leg lift can come after practice** (`SessionBuilder.afterPractice`): on a planned strength-after-
+  practice day, or a day the week rules give heavy legs, with 48 h since the last heavy lower session and a leg budget of
+  two, the session gets one primary lower lift (other pattern as fallback), "a few heavy sets, low volume, because
+  practice already used your legs" (R4: strength for runners is low-volume heavy work, not more endurance). XC: 0 → 13
+  sessions with a main lower lift.
+- **Maintenance progression differs from development** (`ProgressionEngine.next(..., maintain:)`): when the session
+  maintains, a steady lift holds its weight ("Keeping strength this phase: same weight, clean reps") instead of stepping
+  up; bodyweight reps and hold times don't grow. A clearly light set (APRE two reps past target) may still step up once;
+  deload, pain and short sleep behave as before. In season this matches the owner's rule (≤ 2 sets per main lift,
+  intensity kept, volume cut; R1: load kept, frequency 1–2 a week).
+- **Conditioning by type, practice only when it can give it** (`RecentLoad.conditioningPracticeDays`,
+  `SessionPlanner.conditioningRemaining`): a practice known to be light no longer counts as the sport's conditioning;
+  unknown practice content stays the sport's expectation (never a measured minute). When the accounting says aerobic
+  development is required and there are fewer than three practices, the weekly target is at least the sport's own
+  no-practice minutes (R8). The simulation counts aerobic minutes (aerobic base, tempo, half of aerobic power) and
+  repeated-effort minutes (repeated sprint, anaerobic, half of aerobic power) apart; recovery minutes count as neither.
+  Types are never exchanged for each other.
+
+### The hockey MD-2 rule (A6), classified
+
+Mostly heuristic. Only "not the day after a game" has support (match fatigue is still measurable at 72 h, Silva 2018).
+The trigger (two or more games in 7 days), the timing two days out, the two-set cap and three reps in reserve are our
+own choices; priming studies (Harrison 2019, Tsoukos 2018) are indirect. Kept unchanged (it only ever keeps legs
+shorter), listed for professional review.
+
+### Behaviour variants (simulation only)
+
+The simulator now runs plans the way people live them, as clearly synthetic variants of seven baseline athletes; the
+22 baselines are unchanged. New event kinds: `skipEvery` (one in N sessions skipped), `partial` (only the first share of
+the exercises done), `declineOptional` (everything off the planned gym days turned down), `practiceReported` (the
+practice was harder or lighter than the schedule; the morning plan only knows the schedule, the days after read the
+report). Existing kinds used: `struggle` (every set two reps short at effort 9), `outsideWorkout`, `healthRun`,
+`limitedTime`, `examWeek`. Each day says what the athlete did (`behaviour`).
+
+Found: nothing is made up after a skip (no longer session, no added sets, loads hold); missed reps hold or lower loads,
+never raise them; a declined aerobic session is offered again on the next free day at the same dose (three offers a week
+instead of two — never longer); outside training is counted as leg load and placement moves around it. **A practice
+reported harder than scheduled changes nothing the next day**: the planner reads the count of practices and whether they
+can give conditioning, not yesterday's intensity. In the app the morning check-in (soreness, legs follow-up) carries that
+signal; the simulator has no check-in answers after a hard practice. Listed below.
+
+### Tests
+
+`StrengthDevelopmentTests` (15, harness): in-season maintenance (intent maintain, ≤ 2 sets, no conditioning), beginner
+develops, a hard practice gets no strength, the runner's after-practice main lower lift without conditioning, no main
+leg lift the day after heavy legs, bodyweight-only kit respected, core not padded, a lighter day is reduced with no extra
+resilience work, conditioning not added to unused time, the skier's off-season aerobic target, missing practice details
+stay unknown, maintain vs develop progression, determinism, illness return (no power, not develop), knee pain (no item
+loads the knee). Harness: 561 tests, 3 failures — the three known `LocalizationTests.testTellReadsOtherLanguages`
+assertions (lines 54–56), unchanged and visible. Simulation: 29 scenarios, 0 safety failures; checker self-test 16
+fixtures, all caught.
+
+### Limitations and questions for professional review
+
+1. In-season maintenance: one to two sessions a week, ≤ 2 sets per main lift, load kept. Adult evidence (Rønnestad, n=14
+   professionals); youth set counts have no evidence. Is this enough for a 15–17-year-old across a 12-week season?
+2. The 48 h between heavy lower sessions uses the engine's own "heavy" (fatigue ≥ 4). Goblet variants are below it, so a
+   rower can get lower primaries on four of five days. Should any loaded lower primary count?
+3. After-practice main lifts for runners: is a heavy lower lift after a normal practice appropriate for a beginner 15-year-
+   old, or should it wait for a dedicated day?
+4. MD-2 legs in a congested week (A6): heuristic; see above.
+5. Yesterday's practice intensity: should the planner read it directly, or is the check-in (soreness) the right signal?
+6. A declined session offered again: should a repeatedly declined optional session stop being offered after a while, and
+   ask the athlete instead?
+7. Short sessions where the week's room is used up (golf Friday: 11 minutes, one exercise): worth doing, or should the
+   day become rest?
+8. Off-season aerobic work for youth skiers: no direct studies found; the target is the sport table's own minutes.

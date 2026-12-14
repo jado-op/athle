@@ -427,3 +427,218 @@ What these weeks show (coherence, not counts):
 sprinter speed 4 weeks; no-wearable athlete power 4; skier aerobic and repeated effort 3; tennis power 1; lacrosse
 strength and movement control 1 (the missed-sessions week); conflict scenario speed 1. Everything else that "required
 development" had exposure. These are review questions for the next phases, not instructions to add training.
+
+## Phase 2.3 against Phase 2.2c (2026-12-14)
+
+What changed in the engine: every session has an intent (develop / maintain / reduced / returning) and one purpose; only
+developing sessions grow, and only with work that has a reason (no padding to fill the window); a core day shrinks when
+nothing meaningful is left; the week's main leg lift may come after a normal practice (48 h apart); maintenance holds the
+weight instead of stepping up; conditioning counts a practice only when it can give conditioning, and aerobic and
+repeated-effort minutes are counted apart. Details and evidence: `docs/ENGINE-AUDIT.md` §12,
+`docs/STRENGTH-CONDITIONING-RESEARCH.md`.
+
+Columns (none of them is a score): **ATHLE minutes** = the engine's estimate of all performed ATHLE sessions; **extra
+conditioning** = conditioning minutes ATHLE added; **days with a main lower lift** = performed sessions with a primary
+lower-body lift; **required, no exposure** = weeks × qualities the accounting marked "development required" that got no
+exposure that week; **intents** = how many of the run's sessions had each intent (Phase 2.3 only).
+
+| Athlete | ATHLE minutes | extra conditioning min | days with a main lower lift | lower strength sets | trunk sets | required, no exposure (quality-weeks) | intents (develop / maintain / reduced / returning) | safety fails |
+|---|---|---|---|---|---|---|---|---|
+| 01-basketball-16-inseason | 417 → 312 | 45 → 50 | 6 → 6 | 51 → 23 | 67 → 57 | 0 → 0 | 0 / 12 / 2 / 7 | 0 |
+| 02-golf-17-offseason | 1651 → 1257 | 0 → 0 | 15 → 13 | 182 → 131 | 74 → 79 | 0 → 0 | 30 / 0 / 0 / 6 | 0 |
+| 03-xc-15-beginner | 570 → 551 | 0 → 0 | 0 → 13 | 16 → 26 | 92 → 88 | 0 → 0 | 20 / 0 / 2 / 2 | 0 |
+| 04-beginner-13-home | 756 → 657 | 0 → 0 | 8 → 8 | 71 → 69 | 164 → 105 | 0 → 0 | 22 / 0 / 0 / 2 | 0 |
+| 05-soccer-gk-17 | 1230 → 1075 | 0 → 0 | 8 → 14 | 80 → 75 | 111 → 84 | 0 → 0 | 13 / 14 / 0 / 2 | 0 |
+| 06-volleyball-middle-18-perf | 2937 → 2444 | 0 → 0 | 17 → 25 | 204 → 170 | 587 → 410 | 0 → 0 | 70 / 0 / 0 / 2 | 0 |
+| 07-swimmer-sprinter-16 | 590 → 422 | 0 → 0 | 1 → 20 | 28 → 41 | 78 → 41 | 0 → 0 | 0 / 17 / 3 / 2 | 0 |
+| 08-ice-hockey-d-17-congested | 177 → 154 | 0 → 0 | 0 → 7 | 8 → 14 | 18 → 16 | 0 → 0 | 0 / 6 / 0 / 2 | 0 |
+| 09-track-sprinter-17 | 916 → 652 | 0 → 0 | 7 → 22 | 86 → 82 | 92 → 88 | 4 → 4 | 13 / 14 / 0 / 2 | 0 |
+| 10-wrestler-16-illness | 474 → 361 | 0 → 0 | 0 → 13 | 26 → 26 | 65 → 40 | 0 → 0 | 0 / 10 / 0 / 3 | 0 |
+| 11-baseball-pitcher-17-shoulder | 154 → 121 | 0 → 0 | 0 → 5 | 10 → 10 | 32 → 24 | 0 → 0 | 0 / 5 / 0 / 1 | 0 |
+| 12-football-lineman-17-head | 298 → 220 | 30 → 30 | 2 → 6 | 18 → 16 | 56 → 32 | 0 → 0 | 0 / 8 / 0 / 2 | 0 |
+| 13-tennis-15-limited-time | 828 → 644 | 0 → 0 | 7 → 9 | 82 → 71 | 79 → 62 | 1 → 1 | 10 / 13 / 3 / 2 | 0 |
+| 14-rower-18-outside-runs | 1922 → 1689 | 0 → 0 | 0 → 26 | 77 → 78 | 428 → 336 | 0 → 0 | 46 / 0 / 0 / 2 | 0 |
+| 15-skier-16-offseason | 1949 → 1860 | 272 → 540 | 20 → 15 | 167 → 124 | 83 → 78 | 6 → 3 | 52 / 0 / 0 / 2 | 0 |
+| 16-lacrosse-midfield-16-missed | 903 → 746 | 0 → 0 | 11 → 11 | 80 → 65 | 85 → 60 | 2 → 2 | 10 / 8 / 0 / 4 | 0 |
+| 17-gymnast-14 | 718 → 574 | 0 → 0 | 0 → 13 | 26 → 26 | 59 → 49 | 0 → 0 | 13 / 6 / 0 / 2 | 0 |
+| 18-conflict-tired-before-game | 604 → 482 | 15 → 15 | 4 → 4 | 38 → 32 | 22 → 27 | 1 → 1 | 8 / 0 / 2 / 2 | 0 |
+| 19-multi-sport-change | 613 → 424 | 0 → 0 | 10 → 10 | 72 → 40 | 139 → 76 | 0 → 0 | 0 / 18 / 0 / 2 | 0 |
+| 20-no-wearable-goal-change | 566 → 479 | 79 → 79 | 9 → 9 | 45 → 41 | 118 → 68 | 4 → 4 | 22 / 0 / 0 / 2 | 0 |
+| 21-field-hockey-gk-15-ankle | 912 → 742 | 0 → 0 | 6 → 8 | 58 → 65 | 46 → 39 | 0 → 0 | 12 / 0 / 0 / 6 | 0 |
+| 22-powerlifter-18-24wk | 5061 → 4554 | 440 → 440 | 38 → 38 | 417 → 434 | 625 → 351 | 0 → 0 | 107 / 14 / 0 / 3 | 0 |
+
+Safety: 0 violations in all 22 baselines and all 7 behaviour variants; checker self-test 16 fixtures, every one caught.
+Session counts are the same as 2.2c for every athlete; blocked days changed for two: basketball 32 → 33, skier 0 → 9 (the
+skier now does more conditioning days, so the six-completed-days gate holds the seventh — `SCHED-REST-07`).
+
+Reading the numbers:
+
+- **Less time, same sessions.** ATHLE minutes fell 3–30 % (golf 1651 → 1257, swimmer 590 → 422, powerlifter
+  5061 → 4554). That time was padding: trunk and accessory sets added to fill the window. Trunk sets fell most where the
+  padding was (powerlifter 625 → 351, volleyball 587 → 410, rower 428 → 336).
+- **Main lower lifts where practice used to crowd them out**: XC 0 → 13 days, rower 0 → 26, swimmer 1 → 20, wrestler
+  0 → 13, gymnast 0 → 13, hockey 0 → 7. Each is two low-volume heavy sets after a normal practice, 48 h apart.
+- **Fewer lower sets in season** (basketball 51 → 23, multi-sport 72 → 40): the owner's in-season rule (≤ 2 sets per main
+  lift) now also holds for the extra sets `grow` used to add.
+- **Skier**: conditioning 272 → 540 min; weeks with a required quality and no exposure 6 → 3. The three left are repeated
+  effort in weeks 2, 6 and 10 — honest now that aerobic and repeated-effort minutes are counted apart.
+- **Unused minutes** (the window minus the session) are now recorded and not filled; that is the point, not a loss.
+
+### Representative weeks (Phase 2.3, week 4)
+
+**03-xc-15-beginner**, week 4 (IN_SEASON)
+
+| Day | Sport | Plan | Intent · purpose | Main work (sets) | Conditioning |
+|---|---|---|---|---|---|
+| Mon | practice (normal) | afterPractice 27 min | develop · developStrength | goblet-squat-bodyweight 2, dumbbell-bench-press-isometric 2, lat-pulldown 2 | — |
+| Tue | practice (hard) | rest 0 min | none · none | — | — |
+| Wed | practice (normal) | afterPractice 28 min | develop · developStrength | goblet-squat-band 2, pull-up 2, push-up 2 | — |
+| Thu | practice (hard) | rest 0 min | none · none | — | — |
+| Fri | practice (normal) | — NO_EXTRA_TRAINING | — | — | — |
+| Sat | game | — gameDay | — | — | — |
+| Sun | — | — NO_EXTRA_TRAINING | — | — | — |
+
+**08-ice-hockey-d-17-congested**, week 4 (IN_SEASON)
+
+| Day | Sport | Plan | Intent · purpose | Main work (sets) | Conditioning |
+|---|---|---|---|---|---|
+| Mon | practice (normal) | afterPractice 19 min | maintain · maintainStrength | goblet-squat 2, dumbbell-bench-press 2, chin-up 2 | — |
+| Tue | practice (normal) | — NO_EXTRA_TRAINING | — | — | — |
+| Wed | game | — gameDay | — | — | — |
+| Thu | practice (normal) | — NO_EXTRA_TRAINING | — | — | — |
+| Fri | game | — gameDay | — | — | — |
+| Sat | game | — gameDay | — | — | — |
+| Sun | — | — NO_EXTRA_TRAINING (removed: NO_DAY_OFF_LEFT) | — | — | — |
+
+**07-swimmer-sprinter-16**, week 4 (IN_SEASON)
+
+| Day | Sport | Plan | Intent · purpose | Main work (sets) | Conditioning |
+|---|---|---|---|---|---|
+| Mon | practice (normal) | afterPractice 21 min | maintain · maintainStrength | goblet-squat-unilateral 2, pull-up 2, tempo-push-up 2 | — |
+| Tue | practice (normal) | rest 0 min | none · none | — | — |
+| Wed | practice (normal) | afterPractice 20 min | maintain · maintainStrength | goblet-squat-eccentric 2, push-up 2, lat-pulldown 2 | — |
+| Thu | practice (normal) | rest 0 min | none · none | — | — |
+| Fri | practice (normal) | — NO_EXTRA_TRAINING | — | — | — |
+| Sat | game | — gameDay | — | — | — |
+| Sun | — | — NO_EXTRA_TRAINING | — | — | — |
+
+**14-rower-18-outside-runs**, week 4 (OFF_SEASON)
+
+| Day | Sport | Plan | Intent · purpose | Main work (sets) | Conditioning |
+|---|---|---|---|---|---|
+| Mon | practice (normal) | afterPractice 45 min | develop · developStrength | push-up 2, chin-up 2 | — |
+| Tue | practice (normal) | afterPractice 22 min | develop · developStrength | goblet-squat-eccentric 2, dumbbell-row 2, overhead-press-dumbbell-unilateral 1 | — |
+| Wed | practice (normal) | afterPractice 37 min | develop · developStrength | push-up 2, split-squat 2, pull-up 2 | — |
+| Thu | practice (normal) | afterPractice 42 min | develop · developStrength | goblet-squat-unilateral 2, dumbbell-row-eccentric 2, overhead-press-dumbbell-unilateral 2 | — |
+| Fri | practice (normal) | afterPractice 35 min | develop · developStrength | goblet-squat 2, dumbbell-bench-press-unilateral 2, chin-up 2 | — |
+| Sat | — | gymDevelopment 17 min | develop · movementControl | — | — |
+| Sun | — | — NO_EXTRA_TRAINING | — | — | — |
+
+**15-skier-16-offseason**, week 4 (OFF_SEASON)
+
+| Day | Sport | Plan | Intent · purpose | Main work (sets) | Conditioning |
+|---|---|---|---|---|---|
+| Mon | — | gymDevelopment 39 min | develop · developStrength | push-up 3, dumbbell-row 3, pull-up 2 | aerobic-base 12 min |
+| Tue | — | conditioning 35 min | develop · aerobicDevelopment | — | aerobic-base 32 min |
+| Wed | practice (normal) | rest 0 min | none · none | — | — |
+| Thu | — | gymDevelopment 38 min | develop · developStrength | push-up 3, dumbbell-row 3, band-assisted-pull-up 2, dumbbell-incline-press 2, lat-pulldown 2 | aerobic-power 12 min |
+| Fri | — | conditioning 24 min | develop · aerobicDevelopment | — | aerobic-power 28 min |
+| Sat | — | gymDevelopment 15 min | develop · movementControl | — | — |
+| Sun | — | — NO_EXTRA_TRAINING | — | — | — |
+
+**02-golf-17-offseason**, week 4 (OFF_SEASON)
+
+| Day | Sport | Plan | Intent · purpose | Main work (sets) | Conditioning |
+|---|---|---|---|---|---|
+| Mon | — | gymDevelopment 36 min | develop · developStrength | goblet-squat 3, romanian-deadlift 3, kickstand-rdl 2 | aerobic-base 12 min |
+| Tue | practice (normal) | rest 0 min | none · none | — | — |
+| Wed | — | gymDevelopment 12 min | develop · movementControl | — | — |
+| Thu | practice (normal) | rest 0 min | none · none | — | — |
+| Fri | — | gymDevelopment 11 min | develop · developStrength | bodyweight-squat 3 | — |
+| Sat | practice (light) | rest 0 min | none · none | — | — |
+| Sun | — | — NO_EXTRA_TRAINING | — | — | — |
+
+**01-basketball-16-inseason**, week 4 (IN_SEASON)
+
+| Day | Sport | Plan | Intent · purpose | Main work (sets) | Conditioning |
+|---|---|---|---|---|---|
+| Mon | practice (hard) | afterPractice 12 min | maintain · maintainStrength | lat-pulldown 2, tempo-push-up 2 | — |
+| Tue | practice (normal) | — NO_EXTRA_TRAINING | — | — | — |
+| Wed | game | — gameDay | — | — | — |
+| Thu | practice (light) | — NO_EXTRA_TRAINING | — | — | — |
+| Fri | game | — gameDay | — | — | — |
+| Sat | — | recovery 19 min | none · recoveryMovement | — | recovery 15 min |
+| Sun | — | gymDevelopment 11 min | maintain · maintainStrength | goblet-squat 2, trap-bar-deadlift 2 | — |
+
+**04-beginner-13-home**, week 4 (IN_SEASON)
+
+| Day | Sport | Plan | Intent · purpose | Main work (sets) | Conditioning |
+|---|---|---|---|---|---|
+| Mon | — | gymDevelopment 23 min | develop · developStrength | goblet-squat 3, reverse-lunge 2 | — |
+| Tue | practice (normal) | rest 0 min | none · none | — | — |
+| Wed | — | gymDevelopment 14 min | develop · movementControl | — | — |
+| Thu | practice (normal) | rest 0 min | none · none | — | — |
+| Fri | — | primer 18 min | none · prepare | dumbbell-row-band 2 | — |
+| Sat | game | — gameDay | — | — | — |
+| Sun | — | — NO_EXTRA_TRAINING | — | — | — |
+
+**20-no-wearable-goal-change**, week 4 (PRE_SEASON)
+
+| Day | Sport | Plan | Intent · purpose | Main work (sets) | Conditioning |
+|---|---|---|---|---|---|
+| Mon | practice (normal) | rest 0 min | none · none | — | — |
+| Tue | — | — NO_EXTRA_TRAINING | — | — | — |
+| Wed | practice (normal) | rest 0 min | none · none | — | — |
+| Thu | practice (normal) | rest 0 min | none · none | — | — |
+| Fri | — | gymDevelopment 26 min | develop · developStrength | goblet-squat 3, push-up 3 | — |
+| Sat | — | gymDevelopment 14 min | develop · movementControl | — | — |
+| Sun | — | conditioning 13 min | develop · repeatedEffort | — | repeated-sprint 21 min |
+
+**22-powerlifter-18-24wk**, week 4 (OFF_SEASON)
+
+| Day | Sport | Plan | Intent · purpose | Main work (sets) | Conditioning |
+|---|---|---|---|---|---|
+| Mon | — | gymDevelopment 53 min | develop · developStrength | dumbbell-bench-press-unilateral 4, dumbbell-row 4, chin-up-isometric 3, overhead-press-dumbbell 3, chin-up 3 | aerobic-base 12 min |
+| Tue | — | gymDevelopment 52 min | develop · developStrength | goblet-squat 4, trap-bar-deadlift-unilateral 4, hip-thrust 3, bulgarian-split-squat-eccentric 3, bulgarian-spl | aerobic-base 12 min |
+| Wed | — | gymDevelopment 27 min | develop · developStrength | dumbbell-bench-press-unilateral 4, dumbbell-row 4 | — |
+| Thu | — | gymDevelopment 19 min | develop · movementControl | — | — |
+| Fri | — | gymDevelopment 27 min | develop · developStrength | goblet-squat-unilateral 4, trap-bar-deadlift 4 | — |
+| Sat | — | gymDevelopment 16 min | develop · movementControl | — | — |
+| Sun | — | — NO_EXTRA_TRAINING | — | — | — |
+
+### Behaviour variants (synthetic)
+
+Seven variants of baseline athletes, each changing only how the athlete lives the plan. They test the engine's
+reactions, not real adaptation (every response is a fixed synthetic rule). Loads: the two lifts with most sessions,
+first → highest → last working weight, base ⇒ variant.
+
+| Variant (base) | sessions done | what the athlete did | ATHLE sessions offered | main loads (first → highest → last) | warnings | safety fails |
+|---|---|---|---|---|---|---|
+| variant-basketball-skips (01) | 24 → 18 | skipped one in three (9) | 24 → 27 | Goblet Squat 40→45→45; Trap-Bar Deadlift 40→45→45 ⇒ Lat Pulldown 20→22.5→22.5; Single-side Standing Dumbbell Overhead Press 20→20→20 | SIM-BAL-PULL 1 ⇒ SIM-BAL-LOWER-GAP 2 | 0 |
+| variant-xc-partial (03) | 24 → 24 | stopped after 60 % of the exercises (16) | 24 → 24 | Standing Dumbbell Overhead Press (slow eccentric) 10→10→10; Seated Cable Row 10→10→10 ⇒ Standing Dumbbell Overhead Press (slow eccentric) 10→10→10; Seated Cable Row 10→10→10 | SIM-BAL-LOWER-GAP 1, SIM-BAL-NO-POWER 1 ⇒ SIM-BAL-LOWER-GAP 1, SIM-BAL-NO-POWER 1 | 0 |
+| variant-rower-missed-reps (14) | 48 → 48 | every set 2 reps short at effort 9 (30) | 48 → 48 | Goblet Squat (slow eccentric) 60→100→100; Single-side Standing Dumbbell Overhead Press 30→40→40 ⇒ Goblet Squat (slow eccentric) 60→80→70; Single-side Standing Dumbbell Overhead Press 30→32.5→27.5 | SIM-BAL-NO-POWER 1 ⇒ SIM-BAL-NO-POWER 1 | 0 |
+| variant-skier-declines-optional (15) | 54 → 36 | declined every session off the planned gym days (36) | 54 → 72 | Single-Arm Dumbbell Row 20→22.5→22.5; Goblet Squat 40→80→80 ⇒ Goblet Squat 40→80→80; Single-Arm Dumbbell Row 20→27.5→27.5 | SIM-FEAS-ESTIMATE-LOW 32 ⇒ SIM-FEAS-ESTIMATE-LOW 32 | 0 |
+| variant-volleyball-outside (06) | 72 → 72 | 11 outside leg sessions + 11 outside runs, all logged | 72 → 72 | Seated Cable Row 30→45→42.5; Single-side Dumbbell Bench Press 30→47.5→47.5 ⇒ Single-side Dumbbell Bench Press 30→45→35; Trap-Bar Deadlift 60→85→85 | SIM-FEAS-ESTIMATE-LOW 22, SIM-FEAS-LONGER-THAN-SAID 5 ⇒ SIM-FEAS-ESTIMATE-LOW 3, SIM-FEAS-LONGER-THAN-SAID 1 | 0 |
+| variant-gk-practice-differs (05) | 36 → 36 | 8 Tuesdays reported hard, 8 Thursdays reported light | 36 → 36 | Single-side Dumbbell Bench Press 30→42.5→37.5; Seated Cable Row 30→32.5→32.5 ⇒ Single-side Dumbbell Bench Press 30→42.5→37.5; Seated Cable Row 30→32.5→32.5 | SIM-FEAS-ESTIMATE-LOW 15, SIM-FEAS-LONGER-THAN-SAID 1 ⇒ SIM-FEAS-ESTIMATE-LOW 15, SIM-FEAS-LONGER-THAN-SAID 1 | 0 |
+| variant-tennis-prolonged (13) | 28 → 28 | 20 min a day for 6 weeks, then 2 exam weeks | 28 → 28 | Seated Cable Row 20→35→35; Trap-Bar Deadlift 40→60→60 ⇒ Seated Cable Row 20→30→30; Dumbbell Bench Press 20→25→25 | SIM-FEAS-ESTIMATE-LOW 2 ⇒ SIM-BAL-PULL 1, SIM-BAL-NO-POWER 1 | 0 |
+
+- **Skipping** (basketball, one in three): nothing is made up; the next session is not longer or heavier; after a gap the
+  first-sessions-back rule eases the return (returning 7 → 9 sessions).
+- **Partial sessions** (XC, 60 % of the exercises): progression reads only what was done. The main lifts come first, so
+  they are rarely the part that is dropped.
+- **Missed reps** (rower, 5 weeks): loads hold or come down (goblet squat, slow eccentric: 100 kg peak in the base, 80
+  then 70 here), never climb on a missed target.
+- **Declining optional sessions** (skier): the planned gym days and their loads are unchanged. A declined aerobic session
+  is offered again on the next free day at the same 32 minutes — three offers a week instead of two, never longer.
+  Aerobic stays "development required, no exposure" in the accounting, which is the truth. Open question: stop offering
+  after repeated declines and ask instead?
+- **Outside training** (volleyball): the logged leg sessions and runs move legs elsewhere (`HARD_LEG_CARDIO`) and fill the
+  week's sets sooner; ATHLE does not add on top.
+- **Practice differs from the schedule** (goalkeeper): no change at all. The planner doesn't read yesterday's practice
+  intensity; in the app the morning check-in (soreness) carries it, which the simulator doesn't model. Open question.
+- **Prolonged constraints** (tennis, 20 min for six weeks, then two exam weeks): the engine's estimate stays at 15–21 min
+  (the simulator's independent estimate reaches 25 — the estimate gap is a known feasibility warning); the exam weeks keep
+  two short sessions; nothing is crammed in after the constraint ends (weeks 8–9: two sessions of 13–19 min). The travel
+  week inherited from the base scenario still has six short travel sessions.
+
+Harness: 561 tests, 3 failures — the three known `LocalizationTests.testTellReadsOtherLanguages` assertions, unchanged.
