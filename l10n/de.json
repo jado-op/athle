@@ -7689,5 +7689,14 @@
  "This week's sets for that area are already done": "Die Sätze dieser Woche für diese Region sind schon gemacht",
  "Too hard for the area easing back after pain": "Zu hart für die Stelle, die nach Schmerzen wieder einsteigt",
  "Trains something different from this exercise": "Trainiert etwas anderes als diese Übung",
- "Your legs need the rest today": "Deine Beine brauchen heute die Pause"
+ "Your legs need the rest today": "Deine Beine brauchen heute die Pause",
+ "%@ min moving between exercises": "%@ Min. Wechsel zwischen den Übungen",
+ "%@ min of conditioning": "%@ Min. Kondition",
+ "%@ min of rest between sets": "%@ Min. Pause zwischen den Sätzen",
+ "%@ min warming up": "%@ Min. Aufwärmen",
+ "First, one lighter warm-up set.": "Zuerst ein leichterer Aufwärmsatz.",
+ "First, two lighter warm-up sets, the second close to your working weight.": "Zuerst zwei leichtere Aufwärmsätze, der zweite nah an deinem Arbeitsgewicht.",
+ "Lighter day: same weight as last time, no step up.": "Leichterer Tag: dasselbe Gewicht wie letztes Mal, keine Steigerung.",
+ "Where the time goes: %@.": "Wohin die Zeit geht: %@.",
+ "about %@ min of work": "etwa %@ Min. Arbeit"
 }

@@ -86,6 +86,8 @@ public struct GeneratedSession: Sendable, Equatable {
     /// in words ("Why this plan?"). Nil for sessions from older builders.
     public var decision: SessionDecision? = nil
     public var explanation: PlanExplanation? = nil
+    /// Where the session's time goes (phase 2.5, `SessionDuration`). Nil for sessions from older builders.
+    public var duration: SessionDuration? = nil
 }
 
 public struct GeneratedPlannedItem: Sendable, Equatable {
@@ -108,6 +110,9 @@ public struct GeneratedPlannedItem: Sendable, Equatable {
     /// prescribed item (`.athleteSwap`, keeps that item's purpose and dose) or the athlete adding
     /// independent work (`.athleteAdded`, never treated as the prescription).
     public var origin: ItemOrigin? = nil
+    /// Lighter warm-up sets before the first working set of a loaded main lift (phase 2.5): not logged,
+    /// counted in the session's time (`SessionDuration`).
+    public var rampSets: Int? = nil
 }
 
 public enum PlanGenerator {

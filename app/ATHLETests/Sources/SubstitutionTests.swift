@@ -227,4 +227,43 @@ final class SubstitutionTests: XCTestCase {
         XCTAssertFalse(decision.reasons.contains(.deloadWeek) && decision.reasons.contains(.taper),
                        "a taper is already lighter; the deload is not added on top")
     }
+
+    // MARK: Duration (phase 2.5): one transparent model, available time is a ceiling
+
+    func testTheSessionCarriesItsTimeBreakdownAndFitsTheTime() {
+        for minutes in [20, 30, 45, 60] {
+            var d = day()
+            d.context.minutes = minutes
+            let decision = SessionPlanner.decide(d)
+            let session = SessionBuilder.build(decision, day: d, kit: kit())
+            guard let duration = session.duration else { return XCTFail("no breakdown") }
+            XCTAssertEqual(duration.totalMinutes, session.estimatedMinutes)
+            XCTAssertLessThanOrEqual(duration.totalMinutes, max(decision.durationTarget, 5), "\(minutes) min told")
+            XCTAssertGreaterThan(duration.workSeconds, 0)
+        }
+    }
+
+    func testRampUpSetsAreCountedBeforeLoadedMainLiftsOnly() {
+        let squat = GeneratedPlannedItem(itemSlug: "barbell-back-squat", order: 0, dose: Dose(kind: "reps", sets: 3, reps: 5), restSec: 150,
+                                         rationale: "", quality: "max-strength")
+        var main = squat; main.block = .primaryStrength
+        var plank = GeneratedPlannedItem(itemSlug: "plank", order: 1, dose: Dose(kind: "time", sets: 2, seconds: 30), restSec: 40,
+                                         rationale: "", quality: "stability")
+        plank.block = .accessory
+        let d = SessionDuration.of([main, plank], loaded: { $0 == "barbell-back-squat" }, conditioningMinutes: nil)
+        XCTAssertEqual(d.rampSets, 2)
+        XCTAssertEqual(d.restSeconds, 2 * 150 + 40)
+        XCTAssertEqual(d.workSeconds, 3 * 5 * 4 + 2 * 30)
+        XCTAssertEqual(SessionDuration.of([plank], loaded: { _ in true }, conditioningMinutes: nil).rampSets, 0)
+    }
+
+    func testFoundationAthletesRestShorterThanTrainedAdults() {
+        let young = SessionBuilder.build(SessionPlanner.decide(day(age: 13)), day: day(age: 13), kit: kit())
+        let adult = SessionBuilder.build(SessionPlanner.decide(day(age: 19, experience: .experienced)), day: day(age: 19, experience: .experienced), kit: kit())
+        let youngMain = young.items.filter { $0.block == .primaryStrength }.map(\.restSec)
+        let adultMain = adult.items.filter { $0.block == .primaryStrength }.map(\.restSec)
+        XCTAssertFalse(youngMain.isEmpty); XCTAssertFalse(adultMain.isEmpty)
+        XCTAssertLessThanOrEqual(youngMain.max() ?? 0, 90)
+        XCTAssertGreaterThanOrEqual(adultMain.min() ?? 0, 150)
+    }
 }

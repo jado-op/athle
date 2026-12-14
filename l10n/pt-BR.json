@@ -7680,5 +7680,14 @@
  "This week's sets for that area are already done": "As séries desta semana para essa região já foram feitas",
  "Too hard for the area easing back after pain": "Duro demais para a região que volta após a dor",
  "Trains something different from this exercise": "Treina algo diferente deste exercício",
- "Your legs need the rest today": "Suas pernas precisam de descanso hoje"
+ "Your legs need the rest today": "Suas pernas precisam de descanso hoje",
+ "%@ min moving between exercises": "%@ min trocando de exercício",
+ "%@ min of conditioning": "%@ min de condicionamento",
+ "%@ min of rest between sets": "%@ min de descanso entre as séries",
+ "%@ min warming up": "%@ min de aquecimento",
+ "First, one lighter warm-up set.": "Primeiro, uma série de aquecimento mais leve.",
+ "First, two lighter warm-up sets, the second close to your working weight.": "Primeiro, duas séries de aquecimento mais leves, a segunda perto do seu peso de trabalho.",
+ "Lighter day: same weight as last time, no step up.": "Dia mais leve: o mesmo peso da última vez, sem aumentar.",
+ "Where the time goes: %@.": "Para onde vai o tempo: %@.",
+ "about %@ min of work": "cerca de %@ min de trabalho"
 }

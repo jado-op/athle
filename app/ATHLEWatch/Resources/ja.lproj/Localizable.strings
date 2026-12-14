@@ -187,13 +187,17 @@
 "%@ min continuous — %@" = "%@分間連続 — %@";
 "%@ min each" = "各%@分";
 "%@ min lesson" = "%@分のレッスン";
+"%@ min moving between exercises" = "種目間の移動 %@ 分";
 "%@ min of %@%@, counted as today's training." = "%@分の%@%@。今日のトレーニングとして数えます。";
 "%@ min of %@, counted as your %@, not as an extra workout." = "%@分の%@。追加のワークアウトではなく、%@として数えます。";
 "%@ min of calm" = "%@分の静けさ";
+"%@ min of conditioning" = "コンディショニング %@ 分";
+"%@ min of rest between sets" = "セット間の休憩 %@ 分";
 "%@ min planned" = "予定%@分";
 "%@ min read" = "読了%@分";
 "%@ min read · %@" = "読了%@分 · %@";
 "%@ min today" = "今日%@分";
+"%@ min warming up" = "ウォームアップ %@ 分";
 "%@ min · " = "%@分 · ";
 "%@ min · %@" = "%@分 · %@";
 "%@ min · %@ exercises" = "%@分 · %@種目";
@@ -2117,7 +2121,9 @@
 "First side." = "最初の側。";
 "First time" = "初めて";
 "First touch" = "ファーストタッチ";
+"First, one lighter warm-up set." = "まず軽めのウォームアップセットを1つ。";
 "First, recover" = "まず回復を";
+"First, two lighter warm-up sets, the second close to your working weight." = "まず軽めのウォームアップセットを2つ。2つ目は作業重量に近づけて。";
 "Fitbit" = "Fitbit";
 "Fitbit or Pixel Watch" = "FitbitまたはPixel Watch";
 "Fitbit via Google Health" = "Google Health経由のFitbit";
@@ -3122,6 +3128,7 @@
 "Lightens the session" = "セッションを軽くする";
 "Lighter" = "より軽く";
 "Lighter after a big week" = "大きな週のあとは軽く";
+"Lighter day: same weight as last time, no step up." = "軽めの日：前回と同じ重さで、上げません。";
 "Lighter or adjusted" = "軽く、または調整";
 "Lighter today" = "今日は軽く";
 "Lighter training and telling your coach" = "トレーニングを軽くして、コーチに伝える";
@@ -6522,6 +6529,7 @@
 "Where does it hurt?" = "どこが痛みますか？";
 "Where is most creatine research done?" = "クレアチンの研究は、主にどこで行われていますか？";
 "Where the symptoms are" = "症状のある場所";
+"Where the time goes: %@." = "時間の内訳：%@。";
 "Where to get them" = "どこで手に入るか";
 "Where your attention goes, your body follows" = "注意が向く先に、体がついていく";
 "Whether short nights change your practices" = "睡眠が短いと練習が変わるのか";
@@ -7173,6 +7181,7 @@
 "a pull-up bar" = "懸垂バー";
 "a week" = "1週間";
 "a week without heavy legs is when strength starts to fade in season" = "シーズン中は、重い脚のトレーニングなしで1週間が過ぎると、筋力が落ち始めます";
+"about %@ min of work" = "トレーニング 約 %@ 分";
 "about %@ times a week" = "週に約%@回";
 "about a step" = "約1ステップ";
 "about once a week" = "週に約1回";

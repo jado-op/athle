@@ -7680,5 +7680,14 @@
  "This week's sets for that area are already done": "今週のこの部位のセットはもう終わっています",
  "Too hard for the area easing back after pain": "痛みから戻っている部位には負荷が高すぎます",
  "Trains something different from this exercise": "この種目とは別のものを鍛えます",
- "Your legs need the rest today": "今日は脚を休ませましょう"
+ "Your legs need the rest today": "今日は脚を休ませましょう",
+ "%@ min moving between exercises": "種目間の移動 %@ 分",
+ "%@ min of conditioning": "コンディショニング %@ 分",
+ "%@ min of rest between sets": "セット間の休憩 %@ 分",
+ "%@ min warming up": "ウォームアップ %@ 分",
+ "First, one lighter warm-up set.": "まず軽めのウォームアップセットを1つ。",
+ "First, two lighter warm-up sets, the second close to your working weight.": "まず軽めのウォームアップセットを2つ。2つ目は作業重量に近づけて。",
+ "Lighter day: same weight as last time, no step up.": "軽めの日：前回と同じ重さで、上げません。",
+ "Where the time goes: %@.": "時間の内訳：%@。",
+ "about %@ min of work": "トレーニング 約 %@ 分"
 }

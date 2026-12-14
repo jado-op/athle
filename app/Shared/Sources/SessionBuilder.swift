@@ -87,22 +87,8 @@ public enum SessionBuilder {
         return state.session()
     }
 
-    /// Seconds one planned item takes, sets, rest and setup included.
-    public static func seconds(_ item: GeneratedPlannedItem) -> Int {
-        let dose = item.dose
-        let sides = dose.perSide == true ? 2 : 1
-        let work: Int
-        switch dose.kind {
-        case "reps": work = (dose.reps ?? 8) * (item.block == .primaryStrength || item.block == .secondaryStrength ? 4 : 3) * sides
-        case "time": work = (dose.seconds ?? 30) * sides
-        case "distance": work = Int((dose.metres ?? 20) / 4) + 15
-        case plyometricDoseKind: work = (dose.contacts ?? 5) * 2 * sides
-        default: work = 30
-        }
-        let setup = item.block == .prep || item.block == .mobility || item.block == .cooldown ? 10
-            : item.block == .primaryStrength || item.block == .secondaryStrength ? 75 : 45
-        return dose.sets * work + max(0, dose.sets - 1) * item.restSec + setup
-    }
+    /// Seconds one planned item takes, sets, rest and setup included (`SessionDuration`, no ramp-up).
+    public static func seconds(_ item: GeneratedPlannedItem) -> Int { SessionDuration.seconds(item) }
 
     /// How well an item fits this athlete's day (shared by the builder and the swap picker).
     public static func relevance(_ item: CatalogueItem, weights: [String: Double], day: TrainingDay, kit: AthleteKit) -> Double {
@@ -787,7 +773,9 @@ private struct BuildState {
         let youth = day.age < 18
         var dose = item.defaultDose
         let inSeason = day.phase == .inSeason || day.phase == .postSeason
-        let easier = day.readiness == .belowNormal || day.illnessReturnDay != nil
+        // A session the engine reduced (a taper, the twin easing, the athlete's own lighter ask: intent `.reduced`)
+        // asks for the easier effort too, so the intent reaches the prescription, not only the set count.
+        let easier = day.readiness == .belowNormal || day.illnessReturnDay != nil || decision.intent == .reduced
         let profile = item.planProfile
         let quality = profile.trains
         var rest = 60
@@ -839,8 +827,12 @@ private struct BuildState {
             switch day.experience {
             case .beginner: dose.sets = 3; dose.reps = 10; rest = 90
             case .intermediate: dose.sets = 3; dose.reps = 8; rest = 120
-            case .experienced: dose.sets = youth ? 3 : 4; dose.reps = youth ? 6 : 5; rest = 150
+            case .experienced: dose.sets = youth ? 3 : 4; dose.reps = youth ? 6 : 5; rest = youth ? 150 : 180
             }
+            // Rest by who is lifting (docs/SESSION-CONSTRUCTION-RESEARCH.md §2): trained adults keep more than two
+            // minutes on heavy sets (R2, R5); 60–120 s is enough at lighter loads and for the untrained (R2); young
+            // teens recover between moderate sets faster than adults (R6). The exact seconds are ours.
+            if stage == .foundation { rest = min(rest, 90) }
             if decision.sessionType == .afterPractice || decision.sessionType == .primer || decision.sessionType == .travel { dose.sets = 2; rest = min(rest, 90) }
             if inSeason || easier { dose.sets = max(2, dose.sets - 1) }
             // In season: fewer sets, but the reps stay heavy (Rønnestad 2011).
@@ -862,7 +854,7 @@ private struct BuildState {
         case .secondaryStrength:
             dose.sets = day.experience == .beginner || inSeason || easier || decision.sessionType == .afterPractice ? 2 : 3
             if dose.kind == "reps" { dose.reps = day.experience == .experienced ? 8 : 10 }
-            rest = 90
+            rest = stage == .foundation ? 75 : 90
             effort = strengthEffort(primary: false, easier: easier)
             if item.planProfile.isLower, decision.reasons.contains(.legsShortBeforeGame) {
                 dose.sets = min(dose.sets, 2)
@@ -960,6 +952,9 @@ private struct BuildState {
         // Trunk work never outweighs the main work (phase 2.4): a trunk exercise gets no more sets than the
         // session's main lift, except on a core focus.
         let mainSets = sorted.filter { $0.block == .primaryStrength }.map { dose($0.item, block: $0.block).0.sets }.max()
+        // Ramp-up before a loaded main lift (docs/SESSION-CONSTRUCTION-RESEARCH.md §3: one or two lighter specific
+        // sets, the last near the working weight). The time model counts the same sets (`SessionDuration`).
+        let firstLoaded = sorted.firstIndex { $0.block == .primaryStrength && SessionDuration.isLoaded($0.item) }
         return sorted.enumerated().map { index, pick in
             var (dose, rest, effort) = dose(pick.item, block: pick.block)
             if let mainSets, decision.gymFocus != .core, pick.item.planProfile.role == "trunk", dose.sets > mainSets {
@@ -973,16 +968,20 @@ private struct BuildState {
             var item = GeneratedPlannedItem(itemSlug: pick.item.slug, order: index, dose: dose, restSec: rest, rationale: pick.why, quality: pick.quality)
             item.block = pick.block
             item.effort = effort
+            if pick.block == .primaryStrength, dose.kind == "reps", SessionDuration.isLoaded(pick.item) {
+                item.rampSets = index == firstLoaded ? 2 : 1
+            }
             return item
         }
     }
 
-    func minutes(_ items: [GeneratedPlannedItem]) -> Int {
-        let seconds = items.reduce(0) { total, item in
-            item.block == .conditioning ? total + (conditioning?.minutes ?? 10) * 60 : total + SessionBuilder.seconds(item)
-        }
-        return Int((Double(seconds) / 60).rounded())
+    /// The session's time, the one model (`SessionDuration`): work, rest, ramp-up sets, transitions, conditioning.
+    func duration(_ items: [GeneratedPlannedItem]) -> SessionDuration {
+        SessionDuration.of(items, loaded: { slug in kit.catalogue.item(slug).map(SessionDuration.isLoaded) ?? false },
+                           conditioningMinutes: conditioning?.minutes)
     }
+
+    func minutes(_ items: [GeneratedPlannedItem]) -> Int { duration(items).totalMinutes }
 
     /// Trims to the target (drop the least important first), or — when
     /// there's lots of room — adds an accessory.
@@ -998,7 +997,9 @@ private struct BuildState {
         let target = decision.durationTarget
         var guardCount = 0
         var trimmedHard = false
-        while minutes(planned()) > target + 4, guardCount < 16 {
+        // The time there is, is a ceiling (phase 2.5): a session that runs over loses its least important work
+        // until it fits; it never runs a few minutes over because they're "close enough".
+        while minutes(planned()) > target, guardCount < 24 {
             guardCount += 1
             if let i = picks.lastIndex(where: { $0.block == .cooldown }), picks.filter({ $0.block == .cooldown }).count > 1 { picks.remove(at: i); continue }
             // A core session is its trunk work: a long sport drill (a steady erg) goes before the session's own purpose does.
@@ -1113,6 +1114,7 @@ private struct BuildState {
         }
         var session = GeneratedSession(date: day.date, title: title, focusQualities: decision.primaryTargets.map(\.rawValue),
                                        estimatedMinutes: decision.sessionType == .rest ? 0 : max(5, minutes(items)), items: items)
+        session.duration = decision.sessionType == .rest ? nil : duration(items)
         // What the builder itself decided joins the decision's reasons.
         var built = decision
         // Only what survived the time fit.

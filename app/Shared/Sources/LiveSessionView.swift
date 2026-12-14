@@ -606,6 +606,13 @@ public struct LiveSessionView: View {
                 }
                 VStack(alignment: .leading, spacing: Space.xxs) {
                     valuesButton(current, size: 30)
+                    if let ramp = current.rampSets, ramp > 0, setsLogged[index, default: 0] == 0 {
+                        Text(ramp == 1 ? "First, one lighter warm-up set." : "First, two lighter warm-up sets, the second close to your working weight.")
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.8)
+                    }
                     if let effort = current.effort {
                         Text(effort)
                             .font(.subheadline)
@@ -1304,7 +1311,8 @@ public struct LiveSessionView: View {
                                                shortSleep: shortSleep,
                                                maintain: planned?.decision?.intent == .maintain,
                                                learning: TrainingExperience.current == .beginner,
-                                               firstAfterDeload: reference.firstAfterDeload && !deload) {
+                                               firstAfterDeload: reference.firstAfterDeload && !deload,
+                                               reduced: planned?.decision?.intent == .reduced) {
             if let value = target.reps { reps = value }
             if let value = target.weightKg { weightKg = value }
             if let value = target.seconds { seconds = value }

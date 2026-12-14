@@ -187,13 +187,17 @@
 "%@ min continuous — %@" = "%@ min contínuos — %@";
 "%@ min each" = "%@ min cada";
 "%@ min lesson" = "lição de %@ min";
+"%@ min moving between exercises" = "%@ min trocando de exercício";
 "%@ min of %@%@, counted as today's training." = "%@ min de %@%@, contados como o treino de hoje.";
 "%@ min of %@, counted as your %@, not as an extra workout." = "%@ min de %@, contados como seu %@, não como um treino extra.";
 "%@ min of calm" = "%@ min de calma";
+"%@ min of conditioning" = "%@ min de condicionamento";
+"%@ min of rest between sets" = "%@ min de descanso entre as séries";
 "%@ min planned" = "%@ min planejados";
 "%@ min read" = "%@ min de leitura";
 "%@ min read · %@" = "%@ min de leitura · %@";
 "%@ min today" = "%@ min hoje";
+"%@ min warming up" = "%@ min de aquecimento";
 "%@ min · " = "%@ min · ";
 "%@ min · %@" = "%@ min · %@";
 "%@ min · %@ exercises" = "%@ min · %@ exercícios";
@@ -2117,7 +2121,9 @@
 "First side." = "Primeiro lado.";
 "First time" = "Primeira vez";
 "First touch" = "Primeiro toque";
+"First, one lighter warm-up set." = "Primeiro, uma série de aquecimento mais leve.";
 "First, recover" = "Primeiro, recupere";
+"First, two lighter warm-up sets, the second close to your working weight." = "Primeiro, duas séries de aquecimento mais leves, a segunda perto do seu peso de trabalho.";
 "Fitbit" = "Fitbit";
 "Fitbit or Pixel Watch" = "Fitbit ou Pixel Watch";
 "Fitbit via Google Health" = "Fitbit pelo Google Health";
@@ -3122,6 +3128,7 @@
 "Lightens the session" = "Deixa a sessão mais leve";
 "Lighter" = "Mais leve";
 "Lighter after a big week" = "Mais leve depois de uma semana grande";
+"Lighter day: same weight as last time, no step up." = "Dia mais leve: o mesmo peso da última vez, sem aumentar.";
 "Lighter or adjusted" = "Mais leve ou ajustado";
 "Lighter today" = "Mais leve hoje";
 "Lighter training and telling your coach" = "Treino mais leve e avisar o treinador";
@@ -6522,6 +6529,7 @@
 "Where does it hurt?" = "Onde dói?";
 "Where is most creatine research done?" = "Onde se faz a maior parte da pesquisa sobre creatina?";
 "Where the symptoms are" = "Onde estão os sintomas";
+"Where the time goes: %@." = "Para onde vai o tempo: %@.";
 "Where to get them" = "Onde obtê-los";
 "Where your attention goes, your body follows" = "Para onde vai sua atenção, o corpo vai atrás";
 "Whether short nights change your practices" = "Se noites curtas mudam seus treinos";
@@ -7173,6 +7181,7 @@
 "a pull-up bar" = "uma barra fixa";
 "a week" = "uma semana";
 "a week without heavy legs is when strength starts to fade in season" = "uma semana sem pernas pesadas é quando a força começa a diminuir na temporada";
+"about %@ min of work" = "cerca de %@ min de trabalho";
 "about %@ times a week" = "cerca de %@ vezes por semana";
 "about a step" = "cerca de um degrau";
 "about once a week" = "cerca de uma vez por semana";

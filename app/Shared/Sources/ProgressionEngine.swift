@@ -37,7 +37,7 @@ public enum ProgressionEngine {
     public static func next(
         last sets: [LoggedSet], dose: Dose, sessionRPE: Int?, isYouth: Bool, stepKg: Double, deload: Bool = false,
         previous: [LoggedSet]? = nil, previousRPE: Int? = nil, painInArea: Bool = false, shortSleep: Bool = false,
-        maintain: Bool = false, learning: Bool = false, firstAfterDeload: Bool = false
+        maintain: Bool = false, learning: Bool = false, firstAfterDeload: Bool = false, reduced: Bool = false
     ) -> ProgressionTarget? {
         guard !sets.isEmpty else { return nil }
         func steady(_ sets: [LoggedSet], _ rpe: Int?) -> Bool {
@@ -71,7 +71,8 @@ public enum ProgressionEngine {
         // reps stay clean — no routine step up, no extra reps or seconds. A weight that is clearly
         // light still steps up: maintenance keeps the intensity (Rønnestad 2011, Bosquet 2007).
         // The first session after a lighter week goes back to the last normal week's weight: no step up yet.
-        let mayBuild = mayStep && !maintain && !firstAfterDeload
+        // A reduced session (phase 2.5: taper, the twin easing, a lighter ask) never steps up either.
+        let mayBuild = mayStep && !maintain && !firstAfterDeload && !reduced
         let keeping = "Keeping strength this phase: same weight, clean reps."
         // Why it doesn't step up: pain first, then not enough steady sessions.
         func holding(_ reps: Int?, _ kg: Double?, _ secs: Int?, _ same: String) -> ProgressionTarget {
@@ -102,6 +103,10 @@ public enum ProgressionEngine {
                 if twoSteady && mayBuild {
                     return ProgressionTarget(reps: target, weightKg: weight + stepKg, seconds: nil,
                                              note: "Two steady sessions in a row: one step heavier.", state: .progress)
+                }
+                if reduced, mayStep {
+                    return ProgressionTarget(reps: target, weightKg: weight, seconds: nil,
+                                             note: "Lighter day: same weight as last time, no step up.", state: .hold)
                 }
                 if firstAfterDeload, mayStep {
                     return ProgressionTarget(reps: target, weightKg: weight, seconds: nil,

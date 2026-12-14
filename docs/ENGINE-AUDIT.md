@@ -624,7 +624,7 @@ shrinks (rower day 12: 19 → 16 sets). No safety violation.
 
 Before: an after-practice session could carry three trunk exercises (the trunk pick, the sport's lower-back staple, and
 "a second trunk exercise" added by `grow()` when the session came out short), each at 3 sets while the main lifts had 2.
-The 18-year-old rower did 327 trunk sets of 939 in twelve weeks (35 %).
+The 18-year-old rower did 327 trunk sets of 939 in eight weeks (35 %; the rower and its variant run 56 days).
 
 Change: at most two trunk exercises a session (`pick`), and a trunk exercise never gets more sets than the session's main
 lift (`planned()`); a core focus is exempt (the focus is the point). A session that comes out short stays short.

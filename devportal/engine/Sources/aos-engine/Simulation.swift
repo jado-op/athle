@@ -133,6 +133,8 @@ struct SimDayOut: Codable {
     var title: String?
     var minutesEngine: Int?
     var minutesRealistic: Int?
+    /// The engine's own time breakdown (`SessionDuration`, phase 2.5); `minutesRealistic` stays the independent check.
+    var duration: SessionDuration? = nil
     var durationTarget: Int?
     var reasons: [String]
     var avoid: [String]
@@ -865,6 +867,7 @@ final class Simulator {
         dayOut.title = session.title
         dayOut.minutesEngine = session.estimatedMinutes
         dayOut.minutesRealistic = realisticMinutes(session.items, conditioningMinutes: decision.conditioningMinutes)
+        dayOut.duration = session.duration
 
         // The athlete does it — or misses it.
         // Synthetic behaviour variants (Phase 2.3): never real athlete data, only ways a plan meets real life.
@@ -916,7 +919,8 @@ final class Simulator {
                     stepKg: p.isLower ? 5 : 2.5, deload: deload, previous: reference.previous, previousRPE: reference.previousRPE,
                     painInArea: !day.painAreas.isEmpty, shortSleep: nightHours(d) < 6.5,
                     maintain: (session.decision ?? decision).intent == .maintain, learning: day.experience == .beginner,
-                    firstAfterDeload: reference.firstAfterDeload && !deload) {
+                    firstAfterDeload: reference.firstAfterDeload && !deload,
+                    reduced: (session.decision ?? decision).intent == .reduced) {
                     if let w = target.weightKg { state.weight = w }
                     progressionNotes.append("\(info.name): \(target.state.rawValue) — \(target.note)")
                 }
@@ -958,6 +962,7 @@ final class Simulator {
         out.append(dayOut)
     }
 
+    /// Independent of `SessionDuration.isLoaded` on purpose (the oracle doesn't reuse the engine's rule).
     private func isLoaded(_ item: CatalogueItem) -> Bool {
         !Set(item.equipment).isDisjoint(with: ["barbell", "dumbbell", "kettlebell", "trap-bar", "cable-machine", "lat-pulldown", "landmine", "weight-plate"])
     }

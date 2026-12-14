@@ -140,7 +140,8 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         }
         add("Why this kind of session?", sessionTypeReason(decision, r))
         // 3. Why this duration?
-        add("Why this long?", durationReason(decision, day, r))
+        add("Why this long?", durationReason(decision, day, r)
+            + (timeBreakdown(items, catalogue: catalogue, conditioning: conditioning).map { " " + $0 } ?? ""))
         // 4. Why these qualities?
         if !decision.primaryTargets.isEmpty {
             var answer = tr("Main focus: \(targets).")
@@ -320,6 +321,19 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         if r.contains(.limitedTime) { why.append("you have limited time") }
         if r.contains(.availableTimeToday) { why.append("that's the time you said you have today") }
         return tr("About \(d.durationTarget) minutes: ") + (why.isEmpty ? "the right amount for today" : why.joined(separator: "; ")) + "."
+    }
+
+    /// Where the time goes (phase 2.5, `SessionDuration`): the same numbers the builder fitted the session to.
+    static func timeBreakdown(_ items: [GeneratedPlannedItem], catalogue: Catalogue, conditioning: ConditioningPrescription?) -> String? {
+        guard !items.isEmpty else { return nil }
+        let d = SessionDuration.of(items, loaded: { slug in catalogue.item(slug).map(SessionDuration.isLoaded) ?? false },
+                                   conditioningMinutes: conditioning?.minutes)
+        func m(_ seconds: Int) -> Int { Int((Double(seconds) / 60).rounded()) }
+        var parts = [tr("about \(m(d.workSeconds)) min of work"), tr("\(m(d.restSeconds)) min of rest between sets")]
+        if d.prepSeconds + d.rampSeconds >= 60 { parts.append(tr("\(m(d.prepSeconds + d.rampSeconds)) min warming up")) }
+        if d.conditioningSeconds > 0 { parts.append(tr("\(m(d.conditioningSeconds)) min of conditioning")) }
+        parts.append(tr("\(m(d.transitionSeconds)) min moving between exercises"))
+        return tr("Where the time goes: \(list(parts)).")
     }
 
     static func progression(_ d: SessionDecision, _ day: TrainingDay) -> String? {
