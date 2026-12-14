@@ -1,0 +1,45 @@
+{
+  "title": "Football linebacker, 16, head pain then a cold",
+  "focus": "Head pain pauses everything, then illness and the return after it.",
+  "athlete": {
+    "id": "sim27-108",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "football",
+    "position": "linebacker",
+    "age": 16,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120,
+    "gameDays": [
+      5
+    ]
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 15,
+      "area": "head",
+      "level": "little",
+      "resolved": 20
+    },
+    {
+      "kind": "illness",
+      "day": 28,
+      "until": 31
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

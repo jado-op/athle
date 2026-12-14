@@ -1,0 +1,37 @@
+{
+  "title": "Soccer forward, 16, only 20 minutes on school days",
+  "focus": "Told time is a ceiling: the most important work first.",
+  "athlete": {
+    "id": "sim27-100",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "soccer",
+    "position": "forward",
+    "age": 16,
+    "goals": [
+      "acceleration"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120,
+    "gameDays": [
+      6
+    ]
+  },
+  "days": 42,
+  "events": [
+    {
+      "kind": "limitedTime",
+      "day": 0,
+      "until": 42,
+      "minutes": 20
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

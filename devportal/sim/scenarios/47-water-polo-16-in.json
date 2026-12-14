@@ -1,0 +1,31 @@
+{
+  "title": "Water polo player, 16, in season",
+  "focus": "Pool sport: no running volume, shoulder resilience, legs without impact.",
+  "athlete": {
+    "id": "sim27-47",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "water-polo",
+    "age": 16,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120,
+    "gameDays": [
+      6
+    ]
+  },
+  "days": 56,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

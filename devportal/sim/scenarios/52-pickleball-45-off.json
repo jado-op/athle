@@ -1,0 +1,26 @@
+{
+  "title": "Pickleball player, 45, off-season",
+  "focus": "Older adult (no upper age limit): strength and balance, nothing all-out.",
+  "athlete": {
+    "id": "sim27-52",
+    "equipment": "fullGym",
+    "experience": "beginner",
+    "sport": "pickleball",
+    "age": 45,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      5
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

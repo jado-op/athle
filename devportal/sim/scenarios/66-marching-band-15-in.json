@@ -1,0 +1,31 @@
+{
+  "title": "Marching band athlete, 15, in season",
+  "focus": "Long standing and marching days: general strength, no conditioning on top.",
+  "athlete": {
+    "id": "sim27-66",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "marching-band-athletics",
+    "age": 15,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120,
+    "gameDays": [
+      5
+    ]
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

@@ -1,0 +1,46 @@
+{
+  "title": "Basketball center, 18, 24 weeks in season → post-season",
+  "focus": "Season end and post-season inside one run.",
+  "athlete": {
+    "id": "sim27-103",
+    "equipment": "fullGym",
+    "experience": "experienced",
+    "sport": "basketball",
+    "position": "center",
+    "age": 18,
+    "goals": [
+      "verticalJump",
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      4
+    ],
+    "gameDays": [
+      3,
+      5
+    ],
+    "seasonStartDay": -40,
+    "seasonEndDay": 100
+  },
+  "days": 168,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 43,
+      "area": "knee",
+      "level": "some",
+      "resolved": 47
+    },
+    {
+      "kind": "examWeek",
+      "day": 84,
+      "until": 88
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

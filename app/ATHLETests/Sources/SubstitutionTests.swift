@@ -219,6 +219,38 @@ final class SubstitutionTests: XCTestCase {
         XCTAssertEqual(Deload.apply(to: week).sessions[0].items.map(\.dose), after.items.map(\.dose))
     }
 
+    func testTheLighterWeekIsOneSetUnderTheNormalWeekForAnAdult() {
+        // Phase 2.7: a normal adult session grows its main lifts to 4 sets when it has the time; the lighter week
+        // must keep that set too and take one off — 3, never 2 (two cuts).
+        for experience in [TrainingExperience.experienced, .intermediate] {
+            let normal = day(age: 26, experience: experience)
+            var deload = day(age: 26, experience: experience)
+            deload.deloadWeek = true
+            let before = SessionBuilder.build(SessionPlanner.decide(normal), day: normal, kit: kit())
+            let after = SessionBuilder.build(SessionPlanner.decide(deload), day: deload, kit: kit())
+            let normalSets = Dictionary(before.items.filter { $0.block == .primaryStrength }.map { ($0.itemSlug, $0.dose.sets) }, uniquingKeysWith: max)
+            for item in after.items where item.block == .primaryStrength {
+                guard let n = normalSets[item.itemSlug] else { continue }
+                XCTAssertGreaterThanOrEqual(item.dose.sets, n - 1, "\(experience) \(item.itemSlug): \(item.dose.sets) vs normal \(n)")
+            }
+        }
+    }
+
+    func testALongSportBlockNeverPushesASessionPastItsTime() {
+        // A 45-minute steady ride is the sport's own training: when the session doesn't fit, it goes first.
+        let tri = Self.catalogue.sportsBySlug["triathlon"]
+        guard tri != nil else { return }
+        for minutes in [30, 45] {
+            var d = day(age: 28, experience: .experienced)
+            d.demands = SportDemandsTable.demands(sport: tri, position: nil)
+            d.context.minutes = minutes
+            let k = AthleteKit(catalogue: Self.catalogue, sport: tri, positionSlug: nil, equipment: fullGym, trainsUnderCoach: false, seed: "test")
+            let decision = SessionPlanner.decide(d)
+            let session = SessionBuilder.build(decision, day: d, kit: k)
+            XCTAssertLessThanOrEqual(session.estimatedMinutes, max(decision.durationTarget, 5), "\(minutes) min")
+        }
+    }
+
     func testADeloadIsNotStackedOnATaper() {
         var d = day()
         d.deloadWeek = true

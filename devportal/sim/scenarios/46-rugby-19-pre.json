@@ -1,0 +1,31 @@
+{
+  "title": "Rugby forward, 19, pre-season",
+  "focus": "Contact sport ramp: strength first, conditioning only where practice does not give it.",
+  "athlete": {
+    "id": "sim27-46",
+    "equipment": "fullGym",
+    "experience": "experienced",
+    "sport": "rugby",
+    "age": 19,
+    "goals": [
+      "strength",
+      "conditioning"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      4
+    ],
+    "seasonStartDay": 35,
+    "seasonEndDay": 160,
+    "gameDays": [
+      6
+    ]
+  },
+  "days": 56,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

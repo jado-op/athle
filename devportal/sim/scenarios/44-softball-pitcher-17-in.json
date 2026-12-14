@@ -1,0 +1,40 @@
+{
+  "title": "Softball pitcher, 17, in season",
+  "focus": "Windmill pitcher with many games: shoulder kept fresh, short in-season lifts.",
+  "athlete": {
+    "id": "sim27-44",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "softball",
+    "position": "pitcher",
+    "age": 17,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      4
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120,
+    "gameDays": [
+      3,
+      6
+    ]
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 23,
+      "area": "shoulder",
+      "level": "little",
+      "resolved": 25
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

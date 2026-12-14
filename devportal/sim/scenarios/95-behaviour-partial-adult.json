@@ -1,0 +1,33 @@
+{
+  "title": "Tennis player, 26, stops early often",
+  "focus": "Adult partial sessions: progression does not jump after short sessions.",
+  "athlete": {
+    "id": "sim27-95",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "tennis",
+    "age": 26,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "partial",
+      "day": 0,
+      "until": 56,
+      "value": "0.5"
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

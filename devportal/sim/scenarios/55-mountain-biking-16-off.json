@@ -1,0 +1,26 @@
+{
+  "title": "Mountain biker, 16, off-season",
+  "focus": "Q16 sensitivity case: power purpose sits exactly on the 0.5 line.",
+  "athlete": {
+    "id": "sim27-55",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "mountain-biking",
+    "age": 16,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      3,
+      6
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

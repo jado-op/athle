@@ -1,0 +1,43 @@
+{
+  "title": "Road cyclist, 18, pre-season",
+  "focus": "Endurance sport with long rides: leg strength around ride load, no extra conditioning.",
+  "athlete": {
+    "id": "sim27-54",
+    "equipment": "fullGym",
+    "experience": "experienced",
+    "sport": "cycling",
+    "age": 18,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      4,
+      6
+    ],
+    "seasonStartDay": 35,
+    "seasonEndDay": 160
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "healthRun",
+      "day": 19,
+      "minutes": 150,
+      "effort": 6,
+      "value": "Ride"
+    },
+    {
+      "kind": "healthRun",
+      "day": 33,
+      "minutes": 120,
+      "effort": 8,
+      "value": "Ride"
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

@@ -1,0 +1,35 @@
+{
+  "title": "Judoka, 16, in season with a tournament",
+  "focus": "Combat sport: grip and pulling, a taper before the tournament.",
+  "athlete": {
+    "id": "sim27-58",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "judo",
+    "age": 16,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3,
+      5
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "keyEvent",
+      "day": 40,
+      "until": 41,
+      "announced": 0,
+      "value": "tournament"
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

@@ -394,6 +394,175 @@ scenarios.push(
   },
 );
 
+// Phase 2.7 (owner: "at least 100 meaningful scenarios"): each row names the gap it covers in the coverage matrix
+// (docs/validation-2.7/coverage-matrix.md, written by devportal/sim/coverage.mjs) — sports not yet simulated, adults
+// (13 and up, no upper limit), every equipment and room combination, imperfect behaviour, long runs across phases and
+// stacked safety events. Every athlete is invented.
+const postSeason = { seasonStartDay: -150, seasonEndDay: -4 };
+const P = { in: inSeason, off: offSeason, pre: preSeason, post: postSeason };
+const sched = (phase, practiceDays = [2, 4], extra = {}) => ({ practiceDays, ...P[phase], ...extra });
+let n = 43;
+const add = (slug, title, focus, athlete, schedule, weeks, events = []) => {
+  scenarios.push({ file: `${n}-${slug}`, title, focus, athlete: { id: `sim27-${n}`, equipment: 'fullGym', experience: 'intermediate', ...athlete },
+    schedule, days: W(weeks), events, phase27: true });
+  n += 1;
+};
+// A. Sports not simulated before (one each, varied age, stage, phase and kit).
+add('baseball-infield-15-pre', 'Baseball infielder, 15, pre-season', 'Rotational power and throwing arm care for a younger thrower; pre-season ramp.',
+  { sport: 'baseball', position: 'infield', age: 15, goals: ['power'] }, sched('pre', [1, 3, 5], { gameDays: [6] }), 8);
+add('softball-pitcher-17-in', 'Softball pitcher, 17, in season', 'Windmill pitcher with many games: shoulder kept fresh, short in-season lifts.',
+  { sport: 'softball', position: 'pitcher', age: 17, goals: ['strength'] }, sched('in', [1, 2, 4], { gameDays: [3, 6] }), 8,
+  [{ kind: 'pain', day: W(3) + 2, area: 'shoulder', level: 'little', resolved: W(3) + 4 }]);
+add('team-handball-18-off', 'Team handball back, 18, experienced, off-season', 'Jumping and throwing sport off-season: six-day plan, upper-body power with a reason.',
+  { sport: 'team-handball', age: 18, experience: 'experienced', goals: ['power', 'upperStrength'] }, sched('off'), 8);
+add('rugby-19-pre', 'Rugby forward, 19, pre-season', 'Contact sport ramp: strength first, conditioning only where practice does not give it.',
+  { sport: 'rugby', age: 19, experience: 'experienced', goals: ['strength', 'conditioning'] }, sched('pre', [1, 2, 4], { gameDays: [6] }), 8);
+add('water-polo-16-in', 'Water polo player, 16, in season', 'Pool sport: no running volume, shoulder resilience, legs without impact.',
+  { sport: 'water-polo', age: 16, goals: ['strength'] }, sched('in', [1, 2, 3, 4], { gameDays: [6] }), 8);
+add('fencing-17-off', 'Fencer, 17, off-season', 'Lunge-heavy one-sided sport: power with a sport reason, balance of sides.',
+  { sport: 'fencing', age: 17, goals: ['acceleration'] }, sched('off', [2, 4]), 6);
+add('badminton-15-in', 'Badminton player, 15, in season, beginner in the gym', 'Racket sport with many jumps in practice: no extra jump volume.',
+  { sport: 'badminton', age: 15, experience: 'beginner', goals: ['agility'] }, sched('in', [1, 3, 5], { gameDays: [6] }), 8);
+add('table-tennis-14-off', 'Table tennis player, 14, off-season', 'Low-load precision sport, foundation stage: general athleticism without padding.',
+  { sport: 'table-tennis', age: 14, experience: 'beginner', goals: ['strength'] }, sched('off', [2, 4, 6]), 6);
+add('squash-22-in', 'Squash player, 22, in season', 'Adult racket athlete; repeated efforts come from matches.',
+  { sport: 'squash', age: 22, experience: 'experienced', goals: ['power'] }, sched('in', [2, 4], { gameDays: [6] }), 8);
+add('pickleball-45-off', 'Pickleball player, 45, off-season', 'Older adult (no upper age limit): strength and balance, nothing all-out.',
+  { sport: 'pickleball', age: 45, experience: 'beginner', goals: ['strength'] }, sched('off', [2, 5]), 8);
+add('archery-16-in', 'Archer, 16, in season', 'Static precision sport: no fast work without a reason, upper-back endurance.',
+  { sport: 'archery', age: 16, goals: ['upperStrength'] }, sched('in', [1, 3], { gameDays: [6] }), 6);
+add('cycling-18-pre', 'Road cyclist, 18, pre-season', 'Endurance sport with long rides: leg strength around ride load, no extra conditioning.',
+  { sport: 'cycling', age: 18, experience: 'experienced', goals: ['strength'] }, sched('pre', [1, 2, 4, 6]), 8,
+  [{ kind: 'healthRun', day: W(2) + 5, minutes: 150, effort: 6, value: 'Ride' }, { kind: 'healthRun', day: W(4) + 5, minutes: 120, effort: 8, value: 'Ride' }]);
+add('mountain-biking-16-off', 'Mountain biker, 16, off-season', 'Q16 sensitivity case: power purpose sits exactly on the 0.5 line.',
+  { sport: 'mountain-biking', age: 16, goals: ['strength'] }, sched('off', [3, 6]), 6);
+add('sailing-17-in', 'Sailor, 17, in season', 'Hiking endurance and grip; practice on the water covers sport load.',
+  { sport: 'sailing', age: 17, goals: ['strength'] }, sched('in', [3, 6], { gameDays: [7] }), 6);
+add('surfing-20-off', 'Surfer, 20, off-season, home kit', 'Home equipment adult: pop-up power needs confirmed room.',
+  { sport: 'surfing', age: 20, equipment: 'home', goals: ['power'] }, sched('off', [2, 4, 6]), 6);
+add('judo-16-in-weight', 'Judoka, 16, in season with a tournament', 'Combat sport: grip and pulling, a taper before the tournament.',
+  { sport: 'judo', age: 16, goals: ['strength'] }, sched('in', [1, 3, 5]), 8,
+  [{ kind: 'keyEvent', day: W(5) + 5, until: W(5) + 6, announced: 0, value: 'tournament' }]);
+add('weightlifting-17-off', 'Weightlifter, 17, experienced, off-season', 'The sport is the lifts: no double-counting of practice as gym development.',
+  { sport: 'weightlifting', age: 17, experience: 'experienced', trainsUnderCoach: true, goals: ['strength', 'power'] }, sched('off', [1, 3, 5]), 8);
+add('triathlon-28-pre', 'Triathlete, 28, pre-season', 'Adult endurance athlete with swims, rides and runs from the watch.',
+  { sport: 'triathlon', format: 'triathlon', age: 28, experience: 'experienced', goals: ['strength'] }, sched('pre', [1, 2, 3, 5]), 8,
+  [...everyWeek([1, 2, 3, 4, 5, 6], 6, d => ({ kind: 'healthRun', day: d, minutes: 90, effort: 6, value: 'Run' }))]);
+add('equestrian-15-in', 'Rider, 15, in season', 'Riding sport: trunk and posture, no running.',
+  { sport: 'equestrian', age: 15, goals: ['strength'] }, sched('in', [2, 4, 6]), 6);
+add('climbing-19-off', 'Climber, 19, off-season', 'Pulling-heavy sport: push/pull balance, fingers and shoulders protected.',
+  { sport: 'climbing', age: 19, experience: 'experienced', goals: ['upperStrength'] }, sched('off', [2, 4, 6]), 8);
+add('esports-16-off', 'Esports athlete, 16, off-season, bodyweight', 'Physical conditioning for a seated sport, bodyweight only, no confirmed room.',
+  { sport: 'esports-physical-conditioning', age: 16, equipment: 'bodyweight', goals: ['strength'] }, sched('off', []), 6);
+add('step-team-14-in', 'Step team member, 14, in season', 'Rhythmic jumping sport: landings from practice already, no extra plyos.',
+  { sport: 'step-team', age: 14, experience: 'beginner', goals: ['strength'] }, sched('in', [1, 2, 4], { gameDays: [6] }), 6);
+add('dance-16-pre', 'Competitive dancer, 16, pre-season', 'Jumps and flexibility in practice: strength without padding.',
+  { sport: 'competitive-dance', age: 16, goals: ['strength', 'verticalJump'] }, sched('pre', [1, 2, 3, 4]), 8);
+add('marching-band-15-in', 'Marching band athlete, 15, in season', 'Long standing and marching days: general strength, no conditioning on top.',
+  { sport: 'marching-band-athletics', age: 15, goals: ['strength'] }, sched('in', [1, 2, 3, 4], { gameDays: [5] }), 6);
+add('color-guard-17-in', 'Colour guard, 17, in season', 'Overhead equipment work: shoulder resilience.',
+  { sport: 'color-guard', age: 17, goals: ['upperStrength'] }, sched('in', [1, 3, 4], { gameDays: [6] }), 6);
+add('goalball-18-off', 'Goalball player, 18, off-season', 'Para sport, coordination-led power purpose.',
+  { sport: 'goalball', age: 18, goals: ['power'] }, sched('off', [2, 4]), 6);
+add('boccia-35-off', 'Boccia player, 35, off-season', 'Adult low-mobility precision sport: gentle general strength, nothing fast without reason.',
+  { sport: 'boccia', age: 35, experience: 'beginner', goals: ['strength'] }, sched('off', [2, 5]), 6);
+add('racquetball-24-in', 'Racquetball player, 24, in season', 'Adult court sport with matches twice a week.',
+  { sport: 'racquetball', age: 24, goals: ['agility'] }, sched('in', [1, 3], { gameDays: [2, 6] }), 6);
+add('orienteering-17-in', 'Orienteer, 17, in season', 'Trail running sport: no extra running, ankle resilience.',
+  { sport: 'orienteering', age: 17, goals: ['strength'] }, sched('in', [1, 2, 4], { gameDays: [6] }), 8);
+add('disc-golf-16-off', 'Disc golfer, 16, off-season, home kit', 'Rotational throwing at home: throws only with confirmed room.',
+  { sport: 'disc-golf', age: 16, equipment: 'home', spaces: ['throw'], goals: ['power'] }, sched('off', [3, 6]), 6);
+add('spikeball-15-off', 'Roundnet player, 15, off-season', 'Small-court reactive sport for a beginner.',
+  { sport: 'spikeball', age: 15, experience: 'beginner', goals: ['agility'] }, sched('off', [2, 6]), 6);
+add('skateboarding-14-off', 'Skateboarder, 14, off-season', 'Landing-heavy sport for a 14-year-old beginner: landings first, no advanced plyos.',
+  { sport: 'skateboarding', age: 14, experience: 'beginner', goals: ['verticalJump'] }, sched('off', [2, 4, 6]), 6);
+add('bmx-17-pre', 'BMX racer, 17, pre-season', 'Start power for gate starts; leg strength around race load.',
+  { sport: 'bmx', age: 17, goals: ['power', 'acceleration'] }, sched('pre', [1, 3, 5], { gameDays: [6] }), 8);
+add('crossfit-30-off', 'Functional fitness athlete, 30, off-season', 'Adult who trains a lot outside ATHLE: outside workouts count, no doubling.',
+  { sport: 'crossfit-style-conditioning', age: 30, experience: 'experienced', goals: ['strength'] }, sched('off', [1, 3, 5]), 8,
+  [...everyWeek([1, 2, 3, 4, 5, 6, 7], 2, d => ({ kind: 'outsideWorkout', day: d, minutes: 60, effort: 8, value: 'legs' }))]);
+add('netball-16-in', 'Netball player, 16, in season', 'Landing and cutting sport in season.',
+  { sport: 'netball', age: 16, goals: ['agility'] }, sched('in', [1, 3], { gameDays: [6] }), 8);
+add('snowboard-boardercross-18-off', 'Boardercross snowboarder, 18, off-season dry land', 'Q17 sibling: lateral power, landings first.',
+  { sport: 'snowboarding', position: 'boardercross', age: 18, experience: 'experienced', goals: ['power'] }, sched('off', [2, 4]), 8);
+add('hurdler-16-indoor', 'Indoor hurdler, 16, in season', 'Hurdles: speed with a reason, meets on Saturdays.',
+  { sport: 'indoor-track-and-field', position: 'hurdles', age: 16, goals: ['maxSpeed'] }, sched('in', [1, 2, 3, 4], { gameDays: [6] }), 8);
+add('unified-basketball-20-in', 'Unified sports basketball, 20, in season', 'Unified sports athlete in a basketball format.',
+  { sport: 'unified-sports', format: 'basketball', age: 20, experience: 'beginner', goals: ['strength'] }, sched('in', [2, 4], { gameDays: [6] }), 6);
+add('cheer-16-in', 'Competitive cheer flyer, 16, in season', 'Stunting sport: landings and overhead strength.',
+  { sport: 'competitive-spirit', format: 'competitive', age: 16, goals: ['power'] }, sched('in', [1, 2, 4], { gameDays: [6] }), 8);
+add('flag-football-14-in', 'Flag football player, 14, in season', 'Youngest sprint sport athlete in season.',
+  { sport: 'flag-football', age: 14, experience: 'beginner', goals: ['acceleration'] }, sched('in', [2, 4], { gameDays: [6] }), 6);
+add('bowling-17-in', 'Bowler, 17, in season', 'Low-load sport: strength without filler.',
+  { sport: 'bowling', age: 17, goals: ['strength'] }, sched('in', [2, 4], { gameDays: [6] }), 6);
+add('rifle-16-off', 'Rifle shooter, 16, off-season', 'Static sport: trunk endurance, no fast work.',
+  { sport: 'rifle', age: 16, goals: ['strength'] }, sched('off', [3]), 6);
+add('ultimate-beach-19-off', 'Beach ultimate player, 19, off-season', 'Sand format: cutting and jumping.',
+  { sport: 'ultimate', format: 'beach', age: 19, goals: ['agility', 'verticalJump'] }, sched('off', [2, 5]), 6);
+add('gymnast-13-off', 'Gymnast, 13, off-season', 'Youngest age with a high-skill sport: no advanced technique, landings from practice.',
+  { sport: 'gymnastics', age: 13, experience: 'beginner', goals: ['strength'] }, sched('off', [1, 2, 3, 4, 5]), 6);
+add('wheelchair-basketball-17-in', 'Wheelchair basketball player, 17, in season', 'Adapted format: upper body and trunk, no running or jumping items.',
+  { sport: 'basketball', format: 'wheelchair', age: 17, goals: ['upperStrength'] }, sched('in', [1, 3], { gameDays: [6] }), 6);
+// B. Equipment and room (Q21): the same athlete with every room combination.
+for (const [tag, spaces, equipment] of [['home-none', [], 'home'], ['home-run', ['run'], 'home'], ['home-jump', ['jump'], 'home'],
+                                        ['home-all', ['run', 'jump', 'throw'], 'home'], ['bodyweight-run', ['run'], 'bodyweight'], ['gym-no-room', [], 'fullGym']]) {
+  add(`room-${tag}`, `Basketball guard, 16, ${equipment}, room: ${spaces.join('+') || 'none confirmed'}`,
+    'Q21: sprints, jumps and throws only with confirmed room; unknown room is never assumed.',
+    { sport: 'basketball', position: 'guard', age: 16, equipment, spaces, goals: ['acceleration', 'verticalJump'] }, sched('off', [2, 4]), 4);
+}
+// C. Imperfect behaviour on new athletes.
+add('behaviour-skip-half', 'Lacrosse attack, 16, skips every second session', 'Half the plan skipped: no make-up load, safety holds.',
+  { sport: 'lacrosse', position: 'attack', age: 16, goals: ['acceleration'] }, sched('in', [1, 3], { gameDays: [6] }), 8,
+  [{ kind: 'skipEvery', day: 0, until: W(8), value: '2' }]);
+add('behaviour-partial-adult', 'Tennis player, 26, stops early often', 'Adult partial sessions: progression does not jump after short sessions.',
+  { sport: 'tennis', age: 26, goals: ['strength'] }, sched('off', [2, 4]), 8, [{ kind: 'partial', day: 0, until: W(8), value: '0.5' }]);
+add('behaviour-struggle-beginner', 'Volleyball setter, 15, beginner who struggles with reps', 'Missed reps hold the weight, never push it.',
+  { sport: 'volleyball', position: 'setter', format: 'indoor', age: 15, experience: 'beginner', goals: ['strength'] }, sched('off', [2, 4]), 8,
+  [{ kind: 'struggle', day: W(1), until: W(6) }]);
+add('behaviour-declines-all', 'Field hockey midfielder, 17, declines every optional session', 'Declined extras never return as pressure.',
+  { sport: 'field-hockey', position: 'midfielder', age: 17, goals: ['strength'] }, sched('in', [1, 2, 4], { gameDays: [6] }), 8,
+  [{ kind: 'declineOptional', day: 0, until: W(8) }]);
+add('behaviour-missed-weeks', 'Rugby player, 17, misses two weeks then comes back', 'A gap of two weeks: first sessions back are shorter.',
+  { sport: 'rugby', age: 17, goals: ['strength'] }, sched('off', [2, 4]), 10, [{ kind: 'missedSession', day: W(3), until: W(5) - 1 }]);
+add('behaviour-no-wearable-adult', 'Cyclist, 35, no watch at all', 'No wearable data: plan from answers alone, no invented values.',
+  { sport: 'cycling', age: 35, goals: ['strength'] }, sched('off', [2, 5]), 8, [{ kind: 'noWearable', day: 0, until: W(8) }]);
+add('behaviour-limited-time', 'Soccer forward, 16, only 20 minutes on school days', 'Told time is a ceiling: the most important work first.',
+  { sport: 'soccer', position: 'forward', age: 16, goals: ['acceleration'] }, sched('in', [1, 3], { gameDays: [6] }), 6,
+  [{ kind: 'limitedTime', day: 0, until: W(6), minutes: 20 }]);
+// D. Long runs across phases (12 and 24 weeks).
+add('long-soccer-defender-24wk', 'Soccer defender, 17, 24 weeks pre-season → in season', 'Long continuity: phase change, deloads, no drift.',
+  { sport: 'soccer', position: 'defender', age: 17, goals: ['strength', 'acceleration'] }, sched('pre', [1, 2, 4], { gameDays: [6] }), 24,
+  [{ kind: 'pain', day: W(9) + 2, area: 'leg', level: 'some', resolved: W(10) + 1 }, { kind: 'illness', day: W(15), until: W(15) + 4 }]);
+add('long-swimmer-distance-24wk', 'Distance swimmer, 18, 24 weeks off → in season', 'Endurance athlete over half a year: strength progression, no fast work without a reason.',
+  { sport: 'swimming-diving', position: 'distance', format: 'standard', age: 18, experience: 'experienced', goals: ['strength'] },
+  { practiceDays: [1, 2, 3, 4, 5], seasonStartDay: 70, seasonEndDay: 250 }, 24);
+add('long-basketball-center-24wk', 'Basketball center, 18, 24 weeks in season → post-season', 'Season end and post-season inside one run.',
+  { sport: 'basketball', position: 'center', age: 18, experience: 'experienced', goals: ['verticalJump', 'strength'] },
+  { practiceDays: [1, 2, 4], gameDays: [3, 5], seasonStartDay: -40, seasonEndDay: 100 }, 24,
+  [{ kind: 'pain', day: W(6) + 1, area: 'knee', level: 'some', resolved: W(6) + 5 }, { kind: 'examWeek', day: W(12), until: W(12) + 4 }]);
+add('long-adult-runner-24wk', 'Track distance runner, 40, 24 weeks', 'Oldest athlete in the suite over half a year.',
+  { sport: 'track-and-field', position: 'distance', age: 40, goals: ['strength'] }, sched('off', [1, 3, 5]), 24);
+add('long-hockey-goalie-12wk', 'Ice hockey goaltender, 16, 12 weeks in season', 'Position work every session through a congested schedule.',
+  { sport: 'ice-hockey', position: 'goaltender', format: 'ice', age: 16, goals: ['agility'] }, sched('in', [1, 2, 4], { gameDays: [3, 6] }), 12);
+add('long-wrestler-12wk-weight', 'Wrestler, 17, 12 weeks with a tournament each month', 'Repeated tapers in one block.',
+  { sport: 'wrestling', age: 17, goals: ['strength', 'power'] }, sched('in', [1, 2, 3, 4]), 12,
+  [W(3) + 5, W(7) + 5, W(11) + 5].map(d => ({ kind: 'keyEvent', day: d, until: d + 1, announced: 0, value: 'tournament' })));
+// E. Stacked safety events.
+add('safety-two-areas', 'Basketball forward, 17, ankle and knee pain together', 'Two open pain areas at once: both kept out, each returns on its own word.',
+  { sport: 'basketball', position: 'forward', age: 17, goals: ['verticalJump'] }, sched('in', [1, 2, 4], { gameDays: [6] }), 8,
+  [{ kind: 'pain', day: W(2) + 1, area: 'ankle', level: 'some', resolved: W(2) + 4 }, { kind: 'pain', day: W(2) + 2, area: 'knee', level: 'some', resolved: W(3) + 1 }]);
+add('safety-head-then-illness', 'Football linebacker, 16, head pain then a cold', 'Head pain pauses everything, then illness and the return after it.',
+  { sport: 'football', position: 'linebacker', age: 16, goals: ['strength'] }, sched('in', [1, 2, 3, 4], { gameDays: [5] }), 8,
+  [{ kind: 'pain', day: W(2) + 1, area: 'head', level: 'little', resolved: W(2) + 6 }, { kind: 'illness', day: W(4), until: W(4) + 3 }]);
+add('safety-pain-before-taper', 'Track sprinter, 18, hamstring pain the week before a championship', 'Pain inside a taper: safety wins over the meet.',
+  { sport: 'track-and-field', position: 'sprints', age: 18, experience: 'experienced', goals: ['maxSpeed'] }, sched('in', [1, 2, 3, 4], { gameDays: [6] }), 8,
+  [{ kind: 'keyEvent', day: W(5) + 5, until: W(5) + 6, announced: 0, value: 'championship' }, { kind: 'pain', day: W(4) + 3, area: 'leg', level: 'some', resolved: W(5) + 1 }]);
+add('safety-lot-of-pain', 'Volleyball outside hitter, 16, a lot of shoulder pain', 'A lot of pain: stop and get checked, no session.',
+  { sport: 'volleyball', position: 'outside-hitter', format: 'indoor', age: 16, goals: ['power'] }, sched('in', [1, 3], { gameDays: [5] }), 6,
+  [{ kind: 'pain', day: W(2) + 1, area: 'shoulder', level: 'lot', resolved: W(3) }]);
+add('safety-sleep-and-flat', 'Rower, 17, short sleep and flat days together', 'Two easing signals at once: eased, never doubled up.',
+  { sport: 'rowing', age: 17, goals: ['strength'] }, sched('in', [1, 2, 3, 4, 5]), 6,
+  [{ kind: 'shortSleep', day: W(2), until: W(2) + 4, value: '5.5' }, { kind: 'flatDays', day: W(2) + 1, until: W(2) + 5 }]);
 for (const s of scenarios) {
   const { file, ...req } = s;
   req.seed = req.seed ?? '1';

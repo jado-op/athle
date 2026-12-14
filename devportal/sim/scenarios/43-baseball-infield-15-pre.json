@@ -1,0 +1,31 @@
+{
+  "title": "Baseball infielder, 15, pre-season",
+  "focus": "Rotational power and throwing arm care for a younger thrower; pre-season ramp.",
+  "athlete": {
+    "id": "sim27-43",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "baseball",
+    "position": "infield",
+    "age": 15,
+    "goals": [
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3,
+      5
+    ],
+    "seasonStartDay": 35,
+    "seasonEndDay": 160,
+    "gameDays": [
+      6
+    ]
+  },
+  "days": 56,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

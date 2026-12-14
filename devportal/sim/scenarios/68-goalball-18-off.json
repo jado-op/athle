@@ -1,0 +1,26 @@
+{
+  "title": "Goalball player, 18, off-season",
+  "focus": "Para sport, coordination-led power purpose.",
+  "athlete": {
+    "id": "sim27-68",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "goalball",
+    "age": 18,
+    "goals": [
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

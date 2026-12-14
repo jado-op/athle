@@ -1,0 +1,29 @@
+{
+  "title": "Weightlifter, 17, experienced, off-season",
+  "focus": "The sport is the lifts: no double-counting of practice as gym development.",
+  "athlete": {
+    "id": "sim27-59",
+    "equipment": "fullGym",
+    "experience": "experienced",
+    "sport": "weightlifting",
+    "age": 17,
+    "trainsUnderCoach": true,
+    "goals": [
+      "strength",
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3,
+      5
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

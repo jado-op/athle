@@ -1,0 +1,41 @@
+{
+  "title": "Rower, 17, short sleep and flat days together",
+  "focus": "Two easing signals at once: eased, never doubled up.",
+  "athlete": {
+    "id": "sim27-111",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "rowing",
+    "age": 17,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 42,
+  "events": [
+    {
+      "kind": "shortSleep",
+      "day": 14,
+      "until": 18,
+      "value": "5.5"
+    },
+    {
+      "kind": "flatDays",
+      "day": 15,
+      "until": 19
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

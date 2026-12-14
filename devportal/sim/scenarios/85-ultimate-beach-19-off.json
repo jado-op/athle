@@ -1,0 +1,28 @@
+{
+  "title": "Beach ultimate player, 19, off-season",
+  "focus": "Sand format: cutting and jumping.",
+  "athlete": {
+    "id": "sim27-85",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "ultimate",
+    "format": "beach",
+    "age": 19,
+    "goals": [
+      "agility",
+      "verticalJump"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      5
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

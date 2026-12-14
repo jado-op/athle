@@ -1,0 +1,29 @@
+{
+  "title": "Netball player, 16, in season",
+  "focus": "Landing and cutting sport in season.",
+  "athlete": {
+    "id": "sim27-77",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "netball",
+    "age": 16,
+    "goals": [
+      "agility"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120,
+    "gameDays": [
+      6
+    ]
+  },
+  "days": 56,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Surfer, 20, off-season, home kit",
+  "focus": "Home equipment adult: pop-up power needs confirmed room.",
+  "athlete": {
+    "id": "sim27-57",
+    "equipment": "home",
+    "experience": "intermediate",
+    "sport": "surfing",
+    "age": 20,
+    "goals": [
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4,
+      6
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

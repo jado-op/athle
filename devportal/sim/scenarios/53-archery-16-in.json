@@ -1,0 +1,29 @@
+{
+  "title": "Archer, 16, in season",
+  "focus": "Static precision sport: no fast work without a reason, upper-back endurance.",
+  "athlete": {
+    "id": "sim27-53",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "archery",
+    "age": 16,
+    "goals": [
+      "upperStrength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120,
+    "gameDays": [
+      6
+    ]
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Table tennis player, 14, off-season",
+  "focus": "Low-load precision sport, foundation stage: general athleticism without padding.",
+  "athlete": {
+    "id": "sim27-50",
+    "equipment": "fullGym",
+    "experience": "beginner",
+    "sport": "table-tennis",
+    "age": 14,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4,
+      6
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

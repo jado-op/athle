@@ -1,0 +1,31 @@
+{
+  "title": "Basketball guard, 16, bodyweight, room: run",
+  "focus": "Q21: sprints, jumps and throws only with confirmed room; unknown room is never assumed.",
+  "athlete": {
+    "id": "sim27-92",
+    "equipment": "bodyweight",
+    "experience": "intermediate",
+    "sport": "basketball",
+    "position": "guard",
+    "age": 16,
+    "spaces": [
+      "run"
+    ],
+    "goals": [
+      "acceleration",
+      "verticalJump"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 28,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

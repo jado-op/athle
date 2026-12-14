@@ -1,0 +1,27 @@
+{
+  "title": "Skateboarder, 14, off-season",
+  "focus": "Landing-heavy sport for a 14-year-old beginner: landings first, no advanced plyos.",
+  "athlete": {
+    "id": "sim27-74",
+    "equipment": "fullGym",
+    "experience": "beginner",
+    "sport": "skateboarding",
+    "age": 14,
+    "goals": [
+      "verticalJump"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4,
+      6
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

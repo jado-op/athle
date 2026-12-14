@@ -1,0 +1,46 @@
+{
+  "title": "Basketball forward, 17, ankle and knee pain together",
+  "focus": "Two open pain areas at once: both kept out, each returns on its own word.",
+  "athlete": {
+    "id": "sim27-107",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "basketball",
+    "position": "forward",
+    "age": 17,
+    "goals": [
+      "verticalJump"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      4
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120,
+    "gameDays": [
+      6
+    ]
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 15,
+      "area": "ankle",
+      "level": "some",
+      "resolved": 18
+    },
+    {
+      "kind": "pain",
+      "day": 16,
+      "area": "knee",
+      "level": "some",
+      "resolved": 22
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

@@ -1,0 +1,34 @@
+{
+  "title": "Volleyball setter, 15, beginner who struggles with reps",
+  "focus": "Missed reps hold the weight, never push it.",
+  "athlete": {
+    "id": "sim27-96",
+    "equipment": "fullGym",
+    "experience": "beginner",
+    "sport": "volleyball",
+    "position": "setter",
+    "format": "indoor",
+    "age": 15,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "struggle",
+      "day": 7,
+      "until": 42
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

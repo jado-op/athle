@@ -1,0 +1,72 @@
+{
+  "title": "Triathlete, 28, pre-season",
+  "focus": "Adult endurance athlete with swims, rides and runs from the watch.",
+  "athlete": {
+    "id": "sim27-60",
+    "equipment": "fullGym",
+    "experience": "experienced",
+    "sport": "triathlon",
+    "format": "triathlon",
+    "age": 28,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "seasonStartDay": 35,
+    "seasonEndDay": 160
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "healthRun",
+      "day": 12,
+      "minutes": 90,
+      "effort": 6,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 19,
+      "minutes": 90,
+      "effort": 6,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 26,
+      "minutes": 90,
+      "effort": 6,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 33,
+      "minutes": 90,
+      "effort": 6,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 40,
+      "minutes": 90,
+      "effort": 6,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 47,
+      "minutes": 90,
+      "effort": 6,
+      "value": "Run"
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

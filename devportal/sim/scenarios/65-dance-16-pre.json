@@ -1,0 +1,29 @@
+{
+  "title": "Competitive dancer, 16, pre-season",
+  "focus": "Jumps and flexibility in practice: strength without padding.",
+  "athlete": {
+    "id": "sim27-65",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "competitive-dance",
+    "age": 16,
+    "goals": [
+      "strength",
+      "verticalJump"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "seasonStartDay": 35,
+    "seasonEndDay": 160
+  },
+  "days": 56,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

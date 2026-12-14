@@ -1,0 +1,29 @@
+{
+  "title": "Gymnast, 13, off-season",
+  "focus": "Youngest age with a high-skill sport: no advanced technique, landings from practice.",
+  "athlete": {
+    "id": "sim27-86",
+    "equipment": "fullGym",
+    "experience": "beginner",
+    "sport": "gymnastics",
+    "age": 13,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

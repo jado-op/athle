@@ -1,0 +1,27 @@
+{
+  "title": "Rider, 15, in season",
+  "focus": "Riding sport: trunk and posture, no running.",
+  "athlete": {
+    "id": "sim27-61",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "equestrian",
+    "age": 15,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4,
+      6
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

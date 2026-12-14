@@ -1,0 +1,29 @@
+{
+  "title": "Flag football player, 14, in season",
+  "focus": "Youngest sprint sport athlete in season.",
+  "athlete": {
+    "id": "sim27-82",
+    "equipment": "fullGym",
+    "experience": "beginner",
+    "sport": "flag-football",
+    "age": 14,
+    "goals": [
+      "acceleration"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120,
+    "gameDays": [
+      6
+    ]
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Badminton player, 15, in season, beginner in the gym",
+  "focus": "Racket sport with many jumps in practice: no extra jump volume.",
+  "athlete": {
+    "id": "sim27-49",
+    "equipment": "fullGym",
+    "experience": "beginner",
+    "sport": "badminton",
+    "age": 15,
+    "goals": [
+      "agility"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3,
+      5
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120,
+    "gameDays": [
+      6
+    ]
+  },
+  "days": 56,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

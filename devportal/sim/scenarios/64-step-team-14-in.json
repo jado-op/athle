@@ -1,0 +1,30 @@
+{
+  "title": "Step team member, 14, in season",
+  "focus": "Rhythmic jumping sport: landings from practice already, no extra plyos.",
+  "athlete": {
+    "id": "sim27-64",
+    "equipment": "fullGym",
+    "experience": "beginner",
+    "sport": "step-team",
+    "age": 14,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      4
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120,
+    "gameDays": [
+      6
+    ]
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

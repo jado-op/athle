@@ -1,0 +1,77 @@
+{
+  "title": "Functional fitness athlete, 30, off-season",
+  "focus": "Adult who trains a lot outside ATHLE: outside workouts count, no doubling.",
+  "athlete": {
+    "id": "sim27-76",
+    "equipment": "fullGym",
+    "experience": "experienced",
+    "sport": "crossfit-style-conditioning",
+    "age": 30,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3,
+      5
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "outsideWorkout",
+      "day": 8,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 15,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 22,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 29,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 36,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 43,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 50,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

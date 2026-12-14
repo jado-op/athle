@@ -1,0 +1,26 @@
+{
+  "title": "Roundnet player, 15, off-season",
+  "focus": "Small-court reactive sport for a beginner.",
+  "athlete": {
+    "id": "sim27-73",
+    "equipment": "fullGym",
+    "experience": "beginner",
+    "sport": "spikeball",
+    "age": 15,
+    "goals": [
+      "agility"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      6
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

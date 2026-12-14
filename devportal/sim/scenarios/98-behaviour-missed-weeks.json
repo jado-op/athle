@@ -1,0 +1,32 @@
+{
+  "title": "Rugby player, 17, misses two weeks then comes back",
+  "focus": "A gap of two weeks: first sessions back are shorter.",
+  "athlete": {
+    "id": "sim27-98",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "rugby",
+    "age": 17,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 70,
+  "events": [
+    {
+      "kind": "missedSession",
+      "day": 21,
+      "until": 34
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

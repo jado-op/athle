@@ -1,0 +1,51 @@
+{
+  "title": "Wrestler, 17, 12 weeks with a tournament each month",
+  "focus": "Repeated tapers in one block.",
+  "athlete": {
+    "id": "sim27-106",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "wrestling",
+    "age": 17,
+    "goals": [
+      "strength",
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 84,
+  "events": [
+    {
+      "kind": "keyEvent",
+      "day": 26,
+      "until": 27,
+      "announced": 0,
+      "value": "tournament"
+    },
+    {
+      "kind": "keyEvent",
+      "day": 54,
+      "until": 55,
+      "announced": 0,
+      "value": "tournament"
+    },
+    {
+      "kind": "keyEvent",
+      "day": 82,
+      "until": 83,
+      "announced": 0,
+      "value": "tournament"
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

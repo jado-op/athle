@@ -1,0 +1,45 @@
+{
+  "title": "Soccer defender, 17, 24 weeks pre-season → in season",
+  "focus": "Long continuity: phase change, deloads, no drift.",
+  "athlete": {
+    "id": "sim27-101",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "soccer",
+    "position": "defender",
+    "age": 17,
+    "goals": [
+      "strength",
+      "acceleration"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      4
+    ],
+    "seasonStartDay": 35,
+    "seasonEndDay": 160,
+    "gameDays": [
+      6
+    ]
+  },
+  "days": 168,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 65,
+      "area": "leg",
+      "level": "some",
+      "resolved": 71
+    },
+    {
+      "kind": "illness",
+      "day": 105,
+      "until": 109
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

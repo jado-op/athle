@@ -1,0 +1,27 @@
+{
+  "title": "Boardercross snowboarder, 18, off-season dry land",
+  "focus": "Q17 sibling: lateral power, landings first.",
+  "athlete": {
+    "id": "sim27-78",
+    "equipment": "fullGym",
+    "experience": "experienced",
+    "sport": "snowboarding",
+    "position": "boardercross",
+    "age": 18,
+    "goals": [
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

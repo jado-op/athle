@@ -1,0 +1,37 @@
+{
+  "title": "Field hockey midfielder, 17, declines every optional session",
+  "focus": "Declined extras never return as pressure.",
+  "athlete": {
+    "id": "sim27-97",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "field-hockey",
+    "position": "midfielder",
+    "age": 17,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      4
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120,
+    "gameDays": [
+      6
+    ]
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "declineOptional",
+      "day": 0,
+      "until": 56
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

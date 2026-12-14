@@ -1,0 +1,29 @@
+{
+  "title": "Sailor, 17, in season",
+  "focus": "Hiking endurance and grip; practice on the water covers sport load.",
+  "athlete": {
+    "id": "sim27-56",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "sailing",
+    "age": 17,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      3,
+      6
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120,
+    "gameDays": [
+      7
+    ]
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

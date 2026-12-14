@@ -1,0 +1,28 @@
+{
+  "title": "Track distance runner, 40, 24 weeks",
+  "focus": "Oldest athlete in the suite over half a year.",
+  "athlete": {
+    "id": "sim27-104",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "track-and-field",
+    "position": "distance",
+    "age": 40,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3,
+      5
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 168,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

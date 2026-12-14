@@ -1,0 +1,32 @@
+{
+  "title": "Cyclist, 35, no watch at all",
+  "focus": "No wearable data: plan from answers alone, no invented values.",
+  "athlete": {
+    "id": "sim27-99",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "cycling",
+    "age": 35,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      5
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "noWearable",
+      "day": 0,
+      "until": 56
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

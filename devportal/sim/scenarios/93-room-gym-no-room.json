@@ -1,0 +1,29 @@
+{
+  "title": "Basketball guard, 16, fullGym, room: none confirmed",
+  "focus": "Q21: sprints, jumps and throws only with confirmed room; unknown room is never assumed.",
+  "athlete": {
+    "id": "sim27-93",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "basketball",
+    "position": "guard",
+    "age": 16,
+    "spaces": [],
+    "goals": [
+      "acceleration",
+      "verticalJump"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 28,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

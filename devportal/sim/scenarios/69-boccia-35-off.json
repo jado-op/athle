@@ -1,0 +1,26 @@
+{
+  "title": "Boccia player, 35, off-season",
+  "focus": "Adult low-mobility precision sport: gentle general strength, nothing fast without reason.",
+  "athlete": {
+    "id": "sim27-69",
+    "equipment": "fullGym",
+    "experience": "beginner",
+    "sport": "boccia",
+    "age": 35,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      5
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

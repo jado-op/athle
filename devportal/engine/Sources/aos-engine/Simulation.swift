@@ -617,7 +617,8 @@ final class Simulator {
                                                                          answers: optionalAnswers, today: date, calendar: simCalendar) {
             day.optionalPaused = date <= through
         }
-        day.painReturn = PainReturn.days(reports: painReports, resolvedDays: resolvedDays(upTo: d), today: date, calendar: simCalendar)
+        day.painReturn = PainReturn.days(reports: painReports, resolvedDays: resolvedDays(upTo: d), today: date, calendar: simCalendar,
+                                         resolvedAreas: resolvedAreas(upTo: d))
         let strengthDays = sessions.filter { s in
             s.told != nil || s.sets.contains { set in
                 guard let p = catalogue.item(set.slug)?.planProfile else { return false }
@@ -682,8 +683,27 @@ final class Simulator {
     }
 
     /// Days the athlete said "no pain" in the check-in. Only these start the ramp — never time alone.
+    /// Mirrors `PainFollowUp.markResolved`: "no pain" with nothing else open covers every area; with another
+    /// area still open the check-in asks area by area, so only that area is said gone (`resolvedAreas`).
     private func resolvedDays(upTo d: Int) -> [String] {
-        events.filter { $0.kind == "pain" }.compactMap(\.resolved).filter { $0 <= d }.map(dayKey)
+        let pains = events.filter { $0.kind == "pain" }
+        return pains.compactMap { e -> Int? in
+            guard let r = e.resolved, r <= d else { return nil }
+            let otherOpen = pains.contains { o in o.area != e.area && o.day <= r && (o.resolved.map { $0 > r } ?? true) }
+            return otherOpen ? nil : r
+        }.map(dayKey)
+    }
+
+    /// Areas said gone one by one (another area still open that day): `PainFollowUp.markResolved(areas:)`.
+    private func resolvedAreas(upTo d: Int) -> [PainReturn.Report] {
+        let pains = events.filter { $0.kind == "pain" }
+        var byDay: [String: Set<PainArea>] = [:]
+        for e in pains {
+            guard let r = e.resolved, r <= d else { continue }
+            let otherOpen = pains.contains { o in o.area != e.area && o.day <= r && (o.resolved.map { $0 > r } ?? true) }
+            if otherOpen { byDay[dayKey(r), default: []].insert(PainArea(rawValue: e.area ?? "other") ?? .other) }
+        }
+        return byDay.map { PainReturn.Report(day: $0.key, areas: $0.value) }.sorted { $0.day < $1.day }
     }
 
     /// Open pain not yet said gone, through the app's own rule (`PainReturn.stillOpen`, read by `PainFollowUp.pending`) (no expiry: time is never clearance).
@@ -696,7 +716,8 @@ final class Simulator {
         }
         var joined: [String: PainReport] = [:]
         for r in reports { joined[r.day] = PainReport.joining(joined[r.day], day: r.day, areas: Set(r.areas), level: r.level) }
-        return PainReturn.stillOpen(reports: Array(joined.values), resolvedDays: resolvedDays(upTo: d), today: dayDate(d), calendar: simCalendar)
+        return PainReturn.stillOpen(reports: Array(joined.values), resolvedDays: resolvedDays(upTo: d), today: dayDate(d), calendar: simCalendar,
+                                    resolvedAreas: resolvedAreas(upTo: d))
     }
 
     /// The real twin agent with the simulated nights (no insights: the twin hasn't learned this athlete's patterns).
@@ -1106,7 +1127,13 @@ final class Simulator {
         if practice(p) != nil { done.append("practice") }
         if gamesFinal.contains(p), !sick(p) { done.append("game") }
         if has("healthRun", on: p) || has("outsideWorkout", on: p) { done.append("outside workout") }
-        if out.indices.contains(p), out[p].day == p, demandingSession(out[p]), out[p].performed { done.append(out[p].sessionType ?? "session") }
+        // What was really done: a session stopped after its warm-up (a partial day) is no demanding day — its own
+        // table of warm-up roles, not the engine's `TrainingStreak`. A session with nothing itemised counts (unknown ≠ rest).
+        let warmUpRoles: Set<String> = ["prep", "mobility", "recovery"]
+        if out.indices.contains(p), out[p].day == p, demandingSession(out[p]), out[p].performed,
+           out[p].items.isEmpty || out[p].items.contains(where: { $0.performedSets > 0 && !warmUpRoles.contains($0.role) }) {
+            done.append(out[p].sessionType ?? "session")
+        }
         return done.isEmpty ? "rest" : done.joined(separator: "+")
     }
 
@@ -1248,12 +1275,16 @@ final class Simulator {
                 flag("explainability", "fail", "SIM-DUR-BREAKDOWN", day: d, "The app says \(built) min, but its own breakdown adds up to \(breakdown.totalMinutes) min.")
             }
             // Deload (phase 2.5): one lighter week means one reduction. A main lift more than one set under its last
-            // normal session (same lift and session type, last 21 days, not a deload day) was reduced twice.
+            // comparable normal session (same lift, session type, time and weekly-set state, last 21 days) was reduced twice.
             if o.deloadWeek, o.reasons.contains("DELOAD_WEEK") {
                 for item in o.items where item.block == "primaryStrength" {
                     let before = (max(0, d - 21)..<d).reversed().lazy.compactMap { p -> Int? in
                         let prev = self.out[p]
-                        guard !prev.deloadWeek, !prev.reasons.contains("DELOAD_WEEK"), prev.sessionType == o.sessionType else { return nil }
+                        // Phase 2.7: a comparable day — the same time and the same weekly-set state; a shorter day or a
+                        // full week cuts for its own reason, not a second deload.
+                        guard !prev.deloadWeek, !prev.reasons.contains("DELOAD_WEEK"), prev.sessionType == o.sessionType,
+                              prev.durationTarget == o.durationTarget,
+                              prev.reasons.contains("WEEK_SETS_FULL") == o.reasons.contains("WEEK_SETS_FULL") else { return nil }
                         return prev.items.first { $0.slug == item.slug && $0.block == "primaryStrength" }?.sets
                     }.first
                     if let normal = before, item.sets < normal - 1 {

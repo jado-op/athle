@@ -1,0 +1,27 @@
+{
+  "title": "Team handball back, 18, experienced, off-season",
+  "focus": "Jumping and throwing sport off-season: six-day plan, upper-body power with a reason.",
+  "athlete": {
+    "id": "sim27-45",
+    "equipment": "fullGym",
+    "experience": "experienced",
+    "sport": "team-handball",
+    "age": 18,
+    "goals": [
+      "power",
+      "upperStrength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

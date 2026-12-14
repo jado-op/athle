@@ -1,0 +1,26 @@
+{
+  "title": "Fencer, 17, off-season",
+  "focus": "Lunge-heavy one-sided sport: power with a sport reason, balance of sides.",
+  "athlete": {
+    "id": "sim27-48",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "fencing",
+    "age": 17,
+    "goals": [
+      "acceleration"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

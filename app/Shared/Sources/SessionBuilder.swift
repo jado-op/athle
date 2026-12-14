@@ -1038,6 +1038,11 @@ private struct BuildState {
         picks.lastIndex { $0.block == .accessory && $0.why != Self.pullBalanceWhy } ?? picks.lastIndex { $0.block == .accessory }
     }
 
+    /// A sport item whose own dose is a single timed block of ten minutes or more (steady state, a long tempo).
+    static func isLongSportBlock(_ item: CatalogueItem) -> Bool {
+        item.defaultDose.kind == "time" && (item.defaultDose.seconds ?? 0) >= 600
+    }
+
     mutating func fit() {
         let target = decision.durationTarget
         var guardCount = 0
@@ -1049,6 +1054,10 @@ private struct BuildState {
             if let i = picks.lastIndex(where: { $0.block == .cooldown }), picks.filter({ $0.block == .cooldown }).count > 1 { picks.remove(at: i); continue }
             // A core session is its trunk work: a long sport drill (a steady erg) goes before the session's own purpose does.
             if decision.gymFocus == .core, let i = picks.firstIndex(where: { $0.block == .skill }) { picks.remove(at: i); continue }
+            // Phase 2.7: the same for every session that runs over — a timed sport block of ten minutes or more
+            // (a 45-minute steady ride, a 30-minute erg) is the sport's own training, not a drill; it never pushes a
+            // strength session past the time there is or crowds out its main work.
+            if let i = picks.firstIndex(where: { $0.block == .skill && Self.isLongSportBlock($0.item) }) { picks.remove(at: i); continue }
             if picks.filter({ $0.block == .accessory }).count > 2, let i = trimmableAccessory { picks.remove(at: i); continue }
             if picks.filter({ $0.block == .power }).count > 1, let i = picks.lastIndex(where: { $0.block == .power }) { picks.remove(at: i); continue }
             if picks.filter({ $0.block == .prep }).count > 3, let i = picks.lastIndex(where: { $0.block == .prep }) { picks.remove(at: i); continue }
@@ -1085,6 +1094,17 @@ private struct BuildState {
         let endsWhenDone = decision.reasons.contains(.deloadWeek)
             || !developing && !(maintaining && decision.sessionType == .gymDevelopment && decision.gymFocus == nil)
         if endsWhenDone, [.gymDevelopment, .afterPractice].contains(decision.sessionType) {
+            // Phase 2.7: a lighter week is one set fewer than the athlete's normal week. A normal developing gym
+            // session that has the time adds a set to its main and secondary work, so the lighter week keeps that
+            // set too (then `Deload.lighter` takes one off) — otherwise an adult's 4 sets would drop to 2, a
+            // double cut. No accessories, nothing else added.
+            // The same test as a normal week: a focus at its weekly set ceiling (or, without a focus, any full region) doesn't grow.
+            let atCeiling = decision.gymFocus.map { !day.setsFull.isDisjoint(with: $0.regions) } ?? !day.setsFull.isEmpty
+            if decision.reasons.contains(.deloadWeek), developing, decision.sessionType == .gymDevelopment, !atCeiling {
+                // The main lifts always keep it (`fit` takes it back if the time runs out); the rest only with room.
+                extraSets[.primaryStrength] = 1
+                if short(8) { extraSets[.secondaryStrength] = 1 }
+            }
             if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
             return
         }

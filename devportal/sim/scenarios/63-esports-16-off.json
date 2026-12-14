@@ -1,0 +1,23 @@
+{
+  "title": "Esports athlete, 16, off-season, bodyweight",
+  "focus": "Physical conditioning for a seated sport, bodyweight only, no confirmed room.",
+  "athlete": {
+    "id": "sim27-63",
+    "equipment": "bodyweight",
+    "experience": "intermediate",
+    "sport": "esports-physical-conditioning",
+    "age": 16,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

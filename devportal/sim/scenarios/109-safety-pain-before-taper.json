@@ -1,0 +1,47 @@
+{
+  "title": "Track sprinter, 18, hamstring pain the week before a championship",
+  "focus": "Pain inside a taper: safety wins over the meet.",
+  "athlete": {
+    "id": "sim27-109",
+    "equipment": "fullGym",
+    "experience": "experienced",
+    "sport": "track-and-field",
+    "position": "sprints",
+    "age": 18,
+    "goals": [
+      "maxSpeed"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120,
+    "gameDays": [
+      6
+    ]
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "keyEvent",
+      "day": 40,
+      "until": 41,
+      "announced": 0,
+      "value": "championship"
+    },
+    {
+      "kind": "pain",
+      "day": 31,
+      "area": "leg",
+      "level": "some",
+      "resolved": 36
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}
