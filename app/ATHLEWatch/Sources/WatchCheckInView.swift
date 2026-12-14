@@ -125,7 +125,7 @@ struct WatchCheckInView: View {
         )
         // The phone plans the day: the answers travel with the pain flag (one transfer), filed there as today's check-in.
         PhoneWatchBridge.shared.sendToPhone(day: entry.day, pain: pain != nil, painAreas: pain.map { [$0] } ?? [],
-                                            painLevel: pain == nil ? nil : .some, checkIn: entry)
+                                            painLevel: pain == nil ? nil : PainLevel.some, checkIn: entry)
         if let pain {
             WKInterfaceDevice.current().play(.notification)
             askingPain = false

@@ -123,7 +123,6 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
     }
     #endif
 }
-#endif
 
 /// Phase 2.7 (context-flow audit): the Watch's morning check-in (sleep, soreness, energy, stress) used to stay on the
 /// Watch — the phone planned as if no check-in had happened. Now it travels with the pain flag and waits here until the
