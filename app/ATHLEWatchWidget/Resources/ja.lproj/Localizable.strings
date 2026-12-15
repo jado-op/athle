@@ -1257,6 +1257,7 @@
 "Bring your sleep routine with you." = "睡眠のルーティンを持っていきましょう。";
 "Broad developmental principles; not app thresholds." = "広い発達上の原則であり、アプリのしきい値ではありません。";
 "Broad method/outcome links; subgroup doses are not universal optima." = "方法と結果の幅広い関連であり、サブグループの量が普遍的な最適値というわけではありません。";
+"Build" = "強化";
 "Build a short routine and use it every time." = "短いルーティンを作り、毎回使いましょう。";
 "Build a wider base" = "より広い土台を築く";
 "Build and explore" = "作って探す";
@@ -1814,6 +1815,7 @@
 "Each dot is a day: how hard it felt × how long. Dashed line = your usual day." = "ドット1つが1日：どれだけきつく感じたか × どれだけの時間か。破線 = あなたの普段の日。";
 "Each lift over time" = "各リフトの推移";
 "Each logged set counts for the muscles that do the work — fully for the main mover, partly for helpers, not at all for muscles that only stabilise. Brighter means more work; recent sets count more." = "記録した各セットは、働いた筋肉にカウントされます。主動筋には全部、補助筋には一部、安定させるだけの筋肉にはカウントされません。明るいほど多くの仕事、最近のセットほど重く扱われます。";
+"Each morning ATHLE reads these and picks today's workout. When one changes, the plan follows." = "ATHLEは毎朝これらを読み取り、今日のワークアウトを選びます。何かが変われば、プランも変わります。";
 "Each one on its own. Gone means it doesn't hurt at all now, not just better." = "一か所ずつ答えてください。「治った」は、良くなっただけでなく、今はまったく痛くないという意味です。";
 "Each part rests as long as its effort needs." = "各部位は、その運動の強度が必要とするだけ休みます。";
 "Each position needs different things — a goalkeeper trains differently from a midfielder." = "ポジションごとに必要なものが違います。ゴールキーパーはミッドフィールダーとは違う鍛え方をします。";
@@ -1973,6 +1975,7 @@
 "Every change in your body and training." = "あなたの体とトレーニングのすべての変化。";
 "Every conditioning option today would load what hurts or needs kit you don't have, so this is easy movement instead. Conditioning comes back when it fits again." = "今日はどのコンディショニングも痛む部分に負担がかかるか、手元にない器具が必要なので、軽い運動にします。合うようになったらコンディショニングは戻ります。";
 "Every day" = "毎日";
+"Every day is decided fresh" = "毎日、あらためて決める";
 "Every day — consistency is what makes the numbers useful." = "毎日 — 継続が数字を役立つものにします。";
 "Every exercise and drill, with how it looks" = "すべての種目とドリル、見た目つき";
 "Every few weeks, look back: what worked, what didn't, how do you feel? Season reviews turn experience into knowledge." = "数週間ごとに振り返りましょう。何がうまくいき、何がいかず、どう感じていますか？ シーズンの振り返りは、経験を知識に変えます。";
@@ -2684,6 +2687,7 @@
 "How training makes you better" = "トレーニングがあなたをよくする仕組み";
 "How was today?" = "今日はどうでしたか？";
 "How well did you sleep?" = "どれくらいよく眠れましたか？";
+"How you feel" = "体調";
 "How you feel and move is data too." = "あなたの感じ方や動きも、データです。";
 "How you feel, how you move and what your coach sees are data too. Use numbers and feel together." = "感じ方、動き、コーチから見えることも、データです。数字と感覚を合わせて使いましょう。";
 "How you felt this week" = "今週の感じ方";
@@ -3446,6 +3450,7 @@
 "More single-leg control, landing and trunk work." = "片脚のコントロール、着地、体幹をもっと。";
 "More skill plans" = "さらにスキルプラン";
 "More sports" = "さらに競技";
+"More strength work before the season, short sessions that keep it during the season, lighter weeks after it." = "シーズン前は筋力強化を多めに、シーズン中は短いセッションで維持、シーズン後は軽めの週に。";
 "More than 2 years, good technique" = "2年以上、テクニックが良い";
 "More top-speed running and springy lower legs." = "トップスピードのランと、バネのある下腿をもっと。";
 "More work for repeated efforts." = "繰り返す運動にもっと取り組む。";
@@ -4273,6 +4278,7 @@
 "Prep, fast, strong, secondary, trunk, conditioning." = "準備、スピード、強さ、補助、体幹、コンディショニング。";
 "Preparation evidence" = "準備の根拠";
 "Preparation you can point to" = "示すことのできる準備";
+"Prepare" = "準備";
 "Prepare your words" = "言葉を準備する";
 "Press, row, pull‑up, overhead" = "プレス、ロウ、懸垂、オーバーヘッド";
 "Pressing away from the body, horizontally or overhead." = "体から離れる方向に、水平または頭上に押す。";
@@ -4729,6 +4735,7 @@
 "Same breath, same cue word, same movement — every time." = "同じ呼吸、同じキューワード、同じ動き。毎回。";
 "Same calm routine every night." = "毎晩、同じ穏やかなルーティン。";
 "Same feeling, pointed forward." = "同じ感覚を、前に向ける。";
+"Same plan all year" = "1年中同じプラン";
 "Same schedule, dark cool room, screens away." = "同じスケジュール、暗くて涼しい部屋、画面は遠ざける。";
 "Same session as your %@ from %@" = "%@から%@の同じセッション";
 "Same signals" = "同じサイン";
@@ -5092,6 +5099,7 @@
 "Sleep, last 7 nights: %@ a night" = "睡眠、直近7夜：1晩%@";
 "Sleep, load and the last 30 days" = "睡眠、負荷、直近30日";
 "Sleep, recovery and how you feel move the plan. Never guesses." = "睡眠、リカバリー、そして体調がプランを動かします。推測はしません。";
+"Sleep, recovery, practice, games, how you feel and pain decide today's plan." = "睡眠、リカバリー、練習、試合、体調、痛みが今日のプランを決めます。";
 "Sleep, rest days, stress and switching off." = "睡眠、休養日、ストレス、スイッチを切ること。";
 "Sleep, soreness, energy and stress mean most compared with your own normal. After a week or two of check-ins, the app knows your baseline and spots when you're off." = "睡眠、筋肉痛、エネルギー、ストレスは、自分自身の普段と比べたときに最も意味があります。1〜2週間チェックインを続けると、アプリがあなたの基準を学び、普段と違うことに気づきます。";
 "Sleeping in on weekends helps a little. Steady sleep every night helps a lot more." = "週末の寝坊は少し役立ちます。毎晩安定した睡眠のほうがずっと役立ちます。";
@@ -7116,6 +7124,7 @@
 "Your plan changed on %@ days" = "%@日でプランが変わりました";
 "Your plan changes through the season — getting stronger before it, staying fresh during it, recovering after — based on these dates." = "プランはシーズンを通して変わります。シーズンの前は強くなり、期間中はフレッシュに保ち、終わったら回復します。これらの日付をもとにしています。";
 "Your plan changes with the season — this is why." = "プランはシーズンとともに変わります。その理由です。";
+"Your plan follows your season" = "プランはシーズンに合わせて変わる";
 "Your plan is built around it. Add more sports later in Me." = "プランはそれを軸に組まれます。ほかの競技はあとでプロフィールから追加できます。";
 "Your plan is paused. A light workout is optional." = "プランは一時停止中です。軽いワークアウトは任意です。";
 "Your plan only ever uses what you pick here." = "プランは、ここで選んだものだけを使います。";
@@ -7183,9 +7192,11 @@
 "Your training comes after practice." = "トレーニングは練習のあとになります。";
 "Your training leans this way now" = "今、あなたのトレーニングはこちらに寄っています";
 "Your training leans towards them (up to three)." = "トレーニングはそれらに寄せられます（最大3つ）。";
+"Your training load" = "トレーニング負荷";
 "Your training load is down %@%% on your four-week average — a lighter week." = "トレーニング負荷は、4週間の平均より%@%%少ない：軽めの週です。";
 "Your training load is in line with your four-week average." = "トレーニング負荷は、4週間の平均と同程度です。";
 "Your training load is up %@%% on your four-week average — that's a big jump. Consider easing the next couple of days." = "トレーニング負荷は、4週間の平均より%@%%多い：大きな跳ね上がりです。次の数日は楽にすることを考えましょう。";
+"Your training load: more before the season, shorter sessions in season, lighter weeks after it. A plan that stays the same all year stays flat." = "トレーニング負荷：シーズン前は多め、シーズン中は短いセッション、シーズン後は軽め。1年中同じプランだと平らなままです。";
 "Your training tapers for it; it shows up in Competitions and on Home." = "トレーニングはそれに向けて調整されます。大会とホームに表示されます。";
 "Your training week by week" = "週ごとのあなたのトレーニング";
 "Your twin" = "あなたのツイン";
@@ -7219,6 +7230,7 @@
 "Your watch sees it" = "ウォッチが気づいている";
 "Your watch shows several short nights, so today is a bit lighter." = "ウォッチでは、短い夜が続いているので、今日は少し軽めです。";
 "Your watch suggests about %@ (the dot). How it felt decides." = "ウォッチからは約%@と推定されます（点）。決めるのは、どう感じたかです。";
+"Your watch writes sleep, heart and workouts to Apple Health, and ATHLE reads them." = "ウォッチが睡眠・心拍・ワークアウトをApple Healthに記録し、ATHLEがそれを読み取ります。";
 "Your watch's estimate of how much oxygen your body can use at full effort: aerobic fitness. It rises slowly with training." = "全力のときに体が使える酸素量のウォッチによる推定値：有酸素の体力。トレーニングでゆっくり上がります。";
 "Your week" = "あなたの週";
 "Your week rearranges around it — heavy work early, sharp and fresh on the day." = "週はそれを軸に組み直されます：きついトレーニングは早めに、当日はキレとフレッシュさを。";
@@ -7341,6 +7353,7 @@
 "days to go" = "日あと";
 "days to your next tests" = "日、次のテストまで";
 "de Lucena et al., American Journal of Sports Medicine, 2011" = "de Lucena et al., American Journal of Sports Medicine, 2011";
+"decided each morning" = "毎朝決定";
 "deep at the waist" = "ウエストの深部";
 "deep in the hip" = "股関節の奥";
 "deep in the lower back" = "腰の奥";

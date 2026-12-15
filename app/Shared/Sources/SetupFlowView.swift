@@ -12,7 +12,7 @@ public struct SetupFlowView: View {
     @Environment(\.modelContext) private var modelContext
 
     private enum Step: Int, CaseIterable {
-        case sport, position, season, equipment, device, connect, finishing, tour
+        case sport, position, season, seasonPlan, equipment, planInputs, device, connect, finishing, tour
     }
 
     @State private var step: Step = .sport
@@ -64,16 +64,40 @@ public struct SetupFlowView: View {
             case .season:
                 QuestionStep(
                     progress: progress, question: "When's your season?", hint: tr("We filled in the usual dates for \(sport?.name ?? "your sport"). Adjust them to your team's."),
-                    onBack: { go(sport?.hasRoleChoice == true ? .position : .sport) }, tone: .game, onContinue: { go(.equipment) }
+                    onBack: { go(sport?.hasRoleChoice == true ? .position : .sport) }, tone: .game, onContinue: { go(.seasonPlan) }
                 ) {
                     SeasonEditor(start: $seasonStart, end: $seasonEnd)
+                }
+            case .seasonPlan:
+                // Picture page (owner, 2026-12-15, after Cal AI): the athlete's own season, how the plan follows it.
+                QuestionStep(
+                    progress: progress, question: "Your plan follows your season",
+                    onBack: { go(.season) }, tone: .game, onContinue: { go(.equipment) }
+                ) {
+                    VStack(alignment: .leading, spacing: Space.m) {
+                        SeasonPlanChart(start: seasonStart, end: seasonEnd)
+                            .cardStyle()
+                        Text("More strength work before the season, short sessions that keep it during the season, lighter weeks after it.")
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             case .equipment:
                 QuestionStep(
                     progress: progress, question: "What can you train with?", hint: "Only pick what you actually have access to. Nothing is fine too.",
-                    onBack: { go(.season) }, tone: .training, onContinue: { go(.device) }
+                    onBack: { go(.seasonPlan) }, tone: .training, onContinue: { go(.planInputs) }
                 ) {
                     EquipmentChooser(selection: $equipment)
+                }
+            case .planInputs:
+                QuestionStep(
+                    progress: progress, question: "Every day is decided fresh",
+                    hint: "Each morning ATHLE reads these and picks today's workout. When one changes, the plan follows.",
+                    onBack: { go(.equipment) }, tone: .body, onContinue: { go(.device) }
+                ) {
+                    PlanInputsGraphic()
+                        .padding(.vertical, Space.m)
                 }
             case .device:
                 QuestionStep(
@@ -81,9 +105,13 @@ public struct SetupFlowView: View {
                     hint: "A watch, band or ring. It lets ATHLE read your sleep, heart and workouts instead of asking.",
                     buttonTitle: tracksWithDevice == true ? "Continue" : "Finish setup",
                     buttonEnabled: tracksWithDevice == false || (tracksWithDevice == true && !devices.isEmpty),
-                    onBack: { go(.equipment) }, tone: .body, onContinue: chooseDevices
+                    onBack: { go(.planInputs) }, tone: .body, onContinue: chooseDevices
                 ) {
-                    TrackingDeviceQuestion(tracks: $tracksWithDevice, devices: $devices)
+                    VStack(alignment: .leading, spacing: Space.xl) {
+                        HealthFlowGraphic()
+                            .padding(.vertical, Space.s)
+                        TrackingDeviceQuestion(tracks: $tracksWithDevice, devices: $devices)
+                    }
                 }
             case .connect:
                 QuestionStep(

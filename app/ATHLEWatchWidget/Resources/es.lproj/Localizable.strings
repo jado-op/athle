@@ -1257,6 +1257,7 @@
 "Bring your sleep routine with you." = "Lleva contigo tu rutina de sueño.";
 "Broad developmental principles; not app thresholds." = "Principios generales de desarrollo; no umbrales de la app.";
 "Broad method/outcome links; subgroup doses are not universal optima." = "Vínculos generales método/resultado; las dosis de subgrupos no son óptimos universales.";
+"Build" = "Construir";
 "Build a short routine and use it every time." = "Crea una rutina corta y úsala siempre.";
 "Build a wider base" = "Construye una base más amplia";
 "Build and explore" = "Crea y explora";
@@ -1814,6 +1815,7 @@
 "Each dot is a day: how hard it felt × how long. Dashed line = your usual day." = "Cada punto es un día: lo duro que se sintió × cuánto duró. Línea discontinua = tu día habitual.";
 "Each lift over time" = "Cada levantamiento a lo largo del tiempo";
 "Each logged set counts for the muscles that do the work — fully for the main mover, partly for helpers, not at all for muscles that only stabilise. Brighter means more work; recent sets count more." = "Cada serie registrada cuenta para los músculos que hacen el trabajo: del todo para el principal, en parte para los ayudantes, nada para los que solo estabilizan. Más brillante significa más trabajo; las series recientes cuentan más.";
+"Each morning ATHLE reads these and picks today's workout. When one changes, the plan follows." = "Cada mañana ATHLE lee esto y elige el entrenamiento de hoy. Cuando algo cambia, el plan lo sigue.";
 "Each one on its own. Gone means it doesn't hurt at all now, not just better." = "Cada zona por separado. Desaparecido significa que ya no duele nada, no solo que está mejor.";
 "Each part rests as long as its effort needs." = "Cada parte descansa lo que necesita su esfuerzo.";
 "Each position needs different things — a goalkeeper trains differently from a midfielder." = "Cada posición necesita cosas distintas: un portero entrena distinto que un centrocampista.";
@@ -1973,6 +1975,7 @@
 "Every change in your body and training." = "Todos los cambios en tu cuerpo y tu entrenamiento.";
 "Every conditioning option today would load what hurts or needs kit you don't have, so this is easy movement instead. Conditioning comes back when it fits again." = "Hoy cada opción de resistencia cargaría lo que te duele o necesita material que no tienes, así que hoy toca movimiento suave. La resistencia vuelve cuando encaje de nuevo.";
 "Every day" = "Cada día";
+"Every day is decided fresh" = "Cada día se decide de nuevo";
 "Every day — consistency is what makes the numbers useful." = "Cada día: la constancia es lo que hace útiles los números.";
 "Every exercise and drill, with how it looks" = "Todos los ejercicios y ejercicios técnicos, con su aspecto";
 "Every few weeks, look back: what worked, what didn't, how do you feel? Season reviews turn experience into knowledge." = "Cada pocas semanas, mira atrás: qué funcionó, qué no, cómo te sientes. Las revisiones de temporada convierten la experiencia en conocimiento.";
@@ -2684,6 +2687,7 @@
 "How training makes you better" = "Cómo te mejora el entrenamiento";
 "How was today?" = "¿Cómo fue hoy?";
 "How well did you sleep?" = "¿Qué tal dormiste?";
+"How you feel" = "Cómo te sientes";
 "How you feel and move is data too." = "Cómo te sientes y te mueves también son datos.";
 "How you feel, how you move and what your coach sees are data too. Use numbers and feel together." = "Cómo te sientes, cómo te mueves y lo que ve tu entrenador también son datos. Usa los números y la sensación juntos.";
 "How you felt this week" = "Cómo te sentiste esta semana";
@@ -3446,6 +3450,7 @@
 "More single-leg control, landing and trunk work." = "Más control a una pierna, aterrizaje y trabajo de tronco.";
 "More skill plans" = "Más planes de habilidad";
 "More sports" = "Más deportes";
+"More strength work before the season, short sessions that keep it during the season, lighter weeks after it." = "Más fuerza antes de la temporada, sesiones cortas que la mantienen durante la temporada y semanas más suaves después.";
 "More than 2 years, good technique" = "Más de 2 años, buena técnica";
 "More top-speed running and springy lower legs." = "Más carrera a velocidad máxima y parte baja de las piernas elástica.";
 "More work for repeated efforts." = "Más trabajo para esfuerzos repetidos.";
@@ -4273,6 +4278,7 @@
 "Prep, fast, strong, secondary, trunk, conditioning." = "Prep, rápido, fuerte, secundario, tronco, acondicionamiento.";
 "Preparation evidence" = "Evidencia de preparación";
 "Preparation you can point to" = "Preparación que puedes señalar";
+"Prepare" = "Preparar";
 "Prepare your words" = "Prepara tus palabras";
 "Press, row, pull‑up, overhead" = "Press, remo, dominada, por encima de la cabeza";
 "Pressing away from the body, horizontally or overhead." = "Empujar alejándote del cuerpo, en horizontal o por encima de la cabeza.";
@@ -4729,6 +4735,7 @@
 "Same breath, same cue word, same movement — every time." = "La misma respiración, la misma palabra clave, el mismo movimiento: siempre.";
 "Same calm routine every night." = "La misma rutina tranquila cada noche.";
 "Same feeling, pointed forward." = "La misma sensación, dirigida hacia delante.";
+"Same plan all year" = "El mismo plan todo el año";
 "Same schedule, dark cool room, screens away." = "El mismo horario, una habitación oscura y fresca, sin pantallas.";
 "Same session as your %@ from %@" = "La misma sesión que tu %@ del %@";
 "Same signals" = "Las mismas señales";
@@ -5092,6 +5099,7 @@
 "Sleep, last 7 nights: %@ a night" = "Sueño, últimas 7 noches: %@ por noche";
 "Sleep, load and the last 30 days" = "Sueño, carga y los últimos 30 días";
 "Sleep, recovery and how you feel move the plan. Never guesses." = "El sueño, la recuperación y cómo te sientes cambian el plan. Nada se inventa.";
+"Sleep, recovery, practice, games, how you feel and pain decide today's plan." = "El sueño, la recuperación, los entrenamientos, los partidos, cómo te sientes y el dolor deciden el plan de hoy.";
 "Sleep, rest days, stress and switching off." = "Sueño, días de descanso, estrés y desconectar.";
 "Sleep, soreness, energy and stress mean most compared with your own normal. After a week or two of check-ins, the app knows your baseline and spots when you're off." = "El sueño, las agujetas, la energía y el estrés significan más frente a tu propia normalidad. Tras una o dos semanas de check-ins, la app conoce tu referencia y detecta cuándo te sales.";
 "Sleeping in on weekends helps a little. Steady sleep every night helps a lot more." = "Dormir más en fin de semana ayuda un poco. Dormir con regularidad cada noche ayuda mucho más.";
@@ -7116,6 +7124,7 @@
 "Your plan changed on %@ days" = "Tu plan cambió en %@ días";
 "Your plan changes through the season — getting stronger before it, staying fresh during it, recovering after — based on these dates." = "Tu plan cambia a lo largo de la temporada —más fuerte antes, fresco durante, recuperándote después— según estas fechas.";
 "Your plan changes with the season — this is why." = "Tu plan cambia con la temporada: por eso.";
+"Your plan follows your season" = "Tu plan sigue tu temporada";
 "Your plan is built around it. Add more sports later in Me." = "Tu plan se construye en torno a él. Añade más deportes después en Perfil.";
 "Your plan is paused. A light workout is optional." = "Tu plan está en pausa. Un entrenamiento ligero es opcional.";
 "Your plan only ever uses what you pick here." = "Tu plan solo usa lo que eliges aquí.";
@@ -7183,9 +7192,11 @@
 "Your training comes after practice." = "Tu entrenamiento viene después del entrenamiento de equipo.";
 "Your training leans this way now" = "Tu entrenamiento se inclina ahora hacia esto";
 "Your training leans towards them (up to three)." = "Tu entrenamiento se inclina hacia ellos (hasta tres).";
+"Your training load" = "Tu carga de entrenamiento";
 "Your training load is down %@%% on your four-week average — a lighter week." = "Tu carga de entrenamiento está un %@ %% por debajo de tu media de cuatro semanas: una semana más ligera.";
 "Your training load is in line with your four-week average." = "Tu carga de entrenamiento está en línea con tu media de cuatro semanas.";
 "Your training load is up %@%% on your four-week average — that's a big jump. Consider easing the next couple of days." = "Tu carga de entrenamiento está un %@ %% por encima de tu media de cuatro semanas: es un salto grande. Plantéate aflojar los próximos días.";
+"Your training load: more before the season, shorter sessions in season, lighter weeks after it. A plan that stays the same all year stays flat." = "Tu carga de entrenamiento: más antes de la temporada, sesiones más cortas durante la temporada y semanas más suaves después. Un plan igual todo el año se queda plano.";
 "Your training tapers for it; it shows up in Competitions and on Home." = "Tu entrenamiento hace tapering para ello; aparece en Competiciones y en Inicio.";
 "Your training week by week" = "Tu entrenamiento semana a semana";
 "Your twin" = "Tu twin";
@@ -7219,6 +7230,7 @@
 "Your watch sees it" = "Lo ve tu reloj";
 "Your watch shows several short nights, so today is a bit lighter." = "Tu reloj muestra varias noches cortas, así que hoy es un poco más ligero.";
 "Your watch suggests about %@ (the dot). How it felt decides." = "Tu reloj sugiere unos %@ (el punto). Lo que decide es cómo se sintió.";
+"Your watch writes sleep, heart and workouts to Apple Health, and ATHLE reads them." = "Tu reloj guarda sueño, corazón y entrenamientos en Apple Health, y ATHLE los lee.";
 "Your watch's estimate of how much oxygen your body can use at full effort: aerobic fitness. It rises slowly with training." = "La estimación de tu reloj de cuánto oxígeno puede usar tu cuerpo a máximo esfuerzo: condición aeróbica. Sube despacio con el entrenamiento.";
 "Your week" = "Tu semana";
 "Your week rearranges around it — heavy work early, sharp and fresh on the day." = "Tu semana se reorganiza en torno a ello: trabajo duro pronto, afilado y fresco el día.";
@@ -7341,6 +7353,7 @@
 "days to go" = "días por delante";
 "days to your next tests" = "días hasta tus próximas pruebas";
 "de Lucena et al., American Journal of Sports Medicine, 2011" = "de Lucena et al., American Journal of Sports Medicine, 2011";
+"decided each morning" = "decidido cada mañana";
 "deep at the waist" = "profundo en la cintura";
 "deep in the hip" = "profundo en la cadera";
 "deep in the lower back" = "profundo en la zona lumbar";
