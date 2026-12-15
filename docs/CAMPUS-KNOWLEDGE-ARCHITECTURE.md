@@ -1,7 +1,24 @@
 # Campus knowledge architecture — proposal (Project 3)
 
-**Status: a proposal.** Nothing in this document is built, apart from what section 1 calls "today". It belongs to
-Phase 3.1 (knowledge architecture) and is the base Phases 3.2–3.7 read from. Written 2026-12-15.
+**Status: partly built in Phase 3.1** (2026-12-15) — see section 0 for exactly what exists. The rest is still a proposal.
+It is the base Phases 3.2–3.7 read from. The numbers live in the generated `docs/CAMPUS-KNOWLEDGE-3.1.md`.
+
+## 0. What Phase 3.1 built, and what it didn't
+
+| Proposed | State |
+|---|---|
+| Graph in content, validated at build, in the signed pack | **Built.** `content/src/campus/graph.js` (+ `graph-edges.js`, `misconceptions.js`); validator in `validateCampus`; the pack's `graph` key (Campus release 3). Code keys only, no held concept, no restricted lesson. |
+| Edges `builds_on`, `deepens`, `contrasts` | **Built**, plus `applies` (concept used in a concrete situation) and `same_mechanism`. Every edge has a reason (30–160 characters, no "must/cause/guarantee"). Drafted with model help, every reason read by hand, **not expert reviewed**. |
+| Validator rules | **Built:** no cycles in `builds_on`/`deepens`, ≤ 3 `builds_on` out of a concept, ≤ 8 edges per concept, no reverse duplicates, age order (a base never older than what builds on it), nothing open pointing at a held concept, pathway order and length, known contexts. Each rule has a failing fixture (`content/test/campus-graph.test.js`). |
+| Misconception nodes | **Built** as a register: 128 beliefs, each from a retrieval item or a `misconception` scenario choice (every source used exactly once), 32 held. Not yet shipped to the app (3.2 reads it). |
+| `applies_in` | **Built** as a fixed vocabulary of 12 contexts on 27 concepts (`CONTEXTS`, `APPLIES_IN`), shipped per concept. Nothing reads it yet (3.3). The Swift side decodes it as plain strings; there is no Swift copy of the list yet. |
+| Pathways | **Built in content and shipped:** 7 optional walks, prerequisites first, cut to showable lessons in the app (`CampusGraph.lessons(on:)`). **No pathway screen exists in the app yet.** |
+| "Read next" from edges | **Built:** `CampusLinks.next` puts an unread base first, then the next step, the idea in practice, connected ideas; then the hand-picked links and tags. Only lessons the library can show (`LessonPicker.lesson`, which goes through the eligibility door). The reason is kept with each suggestion but **not shown yet**. |
+| Learning objectives as separate nodes (1–3 per concept) | **Not built.** Each concept still has one `objective` sentence in curriculum.js; linking objectives to the items that check them is 3.2 prep. |
+| `corrects`, `uses_literacy`, `supported_by` edges | **Not built.** |
+| Scientific-literacy concepts (~8 new lessons) | **Not built.** The existing `supplements.reading-a-supplement-study` (held) and `body-signals.your-usual-has-context` cover parts; new lessons would need source-checked authoring, not a quick pass. |
+| Legacy decisions (12 duplicates, 21 unmapped) | **Listed, not decided.** The register in `docs/CAMPUS-KNOWLEDGE-3.1.md` gives each old lesson's class; retiring or merging any of them needs the owner. |
+
 
 ## 1. Today
 

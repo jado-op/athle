@@ -102,3 +102,9 @@ test('graph: coverage report numbers add up', () => {
   assert.ok(PATHWAYS.length >= 7);
   for (const ctx of Object.values(APPLIES_IN).flat()) assert.ok(CONTEXTS.includes(ctx));
 });
+
+test('docs/CAMPUS-KNOWLEDGE-3.1.md is current (run node scripts/campus-knowledge.mjs)', async () => {
+  const { knowledgeMarkdown, KNOWLEDGE_DOC } = await import('../scripts/campus-knowledge.mjs');
+  const fs = await import('node:fs');
+  assert.equal(fs.readFileSync(KNOWLEDGE_DOC, 'utf8'), knowledgeMarkdown());
+});

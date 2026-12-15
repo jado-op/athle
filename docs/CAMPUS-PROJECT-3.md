@@ -82,6 +82,13 @@ through the one door. No change to what an athlete sees except clearer "Read nex
 | 3.1-9 | Translations of the new texts (all seven languages) | `l10n.mjs status` 0 open for UI; content gaps listed |
 | 3.1-10 | Docs, status, CI, TestFlight per the usual rules | — |
 
+**State after the first 3.1 pass (2026-12-15):** 3.1-1 built (typed edges, misconceptions, pathways, validator with
+fixtures; objectives stay one sentence per concept); 3.1-2 not built (objectives as nodes); 3.1-3 built as a register (128,
+not yet shipped); 3.1-4 built (181 edges incl. held; no `uses_literacy`); 3.1-5 not built; 3.1-6 listed for the owner, not
+decided; 3.1-7 built except the pathways list and the shown reason; 3.1-8 built in content, no Swift list yet; 3.1-9 UI 0
+open, content gaps remain (see CAMPUS-STATUS); 3.1-10 this pass. Details: `docs/CAMPUS-KNOWLEDGE-ARCHITECTURE.md` §0 and the
+generated `docs/CAMPUS-KNOWLEDGE-3.1.md`.
+
 Risks: pathways drifting into a curriculum athletes feel they must finish (mitigation: no progress %, no locks, review in
 3.8); edge counts growing without meaning (cap 3 `builds_on`, reason lines required); legacy retirement removing something an
 athlete liked (owner approves each).

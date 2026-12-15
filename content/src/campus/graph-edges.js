@@ -6,6 +6,8 @@
  * concrete situation), same_mechanism and contrasts (undirected, listed once).
  */
 export const EDGES = [
+  { from: 'nutrition.after-practice', to: 'nutrition.before-practice', type: 'contrasts',
+    reason: 'Eating before and after practice serve different jobs, readiness first and refilling later.' },
   { from: 'training-science.power-is-fast-force', to: 'training-science.strength-and-skill', type: 'builds_on',
     reason: 'Power is easier to grasp once force capacity and skill are seen as separate qualities.' },
   { from: 'training-science.jumping-and-landing', to: 'training-science.power-is-fast-force', type: 'builds_on',

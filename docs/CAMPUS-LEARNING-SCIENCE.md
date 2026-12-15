@@ -29,6 +29,18 @@ paper itself.
 | P7 Context matters | L4 | the recommender reads the athlete's day | one recommendation service, dismissals respected (3.3) |
 | P8 Honest about evidence | — (product rule) | evidence blocks name limits; population numbers never describe the athlete | scientific-literacy concepts across areas (3.1, 3.5) |
 
+## 2a. What the Phase 3.1 graph takes from this (and doesn't)
+
+- **Prior knowledge first (L4).** "Read next" offers a concept's unread base before the next step. This is a reasonable
+  reading of "learning builds on what you know", not a tested sequencing rule; nothing is locked behind a base.
+- **Wrong answers carry information (P4, L1).** The misconception register names the belief behind each wrong choice.
+  It changes nothing for the athlete yet; 3.2 would use it to re-ask the concept, on the phone only.
+- **Optional pathways (P6, L5, L6).** Seven walks, no percentage, no lock, no streak — a pathway is a suggestion of order,
+  never a course to finish.
+- **Not taken:** no prerequisite gating, no mastery thresholds, no "you're ready for…" labels. None of the references
+  establishes them for voluntary app learning, and they would work against autonomy.
+- **Nothing measured.** No claim that the graph improves learning; §4 still describes how it could be checked.
+
 ## 3. What Campus will not do
 
 - No grades, XP, levels, leaderboards, badges or Campus streaks; no "you're behind".
