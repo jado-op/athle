@@ -27,10 +27,19 @@ enum RigFraming {
         let thumb = thumbIndex(for: playback)
         if !keyframes.contains(thumb) { keyframes.append(thumb) }
         var spans: [Int: (low: Double, high: Double)] = [:]
+        let reach = 24.0
         for keyframe in keyframes {
             var low = Double.infinity, high = -Double.infinity
             let s = playback.still(keyframe)
-            for shape in RigShapes.scene(s, playback: playback, glow: [:], palette: palette) where shape.depth > -1e5 && !shape.isBall {
+            let scene = RigShapes.scene(s, playback: playback, glow: [:], palette: palette)
+            for shape in scene where shape.depth > -1e5 && !shape.isBall {
+                for p in shape.points {
+                    low = min(low, p.x); high = max(high, p.x); minY = min(minY, p.y); maxY = max(maxY, p.y)
+                }
+            }
+            // A ball in or near the hands belongs to the picture; one flying off doesn't shrink the athlete.
+            for shape in scene where shape.isBall {
+                guard shape.points.allSatisfy({ $0.x > low - reach && $0.x < high + reach && $0.y > minY - reach && $0.y < maxY + reach }) else { continue }
                 for p in shape.points {
                     low = min(low, p.x); high = max(high, p.x); minY = min(minY, p.y); maxY = max(maxY, p.y)
                 }

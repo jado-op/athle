@@ -13,7 +13,7 @@ const only = process.argv[3] && process.argv[3] !== 'all' ? process.argv[3].spli
 const columns = Number(process.argv[4] ?? 6);
 const patterns = POSE_PATTERNS.filter((p) => !only || only.includes(p.slug));
 const [cellW, cellH] = [110, 130];
-const SLOTS = 3; // room for a movement with three stills
+const SLOTS = Math.max(3, ...patterns.map((p) => stillsFor(p).length)); // room for the longest movement on the sheet
 
 /** Cycle position of keyframe i (the end of the cycle for a last keyframe that doesn't loop). */
 function positionOf(p, i) {

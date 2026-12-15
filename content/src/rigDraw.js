@@ -801,9 +801,9 @@ export function implementShapes(s, spec, pal) {
       break;
     }
     case 'jumprope': {
-      // The rope's loop passing under the feet: hands → floor → hands.
+      // The rope's loop: under the feet while they are off the floor, over the head while they stand on it.
       const a = implementPoint(s, 'L'), b = implementPoint(s, 'R');
-      const low = Math.min(s.L.toe[1], s.R.toe[1]) - 1;
+      const toes = Math.min(s.L.toe[1], s.R.toe[1]), low = toes > 2.5 ? 1 : Math.max(s.L.shoulder[1], s.R.shoulder[1]) + 40;
       const fw = norm([apply(s.root, [1, 0, 0])[0], 0, apply(s.root, [1, 0, 0])[2]]);
       const pts = [];
       for (let i = 0; i <= 16; i++) {

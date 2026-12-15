@@ -88,10 +88,10 @@ function hurdlesBetween(xs, origin, { skip = 2, count = 6, height = 15, shift = 
     rising = s.pelvis[1] > prev.pelvis[1];
     return peak;
   });
-  // A hurdle under the top of each flight.
+  // A hurdle under each flight, a little before its top; the row stands around the stills, where the athlete is drawn.
   const peaks = xs.slice(1, 7);
   const gap = (peaks[peaks.length - 1] - peaks[0]) / (peaks.length - 1);
-  def('hurdle-hops', 'Mini-hurdle hops', { ...hops, fixture: { kind: 'hurdle', at: peaks[0] - origin, count: peaks.length, gap, height: 15 } });
+  def('hurdle-hops', 'Mini-hurdle hops', { ...hops, fixture: { kind: 'hurdle', at: peaks[0] - origin - 14 + gap * 4, count: 5, gap, height: 15 } });
 }
 
 // ── Stairs: running up, a foot on every step ──────────────────────────────
@@ -216,7 +216,7 @@ def('balance-catch-foam', 'Balance catches on a foam pad', onFoam('balance-catch
 // Route running: the break, then a pass arrives and is caught.
 def('cut-45-catch', '45-degree cut and catch', {
   ...base('cut-45'), ball: { r: 4.6, color: 'brown' },
-  keyframes: base('cut-45').keyframes.map((k, i) => ({ ...k, ball: ['none', { at: [300, 110, -120] }, 'hands'][i], ...(i === 1 ? { ballArc: 24 } : {}) })),
+  keyframes: base('cut-45').keyframes.map((k, i) => ({ ...k, ...(i === 2 ? { pose: { ...k.pose, twist: 0, ...both({ shoulder: 66, elbow: 74, shoulderAbd: -4 }) } } : {}), ball: ['none', { at: [300, 110, -120] }, 'hands'][i], ...(i === 1 ? { ballArc: 24 } : {}) })),
 });
 
 export const EQUIPMENT = lib.patterns;

@@ -523,7 +523,9 @@ struct RigToonScene {
             let c = grip("hands") + fwFlat * 8
             m.slab(c - V3(0, 1, 0), fwFlat * 4, V3(0, 23, 0), azFlat * 16, red)
         case "jumprope":
-            let a = grip("L"), b = grip("R"), low = min(s.L.toe.y, s.R.toe.y) - 1
+            // Under the feet while they are off the floor, over the head while they stand on it.
+            let a = grip("L"), b = grip("R"), toes = min(s.L.toe.y, s.R.toe.y)
+            let low = toes > 2.5 ? 1 : max(s.L.shoulder.y, s.R.shoulder.y) + 40
             let points = (0...24).map { i -> V3 in
                 let t = Double(i) / 24, along = a * (1 - t) + b * t, sag = sin(t * .pi)
                 return V3(along.x, along.y + (low - along.y) * sag, along.z) + fwFlat * (6 * sag)

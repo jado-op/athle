@@ -261,21 +261,36 @@ const stepDownLow = (() => {
 })();
 /** Forward travel that keeps the standing foot where it was on the step. */
 const stepDownShift = (() => { const a = skeleton(stepDownTop), b = skeleton(stepDownLow); return a.L.heel[0] - b.L.heel[0]; })();
+/** Between the two: the standing sole stays on the step (`lift` = how high the lowest point is then). */
+const stepDownAt = (t) => {
+  const p = stepDownFoot({ ...lerpPose(stepDownTop, stepDownLow, t), lift: 0 });
+  const sk = skeleton(p), sole = Math.min(sk.L.heel[1], sk.L.toe[1]);
+  return { ...p, lift: Math.max(0, STEP_DOWN_BOX - (sole - lowestY(sk))) };
+};
 def('step-down', 'Eccentric step-down', {
-  view: 'three-quarter', fixture: { kind: 'box', from: -24, to: 16, top: STEP_DOWN_BOX },
+  view: 'three-quarter', thumb: 5, stills: [0, 5], fixture: { kind: 'box', from: -24, to: 16, top: STEP_DOWN_BOX },
   keyframes: [
-    kf(stepDownTop, 'L', { surface: STEP_DOWN_BOX, hold: 0.35, move: 1.2 }),
-    kf(stepDownLow, 'L', { surface: STEP_DOWN_BOX, hold: 0.2, move: 0.9 }),
-    kf(stepDownTop, 'L', { surface: STEP_DOWN_BOX, hold: 0.1 }),
+    kf(stepDownTop, 'air', { hold: 0.35, move: 0.24 }),
+    ...[0.2, 0.4, 0.6, 0.8].map((t) => kf(stepDownAt(t), 'air', { move: 0.24 })),
+    kf(stepDownLow, 'air', { hold: 0.2, move: 0.18 }),
+    ...[0.8, 0.6, 0.4, 0.2].map((t) => kf(stepDownAt(t), 'air', { move: 0.18 })),
+    kf(stepDownTop, 'air', { hold: 0.1 }),
   ],
 });
+const lungeSide = (() => {
+  const p = P({ hipL: 98, kneeL: 104, ankleL: 32, hipAbdL: 26, hipRotL: -14, hipR: 24, kneeR: 2, spine: 40, neck: -28, ...both({ shoulder: 112, elbow: 10, shoulderAbd: 4 }) });
+  return solve(p, 'hipAbdR', (sk) => sk.R.ankle[1] - sk.L.ankle[1], 0, 85);
+})();
 def('lateral-lunge', 'Lateral lunge', {
-  view: 'front',
-  keyframes: rep3(
-    P(both({ hipAbd: 14, shoulder: 10 })),
-    solve(P({ hipL: 84, kneeL: 100, ankleL: 30, hipAbdL: 30, hipRotL: -12, hipR: 6, kneeR: 0, spine: 34, neck: -20,
-      shoulderL: 84, shoulderR: 84, elbowL: 20, elbowR: 20 }), 'hipAbdR', (sk) => sk.R.ankle[1] - sk.L.ankle[1], 0, 85),
-    { contact: 'feet' }),
+  view: 'front', stills: [0, 1, 2],
+  // Feet together → a wide step (the other foot stays) → sit back into that hip with the other leg straight.
+  keyframes: [
+    kf(P(both({ hipAbd: 2, shoulder: 6 })), 'feet', { hold: 0.3, move: 0.4 }),
+    kf(P({ hipL: 34, kneeL: 40, hipAbdL: 26, hipR: 10, kneeR: 12, ankleR: 8, spine: 12, ...both({ shoulder: 50, elbow: 20 }) }), 'R', { move: 0.45 }),
+    kf(lungeSide, 'feet', { hold: 0.25, move: 0.45 }),
+    kf(P({ hipL: 34, kneeL: 40, hipAbdL: 26, hipR: 10, kneeR: 12, ankleR: 8, spine: 12, ...both({ shoulder: 50, elbow: 20 }) }), 'R', { move: 0.4 }),
+    kf(P(both({ hipAbd: 2, shoulder: 6 })), 'feet', { hold: 0.1 }),
+  ],
 });
 
 // Hinges ---------------------------------------------------------------
@@ -342,7 +357,7 @@ def('bent-over-row', 'Barbell bent-over row', {
   view: 'three-quarter', implement: { kind: 'barbell', at: 'hands' },
   keyframes: rep3(rowHang, rowTop, { down: 0.7, upT: 0.9, holdTop: 0.25 }),
 });
-const slHinge = (lean, backHip, knee = 14) => P({ spine: lean, neck: -24, hipL: lean + 6, kneeL: knee, ankleL: 8,
+const slHinge = (lean, backHip, knee = 14) => P({ spine: lean, neck: -lean * 0.35, hipL: lean + 6, kneeL: knee, ankleL: 8,
   hipR: -(90 - lean) * 0.2 + backHip, kneeR: 6, ankleR: 10, shoulderL: lean, shoulderR: lean, elbowL: 4, elbowR: 4 });
 def('single-leg-rdl', 'Single-leg Romanian deadlift', {
   implement: { kind: 'dumbbell', at: 'R' },
@@ -376,6 +391,8 @@ def('hip-thrust', 'Barbell hip thrust', {
   thumb: 3,
 });
 const bridgeArms = both({ shoulder: 12, shoulderAbd: 18, elbow: 2 });
+/** Straight arms resting on the floor beside the hips, whatever the trunk's slope. */
+const armsOnFloor = (p, floor = floorY) => ['L', 'R'].reduce((q, s) => solve(q, `shoulder${s}`, (sk) => Math.min(sk[s].wrist[1] - 2.7, sk[s].handTip[1] - 1.5) - floor(sk), -60, 60), { ...p, wristL: 0, wristR: 0 });
 const pelvisBack = (sk) => add(sk.pelvis, fwd(sk), -9.5);
 const lieFlat = (p) => {
   let q = { ...p };
@@ -386,22 +403,23 @@ const lieFlat = (p) => {
   }
   return q;
 };
-const bridgeDown = lieFlat(P(both({ hip: 60, knee: 104, ankle: 10, hipAbd: 8 }), bridgeArms));
-const bridgeUp = backAt(P(both({ hip: 2, knee: 96, ankle: 10, hipAbd: 8 }), bridgeArms), 0);
+const bridgeDown = armsOnFloor(lieFlat(P(both({ hip: 60, knee: 104, ankle: 10, hipAbd: 8 }), bridgeArms)));
+const bridgeUp = armsOnFloor(backAt(P(both({ hip: 2, knee: 96, ankle: 10, hipAbd: 8 }), bridgeArms), 0));
 def('glute-bridge', 'Glute bridge', {
   keyframes: [
-    ...tween(kf(bridgeDown, 'feet', { hold: 0.3, move: 0.8 }), kf(bridgeUp, 'feet'), 2, (q) => backAt(q, 0)),
-    ...tween(kf(bridgeUp, 'feet', { hold: 0.4, move: 0.8 }), kf(bridgeDown, 'feet'), 2, (q) => backAt(q, 0)),
+    ...tween(kf(bridgeDown, 'feet', { hold: 0.3, move: 0.8 }), kf(bridgeUp, 'feet'), 2, (q) => armsOnFloor(backAt(q, 0))),
+    ...tween(kf(bridgeUp, 'feet', { hold: 0.4, move: 0.8 }), kf(bridgeDown, 'feet'), 2, (q) => armsOnFloor(backAt(q, 0))),
     kf(bridgeDown, 'feet', { hold: 0.1 }),
   ],
   thumb: 3,
 });
-const slbDown = lieFlat(P({ hipL: 60, kneeL: 104, ankleL: 10, hipR: 60, kneeR: 0, ankleR: 10, ...bridgeArms }));
-const slbUp = backAt(P({ hipL: 2, kneeL: 96, ankleL: 10, hipR: 34, kneeR: 0, ankleR: 10, ...bridgeArms }), 0);
+// The free leg stays long, thighs side by side.
+const slbDown = armsOnFloor(lieFlat(P({ hipL: 60, kneeL: 104, ankleL: 10, hipR: 60, kneeR: 4, ankleR: 10, ...bridgeArms })));
+const slbUp = armsOnFloor(backAt(P({ hipL: 2, kneeL: 96, ankleL: 10, hipR: 6, kneeR: 4, ankleR: 10, ...bridgeArms }), 0));
 def('single-leg-glute-bridge', 'Single-leg glute bridge', {
   keyframes: [
-    ...tween(kf(slbDown, 'L', { hold: 0.3, move: 0.8 }), kf(slbUp, 'L'), 2, (q) => backAt(q, 0)),
-    ...tween(kf(slbUp, 'L', { hold: 0.4, move: 0.8 }), kf(slbDown, 'L'), 2, (q) => backAt(q, 0)),
+    ...tween(kf(slbDown, 'L', { hold: 0.3, move: 0.8 }), kf(slbUp, 'L'), 2, (q) => armsOnFloor(backAt(q, 0))),
+    ...tween(kf(slbUp, 'L', { hold: 0.4, move: 0.8 }), kf(slbDown, 'L'), 2, (q) => armsOnFloor(backAt(q, 0))),
     kf(slbDown, 'L', { hold: 0.1 }),
   ],
   thumb: 3,
@@ -428,8 +446,8 @@ def('reverse-nordic', 'Reverse Nordic', {
 /** Lying face down on the machine pad, hands holding its front end. */
 const proneLegs = (knee) => {
   // The pad top is 15 below the pelvis centre; the hands rest on its front end (they may not go below it).
-  const grip = (sgn) => (sk) => [sk.pelvis[0] + 58, sk.pelvis[1] - 15 + 3.5, sgn * 17];
-  return reachBoth(P(both({ knee, ankle: 0, shoulder: 150, shoulderAbd: 30, elbow: 90 }), { spine: 90, neck: -20 }), grip(1), grip(-1));
+  const grip = (sgn) => (sk) => [sk.pelvis[0] + 60, sk.pelvis[1] - 15 + 3.5, sgn * 24];
+  return reachBoth(P(both({ knee, ankle: 0, shoulder: 150, shoulderAbd: 30, elbow: 90 }), { spine: 90, neck: -20 }), grip(1), grip(-1), { rot: [-90, -75, -60, -45, -30, -15, 0, 15, 30, 45, 60, 75, 90], prefer: (sk, s) => Math.max(0, sk.pelvis[1] - 10.5 - sk[s].elbow[1]) * 5 });
 };
 def('prone-leg-curl', 'Lying leg curl', {
   // The pad runs from the chest to just above the knees; the lower legs curl free.
@@ -447,9 +465,7 @@ const slider = (knee, lift) => {
   // Pelvis height changes monotonically with hip flexion here; bisect.
   const flo = f(lo);
   for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (Math.sign(f(m)) === Math.sign(flo)) lo = m; else hi = m; }
-  // Arms long on the floor beside the hips, palms down.
-  const armsDown = (sgn) => (sk) => [sk.pelvis[0] - 8, sk.L.heel[1] + 2.5, sgn * 22];
-  return flatHands(reachBoth(base((lo + hi) / 2), armsDown(1), armsDown(-1)));
+  return armsOnFloor(P(base((lo + hi) / 2), both({ elbow: 2, shoulderAbd: 16 })), (sk) => sk.L.heel[1]);
 };
 def('hamstring-slider-curl', 'Hamstring slider curl', {
   thumb: 1,
@@ -617,15 +633,15 @@ def('hanging-knee-raise', 'Hanging knee raise', {
   keyframes: rep3(barHang, P(both({ shoulder: 172, shoulderAbd: 18, elbow: 4, hip: 104, knee: 100, ankle: -10 }), { spine: -8 }), { contact: 'grip', down: 0.8, upT: 0.9 })
     .map((k, i) => (i === 0 ? { ...k, surface: 14 } : k)),
 });
-/** Inverted row under a waist-high bar (85 above the heels), 95 back from the heels towards the head. */
-const rowBar = (sk, sgn) => [sk.L.heel[0] - 95, sk.L.heel[1] + 85, sgn * 24];
+/** Inverted row under a low bar (72 above the heels), 95 back from the heels towards the head. */
+const rowBar = (sk, sgn) => [sk.L.heel[0] - 95, sk.L.heel[1] + 72, sgn * 24];
 const invRow = (chestToBar) => {
   const base = (sp) => P(both({ ankle: 22, shoulder: 90, shoulderAbd: 20 }), { spine: sp, neck: 0 });
   // Bottom: straight arms reach the bar (body about 18° off the floor); top: the chest is at the bar.
   const gap = chestToBar
     ? (sk) => add(add(sk.pelvis, up(sk), 30), fwd(sk), 10)[1] - (rowBar(sk, 1)[1] - 5)
     : (sk) => { const bar = rowBar(sk, 1); return Math.hypot(bar[0] - sk.L.shoulder[0], bar[1] - sk.L.shoulder[1], bar[2] - sk.L.shoulder[2]) - (ARM - 1); };
-  return reachBoth(solve(base(-60), 'spine', gap, -100, -30), (sk) => rowBar(sk, 1), (sk) => rowBar(sk, -1), { rot: ROTS, prefer: (sk, sd) => -sk[sd].elbow[1] });
+  return reachBoth(solve(base(-60), 'spine', gap, -100, -30), (sk) => rowBar(sk, 1), (sk) => rowBar(sk, -1), { rot: ROTS, prefer: (sk, sd) => (chestToBar ? 1 : -1) * sk[sd].elbow[1] });
 };
 def('inverted-row', 'Inverted row', {
   view: 'side', fixture: { kind: 'bar' },
@@ -660,7 +676,7 @@ def('face-pull', 'Face pull', {
 });
 def('band-pull-apart', 'Band pull-apart', {
   view: 'front', implement: { kind: 'band', at: 'hands' },
-  keyframes: rep3(P(both({ shoulder: 90, shoulderAbd: 4, elbow: 0 })), P(both({ shoulder: 90, shoulderAbd: 86, elbow: 0 })), { down: 0.7, upT: 0.8 }),
+  keyframes: rep3(P(both({ shoulder: 90, shoulderAbd: 4, elbow: 0 })), P(both({ shoulder: 90, shoulderAbd: 66, elbow: 0 })), { down: 0.7, upT: 0.8 }),
 });
 const flyHinge = { ...both({ hip: 72, knee: 22, ankle: 10, hipAbd: 6 }), spine: 62, neck: -26 };
 def('reverse-fly', 'Bent-over reverse fly', {
@@ -735,7 +751,7 @@ def('sprint', 'Sprinting', {
 });
 def('jog', 'Easy run', {
   path: { kind: 'line', length: 380 },
-  loop: true, thumb: 0,
+  loop: true, thumb: 0, stills: [0, 1, 2, 3],
   keyframes: gait([
     { hipL: 26, kneeL: 14, ankleL: 4, hipR: -10, kneeR: 70, ankleR: -20, ...armsSwing(-26, 34, 86) },
     { hipL: 4, kneeL: 32, ankleL: 18, hipR: 30, kneeR: 88, ankleR: 0, ...armsSwing(-6, 16, 86) },
@@ -789,7 +805,7 @@ def('a-skip', 'A-skip', {
 });
 def('b-skip', 'B-skip', {
   path: { kind: 'line', length: 300, speed: 95 },
-  loop: true, thumb: 2,
+  loop: true, thumb: 2, stills: [0, 1, 2, 5, 6],
   keyframes: gait([
     { hipL: 0, kneeL: 8, ankleL: 0, hipR: 30, kneeR: 50, ...armsSwing(-10, 20, 90) },
     { hipL: -6, kneeL: 4, ankleL: -34, hipR: 88, kneeR: 100, ankleR: 10, ...armsSwing(55, -45, 90), lift: 5 },
@@ -799,16 +815,17 @@ def('b-skip', 'B-skip', {
 });
 def('backpedal', 'Backpedal', {
   path: { kind: 'line', length: 300, dir: 'back', speed: 130 },
-  loop: true, thumb: 0,
+  loop: true, thumb: 0, stills: [0, 1, 2, 3],
+  // Low, chest over the toes: the front foot pushes while the other reaches back to land on the ball of the foot.
   keyframes: gait([
-    { hipL: 44, kneeL: 60, ankleL: 24, hipR: 64, kneeR: 90, ankleR: -10, ...armsSwing(-20, 30, 88) },
-    { hipL: 36, kneeL: 48, ankleL: 18, hipR: 44, kneeR: 70, ankleR: -20, ...armsSwing(20, -20, 88), lift: 2 },
-  ], { lean: 26, neck: -18, move: 0.14 }),
+    { hipL: 58, kneeL: 62, ankleL: 26, hipR: 34, kneeR: 96, ankleR: -12, ...armsSwing(-10, 20, 88) },
+    { hipL: 66, kneeL: 34, ankleL: -10, hipR: 2, kneeR: 46, ankleR: -24, ...armsSwing(34, -24, 88), lift: 1 },
+  ], { lean: 30, neck: -22, move: 0.14 }),
 });
 
 // Starts and changes of direction -------------------------------------------
 def('acceleration-start', 'Acceleration start', {
-  thumb: 1,
+  thumb: 1, stills: [0, 1, 3],
   keyframes: [
     kf(P({ spine: 30, neck: -14, hipL: 50, kneeL: 56, ankleL: 24, hipR: -4, kneeR: 40, ankleR: -30, ...armsSwing(-30, 40, 88) }), 'L+Rtoe', { hold: 0.35, move: 0.18 }),
     kf(P({ spine: 46, neck: -10, hipL: 8, kneeL: 10, ankleL: -32, hipR: 96, kneeR: 110, ankleR: 10, ...armsSwing(60, -50, 88) }), 'Ltoe', { move: 0.18 }),
@@ -826,10 +843,10 @@ def('three-point-start', 'Three-point stance start', {
   ],
 });
 def('falling-start', 'Falling start', {
-  thumb: 1,
+  thumb: 1, stills: [0, 1, 2, 3],
   keyframes: [
     kf(P(both({ ankle: -4 }), { spine: 2 }), 'feet', { hold: 0.3, move: 0.5 }),
-    kf(P({ spine: 20, hipL: -20, kneeL: 4, ankleL: -10, hipR: -20, kneeR: 4, ankleR: 10, ...armsSwing(0, 0, 10) }), 'Ltoe+Rtoe', { move: 0.2 }),
+    kf(P(both({ hip: 0, knee: 2, ankle: 22 }), { spine: 20, neck: -8, ...armsSwing(4, 4, 10) }), 'feet', { move: 0.2 }),
     kf(P({ spine: 40, neck: -10, hipL: 10, kneeL: 10, ankleL: -30, hipR: 94, kneeR: 110, ankleR: 10, ...armsSwing(60, -50, 88) }), 'Ltoe', { move: 0.2 }),
     kf(P({ spine: 40, neck: -8, hipR: -6, kneeR: 12, ankleR: -30, hipL: 94, kneeL: 104, ankleL: 8, ...armsSwing(-50, 64, 88), lift: 2 }), 'Rtoe', { hold: 0.3, travel: [42, 0] }),
   ],
@@ -845,14 +862,15 @@ def('deceleration-stop', 'Deceleration to a stop', {
   ],
 });
 def('cut-45', '45-degree cut', {
-  view: 'three-quarter', thumb: 1,
+  view: 'three-quarter', thumb: 1, stills: [0, 1, 2],
   keyframes: [
     kf(P({ spine: 14, hipL: 40, kneeL: 30, ankleL: 10, hipR: -20, kneeR: 70, ankleR: -24, ...armsSwing(-30, 40, 88), lift: 3 }), 'air', { move: 0.16 }),
-    kf(clear(P({ spine: 24, neck: -12, hipR: 40, kneeR: 42, ankleR: 18, hipAbdR: 16, hipL: 0, kneeL: 30, ankleL: -10, hipAbdL: 4, bend: 8, ...armsSwing(20, 30, 80), twist: -18 }), 'R'), 'R', { hold: 0.12, move: 0.2, travel: [28, 0] }),
-    kf(P({ spine: 30, neck: -10, turn: 45, hipR: -10, kneeR: 14, ankleR: -30, hipL: 90, kneeL: 100, ankleL: 8, ...armsSwing(50, -40, 88), lift: 2 }), 'Rtoe', { hold: 0.3 }),
+    // The outside (right) foot planted wide of the body, knee bent over it, the trunk already leaning the new way.
+    kf(clear(P({ spine: 26, neck: -16, bend: 10, turn: 12, hipR: 44, kneeR: 34, ankleR: 14, hipAbdR: 34, hipRotR: -6, hipL: 52, kneeL: 84, ankleL: -6, hipAbdL: 4, ...armsSwing(30, -20, 80) }), 'R'), 'R', { hold: 0.12, move: 0.2, travel: [28, 0] }),
+    kf(P({ spine: 34, neck: -12, turn: 45, hipR: -10, kneeR: 14, ankleR: -30, hipL: 94, kneeL: 104, ankleL: 8, ...armsSwing(-50, 60, 88), lift: 2 }), 'Rtoe', { hold: 0.3 }),
   ],
 });
-const stance = both({ hip: 44, knee: 54, ankle: 24, hipAbd: 20, hipRot: -4, shoulder: 30, elbow: 80, shoulderAbd: 14 });
+const stance = both({ hip: 56, knee: 66, ankle: 28, hipAbd: 20, hipRot: -4, shoulder: 30, elbow: 80, shoulderAbd: 14 });
 // Low the whole way: the trail leg pushes, the lead foot reaches, then the feet close to hip width — never together.
 const shuffleLow = { ...both({ hip: 66, knee: 72, ankle: 28, hipRot: -8, shoulder: 52, elbow: 70, shoulderAbd: 16 }), spine: 34, neck: -22 };
 def('lateral-shuffle', 'Lateral shuffle', {
@@ -866,7 +884,7 @@ def('lateral-shuffle', 'Lateral shuffle', {
 });
 def('crossover-run', 'Crossover run', {
   path: { kind: 'line', length: 300, dir: 'left', speed: 170 },
-  view: 'front', loop: true, thumb: 1,
+  view: 'front', loop: true, thumb: 1, stills: [0, 1, 2, 3],
   keyframes: [
     kf(P(stance, { spine: 20, neck: -12, twist: 10 }), 'air', { move: 0.14 }),
     kf(P(stance, { spine: 20, neck: -12, hipR: 64, kneeR: 80, hipAbdR: -18, hipRotR: -20, twist: -24, turn: -20, lift: 3 }), 'air', { move: 0.14 }),
@@ -911,7 +929,7 @@ def('vertical-jump', 'Countermovement jump', {
   ],
 });
 def('tuck-jump', 'Tuck jump', {
-  view: 'side', thumb: 3,
+  view: 'side', thumb: 3, stills: [0, 2, 3, 4],
   keyframes: [
     kf(P(both({ hip: 40, knee: 46, ankle: 20, shoulder: -30, elbow: 20 }), { spine: 20 }), 'feet', { hold: 0.15, move: 0.18 }),
     kf(takeoff, 'Ltoe+Rtoe', { move: 0.15 }),
@@ -932,7 +950,7 @@ def('broad-jump', 'Broad jump', {
   ],
 });
 def('box-jump', 'Box jump', {
-  thumb: 5, fixture: { kind: 'box', from: 58, to: 104, top: 50 },
+  thumb: 5, stills: [0, 1, 3, 5, 6], fixture: { kind: 'box', from: 58, to: 104, top: 50 },
   keyframes: [
     kf(P(both({ hipAbd: 6 })), 'feet', { hold: 0.3, move: 0.45 }),
     kf(jumpLoad, 'feet', { hold: 0.05, move: 0.18 }),
@@ -945,7 +963,7 @@ def('box-jump', 'Box jump', {
   ],
 });
 def('depth-jump', 'Depth jump', {
-  thumb: 3, fixture: { kind: 'box', from: -26, to: 16, top: 40 },
+  thumb: 3, stills: [0, 2, 4, 5], fixture: { kind: 'box', from: -26, to: 16, top: 40 },
   keyframes: [
     kf(P({ hipR: 30, kneeR: 30, ankleR: 0, shoulderL: 20, shoulderR: 20 }), 'L', { hold: 0.3, move: 0.3, surface: 40 }),
     kf(P(both({ ankle: -20, knee: 10, shoulder: 30 }), { lift: 2 }), 'air', { move: 0.3, surface: 40, travel: [36, 0] }),
@@ -964,7 +982,7 @@ def('drop-landing', 'Drop landing', {
   ],
 });
 def('single-leg-hop-stick', 'Single-leg hop and stick', {
-  thumb: 3, stills: [0, 3],
+  thumb: 3, stills: [0, 1, 2, 3],
   keyframes: [
     kf(P({ hipL: 30, kneeL: 34, ankleL: 16, hipR: 40, kneeR: 80, spine: 20, shoulderL: -30, shoulderR: -30 }), 'L', { hold: 0.3, move: 0.2 }),
     kf(P({ ankleL: -30, hipR: 50, kneeR: 90, shoulderL: 90, shoulderR: 90, elbowL: 20, elbowR: 20 }), 'Ltoe', { move: 0.25 }),
@@ -973,7 +991,7 @@ def('single-leg-hop-stick', 'Single-leg hop and stick', {
   ],
 });
 def('split-squat-jump', 'Split-squat jump', {
-  thumb: 2, loop: true,
+  thumb: 2, loop: true, stills: [0, 1, 2, 3],
   keyframes: [
     kf(splitFit(88, 92, -12, { spine: 6, ...armsSwing(-20, 30, 80) }), 'L+Rtoe', { hold: 0.05, move: 0.25 }),
     kf(P({ ankleL: -20, ankleR: -20, hipL: 20, hipR: -10, kneeR: 20, ...armsSwing(40, -30, 80), lift: 22 }), 'air', { move: 0.22 }),
@@ -1008,7 +1026,7 @@ def('jump-rope', 'Jump rope', {
 });
 def('bound', 'Bounding', {
   path: { kind: 'line', length: 420 },
-  loop: true, thumb: 1,
+  loop: true, thumb: 1, stills: [0, 1, 2, 4],
   keyframes: gait([
     { hipL: 40, kneeL: 20, ankleL: 4, hipR: -20, kneeR: 50, ankleR: -24, ...armsSwing(-40, 50, 60) },
     { hipL: -30, kneeL: 10, ankleL: -30, hipR: 88, kneeR: 90, ankleR: 10, ...armsSwing(70, -50, 40), lift: 10 },
@@ -1288,7 +1306,7 @@ const walkPhases = (arms, extra = {}) => [
   { hipL: -10, kneeL: 28, ankleL: -22, hipR: 22, kneeR: 2, ankleR: 10, ...arms, ...extra },
 ];
 def('farmers-carry', "Farmer's carry", {
-  path: { kind: 'line', length: 280, speed: 100 }, view: 'three-quarter', loop: true, thumb: 0, implement: { kind: 'dumbbells', at: 'hands' }, keyframes: gait(walkPhases(carryArms), { move: 0.2 }) });
+  path: { kind: 'line', length: 280, speed: 100 }, view: 'three-quarter', loop: true, thumb: 0, stills: [0, 1, 2, 3], implement: { kind: 'dumbbells', at: 'hands' }, keyframes: gait(walkPhases(carryArms), { move: 0.2 }) });
 def('suitcase-carry', 'Suitcase carry', {
   path: { kind: 'line', length: 280, dir: 'left', speed: 100 }, view: 'front', loop: true, thumb: 0, implement: { kind: 'dumbbell', at: 'R' }, keyframes: gait(walkPhases({ ...carryArms, shoulderAbdL: 20 }, { bend: 3 }), { move: 0.2 }) });
 def('overhead-carry', 'Overhead carry', {
@@ -1332,47 +1350,53 @@ const ohLoad = P({ hipL: 20, kneeL: 10, hipR: -14, kneeR: 16, ankleR: -20, ...bo
 const ohRelease = P({ hipL: 34, kneeL: 22, ankleL: 12, hipR: -8, kneeR: 12, ankleR: -32, ...both({ shoulder: 110, elbow: 4 }), spine: 24 });
 throwPattern('overhead-throw-medball', 'Overhead medicine-ball throw', { load: ohLoad, loadC: 'L+Rtoe', release: ohRelease, releaseC: 'L+Rtoe', windup: 0.25, to: [280, 40, 0], arc: 40 });
 throwPattern('overhead-throw-wall', 'Overhead medicine-ball throw to a wall', { load: ohLoad, loadC: 'L+Rtoe', release: ohRelease, releaseC: 'L+Rtoe', windup: 0.25, to: [104, 60, 0], wall: 110 });
+/** Both hands on a ball straight above / in front of the body, `half` apart. */
+const onBall = (p, f, h) => reachBoth(p, (sk) => add(sk.pelvis, [f, h, 6.5]), (sk) => add(sk.pelvis, [f, h, -6.5]), { rot: [-30, -15, 0, 15, 30], prefer: (sk, s) => Math.abs(sk[s].elbow[2]) });
+const slamTop = onBall(P(both({ ankle: -26, hipAbd: 10 }), { spine: -8 }), 4, 88);
+const slamLow = onBall(P(both({ hip: 96, knee: 70, ankle: 26, hipAbd: 12 }), { spine: 66, neck: -26 }), 46, -28);
 // Slam: driven into the floor in front of the feet, one bounce back up to the hands.
 def('medball-slam', 'Medicine-ball slam', {
   view: 'three-quarter', thumb: 1, ball: MEDBALL,
   keyframes: [
-    kf(P(both({ ankle: -26, shoulder: 186, elbow: 20, hipAbd: 10 }), { spine: -8 }), 'Ltoe+Rtoe', { hold: 0.2, move: 0.22, ball: 'hands' }),
-    kf(P(both({ hip: 96, knee: 70, ankle: 26, shoulder: 70, elbow: 10, hipAbd: 12 }), { spine: 70, neck: -20 }), 'feet', { hold: 0.2, move: 0.3, ball: { floor: 'hands', dx: 6 } }),
-    kf(P(both({ hip: 96, knee: 70, ankle: 26, shoulder: 70, elbow: 10, hipAbd: 12 }), { spine: 70, neck: -20 }), 'feet', { hold: 0.15, move: 0.6, ball: 'hands' }),
-    kf(P(both({ ankle: -26, shoulder: 186, elbow: 20, hipAbd: 10 }), { spine: -8 }), 'Ltoe+Rtoe', { hold: 0.1, ball: 'hands' }),
+    kf(slamTop, 'Ltoe+Rtoe', { hold: 0.2, move: 0.22, ball: 'hands' }),
+    kf(slamLow, 'feet', { hold: 0.2, move: 0.3, ball: { floor: 'hands', dx: 6 } }),
+    kf(slamLow, 'feet', { hold: 0.15, move: 0.6, ball: 'hands' }),
+    kf(slamTop, 'Ltoe+Rtoe', { hold: 0.1, ball: 'hands' }),
   ],
 });
 // Side-on throws to the athlete's right. Both hands stay on the ball; the hips turn first, the back (left) heel comes up.
 const ROT = [-60, -45, -30, -15, 0, 15, 30, 45, 60];
 /** Both hands on a ball `f` forward, `h` up, `l` left of the pelvis, in the axes of a body turned by `turn`. */
-const ballAt = (p, turn, f, h, l) => {
+const ballAt = (p, turn, f, h, l, half = 6.5) => {
   const c = Math.cos((turn * Math.PI) / 180), n = Math.sin((turn * Math.PI) / 180);
   const at = (w) => (sk) => {
     const z = apply(sk.chest, [0, 0, 1]);
     return add(add(sk.pelvis, [f * c - l * n, h, f * n + l * c]), z, w);
   };
-  return reachBoth(p, at(6.5), at(-6.5), { rot: ROT, prefer: elbowsDown });
+  return reachBoth(p, at(half), at(-half), { rot: ROT, prefer: elbowsDown });
 };
 const rotStance = { ...both({ hip: 40, knee: 46, ankle: 20, hipAbd: 18 }), spine: 20, neck: -10 };
 const rotLoad = ballAt(P(rotStance, { twist: 42, neckTurn: -40, hipL: 46, kneeL: 54 }), 0, 12, 12, 25);
 const rotHips = ballAt(plantFeet(P(rotStance, { turn: -34, twist: 34, neckTurn: -36, spine: 16 }), P(rotStance)), 0, 23, 14, 8);
-const rotRelease = (() => {
-  const feet = plantFeet(P(rotStance, { turn: -64, twist: -22, neckTurn: 0, spine: 12, neck: -4, hipRotR: 30 }), P(rotStance));
+/** Hips turned to the target; the back (left) foot turns on its ball: heel up, the ankle over the toes. */
+const rotThrough = (pose) => {
+  const feet = plantFeet(P(rotStance, { turn: -64, twist: -22, spine: 12, neck: -4, hipRotR: 30 }, pose), P(rotStance));
   const L = skeleton(feet).L.ankle;
-  // The back foot turns on its ball: heel up, the ankle over the toes.
-  return ballAt(toeDown(reachLeg(feet, 'L', () => add(L, [0, 9, -7])), 'L'), -90, 53, 31, 0);
-})();
-const rotThrow = (slug, name, extra) => def(slug, name, {
+  return toeDown(reachLeg(feet, 'L', () => add(L, [0, 9, -7])), 'L');
+};
+const rotRelease = ballAt(rotThrough({}), -90, 53, 31, 0);
+const SIDE_WALL = { fixture: { kind: 'wall', side: 1, at: -128 } };
+const rotThrow = (slug, name, [load, hips, release], { to, hand = 'hands', arc = 6, back = hand, ...extra }) => def(slug, name, {
   view: 'front', thumb: 1, ball: MEDBALL, stills: [0, 1, 2], ...extra,
   keyframes: [
-    kf(rotLoad, 'feet', { hold: 0.3, move: 0.18, ball: 'hands' }),
-    kf(rotHips, 'R+Ltoe', { move: 0.14, ball: 'hands' }),
-    kf(rotRelease, 'R+Ltoe', { move: 0.2, ball: 'hands', ballArc: 6 }),
-    kf(rotRelease, 'R+Ltoe', { hold: 0.3, move: 0.6, ball: { at: [20, 40, -118] } }),
-    kf(rotLoad, 'feet', { hold: 0.1, ball: 'hands' }),
+    kf(load, 'feet', { hold: 0.3, move: 0.18, ball: hand }),
+    kf(hips, 'R+Ltoe', { move: 0.14, ball: hand }),
+    kf(release, 'R+Ltoe', { move: 0.2, ball: hand, ballArc: arc }),
+    kf(release, 'R+Ltoe', { hold: 0.3, move: 0.6, ball: { at: to } }),
+    kf(load, 'feet', { hold: 0.1, ball: back }),
   ],
 });
-rotThrow('rotational-throw-wall', 'Rotational medicine-ball throw to a wall', { fixture: { kind: 'wall', side: 1, at: -128 } });
+rotThrow('rotational-throw-wall', 'Rotational medicine-ball throw to a wall', [rotLoad, rotHips, rotRelease], { to: [20, 40, -118], ...SIDE_WALL });
 // The step-through: the back (left) foot swings through and lands ahead, the chest ends square to the target.
 const stepThroughMid = ballAt(P({ turn: -48, twist: 26, neckTurn: -26, spine: 12, hipR: 24, kneeR: 30, ankleR: 14, hipL: 34, kneeL: 62, ankleL: 0, hipAbdL: 8 }), 0, 25, 13, 5);
 const stepThroughEnd = ballAt(P({ turn: -90, twist: -8, spine: 14, neck: -6, hipL: 46, kneeL: 34, ankleL: 8, hipR: -12, kneeR: 18, ankleR: -30 }), -90, 47, 32, 0);
@@ -1388,18 +1412,27 @@ def('rotational-throw', 'Rotational medicine-ball throw', {
   ],
 });
 // Side-on scoop: from the back hip, low, into a wall beside you.
-const rotScoopLoad = P(both({ hip: 40, knee: 46, ankle: 18, hipAbd: 16 }), { spine: 24, twist: 50, shoulderL: 22, shoulderAbdL: 30, elbowL: 14, shoulderR: 24, shoulderAbdR: -30, elbowR: 24 });
-const rotScoopRelease = P({ hipL: 24, kneeL: 22, ankleL: 10, hipAbdL: 14, hipR: 12, kneeR: 30, ankleR: -30, hipAbdR: 14, hipRotR: 30 },
-  { spine: 14, twist: -40, turn: -30, shoulderL: 48, shoulderAbdL: -40, elbowL: 16, shoulderR: 54, shoulderAbdR: 40, elbowR: 8 });
-throwPattern('rotational-scoop-wall', 'Side-on medicine-ball scoop toss to a wall', { view: 'front', load: rotScoopLoad, release: rotScoopRelease, releaseC: 'L+Rtoe', to: [20, 10, -118], sideWall: -110 });
+const scoopStance = { ...both({ hip: 56, knee: 58, ankle: 24, hipAbd: 18 }), spine: 32, neck: -20 };
+rotThrow('rotational-scoop-wall', 'Side-on medicine-ball scoop toss to a wall', [
+  ballAt(P(scoopStance, { twist: 34, neckTurn: -30, hipL: 62, kneeL: 66 }), 0, 16, -8, 30),
+  ballAt(plantFeet(P(scoopStance, { turn: -30, twist: 24, neckTurn: -26, spine: 26 }), P(scoopStance)), 0, 34, -8, 4),
+  ballAt(rotThrough({ spine: 8 }), -90, 48, 16, 0),
+], { to: [20, 24, -118], ...SIDE_WALL });
 const scoopLoad = P(both({ hip: 92, knee: 80, ankle: 30, hipAbd: 14, shoulder: 60, elbow: 4 }), { spine: 66, neck: -20 });
 const scoopRelease = P(both({ ankle: -30, hipAbd: 10, shoulder: 170, elbow: 4 }), { spine: -10 });
 throwPattern('scoop-toss', 'Medicine-ball scoop toss', { load: scoopLoad, release: scoopRelease, releaseC: 'Ltoe+Rtoe', to: [300, 120, 0], arc: 60 });
 throwPattern('scoop-toss-wall', 'Medicine-ball scoop toss to a wall', { load: scoopLoad, release: scoopRelease, releaseC: 'Ltoe+Rtoe', to: [104, 110, 0], wall: 110 });
-const shotLoad = P({ ...both({ hip: 36, knee: 44, ankle: 18, hipAbd: 18 }), spine: 10, twist: 60, bend: -10, shoulderR: 40, shoulderAbdR: 60, elbowR: 140, shoulderL: 90, shoulderAbdL: 40, elbowL: 10 });
-const shotRelease = P({ hipL: 10, kneeL: 10, ankleL: 0, hipAbdL: 16, hipR: 0, kneeR: 20, ankleR: -34, hipAbdR: 16, spine: 6, twist: -40, turn: -20, bend: 10, shoulderR: 120, shoulderAbdR: 20, elbowR: 4, shoulderL: -10, shoulderAbdL: 40, elbowL: 40 });
-throwPattern('shot-put-throw', 'Medicine-ball shot-put throw', { view: 'front', hand: 'R', load: shotLoad, release: shotRelease, releaseC: 'L+Rtoe', windup: 0.35, to: [20, 60, -300], arc: 30 });
-throwPattern('shot-put-throw-wall', 'Medicine-ball shot-put throw to a wall', { view: 'front', hand: 'R', load: shotLoad, release: shotRelease, releaseC: 'L+Rtoe', windup: 0.35, to: [20, 50, -118], sideWall: -110 });
+// Shot-put throw, side-on: the ball at the neck on the side away from the target, weight on the back leg; legs and
+// hips turn first, then the arm punches through up and out.
+const atNeck = (sk) => add(add(add(sk.L.shoulder, apply(sk.chest, [1, 0, 0]), 9), apply(sk.chest, [0, 1, 0]), 3), apply(sk.chest, [0, 0, 1]), -3);
+const HIGH = { rot: [-90, -75, ...ROT, 75, 90], prefer: (sk, s) => -sk[s].elbow[1] };
+const shotLoad = reach(reach(P(rotStance, { twist: 34, neckTurn: -30, bend: 8, hipL: 54, kneeL: 62, hipR: 30, kneeR: 26 }), 'L', atNeck, HIGH),
+  'R', (sk) => add(sk.pelvis, [22, 46, -46]), { rot: ROT, prefer: elbowsDown });
+const shotHips = reach(reach(plantFeet(P(rotStance, { turn: -34, twist: 22, neckTurn: -30, spine: 12 }), P(rotStance)), 'L', atNeck, HIGH),
+  'R', (sk) => add(sk.pelvis, [26, 30, -34]), { rot: ROT, prefer: elbowsDown });
+const shotRelease = reach({ ...rotThrough({ spine: 2, twist: -34 }), shoulderR: 10, shoulderAbdR: 16, elbowR: 90 }, 'L', (sk) => add(sk.L.shoulder, [2, 30, -40]));
+rotThrow('shot-put-throw', 'Medicine-ball shot-put throw', [shotLoad, shotHips, shotRelease], { hand: 'L', to: [20, 60, -300], arc: 30, back: 'none' });
+rotThrow('shot-put-throw-wall', 'Medicine-ball shot-put throw to a wall', [shotLoad, shotHips, shotRelease], { hand: 'L', to: [20, 64, -118], ...SIDE_WALL });
 
 // Core ----------------------------------------------------------------------
 const breathe = (p, contact, d = {}) => [
@@ -1457,17 +1490,23 @@ def('sit-up', 'Sit-up', {
 });
 const pallofStance = both({ hip: 18, knee: 22, ankle: 10, hipAbd: 14 });
 const pallofIn = reachBoth(P(pallofStance), chestPoint(12, 16, 2), chestPoint(12, 16, -2), { rot: ROTS, prefer: elbowsDown });
-const pallofOut = P(pallofStance, both({ shoulder: 90, elbow: 2, shoulderAbd: -8 }));
+const pallofOut = reachBoth(P(pallofStance), chestPoint(46, 14, 2), chestPoint(46, 14, -2));
 def('pallof-press', 'Pallof press', {
   view: 'front', implement: { kind: 'band', at: 'hands', to: [20, 110, 90] },
   keyframes: rep3(pallofIn, pallofOut, { down: 0.7, upT: 0.8, holdLow: 0.8 }),
 });
+// Both hands together on the handle, arms long: from high on the left, across the body, down to outside the right knee.
+const chopHands = (p, turn, f, h, l) => ballAt(p, turn, f, h, l, 2.5);
+const chopStance = both({ hip: 18, knee: 24, ankle: 10, hipAbd: 18 });
 def('woodchop', 'Band woodchop', {
-  view: 'three-quarter', implement: { kind: 'cable', at: 'hands', to: [10, 190, 70] },
-  keyframes: rep3(
-    P(both({ hip: 14, knee: 18, ankle: 8, hipAbd: 16 }), { twist: 40, neckTurn: 20, shoulderL: 150, shoulderAbdL: -10, shoulderR: 150, shoulderAbdR: 30, elbowL: 10, elbowR: 10 }),
-    P({ hipL: 30, kneeL: 36, ankleL: 14, hipAbdL: 16, hipR: 14, kneeR: 30, ankleR: -20, hipAbdR: 16, hipRotR: 30 }, { spine: 20, twist: -40, neckTurn: -20, shoulderL: 40, shoulderAbdL: 30, shoulderR: 40, shoulderAbdR: -30, elbowL: 10, elbowR: 10 }),
-    { down: 0.7, upT: 0.9 }),
+  view: 'three-quarter', implement: { kind: 'cable', at: 'hands', to: [10, 190, 70] }, stills: [0, 1, 2],
+  keyframes: [
+    kf(chopHands(P(chopStance, { twist: 34, neckTurn: 16 }), 0, 22, 70, 26), 'feet', { hold: 0.35, move: 0.4 }),
+    kf(chopHands(plantFeet(P(chopStance, { turn: -6, twist: 4, spine: 10 }), P(chopStance)), 0, 46, 34, 2), 'feet', { move: 0.35 }),
+    kf(chopHands(plantFeet(P(both({ hip: 40, knee: 46, ankle: 18, hipAbd: 18 }), { turn: -26, twist: -24, neckTurn: -4, spine: 24, neck: -8 }), P(chopStance)), 0, 30, 2, -34), 'R+Ltoe', { hold: 0.2, move: 0.45 }),
+    kf(chopHands(plantFeet(P(chopStance, { turn: -6, twist: 4, spine: 10 }), P(chopStance)), 0, 46, 34, 2), 'feet', { move: 0.4 }),
+    kf(chopHands(P(chopStance, { twist: 34, neckTurn: 16 }), 0, 22, 70, 26), 'feet', { hold: 0.1 }),
+  ],
 });
 def('landmine-rotation', 'Landmine rotation', {
   view: 'three-quarter', implement: { kind: 'landmine', at: 'L' }, loop: true, thumb: 0,
@@ -1478,13 +1517,21 @@ def('landmine-rotation', 'Landmine rotation', {
     kf(P(both({ hip: 16, knee: 20, ankle: 10, hipAbd: 18 }), { twist: -40, bend: 0, shoulderL: 80, shoulderR: 80, shoulderAbdL: 10, shoulderAbdR: -30, elbowL: 4, elbowR: 4 }), 'feet', { hold: 0.2, move: 0.7 }),
   ],
 });
+const tapPlank = plantPlankWide();
+/** The plank with the feet a little wider than the hips (steadier), hands under the shoulders. */
+function plantPlankWide() { return flatHands(handsToFloor(flatHands(P(pushUpTop, both({ hipAbd: 10 }))))); }
+const tap = (s) => {
+  const o = s === 'L' ? 'R' : 'L';
+  return reach({ ...tapPlank, [`wrist${s}`]: 0 }, s, (sk) => add(add(sk[o].shoulder, apply(sk.chest, [1, 0, 0]), 8), apply(sk.chest, [0, 0, 1]), s === 'L' ? 5 : -5),
+    { rot: [0, 15, 30, 45, 60, 75, 90], prefer: (sk) => sk[s].elbow[1] });
+};
 def('plank-shoulder-tap', 'Plank shoulder tap', {
-  view: 'three-quarter', loop: true, thumb: 1,
+  view: 'three-quarter', loop: true, thumb: 1, stills: [0, 1, 3],
   keyframes: [
-    kf(pushTop, 'hands+Ltoe+Rtoe', { hold: 0.1, move: 0.35 }),
-    kf(reach(pushTop, 'L', (sk) => add(sk.R.shoulder, [2, 3, 0])), 'Rhand+Ltoe+Rtoe', { hold: 0.2, move: 0.35 }),
-    kf(pushTop, 'hands+Ltoe+Rtoe', { hold: 0.1, move: 0.35 }),
-    kf(reach(pushTop, 'R', (sk) => add(sk.L.shoulder, [2, 3, 0])), 'Lhand+Ltoe+Rtoe', { hold: 0.2, move: 0.35 }),
+    kf(tapPlank, 'hands', { hold: 0.1, move: 0.35 }),
+    kf(tap('L'), 'Rhand', { hold: 0.2, move: 0.35 }),
+    kf(tapPlank, 'hands', { hold: 0.1, move: 0.35 }),
+    kf(tap('R'), 'Lhand', { hold: 0.2, move: 0.35 }),
   ],
 });
 /** Kneeling ab-wheel rollout: knees down, straight arms on the wheel on the floor. */
@@ -1628,7 +1675,7 @@ def('wall-angel', 'Wall angel', {
 const wallSlideAt = (up, spine) => reachBoth(P({ spine, neck: -4, ...both({ shoulder: 120, elbow: 60, shoulderAbd: 14 }) }),
   (sk) => [30 - 3, sk.L.shoulder[1] + up, 13], (sk) => [30 - 3, sk.R.shoulder[1] + up, -13], { rot: [-40, -20, 0, 20, 40], prefer: (sk, sd) => sk[sd].elbow[1] });
 def('wall-slide', 'Serratus wall slide', {
-  view: 'side', fixture: { kind: 'wall', at: 38 },
+  view: 'side', fixture: { kind: 'wall', at: 38, height: 190 },
   keyframes: rep3(wallSlideAt(20, 2), wallSlideAt(44, 6), { down: 0.9, upT: 0.9 }),
 });
 def('tendon-glides', 'Tendon glides', {
@@ -1709,15 +1756,16 @@ def('hip-airplane', 'Hip airplane', {
   ],
 });
 const slSquat = (extra) => P({ hipL: 70, kneeL: 80, ankleL: 30, spine: 30, shoulderL: 70, shoulderR: 70, elbowL: 10, elbowR: 10, ...extra });
+// The free foot taps ahead, out to the side and behind; the standing knee stays over the foot.
 def('star-excursion', 'Star excursion reach', {
   view: 'three-quarter', thumb: 1, stills: [1, 3, 5],
   keyframes: [
     kf(P({ hipR: 30, kneeR: 50 }), 'L', { hold: 0.2, move: 0.8 }),
-    kf(slSquat({ hipR: 70, kneeR: 4, ankleR: 0 }), 'L', { hold: 0.3, move: 0.8 }),
+    kf(slSquat({ hipR: 76, hipAbdR: 22, kneeR: 4, ankleR: -6 }), 'L', { hold: 0.3, move: 0.8 }),
     kf(P({ hipR: 30, kneeR: 50 }), 'L', { hold: 0.1, move: 0.8 }),
-    kf(slSquat({ hipR: 10, hipAbdR: 60, kneeR: 4 }), 'L', { hold: 0.3, move: 0.8 }),
+    kf(slSquat({ hipR: 26, hipAbdR: 46, kneeR: 6, ankleR: 0 }), 'L', { hold: 0.3, move: 0.8 }),
     kf(P({ hipR: 30, kneeR: 50 }), 'L', { hold: 0.1, move: 0.8 }),
-    kf(slSquat({ hipR: -12, kneeR: 4, ankleR: -20, spine: 40 }), 'L', { hold: 0.3, move: 0.8 }),
+    kf(slSquat({ hipR: -2, hipAbdR: 8, kneeR: 16, ankleR: -20, spine: 44 }), 'L', { hold: 0.3, move: 0.8 }),
     kf(P({ hipR: 30, kneeR: 50 }), 'L', { hold: 0.1 }),
   ],
 });
@@ -1895,8 +1943,16 @@ def('shoulder-pass-through', 'Band shoulder pass-through', {
     kf(P(both({ shoulder: 20, shoulderAbd: 40, elbow: 0 })), 'feet', { hold: 0.1 }),
   ],
 });
+// Both hands stay on a fixed bar for balance; the line from the knees to the head stays straight.
+const sissyHold = (p) => reachBoth(p, (sk) => [sk.L.toe[0] + 30, sk.L.toe[1] + 84, 15], (sk) => [sk.R.toe[0] + 30, sk.R.toe[1] + 84, -15], { rot: ROTS, prefer: elbowsDown });
 def('sissy-squat', 'Assisted sissy squat', {
-  keyframes: rep3(P({ shoulderL: 40, elbowL: 20 }), P(both({ hip: -10, knee: 110, ankle: -30 }), { spine: -30, shoulderL: 70, elbowL: 10 }), { contact: 'Ltoe+Rtoe', down: 1.2, upT: 1.0 }),
+  fixture: { kind: 'bar' }, stills: [0, 1, 2],
+  keyframes: [
+    kf(sissyHold(P(both({ ankle: -24 }))), 'Ltoe+Rtoe', { hold: 0.35, move: 0.6 }),
+    kf(sissyHold(P(both({ hip: -6, knee: 60, ankle: -26 }), { spine: -18, neck: 8 })), 'Ltoe+Rtoe', { move: 0.6 }),
+    kf(sissyHold(P(both({ hip: -8, knee: 100, ankle: -30 }), { spine: -28, neck: 12 })), 'Ltoe+Rtoe', { hold: 0.2, move: 1.0 }),
+    kf(sissyHold(P(both({ ankle: -24 }))), 'Ltoe+Rtoe', { hold: 0.1 }),
+  ],
 });
 def('spanish-squat', 'Spanish squat', {
   // The band runs from behind the knees forward to the post it is looped round.
@@ -1911,7 +1967,7 @@ def('seated-arm-swing', 'Seated sprint arm drill', {
   ],
 });
 def('lateral-line-hops', 'Lateral line hops', {
-  view: 'three-quarter', loop: true, thumb: 1, fixture: { kind: 'line', at: -18 },
+  view: 'three-quarter', loop: true, thumb: 1, stills: [0, 1, 2], fixture: { kind: 'line', at: -18 },
   keyframes: [
     kf(P(both({ knee: 16, ankle: 16, shoulder: 20, elbow: 80 }), { spine: 10 }), 'feet', { move: 0.14 }),
     kf(P(both({ knee: 8, ankle: -30, shoulder: 20, elbow: 80 }), { spine: 10, lift: 12 }), 'air', { move: 0.14, travel: [0, -18] }),

@@ -692,7 +692,7 @@ enum RigShapes {
             push(hull([(-16.0, -24.0), (16, -24), (16, 22), (-16, 22)].map { P(c + lat3 * $0.0 + V3(0, $0.1, 0)) }), pal.red, D(c) + 0.5)
         case "jumprope":
             let a = implementPoint(s, "L"), b = implementPoint(s, "R")
-            let low = min(s.L.toe.y, s.R.toe.y) - 1
+            let toes = min(s.L.toe.y, s.R.toe.y), low = toes > 2.5 ? 1 : max(s.L.shoulder.y, s.R.shoulder.y) + 40
             var pts: [V3] = []
             for i in 0...16 {
                 let t = Double(i) / 16
