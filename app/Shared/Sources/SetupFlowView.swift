@@ -193,10 +193,13 @@ public struct SetupFlowView: View {
             Spacer()
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    // The number changes in place, never rolls: a roll per step left every digit mid-motion
+                    // and unreadable (owner, 2026-12-15). Only the bar moves.
                     Text(verbatim: "\(Int((built * 100).rounded()))")
                         .font(.system(size: 76, weight: .thin))
                         .monospacedDigit()
-                        .contentTransition(.numericText())
+                        .contentTransition(.identity)
+                        .animation(nil, value: built)
                         .foregroundStyle(AppTheme.ink)
                     Text(verbatim: "%")
                         .font(.title2)
@@ -308,8 +311,12 @@ public struct SetupFlowView: View {
                         try? await Task.sleep(for: .milliseconds(500))
                     }
                 }
-                withAnimation(.easeOut(duration: 0.03)) { built = Double(tick) / 100 }
-                try? await Task.sleep(for: .milliseconds(28))
+                // Quick at first, slower towards the end, a short breath as each step is ticked —
+                // about four seconds in all, slow enough to read every number.
+                let share = Double(tick) / 100
+                let pause = 18 + 42 * share * share + (tick % 25 == 0 ? 260 : 0)
+                withAnimation(.linear(duration: pause / 1000)) { built = share }
+                try? await Task.sleep(for: .milliseconds(Int(pause)))
             }
             try? await Task.sleep(for: .milliseconds(450))
             go(.tour)
