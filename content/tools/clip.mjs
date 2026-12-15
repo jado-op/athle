@@ -179,6 +179,18 @@ function check(p) {
       }
     }
 
+
+    // Arm wrapped round the body: elbow well behind the back, hand in front of the belly.
+    {
+      const fw = apply(s.trunk, [1, 0, 0]), up = apply(s.trunk, [0, 1, 0]);
+      for (const k of ['L', 'R']) {
+        const l = s[k];
+        const ex = dot(sub(l.elbow, s.pelvis), fw), wx = dot(sub(l.wrist, s.pelvis), fw), wy = dot(sub(l.wrist, s.pelvis), up);
+        const wz = Math.abs(dot(sub(l.wrist, s.pelvis), apply(s.trunk, [0, 0, 1])));
+        // Only a hand in front of the belly (inside the body's width) — rows and running arms keep it at the side.
+        if (ex < -10 && wx > 4 && wy < 34 && wz < 11) flag(Math.min(-ex, 20) + wx, tt, `arm-wrap:${k}`);
+      }
+    }
     // Implements.
     const im = p.implement;
     if (im) {
@@ -207,6 +219,28 @@ function check(p) {
           if (!im.pvc) { const d = 12 - at[1] - 1.5; if (d > 0) flag(d, tt, 'barbell:plates-floor'); }
         }
       }
+      if (im.kind === 'skis') {
+        const ski = (l) => { const fd = norm(l.footDir), sole = add(l.ankle, [0, -6, 0]); return [add(sole, fd, -45), add(sole, fd, 95), fd]; };
+        const a = ski(s.L), b = ski(s.R);
+        const yaw = (v) => Math.atan2(v[2], v[0]) * 180 / Math.PI;
+        let dy = Math.abs(yaw(a[2]) - yaw(b[2])); if (dy > 180) dy = 360 - dy;
+        const level = Math.abs(s.L.ankle[1] - s.R.ankle[1]) < 8;
+        if (level && dy > 10 && !/javelin/.test(p.slug)) flag(dy - 10 + 3, tt, 'skis:not-parallel');
+        const r = segDist(a[0], a[1], b[0], b[1]);
+        if (r.d < 3) flag(3 - r.d + 3, tt, 'skis:crossing');
+        if (im.poles) for (const k of ['L', 'R']) {
+          const g = grip(s[k]);
+          const dir = norm(add([0, -1, 0], apply(s.root, [-1, 0, 0]), 0.35));
+          const A = add(g, dir, 6), B = add(g, dir, 104);
+          for (const c of caps) {
+            if (!['thigh', 'shin', 'foot'].includes(c.part)) continue;
+            const q = segDist(A, B, c.a, c.b);
+            const pen = 0.9 + rAt(c, q.t) - q.d;
+            if (pen > 1) flag(pen + 2, tt, `pole${k}:${c.n}`);
+          }
+          for (const sk of [a, b]) { const q = segDist(A, B, sk[0], sk[1]); if (q.d < 1.5 && q.t > 0.05 && q.t < 0.95 && B[1] < sk[0][1] + 4) flag(4, tt, `pole${k}:through-ski`); }
+        }
+      }
       if (im.kind === 'hockeystick') {
         const top = grip(im.leftTop ? s.L : s.R), lo = grip(im.leftTop ? s.R : s.L);
         const dir = norm(sub(lo, top));
@@ -223,6 +257,32 @@ function check(p) {
       }
     }
   }
+  // Keyframe checks: planted feet pointing oddly, joints past what a body does.
+  const LIM = { hip: [-45, 150], shoulder: [-75, 200], knee: [-3, 155], elbow: [-3, 160], ankle: [-92, 42], hipRot: [-50, 50], hipAbd: [-25, 85], shoulderRot: [-95, 95], neck: [-50, 60], twist: [-60, 60], wrist: [-92, 92] };
+  p.keyframes.forEach((k, i) => {
+    for (const [j, [lo, hi]] of Object.entries(LIM)) for (const sd of ['L', 'R', '']) {
+      const v = k.pose[j + sd]; if (v == null) continue;
+      if (v < lo - 0.5) flag(lo - v, `k${i}`, `joint:${j + sd}=${v.toFixed(0)}`);
+      if (v > hi + 0.5) flag(v - hi, `k${i}`, `joint:${j + sd}=${v.toFixed(0)}`);
+    }
+    const sk = keyframeAt(p, i, placed);
+    const tok = new Set(String(k.contact).split('+'));
+    // Heading from the pelvis's side axis: it stays level when the trunk pitches (crawls, lunges).
+    const lt = apply(sk.root, [0, 0, 1]);
+    const fyaw = Math.atan2(lt[2], lt[0]) - Math.PI / 2;
+    for (const sd of ['L', 'R']) {
+      const planted = tok.has('feet') || tok.has(sd) || tok.has(sd + 'toe') || tok.has(sd + 'heel');
+      if (!planted || p.implement?.kind === 'skis' || p.fixture?.kind === 'bike') continue;
+      const d = sk[sd].footDir;
+      if (Math.hypot(d[0], d[2]) < 0.3) continue;
+      let a = (Math.atan2(d[2], d[0]) - fyaw) * 180 / Math.PI;
+      while (a > 180) a -= 360; while (a < -180) a += 360;
+      // + = toes out for the left foot (towards +z); for the right foot out is −.
+      const out = sd === 'L' ? a : -a;
+      if (out > 60) flag(out - 60 + 3, `k${i}`, `foot:${sd}-turned-out ${out.toFixed(0)}°`);
+      if (out < -22) flag(-out - 22 + 3, `k${i}`, `foot:${sd}-turned-in ${(-out).toFixed(0)}°`);
+    }
+  });
   return finds;
 }
 

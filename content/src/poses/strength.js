@@ -505,7 +505,7 @@ def('seated-calf-raise-dumbbells', 'Seated calf raise with dumbbells', {
 const wallLean = (ankle) => P(both({ ankle, shoulder: 0, elbow: 6 }), { spine: -14 });
 def('tibialis-raise', 'Tibialis wall raise', {
   fixture: { kind: 'wall', at: -30 }, thumb: 1,
-  keyframes: [kf(wallLean(14), 'feet', { hold: 0.2, move: 0.6 }), kf(wallLean(44), 'Lheel+Rheel', { hold: 0.3, move: 0.7 }), kf(wallLean(14), 'feet', { hold: 0.1 })],
+  keyframes: [kf(wallLean(14), 'feet', { hold: 0.2, move: 0.6 }), kf(wallLean(40), 'Lheel+Rheel', { hold: 0.3, move: 0.7 }), kf(wallLean(14), 'feet', { hold: 0.1 })],
 });
 
 // Upper body: pressing -----------------------------------------------
@@ -653,7 +653,7 @@ const dbRow = (pulled) => {
   q = reach(q, 'L', (sk) => [sk.L.shoulder[0] + 2, sk.R.ankle[1] + 34 + 2.7, sk.L.shoulder[2]]);
   q = flatHands(q);
   const R = pulled
-    ? reach(q, 'R', (sk) => add(add(sk.pelvis, up(sk), 22), lat(sk), -16), { rot: ROTS, prefer: (sk) => -sk.R.elbow[1] })
+    ? reach(q, 'R', (sk) => add(add(sk.pelvis, up(sk), 15), lat(sk), -16), { rot: ROTS, prefer: (sk) => -sk.R.elbow[1] })
     : reach(q, 'R', (sk) => [sk.R.shoulder[0], sk.R.shoulder[1] - ARM + 1, sk.R.shoulder[2]]);
   return R;
 };
@@ -1269,10 +1269,12 @@ def('mountain-climber', 'Mountain climbers', {
 });
 const crawl = (a) => handsAbove(P(both({ hip: 90, knee: 90, ankle: 30, shoulder: 88, elbow: 0, shoulderAbd: 8, wrist: -85 }), { neck: -14 },
   { hipL: 90 + a, kneeL: 90 + a * 0.4, hipR: 90 - a, kneeR: 90 - a * 0.4, shoulderL: 88 - a * 0.6, shoulderR: 88 + a * 0.6 }), 0, 40, 110);
+/** Both feet tucked on the balls of the feet, toes pointing forward: the back leg's knee (not its ankle) brings its toes down. */
+const crawlTucked = (a) => { const p = crawl(a), s = a > 0 ? 'R' : 'L', o = a > 0 ? 'L' : 'R'; return solve(p, `knee${s}`, (sk) => sk[s].toe[1] - sk[o].toe[1], 40, 140); };
 def('bear-crawl', 'Bear crawl', {
   path: { kind: 'line', length: 200, speed: 50 },
   loop: true, thumb: 0,
-  keyframes: [kf(crawl(16), 'hands+Ltoe+Rtoe', { move: 0.35 }), kf(crawl(-16), 'hands+Ltoe+Rtoe', { move: 0.35 })],
+  keyframes: [kf(crawlTucked(16), 'hands+Ltoe+Rtoe', { move: 0.35 }), kf(crawlTucked(-16), 'hands+Ltoe+Rtoe', { move: 0.35 })],
 });
 const sledArms = both({ shoulder: 110, elbow: 30, shoulderAbd: 10 });
 /** Hands on top of the sled's uprights (40 high, `SLED_AT` + 8…12 ahead of the pelvis). */
@@ -1551,13 +1553,12 @@ def('cat-camel', 'Cat-camel', {
 });
 const sideLie = P(both({ hip: 70, knee: 90, ankle: 0 }), { bend: 88, neck: 0, shoulderL: 90, shoulderAbdL: 0, elbowL: 0, shoulderR: 90, elbowR: 0 });
 def('open-book', 'Open book', {
-  view: 'front', loop: true, thumb: 1,
+  view: 'three-quarter', loop: true, thumb: 1,
   keyframes: [kf(sideLie, 'air', { hold: 0.3, move: 1.2 }), kf((() => {
     // The chest turns open (negative twist rolls the top shoulder back); the top hand reaches over to the
     // floor behind, the bottom arm stays long in front, the knees stay stacked.
     const floor = lowestY(skeleton(sideLie));
-    const q = reach({ ...sideLie, twist: -65, neckTurn: -50 }, 'L', (sk) => [sk.L.shoulder[0] + 46, floor + 3, sk.L.shoulder[2]]);
-    return reach(q, 'R', (sk) => [sk.R.shoulder[0] - 10, floor + 4, sk.R.shoulder[2]]);
+    return reach({ ...sideLie, twist: -58, neckTurn: -50 }, 'L', (sk) => [sk.L.shoulder[0] + 46, floor + 3, sk.L.shoulder[2]]);
   })(), 'air', { hold: 0.8, move: 1.2 })],
 });
 /**
@@ -1591,11 +1592,21 @@ def('worlds-greatest-stretch', "World's greatest stretch", {
     kf(wgsElbowDown, 'L+Rtoe', { hold: 0.3 }),
   ],
 });
-const pigeon = (fold) => P({ spine: fold, neck: fold > 30 ? -20 : 0, hipL: 90 + fold, hipAbdL: 20, hipRotL: -60, kneeL: 100, ankleL: -20,
-  hipR: -88 + fold, kneeR: 2, ankleR: -85, ...(fold > 30 ? both({ shoulder: 90 + fold * 0.3, elbow: 10 }) : both({ shoulder: 10, shoulderAbd: 16 })) });
+/**
+ * Pigeon, left leg in front: the front shin lies across the floor (hip turned out, the pelvis tipped onto the front
+ * side so the knee rests on the floor), the back
+ * leg long behind with its knee and the top of the foot down, the pelvis low between them. `lean` tips the chest
+ * forward over the front shin; the hips follow so the legs stay put. Hands on the floor beside the knee, then forward.
+ */
+const PIGEON_LEGS = { bend: 25, hipL: 84, hipAbdL: 30, hipRotL: -60, kneeL: 110, ankleL: 10, hipR: -50, hipAbdR: -25, kneeR: 28, ankleR: -88 };
+const pigeon = (lean) => {
+  const p = P({ ...PIGEON_LEGS, spine: lean, neck: lean > 40 ? -24 : -4, hipL: PIGEON_LEGS.hipL + lean - 10, hipR: PIGEON_LEGS.hipR + lean - 10 });
+  const floor = lowestY(skeleton(p)), ahead = lean > 40 ? 58 : 22;
+  return flatHands(reachBoth(p, (sk) => [sk.pelvis[0] + ahead, floor + 2.8, 22], (sk) => [sk.pelvis[0] + ahead, floor + 2.8, -22]));
+};
 def('pigeon-stretch', 'Pigeon stretch', {
   view: 'three-quarter', loop: true, thumb: 1,
-  keyframes: [kf(pigeon(4), 'air', { hold: 0.8, move: 1.4 }), kf(pigeon(55), 'air', { hold: 1.2, move: 1.4 })],
+  keyframes: [kf(pigeon(14), 'air', { hold: 0.8, move: 1.4 }), kf(pigeon(60), 'air', { hold: 1.2, move: 1.4 })],
 });
 def('couch-stretch', 'Couch stretch', {
   view: 'side', loop: true, thumb: 0, fixture: { kind: 'wall', at: -40 },
@@ -1789,9 +1800,18 @@ def('cossack-squat', 'Cossack squat', {
     kf(cossackWide, 'feet', { hold: 0.1 }),
   ],
 });
+/**
+ * Curtsy bottom: the left foot flat in front, the right foot crossed behind it (50 back, 20 over to the left) on the
+ * ball of the foot with the toes pointing forward, the back knee just off the floor under the hips, chest tall.
+ */
+const curtsyLow = (() => {
+  let p = P({ spine: 12, neck: -6, hipL: 82, kneeL: 95, ankleL: 26, hipRotR: -30, ankleR: 15, shoulderL: 40, shoulderR: 40, elbowL: 70, elbowR: 70 });
+  p = reachLeg(p, 'R', (sk) => [sk.L.ankle[0] - 50, sk.L.ankle[1] + 12, sk.L.ankle[2] + 20]);
+  return solve(p, 'ankleR', (sk) => sk.R.toe[1] - sk.L.heel[1], -5, 40);
+})();
 def('curtsy-lunge', 'Curtsy lunge', {
   view: 'front',
-  keyframes: rep3(P(both({ shoulder: 20, elbow: 60 })), P({ hipL: 80, kneeL: 90, ankleL: 26, hipR: -10, hipAbdR: -24, hipRotR: 20, kneeR: 90, spine: 10, shoulderL: 40, shoulderR: 40, elbowL: 70, elbowR: 70 }), { contact: 'L+Rtoe' }),
+  keyframes: rep3(P(both({ shoulder: 20, elbow: 60 })), curtsyLow, { contact: 'L+Rtoe' }),
 });
 def('adductor-squeeze', 'Adductor squeeze', {
   loop: true, thumb: 0, implement: { kind: 'medball', at: 'knees' },
