@@ -33,7 +33,10 @@ final class CampusExtrasTests: XCTestCase {
     }
 
     func testReviewsComeBackLaterWhenRightAndTomorrowWhenWrong() {
-        let ids = campusTopics[0].lessons.map(\.id)
+        // Lessons with at least two review questions (scenario options without a clear right/wrong are left out).
+        let ids = campusTopics.flatMap(\.lessons).map(\.id).filter { CampusCatalog.reviewItems(for: $0).count >= 2 }
+        XCTAssertGreaterThanOrEqual(ids.count, 2)
+        guard ids.count >= 2 else { return }
         CampusReview.schedule(ids[0], today: day(24), calendar: calendar, defaults: defaults)
         XCTAssertTrue(CampusReview.due(learned: [ids[0]], today: day(24), calendar: calendar, defaults: defaults).isEmpty)
         XCTAssertEqual(CampusReview.due(learned: [ids[0]], today: day(25), calendar: calendar, defaults: defaults), [ids[0]])

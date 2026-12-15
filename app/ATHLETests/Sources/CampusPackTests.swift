@@ -130,19 +130,27 @@ final class CampusPackTests: XCTestCase {
 
     /// A downloaded pack is used only when newer, intact and readable; anything else keeps the bundled pack.
     func testADownloadedPackIsUsedOnlyWhenNewerAndIntact() throws {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("campus-\(UUID().uuidString)")
-        defer { try? FileManager.default.removeItem(at: dir) }
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("campus-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
         let data = Data(campusPackJSON.utf8)
         guard let hash = CampusPackCache.sha256Hex(data) else { return } // no CryptoKit (Linux): never downloaded
-        let newer = CampusPackCache.Info(release: campusPackRelease + 1, sha256: hash, schemaVersion: CampusPackCache.schemaVersion)
-        try CampusPackCache.install(data, info: newer, in: dir)
-        XCTAssertNotNil(CampusPackCache.load(from: dir), "newer and intact")
-        try CampusPackCache.install(data, info: .init(release: campusPackRelease, sha256: hash, schemaVersion: 1), in: dir)
-        XCTAssertNil(CampusPackCache.load(from: dir), "not newer than the bundled pack")
-        try CampusPackCache.install(data, info: .init(release: campusPackRelease + 1, sha256: String(repeating: "0", count: 64), schemaVersion: 1), in: dir)
-        XCTAssertNil(CampusPackCache.load(from: dir), "the file doesn't match its record")
-        try CampusPackCache.install(data, info: .init(release: campusPackRelease + 1, sha256: hash, schemaVersion: 99), in: dir)
-        XCTAssertNil(CampusPackCache.load(from: dir), "a schema this build can't read")
+        let schema = CampusPackCache.schemaVersion
+        // Each case in its own folder, so no earlier good pack is there to fall back to.
+        func loads(_ info: CampusPackCache.Info, _ name: String) throws -> CampusPackContent? {
+            let dir = root.appendingPathComponent(name)
+            try CampusPackCache.install(data, info: info, in: dir)
+            return CampusPackCache.load(from: dir)
+        }
+        XCTAssertNotNil(try loads(.init(release: campusPackRelease + 1, sha256: hash, schemaVersion: schema), "newer"), "newer and intact")
+        XCTAssertNil(try loads(.init(release: campusPackRelease, sha256: hash, schemaVersion: schema), "same"), "not newer than the bundled pack")
+        XCTAssertNil(try loads(.init(release: campusPackRelease + 1, sha256: String(repeating: "0", count: 64), schemaVersion: schema), "broken"),
+                     "the file doesn't match its record")
+        XCTAssertNil(try loads(.init(release: campusPackRelease + 1, sha256: hash, schemaVersion: 99), "schema"), "a schema this build can't read")
+        // A failing new pack falls back to the last good one, which is kept beside it.
+        let dir = root.appendingPathComponent("fallback")
+        try CampusPackCache.install(data, info: .init(release: campusPackRelease + 1, sha256: hash, schemaVersion: schema), in: dir)
+        try CampusPackCache.install(data, info: .init(release: campusPackRelease + 2, sha256: String(repeating: "0", count: 64), schemaVersion: schema), in: dir)
         XCTAssertTrue(FileManager.default.fileExists(atPath: dir.appendingPathComponent("pack.previous.json").path), "the last pack is kept")
+        XCTAssertNotNil(CampusPackCache.load(from: dir), "the last good pack is used when the new one fails its checks")
     }
 }
