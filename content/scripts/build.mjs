@@ -37,7 +37,7 @@ import { SPORT_CATALOGUE_VERSION, SPORTS } from '../src/sports.js';
 import { GUIDES, SOURCES, validateGuides } from '../src/guides/index.js';
 import { BRIEFINGS } from '../src/academy/briefings/index.js';
 import { INTAKE } from '../src/academy/intake.js';
-import { academyPayload, validateBriefings, validateIntake } from '../src/academy/validate.js';
+import { academyPayload, publishedBriefings, validateBriefings, validateHolds, validateIntake } from '../src/academy/validate.js';
 import { RELEASE_FILE, campusManifest, campusPayload, existingLessonIDs, validateCampus } from '../src/campus/index.js';
 import {
   generatedHeader, swiftArray, swiftDict, swiftDoubleLiteral,
@@ -715,7 +715,10 @@ function buildPacks() {
 
 /** The Academy's briefings and intake interview (docs/ACADEMY-PLAN.md). */
 function genAcademySwift() {
-  const problems = [...validateBriefings(BRIEFINGS), ...validateIntake(INTAKE)];
+  const problems = [...validateBriefings(BRIEFINGS), ...validateIntake(INTAKE), ...validateHolds(BRIEFINGS, INTAKE),
+    // What ships must still be a whole briefing once the held parts are cut.
+    // (An insight whose briefing is held simply has no briefing in the app.)
+    ...validateBriefings(publishedBriefings(BRIEFINGS)).filter((line) => !BRIEFINGS.some((b) => b.review === 'held_domain_review' && line === `no briefing answers the insight ${b.insight}`))];
   if (problems.length) {
     throw new Error(`academy content is invalid:\n  ${problems.join('\n  ')}`);
   }

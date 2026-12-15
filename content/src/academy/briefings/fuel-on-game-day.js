@@ -1,6 +1,9 @@
 // CONTENT: needs expert review (registered sports nutrition professional working with youth athletes)
 export default {
   id: 'fuel-on-game-day',
+  // Nutrition: held until a registered dietitian has reviewed it (owner, Phase 3.1 §7). The build leaves it out.
+  review: 'held_domain_review',
+  domain: 'nutrition',
   topic: 'fuel',
   title: 'Fuel that lasts to the finish',
   dek: 'Why the closing stretch is often decided at breakfast — and how to eat so you still have something left when it counts.',

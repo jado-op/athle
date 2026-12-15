@@ -136,10 +136,10 @@ final class TwinAnalysisTests: XCTestCase {
     func testLowGameDayEnergyOrTheInterviewFlagsFuel() {
         let tired = TwinAnalysis.report(season(games: [3, 10, 17], gameEnergy: 2), calendar: calendar)
         XCTAssertEqual(tired.insights.first { $0.kind == .gameDayFuel }?.values["energyGap"], "2.0 points")
-        var input = TwinInput(intake: ["gameFood": "nothing"], now: now)
-        XCTAssertEqual(TwinAnalysis.report(input, calendar: calendar).insights.first { $0.kind == .gameDayFuel }?.strength, .emerging)
-        input.intake["gameFood"] = "meal"
-        XCTAssertNil(TwinAnalysis.report(input, calendar: calendar).insights.first { $0.kind == .gameDayFuel })
+        // What they eat is held with the nutrition content (Phase 3.1 §7): no insight from the food answer.
+        for food in ["nothing", "small", "meal"] {
+            XCTAssertNil(TwinAnalysis.report(TwinInput(intake: ["gameFood": food], now: now), calendar: calendar).insights.first { $0.kind == .gameDayFuel })
+        }
     }
 
     // MARK: Strength and speed
@@ -209,7 +209,7 @@ final class TwinAnalysisTests: XCTestCase {
         withInterview.intake = ["gameFood": "small"]
         let report = TwinAnalysis.report(withInterview, calendar: calendar)
         XCTAssertEqual(report.insights.first?.strength, .strong)
-        XCTAssertEqual(report.insights.last?.kind, .gameDayFuel)
+        XCTAssertFalse(report.insights.contains { $0.kind == .gameDayFuel && $0.basis == "your interview" })
         XCTAssertTrue(report.coachRead.contains("“\(report.insights[0].briefing?.title ?? "")”"))
         XCTAssertEqual(report.counts.games, 3)
         XCTAssertEqual(report.counts.checkIns, 21)
@@ -232,10 +232,15 @@ final class TwinAnalysisTests: XCTestCase {
     // MARK: Content, performances, store
 
     func testTheContentDecodesWithABriefingForEveryInsight() {
-        XCTAssertEqual(AcademyContent.briefings.count, 6)
-        for kind in [TwinInsightKind.sleepBeforeGames, .recoveryAfterGames, .gameDayFuel, .strengthNotSpeed, .mistakeReplay, .pressureConfidence] {
+        XCTAssertEqual(AcademyContent.briefings.count, 5)
+        for kind in [TwinInsightKind.sleepBeforeGames, .recoveryAfterGames, .strengthNotSpeed, .mistakeReplay, .pressureConfidence] {
             XCTAssertNotNil(AcademyContent.briefing(for: kind), kind.rawValue)
         }
+        // Nutrition stays held until an outside review (Phase 3.1 §7): the game-day fuel briefing, its
+        // interview question and the refuelling paragraphs never reach the app.
+        XCTAssertNil(AcademyContent.briefing(for: .gameDayFuel))
+        XCTAssertNil(AcademyContent.briefing("fuel-on-game-day"))
+        XCTAssertFalse(AcademyContent.intake.contains { $0.id == "gameFood" })
         XCTAssertTrue(AcademyContent.briefings.allSatisfy { $0.minutes >= 8 && $0.chapters.count >= 3 })
         XCTAssertTrue(AcademyContent.intake.contains { $0.freeText })
         XCTAssertTrue(AcademyContent.intake.filter { !$0.freeText }.allSatisfy { $0.options.count >= 2 })

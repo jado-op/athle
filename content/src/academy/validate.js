@@ -47,8 +47,65 @@ function blockTexts(block) {
   if (block.h) return [block.h];
   if (block.quote) return [block.quote];
   if (block.example) return [block.example.title, block.example.body];
-  if (block.protocol) return [block.protocol.title, ...block.protocol.steps];
+  if (block.protocol) return [block.protocol.title, ...block.protocol.steps.map(stepText)];
   return [];
+}
+
+/** A protocol step is a sentence, or `{ text, held }` when a domain review holds it. */
+const stepText = (step) => (typeof step === 'string' ? step : step?.text ?? '');
+
+/**
+ * Domains whose text is held until an outside expert has reviewed it (Phase 3.1 §7; the same
+ * rule as Campus's `held_domain_review`). Nothing here can mark a briefing reviewed: the only
+ * review value is the hold itself.
+ */
+export const HELD_DOMAINS = ['nutrition', 'supplements', 'substances', 'pain', 'emergency'];
+export const HELD = 'held_domain_review';
+/** Topics that are a held domain whole. */
+const HELD_TOPICS = { fuel: 'nutrition' };
+
+/** What the app gets: held briefings left out, held blocks and steps cut from the rest. */
+export function publishedBriefings(briefings) {
+  return briefings.filter((b) => b.review !== HELD).map((b) => ({
+    ...b,
+    chapters: b.chapters.map((c) => ({
+      ...c,
+      blocks: c.blocks.filter((block) => !block.held).map((block) => (block.protocol
+        ? { ...block, protocol: { ...block.protocol, steps: block.protocol.steps.filter((st) => typeof st === 'string' || !st.held).map(stepText) } }
+        : block)),
+    })),
+  }));
+}
+
+/** Interview questions the app asks: held ones left out. */
+export function publishedIntake(intake) {
+  return intake.filter((q) => !q.held);
+}
+
+/** Problems with holds: unknown values, a held topic shown, anything claiming a review. */
+export function validateHolds(briefings, intake = []) {
+  const problems = [];
+  for (const b of briefings) {
+    const at = b.id ?? '(no id)';
+    if (b.review !== undefined && b.review !== HELD) problems.push(`${at}: review can only be '${HELD}' — no review is recorded in content`);
+    if (b.domain !== undefined && !HELD_DOMAINS.includes(b.domain)) problems.push(`${at}: unknown domain ${b.domain}`);
+    const domain = b.domain ?? HELD_TOPICS[b.topic];
+    if (domain && b.review !== HELD) problems.push(`${at}: a ${domain} briefing stays held until an outside review`);
+    for (const c of b.chapters ?? []) {
+      for (const block of c.blocks ?? []) {
+        if (block.held !== undefined && !HELD_DOMAINS.includes(block.held)) problems.push(`${at}: unknown held domain ${block.held}`);
+        for (const st of block.protocol?.steps ?? []) {
+          if (typeof st === 'string') continue;
+          if (!st?.text?.trim()) problems.push(`${at}: a protocol step needs text`);
+          if (!HELD_DOMAINS.includes(st?.held)) problems.push(`${at}: a protocol step object must name a held domain`);
+        }
+      }
+    }
+  }
+  for (const q of intake) {
+    if (q.held !== undefined && !HELD_DOMAINS.includes(q.held)) problems.push(`intake/${q.id}: unknown held domain ${q.held}`);
+  }
+  return problems;
 }
 
 /** The default text, the one every sport without a variant reads. */
@@ -184,7 +241,9 @@ export function validateIntake(intake) {
 }
 
 /** The JSON the app decodes (AcademyModels.swift). */
-export function academyPayload(briefings, intake) {
+export function academyPayload(allBriefings, allIntake) {
+  const briefings = publishedBriefings(allBriefings);
+  const intake = publishedIntake(allIntake);
   return {
     briefings: briefings.map((b) => ({
       id: b.id,
@@ -208,7 +267,7 @@ export function academyPayload(briefings, intake) {
             return { kind: 'example', title: block.example.title, text: block.example.body, variants };
           }
           if (block.yourData) return { kind: 'yourData', key: block.yourData };
-          return { kind: 'protocol', title: block.protocol.title, steps: block.protocol.steps };
+          return { kind: 'protocol', title: block.protocol.title, steps: block.protocol.steps.map(stepText) };
         }),
       })),
       sources: (b.sources ?? []).map((key) => ({ title: SOURCES[key].title, detail: SOURCES[key].detail, url: SOURCES[key].url })),

@@ -77,7 +77,8 @@ export const INTAKE = [
     ],
   },
   {
-    id: 'gameFood', label: 'Before competing',
+    // Nutrition: held with the game-day fuel briefing (Phase 3.1 §7); the build doesn't ask it.
+    id: 'gameFood', label: 'Before competing', held: 'nutrition',
     prompt: 'Before a {event}, you usually eat…',
     options: [
       { id: 'meal', text: 'A proper meal a few hours before', summary: 'A proper meal' },

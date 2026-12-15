@@ -61,9 +61,29 @@ test('the intake refuses right answers', () => {
 
 test('the payload carries reading time, blocks and the interview', () => {
   const payload = academyPayload(BRIEFINGS, INTAKE);
-  assert.equal(payload.briefings.length, 6);
+  assert.equal(payload.briefings.length, BRIEFINGS.filter((b) => b.review !== 'held_domain_review').length);
   assert.ok(payload.briefings.every((b) => b.minutes >= 8));
   assert.ok(payload.briefings.every((b) => b.chapters.every((c) => c.blocks.every((x) => ['p', 'h', 'quote', 'example', 'yourData', 'protocol'].includes(x.kind)))));
-  assert.equal(payload.intake.length, INTAKE.length);
+  assert.equal(payload.intake.length, INTAKE.filter((q) => !q.held).length);
   assert.ok(!JSON.stringify(payload).includes('"#'));
+});
+
+// Phase 3.1 §7: nutrition stays held, in the Academy as in Campus.
+test('held nutrition never reaches the app, and nothing can claim a review', async () => {
+  const { academyPayload, publishedBriefings, validateHolds } = await import('../src/academy/validate.js');
+  const { INTAKE } = await import('../src/academy/intake.js');
+  assert.deepEqual(validateHolds(BRIEFINGS, INTAKE), []);
+  const payload = JSON.stringify(academyPayload(BRIEFINGS, INTAKE));
+  assert.ok(!payload.includes('fuel-on-game-day'), 'the game-day fuel briefing is held');
+  assert.ok(!/carbohydrate and protein|Then refuel|Drink too/.test(payload), 'held paragraphs and steps are cut');
+  assert.ok(!payload.includes('"gameFood"'), 'the food interview question is held');
+  assert.equal(publishedBriefings(BRIEFINGS).length, BRIEFINGS.length - 1);
+  // Invalid fixtures: a fuel briefing shown, a made-up review, an unknown domain, a bare step object.
+  const fuel = BRIEFINGS.find((b) => b.id === 'fuel-on-game-day');
+  assert.match(validateHolds([{ ...fuel, review: undefined }]).join('\n'), /stays held/);
+  assert.match(validateHolds([{ ...fuel, review: 'reviewed' }]).join('\n'), /review can only be/);
+  assert.match(validateHolds([{ ...BRIEFINGS[0], domain: 'food' }]).join('\n'), /unknown domain/);
+  const step = { ...BRIEFINGS[0], chapters: [{ title: 'x', blocks: [{ protocol: { title: 't', steps: ['a', 'b', { text: 'c' }] } }] }] };
+  assert.match(validateHolds([step]).join('\n'), /must name a held domain/);
+  assert.match(validateHolds([], [{ id: 'q', held: 'food' }]).join('\n'), /unknown held domain/);
 });

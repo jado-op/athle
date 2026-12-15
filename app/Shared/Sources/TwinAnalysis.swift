@@ -439,14 +439,9 @@ public enum TwinAnalysis {
                     positive: false, measure: gap, measureText: tr("\(one(gap)) points"))
             }
         }
-        guard let food = c.input.intake["gameFood"], food == "nothing" || food == "small" else { return nil }
-        return TwinInsight(
-            kind: .gameDayFuel,
-            headline: food == "nothing" ? "You often compete on an empty tank." : tr("You go into \(c.events) on very little fuel."),
-            detail: tr("You told the twin you usually eat \(food == "nothing" ? "nothing" : "something small") before \(c.events). Repeated sprints run on fuel you put in hours earlier."),
-            strength: .emerging, basis: "your interview", evidence: nil, values: c.family.tokens,
-            reason: tr("You told your twin you often eat \(food == "nothing" ? "nothing" : "very little") before \(c.events)."),
-            positive: false)
+        // The interview's food question is held with the game-day fuel briefing (Phase 3.1 §7):
+        // nutrition is taught only after an outside review, so no insight is drawn from what they eat.
+        return nil
     }
 
     static let strengthLifts: [String: String] = [

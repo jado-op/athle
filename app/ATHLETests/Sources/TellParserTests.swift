@@ -222,6 +222,11 @@ final class TellParserTests: XCTestCase {
         XCTAssertEqual(close.first?.id, "sharpen")
         XCTAssertFalse(close.contains { $0.id == "speed" })
         XCTAssertEqual(CompetitionCoach.focus(last: nil, insights: [], daysToNext: nil, team: false).map(\.id), ["routine"])
+        // No eating advice and no held briefing from the coach (Phase 3.1 §7).
+        let tired = CompetitionResult(id: "g2", outcome: .loss, score: "0–1", rating: 2, toImprove: ["Effort"])
+        let all = CompetitionCoach.focus(last: tired, insights: [.gameDayFuel, .recoveryAfterGames], daysToNext: 9, team: true)
+        XCTAssertFalse(all.contains { $0.briefingID == "fuel-on-game-day" })
+        XCTAssertFalse(all.contains { $0.detail.localizedCaseInsensitiveContains("meal") || $0.detail.localizedCaseInsensitiveContains("food") })
     }
 
     func testResultsAndOutlooksAreKept() throws {

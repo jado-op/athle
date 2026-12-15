@@ -300,8 +300,8 @@ public enum CompetitionCoach {
                                briefingID: nil, goal: "sportSkill"))
             case "Effort", "Recovery":
                 add(CompetitionFocus(id: "fresh", title: "Arrive fresh",
-                               detail: "Protect the three nights before the next {event}, and eat a proper meal three to four hours before it.",
-                               briefingID: "fuel-on-game-day", goal: "recovery"))
+                               detail: "Protect the three nights before the next {event}.",
+                               briefingID: "sleep-before-games", goal: "recovery"))
             case "Communication":
                 add(CompetitionFocus(id: "talk", title: team ? "Talk more" : "Plan it with your coach",
                                detail: team ? "Agree one call with your team before the next {event} and use it early."
@@ -318,12 +318,14 @@ public enum CompetitionCoach {
                                detail: "Your twin sees short nights before {events}. Bed 30 minutes earlier on the three nights before.",
                                briefingID: "sleep-before-games", goal: nil))
             case .gameDayFuel:
-                add(CompetitionFocus(id: "fuel", title: "Fuel the day",
-                               detail: "Your energy dips on {event} days. A proper meal three to four hours out, a small top-up later.",
-                               briefingID: "fuel-on-game-day", goal: nil))
+                // Nutrition advice stays held until a dietitian has reviewed it (Phase 3.1 §7): the athlete's own
+                // energy pattern, no eating advice and no briefing.
+                add(CompetitionFocus(id: "fuel", title: "Energy on {event} days",
+                               detail: "Your energy dips on {event} days. Sleep, nerves and travel all play a part — talk it through with your coach.",
+                               briefingID: nil, goal: nil))
             case .recoveryAfterGames:
                 add(CompetitionFocus(id: "recover", title: "Recover between {events}",
-                               detail: "Light movement the day after, real food within an hour, an early night.",
+                               detail: "Light movement the day after and an early night.",
                                briefingID: "recovery-after-games", goal: nil))
             case .pressureConfidence:
                 add(CompetitionFocus(id: "moment", title: "Want the moment",
