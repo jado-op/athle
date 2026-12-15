@@ -984,7 +984,7 @@ struct AcademyHomeView: View {
                 .font(.footnote)
                 .foregroundStyle(AppTheme.quietText)
                 .fixedSize(horizontal: false, vertical: true)
-            if state.intakeDoneAt != nil || !state.read.isEmpty || !state.performances.isEmpty {
+            if state.hasData {
                 Button(role: .destructive) { confirmingDelete = true } label: {
                     Text("Delete twin")
                         .font(.footnote.weight(.medium))

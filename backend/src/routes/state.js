@@ -9,6 +9,18 @@ const MAX_KEYS_PER_WRITE = 50;
 const MAX_VALUE_BYTES = 512 * 1024;
 
 /**
+ * Backup groups the app seals on the phone (CloudSeal.sealedGroups; Campus since Project 3, Phase 3.0). The
+ * server never stores one of these in plain text: a plain value (an older build, or a bug) is not saved and the
+ * reply carries the stored copy, so the rest of the write still succeeds. Keep in step with CloudSeal.swift.
+ */
+export const SEALED_KEYS = new Set(['settings.mindset', 'settings.safety', 'settings.academyTwin', 'settings.campus']);
+
+export function isSealedEnvelope(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+    && Object.keys(value).length === 1 && typeof value.sealed === 'string' && value.sealed.length > 0;
+}
+
+/**
  * Everything the athlete builds up in the app, backed up and shared across
  * their devices, so a new phone (or a reinstall) restores it all.
  *
@@ -37,18 +49,21 @@ export function stateRouter({ prisma, sessionSecret }) {
       res.status(400).json({ error: 'missing_states' });
       return;
     }
-    const entries = Object.entries(states);
-    if (entries.length > MAX_KEYS_PER_WRITE) {
+    const all = Object.entries(states);
+    if (all.length > MAX_KEYS_PER_WRITE) {
       res.status(400).json({ error: 'too_many_keys' });
       return;
     }
-    for (const [key, doc] of entries) {
+    for (const [key, doc] of all) {
       const error = validateDoc(key, doc);
       if (error) {
         res.status(400).json({ error, key });
         return;
       }
     }
+    // Plain copies of sealed groups are answered with what is stored, never saved.
+    const refused = all.filter(([key, doc]) => SEALED_KEYS.has(key) && !isSealedEnvelope(doc.value)).map(([key]) => key);
+    const entries = all.filter(([key]) => !refused.includes(key));
 
     // New documents only count against the account's room; replacing one never fails on it.
     const known = new Set((await prisma.syncedState.findMany({ where: { athleteId: req.athleteId }, select: { key: true } })).map((r) => r.key));
@@ -78,6 +93,10 @@ export function stateRouter({ prisma, sessionSecret }) {
       } else {
         result[key] = { value: existing.value, updatedAt: existing.updatedAt.toISOString() };
       }
+    }
+    for (const key of refused) {
+      const existing = await prisma.syncedState.findUnique({ where: { athleteId_key: { athleteId: req.athleteId, key } } });
+      if (existing) result[key] = { value: existing.value, updatedAt: existing.updatedAt.toISOString() };
     }
     res.json({ states: result });
   });

@@ -231,6 +231,13 @@ public struct AcademyState: Codable, Equatable, Sendable {
     public var letterClosed: String?
 
     public init() {}
+
+    /// Anything the athlete gave the twin — a half-done interview counts. "Delete twin" shows
+    /// whenever this is true (Phase 3.0: it used to hide while only an interview draft existed).
+    public var hasData: Bool {
+        !intake.isEmpty || intakeDoneAt != nil || !read.isEmpty || !performances.isEmpty || intakeDraft != nil
+            || !(knowledgeHidden ?? [:]).isEmpty || !(knowledgeFirstSeen ?? [:]).isEmpty || letterClosed != nil
+    }
 }
 
 /// The interview so far, kept when the athlete closes it before the end.

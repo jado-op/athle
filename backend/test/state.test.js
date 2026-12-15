@@ -181,3 +181,36 @@ test('account deletion revokes Sign in with Apple first, then deletes', async ()
     await close();
   }
 });
+
+test('state: sealed groups are never stored in plain text; the rest of the write still goes through', async () => {
+  const prisma = signedUp(fakePrisma());
+  const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));
+  try {
+    const put = (states) => fetch(`${url}/sync/state`, { method: 'PUT', headers: auth('athlete-1'), body: JSON.stringify({ states }) });
+    // An older build pushing Campus progress in plain text: refused, nothing stored, the other key saved.
+    let res = await put({
+      'settings.campus': { value: { 'campus.learned': ['sleep'] }, updatedAt: '2026-12-15T10:00:00.000Z' },
+      'settings.ui': { value: { 'ui.darkMode': true }, updatedAt: '2026-12-15T10:00:00.000Z' },
+    });
+    assert.equal(res.status, 200);
+    let body = await res.json();
+    assert.equal(body.states['settings.campus'], undefined, 'nothing stored, nothing to hand back');
+    assert.deepEqual(body.states['settings.ui'].value, { 'ui.darkMode': true });
+    assert.equal(prisma._states.has('athlete-1|settings.campus'), false);
+    // A sealed copy is stored…
+    res = await put({ 'settings.campus': { value: { sealed: 'abc' }, updatedAt: '2026-12-15T11:00:00.000Z' } });
+    assert.deepEqual((await res.json()).states['settings.campus'].value, { sealed: 'abc' });
+    // …and a later plain copy never overwrites it: the sealed one comes back.
+    res = await put({ 'settings.campus': { value: { 'campus.learned': [] }, updatedAt: '2026-12-15T12:00:00.000Z' } });
+    body = await res.json();
+    assert.deepEqual(body.states['settings.campus'].value, { sealed: 'abc' });
+    assert.deepEqual(prisma._states.get('athlete-1|settings.campus').value, { sealed: 'abc' });
+    // The same holds for the older sealed groups.
+    for (const key of ['settings.mindset', 'settings.safety', 'settings.academyTwin']) {
+      await put({ [key]: { value: { plain: 1 }, updatedAt: '2026-12-15T10:00:00.000Z' } });
+      assert.equal(prisma._states.has(`athlete-1|${key}`), false, key);
+    }
+  } finally {
+    await close();
+  }
+});

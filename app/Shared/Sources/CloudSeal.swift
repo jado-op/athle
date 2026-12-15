@@ -13,7 +13,7 @@ import Security
 /// keeps its own data and the sealed copy stays untouched.
 public enum CloudSeal {
     /// Settings groups that are sealed (see `CloudSync.settingGroup(of:)`).
-    static let sealedGroups: Set<String> = ["mindset", "safety", "academyTwin"]
+    static let sealedGroups: Set<String> = ["mindset", "safety", "academyTwin", "campus"]
 
     static func isSealed(documentKey key: String) -> Bool {
         guard key.hasPrefix("settings.") else { return false }

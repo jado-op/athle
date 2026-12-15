@@ -163,7 +163,8 @@ final class AccountAndBackupTests: XCTestCase {
         XCTAssertTrue(CloudSeal.isSealed(documentKey: "settings.mindset"))
         XCTAssertTrue(CloudSeal.isSealed(documentKey: "settings.safety"))
         XCTAssertTrue(CloudSeal.isSealed(documentKey: "settings.academyTwin"))
-        XCTAssertFalse(CloudSeal.isSealed(documentKey: "settings.campus"))
+        XCTAssertTrue(CloudSeal.isSealed(documentKey: "settings.campus"), "Campus progress and answers are sealed too (Project 3, Phase 3.0)")
+        XCTAssertFalse(CloudSeal.isSealed(documentKey: "settings.schedule"))
         XCTAssertEqual(CloudSync.settingGroup(of: AcademyStore.key), "academyTwin", "the twin is backed up — sealed")
 
         let key = SymmetricKey(size: .bits256)

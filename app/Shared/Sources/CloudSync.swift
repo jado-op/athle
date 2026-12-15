@@ -556,6 +556,20 @@ public enum CloudSync {
         defaults.set(true, forKey: mealsRetiredKey)
     }
 
+    static let campusKey = "settings.campus"
+
+    /// "Reset Campus progress" (Project 3, Phase 3.0): every `campus.` value on this phone —
+    /// lessons learned, the review queue, where a lesson was left, the counts — and the
+    /// backup of them on the server (the row is removed; offline it is queued like any delete).
+    /// Campus's interview answers are part of the twin and go with "Delete twin".
+    @discardableResult
+    public static func resetCampus(defaults: UserDefaults = .standard) async -> Bool {
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("campus.") {
+            defaults.removeObject(forKey: key)
+        }
+        return await deleteBackup(campusKey)
+    }
+
     static let twinKey = "settings.academyTwin"
     static let twinMarkerKey = "deleted.academyTwin"
     private static let twinDeletedAtKey = "cloud.twinDeletedAt"

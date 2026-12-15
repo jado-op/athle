@@ -20,6 +20,8 @@ struct MeView: View {
     @State private var activeSheet: MeSheet?
     @State private var showingDeleteConfirmation = false
     @State private var showingGuestDelete = false
+    @State private var showingCampusReset = false
+    @State private var campusResetDone = false
     @State private var linking = false
     @State private var linkMessage: String?
     @State private var showingLogOutConfirmation = false
@@ -187,6 +189,10 @@ struct MeView: View {
                         menuDivider
                         menuRow("Shared workouts", icon: "qrcode", tint: AppTheme.ink, detail: "Stop sharing") { activeSheet = .shared }
                         menuDivider
+                        // Project 3, Phase 3.0: Campus progress has its own way out (the twin has "Delete twin").
+                        menuRow("Reset Campus progress", icon: "arrow.counterclockwise", tint: AppTheme.secondaryText,
+                                detail: campusResetDone ? "Done" : "") { showingCampusReset = true }
+                        menuDivider
                         let pending = sessions.filter { $0.syncedAt == nil }.count + athlete.checkIns.filter { $0.syncedAt == nil }.count
                         rowContent("Backed up online", icon: "icloud.fill", tint: AppTheme.blue) {
                             Text(pending == 0 ? "All saved" : tr("\(pending) waiting to upload"))
@@ -303,6 +309,14 @@ struct MeView: View {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text("This permanently deletes your account, everything backed up on our server and everything on this phone, and removes ATHLE from your Apple ID's Sign in with Apple list. If you coach a team, the team is deleted too, for everyone in it. It can't be undone.")
+            }
+            .confirmationDialog("Reset Campus progress?", isPresented: $showingCampusReset, titleVisibility: .visible) {
+                Button("Reset Campus", role: .destructive) {
+                    Task { _ = await CloudSync.resetCampus(); campusResetDone = true }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Removes the lessons you've learned, your review questions and where you left off — on this phone and in your backup. Your training, check-ins and twin stay. Campus's interview answers belong to your twin: Delete twin removes them.")
             }
             .confirmationDialog("Log out?", isPresented: $showingLogOutConfirmation, titleVisibility: .visible) {
                 Button("Log out") { logOut(force: false) }
