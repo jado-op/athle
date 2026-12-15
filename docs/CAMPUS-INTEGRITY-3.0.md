@@ -131,7 +131,7 @@ Every scenario choice now carries one of six kinds beside its verdict (`content/
 - **Migration status:** the server change is in the repo and tested (backend 131/131) but **not live** until the backend is
   redeployed on the owner's server. Until then, builds up to 276 keep uploading Campus progress in plain text.
 
-## 9. Deletion (§13) — done (CI pending)
+## 9. Deletion (§13) — done
 
 - Me → Your data → **Reset Campus progress** (confirm dialog): removes every `campus.*` value on the phone and deletes the
   server backup (`CloudSync.resetCampus` → `DELETE /sync/state/settings.campus`). Training, check-ins and the twin stay;
@@ -193,7 +193,17 @@ whole-lesson language, help lines) and `TellQuestionTests` (questions, requests,
 Existing Campus tests updated for hidden held lessons.
 
 Local results 2026-12-15: content 1,901/1,901, backend 131/131, Swift harness 646 tests with 0 failures (Foundation files
-only). The app UI (Me, Tell, Campus reader and library) compiles only in CI: see the final report for the check.yml result.
+only). The app UI (Me, Tell, Campus reader and library) compiles only in CI.
+
+CI (check.yml), as it really went:
+- 41555ff: failed. The scenario choice row in `CampusReader` was too big for the type checker. Split into `choiceRow`.
+- 76b8331: failed. The new row passed a `String` to `tr()`, which takes a literal. Now `AppLanguage.t`.
+- 76a4000: built; two of the new behaviours failed old tests. `CampusPackTests` reused one folder, so the new fallback to
+  the last good pack picked up an earlier case. `CampusExtrasTests` took the first lesson, which now has one review
+  question, because scenario options without a clear right or wrong are left out. Tests now use one folder per case and
+  assert the fallback; the review test picks lessons with two or more questions. No assertion was weakened.
+- b662846: **green**. All four jobs passed: Xcode build and evidence (unit tests), UI tests, Watch app build, Linux checks.
+  TestFlight was dispatched from that commit.
 
 ## 16. Review register (deliverable 21)
 
