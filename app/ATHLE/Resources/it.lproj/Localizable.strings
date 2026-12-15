@@ -239,6 +239,7 @@
 "%@ so far this week. Your usual week is %@." = "%@ finora questa settimana. La tua settimana abituale è %@.";
 "%@ so far." = "%@ finora.";
 "%@ stalled — new angle on it" = "%@ in stallo — nuovo approccio";
+"%@ steps wait for an outside review." = "%@ passaggi attendono una revisione esterna.";
 "%@ still ahead" = "%@ ancora da fare";
 "%@ this day" = "%@ questo giorno";
 "%@ this month" = "%@ questo mese";
@@ -3959,6 +3960,7 @@
 "One small thing to try (optional)" = "Una piccola cosa da provare (facoltativo)";
 "One small thing to try next time (optional)" = "Una piccola cosa da provare la prossima volta (facoltativo)";
 "One sport all year isn't the fastest path" = "Un solo sport tutto l'anno non è la strada più veloce";
+"One step waits for an outside review." = "Un passaggio attende una revisione esterna.";
 "One study paid for by the brand" = "Uno studio pagato dal marchio";
 "One task at a time with the phone in another room. Start with 20–30 minutes and build up. During practice or film, phone in the bag." = "Un compito alla volta con il telefono in un'altra stanza. Inizia con 20–30 minuti e aumenta. Durante l'allenamento o i video, telefono nella borsa.";
 "One test of a skill that matters in your sport." = "Un test di un'abilità che conta nel tuo sport.";
@@ -4109,6 +4111,7 @@
 "Paste it here." = "Incollalo qui.";
 "Paste the link (it starts with webcal://) here." = "Incolla qui il link (inizia con webcal://).";
 "Paste the link to your team's or school's calendar. We only read it — nothing is ever changed or shared." = "Incolla il link al calendario della tua squadra o scuola. Lo leggiamo soltanto: non viene mai modificato né condiviso nulla.";
+"Pathways" = "Percorsi";
 "Patterns over days beat one bad morning." = "Gli andamenti su più giorni contano più di una brutta mattina.";
 "Patterns repeat" = "Gli schemi si ripetono";
 "Patterns: what goes with your best games" = "Schemi: cosa accompagna le tue partite migliori";

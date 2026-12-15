@@ -239,6 +239,7 @@
 "%@ so far this week. Your usual week is %@." = "今週ここまで%@。あなたの普段の週は%@です。";
 "%@ so far." = "ここまで%@。";
 "%@ stalled — new angle on it" = "%@が停滞：新しい角度で";
+"%@ steps wait for an outside review." = "%@ステップは外部の確認を待っています。";
 "%@ still ahead" = "%@がこの先に控えています";
 "%@ this day" = "この日の%@";
 "%@ this month" = "今月の%@";
@@ -3959,6 +3960,7 @@
 "One small thing to try (optional)" = "試してみる小さなこと1つ（任意）";
 "One small thing to try next time (optional)" = "次に試してみる小さなこと1つ（任意）";
 "One sport all year isn't the fastest path" = "1年中1つの競技だけが最速の道ではない";
+"One step waits for an outside review." = "1ステップは外部の確認を待っています。";
 "One study paid for by the brand" = "ブランドが出資した1つの研究";
 "One task at a time with the phone in another room. Start with 20–30 minutes and build up. During practice or film, phone in the bag." = "スマホを別の部屋に置いて、一度に1つのことをします。まず20〜30分から始めて、少しずつ延ばしましょう。練習や映像チェックの間は、スマホはバッグの中に。";
 "One test of a skill that matters in your sport." = "あなたの競技で大切なスキルのテストを1つ。";
@@ -4109,6 +4111,7 @@
 "Paste it here." = "ここに貼り付けてください。";
 "Paste the link (it starts with webcal://) here." = "リンク（webcal://で始まります）をここに貼り付けてください。";
 "Paste the link to your team's or school's calendar. We only read it — nothing is ever changed or shared." = "チームまたは学校のカレンダーのリンクを貼り付けてください。読み取るだけで、変更や共有はいっさいしません。";
+"Pathways" = "学習パス";
 "Patterns over days beat one bad morning." = "数日にわたるパターンは、1回の悪い朝に勝ります。";
 "Patterns repeat" = "パターンは繰り返す";
 "Patterns: what goes with your best games" = "パターン：ベストな試合に共通すること";

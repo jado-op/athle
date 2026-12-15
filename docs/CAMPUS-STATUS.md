@@ -16,14 +16,14 @@ Concepts: 156. Old short lessons in the app: 125. Full lessons written: 122 (91 
 
 ## Visible in the app
 
-A build that reads the pack's eligibility block shows 91 full lessons and 33 old short lessons. 36 old lessons are hidden everywhere (library, search, recommendations, links, review, Watch, Tell): their concept has a full lesson held for review, or their topic (nutrition, supplements, substances) needs an outside review first. Pain is never a lesson: it opens the safety path.
+A build that reads the pack's eligibility block shows 91 full lessons and 25 old short lessons. 44 old lessons are hidden everywhere (library, search, recommendations, links, review, Watch, Tell): their concept has a full lesson held for review, or their topic (nutrition, supplements, substances) needs an outside review first. Pain is never a lesson: it opens the safety path.
 
 | Old short lessons by class | Count |
 |---|---|
 | superseded by a full lesson with the same or a replacing id | 56 |
-| duplicate of a concept a full lesson covers (still shown) | 12 |
+| duplicate of a concept a full lesson covers (still shown) | 7 |
 | mapped to a concept with no full lesson yet (still shown) | 0 |
-| not mapped to any concept (still shown) | 21 |
+| not mapped to any concept (still shown) | 18 |
 | hidden: its concept is held for review | 31 |
 | hidden: topic needs an outside review | 5 |
 
@@ -132,11 +132,11 @@ No lesson has had an outside expert review. "Source-checked" means the numbers w
 | Control and influence | full lesson | yes | yes | — | ps-control |
 | Process and outcome goals | full lesson | yes | yes | — | ps-goals |
 | Confidence from preparation | full lesson | yes | yes | — | confidence |
-| Acting with nerves | full lesson | yes | yes | — | confidence, pressure (old, still shown), ps-nerves-excitement (old, still shown) |
+| Acting with nerves | full lesson | yes | yes | — | confidence, ps-nerves-excitement (old, still shown), pressure (old, hidden) |
 | A pre-performance routine | full lesson | yes | yes | — | ps-routines |
 | Instructional self-talk | full lesson | yes | yes | — | ps-self-talk |
 | Motivational self-talk | full lesson | yes | yes | — | ps-self-talk |
-| After a mistake | full lesson | yes | yes | — | ps-reset, mistakes (old, still shown) |
+| After a mistake | full lesson | yes | yes | — | ps-reset, mistakes (old, hidden) |
 | Attention under pressure | full lesson | yes | yes | — | ps-focus |
 | Imagery as rehearsal | full lesson | yes | yes | — | ps-imagery |
 | Breathing as an option | full lesson | yes | yes | — | ps-breathing |
@@ -148,7 +148,7 @@ No lesson has had an outside expert review. "Source-checked" means the numbers w
 | Leadership as behavior | full lesson | yes | yes | — | leadership |
 | Team belonging | full lesson | yes | yes | — | teammates |
 | Enjoyment and commitment | full lesson | yes | yes | — | ps-keep-it-fun, ps-motivation (old, still shown) |
-| Burnout signals and support | full lesson | yes | yes | — | ps-burnout, overtraining (old, still shown), ps-mental-health (old, still shown) |
+| Burnout signals and support | full lesson | yes | yes | — | ps-burnout, ps-mental-health (old, still shown), overtraining (old, hidden) |
 | Injury and identity | full lesson | yes | yes | — | ps-identity |
 | Pressure from others | full lesson | yes | yes | — | ps-pressure-others |
 | Competition debrief | full lesson | yes | yes | — | ps-bad-games |
@@ -188,7 +188,7 @@ No lesson has had an outside expert review. "Source-checked" means the numbers w
 | Concept | In the app | Fully authored | Source-checked | Review pending | Lessons |
 |---|---|---|---|---|---|
 | Stimulus recovery adaptation | full lesson | yes | yes | — | adaptation |
-| Strength and skill | full lesson | yes | yes | — | ts-specificity, qualities (old, still shown) |
+| Strength and skill | full lesson | yes | yes | — | ts-specificity, qualities (old, hidden) |
 | Effort and reps in reserve | full lesson | yes | yes | — | ts-sets-reps |
 | Progression is conditional | full lesson | yes | yes | — | ts-more-less, adaptation (old, still shown) |
 | Power is fast force | full lesson | yes | yes | — | ts-power |
@@ -222,7 +222,7 @@ No lesson has had an outside expert review. "Source-checked" means the numbers w
 | Stretching claims | full lesson | yes | yes | — | am-mobility-stability |
 | Balance and coordination | full lesson | yes | yes | — | am-single-leg, am-coordination (old, still shown) |
 | Growth and changing movement | full lesson | yes | yes | — | tr-growth-spurts |
-| Technique feedback | full lesson | yes | yes | — | feedback, technique-load (old, still shown) |
+| Technique feedback | full lesson | yes | yes | — | feedback, technique-load (old, hidden) |
 | Pain is a separate signal | — | yes | yes | yes | pain, pain (old, hidden) |
 
 ## Training · Sport IQ (12 of 12 fully authored)

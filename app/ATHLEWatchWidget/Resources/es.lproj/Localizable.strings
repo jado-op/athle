@@ -239,6 +239,7 @@
 "%@ so far this week. Your usual week is %@." = "%@ hasta ahora esta semana. Tu semana habitual es %@.";
 "%@ so far." = "%@ hasta ahora.";
 "%@ stalled — new angle on it" = "%@ estancado: nuevo enfoque";
+"%@ steps wait for an outside review." = "%@ pasos esperan una revisión externa.";
 "%@ still ahead" = "%@ por delante";
 "%@ this day" = "%@ este día";
 "%@ this month" = "%@ este mes";
@@ -3959,6 +3960,7 @@
 "One small thing to try (optional)" = "Una pequeña cosa para probar (opcional)";
 "One small thing to try next time (optional)" = "Una pequeña cosa para probar la próxima vez (opcional)";
 "One sport all year isn't the fastest path" = "Un solo deporte todo el año no es el camino más rápido";
+"One step waits for an outside review." = "Un paso espera una revisión externa.";
 "One study paid for by the brand" = "Un estudio pagado por la marca";
 "One task at a time with the phone in another room. Start with 20–30 minutes and build up. During practice or film, phone in the bag." = "Una tarea a la vez con el móvil en otra habitación. Empieza con 20–30 minutos y ve subiendo. Durante el entrenamiento o el vídeo, el móvil en la bolsa.";
 "One test of a skill that matters in your sport." = "Una prueba de una habilidad que importe en tu deporte.";
@@ -4109,6 +4111,7 @@
 "Paste it here." = "Pégalo aquí.";
 "Paste the link (it starts with webcal://) here." = "Pega aquí el enlace (empieza por webcal://).";
 "Paste the link to your team's or school's calendar. We only read it — nothing is ever changed or shared." = "Pega el enlace al calendario de tu equipo o colegio. Solo lo leemos: nunca se cambia ni se comparte nada.";
+"Pathways" = "Rutas";
 "Patterns over days beat one bad morning." = "Los patrones a lo largo de los días ganan a una mala mañana.";
 "Patterns repeat" = "Los patrones se repiten";
 "Patterns: what goes with your best games" = "Patrones: qué acompaña a tus mejores partidos";

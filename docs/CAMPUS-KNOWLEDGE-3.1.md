@@ -19,8 +19,32 @@ never ship, and nothing here marks them reviewed.
 | Isolated concepts | 0 |
 | Misconceptions | 128 (32 held: in a held domain or from a held lesson, never shipped) |
 | Contexts (applies_in vocabulary) | 12, on 27 concepts |
-| Old short lessons classified | 125 — superseded 56, duplicate 12, held-concept 31, unmapped 21, needs-review 5 |
-| Lessons the app may not show (restricted + revoked) | 36 |
+| Old short lessons classified | 125 — superseded 56, duplicate 7, held-concept 31, unmapped 18, retire 5, needs-review 5, hold 3 |
+| Lessons the app may not show (restricted + revoked) | 44 |
+
+## Learning objectives and what really checks them (Phase 3.1B D)
+
+328 objectives for 156 of 156 concepts (83 on held concepts; they
+never ship). Objectives were drafted with model help from the lessons' own text and every mapping carries a written
+rationale; **none is expert reviewed, and no number here says anything about what athletes learned**.
+
+| Strongest evidence an objective has | Objectives |
+| --- | --- |
+| A scored scenario step (one best choice among clearly wrong ones) | 178 |
+| Only unscored items (a think-then-reveal retrieval, an unscored step, or a transfer question) | 83 |
+| Recognition only | 3 |
+| Self-assessed only | 0 |
+| Mapped to a transfer question | 151 — **0 delivered** (transfer questions are authored, not in the pack) |
+| Nothing checks it yet | 67 |
+
+By method (an objective can use several): recognition 9, recall 35, explanation 85, application 193, transfer 151, self_assessed 4.
+Methods mean: **recognition** picks the right answer among options; **recall** brings the answer back from memory without options; **explanation** says why, in their own words; **application** uses the idea on a concrete situation; **transfer** uses it on a situation unlike the lesson; **self_assessed** compares their own answer with a reveal; nothing is checked.
+
+Assessment items (483): retrieval, held 31; retrieval 91; scenario, scored, held 58; scenario, scored 141; scenario, unscored, held 2; scenario, unscored 4; transfer, held 37; transfer 119.
+Items no objective claims: 9 — `bs-trends#retrieval`, `iq-decide-first#a`, `su-creatine#b`, `am-deceleration#b`, `am-single-leg#b`, `tr-growth-spurts#b`, `long-term.your-future-self#transfer`, `long-term.values-before-borrowed-ambition#transfer`, `long-term.your-own-definition-of-success#transfer`.
+
+Known honesty limits: many transfer questions repeat their lesson's retrieval prompt nearly word for word, so "mapped to a
+transfer question" overstates real transfer; a retrieval is never scored (the athlete compares their own answer).
 
 ## Gap taxonomy
 
@@ -29,7 +53,9 @@ never ship, and nothing here marks them reviewed.
 | `held` | held for an outside domain review — never shipped, never in the app graph | 37 |
 | `no-lesson` | no lesson of any kind teaches it yet | 0 |
 | `legacy-only` | only an old short lesson teaches it (not authored to the specification) | 0 |
-| `no-assessment` | authored, but no scenario or retrieval checks the objective | 0 |
+| `no-objective` | no stable learning objective is written for it yet | 0 |
+| `no-assessment` | has objectives, but no lesson item checks any of them (a transfer question alone doesn't count: none ships yet) | 13 |
+| `unscored-only` | checked only by a think-then-reveal retrieval or an unscored step — nothing scored | 10 |
 | `no-misconception` | visible, but no misconception is named for it | 27 |
 | `no-base` | not foundational itself, yet nothing it builds on is named | 57 |
 | `unshipped` | visible, but not in the shipped graph (no lesson the app can show) | 0 |
@@ -64,7 +90,8 @@ A concept can carry several gaps. `no-base` is a prompt to look, not an error: s
 | moving-well | injury-anatomy.bones-joints-and-tendons → injury-anatomy.muscles-work-together → injury-anatomy.squat-pattern → injury-anatomy.hinge-pattern → injury-anatomy.push-and-pull → training-science.jumping-and-landing → training-science.deceleration-and-direction | yes, 6 steps; 1 held step(s) shipped only as a count |
 | habits-that-last | long-term.your-future-self → long-term.if-then-plans → long-term.wish-obstacle-plan → long-term.discipline-without-punishment → long-term.environment-design → long-term.a-lapse-is-information → long-term.patience-and-time-horizons | yes |
 
-The app decodes pathways but shows **no pathway screen yet**; that is Phase 3.2 work.
+The app shows shipped pathways in Campus ("Pathways"): a title, a one-line summary and the lessons in order. Any lesson
+opens, any can be skipped; no progress, ticks or locks. A held step is only counted ("One step waits for an outside review.").
 
 ## Held concepts and why (one definition: `publication.js`)
 
@@ -117,173 +144,173 @@ Relationships kept on purpose although one end is held (authored, never shipped,
 
 ## Every concept
 
-| Concept | Authored | Old | Edges | Misconc. | Contexts | Gaps |
-| --- | --- | --- | --- | --- | --- | --- |
-| `nutrition.food-has-several-jobs` | 1 | 1 | 4 | 0 | — | `held` |
-| `nutrition.carbohydrate-is-working-fuel` | 1 | 1 | 2 | 2 | — | `held` |
-| `nutrition.protein-without-obsession` | 1 | 1 | 2 | 3 | — | `held` |
-| `nutrition.dietary-fat-and-variety` | 1 | 1 | 1 | 1 | — | `held` |
-| `nutrition.before-practice` | 1 | 1 | 2 | 1 | — | `held` |
-| `nutrition.after-practice` | 1 | 1 | 1 | 1 | — | `held` |
-| `nutrition.tournament-logistics` | 1 | 1 | 1 | 0 | — | `held` |
-| `nutrition.hydration-without-a-counter` | 1 | 2 | 1 | 1 | — | `held` |
-| `nutrition.heat-and-help` | 1 | 0 | 2 | 1 | — | `held` |
-| `nutrition.energy-availability` | 1 | 2 | 1 | 0 | — | `held` |
-| `nutrition.body-comments-and-boundaries` | 1 | 1 | 1 | 1 | — | `held` |
-| `nutrition.food-access-and-cultural-flexibility` | 1 | 0 | 1 | 0 | — | `held` |
-| `supplements.what-a-supplement-can-promise` | 1 | 2 | 5 | 0 | — | `held` |
-| `supplements.creatine-literacy` | 1 | 1 | 1 | 2 | — | `held` |
-| `supplements.caffeine-and-energy-drinks` | 1 | 2 | 2 | 1 | — | `held` |
-| `supplements.protein-powders` | 1 | 1 | 1 | 2 | — | `held` |
-| `supplements.beta-alanine` | 1 | 0 | 1 | 2 | — | `held` |
-| `supplements.nitrate-and-beetroot` | 1 | 0 | 1 | 1 | — | `held` |
-| `supplements.bicarbonate` | 1 | 0 | 1 | 1 | — | `held` |
-| `supplements.iron-and-vitamin-d` | 1 | 2 | 1 | 1 | — | `held` |
-| `supplements.bcaas-and-proprietary-blends` | 1 | 1 | 1 | 2 | — | `held` |
-| `supplements.pre-workout-stacking` | 1 | 1 | 1 | 0 | — | `held` |
-| `supplements.contamination-and-certification` | 1 | 1 | 1 | 0 | — | `held` |
-| `supplements.anti-doping-dates` | 1 | 1 | 2 | 1 | — | `held` |
-| `supplements.sarms-and-muscle-marketing` | 1 | 0 | 1 | 0 | — | `held` |
-| `supplements.reading-a-supplement-study` | 1 | 2 | 2 | 1 | — | `held` |
-| `substances.alcohol-and-decisions` | 1 | 1 | 1 | 1 | — | `held` |
-| `substances.overdose-is-not-sleep` | 1 | 0 | 2 | 0 | — | `held` |
-| `substances.nicotine-and-dependence` | 1 | 1 | 1 | 1 | — | `held` |
-| `substances.vapes-and-pouches` | 1 | 0 | 1 | 2 | — | `held` |
-| `substances.cannabis-and-coordination` | 1 | 1 | 1 | 2 | — | `held` |
-| `substances.saying-no-without-a-speech` | 1 | 1 | 1 | 0 | — | `held` |
-| `substances.helping-a-friend` | 1 | 1 | 1 | 0 | — | `held` |
-| `substances.asking-for-help-after-a-lapse` | 1 | 0 | 2 | 1 | — | `held` |
-| `sleep.sleep-is-an-opportunity` | 1 | 1 | 4 | 0 | — | `no-misconception` |
-| `sleep.your-sleep-schedule` | 1 | 1 | 3 | 2 | — | — |
-| `sleep.one-poor-night` | 1 | 1 | 4 | 0 | game-day, exam-week | `no-misconception` `no-base` |
-| `sleep.sleep-regularity` | 1 | 1 | 3 | 2 | exam-week, evening | `no-base` |
-| `sleep.pre-game-nerves-at-night` | 1 | 1 | 2 | 1 | game-day, evening | `no-base` |
-| `sleep.naps-and-context` | 1 | 1 | 1 | 2 | tournament, travel | `no-base` |
-| `sleep.travel-and-unfamiliar-rooms` | 1 | 1 | 2 | 1 | travel, tournament | `no-base` |
-| `sleep.rest-days-are-training-decisions` | 1 | 1 | 4 | 2 | after-a-hard-day, tournament | — |
-| `sleep.soreness-is-not-the-objective` | 1 | 1 | 3 | 1 | after-a-hard-day, new-to-the-gym | — |
-| `sleep.recovery-products` | 1 | 1 | 3 | 3 | — | — |
-| `sleep.when-sleep-needs-support` | 1 | 1 | 3 | 0 | — | `no-misconception` `no-base` |
-| `sleep.recovery-and-relationships` | 1 | 1 | 2 | 1 | — | `no-base` |
-| `body-signals.what-hrv-measures` | 1 | 1 | 4 | 2 | — | — |
-| `body-signals.your-usual-has-context` | 1 | 1 | 4 | 0 | travel, after-a-hard-day | `no-misconception` |
-| `body-signals.resting-heart-rate` | 1 | 1 | 4 | 1 | — | — |
-| `body-signals.missing-is-not-zero` | 1 | 1 | 1 | 0 | — | `no-misconception` `no-base` |
-| `body-signals.sleep-stage-estimates` | 1 | 0 | 3 | 2 | — | — |
-| `body-signals.recovery-and-strain-labels` | 1 | 1 | 1 | 2 | — | — |
-| `body-signals.feelings-and-devices-disagree` | 1 | 1 | 2 | 0 | — | `no-misconception` |
-| `body-signals.turning-measurement-down` | 1 | 1 | 2 | 1 | — | `no-base` |
-| `digital.attention-has-a-direction` | 1 | 1 | 4 | 1 | — | — |
-| `digital.notifications-and-friction` | 1 | 1 | 4 | 2 | — | — |
-| `digital.phone-free-practice-windows` | 1 | 1 | 1 | 0 | — | `no-misconception` `no-base` |
-| `digital.social-comparison` | 1 | 1 | 1 | 2 | — | `no-base` |
-| `digital.the-bedtime-scroll` | 1 | 1 | 2 | 1 | evening | `no-base` |
-| `digital.study-and-retrieval` | 1 | 0 | 1 | 2 | exam-week | `no-base` |
-| `digital.multitasking-costs` | 1 | 1 | 2 | 2 | — | — |
-| `digital.algorithmic-persuasion` | 1 | 0 | 1 | 2 | — | `no-base` |
-| `digital.online-conflict-and-abuse` | 1 | 0 | 1 | 1 | — | `held` |
-| `digital.a-personal-attention-experiment` | 1 | 2 | 3 | 0 | — | `no-misconception` |
-| `psychology.control-and-influence` | 1 | 0 | 2 | 2 | — | — |
-| `psychology.process-and-outcome-goals` | 1 | 1 | 2 | 1 | — | — |
-| `psychology.confidence-from-preparation` | 1 | 1 | 2 | 1 | — | `no-base` |
-| `psychology.acting-with-nerves` | 1 | 3 | 3 | 1 | game-day, tournament | `no-base` |
-| `psychology.a-pre-performance-routine` | 1 | 1 | 2 | 1 | game-day | — |
-| `psychology.instructional-self-talk` | 1 | 1 | 2 | 1 | — | `no-base` |
-| `psychology.motivational-self-talk` | 1 | 1 | 2 | 1 | — | `no-base` |
-| `psychology.after-a-mistake` | 1 | 2 | 2 | 0 | game-day | `no-misconception` `no-base` |
-| `psychology.attention-under-pressure` | 1 | 1 | 6 | 2 | — | — |
-| `psychology.imagery-as-rehearsal` | 1 | 1 | 1 | 2 | — | `no-base` |
-| `psychology.breathing-as-an-option` | 1 | 0 | 1 | 1 | — | `no-base` |
-| `psychology.acceptance-and-action` | 1 | 0 | 2 | 1 | — | `no-base` |
-| `psychology.perfectionism-and-standards` | 1 | 1 | 1 | 2 | — | `no-base` |
-| `psychology.losing-without-a-verdict` | 1 | 1 | 2 | 1 | — | — |
-| `psychology.feedback-conversations` | 1 | 2 | 3 | 1 | — | `no-base` |
-| `psychology.conflict-with-a-teammate` | 1 | 1 | 2 | 1 | — | `no-base` |
-| `psychology.leadership-as-behavior` | 1 | 1 | 1 | 1 | — | `no-base` |
-| `psychology.team-belonging` | 1 | 1 | 2 | 1 | — | `no-base` |
-| `psychology.enjoyment-and-commitment` | 1 | 2 | 1 | 1 | — | `no-base` |
-| `psychology.burnout-signals-and-support` | 1 | 2 | 2 | 1 | — | `no-base` |
-| `psychology.injury-and-identity` | 1 | 1 | 1 | 0 | returning-after-a-break | `no-misconception` `no-base` |
-| `psychology.pressure-from-others` | 1 | 0 | 3 | 1 | — | `no-base` |
-| `psychology.competition-debrief` | 1 | 1 | 3 | 1 | game-day, tournament | — |
-| `psychology.when-mental-skills-are-not-enough` | 1 | 1 | 3 | 1 | — | `no-base` |
-| `long-term.your-future-self` | 1 | 0 | 3 | 1 | — | — |
-| `long-term.values-before-borrowed-ambition` | 2 | 0 | 3 | 1 | — | — |
-| `long-term.motivation-changes` | 1 | 1 | 2 | 1 | — | — |
-| `long-term.discipline-without-punishment` | 1 | 0 | 4 | 0 | — | `no-misconception` |
-| `long-term.if-then-plans` | 1 | 0 | 3 | 0 | — | `no-misconception` |
-| `long-term.wish-obstacle-plan` | 1 | 0 | 2 | 0 | — | `no-misconception` |
-| `long-term.environment-design` | 2 | 0 | 3 | 1 | — | `no-base` |
-| `long-term.opportunity-cost` | 1 | 1 | 2 | 1 | — | `no-base` |
-| `long-term.patience-and-time-horizons` | 1 | 1 | 3 | 2 | returning-after-a-break, growth-spurt | `no-base` |
-| `long-term.a-lapse-is-information` | 1 | 0 | 3 | 0 | — | `no-misconception` `no-base` |
-| `long-term.responsibility-and-limits` | 1 | 0 | 1 | 1 | — | `no-base` |
-| `long-term.becoming-a-beginner` | 1 | 0 | 2 | 1 | — | `no-base` |
-| `long-term.learning-how-to-learn` | 1 | 0 | 2 | 2 | — | `no-base` |
-| `long-term.confidence-in-a-claim` | 1 | 0 | 7 | 2 | — | — |
-| `long-term.correlation-and-causation` | 1 | 0 | 1 | 0 | — | `no-misconception` `no-base` |
-| `long-term.relative-and-absolute-effects` | 1 | 0 | 2 | 0 | — | `no-misconception` |
-| `long-term.reading-a-study` | 1 | 1 | 5 | 1 | — | — |
-| `long-term.influencers-and-incentives` | 1 | 0 | 3 | 4 | — | — |
-| `long-term.respectful-disagreement` | 1 | 1 | 1 | 1 | — | `no-base` |
-| `long-term.changing-your-mind` | 1 | 0 | 2 | 2 | — | — |
-| `long-term.identity-beyond-sport` | 1 | 1 | 3 | 0 | — | `no-misconception` `no-base` |
-| `long-term.school-money-and-time` | 1 | 1 | 2 | 1 | exam-week | `no-base` |
-| `long-term.transitions-and-endings` | 1 | 0 | 2 | 1 | — | `no-base` |
-| `long-term.your-own-definition-of-success` | 1 | 0 | 2 | 2 | — | — |
-| `training-science.stimulus-recovery-adaptation` | 1 | 1 | 8 | 1 | after-a-hard-day, off-season | — |
-| `training-science.strength-and-skill` | 1 | 2 | 5 | 0 | — | `no-misconception` |
-| `training-science.effort-and-reps-in-reserve` | 1 | 1 | 3 | 1 | new-to-the-gym, in-season | — |
-| `training-science.progression-is-conditional` | 1 | 2 | 7 | 1 | new-to-the-gym, returning-after-a-break, off-season | — |
-| `training-science.power-is-fast-force` | 1 | 1 | 5 | 1 | — | — |
-| `training-science.jumping-and-landing` | 1 | 1 | 2 | 2 | — | — |
-| `training-science.acceleration` | 1 | 1 | 3 | 2 | — | — |
-| `training-science.maximum-velocity` | 1 | 1 | 2 | 2 | — | — |
-| `training-science.deceleration-and-direction` | 1 | 1 | 3 | 1 | — | `no-base` |
-| `training-science.aerobic-capacity` | 1 | 1 | 4 | 0 | — | `no-misconception` |
-| `training-science.repeated-high-intensity` | 1 | 1 | 3 | 0 | — | `no-misconception` |
-| `training-science.intervals-and-easy-work` | 1 | 1 | 1 | 1 | — | — |
-| `training-science.practice-already-counts` | 1 | 0 | 4 | 0 | team-practice, in-season | `no-misconception` |
-| `training-science.taper-and-competition` | 1 | 1 | 2 | 1 | tournament, in-season | — |
-| `training-science.variation-and-consistency` | 1 | 0 | 2 | 1 | off-season | `no-base` |
-| `training-science.injury-prevention-evidence` | 1 | 1 | 1 | 2 | — | — |
-| `training-science.testing-and-measurement-noise` | 1 | 1 | 4 | 1 | — | `no-base` |
-| `training-science.why-this-plan-today` | 1 | 1 | 3 | 0 | team-practice, after-a-hard-day | `no-misconception` |
-| `injury-anatomy.muscles-work-together` | 1 | 1 | 4 | 3 | — | — |
-| `injury-anatomy.bones-joints-and-tendons` | 1 | 2 | 3 | 1 | — | `held` |
-| `injury-anatomy.planes-and-directions` | 1 | 1 | 2 | 0 | — | `no-misconception` |
-| `injury-anatomy.squat-pattern` | 1 | 1 | 3 | 2 | — | — |
-| `injury-anatomy.hinge-pattern` | 1 | 0 | 2 | 1 | — | — |
-| `injury-anatomy.push-and-pull` | 1 | 1 | 1 | 1 | — | — |
-| `injury-anatomy.single-leg-tasks` | 1 | 0 | 2 | 2 | — | `no-base` |
-| `injury-anatomy.trunk-roles` | 1 | 0 | 1 | 1 | — | — |
-| `injury-anatomy.mobility-and-flexibility` | 1 | 1 | 2 | 1 | — | — |
-| `injury-anatomy.stretching-claims` | 1 | 1 | 3 | 0 | — | `no-misconception` `no-base` |
-| `injury-anatomy.balance-and-coordination` | 1 | 1 | 3 | 1 | — | `no-base` |
-| `injury-anatomy.growth-and-changing-movement` | 1 | 1 | 2 | 2 | growth-spurt | `no-base` |
-| `injury-anatomy.technique-feedback` | 1 | 2 | 4 | 1 | new-to-the-gym | — |
-| `injury-anatomy.pain-is-a-separate-signal` | 1 | 1 | 3 | 3 | — | `held` |
-| `tactics.what-your-sport-asks` | 1 | 1 | 5 | 1 | — | — |
-| `tactics.scan-before-the-action` | 1 | 1 | 4 | 1 | — | — |
-| `tactics.options-and-tradeoffs` | 1 | 1 | 2 | 0 | — | `no-misconception` |
-| `tactics.anticipation-is-not-guessing` | 1 | 1 | 2 | 2 | — | — |
-| `tactics.position-and-role` | 1 | 1 | 1 | 2 | — | `no-base` |
-| `tactics.attack-and-defend` | 1 | 0 | 1 | 1 | — | `no-base` |
-| `tactics.pacing-decisions` | 1 | 0 | 1 | 0 | — | `no-misconception` `no-base` |
-| `tactics.opponent-patterns` | 1 | 1 | 2 | 2 | — | `no-base` |
-| `tactics.video-without-hindsight` | 1 | 0 | 2 | 0 | game-day | `no-misconception` `no-base` |
-| `tactics.practice-transfer` | 1 | 0 | 3 | 1 | — | — |
-| `tactics.rules-and-fair-play` | 1 | 0 | 1 | 1 | — | `no-base` |
-| `tactics.a-sport-specific-review` | 1 | 1 | 2 | 1 | — | — |
+| Concept | Authored | Old | Objectives | Checked by | Edges | Misconc. | Contexts | Gaps |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nutrition.food-has-several-jobs` | 1 | 1 | 2 | scored | 4 | 0 | — | `held` |
+| `nutrition.carbohydrate-is-working-fuel` | 1 | 1 | 3 | scored | 2 | 2 | — | `held` |
+| `nutrition.protein-without-obsession` | 1 | 1 | 3 | scored | 2 | 3 | — | `held` |
+| `nutrition.dietary-fat-and-variety` | 1 | 1 | 2 | scored | 1 | 1 | — | `held` |
+| `nutrition.before-practice` | 1 | 1 | 2 | scored | 2 | 1 | — | `held` |
+| `nutrition.after-practice` | 1 | 1 | 2 | scored | 1 | 1 | — | `held` |
+| `nutrition.tournament-logistics` | 1 | 1 | 1 | scored | 1 | 0 | — | `held` |
+| `nutrition.hydration-without-a-counter` | 1 | 2 | 3 | scored | 1 | 1 | — | `held` |
+| `nutrition.heat-and-help` | 1 | 0 | 3 | scored | 2 | 1 | — | `held` |
+| `nutrition.energy-availability` | 1 | 2 | 2 | transfer-only | 1 | 0 | — | `held` |
+| `nutrition.body-comments-and-boundaries` | 1 | 1 | 2 | scored | 1 | 1 | — | `held` |
+| `nutrition.food-access-and-cultural-flexibility` | 1 | 0 | 2 | scored | 1 | 0 | — | `held` |
+| `supplements.what-a-supplement-can-promise` | 1 | 2 | 3 | scored | 5 | 0 | — | `held` |
+| `supplements.creatine-literacy` | 1 | 1 | 3 | scored | 1 | 2 | — | `held` |
+| `supplements.caffeine-and-energy-drinks` | 1 | 2 | 3 | scored | 2 | 1 | — | `held` |
+| `supplements.protein-powders` | 1 | 1 | 3 | scored | 1 | 2 | — | `held` |
+| `supplements.beta-alanine` | 1 | 0 | 2 | scored | 1 | 2 | — | `held` |
+| `supplements.nitrate-and-beetroot` | 1 | 0 | 2 | scored | 1 | 1 | — | `held` |
+| `supplements.bicarbonate` | 1 | 0 | 2 | scored | 1 | 1 | — | `held` |
+| `supplements.iron-and-vitamin-d` | 1 | 2 | 3 | scored | 1 | 1 | — | `held` |
+| `supplements.bcaas-and-proprietary-blends` | 1 | 1 | 2 | scored | 1 | 2 | — | `held` |
+| `supplements.pre-workout-stacking` | 1 | 1 | 2 | scored | 1 | 0 | — | `held` |
+| `supplements.contamination-and-certification` | 1 | 1 | 1 | transfer-only | 1 | 0 | — | `held` |
+| `supplements.anti-doping-dates` | 1 | 1 | 3 | scored | 2 | 1 | — | `held` |
+| `supplements.sarms-and-muscle-marketing` | 1 | 0 | 2 | scored | 1 | 0 | — | `held` |
+| `supplements.reading-a-supplement-study` | 1 | 2 | 3 | scored | 2 | 1 | — | `held` |
+| `substances.alcohol-and-decisions` | 1 | 1 | 3 | scored | 1 | 1 | — | `held` |
+| `substances.overdose-is-not-sleep` | 1 | 0 | 1 | scored | 2 | 0 | — | `held` |
+| `substances.nicotine-and-dependence` | 1 | 1 | 2 | scored | 1 | 1 | — | `held` |
+| `substances.vapes-and-pouches` | 1 | 0 | 2 | scored | 1 | 2 | — | `held` |
+| `substances.cannabis-and-coordination` | 1 | 1 | 3 | scored | 1 | 2 | — | `held` |
+| `substances.saying-no-without-a-speech` | 1 | 1 | 1 | transfer-only | 1 | 0 | — | `held` |
+| `substances.helping-a-friend` | 1 | 1 | 1 | scored | 1 | 0 | — | `held` |
+| `substances.asking-for-help-after-a-lapse` | 1 | 0 | 2 | scored | 2 | 1 | — | `held` |
+| `sleep.sleep-is-an-opportunity` | 1 | 1 | 2 | unscored | 4 | 0 | — | `unscored-only` `no-misconception` |
+| `sleep.your-sleep-schedule` | 1 | 1 | 2 | scored | 3 | 2 | — | — |
+| `sleep.one-poor-night` | 1 | 1 | 2 | scored | 4 | 0 | game-day, exam-week | `no-misconception` `no-base` |
+| `sleep.sleep-regularity` | 1 | 1 | 3 | scored | 3 | 2 | exam-week, evening | `no-base` |
+| `sleep.pre-game-nerves-at-night` | 1 | 1 | 3 | scored | 2 | 1 | game-day, evening | `no-base` |
+| `sleep.naps-and-context` | 1 | 1 | 3 | scored | 1 | 2 | tournament, travel | `no-base` |
+| `sleep.travel-and-unfamiliar-rooms` | 1 | 1 | 2 | scored | 2 | 1 | travel, tournament | `no-base` |
+| `sleep.rest-days-are-training-decisions` | 1 | 1 | 2 | scored | 4 | 2 | after-a-hard-day, tournament | — |
+| `sleep.soreness-is-not-the-objective` | 1 | 1 | 2 | scored | 3 | 1 | after-a-hard-day, new-to-the-gym | — |
+| `sleep.recovery-products` | 1 | 1 | 3 | scored | 3 | 3 | — | — |
+| `sleep.when-sleep-needs-support` | 1 | 1 | 1 | transfer-only | 3 | 0 | — | `no-assessment` `no-misconception` `no-base` |
+| `sleep.recovery-and-relationships` | 1 | 1 | 2 | scored | 2 | 1 | — | `no-base` |
+| `body-signals.what-hrv-measures` | 1 | 1 | 3 | scored | 4 | 2 | — | — |
+| `body-signals.your-usual-has-context` | 1 | 1 | 1 | transfer-only | 4 | 0 | travel, after-a-hard-day | `no-assessment` `no-misconception` |
+| `body-signals.resting-heart-rate` | 1 | 1 | 2 | scored | 4 | 1 | — | — |
+| `body-signals.missing-is-not-zero` | 1 | 1 | 1 | transfer-only | 1 | 0 | — | `no-assessment` `no-misconception` `no-base` |
+| `body-signals.sleep-stage-estimates` | 1 | 0 | 2 | scored | 3 | 2 | — | — |
+| `body-signals.recovery-and-strain-labels` | 1 | 1 | 3 | scored | 1 | 2 | — | — |
+| `body-signals.feelings-and-devices-disagree` | 1 | 1 | 2 | scored | 2 | 0 | — | `no-misconception` |
+| `body-signals.turning-measurement-down` | 1 | 1 | 3 | scored | 2 | 1 | — | `no-base` |
+| `digital.attention-has-a-direction` | 1 | 1 | 1 | transfer-only | 4 | 1 | — | `no-assessment` |
+| `digital.notifications-and-friction` | 1 | 1 | 3 | scored | 4 | 2 | — | — |
+| `digital.phone-free-practice-windows` | 1 | 1 | 2 | scored | 1 | 0 | — | `no-misconception` `no-base` |
+| `digital.social-comparison` | 1 | 1 | 3 | scored | 1 | 2 | — | `no-base` |
+| `digital.the-bedtime-scroll` | 1 | 1 | 3 | scored | 2 | 1 | evening | `no-base` |
+| `digital.study-and-retrieval` | 1 | 0 | 2 | scored | 1 | 2 | exam-week | `no-base` |
+| `digital.multitasking-costs` | 1 | 1 | 3 | scored | 2 | 2 | — | — |
+| `digital.algorithmic-persuasion` | 1 | 0 | 3 | scored | 1 | 2 | — | `no-base` |
+| `digital.online-conflict-and-abuse` | 1 | 0 | 2 | scored | 1 | 1 | — | `held` |
+| `digital.a-personal-attention-experiment` | 1 | 2 | 3 | scored | 3 | 0 | — | `no-misconception` |
+| `psychology.control-and-influence` | 1 | 0 | 2 | scored | 2 | 2 | — | — |
+| `psychology.process-and-outcome-goals` | 1 | 1 | 2 | scored | 2 | 1 | — | — |
+| `psychology.confidence-from-preparation` | 1 | 1 | 1 | unscored | 2 | 1 | — | `unscored-only` `no-base` |
+| `psychology.acting-with-nerves` | 1 | 3 | 2 | scored | 3 | 1 | game-day, tournament | `no-base` |
+| `psychology.a-pre-performance-routine` | 1 | 1 | 3 | scored | 2 | 1 | game-day | — |
+| `psychology.instructional-self-talk` | 1 | 1 | 2 | scored | 2 | 1 | — | `no-base` |
+| `psychology.motivational-self-talk` | 1 | 1 | 1 | scored | 2 | 1 | — | `no-base` |
+| `psychology.after-a-mistake` | 1 | 2 | 2 | scored | 2 | 0 | game-day | `no-misconception` `no-base` |
+| `psychology.attention-under-pressure` | 1 | 1 | 2 | scored | 6 | 2 | — | — |
+| `psychology.imagery-as-rehearsal` | 1 | 1 | 2 | scored | 1 | 2 | — | `no-base` |
+| `psychology.breathing-as-an-option` | 1 | 0 | 3 | scored | 1 | 1 | — | `no-base` |
+| `psychology.acceptance-and-action` | 1 | 0 | 2 | scored | 2 | 1 | — | `no-base` |
+| `psychology.perfectionism-and-standards` | 1 | 1 | 2 | scored | 1 | 2 | — | `no-base` |
+| `psychology.losing-without-a-verdict` | 1 | 1 | 1 | unscored | 2 | 1 | — | `unscored-only` |
+| `psychology.feedback-conversations` | 1 | 2 | 2 | scored | 3 | 1 | — | `no-base` |
+| `psychology.conflict-with-a-teammate` | 1 | 1 | 1 | scored | 2 | 1 | — | `no-base` |
+| `psychology.leadership-as-behavior` | 1 | 1 | 2 | scored | 1 | 1 | — | `no-base` |
+| `psychology.team-belonging` | 1 | 1 | 2 | scored | 2 | 1 | — | `no-base` |
+| `psychology.enjoyment-and-commitment` | 1 | 2 | 2 | scored | 1 | 1 | — | `no-base` |
+| `psychology.burnout-signals-and-support` | 1 | 2 | 2 | scored | 2 | 1 | — | `no-base` |
+| `psychology.injury-and-identity` | 1 | 1 | 2 | scored | 1 | 0 | returning-after-a-break | `no-misconception` `no-base` |
+| `psychology.pressure-from-others` | 1 | 0 | 2 | scored | 3 | 1 | — | `no-base` |
+| `psychology.competition-debrief` | 1 | 1 | 2 | scored | 3 | 1 | game-day, tournament | — |
+| `psychology.when-mental-skills-are-not-enough` | 1 | 1 | 2 | transfer-only | 3 | 1 | — | `no-assessment` `no-base` |
+| `long-term.your-future-self` | 1 | 0 | 2 | scored | 3 | 1 | — | — |
+| `long-term.values-before-borrowed-ambition` | 2 | 0 | 1 | scored | 3 | 1 | — | — |
+| `long-term.motivation-changes` | 1 | 1 | 3 | scored | 2 | 1 | — | — |
+| `long-term.discipline-without-punishment` | 1 | 0 | 2 | scored | 4 | 0 | — | `no-misconception` |
+| `long-term.if-then-plans` | 1 | 0 | 2 | scored | 3 | 0 | — | `no-misconception` |
+| `long-term.wish-obstacle-plan` | 1 | 0 | 2 | transfer-only | 2 | 0 | — | `no-assessment` `no-misconception` |
+| `long-term.environment-design` | 2 | 0 | 2 | transfer-only | 3 | 1 | — | `no-assessment` `no-base` |
+| `long-term.opportunity-cost` | 1 | 1 | 1 | scored | 2 | 1 | — | `no-base` |
+| `long-term.patience-and-time-horizons` | 1 | 1 | 2 | scored | 3 | 2 | returning-after-a-break, growth-spurt | `no-base` |
+| `long-term.a-lapse-is-information` | 1 | 0 | 1 | transfer-only | 3 | 0 | — | `no-assessment` `no-misconception` `no-base` |
+| `long-term.responsibility-and-limits` | 1 | 0 | 2 | scored | 1 | 1 | — | `no-base` |
+| `long-term.becoming-a-beginner` | 1 | 0 | 2 | scored | 2 | 1 | — | `no-base` |
+| `long-term.learning-how-to-learn` | 1 | 0 | 2 | scored | 2 | 2 | — | `no-base` |
+| `long-term.confidence-in-a-claim` | 1 | 0 | 1 | unscored | 7 | 2 | — | `unscored-only` |
+| `long-term.correlation-and-causation` | 1 | 0 | 1 | transfer-only | 1 | 0 | — | `no-assessment` `no-misconception` `no-base` |
+| `long-term.relative-and-absolute-effects` | 1 | 0 | 1 | transfer-only | 2 | 0 | — | `no-assessment` `no-misconception` |
+| `long-term.reading-a-study` | 1 | 1 | 2 | scored | 5 | 1 | — | — |
+| `long-term.influencers-and-incentives` | 1 | 0 | 2 | scored | 3 | 4 | — | — |
+| `long-term.respectful-disagreement` | 1 | 1 | 2 | scored | 1 | 1 | — | `no-base` |
+| `long-term.changing-your-mind` | 1 | 0 | 3 | scored | 2 | 2 | — | — |
+| `long-term.identity-beyond-sport` | 1 | 1 | 2 | unscored | 3 | 0 | — | `unscored-only` `no-misconception` `no-base` |
+| `long-term.school-money-and-time` | 1 | 1 | 1 | transfer-only | 2 | 1 | exam-week | `no-assessment` `no-base` |
+| `long-term.transitions-and-endings` | 1 | 0 | 2 | scored | 2 | 1 | — | `no-base` |
+| `long-term.your-own-definition-of-success` | 1 | 0 | 1 | none | 2 | 2 | — | `no-assessment` |
+| `training-science.stimulus-recovery-adaptation` | 1 | 1 | 2 | scored | 8 | 1 | after-a-hard-day, off-season | — |
+| `training-science.strength-and-skill` | 1 | 2 | 3 | scored | 5 | 0 | — | `no-misconception` |
+| `training-science.effort-and-reps-in-reserve` | 1 | 1 | 3 | scored | 3 | 1 | new-to-the-gym, in-season | — |
+| `training-science.progression-is-conditional` | 1 | 2 | 2 | scored | 7 | 1 | new-to-the-gym, returning-after-a-break, off-season | — |
+| `training-science.power-is-fast-force` | 1 | 1 | 2 | scored | 5 | 1 | — | — |
+| `training-science.jumping-and-landing` | 1 | 1 | 2 | scored | 2 | 2 | — | — |
+| `training-science.acceleration` | 1 | 1 | 3 | scored | 3 | 2 | — | — |
+| `training-science.maximum-velocity` | 1 | 1 | 2 | scored | 2 | 2 | — | — |
+| `training-science.deceleration-and-direction` | 1 | 1 | 3 | scored | 3 | 1 | — | `no-base` |
+| `training-science.aerobic-capacity` | 1 | 1 | 1 | transfer-only | 4 | 0 | — | `no-assessment` `no-misconception` |
+| `training-science.repeated-high-intensity` | 1 | 1 | 2 | scored | 3 | 0 | — | `no-misconception` |
+| `training-science.intervals-and-easy-work` | 1 | 1 | 2 | unscored | 1 | 1 | — | `unscored-only` |
+| `training-science.practice-already-counts` | 1 | 0 | 2 | scored | 4 | 0 | team-practice, in-season | `no-misconception` |
+| `training-science.taper-and-competition` | 1 | 1 | 3 | scored | 2 | 1 | tournament, in-season | — |
+| `training-science.variation-and-consistency` | 1 | 0 | 2 | scored | 2 | 1 | off-season | `no-base` |
+| `training-science.injury-prevention-evidence` | 1 | 1 | 2 | scored | 1 | 2 | — | — |
+| `training-science.testing-and-measurement-noise` | 1 | 1 | 2 | scored | 4 | 1 | — | `no-base` |
+| `training-science.why-this-plan-today` | 1 | 1 | 2 | scored | 3 | 0 | team-practice, after-a-hard-day | `no-misconception` |
+| `injury-anatomy.muscles-work-together` | 1 | 1 | 3 | scored | 4 | 3 | — | — |
+| `injury-anatomy.bones-joints-and-tendons` | 1 | 2 | 2 | unscored | 3 | 1 | — | `held` |
+| `injury-anatomy.planes-and-directions` | 1 | 1 | 2 | scored | 2 | 0 | — | `no-misconception` |
+| `injury-anatomy.squat-pattern` | 1 | 1 | 3 | scored | 3 | 2 | — | — |
+| `injury-anatomy.hinge-pattern` | 1 | 0 | 3 | scored | 2 | 1 | — | — |
+| `injury-anatomy.push-and-pull` | 1 | 1 | 3 | scored | 1 | 1 | — | — |
+| `injury-anatomy.single-leg-tasks` | 1 | 0 | 2 | scored | 2 | 2 | — | `no-base` |
+| `injury-anatomy.trunk-roles` | 1 | 0 | 2 | scored | 1 | 1 | — | — |
+| `injury-anatomy.mobility-and-flexibility` | 1 | 1 | 2 | scored | 2 | 1 | — | — |
+| `injury-anatomy.stretching-claims` | 1 | 1 | 1 | unscored | 3 | 0 | — | `unscored-only` `no-misconception` `no-base` |
+| `injury-anatomy.balance-and-coordination` | 1 | 1 | 1 | unscored | 3 | 1 | — | `unscored-only` `no-base` |
+| `injury-anatomy.growth-and-changing-movement` | 1 | 1 | 2 | scored | 2 | 2 | growth-spurt | `no-base` |
+| `injury-anatomy.technique-feedback` | 1 | 2 | 3 | scored | 4 | 1 | new-to-the-gym | — |
+| `injury-anatomy.pain-is-a-separate-signal` | 1 | 1 | 3 | scored | 3 | 3 | — | `held` |
+| `tactics.what-your-sport-asks` | 1 | 1 | 2 | unscored | 5 | 1 | — | `unscored-only` |
+| `tactics.scan-before-the-action` | 1 | 1 | 3 | scored | 4 | 1 | — | — |
+| `tactics.options-and-tradeoffs` | 1 | 1 | 1 | scored | 2 | 0 | — | `no-misconception` |
+| `tactics.anticipation-is-not-guessing` | 1 | 1 | 1 | scored | 2 | 2 | — | — |
+| `tactics.position-and-role` | 1 | 1 | 2 | scored | 1 | 2 | — | `no-base` |
+| `tactics.attack-and-defend` | 1 | 0 | 2 | scored | 1 | 1 | — | `no-base` |
+| `tactics.pacing-decisions` | 1 | 0 | 2 | scored | 1 | 0 | — | `no-misconception` `no-base` |
+| `tactics.opponent-patterns` | 1 | 1 | 1 | scored | 2 | 2 | — | `no-base` |
+| `tactics.video-without-hindsight` | 1 | 0 | 2 | unscored | 2 | 0 | game-day | `unscored-only` `no-misconception` `no-base` |
+| `tactics.practice-transfer` | 1 | 0 | 3 | scored | 3 | 1 | — | — |
+| `tactics.rules-and-fair-play` | 1 | 0 | 2 | scored | 1 | 1 | — | `no-base` |
+| `tactics.a-sport-specific-review` | 1 | 1 | 2 | scored | 2 | 1 | — | — |
 
 ## Legacy register (Part J)
 
 | Class | Decision | Lessons |
 | --- | --- | --- |
 | `superseded` | Replaced by an authored lesson with the same id (revision ≥ 2); the old text is gone. | `adaptation`, `am-deceleration`, `am-mobility-stability`, `am-muscles`, `am-patterns`, `am-push-pull`, `am-squat-hinge`, `balance`, `bs-hrv`, `bs-recovery-strain`, `bs-resting-hr`, `bs-trends`, `coach`, `confidence`, `dg-attention`, `dg-before-games`, `dg-comparison`, `dg-notifications`, `dg-sleep`, `feedback`, `game-plan`, `healthy-data`, `landing`, `leadership`, `positioning`, `ps-bad-games`, `ps-focus`, `ps-goals`, `ps-identity`, `ps-imagery`, `ps-keep-it-fun`, `ps-perfectionism`, `ps-reset`, `ps-routines`, `ps-self-talk`, `rc-cold-water`, `reading`, `rest-days`, `sr-consistency`, `sr-downshift`, `sr-how-much`, `sr-naps`, `sr-school-stress`, `sr-travel`, `teammates`, `tr-growth-spurts`, `tr-prevention-programs`, `ts-acceleration`, `ts-conditioning`, `ts-in-season`, `ts-more-less`, `ts-power`, `ts-sets-reps`, `ts-soreness`, `ts-specificity`, `years` |
-| `duplicate` | Teaches a concept another lesson already covers; stays readable, never counted as authored. Merge when the concept is authored. | `am-coordination`, `check-ins`, `dg-intentional`, `mistakes`, `overtraining`, `pressure`, `ps-mental-health`, `ps-motivation`, `ps-nerves-excitement`, `qualities`, `technique-load`, `what-matters` |
+| `duplicate` | Teaches a concept another lesson already covers; stays readable, never counted as authored. Merge when the concept is authored. | `am-coordination`, `check-ins`, `dg-intentional`, `ps-mental-health`, `ps-motivation`, `ps-nerves-excitement`, `what-matters` |
 | `held-concept` | Teaches a held concept; not shown in the app until the outside review. | `am-joints`, `body-basics`, `fuel-basics`, `hydration`, `nu-carbs`, `nu-energy-availability`, `nu-fats`, `nu-food-worries`, `nu-game-day`, `nu-growth`, `nu-hydration-check`, `nu-iron`, `nu-pre-practice`, `nu-protein`, `pain`, `rc-caffeine-sleep`, `recovery-eating`, `su-caffeine`, `su-checklist`, `su-creatine`, `su-evidence`, `su-marketing`, `su-preworkout`, `su-protein`, `su-risks`, `su-vitamins`, `su-what`, `sub-alcohol`, `sub-cannabis`, `sub-nicotine`, `sub-saying-no` |
-| `unmapped` | No concept in the specification fits; stays readable, kept out of the graph. Decide: map, write a concept, or retire. | `am-locomotion`, `dg-recovery-time`, `force`, `ps-emotions`, `rc-sick-return`, `rc-sleep-bank`, `sc-adjusting`, `sc-own-session`, `sc-reading-body`, `sc-season-plan`, `sleep-power`, `specialise`, `sr-after-games`, `sr-routine`, `tr-how-fitness-fades`, `tr-more-than-one-sport`, `ts-fatigue`, `ts-frequency`, `ts-off-season`, `ts-relative-strength`, `warm-up` |
+| `unmapped` | No concept in the specification fits; stays readable, kept out of the graph. Decide: map, write a concept, or retire. | `am-locomotion`, `dg-recovery-time`, `force`, `ps-emotions`, `rc-sleep-bank`, `sc-adjusting`, `sc-own-session`, `sc-reading-body`, `sc-season-plan`, `sleep-power`, `specialise`, `sr-routine`, `tr-how-fitness-fades`, `tr-more-than-one-sport`, `ts-fatigue`, `ts-frequency`, `ts-off-season`, `warm-up` |
 | `needs-review` | Topic needs an outside review; not shown until then. | `nu-electrolytes`, `nu-timing`, `su-food-first`, `su-sports-drinks`, `sub-alcohol-recovery` |
 
 Duplicates and the concept they share:
@@ -293,12 +320,7 @@ Duplicates and the concept they share:
 | `am-coordination` | injury-anatomy | `injury-anatomy.balance-and-coordination` |
 | `check-ins` | long-term | `training-science.why-this-plan-today` |
 | `dg-intentional` | digital | `digital.a-personal-attention-experiment` |
-| `mistakes` | psychology | `psychology.after-a-mistake` |
-| `overtraining` | sleep | `psychology.burnout-signals-and-support` |
-| `pressure` | psychology | `psychology.acting-with-nerves` |
 | `ps-mental-health` | psychology | `psychology.burnout-signals-and-support`, `psychology.when-mental-skills-are-not-enough` |
 | `ps-motivation` | psychology | `psychology.enjoyment-and-commitment`, `long-term.motivation-changes` |
 | `ps-nerves-excitement` | psychology | `sleep.pre-game-nerves-at-night`, `psychology.acting-with-nerves` |
-| `qualities` | training-science | `training-science.strength-and-skill` |
-| `technique-load` | injury-anatomy | `injury-anatomy.technique-feedback` |
 | `what-matters` | long-term | `training-science.testing-and-measurement-noise` |
