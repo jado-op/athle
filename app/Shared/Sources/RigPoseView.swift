@@ -2,8 +2,8 @@ import SwiftUI
 
 /// §9 job 2 — how an exercise looks: a 3D athlete in the movement's key
 /// positions (a sit-up lying down, then sitting up), with the equipment in
-/// hand, the bench or bar or bike it uses, and the muscles the item works
-/// glowing on the body. The positions are pictures that cross-fade into each
+/// hand and the bench or bar or bike it uses. The figure is never tinted: the
+/// muscles it works show on the twin figure under it ("Muscles worked"). The positions are pictures that cross-fade into each
 /// other; the movement between them is never played.
 ///
 /// The maths lives in RigEngine.swift and the drawing in RigShapes.swift;
@@ -110,7 +110,8 @@ public struct RigPoseView: View {
     }
 
     private func picture(_ keyframe: Int, playback: RigPlayback) -> some View {
-        let glow = RigMuscleRegion.glow(for: muscles)
+        // The figure stays plain: the worked muscles show on the twin figure under it ("Muscles worked").
+        let glow: [String: Double] = [:]
         let palette = RigPalette.forScheme(colorScheme)
         let skeleton = playback.still(keyframe)
         let frame = RigFraming.bounds(for: playback, keyframe: keyframe)
