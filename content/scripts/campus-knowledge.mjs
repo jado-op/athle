@@ -12,6 +12,7 @@ import { CONCEPTS } from '../src/campus/curriculum.js';
 import { existingLessonIDs } from '../src/campus/index.js';
 import { classifyLegacy, eligibility } from '../src/campus/legacy.js';
 import { MISCONCEPTIONS } from '../src/campus/misconceptions.js';
+import { heldReason } from '../src/campus/publication.js';
 import {
   APPLIES_IN, CONTEXTS, EDGES, PATHWAYS, REFERENCE_EDGES, conceptKey, graphCoverage, isHeld, shippedGraph,
 } from '../src/campus/graph.js';
@@ -132,10 +133,21 @@ ${table(['Subcategory', 'Concepts', 'Held', 'With authored lesson', 'Edge ends',
 
 ## Pathways (optional, never required, no progress pressure)
 
-${table(['Pathway', 'Steps (concept keys, prerequisites first)', 'Ships'], PATHWAYS.map((p) => [
-    p.id, p.steps.join(' → '), shipped.pathways.some((s) => s.id === p.id) ? 'yes' : 'not yet (fewer than 3 showable steps)']))}
+${table(['Pathway', 'Steps (concept keys, prerequisites first)', 'Ships'], PATHWAYS.map((p) => {
+    const sp = shipped.pathways.find((s) => s.id === p.id);
+    return [p.id, p.steps.join(' → '), !sp ? 'not yet (fewer than 3 showable steps)'
+      : sp.waiting ? `yes, ${sp.steps.length} steps; ${sp.waiting} held step(s) shipped only as a count` : 'yes'];
+  }))}
 
 The app decodes pathways but shows **no pathway screen yet**; that is Phase 3.2 work.
+
+## Held concepts and why (one definition: \`publication.js\`)
+
+${table(['Concept', 'Why it is held'], rows.filter((r) => r.gaps.includes('held')).map((r) => [`\`${r.key}\``, heldReason(r.key)]))}
+
+Relationships kept on purpose although one end is held (authored, never shipped, \`waitsForReview\`):
+
+${table(['From', 'Type', 'To', 'Reason'], EDGES.filter((e) => e.waitsForReview).map((e) => [`\`${e.from}\``, e.type, `\`${e.to}\``, e.reason]))}
 
 ## Every concept
 

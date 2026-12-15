@@ -16,6 +16,7 @@ import { EDGES as AUTHORED_EDGES } from './graph-edges.js';
 import { MISCONCEPTIONS } from './misconceptions.js';
 import { BANNED } from './validate.js';
 import { eligibility } from './legacy.js';
+import { HELD_BY_NAME, HELD_DOMAINS, isConceptHeld, isPublished } from './publication.js';
 
 export const GRAPH_VERSION = 1;
 
@@ -38,8 +39,8 @@ export const MAX_FOUNDATIONAL = 3;
 export const MAX_DEGREE = 8;
 
 /** Concepts in these subcategories (and the pain concept) never reach the app's graph: their lessons need domain review. */
-export const HELD_SUBCATEGORIES = new Set(['nutrition', 'supplements', 'substances']);
-export const HELD_CONCEPTS = new Set(['injury-anatomy.pain-is-a-separate-signal']);
+export const HELD_SUBCATEGORIES = HELD_DOMAINS;
+export const HELD_CONCEPTS = HELD_BY_NAME;
 
 /**
  * The context vocabulary (Part L): situations a concept is used in. Ids are code keys; the app names them
@@ -144,15 +145,14 @@ export const PATHWAYS = [
 ];
 
 export const conceptKey = (c) => c.id.replace(/^athle\.concept\./, '');
-const isPublished = (l) => (l.publish ?? 'published') === 'published';
 const CODE = /^[a-z0-9][a-z0-9._-]*$/;
 
 /** Every authored edge: the reference neighbourhood first, then the first pass. */
 export const EDGES = [...REFERENCE_EDGES, ...AUTHORED_EDGES];
 
-export function isHeld(key, concepts = CONCEPTS) {
-  const c = concepts.find((x) => conceptKey(x) === key);
-  return !c || HELD_SUBCATEGORIES.has(c.subcategory) || HELD_CONCEPTS.has(key);
+/** Held, by the one definition in publication.js (a held domain, held by name, or only held lessons teach it). */
+export function isHeld(key, concepts = CONCEPTS, lessons = LESSONS) {
+  return isConceptHeld(key, { concepts, lessons });
 }
 
 /**
@@ -235,7 +235,12 @@ export function validateGraph({
       foundational.set(e.from, (foundational.get(e.from) ?? 0) + 1);
       const from = byKey.get(e.from), to = byKey.get(e.to);
       if (conceptMinAge(to, lessons) > conceptMinAge(from, lessons)) problems.push(`${at}: the prerequisite is for older readers than the concept`);
-      if (!isHeld(e.from, concepts) && isHeld(e.to, concepts)) problems.push(`${at}: an open concept can't rest on a held one`);
+      // An open concept may only rest on a held one when the edge says so on purpose: it stays authored (the
+      // relationship is real), is never shipped, and the inventory lists it as waiting for review.
+      if (!isHeld(e.from, concepts) && isHeld(e.to, concepts) && !e.waitsForReview) problems.push(`${at}: an open concept can't rest on a held one (mark waitsForReview if intended)`);
+    }
+    if (e.waitsForReview && !(isHeld(e.from, concepts) || isHeld(e.to, concepts))) {
+      problems.push(`${at}: waitsForReview but neither end is held`);
     }
     degree.set(e.from, (degree.get(e.from) ?? 0) + 1);
     degree.set(e.to, (degree.get(e.to) ?? 0) + 1);
@@ -271,8 +276,9 @@ export function validateGraph({
     if (new Set(p.steps).size !== p.steps.length) problems.push(`${at}: a step repeats`);
     for (const k of p.steps) {
       if (!known.has(k)) problems.push(`${at}: unknown concept ${k}`);
-      else if (isHeld(k, concepts)) problems.push(`${at}: ${k} is held for review and can't be a step`);
     }
+    // Held steps stay in the authored pathway (the sequence is real) and ship as a count, never silently dropped.
+    if (p.steps.filter((k) => known.has(k) && !isHeld(k, concepts)).length < 3) problems.push(`${at}: fewer than 3 open steps`);
     for (const e of edges) {
       if (!EDGE_TYPES[e.type]?.foundational) continue;
       const a = p.steps.indexOf(e.from), b = p.steps.indexOf(e.to);
@@ -301,7 +307,13 @@ export function shippedGraph({ concepts = CONCEPTS, edges = EDGES, pathways = PA
   const shownEdges = edges.filter((e) => open.has(e.from) && open.has(e.to))
     .map((e) => (EDGE_TYPES[e.type].directed ? [e.from, e.to, e.type] : [...[e.from, e.to].sort(), e.type]))
     .sort((a, b) => a.join('|').localeCompare(b.join('|')));
-  const shownPathways = pathways.map((p) => ({ id: p.id, steps: p.steps.filter((k) => open.has(k)) })).filter((p) => p.steps.length >= 3);
+  // A step that is held (or has no eligible lesson) is left out, and the pathway says how many it left out,
+  // so the app can say "one step waits for an outside review" without showing anything of it.
+  const shownPathways = pathways.map((p) => {
+    const steps = p.steps.filter((k) => open.has(k));
+    const waiting = p.steps.length - steps.length;
+    return { id: p.id, steps, ...(waiting ? { waiting } : {}) };
+  }).filter((p) => p.steps.length >= 3);
   return { version: GRAPH_VERSION, concepts: shownConcepts, edges: shownEdges, pathways: shownPathways };
 }
 

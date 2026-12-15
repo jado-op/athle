@@ -41,10 +41,22 @@ public struct CampusGraph: Decodable, Sendable, Equatable {
     public struct Pathway: Decodable, Sendable, Equatable {
         public let id: String
         public let steps: [String]
+        /// Steps of the authored pathway left out because they wait for an outside review (never their content).
+        public let waiting: Int
 
-        public init(id: String, steps: [String]) {
+        public init(id: String, steps: [String], waiting: Int = 0) {
             self.id = id
             self.steps = steps
+            self.waiting = waiting
+        }
+
+        private enum CodingKeys: String, CodingKey { case id, steps, waiting }
+
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = try c.decode(String.self, forKey: .id)
+            steps = try c.decode([String].self, forKey: .steps)
+            waiting = try c.decodeIfPresent(Int.self, forKey: .waiting) ?? 0
         }
     }
 

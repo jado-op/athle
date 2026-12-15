@@ -10,6 +10,8 @@ import { CONCEPTS } from '../src/campus/curriculum.js';
 import { LESSONS } from '../src/campus/all.js';
 import { SCENARIO_KINDS } from '../src/campus/scenario-kinds.js';
 import { campusPayload } from '../src/campus/index.js';
+import { conceptStates, heldReason, isConceptHeld } from '../src/campus/publication.js';
+import { eligibility } from '../src/campus/legacy.js';
 
 const key = (c) => c.id.replace(/^athle\.concept\./, '');
 const ok = (r) => `Long enough educational reason number ${r} for this fixture.`;
@@ -57,7 +59,12 @@ test('graph: invalid fixtures are each caught', () => {
   assert.ok(validateGraph({ ...base, concepts: older, edges: [{ from: b, to: a, type: 'builds_on', reason: ok(1) }] })
     .some((p) => /older readers/.test(p)));
   // Pathways: a held step, the wrong order, an unknown context.
-  assert.ok(validateGraph({ ...base, edges: [], pathways: [{ id: 'p', steps: [a, b, c, 'nutrition.food-has-several-jobs'] }] }).some((p) => /held for review/.test(p)));
+  // A held step is allowed (it ships as a count) but the pathway needs 3 open steps.
+  assert.deepEqual(validateGraph({ ...base, edges: [], pathways: [{ id: 'p', steps: [a, b, c, 'nutrition.food-has-several-jobs'] }] }), []);
+  assert.ok(validateGraph({ ...base, edges: [], pathways: [{ id: 'p', steps: [a, b, 'nutrition.food-has-several-jobs', 'nutrition.before-practice'] }] }).some((p) => /fewer than 3 open steps/.test(p)));
+  // waitsForReview only where one end really is held.
+  assert.deepEqual(validateGraph({ ...base, edges: [{ from: b, to: 'nutrition.food-has-several-jobs', type: 'builds_on', reason: ok(1), waitsForReview: true }] }), []);
+  assert.ok(validateGraph({ ...base, edges: [{ from: b, to: a, type: 'builds_on', reason: ok(1), waitsForReview: true }] }).some((p) => /neither end is held/.test(p)));
   assert.ok(validateGraph({ ...base, edges: [{ from: b, to: a, type: 'builds_on', reason: ok(1) }], pathways: [{ id: 'p', steps: [b, a, c, d] }] })
     .some((p) => /comes before what it builds on/.test(p)));
   assert.ok(validateGraph({ ...base, edges: [], appliesIn: { [a]: ['moon-landing'] } }).some((p) => /unknown context/.test(p)));
@@ -107,4 +114,30 @@ test('docs/CAMPUS-KNOWLEDGE-3.1.md is current (run node scripts/campus-knowledge
   const { knowledgeMarkdown, KNOWLEDGE_DOC } = await import('../scripts/campus-knowledge.mjs');
   const fs = await import('node:fs');
   assert.equal(fs.readFileSync(KNOWLEDGE_DOC, 'utf8'), knowledgeMarkdown());
+});
+
+test('publication: one held definition — the graph, eligibility and the inventory agree', () => {
+  const states = conceptStates();
+  const held = Object.keys(states).filter((k) => states[k].state === 'held').sort();
+  assert.deepEqual(held, [...eligibility().heldConcepts].sort(), 'graph/publication and legacy eligibility agree');
+  assert.equal(held.length, 37);
+  // The two concepts the old graph rule missed: held because their only modern lesson is held.
+  assert.match(heldReason('digital.online-conflict-and-abuse'), /dg-online-safety/);
+  assert.match(heldReason('injury-anatomy.bones-joints-and-tendons'), /\bpain\b/);
+  assert.equal(Object.values(states).filter((s) => s.state === 'unshipped').length, 0, 'every open concept has a lesson the app can show');
+  for (const k of held) assert.equal(campusPayload().graph.concepts[k], undefined, k);
+  assert.equal(isConceptHeld('training-science.stimulus-recovery-adaptation'), false);
+});
+
+test('pathways: Moving well keeps its held first step only as a count (regression, Phase 3.1B)', () => {
+  const authored = PATHWAYS.find((p) => p.id === 'moving-well');
+  assert.equal(authored.steps[0], 'injury-anatomy.bones-joints-and-tendons');
+  const shipped = campusPayload().graph.pathways.find((p) => p.id === 'moving-well');
+  assert.ok(!shipped.steps.includes('injury-anatomy.bones-joints-and-tendons'), 'held content never ships');
+  assert.equal(shipped.waiting, 1, 'the left-out step is said, not silently dropped');
+  assert.equal(shipped.steps[0], 'injury-anatomy.muscles-work-together');
+  for (const p of campusPayload().graph.pathways) {
+    const a = PATHWAYS.find((x) => x.id === p.id);
+    assert.equal(p.steps.length + (p.waiting ?? 0), a.steps.length, p.id);
+  }
 });

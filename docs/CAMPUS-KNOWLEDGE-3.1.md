@@ -11,7 +11,7 @@ never ship, and nothing here marks them reviewed.
 | | |
 | --- | --- |
 | Concepts in the specification | 156 |
-| Held for outside review | 35 |
+| Held for outside review | 37 |
 | Concepts with an authored lesson (incl. held ones, not all shown) | 156 |
 | Edges (all, incl. held) | 181 — builds_on 57, deepens 15, applies 33, same_mechanism 64, contrasts 12 |
 | Reference neighbourhood (progressive overload, hand-written) | 12 edges |
@@ -26,13 +26,13 @@ never ship, and nothing here marks them reviewed.
 
 | Gap | Meaning | Concepts |
 | --- | --- | --- |
-| `held` | held for an outside domain review — never shipped, never in the app graph | 35 |
+| `held` | held for an outside domain review — never shipped, never in the app graph | 37 |
 | `no-lesson` | no lesson of any kind teaches it yet | 0 |
 | `legacy-only` | only an old short lesson teaches it (not authored to the specification) | 0 |
 | `no-assessment` | authored, but no scenario or retrieval checks the objective | 0 |
 | `no-misconception` | visible, but no misconception is named for it | 27 |
-| `no-base` | not foundational itself, yet nothing it builds on is named | 58 |
-| `unshipped` | visible, but not in the shipped graph (no lesson the app can show) | 2 |
+| `no-base` | not foundational itself, yet nothing it builds on is named | 57 |
+| `unshipped` | visible, but not in the shipped graph (no lesson the app can show) | 0 |
 
 A concept can carry several gaps. `no-base` is a prompt to look, not an error: some ideas really are starting points.
 
@@ -45,11 +45,11 @@ A concept can carry several gaps. `no-base` is a prompt to look, not an error: s
 | substances | 8 | 8 | 8 | 10 | 7 |
 | sleep | 12 | 0 | 12 | 34 | 15 |
 | body-signals | 8 | 0 | 8 | 21 | 8 |
-| digital | 10 | 0 | 10 | 20 | 13 |
+| digital | 10 | 1 | 10 | 20 | 13 |
 | psychology | 24 | 0 | 24 | 51 | 26 |
 | long-term | 24 | 0 | 24 | 63 | 25 |
 | training-science | 18 | 0 | 18 | 62 | 17 |
-| injury-anatomy | 14 | 1 | 14 | 35 | 19 |
+| injury-anatomy | 14 | 2 | 14 | 35 | 19 |
 | tactics | 12 | 0 | 12 | 26 | 12 |
 
 ## Pathways (optional, never required, no progress pressure)
@@ -61,10 +61,59 @@ A concept can carry several gaps. `no-base` is a prompt to look, not an error: s
 | reading-your-numbers | body-signals.your-usual-has-context → body-signals.what-hrv-measures → body-signals.resting-heart-rate → body-signals.missing-is-not-zero → body-signals.feelings-and-devices-disagree → body-signals.recovery-and-strain-labels → body-signals.turning-measurement-down | yes |
 | playing-under-pressure | psychology.confidence-from-preparation → psychology.acting-with-nerves → psychology.a-pre-performance-routine → psychology.instructional-self-talk → psychology.attention-under-pressure → psychology.after-a-mistake → psychology.losing-without-a-verdict | yes |
 | judging-a-claim | long-term.confidence-in-a-claim → long-term.correlation-and-causation → long-term.relative-and-absolute-effects → long-term.reading-a-study → long-term.influencers-and-incentives → training-science.testing-and-measurement-noise | yes |
-| moving-well | injury-anatomy.bones-joints-and-tendons → injury-anatomy.muscles-work-together → injury-anatomy.squat-pattern → injury-anatomy.hinge-pattern → injury-anatomy.push-and-pull → training-science.jumping-and-landing → training-science.deceleration-and-direction | yes |
+| moving-well | injury-anatomy.bones-joints-and-tendons → injury-anatomy.muscles-work-together → injury-anatomy.squat-pattern → injury-anatomy.hinge-pattern → injury-anatomy.push-and-pull → training-science.jumping-and-landing → training-science.deceleration-and-direction | yes, 6 steps; 1 held step(s) shipped only as a count |
 | habits-that-last | long-term.your-future-self → long-term.if-then-plans → long-term.wish-obstacle-plan → long-term.discipline-without-punishment → long-term.environment-design → long-term.a-lapse-is-information → long-term.patience-and-time-horizons | yes |
 
 The app decodes pathways but shows **no pathway screen yet**; that is Phase 3.2 work.
+
+## Held concepts and why (one definition: `publication.js`)
+
+| Concept | Why it is held |
+| --- | --- |
+| `nutrition.food-has-several-jobs` | held domain: nutrition |
+| `nutrition.carbohydrate-is-working-fuel` | held domain: nutrition |
+| `nutrition.protein-without-obsession` | held domain: nutrition |
+| `nutrition.dietary-fat-and-variety` | held domain: nutrition |
+| `nutrition.before-practice` | held domain: nutrition |
+| `nutrition.after-practice` | held domain: nutrition |
+| `nutrition.tournament-logistics` | held domain: nutrition |
+| `nutrition.hydration-without-a-counter` | held domain: nutrition |
+| `nutrition.heat-and-help` | held domain: nutrition |
+| `nutrition.energy-availability` | held domain: nutrition |
+| `nutrition.body-comments-and-boundaries` | held domain: nutrition |
+| `nutrition.food-access-and-cultural-flexibility` | held domain: nutrition |
+| `supplements.what-a-supplement-can-promise` | held domain: supplements |
+| `supplements.creatine-literacy` | held domain: supplements |
+| `supplements.caffeine-and-energy-drinks` | held domain: supplements |
+| `supplements.protein-powders` | held domain: supplements |
+| `supplements.beta-alanine` | held domain: supplements |
+| `supplements.nitrate-and-beetroot` | held domain: supplements |
+| `supplements.bicarbonate` | held domain: supplements |
+| `supplements.iron-and-vitamin-d` | held domain: supplements |
+| `supplements.bcaas-and-proprietary-blends` | held domain: supplements |
+| `supplements.pre-workout-stacking` | held domain: supplements |
+| `supplements.contamination-and-certification` | held domain: supplements |
+| `supplements.anti-doping-dates` | held domain: supplements |
+| `supplements.sarms-and-muscle-marketing` | held domain: supplements |
+| `supplements.reading-a-supplement-study` | held domain: supplements |
+| `substances.alcohol-and-decisions` | held domain: substances |
+| `substances.overdose-is-not-sleep` | held domain: substances |
+| `substances.nicotine-and-dependence` | held domain: substances |
+| `substances.vapes-and-pouches` | held domain: substances |
+| `substances.cannabis-and-coordination` | held domain: substances |
+| `substances.saying-no-without-a-speech` | held domain: substances |
+| `substances.helping-a-friend` | held domain: substances |
+| `substances.asking-for-help-after-a-lapse` | held domain: substances |
+| `digital.online-conflict-and-abuse` | only taught by held lesson: dg-online-safety |
+| `injury-anatomy.bones-joints-and-tendons` | only taught by held lesson: pain |
+| `injury-anatomy.pain-is-a-separate-signal` | held by name: pain stays on the safety path |
+
+Relationships kept on purpose although one end is held (authored, never shipped, `waitsForReview`):
+
+| From | Type | To | Reason |
+| --- | --- | --- | --- |
+| `injury-anatomy.muscles-work-together` | builds_on | `injury-anatomy.bones-joints-and-tendons` | Coordinated movement makes more sense once you know muscles pull on bones across joints. |
+| `injury-anatomy.mobility-and-flexibility` | builds_on | `injury-anatomy.bones-joints-and-tendons` | Range of motion happens at joints, so knowing joints and tendons helps separate range from control. |
 
 ## Every concept
 
@@ -132,7 +181,7 @@ The app decodes pathways but shows **no pathway screen yet**; that is Phase 3.2 
 | `digital.study-and-retrieval` | 1 | 0 | 1 | 2 | exam-week | `no-base` |
 | `digital.multitasking-costs` | 1 | 1 | 2 | 2 | — | — |
 | `digital.algorithmic-persuasion` | 1 | 0 | 1 | 2 | — | `no-base` |
-| `digital.online-conflict-and-abuse` | 1 | 0 | 1 | 1 | — | `no-base` `unshipped` |
+| `digital.online-conflict-and-abuse` | 1 | 0 | 1 | 1 | — | `held` |
 | `digital.a-personal-attention-experiment` | 1 | 2 | 3 | 0 | — | `no-misconception` |
 | `psychology.control-and-influence` | 1 | 0 | 2 | 2 | — | — |
 | `psychology.process-and-outcome-goals` | 1 | 1 | 2 | 1 | — | — |
@@ -201,7 +250,7 @@ The app decodes pathways but shows **no pathway screen yet**; that is Phase 3.2 
 | `training-science.testing-and-measurement-noise` | 1 | 1 | 4 | 1 | — | `no-base` |
 | `training-science.why-this-plan-today` | 1 | 1 | 3 | 0 | team-practice, after-a-hard-day | `no-misconception` |
 | `injury-anatomy.muscles-work-together` | 1 | 1 | 4 | 3 | — | — |
-| `injury-anatomy.bones-joints-and-tendons` | 1 | 2 | 3 | 1 | — | `unshipped` |
+| `injury-anatomy.bones-joints-and-tendons` | 1 | 2 | 3 | 1 | — | `held` |
 | `injury-anatomy.planes-and-directions` | 1 | 1 | 2 | 0 | — | `no-misconception` |
 | `injury-anatomy.squat-pattern` | 1 | 1 | 3 | 2 | — | — |
 | `injury-anatomy.hinge-pattern` | 1 | 0 | 2 | 1 | — | — |
