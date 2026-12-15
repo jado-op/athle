@@ -10,7 +10,7 @@ import { CONCEPTS } from './curriculum.js';
 import { SUBCATEGORIES } from './taxonomy.js';
 import { eligibility } from './legacy.js';
 import { KIND_FOR_VERDICT, SCENARIO_KINDS } from './scenario-kinds.js';
-import { shippedGraph, shippedGraphProblems, validateGraph } from './graph.js';
+import { shippedGraph, shippedGraphProblems, shippedGraphTexts, validateGraph } from './graph.js';
 import { validateClaims, validateCurriculum, validateLessons, validateSources, validateVisuals } from './validate.js';
 
 export { LESSONS };
@@ -165,6 +165,8 @@ export function campusPayload({ appLessonIDs = appLessonIDsIfPresent() } = {}) {
     eligibility: eligibility(),
     graph: shippedGraph({ appLessonIDs }),
   };
+  // Translated words for the graph (outside `graph`, which Content.strings skips): edge reasons for Read next, pathway titles.
+  Object.assign(payload, shippedGraphTexts(payload.graph));
   payload.requires = packRequires(payload);
   return canonical(payload);
 }

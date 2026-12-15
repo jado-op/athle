@@ -103,3 +103,63 @@ final class CampusGraphTests: XCTestCase {
         }
     }
 }
+
+/// Phase 3.1B H and G: Read next shows the authored reason of the connection and may offer nothing; pathways
+/// are browsable lists with no progress, and a held step is only counted.
+final class CampusReadNextAndPathwayTests: XCTestCase {
+    func testEveryShippedEdgeHasItsAuthoredReason() {
+        let pack = CampusPackStore.shared
+        guard let graph = pack.graph else { return XCTFail("no graph") }
+        let reasons = pack.edgeReasons ?? [:]
+        XCTAssertEqual(Set(reasons.keys), Set(graph.edges.map(\.key)), "a reason for exactly the shipped edges")
+        for (key, reason) in reasons {
+            XCTAssertFalse(reason.isEmpty, key)
+            XCTAssertNil(reason.range(of: "need to learn", options: .caseInsensitive), "\(key): reading is never required")
+        }
+    }
+
+    func testGraphSuggestionsCarryTheirReason() {
+        let pack = CampusPackStore.shared
+        guard let graph = pack.graph else { return XCTFail("no graph") }
+        let reasons = pack.edgeReasons ?? [:]
+        var withReason = 0
+        for (_, concept) in graph.concepts {
+            for id in concept.lessons {
+                for suggestion in graph.next(after: id, learned: [], visible: { LessonPicker.lesson($0) != nil }) {
+                    XCTAssertNotNil(reasons[suggestion.edge], "\(id) → \(suggestion.lessonID) via \(suggestion.edge)")
+                }
+                withReason += CampusLinks.suggestions(after: id, learned: [], graph: graph, reasons: reasons).filter { $0.reason != nil }.count
+            }
+        }
+        XCTAssertGreaterThan(withReason, 0)
+    }
+
+    func testReadNextMayBeEmpty() {
+        // No graph and no hand-picked link: nothing is offered (shared tags are no longer filler).
+        let id = "ts-power"
+        XCTAssertNil(CampusLinks.explicit[id])
+        XCTAssertTrue(CampusLinks.suggestions(after: id, learned: [], graph: nil).isEmpty)
+        let empty = CampusGraph(concepts: [:], edges: [])
+        XCTAssertTrue(CampusLinks.suggestions(after: id, learned: [], graph: empty).isEmpty)
+    }
+
+    func testPathwaysAreShownWithTitlesAndNoHeldStep() {
+        let shown = CampusPathways.shown()
+        XCTAssertFalse(shown.isEmpty)
+        for pathway in shown {
+            XCTAssertFalse(pathway.title.isEmpty)
+            XCTAssertFalse(pathway.summary.isEmpty)
+            XCTAssertGreaterThanOrEqual(pathway.lessons.count, 3)
+            for lesson in pathway.lessons { XCTAssertTrue(CampusCatalog.isVisible(lesson.id), "\(pathway.id): \(lesson.id)") }
+        }
+        // Moving well: its held first step (bones, joints and tendons) waits for review and is only counted.
+        let moving = shown.first { $0.id == "moving-well" }
+        XCTAssertEqual(moving?.waiting, 1)
+        XCTAssertFalse(moving?.lessons.contains { ["pain", "body-basics", "am-joints"].contains($0.id) } ?? true)
+    }
+
+    func testAPathwayWithoutWordsIsNotShown() {
+        let graph = CampusGraph(concepts: [:], edges: [], pathways: [CampusGraph.Pathway(id: "x", steps: ["a", "b", "c"])])
+        XCTAssertTrue(CampusPathways.shown(graph: graph, texts: [:], visible: { _ in true }).isEmpty)
+    }
+}

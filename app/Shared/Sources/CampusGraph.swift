@@ -36,6 +36,9 @@ public struct CampusGraph: Decodable, Sendable, Equatable {
             self.to = to
             self.relation = relation
         }
+
+        /// "from|to|type" as the pack ships it (an undirected edge's ends already sorted) — the key of its reason.
+        public var key: String { "\(from)|\(to)|\(relation.rawValue)" }
     }
 
     public struct Pathway: Decodable, Sendable, Equatable {
@@ -99,6 +102,14 @@ public struct CampusGraph: Decodable, Sendable, Equatable {
     public struct Suggestion: Sendable, Equatable {
         public let lessonID: String
         public let why: Why
+        /// The edge that led here (`Edge.key`), so the reader can show its authored reason.
+        public let edge: String
+
+        public init(lessonID: String, why: Why, edge: String) {
+            self.lessonID = lessonID
+            self.why = why
+            self.edge = edge
+        }
     }
 
     /// The concepts a lesson teaches.
@@ -114,30 +125,31 @@ public struct CampusGraph: Decodable, Sendable, Equatable {
         let here = Set(concepts(teaching: lessonID))
         guard !here.isEmpty else { return [] }
         let sorted = edges.sorted { ($0.from, $0.to, $0.relation.rawValue) < ($1.from, $1.to, $1.relation.rawValue) }
-        var ranked: [(String, Why)] = []
+        var ranked: [(String, Why, Edge)] = []
         for edge in sorted where edge.relation == .buildsOn && here.contains(edge.from) && !here.contains(edge.to) {
             let read = (concepts[edge.to]?.lessons ?? []).contains { learned.contains($0) }
-            if !read { ranked.append((edge.to, .readFirst)) }
+            if !read { ranked.append((edge.to, .readFirst, edge)) }
         }
         for edge in sorted where (edge.relation == .buildsOn || edge.relation == .deepens) && here.contains(edge.to) && !here.contains(edge.from) {
-            ranked.append((edge.from, .nextStep))
+            ranked.append((edge.from, .nextStep, edge))
         }
         for edge in sorted where edge.relation == .applies {
-            if here.contains(edge.to), !here.contains(edge.from) { ranked.append((edge.from, .inPractice)) }
-            if here.contains(edge.from), !here.contains(edge.to) { ranked.append((edge.to, .inPractice)) }
+            if here.contains(edge.to), !here.contains(edge.from) { ranked.append((edge.from, .inPractice, edge)) }
+            if here.contains(edge.from), !here.contains(edge.to) { ranked.append((edge.to, .inPractice, edge)) }
         }
         for edge in sorted where !edge.relation.directed {
-            if here.contains(edge.from), !here.contains(edge.to) { ranked.append((edge.to, .related)) }
-            if here.contains(edge.to), !here.contains(edge.from) { ranked.append((edge.from, .related)) }
+            if here.contains(edge.from), !here.contains(edge.to) { ranked.append((edge.to, .related, edge)) }
+            if here.contains(edge.to), !here.contains(edge.from) { ranked.append((edge.from, .related, edge)) }
         }
         var seen: Set<String> = [lessonID]
         var fresh: [Suggestion] = []
         var again: [Suggestion] = []
-        for (concept, why) in ranked {
+        for (concept, why, edge) in ranked {
             let lessons = (concepts[concept]?.lessons ?? []).filter { visible($0) && !seen.contains($0) }
             guard let pick = lessons.first(where: { !learned.contains($0) }) ?? lessons.first else { continue }
             seen.insert(pick)
-            if learned.contains(pick) { again.append(Suggestion(lessonID: pick, why: why)) } else { fresh.append(Suggestion(lessonID: pick, why: why)) }
+            let suggestion = Suggestion(lessonID: pick, why: why, edge: edge.key)
+            if learned.contains(pick) { again.append(suggestion) } else { fresh.append(suggestion) }
         }
         return Array((fresh + again).prefix(limit))
     }

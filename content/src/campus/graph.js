@@ -117,29 +117,29 @@ export const REFERENCE_EDGES = [
  * streak or completion badge. Steps whose concept has no lesson the app can show are left out of what ships.
  */
 export const PATHWAYS = [
-  { id: 'how-training-works', steps: [
+  { id: 'how-training-works', title: 'How training works', summary: "From what a session asks of the body to why today's plan looks the way it does.", steps: [
     'training-science.stimulus-recovery-adaptation', 'training-science.strength-and-skill', 'training-science.effort-and-reps-in-reserve',
     'injury-anatomy.technique-feedback', 'training-science.progression-is-conditional', 'sleep.soreness-is-not-the-objective',
     'sleep.rest-days-are-training-decisions', 'training-science.practice-already-counts', 'training-science.why-this-plan-today'] },
-  { id: 'sleep-as-training', steps: [
+  { id: 'sleep-as-training', title: 'Sleep as part of training', summary: 'What sleep gives, what one bad night means, and how to protect it on hard days.', steps: [
     'sleep.sleep-is-an-opportunity', 'sleep.one-poor-night', 'sleep.sleep-regularity', 'digital.the-bedtime-scroll',
     'sleep.naps-and-context', 'sleep.travel-and-unfamiliar-rooms', 'sleep.pre-game-nerves-at-night'] },
-  { id: 'reading-your-numbers', steps: [
+  { id: 'reading-your-numbers', title: 'Reading your own numbers', summary: 'What a watch measures, what your usual means, and when to look away from the numbers.', steps: [
     'body-signals.your-usual-has-context', 'body-signals.what-hrv-measures', 'body-signals.resting-heart-rate',
     'body-signals.missing-is-not-zero', 'body-signals.feelings-and-devices-disagree', 'body-signals.recovery-and-strain-labels',
     'body-signals.turning-measurement-down'] },
-  { id: 'playing-under-pressure', steps: [
+  { id: 'playing-under-pressure', title: 'Playing under pressure', summary: 'Preparing for nerves, staying with the task, and moving on from a mistake or a loss.', steps: [
     'psychology.confidence-from-preparation', 'psychology.acting-with-nerves', 'psychology.a-pre-performance-routine',
     'psychology.instructional-self-talk', 'psychology.attention-under-pressure', 'psychology.after-a-mistake',
     'psychology.losing-without-a-verdict'] },
-  { id: 'judging-a-claim', steps: [
+  { id: 'judging-a-claim', title: 'Judging a claim', summary: 'How sure to be about something you read: studies, effects, noise and who is selling it.', steps: [
     'long-term.confidence-in-a-claim', 'long-term.correlation-and-causation', 'long-term.relative-and-absolute-effects',
     'long-term.reading-a-study', 'long-term.influencers-and-incentives', 'training-science.testing-and-measurement-noise'] },
-  { id: 'moving-well', steps: [
+  { id: 'moving-well', title: 'Moving well', summary: 'How muscles share work, and how the big movement patterns fit together.', steps: [
     'injury-anatomy.bones-joints-and-tendons', 'injury-anatomy.muscles-work-together', 'injury-anatomy.squat-pattern',
     'injury-anatomy.hinge-pattern', 'injury-anatomy.push-and-pull', 'training-science.jumping-and-landing',
     'training-science.deceleration-and-direction'] },
-  { id: 'habits-that-last', steps: [
+  { id: 'habits-that-last', title: 'Habits that last', summary: 'Turning what you want into plans that survive a busy week and a lapse.', steps: [
     'long-term.your-future-self', 'long-term.if-then-plans', 'long-term.wish-obstacle-plan', 'long-term.discipline-without-punishment',
     'long-term.environment-design', 'long-term.a-lapse-is-information', 'long-term.patience-and-time-horizons'] },
 ];
@@ -273,6 +273,9 @@ export function validateGraph({
     if (!CODE.test(p.id) || pIDs.has(p.id)) problems.push(`${at}: id must be a unique code key`);
     pIDs.add(p.id);
     if (p.steps.length < 4 || p.steps.length > 10) problems.push(`${at}: 4–10 steps`);
+    if (typeof p.title !== 'string' || p.title.length < 4 || p.title.length > 40) problems.push(`${at}: needs a title (4–40 characters)`);
+    if (typeof p.summary !== 'string' || p.summary.length < 20 || p.summary.length > 120) problems.push(`${at}: needs a one-sentence summary (20–120 characters)`);
+    for (const [re, what] of BANNED) if (re.test(`${p.title ?? ''} ${p.summary ?? ''}`)) problems.push(`${at}: title or summary has ${what}`);
     if (new Set(p.steps).size !== p.steps.length) problems.push(`${at}: a step repeats`);
     for (const k of p.steps) {
       if (!known.has(k)) problems.push(`${at}: unknown concept ${k}`);
@@ -315,6 +318,26 @@ export function shippedGraph({ concepts = CONCEPTS, edges = EDGES, pathways = PA
     return { id: p.id, steps, ...(waiting ? { waiting } : {}) };
   }).filter((p) => p.steps.length >= 3);
   return { version: GRAPH_VERSION, concepts: shownConcepts, edges: shownEdges, pathways: shownPathways };
+}
+
+/** The key the app uses for an edge: "from|to|type" as shipped (undirected ends sorted). */
+export const edgeKey = (e) => (EDGE_TYPES[e.type].directed ? [e.from, e.to, e.type] : [...[e.from, e.to].sort(), e.type]).join('|');
+
+/**
+ * The words that go with the shipped graph, kept outside `graph` because they are translated (Content.strings):
+ * each shipped edge's authored reason (Read next shows it, Phase 3.1B H) and each shipped pathway's title and
+ * summary. Nothing here describes the athlete; held edges and pathways never appear.
+ */
+export function shippedGraphTexts(graph, { edges = EDGES, pathways = PATHWAYS } = {}) {
+  const shipped = new Set(graph.edges.map((e) => e.join('|')));
+  const edgeReasons = {};
+  for (const e of edges) { const k = edgeKey(e); if (shipped.has(k)) edgeReasons[k] = e.reason; }
+  const pathwayTexts = {};
+  for (const p of graph.pathways) {
+    const a = pathways.find((x) => x.id === p.id);
+    pathwayTexts[p.id] = { title: a.title, summary: a.summary };
+  }
+  return { edgeReasons, pathwayTexts };
 }
 
 /** The shipped graph holds code keys only (nothing to translate, nothing personal). */

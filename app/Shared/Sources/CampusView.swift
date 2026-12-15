@@ -135,6 +135,16 @@ struct CampusView: View {
     }
 
     private var learned: Set<String> { CampusProgress.learned(learnedRaw) }
+
+    /// Read next after a lesson (may be empty) and the authored reason behind each graph suggestion.
+    private func readNext(after lesson: CampusLesson) -> [CampusLinks.Next] {
+        CampusLinks.suggestions(after: lesson.id, learned: learned.union([lesson.id]))
+    }
+
+    private func readNextReasons(after lesson: CampusLesson) -> [String: String] {
+        Dictionary(readNext(after: lesson).compactMap { next in next.reason.map { (next.lesson.id, $0) } },
+                   uniquingKeysWith: { first, _ in first })
+    }
     /// Learned lessons the library still shows (a held lesson stays in history, not in the count).
     private var learnedShown: Set<String> { CampusCatalog.countedLearned(learned) }
     private var totalLessons: Int { campusTopics.reduce(0) { $0 + $1.lessons.count } }
@@ -158,6 +168,7 @@ struct CampusView: View {
                             // V10 (owner's notebook): the four sections as a 2×2 grid, then your sport and the long reads.
                             growGrid
                             sportSection
+                            pathwaySection
                             if let middle { middle }
                         } else {
                             VStack(alignment: .leading, spacing: Space.s) {
@@ -170,6 +181,7 @@ struct CampusView: View {
                                 }
                             }
                             sportSection
+                            pathwaySection
                         }
                         if let extra { extra }
                     }
@@ -188,6 +200,9 @@ struct CampusView: View {
             .navigationDestination(for: GrowArea.self) { area in
                 GrowAreaView(area: area)
             }
+            .navigationDestination(for: CampusPathwayShown.self) { pathway in
+                CampusPathwayView(pathway: pathway) { lesson in start(lesson) }
+            }
         }
         .onAppear(perform: loadRecommendation)
         .onChange(of: learnedRaw) { loadRecommendation() }
@@ -204,14 +219,14 @@ struct CampusView: View {
                 #if os(iOS)
                 if let rich = CampusPackStore.lesson(lesson.id) {
                     CampusReader(lesson: rich, learnedBefore: learned.contains(lesson.id),
-                                 related: CampusLinks.next(after: lesson.id, learned: learned.union([lesson.id])),
+                                 related: readNext(after: lesson).map(\.lesson), reasons: readNextReasons(after: lesson),
                                  onRead: { next in queuedNext = next }) { finish(lesson) }
                 } else {
-                    CampusLessonPlayer(lesson: lesson, related: CampusLinks.next(after: lesson.id, learned: learned.union([lesson.id])),
+                    CampusLessonPlayer(lesson: lesson, related: readNext(after: lesson).map(\.lesson), reasons: readNextReasons(after: lesson),
                                        onRead: { next in queuedNext = next }) { finish(lesson) }
                 }
                 #else
-                CampusLessonPlayer(lesson: lesson, related: CampusLinks.next(after: lesson.id, learned: learned.union([lesson.id])),
+                CampusLessonPlayer(lesson: lesson, related: readNext(after: lesson).map(\.lesson), reasons: readNextReasons(after: lesson),
                                    onRead: { next in queuedNext = next }) { finish(lesson) }
                 #endif
             }
@@ -319,6 +334,27 @@ struct CampusView: View {
                         Button { playing = lesson } label: {
                             ListRow(systemImage: "person.fill.viewfinder", color: AppTheme.secondaryText, title: "Know your position",
                                     detail: tr("\(lesson.minutes) min · your job in the \(AcademyContent.family(forSport: athlete.activeSport?.sportSlug).event)"))
+                        }
+                        .buttonStyle(.pressable)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Pathways (Phase 3.1B G): a few authored routes through connected ideas, to browse — never a course.
+    @ViewBuilder
+    private var pathwaySection: some View {
+        let pathways = CampusPathways.shown()
+        if !pathways.isEmpty {
+            VStack(alignment: .leading, spacing: Space.s) {
+                SectionLabel("Pathways")
+                CampusListCard {
+                    ForEach(Array(pathways.enumerated()), id: \.element.id) { index, pathway in
+                        if index > 0 { CampusRowDivider() }
+                        NavigationLink(value: pathway) {
+                            ListRow(systemImage: "point.topleft.down.to.point.bottomright.curvepath", color: AppTheme.secondaryText,
+                                    title: pathway.title, detail: tr("\(pathway.lessons.count) lessons"))
                         }
                         .buttonStyle(.pressable)
                     }
@@ -670,6 +706,43 @@ struct GrowAreaView: View {
 }
 
 /// One learning area: its lessons by level, all open. Done ones replay.
+/// One pathway: what it walks through, then its lessons in order. Open any, skip any, leave and come back —
+/// no progress bar, no ticks, no locks, nothing overdue (Phase 3.1B G).
+struct CampusPathwayView: View {
+    let pathway: CampusPathwayShown
+    let onPlay: (CampusLesson) -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.xl) {
+                ScreenTitle(pathway.title, subtitle: pathway.summary)
+                CampusListCard {
+                    ForEach(Array(pathway.lessons.enumerated()), id: \.element.id) { index, lesson in
+                        if index > 0 { CampusRowDivider() }
+                        Button { onPlay(lesson) } label: {
+                            ListRow(systemImage: GrowArea.of(lesson: lesson.id)?.symbol ?? "book", color: AppTheme.secondaryText,
+                                    title: lesson.title,
+                                    detail: tr("\(GrowArea.of(lesson: lesson.id)?.title ?? "Campus") · \(lesson.minutes) min"))
+                        }
+                        .buttonStyle(.pressable)
+                    }
+                }
+                if pathway.waiting > 0 {
+                    Text(pathway.waiting == 1 ? "One step waits for an outside review." : tr("\(pathway.waiting) steps wait for an outside review."))
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.quietText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Layout.page)
+            .padding(.top, Space.xs)
+            .padding(.bottom, Space.xl)
+        }
+        .appScreen()
+    }
+}
+
 struct LearningAreaView: View {
     let topic: CampusTopic
     let color: Color
@@ -758,6 +831,8 @@ struct CampusLessonPlayer: View {
     var onMistakes: (Set<CampusQuestion>) -> Void = { _ in }
     /// V10: lessons to read next (often from another section), shown when the lesson is done.
     var related: [CampusLesson] = []
+    /// Why each related lesson connects (lesson id → the authored reason).
+    var reasons: [String: String] = [:]
     var onRead: ((CampusLesson) -> Void)? = nil
     /// Called when the lesson is finished.
     let onFinish: () -> Void
@@ -791,7 +866,7 @@ struct CampusLessonPlayer: View {
         VStack(spacing: 0) {
             if finishedAt != nil {
                 CampusComplete(accuracy: accuracy, seconds: Int((finishedAt ?? .now).timeIntervalSince(startedAt)),
-                               related: onRead == nil ? [] : related, onRead: { next in
+                               related: onRead == nil ? [] : related, reasons: reasons, onRead: { next in
                                    onMistakes(wrong)
                                    onFinish()
                                    onRead?(next)
@@ -1248,6 +1323,7 @@ private struct CampusComplete: View {
     let accuracy: Int
     let seconds: Int
     var related: [CampusLesson] = []
+    var reasons: [String: String] = [:]
     var onRead: (CampusLesson) -> Void = { _ in }
     let onContinue: () -> Void
     @State private var appeared = false
@@ -1281,7 +1357,7 @@ private struct CampusComplete: View {
                             Button { onRead(lesson) } label: {
                                 ListRow(systemImage: GrowArea.of(lesson: lesson.id)?.symbol ?? "book", color: AppTheme.secondaryText,
                                         title: lesson.title,
-                                        detail: tr("\(GrowArea.of(lesson: lesson.id)?.title ?? "Campus") · \(lesson.minutes) min"))
+                                        detail: reasons[lesson.id] ?? tr("\(GrowArea.of(lesson: lesson.id)?.title ?? "Campus") · \(lesson.minutes) min"))
                             }
                             .buttonStyle(.pressable)
                         }

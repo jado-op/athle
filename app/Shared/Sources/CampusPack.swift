@@ -27,16 +27,23 @@ public struct CampusPackContent: Decodable, Sendable {
     /// The knowledge graph (Phase 3.1): concepts, typed edges, pathways — code keys only. Nil in older packs:
     /// Read next then uses the hand-picked links and shared tags.
     public let graph: CampusGraph?
+    /// The authored reason for each shipped edge (key "from|to|type", `CampusGraph.Edge.key`), translated like
+    /// the lessons — Read next shows it (Phase 3.1B H). Nil in older packs.
+    public let edgeReasons: [String: String]?
+    /// Each shipped pathway's title and one-sentence summary (translated). Nil in older packs.
+    public let pathwayTexts: [String: CampusPathwayText]?
 
     public static let empty = CampusPackContent(contentVersion: "0", schemaVersion: 1, checked: "", reviewNote: "",
                                                 lessons: [], claims: [], visuals: [], sources: [])
 
     init(contentVersion: String, schemaVersion: Int, checked: String, reviewNote: String,
          lessons: [CampusRichLesson], claims: [CampusClaim], visuals: [CampusVisual], sources: [CampusSource],
-         eligibility: CampusEligibility? = nil, requires: [String]? = nil, graph: CampusGraph? = nil) {
+         eligibility: CampusEligibility? = nil, requires: [String]? = nil, graph: CampusGraph? = nil,
+         edgeReasons: [String: String]? = nil, pathwayTexts: [String: CampusPathwayText]? = nil) {
         self.contentVersion = contentVersion; self.schemaVersion = schemaVersion; self.checked = checked
         self.reviewNote = reviewNote; self.lessons = lessons; self.claims = claims; self.visuals = visuals; self.sources = sources
         self.eligibility = eligibility; self.requires = requires; self.graph = graph
+        self.edgeReasons = edgeReasons; self.pathwayTexts = pathwayTexts
     }
 
     /// Features this build understands (content/src/campus/index.js FEATURE_FIRST_BUILD).
@@ -44,6 +51,17 @@ public struct CampusPackContent: Decodable, Sendable {
 
     /// False when the pack requires a feature this build can't honour (it is then never installed or used).
     public var isSupported: Bool { Set(requires ?? []).isSubset(of: Self.knownFeatures) }
+}
+
+/// A learning pathway's words (content/src/campus/graph.js PATHWAYS): a title and what it walks through.
+public struct CampusPathwayText: Decodable, Sendable, Equatable {
+    public let title: String
+    public let summary: String
+
+    public init(title: String, summary: String) {
+        self.title = title
+        self.summary = summary
+    }
 }
 
 public struct CampusRichLesson: Decodable, Sendable, Identifiable, Hashable {

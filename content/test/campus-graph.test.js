@@ -60,7 +60,8 @@ test('graph: invalid fixtures are each caught', () => {
     .some((p) => /older readers/.test(p)));
   // Pathways: a held step, the wrong order, an unknown context.
   // A held step is allowed (it ships as a count) but the pathway needs 3 open steps.
-  assert.deepEqual(validateGraph({ ...base, edges: [], pathways: [{ id: 'p', steps: [a, b, c, 'nutrition.food-has-several-jobs'] }] }), []);
+  assert.deepEqual(validateGraph({ ...base, edges: [], pathways: [{ id: 'p', title: 'A pathway', summary: 'A short test summary for a pathway.', steps: [a, b, c, 'nutrition.food-has-several-jobs'] }] }), []);
+  assert.ok(validateGraph({ ...base, edges: [], pathways: [{ id: 'p', steps: [a, b, c, 'nutrition.food-has-several-jobs'] }] }).some((p) => /needs a title/.test(p)));
   assert.ok(validateGraph({ ...base, edges: [], pathways: [{ id: 'p', steps: [a, b, 'nutrition.food-has-several-jobs', 'nutrition.before-practice'] }] }).some((p) => /fewer than 3 open steps/.test(p)));
   // waitsForReview only where one end really is held.
   assert.deepEqual(validateGraph({ ...base, edges: [{ from: b, to: 'nutrition.food-has-several-jobs', type: 'builds_on', reason: ok(1), waitsForReview: true }] }), []);
@@ -140,4 +141,21 @@ test('pathways: Moving well keeps its held first step only as a count (regressio
     const a = PATHWAYS.find((x) => x.id === p.id);
     assert.equal(p.steps.length + (p.waiting ?? 0), a.steps.length, p.id);
   }
+});
+
+test('graph texts: a reason for exactly the shipped edges and a title for every shipped pathway, nothing held', async () => {
+  const { shippedGraph, shippedGraphTexts, edgeKey, EDGES } = await import('../src/campus/graph.js');
+
+  const g = shippedGraph();
+  const { edgeReasons, pathwayTexts } = shippedGraphTexts(g);
+  assert.deepEqual(Object.keys(edgeReasons).sort(), g.edges.map((e) => e.join('|')).sort());
+  for (const [k, r] of Object.entries(edgeReasons)) {
+    assert.ok(typeof r === 'string' && r.length > 10, k);
+    assert.equal(r, EDGES.find((e) => edgeKey(e) === k).reason);
+    assert.doesNotMatch(r, /you need to learn|first learn|before you can/i, k);
+  }
+  assert.ok(!Object.keys(edgeReasons).some((k) => k.includes('bones-joints-and-tendons')), 'a held edge shipped a reason');
+  assert.deepEqual(Object.keys(pathwayTexts).sort(), g.pathways.map((p) => p.id).sort());
+  for (const t of Object.values(pathwayTexts)) assert.ok(t.title && t.summary);
+
 });

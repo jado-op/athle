@@ -11,6 +11,8 @@ struct CampusReader: View {
     /// The athlete learned this lesson before (an updated lesson says what changed).
     var learnedBefore = false
     var related: [CampusLesson] = []
+    /// Why each related lesson connects (lesson id → the graph edge's authored reason); missing = a hand-picked link.
+    var reasons: [String: String] = [:]
     var onRead: ((CampusLesson) -> Void)? = nil
     let onFinish: () -> Void
 
@@ -101,7 +103,8 @@ struct CampusReader: View {
                             dismiss()
                         } label: {
                             ListRow(systemImage: GrowArea.of(lesson: next.id)?.symbol ?? "book", color: AppTheme.secondaryText,
-                                    title: next.title, detail: tr("\(GrowArea.of(lesson: next.id)?.title ?? "Campus") · \(next.minutes) min"))
+                                    title: next.title,
+                                    detail: reasons[next.id] ?? tr("\(GrowArea.of(lesson: next.id)?.title ?? "Campus") · \(next.minutes) min"))
                         }
                         .buttonStyle(.pressable)
                     }
