@@ -64,7 +64,7 @@ const STEPPED = new Set(['baseball-swing', 'baseball-swing-coached', 'baseball-s
   'emom-squat-pushup-situp', 'fence-hip-flow', 'fh-hit', 'field-grounder', 'field-grounder-fed', 'gk-hip-opener-flow', 'gk-reaction-save',
   'goalball-spin-throw', 'golf-pre-shot-routine', 'hip-shoulder-separation', 'lax-cross-check-absorb', 'low-forehand', 'low-forehand-fed',
   'movement-screen', 'overarm-pass', 'overarm-pass-receiver', 'overhead-throw-medball', 'overhead-throw-wall', 'pvc-snatch-progression', 'rifle-dry-fire',
-  'rifle-jog-then-aim', 'rotational-scoop-wall', 'rotational-throw', 'rotational-throw-wall', 'rotational-throw-wall-coached', 'roundnet-serve',
+  'rifle-jog-then-aim', 'rotational-scoop-wall', 'roundnet-serve',
   'roundnet-serve-received', 'sail-crouch-turns', 'softball-swing', 'stick-mobility-complex', 'stretch-series', 'walking-lunge', 'wrestling-stand-up']);
 const feetOf = (contact) => contact.split('+').flatMap((t) => (t === 'feet' ? ['L', 'R'] : [t]));
 const footDown = (contact, side) => feetOf(contact).some((t) => t === side || t === `${side}toe` || t === `${side}heel`);

@@ -646,7 +646,8 @@ function placeFixtureRaw(fx, pel, k0, all) {
       return { x0: pel[0] + fx.from, x1: pel[0] + fx.to, top: fx.top ?? pel[1] + (fx.below ?? -10), z: pel[2] };
     }
     // `side`: a wall beside the athlete (side-on throws), `at` to the left (+) or right (−).
-    case 'wall': return fx.side ? { x: pel[0], z: pel[2] + fx.at, side: 1 } : { x: pel[0] + fx.at };
+    // `height`: 150 unless the movement reaches higher.
+    case 'wall': return { ...(fx.side ? { x: pel[0], z: pel[2] + fx.at, side: 1 } : { x: pel[0] + fx.at }), height: fx.height ?? 150 };
     case 'incline': {
       // Pad along the back of keyframe 0's trunk, seat under the pelvis.
       const upv = apply(k0.trunk, [0, 1, 0]), fw = apply(k0.trunk, [1, 0, 0]);

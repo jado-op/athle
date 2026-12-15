@@ -61,9 +61,9 @@ extension RigToonScene {
             let x = n["x"] ?? 0
             if n["side"] != nil {
                 let z = n["z"] ?? 0
-                box(x - 160, x + 160, 0, 150, z - 3, z + 3, grey)
+                box(x - 160, x + 160, 0, n["height"] ?? 150, z - 3, z + 3, grey)
             } else {
-                box(x, x + 6, 0, 150, -40, 40, grey)
+                box(x, x + 6, 0, n["height"] ?? 150, -40, 40, grey)
             }
         case "bar":
             let at = W(pt["at"] ?? .zero)
@@ -160,10 +160,10 @@ extension RigToonScene {
         case "sled":
             let x = n["x"] ?? 50
             for z in [-12.0, 12] {
-                box(x - 4, x + 34, 0, 3, o.z + z - 2, o.z + z + 2, steel)
+                box(x - 4, x + 30, 0, 3, o.z + z - 2, o.z + z + 2, steel)
                 m.capsule(W(x + 4, 3, o.z + z), W(x + 4, 42, o.z + z), 1.6, 1.6, steel)
             }
-            box(x, x + 30, 3, 6, o.z - 14, o.z + 14, steel)
+            box(x, x + 28, 3, 6, o.z - 14, o.z + 14, steel)
             m.capsule(W(x + 18, 5), W(x + 18, 26), 1.4, 1.4, steel)
             for y in [8.0, 12] { m.disc(W(x + 18, y), V3(0, 1, 0), 10, 1.6, plate) }
         case "roller":

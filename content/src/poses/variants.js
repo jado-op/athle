@@ -62,7 +62,10 @@ def('split-squat-goblet', 'Goblet split squat', {
 def('high-pull-dumbbells', 'Dumbbell high pull', { ...base('high-pull'), implement: { kind: 'dumbbells', at: 'hands' } });
 def('overhead-squat-pvc', 'PVC overhead squat', { ...base('overhead-squat'), implement: { kind: 'barbell', at: 'hands', pvc: true } });
 def('wrist-curl-band', 'Band wrist curl', { ...base('wrist-curl'), implement: BAND_FEET });
-def('pull-up-band', 'Band-assisted pull-up', { ...base('pull-up'), implement: { kind: 'band', at: 'hands', loopFeet: true } });
+// Both feet in the band: legs long and a little in front, so the band runs down the front of the body.
+def('pull-up-band', 'Band-assisted pull-up', {
+  ...base('pull-up'), keyframes: base('pull-up').keyframes.map((k) => ({ ...k, pose: { ...k.pose, hipL: 20, hipR: 20, kneeL: 10, kneeR: 10, ankleL: -6, ankleR: -6 } })),
+  implement: { kind: 'band', at: 'hands', loopFeet: true } });
 
 // ── Single side ───────────────────────────────────────────────────────────
 /** The free arm rests: along the body when lying, hand at the hip when standing. */

@@ -723,6 +723,7 @@ final class RigPlayback {
         case "wall":
             // `side`: a wall beside the athlete (side-on throws), `at` to the left (+) or right (−).
             out.numbers = (p["side"] ?? 0) != 0 ? ["x": pel.x, "z": pel.z + (p["at"] ?? 0), "side": 1] : ["x": pel.x + (p["at"] ?? -12)]
+            out.numbers["height"] = p["height"] ?? 150
         case "incline":
             let upv = b0.trunk.apply(V3(0, 1, 0)), fw = b0.trunk.apply(V3(1, 0, 0))
             let from = pel - fw * 13 + upv * 4, to = pel - fw * 13 + upv * 44

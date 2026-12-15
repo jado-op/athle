@@ -886,9 +886,9 @@ export function fixtureShapes(s, fx, place, pal) {
       break;
     }
     case 'wall': {
-      const { x } = place;
-      if (place.side) box(x - 160, x + 160, 0, 150, place.z - 3, place.z + 3, pal.ground, -60);
-      else box(x, x + 6, 0, 150, -40, 40, pal.ground, -60);
+      const { x, height } = place;
+      if (place.side) box(x - 160, x + 160, 0, height, place.z - 3, place.z + 3, pal.ground, -60);
+      else box(x, x + 6, 0, height, -40, 40, pal.ground, -60);
       break;
     }
     case 'bar': {

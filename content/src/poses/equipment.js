@@ -24,8 +24,22 @@ const edit = (spec, pose, contact) => ({
 const rightOnly = (c) => c.replace(/\bfeet\b/, 'R').replace('Ltoe+Rtoe', 'Rtoe');
 
 // ── Walls ─────────────────────────────────────────────────────────────────
+// Facing the wall, half a step away: both arms drive up and the fingertips touch it at the top. The elbows
+// fold on the way up and down, so the hands never sweep through the wall.
+def('vertical-jump-wall', 'Jump and touch the wall', {
+  ...base('vertical-jump'), view: 'side', fixture: { kind: 'wall', at: 60, height: 215 }, stills: [0, 1, 3, 5],
+  keyframes: base('vertical-jump').keyframes.flatMap((k, i) => {
+    const arms = (shoulder, elbow) => ({ shoulderL: shoulder, shoulderR: shoulder, elbowL: elbow, elbowR: elbow });
+    if (i === 2) return [{ ...k, pose: { ...k.pose, ...arms(120, 120) } }];
+    if (i === 3) {
+      const top = { ...k.pose, spine: 0, ...arms(143, 2) };
+      return [{ ...k, travel: [19, 0], pose: top }, { ...k, hold: 0, travel: [-6, 0], pose: { ...top, ...arms(152, 80), lift: 8 } }];
+    }
+    if (i === 4) return [{ ...k, travel: [-16, 0], pose: { ...k.pose, ...arms(56, 126) } }];
+    return [k];
+  }),
+});
 // The wall stands on the athlete's right, the side away from the camera: on the left it would hide them.
-def('vertical-jump-wall', 'Jump and touch the wall', { ...base('vertical-jump'), fixture: { kind: 'wall', side: 1, at: -35 } });
 def('approach-jump-wall', 'Approach jump, touching the wall', { ...base('approach-jump'), fixture: { kind: 'wall', side: 1, at: -36 } });
 
 // ── Mini hurdles, placed from the movement itself ─────────────────────────
@@ -48,17 +62,17 @@ function eventsAlong(spec, hit) {
   return { xs, origin };
 }
 /** Hurdles midway between the given positions (skipping the first few, a run-up). */
-function hurdlesBetween(xs, origin, { skip = 2, count = 6, height = 15 }) {
+function hurdlesBetween(xs, origin, { skip = 2, count = 6, height = 15, shift = 0 }) {
   const mids = xs.slice(skip, skip + count + 1).map((x, i, a) => (i ? (a[i - 1] + x) / 2 : null)).filter((x) => x != null);
   const gap = (mids[mids.length - 1] - mids[0]) / (mids.length - 1);
-  return { kind: 'hurdle', at: mids[0] - origin, count: mids.length, gap, height };
+  return { kind: 'hurdle', at: mids[0] - origin + shift, count: mids.length, gap, height };
 }
 // Wickets: sprinting, one step between each (a hurdle between every two footfalls).
 {
   const sprint = base('sprint');
   const low = (s) => Math.min(s.L.ankle[1], s.R.ankle[1]);
   const { xs, origin } = eventsAlong(sprint, (s, prev) => low(s) > low(prev) && low(prev) < 9 && low(s) >= 9);
-  def('wicket-runs', 'Wicket runs', { ...sprint, fixture: hurdlesBetween(xs, origin, { count: 7 }) });
+  def('wicket-runs', 'Wicket runs', { ...sprint, fixture: hurdlesBetween(xs, origin, { count: 7, shift: 16 }) });
 }
 // Hurdle hops: two-footed hops, a hurdle under each flight.
 {

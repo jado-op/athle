@@ -765,9 +765,9 @@ enum RigShapes {
             let x = n["x"] ?? 0
             if n["side"] != nil {
                 let z = n["z"] ?? 0
-                box(x - 160, x + 160, 0, 150, z - 3, z + 3, pal.ground, -60)
+                box(x - 160, x + 160, 0, n["height"] ?? 150, z - 3, z + 3, pal.ground, -60)
             } else {
-                box(x, x + 6, 0, 150, -40, 40, pal.ground, -60)
+                box(x, x + 6, 0, n["height"] ?? 150, -40, 40, pal.ground, -60)
             }
         case "bar":
             let at = W(p["at"] ?? .zero)
