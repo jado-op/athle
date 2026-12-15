@@ -385,32 +385,7 @@ private struct CRScenarioView: View {
                 .font(.body)
                 .foregroundStyle(AppTheme.ink)
             ForEach(Array(node.choices.enumerated()), id: \.offset) { index, choice in
-                let picked = picks[node.id] == index
-                let reveal = picked || showAll.contains(node.id)
-                Button {
-                    picks[node.id] = index
-                } label: {
-                    VStack(alignment: .leading, spacing: Space.xxs) {
-                        Text(choice.text)
-                            .font(.callout)
-                            .foregroundStyle(AppTheme.ink)
-                            .multilineTextAlignment(.leading)
-                        if reveal {
-                            Text("\(tr(choice.semantics.label)). \(choice.why)")
-                                .font(.footnote)
-                                .foregroundStyle(choice.semantics == .potentiallyUnsafe ? AppTheme.danger : AppTheme.secondaryText)
-                        }
-                    }
-                    .padding(Layout.tile)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
-                        .fill(picked ? AppTheme.glass : AppTheme.tile))
-                    .overlay(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
-                        .strokeBorder(picked ? AppTheme.ink.opacity(0.4) : AppTheme.hairline))
-                }
-                .buttonStyle(.plain)
-                .disabled(picks[node.id] != nil)
-                .accessibilityValue(reveal ? "\(tr(choice.semantics.label)). \(choice.why)" : "")
+                choiceRow(node: node, index: index, choice: choice)
             }
             if picks[node.id] != nil, !showAll.contains(node.id) {
                 Button("See the reasoning for every option") { showAll.insert(node.id) }
@@ -419,6 +394,40 @@ private struct CRScenarioView: View {
             }
         }
         .sensoryFeedback(.selection, trigger: picks[node.id])
+    }
+
+    private func choiceRow(node: CampusScenarioNode, index: Int, choice: CampusScenarioChoice) -> some View {
+        let picked: Bool = picks[node.id] == index
+        let reveal: Bool = picked || showAll.contains(node.id)
+        let label: String = tr(choice.semantics.label)
+        let feedback: String = reveal ? label + ". " + choice.why : ""
+        let unsafe: Bool = choice.semantics == .potentiallyUnsafe
+        let tint: Color = unsafe ? AppTheme.danger : AppTheme.secondaryText
+        let fill: Color = picked ? AppTheme.glass : AppTheme.tile
+        let edge: Color = picked ? AppTheme.ink.opacity(0.4) : AppTheme.hairline
+        let shape = RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
+        return Button {
+            picks[node.id] = index
+        } label: {
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                Text(choice.text)
+                    .font(.callout)
+                    .foregroundStyle(AppTheme.ink)
+                    .multilineTextAlignment(.leading)
+                if reveal {
+                    Text(feedback)
+                        .font(.footnote)
+                        .foregroundStyle(tint)
+                }
+            }
+            .padding(Layout.tile)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(shape.fill(fill))
+            .overlay(shape.strokeBorder(edge))
+        }
+        .buttonStyle(.plain)
+        .disabled(picks[node.id] != nil)
+        .accessibilityValue(feedback)
     }
 
 }
