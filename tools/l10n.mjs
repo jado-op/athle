@@ -181,7 +181,7 @@ const CODE_KEYS = new Set([
   'changeSummary', 'contentVersion', 'checked', 'claimIDs', 'claimID', 'lessonID', 'lessonIDs', 'replaces', 'venue',
   'variant', 'muscles', 'qualityProfile', 'format', 'formats', 'icon', 'symbol', 'color', 'tone', 'answerKey', 'restricted', 'revoked', 'heldConcepts', 'requires',
 ]);
-const SKIPPED_SUBTREES = new Set(['sources']);
+const SKIPPED_SUBTREES = new Set(['sources', 'graph']);
 
 function translatable(key, value) {
   if (key != null && CODE_KEYS.has(key)) return false;

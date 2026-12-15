@@ -10,6 +10,7 @@ import { CONCEPTS } from './curriculum.js';
 import { SUBCATEGORIES } from './taxonomy.js';
 import { eligibility } from './legacy.js';
 import { KIND_FOR_VERDICT, SCENARIO_KINDS } from './scenario-kinds.js';
+import { shippedGraph, shippedGraphProblems, validateGraph } from './graph.js';
 import { validateClaims, validateCurriculum, validateLessons, validateSources, validateVisuals } from './validate.js';
 
 export { LESSONS };
@@ -63,6 +64,8 @@ export function validateCampus({ knownLessonIDs = null } = {}) {
     ...validateLessons(LESSONS, { knownLessonIDs }),
     ...validateCurriculum(CONCEPTS, ids),
     ...validateKinds(LESSONS),
+    ...validateGraph(),
+    ...shippedGraphProblems(shippedGraph({ appLessonIDs: knownLessonIDs })),
   ];
 }
 
@@ -131,7 +134,13 @@ export function withKinds(lesson) {
 }
 
 /** What the app ships: published lessons only, and only the claims, sources and visuals they use. */
-export function campusPayload() {
+const APP_SOURCES = path.join(path.dirname(new URL(import.meta.url).pathname), '../../../app/Shared/Sources');
+/** The app's old Swift lesson ids when the app sources are next to the content (repo, Docker build), else null. */
+export function appLessonIDsIfPresent() {
+  return fs.existsSync(APP_SOURCES) ? existingLessonIDs(APP_SOURCES) : null;
+}
+
+export function campusPayload({ appLessonIDs = appLessonIDsIfPresent() } = {}) {
   const published = LESSONS.filter((l) => (l.publish ?? 'published') === 'published');
   const claimIDs = new Set(), visualIDs = new Set();
   for (const l of published) for (const b of l.blocks) {
@@ -154,6 +163,7 @@ export function campusPayload() {
     schemaVersion: SCHEMA_VERSION, contentVersion: CONTENT_VERSION, checked: CHECKED, reviewNote: REVIEW_NOTE,
     lessons, claims, visuals, sources: SOURCES.filter((s) => sourceIDs.has(s.id)),
     eligibility: eligibility(),
+    graph: shippedGraph({ appLessonIDs }),
   };
   payload.requires = packRequires(payload);
   return canonical(payload);

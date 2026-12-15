@@ -1939,6 +1939,7 @@
 "Energy is asked today — your heart was a little off its usual." = "A energia é perguntada hoje: seu coração ficou um pouco fora do habitual.";
 "Energy is contagious" = "A energia é contagiosa";
 "Energy is contagious — in both directions." = "A energia é contagiosa, nos dois sentidos.";
+"Energy on {event} days" = "Energia em dias de {event}";
 "Energy your body used moving, on top of resting. An estimate from your heart rate and motion." = "Energia que seu corpo gastou se movendo, além do repouso. Uma estimativa a partir da frequência cardíaca e do movimento.";
 "Energy your body uses just to run itself, estimated from your age, height and weight." = "Energia que seu corpo usa só para funcionar, estimada a partir da sua idade, altura e peso.";
 "Energy · %@" = "Energia · %@";
@@ -2278,7 +2279,6 @@
 "Fuel before, drink during, and eat a meal or snack with carbs and protein within a couple of hours after." = "Abasteça antes, beba durante e faça uma refeição ou lanche com carboidrato e proteína em até duas horas depois.";
 "Fuel for performance — protein, carbs, fats, water and recovery. No extreme diets." = "Combustível para o desempenho: proteína, carboidratos, gorduras, água e recuperação. Sem dietas extremas.";
 "Fuel for training and growing. Performance, never dieting." = "Combustível para treinar e crescer. Desempenho, nunca dieta.";
-"Fuel the day" = "Abasteça o dia";
 "Fuel, supplements, alcohol and nicotine" = "Combustível, suplementos, álcool e nicotina";
 "Full" = "Completo";
 "Full body" = "Corpo inteiro";
@@ -3177,7 +3177,7 @@
 "Light exercise" = "Exercício leve";
 "Light is the strongest signal." = "A luz é o sinal mais forte.";
 "Light jog" = "Trote leve";
-"Light movement the day after, real food within an hour, an early night." = "Movimento leve no dia seguinte, comida de verdade em até uma hora, uma noite cedo.";
+"Light movement the day after and an early night." = "Movimento leve no dia seguinte e dormir cedo.";
 "Light practice" = "Treino da equipe leve";
 "Light recovery day" = "Dia leve de recuperação";
 "Light technical — full recovery emphasis" = "Técnico leve: ênfase total na recuperação";
@@ -4362,7 +4362,7 @@
 "Protect meals, homework and the hour before bed." = "Proteja as refeições, a lição de casa e a hora antes de dormir.";
 "Protect the fun" = "Proteja a diversão";
 "Protect the fun." = "Proteja a diversão.";
-"Protect the three nights before the next {event}, and eat a proper meal three to four hours before it." = "Proteja as três noites antes do próximo {event} e faça uma refeição de verdade três a quatro horas antes.";
+"Protect the three nights before the next {event}." = "Proteja as três noites antes do próximo {event}.";
 "Protect your bedtime — your body clock runs late." = "Proteja seu horário de dormir — seu relógio biológico anda atrasado.";
 "Protects your %@, which your sport loads a lot." = "Protege %@, que seu esporte exige muito.";
 "Protein" = "Proteína";
@@ -6844,7 +6844,6 @@
 "You felt a pop and your knee swelled. What now?" = "Você sentiu um estalo e o joelho inchou. E agora?";
 "You get better at exactly what you train. Sprinters need short, fast efforts with full rest; distance runners need lots of easy aerobic miles. The best plans train the qualities your sport and position actually use." = "Você melhora exatamente no que treina. Velocistas precisam de esforços curtos e rápidos com descanso completo; corredores de fundo precisam de muitos quilômetros aeróbicos leves. Os melhores planos treinam as qualidades que seu esporte e sua posição realmente usam.";
 "You get better at what you practise. Sport practice is the most specific training there is." = "Você melhora no que pratica. A prática do esporte é o treino mais específico que existe.";
-"You go into %@ on very little fuel." = "Você entra em %@ com muito pouco combustível.";
 "You have 20 minutes instead of 50. What do you do?" = "Você tem 20 minutos em vez de 50. O que fazer?";
 "You have a Recovery score now: what's in it." = "Agora você tem uma pontuação de Recuperação: o que há nela.";
 "You have practice today, so the gym work is short and complements it." = "Você tem treino hoje, então o trabalho de academia é curto e o complementa.";
@@ -6863,7 +6862,6 @@
 "You need more sleep, food or less stress" = "Você precisa de mais sono, comida ou menos estresse";
 "You need the product" = "Você precisa do produto";
 "You need to be captain to be a leader." = "Você precisa ser capitão para ser líder.";
-"You often compete on an empty tank." = "Você muitas vezes compete com o tanque vazio.";
 "You only need to check in on training days." = "Você só precisa fazer o check-in nos dias de treino.";
 "You open it without deciding to: a notification, a spare second, boredom. One short video becomes forty minutes. Nothing about it was a choice." = "Você abre sem decidir: uma notificação, um segundo livre, tédio. Um vídeo curto vira quarenta minutos. Nada nisso foi escolha.";
 "You open the phone for a reason and close it when you're done: texting your coach, checking the practice time, watching one technique video, putting on music for the bus." = "Você abre o celular por um motivo e fecha quando termina: mandar mensagem ao treinador, ver o horário do treino, assistir a um vídeo de técnica, colocar música para o ônibus.";
@@ -6915,10 +6913,8 @@
 "You still feel a %@ two days later, so that day stays light on the legs too." = "Você ainda sente %@ dois dias depois, então esse dia também fica leve nas pernas.";
 "You told ATHLE what equipment you have these days, so every exercise uses only that." = "Você contou ao ATHLE que equipamento tem nesses dias, então cada exercício usa só isso.";
 "You told the twin that after a mistake you %@. A practised reset gets you to the next action." = "Você contou ao Twin que depois de um erro você %@. Uma redefinição praticada leva você à próxima ação.";
-"You told the twin you usually eat %@ before %@. Repeated sprints run on fuel you put in hours earlier." = "Você contou ao Twin que costuma comer %@ antes de %@. Sprints repetidos rodam com o combustível que você colocou horas antes.";
 "You told your twin how big moments feel for you." = "Você contou ao seu Twin como os grandes momentos são para você.";
 "You told your twin that after a mistake you %@." = "Você contou ao seu Twin que depois de um erro você %@.";
-"You told your twin you often eat %@ before %@." = "Você contou ao seu Twin que costuma comer %@ antes de %@.";
 "You train about %@ %@ a week" = "Você treina cerca de %@ %@ por semana";
 "You trained on %@ of the last 30 days." = "Você treinou em %@ dos últimos 30 dias.";
 "You trained with the team today." = "Você treinou com a equipe hoje.";
@@ -7068,7 +7064,7 @@
 "Your effort" = "Seu esforço";
 "Your energy answers and your watch's readings, compared only with you" = "Suas respostas de energia e as leituras do seu relógio, comparadas só com você";
 "Your energy dips on %@ days." = "Sua energia cai em dias de %@.";
-"Your energy dips on {event} days. A proper meal three to four hours out, a small top-up later." = "Sua energia cai em dias de {event}. Uma refeição de verdade três a quatro horas antes, um pequeno reforço depois.";
+"Your energy dips on {event} days. Sleep, nerves and travel all play a part — talk it through with your coach." = "Sua energia cai em dias de {event}. Sono, nervosismo e viagens influenciam — converse sobre isso com seu treinador.";
 "Your energy is low, so today is a bit lighter." = "Sua energia está baixa, então hoje é um pouco mais leve.";
 "Your energy is lowest on %@ days — exactly when you need it most." = "Sua energia é mais baixa em dias de %@ — exatamente quando você mais precisa.";
 "Your energy?" = "Sua energia?";
@@ -7604,6 +7600,7 @@
 "ohne pferd" = "ohne pferd";
 "okay energy" = "energia razoável";
 "okay mood" = "humor razoável";
+"older than this app's animations" = "mais antigo que as animações deste app";
 "on ice" = "no gelo";
 "on snow" = "na neve";
 "on the hill" = "na colina";

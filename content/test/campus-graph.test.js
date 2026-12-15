@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import {
+  APPLIES_IN, CONTEXTS, EDGES, EDGE_TYPES, MAX_DEGREE, PATHWAYS, REFERENCE_EDGES,
+  graphCoverage, shippedGraph, shippedGraphProblems, validateGraph,
+} from '../src/campus/graph.js';
+import { MISCONCEPTIONS } from '../src/campus/misconceptions.js';
+import { CONCEPTS } from '../src/campus/curriculum.js';
+import { LESSONS } from '../src/campus/all.js';
+import { SCENARIO_KINDS } from '../src/campus/scenario-kinds.js';
+import { campusPayload } from '../src/campus/index.js';
+
+const key = (c) => c.id.replace(/^athle\.concept\./, '');
+const ok = (r) => `Long enough educational reason number ${r} for this fixture.`;
+
+test('graph: the authored graph is valid', () => {
+  assert.deepEqual(validateGraph(), []);
+});
+
+test('graph: every edge type has a direction rule, and the reference neighbourhood is progressive overload', () => {
+  for (const t of Object.values(EDGE_TYPES)) assert.equal(typeof t.directed, 'boolean');
+  const touched = new Set(REFERENCE_EDGES.flatMap((e) => [e.from, e.to]));
+  for (const k of ['training-science.progression-is-conditional', 'training-science.stimulus-recovery-adaptation',
+    'training-science.effort-and-reps-in-reserve', 'sleep.soreness-is-not-the-objective']) assert.ok(touched.has(k), k);
+});
+
+test('graph: invalid fixtures are each caught', () => {
+  const a = 'training-science.stimulus-recovery-adaptation';
+  const b = 'training-science.progression-is-conditional';
+  const c = 'training-science.effort-and-reps-in-reserve';
+  const d = 'training-science.strength-and-skill';
+  const e = 'training-science.power-is-fast-force';
+  const base = { misconceptions: [], pathways: [], appliesIn: {} };
+  const cases = [
+    [[{ from: b, to: a, type: 'requires', reason: ok(1) }], /unknown type/],
+    [[{ from: b, to: 'nope.nothing', type: 'builds_on', reason: ok(1) }], /unknown concept/],
+    [[{ from: a, to: a, type: 'applies', reason: ok(1) }], /points at itself/],
+    [[{ from: b, to: a, type: 'builds_on', reason: 'too short' }], /educational reason/],
+    [[{ from: b, to: a, type: 'builds_on', reason: 'You must read this first or nothing will make sense.' }], /claims too much/],
+    [[{ from: b, to: a, type: 'builds_on', reason: ok(1) }, { from: b, to: a, type: 'builds_on', reason: ok(2) }], /listed twice/],
+    [[{ from: a, to: b, type: 'contrasts', reason: ok(1) }, { from: b, to: a, type: 'contrasts', reason: ok(2) }], /list once/],
+    [[{ from: b, to: a, type: 'builds_on', reason: ok(1) }, { from: a, to: b, type: 'deepens', reason: ok(2) }], /loop/],
+    [[a, c, d, e].map((to, i) => ({ from: b, to, type: 'builds_on', reason: ok(i) })), /foundational edges/],
+    [[{ from: b, to: 'nutrition.food-has-several-jobs', type: 'builds_on', reason: ok(1) }], /rest on a held one/],
+  ];
+  for (const [edges, re] of cases) {
+    const problems = validateGraph({ ...base, edges });
+    assert.ok(problems.some((p) => re.test(p)), `${re}: ${problems.join(' | ') || 'no problem found'}`);
+  }
+  // Over-connection.
+  const many = CONCEPTS.filter((x) => x.subcategory === 'tactics' || x.subcategory === 'digital').map(key).slice(0, MAX_DEGREE + 1)
+    .map((to, i) => ({ from: 'psychology.after-a-mistake', to, type: 'same_mechanism', reason: ok(i) }));
+  assert.ok(validateGraph({ ...base, edges: many }).some((p) => /over-connected/.test(p)));
+  // Age: a prerequisite for older readers than the concept.
+  const older = CONCEPTS.map((x) => (key(x) === a ? { ...x, minAge: 16 } : x));
+  assert.ok(validateGraph({ ...base, concepts: older, edges: [{ from: b, to: a, type: 'builds_on', reason: ok(1) }] })
+    .some((p) => /older readers/.test(p)));
+  // Pathways: a held step, the wrong order, an unknown context.
+  assert.ok(validateGraph({ ...base, edges: [], pathways: [{ id: 'p', steps: [a, b, c, 'nutrition.food-has-several-jobs'] }] }).some((p) => /held for review/.test(p)));
+  assert.ok(validateGraph({ ...base, edges: [{ from: b, to: a, type: 'builds_on', reason: ok(1) }], pathways: [{ id: 'p', steps: [b, a, c, d] }] })
+    .some((p) => /comes before what it builds on/.test(p)));
+  assert.ok(validateGraph({ ...base, edges: [], appliesIn: { [a]: ['moon-landing'] } }).some((p) => /unknown context/.test(p)));
+  // Misconceptions in a held domain must be marked held.
+  assert.ok(validateGraph({ ...base, edges: [], misconceptions: [{ id: 'mc.x', belief: 'Protein alone builds strength.', concepts: ['nutrition.protein-without-obsession'], sources: ['nu-protein/retrieval'] }] })
+    .some((p) => /mark it held/.test(p)));
+});
+
+test('graph: the shipped graph holds code keys only, no held concept, only edges between shown concepts', () => {
+  const g = shippedGraph();
+  assert.deepEqual(shippedGraphProblems(g), []);
+  assert.deepEqual(shippedGraphProblems({ edges: [['a', 'b', 'Builds on']] }).length, 1, 'free text is caught');
+  for (const k of Object.keys(g.concepts)) {
+    assert.ok(!/^(nutrition|supplements|substances)\./.test(k), k);
+    assert.notEqual(k, 'injury-anatomy.pain-is-a-separate-signal');
+    assert.ok(g.concepts[k].lessons.length > 0, k);
+  }
+  for (const [from, to] of g.edges) assert.ok(g.concepts[from] && g.concepts[to], `${from} → ${to}`);
+  for (const p of g.pathways) for (const s of p.steps) assert.ok(g.concepts[s], `${p.id}: ${s}`);
+  const restricted = new Set(campusPayload().eligibility.restricted);
+  for (const c of Object.values(g.concepts)) for (const id of c.lessons) assert.ok(!restricted.has(id), id);
+  assert.deepEqual(campusPayload().graph, g, 'the pack carries the same graph');
+});
+
+test('graph: the misconception register covers every misconception a lesson addresses, once', () => {
+  const expected = new Set();
+  for (const l of LESSONS) {
+    l.blocks.forEach((b) => { if (b.type === 'retrieval' && b.misconception) expected.add(`${l.id}/retrieval`); });
+  }
+  for (const [k, kind] of Object.entries(SCENARIO_KINDS)) if (kind === 'misconception') expected.add(k);
+  const listed = MISCONCEPTIONS.flatMap((m) => m.sources);
+  assert.equal(new Set(listed).size, listed.length, 'no lesson part under two beliefs');
+  for (const s of expected) assert.ok(listed.includes(s), `missing ${s}`);
+  for (const s of listed) assert.ok(expected.has(s), `not a misconception: ${s}`);
+});
+
+test('graph: coverage report numbers add up', () => {
+  const cov = graphCoverage();
+  assert.equal(cov.concepts, CONCEPTS.length);
+  assert.equal(cov.edges, EDGES.length);
+  assert.equal(Object.values(cov.byType).reduce((a, b) => a + b, 0), EDGES.length);
+  assert.ok(PATHWAYS.length >= 7);
+  for (const ctx of Object.values(APPLIES_IN).flat()) assert.ok(CONTEXTS.includes(ctx));
+});

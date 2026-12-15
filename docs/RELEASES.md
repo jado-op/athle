@@ -33,7 +33,7 @@ record wasn't made by the workflow.
 | 275 | workflow run 275 | 29d72fa | 1 | no |
 | 276–279 | local uploads, 14 Dec 2026 23:03–02:06 UTC; App Store Connect recorded no commit | unknown | unknown | **no**: uploaded before the first Phase 3.0 commit (05:21 UTC, 15 Dec) |
 | 277 (run) | workflow run 277 on b662846: built, refused by Apple (409, 279 already there) | — | — | never uploaded |
-| next | first run with this rule: expected 280 | see the record on the build | 2 | yes |
+| next | first run with this rule: expected 280 | see the record on the build | 3 | yes |
 
 Builds 276–279 have been in TestFlight since 14 December (279 is in the external group, "ATHLE BETA"). Build 275 was the last
 one the workflow made. So "TestFlight shows 275" and "App Store Connect has 279" were both true, from two sources.

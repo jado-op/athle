@@ -1939,6 +1939,7 @@
 "Energy is asked today — your heart was a little off its usual." = "今日はエネルギーを聞きます — 心拍がいつもより少しずれていました。";
 "Energy is contagious" = "エネルギーは伝染する";
 "Energy is contagious — in both directions." = "エネルギーは両方向に伝染します。";
+"Energy on {event} days" = "{event}の日のエネルギー";
 "Energy your body used moving, on top of resting. An estimate from your heart rate and motion." = "安静にしているぶんに加えて、動いて使ったエネルギー。心拍と動きからの推定値です。";
 "Energy your body uses just to run itself, estimated from your age, height and weight." = "体が自分を動かすためだけに使うエネルギーで、年齢、身長、体重からの推定値です。";
 "Energy · %@" = "エネルギー · %@";
@@ -2278,7 +2279,6 @@
 "Fuel before, drink during, and eat a meal or snack with carbs and protein within a couple of hours after." = "前に補給し、最中に飲み、あとの数時間以内に炭水化物とタンパク質のある食事かスナックをとりましょう。";
 "Fuel for performance — protein, carbs, fats, water and recovery. No extreme diets." = "パフォーマンスのための補給：タンパク質、炭水化物、脂質、水、回復。極端な食事制限はなし。";
 "Fuel for training and growing. Performance, never dieting." = "トレーニングと成長のための補給。パフォーマンスのためで、ダイエットのためではありません。";
-"Fuel the day" = "その日の補給";
 "Fuel, supplements, alcohol and nicotine" = "補給、サプリメント、アルコール、ニコチン";
 "Full" = "フル";
 "Full body" = "全身";
@@ -3177,7 +3177,7 @@
 "Light exercise" = "軽い運動";
 "Light is the strongest signal." = "光がもっとも強いシグナルです。";
 "Light jog" = "軽いジョグ";
-"Light movement the day after, real food within an hour, an early night." = "翌日は軽い動き、1時間以内にしっかりした食事、そして早寝。";
+"Light movement the day after and an early night." = "翌日は軽く体を動かし、早めに寝よう。";
 "Light practice" = "軽い練習";
 "Light recovery day" = "軽い回復日";
 "Light technical — full recovery emphasis" = "軽い技術練習 — 回復を最優先";
@@ -4362,7 +4362,7 @@
 "Protect meals, homework and the hour before bed." = "食事、宿題、寝る前の1時間を守りましょう。";
 "Protect the fun" = "楽しさを守る";
 "Protect the fun." = "楽しさを守りましょう。";
-"Protect the three nights before the next {event}, and eat a proper meal three to four hours before it." = "次の{event}の前の3晩を守り、その3〜4時間前にはしっかりした食事をとりましょう。";
+"Protect the three nights before the next {event}." = "次の{event}の前の3晩を大切にしよう。";
 "Protect your bedtime — your body clock runs late." = "就寝時刻を守りましょう。体内時計は遅れ気味です。";
 "Protects your %@, which your sport loads a lot." = "競技で大きな負荷がかかる%@を守ります。";
 "Protein" = "タンパク質";
@@ -6844,7 +6844,6 @@
 "You felt a pop and your knee swelled. What now?" = "ポキッという音がして、膝が腫れました。どうしますか？";
 "You get better at exactly what you train. Sprinters need short, fast efforts with full rest; distance runners need lots of easy aerobic miles. The best plans train the qualities your sport and position actually use." = "鍛えたことそのものが上達します。スプリンターには十分に休む短い全力が、長距離ランナーには楽な有酸素の距離がたくさん必要です。最高のプランは、競技とポジションが実際に使う能力を鍛えます。";
 "You get better at what you practise. Sport practice is the most specific training there is." = "練習したことが上達します。競技の練習は、最も特異的なトレーニングです。";
-"You go into %@ on very little fuel." = "%@を、ほとんど燃料のない状態で迎えます。";
 "You have 20 minutes instead of 50. What do you do?" = "50分ではなく20分しかありません。どうしますか？";
 "You have a Recovery score now: what's in it." = "リカバリースコアができました：その中身は。";
 "You have practice today, so the gym work is short and complements it." = "今日は練習があるので、ジムは短く、練習を補います。";
@@ -6863,7 +6862,6 @@
 "You need more sleep, food or less stress" = "もっと睡眠や食事が必要か、ストレスを減らす";
 "You need the product" = "その製品が必要";
 "You need to be captain to be a leader." = "リーダーになるにはキャプテンである必要がある。";
-"You often compete on an empty tank." = "ガス欠の状態で試合に臨むことがよくあります。";
 "You only need to check in on training days." = "チェックインは、トレーニングの日だけで大丈夫です。";
 "You open it without deciding to: a notification, a spare second, boredom. One short video becomes forty minutes. Nothing about it was a choice." = "決めたわけでもなく開いてしまう：通知、ちょっとした空き時間、退屈。短い動画1本が40分になる。選んだものは何もない。";
 "You open the phone for a reason and close it when you're done: texting your coach, checking the practice time, watching one technique video, putting on music for the bus." = "理由があってスマホを開き、終わったら閉じます：コーチにメッセージ、練習時間の確認、技術動画を1本見る、バスのための音楽をかける。";
@@ -6915,10 +6913,8 @@
 "You still feel a %@ two days later, so that day stays light on the legs too." = "2日後も%@が残っているので、その日も脚を軽めにします。";
 "You told ATHLE what equipment you have these days, so every exercise uses only that." = "最近使える器具をATHLEに伝えたので、すべての種目はそれだけを使います。";
 "You told the twin that after a mistake you %@. A practised reset gets you to the next action." = "ミスのあとは%@と、ツインに伝えました。練習したリセットが、次の行動へ連れていきます。";
-"You told the twin you usually eat %@ before %@. Repeated sprints run on fuel you put in hours earlier." = "%@の前には、たいてい%@を食べると、ツインに伝えました。繰り返しのスプリントは、数時間前に入れた燃料で走ります。";
 "You told your twin how big moments feel for you." = "大事な場面がどう感じるかを、ツインに伝えました。";
 "You told your twin that after a mistake you %@." = "ミスのあとは%@と、ツインに伝えました。";
-"You told your twin you often eat %@ before %@." = "%@の前には、よく%@を食べると、ツインに伝えました。";
 "You train about %@ %@ a week" = "週に約%@ %@トレーニングしています";
 "You trained on %@ of the last 30 days." = "直近30日のうち%@日トレーニングしました。";
 "You trained with the team today." = "今日はチームでトレーニングしました。";
@@ -7068,7 +7064,7 @@
 "Your effort" = "あなたの努力";
 "Your energy answers and your watch's readings, compared only with you" = "エネルギーの回答とウォッチの測定値。あなただけと比べます";
 "Your energy dips on %@ days." = "%@日はエネルギーが落ちます。";
-"Your energy dips on {event} days. A proper meal three to four hours out, a small top-up later." = "{event}の日はエネルギーが落ちます。3〜4時間前にしっかりした食事を、そのあとに少し追加で。";
+"Your energy dips on {event} days. Sleep, nerves and travel all play a part — talk it through with your coach." = "{event}の日はエネルギーが下がっています。睡眠、緊張、移動のどれもが関係します。コーチと話してみよう。";
 "Your energy is low, so today is a bit lighter." = "エネルギーが低いので、今日は少し軽めです。";
 "Your energy is lowest on %@ days — exactly when you need it most." = "エネルギーが最も低いのは%@の日で、まさに一番必要なときです。";
 "Your energy?" = "エネルギーは？";
@@ -7604,6 +7600,7 @@
 "ohne pferd" = "ohne pferd";
 "okay energy" = "エネルギーまあまあ";
 "okay mood" = "気分まあまあ";
+"older than this app's animations" = "このアプリのアニメーションより古い";
 "on ice" = "氷上";
 "on snow" = "雪上";
 "on the hill" = "丘の上";

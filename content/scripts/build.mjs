@@ -757,9 +757,10 @@ ${json}
 
 /** Campus's evidence pack (content/src/campus): validated, canonical, bundled in the app. */
 function genCampusSwift() {
-  const problems = validateCampus({ knownLessonIDs: existingLessonIDs(path.join(REPO_ROOT, 'app/Shared/Sources')) });
+  const appLessonIDs = existingLessonIDs(path.join(REPO_ROOT, 'app/Shared/Sources'));
+  const problems = validateCampus({ knownLessonIDs: appLessonIDs });
   if (problems.length) throw new Error(`campus content is invalid:\n  ${problems.join('\n  ')}`);
-  const json = JSON.stringify(campusPayload());
+  const json = JSON.stringify(campusPayload({ appLessonIDs }));
   if (json.includes('"#')) throw new Error('campus content contains "#, which would end the raw Swift string');
   const manifest = campusManifest(json);
   console.log(`campus: ${manifest.lessons} lessons (${manifest.held} held for review), ${manifest.claims} claims, ${manifest.visuals} visuals, sha256 ${manifest.sha256.slice(0, 12)}`);

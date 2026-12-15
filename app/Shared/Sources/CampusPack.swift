@@ -24,16 +24,19 @@ public struct CampusPackContent: Decodable, Sendable {
     public let eligibility: CampusEligibility?
     /// Features this pack needs a build to understand (§17); a pack naming one this build lacks is refused.
     public let requires: [String]?
+    /// The knowledge graph (Phase 3.1): concepts, typed edges, pathways — code keys only. Nil in older packs:
+    /// Read next then uses the hand-picked links and shared tags.
+    public let graph: CampusGraph?
 
     public static let empty = CampusPackContent(contentVersion: "0", schemaVersion: 1, checked: "", reviewNote: "",
                                                 lessons: [], claims: [], visuals: [], sources: [])
 
     init(contentVersion: String, schemaVersion: Int, checked: String, reviewNote: String,
          lessons: [CampusRichLesson], claims: [CampusClaim], visuals: [CampusVisual], sources: [CampusSource],
-         eligibility: CampusEligibility? = nil, requires: [String]? = nil) {
+         eligibility: CampusEligibility? = nil, requires: [String]? = nil, graph: CampusGraph? = nil) {
         self.contentVersion = contentVersion; self.schemaVersion = schemaVersion; self.checked = checked
         self.reviewNote = reviewNote; self.lessons = lessons; self.claims = claims; self.visuals = visuals; self.sources = sources
-        self.eligibility = eligibility; self.requires = requires
+        self.eligibility = eligibility; self.requires = requires; self.graph = graph
     }
 
     /// Features this build understands (content/src/campus/index.js FEATURE_FIRST_BUILD).

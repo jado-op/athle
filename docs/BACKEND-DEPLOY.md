@@ -10,7 +10,7 @@ The repo has server changes that are tested but **not live** until a redeploy:
 | Change | Since | What happens until it's live |
 |---|---|---|
 | Plain copies of sealed backup groups are refused (`routes/state.js`, `SEALED_KEYS`) | Phase 3.0 | Builds up to 279 can still upload Campus progress in plain text |
-| Signed Campus pack, release 2, with `requires` + `minimumAppBuild` | Phase 3.0 / 3.1 | Apps keep the built-in pack (release 1 content in older builds) |
+| Signed Campus pack, release 3 (adds the knowledge graph), with `requires` + `minimumAppBuild` | Phase 3.0 / 3.1 | Apps keep the built-in pack (release 1 content in older builds) |
 | Animations carry a `release` (`content/src/animations-release.json`) | Phase 3.1 | Builds from 280 on refuse the old unnumbered `animations.json` and use the built-in set |
 | Academy: held nutrition briefing and food question removed from the generated content | Phase 3.1 | Ships inside the app, not the server — no effect from a deploy |
 
@@ -21,7 +21,7 @@ The repo has server changes that are tested but **not live** until a redeploy:
 3. Take a fresh database dump: run `backend/deploy/backup.sh` by hand and check the new file exists and isn't empty.
    Backups keep 14 days on the server (30 days on the remote, once configured).
 4. Build the content once outside Docker (`cd content && npm ci && npm run build`) and check:
-   - `content/src/campus/release.json` → expected Campus release (today: **2**); the build must not change it
+   - `content/src/campus/release.json` → expected Campus release (today: **3**); the build must not change it
      (if it does, the committed content is stale — stop and commit first);
    - `content/build/campus/manifest.json` → `release`, `schemaVersion`, `requires` (the features the pack needs) and
      `minimumAppBuild` (today: **280** while `requires` is non-empty, see `FEATURE_FIRST_BUILD` and `docs/RELEASES.md`);

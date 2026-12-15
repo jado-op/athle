@@ -218,7 +218,14 @@ public enum CampusLinks {
     /// Up to two lessons to read next: the hand-picked ones, then lessons sharing a situation tag in another
     /// section. Not-yet-learned first; never the lesson itself.
     public static func next(after id: String, learned: Set<String>) -> [CampusLesson] {
-        var ids = explicit[id] ?? []
+        next(after: id, learned: learned, graph: CampusPackStore.shared.graph)
+    }
+
+    /// The graph's suggestions lead (a base not read yet, then the next step, the idea in practice, connected
+    /// ideas); the hand-picked links and shared tags fill the rest. Only lessons the library can show.
+    public static func next(after id: String, learned: Set<String>, graph: CampusGraph?) -> [CampusLesson] {
+        var ids = (graph?.next(after: id, learned: learned, visible: { LessonPicker.lesson($0) != nil }, limit: 2) ?? []).map(\.lessonID)
+        ids += explicit[id] ?? []
         if let tags = CampusLibrary.tags[id] {
             let home = GrowArea.of(lesson: id)
             let shared = CampusLibrary.tags.filter { $0.key != id && !$0.value.isDisjoint(with: tags) }.map(\.key).sorted()

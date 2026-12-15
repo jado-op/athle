@@ -24,7 +24,7 @@ public enum ContentL10n {
     ]
 
     /// Subtrees left in English: the bibliography (paper titles are cited as published).
-    public static let skippedSubtrees: Set<String> = ["sources"]
+    public static let skippedSubtrees: Set<String> = ["sources", "graph"]
 
     /// Whether the text under `key` is something people read (the extractor asks the same).
     public static func translatable(key: String?, value: String) -> Bool {
