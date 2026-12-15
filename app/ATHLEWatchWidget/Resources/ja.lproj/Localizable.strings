@@ -477,6 +477,7 @@
 "A calm few minutes before bed: slower movement and slower breathing." = "就寝前の穏やかな数分間：ゆっくりした動きとゆっくりした呼吸。";
 "A calming breathing pattern:" = "落ち着かせる呼吸パターン：";
 "A check-in takes about" = "チェックインにかかる時間は約";
+"A coach sees only what you agree to" = "コーチが見られるのは、あなたが許可したものだけ";
 "A college swimmer missed a season after a positive test traced to a contaminated pre-workout powder. She had never meant to cheat — but under the rules she was still responsible." = "ある大学の水泳選手は、汚染されたプレワークアウトの粉末が原因の陽性反応で、1シーズンを棒に振りました。ごまかすつもりはまったくありませんでしたが、ルール上は彼女の責任でした。";
 "A common guideline from sports medicine." = "スポーツ医学でよく使われる目安です。";
 "A competitive game" = "競技の試合";
@@ -563,6 +564,7 @@
 "A made-up example" = "作った例";
 "A max test to see where you are" = "現在地を知るための最大テスト";
 "A mistake, and your reset" = "ミスと、そこからの切り替え";
+"A month and more" = "1か月以降";
 "A new letter from your twin is inside" = "ツインからの新しいレターが届いています";
 "A new phone gets everything back, down to the last set." = "新しいiPhoneでも、最後の1セットまで元どおり。";
 "A new workout, a note or a return-to-play step" = "新しいワークアウト、メモ、復帰ステップ";
@@ -734,6 +736,7 @@
 "About six times as much — the scale bends." = "約6倍 — 尺度が曲がります。";
 "About the same" = "ほぼ同じ";
 "About the same in women and men" = "女性と男性でほぼ同じ";
+"About two weeks" = "約2週間後";
 "Above the neck, below the neck" = "首から上、首から下";
 "Abs and trunk" = "腹筋と体幹";
 "Abs that curl the trunk: the other half of a strong middle." = "体幹を丸める腹筋：強い体幹のもう半分。";
@@ -1279,6 +1282,7 @@
 "Builds %@, which %@ depends on." = "%@を鍛えます。%@はそれに支えられています。";
 "Builds what %@ needs · %@" = "%@が必要とするものを鍛えます · %@";
 "Built around " = "次を中心に作成 ";
+"Built for %@" = "%@のために";
 "Built to make you want it" = "ほしくなるように作られている";
 "Bulgarian split squat" = "ブルガリアンスクワット";
 "Bunker" = "バンカー";
@@ -1784,6 +1788,7 @@
 "Drill day" = "ドリルの日";
 "Drilling" = "ドリル練習";
 "Drills" = "ドリル";
+"Drills from %@ only, never another sport's" = "%@の種目だけ。他の競技の種目は入りません";
 "Drills, sprints and strength all help." = "ドリル、スプリント、筋力トレーニングはどれも役に立ちます。";
 "Drink more to find out" = "確かめるにはもっと飲む";
 "Drink regularly through the day, and have a drink with your meal a few hours before training. Pale-yellow urine is a simple sign you're on track." = "1日を通して定期的に飲み、トレーニングの数時間前の食事と一緒に飲み物もとりましょう。淡い黄色の尿は、順調であることを示すかんたんなサインです。";
@@ -2125,7 +2130,6 @@
 "Finish and save" = "終了して保存";
 "Finish it" = "終わらせる";
 "Finish reordering" = "並べ替えを完了";
-"Finish setup" = "設定を完了";
 "Finish to save it — or add an exercise for more." = "終了して保存、または種目を追加してさらに。";
 "Finish workout" = "ワークアウトを終了";
 "Finished" = "終了";
@@ -2138,6 +2142,7 @@
 "First side." = "最初の側。";
 "First time" = "初めて";
 "First touch" = "ファーストタッチ";
+"First week" = "最初の1週間";
 "First, one lighter warm-up set." = "まず軽めのウォームアップセットを1つ。";
 "First, recover" = "まず回復を";
 "First, two lighter warm-up sets, the second close to your working weight." = "まず軽めのウォームアップセットを2つ。2つ目は作業重量に近づけて。";
@@ -2371,6 +2376,7 @@
 "Good chance" = "見込みあり";
 "Good evening" = "こんばんは";
 "Good morning" = "おはようございます";
+"Good morning. How did you sleep? Your check-in takes 30 seconds." = "おはようございます。よく眠れましたか？チェックインは30秒です。";
 "Good movement looks easy" = "よい動きは楽そうに見える";
 "Good night" = "おやすみなさい";
 "Good positioning is about" = "よいポジショニングとは";
@@ -2421,6 +2427,7 @@
 "Gym days and length" = "ジムの日と長さ";
 "Gym days per week and session length" = "週のジムの日数とセッションの長さ";
 "Gym days picked for you" = "あなたのために選んだジムの日";
+"Gym days placed around practice and games" = "練習や試合に合わせてジムの日を配置";
 "Gym development day" = "ジムのディベロップメントの日";
 "Gym equipment" = "ジムの器具";
 "Gym or strength" = "ジムまたは筋力トレーニング";
@@ -2471,6 +2478,7 @@
 "Head injury" = "頭部のけが";
 "Head — a knock or feeling dizzy" = "頭 — 打った、またはめまいがする";
 "Health & safety" = "健康と安全";
+"Health data stays on your phone" = "健康データはiPhoneの中だけ";
 "Health data stays on your phone and is only used inside the app." = "ヘルスケアのデータはiPhoneに残り、アプリ内でのみ使われます。";
 "Health data stays on your phone and is only used inside the app. Never for ads, never shared, never sold." = "健康データはスマホに残り、アプリ内でのみ使われます。広告には使わず、共有せず、販売しません。";
 "Health insights need an iPhone with the Health app. Everything else in ATHLE works as usual." = "健康インサイトには、ヘルスケアアプリのあるiPhoneが必要です。ATHLEのそれ以外の機能は通常どおり使えます。";
@@ -2694,6 +2702,7 @@
 "How you play" = "あなたのプレー";
 "How you slept, how your legs feel walking up stairs, your mood, your motivation, how warm-ups feel. Patterns over a few days matter more than one bad morning." = "睡眠、階段を上るときの脚の感じ、気分、やる気、ウォームアップの感じ。1日だけの悪い朝より、数日にわたるパターンのほうが大事です。";
 "How you train, compete and think" = "トレーニング、競技、思考のしかた";
+"How you usually feel in the morning" = "朝のいつもの体調";
 "How you're changing" = "あなたの変化";
 "How you're performing" = "あなたのパフォーマンス";
 "How your body moves efficiently — and how small changes add up." = "体が効率よく動く仕組みと、小さな変化の積み重ね。";
@@ -3634,6 +3643,7 @@
 "No added training" = "追加のトレーニングなし";
 "No added training today." = "今日は追加のトレーニングはありません。";
 "No added workout" = "追加のワークアウトなし";
+"No ads. Nothing is ever sold" = "広告なし。データを売ることは一切ありません";
 "No all-out sprinting today" = "今日は全力スプリントなし";
 "No athlete shares health with this team yet." = "このチームで健康データを共有している選手はまだいません。";
 "No athletes yet." = "選手はまだいません。";
@@ -3924,6 +3934,7 @@
 "One plan, no surprises." = "1つの計画で、驚きなし。";
 "One pupil bigger than the other" = "片方の瞳孔がもう片方より大きい";
 "One quick question" = "簡単な質問が1つ";
+"One reminder in the morning?" = "朝のリマインダーを受け取りますか？";
 "One response if the first try goes badly." = "最初の試みがうまくいかなかったときの対応を1つ。";
 "One set is a start; two or three sets of the main exercises give most of the benefit for younger athletes. More isn't automatically better — quality drops when you're tired." = "1セットでもスタートになります。主要種目を2〜3セット行うと、若い選手には効果の大半が得られます。多ければ良いとは限らず、疲れているとクオリティが落ちます。";
 "One short cue for the task — not five instructions." = "課題に対する短いキュー1つ。5つの指示ではなく。";
@@ -4084,6 +4095,7 @@
 "Paste the link to your team's or school's calendar. We only read it — nothing is ever changed or shared." = "チームまたは学校のカレンダーのリンクを貼り付けてください。読み取るだけで、変更や共有はいっさいしません。";
 "Patterns over days beat one bad morning." = "数日にわたるパターンは、1回の悪い朝に勝ります。";
 "Patterns repeat" = "パターンは繰り返す";
+"Patterns: what goes with your best games" = "パターン：ベストな試合に共通すること";
 "Pause" = "一時停止";
 "Pause training" = "トレーニングを一時停止";
 "Pause training — possible head injury" = "トレーニングを一時停止：頭のケガの可能性";
@@ -4934,6 +4946,7 @@
 "Short hard efforts" = "短くきつい全力";
 "Short legs, two days out" = "2日前：脚は短めに";
 "Short lessons" = "短いレッスン";
+"Short lessons in four areas. The first ones are picked from what your twin reads. Three a day are free." = "4分野の短いレッスン。最初のレッスンはツインの読み取りから選ばれます。1日3つまで無料。";
 "Short lessons on focus and pre-performance routines." = "集中とプレー前のルーティンについての短いレッスン。";
 "Short lessons on training, recovery, food and the mental game." = "トレーニング、リカバリー、食事、メンタルの短いレッスン。";
 "Short lessons on training, recovery, nutrition and the mental game, in four areas. The first ones are picked from your own readings, so you learn what matters for you right now." = "トレーニング、リカバリー、栄養、メンタルの短いレッスン（4分野）。最初のレッスンはあなた自身のデータから選ばれ、今のあなたに大切なことを学べます。";
@@ -5425,6 +5438,7 @@
 "Strength, power, speed, conditioning — and how your body adapts." = "筋力、パワー、スピード、コンディショニング、そして体がどう適応するか。";
 "Strength, power, speed, conditioning, mobility and trunk control support every sport. A stronger, more robust athlete learns skills better and gets hurt less." = "筋力、パワー、スピード、コンディショニング、モビリティ、体幹のコントロールは、どの競技も支えます。より強くたくましい選手は、スキルをよく習得し、ケガも少なくなります。";
 "Strength, power, speed, endurance" = "筋力、パワー、スピード、持久力";
+"Strength, speed and conditioning for what %@ asks of you" = "%@で求められる筋力・スピード・持久力";
 "Strength, speed and your sport" = "筋力、スピード、あなたの競技";
 "Strength, speed, endurance, mobility, recovery — and how your body adapts." = "筋力、スピード、持久力、モビリティ、リカバリー、そして体がどう適応するか。";
 "Strength: %@, %@" = "筋力：%@、%@";
@@ -5582,6 +5596,7 @@
 "Tap every day you have team practice. Practice days get a short after-practice workout; gym days go on the others." = "チーム練習がある日をすべてタップします。練習の日には練習後の短いワークアウト、ジムの日はそれ以外の日に入ります。";
 "Tap every place, then how much." = "すべての場所をタップして、次にどのくらいかを選んでください。";
 "Tap every spot. This goes into today's pain check." = "すべての場所をタップしてください。今日の痛みチェックに反映されます。";
+"Tap it and the check-in opens. Change the time any time in Me → Reminders." = "タップするとチェックインが開きます。時間はプロフィール → リマインダーでいつでも変更できます。";
 "Tap the counter (or have a partner count). Stop when your form breaks." = "カウンターをタップします（またはパートナーに数えてもらいます）。フォームが崩れたら止めます。";
 "Tap the days you want to train in the gym." = "ジムでトレーニングしたい日をタップしてください。";
 "Tap the share or export button and choose \"Sync to calendar\" / \"Subscribe\"." = "共有または書き出しボタンをタップして、「カレンダーに同期」/「購読」を選んでください。";
@@ -5771,6 +5786,7 @@
 "The microphone couldn't start." = "マイクを起動できませんでした。";
 "The microphone stopped." = "マイクが停止しました。";
 "The missed shots, the bad days, the injuries, the editing, the lighting, and sometimes the filters or the products being sold. Many 'fitness' posts are advertising." = "外したシュート、悪い日、ケガ、編集、照明、ときにはフィルターや売られている商品。多くの「フィットネス」投稿は広告です。";
+"The more you check in, the more it knows. It only ever compares you with yourself." = "チェックインするほど、ツインは詳しくなります。比べる相手は、いつもあなた自身です。";
 "The morning after a %@ your soreness is %@ of 5; on other mornings %@. If it's sharp or in one spot, get it checked." = "%@の翌朝、筋肉痛は5段階中%@で、ほかの朝は%@でした。鋭い、または1か所なら、チェックを受けてください。";
 "The most common communication error is" = "最も多いコミュニケーションのミスは";
 "The most common mistake in team sports is silence." = "チームスポーツで最も多いミスは、沈黙です。";
@@ -6717,6 +6733,7 @@
 "Won every header in the second half" = "後半のヘディングをすべて制した";
 "Woods & hybrids" = "ウッドとユーティリティ";
 "Work around games" = "試合を避けて組む";
+"Work for your position: %@" = "ポジション別のトレーニング：%@";
 "Worked on (optional)" = "取り組んだこと（任意）";
 "Worked out on your phone, from your own data, compared only with you. It says what goes together, never what causes what. Your twin is yours alone — never shown to coaches, parents or teammates, and backed up encrypted to your own account." = "あなたのiPhone上で、あなた自身のデータから、あなただけと比べて読み取ります。何が一緒に起こるかを示し、何が何の原因かは示しません。ツインはあなただけのもので、コーチ、保護者、チームメイトには決して表示されず、あなた自身のアカウントに暗号化してバックアップされます。";
 "Working for you" = "あなたのために働いている";
@@ -7021,6 +7038,7 @@
 "Your daily morning check-in" = "毎日の朝のチェックイン";
 "Your data" = "あなたのデータ";
 "Your data shows what you do. These questions are about how you think: what drives you, what pressure does to you, how you deal with mistakes. There are no right answers — the honest one is the useful one." = "データは、あなたが何をしているかを示します。これらの質問は、どう考えるかについてのものです：何があなたを動かすか、プレッシャーがあなたに何をするか、ミスにどう向き合うか。正解はありません。正直な答えが、役に立つ答えです。";
+"Your data stays yours" = "あなたのデータはあなたのもの";
 "Your day in one message" = "1日をひとつのメッセージで";
 "Your decisions" = "あなたの判断";
 "Your device: in its own app, turn on Apple Health (usually under Settings → Connected apps or Integrations) and let it write." = "お使いのデバイス：専用アプリでApple Healthをオンにし（通常は「設定」→「接続されたアプリ」または「連携」）、書き込みを許可します。";
@@ -7163,6 +7181,7 @@
 "Your season, a PDF report, recruiting profile" = "あなたのシーズン、PDFレポート、リクルーティングプロフィール";
 "Your skill plans" = "あなたのスキルプラン";
 "Your skin temperature overnight against your own usual. Illness, your cycle, travel and the room all move it." = "夜間の皮膚温を、あなた自身の普段と比べます。病気、周期、移動、部屋の環境で動きます。";
+"Your sleep from Apple Health, if you connect it" = "Apple Healthの睡眠（接続した場合）";
 "Your sleep is irregular." = "睡眠が不規則です。";
 "Your sleep is steady: %@ of your last %@ nights close to your usual." = "睡眠は安定しています：直近%@夜のうち%@夜が普段に近いです。";
 "Your sleep swings from %@ to %@ hours." = "睡眠は%@から%@時間の間で揺れています。";
@@ -7200,6 +7219,7 @@
 "Your training tapers for it; it shows up in Competitions and on Home." = "トレーニングはそれに向けて調整されます。大会とホームに表示されます。";
 "Your training week by week" = "週ごとのあなたのトレーニング";
 "Your twin" = "あなたのツイン";
+"Your twin and your answers: only you see them" = "ツインと回答は、あなただけが見られます";
 "Your twin has a " = "あなたのツインには ";
 "Your twin is learning %@: %@." = "ツインは%@を学習中です：%@。";
 "Your twin is learning you. Check in each morning — in about two weeks it starts showing you patterns." = "ツインはあなたを学んでいます。毎朝チェックインしてください。約2週間後から、パターンが見え始めます。";
@@ -7218,6 +7238,7 @@
 "Your usual is the middle of your last 28 days and needs 14 of them before ATHLE uses it. A signal counts when it holds for two or more nights, and the strongest note needs two signs agreeing — never one number alone." = "あなたの普段とは、直近28日の中央値で、ATHLEが使うには、そのうち14日分が必要です。サインは、2晩以上続いたときにカウントされ、最も強い通知には、2つのサインが一致することが必要です。1つの数字だけでは、決して通知しません。";
 "Your usual resting heart rate" = "あなたの普段の安静時心拍数";
 "Your usual resting heart rate is about %@ beats a minute." = "あなたの普段の安静時心拍数は、1分あたり約%@拍です。";
+"Your usual sleep and heart, then your Recovery score" = "いつもの睡眠と心拍、そしてリカバリースコア";
 "Your usual training week" = "あなたの普段のトレーニング週";
 "Your usual week is about %@. " = "あなたの普段の週は約%@です。 ";
 "Your usual week: about %@ min." = "あなたの普段の週：約%@分。";

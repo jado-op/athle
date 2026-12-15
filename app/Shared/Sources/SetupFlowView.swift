@@ -12,7 +12,7 @@ public struct SetupFlowView: View {
     @Environment(\.modelContext) private var modelContext
 
     private enum Step: Int, CaseIterable {
-        case sport, position, season, seasonPlan, equipment, planInputs, device, connect, finishing, tour
+        case sport, position, sportFit, season, seasonPlan, equipment, planInputs, twinLearns, device, connect, campus, reminder, privacy, finishing, tour
     }
 
     @State private var step: Step = .sport
@@ -29,6 +29,8 @@ public struct SetupFlowView: View {
     /// 0…1 while the first plan is built (the count on the last page).
     @State private var built = 0.0
     @State private var started = false
+    /// The morning reminder's time, minutes after midnight (the app's default, 7:15).
+    @State private var reminderMinutes = ReminderScheduler.settings.checkInHour * 60 + ReminderScheduler.settings.checkInMinute
 
     public init(athlete: Athlete) {
         self.athlete = athlete
@@ -55,16 +57,26 @@ public struct SetupFlowView: View {
                 QuestionStep(
                     progress: progress, question: sport?.positions.isEmpty == false ? "What position do you play?" : "How do you play?",
                     hint: sport?.positions.isEmpty == false ? "Each position needs different things — a goalkeeper trains differently from a midfielder." : "Your plan uses the drills for the way you play.",
-                    onBack: { go(.sport) }, tone: .game, onContinue: { go(.season) }
+                    onBack: { go(.sport) }, tone: .game, onContinue: { go(.sportFit) }
                 ) {
                     if let sport {
                         PositionChooser(sport: sport, selection: $positionSlug, format: $formatSlug)
                     }
                 }
+            case .sportFit:
+                QuestionStep(
+                    progress: progress, question: tr("Built for \(sport?.name ?? "your sport")"),
+                    onBack: { go(sport?.hasRoleChoice == true ? .position : .sport) }, tone: .game, onContinue: { go(.season) }
+                ) {
+                    if let sport {
+                        SportFitGraphic(sportSlug: sport.slug, sportName: sport.name,
+                                        positionName: sport.positions.first { $0.slug == positionSlug }?.name)
+                    }
+                }
             case .season:
                 QuestionStep(
                     progress: progress, question: "When's your season?", hint: tr("We filled in the usual dates for \(sport?.name ?? "your sport"). Adjust them to your team's."),
-                    onBack: { go(sport?.hasRoleChoice == true ? .position : .sport) }, tone: .game, onContinue: { go(.seasonPlan) }
+                    onBack: { go(.sportFit) }, tone: .game, onContinue: { go(.seasonPlan) }
                 ) {
                     SeasonEditor(start: $seasonStart, end: $seasonEnd)
                 }
@@ -94,18 +106,26 @@ public struct SetupFlowView: View {
                 QuestionStep(
                     progress: progress, question: "Every day is decided fresh",
                     hint: "Each morning ATHLE reads these and picks today's workout. When one changes, the plan follows.",
-                    onBack: { go(.equipment) }, tone: .body, onContinue: { go(.device) }
+                    onBack: { go(.equipment) }, tone: .body, onContinue: { go(.twinLearns) }
                 ) {
                     PlanInputsGraphic()
                         .padding(.vertical, Space.m)
+                }
+            case .twinLearns:
+                QuestionStep(
+                    progress: progress, question: "Your twin learns you",
+                    hint: "The more you check in, the more it knows. It only ever compares you with yourself.",
+                    onBack: { go(.planInputs) }, tone: .mind, onContinue: { go(.device) }
+                ) {
+                    TwinTimelineGraphic()
                 }
             case .device:
                 QuestionStep(
                     progress: progress, question: "Do you track sleep or training with a device?",
                     hint: "A watch, band or ring. It lets ATHLE read your sleep, heart and workouts instead of asking.",
-                    buttonTitle: tracksWithDevice == true ? "Continue" : "Finish setup",
+                    buttonTitle: "Continue",
                     buttonEnabled: tracksWithDevice == false || (tracksWithDevice == true && !devices.isEmpty),
-                    onBack: { go(.planInputs) }, tone: .body, onContinue: chooseDevices
+                    onBack: { go(.twinLearns) }, tone: .body, onContinue: chooseDevices
                 ) {
                     VStack(alignment: .leading, spacing: Space.xl) {
                         HealthFlowGraphic()
@@ -117,9 +137,43 @@ public struct SetupFlowView: View {
                 QuestionStep(
                     progress: progress, question: devices.count > 1 ? "Connect your devices" : "Connect your device",
                     hint: "Once now, and new data comes in by itself.",
-                    buttonTitle: "Finish setup", onBack: { go(.device) }, tone: .body, onContinue: finish
+                    onBack: { go(.device) }, tone: .body, onContinue: { go(.campus) }
                 ) {
                     TrackingDeviceConnect(devices: devices)
+                }
+            case .campus:
+                QuestionStep(
+                    progress: progress, question: "Learn why it works",
+                    hint: "Short lessons in four areas. The first ones are picked from what your twin reads. Three a day are free.",
+                    onBack: { go(tracksWithDevice == true && !devices.isEmpty ? .connect : .device) }, tone: .mind,
+                    onContinue: { go(.reminder) }
+                ) {
+                    CampusAreasGraphic()
+                }
+            case .reminder:
+                QuestionStep(
+                    progress: progress, question: "One reminder in the morning?",
+                    hint: "Tap it and the check-in opens. Change the time any time in Me → Reminders.",
+                    buttonTitle: "Remind me", onBack: { go(.campus) }, tone: .body,
+                    secondaryTitle: "Not now", onSecondary: { answerReminder(false) },
+                    onContinue: { answerReminder(true) }
+                ) {
+                    VStack(spacing: Space.l) {
+                        ReminderPreview(time: Bedtime.label(reminderMinutes))
+                        #if os(iOS)
+                        DatePicker("Time", selection: reminderTime, displayedComponents: .hourAndMinute)
+                            .datePickerStyle(.compact)
+                            .foregroundStyle(AppTheme.ink)
+                            .cardStyle(padding: Layout.tile)
+                        #endif
+                    }
+                }
+            case .privacy:
+                QuestionStep(
+                    progress: progress, question: "Your data stays yours",
+                    buttonTitle: "Build my plan", onBack: { go(.reminder) }, tone: .calm, onContinue: finish
+                ) {
+                    PrivacyGraphic()
                 }
             case .finishing:
                 finishingView
@@ -188,7 +242,34 @@ public struct SetupFlowView: View {
 
     private func chooseDevices() {
         TrackingDevice.saved = tracksWithDevice == true ? devices : []
-        if tracksWithDevice == true, !devices.isEmpty { go(.connect) } else { finish() }
+        if tracksWithDevice == true, !devices.isEmpty { go(.connect) } else { go(.campus) }
+    }
+
+    /// The morning reminder (owner, 2026-12-15): asked once here, so Home doesn't ask again.
+    private func answerReminder(_ wanted: Bool) {
+        UserDefaults.standard.set(true, forKey: ReminderOfferCard.answeredKey)
+        go(.privacy)
+        guard wanted else { return }
+        let minutes = reminderMinutes
+        Task {
+            guard await ReminderScheduler.requestAuthorization() else { return }
+            var settings = ReminderScheduler.settings
+            settings.checkInEnabled = true
+            settings.checkInHour = minutes / 60
+            settings.checkInMinute = minutes % 60
+            ReminderScheduler.settings = settings
+            NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+        }
+    }
+
+    private var reminderTime: Binding<Date> {
+        Binding(
+            get: { Calendar.current.date(bySettingHour: reminderMinutes / 60, minute: reminderMinutes % 60, second: 0, of: .now) ?? .now },
+            set: { date in
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                reminderMinutes = (parts.hour ?? 7) * 60 + (parts.minute ?? 15)
+            }
+        )
     }
 
     private func chooseSport() {

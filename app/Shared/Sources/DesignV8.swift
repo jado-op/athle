@@ -421,11 +421,17 @@ public struct QuestionStep<Content: View>: View {
     let onClose: (() -> Void)?
     let onContinue: () -> Void
     let tone: AuraTone?
+    /// An optional quiet second answer under the button ("Not now").
+    let secondaryTitle: String?
+    let onSecondary: (() -> Void)?
     let content: Content
 
     public init(progress: Double? = nil, question: String, hint: String? = nil, buttonTitle: String = "Continue",
                 buttonEnabled: Bool = true, onBack: (() -> Void)? = nil, onClose: (() -> Void)? = nil, tone: AuraTone? = nil,
+                secondaryTitle: String? = nil, onSecondary: (() -> Void)? = nil,
                 onContinue: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+        self.secondaryTitle = secondaryTitle
+        self.onSecondary = onSecondary
         self.progress = progress
         self.question = question
         self.hint = hint
@@ -452,11 +458,17 @@ public struct QuestionStep<Content: View>: View {
                 .padding(.top, Layout.titleTop)
                 .padding(.bottom, Space.xl)
             }
-            Button(buttonTitle, action: onContinue)
-                .buttonStyle(.primary)
-                .disabled(!buttonEnabled)
-                .padding(.horizontal, Layout.page)
-                .padding(.bottom, Layout.actionBottom)
+            VStack(spacing: Space.xs) {
+                Button(buttonTitle, action: onContinue)
+                    .buttonStyle(.primary)
+                    .disabled(!buttonEnabled)
+                if let secondaryTitle, let onSecondary {
+                    Button(secondaryTitle, action: onSecondary)
+                        .buttonStyle(.quiet)
+                }
+            }
+            .padding(.horizontal, Layout.page)
+            .padding(.bottom, Layout.actionBottom)
         }
         .appScreen()
     }

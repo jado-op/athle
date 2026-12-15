@@ -477,6 +477,7 @@
 "A calm few minutes before bed: slower movement and slower breathing." = "Pochi minuti di calma prima di dormire: movimenti più lenti e respiro più lento.";
 "A calming breathing pattern:" = "Uno schema di respirazione calmante:";
 "A check-in takes about" = "Un check-in richiede circa";
+"A coach sees only what you agree to" = "Un coach vede solo ciò che permetti tu";
 "A college swimmer missed a season after a positive test traced to a contaminated pre-workout powder. She had never meant to cheat — but under the rules she was still responsible." = "Una nuotatrice universitaria ha saltato una stagione dopo un test positivo dovuto a una polvere pre-workout contaminata. Non aveva mai voluto barare, ma secondo le regole era comunque responsabile.";
 "A common guideline from sports medicine." = "Una linea guida comune della medicina dello sport.";
 "A competitive game" = "Una partita competitiva";
@@ -563,6 +564,7 @@
 "A made-up example" = "Un esempio inventato";
 "A max test to see where you are" = "Un test al massimo per vedere a che punto sei";
 "A mistake, and your reset" = "Un errore e il tuo reset";
+"A month and more" = "Da un mese in poi";
 "A new letter from your twin is inside" = "Dentro c’è una nuova lettera dal tuo Twin";
 "A new phone gets everything back, down to the last set." = "Un telefono nuovo riceve tutto, fino all'ultima serie.";
 "A new workout, a note or a return-to-play step" = "Un nuovo workout, una nota o un passo del ritorno al gioco";
@@ -734,6 +736,7 @@
 "About six times as much — the scale bends." = "Circa sei volte tanto: la scala si piega.";
 "About the same" = "Più o meno lo stesso";
 "About the same in women and men" = "Più o meno lo stesso in donne e uomini";
+"About two weeks" = "Circa due settimane";
 "Above the neck, below the neck" = "Sopra il collo, sotto il collo";
 "Abs and trunk" = "Addominali e tronco";
 "Abs that curl the trunk: the other half of a strong middle." = "Addominali che flettono il tronco: l’altra metà di un centro forte.";
@@ -1279,6 +1282,7 @@
 "Builds %@, which %@ depends on." = "Costruisce %@, da cui dipende %@.";
 "Builds what %@ needs · %@" = "Costruisce ciò di cui %@ ha bisogno · %@";
 "Built around " = "Costruito attorno a ";
+"Built for %@" = "Fatto per %@";
 "Built to make you want it" = "Fatto per farti desiderare di più";
 "Bulgarian split squat" = "Squat bulgaro";
 "Bunker" = "Bunker";
@@ -1784,6 +1788,7 @@
 "Drill day" = "Giorno di drill";
 "Drilling" = "Drill";
 "Drills" = "Drill";
+"Drills from %@ only, never another sport's" = "Esercizi solo di %@, mai di un altro sport";
 "Drills, sprints and strength all help." = "Drill, sprint e forza aiutano tutti.";
 "Drink more to find out" = "Bevi di più per scoprirlo";
 "Drink regularly through the day, and have a drink with your meal a few hours before training. Pale-yellow urine is a simple sign you're on track." = "Bevi con regolarità durante la giornata e prendi una bevanda con il pasto qualche ora prima dell’allenamento. L’urina giallo chiaro è un segno semplice che sei sulla buona strada.";
@@ -2125,7 +2130,6 @@
 "Finish and save" = "Termina e salva";
 "Finish it" = "Finiscilo";
 "Finish reordering" = "Termina il riordino";
-"Finish setup" = "Completa la configurazione";
 "Finish to save it — or add an exercise for more." = "Termina per salvarlo, o aggiungi un esercizio per averne di più.";
 "Finish workout" = "Termina workout";
 "Finished" = "Terminato";
@@ -2138,6 +2142,7 @@
 "First side." = "Primo lato.";
 "First time" = "Prima volta";
 "First touch" = "Primo controllo";
+"First week" = "Prima settimana";
 "First, one lighter warm-up set." = "Prima, una serie di riscaldamento più leggera.";
 "First, recover" = "Prima, recupera";
 "First, two lighter warm-up sets, the second close to your working weight." = "Prima, due serie di riscaldamento più leggere, la seconda vicina al tuo peso di lavoro.";
@@ -2371,6 +2376,7 @@
 "Good chance" = "Buone probabilità";
 "Good evening" = "Buonasera";
 "Good morning" = "Buongiorno";
+"Good morning. How did you sleep? Your check-in takes 30 seconds." = "Buongiorno. Come hai dormito? Il check-in richiede 30 secondi.";
 "Good movement looks easy" = "Un buon movimento sembra facile";
 "Good night" = "Buonanotte";
 "Good positioning is about" = "Un buon posizionamento riguarda";
@@ -2421,6 +2427,7 @@
 "Gym days and length" = "Giorni di palestra e durata";
 "Gym days per week and session length" = "Giorni di palestra a settimana e durata della sessione";
 "Gym days picked for you" = "Giorni di palestra scelti per te";
+"Gym days placed around practice and games" = "Giorni in palestra sistemati intorno ad allenamenti e partite";
 "Gym development day" = "Giorno di sviluppo in palestra";
 "Gym equipment" = "Attrezzatura da palestra";
 "Gym or strength" = "Palestra o forza";
@@ -2471,6 +2478,7 @@
 "Head injury" = "Trauma cranico";
 "Head — a knock or feeling dizzy" = "Testa: un colpo o un senso di vertigine";
 "Health & safety" = "Salute e sicurezza";
+"Health data stays on your phone" = "I dati sulla salute restano sul telefono";
 "Health data stays on your phone and is only used inside the app." = "I dati sanitari restano sul telefono e vengono usati solo nell’app.";
 "Health data stays on your phone and is only used inside the app. Never for ads, never shared, never sold." = "I dati sulla salute restano sul tuo telefono e sono usati solo dentro l’app. Mai per pubblicità, mai condivisi, mai venduti.";
 "Health insights need an iPhone with the Health app. Everything else in ATHLE works as usual." = "Le informazioni sulla salute richiedono un iPhone con l’app Salute. Tutto il resto in ATHLE funziona come al solito.";
@@ -2694,6 +2702,7 @@
 "How you play" = "Come giochi";
 "How you slept, how your legs feel walking up stairs, your mood, your motivation, how warm-ups feel. Patterns over a few days matter more than one bad morning." = "Come hai dormito, come sono le gambe salendo le scale, l’umore, la motivazione, come sono i riscaldamenti. Contano di più gli schemi nell’arco di qualche giorno che una brutta mattina.";
 "How you train, compete and think" = "Come ti alleni, gareggi e pensi";
+"How you usually feel in the morning" = "Come ti senti di solito al mattino";
 "How you're changing" = "Come stai cambiando";
 "How you're performing" = "Come stai rendendo";
 "How your body moves efficiently — and how small changes add up." = "Come si muove il tuo corpo in modo efficiente e come i piccoli cambiamenti si sommano.";
@@ -3634,6 +3643,7 @@
 "No added training" = "Nessun allenamento aggiunto";
 "No added training today." = "Nessun allenamento aggiunto oggi.";
 "No added workout" = "Nessun workout aggiunto";
+"No ads. Nothing is ever sold" = "Niente pubblicità. Non si vende mai nulla";
 "No all-out sprinting today" = "Niente sprint al massimo oggi";
 "No athlete shares health with this team yet." = "Nessun atleta condivide ancora i dati di salute con questa squadra.";
 "No athletes yet." = "Ancora nessun atleta.";
@@ -3924,6 +3934,7 @@
 "One plan, no surprises." = "Un solo piano, nessuna sorpresa.";
 "One pupil bigger than the other" = "Una pupilla più grande dell'altra";
 "One quick question" = "Una domanda veloce";
+"One reminder in the morning?" = "Un promemoria al mattino?";
 "One response if the first try goes badly." = "Una risposta se il primo tentativo va male.";
 "One set is a start; two or three sets of the main exercises give most of the benefit for younger athletes. More isn't automatically better — quality drops when you're tired." = "Una serie è un inizio; due o tre serie degli esercizi principali danno la maggior parte del beneficio agli atleti più giovani. Di più non è automaticamente meglio: la qualità cala quando sei stanco.";
 "One short cue for the task — not five instructions." = "Un breve suggerimento per il compito, non cinque istruzioni.";
@@ -4084,6 +4095,7 @@
 "Paste the link to your team's or school's calendar. We only read it — nothing is ever changed or shared." = "Incolla il link al calendario della tua squadra o scuola. Lo leggiamo soltanto: non viene mai modificato né condiviso nulla.";
 "Patterns over days beat one bad morning." = "Gli andamenti su più giorni contano più di una brutta mattina.";
 "Patterns repeat" = "Gli schemi si ripetono";
+"Patterns: what goes with your best games" = "Schemi: cosa accompagna le tue partite migliori";
 "Pause" = "Pausa";
 "Pause training" = "Metti in pausa l'allenamento";
 "Pause training — possible head injury" = "Metti in pausa l'allenamento: possibile trauma cranico";
@@ -4934,6 +4946,7 @@
 "Short hard efforts" = "Brevi sforzi intensi";
 "Short legs, two days out" = "Gambe brevi, a due giorni";
 "Short lessons" = "Lezioni brevi";
+"Short lessons in four areas. The first ones are picked from what your twin reads. Three a day are free." = "Lezioni brevi in quattro aree. Le prime sono scelte in base a ciò che legge il tuo gemello. Tre al giorno sono gratis.";
 "Short lessons on focus and pre-performance routines." = "Brevi lezioni su concentrazione e routine pre-prestazione.";
 "Short lessons on training, recovery, food and the mental game." = "Lezioni brevi su allenamento, recupero, alimentazione e mentalità.";
 "Short lessons on training, recovery, nutrition and the mental game, in four areas. The first ones are picked from your own readings, so you learn what matters for you right now." = "Lezioni brevi su allenamento, recupero, alimentazione e mentalità, in quattro aree. Le prime sono scelte in base ai tuoi dati, così impari ciò che conta per te adesso.";
@@ -5425,6 +5438,7 @@
 "Strength, power, speed, conditioning — and how your body adapts." = "Forza, potenza, velocità, condizionamento e come si adatta il tuo corpo.";
 "Strength, power, speed, conditioning, mobility and trunk control support every sport. A stronger, more robust athlete learns skills better and gets hurt less." = "Forza, potenza, velocità, condizionamento, mobilità e controllo del tronco sostengono ogni sport. Un atleta più forte e robusto impara meglio le abilità e si fa meno male.";
 "Strength, power, speed, endurance" = "Forza, potenza, velocità, resistenza";
+"Strength, speed and conditioning for what %@ asks of you" = "Forza, velocità e resistenza per ciò che %@ ti chiede";
 "Strength, speed and your sport" = "Forza, velocità e il tuo sport";
 "Strength, speed, endurance, mobility, recovery — and how your body adapts." = "Forza, velocità, resistenza, mobilità, recupero e come si adatta il tuo corpo.";
 "Strength: %@, %@" = "Forza: %@, %@";
@@ -5582,6 +5596,7 @@
 "Tap every day you have team practice. Practice days get a short after-practice workout; gym days go on the others." = "Tocca ogni giorno in cui hai allenamento di squadra. I giorni di allenamento di squadra hanno un breve workout dopo l'allenamento; i giorni di palestra vanno sugli altri.";
 "Tap every place, then how much." = "Tocca ogni punto, poi quanto.";
 "Tap every spot. This goes into today's pain check." = "Tocca ogni punto. Va nel controllo del dolore di oggi.";
+"Tap it and the check-in opens. Change the time any time in Me → Reminders." = "Toccalo e si apre il check-in. Cambia l'orario quando vuoi in Profilo → Promemoria.";
 "Tap the counter (or have a partner count). Stop when your form breaks." = "Tocca il contatore (o fatti contare da un compagno). Fermati quando la tecnica cede.";
 "Tap the days you want to train in the gym." = "Tocca i giorni in cui vuoi allenarti in palestra.";
 "Tap the share or export button and choose \"Sync to calendar\" / \"Subscribe\"." = "Tocca il pulsante di condivisione o esportazione e scegli \"Sincronizza con il calendario\" / \"Iscriviti\".";
@@ -5771,6 +5786,7 @@
 "The microphone couldn't start." = "Non è stato possibile avviare il microfono.";
 "The microphone stopped." = "Il microfono si è fermato.";
 "The missed shots, the bad days, the injuries, the editing, the lighting, and sometimes the filters or the products being sold. Many 'fitness' posts are advertising." = "I tiri sbagliati, le brutte giornate, gli infortuni, il montaggio, l'illuminazione e a volte i filtri o i prodotti in vendita. Molti post di \"fitness\" sono pubblicità.";
+"The more you check in, the more it knows. It only ever compares you with yourself." = "Più fai il check-in, più sa. Ti confronta solo con te stesso.";
 "The morning after a %@ your soreness is %@ of 5; on other mornings %@. If it's sharp or in one spot, get it checked." = "La mattina dopo una %@ il tuo indolenzimento è %@ su 5; le altre mattine %@. Se è acuto o in un punto solo, fatti controllare.";
 "The most common communication error is" = "L'errore di comunicazione più comune è";
 "The most common mistake in team sports is silence." = "L'errore più comune negli sport di squadra è il silenzio.";
@@ -6717,6 +6733,7 @@
 "Won every header in the second half" = "Vinto ogni colpo di testa nel secondo tempo";
 "Woods & hybrids" = "Legni e ibridi";
 "Work around games" = "Lavora attorno alle partite";
+"Work for your position: %@" = "Lavoro per il tuo ruolo: %@";
 "Worked on (optional)" = "Su cosa hai lavorato (facoltativo)";
 "Worked out on your phone, from your own data, compared only with you. It says what goes together, never what causes what. Your twin is yours alone — never shown to coaches, parents or teammates, and backed up encrypted to your own account." = "Elaborato sul tuo telefono, dai tuoi stessi dati, confrontato solo con te. Dice cosa va insieme, mai cosa causa cosa. Il tuo twin è solo tuo: non viene mai mostrato a allenatori, genitori o compagni, e ne viene fatto il backup cifrato sul tuo account.";
 "Working for you" = "Cosa funziona per te";
@@ -7021,6 +7038,7 @@
 "Your daily morning check-in" = "Il tuo check-in mattutino quotidiano";
 "Your data" = "I tuoi dati";
 "Your data shows what you do. These questions are about how you think: what drives you, what pressure does to you, how you deal with mistakes. There are no right answers — the honest one is the useful one." = "I tuoi dati mostrano cosa fai. Queste domande riguardano come pensi: cosa ti spinge, cosa ti fa la pressione, come gestisci gli errori. Non ci sono risposte giuste: quella onesta è quella utile.";
+"Your data stays yours" = "I tuoi dati restano tuoi";
 "Your day in one message" = "La tua giornata in un messaggio";
 "Your decisions" = "Le tue decisioni";
 "Your device: in its own app, turn on Apple Health (usually under Settings → Connected apps or Integrations) and let it write." = "Il tuo dispositivo: nella sua app attiva Apple Health (di solito in Impostazioni → App collegate o Integrazioni) e consenti la scrittura.";
@@ -7163,6 +7181,7 @@
 "Your season, a PDF report, recruiting profile" = "La tua stagione, un report PDF, il profilo per il reclutamento";
 "Your skill plans" = "I tuoi piani abilità";
 "Your skin temperature overnight against your own usual. Illness, your cycle, travel and the room all move it." = "La temperatura della tua pelle di notte rispetto al tuo solito. La influenzano malattia, ciclo, viaggi e la stanza.";
+"Your sleep from Apple Health, if you connect it" = "Il tuo sonno da Apple Health, se lo colleghi";
 "Your sleep is irregular." = "Il tuo sonno è irregolare.";
 "Your sleep is steady: %@ of your last %@ nights close to your usual." = "Il tuo sonno è stabile: %@ delle tue ultime %@ notti vicine al tuo solito.";
 "Your sleep swings from %@ to %@ hours." = "Il tuo sonno oscilla da %@ a %@ ore.";
@@ -7200,6 +7219,7 @@
 "Your training tapers for it; it shows up in Competitions and on Home." = "Il tuo allenamento si alleggerisce per questo; compare in Competizioni e in Home.";
 "Your training week by week" = "Il tuo allenamento settimana per settimana";
 "Your twin" = "Il tuo twin";
+"Your twin and your answers: only you see them" = "Il tuo gemello e le tue risposte: li vedi solo tu";
 "Your twin has a " = "Il tuo twin ha un ";
 "Your twin is learning %@: %@." = "Il tuo twin sta imparando %@: %@.";
 "Your twin is learning you. Check in each morning — in about two weeks it starts showing you patterns." = "Il tuo twin ti sta imparando. Fai il check-in ogni mattina: in circa due settimane inizia a mostrarti schemi.";
@@ -7218,6 +7238,7 @@
 "Your usual is the middle of your last 28 days and needs 14 of them before ATHLE uses it. A signal counts when it holds for two or more nights, and the strongest note needs two signs agreeing — never one number alone." = "Il tuo solito è il centro degli ultimi 28 giorni e ne servono 14 prima che ATHLE lo usi. Un segnale conta quando regge per due o più notti, e la nota più forte richiede due segnali concordi: mai un numero da solo.";
 "Your usual resting heart rate" = "La tua frequenza cardiaca abituale a riposo";
 "Your usual resting heart rate is about %@ beats a minute." = "La tua frequenza cardiaca abituale a riposo è circa %@ battiti al minuto.";
+"Your usual sleep and heart, then your Recovery score" = "Il tuo sonno e battito abituali, poi il tuo punteggio di recupero";
 "Your usual training week" = "La tua settimana di allenamento abituale";
 "Your usual week is about %@. " = "La tua settimana abituale è circa %@. ";
 "Your usual week: about %@ min." = "La tua settimana abituale: circa %@ min.";

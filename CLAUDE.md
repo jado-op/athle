@@ -799,7 +799,8 @@ Reading files, CI logs or the GitHub API needs no lock.
 - **Onboarding** (owner, 2026-12-15: "like Hinge… Cal AI… do it better"): welcome page first (`OnboardingWelcome`: logo + name,
   three swiped looks at the real app, "Get started" / "I already have an account" → straight to sign-in, no guest way) → birthday →
   account page (`signInStep`: why an account, then Apple · Google · without an account in their own bar, terms in one line) → setup (with three picture pages, `OnboardingInsights.swift`: the athlete's own season as phases vs "same plan all year",
-  what decides each day, watch → Apple Health → ATHLE; how the plan works, never an outcome or population claim) →
+  what decides each day, watch → Apple Health → ATHLE; later also "Built for <sport>", the twin's learning timeline, Campus's four
+  areas, the morning reminder (time + "Not now", Home won't ask again) and "Your data stays yours"; how the plan works, never an outcome or population claim) →
   a Cal-AI-style "Building your plan" count to 100 % with ticked steps (holds at 90 % for the sport's library). Then the tutorial
   (`AppTourView`, Me → Help replays it): Home, check-in, Workout, Twin, Campus, Me + safety — what each does and how; "Open my plan" or
   Skip saves the setup. The app always shows

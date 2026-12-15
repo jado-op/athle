@@ -246,3 +246,203 @@ struct HealthFlowGraphic: View {
             .shadow(color: AppTheme.ink.opacity(0.08), radius: 10, y: 4)
     }
 }
+
+/// One line with a check puck, for the picture pages' short lists.
+struct OnboardingCheckLine: View {
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Space.s) {
+            CheckPuck(on: true, size: 20)
+                .padding(.top, 1)
+            Text(text)
+                .font(.body)
+                .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+/// "Built for your sport": the sport's own symbol, big, with what that means for the plan.
+struct SportFitGraphic: View {
+    let sportSlug: String
+    let sportName: String
+    let positionName: String?
+
+    var body: some View {
+        VStack(spacing: Space.xl) {
+            ZStack {
+                Circle()
+                    .fill(AppTheme.spark.opacity(0.35))
+                    .frame(width: 170, height: 170)
+                    .blur(radius: 30)
+                Image(systemName: SportIcon.name(for: sportSlug))
+                    .font(.system(size: 64, weight: .light))
+                    .foregroundStyle(AppTheme.ink)
+                    .frame(width: 132, height: 132)
+                    .background(AppTheme.tile, in: Circle())
+                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                    .shadow(color: AppTheme.ink.opacity(0.08), radius: 16, y: 8)
+            }
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.m) {
+                OnboardingCheckLine(text: tr("Drills from \(sportName) only, never another sport's"))
+                if let positionName {
+                    OnboardingCheckLine(text: tr("Work for your position: \(positionName)"))
+                }
+                OnboardingCheckLine(text: "Gym days placed around practice and games")
+                OnboardingCheckLine(text: tr("Strength, speed and conditioning for what \(sportName) asks of you"))
+            }
+        }
+    }
+}
+
+/// "Your twin learns you": the halftone body and when the twin knows what — honest about the days it needs.
+struct TwinTimelineGraphic: View {
+    private let steps: [(when: String, what: String)] = [
+        ("Today", "Your sleep from Apple Health, if you connect it"),
+        ("First week", "How you usually feel in the morning"),
+        ("About two weeks", "Your usual sleep and heart, then your Recovery score"),
+        ("A month and more", "Patterns: what goes with your best games"),
+    ]
+
+    var body: some View {
+        HStack(alignment: .center, spacing: Space.m) {
+            TrainingBodyView(brightness: [:], showsLabels: false, facing: .front, heat: [:])
+                .frame(width: 104, height: 250)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                    HStack(alignment: .top, spacing: Space.s) {
+                        VStack(spacing: 0) {
+                            Circle()
+                                .fill(index == 0 ? AppTheme.spark : AppTheme.tile)
+                                .overlay { Circle().strokeBorder(AppTheme.ink.opacity(index == 0 ? 0.9 : 0.35), lineWidth: 1.5) }
+                                .frame(width: 12, height: 12)
+                                .padding(.top, 3)
+                            if index < steps.count - 1 {
+                                Rectangle()
+                                    .fill(AppTheme.ink.opacity(0.18))
+                                    .frame(width: 1.5)
+                                    .frame(maxHeight: .infinity)
+                            }
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(step.when)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(AppTheme.ink)
+                            Text(step.what)
+                                .font(.footnote)
+                                .foregroundStyle(AppTheme.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.bottom, Space.m)
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Campus's four areas as small aura tiles.
+struct CampusAreasGraphic: View {
+    private func tone(_ area: GrowArea) -> AuraTone {
+        switch area {
+        case .nutrition: .training
+        case .recovery: .body
+        case .mental: .mind
+        case .training: .game
+        }
+    }
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s), GridItem(.flexible(), spacing: Space.s)], spacing: Space.s) {
+            ForEach(GrowArea.allCases, id: \.self) { area in
+                AuraCard(tone(area), focus: .topTrailing, radius: 120, padding: Layout.tile) {
+                    VStack(alignment: .leading, spacing: Space.xs) {
+                        Image(systemName: area.symbol)
+                            .font(.system(size: 22, weight: .light))
+                            .foregroundStyle(AppTheme.ink)
+                        Spacer(minLength: Space.s)
+                        Text(area.title)
+                            .font(.headline)
+                            .foregroundStyle(AppTheme.ink)
+                        Text(area.line)
+                            .font(.caption)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 116, alignment: .leading)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The morning reminder as it will look on the Lock Screen.
+struct ReminderPreview: View {
+    let time: String
+
+    var body: some View {
+        VStack(spacing: Space.m) {
+            Text(verbatim: time)
+                .font(.system(size: 64, weight: .thin))
+                .monospacedDigit()
+                .foregroundStyle(AppTheme.ink)
+            HStack(alignment: .top, spacing: Space.s) {
+                Image(AppLogo.assetName)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 38, height: 38)
+                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack {
+                        Text(verbatim: "ATHLE")
+                            .font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Text("now")
+                            .font(.caption)
+                            .foregroundStyle(AppTheme.secondaryText)
+                    }
+                    Text("Good morning. How did you sleep? Your check-in takes 30 seconds.")
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(AppTheme.ink)
+            }
+            .padding(Space.m)
+            .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+            .shadow(color: AppTheme.ink.opacity(0.08), radius: 14, y: 6)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// "Your data stays yours": a shield and the three promises the app keeps.
+struct PrivacyGraphic: View {
+    var body: some View {
+        VStack(spacing: Space.xl) {
+            Image(systemName: "lock.shield")
+                .font(.system(size: 58, weight: .light))
+                .foregroundStyle(AppTheme.ink)
+                .frame(width: 128, height: 128)
+                .background(AppTheme.tile, in: Circle())
+                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                .shadow(color: AppTheme.ink.opacity(0.08), radius: 16, y: 8)
+                .frame(maxWidth: .infinity)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.m) {
+                OnboardingCheckLine(text: "Health data stays on your phone")
+                OnboardingCheckLine(text: "Your twin and your answers: only you see them")
+                OnboardingCheckLine(text: "A coach sees only what you agree to")
+                OnboardingCheckLine(text: "No ads. Nothing is ever sold")
+            }
+        }
+    }
+}
