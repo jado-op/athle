@@ -5,5 +5,5 @@ together", before you start. Use `tools/work-lock.sh`; do not edit this by hand.
 
 - status: in-use
 - by: claude-ed462cc8
-- since: 2026-12-15T19:33:33Z
+- since: 2026-12-15T20:30:30Z
 - task: Übungsfigur Teil C
