@@ -45,7 +45,7 @@ Oldest app build that takes the pack: <n>; builds below keep their built-in pack
    ```
    - `git status` must print nothing: a build that changes `content/src/campus/release.json` or
      `content/src/animations-release.json` means the committed content is stale — stop.
-   - `content/build/campus/manifest.json`: `release` (today **4**), `schemaVersion`, `requires`, `minimumAppBuild`
+   - `content/build/campus/manifest.json`: `release` (the number in `content/src/campus/release.json`, which the content build raises — read it there, don't copy it here), `schemaVersion`, `requires`, `minimumAppBuild`
      (today **280** while `requires` is non-empty; see `docs/RELEASES.md`).
    - `content/src/animations-release.json`: today **2**.
    - `node --test test/*.test.js` passes in `content/` and in `backend/`.
