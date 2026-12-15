@@ -18,13 +18,21 @@ public enum LocalWipe {
     public static let willWipe = Notification.Name("LocalWipe.willWipe")
     /// Posted after a wipe so views holding onboarding state can reset.
     public static let didWipe = Notification.Name("LocalWipe.didWipe")
+    /// True from the first notice to the last: the root view reads it when it is rebuilt mid-wipe, so a fresh view
+    /// never shows signed-in screens over rows that are being deleted (its own @State starts over).
+    public private(set) static var isWiping = false
+    /// This phone's own settings, not the athlete's: they stay through log out and delete (the language one
+    /// also keys the root view — wiping it rebuilt the app mid-wipe, owner's crash 2026-12-15).
+    static let deviceKeys = ["ui.language", "ui.darkMode"]
 
     /// `keepParentConsent`: log out keeps a parent's OK (under 16 in the EU,
     /// `ParentConsent`) so the same athlete can sign back in; deleting forgets it.
     public static func wipe(context: ModelContext, tokenStore: any TokenStore = KeychainTokenStore(),
                             keepParentConsent: Bool = false) async {
+        isWiping = true
         NotificationCenter.default.post(name: willWipe, object: nil)
-        try? await Task.sleep(nanoseconds: 300_000_000)
+        // Long enough for an open sheet (Me) to finish closing before its rows go.
+        try? await Task.sleep(nanoseconds: 700_000_000)
 
         PushSettings.forget(tokenStore: tokenStore)
         let consent = keepParentConsent ? ParentConsentStore.snapshot() : [:]
@@ -43,6 +51,7 @@ public enum LocalWipe {
         ProStore.shared.signedOut()
         #endif
 
+        isWiping = false
         NotificationCenter.default.post(name: didWipe, object: nil)
     }
 
@@ -66,11 +75,13 @@ public enum LocalWipe {
 
         try? tokenStore.delete()
 
+        let kept = deviceKeys.compactMap { key in defaults.object(forKey: key).map { (key, $0) } }
         if defaults === UserDefaults.standard, let domain = Bundle.main.bundleIdentifier {
             defaults.removePersistentDomain(forName: domain)
         } else {
             for key in defaults.dictionaryRepresentation().keys { defaults.removeObject(forKey: key) }
         }
+        for (key, value) in kept { defaults.set(value, forKey: key) }
     }
 
     /// Row by row rather than a store-level batch delete, so the context

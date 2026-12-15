@@ -602,6 +602,7 @@ struct MeView: View {
             .confirmationDialog("Delete everything on this phone?", isPresented: $showingGuestDelete, titleVisibility: .visible) {
                 Button("Delete all my data", role: .destructive) {
                     let context = modelContext
+                    onClose?()
                     Task { await LocalWipe.wipe(context: context) }
                 }
             } message: {
@@ -658,9 +659,11 @@ struct MeView: View {
                     return
                 }
             }
+            // Close this sheet first: nothing may draw the athlete while its rows go. This view is gone
+            // afterwards, so no state is touched once the wipe has run.
+            onClose?()
             // Log out keeps a parent's OK, so the same athlete can sign back in.
             await LocalWipe.wipe(context: context, keepParentConsent: true)
-            isLoggingOut = false
         }
     }
 
@@ -688,8 +691,8 @@ struct MeView: View {
                 accountProblem = .deleteFailed
                 return
             }
+            onClose?()
             await LocalWipe.wipe(context: context)
-            isDeleting = false
         }
     }
 }

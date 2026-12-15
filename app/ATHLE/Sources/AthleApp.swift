@@ -106,7 +106,7 @@ struct RootView: View {
 
     @ViewBuilder
     private var content: some View {
-        if wiping {
+        if wiping || LocalWipe.isWiping {
             ProgressView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .appScreen()

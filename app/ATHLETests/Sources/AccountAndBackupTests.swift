@@ -238,6 +238,22 @@ final class AccountAndBackupTests: XCTestCase {
         XCTAssertNil(suite.object(forKey: "campus.xp"))
     }
 
+    /// The phone's language and appearance stay through log out: the language keys the root view, and wiping it
+    /// rebuilt the app mid-wipe over deleted rows (owner's crash, 2026-12-15).
+    func testTheWipeKeepsThisPhonesLanguageAndAppearance() throws {
+        let suite = freshSuite("wipe-device")
+        let context = try makeContext()
+        suite.set("de", forKey: "ui.language")
+        suite.set(true, forKey: "ui.darkMode")
+        suite.set(3, forKey: "campus.xp")
+
+        LocalWipe.wipeData(context: context, tokenStore: InMemoryTokenStore(token: nil), defaults: suite)
+
+        XCTAssertEqual(suite.string(forKey: "ui.language"), "de")
+        XCTAssertEqual(suite.bool(forKey: "ui.darkMode"), true)
+        XCTAssertNil(suite.object(forKey: "campus.xp"))
+    }
+
     func testDeletingTheAccountSendsTheDeleteAndReportsFailure() async throws {
         let client = makeClient()
         StubURLProtocol.handler = { request in
