@@ -1613,11 +1613,12 @@ def('hip-circles', 'Standing hip circles', {
     kf(P({ hipR: 20, hipAbdR: 5, kneeR: 90, shoulderAbdL: 40, shoulderAbdR: 40 }), 'L', { move: 0.5 }),
   ],
 });
+// Right hand on the wall behind them (the far side), the near leg swings.
 def('leg-swings', 'Leg swings', {
-  loop: true, thumb: 0, fixture: { kind: 'wall', side: 1, at: 72 },
+  loop: true, thumb: 0, fixture: { kind: 'wall', side: 1, at: -72 },
   keyframes: [
-    kf(P({ hipR: 70, kneeR: 4, ankleR: 10, shoulderL: 10, shoulderAbdL: 62, elbowL: 10, shoulderR: 30 }), 'L', { move: 0.5 }),
-    kf(P({ hipR: -30, kneeR: 14, ankleR: -20, shoulderL: 10, shoulderAbdL: 62, elbowL: 10, shoulderR: 30 }), 'L', { move: 0.5 }),
+    kf(P({ hipL: 70, kneeL: 4, ankleL: 10, shoulderR: 10, shoulderAbdR: 62, elbowR: 10, shoulderL: -24, elbowL: 20 }), 'R', { move: 0.5 }),
+    kf(P({ hipL: -30, kneeL: 14, ankleL: -20, shoulderR: 10, shoulderAbdR: 62, elbowR: 10, shoulderL: 34, elbowL: 20 }), 'R', { move: 0.5 }),
   ],
 });
 def('hurdle-walkover', 'Hurdle walkover', {

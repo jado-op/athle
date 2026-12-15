@@ -48,6 +48,25 @@ final class RigToonTests: XCTestCase {
         }
     }
 
+    /// With real depth, a wall on the camera's side covers the athlete: it belongs on the far side (water only tints).
+    func testNoWallOrGearHidesTheAthlete() throws {
+        try XCTSkipUnless(RigToonRenderer.shared.works, "no Metal here")
+        for pattern in posePatterns where pattern.fixture != nil && pattern.fixture?.kind != "water" {
+            let playback = RigPlaybackCache.playback(for: pattern)
+            for keyframe in playback.stills {
+                let frame = RigFraming.bounds(for: playback, keyframe: keyframe)
+                func draw(_ fixture: Bool) -> [UInt8] {
+                    RigToonRenderer.shared.image(playback.still(keyframe), playback: playback, frame: frame, width: 60, height: 60, scheme: .light, fixture: fixture).map(pixels) ?? []
+                }
+                let with = draw(true), without = draw(false)
+                guard with.count == without.count, !with.isEmpty else { XCTFail("\(pattern.id) still \(keyframe) draws nothing"); continue }
+                let people = stride(from: 0, to: without.count, by: 4).filter { without[$0 + 3] > 200 }
+                let gone = people.filter { i in (0..<3).contains { abs(Int(with[i + $0]) - Int(without[i + $0])) > 40 } }
+                XCTAssertLessThan(Double(gone.count), Double(people.count) * 0.45, "\(pattern.id) still \(keyframe): the \(pattern.fixture?.kind ?? "") hides the athlete")
+            }
+        }
+    }
+
     /// A downloaded fix keeps the pattern's name: its picture must be drawn anew.
     func testAChangedPatternIsAnotherPicture() throws {
         let pattern = try XCTUnwrap(posePatternsBySlug["push-up"]), other = try XCTUnwrap(posePatternsBySlug["box-jump"])

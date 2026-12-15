@@ -53,7 +53,8 @@ final class RigToonRenderer: @unchecked Sendable {
     var works: Bool { compose != nil }
 
     /// Draws one still. `frame` is the camera box RigFraming gives (rig units, y down).
-    func image(_ s: RigSkeleton, playback: RigPlayback, frame: CGRect, width: Int, height: Int, scheme: ColorScheme) -> CGImage? {
+    /// `fixture: false` leaves the wall, bench or net out (tools/rig-render-mac measures what it hides).
+    func image(_ s: RigSkeleton, playback: RigPlayback, frame: CGRect, width: Int, height: Int, scheme: ColorScheme, fixture: Bool = true) -> CGImage? {
         guard let device, let queue, let renderer, let compose, width > 0, height > 0, frame.width > 0, frame.height > 0 else { return nil }
         lock.lock()
         defer { lock.unlock() }
@@ -63,7 +64,7 @@ final class RigToonRenderer: @unchecked Sendable {
         material.program = program
         material.isDoubleSided = true
         material.blendMode = .replace
-        let toon = RigToonScene(s, playback: playback, palette: palette, scheme: scheme, material: material)
+        let toon = RigToonScene(s, playback: playback, palette: palette, scheme: scheme, material: material, fixture: fixture)
         let scene = SCNScene()
         scene.rootNode.addChildNode(toon.root)
 

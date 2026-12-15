@@ -24,8 +24,9 @@ const edit = (spec, pose, contact) => ({
 const rightOnly = (c) => c.replace(/\bfeet\b/, 'R').replace('Ltoe+Rtoe', 'Rtoe');
 
 // ── Walls ─────────────────────────────────────────────────────────────────
-def('vertical-jump-wall', 'Jump and touch the wall', { ...base('vertical-jump'), fixture: { kind: 'wall', side: 1, at: 35 } });
-def('approach-jump-wall', 'Approach jump, touching the wall', { ...base('approach-jump'), fixture: { kind: 'wall', side: 1, at: 36 } });
+// The wall stands on the athlete's right, the side away from the camera: on the left it would hide them.
+def('vertical-jump-wall', 'Jump and touch the wall', { ...base('vertical-jump'), fixture: { kind: 'wall', side: 1, at: -35 } });
+def('approach-jump-wall', 'Approach jump, touching the wall', { ...base('approach-jump'), fixture: { kind: 'wall', side: 1, at: -36 } });
 
 // ── Mini hurdles, placed from the movement itself ─────────────────────────
 /**

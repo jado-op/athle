@@ -32,12 +32,12 @@ struct RigToonScene {
 
     let material: SCNMaterial
 
-    init(_ s: RigSkeleton, playback: RigPlayback, palette pal: RigPalette, scheme: ColorScheme, material: SCNMaterial) {
+    init(_ s: RigSkeleton, playback: RigPlayback, palette pal: RigPalette, scheme: ColorScheme, material: SCNMaterial, fixture showsFixture: Bool = true) {
         self.material = material
         root = SCNNode()
         ground = playback.info.fixture?.kind == "water" ? nil : pal.ground
 
-        if let fixture = playback.fixture { addFixture(s, fixture, pal) }
+        if showsFixture, let fixture = playback.fixture { addFixture(s, fixture, pal) }
         // No shadow on water.
         if water == nil { add("shadow") { Self.shadow(&$0, s, playback) } }
         addPerson(0, s, playback: playback, pal)
