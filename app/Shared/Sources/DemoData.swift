@@ -38,6 +38,17 @@ public enum DemoData {
         return args[index + 1]
     }
 
+    /// `-exercise <item-slug>` opens that exercise's page, `-howto <item-slug>` its
+    /// "How to do it" — for checking the figures from a script.
+    static var initialExercise: (slug: String, howTo: Bool)? {
+        let args = ProcessInfo.processInfo.arguments
+        guard isEnabled else { return nil }
+        for (flag, howTo) in [("-exercise", false), ("-howto", true)] {
+            if let index = args.firstIndex(of: flag), args.indices.contains(index + 1) { return (args[index + 1], howTo) }
+        }
+        return nil
+    }
+
     /// Seeds one soccer midfielder with three weeks of check-ins, logged
     /// sessions and two upcoming games — only if the store is empty.
     public static func seedIfNeeded(context: ModelContext, now: Date = .now) {

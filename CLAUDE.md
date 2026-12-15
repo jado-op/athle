@@ -751,6 +751,15 @@ Reading files, CI logs or the GitHub API needs no lock.
   (`RigEngineTests` compare against golden samples from `build.mjs`).
 - Review an animation (from `content/`): `KEYFRAMES=1 node --max-old-space-size=6000 tools/renderRig.mjs out.png slug`
   and look at the PNG; floor penetration: `node tools/whereLow.mjs slug`.
+- **Toon figure** (owner, 2026-12-15: "real depth, but the flat cartoon look, no strange 3D"): on the iPhone the figure is real 3D
+  with a depth buffer (SceneKit into our own render pass, `RigToonScene` / `RigToonFixtures` / `RigToonMesh`), then one Metal pass draws the
+  dark line (silhouette and where a part lies in front of another, never across a joint), 9 samples a pixel (`RigToonRenderer`). At most two
+  hard tones a part, palette colours, no gloss, no gradient, no muscle glow on it. Pictures are drawn off the main thread and cached
+  (`RigToonPicture.swift`); a pattern still shows its stills, cross-faded, never the motion between. The Watch (and a phone without Metal)
+  keeps the old Canvas painter (`RigShapes`). Look at any pattern on a Mac, after `npm run build` in `content/`:
+  `cd tools/rig-render-mac && swift run -c release rig-render --patterns slug,slug --out ~/athle-renders` (its sources are links to the app's;
+  `--stills`, `--dark`). In the simulator: `-demoData -exercise <item-slug>` opens an exercise, `-howto <item-slug>` its "How to do it" (a fresh
+  simulator needs `content/dist/*` copied into the app's `Application Support/packs` first).
 - Animation fixes ship without an app build: `content/dist/animations.json` is served by the
   backend and downloaded by the app at launch. New joints, a new poseModelVersion or new
   drawing kinds still need an app build.

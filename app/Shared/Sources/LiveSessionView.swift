@@ -262,7 +262,7 @@ public struct LiveSessionView: View {
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showingCues) {
-            howToSheet
+            HowToSheet(item: currentItem) { showingCues = false }
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
@@ -827,61 +827,6 @@ public struct LiveSessionView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.pressable)
-                    }
-                }
-                .pageMargins()
-                .padding(.top, Layout.titleTop)
-                .padding(.bottom, Space.xxl)
-            }
-            .scrollIndicators(.hidden)
-        }
-        .background(AppTheme.background.ignoresSafeArea())
-    }
-
-    /// Every cue and mistake for the current exercise, with the figure.
-    private var howToSheet: some View {
-        VStack(spacing: 0) {
-            SheetTopBar(onLeading: { showingCues = false })
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.xl) {
-                    ScreenTitle(currentItem?.name ?? "How to do it")
-                    if let currentItem {
-                        VStack(alignment: .leading, spacing: Layout.section) {
-                            if let pattern = currentItem.posePattern {
-                                HStack(spacing: Space.xs) {
-                                    RigPoseView(pattern: pattern, muscles: currentItem.muscles, detailed: true)
-                                        .frame(maxWidth: .infinity)
-                                    if !currentItem.muscles.isEmpty {
-                                        MuscleMapView(side: .front, weights: currentItem.muscles)
-                                            .frame(width: 80)
-                                            .accessibilityHidden(true)
-                                    }
-                                }
-                                .frame(height: 220)
-                            }
-                            if !currentItem.cues.isEmpty {
-                                VStack(alignment: .leading, spacing: Space.s) {
-                                    SectionHeader("Do")
-                                    ForEach(currentItem.cues, id: \.self) { cue in
-                                        Label(cue, systemImage: "checkmark")
-                                            .font(.body)
-                                            .foregroundStyle(AppTheme.ink)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
-                            }
-                            if !currentItem.mistakes.isEmpty {
-                                VStack(alignment: .leading, spacing: Space.s) {
-                                    SectionHeader("Avoid")
-                                    ForEach(currentItem.mistakes, id: \.self) { mistake in
-                                        Label(mistake, systemImage: "xmark")
-                                            .font(.body)
-                                            .foregroundStyle(AppTheme.ink.opacity(0.85))
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
-                            }
-                        }
                     }
                 }
                 .pageMargins()
@@ -1926,5 +1871,65 @@ enum RestAlarm {
         #if canImport(UserNotifications) && os(iOS)
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [identifier])
         #endif
+    }
+}
+
+/// "How to do it": every cue and mistake for an exercise, with the figure.
+struct HowToSheet: View {
+    let item: CatalogueItem?
+    let onClose: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: onClose)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    ScreenTitle(item?.name ?? "How to do it")
+                    if let item {
+                        VStack(alignment: .leading, spacing: Layout.section) {
+                            if let pattern = item.posePattern {
+                                HStack(spacing: Space.xs) {
+                                    RigPoseView(pattern: pattern, muscles: item.muscles, detailed: true)
+                                        .frame(maxWidth: .infinity)
+                                    if !item.muscles.isEmpty {
+                                        MuscleMapView(side: .front, weights: item.muscles)
+                                            .frame(width: 80)
+                                            .accessibilityHidden(true)
+                                    }
+                                }
+                                .frame(height: 220)
+                            }
+                            if !item.cues.isEmpty {
+                                VStack(alignment: .leading, spacing: Space.s) {
+                                    SectionHeader("Do")
+                                    ForEach(item.cues, id: \.self) { cue in
+                                        Label(cue, systemImage: "checkmark")
+                                            .font(.body)
+                                            .foregroundStyle(AppTheme.ink)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                            }
+                            if !item.mistakes.isEmpty {
+                                VStack(alignment: .leading, spacing: Space.s) {
+                                    SectionHeader("Avoid")
+                                    ForEach(item.mistakes, id: \.self) { mistake in
+                                        Label(mistake, systemImage: "xmark")
+                                            .font(.body)
+                                            .foregroundStyle(AppTheme.ink.opacity(0.85))
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                .pageMargins()
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xxl)
+            }
+            .scrollIndicators(.hidden)
+        }
+        .background(AppTheme.background.ignoresSafeArea())
     }
 }

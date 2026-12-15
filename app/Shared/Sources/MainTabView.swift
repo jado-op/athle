@@ -37,6 +37,7 @@ public struct MainTabView: View {
     @State private var workoutContext: WorkoutContext?
     @State private var backingUp = false
     @State private var demoPaywall = false
+    @State private var demoExercise: CatalogueItem?
     // Opened with a link or QR code: the team or workout it points to.
     @State private var linkSheet: DeepLink?
     @State private var linkMessage: String?
@@ -197,6 +198,17 @@ public struct MainTabView: View {
             case .code:
                 EmptyView()
             }
+        }
+        .fullScreenCover(item: $demoExercise) { item in
+            if DemoData.initialExercise?.howTo == true {
+                HowToSheet(item: item) { demoExercise = nil }
+            } else {
+                NavigationStack { ItemDetailView(item: item, closes: true) }
+            }
+        }
+        .onAppear {
+            guard let slug = DemoData.initialExercise?.slug else { return }
+            demoExercise = CatalogueLoader.load(from: AppConfig.packsDirectory()).item(slug)
         }
         .fullScreenCover(item: $liveFromLink) { launch in
             LiveSessionView(athlete: athlete, apiClient: apiClient, planned: launch.planned, kind: launch.kind)

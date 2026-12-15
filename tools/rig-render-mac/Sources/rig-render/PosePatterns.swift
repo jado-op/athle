@@ -1,0 +1,1 @@
+../../../../app/Shared/Sources/Generated/PosePatterns.swift

@@ -42,12 +42,12 @@ final class RigEngineTests: XCTestCase {
         for (old, name) in legacyPosePatterns { XCTAssertNotNil(posePatternsBySlug[name], "\(old) → \(name)") }
     }
 
-    /// What the app shows: two or three positions of each movement, cross-faded.
+    /// What the app shows: the positions each movement needs (a gait cycle up to eight), cross-faded.
     func testEveryPatternHasStillsThatDraw() {
         for pattern in posePatterns {
             let playback = RigPlaybackCache.playback(for: pattern)
             XCTAssertGreaterThanOrEqual(playback.stills.count, 2, pattern.id)
-            XCTAssertLessThanOrEqual(playback.stills.count, 3, pattern.id)
+            XCTAssertLessThanOrEqual(playback.stills.count, 8, pattern.id)
             for keyframe in playback.stills {
                 XCTAssertTrue(keyframe >= 0 && keyframe < pattern.keyframes.count, "\(pattern.id) still \(keyframe)")
                 let shapes = RigShapes.scene(playback.still(keyframe), playback: playback, glow: ["abs": 1], palette: .forScheme(.dark))

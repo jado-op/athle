@@ -6,8 +6,8 @@ import SwiftUI
 /// muscles it works show on the twin figure under it ("Muscles worked"). The positions are pictures that cross-fade into each
 /// other; the movement between them is never played.
 ///
-/// The maths lives in RigEngine.swift and the drawing in RigShapes.swift;
-/// both mirror content/src/rig3d.js and rigDraw.js, which the content tests
+/// The maths lives in RigEngine.swift, the drawing in RigToonScene.swift and
+/// RigToonRenderer.swift (the Watch: RigShapes.swift). Engine and shapes mirror content/src/rig3d.js and rigDraw.js, which the content tests
 /// check for feet on the floor, joints in range and nothing through the floor.
 public struct RigPoseView: View {
     private let pattern: PosePatternInfo
@@ -16,7 +16,6 @@ public struct RigPoseView: View {
     /// Library and "How to do it": name the position under the figure, and a tap
     /// steps to the next one and holds it. The live workout keeps the figure quiet.
     private let detailed: Bool
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Which of the stills is showing.
     @State private var shown = 0
@@ -110,16 +109,7 @@ public struct RigPoseView: View {
     }
 
     private func picture(_ keyframe: Int, playback: RigPlayback) -> some View {
-        // The figure stays plain: the worked muscles show on the twin figure under it ("Muscles worked").
-        let glow: [String: Double] = [:]
-        let palette = RigPalette.forScheme(colorScheme)
-        let skeleton = playback.still(keyframe)
-        let frame = RigFraming.bounds(for: playback, keyframe: keyframe)
-        return Canvas { context, size in
-            RigCanvas.draw(RigShapes.scene(skeleton, playback: playback, glow: glow, palette: palette, scheme: colorScheme), in: &context,
-                           size: size, frame: frame, ground: playback.info.fixture?.kind != "water" ? Color(hex: palette.ground) : nil)
-        }
-        .clipped() // water and backdrops are drawn wider than the view
+        RigPicture(pattern: pattern, playback: playback, keyframe: keyframe)
     }
 
     private func phaseLabel(_ word: String) -> some View {
@@ -146,75 +136,50 @@ private struct StepHaptic: ViewModifier {
 /// A still frame for list thumbnails — the pattern's most telling keyframe.
 struct RigStillView: View {
     let pattern: PosePatternInfo
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let playback = RigPlaybackCache.playback(for: pattern)
+        RigPicture(pattern: pattern, playback: playback, keyframe: RigFraming.thumbIndex(for: playback))
+            .accessibilityHidden(true)
+    }
+}
+
+/// One position as a picture: solid parts with a depth buffer, drawn flat
+/// (RigToonRenderer). The Watch, and a device without Metal, paint the shapes.
+struct RigPicture: View {
+    let pattern: PosePatternInfo
+    let playback: RigPlayback
+    let keyframe: Int
+
+    var body: some View {
+        #if canImport(SceneKit) && !os(watchOS)
+        if RigToonRenderer.shared.works {
+            RigToonPicture(pattern: pattern, keyframe: keyframe, frame: RigFraming.bounds(for: playback, keyframe: keyframe))
+        } else {
+            RigPaintedPicture(playback: playback, keyframe: keyframe)
+        }
+        #else
+        RigPaintedPicture(playback: playback, keyframe: keyframe)
+        #endif
+    }
+}
+
+/// The painted shapes (RigShapes), far to near.
+private struct RigPaintedPicture: View {
+    let playback: RigPlayback
+    let keyframe: Int
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        // The figure stays plain: the worked muscles show on the twin figure under it ("Muscles worked").
         let palette = RigPalette.forScheme(colorScheme)
-        let thumb = RigFraming.thumbIndex(for: playback)
-        let frame = RigFraming.bounds(for: playback, keyframe: thumb)
-        let skeleton = playback.still(thumb)
+        let skeleton = playback.still(keyframe)
+        let frame = RigFraming.bounds(for: playback, keyframe: keyframe)
         Canvas { context, size in
             RigCanvas.draw(RigShapes.scene(skeleton, playback: playback, glow: [:], palette: palette, scheme: colorScheme), in: &context,
                            size: size, frame: frame, ground: playback.info.fixture?.kind != "water" ? Color(hex: palette.ground) : nil)
         }
-        .clipped()
-        .accessibilityHidden(true)
-    }
-}
-
-/// The camera box for each picture of a pattern (its stills and its
-/// thumbnail). One box around all of them, so nothing jumps or zooms when one
-/// fades into the next — except a movement that travels with nothing standing
-/// on the ground (a long jump): there each picture is centred on the athlete,
-/// at the same scale, so the body stays large.
-@MainActor
-enum RigFraming {
-    private static var cache: [String: [Int: CGRect]] = [:]
-
-    /// The keyframe list thumbnails show.
-    static func thumbIndex(for playback: RigPlayback) -> Int {
-        min(max(playback.info.thumb, 0), playback.info.keyframes.count - 1)
-    }
-
-    static func bounds(for playback: RigPlayback, keyframe: Int) -> CGRect {
-        let all = boxes(for: playback)
-        return all[keyframe] ?? all[thumbIndex(for: playback)] ?? CGRect(x: -50, y: -100, width: 100, height: 104)
-    }
-
-    private static func boxes(for playback: RigPlayback) -> [Int: CGRect] {
-        if let hit = cache[playback.info.id] { return hit }
-        var minX = Double.infinity, maxX = -Double.infinity, minY = Double.infinity, maxY = -Double.infinity
-        let palette = RigPalette.forScheme(.light)
-        var keyframes = playback.stills
-        let thumb = thumbIndex(for: playback)
-        if !keyframes.contains(thumb) { keyframes.append(thumb) }
-        var spans: [Int: (low: Double, high: Double)] = [:]
-        for keyframe in keyframes {
-            var low = Double.infinity, high = -Double.infinity
-            let s = playback.still(keyframe)
-            for shape in RigShapes.scene(s, playback: playback, glow: [:], palette: palette) where shape.depth > -1e5 && !shape.isBall {
-                for p in shape.points {
-                    low = min(low, p.x); high = max(high, p.x); minY = min(minY, p.y); maxY = max(maxY, p.y)
-                }
-            }
-            spans[keyframe] = (low, high)
-            minX = min(minX, low); maxX = max(maxX, high)
-        }
-        let pad = 4.0
-        let top = minY - pad, height = max(maxY, 2) - minY + pad * 2
-        let widest = spans.values.map { $0.high - $0.low }.max() ?? 0
-        let centres = spans.values.map { ($0.low + $0.high) / 2 }
-        let drift = (centres.max() ?? 0) - (centres.min() ?? 0)
-        let travels = playback.info.fixture == nil && playback.info.cast == nil && drift > widest * 0.5
-        var boxes: [Int: CGRect] = [:]
-        for (keyframe, span) in spans {
-            boxes[keyframe] = travels
-                ? CGRect(x: (span.low + span.high) / 2 - widest / 2 - pad, y: top, width: widest + pad * 2, height: height)
-                : CGRect(x: minX - pad, y: top, width: maxX - minX + pad * 2, height: height)
-        }
-        cache[playback.info.id] = boxes
-        return boxes
+        .clipped() // water and backdrops are drawn wider than the view
     }
 }
 

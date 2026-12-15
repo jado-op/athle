@@ -47,6 +47,10 @@ devportal/engine/Sources/aos-engine/*
 !devportal/engine/Sources/aos-engine/Simulation.swift
 devportal/engine/.build/
 
+# The Mac tool that draws the exercise figures
+tools/rig-render-mac/.build/
+tools/rig-render-mac/Package.resolved
+
 # Local agent tooling (worktrees hold full repo copies)
 .claude/
 .impeccable/
