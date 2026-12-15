@@ -1,0 +1,361 @@
+/** Learning objectives for the tactics subcategory (schema in ../objectives.js). Ordered by concept as in curriculum.js. */
+
+const C = (id) => `athle.claim.${id}`;
+
+export const OBJECTIVES = [
+  // ─── What your sport asks ───
+  {
+    id: 'obj.tactics.what-your-sport-asks.position-demands',
+    concept: 'tactics.what-your-sport-asks',
+    type: 'explain',
+    statement: 'Explain how the movements, decisions and cues a role asks for can differ between positions in the same sport.',
+    purpose: 'The sport’s name alone says little about your job; knowing your role’s demands focuses practice on what you will face.',
+    material: ['game-plan'],
+    claims: [],
+    response: 'explanation',
+    assessments: [
+      { item: 'game-plan#retrieval', method: 'explanation', rationale: 'Asks which demand comes from the position rather than the sport’s name; the reveal names role-specific movements and cues.' },
+      { item: 'tactics.what-your-sport-asks#transfer', method: 'transfer', rationale: 'Asks which demand comes from your position rather than the sport label alone.' },
+    ],
+    revision: 1,
+  },
+  {
+    id: 'obj.tactics.what-your-sport-asks.who-decides',
+    concept: 'tactics.what-your-sport-asks',
+    type: 'recall',
+    statement: 'Say where to learn a sport’s demands and who decides what a role asks in your team: the sport guide and the coach, not a training app.',
+    purpose: 'Knowing whose job each part is keeps tactics with the coach and stops an app plan being mistaken for a game plan.',
+    material: ['game-plan'],
+    claims: [],
+    response: 'short_answer',
+    assessments: [],
+    revision: 1,
+  },
+
+  // ─── Scan before the action ───
+  {
+    id: 'obj.tactics.scan-before-the-action.what-to-look-for',
+    concept: 'tactics.scan-before-the-action',
+    type: 'apply',
+    statement: 'Decide what to look for in a scene before receiving: the nearest pressure, the free teammate and the space.',
+    purpose: 'Looking for the answer you will need lets the first touch already carry a plan instead of learning about pressure from the tackle.',
+    material: ['reading'],
+    claims: [C('scanning-pass-completion')],
+    response: 'choice',
+    assessments: [
+      { item: 'reading#a', method: 'application', rationale: 'With a pass on its way in a still scene, the learner picks between pressure and space, watching the ball only, or the score.' },
+      { item: 'reading#retrieval', method: 'recall', rationale: 'Asks what the learner would want to know before receiving; the reveal names pressure, the free teammate, space and situation.' },
+      { item: 'tactics.scan-before-the-action#transfer', method: 'transfer', rationale: 'Asks what you would want to know before receiving the ball.' },
+    ],
+    revision: 1,
+  },
+  {
+    id: 'obj.tactics.scan-before-the-action.scan-under-pressure',
+    concept: 'tactics.scan-before-the-action',
+    type: 'identify_misconception',
+    statement: 'Correct the belief that scanning stops working under tight pressure, and explain why looking earlier still gives information.',
+    purpose: 'Under pressure there is less time, so the look moves earlier rather than disappearing.',
+    material: ['reading'],
+    claims: [C('scanning-differs-by-position')],
+    response: 'choice',
+    assessments: [
+      { item: 'reading#b', method: 'application', rationale: 'Tightly marked all game, the learner chooses between looking earlier with quick glances and giving up scanning.' },
+    ],
+    revision: 1,
+  },
+  {
+    id: 'obj.tactics.scan-before-the-action.read-the-evidence',
+    concept: 'tactics.scan-before-the-action',
+    type: 'interpret_evidence',
+    statement: 'Explain what a single-club study of professional footballers and a between-group comparison can and cannot say about learning to scan.',
+    purpose: 'Small adult and cross-sectional studies show that scanning goes with skill, not that one method makes a young player better.',
+    material: ['reading'],
+    claims: [C('scanning-pass-completion'), C('scanning-differs-by-position'), C('experts-read-cues')],
+    response: 'explanation',
+    assessments: [],
+    revision: 1,
+  },
+
+  // ─── Options and tradeoffs ───
+  {
+    id: 'obj.tactics.options-and-tradeoffs.facts-shift-the-choice',
+    concept: 'tactics.options-and-tradeoffs',
+    type: 'apply',
+    statement: 'Compare several plausible actions in a scene and explain how changing one fact, such as a teammate being marked, shifts which option fits.',
+    purpose: 'Understanding why a choice fits lets you adapt when the game changes, instead of repeating one memorised answer.',
+    material: ['iq-decide-first'],
+    claims: [C('practice-testing-utility')],
+    response: 'decision',
+    assessments: [
+      { item: 'iq-decide-first#b', method: 'application', rationale: 'After the open teammate becomes marked, the learner decides whether the choice changes, versus “I always pass”.' },
+      { item: 'tactics.options-and-tradeoffs#transfer', method: 'transfer', rationale: 'Asks which option fits the current space and teammate support.' },
+    ],
+    revision: 1,
+  },
+
+  // ─── Anticipation is not guessing ───
+  {
+    id: 'obj.tactics.anticipation-is-not-guessing.read-and-update',
+    concept: 'tactics.anticipation-is-not-guessing',
+    type: 'compare',
+    statement: 'Tell anticipation, a first read from visible cues that stays open to change, apart from a guess that commits early.',
+    purpose: 'A read held lightly gets you moving early and still lets you react when the opponent does something different.',
+    material: ['iq-anticipation'],
+    claims: [C('experts-read-cues')],
+    response: 'choice',
+    assessments: [
+      { item: 'iq-anticipation#a', method: 'application', rationale: 'After two wide serves, the learner chooses between committing early, leaning wide while watching the toss, or ignoring patterns.' },
+      { item: 'iq-anticipation#retrieval', method: 'recall', rationale: 'Asks what observation would change the first prediction; the reveal lists cues that contradict it as it happens.' },
+      { item: 'tactics.anticipation-is-not-guessing#transfer', method: 'transfer', rationale: 'Asks what observation would change your first prediction.' },
+    ],
+    revision: 1,
+  },
+
+  // ─── Position and role ───
+  {
+    id: 'obj.tactics.position-and-role.three-layers',
+    concept: 'tactics.position-and-role',
+    type: 'explain',
+    statement: 'Explain why the right choice can differ across positions by separating general sport principles, a position’s job and the team’s instructions.',
+    purpose: 'The same moment can ask different actions of different players; knowing your layer avoids playing someone else’s job.',
+    material: ['positioning'],
+    claims: [C('scanning-differs-by-position')],
+    response: 'explanation',
+    assessments: [
+      { item: 'positioning#a', method: 'application', rationale: 'A loose ball between two positions: the learner chooses between the team’s rule with cover, both going, or always the closer.' },
+      { item: 'positioning#retrieval', method: 'explanation', rationale: 'Asks why the right choice can differ across positions; the reveal names each position’s job and team instructions.' },
+      { item: 'tactics.position-and-role#transfer', method: 'transfer', rationale: 'Asks why the right choice can differ across positions.' },
+    ],
+    revision: 1,
+  },
+  {
+    id: 'obj.tactics.position-and-role.team-instructions-first',
+    concept: 'tactics.position-and-role',
+    type: 'evaluate_decision',
+    statement: 'Decide to follow the coach’s instruction when it seems to clash with a general principle or a coaching video, and raise the question afterwards.',
+    purpose: 'Team instructions fit today’s opponent and plan; asking afterwards still gets the question answered.',
+    material: ['positioning'],
+    claims: [],
+    response: 'decision',
+    assessments: [
+      { item: 'positioning#b', method: 'application', rationale: 'A video says push up but the coach said stay back; the learner chooses between the coach’s plan and the video.' },
+    ],
+    revision: 1,
+  },
+
+  // ─── Attack and defend ───
+  {
+    id: 'obj.tactics.attack-and-defend.changed-objective',
+    concept: 'tactics.attack-and-defend',
+    type: 'compare',
+    statement: 'Compare what information matters in attack, such as space and support, with what matters in defence, such as danger and space behind.',
+    purpose: 'When possession changes, your eyes should look for different things on the same pitch.',
+    material: ['iq-attack-defend'],
+    claims: [],
+    response: 'short_answer',
+    assessments: [
+      { item: 'iq-attack-defend#retrieval', method: 'recall', rationale: 'Asks what becomes important right after winning the ball; the reveal is space and free receivers while opponents are out of shape.' },
+      { item: 'tactics.attack-and-defend#transfer', method: 'transfer', rationale: 'Asks what becomes important immediately after possession changes.' },
+    ],
+    revision: 1,
+  },
+  {
+    id: 'obj.tactics.attack-and-defend.team-rule-at-turnover',
+    concept: 'tactics.attack-and-defend',
+    type: 'apply',
+    statement: 'Recognise the moment of a turnover and do your part of the team’s rule, whether that is pressing at once or dropping to get organised.',
+    purpose: 'Both teams are briefly out of shape after a turnover; acting on the agreed rule quickly matters more than arguing a call.',
+    material: ['iq-attack-defend'],
+    claims: [],
+    response: 'decision',
+    assessments: [
+      { item: 'iq-attack-defend#a', method: 'application', rationale: 'After losing the ball with a “press at once” rule, the learner chooses between pressing, arguing a foul, or running back.' },
+      { item: 'iq-attack-defend#b', method: 'application', rationale: 'With the rule changed to “drop and get organised”, the learner decides whether the action changes in the same scene.' },
+    ],
+    revision: 1,
+  },
+
+  // ─── Pacing decisions ───
+  {
+    id: 'obj.tactics.pacing-decisions.what-to-know-first',
+    concept: 'tactics.pacing-decisions',
+    type: 'identify_missing_info',
+    statement: 'List what you need to know before choosing an early pace: the whole task and format, the conditions, recent training, how you feel and the plan.',
+    purpose: 'There is no universal split; the right early pace depends on the task and on today.',
+    material: ['iq-pacing'],
+    claims: [],
+    response: 'short_answer',
+    assessments: [
+      { item: 'iq-pacing#retrieval', method: 'recall', rationale: 'Asks what information matters before choosing an early pace; the reveal lists format, conditions, training, feel and plan.' },
+      { item: 'tactics.pacing-decisions#transfer', method: 'transfer', rationale: 'Asks what information matters before choosing an early pace.' },
+    ],
+    revision: 1,
+  },
+  {
+    id: 'obj.tactics.pacing-decisions.plan-or-adjust',
+    concept: 'tactics.pacing-decisions',
+    type: 'evaluate_decision',
+    statement: 'Judge whether to keep a pacing plan, make a small measured adjustment, or change it because conditions differ from what it was made for.',
+    purpose: 'Chasing one fast starter spends effort you may need later, while a plan made for cooler weather may need adjusting.',
+    material: ['iq-pacing'],
+    claims: [],
+    response: 'decision',
+    assessments: [
+      { item: 'iq-pacing#a', method: 'application', rationale: 'Someone sprints ahead at the start; the learner chooses between chasing, sticking to the plan, or a small measured adjustment.' },
+      { item: 'iq-pacing#b', method: 'application', rationale: 'Told it is much hotter than expected, the learner decides whether the early pace should change.' },
+    ],
+    revision: 1,
+  },
+
+  // ─── Opponent patterns ───
+  {
+    id: 'obj.tactics.opponent-patterns.sample-size',
+    concept: 'tactics.opponent-patterns',
+    type: 'interpret_evidence',
+    statement: 'Judge how much a repeated opponent behaviour can be trusted from how many examples you have seen under the same conditions.',
+    purpose: 'One or two examples tell you little; holding a pattern lightly and counting avoids overreacting to a single event.',
+    material: ['iq-anticipation'],
+    claims: [],
+    response: 'choice',
+    assessments: [
+      { item: 'iq-anticipation#b', method: 'application', rationale: 'After a server went wide on every big point by the third set, the learner decides whether that should raise their certainty.' },
+      { item: 'tactics.opponent-patterns#transfer', method: 'transfer', rationale: 'Asks how many examples would make you less uncertain.' },
+    ],
+    revision: 1,
+  },
+
+  // ─── Video without hindsight ───
+  {
+    id: 'obj.tactics.video-without-hindsight.decision-vs-result',
+    concept: 'tactics.video-without-hindsight',
+    type: 'explain',
+    statement: 'Explain why a successful result does not prove a decision was sensible, and judge a choice by what could be seen at the time.',
+    purpose: 'Luck and opponents shape results; judging decisions apart from outcomes keeps good choices that failed and questions poor ones that worked.',
+    material: ['iq-decide-first'],
+    claims: [],
+    response: 'explanation',
+    assessments: [
+      { item: 'iq-decide-first#retrieval', method: 'explanation', rationale: 'Asks why a successful outcome doesn’t prove the decision was sensible; the reveal names luck and what was knowable.' },
+      { item: 'tactics.video-without-hindsight#transfer', method: 'transfer', rationale: 'Asks whether you would judge the same choice differently if it failed.' },
+    ],
+    revision: 1,
+  },
+  {
+    id: 'obj.tactics.video-without-hindsight.freeze-and-decide',
+    concept: 'tactics.video-without-hindsight',
+    type: 'apply',
+    statement: 'Freeze a scene before the outcome, name what can be seen and the options still open, and commit to one choice with a reason.',
+    purpose: 'Deciding before seeing the result trains reading the moment instead of explaining the play afterwards.',
+    material: ['iq-decide-first'],
+    claims: [C('practice-testing-utility')],
+    response: 'decision',
+    assessments: [],
+    revision: 1,
+  },
+
+  // ─── Practice transfer ───
+  {
+    id: 'obj.tactics.practice-transfer.missing-cue',
+    concept: 'tactics.practice-transfer',
+    type: 'identify_missing_info',
+    statement: 'Name what a closed drill like a cone drill leaves out compared with the game: something to read and react to.',
+    purpose: 'Without a cue to react to, the movement gets trained but the decision of when and where to use it does not.',
+    material: ['iq-practice-transfer'],
+    claims: [],
+    response: 'short_answer',
+    assessments: [
+      { item: 'iq-practice-transfer#retrieval', method: 'recall', rationale: 'Asks what cue is missing from a cone drill; the reveal is an opponent, teammate or signal to react to.' },
+      { item: 'tactics.practice-transfer#transfer', method: 'transfer', rationale: 'Asks what cue is missing from a cone drill.' },
+    ],
+    revision: 1,
+  },
+  {
+    id: 'obj.tactics.practice-transfer.add-the-game-back',
+    concept: 'tactics.practice-transfer',
+    type: 'evaluate_decision',
+    statement: 'Decide on a next practice step when a drill looks sharp but the game decision fails, such as asking for a reacting defender or a signal.',
+    purpose: 'More reps of a closed drill do not train reading; adding the missing cue lets the decision get practised too.',
+    material: ['iq-practice-transfer'],
+    claims: [C('visual-training-decision-time'), C('visual-training-sport-tests')],
+    response: 'decision',
+    assessments: [
+      { item: 'iq-practice-transfer#a', method: 'application', rationale: 'Sharp in cones but stepping wrong in games, the learner chooses between more cone reps, a reacting defender, or a light app.' },
+    ],
+    revision: 1,
+  },
+  {
+    id: 'obj.tactics.practice-transfer.read-the-evidence',
+    concept: 'tactics.practice-transfer',
+    type: 'interpret_evidence',
+    statement: 'Explain why gains on decision-time tests are larger and more certain than gains on sport-specific performance tests in visual training studies.',
+    purpose: 'A better score on a screen test is not the same as better play, so screen drills support practice rather than replace it.',
+    material: ['iq-practice-transfer'],
+    claims: [C('visual-training-decision-time'), C('visual-training-sport-tests'), C('occlusion-training-transfer')],
+    response: 'explanation',
+    assessments: [],
+    revision: 1,
+  },
+
+  // ─── Rules and fair play ───
+  {
+    id: 'obj.tactics.rules-and-fair-play.verify-a-rule',
+    concept: 'tactics.rules-and-fair-play',
+    type: 'apply',
+    statement: 'Check a disputed rule in the current official rulebook and your own league or age-group rules, not in a pro clip or a forum.',
+    purpose: 'Youth and school rules often differ from professional leagues; checking the right source avoids penalties and unsafe play.',
+    material: ['iq-rules'],
+    claims: [],
+    response: 'short_answer',
+    assessments: [
+      { item: 'iq-rules#a', method: 'application', rationale: 'A teammate cites a pro game; the learner chooses between official current rules, trusting the clip, or a popular forum answer.' },
+      { item: 'iq-rules#retrieval', method: 'recall', rationale: 'Asks where to verify a disputed rule; the reveal names the governing body’s rulebook, league rules, coach or official.' },
+      { item: 'tactics.rules-and-fair-play#transfer', method: 'transfer', rationale: 'Asks where you would verify a disputed rule.' },
+    ],
+    revision: 1,
+  },
+  {
+    id: 'obj.tactics.rules-and-fair-play.respond-to-a-call',
+    concept: 'tactics.rules-and-fair-play',
+    type: 'evaluate_decision',
+    statement: 'Decide how to respond to an official’s call you believe is wrong: accept it, refocus on the next play and raise it later through the coach.',
+    purpose: 'Arguing risks a penalty and pulls focus from the game; the question can still be answered the right way afterwards.',
+    material: ['iq-rules'],
+    claims: [],
+    response: 'decision',
+    assessments: [
+      { item: 'iq-rules#b', method: 'application', rationale: 'Given a call the learner is sure is wrong, they choose between arguing until it changes and accepting and asking later.' },
+    ],
+    revision: 1,
+  },
+
+  // ─── A sport-specific review ───
+  {
+    id: 'obj.tactics.a-sport-specific-review.one-testable-question',
+    concept: 'tactics.a-sport-specific-review',
+    type: 'apply',
+    statement: 'Turn a game into one specific situation, the decision made and a question to test in practice with the coach.',
+    purpose: 'A clear question can be tested in the real environment with the coach watching, instead of guessing in the next game.',
+    material: ['game-plan'],
+    claims: [],
+    response: 'decision',
+    assessments: [
+      { item: 'game-plan#b', method: 'application', rationale: 'After a game, the learner chooses between a result-based question and a specific situation plus a question to test.' },
+      { item: 'tactics.a-sport-specific-review#transfer', method: 'transfer', rationale: 'Asks what your coach should help you test in the real environment.' },
+    ],
+    revision: 1,
+  },
+  {
+    id: 'obj.tactics.a-sport-specific-review.few-focus-points',
+    concept: 'tactics.a-sport-specific-review',
+    type: 'evaluate_decision',
+    statement: 'Choose one or two focus points that fit your role for a game rather than a long list that disappears under pressure.',
+    purpose: 'Short, role-specific focus points are the ones that survive the first minutes of a game.',
+    material: ['game-plan'],
+    claims: [],
+    response: 'decision',
+    assessments: [
+      { item: 'game-plan#a', method: 'application', rationale: 'With eight things written before a big game, the learner chooses between keeping all eight and picking one or two for the role.' },
+    ],
+    revision: 1,
+  },
+];

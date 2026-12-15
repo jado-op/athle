@@ -21,7 +21,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CLAIMS, LESSONS } from './all.js';
 import { CONCEPTS } from './curriculum.js';
 import { METHODS, assessmentItems } from './assessment-items.js';
@@ -48,7 +48,7 @@ export async function loadObjectives(dir = DIR) {
   const out = [];
   if (!fs.existsSync(dir)) return out;
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js')).sort()) {
-    const mod = await import(path.join(dir, f));
+    const mod = await import(pathToFileURL(path.resolve(dir, f)).href);
     out.push(...(mod.OBJECTIVES ?? []));
   }
   return out;
@@ -138,14 +138,35 @@ export function objectiveCoverage(objectives, { items = assessmentItems(), conce
     const as = o.assessments.map((a) => ({ ...a, item: itemByID.get(a.item) })).filter((a) => a.item);
     for (const a of as) { usedItems.add(a.item.id); out.byMethod[a.method] += 1; }
     if (as.length === 0) { out.none += 1; continue; }
-    const delivered = as.filter((a) => a.item.delivered || a.item.held);
     if (as.some((a) => a.item.scored)) out.scored += 1; else out.unscoredOnly += 1;
     if (as.every((a) => a.method === 'recognition')) out.recognitionOnly += 1;
     if (as.every((a) => a.method === 'self_assessed')) out.selfAssessedOnly += 1;
     if (as.some((a) => a.method === 'transfer')) out.transfer += 1;
     if (as.some((a) => a.method === 'transfer' && a.item.delivered)) out.transferDelivered += 1;
-    void delivered;
   }
   out.unmappedItems = items.filter((i) => !usedItems.has(i.id)).map((i) => i.id);
+  return out;
+}
+
+/**
+ * Per concept, the strongest real evidence its objectives have (for the knowledge report's gaps):
+ * `scored` — a delivered, scored scenario step checks it; `unscored` — only a retrieval or unscored step;
+ * `transfer-only` — only the concept's transfer question (not in the pack yet); `none` — nothing checks it.
+ */
+export function conceptAssessment(objectives, { items = assessmentItems() } = {}) {
+  const itemByID = new Map(items.map((i) => [i.id, i]));
+  const out = new Map();
+  const rank = { none: 0, 'transfer-only': 1, unscored: 2, scored: 3 };
+  for (const o of objectives) {
+    let best = 'none';
+    for (const a of o.assessments) {
+      const item = itemByID.get(a.item);
+      if (!item) continue;
+      const level = item.kind === 'transfer' ? 'transfer-only' : item.scored ? 'scored' : 'unscored';
+      if (rank[level] > rank[best]) best = level;
+    }
+    const prev = out.get(o.concept) ?? 'none';
+    if (rank[best] > rank[prev] || !out.has(o.concept)) out.set(o.concept, rank[best] > rank[prev] ? best : prev);
+  }
   return out;
 }

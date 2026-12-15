@@ -13,6 +13,9 @@ import { existingLessonIDs } from '../src/campus/index.js';
 import { classifyLegacy, eligibility } from '../src/campus/legacy.js';
 import { MISCONCEPTIONS } from '../src/campus/misconceptions.js';
 import { heldReason } from '../src/campus/publication.js';
+import { OBJECTIVES } from '../src/campus/objectives-all.js';
+import { METHODS, assessmentItems } from '../src/campus/assessment-items.js';
+import { conceptAssessment, objectiveCoverage } from '../src/campus/objectives.js';
 import {
   APPLIES_IN, CONTEXTS, EDGES, PATHWAYS, REFERENCE_EDGES, conceptKey, graphCoverage, isHeld, shippedGraph,
 } from '../src/campus/graph.js';
@@ -25,7 +28,9 @@ export const GAPS = {
   held: 'held for an outside domain review — never shipped, never in the app graph',
   'no-lesson': 'no lesson of any kind teaches it yet',
   'legacy-only': 'only an old short lesson teaches it (not authored to the specification)',
-  'no-assessment': 'authored, but no scenario or retrieval checks the objective',
+  'no-objective': 'no stable learning objective is written for it yet',
+  'no-assessment': 'has objectives, but no lesson item checks any of them (a transfer question alone doesn\'t count: none ships yet)',
+  'unscored-only': 'checked only by a think-then-reveal retrieval or an unscored step — nothing scored',
   'no-misconception': 'visible, but no misconception is named for it',
   'no-base': 'not foundational itself, yet nothing it builds on is named',
   'unshipped': 'visible, but not in the shipped graph (no lesson the app can show)',
@@ -47,28 +52,34 @@ export function knowledgeReport() {
     if (e.type === 'builds_on') bases.set(e.from, (bases.get(e.from) ?? 0) + 1);
   }
   const isBase = new Set(EDGES.filter((e) => e.type === 'builds_on').map((e) => e.to));
+  const assessment = conceptAssessment(OBJECTIVES);
+  const objectiveConcepts = new Set(OBJECTIVES.map((o) => o.concept));
+  const objectivesByConcept = new Map();
+  for (const o of OBJECTIVES) objectivesByConcept.set(o.concept, (objectivesByConcept.get(o.concept) ?? 0) + 1);
 
   const rows = CONCEPTS.map((c) => {
     const key = conceptKey(c);
     const authored = byConcept.get(key) ?? [];
     const oldLessons = (c.lessons ?? []).filter((id) => legacy.has(id));
-    const assessed = authored.some((l) => l.blocks.some((b) => b.type === 'scenario' || b.type === 'retrieval'));
     const gaps = [];
     if (isHeld(key)) gaps.push('held');
     else {
       if (!authored.length && !oldLessons.length) gaps.push('no-lesson');
       else if (!authored.length) gaps.push('legacy-only');
-      else if (!assessed) gaps.push('no-assessment');
+      if (!objectiveConcepts.has(key)) gaps.push('no-objective');
+      else if (['none', 'transfer-only'].includes(assessment.get(key))) gaps.push('no-assessment');
+      else if (assessment.get(key) === 'unscored') gaps.push('unscored-only');
       if (!misByConcept.get(key)) gaps.push('no-misconception');
       if (!bases.get(key) && !isBase.has(key) && authored.length) gaps.push('no-base');
       if (!shipped.concepts[key]) gaps.push('unshipped');
     }
     return { key, c, authored: authored.length, old: oldLessons.length, edges: degree.get(key) ?? 0,
+      objectives: objectivesByConcept.get(key) ?? 0, assessment: assessment.get(key) ?? '—',
       misconceptions: misByConcept.get(key) ?? 0, contexts: APPLIES_IN[key] ?? [], gaps };
   });
 
   const legacyRows = classifyLegacy();
-  return { rows, legacyRows, shipped, coverage: graphCoverage(), elig };
+  return { rows, legacyRows, shipped, coverage: graphCoverage(), elig, objectives: objectiveCoverage(OBJECTIVES), items: assessmentItems() };
 }
 
 function table(head, rows) {
@@ -84,7 +95,9 @@ const LEGACY_DECISION = {
 };
 
 export function knowledgeMarkdown() {
-  const { rows, legacyRows, shipped, coverage, elig } = knowledgeReport();
+  const { rows, legacyRows, shipped, coverage, elig, objectives: oc, items } = knowledgeReport();
+  const kinds = {};
+  for (const i of items) { const k = `${i.kind}${i.kind === 'scenario' ? (i.scored ? ', scored' : ', unscored') : ''}${i.held ? ', held' : ''}`; kinds[k] = (kinds[k] ?? 0) + 1; }
   const count = (g) => rows.filter((r) => r.gaps.includes(g)).length;
   const bySub = new Map();
   for (const r of rows) {
@@ -120,6 +133,30 @@ never ship, and nothing here marks them reviewed.
 | Old short lessons classified | ${legacyRows.length} — ${Object.entries(legacyCount).map(([k, n]) => `${k} ${n}`).join(', ')} |
 | Lessons the app may not show (restricted + revoked) | ${elig.restricted.length + elig.revoked.length} |
 
+## Learning objectives and what really checks them (Phase 3.1B D)
+
+${oc.objectives} objectives for ${rows.length - oc.conceptsWithout.length} of ${rows.length} concepts (${oc.held} on held concepts; they
+never ship). Objectives were drafted with model help from the lessons' own text and every mapping carries a written
+rationale; **none is expert reviewed, and no number here says anything about what athletes learned**.
+
+| Strongest evidence an objective has | Objectives |
+| --- | --- |
+| A scored scenario step (one best choice among clearly wrong ones) | ${oc.scored} |
+| Only unscored items (a think-then-reveal retrieval, an unscored step, or a transfer question) | ${oc.unscoredOnly} |
+| Recognition only | ${oc.recognitionOnly} |
+| Self-assessed only | ${oc.selfAssessedOnly} |
+| Mapped to a transfer question | ${oc.transfer} — **${oc.transferDelivered} delivered** (transfer questions are authored, not in the pack) |
+| Nothing checks it yet | ${oc.none} |
+
+By method (an objective can use several): ${Object.entries(oc.byMethod).map(([m, n]) => `${m} ${n}`).join(', ')}.
+Methods mean: ${Object.entries(METHODS).map(([m, d]) => `**${m}** ${d}`).join('; ')}.
+
+Assessment items (${items.length}): ${Object.entries(kinds).sort().map(([k, n]) => `${k} ${n}`).join('; ')}.
+Items no objective claims: ${oc.unmappedItems.length}${oc.unmappedItems.length ? ` — ${oc.unmappedItems.map((i) => `\`${i}\``).join(', ')}` : ''}.
+
+Known honesty limits: many transfer questions repeat their lesson's retrieval prompt nearly word for word, so "mapped to a
+transfer question" overstates real transfer; a retrieval is never scored (the athlete compares their own answer).
+
 ## Gap taxonomy
 
 ${table(['Gap', 'Meaning', 'Concepts'], Object.entries(GAPS).map(([g, m]) => [`\`${g}\``, m, String(count(g))]))}
@@ -139,7 +176,8 @@ ${table(['Pathway', 'Steps (concept keys, prerequisites first)', 'Ships'], PATHW
       : sp.waiting ? `yes, ${sp.steps.length} steps; ${sp.waiting} held step(s) shipped only as a count` : 'yes'];
   }))}
 
-The app decodes pathways but shows **no pathway screen yet**; that is Phase 3.2 work.
+The app shows shipped pathways in Campus ("Pathways"): a title, a one-line summary and the lessons in order. Any lesson
+opens, any can be skipped; no progress, ticks or locks. A held step is only counted ("One step waits for an outside review.").
 
 ## Held concepts and why (one definition: \`publication.js\`)
 
@@ -151,8 +189,8 @@ ${table(['From', 'Type', 'To', 'Reason'], EDGES.filter((e) => e.waitsForReview).
 
 ## Every concept
 
-${table(['Concept', 'Authored', 'Old', 'Edges', 'Misconc.', 'Contexts', 'Gaps'], rows.map((r) => [
-    `\`${r.key}\``, String(r.authored), String(r.old), String(r.edges), String(r.misconceptions),
+${table(['Concept', 'Authored', 'Old', 'Objectives', 'Checked by', 'Edges', 'Misconc.', 'Contexts', 'Gaps'], rows.map((r) => [
+    `\`${r.key}\``, String(r.authored), String(r.old), String(r.objectives), r.assessment, String(r.edges), String(r.misconceptions),
     r.contexts.join(', ') || '—', r.gaps.map((g) => `\`${g}\``).join(' ') || '—']))}
 
 ## Legacy register (Part J)
