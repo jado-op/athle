@@ -186,7 +186,7 @@ def('transition-t1', 'Swim-to-bike transition (T1)', {
  * with the knees bent.
  */
 def('calf-raise-step', 'Calf raise off a step', {
-  view: 'side', thumb: 1, loop: true, stills: [0, 1], fixture: { kind: 'box', under: 'feet', width: 16, shift: 8, top: 16 },
+  view: 'side', thumb: 1, loop: true, stills: [0, 1], fixture: { kind: 'box', under: 'feet', width: 16, shift: 14.5, top: 16 },
   keyframes: [
     kf(P(both({ ankle: -34 })), 'Ltoe+Rtoe', { hold: 0.6, move: 3, surface: 16 }),
     kf(P(both({ ankle: 20 })), 'Ltoe+Rtoe', { hold: 0.3, move: 0.8, surface: 16 }),

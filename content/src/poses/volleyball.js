@@ -10,7 +10,7 @@ const def = lib.def;
 const VB = { r: 8.4, color: 'yellow' };
 const SB = { r: 4.5, color: 'yellow' };
 const at = (f, h, l = 0) => ({ at: [f, h, l] });
-const NET = { kind: 'net', at: 32, top: 196 };
+const NET = { kind: 'net', at: 46, top: 196 };
 
 // Attacking -------------------------------------------------------------------
 const armsBack = both({ shoulder: -60, elbow: 10, shoulderAbd: 10 });

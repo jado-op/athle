@@ -96,12 +96,19 @@ def('swim-push-off', 'Push off the wall into streamline', {
 });
 
 def('swim-flip-turn', 'Flip turn', {
+  acrobatic: true, stills: [0, 1, 2],
   fixture: { kind: 'water', level: 16 },
   keyframes: [
     kf(P(side('L', FREE_ARM[3]), side('R', FREE_ARM[3]), { spine: 90, neck: -10 }, both({ ankle: -45 })), 'water', { hold: 0.1, move: 0.35 }),
-    kf(P(both({ shoulder: 30, elbow: 40, hip: 120, knee: 130, ankle: -30 }), { spine: 100, neck: 40 }), 'water', { move: 0.35, surface: -22 }),
-    kf(P(both({ shoulder: 180, elbow: 20, hip: 72, knee: 104, ankle: 10 }), { spine: -90, neck: 0 }), 'water', { hold: 0.25, move: 0.4, surface: -34 }),
-    kf(P(both({ shoulder: 180, shoulderAbd: 2, elbow: 0, ankle: -45 }), { spine: -90 }), 'water', { hold: 0.35, travel: [-40, 0], surface: -30 }),
+    // Forward somersault: chin tucked, knees to the chest, rotating head-first down.
+    kf(P(both({ shoulder: 30, elbow: 40, hip: 120, knee: 130, ankle: -30 }), { spine: 160, neck: 40 }), 'water', { move: 0.35, surface: -22 }),
+    // Over the top to the back (spine keeps rising: 270 = on the back), feet planted to push.
+    kf(P(both({ shoulder: 180, elbow: 20, hip: 72, knee: 104, ankle: 10 }), { spine: 270, neck: 0 }), 'water', { hold: 0.25, move: 0.4, surface: -34 }),
+    // Push off on the back in streamline (turn 90 + bend 90 is the same supine body: from
+    // here spine rolls it about its own long axis)…
+    kf(P(both({ shoulder: 180, shoulderAbd: 2, elbow: 0, ankle: -45 }), { turn: 90, bend: 90, spine: 270 }), 'water', { hold: 0.2, move: 0.5, travel: [-40, 0], surface: -30 }),
+    // …and rotate to the front, still in streamline.
+    kf(P(both({ shoulder: 180, shoulderAbd: 2, elbow: 0, ankle: -45 }), { turn: 90, bend: 90, spine: 90 }), 'water', { hold: 0.35, surface: -26 }),
   ],
 });
 
@@ -125,6 +132,7 @@ def('swim-rhythmic-breathing', 'Rhythmic breathing', {
 
 /** Track start: off the pool deck's edge (26 above the water) into the pool ahead. */
 def('swim-track-start', 'Track start dive', {
+  stills: [0, 2, 3],
   fixture: { kind: 'box', from: -22, to: 26, top: 26 },
   keyframes: [
     kf(toeDown(P({ spine: 88, neck: 30, hipL: 118, kneeL: 92, ankleL: 30, hipR: 52, kneeR: 110, ankleR: 0, shoulderL: 100, shoulderR: 100, elbowL: 20, elbowR: 20 }), 'R'), 'L', { surface: 26, hold: 0.6, move: 0.3 }),
@@ -143,8 +151,9 @@ def('wp-eggbeater-ball-overhead', 'Eggbeater with the ball overhead', {
   fixture: { kind: 'water', level: 52 },
   implement: { kind: 'ball', at: 'hands' },
   keyframes: [
-    kf(P(EGG_A, both({ shoulder: 165, shoulderAbd: 20, elbow: 30 }), { spine: 10 }), 'water', { move: 0.45 }),
-    kf(P(EGG_B, both({ shoulder: 165, shoulderAbd: 20, elbow: 30 }), { spine: 10 }), 'water', { move: 0.45 }),
+    // Both hands on the ball above the head, elbows high out of the water.
+    kf(reachBoth(P(EGG_A, { spine: 6 }), rel(6, 86, 6.5), rel(6, 86, -6.5)), 'water', { move: 0.45 }),
+    kf(reachBoth(P(EGG_B, { spine: 6 }), rel(6, 86, 6.5), rel(6, 86, -6.5)), 'water', { move: 0.45 }),
   ],
 });
 
@@ -154,7 +163,7 @@ def('wp-vertical-lunge', 'Vertical out of the water', {
   keyframes: [
     kf(P(EGG_A, both({ shoulder: 40, shoulderAbd: 50, elbow: 20 }), { spine: 12 }), 'water', { hold: 0.2, move: 0.4 }),
     kf(P(EGG_B, both({ shoulder: 30, shoulderAbd: 60, elbow: 20 }), { spine: 12 }), 'water', { move: 0.35 }),
-    kf(P(both({ hip: 20, knee: 20, ankle: -40, hipAbd: 20 }), side('L', { shoulder: 175, shoulderAbd: 10, elbow: 4 }), side('R', { shoulder: 20, shoulderAbd: 60, elbow: 20 }), { spine: 0, lift: 0 }), 'water', { hold: 0.4, move: 0.6, travel: [0, 0] }),
+    kf(P(both({ hip: 20, knee: 20, ankle: -40, hipAbd: 20 }), side('L', { shoulder: 175, shoulderAbd: 10, elbow: 4 }), side('R', { shoulder: 20, shoulderAbd: 60, elbow: 20 }), { spine: 0 }), 'water', { hold: 0.4, move: 0.6, surface: 40 }),
   ],
 });
 
@@ -182,11 +191,15 @@ def('wp-pass', 'Dry pass from the water', {
 
 // Swimming start/dive approach on land.
 def('dive-hurdle', 'Springboard approach and hurdle', {
+  stills: [1, 3, 4],
+  fixture: { kind: 'mat' },
   keyframes: [
     kf(P(STAND, both({ shoulder: 0, elbow: 10 })), 'feet', { hold: 0.2, move: 0.45 }),
     kf(P({ hipL: 90, kneeL: 90, ankleL: 20, hipR: 0, kneeR: 0, ankleR: -35, shoulderL: 170, shoulderR: 170, shoulderAbdL: 12, shoulderAbdR: 12, elbowL: 4, elbowR: 4, lift: 14 }), 'air', { move: 0.45, travel: [30, 0] }),
     kf(P(both({ hip: 60, knee: 70, ankle: 30, shoulder: -40, elbow: 10 }), { spine: 30 }), 'feet', { move: 0.35, travel: [20, 0] }),
-    kf(P(both({ hip: 0, knee: 0, ankle: -40, shoulder: 175, shoulderAbd: 8, elbow: 2 }), { lift: 26 }), 'air', { hold: 0.3 }),
+    kf(P(both({ hip: 0, knee: 0, ankle: -40, shoulder: 175, shoulderAbd: 8, elbow: 2 }), { lift: 26 }), 'air', { hold: 0.1, move: 0.35 }),
+    // Down on both feet, still tall and tight.
+    kf(P(both({ hip: 16, knee: 26, ankle: 14, shoulder: 175, shoulderAbd: 8, elbow: 2 }), { spine: 4 }), 'feet', { hold: 0.5 }),
   ],
 });
 

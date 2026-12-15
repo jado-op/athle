@@ -28,7 +28,7 @@ export const TEMPO_PATTERN_SPEC = {
   rdl: { ecc: [0, 1, 2], con: [3, 4, 5], mid: [3] },
   'hip-thrust': { ecc: [3, 4, 5], con: [0, 1, 2], mid: [3] },
   'reverse-lunge-dumbbells': { ecc: [0, 1], con: [2, 3], mid: [2] },
-  'hamstring-slider-curl': { ecc: [0], con: [1], mid: [1] },
+  'hamstring-slider-curl': { ecc: [1], con: [0], mid: [1] },
   'overhead-press-dumbbells': { ecc: [1], con: [0], mid: [1] },
   'dumbbell-row': { ecc: [1], con: [0], mid: [1] },
   'biceps-curl': { ecc: [1], con: [0], mid: [1] },

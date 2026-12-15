@@ -75,7 +75,9 @@ def('gk-punt', 'Keeper punt', {
 const GOALIE_STICK = { kind: 'stick', at: 'R' };
 const gStance = P(both({ hip: 50, knee: 60, ankle: 26, hipAbd: 22, hipRot: 10 }), { spine: 30, neck: -16, shoulderL: 60, shoulderAbdL: 30, elbowL: 70, shoulderR: 36, shoulderAbdR: 20, elbowR: 30 });
 /** Butterfly: knees together on the ice, lower legs flared out flat, chest up, stick on the ice. */
-const butterfly = P({ spine: 12, neck: -10, ...both({ hip: 0, knee: 100, ankle: -30, hipAbd: -10, hipRot: -50 }), shoulderL: 60, shoulderAbdL: 30, elbowL: 70, shoulderR: 30, shoulderAbdR: 20, elbowR: 30 });
+const butterfly = P({ spine: 12, neck: -10, ...both({ hip: 0, knee: 100, ankle: -30, hipAbd: -10, hipRot: -50 }), shoulderL: 60, shoulderAbdL: 30, elbowL: 70,
+  // Stick hand low by the hip, blade flat on the ice in front of the knees: the five-hole is covered.
+  shoulderR: -10, shoulderAbdR: -15, elbowR: 50, wristR: 40 });
 def('goalie-butterfly-slide', 'Goaltender butterfly slides', {
   view: 'front', implement: GOALIE_STICK, loop: true, thumb: 1,
   path: { kind: 'shuttle', length: 200, dir: 'left', speed: 90 },

@@ -120,26 +120,27 @@ def('hockey-board-battle', 'Board-battle body position', {
   ],
 });
 
-// Shooting (front view: the shot goes to the athlete's left) ----------------
+// Shooting (front view). A left-handed shot: blade on the athlete's left, so the
+// backswing rises on the left and the shot and follow-through go to the athlete's right.
 const shotStance = { spine: 22, neck: -18, ...both({ hip: 36, knee: 44, ankle: 20, hipAbd: 24 }) };
-const slapSetup = holdStick(P(shotStance), ice(30, 70), air(4, 12, -6));
-const slapBack = holdStick(P(shotStance, { twist: -46, turn: -10, hipL: 24, kneeL: 20, hipR: 44, kneeR: 54 }), air(-30, 110, -80), air(-2, 30, -8));
-const slapImpact = holdStick(P(shotStance, { twist: 6, hipL: 46, kneeL: 56, hipR: 26, kneeR: 30, bend: 6 }), ice(20, 72), air(6, 8, 8));
-const slapFollow = holdStick(P(shotStance, { twist: 44, turn: 20, hipL: 44, kneeL: 50, hipR: 16, kneeR: 20, ankleR: -30, bend: 10 }), air(40, 70, 110), air(10, 30, 20));
-/** The puck: on the blade until contact, then off towards the net (the athlete's left). */
+const slapSetup = holdStick(P(shotStance), ice(30, 44), air(4, 12, -6));
+const slapBack = holdStick(P(shotStance, { twist: 46, turn: 10, hipR: 24, kneeR: 20, hipL: 44, kneeL: 54 }), air(-30, 110, 80), air(-2, 34, 10));
+const slapImpact = holdStick(P(shotStance, { twist: -6, hipR: 46, kneeR: 56, hipL: 26, kneeL: 30, bend: -6 }), ice(20, 30), air(6, 10, -8));
+const slapFollow = holdStick(P(shotStance, { twist: -44, turn: -20, hipR: 44, kneeR: 50, hipL: 16, kneeL: 20, ankleL: -30, bend: -10 }), air(40, 70, -110), air(10, 30, -20));
+/** The puck: on the blade until contact, then off towards the net (the athlete's right). */
 const PUCK = { r: 3.4, shape: 'puck', color: 'black' };
-const shotAway = (h = 14) => ({ at: [70, h, 300] });
+const shotAway = (h = 14) => ({ at: [70, h, -300] });
 def('hockey-slap-shot', 'Slap shot', {
   view: 'front', thumb: 2, implement: stick(), ball: PUCK,
   keyframes: [
     kf(slapSetup, 'feet', { hold: 0.3, move: 0.5, ball: 'head' }),
     kf(slapBack, 'feet', { hold: 0.15, move: 0.22 }),
     kf(slapImpact, 'feet', { move: 0.14, ball: 'head' }),
-    kf(slapFollow, 'L+Rtoe', { hold: 0.4, move: 0.6, ball: shotAway(24) }),
+    kf(slapFollow, 'R+Ltoe', { hold: 0.4, move: 0.6, ball: shotAway(24) }),
     kf(slapSetup, 'feet', { hold: 0.1, ball: 'none' }),
   ],
 });
-const snapBack = holdStick(P(shotStance, { twist: -20, hipR: 42, kneeR: 50 }), ice(0, 50), air(0, 12, -6));
+const snapBack = holdStick(P(shotStance, { twist: 20, hipL: 42, kneeL: 50 }), ice(0, 50), air(0, 12, 4));
 // While the stick is raised, the puck waits on the ice where the blade meets it at impact.
 {
   const p = lib.patterns.find((q) => q.slug === 'hockey-slap-shot');
@@ -158,21 +159,21 @@ def('hockey-snap-shot', 'Snap shot', {
     kf(slapSetup, 'feet', { hold: 0.25, move: 0.3, ball: 'head' }),
     kf(snapBack, 'feet', { hold: 0.05, move: 0.14, ball: 'head' }),
     kf(slapImpact, 'feet', { move: 0.12, ball: 'head' }),
-    kf(holdStick(P(shotStance, { twist: 30, turn: 14, hipL: 42, kneeL: 50, hipR: 18, kneeR: 24 }), air(40, 20, 100), air(10, 16, 14)), 'feet', { hold: 0.4, move: 0.5, ball: shotAway() }),
+    kf(holdStick(P(shotStance, { twist: -30, turn: -14, hipR: 42, kneeR: 50, hipL: 18, kneeL: 24 }), air(40, 20, -100), air(10, 16, -14)), 'feet', { hold: 0.4, move: 0.5, ball: shotAway() }),
     kf(slapSetup, 'feet', { hold: 0.1, ball: 'none' }),
   ],
 });
 
 // Wrist shot: the blade stays on the ice, sweeping the puck from behind the
 // back foot forward while the weight moves back to front, then a low-to-high finish.
-const wristLoad = P(shotStance, { twist: -26, hipR: 44, kneeR: 54, hipL: 28, kneeL: 30 });
+const wristLoad = P(shotStance, { twist: 26, hipL: 44, kneeL: 54, hipR: 28, kneeR: 30 });
 def('hockey-wrist-shot', 'Wrist shot', {
   view: 'front', thumb: 1, implement: stick(), ball: PUCK,
   keyframes: [
-    kf(holdStick(P(shotStance, { twist: -26, hipR: 44, kneeR: 54, hipL: 28, kneeL: 30 }), ice(-6, 20), air(0, 12, -8)), 'feet', { hold: 0.3, move: 0.3, ball: 'head' }),
-    kf(holdStick(plantFeet(P(shotStance, { twist: 8, hipL: 44, kneeL: 54, hipR: 28, kneeR: 32 }), wristLoad), ice(24, 64), air(8, 10, 6)), 'feet', { move: 0.18, ball: 'head' }),
-    kf(holdStick(plantFeet(P(shotStance, { twist: 34, turn: 12, hipL: 44, kneeL: 50, hipR: 18, kneeR: 24 }), wristLoad), air(40, 30, 100), air(10, 18, 16)), 'feet', { hold: 0.4, move: 0.5, ball: shotAway(30) }),
-    kf(holdStick(P(shotStance, { twist: -26, hipR: 44, kneeR: 54, hipL: 28, kneeL: 30 }), ice(-6, 20), air(0, 12, -8)), 'feet', { hold: 0.1, ball: 'none' }),
+    kf(holdStick(wristLoad, ice(-6, 60), air(0, 12, 6)), 'feet', { hold: 0.3, move: 0.3, ball: 'head' }),
+    kf(holdStick(plantFeet(P(shotStance, { twist: -8, hipR: 44, kneeR: 54, hipL: 28, kneeL: 32 }), wristLoad), ice(24, 14), air(8, 10, -6)), 'feet', { move: 0.18, ball: 'head' }),
+    kf(holdStick(plantFeet(P(shotStance, { twist: -34, turn: -12, hipR: 44, kneeR: 50, hipL: 18, kneeL: 24 }), wristLoad), air(40, 30, -100), air(10, 18, -16)), 'feet', { hold: 0.4, move: 0.5, ball: shotAway(30) }),
+    kf(holdStick(wristLoad, ice(-6, 60), air(0, 12, 6)), 'feet', { hold: 0.1, ball: 'none' }),
   ],
 });
 def('hockey-stickhandling-dryland', 'Dryland stickhandling', {

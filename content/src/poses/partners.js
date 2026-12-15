@@ -118,8 +118,9 @@ withPartners('pickleball-dink-rally', 'pickleball-dink', [{ pattern: 'pickleball
 withPartners('volley-rally', 'volley', [{ pattern: 'volley', at: [260, 0], sync: [0, 1] }], { balls: { 0: 'c0:head' } });
 
 // ── Volleyball and roundnet ───────────────────────────────────────────────
+// Stills: the approach, the plant, and the contact at full reach (the automatic pick missed the hit).
 withPartners('vb-spike-set', 'vb-spike', [{ pattern: 'vb-set', at: [120, 230], facing: 250, sync: [0, 1] }],
-  { balls: { 0: 'c0:hands', 1: { at: [100, 190, -10] }, 2: { at: [90, 228, -10] }, 3: { at: [62, 212, -12] } } });
+  { extra: { stills: [0, 2, 5] }, balls: { 0: 'c0:hands', 1: { at: [100, 190, -10] }, 2: { at: [90, 228, -10] }, 3: { at: [62, 212, -12] } } });
 withPartners('vb-forearm-pass-served', 'vb-forearm-pass', [{ pattern: 'throw-partner', at: [420, 0], sync: [0, 1] }], { balls: { 0: 'c0:hands' }, arcs: { 0: 60 } });
 withPartners('vb-shuffle-dig-fed', 'vb-shuffle-dig', [{ pattern: 'throw-partner', at: [420, 0], sync: [0, 1] }], { balls: { 0: 'c0:hands' }, arcs: { 0: 30 }, extra: { view: 'three-quarter' } });
 withPartners('vb-shuffle-dig-pair', 'vb-shuffle-dig', [{ pattern: 'throw-partner', at: [420, 0], sync: [0, 1] }, { pattern: 'vb-shuffle-dig', at: [0, -130], facing: 0, phase: 0.5 }], { balls: { 0: 'c0:hands' }, arcs: { 0: 30 }, extra: { view: 'three-quarter' } });
@@ -201,8 +202,8 @@ withPartners('handball-feint-defender', 'handball-feint', [], { extra: { fixture
 
 // ── Stick sports ──────────────────────────────────────────────────────────
 // The feed comes from the forehand side, ahead of the shooter (off the half-wall), never from behind the shot line.
-withPartners('hockey-snap-shot-fed', 'hockey-snap-shot', [{ pattern: 'hockey-pass-partner', at: [150, -300], facing: 117 }]);
-withPartners('hockey-slap-shot-fed', 'hockey-slap-shot', [{ pattern: 'hockey-pass-partner', at: [150, -300], facing: 117 }]);
+withPartners('hockey-snap-shot-fed', 'hockey-snap-shot', [{ pattern: 'hockey-pass-partner', at: [150, 300], facing: 63 }]);
+withPartners('hockey-slap-shot-fed', 'hockey-slap-shot', [{ pattern: 'hockey-pass-partner', at: [150, 300], facing: 63 }]);
 // The partner calling the corner stands aside, out of the line of the shot (the puck goes to the athlete's left).
 withPartners('hockey-wrist-shot-partner', 'hockey-wrist-shot', [{ pattern: 'stand-watch', at: [120, -220], facing: 120 }]);
 withPartners('hockey-walk-to-position-called', 'hockey-walk-to-position', [{ pattern: 'signal-partner', at: [300, 0] }]);
@@ -244,7 +245,8 @@ withPartners('burpee-called', 'burpee', [{ pattern: 'signal-partner', at: [220, 
     view: 'side', thumb: 2,
     keyframes: [
       { ...burpee[11], hold: 0.7, move: 0.22 },
-      { ...burpee[12], hold: 0, move: 0.2 },
+      { ...burpee[12], hold: 0, move: 0.1 },
+      { ...burpee[13], hold: 0, move: 0.12 },
       { ...accel[1], hold: 0, move: 0.18 },
       { ...accel[2] },
       { ...accel[3], hold: 0.3 },

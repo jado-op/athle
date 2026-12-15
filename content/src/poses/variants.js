@@ -81,7 +81,8 @@ const stepRaise = base('calf-raise-step');
 def('calf-raise-step-straight', 'Standing calf raise off a step', {
   ...stepRaise, keyframes: [stepRaise.keyframes[0], { ...stepRaise.keyframes[1], move: 0.8 }, { ...stepRaise.keyframes[0], hold: 0.1 }],
 });
-def('calf-raise-step-single', 'Single-leg calf raise off a step', edit(BY_LOCAL('calf-raise-step-straight'), () => ({ hipL: 10, kneeL: 70, ankleL: 10 }), rightOnly));
+def('calf-raise-step-single', 'Single-leg calf raise off a step', { ...edit(BY_LOCAL('calf-raise-step-straight'), () => ({ hipL: 10, kneeL: 70, ankleL: 10 }), rightOnly),
+  fixture: { kind: 'box', under: 'feet', width: 16, shift: 21, top: 16 } });
 def('vertical-jump-single-leg', 'Single-leg countermovement jump', edit(base('vertical-jump'), (q) => ({ hipL: q.hipR + 25, kneeL: Math.min(150, q.kneeR + 75), ankleL: 10 }), rightOnly));
 def('prone-leg-curl-single', 'Single-leg lying leg curl', edit(base('prone-leg-curl'), () => ({ kneeL: 4 })));
 

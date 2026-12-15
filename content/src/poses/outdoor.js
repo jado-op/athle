@@ -257,7 +257,8 @@ def('tuck-front-lever', 'Tuck front lever', {
 });
 /** Traversing the wall: hands and feet on holds, moving sideways, looking at each foothold. */
 const onWall = (reachL, reachR, footL, footR) => P({ spine: -4, neck: 10, shoulderL: 160, shoulderAbdL: 20 + reachL, elbowL: 20, shoulderR: 160, shoulderAbdR: 20 + reachR, elbowR: 20,
-  hipL: 40 + footL, kneeL: 70, ankleL: 10, hipAbdL: 30, hipR: 40 + footR, kneeR: 70, ankleR: 10, hipAbdR: 30, lift: 50 });
+  // Frog feet: knees out to the sides so the hips stay close to the wall and the feet sit on its face.
+  hipL: 20 + footL * 0.6, kneeL: 84, ankleL: 10, hipAbdL: 44, hipRotL: -24, hipR: 20 + footR * 0.6, kneeR: 84, ankleR: 10, hipAbdR: 44, hipRotR: -24, lift: 50 });
 def('climb-traverse', 'Silent-feet traverse', {
   view: 'back', fixture: { kind: 'climbwall', at: 26 }, loop: true, thumb: 0,
   path: { kind: 'shuttle', length: 180, dir: 'left', speed: 30 },

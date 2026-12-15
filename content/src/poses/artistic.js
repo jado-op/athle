@@ -4,7 +4,8 @@
  * with their real shapes (toe touch, herkie, pike), cheer motions, stunts
  * with a flyer, leaps, pirouettes and développés.
  */
-import { P, both, flatHands, ground, kf, library, mirror, plantFeet, reachBoth, side } from './kit.js';
+import { keyframeAt, placeKeyframes } from '../rig3d.js';
+import { P, both, flatHands, ground, kf, library, mirror, plantFeet, reach, reachBoth, side } from './kit.js';
 
 const lib = library();
 const def = lib.def;
@@ -36,11 +37,11 @@ const herkie = P({ hipL: 100, hipAbdL: 60, kneeL: 0, ankleL: -30, hipR: -20, kne
 const pike = P(both({ hip: 100, knee: 0, ankle: -30, shoulder: 100, elbow: 0 }), { spine: 30, lift: 50 });
 def('toe-touch-jump', 'Toe-touch jump', { view: 'front', thumb: 3, keyframes: jump(toeTouch) });
 def('cheer-jump-series', 'Toe touch, herkie and pike jumps', {
-  view: 'three-quarter', thumb: 3,
+  view: 'three-quarter', thumb: 3, stills: [3, 9, 15],
   keyframes: [...jump(toeTouch), ...jump(herkie), ...jump(pike)],
 });
 def('tuck-jumps-rebound', 'Tuck jumps', {
-  view: 'side', loop: true, thumb: 1,
+  view: 'side', loop: true, thumb: 1, stills: [0, 1],
   keyframes: [
     kf(dip(both({ shoulder: 20, elbow: 20 })), 'feet', { move: 0.16 }),
     kf(P(both({ hip: 120, knee: 140, ankle: -20, shoulder: 60, elbow: 60 }), { spine: 10, lift: 40 }), 'air', { move: 0.2 }),
@@ -48,7 +49,7 @@ def('tuck-jumps-rebound', 'Tuck jumps', {
   ],
 });
 def('jump-stick-landing', 'Small jumps, stuck landings', {
-  view: 'three-quarter', thumb: 2,
+  view: 'three-quarter', thumb: 2, stills: [0, 2, 4],
   keyframes: [
     kf(stand(), 'feet', { hold: 0.2, move: 0.2 }),
     kf(P(both({ ankle: -20, shoulder: 60 }), { lift: 14 }), 'air', { move: 0.2 }),
@@ -60,21 +61,22 @@ def('jump-stick-landing', 'Small jumps, stuck landings', {
 
 // ── Cheer motions, stunts and balance ─────────────────────────────────────
 def('cheer-motions', 'Sharp motions', {
-  view: 'front', loop: true, thumb: 0,
+  view: 'front', loop: true, thumb: 0, stills: [0, 2],
   keyframes: [HIGH_V, LOW_V, T, TOUCHDOWN, DAGGERS, HIPS].map((arms) => kf(stand(arms), 'feet', { hold: 0.5, move: 0.1 })),
 });
 /** Liberty: standing on one leg, the other knee up with its foot at the knee, arms high. */
-const liberty = P({ hipR: 90, kneeR: 120, hipRotR: 40, hipAbdR: 30, ankleR: -30 }, HIGH_V);
+const liberty = P({ hipR: 80, kneeR: 130, hipRotR: 50, hipAbdR: 40, ankleR: -40 }, HIGH_V);
 def('liberty-hold', 'Liberty balance', {
   view: 'front', loop: true, thumb: 0,
   keyframes: [kf(liberty, 'L', { hold: 1.2, move: 0.4 }), kf(P(liberty, { bend: 2 }), 'L', { hold: 1.2, move: 0.4 })],
 });
 def('liberty-heel-stretch', 'Liberty, then heel stretch', {
-  view: 'front', thumb: 1,
+  view: 'front', thumb: 1, stills: [1, 2],
   keyframes: [
     kf(stand(), 'feet', { hold: 0.3, move: 0.5 }),
     kf(liberty, 'L', { hold: 1.5, move: 0.8 }),
-    kf(P({ hipR: 150, hipAbdR: 20, kneeR: 0, ankleR: -20, shoulderR: 170, elbowR: 10, shoulderL: 150, shoulderAbdL: 40 }), 'L', { hold: 1.5, move: 0.6 }),
+    // Heel stretch: the leg straight up in front, the same-side hand holding the heel.
+    kf(reach(P({ hipR: 150, hipAbdR: 20, kneeR: 0, ankleR: -20, shoulderL: 150, shoulderAbdL: 40 }), 'R', (sk) => sk.R.heel), 'L', { hold: 1.5, move: 0.6 }),
     kf(stand(), 'feet', { hold: 0.3 }),
   ],
 });
@@ -82,12 +84,12 @@ def('liberty-heel-stretch', 'Liberty, then heel stretch', {
 def('base-prep-hold', 'Base hold (quarter squat)', {
   view: 'three-quarter', implement: { kind: 'dumbbells', at: 'hands' }, loop: true, thumb: 0,
   keyframes: [
-    kf(P(both({ hip: 30, knee: 40, ankle: 18, hipAbd: 16, shoulder: 80, elbow: 110 }), { spine: 8 }), 'feet', { hold: 1, move: 0.6 }),
-    kf(P(both({ hip: 32, knee: 42, ankle: 18, hipAbd: 16, shoulder: 80, elbow: 112 }), { spine: 9 }), 'feet', { hold: 1, move: 0.6 }),
+    kf(P(both({ hip: 30, knee: 40, ankle: 18, hipAbd: 16, shoulder: 35, shoulderAbd: 14, elbow: 145 }), { spine: 8 }), 'feet', { hold: 1, move: 0.6 }),
+    kf(P(both({ hip: 32, knee: 42, ankle: 18, hipAbd: 16, shoulder: 35, shoulderAbd: 14, elbow: 146 }), { spine: 9 }), 'feet', { hold: 1, move: 0.6 }),
   ],
 });
 def('dumbbell-push-press', 'Dumbbell push press (base press)', {
-  view: 'three-quarter', implement: { kind: 'dumbbells', at: 'hands' }, thumb: 2,
+  view: 'three-quarter', implement: { kind: 'dumbbells', at: 'hands' }, thumb: 2, stills: [0, 1, 2],
   keyframes: [
     kf(P(both({ hipAbd: 10, shoulder: 20, shoulderAbd: 60, elbow: 130 })), 'feet', { hold: 0.3, move: 0.3 }),
     kf(P(both({ hip: 20, knee: 26, ankle: 12, hipAbd: 10, shoulder: 20, shoulderAbd: 60, elbow: 130 }), { spine: 6 }), 'feet', { move: 0.2 }),
@@ -115,7 +117,7 @@ def('stunt-timing', 'Stunt timing on counts', {
 });
 const danceStep = (s, arms) => kf(P({ [`hip${s}`]: 30, [`knee${s}`]: 40, [`ankle${s}`]: 10, spine: 6 }, arms), s === 'L' ? 'R' : 'L', { move: 0.2, travel: [0, s === 'L' ? 20 : -20] });
 def('cheer-routine-circuit', 'Routine run-through: motions, jumps, dance', {
-  view: 'front', thumb: 6,
+  view: 'front', thumb: 6, stills: [0, 6, 10],
   keyframes: [
     kf(stand(HIGH_V), 'feet', { hold: 0.3, move: 0.1 }), kf(stand(T), 'feet', { hold: 0.3, move: 0.1 }), kf(stand(DAGGERS), 'feet', { hold: 0.3, move: 0.1 }),
     ...jump(toeTouch),
@@ -123,13 +125,21 @@ def('cheer-routine-circuit', 'Routine run-through: motions, jumps, dance', {
     kf(stand(HIPS), 'feet', { hold: 0.4 }),
   ],
 });
-/** Hollow on the back, roll to an arch on the front, roll back. */
+/**
+ * Hollow on the back, roll to an arch on the front, rock back through the side to the hollow. With
+ * turn 90 + bend 90 the body lies along the floor and `spine` rolls it about its own long
+ * axis (−90 on the back, 0 on the side, 90 face down), so the head never swings round.
+ */
+const lying = (roll, limbs) => P({ turn: 90, bend: 90, spine: roll }, limbs);
+const HOLLOW = { ...both({ hip: 28, knee: 0, ankle: -30, shoulder: 150, shoulderAbd: 6, elbow: 0 }), neck: 24 };
+const ARCH = { ...both({ hip: -18, knee: 0, ankle: -40, shoulder: 165, shoulderAbd: 6, elbow: 0 }), neck: -16 };
+const SIDE_LINE = both({ hip: 4, knee: 0, ankle: -35, shoulder: 165, shoulderAbd: 4, elbow: 0 });
 def('hollow-arch-roll', 'Hollow to arch rocks', {
-  view: 'three-quarter', thumb: 0,
+  view: 'three-quarter', loop: true, thumb: 0, stills: [0, 2],
   keyframes: [
-    kf(P(both({ hip: 42, knee: 0, ankle: -30, shoulder: 176, shoulderAbd: 6, elbow: 0 }), { spine: -72, neck: 20 }), 'air', { hold: 1.5, move: 0.8 }),
-    kf(P(both({ hip: 10, knee: 0, ankle: -30, shoulder: 176, elbow: 0 }), { bend: 88 }), 'air', { move: 0.6 }),
-    kf(P(both({ hip: -22, knee: 0, ankle: -40, shoulder: 170, elbow: 0 }), { spine: 78, neck: -20 }), 'front', { hold: 1.5, move: 0.8 }),
+    kf(lying(-90, HOLLOW), 'air', { hold: 1.5, move: 0.5 }),
+    kf(lying(0, SIDE_LINE), 'air', { move: 0.5 }),
+    kf(lying(90, ARCH), 'air', { hold: 1.5, move: 0.5 }),
   ],
 });
 /** Lying on the back, kick the jump leg up to the herkie shape, then stand and jump it. */
@@ -146,7 +156,7 @@ def('herkie-drill', 'Herkie drill', {
 
 // ── Tumbling (acrobatic: the body turns right over) ───────────────────────
 def('round-off-rebound', 'Round-off rebound', {
-  view: 'side', acrobatic: true, thumb: 4,
+  view: 'side', acrobatic: true, thumb: 4, stills: [2, 4, 7],
   keyframes: [
     kf(P({ hipL: 30, kneeL: 10, hipR: -10, kneeR: 20 }, TOUCHDOWN), 'feet', { hold: 0.3, move: 0.2 }),
     kf(P({ hipL: 90, kneeL: 90, ankleL: 10, hipR: -10, kneeR: 0, ankleR: -30 }, TOUCHDOWN, { lift: 12 }), 'air', { move: 0.2, travel: [40, 0] }),
@@ -159,26 +169,26 @@ def('round-off-rebound', 'Round-off rebound', {
     kf(P(both({ hip: 40, knee: 50, ankle: 22 }), both({ shoulder: 150, elbow: 0 }), { spine: 376, turn: 180 }), 'feet', { hold: 0.5 }),
   ],
 });
-def('back-tuck', 'Standing back tuck', {
-  view: 'side', acrobatic: true, thumb: 3, fixture: { kind: 'mat' },
+/** Back tuck prep: set the arms, jump up tall, then tuck and rotate back onto a stacked mat behind. */
+def('back-tuck', 'Back tuck prep onto a stacked mat', {
+  view: 'side', acrobatic: true, thumb: 3, stills: [2, 3, 4], fixture: { kind: 'box', from: -100, to: -24, top: 40, foam: true },
   keyframes: [
     kf(stand(TOUCHDOWN), 'feet', { hold: 0.3, move: 0.2 }),
     kf(dip(both({ shoulder: -40, elbow: 0 })), 'feet', { move: 0.14 }),
-    kf(P(both({ ankle: -30 }), TOUCHDOWN, { spine: -10 }), 'Ltoe+Rtoe', { move: 0.12 }),
-    kf(P(both({ hip: 120, knee: 130, ankle: -20, shoulder: 60, elbow: 60 }), { spine: -140, lift: 80 }), 'air', { move: 0.16, travel: [-10, 0] }),
-    kf(P(both({ hip: 110, knee: 120, ankle: -20, shoulder: 60, elbow: 60 }), { spine: -250, lift: 70 }), 'air', { move: 0.16, travel: [-6, 0] }),
-    kf(P(both({ hip: 30, knee: 30, ankle: 10, shoulder: 150, elbow: 0 }), { spine: -330, lift: 20 }), 'air', { move: 0.14 }),
-    kf(P(both({ hip: 50, knee: 60, ankle: 26, shoulder: 150, elbow: 0 }), { spine: -340 }), 'feet', { hold: 0.5 }),
+    kf(P(both({ ankle: -30 }), TOUCHDOWN, { spine: -6, neck: -10 }), 'Ltoe+Rtoe', { move: 0.14 }),
+    kf(P(both({ hip: 110, knee: 125, ankle: -20, shoulder: 70, elbow: 50 }), { spine: -70, neck: -20, lift: 70 }), 'air', { move: 0.2, travel: [-30, 0] }),
+    kf(P(both({ hip: 115, knee: 120, ankle: -20, shoulder: 60, elbow: 50 }), { spine: -115, neck: 10 }), 'air', { hold: 0.6, surface: 40, travel: [-8, 0] }),
   ],
 });
 def('back-handspring-barrel', 'Back handspring over a barrel', {
-  view: 'side', acrobatic: true, thumb: 3, fixture: { kind: 'ball', dx: -50, r: 34 },
+  view: 'side', acrobatic: true, thumb: 3, stills: [1, 3, 5], fixture: { kind: 'ball', dx: -28, r: 18 },
   keyframes: [
     kf(stand(TOUCHDOWN), 'feet', { hold: 0.3, move: 0.3 }),
     kf(P(both({ hip: 70, knee: 90, ankle: 30, shoulder: -40, elbow: 0 }), { spine: 10 }), 'feet', { move: 0.2 }),
     kf(P(both({ hip: -10, knee: 20, ankle: -20 }), TOUCHDOWN, { spine: -60 }), 'Ltoe+Rtoe', { move: 0.2, travel: [-20, 0] }),
     kf(flatHands(P(both({ hip: -20, knee: 10, ankle: -30 }), TOUCHDOWN, { spine: -170 })), 'hands', { move: 0.2, travel: [-60, 0] }),
-    kf(flatHands(P(both({ hip: 20, knee: 10, ankle: -30 }), TOUCHDOWN, { spine: -250 })), 'hands', { move: 0.16 }),
+    // Snap-down: past the handstand, hips piking the feet down fast.
+    kf(flatHands(P(both({ hip: 40, knee: 10, ankle: -30 }), TOUCHDOWN, { spine: -215 })), 'hands', { move: 0.16 }),
     kf(P(both({ hip: 30, knee: 30, ankle: 20 }), TOUCHDOWN, { spine: -350 }), 'feet', { move: 0.2, travel: [-40, 0] }),
     kf(P(both({ hip: 30, knee: 40, ankle: 20, shoulder: 150, elbow: 0 }), { spine: -350 }), 'feet', { hold: 0.4 }),
   ],
@@ -186,7 +196,7 @@ def('back-handspring-barrel', 'Back handspring over a barrel', {
 
 // ── Gymnastics apparatus and holds ─────────────────────────────────────────
 def('handstand-shrugs', 'Handstand shoulder shrugs against the wall', {
-  view: 'side', acrobatic: true, loop: true, thumb: 0, fixture: { kind: 'wall', at: -34 },
+  view: 'side', acrobatic: true, loop: true, thumb: 0, fixture: { kind: 'wall', at: -39 },
   keyframes: [
     kf(flatHands(P(both({ hip: 0, knee: 0, ankle: -30, shoulder: 176, shoulderAbd: 4, elbow: 0 }), { spine: 176, neck: -10 })), 'hands', { hold: 0.4, move: 0.6 }),
     kf(flatHands(P(both({ hip: 0, knee: 0, ankle: -30, shoulder: 186, shoulderAbd: 4, elbow: 0 }), { spine: 178, neck: -10 })), 'hands', { hold: 0.4, move: 0.6 }),
@@ -215,7 +225,7 @@ def('beam-walk', 'Beam walks and arabesque', {
 });
 /** Active flexibility: front, side and back leg lifts held at the top, no swing. */
 def('leg-lift-holds', 'Active flexibility kicks', {
-  view: 'three-quarter', thumb: 1,
+  view: 'three-quarter', thumb: 1, stills: [1, 3, 5],
   keyframes: [
     kf(stand(both({ shoulderAbd: 70 })), 'feet', { hold: 0.2, move: 0.8 }),
     kf(P({ hipR: 110, kneeR: 0, ankleR: -30, shoulderAbdL: 70, shoulderAbdR: 70 }), 'L', { hold: 1, move: 0.8 }),
@@ -228,7 +238,7 @@ def('leg-lift-holds', 'Active flexibility kicks', {
 });
 /** Vault: run, hurdle onto the board, punch up and forward, stick the landing. */
 def('vault-board-punch', 'Vault board punch', {
-  view: 'side', thumb: 4, fixture: { kind: 'box', from: 90, to: 140, top: 10 },
+  view: 'side', thumb: 4, stills: [3, 4, 5], fixture: { kind: 'box', from: 90, to: 140, top: 10 },
   keyframes: [
     kf(P({ hipL: 36, kneeL: 18, ankleL: 2, hipR: -12, kneeR: 96, ankleR: -24, shoulderL: -40, shoulderR: 60, spine: 12 }), 'air', { move: 0.12 }),
     kf(P({ hipR: 36, kneeR: 18, ankleR: 2, hipL: -12, kneeL: 96, ankleL: -24, shoulderR: -40, shoulderL: 60, spine: 12 }), 'air', { move: 0.12, travel: [50, 0] }),
@@ -239,10 +249,12 @@ def('vault-board-punch', 'Vault board punch', {
   ],
 });
 /** Straddle press prep: sitting straddled, lean forward and lift the legs with the hip flexors. */
-const straddleSit = (lift) => P(both({ hip: 100 + lift, hipAbd: 40, knee: 0, ankle: -30, shoulder: 70, elbow: 0 }), { spine: -10 + lift / 2 });
+/** Wide straddle sit, hands flat on the floor in front; `lift` leans the shoulders over the hands and raises the legs. */
+const straddleSit = (lift) => flatHands(reachBoth(P(both({ hip: 118 + lift, hipAbd: 42, knee: 0, ankle: -30 }), { spine: 30 + lift * 0.4, neck: -10 }),
+  ground(30, 10, 2.7), ground(30, -10, 2.7)));
 def('straddle-lift', 'Straddle press prep', {
   view: 'three-quarter', thumb: 1,
-  keyframes: [kf(straddleSit(0), 'air', { hold: 0.3, move: 0.5 }), kf(straddleSit(24), 'air', { hold: 1, move: 0.5 }), kf(straddleSit(0), 'air', { hold: 0.2 })],
+  keyframes: [kf(straddleSit(0), 'air', { hold: 0.3, move: 0.5 }), kf(straddleSit(30), 'hands', { hold: 1, move: 0.5 }), kf(straddleSit(0), 'air', { hold: 0.2 })],
 });
 /** Splits: right, left (supported on blocks), then middle. */
 def('splits-hold', 'Splits holds', {
@@ -256,7 +268,7 @@ def('splits-hold', 'Splits holds', {
 
 // ── Dance ──────────────────────────────────────────────────────────────────
 def('grand-jete', 'Grand jeté', {
-  view: 'side', thumb: 3,
+  view: 'side', thumb: 3, stills: [0, 3, 4],
   keyframes: [
     kf(P({ hipL: 36, kneeL: 18, ankleL: 2, hipR: -12, kneeR: 90, ankleR: -24, shoulderL: 60, shoulderR: 60, shoulderAbdL: 60, shoulderAbdR: 60 }), 'air', { move: 0.14 }),
     kf(P({ hipR: 36, kneeR: 18, ankleR: 2, hipL: -12, kneeL: 90, ankleL: -24, shoulderL: 60, shoulderR: 60, shoulderAbdL: 60, shoulderAbdR: 60 }), 'air', { move: 0.14, travel: [60, 0] }),
@@ -268,7 +280,7 @@ def('grand-jete', 'Grand jeté', {
 /** Relevé passé, then a single pirouette spotting the head, finishing in fourth. */
 const passe = (turn, neckTurn = 0) => P({ turn, neckTurn, hipR: 80, kneeR: 130, hipRotR: 50, hipAbdR: 40, ankleR: -40, ankleL: -40, ...both({ shoulder: 60, shoulderAbd: 30, elbow: 40 }) });
 def('pirouette', 'Pirouette with spotting', {
-  view: 'front', thumb: 2,
+  view: 'front', thumb: 2, stills: [0, 1, 2],
   keyframes: [
     kf(P({ hipL: 20, kneeL: 30, ankleL: 14, hipR: -20, kneeR: 30, ankleR: 10, ...both({ shoulder: 40, shoulderAbd: 50, elbow: 20 }) }), 'feet', { hold: 0.3, move: 0.3 }),
     kf(passe(0), 'Ltoe', { hold: 0.6, move: 0.2 }),
@@ -280,7 +292,7 @@ def('pirouette', 'Pirouette with spotting', {
 });
 /** Développé: through passé, unfold the leg front, side, back and hold each. */
 def('developpe', 'Développé extensions', {
-  view: 'three-quarter', thumb: 2,
+  view: 'three-quarter', thumb: 2, stills: [2, 4, 6],
   keyframes: [
     kf(stand(both({ shoulderAbd: 70 })), 'feet', { hold: 0.2, move: 0.6 }),
     kf(P({ hipR: 80, kneeR: 120, hipRotR: 40, ankleR: -30, shoulderAbdL: 70, shoulderAbdR: 70 }), 'L', { move: 0.6 }),
@@ -293,7 +305,7 @@ def('developpe', 'Développé extensions', {
   ],
 });
 /** Sautés in first: jump, land toe-ball-heel into a deep quiet plié. */
-const first = both({ hipRot: -40, hipAbd: 10 });
+const first = both({ hipRot: -40, hipAbd: 0 });
 def('saute-plie', 'Sautés landing in plié', {
   view: 'front', loop: true, thumb: 1,
   keyframes: [
@@ -305,14 +317,14 @@ def('saute-plie', 'Sautés landing in plié', {
 });
 /** Fouetté prep: plié, relevé, the working leg front, whipped to the side, into passé. */
 def('fouette-prep', 'Fouetté prep', {
-  view: 'front', thumb: 3,
+  view: 'front', thumb: 3, stills: [1, 2, 3],
   keyframes: [
-    kf(P({ hipL: 30, kneeL: 40, ankleL: 20, hipR: 30, kneeR: 40, ankleR: 20, ...both({ shoulder: 40, shoulderAbd: 60, elbow: 20 }) }), 'feet', { hold: 0.2, move: 0.3 }),
+    kf(P({ hipL: 20, kneeL: 34, ankleL: 16, hipR: -20, kneeR: 34, ankleR: 12, ...both({ shoulder: 40, shoulderAbd: 60, elbow: 20 }) }), 'feet', { hold: 0.2, move: 0.3 }),
     kf(P({ hipR: 90, kneeR: 0, ankleR: -40, ankleL: -40, ...both({ shoulder: 40, shoulderAbd: 60, elbow: 20 }) }), 'Ltoe', { move: 0.3 }),
     kf(P({ hipR: 20, hipAbdR: 80, kneeR: 0, ankleR: -40, ankleL: -40, ...both({ shoulder: 10, shoulderAbd: 85, elbow: 0 }) }), 'Ltoe', { move: 0.2 }),
     kf(passe(0), 'Ltoe', { hold: 0.4, move: 0.3 }),
     kf(passe(360), 'Ltoe', { move: 0.5 }),
-    kf(P({ turn: 360, hipL: 30, kneeL: 40, ankleL: 20, hipR: 30, kneeR: 40, ankleR: 20, ...both({ shoulder: 40, shoulderAbd: 60, elbow: 20 }) }), 'feet', { hold: 0.3 }),
+    kf(P({ turn: 360, hipL: 20, kneeL: 34, ankleL: 16, hipR: -20, kneeR: 34, ankleR: 12, ...both({ shoulder: 40, shoulderAbd: 60, elbow: 20 }) }), 'feet', { hold: 0.3 }),
   ],
 });
 /** Across the floor: chassés, a leap, a turn — back and forth. */
@@ -336,7 +348,7 @@ const clap = P(both({ shoulder: 80, shoulderAbd: -10, elbow: 30 }));
 const thighSlap = P(both({ shoulder: -10, shoulderAbd: 14, elbow: 20 }), { spine: 6 });
 const chestSlap = P(both({ shoulder: 50, shoulderAbd: -20, elbow: 130 }));
 def('step-stomp-clap', 'Stomp-stomp-clap', {
-  view: 'three-quarter', loop: true, thumb: 0,
+  view: 'three-quarter', loop: true, thumb: 0, stills: [0, 4, 5],
   keyframes: [
     kf(stompUp('L'), 'R', { move: 0.14 }), kf(P(), 'feet', { hold: 0.1, move: 0.14 }),
     kf(stompUp('R'), 'L', { move: 0.14 }), kf(P(), 'feet', { hold: 0.1, move: 0.14 }),
@@ -352,7 +364,7 @@ def('body-percussion', 'Body percussion with stomps', {
   ],
 });
 def('stomp-jumps', 'Power stomp jumps', {
-  view: 'three-quarter', loop: true, thumb: 1,
+  view: 'three-quarter', loop: true, thumb: 1, stills: [0, 1, 3],
   keyframes: [
     kf(P(both({ hip: 40, knee: 50, ankle: 22, shoulder: -30 }), { spine: 16 }), 'feet', { move: 0.16 }),
     kf(P(both({ ankle: -30, shoulder: 150, shoulderAbd: 30 }), { lift: 28 }), 'air', { move: 0.18 }),
@@ -402,12 +414,12 @@ def('flag-spin', 'Flag spins', {
   keyframes: [
     kf(pole(P(), at(20, 20, 10), at(20, 120, -20)), 'feet', { move: 0.22 }),
     kf(pole(P(), at(20, 30, -10), at(20, 30, -120)), 'feet', { move: 0.22 }),
-    kf(pole(P(), at(20, 50, -10), at(30, 0, 30)), 'feet', { move: 0.22 }),
+    kf(pole(P(), at(20, 50, -10), at(30, 22, 30)), 'feet', { move: 0.22 }),
     kf(pole(P(), at(20, 30, 10), at(20, 30, 120)), 'feet', { move: 0.22 }),
   ],
 });
 def('flag-toss', 'Flag toss and catch', {
-  view: 'three-quarter', ball: FLAG_TOSS, thumb: 2,
+  view: 'three-quarter', ball: FLAG_TOSS, thumb: 2, stills: [0, 2, 3],
   keyframes: [
     kf(P(both({ hip: 20, knee: 26, ankle: 12, shoulder: 60, elbow: 40 })), 'feet', { hold: 0.3, move: 0.3, ball: { at: [20, 40, 0] } }),
     kf(P(both({ shoulder: 160, elbow: 10 })), 'feet', { move: 0.2, ball: { at: [20, 120, 0] } }),
@@ -417,7 +429,7 @@ def('flag-toss', 'Flag toss and catch', {
   ],
 });
 def('flag-holds', 'Flag holds: out, overhead, present', {
-  view: 'three-quarter', implement: FLAG, thumb: 0,
+  view: 'three-quarter', implement: FLAG, thumb: 0, stills: [0, 1, 2],
   keyframes: [
     kf(pole(P(), at(30, 30, 0), at(160, 40, 0)), 'feet', { hold: 1.5, move: 0.6 }),
     kf(pole(P(), at(10, 70, 20), at(10, 90, -120)), 'feet', { hold: 1.5, move: 0.6 }),
@@ -425,7 +437,7 @@ def('flag-holds', 'Flag holds: out, overhead, present', {
   ],
 });
 def('flag-balance', 'Arabesque and passé with the flag', {
-  view: 'three-quarter', implement: FLAG, thumb: 1,
+  view: 'three-quarter', implement: FLAG, thumb: 1, stills: [1, 2],
   keyframes: [
     kf(pole(P(), at(20, 20, 0), at(60, 140, 0)), 'feet', { hold: 0.3, move: 0.6 }),
     kf(pole(P({ spine: 30, hipR: -60, kneeR: 0, ankleR: -30 }), at(30, 30, 0), at(80, 140, 0)), 'L', { hold: 2, move: 0.6 }),
@@ -488,6 +500,25 @@ def('front-carry', 'Front-held carry', {
   view: 'three-quarter', implement: { kind: 'goblet', at: 'chest' }, loop: true, thumb: 0, path: { kind: 'line', length: 300, speed: 90 },
   keyframes: marchFrames((p) => reachBoth(p, at(20, 44, 5), at(20, 44, -5))),
 });
+
+// Barre work: the working leg is the left (the near side), the right hand rests on a barre
+// (a wall at the right side), so the kicks and extensions never cross it.
+{
+  const barre = (p) => reach(p, 'R', (sk) => [sk.pelvis[0] + 6, sk.pelvis[1] + 22, sk.pelvis[2] - 56]);
+  for (const slug of ['leg-lift-holds', 'developpe']) {
+    const p = lib.patterns.find((q) => q.slug === slug);
+    p.keyframes = p.keyframes.map((k) => ({ ...k, pose: barre(mirror(k.pose)), contact: k.contact === 'L' ? 'R' : k.contact }));
+    p.fixture = { kind: 'wall', side: 1, at: -70 };
+  }
+}
+// Handstand facing the wall: the wall where the toes touch it.
+{
+  const p = lib.patterns.find((q) => q.slug === 'handstand-shrugs');
+  const placed = placeKeyframes(p), k0 = keyframeAt(p, 0, placed);
+  const feet = ['L', 'R'].flatMap((s2) => [k0[s2].toe[0], k0[s2].heel[0], k0[s2].ankle[0]]);
+  // The toes rest on the wall at the top of the shrug, so they never press into it.
+  p.fixture = { kind: 'wall', at: Math.min(...feet) - 11 - k0.pelvis[0] };
+}
 
 export const ARTISTIC = lib.patterns;
 void ground; void mirror; void side;

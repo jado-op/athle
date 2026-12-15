@@ -27,7 +27,9 @@ const levelR = (p) => levelFeet(p, 'R', 'kneeR');
 // back so the feet stay square).
 
 const golfLegs = both({ hip: 42, knee: 22, ankle: 12, hipAbd: 9 });
-const golfAddress = handsOn(P(golfLegs, { spine: 34, neck: 22 }), inRoot(24, -12, 0));
+/** Address: elbows turned in toward the hips so the club head sits behind the ball (where impact meets it), not off to the trail side. */
+const addressArms = both({ shoulderRot: -40 });
+const golfAddress = handsOn(P(golfLegs, { spine: 34, neck: 22 }, addressArms), inRoot(24, -12, 0));
 const golfTop = reachBoth(
   P(golfLegs, { spine: 34, neck: 22, twist: -78, turn: -18, hipRotL: -14, hipRotR: 18, kneeL: 30, neckTurn: 60 }, side('L', { wrist: 75, shoulderRot: 60 }), side('R', { wrist: 10 })),
   inChest(12, 14, -22), inChest(10, 16, -26));
@@ -63,6 +65,7 @@ def('golf-swing-hold-finish', 'Golf swing, holding the finish', {
 def('golf-slow-swing', 'Slow-motion golf swing', {
   view: 'front',
   thumb: 2,
+  stills: [0, 1, 3],
   implement: { kind: 'club', at: 'L' },
   keyframes: [
     kf(golfAddress, 'feet', { hold: 0.4, move: 3.0 }),
@@ -75,7 +78,7 @@ def('golf-slow-swing', 'Slow-motion golf swing', {
 // Step-through: the lead foot starts beside the trail foot and steps toward
 // the target during the backswing (seen face-on, the step goes screen-left).
 const stepLegs = both({ hip: 36, knee: 20, ankle: 10, hipAbd: 2 });
-const golfStepAddress = handsOn(P(stepLegs, { spine: 30, neck: 20 }), inRoot(24, -12, 0));
+const golfStepAddress = handsOn(P(stepLegs, { spine: 30, neck: 20 }, addressArms), inRoot(24, -12, 0));
 const golfStepLift = reachBoth(
   P(stepLegs, { spine: 30, neck: 20, twist: -60, turn: -10, hipRotR: 10, neckTurn: 50, hipL: 50, kneeL: 45, hipAbdL: 14 }, side('L', { wrist: 25 })),
   inChest(12, 10, -22), inChest(10, 12, -26));
@@ -174,6 +177,7 @@ const spRelease = reach(P(stLegs(12, 10, 6), { spine: 6 }, side('L', { shoulder:
 def('disc-putt-straddle', 'Disc-golf straddle putt', {
   view: 'three-quarter',
   thumb: 2,
+  stills: [0, 1, 2],
   implement: { kind: 'disc', at: 'R' },
   keyframes: [
     kf(spSet, 'feet', { hold: 0.4, move: 0.45 }),
@@ -261,6 +265,29 @@ def('ultimate-layout-knees', 'Layout from the knees', {
   ],
 });
 
+// Safe falling from the knees (snowboard falls practised on a mat): forward
+// onto the forearms and knees with closed fists (never open hands), back to
+// tall kneeling, then sit down and roll onto the back, chin tucked, arms crossed.
+const fallKneel = P(both({ hip: 0, knee: 90, ankle: -50, shoulder: 40, elbow: 100, shoulderAbd: 10 }), { spine: 6, neck: -5 });
+const onForearms = P(both({ hip: 104, knee: 90, ankle: -50, shoulder: 110, elbow: 100, shoulderAbd: 10, wrist: 10 }), { spine: 106, neck: -30 });
+const armsCrossed = (p) => reachBoth(p, inChest(10, -10, -9), inChest(12, -4, 9));
+const sitDown = armsCrossed(P(both({ hip: 80, knee: 100, ankle: 10, hipAbd: 8 }), { spine: -20, neck: 35 }));
+const rollBack = armsCrossed(P(both({ hip: 95, knee: 95, ankle: 10, hipAbd: 8 }), { spine: -70, neck: 45 }));
+def('safe-fall-knees', 'Safe falls from the knees', {
+  view: 'side',
+  thumb: 1,
+  stills: [0, 2, 5],
+  fixture: { kind: 'mat' },
+  keyframes: [
+    kf(fallKneel, 'knees', { hold: 0.4, move: 0.3 }),
+    kf(P(both({ hip: 55, knee: 90, ankle: -50, shoulder: 75, elbow: 100, shoulderAbd: 10 }), { spine: 60, neck: -20 }), 'knees', { move: 0.25 }),
+    kf(onForearms, 'knees', { hold: 0.8, move: 0.6 }),
+    kf(fallKneel, 'knees', { hold: 0.4, move: 0.6 }),
+    kf(sitDown, 'air', { hold: 0.2, move: 0.5 }),
+    kf(rollBack, 'back', { hold: 0.8 }),
+  ],
+});
+
 // Skying: a two-foot take-off to catch at the highest point.
 const skyLoad = P(both({ hip: 64, knee: 78, ankle: 30, shoulder: -40, elbow: 10 }), { spine: 38, neck: -25 });
 const skyPeak = toeDown(P(both({ hip: 2, knee: 10, ankle: -30, shoulder: 175, shoulderAbd: 8, elbow: 6 }), { neck: -35, lift: 28 }), 'L');
@@ -281,7 +308,7 @@ const narrow = both({ hip: 36, knee: 20, ankle: 10, hipAbd: 1 });
 def('golf-feet-together', 'Feet-together swings', {
   view: 'front', thumb: 2, implement: { kind: 'club', at: 'L' },
   keyframes: [
-    kf(handsOn(P(narrow, { spine: 32, neck: 22 }), inRoot(22, -12, 0)), 'feet', { hold: 0.5, move: 0.9 }),
+    kf(handsOn(P(narrow, { spine: 32, neck: 22 }, addressArms), inRoot(22, -12, 0)), 'feet', { hold: 0.5, move: 0.9 }),
     kf(reachBoth(P(narrow, { spine: 32, neck: 22, twist: -60, turn: -10, neckTurn: 50 }, side('L', { wrist: 50, shoulderRot: 40 })), inChest(12, 4, -22), inChest(10, 6, -26)), 'feet', { hold: 0.1, move: 0.4 }),
     kf(handsOn(P(narrow, { spine: 32, neck: 22, twist: 8, turn: 14, neckTurn: -10 }), inRoot(20, -13, 2)), 'feet', { move: 0.3 }),
     kf(reachBoth(P(both({ hip: 10, knee: 8, hipAbd: 1 }), { spine: 8, twist: 30, turn: 50, neckTurn: -10 }), inChest(4, 10, 22), inChest(6, 8, 18)), 'feet', { hold: 3 }),
@@ -289,7 +316,8 @@ def('golf-feet-together', 'Feet-together swings', {
 });
 /** Pre-shot routine: stand behind the ball looking at the target, one rehearsal swing, walk in, set up, go. */
 def('golf-pre-shot-routine', 'Pre-shot routine', {
-  view: 'front', thumb: 5, implement: { kind: 'club', at: 'L' },
+  // stills index the keyframes after the automatic in-between steps (poses.js STEPPED): behind the ball, set up, finish.
+  view: 'front', thumb: 5, stills: [0, 6, 11], implement: { kind: 'club', at: 'L' },
   keyframes: [
     kf(reachBoth(P({ turn: 90, neckTurn: 10 }), inChest(20, -30, 4), inChest(20, -30, -4)), 'feet', { hold: 1, move: 0.6 }),
     kf(golfAddress, 'feet', { move: 0.8, travel: [0, 0] }),
@@ -307,7 +335,7 @@ const DISC_BALL = { r: 10, color: 'orange', shape: 'disc' };
 const pullThrough = levelFeet(reach(P(both({ hip: 20, knee: 24, ankle: 12 }), { spine: 12, hipAbdR: 20, twist: 0, neckTurn: -30 }, side('L', { shoulder: 30, elbow: 60 })), 'R', inRoot(20, 30, 10)), 'R', 'hipR');
 /** Standstill: reach straight back away from the target, pull through close to the chest, snap. */
 def('disc-backhand-standstill', 'Standstill backhand', {
-  view: 'front', thumb: 1, ball: DISC_BALL,
+  view: 'front', thumb: 1, stills: [0, 1, 3], ball: DISC_BALL,
   keyframes: [
     kf(xs0, 'feet', { hold: 0.4, move: 0.4, ball: 'R' }),
     kf(xs3, 'L', { hold: 0.2, move: 0.3, ball: 'R' }),

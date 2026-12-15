@@ -125,7 +125,7 @@ def('hurdle-walkover-track', 'Hurdle walkover (lead and trail leg)', {
     kf(P({ hipR: 24, kneeR: 6, ankleR: 0, hipL: -12, kneeL: 4, ankleL: -6, shoulderL: 10, shoulderR: 10 }), 'L+R', { move: 0.3, travel: [60, 0] }),
     kf(P({ hipR: 30, kneeR: 10, ankleR: 0, hipL: -10, kneeL: 14, ankleL: -34, shoulderL: 10, shoulderR: 10 }), 'R+Ltoe', { hold: 0.1, move: 0.5 }),
     kf(P({ spine: 6, hipR: 4, kneeR: 6, hipL: 50, kneeL: 110, ankleL: 0, hipAbdL: 70, hipRotL: 40, shoulderR: 40, shoulderL: -20, elbowL: 30, elbowR: 30 }), 'R', { move: 0.6 }),
-    kf(P({ hipL: 70, kneeL: 90, ankleL: 10, hipAbdL: 10, hipR: 0, kneeR: 4, shoulderR: 40, shoulderL: -20 }), 'R', { move: 0.4, travel: [10, 0] }),
+    kf(P({ hipL: 84, kneeL: 96, ankleL: 10, hipAbdL: 26, hipR: 0, kneeR: 4, shoulderR: 40, shoulderL: -20 }), 'R', { move: 0.4, travel: [10, 0] }),
     kf(P(both({ shoulderAbd: 20 })), 'feet', { hold: 0.3, travel: [30, 0] }),
   ],
 });

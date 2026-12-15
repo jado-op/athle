@@ -24,7 +24,7 @@ const edit = (spec, pose, contact) => ({
 const rightOnly = (c) => c.replace(/\bfeet\b/, 'R').replace('Ltoe+Rtoe', 'Rtoe');
 
 // ── Walls ─────────────────────────────────────────────────────────────────
-def('vertical-jump-wall', 'Jump and touch the wall', { ...base('vertical-jump'), fixture: { kind: 'wall', at: 34 } });
+def('vertical-jump-wall', 'Jump and touch the wall', { ...base('vertical-jump'), fixture: { kind: 'wall', side: 1, at: 35 } });
 def('approach-jump-wall', 'Approach jump, touching the wall', { ...base('approach-jump'), fixture: { kind: 'wall', side: 1, at: 36 } });
 
 // ── Mini hurdles, placed from the movement itself ─────────────────────────
@@ -108,8 +108,8 @@ function hurdlesBetween(xs, origin, { skip = 2, count = 6, height = 15 }) {
     keyframes: [
       kf(P(T, both({ hipAbd: 6 })), 'feet', { hold: 0.3, move: 0.3 }),
       kf(P(T, both({ hip: 60, knee: 70, ankle: 26, hipAbd: 8, shoulder: -30, elbow: 20 }), { spine: 30 }), 'feet', { hold: 0.05, move: 0.18 }),
-      kf(P(T, both({ hip: 30, knee: 50, ankle: -10, hipAbd: 8, shoulder: 60, elbow: 30 }), { spine: 12, lift: 30 }), 'air', { move: 0.2, travel: [34, 0] }),
-      kf(P(T, both({ hip: 56, knee: 66, ankle: 24, hipAbd: 8, shoulder: 50, elbow: 30 }), { spine: 26 }), 'feet', { hold: 0.35, move: 0.4, surface: 30, travel: [30, 0] }),
+      kf(P(T, both({ hip: 40, knee: 70, ankle: -10, hipAbd: 8, shoulder: 60, elbow: 30 }), { spine: 12, lift: 26 }), 'air', { move: 0.2, surface: 30, travel: [22, 0] }),
+      kf(P(T, both({ hip: 56, knee: 66, ankle: 24, hipAbd: 8, shoulder: 50, elbow: 30 }), { spine: 26 }), 'feet', { hold: 0.35, move: 0.4, surface: 30, travel: [42, 0] }),
       kf(P(T, both({ hipAbd: 6 })), 'feet', { hold: 0.3, surface: 30 }),
     ],
   });

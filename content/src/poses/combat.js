@@ -3,9 +3,9 @@
  * shoots while you sprawl, the one on top when you stand up, the one you
  * turn in on, the opponent you parry.
  */
-import { skeleton } from '../rig3d.js';
+import { add, apply, keyframeAt, norm, placeKeyframes, skeleton } from '../rig3d.js';
 import { STRENGTH } from './strength.js';
-import { P, air, both, flatHands, ground, handsToFloor, kf, levelFeet, library, mirror, reachBoth, side } from './kit.js';
+import { P, air, both, clear, flatHands, ground, handsToFloor, kf, levelFeet, library, mirror, reach, reachBoth, side } from './kit.js';
 
 const lib = library();
 const def = lib.def;
@@ -49,13 +49,13 @@ const sprawlFrames = [
   kf(stance(), 'feet', { hold: 0.2 }),
 ];
 def('wrestling-sprawl', 'Sprawl', {
-  view: 'three-quarter', thumb: 2,
-  cast: [{ pattern: 'wrestling-pen-step', at: [150, 0], facing: 180, phase: 0.22 }],
+  view: 'three-quarter', thumb: 2, stills: [0, 2],
+  cast: [{ pattern: 'wrestling-pen-step', at: [150, 0], facing: 180, phase: 0.16 }],
   keyframes: sprawlFrames,
 });
 def('wrestling-sprawl-and-shoot', 'Sprawl, then shoot', {
-  view: 'three-quarter', thumb: 2,
-  keyframes: [...sprawlFrames.slice(0, 5), ...penStep.slice(0, 4), kf(stance(), 'feet', { hold: 0.2, travel: [20, 0] })],
+  view: 'three-quarter', thumb: 2, stills: [0, 2, 6],
+  keyframes: [...sprawlFrames.slice(0, 3), kf(sprawlPike(), 'hands+Ltoe+Rtoe', { move: 0.26 }), ...penStep.slice(0, 4), kf(stance(), 'feet', { hold: 0.2, travel: [20, 0] })],
 });
 def('wrestling-motion', 'Stance and motion', {
   view: 'three-quarter', thumb: 0,
@@ -94,25 +94,30 @@ def('towel-pull-up', 'Gi / towel-grip pull-up', {
 });
 /** Wrestler's bridge: up on the feet and shoulders, turn onto the shoulder and hip, up to the knees. */
 def('wrestling-bridge-turn', 'Bridge and turn', {
-  view: 'three-quarter', thumb: 1,
+  view: 'three-quarter', thumb: 1, stills: [0, 1, 3],
   keyframes: [
-    kf(P({ spine: -90, neck: 10, ...both({ hip: 60, knee: 90, ankle: 0, shoulder: 10, elbow: 90, hipAbd: 14 }) }), 'air', { hold: 0.3, move: 0.6 }),
-    kf(P({ spine: -90, neck: 20, ...both({ hip: -10, knee: 80, ankle: 10, shoulder: 10, elbow: 90, hipAbd: 14 }) }), 'air', { hold: 0.5, move: 0.5 }),
+    // Lying on the back, knees bent, feet flat (the glute bridge's start), then hips driven high
+    // on the feet and shoulders — a hip bridge, the head never carrying the weight.
+    kf(spec('glute-bridge').keyframes[0].pose, 'feet', { hold: 0.3, move: 0.6 }),
+    kf(spec('glute-bridge').keyframes[3].pose, 'feet', { hold: 0.5, move: 0.5 }),
     kf(P({ spine: -60, neck: 10, bend: 60, ...both({ hip: 20, knee: 90, ankle: 0, hipAbd: 10 }), shoulderL: 60, elbowL: 60 }), 'air', { move: 0.5 }),
     kf(P({ spine: 20, turn: 180, ...both({ hip: 0, knee: 90, ankle: -60 }), shoulderL: 30, shoulderR: 30, elbowL: 60, elbowR: 60 }), 'knees', { hold: 0.4 }),
   ],
 });
-/** Hip heist: from hands and feet, thread one leg under and kick it through to face the other way. */
-/** On hands and toes, knees off the floor: the trunk tilted until flat palms and toes share the floor. */
-const bear = flatHands(handsToFloor(flatHands(handsToFloor(P({ neck: -20, ...both({ hip: 100, knee: 90, ankle: 30, shoulder: 90, elbow: 0, wrist: -85 }) }), 40, 130)), 40, 130));
+/** Hip heist: from a crab (sitting, hands and feet down, hips up), thread one leg under and kick it through to face the other way. */
+const crab = (turn = 0) => flatHands(reachBoth(P({ turn, spine: -48, neck: 12, ...both({ hip: 62, knee: 96, ankle: 14, hipAbd: 12, shoulderRot: -20 }) }),
+  ground(-26, 16, 2.7), ground(-26, -16, 2.7)));
+/** Mid-heist: the right hand and right foot down, the left leg kicked through under the body, hips turning to face down. */
+const heist = (turn) => flatHands(reach(P({ turn, spine: 40, neck: -24, hipR: 64, kneeR: 104, ankleR: 26, hipAbdR: 14,
+  hipL: 0, kneeL: 50, hipAbdL: -24, hipRotL: 10, ankleL: -30, shoulderL: 40, elbowL: 40, shoulderAbdL: 30 }), 'R', (sk) => [sk.pelvis[0] + 30, sk.R.ankle[1] + 2.7, sk.pelvis[2] - 16]));
 def('hip-heist', 'Hip heist series', {
-  view: 'three-quarter', thumb: 1,
+  view: 'three-quarter', thumb: 1, stills: [0, 1, 2],
   keyframes: [
-    kf(bear, 'hands+Ltoe+Rtoe', { hold: 0.2, move: 0.4 }),
-    kf(P({ spine: 60, neck: -10, turn: 60, bend: 40, hipL: 90, kneeL: 10, hipAbdL: -20, hipR: 90, kneeR: 90, ankleR: 0, shoulderR: 80, elbowR: 0, shoulderL: 40, elbowL: 40 }), 'Rhand+R', { move: 0.35 }),
-    kf(P(bear, { turn: 180 }), 'hands+Ltoe+Rtoe', { hold: 0.2, move: 0.4, travel: [0, 20] }),
-    kf(P({ spine: 60, neck: -10, turn: 120, bend: -40, hipR: 90, kneeR: 10, hipAbdR: -20, hipL: 90, kneeL: 90, ankleL: 0, shoulderL: 80, elbowL: 0, shoulderR: 40, elbowR: 40 }), 'Lhand+L', { move: 0.35 }),
-    kf(bear, 'hands+Ltoe+Rtoe', { hold: 0.2, travel: [0, -20] }),
+    kf(crab(0), 'hands+feet', { hold: 0.2, move: 0.35 }),
+    kf(heist(-90), 'Rhand+R', { move: 0.35 }),
+    kf(crab(-180), 'hands+feet', { hold: 0.2, move: 0.35 }),
+    kf(mirror(heist(90)), 'Lhand+L', { move: 0.35 }),
+    kf(crab(0), 'hands+feet', { hold: 0.2 }),
   ],
 });
 /** Referee's position: the bottom wrestler on hands and knees, the partner on top gripping the waist. */
@@ -126,7 +131,7 @@ def('wrestling-top-ride', 'Riding on top (partner)', {
   ],
 });
 def('wrestling-stand-up', 'Stand-up from the bottom', {
-  view: 'three-quarter', thumb: 2,
+  view: 'three-quarter', thumb: 2, stills: [0, 1, 3],
   cast: [{ pattern: 'wrestling-top-ride', at: [-40, 30], facing: 0 }],
   keyframes: [
     kf(bottom, 'hands+knees', { hold: 0.6, move: 0.3 }),
@@ -152,7 +157,8 @@ def('wrestling-double-leg', 'Double-leg finish', {
     kf(stance(20), 'feet', { move: 0.18 }),
     penStep[2],
     kf(P({ spine: 40, neck: -10, hipL: 80, kneeL: 90, ankleL: -10, hipR: 20, kneeR: 70, ankleR: -20, shoulderL: 90, elbowL: 30, shoulderR: 90, elbowR: 30 }), 'Lknee+Rtoe', { hold: 0.3, move: 0.4 }),
-    kf(P({ spine: 60, neck: -20, turn: 40, hipL: 60, kneeL: 70, ankleL: 20, hipR: 20, kneeR: 50, ankleR: -10, shoulderL: 80, elbowL: 50, shoulderR: 80, elbowR: 50 }), 'feet', { hold: 0.4, travel: [30, 20] }),
+    // Finished on top: down on the right knee beside the partner's hips, chest over them.
+    kf(P({ spine: 72, neck: -20, turn: 30, hipL: 70, kneeL: 90, ankleL: 10, hipR: 70, kneeR: 100, ankleR: -40, shoulderL: 70, elbowL: 60, shoulderR: 70, elbowR: 60 }), 'Rknee+L', { hold: 0.4, travel: [60, 10] }),
   ],
 });
 /** Mat return: hands locked round the partner's waist from behind, step to the side, sweep the far leg. */
@@ -178,15 +184,17 @@ def('wrestling-mat-return', 'Mat return', {
 def('judo-breakfall', 'Back breakfall (ukemi)', {
   view: 'three-quarter', thumb: 2,
   keyframes: [
-    kf(P(both({ hip: 90, knee: 110, ankle: 30, shoulder: 90, elbow: 0 }), { spine: 30, neck: -30 }), 'feet', { hold: 0.3, move: 0.4 }),
-    kf(P(both({ hip: 100, knee: 90, ankle: 10, shoulder: 90, elbow: 0 }), { spine: -30, neck: -40 }), 'air', { move: 0.3 }),
-    kf(P(both({ hip: 90, knee: 60, ankle: 0, shoulder: 45, shoulderAbd: 45, elbow: 0 }), { spine: -80, neck: -40 }), 'back', { hold: 0.5, move: 0.5 }),
-    kf(P(both({ hip: 100, knee: 90, ankle: 10, shoulder: 90, elbow: 0 }), { spine: -30, neck: -40 }), 'air', { move: 0.5 }),
-    kf(P(both({ hip: 90, knee: 110, ankle: 30, shoulder: 90, elbow: 0 }), { spine: 30, neck: -30 }), 'feet', { hold: 0.2 }),
+    kf(P(both({ hip: 90, knee: 110, ankle: 30, shoulder: 90, elbow: 0 }), { spine: 30, neck: 10 }), 'feet', { hold: 0.3, move: 0.4 }),
+    kf(P(both({ hip: 100, knee: 90, ankle: 10, shoulder: 90, elbow: 0 }), { spine: -30, neck: 40 }), 'air', { move: 0.3 }),
+    // On the back, chin on the chest, both whole arms slapping the mat at 45° from the body, palms down.
+    kf(P(both({ hip: 90, knee: 60, ankle: 0, shoulder: -8, shoulderAbd: 45, elbow: 0, wrist: -10 }), { spine: -80, neck: 45 }), 'back', { hold: 0.5, move: 0.5 }),
+    kf(P(both({ hip: 100, knee: 90, ankle: 10, shoulder: 90, elbow: 0 }), { spine: -30, neck: 40 }), 'air', { move: 0.5 }),
+    kf(P(both({ hip: 90, knee: 110, ankle: 30, shoulder: 90, elbow: 0 }), { spine: 30, neck: 10 }), 'feet', { hold: 0.2 }),
   ],
 });
 /** Grips on the partner's sleeve (left hand) and lapel (right hand). */
 const grips = (p, pull = 0) => reachBoth(p, air(40 - pull, 28, 14), air(48 - pull, 44, -4));
+const UCHI_IN = 54;
 const judoStand = (extra = {}) => P(both({ hip: 20, knee: 26, ankle: 10, hipAbd: 12 }), { spine: 14, neck: -10 }, extra);
 def('judo-uke', 'Partner (uke)', {
   view: 'three-quarter', loop: true, thumb: 0,
@@ -200,9 +208,10 @@ def('judo-uchikomi', 'Uchikomi (turn-in) entries', {
   cast: [{ pattern: 'judo-uke', at: [70, 0], facing: 180, phase: 0.2 }],
   keyframes: [
     kf(grips(judoStand()), 'feet', { hold: 0.3, move: 0.3 }),
-    kf(grips(judoStand({ spine: 4 }), 10), 'feet', { move: 0.25 }),
-    kf(P({ turn: 180, spine: 30, neck: -10, ...both({ hip: 50, knee: 70, ankle: 26, hipAbd: 14 }), shoulderL: 110, elbowL: 20, shoulderR: 60, elbowR: 90 }), 'feet', { hold: 0.4, move: 0.3, travel: [54, 0] }),
-    kf(grips(judoStand()), 'feet', { hold: 0.2, travel: [-54, 0] }),
+    kf(grips(judoStand({ spine: 4 }), 10), 'L', { move: 0.25 }),
+    // Turned in with the back to the partner, knees bent so the hips sit under theirs.
+    kf(P({ turn: 180, spine: 30, neck: -10, ...both({ hip: 50, knee: 70, ankle: 26, hipAbd: 14 }), shoulderL: 110, elbowL: 20, shoulderR: 60, elbowR: 90 }), 'R', { hold: 0.4, move: 0.3, travel: [UCHI_IN, 0] }),
+    kf(grips(judoStand()), 'L', { hold: 0.2, travel: [-UCHI_IN, 0] }),
   ],
 });
 def('judo-kuzushi', 'Kuzushi (off-balancing) pull', {
@@ -222,21 +231,29 @@ def('judo-grip-fight', 'Randori (standing practice)', {
     kf(grips(judoStand({ turn: 10 }), -4), 'feet', { move: 0.5, travel: [0, -20] }),
   ],
 });
-/** Newaza: partner flat on the back; kesa-gatame (beside, arm round the head), then yoko-shiho (across the chest). */
-def('judo-held-down', 'Held down (partner)', {
-  view: 'three-quarter', loop: true, thumb: 0,
+/**
+ * Newaza: the partner starts in a defensive turtle (knees and elbows down, curled), is turned
+ * onto the back and held: yoko-shiho-gatame (across the chest), then the athlete moves round
+ * towards the head into the next hold, chest to chest. The partner lies across in front.
+ */
+def('judo-held-down', 'Turtle, then held down (partner)', {
+  view: 'three-quarter', thumb: 0,
   keyframes: [
-    kf(P(both({ hip: 40, knee: 70, ankle: 0, shoulder: 40, elbow: 60 }), { spine: -90, neck: 10 }), 'air', { hold: 0.5, move: 0.8 }),
-    kf(P(both({ hip: 50, knee: 80, ankle: 0, shoulder: 60, elbow: 60 }), { spine: -90, neck: 10, bend: 8 }), 'air', { hold: 0.5, move: 0.8 }),
+    kf(P({ spine: 80, neck: 30, ...both({ hip: 125, knee: 135, ankle: -60, shoulder: 150, elbow: 120, hipAbd: 8 }) }), 'knees', { hold: 0.6, move: 0.6 }),
+    kf(P(both({ hip: 40, knee: 70, ankle: 0, shoulder: 40, elbow: 60 }), { spine: -90, neck: 10 }), 'air', { hold: 1.3, move: 0.7 }),
+    kf(P(both({ hip: 50, knee: 80, ankle: 0, shoulder: 60, elbow: 60 }), { spine: -90, neck: 10, bend: 8 }), 'air', { hold: 1.1 }),
   ],
 });
 def('judo-newaza', 'Hold-down transitions', {
-  view: 'three-quarter', thumb: 1,
-  cast: [{ pattern: 'judo-held-down', at: [0, 50], facing: 90 }],
+  view: 'three-quarter', thumb: 1, stills: [0, 1, 2],
+  cast: [{ pattern: 'judo-held-down', at: [44, 0], facing: 90 }],
   keyframes: [
-    kf(P({ spine: 20, neck: -10, hipL: 90, kneeL: 90, ankleL: -40, hipR: 40, kneeR: 100, ankleR: -20, shoulderL: 90, elbowL: 60, shoulderR: 60, elbowR: 80 }), 'air', { hold: 0.4, move: 0.6 }),
-    kf(P({ spine: -20, neck: -10, bend: 20, hipL: 90, kneeL: 20, hipAbdL: 30, hipR: 20, kneeR: 90, ankleR: 0, shoulderL: 100, elbowL: 70, shoulderR: 50, elbowR: 40 }), 'air', { hold: 0.8, move: 0.7 }),
-    kf(P({ spine: 84, neck: -10, ...both({ hip: 70, knee: 100, ankle: -60, hipAbd: 30 }), shoulderL: 70, elbowL: 50, shoulderR: 70, elbowR: 50 }), 'knees', { hold: 0.8 }),
+    // Beside the turtle, chest on the partner's back, arms reaching round to turn them.
+    kf(P({ spine: 62, neck: -20, ...both({ hip: 80, knee: 100, ankle: -50, hipAbd: 14 }), shoulderL: 80, elbowL: 50, shoulderR: 70, elbowR: 60 }), 'knees', { hold: 0.6, move: 0.6 }),
+    // Yoko-shiho-gatame: knees beside the partner, chest down across theirs.
+    kf(P({ spine: 82, neck: -10, ...both({ hip: 100, knee: 110, ankle: -50, hipAbd: 20 }), shoulderL: 60, elbowL: 100, shoulderR: 70, elbowR: 100 }), 'knees', { hold: 1, move: 0.7 }),
+    // Moving round to the next control (towards the head, kami-shiho side), chest still down on theirs.
+    kf(P({ turn: -50, spine: 84, neck: -10, ...both({ hip: 105, knee: 115, ankle: -50, hipAbd: 24 }), shoulderL: 80, elbowL: 100, shoulderR: 80, elbowR: 100 }), 'knees', { hold: 1.1 }),
   ],
 });
 def('band-throw-rotation', 'Band throw rotation', {
@@ -257,6 +274,8 @@ const enGarde = (extra = {}) => P({ twist: 50, spine: 4, neck: -4, neckTurn: -40
 const lunge = (extra = {}) => levelFeet(P({ twist: 50, spine: 12, neck: -4, neckTurn: -40,
   hipR: 84, kneeR: 90, ankleR: 20, hipL: -30, kneeL: 4, ankleL: -10, hipRotL: -30, hipAbdL: 16, hipAbdR: 4,
   shoulderR: 90, shoulderAbdR: 6, elbowR: 0, shoulderL: -40, shoulderAbdL: 30, elbowL: 0 }, extra), 'L', 'hipL');
+/** A deep en garde, `d` lower still (knees over the toes, torso upright). */
+const deepGarde = (d) => levelFeet(enGarde({ hipR: 56 + d, kneeR: 80 + d * 1.6, ankleR: 30 + d * 0.8, hipL: 22 + d, kneeL: 72 + d * 1.6, ankleL: 30 + d * 0.8 }), 'L', 'hipL');
 const advance = (x) => [kf(enGarde({ hipR: 50, kneeR: 40 }), 'L', { move: 0.14, travel: [x * 0.6, 0] }), kf(enGarde(), 'feet', { move: 0.14, travel: [x * 0.4, 0] })];
 const retreat = (x) => [kf(enGarde({ hipL: 0, kneeL: 40 }), 'R', { move: 0.14, travel: [-x * 0.6, 0] }), kf(enGarde(), 'feet', { move: 0.14, travel: [-x * 0.4, 0] })];
 def('fence-ladder', 'Advance–retreat ladder', {
@@ -324,14 +343,16 @@ def('fence-fleche', 'Flèche', {
     kf(P({ twist: 20, spine: 10, hipL: 40, kneeL: 40, ankleL: 10, hipR: 0, kneeR: 30, ankleR: -10, shoulderR: 40, elbowR: 40 }), 'feet', { hold: 0.3, travel: [60, 0] }),
   ],
 });
-def('fence-lunge-pulse', 'Lunge hold with pulses', {
-  view: 'side', implement: SWORD, loop: true, thumb: 0,
+def('fence-lunge-pulse', 'Deep en garde with pulses', {
+  view: 'side', implement: SWORD, loop: true, thumb: 0, stills: [0, 5],
   keyframes: [
-    kf(lunge({ hipR: 80, kneeR: 84 }), 'feet', { move: 0.4 }),
-    kf(lunge({ hipR: 88, kneeR: 96 }), 'feet', { move: 0.4 }),
-    kf(lunge({ hipR: 80, kneeR: 84 }), 'feet', { move: 0.4 }),
-    kf(enGarde(), 'feet', { move: 0.3, travel: [-50, 0] }),
-    kf(lunge(), 'feet', { move: 0.3, travel: [50, 0] }),
+    // A deep en garde held and pulsed a few centimetres down and up, then a lunge and recover.
+    kf(deepGarde(0), 'feet', { move: 0.4 }),
+    kf(deepGarde(8), 'feet', { move: 0.4 }),
+    kf(deepGarde(0), 'feet', { move: 0.4 }),
+    kf(deepGarde(8), 'feet', { move: 0.4 }),
+    kf(deepGarde(0), 'feet', { move: 0.14 }),
+    kf(lunge(), 'feet', { hold: 0.3, move: 0.3 }),
   ],
 });
 def('fence-opponent', 'Opponent (en garde)', {
@@ -339,7 +360,7 @@ def('fence-opponent', 'Opponent (en garde)', {
   keyframes: [kf(enGarde(), 'feet', { hold: 0.8, move: 0.2 }), kf(P(enGarde(), { shoulderR: 50, elbowR: 40, shoulderAbdR: 24 }), 'feet', { hold: 0.6, move: 0.2 })],
 });
 def('fence-feint-disengage', 'Feint, disengage and lunge', {
-  view: 'side', implement: SWORD, thumb: 3,
+  view: 'side', implement: SWORD, thumb: 3, stills: [1, 2, 3],
   cast: [{ pattern: 'fence-opponent', at: [190, 0], facing: 180 }],
   keyframes: [
     kf(enGarde(), 'feet', { hold: 0.4, move: 0.14 }),
@@ -354,7 +375,7 @@ def('fence-attacker', 'Opponent lunging', {
   keyframes: [kf(enGarde(), 'feet', { hold: 0.5, move: 0.3 }), kf(lunge(), 'feet', { hold: 0.5, move: 0.3, travel: [50, 0] }), kf(enGarde(), 'feet', { move: 0.3, travel: [-50, 0] })],
 });
 def('fence-parry-riposte', 'Parry and riposte', {
-  view: 'side', implement: SWORD, loop: true, thumb: 2,
+  view: 'side', implement: SWORD, loop: true, thumb: 2, stills: [0, 1, 2],
   cast: [{ pattern: 'fence-attacker', at: [230, 0], facing: 180 }],
   keyframes: [
     kf(enGarde(), 'feet', { hold: 0.6, move: 0.14 }),
@@ -382,5 +403,18 @@ def('fence-hip-flow', 'Fencer’s hip mobility flow', {
   ],
 });
 
+// Targets on the wall where the point lands: the lunge's touch, the circles' centre.
+{
+  const tipOf = (sk) => {
+    const h = sk.R, grip = add(h.wrist, apply(h.hand, [0, -1, 0]), 3.5);
+    return add(grip, norm(add(apply(h.hand, [0, -1, 0]), apply(h.fore, [0, -1, 0]), 1)), 52);
+  };
+  for (const [slug, at] of [['fence-lunge-target', 2], ['fence-point-circles', 0]]) {
+    const p = lib.patterns.find((q) => q.slug === slug);
+    const placed = placeKeyframes(p);
+    p.fixture = { kind: 'wall', at: tipOf(keyframeAt(p, at, placed))[0] - keyframeAt(p, 0, placed).pelvis[0] + 0.5 };
+  }
+}
+
 export const COMBAT = lib.patterns;
-void ground; void side; void mirror;
+void ground; void side; void mirror; void clear;
