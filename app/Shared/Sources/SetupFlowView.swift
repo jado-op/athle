@@ -279,7 +279,7 @@ public struct SetupFlowView: View {
         seasonEnd = defaults.end
         positionSlug = nil
         formatSlug = nil
-        go(sport.hasRoleChoice ? .position : .season)
+        go(sport.hasRoleChoice ? .position : .sportFit)
     }
 
     private func finish() {
