@@ -12,7 +12,7 @@ public struct SetupFlowView: View {
     @Environment(\.modelContext) private var modelContext
 
     private enum Step: Int, CaseIterable {
-        case sport, position, season, equipment, finishing
+        case sport, position, season, equipment, device, connect, finishing
     }
 
     @State private var step: Step = .sport
@@ -23,6 +23,9 @@ public struct SetupFlowView: View {
     @State private var seasonEnd = Date.now
     @State private var equipment: Set<String> = []
     @State private var trainsUnderCoach: Bool?
+    /// "Do you track sleep or training with a device?" (owner, 2026-12-15) and which ones.
+    @State private var tracksWithDevice: Bool?
+    @State private var devices: Set<TrackingDevice> = []
     @State private var finishingMessage = "Building your plan…"
 
     public init(athlete: Athlete) {
@@ -66,9 +69,27 @@ public struct SetupFlowView: View {
             case .equipment:
                 QuestionStep(
                     progress: progress, question: "What can you train with?", hint: "Only pick what you actually have access to. Nothing is fine too.",
-                    buttonTitle: "Finish setup", onBack: { go(.season) }, tone: .training, onContinue: finish
+                    onBack: { go(.season) }, tone: .training, onContinue: { go(.device) }
                 ) {
                     EquipmentChooser(selection: $equipment)
+                }
+            case .device:
+                QuestionStep(
+                    progress: progress, question: "Do you track sleep or training with a device?",
+                    hint: "A watch, band or ring. It lets ATHLE read your sleep, heart and workouts instead of asking.",
+                    buttonTitle: tracksWithDevice == true ? "Continue" : "Finish setup",
+                    buttonEnabled: tracksWithDevice == false || (tracksWithDevice == true && !devices.isEmpty),
+                    onBack: { go(.equipment) }, tone: .body, onContinue: chooseDevices
+                ) {
+                    TrackingDeviceQuestion(tracks: $tracksWithDevice, devices: $devices)
+                }
+            case .connect:
+                QuestionStep(
+                    progress: progress, question: devices.count > 1 ? "Connect your devices" : "Connect your device",
+                    hint: "Once now, and new data comes in by itself.",
+                    buttonTitle: "Finish setup", onBack: { go(.device) }, tone: .body, onContinue: finish
+                ) {
+                    TrackingDeviceConnect(devices: devices)
                 }
             case .finishing:
                 finishingView
@@ -98,6 +119,11 @@ public struct SetupFlowView: View {
 
     private func go(_ next: Step) {
         step = next
+    }
+
+    private func chooseDevices() {
+        TrackingDevice.saved = tracksWithDevice == true ? devices : []
+        if tracksWithDevice == true, !devices.isEmpty { go(.connect) } else { finish() }
     }
 
     private func chooseSport() {

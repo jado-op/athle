@@ -308,6 +308,7 @@
 "%@: best %@" = "%@：ベスト%@";
 "%@: day %@ of %@ easing back in after the pain cleared — %@. If it hurts again, stop and say so in the check-in." = "%@：痛みが消えたあとの復帰%@日目/%@日 — %@。また痛んだら、やめてチェックインで伝えてください。";
 "%@: enough for today" = "%@：今日はここまで";
+"%@: in the %@ app, turn on Apple Health (usually under Settings → Connected apps or Integrations) and let it write." = "%@：%@アプリでApple Healthをオンにし（通常は「設定」→「接続されたアプリ」または「連携」）、書き込みを許可します。";
 "%@: middle value %@, %@" = "%@：中央値%@、%@";
 "%@: not trained in the last four weeks. Last worked %@." = "%@：過去4週間は鍛えていません。最後に鍛えたのは%@。";
 "%@: not trained since you started logging." = "%@：記録を始めてから鍛えていません。";
@@ -677,6 +678,7 @@
 "A walk, an easy bike, some mobility." = "散歩、楽なバイク、軽いモビリティ。";
 "A warm-up that protects" = "守ってくれるウォームアップ";
 "A warning sign in your training load:" = "トレーニング負荷の警告サイン：";
+"A watch, band or ring. It lets ATHLE read your sleep, heart and workouts instead of asking." = "ウォッチ、バンド、リングなど。ATHLEが睡眠・心拍・ワークアウトを質問せずに読み取れます。";
 "A web browser" = "ウェブブラウザ";
 "A week" = "1週間";
 "A week or two off costs little, especially strength." = "1〜2週間休んでも失うものは少なく、とくに筋力はほとんど落ちません。";
@@ -890,6 +892,7 @@
 "Allergies and who to call, for someone helping you. Fill it in at Me → Emergency card." = "あなたを助ける人のための、アレルギーと連絡先。プロフィール → 緊急カードで入力します。";
 "Allergies, who to call" = "アレルギー、連絡先";
 "Allergies: %@" = "アレルギー：%@";
+"Allow ATHLE to read Health: sleep, heart, activity and workouts." = "ATHLEにヘルスケアの読み取りを許可します：睡眠、心拍、アクティビティ、ワークアウト。";
 "Allow ATHLE to read Health: sleep, heart, activity, workouts and body measurements." = "ATHLEがヘルスケア（Health）の睡眠、心拍、アクティビティ、ワークアウト、身体測定を読み取ることを許可します。";
 "Allow ATHLE to read your Health data." = "ATHLEがヘルスケアのデータを読み取ることを許可します。";
 "Allow in Apple Health" = "Apple Healthで許可";
@@ -953,6 +956,7 @@
 "Ankles, hips and upper back need range." = "足首、股関節、上背部には可動域が必要です。";
 "Ankles, hips and upper back need range; knees need control." = "足首、股関節、上背部には可動域が、膝にはコントロールが必要です。";
 "Announcements" = "お知らせ";
+"Another one that writes to Apple Health" = "Apple Healthに書き込むその他のデバイス";
 "Answer the questions" = "質問に答える";
 "Anterior deltoid" = "三角筋前部";
 "Anti-arch, anti-twist, carries" = "アンチアーチ、アンチツイスト、キャリー";
@@ -977,6 +981,7 @@
 "Apple Health isn't on this device." = "このデバイスにはApple Healthがありません。";
 "Apple Health: %@" = "Apple Health：%@";
 "Apple Watch" = "Apple Watch";
+"Apple Watch writes to Health by itself." = "Apple Watchは自動でヘルスケアに書き込みます。";
 "Apple Watch writes to Health by itself. For any other watch, band or ring, turn on Apple Health in its own app (Garmin Connect, Suunto, Polar Flow, COROS, Oura, WHOOP…) and allow it to write." = "Apple Watchは自動でヘルスケア（Health）に書き込みます。ほかのウォッチ、バンド、リングは、それぞれのアプリ（Garmin Connect、Suunto、Polar Flow、COROS、Oura、WHOOP…）でApple Healthをオンにして、書き込みを許可してください。";
 "Apply" = "適用";
 "Apply %@ changes" = "%@件の変更を適用";
@@ -1527,6 +1532,8 @@
 "Connect every team, club and school calendar" = "チーム、クラブ、学校のカレンダーをすべて接続";
 "Connect every team, club and school calendar." = "チーム、クラブ、学校のカレンダーをすべて接続しましょう。";
 "Connect with Google" = "Googleで接続";
+"Connect your device" = "デバイスを接続";
+"Connect your devices" = "デバイスを接続";
 "Connected" = "接続済み";
 "Connected through Google. Workouts, sleep, resting heart rate, HRV, breathing rate and temperature come in like any watch's." = "Google経由で接続されています。ワークアウト、睡眠、安静時心拍、HRV、呼吸数、体温が、ほかのウォッチと同じように入ってきます。";
 "Connecting…" = "接続中…";
@@ -1736,6 +1743,7 @@
 "Do them from the knees if full push-ups aren't possible yet — and always test the same way." = "通常の腕立て伏せがまだ難しければ、膝をついて行いましょう。そして、テストはいつも同じやり方で。";
 "Do them in this order. Tap one to watch how it's done." = "この順番で行います。タップするとやり方が見られます。";
 "Do with a coach" = "コーチと一緒に行う";
+"Do you track sleep or training with a device?" = "睡眠やトレーニングをデバイスで記録していますか？";
 "Doctors who look after young athletes suggest 1–2 days a week without organised training." = "若いアスリートを診る医師は、週に1〜2日は組織的なトレーニングを休むことを勧めています。";
 "Does it work without internet?" = "インターネットなしで使えますか？";
 "Does not establish sled training as superior." = "ソリトレーニングが優れているとは立証していません。";
@@ -2130,6 +2138,7 @@
 "First, recover" = "まず回復を";
 "First, two lighter warm-up sets, the second close to your working weight." = "まず軽めのウォームアップセットを2つ。2つ目は作業重量に近づけて。";
 "Fitbit" = "Fitbit";
+"Fitbit and Pixel Watch" = "FitbitとPixel Watch";
 "Fitbit or Pixel Watch" = "FitbitまたはPixel Watch";
 "Fitbit via Google Health" = "Google Health経由のFitbit";
 "Fitness" = "体力";
@@ -2286,6 +2295,8 @@
 "Games, tournaments, exams and holidays go in the calendar first. Training fits around them." = "試合、大会、試験、休暇を先にカレンダーに入れます。トレーニングはそれらに合わせます。";
 "Gardner et al., Journal of Physical Activity and Health, 2017" = "Gardner et al., Journal of Physical Activity and Health, 2017";
 "Garmin" = "Garmin";
+"Garmin Connect" = "Garmin Connect";
+"Garmin: in Garmin Connect tap More (☰) → Settings → Connected Apps → Apple Health, turn on everything it offers, then sync your watch once." = "Garmin：Garmin Connectで「その他」（☰）→「設定」→「接続されたアプリ」→「Apple Health」を開き、すべてオンにしてからウォッチを一度同期します。";
 "Garthe & Maughan, Int J Sport Nutr Exerc Metab, 2018" = "Garthe & Maughan, Int J Sport Nutr Exerc Metab, 2018";
 "Gastrocnemius" = "腓腹筋";
 "Gates / course" = "ゲート / コース";
@@ -2454,6 +2465,7 @@
 "Head injury" = "頭部のけが";
 "Head — a knock or feeling dizzy" = "頭 — 打った、またはめまいがする";
 "Health & safety" = "健康と安全";
+"Health data stays on your phone and is only used inside the app." = "ヘルスケアのデータはiPhoneに残り、アプリ内でのみ使われます。";
 "Health data stays on your phone and is only used inside the app. Never for ads, never shared, never sold." = "健康データはスマホに残り、アプリ内でのみ使われます。広告には使わず、共有せず、販売しません。";
 "Health insights need an iPhone with the Health app. Everything else in ATHLE works as usual." = "健康インサイトには、ヘルスケアアプリのあるiPhoneが必要です。ATHLEのそれ以外の機能は通常どおり使えます。";
 "Healthcare-provider approval required; the app never clears anyone." = "医療従事者の承認が必要です。アプリが誰かに許可を出すことはありません。";
@@ -3679,6 +3691,7 @@
 "No workouts logged in the last few weeks" = "ここ数週間、記録されたワークアウトはありません";
 "No workouts logged yet. Log one and your body map fills in here." = "ワークアウトの記録はまだありません。1つ記録すると、ここにボディマップが表示されます。";
 "No, my own workout" = "いいえ、自分のワークアウトです";
+"No, not right now" = "いいえ、今はしていません";
 "Noah, 14, grew 8 cm in a year and started feeling pain below his knee after jumping. He told his coach, eased off jumps for a few weeks, and kept playing through his growth spurt." = "14歳のノアは、1年で8cm背が伸び、ジャンプのあとに膝の下が痛むようになりました。彼はコーチに伝え、数週間ジャンプを控えめにして、成長期の間もプレーを続けました。";
 "Noah, 15, played three soccer games in one hot tournament day. Water plus a sports drink between games and salty snacks kept him going; on normal practice days he sticks to water." = "15歳のノアは、暑い大会の1日にサッカーを3試合しました。試合の合間に水とスポーツドリンク、塩気のあるスナックで乗り切り、普通の練習の日は水だけにしています。";
 "Noah, 17, a baseball pitcher, had sore shoulders every spring. Adding rows, pull-ups and band work, at least as much as his pressing, made his shoulders feel solid through the season." = "17歳の野球のピッチャー、ノアは毎年春に肩が痛みました。押す種目と同じかそれ以上に、ロウ、懸垂、バンドトレーニングを加えると、シーズンを通して肩が安定しました。";
@@ -3863,6 +3876,7 @@
 "On your more active days you usually fall asleep about %@ minutes earlier." = "活動量の多い日は、ふだん約%@分早く眠りにつきます。";
 "On your more active days you usually fall asleep about %@ minutes later." = "活動量の多い日は、ふだん約%@分遅く眠りにつきます。";
 "Once a season" = "シーズンに1回";
+"Once now, and new data comes in by itself." = "今一度だけ設定すれば、新しいデータは自動で届きます。";
 "Once, fresh — not after a workout." = "1回、フレッシュな状態で。ワークアウトのあとではなく。";
 "One" = "1";
 "One bad night before a big event is normal — don't panic about it." = "大きな試合の前に1晩眠れないのは普通です。慌てないで。";
@@ -3986,6 +4000,7 @@
 "Other workouts" = "その他のワークアウト";
 "Otherwise add games by hand: the trophy on Home → Add a game." = "それ以外は、手動で試合を追加します：ホームのトロフィー → 試合を追加。";
 "Oura" = "Oura";
+"Oura Ring" = "Oura Ring";
 "Outcome" = "結果";
 "Outcome gives direction; process gives control." = "結果は方向を示し、プロセスは自分でコントロールできる。";
 "Outcome goals are about results: win the league, make varsity. Performance goals are about your numbers: run 400 m in 60 seconds, make 75% of free throws. Process goals are about how: 'drive my arms', 'call for the ball early'." = "結果目標は成果についてのもの：リーグ優勝、レギュラー入り。パフォーマンス目標は数字についてのもの：400mを60秒で走る、フリースローを75%決める。プロセス目標はやり方についてのもの：「腕をしっかり振る」「早めにボールを呼ぶ」。";
@@ -4149,6 +4164,7 @@
 "Plyometric-jump training by maturity: systematic review and meta-analysis (2023). PMID 37036542." = "成熟度別のプライオメトリクスジャンプトレーニング：系統的レビューとメタ分析（2023）。PMID 37036542。";
 "Plyometrics and mobility" = "プライオメトリクスとモビリティ";
 "Polar" = "Polar";
+"Polar Flow" = "Polar Flow";
 "Poor" = "悪い";
 "Poor sleep (caffeine stays in your body for many hours), a racing heart, anxiety, upset stomach, and headaches when you stop. Energy drinks can contain a lot of caffeine plus other stimulants, and mixing several sources adds up fast." = "睡眠の質の低下（カフェインは何時間も体内に残ります）、動悸、不安、胃の不調、やめたときの頭痛。エナジードリンクには多くのカフェインと他の刺激物が含まれることがあり、複数の摂取源を組み合わせるとあっという間に増えます。";
 "Poorly" = "悪く";
@@ -5004,6 +5020,7 @@
 "Skip anything that hurts. If it's sharp, swollen or getting worse, stop and tell a coach, athletic trainer or parent." = "痛むものはスキップしてください。鋭い、腫れている、悪化している場合は、やめて、コーチ、アスレティックトレーナー、保護者に伝えてください。";
 "Skip exercise" = "種目をスキップ";
 "Skip it completely" = "完全にスキップ";
+"Skip it if you like: Me → Apple Health connects any device later. Everything in ATHLE works without one." = "スキップしてもOK：あとで「プロフィール」→「Apple Health」からどのデバイスでも接続できます。ATHLEはデバイスなしでも使えます。";
 "Skip rest" = "休憩をスキップ";
 "Skip the week" = "今週をスキップ";
 "Skip this exercise" = "この種目をスキップ";
@@ -5803,6 +5820,7 @@
 "Them" = "相手";
 "Then" = "次に";
 "Then %@ per %@" = "次に、%@あたり%@";
+"Then allow ATHLE to read Health: sleep, heart, activity and workouts." = "次に、ATHLEにヘルスケアの読み取りを許可します：睡眠、心拍、アクティビティ、ワークアウト。";
 "Then build" = "次に積み上げる";
 "Then film again." = "それからもう一度撮影。";
 "Then it counts as your %@, not as an extra workout." = "そうすると、追加のワークアウトではなく、あなたの%@としてカウントされます。";
@@ -6580,6 +6598,7 @@
 "Which numbers matter — and how to use data without obsessing." = "どの数字が大切か。そして、のめり込まずにデータを使う方法。";
 "Which of these can you control?" = "これらのうち、自分でコントロールできるのは？";
 "Which one is normal muscle soreness?" = "普通の筋肉痛はどれ？";
+"Which one? Pick all you wear." = "どれですか？身につけているものをすべて選んでください。";
 "Which other sport do you play?" = "ほかにどの競技をしていますか？";
 "Which part worked hardest?" = "どの部分が最もきつかった？";
 "Which quality supports almost every other one?" = "ほかのほぼすべての能力を支える能力は？";
@@ -6655,6 +6674,7 @@
 "With this code a trainer sees the pain reports and training pauses athletes choose to share. Nothing else." = "このコードで、トレーナーは選手が共有を選んだ痛みの報告とトレーニング休止を見られます。それ以外は何も見られません。";
 "Within a couple of hours after training, have a meal or snack with both carbs and protein — for example yoghurt with fruit and granola, a sandwich, or rice with chicken. This starts the repair and refills your fuel." = "トレーニング後の数時間以内に、炭水化物とタンパク質の両方がある食事や軽食をとりましょう。たとえば、果物とグラノーラのヨーグルト、サンドイッチ、鶏肉のご飯。これで修復が始まり、燃料も補充されます。";
 "Within a couple of hours: a proper meal with carbs and protein, plus fluid. It starts recovery for the next game." = "数時間以内に、炭水化物とタンパク質がそろったしっかりした食事と、水分を。次の試合に向けたリカバリーが始まります。";
+"Withings" = "Withings";
 "Without an account nothing is backed up, so this can't be undone." = "アカウントがないとバックアップされないため、元に戻せません。";
 "Won" = "勝ち";
 "Won every header in the second half" = "後半のヘディングをすべて制した";
@@ -6963,6 +6983,7 @@
 "Your data shows what you do. These questions are about how you think: what drives you, what pressure does to you, how you deal with mistakes. There are no right answers — the honest one is the useful one." = "データは、あなたが何をしているかを示します。これらの質問は、どう考えるかについてのものです：何があなたを動かすか、プレッシャーがあなたに何をするか、ミスにどう向き合うか。正解はありません。正直な答えが、役に立つ答えです。";
 "Your day at a glance" = "今日の概要";
 "Your decisions" = "あなたの判断";
+"Your device: in its own app, turn on Apple Health (usually under Settings → Connected apps or Integrations) and let it write." = "お使いのデバイス：専用アプリでApple Healthをオンにし（通常は「設定」→「接続されたアプリ」または「連携」）、書き込みを許可します。";
 "Your digital twin" = "あなたのデジタルツイン";
 "Your digital twin, your body today and what it learned" = "あなたのデジタルツイン、今日の体、そして学んだこと";
 "Your effort" = "あなたの努力";

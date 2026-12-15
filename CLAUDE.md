@@ -791,6 +791,10 @@ Reading files, CI logs or the GitHub API needs no lock.
   readings. On since 2026-12-14 (owner made the iOS OAuth client): `GOOGLE_HEALTH_CLIENT_ID` + its reversed form
   `GOOGLE_HEALTH_URL_SCHEME` in project.yml → Info.plist `GoogleHealthClientID` and a URL type (change both together); every Google Health scope is restricted: Google's review (privacy policy section "Fitbit and Pixel
   Watch (Google)" with the Limited Use sentence) before more than 100 test users. **Garmin**: no API (data only reaches a
+  **Onboarding asks** (owner, 2026-12-15): after equipment, "Do you track sleep or training with a device?" → Yes = pick all worn
+  (`TrackingDevice`: Apple Watch, Garmin, Fitbit, Pixel Watch, Oura, WHOOP, Polar, Suunto, COROS, Withings, another that writes to
+  Health; saved on the phone only, `setup.trackingDevices`) → "Connect your device" (`TrackingDeviceConnect`: each one's Health
+  steps + Allow in Apple Health, Fitbit/Pixel → Connect with Google); skippable, Me → Apple Health does the same later.
   server, and Garmin's program was paused) — Garmin Connect writes to Health; the same page shows the three taps to turn it on.
 - Apple Health is otherwise the only wearable integration (owner, 2026-11-19: "remove the Suunto API… HealthKit becomes the
   single source of truth"; then "the same with the Google Fitbit side" — reversed for Google on 2026-12-08, see above). No brand APIs and no brand-specific code: the

@@ -308,6 +308,7 @@
 "%@: best %@" = "%@: meglio %@";
 "%@: day %@ of %@ easing back in after the pain cleared — %@. If it hurts again, stop and say so in the check-in." = "%@: giorno %@ di %@ di rientro graduale dopo la scomparsa del dolore — %@. Se fa di nuovo male, fermati e scrivilo nel check-in.";
 "%@: enough for today" = "%@: abbastanza per oggi";
+"%@: in the %@ app, turn on Apple Health (usually under Settings → Connected apps or Integrations) and let it write." = "%@: nell’app %@ attiva Apple Health (di solito in Impostazioni → App collegate o Integrazioni) e consenti la scrittura.";
 "%@: middle value %@, %@" = "%@: valore mediano %@, %@";
 "%@: not trained in the last four weeks. Last worked %@." = "%@: non allenato nelle ultime quattro settimane. Ultimo allenamento: %@.";
 "%@: not trained since you started logging." = "%@: non allenato da quando hai iniziato a registrare.";
@@ -677,6 +678,7 @@
 "A walk, an easy bike, some mobility." = "Una camminata, una pedalata facile, un po’ di mobilità.";
 "A warm-up that protects" = "Un riscaldamento che protegge";
 "A warning sign in your training load:" = "Un segnale d’allarme nel tuo carico di allenamento:";
+"A watch, band or ring. It lets ATHLE read your sleep, heart and workouts instead of asking." = "Un orologio, una fascia o un anello. Così ATHLE legge sonno, cuore e allenamenti invece di chiedertelo.";
 "A web browser" = "Un browser web";
 "A week" = "Una settimana";
 "A week or two off costs little, especially strength." = "Una o due settimane di pausa costano poco, soprattutto in termini di forza.";
@@ -890,6 +892,7 @@
 "Allergies and who to call, for someone helping you. Fill it in at Me → Emergency card." = "Allergie e chi chiamare, per chi ti aiuta. Compilalo in Profilo → Scheda di emergenza.";
 "Allergies, who to call" = "Allergie, chi chiamare";
 "Allergies: %@" = "Allergie: %@";
+"Allow ATHLE to read Health: sleep, heart, activity and workouts." = "Consenti ad ATHLE di leggere Salute: sonno, cuore, attività e allenamenti.";
 "Allow ATHLE to read Health: sleep, heart, activity, workouts and body measurements." = "Consenti ad ATHLE di leggere Salute: sonno, battito, attività, workout e misure corporee.";
 "Allow ATHLE to read your Health data." = "Consenti ad ATHLE di leggere i tuoi dati di Salute.";
 "Allow in Apple Health" = "Consenti in Apple Health";
@@ -953,6 +956,7 @@
 "Ankles, hips and upper back need range." = "Caviglie, anche e parte alta della schiena hanno bisogno di escursione.";
 "Ankles, hips and upper back need range; knees need control." = "Caviglie, anche e parte alta della schiena hanno bisogno di escursione; le ginocchia di controllo.";
 "Announcements" = "Annunci";
+"Another one that writes to Apple Health" = "Un altro che scrive in Apple Health";
 "Answer the questions" = "Rispondi alle domande";
 "Anterior deltoid" = "Deltoide anteriore";
 "Anti-arch, anti-twist, carries" = "Anti-inarcamento, anti-torsione, trasporti";
@@ -977,6 +981,7 @@
 "Apple Health isn't on this device." = "Apple Health non è su questo dispositivo.";
 "Apple Health: %@" = "Apple Health: %@";
 "Apple Watch" = "Apple Watch";
+"Apple Watch writes to Health by itself." = "Apple Watch scrive in Salute da solo.";
 "Apple Watch writes to Health by itself. For any other watch, band or ring, turn on Apple Health in its own app (Garmin Connect, Suunto, Polar Flow, COROS, Oura, WHOOP…) and allow it to write." = "Apple Watch scrive su Salute da solo. Per qualsiasi altro orologio, fascia o anello, attiva Apple Health nella sua app (Garmin Connect, Suunto, Polar Flow, COROS, Oura, WHOOP…) e consenti la scrittura.";
 "Apply" = "Applica";
 "Apply %@ changes" = "Applica %@ modifiche";
@@ -1527,6 +1532,8 @@
 "Connect every team, club and school calendar" = "Collega ogni calendario di squadra, club e scuola";
 "Connect every team, club and school calendar." = "Collega ogni calendario di squadra, club e scuola.";
 "Connect with Google" = "Collega con Google";
+"Connect your device" = "Collega il tuo dispositivo";
+"Connect your devices" = "Collega i tuoi dispositivi";
 "Connected" = "Collegato";
 "Connected through Google. Workouts, sleep, resting heart rate, HRV, breathing rate and temperature come in like any watch's." = "Collegato tramite Google. Workout, sonno, battito a riposo, HRV, frequenza respiratoria e temperatura arrivano come da qualsiasi orologio.";
 "Connecting…" = "Collegamento…";
@@ -1736,6 +1743,7 @@
 "Do them from the knees if full push-ups aren't possible yet — and always test the same way." = "Falle dalle ginocchia se le flessioni complete non sono ancora possibili, e fai sempre il test nello stesso modo.";
 "Do them in this order. Tap one to watch how it's done." = "Falli in questo ordine. Tocca uno per vedere come si fa.";
 "Do with a coach" = "Fallo con un allenatore";
+"Do you track sleep or training with a device?" = "Registri sonno o allenamento con un dispositivo?";
 "Doctors who look after young athletes suggest 1–2 days a week without organised training." = "I medici che seguono i giovani atleti consigliano 1–2 giorni a settimana senza allenamento organizzato.";
 "Does it work without internet?" = "Funziona senza internet?";
 "Does not establish sled training as superior." = "Non stabilisce che l’allenamento con la slitta sia superiore.";
@@ -2130,6 +2138,7 @@
 "First, recover" = "Prima, recupera";
 "First, two lighter warm-up sets, the second close to your working weight." = "Prima, due serie di riscaldamento più leggere, la seconda vicina al tuo peso di lavoro.";
 "Fitbit" = "Fitbit";
+"Fitbit and Pixel Watch" = "Fitbit e Pixel Watch";
 "Fitbit or Pixel Watch" = "Fitbit o Pixel Watch";
 "Fitbit via Google Health" = "Fitbit tramite Google Health";
 "Fitness" = "Forma fisica";
@@ -2286,6 +2295,8 @@
 "Games, tournaments, exams and holidays go in the calendar first. Training fits around them." = "Partite, tornei, esami e vacanze entrano prima nel calendario. L’allenamento si incastra intorno a loro.";
 "Gardner et al., Journal of Physical Activity and Health, 2017" = "Gardner et al., Journal of Physical Activity and Health, 2017";
 "Garmin" = "Garmin";
+"Garmin Connect" = "Garmin Connect";
+"Garmin: in Garmin Connect tap More (☰) → Settings → Connected Apps → Apple Health, turn on everything it offers, then sync your watch once." = "Garmin: in Garmin Connect tocca Altro (☰) → Impostazioni → App collegate → Apple Health, attiva tutto ciò che offre e sincronizza l’orologio una volta.";
 "Garthe & Maughan, Int J Sport Nutr Exerc Metab, 2018" = "Garthe & Maughan, Int J Sport Nutr Exerc Metab, 2018";
 "Gastrocnemius" = "Gastrocnemio";
 "Gates / course" = "Porte / percorso";
@@ -2454,6 +2465,7 @@
 "Head injury" = "Trauma cranico";
 "Head — a knock or feeling dizzy" = "Testa: un colpo o un senso di vertigine";
 "Health & safety" = "Salute e sicurezza";
+"Health data stays on your phone and is only used inside the app." = "I dati sanitari restano sul telefono e vengono usati solo nell’app.";
 "Health data stays on your phone and is only used inside the app. Never for ads, never shared, never sold." = "I dati sulla salute restano sul tuo telefono e sono usati solo dentro l’app. Mai per pubblicità, mai condivisi, mai venduti.";
 "Health insights need an iPhone with the Health app. Everything else in ATHLE works as usual." = "Le informazioni sulla salute richiedono un iPhone con l’app Salute. Tutto il resto in ATHLE funziona come al solito.";
 "Healthcare-provider approval required; the app never clears anyone." = "Serve l’approvazione di un operatore sanitario; l’app non dà mai via libera a nessuno.";
@@ -3679,6 +3691,7 @@
 "No workouts logged in the last few weeks" = "Nessun workout registrato nelle ultime settimane";
 "No workouts logged yet. Log one and your body map fills in here." = "Ancora nessun workout registrato. Registrane uno e qui si riempie la tua mappa del corpo.";
 "No, my own workout" = "No, un mio workout";
+"No, not right now" = "No, per ora no";
 "Noah, 14, grew 8 cm in a year and started feeling pain below his knee after jumping. He told his coach, eased off jumps for a few weeks, and kept playing through his growth spurt." = "Noah, 14 anni, è cresciuto di 8 cm in un anno e ha iniziato ad avere dolore sotto il ginocchio dopo i salti. Lo ha detto al suo allenatore, ha ridotto i salti per qualche settimana e ha continuato a giocare durante lo scatto di crescita.";
 "Noah, 15, played three soccer games in one hot tournament day. Water plus a sports drink between games and salty snacks kept him going; on normal practice days he sticks to water." = "Noah, 15 anni, ha giocato tre partite di calcio in un'unica giornata di torneo con il caldo. Acqua più una bevanda sportiva tra le partite e snack salati lo hanno tenuto in piedi; nei normali giorni di allenamento beve solo acqua.";
 "Noah, 17, a baseball pitcher, had sore shoulders every spring. Adding rows, pull-ups and band work, at least as much as his pressing, made his shoulders feel solid through the season." = "Noah, 17 anni, lanciatore di baseball, aveva le spalle doloranti ogni primavera. Aggiungere rematori, trazioni e lavoro con l'elastico, almeno quanto le spinte, ha reso le sue spalle solide per tutta la stagione.";
@@ -3863,6 +3876,7 @@
 "On your more active days you usually fall asleep about %@ minutes earlier." = "Nei giorni in cui sei più attivo di solito ti addormenti circa %@ minuti prima.";
 "On your more active days you usually fall asleep about %@ minutes later." = "Nei giorni in cui sei più attivo di solito ti addormenti circa %@ minuti dopo.";
 "Once a season" = "Una volta a stagione";
+"Once now, and new data comes in by itself." = "Una volta ora, poi i nuovi dati arrivano da soli.";
 "Once, fresh — not after a workout." = "Una volta, da riposato, non dopo un workout.";
 "One" = "Uno";
 "One bad night before a big event is normal — don't panic about it." = "Una brutta notte prima di un grande evento è normale: non farti prendere dal panico.";
@@ -3986,6 +4000,7 @@
 "Other workouts" = "Altri workout";
 "Otherwise add games by hand: the trophy on Home → Add a game." = "Altrimenti aggiungi le partite a mano: il trofeo in Home → Aggiungi una partita.";
 "Oura" = "Oura";
+"Oura Ring" = "Oura Ring";
 "Outcome" = "Risultato";
 "Outcome gives direction; process gives control." = "Il risultato dà direzione; il processo dà controllo.";
 "Outcome goals are about results: win the league, make varsity. Performance goals are about your numbers: run 400 m in 60 seconds, make 75% of free throws. Process goals are about how: 'drive my arms', 'call for the ball early'." = "Gli obiettivi di risultato riguardano gli esiti: vincere il campionato, entrare in prima squadra. Gli obiettivi di prestazione riguardano i tuoi numeri: correre 400 m in 60 secondi, segnare il 75% dei tiri liberi. Gli obiettivi di processo riguardano il come: 'spingere con le braccia', 'chiamare la palla presto'.";
@@ -4149,6 +4164,7 @@
 "Plyometric-jump training by maturity: systematic review and meta-analysis (2023). PMID 37036542." = "Allenamento pliometrico con salti in base alla maturità: revisione sistematica e meta-analisi (2023). PMID 37036542.";
 "Plyometrics and mobility" = "Pliometria e mobilità";
 "Polar" = "Polar";
+"Polar Flow" = "Polar Flow";
 "Poor" = "Scarso";
 "Poor sleep (caffeine stays in your body for many hours), a racing heart, anxiety, upset stomach, and headaches when you stop. Energy drinks can contain a lot of caffeine plus other stimulants, and mixing several sources adds up fast." = "Sonno scarso (la caffeina resta nel corpo per molte ore), battito accelerato, ansia, mal di stomaco e mal di testa quando smetti. Le bevande energetiche possono contenere molta caffeina più altri stimolanti, e mescolare più fonti si somma in fretta.";
 "Poorly" = "Male";
@@ -5004,6 +5020,7 @@
 "Skip anything that hurts. If it's sharp, swollen or getting worse, stop and tell a coach, athletic trainer or parent." = "Salta tutto ciò che fa male. Se è acuto, gonfio o peggiora, fermati e dillo a un allenatore, a un fisioterapista sportivo o a un genitore.";
 "Skip exercise" = "Salta l'esercizio";
 "Skip it completely" = "Saltalo del tutto";
+"Skip it if you like: Me → Apple Health connects any device later. Everything in ATHLE works without one." = "Puoi saltare: in Profilo → Apple Health colleghi qualsiasi dispositivo più tardi. Tutto in ATHLE funziona anche senza.";
 "Skip rest" = "Salta il riposo";
 "Skip the week" = "Salta la settimana";
 "Skip this exercise" = "Salta questo esercizio";
@@ -5803,6 +5820,7 @@
 "Them" = "Loro";
 "Then" = "Poi";
 "Then %@ per %@" = "Poi %@ per %@";
+"Then allow ATHLE to read Health: sleep, heart, activity and workouts." = "Poi consenti ad ATHLE di leggere Salute: sonno, cuore, attività e allenamenti.";
 "Then build" = "Poi costruisci";
 "Then film again." = "Poi filma di nuovo.";
 "Then it counts as your %@, not as an extra workout." = "Allora conta come il tuo %@, non come un workout extra.";
@@ -6580,6 +6598,7 @@
 "Which numbers matter — and how to use data without obsessing." = "Quali numeri contano e come usare i dati senza ossessionarsi.";
 "Which of these can you control?" = "Quale di queste puoi controllare?";
 "Which one is normal muscle soreness?" = "Qual è il normale indolenzimento muscolare?";
+"Which one? Pick all you wear." = "Quale? Scegli tutti quelli che indossi.";
 "Which other sport do you play?" = "Quale altro sport pratichi?";
 "Which part worked hardest?" = "Quale parte ha lavorato di più?";
 "Which quality supports almost every other one?" = "Quale qualità sostiene quasi tutte le altre?";
@@ -6655,6 +6674,7 @@
 "With this code a trainer sees the pain reports and training pauses athletes choose to share. Nothing else." = "Con questo codice un allenatore vede le segnalazioni di dolore e le pause dall'allenamento che gli atleti scelgono di condividere. Nient'altro.";
 "Within a couple of hours after training, have a meal or snack with both carbs and protein — for example yoghurt with fruit and granola, a sandwich, or rice with chicken. This starts the repair and refills your fuel." = "Entro un paio d'ore dopo l'allenamento, fai un pasto o uno spuntino con carboidrati e proteine, per esempio yogurt con frutta e granola, un panino o riso con pollo. Così partono la riparazione e il rifornimento di carburante.";
 "Within a couple of hours: a proper meal with carbs and protein, plus fluid. It starts recovery for the next game." = "Entro un paio d'ore: un pasto vero con carboidrati e proteine, più liquidi. Avvia il recupero per la prossima partita.";
+"Withings" = "Withings";
 "Without an account nothing is backed up, so this can't be undone." = "Senza un account non viene fatto alcun backup, quindi non si può annullare.";
 "Won" = "Vinto";
 "Won every header in the second half" = "Vinto ogni colpo di testa nel secondo tempo";
@@ -6963,6 +6983,7 @@
 "Your data shows what you do. These questions are about how you think: what drives you, what pressure does to you, how you deal with mistakes. There are no right answers — the honest one is the useful one." = "I tuoi dati mostrano cosa fai. Queste domande riguardano come pensi: cosa ti spinge, cosa ti fa la pressione, come gestisci gli errori. Non ci sono risposte giuste: quella onesta è quella utile.";
 "Your day at a glance" = "La tua giornata in sintesi";
 "Your decisions" = "Le tue decisioni";
+"Your device: in its own app, turn on Apple Health (usually under Settings → Connected apps or Integrations) and let it write." = "Il tuo dispositivo: nella sua app attiva Apple Health (di solito in Impostazioni → App collegate o Integrazioni) e consenti la scrittura.";
 "Your digital twin" = "Il tuo Twin digitale";
 "Your digital twin, your body today and what it learned" = "Il tuo Twin digitale, il tuo corpo oggi e cosa ha imparato";
 "Your effort" = "Il tuo impegno";
