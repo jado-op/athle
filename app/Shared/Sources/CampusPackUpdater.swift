@@ -24,6 +24,21 @@ enum CampusPackUpdater {
         let bytes: Int
         let minimumAppBuild: Int
         let alg: String
+        /// Pack features a build must understand (Project 3 §17); absent on older servers = none.
+        let requires: [String]?
+    }
+
+    /// Whether a verified manifest may be installed by this build: the right signature scheme and schema, a
+    /// newer release, a build at least the manifest's minimum, and every required feature known to this build
+    /// (checked before download, again on the decoded pack). Explicit features and the build number both hold.
+    static func accepts(_ manifest: Manifest, activeRelease: Int, appBuild: Int,
+                        knownFeatures: Set<String> = CampusPackContent.knownFeatures) -> Bool {
+        manifest.alg == "Ed25519"
+            && manifest.schemaVersion == CampusPackCache.schemaVersion
+            && manifest.release > activeRelease
+            && manifest.minimumAppBuild <= appBuild
+            && Set(manifest.requires ?? []).isSubset(of: knownFeatures)
+            && manifest.bytes > 0 && manifest.bytes <= maxBytes
     }
 
     /// The manifest, only when its signature is valid for this exact text.
@@ -46,9 +61,7 @@ enum CampusPackUpdater {
                   let manifest = verified(envelope) else { return }
             let active = max(campusPackRelease, CampusPackCache.info()?.release ?? 0)
             let build = Int(Double(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "") ?? 0)
-            guard manifest.alg == "Ed25519", manifest.schemaVersion == CampusPackCache.schemaVersion,
-                  manifest.release > active, manifest.minimumAppBuild <= build,
-                  manifest.bytes > 0, manifest.bytes <= maxBytes else { return }
+            guard accepts(manifest, activeRelease: active, appBuild: build) else { return }
             var packRequest = URLRequest(url: packsBaseURL.appending(path: "campus/pack.json"))
             packRequest.timeoutInterval = 60
             let (pack, packResponse) = try await session.data(for: packRequest)

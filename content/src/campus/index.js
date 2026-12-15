@@ -26,9 +26,12 @@ export const REVIEW_NOTE = 'Sources checked on 9 December 2026. Not yet reviewed
  * highest first build of those as `minimumAppBuild`, so older builds (which only read that number) never
  * install it. `eligibility` is always sent; it becomes required only when it revokes a lesson, because an
  * older build that drops a revoked lesson from its pack would fall back to the old Swift lesson of the same id.
- * The first build is the TestFlight build number that first shipped the feature.
+ * The first build is the TestFlight build number that first shipped the feature. Build numbers come from App Store
+ * Connect (one above its highest, docs/RELEASES.md); builds 276–279 were local uploads made before Phase 3.0 existed,
+ * so the first build that can hold these features is 280. Verified against the real upload in docs/RELEASES.md.
+ * The app also checks `requires` against the features it knows, so the number is never the only guard.
  */
-export const FEATURE_FIRST_BUILD = { eligibility: 277, 'scenario-semantics': 277 };
+export const FEATURE_FIRST_BUILD = { eligibility: 280, 'scenario-semantics': 280 };
 export const KNOWN_FEATURES = Object.keys(FEATURE_FIRST_BUILD);
 
 export function packRequires(payload) {

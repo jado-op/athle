@@ -83,7 +83,8 @@ Reading files, CI logs or the GitHub API needs no lock.
   AASA, everything else redirects; `website/deploy/*.conf`); API **api.lejacob.dev/athle** (`/athleteos` and `/fitness`
   stay aliases forever); scheme **athle://** (`athleteos://` and `aos://` still open the app).
 - **Stays version 1.0 in App Store Connect** — owner's decision; V3 ships as new builds
-  of 1.0. Build number = the workflow's `github.run_number`. Don't bump without asking.
+  of 1.0. Build number = one above the highest build App Store Connect knows (owner, 2026-12-15; `testflight.yml`
+  asks it, `docs/RELEASES.md`); no local uploads; each build carries its commit and content release in "What to Test".
 
 ## Product rules (owner's decisions — don't re-litigate)
 - Never remove a sport: variants merge into the main sport as a *format*. 29 featured

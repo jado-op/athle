@@ -29,12 +29,13 @@ concurrency:
 
 env:
   DEVELOPMENT_TEAM: ${{ vars.APPLE_TEAM_ID }}
-  BUILD_NUMBER: ${{ github.run_number }}
   BUNDLE_ID: com.studentathlete.app
 
 jobs:
   upload:
     runs-on: macos-26
+    outputs:
+      build_number: ${{ steps.number.outputs.build_number }}
     timeout-minutes: 90  # archives take ~57 min; 60 cut #255 off mid-archive
     steps:
       - uses: actions/checkout@v4
@@ -66,6 +67,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      # One numbering process for every upload (docs/RELEASES.md): one above the highest build App Store
+      # Connect knows, whoever uploaded it. Runs are serialised by the concurrency group, and a delayed
+      # run reads App Store Connect when it starts, so it can't reuse a number. Any API failure stops here.
+      - name: Pick the build number
+        id: number
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          n=$(node tools/asc.mjs next-build-number "$BUNDLE_ID")
+          case "$n" in ''|*[!0-9]*) echo "::error::no build number from App Store Connect: $n"; exit 1 ;; esac
+          echo "BUILD_NUMBER=$n" >> "$GITHUB_ENV"
+          echo "build_number=$n" >> "$GITHUB_OUTPUT"
+          echo "Build number $n (run ${{ github.run_number }}, commit $GITHUB_SHA)"
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -284,7 +302,9 @@ jobs:
             echo "### TestFlight upload"
             echo ""
             echo "- Notes: ${NOTES:-Scheduled daily safety-net build — whatever was on master at 06:00 UTC.}"
-            echo "- Build number: \`$BUILD_NUMBER\`"
+            echo "- Build number: \`${BUILD_NUMBER:-not picked}\` (run ${{ github.run_number }})"
+            echo "- Commit: \`$GITHUB_SHA\`"
+            echo "- Campus content release: \`$(node -p "require('./content/src/campus/release.json').release" 2>/dev/null || echo '?')\`"
             echo "- Bundle: \`$BUNDLE_ID\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -304,3 +324,28 @@ jobs:
         run: |
           rm -rf ~/private_keys "$RUNNER_TEMP/private_keys" || true
           security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+
+  # The record of what each build holds, written onto the build itself in App Store Connect ("What to Test"):
+  # commit, run and Campus content release. On Linux, because waiting for Apple to list the build costs minutes.
+  record:
+    needs: upload
+    if: needs.upload.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Write the build record
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          BUILD: ${{ needs.upload.outputs.build_number }}
+        run: |
+          set -euo pipefail
+          release=$(node -p "require('./content/src/campus/release.json').release")
+          text="Build $BUILD · commit ${GITHUB_SHA:0:12} · workflow run ${{ github.run_number }} (${{ github.run_id }}) · Campus content release $release"
+          node tools/asc.mjs record-build "$BUNDLE_ID" "$BUILD" "$text"
+          echo "- $text" >> "$GITHUB_STEP_SUMMARY"

@@ -67,3 +67,12 @@ test('revoking a lesson makes eligibility required and raises the minimum build'
   assert.equal(manifest.minimumAppBuild, 0);
   assert.equal(manifest.restricted, 36);
 });
+
+test('real build combinations: 276–279 predate Phase 3.0, 280 is the first that can hold it', () => {
+  for (const f of ['eligibility', 'scenario-semantics']) assert.equal(FEATURE_FIRST_BUILD[f], 280, f);
+  const needed = minimumAppBuild(packRequires({ eligibility: { revoked: ['sleep-power'] } }));
+  for (const build of [273, 275, 276, 277, 278, 279]) assert.ok(build < needed, `build ${build} never installs a revoking pack`);
+  for (const build of [280, 281, 400]) assert.ok(build >= needed, `build ${build} may`);
+  // Nothing revoked: nothing required, every build may install it (older builds ignore the extra fields).
+  assert.equal(minimumAppBuild(packRequires({ eligibility: { revoked: [] } })), 0);
+});

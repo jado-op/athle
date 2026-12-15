@@ -331,6 +331,51 @@ const commands = {
     }
   },
 
+  /**
+   * The build number for the next upload: one above every build App Store Connect knows for this app —
+   * processed builds and uploads still processing or rejected, from any source (this workflow, a local
+   * Xcode upload, an older repository). Never guesses: any API failure stops the run.
+   */
+  async 'next-build-number'(identifier) {
+    if (!identifier) throw new Error('usage: next-build-number <bundle-id>');
+    const app = await appFor(identifier);
+    const versions = [];
+    for (let path = `/v1/builds?filter[app]=${app.id}&limit=200&fields[builds]=version`; path;) {
+      const body = await withRetry(() => api(path));
+      for (const b of body.data ?? []) versions.push(b.attributes?.version);
+      path = body.links?.next ? body.links.next.replace(BASE, '') : null;
+    }
+    for (let path = `/v1/apps/${app.id}/buildUploads?limit=200`; path;) {
+      const body = await withRetry(() => api(path));
+      for (const u of body.data ?? []) versions.push(u.attributes?.cfBundleVersion);
+      path = body.links?.next ? body.links.next.replace(BASE, '') : null;
+    }
+    const next = nextBuildNumber(versions);
+    console.error(`highest known build ${next - 1} (${versions.length} records)`);
+    console.log(String(next));
+  },
+
+  /** Writes "What to Test" on a build: the record of which commit, run and content release it holds. */
+  async 'record-build'(identifier, buildNumber, text) {
+    if (!identifier || !buildNumber || !text) throw new Error('usage: record-build <bundle-id> <build-number> <text>');
+    const app = await appFor(identifier);
+    let build;
+    for (let i = 0; i < 40 && !build; i += 1) { // Apple lists a build a few minutes after the upload
+      const body = await withRetry(() => api(`/v1/builds?filter[app]=${app.id}&filter[version]=${encodeURIComponent(buildNumber)}&limit=5`));
+      build = body.data?.find((b) => b.attributes?.version === String(buildNumber));
+      if (!build) await new Promise((r) => setTimeout(r, 30000));
+    }
+    if (!build) throw new Error(`build ${buildNumber} did not appear in App Store Connect within 20 minutes`);
+    const locs = await withRetry(() => api(`/v1/builds/${build.id}/betaBuildLocalizations`));
+    const en = (locs.data ?? []).find((l) => /^en/.test(l.attributes?.locale ?? ''));
+    if (en) {
+      await api(`/v1/betaBuildLocalizations/${en.id}`, { method: 'PATCH', body: { data: { type: 'betaBuildLocalizations', id: en.id, attributes: { whatsNew: text } } } });
+    } else {
+      await api('/v1/betaBuildLocalizations', { method: 'POST', body: { data: { type: 'betaBuildLocalizations', attributes: { locale: 'en-US', whatsNew: text }, relationships: { build: { data: { type: 'builds', id: build.id } } } } } });
+    }
+    console.log(`recorded on build ${buildNumber}: ${text}`);
+  },
+
   async 'build-bundles'(buildId) {
     if (!buildId) throw new Error('usage: build-bundles <build-id>');
     // (3) The sub-resource path is forbidden for API keys; the include is not.
@@ -1374,6 +1419,16 @@ const commands = {
     console.log(`notification url set to ${url} (V2, production + sandbox)`);
   },
 };
+
+/** One above the highest numeric build version in the list (non-numbers ignored); at least 1. */
+export function nextBuildNumber(versions) {
+  let max = 0;
+  for (const v of versions) {
+    const n = Number.parseInt(String(v ?? ''), 10);
+    if (Number.isInteger(n) && String(n) === String(v).trim() && n > max) max = n;
+  }
+  return max + 1;
+}
 
 async function appFor(identifier) {
   const apps = await api(`/v1/apps?filter[bundleId]=${encodeURIComponent(identifier)}`);
