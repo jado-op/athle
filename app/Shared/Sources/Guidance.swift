@@ -93,41 +93,49 @@ struct StartWorkoutButton: View {
 
 // MARK: - First-run tour
 
-/// One card per tab, plus Me (the profile button), shown once after setup
-/// (and any time from Me → Help). Says what each tab is for and the one thing to do there.
+/// How ATHLE works (owner, 2026-12-15: "ein Tutorial, wie man was nutzt und was was macht"): one page per place —
+/// Home, the check-in, Workout, Twin, Campus, Me and safety — each saying what it is for and the few things to do
+/// there. Shown at the end of the first setup and any time from Me → Help.
 struct AppTourView: View {
     let onFinish: () -> Void
+    var finishTitle: String = "Let's go"
     @State private var page = 0
 
     struct Page {
         let icon: String
-        let color: Color
-        let tab: String
+        let tone: AuraTone
+        /// Where it lives ("Home", "Workout tab", "Top left").
+        let place: String
         let title: String
         let body: String
         let steps: [String]
-
-        /// Where it lives: "Home tab", or the profile button for Me.
-        var place: String { tab == "Me" ? "Top left" : tr("\(tab) tab") }
     }
 
     static let pages: [Page] = [
-        Page(icon: "house.fill", color: AppTheme.ink, tab: "Home",
-             title: "Your day at a glance",
-             body: "Home is your day: the morning check-in, today's readiness, the one next step, and why. Tell ATHLE what's coming up in your own words, and the trophy opens your competitions.",
-             steps: ["Check in each morning — 30 seconds", "Do the next step at the top", "Type \u{201C}match on Saturday\u{201D} into Tell ATHLE"]),
-        Page(icon: "figure.stand.line.dotted.figure.stand", color: AppTheme.brightRed, tab: "Academy",
-             title: "Your digital twin",
-             body: "Your twin reads your check-ins, training, games and tests, and an interview about how you think. It shows what's really going on, holds your best performances, and your coach assigns a briefing for each thing it finds. Trends live under “How are you changing?”. Only you can see it.",
-             steps: ["Do the interview — about five minutes", "Read the coach's read and your insights", "Add any performance you want to track"]),
-        Page(icon: "figure.strengthtraining.traditional", color: AppTheme.brand, tab: "Workout",
-             title: "Three kinds of workout",
-             body: "After practice: short and smart. Gym day: your full session on days without practice. Stretching & mobility: good every day. Each one is built for your sport, your schedule and your goals.",
-             steps: ["The one for today is marked", "See it, then press Start", "Change it: swap, add or remove exercises, pick your days"]),
-        Page(icon: "person.fill", color: AppTheme.purple, tab: "Me",
-             title: "You, your goals and settings",
-             body: "Me opens from the round button at the top left of every tab. Set your development goals — speed, strength, conditioning — and your training leans towards them. Sports, equipment, team & family, reminders and your account live here too.",
-             steps: ["Me → My Development Goals", "Academy → Performances → Run a test every 6–8 weeks", "Replay this tour any time in Me → Help"]),
+        Page(icon: "sun.max", tone: .body, place: "Home",
+             title: "Your day in one message",
+             body: "Home opens with one message: how you slept, your recovery and today's plan with its reason. Swipe it for sleep and recovery. The three doors below lead to Twin, Campus and Workout.",
+             steps: ["Read today's plan and why", "Swipe for sleep and recovery", "Anything else for today waits in the list below"]),
+        Page(icon: "checklist", tone: .body, place: "Home · the sun button",
+             title: "Check in, morning and evening",
+             body: "In the morning ATHLE asks about pain and illness, then only what's different today. In the evening, how practice or the game went. Your answers move the plan. Nothing is guessed.",
+             steps: ["Morning check-in: about 30 seconds", "After a few days, a usual morning is one tap", "Evening: rate practice or the game"]),
+        Page(icon: "figure.strengthtraining.traditional", tone: .training, place: "Workout tab",
+             title: "Train with one tap",
+             body: "Workout holds today's session, your week and the training calendar. Press Start: each set shows its reps and weight big, Done saves it and the rest timer runs by itself. Every exercise can be swapped, added or removed.",
+             steps: ["Start today's workout", "Tap Done after every set. Undo is there for 6 seconds", "Edit week: mark days you can't train or add a game"]),
+        Page(icon: "figure.stand", tone: .mind, place: "Twin tab",
+             title: "Your twin learns you",
+             body: "The twin reads your check-ins, sleep, training and games and shows Sleep, Recovery, Strain and how ready each muscle group is, on your own body. Everything is compared with your own usual. Only you can see it.",
+             steps: ["Tap a reading for its chart", "Talk to ATHLE: \u{201C}game on Saturday\u{201D}, \u{201C}my knee hurts\u{201D}", "What it has learned about you is under Extra information"]),
+        Page(icon: "book", tone: .game, place: "Campus tab",
+             title: "Learn why it works",
+             body: "Short lessons on training, recovery, nutrition and the mental game, in four areas. The first ones are picked from your own readings, so you learn what matters for you right now.",
+             steps: ["Read recommended: picked for today", "Keep growing: Nutrition, Recovery, Mental, Training", "Three lessons a day are free"]),
+        Page(icon: "person.crop.circle", tone: .calm, place: "Top left on every tab",
+             title: "You, your settings and safety",
+             body: "The round button opens Me: your goals, sports, practice schedule, devices, language and account. If something hurts, stop and say so — ATHLE takes that part out of your plan and tells you to get it checked. It never diagnoses.",
+             steps: ["Me → Development goals", "Something hurts? One tap in every workout", "Replay this tour any time in Me → Help"]),
     ]
 
     var body: some View {
@@ -159,7 +167,7 @@ struct AppTourView: View {
             .padding(.bottom, Space.l)
             .accessibilityHidden(true)
 
-            Button(page < Self.pages.count - 1 ? "Next" : "Let's go") {
+            Button(page < Self.pages.count - 1 ? "Next" : finishTitle) {
                 if page < Self.pages.count - 1 {
                     withAnimation(.smooth) { page += 1 }
                 } else {
@@ -176,9 +184,8 @@ struct AppTourView: View {
     private func pageView(_ page: Page) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
-                // V8: one coloured card per place — its tone says what it is
-                // about (Home body blue, Academy mind magenta, Workout ember).
-                AuraCard(tone(for: page), focus: UnitPoint(x: 0.8, y: 0.2), radius: 220) {
+                // One coloured card per place — its tone says what it is about.
+                AuraCard(page.tone, focus: UnitPoint(x: 0.8, y: 0.2), radius: 220) {
                     VStack(alignment: .leading, spacing: Space.s) {
                         HStack {
                             Text(page.place)
@@ -227,15 +234,6 @@ struct AppTourView: View {
             .padding(.bottom, Space.xl)
         }
         .scrollIndicators(.hidden)
-    }
-
-    private func tone(for page: Page) -> AuraTone {
-        switch page.tab {
-        case "Home": .body
-        case "Academy": .mind
-        case "Workout": .training
-        default: .calm
-        }
     }
 }
 

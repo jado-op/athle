@@ -12,7 +12,7 @@ public struct SetupFlowView: View {
     @Environment(\.modelContext) private var modelContext
 
     private enum Step: Int, CaseIterable {
-        case sport, position, season, equipment, device, connect, finishing
+        case sport, position, season, equipment, device, connect, finishing, tour
     }
 
     @State private var step: Step = .sport
@@ -28,6 +28,7 @@ public struct SetupFlowView: View {
     @State private var devices: Set<TrackingDevice> = []
     /// 0…1 while the first plan is built (the count on the last page).
     @State private var built = 0.0
+    @State private var started = false
 
     public init(athlete: Athlete) {
         self.athlete = athlete
@@ -37,7 +38,7 @@ public struct SetupFlowView: View {
 
     /// One bar across the whole first run: age and sign-in filled the first 40%.
     private var progress: Double {
-        0.4 + 0.6 * Double(step.rawValue + 1) / Double(Step.allCases.count - 1)
+        0.4 + 0.6 * Double(step.rawValue + 1) / Double(Step.finishing.rawValue)
     }
 
     public var body: some View {
@@ -94,6 +95,9 @@ public struct SetupFlowView: View {
                 }
             case .finishing:
                 finishingView
+            case .tour:
+                // How ATHLE works, before the first look at the app (owner, 2026-12-15). Skip starts it too.
+                AppTourView(onFinish: startApp, finishTitle: "Open my plan")
             }
         }
         .animation(.easeInOut(duration: 0.25), value: step)
@@ -190,14 +194,21 @@ public struct SetupFlowView: View {
                 try? await Task.sleep(for: .milliseconds(28))
             }
             try? await Task.sleep(for: .milliseconds(450))
-            athlete.equipmentAvailable = Array(equipment).sorted()
-            athlete.trainsUnderCoach = trainsUnderCoach ?? false
-            modelContext.insert(AthleteSport(
-                sportSlug: sport.slug, positionSlug: positionSlug, formatSlug: formatSlug,
-                seasonStart: seasonStart, seasonEnd: seasonEnd, isPrimary: true, athlete: athlete
-            ))
-            try? modelContext.save()
+            go(.tour)
         }
+    }
+
+    /// Saves the setup; the root view then opens the app on Home.
+    private func startApp() {
+        guard let sport, !started else { return }
+        started = true
+        athlete.equipmentAvailable = Array(equipment).sorted()
+        athlete.trainsUnderCoach = trainsUnderCoach ?? false
+        modelContext.insert(AthleteSport(
+            sportSlug: sport.slug, positionSlug: positionSlug, formatSlug: formatSlug,
+            seasonStart: seasonStart, seasonEnd: seasonEnd, isPrimary: true, athlete: athlete
+        ))
+        try? modelContext.save()
     }
 }
 

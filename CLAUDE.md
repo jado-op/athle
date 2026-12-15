@@ -799,7 +799,9 @@ Reading files, CI logs or the GitHub API needs no lock.
 - **Onboarding** (owner, 2026-12-15: "like Hinge… Cal AI… do it better"): welcome page first (`OnboardingWelcome`: logo + name,
   three swiped looks at the real app, "Get started" / "I already have an account" → straight to sign-in, no guest way) → birthday →
   account page (`signInStep`: why an account, then Apple · Google · without an account in their own bar, terms in one line) → setup →
-  a Cal-AI-style "Building your plan" count to 100 % with ticked steps (holds at 90 % for the sport's library). The app always shows
+  a Cal-AI-style "Building your plan" count to 100 % with ticked steps (holds at 90 % for the sport's library). Then the tutorial
+  (`AppTourView`, Me → Help replays it): Home, check-in, Workout, Twin, Campus, Me + safety — what each does and how; "Open my plan" or
+  Skip saves the setup. The app always shows
   the usual logo (`AppLogo.assetName` = "Logo"); the winter edition is only the Home Screen icon (`WinterIcon`).
 - **Sign in with Google** (owner, 2026-12-15): `GoogleSignIn` (system browser, PKCE, `openid` only + nonce, same iOS client as Google
   Health) → `POST /auth/google` (`lib/googleIdentity.js`: the Apple checks with Google's issuer, audience = the iOS client or
