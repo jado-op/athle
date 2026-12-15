@@ -22,6 +22,9 @@ public struct OnboardingView: View {
     @State private var birthDate: Date?
     @State private var errorMessage: String?
     @State private var askingParent = false
+    /// Set by the setup's first page "back": the phone forgot the account just made, so onboarding
+    /// opens again on the account page with the birthday already answered (owner, 2026-12-15).
+    public static var resumeAtSignIn: Date?
     /// Under 16 in the EU: no account until a parent agrees (ParentConsent).
     private var consent = ParentConsentGate()
 
@@ -46,6 +49,11 @@ public struct OnboardingView: View {
         self.packDownloader = packDownloader
         self.onRestoring = onRestoring
         self.onComplete = onComplete
+        if let birthDate = Self.resumeAtSignIn {
+            _step = State(initialValue: .signIn)
+            _birthDate = State(initialValue: birthDate)
+            Self.resumeAtSignIn = nil
+        }
     }
 
     public var body: some View {

@@ -49,7 +49,7 @@ public struct SetupFlowView: View {
             case .sport:
                 QuestionStep(
                     progress: progress, question: "What's your sport?", hint: "Your plan is built around it. Add more sports later in Me.",
-                    buttonEnabled: sportSlug != nil, tone: .game, onContinue: chooseSport
+                    buttonEnabled: sportSlug != nil, onBack: backToAccount, tone: .game, onContinue: chooseSport
                 ) {
                     SportChooser(selection: $sportSlug)
                 }
@@ -270,6 +270,15 @@ public struct SetupFlowView: View {
                 reminderMinutes = (parts.hour ?? 7) * 60 + (parts.minute ?? 15)
             }
         )
+    }
+
+    /// Back from the first setup page: the account choice was wrong (or "without an account" was a
+    /// mis-tap). Nothing is set up yet, so the phone forgets this athlete and onboarding opens on the
+    /// account page again. A signed-in account stays on the server; signing in again brings it back.
+    private func backToAccount() {
+        OnboardingView.resumeAtSignIn = athlete.birthDate
+        let context = modelContext
+        Task { await LocalWipe.wipe(context: context, keepParentConsent: true) }
     }
 
     private func chooseSport() {
