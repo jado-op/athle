@@ -6,13 +6,28 @@ Concepts: 156. Old short lessons in the app: 125. Full lessons written: 122 (91 
 
 | | Concepts |
 |---|---|
-| Implemented (something to open in the app) | 146 |
+| Implemented (something to open in the app) | 119 |
 | … as a full lesson | 119 |
-| … only as an old short lesson (not to the new standard) | 27 |
+| … only as an old short lesson (not to the new standard) | 0 |
 | Fully authored (validator-complete, published or held) | 156 |
 | Source-checked (every cited source and claim) | 156 |
 | Review pending (written, held for an outside domain review, not shown) | 37 |
 | Brief only (nothing written, nothing shown) | 0 |
+
+## Visible in the app
+
+A build that reads the pack's eligibility block shows 91 full lessons and 33 old short lessons. 36 old lessons are hidden everywhere (library, search, recommendations, links, review, Watch, Tell): their concept has a full lesson held for review, or their topic (nutrition, supplements, substances) needs an outside review first. Pain is never a lesson: it opens the safety path.
+
+| Old short lessons by class | Count |
+|---|---|
+| superseded by a full lesson with the same or a replacing id | 56 |
+| duplicate of a concept a full lesson covers (still shown) | 12 |
+| mapped to a concept with no full lesson yet (still shown) | 0 |
+| not mapped to any concept (still shown) | 21 |
+| hidden: its concept is held for review | 31 |
+| hidden: topic needs an outside review | 5 |
+
+Older builds (before the eligibility block) ignore it and still show every old lesson; see docs/CAMPUS-INTEGRITY-3.0.md.
 
 No lesson has had an outside expert review. "Source-checked" means the numbers were checked against the source's own abstract or text, nothing more.
 
@@ -20,49 +35,49 @@ No lesson has had an outside expert review. "Source-checked" means the numbers w
 
 | Concept | In the app | Fully authored | Source-checked | Review pending | Lessons |
 |---|---|---|---|---|---|
-| Food has several jobs | old short lesson | yes | yes | yes | fuel-basics, fuel-basics (old, still shown) |
-| Carbohydrate is working fuel | old short lesson | yes | yes | yes | nu-carbs, nu-carbs (old, still shown) |
-| Protein without obsession | old short lesson | yes | yes | yes | nu-protein, nu-protein (old, still shown) |
-| Dietary fat and variety | old short lesson | yes | yes | yes | nu-fats, nu-fats (old, still shown) |
-| Before practice | old short lesson | yes | yes | yes | nu-pre-practice, nu-pre-practice (old, still shown) |
-| After practice | old short lesson | yes | yes | yes | recovery-eating, recovery-eating (old, still shown) |
-| Tournament logistics | old short lesson | yes | yes | yes | nu-game-day, nu-game-day (old, still shown) |
-| Hydration without a counter | old short lesson | yes | yes | yes | hydration, hydration (old, still shown), nu-hydration-check (old, still shown) |
+| Food has several jobs | — | yes | yes | yes | fuel-basics, fuel-basics (old, hidden) |
+| Carbohydrate is working fuel | — | yes | yes | yes | nu-carbs, nu-carbs (old, hidden) |
+| Protein without obsession | — | yes | yes | yes | nu-protein, nu-protein (old, hidden) |
+| Dietary fat and variety | — | yes | yes | yes | nu-fats, nu-fats (old, hidden) |
+| Before practice | — | yes | yes | yes | nu-pre-practice, nu-pre-practice (old, hidden) |
+| After practice | — | yes | yes | yes | recovery-eating, recovery-eating (old, hidden) |
+| Tournament logistics | — | yes | yes | yes | nu-game-day, nu-game-day (old, hidden) |
+| Hydration without a counter | — | yes | yes | yes | hydration, hydration (old, hidden), nu-hydration-check (old, hidden) |
 | Heat and help | — | yes | yes | yes | nu-heat-help |
-| Energy availability | old short lesson | yes | yes | yes | fuel-basics, nu-energy-availability (old, still shown), nu-growth (old, still shown) |
-| Body comments and boundaries | old short lesson | yes | yes | yes | nu-body-comments, nu-food-worries (old, still shown) |
+| Energy availability | — | yes | yes | yes | fuel-basics, nu-energy-availability (old, hidden), nu-growth (old, hidden) |
+| Body comments and boundaries | — | yes | yes | yes | nu-body-comments, nu-food-worries (old, hidden) |
 | Food access and cultural flexibility | — | yes | yes | yes | nu-food-access |
 
 ## Nutrition · Supplements & performance (14 of 14 fully authored)
 
 | Concept | In the app | Fully authored | Source-checked | Review pending | Lessons |
 |---|---|---|---|---|---|
-| What a supplement can promise | old short lesson | yes | yes | yes | su-marketing, su-marketing (old, still shown), su-what (old, still shown) |
-| Creatine literacy | old short lesson | yes | yes | yes | su-creatine, su-creatine (old, still shown) |
-| Caffeine and energy drinks | old short lesson | yes | yes | yes | su-caffeine, su-caffeine (old, still shown), rc-caffeine-sleep (old, still shown) |
-| Protein powders | old short lesson | yes | yes | yes | su-protein, su-protein (old, still shown) |
+| What a supplement can promise | — | yes | yes | yes | su-marketing, su-marketing (old, hidden), su-what (old, hidden) |
+| Creatine literacy | — | yes | yes | yes | su-creatine, su-creatine (old, hidden) |
+| Caffeine and energy drinks | — | yes | yes | yes | su-caffeine, su-caffeine (old, hidden), rc-caffeine-sleep (old, hidden) |
+| Protein powders | — | yes | yes | yes | su-protein, su-protein (old, hidden) |
 | Beta-alanine | — | yes | yes | yes | su-buffers |
 | Nitrate and beetroot | — | yes | yes | yes | su-nitrate |
 | Bicarbonate | — | yes | yes | yes | su-buffers |
-| Iron and vitamin D | old short lesson | yes | yes | yes | su-vitamins, nu-iron (old, still shown), su-vitamins (old, still shown) |
-| BCAAs and proprietary blends | old short lesson | yes | yes | yes | su-bcaa-blends, su-marketing (old, still shown) |
-| Pre-workout stacking | old short lesson | yes | yes | yes | su-preworkout, su-preworkout (old, still shown) |
-| Contamination and certification | old short lesson | yes | yes | yes | su-marketing, su-risks (old, still shown) |
-| Anti-doping dates | old short lesson | yes | yes | yes | su-anti-doping, su-risks (old, still shown) |
+| Iron and vitamin D | — | yes | yes | yes | su-vitamins, nu-iron (old, hidden), su-vitamins (old, hidden) |
+| BCAAs and proprietary blends | — | yes | yes | yes | su-bcaa-blends, su-marketing (old, hidden) |
+| Pre-workout stacking | — | yes | yes | yes | su-preworkout, su-preworkout (old, hidden) |
+| Contamination and certification | — | yes | yes | yes | su-marketing, su-risks (old, hidden) |
+| Anti-doping dates | — | yes | yes | yes | su-anti-doping, su-risks (old, hidden) |
 | SARMs and muscle marketing | — | yes | yes | yes | su-sarms |
-| Reading a supplement study | old short lesson | yes | yes | yes | su-evidence, su-evidence (old, still shown), su-checklist (old, still shown) |
+| Reading a supplement study | — | yes | yes | yes | su-evidence, su-evidence (old, hidden), su-checklist (old, hidden) |
 
 ## Nutrition · Alcohol, nicotine & co. (8 of 8 fully authored)
 
 | Concept | In the app | Fully authored | Source-checked | Review pending | Lessons |
 |---|---|---|---|---|---|
-| Alcohol and decisions | old short lesson | yes | yes | yes | sub-alcohol, sub-alcohol (old, still shown) |
+| Alcohol and decisions | — | yes | yes | yes | sub-alcohol, sub-alcohol (old, hidden) |
 | Overdose is not sleep | — | yes | yes | yes | sub-saying-no |
-| Nicotine and dependence | old short lesson | yes | yes | yes | sub-nicotine, sub-nicotine (old, still shown) |
+| Nicotine and dependence | — | yes | yes | yes | sub-nicotine, sub-nicotine (old, hidden) |
 | Vapes and pouches | — | yes | yes | yes | sub-vapes-pouches |
-| Cannabis and coordination | old short lesson | yes | yes | yes | sub-cannabis, sub-cannabis (old, still shown) |
-| Saying no without a speech | old short lesson | yes | yes | yes | sub-saying-no, sub-saying-no (old, still shown) |
-| Helping a friend | old short lesson | yes | yes | yes | sub-saying-no, sub-saying-no (old, still shown) |
+| Cannabis and coordination | — | yes | yes | yes | sub-cannabis, sub-cannabis (old, hidden) |
+| Saying no without a speech | — | yes | yes | yes | sub-saying-no, sub-saying-no (old, hidden) |
+| Helping a friend | — | yes | yes | yes | sub-saying-no, sub-saying-no (old, hidden) |
 | Asking for help after a lapse | — | yes | yes | yes | sub-after-a-lapse |
 
 ## Recovery · Sleep & recovery (12 of 12 fully authored)
@@ -159,7 +174,7 @@ No lesson has had an outside expert review. "Source-checked" means the numbers w
 | Confidence in a claim | full lesson | yes | yes | — | sc-read-claims |
 | Correlation and causation | full lesson | yes | yes | — | sc-read-claims |
 | Relative and absolute effects | full lesson | yes | yes | — | sc-read-claims |
-| Reading a study | full lesson | yes | yes | — | sc-read-claims, su-evidence (old, still shown) |
+| Reading a study | full lesson | yes | yes | — | sc-read-claims, su-evidence (old, hidden) |
 | Influencers and incentives | full lesson | yes | yes | — | sc-influencers |
 | Respectful disagreement | full lesson | yes | yes | — | sc-ask-why, coach (old, still shown) |
 | Changing your mind | full lesson | yes | yes | — | sc-change-mind |
@@ -196,7 +211,7 @@ No lesson has had an outside expert review. "Source-checked" means the numbers w
 | Concept | In the app | Fully authored | Source-checked | Review pending | Lessons |
 |---|---|---|---|---|---|
 | Muscles work together | full lesson | yes | yes | — | am-muscles |
-| Bones joints and tendons | old short lesson | yes | yes | yes | pain, body-basics (old, still shown), am-joints (old, still shown) |
+| Bones joints and tendons | — | yes | yes | yes | pain, body-basics (old, hidden), am-joints (old, hidden) |
 | Planes and directions | full lesson | yes | yes | — | am-patterns |
 | Squat pattern | full lesson | yes | yes | — | am-squat-hinge |
 | Hinge pattern | full lesson | yes | yes | — | am-hinge |
@@ -208,7 +223,7 @@ No lesson has had an outside expert review. "Source-checked" means the numbers w
 | Balance and coordination | full lesson | yes | yes | — | am-single-leg, am-coordination (old, still shown) |
 | Growth and changing movement | full lesson | yes | yes | — | tr-growth-spurts |
 | Technique feedback | full lesson | yes | yes | — | feedback, technique-load (old, still shown) |
-| Pain is a separate signal | old short lesson | yes | yes | yes | pain, pain (old, still shown) |
+| Pain is a separate signal | — | yes | yes | yes | pain, pain (old, hidden) |
 
 ## Training · Sport IQ (12 of 12 fully authored)
 

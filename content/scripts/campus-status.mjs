@@ -16,12 +16,15 @@ import { fileURLToPath } from 'node:url';
 import { CLAIMS, LESSONS, SOURCES } from '../src/campus/all.js';
 import { CONCEPTS } from '../src/campus/curriculum.js';
 import { existingLessonIDs } from '../src/campus/index.js';
+import { classifyLegacy, eligibility } from '../src/campus/legacy.js';
 import { SECTIONS, SUBCATEGORIES } from '../src/campus/taxonomy.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const legacy = existingLessonIDs(path.join(ROOT, 'app/Shared/Sources'));
 const claimByID = new Map(CLAIMS.map((c) => [c.id, c]));
 const sourceByID = new Map(SOURCES.map((s) => [s.id, s]));
+// Old lessons the app may not show (Project 3 §6–7): held concepts and topics waiting for an outside review.
+const restricted = new Set([...eligibility().restricted, ...eligibility().revoked]);
 
 function sourceChecked(l) {
   const claimIDs = l.blocks.filter((b) => b.type === 'evidence').flatMap((b) => b.claimIDs);
@@ -41,7 +44,9 @@ export function campusStatus() {
     const finished = authored.filter((l) => (l.publish ?? 'published') !== 'draft');
     const published = finished.filter((l) => (l.publish ?? 'published') === 'published');
     const held = finished.filter((l) => l.publish === 'held_domain_review');
-    const oldLessons = c.lessons.filter((id) => legacy.has(id) && !published.some((l) => l.id === id));
+    const oldAll = c.lessons.filter((id) => legacy.has(id) && !published.some((l) => l.id === id));
+    const oldLessons = oldAll.filter((id) => !restricted.has(id));
+    const hiddenOld = oldAll.filter((id) => restricted.has(id));
     return {
       id: c.id, subcategory: c.subcategory, title: c.title,
       implemented: published.length > 0 || oldLessons.length > 0,
@@ -52,6 +57,7 @@ export function campusStatus() {
       drafts: authored.filter((l) => l.publish === 'draft').map((l) => l.id),
       lessons: finished.map((l) => l.id),
       oldLessons,
+      hiddenOld,
     };
   });
 }
@@ -73,6 +79,15 @@ export function campusStatusMarkdown(rows = campusStatus()) {
   out.push(`| Source-checked (every cited source and claim) | ${count((r) => r.fullyAuthored && r.sourceChecked)} |`);
   out.push(`| Review pending (written, held for an outside domain review, not shown) | ${count((r) => r.reviewPending)} |`);
   out.push(`| Brief only (nothing written, nothing shown) | ${count((r) => !r.implemented && !r.fullyAuthored)} |`, '');
+  // What an athlete can open today (deliverable 17): full lessons shown + old lessons not restricted.
+  const legacyRows = classifyLegacy();
+  const byClass = (k) => legacyRows.filter((r) => r.class === k).length;
+  const shownOld = legacyRows.filter((r) => !restricted.has(r.id) && ['duplicate', 'migrate', 'unmapped'].includes(r.class)).length;
+  out.push('## Visible in the app', '');
+  out.push(`A build that reads the pack's eligibility block shows ${shown.length} full lessons and ${shownOld} old short lessons. ${restricted.size} old lessons are hidden everywhere (library, search, recommendations, links, review, Watch, Tell): their concept has a full lesson held for review, or their topic (nutrition, supplements, substances) needs an outside review first. Pain is never a lesson: it opens the safety path.`, '');
+  out.push('| Old short lessons by class | Count |', '|---|---|');
+  for (const [k, label] of [['superseded', 'superseded by a full lesson with the same or a replacing id'], ['duplicate', 'duplicate of a concept a full lesson covers (still shown)'], ['migrate', 'mapped to a concept with no full lesson yet (still shown)'], ['unmapped', 'not mapped to any concept (still shown)'], ['held-concept', 'hidden: its concept is held for review'], ['needs-review', 'hidden: topic needs an outside review']]) out.push(`| ${label} | ${byClass(k)} |`);
+  out.push('', 'Older builds (before the eligibility block) ignore it and still show every old lesson; see docs/CAMPUS-INTEGRITY-3.0.md.', '');
   out.push('No lesson has had an outside expert review. "Source-checked" means the numbers were checked against the source\'s own abstract or text, nothing more.', '');
   for (const section of SECTIONS) {
     for (const sub of section.subcategories) {
@@ -80,7 +95,7 @@ export function campusStatusMarkdown(rows = campusStatus()) {
       out.push(`## ${section.title} · ${SUBCATEGORIES[sub]} (${count((r) => r.subcategory === sub && r.fullyAuthored)} of ${list.length} fully authored)`, '');
       out.push('| Concept | In the app | Fully authored | Source-checked | Review pending | Lessons |', '|---|---|---|---|---|---|');
       for (const r of list) {
-        const lessons = [...r.lessons, ...r.oldLessons.map((id) => `${id} (old, still shown)`), ...r.drafts.map((id) => `${id} (draft)`)].join(', ') || '—';
+        const lessons = [...r.lessons, ...r.oldLessons.map((id) => `${id} (old, still shown)`), ...r.hiddenOld.map((id) => `${id} (old, hidden)`), ...r.drafts.map((id) => `${id} (draft)`)].join(', ') || '—';
         out.push(`| ${r.title} | ${r.implementedAs === 'none' ? '—' : r.implementedAs} | ${yes(r.fullyAuthored)} | ${r.fullyAuthored ? yes(r.sourceChecked) : '—'} | ${yes(r.reviewPending)} | ${lessons} |`);
       }
       out.push('');

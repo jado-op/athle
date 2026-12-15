@@ -8,6 +8,8 @@ import path from 'node:path';
 import { CLAIMS, LESSONS, SOURCES, VISUALS } from './all.js';
 import { CONCEPTS } from './curriculum.js';
 import { SUBCATEGORIES } from './taxonomy.js';
+import { eligibility } from './legacy.js';
+import { KIND_FOR_VERDICT, SCENARIO_KINDS } from './scenario-kinds.js';
 import { validateClaims, validateCurriculum, validateLessons, validateSources, validateVisuals } from './validate.js';
 
 export { LESSONS };
@@ -17,6 +19,27 @@ export const CONTENT_VERSION = '1.0.0';
 export const SCHEMA_VERSION = 1;
 export const CHECKED = '2026-12-09';
 export const REVIEW_NOTE = 'Sources checked on 9 December 2026. Not yet reviewed by an outside expert.';
+
+/**
+ * Pack features (Project 3, §17). A pack lists in `requires` the features a build must understand to show it
+ * safely; the app refuses a pack that requires one it doesn't know, and the server's manifest carries the
+ * highest first build of those as `minimumAppBuild`, so older builds (which only read that number) never
+ * install it. `eligibility` is always sent; it becomes required only when it revokes a lesson, because an
+ * older build that drops a revoked lesson from its pack would fall back to the old Swift lesson of the same id.
+ * The first build is the TestFlight build number that first shipped the feature.
+ */
+export const FEATURE_FIRST_BUILD = { eligibility: 277, 'scenario-semantics': 277 };
+export const KNOWN_FEATURES = Object.keys(FEATURE_FIRST_BUILD);
+
+export function packRequires(payload) {
+  const requires = [];
+  if ((payload.eligibility?.revoked ?? []).length) requires.push('eligibility');
+  return requires;
+}
+
+export function minimumAppBuild(requires) {
+  return requires.reduce((m, f) => Math.max(m, FEATURE_FIRST_BUILD[f] ?? Number.MAX_SAFE_INTEGER), 0);
+}
 
 /** Lesson ids the app already has (its Swift lessons), so merges and links can be checked. */
 export function existingLessonIDs(swiftDir) {
@@ -36,7 +59,23 @@ export function validateCampus({ knownLessonIDs = null } = {}) {
     ...validateVisuals(VISUALS, CLAIMS),
     ...validateLessons(LESSONS, { knownLessonIDs }),
     ...validateCurriculum(CONCEPTS, ids),
+    ...validateKinds(LESSONS),
   ];
+}
+
+/** Every scenario choice of every lesson has a `kind` that agrees with its verdict, and no kind points nowhere (§11). */
+export function validateKinds(lessons, kinds = SCENARIO_KINDS) {
+  const problems = [];
+  const seen = new Set();
+  for (const l of lessons) for (const b of l.blocks) if (b.type === 'scenario') for (const n of b.nodes) n.choices.forEach((c, i) => {
+    const key = `${l.id}/${n.id}/${i}`;
+    seen.add(key);
+    const kind = kinds[key];
+    if (!kind) problems.push(`${key}: scenario choice has no kind (scenario-kinds.js)`);
+    else if (!(KIND_FOR_VERDICT[c.verdict] ?? []).includes(kind)) problems.push(`${key}: kind ${kind} doesn't fit verdict ${c.verdict}`);
+  });
+  for (const key of Object.keys(kinds)) if (!seen.has(key)) problems.push(`${key}: kind for a choice that doesn't exist`);
+  return problems;
 }
 
 const fmt = (n) => (n === null || n === undefined ? '' : String(n));
@@ -80,6 +119,14 @@ export function canonical(value) {
   return typeof value === 'string' ? value.normalize('NFC') : value;
 }
 
+/** The lesson's blocks with each scenario choice's `kind` (scenario-kinds.js) added beside its verdict. */
+export function withKinds(lesson) {
+  return lesson.blocks.map((b) => (b.type !== 'scenario' ? b : {
+    ...b,
+    nodes: b.nodes.map((n) => ({ ...n, choices: n.choices.map((c, i) => ({ ...c, kind: SCENARIO_KINDS[`${lesson.id}/${n.id}/${i}`] })) })),
+  }));
+}
+
 /** What the app ships: published lessons only, and only the claims, sources and visuals they use. */
 export function campusPayload() {
   const published = LESSONS.filter((l) => (l.publish ?? 'published') === 'published');
@@ -98,12 +145,15 @@ export function campusPayload() {
     merged: l.replaces !== undefined, changeSummary: l.changeSummary ?? null, reviewState: l.reviewState ?? 'source_checked',
     sourceIDs: [...new Set(l.blocks.filter((b) => b.type === 'evidence').flatMap((b) => b.claimIDs)
       .flatMap((id) => CLAIMS.find((c) => c.id === id).sourceIDs))].sort(),
-    blocks: l.blocks,
+    blocks: withKinds(l),
   }));
-  return canonical({
+  const payload = {
     schemaVersion: SCHEMA_VERSION, contentVersion: CONTENT_VERSION, checked: CHECKED, reviewNote: REVIEW_NOTE,
     lessons, claims, visuals, sources: SOURCES.filter((s) => sourceIDs.has(s.id)),
-  });
+    eligibility: eligibility(),
+  };
+  payload.requires = packRequires(payload);
+  return canonical(payload);
 }
 
 /**
@@ -131,5 +181,7 @@ export function campusManifest(json) {
     lessons: payload.lessons.length, held: LESSONS.length - payload.lessons.length,
     claims: payload.claims.length, sources: payload.sources.length, visuals: payload.visuals.length,
     concepts: CONCEPTS.length,
+    restricted: payload.eligibility.restricted.length, revoked: payload.eligibility.revoked.length,
+    requires: payload.requires, minimumAppBuild: minimumAppBuild(payload.requires),
   };
 }
