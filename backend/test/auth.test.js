@@ -234,3 +234,74 @@ test('a guest signing in keeps their id when the account is new (a valid, unused
     await second.close();
   }
 });
+
+// Sign in with Google (owner, 2026-12-15): the same checks with Google's issuer, the iOS client as
+// audience and a required nonce; the account key is `google:<sub>`.
+const GOOGLE_CLIENT = 'test-client.apps.googleusercontent.com';
+
+function mintGoogleToken({ sub = '1098765', rawNonce = 'a-long-enough-raw-nonce', claims = {} } = {}) {
+  const nonce = crypto.createHash('sha256').update(rawNonce, 'utf8').digest('hex');
+  return mintAppleToken({ sub, claims: { iss: 'https://accounts.google.com', aud: GOOGLE_CLIENT, nonce, ...claims } });
+}
+
+function buildGoogleApp(prisma) {
+  return createApp({
+    prisma, appleBundleId: AUDIENCE, sessionSecret: SESSION_SECRET, appleKeyStore: fakeKeyStore,
+    googleKeyStore: fakeKeyStore, googleClientId: GOOGLE_CLIENT,
+  });
+}
+
+async function postGoogle(url, body) {
+  return fetch(`${url}/auth/google`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body), signal: AbortSignal.timeout(2000),
+  });
+}
+
+test('Sign in with Google creates an account keyed google:<sub> and finds it again', async () => {
+  const prisma = fakePrisma();
+  const { url, close } = await serve(buildGoogleApp(prisma));
+  try {
+    const first = await postGoogle(url, { idToken: mintGoogleToken(), rawNonce: 'a-long-enough-raw-nonce', birthDate: '2009-03-02' });
+    assert.equal(first.status, 200);
+    const firstBody = await first.json();
+    assert.equal(firstBody.athlete.appleUserId, 'google:1098765');
+    const second = await postGoogle(url, { idToken: mintGoogleToken(), rawNonce: 'a-long-enough-raw-nonce' });
+    assert.equal(second.status, 200);
+    assert.equal((await second.json()).athlete.id, firstBody.athlete.id);
+    assert.equal(prisma._athletesByAppleId.size, 1);
+  } finally {
+    await close();
+  }
+});
+
+test('Sign in with Google refuses a missing or wrong nonce, an Apple token and another app\'s token', async () => {
+  const prisma = fakePrisma();
+  const { url, close } = await serve(buildGoogleApp(prisma));
+  try {
+    assert.equal((await postGoogle(url, { idToken: mintGoogleToken(), birthDate: '2009-03-02' })).status, 400);
+    assert.equal((await postGoogle(url, { idToken: mintGoogleToken(), rawNonce: 'another-raw-nonce-here', birthDate: '2009-03-02' })).status, 401);
+    const apple = mintAppleToken({ claims: { aud: GOOGLE_CLIENT, nonce: crypto.createHash('sha256').update('a-long-enough-raw-nonce').digest('hex') } });
+    assert.equal((await postGoogle(url, { idToken: apple, rawNonce: 'a-long-enough-raw-nonce', birthDate: '2009-03-02' })).status, 401);
+    const other = mintGoogleToken({ claims: { aud: 'someone-else.apps.googleusercontent.com' } });
+    assert.equal((await postGoogle(url, { idToken: other, rawNonce: 'a-long-enough-raw-nonce', birthDate: '2009-03-02' })).status, 401);
+    assert.equal(prisma._athletesByAppleId.size, 0);
+  } finally {
+    await close();
+  }
+});
+
+test('a Google token is never accepted on the Apple route', async () => {
+  const prisma = fakePrisma();
+  const { url, close } = await serve(buildGoogleApp(prisma));
+  try {
+    const res = await fetch(`${url}/auth/apple`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ identityToken: mintGoogleToken({ claims: { aud: AUDIENCE } }), birthDate: '2009-03-02' }),
+      signal: AbortSignal.timeout(2000),
+    });
+    assert.equal(res.status, 401);
+  } finally {
+    await close();
+  }
+});

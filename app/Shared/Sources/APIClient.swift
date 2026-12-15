@@ -122,6 +122,19 @@ public struct APIClient: Sendable {
     public func signInWithApple(identityToken: String, rawNonce: String?, birthDate: Date?, authorizationCode: String? = nil,
                                 athleteId: String? = nil) async throws -> AuthResponse {
         var body: [String: Any] = ["identityToken": identityToken]
+        if let authorizationCode { body["authorizationCode"] = authorizationCode }
+        return try await signIn(path: "auth/apple", body: body, rawNonce: rawNonce, birthDate: birthDate, athleteId: athleteId)
+    }
+
+    /// Sign in with Google (owner, 2026-12-15): Google's ID token (`openid` only) and its raw nonce; the same
+    /// account rules as Apple on the server.
+    public func signInWithGoogle(idToken: String, rawNonce: String, birthDate: Date?, athleteId: String? = nil) async throws -> AuthResponse {
+        try await signIn(path: "auth/google", body: ["idToken": idToken], rawNonce: rawNonce, birthDate: birthDate, athleteId: athleteId)
+    }
+
+    private func signIn(path: String, body start: [String: Any], rawNonce: String?, birthDate: Date?,
+                        athleteId: String?) async throws -> AuthResponse {
+        var body = start
         // A parent's yes from before the account (under 16 in the EU) is kept with it.
         if ParentConsentStore.status() == .approved, let consent = ParentConsentStore.request() {
             body["consent"] = ["id": consent.id, "secret": consent.secret]
@@ -132,14 +145,13 @@ public struct APIClient: Sendable {
         // A guest signing in keeps their id when the account is new.
         if let athleteId { body["athleteId"] = athleteId }
         if let rawNonce { body["rawNonce"] = rawNonce }
-        if let authorizationCode { body["authorizationCode"] = authorizationCode }
         if let birthDate {
             let formatter = ISO8601DateFormatter()
             formatter.formatOptions = [.withFullDate]
             body["birthDate"] = formatter.string(from: birthDate)
         }
 
-        var request = URLRequest(url: baseURL.appending(path: "auth/apple"))
+        var request = URLRequest(url: baseURL.appending(path: path))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: body)

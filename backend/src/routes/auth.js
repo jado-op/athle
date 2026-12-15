@@ -1,6 +1,7 @@
 import express from 'express';
 
 import { AppleIdentityError, verifyAppleIdentityToken } from '../lib/appleIdentity.js';
+import { googleAccountKey, verifyGoogleIdToken } from '../lib/googleIdentity.js';
 import { signSessionToken } from '../lib/sessionToken.js';
 import { AGE_OF_CONSENT, CONSENT_REGIONS, hashSecret } from './consent.js';
 
@@ -12,11 +13,14 @@ import { AGE_OF_CONSENT, CONSENT_REGIONS, hashSecret } from './consent.js';
  */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export function authRouter({ prisma, keyStore, appleBundleId, sessionSecret, appleRevoker = null }) {
+export function authRouter({
+  prisma, keyStore, appleBundleId, sessionSecret, appleRevoker = null,
+  googleKeyStore = null, googleClientId = undefined,
+}) {
   const router = express.Router();
 
   router.post('/apple', async (req, res) => {
-    const { identityToken, rawNonce, birthDate, authorizationCode, athleteId: proposedId, consent, region } = req.body ?? {};
+    const { identityToken, rawNonce } = req.body ?? {};
     if (typeof identityToken !== 'string' || identityToken.length === 0) {
       res.status(400).json({ error: 'missing_identity_token' });
       return;
@@ -36,7 +40,44 @@ export function authRouter({ prisma, keyStore, appleBundleId, sessionSecret, app
       }
       throw err;
     }
+    await finishSignIn(req, res, sub, { apple: true });
+  });
 
+  // Sign in with Google (owner, 2026-12-15): `openid` only, the ID token's `sub` and nothing
+  // else. The same account rules as Apple; the key is `google:<sub>`.
+  router.post('/google', async (req, res) => {
+    const { idToken, rawNonce } = req.body ?? {};
+    if (!googleKeyStore) {
+      res.status(404).json({ error: 'not_found' });
+      return;
+    }
+    if (typeof idToken !== 'string' || idToken.length === 0) {
+      res.status(400).json({ error: 'missing_identity_token' });
+      return;
+    }
+    // A nonce is required: without it a token taken from another sign-in could be replayed.
+    if (typeof rawNonce !== 'string' || rawNonce.length < 16) {
+      res.status(400).json({ error: 'missing_nonce' });
+      return;
+    }
+    let sub;
+    try {
+      ({ sub } = await verifyGoogleIdToken(idToken, {
+        ...(googleClientId ? { audience: googleClientId } : {}), rawNonce, keyStore: googleKeyStore,
+      }));
+    } catch (err) {
+      if (err instanceof AppleIdentityError) {
+        res.status(401).json({ error: err.code });
+        return;
+      }
+      throw err;
+    }
+    await finishSignIn(req, res, googleAccountKey(sub), { apple: false });
+  });
+
+  /** Everything after the identity check, the same for every provider. */
+  async function finishSignIn(req, res, sub, { apple }) {
+    const { birthDate, authorizationCode, athleteId: proposedId, consent, region } = req.body ?? {};
     let athlete = await prisma.athlete.findUnique({ where: { appleUserId: sub } });
 
     // Under 16 in the EU/EEA/CH (the phone's region, which the app sends): no account and
@@ -80,7 +121,7 @@ export function authRouter({ prisma, keyStore, appleBundleId, sessionSecret, app
 
     // Keep Apple's refresh token so deleting the account can revoke the
     // Sign in with Apple grant. Best effort: sign-in never fails over it.
-    if (appleRevoker && typeof authorizationCode === 'string' && authorizationCode.length > 0) {
+    if (apple && appleRevoker && typeof authorizationCode === 'string' && authorizationCode.length > 0) {
       try {
         const refreshToken = await appleRevoker.refreshTokenFor(authorizationCode);
         if (refreshToken) {
@@ -108,7 +149,7 @@ export function authRouter({ prisma, keyStore, appleBundleId, sessionSecret, app
         createdAt: athlete.createdAt,
       },
     });
-  });
+  }
 
   return router;
 }

@@ -30,9 +30,11 @@ public struct AgeGateView: View {
     /// Nothing counts until the athlete has turned the wheel themselves.
     @State private var picked = false
     private let onEligible: (Date) -> Void
+    private let onBack: (() -> Void)?
 
-    public init(onEligible: @escaping (Date) -> Void) {
+    public init(onBack: (() -> Void)? = nil, onEligible: @escaping (Date) -> Void) {
         self.onEligible = onEligible
+        self.onBack = onBack
         // A neutral age screen: the wheel opens on today, never on an age that passes,
         // and Continue waits until the athlete has picked their own date.
         _birthDate = State(initialValue: .now)
@@ -46,25 +48,9 @@ public struct AgeGateView: View {
         QuestionStep(
             progress: 0.12, question: "When's your birthday?",
             hint: "ATHLE is built for athletes 13 and up. We only use this to keep training age-appropriate.",
-            buttonEnabled: picked && result == .eligible, onContinue: { onEligible(birthDate) }
+            buttonEnabled: picked && result == .eligible, onBack: onBack, onContinue: { onEligible(birthDate) }
         ) {
-            HStack(spacing: Space.s) {
-                Image(AppLogo.assetName)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 52, height: 52)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: Space.xxs) {
-                    Text("ATHLE")
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(AppTheme.ink)
-                    Text("Your sport. Your season. Your plan.")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
-                }
-            }
-
+            // The welcome page carries the logo; this page is only the question.
             DatePicker("Date of birth", selection: $birthDate, in: ...Date.now, displayedComponents: .date)
                 .datePickerStyle(.wheel)
                 .labelsHidden()

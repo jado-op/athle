@@ -588,6 +588,9 @@ struct MeView: View {
                         )
                         .frame(height: 56)
                         .clipShape(Capsule())
+                        if GoogleSignIn.isAvailable {
+                            GoogleSignInButton { linkWithGoogle() }
+                        }
                     }
                 }
                 .cardStyle()
@@ -615,16 +618,42 @@ struct MeView: View {
     /// new account keeps the same id), then everything is backed up — or, for
     /// an existing account, merged with what's already there.
     private func linkAccount(identityToken: String, rawNonce: String, authorizationCode: String?) {
+        let client = apiClient
+        let birth = athlete.birthDate
+        let id = athlete.id
+        link {
+            try await client.signInWithApple(identityToken: identityToken, rawNonce: rawNonce, birthDate: birth,
+                                             authorizationCode: authorizationCode, athleteId: id)
+        }
+    }
+
+    /// The same with Google (owner, 2026-12-15).
+    private func linkWithGoogle() {
+        linkMessage = nil
+        let client = apiClient
+        let birth = athlete.birthDate
+        let id = athlete.id
+        Task {
+            do {
+                let google = try await GoogleSignIn().signIn()
+                link {
+                    try await client.signInWithGoogle(idToken: google.idToken, rawNonce: google.rawNonce, birthDate: birth, athleteId: id)
+                }
+            } catch GoogleSignInFailure.cancelled {
+            } catch {
+                linkMessage = "Sign in didn't finish — try again."
+            }
+        }
+    }
+
+    private func link(_ request: @escaping @Sendable () async throws -> APIClient.AuthResponse) {
         linking = true
         linkMessage = nil
         let context = modelContext
         let client = apiClient
         Task {
             do {
-                let response = try await client.signInWithApple(
-                    identityToken: identityToken, rawNonce: rawNonce, birthDate: athlete.birthDate,
-                    authorizationCode: authorizationCode, athleteId: athlete.id
-                )
+                let response = try await request()
                 try? KeychainTokenStore().save(response.sessionToken)
                 athlete.id = response.athlete.id
                 athlete.appleUserId = response.athlete.appleUserId

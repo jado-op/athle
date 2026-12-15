@@ -1,7 +1,7 @@
 import Foundation
 
-/// The in-app picture of the app icon (Apple's renders, `tools/icon-renders.py`): the winter
-/// edition from December to February unless Me → "Winter icon in winter" is off, like the icon.
+/// The in-app picture of the app icon (Apple's renders, `tools/icon-renders.py`). Always the usual logo inside the
+/// app (owner, 2026-12-15); the winter edition is only the Home Screen icon (`WinterIcon`), December to February.
 enum AppLogo {
     static let winterSettingKey = "ui.winterIcon"
 
@@ -14,6 +14,6 @@ enum AppLogo {
         UserDefaults.standard.object(forKey: winterSettingKey) as? Bool ?? true
     }
 
-    /// The asset to show today: "LogoWinter" or "Logo".
-    static var assetName: String { winterEnabled && isWinter() ? "LogoWinter" : "Logo" }
+    /// The asset the app shows: the usual logo all year.
+    static var assetName: String { "Logo" }
 }

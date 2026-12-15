@@ -15,10 +15,12 @@ import SwiftUI
 @MainActor
 public struct OnboardingView: View {
     @Environment(\.modelContext) private var modelContext
-    @State private var step: Step = .ageGate
+    @State private var step: Step = .welcome
+    /// "I already have an account" on the welcome page: straight to sign-in, no age question, no guest way.
+    @State private var returning = false
+    @State private var signingIn = false
     @State private var birthDate: Date?
     @State private var errorMessage: String?
-    @State private var showingDemo = false
     @State private var askingParent = false
     /// Under 16 in the EU: no account until a parent agrees (ParentConsent).
     private var consent = ParentConsentGate()
@@ -29,6 +31,7 @@ public struct OnboardingView: View {
     private let onRestoring: (Bool) -> Void
 
     private enum Step {
+        case welcome
         case ageGate
         case signIn
         case downloadingCore
@@ -48,8 +51,13 @@ public struct OnboardingView: View {
     public var body: some View {
         Group {
             switch step {
+            case .welcome:
+                OnboardingWelcome(
+                    onStart: { returning = false; errorMessage = nil; step = .ageGate },
+                    onSignIn: { returning = true; errorMessage = nil; step = .signIn }
+                )
             case .ageGate:
-                AgeGateView { dob in
+                AgeGateView(onBack: { step = .welcome }) { dob in
                     birthDate = dob
                     ParentConsentRegion.refresh(birthDate: dob)
                     step = .signIn
@@ -60,118 +68,110 @@ public struct OnboardingView: View {
                 downloadingStep
             }
         }
+        .animation(.easeInOut(duration: 0.25), value: step)
     }
 
+    /// The account page (owner, 2026-12-15: "clean… highly professional"): what an account is for, then the ways in
+    /// at the bottom — Apple, Google, or none — and the terms in one line. The buttons sit in their own bar, so
+    /// nothing above them is ever covered.
     private var signInStep: some View {
         VStack(spacing: 0) {
-            SheetTopBar(leading: .back, progress: 0.3, onLeading: { step = .ageGate })
+            SheetTopBar(leading: .back, progress: returning ? nil : 0.3,
+                        onLeading: { step = returning ? .welcome : .ageGate })
 
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
-                    // V9: the first screen's one aura card (training lemon) carries the promise.
-                    AuraCard(.training, focus: .topTrailing) {
-                        VStack(alignment: .leading, spacing: Space.l) {
-                            Image(AppLogo.assetName)
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(width: 64, height: 64)
-                                .clipShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-                                .accessibilityHidden(true)
-                            Headline([.strong("Train smarter for your sport."), .soft(" A plan built around your season, your position and your next game.")], size: 32)
-                        }
-                    }
-                    Button { showingDemo = true } label: {
-                        Label("See your first day · 1 min", systemImage: "play.circle.fill")
-                    }
-                    .buttonStyle(.secondary)
-                    VStack(alignment: .leading, spacing: Space.m) {
-                        feature("calendar", AuraTone.game.mark, "A weekly plan that knows your season", "Build in the off-season, stay sharp in-season, peak for game day.")
-                        feature("figure.run", AuraTone.training.mark, "1 tap to start, every set logged", "Step-by-step pictures with the muscles each exercise trains.")
-                        feature("eye", AuraTone.mind.mark, "A coach that notices", "Readiness, muscle balance and what to train next — every week.")
-                        feature("hand.raised.fill", AuraTone.body.mark, "Private by design", "Sign in with Apple only. No email, no ads, no tracking.")
+                    QuestionTitle(returning ? "Welcome back" : "Keep your training safe",
+                                  hint: returning
+                                    ? "Sign in the way you did before. Everything comes back onto this phone."
+                                    : "An account backs up your plan, your workouts and your twin. ATHLE works without one too.")
+                    VStack(alignment: .leading, spacing: Space.l) {
+                        AccountReason(systemImage: "arrow.triangle.2.circlepath", title: "Backed up, encrypted",
+                                      detail: "A new phone gets everything back, down to the last set.")
+                        AccountReason(systemImage: "hand.raised", title: "Private by design",
+                                      detail: "No email, no name, no ads. Your health data stays on your phone.")
+                        AccountReason(systemImage: "person.2", title: "Ready for your team",
+                                      detail: "Join your coach's team later. You decide what they see.")
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Layout.page)
                 .padding(.top, Layout.titleTop)
                 .padding(.bottom, Space.xl)
             }
+            .scrollBounceBehavior(.basedOnSize)
 
-            VStack(spacing: Space.s) {
-                if let errorMessage {
-                    Text(errorMessage)
-                        .font(.footnote)
-                        .foregroundStyle(AppTheme.ink)
-                        .multilineTextAlignment(.center)
-                }
-                if consent.isNeeded {
-                    // GDPR Art. 8: the whole app on the phone, no account until a parent agrees.
-                    Text("You're under 16, so a parent agrees before anything leaves this phone. Your training works the same.")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.ink)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button("Continue on this phone") { continueAsGuest() }
-                        .buttonStyle(.primary)
-                    Button("Ask a parent") { askingParent = true }
-                        .buttonStyle(.quiet)
-                    Text("You can also ask later in Me.")
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.secondaryText)
-                } else {
-                    AppleSignInButton(
-                        onSuccess: { identityToken, rawNonce, authorizationCode in
-                            handleSignIn(identityToken: identityToken, rawNonce: rawNonce, authorizationCode: authorizationCode)
-                        },
-                        onFailure: { _ in
-                            errorMessage = "Sign in didn't finish — try again."
-                        }
-                    )
-                    .frame(height: 56)
-                    .clipShape(Capsule())
-                    Text("By continuing you agree to the Terms and Privacy Policy.")
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.secondaryText)
-                    HStack(spacing: Space.l) {
-                        Link("Terms of Use", destination: AppConfig.backendBaseURL.appending(path: "terms"))
-                        Link("Privacy Policy", destination: AppConfig.backendBaseURL.appending(path: "privacy"))
-                    }
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(AppTheme.ink)
-                    // Guideline 5.1.1(v): the training itself needs no account.
-                    Button("Continue without an account") { continueAsGuest() }
-                        .buttonStyle(.quiet)
-                    Text("Everything stays on this phone. Sign in later in Me to back it up.")
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .multilineTextAlignment(.center)
-                }
-            }
-            .padding(.horizontal, Layout.page)
-            .padding(.bottom, Layout.actionBottom)
+            signInActions
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.m)
+                .padding(.bottom, Layout.actionBottom)
         }
         .appScreen()
-        .sheet(isPresented: $showingDemo) { FirstDayDemo() }
         .sheet(isPresented: $askingParent) { AskParentSheet() }
     }
 
-    private func feature(_ icon: String, _ tint: Color, _ title: String, _ detail: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-            // The same quiet glyph column as every list in the app (28 pt), on the title's first line.
-            Image(systemName: icon)
-                .font(.system(size: 17, weight: .regular))
-                .foregroundStyle(AppTheme.secondaryText)
-                .frame(width: 28)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Space.xxs) {
-                Text(title)
-                    .scaledFont(size: 17, weight: .medium, relativeTo: .body)
+    @ViewBuilder private var signInActions: some View {
+        VStack(spacing: Space.s) {
+            if let errorMessage {
+                Text(errorMessage)
+                    .font(.footnote)
                     .foregroundStyle(AppTheme.ink)
-                Text(detail)
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
+                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, Space.xs)
+            }
+            if consent.isNeeded && !returning {
+                // GDPR Art. 8: the whole app on the phone, no account until a parent agrees.
+                Text("You're under 16, so a parent agrees before anything leaves this phone. Your training works the same.")
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Continue on this phone") { continueAsGuest() }
+                    .buttonStyle(.primary)
+                Button("Ask a parent") { askingParent = true }
+                    .buttonStyle(.quiet)
+            } else if signingIn {
+                ProgressView()
+                    .tint(AppTheme.ink)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+            } else {
+                AppleSignInButton(
+                    onSuccess: { identityToken, rawNonce, authorizationCode in
+                        handleSignIn(identityToken: identityToken, rawNonce: rawNonce, authorizationCode: authorizationCode)
+                    },
+                    onFailure: { _ in
+                        errorMessage = "Sign in didn't finish — try again."
+                    }
+                )
+                .frame(height: 56)
+                .clipShape(Capsule())
+                if GoogleSignIn.isAvailable {
+                    GoogleSignInButton { signInWithGoogle() }
+                }
+                if !returning {
+                    // Guideline 5.1.1(v): the training itself needs no account.
+                    Button("Continue without an account") { continueAsGuest() }
+                        .buttonStyle(.quiet)
+                }
+                legalLine
+                    .padding(.top, Space.xxs)
             }
         }
+    }
+
+    /// The terms in one line, both links inside it.
+    private var legalLine: some View {
+        let terms = AppConfig.backendBaseURL.appending(path: "terms").absoluteString
+        let privacy = AppConfig.backendBaseURL.appending(path: "privacy").absoluteString
+        let line = tr("By continuing you agree to the [Terms of Use](\(terms)) and the [Privacy Policy](\(privacy)).")
+        let text = (try? AttributedString(markdown: line)) ?? AttributedString(line)
+        return Text(text)
+            .font(.caption)
+            .foregroundStyle(AppTheme.secondaryText)
+            .tint(AppTheme.ink)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var downloadingStep: some View {
@@ -201,16 +201,44 @@ public struct OnboardingView: View {
     }
 
     private func handleSignIn(identityToken: String, rawNonce: String, authorizationCode: String?) {
+        let client = apiClient
+        let birth = returning ? nil : birthDate
+        completeSignIn {
+            try await client.signInWithApple(identityToken: identityToken, rawNonce: rawNonce, birthDate: birth,
+                                             authorizationCode: authorizationCode)
+        }
+    }
+
+    private func signInWithGoogle() {
         errorMessage = nil
+        let client = apiClient
+        let birth = returning ? nil : birthDate
+        Task {
+            do {
+                let google = try await GoogleSignIn().signIn()
+                completeSignIn {
+                    try await client.signInWithGoogle(idToken: google.idToken, rawNonce: google.rawNonce, birthDate: birth)
+                }
+            } catch GoogleSignInFailure.cancelled {
+                // Closed the sheet: nothing to say.
+            } catch GoogleSignInFailure.refused {
+                errorMessage = "Google didn't sign you in. Try again or use another way."
+            } catch {
+                errorMessage = "Couldn't reach Google — check your connection and try again."
+            }
+        }
+    }
+
+    /// Everything after the provider's sign-in, the same for Apple and Google.
+    private func completeSignIn(_ request: @escaping @Sendable () async throws -> APIClient.AuthResponse) {
+        errorMessage = nil
+        signingIn = true
         // Captured while this view is on screen: the root view swaps it out
         // as soon as the athlete exists, and the work below carries on.
         let context = modelContext
         Task {
             do {
-                let response = try await apiClient.signInWithApple(
-                    identityToken: identityToken, rawNonce: rawNonce, birthDate: birthDate,
-                    authorizationCode: authorizationCode
-                )
+                let response = try await request()
                 // Best-effort: a Keychain write failing here shouldn't block
                 // onboarding — it only means the very first sync drain after
                 // this session has nothing to authenticate with and quietly
@@ -223,9 +251,18 @@ public struct OnboardingView: View {
                 await CloudSync.sync(athlete: athlete, context: context, apiClient: apiClient)
                 await CloudSync.restoreRows(athlete: athlete, context: context, apiClient: apiClient, full: true)
                 onRestoring(false)
+                signingIn = false
                 step = .downloadingCore
                 await downloadCorePack(into: context)
+            } catch APIClient.APIError.http(status: 400, code: .some("missing_birth_date")) {
+                // "I already have an account", but there is none for this sign-in yet.
+                signingIn = false
+                errorMessage = "There's no ATHLE account for this sign-in yet. Go back and tap Get started."
+            } catch APIClient.APIError.http(status: 451, _) {
+                signingIn = false
+                errorMessage = "A parent needs to agree first. Go back, tap Get started and continue on this phone."
             } catch {
+                signingIn = false
                 errorMessage = "Couldn't sign in — check your connection and try again."
             }
         }

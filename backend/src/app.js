@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import express from 'express';
 
 import { createAppleKeyStore } from './lib/appleIdentity.js';
+import { createGoogleKeyStore } from './lib/googleIdentity.js';
 import { createAppStoreVerifier } from './lib/appStoreJws.js';
 import { installAsyncRejectionForwarding } from './lib/asyncRejection.js';
 import { athleteRouter } from './routes/athlete.js';
@@ -36,6 +37,9 @@ export function createApp({
   appleBundleId = process.env.APPLE_BUNDLE_ID,
   sessionSecret = process.env.SESSION_SECRET,
   appleKeyStore = createAppleKeyStore(),
+  googleKeyStore = createGoogleKeyStore(),
+  // The app's Google OAuth clients (comma-separated; public ids). Unset = the iOS client in googleIdentity.js.
+  googleClientId = process.env.GOOGLE_SIGNIN_CLIENT_ID ? process.env.GOOGLE_SIGNIN_CLIENT_ID.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
   packsDir = process.env.PACKS_DIR,
   // The signed Campus pack (routes/campus.js): built pack + its private key, both optional.
   campusDir = process.env.CAMPUS_DIR,
@@ -99,7 +103,9 @@ export function createApp({
   app.use(legalRouter());
 
   if (prisma && appleBundleId && sessionSecret) {
-    app.use('/auth', authRouter({ prisma, keyStore: appleKeyStore, appleBundleId, sessionSecret, appleRevoker }));
+    app.use('/auth', authRouter({
+      prisma, keyStore: appleKeyStore, appleBundleId, sessionSecret, appleRevoker, googleKeyStore, googleClientId,
+    }));
   }
 
   // §18: the only writer of proUntil. Mounted at the spec's path and at the

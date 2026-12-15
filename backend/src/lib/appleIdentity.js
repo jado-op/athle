@@ -53,11 +53,11 @@ export function sha256Hex(value) {
 }
 
 /** Fetches and caches Apple's published JWKS. */
-export function createAppleKeyStore({ fetchImpl = fetch, now = Date.now } = {}) {
+export function createAppleKeyStore({ fetchImpl = fetch, now = Date.now, url = APPLE_KEYS_URL } = {}) {
   let cache = null;
 
   async function load() {
-    const res = await fetchImpl(APPLE_KEYS_URL, {
+    const res = await fetchImpl(url, {
       headers: { accept: 'application/json' },
     });
     if (!res.ok) {
@@ -102,6 +102,8 @@ export async function verifyAppleIdentityToken(identityToken, {
   audience,
   rawNonce,
   keyStore,
+  // Sign in with Google reuses every check here with Google's issuers (lib/googleIdentity.js).
+  issuers = [APPLE_ISSUER],
   now = () => Math.floor(Date.now() / 1000),
 } = {}) {
   if (typeof identityToken !== 'string' || identityToken.length === 0) {
@@ -152,14 +154,15 @@ export async function verifyAppleIdentityToken(identityToken, {
 
   const claims = decodeSegment(payloadPart, 'payload');
 
-  if (claims.iss !== APPLE_ISSUER) {
+  if (!issuers.includes(claims.iss)) {
     throw new AppleIdentityError('bad_issuer',
-      `identity token issuer ${JSON.stringify(claims.iss)} is not Apple`);
+      `identity token issuer ${JSON.stringify(claims.iss)} is not the expected one`);
   }
 
   // `aud` may be a string or an array; either must contain exactly our bundle id.
   const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-  if (!audiences.includes(audience)) {
+  const wanted = Array.isArray(audience) ? audience : [audience];
+  if (!audiences.some((a) => wanted.includes(a))) {
     throw new AppleIdentityError('bad_audience',
       'identity token was issued for a different application');
   }

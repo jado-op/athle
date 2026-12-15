@@ -26,7 +26,8 @@ public struct SetupFlowView: View {
     /// "Do you track sleep or training with a device?" (owner, 2026-12-15) and which ones.
     @State private var tracksWithDevice: Bool?
     @State private var devices: Set<TrackingDevice> = []
-    @State private var finishingMessage = "Building your plan…"
+    /// 0…1 while the first plan is built (the count on the last page).
+    @State private var built = 0.0
 
     public init(athlete: Athlete) {
         self.athlete = athlete
@@ -98,23 +99,55 @@ public struct SetupFlowView: View {
         .animation(.easeInOut(duration: 0.25), value: step)
     }
 
-    /// V8: one big sentence while the plan builds — nothing else to look at.
+    /// The last page (owner, 2026-12-15, after Cal AI's "creating your plan"): a count to 100 % and what is being
+    /// put together, each ticked as it is done. The count follows the real work: it holds at 90 % until the sport's
+    /// library is in (at most a few seconds) and the plan is saved at 100 %.
     private var finishingView: some View {
-        VStack(alignment: .leading, spacing: Space.m) {
+        VStack(alignment: .leading, spacing: Space.xl) {
             Spacer()
-            Image(systemName: sportSlug.map(SportIcon.name(for:)) ?? "sportscourt.fill")
-                .scaledFont(size: 34, weight: .light, relativeTo: .largeTitle)
-                .foregroundStyle(AuraTone.training.mark)
-                .accessibilityHidden(true)
-            Headline([.strong(finishingMessage),
-                      .soft(tr(" Downloading your \(sport?.name ?? "sport") library and generating this week."))], size: 34)
-            ProgressView()
-                .tint(AppTheme.ink)
+            VStack(alignment: .leading, spacing: Space.s) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(verbatim: "\(Int((built * 100).rounded()))")
+                        .font(.system(size: 76, weight: .thin))
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                        .foregroundStyle(AppTheme.ink)
+                    Text(verbatim: "%")
+                        .font(.title2)
+                        .foregroundStyle(AppTheme.secondaryText)
+                }
+                Text("Building your plan")
+                    .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
+                    .foregroundStyle(AppTheme.ink)
+                StepProgressBar(progress: built)
+                    .padding(.top, Space.xs)
+            }
+            .accessibilityElement(children: .combine)
+            VStack(alignment: .leading, spacing: Space.m) {
+                buildRow(tr("Your \(sport?.name ?? "sport") profile"), done: built >= 0.25)
+                buildRow("Season phases and game days", done: built >= 0.5)
+                buildRow("This week's workouts", done: built >= 0.75)
+                buildRow("Your exercise library", done: built >= 1)
+            }
+            Spacer()
             Spacer()
         }
         .padding(.horizontal, Layout.page)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .appScreen()
+        .appScreen(.hero)
+    }
+
+    private func buildRow(_ title: String, done: Bool) -> some View {
+        HStack(spacing: Space.m) {
+            CheckPuck(on: done)
+            Text(title)
+                .font(.body)
+                .foregroundStyle(done ? AppTheme.ink : AppTheme.secondaryText)
+            Spacer(minLength: 0)
+        }
+        .animation(.easeOut(duration: 0.2), value: done)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(done ? .isSelected : [])
     }
 
     private func go(_ next: Step) {
@@ -138,6 +171,7 @@ public struct SetupFlowView: View {
 
     private func finish() {
         guard let sport else { return }
+        built = 0
         go(.finishing)
         Task {
             // The library downloads in the background; a slow signal never
@@ -145,10 +179,17 @@ public struct SetupFlowView: View {
             // profile is compiled in).
             let context = modelContext
             Task { await SportPackInstaller.install(slug: sport.slug, context: context) }
-            for _ in 0..<10 {
-                if (try? DownloadedPackRecorder(context: context).isDownloaded(slug: sport.slug, atLeastVersion: 0)) == true { break }
-                try? await Task.sleep(for: .milliseconds(500))
+            for tick in 1...100 {
+                if tick == 91 {
+                    for _ in 0..<10 {
+                        if (try? DownloadedPackRecorder(context: context).isDownloaded(slug: sport.slug, atLeastVersion: 0)) == true { break }
+                        try? await Task.sleep(for: .milliseconds(500))
+                    }
+                }
+                withAnimation(.easeOut(duration: 0.03)) { built = Double(tick) / 100 }
+                try? await Task.sleep(for: .milliseconds(28))
             }
+            try? await Task.sleep(for: .milliseconds(450))
             athlete.equipmentAvailable = Array(equipment).sorted()
             athlete.trainsUnderCoach = trainsUnderCoach ?? false
             modelContext.insert(AthleteSport(

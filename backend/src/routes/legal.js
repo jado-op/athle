@@ -6,7 +6,7 @@ import express from 'express';
  * (website/build.mjs); the API only redirects its old addresses there.
  */
 
-export const UPDATED = '14 December 2026';
+export const UPDATED = '15 December 2026';
 
 export const OPERATOR = 'Jacob Schubert';
 export const CONTACT_EMAIL = 'contact@lejacob.dev';
@@ -27,7 +27,7 @@ export const PRIVACY_BODY = `
 <p>ATHLE is a training app for athletes aged 13 and up. We collect the minimum needed to keep your training plan and history safe across devices. We never sell your data, never show ads, never use third-party analytics or trackers, and never share your data with anyone except the service providers listed under "Where your data lives".</p></section>
 <section><h2>What we store</h2>
 <ul>
-<li><strong>Your Apple sign-in identifier</strong> — the anonymous ID Apple gives us. Sign in with Apple never asks for your name or email.</li>
+<li><strong>Your sign-in identifier</strong> — the anonymous ID Apple or Google gives us. Sign in with Apple and Sign in with Google never ask for your name or email: we request no profile and no email, only this ID.</li>
 <li><strong>Your date of birth</strong> — only to keep training age-appropriate and to confirm you are 13 or older.</li>
 <li><strong>Your training data</strong> — your sport, position, season dates, equipment, games, logged sessions and sets, and effort ratings.</li>
 <li><strong>Your daily check-ins</strong> — sleep, soreness, energy and stress scores, and the readiness result calculated from them.</li>
@@ -56,13 +56,13 @@ export const PRIVACY_BODY = `
 <section><h2>Microphone and speech</h2>
 <p>If you turn on talking during a workout ("that was heavy", "skip", "done"), the app uses the microphone and Apple's speech recognition on your phone only. No audio or transcript leaves your phone, nothing is recorded or kept, and it stops when the workout ends.</p></section>
 <section><h2>Using the app without an account</h2>
-<p>If you continue without an account, everything stays on your device and nothing is sent to our server. Signing in with Apple later backs it up.</p></section>
+<p>If you continue without an account, everything stays on your device and nothing is sent to our server. Signing in with Apple or Google later backs it up.</p></section>
 <section><h2>Under 16 in the EU</h2>
 <p>If you are under 16 and live in the EU, the EEA or Switzerland, ATHLE works on your phone only until a parent agrees: no account, backup, team or parent summary, and nothing about you is sent to our server. When you ask a parent, we store their email address and their answer, send them one email that explains what we store, and delete the request if it is not used. A parent's yes is kept with your account and deleted with it; a parent can withdraw it on the same page at any time, which deletes the account and everything stored on our server. To check this, the app sends your phone's region setting when you sign in; it is not stored.</p></section>
 <section><h2>Reports and messages</h2>
 <p>If you report content, we store what you reported and when, linked to your account, to review it; deleting your account deletes your reports. Messages sent through the Support page are stored with the email address you give, only to answer you.</p></section>
 <section><h2>Where your data lives</h2>
-<p>Everything is stored on your device first and works offline. When you are online it is backed up to our own server so it survives a new phone. The server is operated by the developer. A few service providers handle data for us only to run the service: Cloudflare passes requests to the server and protects it from attacks (it sees your IP address and the request, not stored data); our nightly backups are encrypted before they are copied to a storage provider, which cannot read them; Apple delivers push notifications and handles Sign in with Apple and payments; and Google, only if you connect it, sends Fitbit or Pixel Watch data straight to your phone. None of them may use your data for anything else.</p></section>
+<p>Everything is stored on your device first and works offline. When you are online it is backed up to our own server so it survives a new phone. The server is operated by the developer. A few service providers handle data for us only to run the service: Cloudflare passes requests to the server and protects it from attacks (it sees your IP address and the request, not stored data); our nightly backups are encrypted before they are copied to a storage provider, which cannot read them; Apple delivers push notifications and handles Sign in with Apple and payments; and Google handles Sign in with Google if you choose it and, only if you connect it, sends Fitbit or Pixel Watch data straight to your phone. None of them may use your data for anything else.</p></section>
 <section><h2>Your rights</h2>
 <p>You can see, export, correct and delete your data in the app at any time (Me → Export my data, Me → Delete account), and you can ask us about it through the Support page. If you live in the EU, the EEA or the UK you also have the right to object, to restrict processing and to complain to a data protection authority. We process your data to provide the app you asked for, and health-related data (check-ins, pain notes, sleep) only because you choose to enter or connect it — you can stop or delete it at any time.</p></section>
 <section><h2>Deleting your data</h2>
@@ -93,7 +93,7 @@ export const SUPPORT_BODY = `
 <p>Pick your sport and position, set your season and practice days, and do the two-tap morning check-in. Your workouts are built around your practices, games and exams — and you can change any of them.</p></section>
 <section><h2>Common questions</h2>
 <ul>
-<li><strong>Do I need an account?</strong> No — tap "Continue without an account". Sign in with Apple any time in Me → Account to back up, join a team and share workouts.</li>
+<li><strong>Do I need an account?</strong> No — tap "Continue without an account". Sign in with Apple or Google any time in Me → Account to back up, join a team and share workouts.</li>
 <li><strong>Where are my workouts?</strong> The Workout tab: after practice, gym day, and stretching &amp; mobility. "See it" shows a workout, "Change it" lets you swap exercises.</li>
 <li><strong>My workout is lighter today.</strong> Your check-in was below your normal, so it was eased. You can switch back to the full version on the Workout tab.</li>
 <li><strong>How do I add a game or practice?</strong> The Progress tab → Schedule &amp; events, or connect your team's calendar link.</li>

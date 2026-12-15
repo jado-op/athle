@@ -24,10 +24,10 @@ final class GoogleHealthSync: NSObject, ObservableObject, ASWebAuthenticationPre
     }
     nonisolated static var isAvailable: Bool { clientID.hasSuffix(".apps.googleusercontent.com") }
     /// Google's redirect for an iOS client: the reversed client ID as the scheme.
-    private nonisolated static var scheme: String {
+    nonisolated static var scheme: String {
         "com.googleusercontent.apps." + clientID.replacingOccurrences(of: ".apps.googleusercontent.com", with: "")
     }
-    private nonisolated static var redirect: String { scheme + ":/oauth2redirect" }
+    nonisolated static var redirect: String { scheme + ":/oauth2redirect" }
 
     /// A Google sign-in redirect reaching the app through `onOpenURL` (the sign-in sheet normally takes it itself;
     /// this catches one that arrives after the sheet is gone). True when it was Google's, so the deep-link router

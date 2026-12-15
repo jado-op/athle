@@ -796,6 +796,15 @@ Reading files, CI logs or the GitHub API needs no lock.
   Health; saved on the phone only, `setup.trackingDevices`) → "Connect your device" (`TrackingDeviceConnect`: each one's Health
   steps + Allow in Apple Health, Fitbit/Pixel → Connect with Google); skippable, Me → Apple Health does the same later.
   server, and Garmin's program was paused) — Garmin Connect writes to Health; the same page shows the three taps to turn it on.
+- **Onboarding** (owner, 2026-12-15: "like Hinge… Cal AI… do it better"): welcome page first (`OnboardingWelcome`: logo + name,
+  three swiped looks at the real app, "Get started" / "I already have an account" → straight to sign-in, no guest way) → birthday →
+  account page (`signInStep`: why an account, then Apple · Google · without an account in their own bar, terms in one line) → setup →
+  a Cal-AI-style "Building your plan" count to 100 % with ticked steps (holds at 90 % for the sport's library). The app always shows
+  the usual logo (`AppLogo.assetName` = "Logo"); the winter edition is only the Home Screen icon (`WinterIcon`).
+- **Sign in with Google** (owner, 2026-12-15): `GoogleSignIn` (system browser, PKCE, `openid` only + nonce, same iOS client as Google
+  Health) → `POST /auth/google` (`lib/googleIdentity.js`: the Apple checks with Google's issuer, audience = the iOS client or
+  `GOOGLE_SIGNIN_CLIENT_ID`), account key `google:<sub>` in `appleUserId` (no migration). Same consent and age rules as Apple. While the
+  Google project is in Testing mode only its test users can sign in with Google.
 - Apple Health is otherwise the only wearable integration (owner, 2026-11-19: "remove the Suunto API… HealthKit becomes the
   single source of truth"; then "the same with the Google Fitbit side" — reversed for Google on 2026-12-08, see above). No brand APIs and no brand-specific code: the
   Suunto Cloud connection, `SuuntoLink`, Me → Suunto, Me → Fitbit Air and the "Google Health = Fitbit" rule were
