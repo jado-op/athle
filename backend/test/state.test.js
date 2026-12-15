@@ -214,3 +214,57 @@ test('state: sealed groups are never stored in plain text; the rest of the write
     await close();
   }
 });
+
+test('state: the plaintext → sealed migration, step by step, never brings plain text back', async () => {
+  const prisma = signedUp(fakePrisma());
+  // Backed up before sealing existed for Campus (before Phase 3.0): a plain row is already stored.
+  prisma._states.set('athlete-1|settings.campus', {
+    athleteId: 'athlete-1', key: 'settings.campus', value: { 'campus.learned': ['sleep'] }, updatedAt: new Date('2026-12-01T10:00:00Z'),
+  });
+  const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));
+  const put = (states) => fetch(`${url}/sync/state`, { method: 'PUT', headers: auth('athlete-1'), body: JSON.stringify({ states }) });
+  const stored = () => prisma._states.get('athlete-1|settings.campus');
+  try {
+    // 1. An old client (no sealing) changes its plain copy later: refused, the old plain row is handed back untouched.
+    let res = await put({ 'settings.campus': { value: { 'campus.learned': ['sleep', 'hrv'] }, updatedAt: '2026-12-10T10:00:00.000Z' } });
+    assert.deepEqual((await res.json()).states['settings.campus'].value, { 'campus.learned': ['sleep'] });
+    assert.deepEqual(stored().value, { 'campus.learned': ['sleep'] }, 'a plain write never refreshes a plain row either');
+    // 2. A new client finds the plain copy and replaces it with a sealed one, stamped just after it (CloudSync: serverIsPlain).
+    res = await put({ 'settings.campus': { value: { sealed: 'env-1' }, updatedAt: '2026-12-01T10:00:00.010Z' } });
+    assert.deepEqual((await res.json()).states['settings.campus'].value, { sealed: 'env-1' });
+    assert.deepEqual(stored().value, { sealed: 'env-1' }, 'the plain row is gone, replaced');
+    // 3. The old client again, with a newer timestamp: still refused; it gets the envelope back, the envelope stays.
+    res = await put({ 'settings.campus': { value: { 'campus.learned': [] }, updatedAt: '2026-12-20T10:00:00.000Z' } });
+    assert.deepEqual((await res.json()).states['settings.campus'].value, { sealed: 'env-1' });
+    assert.deepEqual(stored().value, { sealed: 'env-1' });
+    // 4. Two sealed writes arriving out of order (an interrupted sync retried late): the newer one wins.
+    await put({ 'settings.campus': { value: { sealed: 'env-3' }, updatedAt: '2026-12-15T12:00:00.000Z' } });
+    res = await put({ 'settings.campus': { value: { sealed: 'env-2' }, updatedAt: '2026-12-15T11:00:00.000Z' } });
+    assert.deepEqual((await res.json()).states['settings.campus'].value, { sealed: 'env-3' });
+    // 5. A malformed envelope (extra fields, empty) counts as plain text: refused.
+    for (const value of [{ sealed: 'x', learned: ['sleep'] }, { sealed: '' }, { sealed: 1 }]) {
+      await put({ 'settings.campus': { value, updatedAt: '2026-12-30T10:00:00.000Z' } });
+      assert.deepEqual(stored().value, { sealed: 'env-3' }, JSON.stringify(value));
+    }
+    // 6. Reset (Delete twin / reset Campus): the row is deleted for real…
+    res = await fetch(`${url}/sync/state/settings.campus`, { method: 'DELETE', headers: auth('athlete-1') });
+    assert.ok(res.status < 300);
+    assert.equal(stored(), undefined);
+    // …and an old or offline device pushing its plain copy afterwards resurrects nothing.
+    res = await put({ 'settings.campus': { value: { 'campus.learned': ['sleep'] }, updatedAt: '2026-12-31T10:00:00.000Z' } });
+    assert.equal((await res.json()).states['settings.campus'], undefined);
+    assert.equal(stored(), undefined, 'no plain text comes back after a reset');
+    // GET hands back nothing for it either.
+    res = await fetch(`${url}/sync/state`, { headers: auth('athlete-1') });
+    assert.equal((await res.json()).states['settings.campus'], undefined);
+  } finally {
+    await close();
+  }
+});
+
+test('state: deleting the account deletes every backed-up document with it (cascade in the schema)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const schema = await readFile(new URL('../prisma/schema.prisma', import.meta.url), 'utf8');
+  const model = schema.match(/model SyncedState \{[\s\S]*?\n\}/)?.[0] ?? '';
+  assert.match(model, /athlete\s+Athlete\s+@relation\([^)]*onDelete:\s*Cascade\)/);
+});

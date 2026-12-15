@@ -171,7 +171,7 @@ public release.
 - `eligibility` becomes required only when something is revoked: an older build that drops a revoked lesson from the pack
   would fall back to the old Swift lesson of the same id, so such a pack must not reach it.
 - `FEATURE_FIRST_BUILD` (`content/src/campus/index.js`) must hold the first TestFlight build that ships this code. It is
-  set to 277 as a placeholder; it gets the real number when the build is uploaded.
+  280 (the next build App Store Connect will number; `docs/RELEASES.md` records the check after upload).
 - Revocation = add the id to `REVOKED_LESSON_IDS`, build, push, redeploy. The signed pack carries it; every visible list drops it
   at once.
 
@@ -183,6 +183,25 @@ Builds up to 276 don't read the eligibility block, kinds, `requires` or the whol
 - Campus progress is backed up in plain text — refused by the server once redeployed (the build keeps working locally);
 - questions in Tell can still change the plan.
 Nothing can fix these from the server except the plaintext refusal. The fix is the new build.
+
+### Scope of older-build protection (Phase 3.1 closure)
+
+| Older-build risk | Protected from the server? | How / why not |
+|---|---|---|
+| Plain Campus backup overwrites a sealed one | Yes, once redeployed | `SEALED_KEYS` refuses it; the stored envelope is handed back (backend test "plaintext → sealed migration") |
+| Plain backup comes back after a reset | Yes, once redeployed | DELETE removes the row; a later plain push is refused, nothing is stored |
+| Old build receives an envelope it can't read | Partly | The server copy stays safe. The old build reads `{sealed}` as settings and drops its own local `campus.*` keys (CloudSync applies the incoming group whole). Progress is not lost: the sealed copy holds it and comes back with the new build on a phone with the Keychain key |
+| Restricted lessons, index-based review, Tell questions changing the plan | No | Code in the old build; only the new build fixes them |
+| Held Academy nutrition briefing (`fuel-on-game-day`) and the food interview question | No | Academy content is compiled into the build (Phase 3.1 holds it from build 280 on). Older builds show it until they update |
+| A Campus pack the old build can't read | Yes | `minimumAppBuild` / `requires` in the signed manifest; builds before 280 also ignore unknown fields and keep the built-in pack |
+| An exercise or animations pack the build can't read | From build 280 on | `PackDownloader.problem` (decodes, core has items, `minimumAppBuild`) and the animations `release` guard keep the old file. Builds before 280 have no such check (Phase 2.7 R4/R5) |
+| Historical backups | No | Nightly DB dumps keep plain rows that existed before the refusal went live: 14 days on the server, 30 days on the remote. They age out; a restore inside that window could bring a plain row back, and the next sync of a new build re-seals it |
+
+App-side cases with no server part:
+- **No Keychain key** (iCloud Keychain off): sealed groups stay on the phone only; nothing is uploaded, nothing plain.
+- **Offline device during a reset:** it keeps its local progress; its next push is a sealed envelope (new build) and is
+  stored again — a reset only clears what other devices still hold once they sync. A plain push (old build) is refused.
+- **Account deletion:** every `SyncedState` row goes with the athlete (`onDelete: Cascade`, backend schema test).
 
 ## 15. Tests (deliverable 18)
 
