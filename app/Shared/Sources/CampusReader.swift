@@ -399,7 +399,7 @@ private struct CRScenarioView: View {
     private func choiceRow(node: CampusScenarioNode, index: Int, choice: CampusScenarioChoice) -> some View {
         let picked: Bool = picks[node.id] == index
         let reveal: Bool = picked || showAll.contains(node.id)
-        let label: String = tr(choice.semantics.label)
+        let label: String = AppLanguage.t(choice.semantics.label)
         let feedback: String = reveal ? label + ". " + choice.why : ""
         let unsafe: Bool = choice.semantics == .potentiallyUnsafe
         let tint: Color = unsafe ? AppTheme.danger : AppTheme.secondaryText
@@ -415,7 +415,7 @@ private struct CRScenarioView: View {
                     .foregroundStyle(AppTheme.ink)
                     .multilineTextAlignment(.leading)
                 if reveal {
-                    Text(feedback)
+                    Text(verbatim: feedback)
                         .font(.footnote)
                         .foregroundStyle(tint)
                 }
