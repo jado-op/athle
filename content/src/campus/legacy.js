@@ -16,6 +16,7 @@
  */
 import { LESSONS } from './all.js';
 import { CONCEPTS } from './curriculum.js';
+import { LEGACY_DECISIONS } from './legacy-decisions.js';
 
 /** Old lesson id → the Campus topic it is shown in (mirrors CampusLibrary.swift's composition). */
 export const LEGACY_TOPICS = {
@@ -166,7 +167,7 @@ export const REVOKED_LESSON_IDS = [];
 const isPublished = (l) => (l.publish ?? 'published') === 'published';
 const conceptKey = (c) => c.id.replace(/^athle\.concept\./, '');
 
-export function classifyLegacy({ lessons = LESSONS, concepts = CONCEPTS, topics = LEGACY_TOPICS } = {}) {
+export function classifyLegacy({ lessons = LESSONS, concepts = CONCEPTS, topics = LEGACY_TOPICS, decisions = LEGACY_DECISIONS } = {}) {
   const full = new Map(lessons.map((l) => [l.id, l]));
   const replacedBy = new Map();
   for (const l of lessons) if (l.replaces) replacedBy.set(l.replaces, [...(replacedBy.get(l.replaces) ?? []), l]);
@@ -187,14 +188,21 @@ export function classifyLegacy({ lessons = LESSONS, concepts = CONCEPTS, topics 
     if (held.length) return { id, topic, class: 'held-concept', concepts: held.map(conceptKey) };
     if (REVIEW_REQUIRED_TOPICS.has(topic)) return { id, topic, class: 'needs-review', concepts: cs.map(conceptKey) };
     const covered = cs.filter((c) => fullFor(conceptKey(c)).some(isPublished));
-    if (covered.length) return { id, topic, class: 'duplicate', concepts: covered.map(conceptKey) };
-    if (cs.length) return { id, topic, class: 'migrate', concepts: cs.map(conceptKey) };
-    return { id, topic, class: 'unmapped' };
+    const row = covered.length ? { id, topic, class: 'duplicate', concepts: covered.map(conceptKey) }
+      : cs.length ? { id, topic, class: 'migrate', concepts: cs.map(conceptKey) }
+        : { id, topic, class: 'unmapped' };
+    // Phase 3.1B legacy decisions (legacy-decisions.js; originals archived in docs/CAMPUS-LEGACY-ARCHIVE.md):
+    // retire = nothing unique left (the id maps to the lesson that covers it); hold = medical or food lines, hidden
+    // until an outside review. A merge stays shown until its unique lines are carried into the target lesson.
+    const d = (row.class === 'duplicate' || row.class === 'unmapped') ? decisions[id] : undefined;
+    if (d?.decision === 'retire') return { ...row, class: 'retire', by: d.target, decision: d };
+    if (d?.decision === 'hold') return { ...row, class: 'hold', decision: d };
+    return d ? { ...row, decision: d } : row;
   });
 }
 
 /** Classes whose old lesson may not be shown, opened, recommended or reviewed anywhere. */
-export const RESTRICTED_CLASSES = new Set(['held-concept', 'needs-review', 'retire']);
+export const RESTRICTED_CLASSES = new Set(['held-concept', 'needs-review', 'retire', 'hold']);
 
 /**
  * The block the pack carries: the app hides every id in `restricted` (old lessons) and `revoked`

@@ -11,7 +11,7 @@ test('every old Swift lesson is classified, and only those', () => {
   assert.deepEqual([...known].sort(), Object.keys(LEGACY_TOPICS).sort());
   const rows = classifyLegacy();
   assert.equal(rows.length, known.size);
-  const classes = new Set(['superseded', 'held-concept', 'needs-review', 'duplicate', 'migrate', 'unmapped', 'retire']);
+  const classes = new Set(['superseded', 'held-concept', 'needs-review', 'duplicate', 'migrate', 'unmapped', 'retire', 'hold']);
   for (const r of rows) assert.ok(classes.has(r.class), `${r.id}: ${r.class}`);
 });
 
@@ -37,7 +37,7 @@ test('a lesson replaced by a held full lesson is restricted', () => {
 test('the pack carries eligibility, and kinds that agree with every verdict', () => {
   const payload = campusPayload();
   assert.ok(Array.isArray(payload.eligibility.restricted));
-  assert.equal(payload.eligibility.restricted.length, 36);
+  assert.equal(payload.eligibility.restricted.length, 44, '36 + 5 retired + 3 held legacy lessons (Phase 3.1B)');
   assert.deepEqual(payload.requires, []);
   for (const l of payload.lessons) for (const b of l.blocks) if (b.type === 'scenario') for (const n of b.nodes) for (const c of n.choices) {
     assert.ok(c.kind, `${l.id}/${n.id}`);
@@ -65,7 +65,7 @@ test('revoking a lesson makes eligibility required and raises the minimum build'
   assert.equal(minimumAppBuild(['a-feature-no-build-knows']), Number.MAX_SAFE_INTEGER, 'unknown features never install');
   const manifest = campusManifest(JSON.stringify(campusPayload()));
   assert.equal(manifest.minimumAppBuild, 0);
-  assert.equal(manifest.restricted, 36);
+  assert.equal(manifest.restricted, 44);
 });
 
 test('real build combinations: 276–279 predate Phase 3.0, 280 is the first that can hold it', () => {
@@ -75,4 +75,28 @@ test('real build combinations: 276–279 predate Phase 3.0, 280 is the first tha
   for (const build of [280, 281, 400]) assert.ok(build >= needed, `build ${build} may`);
   // Nothing revoked: nothing required, every build may install it (older builds ignore the extra fields).
   assert.equal(minimumAppBuild(packRequires({ eligibility: { revoked: [] } })), 0);
+});
+
+test('legacy decisions: retired and held old lessons are hidden, keep an id mapping, and are archived word for word', async () => {
+  const { LEGACY_DECISIONS } = await import('../src/campus/legacy-decisions.js');
+  const fs = await import('node:fs');
+  const archive = fs.readFileSync(new URL('../../docs/CAMPUS-LEGACY-ARCHIVE.md', import.meta.url), 'utf8');
+  const { restricted } = eligibility();
+  const rows = new Map(classifyLegacy().map((r) => [r.id, r]));
+  const lessonIDs = new Set(LESSONS.map((l) => l.id));
+  for (const [id, d] of Object.entries(LEGACY_DECISIONS)) {
+    assert.ok(archive.includes(id), `${id} archived`);
+    assert.ok(typeof d.reason === 'string' && d.reason.length > 20, `${id} has a reason`);
+    if (d.decision === 'retire') {
+      assert.ok(restricted.includes(id), `${id} retired → hidden`);
+      assert.ok(lessonIDs.has(d.target), `${id} maps to ${d.target}`);
+      assert.equal(rows.get(id).by, d.target);
+    } else if (d.decision === 'hold') {
+      assert.ok(restricted.includes(id), `${id} held → hidden`);
+    } else {
+      // A merge, migrate or rewrite stays shown until its unique lines are carried over — nothing unique is lost.
+      assert.ok(!restricted.includes(id) || rows.get(id).class !== 'duplicate', `${id} (${d.decision}) stays shown`);
+      if (d.decision === 'merge') assert.ok(lessonIDs.has(d.target), `${id} merges into ${d.target}`);
+    }
+  }
 });

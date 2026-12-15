@@ -185,7 +185,7 @@ public enum CampusLinks {
         "su-what": ["su-checklist"],
         "su-creatine": ["su-checklist"],
         "bs-hrv": ["bs-trends", "sub-alcohol-recovery"],
-        "bs-resting-hr": ["bs-hrv", "overtraining"],
+        "bs-resting-hr": ["bs-hrv", "ps-burnout"],
         "bs-recovery-strain": ["bs-hrv", "rest-days"],
         "bs-trends": ["sc-reading-body", "bs-recovery-strain"],
         "sleep-power": ["bs-hrv", "sr-routine"],
@@ -202,7 +202,7 @@ public enum CampusLinks {
         "su-caffeine": ["rc-caffeine-sleep"],
         "rc-cold-water": ["sr-after-games", "ts-soreness"],
         "rc-sick-return": ["bs-resting-hr", "sleep-power"],
-        "ps-nerves-excitement": ["pressure", "ps-routines"],
+        "ps-nerves-excitement": ["ps-routines", "ps-breathing"],
         "pressure": ["ps-nerves-excitement"],
         "ps-perfectionism": ["ps-goals", "ps-mental-health"],
         "ps-mental-health": ["ps-identity", "nu-food-worries"],
@@ -215,29 +215,42 @@ public enum CampusLinks {
         "tr-how-fitness-fades": ["rc-sick-return", "ts-in-season"],
     ]
 
-    /// Up to two lessons to read next: the hand-picked ones, then lessons sharing a situation tag in another
-    /// section. Not-yet-learned first; never the lesson itself.
-    public static func next(after id: String, learned: Set<String>) -> [CampusLesson] {
-        next(after: id, learned: learned, graph: CampusPackStore.shared.graph)
+    /// A lesson offered after another, with the authored reason of the connection when the graph made it.
+    public struct Next: Sendable, Hashable {
+        public let lesson: CampusLesson
+        /// The graph edge's authored reason ("Strength is what power is built from…"), translated; nil for a
+        /// hand-picked link. Never "you need to learn this first" — reading is never required.
+        public let reason: String?
     }
 
-    /// The graph's suggestions lead (a base not read yet, then the next step, the idea in practice, connected
-    /// ideas); the hand-picked links and shared tags fill the rest. Only lessons the library can show.
+    /// Up to two lessons to read next (Phase 3.1B H): the graph's suggestions, then the hand-picked links. Only
+    /// lessons the library can show; never the lesson itself; unread before read. May be empty: when nothing is
+    /// genuinely connected, nothing is offered (lessons that merely share a tag are no longer filler).
+    public static func next(after id: String, learned: Set<String>) -> [CampusLesson] {
+        suggestions(after: id, learned: learned).map(\.lesson)
+    }
+
     public static func next(after id: String, learned: Set<String>, graph: CampusGraph?) -> [CampusLesson] {
-        var ids = (graph?.next(after: id, learned: learned, visible: { LessonPicker.lesson($0) != nil }, limit: 2) ?? []).map(\.lessonID)
-        ids += explicit[id] ?? []
-        if let tags = CampusLibrary.tags[id] {
-            let home = GrowArea.of(lesson: id)
-            let shared = CampusLibrary.tags.filter { $0.key != id && !$0.value.isDisjoint(with: tags) }.map(\.key).sorted()
-            ids += shared.filter { GrowArea.of(lesson: $0) != home } + shared.filter { GrowArea.of(lesson: $0) == home }
-        }
+        suggestions(after: id, learned: learned, graph: graph).map(\.lesson)
+    }
+
+    public static func suggestions(after id: String, learned: Set<String>) -> [Next] {
+        let pack = CampusPackStore.shared
+        return suggestions(after: id, learned: learned, graph: pack.graph, reasons: pack.edgeReasons ?? [:])
+    }
+
+    public static func suggestions(after id: String, learned: Set<String>, graph: CampusGraph?,
+                                   reasons: [String: String] = [:]) -> [Next] {
+        let fromGraph = graph?.next(after: id, learned: learned, visible: { LessonPicker.lesson($0) != nil }, limit: 2) ?? []
+        var candidates: [(String, String?)] = fromGraph.map { ($0.lessonID, reasons[$0.edge]) }
+        candidates += (explicit[id] ?? []).map { ($0, nil) }
         var seen: Set<String> = [id]
-        let lessons = ids.compactMap { id -> CampusLesson? in
-            guard seen.insert(id).inserted else { return nil }
-            return LessonPicker.lesson(id)?.lesson
+        let offered = candidates.compactMap { pair -> Next? in
+            guard seen.insert(pair.0).inserted, let lesson = LessonPicker.lesson(pair.0)?.lesson else { return nil }
+            return Next(lesson: lesson, reason: pair.1)
         }
-        let fresh = lessons.filter { !learned.contains($0.id) }
-        return Array((fresh + lessons.filter { learned.contains($0.id) }).prefix(2))
+        let fresh = offered.filter { !learned.contains($0.lesson.id) }
+        return Array((fresh + offered.filter { learned.contains($0.lesson.id) }).prefix(2))
     }
 }
 
@@ -270,7 +283,7 @@ public enum CampusRecommend {
             ids.first { !day.learned.contains($0) && LessonPicker.lesson($0) != nil }.map { ($0, reason) }
         }
         if body.hrvLow, body.restingRaised,
-           let pick = fresh(["bs-resting-hr", "bs-hrv", "overtraining"], "Your HRV is under your usual and your resting heart is up.") {
+           let pick = fresh(["bs-resting-hr", "bs-hrv", "ps-burnout"], "Your HRV is under your usual and your resting heart is up.") {
             return pick
         }
         if body.hrvLow, let pick = fresh(["bs-hrv", "bs-trends"], "Your HRV has been under your usual.") { return pick }
@@ -293,5 +306,35 @@ public enum CampusRecommend {
             return pick
         }
         return nil
+    }
+}
+
+/// A learning pathway as the library shows it (Phase 3.1B G): a title, what it walks through, and its lessons
+/// in order. Only a way to browse — no progress, no order the athlete must keep, nothing locked; any lesson
+/// opens, any can be skipped. `waiting` = authored steps held for an outside review (said, never shown).
+public struct CampusPathwayShown: Identifiable, Hashable, Sendable {
+    public let id: String
+    public let title: String
+    public let summary: String
+    public let lessons: [CampusLesson]
+    public let waiting: Int
+}
+
+public enum CampusPathways {
+    public static func shown() -> [CampusPathwayShown] {
+        let pack = CampusPackStore.shared
+        return shown(graph: pack.graph, texts: pack.pathwayTexts ?? [:])
+    }
+
+    /// Pathways with a title and at least three lessons the library can show now, in the pack's order.
+    public static func shown(graph: CampusGraph?, texts: [String: CampusPathwayText],
+                             visible: (String) -> Bool = { LessonPicker.lesson($0) != nil }) -> [CampusPathwayShown] {
+        guard let graph else { return [] }
+        return graph.pathways.compactMap { pathway in
+            guard let text = texts[pathway.id], let ids = graph.lessons(on: pathway, visible: visible) else { return nil }
+            let lessons = ids.compactMap { LessonPicker.lesson($0)?.lesson }
+            guard lessons.count >= 3 else { return nil }
+            return CampusPathwayShown(id: pathway.id, title: text.title, summary: text.summary, lessons: lessons, waiting: pathway.waiting)
+        }
     }
 }

@@ -55,7 +55,7 @@ final class CampusGrowthTests: XCTestCase {
         XCTAssertEqual(CampusRecommend.pick(body: .init(recoveryPercent: 28), day: day)?.id, "bs-recovery-strain")
         XCTAssertNil(CampusRecommend.pick(body: .init(hrvLow: true), day: .init(pain: true)), "pain takes the safety path (Project 3 §8)")
         XCTAssertEqual(CampusRecommend.pick(body: .init(hrvLow: true), day: .init(learned: ["bs-hrv"]))?.id, "bs-trends", "the next unread one")
-        XCTAssertEqual(CampusRecommend.pick(body: .init(), day: .init(daysToGame: 1))?.id, "pressure", "the day's situation next")
+        XCTAssertEqual(CampusRecommend.pick(body: .init(), day: .init(daysToGame: 1))?.id, "ps-routines", "the day's situation next")
         XCTAssertEqual(CampusRecommend.pick(body: .init(recoveryPercent: 70), day: day)?.id, "bs-recovery-strain", "explains a new score")
         XCTAssertNil(CampusRecommend.pick(body: .init(recoveryPercent: 70), day: .init(learned: ["bs-recovery-strain"])))
     }

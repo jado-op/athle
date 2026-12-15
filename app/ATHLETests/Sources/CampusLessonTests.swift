@@ -30,18 +30,18 @@ final class CampusLessonTests: XCTestCase {
 final class LessonPickerTests: XCTestCase {
     func testTheDayPicksTheLesson() {
         XCTAssertEqual(LessonPicker.forToday(.init(sleepHours: 5.5))?.id, "sleep-power")
-        XCTAssertEqual(LessonPicker.forToday(.init(daysToGame: 1))?.id, "pressure")
+        XCTAssertEqual(LessonPicker.forToday(.init(daysToGame: 1))?.id, "ps-routines", "the retired \"pressure\" lesson hands over to ps-routines (Phase 3.1B)")
         XCTAssertNil(LessonPicker.forToday(.init(sleepHours: 5.5, pain: true)), "pain takes the safety path, never a lesson (Project 3 §8)")
         XCTAssertEqual(LessonPicker.forToday(.init(examWeek: true))?.id, "balance")
         XCTAssertNil(LessonPicker.forToday(.init(sleepHours: 8, soreness: 2, energy: 4, daysToGame: 5)), "an ordinary day follows the path")
         // V6 §16: the athlete's real situation picks the lesson.
-        XCTAssertEqual(LessonPicker.forToday(.init(gameYesterday: true))?.id, "sr-after-games")
+        XCTAssertNotEqual(LessonPicker.forToday(.init(gameYesterday: true))?.id, "sr-after-games", "held for review (Phase 3.1B): never recommended")
         XCTAssertEqual(LessonPicker.forToday(.init(shortNights: 3))?.id, "dg-sleep")
         XCTAssertEqual(LessonPicker.forToday(.init(trainingToday: ["power"]))?.id, "ts-power")
         XCTAssertEqual(LessonPicker.forToday(.init(lowConfidence: true))?.id, "confidence")
-        XCTAssertEqual(LessonPicker.forToday(.init(daysToGame: 1, learned: ["pressure"]))?.id, "ps-routines", "the next useful one once learned")
+        XCTAssertEqual(LessonPicker.forToday(.init(daysToGame: 1, learned: ["ps-routines"]))?.id, "ps-breathing", "the next useful one once learned")
         XCTAssertNil(LessonPicker.forToday(.init(trainingToday: ["power"], learned: ["ts-power"])), "nothing new to say: the path takes over")
-        for id in ["sleep-power", "pressure", "rest-days", "balance", "dg-sleep", "ps-focus"] {
+        for id in ["sleep-power", "ps-routines", "rest-days", "balance", "dg-sleep", "ps-focus"] {
             XCTAssertNotNil(LessonPicker.lesson(id), "\(id) exists")
         }
     }

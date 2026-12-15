@@ -11,7 +11,7 @@ final class CampusIntegrityTests: XCTestCase {
 
     func testThePackCarriesEligibilityAndHeldLessonsAreHiddenEverywhere() throws {
         let eligibility = try XCTUnwrap(CampusCatalog.eligibility, "the built pack has an eligibility block")
-        XCTAssertEqual(eligibility.restricted.count, 36)
+        XCTAssertEqual(eligibility.restricted.count, 44, "36 + 5 retired + 3 held legacy lessons (Phase 3.1B)")
         XCTAssertTrue(eligibility.revoked.isEmpty)
         let shown = Set(campusTopics.flatMap(\.lessons).map(\.id))
         for id in restricted {

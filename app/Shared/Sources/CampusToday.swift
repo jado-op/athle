@@ -71,7 +71,7 @@ public enum LessonPicker {
             return pick(["sleep-power", "sr-how-much", "sr-routine"], "After a short night: how sleep helps you recover.")
         }
         if let days = context.daysToGame, days <= 1 {
-            return pick(["pressure", "ps-routines", "nu-game-day"], "Competition coming up: handling pressure.")
+            return pick(["ps-routines", "ps-breathing", "confidence"], "Competition coming up: handling pressure.")
         }
         if context.shortNights >= 3, fresh(["dg-sleep", "sr-consistency", "sr-routine"]) {
             return pick(["dg-sleep", "sr-consistency", "sr-routine"], "Several short nights this week: phones, routines and sleep.")
@@ -80,7 +80,7 @@ public enum LessonPicker {
             return pick(["sr-after-games"], "You played yesterday: how recovery after games works.")
         }
         if (context.soreness ?? 1) >= 4 { return pick(["rest-days", "ts-soreness"], "Feeling sore: why recovery makes you better.") }
-        if (context.energy ?? 3) <= 1 { return pick(["overtraining", "ts-fatigue"], "Low energy: spotting too much fatigue.") }
+        if (context.energy ?? 3) <= 1 { return pick(["ps-burnout", "ts-fatigue"], "Low energy: spotting too much fatigue.") }
         if context.examWeek { return pick(["balance", "sr-school-stress"], "Exam week: balancing sport and school.") }
         if context.hardDayYesterday, fresh(["ts-fatigue", "sr-downshift"]) {
             return pick(["ts-fatigue", "sr-downshift"], "After a hard day: how recovery works.")
