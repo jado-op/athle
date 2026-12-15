@@ -409,6 +409,9 @@ function genPosePatternsSwift() {
 
 public let poseModelVersion = ${POSE_MODEL_VERSION}
 
+/// This build's animations release (content/src/animations-release.json): a downloaded set older than this is never used.
+public let bundledAnimationsRelease = ${animationsRelease().release}
+
 /// The rig's joints (§9 job 2) — see content/src/rig3d.js for every convention.
 public enum Joint: String, CaseIterable, Codable, Sendable, Hashable {
 ${jointCases}
@@ -692,13 +695,13 @@ function buildPacks() {
   };
   // The animations, downloadable (not a sport pack: its own manifest entry,
   // which the app's pack loop never sees).
-  const { patterns, itemPoses, legacy } = animationData();
-  const animationsBody = JSON.stringify({ poseModelVersion: POSE_MODEL_VERSION, joints: JOINTS, patterns, itemPoses, legacy });
+  const { body: animationsBody, release: animationsReleaseNumber } = animationsRelease();
+  const { patterns } = JSON.parse(animationsBody);
   const animationsVersion = sha256(animationsBody).slice(0, 12);
-  const animationsPayload = JSON.stringify({ version: animationsVersion, ...JSON.parse(animationsBody) });
+  const animationsPayload = JSON.stringify({ version: animationsVersion, release: animationsReleaseNumber, ...JSON.parse(animationsBody) });
   fs.writeFileSync(path.join(PACKS_OUT, 'animations.json'), animationsPayload, 'utf8');
   manifest.animations = {
-    file: 'animations.json', version: animationsVersion,
+    file: 'animations.json', version: animationsVersion, release: animationsReleaseNumber,
     sizeBytes: Buffer.byteLength(animationsPayload, 'utf8'), checksum: sha256(animationsPayload),
   };
   console.log(`animations: ${patterns.length} patterns, version ${animationsVersion}, ${(Buffer.byteLength(animationsPayload) / 1024).toFixed(0)} KB`);
@@ -711,6 +714,24 @@ function buildPacks() {
 
   const totalBytes = manifestPacks.reduce((sum, p) => sum + p.sizeBytes, 0);
   console.log(`total pack size: ${(totalBytes / 1024).toFixed(1)} KB`);
+}
+
+/**
+ * The animations' release (Phase 3.1, Phase 2.7 R5): `src/animations-release.json` holds the last
+ * release and its body's sha256; a changed body is the next release. The app has its own as
+ * `bundledAnimationsRelease` and never takes a downloaded set older than that, so a server still on
+ * an older commit can't replace newer built-in animations. Commit the file after a build.
+ */
+const ANIMATIONS_RELEASE_FILE = path.join(CONTENT_ROOT, 'src', 'animations-release.json');
+let animationsReleaseMemo = null;
+function animationsRelease() {
+  if (animationsReleaseMemo) return animationsReleaseMemo;
+  const { patterns, itemPoses, legacy } = animationData();
+  const body = JSON.stringify({ poseModelVersion: POSE_MODEL_VERSION, joints: JOINTS, patterns, itemPoses, legacy });
+  const sha = sha256(body);
+  const stored = fs.existsSync(ANIMATIONS_RELEASE_FILE) ? JSON.parse(fs.readFileSync(ANIMATIONS_RELEASE_FILE, 'utf8')) : { release: 0, sha256: '' };
+  animationsReleaseMemo = { body, sha256: sha, release: stored.sha256 === sha ? stored.release : stored.release + 1 };
+  return animationsReleaseMemo;
 }
 
 /** The Academy's briefings and intake interview (docs/ACADEMY-PLAN.md). */
@@ -776,6 +797,7 @@ function main() {
   buildPacks();
   // The Campus pack is bundled in the app and served signed by the backend (/packs/campus/, the
   // Docker build copies build/campus); it stays out of dist/, whose every file is in the packs manifest.
+  fs.writeFileSync(ANIMATIONS_RELEASE_FILE, `${JSON.stringify({ release: animationsRelease().release, sha256: animationsRelease().sha256 }, null, 2)}\n`, 'utf8');
   fs.writeFileSync(RELEASE_FILE, `${JSON.stringify({ release: campusSwift.manifest.release, sha256: campusSwift.manifest.sha256 }, null, 2)}\n`, 'utf8');
   const campusOut = path.join(CONTENT_ROOT, 'build', 'campus');
   fs.mkdirSync(campusOut, { recursive: true });

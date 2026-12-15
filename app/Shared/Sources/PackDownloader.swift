@@ -18,6 +18,8 @@ public struct PackManifestEntry: Codable, Sendable {
     public let file: String
     public let sizeBytes: Int
     public let checksum: String
+    /// The first app build that can read this pack; nil (older manifests) = any build.
+    public var minimumAppBuild: Int? = nil
 }
 
 public struct PackManifest: Codable, Sendable {
@@ -29,6 +31,7 @@ public enum PackDownloadError: Error, Sendable {
     case checksumMismatch(slug: String, expected: String, actual: String)
     case manifestEntryMissing(slug: String)
     case decodingFailed(slug: String)
+    case needsNewerApp(slug: String, build: Int)
 }
 
 public struct PackDownloader: Sendable {
@@ -73,8 +76,24 @@ public struct PackDownloader: Sendable {
             throw PackDownloadError.checksumMismatch(slug: slug, expected: entry.checksum, actual: actualChecksum)
         }
 
+        // Phase 2.7 R4: a pack this build can't read never replaces one it can. The file on disk
+        // (if any) stays, so an older app keeps its catalogue instead of emptying it.
+        if let problem = Self.problem(with: data, entry: entry, appBuild: Self.appBuild) { throw problem }
+
         try data.write(to: destination, options: .atomic)
         return destination
+    }
+
+    /// This app's build number (CFBundleVersion); 0 when unknown (tests, tools).
+    static var appBuild: Int { Int(Double(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "") ?? 0) }
+
+    /// Why a downloaded pack can't be used by this build; nil when it can. The core pack must
+    /// also hold exercises (an empty one would empty the whole library).
+    public static func problem(with data: Data, entry: PackManifestEntry, appBuild: Int) -> PackDownloadError? {
+        if let needed = entry.minimumAppBuild, needed > appBuild { return .needsNewerApp(slug: entry.slug, build: needed) }
+        guard let pack = try? JSONDecoder().decode(CataloguePack.self, from: data) else { return .decodingFailed(slug: entry.slug) }
+        if entry.slug == "core", pack.items.isEmpty { return .decodingFailed(slug: entry.slug) }
+        return nil
     }
 
     /// Every pack file already present locally, from a previous successful

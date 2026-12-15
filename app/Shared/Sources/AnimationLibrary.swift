@@ -18,6 +18,8 @@ public struct AnimationPack: Codable, Sendable {
     public let patterns: [PosePatternInfo]
     public let itemPoses: [String: String]
     public let legacy: [String: String]
+    /// The set's release (content/src/animations-release.json); nil from a server older than Phase 3.1.
+    public var release: Int? = nil
 }
 
 public final class AnimationLibrary: @unchecked Sendable {
@@ -91,6 +93,9 @@ public final class AnimationLibrary: @unchecked Sendable {
     public static func problem(with pack: AnimationPack) -> String? {
         guard pack.poseModelVersion == poseModelVersion else { return tr("made for rig model \(pack.poseModelVersion), this app has \(poseModelVersion)") }
         guard pack.joints == Joint.allCases.map(\.rawValue) else { return "different joints" }
+        // Never older than what this build has built in (Phase 2.7 R5): a server still on an older
+        // commit, or a set saved before an app update, can't replace newer animations.
+        guard (pack.release ?? 0) >= bundledAnimationsRelease else { return "older than this app's animations" }
         guard !pack.patterns.isEmpty else { return "no animations" }
         for pattern in pack.patterns {
             guard !pattern.keyframes.isEmpty else { return tr("\(pattern.id) has no keyframes") }

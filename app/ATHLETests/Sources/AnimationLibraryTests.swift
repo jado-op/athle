@@ -17,9 +17,10 @@ final class AnimationLibraryTests: XCTestCase {
 
     /// A downloaded set like the server's, built from this app's own animations.
     private func pack(version: String = "test-1", poseModel: Int = poseModelVersion,
-                      joints: [String] = Joint.allCases.map(\.rawValue), itemPoses: [String: String] = bundledPosePatternForItem) -> AnimationPack {
+                      joints: [String] = Joint.allCases.map(\.rawValue), itemPoses: [String: String] = bundledPosePatternForItem,
+                      release: Int? = bundledAnimationsRelease) -> AnimationPack {
         AnimationPack(version: version, poseModelVersion: poseModel, joints: joints, patterns: bundledPosePatterns,
-                      itemPoses: itemPoses, legacy: bundledLegacyPosePatterns)
+                      itemPoses: itemPoses, legacy: bundledLegacyPosePatterns, release: release)
     }
 
     func testStartsWithTheBuiltInAnimations() {
@@ -56,5 +57,19 @@ final class AnimationLibraryTests: XCTestCase {
         library.useBuiltIn()
         XCTAssertNil(library.version)
         XCTAssertNil(AnimationLibrary(directory: directory).version, "forgotten on disk too")
+    }
+
+    func testASetOlderThanTheBuiltInOneIsNeverUsed() throws {
+        let library = AnimationLibrary(directory: directory)
+        XCTAssertFalse(library.apply(pack(version: "old", release: bundledAnimationsRelease - 1)))
+        XCTAssertFalse(library.apply(pack(version: "no-release", release: nil)), "a server from before releases")
+        XCTAssertNil(library.version, "the built-in animations stay")
+        XCTAssertTrue(library.apply(pack(version: "same", release: bundledAnimationsRelease)))
+        XCTAssertTrue(library.apply(pack(version: "newer", release: bundledAnimationsRelease + 1)))
+        // A set from before release numbers decodes (the key is optional) and is refused.
+        let legacy = Data(#"{"version":"x","poseModelVersion":\#(poseModelVersion),"joints":[],"patterns":[],"itemPoses":{},"legacy":{}}"#.utf8)
+        let decoded = try JSONDecoder().decode(AnimationPack.self, from: legacy)
+        XCTAssertNil(decoded.release)
+        XCTAssertNotNil(AnimationLibrary.problem(with: decoded))
     }
 }
