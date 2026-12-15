@@ -60,22 +60,47 @@ public enum TellParser {
         public var safety: String?
         /// Sentences it couldn't turn into anything — shown honestly, never dropped silently.
         public var unread: [String] = []
+        /// Questions to learn from ("Why are rest days important?"): never a change (Phase 3.0, §16).
+        /// Only pain and a knock to the head are still read out of a question — pain comes first.
+        public var questions: [String] = []
+        /// The sentences that were statements or requests: what may change the plan.
+        public var statements: [String] = []
     }
 
     /// `locale` decides how "11/12" reads: 12 November where the month comes
     /// first (US), 11 December elsewhere.
-    public static func parse(_ text: String, now: Date = .now, calendar: Calendar = .current, locale: Locale = .current) -> Result {
+    public static func parse(_ text: String, now: Date = .now, calendar: Calendar = .current, locale: Locale = .current,
+                             questionsChangeNothing: Bool = true) -> Result {
         // Typos, chat spelling, missing umlauts and number words are fixed first (`TellSpelling`).
         let lower = expandGermanDayRanges(TellSpelling.correct(text.lowercased()
             .replacingOccurrences(of: "’", with: "'").replacingOccurrences(of: "‘", with: "'")))
         var proposals: [Proposal] = []
         var safety: String?
         // Sentences end at . ! ? ; followed by a space or the end — "24.11." stays one date.
-        let marked = lower.replacingOccurrences(of: #"[.!?;]+(\s+|$)"#, with: "\n", options: .regularExpression)
+        // A question mark is kept as a marker: a question is read differently (§16).
+        let marked = lower.replacingOccurrences(of: #"\?+[.!?;]*(\s+|$)"#, with: " \(questionMark)\n", options: .regularExpression)
+            .replacingOccurrences(of: #"[.!?;]+(\s+|$)"#, with: "\n", options: .regularExpression)
         // "Guten Morgen", "good morning": a greeting, never "tomorrow".
-        let sentences = marked.split(separator: "\n").map { withoutGreetings(String($0)) }
+        let split = marked.split(separator: "\n").map { String($0) }
         var goals: [String] = []
         var unread: [String] = []
+        var questions: [String] = []
+        var sentences: [String] = []
+        for raw in split {
+            let asked = raw.contains(questionMark)
+            let sentence = withoutGreetings(raw.replacingOccurrences(of: questionMark, with: "")
+                .trimmingCharacters(in: .whitespaces))
+            guard !sentence.isEmpty else { continue }
+            guard questionsChangeNothing, isQuestion(tokens(sentence), asked: asked) else { sentences.append(sentence); continue }
+            // A question changes nothing — but pain or a head knock in it still takes the safety path.
+            questions.append(sentence)
+            let words = tokens(sentence)
+            if mentionsPain(sentence, words) {
+                let inner = parse(sentence + ".", now: now, calendar: calendar, locale: locale, questionsChangeNothing: false)
+                proposals += inner.proposals.filter { if case .pain = $0 { true } else { $0 == .headKnock } }
+                safety = safety ?? inner.safety
+            }
+        }
         var lastSeason: String?
         // A workout told over several sentences ("Had a workout today. Chest,
         // upper back and core. A bit of arms. Solid, 1 hour."): one report.
@@ -271,7 +296,28 @@ public enum TellParser {
         }
         if let session { proposals.append(session.proposal) }
         if !goals.isEmpty { proposals.append(.goals(Array(goals.prefix(3)))) }
-        return Result(proposals: dedupe(proposals), safety: safety, unread: unread)
+        return Result(proposals: dedupe(proposals), safety: safety, unread: unread, questions: questions, statements: sentences)
+    }
+
+    /// Marks a sentence that ended in "?" while sentences are split (a character no one types).
+    static let questionMark = "\u{2047}"
+
+    /// A question to learn from rather than a change: it ended in "?" or starts with a question
+    /// word — "why do I need rest days", "warum sind Ruhetage wichtig". Requests phrased as
+    /// questions ("can you add a game Saturday", "kannst du…", "could I move…") stay requests.
+    static func isQuestion(_ words: [String], asked: Bool) -> Bool {
+        guard let first = words.first else { return false }
+        let pair = words.count > 1 ? first + " " + words[1] : first
+        let requests = ["can you", "could you", "would you", "will you", "can i", "could i", "may i", "can we", "could we",
+                        "please", "kannst du", "könntest du", "kann ich", "könnte ich", "können wir", "bitte", "add", "move", "cancel"]
+        if requests.contains(pair) || requests.contains(first) { return false }
+        // "What a game", "what an effort": exclamations, not questions.
+        if pair == "what a" || pair == "what an" { return asked }
+        let starters = ["why", "what", "what's", "whats", "how", "which", "who", "when's", "should", "shall", "isn't", "aren't",
+                        "doesn't", "warum", "wieso", "weshalb", "weswegen", "welche", "welcher", "welches", "sollte", "sollten"]
+        if starters.contains(first) { return true }
+        // "When is my next game?" asks; "when I trained yesterday…" doesn't: only a "?" decides those.
+        return asked
     }
 
     // MARK: Spans, gyms and practice
@@ -814,7 +860,7 @@ public enum TellParser {
     static let busyWordsBuiltIn = ["can't train", "cannot train", "can not train", "won't be able to train", "not able to train", "unable to train",
         "can't work out", "can't make it to the gym", "no time to train", "no time for training", "no time for the gym", "no time for a workout",
         "no time at all", "too busy", "i'm busy", "i am busy", "busy all day", "busy day", "rest day", "day off", "off day", "take the day off",
-        "taking the day off", "need a break", "full rest", "family day", "family event", "wedding", "funeral", "no training for me",
+        "taking the day off", "need a break", "full rest", "want to rest", "rest today", "rest tomorrow", "family day", "family event", "wedding", "funeral", "no training for me",
         "kann nicht trainieren", "keine zeit", "keine zeit zum trainieren", "ruhetag", "pausentag", "pause machen", "frei nehmen",
         "freien tag", "bin beschäftigt", "viel zu tun", "familienfeier", "hochzeit", "beerdigung"]
     static var cancelWords: [String] { list("cancel", cancelWordsBuiltIn) }

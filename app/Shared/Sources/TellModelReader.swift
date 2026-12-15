@@ -185,7 +185,8 @@ enum TellModelReader {
         for p in out where !seen.contains(p) { seen.append(p) }
         return TellParser.Result(proposals: seen, safety: rules.safety ?? (seen.contains(.headKnock)
             ? "Hit your head? Stop training and tell an adult. A doctor clears you to play again." : nil),
-            unread: unread.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty })
+            unread: unread.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty },
+            questions: rules.questions, statements: rules.statements)
     }
 
     /// Today and the next three weeks written out, so the model never has to count days.
@@ -266,13 +267,16 @@ enum ModelReading {
 
     static func read(_ text: String, now: Date, calendar: Calendar) async -> TellParser.Result? {
         let rules = TellParser.parse(text, now: now, calendar: calendar)
+        // Questions change nothing (§16): the model only reads the statements; with none, the rules stand.
+        let said = rules.questions.isEmpty ? text : rules.statements.joined(separator: ". ")
+        guard !said.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
         let session = LanguageModelSession(instructions: instructions)
         let prompt = """
         Calendar:
         \(TellModelReader.calendarLines(now: now, calendar: calendar))
 
         The athlete wrote:
-        \(text)
+        \(said)
         """
         do {
             let response = try await session.respond(to: prompt, generating: TellReadingOutput.self)

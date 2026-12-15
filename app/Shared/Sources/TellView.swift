@@ -287,6 +287,38 @@ struct TellView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        if !parsed.questions.isEmpty && !reading {
+            // §16: a question changes nothing — Campus may have the answer.
+            let lessons = parsed.questions.flatMap { CampusCatalog.lessons(answering: $0) }
+                .reduce(into: [CampusLesson]()) { list, lesson in if !list.contains(where: { $0.id == lesson.id }) { list.append(lesson) } }
+                .prefix(3)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text("That's a question — nothing in your plan changes")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
+                if lessons.isEmpty {
+                    Text("Campus has no lesson on that yet. To change your plan, say what happens: \u{201C}I can't train today\u{201D}.")
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.quietText)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    ForEach(Array(lessons)) { lesson in
+                        Button {
+                            CampusLaunch.shared.pendingLessonID = lesson.id
+                            dismiss()
+                            Task { @MainActor in
+                                try? await Task.sleep(for: .milliseconds(600))
+                                AcademyNavigation.shared.showingLessons = true
+                            }
+                        } label: {
+                            ListRow(systemImage: "book", color: AppTheme.secondaryText, title: lesson.title,
+                                    detail: tr("Campus · \(lesson.minutes) min"))
+                        }
+                        .buttonStyle(.pressable)
+                    }
+                }
+            }
+        }
         if !parsed.unread.isEmpty && !reading {
             VStack(alignment: .leading, spacing: Space.xs) {
                 Text(parsed.proposals.isEmpty ? "Nothing the app can change from that yet" : "Not used")
