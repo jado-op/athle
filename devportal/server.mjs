@@ -14,6 +14,8 @@ const PASSWORD = process.env.DEVPORTAL_PASSWORD || '';
 const ENGINE = process.env.AOS_ENGINE_BIN || join(ROOT, 'bin/aos-engine');
 const DOCS = process.env.AOS_DOCS_DIR || join(ROOT, 'docs');
 const PUBLIC = join(ROOT, 'public');
+/** The Campus knowledge inspector's data (content only, written by content/scripts/campus-knowledge.mjs --json). */
+const KNOWLEDGE = process.env.AOS_KNOWLEDGE_FILE || join(ROOT, 'content/campus-knowledge.json');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon' };
 
@@ -86,6 +88,7 @@ const server = createServer(async (req, res) => {
       JSON.parse(body); // reject anything that isn't JSON before it reaches the engine
       return send(res, 200, await runEngine(['plan'], body));
     }
+    if (url.pathname === '/api/knowledge') return send(res, 200, await readFile(KNOWLEDGE, 'utf8'));
     if (url.pathname === '/api/docs') {
       const files = (await readdir(DOCS)).filter((f) => f.endsWith('.md')).sort();
       return send(res, 200, JSON.stringify(files));

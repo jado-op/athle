@@ -15,6 +15,7 @@
     <button data-tab="lab" class="on">Algorithmus-Baum</button>
     <button data-tab="overview">Ökosystem</button>
     <button data-tab="sports">Sportarten</button>
+    <button data-tab="knowledge">Wissen</button>
     <button data-tab="docs">Doku</button>
   </nav>
   <div class="build muted" id="build"></div>
@@ -65,6 +66,22 @@
       <label class="check"><input type="checkbox" id="sport-featured" checked> Nur die 29 Hauptsportarten</label>
     </div>
     <div id="sport-tree"></div>
+  </section>
+
+  <!-- Wissen (Campus-Wissensgraph, Phase 3.1B L) -->
+  <section id="knowledge" class="tab">
+    <h1>Wissen</h1>
+    <p class="lead">Was Campus lehrt: jedes Konzept mit Lektionen, Lernzielen, den Aufgaben, die sie prüfen, Kanten mit ihrer Begründung, Lernpfaden und Lücken. Nur Inhalt – keine Athletendaten, keine Punktzahl, nichts davon ist von außen geprüft.</p>
+    <div class="toolbar">
+      <input id="kn-q" type="search" placeholder="Suchen (Konzept, Lektion, Lernziel)" aria-label="Suchen">
+      <select id="kn-sub" aria-label="Bereich"></select>
+      <select id="kn-gap" aria-label="Lücke"></select>
+      <span class="muted" id="kn-count"></span>
+    </div>
+    <div class="split">
+      <div id="kn-list" class="list"></div>
+      <article id="kn-body" class="panel doc"></article>
+    </div>
   </section>
 
   <!-- Doku -->

@@ -526,9 +526,56 @@ async function openDoc(f) {
   $('#doc-body').innerHTML = window.marked ? window.marked.parse(text.replace(/</g, '&lt;')) : `<pre>${esc(text)}</pre>`;
 }
 
+// ------------------------------------------------------------------ Wissen (content only, no score)
+let KN = null;
+const GAP_DE = { held: 'Zurückgehalten (externe Prüfung)', 'no-lesson': 'Keine Lektion', 'legacy-only': 'Nur alte Kurzlektion',
+  'no-objective': 'Kein Lernziel', 'no-assessment': 'Nichts prüft es', 'unscored-only': 'Nur ungewertet geprüft',
+  'no-misconception': 'Kein Irrtum benannt', 'no-base': 'Keine Grundlage benannt', unshipped: 'Nicht im App-Graphen' };
+async function loadKnowledge() {
+  KN = await fetch('/api/knowledge').then((r) => { if (!r.ok) throw new Error('knowledge ' + r.status); return r.json(); });
+  const subs = [...new Set(KN.concepts.map((c) => c.subcategory))].sort();
+  $('#kn-sub').innerHTML = '<option value="">Alle Bereiche</option>' + subs.map((s) => `<option>${esc(s)}</option>`).join('');
+  $('#kn-gap').innerHTML = '<option value="">Alle</option><option value="none">Ohne Lücke</option>'
+    + Object.keys(KN.gaps).map((g) => `<option value="${esc(g)}">${esc(GAP_DE[g] || g)}</option>`).join('');
+  for (const id of ['#kn-q', '#kn-sub', '#kn-gap']) $(id).addEventListener('input', renderKnowledgeList);
+  $('#kn-list').onclick = (e) => { const b = e.target.closest('button'); if (b) openConcept(b.dataset.k); };
+  $('#kn-body').onclick = (e) => { const a = e.target.closest('[data-k]'); if (a) { e.preventDefault(); openConcept(a.dataset.k); } };
+  renderKnowledgeList();
+  openConcept(KN.concepts[0].key);
+}
+function renderKnowledgeList() {
+  const q = $('#kn-q').value.trim().toLowerCase(), sub = $('#kn-sub').value, gap = $('#kn-gap').value;
+  const hits = KN.concepts.filter((c) => (!sub || c.subcategory === sub)
+    && (!gap || (gap === 'none' ? !c.gaps.length : c.gaps.includes(gap)))
+    && (!q || JSON.stringify([c.key, c.title, c.lessons, c.objectives.map((o) => o.statement)]).toLowerCase().includes(q)));
+  $('#kn-count').textContent = `${hits.length} von ${KN.concepts.length} Konzepten`;
+  $('#kn-list').innerHTML = hits.map((c) => `<button data-k="${esc(c.key)}">${esc(c.title)}${c.held ? ' <span class="chip">zurückgehalten</span>' : ''}<br><span class="muted">${esc(c.subcategory)}</span></button>`).join('');
+}
+function openConcept(key) {
+  const c = KN.concepts.find((x) => x.key === key); if (!c) return;
+  document.querySelectorAll('#kn-list button').forEach((b) => b.classList.toggle('on', b.dataset.k === key));
+  const title = (k) => (KN.concepts.find((x) => x.key === k) || {}).title || k;
+  const link = (k) => `<a href="#" data-k="${esc(k)}">${esc(title(k))}</a>`;
+  const rows = (list, f) => list.length ? `<ul>${list.map(f).join('')}</ul>` : '<p class="muted">—</p>';
+  $('#kn-body').innerHTML = `<h2>${esc(c.title)}</h2>
+    <p class="muted"><code>${esc(c.key)}</code> · ${esc(c.subcategory)}${c.contexts.length ? ' · gilt in: ' + esc(c.contexts.join(', ')) : ''}</p>
+    ${c.held ? `<p><span class="chip">Zurückgehalten</span> ${esc(c.heldReason)}</p>` : ''}
+    <p>${esc(c.objective)}</p>
+    <h3>Lücken</h3>${c.gaps.length ? `<div class="chips">${c.gaps.map((g) => `<span class="chip" title="${esc(KN.gaps[g])}">${esc(GAP_DE[g] || g)}</span>`).join('')}</div>` : '<p class="muted">Keine</p>'}
+    <h3>Lektionen</h3>${rows(c.lessons, (l) => `<li><code>${esc(l.id)}</code> ${esc(l.title)}${l.held ? ' <span class="chip">zurückgehalten</span>' : ''}</li>`)}
+    ${c.oldLessons.length ? `<p class="muted">Alte Kurzlektionen: ${c.oldLessons.map((id) => `<code>${esc(id)}</code>`).join(', ')}</p>` : ''}
+    <h3>Lernziele und was sie prüft</h3><p class="muted">Geprüft durch: ${esc(c.assessment)}. Abruf wird nie gewertet; Transferfragen werden noch nicht ausgeliefert.</p>
+    ${rows(c.objectives, (o) => `<li>${esc(o.statement)}<br><span class="muted"><code>${esc(o.id)}</code></span>${o.assessments.length ? `<ul>${o.assessments.map((a) => `<li><code>${esc(a.item)}</code> · ${esc(a.method)} — <span class="muted">${esc(a.rationale)}</span></li>`).join('')}</ul>` : ''}</li>`)}
+    <h3>Kanten</h3>${rows(c.edges, (e) => `<li>${link(e.from)} <b>${esc(e.type)}</b> ${link(e.to)}${e.shipped ? ' <span class="chip added">in der App</span>' : ''}${e.waitsForReview ? ' <span class="chip">wartet auf Prüfung</span>' : ''}<br><span class="muted">${esc(e.reason)}</span></li>`)}
+    <h3>Irrtümer</h3>${rows(c.misconceptions, (m) => `<li>${esc(m.belief)}${m.held ? ' <span class="chip">zurückgehalten</span>' : ''}</li>`)}
+    <h3>Lernpfade</h3>${rows(c.pathways, (id) => { const p = KN.pathways.find((x) => x.id === id); return `<li>${esc(p.title)}${p.shipped ? ' <span class="chip added">in der App</span>' : ''}<br><span class="muted">${p.steps.map((s) => s === c.key ? `<b>${esc(title(s))}</b>` : esc(title(s))).join(' → ')}</span></li>`; })}`;
+}
+
 // ------------------------------------------------------------------ Start
 (async function start() {
   fetch('/api/info').then((r) => r.json()).then((i) => { $('#build').textContent = 'Stand ' + String(i.commit).slice(0, 7); }).catch(() => {});
+  loadKnowledge().catch((e) => { $('#kn-body').innerHTML = `<p class="err">Wissen nicht erreichbar: ${esc(e.message)}</p>`; });
+  if (location.hash.startsWith('#knowledge')) show('knowledge');
   try {
     META = await fetch('/api/meta').then((r) => { if (!r.ok) throw new Error('meta ' + r.status); return r.json(); });
   } catch (e) {
@@ -541,7 +588,7 @@ async function openDoc(f) {
   setForm(initial);
   renderEco();
   fillSportPick(); renderSport();
-  show(['lab', 'overview', 'sports', 'docs'].includes(tab) ? tab : 'lab');
+  show(['lab', 'overview', 'sports', 'knowledge', 'docs'].includes(tab) ? tab : 'lab');
   run();
   loadDocs().catch(() => {});
 })();

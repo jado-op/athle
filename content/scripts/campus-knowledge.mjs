@@ -11,6 +11,7 @@ import { LESSONS } from '../src/campus/all.js';
 import { CONCEPTS } from '../src/campus/curriculum.js';
 import { existingLessonIDs } from '../src/campus/index.js';
 import { classifyLegacy, eligibility } from '../src/campus/legacy.js';
+import { LEGACY_DECISIONS } from '../src/campus/legacy-decisions.js';
 import { MISCONCEPTIONS } from '../src/campus/misconceptions.js';
 import { heldReason } from '../src/campus/publication.js';
 import { OBJECTIVES } from '../src/campus/objectives-all.js';
@@ -92,6 +93,8 @@ const LEGACY_DECISION = {
   'held-concept': 'Teaches a held concept; not shown in the app until the outside review.',
   unmapped: 'No concept in the specification fits; stays readable, kept out of the graph. Decide: map, write a concept, or retire.',
   'needs-review': 'Topic needs an outside review; not shown until then.',
+  retire: 'Fully carried by another lesson (Phase 3.1B decision); hidden, its id maps to that lesson, the original text is archived in docs/CAMPUS-LEGACY-ARCHIVE.md.',
+  hold: 'Its unique lines touch a held domain (illness, weight, tournament fuel); hidden until an outside review, archived word for word.',
 };
 
 export function knowledgeMarkdown() {
@@ -198,6 +201,13 @@ ${table(['Concept', 'Authored', 'Old', 'Objectives', 'Checked by', 'Edges', 'Mis
 ${table(['Class', 'Decision', 'Lessons'], Object.entries(LEGACY_DECISION).map(([k, d]) => [
     `\`${k}\``, d, legacyRows.filter((l) => l.class === k).map((l) => `\`${l.id}\``).join(', ') || '—']))}
 
+Phase 3.1B decisions for the duplicates and unmapped lessons (\`legacy-decisions.js\`; originals archived word for word in
+\`docs/CAMPUS-LEGACY-ARCHIVE.md\`). A merge or migrate stays readable until its unique lines are carried into the target;
+nothing unique is dropped. "Owner" marks a call left to the owner.
+
+${table(['Old lesson', 'Decision', 'Target', 'Unique lines to carry', 'Owner'], Object.entries(LEGACY_DECISIONS).map(([id, d]) => [
+    `\`${id}\``, d.decision, d.target ? `\`${d.target}\`` : '—', String((d.unique ?? []).length), d.needsOwner ? 'yes' : '—']))}
+
 Duplicates and the concept they share:
 
 ${table(['Old lesson', 'Topic', 'Concept already covered'], legacyRows.filter((l) => l.class === 'duplicate').map((l) => [
@@ -205,7 +215,40 @@ ${table(['Old lesson', 'Topic', 'Concept already covered'], legacyRows.filter((l
 `;
 }
 
+/**
+ * The developer portal's knowledge inspector (Phase 3.1B L): every concept with its lessons, objectives and the items
+ * that check them, its edges with their authored reasons, pathways, misconceptions and gaps. Content only — no athlete
+ * data, no score of any kind.
+ */
+export function knowledgeInspector() {
+  const { rows, legacyRows, shipped } = knowledgeReport();
+  const lessonsByConcept = new Map();
+  for (const l of LESSONS) for (const c of l.concepts ?? []) {
+    const list = lessonsByConcept.get(c) ?? []; list.push({ id: l.id, title: l.title, held: l.status === 'held_domain_review' }); lessonsByConcept.set(c, list);
+  }
+  const shippedKeys = new Set(shipped.edges.map((e) => `${e.from}|${e.to}|${e.type}`));
+  return {
+    note: 'Content only: what is authored and connected. Nothing here measures what any athlete learned, and nothing is expert reviewed.',
+    gaps: GAPS,
+    concepts: rows.map((r) => ({
+      key: r.key, title: r.c.title, subcategory: r.c.subcategory, objective: r.c.objective, held: r.gaps.includes('held'),
+      heldReason: r.gaps.includes('held') ? heldReason(r.key) : null, gaps: r.gaps, assessment: r.assessment, contexts: r.contexts,
+      lessons: lessonsByConcept.get(r.key) ?? [], oldLessons: (r.c.lessons ?? []),
+      objectives: OBJECTIVES.filter((o) => o.concept === r.key).map((o) => ({ id: o.id, statement: o.statement, assessments: o.assessments })),
+      misconceptions: MISCONCEPTIONS.filter((m) => m.concepts.includes(r.key)).map((m) => ({ id: m.id, belief: m.belief, held: !!m.held })),
+      edges: EDGES.filter((e) => e.from === r.key || e.to === r.key).map((e) => ({ from: e.from, to: e.to, type: e.type, reason: e.reason,
+        waitsForReview: !!e.waitsForReview, shipped: shippedKeys.has(`${e.from}|${e.to}|${e.type}`) })),
+      pathways: PATHWAYS.filter((p) => p.steps.includes(r.key)).map((p) => p.id),
+    })),
+    pathways: PATHWAYS.map((p) => ({ id: p.id, title: p.title, summary: p.summary, steps: p.steps,
+      shipped: shipped.pathways.some((s) => s.id === p.id) })),
+    legacy: legacyRows.map((l) => ({ id: l.id, class: l.class, by: l.by ?? null, decision: l.decision?.decision ?? null, needsOwner: !!l.decision?.needsOwner })),
+  };
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const at = process.argv.indexOf('--json');
+  if (at > 0) { fs.writeFileSync(process.argv[at + 1], JSON.stringify(knowledgeInspector())); process.exit(0); }
   fs.writeFileSync(KNOWLEDGE_DOC, knowledgeMarkdown());
   console.log(`wrote ${path.relative(ROOT, KNOWLEDGE_DOC)}`);
 }

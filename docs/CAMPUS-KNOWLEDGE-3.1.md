@@ -312,6 +312,48 @@ Relationships kept on purpose although one end is held (authored, never shipped,
 | `held-concept` | Teaches a held concept; not shown in the app until the outside review. | `am-joints`, `body-basics`, `fuel-basics`, `hydration`, `nu-carbs`, `nu-energy-availability`, `nu-fats`, `nu-food-worries`, `nu-game-day`, `nu-growth`, `nu-hydration-check`, `nu-iron`, `nu-pre-practice`, `nu-protein`, `pain`, `rc-caffeine-sleep`, `recovery-eating`, `su-caffeine`, `su-checklist`, `su-creatine`, `su-evidence`, `su-marketing`, `su-preworkout`, `su-protein`, `su-risks`, `su-vitamins`, `su-what`, `sub-alcohol`, `sub-cannabis`, `sub-nicotine`, `sub-saying-no` |
 | `unmapped` | No concept in the specification fits; stays readable, kept out of the graph. Decide: map, write a concept, or retire. | `am-locomotion`, `dg-recovery-time`, `force`, `ps-emotions`, `rc-sleep-bank`, `sc-adjusting`, `sc-own-session`, `sc-reading-body`, `sc-season-plan`, `sleep-power`, `specialise`, `sr-routine`, `tr-how-fitness-fades`, `tr-more-than-one-sport`, `ts-fatigue`, `ts-frequency`, `ts-off-season`, `warm-up` |
 | `needs-review` | Topic needs an outside review; not shown until then. | `nu-electrolytes`, `nu-timing`, `su-food-first`, `su-sports-drinks`, `sub-alcohol-recovery` |
+| `retire` | Fully carried by another lesson (Phase 3.1B decision); hidden, its id maps to that lesson, the original text is archived in docs/CAMPUS-LEGACY-ARCHIVE.md. | `mistakes`, `overtraining`, `pressure`, `qualities`, `technique-load` |
+| `hold` | Its unique lines touch a held domain (illness, weight, tournament fuel); hidden until an outside review, archived word for word. | `rc-sick-return`, `sr-after-games`, `ts-relative-strength` |
+
+Phase 3.1B decisions for the duplicates and unmapped lessons (`legacy-decisions.js`; originals archived word for word in
+`docs/CAMPUS-LEGACY-ARCHIVE.md`). A merge or migrate stays readable until its unique lines are carried into the target;
+nothing unique is dropped. "Owner" marks a call left to the owner.
+
+| Old lesson | Decision | Target | Unique lines to carry | Owner |
+| --- | --- | --- | --- | --- |
+| `am-coordination` | merge | `am-single-leg` | 2 | — |
+| `am-locomotion` | merge | `ts-acceleration` | 3 | — |
+| `check-ins` | merge | `tr-practice-counts` | 2 | — |
+| `dg-intentional` | merge | `dg-attention` | 3 | — |
+| `dg-recovery-time` | merge | `sr-downshift` | 2 | — |
+| `force` | merge | `am-trunk` | 2 | — |
+| `mistakes` | retire | `ps-reset` | 0 | — |
+| `overtraining` | retire | `ps-burnout` | 0 | — |
+| `pressure` | retire | `confidence` | 0 | — |
+| `ps-emotions` | merge | `ps-acceptance` | 2 | — |
+| `ps-mental-health` | merge | `ps-burnout` | 4 | — |
+| `ps-motivation` | merge | `ps-keep-it-fun` | 1 | — |
+| `ps-nerves-excitement` | merge | `confidence` | 4 | — |
+| `qualities` | retire | `ts-specificity` | 0 | — |
+| `rc-sick-return` | hold | — | 4 | — |
+| `rc-sleep-bank` | merge | `sr-how-much` | 2 | — |
+| `sc-adjusting` | merge | `sc-low-energy` | 3 | — |
+| `sc-own-session` | migrate | — | 3 | yes |
+| `sc-reading-body` | merge | `ts-soreness` | 3 | yes |
+| `sc-season-plan` | migrate | — | 3 | yes |
+| `sleep-power` | merge | `sr-how-much` | 3 | yes |
+| `specialise` | merge | `balance` | 1 | — |
+| `sr-after-games` | hold | — | 4 | yes |
+| `sr-routine` | merge | `sr-consistency` | 3 | yes |
+| `technique-load` | retire | `feedback` | 0 | — |
+| `tr-how-fitness-fades` | merge | `adaptation` | 3 | — |
+| `tr-more-than-one-sport` | merge | `years` | 4 | — |
+| `ts-fatigue` | merge | `rest-days` | 2 | — |
+| `ts-frequency` | merge | `adaptation` | 2 | — |
+| `ts-off-season` | migrate | — | 4 | yes |
+| `ts-relative-strength` | hold | — | 3 | yes |
+| `warm-up` | migrate | — | 4 | yes |
+| `what-matters` | merge | `ts-testing-noise` | 2 | — |
 
 Duplicates and the concept they share:
 

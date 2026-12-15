@@ -7,7 +7,7 @@ WORKDIR /src/content
 COPY content/ ./
 # The Campus check needs the lesson ids written in the app's Swift (CampusLibrary and friends).
 COPY app/Shared/Sources /src/app/Shared/Sources
-RUN node scripts/build.mjs
+RUN node scripts/build.mjs && node scripts/campus-knowledge.mjs --json dist/campus-knowledge.json
 
 FROM swift:6.0-jammy AS engine
 WORKDIR /src
