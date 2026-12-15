@@ -33,7 +33,8 @@ record wasn't made by the workflow.
 | 275 | workflow run 275 | 29d72fa | 1 | no |
 | 276–279 | local uploads, 14 Dec 2026 23:03–02:06 UTC; App Store Connect recorded no commit | unknown | unknown | **no**: uploaded before the first Phase 3.0 commit (05:21 UTC, 15 Dec) |
 | 277 (run) | workflow run 277 on b662846: built, refused by Apple (409, 279 already there) | — | — | never uploaded |
-| next | first run with this rule: expected 280 | see the record on the build | 3 | yes |
+| — | workflow run on 3c8aa4a, 15 Dec 06:45 UTC (old rule): refused by Apple (409, 279 already there) | — | — | never uploaded |
+| next | first run with this rule (rule landed 15 Dec 15:38 UTC; no run since, checked 17:40 UTC): expected 280 | see the record on the build | 4 | yes |
 
 Builds 276–279 have been in TestFlight since 14 December (279 is in the external group, "ATHLE BETA"). Build 275 was the last
 one the workflow made. So "TestFlight shows 275" and "App Store Connect has 279" were both true, from two sources.
@@ -44,3 +45,11 @@ one the workflow made. So "TestFlight shows 275" and "App Store Connect has 279"
 requires a feature carries that build as its manifest's `minimumAppBuild`, and the app also refuses any required feature
 it doesn't know (`CampusPackUpdater.accepts`), so the build number is never the only guard. After the first upload under
 this rule, check its real number here and correct `FEATURE_FIRST_BUILD` if it isn't 280.
+
+## Backend deploys
+
+Verified from the server only (cloud sessions can't reach it). Fill from the deploy record in `docs/BACKEND-DEPLOY.md`.
+
+| Date | Revision | Campus release | Animations release | Notes |
+|---|---|---|---|---|
+| — | none recorded since Phase 3.0 | live: unknown (pending) | live: unknown (pending) | the plaintext refusal and the signed pack are **not live** until this table has a row |
