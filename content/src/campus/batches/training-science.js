@@ -800,7 +800,7 @@ const lessons = [
     ],
   },
   {
-    id: 'ts-sets-reps', revision: 2, replaces: 'ts-sets-reps', title: 'Stopping before failure is a choice', subcategory: 'training-science', minutes: 7,
+    id: 'ts-sets-reps', revision: 3, replaces: 'ts-sets-reps', title: 'Stopping before failure is a choice', subcategory: 'training-science', minutes: 7,
     stage: 'understand', age: all, concepts: ['training-science.effort-and-reps-in-reserve'],
     tags: ['strength', 'effort', 'sets-and-reps'], related: ['ts-more-less', 'ts-soreness', 'ts-fatigue'],
     changeSummary: 'Rewritten around reps in reserve: why the plan never trains to failure, how accurate effort guesses are, and what the research on failure training does and doesn’t show. Fixed rep ranges and the promise of faster gains were removed.',
@@ -821,7 +821,7 @@ const lessons = [
         node('a', 'Your plan says 3 sets of 8 with two reps left. After the first set, rep 8 felt like you had five more. What do you do?', [
           ['Add a small amount of weight for the next set and aim for the same effort.', 'best', 'The target is the effort, not the number on the bar. A small step keeps the set honest without a big jump.'],
           ['Keep going to 15 reps to use the extra energy.', 'more_info', 'More reps changes what the set trains and how much it tires you. Changing the weight keeps the job the same.'],
-          ['Go to failure on the last set to make sure it counted.', 'unsafe', 'Failure isn’t needed for progress and your plan never asks for it; grinding adds fatigue and lets technique slip.'],
+          ['Go to failure on the last set to make sure it counted.', 'more_info', 'Failure isn’t needed for progress and your plan never asks for it; grinding adds fatigue and lets technique slip.'],
         ], 'b'),
         node('b', 'A week later the same weight feels heavy after a bad night: on rep 6 you think you have one left. What now?', [
           ['Stop at the effort target, or lighten the weight for the remaining sets.', 'best', 'That is what reps in reserve is for: the effort stays the same, the load follows the day.'],

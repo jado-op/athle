@@ -310,7 +310,7 @@ export const SUB_ALCOHOL = {
       node('c', 'A friend has passed out and you can’t wake her. Her breathing looks slow. Someone says to let her sleep it off. What now?', [
         ['Call emergency services now, stay with her, and roll her onto her side.', 'best', 'Someone who can’t be woken is an emergency; blood alcohol can still be rising.'],
         ['Let her sleep and check in the morning.', 'unsafe', 'Unconscious is not asleep. Waiting can cost the time that matters.'],
-        ['Give her coffee and a cold shower.', 'unsafe', 'Neither reverses an overdose, and both can make things worse.'],
+        ['Give her coffee and a cold shower.', 'unsafe', 'Neither lowers the alcohol already in her body, and a cold shower can chill someone who can’t protect herself. She needs emergency help.'],
       ]),
     ]),
     safety('If someone can’t be woken, is breathing slowly or strangely, has a seizure or is vomiting while barely conscious, call your local emergency number now and stay with them. Getting help matters more than anyone getting into trouble.', 'emergency'),
@@ -395,7 +395,7 @@ export const SUB_VAPES_POUCHES = {
 };
 
 export const SUB_CANNABIS = {
-  id: 'sub-cannabis', revision: 2, replaces: 'sub-cannabis', publish: 'held_domain_review', reviewState: 'source_checked',
+  id: 'sub-cannabis', revision: 3, replaces: 'sub-cannabis', publish: 'held_domain_review', reviewState: 'source_checked',
   title: 'Cannabis and coordination', subcategory: 'substances', minutes: 7, stage: 'understand', age: all,
   concepts: ['substances.cannabis-and-coordination'], safetyTags: ['substances'],
   tags: ['substances', 'cannabis', 'coordination', 'safety'], related: ['sub-saying-no', 'sub-after-a-lapse', 'su-risks'],
@@ -415,8 +415,8 @@ export const SUB_CANNABIS = {
     example('A made-up evening', 'Jay, 18, is at a friend’s place on a Friday night when someone passes a joint around. Jay has an early lifting session and a game on Sunday. He passes it on without a speech: “Not this weekend.” Later, the friend who offered says he’ll drive everyone to get food. Jay knows the effects last hours and the friend still looks slow, so he suggests ordering in. When the friend insists, Jay calls his sister for a lift.'),
     scenario([
       node('a', 'A teammate used cannabis a couple of hours ago and wants to join a training session with heavy lifts and sprints. He says he feels great. What fits?', [
-        ['Suggest he sits this one out or does nothing risky; feeling great doesn’t mean his coordination and reactions are normal.', 'best', 'Impairment lasts hours and people often feel more capable than they are; heavy bars and sprints leave no room for slow reactions.'],
-        ['Let him lift; it’s his body.', 'more_info', 'Others spot him and play alongside him, so it isn’t only his risk.'],
+        ['Suggest he sits this one out or does nothing risky, and tell the coach quietly if he still wants to lift; feeling great doesn’t mean his coordination and reactions are normal.', 'best', 'Impairment lasts hours and people often feel more capable than they are; heavy bars and sprints leave no room for slow reactions. Telling the coach quietly is about safety, not about getting him in trouble.'],
+        ['Let him lift; it’s his body.', 'unsafe', 'Heavy bars and sprints with slower reactions can hurt him, and others spot him and play alongside him, so it isn’t only his risk.'],
         ['Tell the whole team what he did.', 'more_info', 'The safety point is not training impaired. Shaming him publicly doesn’t make anyone safer.'],
       ], 'b'),
       node('b', 'Later, he offers to drive you home. He used cannabis earlier and says he’s fine now. What do you do?', [

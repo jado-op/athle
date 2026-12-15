@@ -25,7 +25,7 @@ export const L008 = {
       ['reds-low-energy'], { cls: 'guidance' }),
     scenario([
       node('a', 'Before a long event day, nobody has checked whether food will be available. What’s the most useful next step?', [
-        ['Start a calorie target.', 'unsafe', 'Counting doesn’t solve the real problem: whether there will be food.'],
+        ['Start a calorie target.', 'unsafe', 'A number doesn’t answer the real question, whether there will be food, and a target to hit can turn eating into a test and leave you short on a long day.'],
         ['Buy a promoted powder.', 'more_info', 'It doesn’t answer the question, and it isn’t needed.'],
         ['Ask about food there, and bring familiar options that suit you, with help if needed.', 'best', 'It solves the practical problem. It isn’t a universal menu: allergies or a medical condition may need individual advice.'],
       ]),
@@ -83,7 +83,7 @@ export const L010 = {
     visual('two-paths'),
     scenario([
       node('a', 'Your friend is embarrassed and asks you not to call anyone, but they seem severely unwell.', [
-        ['Keep the secret and let them sleep.', 'unsafe', 'Being unconscious isn’t safe sleep. Their safety right now matters more than keeping it secret.'],
+        ['Keep the secret and let them sleep.', 'unsafe', 'Someone severely unwell can get worse while asleep, and nobody would notice. Their safety right now matters more than keeping it secret.'],
         ['Get emergency help and stay with them.', 'best', 'The immediate safety need comes first. A calm conversation can come later.'],
       ], 'b'),
       node('b', 'A week later, it isn’t an emergency. How can you help?', [

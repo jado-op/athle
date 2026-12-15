@@ -575,7 +575,7 @@ const lowEnergy = {
       ], 'b'),
       node('b', 'Now imagine you also have a sore throat and feel hot.', [
         ['Same plan: warm up and see.', 'unsafe', 'Illness isn’t a motivation dip. Training through it isn’t the small-action idea.'],
-        ['Rest, and tell the app you’re ill.', 'best', 'Here rest is the useful action, and the plan adjusts to what you told it.'],
+        ['Rest, tell a parent or your coach, and tell the app you’re ill.', 'best', 'Here rest is the useful action, and the plan adjusts to what you told it.'],
       ]),
     ], { personalRoute: 'checkin' }),
     retrieve('What’s the smallest useful action for your next training day?', 'Something you can do even on a flat day, like packing your bag or doing the warm-up and then deciding. If you’re ill or hurt, the useful action is rest and telling the app.', 'Motivation has to come before action.'),

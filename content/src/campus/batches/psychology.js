@@ -550,7 +550,7 @@ const breathing = {
     safety('Stop any breathing exercise that makes you dizzy, tingly or short of breath, and breathe normally. If breathing stays hard, or there is chest pain or fainting, get help right away: tell a coach or adult, or call your local emergency number.', 'emergency'),
     scenario([
       node('a', 'Your teammate posts a video: hold your breath as long as you can before a race to “switch on”. What do you do?', [
-        ['Try it in the warm-up on race day.', 'unsafe', 'Breath holds can make people dizzy or faint, and race day is the worst time to test something new.'],
+        ['Try it in the warm-up on race day.', 'unsafe', 'Breath holds can make people dizzy or faint, and in or near water that can be dangerous. Race day is also the worst time to test something new.'],
         ['Stick with an easy, comfortable breath out, practised in training.', 'best', 'Comfortable breathing gives the same signal without the risk, and practising it first means you know how it feels.'],
         ['Skip breathing techniques and use a cue word or a look at a spot instead.', 'reasonable', 'Completely fine. Breathing is one option, not a requirement.'],
       ]),
@@ -605,7 +605,7 @@ const pressureFromOthers = {
       node('a', 'Your coach says you must play this weekend even though your ankle hurts when you run. What do you do?', [
         ['Play and say nothing, so you don’t let anyone down.', 'unsafe', 'Pain is a reason to stop and get checked, whatever anyone hopes. Hiding it can make it worse.'],
         ['Tell the coach it hurts when you run and ask to get it checked first. Bring in a parent or athletic trainer if needed.', 'best', 'It states the fact and the need. Getting it checked is the safe step, and another adult can back you up.'],
-        ['Skip practice without saying why.', 'more_info', 'Avoiding the conversation leaves the pain unchecked and the coach guessing.'],
+        ['Skip practice without saying why.', 'more_info', 'Not loading a sore ankle isn’t wrong, but avoiding the conversation leaves the pain unchecked and the coach guessing.'],
       ], 'b'),
       node('b', 'A friend says their parent shouts at them after every loss and they’re scared to go home after games. What fits best?', [
         ['Tell them every parent does that.', 'more_info', 'It brushes past their fear. Being scared to go home is worth taking seriously.'],

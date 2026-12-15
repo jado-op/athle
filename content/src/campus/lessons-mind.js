@@ -49,7 +49,7 @@ export const L002 = {
     visual('plan-check'),
     scenario([
       node('a', 'Maya can hide her fatigue and finish the old session, tell the app what changed so the plan can adapt, or cancel the whole week in frustration. Which fits best?', [
-        ['Hide it and finish the old session.', 'unsafe', 'The plan was made before practice changed. Finishing it anyway ignores what actually happened.'],
+        ['Hide it and finish the old session.', 'unsafe', 'The plan was made before practice changed. Hiding the fatigue and finishing anyway ignores what actually happened, and very tired is when technique tends to slip.'],
         ['Tell the app what changed, in the check-in or Tell ATHLE, and read why the plan changes.', 'best', 'The plan can only respond to what it knows. Telling it keeps the purpose and fits today.'],
         ['Cancel the whole week.', 'unsafe', 'One changed day doesn’t make the week worthless.'],
       ]),

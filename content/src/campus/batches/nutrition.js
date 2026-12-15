@@ -327,7 +327,7 @@ const visuals = [
 ];
 
 export const NU_HEAT_HELP = {
-  id: 'nu-heat-help', revision: 1, publish: 'held_domain_review', reviewState: 'source_checked',
+  id: 'nu-heat-help', revision: 2, publish: 'held_domain_review', reviewState: 'source_checked',
   title: 'Unwell in the heat: help first, questions later', subcategory: 'nutrition', minutes: 5, stage: 'apply', age: all,
   concepts: ['nutrition.heat-and-help'], safetyTags: ['nutrition', 'emergency'],
   tags: ['heat', 'hydration', 'emergency'], related: ['hydration', 'nu-electrolytes', 'nu-hydration-check'],
@@ -344,13 +344,13 @@ export const NU_HEAT_HELP = {
     scenario([
       node('a', 'At a summer tournament, a teammate sits down, seems confused and doesn’t answer your question properly. What first?', [
         ['Get the coach or athletic trainer and call for emergency help; stay with them.', 'best', 'Confusion in the heat is a warning sign of a medical emergency. Getting trained help fast is the job.'],
-        ['Ask how much water they drank today.', 'unsafe', 'That turns an emergency into a quiz. Their drinking can be discussed much later.'],
+        ['Ask how much water they drank today.', 'unsafe', 'That turns an emergency into a quiz, and a drink won’t fix confusion in the heat; trained help will. Their drinking can be discussed much later.'],
         ['Let them rest alone in the changing room.', 'unsafe', 'Someone who is confused shouldn’t be left alone, and rest alone doesn’t bring help.'],
       ], 'b'),
       node('b', 'Another day, you feel dizzy and very hot, but you’re thinking clearly. What helps?', [
         ['Stop, get into shade, drink, and tell your coach or an adult how you feel.', 'best', 'You stop the heat building and make sure someone knows, in case it gets worse.'],
         ['Push through to finish the drill.', 'unsafe', 'Pushing on while overheating can make it worse fast.'],
-        ['Stop and sit down somewhere quiet without telling anyone.', 'more_info', 'Stopping is right, but someone needs to know so they can check on you.'],
+        ['Stop and sit down somewhere quiet without telling anyone.', 'unsafe', 'Stopping is right. Alone and out of sight, though, nobody can help if you get worse, and overheating can make that hard to notice yourself. Tell someone first.'],
       ]),
     ]),
     retrieve('Who should be told if an athlete becomes confused or collapses in the heat?', 'The athletic trainer or coach straight away, and the emergency services. Someone stays with them. Questions about drinking come later, if at all.', 'It’s just dehydration, so a drink will fix it.'),
@@ -414,7 +414,7 @@ export const NU_FOOD_ACCESS = {
       ], 'b'),
       node('b', 'You often don’t have enough to eat on training days because of money. Who could help?', [
         ['Tell a coach, school counsellor or another trusted adult; many schools and clubs have quiet ways to help.', 'best', 'Asking is practical. It isn’t your fault, and adults can often solve it more easily than you think.'],
-        ['Train less so you need less food.', 'more_info', 'It might be a short-term fix, but the real problem stays, and you deserve support.'],
+        ['Train less so you need less food.', 'more_info', 'Understandable, but it doesn’t solve the money problem, and you deserve support with it.'],
       ]),
     ]),
     safety('If you or your family often don’t have enough food, a trusted adult, your school or a local support service can help. You don’t have to explain everything at once.', 'support'),
@@ -547,7 +547,7 @@ export const NU_FATS = {
       ], 'b'),
       node('b', 'You have a nut allergy and worry you are missing out on good fats. What helps?', [
         ['Other foods bring fat too, like fish, eggs, dairy and plant oils that are safe for me; my doctor or a dietitian can help plan around the allergy.', 'best', 'Variety without the allergen, planned with someone qualified.'],
-        ['Try a little nut butter to see whether the allergy is still there.', 'unsafe', 'Never test an allergy yourself. That is for your doctor.'],
+        ['Try a little nut butter to see whether the allergy is still there.', 'unsafe', 'Testing an allergy yourself can bring on a serious reaction. Whether it has changed is a question for your doctor.'],
         ['Stop thinking about fat and eat a varied range of foods that are safe for you.', 'reasonable', 'Often enough. A doctor or dietitian can confirm if you want to be sure.'],
       ]),
     ]),

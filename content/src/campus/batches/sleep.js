@@ -471,7 +471,7 @@ const sleepSchedule = {
       ], 'b'),
       node('b', 'Next week is full of exams. What fits?', [
         ['Tell ATHLE it’s a busy week and let the gym sessions shrink.', 'best', 'Less training in a heavy school week is a sensible trade, not lost ground.'],
-        ['Keep every session exactly as planned to prove you’re committed.', 'reasonable', 'If you feel good it can work, but the week’s total load is higher than the plan knows. Watch your check-ins.'],
+        ['Keep every session exactly as planned, since you feel fine.', 'reasonable', 'If you feel good it can work, but the week’s total load is higher than the plan knows. Watch your check-ins.'],
       ]),
     ], { personalRoute: 'checkin' }),
     safety('If stress, worry or low mood keeps you awake most nights or makes school and training hard, talk to a parent, a school counsellor or a doctor. That is real support, not more effort.', 'support'),

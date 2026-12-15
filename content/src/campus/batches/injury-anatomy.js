@@ -410,7 +410,7 @@ const PATTERNS = {
 };
 
 const PAIN = {
-  id: 'pain', revision: 2, replaces: 'pain', title: 'When pain means stop', subcategory: 'injury-anatomy', minutes: 7,
+  id: 'pain', revision: 3, replaces: 'pain', title: 'When pain means stop', subcategory: 'injury-anatomy', minutes: 7,
   stage: 'apply', age: all, concepts: ['injury-anatomy.pain-is-a-separate-signal', 'injury-anatomy.bones-joints-and-tendons'],
   tags: ['pain', 'safety', 'concussion'], related: ['body-basics', 'am-joints', 'technique-load'],
   safetyTags: ['pain', 'emergency'], publish: 'held_domain_review',
@@ -430,7 +430,7 @@ const PAIN = {
       node('a', 'A teammate takes an elbow to the head, sits for a moment, then says, “I’m fine, put me back in.” What’s the best move?', [
         ['Let them decide: they know how they feel.', 'unsafe', 'Concussion can affect judgement, and symptoms can appear later. Suspicion is enough to stop.'],
         ['Tell the coach or athletic trainer now so they’re taken out and checked; no return that day.', 'best', 'That follows the concussion guidance, and the call isn’t left to the injured player.'],
-        ['Wait a few minutes and see if they look normal.', 'more_info', 'Looking normal doesn’t rule a concussion out; the guidance is to remove and check.'],
+        ['Wait a few minutes and see if they look normal.', 'unsafe', 'Looking normal doesn’t rule a concussion out, and symptoms can show up later. Waiting often ends with them back on the field; the guidance is to remove them and get them checked.'],
       ], 'b'),
       node('b', 'Your own knee has had a sharp pain for two practices. A big game is on Saturday. What now?', [
         ['Push through: it’s only one more game.', 'unsafe', 'Training through sharp pain can turn a short problem into a long one. Pain goes to stop and get checked.'],
@@ -503,7 +503,7 @@ const SQUAT = {
       ], 'b'),
       node('b', 'Your coach says your heels lift as you go down. What could change the appearance without guessing about your body?', [
         ['Try a goblet squat, or small plates under the heels, and see if the movement steadies.', 'best', 'Equipment changes are easy to test with a coach watching.'],
-        ['Decide your ankles are injured.', 'more_info', 'Stiff ankles are common and aren’t an injury. If something hurts, that goes to stop and get checked.'],
+        ['Decide your ankles are injured.', 'more_info', 'Heels lifting is a movement to test with your coach, not a sign of injury. If something hurts, that goes to stop and get checked.'],
       ]),
     ]),
     safety('Pain in a knee, hip or the lower back while squatting means stop and get checked, not a cue to push through.', 'checkin'),
@@ -600,7 +600,7 @@ const GROWTH = {
         ['Decide you’re not suited to the sport anymore.', 'more_info', 'A wobble while growing is common and usually passes. It says nothing about your future.'],
       ], 'b'),
       node('b', 'Now the bump just below your kneecap hurts after every practice. What changes?', [
-        ['Push through: it’s just growing pains.', 'unsafe', 'Pain where a tendon attaches to growing bone goes to stop and get checked, not training through.'],
+        ['Push through: it’s just growing pains.', 'unsafe', '“Growing pains” is a guess, not a check. Pain that comes back after every practice goes to stop and get checked, not training through.'],
         ['Tell the check-in and your coach, and get it checked.', 'best', 'Pain is a separate signal with its own route.'],
       ]),
     ], { personalRoute: 'checkin' }),

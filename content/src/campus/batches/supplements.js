@@ -735,7 +735,7 @@ export const SU_BUFFERS = {
 };
 
 export const SU_NITRATE = {
-  id: 'su-nitrate', revision: 1, publish: 'held_domain_review', reviewState: 'source_checked',
+  id: 'su-nitrate', revision: 2, publish: 'held_domain_review', reviewState: 'source_checked',
   title: 'Beetroot juice and the question of who', subcategory: 'supplements', minutes: 6, stage: 'compare', age: all,
   concepts: ['supplements.nitrate-and-beetroot'], safetyTags: ['supplements'],
   tags: ['supplements', 'evidence', 'endurance'], related: ['su-evidence', 'su-food-first', 'su-checklist'],
@@ -753,7 +753,7 @@ export const SU_NITRATE = {
       node('a', 'A friend says a beetroot shot will improve your basketball game because a study showed better endurance. What’s the best question to ask?', [
         ['“Who was in the study, and what exactly did they measure?”', 'best', 'That’s the question that decides whether the result applies to you at all.'],
         ['“Is it natural?”', 'more_info', 'Natural doesn’t answer whether it works for this task, or whether a concentrated product is the same as food.'],
-        ['“How much should I drink?”', 'unsafe', 'That skips straight to a dose before you know whether it applies, and amounts are for qualified advice.'],
+        ['“How much should I drink?”', 'more_info', 'That skips straight to a dose before you know whether it applies, and amounts are for qualified advice.'],
       ]),
     ]),
     rule('What ATHLE does', 'Campus explains research. It never suggests a supplement, an amount or a timing, and nothing in your plan depends on taking one.'),
