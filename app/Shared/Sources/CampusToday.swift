@@ -51,12 +51,18 @@ public enum LessonPicker {
 
     public static func forToday(_ context: Context) -> (id: String, reason: String)? {
         /// The first of these not learned yet (or the first, to replay).
-        func pick(_ ids: [String], _ reason: String) -> (id: String, reason: String) {
-            (ids.first { !context.learned.contains($0) } ?? ids[0], reason)
+        /// The first shown lesson of these not learned yet (or the first shown, to replay); nil when none is shown
+        /// (Project 3 §6: a lesson held for review is never recommended).
+        func pick(_ ids: [String], _ reason: String) -> (id: String, reason: String)? {
+            let shown = ids.filter { lesson($0) != nil }
+            guard let first = shown.first else { return nil }
+            return (shown.first { !context.learned.contains($0) } ?? first, reason)
         }
-        func fresh(_ ids: [String]) -> Bool { ids.contains { !context.learned.contains($0) } }
+        func fresh(_ ids: [String]) -> Bool { ids.contains { !context.learned.contains($0) && lesson($0) != nil } }
 
-        if context.pain { return pick(["pain"], "You reported pain: when to stop, and when to get checked.") }
+        // Pain is answered by the safety path (stop, get checked, the check-in's pain card), never by a lesson
+        // (Project 3 §8): no reading is recommended that day.
+        if context.pain { return nil }
         // Today's plan left something out because practice already gave it: the lesson that explains why (only until learned).
         if !Set(context.planReasons).isDisjoint(with: planChangedByPractice), fresh(["tr-practice-counts"]) {
             return pick(["tr-practice-counts"], "Why today's plan changed: practice already counts.")

@@ -69,6 +69,13 @@ struct CampusReader: View {
                 .foregroundStyle(AppTheme.ink)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.trailing, 52)
+            if lesson.shownInEnglish {
+                // §14: the whole lesson in English rather than half translated.
+                Text("Shown in English: this lesson isn't fully translated yet.")
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .padding(.top, Space.xxs)
+            }
             if learnedBefore, lesson.merged, let change = lesson.changeSummary {
                 Text(tr("Updated: \(change)"))
                     .font(.footnote)
@@ -389,9 +396,9 @@ private struct CRScenarioView: View {
                             .foregroundStyle(AppTheme.ink)
                             .multilineTextAlignment(.leading)
                         if reveal {
-                            Text("\(Self.word(choice.verdict)). \(choice.why)")
+                            Text("\(tr(choice.semantics.label)). \(choice.why)")
                                 .font(.footnote)
-                                .foregroundStyle(choice.verdict == .unsafe ? AppTheme.danger : AppTheme.secondaryText)
+                                .foregroundStyle(choice.semantics == .potentiallyUnsafe ? AppTheme.danger : AppTheme.secondaryText)
                         }
                     }
                     .padding(Layout.tile)
@@ -403,7 +410,7 @@ private struct CRScenarioView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(picks[node.id] != nil)
-                .accessibilityValue(reveal ? "\(Self.word(choice.verdict)). \(choice.why)" : "")
+                .accessibilityValue(reveal ? "\(tr(choice.semantics.label)). \(choice.why)" : "")
             }
             if picks[node.id] != nil, !showAll.contains(node.id) {
                 Button("See the reasoning for every option") { showAll.insert(node.id) }
@@ -414,14 +421,6 @@ private struct CRScenarioView: View {
         .sensoryFeedback(.selection, trigger: picks[node.id])
     }
 
-    static func word(_ verdict: CampusScenarioChoice.Verdict) -> String {
-        switch verdict {
-        case .best: "The strongest choice"
-        case .reasonable: "Reasonable"
-        case .moreInfo: "Ask for more information first"
-        case .unsafe: "Not a safe choice"
-        }
-    }
 }
 
 /// Retrieval: think first, then reveal. Nothing is scored.

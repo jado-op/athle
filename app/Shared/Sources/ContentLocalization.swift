@@ -20,7 +20,7 @@ public enum ContentL10n {
         "surface", "subcategory", "legacyID", "governing", "reviewState", "intervalMissing", "supervisionLevel", "sport",
         "position", "positions_slugs", "authors", "journal", "event", "events", "defaultFamily", "sportFamilies", "merged",
         "changeSummary", "contentVersion", "checked", "claimIDs", "claimID", "lessonID", "lessonIDs", "replaces", "venue",
-        "variant", "muscles", "qualityProfile", "format", "formats", "icon", "symbol", "color", "tone", "answerKey",
+        "variant", "muscles", "qualityProfile", "format", "formats", "icon", "symbol", "color", "tone", "answerKey", "restricted", "revoked", "heldConcepts", "requires",
     ]
 
     /// Subtrees left in English: the bibliography (paper titles are cited as published).
@@ -44,8 +44,35 @@ public enum ContentL10n {
     public static func localize(_ data: Data) -> Data {
         guard AppLanguage.current != "en", AppLanguage.Store.shared.hasContent,
               let root = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) else { return data }
-        let out = walk(root, key: nil)
+        let out = wholeLessons(root)
         return (try? JSONSerialization.data(withJSONObject: out, options: [.fragmentsAllowed])) ?? data
+    }
+
+    /// Campus lessons go all or nothing (Project 3 §14): a lesson with any shown text missing in this language
+    /// stays wholly English and is marked `_shownInEnglish` (the reader says so). Everything else is walked as usual.
+    static func wholeLessons(_ root: Any) -> Any {
+        guard var object = root as? [String: Any], let lessons = object["lessons"] as? [Any] else { return walk(root, key: nil) }
+        object["lessons"] = nil
+        var out = walk(object, key: nil) as? [String: Any] ?? object
+        out["lessons"] = lessons.map { lesson -> Any in
+            guard var lesson = lesson as? [String: Any] else { return walk(lesson, key: "lessons") }
+            if complete(lesson, key: nil) { return walk(lesson, key: "lessons") }
+            lesson[englishMark] = true
+            return lesson
+        }
+        return out
+    }
+
+    public static let englishMark = "_shownInEnglish"
+
+    /// Whether every shown text under this value has a translation.
+    static func complete(_ value: Any, key: String?) -> Bool {
+        if let string = value as? String { return !translatable(key: key, value: string) || text(string) != nil }
+        if let array = value as? [Any] { return array.allSatisfy { complete($0, key: key) } }
+        if let object = value as? [String: Any] {
+            return object.allSatisfy { k, v in skippedSubtrees.contains(k) || complete(v, key: k) }
+        }
+        return true
     }
 
     public static func localize(_ json: String) -> Data { localize(Data(json.utf8)) }

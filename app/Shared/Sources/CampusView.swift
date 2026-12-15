@@ -117,12 +117,16 @@ struct CampusView: View {
     @State private var recommended: (lesson: CampusLesson, topic: CampusTopic, reason: String)?
     /// A lesson chosen from "Read next" at the end of the last one; it opens once the player has closed.
     @State private var queuedNext: CampusLesson?
+    /// A link led to a lesson that is being reviewed or was withdrawn.
+    @State private var unavailableLesson = false
 
     /// A review: questions from the lessons that are due.
     struct ReviewSession: Identifiable {
         let id = UUID()
         let lessonIDs: [String]
-        let steps: [CampusStep]
+        /// Each question with its stable id and lesson, so a wrong answer always reaches the right lesson.
+        let items: [CampusReviewItem]
+        var steps: [CampusStep] { items.map { CampusStep.question($0.question) } }
     }
 
     private var dueForReview: [String] {
@@ -131,6 +135,8 @@ struct CampusView: View {
     }
 
     private var learned: Set<String> { CampusProgress.learned(learnedRaw) }
+    /// Learned lessons the library still shows (a held lesson stays in history, not in the count).
+    private var learnedShown: Set<String> { CampusCatalog.countedLearned(learned) }
     private var totalLessons: Int { campusTopics.reduce(0) { $0 + $1.lessons.count } }
 
     var body: some View {
@@ -218,12 +224,16 @@ struct CampusView: View {
                 lesson: CampusLesson(id: "review", title: "Review", minutes: 3, sections: [], takeaways: []),
                 customSteps: session.steps,
                 onMistakes: { wrong in
-                    let wrongLessons = Set(wrong.compactMap { CampusReview.lesson(of: $0) })
-                    CampusReview.record(reviewed: session.lessonIDs, wrong: wrongLessons)
+                    CampusReview.record(items: session.items, wrong: wrong)
                 }
             ) { revision += 1 }
         }
         .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .unlimitedLessons)
+        .alert("This lesson is being reviewed", isPresented: $unavailableLesson) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("An outside expert is checking it before it comes back. Everything else in Campus is open as usual.")
+        }
         .sheet(isPresented: $showingGuide, onDismiss: { revision += 1 }) {
             SportGuideView(athlete: athlete)
         }
@@ -235,7 +245,13 @@ struct CampusView: View {
     private func openPendingLesson() {
         guard let id = CampusLaunch.shared.pendingLessonID else { return }
         CampusLaunch.shared.pendingLessonID = nil
-        if let lesson = campusTopics.flatMap(\.lessons).first(where: { $0.id == id }) { start(lesson) }
+        if let lesson = campusTopics.flatMap(\.lessons).first(where: { $0.id == id }) {
+            start(lesson)
+        } else if CampusCatalog.status(of: id) != .unknown {
+            // A link to a lesson held for review or withdrawn (an old notification, a search result, a briefing):
+            // say so calmly instead of opening another version of it.
+            unavailableLesson = true
+        }
     }
 
     /// Area colours, as accents only.
@@ -258,7 +274,9 @@ struct CampusView: View {
 
     /// Plays a lesson: replays are always free; new lessons have a daily allowance on free.
     private func start(_ lesson: CampusLesson) {
-        if learned.contains(lesson.id) || CampusProgress.lessonsLeftToday() != 0 {
+        // Only lessons the library shows can open (Project 3 §6); help lessons never use the free allowance (§8).
+        guard lesson.id.hasPrefix("position-") || CampusCatalog.isVisible(lesson.id) else { unavailableLesson = true; return }
+        if learned.contains(lesson.id) || CampusCatalog.isHelpLesson(lesson.id) || CampusProgress.lessonsLeftToday() != 0 {
             playing = lesson
         } else {
             showingPaywall = true
@@ -272,7 +290,7 @@ struct CampusView: View {
         if embedded {
             // The Academy's Campus: one sentence says what it is and how far you are.
             Headline([.strong("Keep growing."),
-                      .soft(tr(" \(learned.count) of \(totalLessons) lessons learned."))], size: 30)
+                      .soft(tr(" \(learnedShown.count) of \(totalLessons) lessons learned."))], size: 30)
         } else {
             // V8: the count in one sentence; the next lesson is the card below.
             VStack(alignment: .leading, spacing: Space.xs) {
@@ -280,7 +298,7 @@ struct CampusView: View {
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityAddTraits(.isHeader)
-                Headline([.strong(tr("\(learned.count) of \(totalLessons)")), .soft(" learned. A few minutes each.")], size: 30)
+                Headline([.strong(tr("\(learnedShown.count) of \(totalLessons)")), .soft(" learned. A few minutes each.")], size: 30)
             }
             .padding(.top, Space.xs)
             .padding(.trailing, Layout.barButton) // the sheet's close button
@@ -437,7 +455,7 @@ struct CampusView: View {
                 Text(area.title)
                     .scaledFont(size: 20, weight: .medium, relativeTo: .headline)
                     .foregroundStyle(AppTheme.ink)
-                Text(area.line)
+                Text(lessons.isEmpty ? "Being checked by an outside expert" : area.line)
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
                     .multilineTextAlignment(.leading)
@@ -560,8 +578,8 @@ struct CampusView: View {
         let due = dueForReview
         return Button {
             let ids = Array(due.prefix(CampusReview.lessonsPerReview))
-            let steps = CampusReview.questions(for: ids).map { CampusStep.question($0) }
-            if !steps.isEmpty { reviewing = ReviewSession(lessonIDs: ids, steps: steps) }
+            let items = CampusReview.items(for: ids)
+            if !items.isEmpty { reviewing = ReviewSession(lessonIDs: ids, items: items) }
         } label: {
             // The same row card as the sport guide and the long reads.
             CampusListCard {
@@ -586,8 +604,13 @@ struct GrowAreaView: View {
                 ScreenTitle(area.title, subtitle: area.line)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(area.topics) { topic in
-                        NavigationLink(value: topic) { row(topic) }
-                            .buttonStyle(.pressable)
+                        if CampusCatalog.isUnderReview(topic: topic) {
+                            // Held for an outside expert review (Project 3 §6): said plainly, nothing to open.
+                            row(topic)
+                        } else {
+                            NavigationLink(value: topic) { row(topic) }
+                                .buttonStyle(.pressable)
+                        }
                     }
                 }
                 Text(CampusLibrary.reviewNote)
@@ -621,15 +644,24 @@ struct GrowAreaView: View {
                     .foregroundStyle(AppTheme.secondaryText)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(tr("\(done) of \(topic.lessons.count) learned"))
-                    .font(.footnote.monospacedDigit())
-                    .foregroundStyle(AppTheme.quietText)
+                if CampusCatalog.isUnderReview(topic: topic) {
+                    Text("Being checked by an outside expert. The lessons open once that review is done.")
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.quietText)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(tr("\(done) of \(topic.lessons.count) learned"))
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(AppTheme.quietText)
+                }
             }
             Spacer(minLength: Space.xs)
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(AppTheme.secondaryText)
-                .accessibilityHidden(true)
+            if !CampusCatalog.isUnderReview(topic: topic) {
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .accessibilityHidden(true)
+            }
         }
         .padding(.vertical, Space.s)
         .frame(minHeight: 56)

@@ -133,7 +133,7 @@ public enum CampusFacts {
         "rc-sick-return": CampusFact(value: "4.9", unit: "×", label: "as likely not to finish a race when running with a whole-body illness",
                                      source: "Gordon et al., SAFER study, British Journal of Sports Medicine, 2017"),
         // Mental (research pass 2026-12-09).
-        "ps-goals": CampusFact(value: "27", unit: "studies", label: "process goals moved performance most, performance goals less, outcome goals barely at all",
+        "ps-goals": CampusFact(value: "27", unit: "studies", label: "goal-setting studies in sport — 20 of them not randomised, so they can’t rank process, performance and outcome goals against each other",
                                source: "Williamson et al., Int Rev Sport Exerc Psychol, 2022"),
         "ps-self-talk": CampusFact(value: "32", unit: "studies", label: "self-talk training improved sport performance by a moderate amount — most for fine skills and new tasks",
                                    source: "Hatzigeorgiadis et al., Perspectives on Psychological Science, 2011"),
@@ -236,7 +236,7 @@ public enum CampusLinks {
 
 /// "Read recommended": the twin's own readings first (a short night for you, HRV under your usual, a raised
 /// resting heart, low Recovery, a very hard day), then the day's situation (`LessonPicker`). A body reading
-/// only picks a lesson not learned yet; pain always comes first.
+/// only picks a lesson not learned yet; on a pain day nothing is recommended (the safety path answers it).
 public enum CampusRecommend {
     public struct Body: Sendable, Equatable {
         public var lastNight: Double?
@@ -258,7 +258,7 @@ public enum CampusRecommend {
     }
 
     public static func pick(body: Body, day: LessonPicker.Context) -> (id: String, reason: String)? {
-        if day.pain { return LessonPicker.forToday(day) }
+        if day.pain { return nil } // the safety path answers pain, never a lesson (Project 3 §8)
         func fresh(_ ids: [String], _ reason: String) -> (id: String, reason: String)? {
             ids.first { !day.learned.contains($0) && LessonPicker.lesson($0) != nil }.map { ($0, reason) }
         }

@@ -19,15 +19,28 @@ public struct CampusPackContent: Decodable, Sendable {
     public let claims: [CampusClaim]
     public let visuals: [CampusVisual]
     public let sources: [CampusSource]
+    /// Which lessons may be shown (Project 3 §6): old lessons held for review, revoked lessons, held concepts.
+    /// Nil only in a pack from before Phase 3.0 — then `CampusCatalog` fails closed.
+    public let eligibility: CampusEligibility?
+    /// Features this pack needs a build to understand (§17); a pack naming one this build lacks is refused.
+    public let requires: [String]?
 
     public static let empty = CampusPackContent(contentVersion: "0", schemaVersion: 1, checked: "", reviewNote: "",
                                                 lessons: [], claims: [], visuals: [], sources: [])
 
     init(contentVersion: String, schemaVersion: Int, checked: String, reviewNote: String,
-         lessons: [CampusRichLesson], claims: [CampusClaim], visuals: [CampusVisual], sources: [CampusSource]) {
+         lessons: [CampusRichLesson], claims: [CampusClaim], visuals: [CampusVisual], sources: [CampusSource],
+         eligibility: CampusEligibility? = nil, requires: [String]? = nil) {
         self.contentVersion = contentVersion; self.schemaVersion = schemaVersion; self.checked = checked
         self.reviewNote = reviewNote; self.lessons = lessons; self.claims = claims; self.visuals = visuals; self.sources = sources
+        self.eligibility = eligibility; self.requires = requires
     }
+
+    /// Features this build understands (content/src/campus/index.js FEATURE_FIRST_BUILD).
+    public static let knownFeatures: Set<String> = ["eligibility", "scenario-semantics"]
+
+    /// False when the pack requires a feature this build can't honour (it is then never installed or used).
+    public var isSupported: Bool { Set(requires ?? []).isSubset(of: Self.knownFeatures) }
 }
 
 public struct CampusRichLesson: Decodable, Sendable, Identifiable, Hashable {
@@ -47,9 +60,13 @@ public struct CampusRichLesson: Decodable, Sendable, Identifiable, Hashable {
     public let reviewState: String
     public let sourceIDs: [String]
     public let blocks: [CampusBlock]
+    /// The athlete's language lacks part of this lesson, so all of it is shown in English (Project 3 §14:
+    /// never half one language, half another). Set by `ContentL10n.localize`, not by the pack.
+    public let shownInEnglish: Bool
 
     enum CodingKeys: String, CodingKey {
         case id, revision, title, subcategory, subcategoryTitle, minutes, minAge, stage, tags, related, merged, changeSummary, reviewState, sourceIDs, blocks
+        case shownInEnglish = "_shownInEnglish"
     }
 
     public init(from decoder: Decoder) throws {
@@ -70,6 +87,7 @@ public struct CampusRichLesson: Decodable, Sendable, Identifiable, Hashable {
         sourceIDs = try c.decodeIfPresent([String].self, forKey: .sourceIDs) ?? []
         // A block type this build doesn't know is skipped, never a failed lesson.
         blocks = try c.decode([LossyBlock].self, forKey: .blocks).compactMap(\.block)
+        shownInEnglish = try c.decodeIfPresent(Bool.self, forKey: .shownInEnglish) ?? false
     }
 }
 
@@ -100,6 +118,7 @@ public struct CampusScenarioNode: Hashable, Sendable, Decodable {
 }
 
 public struct CampusScenarioChoice: Hashable, Sendable, Decodable {
+    /// The four verdicts every build reads (older builds fail a choice with any other value, so this set stays).
     public enum Verdict: String, Hashable, Sendable, Decodable {
         case best, reasonable
         case moreInfo = "more_info"
@@ -108,6 +127,15 @@ public struct CampusScenarioChoice: Hashable, Sendable, Decodable {
     public let text: String
     public let verdict: Verdict
     public let why: String
+    /// The finer reading (Project 3 §11), sent beside `verdict` as `kind`; nil in older packs.
+    public let kind: String?
+
+    public init(text: String, verdict: Verdict, why: String, kind: String? = nil) {
+        self.text = text; self.verdict = verdict; self.why = why; self.kind = kind
+    }
+
+    /// What the choice means for feedback and review scoring.
+    public var semantics: CampusChoiceSemantics { CampusChoiceSemantics(kind: kind, verdict: verdict) }
 }
 
 /// The raw block, decoded loosely so a new field or type never breaks the app.
@@ -366,7 +394,21 @@ public enum CampusPackCache {
               let data = try? Data(contentsOf: dir.appendingPathComponent("pack.json")),
               let hash = sha256Hex(data), hash == info.sha256,
               let json = String(data: data, encoding: .utf8),
-              let pack = CampusPackStore.decode(json), !pack.lessons.isEmpty else { return nil }
+              let pack = CampusPackStore.decode(json), !pack.lessons.isEmpty, pack.isSupported else {
+            return loadPrevious(from: dir, bundledRelease: bundledRelease)
+        }
+        return pack
+    }
+
+    /// The last pack that worked (kept by `install`), when the current one fails its checks.
+    static func loadPrevious(from dir: URL?, bundledRelease: Int) -> CampusPackContent? {
+        guard let dir, let data = try? Data(contentsOf: dir.appendingPathComponent("release.previous.json")),
+              let info = try? JSONDecoder().decode(Info.self, from: data),
+              info.release > bundledRelease, info.schemaVersion == schemaVersion,
+              let packData = try? Data(contentsOf: dir.appendingPathComponent("pack.previous.json")),
+              let hash = sha256Hex(packData), hash == info.sha256,
+              let json = String(data: packData, encoding: .utf8),
+              let pack = CampusPackStore.decode(json), !pack.lessons.isEmpty, pack.isSupported else { return nil }
         return pack
     }
 
@@ -380,9 +422,13 @@ public enum CampusPackCache {
         let previous = dir.appendingPathComponent("pack.previous.json")
         let incoming = dir.appendingPathComponent("pack.incoming.json")
         try pack.write(to: incoming, options: .atomic)
+        let record = dir.appendingPathComponent("release.json")
+        let previousRecord = dir.appendingPathComponent("release.previous.json")
         if fm.fileExists(atPath: current.path) {
             try? fm.removeItem(at: previous)
+            try? fm.removeItem(at: previousRecord)
             try fm.moveItem(at: current, to: previous)
+            if fm.fileExists(atPath: record.path) { try? fm.copyItem(at: record, to: previousRecord) }
         }
         try fm.moveItem(at: incoming, to: current)
         try JSONEncoder().encode(info).write(to: dir.appendingPathComponent("release.json"), options: .atomic)
@@ -446,14 +492,25 @@ public enum CampusPackStore {
     }
 
     /// Spaced-review questions for a rich lesson: each scenario step with a best answer.
-    public static func questions(for id: String) -> [CampusQuestion] {
+    public static func questions(for id: String) -> [CampusQuestion] { reviewItems(for: id).map(\.question) }
+
+    /// Scored review questions from a rich lesson's scenario steps (Project 3 §10). A review question has one
+    /// right answer, so only the step's first appropriate choice and the choices that are clearly not
+    /// appropriate are offered; reasonable alternatives and "needs more information" choices are left out
+    /// (they are never wrong, so they can't be scored as wrong). A step left with fewer than two choices
+    /// is not reviewed.
+    public static func reviewItems(for id: String) -> [CampusReviewItem] {
         guard let lesson = lesson(id) else { return [] }
-        var out: [CampusQuestion] = []
+        var out: [CampusReviewItem] = []
         for block in lesson.blocks {
             guard case .scenario(let nodes, _) = block else { continue }
             for node in nodes {
-                guard let best = node.choices.firstIndex(where: { $0.verdict == .best }) else { continue }
-                out.append(.choice(prompt: node.prompt, options: node.choices.map(\.text), answer: best, explain: node.choices[best].why))
+                guard let best = node.choices.first(where: { $0.semantics == .appropriate }) else { continue }
+                let options = node.choices.filter { $0 == best || $0.semantics.scoresAsWrong }
+                guard options.count >= 2, let answer = options.firstIndex(of: best) else { continue }
+                out.append(CampusReviewItem(
+                    id: "\(id)#\(node.id)", lessonID: id, revision: lesson.revision, responseType: .singleChoice,
+                    question: .choice(prompt: node.prompt, options: options.map(\.text), answer: answer, explain: best.why)))
             }
         }
         return out

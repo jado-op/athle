@@ -120,9 +120,15 @@ private func ordered(_ ids: [String], extra: [CampusLesson]) -> [CampusLesson] {
     }.map(\.element)
 }
 
+/// The library the athlete sees: every lesson that may be shown (Project 3 §6 — `CampusCatalog` removes old
+/// lessons held for expert review and revoked lessons). Everything that lists, searches, recommends, reviews
+/// or opens a lesson reads this.
+public let campusTopics: [CampusTopic] = CampusCatalog.visibleTopics(allCampusTopics, eligibility: CampusCatalog.eligibility)
+
 /// The V6 categories. Ids of the old units are kept where the unit lives on.
 /// Full lessons from the evidence pack that no older lesson has join their topic.
-public let campusTopics: [CampusTopic] = withPackLessons([
+/// Unfiltered: read only by `campusTopics` and the catalogue's own checks.
+let allCampusTopics: [CampusTopic] = withPackLessons([
     CampusTopic(id: "training-science", title: "Training science",
                 subtitle: "Strength, power, speed, conditioning — and how your body adapts.", systemImage: "bolt.heart.fill",
                 lessons: ordered(["adaptation", "qualities", "warm-up"], extra: trainingScienceLessons + trainingResearchLessons)),

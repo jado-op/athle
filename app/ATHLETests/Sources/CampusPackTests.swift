@@ -121,7 +121,7 @@ final class CampusPackTests: XCTestCase {
         var day = LessonPicker.Context(planReasons: ["PRACTICE_COVERED_CONDITIONING"])
         XCTAssertEqual(LessonPicker.forToday(day)?.id, "tr-practice-counts")
         day.pain = true
-        XCTAssertEqual(LessonPicker.forToday(day)?.id, "pain", "pain is always first")
+        XCTAssertNil(LessonPicker.forToday(day), "pain takes the safety path, never a lesson (Project 3 §8)")
         day.pain = false
         day.learned = ["tr-practice-counts"]
         XCTAssertNotEqual(LessonPicker.forToday(day)?.id, "tr-practice-counts", "a learned lesson isn't pushed again")

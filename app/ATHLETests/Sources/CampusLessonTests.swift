@@ -31,7 +31,7 @@ final class LessonPickerTests: XCTestCase {
     func testTheDayPicksTheLesson() {
         XCTAssertEqual(LessonPicker.forToday(.init(sleepHours: 5.5))?.id, "sleep-power")
         XCTAssertEqual(LessonPicker.forToday(.init(daysToGame: 1))?.id, "pressure")
-        XCTAssertEqual(LessonPicker.forToday(.init(sleepHours: 5.5, pain: true))?.id, "pain", "pain comes first")
+        XCTAssertNil(LessonPicker.forToday(.init(sleepHours: 5.5, pain: true)), "pain takes the safety path, never a lesson (Project 3 §8)")
         XCTAssertEqual(LessonPicker.forToday(.init(examWeek: true))?.id, "balance")
         XCTAssertNil(LessonPicker.forToday(.init(sleepHours: 8, soreness: 2, energy: 4, daysToGame: 5)), "an ordinary day follows the path")
         // V6 §16: the athlete's real situation picks the lesson.
@@ -41,7 +41,7 @@ final class LessonPickerTests: XCTestCase {
         XCTAssertEqual(LessonPicker.forToday(.init(lowConfidence: true))?.id, "confidence")
         XCTAssertEqual(LessonPicker.forToday(.init(daysToGame: 1, learned: ["pressure"]))?.id, "ps-routines", "the next useful one once learned")
         XCTAssertNil(LessonPicker.forToday(.init(trainingToday: ["power"], learned: ["ts-power"])), "nothing new to say: the path takes over")
-        for id in ["pain", "sleep-power", "pressure", "rest-days", "overtraining", "balance", "su-creatine", "dg-sleep", "ps-focus"] {
+        for id in ["sleep-power", "pressure", "rest-days", "balance", "dg-sleep", "ps-focus"] {
             XCTAssertNotNil(LessonPicker.lesson(id), "\(id) exists")
         }
     }
@@ -51,7 +51,7 @@ final class LessonPickerTests: XCTestCase {
 final class CampusLibraryTests: XCTestCase {
     func testEveryCategoryHasFoundationsFirst() {
         for topic in campusTopics {
-            XCTAssertFalse(topic.lessons.isEmpty, topic.id)
+            XCTAssertFalse(topic.lessons.isEmpty && !CampusCatalog.isUnderReview(topic: topic), topic.id)
             let levels = topic.lessons.map { CampusLibrary.level(of: $0.id) }
             XCTAssertEqual(levels, levels.sorted(), "\(topic.id) runs from foundations up")
         }
@@ -60,7 +60,8 @@ final class CampusLibraryTests: XCTestCase {
     }
 
     func testSupplementLessonsNeverTellAnAthleteToTakeSomething() {
-        let supplements = campusTopics.first { $0.id == "supplements" }?.lessons ?? []
+        // Every supplement lesson the app has, shown or held for review.
+        let supplements = allCampusTopics.first { $0.id == "supplements" }?.lessons ?? []
         XCTAssertGreaterThanOrEqual(supplements.count, 10)
         for lesson in supplements {
             let text = (lesson.sections.map(\.body) + lesson.takeaways).joined(separator: " ").lowercased()
@@ -71,8 +72,9 @@ final class CampusLibraryTests: XCTestCase {
     }
 
     func testContextualTagsPointAtRealLessons() {
-        for tag in ["sleep", "game", "creatine", "phone-sleep", "confidence", "power", "after-game"] {
+        for tag in ["sleep", "game", "phone-sleep", "confidence", "power", "after-game"] {
             XCTAssertFalse(CampusLibrary.lessons(tagged: tag).isEmpty, tag)
         }
+        XCTAssertTrue(CampusLibrary.lessons(tagged: "creatine").isEmpty, "held for review: offered nowhere (Project 3 §7)")
     }
 }

@@ -28,6 +28,28 @@ public enum SupportResources {
                               detail: "Call or text, free, any time.", emergency: "911", website: "https://988lifeline.org"),
         "GB": SupportResource(name: "Childline", phone: "08001111", display: "0800 1111",
                               detail: "Free and confidential, any time.", emergency: "999", website: "https://www.childline.org.uk"),
+        // Added 2026-12-15 (Project 3 §15), each checked against the service's own or a government page that day.
+        "FR": SupportResource(name: "3114", phone: "3114", display: "3114",
+                              detail: "National suicide prevention line: free and confidential, any time.", emergency: "112",
+                              website: "https://www.sante.fr/le-numero-national-de-prevention-du-suicide-0"),
+        "ES": SupportResource(name: "Línea 024", phone: "024", display: "024",
+                              detail: "Free and confidential, any time.", emergency: "112",
+                              website: "https://www.sanidad.gob.es/linea024/"),
+        "IT": SupportResource(name: "Telefono Azzurro", phone: "19696", display: "1.96.96",
+                              detail: "For children and teenagers: free, any time — also by chat.", emergency: "112",
+                              website: "https://azzurro.it"),
+        "BR": SupportResource(name: "CVV", phone: "188", display: "188",
+                              detail: "Emotional support: free, any time.", emergency: "192",
+                              website: "https://cvv.org.br"),
+        "CA": SupportResource(name: "Kids Help Phone", phone: "18006686868", display: "1-800-668-6868",
+                              detail: "Free, any time, in English or French. Or text CONNECT to 686868, or call or text 988.",
+                              emergency: "911", website: "https://kidshelpphone.ca"),
+        "AU": SupportResource(name: "Kids Helpline", phone: "1800551800", display: "1800 55 1800",
+                              detail: "For ages 5 to 25: free, any time, also from a mobile.", emergency: "000",
+                              website: "https://kidshelpline.com.au"),
+        "JP": SupportResource(name: "チャイルドライン", phone: "0120997777", display: "0120-99-7777",
+                              detail: "Up to age 18: free, every day 4–9 pm (closed 29 December to 3 January).", emergency: "119",
+                              website: "https://childline.or.jp"),
     ]
 
     /// Anywhere else.

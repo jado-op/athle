@@ -85,14 +85,16 @@ public enum CampusReview {
         save(all, defaults)
     }
 
-    /// Learned lessons due today (the most overdue first). Lessons learned
-    /// before reviews existed count as due.
+    /// Learned lessons due today (the most overdue first). Lessons learned before reviews existed count as
+    /// due. Only lessons that are still shown and have scored questions come back (Project 3 §10): a lesson
+    /// held for review or retired leaves the queue without touching its reading history.
     public static func due(learned: Set<String>, today: Date = .now, calendar: Calendar = .current,
                            defaults: UserDefaults = .standard) -> [String] {
+        migrateIfNeeded(defaults: defaults, today: today, calendar: calendar)
         let all = cards(defaults)
         let todayKey = dayKey(today, calendar: calendar)
         var due: [(id: String, day: String)] = []
-        for id in learned {
+        for id in learned where CampusCatalog.isReviewable(id) {
             let day: String = all[id]?.due ?? "0000-00-00"
             if day <= todayKey { due.append((id: id, day: day)) }
         }
@@ -100,11 +102,11 @@ public enum CampusReview {
         return due.map { $0.id }
     }
 
-    /// Two questions from each lesson, different ones from day to day.
-    public static func questions(for lessonIDs: [String], today: Date = .now, calendar: Calendar = .current) -> [CampusQuestion] {
+    /// Two questions from each lesson, different ones from day to day, each tagged with its lesson.
+    public static func items(for lessonIDs: [String], today: Date = .now, calendar: Calendar = .current) -> [CampusReviewItem] {
         let day = calendar.ordinality(of: .day, in: .era, for: today) ?? 0
-        return lessonIDs.flatMap { id -> [CampusQuestion] in
-            let pool = campusQuestions[id] ?? campusQuestionsV6[id] ?? []
+        return lessonIDs.flatMap { id -> [CampusReviewItem] in
+            let pool = CampusCatalog.reviewItems(for: id)
             guard !pool.isEmpty else { return [] }
             let first = pool[day % pool.count]
             let second = pool[(day + 1) % pool.count]
@@ -112,9 +114,40 @@ public enum CampusReview {
         }
     }
 
-    /// Which lesson a question belongs to.
+    public static func questions(for lessonIDs: [String], today: Date = .now, calendar: Calendar = .current) -> [CampusQuestion] {
+        items(for: lessonIDs, today: today, calendar: calendar).map(\.question)
+    }
+
+    /// Which lesson a question belongs to, across every pool the review uses (nil = unknown, never a success).
     public static func lesson(of question: CampusQuestion) -> String? {
-        campusQuestions.first { $0.value.contains(question) }?.key
+        for id in CampusCatalog.visibleIDs.sorted() where CampusCatalog.reviewItems(for: id).contains(where: { $0.question == question }) {
+            return id
+        }
+        return nil
+    }
+
+    /// Records a finished review session from its own items (Project 3 §10).
+    public static func record(items: [CampusReviewItem], wrong: Set<CampusQuestion>, today: Date = .now,
+                              calendar: Calendar = .current, defaults: UserDefaults = .standard) {
+        let outcome = CampusCatalog.reviewOutcome(items: items, wrong: wrong)
+        let advanced = outcome.advanced.sorted()
+        let missed = outcome.missed.sorted()
+        record(reviewed: advanced + missed, wrong: Set(missed), today: today, calendar: calendar, defaults: defaults)
+    }
+
+    static let versionKey = "campus.reviewVersion"
+    /// Before version 2, a wrong answer to a question from a newer lesson pool couldn't be traced to its lesson,
+    /// so those lessons moved on anyway. Once, every lesson reviewed from such a pool goes back to the second
+    /// box at most and is due by tomorrow. What was read stays read.
+    static func migrateIfNeeded(defaults: UserDefaults, today: Date, calendar: Calendar) {
+        guard defaults.integer(forKey: versionKey) < 2 else { return }
+        var all = cards(defaults)
+        let tomorrow = dayKey(calendar.date(byAdding: .day, value: 1, to: today) ?? today, calendar: calendar)
+        for (id, card) in all where campusQuestions[id] == nil || CampusPackStore.lesson(id) != nil {
+            all[id] = Card(box: min(card.box, 1), due: min(card.due, tomorrow))
+        }
+        save(all, defaults)
+        defaults.set(2, forKey: versionKey)
     }
 
     /// After a review: right → the next box, wrong → back to tomorrow.

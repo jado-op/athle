@@ -55,7 +55,7 @@ enum CampusPackUpdater {
             guard (packResponse as? HTTPURLResponse)?.statusCode == 200, pack.count == manifest.bytes,
                   CampusPackCache.sha256Hex(pack) == manifest.sha256,
                   let json = String(data: pack, encoding: .utf8),
-                  let decoded = CampusPackStore.decode(json), !decoded.lessons.isEmpty else { return }
+                  let decoded = CampusPackStore.decode(json), !decoded.lessons.isEmpty, decoded.isSupported else { return }
             try CampusPackCache.install(pack, info: .init(release: manifest.release, sha256: manifest.sha256,
                                                           schemaVersion: manifest.schemaVersion))
         } catch {

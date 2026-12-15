@@ -179,7 +179,7 @@ const CODE_KEYS = new Set([
   'surface', 'subcategory', 'legacyID', 'governing', 'reviewState', 'intervalMissing', 'supervisionLevel', 'sport',
   'position', 'positions_slugs', 'authors', 'journal', 'event', 'events', 'defaultFamily', 'sportFamilies', 'merged',
   'changeSummary', 'contentVersion', 'checked', 'claimIDs', 'claimID', 'lessonID', 'lessonIDs', 'replaces', 'venue',
-  'variant', 'muscles', 'qualityProfile', 'format', 'formats', 'icon', 'symbol', 'color', 'tone', 'answerKey',
+  'variant', 'muscles', 'qualityProfile', 'format', 'formats', 'icon', 'symbol', 'color', 'tone', 'answerKey', 'restricted', 'revoked', 'heldConcepts', 'requires',
 ]);
 const SKIPPED_SUBTREES = new Set(['sources']);
 
