@@ -138,9 +138,26 @@ const passkeysWork = () => Boolean(window.PublicKeyCredential && navigator.crede
 async function signedIn(r) {
   localStorage.setItem(TOKEN_KEY, r.token);
   me = r.user;
-  if (me.mustChange) { renderPassword(true); return; }
+  sessionStorage.removeItem(SIGNED_OUT_KEY);
   const m = await call('me');
-  if (m.needsTwoFactor && r.method !== 'passkey') renderTwoFactorSetup(true); else start();
+  if (m.needsPassword) renderPassword(true);
+  else if (m.needsTwoFactor) renderTwoFactorSetup(true);
+  else start();
+}
+
+// Cloudflare Access (SAML): when the panel sits behind the team's Cloudflare sign-in, the server reads
+// who that is from Cloudflare's signed token. Tried once on opening, never right after signing out.
+const SIGNED_OUT_KEY = 'athle-admin-signed-out';
+let cloudflareOffered = false;
+async function cloudflareSignIn({ quiet = false } = {}) {
+  try {
+    const r = await call('login/cloudflare', { method: 'POST', body: { deviceId: deviceId() } });
+    await signedIn({ ...r, method: 'cloudflare' });
+    return true;
+  } catch (x) {
+    if (!quiet) renderLogin(CLOUDFLARE_ERRORS[x.message] ?? LOGIN_ERRORS[x.message] ?? 'Cloudflare could not sign you in.');
+    return false;
+  }
 }
 
 // ---------- sign in ----------
@@ -155,6 +172,11 @@ const LOGIN_ERRORS = {
   country: 'Sign-in is not allowed from this country.',
   wrong_code: 'That code is wrong. Try the newest one.',
   expired: 'That took too long. Start again.',
+};
+const CLOUDFLARE_ERRORS = {
+  no_access_token: 'Open the panel at athle.lejacob.dev/admin to sign in with Cloudflare.',
+  no_account: 'Cloudflare knows you, but no admin account has your email. Ask an owner.',
+  cloudflare_unavailable: 'Cloudflare is not answering. Use your password for now.',
 };
 
 function renderLogin(message = '') {
@@ -173,7 +195,8 @@ function renderLogin(message = '') {
       btn.disabled = false;
     }
   } }, mark(), h('h1', {}, 'Sign in'), h('label', { for: 'u' }, 'Name'), user, h('label', { for: 'p' }, 'Password'), pw, btn,
-  passkeysWork() ? h('button', { class: 'btn', type: 'button', onclick: () => passkeySignIn(err) }, 'Sign in with a passkey') : null, err);
+  passkeysWork() ? h('button', { class: 'btn', type: 'button', onclick: () => passkeySignIn(err) }, 'Sign in with a passkey') : null,
+  cloudflareOffered ? h('button', { class: 'btn', type: 'button', onclick: () => cloudflareSignIn() }, 'Sign in with Cloudflare') : null, err);
   app.replaceChildren(h('main', { class: 'login' }, form));
   user.focus();
 }
@@ -419,6 +442,7 @@ function openMore(view) {
 
 async function logout() {
   try { await call('logout', { method: 'POST' }); } catch { /* signed out anyway */ }
+  sessionStorage.setItem(SIGNED_OUT_KEY, '1'); // stay out: no automatic Cloudflare sign-in until the next visit
   signOutLocal();
 }
 
@@ -1495,11 +1519,16 @@ addEventListener('hashchange', () => { document.querySelector('dialog.more:not(.
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) refresh(); });
 
 (async () => {
-  if (!localStorage.getItem(TOKEN_KEY)) { renderLogin(); return; }
+  if (!localStorage.getItem(TOKEN_KEY)) {
+    try { cloudflareOffered = Boolean((await call('login/options')).cloudflare); } catch { /* offline: password only */ }
+    if (cloudflareOffered && !sessionStorage.getItem(SIGNED_OUT_KEY) && await cloudflareSignIn({ quiet: true })) return;
+    renderLogin();
+    return;
+  }
   try {
     const m = await call('me');
     me = m.user;
-    if (me.mustChange) renderPassword(true);
+    if (m.needsPassword) renderPassword(true);
     else if (m.needsTwoFactor) renderTwoFactorSetup(true);
     else start();
   } catch (x) {

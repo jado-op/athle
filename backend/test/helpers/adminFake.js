@@ -17,6 +17,7 @@ export function fakePrisma() {
       if ('gte' in v) return row[k] >= v.gte;
       if ('lte' in v) return row[k] <= v.lte;
       if ('in' in v) return v.in.includes(row[k]);
+      if ('not' in v) return v.not === null ? row[k] != null : row[k] !== v.not;
     }
     return row[k] === v;
   });
@@ -80,7 +81,7 @@ export function fakePrisma() {
 export async function serve(prisma, webDir, opts = {}) {
   const app = express();
   app.use(express.json());
-  app.use(adminRouter({ prisma, webDir, sessionSecret: 'test-secret', now: opts.now, fetchImpl: opts.fetchImpl, drafter: opts.drafter ?? null }));
+  app.use(adminRouter({ prisma, webDir, sessionSecret: 'test-secret', now: opts.now, fetchImpl: opts.fetchImpl, drafter: opts.drafter ?? null, access: opts.access ?? null }));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   const base = `http://127.0.0.1:${server.address().port}`;
   const call = async (p, { method = 'GET', body, token, headers = {} } = {}) => {

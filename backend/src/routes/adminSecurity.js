@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import QRCode from 'qrcode';
 
 import { checkPassword, hashPassword, MIN_PASSWORD, newToken, tokenHash } from '../lib/adminAuth.js';
+import { ACCESS_HEADER, verifyAccessToken } from '../lib/cfAccess.js';
 import { clientIp, createLimiter } from '../lib/rateLimit.js';
 import {
   newRecoveryCodes, newTotpSecret, otpauthUri, recoveryHash, sealer, verifyTotp,
@@ -11,7 +12,8 @@ import { newChallenge, verifyAssertion, verifyRegistration } from '../lib/webaut
 
 /**
  * Sign-in and account security for the admin panel (plan items 72–78):
- *   password → (two-factor code | recovery code) → session, or a passkey on its own;
+ *   password → (two-factor code | recovery code) → session, or a passkey on its own, or Cloudflare Access (SAML)
+ *   when the server is set up for it (lib/cfAccess.js: only a verified token whose email is an admin's);
  *   every try logged; an address with 20 failures in an hour is blocked for a day; owners can block by hand,
  *   require two-factor for everyone and allow sign-in only from chosen countries (Cloudflare's CF-IPCountry);
  *   each person sees their sessions and devices and signs any of them out; a sign-in from a new browser is
@@ -39,7 +41,7 @@ export function deviceLabel(ua = '') {
   return `${browser} on ${system}`;
 }
 
-export function createSecurity({ prisma, now, log, publicUser, sessionSecret, notify = async () => {}, origins = DEFAULT_ORIGINS }) {
+export function createSecurity({ prisma, now, log, publicUser, sessionSecret, notify = async () => {}, origins = DEFAULT_ORIGINS, access = null }) {
   const box = sealer(sessionSecret);
   const tickets = new Map(); // password passed, waiting for the second factor: ticket → { userId, deviceId, exp }
   const challenges = new Map(); // passkey challenges: id → { challenge, userId?, exp }
@@ -214,6 +216,57 @@ export function createSecurity({ prisma, now, log, publicUser, sessionSecret, no
     });
 
     // Passkey sign-in: options, then the signed assertion.
+    // What the sign-in page may offer. Cloudflare only when the server knows its team and application.
+    api.get('/login/options', (_req, res) => {
+      res.json({ cloudflare: Boolean(access) });
+    });
+
+    // Cloudflare Access (SAML): the person already signed in at Cloudflare; its signed token names them.
+    api.post('/login/cloudflare', async (req, res) => {
+      if (!access) {
+        res.status(404).json({ error: 'not_set_up' });
+        return;
+      }
+      if (loginByIp(clientIp(req))) {
+        res.set('Retry-After', '900');
+        res.status(429).json({ error: 'too_many' });
+        return;
+      }
+      const blocked = await gate(req);
+      if (blocked) {
+        await attempt(req, '(cloudflare)', blocked);
+        res.status(blocked === 'blocked' ? 429 : 403).json({ error: blocked });
+        return;
+      }
+      const token = req.get(ACCESS_HEADER);
+      if (!token) {
+        // Reached around Cloudflare (or a path it doesn't cover): nothing to check, not a failure.
+        res.status(401).json({ error: 'no_access_token' });
+        return;
+      }
+      let email;
+      try {
+        ({ email } = await verifyAccessToken(token, { ...access.config, keyStore: access.keyStore, now: () => Math.floor(now() / 1000) }));
+      } catch (err) {
+        if (err.code === 'keys_unavailable') {
+          res.status(503).json({ error: 'cloudflare_unavailable' });
+          return;
+        }
+        await failed(req, '(cloudflare)', 'wrong_login');
+        res.status(401).json({ error: 'wrong_login' });
+        return;
+      }
+      const users = await prisma.adminUser.findMany({ where: { email: { not: null } } });
+      const matches = users.filter((u) => String(u.email).trim().toLowerCase() === email);
+      const user = matches.length === 1 ? matches[0] : null;
+      if (!user || user.disabled) {
+        await failed(req, '(cloudflare)', user ? 'disabled' : 'no_account');
+        res.status(401).json({ error: 'no_account' });
+        return;
+      }
+      res.json(await issueSession(req, user, 'cloudflare', req.body?.deviceId));
+    });
+
     api.post('/login/passkey/options', async (req, res) => {
       sweep(challenges);
       const blocked = await gate(req);
@@ -293,7 +346,12 @@ export function createSecurity({ prisma, now, log, publicUser, sessionSecret, no
   // ---------------- your own account (any signed-in person, even before the gates) ----------------
   function mountSelf(api) {
     api.get('/me', async (req, res) => {
-      res.json({ user: publicUser(req.admin), needsTwoFactor: !req.admin.totpEnabled && await twoFactorRequired() });
+      const method = req.adminSession.method;
+      res.json({
+        user: publicUser(req.admin), method,
+        needsTwoFactor: !req.admin.totpEnabled && !['passkey', 'cloudflare'].includes(method) && await twoFactorRequired(),
+        needsPassword: Boolean(req.admin.mustChange) && method !== 'cloudflare',
+      });
     });
 
     api.post('/logout', async (req, res) => {
@@ -475,12 +533,14 @@ export function createSecurity({ prisma, now, log, publicUser, sessionSecret, no
   // ---------------- gates: a one-time password, then two-factor when it is required ----------------
   function mountGates(api) {
     api.use(async (req, res, next) => {
-      if (req.admin.mustChange) {
+      // A Cloudflare (SAML) sign-in never used the panel's password, so a pending one-time password doesn't hold it.
+      if (req.admin.mustChange && req.adminSession.method !== 'cloudflare') {
         res.status(403).json({ error: 'must_change' });
         return;
       }
-      // A passkey counts as two factors; otherwise a required second factor must be set up first.
-      if (!req.admin.totpEnabled && req.adminSession.method !== 'passkey' && await twoFactorRequired()) {
+      // A passkey counts as two factors, and so does Cloudflare's sign-in (the SAML provider asks its own);
+      // otherwise a required second factor must be set up first.
+      if (!req.admin.totpEnabled && !['passkey', 'cloudflare'].includes(req.adminSession.method) && await twoFactorRequired()) {
         res.status(403).json({ error: 'must_two_factor' });
         return;
       }

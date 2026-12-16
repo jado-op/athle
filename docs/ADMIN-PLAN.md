@@ -85,3 +85,8 @@ Status: `[x]` done and deployed, `[~]` built locally, not pushed yet, `[ ]` open
   Store version's state, 32 tester crashes (device, system, build, the log on tap; never who or their comment), 31 reviews
   (no nickname). New crashes, reviews and a red check on master become 'builds' alerts.
 
+- `[x]` Sign in through Cloudflare Access (owner, 2026-12-16, #35): the same SAML sign-in as the team's Claude organisation.
+  Cloudflare Access sits in front of the admin paths; the server verifies Cloudflare's token itself (`lib/cfAccess.js`: RS256,
+  the team's published keys, issuer, audience tag, expiry, a person's email) and signs in the admin whose email matches. Counts
+  as two factors; a pending one-time password doesn't hold it. Password and passkey stay as the way in when Cloudflare is down.
+  Off until the server .env has `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD`.

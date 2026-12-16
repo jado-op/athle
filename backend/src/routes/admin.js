@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import express from 'express';
 
+import { cfAccessConfig, createAccessKeyStore } from '../lib/cfAccess.js';
 import { hashPassword, oneTimePassword, ROLES } from '../lib/adminAuth.js';
 import { createPresence, createWatcher, mountAlerts } from './adminAlerts.js';
 import { createDrafter, mountInbox } from './adminInbox.js';
@@ -42,6 +43,12 @@ const CAN = {
   activity: ['owner'],
 };
 
+// Cloudflare Access sign-in, only when the server's .env names the team and the application (lib/cfAccess.js).
+const defaultAccess = (fetchImpl) => {
+  const config = cfAccessConfig(process.env);
+  return config ? { config, keyStore: createAccessKeyStore(config, { fetchImpl }) } : null;
+};
+
 const publicUser = (u) => ({
   id: u.id, username: u.username, name: u.name, role: u.role, mustChange: u.mustChange,
   disabled: u.disabled, lastLoginAt: u.lastLoginAt, lastSeenAt: u.lastSeenAt ?? null, createdAt: u.createdAt,
@@ -66,7 +73,7 @@ const readJson = (file) => {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
 };
 
-export function adminRouter({ prisma, webDir, packsDir, campusDir, sessionSecret, background = false, fetchImpl = fetch, drafter = createDrafter(), now = () => Date.now() }) {
+export function adminRouter({ prisma, webDir, packsDir, campusDir, sessionSecret, background = false, fetchImpl = fetch, drafter = createDrafter(), now = () => Date.now(), access = defaultAccess(fetchImpl) }) {
   const router = express.Router();
 
   // ---- the API ----
@@ -97,7 +104,7 @@ export function adminRouter({ prisma, webDir, packsDir, campusDir, sessionSecret
     setInterval(() => builds.tick().catch((err) => console.error('admin builds:', err.message)), 5 * 60_000).unref();
   }
 
-  const security = createSecurity({ prisma, now, log, publicUser, sessionSecret, notify });
+  const security = createSecurity({ prisma, now, log, publicUser, sessionSecret, notify, access });
   security.mountPublic(api);
   api.use(security.sessionMiddleware);
   security.mountSelf(api);
