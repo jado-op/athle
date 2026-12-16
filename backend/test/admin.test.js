@@ -4,85 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-import express from 'express';
-
 import { checkPassword, hashPassword } from '../src/lib/adminAuth.js';
-import { adminRouter } from '../src/routes/admin.js';
+import { addUser, fakePrisma, serve } from './helpers/adminFake.js';
 
-// A small in-memory stand-in for the Prisma calls the admin router makes.
-function fakePrisma() {
-  const db = { users: [], sessions: [], activity: [], reports: [], support: [], shared: [], athletes: [] };
-  let n = 0;
-  const id = () => `id-${(n += 1)}`;
-  const match = (row, where = {}) => Object.entries(where).every(([k, v]) => {
-    if (k === 'OR') return v.some((w) => match(row, w));
-    if (k === 'NOT') return !match(row, v);
-    if (v && typeof v === 'object' && !(v instanceof Date)) {
-      if ('lt' in v) return row[k] < v.lt;
-      if ('gt' in v) return row[k] != null && row[k] > v.gt;
-      if ('gte' in v) return row[k] >= v.gte;
-      if ('in' in v) return v.in.includes(row[k]);
-    }
-    return row[k] === v;
-  });
-  const table = (rows, defaults = () => ({})) => ({
-    findUnique: async ({ where, include }) => {
-      const row = rows().find((r) => match(r, where));
-      if (row && include?.user) return { ...row, user: db.users.find((u) => u.id === row.userId) };
-      return row ?? null;
-    },
-    findMany: async ({ where } = {}) => rows().filter((r) => match(r, where)),
-    count: async ({ where } = {}) => rows().filter((r) => match(r, where)).length,
-    create: async ({ data }) => { const row = { ...defaults(), ...data }; rows().push(row); return row; },
-    update: async ({ where, data }) => { const row = rows().find((r) => match(r, where)); Object.assign(row, data); return row; },
-    updateMany: async ({ where, data }) => { const hit = rows().filter((r) => match(r, where)); hit.forEach((r) => Object.assign(r, data)); return { count: hit.length }; },
-    deleteMany: async ({ where }) => {
-      const keep = rows().filter((r) => !match(r, where));
-      const removed = rows().length - keep.length;
-      rows().splice(0, rows().length, ...keep);
-      return { count: removed };
-    },
-    groupBy: async () => [],
-  });
-  const prisma = {
-    db,
-    adminUser: table(() => db.users, () => ({ id: id(), mustChange: true, disabled: false, createdAt: new Date(), lastLoginAt: null })),
-    adminSession: table(() => db.sessions),
-    adminActivity: table(() => db.activity, () => ({ id: id(), createdAt: new Date() })),
-    report: table(() => db.reports),
-    supportMessage: table(() => db.support),
-    sharedWorkout: table(() => db.shared),
-    athlete: table(() => db.athletes),
-    team: table(() => []),
-    teamMember: table(() => []),
-    teamStaff: table(() => []),
-    pushDevice: table(() => []),
-    consentRequest: table(() => []),
-    session: table(() => []),
-    checkIn: table(() => []),
-    knowledgeAction: table(() => []),
-  };
-  return prisma;
-}
-
-async function serve(prisma, webDir) {
-  const app = express();
-  app.use(express.json());
-  app.use(adminRouter({ prisma, webDir }));
-  const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
-  const base = `http://127.0.0.1:${server.address().port}`;
-  const call = async (p, { method = 'GET', body, token } = {}) => {
-    const res = await fetch(`${base}${p}`, {
-      method, headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
-      body: body ? JSON.stringify(body) : undefined, redirect: 'manual',
-    });
-    return { status: res.status, headers: res.headers, body: await res.json().catch(() => null) };
-  };
-  return { call, close: () => new Promise((r) => server.close(r)) };
-}
-
-const addUser = (prisma, { username, role = 'owner', password = 'correct horse battery', mustChange = false }) =>
-  prisma.adminUser.create({ data: { username, name: username[0].toUpperCase() + username.slice(1), role, passwordHash: hashPassword(password), mustChange } });
 
 test('passwords hash with scrypt and check', () => {
   const stored = hashPassword('a long admin password');

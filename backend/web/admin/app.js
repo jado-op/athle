@@ -95,9 +95,10 @@ async function call(path, { method = 'GET', body } = {}) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && path !== 'login') { signOutLocal(); throw new Error('signed_out'); }
+  if (res.status === 401 && !path.startsWith('login')) { signOutLocal(); throw new Error('signed_out'); }
   if (res.status === 403 && data.error === 'must_change') { renderPassword(true); throw new Error('must_change'); }
-  if (!res.ok) throw Object.assign(new Error(data.error || 'failed'), { status: res.status });
+  if (res.status === 403 && data.error === 'must_two_factor') { if (!hold) renderTwoFactorSetup(true); throw new Error('must_two_factor'); }
+  if (!res.ok) throw Object.assign(new Error(data.error || 'failed'), { status: res.status, data });
   return data;
 }
 
@@ -110,36 +111,153 @@ function signOutLocal() {
   renderLogin();
 }
 
+// This browser's own random id, so a sign-in from a new device can be noticed.
+function deviceId() {
+  let id = localStorage.getItem('athle-admin-device');
+  if (!id) {
+    id = Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem('athle-admin-device', id);
+  }
+  return id;
+}
+
+// ---------- WebAuthn helpers (base64url ⇄ bytes) ----------
+const fromB64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')), (c) => c.charCodeAt(0));
+const toB64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const passkeysWork = () => Boolean(window.PublicKeyCredential && navigator.credentials);
+
+async function signedIn(r) {
+  localStorage.setItem(TOKEN_KEY, r.token);
+  me = r.user;
+  if (me.mustChange) { renderPassword(true); return; }
+  const m = await call('me');
+  if (m.needsTwoFactor && r.method !== 'passkey') renderTwoFactorSetup(true); else start();
+}
+
 // ---------- sign in ----------
 function mark() {
   return h('div', { class: 'mark' }, h('img', { src: '../dashboard/icon.png', alt: '' }),
     h('div', {}, h('span', { html: WORDMARK }), h('small', {}, 'Admin')));
 }
 
+const LOGIN_ERRORS = {
+  too_many: 'Too many tries. Wait 15 minutes.',
+  blocked: 'Sign-in from this address is blocked for now.',
+  country: 'Sign-in is not allowed from this country.',
+  wrong_code: 'That code is wrong. Try the newest one.',
+  expired: 'That took too long. Start again.',
+};
+
 function renderLogin(message = '') {
   const err = h('p', { class: 'err', role: 'alert' }, message);
-  const user = h('input', { id: 'u', autocomplete: 'username', required: true, autocapitalize: 'none', spellcheck: 'false' });
+  const user = h('input', { id: 'u', autocomplete: 'username webauthn', required: true, autocapitalize: 'none', spellcheck: 'false' });
   const pw = h('input', { id: 'p', type: 'password', autocomplete: 'current-password', required: true });
   const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Sign in');
   const form = h('form', { class: 'login-card glass', onsubmit: async (e) => {
     e.preventDefault();
     btn.disabled = true; err.textContent = '';
     try {
-      const r = await call('login', { method: 'POST', body: { username: user.value, password: pw.value } });
-      localStorage.setItem(TOKEN_KEY, r.token);
-      me = r.user;
-      if (me.mustChange) renderPassword(true); else start();
+      const r = await call('login', { method: 'POST', body: { username: user.value, password: pw.value, deviceId: deviceId() } });
+      if (r.step === 'code') renderCode(r.ticket); else await signedIn(r);
     } catch (x) {
-      err.textContent = x.message === 'too_many' ? 'Too many tries. Wait 15 minutes.' : 'That name or password is wrong.';
+      err.textContent = LOGIN_ERRORS[x.message] ?? 'That name or password is wrong.';
       btn.disabled = false;
     }
-  } }, mark(), h('h1', {}, 'Sign in'), h('label', { for: 'u' }, 'Name'), user, h('label', { for: 'p' }, 'Password'), pw, btn, err);
+  } }, mark(), h('h1', {}, 'Sign in'), h('label', { for: 'u' }, 'Name'), user, h('label', { for: 'p' }, 'Password'), pw, btn,
+  passkeysWork() ? h('button', { class: 'btn', type: 'button', onclick: () => passkeySignIn(err) }, 'Sign in with a passkey') : null, err);
   app.replaceChildren(h('main', { class: 'login' }, form));
   user.focus();
 }
 
+async function passkeySignIn(err) {
+  err.textContent = '';
+  try {
+    const o = await call('login/passkey/options', { method: 'POST' });
+    const cred = await navigator.credentials.get({ publicKey: { ...o.publicKey, challenge: fromB64u(o.publicKey.challenge) } });
+    const r = await call('login/passkey', {
+      method: 'POST',
+      body: {
+        id: o.id, deviceId: deviceId(),
+        credential: {
+          id: cred.id,
+          response: {
+            clientDataJSON: toB64u(cred.response.clientDataJSON),
+            authenticatorData: toB64u(cred.response.authenticatorData),
+            signature: toB64u(cred.response.signature),
+          },
+        },
+      },
+    });
+    await signedIn({ ...r, method: 'passkey' });
+  } catch (x) {
+    if (x.name === 'NotAllowedError' || x.name === 'AbortError') return; // cancelled in the system sheet
+    err.textContent = LOGIN_ERRORS[x.message] ?? 'That passkey did not work here.';
+  }
+}
+
+function renderCode(ticket) {
+  const err = h('p', { class: 'err', role: 'alert' });
+  const code = h('input', { id: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', required: true, maxlength: '11', spellcheck: 'false' });
+  const form = h('form', { class: 'login-card glass', onsubmit: async (e) => {
+    e.preventDefault();
+    err.textContent = '';
+    try {
+      await signedIn(await call('login/code', { method: 'POST', body: { ticket, code: code.value } }));
+    } catch (x) {
+      if (x.message === 'expired') { renderLogin(LOGIN_ERRORS.expired); return; }
+      err.textContent = LOGIN_ERRORS[x.message] ?? 'That code is wrong.';
+      code.select();
+    }
+  } }, mark(), h('h1', {}, 'Your code'),
+  h('p', { class: 'muted' }, 'The 6-digit code from your authenticator app. Lost it? Type one of your recovery codes.'),
+  h('label', { for: 'code' }, 'Code'), code, h('button', { class: 'btn primary', type: 'submit' }, 'Continue'),
+  h('button', { class: 'linkish', type: 'button', onclick: () => renderLogin() }, 'Back'), err);
+  app.replaceChildren(h('main', { class: 'login' }, form));
+  code.focus();
+}
+
+// Two-factor setup: a QR code (or the secret by hand), then one code to switch it on, then the recovery codes once.
+async function renderTwoFactorSetup(forced) {
+  clearInterval(timer);
+  clearInterval(pulseTimer);
+  pulseTimer = null;
+  hold = true;
+  const err = h('p', { class: 'err', role: 'alert' });
+  let setup;
+  try { setup = await call('me/totp/setup', { method: 'POST' }); } catch (x) { hold = false; if (x.message === 'already_on') start(); return; }
+  const code = h('input', { id: 'tc', inputmode: 'numeric', autocomplete: 'one-time-code', required: true, maxlength: '6' });
+  const qr = h('div', { class: 'qr', html: setup.qr });
+  const form = h('form', { class: 'login-card glass wide', onsubmit: async (e) => {
+    e.preventDefault();
+    try {
+      const r = await call('me/totp/enable', { method: 'POST', body: { code: code.value } });
+      renderRecovery(r.recoveryCodes);
+    } catch (x) { err.textContent = x.message === 'wrong_code' ? 'That code is wrong. Check the time on your phone.' : 'That did not work.'; }
+  } }, mark(), h('h1', {}, 'Two-factor sign-in'),
+  h('p', { class: 'muted' }, forced ? 'This admin asks everyone for a second step. Scan the code with an authenticator app (Apple Passwords, 1Password, Google Authenticator), then type the 6 digits it shows.'
+    : 'Scan the code with an authenticator app (Apple Passwords, 1Password, Google Authenticator), then type the 6 digits it shows.'),
+  qr, h('p', { class: 'small muted' }, 'Can\'t scan? Enter this key by hand: ', h('code', { class: 'mono' }, setup.secret.replace(/(.{4})/g, '$1 ').trim())),
+  h('label', { for: 'tc' }, 'Code'), code, h('button', { class: 'btn primary', type: 'submit' }, 'Turn on'),
+  forced ? h('button', { class: 'linkish', type: 'button', onclick: logout }, 'Sign out') : h('button', { class: 'linkish', type: 'button', onclick: () => { hold = false; start(); } }, 'Cancel'), err);
+  app.replaceChildren(h('main', { class: 'login' }, form));
+  code.focus();
+}
+
+function renderRecovery(codes) {
+  hold = true;
+  const list = h('ol', { class: 'codes' }, codes.map((c) => h('li', { class: 'mono' }, c)));
+  app.replaceChildren(h('main', { class: 'login' }, h('div', { class: 'login-card glass wide' }, mark(), h('h1', {}, 'Recovery codes'),
+    h('p', { class: 'muted' }, 'Each works once if your phone is gone. Keep them in your password manager. They are shown only now.'),
+    list,
+    h('div', { class: 'row-actions' },
+      h('button', { class: 'btn', type: 'button', onclick: () => navigator.clipboard?.writeText(codes.join('\n')).then(() => toast('Copied')) }, 'Copy'),
+      h('button', { class: 'btn primary', type: 'button', onclick: () => { hold = false; toast('Two-factor is on'); start(); } }, 'I saved them')))));
+}
+
 function renderPassword(forced) {
   clearInterval(timer);
+  clearInterval(pulseTimer);
+  pulseTimer = null;
   const err = h('p', { class: 'err', role: 'alert' });
   const cur = h('input', { type: 'password', autocomplete: 'current-password', required: true, id: 'c' });
   const next = h('input', { type: 'password', autocomplete: 'new-password', minlength: '12', required: true, id: 'n' });
@@ -170,6 +288,7 @@ const VIEWS = [
   { id: 'inbox', title: 'Inbox', group: 'ATHLE', badge: () => counts.reports + counts.support },
   { id: 'content', title: 'Content', group: 'App' },
   { id: 'server', title: 'Server', group: 'App' },
+  { id: 'security', title: 'Security', group: 'Team' },
   { id: 'people', title: 'People', group: 'Team', roles: ['owner'] },
   { id: 'activity', title: 'Activity', group: 'Team', roles: ['owner'] },
 ];
@@ -255,6 +374,75 @@ function metric(label, value, note, { lit = false, href = null, unit = null } = 
 }
 const section = (title, note, ...kids) => h('section', { class: 'section' },
   h('div', { class: 'section-head' }, h('div', {}, h('h2', {}, title), note ? h('p', { class: 'muted small' }, note) : null)), ...kids);
+
+
+const ERR = {
+  wrong_code: 'That code is wrong.', wrong_password: 'That password is wrong.', required: 'Two-factor is required here.',
+  turn_on_yours_first: 'Turn on your own two-factor first.', own_address: 'That is your own address.',
+  would_lock_you_out: 'That list leaves out your own country.', invalid: 'Check what you typed.', origin: 'Passkeys work only on the admin\'s own address.',
+};
+
+// A small native dialog asking for one value; resolves to the value or null.
+function ask(title, label, attrs = {}) {
+  return new Promise((resolve) => {
+    const input = h('input', { id: 'ask', required: true, ...attrs });
+    const dlg = h('dialog', { class: 'ask glass' });
+    const done = (v) => { dlg.close(); dlg.remove(); resolve(v); };
+    dlg.append(h('form', { method: 'dialog', onsubmit: (e) => { e.preventDefault(); done(input.value); } },
+      h('h2', {}, title), h('label', { for: 'ask' }, label), input,
+      h('div', { class: 'row-actions', style: { marginTop: '14px' } }, h('button', { class: 'btn primary', type: 'submit' }, 'Continue'),
+        h('button', { class: 'btn', type: 'button', onclick: () => done(null) }, 'Cancel'))));
+    dlg.addEventListener('cancel', () => done(null));
+    document.body.append(dlg);
+    hold = true;
+    dlg.showModal();
+    input.focus();
+  }).finally(() => { hold = false; });
+}
+
+async function addPasskey() {
+  const o = await call('me/passkeys/options', { method: 'POST' });
+  const pk = o.publicKey;
+  const cred = await navigator.credentials.create({
+    publicKey: {
+      ...pk, challenge: fromB64u(pk.challenge), user: { ...pk.user, id: fromB64u(pk.user.id) },
+      excludeCredentials: pk.excludeCredentials.map((c) => ({ ...c, id: fromB64u(c.id) })),
+    },
+  });
+  await call('me/passkeys', {
+    method: 'POST',
+    body: { id: o.id, credential: { id: cred.id, response: { clientDataJSON: toB64u(cred.response.clientDataJSON), attestationObject: toB64u(cred.response.attestationObject) } } },
+  });
+}
+
+function ownerSecurity(o, act) {
+  const countries = h('input', { id: 'cc', value: o.settings.allowedCountries.join(', '), placeholder: 'empty = any country, e.g. DE, US', autocapitalize: 'characters' });
+  const ip = h('input', { id: 'bip', placeholder: '203.0.113.7', required: true });
+  const hours = h('select', { id: 'bh' }, [[24, '1 day'], [168, '1 week'], [720, '30 days'], [8760, '1 year']].map(([v, l]) => h('option', { value: v }, l)));
+  const resultWord = { ok: 'signed in', wrong_login: 'wrong password', wrong_code: 'wrong code', blocked: 'blocked address', country: 'country not allowed', disabled: 'login turned off' };
+  return [
+    h('div', { class: 'section page-head' }, h('div', {}, h('h1', {}, 'Who can get in'), h('p', { class: 'lede' }, `For owners. ${o.failedToday} failed sign-ins in the last 24 hours.`))),
+    h('div', { class: 'grid two' },
+      h('div', { class: 'glass card' }, h('h2', {}, 'Two-factor for everyone'),
+        h('p', { class: 'muted small' }, o.people.map((p) => `${p.name}: ${p.twoFactor ? 'code' : p.passkeys ? 'passkey' : 'password only'}`).join(' · ')),
+        h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: o.settings.require2fa, onchange: (e) => act(() => call('security/settings', { method: 'POST', body: { require2fa: e.target.checked } }), 'Saved') }),
+          h('span', {}, 'Ask everyone for a code or a passkey'))),
+      h('form', { class: 'glass card', onsubmit: (e) => { e.preventDefault(); act(() => call('security/settings', { method: 'POST', body: { allowedCountries: countries.value.split(/[\s,]+/).filter(Boolean) } }), 'Saved'); } },
+        h('h2', {}, 'Allowed countries'), h('p', { class: 'muted small' }, `Sign-in only from these (two-letter codes). You are in ${o.yourCountry ?? 'an unknown country'} now.`),
+        h('div', { class: 'form-row' }, h('div', {}, h('label', { for: 'cc' }, 'Countries'), countries), h('button', { class: 'btn primary', type: 'submit' }, 'Save')))),
+    section('Blocked addresses', 'Twenty failed sign-ins in an hour block an address for a day by themselves.',
+      h('div', { class: 'glass list' }, o.blocks.length ? o.blocks.map((b) => h('div', { class: 'item' }, h('div', { class: 'top' },
+        h('span', {}, h('b', { class: 'mono' }, b.ip), ` · ${b.reason} · by ${b.by}`), h('span', { class: 'row-actions' }, h('span', { class: 'faint small' }, `until ${new Date(b.until).toLocaleString('en-GB')}`),
+          h('button', { class: 'btn small', onclick: () => act(() => call(`security/blocks/${encodeURIComponent(b.ip)}`, { method: 'DELETE' }), 'Unblocked') }, 'Unblock'))))) : h('p', { class: 'empty' }, 'Nothing blocked.')),
+      h('form', { class: 'glass card form-row', style: { marginTop: '14px' }, onsubmit: (e) => { e.preventDefault(); act(() => call('security/blocks', { method: 'POST', body: { ip: ip.value.trim(), hours: Number(hours.value) } }), 'Blocked'); } },
+        h('div', {}, h('label', { for: 'bip' }, 'Address'), ip), h('div', {}, h('label', { for: 'bh' }, 'For'), hours), h('button', { class: 'btn', type: 'submit' }, 'Block'))),
+    section('Sign-in tries', 'The last 150, kept 90 days.',
+      h('div', { class: 'glass' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'When'), h('th', {}, 'Name'), h('th', {}, 'Result'), h('th', {}, 'From'))),
+        h('tbody', {}, o.attempts.map((a) => h('tr', {}, h('td', { class: 'small muted' }, when(a.at)), h('td', {}, a.username),
+          h('td', {}, h('span', { class: `pill${a.result === 'ok' ? '' : ' warn'}` }, resultWord[a.result] ?? a.result)),
+          h('td', { class: 'small muted' }, h('span', { class: 'mono' }, a.ip), a.country ? ` · ${a.country}` : ''))))))),
+  ];
+}
 
 // ---------- views ----------
 const RENDER = {
@@ -402,9 +590,10 @@ const RENDER = {
       h('td', {}, h('b', {}, u.name), h('div', { class: 'faint small' }, u.username)),
       h('td', {}, u.id === d.you ? h('span', { class: 'pill' }, u.role) : h('select', { 'aria-label': `Role of ${u.name}`, onchange: (e) => patch(u, { role: e.target.value }, 'Role changed') },
         d.roles.map((r) => h('option', { value: r, selected: r === u.role }, r)))),
-      h('td', { class: 'small muted' }, u.disabled ? 'Off' : u.mustChange ? 'Waiting for first sign-in' : `Signed in ${when(u.lastLoginAt)}`),
+      h('td', { class: 'small muted' }, u.disabled ? 'Off' : u.mustChange ? 'Waiting for first sign-in' : `Signed in ${when(u.lastLoginAt)}`, h('div', {}, u.twoFactor ? 'Two-factor on' : 'Password only')),
       h('td', {}, u.id === d.you ? null : h('div', { class: 'row-actions' },
         h('button', { class: 'btn small', onclick: () => patch(u, { resetPassword: true }, 'New password made') }, 'New password'),
+        u.twoFactor ? h('button', { class: 'btn small', onclick: () => { if (confirm(`Reset ${u.name}'s two-factor and passkeys? Use this when their phone is lost.`)) patch(u, { resetTwoFactor: true }, 'Two-factor reset'); } }, 'Reset two-factor') : null,
         h('button', { class: `btn small${u.disabled ? '' : ' danger'}`, onclick: () => patch(u, { disabled: !u.disabled }, u.disabled ? 'Turned on' : 'Turned off') }, u.disabled ? 'Turn on' : 'Turn off')))));
     const name = h('input', { id: 'pn', required: true, maxlength: '60' });
     const username = h('input', { id: 'pu', required: true, pattern: '[a-z0-9._\\-]{2,32}', autocapitalize: 'none', spellcheck: 'false' });
@@ -424,6 +613,56 @@ const RENDER = {
       h('div', { class: 'glass' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Person'), h('th', {}, 'Role'), h('th', {}, 'Status'), h('th', {}, ''))), h('tbody', {}, rows))),
       h('div', { class: 'section' }, form), result,
     ];
+  },
+
+  async security() {
+    const d = await call('me/security');
+    const owner = me.role === 'owner' ? await call('security') : null;
+    const act = async (fn, done) => { try { await fn(); if (done) toast(done); hold = false; refresh(); } catch (x) { if (!['signed_out'].includes(x.message)) toast(ERR[x.message] ?? 'That did not work'); } };
+    const email = h('input', { id: 'em', type: 'email', value: d.email ?? '', placeholder: 'you@example.com', autocomplete: 'email' });
+
+    const twoFactor = h('div', { class: 'glass card' }, h('h2', {}, 'Two-factor sign-in'),
+      h('p', { class: 'muted small' }, d.twoFactor.enabled
+        ? `On. ${d.twoFactor.recoveryLeft} recovery codes left.${d.twoFactor.required ? ' Required for everyone here.' : ''}`
+        : 'Off. A code from your phone after the password keeps a stolen password useless.'),
+      h('div', { class: 'row-actions' }, d.twoFactor.enabled ? [
+        h('button', { class: 'btn small', onclick: async () => {
+          const code = await ask('New recovery codes', 'A code from your authenticator app', { inputmode: 'numeric', autocomplete: 'one-time-code' });
+          if (code) act(async () => renderRecovery((await call('me/recovery', { method: 'POST', body: { code } })).recoveryCodes));
+        } }, 'New recovery codes'),
+        d.twoFactor.required ? null : h('button', { class: 'btn small danger', onclick: async () => {
+          const password = await ask('Turn off two-factor', 'Your password', { type: 'password', autocomplete: 'current-password' });
+          if (password) act(() => call('me/totp/disable', { method: 'POST', body: { password } }), 'Two-factor is off');
+        } }, 'Turn off'),
+      ] : h('button', { class: 'btn primary', onclick: () => renderTwoFactorSetup(false) }, 'Turn on')));
+
+    const passkeys = h('div', { class: 'glass card' }, h('h2', {}, 'Passkeys'),
+      h('p', { class: 'muted small' }, 'Sign in with Face ID, Touch ID or your phone instead of the password and code. A passkey works on the address it was made on.'),
+      d.passkeys.length ? h('dl', { class: 'kv' }, ...d.passkeys.flatMap((k) => [h('dt', {}, k.label), h('dd', {}, `added ${when(k.createdAt)}${k.lastUsedAt ? `, used ${when(k.lastUsedAt)}` : ''} `,
+        h('button', { class: 'linkish', onclick: () => { if (confirm(`Remove the passkey "${k.label}"?`)) act(() => call(`me/passkeys/${encodeURIComponent(k.id)}`, { method: 'DELETE' }), 'Passkey removed'); } }, 'Remove'))])) : null,
+      passkeysWork() ? h('div', { class: 'row-actions', style: { marginTop: '14px' } }, h('button', { class: 'btn small', onclick: () => act(addPasskey, 'Passkey added') }, 'Add a passkey'))
+        : h('p', { class: 'small faint' }, 'This browser has no passkeys.'));
+
+    const sessions = h('div', { class: 'glass' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Session'), h('th', {}, 'Where'), h('th', {}, 'Last seen'), h('th', {}, ''))),
+      h('tbody', {}, d.sessions.map((x) => h('tr', {},
+        h('td', {}, h('b', {}, x.device), x.current ? h('span', { class: 'pill', style: { marginLeft: '8px' } }, 'this one') : null, h('div', { class: 'faint small' }, `via ${x.method ?? 'password'}`)),
+        h('td', { class: 'small muted' }, [x.country, x.ip].filter(Boolean).join(' · ') || '–'),
+        h('td', { class: 'small muted' }, when(x.lastSeenAt ?? x.createdAt)),
+        h('td', {}, x.current ? null : h('button', { class: 'btn small', onclick: () => act(() => call(`me/sessions/${x.id}`, { method: 'DELETE' }), 'Signed out') }, 'Sign out')))))));
+
+    const body = [
+      h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Security'), h('p', { class: 'lede' }, 'Your sign-in, your devices, and who can get in.'))),
+      h('div', { class: 'grid two' }, twoFactor, passkeys),
+      section('Alerts by email', 'New-device sign-ins and urgent alerts go here. Optional.',
+        h('form', { class: 'glass card form-row', onsubmit: (e) => { e.preventDefault(); act(() => call('me/email', { method: 'POST', body: { email: email.value } }), 'Saved'); } },
+          h('div', {}, h('label', { for: 'em' }, 'Email'), email), h('button', { class: 'btn primary', type: 'submit' }, 'Save'))),
+      h('section', { class: 'section' }, h('div', { class: 'section-head' }, h('div', {}, h('h2', {}, 'Your sessions'), h('p', { class: 'muted small' }, 'Each browser signed in as you. Sessions end after 12 hours.')),
+        d.sessions.length > 1 ? h('button', { class: 'btn small', onclick: () => act(() => call('me/sessions/others', { method: 'POST' }), 'Signed out everywhere else') }, 'Sign out everywhere else') : null), sessions),
+      section('Your devices', 'Browsers you have signed in from. A new one sends you an alert.',
+        h('div', { class: 'glass list' }, d.devices.length ? d.devices.map((v) => h('div', { class: 'item' }, h('div', { class: 'top' }, h('b', {}, v.label), h('span', { class: 'faint small' }, `first ${when(v.firstSeenAt)} · last ${when(v.lastSeenAt)}`)))) : h('p', { class: 'empty' }, 'None yet.'))),
+    ];
+    if (owner) body.push(...ownerSecurity(owner, act));
+    return body;
   },
 
   async activity() {
@@ -533,7 +772,7 @@ async function refresh() {
     window.scrollTo(0, y);
     if (focused) document.getElementById(focused)?.focus();
   } catch (x) {
-    if (!['signed_out', 'must_change'].includes(x.message)) toast('Could not load. Trying again.');
+    if (!['signed_out', 'must_change', 'must_two_factor'].includes(x.message)) toast('Could not load. Trying again.');
   } finally {
     rendering = false;
   }
@@ -556,9 +795,12 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 (async () => {
   if (!localStorage.getItem(TOKEN_KEY)) { renderLogin(); return; }
   try {
-    me = (await call('me')).user;
-    if (me.mustChange) renderPassword(true); else start();
+    const m = await call('me');
+    me = m.user;
+    if (me.mustChange) renderPassword(true);
+    else if (m.needsTwoFactor) renderTwoFactorSetup(true);
+    else start();
   } catch (x) {
-    if (x.message !== 'must_change') renderLogin();
+    if (!['must_change', 'must_two_factor'].includes(x.message)) renderLogin();
   }
 })();

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sends due parent emails through this server's sendmail (Postfix, DKIM).
+"""Sends due parent emails, and the admin panel's mail, through this server's sendmail (Postfix, DKIM).
 
 Cron (root):
   */10 * * * * /usr/bin/python3 /root/fitness/backend/deploy/parent-emails.py >> /var/log/fitness-parent-emails.log 2>&1
@@ -26,7 +26,9 @@ def main():
             continue
         m = json.loads(line)
         msg = EmailMessage()
-        msg["From"] = FROM
+        msg["From"] = m.get("from", FROM)
+        if m.get("replyTo"):
+            msg["Reply-To"] = m["replyTo"]
         msg["To"] = m["to"]
         msg["Subject"] = m["subject"]
         msg["Date"] = email.utils.formatdate(localtime=False)
@@ -42,6 +44,8 @@ def main():
         except subprocess.CalledProcessError as err:
             # One failed message never stops the rest of the batch.
             print(f"sendmail failed for one message: {err}", file=sys.stderr)
+            if m["kind"] == "admin":
+                script("failed", "admin", m["ref"])
             continue
         script("sent", m["kind"], m.get("ref", m["athleteId"]))
         print(f"{datetime.now(timezone.utc).isoformat()} sent {m['kind']} for {m['athleteId']}", flush=True)

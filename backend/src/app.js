@@ -138,7 +138,7 @@ export function createApp({
     // Parent consent (GDPR Art. 8): public, no sign-in.
     app.use(consentRouter({ prisma, appleRevoker }));
     // The admin panel (page + API, its own sign-in; numbers only about athletes).
-    app.use(adminRouter({ prisma, webDir, packsDir, campusDir }));
+    app.use(adminRouter({ prisma, webDir, packsDir, campusDir, sessionSecret }));
   }
 
   // §3: "content packs, per-sport bundles, versioned and served over HTTPS

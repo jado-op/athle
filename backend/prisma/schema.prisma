@@ -470,16 +470,39 @@ model AdminUser {
   disabled     Boolean   @default(false)
   createdAt    DateTime  @default(now())
   lastLoginAt  DateTime?
+  /// Last request from any of their browsers (who is online).
+  lastSeenAt   DateTime?
+  /// Where alerts and replies-copies go; optional.
+  email        String?
+  /// Two-factor: the TOTP secret, sealed with a key from SESSION_SECRET; on only once confirmed with a code.
+  totpSecret   String?
+  totpEnabled  Boolean   @default(false)
+  /// The last 30-second step used, so a code works once.
+  totpLastStep Int?
+  /// sha256 of the unused recovery codes.
+  recoveryCodes String[] @default([])
+  /// Which events reach this person how: { "<event>": { push: bool, mail: bool } }, quiet hours, sound.
+  prefs        Json?
 
   sessions AdminSession[]
+  passkeys AdminPasskey[]
+  devices  AdminDevice[]
 }
 
 /// A signed-in admin browser. Only the sha256 of the token is stored.
 model AdminSession {
-  tokenHash String   @id
-  userId    String
-  createdAt DateTime @default(now())
-  expiresAt DateTime
+  tokenHash  String    @id
+  /// A public handle for this session (the list of your sessions), never the token.
+  id         String    @unique @default(uuid())
+  userId     String
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime
+  lastSeenAt DateTime?
+  ip         String?
+  country    String?
+  userAgent  String?
+  /// password | passkey
+  method     String?
 
   user AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -495,4 +518,83 @@ model AdminActivity {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+/// Every sign-in try on the admin panel (kept 90 days): who was tried, from where, and what happened.
+model AdminLoginAttempt {
+  id        String   @id @default(uuid())
+  username  String
+  ip        String
+  country   String?
+  /// ok | wrong_login | wrong_code | blocked | country | disabled
+  result    String
+  createdAt DateTime @default(now())
+
+  @@index([ip, createdAt])
+  @@index([createdAt])
+}
+
+/// An address that may not sign in until `until` (automatic after repeated failures, or set by an owner).
+model AdminBlock {
+  ip        String   @id
+  until     DateTime
+  reason    String
+  createdBy String
+  createdAt DateTime @default(now())
+}
+
+/// Panel-wide settings (two-factor required, allowed countries, goals, blocked words …), one JSON value per key.
+model AdminSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+/// A browser an admin has signed in from (a random id the page keeps), to notice a new device.
+model AdminDevice {
+  userId      String
+  deviceHash  String
+  label       String
+  firstSeenAt DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+
+  user AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, deviceHash])
+}
+
+/// A passkey (WebAuthn credential) of an admin.
+model AdminPasskey {
+  /// The credential id, base64url.
+  id         String    @id
+  userId     String
+  label      String
+  /// The public key as a JWK, and its COSE algorithm.
+  publicKey  Json
+  alg        Int
+  rpId       String
+  signCount  Int       @default(0)
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  user AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Mail the panel sends (alerts, replies to support messages). The host's cron (deploy/parent-emails.py) sends
+/// what is due with sendmail and marks it.
+model AdminMail {
+  id        String    @id @default(uuid())
+  to        String
+  subject   String
+  text      String
+  /// alert | reply | report
+  kind      String
+  replyTo   String?
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+  error     String?
+
+  @@index([sentAt])
 }

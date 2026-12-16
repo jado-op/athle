@@ -177,7 +177,9 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th { text-align: left; font-size: 12px; color: var(--faint); font-weight: 600; padding: 12px 22px; }
 td { padding: 14px 22px; border-top: 1px solid var(--hair); vertical-align: middle; }
 .secret { font-family: var(--mono); font-size: 18px; padding: 14px 16px; border-radius: 14px; background: var(--fill); user-select: all; letter-spacing: 0.04em; }
-.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+.form-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.form-row > div { flex: 1 1 200px; min-width: 0; }
+.form-row > .btn { flex: none; min-height: 48px; }
 
 /* ---------- Toasts: a live stack, top right (top centre on a phone) ---------- */
 .toasts {
@@ -236,3 +238,17 @@ td { padding: 14px 22px; border-top: 1px solid var(--hair); vertical-align: midd
 }
 @media (min-width: 861px) { .phone-head { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------- Security ---------- */
+.login-card.wide { width: min(480px, 100%); }
+.qr { width: 196px; height: 196px; padding: 10px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--hair); align-self: center; margin: 6px 0; }
+.qr svg { width: 100%; height: 100%; display: block; }
+.codes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 20px; padding: 16px 20px 16px 40px; margin: 8px 0 14px; border-radius: 16px; background: var(--fill); font-size: 15px; }
+.switch { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-weight: 600; font-size: 15px; cursor: pointer; }
+.switch input { width: 20px; height: 20px; min-height: 0; accent-color: var(--charcoal); }
+code.mono { padding: 2px 6px; border-radius: 6px; background: var(--fill); }
+dialog.ask { border: 0; padding: 26px; width: min(420px, calc(100vw - 32px)); color: var(--ink); }
+dialog.ask form { display: flex; flex-direction: column; gap: 8px; }
+dialog.ask::backdrop { background: rgba(26, 24, 32, 0.28); backdrop-filter: blur(4px); }
+dialog.ask[open] { animation: ask-in 220ms var(--ease-out); }
+@keyframes ask-in { from { opacity: 0; transform: scale(0.97); } }

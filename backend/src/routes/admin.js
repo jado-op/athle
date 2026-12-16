@@ -4,10 +4,9 @@ import path from 'node:path';
 
 import express from 'express';
 
-import {
-  checkPassword, hashPassword, MIN_PASSWORD, newToken, oneTimePassword, ROLES, tokenHash,
-} from '../lib/adminAuth.js';
-import { clientIp, createLimiter } from '../lib/rateLimit.js';
+import { hashPassword, oneTimePassword, ROLES } from '../lib/adminAuth.js';
+import { createNotify } from './adminNotify.js';
+import { createSecurity } from './adminSecurity.js';
 import { currentRelease } from './knowledge.js';
 
 /**
@@ -28,10 +27,7 @@ import { currentRelease } from './knowledge.js';
  * sessions, sign-in limited per address and per name.
  */
 
-const SESSION_MS = 12 * 3_600_000;
 const DAY = 86_400_000;
-// A hash to check against when the name is unknown, so both answers take as long.
-const DUMMY_HASH = hashPassword('athle-admin-no-such-user');
 
 // What each role may change; everyone signed in may read, sign out and set their own password.
 const CAN = {
@@ -42,7 +38,8 @@ const CAN = {
 
 const publicUser = (u) => ({
   id: u.id, username: u.username, name: u.name, role: u.role, mustChange: u.mustChange,
-  disabled: u.disabled, lastLoginAt: u.lastLoginAt, createdAt: u.createdAt,
+  disabled: u.disabled, lastLoginAt: u.lastLoginAt, lastSeenAt: u.lastSeenAt ?? null, createdAt: u.createdAt,
+  email: u.email ?? null, twoFactor: Boolean(u.totpEnabled),
 });
 
 const startOfDay = (t) => {
@@ -63,10 +60,8 @@ const readJson = (file) => {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
 };
 
-export function adminRouter({ prisma, webDir, packsDir, campusDir, now = () => Date.now() }) {
+export function adminRouter({ prisma, webDir, packsDir, campusDir, sessionSecret, now = () => Date.now() }) {
   const router = express.Router();
-  const loginByIp = createLimiter({ max: 10, windowMs: 15 * 60_000 });
-  const loginByName = createLimiter({ max: 8, windowMs: 15 * 60_000 });
 
   // ---- the API ----
   const api = express.Router();
@@ -76,91 +71,19 @@ export function adminRouter({ prisma, webDir, packsDir, campusDir, now = () => D
     next();
   });
 
-  const log = (user, action) => prisma.adminActivity.create({
-    data: { userId: user?.id ?? null, name: user?.name ?? 'unknown', action: String(action).slice(0, 300) },
+  const log = (user, action, name = null) => prisma.adminActivity.create({
+    data: { userId: user?.id ?? null, name: name ?? user?.name ?? 'unknown', action: String(action).slice(0, 300) },
   });
 
-  api.post('/login', async (req, res) => {
-    const username = typeof req.body?.username === 'string' ? req.body.username.trim().toLowerCase() : '';
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    if (loginByIp(clientIp(req)) || (username && loginByName(username))) {
-      res.set('Retry-After', '900');
-      res.status(429).json({ error: 'too_many' });
-      return;
-    }
-    if (!username || !password || username.length > 64 || password.length > 256) {
-      res.status(400).json({ error: 'invalid' });
-      return;
-    }
-    const user = await prisma.adminUser.findUnique({ where: { username } });
-    const ok = checkPassword(password, user?.passwordHash ?? DUMMY_HASH);
-    if (!user || !ok || user.disabled) {
-      res.status(401).json({ error: 'wrong_login' });
-      return;
-    }
-    const token = newToken();
-    await prisma.adminSession.create({
-      data: { tokenHash: tokenHash(token), userId: user.id, expiresAt: new Date(now() + SESSION_MS) },
-    });
-    await prisma.adminSession.deleteMany({ where: { expiresAt: { lt: new Date(now()) } } });
-    const fresh = await prisma.adminUser.update({ where: { id: user.id }, data: { lastLoginAt: new Date(now()) } });
-    await log(user, 'signed in');
-    res.json({ token, user: publicUser(fresh), expiresAt: new Date(now() + SESSION_MS) });
-  });
+  // Alerts beyond the live toasts: mail now; push joins in notify.js.
+  const notify = createNotify({ prisma, now });
 
-  // Everything below needs a session.
-  api.use(async (req, res, next) => {
-    const header = req.get('authorization') ?? '';
-    const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
-    if (!token || token.length > 100) {
-      res.status(401).json({ error: 'signed_out' });
-      return;
-    }
-    const session = await prisma.adminSession.findUnique({ where: { tokenHash: tokenHash(token) }, include: { user: true } });
-    if (!session || session.expiresAt.getTime() <= now() || session.user.disabled) {
-      res.status(401).json({ error: 'signed_out' });
-      return;
-    }
-    req.admin = session.user;
-    req.adminSession = session.tokenHash;
-    next();
-  });
+  const security = createSecurity({ prisma, now, log, publicUser, sessionSecret, notify });
+  security.mountPublic(api);
+  api.use(security.sessionMiddleware);
+  security.mountSelf(api);
+  security.mountGates(api);
 
-  api.get('/me', (req, res) => res.json({ user: publicUser(req.admin) }));
-
-  api.post('/logout', async (req, res) => {
-    await prisma.adminSession.deleteMany({ where: { tokenHash: req.adminSession } });
-    res.json({ ok: true });
-  });
-
-  api.post('/password', async (req, res) => {
-    const current = typeof req.body?.current === 'string' ? req.body.current : '';
-    const next = typeof req.body?.next === 'string' ? req.body.next : '';
-    if (!checkPassword(current, req.admin.passwordHash)) {
-      res.status(400).json({ error: 'wrong_password' });
-      return;
-    }
-    if (next.length < MIN_PASSWORD || next.length > 256 || next === current) {
-      res.status(400).json({ error: 'weak_password' });
-      return;
-    }
-    const user = await prisma.adminUser.update({
-      where: { id: req.admin.id }, data: { passwordHash: hashPassword(next), mustChange: false },
-    });
-    // Every other browser of this person signs out.
-    await prisma.adminSession.deleteMany({ where: { userId: req.admin.id, NOT: { tokenHash: req.adminSession } } });
-    await log(req.admin, 'changed their password');
-    res.json({ user: publicUser(user) });
-  });
-
-  // A one-time password must be replaced before anything else.
-  api.use((req, res, next) => {
-    if (req.admin.mustChange) {
-      res.status(403).json({ error: 'must_change' });
-      return;
-    }
-    next();
-  });
   const only = (roles) => (req, res, next) => {
     if (!roles.includes(req.admin.role)) {
       res.status(403).json({ error: 'not_allowed' });
@@ -168,6 +91,7 @@ export function adminRouter({ prisma, webDir, packsDir, campusDir, now = () => D
     }
     next();
   };
+  security.mountOwner(api, only);
 
   // ---- pulse: what happened since the page last asked (for live toasts) ----
   // Never a name or an id of an athlete: a new account is a count, a support message says only that it came.
@@ -470,6 +394,11 @@ export function adminRouter({ prisma, webDir, packsDir, campusDir, now = () => D
     if (typeof req.body?.disabled === 'boolean' && req.body.disabled !== user.disabled) {
       data.disabled = req.body.disabled; changes.push(req.body.disabled ? 'turned off' : 'turned on');
     }
+    if (req.body?.resetTwoFactor === true && user.id !== req.admin.id) {
+      data.totpEnabled = false; data.totpSecret = null; data.totpLastStep = null; data.recoveryCodes = [];
+      await prisma.adminPasskey.deleteMany({ where: { userId: user.id } });
+      changes.push('second factors reset');
+    }
     let password = null;
     if (req.body?.resetPassword === true) {
       password = oneTimePassword();
@@ -491,7 +420,7 @@ export function adminRouter({ prisma, webDir, packsDir, campusDir, now = () => D
       return;
     }
     const updated = await prisma.adminUser.update({ where: { id: user.id }, data });
-    if (data.disabled || data.passwordHash) await prisma.adminSession.deleteMany({ where: { userId: user.id } });
+    if (data.disabled || data.passwordHash || data.totpEnabled === false) await prisma.adminSession.deleteMany({ where: { userId: user.id } });
     await log(req.admin, `${user.name}: ${changes.join(', ')}`);
     res.json({ user: publicUser(updated), password });
   });
