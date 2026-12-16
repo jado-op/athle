@@ -99,13 +99,15 @@ struct MeView: View {
                 CircleIconButton(systemImage: "pencil", accessibilityLabel: "Edit sport and position") { activeSheet = .sport }
             }
             ScrollView {
+                // Every block is type-erased (AnyView): one nested type for the whole page overflowed the main thread's stack
+                // when SwiftUI resolved it (build 281: EXC_BAD_ACCESS in swift_getTypeByMangledName on opening Me).
                 VStack(alignment: .leading, spacing: 0) {
-                    profileCard
+                    AnyView(profileCard)
                         .padding(.bottom, Space.xl)
                     VStack(alignment: .leading, spacing: Layout.section) {
-                    goalsCard
+                    AnyView(goalsCard)
 
-                    meSection("Training setup") {
+                    AnyView(meSection("Training setup") {
                     menuCard {
                         menuRow(athlete.sports.count > 1 ? "Sports" : "Sport & position", icon: sportInfo.map { SportIcon.name(for: $0.slug) } ?? "sportscourt.fill", tint: AppTheme.brand,
                                 detail: athlete.sports.count > 1
@@ -126,9 +128,9 @@ struct MeView: View {
                         menuDivider
                         coachToggleRow
                     }
-                    }
+                    })
 
-                    meSection("Health & safety") {
+                    AnyView(meSection("Health & safety") {
                     menuCard {
                         menuRow("Apple Health", icon: "heart.fill", tint: AppTheme.red,
                                 detail: !HealthKitManager.shared.isAvailable ? "Unavailable"
@@ -140,9 +142,9 @@ struct MeView: View {
                         menuDivider
                         menuRow("How ATHLE decides", icon: "list.bullet.rectangle", tint: AppTheme.ink, detail: "Rules and sources") { activeSheet = .decisions }
                     }
-                    }
+                    })
 
-                    meSection("Team & family") {
+                    AnyView(meSection("Team & family") {
                     menuCard {
                         menuRow("My team", icon: "person.3.fill", tint: AppTheme.brand, detail: "Join with a code") { activeSheet = .team }
                         menuDivider
@@ -150,9 +152,9 @@ struct MeView: View {
                         menuDivider
                         menuRow("Coach mode", icon: "whistle.fill", tint: AppTheme.orange, detail: "For coaches") { activeSheet = .coach }
                     }
-                    }
+                    })
 
-                    meSection("Settings") {
+                    AnyView(meSection("Settings") {
                     menuCard {
                         menuRow("Help & app tour", icon: "questionmark.circle.fill", tint: AppTheme.ink, detail: "") { activeSheet = .help }
                         menuDivider
@@ -172,18 +174,18 @@ struct MeView: View {
                         winterIconRow
                         #endif
                     }
-                    }
+                    })
 
                     #if os(iOS) && !APP_EXTENSION
-                    meSection("Subscription") {
+                    AnyView(meSection("Subscription") {
                         SubscriptionRow(athlete: athlete)
                             .padding(.horizontal, Layout.tile)
                             .padding(.vertical, Space.xs)
                             .glassSurface()
-                    }
+                    })
                     #endif
 
-                    meSection("Your data", subtitle: "It's yours: export it any time.") {
+                    AnyView(meSection("Your data", subtitle: "It's yours: export it any time.") {
                     menuCard {
                         menuRow("Export my data", icon: "square.and.arrow.up", tint: AppTheme.green, detail: "JSON") { activeSheet = .dataExport }
                         menuDivider
@@ -201,9 +203,9 @@ struct MeView: View {
                                 .lineLimit(1)
                         }
                     }
-                    }
+                    })
 
-                    meSection("About") {
+                    AnyView(meSection("About") {
                     menuCard {
                         linkRow("Privacy policy", icon: "hand.raised.fill", url: AppConfig.backendBaseURL.appending(path: "privacy"))
                         menuDivider
@@ -211,12 +213,12 @@ struct MeView: View {
                         menuDivider
                         linkRow("Support", icon: "questionmark.circle.fill", url: AppConfig.backendBaseURL.appending(path: "support"))
                     }
-                    }
+                    })
 
                     if athlete.isGuest {
-                        guestAccount
+                        AnyView(guestAccount)
                     } else {
-                    meSection("Account", subtitle: "Logging out keeps your account, backed up online. Deleting removes it for good.") {
+                    AnyView(meSection("Account", subtitle: "Logging out keeps your account, backed up online. Deleting removes it for good.") {
                     if consent.isNeeded {
                         ParentConsentCard()
                     }
@@ -237,7 +239,7 @@ struct MeView: View {
                     }
                     .buttonStyle(.secondary)
                     .disabled(isLoggingOut || isDeleting)
-                    }
+                    })
                     }
                     }
 
@@ -281,6 +283,8 @@ struct MeView: View {
                 Text("ATHLE switches at once. Messages from iOS itself follow the next time you open the app.")
             }
             .sheet(item: $activeSheet) { sheet in
+                // Type-erased like the page: twenty cases nest deeply.
+                AnyView(Group {
                 switch sheet {
                 case .sport: SportEditorSheet(athlete: athlete, onSaved: onPlanInputsChanged)
                 case .season: SeasonEditorSheet(athlete: athlete, onSaved: onPlanInputsChanged)
@@ -303,6 +307,7 @@ struct MeView: View {
                 case .emergency: EmergencyCardView()
                 case .schedule: ScheduleSheet(athlete: athlete, onChanged: onPlanInputsChanged)
                 }
+                })
             }
             .confirmationDialog("Delete your account?", isPresented: $showingDeleteConfirmation, titleVisibility: .visible) {
                 Button("Delete everything", role: .destructive) { deleteAccount() }
