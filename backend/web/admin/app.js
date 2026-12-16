@@ -39,14 +39,53 @@ const when = (iso) => {
 const bytes = (b) => (b > 1e9 ? `${(b / 1e9).toFixed(1)} GB` : b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} KB`);
 const duration = (s) => (s > 86400 ? `${Math.floor(s / 86400)} d ${Math.floor((s % 86400) / 3600)} h` : s > 3600 ? `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min` : `${Math.floor(s / 60)} min`);
 
-function toast(text) {
-  let t = document.querySelector('.toast');
-  if (!t) { t = h('div', { class: 'toast', role: 'status' }); document.body.append(t); }
-  t.textContent = text;
-  t.classList.add('show');
-  clearTimeout(t._h);
-  t._h = setTimeout(() => t.classList.remove('show'), 2400);
+// ---------- toasts: a live stack (top right; top on a phone) ----------
+// toast('Saved') for a quick confirmation; toast({ title, detail, href, tone, ms }) for a live event.
+const MAX_TOASTS = 4;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function toastHost() {
+  let host = document.querySelector('.toasts');
+  if (!host) {
+    host = h('section', { class: 'toasts', 'aria-live': 'polite', 'aria-label': 'Notifications' });
+    document.body.append(host);
+  }
+  return host;
 }
+function dismiss(el) {
+  if (!el.isConnected || el.dataset.leaving) return;
+  el.dataset.leaving = '1';
+  clearTimeout(el._timer);
+  el.classList.remove('in');
+  el.classList.add('out');
+  setTimeout(() => el.remove(), reduceMotion.matches ? 0 : 200);
+}
+function arm(el) {
+  clearTimeout(el._timer);
+  el._started = Date.now();
+  el._timer = setTimeout(() => dismiss(el), el._left);
+}
+function toast(input) {
+  const t = typeof input === 'string' ? { title: input, ms: 2600 } : input;
+  const host = toastHost();
+  const body = h('div', { class: 'toast-body' }, h('b', {}, t.title), t.detail ? h('span', {}, t.detail) : null);
+  const el = h('div', { class: `toast${t.tone ? ` ${t.tone}` : ''}${t.href ? ' link' : ''}`, role: 'status' },
+    t.tone === 'open' ? h('i', { class: 'toast-dot', 'aria-hidden': 'true' }) : null,
+    t.href ? h('a', { href: t.href, class: 'toast-main', onclick: () => dismiss(el) }, body) : h('div', { class: 'toast-main' }, body),
+    h('button', { class: 'toast-close', type: 'button', 'aria-label': 'Dismiss', onclick: () => dismiss(el) }, '×'));
+  el._left = t.ms ?? 6000;
+  // Hovering holds it; leaving starts the rest of its time again.
+  el.addEventListener('mouseenter', () => { clearTimeout(el._timer); el._left = Math.max(1200, el._left - (Date.now() - el._started)); });
+  el.addEventListener('mouseleave', () => arm(el));
+  host.prepend(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+  [...host.querySelectorAll('.toast:not([data-leaving])')].slice(MAX_TOASTS).forEach(dismiss);
+  if (document.visibilityState === 'visible') arm(el); else el._paused = true;
+}
+// A toast that arrived while the tab was hidden starts its time when you come back.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  document.querySelectorAll('.toast').forEach((el) => { if (el._paused) { el._paused = false; arm(el); } });
+});
 
 async function call(path, { method = 'GET', body } = {}) {
   const token = localStorage.getItem(TOKEN_KEY);
@@ -66,6 +105,8 @@ function signOutLocal() {
   localStorage.removeItem(TOKEN_KEY);
   me = null;
   clearInterval(timer);
+  clearInterval(pulseTimer);
+  pulseTimer = null;
   renderLogin();
 }
 
@@ -152,6 +193,8 @@ function shell(view, body) {
     h('div', { class: 'who' }, h('div', {}, h('b', {}, me.name), `${me.role[0].toUpperCase()}${me.role.slice(1)} · live`),
       h('div', { class: 'row-actions' },
         h('button', { class: 'linkish', type: 'button', onclick: () => renderPassword(false) }, 'Password'),
+        h('button', { class: 'linkish', type: 'button', 'aria-pressed': String(localStorage.getItem(NOTIFY_KEY) === 'on'), onclick: toggleAlerts },
+          localStorage.getItem(NOTIFY_KEY) === 'on' ? 'Alerts on' : 'Alerts off'),
         h('button', { class: 'linkish', type: 'button', onclick: logout }, 'Sign out'))));
   const tabs = h('nav', { class: 'tabs', 'aria-label': 'Admin' }, visibleViews().map((v) => {
     const n = v.badge?.() ?? 0;
@@ -394,19 +437,92 @@ const RENDER = {
 };
 
 function showSecret(where, title, secret) {
-  clearInterval(timer); // keep it on screen until copied
+  hold = true; // keep it on screen until copied
   where.replaceChildren(h('div', { class: 'glass card section' }, h('h2', {}, title),
     h('p', { class: 'muted small' }, 'Shown once. Hand it over in person or in a private message; the first sign-in asks for a new one.'),
     h('div', { class: 'secret' }, secret),
     h('div', { class: 'row-actions', style: { marginTop: '14px' } },
       h('button', { class: 'btn small', onclick: () => navigator.clipboard?.writeText(secret).then(() => toast('Copied')) }, 'Copy'),
-      h('button', { class: 'btn small', onclick: () => { where.replaceChildren(); start(); } }, 'Done'))));
+      h('button', { class: 'btn small', onclick: () => { hold = false; where.replaceChildren(); refresh(); } }, 'Done'))));
+}
+
+// ---------- live events (toasts, title count, optional system alerts) ----------
+const PULSE_MS = 10_000;
+const NOTIFY_KEY = 'athle-admin-notify';
+let pulseAt = null;
+let pulseTimer = null;
+let unseen = 0;
+const baseTitle = document.title;
+
+function describe(e) {
+  switch (e.type) {
+    case 'athletes': return { title: e.n === 1 ? 'A new athlete joined' : `${e.n} new athletes joined`, href: '#athletes' };
+    case 'report': return { title: 'New report', detail: `A ${e.kind} was reported. Look at it within 24 hours.`, href: '#inbox', tone: 'open' };
+    case 'support': return { title: 'New support message', detail: 'From the support page', href: '#inbox', tone: 'open' };
+    case 'consent': return { title: e.status === 'approved' ? 'A parent said yes' : 'A parent said no', detail: 'Parent consent' };
+    case 'admin': return { title: e.name, detail: e.action, href: me?.role === 'owner' ? '#activity' : null };
+    default: return null;
+  }
+}
+
+function setTitle() { document.title = unseen ? `(${unseen}) ${baseTitle}` : baseTitle; }
+
+function systemAlert(t) {
+  if (localStorage.getItem(NOTIFY_KEY) !== 'on' || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const n = new Notification(t.title, { body: t.detail ?? '', icon: '../dashboard/icon.png', tag: `athle-${t.title}` });
+  n.onclick = () => { window.focus(); if (t.href) location.hash = t.href.slice(1); n.close(); };
+}
+
+async function pulse() {
+  if (!me || me.mustChange) return;
+  try {
+    const d = await call(`pulse${pulseAt ? `?after=${encodeURIComponent(pulseAt)}` : ''}`);
+    const first = pulseAt == null;
+    pulseAt = d.now;
+    if (d.open) counts = d.open;
+    if (first || !d.events.length) return;
+    for (const e of d.events) {
+      const t = describe(e);
+      if (!t) continue;
+      toast(t);
+      if (document.visibilityState !== 'visible') { unseen += 1; systemAlert(t); }
+    }
+    setTitle();
+    // The open view shows what just came in (not while someone types).
+    if (!['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) refresh();
+  } catch { /* the next beat tries again */ }
+}
+
+function startPulse() {
+  clearInterval(pulseTimer);
+  pulseAt = null;
+  pulse();
+  pulseTimer = setInterval(pulse, PULSE_MS);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') { unseen = 0; setTitle(); }
+});
+
+async function toggleAlerts() {
+  if (localStorage.getItem(NOTIFY_KEY) === 'on') {
+    localStorage.removeItem(NOTIFY_KEY);
+    toast('Desktop alerts off');
+  } else if (!('Notification' in window)) {
+    toast({ title: 'This browser has no desktop alerts', ms: 3200 });
+  } else if ((await Notification.requestPermission()) === 'granted') {
+    localStorage.setItem(NOTIFY_KEY, 'on');
+    toast({ title: 'Desktop alerts on', detail: 'You get one when something comes in while this tab is in the background.' });
+  } else {
+    toast({ title: 'Alerts are blocked', detail: 'Allow notifications for this site in the browser settings.', ms: 4200 });
+  }
+  refresh();
 }
 
 // ---------- live ----------
 let rendering = false;
+let hold = false; // a one-time password is on screen: nothing redraws over it
 async function refresh() {
-  if (!me || rendering) return;
+  if (!me || rendering || hold) return;
   rendering = true;
   const view = current();
   try {
@@ -426,6 +542,7 @@ async function refresh() {
 function start() {
   clearInterval(timer);
   refresh();
+  if (!pulseTimer) startPulse();
   // Live: refresh while the tab is visible and nobody is typing.
   timer = setInterval(() => {
     const typing = ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName);

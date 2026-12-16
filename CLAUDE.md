@@ -757,7 +757,8 @@ Respond to Jacob in German unless directed otherwise. Use $HOME in commands.
   person (`AdminUser`, scrypt; bearer token in the page, 12 h; one-time password → own password on first sign-in), roles owner (all +
   People, Activity) / admin (works the inbox) / viewer (reads). Views: Overview, Athletes, Inbox (reports: keep / stop sharing a
   workout; support messages: done), Content (animations, Campus, Tell words, knowledge release), Server, People, Activity; live
-  (refreshes every 15 s while open). **Athletes only as numbers** — never a name, id, check-in, session, health note or anything
+  (refreshes every 15 s while open; `/admin/api/pulse` every 10 s → a toast stack for new reports, support messages, athletes as a
+  count, parent decisions and other admins' actions; the tab title counts unseen ones; opt-in desktop alerts). **Athletes only as numbers** — never a name, id, check-in, session, health note or anything
   synced. Pro and the knowledge release stay shell scripts, never panel buttons. First owner: `docker compose exec api node
   src/scripts/adminUser.js add <username> "<Name>" owner` (prints a one-time password; `reset <username>`, `list`).
 - **Signed Campus pack** (owner, 2026-12-09): `backend/src/routes/campus.js` signs the built pack's manifest

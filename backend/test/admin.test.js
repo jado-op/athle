@@ -191,3 +191,26 @@ test('the page is served with a strict CSP and no indexing', async () => {
     assert.equal((await call('/admin/api/nothing')).status, 401);
   } finally { await close(); fs.rmSync(dir, { recursive: true }); }
 });
+
+test('pulse: nothing on the first ask, then only what came after, never an athlete id', async () => {
+  const prisma = fakePrisma();
+  const viewer = await addUser(prisma, { username: 'jacob', role: 'owner' });
+  const { call, close } = await serve(prisma);
+  try {
+    const token = (await call('/admin/api/login', { method: 'POST', body: { username: 'jacob', password: 'correct horse battery' } })).body.token;
+    const first = await call('/admin/api/pulse', { token });
+    assert.deepEqual(first.body.events, []);
+    await new Promise((r) => setTimeout(r, 5));
+    const later = new Date();
+    prisma.db.athletes.push({ id: 'secret-athlete', createdAt: later });
+    prisma.db.reports.push({ id: 'r9', kind: 'workout', target: 'X', createdAt: later, handledAt: null });
+    prisma.db.support.push({ id: 's9', email: 'p@example.com', message: 'private', createdAt: later, handledAt: null });
+    prisma.db.activity.push({ id: 'a1', userId: 'someone-else', name: 'Dominik', action: 'closed a support message', createdAt: later });
+    prisma.db.activity.push({ id: 'a2', userId: viewer.id, name: 'Jacob', action: 'own action', createdAt: later });
+    const next = await call(`/admin/api/pulse?after=${encodeURIComponent(first.body.now)}`, { token });
+    assert.deepEqual(next.body.events.map((e) => e.type).sort(), ['admin', 'athletes', 'report', 'support']);
+    const text = JSON.stringify(next.body);
+    assert.doesNotMatch(text, /secret-athlete|p@example\.com|private|own action/);
+    assert.deepEqual(next.body.open, { reports: 1, support: 1 });
+  } finally { await close(); }
+});

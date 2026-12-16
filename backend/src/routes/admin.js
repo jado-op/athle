@@ -169,6 +169,35 @@ export function adminRouter({ prisma, webDir, packsDir, campusDir, now = () => D
     next();
   };
 
+  // ---- pulse: what happened since the page last asked (for live toasts) ----
+  // Never a name or an id of an athlete: a new account is a count, a support message says only that it came.
+  api.get('/pulse', async (req, res) => {
+    const t = now();
+    const asked = Date.parse(String(req.query.after ?? ''));
+    if (!Number.isFinite(asked)) {
+      res.json({ now: new Date(t), events: [] });
+      return;
+    }
+    const after = new Date(Math.max(asked, t - 3_600_000));
+    const [athletes, reports, support, consent, activity, openReports, openSupport] = await Promise.all([
+      prisma.athlete.count({ where: { createdAt: { gt: after } } }),
+      prisma.report.findMany({ where: { createdAt: { gt: after } }, select: { id: true, kind: true, createdAt: true } }),
+      prisma.supportMessage.findMany({ where: { createdAt: { gt: after } }, select: { id: true, createdAt: true } }),
+      prisma.consentRequest.findMany({ where: { decidedAt: { gt: after } }, select: { status: true, decidedAt: true } }),
+      prisma.adminActivity.findMany({ where: { createdAt: { gt: after }, NOT: { userId: req.admin.id } }, select: { name: true, action: true, createdAt: true } }),
+      prisma.report.count({ where: { handledAt: null } }),
+      prisma.supportMessage.count({ where: { handledAt: null } }),
+    ]);
+    const events = [
+      ...(athletes ? [{ type: 'athletes', n: athletes, at: new Date(t) }] : []),
+      ...reports.map((r) => ({ type: 'report', kind: r.kind, at: r.createdAt })),
+      ...support.map((m) => ({ type: 'support', at: m.createdAt })),
+      ...consent.map((c) => ({ type: 'consent', status: c.status, at: c.decidedAt })),
+      ...activity.map((a) => ({ type: 'admin', name: a.name, action: a.action, at: a.createdAt })),
+    ].sort((a, b) => new Date(a.at) - new Date(b.at)).slice(-20);
+    res.json({ now: new Date(t), events, open: { reports: openReports, support: openSupport } });
+  });
+
   // ---- numbers ----
   async function weeklyActive(weeks) {
     const from = weekStart(now() - (weeks - 1) * 7 * DAY);
