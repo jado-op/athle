@@ -478,6 +478,7 @@
 "A calm few minutes before bed: slower movement and slower breathing." = "就寝前の穏やかな数分間：ゆっくりした動きとゆっくりした呼吸。";
 "A calming breathing pattern:" = "落ち着かせる呼吸パターン：";
 "A check-in takes about" = "チェックインにかかる時間は約";
+"A clearer exercise figure" = "見やすくなったエクササイズフィギュア";
 "A coach sees only what you agree to" = "コーチが見られるのは、あなたが許可したものだけ";
 "A college swimmer missed a season after a positive test traced to a contaminated pre-workout powder. She had never meant to cheat — but under the rules she was still responsible." = "ある大学の水泳選手は、汚染されたプレワークアウトの粉末が原因の陽性反応で、1シーズンを棒に振りました。ごまかすつもりはまったくありませんでしたが、ルール上は彼女の責任でした。";
 "A common guideline from sports medicine." = "スポーツ医学でよく使われる目安です。";
@@ -567,6 +568,7 @@
 "A max test to see where you are" = "現在地を知るための最大テスト";
 "A mistake, and your reset" = "ミスと、そこからの切り替え";
 "A month and more" = "1か月以降";
+"A new Apple Watch app" = "新しいApple Watchアプリ";
 "A new letter from your twin is inside" = "ツインからの新しいレターが届いています";
 "A new phone gets everything back, down to the last set." = "新しいiPhoneでも、最後の1セットまで元どおり。";
 "A new workout, a note or a return-to-play step" = "新しいワークアウト、メモ、復帰ステップ";
@@ -708,6 +710,7 @@
 "ATHLE forgets the Google sign-in and the heart and sleep readings it kept from it. Workouts already in your training stay." = "ATHLEはGoogleのサインインと、そこから保存した心拍・睡眠の測定値を削除します。すでにトレーニングに入っているワークアウトは残ります。";
 "ATHLE gives general guidance, not medical advice, and can't diagnose anything. A doctor, athletic trainer or parent decides. In an emergency, call your local emergency number." = "ATHLEは一般的なガイダンスを提供するもので、医学的なアドバイスではなく、何かを診断することもできません。判断するのは医師、アスレティックトレーナー、保護者です。緊急の場合は、現地の緊急番号に電話してください。";
 "ATHLE gives general training guidance, not medical advice. Its rules and exercises haven't been reviewed by sports-medicine, coaching or psychology experts yet, so every one is marked draft below. Missing information is shown as unknown, never as rest or as \"cleared\"." = "ATHLEは一般的なトレーニングガイダンスを提供するもので、医学的なアドバイスではありません。ルールと種目はスポーツ医学、コーチング、心理学の専門家による確認がまだ済んでいないため、すべて下に「ドラフト」と表示されています。足りない情報は「不明」と表示され、休養や「許可済み」と扱われることはありません。";
+"ATHLE in your language" = "ATHLEがあなたの言語に";
 "ATHLE is built for athletes 13 and up. We only use this to keep training age-appropriate." = "ATHLEは13歳以上のアスリート向けです。この情報は、トレーニングを年齢に合ったものにするためだけに使います。";
 "ATHLE is for athletes 13 and up. Come back once you turn 13." = "ATHLEは13歳以上のアスリート向けです。13歳になったら、またお越しください。";
 "ATHLE needs 14 days before it knows your usual." = "ATHLEがあなたの普段の状態を把握するには14日間が必要です。";
@@ -1945,6 +1948,7 @@
 "Energy your body uses just to run itself, estimated from your age, height and weight." = "体が自分を動かすためだけに使うエネルギーで、年齢、身長、体重からの推定値です。";
 "Energy · %@" = "エネルギー · %@";
 "Energy: %@" = "エネルギー：%@";
+"English, German, Spanish, French, Portuguese, Italian and Japanese. Change it in Me → Settings → Language." = "英語、ドイツ語、スペイン語、フランス語、ポルトガル語、イタリア語、日本語。「プロフィール」→「設定」→「言語」で変更できます。";
 "Enjoyed it? (optional)" = "楽しめましたか？（任意）";
 "Enjoyed: " = "楽しめたこと： ";
 "Enjoyment" = "楽しさ";
@@ -3109,6 +3113,7 @@
 "Learned: " = "学習： ";
 "Learning" = "学習中";
 "Learning next" = "次に学ぶこと";
+"Learning paths in Campus" = "キャンパスに学習パス";
 "Learning skills" = "スキルを学ぶ";
 "Learning your normal." = "あなたの普通を学習中。";
 "Learning your usual" = "あなたの普段を学習中";
@@ -3154,6 +3159,7 @@
 "Less than you fear" = "思うほどではない";
 "Lesson" = "レッスン";
 "Lesson complete. " = "レッスン完了。 ";
+"Lessons now lead into each other, and each one tells you why it comes next." = "レッスンが順につながり、なぜ次にそれを学ぶのかを教えてくれます。";
 "Let ATHLE decide" = "ATHLEに任せる";
 "Let ATHLE pick: %@. %@" = "ATHLEが選択：%@。%@";
 "Let your twin get to know you." = "ツインにあなたを知ってもらいましょう。";
@@ -4506,6 +4512,7 @@
 "Ready in %@ days" = "%@日後に準備OK";
 "Ready now" = "今すぐ準備OK";
 "Ready tomorrow" = "明日準備OK";
+"Real depth, and positions corrected movement by movement. Tap the figure to step through them." = "本物の奥行きと、動きごとに修正したポジション。フィギュアをタップすると順に見られます。";
 "Real food gives many nutrients together." = "本物の食べ物は、多くの栄養素を一度にとれます。";
 "Real physical change needs a longer block in the off-season." = "体を本当に変えるには、オフシーズンの長めの期間が必要です。";
 "Real rest includes calm and people." = "本当の休息には、落ち着きと人とのつながりも含まれます。";
@@ -6029,6 +6036,7 @@
 "Today's drills from these also show on your Today screen." = "これらからの今日のドリルは、今日の画面にも表示されます。";
 "Today's note" = "今日のメモ";
 "Today's plan" = "今日のプラン";
+"Today's plan, your recovery, push-ups and the live workout, right on your wrist." = "今日のプラン、リカバリー、腕立て伏せ、ライブワークアウトを手首で。";
 "Today's practice is logged" = "今日の練習は記録されています";
 "Today's push-ups. Open ATHLE and tap +10." = "今日の腕立て伏せ。ATHLEを開いて+10をタップしてください。";
 "Today's readiness" = "今日の準備度";
@@ -6329,6 +6337,7 @@
 "Vastus lateralis" = "外側広筋";
 "Vastus medialis" = "内側広筋";
 "Vault" = "跳馬";
+"Version %@" = "バージョン %@";
 "Vertical jump" = "垂直跳び";
 "Vertical power" = "垂直方向のパワー";
 "Very" = "とても";
@@ -6579,6 +6588,7 @@
 "What's going on?" = "何が起きていますか？";
 "What's in the tub isn't always what's on the label" = "容器の中身が、ラベルどおりとは限らない";
 "What's my plan today" = "今日のプランは";
+"What's new in ATHLE" = "ATHLEの新機能";
 "What's on today?" = "今日は何がありますか？";
 "What's the best first step for more protein?" = "タンパク質を増やす最初の一歩として最適なのは？";
 "What's the best way to eat protein?" = "タンパク質をとる最善の方法は？";

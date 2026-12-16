@@ -3,6 +3,12 @@
 Carried over from the long-running build session's memory (2026-09-22 → 09-26).
 The repo is public: no secrets, key IDs or server internals go in this file.
 
+## Shared memory — READ FIRST (owner, 2026-12-16)
+@docs/HANDOVER.md
+
+`docs/HANDOVER.md` (above) is the memory every agent shares (Claude, ChatGPT Codex via `AGENTS.md`, any other). Write lasting
+owner decisions there or in this file, never only in a local memory, and update its "Now" before every push and every pause.
+
 ## Working together — READ FIRST, every session (owner, 2026-11-17)
 Two people work on this repo with Claude at the same time (one Claude Team
 account), all on `master`. Only one Claude session may change master at a time.

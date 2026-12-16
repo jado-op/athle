@@ -478,6 +478,7 @@
 "A calm few minutes before bed: slower movement and slower breathing." = "Pochi minuti di calma prima di dormire: movimenti più lenti e respiro più lento.";
 "A calming breathing pattern:" = "Uno schema di respirazione calmante:";
 "A check-in takes about" = "Un check-in richiede circa";
+"A clearer exercise figure" = "Una figura degli esercizi più chiara";
 "A coach sees only what you agree to" = "Un coach vede solo ciò che permetti tu";
 "A college swimmer missed a season after a positive test traced to a contaminated pre-workout powder. She had never meant to cheat — but under the rules she was still responsible." = "Una nuotatrice universitaria ha saltato una stagione dopo un test positivo dovuto a una polvere pre-workout contaminata. Non aveva mai voluto barare, ma secondo le regole era comunque responsabile.";
 "A common guideline from sports medicine." = "Una linea guida comune della medicina dello sport.";
@@ -567,6 +568,7 @@
 "A max test to see where you are" = "Un test al massimo per vedere a che punto sei";
 "A mistake, and your reset" = "Un errore e il tuo reset";
 "A month and more" = "Da un mese in poi";
+"A new Apple Watch app" = "Una nuova app per Apple Watch";
 "A new letter from your twin is inside" = "Dentro c’è una nuova lettera dal tuo Twin";
 "A new phone gets everything back, down to the last set." = "Un telefono nuovo riceve tutto, fino all'ultima serie.";
 "A new workout, a note or a return-to-play step" = "Un nuovo workout, una nota o un passo del ritorno al gioco";
@@ -708,6 +710,7 @@
 "ATHLE forgets the Google sign-in and the heart and sleep readings it kept from it. Workouts already in your training stay." = "ATHLE dimentica l’accesso con Google e le rilevazioni di battito e sonno che ne aveva conservato. Gli allenamenti già nel tuo storico restano.";
 "ATHLE gives general guidance, not medical advice, and can't diagnose anything. A doctor, athletic trainer or parent decides. In an emergency, call your local emergency number." = "ATHLE offre indicazioni generali, non consigli medici, e non può diagnosticare nulla. Decide un medico, un fisioterapista sportivo o un genitore. In caso di emergenza, chiama il numero di emergenza locale.";
 "ATHLE gives general training guidance, not medical advice. Its rules and exercises haven't been reviewed by sports-medicine, coaching or psychology experts yet, so every one is marked draft below. Missing information is shown as unknown, never as rest or as \"cleared\"." = "ATHLE offre indicazioni generali di allenamento, non consigli medici. Le sue regole e i suoi esercizi non sono ancora stati rivisti da esperti di medicina dello sport, coaching o psicologia, quindi ognuno è segnato come bozza qui sotto. Le informazioni mancanti sono mostrate come sconosciute, mai come riposo o «via libera».";
+"ATHLE in your language" = "ATHLE nella tua lingua";
 "ATHLE is built for athletes 13 and up. We only use this to keep training age-appropriate." = "ATHLE è pensato per atleti dai 13 anni in su. Lo usiamo solo per mantenere l’allenamento adatto all’età.";
 "ATHLE is for athletes 13 and up. Come back once you turn 13." = "ATHLE è per atleti dai 13 anni in su. Torna quando avrai compiuto 13 anni.";
 "ATHLE needs 14 days before it knows your usual." = "ATHLE ha bisogno di 14 giorni prima di conoscere il tuo valore abituale.";
@@ -1945,6 +1948,7 @@
 "Energy your body uses just to run itself, estimated from your age, height and weight." = "Energia che il tuo corpo usa solo per mandare avanti se stesso, stimata da età, altezza e peso.";
 "Energy · %@" = "Energia · %@";
 "Energy: %@" = "Energia: %@";
+"English, German, Spanish, French, Portuguese, Italian and Japanese. Change it in Me → Settings → Language." = "Inglese, tedesco, spagnolo, francese, portoghese, italiano e giapponese. Cambiala in Profilo → Impostazioni → Lingua.";
 "Enjoyed it? (optional)" = "Ti è piaciuto? (facoltativo)";
 "Enjoyed: " = "Ti è piaciuto: ";
 "Enjoyment" = "Divertimento";
@@ -3109,6 +3113,7 @@
 "Learned: " = "Imparato: ";
 "Learning" = "Imparare";
 "Learning next" = "Da imparare ora";
+"Learning paths in Campus" = "Percorsi di apprendimento nel Campus";
 "Learning skills" = "Imparare le abilità";
 "Learning your normal." = "Sto imparando la tua norma.";
 "Learning your usual" = "Sto imparando il tuo valore abituale";
@@ -3154,6 +3159,7 @@
 "Less than you fear" = "Meno di quanto temi";
 "Lesson" = "Lezione";
 "Lesson complete. " = "Lezione completata. ";
+"Lessons now lead into each other, and each one tells you why it comes next." = "Ora le lezioni portano l'una all'altra, e ognuna ti dice perché viene dopo.";
 "Let ATHLE decide" = "Decide ATHLE";
 "Let ATHLE pick: %@. %@" = "Scelga ATHLE: %@. %@";
 "Let your twin get to know you." = "Lascia che il tuo Twin ti conosca.";
@@ -4506,6 +4512,7 @@
 "Ready in %@ days" = "Pronto tra %@ giorni";
 "Ready now" = "Pronto ora";
 "Ready tomorrow" = "Pronto domani";
+"Real depth, and positions corrected movement by movement. Tap the figure to step through them." = "Profondità reale e posizioni corrette movimento per movimento. Tocca la figura per scorrerle.";
 "Real food gives many nutrients together." = "Il cibo vero fornisce molti nutrienti insieme.";
 "Real physical change needs a longer block in the off-season." = "Un vero cambiamento fisico richiede un blocco più lungo fuori stagione.";
 "Real rest includes calm and people." = "Il vero riposo include calma e persone.";
@@ -6029,6 +6036,7 @@
 "Today's drills from these also show on your Today screen." = "Gli esercizi di oggi tratti da questi compaiono anche nella tua schermata Oggi.";
 "Today's note" = "Nota di oggi";
 "Today's plan" = "Piano di oggi";
+"Today's plan, your recovery, push-ups and the live workout, right on your wrist." = "Il piano di oggi, il tuo recupero, i piegamenti e l'allenamento dal vivo, al polso.";
 "Today's practice is logged" = "L'allenamento di squadra di oggi è registrato";
 "Today's push-ups. Open ATHLE and tap +10." = "Le flessioni di oggi. Apri ATHLE e tocca +10.";
 "Today's readiness" = "Prontezza di oggi";
@@ -6329,6 +6337,7 @@
 "Vastus lateralis" = "Vasto laterale";
 "Vastus medialis" = "Vasto mediale";
 "Vault" = "Volteggio";
+"Version %@" = "Versione %@";
 "Vertical jump" = "Salto verticale";
 "Vertical power" = "Potenza verticale";
 "Very" = "Molto";
@@ -6579,6 +6588,7 @@
 "What's going on?" = "Cosa sta succedendo?";
 "What's in the tub isn't always what's on the label" = "Ciò che c'è nel barattolo non è sempre ciò che c'è sull'etichetta";
 "What's my plan today" = "Qual è il mio piano di oggi";
+"What's new in ATHLE" = "Novità di ATHLE";
 "What's on today?" = "Cosa c'è oggi?";
 "What's the best first step for more protein?" = "Qual è il primo passo migliore per più proteine?";
 "What's the best way to eat protein?" = "Qual è il modo migliore di assumere proteine?";

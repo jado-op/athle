@@ -34,6 +34,9 @@ public struct MainTabView: View {
     @AppStorage("healthPermissionAsked") private var healthPermissionAsked = false
     @State private var showingHealthPermission = false
     @AppStorage("appTourSeen") private var appTourSeen = false
+    /// "What's new" for this build: taken once at launch, shown after the Health ask (never two sheets stacked).
+    @State private var whatsNewPending: [WhatsNewItem]?
+    @State private var showingWhatsNew = false
     @State private var workoutContext: WorkoutContext?
     @State private var backingUp = false
     @State private var demoPaywall = false
@@ -144,8 +147,11 @@ public struct MainTabView: View {
         tabView
         .modifier(CompactTabBar())
         .environment(\.workoutContext, workoutContext)
-        .sheet(isPresented: $showingHealthPermission) {
+        .sheet(isPresented: $showingHealthPermission, onDismiss: showWhatsNewIfPending) {
             HealthPermissionView()
+        }
+        .sheet(isPresented: $showingWhatsNew) {
+            WhatsNewView(items: whatsNewPending ?? [])
         }
         .sheet(isPresented: $showingMe) {
             MeView(athlete: athlete, onPlanInputsChanged: regenerate, onClose: { showingMe = false })
@@ -295,6 +301,11 @@ public struct MainTabView: View {
             // (Home's next step guides), with the one Health ask.
             if !appTourSeen { appTourSeen = true }
             askForHealthIfNeeded()
+            // First launch, or the first launch after an update: what's new, once (`WhatsNew`).
+            if !DemoData.isEnabled, whatsNewPending == nil {
+                whatsNewPending = WhatsNew.takeItems()
+                if !showingHealthPermission { showWhatsNewIfPending() }
+            }
             regenerate()
             await openPendingLink()
             await backUp()
@@ -393,6 +404,11 @@ public struct MainTabView: View {
         await TellLexiconStore.shared.refresh(packsBaseURL: apiClient.baseURL.appending(path: "packs"))
         // A newer signed Campus pack (used from the next launch; offline the bundled one stays).
         await CampusPackUpdater.refresh(packsBaseURL: apiClient.baseURL.appending(path: "packs"))
+    }
+
+    private func showWhatsNewIfPending() {
+        guard let items = whatsNewPending, !items.isEmpty, !showingWhatsNew else { return }
+        showingWhatsNew = true
     }
 
     private func askForHealthIfNeeded() {
