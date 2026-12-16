@@ -326,13 +326,93 @@ function shell(view, body) {
       h('div', { class: 'row-actions' },
         h('button', { class: 'linkish', type: 'button', onclick: () => renderPassword(false) }, 'Password'),
         h('button', { class: 'linkish', type: 'button', onclick: logout }, 'Sign out'))));
-  const tabs = h('nav', { class: 'tabs', 'aria-label': 'Admin' }, visibleViews().map((v) => {
-    const n = v.badge?.() ?? 0;
-    return h('a', { href: `#${v.id}`, class: v.id === view.id ? 'on' : null }, v.title, n ? h('span', { class: 'dotmark', 'aria-label': `${n} open` }) : null);
-  }));
-  const phoneHead = h('div', { class: 'phone-head' }, h('span', { html: WORDMARK }),
-    h('button', { class: 'linkish', type: 'button', onclick: logout }, 'Sign out'));
+  // Phone: the three places used most, and everything else in a sheet (like the app's tab bar).
+  const PHONE_TABS = ['overview', 'inbox', 'server'];
+  const main = visibleViews().filter((v) => PHONE_TABS.includes(v.id));
+  const rest = visibleViews().filter((v) => !PHONE_TABS.includes(v.id));
+  const inRest = rest.some((v) => v.id === view.id);
+  const restOpen = rest.reduce((sum, v) => sum + (v.badge?.() ?? 0), 0);
+  const tabs = h('nav', { class: 'tabs', 'aria-label': 'Admin' },
+    main.map((v) => {
+      const n = v.badge?.() ?? 0;
+      return h('a', { href: `#${v.id}`, class: v.id === view.id ? 'on' : null, 'aria-current': v.id === view.id ? 'page' : null },
+        h('span', {}, v.title), n ? h('span', { class: 'dotmark', 'aria-label': `${n} open` }) : null);
+    }),
+    h('button', { type: 'button', class: inRest ? 'on' : null, 'aria-haspopup': 'dialog', onclick: () => openMore(view) },
+      h('span', {}, inRest ? view.title : 'More'), restOpen ? h('span', { class: 'dotmark', 'aria-label': `${restOpen} open` }) : null));
+  const phoneHead = h('div', { class: 'phone-head' }, h('a', { class: 'phone-brand', href: '#overview', 'aria-label': 'Overview' }, h('span', { html: WORDMARK })),
+    h('button', { class: 'avatar', type: 'button', 'aria-label': `${me.name}, more`, onclick: () => openMore(view) }, me.name.slice(0, 1).toUpperCase()));
   return h('div', { class: 'shell' }, side, h('main', { class: 'main', id: 'main' }, phoneHead, body), tabs);
+}
+
+// The phone's "More": every page by group, who is here, and the account — a sheet from the bottom,
+// closed by a tap outside, Escape, a link, or a downward swipe (it follows the finger, a flick is enough).
+function openMore(view) {
+  document.querySelector('dialog.more')?.remove();
+  const dlg = h('dialog', { class: 'more', 'aria-label': 'All pages' });
+  const close = () => {
+    if (!dlg.open || dlg.classList.contains('leaving')) return;
+    dlg.classList.add('leaving');
+    const done = () => { dlg.close(); dlg.remove(); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) done();
+    else sheet.addEventListener('transitionend', done, { once: true });
+    sheet.style.transform = '';
+  };
+  const list = h('nav', { class: 'more-list' });
+  let group = '';
+  for (const v of visibleViews()) {
+    if (v.group !== group) { group = v.group; list.append(h('p', { class: 'nav-label' }, group)); }
+    const n = v.badge?.() ?? 0;
+    list.append(h('a', { href: `#${v.id}`, class: v.id === view.id ? 'on' : null, 'aria-current': v.id === view.id ? 'page' : null, onclick: close },
+      h('span', {}, v.title), n ? h('span', { class: 'badge' }, n) : h('span', { class: 'chev', 'aria-hidden': 'true' }, '›')));
+  }
+  const grabber = h('div', { class: 'grabber', 'aria-hidden': 'true' });
+  const sheet = h('div', { class: 'more-sheet', tabindex: '-1', autofocus: '' }, grabber,
+    h('div', { class: 'more-head' }, h('div', {}, h('b', {}, me.name), h('span', { class: 'faint small' }, ` · ${me.role[0].toUpperCase()}${me.role.slice(1)}`)),
+      h('button', { class: 'btn small', type: 'button', onclick: close }, 'Done')),
+    list, onlineList(),
+    h('div', { class: 'row-actions more-foot' },
+      h('button', { class: 'btn small', type: 'button', onclick: () => { close(); renderPassword(false); } }, 'Password'),
+      h('button', { class: 'btn small', type: 'button', onclick: () => { close(); logout(); } }, 'Sign out')));
+  dlg.append(sheet);
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  // Swipe down to close: 1:1 with the finger, resisting upward; a flick or half the height closes it.
+  let start = null;
+  const down = (e) => {
+    // Dragged by its top (grabber and header); the list below scrolls natively.
+    if (e.pointerType === 'mouse' || !e.target.closest('.grabber, .more-head') || e.target.closest('button')) return;
+    start = { y: e.clientY, t: e.timeStamp, last: e.clientY, lastT: e.timeStamp, v: 0, moved: false, id: e.pointerId };
+  };
+  const move = (e) => {
+    if (!start || e.pointerId !== start.id) return;
+    const dy = e.clientY - start.y;
+    if (!start.moved && Math.abs(dy) < 10) return;
+    if (!start.moved) { start.moved = true; try { sheet.setPointerCapture(e.pointerId); } catch { /* a pointer the browser already let go */ } sheet.classList.add('dragging'); }
+    const dt = Math.max(1, e.timeStamp - start.lastT);
+    start.v = (e.clientY - start.last) / dt;
+    start.last = e.clientY; start.lastT = e.timeStamp;
+    const y = dy >= 0 ? dy : -(Math.abs(dy) * 40) / (40 + Math.abs(dy));
+    sheet.style.transform = `translateY(${y}px)`;
+  };
+  const up = (e) => {
+    if (!start || e.pointerId !== start.id) return;
+    const dy = e.clientY - start.y;
+    const moved = start.moved;
+    const v = start.v;
+    start = null;
+    sheet.classList.remove('dragging');
+    if (!moved) return;
+    const projected = dy + (v * 1000 * 0.998) / (1 - 0.998) / 1000;
+    if (projected > sheet.offsetHeight / 2 || v > 0.5) close();
+    else sheet.style.transform = '';
+  };
+  sheet.addEventListener('pointerdown', down);
+  sheet.addEventListener('pointermove', move);
+  sheet.addEventListener('pointerup', up);
+  sheet.addEventListener('pointercancel', up);
+  document.body.append(dlg);
+  dlg.showModal();
 }
 
 async function logout() {
@@ -487,7 +567,7 @@ const RENDER = {
         metric('Active this week', fmt(d.athletes.active7), 'trained or checked in'),
         metric('Pro', fmt(d.athletes.pro), d.athletes.total ? `${Math.round((d.athletes.pro / d.athletes.total) * 100)} % of accounts` : null),
         metric('Teams', fmt(d.teams), null, { href: '#athletes' }),
-        metric('Open in the inbox', fmt(open), `${d.inbox.reports} reports · ${d.inbox.support} messages`, { lit: open > 0, href: '#inbox' }),
+        metric('Open in the inbox', fmt(open), `${d.inbox.reports} ${d.inbox.reports === 1 ? "report" : "reports"} · ${d.inbox.support} ${d.inbox.support === 1 ? "message" : "messages"}`, { lit: open > 0, href: '#inbox' }),
         metric('Waiting for a parent', fmt(d.consent.pending), 'consent requests')),
       h('div', { class: 'grid two section' },
         h('div', { class: 'glass card' }, h('h2', {}, 'New accounts'), h('p', { class: 'muted small' }, 'Per day, last 30 days'),
@@ -1086,7 +1166,8 @@ function start() {
   }, LIVE_MS);
 }
 
-addEventListener('hashchange', () => { if (me) { app.replaceChildren(shell(current(), h('div', { class: 'skeleton' }))); refresh(); } });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+addEventListener('hashchange', () => { document.querySelector('dialog.more:not(.leaving)')?.remove(); if (me) { app.replaceChildren(shell(current(), h('div', { class: 'skeleton' }))); refresh(); } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) refresh(); });
 
 (async () => {
