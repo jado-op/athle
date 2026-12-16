@@ -63,6 +63,9 @@ services:
       # key); optional — without them the API runs and simply sends no pushes.
       APNS_KEY_ID: ${APNS_KEY_ID:-}
       APNS_TEAM_ID: ${APNS_TEAM_ID:-}
+      # Admin sign-in through Cloudflare Access (src/lib/cfAccess.js); both empty = off, password sign-in only.
+      CF_ACCESS_TEAM_DOMAIN: ${CF_ACCESS_TEAM_DOMAIN:-}
+      CF_ACCESS_AUD: ${CF_ACCESS_AUD:-}
       APNS_PRIVATE_KEY_PATH: ${APNS_PRIVATE_KEY_PATH:-}
     volumes:
       # The .p8 key lives in backend/secrets/ (git-ignored), read-only in the container.
