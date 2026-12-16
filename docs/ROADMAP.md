@@ -1,23 +1,42 @@
 # ATHLE roadmap
 
-First proposed 2026-09-26 (61 items). Rewritten 2026-12-11 to show the real state: almost every item is built.
-What's left waits on Apple, Google, an outside review or the owner. The launch dates live in `docs/LAUNCH-ROADMAP.md`.
+## Working map · 2026-12-16 UTC
+
+See [current owners and next actions](HANDOVER.md), [release evidence](RELEASES.md) and
+[the architecture](ARCHITECTURE.md). These stages do not grant assignments.
+
+1. Core ecosystem built: Home, Workout, Campus, Twin, Reflection, Tell, Watch, athlete context,
+   backend and content generation. Maintain existing privacy and consent. Verify admin integration #8.
+2. Workout Intelligence through [2.7](ENGINE-VALIDATION-2.7.md): safety and pain, weekly programming,
+   strength and conditioning, exercise selection and substitution, session construction, deloads, speed
+   and power. Expansion frozen. Recount of devportal/sim JSON at 68a40fc: 111 scenarios covering 60 sports,
+   **37** selftest files versus 39 reported. Reconcile before citing the old result as current.
+   Next: simulator fidelity, targeted corrections, [professional review](EXPERT-REVIEW-MASTER.md),
+   [real athletes](REAL-ATHLETE-VALIDATION.md), device checks and measured workout duration.
+3. [Campus](CAMPUS-PROJECT-3.md): 3.0 integrity and 3.1/3.1B knowledge implemented.
+   [3.2 Learning Intelligence](specifications/README.md) proposed, starting with #12. Future: 3.3 Contextual
+   Intelligence, 3.4 exceptional educational content, 3.5 interactive science, 3.6 applied learning,
+   3.7 knowledge discovery and 3.8 comprehensive validation.
+4. Advanced Digital Twin: proposed deeper evidence-backed understanding within existing privacy boundaries.
+5. Reflection and long-term development: proposed links between experience, learning and judgment over seasons.
+
+Parallel streams: [exercise](FIGURE-HANDOVER.md), privacy/reliability #19–25, professional review #31,
+accessibility, [launch preparation](LAUNCH-ROADMAP.md), real-world validation and release engineering #11.
+The historical list below reflects owner choices and pending verification. Recheck provider status before acting.
 
 ## Still open
 
 **Waiting on Apple**
-- App Store review of 1.0 (submitted 2026-12-08 with the ATHLE Pro subscriptions). While it is in review,
-  App Store Connect takes no new metadata or screenshots.
+- Version 1.0 submitted 2026-12-08. The 2026-12-14 handover reports PREPARE_FOR_SUBMISSION.
+  Recheck App Store Connect before assuming review or metadata status.
 - #52 team codes: Apple only issues offer codes once the app is live and the subscription is approved
   (then `asc-team-codes.yml`). Creator codes (10 %, `asc-creator-code.yml`) the same; the wording of the
   renewal price for creators is still to be written.
 - #54 product page A/B tests: only on a live app.
 
 **Waiting on an outside review**
-- Campus: 37 full lessons (nutrition, supplements, alcohol/nicotine, pain, emergency) are written and
-  source-checked but held until a real domain review; until then the app shows the old short lessons for
-  27 of these concepts and nothing for 10. No lesson has had an outside expert review yet.
-  Live numbers: `docs/CAMPUS-STATUS.md`.
+- [Campus release 6](CAMPUS-AUDIT-EF1.md): 31 held modern lessons, 37 held concepts and 44 restricted legacy IDs.
+  Outside review pending. Keep safety available.
 
 **Waiting on the owner**
 - Fitbit / Pixel Watch: the Google Health connection is built but hidden until the build has an iOS OAuth
@@ -34,9 +53,9 @@ What's left waits on Apple, Google, an outside review or the owner. The launch d
 ## On hold or not doing (owner's decisions)
 - Apple Watch app (#14 and everything else on the Watch): on hold, it only has to keep compiling.
 - #22 filmed or AI technique videos: could teach wrong form.
-- #47 more app languages: English for now (Tell ATHLE reads German and Spanish).
+- #47 shipped seven languages per CLAUDE. Native review remains open.
 - #30, #31 meal logging and hydration reminders: no nutrition tracking; nutrition stays learning only.
-- #51 free trial on the yearly plan: replaced by the intro offer ($0.99/month for 3 months).
+- #51 latest handover records a yearly one-week trial and monthly intro offer. Verify in App Store Connect before any pricing decision.
 - Garmin direct: no usable API; Garmin Connect writes to Apple Health.
 
 ## Built

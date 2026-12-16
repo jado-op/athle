@@ -126,11 +126,10 @@ Am Ende einer Etappe die Muster einmal auf dem Mac mit `rig-render` ansehen.
 
 ## Regeln beim Arbeiten
 
-- Vor jeder Änderung `tools/work-lock.sh take "<Aufgabe>"`, bei „busy“ `wait` im Hintergrund, beim Pausieren `release`.
-- Direkt auf `master`, vorher `git pull --rebase origin master`, nie force-push. Nur Dateien zur Figur committen.
+- Follow [the shared workflow](ENGINEERING-WORKFLOW.md) for assignment, reservation, renewal and integration. Scope commits to the figure.
 - `content/src/animations-release.json` zählt beim Build hoch und gehört mit in den Commit.
 - App-Code (Swift): Nur die Sitzung auf Jacobs MacBook Pro kompiliert lokal (`sh tools/local-check.sh`). Alle anderen
   Sitzungen und Agenten pushen und lesen das Ergebnis von `check.yml` in GitHub Actions. Ist der Lauf rot, sofort beheben.
 - Nach jedem Push dem Nutzer sagen: „SERVER: bitte Backend deployen (Commit …)“, oder es dort nach seinem Okay selbst tun.
-- TestFlight nur, wenn der Nutzer es sagt oder eine Etappe fertig ist. Das geht nur auf dem Mac oder über `testflight.yml`.
+- Follow [release authority](RELEASES.md). No automatic local upload.
 - Am Ende jeder Etappe: kurzer Bericht (was korrigiert, was offen), Kontaktbogen der geänderten Muster.

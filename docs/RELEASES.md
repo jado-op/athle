@@ -1,55 +1,67 @@
-# Releases: build numbers and what each build holds
+# Release procedure and record
 
-Owner decision, 2026-12-15 (Phase 3.1 §1, "Option A approved in principle"): one numbering process, so that no upload can
-collide with an earlier one.
+## Current authority
 
-## The rule
+Jacob controls product release, App Store submission, pricing and exceptions. The documented default is
+one uploader, the assigned session responsible for the newest code on master after green check.yml.
+Check latest code again, compare head SHAs and inspect queued, running and successful uploads before dispatch.
+If someone else pushed newer code, defer to that session. Do not start a duplicate or cancel another agent's run.
+Follow your assigned upload through the actual result and processing status. No upload for a coordination-only change.
+When Jacob takes the release himself, do not dispatch. Previous local Mac instructions conflict with the
+central workflow. Confirm the specific exception with Jacob, coordinate all other uploaders and the schedule,
+and record equivalent evidence first. No hardcoded next build. See [decision #11](https://github.com/jado-op/athle/issues/11).
 
-- Marketing version stays **1.0** (owner). Only the build number (`CFBundleVersion`) changes.
-- **Build number = one above the highest build App Store Connect knows for `com.studentathlete.app`**, counting processed
-  builds and uploads that are still processing or were rejected, from any source. `testflight.yml` asks App Store Connect
-  for it at the start of each run (`node tools/asc.mjs next-build-number`, pure helper `nextBuildNumber`, tested in
-  `content/test/build-number.test.js`). If the API can't answer, the run stops; it never guesses.
-- Why not "run number + 100": a fixed offset only moves the collision. Builds 276–279 were uploaded from a local Mac
-  while the workflow's run counter was at 275–276, so any offset is right only until the next local upload. Reading App
-  Store Connect is right whoever uploaded last.
-- **Concurrency**: `concurrency: testflight` (no cancelling) runs one upload at a time. A queued run picks its number when
-  it starts, after the run before it has uploaded, so delayed or queued runs can't reuse a number. The one gap left is a
-  local upload *during* a run's ~60-minute archive. That upload or the run's upload is then refused by Apple (409). This
-  fails safely: nothing is overwritten, and the next run skips past it.
-- **Local uploads**: avoid them. All uploads should go through `testflight.yml`, so every build has a record. If one is
-  needed anyway, the workflow picks up after it without anyone changing anything.
-- Don't dispatch a run you know will be refused. Read the refusal (`asc-inspect.yml`, "Recent uploads") before retrying.
+- Marketing version 1.0. tools/asc.mjs next-build-number reads paginated builds and buildUploads including
+  processing and rejected uploads. Use one above the highest full integer at actual run start. API failure stops
+  allocation. nextBuildNumber excludes dotted versions. The legacy local script defaults to a dotted scheme.
+  Do not derive a number from workflow counters, offsets, documentation or old local commands.
+- [.github/workflows/testflight.yml](../.github/workflows/testflight.yml) passes the build via CURRENT_PROJECT_VERSION
+  to the archive. Check the actual iPhone, extensions and Watch bundle versions and marketing versions before upload.
+  Job record writes What to Test. A missing record may also mean recording failed. Inspect Apple before retrying
+  any failure, delayed archive or cancellation. Do not assume a cancelled job failed before upload.
+- GitHub concurrency group testflight limits simultaneous workflow runs. Pending runs can replace each other.
+  There is no guaranteed FIFO or exclusion of independent local uploads. Check [concurrency semantics](https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency).
+- The 06:00 UTC schedule still exists without an enforced candidate gate. The owner's 2026-12-02 exception
+  permits Watch-only failed/cancelled when iPhone build, unit and UI tests pass. Keep this explicit.
+  The [proposed gate below](#proposed-gate) requires approval. EF1 does not change the workflow or delegate releases.
 
-## The record of each build
+## Evidence ledger
 
-Each successful upload writes onto the build itself in App Store Connect ("What to Test", job `record` in
-`testflight.yml`): build number, commit, workflow run, Campus content release. The run summary repeats it. A build with no
-record wasn't made by the workflow.
+Snapshot 2026-12-16 UTC. Verify [live runs](https://github.com/jado-op/athle/actions/workflows/testflight.yml).
+Workflow numbers and Apple build numbers are independent. Separate implemented, integrated, CI passed,
+archived, uploaded, processing, internal, external, installed and real-device verified. Unknown stays unknown.
 
-| Build | Source | Commit | Campus content release | Holds Phase 3.0 |
-|---|---|---|---|---|
-| 273 | workflow run 273 | e963b1c | 1 | no |
-| 275 | workflow run 275 | 29d72fa | 1 | no |
-| 276–279 | local uploads, 14 Dec 2026 23:03–02:06 UTC; App Store Connect recorded no commit | unknown | unknown | **no**: uploaded before the first Phase 3.0 commit (05:21 UTC, 15 Dec) |
-| 277 (run) | workflow run 277 on b662846: built, refused by Apple (409, 279 already there) | — | — | never uploaded |
-| — | workflow run on 3c8aa4a, 15 Dec 06:45 UTC (old rule): refused by Apple (409, 279 already there) | — | — | never uploaded |
-| next | first run with this rule (rule landed 15 Dec 15:38 UTC; no run since, checked 17:40 UTC): expected 280 | see the record on the build | 4 | yes |
+| Apple build | Workflow and source | Campus / animations from source | Evidence |
+|---|---|---|---|
+| 273, 275 | e963b1c, 29d72fa | Campus 1 | Historical uploads before Phase 3.0 |
+| 276–279 | Local, SHA unknown | Unknown | Pre-3.0 per previous ledger. Workflow [277](https://github.com/jado-op/athle/actions/runs/49481959707) on 3c8aa4a failed upload. See 09604ff for old numbering context. |
+| 280 | Unproven local source | Unknown | [Inspection](https://github.com/jado-op/athle/actions/runs/49669745910) recorded VALID and internal/external beta at inspection. |
+| 281 | [278](https://github.com/jado-op/athle/actions/runs/49662127309) c72fd44919f4 | 6 / 8 | Upload and record succeeded. VALID, internal beta and ready for external submission at inspection. |
+| 282 | [279](https://github.com/jado-op/athle/actions/runs/49694789813) f7a6aebc1b5e | 6 / 10 | Scheduled upload and record succeeded. Subsequent availability unverified. |
 
-Builds 276–279 have been in TestFlight since 14 December (279 is in the external group, "ATHLE BETA"). Build 275 was the last
-one the workflow made. So "TestFlight shows 275" and "App Store Connect has 279" were both true, from two sources.
+No installation or device verification inferred. Record logs reconfirmed builds 281–282. Source release files
+are distinct from later over-the-air updates. [Check 541](https://github.com/jado-op/athle/actions/runs/49703243950)
+passed all four jobs on 8901919. [542](https://github.com/jado-op/athle/actions/runs/49708021854) cancelled.
+[543](https://github.com/jado-op/athle/actions/runs/49708318862) for 68a40fc was running at 03:19 UTC.
+Check the current state, including changes to release inputs, before considering any candidate.
 
-## Content packs and builds
+## Backend and content evidence
 
-`content/src/campus/index.js` `FEATURE_FIRST_BUILD` names the first build that understands each pack feature. A pack that
-requires a feature carries that build as its manifest's `minimumAppBuild`, and the app also refuses any required feature
-it doesn't know (`CampusPackUpdater.accepts`), so the build number is never the only guard. After the first upload under
-this rule, check its real number here and correct `FEATURE_FIRST_BUILD` if it isn't 280.
+Public reads 2026-12-16 UTC confirmed Campus 6, schema 1, content 1.0.0, 816807 bytes, valid Ed25519 manifest
+and SHA-256 07711253470e27b84c5f5894201e30b418d72dbe4eec034b779609b9c15dc328 matching the source payload.
+requires=[] and minimumAppBuild=0. FEATURE_FIRST_BUILD=280 is an assumption under investigation (#19–21).
+The public manifest listed 61 packs version 2, Tell lexicon 3 and animations 11 (7e484b9fc5b5).
+Claude reported the admin deployment. Exact deployed backend SHA, migrations, production plaintext refusal
+and rollback readiness are unverified. No EF1 server writes. Record server evidence using [the checklist](BACKEND-DEPLOY.md),
+including deployed SHA, pack versions and hashes, migration status, privacy test, time, operator and rollback target.
+Never roll back past plaintext refusal d6be15c. Use a higher signed release for revocation.
 
-## Backend deploys
+## Proposed gate
 
-Verified from the server only (cloud sessions can't reach it). Fill from the deploy record in `docs/BACKEND-DEPLOY.md`.
-
-| Date | Revision | Campus release | Animations release | Notes |
-|---|---|---|---|---|
-| — | none recorded since Phase 3.0 | live: unknown (pending) | live: unknown (pending) | the plaintext refusal and the signed pack are **not live** until this table has a row |
+Jacob approval required. One coordinator authorizes an immutable candidate and build settings. Treat cron as a
+request to evaluate it. Fail closed on missing authorization, known blockers, incompatible pack features,
+unknown inputs or missing/failed/skipped/cancelled required checks except the exact Watch exception above.
+Check the real jobs for that SHA. For lock/docs-only changes independently compare the full trees and
+prove all build, generated content, dependency, signing, flags and workflow inputs unchanged. Otherwise rerun.
+Check duplicates and latest eligible master again inside the serialized job immediately before archive and upload.
+Record actual allocation, SHA, workflow, pack versions, archive checks, upload, processing and later evidence.
