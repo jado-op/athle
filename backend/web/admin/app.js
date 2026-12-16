@@ -295,6 +295,7 @@ const VIEWS = [
   { id: 'overview', title: 'Overview', group: 'ATHLE' },
   { id: 'athletes', title: 'Athletes', group: 'ATHLE' },
   { id: 'inbox', title: 'Inbox', group: 'ATHLE', badge: () => counts.reports + counts.support },
+  { id: 'money', title: 'Money', group: 'ATHLE', roles: ['owner', 'admin'] },
   { id: 'shared', title: 'Shared workouts', group: 'ATHLE' },
   { id: 'words', title: 'Word filter', group: 'ATHLE' },
   { id: 'content', title: 'Content', group: 'App' },
@@ -554,6 +555,8 @@ function templatesEditor(list) {
 }
 
 // ---------- views ----------
+let moneyEnv = 'Production';
+let moneyAll = false;
 const RENDER = {
   async overview() {
     const d = await call('overview');
@@ -796,6 +799,88 @@ const RENDER = {
           ['Reviewed', `${fmt(d.knowledge.reviewedItems)} exercises · ${fmt(d.knowledge.reviewedSports)} sports`]]),
         card('Packs', null, [['Built', d.packs?.generatedAt ? when(d.packs.generatedAt) : '–'], ['Sport packs', fmt(d.packs?.count)], ['Size', d.packs ? bytes(d.packs.bytes) : '–']])),
     ];
+  },
+
+  async money() {
+    const m = await call(`money${moneyEnv === 'Sandbox' ? '?env=Sandbox' : ''}`);
+    const money = (cur, x) => { try { return Number(x).toLocaleString('en-US', { style: 'currency', currency: cur, maximumFractionDigits: 2 }); } catch { return `${x} ${cur}`; } };
+    const pct = (x) => (x == null ? '–' : `${Math.round(x * 100)}`);
+    const mrr = Object.entries(m.mrr).sort((a, b) => b[1] - a[1]);
+    const env = h('div', { class: 'filter', role: 'group' }, [['Production', 'Customers'], ['Sandbox', 'Sandbox']].map(([e, label]) => h('button', {
+      type: 'button', class: moneyEnv === e ? 'on' : null, 'aria-pressed': String(moneyEnv === e), onclick: () => { moneyEnv = e; refresh(); },
+    }, label)));
+    const out = [h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Money'),
+      h('p', { class: 'lede' }, m.active
+        ? `${fmt(m.active)} paying ${m.active === 1 ? 'subscription' : 'subscriptions'}${mrr.length ? `, ${mrr.map(([c, x]) => money(c, x)).join(' + ')} a month` : ''}.`
+        : m.since ? 'No paying subscriptions right now.' : 'Nothing from the App Store yet.')), env)];
+    out.push(h('div', { class: 'grid metrics' },
+      metric('Monthly revenue', mrr.length ? money(mrr[0][0], mrr[0][1]) : '–', mrr.length > 1 ? mrr.slice(1).map(([c, x]) => money(c, x)).join(' · ') : 'what customers pay, before Apple\'s share and tax'),
+      metric('Monthly · yearly', `${fmt(m.monthly)} · ${fmt(m.yearly)}`, `${fmt(m.inIntro)} in the intro offer · ${fmt(m.proNow)} with Pro now`),
+      metric('Stay after the intro', pct(m.intro.rate), m.intro.rate == null ? `${fmt(m.intro.running)} still in it` : `${m.intro.converted} stayed · ${m.intro.lapsed} left · ${m.intro.running} still in it`, { unit: m.intro.rate == null ? null : '%' }),
+      metric('Churn, 30 days', pct(m.churn30.rate), `${m.churn30.ended} ended · ${m.churn30.refunded} refunded · ${m.cancelling} will end`, { unit: m.churn30.rate == null ? null : '%', lit: m.billingTrouble > 0 }),
+    ));
+    if (m.billingTrouble) out.push(h('p', { class: 'muted small section' }, `${m.billingTrouble} ${m.billingTrouble === 1 ? 'subscription has' : 'subscriptions have'} a payment problem; Apple keeps trying.`));
+    if (m.since) out.push(h('p', { class: 'faint small' }, `Counted from the App Store's own messages since ${when(m.since)}. Earlier subscriptions appear when they next renew.${m.sandboxEvents ? ` ${m.sandboxEvents} sandbox ${m.sandboxEvents === 1 ? 'message' : 'messages'} left out.` : ''}`));
+
+    const cur = mrr[0]?.[0] ?? m.series.flatMap((x) => Object.keys(x.paid))[0] ?? null;
+    const label = (k) => new Date(`${k}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: '2-digit', timeZone: 'UTC' });
+    if (m.series.some((x) => x.starts || x.renewals || x.ends || x.refunds)) {
+      out.push(section('By month', 'New subscriptions and the ones that ended, the last 12 months.',
+        h('div', { class: 'glass card' },
+          lineChart([{ name: 'new', values: m.series.map((x) => x.starts) }, { name: 'ended', values: m.series.map((x) => x.ends + x.refunds) }], { height: 160, labels: [label(m.series[0].month), label(m.series.at(-1).month)] }),
+          h('div', { class: 'legend' }, h('span', {}, h('i', { class: 'key' }), 'New'), h('span', {}, h('i', { class: 'key second' }), 'Ended or refunded')),
+          cur ? [h('h3', { class: 'sub' }, `Paid by customers, ${cur}`), lineChart([{ name: cur, values: m.series.map((x) => x.paid[cur] ?? 0) }], { height: 140, labels: [label(m.series[0].month), label(m.series.at(-1).month)] })] : null)));
+    }
+
+    const WORDS = {
+      SUBSCRIBED: { INITIAL_BUY: 'Subscribed', RESUBSCRIBE: 'Came back', '': 'Subscribed' }, DID_RENEW: { BILLING_RECOVERY: 'Renewed after a payment problem', '': 'Renewed' },
+      DID_CHANGE_RENEWAL_STATUS: { AUTO_RENEW_DISABLED: 'Turned off renewal', AUTO_RENEW_ENABLED: 'Turned renewal back on', '': 'Changed renewal' },
+      DID_CHANGE_RENEWAL_PREF: { UPGRADE: 'Switched up', DOWNGRADE: 'Will switch down', '': 'Changed plan' }, EXPIRED: { '': 'Ended' },
+      DID_FAIL_TO_RENEW: { GRACE_PERIOD: 'Payment failed, still has access', '': 'Payment failed' }, GRACE_PERIOD_EXPIRED: { '': 'Ended after a payment problem' },
+      REFUND: { '': 'Refunded' }, REFUND_DECLINED: { '': 'Refund declined' }, REFUND_REVERSED: { '': 'Refund reversed' }, REVOKE: { '': 'Family sharing ended' },
+      OFFER_REDEEMED: { '': 'Used an offer' }, PRICE_INCREASE: { '': 'Price increase' }, RENEWAL_EXTENDED: { '': 'Renewal extended' }, CONSUMPTION_REQUEST: { '': 'Apple asks about a refund' }, TEST: { '': 'Test from App Store Connect' },
+    };
+    const word = (e) => WORDS[e.type]?.[e.subtype ?? ''] ?? WORDS[e.type]?.[''] ?? e.type.toLowerCase().replaceAll('_', ' ');
+    const rows = moneyAll ? m.recent : m.recent.slice(0, 10);
+    out.push(section('Latest', 'Every message the App Store sends, newest first. Never which athlete.',
+      m.recent.length ? h('div', { class: 'glass card flush' }, h('div', { class: 'table-wrap' }, h('table', { class: 'money-table' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'What'), h('th', {}, 'Plan'), h('th', {}, 'Price'), h('th', {}, 'When'))),
+        h('tbody', {}, rows.map((e) => h('tr', {},
+          h('td', {}, word(e), e.offer ? h('span', { class: 'pill tiny' }, e.offer) : null),
+          h('td', {}, e.product ?? '–', e.storefront ? h('span', { class: 'faint' }, ` · ${e.storefront}`) : null),
+          h('td', {}, e.price == null ? '–' : money(e.currency, e.price)), h('td', { class: 'faint' }, when(e.at))))))),
+        m.recent.length > 10 ? h('div', { class: 'pad' }, h('button', { class: 'btn small', type: 'button', onclick: () => { moneyAll = !moneyAll; refresh(); } }, moneyAll ? 'Show fewer' : `Show all ${m.recent.length}`)) : null)
+        : h('p', { class: 'muted small' }, 'Nothing yet. The App Store tells the server about every purchase, renewal, cancellation and refund.')));
+
+    // Prices (28) and sales (27) from App Store Connect.
+    if (!m.asc.configured) {
+      out.push(section('App Store Connect', null, h('p', { class: 'muted small' },
+        'Prices and daily sales appear here once the server has a read-only App Store Connect key (ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY, and ASC_VENDOR_NUMBER for sales). Prices change only through the asc-pricing workflow.')));
+      return out;
+    }
+    if (m.prices?.length) {
+      out.push(section('Prices', 'As set in App Store Connect. Read only; changes go through the asc-pricing workflow.',
+        h('div', { class: 'glass card flush' }, h('div', { class: 'table-wrap' }, h('table', {},
+          h('thead', {}, h('tr', {}, h('th', {}, 'Plan'), h('th', {}, 'Store'), h('th', {}, 'Price'), h('th', {}, 'You get'), h('th', {}, 'Intro offer'))),
+          h('tbody', {}, m.prices.flatMap((p) => p.prices.map((x) => {
+            const intro = p.intro.find((o) => o.territory === x.territory);
+            return h('tr', {}, h('td', {}, p.name ?? p.product), h('td', {}, x.territory), h('td', {}, x.price ?? '–'), h('td', {}, x.proceeds ?? '–'),
+              h('td', {}, intro ? `${intro.price ?? 'free'} × ${intro.periods} (${String(intro.mode ?? '').toLowerCase().replaceAll('_', ' ')})` : '–'));
+          }))))))));
+    } else out.push(section('Prices', null, h('p', { class: 'muted small' }, 'Loading from App Store Connect; it refreshes every 6 hours.')));
+    if (m.sales?.length) {
+      const total = (k) => m.sales.reduce((a, d) => a + (d[k] ?? 0), 0);
+      const proceeds = {};
+      for (const d of m.sales) for (const [c, x] of Object.entries(d.proceeds ?? {})) proceeds[c] = (proceeds[c] ?? 0) + x;
+      out.push(section('Sales, 30 days', 'Apple\'s daily sales reports; each day arrives the day after.',
+        h('div', { class: 'grid metrics' },
+          metric('Downloads', fmt(total('downloads')), `${fmt(total('updates'))} updates`),
+          metric('Subscriptions sold', fmt(total('subscriptions')), 'new and renewed'),
+          metric('Proceeds', Object.keys(proceeds).length ? Object.entries(proceeds).map(([c, x]) => money(c, x)).join(' · ') : '–', 'after Apple\'s share')),
+        h('div', { class: 'glass card' }, lineChart([{ name: 'downloads', values: m.sales.map((d) => d.downloads) }, { name: 'subscriptions', values: m.sales.map((d) => d.subscriptions) }], { height: 150, labels: [shortDay(m.sales[0].day), shortDay(m.sales.at(-1).day)] }),
+          h('div', { class: 'legend' }, h('span', {}, h('i', { class: 'key' }), 'Downloads'), h('span', {}, h('i', { class: 'key second' }), 'Subscriptions')))));
+    } else if (m.asc.sales) out.push(section('Sales, 30 days', null, h('p', { class: 'muted small' }, 'Loading Apple\'s daily reports.')));
+    return out;
   },
 
   async server() {

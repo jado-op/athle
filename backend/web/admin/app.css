@@ -88,7 +88,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
 .side .grow { flex: 1; }
 .who { padding: 14px 14px; border-radius: 16px; background: var(--fill); font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 8px; }
 .who b { color: var(--ink); font-size: 14px; display: block; }
-.main { padding: 40px clamp(20px, 4vw, 60px) 110px; max-width: 1360px; width: 100%; }
+.main { padding: 40px clamp(20px, 4vw, 60px) 110px; max-width: 1360px; width: 100%; min-width: 0; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 30px; }
 .tabs { display: none; }
 
@@ -379,9 +379,19 @@ details > summary h2.inline { display: inline; }
 .bar { height: 8px; border-radius: 4px; background: var(--fill); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--charcoal); border-radius: 4px; }
 .warn { color: var(--danger); }
-.legend .key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--violet); margin-right: 6px; vertical-align: middle; }
-.legend .key.second { background: var(--danger); }
+.legend .key { display: inline-block; width: 16px; height: 2px; border-radius: 1px; background: var(--charcoal); margin-right: 6px; vertical-align: middle; }
+/* Matches the dashed violet second line. */
+.legend .key.second { background: repeating-linear-gradient(90deg, var(--violet) 0 3px, transparent 3px 7px); }
 .jobs { display: grid; gap: 8px; margin-top: 16px; }
 .job summary { cursor: pointer; font-size: 14px; }
 .output { max-height: 260px; overflow: auto; font-family: var(--mono); font-size: 12px; background: var(--fill); padding: 12px; border-radius: 12px; white-space: pre-wrap; word-break: break-word; }
 @media (max-width: 860px) { .strip { gap: 2px; } .strip .cell { height: 22px; border-radius: 3px; } .pad { padding: 0 16px; } }
+
+/* Money: compact event rows; the tag stays on the line. */
+.money-table td { white-space: nowrap; }
+.pill.tiny { padding: 1px 7px; font-size: 11px; margin-left: 8px; vertical-align: 1px; }
+@media (max-width: 560px) {
+  .money-table th, .money-table td { padding-left: 10px; padding-right: 10px; font-size: 13px; }
+  .money-table th:first-child, .money-table td:first-child { padding-left: 16px; white-space: normal; }
+  .money-table .pill.tiny { white-space: nowrap; }
+}

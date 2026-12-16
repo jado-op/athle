@@ -662,3 +662,27 @@ model AdminMail {
 
   @@index([sentAt])
 }
+
+/// One App Store Server Notification, kept for the admin's money page (plan items 23–26). Never linked to an
+/// athlete: `chain` is a one-way hash of the subscription's originalTransactionId, only used to follow one
+/// subscription through its renewals; it is never sent to the page.
+model BillingEvent {
+  id          String    @id @default(uuid())
+  uuid        String    @unique
+  at          DateTime  @default(now())
+  signedAt    DateTime
+  type        String
+  subtype     String?
+  environment String
+  product     String?
+  offer       String?
+  price       Int?
+  currency    String?
+  storefront  String?
+  expiresAt   DateTime?
+  autoRenew   Boolean?
+  chain       String?
+
+  @@index([signedAt])
+  @@index([chain, signedAt])
+}

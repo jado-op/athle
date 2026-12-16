@@ -5,7 +5,7 @@ import { adminRouter } from '../../src/routes/admin.js';
 
 // A small in-memory stand-in for the Prisma calls the admin router makes.
 export function fakePrisma() {
-  const db = { users: [], sessions: [], activity: [], reports: [], support: [], shared: [], athletes: [], attempts: [], blocks: [], settings: [], devices: [], passkeys: [], mail: [], pushSubs: [], consent: [], notes: [], teams: [], announcements: [], ops: [], jobs: [] };
+  const db = { users: [], sessions: [], activity: [], reports: [], support: [], shared: [], athletes: [], attempts: [], blocks: [], settings: [], devices: [], passkeys: [], mail: [], pushSubs: [], consent: [], notes: [], teams: [], announcements: [], ops: [], jobs: [], billing: [] };
   let n = 0;
   const id = () => `id-${(n += 1)}`;
   const match = (row, where = {}) => Object.entries(where).every(([k, v]) => {
@@ -57,6 +57,7 @@ export function fakePrisma() {
     adminNote: table(() => db.notes, () => ({ id: id(), createdAt: new Date(), kind: 'note' })),
     announcement: table(() => db.announcements),
     opsSample: table(() => db.ops, () => ({ id: id(), at: new Date() })),
+    billingEvent: table(() => db.billing, () => ({ id: id(), at: new Date() })),
     adminJob: table(() => db.jobs, () => ({ id: id(), status: 'queued', createdAt: new Date(), startedAt: null, finishedAt: null, output: null })),
     adminPushSub: table(() => db.pushSubs, () => ({ createdAt: new Date(), lastSentAt: null })),
     adminActivity: table(() => db.activity, () => ({ id: id(), createdAt: new Date() })),

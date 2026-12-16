@@ -71,3 +71,10 @@ Status: `[x]` done and deployed, `[~]` built locally, not pushed yet, `[ ]` open
   61 rate-limit hits per limiter, 65 Cloudflare 7 days (needs a read-only `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ZONE_ID`),
   66 "Deploy the website" (owner; an `AdminJob` the host's uptime cron runs). Problems alert once ('ops'), finished jobs
   ('builds'). Host side: `deploy/ops-report.py` from `uptime.sh` → `src/scripts/opsIngest.js`; requests: `src/lib/metrics.js`.
+- `[x]` Phase 4 deployed 2026-12-16.
+- `[x]` Phase 5 money — 23 every App Store notification kept as a `BillingEvent` (plan, price, offer, store; the subscription
+  only as a one-way hash, never an athlete), 24 monthly revenue per currency, the intro offer and how many stay after it,
+  25 monthly vs yearly, 26 churn in 30 days, refunds, turned-off renewals and payment problems, month by month; sandbox apart.
+  27 daily sales reports and 28 prices (read only) from App Store Connect once the server has a read-only key
+  (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY`, `ASC_VENDOR_NUMBER`). Counts start with the first notification after deploy.
+

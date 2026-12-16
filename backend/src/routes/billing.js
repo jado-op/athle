@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import express from 'express';
 
 import { AppStoreJwsError } from '../lib/appStoreJws.js';
@@ -49,6 +50,43 @@ export function nextProUntil({ notificationType, subtype }, transaction, renewal
   return candidate;
 }
 
+const OFFERS = { 1: 'intro', 2: 'promo', 3: 'code', 4: 'winback' };
+
+/** The plan length from the product id; anything else keeps its own id. */
+export function productPeriod(productId) {
+  if (typeof productId !== 'string') return null;
+  if (productId.endsWith('.monthly')) return 'monthly';
+  if (productId.endsWith('.yearly')) return 'yearly';
+  return productId.slice(0, 60);
+}
+
+/** A one-way key per subscription so renewals can be followed; never an athlete id, never shown. */
+export function billingChain(originalTransactionId) {
+  if (originalTransactionId == null) return null;
+  return crypto.createHash('sha256').update(`athle-billing:${originalTransactionId}`).digest('hex').slice(0, 24);
+}
+
+/** The row the money page reads (plan items 23–26): what happened, to which plan, at what price. */
+export function billingEventRow(notification, transaction, renewal) {
+  const data = notification.data ?? {};
+  const ms = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? new Date(Number(v)) : null);
+  return {
+    uuid: String(notification.notificationUUID ?? crypto.randomUUID()),
+    signedAt: ms(notification.signedDate) ?? new Date(),
+    type: String(notification.notificationType ?? 'UNKNOWN').slice(0, 40),
+    subtype: notification.subtype ? String(notification.subtype).slice(0, 40) : null,
+    environment: String(data.environment ?? transaction?.environment ?? 'Production').slice(0, 20),
+    product: productPeriod(transaction?.productId),
+    offer: OFFERS[transaction?.offerType] ?? null,
+    price: Number.isInteger(transaction?.price) ? transaction.price : null,
+    currency: typeof transaction?.currency === 'string' ? transaction.currency.slice(0, 3) : null,
+    storefront: typeof transaction?.storefront === 'string' ? transaction.storefront.slice(0, 3) : null,
+    expiresAt: ms(transaction?.expiresDate),
+    autoRenew: renewal && renewal.autoRenewStatus != null ? Number(renewal.autoRenewStatus) === 1 : null,
+    chain: billingChain(transaction?.originalTransactionId),
+  };
+}
+
 export function billingRouter({ prisma, verifier, bundleId, log = console }) {
   const router = express.Router();
 
@@ -81,6 +119,12 @@ export function billingRouter({ prisma, verifier, bundleId, log = console }) {
     if (bundleId && (data.bundleId !== bundleId || (transaction && transaction.bundleId && transaction.bundleId !== bundleId))) {
       res.status(200).json({ ok: true, ignored: 'other_bundle' });
       return;
+    }
+    try {
+      await prisma.billingEvent?.create({ data: billingEventRow(notification, transaction, renewal) });
+    } catch (err) {
+      // A retried notification (same uuid) or a missing table never stops the subscription itself.
+      if (err?.code !== 'P2002') log.warn?.('[billing] event not kept', err?.code ?? err?.message);
     }
     if (!transaction) {
       // TEST notifications and summary types carry no transaction.
