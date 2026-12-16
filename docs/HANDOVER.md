@@ -94,10 +94,10 @@ The repo is public. Nothing private goes here: no secrets, no server address or 
 
 _Last updated 2026-12-16 by the production server session (Claude)._
 
-- **Just pushed:** the What's new sheet (release entry for build 282, all 7 languages), this handover, `AGENTS.md` and
-  `tools/agent-setup.sh`. The first CI run failed (`WhatsNewView` sat inside `#if os(iOS)`, which a target that compiles
-  `MainTabView` couldn't see). The fix is pushed. **Next step:** confirm `check.yml` is green for the fix commit, then the
-  MacBook Pro session runs `local-check` and builds TestFlight 282 or higher.
+- **Done 2026-12-16:** the What's new sheet (release entry for build 282, all 7 languages), this handover, `AGENTS.md` and
+  `tools/agent-setup.sh`. `check.yml` is green on 18b8032. The figure fixes are deployed (animations release 10 live).
+  **Next step for the app:** the MacBook Pro session runs `local-check`, then TestFlight with `BUILD=282` (the last upload was
+  281; check App Store Connect first).
 - **New agent machine** (for example Dominik with Codex): one Terminal command installs everything, signs in to GitHub and
   Codex, clones the repo and starts Codex with the handover prompt:
   `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/jado-op/athle/master/tools/agent-setup.sh)" _ <email> "<name>"`
