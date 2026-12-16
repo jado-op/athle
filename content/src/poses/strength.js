@@ -1,5 +1,5 @@
 /** Strength, power and gym patterns. */
-import { BONES, add, apply, frameAt, keyframeAt, lerpPose, lowestY, placeKeyframes, scale, skeleton, sub } from '../rig3d.js';
+import { BONES, add, apply, frameAt, keyframeAt, len, lerpPose, lowestY, placeKeyframes, scale, skeleton, sub } from '../rig3d.js';
 import { ATHLETIC, P, STAND, plantFeet, both, clear, keepStance, keepWidth, mirror as mirrorKit, elbowsDown, flatHands, handsToFloor, kf, library, on, reach, reachBoth, reachLeg, side, solve, toeDown, levelFeet, tween } from './kit.js';
 
 const lib = library();
@@ -97,7 +97,22 @@ const hang = (p, extra = 0) => ({ ...p, shoulderL: p.spine + extra, shoulderR: p
 const chestPoint = (d, h, w) => (sk) => add(add(add(sk.neckBase, up(sk), -h), fwd(sk), d), lat(sk), w);
 const ROTS = [-60, -45, -30, -15, 0, 15, 30, 45, 60];
 export const goblet = (p) => reachBoth(p, chestPoint(15, 14, 4.5), chestPoint(15, 14, -4.5), { rot: ROTS, prefer: elbowsDown });
-const rack = (p) => reachBoth(p, ...on.rackBar(19), { rot: ROTS, prefer: (sk, side) => -sk[side].elbow[0] });
+/**
+ * Front rack: wrists just under the bar on the front of the shoulders, hands outside them, elbows forward and out
+ * (never meeting in front of the chest). Solved joint by joint from an elbows-forward start, so the IK can't swing
+ * the elbows in to the middle.
+ */
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const rackWrist = (sk, w) => add(add(add(sk.neckBase, up(sk), -4), apply(sk.chest, [1, 0, 0]), 10), lat(sk), w);
+const rack = (p) => {
+  let q = { ...p, ...both({ shoulder: 75, shoulderAbd: 8, elbow: 150, shoulderRot: -30, wrist: -60 }) };
+  for (let i = 0; i < 6; i++) for (const [s, w] of [['L', 19], ['R', -19]]) {
+    q = solve(q, `elbow${s}`, (sk) => len(sub(sk[s].wrist, sk[s].shoulder)) - len(sub(rackWrist(sk, w), sk[s].shoulder)), 100, 160);
+    q = solve(q, `shoulder${s}`, (sk) => dot3(sub(sk[s].wrist, rackWrist(sk, w)), up(sk)), 30, 120);
+    q = solve(q, `shoulderRot${s}`, (sk) => dot3(sub(sk[s].wrist, rackWrist(sk, w)), lat(sk)) * (s === 'L' ? 1 : -1), -90, 30);
+  }
+  return q;
+};
 // Hands just outside the shoulders, elbows under the bar.
 const backBar = (p) => reachBoth(p, ...on.backBar(25), { rot: [-90, -75, -60, -45, -30, -15, 0, 15, 30, 45, 60, 75, 90], prefer: (sk, s) => sk[s].elbow[1] + Math.abs(sk[s].elbow[2] - sk[s].wrist[2]) * 0.5 });
 /** Hands on a floor bar over mid-foot (bar centre 12 up — plates resting on the floor). */
@@ -497,7 +512,7 @@ def('seated-calf-raise', 'Seated calf raise', {
   keyframes: [kf(seatFlat, 'seat', { hold: 0.25, move: 0.7 }), kf(seatTiptoe, 'seat', { hold: 0.3, move: 0.8 }), kf(seatFlat, 'seat', { hold: 0.1 })],
 });
 /** The same with a dumbbell resting on each knee, hands holding them in place. */
-const onKnees = (p) => reachBoth(p, (sk) => add(sk.L.knee, [-4, 7, 0]), (sk) => add(sk.R.knee, [-4, 7, 0]));
+const onKnees = (p) => reachBoth(p, (sk) => add(sk.L.knee, [-4, 10, 0]), (sk) => add(sk.R.knee, [-4, 10, 0]));
 def('seated-calf-raise-dumbbells', 'Seated calf raise with dumbbells', {
   fixture: { kind: 'bench', from: -16, to: 14, below: -10 }, implement: { kind: 'dumbbells', at: 'hands' },
   keyframes: [kf(onKnees(seatFlat), 'seat', { hold: 0.25, move: 0.7 }), kf(onKnees(seatTiptoe), 'seat', { hold: 0.3, move: 0.8 }), kf(onKnees(seatFlat), 'seat', { hold: 0.1 })],
@@ -596,7 +611,7 @@ const dip = (px, py, spine) => {
   for (const [s, σ] of [['L', 1], ['R', -1]]) q = reachLeg(q, s, () => [DIP_HEEL[0] - px, 3.5 - py, σ * 9]);
   return dipArms(q);
 };
-const dipTop = dip(12, 32, -4), dipLow = dip(14, 16, 6);
+const dipTop = dip(12, 32, -4), dipLow = dip(14, 20, 6); // down until the upper arms are about level, no deeper
 def('bench-dip', 'Bench dip', {
   fixture: { kind: 'bench', from: -52, to: -12, top: 34 },
   keyframes: [
@@ -712,7 +727,8 @@ def('wrist-roller', 'Wrist roller', {
   keyframes: [kf(P(rollerArms, { wristL: 40, wristR: -40 }), 'feet', { move: 0.45 }), kf(P(rollerArms, { wristL: -40, wristR: 40 }), 'feet', { move: 0.45 })],
 });
 const wcSeat = both({ hip: 90, knee: 90, hipAbd: 12 });
-const wcArms = (w) => reachBoth(P(wcSeat, { spine: 30, neck: -20 }), (sk) => add(sk.L.knee, [2, 7, -2]), (sk) => add(sk.R.knee, [2, 7, 2]));
+// Forearms along the thighs, the wrists just past the knees so the hands hang free.
+const wcArms = (w) => reachBoth(P(wcSeat, { spine: 30, neck: -20 }), (sk) => add(sk.L.knee, [7, 7, -2]), (sk) => add(sk.R.knee, [7, 7, 2]));
 def('wrist-curl', 'Seated wrist curl', {
   fixture: { kind: 'bench', from: -16, to: 14, below: -10 }, implement: { kind: 'dumbbells', at: 'hands' },
   keyframes: rep3({ ...wcArms(), wristL: -50, wristR: -50 }, { ...wcArms(), wristL: 60, wristR: 60 }, { contact: 'seat', down: 0.6, upT: 0.7 }),
@@ -1646,7 +1662,7 @@ const kneeWall = (shin, knee, spine, dx = null) => {
     for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (err(m) * sign > 0) hi = m; else lo = m; }
     return legs((lo + hi) / 2);
   })();
-  const hand = (l) => (sk) => [sk.L.ankle[0] + KNEE_WALL_GAP - 6, sk.pelvis[1] + 36, l];
+  const hand = (l) => (sk) => [sk.L.ankle[0] + KNEE_WALL_GAP - 10, sk.pelvis[1] + 36, l]; // palm flat on the wall, fingers up
   return reachBoth(p, hand(12), hand(-12));
 };
 const kneeWallStart = kneeWall(8, 90, 4);
@@ -1664,10 +1680,12 @@ def('foam-roll', 'Foam rolling', {
   ],
 });
 /** Four-way neck isometric: a hand on the forehead, the back of the head, then each side; the head pushes into it and doesn't move. */
-const neckPush = (s, at) => kf(reach(P({ neck: 2 }), s, (sk) => add(sk.head, at)), 'feet', { hold: 1.0, move: 0.6 });
+const neckRest = kf(P(both({ shoulder: 6, shoulderAbd: 8, elbow: 10 })), 'feet', { move: 0.5 });
+const neckPush = (s, at) => kf(reach(P({ neck: 2, [`wrist${s}`]: -45 }), s, (sk) => add(sk.head, at)), 'feet', { hold: 1.0, move: 0.6 });
 def('neck-isometric', 'Neck isometric', {
-  view: 'three-quarter', loop: true, thumb: 0, stills: [0, 2],
-  keyframes: [neckPush('R', [10, 3, 0]), neckPush('R', [-10, 2, 0]), neckPush('L', [0, 2, 10]), neckPush('R', [0, 2, -10])],
+  view: 'three-quarter', loop: true, thumb: 0, stills: [0, 2, 4, 6],
+  // The hand comes down to the side between the four pushes, so it never sweeps through the head.
+  keyframes: [neckPush('R', [14, -4, 0]), neckRest, neckPush('R', [-14, -4, 0]), neckRest, neckPush('L', [0, -4, 14]), neckRest, neckPush('R', [0, -4, -14]), neckRest],
 });
 /** Band neck extension: band round the back of the head, its ends held in front of the chin; the head nods back a little. */
 const bandNeck = (neck) => reachBoth(P({ neck }), (sk) => add(sk.head, [15, -9, 6]), (sk) => add(sk.head, [15, -9, -6]));
@@ -1711,6 +1729,17 @@ const ankleLetters = (ankleL) => reachBoth(P({ hipL: 70, kneeL: 8, ankleL, hipR:
 def('ankle-alphabet', 'Ankle alphabet', {
   loop: true, thumb: 0, fixture: { kind: 'bench', from: -16, to: 14, below: -10 },
   keyframes: [kf(ankleLetters(20), 'seat', { hold: 0.15, move: 0.5 }), kf(ankleLetters(-10), 'seat', { move: 0.4 }), kf(ankleLetters(-40), 'seat', { hold: 0.15, move: 0.5 }), kf(ankleLetters(0), 'seat', { move: 0.4 })],
+});
+/**
+ * Towel toe curls: seated tall on a bench, both feet flat on a towel, hands on the thighs, eyes on the feet. The heels
+ * stay down; the forefoot lifts a touch to spread the toes, then grips and pulls the towel in (the toes themselves
+ * aren't jointed in the rig, so the foot's small rock carries it).
+ */
+const toeCurlSeat = (ankle) => reachBoth(P(both({ hip: 90, knee: 82, ankle }), { spine: 14, neck: -26 }),
+  (sk) => add(scale(add(sk.L.hip, sk.L.knee), 0.5), [8, 7, 0]), (sk) => add(scale(add(sk.R.hip, sk.R.knee), 0.5), [8, 7, 0]));
+def('towel-toe-curls', 'Towel toe curls', {
+  view: 'three-quarter', loop: true, thumb: 0, fixture: { kind: 'bench', from: -16, to: 14, below: -10 },
+  keyframes: [kf(toeCurlSeat(4), 'seat', { hold: 0.3, move: 0.5 }), kf(toeCurlSeat(10), 'seat', { hold: 0.2, move: 0.4 })],
 });
 def('breathing-supine', 'Supine breathing', {
   loop: true, thumb: 0,

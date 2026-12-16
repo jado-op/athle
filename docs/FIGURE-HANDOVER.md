@@ -1,6 +1,6 @@
 # Übergabe: Übungsfigur, Teil C (jede Übung korrigieren)
 
-Stand 15.12.2026. Für die Session, die auf dem Server weitermacht. Es gelten `CLAUDE.md` und die Regeln unten.
+Stand 16.12.2026. Für die Session, die auf dem Server weitermacht. Es gelten `CLAUDE.md` und die Regeln unten.
 Antworten an den Nutzer auf Deutsch, in Befehlen `$HOME` statt `~`.
 
 ## Worum es geht
@@ -45,25 +45,43 @@ Muster 1 bis 84 der allgemeinen Liste sind angesehen. Korrigiert sind (samt Vari
 
 ## Offen
 
-**In den ersten 84 noch zu tun**
+**Zuletzt erledigt (Block 3, 0938bc3 und der Commit vom 16.12.):** bear-crawl, pigeon-stretch, curtsy-lunge, open-book,
+dumbbell-row, tibialis-raise; Front Rack neu (Ellbogen nicht mehr in der Mitte vor der Brust: front-squat, push-press,
+overhead-press-dumbbells, hang-clean u. a.), neck-isometric (Hand am Kopf, Ruhe-Keyframes zwischen den Richtungen),
+knee-to-wall (Hände vor der Wand), seated-calf-raise-dumbbells, wrist-curl-band, bench-dip (weniger tief), neues Muster
+`towel-toe-curls`, `ankle-alphabet` zeigt sein eigenes Muster.
 
-- Körper oder Gerät schneidet sich (`clip.mjs`, Einheit cm): worlds-greatest-stretch 4,3 · kettlebell-swing 3,2 ·
-  landmine-rotation 3,0 · front-squat 2,7 · rdl 2,7 · overhead-throw-medball 2,2.
+**Als Nächstes, in dieser Reihenfolge**
+
+- **Front Rack, Ellbogenhöhe:** Die Ellbogen hängen noch fast senkrecht (Ellbogen etwa 26 cm unter dem Halsansatz). Ziel:
+  hohe Ellbogen, Oberarm fast waagerecht nach vorn. Eine Suche im Brustrahmen fand ungefähr shoulder 70–75, shoulderAbd 0,
+  shoulderRot −40, elbow 160 (Ellbogen vorn 25, oben −10, seitlich 15; Handgelenk vorn 6, seitlich 20). `rack()` in
+  `strength.js` entsprechend umstellen und mit `node tools/poseProbe.mjs arms front-squat` prüfen.
+- **deadlift:** Hantelscheiben stecken am Start halb im Boden, Startposition zu kniebetont. `barAtFloor` (h 12 = Scheibenradius)
+  gegen die echte Handgelenkhöhe in k0/k5 prüfen.
+- **seated-cable-row:** Kabel endet frei in der Luft (`to: [70, 40, 0]`), es gehört an einen tiefen Zug auf Fußhöhe;
+  Unterarm 4,9 im Rumpf.
+- **overhead-throw-medball:** hipR −52, hinteres Bein zu weit gestreckt.
+- **turkish-get-up:** Fuß in k1 um 109° ausgedreht, hipL −91 in k8/k9, shoulderL etwa −99.
+- **worlds-greatest-stretch:** hipL 158, Fuß um 180° gedreht.
 - `acceleration-start-band`: das Band läuft durch den Partner, es gehört in seine Hände.
-
-**Muster 85 bis 168 sind noch nicht angesehen.** Bekannt ist schon:
-
-- neck-isometric 6,8 (Unterarm im Kopf) · rowing-erg 5,7 · knee-to-wall 5,4 (Hände in der Wand) · seated-cable-row 4,9 ·
-  deadlift 3,9 (Stange im Oberschenkel) · ab-rollout 3,8 · wrist-curl-band 3,7 · hang-clean 3,4 · pigeon-stretch 2,7 ·
-  push-press 2,7 · overhead-press-dumbbells 2,7 · seated-calf-raise-dumbbells 2,3.
-- Zuordnung falsch: `ankle-alphabet` und `towel-toe-curls` zeigen `breathing-seated`. Prüfen: bench-dip,
-  half-kneeling-lift, copenhagen-plank.
+- Akzeptiert, so lassen: bench-dip Schulter −85 (echte Anatomie in der Tiefe), hang-clean Stange 3,4 an den Oberschenkeln,
+  neck-isometric 4,8 nur zwischen zwei Standbildern (wird nie abgespielt).
+- Danach den Rest der Muster 85 bis 168 ansehen (`node tools/patterns.mjs order exercise`).
 
 **Später, schon aufgefallen**
 
+- `settle()` in `kit.js` löst bei Zehenkontakt zuerst das Sprunggelenk und kann dabei einen Fuß nach hinten klappen. Eine
+  globale Grenze (|Δankle| ≤ 35) änderte etwa 30 noch nicht geprüfte Sport-Drills (Bowling, Baseball, Tennis, Handball) und
+  wurde zurückgenommen. Beim Durchgehen dieser Sportarten die Füße darauf prüfen.
 - `ice-hockey-slap-shot-weight-transfer`: obere Hand hinter der Hüfte. `ruck-drive`: das Schlagpolster geht durch den Kopf.
 - Reiten: Pferdebeine zu lang. Skateboard: Brett unter der Bodenlinie. hip-thrust mit Band: Bandenden.
   battle-ropes: Seil beginnt neben der Hand.
+
+**Werkzeuge ohne Bild** (in `content/`): `node --max-old-space-size=6000 tools/poseProbe.mjs joints <slug>` (Gelenkwinkel und
+Positionen je Keyframe), `… poseProbe.mjs arms <slug>` (Arme im Brustrahmen). Eine Pose von Hand probieren, ohne das langsame
+`poses.js` zu laden: in einer Scratch-Datei `import { show, K } from './tools/poseProbe.mjs'`.
+Vergleich mit dem letzten Stand: vor den Änderungen `cp dist/animations.json /tmp/old.json`.
 
 ## So läuft ein Muster
 
@@ -113,8 +131,8 @@ Am Ende einer Etappe die Muster einmal auf dem Mac mit `rig-render` ansehen.
 - Vor jeder Änderung `tools/work-lock.sh take "<Aufgabe>"`, bei „busy“ `wait` im Hintergrund, beim Pausieren `release`.
 - Direkt auf `master`, vorher `git pull --rebase origin master`, nie force-push. Nur Dateien zur Figur committen.
 - `content/src/animations-release.json` zählt beim Build hoch und gehört mit in den Commit.
-- App-Code (Swift) nur pushen, wenn `sh tools/local-check.sh` auf dem Mac grün war. Auf dem Server deshalb möglichst nur
-  `content/` ändern; die Swift-Tests laufen dann in der CI (`check.yml`).
+- App-Code (Swift): Nur die Sitzung auf Jacobs MacBook Pro kompiliert lokal (`sh tools/local-check.sh`). Alle anderen
+  Sitzungen und Agenten pushen und lesen das Ergebnis von `check.yml` in GitHub Actions. Ist der Lauf rot, sofort beheben.
 - Nach jedem Push dem Nutzer sagen: „SERVER: bitte Backend deployen (Commit …)“, oder es dort nach seinem Okay selbst tun.
 - TestFlight nur, wenn der Nutzer es sagt oder eine Etappe fertig ist. Das geht nur auf dem Mac oder über `testflight.yml`.
 - Am Ende jeder Etappe: kurzer Bericht (was korrigiert, was offen), Kontaktbogen der geänderten Muster.
