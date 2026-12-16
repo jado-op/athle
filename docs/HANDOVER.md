@@ -94,10 +94,13 @@ The repo is public. Nothing private goes here: no secrets, no server address or 
 
 _Last updated 2026-12-16 by the production server session (Claude)._
 
-- **Just pushed:** the What's new sheet (release entry for build 282, all 7 languages) and this handover with `AGENTS.md`.
-  The Swift UI part is compiled only by CI so far. **Next step:** check `check.yml` for this commit, then the MacBook Pro
-  session runs `local-check` and builds TestFlight 282 or higher. If the build number ends up higher, 282 still works,
-  because an entry shows for every build ≥ its number.
+- **Just pushed:** the What's new sheet (release entry for build 282, all 7 languages), this handover, `AGENTS.md` and
+  `tools/agent-setup.sh`. The first CI run failed (`WhatsNewView` sat inside `#if os(iOS)`, which a target that compiles
+  `MainTabView` couldn't see). The fix is pushed. **Next step:** confirm `check.yml` is green for the fix commit, then the
+  MacBook Pro session runs `local-check` and builds TestFlight 282 or higher.
+- **New agent machine** (for example Dominik with Codex): one Terminal command installs everything, signs in to GitHub and
+  Codex, clones the repo and starts Codex with the handover prompt:
+  `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/jado-op/athle/master/tools/agent-setup.sh)" _ <email> "<name>"`
 - **Task: exercise figure, part C.** Check and fix every drill and exercise until it looks like real life. Details, order,
   method, tools and traps are in [`docs/FIGURE-HANDOVER.md`](FIGURE-HANDOVER.md). The open list is there under "Offen".
 - After each figure block: commit and push, redeploy the backend (server), check

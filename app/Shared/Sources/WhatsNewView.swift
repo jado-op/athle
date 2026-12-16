@@ -1,4 +1,3 @@
-#if os(iOS)
 import SwiftUI
 
 /// The "What's new" sheet (`WhatsNew`): a title, one line per change, one button. Opened by `MainTabView` after the
@@ -44,4 +43,3 @@ struct WhatsNewView: View {
         RatingMoment.appVersion().map { tr("Version \($0)") }
     }
 }
-#endif
