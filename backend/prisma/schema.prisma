@@ -591,6 +591,34 @@ model AdminPasskey {
 
 /// Mail the panel sends (alerts, replies to support messages). The host's cron (deploy/parent-emails.py) sends
 /// what is due with sendmail and marks it.
+/// Facts about the running service for the admin panel's Server page: uptime checks, host reports
+/// (backups, disk, containers, certificates, cron, mail), hourly request numbers. Kept 90 days.
+model OpsSample {
+  id   String   @id @default(uuid())
+  at   DateTime @default(now())
+  /// uptime | host | requests
+  kind String
+  data Json
+
+  @@index([kind, at])
+}
+
+/// A job the panel asks the server to run (only fixed kinds; the host's cron picks it up).
+model AdminJob {
+  id          String    @id @default(uuid())
+  /// website-deploy
+  kind        String
+  /// queued | running | done | failed
+  status      String    @default("queued")
+  requestedBy String
+  createdAt   DateTime  @default(now())
+  startedAt   DateTime?
+  finishedAt  DateTime?
+  output      String?
+
+  @@index([status, createdAt])
+}
+
 /// A note or a sent reply on an inbox item (report or support message), written in the admin panel.
 model AdminNote {
   id          String   @id @default(uuid())

@@ -27,6 +27,7 @@ import { createNotifier } from './lib/notifier.js';
 import { pushRouter } from './routes/push.js';
 import { campusRouter } from './routes/campus.js';
 import { adminRouter } from './routes/admin.js';
+import { metricsMiddleware, noteError } from './lib/metrics.js';
 import { rateLimit } from './lib/rateLimit.js';
 
 // §19: this must run before any route is registered. Installing it here, at
@@ -55,6 +56,8 @@ export function createApp({
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
+  // Request numbers for the admin panel: route patterns, status classes, timings — never paths, bodies or users.
+  app.use(metricsMiddleware);
   app.use(express.json({ limit: '1mb' }));
   // Every response: no MIME sniffing, never framed (the consent and parent pages can't be clickjacked), no referrer.
   app.use((_req, res, next) => {
@@ -179,6 +182,7 @@ export function createApp({
   app.use((err, _req, res, _next) => {
     const status = Number.isInteger(err?.status) ? err.status : 500;
     if (status >= 500) {
+      noteError(res, err);
       console.error('[error]', err?.code ?? err?.name ?? 'unknown', err?.message ?? '');
     }
     res.status(status).json({ error: err?.publicCode ?? 'internal' });

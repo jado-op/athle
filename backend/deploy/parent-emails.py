@@ -20,7 +20,20 @@ def script(*args):
                           check=True, capture_output=True, text=True).stdout
 
 
+STAMP = "/root/.config/fitness-ops/parent-emails.last"
+
+
+def stamp(status, sent, failed):
+    """One line per run for the admin panel's Server page: time, status, counts (no addresses)."""
+    try:
+        with open(STAMP, "w") as f:
+            f.write(json.dumps({"at": int(datetime.now(timezone.utc).timestamp()), "status": status, "sent": sent, "failed": failed}))
+    except OSError:
+        pass
+
+
 def main():
+    sent = failed = 0
     for line in script("due").splitlines():
         if not line.strip():
             continue
@@ -46,9 +59,12 @@ def main():
             print(f"sendmail failed for one message: {err}", file=sys.stderr)
             if m["kind"] == "admin":
                 script("failed", "admin", m["ref"])
+            failed += 1
             continue
         script("sent", m["kind"], m.get("ref", m["athleteId"]))
         print(f"{datetime.now(timezone.utc).isoformat()} sent {m['kind']} for {m['athleteId']}", flush=True)
+        sent += 1
+    stamp("ok", sent, failed)
 
 
 if __name__ == "__main__":
@@ -56,4 +72,5 @@ if __name__ == "__main__":
         main()
     except subprocess.CalledProcessError as err:
         print(f"{datetime.now(timezone.utc).isoformat()} failed: {err} {err.stderr}", file=sys.stderr)
+        stamp("failed", 0, 0)
         sys.exit(1)

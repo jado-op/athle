@@ -1,3 +1,5 @@
+import { noteLimit } from './metrics.js';
+
 // Flood control per client, in memory (one API process).
 //
 // The API sits behind Cloudflare and Apache, and Apache doesn't restore the
@@ -35,6 +37,7 @@ export function rateLimit({ max, windowMs = 60_000, name = 'all' }) {
   const limited = createLimiter({ max, windowMs });
   return (req, res, next) => {
     if (limited(`${name}:${clientIp(req)}`)) {
+      noteLimit(name);
       res.set('Retry-After', String(Math.ceil(windowMs / 1000)));
       res.status(429).json({ error: 'too_many' });
       return;

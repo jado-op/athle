@@ -799,20 +799,154 @@ const RENDER = {
   },
 
   async server() {
-    const d = await call('server');
-    return [
-      h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Server'), h('p', { class: 'lede' }, `Version ${d.version}, up ${duration(d.uptimeSec)}.`))),
-      h('div', { class: 'grid metrics' },
-        metric('Uptime', duration(d.uptimeSec)), metric('Memory', fmt(d.memoryMb), `heap ${d.heapMb} MB`, { unit: 'MB' }),
-        metric('Load', d.load[0].toFixed(2), `${d.cpus} cores · 5 min ${d.load[1].toFixed(2)}`), metric('Database', bytes(d.database.bytes))),
-      h('div', { class: 'grid two section' },
-        h('div', { class: 'glass card' }, h('h2', {}, 'API'), h('dl', { class: 'kv' },
-          h('dt', {}, 'Version'), h('dd', { class: 'mono' }, d.version), h('dt', {}, 'Node'), h('dd', { class: 'mono' }, d.node),
+    const [d, o] = await Promise.all([call('server'), call('ops').catch(() => null)]);
+    const out = [h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Server'),
+      h('p', { class: 'lede' }, o?.problems?.length ? `${o.problems.length} ${o.problems.length === 1 ? 'thing needs' : 'things need'} a look.` : `Version ${d.version}, up ${duration(d.uptimeSec)}. Everything looks fine.`)))];
+    if (o?.problems?.length) {
+      out.push(h('div', { class: 'problems' }, o.problems.map((p) => h('div', { class: 'problem glass' },
+        h('span', { class: 'warn-dot', 'aria-hidden': 'true' }), h('div', {}, h('b', {}, p.title), h('p', { class: 'muted small' }, p.detail))))));
+    }
+    const host = o?.host;
+    const up = o?.uptime;
+    const newestBackup = host?.backups?.files?.[0];
+    const rootDisk = host?.disk?.find((x) => x.mount === '/') ?? host?.disk?.[0];
+    const sinceS = (t) => {
+      if (!t) return '–';
+      const sec = Math.max(60, Date.now() / 1000 - t);
+      return sec < 3600 ? `${Math.round(sec / 60)} min` : sec < 172_800 ? `${Math.round(sec / 3600)} h` : `${Math.round(sec / 86_400)} d`;
+    };
+    out.push(h('div', { class: 'grid metrics' },
+      metric('Uptime, 30 days', up?.percent == null ? '–' : (up.percent * 100).toFixed(up.percent === 1 ? 0 : 2), up?.lastDown ? `last down ${when(up.lastDown)}` : `${fmt(up?.checks ?? 0)} checks, never down`, { unit: up?.percent == null ? null : '%' }),
+      metric('Answer time', up?.lastCheck?.ms == null ? '–' : fmt(up.lastCheck.ms), 'health check, now', { unit: up?.lastCheck?.ms == null ? null : 'ms' }),
+      metric('Last backup', newestBackup ? sinceS(newestBackup.at) : '–', newestBackup ? `${bytes(newestBackup.size)} · ${host.backups.offsite ? 'also offsite' : 'only on this server'}` : 'no report yet', { lit: !newestBackup || Date.now() / 1000 - newestBackup.at > 26 * 3600 }),
+      metric('Disk', rootDisk ? Math.round((rootDisk.used / rootDisk.size) * 100) : '–', rootDisk ? `${bytes(rootDisk.free)} free` : 'no report yet', { unit: rootDisk ? '%' : null, lit: rootDisk && rootDisk.used / rootDisk.size >= 0.9 }),
+    ));
+    if (!host) out.push(h('p', { class: 'muted small section' }, 'The server sends its facts every 15 minutes (uptime cron). They appear here after the first report.'));
+
+    // Uptime history (57): 30 days as a strip, the last 24 hours' answer times as a line.
+    if (up) {
+      out.push(section('Uptime', 'Checked from this server every 5 minutes, and from GitHub every 15.',
+        h('div', { class: 'glass card' },
+          h('div', { class: 'strip', role: 'img', 'aria-label': 'Last 30 days' }, up.days.map((x) => h('span', {
+            class: `cell ${!x.checks ? 'none' : x.up === x.checks ? 'ok' : x.up / x.checks >= 0.98 ? 'dip' : 'bad'}`,
+            title: `${shortDay(x.day)}: ${x.checks ? `${Math.round((x.up / x.checks) * 1000) / 10} % of ${x.checks} checks` : 'no checks'}`,
+          }))),
+          h('div', { class: 'strip-labels faint small' }, h('span', {}, shortDay(up.days[0].day)), h('span', {}, 'today')),
+          up.hours.some((x) => x.ms != null)
+            ? [h('h3', { class: 'sub' }, 'Answer time, last 24 hours'), lineChart([{ name: 'ms', values: up.hours.map((x) => x.ms ?? 0) }], { height: 150, labels: ['24 h ago', 'now'] })]
+            : null)));
+    }
+
+    // Requests (60), errors as codes (59), rate limits (61).
+    const rq = o?.requests;
+    if (rq) {
+      const cur = rq.current;
+      const slow = [...(cur?.routes ?? []), ...(rq.previous?.routes ?? [])].sort((a, b) => b.avgMs - a.avgMs).slice(0, 8);
+      const limits = Object.entries({ ...(rq.previous?.limits ?? {}), ...(cur?.limits ?? {}) });
+      out.push(section('Requests', `Since the API started ${when(rq.startedAt)}: ${fmt(rq.since.total)} requests, ${fmt(rq.since.errors)} server errors, ${fmt(rq.since.limits)} slowed by the rate limit.`,
+        h('div', { class: 'grid metrics' },
+          metric('This hour', fmt(cur?.total ?? 0), `${cur?.byStatus['4xx'] ?? 0} refused · ${cur?.byStatus['5xx'] ?? 0} errors`, { lit: (cur?.byStatus['5xx'] ?? 0) > 0 }),
+          metric('Hour before', fmt(rq.previous?.total ?? 0), rq.previous ? `${rq.previous.byStatus['5xx']} errors` : 'not yet'),
+          metric('Rate limit', fmt(limits.reduce((a, [, n]) => a + n, 0)), limits.length ? limits.map(([k, n]) => `${k} ${n}`).join(' · ') : 'nobody hit it'),
+          metric('Via Cloudflare', cur?.total ? Math.round((cur.proxied / cur.total) * 100) : '–', Object.entries(cur?.colos ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k} ${n}`).join(' · ') || 'edge data centres', { unit: cur?.total ? '%' : null })),
+        rq.history?.length > 1 ? h('div', { class: 'glass card' }, h('h3', { class: 'sub' }, 'Per hour, 7 days'),
+          lineChart([{ name: 'requests', values: rq.history.map((x) => x.total) }, { name: 'errors', values: rq.history.map((x) => x.errors) }], { height: 160, labels: [when(rq.history[0].at), 'now'] }),
+          h('div', { class: 'legend' }, h('span', {}, h('i', { class: 'key' }), 'Requests'), h('span', {}, h('i', { class: 'key second' }), 'Server errors'))) : null,
+        h('div', { class: 'grid two' },
+          h('div', { class: 'glass card flush' }, h('h3', { class: 'sub pad' }, 'Slowest routes'),
+            slow.length ? h('div', { class: 'table-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Route'), h('th', {}, 'Avg'), h('th', {}, 'Max'), h('th', {}, 'Calls'))),
+              h('tbody', {}, slow.map((r) => h('tr', {}, h('td', { class: 'mono' }, r.route), h('td', {}, `${r.avgMs} ms`), h('td', {}, `${r.maxMs} ms`), h('td', {}, fmt(r.n)))))))
+              : h('p', { class: 'muted small pad' }, 'No requests yet.')),
+          h('div', { class: 'glass card flush' }, h('h3', { class: 'sub pad' }, 'Server errors'),
+            rq.errors.length ? h('div', { class: 'table-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'When'), h('th', {}, 'Route'), h('th', {}, 'Code'))),
+              h('tbody', {}, rq.errors.slice(0, 12).map((e) => h('tr', {}, h('td', {}, when(e.at)), h('td', { class: 'mono' }, e.route), h('td', { class: 'mono' }, `${e.status}${e.code ? ` ${e.code}` : ''}`))))))
+              : h('p', { class: 'muted small pad' }, 'None since the API started. Only codes are kept, never messages or data.')))));
+    }
+
+    // Backups (58), restore test, scheduled jobs (68), parent email delivery (69).
+    if (host) {
+      const ago = (t) => (t ? `${sinceS(t)} ago` : 'never');
+      const pm = host.parentMail ?? {};
+      const mailDays = Object.entries(pm.days ?? {});
+      out.push(section('Backups and scheduled jobs', null,
+        h('div', { class: 'grid two' },
+          h('div', { class: 'glass card' }, h('h3', { class: 'sub' }, 'Nightly backups'),
+            h('p', { class: 'muted small' }, host.backups.offsite ? 'Encrypted, kept 14 days here and 30 days offsite.' : 'Encrypted, kept 14 days here. Offsite copy not set up.'),
+            h('dl', { class: 'kv' }, ...host.backups.files.slice(0, 5).flatMap((f) => [h('dt', {}, new Date(f.at * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })), h('dd', {}, bytes(f.size))])),
+            h('h3', { class: 'sub' }, 'Weekly restore test'),
+            h('p', { class: 'small' }, host.backups.restoreTest?.at(-1) ?? 'Not run yet.')),
+          h('div', { class: 'glass card' }, h('h3', { class: 'sub' }, 'Last runs'),
+            h('dl', { class: 'kv' },
+              h('dt', {}, 'Uptime check'), h('dd', {}, ago(host.cron?.uptime)),
+              h('dt', {}, 'Parent and team mail'), h('dd', {}, `${ago(host.cron?.parentEmails)}${pm.lastRun ? ` · ${pm.lastRun.status === 'ok' ? `${pm.lastRun.sent} sent` : 'failed'}` : ''}`),
+              h('dt', {}, 'Backup'), h('dd', {}, ago(host.cron?.backup)),
+              h('dt', {}, 'Restore test'), h('dd', {}, ago(host.cron?.restoreTest)),
+              h('dt', {}, 'Mail queue'), h('dd', {}, pm.queue ? `${pm.queue} waiting` : 'empty')),
+            mailDays.length ? [h('h3', { class: 'sub' }, 'Mails sent per day'), lineChart([{ name: 'mails', values: mailDays.map(([, k]) => Object.values(k).reduce((a, b) => a + b, 0)) }], { height: 120, labels: [shortDay(mailDays[0][0]), shortDay(mailDays.at(-1)[0])] })] : null))));
+
+      // Containers (62), disk (63), certificates (64).
+      out.push(section('Machine', `Reported ${when(host.at ? new Date(host.at * 1000).toISOString() : null)}. Load ${host.load?.map((l) => l.toFixed(2)).join(' · ') ?? '–'}.`,
+        h('div', { class: 'grid two' },
+          h('div', { class: 'glass card flush' }, h('h3', { class: 'sub pad' }, 'Containers'),
+            h('div', { class: 'table-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Name'), h('th', {}, 'State'), h('th', {}, 'Memory'), h('th', {}, 'Restarts'))),
+              h('tbody', {}, (host.containers ?? []).map((c) => h('tr', {}, h('td', { class: 'mono' }, c.name.replace('student-athlete-', '')),
+                h('td', {}, h('span', { class: `pill${c.state === 'running' ? ' ok' : ' bad'}` }, c.state), h('div', { class: 'faint small' }, c.status)),
+                h('td', {}, c.mem?.split(' / ')[0] ?? '–', c.cpu ? h('div', { class: 'faint small' }, `CPU ${c.cpu}`) : null), h('td', {}, c.restarts ?? '–'))))))),
+          h('div', { class: 'glass card' }, h('h3', { class: 'sub' }, 'Disks'),
+            (host.disk ?? []).map((x) => h('div', { class: 'share' }, h('span', { class: 'mono' }, x.mount),
+              h('div', { class: 'bar' }, h('i', { style: { width: `${Math.round((x.used / x.size) * 100)}%` } })), h('span', {}, `${Math.round((x.used / x.size) * 100)} %`))),
+            h('h3', { class: 'sub' }, 'Certificates'),
+            h('dl', { class: 'kv' }, ...(host.certs ?? []).flatMap((c) => [h('dt', {}, c.host), h('dd', {}, c.notAfter ? `${c.issuer ?? ''} · until ${new Date(Date.parse(c.notAfter)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : 'not readable')]))))));
+    }
+
+    // What runs vs GitHub (71), the outside check (70), Cloudflare (65), the website button (66).
+    if (o) {
+      const gh = o.github ?? {};
+      const dep = host?.deployed;
+      const runs = gh.outside?.runs ?? [];
+      out.push(section('Code and outside view', null,
+        h('div', { class: 'grid two' },
+          h('div', { class: 'glass card' }, h('h3', { class: 'sub' }, 'What is running'),
+            h('dl', { class: 'kv' },
+              h('dt', {}, 'On this server'), h('dd', {}, dep?.commit ? [h('span', { class: 'mono' }, dep.commit.slice(0, 7)), ` ${dep.subject ?? ''}`] : '–'),
+              h('dt', {}, 'Built'), h('dd', {}, dep?.containerCreated ? when(dep.containerCreated) : '–'),
+              h('dt', {}, 'GitHub master'), h('dd', {}, gh.master ? [h('a', { href: gh.master.url, target: '_blank', rel: 'noopener', class: 'mono' }, gh.master.sha.slice(0, 7)), ` ${gh.master.subject}`] : 'not reachable')),
+            gh.behind == null ? null : h('p', { class: `small ${gh.behind ? 'warn' : 'muted'}` }, gh.behind ? 'The server runs a different commit than GitHub master.' : 'The server runs GitHub master.')),
+          h('div', { class: 'glass card' }, h('h3', { class: 'sub' }, 'Checked from outside'),
+            h('p', { class: 'muted small' }, 'GitHub opens the API and the website every 15 minutes.'),
+            runs.length ? h('div', { class: 'strip runs', role: 'img', 'aria-label': 'Last outside checks' }, runs.slice(0, 30).reverse().map((r) => h('a', {
+              class: `cell ${r.conclusion === 'success' ? 'ok' : r.conclusion === 'failure' ? 'bad' : 'none'}`, href: r.url, target: '_blank', rel: 'noopener', title: `${when(r.at)}: ${r.conclusion ?? r.status}`,
+            }))) : h('p', { class: 'small' }, 'GitHub not reachable right now.'),
+            runs[0] ? h('p', { class: 'small' }, `Last: ${runs[0].conclusion ?? runs[0].status}, ${when(runs[0].at)}.`) : null)),
+        o.cloudflare?.length ? h('div', { class: 'glass card' }, h('h3', { class: 'sub' }, 'Cloudflare, 7 days'),
+          lineChart([{ name: 'requests', values: o.cloudflare.map((x) => x.requests) }, { name: 'from cache', values: o.cloudflare.map((x) => x.cached) }], { height: 150, labels: [shortDay(o.cloudflare[0].day), shortDay(o.cloudflare.at(-1).day)] }),
+          h('p', { class: 'muted small' }, `${fmt(o.cloudflare.reduce((a, x) => a + x.threats, 0))} threats blocked · ${bytes(o.cloudflare.reduce((a, x) => a + x.bytes, 0))} served.`))
+          : h('p', { class: 'muted small' }, 'Cloudflare totals appear once CLOUDFLARE_API_TOKEN and CLOUDFLARE_ZONE_ID are in the server\'s env (read-only analytics token).')));
+
+      const busy = (o.jobs ?? []).some((j) => j.kind === 'website-deploy' && ['queued', 'running'].includes(j.status));
+      out.push(section('Website', 'Builds the site from the server\'s copy of master and publishes it. Picked up within 5 minutes.',
+        h('div', { class: 'glass card' },
+          me.role === 'owner' ? h('button', { class: 'btn primary', type: 'button', disabled: busy, onclick: async (e) => {
+            e.currentTarget.disabled = true;
+            try { await call('ops/jobs', { method: 'POST', body: { kind: 'website-deploy' } }); toast('Asked. The server deploys within 5 minutes.'); refresh(); }
+            catch (x) { toast(x.message === 'busy' ? 'A deploy is already waiting.' : 'That did not work'); e.currentTarget.disabled = false; }
+          } }, busy ? 'Deploy waiting…' : 'Deploy the website') : h('p', { class: 'muted small' }, 'Only owners can deploy.'),
+          (o.jobs ?? []).length ? h('div', { class: 'jobs' }, o.jobs.slice(0, 5).map((j) => h('details', { class: 'job' },
+            h('summary', {}, h('span', { class: `pill${j.status === 'done' ? ' ok' : j.status === 'failed' ? ' bad' : ''}` }, j.status), ` ${j.label} · ${j.by} · ${when(j.createdAt)}`),
+            j.output ? h('pre', { class: 'output' }, j.output) : h('p', { class: 'muted small' }, 'No output yet.')))) : null)));
+    }
+
+    out.push(section('API', null, h('div', { class: 'grid metrics' },
+      metric('Up', duration(d.uptimeSec)), metric('Memory', fmt(d.memoryMb), `heap ${d.heapMb} MB`, { unit: 'MB' }),
+      metric('Load', d.load[0].toFixed(2), `${d.cpus} cores · 5 min ${d.load[1].toFixed(2)}`), metric('Database', bytes(d.database.bytes))),
+      h('div', { class: 'grid two' },
+        h('div', { class: 'glass card' }, h('h3', { class: 'sub' }, 'Versions'), h('dl', { class: 'kv' },
+          h('dt', {}, 'API'), h('dd', { class: 'mono' }, d.version), h('dt', {}, 'Node'), h('dd', { class: 'mono' }, d.node),
           h('dt', {}, 'Last migration'), h('dd', { class: 'mono' }, d.database.lastMigration ?? '–'))),
-        h('div', { class: 'glass card' }, h('h2', {}, 'Rows'), h('dl', { class: 'kv' },
+        h('div', { class: 'glass card' }, h('h3', { class: 'sub' }, 'Rows'), h('dl', { class: 'kv' },
           ...Object.entries({ Athletes: d.database.rows.athletes, Workouts: d.database.rows.sessions, Sets: d.database.rows.sets, 'Check-ins': d.database.rows.checkIns, 'Synced settings': d.database.rows.syncedStates })
-            .flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, fmt(v))])))),
-    ];
+            .flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, fmt(v))]))))));
+    return out;
   },
 
   async people() {

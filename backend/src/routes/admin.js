@@ -8,6 +8,7 @@ import { hashPassword, oneTimePassword, ROLES } from '../lib/adminAuth.js';
 import { createPresence, createWatcher, mountAlerts } from './adminAlerts.js';
 import { createDrafter, mountInbox } from './adminInbox.js';
 import { createNotify } from './adminNotify.js';
+import { createOps } from './adminOps.js';
 import { createPush } from '../lib/webPush.js';
 import { createSecurity } from './adminSecurity.js';
 import { currentRelease } from './knowledge.js';
@@ -83,7 +84,11 @@ export function adminRouter({ prisma, webDir, packsDir, campusDir, sessionSecret
   const notify = createNotify({ prisma, now, push });
   const presence = createPresence(now);
   const watch = createWatcher({ prisma, now, notify });
-  if (background) setInterval(watch, 60_000).unref();
+  const ops = createOps({ prisma, now, fetchImpl, notify });
+  if (background) {
+    setInterval(watch, 60_000).unref();
+    setInterval(() => ops.tick().catch((err) => console.error('admin ops:', err.message)), 60_000).unref();
+  }
 
   const security = createSecurity({ prisma, now, log, publicUser, sessionSecret, notify });
   security.mountPublic(api);
@@ -237,6 +242,7 @@ export function adminRouter({ prisma, webDir, packsDir, campusDir, sessionSecret
 
   // ---- inbox: reports and support messages ----
   mountInbox(api, { prisma, now, log, only, roles: CAN.inbox, notify, drafter });
+  ops.mount(api, { only, log });
 
   // ---- content: what the app downloads ----
   api.get('/content', async (_req, res) => {

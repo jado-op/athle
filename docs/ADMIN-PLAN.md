@@ -63,3 +63,11 @@ Status: `[x]` done and deployed, `[~]` built locally, not pushed yet, `[ ]` open
   text goes out, never the address; off until `ANTHROPIC_API_KEY` is in the server's env), 56 statistics for 12 weeks,
   53 shared workouts to browse and stop (never who shared them), 54 word filter matches over team names, announcements and
   workout titles with a fix per match, 55 the team's own blocked words on top of the built-in list (`src/routes/adminInbox.js`).
+- `[x]` Phases 1–3 and the phone version deployed 2026-12-16 from the local clone (GitHub push waits for the lock).
+- `[~]` Phase 4 operations — 58 backups (newest five, offsite, weekly restore test), 57 uptime (30-day strip, answer time
+  per hour), 68 last runs of every cron job, 69 parent and team mail per day + queue, 63 disks, 62 containers (state,
+  memory, CPU, restarts), 64 certificates, 70 the outside check from GitHub (its URLs now the current addresses),
+  71 running commit vs GitHub master, 59 server errors as codes only, 60 requests per hour and slowest routes,
+  61 rate-limit hits per limiter, 65 Cloudflare 7 days (needs a read-only `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ZONE_ID`),
+  66 "Deploy the website" (owner; an `AdminJob` the host's uptime cron runs). Problems alert once ('ops'), finished jobs
+  ('builds'). Host side: `deploy/ops-report.py` from `uptime.sh` → `src/scripts/opsIngest.js`; requests: `src/lib/metrics.js`.

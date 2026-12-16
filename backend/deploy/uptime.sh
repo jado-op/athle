@@ -12,7 +12,10 @@ URL=https://api.lejacob.dev/athle/health
 mail() {
   printf 'From: ATHLE monitor <noreply@lejacob.dev>\nTo: %s\nSubject: %s\n\n%s\n' "$TO" "$1" "$2" | /usr/sbin/sendmail -t -f noreply@lejacob.dev
 }
-code=$(curl -s -o /dev/null -m 15 -w '%{http_code}' "$URL" || echo 000)
+out=$(curl -s -o /dev/null -m 15 -w '%{http_code} %{time_total}' "$URL") || true
+[ -n "$out" ] || out="000 0"
+code=${out%% *}
+secs=${out#* }
 prev=$(cat "$STATE" 2>/dev/null || echo up)
 if [ "$code" = 200 ]; then
   [ "$prev" = down ] && mail "ATHLE API is back" "$URL answers again ($(date -u +%FT%TZ))."
@@ -31,3 +34,5 @@ if [ -z "$latest" ] || [ -n "$(find "$latest" -mmin +1560)" ]; then
 else
   rm -f "$flag"
 fi
+# Facts for the admin panel's Server page, and the jobs it asks for (website deploy).
+python3 "$(dirname "$0")/ops-report.py" "$code" "$secs" >> /var/log/fitness-ops-report.log 2>&1 || true

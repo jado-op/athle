@@ -15,7 +15,7 @@ jobs:
       - name: API and website answer
         run: |
           fail=0
-          for url in https://api.lejacob.dev/athleteos/health https://athleteos.lejacob.dev/; do
+          for url in https://api.lejacob.dev/athle/health https://athle.lejacob.dev/ https://athleteos.lejacob.dev/open/; do
             ok=0
             # Three tries a minute apart, so a blip doesn't send an email.
             for i in 1 2 3; do

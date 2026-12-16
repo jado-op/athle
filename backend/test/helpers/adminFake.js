@@ -5,7 +5,7 @@ import { adminRouter } from '../../src/routes/admin.js';
 
 // A small in-memory stand-in for the Prisma calls the admin router makes.
 export function fakePrisma() {
-  const db = { users: [], sessions: [], activity: [], reports: [], support: [], shared: [], athletes: [], attempts: [], blocks: [], settings: [], devices: [], passkeys: [], mail: [], pushSubs: [], consent: [], notes: [], teams: [], announcements: [] };
+  const db = { users: [], sessions: [], activity: [], reports: [], support: [], shared: [], athletes: [], attempts: [], blocks: [], settings: [], devices: [], passkeys: [], mail: [], pushSubs: [], consent: [], notes: [], teams: [], announcements: [], ops: [], jobs: [] };
   let n = 0;
   const id = () => `id-${(n += 1)}`;
   const match = (row, where = {}) => Object.entries(where).every(([k, v]) => {
@@ -26,7 +26,12 @@ export function fakePrisma() {
       if (row && include?.user) return { ...row, user: db.users.find((u) => u.id === row.userId) };
       return row ?? null;
     },
-    findMany: async ({ where } = {}) => rows().filter((r) => match(r, where)),
+    findMany: async ({ where, orderBy, take } = {}) => {
+      let out = rows().filter((r) => match(r, where));
+      const [k, dir] = orderBy ? Object.entries(Array.isArray(orderBy) ? orderBy[0] : orderBy)[0] : [];
+      if (k) out = [...out].sort((a, b) => (a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : 0) * (dir === 'desc' ? -1 : 1));
+      return take ? out.slice(0, take) : out;
+    },
     count: async ({ where } = {}) => rows().filter((r) => match(r, where)).length,
     create: async ({ data }) => { const row = { ...defaults(), ...data }; rows().push(row); return row; },
     update: async ({ where, data }) => { const row = rows().find((r) => match(r, where)); Object.assign(row, data); return row; },
@@ -51,6 +56,8 @@ export function fakePrisma() {
     adminMail: table(() => db.mail, () => ({ id: id(), createdAt: new Date() })),
     adminNote: table(() => db.notes, () => ({ id: id(), createdAt: new Date(), kind: 'note' })),
     announcement: table(() => db.announcements),
+    opsSample: table(() => db.ops, () => ({ id: id(), at: new Date() })),
+    adminJob: table(() => db.jobs, () => ({ id: id(), status: 'queued', createdAt: new Date(), startedAt: null, finishedAt: null, output: null })),
     adminPushSub: table(() => db.pushSubs, () => ({ createdAt: new Date(), lastSentAt: null })),
     adminActivity: table(() => db.activity, () => ({ id: id(), createdAt: new Date() })),
     report: table(() => db.reports),
