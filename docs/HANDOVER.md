@@ -92,11 +92,13 @@ The repo is public. Nothing private goes here: no secrets, no server address or 
 
 ## Now
 
-_Last updated 2026-12-16 by Codex._
+_Last updated 2026-12-16 by the production server session (Claude)._
 
-- **Figure, part C:** Front rack and deadlift corrected in animations release 11 (21 patterns). Content build, 1,936 tests
-  and 61 pack checks passed locally. Server session still needs to deploy release 11 and verify the live pack.
-  Next exercise: fix the low cable anchor and forearm clearance in `seated-cable-row`.
+- **Figure, part C:** Front rack and deadlift corrected by Codex in animations release 11 (21 patterns). Release 11 is
+  deployed and live (`/packs/animations.json` says 11). Paused at `seated-cable-row`, nothing edited yet. Plan: only one
+  fixture per pattern (the bench), so put the cable's pulley low in front of the feet (`to` ≈ [10, 12, 0], measured from
+  the ankles' midpoint; ankles sit at x 72, the hands reach x 64 at height 50) so it runs between the legs to the handle,
+  then fix the forearm in the torso at the pulled position (k1: hands at x 17.5, raise the forward offset in `reachBoth`).
 
 - **Done 2026-12-16:** the What's new sheet (release entry for build 282, all 7 languages), this handover, `AGENTS.md` and
   `tools/agent-setup.sh`. `check.yml` is green on 18b8032. Animations release 10 was deployed.
