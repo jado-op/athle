@@ -108,6 +108,8 @@ h2 { font-size: 21px; letter-spacing: -0.015em; margin: 0 0 4px; font-weight: 60
 .grid { display: grid; gap: 14px; }
 .grid.metrics { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 .grid.two { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+/* Six numbers sit as two even rows of three, never five and an orphan. */
+@media (min-width: 861px) { .grid.metrics:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, 1fr); } }
 
 /* Thin big numbers, small units. */
 .metric { padding: 20px 22px; display: flex; flex-direction: column; gap: 4px; min-height: 128px; }

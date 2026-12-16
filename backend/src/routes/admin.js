@@ -282,6 +282,12 @@ export function adminRouter({ prisma, webDir, packsDir, campusDir, now = () => D
       ? await prisma.sharedWorkout.findMany({ where: { code: { in: codes } }, select: { code: true, title: true, sportSlug: true, items: true, createdAt: true } })
       : [];
     const byCode = new Map(workouts.map((w) => [w.code, w]));
+    // A reported team: its name (what people saw) and size, never its members.
+    const teamIds = [...new Set(reports.filter((r) => r.kind === 'team').map((r) => r.target))];
+    const teams = teamIds.length
+      ? await prisma.team.findMany({ where: { id: { in: teamIds } }, select: { id: true, name: true, _count: { select: { members: true } } } })
+      : [];
+    const byTeam = new Map(teams.map((t) => [t.id, t]));
     res.json({
       reports: reports.map((r) => {
         const w = r.kind === 'workout' ? byCode.get(r.target.toUpperCase()) : null;
@@ -289,6 +295,7 @@ export function adminRouter({ prisma, webDir, packsDir, campusDir, now = () => D
           id: r.id, kind: r.kind, target: r.target, reason: r.reason, signedIn: Boolean(r.reporterId),
           createdAt: r.createdAt, handledAt: r.handledAt, handledBy: r.handledBy, outcome: r.outcome,
           workout: w ? { title: w.title, sport: w.sportSlug, items: Array.isArray(w.items) ? w.items.length : 0, sharedAt: w.createdAt } : null,
+          team: r.kind === 'team' && byTeam.has(r.target) ? { name: byTeam.get(r.target).name, members: byTeam.get(r.target)._count?.members ?? 0 } : null,
         };
       }),
       support: support.map((m) => ({

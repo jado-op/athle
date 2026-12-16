@@ -275,6 +275,7 @@ const RENDER = {
         h('span', { class: `pill${r.handledAt ? '' : ' open'}` }, r.handledAt ? `${r.outcome === 'removed' ? 'Removed' : 'Kept'} by ${r.handledBy}` : 'Open'),
         h('span', { class: 'pill' }, r.kind), r.signedIn ? null : h('span', { class: 'pill' }, 'guest')), h('span', { class: 'faint small' }, when(r.createdAt))),
       r.workout ? h('p', { class: 'text' }, h('b', {}, r.workout.title), ` · ${r.workout.items} exercises${r.workout.sport ? ` · ${r.workout.sport}` : ''}`)
+        : r.team ? h('p', { class: 'text' }, h('b', {}, r.team.name), ` · team of ${r.team.members}`)
         : h('p', { class: 'text mono' }, r.target, r.kind === 'workout' ? ' (no longer shared)' : ''),
       r.reason ? h('p', { class: 'text muted' }, `“${r.reason}”`) : null,
       canAct ? h('div', { class: 'row-actions' }, r.handledAt
