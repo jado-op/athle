@@ -26,6 +26,7 @@ import { createApns } from './lib/apns.js';
 import { createNotifier } from './lib/notifier.js';
 import { pushRouter } from './routes/push.js';
 import { campusRouter } from './routes/campus.js';
+import { adminRouter } from './routes/admin.js';
 import { rateLimit } from './lib/rateLimit.js';
 
 // §19: this must run before any route is registered. Installing it here, at
@@ -136,6 +137,8 @@ export function createApp({
     app.use(linksRouter({ prisma, packsDir }));
     // Parent consent (GDPR Art. 8): public, no sign-in.
     app.use(consentRouter({ prisma, appleRevoker }));
+    // The admin panel (page + API, its own sign-in; numbers only about athletes).
+    app.use(adminRouter({ prisma, webDir, packsDir, campusDir }));
   }
 
   // §3: "content packs, per-sport bundles, versioned and served over HTTPS

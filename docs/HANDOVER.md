@@ -94,6 +94,8 @@ The repo is public. Nothing private goes here: no secrets, no server address or 
 
 _Last updated 2026-12-16 by the production server session (Claude)._
 
+- **Admin panel (2026-12-16):** live at `https://athle.lejacob.dev/admin` (see `CLAUDE.md`, Backend). Jacob has the first owner
+  login (one-time password given in chat); he adds Dominik and others under People.
 - **Figure, part C:** Front rack and deadlift corrected by Codex in animations release 11 (21 patterns). Release 11 is
   deployed and live (`/packs/animations.json` says 11). Paused at `seated-cable-row`, nothing edited yet. Plan: only one
   fixture per pattern (the bench), so put the cable's pulley low in front of the feet (`to` ≈ [10, 12, 0], measured from

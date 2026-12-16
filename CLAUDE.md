@@ -786,6 +786,14 @@ Reading files, CI logs or the GitHub API needs no lock.
   server** — cloud sessions can't reach it (port 22 closed); say so instead. Rebuild after a lost folder:
   `sudo sh backend/deploy/restore-on-server.sh` (looks only) then `… run` (keeps the DB volume, takes passwords/keys
   from the old container, dumps the DB first).
+- **Admin panel** (owner, 2026-12-16: "the admin panel of wearfailbetter.com… in the athle design", used as a reference, not copied):
+  `https://athle.lejacob.dev/admin` → `/athle/admin/` (`backend/web/admin`, API `backend/src/routes/admin.js`, under `/admin/api`). One login per
+  person (`AdminUser`, scrypt; bearer token in the page, 12 h; one-time password → own password on first sign-in), roles owner (all +
+  People, Activity) / admin (works the inbox) / viewer (reads). Views: Overview, Athletes, Inbox (reports: keep / stop sharing a
+  workout; support messages: done), Content (animations, Campus, Tell words, knowledge release), Server, People, Activity; live
+  (refreshes every 15 s while open). **Athletes only as numbers** — never a name, id, check-in, session, health note or anything
+  synced. Pro and the knowledge release stay shell scripts, never panel buttons. First owner: `docker compose exec api node
+  src/scripts/adminUser.js add <username> "<Name>" owner` (prints a one-time password; `reset <username>`, `list`).
 - **Signed Campus pack** (owner, 2026-12-09): `backend/src/routes/campus.js` signs the built pack's manifest
   (Ed25519, key `backend/secrets/campus-signing.pem` on the server, never in the repo; the app holds the public
   key in `CampusPackUpdater`). A Campus content change raises `content/src/campus/release.json` on build —

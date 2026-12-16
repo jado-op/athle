@@ -299,6 +299,11 @@ model Report {
   target     String
   reason     String?
   createdAt  DateTime @default(now())
+  /// Set in the admin panel once someone looked at it: who (admin name) and what was done.
+  handledAt  DateTime?
+  handledBy  String?
+  /// kept | removed
+  outcome    String?
 
   @@index([kind, target])
 }
@@ -309,6 +314,9 @@ model SupportMessage {
   email     String?
   message   String
   createdAt DateTime @default(now())
+  /// Set in the admin panel when answered or closed.
+  handledAt DateTime?
+  handledBy String?
 }
 
 /// The knowledge release, as an append-only log (Backend Knowledge System
@@ -443,4 +451,48 @@ model ConsentRequest {
   athlete Athlete? @relation(fields: [athleteId], references: [id], onDelete: Cascade)
 
   @@index([athleteId])
+}
+
+/// The admin panel (/admin): one login per person, made on the server with
+/// src/scripts/adminUser.js. Roles: owner (everything, people), admin (works
+/// the inbox), viewer (reads). Never linked to an athlete account.
+model AdminUser {
+  id           String    @id @default(uuid())
+  /// Lowercase, unique.
+  username     String    @unique
+  name         String
+  /// owner | admin | viewer
+  role         String    @default("viewer")
+  /// scrypt$<salt hex>$<hash hex>
+  passwordHash String
+  /// A one-time password was handed out: the next sign-in picks a new one.
+  mustChange   Boolean   @default(true)
+  disabled     Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  lastLoginAt  DateTime?
+
+  sessions AdminSession[]
+}
+
+/// A signed-in admin browser. Only the sha256 of the token is stored.
+model AdminSession {
+  tokenHash String   @id
+  userId    String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  user AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// What admins did in the panel (sign-ins, inbox actions, people changes). Append-only.
+model AdminActivity {
+  id        String   @id @default(uuid())
+  userId    String?
+  name      String
+  action    String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
