@@ -1,5 +1,6 @@
-import crypto from 'node:crypto';
 import zlib from 'node:zlib';
+
+import { createAsc } from '../lib/ascClient.js';
 
 /**
  * The Money page (plan items 23–28). From the App Store's own notifications (`BillingEvent`, kept by the
@@ -106,20 +107,6 @@ export function moneyReport(events, now, { months = 12 } = {}) {
 
 // ---------- App Store Connect (optional: needs a key on the server) ----------
 
-function ascConfig(env) {
-  const key = env.ASC_PRIVATE_KEY?.replace(/\\n/g, '\n');
-  if (!env.ASC_KEY_ID || !env.ASC_ISSUER_ID || !key) return null;
-  return { keyId: env.ASC_KEY_ID, issuer: env.ASC_ISSUER_ID, key, vendor: env.ASC_VENDOR_NUMBER || null, bundleId: env.APPLE_BUNDLE_ID || 'com.studentathlete.app' };
-}
-
-function ascToken(cfg, nowMs) {
-  const b64 = (x) => Buffer.from(JSON.stringify(x)).toString('base64url');
-  const iat = Math.floor(nowMs / 1000);
-  const input = `${b64({ alg: 'ES256', kid: cfg.keyId, typ: 'JWT' })}.${b64({ iss: cfg.issuer, iat, exp: iat + 15 * 60, aud: 'appstoreconnect-v1' })}`;
-  const sig = crypto.sign('sha256', Buffer.from(input), { key: crypto.createPrivateKey(cfg.key), dsaEncoding: 'ieee-p1363' });
-  return `${input}.${sig.toString('base64url')}`;
-}
-
 const COLS = { type: 'Product Type Identifier', units: 'Units', proceeds: 'Developer Proceeds', currency: 'Currency of Proceeds', country: 'Country Code' };
 
 /** One day's SALES SUMMARY report → downloads, updates, subscription units, proceeds per currency. */
@@ -142,24 +129,18 @@ export function summarizeSales(tsv) {
 }
 
 export function createMoney({ prisma, now, fetchImpl = fetch, env = process.env }) {
-  const cfg = ascConfig(env);
+  const client = createAsc({ env, now, fetchImpl });
+  const cfg = client?.cfg ?? null;
   let prices = null;
   let pricesAt = 0;
-
-  async function asc(path, accept = 'application/json') {
-    const res = await fetchImpl(`https://api.appstoreconnect.apple.com${path}`, { headers: { authorization: `Bearer ${ascToken(cfg, now())}`, accept } });
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`asc ${res.status}`);
-    return accept === 'application/json' ? res.json() : Buffer.from(await res.arrayBuffer());
-  }
+  const asc = (path, accept) => client.get(path, accept);
 
   /** Prices as set in App Store Connect for a few storefronts, regular and intro (item 28). */
   async function loadPrices() {
-    const apps = await asc(`/v1/apps?filter[bundleId]=${encodeURIComponent(cfg.bundleId)}&limit=5`);
-    const app = apps?.data?.find((a) => a.attributes?.bundleId === cfg.bundleId);
-    if (!app) return [];
+    const appId = await client.app();
+    if (!appId) return [];
     const out = [];
-    const groups = await asc(`/v1/apps/${app.id}/subscriptionGroups?limit=10`);
+    const groups = await asc(`/v1/apps/${appId}/subscriptionGroups?limit=10`);
     for (const g of groups?.data ?? []) {
       const subs = await asc(`/v1/subscriptionGroups/${g.id}/subscriptions?limit=20`);
       for (const s of subs?.data ?? []) {

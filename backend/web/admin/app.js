@@ -299,6 +299,7 @@ const VIEWS = [
   { id: 'shared', title: 'Shared workouts', group: 'ATHLE' },
   { id: 'words', title: 'Word filter', group: 'ATHLE' },
   { id: 'content', title: 'Content', group: 'App' },
+  { id: 'builds', title: 'Builds', group: 'App', roles: ['owner', 'admin'] },
   { id: 'server', title: 'Server', group: 'App' },
   { id: 'alerts', title: 'Alerts', group: 'Team' },
   { id: 'security', title: 'Security', group: 'Team' },
@@ -880,6 +881,110 @@ const RENDER = {
         h('div', { class: 'glass card' }, lineChart([{ name: 'downloads', values: m.sales.map((d) => d.downloads) }, { name: 'subscriptions', values: m.sales.map((d) => d.subscriptions) }], { height: 150, labels: [shortDay(m.sales[0].day), shortDay(m.sales.at(-1).day)] }),
           h('div', { class: 'legend' }, h('span', {}, h('i', { class: 'key' }), 'Downloads'), h('span', {}, h('i', { class: 'key second' }), 'Subscriptions')))));
     } else if (m.asc.sales) out.push(section('Sales, 30 days', null, h('p', { class: 'muted small' }, 'Loading Apple\'s daily reports.')));
+    return out;
+  },
+
+  async builds() {
+    const b = await call('builds');
+    const g = b.github && !b.github.error ? b.github : null;
+    const asc = b.asc;
+    const result = (c, status) => (status && status !== 'completed' ? h('span', { class: 'pill open' }, 'running')
+      : c === 'success' ? h('span', { class: 'pill ok' }, 'passed') : c === 'failure' ? h('span', { class: 'pill bad' }, 'failed') : h('span', { class: 'pill' }, c ?? '–'));
+    const mins = (sec) => (sec == null ? '–' : sec < 90 ? `${Math.round(sec)} s` : `${Math.round(sec / 60)} min`);
+    const STATE = {
+      PROCESSING: 'Processing', FAILED: 'Failed', INVALID: 'Invalid', VALID: 'Ready',
+      IN_BETA_TESTING: 'In TestFlight', READY_FOR_BETA_TESTING: 'Ready for testers', IN_EXPORT_COMPLIANCE_REVIEW: 'Export compliance', MISSING_EXPORT_COMPLIANCE: 'Needs export compliance',
+      READY_FOR_BETA_SUBMISSION: 'Ready to submit', WAITING_FOR_BETA_REVIEW: 'Waiting for beta review', IN_BETA_REVIEW: 'In beta review', BETA_APPROVED: 'Beta approved', BETA_REJECTED: 'Beta rejected', EXPIRED: 'Expired',
+      PREPARE_FOR_SUBMISSION: 'Preparing', READY_FOR_REVIEW: 'Ready for review', WAITING_FOR_REVIEW: 'Waiting for review', IN_REVIEW: 'In review', PENDING_DEVELOPER_RELEASE: 'Approved, waiting for you',
+      READY_FOR_DISTRIBUTION: 'On the App Store', REJECTED: 'Rejected', DEVELOPER_REJECTED: 'Pulled back', ACCEPTED: 'Accepted', PROCESSING_FOR_DISTRIBUTION: 'Going live',
+    };
+    const word = (x) => STATE[x] ?? (x ? x.toLowerCase().replaceAll('_', ' ') : '–');
+    const check = g?.workflows?.find((w) => w.name === 'check');
+    const version = Array.isArray(asc?.versions) ? asc.versions[0] : null;
+    const newestBuild = Array.isArray(asc?.builds) ? asc.builds[0] : null;
+
+    const out = [h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Builds'),
+      h('p', { class: 'lede' }, `The next build is ${b.next.next}.${g ? ` ${g.gate.ok ? 'Master is ready for TestFlight.' : g.gate.why}` : ''}`)))];
+    out.push(h('div', { class: 'grid metrics' },
+      metric('Next build', String(b.next.next), `${b.next.highest} is the highest, from ${b.next.from}`),
+      metric('Check on master', check ? (check.status !== 'completed' ? 'Running' : check.conclusion === 'success' ? 'Passed' : 'Failed') : '–', g ? `${g.head.sha} · ${(g.head.subject ?? '').length > 38 ? `${g.head.subject.slice(0, 36)}…` : g.head.subject ?? ''}` : 'GitHub not reachable', { lit: check?.conclusion === 'failure' }),
+      metric('Newest in TestFlight', newestBuild ? String(newestBuild.version) : g?.testflight?.[0] ? `#${g.testflight[0].number}` : '–', newestBuild ? `${word(newestBuild.processing === 'VALID' ? newestBuild.external ?? newestBuild.internal : newestBuild.processing)} · ${when(newestBuild.uploadedAt)}` : 'GitHub workflow run'),
+      metric('App Store', version ? version.version : '–', version ? word(version.state) : asc ? 'no version' : 'needs an App Store Connect key'),
+    ));
+
+    // One-liner (36) and the build button (34).
+    const line = h('pre', { class: 'output oneliner' }, b.oneLiner);
+    out.push(section('Build on the Mac', 'Pulls master, runs the local check, and uploads only when it is green.',
+      h('div', { class: 'glass card' }, line,
+        h('div', { class: 'row-actions', style: { marginTop: '12px' } },
+          h('button', { class: 'btn primary', type: 'button', onclick: () => navigator.clipboard?.writeText(b.oneLiner).then(() => toast('Copied')) }, 'Copy the line'),
+          h('button', { class: 'btn', type: 'button', onclick: async () => {
+            try { await call('builds/used', { method: 'POST', body: { build: b.next.next } }); toast(`Build ${b.next.next} marked as used`); refresh(); } catch { toast('That did not work'); }
+          } }, `Mark ${b.next.next} as used`),
+          me.role === 'owner' && b.canDispatch ? h('button', { class: 'btn', type: 'button', disabled: !g?.gate?.ok, title: g?.gate?.ok ? null : g?.gate?.why, onclick: async (e) => {
+            const notes = await ask(`Build TestFlight from ${g.head.sha}?`, 'What is in this build (for "What to Test")', { value: g.head.subject ?? '', maxlength: 300 });
+            if (notes == null) return;
+            e.currentTarget.disabled = true;
+            try { await call('builds/testflight', { method: 'POST', body: { notes } }); toast('Started on GitHub. It uploads when the run finishes.'); refresh(); }
+            catch (x) { toast(x.data?.why ?? (x.message === 'no_token' ? 'The server has no GitHub token.' : 'That did not work')); e.currentTarget.disabled = false; }
+          } }, 'Build on GitHub instead') : null),
+        me.role === 'owner' && !b.canDispatch ? h('p', { class: 'faint small', style: { marginTop: '10px' } }, 'A "Build on GitHub" button appears once the server has a GITHUB_TOKEN that may start workflows.') : null)));
+
+    // GitHub Actions (33).
+    out.push(section('GitHub Actions', `The newest run of each workflow on master in ${b.repo}.`,
+      g ? h('div', { class: 'glass card flush' }, h('div', { class: 'table-wrap' }, h('table', {},
+        h('thead', {}, h('tr', {}, h('th', {}, 'Workflow'), h('th', {}, 'Result'), h('th', {}, 'Commit'), h('th', { class: 'hide-phone' }, 'Took'), h('th', {}, 'When'))),
+        h('tbody', {}, g.workflows.map((w) => h('tr', {},
+          h('td', {}, h('a', { href: w.url, target: '_blank', rel: 'noopener' }, w.name)), h('td', {}, result(w.conclusion, w.status)),
+          h('td', {}, h('span', { class: 'mono' }, w.sha), h('span', { class: 'faint small hide-phone' }, ` ${w.title && w.title.length > 60 ? `${w.title.slice(0, 58)}…` : w.title ?? ''}`)), h('td', { class: 'hide-phone' }, mins(w.seconds)), h('td', { class: 'faint' }, when(w.at))))))),
+        g.failedJobs?.length ? h('p', { class: 'muted small pad' }, `Failed on the newest commit: ${g.failedJobs.filter((j) => j.conclusion === 'failure').map((j) => j.name).join(', ')}.`) : null)
+        : h('p', { class: 'muted small' }, 'GitHub did not answer. It is asked again in 3 minutes.')));
+
+    // TestFlight (29) and the submission (30).
+    if (!asc) {
+      out.push(section('TestFlight and the App Store', null, h('p', { class: 'muted small' },
+        'Builds, review status, tester crashes and App Store reviews appear here once the server has a read-only App Store Connect key (ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY).'),
+        g?.testflight?.length ? h('div', { class: 'glass card flush', style: { marginTop: '12px' } }, h('h3', { class: 'sub pad' }, 'TestFlight runs on GitHub'), h('div', { class: 'table-wrap' }, h('table', {},
+          h('tbody', {}, g.testflight.map((r) => h('tr', {}, h('td', {}, h('a', { href: r.url, target: '_blank', rel: 'noopener' }, `#${r.number}`)), h('td', {}, result(r.conclusion, r.status)), h('td', { class: 'mono' }, r.sha), h('td', { class: 'faint' }, when(r.at)))))))) : null));
+    } else {
+      const err = (x) => h('p', { class: 'muted small pad' }, `App Store Connect: ${x.error}.`);
+      out.push(section('TestFlight', 'The newest uploads and where each stands.',
+        h('div', { class: 'glass card flush' }, asc.builds?.error ? err(asc.builds) : h('div', { class: 'table-wrap' }, h('table', {},
+          h('thead', {}, h('tr', {}, h('th', {}, 'Build'), h('th', {}, 'Processing'), h('th', {}, 'Your team'), h('th', {}, 'Outside testers'), h('th', {}, 'Uploaded'))),
+          h('tbody', {}, asc.builds.map((x) => h('tr', {}, h('td', {}, h('b', {}, x.version), x.expired ? h('span', { class: 'pill tiny' }, 'expired') : null),
+            h('td', {}, word(x.processing)), h('td', {}, word(x.internal)), h('td', {}, word(x.external)), h('td', { class: 'faint' }, when(x.uploadedAt))))))))));
+      if (Array.isArray(asc.versions) && asc.versions.length) {
+        out.push(section('App Store submission', null, h('div', { class: 'glass card' }, h('dl', { class: 'kv' },
+          asc.versions.flatMap((v) => [h('dt', {}, `Version ${v.version}`), h('dd', {}, word(v.state))])))));
+      }
+
+      // Crashes (32).
+      out.push(section('Crashes from testers', 'Sent from TestFlight. Device, system and build only — never who.',
+        asc.crashes?.error ? err(asc.crashes) : asc.crashes.length ? h('div', { class: 'jobs' }, asc.crashes.map((c) => {
+          const box = h('div');
+          return h('details', { class: 'job glass card', ontoggle: async (e) => {
+            if (!e.currentTarget.open || box.childElementCount) return;
+            box.append(h('p', { class: 'muted small' }, 'Loading the log…'));
+            try { const r = await call(`builds/crash/${encodeURIComponent(c.id)}`); box.replaceChildren(h('pre', { class: 'output tall' }, r.log || 'Apple sent no log text.')); }
+            catch { box.replaceChildren(h('p', { class: 'muted small' }, 'The log could not be loaded.')); }
+          } }, h('summary', {}, h('b', {}, `Build ${c.build ?? '?'}`), ` · ${[c.device, c.os].filter(Boolean).join(' · ')}${c.uptimeSec != null ? ` · after ${mins(c.uptimeSec)}` : ''} · ${when(c.at)}`), box);
+        })) : h('p', { class: 'muted small' }, 'No crashes sent.')));
+
+      // Reviews (31).
+      out.push(section('App Store reviews', 'Newest first, without the reviewer\'s name.',
+        asc.reviews?.error ? err(asc.reviews) : asc.reviews.length ? h('div', { class: 'jobs' }, asc.reviews.map((r) => h('div', { class: 'glass card' },
+          h('div', { class: 'row-actions' }, h('b', { 'aria-label': `${r.rating} of 5 stars` }, '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating)), h('span', { class: 'faint small' }, `${r.territory ?? ''} · ${when(r.at)}`)),
+          r.title ? h('p', {}, h('b', {}, r.title)) : null, r.body ? h('p', { class: 'muted' }, r.body) : null)))
+          : h('p', { class: 'muted small' }, 'No reviews yet.')));
+    }
+
+    // What's new (37).
+    const nextRelease = b.whatsNew.find((r) => r.build > b.next.highest && r.build <= b.next.next);
+    out.push(section('What\'s new', nextRelease ? `Build ${b.next.next} shows this sheet once after the update.` : `Build ${b.next.next} adds nothing new: people who update see no sheet. The newest entry is for build ${b.whatsNew[0]?.build ?? '–'}.`,
+      b.whatsNew.length ? h('div', { class: 'jobs' }, b.whatsNew.slice(0, 3).map((r) => h('div', { class: 'glass card' },
+        h('h3', { class: 'sub' }, `From build ${r.build}`),
+        h('ul', { class: 'whats' }, r.items.slice(0, 5).map((i) => h('li', {}, h('b', {}, i.title), h('span', { class: 'muted' }, i.detail)))))))
+        : h('p', { class: 'muted small' }, 'WhatsNew.swift could not be read from GitHub.')));
     return out;
   },
 

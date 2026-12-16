@@ -77,4 +77,11 @@ Status: `[x]` done and deployed, `[~]` built locally, not pushed yet, `[ ]` open
   25 monthly vs yearly, 26 churn in 30 days, refunds, turned-off renewals and payment problems, month by month; sandbox apart.
   27 daily sales reports and 28 prices (read only) from App Store Connect once the server has a read-only key
   (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY`, `ASC_VENDOR_NUMBER`). Counts start with the first notification after deploy.
+- `[x]` Phase 6 builds — 33 newest run of every workflow on master (failed jobs named), 35 next free build number (highest of
+  App Store Connect, GitHub TestFlight runs, the handover's "Last verified upload", What's new, and "Mark N as used" for Mac
+  uploads), 36 the Mac one-liner with Copy, 37 What's new as the next build shows it (read from GitHub), 34 "Build on GitHub"
+  (owner; needs a `GITHUB_TOKEN` that may start workflows; only on a green check of master's newest commit, a failed Watch
+  job alone doesn't hold it). With a read-only App Store Connect key: 29 TestFlight builds and their beta states, 30 the App
+  Store version's state, 32 tester crashes (device, system, build, the log on tap; never who or their comment), 31 reviews
+  (no nickname). New crashes, reviews and a red check on master become 'builds' alerts.
 
