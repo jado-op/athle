@@ -149,10 +149,12 @@ async function signedIn(r) {
 // who that is from Cloudflare's signed token. Tried once on opening, never right after signing out.
 const SIGNED_OUT_KEY = 'athle-admin-signed-out';
 let cloudflareOffered = false;
+let cloudflareRequired = false;
+// Cloudflare only names the person; the code (or a passkey) is still asked every time.
 async function cloudflareSignIn({ quiet = false } = {}) {
   try {
     const r = await call('login/cloudflare', { method: 'POST', body: { deviceId: deviceId() } });
-    await signedIn({ ...r, method: 'cloudflare' });
+    renderCode(r.ticket, r.name);
     return true;
   } catch (x) {
     if (!quiet) renderLogin(CLOUDFLARE_ERRORS[x.message] ?? LOGIN_ERRORS[x.message] ?? 'Cloudflare could not sign you in.');
@@ -176,10 +178,13 @@ const LOGIN_ERRORS = {
 const CLOUDFLARE_ERRORS = {
   no_access_token: 'Open the panel at athle.lejacob.dev/admin to sign in with Cloudflare.',
   no_account: 'Cloudflare knows you, but no admin account has your email. Ask an owner.',
+  two_factor_needed: 'Your account has no authenticator code yet. Ask an owner to help you set one up.',
+  cloudflare_required: 'Sign in through Cloudflare at athle.lejacob.dev/admin.',
   cloudflare_unavailable: 'Cloudflare is not answering. Use your password for now.',
 };
 
 function renderLogin(message = '') {
+  if (cloudflareRequired) { renderCloudflareLogin(message); return; }
   const err = h('p', { class: 'err', role: 'alert' }, message);
   const user = h('input', { id: 'u', autocomplete: 'username webauthn', required: true, autocapitalize: 'none', spellcheck: 'false' });
   const pw = h('input', { id: 'p', type: 'password', autocomplete: 'current-password', required: true });
@@ -227,7 +232,17 @@ async function passkeySignIn(err) {
   }
 }
 
-function renderCode(ticket) {
+// Cloudflare is the only way in: one button to Cloudflare's identity, then the code; or a passkey.
+function renderCloudflareLogin(message = '') {
+  const err = h('p', { class: 'err', role: 'alert' }, message);
+  const card = h('div', { class: 'login-card glass' }, mark(), h('h1', {}, 'Sign in'),
+    h('p', { class: 'muted' }, 'Through Cloudflare, then the code from your authenticator app.'),
+    h('button', { class: 'btn primary', type: 'button', onclick: () => cloudflareSignIn() }, 'Continue with Cloudflare'),
+    passkeysWork() ? h('button', { class: 'btn', type: 'button', onclick: () => passkeySignIn(err) }, 'Use a passkey instead of the code') : null, err);
+  app.replaceChildren(h('main', { class: 'login' }, card));
+}
+
+function renderCode(ticket, name = '') {
   const err = h('p', { class: 'err', role: 'alert' });
   const code = h('input', { id: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', required: true, maxlength: '11', spellcheck: 'false' });
   const form = h('form', { class: 'login-card glass', onsubmit: async (e) => {
@@ -240,7 +255,7 @@ function renderCode(ticket) {
       err.textContent = LOGIN_ERRORS[x.message] ?? 'That code is wrong.';
       code.select();
     }
-  } }, mark(), h('h1', {}, 'Your code'),
+  } }, mark(), h('h1', {}, name ? `Hi ${name.split(' ')[0]}, your code` : 'Your code'),
   h('p', { class: 'muted' }, 'The 6-digit code from your authenticator app. Lost it? Type one of your recovery codes.'),
   h('label', { for: 'code' }, 'Code'), code, h('button', { class: 'btn primary', type: 'submit' }, 'Continue'),
   h('button', { class: 'linkish', type: 'button', onclick: () => renderLogin() }, 'Back'), err);
@@ -1520,7 +1535,12 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 (async () => {
   if (!localStorage.getItem(TOKEN_KEY)) {
-    try { cloudflareOffered = Boolean((await call('login/options')).cloudflare); } catch { /* offline: password only */ }
+    try {
+      const o = await call('login/options');
+      cloudflareOffered = Boolean(o.cloudflare);
+      cloudflareRequired = Boolean(o.required);
+    } catch { /* offline: password only */ }
+    // Straight to the code screen when Cloudflare already knows the person — never signed in without the code.
     if (cloudflareOffered && !sessionStorage.getItem(SIGNED_OUT_KEY) && await cloudflareSignIn({ quiet: true })) return;
     renderLogin();
     return;

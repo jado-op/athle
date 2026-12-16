@@ -66,6 +66,8 @@ services:
       # Admin sign-in through Cloudflare Access (src/lib/cfAccess.js); both empty = off, password sign-in only.
       CF_ACCESS_TEAM_DOMAIN: ${CF_ACCESS_TEAM_DOMAIN:-}
       CF_ACCESS_AUD: ${CF_ACCESS_AUD:-}
+      # 1 = Cloudflare is the only way in, checked on every request; remove it as the break-glass back to passwords.
+      CF_ACCESS_REQUIRED: ${CF_ACCESS_REQUIRED:-}
       APNS_PRIVATE_KEY_PATH: ${APNS_PRIVATE_KEY_PATH:-}
     volumes:
       # The .p8 key lives in backend/secrets/ (git-ignored), read-only in the container.

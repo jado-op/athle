@@ -12,8 +12,9 @@ import { newChallenge, verifyAssertion, verifyRegistration } from '../lib/webaut
 
 /**
  * Sign-in and account security for the admin panel (plan items 72–78):
- *   password → (two-factor code | recovery code) → session, or a passkey on its own, or Cloudflare Access (SAML)
- *   when the server is set up for it (lib/cfAccess.js: only a verified token whose email is an admin's);
+ *   password → (two-factor code | recovery code) → session, or a passkey on its own; with Cloudflare Access set up
+ *   (lib/cfAccess.js) also Cloudflare → (code | recovery code | passkey) — never Cloudflare alone. With CF_ACCESS_REQUIRED
+ *   Cloudflare is the only way in and every request must carry a valid token for the signed-in person;
  *   every try logged; an address with 20 failures in an hour is blocked for a day; owners can block by hand,
  *   require two-factor for everyone and allow sign-in only from chosen countries (Cloudflare's CF-IPCountry);
  *   each person sees their sessions and devices and signs any of them out; a sign-in from a new browser is
@@ -131,6 +132,20 @@ export function createSecurity({ prisma, now, log, publicUser, sessionSecret, no
   }
 
   const twoFactorRequired = async () => Boolean(await setting('require2fa', false));
+  const cloudflareRequired = Boolean(access?.config?.required);
+
+  // Who Cloudflare says this request is: { email } or { error }. Never trusted without the signature check.
+  async function cloudflareIdentity(req) {
+    if (!access) return { error: 'not_set_up' };
+    const token = req.get(ACCESS_HEADER);
+    if (!token) return { error: 'no_access_token' };
+    try {
+      return await verifyAccessToken(token, { ...access.config, keyStore: access.keyStore, now: () => Math.floor(now() / 1000) });
+    } catch (err) {
+      return { error: err.code === 'keys_unavailable' ? 'cloudflare_unavailable' : 'wrong_login' };
+    }
+  }
+  const sameEmail = (user, email) => Boolean(user?.email) && String(user.email).trim().toLowerCase() === email;
   const remaining = (u) => (u.recoveryCodes ?? []).length;
 
   // ---------------- public routes (before the session check) ----------------
@@ -142,6 +157,10 @@ export function createSecurity({ prisma, now, log, publicUser, sessionSecret, no
       if (loginByIp(clientIp(req))) {
         res.set('Retry-After', '900');
         res.status(429).json({ error: 'too_many' });
+        return;
+      }
+      if (cloudflareRequired) {
+        res.status(403).json({ error: 'cloudflare_required' });
         return;
       }
       if (!username || !password || username.length > 64 || password.length > 256) {
@@ -188,6 +207,14 @@ export function createSecurity({ prisma, now, log, publicUser, sessionSecret, no
         res.status(401).json({ error: 'expired' });
         return;
       }
+      if (cloudflareRequired) {
+        const who = await cloudflareIdentity(req);
+        if (!t.cloudflare || who.error || who.email !== t.cloudflare || !sameEmail(user, who.email)) {
+          tickets.delete(String(req.body.ticket));
+          res.status(401).json({ error: 'cloudflare_required' });
+          return;
+        }
+      }
       const code = String(req.body?.code ?? '').trim();
       let okWith = null;
       if (/^\d{6}$/.test(code.replace(/\s/g, ''))) {
@@ -212,13 +239,14 @@ export function createSecurity({ prisma, now, log, publicUser, sessionSecret, no
       }
       tickets.delete(String(req.body.ticket));
       if (okWith === 'recovery') await log(user, `used a recovery code (${remaining(user) - 1} left)`);
-      res.json(await issueSession(req, user, okWith === 'recovery' ? 'recovery code' : 'password + code', t.deviceId));
+      const first = t.cloudflare ? 'cloudflare' : 'password';
+      res.json(await issueSession(req, user, okWith === 'recovery' ? `${first} + recovery code` : `${first} + code`, t.deviceId));
     });
 
     // Passkey sign-in: options, then the signed assertion.
     // What the sign-in page may offer. Cloudflare only when the server knows its team and application.
     api.get('/login/options', (_req, res) => {
-      res.json({ cloudflare: Boolean(access) });
+      res.json({ cloudflare: Boolean(access), required: cloudflareRequired });
     });
 
     // Cloudflare Access (SAML): the person already signed in at Cloudflare; its signed token names them.
@@ -238,33 +266,38 @@ export function createSecurity({ prisma, now, log, publicUser, sessionSecret, no
         res.status(blocked === 'blocked' ? 429 : 403).json({ error: blocked });
         return;
       }
-      const token = req.get(ACCESS_HEADER);
-      if (!token) {
+      const who = await cloudflareIdentity(req);
+      if (who.error === 'no_access_token') {
         // Reached around Cloudflare (or a path it doesn't cover): nothing to check, not a failure.
         res.status(401).json({ error: 'no_access_token' });
         return;
       }
-      let email;
-      try {
-        ({ email } = await verifyAccessToken(token, { ...access.config, keyStore: access.keyStore, now: () => Math.floor(now() / 1000) }));
-      } catch (err) {
-        if (err.code === 'keys_unavailable') {
-          res.status(503).json({ error: 'cloudflare_unavailable' });
-          return;
-        }
+      if (who.error === 'cloudflare_unavailable') {
+        res.status(503).json({ error: 'cloudflare_unavailable' });
+        return;
+      }
+      if (who.error) {
         await failed(req, '(cloudflare)', 'wrong_login');
         res.status(401).json({ error: 'wrong_login' });
         return;
       }
       const users = await prisma.adminUser.findMany({ where: { email: { not: null } } });
-      const matches = users.filter((u) => String(u.email).trim().toLowerCase() === email);
+      const matches = users.filter((u) => sameEmail(u, who.email));
       const user = matches.length === 1 ? matches[0] : null;
       if (!user || user.disabled) {
         await failed(req, '(cloudflare)', user ? 'disabled' : 'no_account');
         res.status(401).json({ error: 'no_account' });
         return;
       }
-      res.json(await issueSession(req, user, 'cloudflare', req.body?.deviceId));
+      // Cloudflare names the person; the panel still asks its own second factor every time (owner, 2026-12-16).
+      if (!user.totpEnabled) {
+        await attempt(req, user.username, 'no_two_factor');
+        res.status(403).json({ error: 'two_factor_needed' });
+        return;
+      }
+      const ticket = newToken();
+      tickets.set(ticket, { userId: user.id, deviceId: req.body?.deviceId, exp: now() + TICKET_MS, tries: 0, cloudflare: who.email });
+      res.json({ step: 'code', ticket, name: user.name });
     });
 
     api.post('/login/passkey/options', async (req, res) => {
@@ -300,6 +333,16 @@ export function createSecurity({ prisma, now, log, publicUser, sessionSecret, no
         res.status(401).json({ error: 'wrong_login' });
         return;
       }
+      let viaCloudflare = false;
+      if (cloudflareRequired) {
+        const who = await cloudflareIdentity(req);
+        if (who.error || !sameEmail(key.user, who.email)) {
+          await failed(req, key.user.username, 'cloudflare_required');
+          res.status(401).json({ error: 'cloudflare_required' });
+          return;
+        }
+        viaCloudflare = true;
+      }
       try {
         const out = verifyAssertion({
           response: cred.response, challenge: c.challenge, origins, rpId: key.rpId, jwk: key.publicKey, alg: key.alg, signCount: key.signCount,
@@ -310,7 +353,7 @@ export function createSecurity({ prisma, now, log, publicUser, sessionSecret, no
         res.status(401).json({ error: 'wrong_login' });
         return;
       }
-      res.json(await issueSession(req, key.user, 'passkey', req.body?.deviceId));
+      res.json(await issueSession(req, key.user, viaCloudflare ? 'cloudflare + passkey' : 'passkey', req.body?.deviceId));
     });
   }
 
@@ -333,6 +376,14 @@ export function createSecurity({ prisma, now, log, publicUser, sessionSecret, no
       res.status(401).json({ error: 'signed_out' });
       return;
     }
+    // Cloudflare required: every request comes through Cloudflare as this same person, or it gets nothing.
+    if (cloudflareRequired) {
+      const who = await cloudflareIdentity(req);
+      if (who.error || !sameEmail(session.user, who.email)) {
+        res.status(401).json({ error: who.error === 'cloudflare_unavailable' ? 'cloudflare_unavailable' : 'cloudflare_required' });
+        return;
+      }
+    }
     // Seen: at most once a minute, so "who is online" works without a write per request.
     if (!session.lastSeenAt || now() - session.lastSeenAt.getTime() > 60_000) {
       await prisma.adminSession.update({ where: { tokenHash: session.tokenHash }, data: { lastSeenAt: new Date(now()) } });
@@ -349,8 +400,8 @@ export function createSecurity({ prisma, now, log, publicUser, sessionSecret, no
       const method = req.adminSession.method;
       res.json({
         user: publicUser(req.admin), method,
-        needsTwoFactor: !req.admin.totpEnabled && !['passkey', 'cloudflare'].includes(method) && await twoFactorRequired(),
-        needsPassword: Boolean(req.admin.mustChange) && method !== 'cloudflare',
+        needsTwoFactor: !req.admin.totpEnabled && !String(method).includes('passkey') && await twoFactorRequired(),
+        needsPassword: Boolean(req.admin.mustChange) && !String(method).startsWith('cloudflare'),
       });
     });
 
@@ -533,14 +584,13 @@ export function createSecurity({ prisma, now, log, publicUser, sessionSecret, no
   // ---------------- gates: a one-time password, then two-factor when it is required ----------------
   function mountGates(api) {
     api.use(async (req, res, next) => {
-      // A Cloudflare (SAML) sign-in never used the panel's password, so a pending one-time password doesn't hold it.
-      if (req.admin.mustChange && req.adminSession.method !== 'cloudflare') {
+      // A Cloudflare sign-in never used the panel's password, so a pending one-time password doesn't hold it.
+      if (req.admin.mustChange && !String(req.adminSession.method).startsWith('cloudflare')) {
         res.status(403).json({ error: 'must_change' });
         return;
       }
-      // A passkey counts as two factors, and so does Cloudflare's sign-in (the SAML provider asks its own);
-      // otherwise a required second factor must be set up first.
-      if (!req.admin.totpEnabled && !['passkey', 'cloudflare'].includes(req.adminSession.method) && await twoFactorRequired()) {
+      // A passkey counts as two factors; otherwise a required second factor must be set up first.
+      if (!req.admin.totpEnabled && !String(req.adminSession.method).includes('passkey') && await twoFactorRequired()) {
         res.status(403).json({ error: 'must_two_factor' });
         return;
       }
@@ -570,7 +620,7 @@ export function createSecurity({ prisma, now, log, publicUser, sessionSecret, no
     api.post('/security/settings', only(['owner']), async (req, res) => {
       const changes = [];
       if (typeof req.body?.require2fa === 'boolean') {
-        if (req.body.require2fa && !req.admin.totpEnabled && req.adminSession.method !== 'passkey') {
+        if (req.body.require2fa && !req.admin.totpEnabled && !String(req.adminSession.method).includes('passkey')) {
           res.status(400).json({ error: 'turn_on_yours_first' });
           return;
         }

@@ -90,3 +90,7 @@ Status: `[x]` done and deployed, `[~]` built locally, not pushed yet, `[ ]` open
   the team's published keys, issuer, audience tag, expiry, a person's email) and signs in the admin whose email matches. Counts
   as two factors; a pending one-time password doesn't hold it. Password and passkey stay as the way in when Cloudflare is down.
   Off until the server .env has `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD`.
+  Tightened the same day (owner: "force that users have to sign in via Cloudflare and the 2 factor thing, not auto signed in…
+  as safe as even possible"): Cloudflare only names the person, the panel's code, a recovery code or a passkey is asked every
+  time; with `CF_ACCESS_REQUIRED=1` password sign-in is off and every request must carry a valid Cloudflare token for the
+  signed-in person (old alias paths around Cloudflare get nothing). Break-glass: remove the variable and restart the API.

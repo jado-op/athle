@@ -13,6 +13,9 @@ import { createAppleKeyStore } from './appleIdentity.js';
  *
  * Config (server .env only, never in the repo): CF_ACCESS_TEAM_DOMAIN (e.g. <team>.cloudflareaccess.com)
  * and CF_ACCESS_AUD (the application's audience tag; several separated by commas). Without both it is off.
+ * CF_ACCESS_REQUIRED=1 (owner, 2026-12-16) makes it the only way in: every sign-in and every request needs a valid
+ * token for the signed-in person, and a second factor (code or passkey) is still asked each time. Removing it is
+ * the break-glass back to password sign-in.
  */
 export const ACCESS_HEADER = 'cf-access-jwt-assertion';
 const CLOCK_SKEW_S = 60;
@@ -28,7 +31,8 @@ export function cfAccessConfig(env = process.env) {
   const team = String(env.CF_ACCESS_TEAM_DOMAIN ?? '').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '').toLowerCase();
   const audience = String(env.CF_ACCESS_AUD ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   if (!/^[a-z0-9-]+\.cloudflareaccess\.com$/.test(team) || audience.length === 0) return null;
-  return { issuer: `https://${team}`, certsUrl: `https://${team}/cdn-cgi/access/certs`, audience };
+  const required = /^(1|true|yes)$/i.test(String(env.CF_ACCESS_REQUIRED ?? '').trim());
+  return { issuer: `https://${team}`, certsUrl: `https://${team}/cdn-cgi/access/certs`, audience, required };
 }
 
 export function createAccessKeyStore(config, options = {}) {
