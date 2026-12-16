@@ -92,10 +92,14 @@ The repo is public. Nothing private goes here: no secrets, no server address or 
 
 ## Now
 
-_Last updated 2026-12-16 by the production server session (Claude)._
+_Last updated 2026-12-16 by Codex._
+
+- **Figure, part C:** Front rack and deadlift corrected in animations release 11 (21 patterns). Content build, 1,936 tests
+  and 61 pack checks passed locally. Server session still needs to deploy release 11 and verify the live pack.
+  Next exercise: fix the low cable anchor and forearm clearance in `seated-cable-row`.
 
 - **Done 2026-12-16:** the What's new sheet (release entry for build 282, all 7 languages), this handover, `AGENTS.md` and
-  `tools/agent-setup.sh`. `check.yml` is green on 18b8032. The figure fixes are deployed (animations release 10 live).
+  `tools/agent-setup.sh`. `check.yml` is green on 18b8032. Animations release 10 was deployed.
   **Next step for the app:** the MacBook Pro session runs `local-check`, then TestFlight with `BUILD=282` (the last upload was
   281; check App Store Connect first).
 - **New agent machine** (for example Dominik with Codex): one Terminal command installs everything, signs in to GitHub and

@@ -45,20 +45,18 @@ Muster 1 bis 84 der allgemeinen Liste sind angesehen. Korrigiert sind (samt Vari
 
 ## Offen
 
-**Zuletzt erledigt (Block 3, 0938bc3 und der Commit vom 16.12.):** bear-crawl, pigeon-stretch, curtsy-lunge, open-book,
+**Erledigt (Block 3, 0938bc3 und der Commit vom 16.12.):** bear-crawl, pigeon-stretch, curtsy-lunge, open-book,
 dumbbell-row, tibialis-raise; Front Rack neu (Ellbogen nicht mehr in der Mitte vor der Brust: front-squat, push-press,
 overhead-press-dumbbells, hang-clean u. a.), neck-isometric (Hand am Kopf, Ruhe-Keyframes zwischen den Richtungen),
 knee-to-wall (Hände vor der Wand), seated-calf-raise-dumbbells, wrist-curl-band, bench-dip (weniger tief), neues Muster
 `towel-toe-curls`, `ankle-alphabet` zeigt sein eigenes Muster.
 
+**Release 11 (2026-12-16):** Front Rack mit hohen Ellbogen auch in der Kniebeuge. Beim Kreuzheben bleiben die Arme
+gestreckt und die Füße an ihrem Platz. Für den Bodenkontakt zählt die Griffmitte, 3,5 cm jenseits des Handgelenks.
+21 Muster inklusive Varianten geprüft. Der bekannte Kontakt beim Hang Clean bleibt unverändert.
+
 **Als Nächstes, in dieser Reihenfolge**
 
-- **Front Rack, Ellbogenhöhe:** Die Ellbogen hängen noch fast senkrecht (Ellbogen etwa 26 cm unter dem Halsansatz). Ziel:
-  hohe Ellbogen, Oberarm fast waagerecht nach vorn. Eine Suche im Brustrahmen fand ungefähr shoulder 70–75, shoulderAbd 0,
-  shoulderRot −40, elbow 160 (Ellbogen vorn 25, oben −10, seitlich 15; Handgelenk vorn 6, seitlich 20). `rack()` in
-  `strength.js` entsprechend umstellen und mit `node tools/poseProbe.mjs arms front-squat` prüfen.
-- **deadlift:** Hantelscheiben stecken am Start halb im Boden, Startposition zu kniebetont. `barAtFloor` (h 12 = Scheibenradius)
-  gegen die echte Handgelenkhöhe in k0/k5 prüfen.
 - **seated-cable-row:** Kabel endet frei in der Luft (`to: [70, 40, 0]`), es gehört an einen tiefen Zug auf Fußhöhe;
   Unterarm 4,9 im Rumpf.
 - **overhead-throw-medball:** hipR −52, hinteres Bein zu weit gestreckt.

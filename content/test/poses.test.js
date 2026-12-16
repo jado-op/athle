@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { implementPoint } from '../src/rigDraw.js';
 import { isContact, JOINTS, frameAt, keyframeAt, lowestY, placeKeyframes } from '../src/rig3d.js';
 import { POSE_PATTERNS, mirrorPose } from '../src/poses.js';
 
@@ -67,4 +68,26 @@ for (const p of POSE_PATTERNS) {
 
 test('mirrorPose is an involution', () => {
   for (const p of POSE_PATTERNS) for (const k of p.keyframes) assert.deepEqual(mirrorPose(mirrorPose(k.pose)), k.pose);
+});
+
+test('front squat keeps both elbows high through the bottom position', () => {
+  const p = POSE_PATTERNS.find((pattern) => pattern.slug === 'front-squat');
+  const placed = placeKeyframes(p);
+  for (let i = 0; i < p.keyframes.length; i++) {
+    const s = keyframeAt(p, i, placed);
+    for (const arm of [s.L, s.R]) {
+      assert.ok(arm.shoulder[1] - arm.elbow[1] < 9, `low elbow at frame ${i}`);
+    }
+  }
+});
+
+test('deadlift starts and ends on the floor with straight arms', () => {
+  const p = POSE_PATTERNS.find((pattern) => pattern.slug === 'deadlift');
+  const placed = placeKeyframes(p);
+  for (const i of [0, p.keyframes.length - 1]) {
+    const s = keyframeAt(p, i, placed);
+    assert.ok(Math.abs(implementPoint(s, p.implement.at)[1] - 12) < 0.1, 'plate should touch the floor');
+    for (const leg of [s.L, s.R]) assert.ok(leg.hip[1] > leg.knee[1] + 10, 'hips above knees');
+  }
+  for (const { pose } of p.keyframes) assert.ok(pose.elbowL < 3 && pose.elbowR < 3);
 });

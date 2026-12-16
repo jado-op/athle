@@ -97,22 +97,9 @@ const hang = (p, extra = 0) => ({ ...p, shoulderL: p.spine + extra, shoulderR: p
 const chestPoint = (d, h, w) => (sk) => add(add(add(sk.neckBase, up(sk), -h), fwd(sk), d), lat(sk), w);
 const ROTS = [-60, -45, -30, -15, 0, 15, 30, 45, 60];
 export const goblet = (p) => reachBoth(p, chestPoint(15, 14, 4.5), chestPoint(15, 14, -4.5), { rot: ROTS, prefer: elbowsDown });
-/**
- * Front rack: wrists just under the bar on the front of the shoulders, hands outside them, elbows forward and out
- * (never meeting in front of the chest). Solved joint by joint from an elbows-forward start, so the IK can't swing
- * the elbows in to the middle.
- */
-const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const rackWrist = (sk, w) => add(add(add(sk.neckBase, up(sk), -4), apply(sk.chest, [1, 0, 0]), 10), lat(sk), w);
-const rack = (p) => {
-  let q = { ...p, ...both({ shoulder: 75, shoulderAbd: 8, elbow: 150, shoulderRot: -30, wrist: -60 }) };
-  for (let i = 0; i < 6; i++) for (const [s, w] of [['L', 19], ['R', -19]]) {
-    q = solve(q, `elbow${s}`, (sk) => len(sub(sk[s].wrist, sk[s].shoulder)) - len(sub(rackWrist(sk, w), sk[s].shoulder)), 100, 160);
-    q = solve(q, `shoulder${s}`, (sk) => dot3(sub(sk[s].wrist, rackWrist(sk, w)), up(sk)), 30, 120);
-    q = solve(q, `shoulderRot${s}`, (sk) => dot3(sub(sk[s].wrist, rackWrist(sk, w)), lat(sk)) * (s === 'L' ? 1 : -1), -90, 30);
-  }
-  return q;
-};
+// Compensate for trunk lean to keep the elbows high in the squat and catch.
+// Solving for the wrists alone also admits a low-elbow pose.
+const rack = (p) => P(p, both({ shoulder: 80 + 0.75 * p.spine, shoulderAbd: -4, shoulderRot: -88, elbow: 160, wrist: -85 }));
 // Hands just outside the shoulders, elbows under the bar.
 const backBar = (p) => reachBoth(p, ...on.backBar(25), { rot: [-90, -75, -60, -45, -30, -15, 0, 15, 30, 45, 60, 75, 90], prefer: (sk, s) => sk[s].elbow[1] + Math.abs(sk[s].elbow[2] - sk[s].wrist[2]) * 0.5 });
 /** Hands on a floor bar over mid-foot (bar centre 12 up — plates resting on the floor). */
@@ -323,34 +310,27 @@ const barOverMidfoot = (p, w = 21) => {
   };
   return reachBoth(p, tgt(1), tgt(-1));
 };
-const barAtFloorTargets = barAtFloor();
-/** Deadlift start: trunk at `lean`, hips lowered until straight arms reach the bar on the floor. */
-const dlStart = (lean) => {
-  const base = (k) => keepStance(P(both({ knee: k, hip: lean + k * 0.62, ankle: k * 0.36, hipAbd: 8 }), { spine: lean, neck: -28 }), P(both({ hipAbd: 8 })));
-  let k = solve(base(60), 'kneeL', (sk) => {
-    const q = base(sk.L.knee ? 0 : 0);
-    return 0;
-  }, 0, 1).kneeL;
-  // 1D search on knee bend: distance shoulder → floor bar = straight arm.
-  let lo = 20, hi = 120;
-  const gap = (kn) => {
-    const sk = skeleton(base(kn));
-    const t = barAtFloorTargets[0](sk);
-    return Math.hypot(t[0] - sk.L.shoulder[0], t[1] - sk.L.shoulder[1], t[2] - sk.L.shoulder[2]) - (ARM - 0.8);
-  };
-  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (gap(m) > 0) lo = m; else hi = m; }
-  k = (lo + hi) / 2;
-  return reachBoth(base(k), ...barAtFloorTargets);
+// Keep the feet planted and elbows straight as the knees clear the bar.
+// The grip is 3.5 beyond the wrist. Its centre starts one plate radius (12)
+// off the ground, just in front of the shins, then moves in towards the thighs.
+const deadliftPose = (spine, knee, ankle, offset) => {
+  const p = P(both({ hip: spine + knee - ankle, knee, ankle, shoulderAbd: 8.5, elbow: 0 }),
+    { spine, neck: -spine / 2 });
+  const width = solve(p, 'hipAbdL', (s) => s.L.ankle[2] - 12, 0, 10);
+  const planted = P(p, both({ hipAbd: width.hipAbdL }));
+  const arm = solve(planted, 'shoulderL', (s) =>
+    add(s.L.wrist, apply(s.L.hand, [0, -1, 0]), 3.5)[0] - s.L.ankle[0] - offset, spine - 40, spine + 30);
+  return P(planted, both({ shoulder: arm.shoulderL }));
 };
-const dlSetup = dlStart(58);
-const dlTop = barOverMidfoot(P(both({ hipAbd: 8 }), { neck: 0 }));
-const dlKnee = barOverMidfoot(keepStance(P(both({ hip: 52, knee: 22, ankle: 8, hipAbd: 8 }), { spine: 44, neck: -20 }), P(both({ hipAbd: 8 }))));
+const dlSetup = deadliftPose(76, 77.75, 15, 12);
+const dlKnee = deadliftPose(57, 31, 4, 11);
+const dlStand = deadliftPose(0, 0, 0, 10);
 def('deadlift', 'Deadlift', {
   view: 'side', implement: { kind: 'barbell', at: 'hands' }, thumb: 0,
   keyframes: [
-    ...tween(kf(dlSetup, 'feet', { hold: 0.45, move: 0.6 }), kf(dlKnee, 'feet'), 1, barOverMidfoot),
-    ...tween(kf(dlKnee, 'feet', { move: 0.6 }), kf(dlTop, 'feet'), 1, barOverMidfoot),
-    kf(dlTop, 'feet', { hold: 0.35, move: 1.0 }),
+    ...tween(kf(dlSetup, 'feet', { hold: 0.45, move: 0.6 }), kf(dlKnee, 'feet'), 1, () => deadliftPose(69, 53, 9, 12)),
+    ...tween(kf(dlKnee, 'feet', { move: 0.6 }), kf(dlStand, 'feet'), 1, () => deadliftPose(32, 14, 2, 10)),
+    kf(dlStand, 'feet', { hold: 0.35, move: 1.0 }),
     kf(dlSetup, 'feet', { hold: 0.2 }),
   ],
 });
@@ -1070,7 +1050,7 @@ const catchRack = rack(P(both({ hip: 50, knee: 60, ankle: 26, hipAbd: 14, hipRot
 def('hang-clean', 'Hang power clean', {
   view: 'three-quarter', implement: { kind: 'barbell', at: 'hands' }, thumb: 3,
   keyframes: [
-    kf(dlTop, 'feet', { hold: 0.3, move: 0.4 }),
+    kf(barOverMidfoot(P(both({ hipAbd: 8 }))), 'feet', { hold: 0.3, move: 0.4 }),
     kf(hangPos, 'feet', { hold: 0.1, move: 0.2 }),
     kf(triple, 'Ltoe+Rtoe', { move: 0.16 }),
     kf(catchRack, 'feet', { hold: 0.2, move: 0.5 }),
