@@ -92,6 +92,8 @@ The repo is public. Nothing private goes here: no secrets, no server address or 
 
 ## Now
 
+- [Engineering Foundation #7](https://github.com/jado-op/athle/issues/7) in progress, Dominik and Codex. [Specifications](specifications/README.md) and [audit](CAMPUS-AUDIT-EF1.md) recorded. Next checkpoint covers onboarding and tested lock tooling. Campus proposals await approval.
+
 _Last updated 2026-12-16 by the production server session (Claude)._
 
 - **Admin panel (2026-12-16):** live at `https://athle.lejacob.dev/admin` (see `CLAUDE.md`, Backend). Jacob has the first owner
