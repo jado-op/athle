@@ -24,6 +24,15 @@ const WORDS = [
 ];
 
 const BANNED = new Set(WORDS);
+/** The built-in list, for the admin panel to show. */
+export const BUILT_IN_WORDS = [...WORDS];
+
+// Words the admin panel added on top (AdminSetting "blockedWords"); only ever more, never fewer.
+let EXTRA = new Set();
+export function setExtraWords(list) {
+  EXTRA = new Set((Array.isArray(list) ? list : []).map((w) => normalise(w).replace(/[^\p{L}\p{N}]+/gu, '')).filter((w) => w.length >= 2));
+}
+export const extraWords = () => [...EXTRA];
 /**
  * Caught even inside other words ("xXfuckXx"). Only words that never occur
  * inside ordinary ones — so no "arsch" (Marsch), "cunt" (Scunthorpe) or "sex".
@@ -46,9 +55,11 @@ export function isObjectionable(text) {
   const words = clean.split(/[^\p{L}]+/u).filter(Boolean);
   for (const word of words) {
     if (BANNED.has(word) || BANNED.has(word.replace(/(.)\1+/g, '$1'))) return true;
+    if (EXTRA.has(word) || EXTRA.has(word.replace(/(.)\1+/g, '$1'))) return true;
   }
   // Disguised with spaces or dots: "f.u.c.k", "n a z i".
   const squashed = clean.replace(/[^\p{L}]+/gu, '');
   if (words.length > 1 && words.every((w) => w.length === 1) && BANNED.has(squashed)) return true;
-  return EMBEDDED.some((w) => squashed.includes(w));
+  if (words.length > 1 && words.every((w) => w.length === 1) && EXTRA.has(squashed)) return true;
+  return EMBEDDED.some((w) => squashed.includes(w)) || [...EXTRA].some((w) => w.length >= 6 && squashed.includes(w));
 }

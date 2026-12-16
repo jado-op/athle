@@ -8,6 +8,7 @@ export const ALERT_KINDS = {
   report: { label: 'New report', roles: ['owner', 'admin'], push: true, mail: false },
   deadline: { label: 'A report is close to 24 hours', roles: ['owner', 'admin'], push: true, mail: true },
   support: { label: 'New support message', roles: ['owner', 'admin'], push: true, mail: false },
+  assigned: { label: 'Someone gave you an inbox item', roles: ['owner', 'admin'], push: true, mail: false },
   athletes: { label: 'New athletes', roles: ['owner', 'admin', 'viewer'], push: false, mail: false },
   consent: { label: 'A parent decided', roles: ['owner', 'admin'], push: false, mail: false },
   admin: { label: 'What other admins do', roles: ['owner'], push: false, mail: false },

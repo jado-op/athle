@@ -6,6 +6,7 @@ import express from 'express';
 
 import { hashPassword, oneTimePassword, ROLES } from '../lib/adminAuth.js';
 import { createPresence, createWatcher, mountAlerts } from './adminAlerts.js';
+import { createDrafter, mountInbox } from './adminInbox.js';
 import { createNotify } from './adminNotify.js';
 import { createPush } from '../lib/webPush.js';
 import { createSecurity } from './adminSecurity.js';
@@ -62,7 +63,7 @@ const readJson = (file) => {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
 };
 
-export function adminRouter({ prisma, webDir, packsDir, campusDir, sessionSecret, background = false, fetchImpl = fetch, now = () => Date.now() }) {
+export function adminRouter({ prisma, webDir, packsDir, campusDir, sessionSecret, background = false, fetchImpl = fetch, drafter = createDrafter(), now = () => Date.now() }) {
   const router = express.Router();
 
   // ---- the API ----
@@ -106,7 +107,8 @@ export function adminRouter({ prisma, webDir, packsDir, campusDir, sessionSecret
     const t = now();
     presence.mark(req.admin, req.query.view);
     const online = presence.online(req.admin.id);
-    const asked = Date.parse(String(req.query.after ?? ''));
+    const raw = String(req.query.after ?? '');
+    const asked = /^\d{10,16}$/.test(raw) ? Number(raw) : Date.parse(raw);
     if (!Number.isFinite(asked)) {
       res.json({ now: new Date(t), events: [], online });
       return;
@@ -234,84 +236,7 @@ export function adminRouter({ prisma, webDir, packsDir, campusDir, sessionSecret
   });
 
   // ---- inbox: reports and support messages ----
-  api.get('/inbox', async (_req, res) => {
-    const since = new Date(now() - 60 * DAY);
-    const [reports, support] = await Promise.all([
-      prisma.report.findMany({ where: { OR: [{ handledAt: null }, { createdAt: { gte: since } }] }, orderBy: { createdAt: 'desc' }, take: 200 }),
-      prisma.supportMessage.findMany({ where: { OR: [{ handledAt: null }, { createdAt: { gte: since } }] }, orderBy: { createdAt: 'desc' }, take: 200 }),
-    ]);
-    // The reported workout, when it is still shared, so it can be judged here.
-    const codes = [...new Set(reports.filter((r) => r.kind === 'workout').map((r) => r.target.toUpperCase()))];
-    const workouts = codes.length
-      ? await prisma.sharedWorkout.findMany({ where: { code: { in: codes } }, select: { code: true, title: true, sportSlug: true, items: true, createdAt: true } })
-      : [];
-    const byCode = new Map(workouts.map((w) => [w.code, w]));
-    // A reported team: its name (what people saw) and size, never its members.
-    const teamIds = [...new Set(reports.filter((r) => r.kind === 'team').map((r) => r.target))];
-    const teams = teamIds.length
-      ? await prisma.team.findMany({ where: { id: { in: teamIds } }, select: { id: true, name: true, _count: { select: { members: true } } } })
-      : [];
-    const byTeam = new Map(teams.map((t) => [t.id, t]));
-    res.json({
-      reports: reports.map((r) => {
-        const w = r.kind === 'workout' ? byCode.get(r.target.toUpperCase()) : null;
-        return {
-          id: r.id, kind: r.kind, target: r.target, reason: r.reason, signedIn: Boolean(r.reporterId),
-          createdAt: r.createdAt, handledAt: r.handledAt, handledBy: r.handledBy, outcome: r.outcome,
-          workout: w ? { title: w.title, sport: w.sportSlug, items: Array.isArray(w.items) ? w.items.length : 0, sharedAt: w.createdAt } : null,
-          team: r.kind === 'team' && byTeam.has(r.target) ? { name: byTeam.get(r.target).name, members: byTeam.get(r.target)._count?.members ?? 0 } : null,
-        };
-      }),
-      support: support.map((m) => ({
-        id: m.id, email: m.email, message: m.message, createdAt: m.createdAt, handledAt: m.handledAt, handledBy: m.handledBy,
-      })),
-    });
-  });
-
-  api.post('/inbox/reports/:id', only(CAN.inbox), async (req, res) => {
-    const action = req.body?.action;
-    const report = await prisma.report.findUnique({ where: { id: String(req.params.id) } });
-    if (!report || !['keep', 'remove', 'reopen'].includes(action)) {
-      res.status(404).json({ error: 'not_found' });
-      return;
-    }
-    if (action === 'reopen') {
-      await prisma.report.update({ where: { id: report.id }, data: { handledAt: null, handledBy: null, outcome: null } });
-      await log(req.admin, `reopened a ${report.kind} report`);
-      res.json({ ok: true });
-      return;
-    }
-    if (action === 'remove') {
-      if (report.kind !== 'workout') {
-        res.status(400).json({ error: 'cannot_remove' });
-        return;
-      }
-      await prisma.sharedWorkout.deleteMany({ where: { code: report.target.toUpperCase() } });
-    }
-    // One decision closes every open report about the same thing.
-    const outcome = action === 'remove' ? 'removed' : 'kept';
-    await prisma.report.updateMany({
-      where: { kind: report.kind, target: report.target, handledAt: null },
-      data: { handledAt: new Date(now()), handledBy: req.admin.name, outcome },
-    });
-    await log(req.admin, `${outcome} ${report.kind} ${report.target}`);
-    res.json({ ok: true });
-  });
-
-  api.post('/inbox/support/:id', only(CAN.inbox), async (req, res) => {
-    const action = req.body?.action;
-    const msg = await prisma.supportMessage.findUnique({ where: { id: String(req.params.id) } });
-    if (!msg || !['done', 'reopen'].includes(action)) {
-      res.status(404).json({ error: 'not_found' });
-      return;
-    }
-    await prisma.supportMessage.update({
-      where: { id: msg.id },
-      data: action === 'done' ? { handledAt: new Date(now()), handledBy: req.admin.name } : { handledAt: null, handledBy: null },
-    });
-    await log(req.admin, action === 'done' ? 'closed a support message' : 'reopened a support message');
-    res.json({ ok: true });
-  });
+  mountInbox(api, { prisma, now, log, only, roles: CAN.inbox, notify, drafter });
 
   // ---- content: what the app downloads ----
   api.get('/content', async (_req, res) => {

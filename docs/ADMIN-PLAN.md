@@ -57,3 +57,9 @@ Status: `[x]` done and deployed, `[~]` built locally, not pushed yet, `[ ]` open
   3 per person and kind push/mail, 7 quiet hours in their own time zone (mail still goes), 8 sound (chime + push sound),
   6 who is online and on which page. A watcher in the API (every minute, `src/routes/adminAlerts.js`) finds new things.
   Admin mail goes out through the existing parent-email cron (`AdminMail`).
+- `[~]` Phase 3 inbox — 52 search (messages, emails, notes, workout and team names), 50 notes per item, 51 give an item to a
+  person (with an alert), "Mine" filter, 48 replies by mail (quoted, sent by the host's sendmail, Reply-To the contact address)
+  with shared, editable templates, 49 drafts by Claude Opus 5.5 (`@anthropic-ai/sdk`, refusal fallback on; only the message
+  text goes out, never the address; off until `ANTHROPIC_API_KEY` is in the server's env), 56 statistics for 12 weeks,
+  53 shared workouts to browse and stop (never who shared them), 54 word filter matches over team names, announcements and
+  workout titles with a fix per match, 55 the team's own blocked words on top of the built-in list (`src/routes/adminInbox.js`).

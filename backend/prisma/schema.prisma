@@ -306,6 +306,8 @@ model Report {
   outcome    String?
   /// When the admin panel warned that this report nears its 24-hour answer time.
   deadlineAlertAt DateTime?
+  /// The admin (AdminUser id) who took it on.
+  assignedTo String?
 
   @@index([kind, target])
 }
@@ -319,6 +321,8 @@ model SupportMessage {
   /// Set in the admin panel when answered or closed.
   handledAt DateTime?
   handledBy String?
+  /// The admin (AdminUser id) who took it on.
+  assignedTo String?
 }
 
 /// The knowledge release, as an append-only log (Backend Knowledge System
@@ -587,6 +591,21 @@ model AdminPasskey {
 
 /// Mail the panel sends (alerts, replies to support messages). The host's cron (deploy/parent-emails.py) sends
 /// what is due with sendmail and marks it.
+/// A note or a sent reply on an inbox item (report or support message), written in the admin panel.
+model AdminNote {
+  id          String   @id @default(uuid())
+  subjectType String
+  subjectId   String
+  /// note | reply
+  kind        String   @default("note")
+  userId      String?
+  name        String
+  text        String
+  createdAt   DateTime @default(now())
+
+  @@index([subjectType, subjectId])
+}
+
 /// A browser that gets the admin panel's push alerts (one per device the person allowed).
 model AdminPushSub {
   endpoint   String    @id

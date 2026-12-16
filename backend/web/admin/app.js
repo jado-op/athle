@@ -11,6 +11,15 @@ let me = null;
 let counts = { reports: 0, support: 0 };
 let timer = null;
 let inboxFilter = 'open';
+let inboxQuery = '';
+let sharedQuery = '';
+const replyDrafts = new Map();
+const noteDrafts = new Map();
+const openReplies = new Set();
+const INBOX_ERR = {
+  no_key: 'Drafts need ANTHROPIC_API_KEY on the server', busy: 'Claude is busy. Try again in a minute.', refused: 'Claude would not draft this one',
+  ai_failed: 'No draft this time', no_email: 'This message has no email address', invalid: 'Check what you wrote',
+};
 
 // ---------- small helpers (text always via textContent) ----------
 function h(tag, attrs = {}, ...kids) {
@@ -286,6 +295,8 @@ const VIEWS = [
   { id: 'overview', title: 'Overview', group: 'ATHLE' },
   { id: 'athletes', title: 'Athletes', group: 'ATHLE' },
   { id: 'inbox', title: 'Inbox', group: 'ATHLE', badge: () => counts.reports + counts.support },
+  { id: 'shared', title: 'Shared workouts', group: 'ATHLE' },
+  { id: 'words', title: 'Word filter', group: 'ATHLE' },
   { id: 'content', title: 'Content', group: 'App' },
   { id: 'server', title: 'Server', group: 'App' },
   { id: 'alerts', title: 'Alerts', group: 'Team' },
@@ -444,6 +455,24 @@ function ownerSecurity(o, act) {
   ];
 }
 
+// Reply templates: edited in place, saved as one list.
+function templatesEditor(list) {
+  const rows = list.map((t) => ({ ...t }));
+  const box = h('div', { class: 'tpl-list' });
+  const draw = () => box.replaceChildren(...rows.map((t, i) => h('div', { class: 'tpl' },
+    h('input', { value: t.title, 'aria-label': 'Template title', oninput: (e) => { t.title = e.target.value; } }),
+    (() => { const a = h('textarea', { rows: '3', 'aria-label': 'Template text', oninput: (e) => { t.text = e.target.value; } }); a.value = t.text; return a; })(),
+    h('button', { class: 'linkish', type: 'button', onclick: () => { rows.splice(i, 1); draw(); } }, 'Remove'))));
+  draw();
+  return h('details', { class: 'section glass card' }, h('summary', {}, h('h2', { class: 'inline' }, 'Reply templates')),
+    h('p', { class: 'muted small' }, 'Shared by everyone who answers. Pick one in a reply, then change it to fit.'), box,
+    h('div', { class: 'row-actions', style: { marginTop: '12px' } },
+      h('button', { class: 'btn small', type: 'button', onclick: () => { rows.push({ id: `t${Date.now()}`, title: '', text: '' }); draw(); } }, 'Add a template'),
+      h('button', { class: 'btn small primary', type: 'button', onclick: async () => {
+        try { await call('inbox/templates', { method: 'POST', body: { templates: rows } }); toast('Templates saved'); refresh(); } catch { toast('That did not save'); }
+      } }, 'Save templates')));
+}
+
 // ---------- views ----------
 const RENDER = {
   async overview() {
@@ -494,42 +523,173 @@ const RENDER = {
   },
 
   async inbox() {
-    const d = await call('inbox');
-    counts = { reports: d.reports.filter((r) => !r.handledAt).length, support: d.support.filter((m) => !m.handledAt).length };
+    const params = new URLSearchParams({ status: inboxFilter === 'mine' ? 'open' : inboxFilter, ...(inboxFilter === 'mine' ? { mine: '1' } : {}), ...(inboxQuery ? { q: inboxQuery } : {}) });
+    const [d, st] = await Promise.all([call(`inbox?${params}`), call('inbox/stats')]);
+    if (inboxFilter === 'open' && !inboxQuery) counts = { reports: d.reports.length, support: d.support.length };
     const canAct = ['owner', 'admin'].includes(me.role);
-    const show = (x) => (inboxFilter === 'open' ? !x.handledAt : true);
-    const act = async (path, body, done) => {
-      try { await call(path, { method: 'POST', body }); toast(done); refresh(); } catch (x) { if (x.message !== 'signed_out') toast('That did not work'); }
+    const act = async (path, body, done, method = 'POST') => {
+      try { await call(path, { method, body }); if (done) toast(done); refresh(); } catch (x) { if (x.message !== 'signed_out') toast(INBOX_ERR[x.message] ?? 'That did not work'); }
     };
-    const reports = d.reports.filter(show).map((r) => h('div', { class: `item${r.handledAt ? ' done' : ''}` },
+    const nameOf = (id) => d.people.find((p) => p.id === id)?.name;
+
+    const assign = (type, x) => canAct ? h('select', {
+      class: 'mini', 'aria-label': 'Who takes it',
+      onchange: (e) => act(`inbox/${type}/${x.id}/assign`, { userId: e.target.value || null }, e.target.value ? `Given to ${nameOf(e.target.value)}` : 'Nobody on it'),
+    }, h('option', { value: '' }, 'Nobody on it'), d.people.map((p) => h('option', { value: p.id, selected: x.assignedTo === p.id }, p.id === me.id ? `${p.name} (you)` : p.name)))
+      : x.assignedTo ? h('span', { class: 'pill' }, nameOf(x.assignedTo) ?? 'someone') : null;
+
+    const thread = (type, x) => {
+      const box = h('div', { class: 'thread' }, x.notes.map((n) => h('div', { class: `note${n.kind === 'reply' ? ' reply' : ''}` },
+        h('div', { class: 'note-head' }, h('b', {}, n.name), h('span', { class: 'faint small' }, ` · ${n.kind === 'reply' ? 'replied' : 'note'} · ${when(n.at)}`)),
+        h('p', {}, n.text))));
+      if (canAct) {
+        const id = `note-${x.id}`;
+        const input = h('input', { id, placeholder: 'Add a note for the team', maxlength: '2000', value: noteDrafts.get(x.id) ?? '', oninput: (e) => noteDrafts.set(x.id, e.target.value) });
+        box.append(h('form', { class: 'note-form', onsubmit: (e) => { e.preventDefault(); if (!input.value.trim()) return; noteDrafts.delete(x.id); act(`inbox/${type}/${x.id}/notes`, { text: input.value }, 'Note added'); } },
+          input, h('button', { class: 'btn small', type: 'submit' }, 'Add')));
+      }
+      return box;
+    };
+
+    const composer = (m) => {
+      if (!canAct || m.handledAt || !m.email) return null;
+      const area = h('textarea', { id: `reply-${m.id}`, rows: '6', placeholder: 'Write the reply. It goes out by mail from noreply@lejacob.dev; answers come to the contact address.', oninput: (e) => replyDrafts.set(m.id, e.target.value) });
+      area.value = replyDrafts.get(m.id) ?? '';
+      const tpl = h('select', { class: 'mini', 'aria-label': 'Template', onchange: (e) => {
+        const t = d.templates.find((x) => x.id === e.target.value);
+        if (t) { area.value = t.text; replyDrafts.set(m.id, t.text); }
+      } }, h('option', { value: '' }, 'Template…'), d.templates.map((t) => h('option', { value: t.id }, t.title)));
+      const draftBtn = h('button', { class: 'btn small', type: 'button', title: d.drafts ? 'Only the message text is sent to Anthropic, never the email address.' : 'Needs ANTHROPIC_API_KEY on the server.', disabled: !d.drafts, onclick: async () => {
+        draftBtn.disabled = true; draftBtn.textContent = 'Drafting…';
+        try {
+          const r = await call(`inbox/support/${m.id}/draft`, { method: 'POST', body: { templateId: tpl.value || null } });
+          area.value = r.text; replyDrafts.set(m.id, r.text);
+        } catch (x) { toast(INBOX_ERR[x.message] ?? 'No draft this time'); }
+        draftBtn.disabled = false; draftBtn.textContent = 'Draft with Claude';
+      } }, 'Draft with Claude');
+      const send = (close) => () => {
+        if (area.value.trim().length < 10) { toast('Write a little more first'); return; }
+        if (!confirm(`Send this reply to ${m.email}?`)) return;
+        replyDrafts.delete(m.id); openReplies.delete(m.id);
+        act(`inbox/support/${m.id}/reply`, { text: area.value, close }, close ? 'Reply sent, message done' : 'Reply sent');
+      };
+      const det = h('details', { class: 'composer', open: openReplies.has(m.id), ontoggle: (e) => (e.target.open ? openReplies.add(m.id) : openReplies.delete(m.id)) },
+        h('summary', {}, 'Reply by email'),
+        h('div', { class: 'row-actions' }, tpl, draftBtn), area,
+        h('div', { class: 'row-actions' }, h('button', { class: 'btn small primary', type: 'button', onclick: send(true) }, 'Send and mark done'),
+          h('button', { class: 'btn small', type: 'button', onclick: send(false) }, 'Send, keep open')));
+      return det;
+    };
+
+    const reports = d.reports.map((r) => h('div', { class: `item${r.handledAt ? ' done' : ''}` },
       h('div', { class: 'top' }, h('div', { class: 'row-actions' },
         h('span', { class: `pill${r.handledAt ? '' : ' open'}` }, r.handledAt ? `${r.outcome === 'removed' ? 'Removed' : 'Kept'} by ${r.handledBy}` : 'Open'),
-        h('span', { class: 'pill' }, r.kind), r.signedIn ? null : h('span', { class: 'pill' }, 'guest')), h('span', { class: 'faint small' }, when(r.createdAt))),
+        h('span', { class: 'pill' }, r.kind), r.signedIn ? null : h('span', { class: 'pill' }, 'guest'),
+        !r.handledAt && Date.now() - new Date(r.createdAt) > 20 * 3_600_000 ? h('span', { class: 'pill warn' }, 'near 24 h') : null),
+      h('div', { class: 'row-actions' }, assign('report', r), h('span', { class: 'faint small' }, when(r.createdAt)))),
       r.workout ? h('p', { class: 'text' }, h('b', {}, r.workout.title), ` · ${r.workout.items} exercises${r.workout.sport ? ` · ${r.workout.sport}` : ''}`)
         : r.team ? h('p', { class: 'text' }, h('b', {}, r.team.name), ` · team of ${r.team.members}`)
         : h('p', { class: 'text mono' }, r.target, r.kind === 'workout' ? ' (no longer shared)' : ''),
       r.reason ? h('p', { class: 'text muted' }, `“${r.reason}”`) : null,
+      thread('report', r),
       canAct ? h('div', { class: 'row-actions' }, r.handledAt
         ? h('button', { class: 'btn small', onclick: () => act(`inbox/reports/${r.id}`, { action: 'reopen' }, 'Reopened') }, 'Reopen')
         : [h('button', { class: 'btn small', onclick: () => act(`inbox/reports/${r.id}`, { action: 'keep' }, 'Kept') }, 'Fine, keep it'),
           r.kind === 'workout' && r.workout ? h('button', { class: 'btn small danger', onclick: () => { if (confirm('Stop sharing this workout for everyone?')) act(`inbox/reports/${r.id}`, { action: 'remove' }, 'Removed'); } }, 'Stop sharing') : null]) : null));
-    const support = d.support.filter(show).map((m) => h('div', { class: `item${m.handledAt ? ' done' : ''}` },
+
+    const support = d.support.map((m) => h('div', { class: `item${m.handledAt ? ' done' : ''}` },
       h('div', { class: 'top' }, h('div', { class: 'row-actions' },
         h('span', { class: `pill${m.handledAt ? '' : ' open'}` }, m.handledAt ? `Done by ${m.handledBy}` : 'Open'),
-        m.email ? h('a', { class: 'pill', href: `mailto:${encodeURIComponent(m.email).replace('%40', '@')}?subject=${encodeURIComponent('Your message to ATHLE')}` }, m.email) : h('span', { class: 'pill' }, 'no email')),
-      h('span', { class: 'faint small' }, when(m.createdAt))),
+        m.email ? h('span', { class: 'pill mono' }, m.email) : h('span', { class: 'pill' }, 'no email')),
+      h('div', { class: 'row-actions' }, assign('support', m), h('span', { class: 'faint small' }, when(m.createdAt)))),
       h('p', { class: 'text' }, m.message),
+      thread('support', m),
+      composer(m),
       canAct ? h('div', { class: 'row-actions' }, m.handledAt
         ? h('button', { class: 'btn small', onclick: () => act(`inbox/support/${m.id}`, { action: 'reopen' }, 'Reopened') }, 'Reopen')
         : h('button', { class: 'btn small', onclick: () => act(`inbox/support/${m.id}`, { action: 'done' }, 'Done') }, 'Mark done')) : null));
-    const filter = h('div', { class: 'filter', role: 'group' }, ['open', 'all'].map((f) => h('button', {
+
+    const filter = h('div', { class: 'filter', role: 'group' }, [['open', 'Open'], ['mine', 'Mine'], ['recent', '60 days'], ['all', 'All']].map(([f, label]) => h('button', {
       type: 'button', class: inboxFilter === f ? 'on' : null, 'aria-pressed': String(inboxFilter === f), onclick: () => { inboxFilter = f; refresh(); },
-    }, f === 'open' ? 'Open' : 'Last 60 days')));
+    }, label)));
+    let timerQ = null;
+    const search = h('input', { id: 'inbox-q', type: 'search', placeholder: 'Search messages, notes, emails', value: inboxQuery, 'aria-label': 'Search the inbox',
+      oninput: (e) => { clearTimeout(timerQ); timerQ = setTimeout(() => { inboxQuery = e.target.value.trim(); refresh(); }, 250); } });
+    const empty = inboxQuery ? 'Nothing matches.' : inboxFilter === 'mine' ? 'Nothing open is yours.' : inboxFilter === 'open' ? 'Nothing open.' : 'Nothing here.';
+    const pct = (x) => (x == null ? '–' : `${Math.round(x * 100)} %`);
+    const hrs = (x) => (x == null ? '–' : x < 1 ? `${Math.round(x * 60)} min` : `${x.toFixed(1)} h`);
+
     return [
       h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Inbox'),
         h('p', { class: 'lede' }, 'Reports are looked at within 24 hours (App Store guideline 1.2). A workout three signed-in people report stops being shared by itself.')), filter),
-      section('Reports', null, h('div', { class: 'glass list' }, reports.length ? reports : h('p', { class: 'empty' }, inboxFilter === 'open' ? 'No open reports.' : 'No reports.'))),
-      section('Support messages', 'From the support page', h('div', { class: 'glass list' }, support.length ? support : h('p', { class: 'empty' }, inboxFilter === 'open' ? 'Nothing open.' : 'No messages.'))),
+      h('div', { class: 'searchbar' }, search),
+      section('Reports', null, h('div', { class: 'glass list' }, reports.length ? reports : h('p', { class: 'empty' }, empty))),
+      section('Support messages', 'From the support page', h('div', { class: 'glass list' }, support.length ? support : h('p', { class: 'empty' }, empty))),
+      section('The last 12 weeks', null,
+        h('div', { class: 'grid metrics' },
+          metric('Reports', fmt(st.reports.total), `${st.reports.kept} kept · ${st.reports.removed} removed`),
+          metric('Answered within 24 h', pct(st.reports.within24h), `median ${hrs(st.reports.medianHours)}`, { lit: st.reports.openOver24h === 0 }),
+          metric('Open past 24 h', fmt(st.reports.openOver24h), st.reports.openOver24h ? 'look at these first' : 'none'),
+          metric('Support messages', fmt(st.support.total), `median answer ${hrs(st.support.medianHours)}`)),
+        h('div', { class: 'glass card', style: { marginTop: '14px' } }, h('h2', {}, 'Per week'),
+          lineChart([{ name: 'Reports', values: st.weeks.map((w) => w.reports) }, { name: 'Support', values: st.weeks.map((w) => w.support) }],
+            { labels: [shortDay(st.weeks[0].week), shortDay(st.weeks.at(-1).week)] }),
+          h('p', { class: 'small muted' }, 'Reports and support messages per week.'))),
+      canAct ? templatesEditor(d.templates) : null,
+    ];
+  },
+
+  async shared() {
+    const d = await call(`shared${sharedQuery ? `?q=${encodeURIComponent(sharedQuery)}` : ''}`);
+    const canAct = ['owner', 'admin'].includes(me.role);
+    let t = null;
+    const search = h('input', { id: 'shared-q', type: 'search', placeholder: 'Title, code or sport', value: sharedQuery, 'aria-label': 'Search shared workouts',
+      oninput: (e) => { clearTimeout(t); t = setTimeout(() => { sharedQuery = e.target.value.trim(); refresh(); }, 250); } });
+    const dose = (i) => [i.sets && `${i.sets}×`, i.reps ?? (i.seconds ? `${i.seconds} s` : null)].filter(Boolean).join('');
+    const rows = d.workouts.map((w) => h('div', { class: 'item' },
+      h('div', { class: 'top' }, h('div', { class: 'row-actions' }, h('b', {}, w.title), h('span', { class: 'pill mono' }, w.code),
+        w.sport ? h('span', { class: 'pill' }, w.sport) : null, w.reports ? h('span', { class: 'pill open' }, `${w.reports} report${w.reports === 1 ? '' : 's'}`) : null,
+        w.flagged ? h('span', { class: 'pill warn' }, 'word filter') : null), h('span', { class: 'faint small' }, when(w.createdAt))),
+      h('p', { class: 'text small muted' }, w.items.map((i) => `${i.slug.replace(/-/g, ' ')}${dose(i) ? ` ${dose(i)}` : ''}`).join(' · ') || 'no exercises'),
+      canAct ? h('div', { class: 'row-actions' }, h('button', { class: 'btn small danger', onclick: async () => {
+        if (!confirm(`Stop sharing "${w.title}" for everyone?`)) return;
+        try { await call(`shared/${w.code}/remove`, { method: 'POST' }); toast('No longer shared'); refresh(); } catch { toast('That did not work'); }
+      } }, 'Stop sharing')) : null));
+    return [
+      h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Shared workouts'),
+        h('p', { class: 'lede' }, `${fmt(d.total)} workouts are shared by code. Who shared them is never shown here.`))),
+      h('div', { class: 'searchbar' }, search),
+      h('div', { class: 'glass list section-tight' }, rows.length ? rows : h('p', { class: 'empty' }, sharedQuery ? 'Nothing matches.' : 'Nothing is shared yet.')),
+    ];
+  },
+
+  async words() {
+    const d = await call('words');
+    const canAct = ['owner', 'admin'].includes(me.role);
+    const area = h('textarea', { id: 'extra-words', rows: '5', placeholder: 'One word per line' });
+    area.value = d.extra.join('\n');
+    const kindWord = { team: 'Team name', announcement: 'Announcement', workout: 'Shared workout' };
+    const fixWord = { team: 'Rename to "Team <code>"', announcement: 'Remove it', workout: 'Stop sharing' };
+    const fix = async (m) => {
+      if (!confirm(`${fixWord[m.kind]}?`)) return;
+      try { await call(`words/${m.kind}/${encodeURIComponent(m.id)}/fix`, { method: 'POST' }); toast('Done'); refresh(); } catch { toast('That did not work'); }
+    };
+    return [
+      h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Word filter'),
+        h('p', { class: 'lede' }, 'Names and texts other people see are checked before they are saved: nicknames, team names, announcements, workout titles, coach notes.'))),
+      h('div', { class: 'grid two' },
+        h('form', { class: 'glass card', onsubmit: async (e) => {
+          e.preventDefault();
+          try { await call('words', { method: 'POST', body: { extra: area.value.split(/[\n,]+/).map((w) => w.trim()).filter(Boolean) } }); toast('Saved. The filter uses them now.'); refresh(); } catch { toast('That did not save'); }
+        } }, h('h2', {}, 'Your words'), h('p', { class: 'muted small' }, 'Added to the built-in list, matched as whole words (and inside other words from six letters).'),
+          area, canAct ? h('div', { class: 'row-actions', style: { marginTop: '12px' } }, h('button', { class: 'btn primary', type: 'submit' }, 'Save')) : null),
+        h('div', { class: 'glass card' }, h('h2', {}, 'Built in'), h('p', { class: 'muted small' }, `${d.builtIn} words in English and German, with disguises undone (l33t, dots, repeats).`),
+          h('details', {}, h('summary', {}, 'Show the list'), h('p', { class: 'small mono wordlist' }, d.builtInWords.join(', '))))),
+      section('What it catches today', `Checked: ${fmt(d.scanned.teams)} team names, ${fmt(d.scanned.announcements)} announcements from 90 days, ${fmt(d.scanned.workouts)} shared workouts.`,
+        h('div', { class: 'glass list' }, d.matches.length ? d.matches.map((m) => h('div', { class: 'item' },
+          h('div', { class: 'top' }, h('div', { class: 'row-actions' }, h('span', { class: 'pill warn' }, kindWord[m.kind]), h('b', {}, m.text)), h('span', { class: 'faint small' }, when(m.at))),
+          canAct ? h('div', { class: 'row-actions' }, h('button', { class: 'btn small danger', onclick: () => fix(m) }, fixWord[m.kind])) : null))
+          : h('p', { class: 'empty' }, 'Nothing it would block.'))),
     ];
   },
 
@@ -781,7 +941,7 @@ function systemAlert(t) {
 async function pulse() {
   if (!me || me.mustChange) return;
   try {
-    const q = new URLSearchParams({ view: current().id, ...(pulseAt ? { after: pulseAt } : {}) });
+    const q = new URLSearchParams({ view: current().id, ...(pulseAt ? { after: String(Date.parse(pulseAt)) } : {}) });
     const d = await call(`pulse?${q}`);
     const first = pulseAt == null;
     pulseAt = d.now;
