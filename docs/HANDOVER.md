@@ -43,8 +43,9 @@ The repo is public. Nothing private goes here: no secrets, no server address or 
 
 ## Working with the owner
 
-- The owner is **Jacob** (with c, never "Jakob"), he/him. Dominik also works on the repo (the same Claude team account,
-  hence the work lock).
+- The owner is **Jacob** (with c, never "Jakob"), he/him. **Dominik** also works on the repo, with Claude (the same team
+  account) and with **ChatGPT Codex** (Codex is Dominik's; reply to him in German). Hence the work lock. Owner decisions
+  (prices, App Store, product rules) stay Jacob's.
 - **Mac one-liners after every push meant for TestFlight.** Jacob builds on his Mac. Always end with both lines and the
   next free full build number. That is one above the highest in App Store Connect and in GitHub `testflight.yml` runs;
   check both, don't guess.

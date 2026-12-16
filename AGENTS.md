@@ -18,5 +18,7 @@ Rules that matter before your first change:
 - You can't compile the iOS app (only the owner's MacBook Pro session can). Push and read the GitHub Actions run of
   `check.yml` instead.
 - The repo is public: no secrets, server addresses or private details in any file.
-- Reply to the owner, Jacob, in German.
+- Codex is used by **Dominik**, who works on ATHLE together with the owner, Jacob. Reply to Dominik in German.
+  Decisions marked as the owner's in `CLAUDE.md` stay Jacob's. Don't change prices, App Store releases or
+  owner decisions without Jacob. Dominik's machine is not the MacBook Pro session, so compile through GitHub Actions.
 - **Before you push or stop, update "Now" in `docs/HANDOVER.md`**, so the next agent can continue from where you stopped.
