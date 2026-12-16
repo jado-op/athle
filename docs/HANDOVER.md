@@ -11,7 +11,7 @@ Last verified upload 282. Live Campus 6 and animations 11. Do not reuse a build 
 | Stream | Responsibility, evidence and next action |
 |---|---|
 | [EF1 #7](https://github.com/jado-op/athle/issues/7) | Dominik / Codex. Specifications landed in d55491d. Verify the integrated tooling, then pause for [independent Claude review #10](https://github.com/jado-op/athle/issues/10). No branches or release-policy cutover. |
-| [Admin #8](https://github.com/jado-op/athle/issues/8) | Jacob / Claude server session, ff44589 and 68a40fc, lock released. Panel reported live by Claude. Check CI, server revision and role verification with that session. Do not assign credentials here. |
+| [Admin #8](https://github.com/jado-op/athle/issues/8) | Jacob / Claude server session. Admin phases 1–4 (security, alerts, inbox, server page) and the phone/PWA version deployed 2026-12-16 and pushed after Jacob's OK; plan and progress in [ADMIN-PLAN](ADMIN-PLAN.md). Next: phase 5 (money). Also pushed: fix for the crash on opening Me (builds 281–282), needs build 283 from the Mac. |
 | [Exercise #9](https://github.com/jado-op/athle/issues/9) | Jacob / Claude. Paused per 900a2e7. [Figure handover](FIGURE-HANDOVER.md) and #9 contain the seated cable row plan. No Codex takeover. |
 | [Release #11](https://github.com/jado-op/athle/issues/11) | Jacob decision needed on coordinator, local exception, scheduled gate and protections. No EF1 release authority. |
 | [Campus 3.2A #12](https://github.com/jado-op/athle/issues/12) | Suggested next Codex development task after approval and assignment. [Contract](specifications/CAMPUS-3.2A.md) first. [Audit](CAMPUS-AUDIT-EF1.md) and [A–G](specifications/README.md) remain proposals. |
