@@ -304,6 +304,8 @@ model Report {
   handledBy  String?
   /// kept | removed
   outcome    String?
+  /// When the admin panel warned that this report nears its 24-hour answer time.
+  deadlineAlertAt DateTime?
 
   @@index([kind, target])
 }
@@ -487,6 +489,7 @@ model AdminUser {
   sessions AdminSession[]
   passkeys AdminPasskey[]
   devices  AdminDevice[]
+  pushSubs AdminPushSub[]
 }
 
 /// A signed-in admin browser. Only the sha256 of the token is stored.
@@ -584,6 +587,20 @@ model AdminPasskey {
 
 /// Mail the panel sends (alerts, replies to support messages). The host's cron (deploy/parent-emails.py) sends
 /// what is due with sendmail and marks it.
+/// A browser that gets the admin panel's push alerts (one per device the person allowed).
+model AdminPushSub {
+  endpoint   String    @id
+  userId     String
+  p256dh     String
+  auth       String
+  label      String
+  createdAt  DateTime  @default(now())
+  lastSentAt DateTime?
+  user       AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
 model AdminMail {
   id        String    @id @default(uuid())
   to        String

@@ -252,3 +252,12 @@ dialog.ask form { display: flex; flex-direction: column; gap: 8px; }
 dialog.ask::backdrop { background: rgba(26, 24, 32, 0.28); backdrop-filter: blur(4px); }
 dialog.ask[open] { animation: ask-in 220ms var(--ease-out); }
 @keyframes ask-in { from { opacity: 0; transform: scale(0.97); } }
+
+/* ---------- Alerts and presence ---------- */
+.online { margin: 0 4px 14px; display: flex; flex-direction: column; gap: 6px; }
+.online:empty { display: none; }
+.online .person { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 0 12px; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #2fb36b; box-shadow: 0 0 0 3px rgba(47, 179, 107, 0.16); flex: none; }
+td.center, th.center { text-align: center; width: 90px; }
+td.center input { width: 18px; height: 18px; min-height: 0; accent-color: var(--charcoal); }
+td.center input:disabled { opacity: 0.3; }

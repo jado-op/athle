@@ -46,3 +46,14 @@ Status: `[x]` done and deployed, `[~]` built locally, not pushed yet, `[ ]` open
 ## Progress
 
 (Updated as each item lands.)
+
+- `[~]` Phase 1 security — 72 two-factor (TOTP, 10 recovery codes, secret sealed with AES-GCM), 76 sign-in log (90 days),
+  77 automatic block (20 failures/h → 24 h) and blocks by hand, 78 allowed countries (CF-IPCountry; can't lock yourself out),
+  74 sessions with device, place and sign-out / sign out everywhere else, 75 new-device alert (activity, push, mail),
+  73 passkeys (WebAuthn without a library; a passkey counts as two factors). Owners can require two-factor for everyone and
+  reset someone's second factors. `src/routes/adminSecurity.js`, `src/lib/totp.js`, `src/lib/webauthn.js`.
+- `[~]` Phase 2 never miss — 5 warning at 20 h for an open report (once, push + mail), 2 web push (RFC 8291/8292 without a
+  library, `src/lib/webPush.js`; installable panel with `manifest.webmanifest` + `sw.js`; iPhone via Home Screen),
+  3 per person and kind push/mail, 7 quiet hours in their own time zone (mail still goes), 8 sound (chime + push sound),
+  6 who is online and on which page. A watcher in the API (every minute, `src/routes/adminAlerts.js`) finds new things.
+  Admin mail goes out through the existing parent-email cron (`AdminMail`).

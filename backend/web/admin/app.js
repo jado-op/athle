@@ -288,6 +288,7 @@ const VIEWS = [
   { id: 'inbox', title: 'Inbox', group: 'ATHLE', badge: () => counts.reports + counts.support },
   { id: 'content', title: 'Content', group: 'App' },
   { id: 'server', title: 'Server', group: 'App' },
+  { id: 'alerts', title: 'Alerts', group: 'Team' },
   { id: 'security', title: 'Security', group: 'Team' },
   { id: 'people', title: 'People', group: 'Team', roles: ['owner'] },
   { id: 'activity', title: 'Activity', group: 'Team', roles: ['owner'] },
@@ -309,11 +310,10 @@ function shell(view, body) {
   const side = h('aside', { class: 'side' },
     h('a', { class: 'brand', href: '#overview' }, h('img', { src: '../dashboard/icon.png', alt: '' }), h('div', {}, h('span', { html: WORDMARK }), h('small', {}, 'Admin'))),
     nav, h('div', { class: 'grow' }),
+    onlineList(),
     h('div', { class: 'who' }, h('div', {}, h('b', {}, me.name), `${me.role[0].toUpperCase()}${me.role.slice(1)} · live`),
       h('div', { class: 'row-actions' },
         h('button', { class: 'linkish', type: 'button', onclick: () => renderPassword(false) }, 'Password'),
-        h('button', { class: 'linkish', type: 'button', 'aria-pressed': String(localStorage.getItem(NOTIFY_KEY) === 'on'), onclick: toggleAlerts },
-          localStorage.getItem(NOTIFY_KEY) === 'on' ? 'Alerts on' : 'Alerts off'),
         h('button', { class: 'linkish', type: 'button', onclick: logout }, 'Sign out'))));
   const tabs = h('nav', { class: 'tabs', 'aria-label': 'Admin' }, visibleViews().map((v) => {
     const n = v.badge?.() ?? 0;
@@ -615,6 +615,71 @@ const RENDER = {
     ];
   },
 
+  async alerts() {
+    const d = await call('me/alerts');
+    alertPrefs = d.prefs;
+    const sub = await currentSubscription().catch(() => null);
+    const here = sub && d.push.devices.some((x) => x.endpoint === sub.endpoint);
+    const save = async (body, done = 'Saved') => {
+      try { alertPrefs = (await call('me/alerts', { method: 'POST', body })).prefs; toast(done); refresh(); } catch (x) { if (x.message !== 'signed_out') toast('That did not save'); }
+    };
+    const act = async (fn, done) => { try { await fn(); if (done) toast(done); refresh(); } catch (x) {
+      toast(x.message === 'blocked' ? { title: 'Alerts are blocked', detail: 'Allow notifications for this site in the browser or phone settings.', ms: 5000 } : ERR[x.message] ?? 'That did not work');
+    } };
+
+    let pushBody;
+    if (!pushWorks()) {
+      pushBody = isIos() && !standalone()
+        ? [h('p', { class: 'muted small' }, 'On iPhone, push needs the panel on your Home Screen: tap Share, then "Add to Home Screen", open ATHLE Admin from there and come back to this page.')]
+        : [h('p', { class: 'muted small' }, 'This browser can\'t get push alerts. Safari, Chrome, Edge and Firefox can.')];
+    } else {
+      pushBody = [
+        h('p', { class: 'muted small' }, here ? 'On for this device. Alerts arrive even when the panel is closed.' : 'Alerts on this device even when the panel is closed.'),
+        h('div', { class: 'row-actions' },
+          here ? h('button', { class: 'btn small', onclick: () => act(() => call('me/push/test', { method: 'POST' }), 'Test sent') }, 'Send a test')
+            : h('button', { class: 'btn primary', onclick: () => act(() => turnOnPush(d.push.publicKey), 'Push is on for this device') }, 'Turn on push here'),
+          here ? h('button', { class: 'btn small', onclick: () => act(turnOffPush, 'Push is off for this device') }, 'Turn off here') : null),
+      ];
+    }
+    const others = d.push.devices.filter((x) => x.endpoint !== sub?.endpoint);
+
+    const hours = (sel) => h('select', { id: sel.id }, Array.from({ length: 24 }, (_, i) => h('option', { value: i, selected: sel.value === i }, `${String(i).padStart(2, '0')}:00`)));
+    const q = d.prefs.quiet;
+    const from = hours({ id: 'qf', value: q?.from ?? 22 });
+    const to = hours({ id: 'qt', value: q?.to ?? 7 });
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
+    const row = (k) => {
+      const p = d.prefs.kinds[k.id];
+      const box = (channel, disabled) => h('input', {
+        type: 'checkbox', checked: p[channel], disabled, 'aria-label': `${k.label}: ${channel}`,
+        onchange: (e) => save({ kinds: { [k.id]: { [channel]: e.target.checked } } }),
+      });
+      return h('tr', {}, h('td', {}, k.label), h('td', { class: 'center' }, box('push', false)), h('td', { class: 'center' }, box('mail', !d.email)));
+    };
+
+    return [
+      h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Alerts'), h('p', { class: 'lede' }, 'What reaches you, where, and when it stays quiet.'))),
+      h('div', { class: 'grid two' },
+        h('div', { class: 'glass card' }, h('h2', {}, 'Push'), ...pushBody,
+          others.length ? h('dl', { class: 'kv', style: { marginTop: '14px' } }, ...others.flatMap((x) => [h('dt', {}, x.label), h('dd', {}, x.lastSentAt ? `last alert ${when(x.lastSentAt)} ` : `added ${when(x.createdAt)} `,
+            h('button', { class: 'linkish', onclick: () => act(() => call('me/push/remove', { method: 'POST', body: { endpoint: x.endpoint } }), 'Removed') }, 'Remove'))])) : null),
+        h('div', { class: 'glass card' }, h('h2', {}, 'Quiet hours'),
+          h('p', { class: 'muted small' }, q ? `No pushes ${String(q.from).padStart(2, '0')}:00–${String(q.to).padStart(2, '0')}:00 (${q.tz}). Mail still arrives.` : 'Off. Pushes come at any hour.'),
+          h('div', { class: 'form-row' }, h('div', {}, h('label', { for: 'qf' }, 'From'), from), h('div', {}, h('label', { for: 'qt' }, 'To'), to),
+            h('button', { class: 'btn', onclick: () => save({ quiet: { from: Number(from.value), to: Number(to.value), tz } }) }, q ? 'Change' : 'Turn on')),
+          q ? h('button', { class: 'linkish', style: { marginTop: '10px' }, onclick: () => save({ quiet: null }, 'Quiet hours off') }, 'Turn off') : null)),
+      section('What you get', d.email ? `Mail goes to ${d.email}.` : 'Add an email under Security to get mail too.',
+        h('div', { class: 'glass' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'When'), h('th', { class: 'center' }, 'Push'), h('th', { class: 'center' }, 'Mail'))),
+          h('tbody', {}, d.kinds.map(row))))),
+      h('div', { class: 'grid two section' },
+        h('div', { class: 'glass card' }, h('h2', {}, 'Sound'), h('p', { class: 'muted small' }, 'A short chime with a new toast while the panel is open, and sound with pushes.'),
+          h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: d.prefs.sound, onchange: (e) => save({ sound: e.target.checked }) }), h('span', {}, 'Play a sound'))),
+        h('div', { class: 'glass card' }, h('h2', {}, 'In this tab'), h('p', { class: 'muted small' }, 'A system alert when something comes in while this tab is in the background.'),
+          h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: localStorage.getItem(NOTIFY_KEY) === 'on', onchange: toggleDesktop }), h('span', {}, 'Alerts from this tab')))),
+    ];
+  },
+
   async security() {
     const d = await call('me/security');
     const owner = me.role === 'owner' ? await call('security') : null;
@@ -700,6 +765,7 @@ function describe(e) {
     case 'support': return { title: 'New support message', detail: 'From the support page', href: '#inbox', tone: 'open' };
     case 'consent': return { title: e.status === 'approved' ? 'A parent said yes' : 'A parent said no', detail: 'Parent consent' };
     case 'admin': return { title: e.name, detail: e.action, href: me?.role === 'owner' ? '#activity' : null };
+    case 'deadline': return { title: e.n === 1 ? 'A report is close to 24 hours' : `${e.n} reports are close to 24 hours`, detail: 'Answer it in the inbox now.', href: '#inbox', tone: 'open', ms: 12_000 };
     default: return null;
   }
 }
@@ -715,15 +781,21 @@ function systemAlert(t) {
 async function pulse() {
   if (!me || me.mustChange) return;
   try {
-    const d = await call(`pulse${pulseAt ? `?after=${encodeURIComponent(pulseAt)}` : ''}`);
+    const q = new URLSearchParams({ view: current().id, ...(pulseAt ? { after: pulseAt } : {}) });
+    const d = await call(`pulse?${q}`);
     const first = pulseAt == null;
     pulseAt = d.now;
     if (d.open) counts = d.open;
+    const was = JSON.stringify(online);
+    online = d.online ?? [];
+    if (was !== JSON.stringify(online)) document.querySelector('.online')?.replaceWith(onlineList());
     if (first || !d.events.length) return;
+    let chimed = false;
     for (const e of d.events) {
       const t = describe(e);
       if (!t) continue;
       toast(t);
+      if (!chimed && alertPrefs?.sound !== false && e.type !== 'admin') { chime(); chimed = true; }
       if (document.visibilityState !== 'visible') { unseen += 1; systemAlert(t); }
     }
     setTitle();
@@ -742,19 +814,83 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') { unseen = 0; setTitle(); }
 });
 
-async function toggleAlerts() {
+async function toggleDesktop() {
   if (localStorage.getItem(NOTIFY_KEY) === 'on') {
     localStorage.removeItem(NOTIFY_KEY);
-    toast('Desktop alerts off');
+    toast('Tab alerts off');
   } else if (!('Notification' in window)) {
-    toast({ title: 'This browser has no desktop alerts', ms: 3200 });
+    toast({ title: 'This browser has no alerts', ms: 3200 });
   } else if ((await Notification.requestPermission()) === 'granted') {
     localStorage.setItem(NOTIFY_KEY, 'on');
-    toast({ title: 'Desktop alerts on', detail: 'You get one when something comes in while this tab is in the background.' });
+    toast({ title: 'Tab alerts on', detail: 'You get one when something comes in while this tab is in the background.' });
   } else {
     toast({ title: 'Alerts are blocked', detail: 'Allow notifications for this site in the browser settings.', ms: 4200 });
   }
   refresh();
+}
+
+// Who else has the panel open right now, and where.
+let online = [];
+function onlineList() {
+  const titleOf = (id) => VIEWS.find((v) => v.id === id)?.title ?? '';
+  return h('div', { class: 'online', 'aria-live': 'polite' }, online.length
+    ? [h('p', { class: 'nav-label' }, 'Here now'), ...online.map((p) => h('div', { class: 'person' }, h('span', { class: 'live-dot', 'aria-hidden': 'true' }), h('b', {}, p.name), p.view ? h('span', { class: 'faint' }, ` · ${titleOf(p.view)}`) : null))]
+    : null);
+}
+
+// A short, quiet two-note chime for things that need a person (never for other admins' actions).
+let audio = null;
+function chime() {
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === 'suspended') return; // the browser needs a tap first
+    const t = audio.currentTime;
+    for (const [i, f] of [[0, 880], [1, 1318.5]]) {
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      o.type = 'sine';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + i * 0.09);
+      g.gain.linearRampToValueAtTime(0.06, t + i * 0.09 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.09 + 0.35);
+      o.connect(g).connect(audio.destination);
+      o.start(t + i * 0.09);
+      o.stop(t + i * 0.09 + 0.4);
+    }
+  } catch { /* no sound, no problem */ }
+}
+addEventListener('pointerdown', () => { try { audio ??= new AudioContext(); audio.resume(); } catch { /* none */ } }, { once: true });
+
+// ---------- push (works with the panel closed) ----------
+let alertPrefs = null;
+const pushWorks = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const isIos = () => /iPhone|iPad/.test(navigator.userAgent);
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+async function pushRegistration() {
+  return navigator.serviceWorker.register('sw.js', { scope: './' });
+}
+async function currentSubscription() {
+  if (!pushWorks()) return null;
+  const reg = await navigator.serviceWorker.getRegistration('./');
+  return reg ? reg.pushManager.getSubscription() : null;
+}
+async function turnOnPush(publicKey) {
+  if ((await Notification.requestPermission()) !== 'granted') throw new Error('blocked');
+  const reg = await pushRegistration();
+  await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64u(publicKey) });
+  const label = navigator.userAgent.includes('iPhone') ? 'iPhone' : navigator.userAgent.includes('iPad') ? 'iPad' : navigator.userAgent.includes('Android') ? 'Android phone'
+    : navigator.userAgent.includes('Mac') ? 'Mac' : navigator.userAgent.includes('Windows') ? 'Windows PC' : 'This browser';
+  await call('me/push', { method: 'POST', body: { subscription: sub.toJSON(), label } });
+}
+async function turnOffPush() {
+  const sub = await currentSubscription();
+  if (sub) {
+    await call('me/push/remove', { method: 'POST', body: { endpoint: sub.endpoint } });
+    await sub.unsubscribe();
+  }
 }
 
 // ---------- live ----------
@@ -781,6 +917,7 @@ async function refresh() {
 function start() {
   clearInterval(timer);
   refresh();
+  call('me/alerts').then((a) => { alertPrefs = a.prefs; }).catch(() => {});
   if (!pulseTimer) startPulse();
   // Live: refresh while the tab is visible and nobody is typing.
   timer = setInterval(() => {

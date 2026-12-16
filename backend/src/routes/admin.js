@@ -5,7 +5,9 @@ import path from 'node:path';
 import express from 'express';
 
 import { hashPassword, oneTimePassword, ROLES } from '../lib/adminAuth.js';
+import { createPresence, createWatcher, mountAlerts } from './adminAlerts.js';
 import { createNotify } from './adminNotify.js';
+import { createPush } from '../lib/webPush.js';
 import { createSecurity } from './adminSecurity.js';
 import { currentRelease } from './knowledge.js';
 
@@ -60,7 +62,7 @@ const readJson = (file) => {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
 };
 
-export function adminRouter({ prisma, webDir, packsDir, campusDir, sessionSecret, now = () => Date.now() }) {
+export function adminRouter({ prisma, webDir, packsDir, campusDir, sessionSecret, background = false, fetchImpl = fetch, now = () => Date.now() }) {
   const router = express.Router();
 
   // ---- the API ----
@@ -75,14 +77,19 @@ export function adminRouter({ prisma, webDir, packsDir, campusDir, sessionSecret
     data: { userId: user?.id ?? null, name: name ?? user?.name ?? 'unknown', action: String(action).slice(0, 300) },
   });
 
-  // Alerts beyond the live toasts: mail now; push joins in notify.js.
-  const notify = createNotify({ prisma, now });
+  // Alerts beyond the live toasts: push to the person's devices and mail, each as they chose.
+  const push = createPush({ prisma, now, fetchImpl });
+  const notify = createNotify({ prisma, now, push });
+  const presence = createPresence(now);
+  const watch = createWatcher({ prisma, now, notify });
+  if (background) setInterval(watch, 60_000).unref();
 
   const security = createSecurity({ prisma, now, log, publicUser, sessionSecret, notify });
   security.mountPublic(api);
   api.use(security.sessionMiddleware);
   security.mountSelf(api);
   security.mountGates(api);
+  mountAlerts(api, { prisma, push, now, log });
 
   const only = (roles) => (req, res, next) => {
     if (!roles.includes(req.admin.role)) {
@@ -97,9 +104,11 @@ export function adminRouter({ prisma, webDir, packsDir, campusDir, sessionSecret
   // Never a name or an id of an athlete: a new account is a count, a support message says only that it came.
   api.get('/pulse', async (req, res) => {
     const t = now();
+    presence.mark(req.admin, req.query.view);
+    const online = presence.online(req.admin.id);
     const asked = Date.parse(String(req.query.after ?? ''));
     if (!Number.isFinite(asked)) {
-      res.json({ now: new Date(t), events: [] });
+      res.json({ now: new Date(t), events: [], online });
       return;
     }
     const after = new Date(Math.max(asked, t - 3_600_000));
@@ -112,14 +121,16 @@ export function adminRouter({ prisma, webDir, packsDir, campusDir, sessionSecret
       prisma.report.count({ where: { handledAt: null } }),
       prisma.supportMessage.count({ where: { handledAt: null } }),
     ]);
+    const deadline = await prisma.report.count({ where: { deadlineAlertAt: { gt: after }, handledAt: null } });
     const events = [
+      ...(deadline ? [{ type: 'deadline', n: deadline, at: new Date(t) }] : []),
       ...(athletes ? [{ type: 'athletes', n: athletes, at: new Date(t) }] : []),
       ...reports.map((r) => ({ type: 'report', kind: r.kind, at: r.createdAt })),
       ...support.map((m) => ({ type: 'support', at: m.createdAt })),
       ...consent.map((c) => ({ type: 'consent', status: c.status, at: c.decidedAt })),
       ...activity.map((a) => ({ type: 'admin', name: a.name, action: a.action, at: a.createdAt })),
     ].sort((a, b) => new Date(a.at) - new Date(b.at)).slice(-20);
-    res.json({ now: new Date(t), events, open: { reports: openReports, support: openSupport } });
+    res.json({ now: new Date(t), events, online, open: { reports: openReports, support: openSupport } });
   });
 
   // ---- numbers ----

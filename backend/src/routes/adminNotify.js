@@ -44,12 +44,13 @@ export function inQuietHours(quiet, nowMs) {
 }
 
 export function createNotify({ prisma, now, push = null }) {
-  return async function notify(kind, { title, detail = '', href = null, onlyUserId = null, mail = null } = {}) {
+  return async function notify(kind, { title, detail = '', href = null, onlyUserId = null, exceptUserId = null, mail = null } = {}) {
     const def = ALERT_KINDS[kind];
     if (!def) return;
     const users = await prisma.adminUser.findMany({ where: onlyUserId ? { id: onlyUserId, disabled: false } : { disabled: false } });
     for (const u of users) {
       if (!onlyUserId && !def.roles.includes(u.role)) continue;
+      if (exceptUserId && u.id === exceptUserId) continue;
       const prefs = prefsOf(u);
       const want = prefs.kinds[kind];
       if (want.mail && u.email) {
@@ -63,7 +64,7 @@ export function createNotify({ prisma, now, push = null }) {
         });
       }
       if (want.push && push && !inQuietHours(prefs.quiet, now())) {
-        await push.send(u.id, { title, body: detail, href, kind, sound: prefs.sound });
+        await push.send(u.id, { title, body: detail, href, kind, sound: prefs.sound, tag: kind });
       }
     }
   };

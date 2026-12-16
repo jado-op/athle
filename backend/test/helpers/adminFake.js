@@ -5,7 +5,7 @@ import { adminRouter } from '../../src/routes/admin.js';
 
 // A small in-memory stand-in for the Prisma calls the admin router makes.
 export function fakePrisma() {
-  const db = { users: [], sessions: [], activity: [], reports: [], support: [], shared: [], athletes: [], attempts: [], blocks: [], settings: [], devices: [], passkeys: [], mail: [] };
+  const db = { users: [], sessions: [], activity: [], reports: [], support: [], shared: [], athletes: [], attempts: [], blocks: [], settings: [], devices: [], passkeys: [], mail: [], pushSubs: [], consent: [] };
   let n = 0;
   const id = () => `id-${(n += 1)}`;
   const match = (row, where = {}) => Object.entries(where).every(([k, v]) => {
@@ -15,6 +15,7 @@ export function fakePrisma() {
       if ('lt' in v) return row[k] < v.lt;
       if ('gt' in v) return row[k] != null && row[k] > v.gt;
       if ('gte' in v) return row[k] >= v.gte;
+      if ('lte' in v) return row[k] <= v.lte;
       if ('in' in v) return v.in.includes(row[k]);
     }
     return row[k] === v;
@@ -48,6 +49,7 @@ export function fakePrisma() {
     adminDevice: table(() => db.devices, () => ({ firstSeenAt: new Date(), lastSeenAt: new Date() })),
     adminPasskey: table(() => db.passkeys, () => ({ createdAt: new Date(), signCount: 0 })),
     adminMail: table(() => db.mail, () => ({ id: id(), createdAt: new Date() })),
+    adminPushSub: table(() => db.pushSubs, () => ({ createdAt: new Date(), lastSentAt: null })),
     adminActivity: table(() => db.activity, () => ({ id: id(), createdAt: new Date() })),
     report: table(() => db.reports),
     supportMessage: table(() => db.support),
@@ -57,7 +59,7 @@ export function fakePrisma() {
     teamMember: table(() => []),
     teamStaff: table(() => []),
     pushDevice: table(() => []),
-    consentRequest: table(() => []),
+    consentRequest: table(() => db.consent),
     session: table(() => []),
     checkIn: table(() => []),
     knowledgeAction: table(() => []),
@@ -68,7 +70,7 @@ export function fakePrisma() {
 export async function serve(prisma, webDir, opts = {}) {
   const app = express();
   app.use(express.json());
-  app.use(adminRouter({ prisma, webDir, sessionSecret: 'test-secret', now: opts.now }));
+  app.use(adminRouter({ prisma, webDir, sessionSecret: 'test-secret', now: opts.now, fetchImpl: opts.fetchImpl }));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   const base = `http://127.0.0.1:${server.address().port}`;
   const call = async (p, { method = 'GET', body, token, headers = {} } = {}) => {
