@@ -19,10 +19,11 @@ case "${0##*/}" in
   sleep) exit 1 ;;
   gh)
     case "$1 $2" in
+      api*jobs) echo "${JOBS:-0}" ;;
       api*) echo abc ;;
       'workflow run') echo request >> "$HOME/requests" ;;
       'run list')
-        if [[ "$*" == *testflight.yml* ]]; then echo "${ACTIVE:-0}"
+        if [[ "$*" == *testflight.yml* ]]; then echo "${ACTIVE:-}"
         elif [[ "$*" == *'ATHLE number ABC-123'* ]] && [[ "$*" == *'abc'* ]]; then
           printf '91\t%s\n' "${RESULT:-success}"
         else exit 2
@@ -54,7 +55,7 @@ esac
 MOCK
 chmod +x bin/mock
 for name in gh git uname uuidgen sleep node npm xcodegen xcodebuild; do ln -s mock "bin/$name"; done
-unset BUILD ACTIVE RESULT FIRST SECOND WIDGET
+unset BUILD ACTIVE RESULT FIRST SECOND WIDGET JOBS
 run_case() {
   local expected=$1
   shift
@@ -81,3 +82,8 @@ run_case failure SECOND=284
 run_case failure RESULT=failure
 run_case failure ACTIVE=1
 run_case failure WIDGET=282.1
+stale=$'47900015294\tqueued\t2026-12-07T19:19:05Z\t1'
+run_case success ACTIVE="$stale"
+run_case failure ACTIVE="$stale" JOBS=1
+run_case failure ACTIVE="$stale"$'\n92\tin_progress'
+run_case failure ACTIVE="${stale%1}2"

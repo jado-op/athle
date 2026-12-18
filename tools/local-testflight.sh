@@ -34,11 +34,19 @@ if [ -n "${BUILD:-}" ]; then
 fi
 
 check_source() {
-  local remote active
+  local remote active jobs
   remote=$(gh api "repos/$REPO/commits/master" --jq .sha) || die "Cannot check master."
   [ "$remote" = "$HEAD_SHA" ] || die "Master changed. Pull and test again."
-  active=$(gh run list -R "$REPO" -w testflight.yml -L 30 --json status --jq '[.[] | select(.status != "completed")] | length') || die "Cannot check TestFlight runs."
-  [ "$active" = 0 ] || die "A TestFlight workflow is pending or active. Wait for it to finish."
+  # #37: one historical run has stayed queued without jobs since Dec 7. Only
+  # discount that exact unchanged record, never another run or a fresh attempt.
+  active=$(gh run list -R "$REPO" -w testflight.yml -L 100 --json status,databaseId,updatedAt,attempt \
+    --jq '.[] | select(.status != "completed") | [.databaseId,.status,.updatedAt,.attempt] | @tsv') || die "Cannot check TestFlight runs."
+  if [ "$active" = $'47900015294\tqueued\t2026-12-07T19:19:05Z\t1' ]; then
+    jobs=$(gh api "repos/$REPO/actions/runs/47900015294/jobs" --jq .total_count) || die "Cannot check queued jobs."
+    [ "$jobs" = 0 ] || die "A queued TestFlight run now has jobs."
+  elif [ -n "$active" ]; then
+    die "A TestFlight workflow is pending or active. Wait for it to finish."
+  fi
 }
 
 next_number() {
