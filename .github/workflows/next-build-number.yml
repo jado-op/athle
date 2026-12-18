@@ -1,0 +1,41 @@
+name: Next TestFlight number
+run-name: ATHLE number ${{ inputs.request }}
+on:
+  workflow_dispatch:
+    inputs:
+      request:
+        description: Correlation ID for the local Mac
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  number:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Read build and upload history
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          n=$(node tools/asc.mjs next-build-number com.studentathlete.app)
+          [[ "$n" =~ ^[1-9][0-9]*$ ]] || exit 1
+          printf '%s\n' "$n" > number.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-number
+          path: number.txt
+          if-no-files-found: error
+          retention-days: 1
