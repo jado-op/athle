@@ -1,6 +1,15 @@
 import SwiftData
 import SwiftUI
 
+// UI tests must be independent of demo athletes left by earlier simulator launches.
+private var onboardingTestStore: Bool {
+    #if targetEnvironment(simulator)
+    ProcessInfo.processInfo.arguments.contains("-onboardingTestStore")
+    #else
+    false
+    #endif
+}
+
 @main
 struct AthleApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
@@ -13,7 +22,7 @@ struct AthleApp: App {
         // Tell ATHLE's server words from the last download, so they work offline from the first tap.
         TellLexiconStore.shared.loadCached()
         do {
-            container = try AthleteStore.makeContainer()
+            container = try AthleteStore.makeContainer(inMemory: onboardingTestStore)
         } catch {
             // §14's local store is the device's only copy of everything not
             // yet synced — a container that fails to open is not a state the
@@ -84,7 +93,7 @@ struct RootView: View {
     var body: some View {
         content
             .task {
-                DemoData.seedIfNeeded(context: modelContext)
+                if !onboardingTestStore { DemoData.seedIfNeeded(context: modelContext) }
                 SportAliasMigration.migrate(modelContext)
             }
             // Under 16 in the EU: is a parent's OK needed, and has it come?

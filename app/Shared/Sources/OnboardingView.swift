@@ -1,11 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// §15's six onboarding screens, this batch wiring the first two plus the
-/// pack download that follows them: age gate (§2) → Sign in with Apple →
-/// downloads the core pack, "and the app is usable the moment the pack
-/// lands." Sport/position/season/equipment/coach/HealthKit are later work —
-/// there is no sport catalogue pack to choose from until M6 generates one.
+/// New athletes can skip the first question. Everyone still goes through the age
+/// and consent checks before account creation. Returning athletes sign in directly.
 ///
 /// Marked `@MainActor` explicitly (redundant with `View`'s own `body`, but
 /// not with its other methods) so every method here — including the ones
@@ -33,8 +30,12 @@ public struct OnboardingView: View {
     private let onComplete: () -> Void
     private let onRestoring: (Bool) -> Void
 
+    // Never put this selection in Athlete, defaults, analytics or a sign-in request.
+    @State private var gender: String?
+
     private enum Step {
         case welcome
+        case gender
         case ageGate
         case signIn
         case downloadingCore
@@ -61,11 +62,21 @@ public struct OnboardingView: View {
             switch step {
             case .welcome:
                 OnboardingWelcome(
-                    onStart: { returning = false; errorMessage = nil; step = .ageGate },
+                    onStart: { returning = false; errorMessage = nil; step = .gender },
                     onSignIn: { returning = true; errorMessage = nil; step = .signIn }
                 )
+            case .gender:
+                QuestionStep(
+                    progress: 0.06, question: "What is your gender?",
+                    hint: "Optional. Your answer is only visible here and won’t change your training.",
+                    buttonEnabled: gender != nil, onBack: { gender = nil; step = .welcome },
+                    secondaryTitle: "Skip", onSecondary: { gender = nil; step = .ageGate },
+                    onContinue: { step = .ageGate }
+                ) {
+                    SetupAnswers(options: ["Female", "Male", "Nonbinary", "Another gender"], selection: $gender)
+                }
             case .ageGate:
-                AgeGateView(onBack: { step = .welcome }) { dob in
+                AgeGateView(onBack: { step = .gender }) { dob in
                     birthDate = dob
                     ParentConsentRegion.refresh(birthDate: dob)
                     step = .signIn
@@ -144,6 +155,11 @@ public struct OnboardingView: View {
                     .tint(AppTheme.ink)
                     .frame(maxWidth: .infinity, minHeight: 56)
             } else {
+                if !returning {
+                    // Guideline 5.1.1(v): the training itself needs no account.
+                    Button("Continue without an account") { continueAsGuest() }
+                        .buttonStyle(.primary)
+                }
                 AppleSignInButton(
                     onSuccess: { identityToken, rawNonce, authorizationCode in
                         handleSignIn(identityToken: identityToken, rawNonce: rawNonce, authorizationCode: authorizationCode)
@@ -156,11 +172,6 @@ public struct OnboardingView: View {
                 .clipShape(Capsule())
                 if GoogleSignIn.isAvailable {
                     GoogleSignInButton { signInWithGoogle() }
-                }
-                if !returning {
-                    // Guideline 5.1.1(v): the training itself needs no account.
-                    Button("Continue without an account") { continueAsGuest() }
-                        .buttonStyle(.quiet)
                 }
                 legalLine
                     .padding(.top, Space.xxs)

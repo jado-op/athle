@@ -964,6 +964,7 @@
 "Ankles, hips and upper back need range." = "Tobillos, caderas y espalda alta necesitan rango.";
 "Ankles, hips and upper back need range; knees need control." = "Tobillos, caderas y espalda alta necesitan rango; las rodillas necesitan control.";
 "Announcements" = "Anuncios";
+"Another gender" = "Otro género";
 "Another one that writes to Apple Health" = "Otro que escribe en Apple Health";
 "Answer the questions" = "Responde a las preguntas";
 "Anterior deltoid" = "Deltoides anterior";
@@ -1279,6 +1280,7 @@
 "Build my plan" = "Crear mi plan";
 "Build steadily and don't" = "Progresa de forma constante y no";
 "Build steadily; don't force peaks." = "Progresa de forma constante; no fuerces los picos.";
+"Build strength" = "Ganar fuerza";
 "Build up gradually." = "Aumenta poco a poco.";
 "Build your own" = "Crea el tuyo";
 "Build your own workout" = "Crea tu propio entrenamiento";
@@ -1457,6 +1459,7 @@
 "Choose the right answer" = "Elige la respuesta correcta";
 "Choose the simple right play." = "Elige la jugada simple correcta.";
 "Choose what you want to develop. Your training leans towards it." = "Elige lo que quieres desarrollar. Tu entrenamiento se inclina hacia ello.";
+"Choose your look" = "Elige el aspecto de la app";
 "Choose your screen time; don't drift into it." = "Elige tu tiempo de pantalla; no te dejes llevar.";
 "Choose your words before you need them." = "Elige tus palabras antes de necesitarlas.";
 "Chris, 15, could squat more than his teammate but jumped lower. Adding single-leg and jumping work alongside his squats helped him use his strength faster." = "Chris, de 15 años, podía hacer sentadilla con más peso que su compañero, pero saltaba menos. Añadir trabajo a una pierna y de salto junto a las sentadillas le ayudó a usar su fuerza más rápido.";
@@ -1949,6 +1952,7 @@
 "Energy · %@" = "Energía · %@";
 "Energy: %@" = "Energía: %@";
 "English, German, Spanish, French, Portuguese, Italian and Japanese. Change it in Me → Settings → Language." = "Inglés, alemán, español, francés, portugués, italiano y japonés. Cámbialo en Perfil → Ajustes → Idioma.";
+"Enjoy my sport more" = "Disfrutar más de mi deporte";
 "Enjoyed it? (optional)" = "¿Lo disfrutaste? (opcional)";
 "Enjoyed: " = "Disfrutaste: ";
 "Enjoyment" = "Disfrute";
@@ -2089,6 +2093,7 @@
 "Fats aren't the enemy" = "Las grasas no son el enemigo";
 "Favourite" = "Favorito";
 "Fear of mistakes and judgement is what drives burnout." = "El miedo a los errores y al juicio es lo que impulsa el agotamiento.";
+"Feel more confident" = "Ganar confianza";
 "Feel still counts" = "La sensación sigue contando";
 "Feel yourself warming up: loose, quick, strong. Your body is ready." = "Siente cómo entras en calor: suelto, rápido, fuerte. Tu cuerpo está listo.";
 "Feeling angry, nervous or frustrated is normal. What you do next is what matters." = "Sentir rabia, nervios o frustración es normal. Lo que importa es lo que haces después.";
@@ -2107,6 +2112,7 @@
 "Feeling worse as you warm up is a stronger signal to back off than feeling flat in the morning." = "Sentirte peor al calentar es una señal más fuerte para frenar que sentirte apagado por la mañana.";
 "Feet up and easy movement — no extra workout during a tournament." = "Pies en alto y movimiento suave: sin entrenamiento extra durante un torneo.";
 "Felt" = "Sentido";
+"Female" = "Femenino";
 "Female, vegetarian and endurance athletes run low more often." = "Las deportistas mujeres, vegetarianas y de resistencia se quedan bajas con más frecuencia.";
 "Fencing" = "Esgrima";
 "Fever, body aches or a stomach bug: no training until you've had no fever for 24 hours without medicine." = "Fiebre, dolores corporales o gastroenteritis: nada de entrenar hasta pasar 24 horas sin fiebre y sin medicación.";
@@ -2794,6 +2800,7 @@
 "Impellizzeri et al. (2020). Acute:chronic workload ratio: conceptual issues. PMID 32502973." = "Impellizzeri et al. (2020). Acute:chronic workload ratio: conceptual issues. PMID 32502973.";
 "Implementation and adherence are central." = "La aplicación y la constancia son centrales.";
 "Implementing neuromuscular warm-ups in youth team sport: systematic review (2024). PMID 38684329." = "Implementing neuromuscular warm-ups in youth team sport: systematic review (2024). PMID 38684329.";
+"Improve endurance" = "Mejorar mi resistencia";
 "Improve." = "Mejorar.";
 "Improvements" = "Mejoras";
 "Improvements: %@ %@" = "Mejoras: %@ %@";
@@ -3184,6 +3191,7 @@
 "Light exercise" = "Ejercicio ligero";
 "Light is the strongest signal." = "La luz es la señal más fuerte.";
 "Light jog" = "Trote ligero";
+"Light mode" = "Modo claro";
 "Light movement the day after and an early night." = "Movimiento suave al día siguiente y acostarte temprano.";
 "Light practice" = "Entrenamiento de equipo ligero";
 "Light recovery day" = "Día de recuperación ligero";
@@ -3331,6 +3339,7 @@
 "Make them specific" = "Hazlos concretos";
 "Making good decisions on your own." = "Tomar buenas decisiones por tu cuenta.";
 "Making the off-season count" = "Aprovechar la pretemporada";
+"Male" = "Masculino";
 "Manage sports" = "Gestionar deportes";
 "Many athletes start behind" = "Muchos deportistas empiezan por detrás";
 "Many days in a row" = "Muchos días seguidos";
@@ -3750,6 +3759,7 @@
 "Nobody was signed in. If you didn't scan a code, you can ignore this." = "No había nadie con la sesión iniciada. Si no escaneaste un código, puedes ignorar esto.";
 "Noise is normal" = "El ruido es normal";
 "Non-contact training drills" = "Ejercicios de entrenamiento sin contacto";
+"Nonbinary" = "No binario";
 "None" = "Ninguno";
 "None in Apple Health yet." = "Todavía nada en Apple Health.";
 "None of your %@ best-rated games came within two days of a hard leg session." = "Ninguno de tus %@ partidos mejor valorados llegó a menos de dos días de una sesión dura de piernas.";
@@ -4044,6 +4054,7 @@
 "Optional. Everything in ATHLE works without it." = "Opcional. Todo en ATHLE funciona sin esto.";
 "Optional. One line is plenty." = "Opcional. Una línea basta.";
 "Optional. Only used to greet you, and it stays on this phone." = "Opcional. Solo se usa para saludarte y se queda en este teléfono.";
+"Optional. Your answer is only visible here and won’t change your training." = "Es opcional. Tu respuesta solo se ve aquí y no afecta a tu entrenamiento.";
 "Or choose yourself" = "O elige tú";
 "Or paste a calendar link" = "O pega un enlace de calendario";
 "Other athletes grow, mature and develop at different times. Compare yourself with yourself from last season." = "Otros deportistas crecen, maduran y se desarrollan en momentos distintos. Compárate contigo mismo de la temporada pasada.";
@@ -4160,6 +4171,7 @@
 "Pick a calendar on this phone" = "Elige un calendario de este teléfono";
 "Pick a cue word. In two practices before the next {event}, use the breath-out reset after every error." = "Elige una palabra clave. En dos entrenamientos antes del próximo {event}, usa el reinicio con la exhalación después de cada error.";
 "Pick a focus" = "Elige un enfoque";
+"Pick a focus for your setup preview. This won’t change your training plan." = "Elige un objetivo para la vista previa. Tu plan de entrenamiento no cambiará.";
 "Pick a number" = "Elige un número";
 "Pick a physical reset — a clap, wiping your hands, touching your shoe — plus a word like \"next\". It tells your brain the last play is over." = "Elige un reinicio físico —una palmada, limpiarte las manos, tocarte la zapatilla— más una palabra como «siguiente». Le dice a tu cerebro que la última jugada terminó.";
 "Pick a sport" = "Elige un deporte";
@@ -4316,6 +4328,7 @@
 "Preparation evidence" = "Evidencia de preparación";
 "Preparation you can point to" = "Preparación que puedes señalar";
 "Prepare" = "Preparar";
+"Prepare for competition" = "Prepararme para competir";
 "Prepare your words" = "Prepara tus palabras";
 "Press, row, pull‑up, overhead" = "Press, remo, dominada, por encima de la cabeza";
 "Pressing away from the body, horizontally or overhead." = "Empujar alejándote del cuerpo, en horizontal o por encima de la cabeza.";
@@ -4958,6 +4971,7 @@
 "Sharp pain, a pop, or a joint that gives way." = "Dolor agudo, un chasquido o una articulación que cede.";
 "Sharp plants and cuts at game speed, rested enough to stay sharp." = "Apoyos y cortes afilados a velocidad de partido, con el descanso suficiente para seguir afilado.";
 "Sharp, local, worsening pain = stop." = "Dolor agudo, localizado y que empeora = parar.";
+"Sharpen my skills" = "Perfeccionar mi técnica";
 "Sharpen, don't build" = "Afila, no construyas";
 "Sharpening only — low volume, full intent" = "Solo afilar: poco volumen, plena intención";
 "Shoes" = "Zapatillas";
@@ -5528,6 +5542,7 @@
 "Supplements don't have to be proven safe or effective before they're sold." = "No hace falta demostrar que los suplementos son seguros o eficaces antes de venderlos.";
 "Supplements fix measured problems, ideally with a doctor." = "Los suplementos corrigen problemas medidos, idealmente con un médico.";
 "Support" = "Soporte";
+"Support my team" = "Apoyar a mi equipo";
 "Supraspinatus" = "Supraespinoso";
 "Surf" = "Surf";
 "Surface" = "Superficie";
@@ -5555,6 +5570,7 @@
 "Swinging a weighted bat or kicking with ankle weights doesn't make you better at your sport and can mess with technique. The gym builds the athlete; practice builds the skill." = "Balancear un bate con peso o patear con lastres en los tobillos no te hace mejor en tu deporte y puede estropear la técnica. El gimnasio construye al deportista; el entrenamiento de equipo construye la habilidad.";
 "Swipe for sleep and recovery" = "Desliza para ver sueño y recuperación";
 "Switch" = "Cambiar";
+"Switch anytime in Me → Settings." = "Puedes cambiarlo en Perfil → Ajustes.";
 "Switch between narrow and broad focus on purpose." = "Cambia entre foco estrecho y amplio a propósito.";
 "Switch it off" = "Apágalo";
 "Switch it off and remove trainers" = "Apágalo y quita los entrenadores";
@@ -6099,6 +6115,7 @@
 "Train as planned instead" = "Entrenar como estaba planeado";
 "Train both" = "Entrena ambos";
 "Train both horizontal and vertical directions." = "Entrena tanto la dirección horizontal como la vertical.";
+"Train consistently" = "Entrenar con constancia";
 "Train extra hard" = "Entrena extra duro";
 "Train for the sport as a whole" = "Entrena para el deporte en su conjunto";
 "Train harder than ever" = "Entrena más duro que nunca";
@@ -6486,6 +6503,7 @@
 "What do you want next?" = "¿Qué quieres a continuación?";
 "What do you want to improve?" = "¿Qué quieres mejorar?";
 "What do you want to train?" = "¿Qué quieres entrenar?";
+"What do you want to work on?" = "¿Qué quieres mejorar?";
 "What do young athletes name as the biggest barrier to getting help?" = "¿Qué nombran los jóvenes deportistas como la mayor barrera para pedir ayuda?";
 "What does THC slow down?" = "¿Qué ralentiza el THC?";
 "What does a third-party certification mark tell you?" = "¿Qué te dice un sello de certificación de terceros?";
@@ -6509,6 +6527,7 @@
 "What iron does" = "Qué hace el hierro";
 "What is it?" = "¿Qué es?";
 "What is power?" = "¿Qué es la potencia?";
+"What is your gender?" = "¿Cuál es tu género?";
 "What it does" = "Qué hace";
 "What it has learned about you is under Extra information" = "Lo que ha aprendido de ti está en Información extra";
 "What it is" = "Qué es";
@@ -6723,6 +6742,7 @@
 "Why did my workout change?" = "¿Por qué cambió mi entrenamiento?";
 "Why do planks and anti-rotation exercises matter?" = "¿Por qué importan las planchas y los ejercicios antirrotación?";
 "Why does smoking cut endurance?" = "¿Por qué fumar recorta la resistencia?";
+"Why does that matter to you?" = "¿Por qué es importante para ti?";
 "Why it comes first" = "Por qué va primero";
 "Why it matters" = "Por qué importa";
 "Why it works on athletes" = "Por qué funciona en deportistas";

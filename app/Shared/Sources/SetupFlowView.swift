@@ -12,10 +12,13 @@ public struct SetupFlowView: View {
     @Environment(\.modelContext) private var modelContext
 
     private enum Step: Int, CaseIterable {
-        case sport, position, sportFit, season, seasonPlan, equipment, planInputs, twinLearns, device, connect, campus, reminder, privacy, finishing, tour
+        case sport, position, sportFit, goal, motivation, season, seasonPlan, equipment, planInputs, twinLearns, device, connect, campus, appearance, reminder, privacy, finishing, tour
     }
 
     @State private var step: Step = .sport
+    @State private var goal: String?
+    @State private var motivation: String?
+    @AppStorage(AppAppearance.storageKey) private var darkMode = false
     @State private var sportSlug: String?
     @State private var positionSlug: String?
     @State private var formatSlug: String?
@@ -66,17 +69,39 @@ public struct SetupFlowView: View {
             case .sportFit:
                 QuestionStep(
                     progress: progress, question: tr("Built for \(sport?.name ?? "your sport")"),
-                    onBack: { go(sport?.hasRoleChoice == true ? .position : .sport) }, tone: .game, onContinue: { go(.season) }
+                    onBack: { go(sport?.hasRoleChoice == true ? .position : .sport) }, tone: .game, onContinue: { go(.goal) }
                 ) {
                     if let sport {
                         SportFitGraphic(sportSlug: sport.slug, sportName: sport.name,
                                         positionName: sport.positions.first { $0.slug == positionSlug }?.name)
                     }
                 }
+            case .goal:
+                QuestionStep(
+                    progress: progress, question: "What do you want to work on?",
+                    hint: "Pick a focus for your setup preview. This won’t change your training plan.",
+                    buttonEnabled: goal != nil, onBack: { go(.sportFit) }, tone: .training,
+                    secondaryTitle: "Skip", onSecondary: { goal = nil; motivation = nil; go(.season) },
+                    onContinue: { go(.motivation) }
+                ) {
+                    SetupAnswers(options: ["Build strength", "Improve endurance", "Sharpen my skills", "Train consistently"],
+                                 selection: $goal)
+                        .onChange(of: goal) { _, _ in motivation = nil }
+                }
+            case .motivation:
+                QuestionStep(
+                    progress: progress, question: "Why does that matter to you?", hint: goal,
+                    buttonEnabled: motivation != nil, onBack: { go(.goal) }, tone: .mind,
+                    secondaryTitle: "Skip", onSecondary: { motivation = nil; go(.season) },
+                    onContinue: { go(.season) }
+                ) {
+                    SetupAnswers(options: ["Feel more confident", "Prepare for competition", "Support my team", "Enjoy my sport more"],
+                                 selection: $motivation)
+                }
             case .season:
                 QuestionStep(
                     progress: progress, question: "When's your season?", hint: tr("We filled in the usual dates for \(sport?.name ?? "your sport"). Adjust them to your team's."),
-                    onBack: { go(.sportFit) }, tone: .game, onContinue: { go(.seasonPlan) }
+                    onBack: { go(goal == nil ? .goal : .motivation) }, tone: .game, onContinue: { go(.seasonPlan) }
                 ) {
                     SeasonEditor(start: $seasonStart, end: $seasonEnd)
                 }
@@ -146,15 +171,43 @@ public struct SetupFlowView: View {
                     progress: progress, question: "Learn why it works",
                     hint: "Short lessons in four areas. The first ones are picked from what your twin reads. Three a day are free.",
                     onBack: { go(tracksWithDevice == true && !devices.isEmpty ? .connect : .device) }, tone: .mind,
-                    onContinue: { go(.reminder) }
+                    onContinue: { go(.appearance) }
                 ) {
                     CampusAreasGraphic()
+                }
+            case .appearance:
+                QuestionStep(
+                    progress: progress, question: "Choose your look",
+                    hint: "Switch anytime in Me → Settings.",
+                    onBack: { go(.campus) }, tone: .calm, onContinue: { go(.reminder) }
+                ) {
+                    VStack(alignment: .leading, spacing: Space.xl) {
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            Text(sport?.name ?? "ATHLE").font(.headline)
+                            if let goal { Text(goal).font(.title2.weight(.medium)) }
+                            if let motivation {
+                                Label { Text(motivation) } icon: { Image(systemName: "heart") }
+                                    .foregroundStyle(AppTheme.secondaryText)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .cardStyle()
+                        VStack(spacing: Space.s) {
+                            ForEach([false, true], id: \.self) { dark in
+                                Button { darkMode = dark } label: {
+                                    OptionRow(title: dark ? "Dark mode" : "Light mode", systemImage: dark ? "moon" : "sun.max",
+                                              isSelected: darkMode == dark)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
                 }
             case .reminder:
                 QuestionStep(
                     progress: progress, question: "One reminder in the morning?",
                     hint: "Tap it and the check-in opens. Change the time any time in Me → Reminders.",
-                    buttonTitle: "Remind me", onBack: { go(.campus) }, tone: .body,
+                    buttonTitle: "Remind me", onBack: { go(.appearance) }, tone: .body,
                     secondaryTitle: "Not now", onSecondary: { answerReminder(false) },
                     onContinue: { answerReminder(true) }
                 ) {
@@ -348,6 +401,23 @@ enum SportPackInstaller {
         for pack in manifest.packs where pack.slug == slug || pack.slug == "core" {
             if (try? await downloader.download(slug: pack.slug, manifest: manifest)) != nil {
                 try? DownloadedPackRecorder(context: context).record(slug: pack.slug, version: pack.version)
+            }
+        }
+    }
+}
+
+/// Keep the English keys stable while Text resolves them in the current app language.
+struct SetupAnswers: View {
+    let options: [String]
+    @Binding var selection: String?
+
+    var body: some View {
+        VStack(spacing: Space.s) {
+            ForEach(options, id: \.self) { option in
+                Button { selection = option } label: {
+                    OptionRow(title: option, isSelected: selection == option)
+                }
+                .buttonStyle(.plain)
             }
         }
     }
