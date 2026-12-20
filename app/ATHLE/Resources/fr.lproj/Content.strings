@@ -12663,7 +12663,6 @@
 "cable" = "poulie";
 "cadence" = "cadence";
 "carving" = "carving";
-"checkin" = "checkin";
 "cm" = "cm";
 "combat" = "combat";
 "confidence" = "confiance";
@@ -12727,7 +12726,6 @@
 "spins" = "vrilles";
 "sprints" = "sprints";
 "strength" = "force";
-"support" = "soutien";
 "throws" = "lancers";
 "track" = "piste";
 "trap bar" = "barre hexagonale";

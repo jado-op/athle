@@ -148,6 +148,10 @@ public enum AppLanguage {
             _ = resolveLocked()
             let bundle = self.bundle
             lock.unlock()
+            return Self.content(english, in: bundle)
+        }
+
+        static func content(_ english: String, in bundle: Bundle?) -> String? {
             guard let bundle, !english.isEmpty else { return nil }
             let missing = "\u{1}"
             let found = bundle.localizedString(forKey: english, value: missing, table: "Content")

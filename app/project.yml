@@ -215,6 +215,12 @@ targets:
     sources:
       - path: ATHLETests/Sources
       - path: Shared/Sources
+      # Hostless XCTest must resolve the app's real translation tables from its own bundle.
+      - path: ATHLE/Resources
+        includes:
+          - "*.lproj/Content.strings"
+          - "*.lproj/Localizable.strings"
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.studentathlete.app.tests

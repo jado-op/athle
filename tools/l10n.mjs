@@ -175,13 +175,13 @@ const CODE_KEYS = new Set([
   'substitutes', 'commonLoadAreas', 'pattern', 'quality', 'qualities', 'kind', 'type', 'role', 'prop', 'metric',
   'forbiddenInterpretations', 'insight', 'key', 'stage', 'season', 'modality', 'editorialStatus', 'verdict', 'topic',
   'contactLevel', 'unilateralPosePattern', 'unilateralStabilityQuality', 'evidenceClass', 'class', 'regions', 'energy',
-  'constraintAxes', 'axis', 'totalParticipantsMissing', 'route', 'sensitivity', 'next', 'scale', 'side', 'chartType',
+  'constraintAxes', 'axis', 'totalParticipantsMissing', 'route', 'personalRoute', 'sensitivity', 'next', 'scale', 'side', 'chartType',
   'surface', 'subcategory', 'legacyID', 'governing', 'reviewState', 'intervalMissing', 'supervisionLevel', 'sport',
   'position', 'positions_slugs', 'authors', 'journal', 'event', 'events', 'defaultFamily', 'sportFamilies', 'merged',
   'changeSummary', 'contentVersion', 'checked', 'claimIDs', 'claimID', 'lessonID', 'lessonIDs', 'replaces', 'venue',
   'variant', 'muscles', 'qualityProfile', 'format', 'formats', 'icon', 'symbol', 'color', 'tone', 'answerKey', 'restricted', 'revoked', 'heldConcepts', 'requires',
 ]);
-const SKIPPED_SUBTREES = new Set(['sources', 'graph']);
+const SKIPPED_SUBTREES = new Set(['sources', 'graph', 'learningEvidence']);
 
 function translatable(key, value) {
   if (key != null && CODE_KEYS.has(key)) return false;
