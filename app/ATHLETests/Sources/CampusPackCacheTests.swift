@@ -181,17 +181,25 @@ final class CampusSignedCacheTests: XCTestCase {
         XCTAssertThrowsError(try install(Data(campusPackJSON.utf8), release - 1))
     }
 
-    private func assertRecovery(_ floor: Int) throws {
+    /// What a launch shows offline: unsigned legacy state falls back to the bundled pack (nil), damaged
+    /// signed state stays quarantined (never an older release).
+    private func assertOffline(legacyOnly: Bool) {
+        let shown = CampusSignedCache.load(in: dir, key: key, appBuild: 500)
+        if legacyOnly { XCTAssertNil(shown, "untrusted legacy cache: the bundled pack is shown") }
+        else { XCTAssertEqual(shown?.contentVersion, "unavailable") }
+    }
+
+    private func assertRecovery(_ floor: Int, legacyOnly: Bool = false) throws {
         let bytes = Data(campusPackJSON.utf8)
         let next = try signed(bytes, floor + 1)
         let manifest = try XCTUnwrap(CampusSignedCache.verified(next, key: key))
-        XCTAssertEqual(CampusSignedCache.load(in: dir, key: key, appBuild: 500)?.contentVersion, "unavailable")
+        assertOffline(legacyOnly: legacyOnly)
         XCTAssertFalse(CampusSignedCache.wants(manifest, in: dir, key: key, appBuild: 0))
         XCTAssertTrue(CampusSignedCache.wants(manifest, in: dir, key: key, appBuild: 500))
         XCTAssertThrowsError(try install(bytes, floor))
         XCTAssertThrowsError(try CampusSignedCache.commit(Data(), envelope: next, in: dir, key: key, appBuild: 500))
         XCTAssertThrowsError(try CampusSignedCache.commit(bytes, envelope: next, in: dir, appBuild: 500))
-        XCTAssertEqual(CampusSignedCache.load(in: dir, key: key, appBuild: 500)?.contentVersion, "unavailable")
+        assertOffline(legacyOnly: legacyOnly)
         try install(bytes, floor + 1)
         let restored = try XCTUnwrap(CampusSignedCache.load(in: dir, key: key, appBuild: 500))
         XCTAssertFalse(restored.lessons.isEmpty)
@@ -205,7 +213,7 @@ final class CampusSignedCacheTests: XCTestCase {
         try fm.createDirectory(at: orphan, withIntermediateDirectories: true)
         let pack = dir.appendingPathComponent("pack.json")
         try Data(campusPackJSON.utf8).write(to: pack)
-        try assertRecovery(campusPackRelease)
+        try assertRecovery(campusPackRelease, legacyOnly: true)
         XCTAssertFalse(fm.fileExists(atPath: pack.path))
         XCTAssertFalse(fm.fileExists(atPath: orphan.path))
     }
@@ -215,7 +223,7 @@ final class CampusSignedCacheTests: XCTestCase {
         let previous = CampusPackCache.Info(release: release, sha256: "old", schemaVersion: 1)
         try JSONEncoder().encode(previous).write(to: dir.appendingPathComponent("release.previous.json"))
         try Data().write(to: dir.appendingPathComponent("release.json"))
-        try assertRecovery(release)
+        try assertRecovery(release, legacyOnly: true)
     }
 
     func testRotatedKeyHonorsUnverifiableAnchorAfterSlotLoss() throws {
@@ -252,7 +260,86 @@ final class CampusSignedCacheTests: XCTestCase {
         XCTAssertThrowsError(try CampusSignedCache.commit(bytes, envelope: value, in: dir, key: key, appBuild: 0))
         try CampusPackCache.install(bytes, info: .init(release: release, sha256: "wrong", schemaVersion: 1), in: dir)
         XCTAssertThrowsError(try install(bytes, release))
-        try verifyWithdrawal()
+        XCTAssertNil(CampusSignedCache.load(in: dir, key: key, appBuild: 500), "unsigned legacy state shows the bundle")
+    }
+
+    // MARK: Jacob's decision on finding 2 (#22 comment 7794532301)
+
+    private func legacyCache(_ bytes: Data, _ n: Int) throws {
+        let hash = try XCTUnwrap(CampusPackCache.sha256Hex(bytes))
+        try CampusPackCache.install(bytes, info: .init(release: n, sha256: hash, schemaVersion: 1), in: dir)
+    }
+
+    private func visible(_ pack: CampusPackContent) -> Set<String> {
+        Set(CampusCatalog.visibleTopics(allCampusTopics, eligibility: pack.eligibility).flatMap(\.lessons).map(\.id))
+            .union(pack.lessons.filter { lesson in
+                !Set((pack.eligibility?.revoked ?? []) + (pack.eligibility?.restricted ?? [])).contains(lesson.id)
+            }.map(\.id))
+    }
+
+    private func bundled(withdrawing id: String) throws -> String {
+        var root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(campusPackJSON.utf8)) as? [String: Any])
+        var eligibility = try XCTUnwrap(root["eligibility"] as? [String: Any])
+        eligibility["revoked"] = ((eligibility["revoked"] as? [String]) ?? []) + [id]
+        root["eligibility"] = eligibility
+        return String(decoding: try JSONSerialization.data(withJSONObject: root), as: UTF8.self)
+    }
+
+    /// An upgrade with an unsigned legacy cache above the bundle keeps the library readable offline:
+    /// the bundled pack, help lesson included, whether the legacy record is valid, missing or corrupt.
+    func testUntrustedLegacyCacheShowsTheBundledPackOffline() throws {
+        let bundle = try XCTUnwrap(CampusPackStore.decode(campusPackJSON))
+        for damage in ["valid", "missing", "corrupt"] {
+            try? FileManager.default.removeItem(at: dir)
+            try legacyCache(Data(campusPackJSON.utf8), release)
+            let record = dir.appendingPathComponent("release.json")
+            if damage == "missing" { try FileManager.default.removeItem(at: record) }
+            if damage == "corrupt" { try Data("{".utf8).write(to: record) }
+            XCTAssertNil(CampusSignedCache.load(in: dir, key: key, appBuild: 500), damage)
+            let shown = CampusPackStore.resolve(in: dir, key: key, appBuild: 500)
+            XCTAssertEqual(shown.contentVersion, bundle.contentVersion, damage)
+            XCTAssertEqual(shown.lessons.map(\.id), bundle.lessons.map(\.id), damage)
+            XCTAssertNotEqual(shown.contentVersion, "unavailable", damage)
+            XCTAssertTrue(visible(shown).contains("ps-mental-health"), "help lesson stays (\(damage))")
+        }
+    }
+
+    /// The fallback keeps every withdrawal this device can trust (the bundle's own) and the unsigned cache
+    /// can't bring a withdrawn lesson back, although the old loader would have shown it from that cache.
+    func testWithdrawalStaysHiddenOverTheBundledFallback() throws {
+        let legacy = Data(campusPackJSON.utf8)
+        try legacyCache(legacy, release)
+        let old = try XCTUnwrap(CampusPackCache.load(from: dir), "the pre-#22 loader trusted this cache")
+        XCTAssertFalse(old.eligibility?.revoked.contains(withdrawn) ?? false)
+        let shown = CampusPackStore.resolve(in: dir, bundled: try bundled(withdrawing: withdrawn), key: key, appBuild: 500)
+        XCTAssertNotEqual(shown.contentVersion, "unavailable")
+        XCTAssertFalse(visible(shown).contains(withdrawn))
+        XCTAssertTrue(visible(shown).contains("ps-mental-health"))
+    }
+
+    /// A signed refresh replaces the fallback: the next launch shows the signed release with its withdrawal,
+    /// the legacy files are gone and neither the legacy release nor an older signed one can come back.
+    func testSignedRefreshReplacesTheBundledFallback() throws {
+        try legacyCache(Data(campusPackJSON.utf8), release)
+        XCTAssertTrue(visible(CampusPackStore.resolve(in: dir, key: key, appBuild: 500)).contains(withdrawn))
+        var root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(campusPackJSON.utf8)) as? [String: Any])
+        var eligibility = try XCTUnwrap(root["eligibility"] as? [String: Any])
+        eligibility["revoked"] = [withdrawn]
+        root["eligibility"] = eligibility
+        let refreshed = try JSONSerialization.data(withJSONObject: root)
+        let envelope = try signed(refreshed, release)
+        let same = try XCTUnwrap(CampusSignedCache.verified(envelope, key: key))
+        XCTAssertFalse(CampusSignedCache.wants(same, in: dir, key: key, appBuild: 500), "not an exact legacy match")
+        try install(refreshed, release + 1)
+        let shown = CampusPackStore.resolve(in: dir, key: key, appBuild: 500)
+        XCTAssertNotEqual(shown.contentVersion, "unavailable")
+        XCTAssertFalse(visible(shown).contains(withdrawn))
+        XCTAssertTrue(visible(shown).contains("ps-mental-health"))
+        for file in ["pack.json", "release.json"] {
+            XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent(file).path))
+        }
+        XCTAssertThrowsError(try install(Data(campusPackJSON.utf8), release))
+        XCTAssertThrowsError(try install(Data(campusPackJSON.utf8), release + 1))
     }
 }
 #endif

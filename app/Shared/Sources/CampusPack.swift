@@ -480,7 +480,8 @@ enum CampusSignedCache {
         let manifest: Manifest
     }
 
-    private static let legacyFiles = ["release.json", "pack.json", "pack.previous.json", "release.previous.json"]
+    private static let legacyFiles = ["release.json", "pack.json", "pack.previous.json", "release.previous.json",
+                                      "pack.incoming.json"]
 
     // Unauthenticated metadata can only raise the recovery floor. It can never
     // authorize a payload, same-release repair, or a change in eligibility.
@@ -577,12 +578,12 @@ enum CampusSignedCache {
     static func load(in dir: URL, key: String = publicKey, appBuild: Int = build) -> CampusPackContent? {
         lock.lock(); defer { lock.unlock() }
         do {
-            guard let h = try head(dir, key: key) else {
-                guard let old = try legacy(dir), old.release > campusPackRelease else { return nil }
-                // A legacy hash is only a floor, not a signature. Wait for an exact
-                // signed refresh instead of exposing a possible rollback offline.
-                return .quarantined
-            }
+            // No signed release was ever accepted on this device, so nothing here is
+            // authenticated: an old unsigned cache (readable or not) is never shown and
+            // never proves a withdrawal. The bundled pack, signed into this build, is used
+            // (owner decision, #22 comment 7794532301), so the library stays readable
+            // offline. The old cache still raises the recovery floor in `eligible`.
+            guard let h = try head(dir, key: key) else { return nil }
             guard h.manifest.release > campusPackRelease else { return nil }
             guard accepts(h.manifest, activeRelease: campusPackRelease, appBuild: appBuild),
                   let pack = read(h, "pack") ?? read(h, "pack.backup") else { throw Invalid.payload }
@@ -772,13 +773,20 @@ public enum CampusPackStore {
         }
     }
 
-    private static let indexed = PerLanguage { () -> Indexed in
+    private static let indexed = PerLanguage { Indexed(resolve()) }
+
+    /// The pack this launch shows: an accepted signed download newer than the bundle, else the bundled
+    /// pack. A damaged signed release shows `.quarantined` (never an older release). A download committed
+    /// while the app runs is read on the next launch: the library lists (`campusTopics`) are fixed per launch.
+    static func resolve(in dir: URL? = CampusPackCache.directory, bundled: String = campusPackJSON,
+                        key: String? = nil, appBuild: Int? = nil) -> CampusPackContent {
         #if canImport(CryptoKit)
-        if let dir = CampusPackCache.directory, let downloaded = CampusSignedCache.load(in: dir) {
-            return Indexed(downloaded)
+        if let dir, let downloaded = CampusSignedCache.load(in: dir, key: key ?? CampusSignedCache.publicKey,
+                                                           appBuild: appBuild ?? CampusSignedCache.build) {
+            return downloaded
         }
         #endif
-        return Indexed(decode(campusPackJSON) ?? .quarantined)
+        return decode(bundled) ?? .quarantined
     }
     private static var lessonsByID: [String: CampusRichLesson] { indexed.value.lessonsByID }
     private static var claimsByID: [String: CampusClaim] { indexed.value.claimsByID }
