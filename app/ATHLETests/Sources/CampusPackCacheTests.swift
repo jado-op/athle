@@ -102,3 +102,157 @@ final class CampusPackCacheTests: XCTestCase {
         }
     }
 }
+
+#if canImport(CryptoKit)
+import CryptoKit
+
+final class CampusSignedCacheTests: XCTestCase {
+    private let signer = Curve25519.Signing.PrivateKey()
+    private var key: String { signer.publicKey.rawRepresentation.base64EncodedString() }
+    private let release = campusPackRelease + 2
+    private let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    private var slot: URL { dir.appendingPathComponent("signed-\(release)") }
+    private let withdrawn = "tr-practice-counts"
+
+    override func tearDownWithError() throws { try? FileManager.default.removeItem(at: dir) }
+
+    private func signed(_ bytes: Data, _ n: Int) throws -> CampusSignedCache.Envelope {
+        let p = try JSONDecoder().decode(CampusPackContent.self, from: bytes)
+        let json: [String: Any] = [
+            "alg": "Ed25519", "bytes": bytes.count, "release": n, "schemaVersion": 1,
+            "sha256": try XCTUnwrap(CampusPackCache.sha256Hex(bytes)), "minimumAppBuild": 1,
+            "requires": p.requires ?? []
+        ]
+        let data = try JSONSerialization.data(withJSONObject: json, options: [.sortedKeys])
+        return .init(manifest: String(decoding: data, as: UTF8.self),
+                     signature: try signer.signature(for: data).base64EncodedString())
+    }
+
+    private func seed() throws -> Data {
+        let original = Data(campusPackJSON.utf8)
+        try install(original, release - 1)
+        var root = try XCTUnwrap(JSONSerialization.jsonObject(with: original) as? [String: Any])
+        var eligibility = try XCTUnwrap(root["eligibility"] as? [String: Any])
+        eligibility["revoked"] = [withdrawn]
+        root["eligibility"] = eligibility
+        let bytes = try JSONSerialization.data(withJSONObject: root)
+        try install(bytes, release)
+        return bytes
+    }
+
+    private func install(_ bytes: Data, _ n: Int) throws {
+        try CampusSignedCache.commit(bytes, envelope: signed(bytes, n), in: dir, key: key, appBuild: 500)
+    }
+
+    private func verifyWithdrawal() throws {
+        let p = try XCTUnwrap(CampusSignedCache.load(in: dir, key: key, appBuild: 500))
+        XCTAssertFalse(CampusCatalog.visibleTopics(allCampusTopics, eligibility: p.eligibility)
+            .flatMap(\.lessons).contains { $0.id == withdrawn })
+        XCTAssertTrue(CampusCatalog.isHelpLesson("ps-mental-health"))
+    }
+
+    func testRepairPreservesIdentityAndRejectsReplayAndSubstitution() throws {
+        let bytes = try seed()
+        let original = Data(campusPackJSON.utf8)
+        XCTAssertThrowsError(try install(bytes, release))
+        try Data("bad".utf8).write(to: slot.appendingPathComponent("pack"))
+        try verifyWithdrawal()
+        XCTAssertThrowsError(try install(original, release - 1))
+        XCTAssertThrowsError(try install(original, release))
+        XCTAssertThrowsError(try CampusSignedCache.commit(original, envelope: signed(bytes, release),
+                                                          in: dir, key: key, appBuild: 500))
+        try FileManager.default.removeItem(at: slot.appendingPathComponent("pack.backup"))
+        try verifyWithdrawal()
+        try install(bytes, release)
+        try verifyWithdrawal()
+        XCTAssertEqual(try Data(contentsOf: slot.appendingPathComponent("pack")), bytes)
+    }
+
+    func testInterruptedPromotionAndLostReceiptsNeverRestoreOlderContent() throws {
+        let bytes = try seed()
+        let fm = FileManager.default
+        try fm.moveItem(at: slot, to: dir.appendingPathComponent(".incoming-test"))
+        try verifyWithdrawal()
+        try install(bytes, release)
+        try Data().write(to: dir.appendingPathComponent("campus-receipt"))
+        try verifyWithdrawal()
+        for file in ["receipt", "receipt.backup"] { try Data().write(to: slot.appendingPathComponent(file)) }
+        try verifyWithdrawal()
+        XCTAssertThrowsError(try install(Data(campusPackJSON.utf8), release - 1))
+    }
+
+    private func assertRecovery(_ floor: Int) throws {
+        let bytes = Data(campusPackJSON.utf8)
+        let next = try signed(bytes, floor + 1)
+        let manifest = try XCTUnwrap(CampusSignedCache.verified(next, key: key))
+        XCTAssertEqual(CampusSignedCache.load(in: dir, key: key, appBuild: 500)?.contentVersion, "unavailable")
+        XCTAssertFalse(CampusSignedCache.wants(manifest, in: dir, key: key, appBuild: 0))
+        XCTAssertTrue(CampusSignedCache.wants(manifest, in: dir, key: key, appBuild: 500))
+        XCTAssertThrowsError(try install(bytes, floor))
+        XCTAssertThrowsError(try CampusSignedCache.commit(Data(), envelope: next, in: dir, key: key, appBuild: 500))
+        XCTAssertThrowsError(try CampusSignedCache.commit(bytes, envelope: next, in: dir, appBuild: 500))
+        XCTAssertEqual(CampusSignedCache.load(in: dir, key: key, appBuild: 500)?.contentVersion, "unavailable")
+        try install(bytes, floor + 1)
+        let restored = try XCTUnwrap(CampusSignedCache.load(in: dir, key: key, appBuild: 500))
+        XCTAssertFalse(restored.lessons.isEmpty)
+        XCTAssertThrowsError(try install(bytes, floor))
+        XCTAssertFalse(CampusSignedCache.wants(manifest, in: dir, key: key, appBuild: 500))
+    }
+
+    func testOrphanLegacyPayloadRecoversAndRetiresLegacyAndStaging() throws {
+        let fm = FileManager.default
+        let orphan = dir.appendingPathComponent(".incoming-abandoned")
+        try fm.createDirectory(at: orphan, withIntermediateDirectories: true)
+        let pack = dir.appendingPathComponent("pack.json")
+        try Data(campusPackJSON.utf8).write(to: pack)
+        try assertRecovery(campusPackRelease)
+        XCTAssertFalse(fm.fileExists(atPath: pack.path))
+        XCTAssertFalse(fm.fileExists(atPath: orphan.path))
+    }
+
+    func testUnreadableLegacyRecordRespectsPreviousRelease() throws {
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let previous = CampusPackCache.Info(release: release, sha256: "old", schemaVersion: 1)
+        try JSONEncoder().encode(previous).write(to: dir.appendingPathComponent("release.previous.json"))
+        try Data().write(to: dir.appendingPathComponent("release.json"))
+        try assertRecovery(release)
+    }
+
+    func testRotatedKeyHonorsUnverifiableAnchorAfterSlotLoss() throws {
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let old = Curve25519.Signing.PrivateKey()
+        let bytes = Data(campusPackJSON.utf8)
+        let text = try signed(bytes, release).manifest
+        let receipt = CampusSignedCache.Envelope(manifest: text,
+            signature: try old.signature(for: Data(text.utf8)).base64EncodedString())
+        try CampusSignedCache.commit(bytes, envelope: receipt, in: dir,
+            key: old.publicKey.rawRepresentation.base64EncodedString(), appBuild: 500)
+        try FileManager.default.removeItem(at: slot)
+        try assertRecovery(release)
+    }
+
+    func testEmptyHigherSlotRequiresStrictlyNewerRelease() throws {
+        _ = try seed()
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("signed-\(release + 1)"),
+                                                withIntermediateDirectories: true)
+        try assertRecovery(release + 1)
+    }
+
+    func testMalformedSlotRecoversOnlyAboveSignedHead() throws {
+        _ = try seed()
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("signed-broken"),
+                                                withIntermediateDirectories: true)
+        try assertRecovery(release)
+    }
+
+    func testRejectsWrongSignerIncompatibleBuildAndUnverifiedLegacyRepair() throws {
+        let bytes = Data(campusPackJSON.utf8)
+        let value = try signed(bytes, release)
+        XCTAssertThrowsError(try CampusSignedCache.commit(bytes, envelope: value, in: dir, appBuild: 500))
+        XCTAssertThrowsError(try CampusSignedCache.commit(bytes, envelope: value, in: dir, key: key, appBuild: 0))
+        try CampusPackCache.install(bytes, info: .init(release: release, sha256: "wrong", schemaVersion: 1), in: dir)
+        XCTAssertThrowsError(try install(bytes, release))
+        try verifyWithdrawal()
+    }
+}
+#endif

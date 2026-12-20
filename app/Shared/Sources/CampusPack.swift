@@ -33,6 +33,9 @@ public struct CampusPackContent: Decodable, Sendable {
     /// Each shipped pathway's title and one-sentence summary (translated). Nil in older packs.
     public let pathwayTexts: [String: CampusPathwayText]?
 
+    static let quarantined = CampusPackContent(contentVersion: "unavailable", schemaVersion: 1, checked: "", reviewNote: "",
+        lessons: [], claims: [], visuals: [], sources: [], eligibility: CampusEligibility(restricted: ["*"]))
+
     public static let empty = CampusPackContent(contentVersion: "0", schemaVersion: 1, checked: "", reviewNote: "",
                                                 lessons: [], claims: [], visuals: [], sources: [])
 
@@ -381,11 +384,234 @@ public struct CampusVisual: Decodable, Sendable, Identifiable, Hashable {
 
 // MARK: The downloaded pack
 
-/// A Campus pack the server published after this build (owner, 2026-12-09; spec §7.10). The updater
-/// (`CampusPackUpdater`, iPhone) checks the manifest's Ed25519 signature, the size and the sha256 before
-/// anything is written; here it is only read back — and used only when its sha256 still matches, its
-/// schema is the one this build reads, and its release is higher than the bundled one. A failed or
-/// half-finished update leaves the bundled pack in use. Takes effect at the next launch.
+#if canImport(CryptoKit)
+/// Commit a verified release as one directory rename. Never fall back across a
+/// withdrawal boundary. The redundant copy is from the SAME signed release.
+enum CampusSignedCache {
+    /// The public half of the server's signing key (`backend/routes/campus.js`, key id campus-2026-12).
+    static let publicKey = "I3Fh9v6f6Kz8RTPq6XMP1IE5CMq7G1oSBs7PbaOKzgg="
+    static let maxBytes = 8_000_000
+
+    struct Envelope: Codable {
+        let manifest: String
+        let signature: String
+    }
+
+    struct Manifest: Decodable, Equatable {
+        let release: Int
+        let schemaVersion: Int
+        let sha256: String
+        let bytes: Int
+        let minimumAppBuild: Int
+        let alg: String
+        /// Pack features a build must understand (Project 3 §17); absent on older servers = none.
+        let requires: [String]?
+    }
+
+    /// Whether a verified manifest may be installed by this build: the right signature scheme and schema, a
+    /// newer release, a build at least the manifest's minimum, and every required feature known to this build
+    /// (checked before download, again on the decoded pack). Explicit features and the build number both hold.
+    static func accepts(_ manifest: Manifest, activeRelease: Int, appBuild: Int,
+                        knownFeatures: Set<String> = CampusPackContent.knownFeatures) -> Bool {
+        manifest.alg == "Ed25519"
+            && manifest.schemaVersion == CampusPackCache.schemaVersion
+            && manifest.release > activeRelease
+            && manifest.minimumAppBuild <= appBuild
+            && Set(manifest.requires ?? []).isSubset(of: knownFeatures)
+            && manifest.bytes > 0 && manifest.bytes <= maxBytes
+    }
+
+    /// The manifest, only when its signature is valid for this exact text.
+    static func verified(_ envelope: Envelope, key: String = publicKey) -> Manifest? {
+        guard let text = envelope.manifest.data(using: .utf8),
+              let signature = Data(base64Encoded: envelope.signature),
+              let raw = Data(base64Encoded: key),
+              let publicKey = try? Curve25519.Signing.PublicKey(rawRepresentation: raw),
+              publicKey.isValidSignature(signature, for: text) else { return nil }
+        return try? JSONDecoder().decode(Manifest.self, from: text)
+    }
+
+    static var build: Int {
+        let value = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
+        return Int(value.split(separator: ".").first ?? "") ?? 0
+    }
+    private static let lock = NSLock()
+    private static let prefix = "signed-"
+    enum Invalid: Error { case policy, payload }
+    private struct Head {
+        let url: URL
+        let manifest: Manifest
+    }
+
+    private static let legacyFiles = ["release.json", "pack.json", "pack.previous.json", "release.previous.json"]
+
+    // Unauthenticated metadata can only raise the recovery floor. It can never
+    // authorize a payload, same-release repair, or a change in eligibility.
+    private struct ReleaseHint: Decodable { let release: Int }
+    private struct ReceiptHint: Decodable { let manifest: String }
+    private static func releaseHint(_ file: URL) -> Int {
+        guard let bytes = try? Data(contentsOf: file) else { return 0 }
+        let decoder = JSONDecoder()
+        if let receipt = try? decoder.decode(ReceiptHint.self, from: bytes) {
+            return (try? decoder.decode(ReleaseHint.self, from: Data(receipt.manifest.utf8)).release) ?? 0
+        }
+        return (try? decoder.decode(ReleaseHint.self, from: bytes).release) ?? 0
+    }
+
+    private static func recoveryFloor(_ dir: URL) throws -> Int {
+        var floor = campusPackRelease
+        for name in ["campus-receipt", "release.json", "release.previous.json"] {
+            floor = max(floor, releaseHint(dir.appendingPathComponent(name)))
+        }
+        let entries = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
+        for url in entries where url.lastPathComponent.hasPrefix(prefix) {
+            floor = max(floor, Int(url.lastPathComponent.dropFirst(prefix.count)) ?? 0)
+            for name in ["receipt", "receipt.backup"] {
+                floor = max(floor, releaseHint(url.appendingPathComponent(name)))
+            }
+        }
+        return floor
+    }
+
+    private static func head(_ dir: URL, key: String) throws -> Head? {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: dir.path) else { return nil }
+        let entries = try fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
+        var latest: (Int, URL)?
+        for url in entries where url.lastPathComponent.hasPrefix(prefix) {
+            guard let n = Int(url.lastPathComponent.dropFirst(prefix.count)), n > 0,
+                  url.lastPathComponent == prefix + String(n) else { throw Invalid.policy }
+            if n > (latest?.0 ?? 0) { latest = (n, url) }
+        }
+        // An independent receipt also survives loss of the entire payload directory.
+        let anchor = dir.appendingPathComponent("campus-receipt")
+        let record = (try? Data(contentsOf: anchor)).flatMap {
+            try? JSONDecoder().decode(Envelope.self, from: $0)
+        }.flatMap { verified($0, key: key) }
+        if record == nil, releaseHint(anchor) > (latest?.0 ?? 0) { throw Invalid.policy }
+        if let record, record.release > (latest?.0 ?? 0) {
+            return Head(url: dir.appendingPathComponent(prefix + String(record.release)), manifest: record)
+        }
+        guard let (release, url) = latest else {
+            if fm.fileExists(atPath: anchor.path) { throw Invalid.policy }
+            return nil
+        }
+        var found: Manifest? = record?.release == release ? record : nil
+        for name in ["receipt", "receipt.backup"] {
+            guard let bytes = try? Data(contentsOf: url.appendingPathComponent(name)),
+                  let envelope = try? JSONDecoder().decode(Envelope.self, from: bytes),
+                  let m = verified(envelope, key: key), m.release == release else { continue }
+            if let found, found != m { throw Invalid.policy }
+            found = m
+        }
+        guard let found else { throw Invalid.policy }
+        return Head(url: url, manifest: found)
+    }
+
+    private static func validated(_ bytes: Data, _ m: Manifest) -> CampusPackContent? {
+        guard bytes.count == m.bytes, CampusPackCache.sha256Hex(bytes) == m.sha256,
+              let json = String(data: bytes, encoding: .utf8),
+              let p = CampusPackStore.decode(json), !p.lessons.isEmpty, p.eligibility != nil,
+              p.schemaVersion == m.schemaVersion, p.isSupported,
+              Set(p.requires ?? []) == Set(m.requires ?? []) else { return nil }
+        return p
+    }
+
+    private static func read(_ h: Head, _ name: String) -> CampusPackContent? {
+        guard let bytes = try? Data(contentsOf: h.url.appendingPathComponent(name)) else { return nil }
+        return validated(bytes, h.manifest)
+    }
+
+    // A missing legacy receipt with remaining bytes is ambiguous. Never guess an older floor.
+    private static func legacy(_ dir: URL) throws -> CampusPackCache.Info? {
+        if let info = CampusPackCache.info(in: dir) {
+            guard info.release >= releaseHint(dir.appendingPathComponent("release.previous.json")) else {
+                throw Invalid.policy
+            }
+            return info
+        }
+        for file in legacyFiles
+        where FileManager.default.fileExists(atPath: dir.appendingPathComponent(file).path) {
+            throw Invalid.policy
+        }
+        return nil
+    }
+
+    static func load(in dir: URL, key: String = publicKey, appBuild: Int = build) -> CampusPackContent? {
+        lock.lock(); defer { lock.unlock() }
+        do {
+            guard let h = try head(dir, key: key) else {
+                guard let old = try legacy(dir), old.release > campusPackRelease else { return nil }
+                // A legacy hash is only a floor, not a signature. Wait for an exact
+                // signed refresh instead of exposing a possible rollback offline.
+                return .quarantined
+            }
+            guard h.manifest.release > campusPackRelease else { return nil }
+            guard accepts(h.manifest, activeRelease: campusPackRelease, appBuild: appBuild),
+                  let pack = read(h, "pack") ?? read(h, "pack.backup") else { throw Invalid.payload }
+            return pack
+        } catch { return .quarantined }
+    }
+
+    static func wants(_ m: Manifest, in dir: URL, key: String = publicKey, appBuild: Int = build) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return (try? eligible(m, in: dir, key: key, appBuild: appBuild)) == true
+    }
+
+    private static func eligible(_ m: Manifest, in dir: URL, key: String, appBuild: Int) throws -> Bool {
+        guard accepts(m, activeRelease: campusPackRelease, appBuild: appBuild) else { return false }
+        do {
+            if let h = try head(dir, key: key) {
+                if m.release != h.manifest.release { return m.release > h.manifest.release }
+                return m == h.manifest && (read(h, "pack") == nil || read(h, "pack.backup") == nil)
+            }
+            guard let old = try legacy(dir) else { return true }
+            // Re-establish a signed identity for an old cache, never trust its metadata as authentication.
+            return m.release > old.release || (m.release == old.release && m.sha256 == old.sha256 && m.schemaVersion == old.schemaVersion)
+        } catch Invalid.policy {
+            // The caller verifies the envelope and payload again under this lock.
+            return m.release > (try recoveryFloor(dir))
+        }
+    }
+
+    static func commit(_ bytes: Data, envelope: Envelope, in dir: URL,
+                       key: String = publicKey, appBuild: Int = build) throws {
+        lock.lock(); defer { lock.unlock() }
+        guard let m = verified(envelope, key: key),
+              try eligible(m, in: dir, key: key, appBuild: appBuild),
+              validated(bytes, m) != nil else { throw Invalid.payload }
+        let fm = FileManager.default
+        // This process serializes writers. Never promote an interrupted stage.
+        for url in (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        where url.lastPathComponent.hasPrefix(".incoming-") {
+            try? fm.removeItem(at: url)
+        }
+        let destination = dir.appendingPathComponent(prefix + String(m.release))
+        let repair = fm.fileExists(atPath: destination.path)
+        let stage = repair ? destination : dir.appendingPathComponent(".incoming-" + UUID().uuidString)
+        try fm.createDirectory(at: stage, withIntermediateDirectories: true)
+        defer { if !repair { try? fm.removeItem(at: stage) } }
+        let receipt = try JSONEncoder().encode(envelope)
+        for suffix in ["", ".backup"] {
+            try receipt.write(to: stage.appendingPathComponent("receipt" + suffix), options: .atomic)
+            try bytes.write(to: stage.appendingPathComponent("pack" + suffix), options: .atomic)
+        }
+        // The atomic receipt is the withdrawal boundary. A crash before the rename
+        // leaves the new identity repairable and suppresses older lessons.
+        try receipt.write(to: dir.appendingPathComponent("campus-receipt"), options: .atomic)
+        if !repair { try fm.moveItem(at: stage, to: destination) }
+        // Only retire older generations after the complete new snapshot is visible.
+        for url in (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? [] {
+            let name = url.lastPathComponent
+            if legacyFiles.contains(name) || (name.hasPrefix(prefix) && name != destination.lastPathComponent) {
+                try? fm.removeItem(at: url)
+            }
+        }
+    }
+}
+#endif
+
+/// Legacy cache format. New iPhone downloads use CampusSignedCache.
 public enum CampusPackCache {
     public static let schemaVersion = 1
     public struct Info: Codable, Equatable, Sendable {
@@ -486,14 +712,22 @@ public enum CampusPackStore {
         let sourcesByID: [String: CampusSource]
         init(_ pack: CampusPackContent) {
             self.pack = pack
-            lessonsByID = Dictionary(pack.lessons.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let hidden = Set((pack.eligibility?.revoked ?? []) + (pack.eligibility?.restricted ?? []))
+            lessonsByID = Dictionary(pack.lessons.filter { !hidden.contains($0.id) }.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             claimsByID = Dictionary(pack.claims.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             visualsByID = Dictionary(pack.visuals.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             sourcesByID = Dictionary(pack.sources.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         }
     }
 
-    private static let indexed = PerLanguage { Indexed(CampusPackCache.load() ?? decode(campusPackJSON) ?? .empty) }
+    private static let indexed = PerLanguage { () -> Indexed in
+        #if canImport(CryptoKit)
+        if let dir = CampusPackCache.directory, let downloaded = CampusSignedCache.load(in: dir) {
+            return Indexed(downloaded)
+        }
+        #endif
+        return Indexed(decode(campusPackJSON) ?? .quarantined)
+    }
     private static var lessonsByID: [String: CampusRichLesson] { indexed.value.lessonsByID }
     private static var claimsByID: [String: CampusClaim] { indexed.value.claimsByID }
     private static var visualsByID: [String: CampusVisual] { indexed.value.visualsByID }
