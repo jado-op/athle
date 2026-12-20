@@ -14,6 +14,7 @@
 // l10n/<lang>.json is { "English key": "translation" }. A missing key falls back to English in the app.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DIR = path.join(ROOT, 'l10n');
@@ -199,14 +200,20 @@ const CONTENT_SWIFT = ['CampusPackContent', 'AcademyContent', 'SportGuides', 'Al
 const PACK_DIR = 'content/dist';
 const PACK_SKIP = new Set(['manifest.json', 'animations.json', 'tell-lexicon.json']);
 
-function contentSources() {
+export function contentSources(root = ROOT) {
   const out = [];
   for (const name of CONTENT_SWIFT) {
-    const src = fs.readFileSync(path.join(ROOT, 'app/Shared/Sources/Generated', `${name}.swift`), 'utf8');
-    const m = src.match(/#"""\n([\s\S]*?)\n"""#/);
-    if (m) out.push([name, JSON.parse(m[1])]);
+    const src = fs.readFileSync(path.join(root, 'app/Shared/Sources/Generated', `${name}.swift`), 'utf8');
+    const m = name === 'CampusPackContent'
+      ? src.match(/\bcampusPackJSON\s*=\s*#"""\r?\n([\s\S]*?)\r?\n"""#/)
+      : src.match(/#"""\n([\s\S]*?)\n"""#/);
+    const payload = m && JSON.parse(m[1]);
+    if (name === 'CampusPackContent' && !payload?.lessons?.length) {
+      throw new Error('Campus lesson payload missing. Refusing to overwrite translations.');
+    }
+    if (payload) out.push([name, payload]);
   }
-  const dir = path.join(ROOT, PACK_DIR);
+  const dir = path.join(root, PACK_DIR);
   for (const f of fs.readdirSync(dir).sort()) {
     if (!f.endsWith('.json') || PACK_SKIP.has(f)) continue;
     try { out.push([f, JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))]); } catch { /* not a pack */ }
@@ -389,7 +396,9 @@ function todo(lang, n = 300) {
   console.log(JSON.stringify(open, null, 1));
 }
 
-const [cmd, ...args] = process.argv.slice(2);
-const commands = { extract, status, build, wrap, todo: () => todo(...args), batches: () => batches(...args), merge: () => merge(...args) };
-if (commands[cmd]) commands[cmd]();
-else console.log('usage: node tools/l10n.mjs extract|status|build|todo <lang> [n]');
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [cmd, ...args] = process.argv.slice(2);
+  const commands = { extract, status, build, wrap, todo: () => todo(...args), batches: () => batches(...args), merge: () => merge(...args) };
+  if (commands[cmd]) commands[cmd]();
+  else console.log('usage: node tools/l10n.mjs extract|status|build|todo <lang> [n]');
+}

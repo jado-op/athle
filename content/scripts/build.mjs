@@ -38,6 +38,7 @@ import { GUIDES, SOURCES, validateGuides } from '../src/guides/index.js';
 import { BRIEFINGS } from '../src/academy/briefings/index.js';
 import { INTAKE } from '../src/academy/intake.js';
 import { academyPayload, publishedBriefings, validateBriefings, validateHolds, validateIntake } from '../src/academy/validate.js';
+import { learningEvidence } from '../src/campus/learning-evidence.js';
 import { RELEASE_FILE, campusManifest, campusPayload, existingLessonIDs, validateCampus } from '../src/campus/index.js';
 import {
   generatedHeader, swiftArray, swiftDict, swiftDoubleLiteral,
@@ -760,7 +761,11 @@ function genCampusSwift() {
   const appLessonIDs = existingLessonIDs(path.join(REPO_ROOT, 'app/Shared/Sources'));
   const problems = validateCampus({ knownLessonIDs: appLessonIDs });
   if (problems.length) throw new Error(`campus content is invalid:\n  ${problems.join('\n  ')}`);
-  const json = JSON.stringify(campusPayload({ appLessonIDs }));
+  const payload = campusPayload({ appLessonIDs });
+  const json = JSON.stringify(payload);
+  // Bundle-only companion. Do not advance the signed release or serve new metadata to old clients.
+  const evidence = JSON.stringify(learningEvidence(payload));
+  if (evidence.includes('"#')) throw new Error('Invalid learning evidence string');
   if (json.includes('"#')) throw new Error('campus content contains "#, which would end the raw Swift string');
   const manifest = campusManifest(json);
   console.log(`campus: ${manifest.lessons} lessons (${manifest.held} held for review), ${manifest.claims} claims, ${manifest.visuals} visuals, sha256 ${manifest.sha256.slice(0, 12)}`);
@@ -772,6 +777,9 @@ public let campusPackSHA256 = "${manifest.sha256}"
 public let campusPackRelease = ${manifest.release}
 public let campusPackJSON = #"""
 ${json}
+"""#
+public let campusLearningEvidenceJSON = #"""
+${evidence}
 """#
 `;
   return { swift, json, manifest };

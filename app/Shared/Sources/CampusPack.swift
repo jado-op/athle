@@ -11,6 +11,43 @@ import CryptoKit
 /// made-up example, a product rule, or evidence that cites claims (each claim cites
 /// checked sources). Nothing in the pack is the athlete's data.
 public struct CampusPackContent: Decodable, Sendable {
+    public private(set) var learningEvidence: CampusLearningEvidence?
+
+    private enum CodingKeys: String, CodingKey {
+        case contentVersion, schemaVersion, checked, reviewNote, lessons, claims, visuals, sources
+        case eligibility, requires, graph, edgeReasons, pathwayTexts, learningEvidence
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(contentVersion: try c.decode(String.self, forKey: .contentVersion),
+                  schemaVersion: try c.decode(Int.self, forKey: .schemaVersion),
+                  checked: try c.decode(String.self, forKey: .checked),
+                  reviewNote: try c.decode(String.self, forKey: .reviewNote),
+                  lessons: try c.decode([CampusRichLesson].self, forKey: .lessons),
+                  claims: try c.decode([CampusClaim].self, forKey: .claims),
+                  visuals: try c.decode([CampusVisual].self, forKey: .visuals),
+                  sources: try c.decode([CampusSource].self, forKey: .sources),
+                  eligibility: try c.decodeIfPresent(CampusEligibility.self, forKey: .eligibility),
+                  requires: try c.decodeIfPresent([String].self, forKey: .requires),
+                  graph: try c.decodeIfPresent(CampusGraph.self, forKey: .graph),
+                  edgeReasons: try c.decodeIfPresent([String: String].self, forKey: .edgeReasons),
+                  pathwayTexts: try c.decodeIfPresent([String: CampusPathwayText].self, forKey: .pathwayTexts))
+        if c.contains(.learningEvidence) {
+            let registry = try c.decode(CampusLearningEvidence.self, forKey: .learningEvidence)
+            try registry.validate(against: self)
+            learningEvidence = registry
+        } else if requires?.contains("learning-evidence-v1") == true {
+            throw CampusLearningEvidence.Invalid.contract
+        }
+    }
+
+    fileprivate mutating func attachBundledEvidence(_ json: String) throws {
+        let registry = try JSONDecoder().decode(CampusLearningEvidence.self, from: Data(json.utf8))
+        try registry.validate(against: self)
+        learningEvidence = registry
+    }
+
     public let contentVersion: String
     public let schemaVersion: Int
     public let checked: String
@@ -700,8 +737,23 @@ public enum CampusPackStore {
     public static var shared: CampusPackContent { indexed.value.pack }
 
     public static func decode(_ json: String) -> CampusPackContent? {
+        decode(json, companion: campusLearningEvidenceJSON)
+    }
+
+    static func decode(_ json: String, companion: String) -> CampusPackContent? {
         guard json.data(using: .utf8) != nil else { return nil }
-        return try? JSONDecoder().decode(CampusPackContent.self, from: ContentL10n.localize(json))
+        do {
+            var pack = try JSONDecoder().decode(CampusPackContent.self, from: ContentL10n.localize(json))
+            // Only the exact generated payload can inherit the companion registry.
+            if json.utf8.elementsEqual(campusPackJSON.utf8) {
+                // Optional companion failure must not hide safety blocks. Inline
+                // registries still go through strict decoding above.
+                try? pack.attachBundledEvidence(companion)
+            } else if pack.learningEvidence != nil && pack.requires?.contains("learning-evidence-v1") != true {
+                return nil
+            }
+            return pack
+        } catch { return nil }
     }
 
     private struct Indexed {
@@ -760,12 +812,9 @@ public enum CampusPackStore {
         for block in lesson.blocks {
             guard case .scenario(let nodes, _) = block else { continue }
             for node in nodes {
-                guard let best = node.choices.first(where: { $0.semantics == .appropriate }) else { continue }
-                let options = node.choices.filter { $0 == best || $0.semantics.scoresAsWrong }
-                guard options.count >= 2, let answer = options.firstIndex(of: best) else { continue }
-                out.append(CampusReviewItem(
-                    id: "\(id)#\(node.id)", lessonID: id, revision: lesson.revision, responseType: .singleChoice,
-                    question: .choice(prompt: node.prompt, options: options.map(\.text), answer: answer, explain: best.why)))
+                guard let question = node.reviewQuestion else { continue }
+                out.append(CampusReviewItem(id: "\(id)#\(node.id)", lessonID: id,
+                                            revision: lesson.revision, responseType: .singleChoice, question: question))
             }
         }
         return out
@@ -829,5 +878,115 @@ public enum CampusRevisionSeen {
     public static func isUpdated(_ id: String, learned: Bool, defaults: UserDefaults = .standard) -> Bool {
         guard learned, let lesson = CampusPackStore.lesson(id), lesson.merged else { return false }
         return lesson.revision > seen(id, defaults: defaults)
+    }
+}
+
+/// Curriculum metadata only. No learner state, outcome history or inferred understanding.
+public struct CampusLearningEvidence: Codable, Equatable, Sendable {
+    public struct Objective: Codable, Equatable, Sendable {
+        public let id, concept: String
+        public let revision: Int
+    }
+    public struct Mapping: Codable, Equatable, Sendable {
+        public enum Role: String, Codable, Sendable { case primary, secondary }
+        public enum Method: String, Codable, Sendable {
+            case recognition, application, explanation, recall
+            case selfAssessed = "self_assessed"
+        }
+        public let objective: String
+        public let role: Role
+        public let method: Method
+    }
+    public struct Item: Codable, Equatable, Sendable {
+        public enum Response: String, Codable, Sendable {
+            case singleChoice = "single_choice"
+            case thinkReveal = "think_reveal"
+        }
+        public enum Scoring: String, Codable, Sendable {
+            case oneBest = "one_best"
+            case selfCheck = "self_check"
+            case unscored
+        }
+        public let id, lesson: String
+        public let lessonRevision, itemRevision, mappingRevision, scoringRevision: Int
+        public let response: Response
+        public let scoring: Scoring
+        public let mappings: [Mapping]
+
+        /// A choice in scored review can address at most one objective. Reader
+        /// exploration, missing answers, uncertainty and reveals are never scored.
+        public enum Interaction: Sendable {
+            case encountered, read, explored, uncertain, revealed
+            case reviewChoice(correct: Bool)
+        }
+        public func directObjective(for interaction: Interaction) -> String? {
+            guard case .reviewChoice = interaction, scoring == .oneBest else { return nil }
+            return mappings.first { $0.role == .primary }?.objective
+        }
+    }
+
+    public let version: Int
+    public let objectives: [Objective]
+    public let items: [Item]
+
+    enum Invalid: Error { case contract }
+    func validate(against pack: CampusPackContent) throws {
+        guard version == 1, pack.schemaVersion == 1, let graph = pack.graph,
+              let policy = pack.eligibility else { throw Invalid.contract }
+        let hidden = Set(policy.restricted + policy.revoked)
+        var concepts = [String: String]()
+        for o in objectives {
+            guard o.revision > 0, !o.concept.isEmpty, o.id.hasPrefix("obj." + o.concept + "."),
+                  !policy.heldConcepts.contains(o.concept),
+                  graph.concepts[o.concept]?.lessons.contains(where: { !hidden.contains($0) }) == true,
+                  concepts.updateValue(o.concept, forKey: o.id) == nil else { throw Invalid.contract }
+        }
+        var expected = [String: (String, Int, Item.Scoring)]()
+        var lessons = Set<String>()
+        for l in pack.lessons {
+            guard !hidden.contains(l.id), lessons.insert(l.id).inserted, l.revision > 0,
+                  !l.id.isEmpty, !l.id.contains("#") else { throw Invalid.contract }
+            for block in l.blocks {
+                switch block {
+                case .scenario(let nodes, _):
+                    for n in nodes {
+                        guard !n.id.isEmpty, n.id != "retrieval", !n.id.contains("#"),
+                              n.choices.allSatisfy({ $0.kind == $0.semantics.rawValue }),
+                              expected.updateValue((l.id, l.revision, n.reviewQuestion == nil ? .unscored : .oneBest),
+                                                   forKey: l.id + "#" + n.id) == nil else { throw Invalid.contract }
+                    }
+                case .retrieval:
+                    guard expected.updateValue((l.id, l.revision, .selfCheck),
+                                               forKey: l.id + "#retrieval") == nil else { throw Invalid.contract }
+                default: break
+                }
+            }
+        }
+        for item in items {
+            guard let (lesson, revision, scoring) = expected.removeValue(forKey: item.id),
+                  lesson == item.lesson, revision == item.lessonRevision, scoring == item.scoring,
+                  item.response == (scoring == .selfCheck ? .thinkReveal : .singleChoice),
+                  item.itemRevision > 0, item.mappingRevision > 0, item.scoringRevision > 0,
+                  item.mappings.filter({ $0.role == .primary }).count == (item.mappings.isEmpty ? 0 : 1)
+            else { throw Invalid.contract }
+            var linked = Set<String>()
+            for link in item.mappings {
+                let choice = link.method == .recognition || link.method == .application
+                guard choice == (item.response == .singleChoice), linked.insert(link.objective).inserted,
+                      let key = concepts[link.objective], graph.concepts[key]?.lessons.contains(lesson) == true
+                else { throw Invalid.contract }
+            }
+        }
+        guard expected.isEmpty else { throw Invalid.contract }
+    }
+}
+
+private extension CampusScenarioNode {
+    var reviewQuestion: CampusQuestion? {
+        guard let best = choices.firstIndex(where: { $0.semantics == .appropriate }) else { return nil }
+        let indices = choices.indices.filter { $0 == best || choices[$0].semantics.scoresAsWrong }
+        guard indices.count >= 2, let answer = indices.firstIndex(of: best) else { return nil }
+        return .choice(prompt: prompt, options: indices.map { choices[$0].text },
+                       answer: answer, explain: choices[best].why)
     }
 }
