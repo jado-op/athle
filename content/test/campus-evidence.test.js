@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { campusPayload, campusRelease } from '../src/campus/index.js';
 import { OBJECTIVES } from '../src/campus/objectives-all.js';
 import { assessmentItems } from '../src/campus/assessment-items.js';
-import { learningEvidence, retired } from '../src/campus/learning-evidence.js';
+import { learningEvidence, retired, withdrawnIdentities } from '../src/campus/learning-evidence.js';
 
 const pack = campusPayload();
 const registry = learningEvidence(pack);
@@ -82,7 +82,7 @@ test('compare each retained revision to its accepted wording, links and scoring 
   const before = JSON.parse(fs.readFileSync(new URL('./campus-v1-revisions.json', import.meta.url)));
   const audit = {};
   learningEvidence(pack, { audit });
-  matchRevisions(before, audit, retired);
+  matchRevisions(before, audit, retired, withdrawnIdentities(pack));
   for (const dimension of ['itemRevision', 'mappingRevision', 'scoringRevision']) {
     const versions = new Map([[multi, { [dimension]: 2 }]]);
     const changed = learningEvidence(pack, { versions }).items.find(i => i.id === multi);
@@ -121,13 +121,13 @@ test('feedback, response format and branching affect item semantics', () => {
   assert.throws(() => learningEvidence(edited));
 });
 
-function matchRevisions(before, current, retiredIDs) {
+function matchRevisions(before, current, retiredIDs, withdrawnIDs = new Set()) {
   for (const [id, values] of Object.entries(current)) {
     assert.ok(!retiredIDs.has(id), 'retired ID reused: ' + id);
     assert.deepEqual(values, before[id], 'review the revision and fingerprint together: ' + id);
   }
   for (const id of Object.keys(before)) {
-    assert.ok(Object.hasOwn(current, id) || retiredIDs.has(id), 'reserve missing ID: ' + id);
+    assert.ok(Object.hasOwn(current, id) || retiredIDs.has(id) || withdrawnIDs.has(id), 'reserve missing ID: ' + id);
   }
   for (const id of retiredIDs) if (!id.startsWith("obj.")) assert.ok(Object.hasOwn(before, id), 'retain ledger history: ' + id);
 }
@@ -175,7 +175,8 @@ test('audit objective wording and legacy verdicts without changing wire data', (
   const companionAudit = {};
   learningEvidence(pack, { companionAudit });
   for (const [id, row] of Object.entries(companionAudit)) assert.deepEqual(row, accepted[id], id);
-  for (const id of Object.keys(accepted)) assert.ok(Object.hasOwn(companionAudit, id) || retired.has(id), id);
+  const away = withdrawnIdentities(pack);
+  for (const id of Object.keys(accepted)) assert.ok(Object.hasOwn(companionAudit, id) || retired.has(id) || away.has(id), id);
   const objectives = structuredClone(OBJECTIVES);
   const o = objectives.find(x => companionAudit[x.id]);
   o.statement += ' changed';
@@ -209,4 +210,37 @@ test('independent wording, mapping and scoring fingerprints', () => {
   [row(edited), row(pack, objectives), rescored].forEach((after, dimension) => {
     assert.deepEqual(after.map((r, i) => r[1] !== before[i][1]), [0, 1, 2].map(i => i === dimension));
   });
+});
+
+test('a temporary withdrawal keeps its ledger rows reserved and checked on return (N1)', () => {
+  const before = JSON.parse(fs.readFileSync(new URL('./campus-v1-revisions.json', import.meta.url)));
+  const accepted = JSON.parse(fs.readFileSync(new URL('./campus-objective-verdict.json', import.meta.url)));
+  const p = structuredClone(pack);
+  const lesson = p.lessons.find(l => l.id === 'iq-decide-first') ?? p.lessons[0];
+  p.lessons = p.lessons.filter(l => l !== lesson);
+  p.eligibility.revoked.push(lesson.id);
+  for (const [key, concept] of Object.entries(p.graph.concepts)) {
+    concept.lessons = concept.lessons.filter(id => id !== lesson.id);
+    if (!concept.lessons.length) delete p.graph.concepts[key];
+  }
+  const away = withdrawnIdentities(p);
+  const audit = {}, companionAudit = {};
+  learningEvidence(p, { audit, companionAudit });
+  const base = {};
+  learningEvidence(pack, { audit: base });
+  const gone = Object.keys(base).filter(id => !Object.hasOwn(audit, id));
+  assert.ok(gone.length > 0 && gone.every(id => id.startsWith(lesson.id + '#')));
+  // Without the withdrawn set the ledger would have to be deleted or retired for good.
+  assert.throws(() => matchRevisions(before, audit, retired));
+  matchRevisions(before, audit, retired, away);
+  for (const id of Object.keys(accepted)) {
+    assert.ok(Object.hasOwn(companionAudit, id) || retired.has(id) || away.has(id), id);
+  }
+  // Reinstated with changed wording and no reviewed ledger row: still refused.
+  const back = {};
+  learningEvidence(pack, { audit: back });
+  back[gone[0]] = [[1, 'changed'], ...back[gone[0]].slice(1)];
+  assert.throws(() => matchRevisions(before, back, retired, withdrawnIdentities(pack)));
+  // The withdrawn set never covers delivered items.
+  assert.ok(!registry.items.some(i => withdrawnIdentities(pack).has(i.id)));
 });

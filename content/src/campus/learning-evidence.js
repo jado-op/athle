@@ -15,6 +15,20 @@ const primary = new Map([
 const revisions = new Map(); // id -> { itemRevision, mappingRevision, scoringRevision }
 // Append keys here when retiring an item. Keep the original fingerprint in the ledger.
 export const retired = new Set();
+// N1 (#12 review 7794813584): a temporary withdrawal (revoked or restricted lesson, held item or concept)
+// keeps its ledger rows. They stay reserved, are skipped by the exact comparison while withdrawn and must
+// match their accepted row again when the lesson returns. Only `retired` gives an identity up for good.
+export function withdrawnIdentities(pack, { objectives = OBJECTIVES } = {}) {
+  const { restricted, revoked, heldConcepts } = pack.eligibility;
+  const hidden = new Set([...restricted, ...revoked]);
+  const graph = pack.graph.concepts;
+  const out = new Set();
+  for (const i of assessmentItems()) if (i.held || hidden.has(i.lesson)) out.add(i.id);
+  for (const o of objectives) {
+    if (!Object.hasOwn(graph, o.concept) || heldConcepts.includes(o.concept) || isConceptHeld(o.concept)) out.add(o.id);
+  }
+  return out;
+}
 const valid = (value, id) => { if (!value) throw new Error('Invalid Campus learning evidence: ' + id); };
 const positive = n => Number.isSafeInteger(n) && n > 0;
 const fingerprint = value => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
