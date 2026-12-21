@@ -1,0 +1,40 @@
+name: marketing-assets
+
+# ATHLE-Films: runs marketing/capture.sh on a Mac runner — native 1320 × 2868 screenshots and
+# recordings of the real app (origin/master, unchanged) with the Alex demo athlete. Uploads the
+# ATHLE-Marketing-Assets artifact only: no App Store Connect upload, no TestFlight, no deploy.
+# Only runs for marketing changes on a claude/* work branch.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['marketing/**', '.github/workflows/marketing-assets.yml']
+
+jobs:
+  capture:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Newest Xcode
+        run: |
+          newest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          if [ -n "$newest" ]; then sudo xcode-select -s "$newest/Contents/Developer"; fi
+          xcodebuild -version
+          xcrun simctl list devices available | grep -E "Pro Max" || true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Tools
+        run: brew install xcodegen ffmpeg
+      - name: Capture
+        env:
+          OUT: ${{ github.workspace }}/ATHLE-Marketing-Assets
+        run: marketing/capture.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ATHLE-Marketing-Assets
+          path: ATHLE-Marketing-Assets/
+          compression-level: 0
