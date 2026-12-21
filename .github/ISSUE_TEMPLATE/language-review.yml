@@ -1,0 +1,28 @@
+name: Language review
+description: Help us understand a confusing translation or label.
+title: "[Language] "
+body:
+  - type: markdown
+    attributes:
+      value: Use fictional examples only. Leave out personal, health and account data.
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options: [English, Deutsch, Español, Français, Português do Brasil, Italiano, 日本語]
+    validations:
+      required: true
+  - type: textarea
+    id: wording
+    attributes:
+      label: English key, current wording, suggestion and reason
+      description: Paste your local review note here. Keep placeholders intact.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Screen, device or catalog-only review
+      description: Mention any AI assistance and what you verified yourself.
+    validations:
+      required: true

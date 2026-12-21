@@ -1,8 +1,21 @@
 # ATHLE
 
-A training companion for athletes 13 and up (no upper age limit). Picks up the athlete's sport,
-generates season-aware daily and weekly training, runs a morning readiness check-in,
-and coaches toward a specific named skill.
+**Training plans, daily check-ins and sports education for athletes aged 13 and up.**
+
+ATHLE builds a weekly plan around an athlete’s sport and season. A morning check-in helps adapt the day’s workout. Athletes can log sessions on iPhone or Apple Watch and explore short lessons in Campus.
+
+**iOS · watchOS · English · Deutsch · Español · Français · Português (Brasil) · Italiano · 日本語**
+
+## Help improve ATHLE
+
+Can you spot a confusing label or a control that is hard to use with VoiceOver?
+You can [review the wording](docs/community/LANGUAGE.md) without a Mac or [report a usability problem](CONTRIBUTING.md) with a fictional example.
+
+[Contribution guide](CONTRIBUTING.md) · [Community credits](docs/community/CREDITS.md) · [Engineering overview](docs/ARCHITECTURE.md)
+
+Public feedback is welcome. External patches are on hold under the [current engineering workflow](docs/ENGINEERING-WORKFLOW.md). This guide grants no new license to the app, content or brand.
+
+## Project notes
 
 Built to the specification in `docs/BUILD-PLAN.md` (§ references throughout the code
 point at that document).

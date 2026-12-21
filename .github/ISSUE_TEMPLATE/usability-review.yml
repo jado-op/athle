@@ -1,0 +1,27 @@
+name: Usability or documentation
+description: Report a navigation, accessibility or setup problem.
+title: "[Usability] "
+body:
+  - type: markdown
+    attributes:
+      value: Omit personal data, credentials and private logs. Do not report security issues here.
+  - type: input
+    id: location
+    attributes:
+      label: Screen or document and version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Environment and steps with fictional data
+      description: Include language, accessibility settings or tooling as appropriate.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed results
+      description: Explain the impact, any AI assistance and what you tested.
+    validations:
+      required: true

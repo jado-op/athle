@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>ATHLE · Language review</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 5%;max-width:980px;background:#101419;color:#f6f7fa;font:17px/1.5 system-ui}
+header{color:#c6fa71;font-weight:800;letter-spacing:.13em}h1{font-size:clamp(28px,6vw,48px);line-height:1.04;margin:22px 0}
+p,small{color:#c2cbd5}section{padding:20px;border-radius:16px;background:#1a2129;margin:18px 0}
+input,textarea,select,button{display:block;width:100%;margin:7px 0 16px;padding:12px;border:1px solid #718092;border-radius:8px;background:#101419;color:inherit;font:inherit}
+button{background:#c6fa71;color:#101419;cursor:pointer;font-weight:700}button:disabled{opacity:.5;cursor:default}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:4px 0 16px}output{color:#c6fa71}
+:focus-visible{outline:3px solid #83cbff}textarea{resize:vertical}
+</style>
+<header>ATHLE / COMMUNITY</header>
+<h1>Review a translation</h1>
+<p>Choose one official UI file. Everything stays in this tab. Reloading clears your work. Copy your report before switching entries.</p>
+<section><label>ATHLE language file (for example de.json)<input id="file" type="file" accept=".json"></label>
+<output id="count" aria-live="polite">Waiting for a file</output>
+<label>Search English or translated text<input id="search" type="search" disabled></label>
+<label>Matching English keys<select id="list" disabled></select></label></section>
+<section id="editor" hidden>
+<small>English</small><pre id="source"></pre><small>Current translation</small><pre id="current"></pre>
+<label>Suggested wording<textarea id="suggest" rows="3"></textarea></label>
+<label>Screen and reason for the change<textarea id="why" rows="2" placeholder="Use only fictional examples."></textarea></label>
+<output id="result" aria-live="polite"></output>
+<button id="make" disabled>Prepare a review note</button>
+<label>Copy this draft manually after reviewing it<textarea readonly id="note" rows="8"></textarea></label>
+</section>
+<script>
+const el=id=>document.getElementById(id);
+let rows=[], matches=[], version=0;
+function tokens(s){
+ let n=0;
+ return Array.from(s.matchAll(/%%|%(?:(\d+)\$)?@/g),m=>m[0]==='%%'?'percent':String(m[1]||++n)).sort().join(',');
+}
+function check(){
+ const t=el('suggest').value, key=el('source').textContent;
+ const reason=!t.trim()||t===el('current').textContent?'Enter a revised translation.':
+ /%\d+\$@/.test(t)&&t.replaceAll('%%','').includes('%@')?'Avoid mixing numbered and plain placeholders.':
+ tokens(t)!==tokens(key)?'Check %@, numbered placeholders and %% against the English key.':
+ !el('why').value.trim()?'Explain the change.':'Basic placeholder check passed. Verify the meaning in context.';
+ el('result').textContent=reason;el('make').disabled=!reason.startsWith('Basic');el('note').value='';
+}
+function choose(){
+ const row=matches[el('list').selectedIndex];
+ el('editor').hidden=!row;if(!row)return;
+ el('source').textContent=row[0];el('current').textContent=row[1];el('suggest').value=row[1];el('why').value='';check();
+}
+function filter(){
+ const q=el('search').value.toLowerCase().trim();
+ const found=rows.filter(pair=>pair.some(s=>s.toLowerCase().includes(q)));
+ matches=found.slice(0,100);
+ el('count').textContent=found.length+' matches · '+matches.length+' shown · '+rows.length+' entries';
+ el('list').replaceChildren(...matches.map(([k],i)=>new Option(k.slice(0,130),String(i))));
+ el('list').disabled=!matches.length;choose();
+}
+el('file').onchange=async()=>{
+ const v=++version, f=el('file').files[0];rows=[];el('search').value='';el('search').disabled=true;filter();
+ if(!f)return;
+ try{
+  if(!/^(de|es|fr|pt-BR|it|ja)\.json$/.test(f.name)||f.size>12000000)throw Error();
+  const data=JSON.parse(await f.text());if(v!==version)return;
+  if(Array.isArray(data)||!data||typeof data!=='object'||!Object.keys(data).length||Object.values(data).some(x=>typeof x!=='string'))throw Error();
+  rows=Object.entries(data);el('search').disabled=false;filter();
+ }catch{if(v===version)el('count').textContent='Choose a valid ATHLE UI file (de, es, fr, pt-BR, it or ja).';}
+};
+el('search').oninput=filter;el('list').onchange=choose;el('suggest').oninput=el('why').oninput=check;
+el('make').onclick=()=>{
+ el('note').value=['File — '+el('file').files[0].name,'English — '+el('source').textContent,'Current — '+el('current').textContent,'Suggestion — '+el('suggest').value,'Context — '+el('why').value].join('\n\n');
+ el('note').select();
+};
+</script></html>
