@@ -23,8 +23,16 @@ final class MarketingFlowsUITests: XCTestCase {
         let app = open(["-tab", "today"])
         record("Why") {
             pause(1.0)
-            openWhy(app)
-            pause(3.4)
+            let why = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Why this plan' OR label BEGINSWITH 'Why this'")).firstMatch
+            if why.waitForExistence(timeout: 4) {
+                if !why.isHittable { scrollTo(why, in: app) }
+                why.tap()
+            }
+            pause(1.2)
+            // One calm move up so the explanation sits in view (doors at the top).
+            let doors = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Twin'")).firstMatch
+            if doors.exists { drag(app, up: doors.frame.minY - 64) }
+            pause(3.0)
         }
     }
 
@@ -37,7 +45,7 @@ final class MarketingFlowsUITests: XCTestCase {
             pause(0.8)
             let door = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Twin'")).firstMatch
             _ = tapFirst(door)
-            pause(4.2)
+            pause(5.0)
         }
     }
 

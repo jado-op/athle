@@ -143,7 +143,9 @@ if [ "$ONLY" = all ] || [ "$ONLY" = recordings ]; then
       -project ATHLE.xcodeproj -scheme ATHLE -destination "id=$UDID" -derivedDataPath "$WORK/build" \
       -only-testing:"ATHLEUITests/MarketingFlowsUITests/testFlow$flow" CODE_SIGNING_ALLOWED=NO \
       > "$OUT/_source/rec-$flow.log" 2>&1) || echo "  ! $flow flow reported a failure (see _source/rec-$flow.log)"
-    sleep 1; kill -INT $REC; wait $REC 2>/dev/null || true
+    # The recording's last frame is the moment it stops: trim.py lines the flow's clock up from there (the file's
+    # creation time is earlier than its first frame by several seconds).
+    sleep 1; python3 -c 'import time; print(time.time())' > "$OUT/_source/rec-$flow.stop"; kill -INT $REC; wait $REC 2>/dev/null || true
     [ -f "/tmp/athle-marketing/$flow.json" ] && cp "/tmp/athle-marketing/$flow.json" "$OUT/_source/rec-$flow.json"
     echo "  $(basename "$mov")"
   done

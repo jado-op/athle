@@ -20,11 +20,18 @@ for raw in sorted((out / "recordings").glob("REC-*_alex_*.raw.mov")):
     if not times.exists():
         print(f"  ! {raw.name}: no flow times, left untrimmed"); continue
     t = json.loads(times.read_text())
-    tag = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format_tags=creation_time", "-of", "csv=p=0", str(raw)],
-                         capture_output=True, text=True).stdout.strip()
-    if not tag:
-        print(f"  ! {raw.name}: no creation time, left untrimmed"); continue
-    zero = datetime.datetime.fromisoformat(tag.replace("Z", "+00:00")).timestamp()
+    probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:format_tags=creation_time", "-of", "json",
+                            str(raw)], capture_output=True, text=True).stdout
+    fmt = json.loads(probe or "{}").get("format", {})
+    stop = out / "_source" / f"rec-{flow}.stop"
+    if stop.exists() and fmt.get("duration"):
+        # Lined up from the end: the recording stops when the script says so; its start is several seconds later than
+        # the file's creation time (the simulator writes the first frame late).
+        zero = float(stop.read_text()) - float(fmt["duration"])
+    elif fmt.get("tags", {}).get("creation_time"):
+        zero = datetime.datetime.fromisoformat(fmt["tags"]["creation_time"].replace("Z", "+00:00")).timestamp()
+    else:
+        print(f"  ! {raw.name}: no timing, left untrimmed"); continue
     begin = max(0.0, t["start"] - zero - 0.2)
     length = min(LENGTH[name], t["end"] - t["start"] + 0.4)
     master = out / "recordings" / f"REC-{name}_alex_{version}.mov"
