@@ -341,5 +341,73 @@ final class CampusSignedCacheTests: XCTestCase {
         XCTAssertThrowsError(try install(Data(campusPackJSON.utf8), release))
         XCTAssertThrowsError(try install(Data(campusPackJSON.utf8), release + 1))
     }
+
+    // MARK: An app update whose bundle is at or above everything this device ever recorded
+
+    /// Signed state written by an older app: a slot and an anchor for release `n`, signed with a key this
+    /// build no longer trusts, so nothing in it can be verified.
+    private func unverifiableState(_ n: Int, anchor: Int? = nil) throws {
+        let old = Curve25519.Signing.PrivateKey()
+        let bytes = Data(campusPackJSON.utf8)
+        func receipt(_ n: Int) throws -> Data {
+            let text = try signed(bytes, n).manifest
+            return try JSONEncoder().encode(CampusSignedCache.Envelope(
+                manifest: text, signature: try old.signature(for: Data(text.utf8)).base64EncodedString()))
+        }
+        let slot = dir.appendingPathComponent("signed-\(n)")
+        try FileManager.default.createDirectory(at: slot, withIntermediateDirectories: true)
+        for suffix in ["", ".backup"] {
+            try receipt(n).write(to: slot.appendingPathComponent("receipt" + suffix))
+            try bytes.write(to: slot.appendingPathComponent("pack" + suffix))
+        }
+        try receipt(anchor ?? n).write(to: dir.appendingPathComponent("campus-receipt"))
+    }
+
+    private func shownOffline() -> CampusPackContent { CampusPackStore.resolve(in: dir, key: key, appBuild: 500) }
+
+    /// Showing the bundle is no rollback there, and nothing else could bring the library back: the server
+    /// has no release above the bundle yet, so quarantine would last until the next one is published.
+    func testANewerBundleReplacesUnverifiableSignedState() throws {
+        for n in [campusPackRelease - 1, campusPackRelease] {
+            try? FileManager.default.removeItem(at: dir)
+            try unverifiableState(n)
+            XCTAssertNotEqual(shownOffline().contentVersion, "unavailable", "release \(n)")
+            XCTAssertTrue(visible(shownOffline()).contains("ps-mental-health"), "release \(n)")
+            XCTAssertThrowsError(try install(Data(campusPackJSON.utf8), campusPackRelease), "only a newer release installs")
+            try install(Data(campusPackJSON.utf8), campusPackRelease + 1)
+            XCTAssertNotNil(CampusSignedCache.load(in: dir, key: key, appBuild: 500))
+        }
+    }
+
+    /// The bundle's own withdrawals hold there too.
+    func testANewerBundleKeepsItsWithdrawalsOverUnverifiableState() throws {
+        try unverifiableState(campusPackRelease - 1)
+        let shown = CampusPackStore.resolve(in: dir, bundled: try bundled(withdrawing: withdrawn), key: key, appBuild: 500)
+        XCTAssertNotEqual(shown.contentVersion, "unavailable")
+        XCTAssertFalse(visible(shown).contains(withdrawn))
+    }
+
+    /// Any sign of a release above the bundle, or a record whose number can't be read, stays closed: the
+    /// bundle might bring back a lesson that release withdrew.
+    func testABundleNeverReplacesStateThatMayBeNewer() throws {
+        let older = campusPackRelease - 1
+        try unverifiableState(older, anchor: campusPackRelease + 1)
+        XCTAssertEqual(shownOffline().contentVersion, "unavailable", "the anchor names a newer release")
+
+        try FileManager.default.removeItem(at: dir)
+        try unverifiableState(older)
+        try Data("{".utf8).write(to: dir.appendingPathComponent("campus-receipt"))
+        XCTAssertEqual(shownOffline().contentVersion, "unavailable", "the anchor's release is unknown")
+
+        try FileManager.default.removeItem(at: dir)
+        try unverifiableState(older)
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("signed-broken"), withIntermediateDirectories: true)
+        XCTAssertEqual(shownOffline().contentVersion, "unavailable", "a slot's release is unknown")
+
+        try FileManager.default.removeItem(at: dir)
+        try unverifiableState(older)
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("signed-\(campusPackRelease + 1)"), withIntermediateDirectories: true)
+        XCTAssertEqual(shownOffline().contentVersion, "unavailable", "a slot names a newer release")
+    }
 }
 #endif

@@ -511,6 +511,22 @@ enum CampusSignedCache {
         return floor
     }
 
+    /// The highest release any record here names, verified or not; nil when a record is there but its number
+    /// can't be read. Only used to decide that the bundled pack is not older than what this device had.
+    private static func highestRecorded(_ dir: URL) -> Int? {
+        let fm = FileManager.default
+        guard let entries = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return nil }
+        for url in entries where url.lastPathComponent.hasPrefix(prefix) {
+            guard let n = Int(url.lastPathComponent.dropFirst(prefix.count)), n > 0,
+                  url.lastPathComponent == prefix + String(n) else { return nil }
+        }
+        // The anchor is written before its slot, so an unreadable one may name a release no slot shows.
+        let anchor = dir.appendingPathComponent("campus-receipt")
+        if fm.fileExists(atPath: anchor.path), releaseHint(anchor) <= 0 { return nil }
+        // `recoveryFloor` starts at the bundle: equal to it means nothing recorded is newer.
+        return try? recoveryFloor(dir)
+    }
+
     private static func head(_ dir: URL, key: String) throws -> Head? {
         let fm = FileManager.default
         guard fm.fileExists(atPath: dir.path) else { return nil }
@@ -588,7 +604,12 @@ enum CampusSignedCache {
             guard accepts(h.manifest, activeRelease: campusPackRelease, appBuild: appBuild),
                   let pack = read(h, "pack") ?? read(h, "pack.backup") else { throw Invalid.payload }
             return pack
-        } catch { return .quarantined }
+        } catch {
+            // An app update can ship a bundle at or above every release recorded here. Then the bundle is no
+            // rollback and its own withdrawals apply; staying closed would hide the library until a release
+            // above the bundle exists (`accepts`). Anything newer or unreadable stays closed.
+            return highestRecorded(dir) == campusPackRelease ? nil : .quarantined
+        }
     }
 
     static func wants(_ m: Manifest, in dir: URL, key: String = publicKey, appBuild: Int = build) -> Bool {
