@@ -41,7 +41,7 @@ folder changes on a `claude/*` branch; the result is the run's `ATHLE-Marketing-
 | `screenshots/SCR-CHECKIN_alex_v01.png` | Morning check-in, before today's answers |
 | `screenshots/SCR-WHY_alex_v01.png` | Home with "Why this plan?" open |
 | `recordings/REC-WHY_alex_v01.mov` | Home → Why this plan → the explanation |
-| `recordings/REC-TWIN_alex_v01.mov` | The twin's stage building, widgets turning |
+| `recordings/REC-TWIN_alex_v01.mov` | Home → the Twin door → the twin's stage building (heat, lines, readings) |
 | `recordings/REC-HOWTO_alex_v01.mov` | Countermovement jump: Start · Middle · Middle · End of the rep |
 | `recordings/REC-CAMPUS_alex_v01.mov` | Campus → recommended lesson → what the research says → its sources |
 
