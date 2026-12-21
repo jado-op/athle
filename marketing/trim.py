@@ -10,8 +10,9 @@ import datetime, json, pathlib, shutil, subprocess, sys
 out = pathlib.Path(sys.argv[1]); version = sys.argv[2]
 if not shutil.which("ffmpeg"):
     sys.exit("ffmpeg not found (brew install ffmpeg) — raw recordings kept as they are")
-# Target lengths from the brief; a flow may run a little longer and is cut to this.
-LENGTH = {"WHY": 8.0, "TWIN": 5.0, "HOWTO": 12.0, "CAMPUS": 14.0}
+# Target lengths from the brief; a flow may run a little longer and is cut to this. The simulator writes a frame only
+# when the screen changes, so a still ending would come out short: tpad holds the last real frame to the end.
+LENGTH = {"WHY": 8.0, "TWIN": 5.0, "HOWTO": 12.0, "CAMPUS": 20.0}
 for raw in sorted((out / "recordings").glob("REC-*_alex_*.raw.mov")):
     name = raw.name.split("_")[0][4:]
     flow = {"WHY": "Why", "TWIN": "Twin", "HOWTO": "HowTo", "CAMPUS": "Campus"}[name]
@@ -28,6 +29,6 @@ for raw in sorted((out / "recordings").glob("REC-*_alex_*.raw.mov")):
     length = min(LENGTH[name], t["end"] - t["start"] + 0.4)
     master = out / "recordings" / f"REC-{name}_alex_{version}.mov"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{begin:.2f}", "-i", str(raw), "-t", f"{length:.2f}",
-                    "-an", "-vf", "fps=60", "-c:v", "prores_ks", "-profile:v", "3", "-pix_fmt", "yuv422p10le",
+                    "-an", "-vf", "fps=60,tpad=stop_mode=clone:stop_duration=6", "-c:v", "prores_ks", "-profile:v", "3", "-pix_fmt", "yuv422p10le",
                     "-vendor", "apl0", str(master)], check=True)
     print(f"  {master.name}  {length:.1f} s  60 fps ProRes 422 HQ")

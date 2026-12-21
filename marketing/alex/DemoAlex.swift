@@ -98,10 +98,11 @@ enum DemoAlex {
         }
 
         // Two gym sessions a week (lower / upper), the lifts slowly climbing over four months.
-        // The last lower-body day is four days ago and the last upper-body day two days ago: fresh for tomorrow.
+        // Lower body four days ago, upper body three days ago (a morning lift before that day's practice), and two days
+        // ago a full day off: fresh for tomorrow, and no long run of training days in a row.
         for back in stride(from: historyDays - 2, through: 2, by: -1) {
             let offset = -back
-            let lower = (back - 4) % 7 == 0, upper = (back - 2) % 7 == 0
+            let lower = (back - 4) % 7 == 0, upper = (back - 3) % 7 == 0
             guard lower || upper, !gameDays.contains(offset), !gameDays.contains(offset + 1) else { continue }
             let progress = Double(historyDays - back) / Double(historyDays)   // 0 … 1 over the history
             let sets: [DemoAlexSet]
@@ -206,6 +207,7 @@ enum DemoAlex {
             "drive": "mastery", "pressure": "wantBall", "mistake": "reset", "confidence": "preparation", "feedback": "ask",
             "teammates": "leader", "sleep": "seven", "gameFood": "meal",
             "goal": "Start at point guard and shoot 40 % from three",
+            "injuries": "None",
         ], in: AcademyState(), at: day(-100))
         state = AcademyStore.reading("recovery-after-games", in: state, at: day(-30))
         for (back, cm) in [(110, 58.0), (75, 60.0), (40, 62.0), (9, 64.0)] {
