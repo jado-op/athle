@@ -41,10 +41,14 @@ final class MarketingFlowsUITests: XCTestCase {
     /// arguments lets this launch play it.
     func testFlowTwin() {
         let app = open(["-tab", "today", "-ui.twinStageRevealed", ""])
+        // Home settles first (its message fades in on launch), so the tap goes out at once and the clip starts on a
+        // still Home: 0.6 s, the door, the stage building.
+        let door = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Twin'")).firstMatch
+        _ = door.waitForExistence(timeout: 6)
+        pause(4.0)
         record("Twin") {
-            pause(0.8)
-            let door = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Twin'")).firstMatch
-            _ = tapFirst(door)
+            pause(0.6)
+            if door.exists { door.tap() }
             pause(5.0)
         }
     }
