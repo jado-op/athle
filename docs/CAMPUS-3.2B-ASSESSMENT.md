@@ -6,8 +6,10 @@ changes no app behaviour. Base: master `a17ef04` plus the 3.2A candidate. [Task 
 [design](https://github.com/jado-op/athle/issues/13#issuecomment-7781866589), [3.2 proposal](CAMPUS-PHASE-3.2-PROPOSAL.md),
 [learning science](CAMPUS-LEARNING-SCIENCE-3.1B.md).
 
-**Evidence labels.** *Tested*: a test shows it (`CampusSyncBaselineTests`). **Its first iOS run (50924396927) had not
-finished when this was committed; until it passes, treat *tested* as *read*.** *Read*: follows from the code, no test yet.
+**Evidence labels.** *Tested*: `CampusSyncBaselineTests` shows it on iOS ([run 50924396927](https://github.com/jado-op/athle/actions/runs/50924396927),
+994 tests, 0 failures, 3 skipped). The two-phone tests simulate the server, and the simulator has no Keychain, so they ran on an unencrypted settings
+group that takes the same sync path; Campus itself, encrypted on two real phones, is still to be checked. *Read*: follows from
+the code, no test yet.
 
 ## In one page
 
