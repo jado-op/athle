@@ -44,7 +44,7 @@ Numbers marked *run* come from the app's own code with invented athletes ([exper
 | **T9** | An easier week every fifth week, also right after a holiday | Counted from the sign-up date, not from training done | Read in the code |
 | **T10** | Volleyball and track at once: only one counts | One active sport gives season, position and phase | Read in the code |
 | **T11** | In a very long run, one easy week was cut twice | Two reductions met on day 590 | Seen once in eight simulated years |
-| **T12** | – | The simulator's athletes never trigger 17 of 71 planning reasons, dry-land days and very tired arms among them. A fault there would go unseen, as N6 did | Certain (*run*) |
+| **T12** | – | The simulator's athletes never trigger 17 of 71 planning reasons, dry-land days and very tired arms among them. 14 are named in ordinary tests. **Three are in neither**: "something hurt" in the reflection, the twin's speed focus, and the cap on landings | Certain (*run*) |
 
 ### T1 in numbers (*run*)
 
