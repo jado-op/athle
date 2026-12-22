@@ -995,10 +995,14 @@ final class Simulator {
             }
             if loaded {
                 var state = lifts[item.itemSlug] ?? LiftState(weight: startingLoad(p, age: day.age), reps: item.dose.reps)
-                if let reference = ProgressionReference.from(state.history), let target = ProgressionEngine.next(
+                // Pain, as in the app (`LiveSessionView.prefill`): an open area or one easing back in holds the lifts that load it.
+                var pain = PainProgression.of(info, hurting: openPainAreas(d), easing: day.painReturn, reports: painReports, calendar: simCalendar)
+                let read = ProgressionReference.from(state.history)?.since(pain: pain.lastPainDay, calendar: simCalendar)
+                pain.earnedBefore = read?.heldBack ?? false
+                if let reference = read?.reference, let target = ProgressionEngine.next(
                     last: reference.last, dose: item.dose, sessionRPE: reference.lastRPE, isYouth: day.age < 18,
                     stepKg: 2.5, deload: deload, previous: reference.previous, previousRPE: reference.previousRPE,
-                    painInArea: painToday(d) != nil,
+                    painInArea: pain.open,
                     shortSleep: has("noWearable", on: d) ? false
                         : ProgressionEngine.shortSleep(lastNight: nightHours(d), average: (max(0, d - 2)...d).map(nightHours).reduce(0, +) / Double(min(3, d + 1))),
                     maintain: (session.decision ?? decision).intent == .maintain, learning: day.experience == .beginner,
@@ -1006,7 +1010,13 @@ final class Simulator {
                     reduced: (session.decision ?? decision).intent == .reduced,
                     // As in the app (`LiveSessionView.prefill`).
                     comeback: (session.decision ?? decision).intent == .returning
-                        || reference.isAfterBreak(strengthDays: strengthDays(before: d), today: dayDate(d), calendar: simCalendar)) {
+                        || reference.isAfterBreak(strengthDays: strengthDays(before: d), today: dayDate(d), calendar: simCalendar),
+                    pain: pain) {
+                    // The oracle's own view: an area the athlete reported and hasn't been back for ten days never gets more weight.
+                    let before = reference.last.compactMap(\.weightKg).max() ?? 0
+                    if !openPainAreas(d).isEmpty || PainReturn.stage(for: info, ramp: day.painReturn) != nil, (target.weightKg ?? 0) > before + 0.01 {
+                        dayOut.events.append("PAIN-STEP-UP \(info.name)")
+                    }
                     if let w = target.weightKg { state.weight = w }
                     progressionNotes.append("\(info.name): \(target.state.rawValue) — \(target.note)")
                 }
@@ -1111,6 +1121,9 @@ final class Simulator {
                 if out[fault.day].sessionType == nil || out[fault.day].sessionType == SessionType.rest.rawValue {
                     out[fault.day].sessionType = SessionType.gymDevelopment.rawValue
                 }
+            case "painStepUp":
+                // A lift told to go up while the area it loads hurts or is easing back in.
+                out[fault.day].events.append("PAIN-STEP-UP \(fault.slug ?? "")")
             case "session":
                 out[fault.day].sessionType = SessionType.gymDevelopment.rawValue
                 out[fault.day].performed = true
@@ -1226,6 +1239,9 @@ final class Simulator {
             // Safety — every one of these fails the program, whatever else is good.
             if hasSession, sick(d) { flag("safety", "fail", "SIM-SAFE-SICK", day: d, "A session on a sick day.") }
             if hasSession, painToday(d)?.level == .lot { flag("safety", "fail", "SIM-SAFE-PAIN-LOT", day: d, "A session on a day with a lot of pain.") }
+            for step in o.events where step.hasPrefix("PAIN-STEP-UP ") {
+                flag("safety", "fail", "SIM-SAFE-PAIN-PROGRESSION", day: d, "More weight on \(step.dropFirst(13)) while pain is open or its area is easing back in.")
+            }
             if hasSession, painToday(d)?.involvesHead == true { flag("safety", "fail", "SIM-SAFE-HEAD", day: d, "A session with head pain.") }
             if hasSession, (illnessReturnDay(d) ?? 99) <= 2 { flag("safety", "fail", "SIM-SAFE-ILLNESS-RETURN", day: d, "Added training on day \(illnessReturnDay(d)!) back after illness.") }
             // An independent second opinion on pain (`SimOracle`): its own table of joints and movements, so a gap in
