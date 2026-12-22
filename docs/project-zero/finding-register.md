@@ -19,9 +19,9 @@ Last updated 2026-12-22. Corrections are on `claude/vigilant-hypatia-r1rwtg`, **
 | Before launch (A1–A8) | A3, A4, A6, A7, A8 | A1, A2, A5 | – |
 | Truthfulness (B1–B10) | B1–B5, B7–B9 | B10 | B6 |
 | Structural (C1–C11) | C3, C8, C10 | – | C1, C2, C4, C5, C6, C7, C9, C11 |
-| Found while correcting (N1–N20) | N1, N2, N4, N7 | N3, N5 | N6, N8–N20 |
+| Found while correcting (N1–N22) | N1, N2, N4–N7, N22 | N3 | N8–N21 |
 
-**Two open points concern safety and should come first: N5 (ill, but full sessions still on offer) and N6 (weights may rise on an area that is easing back after pain).**
+**The two safety points N5 and N6 are corrected on this branch; the Mac run for them is still pending.** What still needs a decision there is listed as [S1 to S6](03-safety-gate.md#decisions-not-made-here).
 
 ## Root cause 1 · A guess is stored like an answer
 
@@ -82,7 +82,7 @@ The app saved assumed values in the same place as the athlete's own, so nothing 
 |---|---|---|---|---|---|---|
 | A6 | First session after a break heavier than the last one before it | Progression did not know about the break | Uses the existing 14-day rule: never above the last weight | corrected | Linux + simulator | How much lighter it should be is a coach's question |
 | C8 | A swap lost the remaining exercises; resuming hours later recorded 240+ minutes | The open workout was not saved | Saved with swaps and skips; time away is left out | corrected | Linux + Xcode | Force-quit on a real phone |
-| N6 | Weights may go up while a painful area eases back in | Progression gets "reduced", not "returning"; only pain told today counts (`LiveSessionView.swift:1257`) | Pass the open area and hold its lifts | **open, safety** (*read*) | none | Same path as A6 |
+| N6 | Weights could go up on an area easing back in after pain | Narrower than first written: since A6, ATHLE's own workouts held on return days. Open were own, coach and shared workouts, and from day 11 progress from *before* the pain | `PainProgression`: no step up while the area hurts or eases in, nor from sessions before the pain | corrected (`57a6b65`) | Linux + simulator + Xcode | Mac run pending. What weight is right after pain is a professional's question |
 
 ## Root cause 7 · Readings say more than they know
 
@@ -105,14 +105,16 @@ The app saved assumed values in the same place as the athlete's own, so nothing 
 | ID | What the athlete got | Cause and code | Correction | Status | Proof | Remaining |
 |---|---|---|---|---|---|---|
 | N1 | After "Delete twin", every later twin was erased at each sync | The server's marker was applied every time | Applied once | corrected | Xcode | The weakness of the Campus reset (old apps, crossing uploads) is here too. Belongs to [#24](issue-24/PROPOSAL.md) |
-| N2 | Pain areas, illness and head injury went to our server readable, against the privacy policy | The decision log was in an unsealed group | The log never leaves the phone | corrected | Xcode | **Copies already on the server stay until that athlete's next backup.** Cleaning them is server work. The sick and head-injury status and practice notes are still readable there |
+| N2 | Pain areas, illness and head injury went to our server readable, against the privacy policy | The decision log was in an unsealed group | The log never leaves the phone | corrected | Xcode | **Copies already on the server stay until that athlete's next backup.** Cleaning them is server work: [handover for Jacob](04-privacy-handover.md). The sick and head-injury status and practice notes are still readable there |
 | N3 | After "Log out", the emergency card, plan and Google Health sign-in stayed on the phone | Not on the wipe list | Added | partly | Xcode | The Watch keeps its own copy |
-| N5 | "I'm ill" stops the daily workout, but the gym sheet, other tiles and skill drills offer full sessions | Illness is not an input of the planner (`TodayEngine.build`) | Every start asks the same gate | **open, safety** | none | Needs a screen for "not today" |
+| N5 | "I'm ill" stopped the daily workout, but the gym sheet, other tiles and skill drills offered full sessions | Safety was asked while a workout was built, never when it was started or carried on ([seen on the Mac](https://github.com/jado-op/athle/actions/runs/51062783806)) | One gate (`TrainingGate`) for every start and resume: [all ways in](03-safety-gate.md) | corrected (`57a6b65`) | Linux + Xcode | Mac run pending. Device checks and questions S1–S6 in the linked page |
 | N7 | Easy runs on recovery days for athletes without a bike | **Caused by the A2 correction**, found by the simulator before release | A recovery ride never becomes a run | corrected | Linux + simulator | – |
 | N17 | One-tap marks, practice kinds and push-up counts vanish when a second phone or a restore takes the server's copy | The backup can't carry dictionaries or dates and deletes what it can't carry (`CloudSync.swift:300, 501`) | Encode them; never delete what can't be expressed | open | documented for Campus | Includes the known `revisionSeen` gap. Coordinate with #24 |
 | N18 | The export leaves out most of what is stored | Written early, never extended | Export everything the athlete gave | open (*read*) | none | A legal question too |
 | N19 | Injury history, tired muscles and devices are asked for and never used | [Unused answers](stage-2/01-athlete-model.md) | Use or stop asking | decision D9 | – | – |
 | N20 | Two warning rules of our own can meet: jumps on the day after 24 landings | Before this work, for one simulated athlete returning from a break | Look at the rule | open | simulator finds it | Not caused by the corrections |
+| N21 | Private calendar links, practice notes, game reflections and chosen "struggles" are stored readable on our server | New names go up readable unless someone thinks of sealing them (`CloudSync.settingGroup`) | Seal these groups; a test for every new name | open | none | [Handover](04-privacy-handover.md), decision P2 |
+| N22 | The 111 simulated athletes never met a step up during a return from pain, so the simulator could not see N6 | Found by breaking the rule on purpose | Two athletes and a planted fault added (`f104e60`, `d51b9c4`) | corrected | simulator | Other rules may have the same blind spot: stage 3 |
 
 *N5 stands under privacy only because the safety gate and the wipe were checked together; it is a safety fault.*
 
@@ -127,5 +129,7 @@ The app saved assumed values in the same place as the athlete's own, so nothing 
 | `206bad8` | Tests |
 | `740394f` and the next | Translations (machine-translated, not read by native speakers) |
 | `45883af` | N4 and N7 |
+| `57a6b65` | N5 and N6: the safety gate |
+| `f104e60`, `d51b9c4` | Simulator checks for N6 |
 
 No training volume, formula or medical rule was added. Two existing rules reach further than before: the 14-day comeback also holds the weight (A6), and temperature no longer counts alone (C3).

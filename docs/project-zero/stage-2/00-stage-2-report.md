@@ -1,6 +1,6 @@
 # Stage 2 · What ATHLE knows, and what the Twin should become
 
-For Dominik and Jacob, 2026-12-22. Baseline master `a17ef04`. Nothing here is on master, in a build or on the server.
+For Dominik and Jacob, 2026-12-22. **Reading this for a decision? Start with the [founder report](09-founder-report.md).** Baseline master `a17ef04`. Nothing here is on master, in a build or on the server.
 
 ## In one page
 
@@ -88,7 +88,7 @@ The option in the middle, starting with the tests of the first. Same recommendat
 | Step | What the athlete notices | Depends on |
 |---|---|---|
 | 0 | The corrections of stage 1B | Independent review, a green Xcode run, the server for new exercise tags |
-| 1 | Ill means no training on *any* screen (N5). No heavier weights on an area easing back in (N6) | Nothing. Safety first |
+| 1 | Ill means no training on *any* screen (N5). No heavier weights on an area easing back in (N6) | [Corrected on this branch](../03-safety-gate.md), awaiting review |
 | 2 | Plain words for load, body and missing data; the two ratio lines and the "active days" line go | D1, D2 |
 | 3 | Every screen agrees about today | D4 |
 | 4 | The Twin explains the plan and takes corrections | Step 3, D3 |
