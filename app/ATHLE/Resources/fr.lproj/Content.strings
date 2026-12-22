@@ -3639,7 +3639,7 @@
 "Forcing the aim back onto the mark with muscle." = "Remettre la visée sur la cible par la force musculaire.";
 "Forcing the number turns a strength set into a grind on a day you’re already down." = "Forcer le chiffre transforme une série de force en corvée un jour où tu es déjà à plat.";
 "Forcing the position into line with muscle instead of adjusting the body." = "Forcer la position avec les muscles au lieu d’ajuster le corps.";
-"Forearm plank on a stable ball or bench." = "Planche sur avant-bras sur un ballon stable ou un banc.";
+"Forearm plank on a stable bench." = "Planche sur les avant-bras sur un banc stable.";
 "Forearm stays on the thigh" = "L’avant-bras reste sur la cuisse";
 "Forehand Loop Multiball" = "Boucle de coup droit en multiballe";
 "Forehead stays down" = "Le front reste bas";
@@ -8305,7 +8305,7 @@
 "Ride at a steady, sustainable effort, walking anything beyond your skill level." = "Roule à un effort régulier et soutenable, en marchant tout ce qui dépasse ton niveau technique.";
 "Ride at conversational effort the whole way." = "Roule à un effort où tu peux discuter tout du long.";
 "Ride easy back down." = "Redescends tranquillement.";
-"Ride hard for 30 seconds, then pedal easily for 90 seconds." = "Roule fort 30 secondes, puis pédale tranquillement 90 secondes.";
+"Ride hard for each interval, then pedal easily until the next one." = "Roule fort sur chaque intervalle, puis pédale tranquillement jusqu'au suivant.";
 "Ride laps without pedalling, pushing the bike down the backsides of rollers to gain speed." = "Fais des tours sans pédaler, en poussant le vélo dans les descentes des bosses pour prendre de la vitesse.";
 "Ride three laps with the goal of every lap within 30 seconds of the others." = "Fais trois tours avec pour objectif que chaque tour soit à moins de 30 secondes des autres.";
 "Ride two minutes each at 80, 90, 100, then 110 rpm in an easy gear." = "Roule deux minutes à chaque cadence : 80, 90, 100, puis 110 tr/min, sur un petit braquet.";
@@ -8463,12 +8463,12 @@
 "Routines in experiments: the average effect" = "Routines en expérimentation : l’effet moyen";
 "Routines, not rituals" = "Des routines, pas des rituels";
 "Row 250 m at 2K pace, then take 20 strokes all-out at a raised rate." = "Rame 250 m à l’allure du 2K, puis fais 20 coups à fond à cadence élevée.";
-"Row 250 metres hard, then 1 minute easy." = "Rame 250 mètres fort, puis 1 minute tranquillement.";
 "Row 30 minutes at rate 18–20 at a pace you can talk at." = "Rame 30 minutes à cadence 18–20, à une allure où tu peux parler.";
 "Row 500 m at goal 2K split, rating 30–32 strokes per minute." = "Rame 500 m au temps de passage visé pour le 2K, à 30–32 coups par minute.";
 "Row arms only for 10 strokes, then arms and body, then half slide, then full strokes." = "Rame bras seuls pendant 10 coups, puis bras et corps, puis demi-coulisse, puis coups complets.";
 "Row at light pressure; you must finish the stroke with the handle drawn level to stay on." = "Rame à pression légère ; tu dois finir le coup avec la poignée tirée à plat pour rester en équilibre.";
 "Row easy for a minute between sets." = "Rame tranquillement une minute entre les séries.";
+"Row hard for each interval, then easily until the next one." = "Rame fort sur chaque intervalle, puis doucement jusqu'au suivant.";
 "Row one dumbbell to the ribs without twisting the hips, lower, then the other side." = "Tire un haltère vers les côtes sans tourner les hanches, redescends, puis l’autre côté.";
 "Row one minute each at 20, 22, 24, 26 and 28 strokes per minute." = "Rame une minute chacun à 20, 22, 24, 26 et 28 coups par minute.";
 "Row the bar to the lower ribs." = "Tire la barre vers les côtes basses.";

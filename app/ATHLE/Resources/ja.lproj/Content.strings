@@ -3642,7 +3642,7 @@
 "Forcing the aim back onto the mark with muscle." = "筋力で、狙いを無理に目印へ戻す。";
 "Forcing the number turns a strength set into a grind on a day you’re already down." = "数字を無理に追うと、すでに調子が落ちている日に、筋力セットがただの消耗戦になります。";
 "Forcing the position into line with muscle instead of adjusting the body." = "体を調整せず、筋力でポジションを無理に整える。";
-"Forearm plank on a stable ball or bench." = "安定したボールかベンチに前腕をのせてプランクします。";
+"Forearm plank on a stable bench." = "安定したベンチの上で前腕プランク。";
 "Forearm stays on the thigh" = "前腕は太ももにのせたまま";
 "Forehand Loop Multiball" = "フォアハンドループ・マルチボール";
 "Forehead stays down" = "額は下げたまま";
@@ -8317,7 +8317,7 @@
 "Ride at a steady, sustainable effort, walking anything beyond your skill level." = "安定して続けられる強度でライドし、自分の技術を超えるところは歩きます。";
 "Ride at conversational effort the whole way." = "ずっと、会話ができる強度でライドします。";
 "Ride easy back down." = "楽に下ってきます。";
-"Ride hard for 30 seconds, then pedal easily for 90 seconds." = "30秒間きつくこぎ、その後90秒、楽にペダルを回します。";
+"Ride hard for each interval, then pedal easily until the next one." = "各インターバルは強く、次まではゆっくりこぎます。";
 "Ride laps without pedalling, pushing the bike down the backsides of rollers to gain speed." = "ペダルをこがずにラップを走り、ローラーの背側でバイクを押し下げて速度をつけます。";
 "Ride three laps with the goal of every lap within 30 seconds of the others." = "どのラップも他のラップの30秒以内に収めることを目標に、3周走ります。";
 "Ride two minutes each at 80, 90, 100, then 110 rpm in an easy gear." = "楽なギアで、80、90、100、110 rpmをそれぞれ2分ずつこぎます。";
@@ -8476,12 +8476,12 @@
 "Routines in experiments: the average effect" = "実験でのルーティン:平均の効果";
 "Routines, not rituals" = "儀式ではなくルーティン";
 "Row 250 m at 2K pace, then take 20 strokes all-out at a raised rate." = "2Kペースで250m漕ぎ、それからレートを上げて、全力で20ストローク漕ぎます。";
-"Row 250 metres hard, then 1 minute easy." = "250mを強く漕ぎ、それから1分、楽に漕ぎます。";
 "Row 30 minutes at rate 18–20 at a pace you can talk at." = "話せるペースで、レート18〜20で30分漕ぎます。";
 "Row 500 m at goal 2K split, rating 30–32 strokes per minute." = "目標の2Kスプリットで、毎分30〜32ストロークのレートで500m漕ぎます。";
 "Row arms only for 10 strokes, then arms and body, then half slide, then full strokes." = "まず腕だけで10ストローク、次に腕と体、次に半スライド、次にフルストロークで漕ぎます。";
 "Row at light pressure; you must finish the stroke with the handle drawn level to stay on." = "軽い圧で漕ぎます。バランスを保つには、ハンドルを水平に引き切ってストロークを終えなければなりません。";
 "Row easy for a minute between sets." = "セット間は、1分楽に漕ぎます。";
+"Row hard for each interval, then easily until the next one." = "各インターバルは強く、次まではゆっくりこぎます。";
 "Row one dumbbell to the ribs without twisting the hips, lower, then the other side." = "腰をひねらずに、ダンベルを1つ肋骨へ引き、下ろしてから、反対側を行います。";
 "Row one minute each at 20, 22, 24, 26 and 28 strokes per minute." = "毎分20、22、24、26、28ストロークで、それぞれ1分漕ぎます。";
 "Row the bar to the lower ribs." = "バーを下の肋骨へ引きます。";
