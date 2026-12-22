@@ -43,7 +43,14 @@ public enum LocalWipe {
         center.removeAllPendingNotificationRequests()
         center.removeAllDeliveredNotifications()
 
-        if let url = WidgetSnapshot.fileURL { try? FileManager.default.removeItem(at: url) }
+        // Everything of the athlete's in the shared container: the widget's day, the plan record, the emergency card.
+        for url in [WidgetSnapshot.fileURL, PlanStore.fileURL, EmergencyCard.fileURL] {
+            if let url { try? FileManager.default.removeItem(at: url) }
+        }
+        #if os(iOS) && !APP_EXTENSION
+        // The next athlete on this phone must not receive this one's Fitbit or Pixel Watch data.
+        await GoogleHealthSync.shared.disconnect()
+        #endif
         #if canImport(WidgetKit)
         WidgetCenter.shared.reloadAllTimelines()
         #endif

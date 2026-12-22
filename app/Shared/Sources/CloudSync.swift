@@ -36,6 +36,10 @@ public enum CloudSync {
     /// together): no longer backed up or restored, and cleared from this phone.
     static let retiredKeys: Set<String> = ["mindset.goals", "mindset.focusDone", "plans.program", "league.partnerNickname"]
 
+    /// Never backed up, though their name is in a backed-up family: the decision log names pain areas, illness and head
+    /// injuries, and its group (`progress`) goes up unsealed. The next backup of that group replaces the copy that has it.
+    static let phoneOnlyKeys: Set<String> = [DecisionTraceStore.key]
+
     static func isSettingKey(_ key: String) -> Bool {
         settingGroup(of: key) != nil
     }
@@ -44,7 +48,7 @@ public enum CloudSync {
     /// Campus lesson finished on one phone and practice days changed on
     /// another both survive.
     static func settingGroup(of key: String) -> String? {
-        if retiredKeys.contains(key) { return nil }
+        if retiredKeys.contains(key) || phoneOnlyKeys.contains(key) { return nil }
         if let prefix = settingsPrefixes.first(where: { key.hasPrefix($0) }) { return String(prefix.dropLast()) }
         return settingsKeys.contains(key) ? "app" : nil
     }
@@ -84,6 +88,8 @@ public enum CloudSync {
             guard let marker, (try? await apiClient.pushState([twinMarkerKey: .init(json: marker, updatedAt: deletedAt)], sessionToken: token)) != nil
             else { return false }
             twinDeletedAt = nil
+            // This phone's own deletion is done here already; what was made since belongs to a new twin.
+            twinMarkerDone = max(twinMarkerDone ?? .distantPast, deletedAt)
         }
         guard let remote = try? await apiClient.fetchState(sessionToken: token) else { return false }
         // The fetch suspended; the athlete may have logged out meanwhile.
@@ -91,10 +97,15 @@ public enum CloudSync {
 
         var meta = loadMeta()
         // Deleted on another phone after this one last synced its twin: delete it here too.
+        // Once per marker: it stays on the server for the athlete's other phones, so without remembering it every later
+        // sync deleted a twin that was created again (Project Zero N1).
         if let marker = remote[twinMarkerKey], remote[twinKey] == nil,
-           (meta[twinKey]?.updatedAt ?? .distantPast) < marker.updatedAt {
-            AcademyStore.delete()
-            meta[twinKey] = nil
+           (twinMarkerDone ?? .distantPast) < marker.updatedAt {
+            if (meta[twinKey]?.updatedAt ?? .distantPast) < marker.updatedAt {
+                AcademyStore.delete()
+                meta[twinKey] = nil
+            }
+            twinMarkerDone = marker.updatedAt
         }
         var toPush: [String: APIClient.SyncedDoc] = [:]
         for (key, local) in exportAll(athlete: athlete, now: now) {
@@ -578,6 +589,14 @@ public enum CloudSync {
     static var twinDeletedAt: Date? {
         get { UserDefaults.standard.object(forKey: twinDeletedAtKey) as? Date }
         set { UserDefaults.standard.set(newValue, forKey: twinDeletedAtKey) }
+    }
+
+    private static let twinMarkerDoneKey = "cloud.twinMarkerDone"
+
+    /// The newest twin deletion this phone has carried out.
+    static var twinMarkerDone: Date? {
+        get { UserDefaults.standard.object(forKey: twinMarkerDoneKey) as? Date }
+        set { UserDefaults.standard.set(newValue, forKey: twinMarkerDoneKey) }
     }
 
     /// "Delete twin": the interview, briefings read and performances — on this
