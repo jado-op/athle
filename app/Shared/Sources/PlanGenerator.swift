@@ -90,7 +90,7 @@ public struct GeneratedSession: Sendable, Equatable {
     public var duration: SessionDuration? = nil
 }
 
-public struct GeneratedPlannedItem: Sendable, Equatable {
+public struct GeneratedPlannedItem: Sendable, Equatable, Codable {
     public let itemSlug: String
     public let order: Int
     public let dose: Dose

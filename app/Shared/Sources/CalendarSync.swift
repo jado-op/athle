@@ -54,7 +54,7 @@ enum CalendarSync {
                            calendar: Calendar = .current) {
         let today = calendar.startOfDay(for: now)
         let sportSlug = athlete.activeSport?.sportSlug ?? athlete.sports.first?.sportSlug ?? ""
-        let hidden = ScheduleStore.hiddenGameIDs
+        let hidden = ScheduleStore.hiddenGameIDs, edited = ScheduleStore.editedGameIDs
         var wanted: [String: ScheduleEvent] = [:]
         for game in schedule.games where game.start >= today {
             let id = competitionID(for: game)
@@ -67,6 +67,7 @@ enum CalendarSync {
             let kind = CompetitionKind(rawValue: game.competitionKind) ?? .game
             let notes = [game.title, game.location].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
             if let existing = athlete.competitions.first(where: { $0.id == id }) {
+                guard !edited.contains(id) else { continue }
                 if existing.date != game.start { existing.date = game.start }
                 if existing.kind != kind { existing.kind = kind }
                 if existing.isHome == game.isAway { existing.isHome = !game.isAway }
@@ -83,6 +84,21 @@ enum CalendarSync {
 
     static func competitionID(for event: ScheduleEvent) -> String {
         idPrefix + SHA256.hash(data: Data(event.id.utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// The athlete removed a game, wherever they did it: an imported one stays removed (the next download brought it back,
+    /// Project Zero A8) and the day's answer no longer says "game". The calendar itself is never touched.
+    static func removeForAthlete(_ game: Competition, context: ModelContext, calendar: Calendar = .current) {
+        if isImported(game) { ScheduleStore.hiddenGameIDs.insert(game.id) }
+        let sameDay = game.athlete?.competitions.filter { $0.id != game.id && calendar.isDate($0.date, inSameDayAs: game.date) } ?? []
+        if sameDay.isEmpty { DayChoiceStore.gameRemoved(on: game.date, calendar: calendar) }
+        context.delete(game)
+    }
+
+    /// The athlete changed an imported game (its kind, home or away, notes): their version stays through every download. An
+    /// event moved in the calendar has a new id (it holds the start time), so a real change there still arrives.
+    static func keepAthleteVersion(of game: Competition) {
+        if isImported(game) { ScheduleStore.editedGameIDs.insert(game.id) }
     }
 
     /// Whether a game came from a connected calendar (and is kept in sync by it).

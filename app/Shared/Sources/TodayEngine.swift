@@ -115,6 +115,18 @@ enum TodayEngine {
         }
     }
 
+    /// Days with loaded lifting: logged strength sets, or a Health / told workout the athlete said worked their legs or
+    /// upper body. Read for the easing-in sessions and for each lift's first weight after a break.
+    static func strengthDays(_ sessions: [Session], catalogue: Catalogue) -> [Date] {
+        sessions.filter { session in
+            session.sets.contains { set in
+                guard let profile = catalogue.item(set.itemSlug)?.planProfile else { return false }
+                return profile.role == "primary" || profile.role == "secondary"
+            } || (HealthWorkoutInbox.answer(for: session).map { !$0.cardio } ?? false
+                  && HealthWorkoutInbox.regions(of: session).keys.contains { $0 == .lower || $0 == .upper })
+        }.map(\.startedAt)
+    }
+
     static func load(of session: Session, daysAgo: Int, catalogue: Catalogue) -> DayLoad {
         var capacities: [Capacity] = []
         var lower: String?
@@ -282,13 +294,7 @@ enum TodayEngine {
         // Loaded lifting only: logged strength sets, or a Health / told workout the
         // athlete said worked their legs or upper body (HIIT or core alone isn't it).
         // Today only: days ahead aren't marked before the sessions in between happen.
-        let strengthDays = sessions.filter { session in
-            session.sets.contains { set in
-                guard let profile = catalogue.item(set.itemSlug)?.planProfile else { return false }
-                return profile.role == "primary" || profile.role == "secondary"
-            } || (HealthWorkoutInbox.answer(for: session).map { !$0.cardio } ?? false
-                  && HealthWorkoutInbox.regions(of: session).keys.contains { $0 == .lower || $0 == .upper })
-        }.map(\.startedAt)
+        let strengthDays = Self.strengthDays(sessions, catalogue: catalogue)
         built.gymComeback = isToday && TrainingDay.isComeback(strengthDays: strengthDays, before: date, calendar: calendar)
         // The sport's own words for the reasons ("Race tomorrow — legs stay fresh").
         let words = SportLanguage.of(active.sportSlug, format: active.formatSlug)
@@ -347,16 +353,18 @@ enum TodayEngine {
         let games = athlete.competitions.map { DayKey.of($0.date, calendar: calendar) }.sorted().joined(separator: ",")
         let key = [DayKey.of(now, calendar: calendar), "\(earlier)", "\(athlete.checkIns.count)", games,
                    "\(MindsetStore.reflections.count)", "\(PracticeLogStore.logs.count)", "\(BenchmarkStore.results.count)",
-                   "\(HealthWorkoutInbox.revision)", "\(MeasuredSleepStore.all().count)",
+                   "\(HealthWorkoutInbox.revision)", "\(MeasuredSleepStore.all().count)", "\(AcademyStore.load().knowledgeHidden?["body.flat"] == nil)",
                    AthleteStats.todaysCheckIn(athlete).map { "\($0.soreness)\($0.energy)\($0.stress)\($0.sleepQuality)" } ?? ""].joined(separator: "|")
         if let twinCache, twinCache.key == key { return twinCache.decisions }
-        let input = TwinInputBuilder.input(athlete: athlete, state: AcademyStore.load(), now: now, calendar: calendar)
+        let state = AcademyStore.load()
+        let input = TwinInputBuilder.input(athlete: athlete, state: state, now: now, calendar: calendar)
         let insights = TwinAnalysis.report(input, calendar: calendar).insights
         // The body steer needs the athlete's own answers too: one-tap and usual-filled energy never count.
         let energies = athlete.checkIns
             .filter { !OneTapCheckIns.isWholeDay($0.date, calendar: calendar) && !OneTapCheckIns.items(on: $0.date, calendar: calendar).contains("energy") }
             .map { (date: $0.date, value: $0.energy) }
-        let flat = HeartSignals.flat(HeartStore.morning(now: now, calendar: calendar), energies: energies, now: now, calendar: calendar)
+        // "It's not true for me": the plan stops using it, as the app says when the line is hidden.
+        let flat = state.knowledgeHidden?["body.flat"] == nil && HeartSignals.flat(HeartStore.morning(now: now, calendar: calendar), energies: energies, now: now, calendar: calendar)
         let nights = input.mornings.compactMap { morning in morning.sleepHours.map { (date: morning.date, hours: $0) } }
         let decisions = TwinAgent.decide(TwinAgent.Input(insights: insights, nights: nights, bodyFlat: flat, now: now), calendar: calendar)
         twinCache = (key, decisions)

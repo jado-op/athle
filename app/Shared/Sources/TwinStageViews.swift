@@ -417,7 +417,7 @@ struct TwinStage: View {
                     DotProgressBar(value: bar, height: 12)
                         .frame(width: slotWidth - 8)
                 } else {
-                    Text("Check in to see it").font(.caption).foregroundStyle(AppTheme.quietText)
+                    Text(today?.checkedIn == true ? "Learning your usual" : "Check in to see it").font(.caption).foregroundStyle(AppTheme.quietText)
                 }
             }
             .padding(.vertical, Space.xs)

@@ -54,7 +54,12 @@ public struct LiveSessionView: View {
     @State private var showingList = false
     @State private var showingEndOptions = false
     @State private var showingRPE = false
-    @State private var rpe = 6
+    /// Nothing is picked for the athlete: nil until they rate it, and saved as nil when they don't.
+    @State private var rpe: Int?
+    /// Heart rate's hint, a dot on the scale; never the answer.
+    @State private var effortHint: Int?
+    /// Seconds the app was gone during this workout (`OpenWorkout`).
+    @State private var awaySeconds = 0.0
     @State private var loggedCount = 0
     @State private var restEndedCount = 0
     @State private var startedAt = Date.now
@@ -182,6 +187,10 @@ public struct LiveSessionView: View {
                 RestAlarm.schedule(at: hold.endsAt, title: "Time's up", body: "Set done.")
             }
         }
+        .onChange(of: scenePhase) { _, _ in saveOpenWorkout() }
+        .onChange(of: queue) { _, _ in saveOpenWorkout() }
+        .onChange(of: skipped) { _, _ in saveOpenWorkout() }
+        .onChange(of: loggedCount) { _, _ in saveOpenWorkout() }
         // Pain stops the clock first; the prompt decides what happens next.
         .onChange(of: painHeard) { _, area in
             if area != nil { cancelHold() }
@@ -272,16 +281,15 @@ public struct LiveSessionView: View {
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showingRPE) {
-            RPEPromptView(rpe: $rpe, heartRate: heartRate, recap: recap(), onKeepTraining: { showingRPE = false }) { finish() }
+            RPEPromptView(rpe: $rpe, estimate: effortHint, heartRate: heartRate, recap: recap(), onKeepTraining: { showingRPE = false }) { finish() }
                 .task {
                     guard let session else { return }
-                    let asked = rpe
+                    EffortProvenance.markOpenQuestion()
                     heartRate = await HealthKitManager.shared.heartRate(from: session.startedAt, to: .now)
-                    // A watch saw the effort: start the question from there — unless
-                    // the athlete already picked a number.
-                    if let heartRate, rpe == asked {
-                        rpe = WearableLoad.effort(averageHeartRate: Double(heartRate.average), minutes: Int(Date.now.timeIntervalSince(session.startedAt) / 60),
-                                                  age: PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: .now))
+                    // A watch saw the effort: a hint beside the scale, how it felt decides.
+                    if let heartRate {
+                        effortHint = WearableLoad.effort(averageHeartRate: Double(heartRate.average), minutes: activeMinutes,
+                                                         age: PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: .now))
                     }
                 }
                 .presentationDetents([.large])
@@ -379,8 +387,20 @@ public struct LiveSessionView: View {
         .accessibilityLabel(tr("Exercise \(index + 1) of \(queue.count), \(totalLogged) of \(totalTargetSets) sets done"))
     }
 
+    /// Minutes on the workout so far, without the time the app was closed.
+    private var activeMinutes: Int {
+        Int(OpenWorkout.activeSeconds(start: session?.startedAt ?? startedAt, now: .now, away: awaySeconds) / 60)
+    }
+
+    /// Keeps what's left of the workout, in case the app is closed (`OpenWorkout`).
+    private func saveOpenWorkout() {
+        guard let session, session.endedAt == nil else { return }
+        OpenWorkoutStore.save(OpenWorkout(sessionID: session.clientId, title: planned?.title ?? "", items: queue, skipped: skipped.sorted(),
+                                          decision: planned?.decision, lastActive: .now, awaySeconds: awaySeconds))
+    }
+
     private func elapsedText(_ now: Date) -> String {
-        let total = Int(now.timeIntervalSince(startedAt))
+        let total = Int(OpenWorkout.activeSeconds(start: startedAt, now: now, away: awaySeconds))
         return String(format: "%d:%02d", total / 60, total % 60)
     }
 
@@ -464,6 +484,9 @@ public struct LiveSessionView: View {
 
     /// What the exercise is mainly for, in a word or two ("Power").
     private var whyLine: String? {
+        // Conditioning is named by what the plan prescribes, as on the workout card ("Aerobic intervals"): the same bike
+        // serves several kinds, so its own strongest quality said "Anaerobic" under an aerobic session.
+        if current?.block == .conditioning, let type = planned?.decision?.conditioning { return type.title }
         guard let top = currentItem?.qualities.max(by: { $0.value < $1.value })?.key else { return nil }
         return qualitiesBySlug[top]?.shortName
     }
@@ -988,7 +1011,13 @@ public struct LiveSessionView: View {
             session = resuming
             startedAt = resuming.startedAt
             let logged = Dictionary(grouping: resuming.sets, by: \.itemSlug).mapValues(\.count)
-            if let planned {
+            let open = OpenWorkoutStore.load(sessionID: resuming.clientId)?.resumed(at: .now)
+            awaySeconds = open?.awaySeconds ?? 0
+            if let open, !open.items.isEmpty {
+                // As it was when the app closed: swapped, added and left-out exercises included.
+                queue = open.items
+                skipped = Set(open.skipped)
+            } else if let planned {
                 queue = planned.items
             } else {
                 queue = logged.keys.sorted().map { slug in
@@ -1242,7 +1271,8 @@ public struct LiveSessionView: View {
             ProgressionSession(start: entry.start,
                                sets: entry.sets.sorted { $0.setIndex < $1.setIndex }
                                    .map { LoggedSet(reps: $0.reps, weightKg: $0.weightKg, seconds: $0.seconds) },
-                               rpe: entry.rpe, deload: isDeload(entry.start))
+                               rpe: TrainingExperience.current == .beginner ? EffortProvenance.ownAnswer(entry.rpe, sessionStart: entry.start) : entry.rpe,
+                               deload: isDeload(entry.start))
         }
         guard let reference = ProgressionReference.from(history) else { return }
         let painInArea = PainStore.report() != nil
@@ -1257,7 +1287,10 @@ public struct LiveSessionView: View {
                                                maintain: planned?.decision?.intent == .maintain,
                                                learning: TrainingExperience.current == .beginner,
                                                firstAfterDeload: reference.firstAfterDeload && !deload,
-                                               reduced: planned?.decision?.intent == .reduced) {
+                                               reduced: planned?.decision?.intent == .reduced,
+                                               comeback: planned?.decision?.intent == .returning
+                                                   || reference.isAfterBreak(strengthDays: TodayEngine.strengthDays(athlete.sessions, catalogue: catalogue),
+                                                                             today: .now)) {
             if let value = target.reps { reps = value }
             if let value = target.weightKg { weightKg = value }
             if let value = target.seconds { seconds = value }
@@ -1465,7 +1498,7 @@ public struct LiveSessionView: View {
     /// and each anchor lift against its last session — progress the athlete
     /// can see, never points.
     private func recap() -> SessionRecap {
-        let minutes = max(1, Int(Date.now.timeIntervalSince(session?.startedAt ?? startedAt) / 60))
+        let minutes = max(1, activeMinutes)
         var lines: [SessionRecap.Line] = []
         let todaySets = session?.sets ?? []
         var seen = Set<String>()
@@ -1486,7 +1519,8 @@ public struct LiveSessionView: View {
     private func finish() {
         endActivity()
         guard let session else { return }
-        try? SessionLogger(modelContext: modelContext).finishSession(session, sessionRPE: rpe)
+        try? SessionLogger(modelContext: modelContext).finishSession(session, sessionRPE: rpe, awaySeconds: awaySeconds)
+        OpenWorkoutStore.clear()
         // Home says what the twin makes of it ("legs ready again Sunday").
         TwinPulse.afterWorkout(athlete, session: session, catalogue: catalogue)
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
@@ -1516,6 +1550,7 @@ public struct LiveSessionView: View {
         if let session {
             // Never restored from the backup later (it may have gone up already).
             CloudSync.discard(sessionClientId: session.clientId)
+            OpenWorkoutStore.clear()
             // Its push-ups leave the push-up counter too.
             for set in session.sets { PushUpStore.removeWorkoutSet(id: set.clientId) }
             modelContext.delete(session)
@@ -1731,23 +1766,14 @@ struct SessionRecap {
 }
 
 struct RPEPromptView: View {
-    @Binding var rpe: Int
+    /// nil: not rated. Saving without a rating is fine and is kept as unknown.
+    @Binding var rpe: Int?
+    var estimate: Int?
     var heartRate: HeartRateSummary? = nil
     var recap: SessionRecap? = nil
     /// "Keep training": back to the workout (a mistaken Finish).
     var onKeepTraining: (() -> Void)? = nil
     let onDone: () -> Void
-
-    private func description(_ value: Int) -> String {
-        switch value {
-        case 1...2: "Very easy — could chat the whole time"
-        case 3...4: "Easy — breathing a little harder"
-        case 5...6: "Moderate — working, still in control"
-        case 7...8: "Hard — only a few words at a time"
-        case 9: "Very hard — nearly everything you had"
-        default: "Maximum — nothing left"
-        }
-    }
 
     private func recapFigure(_ value: String, unit: String, label: String) -> some View {
         VStack(alignment: .leading, spacing: Space.xxs) {
@@ -1796,7 +1822,8 @@ struct RPEPromptView: View {
     }
 
     var body: some View {
-        StepScaffold(title: "How hard was that?", subtitle: "1 = very easy, 10 = the hardest you could do. It tells us how to plan your next days.", buttonTitle: "Save session", onBack: onKeepTraining, onContinue: onDone) {
+        StepScaffold(title: "How hard was that?", subtitle: "It tells us how to plan your next days. Not sure? Save without a rating.",
+                     buttonTitle: rpe == nil ? "Save without a rating" : "Save session", onBack: onKeepTraining, onContinue: onDone) {
             VStack(spacing: Space.m) {
                 if let heartRate {
                     Label(tr("Heart rate \(heartRate.average) bpm on average, \(heartRate.max) at the top"), systemImage: "heart.fill")
@@ -1804,37 +1831,9 @@ struct RPEPromptView: View {
                         .foregroundStyle(AppTheme.secondaryText)
                         .frame(maxWidth: .infinity)
                 }
-                // V8: the one number on an ember card, its meaning under it.
-                AuraCard(.training, focus: UnitPoint(x: 0.5, y: 0.4), radius: 170) {
-                    VStack(spacing: Space.xs) {
-                        BigFigure("\(rpe)", unit: "of 10", size: 88)
-                            .contentTransition(.numericText())
-                        Text(description(rpe))
-                            .font(.headline)
-                            .foregroundStyle(AppTheme.ink.opacity(0.85))
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: 5), spacing: Space.s) {
-                    ForEach(1...10, id: \.self) { value in
-                        Button {
-                            withAnimation(.smooth) { rpe = value }
-                        } label: {
-                            Text("\(value)")
-                                .font(.headline.monospacedDigit())
-                                .foregroundStyle(rpe == value ? AppTheme.onAccent : AppTheme.ink)
-                                .frame(maxWidth: .infinity, minHeight: 54)
-                                // V9: a compact value grid — charcoal for the pick, glass for the rest.
-                                .background(rpe == value ? AppTheme.accent : AppTheme.glass, in: Capsule())
-                                .overlay { Capsule().strokeBorder(rpe == value ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
-                        }
-                        .buttonStyle(.pressable)
-                        .accessibilityLabel(tr("Effort \(value) of 10: \(description(value))"))
-                        .accessibilityAddTraits(rpe == value ? .isSelected : [])
-                    }
-                }
+                // The one effort scale of the app: the gym's rating means the same as a practice's or a game's.
+                EffortScale(rating: $rpe, estimate: estimate,
+                            estimateNote: estimate.map { tr("Your heart rate suggests about \($0) (the dot). How it felt decides.") })
                 if let recap {
                     VStack(alignment: .leading, spacing: Space.s) {
                         SectionHeader("This session")
@@ -1904,6 +1903,18 @@ struct HowToSheet: View {
                                     SectionHeader("Do")
                                     ForEach(item.cues, id: \.self) { cue in
                                         Label(cue, systemImage: "checkmark")
+                                            .font(.body)
+                                            .foregroundStyle(AppTheme.ink)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                            }
+                            if !item.setup.isEmpty {
+                                // How to get into it, first asked by anyone who hasn't done it before.
+                                VStack(alignment: .leading, spacing: Space.s) {
+                                    SectionHeader("Setup")
+                                    ForEach(item.setup, id: \.self) { line in
+                                        Text(line)
                                             .font(.body)
                                             .foregroundStyle(AppTheme.ink)
                                             .fixedSize(horizontal: false, vertical: true)

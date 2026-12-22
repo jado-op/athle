@@ -449,7 +449,7 @@ public enum GymAdvisor {
         } else if let own = focus.regionsInOrder.first, let days = history.daysSince[own], days >= 3 {
             parts.append(tr("\(own.title) last \(ago(days))"))
         } else if let own = focus.regionsInOrder.first, history.daysSince[own] == nil {
-            parts.append(tr("\(own.title) not trained in two weeks"))
+            parts.append(tr("No \(own.title.lowercased()) workout in two weeks"))
         }
         var notes: [String] = []
         if let legsNote { notes.append(legsNote) }

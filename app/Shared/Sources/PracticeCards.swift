@@ -103,6 +103,29 @@ struct RoutineOfferCard: View {
 }
 
 
+/// "How long have you been lifting?" for an athlete the setup never asked. It stays until answered: the plan's sets,
+/// jumps and lifts depend on it.
+struct ExperienceAskCard: View {
+    let answer: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("How long have you been lifting?")
+                .font(.body.weight(.medium))
+                .foregroundStyle(AppTheme.ink)
+            Text("Your plan has assumed some experience. Tell it, so sets, jumps and lifts fit you.")
+                .font(.footnote)
+                .foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("Answer", action: answer)
+                .buttonStyle(.secondary)
+        }
+        .padding(Layout.card)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassSurface()
+    }
+}
+
 /// Morning reminders are off by default: offered once on Home, after a couple
 /// of check-ins. Calm, one tap either way, never asked again.
 struct ReminderOfferCard: View {

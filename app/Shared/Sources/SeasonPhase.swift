@@ -81,3 +81,31 @@ public enum PreSeasonStore {
         }
     }
 }
+
+/// The usual season of a sport, pre-filled when the athlete picks it (editable).
+public enum SeasonDefaults {
+    /// The season under way today, or the next one when none is. A winter sport's season wraps into the next year (an end
+    /// month below the start month), so in January the season that began last November is the current one: always
+    /// starting from this calendar year pre-filled next winter's dates and planned an off-season (Project Zero A1).
+    public static func dates(for sport: SportInfo, calendar: Calendar = .current, now: Date = .now) -> (start: Date, end: Date) {
+        dates(startMonth: sport.monthRange.first ?? 1,
+              endMonth: sport.monthRange.count > 1 ? sport.monthRange[1] : sport.monthRange.first ?? 1, calendar: calendar, now: now)
+    }
+
+    static func dates(startMonth: Int, endMonth: Int, calendar: Calendar, now: Date) -> (start: Date, end: Date) {
+        let today = calendar.startOfDay(for: now)
+        let year = calendar.component(.year, from: now)
+        func season(_ year: Int) -> (start: Date, end: Date)? {
+            guard let start = calendar.date(from: DateComponents(year: year, month: startMonth, day: 1)),
+                  // Day 0 of the month after: the end month's last day, leap years included.
+                  let end = calendar.date(from: DateComponents(year: endMonth < startMonth ? year + 1 : year, month: endMonth + 1, day: 0))
+            else { return nil }
+            return (start, end)
+        }
+        return (year - 1...year + 1).lazy.compactMap(season).first { $0.end >= today } ?? season(year) ?? (now, now)
+    }
+
+    static func label(_ season: String) -> String {
+        season.replacingOccurrences(of: "_", with: " ").capitalized
+    }
+}

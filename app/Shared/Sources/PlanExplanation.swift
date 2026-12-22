@@ -70,14 +70,14 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
             if let focus = decision.gymFocus {
                 let note = decision.gymNote ?? tr("\(focus.title) today, your choice.")
                 summary = note + " The anchor lifts stay the same for four weeks so you can see them go up; the rest changes every session."
-                    + (decision.conditioning != nil && decision.conditioningMinutes > 0 ? tr(" It ends with \(decision.conditioningMinutes) minutes of conditioning on a bike or rower.") : "")
+                    + (decision.conditioning != nil && decision.conditioningMinutes > 0 ? tr(" It ends with \(decision.conditioningMinutes) minutes of conditioning.") : "")
             }
         case .primer:
             summary = r.contains(.choseGym)
                 ? "You said gym, and you compete tomorrow — so it's a short, sharp session instead of a full one. You'll feel quick, not tired."
                 : "You compete tomorrow. A short, sharp session keeps you feeling quick without adding fatigue."
         case .conditioning:
-            summary = tr("Your sport isn't giving you enough \((decision.conditioning ?? .aerobicBase).title.lowercased()) right now, so this is a programmed conditioning session.")
+            summary = tr("Your sport needs \((decision.conditioning ?? .aerobicBase).title.lowercased()), and nothing on your schedule covers enough of it this week. This is a short session for it.")
         case .recovery:
             if r.contains(.gameYesterday) { summary = "You played yesterday. Today is easy movement — recovery is part of the plan." }
             else if r.contains(.reflectionSomethingHurt) { summary = "You said something hurt last night, so today is gentle movement only. If it still hurts, tell a coach or athletic trainer." }

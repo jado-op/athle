@@ -12,7 +12,7 @@ public struct SetupFlowView: View {
     @Environment(\.modelContext) private var modelContext
 
     private enum Step: Int, CaseIterable {
-        case sport, position, sportFit, goal, motivation, season, seasonPlan, equipment, planInputs, twinLearns, device, connect, campus, appearance, reminder, privacy, finishing, tour
+        case sport, position, sportFit, goal, motivation, season, seasonPlan, equipment, experience, planInputs, twinLearns, device, connect, campus, appearance, reminder, privacy, finishing, tour
     }
 
     @State private var step: Step = .sport
@@ -26,6 +26,7 @@ public struct SetupFlowView: View {
     @State private var seasonEnd = Date.now
     @State private var equipment: Set<String> = []
     @State private var trainsUnderCoach: Bool?
+    @State private var experience: ExperienceAnswer?
     /// "Do you track sleep or training with a device?" (owner, 2026-12-15) and which ones.
     @State private var tracksWithDevice: Bool?
     @State private var devices: Set<TrackingDevice> = []
@@ -123,15 +124,24 @@ public struct SetupFlowView: View {
             case .equipment:
                 QuestionStep(
                     progress: progress, question: "What can you train with?", hint: "Only pick what you actually have access to. Nothing is fine too.",
-                    onBack: { go(.seasonPlan) }, tone: .training, onContinue: { go(.planInputs) }
+                    onBack: { go(.seasonPlan) }, tone: .training, onContinue: { go(.experience) }
                 ) {
                     EquipmentChooser(selection: $equipment)
+                }
+            case .experience:
+                // Decides sets, reps, jumps and which lifts are offered from the first workout, so it is asked before
+                // it, never assumed. "Not sure" is an answer: the plan then starts the careful way.
+                QuestionStep(
+                    progress: progress, question: "How long have you been lifting?", hint: "Your first workouts follow this. Change it anytime in Me.",
+                    buttonEnabled: experience != nil, onBack: { go(.equipment) }, tone: .training, onContinue: { go(.planInputs) }
+                ) {
+                    ExperienceChooser(selection: $experience)
                 }
             case .planInputs:
                 QuestionStep(
                     progress: progress, question: "Every day is decided fresh",
                     hint: "Each morning ATHLE reads these and picks today's workout. When one changes, the plan follows.",
-                    onBack: { go(.equipment) }, tone: .body, onContinue: { go(.twinLearns) }
+                    onBack: { go(.experience) }, tone: .body, onContinue: { go(.twinLearns) }
                 ) {
                     PlanInputsGraphic()
                         .padding(.vertical, Space.m)
@@ -382,6 +392,7 @@ public struct SetupFlowView: View {
         started = true
         athlete.equipmentAvailable = Array(equipment).sorted()
         athlete.trainsUnderCoach = trainsUnderCoach ?? false
+        experience?.save()
         modelContext.insert(AthleteSport(
             sportSlug: sport.slug, positionSlug: positionSlug, formatSlug: formatSlug,
             seasonStart: seasonStart, seasonEnd: seasonEnd, isPrimary: true, athlete: athlete

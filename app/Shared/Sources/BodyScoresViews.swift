@@ -11,6 +11,10 @@ struct BodyToday: Equatable {
     var recovery: BodyScores.Recovery?
     var strain: BodyScores.Strain
     var muscles: [BodyScores.Muscle]
+    /// Today's check-in is in: an empty Recovery is then still learning, not waiting for the check-in.
+    var checkedIn = false
+    /// Something was ever logged (a workout, a practice, a game). Without it, "ready" and "rest" would be guesses.
+    var hasHistory = true
 
     static let empty = BodyToday(sleepLast: nil, sleepUsual: nil, recovery: nil, strain: BodyScores.strain([]), muscles: [])
 }
@@ -35,7 +39,8 @@ enum BodyScoresStore {
         input.sleepUsual = usual
         input.checkInZ = athlete.checkIns.first { calendar.isDate($0.date, inSameDayAs: now) }?.readinessZ
         input.breathingRaised = morning.breathingRaised
-        input.temperatureRaised = morning.temperatureRaised
+        // Never on its own (a cycle, a warm room): only next to another sign, the rule `HeartMorning.signs` uses.
+        input.temperatureRaised = morning.temperatureCounts
         var recovery = BodyScores.recovery(input)
         // Sick or concussed: the body is busy getting well, whatever the watch says.
         let status = DayStatusStore.status()
@@ -64,8 +69,12 @@ enum BodyScoresStore {
 
         var tired: Set<GymRegion> = []
         for (region, level) in AthleteContextStore.signals(on: now).fatigue where level >= 2 { tired.insert(region) }
-        let muscles = history.map { BodyScores.muscles($0, tired: tired) } ?? []
-        return BodyToday(sleepLast: last, sleepUsual: usual, recovery: recovery, strain: BodyScores.strain(efforts), muscles: muscles)
+                let hasHistory = !athlete.sessions.isEmpty || !PracticeLogStore.logs.isEmpty || !games.isEmpty
+            || athlete.competitions.contains { $0.date < now } || !ExternalWorkoutStore.recent.isEmpty
+        // Nothing ever logged: no region is "ready", it is unknown.
+        let muscles = hasHistory ? history.map { BodyScores.muscles($0, tired: tired) } ?? [] : []
+        return BodyToday(sleepLast: last, sleepUsual: usual, recovery: recovery, strain: BodyScores.strain(efforts), muscles: muscles,
+                         checkedIn: athlete.checkIns.contains { calendar.isDate($0.date, inSameDayAs: now) }, hasHistory: hasHistory)
     }
 
     /// Hours asleep by morning: the check-in's answer, a measured night over it (measured counts for more).
@@ -347,9 +356,9 @@ struct TwinBodyWidgets: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var tick = 0
 
-    /// The biggest changes, without the lift the Strength widget already shows.
+    /// The biggest improvements (never a longer week or a later bedtime under that title), without the lift the Strength widget already shows.
     private var improvements: [TwinChange] {
-        Array(changes.filter { change in strength.map { change.name != $0.name } ?? true }.sorted { $0.size > $1.size }.prefix(5))
+        Array(changes.filter { $0.better == true }.filter { change in strength.map { change.name != $0.name } ?? true }.sorted { $0.size > $1.size }.prefix(5))
     }
 
     var body: some View {

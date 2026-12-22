@@ -575,7 +575,13 @@ enum WeeklyPlan {
                 if let slot = planned.slot, custom.workout(for: .gym(slot)) != nil { return planned }
                 // On a practice day the strength session follows practice (the same one Today shows).
                 let practiceDay = PracticeSchedule.hasPractice(on: planned.date, calendar: calendar)
-                guard var built = TodayEngine.session(practiceDay ? .afterPractice : .gymDevelopment, athlete: athlete,
+                // The day before a game and the day after it the engine decides, as it will on the day: asking for a gym
+                // session here showed 40 minutes that became a 20-minute primer in the morning (Project Zero B9).
+                let besideGame = athlete.competitions.contains { game in
+                    abs(calendar.dateComponents([.day], from: calendar.startOfDay(for: game.date), to: calendar.startOfDay(for: planned.date)).day ?? 9) == 1
+                }
+                let ask: SessionType? = practiceDay ? .afterPractice : besideGame ? nil : .gymDevelopment
+                guard var built = TodayEngine.session(ask, athlete: athlete,
                                                       sessions: athlete.sessions, catalogue: catalogue,
                                                       date: planned.date, plannedGymDay: true) else { return planned }
                 built.slot = planned.slot

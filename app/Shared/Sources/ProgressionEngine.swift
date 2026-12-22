@@ -43,7 +43,8 @@ public enum ProgressionEngine {
     public static func next(
         last sets: [LoggedSet], dose: Dose, sessionRPE: Int?, isYouth: Bool, stepKg: Double, deload: Bool = false,
         previous: [LoggedSet]? = nil, previousRPE: Int? = nil, painInArea: Bool = false, shortSleep: Bool = false,
-        maintain: Bool = false, learning: Bool = false, firstAfterDeload: Bool = false, reduced: Bool = false
+        maintain: Bool = false, learning: Bool = false, firstAfterDeload: Bool = false, reduced: Bool = false,
+        comeback: Bool = false
     ) -> ProgressionTarget? {
         guard !sets.isEmpty else { return nil }
         func steady(_ sets: [LoggedSet], _ rpe: Int?) -> Bool {
@@ -78,7 +79,9 @@ public enum ProgressionEngine {
         // light still steps up: maintenance keeps the intensity (Rønnestad 2011, Bosquet 2007).
         // The first session after a lighter week goes back to the last normal week's weight: no step up yet.
         // A reduced session (phase 2.5: taper, the twin easing, a lighter ask) never steps up either.
-        let mayBuild = mayStep && !maintain && !firstAfterDeload && !reduced
+        // Neither does the first time back after a break or an easing-in session (`TrainingDay.isComeback`, pain, illness):
+        // the sessions that earned the step were before it.
+        let mayBuild = mayStep && !maintain && !firstAfterDeload && !reduced && !comeback
         let keeping = "Keeping strength this phase: same weight, clean reps."
         // Why it doesn't step up: pain first, then not enough steady sessions.
         func holding(_ reps: Int?, _ kg: Double?, _ secs: Int?, _ same: String) -> ProgressionTarget {
@@ -109,6 +112,10 @@ public enum ProgressionEngine {
                 if twoSteady && mayBuild {
                     return ProgressionTarget(reps: target, weightKg: weight + stepKg, seconds: nil,
                                              note: "Two steady sessions in a row: one step heavier.", state: .progress)
+                }
+                if comeback, mayStep {
+                    return ProgressionTarget(reps: target, weightKg: weight, seconds: nil,
+                                             note: "Back after a break: last time's weight at most — go lighter if it feels heavy.", state: .hold)
                 }
                 if reduced, mayStep {
                     return ProgressionTarget(reps: target, weightKg: weight, seconds: nil,
@@ -175,6 +182,17 @@ public struct ProgressionReference: Sendable, Equatable {
     public var previousRPE: Int?
     /// The most recent session was in a deload week: the next normal one goes back to `last`, no step up.
     public var firstAfterDeload: Bool
+    /// When `last` was done.
+    public var lastStart: Date = .distantPast
+
+    /// Whether a break lies between the last time and today: 14 days or more without a strength day, the gap
+    /// `TrainingDay.isComeback` uses. The easing-in sessions may have trained other lifts, so each lift asks for itself.
+    public func isAfterBreak(strengthDays: [Date], today: Date, calendar: Calendar = .current) -> Bool {
+        let first = calendar.startOfDay(for: lastStart), end = calendar.startOfDay(for: today)
+        guard first < end else { return false }
+        let days = Set(strengthDays.map { calendar.startOfDay(for: $0) }.filter { $0 > first && $0 < end }).union([first, end]).sorted()
+        return zip(days, days.dropFirst()).contains { (calendar.dateComponents([.day], from: $0, to: $1).day ?? 0) >= 14 }
+    }
 
     public static func from(_ sessions: [ProgressionSession]) -> ProgressionReference? {
         let newestFirst = sessions.filter { !$0.sets.isEmpty }.sorted { $0.start > $1.start }
@@ -182,7 +200,7 @@ public struct ProgressionReference: Sendable, Equatable {
         guard let last = normal.first ?? newestFirst.first else { return nil }
         let previous = normal.count > 1 ? normal[1] : nil
         return ProgressionReference(last: last.sets, lastRPE: last.rpe, previous: previous?.sets, previousRPE: previous?.rpe,
-                                    firstAfterDeload: newestFirst.first?.deload == true && !normal.isEmpty)
+                                    firstAfterDeload: newestFirst.first?.deload == true && !normal.isEmpty, lastStart: last.start)
     }
 }
 

@@ -39,7 +39,7 @@ struct CompetitionHubView: View {
         editingGame = nil
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 450_000_000)
-            context.delete(game)
+            CalendarSync.removeForAthlete(game, context: context)
             try? context.save()
             revision += 1
             results = CompetitionStore.results()
@@ -651,6 +651,7 @@ struct AddGameForm: View {
     private func save() {
         let trimmed = notes.trimmingCharacters(in: .whitespacesAndNewlines)
         if let game = editing {
+            CalendarSync.keepAthleteVersion(of: game)
             game.date = date
             game.kind = kind
             game.isHome = isHome

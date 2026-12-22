@@ -124,7 +124,7 @@ struct MeView: View {
                                 detail: equipmentDetail) { activeSheet = .equipment }
                         menuDivider
                         menuRow("Training experience", icon: "figure.strengthtraining.traditional", tint: AppTheme.coral,
-                                detail: TrainingExperience.saved?.title ?? "Not set") { activeSheet = .experience }
+                                detail: TrainingExperience.saved?.title ?? (TrainingExperience.isUnsure ? "Not sure" : "Not set")) { activeSheet = .experience }
                         menuDivider
                         coachToggleRow
                     }
@@ -866,24 +866,18 @@ struct EquipmentEditorSheet: View {
 struct ExperienceEditorSheet: View {
     let onSaved: () -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var selection: TrainingExperience = .current
+    /// Nothing is ticked for an athlete who was never asked.
+    @State private var selection: ExperienceAnswer? = .saved
 
     var body: some View {
         StepScaffold(title: "Training experience", subtitle: "Your plan's sets, reps and jumps follow this.", 
                      onClose: { dismiss() }, onConfirm: save) {
-            VStack(spacing: Space.s) {
-                ForEach(TrainingExperience.allCases, id: \.self) { level in
-                    Button { selection = level } label: {
-                        OptionRow(title: level.title, subtitle: level.detail, isSelected: selection == level)
-                    }
-                    .buttonStyle(.pressable)
-                }
-            }
+            ExperienceChooser(selection: $selection)
         }
     }
 
     private func save() {
-        TrainingExperience.saved = selection
+        selection?.save()
         onSaved()
         dismiss()
     }

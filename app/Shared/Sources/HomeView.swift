@@ -104,6 +104,7 @@ struct HomeView: View {
         case checkIn, history, dayStatus, todayPlan, schedule, reflection, search, safety, seasonReview, tournament
         /// "How hard was it, what did it train?" after a workout from Apple Health.
         case workoutCheck
+        case experience
         var id: String { rawValue }
     }
 
@@ -464,6 +465,8 @@ struct HomeView: View {
                         .zoomDestination("glance.body", in: zoomFromTile == "glance.body" ? glanceZoom : nil)
                 case .history:
                     SessionHistoryView()
+                case .experience:
+                    ExperienceEditorSheet(onSaved: { onPlanInputsChanged() })
                 case .dayStatus:
                     DayStatusSheet(current: status) { newStatus, days in
                         DayStatusStore.set(newStatus, days: days)
@@ -723,7 +726,7 @@ struct HomeView: View {
                                 note: bodyToday.sleepLast == nil ? "No night yet" : bodyToday.sleepUsual == nil ? "Learning your usual" : nil)
                     scoreColumn("Recovery", value: bodyToday.recovery.map { "\($0.percent) %" } ?? "–",
                                 bar: bodyToday.recovery.map { Double($0.percent) / 100 },
-                                note: bodyToday.recovery == nil ? "After your check-in" : bodyToday.recovery?.band.word)
+                                note: bodyToday.recovery == nil ? (bodyToday.checkedIn ? "Learning your usual" : "After your check-in") : bodyToday.recovery?.band.word)
                 }
             }
             .buttonStyle(.pressable)
@@ -778,7 +781,8 @@ struct HomeView: View {
             } label: {
                 HStack(spacing: Space.s) {
                     Image(systemName: "checkmark.circle").accessibilityHidden(true)
-                    Text(tr("Checked in at \(checkIn.date.formatted(date: .omitted, time: .shortened))"))
+                    // The check-in's own date is only a day; its time is kept beside it (unknown for one from another phone).
+                    Text(CheckInMoment.time(on: checkIn.date).map { tr("Checked in at \($0.formatted(date: .omitted, time: .shortened))") } ?? tr("Checked in today"))
                     Spacer(minLength: 0)
                     Text("Change").foregroundStyle(AppTheme.secondaryText)
                 }
@@ -1150,7 +1154,8 @@ struct HomeView: View {
             ButtonRow {
                 Button {
                     let logged = Set(open.sets.map(\.itemSlug))
-                    let plan = todaysWorkout.map(\.session).flatMap { logged.isSubset(of: Set($0.items.map(\.itemSlug))) ? $0 : nil }
+                    // The workout as it was when the app closed; from before it was kept, today's plan if it still fits.
+                    let plan = OpenWorkoutStore.load(sessionID: open.clientId)?.planned(on: open.startedAt) ?? todaysWorkout.map(\.session).flatMap { logged.isSubset(of: Set($0.items.map(\.itemSlug))) ? $0 : nil }
                     liveLaunch = LiveSessionLaunch(planned: plan, kind: SessionKinds.kind(of: open.clientId), resuming: open)
                 } label: { Text("Resume") }
                 .buttonStyle(.primary)
@@ -1412,6 +1417,11 @@ struct HomeView: View {
                         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
                     }
                     .transition(noticeTransition)
+                }
+                // Set up before the setup asked: until they say, the plan assumes some experience (Project Zero A3).
+                if TrainingExperience.wasNeverAsked {
+                    ExperienceAskCard { activeSheet = .experience }
+                        .transition(noticeTransition)
                 }
                 // Morning reminders are off by default: offered once, after a couple of
                 // check-ins (a tap on it opens the check-in itself).

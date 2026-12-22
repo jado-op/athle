@@ -347,6 +347,16 @@ final class Simulator {
     }
     private func has(_ kind: String, on d: Int) -> Bool { !active(kind, on: d).isEmpty }
 
+    /// `TodayEngine.strengthDays`: days with loaded lifting before day `d`.
+    private func strengthDays(before d: Int) -> [Date] {
+        sessions.filter { s in
+            s.day < d && (s.told != nil || s.sets.contains { set in
+                guard let p = catalogue.item(set.slug)?.planProfile else { return false }
+                return p.role == "primary" || p.role == "secondary"
+            })
+        }.map { dayDate($0.day) }
+    }
+
     /// Days off everything: a break, sick, travel without training.
     private func onBreak(_ d: Int) -> Bool { has("break", on: d) }
     private func sick(_ d: Int) -> Bool { has("illness", on: d) }
@@ -648,13 +658,7 @@ final class Simulator {
         }
         day.painReturn = PainReturn.days(reports: painReports, resolvedDays: resolvedDays(upTo: d), today: date, calendar: simCalendar,
                                          resolvedAreas: resolvedAreas(upTo: d))
-        let strengthDays = sessions.filter { s in
-            s.told != nil || s.sets.contains { set in
-                guard let p = catalogue.item(set.slug)?.planProfile else { return false }
-                return p.role == "primary" || p.role == "secondary"
-            }
-        }.map { dayDate($0.day) }
-        day.gymComeback = TrainingDay.isComeback(strengthDays: strengthDays, before: date, calendar: simCalendar)
+        day.gymComeback = TrainingDay.isComeback(strengthDays: strengthDays(before: d + 1), before: date, calendar: simCalendar)
         let words = SportLanguage.of(sportSlug(d), format: athlete.format)
         day.event = words.event
         day.events = words.events
@@ -999,7 +1003,10 @@ final class Simulator {
                         : ProgressionEngine.shortSleep(lastNight: nightHours(d), average: (max(0, d - 2)...d).map(nightHours).reduce(0, +) / Double(min(3, d + 1))),
                     maintain: (session.decision ?? decision).intent == .maintain, learning: day.experience == .beginner,
                     firstAfterDeload: reference.firstAfterDeload && !deload,
-                    reduced: (session.decision ?? decision).intent == .reduced) {
+                    reduced: (session.decision ?? decision).intent == .reduced,
+                    // As in the app (`LiveSessionView.prefill`).
+                    comeback: (session.decision ?? decision).intent == .returning
+                        || reference.isAfterBreak(strengthDays: strengthDays(before: d), today: dayDate(d), calendar: simCalendar)) {
                     if let w = target.weightKg { state.weight = w }
                     progressionNotes.append("\(info.name): \(target.state.rawValue) — \(target.note)")
                 }

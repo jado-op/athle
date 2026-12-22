@@ -70,6 +70,7 @@ public struct SessionLogger {
     /// minutes a set, at most 90 minutes.
     public func close(_ session: Session) throws {
         let minutes = min(90, max(5, session.sets.count * 3))
+        OpenWorkoutStore.clear()
         session.endedAt = session.startedAt.addingTimeInterval(Double(minutes) * 60)
         session.minutes = minutes
         session.syncedAt = nil
@@ -80,11 +81,15 @@ public struct SessionLogger {
     /// `minutes` is derived from the actual elapsed wall-clock time rather
     /// than asked for, since the athlete already told the app when they
     /// started.
-    public func finishSession(_ session: Session, sessionRPE: Int) throws {
-        let endedAt = Date.now
-        session.endedAt = endedAt
-        session.sessionRPE = sessionRPE
-        session.minutes = max(0, Int(endedAt.timeIntervalSince(session.startedAt) / 60))
+    /// `sessionRPE` nil: the athlete didn't rate it — kept as unknown, never filled in. `awaySeconds`: how long the
+    /// app was closed in between (`OpenWorkout`); a workout carried on hours later isn't hours long.
+    public func finishSession(_ session: Session, sessionRPE: Int?, awaySeconds: Double = 0, now: Date = .now) throws {
+        let active = OpenWorkout.activeSeconds(start: session.startedAt, now: now, away: awaySeconds)
+        // The end follows the active time, as `close` does, so Health gets the workout's real length too.
+        session.endedAt = session.startedAt.addingTimeInterval(active)
+        // 0 on the scale is rest; a finished workout is at least 1 (the server's range).
+        session.sessionRPE = sessionRPE.map { min(10, max(1, $0)) }
+        session.minutes = Int(active / 60)
         session.syncedAt = nil
         try modelContext.save()
     }

@@ -245,6 +245,8 @@ public struct TwinReport: Sendable {
         public var checkIns: Int
         public var sessions: Int
         public var games: Int
+        /// Days since the first of them; `weeks` counts a started week as one.
+        public var days: Int = 0
     }
 
     /// Things holding the athlete back, most important first; each has a briefing.
@@ -339,7 +341,7 @@ public enum TwinAnalysis {
             let earliest = (mornings.map(\.date) + games + sessions).min() ?? today
             let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: earliest), to: today).day ?? 0
             counts = TwinReport.Counts(weeks: max(1, Int((Double(days) / 7).rounded(.up))), checkIns: mornings.count,
-                                       sessions: sessions.count, games: gameDays.count)
+                                       sessions: sessions.count, games: gameDays.count, days: days)
         }
 
         func day(_ date: Date) -> Date { calendar.startOfDay(for: date) }

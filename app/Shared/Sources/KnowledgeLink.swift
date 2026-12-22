@@ -68,7 +68,8 @@ extension PlanningRules {
         context.practiceEffort = PracticeLogStore.log(on: todayKey)?.hard
         context.practiceMinutes = PracticeSchedule.time(on: now, calendar: calendar).map { max(0, $0.end - $0.start) }
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) ?? now
-        context.competitionToday = athlete.competitions.contains { calendar.isDate($0.date, inSameDayAs: now) }
+        // The same question, the same answer as the engine ("no game today" in the check-in counts here too).
+        context.competitionToday = TodayEngine.gameOn(athlete, date: now, calendar: calendar)
         context.competitionTomorrow = athlete.competitions.contains { calendar.isDate($0.date, inSameDayAs: tomorrow) }
         // Missing data is shown as missing, never counted as rest (§9, §23).
         let checkInDays = Set(athlete.checkIns.map { DayKey.of($0.date, calendar: calendar) })

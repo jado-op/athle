@@ -11,14 +11,32 @@ public enum TrainingExperience: String, CaseIterable, Codable, Sendable {
 
     static let key = "profile.trainingExperience"
 
-    /// What the athlete picked; nil until they pick (the plan then treats
-    /// them as `.intermediate`, which is how it always built plans).
+    /// Asked, and answered "not sure": known to be unknown, unlike an athlete who was never asked.
+    static let unsureKey = "profile.trainingExperienceUnsure"
+
+    /// What the athlete picked; nil until they pick.
     public static var saved: TrainingExperience? {
         get { UserDefaults.standard.string(forKey: key).flatMap(TrainingExperience.init(rawValue:)) }
-        set { UserDefaults.standard.set(newValue?.rawValue, forKey: key) }
+        set {
+            UserDefaults.standard.set(newValue?.rawValue, forKey: key)
+            UserDefaults.standard.removeObject(forKey: unsureKey)
+        }
     }
 
-    public static var current: TrainingExperience { saved ?? .intermediate }
+    public static var isUnsure: Bool { saved == nil && UserDefaults.standard.bool(forKey: unsureKey) }
+
+    /// "Not sure": no level is claimed, and the plan starts the careful way until the athlete picks one.
+    public static func answerUnsure() {
+        saved = nil
+        UserDefaults.standard.set(true, forKey: unsureKey)
+    }
+
+    /// What the plan is built for. "Not sure" plans like a new lifter. An athlete from before the setup asked (nothing
+    /// saved at all) keeps the plan they have been training on; Home asks them once (`ExperienceAskCard`).
+    public static var current: TrainingExperience { saved ?? (isUnsure ? .beginner : .intermediate) }
+
+    /// Never asked: neither a level nor "not sure".
+    public static var wasNeverAsked: Bool { saved == nil && !isUnsure }
 
     public var title: String {
         switch self {

@@ -28,24 +28,6 @@ enum SportIcon {
     }
 }
 
-enum SeasonDefaults {
-    /// Winter sports (basketball: Nov–March) wrap into the next year — an
-    /// end month numerically below the start month means "next year".
-    static func dates(for sport: SportInfo, calendar: Calendar = .current, now: Date = .now) -> (start: Date, end: Date) {
-        let year = calendar.component(.year, from: now)
-        let startMonth = sport.monthRange.first ?? 1
-        let endMonth = sport.monthRange.count > 1 ? sport.monthRange[1] : startMonth
-        let endYear = endMonth < startMonth ? year + 1 : year
-        let start = calendar.date(from: DateComponents(year: year, month: startMonth, day: 1)) ?? now
-        let end = calendar.date(from: DateComponents(year: endYear, month: endMonth + 1, day: 0)) ?? start
-        return (start, end)
-    }
-
-    static func label(_ season: String) -> String {
-        season.replacingOccurrences(of: "_", with: " ").capitalized
-    }
-}
-
 enum EquipmentCatalog {
     /// Everything an athlete might own. `.none` tags (a wall, a step) are
     /// assumed and never asked about.
@@ -301,6 +283,43 @@ struct EquipmentChooser: View {
                     .accessibilityAddTraits(selection.contains(space.tag) ? .isSelected : [])
                 }
             }
+        }
+    }
+}
+
+/// What the athlete can say about their training experience: a level, or that they don't know.
+enum ExperienceAnswer: Hashable {
+    case level(TrainingExperience)
+    case unsure
+
+    static var saved: ExperienceAnswer? {
+        TrainingExperience.saved.map { .level($0) } ?? (TrainingExperience.isUnsure ? .unsure : nil)
+    }
+
+    func save() {
+        switch self {
+        case .level(let level): TrainingExperience.saved = level
+        case .unsure: TrainingExperience.answerUnsure()
+        }
+    }
+}
+
+/// The three levels and "Not sure": the same choice in the setup and in Me.
+struct ExperienceChooser: View {
+    @Binding var selection: ExperienceAnswer?
+
+    var body: some View {
+        VStack(spacing: Space.s) {
+            ForEach(TrainingExperience.allCases, id: \.self) { level in
+                Button { selection = .level(level) } label: {
+                    OptionRow(title: level.title, subtitle: level.detail, isSelected: selection == .level(level))
+                }
+                .buttonStyle(.pressable)
+            }
+            Button { selection = .unsure } label: {
+                OptionRow(title: "Not sure", subtitle: "We start easy and careful", isSelected: selection == .unsure)
+            }
+            .buttonStyle(.pressable)
         }
     }
 }

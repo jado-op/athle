@@ -33,7 +33,9 @@ final class WatchSessionModel {
     var restTotal = 0
     var isFinishing = false
     var summary: Summary?
-    var rpe: Double = 6
+    /// The crown's position. It counts as an answer only once turned or tapped (`rated`).
+    var rpe: Double = 5
+    var rated = false
     /// The last set, for 6 s of Undo.
     var undoable: (set: SetLog, item: Int)?
     /// A timed set's clock: when it started (read from the clock, so a dropped wrist keeps it right).
@@ -273,7 +275,7 @@ final class WatchSessionModel {
         let result = Summary(minutes: minutes, sets: loggedSets,
                              averageHeart: workout.averageHeartRate > 0 ? Int(workout.averageHeartRate) : nil,
                              kcal: Int(workout.activeEnergy))
-        try? SessionLogger(modelContext: context).finishSession(session, sessionRPE: Int(rpe.rounded()))
+        try? SessionLogger(modelContext: context).finishSession(session, sessionRPE: rated ? Int(rpe.rounded()) : nil)
         workout.end { workoutId in
             session.healthKitWorkoutId = workoutId
             try? context.save()
@@ -669,28 +671,23 @@ struct WatchRPEView: View {
     @Bindable var model: WatchSessionModel
     let onSave: () -> Void
 
-    private var word: String {
-        switch Int(model.rpe.rounded()) {
-        case ...2: "Easy"
-        case 3...4: "Moderate"
-        case 5...6: "Hard"
-        case 7...8: "Very hard"
-        default: "Max"
-        }
-    }
+    /// The same words as on the iPhone (Foster's scale), so a number means the same on both.
+    private var word: String { model.rated ? WorkoutTagging.word(Int(model.rpe.rounded())) : "Turn the crown" }
 
     var body: some View {
         VStack(spacing: 6) {
             Text("How hard was that?")
                 .font(.system(size: 16, weight: .semibold))
                 .multilineTextAlignment(.center)
-            WatchFigure(value: "\(Int(model.rpe.rounded()))", unit: "of 10", size: 50)
+            WatchFigure(value: model.rated ? "\(Int(model.rpe.rounded()))" : "–", unit: "of 10", size: 50)
+                .onTapGesture { model.rated = true }
+                .onChange(of: model.rpe) { _, _ in model.rated = true }
                 .focusable()
                 .digitalCrownRotation($model.rpe, from: 1, through: 10, by: 1, sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
             Text(word)
                 .font(.system(size: 13))
                 .foregroundStyle(WatchInk.secondary)
-            Button(model.loggedSets == 0 ? "Close" : "Save") { onSave() }
+            Button(model.loggedSets == 0 ? "Close" : model.rated ? "Save" : "Save without a rating") { onSave() }
                 .buttonStyle(.spark)
             // Ended by mistake: back to the session.
             if !model.allDone {

@@ -456,7 +456,8 @@ struct AcademyHomeView: View {
     private var headerFacts: [String] {
         var facts = [meta]
         if let seasonNote { facts.append(seasonNote) }
-        if let report { facts.append(countedNoun(report.counts.weeks, "week") + " of your data") }
+        // Not on day one: a week of data is one that has passed.
+        if let report, report.counts.days >= 7 { facts.append(countedNoun(report.counts.weeks, "week") + " of your data") }
         return facts
     }
 

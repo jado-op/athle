@@ -547,6 +547,14 @@ public enum ScheduleStore {
         set { UserDefaults.standard.set(newValue.sorted(), forKey: hiddenGamesKey) }
     }
 
+    static let editedGamesKey = "calendar.editedGames"
+
+    /// Imported games the athlete changed: a download never overwrites them.
+    public static var editedGameIDs: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: editedGamesKey) ?? []) }
+        set { UserDefaults.standard.set(newValue.sorted(), forKey: editedGamesKey) }
+    }
+
     /// Week starts (seconds since 1970) the athlete marked as exam weeks.
     public static var manualExamWeeks: Set<Double> {
         get { Set(UserDefaults.standard.array(forKey: examWeeksKey) as? [Double] ?? []) }

@@ -207,6 +207,11 @@ struct TellView: View {
         }
     }
 
+    /// Everything this message changes, a moved competition looked up in the athlete's own list.
+    private func allChanges(_ parsed: TellParser.Result) -> [TellParser.Proposal] {
+        changes(parsed.moves.flatMap { TellParser.moved($0, known: athlete.competitions.map(\.date)) } + parsed.proposals)
+    }
+
     /// The proposals, a span ("holiday Friday until Monday") as one row per
     /// day so any single day can be unticked.
     private func changes(_ proposals: [TellParser.Proposal]) -> [TellParser.Proposal] {
@@ -240,7 +245,7 @@ struct TellView: View {
     @ViewBuilder
     private var proposals: some View {
         let parsed = result
-        let all = changes(parsed.proposals)
+        let all = allChanges(parsed)
         let chosen = all.enumerated().filter { !skipped.contains($0.offset) }.map(\.element)
         if let safety = parsed.safety {
             Label(safety, systemImage: "exclamationmark.triangle.fill")
@@ -653,7 +658,8 @@ struct TellView: View {
         if game { choices.insert(.game) }
         if practice == true || game { choices.subtract(DayChoice.allCases.filter(\.standsAlone)) }
         guard !choices.isEmpty else {
-            DayChoiceStore.set(nil, on: date)
+            // The practice override just told stays; only the emptied answer goes.
+            DayChoiceStore.forget(on: date)
             return
         }
         let level = choices.contains(.practice) ? (intensity ?? said.practice ?? .normal) : nil
@@ -722,7 +728,7 @@ struct TellView: View {
                 markSaidDay(date, game: true)
                 // Told again ("match Saturday 4pm"): the one already there gets the time and note.
                 if let same = athlete.competitions.first(where: { calendar.isDate($0.date, inSameDayAs: date) && $0.kind == stored }) {
-                    if case .competition(_, _, _, true) = proposal { same.date = date }
+                    if case .competition(_, _, _, true) = proposal { CalendarSync.keepAthleteVersion(of: same); same.date = date }
                     if let note, !note.isEmpty { same.notes = note }
                     try? modelContext.save()
                     lines.append(title(proposal))
@@ -842,7 +848,7 @@ struct TellView: View {
                 let line = title(proposal)
                 let gone = athlete.competitions.filter { calendar.isDate($0.date, inSameDayAs: date) }
                 guard !gone.isEmpty else { continue }
-                for competition in gone { modelContext.delete(competition) }
+                for competition in gone { CalendarSync.removeForAthlete(competition, context: modelContext) }
                 try? modelContext.save()
                 lines.append(line.replacingOccurrences(of: "Remove the", with: "Removed the"))
                 continue

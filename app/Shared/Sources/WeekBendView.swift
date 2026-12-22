@@ -149,7 +149,7 @@ struct WeekBendView: View {
             Button(tr("Remove the \(event.lowercased())"), role: .destructive) {
                 let kind = existing.kind, start = existing.date, notes = existing.notes, isHome = existing.isHome
                 bend(tr("\(event) removed")) {
-                    modelContext.delete(existing)
+                    CalendarSync.removeForAthlete(existing, context: modelContext)
                     try? modelContext.save()
                 } undo: {
                     modelContext.insert(Competition(sportSlug: athlete.activeSport?.sportSlug ?? "general", date: start, kind: kind,

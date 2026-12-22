@@ -110,14 +110,17 @@ public enum ReadinessRule {
                     : named.dropLast().joined(separator: ", ") + " and " + (named.last ?? "")
                 candidates.append((.recovery, list.prefix(1).uppercased() + list.dropFirst() + " together: a recovery day helps you bounce back."))
             } else if flags == 1 || answers.soreness >= 4 || answers.energy <= 2 || shortNights {
-                let reason = answers.soreness >= 4 ? "You're more sore than usual, so today is a bit lighter."
+                let reason = answers.soreness >= 4 ? "You're quite sore, so today is a bit lighter."
                     : (answers.energy <= 2 ? "Your energy is low, so today is a bit lighter."
                        : ((hours ?? 8) < 6 ? "Short sleep, so today is a bit lighter."
                           : shortNights ? "Your watch shows several short nights, so today is a bit lighter."
                           : "You're feeling the load, so today is a bit lighter."))
                 candidates.append((.reduced, reason))
             } else {
-                candidates.append((.normal, "You're feeling good — train as planned."))
+                // Said back only what was answered: moderate soreness or stress changes nothing here, but it isn't "good".
+                let good = answers.energy >= 4 && answers.sleepQuality >= 3 && answers.soreness <= 2 && answers.stress <= 3
+                candidates.append((.normal, good ? "You're feeling good — train as planned."
+                                                 : "Nothing in your check-in changes today's plan."))
             }
         }
         if let personalBand {

@@ -33,6 +33,8 @@ public struct TwinChange: Identifiable, Equatable, Sendable {
     public var size: Double
     /// The "What I know about you" line with the evidence for it, when there is one.
     public var lineID: String?
+    /// Performances only: whether the newest result is better than the first. Nil: neither good nor bad by itself.
+    public var better: Bool? = nil
 
     public var since: Date? { points.first?.date }
 }
@@ -66,17 +68,17 @@ public enum TwinChanges {
         let since = calendar.date(byAdding: .day, value: -lookbackDays, to: input.now) ?? input.now
         var out: [TwinChange] = []
 
-        // Performing: each performance from its first result in the window to its best now.
+        // Performing: each performance from its first result in the window to its newest. (First to best could never
+        // show a decline; the best stays in Performances.)
         for record in input.performances {
             let history = record.history.filter { $0.date >= since && $0.date <= input.now }
             guard history.count >= 2, let first = history.first, let last = history.last,
                   let span = calendar.dateComponents([.day], from: first.date, to: last.date).day, span >= 14 else { continue }
-            let best = record.higherIsBetter ? history.map(\.value).max() ?? last.value : history.map(\.value).min() ?? last.value
-            let delta = best - first.value
+            let delta = last.value - first.value
             guard abs(delta) > 1e-9, first.value != 0 else { continue }
             out.append(TwinChange(id: "perf.\(record.id)", area: .performing, name: record.name, points: history, unit: record.unit,
-                                  change: signed(delta, unit: record.unit), fromTo: "\(value(first.value, record.unit)) → \(value(best, record.unit))",
-                                  size: abs(delta / first.value), lineID: nil))
+                                  change: signed(delta, unit: record.unit), fromTo: "\(value(first.value, record.unit)) → \(value(last.value, record.unit))",
+                                  size: abs(delta / first.value), lineID: nil, better: (delta > 0) == record.higherIsBetter))
         }
 
         // Changing: the body and the training week, week by week.

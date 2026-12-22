@@ -122,7 +122,9 @@ public enum BodyScores {
         public var unratedMinutes: Int
 
         public var word: String {
-            switch value {
+            // No entry isn't a rest day: the athlete may just not have logged it.
+            if parts.isEmpty { return "Nothing logged" }
+            return switch value {
             case ..<0.1: "Rest"
             case ..<3: "Light"
             case ..<6: "Moderate"
