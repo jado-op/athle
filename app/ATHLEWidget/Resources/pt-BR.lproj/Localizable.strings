@@ -20,7 +20,7 @@
 " Got a code from a teammate or coach? Enter it, paste the link or scan the QR code." = " Recebeu um código de um colega ou treinador? Digite-o, cole o link ou escaneie o QR code.";
 " How you think — not what you lift." = " Como você pensa, não o que você levanta.";
 " In season the aim is to keep strength, so sets are lower." = " Na temporada o objetivo é manter a força, por isso há menos séries.";
-" It ends with %@ minutes of conditioning on a bike or rower." = " Termina com %@ minutos de condicionamento na bike ou no remo.";
+" It ends with %@ minutes of conditioning." = " Termina com %@ minutos de condicionamento.";
 " It has come down from about %@ two months ago — that often goes with getting fitter." = " Caiu de cerca de %@ há dois meses, o que costuma acompanhar o ganho de condicionamento.";
 " It's down from about %@ two months ago. That can go with hard training, short sleep, stress or being run down." = " Caiu de cerca de %@ há dois meses. Isso pode acompanhar treino pesado, sono curto, estresse ou cansaço acumulado.";
 " It's up from about %@ two months ago — that often goes with getting fitter or sleeping better." = " Subiu de cerca de %@ há dois meses, o que costuma acompanhar o ganho de condicionamento ou um sono melhor.";
@@ -206,7 +206,6 @@
 "%@ ms · usual %@" = "%@ ms · habitual %@";
 "%@ new lesson left today · replays are always free" = "%@ lição nova restante hoje · repetições são sempre gratuitas";
 "%@ new lessons left today · replays are always free" = "%@ lições novas restantes hoje · repetições são sempre gratuitas";
-"%@ not trained in two weeks" = "%@ sem treino há duas semanas";
 "%@ of %@ %@ so far" = "%@ de %@ %@ até agora";
 "%@ of %@ done" = "%@ de %@ concluídos";
 "%@ of %@ jumps" = "%@ de %@ saltos";
@@ -349,7 +348,6 @@
 ". Warm up, then save everything for it." = ". Aqueça e guarde todo o resto para isso.";
 "/dataPoints" = "/dataPoints";
 "0 is rest, 10 is the hardest you can go" = "0 é descanso, 10 é o máximo que você consegue";
-"1 = very easy, 10 = the hardest you could do. It tells us how to plan your next days." = "1 = muito fácil, 10 = o mais difícil que você conseguiria. Isso nos diz como planejar seus próximos dias.";
 "1 game ahead" = "1 jogo pela frente";
 "1 is ready for hard work, 4 is just trained hard." = "1 é pronto para trabalho pesado, 4 é acabou de treinar forte.";
 "1 minute" = "1 minuto";
@@ -966,6 +964,7 @@
 "Announcements" = "Avisos";
 "Another gender" = "Outro gênero";
 "Another one that writes to Apple Health" = "Outro que grava no Apple Health";
+"Answer" = "Responder";
 "Answer the questions" = "Responda às perguntas";
 "Anterior deltoid" = "Deltoide anterior";
 "Anti-arch, anti-twist, carries" = "Anti-arqueamento, anti-torção, carregadas";
@@ -1089,6 +1088,7 @@
 "Back" = "Costas";
 "Back %@ frames" = "Voltar %@ quadros";
 "Back 1 frame" = "Voltar 1 quadro";
+"Back after a break: last time's weight at most — go lighter if it feels heavy." = "De volta após uma pausa: no máximo o peso da última vez; use menos se parecer pesado.";
 "Back after being ill: a lighter day. Fever or feeling worse? Stop and rest." = "De volta depois de uma doença: um dia mais leve. Febre ou sentindo-se pior? Pare e descanse.";
 "Back after being ill: day %@ of %@, a lighter day. Fever or feeling worse? Stop and rest." = "De volta depois de uma doença: dia %@ de %@, um dia mais leve. Febre ou sentindo-se pior? Pare e descanse.";
 "Back after being ill: day %@ of %@, light movement only. Fever or feeling worse? Stop and rest." = "De volta depois de uma doença: dia %@ de %@, só movimento leve. Febre ou sentindo-se pior? Pare e descanse.";
@@ -1435,6 +1435,7 @@
 "Check-ins" = "Check-ins";
 "Checked in" = "Check-in feito";
 "Checked in at %@" = "Check-in feito às %@";
+"Checked in today" = "Check-in feito hoje";
 "Checking in every day — even on rest days — is what makes the numbers useful. It takes ten seconds." = "Fazer o check-in todo dia, até nos dias de descanso, é o que torna os números úteis. Leva dez segundos.";
 "Checking it against your next %@ %@" = "Conferindo com o seu próximo %@ %@";
 "Checking messages a few times at set moments is less draining than reacting to every buzz. Most messages can wait 30 minutes." = "Verificar as mensagens algumas vezes em momentos fixos cansa menos do que reagir a cada vibração. A maioria das mensagens pode esperar 30 minutos.";
@@ -1877,7 +1878,6 @@
 "Easy range to finish, nothing tiring." = "Amplitude leve para terminar, nada cansativo.";
 "Easy recovery day" = "Dia leve de recuperação";
 "Easy run" = "Corrida leve";
-"Easy — breathing a little harder" = "Leve: respiração um pouco mais forte";
 "Easy, shorter sessions that build up" = "Sessões leves e curtas que vão evoluindo";
 "Easy-to-digest carbs work best close to training." = "Carboidratos de fácil digestão funcionam melhor perto do treino.";
 "Eat a normal meal 2–4 hours before training, or a small carb snack (banana, toast, cereal bar) 30–60 minutes before if you're hungry." = "Faça uma refeição normal 2–4 horas antes do treino, ou um lanche pequeno de carboidrato (banana, torrada, barra de cereal) 30–60 minutos antes se estiver com fome.";
@@ -1906,7 +1906,6 @@
 "Education and referral; no supplement advice for minors." = "Educação e encaminhamento; sem conselho de suplementos para menores.";
 "Effects vary by task; no constant positive thinking required." = "Os efeitos variam por tarefa; não é preciso pensar positivo o tempo todo.";
 "Effort" = "Esforço";
-"Effort %@ of 10: %@" = "Esforço %@ de 10: %@";
 "Effort %@/10" = "Esforço %@/10";
 "Effort: \"One rep at a time.\"" = "Esforço: \"Uma repetição de cada vez.\"";
 "Eggbeater" = "Eggbeater";
@@ -2071,6 +2070,7 @@
 "Extra trainings" = "Treinos extras";
 "Eyes" = "Olhos";
 "Faigenbaum et al. / NSCA (2009). Youth Resistance Training: Updated Position Statement. JSCR 23(S5)." = "Faigenbaum et al. / NSCA (2009). Youth Resistance Training: Updated Position Statement. JSCR 23(S5).";
+"Fainting, chest pain or trouble breathing: stop now and tell an adult. If it doesn't pass quickly, call the emergency number." = "Desmaio, dor no peito ou dificuldade para respirar: pare agora e avise um adulto. Se não passar rápido, ligue para a emergência.";
 "Falling asleep" = "Adormecer";
 "Falling asleep faster after drinking means you sleep better." = "Adormecer mais rápido depois de beber significa que você dorme melhor.";
 "False" = "Falso";
@@ -2483,7 +2483,6 @@
 "Hard practice today already loads your legs" = "O treino da equipe pesado de hoje já exige das suas pernas";
 "Hard practice yesterday" = "Treino puxado ontem";
 "Hard training, late games, stress and screens can keep you in 'go' mode at night — wired but tired." = "Treino pesado, jogos tardios, estresse e telas podem manter você no modo \"vai\" à noite: ligado, mas cansado.";
-"Hard — only a few words at a time" = "Pesado: só algumas palavras de cada vez";
 "Hard: stop with 1–2 reps left." = "Pesado: pare com 1–2 repetições sobrando.";
 "Harder efforts of a minute or a few minutes, with recovery between. They raise how much work your aerobic system can handle." = "Esforços mais intensos de um minuto ou alguns minutos, com recuperação entre eles. Aumentam a quantidade de trabalho que o seu sistema aeróbico aguenta.";
 "Harder to learn than the exercise it would replace" = "Mais difícil de aprender que o exercício que substituiria";
@@ -2672,6 +2671,7 @@
 "How long" = "Por quanto tempo";
 "How long did the Stanford players extend their sleep?" = "Quanto os jogadores de Stanford estenderam o sono?";
 "How long did you sleep?" = "Quanto você dormiu?";
+"How long have you been lifting?" = "Há quanto tempo você treina força?";
 "How long should a good warm-up take?" = "Quanto deve durar um bom aquecimento?";
 "How long was it?" = "Quanto durou?";
 "How long your legs take to recover" = "Quanto tempo suas pernas levam para se recuperar";
@@ -2921,6 +2921,7 @@
 "It makes muscles bigger" = "Deixa os músculos maiores";
 "It read a %@ wrong — fix it" = "Leu um %@ errado: corrija";
 "It read a workout wrong — fix it" = "Leu um treino errado: corrija";
+"It tells us how to plan your next days. Not sure? Save without a rating." = "Isso nos ajuda a planejar seus próximos dias. Não tem certeza? Salve sem avaliar.";
 "It tells you what to do." = "Diz o que fazer.";
 "It trains %@, which you chose as a development goal." = "Treina %@, que você escolheu como meta de desenvolvimento.";
 "It usually scatters focus or raises nerves." = "Geralmente dispersa o foco ou aumenta o nervosismo.";
@@ -3389,7 +3390,6 @@
 "Maximal" = "Máximo";
 "Maximal strength" = "Força máxima";
 "Maximum velocity" = "Velocidade máxima";
-"Maximum — nothing left" = "Máximo: sem nada sobrando";
 "Maya, 15, a volleyball server, used to tell herself \"relax\" at the line and felt tighter every time. Now she bounces the ball twice, notices her heart and says \"I'm excited — this is my serve.\" Her hands still shake a little. Her serve goes in more often." = "Maya, 15, sacadora de vôlei, dizia a si mesma \"relaxe\" na linha e ficava mais tensa a cada vez. Agora ela quica a bola duas vezes, percebe o coração e diz \"estou empolgada: este é o meu saque\". As mãos ainda tremem um pouco. O saque entra com mais frequência.";
 "Maya, 16, a cross-country runner, added extra runs before her state meet and skipped her after-school snack to feel light. Her times got worse and she caught two colds in a month. Her athletic trainer asked about her eating and her periods and sent her to a dietitian. By spring she was racing well again." = "Maya, 16, corredora de cross-country, somou corridas extras antes da competição estadual e pulou o lanche depois da escola para se sentir leve. Os tempos pioraram e ela pegou dois resfriados em um mês. A fisioterapeuta esportiva perguntou sobre a alimentação e a menstruação dela e a encaminhou a uma nutricionista. Na primavera ela corria bem de novo.";
 "Maya, 16, a runner, felt worn out and had stress fractures twice in a year. Her doctor and a sports dietitian helped her eat more around training. Her energy came back, and she stayed injury-free the next season." = "Maya, 16, corredora, se sentia esgotada e teve fraturas por estresse duas vezes em um ano. A médica e uma nutricionista esportiva a ajudaram a comer mais em volta do treino. A energia voltou, e ela ficou sem lesões na temporada seguinte.";
@@ -3455,7 +3455,6 @@
 "Moderate weight moved as fast as possible: few reps, long rest, stop if it slows." = "Peso moderado movido o mais rápido possível: poucas repetições, descanso longo, pare se desacelerar.";
 "Moderate weight, 8–15 controlled reps, close to — not at — failure." = "Peso moderado, 8–15 repetições controladas, perto da falha, mas não nela.";
 "Moderate weight, as fast as you can — stop the set if the bar slows." = "Peso moderado, o mais rápido que puder: pare a série se a barra desacelerar.";
-"Moderate — working, still in control" = "Moderado: trabalhando, ainda no controle";
 "Mom" = "Mãe";
 "Monday" = "Segunda-feira";
 "Month" = "Mês";
@@ -3672,6 +3671,7 @@
 "Nina, 15, scored no points in a big basketball game. The next day she wrote one thing that went well (her defence), one lesson (she rushed her shots), and one plan (shooting at game speed in practice)." = "Nina, 15, não fez nenhum ponto em um jogo grande de basquete. No dia seguinte escreveu uma coisa que deu certo (a defesa dela), uma lição (apressou os arremessos) e um plano (arremessar na velocidade do jogo no treino da equipe).";
 "Nina, a 16-year-old soccer defender, started checking her shoulder before every pass arrived. She began intercepting balls she used to chase." = "Nina, zagueira de 16 anos no futebol, começou a olhar o ombro antes de cada passe chegar. Passou a interceptar bolas que antes só perseguia.";
 "No" = "Não";
+"No %@ workout in two weeks" = "Nenhum treino de %@ em duas semanas";
 "No added training" = "Sem treino extra";
 "No added training today." = "Sem treino extra hoje.";
 "No added workout" = "Sem treino adicionado";
@@ -3838,6 +3838,7 @@
 "Nothing has moved enough yet." = "Nada se moveu o suficiente ainda.";
 "Nothing hurt" = "Nada doeu";
 "Nothing in the library does the same job safely today. You can skip this exercise instead." = "Hoje nada na biblioteca faz o mesmo trabalho com segurança. Você pode pular este exercício.";
+"Nothing in your check-in changes today's plan." = "Nada no seu check-in muda o plano de hoje.";
 "Nothing in your data is holding you back right now — keep the habits that got you here." = "Nada nos seus dados está te segurando agora — mantenha os hábitos que trouxeram você até aqui.";
 "Nothing is forced: workouts stay optional, and you can change any day later." = "Nada é obrigatório: os treinos continuam opcionais e você pode mudar qualquer dia depois.";
 "Nothing left at the end." = "Nada sobrando no final.";
@@ -4812,6 +4813,7 @@
 "Save session" = "Salvar sessão";
 "Save this plan" = "Salvar este plano";
 "Save to My workouts" = "Salvar em Meus treinos";
+"Save without a rating" = "Salvar sem avaliar";
 "Saved before this phone read it" = "Salvo antes de este iPhone ler";
 "Saved in Competitions with your record; add what went well there. The next focus points build on it." = "Salvo em Competições com seu recorde; adicione lá o que foi bem. Os próximos pontos de foco partem disso.";
 "Saved on this phone — backs up next time you're online" = "Salvo neste iPhone — faz backup quando você estiver online de novo";
@@ -6219,6 +6221,7 @@
 "Turn it into a next step" = "Transforme em um próximo passo";
 "Turn on \"Public Calendar\" and tap \"Share Link…\" → Copy." = "Ative \"Calendário público\" e toque em \"Compartilhar link…\" → Copiar.";
 "Turn on everything it offers: activities, sleep, heart rate, steps. Then sync your watch once." = "Ative tudo o que ele oferece: atividades, sono, frequência cardíaca, passos. Depois sincronize seu relógio uma vez.";
+"Turn the crown" = "Gire a coroa";
 "Turn the crown for the weight" = "Gire a coroa para ajustar a carga";
 "Turn-specific; some categories inconclusive." = "Específico de giro; algumas categorias inconclusivas.";
 "Turns" = "Giros";
@@ -6360,10 +6363,8 @@
 "Very" = "Muito";
 "Very badly" = "Muito mal";
 "Very big day" = "Dia muito grande";
-"Very easy — could chat the whole time" = "Muito leve — dava para conversar o tempo todo";
 "Very hard" = "Muito difícil";
 "Very hard %@" = "Muito difícil %@";
-"Very hard — nearly everything you had" = "Muito difícil — quase tudo o que você tinha";
 "Very little on its own" = "Muito pouco sozinho";
 "Very stressed" = "Muito estressado";
 "Very tired" = "Muito cansado";
@@ -6431,6 +6432,7 @@
 "We look at every report within 24 hours and remove anything that breaks the community rules." = "Analisamos cada denúncia em até 24 horas e removemos tudo o que viola as regras da comunidade.";
 "We see it differently" = "Nós vemos de forma diferente";
 "We sent them an email. Nothing else goes out until they confirm." = "Enviamos um e-mail a eles. Nada mais sai até eles confirmarem.";
+"We start easy and careful" = "Começamos leve e com cuidado";
 "Weakness, numbness, or trouble with balance or coordination" = "Fraqueza, dormência ou dificuldade de equilíbrio ou coordenação";
 "Weapon" = "Arma";
 "Wear your watch to sleep. Recovery shows after a few nights." = "Use o relógio para dormir. A recuperação aparece depois de algumas noites.";
@@ -6965,13 +6967,13 @@
 "You're fuelling two jobs" = "Você está abastecendo dois trabalhos";
 "You're ill" = "Você está doente";
 "You're just back from being sick. Easy movement first; training builds back up over the next days." = "Você acabou de voltar de uma doença. Primeiro movimento leve; o treino volta a crescer nos próximos dias.";
-"You're more sore than usual, so today is a bit lighter." = "Você está mais dolorido que o normal, então hoje fica um pouco mais leve.";
 "You're more than your sport" = "Você é mais que seu esporte";
 "You're not signed in on this phone" = "Você não está conectado neste iPhone";
 "You're not the only one" = "Você não é o único";
 "You're not working hard" = "Você não está se esforçando";
 "You're overtrained" = "Você está em overtraining";
 "You're putting in the work." = "Você está fazendo o trabalho.";
+"You're quite sore, so today is a bit lighter." = "Você está bem dolorido, então hoje é um pouco mais leve.";
 "You're resting today, so there's no training." = "Você descansa hoje, então não há treino.";
 "You're set" = "Tudo pronto";
 "You're set." = "Tudo pronto.";
@@ -7114,6 +7116,7 @@
 "Your first three plays" = "Suas três primeiras jogadas";
 "Your first week" = "Sua primeira semana";
 "Your first week: " = "Sua primeira semana: ";
+"Your first workouts follow this. Change it anytime in Me." = "Seus primeiros treinos seguem isso. Mude quando quiser em Eu.";
 "Your four-week comparison starts after three weeks of logging." = "Sua comparação de quatro semanas começa depois de três semanas de registro.";
 "Your game is %@ days out — here's a focused %@-day run-in. " = "Seu jogo é daqui a %@ dias — aqui está uma preparação focada de %@ dias. ";
 "Your games" = "Seus jogos";
@@ -7194,6 +7197,7 @@
 "Your plan changes through the season — getting stronger before it, staying fresh during it, recovering after — based on these dates." = "Seu plano muda ao longo da temporada — mais forte antes dela, descansado durante, recuperando depois — com base nestas datas.";
 "Your plan changes with the season — this is why." = "Seu plano muda com a temporada — é por isso.";
 "Your plan follows your season" = "Seu plano segue sua temporada";
+"Your plan has assumed some experience. Tell it, so sets, jumps and lifts fit you." = "Seu plano presumiu alguma experiência. Conte a ele, para que séries, saltos e exercícios sirvam para você.";
 "Your plan is built around it. Add more sports later in Me." = "Seu plano é montado em torno dele. Adicione mais esportes depois em Perfil.";
 "Your plan is paused. A light workout is optional." = "Seu plano está pausado. Um treino leve é opcional.";
 "Your plan only ever uses what you pick here." = "Seu plano só usa o que você escolher aqui.";
@@ -7240,7 +7244,7 @@
 "Your sport" = "Seu esporte";
 "Your sport already counts" = "Seu esporte já conta";
 "Your sport has a well-known injury risk, and this session includes the exercise that measurably lowers it." = "Seu esporte tem um risco de lesão bem conhecido, e esta sessão inclui o exercício que o reduz de forma mensurável.";
-"Your sport isn't giving you enough %@ right now, so this is a programmed conditioning session." = "Seu esporte não está dando %@ suficiente agora, então esta é uma sessão de condicionamento programada.";
+"Your sport needs %@, and nothing on your schedule covers enough of it this week. This is a short session for it." = "Seu esporte precisa de %@, e nada na sua agenda cobre o suficiente nesta semana. Esta é uma sessão curta para isso.";
 "Your sport needs more engine" = "Seu esporte precisa de mais motor";
 "Your sport · %@" = "Seu esporte · %@";
 "Your sport's library downloads the first time you're online." = "A biblioteca do seu esporte é baixada na primeira vez que você estiver online.";
