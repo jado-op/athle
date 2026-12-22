@@ -6,6 +6,7 @@ Last updated 2026-12-22. Corrections are on `claude/vigilant-hypatia-r1rwtg`, **
 **How to read it**
 
 - **Status**: *corrected* (code and test exist) · *partly* · *open* (clear fault, not corrected) · *decision* (a person must choose first) · *research* (needs evidence or a professional).
+- **Checks**: the iPhone build and tests, UI tests, Watch build and Linux checks are green for `45883af` ([run](https://github.com/jado-op/athle/actions/runs/51037100152), 2026-12-22).
 - **Proof**: *Linux* = the test runs without a Mac · *Xcode* = written for iOS, counts only once the Xcode job is green · *none* = no automatic test.
 - **Confidence** is "certain" (seen happening, or computed with the app's own code) unless a row says *read* (follows from the code, not seen running).
 - **Owner**: Claude for Dominik, unless a row names someone else. Nobody else has an open assignment on these files; Jacob's branch `ux-audit` holds a test-only walkthrough and changes none of this.
