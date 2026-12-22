@@ -1,0 +1,202 @@
+import SwiftData
+import XCTest
+
+/// Ten athletes, from what they enter to what they see (Project Zero stage 1B, part C). The production stores, engine and
+/// texts; only the screens' layout is left out. Every message is written so that a failure reads as what went wrong for
+/// the athlete. Two of the ten are Foundation only and live in `CorrectnessTests`: the return after three weeks and the
+/// moved competition.
+@MainActor
+final class AthleteJourneyTests: XCTestCase {
+    private var saved: [String: Any] = [:]
+    private let calendar = Calendar.current
+
+    override func setUp() async throws {
+        saved = UserDefaults.standard.dictionaryRepresentation().filter { Self.mine($0.key) }
+        for key in saved.keys { UserDefaults.standard.removeObject(forKey: key) }
+    }
+
+    override func tearDown() async throws {
+        for key in UserDefaults.standard.dictionaryRepresentation().keys where Self.mine(key) { UserDefaults.standard.removeObject(forKey: key) }
+        for (key, value) in saved { UserDefaults.standard.set(value, forKey: key) }
+        StubURLProtocol.handler = nil
+    }
+
+    private nonisolated static func mine(_ key: String) -> Bool {
+        ["schedule.", "calendar.", "profile.", "safety.", "progress.", "mindset.", "academyTwin.", "health.", "sleep.", "cloud.", "season.", "checkin.", "openWorkout", "dayStatus"]
+            .contains { key.hasPrefix($0) }
+    }
+
+    private func makeContext() throws -> ModelContext { ModelContext(try AthleteStore.makeContainer(inMemory: true)) }
+
+    private func athlete(_ context: ModelContext, age: Int = 16, sport: String, equipment: [String] = [], now: Date = .now) -> Athlete {
+        let athlete = Athlete(appleUserId: "journey-\(sport)", birthDate: calendar.date(byAdding: .year, value: -age, to: now)!)
+        athlete.equipmentAvailable = equipment
+        context.insert(athlete)
+        let season = SeasonDefaults.dates(for: allSportsBySlug[sport]!, now: now)
+        context.insert(AthleteSport(sportSlug: sport, seasonStart: season.start, seasonEnd: season.end, isPrimary: true, athlete: athlete))
+        return athlete
+    }
+
+    private func catalogue() throws -> Catalogue {
+        let dist = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "content/dist")
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: dist.path), "content/dist isn't built")
+        return CatalogueLoader.load(from: dist)
+    }
+
+    // 1
+    func testABeginnerWithoutEquipmentIsNeverSentToAMachine() throws {
+        let context = try makeContext(), library = try catalogue()
+        for sport in ["soccer", "basketball", "tennis", "skiing"] {
+            let young = athlete(context, age: 14, sport: sport)
+            TrainingExperience.saved = .beginner
+            for offset in 0..<7 {
+                let date = calendar.date(byAdding: .day, value: offset, to: .now)!
+                for ask in [nil, SessionType.gymDevelopment, .conditioning] {
+                    guard let session = TodayEngine.session(ask, athlete: young, sessions: [], catalogue: library, date: date, plannedGymDay: ask == .gymDevelopment) else { continue }
+                    for item in session.items {
+                        let info = try XCTUnwrap(library.item(item.itemSlug))
+                        XCTAssertTrue(PlanGenerator.hasEquipment(info, available: []), "\(sport), day \(offset): \"\(info.name)\" needs equipment this athlete said they don't have")
+                    }
+                }
+            }
+        }
+    }
+
+    // 2
+    func testASkiRacerJoiningInJanuaryIsInSeason() throws {
+        let january = calendar.date(from: DateComponents(year: 2027, month: 1, day: 15))!
+        let racer = athlete(try makeContext(), sport: "skiing", now: january)
+        let sport = try XCTUnwrap(racer.activeSport)
+        XCTAssertEqual(PhaseCalculator.phase(today: january, seasonStart: sport.seasonStart, seasonEnd: sport.seasonEnd, preSeasonStart: nil), .inSeason,
+                       "a ski racer who joins in January must get an in-season plan")
+    }
+
+    // 3
+    func testACancelledPracticeStaysCancelledAfterTheMorningCheckIn() {
+        PracticeSchedule.weekdays = Set(1...7)
+        let day = DayKey.of(.now)
+        XCTAssertTrue(PracticeSchedule.hasPractice(on: .now))
+        PracticeOverride.set(false, on: day)
+        // The next morning's check-in is left on "Let ATHLE decide".
+        DayChoiceStore.set(DayAnswer(choices: [.auto]))
+        XCTAssertFalse(PracticeSchedule.hasPractice(on: .now), "the practice the athlete cancelled came back with the check-in")
+        DayChoiceStore.set(nil)
+        XCTAssertFalse(PracticeSchedule.hasPractice(on: .now), "the practice the athlete cancelled came back with an empty answer")
+        // Said in the check-in, then left to ATHLE again: the schedule counts again.
+        PracticeOverride.set(nil, on: day)
+        DayChoiceStore.set(DayAnswer(choices: [.rest]))
+        XCTAssertFalse(PracticeSchedule.hasPractice(on: .now))
+        DayChoiceStore.set(DayAnswer(choices: [.auto]))
+        XCTAssertTrue(PracticeSchedule.hasPractice(on: .now), "taking the answer back must bring the schedule back")
+    }
+
+    // 6
+    func testANewAthleteWithoutAWatchSeesUnknownNotReady() throws {
+        let context = try makeContext(), new = athlete(try makeContext(), sport: "soccer")
+        _ = context
+        var body = BodyScoresStore.today(new, history: GymHistory())
+        XCTAssertNil(body.recovery)
+        XCTAssertTrue(body.muscles.isEmpty, "nothing is logged, so no muscle may be called ready")
+        XCTAssertEqual(body.strain.word, "Nothing logged")
+        XCTAssertFalse(body.checkedIn)
+        _ = try CheckInStore(modelContext: new.modelContext!).submit(athlete: new, sleepQuality: 3, soreness: 3, energy: 3, stress: 4)
+        body = BodyScoresStore.today(new, history: GymHistory())
+        XCTAssertTrue(body.checkedIn, "after the check-in the app must not ask for the check-in")
+        let moment = try XCTUnwrap(CheckInMoment.time(on: .now), "the check-in's time was lost")
+        XCTAssertLessThan(abs(moment.timeIntervalSinceNow), 60, "the check-in's time is wrong (it used to be midnight)")
+    }
+
+    // 7
+    func testAWorkoutFinishedHoursLaterIsNotHoursLong() throws {
+        let context = try makeContext(), athlete = athlete(context, sport: "basketball"), logger = SessionLogger(modelContext: context)
+        let now = Date.now
+        let session = Session(startedAt: now.addingTimeInterval(-5 * 3600), source: .phone, athlete: athlete)
+        context.insert(session)
+        try logger.finishSession(session, sessionRPE: 7, awaySeconds: 4.5 * 3600, now: now)
+        XCTAssertEqual(session.minutes, 30, "30 minutes of training were saved as \(session.minutes)")
+        XCTAssertEqual(session.endedAt.map { $0.timeIntervalSince(session.startedAt) } ?? 0, 1800, accuracy: 1)
+    }
+
+    // 8
+    func testASkippedEffortRatingStaysUnknown() throws {
+        let context = try makeContext(), athlete = athlete(context, sport: "basketball"), logger = SessionLogger(modelContext: context)
+        let session = Session(startedAt: .now.addingTimeInterval(-1800), source: .phone, athlete: athlete)
+        context.insert(session)
+        try logger.logSet(session: session, itemSlug: "push-up", setIndex: 0, reps: 8)
+        try logger.finishSession(session, sessionRPE: nil)
+        XCTAssertNil(session.sessionRPE, "the athlete gave no rating, the app made one up")
+        XCTAssertEqual(BodyScoresStore.today(athlete, history: nil).strain.unratedMinutes, session.minutes, "unrated minutes must be named as unrated")
+    }
+
+    // 9
+    func testADeletedCalendarGameStaysDeletedAndAnEditedOneStaysEdited() throws {
+        let context = try makeContext(), athlete = athlete(context, sport: "soccer")
+        let first = ScheduleEvent(id: "feed-1", title: "Game vs. Tigers", start: .now.addingTimeInterval(3 * 86_400), kind: .game)
+        let second = ScheduleEvent(id: "feed-2", title: "Game vs. Lions", start: .now.addingTimeInterval(5 * 86_400), kind: .game)
+        let schedule = ImportedSchedule(byFeed: ["feed": [first, second]])
+        CalendarSync.applyGames(schedule, athlete: athlete, context: context)
+        XCTAssertEqual(athlete.competitions.count, 2)
+
+        let removed = try XCTUnwrap(athlete.competitions.first { $0.id == CalendarSync.competitionID(for: first) })
+        CalendarSync.removeForAthlete(removed, context: context)
+        let edited = try XCTUnwrap(athlete.competitions.first { $0.id == CalendarSync.competitionID(for: second) })
+        CalendarSync.keepAthleteVersion(of: edited)
+        edited.kind = .tournament
+        try context.save()
+
+        CalendarSync.applyGames(schedule, athlete: athlete, context: context)
+        let ids = athlete.competitions.map(\.id)
+        XCTAssertFalse(ids.contains(CalendarSync.competitionID(for: first)), "the game the athlete deleted came back with the next calendar download")
+        XCTAssertEqual(athlete.competitions.first { $0.id == edited.id }?.kind, .tournament, "the download overwrote what the athlete corrected")
+    }
+
+    func testRemovingTodaysGameFreesTheDay() throws {
+        let context = try makeContext(), athlete = athlete(context, sport: "soccer")
+        let game = Competition(sportSlug: "soccer", date: .now, kind: .game, athlete: athlete)
+        context.insert(game)
+        DayChoiceStore.set(DayAnswer(choices: [.game]))
+        XCTAssertTrue(TodayEngine.gameOn(athlete, date: .now))
+        CalendarSync.removeForAthlete(game, context: context)
+        try context.save()
+        XCTAssertFalse(TodayEngine.gameOn(athlete, date: .now), "the cancelled game still blocks the day")
+    }
+
+    // 10
+    func testHowTheAthleteFeelsIsNeverOverruledByAGoodWatch() {
+        let answers = MorningAnswers(sleepQuality: 4, sleepHours: 8.5, energy: 1, soreness: 2, stress: 2)
+        let result = ReadinessRule.readiness(answers: answers, personalBand: nil, pain: nil, yesterday: nil, measuredSleep: MeasuredSleep(lastNight: 8.5, average: 8.5))
+        XCTAssertEqual(result?.level, .reduced, "low energy must ease the day although the watch saw a good night")
+        XCTAssertEqual(result?.reason, "Your energy is low, so today is a bit lighter.")
+    }
+
+    // MARK: Privacy: what the audit found on the way
+
+    /// After "Delete twin" the marker on the server deleted every later twin at each sync.
+    func testANewTwinSurvivesTheMarkerOfTheDeletedOne() async throws {
+        let context = try makeContext(), athlete = athlete(context, sport: "soccer")
+        let marker = Date.now.addingTimeInterval(-3600)
+        let stamp = ISO8601DateFormatter().string(from: marker)
+        StubURLProtocol.handler = { request in
+            let body = request.httpMethod == "PUT" ? #"{"states": {}}"# : #"{"states": {"deleted.academyTwin": {"updatedAt": "\#(stamp)", "value": {"at": 1}}}}"#
+            return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, Data(body.utf8))
+        }
+        let client = APIClient(baseURL: URL(string: "https://example.invalid")!, session: StubURLProtocol.makeSession())
+        func sync() async { _ = await CloudSync.sync(athlete: athlete, context: context, apiClient: client, tokenStore: InMemoryTokenStore(token: "tok")) }
+        var state = AcademyState()
+        state.intake = ["q": "old"]
+        AcademyStore.save(state)
+        await sync()
+        XCTAssertTrue(AcademyStore.load().intake.isEmpty, "a twin deleted on another phone goes here too")
+        state.intake = ["q": "new"]
+        AcademyStore.save(state)
+        await sync()
+        await sync()
+        XCTAssertEqual(AcademyStore.load().intake["q"], "new", "the interview the athlete answered again was deleted by the next sync")
+    }
+
+    func testTheDecisionLogNeverLeavesThePhone() {
+        XCTAssertNil(CloudSync.settingGroup(of: DecisionTraceStore.key), "pain areas and head injuries would go into an unsealed backup")
+        XCTAssertEqual(CloudSync.settingGroup(of: "progress.pushUps"), "progress")
+    }
+}
