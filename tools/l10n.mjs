@@ -23,10 +23,10 @@ const SOURCES = ['app/Shared/Sources', 'app/ATHLE/Sources', 'app/ATHLEWatch/Sour
 // Targets whose bundle gets the .strings (Shared/Sources is compiled into each).
 const TARGETS = ['app/ATHLE/Resources', 'app/ATHLEWatch/Resources', 'app/ATHLEWidget/Resources', 'app/ATHLEWatchWidget/Resources'];
 // Word lists the parsers read (never shown), and Siri phrases (App Intents localize those themselves).
-const SKIP_FILES = /(TellParser|TellSpelling|TellLexicon|TellLexiconBundled|TellModelReader|WorkoutVoice|ScheduleClassifier|AppShortcuts|Localization)\.swift$/;
+const SKIP_FILES = /(TellParser|TellGuard|TellSpelling|TellLexicon|TellLexiconBundled|TellModelReader|WorkoutVoice|ScheduleClassifier|AppShortcuts|Localization)\.swift$/;
 // Intent titles and descriptions are looked up by iOS in Localizable.strings: extract them, but never wrap the Siri
 // phrases ("\(.applicationName)" stays; their translations live in <lang>.lproj/AppShortcuts.strings, written by hand).
-const SKIP_EXTRACT = /(TellParser|TellSpelling|TellLexicon|TellLexiconBundled|TellModelReader|WorkoutVoice|ScheduleClassifier|Localization)\.swift$/;
+const SKIP_EXTRACT = /(TellParser|TellGuard|TellSpelling|TellLexicon|TellLexiconBundled|TellModelReader|WorkoutVoice|ScheduleClassifier|Localization)\.swift$/;
 
 function swiftFiles(dir) {
   const abs = path.join(ROOT, dir);

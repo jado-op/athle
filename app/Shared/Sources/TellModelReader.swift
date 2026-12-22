@@ -148,6 +148,20 @@ enum TellModelReader {
         if !goals.isEmpty { out.append(.goals(Array(goals.prefix(3)))) }
         // Safety never depends on the model: the rules' head knock and pain warnings stay.
         if rules.proposals.contains(.headKnock), !out.contains(.headKnock) { out.append(.headKnock) }
+        // Pain the rules read is never lost because the model missed it.
+        if !out.contains(where: { if case .pain = $0 { true } else { false } }) {
+            out += rules.proposals.filter { if case .pain = $0 { true } else { false } }
+        }
+        // A sentence the rules left out on purpose could mean the reverse, and a moved game is handled on its own: the
+        // model's reading of the plan is then used only where the rules read the same.
+        if !rules.unsure.isEmpty || !rules.moves.isEmpty {
+            out.removeAll { proposal in
+                switch proposal {
+                case .practice, .competition, .competitionOff, .dayStatus, .examWeek, .busy: !rules.proposals.contains(proposal)
+                default: false
+                }
+            }
+        }
         // No gym and practice changes the rules read are kept when the model missed them.
         let awayDays = out.contains { if case .dayStatus(let kind, _, _) = $0 { kind != "sick" } else { false } }
         let modelNoGym = out.contains { if case .noGym = $0 { true } else { false } }

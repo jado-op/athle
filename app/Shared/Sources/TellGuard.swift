@@ -1,0 +1,171 @@
+import Foundation
+
+/// What has to be settled about a sentence before any word of it may become a change (Project Zero A5): is it an emergency,
+/// is it about the athlete, does it say "not", does it move something. The word lists of `TellParser` see "practice" and
+/// "today" and propose a practice; "I can't make practice today" needs this first. When it can't be sure, nothing is
+/// proposed and the sentence is shown as not used, which is honest and harmless; the opposite of what was said is neither.
+public enum TellGuard {
+    /// A knock or an injury to the head, said without any pain word.
+    static let headPhrases = [
+        "concussion", "concussed", "hit in the head", "hit on the head", "hit my head", "hit the head", "knock to the head", "knocked my head",
+        "blow to the head", "banged my head", "bumped my head", "head injury", "knocked out cold", "got knocked out", "was knocked out", "head to head collision",
+        "gehirnerschütterung", "kopfverletzung", "kopf gestoßen", "kopf angeschlagen", "am kopf getroffen", "auf den kopf", "kopfstoß abbekommen",
+        "conmoción", "golpe en la cabeza", "commotion", "coup à la tête", "concussão", "pancada na cabeça", "commozione", "colpo alla testa", "脳震盪", "頭を打",
+    ]
+    /// Signs that never wait for a plan: said plainly, on every phone, whatever else the sentence holds.
+    static let emergencyPhrases = [
+        "passed out", "pass out", "blacked out", "fainted", "fainting", "lost consciousness", "unconscious",
+        "chest pain", "chest hurts", "pain in my chest", "tight chest", "chest is tight", "chest feels tight",
+        "can't breathe", "cant breathe", "cannot breathe", "trouble breathing", "hard to breathe", "short of breath at rest",
+        "ohnmächtig", "bewusstlos", "umgekippt", "brustschmerz", "schmerzen in der brust", "brust tut weh", "kriege keine luft", "bekomme keine luft", "atemnot",
+        "me desmayé", "dolor en el pecho", "no puedo respirar", "évanoui", "mal à la poitrine", "desmaiei", "dor no peito", "svenut", "dolore al petto",
+        "気を失", "胸が痛", "息ができ",
+    ]
+
+    static func mentionsHeadInjury(_ words: [String], _ sentence: String) -> Bool {
+        if headPhrases.contains(where: sentence.contains) { return true }
+        let said = Set(words)
+        // "Got elbowed in the head", "Ball an den Kopf bekommen", "head hurts and I'm dizzy": the head and what happened to it.
+        if !said.isDisjoint(with: ["head", "kopf", "cabeza", "tête", "cabeça", "testa"]),
+           !said.isDisjoint(with: ["hit", "elbowed", "elbow", "kicked", "kick", "knocked", "banged", "bumped", "smashed", "collided", "fell", "landed", "ball", "tackle", "tackled", "dizzy", "nauseous", "vomited", "geknallt", "gegen",
+                                   "bekommen", "getroffen", "gestoßen", "geschlagen", "gefallen", "schwindelig", "schwindlig", "übel", "golpe", "golpeé", "mareado", "mareada"]) { return true }
+        return !said.isDisjoint(with: ["headache", "headaches", "kopfschmerzen", "kopfweh"])
+            && !said.isDisjoint(with: ["game", "match", "practice", "training", "tackle", "hit", "fall", "fell", "spiel", "dizzy", "schwindelig"])
+    }
+    /// "I don't have a concussion": no pause from it, the safety line still shows.
+    static func deniesHeadInjury(_ sentence: String) -> Bool {
+        sentence.range(of: #"\b(don't|dont|didn't|didnt|do not|did not|no|not|kein|keine|nicht)\b.{0,18}\b(concussion|concussed|gehirnerschütterung|head injury)\b"#, options: .regularExpression) != nil
+    }
+
+    /// "What does knee pain mean?": a word asked about, nobody hurt.
+    static func asksForMeaning(_ sentence: String) -> Bool {
+        sentence.range(of: #"\b(what does .* mean|what do .* mean|meaning of|was bedeutet|was heißt|qué significa|que significa)\b"#, options: .regularExpression) != nil
+    }
+
+    /// A "no" somewhere in the sentence. When the rules can't say what it denies, a change that adds something isn't offered.
+    static func hasNegation(_ words: [String], _ sentence: String) -> Bool {
+        !Set(words).isDisjoint(with: ["no", "not", "never", "without", "instead", "cannot", "cant", "dont", "wont", "isnt", "nicht", "kein", "keine", "keinen", "nie", "ohne", "non", "não", "pas", "nunca", "sin"])
+            || sentence.contains("n't")
+    }
+    static func mentionsEmergency(_ sentence: String) -> Bool { emergencyPhrases.contains(where: sentence.contains) }
+
+    /// "My sister is sick", "mein Bruder ist verletzt": about somebody else. Not when the athlete is in it too
+    /// ("my coach said I …", "my teammate hit my knee").
+    static func isAboutSomeoneElse(_ words: [String], _ sentence: String) -> Bool {
+        let people = ["sister", "brother", "mom", "mum", "mother", "dad", "father", "friend", "friends", "teammate", "teammates", "cousin", "girlfriend", "boyfriend",
+                      "coach", "roommate", "grandma", "grandpa", "dog", "schwester", "bruder", "mutter", "mama", "vater", "papa", "freund", "freundin", "mitspieler",
+                      "mitspielerin", "trainer", "oma", "opa", "hermana", "hermano", "madre", "padre", "amigo", "amiga"]
+        let mine = ["my", "our", "a", "one", "mein", "meine", "unser", "unsere", "ein", "eine", "mi", "nuestro", "nuestra"]
+        if ["coach", "trainer"].contains(words.first ?? ""), !Set(words).isDisjoint(with: ["sick", "ill", "krank", "hurt", "injured", "verletzt"]) { return true }
+        guard words.count >= 3, let at = words.prefix(5).firstIndex(where: people.contains), at > 0, mine.contains(words[at - 1]) else { return false }
+        // The athlete turns up later: read it as usual.
+        let own: Set<String> = ["i", "im", "me", "my", "we", "us", "ich", "mir", "mich", "mein", "meine", "wir", "uns", "yo", "me", "mi"]
+        return !words.suffix(from: at + 1).contains(where: own.contains)
+    }
+
+    /// Whether the sentence takes back or denies what its words name.
+    static func isDenied(_ sentence: String) -> Bool {
+        ["didn't say", "didnt say", "did not say", "never said", "i was asking", "i was just asking", "was only asking", "habe nicht gesagt", "hab nicht gesagt",
+         "wollte nur wissen", "nur gefragt", "no dije"].contains(where: sentence.contains)
+    }
+
+    /// "Knee pain is gone", "my knee doesn't hurt anymore": not a new pain. Never for the head, and not when more is said
+    /// after a "but" (something may hurt there).
+    static func painIsOver(_ sentence: String) -> Bool {
+        let over = ["pain is gone", "pain's gone", "pain went away", "pain has gone", "stopped hurting", "no longer hurts", "not hurting", "isn't hurting", "hurt anymore", "hurts anymore",
+                    "hurt any more", "hurts any more", "doesn't hurt", "does not hurt", "don't hurt", "pain free", "pain-free", "without pain", "schmerzen sind weg", "schmerz ist weg",
+                    "tut nicht mehr weh", "nicht mehr weh", "keine schmerzen mehr", "ya no me duele", "no me duele", "ya no hurts", "ya no hurt"]
+        let gone = #"\bno more( \w+)? pain\b|\b(schmerzen?|pain)\b( \w+){0,3} (sind|ist|is|are) (weg|gone|vorbei)\b"#
+        guard over.contains(where: sentence.contains) || sentence.range(of: gone, options: .regularExpression) != nil else { return false }
+        return !["but ", " aber ", " now my ", " pero "].contains(where: sentence.contains)
+    }
+
+    /// The athlete can't be there, or it doesn't happen: off, whatever the verb.
+    static func practiceIsMissed(_ sentence: String) -> Bool {
+        let missed = ["can't make practice", "cant make practice", "cannot make practice", "can't make it to practice", "cant make it to practice", "can't go to practice", "cant go to practice",
+                      "can't come to practice", "can't attend practice", "won't be at practice", "wont be at practice", "won't make practice", "wont make practice", "not going to practice",
+                      "not at practice", "missing practice", "miss practice", "have to miss practice", "don't have practice", "dont have practice", "do not have practice", "there's no practice",
+                      "there is no practice", "isn't practice", "won't have practice", "not doing practice", "practice isn't happening", "practice today isn't happening", "practice tomorrow isn't happening", "practice is not happening",
+                      "kann nicht zum training", "kann nicht ins training", "nicht zum training", "nicht beim training", "habe kein training", "haben kein training", "schaffe es nicht zum training",
+                      "verpasse das training", "no tengo entrenamiento", "no hay entrenamiento", "sin entrenamiento", "no puedo ir al entrenamiento", "entrenamiento cancelado",
+                      "pas d'entraînement", "sem treino", "não tenho treino", "niente allenamento", "練習はない", "練習がない", "練習休み"]
+        return missed.contains(where: sentence.contains)
+    }
+
+    /// "Practice is not cancelled", "is still on": it happens.
+    static func cancelIsDenied(_ sentence: String) -> Bool {
+        sentence.range(of: #"\b(not|isn't|isnt|wasn't|never|nicht|no)\s+(been\s+)?(actually\s+)?(cancell?ed|called off|off|abgesagt|cancelad[oa])\b"#, options: .regularExpression) != nil
+            || ["still on", "still happening", "back on", "findet doch statt", "findet statt"].contains(where: sentence.contains)
+    }
+
+    /// "No game Saturday", "we're not going to the tournament", "I won't make the game".
+    static func competitionIsMissed(_ sentence: String) -> Bool {
+        let event = #"(game|match|meet|race|tournament|tourney|competition|event|spiel|turnier|rennen|wettkampf|partido|torneo|carrera)"#
+        let patterns = [#"\b(no|kein|keinen|keine|sin)\s+(\w+\s+)?"# + event + #"\b"#,
+                        #"\b(not|won't|wont|can't|cant|cannot|don't|dont|isn't|isnt|nicht)\b[^,;]{0,28}\b"# + event + #"\b"#,
+                        event + #"\b[^,;]{0,24}\b(isn't happening|not happening|won't happen|isn't on|findet nicht statt)"#]
+        return patterns.contains { sentence.range(of: $0, options: .regularExpression) != nil }
+    }
+
+    /// Something changes its day or time instead of appearing or going away.
+    static func isMove(_ sentence: String) -> Bool {
+        sentence.range(of: #"\b(moved|moves|rescheduled|reschedule|postponed|pushed (back|to)|pushed|bumped|shifted|brought forward|changed to|verschoben|verlegt|vorverlegt|aplazado|movido|cambiado)\b"#,
+                       options: .regularExpression) != nil
+    }
+
+    /// The part after "to" / "auf": where it moves. nil when the sentence doesn't say.
+    static func moveTarget(_ sentence: String) -> String? {
+        guard let found = sentence.range(of: #"\b(moved|moves|rescheduled|pushed|pushed back|bumped|shifted|postponed|brought forward|changed|verschoben|verlegt|vorverlegt|aplazado|movido|cambiado)\b"#,
+                                         options: .regularExpression) else { return nil }
+        let after = String(sentence[found.upperBound...])
+        if let to = after.range(of: #"^\s*(back\s+|forward\s+)?(to|until|till|for|auf|al|para el)\s+"#, options: .regularExpression) { return String(after[to.upperBound...]) }
+        // German: "ist auf Sonntag verschoben".
+        let before = String(sentence[..<found.lowerBound])
+        if let auf = before.range(of: #"\b(auf|al)\s+(den\s+)?[^\s]+(\s+\d{1,2}(:\d{2})?)?\s*$"#, options: .regularExpression) {
+            return String(before[auf]).replacingOccurrences(of: #"^(auf|al)\s+(den\s+)?"#, with: "", options: .regularExpression)
+        }
+        return nil
+    }
+
+    /// "Trip got cancelled", "I'm not travelling anymore", "I'm not sick", "exam cancelled": the thing named does not happen.
+    static func statusIsDenied(_ sentence: String) -> Bool {
+        sentence.range(of: #"\b(not|no|isn't|aren't|won't|wont|don't|dont|doesn't|no longer|nicht|kein|keine|keinen)\b[^,;]{0,22}\b(sick|ill|travell?ing|away|on holiday|on vacation|trip|exam|exams|test|krank|verreist|unterwegs|urlaub|klausur|prüfung)\b"#,
+                       options: .regularExpression) != nil
+            || sentence.range(of: #"\b(trip|travel|flight|holiday|vacation|exam|exams|test|midterm|reise|urlaub|klausur|prüfung|viaje|examen)\b[^,;]{0,40}\b(cancell?ed|called off|postponed|moved|abgesagt|verschoben|fällt aus|cancelad[oa]|off)\b"#,
+                              options: .regularExpression) != nil
+    }
+
+    /// "Maybe", "might", "Tuesday or Wednesday": not a fact yet.
+    static func isUnsure(_ words: [String], _ sentence: String) -> Bool {
+        !Set(words).isDisjoint(with: ["maybe", "might", "either", "entweder", "perhaps", "possibly", "probably", "vielleicht", "eventuell", "quizás", "quizá"])
+            || sentence.contains("not sure if") || sentence.contains("don't know if") || sentence.contains("weiß nicht ob") || sentence.contains("weiß nicht, ob")
+    }
+
+    // MARK: Several changes in one sentence
+
+    /// "My race was moved to Sunday, practice tomorrow is cancelled and I only have 25 minutes today" → three sentences. Split
+    /// only where both sides name something of their own; "squats, bench and rows" and "Tuesday and Thursday" stay whole.
+    static func clauses(_ sentence: String) -> [String] {
+        let text = sentence as NSString
+        guard let regex = try? NSRegularExpression(pattern: #",\s+(?:and |but |und |aber |also |y |pero )?|\s+(?:and|but|so|und|aber|also|pero|y)\s+"#) else { return [sentence] }
+        var parts: [String] = [], from = 0
+        for match in regex.matches(in: sentence, range: NSRange(location: 0, length: text.length)) {
+            let left = text.substring(with: NSRange(location: from, length: match.range.location - from))
+            let right = text.substring(from: match.range.location + match.range.length)
+            guard namesOwnThing(left), namesOwnThing(firstClause(right)) else { continue }
+            parts.append(left)
+            from = match.range.location + match.range.length
+        }
+        parts.append(text.substring(from: from))
+        return parts.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
+
+    private static func firstClause(_ text: String) -> String {
+        text.range(of: #",\s+|\s+(and|but|und|aber|pero|y)\s+"#, options: .regularExpression).map { String(text[..<$0.lowerBound]) } ?? text
+    }
+
+    private static func namesOwnThing(_ text: String) -> Bool {
+        text.range(of: #"\b(practice|training|game|match|race|meet|tournament|exam|exams|test|gym|sick|ill|krank|only have|minutes|mins|trip|travel(l)?ing|spiel|turnier|rennen|wettkampf|klausur|prüfung|minuten|entrenamiento|partido|carrera|torneo|examen|minutos|gimnasio)\b"#,
+                   options: .regularExpression) != nil
+    }
+}
