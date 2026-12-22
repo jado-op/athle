@@ -92,7 +92,8 @@ public enum ConditioningEngine {
             return ConditioningPrescription(type: type, itemSlug: slug, reps: reps, workSeconds: 15, restSeconds: 90, blocks: 1, blockRestSeconds: 0,
                                             intensity: "very hard for 15 seconds, then walk until your breathing settles", minutes: reps * 105 / 60 + 1)
         case .recovery:
-            guard let slug = first(["easy-bike-ride", "continuous-easy-run", "rowing-machine-intervals"]) else { return nil }
+            // Never a run: landing on every step isn't recovery. Without a bike or a rower the day keeps its easy movement.
+            guard let slug = first(["easy-bike-ride", "rowing-machine-intervals"]) else { return nil }
             let total = min(minutes, 20)
             return ConditioningPrescription(type: type, itemSlug: slug, reps: 1, workSeconds: total * 60, restSeconds: 0, blocks: 1, blockRestSeconds: 0,
                                             intensity: "very easy — an easy bike, walk or swim; you should feel better after", minutes: total)

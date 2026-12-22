@@ -18,7 +18,7 @@ enum PracticeAnswers {
             if let sportSlug {
                 // The kind it was on the schedule (on snow, dry land) goes on the log.
                 var log = PracticeLog(day: day, sportSlug: sportSlug, types: [], hard: hard, went: 0, mood: 0,
-                                      note: "Confirmed the next morning")
+                                      note: PracticeLog.confirmedNote)
                 log.kind = kind
                 PracticeLogStore.save(log)
             }

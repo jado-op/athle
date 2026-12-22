@@ -25,7 +25,7 @@ enum TodayEngine {
     /// reflection, or Tell about the practice. The schedule, a calendar title or a plan said ahead never confirm it.
     static func practiceConfirmed(on date: Date, calendar: Calendar = .current) -> Bool {
         let key = DayKey.of(date, calendar: calendar)
-        if let logged = PracticeLogStore.log(on: key), logged.rpe != nil || logged.saidWent > 0 { return true }
+        if let logged = PracticeLogStore.log(on: key), logged.rpe != nil || logged.saidHard != nil { return true }
         if MindsetStore.reflection(on: date, calendar: calendar)?.hardness != nil { return true }
         let told = AthleteContext.signals(AthleteContextStore.all, on: date, calendar: calendar)
         return told.hardPractice || told.lightPractice
@@ -56,7 +56,7 @@ enum TodayEngine {
         case 1?: return (.light, true)
         default:
             // The practice log's own effort (0–10, else its 1–5), when the athlete gave one.
-            if let logged, let reported = PracticeReport.intensity(rpe: logged.rpe, hard: logged.rpe == nil && logged.saidWent > 0 ? logged.hard : nil) {
+            if let logged, let reported = PracticeReport.intensity(rpe: logged.rpe, hard: logged.rpe == nil ? logged.saidHard : nil) {
                 return (reported, true)
             }
             if let said = said?.practice { return (said, true) }

@@ -89,6 +89,17 @@ final class CorrectnessTests: XCTestCase {
         }
     }
 
+    /// An easy recovery ride never turns into a run when there is no bike: landing on every step isn't recovery.
+    func testARecoveryDayWithoutABikeIsNeverARun() {
+        for low in [false, true] {
+            for minutes in [15, 20, 40] {
+                let rx = ConditioningEngine.prescribe(.recovery, minutes: minutes, lowImpact: low, age: 16, experience: .intermediate,
+                                                      afterLifting: false, usable: { $0 == "continuous-easy-run" })
+                XCTAssertNil(rx, "recovery became \(rx?.itemSlug ?? "")")
+            }
+        }
+    }
+
     // MARK: A3 · Experience
 
     func testNotSureIsKeptApartFromAnAnswerAndStartsCarefully() {

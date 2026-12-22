@@ -119,6 +119,13 @@ public struct PracticeLog: Codable, Sendable, Equatable, Identifiable {
         note?.hasPrefix("From your ") == true && went == 3 && mood == 3 ? 0 : went
     }
 
+    /// The note on a practice confirmed with one tap on Home the next morning ("Went · hard").
+    public static let confirmedNote = "Confirmed the next morning"
+
+    /// How hard it was, only when the athlete said so: with "how it went", or with the one tap on Home, whose whole answer
+    /// is how hard it was. The form opens at 3 and a watch guesses, so `hard` alone proves nothing.
+    public var saidHard: Int? { saidWent > 0 || note == Self.confirmedNote ? hard : nil }
+
     public init(id: String = UUID().uuidString, day: String, sportSlug: String, types: [String], hard: Int, went: Int, mood: Int,
                 minutes: Int? = nil, tiredMuscles: [String] = [], ratings: [String: Int] = [:], note: String? = nil,
                 intent: String? = nil, enjoyment: Int? = nil, rpe: Int? = nil) {

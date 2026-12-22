@@ -170,6 +170,17 @@ final class AthleteJourneyTests: XCTestCase {
         XCTAssertEqual(result?.reason, "Your energy is low, so today is a bit lighter.")
     }
 
+    /// Home's one tap about yesterday's practice reaches the plan; what a watch guessed stays a guess.
+    func testPracticeCalledHardWithOneTapCountsAsHard() {
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: .now)!
+        PracticeAnswers.save(.hard, on: yesterday, sportSlug: "soccer")
+        let read = TodayEngine.practiceRead(on: yesterday)
+        XCTAssertEqual(read?.intensity, .hard, "the athlete tapped \"Went · hard\", but the plan reads an ordinary practice")
+        XCTAssertEqual(read?.reported, true)
+        let guess = PracticeLog(day: DayKey.of(yesterday), sportSlug: "soccer", types: [], hard: 5, went: 0, mood: 0, note: "From your watch")
+        XCTAssertNil(guess.saidHard, "a watch's guess must not count as the athlete's word")
+    }
+
     // MARK: Privacy: what the audit found on the way
 
     /// After "Delete twin" the marker on the server deleted every later twin at each sync.
