@@ -49,9 +49,9 @@ public enum IllnessStore {
 }
 
 extension PlanningRules {
-    /// Today's planning facts for this athlete, from what the app knows.
+    /// The facts about the athlete's health on their own: what the training gate asks, many times a day (`TrainingGate`).
     @MainActor
-    static func context(_ athlete: Athlete, sessions: [Session], now: Date = .now, calendar: Calendar = .current) -> PlanningContext {
+    static func healthContext(now: Date = .now, calendar: Calendar = .current) -> PlanningContext {
         var context = PlanningContext()
         let pain = PainStore.report(on: now, calendar: calendar)
         context.trainingPausedAfterHeadInjury = DayStatusStore.status(on: now, calendar: calendar) == .concussion
@@ -59,6 +59,14 @@ extension PlanningRules {
         context.painToday = pain?.involvesHead == true ? nil : pain
         context.painFollowUp = PainFollowUp.pending(on: now, calendar: calendar)
         context.illness = IllnessStore.answer(on: now, calendar: calendar)
+        context.returningFromIllnessDay = IllnessReturn.day(on: now, calendar: calendar)
+        return context
+    }
+
+    /// Today's planning facts for this athlete, from what the app knows.
+    @MainActor
+    static func context(_ athlete: Athlete, sessions: [Session], now: Date = .now, calendar: Calendar = .current) -> PlanningContext {
+        var context = healthContext(now: now, calendar: calendar)
         context.experience = TrainingExperience.current
         context.supervised = athlete.trainsUnderCoach
         context.checkedInToday = AthleteStats.todaysCheckIn(athlete) != nil
@@ -83,7 +91,6 @@ extension PlanningRules {
         // The same count the planner reads (`TodayEngine.demandingDaysInARow`, `TrainingStreak`).
         context.daysTrainedInARow = TodayEngine.demandingDaysInARow(athlete, sessions: sessions,
             catalogue: CatalogueLoader.load(from: AppConfig.packsDirectory()), before: now, calendar: calendar)
-        context.returningFromIllnessDay = IllnessReturn.day(on: now, calendar: calendar)
         context.longSchoolDay = SchoolHours.isLongDay(now, calendar: calendar)
         context.examToday = ScheduleStore.imported.events.contains { $0.kind == .exam && !$0.cancelled && calendar.isDate($0.start, inSameDayAs: now) }
         return context

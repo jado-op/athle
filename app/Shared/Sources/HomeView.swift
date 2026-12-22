@@ -1958,12 +1958,17 @@ struct HomeView: View {
         if isTrainingDay {
             for assignment in CoachAssignments.today() {
                 rows.append(AnyView(HomeDetailRow(systemImage: "megaphone.fill", color: AppTheme.brand, title: assignment.title) {
-                    startButton { liveLaunch = LiveSessionLaunch(planned: CoachAssignments.session(assignment, catalogue: catalogue), kind: .coach) }
+                    // Visible either way: the coach's plan is the athlete's own information.
+                    if TodayEngine.trainingHold() == nil {
+                        startButton { liveLaunch = LiveSessionLaunch(planned: CoachAssignments.session(assignment, catalogue: catalogue), kind: .coach) }
+                    } else {
+                        Text("Not today")
+                    }
                 }))
             }
         }
         // Saved skill plans: today's drills (the sport-first part of the day).
-        if isTrainingDay {
+        if isTrainingDay, TodayEngine.trainingHold() == nil {
             for day in skillPlanDays {
                 rows.append(AnyView(Button { preview = PreviewBox(session: day.session) } label: {
                     HomeDetailRow(systemImage: "target", color: AppTheme.orange, title: tr("\(day.skillName) drills")) {
@@ -2448,9 +2453,11 @@ struct SessionPreviewSheet: View {
                             row(item, number: index + 1)
                         }
                     }
-                    Button { onStart(session) } label: { Label("Start", systemImage: "play.fill") }
-                        .buttonStyle(.primary)
-                        .padding(.top, Space.s)
+                    GatedStart(session: session, athlete: context?.athlete) {
+                        Button { onStart(session) } label: { Label("Start", systemImage: "play.fill") }
+                            .buttonStyle(.primary)
+                    }
+                    .padding(.top, Space.s)
                     ButtonRow {
                         Button { edit() } label: { Label("Edit exercises", systemImage: "pencil") }
                             .buttonStyle(.secondary)

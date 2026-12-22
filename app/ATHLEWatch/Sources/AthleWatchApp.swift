@@ -197,7 +197,7 @@ struct WatchRootView: View {
             WatchTodayPage(
                 payload: payload, doneToday: doneToday, eventWord: eventWord,
                 askCheckIn: !checkedInToday && !isEvening, askReflection: isEvening && !reflectionDone,
-                onStart: { showingSession = true }, onCheckIn: { showingCheckIn = true }, onReflect: { showingReflection = true }
+                onStart: { if WatchPain.start(payload).blocked == nil { showingSession = true } }, onCheckIn: { showingCheckIn = true }, onReflect: { showingReflection = true }
             )
             .tag(HomePage.today)
             .containerBackground(for: .tabView) { WatchTone.training.page }
@@ -245,7 +245,7 @@ struct WatchRootView: View {
             }
         }
         .fullScreenCover(isPresented: $showingSession) {
-            WatchSessionView(items: payload.items, title: payload.sessionTitle ?? "Session", athlete: athlete,
+            WatchSessionView(items: payload.items, leftOut: WatchPain.start(payload).leftOut, title: payload.sessionTitle ?? "Session", athlete: athlete,
                              sportSlug: payload.sportSlug, usesPounds: payload.usesPounds == true) {
                 showingSession = false
                 WatchSnapshotWriter.write(payload: payload, athlete: athlete)

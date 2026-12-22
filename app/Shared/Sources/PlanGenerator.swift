@@ -93,7 +93,7 @@ public struct GeneratedSession: Sendable, Equatable {
 public struct GeneratedPlannedItem: Sendable, Equatable, Codable {
     public let itemSlug: String
     public let order: Int
-    public let dose: Dose
+    public var dose: Dose
     public let restSec: Int
     public let rationale: String
     /// The quality slug this item was selected for — carried through so a

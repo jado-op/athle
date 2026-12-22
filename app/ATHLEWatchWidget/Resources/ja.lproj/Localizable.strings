@@ -143,6 +143,7 @@
 "%@ drills · %@ min" = "%@のドリル · %@分";
 "%@ drills · %@ min · skill plan" = "%@のドリル · %@分 · スキルプラン";
 "%@ exercises and drills, all offline." = "%@種目とドリル、すべてオフラインで使えます。";
+"%@ exercises left out: %@" = "%@種目を外しました：%@";
 "%@ exercises · about %@ min%@" = "%@種目 · 約%@分%@";
 "%@ for your first %@, then %@" = "最初の%@は%@、その後は%@";
 "%@ from %@ for %@ days" = "%@から%@日間 %@";
@@ -348,6 +349,7 @@
 ". Warm up, then save everything for it." = "。ウォームアップして、そのために全力を温存しましょう。";
 "/dataPoints" = "/dataPoints";
 "0 is rest, 10 is the hardest you can go" = "0は休み、10は出せる最大の強度";
+"1 exercise left out: %@" = "1種目を外しました：%@";
 "1 game ahead" = "この先1試合";
 "1 is ready for hard work, 4 is just trained hard." = "1はハードな運動ができる状態、4はきついトレーニングをしたばかり。";
 "1 minute" = "1分";
@@ -1855,6 +1857,8 @@
 "Easier today" = "今日はより楽に";
 "Easier today: stop each set with 3–4 reps left." = "今日はより楽に：各セットを3〜4レップ余して終えましょう。";
 "Easing back in after pain" = "痛みのあとに徐々に戻す";
+"Easing your %@ back in: no step up. Last time's weight at most — start lighter if you're not sure." = "%@は段階的に復帰中です。負荷は上げません。前回の重さまでにし、迷ったら軽めから始めましょう。";
+"Easing your %@ back in: no step up. Stop if it hurts." = "%@は段階的に復帰中です。負荷は上げません。痛んだら中止してください。";
 "Easing your %@ back in: stop each set with 3–4 reps left, nothing all-out." = "%@を徐々に戻す：各セットを3〜4レップ余して終え、全力は出さない。";
 "Easing your %@ back in: stop each set with 4 or more reps left." = "%@を徐々に戻す：各セットを4レップ以上余して終える。";
 "Easy 30-minute ride" = "楽な30分のライド";
@@ -1864,6 +1868,7 @@
 "Easy carbs and fluid between games." = "試合の合間に楽な炭水化物と水分を。";
 "Easy enough to talk, or steady hard intervals — it builds the engine that recovers you." = "話せるくらい楽に、または一定のきついインターバル — 回復を支えるエンジンを築きます。";
 "Easy means easy on recovery days." = "回復日の「楽」は、本当に楽にという意味です。";
+"Easy mobility is still there if you feel like moving. If you answered by mistake, change it in your check-in." = "体を動かしたければ、軽いモビリティはできます。間違えて答えた場合は、チェックインで変更してください。";
 "Easy movement helps you feel fresher — it isn't training." = "楽な動きはフレッシュに感じる助けになります。トレーニングではありません。";
 "Easy movement helps you recover faster than lying still. It isn't meant to make you tired." = "楽な動きは、じっと横になっているより早く回復する助けになります。疲れさせるためのものではありません。";
 "Easy movement instead of conditioning" = "コンディショニングの代わりに軽い運動";
@@ -2024,6 +2029,7 @@
 "Everything else can wait until morning." = "それ以外は、すべて朝まで待てます。";
 "Everything else counts" = "それ以外もすべて数えます";
 "Everything for a trip with games, in one place." = "試合を含む遠征に必要なものを、すべて1か所に。";
+"Everything in this workout loads the area that hurts. Leave it for today." = "このワークアウトはすべて痛む部位に負荷がかかります。今日はやめておきましょう。";
 "Everything is fresh — a good day to train." = "すべてがフレッシュ — トレーニングによい日です。";
 "Everything possible" = "できるかぎりすべて";
 "Everything you've logged, in a file you own." = "記録したすべてを、あなたが所有するファイルで。";
@@ -2574,6 +2580,7 @@
 "History" = "履歴";
 "Hit your head? Pause all training until a doctor clears you." = "頭を打ちましたか？ 医師の許可が出るまで、すべてのトレーニングを中止してください。";
 "Hit your head? Stop training and tell an adult." = "頭を打ちましたか？ トレーニングをやめて、大人に伝えてください。";
+"Hit your head? Stop training and tell an adult. A doctor clears you to play again." = "頭を打ちましたか？トレーニングをやめて大人に伝えてください。復帰には医師の許可が必要です。";
 "Hit your head? Stop training today and tell an adult. A possible concussion needs a doctor's check." = "頭を打ちましたか？ 今日はトレーニングをやめて、大人に伝えてください。脳しんとうの可能性があれば、医師の診察が必要です。";
 "Hitting" = "ヒッティング";
 "Hockey" = "ホッケー";
@@ -3091,6 +3098,7 @@
 "Last session" = "前回のセッション";
 "Last time %@" = "前回 %@";
 "Last time the main leg exercise was a %@; today it's a %@, so both get trained each week." = "前回、脚のメイン種目は%@でした。今日は%@なので、毎週どちらも鍛えられます。";
+"Last time was before the pain: no step up yet. Go lighter if it feels heavy." = "前回は痛みが出る前でした。まだ負荷は上げません。重く感じたら軽くしましょう。";
 "Last time: %@ × " = "前回：%@ × ";
 "Late bloomers are often outstanding later." = "成長が遅い人は、あとで際立つことが多い。";
 "Late bloomers win too" = "遅咲きも勝つ";
@@ -3725,6 +3733,7 @@
 "No skill matches \"%@\"." = "「%@」に合うスキルはありません。";
 "No specific position" = "特定のポジションなし";
 "No sport matches \"%@\"." = "「%@」に合う競技はありません。";
+"No step up on this one today." = "今日はこの種目の負荷を上げません。";
 "No supplement replaces sleep, enough food, consistent training and recovery. Those four make the biggest difference by far. If they aren't in place, a supplement is fixing the wrong thing." = "睡眠、十分な食事、継続的なトレーニング、リカバリーの代わりになるサプリメントはありません。この4つが圧倒的に大きな違いを生みます。これらが整っていないなら、サプリメントは的外れなところを直しているだけです。";
 "No team has that code. Check it with your coach — it's 6 letters and numbers." = "そのコードのチームはありません。コーチに確認してください。英数字6文字です。";
 "No team or workout has the code %@." = "コード%@のチームもワークアウトもありません。";
@@ -3998,6 +4007,7 @@
 "Only appetite" = "食欲だけ";
 "Only approve if you're at that computer right now. It stays signed in for 12 hours, or until you sign out there." = "今そのパソコンの前にいる場合のみ承認してください。12時間、またはそちらでサインアウトするまでサインインしたままになります。";
 "Only at the end of practice" = "練習の最後だけ";
+"Only easy movement today" = "今日は軽い動きだけ";
 "Only female athletes can get REDs." = "REDsになるのは女性アスリートだけ。";
 "Only in the file you share. Don't add a phone number or address." = "共有するファイルの中だけ。電話番号や住所は追加しないでください。";
 "Only list your mistakes" = "ミスだけを書き出す";
@@ -4813,6 +4823,7 @@
 "Save session" = "セッションを保存";
 "Save this plan" = "このプランを保存";
 "Save to My workouts" = "マイワークアウトに保存";
+"Save what you did" = "ここまでの内容を保存";
 "Save without a rating" = "評価なしで保存";
 "Saved before this phone read it" = "このiPhoneが読み取る前に保存されました";
 "Saved in Competitions with your record; add what went well there. The next focus points build on it." = "記録と一緒に、大会に保存されました。うまくいったことをそこに追加してください。次のフォーカスポイントはそれをもとにします。";
@@ -6855,6 +6866,8 @@
 "You build it, rep by rep, and you can point to the proof." = "レップごとに積み上げ、その証拠を示せる。";
 "You can keep playing" = "競技を続けられる";
 "You can run low on iron long before a standard blood count notices." = "標準的な血球検査が気づくよりずっと前に、鉄が不足していることがあります。";
+"You can still look at every exercise and everything you've logged." = "すべての種目と、これまでの記録は引き続き見られます。";
+"You can still look at every exercise." = "すべての種目は引き続き見られます。";
 "You can't control referees, weather or opponents. You can control effort, attitude, preparation and your next action. Put your energy there." = "審判、天気、相手はコントロールできません。努力、姿勢、準備、次の行動はコントロールできます。エネルギーはそこに注ぎましょう。";
 "You can't control winning" = "勝つことはコントロールできない";
 "You can't fully bank sleep on Saturday" = "土曜日に睡眠を完全には貯められない";

@@ -583,7 +583,7 @@ enum WeeklyPlan {
                 let ask: SessionType? = practiceDay ? .afterPractice : besideGame ? nil : .gymDevelopment
                 guard var built = TodayEngine.session(ask, athlete: athlete,
                                                       sessions: athlete.sessions, catalogue: catalogue,
-                                                      date: planned.date, plannedGymDay: true) else { return planned }
+                                                      date: planned.date, plannedGymDay: true, offered: false) else { return planned }
                 built.slot = planned.slot
                 return built
             }

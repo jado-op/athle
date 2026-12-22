@@ -14,7 +14,7 @@ MODE=${2:-link}
 mkdir -p "$DEST"
 put() { if [ "$MODE" = copy ]; then cp "$1" "$2"; else ln -s "$1" "$2"; fi; }
 
-for f in CatalogueModels ExerciseProfile ExerciseEligibility TrainingSpace SessionDuration SportDemands WorkoutEngine GymFocus DayChoice ConditioningEngine SessionBuilder PlanExplanation \
+for f in CatalogueModels ExerciseProfile ExerciseEligibility TrainingGate TrainingSpace SessionDuration SportDemands WorkoutEngine GymFocus DayChoice ConditioningEngine SessionBuilder PlanExplanation \
          PlanGenerator SeasonPhase TrainingExperience SeededGenerator Mindset ReflectionInsight TodayPlan \
          CampusContent CampusQuiz CampusLibrary CampusLessonsSupplements CampusLessonsDigital CampusLessonsPsychology \
          CampusLessonsTraining CampusLessonsAnatomy CampusLessonsNutrition CampusLessonsSleep CampusLessonsSelfCoaching CampusLessonsBody CampusGrowth CampusLessonsResearch CampusPack CampusCatalog CampusGraph \

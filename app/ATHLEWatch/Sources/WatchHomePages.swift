@@ -63,6 +63,8 @@ struct WatchTodayPage: View {
             big(tr("\(eventWord) day"), detail: "Warm-up only today. Play well.", icon: "sportscourt.fill")
         } else if today, doneToday {
             big("Done", detail: "Training done today. Recovery is part of the plan.", icon: "checkmark.circle.fill")
+        } else if today, let blocked = WatchPain.start(payload).blocked {
+            big("Not today", detail: blocked, icon: "pause.circle.fill")
         } else if today, let title = payload.sessionTitle, !payload.items.isEmpty {
             WatchLemonCard {
                 VStack(alignment: .leading, spacing: 4) {

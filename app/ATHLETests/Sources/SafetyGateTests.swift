@@ -55,4 +55,109 @@ final class SafetyGateTests: XCTestCase {
             XCTAssertNil(session, "ill today, but asking for \(ask.rawValue) still gives \"\(session?.title ?? "")\" with \(session?.items.count ?? 0) exercises")
         }
     }
+
+    private func slug(_ library: Catalogue, where matches: (CatalogueItem) -> Bool) throws -> String {
+        try XCTUnwrap(library.itemsBySlug.values.filter { $0.profile != nil && !$0.isCoached && $0.minAge <= 13 && matches($0) }.map(\.slug).min())
+    }
+    private func workout(_ slugs: [String]) -> [GeneratedPlannedItem] {
+        slugs.enumerated().map { GeneratedPlannedItem(itemSlug: $1, order: $0, dose: Dose(kind: "reps", sets: 3, reps: 8), restSec: 60, rationale: "", quality: "") }
+    }
+    private func day(_ offset: Int) -> Date { calendar.date(byAdding: .day, value: offset, to: .now)! }
+
+    /// Every way in ends in this question: the previews, the Start buttons and the live workout ask it.
+    private func check(_ items: [GeneratedPlannedItem], _ athlete: Athlete, _ library: Catalogue, decision: SessionDecision? = nil,
+                       coach: Bool = false, done: Set<Int> = []) -> StartCheck {
+        TodayEngine.startCheck(items, decision: decision, coach: coach, done: done, athlete: athlete, catalogue: library)
+    }
+
+    func testIllnessReportedAfterTheWorkoutWasBuiltStopsIt() throws {
+        let library = try library(), athlete = try athlete()
+        let built = try XCTUnwrap(TodayEngine.session(.gymDevelopment, athlete: athlete, sessions: [], catalogue: library, plannedGymDay: true))
+        XCTAssertFalse(check(built.items, athlete, library, decision: built.decision).isBlocked, "a healthy athlete could not start their own workout")
+        IllnessStore.set(.yes)
+        XCTAssertTrue(check(built.items, athlete, library, decision: built.decision).isBlocked, "a workout built this morning still starts after \"I'm ill\"")
+        XCTAssertTrue(check(built.items, athlete, library, decision: built.decision, done: [0]).isBlocked, "an interrupted workout could be carried on")
+        XCTAssertNil(TodayEngine.session(.gymDevelopment, athlete: athlete, sessions: [], catalogue: library, plannedGymDay: true), "the kept copy was offered again")
+        IllnessStore.set(.no)
+        XCTAssertFalse(check(built.items, athlete, library, decision: built.decision).isBlocked, "corrected to \"no\": it must open again")
+        XCTAssertNotNil(TodayEngine.session(.gymDevelopment, athlete: athlete, sessions: [], catalogue: library, plannedGymDay: true))
+    }
+
+    func testOwnSharedCoachAndLibraryWorkoutsFollowTheSameAnswer() throws {
+        let library = try library(), athlete = try athlete()
+        let items = workout([try slug(library) { $0.planProfile.role == "primary" }])
+        for (answer, blocked) in [(IllnessAnswer.no, false), (.yes, true)] {
+            IllnessStore.set(answer)
+            XCTAssertEqual(check(items, athlete, library).isBlocked, blocked)
+            XCTAssertEqual(check(items, athlete, library, coach: true).isBlocked, blocked)
+        }
+        IllnessStore.set(.no)
+        DayStatusStore.set(.sick, days: 1)
+        XCTAssertTrue(check(items, athlete, library).isBlocked, "\"Sick / rest\" today")
+        DayStatusStore.set(.concussion, days: nil)
+        XCTAssertEqual(check(items, athlete, library).hold?.reason, .headInjury)
+        DayStatusStore.set(.active, days: nil)
+        XCTAssertFalse(check(items, athlete, library).isBlocked)
+    }
+
+    /// The answers live on the phone: nothing here needs a network, and a restart reads the same place.
+    func testARestrictionSurvivesARestartWithoutANetwork() throws {
+        let library = try library(), first = try athlete()
+        let knee = workout([try slug(library) { PainFilter.loads($0, areas: [.knee]) }])
+        PainStore.set(PainReport(day: DayKey.of(.now), areas: [.knee], level: .some), on: .now)
+        XCTAssertEqual(check(knee, first, library).nothingLeft, .pain)
+        // A new launch: another store, another athlete object, only what was saved.
+        UserDefaults.standard.synchronize()
+        XCTAssertEqual(check(knee, try athlete(), library).nothingLeft, .pain)
+    }
+
+    func testSomeIllnessDoubtKeepsTheDayLighter() throws {
+        let library = try library(), athlete = try athlete()
+        IllnessStore.set(.unsure)
+        let day = try XCTUnwrap(TodayEngine.trainingDay(athlete, sessions: [], catalogue: library, plannedGymDay: true))
+        XCTAssertLessThan(day.readiness, .normal, "\"until then today stays light\" was said, not done")
+        IllnessStore.set(.no)
+        XCTAssertEqual(try XCTUnwrap(TodayEngine.trainingDay(athlete, sessions: [], catalogue: library, plannedGymDay: true)).readiness, .normal)
+    }
+
+    // MARK: After pain
+
+    func testAWorkoutKeptFromBeforeThePainLeavesTheAreaOutThenEasesItIn() throws {
+        let library = try library(), athlete = try athlete()
+        let loads = try slug(library) { $0.planProfile.role == "primary" && PainFilter.loads($0, areas: [.knee]) }
+        let free = try slug(library) { $0.planProfile.role == "primary" && !PainFilter.loads($0, areas: [.knee]) }
+        let items = workout([loads, free])
+        PainStore.set(PainReport(day: DayKey.of(day(-1)), areas: [.knee], level: .some), on: day(-1))
+        XCTAssertEqual(Set(check(items, athlete, library).leftOut.keys), [0], "pain from yesterday, not said gone, is still open")
+        XCTAssertTrue(TodayEngine.painProgression(library.item(loads)).open)
+        PainFollowUp.markResolved(areas: [.knee])
+        let eased = TodayEngine.painProgression(library.item(loads))
+        XCTAssertEqual(eased.easing, .knee, "said gone today: day one of ten, no step up")
+        XCTAssertTrue(eased.holdsLoad)
+        XCTAssertFalse(TodayEngine.painProgression(library.item(free)).holdsLoad)
+        XCTAssertNil(check(items, athlete, library).leftOut[1])
+    }
+
+    // MARK: The Watch
+
+    func testPainFromTheWatchIsFiledOnceAndAcknowledged() throws {
+        for key in [WatchPain.acknowledgedKey, WatchPain.areasKey, WatchPain.atKey] { UserDefaults.standard.removeObject(forKey: key) }
+        defer { for key in [WatchPain.acknowledgedKey, WatchPain.areasKey, WatchPain.atKey] { UserDefaults.standard.removeObject(forKey: key) } }
+        let library = try library(), athlete = try athlete()
+        let at = WatchPain.report(.knee)
+        XCTAssertNotNil(WatchPain.pending(nil))
+        PhoneWatchBridge.apply(day: DayKey.of(.now), hardness: nil, body: nil, pain: true, areas: [.knee], level: .some, painAt: at)
+        XCTAssertEqual(PainStore.report()?.areas, [.knee])
+        var plan = WatchTodayPayload.make(athlete: athlete, week: nil)
+        XCTAssertNil(WatchPain.pending(plan), "the phone's plan includes it now")
+        PainStore.clearToday()
+        PhoneWatchBridge.apply(day: DayKey.of(.now), hardness: nil, body: nil, pain: true, areas: [.knee], level: .some, painAt: at)
+        XCTAssertNil(PainStore.report(), "a late copy brought back pain the athlete had said was gone")
+        // An older phone build sends none of the new fields: still readable, and what's said on the wrist counts.
+        plan.hold = nil; plan.painAcknowledgedAt = nil
+        XCTAssertNotNil(WatchPain.pending(try JSONDecoder().decode(WatchTodayPayload.self, from: JSONEncoder().encode(plan))))
+        IllnessStore.set(.yes)
+        XCTAssertEqual(WatchTodayPayload.make(athlete: athlete, week: nil).hold?.reason, .illness)
+        _ = library
+    }
 }
