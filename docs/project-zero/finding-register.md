@@ -125,6 +125,6 @@ The app saved assumed values in the same place as the athlete's own, so nothing 
 | `d34b8da` | Seasons, experience, effort, comeback, resuming, wording |
 | `206bad8` | Tests |
 | `740394f` and the next | Translations (machine-translated, not read by native speakers) |
-| last commit in the branch's app history | N4 and N7 |
+| `45883af` | N4 and N7 |
 
 No training volume, formula or medical rule was added. Two existing rules reach further than before: the 14-day comeback also holds the weight (A6), and temperature no longer counts alone (C3).
