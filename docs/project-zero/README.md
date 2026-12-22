@@ -9,7 +9,7 @@ only `docs/project-zero/` belongs to this audit.
 | Stage | Covers (parts of the brief) | State |
 |---|---|---|
 | 0 | #24 reset design ([proposal and model](issue-24/PROPOSAL.md)) | Done, awaiting Jacob's decision |
-| 1 | Baseline and five foundational journeys (1, 5, parts of 2, 3, 4, 7) | In progress |
+| 1 | [Baseline and five foundational journeys](01-foundational-journeys.md) (1, 5, parts of 2, 3, 4, 7) | Done |
 | 2 | Intelligence and Twin in depth (2, 3) | Open |
 | 3 | Training engine and long-term simulation (4, 7, 9) | Open |
 | 4 | Every screen, accessibility, design (8) | Open. Reuse the walk-throughs of branch `ux-audit` first |
