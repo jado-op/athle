@@ -116,6 +116,8 @@ The app saved assumed values in the same place as the athlete's own, so nothing 
 | N21 | Private calendar links, practice notes, game reflections and chosen "struggles" are stored readable on our server | New names go up readable unless someone thinks of sealing them (`CloudSync.settingGroup`) | Seal these groups; a test for every new name | open | none | [Handover](04-privacy-handover.md), decision P2 |
 | N22 | The 111 simulated athletes never met a step up during a return from pain, so the simulator could not see N6 | Found by breaking the rule on purpose | Two athletes and a planted fault added (`f104e60`, `d51b9c4`) | corrected | simulator | Other rules may have the same blind spot: stage 3 |
 
+Stage 3 has its own list, T1 to T13: [training and long-term development](stage-3/00-training-and-development.md#what-we-found). None is corrected yet.
+
 *N5 stands under privacy only because the safety gate and the wipe were checked together; it is a safety fault.*
 
 ## Corrections by commit

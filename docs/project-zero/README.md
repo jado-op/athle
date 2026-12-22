@@ -13,7 +13,7 @@ The audit is `docs/project-zero/`. Product corrections (stage 1B) are separate c
 | 1B | [Finding register](finding-register.md), corrections and the [athlete test layer](02-testing-layer.md) | Corrections on this branch, not on master. Independent review open |
 | 1C | [Safety: every way into a workout](03-safety-gate.md) (N5, N6) and the [privacy handover](04-privacy-handover.md) (N2) | Corrected on this branch. Independent review open |
 | 2 | [Founder report](stage-2/09-founder-report.md), [summary](stage-2/00-stage-2-report.md) (2, 3, 10) | Done, awaiting decisions |
-| 3 | Training engine and long-term development (4, 7, 9) | In progress |
+| 3 | Training engine and long-term development (4, 7, 9) | [First report](stage-3/00-training-and-development.md) and [evidence](stage-3/01-evidence.md); continues |
 | 4 | Every screen, accessibility, design (8) | Open. Reuse the walk-throughs of branch `ux-audit` first |
 | 5 | Campus and assessment (6) | Open. Start from [the 3.2B assessment](../CAMPUS-3.2B-ASSESSMENT.md) |
 | 7 | Architecture, roadmap, founder decisions (11) | Open |
