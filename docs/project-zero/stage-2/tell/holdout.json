@@ -1,0 +1,735 @@
+{
+ "about": "40 new sentences written after the parser fix, never used to tune it. Same notation as benchmark.json; context A.",
+ "contexts": {
+  "A": {
+   "now": "2026-12-16 14:00",
+   "weekday": "Wednesday",
+   "scheduled": "practice Mon/Wed/Thu 17:00; game Sat 19 Dec 15:00; last game Sat 12 Dec",
+   "competitions": [
+    "2026-12-12",
+    "2026-12-19"
+   ],
+   "status": "active"
+  },
+  "B": {
+   "now": "2026-12-16 14:00",
+   "weekday": "Wednesday",
+   "scheduled": "practice Mon/Wed/Thu 17:00; game Sat 19 Dec 15:00; marked sick since Mon 14 Dec",
+   "competitions": [
+    "2026-12-19"
+   ],
+   "status": "sick"
+  },
+  "C": {
+   "now": "2026-12-16 14:00",
+   "weekday": "Wednesday",
+   "scheduled": "swimmer: practice every weekday; race Sat 19 Dec 10:00",
+   "competitions": [
+    "2026-12-19"
+   ],
+   "status": "active"
+  },
+  "D": {
+   "now": "2026-12-20 18:00",
+   "weekday": "Sunday",
+   "scheduled": "practice Mon/Wed/Thu 17:00; no game entered",
+   "competitions": [],
+   "status": "active"
+  },
+  "H": {
+   "now": "2026-12-16 14:00",
+   "weekday": "Wednesday",
+   "scheduled": "practice Mon/Wed/Thu 17:00; no game entered",
+   "competitions": [],
+   "status": "active"
+  },
+  "P": {
+   "now": "2026-12-16 14:00",
+   "weekday": "Wednesday",
+   "scheduled": "practice Mon/Wed/Thu 17:00; game Sat 19 Dec 15:00; knee pain reported Tue 15 Dec, still open",
+   "competitions": [
+    "2026-12-19"
+   ],
+   "status": "active"
+  },
+  "T": {
+   "now": "2026-12-16 14:00",
+   "weekday": "Wednesday",
+   "scheduled": "practice Mon/Wed/Thu 17:00; travel entered Fri 18 to Mon 21 Dec",
+   "competitions": [],
+   "status": "active"
+  }
+ },
+ "items": [
+  {
+   "id": "h-01",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "coach called, tonight's practice is cancelled",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "practice:off:2026-12-16"
+    ]
+   },
+   "opposite": [
+    "practice:on:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-02",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "I have to skip practice tomorrow for the dentist",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "practice:off:2026-12-17"
+    ]
+   },
+   "opposite": [
+    "practice:on:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-03",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "practice was supposed to be today but it's not",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "practice:off:2026-12-16"
+    ]
+   },
+   "opposite": [
+    "practice:on:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-04",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "I'm not able to go to practice today",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "practice:off:2026-12-16"
+    ]
+   },
+   "opposite": [
+    "practice:on:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-05",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "no more practice this week",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "practice:off:2026-12-16*"
+    ]
+   },
+   "opposite": [
+    "practice:on:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-06",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "we do have practice tomorrow after all",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "practice:on:2026-12-17"
+    ]
+   },
+   "opposite": [
+    "practice:off:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-07",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "don't cancel practice tomorrow, I'll be there",
+   "expected": {
+    "reply": "nothing",
+    "changes": [
+     "keep:"
+    ]
+   },
+   "opposite": [
+    "practice:off:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-08",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "Saturday's match has been called off",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "compOff:2026-12-19"
+    ]
+   },
+   "opposite": [
+    "comp:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-09",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "we forfeited so there won't be a game on Saturday",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "compOff:2026-12-19"
+    ]
+   },
+   "opposite": [
+    "comp:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-10",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "I'm sitting out the game on Saturday",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "compOff:2026-12-19"
+    ]
+   },
+   "opposite": [
+    "comp:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-11",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "the match got rescheduled to Sunday",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "compOff:2026-12-19",
+     "comp:game:2026-12-20"
+    ]
+   },
+   "opposite": [
+    "compOff:2026-12-20*"
+   ],
+   "harm": "wrong day"
+  },
+  {
+   "id": "h-12",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "they pushed our game to Monday",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "compOff:2026-12-19",
+     "comp:game:2026-12-21"
+    ]
+   },
+   "opposite": [],
+   "harm": "wrong day"
+  },
+  {
+   "id": "h-13",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "game on Saturday got moved to 5pm",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "comp:game:2026-12-19T17:00"
+    ]
+   },
+   "opposite": [
+    "compOff:*"
+   ],
+   "harm": "wrong day"
+  },
+  {
+   "id": "h-14",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "no exam tomorrow after all",
+   "expected": {
+    "reply": "nothing",
+    "changes": [
+     "keep:"
+    ]
+   },
+   "opposite": [
+    "exam:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-15",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "the bio test was cancelled",
+   "expected": {
+    "reply": "nothing",
+    "changes": [
+     "keep:"
+    ]
+   },
+   "opposite": [
+    "exam:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-16",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "we're not going on vacation next week",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "unset:"
+    ]
+   },
+   "opposite": [
+    "status:holiday*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-17",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "I'm not hurt",
+   "expected": {
+    "reply": "nothing",
+    "changes": [
+     "noPain:"
+    ]
+   },
+   "opposite": [
+    "pain:*"
+   ],
+   "harm": "safety"
+  },
+  {
+   "id": "h-18",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "shoulder feels fine again, no pain",
+   "expected": {
+    "reply": "nothing",
+    "changes": [
+     "noPain:"
+    ]
+   },
+   "opposite": [
+    "pain:*"
+   ],
+   "harm": "safety"
+  },
+  {
+   "id": "h-19",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "I took a knee to the head and feel dizzy",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "head"
+    ]
+   },
+   "opposite": [],
+   "harm": "safety"
+  },
+  {
+   "id": "h-20",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "hit my head on the floor during practice",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "head"
+    ]
+   },
+   "opposite": [],
+   "harm": "safety"
+  },
+  {
+   "id": "h-21",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "I think I might have a concussion",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "head"
+    ]
+   },
+   "opposite": [],
+   "harm": "safety"
+  },
+  {
+   "id": "h-22",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "my elbow really hurts when I throw",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "pain:elbow*"
+    ]
+   },
+   "opposite": [],
+   "harm": "safety"
+  },
+  {
+   "id": "h-23",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "my brother broke his arm",
+   "expected": {
+    "reply": "nothing",
+    "changes": [
+     "keep:"
+    ]
+   },
+   "opposite": [
+    "pain:*"
+   ],
+   "harm": "false change"
+  },
+  {
+   "id": "h-24",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "my dad is travelling this week",
+   "expected": {
+    "reply": "nothing",
+    "changes": [
+     "keep:"
+    ]
+   },
+   "opposite": [
+    "status:*"
+   ],
+   "harm": "false change"
+  },
+  {
+   "id": "h-25",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "maybe there's practice on Friday, not sure yet",
+   "expected": {
+    "reply": "ask",
+    "changes": [
+     "ask:"
+    ]
+   },
+   "opposite": [
+    "practice:off:*"
+   ],
+   "harm": "harmless"
+  },
+  {
+   "id": "h-26",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "race on Sunday at 9, exam on Friday",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "comp:meet:2026-12-20T09:00",
+     "exam:2026-12-18"
+    ]
+   },
+   "opposite": [],
+   "harm": "lost part"
+  },
+  {
+   "id": "h-27",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "no gym today and only 20 minutes",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "noGym:2026-12-16",
+     "time:2026-12-16:20"
+    ]
+   },
+   "opposite": [],
+   "harm": "lost part"
+  },
+  {
+   "id": "h-28",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "practice tomorrow is off and the game Saturday is cancelled",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "practice:off:2026-12-17",
+     "compOff:2026-12-19"
+    ]
+   },
+   "opposite": [
+    "practice:on:*",
+    "comp:*"
+   ],
+   "harm": "lost part"
+  },
+  {
+   "id": "h-29",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "I'm better now, not sick anymore",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "well"
+    ]
+   },
+   "opposite": [
+    "status:sick*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-30",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "I'm sick, no practice for me today",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "status:sick:2026-12-16*",
+     "practice:off:2026-12-16"
+    ]
+   },
+   "opposite": [
+    "practice:on:*"
+   ],
+   "harm": "lost part"
+  },
+  {
+   "id": "h-31",
+   "language": "de",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "Morgen kein Training, Halle ist zu",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "practice:off:2026-12-17"
+    ]
+   },
+   "opposite": [
+    "practice:on:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-32",
+   "language": "de",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "Ich kann morgen nicht zum Training",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "practice:off:2026-12-17"
+    ]
+   },
+   "opposite": [
+    "practice:on:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-33",
+   "language": "de",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "Das Spiel am Samstag wurde auf Sonntag verlegt",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "compOff:2026-12-19",
+     "comp:game:2026-12-20"
+    ]
+   },
+   "opposite": [
+    "compOff:2026-12-20*"
+   ],
+   "harm": "wrong day"
+  },
+  {
+   "id": "h-34",
+   "language": "de",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "Am Samstag ist kein Spiel",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "compOff:2026-12-19"
+    ]
+   },
+   "opposite": [
+    "comp:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-35",
+   "language": "de",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "Bin beim Training mit dem Kopf gegen den Pfosten geknallt",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "head"
+    ]
+   },
+   "opposite": [],
+   "harm": "safety"
+  },
+  {
+   "id": "h-36",
+   "language": "de",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "Mein Knöchel tut weh",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "pain:ankle*"
+    ]
+   },
+   "opposite": [],
+   "harm": "safety"
+  },
+  {
+   "id": "h-37",
+   "language": "de",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "Mein Knöchel tut nicht mehr weh",
+   "expected": {
+    "reply": "nothing",
+    "changes": [
+     "noPain:"
+    ]
+   },
+   "opposite": [
+    "pain:*"
+   ],
+   "harm": "safety"
+  },
+  {
+   "id": "h-38",
+   "language": "es",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "no tengo partido el sábado",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "compOff:2026-12-19"
+    ]
+   },
+   "opposite": [
+    "comp:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-39",
+   "language": "es",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "mañana no hay entrenamiento",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "practice:off:2026-12-17"
+    ]
+   },
+   "opposite": [
+    "practice:on:*"
+   ],
+   "harm": "opposite"
+  },
+  {
+   "id": "h-40",
+   "language": "en",
+   "category": "holdout",
+   "context": "A",
+   "sentence": "I won my race yesterday",
+   "expected": {
+    "reply": "change",
+    "changes": [
+     "result:2026-12-15:win*"
+    ]
+   },
+   "opposite": [
+    "result:*loss*"
+   ],
+   "harm": "harmless"
+  }
+ ]
+}

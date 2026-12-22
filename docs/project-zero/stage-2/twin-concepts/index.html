@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four futures for the Twin</title>
+<meta name="claude:search" content="Clickable prototype of four concepts for a training app's Twin page, shown as four phones side by side. A person taps facts, scrubs days and answers questions to compare the ideas. Light misty look with a dotted body. All data is invented.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9e7ef,#15141c);--ink:light-dark(#1c1b22,#f3f1f8);--soft:light-dark(#55525f,#b9b5c6);--glass:light-dark(#ffffffb8,#ffffff12);--line:light-dark(#1c1b2224,#ffffff24);--phone:light-dark(#f5f4f8,#1f1d29);--spark:#f2ec6b;--pill:light-dark(#26252c,#f3f1f8);--onpill:light-dark(#fff,#1c1b22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1340px;margin:auto;padding:0 20px}
+header{padding-top:44px;padding-bottom:12px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:400;letter-spacing:-.02em;margin:0 0 12px}
+header p{max-width:66ch;margin:0;color:var(--soft)}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:32px 24px;padding-top:24px;align-items:start}
+h2{font-size:24px;font-weight:500;line-height:1.15;margin:0 0 4px}
+.idea{color:var(--soft);margin:0 0 16px;min-height:4.5em}
+.phone{background:var(--phone);border-radius:38px;padding:22px 18px 20px;box-shadow:0 18px 40px #1c1b2226,inset 0 0 0 1px var(--line);min-height:640px;display:flex;flex-direction:column;gap:14px;max-width:380px;margin-inline:auto;width:100%}
+.say{font-size:21px;line-height:1.25;font-weight:400;margin:0;letter-spacing:-.01em}.say span{color:var(--soft)}
+.small{font-size:13.5px;color:var(--soft);margin:0}
+.aura{border-radius:28px;background:linear-gradient(170deg,#b9b0e6,#7f6fca 60%,#5d4bab);color:#fff;padding:14px;position:relative}
+.aura .small{color:#ffffffde}
+canvas{display:block;width:100%;height:250px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-align:start;min-height:44px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.row{display:block;width:100%;background:var(--glass);border-radius:18px;padding:11px 14px;box-shadow:inset 0 0 0 1px var(--line)}
+.row b{font-weight:500}.row .src{float:right;font-size:13px;color:var(--soft)}
+.band{display:block;height:8px;border-radius:9px;background:var(--line);position:relative;margin:9px 0 3px}
+.band i{position:absolute;inset:0 32% 0 32%;background:light-dark(#8f82cf,#9d90dd);opacity:.45;border-radius:9px}
+.band u{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;background:var(--ink);transform:translateX(-50%)}
+.none{background:repeating-linear-gradient(90deg,var(--line) 0 5px,#0000 5px 10px)}
+.more{display:none;font-size:14px;margin-top:6px}.row[aria-expanded=true] .more{display:block}
+.pill{background:var(--pill);color:var(--onpill);border-radius:99px;padding:10px 18px;text-align:center;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:var(--glass);border-radius:99px;padding:8px 14px;box-shadow:inset 0 0 0 1px var(--line);font-size:14.5px}
+.chip[aria-pressed=true]{background:var(--pill);color:var(--onpill)}
+.plan{border-radius:24px;padding:16px;color:#26250c;background:linear-gradient(165deg,#f6f1a2,#e5d95c)}.plan strong{display:block;font-size:26px;font-weight:300;line-height:1.1;margin-bottom:4px}
+.receipt{border-left:0;font-size:14.5px;margin:0;padding:0;list-style:none}.receipt li{padding:5px 0;border-top:1px solid var(--line)}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
+.weeks{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.weeks i{aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--soft)}.weeks .y{background:var(--ink)}.weeks .n{background:light-dark(#8f82cf,#9d90dd);box-shadow:none}
+dl{margin:18px 4px 0;font-size:15px}dt{font-weight:600}dd{margin:0 0 10px;color:var(--soft)}
+footer{padding-top:32px;padding-bottom:48px;color:var(--soft);font-size:14px}
+@media(max-width:640px){.idea{min-height:0}}
+</style></head><body>
+<header><h1>Four futures for the Twin</h1><p>One invented athlete, Sam, 16, soccer, on a Wednesday. Tap, slide and answer: each phone is a different idea of what the Twin is for. The changes are scripted; nothing here runs ATHLE's engine or uses real data.</p></header>
+<main>
+<section><h2>The plain reading</h2><p class="idea">Shows what is known, who said it, and what is missing. No total score.</p>
+<div class="phone"><p class="say">You slept <span>about an hour less than usual. You said your legs are</span> heavy. <span>Everything else is</span> around your usual.</p>
+<div id="plain" style="display:grid;gap:10px"></div><p class="small">The shaded part is Sam's own middle range, not other people's.</p></div>
+<dl><dt>Strong</dt><dd>Honest from day one. Smallest step from today's page.</dd><dt>Weak</dt><dd>Little to come back for. Some athletes will miss one number.</dd></dl></section>
+
+<section><h2>The season tape</h2><p class="idea">The body is a film of your training. Slide back to see what each part did, and where nothing was recorded.</p>
+<div class="phone"><p class="say" id="dayname"></p><div class="aura"><canvas id="body" role="img" aria-label="Body drawn in dots: larger dots mean more recorded work, hollow dots mean nothing recorded"></canvas><p class="small" id="bodytext"></p></div>
+<label class="small" for="day">Slide through the last 14 days</label><input id="day" type="range" min="0" max="13" value="13"><div id="did" style="display:grid;gap:8px"></div></div>
+<dl><dt>Strong</dt><dd>Makes the body picture mean something exact: work that was recorded.</dd><dt>Weak</dt><dd>Only as good as the logging. Looks back more than ahead.</dd></dl></section>
+
+<section><h2>The open workshop</h2><p class="idea">The Twin is the reasoning behind today's plan. Change a fact and see what changes.</p>
+<div class="phone"><div class="plan"><strong id="planname"></strong><span id="planwhy"></span></div><p class="small">What today rests on. Tap to correct or to try something out.</p><div class="chips" id="facts"></div>
+<ul class="receipt" id="receipt" aria-live="polite"></ul><p class="small" id="unsure"></p><button class="pill" id="reset">Back to what's true</button></div>
+<dl><dt>Strong</dt><dd>Answers "why?" and "what if?" with the real plan. Correcting is the main action.</dd><dt>Weak</dt><dd>Needs one shared set of facts underneath. That does not exist yet.</dd></dl></section>
+
+<section><h2>Your call first</h2><p class="idea">The ambitious one. Sam reads their own body before seeing any data. The Twin's job is to be needed less.</p>
+<div class="phone" id="call"></div>
+<dl><dt>Strong</dt><dd>Trains judgement no app can take away. No reading can talk Sam out of a feeling.</dd><dt>Weak</dt><dd>Asks more of the athlete. Untested: may bore some and worry others.</dd></dl></section>
+</main>
+<footer>Project Zero, stage 2. Concept drawings, not a product decision. All names, days and values are invented.</footer>
+<script>{
+const $=i=>document.getElementById(i);
+const rows=[["Sleep","6 h 50 min","your watch",18,"Usual: 7 h 50 min, from 26 nights. A watch can be off by half an hour or more."],
+["Legs","heavy","you said, 7:12",22,"You also said this last Wednesday, the day after practice. Is it better now? Tell ATHLE."],
+["Heart at rest","54, like usual","your watch",50,"Three quiet mornings. This says little about your legs."],
+["Training this week","3 h 10 min","you + schedule",58,"Tuesday's practice is counted with your usual 90 minutes. You haven't rated it."],
+["Mood and stress","not asked today","unknown",null,"Not asked is not the same as fine. You can add it."]];
+$("plain").innerHTML=rows.map(([n,v,s,p,m])=>`<button class="row" aria-expanded="false"><span class="src">${s}</span><b>${n}</b><br>${v}<span class="band${p==null?" none":""}">${p==null?"":`<i></i><u style="left:${p}%"></u>`}</span><span class="more">${m}</span></button>`).join("");
+$("plain").onclick=e=>{const b=e.target.closest("button");if(b)b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")!=="true")};
+// legs, core, chest/shoulders, back/arms: 0..3 recorded work, null = nothing recorded
+const D=[["Thu","Rest day, you said so",[0,0,0,0],["Rest"]],["Fri","Gym: upper body",[0,1,3,3],["Dumbbell press 3 × 8","Row 3 × 10"]],["Sat","Match, 70 minutes",[3,2,1,1],["Match, you said 8 of 10"]],["Sun","Nothing recorded",null,[]],["Mon","Practice",[2,1,1,1],["Practice, you said 5 of 10"]],["Tue","Nothing recorded",null,[]],["Wed","Gym: legs",[3,2,0,1],["Goblet squat 3 × 8","Romanian deadlift 3 × 8"]],["Thu","Practice",[2,1,1,1],["Practice, not rated"]],["Fri","Rest day, you said so",[0,0,0,0],["Rest"]],["Sat","Match, 25 minutes",[1,1,1,1],["Match, came on late"]],["Sun","Nothing recorded",null,[]],["Mon","Gym: full body",[2,2,2,2],["Split squat 3 × 8","Press 3 × 8","Row 3 × 8"]],["Tue","Practice, hard",[3,2,1,1],["Practice, you said 8 of 10"]],["Wed","Today, nothing yet",null,[]]];
+const P=[[3,50,9,6.5,9],[2,50,29,13,11],[2,32,26,7,6],[2,68,26,7,6],[3,25,40,4.5,12],[3,75,40,4.5,12],[3,21,58,3.8,9],[3,79,58,3.8,9],[1,50,48,10,10],[0,42,68,7,15],[0,58,68,7,15],[0,41,90,4.6,13],[0,59,90,4.6,13]];
+const cv=$("body");
+function draw(){const w=cv.clientWidth,h=250,r=Math.min(3,devicePixelRatio||1);if(!w)return;cv.width=w*r;cv.height=h*r;const c=cv.getContext("2d");c.scale(r,r);const v=D[+$("day").value][2],s=h/106,o=w/2-50*s;
+for(let y=1,k=0;y<105;y+=2.5,k++)for(let x=14+(k%2)*1.25;x<86;x+=2.5){const p=P.find(([,a,b,m,n])=>((x-a)/m)**2+((y-b)/n)**2<1);if(!p)continue;const l=v?v[p[0]]:null,head=p===P[0];c.beginPath();
+c.arc(o+x*s,2+y*s,head?1.5:l==null?1.7:1.1+l*.62,0,7);if(l==null&&!head){c.strokeStyle="#ffffff88";c.lineWidth=.8;c.stroke()}else{c.fillStyle=head?"#ffffffaa":l===3?"#f2ec6b":`rgba(255,255,255,${.5+(l||0)*.2})`;c.fill()}}}
+function day(){const [d,t,v,x]=D[+$("day").value];$("dayname").innerHTML=`${d}. <span>${t}.</span>`;const names=["Legs","Core","Chest and shoulders","Back and arms"],w=["no work","a little","solid work","the most work"];
+$("bodytext").textContent=v?names.map((n,i)=>n+": "+w[v[i]]).join(" · "):"Hollow dots: nothing recorded. That is not the same as rested.";
+$("did").innerHTML=x.length?x.map(i=>`<div class="row">${i}</div>`).join(""):`<button class="row">Add what you did, or say it was a rest day</button>`;draw()}
+$("day").oninput=day;const ro=new ResizeObserver(draw);ro.observe(cv);day();
+const F=[["Practice tomorrow","your schedule",1],["Game Saturday","your calendar",1],["Heavy legs","you said",1],["Full gym today","you said",1],["Only 25 minutes","try it",0],["Game moved to Sunday","try it",0]];let on=F.map(f=>f[2]);
+function shop(){const [prac,game,legs,gym,short,moved]=on;$("facts").innerHTML=F.map((f,i)=>`<button class="chip" aria-pressed="${!!on[i]}" data-i="${i}">${f[0]} · ${f[1]}</button>`).join("");
+const focus=legs?"Upper body":"Legs",min=short?25:45;$("planname").textContent=`${focus}, ${min} minutes`;
+$("planwhy").textContent=(legs?"You said your legs are heavy, so they rest today.":"Your legs feel fine and there is room before the game.")+(gym?"":" Bodyweight only.");
+const c=[];if(!legs)c.push("Upper body → Legs · because heavy legs is off");if(short)c.push("45 → 25 minutes · one exercise fewer, not less rest");if(!gym)c.push("Dumbbells → bodyweight");if(moved&&game)c.push("Friday: rest → easy gym · Saturday is free now");if(!game)c.push("Friday: rest → gym day · no game to rest for");if(!prac)c.push("Thursday: free · today doesn't change");
+$("receipt").innerHTML=(c.length?c:["This is today's plan. Nothing changed."]).map(x=>`<li>${x}</li>`).join("");$("unsure").textContent="Not sure about: how hard tomorrow's practice will be. ATHLE plans for a normal one."}
+$("facts").onclick=e=>{const b=e.target.closest("button");if(b){on[+b.dataset.i]^=1;shop();$("facts").children[+b.dataset.i].focus()}};$("reset").onclick=()=>{on=F.map(f=>f[2]);shop()};shop();
+const call=$("call");const Q=`<p class="say">Your question: <span>do I play better when I nap before a match?</span></p><div class="weeks">${"ynynyn.".split("").map(x=>`<i class="${x=="."?"":x}"></i>`).join("")}</div><p class="small">Solid: napped. Lilac: didn't. 6 of 12 matches so far, no answer yet. Sam picked the question and can stop any time.</p>`;
+function ask(){call.innerHTML=`<p class="say">Before you look at anything: <span>how is your body today, compared with a normal Wednesday?</span></p><div class="chips">${["Below","About normal","Above","Can't tell"].map(x=>`<button class="chip">${x}</button>`).join("")}</div>${Q}`}
+function told(a){call.innerHTML=`<p class="say">You said: ${a.toLowerCase()}. <span>That is what today's plan listens to first.</span></p><button class="row" id="look" aria-expanded="false"><b>See what your watch noticed</b><br><span class="small">Optional. It may not agree with you, and that's fine.</span><span class="more">An hour less sleep than usual. Heart at rest like usual.<br><br>${a=="Below"?"Short sleep could be part of it. You decide if that fits.":a=="Can't tell"?"Also a fair answer. Ask yourself again after the warm-up.":"You feel fine after a shorter night. That happens. See how the warm-up goes."}</span></button>${Q}<button class="pill" id="again">Answer again</button>`}
+call.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.className=="chip"){told(b.textContent);$("look").focus()}else if(b.id=="look")b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")!=="true");else if(b.id=="again")ask()};ask();
+}</script></body></html>

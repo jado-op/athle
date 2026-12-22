@@ -1,0 +1,130 @@
+# Finding register
+
+The one list of what Project Zero found and where each point stands. Updated in the same commit as any change of status.
+Last updated 2026-12-22. Corrections are on `claude/vigilant-hypatia-r1rwtg`, **not on master and in no build**.
+
+**How to read it**
+
+- **Status**: *corrected* (code and test exist) · *partly* · *open* (clear fault, not corrected) · *decision* (a person must choose first) · *research* (needs evidence or a professional).
+- **Proof**: *Linux* = the test runs without a Mac · *Xcode* = written for iOS, counts only once the Xcode job is green · *none* = no automatic test.
+- **Confidence** is "certain" (seen happening, or computed with the app's own code) unless a row says *read* (follows from the code, not seen running).
+- **Owner**: Claude for Dominik, unless a row names someone else. Nobody else has an open assignment on these files; Jacob's branch `ux-audit` holds a test-only walkthrough and changes none of this.
+- "Remaining" always includes two things that are not repeated: an independent review, and the running app looked at by a person.
+
+## In short
+
+| | Corrected | Partly | Open, decision or research |
+|---|---|---|---|
+| Before launch (A1–A8) | A3, A4, A6, A7, A8 | A1, A2, A5 | – |
+| Truthfulness (B1–B10) | B1–B5, B7–B9 | B10 | B6 |
+| Structural (C1–C11) | C3, C8, C10 | – | C1, C2, C4, C5, C6, C7, C9, C11 |
+| Found while correcting (N1–N20) | N1, N2, N4, N7 | N3, N5 | N6, N8–N20 |
+
+**Two open points concern safety and should come first: N5 (ill, but full sessions still on offer) and N6 (weights may rise on an area that is easing back after pain).**
+
+## Root cause 1 · A guess is stored like an answer
+
+The app saved assumed values in the same place as the athlete's own, so nothing downstream could tell them apart.
+
+| ID | What the athlete got | Cause and code | Correction | Status | Proof | Remaining |
+|---|---|---|---|---|---|---|
+| A3 | A true beginner trained like someone with a year of experience: 251 working sets in four weeks, not 107 | `TrainingExperience` read "never asked" as intermediate | Asked in setup; "not sure" is its own answer and starts as beginner; existing athletes are asked once on Home | corrected | Linux | Existing athletes stay intermediate until they answer. Decision D5 |
+| A7 | "6 of 10" recorded for a workout nobody rated | A preset in the phone and Watch summary | No preset, skipping allowed, heart rate is only a hint; old preset sixes no longer teach progression | corrected | Linux + Xcode | History is not rewritten. Readers still use different stand-ins for "not rated": N12 |
+| B2 | "Checked in at 12:00 AM" every day | The time was taken from the start of the day | The real time, or no time | corrected | Linux + Xcode | – |
+| B4 | "Legs 1 = ready", "Strain 0.0", "1 week of your data" on day one | No history was read as rested | "Nothing logged" and "not known yet" | corrected | Xcode | – |
+| B3 | "Your sport isn't giving you enough aerobic intervals", said to someone never asked about practice | "No practice known" was read as "no practice" | Says that practice isn't known | corrected | Linux | – |
+| N4 | "Went · hard" tapped on Home, and the plan treated practice as ordinary | The planner trusts "how hard" only with "how it went", which that card doesn't ask (`TodayEngine.practiceRead`) | `PracticeLog.saidHard` | corrected | Xcode | – |
+| N8 | A Watch check-in invents mood and energy | Mood copied from the last one, energy taken from the heart (`WatchCheckInView`) | Ask, or save as not answered | open (*read*) | none | Also breaks a written rule |
+
+## Root cause 2 · Several places decide the same fact
+
+| ID | What the athlete got | Cause and code | Correction | Status | Proof | Remaining |
+|---|---|---|---|---|---|---|
+| A4 | A cancelled practice came back after the morning check-in | "Let ATHLE decide" deleted the earlier word (`DayChoiceStore.set`) | An automatic answer removes only its own earlier answer | corrected | Xcode | One order for all facts: N9 |
+| A8 | Deleted calendar games came back at the next sync | The app read a "hidden games" list that nothing wrote | Written on delete; edited games keep the athlete's version | corrected | Xcode | A real calendar on a phone |
+| B9 | A 40-minute gym plan the day before a game, 20 minutes on the day | The week builder set the length itself | The engine decides near games | corrected | Linux + simulator | – |
+| B10 | "Upper body not trained in two weeks" next to "34 pushing sets" | Two counts with different content | The sentence names what it counts ("no upper-body workout") | partly | none | The two counts still differ on purpose |
+| N9 | Calendar, planner, gate, Watch and widget can disagree about practice, game, sleep and illness | 31 questions with more than one answer: [contradiction register](stage-2/02-decision-architecture.md) | One `DayFacts` for each day | decision D4 | none | The largest piece of work here |
+| N10 | "You slept 5.5 h — shorter today" above a 60-minute plan. Opening the gym sheet alone saves a length | The gym length replaces the planner's (`WorkoutEngine.swift:1078`, `GymSetupView.swift:287`) | The smallest of time today, own setting and planned length | open | none | Changes many sessions: compare in the simulator first |
+| N11 | Saying "didn't go" on Tuesday removes Wednesday's gym session | Past days are placed again (`WeekPlacement.swift:46`) | Place only from today, count what was done | open | none | – |
+| N13 | The number of gym days depends on the game's weekday; Pro can get fewer than free | Days are dropped before they are moved (`TaperApplier`, `ProGate`) | Move first, then drop | open | none | Paid feature, so tell Jacob |
+| N14 | A January joiner sees no scheduled practice before the season starts | The calendar hides it, the planner uses it | Show what the planner uses | open (*read*) | none | Rarer since A1 |
+
+## Root cause 3 · Dates and seasons
+
+| ID | What the athlete got | Cause and code | Correction | Status | Proof | Remaining |
+|---|---|---|---|---|---|---|
+| A1 | Winter athletes joining in January got next season's dates | The sport's start was always moved into the future | The season running now, or the next one | partly | Linux: all 60 sports on every day of a year | When a season ends nobody is asked about the next one: C6 |
+| C6 | No plan beyond next week; seasons never roll over | Phases come from two dates | See [the time horizons](stage-2/00-stage-2-report.md) | decision D8 | – | – |
+| C4 | A tournament weekend is stored as its first day; Sunday gets "recovery" | `Competition` has one date | An end date and an importance | decision D8 | – | Changes the stored data and the server |
+| C5 | Weekly "meets" halve the main lifts all season | The taper depends on the word | Taper by importance, not by word | decision D8, coach review | – | Needs C4 |
+
+## Root cause 4 · Content does not say what it needs
+
+| ID | What the athlete got | Cause and code | Correction | Status | Proof | Remaining |
+|---|---|---|---|---|---|---|
+| A2 | Bike and rowing sessions for athletes without equipment | 12 machine exercises tagged "none" | New tags; a test reads every general exercise for machine words. In the simulator: 0 of 32 athletes without kit get a machine | partly | Linux | **Athletes get the new tags only when the server is redeployed** (server session). Sport drills on machines (rowing, cycling, triathlon) are still tagged "none" |
+| B8 | "Aerobic" labelled "Anaerobic", with two different interval times | Fixed times in the text, plan times beside it | The text no longer names times; the label follows the plan | corrected | Linux | – |
+| C9 | Of about 113 one-sided exercises, 7 tell the athlete to switch sides | The field is not filled in | Fill it in and count both sides' time | open | none | Content work of about 106 entries, then session lengths change |
+| C10 | "How to do it" left out setup and equipment inside a workout | Two different views | Same content in both | corrected | none | Look at it on a phone |
+
+## Root cause 5 · Words are not understood
+
+| ID | What the athlete got | Cause and code | Correction | Status | Proof | Remaining |
+|---|---|---|---|---|---|---|
+| A5 | "I can't make practice" switched practice on; "I have a concussion" was not understood | The parser looked for words, not meaning | Negation, moved events, denial, other people, head and emergency first, unread parts named | partly | Linux + [benchmark](stage-2/tell/README.md) | 2 of 278 benchmark sentences and 1 of 40 fresh ones still reverse. No undo, no follow-ups. Apple's model path unmeasured |
+| C11 | "20 minutes today" and "no gym" can only be said in words | No control exists | Six controls inside Tell | decision D6 | – | Jacob's layout |
+
+## Root cause 6 · Continuing and coming back
+
+| ID | What the athlete got | Cause and code | Correction | Status | Proof | Remaining |
+|---|---|---|---|---|---|---|
+| A6 | First session after a break heavier than the last one before it | Progression did not know about the break | Uses the existing 14-day rule: never above the last weight | corrected | Linux + simulator | How much lighter it should be is a coach's question |
+| C8 | A swap lost the remaining exercises; resuming hours later recorded 240+ minutes | The open workout was not saved | Saved with swaps and skips; time away is left out | corrected | Linux + Xcode | Force-quit on a real phone |
+| N6 | Weights may go up while a painful area eases back in | Progression gets "reduced", not "returning"; only pain told today counts (`LiveSessionView.swift:1257`) | Pass the open area and hold its lifts | **open, safety** (*read*) | none | Same path as A6 |
+
+## Root cause 7 · Readings say more than they know
+
+| ID | What the athlete got | Cause and code | Correction | Status | Proof | Remaining |
+|---|---|---|---|---|---|---|
+| B1 | "You're feeling good" after "Stressed" and moderate soreness | One sentence for every normal day | Says "good" only when the answers were | corrected | Linux | – |
+| B5 | "Improvements" could never show a decline | Compared with the best | First against newest, both directions | corrected | Linux | – |
+| B7 | Hiding "felt flatter" promised it was out of the plan; it wasn't | The plan did not read the hidden list | It does | corrected | none | – |
+| B6 | "Building your plan" ticks steps on a timer | `SetupFlowView.finish()` | Name only what really happens | decision D7 (Jacob designed this page) | – | – |
+| C1 | Recovery % and the workout can contradict each other | Recovery is only displayed | [Recovery options](stage-2/03-recovery-load-muscles.md) | decision D1 | [experiment](experiments/twin/) | – |
+| C2 | Recovery looks more exact than it is | Own weights, no validation | Same | decision D1, research | same | – |
+| C3 | Raised wrist temperature alone lowered Recovery | Counted alone against the rule | Only counts beside another sign | corrected | Linux | – |
+| C7 | Barbell squats need a switch setup leaves off; dumbbell loads climb without limit | `trainsUnderCoach`, no ceiling | – | research: youth strength coach | – | No new limits without review |
+| N12 | An unrated workout counts as 0, 4, 5, 7 or 8 of 10 depending on the screen | Each reader has its own stand-in | One "not rated" | decision D2 | – | – |
+| N15 | "Your training load is up 40 % on your four-week average" | `LoadCalculator.swift:71`; the twin's 1.5-times rule is similar | Plain counts | decision D2 (rule A28 is Jacob's) | – | – |
+| N16 | "Your more active days…" appears at some point for about half of athletes with purely random data | Looked at again and again with a small threshold (`TwinKnowledge.activeDaysAndSleep`) | [Pattern reliability](stage-2/04-patterns-and-time.md) | open | [experiment](experiments/twin/) | – |
+
+## Root cause 8 · Privacy, deletion and backup
+
+| ID | What the athlete got | Cause and code | Correction | Status | Proof | Remaining |
+|---|---|---|---|---|---|---|
+| N1 | After "Delete twin", every later twin was erased at each sync | The server's marker was applied every time | Applied once | corrected | Xcode | The weakness of the Campus reset (old apps, crossing uploads) is here too. Belongs to [#24](issue-24/PROPOSAL.md) |
+| N2 | Pain areas, illness and head injury went to our server readable, against the privacy policy | The decision log was in an unsealed group | The log never leaves the phone | corrected | Xcode | **Copies already on the server stay until that athlete's next backup.** Cleaning them is server work. The sick and head-injury status and practice notes are still readable there |
+| N3 | After "Log out", the emergency card, plan and Google Health sign-in stayed on the phone | Not on the wipe list | Added | partly | Xcode | The Watch keeps its own copy |
+| N5 | "I'm ill" stops the daily workout, but the gym sheet, other tiles and skill drills offer full sessions | Illness is not an input of the planner (`TodayEngine.build`) | Every start asks the same gate | **open, safety** | none | Needs a screen for "not today" |
+| N7 | Easy runs on recovery days for athletes without a bike | **Caused by the A2 correction**, found by the simulator before release | A recovery ride never becomes a run | corrected | Linux + simulator | – |
+| N17 | One-tap marks, practice kinds and push-up counts vanish when a second phone or a restore takes the server's copy | The backup can't carry dictionaries or dates and deletes what it can't carry (`CloudSync.swift:300, 501`) | Encode them; never delete what can't be expressed | open | documented for Campus | Includes the known `revisionSeen` gap. Coordinate with #24 |
+| N18 | The export leaves out most of what is stored | Written early, never extended | Export everything the athlete gave | open (*read*) | none | A legal question too |
+| N19 | Injury history, tired muscles and devices are asked for and never used | [Unused answers](stage-2/01-athlete-model.md) | Use or stop asking | decision D9 | – | – |
+| N20 | Two warning rules of our own can meet: jumps on the day after 24 landings | Before this work, for one simulated athlete returning from a break | Look at the rule | open | simulator finds it | Not caused by the corrections |
+
+*N5 stands under privacy only because the safety gate and the wipe were checked together; it is a safety fault.*
+
+## Corrections by commit
+
+| Commit | Contains |
+|---|---|
+| `c2eac8a` | Tell |
+| `782b74c` | Equipment and conditioning |
+| `bae0618` | Delete twin, readable health facts, log out |
+| `d34b8da` | Seasons, experience, effort, comeback, resuming, wording |
+| `206bad8` | Tests |
+| `740394f` and the next | Translations (machine-translated, not read by native speakers) |
+| last commit in the branch's app history | N4 and N7 |
+
+No training volume, formula or medical rule was added. Two existing rules reach further than before: the 14-day comeback also holds the weight (A6), and temperature no longer counts alone (C3).
