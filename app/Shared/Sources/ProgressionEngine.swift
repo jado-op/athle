@@ -43,7 +43,8 @@ public enum ProgressionEngine {
     public static func next(
         last sets: [LoggedSet], dose: Dose, sessionRPE: Int?, isYouth: Bool, stepKg: Double, deload: Bool = false,
         previous: [LoggedSet]? = nil, previousRPE: Int? = nil, painInArea: Bool = false, shortSleep: Bool = false,
-        maintain: Bool = false, learning: Bool = false, firstAfterDeload: Bool = false, reduced: Bool = false
+        maintain: Bool = false, learning: Bool = false, firstAfterDeload: Bool = false, reduced: Bool = false,
+        pain: PainProgression = .none
     ) -> ProgressionTarget? {
         guard !sets.isEmpty else { return nil }
         func steady(_ sets: [LoggedSet], _ rpe: Int?) -> Bool {
@@ -72,7 +73,10 @@ public enum ProgressionEngine {
         let clearlyLight = !learning && dose.kind == "reps" && steadyNow && target0 <= 12
             && (sets.last?.reps ?? 0) >= target0 + 2 && (sets.last?.weightKg ?? 0) > 0
         // Short sleep this week: hold, don't add (Part 2, A27).
-        let mayStep = !painInArea && !shortSleep
+        // An area easing back in after pain (`PainReturn`: ten days, "weights you know, no new bests"): the lifts that load
+        // it hold too, however many good sessions there were before the pain (stage 1C, N6).
+        let painInArea = painInArea || pain.open
+        let mayStep = !painInArea && !shortSleep && pain.easing == nil && !pain.earnedBefore
         // Keeping strength (in season, an experienced athlete; Phase 2.3): the weight holds and the
         // reps stay clean — no routine step up, no extra reps or seconds. A weight that is clearly
         // light still steps up: maintenance keeps the intensity (Rønnestad 2011, Bosquet 2007).
@@ -82,6 +86,10 @@ public enum ProgressionEngine {
         let keeping = "Keeping strength this phase: same weight, clean reps."
         // Why it doesn't step up: pain first, then not enough steady sessions.
         func holding(_ reps: Int?, _ kg: Double?, _ secs: Int?, _ same: String) -> ProgressionTarget {
+            if pain.earnedBefore, !painInArea {
+                return ProgressionTarget(reps: reps, weightKg: kg, seconds: secs,
+                                         note: "Last time was before the pain: no step up yet. Go lighter if it feels heavy.", state: .hold)
+            }
             if painInArea {
                 return ProgressionTarget(reps: reps, weightKg: kg, seconds: secs,
                                          note: "Pain reported: no step up today. Stop if it hurts.", state: .pauseForReview)
@@ -101,6 +109,12 @@ public enum ProgressionEngine {
         case "reps":
             let target = dose.reps ?? sets.compactMap(\.reps).max() ?? 8
             let weight = sets.compactMap(\.weightKg).max() ?? 0
+            if let area = pain.easing, !painInArea, !deload {
+                // The plan's reps, never more than before; the weight is a ceiling, not a target.
+                let most = min(sets.compactMap(\.reps).min() ?? target, target)
+                return ProgressionTarget(reps: weight > 0 ? target : most, weightKg: weight > 0 ? weight : nil, seconds: nil,
+                                         note: easingNote(area, weight: weight > 0), state: .pauseForReview)
+            }
             if weight > 0 {
                 if deload {
                     return ProgressionTarget(reps: target, weightKg: rounded(weight * 0.9, step: stepKg), seconds: nil,
@@ -137,6 +151,9 @@ public enum ProgressionEngine {
         case "time":
             let target = dose.seconds ?? 30
             let shortest = sets.compactMap(\.seconds).min() ?? target
+            if let area = pain.easing, !painInArea, !deload {
+                return ProgressionTarget(reps: nil, weightKg: nil, seconds: min(shortest, target), note: easingNote(area, weight: false), state: .pauseForReview)
+            }
             if deload { return ProgressionTarget(reps: nil, weightKg: nil, seconds: max(10, shortest - 10), note: "Deload week: a bit shorter.", state: .deload) }
             if twoSteady && mayBuild && shortest < 90 {
                 return ProgressionTarget(reps: nil, weightKg: nil, seconds: shortest + 5, note: "Two steady sessions: five seconds longer.", state: .progress)
@@ -145,6 +162,12 @@ public enum ProgressionEngine {
         default:
             return nil
         }
+    }
+
+    static func easingNote(_ area: PainArea, weight: Bool) -> String {
+        let name = area.title.lowercased()
+        return weight ? tr("Easing your \(name) back in: no step up. Last time's weight at most — start lighter if you're not sure.")
+                      : tr("Easing your \(name) back in: no step up. Stop if it hurts.")
     }
 
     static func rounded(_ kg: Double, step: Double) -> Double {
@@ -175,6 +198,19 @@ public struct ProgressionReference: Sendable, Equatable {
     public var previousRPE: Int?
     /// The most recent session was in a deload week: the next normal one goes back to `last`, no step up.
     public var firstAfterDeload: Bool
+    /// When `last` was done.
+    public var lastStart: Date = .distantPast
+    /// When `previous` was done.
+    public var previousStart: Date?
+
+    /// What still counts after pain in an area the lift loads (stage 1C): steady sessions up to the day it was reported were
+    /// earned before the pain. `heldBack`: the last time itself is one of them.
+    public func since(pain day: Date?, calendar: Calendar = .current) -> (reference: ProgressionReference, heldBack: Bool) {
+        guard let day, let after = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: day)) else { return (self, false) }
+        var next = self
+        if let start = previousStart, start < after { next.previous = nil; next.previousRPE = nil; next.previousStart = nil }
+        return (next, lastStart < after)
+    }
 
     public static func from(_ sessions: [ProgressionSession]) -> ProgressionReference? {
         let newestFirst = sessions.filter { !$0.sets.isEmpty }.sorted { $0.start > $1.start }
@@ -182,7 +218,8 @@ public struct ProgressionReference: Sendable, Equatable {
         guard let last = normal.first ?? newestFirst.first else { return nil }
         let previous = normal.count > 1 ? normal[1] : nil
         return ProgressionReference(last: last.sets, lastRPE: last.rpe, previous: previous?.sets, previousRPE: previous?.rpe,
-                                    firstAfterDeload: newestFirst.first?.deload == true && !normal.isEmpty)
+                                    firstAfterDeload: newestFirst.first?.deload == true && !normal.isEmpty, lastStart: last.start,
+                                    previousStart: previous?.start)
     }
 }
 

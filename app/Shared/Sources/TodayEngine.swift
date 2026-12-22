@@ -221,6 +221,9 @@ enum TodayEngine {
             if !ReadinessOverride.isOn(date, calendar: calendar) {
                 readiness = ReadinessLevel(DailyLoop.today(athlete)?.level)
             }
+            // "Not sure if you're ill? … until then today stays light" (DATA-UNKNOWN-04): the rule said so, the plan didn't
+            // hear it (stage 1C). The usual lighter day, also over "Train as planned instead".
+            if IllnessStore.answer(on: date, calendar: calendar) == .unsure { readiness = min(readiness, .belowNormal) }
             if let checkIn = AthleteStats.todaysCheckIn(athlete) { soreLegs = checkIn.soreness >= 5 }
             if context.lowerFatigue >= 2 { soreLegs = true }
             pain = TodaysPain.areas(now: date)
@@ -415,6 +418,7 @@ enum TodayEngine {
         let answers = checkIn.map { "\($0.sleepQuality),\($0.sleepHours ?? -1),\($0.soreness),\($0.energy),\($0.stress)" } ?? "none"
         return [requested?.rawValue ?? "auto", "\(plannedGymDay)", DayKey.of(date, calendar: calendar),
                 "\(catalogue.itemsBySlug.count)", answers, "\(sessions.count)", athlete.competitions.map { "\(Int($0.date.timeIntervalSince1970))\($0.kind.rawValue)" }.sorted().joined(separator: ","),
+                (IllnessStore.answer(on: date, calendar: calendar)?.rawValue ?? "") + (IllnessReturn.day(on: date, calendar: calendar).map(String.init) ?? ""),
                 "\(ScheduleStore.isExamWeek(date, calendar: calendar))\(PainStore.report()?.level.rawValue ?? "")",
                 DayStatusStore.status(on: date, calendar: calendar).rawValue + "\(NoGymDays.contains(date, calendar: calendar))", "\(ReadinessOverride.isOn(date, calendar: calendar))", TodaysPain.areas().map(\.rawValue).sorted().joined(),
                 PainFollowUp.returning(on: date, calendar: calendar).map { "\($0.key.rawValue)\($0.value)" }.sorted().joined(),
@@ -434,8 +438,53 @@ enum TodayEngine {
                 OptionalSessionStore.fingerprint].joined(separator: "|")
     }
 
+    /// Nil on a day training is held (`TrainingGate`): nothing that is offered for today can miss a reported illness or a
+    /// head knock. `offered: false` is only for the week plan's own calculation, which asks the same rules day by day.
     static func session(_ requested: SessionType?, athlete: Athlete, sessions: [Session], catalogue: Catalogue,
-                        date: Date = .now, plannedGymDay: Bool) -> GeneratedSession? {
+                        date: Date = .now, plannedGymDay: Bool, offered: Bool = true) -> GeneratedSession? {
+        let built = composed(requested, athlete: athlete, sessions: sessions, catalogue: catalogue, date: date, plannedGymDay: plannedGymDay)
+        guard offered, Calendar.current.isDateInToday(date), let built else { return built }
+        return allowedToday(built, athlete: athlete, catalogue: catalogue)
+    }
+
+    /// Whether training is held right now, for every screen that offers, starts or carries on a workout.
+    static func trainingHold() -> TrainingHold? {
+        let evaluation = PlanningRules.evaluate(PlanningRules.healthContext(), disabled: Set(KnowledgeReleaseStore.current.disabledRules))
+        return TrainingGate.hold(evaluation, sickToday: DayStatusStore.status() == .sick)
+    }
+
+    /// A workout checked again with what ATHLE knows at this moment: asked when it's offered, when it starts, when it's
+    /// carried on and whenever the athlete tells something in between. Works offline: only this phone's own answers.
+    static func startCheck(_ items: [GeneratedPlannedItem], decision: SessionDecision?, coach: Bool = false, done: Set<Int> = [],
+                           athlete: Athlete, catalogue: Catalogue) -> StartCheck {
+        TrainingGate.check(items, type: decision?.sessionType, source: coach ? .coach : decision == nil ? .own : .engine,
+                           hold: trainingHold(), hurting: TodaysPain.areas(),
+                           easing: PainFollowUp.returning().filter { !TodaysPain.areas().contains($0.key) },
+                           age: PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: .now), trainsUnderCoach: athlete.trainsUnderCoach,
+                           done: done, catalogue: catalogue)
+    }
+
+    /// The offered workout when training is held: nil, or the easy movement that's left of it.
+    private static func allowedToday(_ session: GeneratedSession, athlete: Athlete, catalogue: Catalogue) -> GeneratedSession? {
+        guard trainingHold() != nil else { return session }
+        let check = startCheck(session.items, decision: session.decision, athlete: athlete, catalogue: catalogue)
+        guard !check.isBlocked else { return nil }
+        guard !check.leftOut.isEmpty else { return session }
+        var easy = GeneratedSession(date: session.date, title: session.title, focusQualities: session.focusQualities,
+                                    estimatedMinutes: session.estimatedMinutes, items: session.items.indices.filter { check.leftOut[$0] == nil }.map { session.items[$0] },
+                                    slot: session.slot, decision: session.decision)
+        easy.explanation = session.explanation
+        return easy
+    }
+
+    /// What pain does to the next target of `item` (N6), from the athlete's own reports.
+    static func painProgression(_ item: CatalogueItem?) -> PainProgression {
+        PainProgression.of(item, hurting: TodaysPain.areas(), easing: PainFollowUp.returning(),
+                           reports: (PainStore.all() + PainStore.cleared()).map { PainReturn.Report(day: $0.day, areas: Set($0.areas)) })
+    }
+
+    private static func composed(_ requested: SessionType?, athlete: Athlete, sessions: [Session], catalogue: Catalogue,
+                                 date: Date, plannedGymDay: Bool) -> GeneratedSession? {
         let key = fingerprint(requested, athlete: athlete, sessions: sessions, catalogue: catalogue, date: date, plannedGymDay: plannedGymDay)
         if let hit = cache[key], Date.now.timeIntervalSince(hit.at) < 120 { return hit.session }
         let built = build(requested, athlete: athlete, sessions: sessions, catalogue: catalogue, date: date, plannedGymDay: plannedGymDay)
@@ -475,7 +524,7 @@ enum TodayEngine {
     static func workout(_ mode: WorkoutMode, athlete: Athlete, sessions: [Session], catalogue: Catalogue,
                         context: WorkoutModeContext, plannedGymDay: Bool) -> GeneratedSession? {
         if let mine = PlanCustomizationStore.load().workout(for: .mode(mode)), !mine.items.isEmpty {
-            return mine.session(date: .now, catalogue: catalogue)
+            return allowedToday(mine.session(date: .now, catalogue: catalogue), athlete: athlete, catalogue: catalogue)
         }
         let type: SessionType
         switch mode {
@@ -487,7 +536,8 @@ enum TodayEngine {
         if let built = session(type, athlete: athlete, sessions: sessions, catalogue: catalogue, plannedGymDay: plannedGymDay) {
             return built
         }
-        return isAvailable(catalogue) ? nil : WorkoutModeBuilder.build(mode, context)
+        return isAvailable(catalogue) ? nil
+            : WorkoutModeBuilder.build(mode, context).flatMap { allowedToday($0, athlete: athlete, catalogue: catalogue) }
     }
 
     /// A workout (mobility on its own doesn't count) finished today — the

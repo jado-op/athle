@@ -143,6 +143,7 @@
 "%@ drills · %@ min" = "%@ exercícios · %@ min";
 "%@ drills · %@ min · skill plan" = "%@ exercícios · %@ min · plano de habilidade";
 "%@ exercises and drills, all offline." = "%@ exercícios e treinos específicos, tudo offline.";
+"%@ exercises left out: %@" = "%@ exercícios deixados de fora: %@";
 "%@ exercises · about %@ min%@" = "%@ exercícios · cerca de %@ min%@";
 "%@ for your first %@, then %@" = "%@ nos primeiros %@, depois %@";
 "%@ from %@ for %@ days" = "%@ de %@ por %@ dias";
@@ -350,6 +351,7 @@
 "/dataPoints" = "/dataPoints";
 "0 is rest, 10 is the hardest you can go" = "0 é descanso, 10 é o máximo que você consegue";
 "1 = very easy, 10 = the hardest you could do. It tells us how to plan your next days." = "1 = muito fácil, 10 = o mais difícil que você conseguiria. Isso nos diz como planejar seus próximos dias.";
+"1 exercise left out: %@" = "1 exercício deixado de fora: %@";
 "1 game ahead" = "1 jogo pela frente";
 "1 is ready for hard work, 4 is just trained hard." = "1 é pronto para trabalho pesado, 4 é acabou de treinar forte.";
 "1 minute" = "1 minuto";
@@ -1854,6 +1856,8 @@
 "Easier today" = "Mais leve hoje";
 "Easier today: stop each set with 3–4 reps left." = "Mais leve hoje: pare cada série com 3–4 repetições sobrando.";
 "Easing back in after pain" = "Voltando aos poucos depois da dor";
+"Easing your %@ back in: no step up. Last time's weight at most — start lighter if you're not sure." = "Voltando aos poucos (%@): sem aumento. No máximo o peso da última vez; comece mais leve se não tiver certeza.";
+"Easing your %@ back in: no step up. Stop if it hurts." = "Voltando aos poucos (%@): sem aumento. Pare se doer.";
 "Easing your %@ back in: stop each set with 3–4 reps left, nothing all-out." = "Voltando aos poucos com %@: pare cada série com 3–4 repetições sobrando, nada no máximo.";
 "Easing your %@ back in: stop each set with 4 or more reps left." = "Voltando aos poucos com %@: pare cada série com 4 ou mais repetições sobrando.";
 "Easy 30-minute ride" = "Pedalada leve de 30 minutos";
@@ -1863,6 +1867,7 @@
 "Easy carbs and fluid between games." = "Carboidratos leves e líquido entre os jogos.";
 "Easy enough to talk, or steady hard intervals — it builds the engine that recovers you." = "Leve o bastante para conversar, ou intervalos constantes e fortes: constroem o motor que recupera você.";
 "Easy means easy on recovery days." = "Leve significa leve nos dias de recuperação.";
+"Easy mobility is still there if you feel like moving. If you answered by mistake, change it in your check-in." = "A mobilidade leve continua disponível se você quiser se mexer. Se respondeu por engano, mude no seu check-in.";
 "Easy movement helps you feel fresher — it isn't training." = "Movimento leve ajuda você a se sentir mais descansado; não é treino.";
 "Easy movement helps you recover faster than lying still. It isn't meant to make you tired." = "Movimento leve ajuda você a se recuperar mais rápido do que ficar parado. Não serve para cansar você.";
 "Easy movement instead of conditioning" = "Movimento leve em vez de condicionamento";
@@ -2025,6 +2030,7 @@
 "Everything else can wait until morning." = "Todo o resto pode esperar até de manhã.";
 "Everything else counts" = "Todo o resto conta";
 "Everything for a trip with games, in one place." = "Tudo para uma viagem com jogos, em um só lugar.";
+"Everything in this workout loads the area that hurts. Leave it for today." = "Tudo neste treino sobrecarrega a área que dói. Deixe para outro dia.";
 "Everything is fresh — a good day to train." = "Tudo está descansado: um bom dia para treinar.";
 "Everything possible" = "Tudo o que for possível";
 "Everything you've logged, in a file you own." = "Tudo o que você registrou, em um arquivo que é seu.";
@@ -3090,6 +3096,7 @@
 "Last session" = "Última sessão";
 "Last time %@" = "Da última vez %@";
 "Last time the main leg exercise was a %@; today it's a %@, so both get trained each week." = "Da última vez o principal exercício de perna foi um %@; hoje é um %@, então os dois são treinados toda semana.";
+"Last time was before the pain: no step up yet. Go lighter if it feels heavy." = "A última vez foi antes da dor: ainda sem aumento. Use menos se parecer pesado.";
 "Last time: %@ × " = "Da última vez: %@ × ";
 "Late bloomers are often outstanding later." = "Quem amadurece mais tarde costuma ser excelente depois.";
 "Late bloomers win too" = "Quem amadurece tarde também vence";
@@ -3725,6 +3732,7 @@
 "No skill matches \"%@\"." = "Nenhuma habilidade corresponde a \"%@\".";
 "No specific position" = "Nenhuma posição específica";
 "No sport matches \"%@\"." = "Nenhum esporte corresponde a \"%@\".";
+"No step up on this one today." = "Sem aumento neste exercício hoje.";
 "No supplement replaces sleep, enough food, consistent training and recovery. Those four make the biggest difference by far. If they aren't in place, a supplement is fixing the wrong thing." = "Nenhum suplemento substitui sono, comida suficiente, treino consistente e recuperação. Esses quatro fazem de longe a maior diferença. Se não estiverem em dia, o suplemento está corrigindo a coisa errada.";
 "No team has that code. Check it with your coach — it's 6 letters and numbers." = "Nenhuma equipe tem esse código. Confirme com seu treinador — são 6 letras e números.";
 "No team or workout has the code %@." = "Nenhuma equipe ou treino tem o código %@.";
@@ -3997,6 +4005,7 @@
 "Only appetite" = "Só o apetite";
 "Only approve if you're at that computer right now. It stays signed in for 12 hours, or until you sign out there." = "Só aprove se você estiver nesse computador agora. Ele fica conectado por 12 horas, ou até você sair de lá.";
 "Only at the end of practice" = "Só no fim do treino";
+"Only easy movement today" = "Hoje só movimento leve";
 "Only female athletes can get REDs." = "Só atletas mulheres podem ter REDs.";
 "Only in the file you share. Don't add a phone number or address." = "Só no arquivo que você compartilha. Não inclua telefone nem endereço.";
 "Only list your mistakes" = "Listar só seus erros";
@@ -4812,6 +4821,7 @@
 "Save session" = "Salvar sessão";
 "Save this plan" = "Salvar este plano";
 "Save to My workouts" = "Salvar em Meus treinos";
+"Save what you did" = "Salvar o que você fez";
 "Saved before this phone read it" = "Salvo antes de este iPhone ler";
 "Saved in Competitions with your record; add what went well there. The next focus points build on it." = "Salvo em Competições com seu recorde; adicione lá o que foi bem. Os próximos pontos de foco partem disso.";
 "Saved on this phone — backs up next time you're online" = "Salvo neste iPhone — faz backup quando você estiver online de novo";
@@ -6853,6 +6863,8 @@
 "You build it, rep by rep, and you can point to the proof." = "Você constrói repetição por repetição e pode apontar a prova.";
 "You can keep playing" = "Você pode continuar jogando";
 "You can run low on iron long before a standard blood count notices." = "Você pode ficar com o ferro baixo muito antes de um hemograma comum notar.";
+"You can still look at every exercise and everything you've logged." = "Você ainda pode ver todos os exercícios e tudo o que registrou.";
+"You can still look at every exercise." = "Você ainda pode ver todos os exercícios.";
 "You can't control referees, weather or opponents. You can control effort, attitude, preparation and your next action. Put your energy there." = "Você não controla árbitros, clima nem adversários. Você controla esforço, atitude, preparação e sua próxima ação. Coloque sua energia aí.";
 "You can't control winning" = "Você não controla a vitória";
 "You can't fully bank sleep on Saturday" = "Você não consegue guardar sono de verdade no sábado";

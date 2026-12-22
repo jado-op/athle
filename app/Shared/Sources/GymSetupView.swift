@@ -236,6 +236,8 @@ struct GymSetupView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+        } else if loaded, let hold = TodayEngine.trainingHold() {
+            TrainingHoldMessage(check: StartCheck(items: [], hold: hold))
         } else if loaded {
             EmptyNote(systemImage: "dumbbell", title: "Nothing fits your equipment for this yet.",
                       detail: "Add some in Me → Equipment.")

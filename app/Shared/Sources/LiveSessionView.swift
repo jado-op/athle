@@ -87,6 +87,9 @@ public struct LiveSessionView: View {
     @State private var undoable: UndoableSet?
     @State private var undoTask: Task<Void, Never>?
 
+    /// Training is held or nothing in this workout may be done (`TrainingGate`): the page that says so replaces the workout.
+    @State private var safety: StartCheck?
+
     struct UndoableSet {
         let position: Int
         let set: SetLog
@@ -139,7 +142,9 @@ public struct LiveSessionView: View {
     public var body: some View {
         VStack(spacing: 0) {
             topBar
-            if let current {
+            if let safety, safety.isBlocked {
+                heldState(safety)
+            } else if let current {
                 // V8, one screen: everything a set needs is visible without
                 // scrolling — what it is, how it looks, the set and the dose,
                 // what comes next. Details open on a tap.
@@ -182,6 +187,9 @@ public struct LiveSessionView: View {
                 RestAlarm.schedule(at: hold.endsAt, title: "Time's up", body: "Set done.")
             }
         }
+        // Told something in between (the check-in, Tell ATHLE, the Watch): the workout is checked again.
+        .onChange(of: scenePhase) { _, phase in if phase == .active { checkAgain() } }
+        .onReceive(NotificationCenter.default.publisher(for: WeeklyPlan.inputsChanged)) { _ in checkAgain() }
         // Pain stops the clock first; the prompt decides what happens next.
         .onChange(of: painHeard) { _, area in
             if area != nil { cancelHold() }
@@ -327,7 +335,7 @@ public struct LiveSessionView: View {
                     .transition(.opacity)
                 }
                 #endif
-                if current != nil {
+                if current != nil, safety?.isBlocked != true {
                     exerciseMenu(done: setsLogged[index, default: 0])
                 }
             }
@@ -343,7 +351,7 @@ public struct LiveSessionView: View {
                 .padding(.top, Layout.barTop)
                 .allowsHitTesting(false)
             }
-            if !queue.isEmpty {
+            if !queue.isEmpty, safety?.isBlocked != true {
                 Button { showingList = true } label: {
                     segments
                         .frame(maxWidth: .infinity, minHeight: 44)
@@ -850,8 +858,9 @@ public struct LiveSessionView: View {
                         let done = setsLogged[position, default: 0]
                         let finished = done >= item.dose.sets
                         Button {
-                            jump(to: position)
                             showingList = false
+                            // Left out for safety stays left out, also from the list.
+                            if let reason = safetyRefusal(position) { showVoiceNote(reason.sentence) } else { jump(to: position) }
                         } label: {
                             HStack(spacing: Space.m) {
                                 // V9: done = green, here = the charcoal puck, the rest glass.
@@ -979,6 +988,84 @@ public struct LiveSessionView: View {
         .pageMargins()
     }
 
+    /// Not today: the reason in ATHLE's own calm words. What was already done can still be saved.
+    private func heldState(_ check: StartCheck) -> some View {
+        VStack(alignment: .leading, spacing: Space.l) {
+            Spacer()
+            TrainingHoldMessage(check: check, size: 30)
+            if totalLogged > 0 {
+                Button { finishWorkout() } label: { HeroCTALabel("Save what you did") }
+                    .buttonStyle(.primary)
+                    .accessibilityIdentifier("hold.save")
+            } else {
+                Button { if session == nil { dismiss() } else { discard() } } label: { HeroCTALabel("Close") }
+                    .buttonStyle(.primary)
+                    .accessibilityIdentifier("hold.close")
+            }
+            Spacer()
+        }
+        .pageMargins()
+    }
+
+    // MARK: - Safety
+
+    /// The positions whose planned sets are all logged.
+    private var finishedPositions: Set<Int> {
+        Set(queue.indices.filter { setsLogged[$0, default: 0] >= queue[$0].dose.sets })
+    }
+
+    /// Asks the one gate again with what ATHLE knows now: what hurts is left out, an area easing back in gets its lighter
+    /// dose, and a hold stops the workout. The sets already logged stay.
+    private func recheck() {
+        guard !catalogue.itemsBySlug.isEmpty, !queue.isEmpty || resuming != nil || planned != nil else {
+            // A workout logged from scratch has no list to check; a hold still counts.
+            safety = TodayEngine.trainingHold().map { StartCheck(items: [], hold: $0) }
+            if safety != nil { stopForHold() }
+            return
+        }
+        let check = TodayEngine.startCheck(queue, decision: planned?.decision, coach: kind == .coach, done: finishedPositions,
+                                           athlete: athlete, catalogue: catalogue)
+        safety = check
+        guard !check.isBlocked else { stopForHold(); return }
+        if check.items != queue { queue = check.items }
+        let new = Set(check.leftOut.keys).subtracting(skipped)
+        guard !new.isEmpty else { return }
+        skipped.formUnion(new)
+        if let reason = check.leftOut[new.sorted()[0]] {
+            showVoiceNote(new.count == 1 ? tr("1 exercise left out: \(reason.sentence)") : tr("\(new.count) exercises left out: \(reason.sentence)"))
+        }
+        if queue.indices.contains(index), isFinished(index), let next = queue.indices.first(where: { !isFinished($0) }) { jump(to: next) }
+    }
+
+    /// After something was told. A workout that couldn't start begins once the reason is gone (an answer corrected).
+    private func checkAgain() {
+        let wasHeld = safety?.isBlocked == true
+        if session == nil {
+            if wasHeld { Task { await start() } }
+        } else {
+            recheck()
+            if wasHeld, safety?.isBlocked != true { prefill(); setIdleTimerDisabled(true); updateActivity() }
+        }
+    }
+
+    /// Why this position may not be done now (finished ones may always be looked at).
+    private func safetyRefusal(_ position: Int) -> IneligibleReason? {
+        guard queue.indices.contains(position), !finishedPositions.contains(position) else { return nil }
+        return TodayEngine.startCheck(queue, decision: planned?.decision, coach: kind == .coach, done: finishedPositions,
+                                      athlete: athlete, catalogue: catalogue).leftOut[position]
+    }
+
+    private func stopForHold() {
+        cancelHold()
+        endRest(silently: true)
+        endActivity()
+        showingPicker = false
+        showingList = false
+        #if os(iOS) && !APP_EXTENSION
+        voice.stop()
+        #endif
+    }
+
     // MARK: - Actions
 
     private func start() async {
@@ -1004,15 +1091,21 @@ public struct LiveSessionView: View {
                 if count > 0 { setsLogged[position] = count; remaining[item.itemSlug, default: 0] -= count }
             }
             loggedCount = resuming.sets.count
+            recheck()
             index = queue.indices.first { !isFinished($0) } ?? 0
             prefill()
         } else if session == nil {
+            queue = planned?.items ?? []
+            recheck()
+            // Held: no session is started, so nothing is logged that never happened.
+            guard safety?.isBlocked != true else { return }
             session = try? SessionLogger(modelContext: modelContext).startSession(athlete: athlete)
             if let session { SessionKinds.record(session.clientId, kind ?? (planned == nil ? nil : .gym)) }
             startedAt = session?.startedAt ?? .now
-            queue = planned?.items ?? []
+            index = queue.indices.first { !isFinished($0) } ?? 0
             prefill()
         }
+        guard safety?.isBlocked != true else { return }
         setIdleTimerDisabled(true)
         updateActivity()
     }
@@ -1043,11 +1136,16 @@ public struct LiveSessionView: View {
     /// What the athlete said, done: the next set lighter or heavier, more sets,
     /// skip, log the set — and pain always stops the exercise first.
     private func applyVoice(_ command: WorkoutVoiceCommand) {
-        guard let current else { return }
+        guard let current, safety?.isBlocked != true else { return }
         let kind = current.dose.kind
         switch command {
         case .lighter, .heavier:
             let up = command == .heavier
+            // "Too easy" on a lift that's held after pain: ATHLE doesn't put anything on top (the steppers stay the athlete's).
+            if up, TodayEngine.painProgression(currentItem).holdsLoad {
+                showVoiceNote(targetNote ?? "No step up on this one today.")
+                return
+            }
             if kind == "reps", weightKg > 0 {
                 weightKg = max(0, weightKg + (up ? 1 : -2) * unit.stepKg)
                 showVoiceNote((up ? "A step up: " : "Lighter: ") + unit.format(kg: weightKg))
@@ -1114,6 +1212,7 @@ public struct LiveSessionView: View {
             HealthShare.send(kind: "paused")
         }
         painHeard = nil
+        recheck()
     }
 
     /// Replaces the current exercise (nothing logged on it yet): same number
@@ -1125,7 +1224,8 @@ public struct LiveSessionView: View {
         guard pickRefusal(item, swapping: true) == nil else { return }
         cancelHold()
         // The prescribed sets, rest, place and effort stay: a lighter week or a reduced session stays as reduced.
-        queue[index] = Substitution.replacement(for: old, with: item)
+        // An area easing back in keeps its lighter dose, also when only the new exercise loads it (stage 1C).
+        queue[index] = TrainingGate.eased(Substitution.replacement(for: old, with: item), item: item, ramp: PainFollowUp.returning())
         prefill()
         updateActivity()
     }
@@ -1135,7 +1235,11 @@ public struct LiveSessionView: View {
     /// addition only today's safety rules. Worked out fresh on every tap (phase 2.5).
     private func pickRefusal(_ item: CatalogueItem, swapping: Bool? = nil) -> String? {
         guard let check = TodayEngine.substitutionCheck(athlete: athlete, catalogue: catalogue, requested: planned?.decision?.sessionType)
-        else { return nil }
+        else {
+            // No profiles or no sport yet: what hurts and a hold still count.
+            if TodayEngine.trainingHold() != nil { return IneligibleReason.resting.sentence }
+            return PainFilter.loads(item, areas: TodaysPain.areas()) ? IneligibleReason.pain.sentence : nil
+        }
         if swapping ?? self.swapping, let old = current {
             return check.refusal(replacing: old.itemSlug, with: item, in: Set(queue.map(\.itemSlug)))?.sentence
         }
@@ -1173,7 +1277,7 @@ public struct LiveSessionView: View {
         )
         // The athlete's own addition: logged like any set, never read as part of the prescription.
         added.origin = .athleteAdded
-        queue.append(added)
+        queue.append(TrainingGate.eased(added, item: item, ramp: PainFollowUp.returning()))
         jump(to: queue.count - 1)
     }
 
@@ -1213,12 +1317,21 @@ public struct LiveSessionView: View {
         distanceM = previous?.distanceM ?? current.dose.metres ?? 20
         contacts = previous?.contacts ?? current.dose.contacts ?? 10
         targetNote = nil
+        // Pain in an area this exercise loads: nothing grows past the plan because of what was done before (N6).
+        var pain = TodayEngine.painProgression(currentItem)
+        if pain.holdsLoad {
+            reps = pain.capped(previous?.reps, plan: current.dose.reps) ?? reps
+            seconds = pain.capped(previous?.seconds, plan: current.dose.seconds) ?? seconds
+            distanceM = pain.capped(previous?.distanceM, plan: current.dose.metres) ?? distanceM
+            contacts = pain.capped(previous?.contacts, plan: current.dose.contacts) ?? contacts
+        }
         // A weight used before keeps its row, even when stepped down to none.
         addingWeight = (lastWeight ?? 0) > 0
         defer {
             // A lift with real load and no weight known yet: the steppers open by
             // themselves, so the first set isn't saved without one.
-            editingDose = showsWeightRow(current) && weightKg < 0.1 && setsLogged[index, default: 0] == 0
+            // The same on the light days after pain: last time's weight is looked at, never just taken over.
+            editingDose = showsWeightRow(current) && (weightKg < 0.1 || pain.stage == .light) && setsLogged[index, default: 0] == 0
         }
 
         guard lastSession != nil else { return }
@@ -1244,23 +1357,25 @@ public struct LiveSessionView: View {
                                    .map { LoggedSet(reps: $0.reps, weightKg: $0.weightKg, seconds: $0.seconds) },
                                rpe: entry.rpe, deload: isDeload(entry.start))
         }
-        guard let reference = ProgressionReference.from(history) else { return }
-        let painInArea = PainStore.report() != nil
+        guard let read = ProgressionReference.from(history) else { return }
+        let (reference, beforePain) = read.since(pain: pain.lastPainDay)
+        pain.earnedBefore = beforePain
         // Watch-measured sleep: a short run of nights holds the weight (Part 2, A27).
         let sleep = MeasuredSleepStore.recent()
         let shortSleep = ProgressionEngine.shortSleep(lastNight: sleep?.lastNight, average: sleep?.average)
         if let target = ProgressionEngine.next(last: reference.last, dose: current.dose, sessionRPE: reference.lastRPE,
                                                isYouth: age < 18, stepKg: unit.stepKg, deload: deload,
                                                previous: reference.previous, previousRPE: reference.previousRPE,
-                                               painInArea: painInArea,
+                                               painInArea: pain.open,
                                                shortSleep: shortSleep,
                                                maintain: planned?.decision?.intent == .maintain,
                                                learning: TrainingExperience.current == .beginner,
                                                firstAfterDeload: reference.firstAfterDeload && !deload,
-                                               reduced: planned?.decision?.intent == .reduced) {
-            if let value = target.reps { reps = value }
+                                               reduced: planned?.decision?.intent == .reduced,
+                                               pain: pain) {
+            if let value = target.reps { reps = pain.holdsLoad ? (pain.capped(value, plan: current.dose.reps) ?? value) : value }
             if let value = target.weightKg { weightKg = value }
-            if let value = target.seconds { seconds = value }
+            if let value = target.seconds { seconds = pain.holdsLoad ? (pain.capped(value, plan: current.dose.seconds) ?? value) : value }
             targetNote = target.note
         }
     }
@@ -1276,7 +1391,8 @@ public struct LiveSessionView: View {
             let slug = current.itemSlug
             let descriptor = FetchDescriptor<SetLog>(predicate: #Predicate { $0.itemSlug == slug })
             let heaviest = ((try? modelContext.fetch(descriptor)) ?? []).compactMap(\.weightKg).max()
-            if let heaviest, weightKg > heaviest + 0.01 {
+            // "No new bests for it yet" while an area eases back in: none is announced either.
+            if let heaviest, weightKg > heaviest + 0.01, !TodayEngine.painProgression(currentItem).holdsLoad {
                 bestNote = tr("New best on \(currentItem?.name ?? displayName(forSlug: slug)): \(unit.format(kg: weightKg))")
                 bestCount += 1
                 wasBest = true

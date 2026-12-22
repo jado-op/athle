@@ -1,0 +1,211 @@
+import Foundation
+
+// Project Zero stage 1C (N5, N6): one gate for every way into a workout ATHLE guides. The rules themselves are the ones
+// ATHLE already had (`PlanningRules`, `PainFilter`, `PainReturn`, the person-level limits in `ExerciseEligibility`); this
+// file only makes sure each of them is asked again at the moment a workout is offered, started or carried on, wherever it
+// came from. Nothing here is a diagnosis, a clearance or a new limit.
+
+/// Why ATHLE doesn't guide training right now, in the words of the rule that decided.
+public struct TrainingHold: Codable, Sendable, Equatable {
+    public enum Reason: String, Codable, Sendable, CaseIterable {
+        case headInjury, sick, strongPain, illness, backFromIllness
+    }
+
+    public var reason: Reason
+    public var explanation: String
+    /// Easy mobility stays open (the Workout tab's rule since V6): never after a head knock, on a sick day or with a lot of pain.
+    public var allowsGentle: Bool
+
+    public init(reason: Reason, explanation: String, allowsGentle: Bool) {
+        self.reason = reason
+        self.explanation = explanation
+        self.allowsGentle = allowsGentle
+    }
+}
+
+/// Who put the workout together, which decides what still has to be asked at the start.
+public enum WorkoutSource: String, Sendable {
+    /// ATHLE's engine: age, coaching and equipment were checked when it was built.
+    case engine
+    /// The athlete's own, a shared one or a single library exercise: nothing was checked for this athlete today.
+    case own
+    /// Set by the athlete's coach, who answers for its level. What hurts still comes first.
+    case coach
+}
+
+/// A workout as it may be done now: what's left out and why, or that it can't be done at all.
+public struct StartCheck: Sendable, Equatable {
+    public var items: [GeneratedPlannedItem]
+    /// Positions left out, with the rule behind each.
+    public var leftOut: [Int: IneligibleReason] = [:]
+    /// Training is held: this workout can't be started or carried on.
+    public var hold: TrainingHold?
+    /// Nothing that's still open may be done today (without a hold: every exercise loads what hurts, needs a coach…).
+    public var nothingLeft: IneligibleReason?
+
+    public var isBlocked: Bool { hold != nil || nothingLeft != nil }
+    /// One calm sentence for the athlete.
+    public var sentence: String? { hold?.explanation ?? nothingLeft?.sentence }
+}
+
+public enum TrainingGate {
+    /// The rules about the person's health, strictest first. Schedule rules (a game today, six days in a row) advise what
+    /// ATHLE plans; whether they should also stop the athlete's own choice is a product question, not decided here.
+    static let personRules: [(id: String, reason: TrainingHold.Reason, gentle: Bool)] = [
+        (id: "SAFE-CONCUSSION-01", reason: .headInjury, gentle: false),
+        (id: "SAFE-PAIN-03", reason: .strongPain, gentle: false),
+        (id: "SAFE-ILLNESS-02", reason: .illness, gentle: true),
+        (id: "RETURN-ILLNESS-08", reason: .backFromIllness, gentle: true),
+    ]
+
+    /// Whether training is held, from the day's own evaluation and the "Sick / rest" status.
+    public static func hold(_ evaluation: PlanningEvaluation, sickToday: Bool) -> TrainingHold? {
+        let triggered = Set(evaluation.triggered.compactMap { $0.split(separator: "@").first.map(String.init) })
+        var holds = personRules.filter { triggered.contains($0.id) }.map { rule in
+            TrainingHold(reason: rule.reason, explanation: PlanningRules.all.first { $0.id == rule.id }?.explanation ?? "No added training today.",
+                         allowsGentle: rule.gentle)
+        }
+        if sickToday { holds.append(TrainingHold(reason: .sick, explanation: "You're resting today, so there's no training.", allowsGentle: false)) }
+        // The strictest wins; between equals the order above.
+        return holds.first { !$0.allowsGentle } ?? holds.first
+    }
+
+    /// Easy movement: mobility, breathing and warm-up work with no landing and next to no effort. Unknown is never gentle.
+    public static func isGentle(_ item: CatalogueItem?) -> Bool {
+        guard let profile = item?.profile else { return false }
+        return ["prep", "mobility", "recovery"].contains(profile.role) && profile.impact == 0 && profile.fatigue <= 1
+    }
+
+    /// The workout as it may be done now. `done` are positions already finished (history: never taken away).
+    public static func check(_ items: [GeneratedPlannedItem], type: SessionType? = nil, source: WorkoutSource, hold: TrainingHold?,
+                             hurting: Set<PainArea>, easing: [PainArea: Int], age: Int, trainsUnderCoach: Bool,
+                             done: Set<Int> = [], catalogue: Catalogue) -> StartCheck {
+        var result = StartCheck(items: items)
+        // The engine's own recovery session is the "light movement" of the first two days back.
+        let recovery = source == .engine && (type == .recovery || type == .mobility)
+        if let hold {
+            let gentle = !items.isEmpty && (recovery || items.allSatisfy { isGentle(catalogue.item($0.itemSlug)) })
+            guard hold.allowsGentle, gentle else { result.hold = hold; return result }
+        }
+        for (position, planned) in items.enumerated() where !done.contains(position) {
+            guard let item = catalogue.item(planned.itemSlug) else {
+                // With pain or a hold, an exercise ATHLE doesn't know never counts as safe.
+                if hold != nil || !hurting.isEmpty || !easing.isEmpty { result.leftOut[position] = .unknownProfile }
+                continue
+            }
+            if let reason = refusal(item, source: source, hold: hold, recovery: recovery, hurting: hurting, easing: easing, age: age,
+                                    trainsUnderCoach: trainsUnderCoach) {
+                result.leftOut[position] = reason
+            } else if source != .engine {
+                result.items[position] = eased(planned, item: item, ramp: easing)
+            }
+        }
+        let open = items.indices.filter { !done.contains($0) }
+        if !open.isEmpty, open.allSatisfy({ result.leftOut[$0] != nil }) {
+            // Pain names itself before anything else.
+            let reasons = open.compactMap { result.leftOut[$0] }
+            result.nothingLeft = [.pain, .painReturn].first { reasons.contains($0) } ?? reasons.first
+        }
+        return result
+    }
+
+    static func refusal(_ item: CatalogueItem, source: WorkoutSource, hold: TrainingHold?, recovery: Bool, hurting: Set<PainArea>,
+                        easing: [PainArea: Int], age: Int, trainsUnderCoach: Bool) -> IneligibleReason? {
+        if hold != nil, !isGentle(item), !(recovery && hold?.reason == .backFromIllness) { return .resting }
+        if PainFilter.loads(item, areas: hurting) { return .pain }
+        if let stage = PainReturn.stage(for: item, ramp: easing), PainReturn.tooHard(item, stage: stage.stage) { return .painReturn }
+        guard source == .own else { return nil }
+        if !trainsUnderCoach, item.isCoached { return .needsCoach }
+        if item.minAge > age { return .tooYoung }
+        if age < 13, item.planProfile.impact >= 3 { return .highImpactUnderThirteen }
+        return nil
+    }
+
+    /// The dose for an area easing back in, for work the engine didn't build (a swap, an addition, the athlete's own
+    /// workout). The effort line marks it as eased, so carrying a workout on never takes a second set away.
+    public static func eased(_ planned: GeneratedPlannedItem, item: CatalogueItem, ramp: [PainArea: Int]) -> GeneratedPlannedItem {
+        guard ["primary", "secondary", "accessory", "power", "speed", "skill"].contains(item.planProfile.role),
+              let stage = PainReturn.stage(for: item, ramp: ramp) else { return planned }
+        let effort = PainReturn.effort(area: stage.area, stage: stage.stage)
+        guard planned.effort != effort else { return planned }
+        var next = planned
+        next.dose.sets = PainReturn.dose(sets: planned.dose.sets, stage: stage.stage)
+        next.effort = effort
+        return next
+    }
+}
+
+/// What pain does to the next weight (N6). The areas come from the athlete's own answers; whether a lift loads one is
+/// `PainFilter`'s broad rule (muscles, joints, what the hands hold), so squats, one-sided lifts and lifts that only hold
+/// the area count too. The app doesn't know left from right: both sides hold.
+public struct PainProgression: Sendable, Equatable {
+    /// Pain said today or not yet said gone: nothing steps up, whatever it loads.
+    public var open: Bool
+    /// The area this lift loads that is still easing back in.
+    public var easing: PainArea?
+    public var stage: PainReturn.Stage?
+    /// The last day pain was reported in an area this lift loads: what was earned up to then isn't a reason to step up.
+    public var lastPainDay: Date?
+    /// The last time this lift was done is from before that day: it doesn't earn a step up (set by the caller).
+    public var earnedBefore = false
+
+    /// Nothing about pain changes this lift.
+    public static let none = PainProgression(open: false, easing: nil, stage: nil, lastPainDay: nil)
+
+    public static func of(_ item: CatalogueItem?, hurting: Set<PainArea>, easing ramp: [PainArea: Int], reports: [PainReturn.Report],
+                          calendar: Calendar = .current) -> PainProgression {
+        let loads: (PainArea) -> Bool = { area in
+            guard PainReturn.ramps(area) else { return false }
+            // An exercise ATHLE doesn't know counts as loading it.
+            return item.map { PainFilter.loads($0, areas: [area]) } ?? true
+        }
+        let eased = ramp.filter { loads($0.key) && PainReturn.stage($0.value) != nil }
+            .min { ($0.value, $0.key.rawValue) < ($1.value, $1.key.rawValue) }
+        let day = reports.filter { $0.areas.contains(where: loads) }.map(\.day).max()
+        return PainProgression(open: !hurting.isEmpty, easing: eased?.key, stage: eased.flatMap { PainReturn.stage($0.value) },
+                               lastPainDay: day.flatMap { PainReturn.date($0, calendar) })
+    }
+
+    /// Whether ATHLE may put anything on top of the last time by itself.
+    public var holdsLoad: Bool { open || easing != nil || earnedBefore }
+
+    /// A planned amount never grows past the plan because of what was done before the pain.
+    public func capped<T: Comparable>(_ previous: T?, plan: T?) -> T? {
+        guard holdsLoad, let previous, let plan else { return previous }
+        return min(previous, plan)
+    }
+}
+
+/// The Watch on its own: pain said on the wrist counts there at once, before the phone has answered.
+public enum WatchGate {
+    public struct Start: Equatable, Sendable {
+        /// Positions that load what hurts.
+        public var leftOut: Set<Int>
+        /// Set when nothing may be started here.
+        public var blocked: String?
+    }
+
+    /// `loads`: per exercise the areas it loads, worked out on the phone (nil from an older phone build: unknown).
+    /// `reported` / `reportedAt`: pain said on this Watch; `acknowledged`: the newest such report the phone's plan includes.
+    public static func start(loads: [[String]?], hold: TrainingHold?, reported: Set<PainArea>, reportedAt: Double?, acknowledged: Double?) -> Start {
+        if let hold, !hold.allowsGentle || loads.isEmpty { return Start(leftOut: [], blocked: hold.explanation) }
+        guard let reportedAt, !reported.isEmpty, (acknowledged ?? 0) < reportedAt else { return Start(leftOut: [], blocked: nil) }
+        if reported.contains(.head) {
+            return Start(leftOut: [], blocked: "Training is paused until a doctor clears you after the head injury.")
+        }
+        let out = leftOut(loads: loads, areas: reported)
+        return Start(leftOut: out, blocked: out.count == loads.count ? "Everything in this workout loads the area that hurts. Leave it for today." : nil)
+    }
+
+    public static func leftOut(loads: [[String]?], areas: Set<PainArea>) -> Set<Int> {
+        Set(loads.indices.filter { position in
+            guard let known = loads[position] else { return true }
+            return areas.contains { known.contains($0.rawValue) }
+        })
+    }
+
+    /// The areas an exercise loads, for the Watch's copy of the plan.
+    public static func areas(_ item: CatalogueItem?) -> [String] {
+        PainArea.allCases.filter { area in item.map { PainFilter.loads($0, areas: [area]) } ?? true }.map(\.rawValue)
+    }
+}

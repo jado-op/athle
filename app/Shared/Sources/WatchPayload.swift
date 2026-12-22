@@ -19,6 +19,10 @@ public struct WatchPlanItem: Codable, Sendable, Hashable {
     public var showsWeight: Bool?
     /// The weight the athlete used last time for this exercise, in kg.
     public var weightKg: Double?
+    /// The areas this exercise loads (`PainFilter`), so pain said on the wrist counts there at once. Nil from an older phone build.
+    public var loads: [String]?
+    /// One line about today for this exercise: last time's weight is a ceiling while an area eases back in (stage 1C).
+    public var note: String?
 
     public init(
         itemSlug: String, name: String, doseKind: String, sets: Int, reps: Int?, seconds: Int?,
@@ -159,6 +163,10 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
     public var pushUpsFromWatch: Int?
     public var lesson: WatchLesson?
     public var usesPounds: Bool?
+    /// Training is held today, and why (`TrainingGate`), so the Watch says the reason and starts nothing.
+    public var hold: TrainingHold?
+    /// The newest pain said on this Watch that this plan already includes (`WatchPain`).
+    public var painAcknowledgedAt: Double?
 
     public init(
         athleteId: String, appleUserId: String, birthDate: Date, sportSlug: String, sportName: String,
@@ -217,7 +225,7 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
         let items = (session?.items ?? []).map { item -> WatchPlanItem in
             let catalogueItem = catalogue.item(item.itemSlug)
             let last = lastWeight(athlete, slug: item.itemSlug)
-            return WatchPlanItem(
+            var planned = WatchPlanItem(
                 itemSlug: item.itemSlug, name: catalogueItem?.name ?? displayName(forSlug: item.itemSlug),
                 doseKind: item.dose.kind, sets: item.dose.sets, reps: item.dose.reps, seconds: item.dose.seconds,
                 metres: item.dose.metres, contacts: item.dose.contacts, restSec: item.restSec,
@@ -226,6 +234,11 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
                                                                 equipment: catalogueItem?.equipment ?? [], weightKg: 0),
                 weightKg: last
             )
+            planned.loads = WatchGate.areas(catalogueItem)
+            if let area = TodayEngine.painProgression(catalogueItem).easing {
+                planned.note = ProgressionEngine.easingNote(area, weight: (last ?? 0) > 0)
+            }
+            return planned
         }
         var payload = WatchTodayPayload(
             athleteId: athlete.id, appleUserId: athlete.appleUserId, birthDate: athlete.birthDate,
@@ -252,6 +265,8 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
         payload.pushUpsFromWatch = PushUpStore.watchTaps(on: pushDay)
         payload.lesson = watchLesson(athlete, body: payload.body)
         payload.usesPounds = WeightUnit.current == .lb
+        payload.hold = TodayEngine.trainingHold()
+        payload.painAcknowledgedAt = WatchPain.acknowledged()
         return payload
     }
 
@@ -292,5 +307,46 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
         return WatchLesson(id: pick.id, title: found.lesson.title, reason: pick.reason, minutes: found.lesson.minutes,
                            factValue: fact?.value, factUnit: fact?.unit, factLabel: fact?.label, factSource: fact?.source,
                            takeaways: Array(found.lesson.takeaways.prefix(3)))
+    }
+}
+
+/// Pain said on the Watch (stage 1C). The Watch keeps it until a plan from the phone includes it, so its own Start never
+/// waits for the phone; the phone remembers the newest one it has filed. On the device only, never backed up.
+public enum WatchPain {
+    static let areasKey = "watch.pain.areas", atKey = "watch.pain.at", acknowledgedKey = "watch.pain.acknowledged"
+
+    /// On the Watch: another area said now. Returns when, to send along.
+    public static func report(_ area: PainArea, at now: Date = .now, plan: WatchTodayPayload? = nil, _ defaults: UserDefaults = .standard) -> Double {
+        let open = pending(plan, defaults)
+        defaults.set(((open?.areas ?? []).union([area])).map(\.rawValue).sorted(), forKey: areasKey)
+        defaults.set(now.timeIntervalSince1970, forKey: atKey)
+        return now.timeIntervalSince1970
+    }
+
+    /// What the phone's plan doesn't include yet.
+    public static func pending(_ plan: WatchTodayPayload?, _ defaults: UserDefaults = .standard) -> (areas: Set<PainArea>, at: Double)? {
+        let areas = Set((defaults.stringArray(forKey: areasKey) ?? []).compactMap(PainArea.init(rawValue:)))
+        let at = defaults.double(forKey: atKey)
+        guard !areas.isEmpty, at > (plan?.painAcknowledgedAt ?? 0) else { return nil }
+        return (areas, at)
+    }
+
+    public static func start(_ plan: WatchTodayPayload, _ defaults: UserDefaults = .standard) -> WatchGate.Start {
+        let open = pending(plan, defaults)
+        return WatchGate.start(loads: plan.items.map(\.loads), hold: plan.isForToday ? plan.hold : nil, reported: open?.areas ?? [],
+                               reportedAt: open?.at, acknowledged: plan.painAcknowledgedAt)
+    }
+
+    /// On the phone: whether this report is new. One that was already filed is never filed twice, so pain the athlete has
+    /// since said is gone doesn't come back from a late copy.
+    public static func acknowledge(_ at: Double, _ defaults: UserDefaults = .standard) -> Bool {
+        guard at > defaults.double(forKey: acknowledgedKey) else { return false }
+        defaults.set(at, forKey: acknowledgedKey)
+        return true
+    }
+
+    public static func acknowledged(_ defaults: UserDefaults = .standard) -> Double? {
+        let at = defaults.double(forKey: acknowledgedKey)
+        return at > 0 ? at : nil
     }
 }

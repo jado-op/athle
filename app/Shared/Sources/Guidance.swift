@@ -71,7 +71,7 @@ struct StartWorkoutButton: View {
 
     var body: some View {
         if let context, !session.items.isEmpty {
-            Group {
+            GatedStart(session: session, athlete: context.athlete) {
                 if prominent {
                     Button(action: start) {
                         Label(title, systemImage: "play.fill")

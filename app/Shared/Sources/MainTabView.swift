@@ -577,7 +577,7 @@ enum WeeklyPlan {
                 let practiceDay = PracticeSchedule.hasPractice(on: planned.date, calendar: calendar)
                 guard var built = TodayEngine.session(practiceDay ? .afterPractice : .gymDevelopment, athlete: athlete,
                                                       sessions: athlete.sessions, catalogue: catalogue,
-                                                      date: planned.date, plannedGymDay: true) else { return planned }
+                                                      date: planned.date, plannedGymDay: true, offered: false) else { return planned }
                 built.slot = planned.slot
                 return built
             }

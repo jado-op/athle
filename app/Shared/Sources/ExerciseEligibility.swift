@@ -17,11 +17,13 @@ public enum IneligibleReason: String, Codable, Sendable, CaseIterable {
     /// Needs room the athlete hasn't confirmed: to sprint, land a jump or throw (`TrainingSpace`, owner Q21).
     /// Not person-level safety: the athlete who has the room may still add it on their own.
     case space
+    /// Training is held today (`TrainingGate`): only easy movement stays.
+    case resting
 
     /// Person-level safety: holds whatever the session, so it also blocks the athlete's own additions.
     public var isSafety: Bool {
         switch self {
-        case .pain, .painReturn, .needsCoach, .tooYoung, .highImpactUnderThirteen, .unknownProfile: true
+        case .pain, .painReturn, .needsCoach, .tooYoung, .highImpactUnderThirteen, .unknownProfile, .resting: true
         default: false
         }
     }
@@ -41,6 +43,7 @@ public enum IneligibleReason: String, Codable, Sendable, CaseIterable {
         case .maxSprinting: "No all-out sprinting today"
         case .newHardExercise: "Not a day for a new, technical exercise"
         case .highImpactUnderThirteen: "Not before 13"
+        case .resting: "Only easy movement today"
         case .unknownProfile: "ATHLE doesn't know enough about this exercise yet"
         case .space: "Needs room you haven't added yet — Me → Equipment → Room to move"
         }

@@ -433,7 +433,8 @@ struct WorkoutTabView: View {
                 }
                 .padding(.top, Space.xs)
             } else if rec.mode != nil {
-                Text(catalogue.itemsBySlug.isEmpty ? "Loading your exercises…" : "Nothing fits your equipment yet. Add some in Me → Equipment.")
+                Text(catalogue.itemsBySlug.isEmpty ? "Loading your exercises…"
+                    : TodayEngine.trainingHold()?.explanation ?? "Nothing fits your equipment yet. Add some in Me → Equipment.")
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
             }
@@ -550,7 +551,7 @@ struct WorkoutTabView: View {
     }
 
     private func detail(_ mode: WorkoutMode, _ session: GeneratedSession?) -> String {
-        guard let session else { return "Nothing fits your equipment yet" }
+        guard let session else { return TodayEngine.trainingHold() == nil ? "Nothing fits your equipment yet" : "Not today" }
         if mode == .gymDay, let gym = gymSession, !gym.isToday {
             return tr("\(session.estimatedMinutes) min · next on \(gym.session.date.formatted(.dateTime.weekday(.wide)))")
         }
@@ -732,7 +733,7 @@ struct WorkoutTabView: View {
     /// a skill or chosen muscles, the exercise library.
     /// Today's drills from saved skill plans.
     private var skillPlanDays: [SkillPlanDay] {
-        guard !catalogue.itemsBySlug.isEmpty, status != .sick, status != .concussion else { return [] }
+        guard !catalogue.itemsBySlug.isEmpty, TodayEngine.trainingHold() == nil else { return [] }
         return SavedSkillPlans.days(on: .now, athlete: athlete, catalogue: catalogue)
     }
 

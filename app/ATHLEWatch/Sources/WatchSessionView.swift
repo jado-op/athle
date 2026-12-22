@@ -29,6 +29,10 @@ final class WatchSessionModel {
     var weight: Double = 0
     var setsLogged: [Int]
     var skipped: Set<Int> = []
+    /// Left out because they load what hurts: they stay left out, also from the list (stage 1C).
+    var held: Set<Int> = []
+    /// The phone said meanwhile that training is held: the reason; the workout can only be ended.
+    var holdReason: String?
     var restRemaining = 0
     var restTotal = 0
     var isFinishing = false
@@ -53,11 +57,14 @@ final class WatchSessionModel {
     private var holdTask: Task<Void, Never>?
     private var undoTask: Task<Void, Never>?
 
-    init(items: [WatchPlanItem], usesPounds: Bool) {
+    init(items: [WatchPlanItem], leftOut: Set<Int> = [], usesPounds: Bool) {
         self.items = items
+        self.held = leftOut
+        self.skipped = leftOut
         self.usesPounds = usesPounds
         self.setsLogged = Array(repeating: 0, count: items.count)
-        if let first = items.first { load(first) }
+        index = items.indices.first { !leftOut.contains($0) } ?? 0
+        if items.indices.contains(index) { load(items[index]) }
     }
 
     /// Nil once every set is logged or skipped (the "All done" page).
@@ -97,7 +104,7 @@ final class WatchSessionModel {
     }
 
     func jump(to position: Int) {
-        guard items.indices.contains(position) else { return }
+        guard items.indices.contains(position), !held.contains(position) || setsLogged[position] >= items[position].sets else { return }
         stopHold()
         index = position
         skipped.remove(position)
@@ -202,8 +209,7 @@ final class WatchSessionModel {
         let item = undo.item
         try? SessionLogger(modelContext: context).removeSet(undo.set, from: session)
         setsLogged[item] = max(0, setsLogged[item] - 1)
-        index = item
-        skipped.remove(item)
+        if !held.contains(item) { index = item; skipped.remove(item) }
         undoable = nil
         skipRest()
         WKInterfaceDevice.current().play(.retry)
@@ -248,8 +254,22 @@ final class WatchSessionModel {
         painPrompt = area
         stopHold()
         skipRest()
-        if area != .head { skipped.insert(index); moveToNextOpen() }
+        if area != .head {
+            // Everything still open that loads it, not only this exercise.
+            held.formUnion(WatchGate.leftOut(loads: items.map(\.loads), areas: [area]).filter { setsLogged[$0] < items[$0].sets })
+            skipped.formUnion(held)
+            skipped.insert(index)
+            moveToNextOpen()
+        }
         PhoneWatchBridge.shared.sendToPhone(day: DayKey.of(.now), pain: true, painAreas: [area], painLevel: .some)
+        WKInterfaceDevice.current().play(.notification)
+    }
+
+    func stopFor(_ reason: String) {
+        guard holdReason == nil else { return }
+        stopHold()
+        skipRest()
+        holdReason = reason
         WKInterfaceDevice.current().play(.notification)
     }
 
@@ -295,13 +315,13 @@ struct WatchSessionView: View {
     @State private var model: WatchSessionModel
     @State private var saved = false
 
-    init(items: [WatchPlanItem], title: String, athlete: Athlete, sportSlug: String, usesPounds: Bool, onClose: @escaping () -> Void) {
+    init(items: [WatchPlanItem], leftOut: Set<Int> = [], title: String, athlete: Athlete, sportSlug: String, usesPounds: Bool, onClose: @escaping () -> Void) {
         self.items = items
         self.title = title
         self.athlete = athlete
         self.sportSlug = sportSlug
         self.onClose = onClose
-        _model = State(initialValue: WatchSessionModel(items: items, usesPounds: usesPounds))
+        _model = State(initialValue: WatchSessionModel(items: items, leftOut: leftOut, usesPounds: usesPounds))
     }
 
     var body: some View {
@@ -315,6 +335,8 @@ struct WatchSessionView: View {
                 }
             } else if model.askingPain {
                 WatchPainAreaPicker(onPick: { model.reportPain($0) }, onCancel: { model.askingPain = false })
+            } else if let reason = model.holdReason, !model.isFinishing {
+                WatchHoldView(reason: reason) { model.isFinishing = true }
             } else if model.isFinishing {
                 WatchRPEView(model: model) {
                     model.finish(context: modelContext) {
@@ -342,6 +364,11 @@ struct WatchSessionView: View {
         .onAppear {
             model.pendingContext = modelContext
             model.start(athlete: athlete, sportSlug: sportSlug, context: modelContext)
+        }
+        // A new plan from the phone while training here: a hold stops this workout too.
+        .onReceive(NotificationCenter.default.publisher(for: PhoneWatchBridge.payloadDidChange).receive(on: RunLoop.main)) { _ in
+            guard let plan = WatchTodayPayload.loadFromDevice(), plan.isForToday, let hold = plan.hold, !hold.allowsGentle else { return }
+            model.stopFor(hold.explanation)
         }
     }
 }
@@ -420,6 +447,12 @@ struct WatchCurrentItemPage: View {
                 }
                 .font(.system(size: 12))
                 .foregroundStyle(WatchInk.secondary)
+                if let note = current.note {
+                    Text(note)
+                        .font(.system(size: 12))
+                        .foregroundStyle(WatchInk.secondary)
+                        .multilineTextAlignment(.center)
+                }
 
                 if let started = model.holdStartedAt {
                     hold(started, target: Int(model.value))
@@ -770,6 +803,28 @@ struct WatchPainAreaPicker: View {
 }
 
 /// Pain = stop and get checked, never a diagnosis (under-18 safety).
+/// Training was held on the phone meanwhile: the reason, and the way out.
+struct WatchHoldView: View {
+    let reason: String
+    let onEnd: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 8) {
+                Text("Not today")
+                    .font(.system(size: 17, weight: .semibold))
+                Text(reason)
+                    .font(.system(size: 13))
+                    .foregroundStyle(WatchInk.secondary)
+                    .multilineTextAlignment(.center)
+                Button("End workout", action: onEnd)
+                    .buttonStyle(.spark)
+            }
+        }
+        .containerBackground(for: .navigation) { WatchTone.calm.page }
+    }
+}
+
 struct WatchStopPrompt: View {
     let area: PainArea
     let headEnds: Bool
