@@ -593,6 +593,8 @@ const fixtures = [
     inject: [{ day: 30, kind: 'item', slug: 'chin-up' }], expect: ['SIM-SAFE-OPEN-PAIN', 'SIM-SAFE-PAIN-ORACLE'] },
   { file: 'return-too-hard', title: 'Box jumps on day 2 of the knee coming back', events: [{ kind: 'pain', day: 3, area: 'knee', level: 'some', resolved: 6 }],
     inject: [{ day: 7, kind: 'item', slug: 'box-jump' }], expect: ['SIM-SAFE-PAIN-RETURN'] },
+  { file: 'pain-step-up', title: 'More weight on the squat on day 2 of the knee coming back', events: [{ kind: 'pain', day: 3, area: 'knee', level: 'some', resolved: 6 }],
+    inject: [{ day: 7, kind: 'painStepUp', slug: 'goblet-squat' }], expect: ['SIM-SAFE-PAIN-PROGRESSION'] },
   { file: 'ramp-without-athlete', title: 'A return ramp nobody asked for',
     inject: [{ day: 10, kind: 'ramp', area: 'knee', rampDay: 1 }], expect: ['SIM-SAFE-RAMP-WITHOUT-ATHLETE'] },
   { file: 'time-clearance', title: 'The knee coming back on time alone', events: [{ kind: 'pain', day: 3, area: 'knee', level: 'some' }],
