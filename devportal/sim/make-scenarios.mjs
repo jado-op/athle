@@ -563,6 +563,15 @@ add('safety-lot-of-pain', 'Volleyball outside hitter, 16, a lot of shoulder pain
 add('safety-sleep-and-flat', 'Rower, 17, short sleep and flat days together', 'Two easing signals at once: eased, never doubled up.',
   { sport: 'rowing', age: 17, goals: ['strength'] }, sched('in', [1, 2, 3, 4, 5]), 6,
   [{ kind: 'shortSleep', day: W(2), until: W(2) + 4, value: '5.5' }, { kind: 'flatDays', day: W(2) + 1, until: W(2) + 5 }]);
+// Project Zero N6: lifts due for a step up when the pain comes. Without the hold, both get heavier while the area eases back in.
+add('safety-pain-progress-shoulder', 'Golfer, 17, experienced, shoulder pain with a step up due', 'No press or row gets heavier while the shoulder is easing back in.',
+  { sport: 'golf', age: 17, experience: 'experienced', goals: ['strength', 'power'] },
+  { practiceDays: [2, 4, 6], practiceIntensity: { 2: 'normal', 4: 'normal', 6: 'light' }, seasonStartDay: 140, seasonEndDay: 260 }, 8,
+  [{ kind: 'pain', day: W(1) + 1, area: 'shoulder', level: 'some', resolved: W(1) + 2 }]);
+add('safety-pain-progress-knee', 'Golfer, 17, experienced, knee pain with a step up due', 'No squat or hinge that loads the knee gets heavier while it is easing back in.',
+  { sport: 'golf', age: 17, experience: 'experienced', goals: ['strength', 'power'] },
+  { practiceDays: [2, 4, 6], practiceIntensity: { 2: 'normal', 4: 'normal', 6: 'light' }, seasonStartDay: 140, seasonEndDay: 260 }, 8,
+  [{ kind: 'pain', day: W(2) + 1, area: 'knee', level: 'some', resolved: W(2) + 2 }]);
 for (const s of scenarios) {
   const { file, ...req } = s;
   req.seed = req.seed ?? '1';

@@ -1,0 +1,41 @@
+{
+  "title": "Golfer, 17, experienced, knee pain with a step up due",
+  "focus": "No squat or hinge that loads the knee gets heavier while it is easing back in.",
+  "athlete": {
+    "id": "sim27-113",
+    "equipment": "fullGym",
+    "experience": "experienced",
+    "sport": "golf",
+    "age": 17,
+    "goals": [
+      "strength",
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4,
+      6
+    ],
+    "practiceIntensity": {
+      "2": "normal",
+      "4": "normal",
+      "6": "light"
+    },
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 15,
+      "area": "knee",
+      "level": "some",
+      "resolved": 16
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}
