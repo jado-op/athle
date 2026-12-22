@@ -82,6 +82,11 @@ export const EQUIPMENT = {
   'safety-squat-bar': 'full',
   'weight-plate': 'full',
   'bumper-plates': 'full',
+  // Machines and ropes (Project Zero A2): an athlete without one must never be given it. An app that doesn't know a
+  // tag treats it as not available, so older versions stop prescribing these too.
+  bike: 'full',
+  'rowing-machine': 'full',
+  'battle-rope': 'full',
 };
 
 export const DOSE_KINDS = ['reps', 'time', 'distance', 'contacts'];

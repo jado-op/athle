@@ -63,7 +63,8 @@ public enum ConditioningEngine {
                                                 minutes: reps * 45 / 60 + (reps >= 16 ? 3 : 0))
             }
             guard let slug = first(lowImpact ? ["bike-intervals", "rowing-machine-intervals", "jump-rope-intervals"]
-                                             : ["bike-intervals", "jump-rope-intervals", "rowing-machine-intervals", "box-step-over-conditioning", "30-15-intermittent-run"]) else { return nil }
+                                             : ["bike-intervals", "jump-rope-intervals", "rowing-machine-intervals", "box-step-over-conditioning"]) else { return nil }
+            // Not the 30-15 run: its instructions say 30 s on, 15 s off, these are 60 s on, 60 s off.
             let reps = min(10, max(4, minutes / 2))
             return ConditioningPrescription(type: type, itemSlug: slug, reps: reps, workSeconds: 60, restSeconds: 60, blocks: 1, blockRestSeconds: 0,
                                             intensity: "hard — about 8 out of 10, breathing hard but in control", minutes: reps * 2)
