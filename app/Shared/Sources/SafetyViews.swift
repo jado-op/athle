@@ -309,6 +309,11 @@ struct PainNote: View {
     var onPause: (() -> Void)?
     let onSafety: () -> Void
 
+    /// Translate first, then change the case (B254).
+    private var areaNames: String {
+        report.areas.map { AppLanguage.t($0.title).inSentence }.joined(separator: ", ")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
             Label(tr("Pain: \(PainNames.list(report.areas))"), systemImage: "bandage.fill")

@@ -19,6 +19,39 @@ struct HealthConnectionView: View {
     @State private var statusRevision = 0
     @ObservedObject private var google = GoogleHealthSync.shared
     @State private var confirmDisconnect = false
+    /// `needsAuthorization()`: true = Apple's question was never answered (B185); nil = not read yet.
+    @State private var askedNever: Bool?
+    @State private var wear: Wear?
+    /// Connected: the steps for another device wait behind one row.
+    @State private var addingDevice = false
+    @Environment(\.openURL) private var openURL
+
+    /// "Which one do you wear?" (F239): only that device's steps are shown.
+    enum Wear: String, CaseIterable, Identifiable {
+        case appleWatch, garmin, googleWatch, another
+        /// Not `none`: on an optional that would mean "nothing picked yet".
+        case noDevice
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .appleWatch: "Apple Watch"
+            case .garmin: "Garmin"
+            case .googleWatch: "Fitbit or Pixel Watch"
+            case .another: "Another one"
+            case .noDevice: "None"
+            }
+        }
+        /// Fitbit and Pixel Watch only while this build can sign in to Google.
+        static var offered: [Wear] { allCases.filter { $0 != .googleWatch || GoogleHealthSync.isAvailable } }
+        static func from(saved: Set<TrackingDevice>) -> Wear? {
+            if saved.contains(.appleWatch) { return .appleWatch }
+            if saved.contains(.garmin) { return .garmin }
+            if saved.contains(where: \.viaGoogle) { return .googleWatch }
+            return saved.isEmpty ? nil : .another
+        }
+    }
+
+    private var isConnected: Bool { model.phase == .ready }
 
     /// Who wrote the data, newest measurement first ("Apple Watch", "Garmin Connect").
     private var sources: [String] {
@@ -34,14 +67,29 @@ struct HealthConnectionView: View {
             SheetTopBar(onLeading: { dismiss() })
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    ScreenTitle("Apple Health", subtitle: "Every watch, band and app, one way in.")
+                    ScreenTitle("Watch & Health", subtitle: isConnected ? nil : "Every watch, band and app, one way in.")
                         .padding(.bottom, Space.xl)
                     VStack(alignment: .leading, spacing: Space.s) {
-                        status
-                        workoutsSection
-                        setup
-                        if GoogleHealthSync.isAvailable { googleCard }
-                        garminCard
+                        if isConnected {
+                            status
+                            workoutsSection
+                            if google.connected, GoogleHealthSync.isAvailable { googleCard }
+                            addDevice
+                        } else if model.phase == .loading || askedNever == nil || !HealthKitManager.shared.isAvailable {
+                            status
+                            if google.connected { googleCard }
+                        } else if askedNever == false {
+                            // Asked before: the button can't ask again, so say where the switch is (B185).
+                            noDataCard
+                            if google.connected, wear != .googleWatch { googleCard }
+                            workoutsSection
+                            deviceSteps
+                        } else {
+                            status
+                            setup
+                            if google.connected, wear != .googleWatch { googleCard }
+                            deviceSteps
+                        }
                     }
                     Text(GoogleHealthSync.isAvailable
                          ? "ATHLE reads what your devices write to Apple Health, and Fitbit or Pixel Watch data from Google when you connect it, only on this phone. None of it goes to our server, to coaches or to parents."
@@ -60,6 +108,10 @@ struct HealthConnectionView: View {
         .appScreen()
         .task { await model.load() }
         .task { await refreshWorkouts() }
+        .task {
+            askedNever = await HealthKitManager.shared.needsAuthorization()
+            wear = Wear.from(saved: TrackingDevice.saved)
+        }
     }
 
     // MARK: What is arriving
@@ -72,16 +124,10 @@ struct HealthConnectionView: View {
                     .foregroundStyle(AppTheme.secondaryText)
                 switch model.phase {
                 case .ready:
-                    BigFigure("\(model.widgets.count)", unit: model.widgets.count == 1 ? "insight" : "insights", size: 52)
-                    Text(model.sections.map(\.category.title).joined(separator: " · "))
-                        .font(.subheadline.weight(.medium))
+                    Text(sources.isEmpty ? tr("Sleep, heart and workouts") : tr("Sleep, heart and workouts from \(sources.prefix(3).joined(separator: ", "))"))
+                        .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
                         .foregroundStyle(AppTheme.ink)
-                    if !sources.isEmpty {
-                        Text("From " + sources.prefix(4).joined(separator: ", ") + ".")
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                        .fixedSize(horizontal: false, vertical: true)
                     Text("They're in your twin, under More insights into your health.")
                         .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
@@ -184,33 +230,108 @@ struct HealthConnectionView: View {
 
     // MARK: Letting a device in
 
+    /// Not asked yet: one line, the one main button, and what an iPhone alone still gives.
     private var setup: some View {
         VStack(alignment: .leading, spacing: Space.m) {
-            Text("Set it up once")
+            Text("Let ATHLE read Health")
                 .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                 .foregroundStyle(AppTheme.ink)
-            step(1, "Allow ATHLE to read Health: sleep, heart, activity, workouts and body measurements.")
-            step(2, "Apple Watch writes to Health by itself. For any other watch, band or ring, turn on Apple Health in its own app (Garmin Connect, Suunto, Polar Flow, COROS, Oura, WHOOP…) and allow it to write."
-                 + (GoogleHealthSync.isAvailable ? " Fitbit and Pixel Watch don't write to Health: connect them below." : ""))
-            step(3, "That's all. New data shows up by itself, and only what your devices actually measure.")
-            // Once data arrives the athlete has allowed it; changes go through Settings.
-            if model.phase != .ready {
-                Button(working ? "Connecting…" : "Allow in Apple Health") {
-                    working = true
-                    Task {
-                        await model.connect()
-                        working = false
-                    }
+            Text("Sleep, heart, activity, workouts and body measurements. Only on this phone.")
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(working ? "Connecting…" : "Allow in Apple Health") {
+                working = true
+                Task {
+                    await model.connect()
+                    askedNever = await HealthKitManager.shared.needsAuthorization()
+                    working = false
                 }
-                .buttonStyle(.secondary)
-                .disabled(working || !HealthKitManager.shared.isAvailable)
             }
-            Text("Changed your mind? Settings → Health → Data Access & Devices → ATHLE.")
+            .buttonStyle(.primary)
+            .disabled(working || !HealthKitManager.shared.isAvailable)
+            Text("No watch? Your iPhone still counts your steps.")
                 .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .cardStyle()
+    }
+
+    /// The question was answered before, and nothing has arrived: where to change it, and an honest "maybe nothing recorded".
+    private var noDataCard: some View {
+        VStack(alignment: .leading, spacing: Space.m) {
+            Text("Nothing from Apple Health yet.")
+                .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
+                .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("The question was answered before, so this button can't ask again. To change it, open Settings, tap Health, then Data Access & Devices, then ATHLE.")
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(working ? "Checking…" : "Check again") {
+                working = true
+                Task {
+                    await model.load()
+                    await refreshWorkouts()
+                    working = false
+                }
+            }
+            .buttonStyle(.secondary)
+            .disabled(working)
+            Button("Open the Health app") {
+                if let url = URL(string: "x-apple-health://") { openURL(url) }
+            }
+            .buttonStyle(.secondary)
+            Text("No data can also mean nothing was recorded yet.")
+                .font(.footnote)
+                .foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .cardStyle()
+    }
+
+    /// Connected (F239, F270): "Add a device" opens the question, and where to change what ATHLE may read.
+    @ViewBuilder private var addDevice: some View {
+        Button(addingDevice ? "Close" : "Add a device") {
+            wear = nil
+            withAnimation { addingDevice.toggle() }
+        }
+        .buttonStyle(.secondary)
+        if addingDevice {
+            deviceSteps
+            Text("Changed your mind? Settings → Health → Data Access & Devices → ATHLE.")
+                .font(.footnote)
+                .foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// "Which one do you wear?" then only that device's steps.
+    private var deviceSteps: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("Which one do you wear?")
+                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                .foregroundStyle(AppTheme.ink)
+            WrapLayout(spacing: Space.xs) {
+                ForEach(Wear.offered) { option in
+                    Button { wear = option } label: { Chip(option.title, isSelected: wear == option) }
+                        .buttonStyle(.pressable)
+                }
+            }
+            switch wear {
+            case .garmin: garminCard
+            case .googleWatch:
+                if GoogleHealthSync.isAvailable { googleCard }
+            case .appleWatch:
+                step(1, "Apple Watch writes to Health by itself. Allow ATHLE to read it above.")
+            case .another:
+                step(1, "Open your device's own app and turn on Apple Health there, then allow it to write.")
+            case .noDevice, nil:
+                EmptyView()
+            }
+        }
+        .padding(.top, Space.l)
     }
 
     // MARK: Fitbit and Pixel Watch (Google Health API)
