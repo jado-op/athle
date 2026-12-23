@@ -121,12 +121,15 @@ final class AthleteJourneyTests: XCTestCase {
     // 8
     func testASkippedEffortRatingStaysUnknown() throws {
         let context = try makeContext(), athlete = athlete(context, sport: "basketball"), logger = SessionLogger(modelContext: context)
-        let session = Session(startedAt: .now.addingTimeInterval(-1800), source: .phone, athlete: athlete)
+        // Noon, not "half an hour ago": just after midnight that workout belongs to yesterday (a run at 00:28 failed on it).
+        let noon = try XCTUnwrap(Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: .now)), end = noon.addingTimeInterval(1800)
+        let session = Session(startedAt: noon, source: .phone, athlete: athlete)
         context.insert(session)
         try logger.logSet(session: session, itemSlug: "push-up", setIndex: 0, reps: 8)
-        try logger.finishSession(session, sessionRPE: nil)
+        try logger.finishSession(session, sessionRPE: nil, now: end)
+        XCTAssertEqual(session.minutes, 30)
         XCTAssertNil(session.sessionRPE, "the athlete gave no rating, the app made one up")
-        XCTAssertEqual(BodyScoresStore.today(athlete, history: nil).strain.unratedMinutes, session.minutes, "unrated minutes must be named as unrated")
+        XCTAssertEqual(BodyScoresStore.today(athlete, history: nil, now: end).strain.unratedMinutes, 30, "unrated minutes must be named as unrated")
     }
 
     // 9
