@@ -159,7 +159,9 @@ public enum DayStatusStore {
     /// The status as stored, even after it ran out (nil: none).
     public static var storedStatus: DayStatus? { stored?.status }
 
+    /// A head-injury pause is never lifted from here, whoever asks (search, a sheet, Tell): only `clearHeadInjury`.
     public static func set(_ status: DayStatus, days: Int?, now: Date = .now, calendar: Calendar = .current) {
+        guard status == .concussion || self.status(on: now, calendar: calendar) != .concussion else { return }
         // Leaving "sick" starts the return after illness (IllnessReturn).
         if stored?.status == .sick, status != .sick, self.status(on: now, calendar: calendar) == .sick {
             IllnessReturn.markRecovered(on: now, calendar: calendar)
@@ -178,6 +180,12 @@ public enum DayStatusStore {
         let until = days.flatMap { calendar.date(byAdding: .day, value: max(0, $0 - 1), to: today) }
         stored = Stored(status: status, until: until, from: today)
         StreakFreeze.protect(today, calendar: calendar)
+    }
+
+    /// The athlete says a doctor has cleared them (the Safety Center's button): the one way out of a head-injury pause.
+    public static func clearHeadInjury() {
+        guard stored?.status == .concussion else { return }
+        stored = nil
     }
 }
 

@@ -96,8 +96,26 @@ final class SafetyGateTests: XCTestCase {
         XCTAssertTrue(check(items, athlete, library).isBlocked, "\"Sick / rest\" today")
         DayStatusStore.set(.concussion, days: nil)
         XCTAssertEqual(check(items, athlete, library).hold?.reason, .headInjury)
-        DayStatusStore.set(.active, days: nil)
-        XCTAssertFalse(check(items, athlete, library).isBlocked)
+        // The sick day ended when the pause began: cleared by a doctor, the first days back after illness still count.
+        DayStatusStore.clearHeadInjury()
+        XCTAssertEqual(check(items, athlete, library).hold?.reason, .backFromIllness, "the sick day was forgotten")
+    }
+
+    func testAHeadInjuryHoldsUntilItIsLiftedAndThenLetsGo() throws {
+        let library = try library(), athlete = try athlete()
+        let items = workout([try slug(library) { $0.planProfile.role == "primary" }])
+        DayStatusStore.set(.concussion, days: nil)
+        XCTAssertEqual(check(items, athlete, library).hold?.reason, .headInjury)
+        XCTAssertTrue(check(items, athlete, library, coach: true).isBlocked)
+        // "Kind of day" (reachable from search) and days told ahead can't end it, for today or for later.
+        for status in DayStatus.menu {
+            DayStatusStore.set(status, days: 1)
+            DayStatusStore.schedule(status, from: .now, days: 3)
+            XCTAssertEqual(DayStatusStore.status(), .concussion, "choosing \"\(status.title)\" lifted the head-injury pause without a doctor")
+        }
+        XCTAssertEqual(check(items, athlete, library).hold?.reason, .headInjury)
+        DayStatusStore.clearHeadInjury()
+        XCTAssertFalse(check(items, athlete, library).isBlocked, "cleared, but training stayed paused")
     }
 
     /// The answers live on the phone: nothing here needs a network, and a restart reads the same place.

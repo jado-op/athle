@@ -7,6 +7,7 @@ final class SafetyTests: XCTestCase {
     private func day(_ back: Int) -> Date { calendar.date(byAdding: .day, value: -back, to: calendar.startOfDay(for: now))! }
 
     override func tearDown() {
+        DayStatusStore.clearHeadInjury()
         DayStatusStore.set(.active, days: nil)
         super.tearDown()
     }
