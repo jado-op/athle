@@ -61,7 +61,8 @@ extension WatchFinishedSession {
 enum WatchSessionInbox {
     /// This phone only: never backed up, gone with log out.
     static let key = "watch.finishedSessions"
-    static let arrived = Notification.Name("WatchSessionInbox.arrived")
+    /// The main screen already files what the Watch sends on this name (`WatchCheckInInbox.arrived`).
+    static let arrived = Notification.Name("WatchCheckInInbox.arrived")
 
     static func pending(_ defaults: UserDefaults = .standard) -> [WatchFinishedSession] {
         defaults.data(forKey: key).flatMap { try? JSONDecoder().decode([WatchFinishedSession].self, from: $0) } ?? []
