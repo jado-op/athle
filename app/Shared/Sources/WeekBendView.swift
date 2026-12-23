@@ -268,11 +268,13 @@ struct WeekBendView: View {
         let id = created.id
         bend {
             modelContext.insert(created)
+            DayChoiceStore.gameAdded(on: start)
             try? modelContext.save()
         } undo: {
             // Looked up again: a sync can have replaced or removed it meanwhile.
             guard let again = athlete.competitions.first(where: { $0.id == id && !$0.isDeleted }) else { return }
             modelContext.delete(again)
+            if game(on: start) == nil { DayChoiceStore.gameRemoved(on: start) }
             try? modelContext.save()
         }
     }
