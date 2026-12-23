@@ -104,7 +104,7 @@ struct CalendarSource {
         }
         for game in games[key] ?? [] {
             let title = game.kind == .game ? event : game.kind.rawValue.capitalized
-            facts.games.append((title: title, detail: "\(game.date.formatted(date: .omitted, time: .shortened)) · \(game.isHome ? "home" : "away")"))
+            facts.games.append((title: title, detail: ([GameClock.timeText(game.date, calendar: calendar)].compactMap { $0 } + [game.isHome ? "home" : "away"]).joined(separator: " · ")))
         }
         if facts.when == .today {
             facts.plannedWorkout = todayPlan.map { (title: $0.title, minutes: $0.estimatedMinutes) }
@@ -135,10 +135,14 @@ struct CalendarSource {
         }
     }
 
+    /// "Passing & first touch · 120 min · medium effort, went well": words, never bare scores (N065).
     static func practiceSummary(_ log: PracticeLog) -> String {
-        let types = log.types.isEmpty ? "" : log.types.joined(separator: ", ") + " · "
-        let minutes = log.minutes.map { tr("\($0) min · ") } ?? ""
-        return tr("\(types)\(minutes)effort \(log.hard)/5") + (log.saidWent > 0 ? tr(" · went \(log.saidWent)/5") : "")
+        var parts: [String] = []
+        if !log.types.isEmpty { parts.append(log.types.joined(separator: ", ")) }
+        if let minutes = log.minutes { parts.append(tr("\(minutes) min")) }
+        let words = PracticeEffort.summary(hard: log.hard, hardSaid: log.saidHard != nil, went: log.saidWent)
+        if !words.isEmpty { parts.append(words) }
+        return parts.joined(separator: " · ")
     }
 }
 
@@ -727,20 +731,10 @@ struct PracticeLogSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var sportSlug: String
-    @State private var level = ProAccess.isPro ? TrackingLevel.current : .easy
     @State private var showingPaywall = false
-    @State private var types: Set<String> = []
-    @State private var hard = 3
-    /// 0 = not said: nothing is preset, so an untouched answer stays unsaid.
-    @State private var went = 0
-    @State private var mood = 0
-    @State private var minutes = 90
-    @State private var tiredMuscles: Set<String> = []
-    @State private var ratings: [String: Int] = [:]
-    @State private var note = ""
-    @State private var intent: String?
-    @State private var enjoyment: Int?
+    @State private var draft: PracticeLogDraft
     @State private var existing: PracticeLog?
+    @State private var showMore: Bool
 
     init(athlete: Athlete, date: Date) {
         self.athlete = athlete
@@ -749,155 +743,71 @@ struct PracticeLogSheet: View {
         _sportSlug = State(initialValue: sport)
         let log = PracticeLogStore.log(on: DayKey.of(date), sportSlug: sport)
         _existing = State(initialValue: log)
-        if let log {
-            _types = State(initialValue: Set(log.types))
-            _hard = State(initialValue: log.hard)
-            _went = State(initialValue: log.saidWent)
-            _mood = State(initialValue: log.saidWent > 0 || log.went == 0 ? log.mood : 0)
-            _minutes = State(initialValue: log.minutes ?? 90)
-            _tiredMuscles = State(initialValue: Set(log.tiredMuscles))
-            _ratings = State(initialValue: log.ratings)
-            _note = State(initialValue: log.note ?? "")
-            _intent = State(initialValue: log.intent)
-            _enjoyment = State(initialValue: log.enjoyment)
-            if !log.tiredMuscles.isEmpty || !log.ratings.isEmpty { _level = State(initialValue: .exact) }
-        } else if let time = PracticeSchedule.time(on: date) {
-            _minutes = State(initialValue: max(15, time.end - time.start))
-        }
+        _draft = State(initialValue: Self.draft(for: log, date: date))
+        _showMore = State(initialValue: log.map { $0.mood > 0 || $0.intent != nil || $0.enjoyment != nil || !$0.types.isEmpty || $0.note != nil } ?? false)
+    }
+
+    /// Only the schedule fills in minutes; nothing else is preset.
+    private static func draft(for log: PracticeLog?, date: Date) -> PracticeLogDraft {
+        let time = PracticeSchedule.time(on: date)
+        return PracticeLogDraft(log: log, scheduledMinutes: time.map { max(15, $0.end - $0.start) })
+    }
+
+    /// A different sport's chip (B091): that sport's own log of the day is the one edited, deleted or started.
+    private func switchSport(to slug: String) {
+        guard slug != sportSlug else { return }
+        sportSlug = slug
+        let log = PracticeLogStore.log(on: DayKey.of(date), sportSlug: slug)
+        existing = log
+        draft = Self.draft(for: log, date: date)
     }
 
     var body: some View {
         StepScaffold(
             title: "Team practice",
             subtitle: date.formatted(.dateTime.weekday(.wide).month().day()),
+            buttonEnabled: draft.canSave(over: existing),
             onClose: { dismiss() },
             onConfirm: save
         ) {
             if athlete.sports.count > 1 {
                 WrapLayout(spacing: Space.xs) {
                     ForEach(athlete.sports, id: \.id) { sport in
-                        Button { sportSlug = sport.sportSlug; types = [] } label: {
+                        Button { switchSport(to: sport.sportSlug) } label: {
                             Chip(allSportsBySlug[sport.sportSlug]?.name ?? sport.sportSlug, isSelected: sportSlug == sport.sportSlug)
                         }
                         .buttonStyle(.pressable)
                     }
                 }
             }
-            // The same switch as the calendar's practice log; Detailed Log is Pro.
-            SegmentSwitch(options: TrackingLevel.allCases, selection: Binding(get: { level }, set: { value in
-                if value == .exact && !ProAccess.isPro {
-                    showingPaywall = true
-                } else {
-                    level = value
-                    TrackingLevel.current = value
-                }
-            })) { $0.title }
 
-            section(tr("How long? \(minutes) min")) {
-                // V9: the app's round − / + (glass minus, charcoal plus), 15 min a step.
+            section(draft.minutes.map { tr("How long? \($0) min") } ?? tr("How long?")) {
+                // V9: the app's round - / + (glass minus, charcoal plus), 15 min a step. Empty until the schedule or a tap says.
                 HStack(spacing: Space.s) {
-                    StepCircle(kind: .minus, label: "Decrease minutes") { minutes = max(15, minutes - 15) }
-                        .disabled(minutes <= 15)
-                    StepCircle(kind: .plus, label: "Increase minutes") { minutes = min(300, minutes + 15) }
-                        .disabled(minutes >= 300)
+                    StepCircle(kind: .minus, label: "Decrease minutes") { draft.minutes = max(15, (draft.minutes ?? 75) - 15) }
+                        .disabled((draft.minutes ?? 75) <= 15)
+                    StepCircle(kind: .plus, label: "Increase minutes") { draft.minutes = min(300, (draft.minutes ?? 45) + 15) }
+                        .disabled((draft.minutes ?? 0) >= 300)
                 }
             }
-            scale("Effort", low: "Easy", high: "Max", value: $hard)
-            section("Mood afterwards") {
-                HStack(spacing: Space.xs) {
-                    ForEach(1...5, id: \.self) { value in
-                        let faces = ["😣", "😕", "😐", "🙂", "😄"]
-                        // Selected: a solid ring, the others faded — a
-                        // tinted fill alone looked the same as unselected
-                        // on black and white.
-                        let selected = mood == value
-                        Button { mood = value } label: {
-                            Text(faces[value - 1])
-                                .scaledFont(size: 30, relativeTo: .largeTitle)
-                                .opacity(selected ? 1 : 0.45)
-                                .frame(maxWidth: .infinity, minHeight: 56)
-                                .selectableSurface(selected, shape: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.pressable)
-                        .accessibilityLabel(tr("Mood \(value) of 5"))
-                        .accessibilityAddTraits(selected ? .isSelected : [])
-                    }
-                }
-            }
-            scale("Result: how did it go?", low: "Badly", high: "Great", value: $went)
-            section("What kind of practice?") {
-                WrapLayout(spacing: Space.xs) {
-                    ForEach(PracticeIntent.keys, id: \.self) { key in
-                        Button { intent = intent == key ? nil : key } label: { Chip(PracticeIntent.title(key), isSelected: intent == key) }
-                            .buttonStyle(.pressable)
-                    }
-                }
-            }
-            section("Enjoyed it? (optional)") {
-                WrapLayout(spacing: Space.xs) {
-                    ForEach([1, 2, 3], id: \.self) { value in
-                        Button { enjoyment = enjoyment == value ? nil : value } label: {
-                            Chip(value == 1 ? "Not much" : (value == 2 ? "It was OK" : "A lot"), isSelected: enjoyment == value)
-                        }
-                        .buttonStyle(.pressable)
-                    }
-                }
-            }
-            section("Worked on (optional)") {
-                WrapLayout(spacing: Space.xs) {
-                    ForEach(SportPractice.types(for: sportSlug), id: \.self) { type in
-                        Button {
-                            if types.contains(type) { types.remove(type) } else { types.insert(type) }
-                        } label: { Chip(type, isSelected: types.contains(type)) }
-                            .buttonStyle(.pressable)
-                    }
-                }
-            }
+            section("How hard?") { words(PracticeEffort.words, value: $draft.hard) }
+            section("How did it go?") { words(Self.wentWords, value: $draft.went, canClear: true) }
 
-            if level == .exact {
-                section("What feels worked?") {
-                    WrapLayout(spacing: Space.xs) {
-                        ForEach(MuscleRegion.allCases, id: \.self) { region in
-                            Button {
-                                if tiredMuscles.contains(region.rawValue) { tiredMuscles.remove(region.rawValue) } else { tiredMuscles.insert(region.rawValue) }
-                            } label: { Chip(region.displayName, isSelected: tiredMuscles.contains(region.rawValue)) }
-                                .buttonStyle(.pressable)
-                        }
-                    }
+            Button { withAnimation { showMore.toggle() } } label: {
+                HStack {
+                    Text("Add more").font(.headline)
+                    Spacer()
+                    Image(systemName: showMore ? "chevron.up" : "chevron.down").font(.footnote.weight(.semibold))
                 }
-                let components = SportPractice.components(for: sportSlug)
-                section(components.title) {
-                    VStack(alignment: .leading, spacing: Space.m) {
-                        ForEach(components.items, id: \.self) { component in
-                            VStack(alignment: .leading, spacing: Space.xs) {
-                                Text(component).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.ink)
-                                HStack(spacing: Space.xs) {
-                                    ForEach(1...4, id: \.self) { value in
-                                        Button {
-                                            ratings[component] = ratings[component] == value ? nil : value
-                                        } label: {
-                                            Text(SportPractice.ratingWords[value - 1])
-                                                .font(.caption.weight(.semibold))
-                                                .foregroundStyle(ratings[component] == value ? AppTheme.onAccent : AppTheme.ink)
-                                                .frame(maxWidth: .infinity, minHeight: 44)
-                                                .background(ratings[component] == value ? AppTheme.accent : AppTheme.glass, in: Capsule())
-                                                .overlay { Capsule().strokeBorder(ratings[component] == value ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
-                                        }
-                                        .buttonStyle(.pressable)
-                                        .accessibilityAddTraits(ratings[component] == value ? .isSelected : [])
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                section("Note (optional)") {
-                    TextField("Anything to remember?", text: $note, axis: .vertical)
-                        .lineLimit(2...4)
-                        .fieldSurface()
-                }
+                .foregroundStyle(AppTheme.ink)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.pressable)
+            .accessibilityAddTraits(.isButton)
+
+            if showMore { more }
+
             if let existing {
                 Button("Delete this log", role: .destructive) {
                     PracticeLogStore.delete(existing)
@@ -911,6 +821,113 @@ struct PracticeLogSheet: View {
         .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .detailedTracking)
     }
 
+    private static let wentWords = ["Badly", "Not so well", "OK", "Well", "Great"]
+
+    /// Mood, kind, fun, what was practised, and (Pro) each part of the sport and a note.
+    @ViewBuilder
+    private var more: some View {
+        section("Mood afterwards") {
+            HStack(spacing: Space.xs) {
+                ForEach(1...5, id: \.self) { value in
+                    let faces = ["😣", "😕", "😐", "🙂", "😄"]
+                    // Selected: a solid ring, the others faded.
+                    let selected = draft.mood == value
+                    Button { draft.mood = selected ? 0 : value } label: {
+                        Text(faces[value - 1])
+                            .scaledFont(size: 30, relativeTo: .largeTitle)
+                            .opacity(selected ? 1 : 0.45)
+                            .frame(maxWidth: .infinity, minHeight: 56)
+                            .selectableSurface(selected, shape: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.pressable)
+                    .accessibilityLabel(tr("Mood \(value) of 5"))
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+        }
+        section("What kind of practice?") {
+            WrapLayout(spacing: Space.xs) {
+                ForEach(PracticeIntent.keys, id: \.self) { key in
+                    Button { draft.intent = draft.intent == key ? nil : key } label: { Chip(PracticeIntent.title(key), isSelected: draft.intent == key) }
+                        .buttonStyle(.pressable)
+                }
+            }
+        }
+        section("Enjoyed it? (optional)") {
+            WrapLayout(spacing: Space.xs) {
+                ForEach([1, 2, 3], id: \.self) { value in
+                    Button { draft.enjoyment = draft.enjoyment == value ? nil : value } label: {
+                        Chip(value == 1 ? "Not much" : (value == 2 ? "It was OK" : "A lot"), isSelected: draft.enjoyment == value)
+                    }
+                    .buttonStyle(.pressable)
+                }
+            }
+        }
+        section("Worked on (optional)") {
+            WrapLayout(spacing: Space.xs) {
+                ForEach(SportPractice.types(for: sportSlug), id: \.self) { type in
+                    Button {
+                        if draft.types.contains(type) { draft.types.remove(type) } else { draft.types.insert(type) }
+                    } label: { Chip(type, isSelected: draft.types.contains(type)) }
+                        .buttonStyle(.pressable)
+                }
+            }
+        }
+        if ProAccess.isPro {
+            details
+        } else {
+            Button { showingPaywall = true } label: {
+                HStack {
+                    Text(proTagged("Details")).font(.headline)
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                }
+                .foregroundStyle(AppTheme.ink)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.pressable)
+        }
+    }
+
+    /// Detailed log (Pro): how each part of the sport went, and a note. Written back only when touched.
+    @ViewBuilder
+    private var details: some View {
+        let components = SportPractice.components(for: sportSlug)
+        section(components.title) {
+            VStack(alignment: .leading, spacing: Space.m) {
+                ForEach(components.items, id: \.self) { component in
+                    VStack(alignment: .leading, spacing: Space.xs) {
+                        Text(component).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.ink)
+                        HStack(spacing: Space.xs) {
+                            ForEach(1...4, id: \.self) { value in
+                                Button {
+                                    draft.ratings[component] = draft.ratings[component] == value ? nil : value
+                                    draft.detailsEdited = true
+                                } label: {
+                                    Text(SportPractice.ratingWords[value - 1])
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(draft.ratings[component] == value ? AppTheme.onAccent : AppTheme.ink)
+                                        .frame(maxWidth: .infinity, minHeight: 44)
+                                        .background(draft.ratings[component] == value ? AppTheme.accent : AppTheme.glass, in: Capsule())
+                                        .overlay { Capsule().strokeBorder(draft.ratings[component] == value ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
+                                }
+                                .buttonStyle(.pressable)
+                                .accessibilityAddTraits(draft.ratings[component] == value ? .isSelected : [])
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        section("Note (optional)") {
+            TextField("Anything to remember?", text: Binding(get: { draft.note }, set: { draft.note = $0; draft.detailsEdited = true }), axis: .vertical)
+                .lineLimit(2...4)
+                .fieldSurface()
+        }
+    }
+
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: Space.s) {
             Text(title).font(.headline).foregroundStyle(AppTheme.ink)
@@ -918,49 +935,22 @@ struct PracticeLogSheet: View {
         }
     }
 
-    private func scale(_ title: String, low: String, high: String, value: Binding<Int>) -> some View {
-        section(title) {
-            VStack(spacing: Space.xs) {
-                HStack(spacing: Space.xs) {
-                    ForEach(1...5, id: \.self) { option in
-                        Button { value.wrappedValue = option } label: {
-                            // V9: a compact value grid — charcoal for the pick, glass for the rest.
-                            Text("\(option)")
-                                .font(.headline.monospacedDigit())
-                                .foregroundStyle(value.wrappedValue == option ? AppTheme.onAccent : AppTheme.ink)
-                                .frame(maxWidth: .infinity, minHeight: 48)
-                                .background(value.wrappedValue == option ? AppTheme.accent : AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
-                                        .strokeBorder(value.wrappedValue == option ? Color.clear : AppTheme.glassEdge, lineWidth: 1)
-                                }
-                        }
-                        .buttonStyle(.pressable)
-                        .accessibilityLabel(tr("\(title): \(option) of 5"))
-                        .accessibilityAddTraits(value.wrappedValue == option ? .isSelected : [])
-                    }
-                }
-                HStack { Text(low); Spacer(); Text(high) }
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.secondaryText)
+    /// Five words for a 1 to 5 answer. Nothing is chosen beforehand; a tap on the pick again takes it back (`canClear`).
+    private func words(_ options: [String], value: Binding<Int>, canClear: Bool = false) -> some View {
+        WrapLayout(spacing: Space.xs) {
+            ForEach(Array(options.enumerated()), id: \.offset) { index, word in
+                let selected = value.wrappedValue == index + 1
+                Button { value.wrappedValue = selected && canClear ? 0 : index + 1 } label: { Chip(word, isSelected: selected) }
+                    .buttonStyle(.pressable)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
     }
 
     private func save() {
-        let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        let order = SportPractice.types(for: sportSlug)
-        PracticeLogStore.save(PracticeLog(
-            id: existing?.id ?? UUID().uuidString, day: DayKey.of(date), sportSlug: sportSlug,
-            types: order.filter { types.contains($0) } + types.subtracting(order).sorted(),
-            hard: hard, went: went, mood: mood, minutes: minutes,
-            tiredMuscles: level == .exact ? tiredMuscles.sorted() : [],
-            ratings: level == .exact ? ratings : [:],
-            note: level == .exact && !trimmed.isEmpty ? trimmed : nil,
-            intent: intent, enjoyment: enjoyment,
-            // The evening's 0–10 effort stays while the 1–5 effort is unchanged.
-            rpe: existing.flatMap { $0.hard == hard ? $0.rpe : nil }
-        ))
+        guard draft.canSave(over: existing) else { return }
+        PracticeLogStore.save(draft.log(over: existing, id: existing?.id ?? UUID().uuidString, day: DayKey.of(date), sportSlug: sportSlug,
+                                         typeOrder: SportPractice.types(for: sportSlug)))
         dismiss()
     }
 }
