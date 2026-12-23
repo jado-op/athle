@@ -96,7 +96,7 @@ public enum CampusLibrary {
 
     /// The draft label: written carefully from sources, not yet reviewed by
     /// an outside expert.
-    public static let reviewNote = "Written from published research and sports-medicine guidance. Not yet reviewed by an outside expert."
+    public static let reviewNote = "From published research. Not yet checked by an outside expert."
 }
 
 /// V6 lessons' quizzes, merged.

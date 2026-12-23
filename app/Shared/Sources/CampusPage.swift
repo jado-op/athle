@@ -1,319 +1,238 @@
 import SwiftUI
 
-// The Academy's Campus page (owner, 2026-11-19): Campus asks questions that
-// form a picture of the athlete (the interview, one question at a time),
-// shows what it knows, and holds the learning — the short lessons, the long
-// reads (briefings), mental skills and the sport guide.
+// The Campus tab and the pages behind "More" (#40, canon 3.5): Step by step · Long reads · Mind exercises · About you.
+// The first page is `CampusView`: one lesson, four tiles, More. No question about the athlete stands before the first lesson.
 
 struct CampusPage: View {
     let athlete: Athlete
-    /// Bumped when an answer changes: AcademyStore isn't observed, and the first answer adds a section.
+
+    var body: some View { CampusView(athlete: athlete) }
+}
+
+/// The page every part behind "More" sits on: a title, one line, its rows.
+private struct CampusSubpage<Content: View>: View {
+    let title: String
+    var line: String? = nil
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.xl) {
+                ScreenTitle(title, subtitle: line)
+                content()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Layout.page)
+            .padding(.top, Space.xs)
+            .padding(.bottom, Space.xl)
+        }
+        .scrollIndicators(.hidden)
+        .appScreen()
+    }
+}
+
+private struct CampusLine: View {
+    var body: some View { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
+}
+
+// MARK: - More
+
+struct CampusMoreView: View {
+    let athlete: Athlete
+    let onExercises: () -> Void
+    /// Bumped when an answer changes: AcademyStore isn't observed.
     @State private var revision = 0
 
     var body: some View {
-        // One order (redesign 2026-11-28): the header and the next question,
-        // the next lesson, your sport, long reads, the areas, then what you've told it.
-        let _ = revision
-        let state = AcademyStore.load()
-        let ids = AcademyContent.intake(forSport: athlete.activeSport?.sportSlug).map(\.id)
-        let answered = AcademyStore.answeredCount(state.intake.merging(state.intakeDraft?.answers ?? [:]) { _, draft in draft }, of: ids)
-        // An empty part takes no slot (no double gap on the page).
-        return CampusView(
-            athlete: athlete,
-            embedded: true,
-            prelude: AnyView(AcademyPageSwitcher(name: athlete.displayName, title: "Campus")),
-            extra: answered > 0 ? AnyView(CampusAsksSection(athlete: athlete, part: .answers)) : nil,
-            asks: answered < ids.count ? AnyView(CampusAsksSection(athlete: athlete, part: .ask)) : nil,
-            middle: AnyView(CampusReadingSection(athlete: athlete))
-        )
-        .onReceive(NotificationCenter.default.publisher(for: CampusAsksSection.changed)) { _ in revision += 1 }
+        CampusSubpage(title: "More") {
+            let _ = revision
+            let intake = CampusIntake(athlete)
+            RowGroup {
+                let steps = CampusPathways.shown().count
+                if steps > 0 {
+                    NavigationLink(value: CampusView.Destination.steps) {
+                        CampusLinkRow(title: "Step by step", detail: "Lessons that belong together, in order", value: "\(steps)")
+                    }
+                    .buttonStyle(.pressable)
+                    CampusLine()
+                }
+                NavigationLink(value: CampusView.Destination.longReads) {
+                    CampusLinkRow(title: "Long reads", detail: "What to do this week, and the whole story", value: "\(AcademyContent.briefings.count)")
+                }
+                .buttonStyle(.pressable)
+                CampusLine()
+                Button(action: onExercises) {
+                    CampusLinkRow(title: "Mind exercises", detail: "Short things to try in practice")
+                }
+                .buttonStyle(.pressable)
+                CampusLine()
+                NavigationLink(value: CampusView.Destination.aboutYou) {
+                    CampusLinkRow(title: "About you", detail: tr("\(intake.answered) of \(intake.questions.count) answered"))
+                }
+                .buttonStyle(.pressable)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: CampusAboutYouView.changed)) { _ in revision += 1 }
     }
 }
 
-/// "Campus asks": the next unanswered interview question, right on the page.
-/// Answer it, skip it, or answer them all at once. Answers live where the
-/// interview keeps them (AcademyStore) — only the athlete sees them.
-struct CampusAsksSection: View {
-    let athlete: Athlete
-    /// The next question (under the header) or the answers so far (at the bottom).
-    enum Part { case ask, answers }
-    var part: Part = .ask
-
-    @State private var state = AcademyState()
-    @State private var skipped: Set<String> = []
-    @State private var text = ""
-    @State private var showingInterview = false
-    @State private var interviewStart: String?
-    @State private var showingAll = false
-
-    private var sportSlug: String? { athlete.activeSport?.sportSlug }
-    private var family: SportFamily { AcademyContent.family(forSport: sportSlug) }
-    private var questions: [IntakeQuestion] { AcademyContent.intake(forSport: sportSlug) }
-
-    /// Every answer so far: the finished interview's, or the draft's.
-    private var answers: [String: String] {
-        state.intake.merging(state.intakeDraft?.answers ?? [:]) { _, draft in draft }
-    }
-
-    private var next: IntakeQuestion? {
-        questions.first { answers[$0.id] == nil && !skipped.contains($0.id) }
-    }
-
-    private var answeredCount: Int { AcademyStore.answeredCount(answers, of: questions.map(\.id)) }
-
+/// Step by step: a few routes through connected lessons, to browse — never a course (Phase 3.1B G).
+struct CampusStepsView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            switch part {
-            case .ask:
-                if let next {
-                    ZStack(alignment: .topLeading) { askCard(next) }
-                } else if answeredCount < questions.count {
-                    Button("Show the skipped questions") { withAnimation(.easeInOut(duration: 0.2)) { skipped = [] } }
-                        .buttonStyle(.secondary)
-                }
-            case .answers:
-                if answeredCount > 0 { knows }
-            }
-        }
-        .onAppear(perform: load)
-        // The question card and the answers below are two parts: one changing tells the other.
-        .onReceive(NotificationCenter.default.publisher(for: Self.changed)) { _ in load() }
-        .fullScreenCover(isPresented: $showingInterview, onDismiss: changedAnswers) {
-            IntakeInterviewView(sportSummary: AthleteStats.sportName(athlete), sportSlug: sportSlug, startAt: interviewStart)
-        }
-    }
-
-    static let changed = Notification.Name("ATHLE.campusAnswersChanged")
-
-    private func load() {
-        state = AcademyStore.load()
-    }
-
-    private func changedAnswers() {
-        NotificationCenter.default.post(name: Self.changed, object: nil)
-    }
-
-    // MARK: Asking
-
-    private func askCard(_ question: IntakeQuestion) -> some View {
-        AuraCard(.mind, focus: UnitPoint(x: 0.85, y: 0.15), radius: 220) {
-            VStack(alignment: .leading, spacing: Space.m) {
-                HStack {
-                    // The question's own place, so Skip moves on too.
-                    Text(tr("Campus asks · \((questions.firstIndex { $0.id == question.id } ?? 0) + 1) of \(questions.count)"))
-                        .font(.footnote.weight(.medium).monospacedDigit())
-                        .foregroundStyle(AppTheme.secondaryText)
-                    Spacer()
-                    Button("Skip") {
-                        withAnimation(.easeInOut(duration: 0.2)) { _ = skipped.insert(question.id) }
-                        text = ""
+        CampusSubpage(title: "Step by step") {
+            RowGroup {
+                ForEach(Array(CampusPathways.shown().enumerated()), id: \.element.id) { index, pathway in
+                    if index > 0 { CampusLine() }
+                    NavigationLink(value: pathway) {
+                        CampusLinkRow(title: pathway.title, value: tr("\(pathway.lessons.count) lessons"))
                     }
-                    .buttonStyle(.quiet)
+                    .buttonStyle(.pressable)
                 }
-                Text(family.fill(question.prompt))
-                    .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
-                    .tracking(-0.4)
-                    .foregroundStyle(AppTheme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                if question.freeText {
-                    TextField(question.placeholder ?? "Your answer", text: $text, axis: .vertical)
-                        .lineLimit(2...5)
-                        .font(.body)
-                        .foregroundStyle(AppTheme.ink)
-                        .fieldSurface()
-                    Button("Save") { answer(question, String(text.prefix(AcademyStore.freeTextLimit))) }
-                        .buttonStyle(.primary)
-                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                } else {
-                    VStack(spacing: Space.xs) {
-                        ForEach(question.options) { option in
-                            Button { answer(question, option.id) } label: {
-                                Text(family.fill(option.text))
-                                    .font(.body.weight(.medium))
-                                    .foregroundStyle(AppTheme.ink)
-                                    .multilineTextAlignment(.leading)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.horizontal, Layout.tile)
-                                    .padding(.vertical, Space.s)
-                                    .frame(minHeight: 48)
-                                    .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
-                                    .overlay {
-                                        RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous)
-                                            .strokeBorder(AppTheme.glassEdge, lineWidth: 1)
-                                    }
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.pressable)
-                        }
-                    }
-                }
-                Text("Only you see your answers. They shape your twin and what Campus suggests.")
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.quietText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .id(question.id)
-        .transition(.opacity)
-    }
-
-    private func answer(_ question: IntakeQuestion, _ value: String) {
-        let before = AcademyStore.load()
-        var all = before.intake.merging(before.intakeDraft?.answers ?? [:]) { _, draft in draft }
-        all[question.id] = value
-        let ids = questions.map(\.id)
-        if before.intakeDoneAt != nil {
-            AcademyStore.save(AcademyStore.answering([question.id: value], in: before, at: .now))
-        } else if AcademyStore.answeredCount(all, of: ids) >= ids.count {
-            AcademyStore.save(AcademyStore.answering(all, in: before, at: .now))
-            AcademyEvent.log(.twinBorn)
-        } else {
-            let nextID = ids.first { all[$0] == nil }
-            AcademyStore.save(AcademyStore.savingDraft(all, at: nextID, in: before, date: .now))
-        }
-        text = ""
-        withAnimation(.easeInOut(duration: 0.25)) { changedAnswers() }
-    }
-
-    // MARK: What Campus knows
-
-    private var knows: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SectionLabel("What you've told Campus") {
-                Button { withAnimation(.easeInOut(duration: 0.2)) { showingAll.toggle() } } label: {
-                    Text(showingAll ? "Less" : "All")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(AppTheme.ink)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.pressable)
-            }
-            let shown = questions.filter { showingAll || answers[$0.id] != nil }
-            ForEach(showingAll ? shown : Array(shown.prefix(4))) { question in
-                Button {
-                    interviewStart = question.id
-                    showingInterview = true
-                } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                        Text(family.fill(question.label))
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.ink)
-                        Spacer(minLength: Space.s)
-                        Text(summary(question) ?? "Add")
-                            .font(.subheadline)
-                            .foregroundStyle(summary(question) == nil ? AuraTone.mind.mark : AppTheme.secondaryText)
-                            .multilineTextAlignment(.trailing)
-                            .lineLimit(3)
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.vertical, Space.s)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.pressable)
-                .accessibilityHint("Change this answer")
             }
         }
-    }
-
-    private func summary(_ question: IntakeQuestion) -> String? {
-        guard let answer = answers[question.id] else { return nil }
-        if question.freeText { return answer }
-        return question.options.first { $0.id == answer }.map { family.fill($0.summary) }
     }
 }
 
-/// The long reads (briefings, the ones the coach assigned first) and mental
-/// skills, under the short lessons.
-struct CampusReadingSection: View {
+// MARK: - Long reads
+
+/// The long reads: the ones that fit the athlete's own data first, read ones last (F227).
+struct CampusLongReadsView: View {
     let athlete: Athlete
 
     @State private var state = AcademyState()
     @State private var report: TwinReport?
     @State private var reading: AcademyHomeView.ReadingTarget?
-    @State private var showingMentalSkills = false
-    @State private var showingAll = false
 
-    private var sportSlug: String? { athlete.activeSport?.sportSlug }
+    private var familyID: String { AcademyContent.familyID(forSport: athlete.activeSport?.sportSlug) }
 
     var body: some View {
-        // A section: its title, then the long reads as one list card, then mental skills — 12 apart.
-        VStack(alignment: .leading, spacing: Space.s) {
-            SectionLabel("Long reads") {
-                Button { withAnimation(.easeInOut(duration: 0.2)) { showingAll.toggle() } } label: {
-                    Text(showingAll ? "Less" : tr("All \(AcademyContent.briefings.count)"))
-                        .font(.subheadline.weight(.medium).monospacedDigit())
-                        .foregroundStyle(AppTheme.ink)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.pressable)
-            }
+        CampusSubpage(title: "Long reads", line: "Each one starts with what to do this week.") {
             let assigned = Set(report?.assigned.map(\.id) ?? [])
-            let ordered = AcademyContent.briefings.sorted { (assigned.contains($0.id) ? 0 : 1) < (assigned.contains($1.id) ? 0 : 1) }
-            let shown = showingAll ? ordered : Array(ordered.prefix(3))
-            CampusListCard {
-                ForEach(Array(shown.enumerated()), id: \.element.id) { index, briefing in
-                    if index > 0 { CampusRowDivider() }
+            let briefings = LongReads.ordered(AcademyContent.briefings, read: Set(state.read.keys), assigned: assigned)
+            RowGroup {
+                ForEach(Array(briefings.enumerated()), id: \.element.id) { index, briefing in
+                    if index > 0 { CampusLine() }
                     Button {
                         reading = AcademyHomeView.ReadingTarget(briefing: briefing, insight: report?.insights.first { $0.kind == briefing.insight })
                     } label: {
-                        HStack(spacing: Space.m) {
-                            // The topic's colour as a short bar in the list's glyph column (ListRow's 28 pt + 14 gap).
-                            RoundedRectangle(cornerRadius: 2).fill(briefing.topic.color).frame(width: 3, height: 24)
-                                .frame(width: 28)
-                                .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: Space.xxs) {
-                                Text(briefing.title)
-                                    .scaledFont(size: 18, weight: .medium, relativeTo: .body)
-                                    .foregroundStyle(AppTheme.ink)
-                                    .multilineTextAlignment(.leading)
-                                Text(assigned.contains(briefing.id) ? tr("\(briefing.topic.title) · \(briefing.minutes) min · picked for you")
-                                     : tr("\(briefing.topic.title) · \(briefing.minutes) min"))
-                                    .font(.subheadline)
-                                    .foregroundStyle(AppTheme.secondaryText)
-                                    .multilineTextAlignment(.leading)
-                            }
-                            Spacer(minLength: Space.xs)
-                            if state.read[briefing.id] != nil {
-                                Image(systemName: "checkmark").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.green)
-                                    .accessibilityLabel("Read")
-                            } else {
-                                Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
-                                    .accessibilityHidden(true)
-                            }
-                        }
-                        // The same row as ListRow: room above and below, at least 56 tall.
-                        .padding(.vertical, Space.xs)
-                        .frame(minHeight: 56)
-                        .contentShape(Rectangle())
+                        row(briefing, picked: assigned.contains(briefing.id), read: state.read[briefing.id] != nil)
                     }
                     .buttonStyle(.pressable)
                 }
             }
-            CampusListCard {
-                Button { showingMentalSkills = true } label: {
-                    ListRow(systemImage: "brain.head.profile", color: AppTheme.secondaryText, title: "Mental skills",
-                            detail: "Confidence, focus, talking it through")
-                }
-                .buttonStyle(.pressable)
-            }
         }
         .onAppear(perform: load)
+        .closesForRoutes { reading = nil }
         .fullScreenCover(item: $reading, onDismiss: load) { target in
             BriefingReaderView(briefing: target.briefing, insight: target.insight, alreadyRead: state.read[target.briefing.id] != nil,
-                               familyID: AcademyContent.familyID(forSport: sportSlug))
+                               familyID: familyID)
         }
-        .sheet(isPresented: $showingMentalSkills) { MentalSkillsView() }
+    }
+
+    private func row(_ briefing: Briefing, picked: Bool, read: Bool) -> some View {
+        let words = LongReads.words(for: briefing, family: AcademyContent.pack.families[familyID] ?? .general)
+        return HStack(spacing: Space.s) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                Text(verbatim: words.title)
+                    .font(.body)
+                    .foregroundStyle(AppTheme.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(picked && !read ? tr("\(briefing.minutes) min · picked for you") : tr("\(briefing.minutes) min"))
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(AppTheme.secondaryText)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: read ? "checkmark" : "chevron.right")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(read ? AppTheme.green : AppTheme.mutedText)
+                .accessibilityLabel(read ? "Read" : "")
+                .accessibilityHidden(!read)
+        }
+        .padding(.vertical, Space.xs)
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
     }
 
     private func load() {
         state = AcademyStore.load()
         report = TwinAnalysis.report(TwinInputBuilder.input(athlete: athlete, state: state))
+    }
+}
+
+// MARK: - About you
+
+/// The questions still worth asking and what was answered, read once per draw.
+@MainActor
+struct CampusIntake {
+    let questions: [IntakeQuestion]
+    let answers: [String: String]
+
+    init(_ athlete: Athlete) {
+        let state = AcademyStore.load()
+        answers = IntakeRounds.answers(state)
+        questions = IntakeRounds.all(AcademyContent.intake(forSport: athlete.activeSport?.sportSlug), answers: answers,
+                                     nights: TwinKnowledgeStore.nightsKnown(athlete, state: state))
+    }
+
+    var answered: Int { AcademyStore.answeredCount(answers, of: questions.map(\.id)) }
+}
+
+/// The questions about the athlete as rows; a tap asks or changes exactly that one (B142, F219). Nothing here is asked
+/// anywhere else in Campus.
+struct CampusAboutYouView: View {
+    /// The tapped question. One value for the cover: with two, the first tap opened the old one.
+    private struct Asked: Identifiable { let id: String }
+
+    let athlete: Athlete
+    @State private var intake: CampusIntake?
+    @State private var asked: Asked?
+
+    /// Posted when an answer may have changed (More counts the answers).
+    static let changed = Notification.Name("ATHLE.campusAnswersChanged")
+
+    private var sportSlug: String? { athlete.activeSport?.sportSlug }
+
+    var body: some View {
+        CampusSubpage(title: "About you", line: "No right or wrong. Only you see this.") {
+            if let intake { rows(intake) }
+        }
+        .onAppear { intake = CampusIntake(athlete) }
+        .closesForRoutes { asked = nil }
+        .fullScreenCover(item: $asked, onDismiss: {
+            intake = CampusIntake(athlete)
+            NotificationCenter.default.post(name: Self.changed, object: nil)
+        }) { question in
+            IntakeInterviewView(sportSummary: AthleteStats.sportName(athlete), sportSlug: sportSlug, startAt: question.id,
+                                nights: TwinKnowledgeStore.nightsKnown(athlete))
+        }
+    }
+
+    private func rows(_ intake: CampusIntake) -> some View {
+        let family = AcademyContent.family(forSport: sportSlug)
+        return RowGroup {
+            ForEach(Array(intake.questions.enumerated()), id: \.element.id) { index, question in
+                if index > 0 { CampusLine() }
+                VStack(alignment: .leading, spacing: 0) {
+                    PlainRow(title: family.fill(AppLanguage.t(question.label)), value: summary(question, intake, family) ?? AppLanguage.t("Add")) {
+                        asked = Asked(id: question.id)
+                    }
+                    .accessibilityHint("Change this answer")
+                    if question.id == "injuries" {
+                        Text("This is a note for you. If something hurts now, tell us in the check-in.")
+                            .font(.footnote)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.bottom, Space.s)
+                    }
+                }
+            }
+        }
+    }
+
+    private func summary(_ question: IntakeQuestion, _ intake: CampusIntake, _ family: SportFamily) -> String? {
+        guard let answer = intake.answers[question.id] else { return nil }
+        if question.freeText { return answer }
+        return question.options.first { $0.id == answer }.map { family.fill($0.summary) }
     }
 }

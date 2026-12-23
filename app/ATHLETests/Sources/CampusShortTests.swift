@@ -214,3 +214,59 @@ final class CampusShortTests: XCTestCase {
         XCTAssertNil(CampusPlace.lesson(defaults))
     }
 }
+
+/// Long reads start with what to do this week (#40, decision 15).
+final class LongReadsTests: XCTestCase {
+    private func words(_ id: String) throws -> LongReads.Words {
+        LongReads.words(for: try XCTUnwrap(AcademyContent.briefing(id)), family: .general)
+    }
+
+    func testEveryLongReadHasThreeStepsAndAHelpLine() throws {
+        XCTAssertFalse(AcademyContent.briefings.isEmpty)
+        for briefing in AcademyContent.briefings {
+            XCTAssertNotNil(LongReads.byID[briefing.id], briefing.id)
+            let short = LongReads.words(for: briefing, family: .general)
+            XCTAssertEqual(short.steps.count, 3, briefing.id)
+            for text in [short.title, short.line, short.help, short.emptyChart, short.withoutChart ?? ""] + short.steps {
+                XCTAssertFalse(text.contains("{"), text)
+            }
+            XCTAssertLessThanOrEqual(short.title.split(separator: " ").count, 8)
+            // The paragraph after the chart has a version for somebody without one, when it is about the chart.
+            for chapter in briefing.chapters {
+                for (index, block) in chapter.blocks.enumerated() where block.kind == .yourData {
+                    let next = chapter.blocks.indices.contains(index + 1) ? chapter.blocks[index + 1] : nil
+                    if next?.kind == .p { XCTAssertNotNil(short.withoutChart, briefing.id) }
+                }
+            }
+            XCTAssertFalse(briefing.chapters.flatMap(\.blocks).contains { ($0.text ?? "").contains("bars dip") }, "the chart is a line (N063)")
+        }
+        XCTAssertEqual(try words("sleep-before-games").title, "Sleep before a big game")
+    }
+
+    func testTrainingStepsWaitWhileSomethingHurts() throws {
+        XCTAssertTrue(LongReads.steps(try words("strength-into-speed"), held: true).isEmpty)
+        XCTAssertEqual(LongReads.steps(try words("strength-into-speed"), held: false).count, 3)
+        XCTAssertEqual(LongReads.steps(try words("sleep-before-games"), held: true).count, 3)
+        XCTAssertFalse(try words("strength-into-speed").help.isEmpty, "the help line always stays")
+    }
+
+    func testReadOnesMoveToTheEnd() {
+        let all = AcademyContent.briefings
+        guard all.count >= 3 else { return XCTFail("long reads") }
+        let order = LongReads.ordered(all, read: [all[0].id], assigned: [all[2].id]).map(\.id)
+        XCTAssertEqual(order.first, all[2].id)
+        XCTAssertEqual(order.last, all[0].id)
+    }
+
+    func testTheChartSaysItsNumbers() throws {
+        let day = Date(timeIntervalSince1970: 1_790_000_000)
+        let points = [7.5, 8, 6.5, 7.75, 6].enumerated().map { TwinPoint(date: day.addingTimeInterval(Double($0.offset) * 86_400), value: $0.element, marked: [2, 4].contains($0.offset)) }
+        let evidence = TwinEvidence(style: .bars, points: points, unit: "h", caption: "")
+        let reading = try XCTUnwrap(LongReads.reading(evidence))
+        XCTAssertEqual(reading.usual, 7.75)
+        XCTAssertEqual(reading.marked, 6.25)
+        XCTAssertEqual(LongReads.text(3, unit: "/5"), "3 of 5")
+        XCTAssertEqual(LongReads.text(4.2, unit: "%"), "+4 %")
+        XCTAssertNil(LongReads.reading(TwinEvidence(style: .bars, points: points.filter { !$0.marked }, unit: "h", caption: "")))
+    }
+}
