@@ -235,6 +235,33 @@ test('a guest signing in keeps their id when the account is new (a valid, unused
   }
 });
 
+test('a parent\'s yes kept with the account travels back at sign-in, so a new phone doesn\'t ask again', async () => {
+  const prisma = fakePrisma();
+  const linked = [];
+  prisma.consentRequest = {
+    async findFirst({ where }) { return linked.find((r) => r.athleteId === where.athleteId && r.status === where.status) ?? null; },
+    async updateMany() { return { count: 0 }; },
+  };
+  const { url, close } = await serve(buildApp(prisma));
+  const signIn = (body) => fetch(`${url}/auth/apple`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ identityToken: mintAppleToken(), ...body }), signal: AbortSignal.timeout(2000),
+  });
+  try {
+    const fourteen = new Date();
+    fourteen.setUTCFullYear(fourteen.getUTCFullYear() - 14);
+    const first = await (await signIn({ birthDate: fourteen.toISOString().slice(0, 10), region: 'US' })).json();
+    assert.equal('consent' in first, false);
+    assert.equal((await signIn({ region: 'DE' })).status, 451, 'no yes, no sign-in');
+    linked.push({ athleteId: first.athlete.id, status: 'approved' });
+    const res = await signIn({ region: 'DE' });
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).consent, 'approved');
+  } finally {
+    await close();
+  }
+});
+
 // Sign in with Google (owner, 2026-12-15): the same checks with Google's issuer, the iOS client as
 // audience and a required nonce; the account key is `google:<sub>`.
 const GOOGLE_CLIENT = 'test-client.apps.googleusercontent.com';
