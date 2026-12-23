@@ -266,12 +266,14 @@ public enum TellParser {
             // Dizzy without a hit is on the Safety Center's stop list too; with one it is the head's own path.
             let emergency = TellGuard.mentionsEmergency(said) || head == .none && TellGuard.isDizzy(said)
             if emergency { result.emergency = true }
+            // "Brustschmerzen" is one word: the place is in it.
+            if emergency, !TellGuard.isAboutSomeoneElse(allWords, said), TellGuard.matches(said, #"\bbrust(schmerz\w*|enge)\b"#) { result.proposals.append(.pain(areas: ["chest"], level: "lot")) }
             let before = (result.proposals.count, goals.count, result.asks.count, result.notes.count, result.moves.count)
             func changed(_ r: Reading) -> Bool {
                 r.result.proposals.count != before.0 || r.goals.count != before.1 || r.result.asks.count != before.2 || r.result.notes.count != before.3 || r.result.moves.count != before.4
             }
             if head != .none {
-                if TellGuard.matches(said, #"\b(cleared|freigegeben|erlaubnis)\b"#), !TellGuard.matches(said, #"\b(not|never|n't|nicht|yet|noch)\b|n't\b"#) {
+                if TellGuard.isCleared(said) {
                     note(.clearedElsewhere)
                     return
                 }
@@ -433,7 +435,7 @@ public enum TellParser {
 
             let startsOwn = startsOwnWorkout(words, sentence)
             // The athlete's own run or lift is a workout, not what practice was like.
-            if report, !emergency, !startsOwn || practiceNamed || kindNamed != nil, let (qualities, level) = trainingReport(words, sentence) {
+            if report, !emergency, !startsOwn || practiceNamed || kindNamed != nil, practiceChange(words, sentence) != false, let (qualities, level) = trainingReport(words, sentence) {
                 let day = past ?? today
                 let game = kindNamed != nil && !practiceNamed && !containsAny(words, sentence, ["scrimmage", "scrimmaging"])
                 let proposal: Proposal = game ? .gameReport(day: day, qualities: qualities, level: level) : .training(day: day, qualities: qualities, level: level)
@@ -500,7 +502,7 @@ public enum TellParser {
                 if range != nil || found != nil {
                     for span in spans(1) where span.from >= today || span.days > 1 { result.proposals.append(.practice(from: span.from, days: span.days, happening: happening)) }
                     understood = true
-                } else if !report {
+                } else if !report || !happening && past == nil && containsAny(words, sentence, cancelWords) {
                     // "Practice is cancelled": today's, shown with its date.
                     result.proposals.append(.practice(from: today, days: 1, happening: happening))
                 }
@@ -614,7 +616,7 @@ public enum TellParser {
             let ill = TellGuard.replacing(bumped, #"\bsick (game|play|goal|shot|workout|practice|win|moves?|save|dunk|catch|pass|session|race|jump)\b"#, with: " ")
             let sick = containsAny(tokens(ill), ill, sickWords)
             let stillUnwell = ["not feeling better", "not better", "not feeling any better", "don't feel better", "don't feel any better", "nicht besser", "noch krank", "still sick", "still ill", "still feel sick", "immer noch krank", "not over my cold"].contains(where: sentence.contains)
-            let well = !stillUnwell && (containsAny(words, sentence, wellAgainWords) || (denied && sick))
+            let well = !stillUnwell && (containsAny(words, sentence, wellAgainWords) || (denied && sick) || (sick && TellGuard.isFineNow(sentence)))
             func add(_ status: String, _ fallback: Int) { for span in spans(fallback) { result.proposals.append(.dayStatus(status, from: max(span.from, status == "sick" ? min(today, span.from) : span.from), days: span.days)) } }
             statusRead = true
             if well {
@@ -667,6 +669,12 @@ public enum TellParser {
             if result.proposals.contains(where: { if case .fatigue = $0 { true } else { false } }) { result.asks.removeAll { if case .tiredPlace = $0 { true } else { false } } }
             if result.emergency {
                 result.safety = TellSafety.emergency
+                // Chest pain is saved at the strictest level, as on the pain page.
+                result.proposals = result.proposals.flatMap { proposal -> [Proposal] in
+                    guard case .pain(let areas, let level) = proposal, areas.contains("chest"), level != "lot" else { return [proposal] }
+                    let rest = areas.filter { $0 != "chest" }
+                    return [.pain(areas: ["chest"], level: "lot")] + (rest.isEmpty ? [] : [.pain(areas: rest, level: level)])
+                }
                 // After fainting or chest pain nothing here adds training to today; the day is offered off.
                 result.proposals.removeAll { proposal in
                     switch proposal {
@@ -694,7 +702,8 @@ public enum TellParser {
     static func feelsFine(_ words: [String], _ sentence: String) -> Bool {
         if words.count <= 7, TellGuard.matches(sentence, #"(\b(not|no|nicht|kein\w*)\b|n't\b)( \w+){0,2} (tired|sore|soreness|exhausted|stiff|müde|kaputt|muskelkater|platt)\b"#) { return true }
         let fine = containsAny(words, sentence, ["fine", "fresh", "good", "great", "ok", "okay", "gut", "fit", "frisch", "super", "no pain", "keine schmerzen", "schmerzfrei"])
-        guard fine, words.count <= 8 else { return false }
+        // "My knee is not good" isn't fine.
+        guard fine, words.count <= 8, !TellGuard.matches(sentence, #"(\b(not|never|nicht)\b|n't\b)( \w+){0,2} (fine|fresh|good|great|ok|okay|gut|fit|frisch|super)\b"#) else { return false }
         return regionWords.contains { containsAny(words, sentence, $0.0) } || areaWords.contains { containsAny(words, sentence, $0.0) }
             || TellGuard.matches(sentence, #"\b(i'm|i am|i feel|feeling|all|alles|mir geht|bin|no pain|keine schmerzen|schmerzfrei)\b"#)
     }
@@ -1416,7 +1425,7 @@ public enum TellParser {
     static let painWordsBuiltIn = ["hurt", "hurts", "hurting", "pain", "painful", "injured", "injury", "sprained", "sprain", "twisted", "pulled",
         "strained", "strain", "tear", "aches", "aching", "ache", "achy", "throbbing", "tweaked", "tweak", "rolled", "rolled my", "jammed", "bruised",
         "bruise", "torn", "tore", "dislocated", "shin splints", "tendinitis", "tendonitis", "cramp", "cramps", "cramping", "stinging",
-        "broke", "broken", "fracture", "fractured", "numb", "numbness", "tingling", "gave out", "giving out", "locked up", "unstable", "taub", "kribbelt", "gebrochen", "instabil", "knackt", "sharp pain", "dull pain", "swollen", "swelling", "popped", "clicking",
+        "broke", "broken", "fracture", "fractured", "numb", "numbness", "tingling", "gave out", "giving out", "locked up", "unstable", "taub", "kribbelt", "gebrochen", "instabil", "knackt", "sharp pain", "dull pain", "swollen", "swelling", "popped", "a pop in", "clicking",
         "killing me", "killin me", "kills", "hurts like hell",
         "tut weh", "tut mir weh", "tun weh", "weh", "schmerz", "schmerzen", "schmerzt", "schmerzhaft", "verletzt", "verletzung", "zwickt",
         "verstaucht", "gezerrt", "zerrung", "umgeknickt", "prellung", "geprellt", "bänderriss", "verdreht", "entzündet", "entzündung",

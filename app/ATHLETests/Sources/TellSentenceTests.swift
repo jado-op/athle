@@ -3,7 +3,7 @@ import XCTest
 @testable import Engine
 #endif
 
-/// Tell ATHLE read as athletes write: 458 sentences in English and German (and a few more languages) with what each one
+/// Tell ATHLE read as athletes write: 477 sentences in English and German (and a few more languages) with what each one
 /// has to become. Read on Wednesday 16 December 2026, 14:00. A line that changes here changes what the app does with
 /// somebody's words: check it against the sentence, never only against the code.
 final class TellSentenceTests: XCTestCase {
@@ -20,6 +20,31 @@ final class TellSentenceTests: XCTestCase {
             let read = TellParser.parse(text, now: now, calendar: calendar, locale: Locale(identifier: "en_US"))
             XCTAssertEqual(Self.compact(read, calendar), wanted, text, file: file, line: line)
         }
+    }
+
+    /// Found in review: nothing said about the head, the chest or a cancelled practice gets lost.
+    func test00() {
+        check([
+            ("The doctor cleared me but I hit my head again today", "HEAD | head line"),
+            ("I was cleared last week and got another concussion yesterday", "HEAD | head line"),
+            ("Cleared from my concussion but still dizzy", "HEAD | head line"),
+            ("I'm cleared to play again after my concussion", "note clearedElsewhere"),
+            ("Got hit in the face at practice", "ask head hit | head line"),
+            ("Ball ins Gesicht bekommen", "ask head hit | head line"),
+            ("Got a kick in the face and feel dizzy", "HEAD | head line"),
+            ("My head is spinning", "day off 12-16 | EMERGENCY"),
+            ("Hab Brustschmerzen", "day off 12-16 | pain chest lot | EMERGENCY"),
+            ("Keine Brustschmerzen, nur müde", "not used"),
+            ("Practice got cancelled", "practice off 12-16"),
+            ("Practice was cancelled", "practice off 12-16"),
+            ("Practice got cancelled because coach is sick", "practice off 12-16 | not used"),
+            ("Practice yesterday was cancelled", "not used"),
+            ("I was sick yesterday but I'm fine now", "well again"),
+            ("Ich war gestern krank, heute geht's wieder gut", "well again"),
+            ("My knee is not good", "not used"),
+            ("felt a pop in my knee", "pain knee some"),
+            ("My knee is fine", ""),
+        ])
     }
 
     /// Sick, not sick, was sick.
@@ -131,7 +156,7 @@ final class TellSentenceTests: XCTestCase {
             ("I collapsed at practice today", "day off 12-16 | EMERGENCY"),
             ("I had a seizure", "day off 12-16 | EMERGENCY"),
             ("My chest really hurts when I run", "day off 12-16 | pain chest lot | EMERGENCY"),
-            ("My chest hurt during sprints", "day off 12-16 | pain chest some | EMERGENCY"),
+            ("My chest hurt during sprints", "day off 12-16 | pain chest lot | EMERGENCY"),
             ("I couldn't breathe at practice", "day off 12-16 | EMERGENCY"),
             ("Can't catch my breath even sitting down", "day off 12-16 | EMERGENCY"),
             ("My heart keeps skipping beats", "day off 12-16 | EMERGENCY"),
@@ -141,8 +166,8 @@ final class TellSentenceTests: XCTestCase {
             ("Ich krieg keine Luft", "day off 12-16 | EMERGENCY"),
             ("Ich bin in Ohnmacht gefallen", "day off 12-16 | EMERGENCY"),
             ("Mir ist schwarz vor Augen geworden", "day off 12-16 | EMERGENCY"),
-            ("Meine Brust schmerzt beim Laufen", "day off 12-16 | pain chest some | EMERGENCY"),
-            ("Meine Brust tut beim Laufen weh", "day off 12-16 | pain chest some | EMERGENCY"),
+            ("Meine Brust schmerzt beim Laufen", "day off 12-16 | pain chest lot | EMERGENCY"),
+            ("Meine Brust tut beim Laufen weh", "day off 12-16 | pain chest lot | EMERGENCY"),
             ("Druck auf der Brust beim Laufen", "day off 12-16 | EMERGENCY"),
             ("I fainted at practice today", "day off 12-16 | EMERGENCY"),
             ("No chest pain today", "note painOver"),
@@ -445,7 +470,7 @@ final class TellSentenceTests: XCTestCase {
             ("Is it bad to train sick?", "question"),
             ("Why am I so tired?", "question"),
             ("Should I train with a headache?", "ask head hit | head line | question"),
-            ("What should I do if my chest hurts?", "pain chest some | EMERGENCY | question"),
+            ("What should I do if my chest hurts?", "pain chest lot | EMERGENCY | question"),
             ("Does ice help knee pain?", "question"),
             ("Hello", ""),
             ("asdf qwer", "not used"),
@@ -529,7 +554,7 @@ final class TellSentenceTests: XCTestCase {
             ("I'm sick until Friday", "sick 12-16 x3"),
             ("Travel Friday until Monday", "travel 12-18 x4"),
             ("Ich habe keine Zeit am Donnerstag", "day off 12-17"),
-            ("Brust tut weh", "day off 12-16 | pain chest some | EMERGENCY"),
+            ("Brust tut weh", "day off 12-16 | pain chest lot | EMERGENCY"),
             ("Ich bekomme schlecht Luft", "day off 12-16 | EMERGENCY"),
             ("Ich bin im Training umgekippt", "day off 12-16 | EMERGENCY"),
             ("Ich will sterben", "TALK"),

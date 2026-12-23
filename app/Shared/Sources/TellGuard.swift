@@ -86,9 +86,20 @@ public enum TellGuard {
         if matches(sentence, #"\b(blacked out|passed out|unconscious|lost consciousness|bewusstlos|ohnmächtig|schwarz vor augen)\b"#), matches(sentence, #"\b(tackle|tackled|hit|fall|fell|collision|crash|crashed|header|sturz|gestürzt|gefallen|zusammenstoß|kopfball)\b"#) { return .pause }
         let ache = !words.isDisjoint(with: ["headache", "headaches", "kopfschmerzen", "kopfweh"])
         let after = #"\b(game|match|practice|training|tackle|tackled|hit|fall|fell|crash|crashed|collision|spiel|sturz|gestürzt|gefallen|zusammenstoß|dizzy|schwindelig|schwindlig|blurry)\b"#
+        // "Hit in the face", "elbow to the jaw": could be the head too, so it is asked.
+        if matches(sentence, #"\b(hit|hits|elbow|elbowed|kick|kicked|knee|kneed|smacked|punch|punched|struck|clocked|whacked|ball|puck|stick)\b[^,;]{0,24}\b(in|to|on|against) (the |my )?(face|jaw|chin|temple|nose|eye)\b|\b(ins gesicht|am kinn|an die schläfe|auf die nase) (bekommen|gekriegt|getroffen|geschlagen)\b"#) {
+            return matches(sentence, #"\b(dizzy|headache|nauseous|blurry|foggy|schwindelig|schwindlig|kopfschmerzen|kopfweh|übel)\b"#) ? .pause : .unclear
+        }
         if ache { return matches(sentence, #"\b(no|not|don't|without|keine|ohne)\b"#) ? .none : matches(sentence, after) ? .pause : .unclear }
         if !words.isDisjoint(with: ["dizzy", "schwindelig", "schwindlig"]), matches(sentence, #"\b(hit|fall|fell|tackle|tackled|crash|crashed|collision|sturz|gestürzt|gefallen|zusammenstoß)\b"#) { return .pause }
         return .none
+    }
+
+    /// "The doctor cleared me": only when nothing new is said with it ("…but I hit my head again").
+    static func isCleared(_ sentence: String) -> Bool {
+        matches(sentence, #"\b(cleared|freigegeben|erlaubnis)\b"#) && !matches(sentence, #"\b(not|never|n't|nicht|yet|noch)\b|n't\b"#)
+            && !matches(sentence, #"\banother (concussion|hit|knock|blow)\b|\b(hit|banged|bumped|knocked|smacked|concussed|concussion|gestoßen|angeschlagen|gehirnerschütterung)\b[^.]*\b(again|nochmal|wieder|erneut)\b"#)
+            && !matches(sentence, #"\b(but|aber)\b[^.]*\b(hit|banged|bumped|knocked|headaches?|dizzy|nauseous|blurry|foggy|kopfschmerzen|kopfweh|schwindelig|schwindlig|übel|gestoßen|angeschlagen)\b"#)
     }
     static func mentionsHeadInjury(_ sentence: String) -> Bool { headReading(sentence) != .none }
 
@@ -120,7 +131,7 @@ public enum TellGuard {
     }
 
     static func isDizzy(_ sentence: String) -> Bool {
-        matches(sentence, #"\b(dizzy|dizziness|light-?headed|woozy|schwindelig|schwindlig|schwindel)\b"#) && !matches(sentence, #"\b(not|no|never|nicht|kein\w*|n't)\b( \w+)? (dizzy|dizziness|schwindel\w*|schwindlig)\b"#)
+        matches(sentence, #"\b(dizzy|dizziness|light-?headed|woozy|schwindelig|schwindlig|schwindel)\b|\b(head|room|everything) (is |'s |was |keeps )?spinning\b|\bdreht sich alles\b|\balles dreht sich\b"#) && !matches(sentence, #"\b(not|no|never|nicht|kein\w*|n't)\b( \w+)? (dizzy|dizziness|schwindel\w*|schwindlig)\b"#)
     }
 
     /// Words about hurting oneself or not wanting to live: the app shows who to talk to and changes nothing from that sentence.
@@ -300,6 +311,12 @@ public enum TellGuard {
         matches(sentence, #"\b(was|were|had been|had|war|hatte|got)\b[^,;]{0,24}\b(sick|ill|flu|fever|cold|bug|krank|erkältet|fieber|grippe)\b|\b(krank|erkältet) war\b"#)
             && !matches(sentence, #"\b(still|now|today|again|since|this morning|tonight|noch|immer noch|jetzt|heute|seit|wieder|just)\b"#)
             && !matches(sentence, #"\b(i'm|i am|i feel|bin|have|got) (\w+ )?(sick|ill|krank|a fever|a cold|the flu|fieber)\b"#)
+    }
+
+    /// "I was sick yesterday but I'm fine now": over, and well again.
+    static func isFineNow(_ sentence: String) -> Bool {
+        matches(sentence, #"\b(was|were|had|war|hatte)\b[^;]*\b(fine|better|good|ok|okay|healthy|gut|fit|gesund|besser)\b"#)
+            && matches(sentence, #"\b(now|today|again|jetzt|heute|wieder)\b"#) && !matches(sentence, #"\b(not|never|no|nicht|kein\w*|still|noch)\b|n't\b"#)
     }
 
     /// Won or lost, said with a "not", an "almost" or a "could have": no result.
