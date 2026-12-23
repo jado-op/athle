@@ -256,6 +256,13 @@ public struct HealthSeries: Sendable, Equatable {
     }
 
     public var points: [TwinPoint] { days.map { TwinPoint(date: $0.date, value: $0.value) } }
+
+    /// The day nearest a chart selection (B010). A daily total is drawn across its whole day
+    /// (centre = start + 12 h), an average sits on its own date; compare with where it is drawn.
+    public func day(near selection: Date) -> HealthDay? {
+        let offset: TimeInterval = metric.aggregation == .sum ? 43_200 : 0
+        return days.min { abs($0.date.addingTimeInterval(offset).timeIntervalSince(selection)) < abs($1.date.addingTimeInterval(offset).timeIntervalSince(selection)) }
+    }
 }
 
 /// One night of sleep, dated by the morning it ended.
@@ -453,11 +460,12 @@ public struct HealthSummary: Sendable, Equatable {
         if series.metric.aggregation == .sum {
             current = todayDay?.value ?? series.days.last?.value
             currentDate = todayDay != nil ? series.latestDate : series.days.last?.date
-        } else if series.metric == .heartRate, let todayDay {
-            // Heart rate swings all day (a sample mid-practice reads 140): the
-            // day's average is what compares with a usual made of averages.
-            current = todayDay.value
-            currentDate = series.latestDate
+        } else if [.heartRate, .heartRateVariability, .respiratoryRate, .bloodOxygen].contains(series.metric), let day = todayDay ?? series.days.last {
+            // Heart rate swings all day (a sample mid-practice reads 140), HRV and breathing too:
+            // the day's average is what compares with a usual made of averages (B113). With no
+            // reading today, the newest day's own average and date.
+            current = day.value
+            currentDate = todayDay != nil ? series.latestDate : day.date
         } else {
             current = series.latest ?? series.days.last?.value
             currentDate = series.latestDate
@@ -589,6 +597,14 @@ public enum SleepSchedule {
     public static func clock(_ minutes: Double) -> String {
         var total = Int(minutes.rounded())
         total = ((total % 1440) + 1440) % 1440
+        #if canImport(Darwin)
+        // B130: the phone's own clock (12 h in the US), as the Twin's readings show it.
+        var calendar = Calendar.current
+        calendar.timeZone = .current
+        if let date = calendar.date(bySettingHour: total / 60, minute: total % 60, second: 0, of: Date(timeIntervalSinceReferenceDate: 0)) {
+            return date.formatted(date: .omitted, time: .shortened)
+        }
+        #endif
         return String(format: "%02d:%02d", total / 60, total % 60)
     }
 

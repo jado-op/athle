@@ -96,7 +96,7 @@ struct HealthMetricCard: View {
 
     private var selectedDay: HealthDay? {
         guard let selected else { return nil }
-        return series.days.min { abs($0.date.timeIntervalSince(selected)) < abs($1.date.timeIntervalSince(selected)) }
+        return series.day(near: selected)
     }
 
     var body: some View {
@@ -200,7 +200,7 @@ struct HealthChart: View {
     /// The day the finger is on, for one selection tick per day passed.
     private var selectedDate: Date? {
         guard let selected else { return nil }
-        return days.min { abs($0.date.timeIntervalSince(selected)) < abs($1.date.timeIntervalSince(selected)) }?.date
+        return series.day(near: selected)?.date
     }
 
     var body: some View {
@@ -229,7 +229,7 @@ struct HealthChart: View {
                         .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
                 }
             }
-            if let selected, let day = days.min(by: { abs($0.date.timeIntervalSince(selected)) < abs($1.date.timeIntervalSince(selected)) }) {
+            if let selected, let day = series.day(near: selected) {
                 if metric.aggregation == .sum {
                     RuleMark(x: .value("Day", day.date, unit: .day))
                         .foregroundStyle(AppTheme.ink.opacity(0.35))
@@ -712,7 +712,7 @@ struct HealthMetricDetail: View {
     /// The day under the finger while the chart is dragged (as on the card): its value and date replace today's.
     private var selectedDay: HealthDay? {
         guard let selected else { return nil }
-        return series.days.min { abs($0.date.timeIntervalSince(selected)) < abs($1.date.timeIntervalSince(selected)) }
+        return series.day(near: selected)
     }
     private var lowest: Double? { series.days.suffix(28).map { $0.low ?? $0.value }.min() }
     private var highest: Double? { series.days.suffix(28).map { $0.high ?? $0.value }.max() }
