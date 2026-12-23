@@ -43,11 +43,28 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
     /// check-in saved, game added).
     @MainActor
     public func sendToday(athlete: Athlete, week: GeneratedWeek?) {
+        lastSent = (athlete, week)
         let session = WCSession.default
         guard WCSession.isSupported(), session.activationState == .activated,
               session.isPaired, session.isWatchAppInstalled else { return }
         guard let data = try? JSONEncoder().encode(WatchTodayPayload.make(athlete: athlete, week: week)) else { return }
         try? session.updateApplicationContext(["today": data])
+    }
+
+    /// B227: the last plan sent, kept so a push-up tap on the phone can send the payload again.
+    @MainActor private var lastSent: (athlete: Athlete, week: GeneratedWeek?)?
+    @MainActor private var resend: Task<Void, Never>?
+
+    /// B227: call after a push-up tap on the phone (or one counted from the Watch): the Watch and its complication get
+    /// the new total within a moment (debounced, so a row of taps sends once).
+    @MainActor
+    public func pushUpsChanged() {
+        resend?.cancel()
+        resend = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            guard !Task.isCancelled, let last = lastSent else { return }
+            sendToday(athlete: last.athlete, week: last.week)
+        }
     }
 
     public func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
@@ -61,7 +78,7 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
         let checkIn = WatchCheckInInbox.Entry(day: day, userInfo: userInfo)
         let painAt = userInfo["painAt"] as? Double
         Task { @MainActor in
-            if let pushUps { PushUpStore.applyWatch(total: pushUps, on: day) }
+            if let pushUps { PushUpStore.applyWatch(total: pushUps, on: day); self.pushUpsChanged() }
             if let checkIn { WatchCheckInInbox.add(checkIn) }
             Self.apply(day: day, hardness: hardness, body: body, pain: pain, areas: areas, level: level, painAt: painAt)
         }

@@ -51,7 +51,8 @@ enum WatchPushUps {
 
     static func set(_ total: Int, on day: String) {
         var all = UserDefaults.standard.dictionary(forKey: key) as? [String: Int] ?? [:]
-        all[day] = max(0, total)
+        // B227: the Watch's running total may go below zero: a -10 taken back from the phone's count.
+        all[day] = total
         if all.count > 20 { all = Dictionary(uniqueKeysWithValues: all.sorted { $0.key > $1.key }.prefix(14).map { ($0.key, $0.value) }) }
         UserDefaults.standard.set(all, forKey: key)
     }
@@ -212,7 +213,9 @@ struct WatchRootView: View {
 
             WatchPushUpPage(count: pushUps) { change in
                 let day = PushUpStore.today()
-                let taps = max(0, WatchPushUps.taps(on: day) + change)
+                // B227: -10 works on the phone's count too (the total is a signed running difference); never below 0 shown.
+                guard WatchPushUps.shown(payload) + change >= 0 else { return }
+                let taps = WatchPushUps.taps(on: day) + change
                 WatchPushUps.set(taps, on: day)
                 pushUps = WatchPushUps.shown(payload)
                 PhoneWatchBridge.shared.sendToPhone(day: day, pushUpsTotal: taps)
