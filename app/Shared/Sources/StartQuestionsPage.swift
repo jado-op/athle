@@ -70,7 +70,7 @@ struct StartQuestionsPage: View {
         .appScreen()
         .onAppear {
             guard answers == nil else { return }
-            answers = StartQuestions(openPlaces: PainFollowUp.pending()?.areas ?? [], sick: IllnessStore.answer())
+            answers = StartQuestions(openPlaces: DayFactsBuilder.pain().places, sick: IllnessStore.answer())
         }
         .painPage(isPresented: $showingPain) {
             binding.wrappedValue.hurts = true

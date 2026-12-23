@@ -127,7 +127,7 @@ enum DayFactsBuilder {
     }
 
     static func workout(_ mode: WorkoutMode, _ session: GeneratedSession, catalogue: Catalogue, history: GymHistory? = nil) -> DayFacts.Workout {
-        let focus = session.decision?.gymFocus.flatMap { $0 == .auto ? nil : $0.title }
+        let focus = session.decision?.gymFocus?.shownTitle
         var workout = DayFacts.Workout(
             title: focus ?? session.title, minutes: session.estimatedMinutes, reasons: session.decision?.reasons ?? [],
             noEquipment: !session.items.isEmpty && session.items.allSatisfy { planned in
@@ -170,7 +170,7 @@ enum DayFactsBuilder {
         }
         let check = TodayEngine.startCheck(kept.items, decision: kept.decision, coach: SessionKinds.kind(of: session.clientId) == .coach,
                                            done: done, athlete: athlete, catalogue: catalogue)
-        let focus = kept.decision?.gymFocus.flatMap { $0 == .auto ? nil : $0.title }
+        let focus = kept.decision?.gymFocus?.shownTitle
         return DayFacts.OpenWorkoutFacts(title: focus ?? (kept.title.isEmpty ? "Workout" : kept.title), done: done.count - kept.skipped.count,
                                          total: kept.items.count - kept.skipped.count, partLoadsPain: !check.leftOut.isEmpty, nothingLeft: check.isBlocked)
     }
@@ -201,6 +201,11 @@ enum DayFactsBuilder {
     private static func minutes(of date: Date, _ calendar: Calendar) -> Int {
         calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date)
     }
+}
+
+extension GymFocus {
+    /// The workout's name on a card ("Upper body"); nil while nobody picked a focus.
+    var shownTitle: String? { self == .auto ? nil : title }
 }
 
 /// Where "Can't train today" sent the workout, so the card can still say it after the sheet closed. This day, this phone.

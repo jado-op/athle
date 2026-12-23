@@ -185,7 +185,7 @@ struct ChangeTodaySheet: View {
         // The athlete sees where it went right here, so Home doesn't tell it again.
         let after = PlanStore.shared.rebuild(for: athlete, announce: false)?.sessions ?? []
         let moved = ChangeToday.moved(before: before, after: after.map { session in
-            (date: session.date, title: session.decision?.gymFocus.flatMap { $0 == .auto ? nil : $0.title } ?? session.title)
+            (date: session.date, title: session.decision?.gymFocus?.shownTitle ?? session.title)
         }, today: .now)
         MovedWorkoutStore.save(moved)
         done = moved.map { tr("OK. Moved to \(NowCard.weekday($0.date)): \($0.title).") } ?? tr("OK. Your week goes on tomorrow.")

@@ -149,8 +149,6 @@ public struct MainTabView: View {
             MeView(athlete: athlete, onPlanInputsChanged: regenerate, onClose: { showingMe = false })
                 .environment(\.workoutContext, workoutContext)
         }
-        .sheet(item: $door) { DayDoorPage(door: $0, athlete: athlete) }
-        .closesForRoutes(closeSheets)
         // Switching or adding a sport rebuilds the week for it.
         .onChange(of: athlete.activeSport?.id) { regenerate() }
         .onChange(of: athlete.sports.count) { regenerate() }
@@ -166,8 +164,6 @@ public struct MainTabView: View {
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name("WatchCheckInInbox.arrived"))) { _ in fileWatchCheckIn() }
         // A "why" from the twin, tapped anywhere: its home is the Twin page.
         .onReceive(NotificationCenter.default.publisher(for: AcademyNavigation.openTwinRequested)) { _ in selectedTab = .academy }
-        // Midnight, or a new time zone, with the app open: today's plan at once (B028, B036, B164).
-        .modifier(DayChanged(run: regenerateIfNewDay))
         // A lesson picked in a briefing: Campus is its own tab now.
         .onReceive(AcademyNavigation.shared.$showingLessons) { asked in
             guard asked else { return }
@@ -177,8 +173,16 @@ public struct MainTabView: View {
         .proPaywall(isPresented: $demoPaywall, athlete: athlete, feature: .skillBlocks)
     }
 
-    private var links: some View {
+    private var doors: some View {
         chrome
+        .sheet(item: $door) { DayDoorPage(door: $0, athlete: athlete) }
+        .closesForRoutes(closeSheets)
+        // Midnight, or a new time zone, with the app open: today's plan at once (B028, B036, B164).
+        .modifier(DayChanged(run: regenerateIfNewDay))
+    }
+
+    private var links: some View {
+        doors
         .sheet(item: $linkSheet, onDismiss: {
             if let workout = startFromLink {
                 startFromLink = nil
