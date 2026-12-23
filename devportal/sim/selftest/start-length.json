@@ -1,0 +1,40 @@
+{
+  "title": "Checker self-test: A first workout longer than half an hour",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ],
+    "newcomer": true
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [],
+  "inject": [
+    {
+      "day": 0,
+      "kind": "session"
+    },
+    {
+      "day": 0,
+      "kind": "minutes"
+    }
+  ],
+  "expect": [
+    "SIM-START-LENGTH"
+  ],
+  "seed": "1"
+}

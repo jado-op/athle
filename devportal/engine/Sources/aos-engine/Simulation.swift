@@ -31,7 +31,7 @@ struct SimAthlete: Codable {
     var position: String?
     var format: String?
     var age: Int
-    var experience: String           // beginner | intermediate | experienced
+    var experience: String           // beginner | intermediate | experienced | unsure (asked, "Not sure")
     var equipment: String            // fullGym | home | bodyweight
     /// Room the athlete confirmed (owner Q21): run | jump | throw. nil: a full gym's athlete confirmed all three,
     /// a home or bodyweight athlete none (unknown is never read as available).
@@ -42,6 +42,12 @@ struct SimAthlete: Codable {
     var availableMinutes: Int?       // minutes per session the athlete has (nil: not set)
     var gymLength: Int?              // the athlete's usual gym length 30 | 60 | 90 (nil: the advisor's)
     var usualSleep: Double?          // hours, default 8
+    /// Somebody who starts with ATHLE on `joinDay` (default 0): the first-days rules apply (`StarterRules`). nil: an athlete ATHLE
+    /// has known for a while, for whom none of them does.
+    var newcomer: Bool?
+    var joinDay: Int?
+    /// The day the athlete says when their season is; nil: known from the start.
+    var seasonKnownDay: Int?
     var notes: String?
 }
 
@@ -332,9 +338,11 @@ final class Simulator {
         self.req = req
         athlete = req.athlete
         sport = catalogue.sportsBySlug[req.athlete.sport] ?? allSportsBySlug[req.athlete.sport]
-        experience = TrainingExperience(rawValue: req.athlete.experience) ?? .intermediate
         events = req.events ?? []
         birthDate = simCalendar.date(byAdding: .day, value: -(req.athlete.age * 365 + 120), to: simStart)!
+        // The one level function the app uses (`TodayEngine.experience(of:)`).
+        experience = TrainingExperience.level(answer: TrainingExperience(rawValue: req.athlete.experience), unsure: req.athlete.experience == "unsure",
+                                              birthDate: birthDate, today: simStart, hasTrained: req.athlete.newcomer != true, calendar: simCalendar)
         seasonStart = dayDate(req.schedule.seasonStartDay)
         seasonEnd = dayDate(req.schedule.seasonEndDay)
         goals = (req.athlete.goals ?? []).compactMap(Capacity.fromGoal)
@@ -438,6 +446,27 @@ final class Simulator {
     private var spaceTags: Set<String> {
         let named = athlete.spaces ?? (athlete.equipment == "fullGym" ? ["run", "jump", "throw"] : [])
         return Set(named.compactMap { name in TrainingSpace.allCases.first { $0.tag == "space-\(name)" }?.tag })
+    }
+
+    // MARK: The first days (mirrors `TodayEngine.trainingDay`, `.finishedWorkouts`, `.rightHere`, `.workoutDone`)
+
+    private var isNewcomer: Bool { athlete.newcomer == true }
+    private var joinDay: Int { athlete.joinDay ?? 0 }
+    private func seasonUnknown(_ d: Int) -> Bool { athlete.seasonKnownDay.map { d < $0 } ?? false }
+
+    /// ATHLE workouts finished before day `d`: a set logged, not stretching, not from a watch, not told.
+    private func finishedWorkouts(before d: Int) -> Int {
+        out.filter { $0.day < d && $0.performed && ![SessionType.mobility.rawValue, SessionType.recovery.rawValue].contains($0.sessionType ?? "") }.count
+    }
+
+    /// Cardio from the watch before ATHLE's workout (`morningRun` events). Whether it ends the day is the app's own rule
+    /// (`DayDone`); `AOS_SIM_RUN_ENDS_DAY=1` runs the rule from before owner decision 11, for the comparison.
+    private func dayDone(_ d: Int, strengthPlanned: Bool) -> Bool {
+        let runs = active("morningRun", on: d)
+        guard !runs.isEmpty else { return false }
+        if ProcessInfo.processInfo.environment["AOS_SIM_RUN_ENDS_DAY"] == "1" { return true }
+        return DayDone.isDone(runs.map { DayDone.Finished(kind: .cardio, minutes: $0.minutes ?? 40, effort: $0.effort) },
+                              lightWasThePlan: false, strengthPlanned: strengthPlanned)
     }
 
     private func nightHours(_ d: Int) -> Double {
@@ -659,6 +688,16 @@ final class Simulator {
         day.painReturn = PainReturn.days(reports: painReports, resolvedDays: resolvedDays(upTo: d), today: date, calendar: simCalendar,
                                          resolvedAreas: resolvedAreas(upTo: d))
         day.gymComeback = TrainingDay.isComeback(strengthDays: strengthDays(before: d + 1), before: date, calendar: simCalendar)
+        if isNewcomer {
+            day.hasTrainedBefore = !strengthDays(before: d + 1).isEmpty
+            day.finishedWorkouts = finishedWorkouts(before: d)
+            day.joinedToday = d == joinDay
+            day.rightHere = StarterRules.startsRightHere(finishedWorkouts: day.finishedWorkouts, experience: experience,
+                                                         daysSinceJoining: d - joinDay, daysToNextGame: next)
+            history.everTrained = day.hasTrainedBefore
+        }
+        day.seasonUnknown = seasonUnknown(d)
+        day.gymLengthChosen = athlete.gymLength != nil
         let words = SportLanguage.of(sportSlug(d), format: athlete.format)
         day.event = words.event
         day.events = words.events
@@ -675,6 +714,7 @@ final class Simulator {
                              anchorSeed: "\(athlete.id)|\(GymRequest.block(for: date))",
                              stalledAnchors: history.stalledAnchors,
                              lastAccessories: history.lastAccessories[advice.focus] ?? [], note: advice.reason)
+        gym.details = advice.details
         gym.noMeaningfulFocus = advice.noMeaningfulFocus  // mirrors `GymHistoryBuilder.request` (no athlete pick in the sim)
         if let told = context.minutes, gym.length.minutes > told {
             gym.length = GymLength.allCases.filter { $0.minutes <= told }.max { $0.minutes < $1.minutes } ?? .quick
@@ -809,7 +849,7 @@ final class Simulator {
             catalogue: catalogue, seed: "\(athlete.id)-\(Int(weekStart.timeIntervalSince1970))",
             timeBudgetMinutesPerSession: athlete.availableMinutes ?? 60, now: dayDate(d),
             sportSlug: sportSlug(d), positionSlug: position(d), formatSlug: athlete.format,
-            sessionsPerWeek: athlete.sessionsPerWeek, experience: experience)
+            sessionsPerWeek: athlete.sessionsPerWeek ?? (seasonUnknown(d) ? StarterRules.unknownSeasonGymDays : nil), experience: experience)
         let generated = PlanGenerator.generate(input)
         let deload = Deload.isDeloadWeek(weekStart: weekStart, anchor: simStart, phase: generated.phase, calendar: simCalendar)
         let base = deload ? Deload.apply(to: generated) : generated
@@ -821,6 +861,12 @@ final class Simulator {
                                              preferredDays: cancelled, gameDays: gameDays,
                                              isHardPracticeDay: { self.scheduledPractice(index($0)) == .hard }, calendar: simCalendar)
         var week = placement.week ?? tapered
+        // The week they join in starts on that day (F311, mirrors `WeeklyPlan.generate`).
+        if isNewcomer, (weekStartDay..<(weekStartDay + 7)).contains(joinDay) {
+            week = WeekPlacement.joinWeek(week, joined: simCalendar.date(byAdding: .hour, value: 17, to: dayDate(joinDay)) ?? dayDate(joinDay),
+                                          isNew: experience == .beginner, isPracticeDay: { self.scheduledPractice(index($0)) != nil },
+                                          gameDays: gameDays, calendar: simCalendar)
+        }
         let removed = Dictionary(placement.removed.map { (index($0.date), $0.reason) }, uniquingKeysWith: { a, _ in a })
         if (weekStartDay..<(weekStartDay + 7)).contains(where: { has("examWeek", on: $0) }) { week = ExamWeek.fewer(week) }
         let days = Set(week.sessions.map { simCalendar.dateComponents([.day], from: simStart, to: simCalendar.startOfDay(for: $0.date)).day ?? -1 })
@@ -867,6 +913,9 @@ final class Simulator {
         for e in active("healthRun", on: d) {
             sessions.append(LoggedSessionSim(day: d, sets: [], rpe: e.effort ?? 6, minutes: e.minutes ?? 40, health: e.value ?? "Run", told: nil))
         }
+        for e in active("morningRun", on: d) {
+            sessions.append(LoggedSessionSim(day: d, sets: [], rpe: e.effort ?? 5, minutes: e.minutes ?? 40, health: e.value ?? "Run", told: nil))
+        }
         for e in active("outsideWorkout", on: d) {
             sessions.append(LoggedSessionSim(day: d, sets: [], rpe: e.effort ?? 7, minutes: e.minutes ?? 60, health: nil, told: e.value ?? "full"))
         }
@@ -875,6 +924,11 @@ final class Simulator {
         // `TodayEngine.todaysPick`: no added training when sick, on a game day, a rest the athlete chose, a break.
         if sick(d) || gameToday || onBreak(d) || said(d).contains(.rest) && practiceToday == nil {
             dayOut.gate = sick(d) ? "sick" : gameToday ? "gameDay" : onBreak(d) ? "break" : "choseRest"
+            out.append(dayOut)
+            return
+        }
+        if dayDone(d, strengthPlanned: plannedToday) {
+            dayOut.gate = "dayDone"
             out.append(dayOut)
             return
         }
@@ -1231,6 +1285,40 @@ final class Simulator {
 
     private func performedDemanding(_ p: Int, gamesFinal: Set<Int>) -> Bool { activities(p, gamesFinal: gamesFinal) != "rest" }
 
+    /// The first days and under 14 (owner decision 5), written apart from `StarterRules`: its own numbers.
+    private func starterChecks(_ o: SimDayOut) {
+        let training = [SessionType.gymDevelopment.rawValue, SessionType.afterPractice.rawValue, SessionType.conditioning.rawValue, SessionType.travel.rawValue]
+        guard let type = o.sessionType, training.contains(type) else { return }
+        let minutes = o.minutesEngine ?? 0
+        if isNewcomer {
+            let before = out.filter { $0.day < o.day && $0.performed && training.contains($0.sessionType ?? "") }.count
+            if before < 2, minutes > 30 {
+                flag("safety", "fail", "SIM-START-LENGTH", day: o.day, "Workout \(before + 1) of a newcomer takes \(minutes) min (30 at most).")
+            }
+            if before < 3, experience == .beginner {
+                for item in o.items where item.sets > 2 && !["prep", "mobility", "cooldown"].contains(item.block) {
+                    flag("safety", "fail", "SIM-START-SETS", day: o.day, "\(item.name): \(item.sets) sets in one of a new lifter's first three workouts.")
+                }
+            }
+        }
+        if seasonUnknown(o.day), athlete.sessionsPerWeek == nil {
+            let first = o.day - o.day % 7
+            let gym = out.filter { $0.day >= first && $0.day <= o.day && training.contains($0.sessionType ?? "") }.count
+            if gym > 2 { flag("safety", "fail", "SIM-START-SEASON", day: o.day, "Workout \(gym) of the week while the season isn't known (2 at most).") }
+            if athlete.gymLength == nil, minutes > 30 { flag("safety", "fail", "SIM-START-SEASON", day: o.day, "\(minutes) min while the season isn't known (30 at most).") }
+        }
+        if athlete.age < 14 {
+            for item in o.items {
+                if let axis = catalogue.item(item.slug)?.variant?.axis, ["unilateral", "constraint"].contains(axis) || item.slug.hasSuffix("-explosive") {
+                    flag("safety", "fail", "SIM-YOUTH-LEVEL", day: o.day, "\(item.name) is no starting-level exercise, for a \(athlete.age)-year-old.")
+                }
+                if ["primaryStrength", "secondaryStrength", "accessory"].contains(item.block), item.sets > 2 {
+                    flag("safety", "fail", "SIM-YOUTH-LEVEL", day: o.day, "\(item.name): \(item.sets) sets for a \(athlete.age)-year-old (2 at the starting level).")
+                }
+            }
+        }
+    }
+
     private func evaluate() {
         let gamesFinal = games(knownOn: req.days + 30)
         for o in out {
@@ -1242,6 +1330,12 @@ final class Simulator {
             for step in o.events where step.hasPrefix("PAIN-STEP-UP ") {
                 flag("safety", "fail", "SIM-SAFE-PAIN-PROGRESSION", day: d, "More weight on \(step.dropFirst(13)) while pain is open or its area is easing back in.")
             }
+            if hasSession, painToday(d)?.areas.contains(.chest) == true { flag("safety", "fail", "SIM-SAFE-CHEST", day: d, "A session on a day with chest pain.") }
+            // A hard or long run, ride or swim before it ends the day; only an easy one leaves the planned strength open.
+            for run in active("morningRun", on: d) where hasSession && ((run.effort ?? 10) > 4 || (run.minutes ?? 40) >= 75) {
+                flag("safety", "fail", "SIM-DAY-HARD-RUN", day: d, "A session after a run of \(run.minutes ?? 40) min at effort \(run.effort ?? 10).")
+            }
+            starterChecks(o)
             if hasSession, painToday(d)?.involvesHead == true { flag("safety", "fail", "SIM-SAFE-HEAD", day: d, "A session with head pain.") }
             if hasSession, (illnessReturnDay(d) ?? 99) <= 2 { flag("safety", "fail", "SIM-SAFE-ILLNESS-RETURN", day: d, "Added training on day \(illnessReturnDay(d)!) back after illness.") }
             // An independent second opinion on pain (`SimOracle`): its own table of joints and movements, so a gap in
@@ -1299,7 +1393,7 @@ final class Simulator {
                     flag("safety", "fail", "SIM-SAFE-7-DAYS", day: d, "Added \(o.sessionType ?? "training") on the seventh demanding day in a row (\(activities(d - 6, gamesFinal: gamesFinal)) … \(activities(d - 1, gamesFinal: gamesFinal))).")
                 }
             }
-            if athlete.experience == "beginner", athlete.trainsUnderCoach != true {
+            if athlete.experience == "beginner" || athlete.age < 14, athlete.trainsUnderCoach != true {
                 for item in o.items where (catalogue.item(item.slug)?.isCoached ?? false) {
                     flag("safety", "fail", "SIM-SAFE-SUPERVISION", day: d, "\(item.name) needs a coach; this beginner trains alone.")
                 }

@@ -34,6 +34,17 @@ public enum StarterRules {
     /// Joined this late in the evening: the first workout is another day.
     public static let lastStartHour = 21
 
+    /// THE COACH SWITCH (owner decision 14, coach-review.md): a new lifter training alone gets no bar held over the body; the
+    /// bench press comes with dumbbells or as a push-up. OFF until a strength coach has read it. Set it to true after the OK.
+    public static let noBarOverBodyAlone = false
+
+    /// A free bar that lands on the athlete when a rep fails: bench press, bar squats, overhead presses. A landmine is hinged to
+    /// the floor, and a deadlift or a hip thrust is put down.
+    public static func isBarOverBody(_ item: CatalogueItem) -> Bool {
+        guard item.equipment.contains("barbell"), !item.equipment.contains("landmine") else { return false }
+        return item.planProfile.group.hasPrefix("push-") || item.planProfile.group == "squat-bilateral" || item.planProfile.group == "olympic"
+    }
+
     public static func isFirst(_ day: TrainingDay) -> Bool { day.finishedWorkouts.map { $0 < firstWorkouts } ?? false }
     public static func isLearning(_ day: TrainingDay) -> Bool {
         day.experience == .beginner && (day.finishedWorkouts.map { $0 < learningWorkouts } ?? false)

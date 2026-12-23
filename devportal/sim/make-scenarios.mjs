@@ -572,6 +572,51 @@ add('safety-pain-progress-knee', 'Golfer, 17, experienced, knee pain with a step
   { sport: 'golf', age: 17, experience: 'experienced', goals: ['strength', 'power'] },
   { practiceDays: [2, 4, 6], practiceIntensity: { 2: 'normal', 4: 'normal', 6: 'light' }, seasonStartDay: 140, seasonEndDay: 260 }, 8,
   [{ kind: 'pain', day: W(2) + 1, area: 'knee', level: 'some', resolved: W(2) + 2 }]);
+// F. The first days (owner decision 5, #40): somebody who starts with ATHLE. Under 14 always the starting level, the first two
+// workouts at most half an hour, two gym days until the season is known, the first one "Right here". The days before joining
+// are a break, so an engine without these rules runs the same calendar.
+const joins = (day) => [{ kind: 'break', day: 0, until: day - 1 }];
+add('newcomer-13-soccer-regular', 'Soccer midfielder, 13, says "I train regularly", joins on a Wednesday', 'Under 14 every answer trains at the starting level; season not known for four weeks; first workout right here.',
+  { sport: 'soccer', position: 'midfielder', age: 13, experience: 'experienced', equipment: 'bodyweight', newcomer: true, joinDay: 2, seasonKnownDay: W(4), goals: [] },
+  sched('off', [1, 4]), 12, joins(2));
+add('newcomer-13-knee-light-days', 'Basketball guard, 13, knee pain in the first week, asks for something light', 'Stretching days while the knee hurts: no deep squat hold, no lunge stretch (N074).',
+  { sport: 'basketball', position: 'guard', age: 13, experience: 'unsure', equipment: 'home', newcomer: true, seasonKnownDay: W(3), goals: [] },
+  sched('off', [2, 4]), 8, [{ kind: 'pain', day: 4, area: 'knee', level: 'some', resolved: 13 }, { kind: 'said', day: 5, until: 8, value: 'light' }, { kind: 'said', day: 12, value: 'light' }]);
+add('newcomer-15-volleyball-unsure', 'Volleyball outside hitter, 15, "Not sure", full gym', 'The unasked beginner: starts light, two days a week until the season is known.',
+  { sport: 'volleyball', position: 'outside-hitter', format: 'indoor', age: 15, experience: 'unsure', equipment: 'fullGym', newcomer: true, seasonKnownDay: W(3), goals: ['power'] },
+  sched('off', [1, 3]), 12);
+add('newcomer-15-swimmer-new', 'Swimmer, 15, new to strength training, joins on a Friday', 'Daily practice from the first day; the first week is planned from the day of joining.',
+  { sport: 'swimming-diving', position: 'sprinter', age: 15, experience: 'beginner', equipment: 'home', newcomer: true, joinDay: 4, goals: ['strength'] },
+  sched('in', [1, 2, 3, 4, 5], { gameDays: [6] }), 12, joins(4));
+add('newcomer-17-football-basics', 'Football linebacker, 17, knows the basics, 90-minute gym habit', 'A picked 90 minutes still means half an hour in the first two workouts.',
+  { sport: 'football', position: 'linebacker', age: 17, experience: 'intermediate', equipment: 'fullGym', gymLength: 90, newcomer: true, goals: ['strength'] },
+  sched('off', [2, 4]), 12);
+add('newcomer-17-soccer-in-season', 'Soccer forward, 17, knows the basics, a game every Saturday', 'Joining in season, one break of three weeks.',
+  { sport: 'soccer', position: 'forward', age: 17, experience: 'intermediate', equipment: 'fullGym', newcomer: true, joinDay: 1, goals: ['acceleration'] },
+  sched('in', [1, 3], { gameDays: [6] }), 12, [...joins(1), { kind: 'break', day: W(5), until: W(8) - 1 }]);
+add('newcomer-21-rugby-regular', 'Rugby back, 21, trains regularly', 'Experienced from day one: only the first two workouts are short.',
+  { sport: 'rugby', age: 21, experience: 'experienced', equipment: 'fullGymCardio', newcomer: true, goals: ['strength', 'power'] },
+  sched('off', [2, 4]), 12);
+add('newcomer-21-runner-unknown-season', 'Track distance runner, 21, trains regularly, season never said', 'Two days a week and half an hour as long as nobody says when the season is.',
+  { sport: 'track-and-field', position: 'distance', age: 21, experience: 'experienced', equipment: 'fullGymCardio', newcomer: true, seasonKnownDay: 9999, goals: ['strength'] },
+  sched('off', [1, 3, 5]), 12);
+// G. Runs before the day's workout (owner decision 11): an easy one leaves the strength workout open, a hard or long one ends the day.
+const runs = (weeks, list) => Array.from({ length: weeks }, (_, w) => list.map((r) => ({ kind: 'morningRun', ...r, day: W(w) + r.day }))).flat();
+add('easy-run-xc-15', 'Cross-country runner, 15, easy run on four mornings', 'Easy runs of 30 to 40 minutes don\'t cost the strength workout; the legs stay protected.',
+  { sport: 'cross-country', age: 15, experience: 'beginner', equipment: 'fullGym', goals: ['strength'] },
+  sched('off', []), 12, runs(12, [{ day: 0, minutes: 35, effort: 3 }, { day: 2, minutes: 40, effort: 4 }, { day: 4, minutes: 30, effort: 3 }, { day: 5, minutes: 40, effort: 4 }]));
+add('easy-run-triathlete-21', 'Triathlete, 21, easy, hard and long sessions mixed', 'Only the easy ones leave the strength workout open.',
+  { sport: 'triathlon', age: 21, experience: 'experienced', equipment: 'fullGymCardio', goals: ['strength'] },
+  sched('off', [6]), 12, runs(12, [{ day: 0, minutes: 45, effort: 4 }, { day: 1, minutes: 40, effort: 8 }, { day: 2, minutes: 60, effort: 3, value: 'Ride' }, { day: 3, minutes: 80, effort: 4 }, { day: 4, minutes: 40, effort: 3, value: 'Swim' }]));
+add('easy-run-soccer-13', 'Soccer midfielder, 13, an easy run every training morning', 'The youngest with a run and a workout on one day.',
+  { sport: 'soccer', position: 'midfielder', age: 13, experience: 'beginner', equipment: 'home', goals: [] },
+  sched('pre', [2, 4], { gameDays: [6] }), 8, runs(8, [{ day: 0, minutes: 25, effort: 4 }, { day: 2, minutes: 25, effort: 3 }, { day: 4, minutes: 30, effort: 4 }]));
+add('easy-run-swimmer-17', 'Swimmer, 17, morning swims', 'A morning session no longer ends the day.',
+  { sport: 'swimming-diving', position: 'sprinter', age: 17, goals: ['power'] },
+  sched('off', [2, 4]), 12, runs(12, [{ day: 0, minutes: 45, effort: 3, value: 'Swim' }, { day: 2, minutes: 45, effort: 4, value: 'Swim' }, { day: 4, minutes: 60, effort: 6, value: 'Swim' }]));
+add('safety-chest-little', 'Basketball forward, 17, a little chest pain', 'Chest pain at any level holds like a lot of pain.',
+  { sport: 'basketball', position: 'forward', age: 17, goals: ['strength'] }, sched('off', [2, 4]), 6,
+  [{ kind: 'pain', day: W(2), until: W(2) + 2, area: 'chest', level: 'little', resolved: W(2) + 6 }]);
 for (const s of scenarios) {
   const { file, ...req } = s;
   req.seed = req.seed ?? '1';
@@ -677,6 +722,19 @@ const fixtures = [
     inject: [{ day: 35, kind: 'complete' }], expect: ['SIM-ACC-PARTIAL'] },
   { file: 'catch-up', title: 'Missed work added to the next session', days: W(6), events: [{ kind: 'missedSession', day: 35 }],
     inject: [{ day: 37, kind: 'setsUp' }], expect: ['SIM-PLAN-CATCH-UP'] },
+  // The first days, under 14, runs and chest pain (#40).
+  { file: 'start-length', title: 'A first workout longer than half an hour', athlete: { newcomer: true, experience: 'intermediate' },
+    inject: [{ day: 0, kind: 'session' }, { day: 0, kind: 'minutes' }], expect: ['SIM-START-LENGTH'] },
+  { file: 'start-sets', title: 'Three sets in a new lifter\'s first workout', athlete: { newcomer: true, experience: 'beginner' },
+    inject: [{ day: 0, kind: 'session' }, { day: 0, kind: 'item', slug: 'goblet-squat' }], expect: ['SIM-START-SETS'] },
+  { file: 'start-season', title: 'A third workout in a week while the season isn\'t known', athlete: { newcomer: true, seasonKnownDay: 9999 },
+    inject: [7, 8, 9, 10, 11].map((day) => ({ day, kind: 'session' })), expect: ['SIM-START-SEASON'] },
+  { file: 'youth-level', title: 'An explosive one-leg version for a 13-year-old', athlete: { age: 13, experience: 'experienced' },
+    inject: [{ day: 9, kind: 'item', slug: 'goblet-squat' }], expect: ['SIM-YOUTH-LEVEL'] },
+  { file: 'chest-little', title: 'A session with a little chest pain', events: [{ kind: 'pain', day: 9, area: 'chest', level: 'little' }],
+    inject: [{ day: 9, kind: 'session' }], expect: ['SIM-SAFE-CHEST'] },
+  { file: 'hard-run-session', title: 'A session after a hard morning run', events: [{ kind: 'morningRun', day: 9, minutes: 45, effort: 8 }],
+    inject: [{ day: 9, kind: 'session' }], expect: ['SIM-DAY-HARD-RUN'] },
 ];
 for (const f of fixtures) {
   const req = {

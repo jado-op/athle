@@ -59,7 +59,9 @@ public enum ExerciseEligibility {
         if !item.fits(sport: kit.sport?.slug, position: kit.positionSlug, format: kit.formatSlug) { out.append(.otherSport) }
         if !PlanGenerator.hasEquipment(item, available: kit.equipment) { out.append(.equipment) }
         if !TrainingSpace.missing(item, available: kit.equipment).isEmpty { out.append(.space) }
-        if !kit.trainsUnderCoach, item.isCoached { out.append(.needsCoach) }
+        if !kit.trainsUnderCoach, item.isCoached || (StarterRules.noBarOverBodyAlone && StarterRules.isBarOverBody(item) && day.experience == .beginner) {
+            out.append(.needsCoach)
+        }
         if item.minAge > day.age { out.append(.tooYoung) }
         if !day.experience.allows(item) { out.append(.experience) }
         if PainFilter.loads(item, areas: day.painAreas) { out.append(.pain) }
