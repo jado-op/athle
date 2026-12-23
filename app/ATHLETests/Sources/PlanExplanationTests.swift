@@ -84,6 +84,7 @@ final class PlanExplanationTests: XCTestCase {
         for d in days {
             for item in why(d).0.items {
                 let info = Self.catalogue.item(item.itemSlug)
+                if item.itemSlug.contains("push-up") { XCTAssertFalse(item.rationale.lowercased().contains("throws "), "\(item.itemSlug): \(item.rationale)") }
                 if item.rationale.lowercased().contains("throws") { XCTAssertEqual(info?.planProfile.pattern, "throw", "\(item.itemSlug): \(item.rationale)") }
                 XCTAssertFalse(item.rationale.contains("after running"))
                 if item.rationale.contains("Push-ups") { XCTAssertTrue(item.itemSlug.contains("push-up"), item.itemSlug) }
@@ -103,6 +104,14 @@ final class PlanExplanationTests: XCTestCase {
     func testEasingBackHasAShortLineForTheWorkout() {
         XCTAssertEqual(PainReturn.shortLine(area: .knee, day: 2), "Knee: day 2 of 10 back. Light work only.")
         XCTAssertNil(PainReturn.shortLine(area: .knee, day: 11))
+    }
+
+    func testAFastPushUpIsNeverCalledAThrow() {
+        XCTAssertNotNil(Self.catalogue.item("plyo-push-up"))
+        for why in [FastWorkReason.throwing, FastWorkReason.fewThrows] {
+            XCTAssertEqual(FastWorkReason.fitting(why, slug: "plyo-push-up"), "Fast push-ups train power without tiring your legs.")
+            XCTAssertEqual(FastWorkReason.fitting(why, slug: "med-ball-slam"), why)
+        }
     }
 
     /// An explanation saved by an older build has only a summary and parts; a new one is still readable by it.

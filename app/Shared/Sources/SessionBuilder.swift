@@ -160,6 +160,18 @@ public enum SessionBuilder {
     }
 }
 
+/// What fast upper-body work is for. The sentence belongs to the exercise that was placed, not to the slot: a fast push-up can
+/// fill a throw's place (N019).
+enum FastWorkReason {
+    static let throwing = "Throws make you powerful and spare your legs."
+    static let fewThrows = "A few fast throws wake you up and spare your legs."
+    static let pushUps = "Fast push-ups train power without tiring your legs."
+
+    static func fitting(_ why: String, slug: String) -> String {
+        (why == throwing || why == fewThrows) && slug.contains("push-up") ? pushUps : why
+    }
+}
+
 private struct BuildState {
     let decision: SessionDecision
     let day: TrainingDay
@@ -302,9 +314,10 @@ private struct BuildState {
             a.value != b.value ? a.value < b.value : a.key > b.key
         }
         let quality: String = best?.key ?? ""
+        let why = FastWorkReason.fitting(why, slug: item.slug)
         if item.venue == .open, indoorSession, block != .prep {
             outdoorPicks += 1
-            picks.append((item, block, why + " On a field or track next to the gym, if you have one.", quality))
+            picks.append((item, block, AppLanguage.t(why) + AppLanguage.t(" On a field or track next to the gym, if you have one."), quality))
         } else {
             picks.append((item, block, why, quality))
         }
@@ -437,7 +450,7 @@ private struct BuildState {
             if pickGroup(.power, groups, why: "Fast work goes first, while you're fresh.") { placed += 1 }
         }
         if placed < count, (day.demands.weights[.power] ?? 0) >= 0.5 || (qualityWeight["rotational-power"] ?? 0) > 0.5 {
-            pickGroup(.power, ["throw-rotational", "throw-overhead", "throw-chest"], why: "Throws make you powerful and spare your legs.")
+            pickGroup(.power, ["throw-rotational", "throw-overhead", "throw-chest"], why: FastWorkReason.throwing)
         }
     }
 
@@ -799,7 +812,7 @@ private struct BuildState {
             pickGroup(.power, ["sprint-accel"], why: "Two or three short, fast starts, so you feel quick tomorrow.")
         }
         skillBlock(why: "A few sharp reps of your sport's skill to feel ready for tomorrow.")
-        pickGroup(.power, ["throw-rotational", "throw-overhead", "throw-chest"], why: "A few fast throws wake you up and spare your legs.")
+        pickGroup(.power, ["throw-rotational", "throw-overhead", "throw-chest"], why: FastWorkReason.fewThrows)
         pickGroup(.primaryStrength, upperGroups(decision.upperPattern), why: "Light upper-body strength. It shouldn't tire you.")
         pickGroup(.accessory, ["anti-rotation", "anti-extension"], role: "trunk", why: "Easy core work.")
     }
