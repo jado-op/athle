@@ -14,6 +14,8 @@ final class TellUndo {
 
     private let settings: [String: Any]
     private var changed: [String: Any?] = [:]
+    /// The game results as the save left them.
+    private var resultsAfter: Data?
     private let games: [Game]
     private let workouts: [String: Workout]
     private let season: (start: Date, end: Date)?
@@ -36,11 +38,15 @@ final class TellUndo {
             let old = settings[key], new = now[key]
             if (old as? NSObject) != (new as? NSObject) { changed[key] = .some(old) }
         }
+        resultsAfter = UserDefaults.standard.data(forKey: CompetitionStore.resultsKey)
         // Today's report belongs to the pain path, never to an undo.
         changed.removeValue(forKey: PainStore.key)
         newGames = Set(athlete.competitions.map(\.id)).subtracting(games.map(\.id))
         newWorkouts = Set(athlete.sessions.map(\.clientId)).subtracting(workouts.keys)
     }
+
+    /// A result was changed on the games page after the save: taking the save back would take that away too.
+    var isOutdated: Bool { UserDefaults.standard.data(forKey: CompetitionStore.resultsKey) != resultsAfter }
 
     func run(context: ModelContext) {
         guard let athlete, !athlete.isDeleted else { return }

@@ -61,6 +61,7 @@ struct TellQuestionView: View {
     @State private var head = false
     @State private var chest = false
     @State private var week: Int?
+    @State private var length: Int?
 
     private let calendar = Calendar.current
     private var today: Date { calendar.startOfDay(for: .now) }
@@ -201,8 +202,8 @@ struct TellQuestionView: View {
     }
 
     @ViewBuilder private var sick: some View {
-        QuestionTitle("Since when are you sick?")
-        chips([(0, "Today"), (1, "Yesterday or longer")], selection: $week)
+        QuestionTitle("How long?", hint: "I'm sick")
+        chips([(1, "Just today"), (3, "3 days"), (7, "A week")], selection: $length)
     }
 
     @ViewBuilder private var exams: some View {
@@ -213,7 +214,7 @@ struct TellQuestionView: View {
     @ViewBuilder private func season(_ part: String) -> some View {
         QuestionTitle(part == "pre" ? "When does pre-season start?" : part == "end" ? "When did the season end, or when will it?" : "When does the season start?")
         DatePicker(selection: $picked, displayedComponents: .date) { Text("Day") }
-            .datePickerStyle(.graphical)
+            .calendarDatePickerStyle()
             .tint(AppTheme.accent)
     }
 
@@ -287,7 +288,8 @@ struct TellQuestionView: View {
         case .tired: !regions.isEmpty && level != nil
         case .game, .gameMoved, .cannotTrain, .noGym, .extraPractice: !days.isEmpty
         case .pain: head || chest || (!areas.isEmpty && painLevel != nil)
-        case .sick, .exams: week != nil
+        case .sick: length != nil
+        case .exams: week != nil
         case .season, .headHit: true
         }
     }
@@ -319,7 +321,7 @@ struct TellQuestionView: View {
         case .cannotTrain: answer.proposals = chosen.map { .busy(from: $0, days: 1) }
         case .noGym: answer.proposals = chosen.map { .noGym(from: $0, days: 1) }
         case .extraPractice: answer.proposals = chosen.map { .practice(from: $0, days: 1, happening: true) }
-        case .sick: answer.proposals = [.dayStatus("sick", from: today, days: 2)]
+        case .sick: answer.proposals = [.dayStatus("sick", from: today, days: length ?? 1)]
         case .exams: answer.proposals = [.examWeek(calendar.date(byAdding: .day, value: 7 * (week ?? 0), to: today) ?? today)]
         case .season(let part): answer.proposals = [.season(part, from: calendar.startOfDay(for: picked))]
         case .headHit: break

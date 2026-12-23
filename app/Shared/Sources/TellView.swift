@@ -82,7 +82,7 @@ struct TellView: View {
             .onChange(of: scenePhase) { _, phase in if phase == .active { takeSaid() } }
             .onChange(of: text) { answered = false; TellPage.keepDraft(text) }
             .task(id: text) { await watchForSafety() }
-            .sheet(item: $sheet) { opened($0) }
+            .sheet(item: $sheet, onDismiss: { if undo?.isOutdated == true { undo = nil } }) { opened($0) }
             // Pain and a head knock are never lost by closing (a swipe only bounces while one is unsaved).
             .interactiveDismissDisabled(unsavedSafety)
             .confirmationDialog(AppLanguage.t(unsavedHead ? "Pause your training first?" : "Save the pain first?"), isPresented: $savingPainFirst, titleVisibility: .visible) {
@@ -156,24 +156,35 @@ struct TellView: View {
     }
     private var unsavedHead: Bool { unsavedChanges.contains(.headKnock) }
     private var unsavedSafety: Bool {
-        TellPage.mustNotBeLost(unsavedChanges) || page == .write && !text.isEmpty && typed.asks.contains { if case .painPlace = $0 { true } else { false } }
+        if TellPage.mustNotBeLost(unsavedChanges) { return true }
+        guard !text.isEmpty else { return false }
+        switch page {
+        case .write: return typed.asks.contains { if case .painPlace = $0 { true } else { false } }
+        // "It hurts" was written and the place isn't said yet.
+        case .ask(let question): return (questions + [question]).contains { if case .pain = $0 { true } else { false } }
+        case .confirm, .done: return false
+        }
     }
 
     private func close() {
         writing = false
+        // Closed right after the last letter: read now, not after the short wait while typing.
+        if page == .write, !text.isEmpty { typed = TellParser.parse(text) }
         if unsavedSafety { savingPainFirst = true } else { dismiss() }
     }
 
-    /// Only the pain or the pause is saved; the rest of the text stays as today's draft. Pain without a place is asked first.
+    /// Only the pain or the pause is saved. When the text said more, it stays as today's draft. Pain without a place is asked first.
     private func savePainThenClose() {
         let safe = TellPage.changes(TellParser.Result(proposals: unsavedChanges), world: world, words: words).rows.filter { TellPage.mustNotBeLost([$0]) }
         guard !safe.isEmpty else {
-            result = TellParser.Result(proposals: [])
+            // The question where it hurts is already open: it stays, with what was tapped.
+            if case .ask(.pain) = page { return }
+            if case .ask = page {} else { result = TellParser.Result(proposals: []) }
             ask(.pain(level: nil))
             return
         }
         apply(safe)
-        TellPage.keepDraft("")
+        if questions.isEmpty, !unsavedChanges.contains(where: { !TellPage.mustNotBeLost([$0]) }) { TellPage.keepDraft("") }
         dismiss()
     }
 
