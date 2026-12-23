@@ -1295,7 +1295,11 @@ private struct HomeSignals: ViewModifier {
             // Last night, the heart and workouts have been read (B226).
             .onReceive(NotificationCenter.default.publisher(for: MainTabView.healthRefreshed).receive(on: RunLoop.main)) { _ in refresh() }
             .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in refresh() }
-            // Paused or cleared in Me or on the Watch (B016).
+            // Paused or cleared in Me, in Tell or on the Watch (B016): the bar's chip, the plan and the Workout tab hear it too.
+            .onReceive(NotificationCenter.default.publisher(for: DayStatusStore.changed).receive(on: RunLoop.main)) { _ in
+                TopBarRoute.shared.revision += 1
+                NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+            }
             .onReceive(TopBarRoute.shared.$revision.dropFirst().receive(on: RunLoop.main)) { _ in refresh() }
             .onReceive(TwinPulse.shared.$message.dropFirst().receive(on: RunLoop.main)) { _ in learned() }
             .onReceive(minute) { _ in tick() }
