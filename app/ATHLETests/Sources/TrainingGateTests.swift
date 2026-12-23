@@ -164,6 +164,20 @@ final class TrainingGateTests: XCTestCase {
         XCTAssertNil(check(items, library, source: .coach).leftOut[0], "the coach who set it answers for it")
     }
 
+    // MARK: Pain in the middle of a workout
+
+    func testSkippingThePainfulExerciseLeavesTheNextOneAlone() throws {
+        let library = try library()
+        let items = plan(try squats(library) + presses(library))
+        // As the live workout does it: the squat hurts the knee, the gate leaves it out and the workout moves on to the press.
+        let skipped = Set(check(items, library, hurting: [.knee]).leftOut.keys)
+        XCTAssertEqual(skipped, [0])
+        XCTAssertFalse(TrainingGate.skipsAfterPain(position: 0, now: 1, skipped: skipped, blocked: false), "the harmless press was skipped too")
+        XCTAssertFalse(TrainingGate.skipsAfterPain(position: 0, now: 0, skipped: skipped, blocked: false), "already left out, the last one open")
+        XCTAssertTrue(TrainingGate.skipsAfterPain(position: 0, now: 0, skipped: [], blocked: false), "the gate had nothing against it: skipped by hand as before")
+        XCTAssertFalse(TrainingGate.skipsAfterPain(position: 0, now: 0, skipped: [], blocked: true), "the workout is held: nothing more to skip")
+    }
+
     // MARK: The next weight
 
     private func steadySessions(_ start: Date, days: [Int], kg: Double = 60) -> [ProgressionSession] {

@@ -230,9 +230,10 @@ public struct LiveSessionView: View {
             get: { painHeard != nil }, set: { if !$0 { painHeard = nil } })) {
             if painHeard != .head {
                 Button("Skip this exercise") {
-                    let area = painHeard
+                    let area = painHeard, position = index
                     recordPain()
-                    skipCurrent()
+                    guard safety?.isBlocked != true else { return }
+                    if TrainingGate.skipsAfterPain(position: position, now: index, skipped: skipped, blocked: false) { skipCurrent() }
                     if let area { leaveOut(area) }
                 }
             }

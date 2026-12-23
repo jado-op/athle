@@ -121,6 +121,12 @@ public enum TrainingGate {
         return nil
     }
 
+    /// "Skip this exercise" after pain: whether the painful exercise still has to be skipped by hand. Usually checking again
+    /// (`check`) has already left it out and moved on, and skipping then would take the next, harmless exercise too (S1).
+    public static func skipsAfterPain(position: Int, now: Int, skipped: Set<Int>, blocked: Bool) -> Bool {
+        !blocked && now == position && !skipped.contains(position)
+    }
+
     /// The dose for an area easing back in, for work the engine didn't build (a swap, an addition, the athlete's own
     /// workout). The effort line marks it as eased, so carrying a workout on never takes a second set away.
     public static func eased(_ planned: GeneratedPlannedItem, item: CatalogueItem, ramp: [PainArea: Int]) -> GeneratedPlannedItem {
