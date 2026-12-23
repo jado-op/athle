@@ -81,6 +81,25 @@ final class CampusListAndPlayerTests: XCTestCase {
         XCTAssertEqual(CampusLesson.voiceCode(for: "en", phone: "de-DE"), "en-US")
         XCTAssertEqual(CampusLesson.voiceCode(for: "de", phone: "en-US"), "de-DE")
         XCTAssertEqual(CampusLesson.voiceCode(for: "pt-BR", phone: "pt-PT"), "pt-BR")
+        XCTAssertEqual(CampusLesson.voiceCode(for: "ja", phone: "en-US"), "ja-JP")
+    }
+
+    /// A bare lowercase word is only translated when `CampusQuizWords` names it (#40 B143).
+    func testEverySingleQuizWordIsATranslationKey() {
+        let bare = CharacterSet.lowercaseLetters
+        for lesson in campusTopics.flatMap(\.lessons) where CampusPackStore.lesson(lesson.id) == nil {
+            for question in lesson.questions {
+                let words: [String] = switch question {
+                case .choice(_, let options, _, _): options
+                case .trueFalse: []
+                case .fill(let before, let after, let options, _, _): options + [before, after]
+                case .match(_, let pairs): pairs.flatMap { $0 }
+                }
+                for word in words where word.unicodeScalars.count > 1 && word.unicodeScalars.allSatisfy({ bare.contains($0) || $0 == "." }) {
+                    XCTAssertTrue(CampusQuizWords.shown.contains(word), "\(lesson.id): \(word)")
+                }
+            }
+        }
     }
 
     func testAShortNightIsSaidWithItsTwoNumbers() {

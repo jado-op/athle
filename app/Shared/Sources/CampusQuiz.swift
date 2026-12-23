@@ -47,7 +47,21 @@ public extension CampusLesson {
     static func voiceCode(for language: String, phone: String) -> String {
         if language.contains("-") { return language }
         if phone.hasPrefix(language + "-") { return phone }
-        return ["de": "de-DE", "es": "es-ES", "fr": "fr-FR", "it": "it-IT", "ja": "ja-JP"][language] ?? "en-US"
+        // de-DE, es-ES, fr-FR, it-IT; English and Japanese have a region of their own name.
+        return language + "-" + (["en": "US", "ja": "JP"][language] ?? language.uppercased())
+    }
+}
+
+/// Single words in the older lessons' word banks ("Your bedroom: dark and cool"). `tools/l10n.mjs extract` only takes
+/// a bare lowercase word as a key where it is looked up by name, so each one is named here once.
+enum CampusQuizWords {
+    static var shown: Set<String> {
+        [AppLanguage.t("neck"), AppLanguage.t("trunk"), AppLanguage.t("wrist"),
+         AppLanguage.t("cool"), AppLanguage.t("hot"), AppLanguage.t("bright"),
+         AppLanguage.t("enjoyment"), AppLanguage.t("pressure"), AppLanguage.t("trophies"),
+         AppLanguage.t("minutes"), AppLanguage.t("sleep"),
+         AppLanguage.t("after"), AppLanguage.t("training."),
+         AppLanguage.t("ten"), AppLanguage.t("sixty"), AppLanguage.t("seconds.")]
     }
 }
 
