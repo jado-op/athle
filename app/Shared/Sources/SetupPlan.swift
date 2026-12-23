@@ -380,7 +380,8 @@ public struct FirstWorkoutPage: Equatable, Sendable {
                         line: f.next.map { tr("Practice is your training today. First workout: \($0.day).") } ?? tr("Practice is your training today."))
         }
         guard let workout = f.workout else { return f.next == nil && f.easyMinutes != nil ? easy(f, title: tr("You're all set"), line: tr("Start with a little movement.")) : allSet(f) }
-        return FirstWorkoutPage(title: tr("Your first workout"), line: line(f, workout), card: tr("\(AppLanguage.t(workout.title)) · \(workout.minutes) min"),
+        let name = AppLanguage.t(workout.title), minutes = workout.minutes
+        return FirstWorkoutPage(title: tr("Your first workout"), line: line(f, workout), card: tr("\(name) · \(minutes) min"),
                                 button: tr("Start"), action: .start, link: tr("Look around first"),
                                 otherRow: f.offline ? nil : f.otherMinutes.map { other(f, workout, minutes: $0) })
     }
@@ -411,7 +412,10 @@ public struct FirstWorkoutPage: Equatable, Sendable {
     }
 
     private static func allSet(_ f: Facts) -> FirstWorkoutPage {
-        FirstWorkoutPage(title: tr("You're all set"), line: f.next.map { tr("First workout: \($0.day), \(inSentence($0.title)).") } ?? tr("Your plan is ready."),
+        FirstWorkoutPage(title: tr("You're all set"), line: f.next.map { next in
+            let title = inSentence(next.title)
+            return tr("First workout: \(next.day), \(title).")
+        } ?? tr("Your plan is ready."),
                          card: nil, button: tr("Go to Home"), action: .home, link: nil, otherRow: nil)
     }
 

@@ -403,6 +403,7 @@ struct SetupDayPicker: View {
             ForEach(list, id: \.self) { day in
                 let isToday = calendar.component(.weekday, from: .now) == day
                 let on = days.contains(day)
+                let whole = name(day, whole: true)
                 Button { toggle(day) } label: {
                     VStack(spacing: Space.xxs) {
                         Text(verbatim: name(day, whole: false))
@@ -424,7 +425,7 @@ struct SetupDayPicker: View {
                     }
                 }
                 .buttonStyle(.pressable)
-                .accessibilityLabel(isToday ? tr("\(name(day, whole: true)), today") : name(day, whole: true))
+                .accessibilityLabel(isToday ? tr("\(whole), today") : whole)
                 .accessibilityAddTraits(on ? .isSelected : [])
                 .accessibilityIdentifier("day.\(day)")
             }

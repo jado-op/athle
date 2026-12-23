@@ -219,7 +219,8 @@ struct SetupFirstWorkoutPage: View {
                     ForEach(Array(shown.enumerated()), id: \.offset) { _, item in exercise(item) }
                 }
                 if items.count > shown.count {
-                    QuietLink(tr("\(items.count - shown.count) more")) { showsAll = true }
+                    let hidden = items.count - shown.count
+                    QuietLink(tr("\(hidden) more")) { showsAll = true }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -250,10 +251,11 @@ struct SetupFirstWorkoutPage: View {
 
     /// "2 × 8", "2 × 30 s": short beside a name; VoiceOver reads the whole sentence.
     private static func dose(_ dose: Dose) -> String {
+        let sets = dose.sets, seconds = dose.seconds ?? 0
         switch dose.kind {
-        case "reps": "\(dose.sets) × \(dose.reps ?? 0)"
-        case "time": tr("\(dose.sets) × \(dose.seconds ?? 0) s")
-        default: DoseFormatter.text(dose)
+        case "reps": return "\(sets) × \(dose.reps ?? 0)"
+        case "time": return tr("\(sets) × \(seconds) s")
+        default: return DoseFormatter.text(dose)
         }
     }
 

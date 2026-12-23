@@ -144,7 +144,8 @@ public struct AgeGateView: View {
         case .date(let date):
             if eligible {
                 VStack(alignment: .leading, spacing: Space.xs) {
-                    line(tr("\(Self.long(date)) · \(PlanGenerator.ageInYears(birthDate: date, now: .now)) years old"))
+                    let written = Self.long(date), age = PlanGenerator.ageInYears(birthDate: date, now: .now)
+                    line(tr("\(written) · \(age) years old"))
                     if needsParent { line("You can start now. Your training stays on this phone unless a parent says yes.") }
                 }
             } else {
