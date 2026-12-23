@@ -1,21 +1,21 @@
 {
  "title": "ATHLE",
- "percent": 0,
- "done": 0,
- "inProgress": 68,
+ "percent": 2,
+ "done": 17,
+ "inProgress": 51,
  "open": 598,
  "total": 666,
  "now": "Fundament für den Umbau",
- "updated": "2026-12-23T02:31+01:00",
+ "updated": "2026-12-23T02:49+01:00",
  "packages": [
   {
    "name": "0. Sicherheit und tote Knöpfe",
-   "done": 0,
+   "done": 4,
    "total": 54
   },
   {
    "name": "1. Nichts geht verloren",
-   "done": 0,
+   "done": 1,
    "total": 18
   },
   {
@@ -25,7 +25,7 @@
   },
   {
    "name": "3. Ehrlich ab Tag 1",
-   "done": 0,
+   "done": 8,
    "total": 102
   },
   {
@@ -60,7 +60,7 @@
   },
   {
    "name": "10. Campus und Abend",
-   "done": 0,
+   "done": 4,
    "total": 60
   },
   {
