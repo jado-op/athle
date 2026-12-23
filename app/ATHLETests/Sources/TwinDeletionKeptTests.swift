@@ -1,4 +1,7 @@
 import XCTest
+#if canImport(Engine)
+@testable import Engine
+#endif
 
 /// "Delete twin" offline, then log out: the deletion waits for the same account, never for another one.
 final class TwinDeletionKeptTests: XCTestCase {
