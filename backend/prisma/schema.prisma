@@ -442,6 +442,8 @@ model ConsentRequest {
   id               String    @id @default(uuid())
   parentEmail      String
   athleteFirstName String?
+  /// The app's language when it sent one (de, es, fr, pt, it, ja, en): the email and page follow it. Optional.
+  language         String?
   /// The parent's link (random, unguessable).
   token            String    @unique
   /// sha256 of the secret only the app holds, for polling the status.

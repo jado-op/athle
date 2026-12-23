@@ -3,6 +3,8 @@ import crypto from 'node:crypto';
 import express from 'express';
 
 import { deleteAccount } from '../lib/accountDeletion.js';
+import { consentLang, consentWords } from '../lib/consentWords.js';
+import { langOf } from '../lib/parentWords.js';
 import { forgetAccount } from '../lib/requireAuth.js';
 
 import { page } from './parent.js';
@@ -45,7 +47,8 @@ function cleanName(value) {
  * a parent agrees, the app works on the phone only and sends nothing
  * personal here; asking needs no account.
  *
- *   POST /consent/requests          { parentEmail, athleteFirstName? } → { id, pollSecret }
+ *   POST /consent/requests          { parentEmail, athleteFirstName?, language? } → { id, pollSecret }
+ *                                   (language = the app's language, optional: the email and page follow it)
  *   GET  /consent/requests/:id?secret=…   → { status }  (the app polls on foreground)
  *   GET  /consent/:token            the parent's page: what is stored, Approve / Decline
  *   POST /consent/:token/approve    (form) idempotent
@@ -73,6 +76,7 @@ export function consentRouter({ prisma, appleRevoker = null, now = () => new Dat
       data: {
         parentEmail,
         athleteFirstName: cleanName(req.body?.athleteFirstName),
+        language: consentLang(req.body?.language),
         token: crypto.randomBytes(24).toString('base64url'),
         pollSecretHash: hashSecret(pollSecret),
         status: 'pending',
@@ -94,8 +98,11 @@ export function consentRouter({ prisma, appleRevoker = null, now = () => new Dat
     res.json({ status: consentStatus(row, now()), decidedAt: row.decidedAt ?? null });
   });
 
-  const notFound = (res) => res.status(404).type('html').send(page('Link not found',
-    '<section><p>This link is not valid any more. If your athlete still wants to back up their training, they can ask again in the app.</p></section>'));
+  const notFound = (req, res) => {
+    const lang = langOf(req.get('accept-language'));
+    const w = consentWords(lang);
+    res.status(404).type('html').send(page(w.notFoundTitle, `<section><p>${escape(w.notFound)}</p></section>`, lang));
+  };
 
   async function find(token) {
     return TOKEN.test(token) ? prisma.consentRequest.findUnique({ where: { token } }) : null;
@@ -107,10 +114,10 @@ export function consentRouter({ prisma, appleRevoker = null, now = () => new Dat
     res.set('Referrer-Policy', 'no-referrer');
     const row = await find(req.params.token);
     if (!row) {
-      notFound(res);
+      notFound(req, res);
       return;
     }
-    res.type('html').send(renderConsentPage(row, consentStatus(row, now())));
+    res.type('html').send(renderConsentPage(row, consentStatus(row, now()), pageLang(row, req)));
   });
 
   for (const decision of ['approve', 'decline']) {
@@ -118,7 +125,7 @@ export function consentRouter({ prisma, appleRevoker = null, now = () => new Dat
       res.set('Cache-Control', 'no-store');
       const row = await find(req.params.token);
       if (!row) {
-        notFound(res);
+        notFound(req, res);
         return;
       }
       const status = consentStatus(row, now());
@@ -139,11 +146,16 @@ export function consentRouter({ prisma, appleRevoker = null, now = () => new Dat
           current = { ...current, athleteId: null };
         }
       }
-      res.type('html').send(renderConsentPage(current, consentStatus(current, now())));
+      res.type('html').send(renderConsentPage(current, consentStatus(current, now()), pageLang(row, req)));
     });
   }
 
   return router;
+}
+
+/** The athlete's app language when the app sent it, else what the parent's browser asks for, else English. */
+function pageLang(row, req) {
+  return consentLang(row.language) ?? langOf(req.get('accept-language'));
 }
 
 function timingSafeEqualHex(a, b) {
@@ -154,56 +166,55 @@ function timingSafeEqualHex(a, b) {
 
 /** What ATHLE keeps on the server, and what stays on the phone. Shared by the email and the page. */
 export const CONSENT_FACTS = {
-  server: [
-    'An account from Sign in with Apple or Google: an anonymous ID and the date of birth. No name, email or phone number.',
-    'A backup of their training, check-ins and settings, so it survives a new phone. Hours of sleep they save with a check-in are part of it.',
-    'Reflections, pain notes and interview answers are locked on the phone before they are backed up, so we can\'t read them. Notes on practices and games are not locked this way yet.',
-    'Team sharing only if they join a coach\'s team: their nickname, whether they checked in, a readiness word and how much they trained. Never anything they wrote.',
-  ],
-  phone: 'Apple Health records and location stay on the phone. No ads, no tracking, nothing sold.',
+  server: consentWords('en').server,
+  phone: consentWords('en').phone,
 };
 
 export function consentEmail(row, link) {
-  const who = row.athleteFirstName ? row.athleteFirstName : 'Your child';
+  const lang = consentLang(row.language) ?? 'en';
+  const w = consentWords(lang);
+  const who = row.athleteFirstName ? row.athleteFirstName : w.child;
   return {
-    subject: `${who} asks to back up their training in ATHLE`,
+    subject: w.subject(who),
     text: [
-      'Hi,',
+      w.hi,
       '',
-      `${who} uses ATHLE, a training app for young athletes, and gave this address to ask for your permission.`,
-      'Because they are under 16 and live in the EU, the app keeps everything on their phone until a parent agrees (GDPR Art. 8).',
+      w.intro(who),
+      w.why,
       '',
-      'With your permission, ATHLE stores on its server:',
-      ...CONSENT_FACTS.server.map((line) => `- ${line}`),
+      w.stores,
+      ...w.server.map((line) => `- ${line}`),
       '',
-      CONSENT_FACTS.phone,
+      w.phone,
       '',
-      `Read more and decide: ${link}`,
+      `${w.decide} ${link}`,
       '',
-      `The link works for ${CONSENT_DAYS} days. If you say no, or do nothing, the app keeps working on the phone only.`,
-      'You can withdraw your permission later on the same page; that deletes the account and everything stored on our server. If you don\'t know what this is, ignore this email.',
+      w.valid(CONSENT_DAYS),
+      w.withdrawMail,
     ].join('\n'),
   };
 }
 
-function renderConsentPage(row, status) {
-  const who = row.athleteFirstName ? escape(row.athleteFirstName) : 'Your child';
-  const facts = `<section><h2>What is stored on our server</h2><ul>${CONSENT_FACTS.server.map((l) => `<li>${escape(l)}</li>`).join('')}</ul>
-<p>${escape(CONSENT_FACTS.phone)}</p>
-<p>They can delete the account and everything on the server at any time in the app (Me → Delete account). <a href="../privacy">Privacy policy</a></p></section>`;
+function renderConsentPage(row, status, lang = 'en') {
+  const w = consentWords(lang);
+  const who = row.athleteFirstName ? escape(row.athleteFirstName) : escape(w.child);
+  const whose = row.athleteFirstName ? escape(row.athleteFirstName) : escape(w.childPoss);
+  const facts = `<section><h2>${escape(w.storedTitle)}</h2><ul>${w.server.map((l) => `<li>${escape(l)}</li>`).join('')}</ul>
+<p>${escape(w.phone)}</p>
+<p>${escape(w.deleteLine)} <a href="../privacy">${escape(w.privacy)}</a></p></section>`;
   const button = (action, label, dark) => `<form method="post" action="${escape(row.token)}/${action}" style="margin:12px 0 0">
-<button type="submit" style="width:100%;font:inherit;font-weight:700;padding:14px;border-radius:999px;border:${dark ? '0' : '1px solid #999'};background:${dark ? '#111' : 'transparent'};color:${dark ? '#fff' : 'inherit'}">${label}</button></form>`;
+<button type="submit" style="width:100%;font:inherit;font-weight:700;padding:14px;border-radius:999px;border:${dark ? '0' : '1px solid #999'};background:${dark ? '#111' : 'transparent'};color:${dark ? '#fff' : 'inherit'}">${escape(label)}</button></form>`;
   let decide;
   if (status === 'pending') {
-    decide = `<section><p>${who} is under 16 and lives in the EU, so ATHLE works on their phone only until a parent agrees. Do you agree to the backup and the features above?</p>
-${button('approve', 'Yes, I agree', true)}${button('decline', 'No', false)}</section>`;
+    decide = `<section><p>${w.pending(who)}</p>
+${button('approve', w.yes, true)}${button('decline', w.no, false)}</section>`;
   } else if (status === 'approved') {
-    decide = `<section><p>Thank you — you agreed. ${who}'s app can now back up and join a team. Changed your mind? You can withdraw here: the account and everything stored on our server are deleted, and the app goes back to the phone only.</p>
-${button('decline', 'Withdraw my permission', false)}</section>`;
+    decide = `<section><p>${w.approved(who)}</p>
+${button('decline', w.withdraw, false)}</section>`;
   } else if (status === 'declined') {
-    decide = `<section><p>You said no. ATHLE keeps working on ${who === 'Your child' ? 'your child\'s' : `${who}'s`} phone only, nothing is sent to our server, and anything that was stored there has been deleted.</p></section>`;
+    decide = `<section><p>${w.declined(whose)}</p></section>`;
   } else {
-    decide = '<section><p>This request has expired. Your athlete can ask again in the app.</p></section>';
+    decide = `<section><p>${escape(w.expired)}</p></section>`;
   }
-  return page('Parent permission', `${decide}${facts}`);
+  return page(w.pageTitle, `${decide}${facts}`, lang);
 }
