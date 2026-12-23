@@ -10,7 +10,7 @@ For Dominik, Jacob and the product strategist. 2026-12-23. Everything about athl
 
 **What doesn't:**
 
-1. **ATHLE never steps back.** 9,108 times a lift with missed reps came up again in a normal week. It asked for less 29 times.
+1. **ATHLE hardly ever steps back.** 9,108 times a lift with missed reps came up again in a normal week. It asked for less 29 times.
 2. **The second season doesn't exist** until someone types it in. Without it, one lifter trained 60 instead of 43 strength sets a week, through his competitions.
 3. **One word halves the training.** The same weekly calendar gives 12 strength sets as "games" and 6 as "meets".
 4. **One tap doubles it.** "Some experience" instead of "new" more than doubles the sets from the next day.
