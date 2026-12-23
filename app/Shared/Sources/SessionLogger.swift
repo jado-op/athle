@@ -34,6 +34,9 @@ public struct SessionLogger {
             distanceM: distanceM, contacts: contacts, side: side, session: session
         )
         modelContext.insert(set)
+        // Long breaks between sets aren't training time (`finishSession`).
+        WorkoutClockStore.save(.logging(WorkoutClockStore.load(sessionID: session.clientId), sessionID: session.clientId,
+                                        start: session.startedAt, at: .now, seconds: seconds, distanceM: distanceM))
         // Changed since its last upload: send it again (the server upserts by clientId).
         session.syncedAt = nil
         try modelContext.save()
@@ -82,9 +85,11 @@ public struct SessionLogger {
     /// than asked for, since the athlete already told the app when they
     /// started.
     /// `sessionRPE` nil: the athlete didn't rate it — kept as unknown, never filled in. `awaySeconds`: how long the
-    /// app was closed in between (`OpenWorkout`); a workout carried on hours later isn't hours long.
+    /// app was closed in between (`OpenWorkout`); a workout carried on hours later isn't hours long. The same for an
+    /// app that stayed open: more than half an hour without a set is a break (`WorkoutClock`).
     public func finishSession(_ session: Session, sessionRPE: Int?, awaySeconds: Double = 0, now: Date = .now) throws {
-        let active = OpenWorkout.activeSeconds(start: session.startedAt, now: now, away: awaySeconds)
+        let active = OpenWorkout.activeSeconds(start: session.startedAt, now: now,
+                                               away: WorkoutClockStore.away(sessionID: session.clientId, closed: awaySeconds, now: now))
         // The end follows the active time, as `close` does, so Health gets the workout's real length too.
         session.endedAt = session.startedAt.addingTimeInterval(active)
         // 0 on the scale is rest; a finished workout is at least 1 (the server's range).

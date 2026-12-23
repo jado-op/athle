@@ -1,0 +1,41 @@
+{
+  "title": "Checker self-test: Three sets in a new lifter's first workout",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "beginner",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ],
+    "newcomer": true
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [],
+  "inject": [
+    {
+      "day": 0,
+      "kind": "session"
+    },
+    {
+      "day": 0,
+      "kind": "item",
+      "slug": "goblet-squat"
+    }
+  ],
+  "expect": [
+    "SIM-START-SETS"
+  ],
+  "seed": "1"
+}

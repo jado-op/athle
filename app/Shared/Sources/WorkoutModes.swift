@@ -88,19 +88,19 @@ public enum WorkoutMode: String, Sendable {
 
     public var title: String {
         switch self {
-        case .afterPractice: "After-practice workout"
-        case .gymDay: "Gym day"
-        case .mobility: "Mobility & movement prep"
-        case .travel: "Travel workout"
+        case .afterPractice: "After practice"
+        case .gymDay: "Gym workout"
+        case .mobility: "Stretching"
+        case .travel: "No equipment"
         }
     }
 
     public var explanation: String {
         switch self {
-        case .afterPractice: "Practice already trained your sport. This adds strength and injury prevention — short, so you still recover."
-        case .gymDay: "No practice today, so this is your main strength and power session."
-        case .mobility: "Loosen up for your sport, then calm down with slow breathing."
-        case .travel: "Keep the habit going in a hotel room or at home — no equipment needed."
+        case .afterPractice: "Practice trained your sport. This adds a little strength. Short, so you still recover."
+        case .gymDay: "No practice today, so there's time for your main workout."
+        case .mobility: "Easy stretching for your sport, then slow breathing."
+        case .travel: "For a hotel room or at home. It needs nothing."
         }
     }
 }
@@ -116,9 +116,9 @@ public enum PrepMoment: String, Sendable {
 
     public var title: String {
         switch self {
-        case .beforePractice: "Movement prep"
-        case .evening: "Evening mobility"
-        case .anytime: "Mobility"
+        case .beforePractice: "Warm-up"
+        case .evening: "Evening stretch"
+        case .anytime: "Stretching"
         }
     }
 

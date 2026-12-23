@@ -1,0 +1,34 @@
+{
+  "title": "Soccer midfielder, 13, says \"I train regularly\", joins on a Wednesday",
+  "focus": "Under 14 every answer trains at the starting level; season not known for four weeks; first workout right here.",
+  "athlete": {
+    "id": "sim27-114",
+    "equipment": "bodyweight",
+    "experience": "experienced",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 13,
+    "newcomer": true,
+    "joinDay": 2,
+    "seasonKnownDay": 28,
+    "goals": []
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 84,
+  "events": [
+    {
+      "kind": "break",
+      "day": 0,
+      "until": 1
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

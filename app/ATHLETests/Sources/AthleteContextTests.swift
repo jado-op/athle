@@ -326,7 +326,8 @@ final class AthleteContextTests: XCTestCase {
         let day = trainingDay(AthleteContext.signals(events, on: morning(1), calendar: calendar))
         let decision = SessionPlanner.decide(day)
         let lines = PlanExplanation.contextLines(Set(decision.reasons), day: day, decision: decision)
-        XCTAssertEqual(lines.first, "Practice gave you a lot of sprinting, and you said your legs are still very tired. Today stays away from hard leg work, jumps and sprints.")
+        XCTAssertEqual(Array(lines.prefix(2)), ["You said your legs are very tired, so no hard leg work, jumps or sprints today.",
+                                          "You sprinted a lot at practice, so no sprints today."])
     }
 
     func testNothingToldChangesNothing() {

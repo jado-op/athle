@@ -95,7 +95,9 @@ test('asking a parent needs no account; the app polls with its secret only', asy
 
     const page = await (await fetch(`${url}/consent/${row.token}`)).text();
     assert.match(page, /Yes, I agree/);
-    assert.match(page, /encrypted backup/i);
+    assert.match(page, /Apple or Google/);
+    assert.match(page, /pain notes and interview answers are locked/);
+    assert.doesNotMatch(page, /encrypted backup|anything they write stay/i, 'practice and game notes are readable on the server (N21)');
     assert.match(page, /Léa-Marie is under 16/);
 
     assert.equal((await decide(url, row.token, 'approve')).status, 200);
