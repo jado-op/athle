@@ -12,16 +12,21 @@ enum WinterIcon {
 
     static var enabled: Bool { AppLogo.winterEnabled }
 
-    /// Puts the icon that fits today and the setting in place (no change, no call).
-    @MainActor static func apply(date: Date = .now) async {
+    /// Puts the icon that fits today and the setting in place (no change, no call). The icon never changes back by
+    /// itself in spring: iOS shows its alert on every change, so the way back waits for the athlete's own touch of the
+    /// switch or a yes to the spring notice (`userInitiated`, F320).
+    @MainActor static func apply(date: Date = .now, userInitiated: Bool = false) async {
         let app = UIApplication.shared
         guard app.supportsAlternateIcons else { return }
         // Worn from before the switch became a yes: that counts as one.
         if AppLogo.winterChoice == nil, FirstOpen.winterIcon(stored: nil, wearing: app.alternateIconName == name) {
             UserDefaults.standard.set(true, forKey: storageKey)
         }
+        let wearing = app.alternateIconName == name
         let wanted: String? = enabled && AppLogo.isWinter(date) ? name : nil
-        guard app.alternateIconName != wanted else { return }
+        guard wearing != (wanted != nil) else { return }
+        // Winter icon worn, season over, switch still on: only the athlete's own action takes it off.
+        if wearing, enabled, !userInitiated { return }
         try? await app.setAlternateIconName(wanted)
     }
 }
