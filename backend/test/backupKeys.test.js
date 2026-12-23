@@ -23,6 +23,7 @@ const READABLE = {
   'progress.effortAskedOpenlySince': 'later', 'progress.frozenDays': 'later', 'progress.practiceLogs': 'later', 'progress.pushUps': 'later',
   'progress.pushUpWatchTaps': 'later', 'progress.pushUpWorkoutSets': 'later', 'progress.readinessOverrideDay': 'later', 'progress.sessionKinds': 'later',
   'progress.trackingLevel': 'later', 'profile.recruiting': 'later', 'profile.struggles': 'later', 'profile.trainingExperience': 'later',
+  'profile.experienceKeptOn': 'later', 'profile.experienceLater': 'later', 'profile.seasonUnknown': 'later', 'profile.trainingExperienceSince': 'later',
   'profile.trainingExperienceUnsure': 'later', 'calendar.editedGames': 'later', 'calendar.feeds': 'later', 'calendar.hiddenGames': 'later',
 };
 /** Names of pictures (SF Symbols), not of settings. */

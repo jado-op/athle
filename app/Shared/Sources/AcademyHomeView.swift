@@ -662,7 +662,7 @@ struct AcademyHomeView: View {
         m.knowledge = TwinKnowledgeStore.current(athlete, state: state)
         // First-seen dates are noted whenever the page is open, not only on its own page.
         m.state = TwinKnowledgeStore.noteFirstSeen(m.knowledge.lines)
-        m.letter = TwinKnowledgeStore.weekOneLetter(m.knowledge, state: m.state, athlete: athlete) ?? TwinKnowledgeStore.letter(m.knowledge, state: m.state)
+        m.letter = TwinKnowledgeStore.weekOneLetter(m.knowledge, state: m.state, athlete: athlete) ?? TwinKnowledgeStore.letter(m.knowledge, state: m.state, joined: athlete.createdAt)
         let input = TwinInputBuilder.input(athlete: athlete, state: m.state)
         m.report = TwinAnalysis.report(input)
         m.records = Performances.records(lifts: input.lifts, tests: input.tests, custom: m.state.performances)

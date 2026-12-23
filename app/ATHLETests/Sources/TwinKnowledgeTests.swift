@@ -287,7 +287,8 @@ final class TwinKnowledgeTests: XCTestCase {
         AppLanguage.set("de")
         XCTAssertEqual(TwinKnowledgeEngine.short(day(-6), calendar), "9. Jan.")
         AppLanguage.set("en")
-        XCTAssertEqual(TwinKnowledgeEngine.short(day(-6), calendar), "Jan 9")
+        // The order follows the phone's region (US "Jan 9", elsewhere "9 Jan").
+        XCTAssertTrue(["Jan 9", "9 Jan"].contains(TwinKnowledgeEngine.short(day(-6), calendar)))
     }
 
     /// B125: one workout in four weeks is not "none".
