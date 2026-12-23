@@ -606,7 +606,10 @@ struct ShareWorkoutSheet: View {
 
     /// What was shared: the title and the exercises, as text (additive key; older shares have none and stay trusted).
     private static func signature(_ workout: CustomWorkout) -> String {
-        let data = (try? JSONEncoder().encode(workout.items)) ?? Data()
+        // Sorted keys: without them the same workout can encode in another order after a restart and its code would vanish.
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        let data = (try? encoder.encode(workout.items)) ?? Data()
         // FNV-1a: stable between launches (Swift's hashValue is not).
         var hash: UInt64 = 14_695_981_039_346_656_037
         for byte in data { hash = (hash ^ UInt64(byte)) &* 1_099_511_628_211 }

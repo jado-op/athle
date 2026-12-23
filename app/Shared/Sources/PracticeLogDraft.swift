@@ -4,7 +4,10 @@ import Foundation
 public enum PracticeEffort {
     public static let words = ["Very easy", "Easy", "Medium", "Hard", "As hard as I can"]
 
-    /// "Easy" … "All out"; nil for a value outside 1 to 5.
+    /// The words on the app's one effort scale, 0 to 10 (canon: 2, 3, 5, 7, 9), as the evening and the workout check save it.
+    public static let rpe = [2, 3, 5, 7, 9]
+
+    /// "Easy" … "As hard as I can"; nil for a value outside 1 to 5.
     public static func word(_ hard: Int) -> String? {
         (1...5).contains(hard) ? words[hard - 1] : nil
     }
@@ -60,8 +63,8 @@ public struct PracticeLogDraft: Equatable, Sendable {
     public var enjoyment: Int?
     public var ratings: [String: Int] = [:]
     public var note = ""
-    /// Ratings or the note were opened and changed: only then are they written back.
-    public var detailsEdited = false
+    /// The note as the form showed it: it is written back only when the athlete changed it.
+    private var openedNote = ""
 
     public init() {}
 
@@ -72,14 +75,16 @@ public struct PracticeLogDraft: Equatable, Sendable {
             return
         }
         types = Set(log.types)
-        hard = log.saidHard ?? 0
+        // The evening's 0 to 10 answer is an answer too; a watch's guess and the old form's preset 3 are not.
+        hard = log.rpe != nil ? log.hard : log.saidHard ?? 0
         went = log.saidWent
         mood = log.saidWent > 0 || log.went == 0 ? log.mood : 0
         minutes = log.minutes
         intent = log.intent
         enjoyment = log.enjoyment
         ratings = log.ratings
-        note = log.note ?? ""
+        note = log.shownNote ?? ""
+        openedNote = note
     }
 
     /// Saving needs an answer to "How hard?" (the log always carries one), or a saved log whose effort stays.
@@ -90,18 +95,18 @@ public struct PracticeLogDraft: Equatable, Sendable {
                     typeOrder: [String]) -> PracticeLog {
         var log = existing ?? PracticeLog(id: id, day: day, sportSlug: sportSlug, types: [], hard: 3, went: 0, mood: 0)
         log.types = typeOrder.filter { types.contains($0) } + types.subtracting(typeOrder).sorted()
-        let newHard = hard > 0 ? hard : log.hard
-        // The evening's 0 to 10 effort stays while the 1 to 5 effort is unchanged.
-        if log.hard != newHard { log.rpe = nil }
-        log.hard = newHard
+        // The evening's exact 0 to 10 answer stays while the word is the same. A new answer is saved on that scale too:
+        // `hard` alone doesn't tell the plan and the twin that the athlete said it.
+        if hard > 0, log.hard != hard || (log.rpe == nil && log.saidHard == nil) { log.rpe = PracticeEffort.rpe[min(max(hard, 1), 5) - 1] }
+        if hard > 0 { log.hard = hard }
         log.went = went
         log.mood = mood
         log.minutes = minutes
         log.intent = intent
         log.enjoyment = enjoyment
-        if detailsEdited {
+        log.ratings = ratings
+        if note != openedNote {
             let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
-            log.ratings = ratings
             log.note = trimmed.isEmpty ? nil : trimmed
         }
         return log

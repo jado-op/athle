@@ -170,6 +170,8 @@ public struct WorkoutModeContext {
     public var experience: TrainingExperience
     /// Nil: worked out from the practice schedule and the time of day.
     public var prepMoment: PrepMoment?
+    /// Places that hurt now, read once per context: `usable` asks for every exercise (N074).
+    let painAreas: Set<PainArea> = Set(PainStore.report()?.areas ?? []).union(PainFollowUp.pending()?.areas ?? [])
 
     public init(catalogue: Catalogue, sport: SportInfo?, positionSlug: String?, formatSlug: String?,
                 equipment: Set<String>, trainsUnderCoach: Bool, age: Int, date: Date = .now, struggles: [Struggle] = [],
@@ -378,14 +380,6 @@ public enum WorkoutModeBuilder {
             && item.defaultDose.kind != "contacts"
             && context.experience.allows(item)
             // N074: the open-pain promise holds for stretching, after-practice and travel workouts too.
-            && !PainFilter.loads(item, areas: TodaysPain.areas())
-    }
-
-    /// N074: "Your knee is left out today." on the pages of these workouts while something hurts; nil otherwise.
-    public static func painNote() -> String? {
-        let areas = TodaysPain.areas().sorted { $0.rawValue < $1.rawValue }
-        guard !areas.isEmpty else { return nil }
-        if areas.count == 1, let area = areas.first { return tr("Your \(area.title.lowercased()) is left out today.") }
-        return tr("Left out today because it hurts: \(areas.map { $0.title.lowercased() }.joined(separator: ", ")).")
+            && !PainFilter.loads(item, areas: context.painAreas)
     }
 }

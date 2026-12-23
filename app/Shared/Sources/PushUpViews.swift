@@ -332,7 +332,11 @@ struct PushUpRow: View {
         .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         .sensoryFeedback(Haptics.up, trigger: added)
         .onAppear { log = PushUpStore.load() }
-        // Workout sets and the Watch add to the counter too (B100).
+        // Workout sets, an edited or deleted workout and the Watch change the counter too (B100).
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).receive(on: RunLoop.main)) { _ in
+            let fresh = PushUpStore.load()
+            if fresh != log { log = fresh }
+        }
         .onReceive(NotificationCenter.default.publisher(for: WeeklyPlan.inputsChanged)) { _ in log = PushUpStore.load() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { log = PushUpStore.load() } }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in

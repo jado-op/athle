@@ -59,10 +59,12 @@ struct CalendarSource {
     let games: [String: [Competition]]
     let planned: [String: GeneratedSession]
     let todayPlan: GeneratedSession?
+    let workoutDone: Bool
     let practiceFrom: Date
     let event: String
     /// Results by game id, read once per draw (N055, B102).
     let results: [String: CompetitionResult]
+    let evenings: [String: GameEvening]
 
     /// `ahead`: planned days beyond this week (the plan of record passes next
     /// week); by default only tomorrow from it, so Sunday's "tomorrow" isn't empty.
@@ -80,12 +82,14 @@ struct CalendarSource {
                              uniquingKeysWith: { first, _ in first })
         // Today: the one workout Home, Workout, the Watch and the widgets show.
         todayPlan = catalogue.itemsBySlug.isEmpty ? nil : TodayEngine.todaysPick(athlete: athlete, week: week, catalogue: catalogue)?.session
+        workoutDone = TodayEngine.workoutDone(athlete, calendar: calendar)
         // B096: only the past is limited to the season (a practice before it never happened as far as the app knows);
         // today and ahead always show the schedule, even before the season starts.
         practiceFrom = min(athlete.activeSport?.seasonStart ?? calendar.date(byAdding: .year, value: -1, to: .now) ?? .now,
                            calendar.startOfDay(for: .now))
         event = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game"
         results = CompetitionStore.results()
+        evenings = CompetitionStore.evenings()
     }
 
     func items(on date: Date) -> [TrainingCalendar.Item] {
@@ -105,18 +109,19 @@ struct CalendarSource {
         }
         if let log = practiceLogs[key] {
             facts.practiceLogged = Self.practiceSummary(log)
-        } else if date >= practiceFrom, PracticeSchedule.hasPractice(on: date, calendar: calendar) {
+        } else if PracticeSchedule.hasPractice(on: date, calendar: calendar), date >= practiceFrom || isDatedPractice(date, key) {
             facts.practiceScheduled = PracticeSchedule.time(on: date, calendar: calendar)?.label ?? ""
         }
         for game in games[key] ?? [] {
             let title = game.kind == .game ? event : game.kind.rawValue.capitalized
-            facts.games.append((title: title, detail: ([GameClock.timeText(game.date, calendar: calendar)].compactMap { $0 } + [game.isHome ? "home" : "away"]).joined(separator: " · ")))
+            facts.games.append((title: title, detail: ([GameClock.timeText(game.date, calendar: calendar)].compactMap { $0 } + [AppLanguage.t(game.isHome ? "Home" : "Away")]).joined(separator: " · ")))
             let result = results[game.id]
-            // Played = a result or the evening's rating exists (B102): the day sheet then stops saying "still to come".
-            facts.gameInfo.append(.init(id: game.id, played: result != nil || CompetitionStore.rating(for: game.id) != nil, result: result?.summary))
+            // Played = a result exists or the evening asked about it, "Didn't play" included (B102): no longer "still to come".
+            facts.gameInfo.append(.init(id: game.id, played: result != nil || evenings[game.id] != nil, result: result?.summary))
         }
         if facts.when == .today {
-            facts.plannedWorkout = todayPlan.map { (title: $0.title, minutes: $0.estimatedMinutes) }
+            // The one answer to "is today's workout done": an easy run leaves the planned one open.
+            facts.plannedWorkout = workoutDone ? nil : todayPlan.map { (title: $0.title, minutes: $0.estimatedMinutes) }
         } else if facts.when == .future, let session = planned[key] {
             facts.plannedWorkout = (title: session.title, minutes: session.estimatedMinutes)
         }
@@ -134,11 +139,16 @@ struct CalendarSource {
         return facts
     }
 
+    /// An extra training or a team-calendar practice has its own date: it shows whatever the season's start is (B096).
+    private func isDatedPractice(_ date: Date, _ key: String) -> Bool {
+        !ExtraPractices.on(key).isEmpty || ScheduleStore.imported.practices(on: date, calendar: calendar).contains { !$0.cancelled }
+    }
+
     static func title(_ kind: WorkoutKind, _ session: Session) -> String {
         switch kind {
-        case .afterPractice: "After-practice workout"
+        case .afterPractice: "After practice"
         case .mobility: "Stretching & mobility"
-        case .travel: "Travel workout"
+        case .travel: "No equipment"
         case .coach: "Workout from your coach"
         case .gym: HealthWorkoutInbox.isTold(session) || session.source != .phone ? "Workout" : "Gym workout"
         }
@@ -149,7 +159,7 @@ struct CalendarSource {
         var parts: [String] = []
         if !log.types.isEmpty { parts.append(log.types.joined(separator: ", ")) }
         if let minutes = log.minutes { parts.append(tr("\(minutes) min")) }
-        let words = PracticeEffort.summary(hard: log.hard, hardSaid: log.saidHard != nil, went: log.saidWent)
+        let words = PracticeEffort.summary(hard: log.hard, hardSaid: log.rpe != nil || log.saidHard != nil, went: log.saidWent)
         if !words.isEmpty { parts.append(words) }
         return parts.joined(separator: " · ")
     }
@@ -220,6 +230,7 @@ struct ProgressTabView: View {
                 VStack(alignment: .leading, spacing: Layout.section) {
                     // The week lives once, in the Workout tab's strip (owner, 2026-11-27).
                     calendarCard(source)
+                    MuscleTrainingRow(athlete: athlete, catalogue: catalogue)
                     practiceSection
                     statsSection
                     workoutsSection
@@ -231,11 +242,14 @@ struct ProgressTabView: View {
             }
             .scrollIndicators(.hidden)
             .appScreen(.hero)
-            .navigationTitle("Training calendar")
+            .navigationTitle("Calendar")
             .navigationBarTitleDisplayModeInline()
-            .sheetBar("Training calendar", onClose: { dismiss() })
+            .sheetBar("Calendar", onClose: { dismiss() })
             .onAppear {
                 revision += 1
+                if IntentRoute.take([.logPractice]) != nil { loggingPractice = DayBox(date: .now) }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: IntentRoute.didChange).receive(on: RunLoop.main)) { _ in
                 if IntentRoute.take([.logPractice]) != nil { loggingPractice = DayBox(date: .now) }
             }
             .task { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
@@ -270,7 +284,7 @@ struct ProgressTabView: View {
             // The app's one segmented switch. Month is free; the whole season and year are Pro.
             SegmentSwitch(options: Zoom.allCases, selection: Binding(get: { zoom }, set: { value in
                 if value != .month && !ProAccess.isPro { paywall = .fullSeasonCalendar } else { zoom = value }
-            })) { $0.rawValue }
+            })) { $0 == .month ? $0.rawValue : proTagged($0.rawValue) }
             .frame(maxWidth: .infinity)
             switch zoom {
             case .month: monthView(source)
@@ -452,7 +466,7 @@ struct ProgressTabView: View {
             SectionHeader("Practice log")
             // The app's one segmented switch and one line, not two boxes.
             VStack(alignment: .leading, spacing: Space.xs) {
-                SegmentSwitch(options: TrackingLevel.allCases, selection: trackingSelection) { $0.title }
+                SegmentSwitch(options: TrackingLevel.allCases, selection: trackingSelection) { $0 == .exact ? proTagged($0.title) : $0.title }
                 Text(tracking == .easy ? "Time, effort, mood and result." : "Plus each part of your sport.")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
@@ -628,7 +642,7 @@ struct ProgressTabView: View {
         case .gym: "Gym workout"
         case .afterPractice: "After practice"
         case .mobility: "Stretching & mobility"
-        case .travel: "Travel workout"
+        case .travel: "No equipment"
         case .coach: "From your coach"
         }
     }
@@ -678,7 +692,7 @@ struct DayDetailSheet: View {
                     // A game day without practice offers the game's result (in its row), not a practice log (N055).
                     if !isFuture, !(items.contains { $0.kind == .game } && !items.contains { $0.kind == .practice }) {
                         Button { onLogPractice() } label: {
-                            Label(PracticeLogStore.log(on: DayKey.of(date)) == nil ? "Log a team practice on this day" : "Edit this practice",
+                            Label(PracticeLogStore.log(on: DayKey.of(date)) == nil ? "Log a practice" : "Edit this practice",
                                   systemImage: "square.and.pencil")
                         }
                         .buttonStyle(.secondary)
@@ -941,7 +955,6 @@ struct PracticeLogSheet: View {
                             ForEach(1...4, id: \.self) { value in
                                 Button {
                                     draft.ratings[component] = draft.ratings[component] == value ? nil : value
-                                    draft.detailsEdited = true
                                 } label: {
                                     Text(SportPractice.ratingWords[value - 1])
                                         .font(.caption.weight(.semibold))
@@ -959,7 +972,7 @@ struct PracticeLogSheet: View {
             }
         }
         section("Note (optional)") {
-            TextField("Anything to remember?", text: Binding(get: { draft.note }, set: { draft.note = $0; draft.detailsEdited = true }), axis: .vertical)
+            TextField("Anything to remember?", text: $draft.note, axis: .vertical)
                 .lineLimit(2...4)
                 .fieldSurface()
         }
