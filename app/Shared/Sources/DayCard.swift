@@ -16,6 +16,8 @@ public struct DayCard: Equatable, Sendable {
     /// The card's link; every kind that is not a workout or check-in opens Home.
     public var link: String
 
+    /// The route name in a notification's userInfo for "open Home" (the game note).
+    public static let todayRoute = "today"
     public static let todayLink = "athle://today"
     public static let workoutLink = "athle://workout"
     public static let checkInLink = "athle://checkin"
