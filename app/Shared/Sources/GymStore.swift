@@ -332,6 +332,17 @@ enum GymHistoryBuilder {
         return history
     }
 
+    /// The push-ups tapped into the counter, for the body map: without the ones a workout logged, those are its own sets.
+    static func pushUpSets(_ catalogue: Catalogue, calendar: Calendar = .current) -> [MuscleTraining.LoggedSet] {
+        guard let muscles = catalogue.item("push-up")?.muscles else { return [] }
+        var taps = PushUpStore.load()
+        for entry in PushUpStore.workoutSets().values {
+            let parts = entry.split(separator: "|")
+            if parts.count == 2, let reps = Int(parts[1]) { taps.remove(reps, on: String(parts[0])) }
+        }
+        return MuscleTraining.pushUpSets(taps, muscles: muscles, calendar: calendar)
+    }
+
     /// Today's gym request: the athlete's pick when they made one, the
     /// advisor's otherwise. `draft`: what the gym page shows right now, before anything is saved.
     static func request(_ athlete: Athlete, day: TrainingDay, catalogue: Catalogue, draft: GymChoiceStore.Choice? = nil,

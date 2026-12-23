@@ -74,17 +74,17 @@ final class WeekBalanceTests: XCTestCase {
         behind.pullBehind = true
         let (decision, session) = build(behind)
         XCTAssertTrue(decision.reasons.contains(.weekPullBehind))
-        let anchors = session.items.filter { $0.rationale.hasPrefix("Anchor") }.compactMap { profile($0.itemSlug) }
+        let anchors = session.items.filter { $0.isMainLift }.compactMap { profile($0.itemSlug) }
         XCTAssertEqual(anchors.first.flatMap(WeekBalance.side), .pull, "the row leads")
         XCTAssertEqual(anchors.filter { WeekBalance.side($0) == .pull }.count, 2, "a vertical pull joins as an anchor")
 
         var quick = day(gym: request(.upper, .quick))
         quick.pullBehind = true
-        let quickAnchors = build(quick).1.items.filter { $0.rationale.hasPrefix("Anchor") }.compactMap { profile($0.itemSlug) }
+        let quickAnchors = build(quick).1.items.filter { $0.isMainLift }.compactMap { profile($0.itemSlug) }
         XCTAssertTrue(quickAnchors.allSatisfy { WeekBalance.side($0) == .pull }, "a quick session keeps the two pulls")
 
         let (_, usual) = build(day(gym: request(.upper, .standard)))
-        let usualAnchors = usual.items.filter { $0.rationale.hasPrefix("Anchor") }.compactMap { profile($0.itemSlug) }
+        let usualAnchors = usual.items.filter { $0.isMainLift }.compactMap { profile($0.itemSlug) }
         XCTAssertEqual(usualAnchors.first.flatMap(WeekBalance.side), .push, "balanced weeks keep the usual order")
     }
 
@@ -100,7 +100,8 @@ final class WeekBalanceTests: XCTestCase {
         history.sides = WeekBalance.Sides(push: 18, pull: 4, pushUps: 12)
         let advice = GymAdvisor.advise(day: day(), history: history)
         XCTAssertEqual(advice.focus, .upper)
-        XCTAssertTrue(advice.reason.contains("Pulling first: 18 pushing sets this week, 4 pulling"), advice.reason)
+        XCTAssertTrue((advice.details + [advice.reason]).contains("More pulling today, to balance your week."), "\(advice)")
+        XCTAssertTrue(advice.details.contains("This week: 18 pushing sets, 4 pulling."), "\(advice.details)")
     }
 
     // MARK: Runs, rides and sport
@@ -123,7 +124,7 @@ final class WeekBalanceTests: XCTestCase {
         var history = GymHistory(daysSince: [.upper: 1, .core: 1])
         history.legCardio = LegCardio(activity: "Run", daysAgo: 1, recoveryDays: 2)
         let advice = GymAdvisor.advise(day: day(), history: history)
-        XCTAssertEqual(advice.notToday[.lower], "Your run yesterday was hard on the legs — ready tomorrow")
+        XCTAssertEqual(advice.notToday[.lower], "Rest one more day")
         XCTAssertNil(history.daysSince[.lower], "leg day stays as due as before")
         XCTAssertEqual(history.stillRecovering.first { $0.region == .lower }?.days, 1)
 
@@ -135,7 +136,9 @@ final class WeekBalanceTests: XCTestCase {
         var history = GymHistory(daysSince: [.lower: 1, .upper: 3])
         history.legCardio = LegCardio(activity: "Run", daysAgo: 1, recoveryDays: 2)
         let advice = GymAdvisor.advise(day: day(), history: history)
-        XCTAssertTrue(advice.notToday[.lower]?.hasPrefix("Legs trained yesterday") ?? false, advice.notToday[.lower] ?? "")
+        // The lift needs three days, the run two: the longer rest is the one that is said.
+        XCTAssertEqual(advice.notToday[.lower], "Rest 2 more days")
+        XCTAssertFalse((advice.details + [advice.reason]).contains { $0.contains("run") })
     }
 
     func testThePlannerKeepsLegsLightAfterAHardRun() {
@@ -146,8 +149,8 @@ final class WeekBalanceTests: XCTestCase {
         XCTAssertTrue(decision.avoids(.heavyLowerBody))
         XCTAssertTrue(decision.avoids(.highImpact))
         XCTAssertLessThanOrEqual(decision.legBudget, 1)
-        XCTAssertEqual(session.title, "Legs, kept light")
-        XCTAssertTrue(session.explanation?.parts.contains { $0.answer.contains("Your run today was hard on the legs") } ?? false)
+        XCTAssertEqual(session.title, "Legs, light")
+        XCTAssertTrue(session.explanation?.parts.contains { $0.answer.contains("Your run today was hard on your legs.") } ?? false)
 
         var done = after
         done.legCardio = LegCardio(activity: "Run", daysAgo: 2, recoveryDays: 2)
@@ -179,7 +182,7 @@ final class WeekBalanceTests: XCTestCase {
         big.setsFull = [.lower]
         let (decision, trimmed) = build(big)
         XCTAssertTrue(decision.reasons.contains(.weekSetsFull))
-        let anchors = { (s: GeneratedSession) in s.items.filter { $0.rationale.hasPrefix("Anchor") }.map(\.itemSlug) }
+        let anchors = { (s: GeneratedSession) in s.items.filter { $0.isMainLift }.map(\.itemSlug) }
         XCTAssertEqual(anchors(trimmed), anchors(usual), "the main lifts stay")
         let sets = { (s: GeneratedSession) in s.items.filter { [.secondaryStrength, .accessory, .primaryStrength].contains($0.block) }.reduce(0) { $0 + $1.dose.sets } }
         XCTAssertLessThan(sets(trimmed), sets(usual))

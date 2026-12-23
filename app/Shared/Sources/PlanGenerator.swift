@@ -116,6 +116,8 @@ public struct GeneratedPlannedItem: Sendable, Equatable, Codable {
     /// One of the session's main lifts, the same for four weeks. A flag of its own (nil: not one), so no screen has to
     /// recognise it by the words of its reason.
     public var mainLift: Bool? = nil
+    /// Also true for a workout saved by a version that marked them only by the first word of the reason.
+    public var isMainLift: Bool { mainLift ?? rationale.hasPrefix("Anchor") }
 }
 
 public enum PlanGenerator {

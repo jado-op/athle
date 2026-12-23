@@ -29,6 +29,18 @@ final class MuscleTrainingTests: XCTestCase {
         XCTAssertEqual(report.stats(.glutes)?.sets ?? 0, 0.8, accuracy: 0.0001)
     }
 
+    // N056, N083: 770 counted push-ups and "chest hasn't been trained in four weeks" can't stand on one tab.
+    func testCountedPushUpsTrainTheChestButAreNoWorkout() {
+        let log = PushUpLog(days: ["2026-11-17": 60, "2026-11-10": 5])
+        let taps = MuscleTraining.pushUpSets(log, muscles: ["pectoralis-major": 0.9, "triceps-brachii": 0.7], calendar: calendar)
+        XCTAssertEqual(taps.count, 6, "one set per ten")
+        let report = MuscleTraining.report(sets(3, "Goblet squat", squat, daysAgo: 0), pushUps: taps, now: now, calendar: calendar)
+        XCTAssertGreaterThan(report.stats(.chest)?.sets ?? 0, 0)
+        XCTAssertEqual(report.workouts, 1)
+        XCTAssertEqual(report.totalSets, 3)
+        XCTAssertFalse(report.summary.contains("chest"), report.summary)
+    }
+
     func testStabilisersGetNoCredit() {
         let report = MuscleTraining.report(sets(3, "Goblet squat", squat, daysAgo: 0), now: now, calendar: calendar)
         XCTAssertEqual(report.stats(.core)?.sets, 0, "0.4 = stabiliser: a squat is not a core workout")
@@ -122,7 +134,7 @@ final class MuscleTrainingTests: XCTestCase {
         }
         let summary = MuscleTraining.report(all, now: now, calendar: calendar).summary
         XCTAssertTrue(summary.hasPrefix("Most of your training goes to your quads and glutes, about twice a week."), summary)
-        XCTAssertTrue(summary.contains("haven't been trained in four weeks."), summary)
+        XCTAssertTrue(summary.contains("Not trained in four weeks: "), summary)
         XCTAssertLessThanOrEqual(summary.count, 200, "short")
     }
 

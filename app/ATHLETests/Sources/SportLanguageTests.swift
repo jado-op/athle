@@ -55,7 +55,7 @@ final class SportLanguageTests: XCTestCase {
         day.event = ski.event
         day.eventPast = ski.past
         XCTAssertEqual(GymAdvisor.advise(day: day, history: GymHistory(daysSince: [.upper: 3, .lower: 5])).notToday[.lower],
-                       "Race tomorrow — legs stay fresh")
+                       "Race tomorrow")
         day.daysToNextGame = nil
         day.daysSinceLastGame = 1
         XCTAssertEqual(GymAdvisor.advise(day: day, history: GymHistory(daysSince: [.upper: 3, .lower: 5])).notToday[.lower],
