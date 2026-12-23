@@ -128,6 +128,7 @@ struct WatchActivityView: View {
 
     @State private var workout = WorkoutManager()
     @State private var ended = false
+    @State private var minutes = 0
     @State private var countdown = 3
 
     private var type: HKWorkoutActivityType {
@@ -139,6 +140,12 @@ struct WatchActivityView: View {
         case "walk": .walking
         default: .flexibility
         }
+    }
+
+    /// The iPhone asks only about what counts as training (`WorkoutTagging.minimumMinutes`): a short walk doesn't.
+    private var asks: Bool {
+        WorkoutTagging.countsAsTraining(activity: HealthKitManager.activityName(type), minutes: minutes,
+                                        averageHeartRate: workout.averageHeartRate > 0 ? workout.averageHeartRate : nil, age: age)
     }
 
     var body: some View {
@@ -160,7 +167,7 @@ struct WatchActivityView: View {
                     VStack(spacing: 8) {
                         Image(systemName: "checkmark.circle.fill").font(.system(size: 30)).foregroundStyle(AppTheme.spark)
                         Text(tr("\(activity.title) saved")).font(.system(size: 16, weight: .semibold)).multilineTextAlignment(.center)
-                        Text("Your iPhone asks how it went.").font(.system(size: 12)).foregroundStyle(WatchInk.secondary)
+                        Text(asks ? "Your iPhone asks how it went." : "Saved in Apple Health. It's too short to count as training.").font(.system(size: 12)).foregroundStyle(WatchInk.secondary)
                         Button("Done", action: onClose).buttonStyle(.spark)
                     }
                 } else {
@@ -204,7 +211,8 @@ struct WatchActivityView: View {
             }
             .buttonStyle(.glass)
             Button("End") {
-                workout.end { _ in
+                minutes = workout.elapsed() / 60
+                workout.end(tracked: activity.id) { _ in
                     WKInterfaceDevice.current().play(.success)
                     ended = true
                 }

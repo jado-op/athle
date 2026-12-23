@@ -81,6 +81,15 @@ final class PlanStore {
         return thisWeek
     }
 
+    /// Log out and Delete account: the last athlete's plan leaves memory too, so nobody's first plan is compared with it
+    /// ("changed on 3 days") or shown from it.
+    func reset() {
+        weeks = []
+        thisWeek = nil
+        record = nil
+        setChanges([])
+    }
+
     /// Tomorrow's plan for each evening the record covers, keyed by the
     /// evening's `DayKey`, in words fit for a Lock Screen (P13): only days
     /// with training or practice; rest, off and game days keep their own note.
