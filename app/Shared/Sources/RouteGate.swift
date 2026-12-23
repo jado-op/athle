@@ -6,7 +6,7 @@ import SwiftUI
 @MainActor
 enum RouteGate {
     /// Whoever presents sheets over the tabs closes them when this arrives (`.closesForRoutes`).
-    static let closeSheets = Notification.Name("RouteGate.closeSheets")
+    nonisolated static let closeSheets = Notification.Name("RouteGate.closeSheets")
 
     static var workoutOnScreen: Bool { SessionLogger.openOnScreen != nil }
 

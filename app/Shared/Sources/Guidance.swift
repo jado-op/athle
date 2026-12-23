@@ -423,7 +423,7 @@ struct HelpCenterView: View {
             }
             .painPage(isPresented: $showingPain)
             .sheet(isPresented: $showingTell) {
-                if let context { TellView(athlete: context.athlete, onChanged: PainIntake.changed) }
+                if let context { TellView(athlete: context.athlete, onChanged: { PainIntake.changed() }) }
             }
         }
     }

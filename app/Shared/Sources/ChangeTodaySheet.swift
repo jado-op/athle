@@ -51,7 +51,7 @@ struct ChangeTodaySheet: View {
             case .tell:
                 TellView(athlete: athlete, catalogue: catalogue,
                          plannedGymDay: PlanStore.shared.thisWeek?.sessions.contains { Calendar.current.isDateInToday($0.date) } ?? false,
-                         onChanged: changed)
+                         onChanged: { changed() })
             case .away:
                 DayStatusSheet(current: DayStatusStore.status()) { status, days in
                     DayStatusStore.set(status, days: days)

@@ -164,7 +164,7 @@ struct GuardedLiveSession: View {
         let hurts = !TodaysPain.areas().isEmpty
         return VStack(spacing: 0) {
             SheetTopBar(onLeading: { dismiss() }) { EmptyView() }
-            PageWithButton(button: "Start", action: { step = .live(session) }) {
+            PageWithButton(button: "Start", underBar: true, action: { step = .live(session) }) {
                 ScreenTitle(session.title)
                 VStack(alignment: .leading, spacing: Space.xs) {
                     if hurts { line("We changed it. It leaves out what hurts.") }

@@ -5,7 +5,7 @@ import SwiftUI
 /// own prompt, because there is an exercise to stop. Present it as a sheet: `.painPage(isPresented:)`.
 struct PainPage: View {
     /// "Today's workout leaves out what hurts." is only said when one is left (`DayFacts.workout != nil`).
-    var workoutLeft: () -> Bool = { PainPage.workoutLeftToday() }
+    var workoutLeft: @MainActor () -> Bool = { PainPage.workoutLeftToday() }
     /// Places named somewhere else already ("my knee hurts" in Tell ATHLE).
     var suggested: Set<PainArea> = []
     /// Closed after something was saved.
@@ -191,14 +191,17 @@ enum PainNames {
 struct PageWithButton<Content: View, Below: View>: View {
     let button: String
     var enabled = true
+    /// A close bar stands above it.
+    var underBar = false
     let action: () -> Void
     @ViewBuilder let content: () -> Content
     @ViewBuilder let link: () -> Below
 
-    init(button: String, enabled: Bool = true, action: @escaping () -> Void, @ViewBuilder content: @escaping () -> Content,
+    init(button: String, enabled: Bool = true, underBar: Bool = false, action: @escaping () -> Void, @ViewBuilder content: @escaping () -> Content,
          @ViewBuilder link: @escaping () -> Below) {
         self.button = button
         self.enabled = enabled
+        self.underBar = underBar
         self.action = action
         self.content = content
         self.link = link
@@ -210,7 +213,7 @@ struct PageWithButton<Content: View, Below: View>: View {
                 VStack(alignment: .leading, spacing: Space.xl, content: content)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Layout.page)
-                    .padding(.top, Layout.titleTop + Layout.barButton)
+                    .padding(.top, underBar ? Layout.titleTop : Layout.titleTop + Layout.barButton)
                     .padding(.bottom, Space.xl)
             }
             QuestionFlowButton(title: button, enabled: enabled, action: action)
