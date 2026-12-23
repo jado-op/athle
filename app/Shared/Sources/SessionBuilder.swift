@@ -513,7 +513,7 @@ private struct BuildState {
             var anchorRng = SeededGenerator(seed: "\(seed)|\(group)")
             let item = choices[Int(anchorRng.next() % UInt64(choices.count))].item
             let replaced = matching.prefix(2).contains { stalled.contains($0.item.slug) } && !stalled.contains(item.slug)
-            let why = replaced ? slot.why + " A new exercise: the last one stopped going up." : slot.why
+            let why = replaced ? "A new main lift, because the last one stopped going up." : slot.why
             let quality = item.qualities.max { $0.value != $1.value ? $0.value < $1.value : $0.key > $1.key }?.key ?? ""
             picks.append((item, slot.block, why, quality))
             used.insert(item.slug)
@@ -1009,7 +1009,7 @@ private struct BuildState {
             if dose.kind == "time" { dose.seconds = min(dose.seconds ?? 20, 20) }
             rest = 45
         }
-        if let extra = extraSets[block] { dose.sets = max(1, min(dose.sets + extra, youth ? 3 : 4)) }
+        if let extra = extraSets[block] { dose.sets = max(extra <= -2 ? min(2, dose.sets) : 1, min(dose.sets + extra, youth ? 3 : 4)) }
         // A region at the week's set ceiling (`WeekBalance`): its smaller work one set lighter.
         if [.secondaryStrength, .accessory].contains(block), dose.sets > 1, quality != .injuryPrevention,
            (profile.isLower && day.setsFull.contains(.lower)) || (profile.isUpper && !profile.isLower && day.setsFull.contains(.upper)) {
@@ -1175,6 +1175,12 @@ private struct BuildState {
             if let i = picks.lastIndex(where: { $0.block == .power }) { picks.remove(at: i); trimmedHard = true; continue }
             if picks.filter({ $0.block == .prep }).count > 2, let i = picks.lastIndex(where: { $0.block == .prep }) { picks.remove(at: i); trimmedHard = true; continue }
             if let i = trimmableAccessory { picks.remove(at: i); trimmedHard = true; continue }
+            // A twenty-minute day for somebody who rests long between heavy sets: the drill goes, then one more set of the main
+            // lifts (never under two), so the time the athlete said is the time it takes.
+            if picks.contains(where: { $0.block == .primaryStrength }) {
+                if let i = picks.lastIndex(where: { $0.block == .skill }) { picks.remove(at: i); trimmedHard = true; continue }
+                if extraSets[.primaryStrength, default: 0] > -2 { extraSets[.primaryStrength] = -2; trimmedHard = true; continue }
+            }
             break
         }
         // Trimmed to fit: never grown back past the time.

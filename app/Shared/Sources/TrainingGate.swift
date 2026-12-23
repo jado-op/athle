@@ -196,7 +196,7 @@ public enum WatchGate {
         if let hold, !hold.allowsGentle || loads.isEmpty { return Start(leftOut: [], blocked: hold.explanation) }
         guard let reportedAt, !reported.isEmpty, (acknowledged ?? 0) < reportedAt else { return Start(leftOut: [], blocked: nil) }
         if reported.contains(.head) {
-            return Start(leftOut: [], blocked: "Training is paused until a doctor clears you after the head injury.")
+            return Start(leftOut: [], blocked: "Training is paused until a doctor clears you.")
         }
         let out = leftOut(loads: loads, areas: reported)
         return Start(leftOut: out, blocked: out.count == loads.count ? "Everything in this workout loads the area that hurts. Leave it for today." : nil)

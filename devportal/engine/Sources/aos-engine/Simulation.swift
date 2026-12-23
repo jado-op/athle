@@ -1581,7 +1581,8 @@ final class Simulator {
             // a first-sessions-back day or an in-season day is not the athlete's normal week).
             let dosing = ["WEEK_SETS_FULL", "FIRST_SESSIONS_BACK", "PAIN_RETURN", "TAPER", "IN_SEASON_KEEP_INTENSITY", "EXAM_OR_LONG_SCHOOL_DAY"]
             guard prev.day == p, prev.behaviour == nil, prev.phase == o.phase, prev.sessionType == o.sessionType,
-                  prev.durationTarget == o.durationTarget, dosing.allSatisfy({ prev.reasons.contains($0) == o.reasons.contains($0) }),
+                  // A full-body day gives each lift fewer sets than a day for one half of the body.
+                  prev.gymFocus == o.gymFocus, prev.durationTarget == o.durationTarget, dosing.allSatisfy({ prev.reasons.contains($0) == o.reasons.contains($0) }),
                   sameDeload ? prev.deloadWeek == o.deloadWeek : (!prev.deloadWeek && !prev.reasons.contains("DELOAD_WEEK")) else { return nil }
             return prev.items.first { $0.slug == slug && $0.block == "primaryStrength" }?.sets
         }.first
