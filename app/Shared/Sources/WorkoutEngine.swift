@@ -206,7 +206,7 @@ public enum TrainingStage: String, Codable, Sendable, CaseIterable {
     case performance
 
     public static func of(age: Int, experience: TrainingExperience) -> TrainingStage {
-        if experience == .beginner || age < 14 { return .foundation }
+        if experience == .beginner || age < TrainingExperience.answerCountsFromAge { return .foundation }
         if experience == .experienced, age >= 16 { return .performance }
         return .development
     }
@@ -507,7 +507,8 @@ public struct TrainingDay: Sendable {
         self.date = date
         self.phase = phase
         self.age = age
-        self.experience = experience
+        // Under 14 the starting level, in every rule that reads the day (owner decision 5), whoever built it.
+        self.experience = experience.atMost(age: age)
         self.demands = demands
         self.goals = goals
         self.practice = practice

@@ -46,7 +46,7 @@ public struct PlanGeneratorInput: Sendable {
     ) {
         self.painAreas = painAreas
         self.sessionsPerWeek = sessionsPerWeek
-        self.experience = experience
+        self.experience = experience.atMost(age: PlanGenerator.ageInYears(birthDate: birthDate, now: now))
         self.avoid = avoid
         self.sportSlug = sportSlug
         self.positionSlug = positionSlug
