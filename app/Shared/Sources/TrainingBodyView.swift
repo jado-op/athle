@@ -25,10 +25,10 @@ struct TrainingBodyView: View {
     var body: some View {
         HStack(alignment: .top, spacing: Space.xs) {
             if let facing {
-                figure(facing, label: facing == .front ? "Front" : "Back")
+                figure(facing, label: facing == .front ? "Front" : "From behind")
             } else {
                 figure(.front, label: "Front")
-                figure(.back, label: "Back")
+                figure(.back, label: "From behind")
             }
         }
         .accessibilityElement(children: .ignore)

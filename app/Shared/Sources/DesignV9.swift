@@ -446,7 +446,7 @@ struct SheetTopBar<Trailing: View>: View {
         HStack(spacing: Space.m) {
             switch leading {
             case .close: CircleIconButton(systemImage: "xmark", accessibilityLabel: leadingLabel ?? "Close", action: onLeading)
-            case .back: CircleIconButton(systemImage: "chevron.left", accessibilityLabel: leadingLabel ?? "Back", action: onLeading)
+            case .back: CircleIconButton(systemImage: "chevron.left", accessibilityLabel: leadingLabel ?? "Go back", action: onLeading)
             case .none: EmptyView()
             }
             if let progress {

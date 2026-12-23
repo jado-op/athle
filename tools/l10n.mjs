@@ -173,7 +173,7 @@ function extract(dry = false) {
         const text = lit.parts.map((p) => p.text).join('');
         const asked = /AppLanguage\.t\([^)]*$/.test(before);   // looked up on purpose: always a key
         // A sport's own words ("race", "raced", "training") go into sentences as values: they need keys too.
-        const sportWord = file.endsWith('SportLanguage.swift') && /^[A-Za-z][A-Za-z &'’]*$/.test(text)
+        const sportWord = /(SportLanguage|MuscleTraining)\.swift$/.test(file) && /^[A-Za-z][A-Za-z &'’]*$/.test(text)
           && !/^\s*:/.test(src.slice(readString(src, lit.start, false).end, readString(src, lit.start, false).end + 3));
         // B255: a literal handed straight to Text(, Button(, Label(, title:, label: or unit: is on screen ("Add", "Easy").
         const direct = /\b(?:Text|Button|Label|Toggle|navigationTitle|accessibilityLabel)\(\s*$|\b(?:title|label|unit)\s*:\s*$/.test(before) && /\p{L}/u.test(text) && !/^[a-z0-9_.\-\/:+#]+$/.test(text.trim());
