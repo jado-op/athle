@@ -61,9 +61,11 @@ enum WidgetSnapshotWriter {
         snapshot.language = AppLanguage.chosen
         if let weekInterval {
             let monday = Calendar.mondayFirst
+            // The same facts per day as the Workout tab's strip and the calendar (one model).
+            let source = CalendarSource(athlete: athlete, sessions: athlete.sessions, week: week, catalogue: catalogue, calendar: calendar)
             snapshot.weekMarks = (0..<7).map { offset in
                 guard let day = monday.date(byAdding: .day, value: offset, to: weekInterval.start) else { return "" }
-                if athlete.sessions.contains(where: { calendar.isDate($0.startedAt, inSameDayAs: day) && SessionKinds.kind(of: $0.clientId) != .mobility }) { return "done" }
+                if source.items(on: day).contains(where: { $0.state == .done && $0.kind != .mobility && $0.kind != .off }) { return "done" }
                 guard day >= calendar.startOfDay(for: today), let planned = PlanStore.shared.day(on: day, calendar: calendar) else { return "" }
                 if planned.items.contains(where: { $0.kind == .game }) { return "game" }
                 return planned.items.contains { $0.kind == .workout || $0.kind == .practice } ? "planned" : ""
@@ -71,8 +73,9 @@ enum WidgetSnapshotWriter {
         }
         // B219: practice is often the whole training; the widget, the Lock Screen, Siri and the Watch must say so.
         if let day = PlanStore.shared.day(on: today, calendar: calendar) {
-            snapshot.todayIsOff = day.kind == .off && day.items.contains { $0.kind == .off && $0.state == .planned } ? true : nil
-            if let practice = day.items.first(where: { $0.kind == .practice && $0.state != .done }) {
+            // Sick or paused on a game day too: never "Match day. Just warm up." then.
+            snapshot.todayIsOff = day.isDayOff || [.sick, .concussion].contains(DayStatusStore.status(on: today, calendar: calendar)) ? true : nil
+            if let practice = day.openPractice {
                 snapshot.practiceTitle = practice.title
                 if let time = PracticeSchedule.time(on: today, calendar: calendar) {
                     snapshot.practiceStart = calendar.date(bySettingHour: time.start / 60, minute: time.start % 60, second: 0, of: today)

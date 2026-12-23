@@ -36,9 +36,10 @@ public struct DayCard: Equatable, Sendable {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: from), to: calendar.startOfDay(for: to)).day ?? 0
     }
 
-    public static let none = DayCard(
-        kind: .none, title: "Open ATHLE", line: "Your training for today is one tap away.",
-        spoken: "Open ATHLE once today and I'll know your plan.", link: todayLink)
+    public static var none: DayCard {
+        DayCard(kind: .none, title: "Open ATHLE", line: "Your training for today is one tap away.",
+                spoken: tr("Open ATHLE once today and I'll know your plan."), link: todayLink)
+    }
 
     /// The card for `date` (now, or a later timeline entry): today's snapshot, tomorrow's fields after midnight.
     public static func make(_ snapshot: WidgetSnapshot?, at date: Date, calendar: Calendar = .current) -> DayCard {

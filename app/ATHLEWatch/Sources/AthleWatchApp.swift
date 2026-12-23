@@ -75,21 +75,37 @@ enum WatchSnapshotWriter {
         let today = payload.isForToday
         let checkedIn = payload.checkedInOnPhone && today || (athlete.map { AthleteStats.todaysCheckIn($0) != nil } ?? false)
         let sessionsThisWeek: Int = athlete.map { athlete in
-            let interval = Calendar.current.dateInterval(of: .weekOfYear, for: .now)
+            let interval = Calendar.mondayFirst.dateInterval(of: .weekOfYear, for: .now)
             return athlete.sessions.filter { interval?.contains($0.startedAt) ?? false }.count
         } ?? 0
+        // Today in the week the phone sent: practice and days off (B219), and the plan itself once the payload is from an
+        // earlier day (B229, F279).
+        let calendar = Calendar.current
+        let entry = payload.days?.first { calendar.isDateInToday($0.date) }
+        let planned = entry.flatMap { $0.kind == .workout ? $0 : nil }
         var snapshot = WidgetSnapshot(
             day: .now, sportName: payload.sportName,
-            sessionTitle: today ? payload.sessionTitle : nil,
-            sessionMinutes: today ? payload.sessionMinutes : nil,
+            sessionTitle: today ? payload.sessionTitle : planned?.title,
+            sessionMinutes: today ? payload.sessionMinutes : planned?.minutes,
             exerciseCount: today ? payload.items.count : 0,
-            isGameDay: today && payload.isGameDay, checkedIn: checkedIn, readiness: nil,
+            isGameDay: today ? payload.isGameDay : entry?.isGame == true, checkedIn: checkedIn, readiness: nil,
             nextGameDate: payload.nextGameDate,
             sessionsThisWeek: sessionsThisWeek, plannedThisWeek: 0
         )
         snapshot.doneToday = today && payload.doneToday == true || (athlete.map { WatchRootView.finishedToday($0) } ?? false)
         snapshot.eventWord = payload.eventWord
         snapshot.pushUpsToday = WatchPushUps.shown(payload)
+        // B177: the complication runs in its own process and adopts this language.
+        snapshot.language = payload.language
+        let held = today && payload.hold?.allowsGentle == false || IllnessStore.answer() == .yes
+        snapshot.todayIsOff = held || entry?.isDayOff == true ? true : nil
+        snapshot.practiceTitle = entry?.openPractice?.title
+        if let next = payload.days?.first(where: { calendar.isDateInTomorrow($0.date) }) {
+            snapshot.tomorrowDay = next.date
+            snapshot.tomorrowTitle = next.isDayOff ? "Rest day" : next.isGame ? tr("\(next.title) day") : next.title
+            snapshot.tomorrowMinutes = next.minutes
+            snapshot.tomorrowIsGame = next.isGame
+        }
         guard let url = WidgetSnapshot.fileURL, let data = try? JSONEncoder().encode(snapshot) else { return }
         try? data.write(to: url, options: .atomic)
         WidgetCenter.shared.reloadAllTimelines()
@@ -207,7 +223,7 @@ struct WatchRootView: View {
 
             // F280: the pages with something to say. Today, Week, Push-ups first; Body from the first reading,
             // Read once a lesson was sent, Breathe last.
-            WatchWeekPage(days: payload.days ?? [], nextEvent: payload.nextGameDate, eventWord: eventWord)
+            WatchWeekPage(days: (payload.days ?? []).filter { $0.date >= Calendar.current.startOfDay(for: .now) }, nextEvent: payload.nextGameDate, eventWord: eventWord)
                 .tag(HomePage.week)
                 .containerBackground(for: .tabView) { WatchTone.game.page }
 

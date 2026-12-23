@@ -48,6 +48,12 @@ public struct PlannedDay: Codable, Equatable, Sendable {
 
     /// A day built around a game.
     public var isGame: Bool { kind == .game }
+
+    /// Sick, paused, away or can't train: outside the app the day says only "Rest day".
+    public var isDayOff: Bool { main?.kind == .off && main?.state == .planned }
+
+    /// Practice still to come (nil once it was logged, and on a day off).
+    public var openPractice: TrainingCalendar.Item? { isDayOff ? nil : items.first { $0.kind == .practice && $0.state != .done } }
 }
 
 public struct PlanRecord: Codable, Equatable, Sendable {

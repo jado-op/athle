@@ -27,94 +27,70 @@ struct ComplicationProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<ComplicationEntry>) -> Void) {
-        let entry = ComplicationEntry(date: .now, snapshot: WidgetSnapshot.load())
+        // F277: a second entry at midnight: the new day's plan is already in the snapshot (`tomorrow…`).
+        let snapshot = WidgetSnapshot.load()
         let midnight = Calendar.current.startOfDay(for: .now.addingTimeInterval(86_400))
-        completion(Timeline(entries: [entry], policy: .after(midnight)))
+        let entries = [ComplicationEntry(date: .now, snapshot: snapshot), ComplicationEntry(date: midnight, snapshot: snapshot)]
+        completion(Timeline(entries: entries, policy: .after(midnight.addingTimeInterval(86_400))))
     }
 }
 
-enum ComplicationState {
-    case checkIn
-    case done
-    case session(title: String, minutes: Int)
-    case gameDay(event: String)
-    case countdown(days: Int, event: String)
-    case practice(title: String)
-    case rest
+/// The few words a watch face has room for. What the day is comes from the one `DayCard` (F277); only the check-in
+/// prompt and the countdown on a free day are the complication's own (§16).
+struct ComplicationState {
+    enum Kind { case checkIn, countdown, day }
 
-    init(_ snapshot: WidgetSnapshot?) {
-        guard let snapshot, snapshot.isCurrent else {
-            self = .checkIn
+    let kind: Kind
+    let icon: String
+    let short: String
+    let headline: String
+    let detail: String?
+
+    init(_ snapshot: WidgetSnapshot?, at date: Date) {
+        let card = DayCard.make(snapshot, at: date)
+        let calendar = Calendar.current
+        let checkedIn = snapshot.map { calendar.isDate($0.day, inSameDayAs: date) && $0.checkedIn } ?? false
+        let isOff = snapshot?.todayIsOff == true && snapshot.map { calendar.isDate($0.day, inSameDayAs: date) } == true
+        if card.kind == .none || (!checkedIn && !isOff && card.kind != .game && card.kind != .done) {
+            // The question first, the plan already under it.
+            kind = .checkIn
+            icon = "sun.max.fill"
+            short = AppLanguage.t("Check in")
+            headline = "How are you?"
+            detail = card.kind == .none ? nil : card.title
             return
         }
-        let event = snapshot.eventWord ?? "Game"
-        if snapshot.todayIsOff == true {
-            self = .rest
-        } else if snapshot.isGameDay {
-            self = .gameDay(event: event)
-        } else if snapshot.doneToday == true {
-            self = .done
-        } else if !snapshot.checkedIn {
-            self = .checkIn
-        } else if let title = snapshot.sessionTitle, let minutes = snapshot.sessionMinutes {
-            self = .session(title: title, minutes: minutes)
-        } else if let practice = snapshot.practiceTitle {
-            // B219: practice is today's training, not a rest day.
-            self = .practice(title: practice)
-        } else if let next = snapshot.nextGameDate {
-            let days = Calendar.current.dateComponents(
-                [.day], from: Calendar.current.startOfDay(for: .now), to: Calendar.current.startOfDay(for: next)
-            ).day ?? 0
-            self = days >= 0 ? .countdown(days: days, event: event) : .rest
-        } else {
-            self = .rest
+        if card.kind == .rest, !isOff, let next = snapshot?.nextGameDate {
+            let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: next)).day ?? 0
+            if days > 0 {
+                let event = snapshot?.eventWord ?? "Game"
+                kind = .countdown
+                icon = "sportscourt.fill"
+                short = "\(days)d"
+                headline = days == 1 ? tr("\(event) tomorrow") : tr("\(event) in \(days) days")
+                detail = card.title
+                return
+            }
         }
-    }
-
-    var icon: String {
-        switch self {
-        case .checkIn: "sun.max.fill"
-        case .done: "checkmark.circle.fill"
-        case .session: "figure.run"
-        case .gameDay, .countdown: "sportscourt.fill"
-        case .practice: "figure.run"
-        case .rest: "moon.zzz.fill"
-        }
-    }
-
-    var short: String {
-        switch self {
-        case .checkIn: "Check in"
-        case .done: "Done"
-        case .session(_, let minutes): "\(minutes)m"
-        case .gameDay(let event): event
-        case .countdown(let days, _): "\(days)d"
-        case .practice: "Practice"
-        case .rest: "Rest"
-        }
-    }
-
-    var headline: String {
-        switch self {
-        case .checkIn: "Morning check-in"
-        case .done: "Training done"
-        case .session(let title, _): title
-        case .gameDay(let event): tr("\(event) day")
-        case .countdown(let days, let event): days == 1 ? tr("\(event) tomorrow") : tr("\(event) in \(days) days")
-        case .practice(let title): title
-        case .rest: "Rest day"
-        }
-    }
-
-    var detail: String {
-        switch self {
-        case .checkIn: "30 seconds"
-        case .done: "Recover well"
-        case .session(_, let minutes): tr("\(minutes) min planned")
-        case .gameDay: "Warm-up only"
-        case .countdown: "Stay sharp"
-        case .practice: "That's today's training."
-        case .rest: "Recover well"
+        kind = .day
+        headline = card.title
+        detail = card.line
+        switch card.kind {
+        case .workout:
+            icon = "figure.run"
+            short = snapshot?.sessionMinutes.map { tr("\($0) min") } ?? AppLanguage.t("Workout")
+        case .practice:
+            icon = "figure.run"
+            short = AppLanguage.t("Practice")
+        case .game:
+            icon = "sportscourt.fill"
+            short = AppLanguage.t(snapshot?.eventWord ?? "Game")
+        case .done:
+            icon = "checkmark.circle.fill"
+            short = AppLanguage.t("Done")
+        case .rest, .none:
+            icon = "moon.zzz.fill"
+            short = AppLanguage.t("Rest")
         }
     }
 }
@@ -123,7 +99,7 @@ struct ComplicationView: View {
     let entry: ComplicationEntry
     @Environment(\.widgetFamily) private var family
 
-    private var state: ComplicationState { ComplicationState(entry.snapshot) }
+    private var state: ComplicationState { ComplicationState(entry.snapshot, at: entry.date) }
 
     var body: some View {
         switch family {
@@ -133,9 +109,11 @@ struct ComplicationView: View {
                     .font(.headline)
                     .widgetAccentable()
                     .lineLimit(1)
-                Text(state.detail)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                if let detail = state.detail {
+                    Text(detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         case .accessoryCorner:
@@ -168,7 +146,7 @@ struct TodayComplication: Widget {
                 .containerBackground(.clear, for: .widget)
         }
         .configurationDisplayName("ATHLE")
-        .description("Your check-in, today's session, or the countdown to your next game.")
+        .description("Your check-in, today's workout, or the countdown to your next game.")
         .supportedFamilies([.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline])
     }
 }
@@ -178,17 +156,17 @@ struct PushUpComplicationView: View {
     let entry: ComplicationEntry
     @Environment(\.widgetFamily) private var family
 
-    private var count: Int { entry.snapshot?.isCurrent == true ? entry.snapshot?.pushUpsToday ?? 0 : 0 }
+    private var count: Int { entry.snapshot.map { Calendar.current.isDate($0.day, inSameDayAs: entry.date) ? $0.pushUpsToday ?? 0 : 0 } ?? 0 }
 
     var body: some View {
         switch family {
         case .accessoryInline:
-            Label("\(count) push-ups", systemImage: "figure.strengthtraining.functional")
+            Label(tr("\(count) push-ups"), systemImage: "figure.strengthtraining.functional")
         case .accessoryCorner:
             Image(systemName: "figure.strengthtraining.functional")
                 .font(.title3)
                 .widgetAccentable()
-                .widgetLabel("\(count) push-ups")
+                .widgetLabel(tr("\(count) push-ups"))
         default:
             ZStack {
                 AccessoryWidgetBackground()

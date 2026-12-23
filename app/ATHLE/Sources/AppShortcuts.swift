@@ -88,12 +88,7 @@ struct TodaysPlanIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         // Said in the app's language (tr); "\(…)" keeps the dialog from being looked up a second time.
-        guard let snapshot = WidgetSnapshot.load(), snapshot.isCurrent else {
-            return .result(dialog: "\(tr("Open ATHLE once today and I'll know your plan."))")
-        }
-        // F277: the same card as the widgets and the Watch. It already covers a game day (B228), a finished day,
-        // practice as the whole training (B219) and a rest day.
-        return .result(dialog: "\(DayCard.make(snapshot, at: .now).spoken)")
+        return .result(dialog: "\(DayCard.make(WidgetSnapshot.load(), at: .now).spoken)")
     }
 }
 

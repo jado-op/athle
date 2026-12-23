@@ -81,7 +81,7 @@ struct WatchTodayPage: View {
     @ViewBuilder
     private var plan: some View {
         let today = payload.isForToday
-        if today && payload.isGameDay {
+        if today && payload.isGameDay && payload.hold == nil {
             big(tr("\(eventWord) day"), detail: "Warm-up only today. Play well.", icon: "sportscourt.fill")
         } else if today, doneToday {
             big("Done", detail: "Training done today. Recovery is part of the plan.", icon: "checkmark.circle.fill")
@@ -124,8 +124,20 @@ struct WatchTodayPage: View {
             big("Rest", detail: payload.because ?? "Recovery is part of the plan.", icon: "moon.zzz.fill")
         } else if let entry = todayEntry, let main = entry.main {
             // F279: today's plan from the week the phone sent, until the phone is opened.
-            let title = entry.minutes.map { tr("\(main.title) · \($0) min") } ?? main.title
-            big(title, detail: "Open ATHLE on your iPhone to start it here.", icon: "iphone")
+            switch main.kind {
+            case .game: big(tr("\(main.title) day"), detail: "Just warm up.", icon: "sportscourt.fill")
+            case .practice: big(main.title, detail: "That's today's training.", icon: "figure.run")
+            case .off, .mobility: big("Rest", detail: "Recovery is part of the plan.", icon: "moon.zzz.fill")
+            case .workout:
+                if doneToday {
+                    big("Done", detail: "Training done today. Recovery is part of the plan.", icon: "checkmark.circle.fill")
+                } else if let blocked = WatchPain.start(payload).blocked {
+                    big("Not today", detail: blocked, icon: "pause.circle.fill")
+                } else {
+                    big(entry.minutes.map { tr("\(main.title) · \($0) min") } ?? main.title,
+                        detail: "Open ATHLE on your iPhone to start it here.", icon: "iphone")
+                }
+            }
         } else {
             big("—", detail: "Open ATHLE on your iPhone to refresh today's plan.", icon: "iphone")
         }

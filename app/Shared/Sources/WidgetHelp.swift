@@ -2,7 +2,6 @@ import SwiftUI
 
 /// F281 (#40): someone tells the athlete that the Today widget and Siri exist. Once, after the 5th check-in, as one
 /// notice on Home with three steps; afterwards it lives in Me > Settings > "Lock Screen, widgets & Siri".
-/// The logic is plain Foundation (tested in the harness); the views are SwiftUI.
 public enum WidgetHelp {
     /// The one flag (additive; an older app never reads it).
     static let key = "ui.widgetHelp.seen"
@@ -20,8 +19,8 @@ public enum WidgetHelp {
 
     /// Three steps to add the widget, in the order they are done.
     public static let steps = ["Hold your Lock Screen", "Tap Customize", "Pick ATHLE"]
-    /// Three sentences to say to Siri.
-    public static let phrases = ["What's my workout today?", "Tell ATHLE I slept badly", "Open ATHLE check-in"]
+    /// Three sentences to say to Siri: phrases AppShortcuts.swift really registers (translated as in l10n/system.json).
+    public static let phrases = ["What's my plan today in ATHLE", "Check in with ATHLE", "Tell ATHLE"]
 }
 
 #if !os(watchOS) && !APP_EXTENSION
@@ -48,7 +47,7 @@ struct WidgetHelpSteps: View {
                 .foregroundStyle(AppTheme.secondaryText)
                 .padding(.top, Space.xs)
             ForEach(WidgetHelp.phrases, id: \.self) { phrase in
-                Text("\u{201C}\(phrase)\u{201D}")
+                Text(verbatim: "\u{201C}\(AppLanguage.t(phrase))\u{201D}")
                     .font(.body)
                     .foregroundStyle(AppTheme.ink)
             }

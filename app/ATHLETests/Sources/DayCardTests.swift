@@ -108,4 +108,25 @@ final class TimeTextTests: XCTestCase {
         XCTAssertEqual(TimeText.duration(minutes: 45), "45 min")
         XCTAssertEqual(TimeText.duration(hours: 7.5), "7 h 30 min")
     }
+
+    func testASickOrPausedGameDaySaysOnlyRestDay() {
+        var s = snapshot()
+        s.isGameDay = true
+        s.todayIsOff = true
+        let card = DayCard.make(s, at: at(14), calendar: calendar)
+        XCTAssertEqual(card.kind, .rest)
+        XCTAssertNil(card.line)
+    }
+
+    func testDayOffAndOpenPracticeFromThePlanOfRecord() {
+        func item(_ kind: TrainingCalendar.Item.Kind, _ state: TrainingCalendar.Item.State = .planned) -> TrainingCalendar.Item {
+            TrainingCalendar.Item(kind: kind, state: state, title: kind.rawValue, detail: nil)
+        }
+        XCTAssertNotNil(PlannedDay(date: at(14), items: [item(.practice)]).openPractice)
+        XCTAssertNil(PlannedDay(date: at(14), items: [item(.practice, .done)]).openPractice, "already logged")
+        let off = PlannedDay(date: at(14), items: [item(.practice), item(.off)])
+        XCTAssertTrue(off.isDayOff)
+        XCTAssertNil(off.openPractice, "a day off is never called a practice day")
+        XCTAssertFalse(PlannedDay(date: at(14), items: [item(.game), item(.off)]).isDayOff, "a game leads the day")
+    }
 }
