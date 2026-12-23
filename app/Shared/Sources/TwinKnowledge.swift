@@ -156,7 +156,7 @@ public struct LearningItem: Identifiable, Equatable, Sendable, Codable {
     public var progress: String {
         guard checking else { return tr("\(min(have, need)) of \(need) \(unit) so far") }
         // No number: the next cases have to agree, and every further one is again "the next" (B124).
-        return unit == "practices" ? tr("Checking it against your next practices.") : tr("Checking it against your next rated games.")
+        return unit == "practices" ? tr("Checking it against your next practices") : tr("Checking it against your next rated games")
     }
 
     /// A true "nearly there", once something is counted: "2 more nights and ATHLE knows your usual sleep."

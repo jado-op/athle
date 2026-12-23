@@ -25,18 +25,26 @@ public enum AcademyStore {
     /// Deletes the twin's data on this phone (interview, reads, performances).
     public static func delete(_ defaults: UserDefaults = .standard) {
         defaults.removeObject(forKey: key)
+        for key in letterKeys { defaults.removeObject(forKey: key) }
     }
+
+    /// The first-week letter: the day it stood on Home, and whether it was closed (F119, F316).
+    static let weekOneShownKey = "academyTwin.weekOneShown", weekOneClosedKey = "academyTwin.weekOneClosed"
+    private static let letterKeys = [weekOneShownKey, weekOneClosedKey]
 
     /// The interview answered (or edited): answers replace earlier ones; an
     /// empty answer ("" — a cleared choice or text) removes it. Finishing
     /// also drops any half-way draft.
     public static func answering(_ answers: [String: String], in state: AcademyState, at date: Date) -> AcademyState {
         var next = state
+        // Answers of an open draft count too: nothing said is lost when only some questions were on this page.
+        if let draft = state.intakeDraft { next.intake.merge(draft.answers) { _, new in new } }
         for (id, value) in answers {
             let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
             next.intake[id] = trimmed.isEmpty ? nil : String(trimmed.prefix(freeTextLimit))
         }
-        if next.intakeDoneAt == nil { next.intakeDoneAt = date }
+        // Skipping everything is "Not now": the questions stay open, with their button (F109).
+        if next.intakeDoneAt == nil, !next.intake.isEmpty { next.intakeDoneAt = date }
         next.intakeDraft = nil
         return next
     }
