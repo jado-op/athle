@@ -241,7 +241,7 @@ enum TwinKnowledgeStore {
               let weekEnd = calendar.date(byAdding: .day, value: 7, to: start) else { return nil }
         let inWeek = { (date: Date) in date >= start && date < weekEnd }
         let checkIns = athlete.checkIns.filter { inWeek($0.date) }.count
-        let workouts = athlete.sessions.filter { inWeek($0.startedAt) }.count
+        let workouts = athlete.countedSessions.filter { inWeek($0.startedAt) }.count
         let practices = PracticeLogStore.logs.compactMap { TwinInputBuilder.day($0.day, calendar: calendar) }.filter(inWeek).count
         let games = athlete.competitions.filter { inWeek($0.date) && $0.date < now }.count
         var parts = [countedNoun(checkIns, "check-in"), countedNoun(workouts, "workout")]
