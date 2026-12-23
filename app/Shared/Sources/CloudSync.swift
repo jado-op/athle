@@ -99,13 +99,19 @@ public enum CloudSync {
         // Deleted on another phone after this one last synced its twin: delete it here too.
         // Once per marker: it stays on the server for the athlete's other phones, so without remembering it every later
         // sync deleted a twin that was created again (Project Zero N1).
-        if let marker = remote[twinMarkerKey], remote[twinKey] == nil,
-           (twinMarkerDone ?? .distantPast) < marker.updatedAt {
-            if (meta[twinKey]?.updatedAt ?? .distantPast) < marker.updatedAt {
+        // Also when a new twin is on the server already: an old copy here must never go up over it. A guest who just
+        // signed in made this phone's twin themselves: it stays. (The server keeps milliseconds.)
+        var guest = GuestMerge.pending()
+        if let marker = remote[twinMarkerKey],
+           marker.updatedAt.timeIntervalSince(twinMarkerDone ?? .distantPast) > 0.01 {
+            if guest?.done.contains(twinKey) ?? true, (meta[twinKey]?.updatedAt ?? .distantPast) < marker.updatedAt {
                 AcademyStore.delete()
                 meta[twinKey] = nil
             }
             twinMarkerDone = marker.updatedAt
+        }
+        if guest?.gameIDs.isEmpty == true, let theirs = remote["competitions"] {
+            guest?.gameIDs = GuestMerge.sameGames(phone: export("competitions", athlete: athlete, now: now), account: theirs.json)
         }
         var toPush: [String: APIClient.SyncedDoc] = [:]
         for (key, local) in exportAll(athlete: athlete, now: now) {
@@ -126,8 +132,19 @@ public enum CloudSync {
                     serverIsPlain = true
                 }
             }
+            // "Delete twin" tapped while the server was answering: what it sent is the deleted twin, not a backup.
+            if key == twinKey, let stored = server, stored.updatedAt <= twinGoneSince { server = nil }
             // Nothing private to keep: don't create an (empty) backup.
             if sealKey != nil, server == nil, local == Data("{}".utf8) { meta[key] = nil; continue }
+            // A guest signed in to an account that has this too: both together, never one over the other (B181).
+            if let pending = guest, !pending.done.contains(key), let stored = server,
+               let both = GuestMerge.merged(key, phone: local, account: stored.json, gameIDs: pending.gameIDs) {
+                apply(key, both, athlete: athlete, context: context, now: now)
+                meta[key] = nil
+                toPush[key] = .init(json: export(key, athlete: athlete, now: now),
+                                    updatedAt: max(now, stored.updatedAt.addingTimeInterval(0.01)))
+                continue
+            }
             let hash = digest(local)
             let known = meta[key]
             let localStamp: Date? = known.map { $0.hash == hash ? $0.updatedAt : now }
@@ -148,8 +165,10 @@ public enum CloudSync {
         }
         try? context.save()
         saveMeta(meta)
+        // Kept until every document is up: a lost connection merges again, it never replaces.
+        if let guest, GuestMerge.pending() != nil { GuestMerge.setPending(guest) }
 
-        guard !toPush.isEmpty else { return true }
+        guard !toPush.isEmpty else { finishGuestMerge(meta, remote: remote); return true }
         var outgoing: [String: APIClient.SyncedDoc] = [:]
         for (key, doc) in toPush {
             if CloudSeal.isSealed(documentKey: key) {
@@ -161,6 +180,12 @@ public enum CloudSync {
         }
         guard let returned = try? await apiClient.pushState(outgoing, sessionToken: token) else { return false }
         guard !athlete.isDeleted, athlete.modelContext != nil else { return false }
+        if let sent = toPush[twinKey], sent.updatedAt <= twinGoneSince {
+            // Deleted while this upload was on its way: it may have put the twin back, so it is deleted again.
+            toPush[twinKey] = nil
+            meta[twinKey] = nil
+            if !pendingDeletes.contains(twinKey) { pendingDeletes.append(twinKey) }
+        }
         var winners: [String: APIClient.SyncedDoc] = [:]
         for (key, doc) in returned {
             if CloudSeal.isSealed(documentKey: key), CloudSeal.isEnvelope(doc.json) {
@@ -173,6 +198,8 @@ public enum CloudSync {
         for (key, sent) in toPush where outgoing[key] != nil {
             guard let winner = winners[key] else { continue }
             if winner.updatedAt.timeIntervalSince(sent.updatedAt) > 0.001 {
+                // A guest's copy that isn't merged yet: the next sync merges with the newer one.
+                if let guest, !guest.done.contains(key) { continue }
                 // Another phone wrote a newer copy between our pull and push.
                 apply(key, winner.json, athlete: athlete, context: context, now: now)
                 meta[key] = Meta(hash: digest(export(key, athlete: athlete, now: now)), updatedAt: winner.updatedAt)
@@ -184,7 +211,16 @@ public enum CloudSync {
         }
         try? context.save()
         saveMeta(meta)
+        finishGuestMerge(meta, remote: remote)
         return true
+    }
+
+    /// Documents both sides now agree on are merged for good; the rest (a sealed one whose key isn't here yet) wait.
+    private static func finishGuestMerge(_ meta: [String: Meta], remote: [String: APIClient.SyncedDoc]) {
+        guard var guest = GuestMerge.pending() else { return }
+        guest.done.formUnion(meta.keys)
+        let waits = documentKeys.contains { remote[$0] != nil && $0 != "summary" && !guest.done.contains($0) }
+        GuestMerge.setPending(waits ? guest : nil)
     }
 
     /// Brings logged sessions and check-ins down from the server and adds
@@ -511,6 +547,8 @@ public enum CloudSync {
 
     static func applySettings(_ settings: [String: SettingValue], group: String, to defaults: UserDefaults = .standard) {
         for key in defaults.dictionaryRepresentation().keys where settingGroup(of: key) == group && settings[key] == nil {
+            // A value the backup can't carry (a dictionary: practice kinds, push-up sets) is missing from every copy: missing isn't deleted.
+            if let value = defaults.object(forKey: key), SettingValue(value) == nil { continue }
             defaults.removeObject(forKey: key)
         }
         for (key, value) in settings where settingGroup(of: key) == group {
@@ -598,6 +636,9 @@ public enum CloudSync {
         get { UserDefaults.standard.object(forKey: twinMarkerDoneKey) as? Date }
         set { UserDefaults.standard.set(newValue, forKey: twinMarkerDoneKey) }
     }
+
+    /// A twin from before this was deleted on this phone (or by its marker).
+    private static var twinGoneSince: Date { max(twinDeletedAt ?? .distantPast, twinMarkerDone ?? .distantPast) }
 
     /// "Delete twin": the interview, briefings read and performances — on this
     /// phone and in the backup.
