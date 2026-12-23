@@ -707,7 +707,7 @@ private struct BuildState {
                                                     afterLifting: decision.reasons.contains(.strengthBeforeCardio), usable: usable),
               let item = kit.catalogue.item(rx.itemSlug) else { return }
         conditioning = rx
-        picks.append((item, .conditioning, "\(type.title): \(rx.summary).", item.qualities.max { $0.value < $1.value }?.key ?? ""))
+        picks.append((item, .conditioning, rx.summary, item.qualities.max { $0.value < $1.value }?.key ?? ""))
         used.insert(item.slug)
     }
 
@@ -920,8 +920,7 @@ private struct BuildState {
             if let rx = conditioning {
                 dose = Dose(kind: "time", sets: rx.reps, seconds: rx.workSeconds)
                 rest = rx.restSeconds
-                let first: String = String(rx.intensity.prefix(1)).uppercased()
-                effort = first + String(rx.intensity.dropFirst()) + "."
+                effort = rx.effort
             }
         }
         if let extra = extraSets[block] { dose.sets = max(1, min(dose.sets + extra, youth ? 3 : 4)) }
@@ -1185,6 +1184,15 @@ private struct BuildState {
         session.duration = decision.sessionType == .rest ? nil : duration(items)
         // What the builder itself decided joins the decision's reasons.
         var built = decision
+        // Decided, but nothing the athlete has fits (no bike or rower for a finisher indoors): the session doesn't promise
+        // minutes of conditioning that aren't in it, and doesn't explain them (review of 782b74c).
+        if built.conditioning != nil, conditioning == nil {
+            built.conditioning = nil
+            built.conditioningMinutes = 0
+            built.reasons.removeAll { [.conditioningGap, .strengthBeforeCardio].contains($0) }
+        } else if let conditioning, built.sessionType != .conditioning {
+            built.conditioningMinutes = conditioning.minutes
+        }
         // Only what survived the time fit.
         let groups = Set(items.compactMap { kit.catalogue.item($0.itemSlug)?.planProfile.group })
         var extra = addedReasons.filter { reason in

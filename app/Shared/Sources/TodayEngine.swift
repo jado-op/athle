@@ -420,6 +420,16 @@ enum TodayEngine {
     /// same session many times per render, and a build isn't free.
     private static var cache: [String: (at: Date, session: GeneratedSession?)] = [:]
 
+    /// What the athlete said about practice today and in the seven days the plan reads.
+    private static func practiceFingerprint(before date: Date, calendar: Calendar) -> String {
+        (0...7).compactMap { back -> String? in
+            guard let day = calendar.date(byAdding: .day, value: -back, to: date) else { return nil }
+            let key = DayKey.of(day, calendar: calendar)
+            if EveningPractice.skipped(on: key) { return "\(back)x" }
+            return PracticeLogStore.log(on: key).map { "\(back):\($0.rpe ?? -1),\($0.saidHard ?? -1)" }
+        }.joined(separator: ";")
+    }
+
     private static func fingerprint(_ requested: SessionType?, athlete: Athlete, sessions: [Session], catalogue: Catalogue,
                                     date: Date, plannedGymDay: Bool, calendar: Calendar = .current) -> String {
         let checkIn = AthleteStats.todaysCheckIn(athlete)
@@ -432,6 +442,8 @@ enum TodayEngine {
                 PainFollowUp.returning(on: date, calendar: calendar).map { "\($0.key.rawValue)\($0.value)" }.sorted().joined(),
                 Struggles.selected.map(\.rawValue).joined(), TrainingExperience.current.rawValue,
                 "\(PracticeSchedule.hasPractice(on: date, calendar: calendar))",
+                // Practices logged or skipped: one tap ("Hard", "Didn't go") changes today's plan at once, not after two minutes.
+                practiceFingerprint(before: date, calendar: calendar),
                 DayChoiceStore.answer(on: date, calendar: calendar)?.encoded ?? "auto",
                 "\(MindsetStore.reflections.first?.day ?? "")\(MindsetStore.reflections.first?.hardness ?? 0)\(MindsetStore.reflections.first?.body ?? 0)",
                 athlete.activeSport.map { "\($0.sportSlug)\($0.positionSlug ?? "")\($0.seasonStart.timeIntervalSince1970)\($0.seasonEnd.timeIntervalSince1970)\(PreSeasonStore.start?.timeIntervalSince1970 ?? 0)" } ?? "",
