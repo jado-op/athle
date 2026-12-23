@@ -178,6 +178,16 @@ final class TrainingGateTests: XCTestCase {
         XCTAssertFalse(TrainingGate.skipsAfterPain(position: 0, now: 0, skipped: [], blocked: true), "the workout is held: nothing more to skip")
     }
 
+    func testUndoNeverReopensAnExerciseThatLoadsWhatHurts() throws {
+        let library = try library()
+        let items = plan(try squats(library) + presses(library))
+        // Finished, then the knee: history, so it isn't left out. Undo takes the set back: it's open again and must be.
+        XCTAssertNil(check(items, library, hurting: [.knee], done: [0]).leftOut[0])
+        XCTAssertEqual(check(items, library, hurting: [.knee], done: []).leftOut[0], .pain, "Undo brought the squat back with a painful knee")
+        XCTAssertNil(check(items, library, hurting: [], done: []).leftOut[0], "without pain Undo reopens it as before")
+        XCTAssertNil(check(items, library, hurting: [.knee], done: []).leftOut[1])
+    }
+
     func testWhileIllOnlyEasyMovementCanBeAddedOrSwappedIn() throws {
         let library = try library(), ill = hold { $0.illness = .yes }, back = hold { $0.returningFromIllnessDay = 1 }
         for slug in ["goblet-squat", "box-jump", "burpee"] {

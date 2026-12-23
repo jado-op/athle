@@ -1567,6 +1567,16 @@ public struct LiveSessionView: View {
             bestCount = max(0, bestCount - 1)
             bestNote = nil
         }
+        // Pain told since: the set is taken back, but the exercise stays left out (S9).
+        if safetyRefusal(undo.position) != nil {
+            if index == undo.position {
+                endRest(silently: true)
+                cancelHold()
+            }
+            recheck()
+            updateActivity()
+            return
+        }
         if index != undo.position {
             jump(to: undo.position)
         } else {
