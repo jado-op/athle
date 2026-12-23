@@ -181,20 +181,24 @@ public enum CloudSync {
         }
         guard let returned = try? await apiClient.pushState(outgoing, sessionToken: token) else { return false }
         guard !athlete.isDeleted, athlete.modelContext != nil else { return false }
-        if let sent = toPush[twinKey], sent.updatedAt <= twinGoneSince {
-            // Deleted while this upload was on its way: it may have put the twin back, so it is deleted again.
-            toPush[twinKey] = nil
-            meta[twinKey] = nil
-            if !pendingDeletes.contains(twinKey) { pendingDeletes.append(twinKey) }
-        }
         var winners: [String: APIClient.SyncedDoc] = [:]
         for (key, doc) in returned {
-            if CloudSeal.isEnvelope(doc.json) {
+            if CloudSeal.isSealed(documentKey: key), CloudSeal.isEnvelope(doc.json) {
+                guard let sealKey = CloudSeal.key(createIfMissing: false), let plain = CloudSeal.open(doc.json, key: sealKey) else { continue }
+                winners[key] = .init(json: plain, updatedAt: doc.updatedAt)
+            } else if CloudSeal.isEnvelope(doc.json) {
+                // Sealed by a newer build (`CloudSeal.sealsMoreGroups`).
                 guard let sealKey = CloudSeal.key(createIfMissing: false), let plain = CloudSeal.open(doc.json, key: sealKey) else { continue }
                 winners[key] = .init(json: plain, updatedAt: doc.updatedAt)
             } else {
                 winners[key] = doc
             }
+        }
+        if let sent = toPush[twinKey], sent.updatedAt <= twinGoneSince {
+            // Deleted while this upload was on its way: it may have put the twin back, so it is deleted again.
+            toPush[twinKey] = nil
+            meta[twinKey] = nil
+            if !pendingDeletes.contains(twinKey) { pendingDeletes.append(twinKey) }
         }
         for (key, sent) in toPush where outgoing[key] != nil {
             guard let winner = winners[key] else { continue }
@@ -210,9 +214,9 @@ public enum CloudSync {
                 meta[key] = Meta(hash: digest(sent.json), updatedAt: winner.updatedAt)
             }
         }
+        finishGuestMerge(meta, remote: remote)
         try? context.save()
         saveMeta(meta)
-        finishGuestMerge(meta, remote: remote)
         return true
     }
 
