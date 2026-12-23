@@ -1,86 +1,58 @@
 import SwiftUI
 
-// "More insights into your health" (owner, 2026-11-19; was "What your Suunto
-// sees"): the twin's health dashboard, powered only by Apple Health. The twin
-// shows its first cards and opens the whole page; every card exists only when
-// Health holds recent data for it (`HealthWidgetRegistry`).
+// "Your health data" (owner, 2026-11-19; shaped by #40, F116): everything Apple Health holds, from What changed → Sleep &
+// heart. This morning, sleep, resting heart rate and steps first, the rest in closed groups. A card exists only when
+// Health has recent data for it (`HealthWidgetRegistry`).
 
-/// Lays out one section's widgets: the big ones full width, the rest as tiles.
-struct HealthSectionView: View {
-    let section: HealthSection
+/// Lays out widgets: the big ones full width, the rest as tiles, two to a row and one height.
+struct HealthCards: View {
+    let widgets: [HealthWidgetKind]
     let snapshot: HealthSnapshot
     let age: Int
     let readinessDays: [(date: Date, band: ReadinessBand?)]
+    let recoveryWord: String?
     let openMetric: (HealthMetric) -> Void
     let openRoute: (HealthWorkout) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// This morning's per-device reading: the same one the recovery card and the check-in use.
+    private var morning: HeartMorning { HeartStore.morning() }
 
     private var full: [HealthWidgetKind] {
-        section.widgets.filter { kind in
+        widgets.filter { kind in
             if case .metric(let metric) = kind { return metric.isFeatured }
             return true
         }
     }
 
+    /// The tiles that have something to show (so a pair never holds an empty place).
     private var tiles: [HealthMetric] {
-        section.widgets.compactMap { kind in
-            if case .metric(let metric) = kind, !metric.isFeatured { return metric }
-            return nil
+        widgets.compactMap { kind in
+            guard case .metric(let metric) = kind, !metric.isFeatured, snapshot.series[metric] != nil, snapshot.summary(metric) != nil else { return nil }
+            return metric
         }
     }
 
     var body: some View {
+        let columns = typeSize.isAccessibilitySize ? 1 : 2
         VStack(alignment: .leading, spacing: Space.s) {
-            ForEach(full) { kind in
-                HealthWidgetView(kind: kind, snapshot: snapshot, age: age, readinessDays: readinessDays,
-                                 openMetric: openMetric, openRoute: openRoute)
-                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
-            }
-            if !shownTiles.isEmpty {
-                // Two equal columns, 12 apart; each pair of tiles is one height (the taller sets it).
-                VStack(spacing: Space.s) {
-                    ForEach(Array(stride(from: 0, to: shownTiles.count, by: 2)), id: \.self) { start in
-                        HStack(alignment: .top, spacing: Space.s) {
-                            tile(shownTiles[start])
-                            if start + 1 < shownTiles.count {
-                                tile(shownTiles[start + 1])
-                            } else {
-                                Color.clear.frame(maxWidth: .infinity)
-                            }
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
+            ForEach(full) { card($0) }
+            ForEach(Array(stride(from: 0, to: tiles.count, by: columns)), id: \.self) { start in
+                HStack(alignment: .top, spacing: Space.s) {
+                    ForEach(start..<(start + columns), id: \.self) { index in
+                        if index < tiles.count { tile(tiles[index]) } else { Color.clear.frame(maxWidth: .infinity) }
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
-    }
-
-    /// The tiles that have something to show (so a pair never holds an empty place).
-    private var shownTiles: [HealthMetric] {
-        tiles.filter { snapshot.series[$0] != nil && snapshot.summary($0) != nil }
     }
 
     @ViewBuilder
-    private func tile(_ metric: HealthMetric) -> some View {
-        if let series = snapshot.series[metric], let summary = snapshot.summary(metric) {
-            HealthMetricTile(summary: summary, series: series) { openMetric(metric) }
-                .transition(.opacity)
-        }
-    }
-}
-
-/// One widget, by kind.
-struct HealthWidgetView: View {
-    let kind: HealthWidgetKind
-    let snapshot: HealthSnapshot
-    let age: Int
-    let readinessDays: [(date: Date, band: ReadinessBand?)]
-    let openMetric: (HealthMetric) -> Void
-    let openRoute: (HealthWorkout) -> Void
-
-    var body: some View {
+    private func card(_ kind: HealthWidgetKind) -> some View {
         switch kind {
         case .recovery:
-            HealthRecoveryWidget(reading: HealthRecovery.read(snapshot, morning: HeartStore.morning()), readinessDays: readinessDays)
+            HealthRecoveryWidget(reading: HealthRecovery.read(snapshot, morning: morning), readinessDays: readinessDays, word: recoveryWord)
         case .sleep:
             HealthSleepWidget(nights: snapshot.nights)
         case .sleepSchedule:
@@ -91,50 +63,53 @@ struct HealthWidgetView: View {
             HealthWorkoutsWidget(workouts: snapshot.workouts, age: age, openRoute: openRoute)
         case .metric(let metric):
             if let series = snapshot.series[metric], let summary = snapshot.summary(metric) {
-                if metric.isFeatured {
-                    HealthMetricCard(summary: summary, series: series) { openMetric(metric) }
-                } else {
-                    HealthMetricTile(summary: summary, series: series) { openMetric(metric) }
-                }
+                HealthMetricCard(summary: summary.reading(morning), series: series) { openMetric(metric) }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func tile(_ metric: HealthMetric) -> some View {
+        if let series = snapshot.series[metric], let summary = snapshot.summary(metric) {
+            HealthMetricTile(summary: summary.reading(morning), series: series) { openMetric(metric) }
         }
     }
 }
 
-/// The whole page, pushed from the twin.
+/// "Your health data": four cards first, the rest in closed groups with their real counts.
 struct MoreHealthInsightsView: View {
     @ObservedObject var model: HealthInsightsViewModel
     let age: Int
     let readinessDays: [(date: Date, band: ReadinessBand?)]
+    /// This morning's recovery word as the body page says it.
+    var recoveryWord: String? = nil
+    /// The steps for each watch (Me → Watch & Health).
+    var onDevices: () -> Void = {}
 
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var openMetric: HealthMetric?
     @State private var openRoute: HealthWorkout?
+    @State private var openGroups: Set<HealthWidgetRegistry.Group> = []
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Headline([.soft("More insights into "), .strong("your health.")], size: 34)
-                if let measured = HealthTime.updated(model.snapshot.lastMeasured, prefix: "last measured") {
-                    Text("From Apple Health · " + measured)
-                        .font(.footnote)
-                        .foregroundStyle(AppTheme.quietText)
-                        .padding(.top, Space.xs)
-                }
+                ScreenTitle("Your health data")
                 content.padding(.top, Space.xl)
-                Text("Only what your watch, band, phone or apps write to Apple Health. Each number is compared with your own usual, never with anyone else, and never a diagnosis. Health data stays on your phone.")
+                Text("Only what your watch, band, phone or apps write to Apple Health, compared with your own usual. Never a diagnosis. Health data stays on your phone.")
                     .font(.footnote)
-                    .foregroundStyle(AppTheme.quietText)
+                    .foregroundStyle(AppTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, Space.xxxl)
             }
             .padding(.horizontal, Layout.page)
             .padding(.top, Space.xs)
             .padding(.bottom, Space.xxxl)
-            .animation(.smooth(duration: 0.35), value: model.sections)
         }
         .scrollIndicators(.hidden)
         .appScreen()
+        .navigationTitle("")
         .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayModeInline()
         .refreshable { await model.load(force: true) }
@@ -144,7 +119,7 @@ struct MoreHealthInsightsView: View {
         }
         .sheet(item: $openMetric) { metric in
             if let series = model.snapshot.series[metric], let summary = model.snapshot.summary(metric) {
-                HealthMetricDetail(summary: summary, series: series)
+                HealthMetricDetail(summary: summary.reading(HeartStore.morning()), series: series)
             }
         }
         .sheet(item: $openRoute) { workout in HealthRouteSheet(workout: workout) }
@@ -153,202 +128,97 @@ struct MoreHealthInsightsView: View {
     @ViewBuilder private var content: some View {
         switch model.phase {
         case .loading:
-            HStack {
-                Spacer()
-                ProgressView().tint(AppTheme.ink)
-                Spacer()
-            }
-            .padding(.vertical, Space.xxxl)
+            ProgressView().tint(AppTheme.ink).frame(maxWidth: .infinity).padding(.vertical, Space.xxxl)
         case .unavailable:
-            HealthEmptyState(available: false) {}
+            HealthEmptyState(available: false, onDevices: onDevices) {}
         case .empty:
-            HealthEmptyState(available: true) { await model.connect() }
+            HealthEmptyState(available: true, onDevices: onDevices) { await model.connect() }
         case .ready:
-            VStack(alignment: .leading, spacing: Layout.section) {
-                ForEach(model.sections) { section in
-                    VStack(alignment: .leading, spacing: Space.s) {
-                        // The recovery card says "This morning" itself.
-                        if section.category != .recovery { SectionHeader(section.category.title) }
-                        HealthSectionView(section: section, snapshot: model.snapshot, age: age, readinessDays: readinessDays,
-                                          openMetric: { openMetric = $0 }, openRoute: { openRoute = $0 })
-                    }
-                    .transition(.opacity)
-                }
+            let page = HealthWidgetRegistry.page(model.widgets)
+            VStack(alignment: .leading, spacing: Space.l) {
+                cards(page.lead)
+                ForEach(page.groups, id: \.group) { entry in group(entry.group, entry.widgets) }
             }
+        }
+    }
+
+    private func cards(_ widgets: [HealthWidgetKind]) -> some View {
+        HealthCards(widgets: widgets, snapshot: model.snapshot, age: age, readinessDays: readinessDays, recoveryWord: recoveryWord,
+                    openMetric: { openMetric = $0 }, openRoute: { openRoute = $0 })
+    }
+
+    private func group(_ group: HealthWidgetRegistry.Group, _ widgets: [HealthWidgetKind]) -> some View {
+        let isOpen = openGroups.contains(group)
+        return VStack(alignment: .leading, spacing: Space.s) {
+            Button {
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
+                    if isOpen { openGroups.remove(group) } else { openGroups.insert(group) }
+                }
+            } label: {
+                HStack(spacing: Space.s) {
+                    Text(group.title).font(.body).foregroundStyle(AppTheme.ink).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(verbatim: "\(widgets.count)").font(.body.monospacedDigit()).foregroundStyle(AppTheme.secondaryText)
+                    Image(systemName: "chevron.down").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.mutedText)
+                        .rotationEffect(.degrees(isOpen ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
+                .padding(.horizontal, Layout.tile)
+                .frame(minHeight: 52)
+                .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.pressable)
+            .accessibilityValue(AppLanguage.t(isOpen ? "Open" : "Closed"))
+            if isOpen { cards(widgets).transition(.opacity) }
         }
     }
 }
 
-/// The twin's section: the morning, last night and the heart, then the way
-/// into the whole page.
-struct HealthInsightsSection: View {
-    @ObservedObject var model: HealthInsightsViewModel
-    let age: Int
-    let readinessDays: [(date: Date, band: ReadinessBand?)]
-    let openAll: () -> Void
-
-    @State private var openMetric: HealthMetric?
-    @State private var openRoute: HealthWorkout?
-
-    /// The first cards: recovery and sleep when there, then up to two heart tiles.
-    private var preview: [HealthWidgetKind] {
-        let shown = model.widgets
-        var picked = shown.filter { $0 == .recovery || $0 == .sleep }
-        if picked.isEmpty, let first = shown.first(where: { kind in
-            if case .metric(let metric) = kind { return metric.isFeatured }
-            return kind == .workouts
-        }) {
-            picked.append(first)
-        }
-        return picked
-    }
-
-    private var previewTiles: [HealthMetric] {
-        let candidates: [HealthMetric] = [.restingHeartRate, .heartRateVariability, .exerciseMinutes, .steps, .bloodOxygen, .vo2Max]
-        let shown = Set(model.widgets)
-        return Array(candidates.filter { shown.contains(.metric($0)) && !preview.contains(.metric($0)) }.prefix(2))
-    }
-
-    var body: some View {
-        switch model.phase {
-        case .loading, .unavailable:
-            EmptyView()
-        case .empty:
-            VStack(alignment: .leading, spacing: Space.s) {
-                Headline([.soft("More insights into "), .strong("your health.")], size: 24)
-                HealthEmptyState(available: true, compact: true) { await model.connect() }
-            }
-        case .ready:
-            VStack(alignment: .leading, spacing: Space.s) {
-                // A section of "How are you changing?": a section-sized title, the cards 12 under it.
-                Headline([.soft("More insights into "), .strong("your health.")], size: 24)
-                ForEach(preview) { kind in
-                    HealthWidgetView(kind: kind, snapshot: model.snapshot, age: age, readinessDays: readinessDays,
-                                     openMetric: { openMetric = $0 }, openRoute: { openRoute = $0 })
-                }
-                if !previewTiles.isEmpty {
-                    HStack(alignment: .top, spacing: Space.s) {
-                        ForEach(previewTiles) { metric in
-                            if let series = model.snapshot.series[metric], let summary = model.snapshot.summary(metric) {
-                                HealthMetricTile(summary: summary, series: series) { openMetric = metric }
-                            }
-                        }
-                    }
-                    // Side by side, one height.
-                    .fixedSize(horizontal: false, vertical: true)
-                    .id("health-tiles")
-                }
-                Button(action: openAll) {
-                    HStack(spacing: Space.s) {
-                        VStack(alignment: .leading, spacing: Space.xxs) {
-                            Text("All your health insights")
-                                .font(.body.weight(.medium))
-                                .foregroundStyle(AppTheme.ink)
-                            Text(countLine)
-                                .font(.footnote)
-                                .foregroundStyle(AppTheme.secondaryText)
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(Layout.tile)
-                    .frame(minHeight: 56)
-                    // V9: pressable = frosted glass with its bright edge.
-                    .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-                    .overlay { RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-                    .contentShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-                }
-                .buttonStyle(.pressable)
-            }
-            .sheet(item: $openMetric) { metric in
-                if let series = model.snapshot.series[metric], let summary = model.snapshot.summary(metric) {
-                    HealthMetricDetail(summary: summary, series: series)
-                }
-            }
-            .sheet(item: $openRoute) { workout in HealthRouteSheet(workout: workout) }
-        }
-    }
-
-    /// "Sleep, heart, activity and body · 14 measurements"
-    private var countLine: String {
-        let names = model.sections.map { $0.category.title.lowercased() }.filter { $0 != "this morning" }
-        let list: String
-        switch names.count {
-        case 0: list = ""
-        case 1: list = names[0]
-        default: list = names.dropLast().joined(separator: ", ") + " and " + names[names.count - 1]
-        }
-        let count = model.widgets.count
-        let cards = "\(count) \(count == 1 ? "card" : "cards")"
-        guard let first = list.first else { return cards }
-        let capitalised = String(first).uppercased() + String(list.dropFirst())
-        return capitalised + " · " + cards
-    }
-}
-
-/// The one empty state: how data gets into Apple Health, and the switch to allow it.
+/// No data yet: a picture of the way it takes, one line, one button (F117).
 struct HealthEmptyState: View {
     let available: Bool
-    var compact = false
+    var onDevices: () -> Void = {}
     let connect: () async -> Void
 
     @State private var working = false
+    @State private var showsPath = false
 
     var body: some View {
-        AuraCard(.calm) {
-            VStack(alignment: .leading, spacing: Space.m) {
-                Image(systemName: "heart.text.square")
-                    .scaledFont(size: 30, weight: .light, relativeTo: .largeTitle)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .accessibilityHidden(true)
-                Text(available ? "Nothing from Apple Health yet." : "Apple Health isn't on this device.")
-                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
-                    .foregroundStyle(AppTheme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                if available {
-                    VStack(alignment: .leading, spacing: Space.s) {
-                        step(1, "Allow ATHLE to read your Health data.")
-                        step(2, "Let your watch or band's app write to Apple Health: Apple Watch does it by itself; Garmin Connect, Suunto, Fitbit, Polar Flow, COROS, Oura or WHOOP in their own settings.")
-                        if !compact {
-                            step(3, "Cards appear here as soon as data arrives: only the ones your devices actually measure.")
-                        }
-                    }
-                    Button(working ? "Connecting…" : "Allow in Apple Health") {
-                        working = true
-                        Task {
-                            await connect()
-                            working = false
-                        }
-                    }
-                    .buttonStyle(.primary)
-                    .disabled(working)
-                    Text("Already allowed? Check Settings → Health → Data Access & Devices → ATHLE.")
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.quietText)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Text("Health insights need an iPhone with the Health app. Everything else in ATHLE works as usual.")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: Space.m) {
+            HStack(spacing: Space.s) {
+                ForEach(Array(["applewatch", "heart.fill", "figure.stand"].enumerated()), id: \.offset) { index, symbol in
+                    if index > 0 { Image(systemName: "arrow.right").font(.footnote).foregroundStyle(AppTheme.secondaryText) }
+                    Image(systemName: symbol).font(.title2).foregroundStyle(AppTheme.ink)
+                        .frame(width: 52, height: 52)
+                        .background(AppTheme.tile, in: Circle())
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    private func step(_ number: Int, _ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-            Text("\(number)")
-                .font(.subheadline.weight(.medium).monospacedDigit())
-                .foregroundStyle(AppTheme.secondaryText)
-            Text(text)
-                .font(.subheadline)
+            .accessibilityHidden(true)
+            Text(available ? "Connect your watch or phone" : "Apple Health isn't on this device.")
+                .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
                 .foregroundStyle(AppTheme.ink)
-                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(available ? "No watch? Your phone still counts steps." : "Your health data needs an iPhone with the Health app. Everything else works as usual.")
+                .font(.body)
+                .foregroundStyle(AppTheme.secondaryText)
+            if available {
+                Button {
+                    working = true
+                    Task {
+                        await connect()
+                        working = false
+                    }
+                } label: { Text(working ? "Connecting…" : "Allow in Apple Health").frame(maxWidth: .infinity) }
+                    .buttonStyle(.primary)
+                    .disabled(working)
+                QuietLink("Which devices work?", action: onDevices)
+                QuietLink("Already allowed?") { showsPath.toggle() }
+                if showsPath {
+                    Text("Check Settings, Health, Data Access & Devices, ATHLE.").font(.footnote).foregroundStyle(AppTheme.secondaryText)
+                }
+            }
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -394,7 +394,8 @@ struct AcademyHomeView: View {
             WhatChangedPage(open: open, part: part, changes: model.changes, records: model.records, week: model.reading(.week), distance: model.distance,
                             mind: MindWidget(calm: model.calm, felt: model.felt, shift: model.stressShift), hasHealth: health.phase == .ready,
                             lines: visibleLines, actions: changeActions)
-        case .allHealth: MoreHealthInsightsView(model: health, age: age, readinessDays: model.readinessDays)
+        case .allHealth: MoreHealthInsightsView(model: health, age: age, readinessDays: model.readinessDays,
+                                                       recoveryWord: model.body.shownRecovery?.band.word) { sheet = .health }
         case .evidence(let id):
             if let line = model.knowledge.lines.first(where: { $0.id == id }) {
                 TwinEvidenceView(line: line) {

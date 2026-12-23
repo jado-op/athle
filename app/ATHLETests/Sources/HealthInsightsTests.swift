@@ -201,4 +201,23 @@ final class HealthInsightsTests: XCTestCase {
         let snapshot = HealthSnapshot(nights: [night(6, hours: 7.5)])
         XCTAssertFalse(HealthWidgetRegistry.isAvailable(.sleep, in: snapshot, now: now, calendar: calendar))
     }
+
+    func testThePageOpensWithFourCardsAndLosesNone() {
+        let page = HealthWidgetRegistry.page(HealthWidgetRegistry.all)
+        XCTAssertEqual(page.lead, [.recovery, .sleep, .metric(.restingHeartRate), .metric(.steps)])
+        XCTAssertEqual(page.groups.map(\.group), [.sleep, .heart, .activity, .body])
+        XCTAssertEqual(page.lead.count + page.groups.reduce(0) { $0 + $1.widgets.count }, HealthWidgetRegistry.all.count)
+        XCTAssertTrue(page.groups[2].widgets.contains(.metric(.activeEnergy)) && page.groups[3].widgets.contains(.metric(.bodyMass)))
+        XCTAssertTrue(HealthWidgetRegistry.page([]).groups.isEmpty)
+    }
+
+    func testTheTileAndTheMorningCardReadTheSame() {
+        let summary = HealthSummary(series(.restingHeartRate, Array(repeating: 50.0, count: 14)), now: now, calendar: calendar)
+        var morning = HeartMorning(usual: 53, lastTwo: [57, 58], raised: true, variabilityLow: false)
+        XCTAssertEqual(summary.reading(morning).current, 58)
+        XCTAssertEqual(summary.reading(morning).usual, 53)
+        morning.usual = nil
+        XCTAssertEqual(summary.reading(morning), summary)
+        XCTAssertEqual(summary.reading(nil), summary)
+    }
 }

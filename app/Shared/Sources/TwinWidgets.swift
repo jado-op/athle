@@ -1,11 +1,8 @@
 import Charts
 import SwiftUI
 
-// The twin as widgets (owner, 2026-11-19): three questions — how am I
-// performing, how am I changing, how is my mind evolving — each answered by
-// a few clean V8 cards built from the athlete's own data. Never a score:
-// strength in kilos, training in minutes, sleep in hours, readiness and
-// mood in words or an unlabelled line.
+// Weekly series the body page and "What changed" read, and the Mind card (what is left of the twin's widgets of
+// 2026-11-19: strength, training and sleep have their own rows and pages since #40).
 
 // MARK: - Data
 
@@ -167,7 +164,7 @@ struct MindWidget: View {
 
     private var sentence: String {
         guard let shift else {
-            return calm.isEmpty ? "A few more check-ins and your twin sees how your head is doing." : "Your head over the last weeks."
+            return calm.isEmpty ? "A few more check-ins, and ATHLE sees how your head is doing." : "Your head over the last weeks."
         }
         if shift <= -0.4 { return "You've been calmer the last two weeks." }
         if shift >= 0.4 { return "More on your mind lately than before." }

@@ -211,7 +211,7 @@ public enum TwinPage {
     }
 }
 
-/// "Your twin learned …" after an input (owner, 2026-11-27: "every button
+/// "ATHLE learned something about you" after an input (owner, 2026-11-27: "every button
 /// almost you tap everything turns into the twin"): what this one input
 /// added — a line known just now, else the progress of what it feeds. Never
 /// a score; nothing when the input changed nothing the twin tracks.
@@ -231,7 +231,8 @@ public enum TwinLearned {
         }
     }
 
-    public static let newPrefix = "Your twin learned something new: "
+    /// In the athlete's language; `TwinPulse` finds a new line by it.
+    public static var newPrefix: String { AppLanguage.t("ATHLE learned something about you:") }
 
     public static func line(before: TwinKnowledge, after: TwinKnowledge, input: Input) -> String? {
         let known = Set(before.lines.map(\.id))
@@ -239,20 +240,15 @@ public enum TwinLearned {
         if let new = after.lines.first(where: { line in
             !known.contains(line.id) && !line.safety && input.feeds.contains { line.id == $0 || line.id.hasPrefix($0 + ".") }
         }) {
-            return newPrefix + new.text
+            return NowCard.joined(newPrefix, AppLanguage.t(new.text))
         }
         for id in input.feeds {
             guard let now = after.learning.first(where: { $0.id == id }) else { continue }
             let was = before.learning.first { $0.id == id }
             let moved = was.map { now.have > $0.have || (now.checking && !$0.checking) } ?? true
             guard moved else { continue }
-            return tr("Your twin is learning \(lowercasedFirst(now.question)): \(lowercasedFirst(now.progress)).")
+            return tr("Almost there. \(now.question): \(now.progress).")
         }
         return nil
-    }
-
-    static func lowercasedFirst(_ text: String) -> String {
-        guard let first = text.first else { return text }
-        return first.lowercased() + text.dropFirst()
     }
 }
