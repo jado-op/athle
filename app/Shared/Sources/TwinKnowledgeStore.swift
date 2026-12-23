@@ -215,12 +215,14 @@ enum TwinKnowledgeStore {
 
     /// Last month's letter (T15), shown in the first ten days of a month:
     /// what the twin learned that month, what it's still unsure about.
-    static func letter(_ knowledge: TwinKnowledge, state: AcademyState, now: Date = .now, calendar: Calendar = .current) -> TwinLetter? {
+    static func letter(_ knowledge: TwinKnowledge, state: AcademyState, joined: Date? = nil, now: Date = .now, calendar: Calendar = .current) -> TwinLetter? {
         guard calendar.component(.day, from: now) <= 10,
               let thisMonth = calendar.dateInterval(of: .month, for: now),
               let last = calendar.dateInterval(of: .month, for: thisMonth.start.addingTimeInterval(-1)) else { return nil }
         let monthKey = DayKey.of(last.start, calendar: calendar).prefix(7)
         guard state.letterClosed != String(monthKey) else { return nil }
+        // No letter about a month the athlete was hardly here for (F312).
+        if let joined, JoinDay.daysHere(from: last.start, to: last.end, joined: joined, now: now, calendar: calendar) < JoinDay.letterDays { return nil }
         let seen = state.knowledgeFirstSeen ?? [:]
         let learned = visible(knowledge, state: state).filter { seen[$0.id].map { last.contains($0) } ?? false }
         guard !learned.isEmpty || !knowledge.learning.isEmpty else { return nil }

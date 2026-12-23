@@ -12,7 +12,7 @@ struct WeekStrip: View {
             // Seven columns can't hold large text: the same days below each other.
             RowGroup {
                 ForEach(days) { day in
-                    PlainRow(title: Self.weekday(day.date, .wide), value: day.beforeJoining ? nil : AppLanguage.t(day.spoken),
+                    PlainRow(title: Self.weekday(day.date, .wide), value: day.beforeJoining ? nil : day.spoken,
                              mark: day.marks.contains { $0.state == .done } ? .done : .none, opens: !day.beforeJoining) {
                         if !day.beforeJoining { onOpen(day.date) }
                     }
@@ -67,7 +67,7 @@ struct WeekStrip: View {
 
     private static func spoken(_ day: WeekStripDay) -> String {
         let name = WeekBendView.title(day.date)
-        return day.beforeJoining ? name : "\(name): \(AppLanguage.t(day.spoken))"
+        return day.beforeJoining ? name : "\(name): \(day.spoken)"
     }
 
     static func weekday(_ date: Date, _ width: Date.FormatStyle.Symbol.Weekday) -> String {

@@ -144,11 +144,11 @@ struct MuscleTrainingDetailView: View {
         }
     }
 
-    /// "about 2" workouts a week; nil under one a week, where it would say nothing.
+    /// "About 2" workouts a week; nil under one a week, where it would say nothing.
     static func aWeek(workouts: Int, weeks: Double) -> String? {
         guard weeks > 0 else { return nil }
         let often = Int((Double(workouts) / weeks).rounded())
-        return often >= 1 ? tr("about \(often)") : nil
+        return often >= 1 ? tr("About \(often)") : nil
     }
 
     /// Every group as a bar, most trained first.

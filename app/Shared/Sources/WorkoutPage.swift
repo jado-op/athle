@@ -29,7 +29,7 @@ public struct WeekStripDay: Equatable, Sendable, Identifiable {
     public var isToday: Bool
     /// Before the athlete joined: only the date, nothing to open, never "Nothing logged" (F312).
     public var beforeJoining: Bool
-    /// For VoiceOver: "Practice 4:00 PM + Upper body · 20 min".
+    /// For VoiceOver: "Upper body, About 20 min. Team practice, 4:00 PM", in the athlete's language.
     public var spoken: String
 
     public var id: Date { date }
@@ -45,8 +45,16 @@ public struct WeekStripDay: Equatable, Sendable, Identifiable {
             let before = day < first && !own.contains { $0.state == .done }
             return WeekStripDay(date: day, marks: before ? [] : Array(TrainingCalendar.marks(own).prefix(2)),
                                 isToday: calendar.isDate(day, inSameDayAs: now), beforeJoining: before,
-                                spoken: before ? "" : TrainingCalendar.line(own))
+                                spoken: before ? "" : words(own))
         }
+    }
+
+    /// A day's things in words: each name and detail is looked up on its own, a joined line never is.
+    public static func words(_ items: [TrainingCalendar.Item]) -> String {
+        guard !items.isEmpty else { return AppLanguage.t("Rest day") }
+        return items.map { item in
+            AppLanguage.t(item.title) + (item.detail.map { ", " + AppLanguage.t($0) } ?? "")
+        }.joined(separator: ". ")
     }
 
     /// The next planned thing after today; nil: nothing planned, so no line.

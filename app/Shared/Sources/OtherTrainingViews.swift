@@ -84,6 +84,7 @@ struct MyWorkoutsSheet: View {
     @State private var workouts = MyWorkoutsStore.load()
     @State private var changed = PlanCustomizationStore.load().sessions
     @State private var deleting: CustomWorkout?
+    @State private var undoing: PlanSlot?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -114,11 +115,23 @@ struct MyWorkoutsSheet: View {
         }
         .appScreen()
         .onReceive(NotificationCenter.default.publisher(for: MyWorkoutsStore.changed)) { _ in workouts = MyWorkoutsStore.load() }
-        .confirmationDialog("Delete this workout?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
+        .confirmationDialog(AppLanguage.t("Delete this workout?"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
             if let deleting {
                 Button("Delete", role: .destructive) { MyWorkoutsStore.delete(deleting.id) }
             }
             Button("Cancel", role: .cancel) {}
+        }
+        .confirmationDialog(AppLanguage.t("Undo your changes to this workout?"), isPresented: Binding(get: { undoing != nil }, set: { if !$0 { undoing = nil } }), titleVisibility: .visible) {
+            if let undoing {
+                Button("Undo my changes", role: .destructive) {
+                    PlanCustomizationStore.setWorkout(nil, for: undoing)
+                    changed = PlanCustomizationStore.load().sessions
+                    NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("ATHLE builds this workout for you again.")
         }
     }
 
@@ -179,11 +192,7 @@ struct MyWorkoutsSheet: View {
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.pressable)
-                            Button("Undo changes") {
-                                PlanCustomizationStore.setWorkout(nil, for: slot)
-                                changed = PlanCustomizationStore.load().sessions
-                                NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
-                            }
+                            Button("Undo changes") { undoing = slot }
                             .buttonStyle(.secondaryCompact)
                         }
                     }

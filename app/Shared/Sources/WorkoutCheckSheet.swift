@@ -173,6 +173,15 @@ struct WorkoutCheckSheet: View {
     }
 
     var body: some View {
+        // Deleted elsewhere before this opened: a deleted workout must never be drawn (B089).
+        if seen == nil, SessionRemoval.isGone(session) {
+            Color.clear.onAppear { onDone(); dismiss() }
+        } else {
+            check
+        }
+    }
+
+    private var check: some View {
         page
             .animation(.easeInOut(duration: 0.22), value: step)
             .sensoryFeedback(.selection, trigger: rating)
@@ -184,9 +193,9 @@ struct WorkoutCheckSheet: View {
                 }
             }
             .sheet(isPresented: $showingPain, onDismiss: afterPain) { PainPage(onSaved: { painSaved = true }) }
-            .confirmationDialog("Don't count this workout?", isPresented: $confirmingRemove, titleVisibility: .visible) {
+            .confirmationDialog(AppLanguage.t("Don't count this workout?"), isPresented: $confirmingRemove, titleVisibility: .visible) {
                 Button("Don't count it", role: .destructive) {
-                    HealthWorkoutInbox.remove(session, context: modelContext)
+                    if !SessionRemoval.isGone(session) { HealthWorkoutInbox.remove(session, context: modelContext) }
                     finish()
                 }
             } message: {
@@ -336,7 +345,6 @@ struct WorkoutCheckSheet: View {
         }
     }
 
-    /// Easy blue → steady teal → working ember → very hard red-orange → maximal red.
     // MARK: What it trained
 
     private struct RegionChoice: Identifiable {
@@ -690,6 +698,8 @@ struct WorkoutCheckSheet: View {
     }
 
     private func save() {
+        // Pain is saved already; there is nothing left to answer about a workout that went away meanwhile.
+        guard !SessionRemoval.isGone(session) else { finish(); return }
         if !DemoData.isEnabled {
             if wasPractice, sportSlug != nil {
                 // Pain is saved already, on its own page; only the workout's delete waits.
@@ -709,12 +719,12 @@ struct WorkoutCheckSheet: View {
     private func later() {
         // From the pencil, ✕ just closes: what was saved before stays.
         if editing { finish(); return }
-        HealthWorkoutInbox.later(session)
+        if !SessionRemoval.isGone(session) { HealthWorkoutInbox.later(session) }
         finish()
     }
 
     private func finish() {
-        if practicePending, let sportSlug {
+        if practicePending, let sportSlug, !SessionRemoval.isGone(session) {
             practicePending = false
             HealthWorkoutInbox.saveAsPractice(session, sportSlug: sportSlug, kind: practiceKind, rating: rating, context: modelContext)
         }
