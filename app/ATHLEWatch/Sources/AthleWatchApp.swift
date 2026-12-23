@@ -277,6 +277,8 @@ struct WatchRootView: View {
     private func reload() {
         payload = WatchTodayPayload.loadFromDevice()
         pushUps = WatchPushUps.shown(payload)
+        // B063: a Watch app left in memory must forget yesterday's reflection.
+        reflectedToday = MindsetStore.reflection(on: .now) != nil
         guard let payload else { return }
         let id = payload.athleteId
         let existing = (try? modelContext.fetch(FetchDescriptor<Athlete>(predicate: #Predicate { $0.id == id })))?.first
