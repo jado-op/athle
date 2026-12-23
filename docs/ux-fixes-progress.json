@@ -1,0 +1,77 @@
+{
+ "title": "ATHLE",
+ "percent": 0,
+ "done": 0,
+ "inProgress": 63,
+ "open": 603,
+ "total": 666,
+ "now": "Dominiks Korrekturen prüfen",
+ "updated": "2026-12-23T02:19+01:00",
+ "packages": [
+  {
+   "name": "0. Sicherheit und tote Knöpfe",
+   "done": 0,
+   "total": 54
+  },
+  {
+   "name": "1. Nichts geht verloren",
+   "done": 0,
+   "total": 18
+  },
+  {
+   "name": "2. Talk to ATHLE versteht Tage",
+   "done": 0,
+   "total": 31
+  },
+  {
+   "name": "3. Ehrlich ab Tag 1",
+   "done": 0,
+   "total": 102
+  },
+  {
+   "name": "4. Eine Schmerzseite für alles",
+   "done": 0,
+   "total": 15
+  },
+  {
+   "name": "5. Neues Home",
+   "done": 0,
+   "total": 84
+  },
+  {
+   "name": "6. Das Workout erklärt sich",
+   "done": 0,
+   "total": 29
+  },
+  {
+   "name": "7. Ein erstes Workout, das passt",
+   "done": 0,
+   "total": 4
+  },
+  {
+   "name": "8. Einrichtung in 7 Seiten",
+   "done": 0,
+   "total": 65
+  },
+  {
+   "name": "9. Üben ohne Ratlosigkeit",
+   "done": 0,
+   "total": 29
+  },
+  {
+   "name": "10. Campus und Abend",
+   "done": 0,
+   "total": 60
+  },
+  {
+   "name": "11. Körper statt Twin",
+   "done": 0,
+   "total": 71
+  },
+  {
+   "name": "12. Der Rest",
+   "done": 0,
+   "total": 104
+  }
+ ]
+}
