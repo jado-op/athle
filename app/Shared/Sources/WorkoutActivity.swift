@@ -12,13 +12,23 @@ public struct WorkoutActivityAttributes: ActivityAttributes {
         public var restEndsAt: Date?
         public var setsDone: Int
         public var setsTotal: Int
+        /// B086: what the line says once the rest is over (nothing updates a locked phone then).
+        /// Optional so an activity still running from an older build decodes.
+        public var afterRest: String?
 
-        public init(exercise: String, detail: String, restEndsAt: Date?, setsDone: Int, setsTotal: Int) {
+        public init(exercise: String, detail: String, restEndsAt: Date?, setsDone: Int, setsTotal: Int, afterRest: String? = nil) {
+            self.afterRest = afterRest
             self.exercise = exercise
             self.detail = detail
             self.restEndsAt = restEndsAt
             self.setsDone = setsDone
             self.setsTotal = setsTotal
+        }
+
+        /// The line to show: after the rest's end (the activity went stale) the rest is over.
+        public func shownDetail(isStale: Bool) -> String {
+            guard restEndsAt != nil, isStale || (restEndsAt ?? .distantFuture) <= .now else { return detail }
+            return afterRest ?? tr("Next set")
         }
 
         public var progress: Double { setsTotal == 0 ? 0 : min(1, Double(setsDone) / Double(setsTotal)) }
@@ -39,7 +49,9 @@ enum WorkoutActivity {
     static func show(title: String, state: WorkoutActivityAttributes.ContentState) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         // Goes grey on the Lock Screen if nothing updates it for two hours.
-        let content = ActivityContent(state: state, staleDate: Date.now.addingTimeInterval(2 * 3600))
+        // While resting it goes stale exactly when the rest ends, so the Lock Screen redraws as "set N" (B086).
+        let stale = state.restEndsAt.map { max($0, Date.now.addingTimeInterval(1)) } ?? Date.now.addingTimeInterval(2 * 3600)
+        let content = ActivityContent(state: state, staleDate: stale)
         if let current {
             Task { await current.update(content) }
         } else {
