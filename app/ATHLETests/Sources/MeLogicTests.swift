@@ -68,4 +68,11 @@ final class MeLogicTests: XCTestCase {
         XCTAssertEqual(LibraryShelves.status(loaded: true, count: 0), .empty)
         XCTAssertEqual(LibraryShelves.status(loaded: true, count: 9), .ready(9))
     }
+
+    func testSportKitKeepsOtherSportsGearOut() {
+        XCTAssertTrue(SportKit.others(sportSlug: "soccer").contains("puck"))
+        XCTAssertFalse(SportKit.others(sportSlug: "ice-hockey").contains("puck"))
+        XCTAssertTrue(SportKit.own(sportSlug: "baseball").contains("bat"))
+        XCTAssertTrue(SportKit.own(sportSlug: nil).isEmpty)
+    }
 }

@@ -111,3 +111,31 @@ public enum LibraryShelves {
         return count == 0 ? .empty : .ready(count)
     }
 }
+
+/// Which equipment names belong to one sport only (N006, F237): a soccer player is not offered a puck. Names are the tags
+/// the catalogue uses; an unknown sport has no own gear.
+public enum SportKit {
+    static let byFamily: [(slugs: [String], tags: [String])] = [
+        (["baseball", "softball", "beep-baseball"], ["bat"]),
+        (["ice-hockey", "inline-hockey", "adapted-floor-hockey", "field-hockey"], ["puck", "stick", "goal"]),
+        (["ice-hockey", "speed-skating", "figure-skating"], ["skates"]),
+        (["tennis", "badminton", "squash", "pickleball", "table-tennis"], ["racket"]),
+        (["lacrosse", "lacrosse-box"], ["stick", "goal"]),
+        (["soccer", "futsal", "football", "flag-football"], ["goal"]),
+        (["track-and-field", "indoor-track-and-field", "unified-track", "para-track"], ["blocks", "hurdle"]),
+    ]
+
+    /// Every tag that belongs to some sport.
+    public static var sportOnly: Set<String> { Set(byFamily.flatMap(\.tags)) }
+
+    /// The sport's own gear.
+    public static func own(sportSlug: String?) -> Set<String> {
+        guard let sportSlug else { return [] }
+        return Set(byFamily.filter { $0.slugs.contains(sportSlug) }.flatMap(\.tags))
+    }
+
+    /// Other sports' gear: left out of the main list, kept under "Other sports".
+    public static func others(sportSlug: String?) -> Set<String> {
+        sportOnly.subtracting(own(sportSlug: sportSlug))
+    }
+}

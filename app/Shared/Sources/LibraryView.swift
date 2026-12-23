@@ -98,7 +98,7 @@ public struct LibraryView: View {
 
     /// The start page: shelves, until the athlete searches or filters.
     private var isBrowsing: Bool {
-        searchText.isEmpty && group == nil && !mySportOnly && region == nil && kind == nil && surface == nil && equipment == .any && !ownKit
+        searchText.isEmpty && group == nil && !mySportOnly && region == nil && kind == nil && surface == nil && equipment == .any
     }
 
     private var inMyWorkouts: [CatalogueItem] {
@@ -167,6 +167,8 @@ public struct LibraryView: View {
             .toolbar(.hidden, for: .navigationBar)
             .task {
                 catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
+                // "What I have" is on from the start when the athlete said what they have (F337).
+                ownKit = !(athlete?.equipmentAvailable.isEmpty ?? true)
                 loaded = true
             }
             .sheet(isPresented: $showingMusclePicker) {

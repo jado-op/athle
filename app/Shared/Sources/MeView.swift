@@ -59,7 +59,7 @@ struct MeView: View {
     private var weekSet: Bool { PracticeSchedule.isSet }
     private var experienceAnswered: Bool { TrainingExperience.saved != nil || TrainingExperience.isUnsure }
     private var pickedEquipment: Int { athlete.equipmentAvailable.filter { !TrainingSpace.tags.contains($0) }.count }
-    private var equipmentAnswered: Bool { !athlete.equipmentAvailable.isEmpty }
+    private var equipmentAnswered: Bool { !athlete.equipmentAvailable.isEmpty || UserDefaults.standard.bool(forKey: "setup.equipmentAnswered") }
 
     /// The one answer still missing that changes training (F231).
     private var missing: MeLogic.Missing? {
@@ -416,15 +416,17 @@ struct EquipmentEditorSheet: View {
     @State private var selection: Set<String> = []
 
     var body: some View {
-        StepScaffold(title: "Equipment", subtitle: "Your plan only ever uses what you pick here.", 
+        StepScaffold(title: "What can you train with?", subtitle: "Your plan only ever uses what you pick here.", 
                      onClose: { dismiss() }, onConfirm: save) {
-            EquipmentChooser(selection: $selection)
+            EquipmentChooser(selection: $selection, sportSlug: athlete.activeSport?.sportSlug)
         }
         .onAppear { selection = Set(athlete.equipmentAvailable) }
     }
 
     private func save() {
         athlete.equipmentAvailable = Array(selection).sorted()
+        // The page was answered, even with nothing picked (additive key; Me stops asking for it).
+        UserDefaults.standard.set(true, forKey: "setup.equipmentAnswered")
         try? modelContext.save()
         onSaved()
         dismiss()
