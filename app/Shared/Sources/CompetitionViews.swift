@@ -186,7 +186,7 @@ struct CompetitionHubView: View {
 
     private var nextSection: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            SpaceSection(number(.next), tr("Next \(family.event)"))
+            SpaceSection(number(.next), tr("Coming up: \(family.event)"))
             if adding {
                 AddGameForm(athlete: athlete, family: family) {
                     adding = false
@@ -198,7 +198,7 @@ struct CompetitionHubView: View {
                 // V8: the countdown is the one thing to see — big, on the green games card.
                 AuraCard(.game, focus: UnitPoint(x: 0.22, y: 0.42), radius: 210) {
                     VStack(alignment: .leading, spacing: Space.xs) {
-                        Text("\(kindWord(next.kind)) · \(next.isHome ? "Home" : "Away")")
+                        Text(GameLine.title(word: kindWord(next.kind), isHome: next.isHome, notes: next.notes, withNote: false))
                             .font(.footnote.weight(.medium))
                             .foregroundStyle(AppTheme.secondaryText)
                         if days > 1 {
@@ -307,7 +307,7 @@ struct CompetitionHubView: View {
                             .font(.telemetry(12))
                             .foregroundStyle(AppTheme.secondaryText)
                             .frame(width: 96, alignment: .leading)
-                        Text([kindWord(game.kind), game.isHome ? "Home" : "Away", game.notes].compactMap { $0 }.joined(separator: " · "))
+                        Text(GameLine.title(word: kindWord(game.kind), isHome: game.isHome, notes: game.notes))
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.ink)
                             .lineLimit(2)
@@ -393,7 +393,7 @@ struct CompetitionHubView: View {
 
     private var focusSection: some View {
         VStack(alignment: .leading, spacing: Space.m) {
-            SpaceSection(number(.focus), "Until the next one") { Text(countedNoun(focus.count, "thing")) }
+            SpaceSection(number(.focus), "Until the next one") { Text(GameLine.tips(focus.count)) }
             ForEach(Array(focus.enumerated()), id: \.element.id) { index, point in
                 HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                     Text("\(index + 1)")
@@ -402,10 +402,10 @@ struct CompetitionHubView: View {
                         // The rows' one glyph column.
                         .frame(width: 28, alignment: .leading)
                     VStack(alignment: .leading, spacing: Space.xxs) {
-                        Text(family.fill(point.title))
+                        Text(verbatim: family.fill(AppLanguage.t(point.title)))
                             .font(.body.weight(.medium))
                             .foregroundStyle(AppTheme.ink)
-                        Text(family.fill(point.detail))
+                        Text(verbatim: family.fill(AppLanguage.t(point.detail)))
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
@@ -489,8 +489,8 @@ struct CompetitionHubView: View {
         let record = CompetitionCoach.record(known)
         let games = Array(past.prefix(8))
         return VStack(alignment: .leading, spacing: Space.s) {
-            SpaceSection(number(.record), "Record") {
-                Text("\(record.wins)–\(record.draws)–\(record.losses)")
+            SpaceSection(number(.record), "Game record") {
+                if let words = GameLine.record(wins: record.wins, draws: record.draws, losses: record.losses) { Text(verbatim: words) }
             }
             // The same list card as "Coming up".
             VStack(spacing: 0) {

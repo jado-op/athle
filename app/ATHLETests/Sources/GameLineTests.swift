@@ -1,0 +1,36 @@
+import XCTest
+@testable import Engine
+
+final class GameLineTests: XCTestCase {
+    func testHomeAwayWord() {
+        XCTAssertEqual(GameLine.title(word: "Game", isHome: true, notes: nil), "Game · Home")
+        XCTAssertEqual(GameLine.title(word: "Game", isHome: false, notes: "vs Tigers"), "Game · Away · vs Tigers")
+    }
+
+    func testNoDoubleAway() {
+        XCTAssertEqual(GameLine.title(word: "Game", isHome: false, notes: "Away at Westfield"), "Game · Away at Westfield")
+        XCTAssertEqual(GameLine.title(word: "Game", isHome: false, notes: "Away at Westfield", withNote: false), "Game")
+    }
+
+    func testRecordWordsLeaveOutZeros() {
+        XCTAssertEqual(GameLine.record(wins: 2, draws: 0, losses: 1), "2 wins · 1 loss")
+        XCTAssertEqual(GameLine.record(wins: 1, draws: 1, losses: 0), "1 win · 1 draw")
+        XCTAssertNil(GameLine.record(wins: 0, draws: 0, losses: 0))
+    }
+
+    func testTips() {
+        XCTAssertEqual(GameLine.tips(1), "1 tip")
+        XCTAssertEqual(GameLine.tips(3), "3 tips")
+    }
+
+    func testMergeMovesAnswers() {
+        let defaults = UserDefaults(suiteName: "gameline-merge")!
+        defaults.removePersistentDomain(forName: "gameline-merge")
+        CompetitionStore.save(CompetitionResult(id: "old", outcome: .win, placement: nil, score: "2–1", rating: 4, wentWell: [], toImprove: [], note: nil), defaults)
+        CompetitionStore.save(CompetitionOutlook(id: "old", chance: 70), defaults)
+        CompetitionMerge.moveAnswers(from: "old", to: "cal-x", defaults)
+        XCTAssertEqual(CompetitionStore.results(defaults)["cal-x"]?.score, "2–1")
+        XCTAssertNil(CompetitionStore.results(defaults)["old"])
+        XCTAssertEqual(CompetitionStore.outlooks(defaults)["cal-x"]?.chance, 70)
+    }
+}

@@ -559,10 +559,22 @@ public enum ScheduleStore {
         set { UserDefaults.standard.set(newValue.sorted(), forKey: editedGamesKey) }
     }
 
-    /// Week starts (seconds since 1970) the athlete marked as exam weeks.
+    /// Week starts (seconds since 1970) the athlete marked as exam weeks. Kept as before, so the previous app version
+    /// still reads it; this version reads `manualExamWeekKeys` (B159).
     public static var manualExamWeeks: Set<Double> {
         get { Set(UserDefaults.standard.array(forKey: examWeeksKey) as? [Double] ?? []) }
         set { UserDefaults.standard.set(newValue.sorted(), forKey: examWeeksKey) }
+    }
+
+    static let examWeekKeysKey = "schedule.examWeekKeys"
+
+    /// B159: the Monday of each exam week as a day key (YYYY-MM-DD), which no time zone change moves. Made once from the
+    /// old list when this key doesn't exist yet.
+    public static func manualExamWeekKeys(calendar: Calendar = .current) -> Set<String> {
+        if let stored = UserDefaults.standard.stringArray(forKey: examWeekKeysKey) { return Set(stored) }
+        let migrated = Set(manualExamWeeks.map { DayKey.of(Date(timeIntervalSince1970: $0), calendar: calendar) })
+        if !migrated.isEmpty { UserDefaults.standard.set(migrated.sorted(), forKey: examWeekKeysKey) }
+        return migrated
     }
 
     public static func weekStart(of date: Date, calendar: Calendar = .current) -> Date {
@@ -570,13 +582,20 @@ public enum ScheduleStore {
     }
 
     public static func isManualExamWeek(_ date: Date, calendar: Calendar = .current) -> Bool {
-        manualExamWeeks.contains(weekStart(of: date, calendar: calendar).timeIntervalSince1970)
+        manualExamWeekKeys(calendar: calendar).contains(DayKey.of(weekStart(of: date, calendar: calendar), calendar: calendar))
     }
 
     public static func setManualExamWeek(_ date: Date, _ on: Bool, calendar: Calendar = .current) {
-        let key = weekStart(of: date, calendar: calendar).timeIntervalSince1970
-        var weeks = manualExamWeeks.filter { $0 >= Date.now.addingTimeInterval(-60 * 86_400).timeIntervalSince1970 }
-        if on { weeks.insert(key) } else { weeks.remove(key) }
+        let start = weekStart(of: date, calendar: calendar)
+        let key = DayKey.of(start, calendar: calendar)
+        let cutoff = Date.now.addingTimeInterval(-60 * 86_400)
+        var keys = manualExamWeekKeys(calendar: calendar).filter { ($0 >= DayKey.of(cutoff, calendar: calendar)) }
+        if on { keys.insert(key) } else { keys.remove(key) }
+        UserDefaults.standard.set(keys.sorted(), forKey: examWeekKeysKey)
+        // The old list, for the previous version.
+        let seconds = start.timeIntervalSince1970
+        var weeks = manualExamWeeks.filter { $0 >= cutoff.timeIntervalSince1970 }
+        if on { weeks.insert(seconds) } else { weeks.remove(seconds) }
         manualExamWeeks = weeks
     }
 
