@@ -84,15 +84,48 @@ struct NowCardView: View {
     }
 }
 
-/// Side by side when every text fits on one line, else below each other. Text never shrinks and is never cut.
-struct FitRow<Content: View>: View {
+/// Equal columns when the widest text fits its share on one line, else below each other. Text never shrinks and is
+/// never cut.
+struct FitRow: SwiftUI.Layout {
     var spacing: CGFloat = Space.s
-    @ViewBuilder let content: () -> Content
 
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: spacing) { content().lineLimit(1).fixedSize(horizontal: true, vertical: false).frame(maxWidth: .infinity) }
-            VStack(spacing: spacing) { content() }
+    private func columns(_ width: CGFloat, _ subviews: Subviews) -> Bool {
+        guard subviews.count > 1 else { return false }
+        let widest = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        return widest * CGFloat(subviews.count) + spacing * CGFloat(subviews.count - 1) <= width
+    }
+
+    private func share(_ width: CGFloat, _ count: Int) -> CGFloat { (width - spacing * CGFloat(count - 1)) / CGFloat(max(count, 1)) }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard !subviews.isEmpty else { return .zero }
+        let widest = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let full = widest * CGFloat(subviews.count) + spacing * CGFloat(subviews.count - 1)
+        let offered = proposal.width ?? full
+        let width = offered.isFinite ? offered : full
+        if columns(width, subviews) {
+            let column = share(width, subviews.count)
+            let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: column, height: nil)).height }.max() ?? 0
+            return CGSize(width: width, height: height)
+        }
+        let heights = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+        return CGSize(width: width, height: heights.reduce(0, +) + spacing * CGFloat(subviews.count - 1))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        if columns(bounds.width, subviews) {
+            let column = share(bounds.width, subviews.count)
+            for (index, view) in subviews.enumerated() {
+                view.place(at: CGPoint(x: bounds.minX + CGFloat(index) * (column + spacing), y: bounds.minY),
+                           proposal: ProposedViewSize(width: column, height: bounds.height))
+            }
+            return
+        }
+        var y = bounds.minY
+        for view in subviews {
+            let row = ProposedViewSize(width: bounds.width, height: nil)
+            view.place(at: CGPoint(x: bounds.minX, y: y), proposal: row)
+            y += view.sizeThatFits(row).height + spacing
         }
     }
 }
