@@ -29,6 +29,34 @@ final class ProgressModelsTests: XCTestCase {
         XCTAssertEqual(PracticeStats.counts(PracticeLogStore.logs, since: "2026-09-21").map(\.type), ["Course play"])
     }
 
+    /// B091: the form carried the first sport's log over to the second one and replaced it.
+    func testASecondSportOnTheSameDayNeverReplacesTheFirst() throws {
+        let soccer = PracticeLog(day: "2026-09-20", sportSlug: "soccer", types: [], hard: 4, went: 3, mood: 3)
+        PracticeLogStore.save(soccer)
+        var basketball = soccer
+        basketball.sportSlug = "basketball"
+        PracticeLogStore.save(basketball)
+        XCTAssertEqual(Set(PracticeLogStore.logs.map(\.sportSlug)), ["soccer", "basketball"])
+        XCTAssertEqual(Set(PracticeLogStore.logs.map(\.id)).count, 2)
+    }
+
+    /// B252: the note was saved translated, so only English apps knew a practice came from the watch.
+    func testAWatchPracticeIsKnownInEveryLanguage() throws {
+        func log(_ note: String?) -> PracticeLog {
+            PracticeLog(day: "2026-09-20", sportSlug: "soccer", types: [], hard: 3, went: 3, mood: 3, note: note)
+        }
+        for note in ["From your Apple Watch", "Aus deinem Apple Watch", "De ton Garmin", "あなたのApple Watchより"] {
+            XCTAssertTrue(log(note).isFromWatch, note)
+            XCTAssertEqual(log(note).saidWent, 0)
+        }
+        XCTAssertFalse(log("Told ATHLE").isFromWatch)
+        XCTAssertFalse(log(nil).isFromWatch)
+        // An older version's log has no such field, and an older version ignores the new one.
+        let old = try JSONDecoder().decode(PracticeLog.self, from: Data(#"{"id":"1","day":"2026-09-20","sportSlug":"golf","types":[],"hard":3,"went":4,"mood":4,"tiredMuscles":[],"ratings":{}}"#.utf8))
+        XCTAssertNil(old.fromWatch)
+        XCTAssertEqual(old.saidWent, 4)
+    }
+
     func testTheInsightPointsAtWhatWasPractisedLeast() {
         let counts: [(type: String, count: Int)] = [("Range session", 10), ("Course play", 12), ("Putting", 2)]
         let insight = PracticeStats.insight(counts, allTypes: SportPractice.types(for: "golf"))
