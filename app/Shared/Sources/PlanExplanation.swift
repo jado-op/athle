@@ -74,7 +74,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         add("In what order?", order(items))
         add("What does practice already train?", practiceCovered(day))
         if !decision.avoidToday.isEmpty { add("What is left out today?", tr("Not today: \(list(decision.avoidToday.map(\.phrase))).")) }
-        if !day.goals.isEmpty, goal == nil { add("What about your goal?", tr("\(day.goals[0].title.capitalizedFirst) gets its turn on another day.")) }
+        if !day.goals.isEmpty, goal == nil { add("What about your goal?", tr("\(AppLanguage.t(day.goals[0].title).capitalizedFirst) gets its turn on another day.")) }
         var behind = (today.compactMap(\.more) + folded.flatMap { [$0.line, $0.more].compactMap { $0 } } + (day.gym?.details ?? []))
         behind += quietRules(decision, day: day)
         if !behind.isEmpty { add("What is behind it?", said(behind)) }

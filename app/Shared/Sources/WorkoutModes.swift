@@ -302,7 +302,7 @@ public enum WorkoutModeBuilder {
                 if context.struggles.contains(.mobility) {
                     pick(["couch-stretch", "pigeon-stretch", "hamstring-floss", "cossack-squat"], why: "Extra range for your mobility goal.")
                 }
-                pick(["breathing-90-90"], why: "Slow breathing switches your body into recovery mode.")
+                pick(["breathing-90-90"], why: "Slow breathing helps your body calm down.")
             }
         case .travel:
             for slug in travel { pick([slug], why: "No equipment, anywhere.") }
