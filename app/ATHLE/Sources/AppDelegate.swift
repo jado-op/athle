@@ -13,6 +13,20 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         return true
     }
 
+    /// B039: reflection reminders of an earlier night leave the Notification Center once the app is open.
+    func applicationDidBecomeActive(_ application: UIApplication) {
+        Task {
+            let center = UNUserNotificationCenter.current()
+            let delivered = await center.deliveredNotifications()
+            let current = await MainActor.run { DayKey.of(ReflectionSheet.reflectionDay()) }
+            let old = delivered.filter {
+                $0.request.identifier.hasPrefix(ReminderScheduler.reflectionIdentifier)
+                    && (($0.request.content.userInfo["day"] as? String).map { $0 != current } ?? false)
+            }.map(\.request.identifier)
+            if !old.isEmpty { center.removeDeliveredNotifications(withIdentifiers: old) }
+        }
+    }
+
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         let token = deviceToken.map { String(format: "%02x", $0) }.joined()
         Task { @MainActor in await PushSettings.didRegister(token: token) }
@@ -55,9 +69,20 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate, @unc
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         // Our own reminders: straight to the check-in or the reflection.
-        if let raw = response.notification.request.content.userInfo["route"] as? String {
+        let userInfo = response.notification.request.content.userInfo
+        let reminderDay = userInfo["day"] as? String
+        if let firstRaw = userInfo["route"] as? String {
             Task { @MainActor in
-                if let route = IntentRoute(rawValue: raw) {
+                var raw = firstRaw
+                // B039: an evening reminder tapped after its night (past 05:00) would open the new day's reflection and
+                // save it under today. Open the morning check-in instead.
+                if raw == IntentRoute.reflection.rawValue, let day = reminderDay,
+                   day != DayKey.of(ReflectionSheet.reflectionDay()) {
+                    raw = IntentRoute.checkIn.rawValue
+                }
+                if raw == DayCard.todayRoute {
+                    NotificationCenter.default.post(name: IntentRoute.didChange, object: raw)
+                } else if let route = IntentRoute(rawValue: raw) {
                     IntentRoute.set(route)
                     NotificationCenter.default.post(name: IntentRoute.didChange, object: route.rawValue)
                 }

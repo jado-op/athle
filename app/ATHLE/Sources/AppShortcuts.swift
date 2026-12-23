@@ -5,6 +5,15 @@ import Foundation
 /// ATHLE", "Log practice in ATHLE", "Evening reflection in
 /// ATHLE", and "What's my plan today in ATHLE?" — answered from the
 /// same snapshot the widget shows, without opening the app.
+extension IntentRoute {
+    /// B035: stores the route and also tells an app that is already open, so nothing waits for the next opening.
+    @MainActor
+    static func send(_ route: IntentRoute) {
+        set(route)
+        NotificationCenter.default.post(name: didChange, object: route.rawValue)
+    }
+}
+
 struct StartWorkoutIntent: AppIntent {
     static let title: LocalizedStringResource = "Start today's workout"
     static let description = IntentDescription("Opens ATHLE on today's workout.")
@@ -12,7 +21,7 @@ struct StartWorkoutIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        IntentRoute.set(.workout)
+        IntentRoute.send(.workout)
         return .result()
     }
 }
@@ -24,7 +33,7 @@ struct CheckInIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        IntentRoute.set(.checkIn)
+        IntentRoute.send(.checkIn)
         return .result()
     }
 }
@@ -36,7 +45,7 @@ struct ReflectionIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        IntentRoute.set(.reflection)
+        IntentRoute.send(.reflection)
         return .result()
     }
 }
@@ -48,7 +57,7 @@ struct LogPracticeIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        IntentRoute.set(.logPractice)
+        IntentRoute.send(.logPractice)
         return .result()
     }
 }
@@ -67,6 +76,7 @@ struct TellIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         IntentRoute.tell(text)
+        NotificationCenter.default.post(name: IntentRoute.didChange, object: IntentRoute.tell.rawValue)
         return .result()
     }
 }
@@ -81,14 +91,9 @@ struct TodaysPlanIntent: AppIntent {
         guard let snapshot = WidgetSnapshot.load(), snapshot.isCurrent else {
             return .result(dialog: "\(tr("Open ATHLE once today and I'll know your plan."))")
         }
-        if snapshot.isGameDay { return .result(dialog: "\(tr("It's game day. No workout — save your energy."))") }
-        if let title = snapshot.sessionTitle, let minutes = snapshot.sessionMinutes {
-            let line = snapshot.checkedIn
-                ? tr("\(AppLanguage.t(title)), about \(minutes) minutes, \(snapshot.exerciseCount) exercises.")
-                : tr("\(AppLanguage.t(title)), about \(minutes) minutes, \(snapshot.exerciseCount) exercises. You haven't checked in yet.")
-            return .result(dialog: "\(line)")
-        }
-        return .result(dialog: "\(tr("No workout planned today. Rest is part of the plan."))")
+        // F277: the same card as the widgets and the Watch. It already covers a game day (B228), a finished day,
+        // practice as the whole training (B219) and a rest day.
+        return .result(dialog: "\(DayCard.make(snapshot, at: .now).spoken)")
     }
 }
 

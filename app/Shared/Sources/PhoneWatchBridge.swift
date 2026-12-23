@@ -133,6 +133,7 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
               let payload = try? JSONDecoder().decode(WatchTodayPayload.self, from: data)
         else { return }
         payload.saveOnDevice()
+        AppLanguage.adopt(payload.language)
         NotificationCenter.default.post(name: Self.payloadDidChange, object: nil)
     }
     #endif
@@ -180,6 +181,9 @@ public enum WatchCheckInInbox {
     @MainActor
     static func add(_ entry: Entry) {
         pending = pending.filter { $0.day != entry.day } + [entry]
+        // B062: a check-in done on the Watch silences today's phone reminder. transferUserInfo can arrive a day
+        // late, so only an entry for today counts.
+        if entry.day == DayKey.of(.now) { ReminderScheduler.markDone(checkIn: true) }
         NotificationCenter.default.post(name: arrived, object: nil)
     }
 
