@@ -1,8 +1,8 @@
 import SwiftUI
 
-// The owner's notebook (2026-12-08): Recovery %, Strain and muscle readiness on the twin's body and on Home's
-// second screen, each with the dotted glass bar. The scores are worked out in `BodyScores` (Foundation, harness);
-// this file gathers the athlete's data once and draws the bar.
+// The body's scores (owner's notebook 2026-12-08; words first since #40, canon 3.4). They are worked out in
+// `BodyScores` (Foundation, harness); this file gathers the athlete's data once, draws the dotted bar and the tiles
+// under the figure. The page behind each reading is in `BodyReadingPages`.
 
 /// Today's three scores and last night's sleep, gathered once from the stores (Home and the Twin read the same).
 struct BodyToday: Equatable {
@@ -15,6 +15,28 @@ struct BodyToday: Equatable {
     var checkedIn = false
     /// Something was ever logged (a workout, a practice, a game). Without it, "ready" and "rest" would be guesses.
     var hasHistory = true
+    /// What is still missing for a recovery word, counted by the check-in engine's own rule.
+    var wait = BodyPage.RecoveryWait(checkedIn: false, earlier: 0, todayFull: false, watchNights: nil)
+    /// Nights known in the last weeks: once one was there, Sleep never goes back to "after your first check-in".
+    var sleepNights = 0
+    /// Today's check-in against the athlete's usual, only from a full one (never from one tap).
+    var checkInZ: Double?
+    /// Training is paused or the athlete is sick: no recovery word and no percent anywhere on the page.
+    var held: Held?
+    /// Heart rate variability and resting heart rate as every page shows them: the same days, the same usual (N069).
+    var hrv: Double?
+    var hrvUsual: Double?
+    var resting: Double?
+    var restingUsual: Double?
+    /// Two or more body signs are outside the usual this morning.
+    var bodySignsOff = false
+
+    enum Held { case paused, sick }
+
+    /// A full check-in today that isn't clearly under the usual.
+    var feelsNormal: Bool { checkInZ.map { !DayFacts.RecoveryWord.feelsWorse($0) } ?? false }
+    /// The recovery to show: none while held.
+    var shownRecovery: BodyScores.Recovery? { held == nil ? recovery : nil }
 
     static let empty = BodyToday(sleepLast: nil, sleepUsual: nil, recovery: nil, strain: BodyScores.strain([]), muscles: [])
 }
@@ -53,28 +75,58 @@ enum BodyScoresStore {
 
         var efforts: [BodyScores.Effort] = athlete.sessions
             .filter { calendar.isDate($0.startedAt, inSameDayAs: now) && ($0.endedAt != nil || !$0.sets.isEmpty) }
-            .map { BodyScores.Effort(minutes: $0.minutes, rpe: $0.sessionRPE, name: SessionKinds.kind(of: $0.clientId) == .mobility ? "Mobility" : "Workout") }
-        if let practice = PracticeLogStore.log(on: todayKey, sportSlug: athlete.activeSport?.sportSlug), practice.went != 0 || practice.minutes != nil {
+            .map { BodyScores.Effort(minutes: $0.minutes, rpe: $0.sessionRPE, name: SessionKinds.kind(of: $0.clientId) == .mobility ? "Stretching" : "Workout",
+                                     sessionID: $0.clientId) }
+        // A saved log means practice took place, also when nobody said how it went (B107).
+        if let practice = PracticeLogStore.log(on: todayKey, sportSlug: athlete.activeSport?.sportSlug) {
             let minutes = practice.minutes ?? PracticeSchedule.time(on: now, calendar: calendar).map { $0.end - $0.start }.flatMap { $0 > 0 ? $0 : nil }
             if let minutes {
                 efforts.append(.init(minutes: minutes, rpe: practice.rpe ?? (practice.hard > 0 ? practice.hard * 2 : nil), name: "Practice"))
             }
         }
         let games = HealthWorkoutInbox.gameWorkouts
+        let evenings = CompetitionStore.evenings()
         for game in athlete.competitions where calendar.isDate(game.date, inSameDayAs: now) {
-            if let measured = games[game.id], measured.count >= 2, measured[0] > 0 {
-                efforts.append(.init(minutes: measured[0], rpe: measured[1] > 0 ? measured[1] : nil, name: "Game"))
-            }
+            let evening = evenings[game.id].map { (played: $0.played, minutes: $0.minutes, rpe: $0.rpe) }
+            let watch = games[game.id].flatMap { $0.count >= 2 ? (minutes: $0[0], effort: $0[1]) : nil }
+            if let effort = BodyScores.game(evening: evening, watch: watch) { efforts.append(effort) }
         }
 
         var tired: Set<GymRegion> = []
         for (region, level) in AthleteContextStore.signals(on: now).fatigue where level >= 2 { tired.insert(region) }
-                let hasHistory = !athlete.sessions.isEmpty || !PracticeLogStore.logs.isEmpty || !games.isEmpty
+        let hasHistory = !athlete.sessions.isEmpty || !PracticeLogStore.logs.isEmpty || !games.isEmpty
             || athlete.competitions.contains { $0.date < now } || !ExternalWorkoutStore.recent.isEmpty
         // Nothing ever logged: no region is "ready", it is unknown.
-        let muscles = hasHistory ? history.map { BodyScores.muscles($0, tired: tired) } ?? [] : []
-        return BodyToday(sleepLast: last, sleepUsual: usual, recovery: recovery, strain: BodyScores.strain(efforts), muscles: muscles,
-                         checkedIn: athlete.checkIns.contains { calendar.isDate($0.date, inSameDayAs: now) }, hasHistory: hasHistory)
+        let muscles = hasHistory ? history.map { BodyScores.muscles($0, full: fullRegions(athlete, history: $0, now: now), tired: tired) } ?? [] : []
+
+        let checkIn = athlete.checkIns.first { calendar.isDate($0.date, inSameDayAs: now) }
+        let full = checkIn != nil && !OneTapCheckIns.isWholeDay(now, calendar: calendar)
+        var body = BodyToday(sleepLast: last, sleepUsual: usual, recovery: recovery, strain: BodyScores.strain(efforts), muscles: muscles,
+                             checkedIn: checkIn != nil, hasHistory: hasHistory)
+        let start = calendar.startOfDay(for: now)
+        let since = calendar.date(byAdding: .day, value: -28, to: now) ?? now
+        // The same days `CheckInStore.submit` hands the engine.
+        let earlier = athlete.checkIns.filter { $0.date < start && $0.date >= since && !OneTapCheckIns.isWholeDay($0.date, calendar: calendar) }.count
+        let learning = WearableRead.recovery(morning) == .learning
+        let nights = learning ? Set(HeartSignals.oneSource(HeartStore.resting, now: now, calendar: calendar).map { calendar.startOfDay(for: $0.date) }).count : 0
+        body.wait = BodyPage.RecoveryWait(checkedIn: checkIn != nil, earlier: earlier, todayFull: full, watchNights: nights > 0 ? nights : nil)
+        body.sleepNights = sleep.count
+        body.checkInZ = full ? checkIn?.readinessZ : nil
+        body.held = status == .concussion ? .paused : status == .sick || IllnessStore.answer(on: now, calendar: calendar) == .yes ? .sick : nil
+        (body.hrv, body.hrvUsual) = (morning.variabilityRecent, morning.variabilityUsual)
+        (body.resting, body.restingUsual) = (morning.lastTwo.last, morning.usual)
+        body.bodySignsOff = morning.signs >= 2
+        return body
+    }
+
+    /// Regions whose week is full, by the rule the plan uses (`TodayEngine.trainingDay`): what the plan holds back is
+    /// never called ready here (B232).
+    @MainActor
+    static func fullRegions(_ athlete: Athlete, history: GymHistory, now: Date = .now) -> Set<GymRegion> {
+        guard let sport = athlete.activeSport else { return [] }
+        let stage = TrainingStage.of(age: PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: now), experience: .current)
+        let phase = PhaseCalculator.phase(today: now, seasonStart: sport.seasonStart, seasonEnd: sport.seasonEnd)
+        return WeekBalance.fullRegions(history.groupSets, stage: stage, phase: phase)
     }
 
     /// Hours asleep by morning: the check-in's answer, a measured night over it (measured counts for more).
@@ -155,334 +207,93 @@ struct DotProgressBar: View {
     }
 }
 
-/// A muscle readiness score as the owner drew it: a small square with the number (1 ready … 4 most tired).
-struct MuscleScoreBox: View {
-    let score: Int
+// MARK: - The tiles under the figure
 
-    var body: some View {
-        Text("\(score)")
-            .font(.footnote.weight(.semibold).monospacedDigit())
-            .foregroundStyle(AppTheme.ink)
-            .frame(width: 22, height: 22)
-            .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(AppTheme.ink.opacity(score >= 3 ? 0.18 : 0.08)))
-            .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(AppTheme.ink.opacity(0.45), lineWidth: 1))
-            .accessibilityHidden(true)
-    }
-}
-
-/// The detail of a score: what it was read from, each part's pull, and what the number means.
-struct BodyScoreDetail: View {
-    enum Kind: Hashable { case recovery, strain, muscles }
-    let kind: Kind
-    let today: BodyToday
-    /// One level further: the chart this score sits on (resting heart and HRV, training this week, the legs).
-    var moreTitle: String? = nil
-    var onMore: (() -> Void)? = nil
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Layout.section) {
-                ScreenTitle(title)
-                header
-                switch kind {
-                case .recovery: recoveryParts
-                case .strain: strainParts
-                case .muscles: muscleRows
-                }
-                Text(explanation)
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let moreTitle, let onMore {
-                    Button(action: onMore) {
-                        HStack {
-                            Text(moreTitle).font(.body).foregroundStyle(AppTheme.ink)
-                            Spacer(minLength: Space.s)
-                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(AppTheme.secondaryText)
-                        }
-                        .padding(Layout.tile)
-                        .frame(minHeight: Layout.barButton)
-                        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-                    }
-                    .buttonStyle(.pressable)
-                }
-            }
-            .padding(.horizontal, Layout.page)
-            .padding(.top, Space.xs)
-            .padding(.bottom, Space.xxxl)
-        }
-        .scrollIndicators(.hidden)
-        .appScreen()
-        .navigationTitle("")
-        .navigationBarTitleDisplayModeInline()
-        .toolbar(.visible, for: .navigationBar)
-    }
-
-    private var title: String {
-        switch kind {
-        case .recovery: "Recovery"
-        case .strain: "Strain today"
-        case .muscles: "Muscle readiness"
-        }
-    }
-
-    @ViewBuilder
-    private var header: some View {
-        switch kind {
-        case .recovery:
-            if let recovery = today.recovery {
-                VStack(alignment: .leading, spacing: Space.s) {
-                    BigFigure("\(recovery.percent)", unit: "%")
-                    Text(recovery.band.word).font(.title3).foregroundStyle(AppTheme.ink)
-                    DotProgressBar(value: Double(recovery.percent) / 100, height: 18)
-                }
-            } else {
-                Text("Check in this morning, or wear a watch to bed, and your twin reads your recovery.")
-                    .font(.title3)
-                    .foregroundStyle(AppTheme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        case .strain:
-            VStack(alignment: .leading, spacing: Space.s) {
-                BigFigure(today.strain.text, unit: "of 10")
-                Text(today.strain.word).font(.title3).foregroundStyle(AppTheme.ink)
-                DotProgressBar(value: today.strain.value / 10, height: 18)
-            }
-        case .muscles:
-            Text("1 is ready for hard work, 4 is just trained hard.")
-                .font(.title3)
-                .foregroundStyle(AppTheme.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    @ViewBuilder
-    private var recoveryParts: some View {
-        if let recovery = today.recovery {
-            VStack(alignment: .leading, spacing: Space.s) {
-                Text("Read from").font(.headline).foregroundStyle(AppTheme.ink)
-                ForEach(recovery.parts, id: \.self) { part in
-                    partRow(part.name, part.value, note: part.pull <= -0.15 ? "pulls it down" : part.pull >= 0.15 ? "lifts it" : "as usual")
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var strainParts: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            Text("Today").font(.headline).foregroundStyle(AppTheme.ink)
-            if today.strain.parts.isEmpty {
-                Text("Nothing logged yet today. A rest day reads 0, and that's fine.")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-            }
-            ForEach(Array(today.strain.parts.enumerated()), id: \.offset) { _, part in
-                partRow(part.name, tr("\(part.minutes) min"), note: part.rpe.map { tr("effort \($0) of 10") } ?? "effort not rated")
-            }
-        }
-    }
-
-    private var muscleRows: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            ForEach(today.muscles) { muscle in
-                HStack(spacing: Space.s) {
-                    MuscleScoreBox(score: muscle.score)
-                    VStack(alignment: .leading, spacing: Space.xxs) {
-                        Text("\(muscle.label) · \(muscle.word)").font(.body).foregroundStyle(AppTheme.ink)
-                        Text(muscle.reason).font(.footnote).foregroundStyle(AppTheme.secondaryText)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(Layout.tile)
-                .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-                .accessibilityElement(children: .combine)
-            }
-        }
-    }
-
-    private func partRow(_ name: String, _ value: String, note: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: Space.xxs) {
-                Text(name).font(.body).foregroundStyle(AppTheme.ink)
-                Text(value).font(.footnote.monospacedDigit()).foregroundStyle(AppTheme.secondaryText)
-            }
-            Spacer(minLength: Space.s)
-            Text(note).font(.footnote).foregroundStyle(AppTheme.secondaryText)
-        }
-        .padding(Layout.tile)
-        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-
-    private var explanation: String {
-        switch kind {
-        case .recovery:
-            return "Your recovery compares this morning with your own usual: heart rate variability, resting heart, last night's sleep "
-                + "and your check-in. 67 % and up is recovered, 34–66 % moderate, 33 % and under low. It describes your body; "
-                + "your plan still decides from everything ATHLE knows, and pain always goes its own way."
-        case .strain:
-            return "Strain adds up minutes × effort for everything you did today — workouts, practice, games — on a curve where each "
-                + tr("extra hour counts a bit less. Minutes nobody rated count as moderate (\(BodyScores.unratedEffort) of 10). ")
-                + "It's not a target: rest days are part of training."
-        case .muscles:
-            return "Each region gets the rest your gym plan gives it after hard work (legs about three days, upper body two, core "
-                + "a day), longer after a hard run or game on the legs, or when you said they're tired."
-        }
-    }
-}
-
-// MARK: - The twin's widgets
-
-/// Under the body (owner's notebook): widgets with the important data on how the body changes — Sleep (wide), HRV,
-/// Strength, and Improvements (wide), which rotates through the biggest changes (the owner's one loop; Reduce Motion
-/// and VoiceOver hold it still). Each opens its one home one level down; none repeats a number the body shows.
-struct TwinBodyWidgets: View {
-    /// The last nights, oldest first (the Sleep reading's series).
+/// Sleep, HRV and Strength: small tiles that exist only with data, each opening the chart of exactly its value. Nothing
+/// rotates; what changed has its own row and page. At the accessibility text sizes each takes the full width.
+struct BodyTiles: View {
+    /// The nights of the last seven days, oldest first, with their real count.
     let sleep: [TwinPoint]
-    let sleepUsual: Double?
-    /// HRV per morning, one device, oldest first.
+    let today: BodyToday
     let hrv: [TwinPoint]
-    let hrvUsual: Double?
-    /// The lift that moved most, with its name.
-    let strength: (name: String, trend: LiftTrend)?
-    let changes: [TwinChange]
+    /// The lift that moved most (`WhatChanged.lift`): the same number as its row on What changed.
+    let lift: TwinChange?
     let onSleep: () -> Void
     let onHRV: () -> Void
     let onStrength: () -> Void
-    let onChange: (TwinChange.Area) -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
-    @State private var tick = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// The biggest improvements (never a longer week or a later bedtime under that title), without the lift the Strength widget already shows.
-    private var improvements: [TwinChange] {
-        Array(changes.filter { $0.better == true }.filter { change in strength.map { change.name != $0.name } ?? true }.sorted { $0.size > $1.size }.prefix(5))
-    }
+    static func hasAny(sleep: [TwinPoint], today: BodyToday, lift: TwinChange?) -> Bool { !sleep.isEmpty || today.hrv != nil || lift != nil }
 
     var body: some View {
-        VStack(spacing: Space.s) {
-            HStack(spacing: Space.s) {
-                sleepWidget.frame(maxWidth: .infinity)
-                hrvWidget.frame(width: 128)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: Space.s) {
-                strengthWidget.frame(width: 128)
-                improvementsWidget.frame(maxWidth: .infinity)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .task(id: reduceMotion || voiceOver) {
-            guard !reduceMotion, !voiceOver else { return }
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 4_000_000_000)
-                guard !Task.isCancelled else { return }
-                withAnimation(.easeInOut(duration: 0.6)) { tick += 1 }
-            }
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: Space.s) { tiles }
+        } else {
+            FitTiles(spacing: Space.s) { tiles }
         }
     }
 
-    private var lastWeek: [TwinPoint] { Array(sleep.suffix(7)) }
-
-    private var sleepWidget: some View {
-        let week = lastWeek
-        let average = week.isEmpty ? nil : week.map(\.value).reduce(0, +) / Double(week.count)
-        return widget(title: "Sleep · 7 nights", action: onSleep) {
-            Text(average.map(BodyScores.hours) ?? "–")
-                .font(.system(size: 24, weight: .light)).monospacedDigit()
-                .foregroundStyle(AppTheme.ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
-            Text(sleepUsual.map { tr("a night · usual \(BodyScores.hours($0))") } ?? (week.isEmpty ? "No nights yet" : "a night"))
-                .font(.caption).foregroundStyle(AppTheme.secondaryText)
-                .lineLimit(1).minimumScaleFactor(0.8)
-            if week.count > 1 { TwinSparkline(points: week, tone: AppTheme.ink).frame(height: 22) }
+    @ViewBuilder private var tiles: some View {
+        if !sleep.isEmpty {
+            let average = sleep.map(\.value).reduce(0, +) / Double(sleep.count)
+            tile(sleep.count == 1 ? tr("Sleep, 1 night") : tr("Sleep, \(sleep.count) nights"), BodyScores.hours(average),
+                 today.sleepUsual.map { tr("Usually \(BodyScores.hours($0))") }, points: sleep, action: onSleep)
         }
-        .accessibilityLabel(tr("Sleep, last 7 nights: \(average.map(BodyScores.hours) ?? "none") a night"))
+        if let value = today.hrv {
+            tile("HRV", tr("\(Int(value.rounded())) ms"), today.hrvUsual.map { tr("Usually \(Int($0.rounded()))") } ?? tr("last 3 nights"),
+                 points: Array(hrv.suffix(14)), action: onHRV)
+                .accessibilityLabel(tr("Heart rate variability, last 3 nights: \(Int(value.rounded())) milliseconds"))
+        }
+        if let lift {
+            tile("Strength", lift.change, lift.name, points: lift.points, action: onStrength)
+        }
     }
 
-    private var hrvWidget: some View {
-        let recent = Array(hrv.suffix(14))
-        return widget(title: "HRV", action: onHRV) {
-            Text(recent.last.map { "\(Int($0.value.rounded()))" } ?? "–")
-                .font(.system(size: 24, weight: .light)).monospacedDigit()
-                .foregroundStyle(AppTheme.ink)
-            Text(hrvUsual.map { tr("ms · usual \(Int($0.rounded()))") } ?? (recent.isEmpty ? "Needs a watch" : "ms"))
-                .font(.caption).foregroundStyle(AppTheme.secondaryText)
-                .lineLimit(1).minimumScaleFactor(0.8)
-            if recent.count > 1 { TwinSparkline(points: recent, tone: AppTheme.ink).frame(height: 22) }
-        }
-        .accessibilityLabel(tr("Heart rate variability: \(recent.last.map { "\(Int($0.value.rounded())) milliseconds" } ?? "no data")"))
-    }
-
-    private var strengthWidget: some View {
-        widget(title: "Strength", action: onStrength) {
-            if let strength {
-                Text(strength.trend.change >= 0 ? "+\(TwinChanges.value(strength.trend.change, "kg"))" : TwinChanges.value(strength.trend.change, "kg"))
-                    .font(.system(size: 24, weight: .light)).monospacedDigit()
-                    .foregroundStyle(AppTheme.ink)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                Text(strength.name).font(.caption).foregroundStyle(AppTheme.secondaryText).lineLimit(2)
-            } else {
-                Text("–").font(.system(size: 24, weight: .light)).foregroundStyle(AppTheme.ink)
-                Text("Log a lift twice to see it").font(.caption).foregroundStyle(AppTheme.secondaryText).lineLimit(2)
-            }
-        }
-        .accessibilityLabel(strength.map { tr("Strength: \($0.name), \(TwinChanges.value($0.trend.change, "kg"))") } ?? "Strength: no lifts yet")
-    }
-
-    private var improvementsWidget: some View {
-        let items = improvements
-        let current = items.isEmpty ? nil : items[tick % items.count]
-        return widget(title: "Improvements", action: { onChange(current?.area ?? .performing) }) {
-            ZStack(alignment: .topLeading) {
-                if items.isEmpty {
-                    VStack(alignment: .leading, spacing: Space.xxs) {
-                        Text("Learning").font(.system(size: 20, weight: .light)).foregroundStyle(AppTheme.ink.opacity(0.6))
-                        Text("Changes show after a few weeks").font(.caption).foregroundStyle(AppTheme.secondaryText)
-                    }
-                }
-                ForEach(Array(items.enumerated()), id: \.element.id) { index, change in
-                    let on = index == tick % items.count
-                    VStack(alignment: .leading, spacing: Space.xxs) {
-                        Text(change.change)
-                            .font(.system(size: 24, weight: .light)).monospacedDigit()
-                            .foregroundStyle(AppTheme.ink)
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                        Text(change.name).font(.caption).foregroundStyle(AppTheme.secondaryText).lineLimit(2)
-                    }
-                    .opacity(on ? 1 : 0)
-                    .offset(y: on ? 0 : 6)
-                }
-            }
-            .frame(maxWidth: .infinity, minHeight: 50, alignment: .topLeading)
-            if items.count > 1 {
-                HStack(spacing: Space.xxs) {
-                    ForEach(0..<items.count, id: \.self) { index in
-                        Circle().fill(AppTheme.ink.opacity(index == tick % items.count ? 0.85 : 0.25)).frame(width: 4, height: 4)
-                    }
-                }
-                .accessibilityHidden(true)
-            }
-        }
-        .accessibilityLabel(current.map { tr("Improvements: \($0.name) \($0.change)") } ?? "Improvements: still learning")
-    }
-
-    private func widget<Content: View>(title: String, action: @escaping () -> Void, @ViewBuilder content: () -> Content) -> some View {
+    private func tile(_ title: String, _ value: String, _ note: String?, points: [TwinPoint], action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: Space.xxs) {
-                Text(title).font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText).lineLimit(1)
-                content()
+                Text(title).font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+                Text(value)
+                    .scaledFont(size: 22, weight: .light, relativeTo: .title2)
+                    .monospacedDigit()
+                    .foregroundStyle(AppTheme.ink)
+                if let note { Text(note).font(.caption).foregroundStyle(AppTheme.secondaryText) }
                 Spacer(minLength: 0)
+                if points.count > 1 { TwinSparkline(points: points, tone: AppTheme.ink).frame(height: 22) }
             }
+            .multilineTextAlignment(.leading)
             .padding(Layout.tile)
             .frame(maxWidth: .infinity, minHeight: 112, maxHeight: .infinity, alignment: .topLeading)
             .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1))
         }
         .buttonStyle(.pressable)
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Up to three equal columns of one height (a single tile takes the full width), so no value is squeezed into a fixed
+/// width.
+struct FitTiles: SwiftUI.Layout {
+    var spacing: CGFloat = Space.s
+
+    private func column(_ width: CGFloat, _ count: Int) -> CGFloat { max(0, (width - spacing * CGFloat(count - 1)) / CGFloat(max(count, 1))) }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard !subviews.isEmpty else { return .zero }
+        let offered = proposal.width ?? 320
+        let width = offered.isFinite ? offered : 320
+        let share = column(width, subviews.count)
+        let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: share, height: nil)).height }.max() ?? 0
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let share = column(bounds.width, subviews.count)
+        for (index, view) in subviews.enumerated() {
+            view.place(at: CGPoint(x: bounds.minX + CGFloat(index) * (share + spacing), y: bounds.minY),
+                       proposal: ProposedViewSize(width: share, height: bounds.height))
+        }
     }
 }

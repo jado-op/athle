@@ -47,6 +47,41 @@ public enum HealthWidgetRegistry {
         .metric(.wristTemperature), .metric(.bodyTemperature), .metric(.bodyMass),
     ]
 
+    /// What the page opens with; everything else waits in its closed group.
+    public static let lead: [HealthWidgetKind] = [.recovery, .sleep, .metric(.restingHeartRate), .metric(.steps)]
+
+    /// The closed groups under the first cards, in order. Calories and weight stand only in theirs.
+    public enum Group: String, CaseIterable, Sendable {
+        case sleep, heart, activity, body
+
+        public var title: String {
+            switch self {
+            case .sleep: "More sleep"
+            case .heart: "More heart"
+            case .activity: "Activity"
+            case .body: "Temperature and weight"
+            }
+        }
+
+        public static func of(_ kind: HealthWidgetKind) -> Group {
+            switch kind.category {
+            case .sleep: .sleep
+            case .heart, .recovery: .heart
+            case .activity: .activity
+            case .body: .body
+            }
+        }
+    }
+
+    /// The available widgets as first cards and closed groups; nothing available is ever left out.
+    public static func page(_ shown: [HealthWidgetKind]) -> (lead: [HealthWidgetKind], groups: [(group: Group, widgets: [HealthWidgetKind])]) {
+        let rest = shown.filter { !lead.contains($0) }
+        return (lead.filter(shown.contains), Group.allCases.compactMap { group in
+            let widgets = rest.filter { Group.of($0) == group }
+            return widgets.isEmpty ? nil : (group, widgets)
+        })
+    }
+
     /// Only the widgets Health has real, recent data for.
     public static func available(in snapshot: HealthSnapshot, now: Date = .now, calendar: Calendar = .current) -> [HealthWidgetKind] {
         all.filter { isAvailable($0, in: snapshot, now: now, calendar: calendar) }

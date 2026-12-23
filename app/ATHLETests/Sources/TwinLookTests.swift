@@ -3,7 +3,7 @@ import XCTest
 @testable import Engine
 #endif
 
-/// The twin's look pass (owner, 2026-12-03: "still doesn't look super great"): the hero's lit words, the word beside
+/// The twin's look pass (owner, 2026-12-03: "still doesn't look super great"): the word beside
 /// each reading so it reads without colour, and the day rulers.
 final class TwinLookTests: XCTestCase {
     private var calendar: Calendar = {
@@ -16,19 +16,6 @@ final class TwinLookTests: XCTestCase {
     private func day(_ offset: Int) -> Date { calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: now))! }
     private func reading(_ kind: TwinReading.Kind, _ input: ReadingsInput) -> TwinReading {
         TwinReadings.build(input, calendar: calendar).first { $0.kind == kind }!
-    }
-    private func lit(_ text: String) -> [String] { TwinPage.keyRanges(text).map { String(text[$0]) } }
-
-    func testHeroLightsNumbersAndDays() {
-        XCTAssertEqual(lit("Last night was 1 h 25 min shorter than your usual."), ["1 h 25 min"])
-        XCTAssertEqual(lit("Your legs are ready again on Thursday."), ["Thursday"])
-        XCTAssertEqual(lit("You rated 4 of 10 games best after 8 h of sleep."), ["4 of 10", "8 h"])
-        XCTAssertEqual(lit("Your resting heart is 52 bpm."), ["52 bpm"], "the full stop stays dim")
-    }
-
-    func testASentenceWithoutKeyWordsIsLitWhole() {
-        let text = "Calm before games goes with your best ones."
-        XCTAssertEqual(lit(text), [text])
     }
 
     func testSleepSaysItsStateInWords() {

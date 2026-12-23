@@ -21,8 +21,9 @@ enum HealthDemo {
         }
 
         var all: [HealthMetric: HealthSeries] = [:]
-        all[.restingHeartRate] = series(.restingHeartRate) { 53 + wave($0, 0.45, 1.6) + Double(($0 * 7) % 3) * 0.6 - ($0 == 27 ? 2 : 0) }
-        all[.heartRateVariability] = series(.heartRateVariability) { 64 + wave($0, 0.38, 4) + Double(($0 * 11) % 3) * 1.2 + ($0 == 27 ? 7 : 0) }
+        // The same mornings the check-in's demo readings hold (`DemoData`): one page, one morning (F120).
+        all[.restingHeartRate] = series(.restingHeartRate) { $0 >= 26 ? 58 : 52 + Double((27 - $0) % 3) }
+        all[.heartRateVariability] = series(.heartRateVariability) { (24...26).contains($0) ? 52 : 60 + Double((27 - $0) % 5) }
         all[.heartRate] = series(.heartRate, { 74 + wave($0, 0.6, 5) }, range: 20)
         all[.walkingHeartRate] = series(.walkingHeartRate) { 96 - Double($0) * 0.1 + wave($0, 0.5, 2) }
         all[.heartRateRecovery] = series(.heartRateRecovery, every: 4) { 31 + Double($0) * 0.15 + wave($0, 0.9, 1.5) }
