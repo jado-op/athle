@@ -31,6 +31,11 @@ jobs:
         with:
           node-version: '20'
 
+      # Text budget (#40, F309): no file may get worse than tools/text-budget-baseline.json. After making texts shorter:
+      # node tools/text-budget.mjs --update
+      - name: Text budget
+        run: node tools/text-budget.mjs
+
       - name: Backend tests
         working-directory: backend
         run: |
