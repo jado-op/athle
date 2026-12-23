@@ -31,6 +31,29 @@ final class ReflectionInsightTests: XCTestCase {
         XCTAssertEqual(insight?.key, "well-Focus")
     }
 
+    /// "This week" is seven calendar days, not the last seven answers (B071).
+    func testOldEveningsAreNotThisWeek() {
+        let rare = [r("2026-09-25", practice: 4), r("2026-09-18", practice: 4)]
+        XCTAssertNil(ReflectionInsight.make(today: r("2026-10-02", practice: 4), recent: rare, practiceToday: true))
+        let sameWeek = [r("2026-09-26", practice: 4), r("2026-09-29", practice: 4)]
+        XCTAssertEqual(ReflectionInsight.make(today: r("2026-10-02", practice: 4), recent: sameWeek, practiceToday: true)?.key, "great")
+    }
+
+    func testTiredEveningsMustBeTheLastFour() {
+        let spread = [r("2026-09-28", body: 3), r("2026-10-01", body: 3)]
+        XCTAssertNil(ReflectionInsight.make(today: r("2026-10-02", body: 3), recent: spread, practiceToday: false))
+        let close = [r("2026-09-29", body: 3), r("2026-10-01", body: 3)]
+        XCTAssertEqual(ReflectionInsight.make(today: r("2026-10-02", body: 3), recent: close, practiceToday: false)?.key, "tired")
+    }
+
+    /// The Watch asks body and pain apart: a very tired body is never kept as "something hurt" (B072).
+    func testAVeryTiredBodyIsNotPain() {
+        XCTAssertEqual(EveningOptions.bodyValue(felt: 3, hurt: false), 3)
+        XCTAssertEqual(EveningOptions.bodyValue(felt: 4, hurt: false), 3)
+        XCTAssertEqual(EveningOptions.bodyValue(felt: 1, hurt: true), 4)
+        XCTAssertNil(EveningOptions.bodyValue(felt: nil, hurt: false))
+    }
+
     func testTheSameInsightIsNotShownTwiceInARow() {
         let week = (1...4).map { r("2026-09-2\($0)", hardness: 2) }
         XCTAssertNil(ReflectionInsight.make(today: r("2026-10-02", hardness: 4), recent: week, practiceToday: true, lastShown: "hard"))

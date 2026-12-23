@@ -476,7 +476,8 @@ struct HomeView: View {
                     }
                 case .todayPlan:
                     TodayChoiceSheet(initial: todayAnswer, gameWord: gameWord, hint: todayHint, onSave: { answer in
-                        DayChoiceStore.set(answer)
+                        // Saved unchanged says nothing new: a practice told off stays off, the schedule keeps deciding.
+                        if answer != todayAnswer { DayChoiceStore.set(answer) }
                         activeSheet = nil
                         onPlanInputsChanged()
                     }, onOtherKindOfDay: {

@@ -652,6 +652,13 @@ struct AddGameForm: View {
         let trimmed = notes.trimmingCharacters(in: .whitespacesAndNewlines)
         if let game = editing {
             CalendarSync.keepAthleteVersion(of: game)
+            let calendar = Calendar.current
+            if !calendar.isDate(game.date, inSameDayAs: date) {
+                // Moved to another day: both days' answers follow.
+                let others = athlete.competitions.filter { $0.id != game.id && calendar.isDate($0.date, inSameDayAs: game.date) }
+                if others.isEmpty { DayChoiceStore.gameRemoved(on: game.date) }
+                DayChoiceStore.gameAdded(on: date)
+            }
             game.date = date
             game.kind = kind
             game.isHome = isHome
@@ -662,6 +669,7 @@ struct AddGameForm: View {
         }
         modelContext.insert(Competition(sportSlug: athlete.activeSport?.sportSlug ?? "general", date: date, kind: kind, isHome: isHome,
                                         notes: trimmed.isEmpty ? nil : trimmed, athlete: athlete))
+        DayChoiceStore.gameAdded(on: date)
         try? modelContext.save()
         onSaved()
     }

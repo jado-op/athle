@@ -170,7 +170,8 @@ struct WatchReflectionView: View {
                                 options([("Easy", 1), ("Okay", 2), ("Hard", 3), ("Very hard", 4)]) { hardness = $0 }
                             } else if feel == nil {
                                 Text("How does your body feel?").font(.system(size: 17, weight: .semibold))
-                                options([("Fresh", 1), ("Okay", 2), ("Sore", 3), ("Beaten up", 4)]) { feel = $0 }
+                                // The phone's scale (`EveningOptions.body`): 1 good, 2 tired, 3 very tired; 4 is pain, asked next.
+                                options([("Fresh", 1), ("Okay", 1), ("Sore", 2), ("Beaten up", 3)]) { feel = $0 }
                             } else {
                                 Text("Did anything hurt?").font(.system(size: 17, weight: .semibold))
                                 options([("No", 0), ("Yes", 1)]) { answer in
@@ -187,8 +188,9 @@ struct WatchReflectionView: View {
 
     private func finish(pain: PainArea?) {
         let day = DayKey.of(.now)
-        MindsetStore.saveEvening(hardness: hardness, body: feel, practice: nil, wentWell: [], needsWork: [], learned: nil)
-        PhoneWatchBridge.shared.sendToPhone(day: day, hardness: hardness, body: feel, pain: pain != nil,
+        let body = EveningOptions.bodyValue(felt: feel, hurt: pain != nil)
+        MindsetStore.saveEvening(hardness: hardness, body: body, practice: nil, wentWell: [], needsWork: [], learned: nil)
+        PhoneWatchBridge.shared.sendToPhone(day: day, hardness: hardness, body: body, pain: pain != nil,
                                             painAreas: pain.map { [$0] } ?? [], painLevel: pain == nil ? nil : .some)
         WKInterfaceDevice.current().play(.success)
         onDone()

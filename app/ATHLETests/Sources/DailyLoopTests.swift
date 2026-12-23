@@ -113,6 +113,19 @@ final class DailyLoopTests: XCTestCase {
         XCTAssertEqual(PracticeSchedule.hasPractice(on: morning, calendar: calendar), scheduled)
     }
 
+    /// A game added after the check-in joins the day's answer; a day without an answer stays with the schedule (B060).
+    func testAGameAddedLaterJoinsTheDaysAnswer() {
+        DayChoiceStore.gameAdded(on: morning, calendar: calendar)
+        XCTAssertNil(DayChoiceStore.answer(on: morning, calendar: calendar))
+        DayChoiceStore.set(DayAnswer(choices: [.rest]), on: morning, calendar: calendar)
+        DayChoiceStore.gameAdded(on: morning, calendar: calendar)
+        XCTAssertEqual(DayChoiceStore.answer(on: morning, calendar: calendar)?.choices, [.game])
+        DayChoiceStore.gameAdded(on: morning, calendar: calendar)
+        XCTAssertEqual(DayChoiceStore.answer(on: morning, calendar: calendar)?.choices, [.game])
+        DayChoiceStore.gameRemoved(on: morning, calendar: calendar)
+        XCTAssertNil(DayChoiceStore.answer(on: morning, calendar: calendar))
+    }
+
     func testTheEveningReflectionFeedsTomorrow() {
         let evening = calendar.date(from: DateComponents(year: 2026, month: 9, day: 25, hour: 21))!
         MindsetStore.saveEvening(hardness: 4, body: 3, practice: 3, wentWell: ["Effort", "Focus"], needsWork: ["Speed"],
