@@ -364,7 +364,7 @@ public struct MainTabView: View {
         let reached = await CloudSync.sync(athlete: athlete, context: modelContext, apiClient: apiClient)
         if reached {
             await CloudSync.restoreRows(athlete: athlete, context: modelContext, apiClient: apiClient, full: false)
-            UserDefaults.standard.set(true, forKey: Self.backupReadKey)
+            UserDefaults.standard.set(true, forKey: AdaptationBuilder.backupReadKey)
         }
         settleHelp()
         // Team and school calendars: new games, moved or cancelled practices, exams.
@@ -439,21 +439,12 @@ public struct MainTabView: View {
         showingWhatsNew = true
     }
 
-    static let backupReadKey = "ui.backupRead"
+    private var hasHistory: Bool { AdaptationBuilder.hasHistory(athlete) }
 
-    /// The athlete trained or checked in before (on this phone, or restored to it).
-    private var hasHistory: Bool { !athlete.sessions.isEmpty || !athlete.checkIns.isEmpty }
-
-    /// Detail's start value and whether hints are for this athlete, decided once. Between signing in and the first
-    /// successful read of the backup nothing is decided: unknown is not new.
+    /// Detail's start value and whether hints are for this athlete (`AdaptationBuilder`).
     private func settleHelp() {
         guard !DemoData.isEnabled, !athlete.isDeleted else { return }
-        let defaults = UserDefaults.standard
-        let signedIn = (try? KeychainTokenStore().read()) != nil
-        let known = !signedIn || defaults.bool(forKey: Self.backupReadKey) || hasHistory
-        DetailLevel.settle(mornings: athlete.checkIns.count,
-                           finishedWorkouts: athlete.sessions.filter { $0.endedAt != nil && !HealthWorkoutInbox.isImported($0) }.count, known: known)
-        Hints.settle(hasHistory: hasHistory, known: known)
+        AdaptationBuilder.settle(athlete)
     }
 
     /// Today's Watch check-in, if one arrived and the phone has none (`WatchCheckInInbox`).

@@ -135,7 +135,7 @@ public struct NowCard: Sendable, Equatable {
                 return NowCard(state, .game, tr("\(f.words.Event) time"), tr("Good luck."), [], f.pain.any || f.isJustBack ? help : nil)
             }
             if f.games.contains(where: { isOver($0, at: now) }) {
-                return withCare(f, state, .game, tr("Next \(f.words.event) at \(time(start))"), tr("Rest a bit. Drink. Eat if you're hungry."),
+                return withCare(f, state, .game, tr("Next \(inside(f.words.Event)) at \(time(start))"), tr("Rest a bit. Drink. Eat if you're hungry."),
                                 [Choice(tr("Get ready, 2 min"), .getReady)], nil)
             }
             return gameCard(f, game, state)
@@ -143,7 +143,7 @@ public struct NowCard: Sendable, Equatable {
         case .gameOver:
             guard !f.games.contains(where: { !isOver($0, at: now) }),
                   f.games.contains(where: { isOver($0, at: now) && !$0.rated && !$0.putOff }) else { return nil }
-            return NowCard(state, .mind, sentence(tr("How was the \(f.words.event)?")), tr("A few quick questions."),
+            return NowCard(state, .mind, sentence(tr("How was the \(inside(f.words.Event))?")), tr("A few quick questions."),
                            [Choice(tr("Answer"), .rateGame)], Choice(tr("Later"), .rateLater))
 
         case .practiceSoon:
@@ -168,7 +168,7 @@ public struct NowCard: Sendable, Equatable {
         case .practiceOver:
             guard let practice = f.practice, !practice.answered, !practice.putOff, pending(f) != nil,
                   now >= (practice.start == nil ? evening : end(practice)) else { return nil }
-            return NowCard(state, .mind, sentence(tr("How was \(f.words.practice)?")), tr("One tap, so your plan knows."),
+            return NowCard(state, .mind, sentence(tr("How was \(inside(f.words.Practice))?")), tr("One tap, so your plan knows."),
                            [Choice(tr("Normal"), .practiceNormal), Choice(tr("Hard"), .practiceHard), Choice(tr("Didn't go"), .practiceMissed)],
                            Choice(tr("Not yet"), .practiceLater))
 
@@ -248,7 +248,7 @@ public struct NowCard: Sendable, Equatable {
 
     private static func practiceCard(_ f: DayFacts, _ state: State, start: Int?) -> NowCard {
         let title = start.map { tr("\(f.words.Practice) at \(time($0))") } ?? tr("\(f.words.Practice) today")
-        let notToday = Choice(tr("No \(f.words.practice) today?"), .noPracticeToday)
+        let notToday = Choice(tr("No \(inside(f.words.Practice)) today?"), .noPracticeToday)
         if let workout = pending(f), start != nil {
             return withCare(f, state, .calm, title, tr("Your \(workout.minutes)-min workout comes after."), [], Choice(tr("See exercises"), .seeExercises))
         }
@@ -287,7 +287,7 @@ public struct NowCard: Sendable, Equatable {
         if let practice = f.practice {
             if practice.answered || f.minute >= (practice.start == nil ? evening : end(practice)) {
                 // "Not yet": the workout stays offered, but nothing claims practice is over.
-                return practice.answered ? card(tr("\(workout.minutes) min, now that \(f.words.practice) is done.")) : card(afterPractice(f, workout.minutes))
+                return practice.answered ? card(tr("\(workout.minutes) min, now that \(inside(f.words.Practice)) is done.")) : card(afterPractice(f, workout.minutes))
             }
             return card(afterPractice(f, workout.minutes))
         }
@@ -370,19 +370,19 @@ public struct NowCard: Sendable, Equatable {
             ([.soreLegs, .highLowerBodyFatigue, .lowerBodyFatigue], tr("Your legs are tired, so they rest.")),
             ([.highUpperBodyFatigue], tr("Your arms and shoulders are tired, so they rest.")),
             ([.hardLegCardio], workout.legsRestAfterRun ? tr("Your legs rest after yesterday's run.") : tr("Your legs rest after your last hard session.")),
-            ([.gameTomorrow], tr("Light, you have a \(words.event) tomorrow.")),
-            ([.legsShortBeforeGame], tr("Few leg sets, your \(words.event) is in two days.")),
-            ([.gameYesterday], tr("Easier, your \(words.event) was yesterday.")),
-            ([.hardPracticeYesterday], tr("Easier, \(words.practice) was hard yesterday.")),
+            ([.gameTomorrow], tr("Light, you have a \(inside(words.Event)) tomorrow.")),
+            ([.legsShortBeforeGame], tr("Few leg sets, your \(inside(words.Event)) is in two days.")),
+            ([.gameYesterday], tr("Easier, your \(inside(words.Event)) was yesterday.")),
+            ([.hardPracticeYesterday], tr("Easier, \(inside(words.Practice)) was hard yesterday.")),
             ([.examOrLongDay], tr("Shorter, school is busy.")),
             ([.availableTimeToday], tr("Fits the time you have.")),
             ([.limitedEquipment], tr("Fits your equipment.")),
             ([.firstSessionsBack], tr("It starts light.")),
-            ([.taper], tr("Fewer sets, your \(words.event) is close.")),
+            ([.taper], tr("Fewer sets, your \(inside(words.Event)) is close.")),
             ([.deloadWeek], tr("A lighter week, on purpose.")),
             ([.weekSetsFull], tr("Fewer sets, your week was big.")),
             ([.weekPullBehind], tr("More pulling today, to balance your week.")),
-            ([.dryLandToday], tr("Easy, today's \(words.practice) was your strength work.")),
+            ([.dryLandToday], tr("Easy, today's \(inside(words.Practice)) was your strength work.")),
         ]
     }
 
@@ -438,6 +438,14 @@ public struct NowCard: Sendable, Equatable {
 
     /// A translation may put the sport's word first: a sentence starts with a capital in every language.
     static func sentence(_ text: String) -> String { text.prefix(1).uppercased() + text.dropFirst() }
+
+    /// The sport's word inside a sentence. Looked up by its capitalised form: "race" on its own is also a verb in the word
+    /// list, and German came out as "ein Rennen gefahren" (B244).
+    static func inside(_ word: String) -> String {
+        let language = AppLanguage.current
+        let own = AppLanguage.t(word)
+        return language == "de" || language == "ja" ? own : own.prefix(1).lowercased() + own.dropFirst()
+    }
 
     static func time(_ minute: Int) -> String {
         let day = Calendar.current.startOfDay(for: Date())
