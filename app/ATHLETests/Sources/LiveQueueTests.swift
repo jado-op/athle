@@ -1,8 +1,6 @@
 import XCTest
 #if canImport(Engine)
 @testable import Engine
-#else
-@testable import ATHLE
 #endif
 
 /// Saved sets never move to another exercise (#40, CH18): tests before the screen.

@@ -1,8 +1,6 @@
 import XCTest
 #if canImport(Engine)
 @testable import Engine
-#else
-@testable import ATHLE
 #endif
 
 final class LiveWordsTests: XCTestCase {
