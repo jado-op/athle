@@ -32,7 +32,8 @@ public enum WeekBend {
         let lost = (0..<count).filter { before[$0].hasWorkout && !after[$0].hasWorkout }
         let gained = (0..<count).filter { !before[$0].hasWorkout && after[$0].hasWorkout }
         func weekday(_ index: Int) -> String {
-            after[index].date.formatted(.dateTime.weekday(.abbreviated))
+            // The whole name: German's "Do" is also the English word "Do" and came back as "Machen" (DE01).
+            after[index].date.formatted(Date.FormatStyle(locale: AppLanguage.locale).weekday(.wide))
         }
         for i in 0..<count {
             let b = before[i], a = after[i]
