@@ -73,6 +73,7 @@ struct ReflectionSheet: View {
     // Workout
     @State private var ownRPE: Int?
     @State private var ownWorkout: String?
+    @State private var savedOwnRPE: Int?
     /// The effort of a workout from today, when it was skipped at its end or is changed here.
     @State private var trainedRPE: Int?
     @State private var changingEffort = false
@@ -280,7 +281,7 @@ struct ReflectionSheet: View {
         .sensoryFeedback(trigger: page == .done) { _, isDone in isDone ? (bodyFeel == 4 ? Haptics.attention : Haptics.done) : nil }
         .onAppear { if tomorrowBefore == nil { tomorrowBefore = plannedTomorrow() } }
         // A swipe down keeps the answers like the ✕ does.
-        .onDisappear { if !finished { persist() } }
+        .onDisappear { if !finished { persist(replan: true) } }
         .painPage(isPresented: $showingPain) {
             pain.saved()
             bodyFeel = 4
@@ -570,10 +571,11 @@ struct ReflectionSheet: View {
             if let id = ownWorkout, let session = athlete.sessions.first(where: { $0.clientId == id }) {
                 HealthWorkoutInbox.remove(session, context: modelContext)
             }
-            ownWorkout = nil
+            (ownWorkout, savedOwnRPE) = (nil, nil)
             return
         }
-        guard let ownRPE else { return }
+        guard let ownRPE, ownRPE != savedOwnRPE else { return }
+        savedOwnRPE = ownRPE
         let known = Set(athlete.sessions.map(\.clientId))
         let session = HealthWorkoutInbox.logTold(day: day, names: [], patterns: [], qualities: [], level: ownRPE >= 7 ? 3 : ownRPE <= 3 ? 1 : 2,
                                                  minutes: nil, athlete: athlete, context: modelContext)
@@ -752,12 +754,12 @@ struct ReflectionSheet: View {
 
     /// ✕: the page's answers are kept too.
     private func close() {
-        persist()
+        persist(replan: true)
         dismiss()
     }
 
     /// What is answered so far, each part where it belongs. The evening itself isn't finished by it (F035).
-    private func persist() {
+    private func persist(replan: Bool = false) {
         guard !finished else { return }
         // Opened and closed again: nothing to keep.
         guard !passed.isEmpty || practice != nil || bodyFeel != nil || gameRating != nil || gamePlayed != nil || ownRPE != nil || trainedRPE != nil
@@ -777,7 +779,8 @@ struct ReflectionSheet: View {
         draft.needsWork = needsWorkAnswers
         // A finished evening that was reopened stays the one that counts; it is saved again as a whole.
         if alreadyReflected { saveEvening() } else { draft.save() }
-        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+        // The week is built again once, when the page closes, not under every Next.
+        if replan { NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil) }
     }
 
     private func saveEvening() {
