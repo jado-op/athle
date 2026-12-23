@@ -59,6 +59,7 @@ public enum LocalWipe {
         WidgetCenter.shared.reloadAllTimelines()
         #endif
         PlanStore.shared.reset()
+        DataExport.clear()
         #if os(iOS) && !APP_EXTENSION
         ProStore.shared.signedOut()
         // The Watch lets go of its copy too. After a log out it first uploads what only it has.
