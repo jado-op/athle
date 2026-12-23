@@ -70,6 +70,13 @@ public enum TrainingGate {
         return holds.first { !$0.allowsGentle } ?? holds.first
     }
 
+    /// "Not sure if you're ill?": the day stays light whatever is tapped, so "Train as planned instead" isn't offered; this is
+    /// the rule's own sentence to show in its place (S10). Nil: the choice stays the athlete's.
+    public static func staysLight(_ illness: IllnessAnswer?) -> String? {
+        guard illness == .unsure else { return nil }
+        return PlanningRules.all.first { $0.id == "DATA-UNKNOWN-04" }?.explanation
+    }
+
     /// Easy movement: mobility, breathing and warm-up work with no landing and next to no effort. Unknown is never gentle.
     public static func isGentle(_ item: CatalogueItem?) -> Bool {
         guard let profile = item?.profile else { return false }

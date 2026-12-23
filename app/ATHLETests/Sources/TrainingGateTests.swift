@@ -77,6 +77,14 @@ final class TrainingGateTests: XCTestCase {
         XCTAssertNotNil(hold({ $0.illness = .yes }, disabled: ["SAFE-ILLNESS-02"]))
     }
 
+    func testTrainAsPlannedIsOnlyOfferedWhenItWouldChangeSomething() {
+        XCTAssertEqual(TrainingGate.staysLight(.unsure), PlanningRules.all.first { $0.reasonCode == "NEEDS_INFORMATION" && $0.when(Self.unsure) }?.explanation)
+        XCTAssertNotNil(TrainingGate.staysLight(.unsure))
+        XCTAssertNil(TrainingGate.staysLight(.no))
+        XCTAssertNil(TrainingGate.staysLight(nil), "no answer isn't doubt")
+    }
+    private static let unsure: PlanningContext = { var context = PlanningContext(); context.illness = .unsure; return context }()
+
     // MARK: Workouts
 
     func testIllnessStopsEverySourceButLeavesEasyMobility() throws {

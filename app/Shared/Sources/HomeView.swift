@@ -2030,7 +2030,15 @@ struct HomeView: View {
                         .foregroundStyle(AppTheme.secondaryText)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                    if readinessBand != nil, todaysWorkout != nil {
+                    if let light = TrainingGate.staysLight(IllnessStore.answer()) {
+                        // Not sure about being ill: no choice that would change nothing (said once).
+                        if !whyLines.contains(light) {
+                            Text(light)
+                                .font(.subheadline)
+                                .foregroundStyle(AppTheme.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    } else if readinessBand != nil, todaysWorkout != nil {
                         Button("Train as planned instead") { readinessOverridden = true }
                             .buttonStyle(.quiet)
                     } else if readinessOverridden {

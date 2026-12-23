@@ -438,7 +438,13 @@ struct WorkoutTabView: View {
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
             }
-            if band != nil || readinessOverridden {
+            if let light = TrainingGate.staysLight(IllnessStore.answer()) {
+                // Not sure about being ill: the day stays light, so there's no choice that would change nothing.
+                Text(light)
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if band != nil || readinessOverridden {
                 Button(readinessOverridden ? "Use the lighter version" : "Train as planned instead") {
                     // The card changes in place: minutes roll, the words cross-fade.
                     withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) { readinessOverridden.toggle() }
