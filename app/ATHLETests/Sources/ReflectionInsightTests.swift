@@ -48,10 +48,10 @@ final class ReflectionInsightTests: XCTestCase {
 
     /// The Watch asks body and pain apart: a very tired body is never kept as "something hurt" (B072).
     func testAVeryTiredBodyIsNotPain() {
-        XCTAssertEqual(EveningOptions.body(felt: 3, hurt: false), 3)
-        XCTAssertEqual(EveningOptions.body(felt: 4, hurt: false), 3)
-        XCTAssertEqual(EveningOptions.body(felt: 1, hurt: true), 4)
-        XCTAssertNil(EveningOptions.body(felt: nil, hurt: false))
+        XCTAssertEqual(EveningOptions.bodyValue(felt: 3, hurt: false), 3)
+        XCTAssertEqual(EveningOptions.bodyValue(felt: 4, hurt: false), 3)
+        XCTAssertEqual(EveningOptions.bodyValue(felt: 1, hurt: true), 4)
+        XCTAssertNil(EveningOptions.bodyValue(felt: nil, hurt: false))
     }
 
     func testTheSameInsightIsNotShownTwiceInARow() {

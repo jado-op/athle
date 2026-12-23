@@ -74,7 +74,17 @@ enum CalendarSync {
             let notes = [game.title, game.location].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
             if let existing = athlete.competitions.first(where: { $0.id == id }) {
                 guard !edited.contains(id) else { continue }
-                if existing.date != game.start { existing.date = game.start }
+                if existing.date != game.start {
+                    if !calendar.isDate(existing.date, inSameDayAs: game.start) {
+                        // Moved to another day: both days' answers follow, like a game the athlete moves.
+                        let old = existing.date
+                        if !athlete.competitions.contains(where: { $0.id != id && calendar.isDate($0.date, inSameDayAs: old) }) {
+                            DayChoiceStore.gameRemoved(on: old, calendar: calendar)
+                        }
+                        DayChoiceStore.gameAdded(on: game.start, calendar: calendar)
+                    }
+                    existing.date = game.start
+                }
                 if existing.kind != kind { existing.kind = kind }
                 if existing.isHome == game.isAway { existing.isHome = !game.isAway }
                 if existing.notes != notes { existing.notes = notes }

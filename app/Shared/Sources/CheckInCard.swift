@@ -156,9 +156,9 @@ struct CheckInSheet: View {
         _startingAnswer = State(initialValue: starting)
     }
 
-    private var steps: [Step] { steps(painDetail: hasPain == true) }
+    private var steps: [Step] { flow(painDetail: hasPain == true) }
 
-    private func steps(painDetail: Bool) -> [Step] {
+    private func flow(painDetail: Bool) -> [Step] {
         if quickMode {
             // Safety first and always asked, then only what's different.
             var steps = contextQuestions.indices.map { Step.context($0) } + openPainSteps + [.pain] + (painDetail ? [.painDetail] : []) + [.illness, .whatsDifferent]
@@ -198,7 +198,7 @@ struct CheckInSheet: View {
 
     private var progress: Double {
         // "Where does it hurt?" always has its place, so answering yes to pain doesn't move the bar.
-        let pages = steps(painDetail: true)
+        let pages = flow(painDetail: true)
         guard let index = pages.firstIndex(of: step) else { return 1 }
         return CheckInProgress.value(index: index, count: pages.count, branch: pages.firstIndex(of: .whatsDifferent))
     }

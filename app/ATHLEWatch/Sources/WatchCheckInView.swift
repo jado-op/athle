@@ -188,7 +188,7 @@ struct WatchReflectionView: View {
 
     private func finish(pain: PainArea?) {
         let day = DayKey.of(.now)
-        let body = EveningOptions.body(felt: feel, hurt: pain != nil)
+        let body = EveningOptions.bodyValue(felt: feel, hurt: pain != nil)
         MindsetStore.saveEvening(hardness: hardness, body: body, practice: nil, wentWell: [], needsWork: [], learned: nil)
         PhoneWatchBridge.shared.sendToPhone(day: day, hardness: hardness, body: body, pain: pain != nil,
                                             painAreas: pain.map { [$0] } ?? [], painLevel: pain == nil ? nil : .some)

@@ -35,7 +35,7 @@ public enum EveningOptions {
     public static let practice = ["Poor", "Okay", "Good", "Great"]
     /// The value kept when the body and pain are asked apart (the Watch): 4 means something hurt, so it only
     /// ever comes from that answer, never from a very tired body.
-    public static func body(felt: Int?, hurt: Bool) -> Int? { hurt ? 4 : felt.map { min(3, max(1, $0)) } }
+    public static func bodyValue(felt: Int?, hurt: Bool) -> Int? { hurt ? 4 : felt.map { min(3, max(1, $0)) } }
     /// The fifth answer to "How did practice go?": it didn't happen.
     public static let skippedPractice = "Didn't go"
     public static let didntGo = 5

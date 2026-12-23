@@ -163,12 +163,15 @@ struct WeekBendView: View {
                 let start = GameTime.start(date, usualMinutes: UserDefaults.standard.object(forKey: GameTime.usualStartKey) as? Int
                                            ?? GameTime.defaultUsualMinutes, calendar: calendar)
                 let created = Competition(sportSlug: athlete.activeSport?.sportSlug ?? "general", date: start, kind: .game, athlete: athlete)
+                // What the athlete had said for that day ("rest"), so undo brings it back too.
+                let said = DayChoiceStore.answer(on: start)
                 bend(tr("\(event) added")) {
                     modelContext.insert(created)
                     DayChoiceStore.gameAdded(on: start)
                     try? modelContext.save()
                 } undo: {
                     if let again = game(on: date) { CalendarSync.removeForAthlete(again, context: modelContext); try? modelContext.save() }
+                    if let said { DayChoiceStore.set(said, on: start) }
                 }
             }
         }
