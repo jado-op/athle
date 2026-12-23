@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The "What's new" sheet (`WhatsNew`): a title, one line per change, one button. Opened by `MainTabView` after the
-/// first-run Health ask, never on top of another sheet.
+/// The "What's new" sheet (`WhatsNew`): a title, one line per change, one button. Opened by `MainTabView`
+/// after an update only, never on top of another sheet (`FirstOpen`).
 struct WhatsNewView: View {
     let items: [WhatsNewItem]
     @Environment(\.dismiss) private var dismiss
@@ -36,7 +36,18 @@ struct WhatsNewView: View {
                 }
             }
             .cardStyle()
+            // How much the pages show (adaptation-final 2.8): lit as `DetailLevel.settle` set it, changed with one tap.
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text("Texts are shorter now. How much do you want to see?")
+                    .font(.body)
+                    .foregroundStyle(AppTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                DetailControl()
+            }
+            .cardStyle()
         }
+        // Seen only once it is really on screen (B037).
+        .onAppear { FirstOpen.markSeen() }
     }
 
     private var version: String? {

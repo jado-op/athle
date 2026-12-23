@@ -31,10 +31,7 @@ public struct MainTabView: View {
     @State private var week: GeneratedWeek?
     @State private var selectedTab: AppTab = DemoData.initialTab
     @State private var showingMe = false
-    @AppStorage("healthPermissionAsked") private var healthPermissionAsked = false
-    @State private var showingHealthPermission = false
-    @AppStorage("appTourSeen") private var appTourSeen = false
-    /// "What's new" for this build: taken once at launch, shown after the Health ask (never two sheets stacked).
+    /// "What's new" after an update, waiting for a moment when nothing else is open (`FirstOpen`).
     @State private var whatsNewPending: [WhatsNewItem]?
     @State private var showingWhatsNew = false
     @State private var workoutContext: WorkoutContext?
@@ -56,41 +53,35 @@ public struct MainTabView: View {
         TabView(selection: $selectedTab) {
             // Home has the tab bar again (owner, 2026-12-09; the notebook had taken it away on 2026-12-08).
             HomeView(athlete: athlete, apiClient: apiClient, week: week, selectedTab: $selectedTab, onPlanInputsChanged: regenerate)
-                .tabItem { Label("Home", systemImage: "house.fill") }
+                .tabItem { Label(AreaNames.home, systemImage: "house.fill") }
                 .tint(AppTheme.accent)
                 .modifier(FloatingTabBarSpace())
                 .tag(AppTab.today)
 
             // Twin and Campus are tabs of their own (owner, 2026-12-08; were one Academy tab with a switch).
             AcademyHomeView(athlete: athlete)
-                .tabItem { Label("Twin", systemImage: "figure.stand.line.dotted.figure.stand") }
+                .tabItem { Label(AreaNames.body, systemImage: "figure.stand") }
                 .tint(AppTheme.accent)
                 .modifier(FloatingTabBarSpace())
                 .tag(AppTab.academy)
 
             CampusPage(athlete: athlete)
-                .tabItem { Label("Campus", systemImage: "book") }
+                .tabItem { Label(AreaNames.campus, systemImage: "book") }
                 .tint(AppTheme.accent)
                 .modifier(FloatingTabBarSpace())
                 .tag(AppTab.campus)
 
             WorkoutTabView(athlete: athlete, apiClient: apiClient, week: week, onPlanInputsChanged: regenerate)
-                .tabItem { Label("Workout", systemImage: "figure.strengthtraining.traditional") }
+                .tabItem { Label(AreaNames.workout, systemImage: "figure.strengthtraining.traditional") }
                 .tint(AppTheme.accent)
                 .modifier(FloatingTabBarSpace())
                 .tag(AppTab.workout)
         }
         #if os(iOS)
-        // V8: the floating pill tab bar replaces the system bar.
+        // The app's own bar replaces the system's: icon and word on solid ground (#40).
         .overlay(alignment: .bottom) {
-            PillTabBar(selection: $selectedTab, items: [
-                (AppTab.today, "Home", "house.fill"),
-                (AppTab.academy, "Twin", "figure.stand.line.dotted.figure.stand"),
-                (AppTab.campus, "Campus", "book"),
-                (AppTab.workout, "Workout", "figure.strengthtraining.traditional"),
-            ])
-            // Optical: the pill sits 2 pt above the home indicator's safe area (FloatingTabBarSpace keeps 66 for it).
-            .padding(.bottom, 2)
+            WordTabBar(selection: $selectedTab, items: WordTabBar.areas)
+            .padding(.bottom, WordTabBar.lift)
             .ignoresSafeArea(.keyboard, edges: .bottom)
         }
         #endif
@@ -121,6 +112,7 @@ public struct MainTabView: View {
             if tab == .academy { AcademyNavigation.shared.page = .twin }
             if tab == .campus { AcademyNavigation.shared.page = .campus }
             UsageCounts.count("tab.\(tab)")
+            showWhatsNewIfPending()
         }
         // A cold start from Siri / Shortcuts.
         .onAppear {
@@ -147,10 +139,7 @@ public struct MainTabView: View {
         tabView
         .modifier(CompactTabBar())
         .environment(\.workoutContext, workoutContext)
-        .sheet(isPresented: $showingHealthPermission, onDismiss: showWhatsNewIfPending) {
-            HealthPermissionView()
-        }
-        .sheet(isPresented: $showingWhatsNew) {
+        .sheet(isPresented: $showingWhatsNew, onDismiss: { whatsNewPending = [] }) {
             WhatsNewView(items: whatsNewPending ?? [])
         }
         .sheet(isPresented: $showingMe) {
@@ -217,7 +206,7 @@ public struct MainTabView: View {
             demoExercise = CatalogueLoader.load(from: AppConfig.packsDirectory()).item(slug)
         }
         .fullScreenCover(item: $liveFromLink) { launch in
-            LiveSessionView(athlete: athlete, apiClient: apiClient, planned: launch.planned, kind: launch.kind)
+            GuardedLiveSession(athlete: athlete, apiClient: apiClient, planned: launch.planned, kind: launch.kind)
         }
         .alert("Couldn't open that code", isPresented: Binding(get: { linkMessage != nil }, set: { if !$0 { linkMessage = nil } })) {
             Button("OK", role: .cancel) {}
@@ -265,6 +254,7 @@ public struct MainTabView: View {
                 }
                 StreakFreeze.protectTodayIfResting()
                 fileWatchCheckIn()
+                showWhatsNewIfPending()
                 Task {
                     await GoogleHealthSync.shared.refresh()
                     await ExternalWorkoutStore.refresh(sportSlug: athlete.activeSport?.sportSlug, birthDate: athlete.birthDate)
@@ -294,20 +284,20 @@ public struct MainTabView: View {
             #if os(iOS) && !APP_EXTENSION
             ProStore.shared.start(athlete: athlete)
             #endif
-            // First run: a short tour of the five tabs, then (once) the
-            // HealthKit ask, reason first — never two prompts stacked.
             if DemoData.showsPaywall { demoPaywall = true }
-            // The tour stays in Me → Help; first run goes straight to the day
-            // (Home's next step guides), with the one Health ask.
-            if !appTourSeen { appTourSeen = true }
-            askForHealthIfNeeded()
-            // First launch, or the first launch after an update: what's new, once (`WhatsNew`).
+            // Nothing opens by itself on a first launch (#40, decision 16): Health is asked where it helps (the sleep
+            // question, Me → Watch & Health), the tour waits in Help, What's new only tells people who had the app before.
             if !DemoData.isEnabled, whatsNewPending == nil {
-                whatsNewPending = WhatsNew.takeItems()
-                if !showingHealthPermission { showWhatsNewIfPending() }
+                switch FirstOpen.news(hasHistory: hasHistory) {
+                case .show(let items): whatsNewPending = items
+                case .remember: FirstOpen.markSeen()
+                case .nothing: break
+                }
             }
+            settleHelp()
             regenerate()
             await openPendingLink()
+            showWhatsNewIfPending()
             await backUp()
             guard !Task.isCancelled, !athlete.isDeleted, athlete.modelContext != nil else { return }
             // Keep the offline packs current: newer exercises, cues and
@@ -345,7 +335,9 @@ public struct MainTabView: View {
         let reached = await CloudSync.sync(athlete: athlete, context: modelContext, apiClient: apiClient)
         if reached {
             await CloudSync.restoreRows(athlete: athlete, context: modelContext, apiClient: apiClient, full: false)
+            UserDefaults.standard.set(true, forKey: Self.backupReadKey)
         }
+        settleHelp()
         // Team and school calendars: new games, moved or cancelled practices, exams.
         if !athlete.isDeleted, scenePhase != .background {
             await CalendarSync.refresh(athlete: athlete, context: modelContext)
@@ -353,6 +345,9 @@ public struct MainTabView: View {
         // Workouts and announcements from the coach.
         await CoachAssignments.refresh(apiClient: apiClient)
         await TeamAnnouncements.refresh(apiClient: apiClient)
+        // Pain notes that waited for a connection, and who sees them (the pain page says so offline too).
+        await HealthOutboxSender.flush(apiClient: apiClient)
+        await TeamSharing.refresh(apiClient: apiClient)
         await PushSettings.syncIfNeeded(apiClient: apiClient)
         if !athlete.isDeleted, scenePhase != .background { regenerate() }
     }
@@ -406,15 +401,29 @@ public struct MainTabView: View {
         await CampusPackUpdater.refresh(packsBaseURL: apiClient.baseURL.appending(path: "packs"))
     }
 
+    /// Only while the app rests on a tab: never over a check-in, a workout, a link or a reminder's page (B037). Not shown
+    /// now means asked again at the next tab change or return, and the build counts as seen only once it was on screen.
     private func showWhatsNewIfPending() {
-        guard let items = whatsNewPending, !items.isEmpty, !showingWhatsNew else { return }
+        guard let items = whatsNewPending, !items.isEmpty, !showingWhatsNew, !showingMe, linkSheet == nil, liveFromLink == nil,
+              IntentRoute.pending == nil, DeepLinkCenter.shared.pending == nil, !TabTop.somethingIsOpen else { return }
         showingWhatsNew = true
     }
 
-    private func askForHealthIfNeeded() {
-        if !healthPermissionAsked, HealthKitManager.shared.isAvailable, !DemoData.isEnabled {
-            showingHealthPermission = true
-        }
+    static let backupReadKey = "ui.backupRead"
+
+    /// The athlete trained or checked in before (on this phone, or restored to it).
+    private var hasHistory: Bool { !athlete.sessions.isEmpty || !athlete.checkIns.isEmpty }
+
+    /// Detail's start value and whether hints are for this athlete, decided once. Between signing in and the first
+    /// successful read of the backup nothing is decided: unknown is not new.
+    private func settleHelp() {
+        guard !DemoData.isEnabled, !athlete.isDeleted else { return }
+        let defaults = UserDefaults.standard
+        let signedIn = (try? KeychainTokenStore().read()) != nil
+        let known = !signedIn || defaults.bool(forKey: Self.backupReadKey) || hasHistory
+        DetailLevel.settle(mornings: athlete.checkIns.count,
+                           finishedWorkouts: athlete.sessions.filter { $0.endedAt != nil && !HealthWorkoutInbox.isImported($0) }.count, known: known)
+        Hints.settle(hasHistory: hasHistory, known: known)
     }
 
     /// Today's Watch check-in, if one arrived and the phone has none (`WatchCheckInInbox`).
@@ -678,23 +687,5 @@ enum AthleteStats {
         case .postSeason: "Post-season"
         case nil: "This week"
         }
-    }
-}
-
-/// V8: the system tab bar is hidden (the pill floats instead) and every tab
-/// keeps room at the bottom so nothing ends under the pill.
-struct FloatingTabBarSpace: ViewModifier {
-    /// False only for a tab without the pill (none since 2026-12-09: Home has it again).
-    var reserve = true
-
-    func body(content: Content) -> some View {
-        #if os(iOS)
-        content
-            .toolbar(.hidden, for: .tabBar)
-            // The pill's own height (52 + 2 × 6) plus its 2 pt lift: content ends exactly above it.
-            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: reserve ? 66 : 0).allowsHitTesting(false) }
-        #else
-        content
-        #endif
     }
 }

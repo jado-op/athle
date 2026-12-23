@@ -520,63 +520,6 @@ public struct RingTimer: View {
     }
 }
 
-/// The floating tab bar: a dark pill, the open tab a white circle that
-/// slides to the tab you tap (with a selection tick on the phone).
-struct PillTabBar: View {
-    @Binding var selection: AppTab
-    let items: [(tab: AppTab, title: String, symbol: String)]
-    @Namespace private var pill
-
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(items, id: \.title) { item in
-                let selected = selection == item.tab
-                Button {
-                    withAnimation(Motion.reduced ? nil : .smooth(duration: 0.3)) { selection = item.tab }
-                } label: {
-                    Image(systemName: item.symbol)
-                        .font(.system(size: 19, weight: .regular))
-                        .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.secondaryText)
-                        .frame(width: 58, height: 52)
-                        .background {
-                            if selected {
-                                Capsule().fill(AppTheme.accent).matchedGeometryEffect(id: "selected", in: pill)
-                            }
-                        }
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.pressable)
-                .accessibilityLabel(item.title)
-                .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-            }
-        }
-        .padding(6)
-        // V9: a frosted glass pill on the mist; the open tab a charcoal capsule (the reference's glass rail).
-        .background {
-            ZStack {
-                Capsule().fill(.ultraThinMaterial)
-                Capsule().fill(Color.white.opacity(0.55))
-            }
-        }
-        .overlay { Capsule().strokeBorder(Color.white.opacity(0.9), lineWidth: 1) }
-        .shadow(color: .black.opacity(0.12), radius: 20, x: 0, y: 10)
-        .environment(\.colorScheme, .light)
-        .modifier(TabTick(selection: selection))
-    }
-}
-
-/// The selection tick when the tab changes (phone only).
-private struct TabTick: ViewModifier {
-    let selection: AppTab
-    func body(content: Content) -> some View {
-        #if os(iOS) && !APP_EXTENSION
-        content.sensoryFeedback(Haptics.pick, trigger: selection)
-        #else
-        content
-        #endif
-    }
-}
-
 // MARK: - Motion (owner, 2026-11-30: "little animations… without making the app look weird")
 
 /// Arrives once: a short fade and a 10-point rise the first time a piece shows, one after another by `order`.
