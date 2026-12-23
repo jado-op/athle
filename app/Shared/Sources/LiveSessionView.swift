@@ -1375,18 +1375,7 @@ public struct LiveSessionView: View {
         let deload = isDeload(.now)
         // What progression reads (phase 2.5): the last two normal sessions. A deload week's lighter sets are
         // never the base for the next deload (0.9 × 0.9) or for the week after.
-        var bySession: [String: (start: Date, rpe: Int?, sets: [SetLog])] = [:]
-        for set in earlier {
-            guard let owner = set.session else { continue }
-            bySession[owner.id, default: (owner.startedAt, owner.sessionRPE, [])].sets.append(set)
-        }
-        let history = bySession.values.map { entry in
-            ProgressionSession(start: entry.start,
-                               sets: entry.sets.sorted { $0.setIndex < $1.setIndex }
-                                   .map { LoggedSet(reps: $0.reps, weightKg: $0.weightKg, seconds: $0.seconds) },
-                               rpe: TrainingExperience.current == .beginner ? EffortProvenance.ownAnswer(entry.rpe, sessionStart: entry.start) : entry.rpe,
-                               deload: isDeload(entry.start))
-        }
+        let history = Self.progressionHistory(earlier, learning: TrainingExperience.current == .beginner, isDeload: isDeload)
         guard let read = ProgressionReference.from(history) else { return }
         let (reference, beforePain) = read.since(pain: pain.lastPainDay)
         pain.earnedBefore = beforePain
@@ -1410,6 +1399,23 @@ public struct LiveSessionView: View {
             if let value = target.weightKg { weightKg = value }
             if let value = target.seconds { seconds = pain.holdsLoad ? (pain.capped(value, plan: current.dose.seconds) ?? value) : value }
             targetNote = target.note
+        }
+    }
+
+    /// One exercise's logged sets as the workouts progression reads. Straight from the store, so an edited or removed set
+    /// counts as it is now. `learning`: only the athlete's own ratings.
+    static func progressionHistory(_ sets: [SetLog], learning: Bool, isDeload: (Date) -> Bool) -> [ProgressionSession] {
+        var bySession: [String: (start: Date, rpe: Int?, sets: [SetLog])] = [:]
+        for set in sets {
+            guard let owner = set.session else { continue }
+            bySession[owner.id, default: (owner.startedAt, owner.sessionRPE, [])].sets.append(set)
+        }
+        return bySession.values.map { entry in
+            ProgressionSession(start: entry.start,
+                               sets: entry.sets.sorted { $0.setIndex < $1.setIndex }
+                                   .map { LoggedSet(reps: $0.reps, weightKg: $0.weightKg, seconds: $0.seconds) },
+                               rpe: learning ? EffortProvenance.ownAnswer(entry.rpe, sessionStart: entry.start) : entry.rpe,
+                               deload: isDeload(entry.start))
         }
     }
 

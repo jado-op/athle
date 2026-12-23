@@ -8,6 +8,7 @@ import XCTest
 /// day's working weight (the heaviest). Two of them, on different days and at the same working weight, earn one step.
 final class ProgressionQualifyingTests: XCTestCase {
     private let dose = Dose(kind: "reps", sets: 3, reps: 8)
+    private var calendar: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c }
     private func at(_ day: Int, hour: Int = 0) -> Date { Date(timeIntervalSince1970: 1_790_035_200 + Double(day * 24 + hour) * 3600) }
     private func sets(_ kg: Double?, reps: Int = 8, count: Int = 3) -> [LoggedSet] { Array(repeating: LoggedSet(reps: reps, weightKg: kg), count: count) }
     private func workout(_ day: Int, _ sets: [LoggedSet], rpe: Int? = 7, hour: Int = 0) -> ProgressionSession {
@@ -16,7 +17,7 @@ final class ProgressionQualifyingTests: XCTestCase {
     /// The next target after these workouts, read the way the app reads them.
     private func next(_ history: [ProgressionSession], dose: Dose? = nil, step: Double = 2.5, learning: Bool = false, shortSleep: Bool = false,
                       maintain: Bool = false, reduced: Bool = false, comeback: Bool = false, pain: PainProgression = .none) throws -> ProgressionTarget {
-        let read = try XCTUnwrap(ProgressionReference.from(history))
+        let read = try XCTUnwrap(ProgressionReference.from(history, calendar: calendar))
         return try XCTUnwrap(ProgressionEngine.next(last: read.last, dose: dose ?? self.dose, sessionRPE: read.lastRPE, isYouth: true, stepKg: step,
                                                     previous: read.previous, previousRPE: read.previousRPE, painInArea: pain.open, shortSleep: shortSleep,
                                                     maintain: maintain, learning: learning, firstAfterDeload: read.firstAfterDeload,
@@ -51,6 +52,9 @@ final class ProgressionQualifyingTests: XCTestCase {
     func testWarmUpSetsDoNotQualify() throws {
         let ramp = [LoggedSet(reps: 8, weightKg: 20), LoggedSet(reps: 8, weightKg: 30), LoggedSet(reps: 8, weightKg: 40)]
         XCTAssertEqual(try next([workout(0, ramp), workout(2, ramp)]).weightKg, 40, "one set at 40 after two warm-ups is not a workout at 40")
+        XCTAssertEqual(try next([workout(0, ramp), workout(2, sets(40))]).weightKg, 40, "the first of the two was mostly warm-ups")
+        XCTAssertEqual(try next([workout(0, sets(40)), workout(2, ramp)]).weightKg, 40, "the second of the two was mostly warm-ups")
+        XCTAssertEqual(try next([workout(0, ramp), workout(2, ramp)]).note, "Same weight: aim for 8 on every set.", "no promise of a step it hasn't earned")
         let warm = [LoggedSet(reps: 8, weightKg: 20)] + sets(40)
         XCTAssertEqual(try next([workout(0, warm), workout(2, warm)]).weightKg, 42.5, "a warm-up before the full work doesn't spoil it")
         let oneShort = [LoggedSet(reps: 8, weightKg: 20)] + sets(40, count: 2)

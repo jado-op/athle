@@ -997,7 +997,7 @@ final class Simulator {
                 var state = lifts[item.itemSlug] ?? LiftState(weight: startingLoad(p, age: day.age), reps: item.dose.reps)
                 // Pain, as in the app (`LiveSessionView.prefill`): an open area or one easing back in holds the lifts that load it.
                 var pain = PainProgression.of(info, hurting: openPainAreas(d), easing: day.painReturn, reports: painReports, calendar: simCalendar)
-                let read = ProgressionReference.from(state.history)?.since(pain: pain.lastPainDay, calendar: simCalendar)
+                let read = ProgressionReference.from(state.history, calendar: simCalendar)?.since(pain: pain.lastPainDay, calendar: simCalendar)
                 pain.earnedBefore = read?.heldBack ?? false
                 if let reference = read?.reference, let target = ProgressionEngine.next(
                     last: reference.last, dose: item.dose, sessionRPE: reference.lastRPE, isYouth: day.age < 18,
