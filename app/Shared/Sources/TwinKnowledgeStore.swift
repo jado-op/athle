@@ -17,7 +17,7 @@ enum TwinKnowledgeStore {
         let results = CompetitionStore.results().values.map { "\($0.id)\($0.rating)" }.sorted().joined()
             + CompetitionStore.evenings().values.map { "\($0.id)\($0.rating ?? 0)\($0.rpe ?? -1)\($0.played?.rawValue ?? "")" }.sorted().joined()
         let pains = PainStore.all().map { "\($0.day)\($0.areas.map(\.rawValue).joined())" }.joined()
-        let practices = PracticeLogStore.logs.map { "\($0.day)\($0.hard)\($0.saidWent)\($0.rpe ?? -1)\($0.minutes ?? 0)" }.joined()
+        let practices = PracticeLogStore.logs.map { "\($0.day)\($0.hard)\($0.saidWent)\($0.saidHard ?? 0)\($0.rpe ?? -1)\($0.minutes ?? 0)" }.joined()
             + PracticeTimes.all.sorted { $0.key < $1.key }.map { "\($0.key):\($0.value.start)-\($0.value.end)" }.joined()
         let mornings = athlete.checkIns.map { "\($0.date.timeIntervalSince1970)\($0.soreness)\($0.energy)\($0.sleepHours ?? 0)" }.joined()
             + OneTapCheckIns.days.joined()
@@ -30,7 +30,9 @@ enum TwinKnowledgeStore {
                    "\(HeartStore.variability.count)\(HeartStore.variability.last?.value ?? 0)",
                    "\(HeartStore.morning(now: now, calendar: calendar).signs)",
                    UserDefaults.standard.string(forKey: "sleep.backfilledDay") ?? "",
-                   DistanceUnits.imperial ? "mi" : "km"].joined(separator: "|")
+                   DistanceUnits.imperial ? "mi" : "km",
+                   // The sentences are in the athlete's language, and name who to show pain to.
+                   AppLanguage.current, "\(helper(athlete, now: now, calendar: calendar))"].joined(separator: "|")
         if let cache, cache.key == key { return cache.knowledge }
         let knowledge = TwinKnowledgeEngine.build(input(athlete, state: state, now: now, calendar: calendar), calendar: calendar)
         cache = (key, knowledge)
@@ -67,6 +69,7 @@ enum TwinKnowledgeStore {
         // Only workouts still in the athlete's training (not removed, not turned into practice).
         let live = Set(athlete.sessions.map(\.clientId))
         knowledge.imperial = DistanceUnits.imperial
+        knowledge.helper = helper(athlete, now: now, calendar: calendar)
         knowledge.cardio = HealthWorkoutInbox.cardioLog.filter { live.contains($0.session) }.map {
             KnowledgeInput.Cardio(date: $0.date, activity: $0.activity, minutes: $0.minutes, km: $0.km, averageHeartRate: $0.averageHeartRate,
                                   source: $0.source, seconds: $0.seconds)
@@ -75,6 +78,11 @@ enum TwinKnowledgeStore {
             TwinInputBuilder.day(key, calendar: calendar).map { ($0, hours) }
         }, uniquingKeysWith: { first, _ in first })
         return knowledge
+    }
+
+    /// Who the athlete is sent to with pain: by the phone's region and their age (F294).
+    private static func helper(_ athlete: Athlete, now: Date, calendar: Calendar) -> SafetyHelper {
+        SafetyHelper(region: Locale.current.region?.identifier, age: PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: now, calendar: calendar))
     }
 
     /// Every change in the athlete's own data for the three boxes under the twin's body (owner, 2026-12-02).
@@ -87,7 +95,7 @@ enum TwinKnowledgeStore {
         changes.restingHeart = knowledge.restingHeart
         changes.variability = knowledge.variability
         // Whole weeks only: this week's half-done total isn't a change.
-        let loads = base.loads + base.practices.compactMap { practice in
+        let loads = base.loads + base.gameLoads + base.practices.compactMap { practice in
             practice.minutes.map { TwinInput.Load(date: practice.date, minutes: $0, rpe: practice.rpe ?? practice.hard * 2) }
         }
         changes.weeklyMinutes = TwinTrends.weeklyLoad(loads, now: now, weeks: 27, calendar: calendar).dropLast()
@@ -213,58 +221,68 @@ enum TwinKnowledgeStore {
         return state
     }
 
-    /// Last month's letter (T15), shown in the first ten days of a month:
-    /// what the twin learned that month, what it's still unsure about.
-    static func letter(_ knowledge: TwinKnowledge, state: AcademyState, now: Date = .now, calendar: Calendar = .current) -> TwinLetter? {
-        guard calendar.component(.day, from: now) <= 10,
-              let thisMonth = calendar.dateInterval(of: .month, for: now),
-              let last = calendar.dateInterval(of: .month, for: thisMonth.start.addingTimeInterval(-1)) else { return nil }
-        let monthKey = DayKey.of(last.start, calendar: calendar).prefix(7)
-        guard state.letterClosed != String(monthKey) else { return nil }
-        let seen = state.knowledgeFirstSeen ?? [:]
-        let learned = visible(knowledge, state: state).filter { seen[$0.id].map { last.contains($0) } ?? false }
-        guard !learned.isEmpty || !knowledge.learning.isEmpty else { return nil }
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "MMMM"
-        return TwinLetter(month: String(monthKey), monthName: formatter.string(from: last.start),
-                          learned: learned, unsure: Array(knowledge.learning.prefix(3)))
+    // MARK: Questions about the athlete (`IntakeRounds`)
+
+    /// Nights of the last four weeks ATHLE knows: from 14 on nobody is asked how long they sleep.
+    static func nightsKnown(_ athlete: Athlete, state: AcademyState = AcademyStore.load()) -> Int {
+        let knowledge = current(athlete, state: state)
+        return knowledge.learning.first { $0.id == "habits.sleep" }?.have ?? IntakeRounds.nightsKnown
     }
 
-    /// The first week's letter (first-two-weeks plan): from day 7 to day 13,
-    /// what the week held and what the twin already knows or is close to.
+    /// The questions to offer now: the open ones of the first three, later the others that are open (F109). Empty: all
+    /// answered. "3 questions about you" counts these.
+    static func openQuestions(_ athlete: Athlete, state: AcademyState = AcademyStore.load()) -> [IntakeQuestion] {
+        IntakeRounds.open(AcademyContent.intake(forSport: athlete.activeSport?.sportSlug), answers: IntakeRounds.answers(state),
+                          nights: nightsKnown(athlete, state: state))
+    }
+
+    // MARK: Letters (`TwinLetters`)
+
+    /// Last month's letter, in the first ten days of a month and only when something was learned (F119).
+    static func letter(_ knowledge: TwinKnowledge, state: AcademyState, now: Date = .now, calendar: Calendar = .current) -> TwinLetter? {
+        TwinLetters.monthly(lines: visible(knowledge, state: state), firstSeen: state.knowledgeFirstSeen ?? [:], learning: knowledge.learning,
+                            closed: state.letterClosed, now: now, calendar: calendar)
+    }
+
+    /// The first week's letter: from the first visit between day 7 and day 21 until it is closed.
     static func weekOneLetter(_ knowledge: TwinKnowledge, state: AcademyState, athlete: Athlete,
                               now: Date = .now, calendar: Calendar = .current) -> TwinLetter? {
+        let defaults = UserDefaults.standard
         let start = calendar.startOfDay(for: athlete.createdAt)
         let days = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: now)).day ?? 0
-        guard (7...13).contains(days), state.letterClosed != "week1",
-              let weekEnd = calendar.date(byAdding: .day, value: 7, to: start) else { return nil }
+        // Older builds noted the close in the state, where the next monthly letter writes over it.
+        let closed = defaults.bool(forKey: AcademyStore.weekOneClosedKey) || state.letterClosed == TwinLetters.firstWeekKey
+        guard !closed, let weekEnd = calendar.date(byAdding: .day, value: 7, to: start) else { return nil }
         let inWeek = { (date: Date) in date >= start && date < weekEnd }
-        let checkIns = athlete.checkIns.filter { inWeek($0.date) }.count
-        let workouts = athlete.countedSessions.filter { inWeek($0.startedAt) }.count
-        let practices = PracticeLogStore.logs.compactMap { TwinInputBuilder.day($0.day, calendar: calendar) }.filter(inWeek).count
-        let games = athlete.competitions.filter { inWeek($0.date) && $0.date < now }.count
-        var parts = [countedNoun(checkIns, "check-in"), countedNoun(workouts, "workout")]
-        if practices > 0 { parts.append(countedNoun(practices, "practice")) }
-        if games > 0 { parts.append(countedNoun(games, "competition")) }
-        let summary = "Your first week: " + PlanExplanation.list(parts) + "."
-        let learned = visible(knowledge, state: state)
-        return TwinLetter(month: "week1", monthName: "Your first week", learned: Array(learned.prefix(3)),
-                          unsure: Array(TwinPage.stillLearning(knowledge.learning, limit: 3)), summary: summary)
+        let family = AcademyContent.family(forSport: athlete.activeSport?.sportSlug)
+        let counts = TwinLetters.WeekCounts(
+            checkIns: athlete.checkIns.filter { inWeek($0.date) }.count,
+            workouts: athlete.countedSessions.filter { inWeek($0.startedAt) }.count,
+            practices: PracticeLogStore.logs.compactMap { TwinInputBuilder.day($0.day, calendar: calendar) }.filter(inWeek).count,
+            events: athlete.competitions.filter { inWeek($0.date) && $0.date < now }.count)
+        return TwinLetters.firstWeek(daysSinceJoining: days, seen: defaults.string(forKey: AcademyStore.weekOneShownKey) != nil, closed: false,
+                                     counts: counts, event: family.event, events: family.events,
+                                     lines: visible(knowledge, state: state), learning: knowledge.learning)
+    }
+
+    /// The same letter for Home: on the first visit from day 7 to day 21, for that day only. Afterwards it stands on top
+    /// of "What ATHLE knows about you" until it is closed (F316). `FirstWeekCard` notes the day when it is seen.
+    static func homeWeekOneLetter(_ athlete: Athlete, now: Date = .now, calendar: Calendar = .current) -> TwinLetter? {
+        let shown = UserDefaults.standard.string(forKey: AcademyStore.weekOneShownKey)
+        guard shown == nil || shown == DayKey.of(now, calendar: calendar) else { return nil }
+        let state = AcademyStore.load()
+        return weekOneLetter(current(athlete, state: state, now: now, calendar: calendar), state: state, athlete: athlete, now: now, calendar: calendar)
+    }
+
+    static func weekOneSeen(now: Date = .now, calendar: Calendar = .current) {
+        guard UserDefaults.standard.string(forKey: AcademyStore.weekOneShownKey) == nil else { return }
+        UserDefaults.standard.set(DayKey.of(now, calendar: calendar), forKey: AcademyStore.weekOneShownKey)
     }
 
     static func closeLetter(_ month: String) {
+        if month == TwinLetters.firstWeekKey { UserDefaults.standard.set(true, forKey: AcademyStore.weekOneClosedKey) }
         var state = AcademyStore.load()
         state.letterClosed = month
         AcademyStore.save(state)
     }
-}
-
-struct TwinLetter: Equatable {
-    let month: String
-    let monthName: String
-    let learned: [KnowledgeLine]
-    let unsure: [LearningItem]
-    /// The first week's letter: what the week held, in counts.
-    var summary: String? = nil
 }
