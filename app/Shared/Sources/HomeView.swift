@@ -1190,7 +1190,6 @@ struct HomeView: View {
         case .schedule: open(.schedule)
         case .reflection: open(.evening)
         case .safety: open(.help)
-        case .mentalSkills: selectedTab = .campus
         case .seasonReview: open(.season)
         case .tests: openBody("tests")
         case .trends: openBody("trends")
@@ -1261,6 +1260,7 @@ struct HomeView: View {
         case .library: LibraryView(athlete: athlete)
         case .sportGuide: SportGuideView(athlete: athlete)
         case .support: SupportSheet()
+        case .mentalSkills: MentalSkillsView()
         case .skillPlans: ImproveView(athlete: athlete, apiClient: apiClient, onPlanInputsChanged: onPlanInputsChanged)
         case .skill(let slug):
             ImproveView(athlete: athlete, apiClient: apiClient, onPlanInputsChanged: onPlanInputsChanged, initialSkillSlug: slug)
