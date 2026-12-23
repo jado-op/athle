@@ -1447,20 +1447,26 @@ public struct ItemThumbnail: View {
 }
 
 /// "1 set", "3 sets".
+/// B246: the noun is looked up in the athlete's language (both forms are keys: "set" and "sets"), the number stays first.
 public func countedNoun(_ n: Int, _ singular: String, plural: String? = nil) -> String {
-    "\(n) \(n == 1 ? singular : (plural ?? singular + "s"))"
+    "\(n) \(AppLanguage.t(n == 1 ? singular : (plural ?? singular + "s")))"
 }
 
 /// Human-readable dose, e.g. "3 × 8", "3 × 20s", "2 × 10 contacts".
 public enum DoseFormatter {
     /// In plain words: "3 sets of 8 reps", "2 sets of 30 seconds each side".
     public static func text(_ dose: Dose) -> String {
-        let perSide = dose.perSide == true ? " each side" : ""
+        // B246: whole sentences, with and without "each side".
+        let perSide = dose.perSide == true
         let sets = countedNoun(dose.sets, "set")
         switch dose.kind {
-        case "reps": return tr("\(sets) of \(countedNoun(dose.reps ?? 0, "rep"))\(perSide)")
-        case "time": return tr("\(sets) of \(duration(dose.seconds ?? 0))\(perSide)")
-        case "distance": return "\(dose.sets == 1 ? "1 time" : "\(dose.sets) times") \(Measure.distance(m: dose.metres ?? 0))"
+        case "reps":
+            let reps = countedNoun(dose.reps ?? 0, "rep")
+            return perSide ? tr("\(sets) of \(reps) each side") : tr("\(sets) of \(reps)")
+        case "time":
+            let time = duration(dose.seconds ?? 0)
+            return perSide ? tr("\(sets) of \(time) each side") : tr("\(sets) of \(time)")
+        case "distance": return "\(countedNoun(dose.sets, "time")) \(Measure.distance(m: dose.metres ?? 0))"
         case "contacts": return tr("\(sets) of \(dose.contacts ?? 0) jumps")
         default: return sets
         }
@@ -1470,7 +1476,7 @@ public enum DoseFormatter {
     public static func duration(_ seconds: Int) -> String {
         if seconds < 60 { return tr("\(seconds) seconds") }
         let m = seconds / 60, s = seconds % 60
-        if s == 0 { return m == 1 ? "1 minute" : tr("\(m) minutes") }
+        if s == 0 { return m == 1 ? AppLanguage.t("1 minute") : tr("\(m) minutes") }
         return tr("\(m) min \(s) s")
     }
 

@@ -99,3 +99,13 @@ final class DayCardTests: XCTestCase {
         XCTAssertNil(decoded.practiceTitle)
     }
 }
+
+/// N060: one duration style.
+final class TimeTextTests: XCTestCase {
+    func testDurationsNeverReadNineHZeroM() {
+        XCTAssertEqual(TimeText.duration(minutes: 540), "9 h")
+        XCTAssertEqual(TimeText.duration(minutes: 510), "8 h 30 min")
+        XCTAssertEqual(TimeText.duration(minutes: 45), "45 min")
+        XCTAssertEqual(TimeText.duration(hours: 7.5), "7 h 30 min")
+    }
+}
