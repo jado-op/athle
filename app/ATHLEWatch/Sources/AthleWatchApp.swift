@@ -51,7 +51,8 @@ enum WatchPushUps {
 
     static func set(_ total: Int, on day: String) {
         var all = UserDefaults.standard.dictionary(forKey: key) as? [String: Int] ?? [:]
-        all[day] = max(0, total)
+        // B227: the Watch's running total may go below zero: a -10 taken back from the phone's count.
+        all[day] = total
         if all.count > 20 { all = Dictionary(uniqueKeysWithValues: all.sorted { $0.key > $1.key }.prefix(14).map { ($0.key, $0.value) }) }
         UserDefaults.standard.set(all, forKey: key)
     }
@@ -74,21 +75,38 @@ enum WatchSnapshotWriter {
         let today = payload.isForToday
         let checkedIn = payload.checkedInOnPhone && today || (athlete.map { AthleteStats.todaysCheckIn($0) != nil } ?? false)
         let sessionsThisWeek: Int = athlete.map { athlete in
-            let interval = Calendar.current.dateInterval(of: .weekOfYear, for: .now)
+            let interval = Calendar.mondayFirst.dateInterval(of: .weekOfYear, for: .now)
             return athlete.sessions.filter { interval?.contains($0.startedAt) ?? false }.count
         } ?? 0
+        // Today in the week the phone sent: practice and days off (B219), and the plan itself once the payload is from an
+        // earlier day (B229, F279).
+        let calendar = Calendar.current
+        let entry = payload.days?.first { calendar.isDateInToday($0.date) }
+        let planned = entry.flatMap { $0.kind == .workout ? $0 : nil }
         var snapshot = WidgetSnapshot(
             day: .now, sportName: payload.sportName,
-            sessionTitle: today ? payload.sessionTitle : nil,
-            sessionMinutes: today ? payload.sessionMinutes : nil,
+            sessionTitle: today ? payload.sessionTitle : planned?.title,
+            sessionMinutes: today ? payload.sessionMinutes : planned?.minutes,
             exerciseCount: today ? payload.items.count : 0,
-            isGameDay: today && payload.isGameDay, checkedIn: checkedIn, readiness: nil,
+            isGameDay: today ? payload.isGameDay : entry?.isGame == true, checkedIn: checkedIn, readiness: nil,
             nextGameDate: payload.nextGameDate,
             sessionsThisWeek: sessionsThisWeek, plannedThisWeek: 0
         )
         snapshot.doneToday = today && payload.doneToday == true || (athlete.map { WatchRootView.finishedToday($0) } ?? false)
         snapshot.eventWord = payload.eventWord
         snapshot.pushUpsToday = WatchPushUps.shown(payload)
+        // B177: the complication runs in its own process and adopts this language.
+        snapshot.language = payload.language
+        let held = today && payload.hold?.allowsGentle == false
+            || (IllnessStore.answer() == .yes && !(today && payload.checkedInOnPhone))
+        snapshot.todayIsOff = held || entry?.isDayOff == true ? true : nil
+        snapshot.practiceTitle = entry?.openPractice?.title
+        if let next = payload.days?.first(where: { calendar.isDateInTomorrow($0.date) }) {
+            snapshot.tomorrowDay = next.date
+            snapshot.tomorrowTitle = next.isDayOff ? "Rest day" : next.isGame ? tr("\(next.title) day") : next.title
+            snapshot.tomorrowMinutes = next.minutes
+            snapshot.tomorrowIsGame = next.isGame
+        }
         guard let url = WidgetSnapshot.fileURL, let data = try? JSONEncoder().encode(snapshot) else { return }
         try? data.write(to: url, options: .atomic)
         WidgetCenter.shared.reloadAllTimelines()
@@ -114,6 +132,7 @@ struct WatchRootView: View {
     @State private var activity: WatchActivity?
     @State private var reflectedToday = MindsetStore.reflection(on: .now) != nil
     @State private var pushUps = 0
+    @State private var showingMore = false
 
     private var athlete: Athlete? {
         guard let payload else { return athletes.first }
@@ -184,7 +203,7 @@ struct WatchRootView: View {
             Text("Open ATHLE on your iPhone")
                 .font(.system(size: 16, weight: .semibold))
                 .multilineTextAlignment(.center)
-            Text("Your plan arrives here once, then everything works without your phone.")
+            Text("Then your plan shows up here.")
                 .font(.system(size: 12))
                 .foregroundStyle(WatchInk.secondary)
                 .multilineTextAlignment(.center)
@@ -197,22 +216,23 @@ struct WatchRootView: View {
             WatchTodayPage(
                 payload: payload, doneToday: doneToday, eventWord: eventWord,
                 askCheckIn: !checkedInToday && !isEvening, askReflection: isEvening && !reflectionDone,
-                onStart: { if WatchPain.start(payload).blocked == nil { showingSession = true } }, onCheckIn: { showingCheckIn = true }, onReflect: { showingReflection = true }
+                onStart: { if WatchPain.start(payload).blocked == nil { showingSession = true } }, onCheckIn: { showingCheckIn = true }, onReflect: { showingReflection = true },
+                onMore: { showingMore = true }
             )
             .tag(HomePage.today)
             .containerBackground(for: .tabView) { WatchTone.training.page }
 
-            WatchBodyPage(reading: payload.isForToday ? payload.body : nil)
-                .tag(HomePage.body)
-                .containerBackground(for: .tabView) { WatchTone.body.page }
-
-            WatchWeekPage(days: payload.days ?? [], nextEvent: payload.nextGameDate, eventWord: eventWord)
+            // F280: the pages with something to say. Today, Week, Push-ups first; Body from the first reading,
+            // Read once a lesson was sent, Breathe last.
+            WatchWeekPage(days: (payload.days ?? []).filter { $0.date >= Calendar.current.startOfDay(for: .now) }, nextEvent: payload.nextGameDate, eventWord: eventWord)
                 .tag(HomePage.week)
                 .containerBackground(for: .tabView) { WatchTone.game.page }
 
             WatchPushUpPage(count: pushUps) { change in
                 let day = PushUpStore.today()
-                let taps = max(0, WatchPushUps.taps(on: day) + change)
+                // B227: -10 works on the phone's count too (the total is a signed running difference); never below 0 shown.
+                guard WatchPushUps.shown(payload) + change >= 0 else { return }
+                let taps = WatchPushUps.taps(on: day) + change
                 WatchPushUps.set(taps, on: day)
                 pushUps = WatchPushUps.shown(payload)
                 PhoneWatchBridge.shared.sendToPhone(day: day, pushUpsTotal: taps)
@@ -221,15 +241,30 @@ struct WatchRootView: View {
             .tag(HomePage.pushUps)
             .containerBackground(for: .tabView) { WatchTone.training.page }
 
-            WatchLearnPage(lesson: payload.lesson)
-                .tag(HomePage.learn)
-                .containerBackground(for: .tabView) { WatchTone.mind.page }
+            if payload.body != nil {
+                WatchBodyPage(reading: payload.isForToday ? payload.body : nil, stale: !payload.isForToday)
+                    .tag(HomePage.body)
+                    .containerBackground(for: .tabView) { WatchTone.body.page }
+            }
+
+            if payload.lesson != nil {
+                WatchLearnPage(lesson: payload.lesson)
+                    .tag(HomePage.learn)
+                    .containerBackground(for: .tabView) { WatchTone.mind.page }
+            }
 
             WatchCalmPage { breathe = $0 }
                 .tag(HomePage.calm)
                 .containerBackground(for: .tabView) { WatchTone.calm.page }
         }
         .tabViewStyle(.verticalPage)
+        .navigationDestination(isPresented: $showingMore) {
+            WatchMoreView(
+                payload: payload, athlete: athlete, checkedIn: checkedInToday, reflected: reflectionDone,
+                onCheckIn: { showingCheckIn = true }, onReflect: { showingReflection = true },
+                onTrack: { activity = $0 }
+            )
+        }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 NavigationLink {

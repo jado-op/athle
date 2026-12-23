@@ -338,6 +338,16 @@ public enum WatchPain {
 
     public static func start(_ plan: WatchTodayPayload, _ defaults: UserDefaults = .standard) -> WatchGate.Start {
         let open = pending(plan, defaults)
+        #if os(watchOS)
+        // F063: "sick or told to rest" said on this Watch counts here at once, until a plan from the phone includes it.
+        if !(plan.isForToday && plan.checkedInOnPhone), IllnessStore.answer() == .yes {
+            var facts = PlanningContext()
+            facts.illness = .yes
+            if let hold = TrainingGate.hold(PlanningRules.evaluate(facts), sickToday: false) {
+                return WatchGate.Start(leftOut: [], blocked: hold.explanation)
+            }
+        }
+        #endif
         return WatchGate.start(loads: plan.items.map(\.loads), hold: plan.isForToday ? plan.hold : nil, reported: open?.areas ?? [],
                                reportedAt: open?.at, acknowledged: plan.painAcknowledgedAt)
     }

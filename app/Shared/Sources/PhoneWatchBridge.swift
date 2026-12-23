@@ -43,11 +43,29 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
     /// check-in saved, game added).
     @MainActor
     public func sendToday(athlete: Athlete, week: GeneratedWeek?) {
+        lastSent = (athlete, week)
         let session = WCSession.default
         guard WCSession.isSupported(), session.activationState == .activated,
               session.isPaired, session.isWatchAppInstalled else { return }
         guard let data = try? JSONEncoder().encode(WatchTodayPayload.make(athlete: athlete, week: week)) else { return }
         try? session.updateApplicationContext(["today": data])
+    }
+
+    /// B227: the last plan sent, kept so a push-up tap on the phone can send the payload again.
+    @MainActor private var lastSent: (athlete: Athlete, week: GeneratedWeek?)?
+    @MainActor private var resend: Task<Void, Never>?
+
+    /// B227: call after a push-up tap on the phone (or one counted from the Watch): the Watch and its complication get
+    /// the new total within a moment (debounced, so a row of taps sends once).
+    @MainActor
+    public func pushUpsChanged() {
+        resend?.cancel()
+        resend = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            // An athlete deleted meanwhile (log out, delete account) has no context any more and must not be read.
+            guard !Task.isCancelled, let last = lastSent, last.athlete.modelContext != nil else { return }
+            sendToday(athlete: last.athlete, week: last.week)
+        }
     }
 
     public func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
@@ -61,7 +79,7 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
         let checkIn = WatchCheckInInbox.Entry(day: day, userInfo: userInfo)
         let painAt = userInfo["painAt"] as? Double
         Task { @MainActor in
-            if let pushUps { PushUpStore.applyWatch(total: pushUps, on: day) }
+            if let pushUps { PushUpStore.applyWatch(total: pushUps, on: day); self.pushUpsChanged() }
             if let checkIn { WatchCheckInInbox.add(checkIn) }
             Self.apply(day: day, hardness: hardness, body: body, pain: pain, areas: areas, level: level, painAt: painAt)
         }
@@ -150,21 +168,30 @@ public enum WatchCheckInInbox {
         public var soreness: Int
         public var energy: Int
         public var stress: Int
+        /// F063: "Are you sick, or told to rest?" (`IllnessAnswer` raw value); nil = not asked (an older Watch).
+        public var illness: String?
+        /// F063: the items (OneTapCheckIns.itemNames) the Watch did not ask; the phone files them as assumed.
+        public var assumed: [String]?
 
-        public init(day: String, sleepQuality: Int, sleepHours: Double?, soreness: Int, energy: Int, stress: Int) {
+        public init(day: String, sleepQuality: Int, sleepHours: Double?, soreness: Int, energy: Int, stress: Int,
+                    illness: String? = nil, assumed: [String]? = nil) {
             self.day = day; self.sleepQuality = sleepQuality; self.sleepHours = sleepHours
             self.soreness = soreness; self.energy = energy; self.stress = stress
+            self.illness = illness; self.assumed = assumed
         }
 
         init?(day: String, userInfo: [String: Any]) {
             guard let sleep = userInfo["ciSleep"] as? Int, let soreness = userInfo["ciSoreness"] as? Int,
                   let energy = userInfo["ciEnergy"] as? Int, let stress = userInfo["ciStress"] as? Int else { return nil }
-            self.init(day: day, sleepQuality: sleep, sleepHours: userInfo["ciHours"] as? Double, soreness: soreness, energy: energy, stress: stress)
+            self.init(day: day, sleepQuality: sleep, sleepHours: userInfo["ciHours"] as? Double, soreness: soreness, energy: energy, stress: stress,
+                      illness: userInfo["ciIllness"] as? String, assumed: userInfo["ciAssumed"] as? [String])
         }
 
         var userInfo: [String: Any] {
             var info: [String: Any] = ["ciSleep": sleepQuality, "ciSoreness": soreness, "ciEnergy": energy, "ciStress": stress]
             if let sleepHours { info["ciHours"] = sleepHours }
+            if let illness { info["ciIllness"] = illness }
+            if let assumed { info["ciAssumed"] = assumed }
             return info
         }
     }
@@ -196,10 +223,24 @@ public enum WatchCheckInInbox {
         guard !all.isEmpty else { return false }
         pending = []
         let today = DayKey.of(now, calendar: calendar)
-        guard let entry = all.last(where: { $0.day == today }), AthleteStats.todaysCheckIn(athlete) == nil else { return false }
-        return (try? CheckInStore(modelContext: context).submit(
+        guard let entry = all.last(where: { $0.day == today }) else { return false }
+        guard AthleteStats.todaysCheckIn(athlete) == nil else {
+            // Checked in on the phone too: its answers stay, but "I'm sick" said on the Watch is never dropped.
+            guard entry.illness == IllnessAnswer.yes.rawValue, IllnessStore.answer(on: now, calendar: calendar) != .yes else { return false }
+            IllnessStore.set(.yes, on: now, calendar: calendar)
+            return true
+        }
+        let filed = (try? CheckInStore(modelContext: context).submit(
             athlete: athlete, sleepQuality: entry.sleepQuality, sleepHours: entry.sleepHours, soreness: entry.soreness,
             energy: entry.energy, stress: entry.stress, now: now, calendar: calendar)) != nil
+        // F063: the illness answer the Watch asked, and the items it did not ask marked as assumed.
+        if filed {
+            if let raw = entry.illness, let answer = IllnessAnswer(rawValue: raw) { IllnessStore.set(answer, on: now, calendar: calendar) }
+            if let assumed = entry.assumed, !assumed.isEmpty {
+                OneTapCheckIns.setItems(Set(assumed).intersection(OneTapCheckIns.itemNames), on: now, calendar: calendar)
+            }
+        }
+        return filed
     }
     #endif
 }

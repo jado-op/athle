@@ -347,15 +347,19 @@ public enum MuscleTraining {
         }
     }
 
-    static func list(_ names: [String]) -> String {
+    static func list(_ rawNames: [String]) -> String {
+        let names = rawNames.map { AppLanguage.t($0) }
         switch names.count {
         case 0: return ""
         case 1: return names[0]
-        default: return names.dropLast().joined(separator: ", ") + " and " + names[names.count - 1]
+        default: return tr("\(names.dropLast().joined(separator: ", ")) and \(names[names.count - 1])")
         }
     }
 
-    static func capitalized(_ text: String) -> String { text.prefix(1).uppercased() + text.dropFirst() }
+    static func capitalized(_ text: String) -> String {
+        let shown = AppLanguage.t(text)
+        return shown.prefix(1).uppercased() + shown.dropFirst()
+    }
 }
 
 /// The ten groups the athlete sees (the neck is left out: it is never a
@@ -402,7 +406,21 @@ public enum MuscleGroup: String, CaseIterable, Sendable, Identifiable {
     }
 
     /// "Glutes and hips" (the hip region also holds the hip flexors and adductors).
-    public var title: String { self == .glutes ? "Glutes and hips" : MuscleTraining.capitalized(name) }
+    /// DE04: each title is a whole English key of its own (a capitalised copy of `name` was never translated).
+    public var title: String {
+        switch self {
+        case .chest: "Chest"
+        case .shoulders: "Shoulders"
+        case .upperBack: "Upper back"
+        case .lowerBack: "Lower back"
+        case .arms: "Arms"
+        case .core: "Core"
+        case .glutes: "Glutes and hips"
+        case .quads: "Quads"
+        case .hamstrings: "Hamstrings"
+        case .calves: "Calves"
+        }
+    }
 
     var plural: Bool {
         switch self {

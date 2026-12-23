@@ -154,7 +154,9 @@ struct TodayWidgetView: View {
     private var card: DayCard { DayCard.make(entry.snapshot, at: entry.date) }
 
     private var weekMarks: [String] {
-        guard let snapshot = entry.snapshot, snapshot.isCurrent, let marks = snapshot.weekMarks, marks.count == 7 else { return [] }
+        guard let snapshot = entry.snapshot,
+              // The midnight entry still shows the week, until a new one starts.
+              Calendar.mondayFirst.isDate(snapshot.day, equalTo: entry.date, toGranularity: .weekOfYear), let marks = snapshot.weekMarks, marks.count == 7 else { return [] }
         return marks
     }
 
