@@ -121,6 +121,12 @@ public enum TrainingGate {
         return nil
     }
 
+    /// Whether a held day keeps `item` out of a workout that may go on (easy mobility while ill): only easy movement goes in (S2).
+    public static func pickRefusal(_ item: CatalogueItem, hold: TrainingHold?) -> IneligibleReason? {
+        guard let hold else { return nil }
+        return hold.allowsGentle && isGentle(item) ? nil : .resting
+    }
+
     /// "Skip this exercise" after pain: whether the painful exercise still has to be skipped by hand. Usually checking again
     /// (`check`) has already left it out and moved on, and skipping then would take the next, harmless exercise too (S1).
     public static func skipsAfterPain(position: Int, now: Int, skipped: Set<Int>, blocked: Bool) -> Bool {

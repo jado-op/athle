@@ -253,9 +253,11 @@ public struct LiveSessionView: View {
             // Phase 2.5: the same rules the plan was built with — a swap offers only same-purpose, eligible
             // replacements; an addition leaves out what today's safety rules keep out. Both checked again on the tap.
             let check = TodayEngine.substitutionCheck(athlete: athlete, catalogue: catalogue, requested: planned?.decision?.sessionType)
+            let hold = TodayEngine.trainingHold()
             ExercisePickerSheet(catalogue: catalogue, sports: SportVisibility.sports(for: athlete),
-                                swapOptions: swapping ? current.flatMap { c in check?.options(for: c.itemSlug, in: Set(queue.map(\.itemSlug))) } : nil,
-                                isBlocked: { check?.additionBlocked($0) != nil },
+                                swapOptions: swapping ? current.flatMap { c in check?.options(for: c.itemSlug, in: Set(queue.map(\.itemSlug))) }?
+                                    .filter { TrainingGate.pickRefusal($0, hold: hold) == nil } : nil,
+                                isBlocked: { TrainingGate.pickRefusal($0, hold: hold) != nil || check?.additionBlocked($0) != nil },
                                 refusal: { item in pickRefusal(item) }) { item in
                 if swapping { swap(to: item) } else { add(item) }
                 swapping = false
@@ -1227,6 +1229,7 @@ public struct LiveSessionView: View {
         // The prescribed sets, rest, place and effort stay: a lighter week or a reduced session stays as reduced.
         // An area easing back in keeps its lighter dose, also when only the new exercise loads it (stage 1C).
         queue[index] = TrainingGate.eased(Substitution.replacement(for: old, with: item), item: item, ramp: PainFollowUp.returning())
+        recheck()
         prefill()
         updateActivity()
     }
@@ -1235,10 +1238,11 @@ public struct LiveSessionView: View {
     /// Why `item` can't go in right now (nil = it can): a swap must do the same job and pass every rule, an
     /// addition only today's safety rules. Worked out fresh on every tap (phase 2.5).
     private func pickRefusal(_ item: CatalogueItem, swapping: Bool? = nil) -> String? {
+        // Ill or just back: the plan's own rules don't know it, the gate does (S2).
+        if let held = TrainingGate.pickRefusal(item, hold: TodayEngine.trainingHold()) { return held.sentence }
         guard let check = TodayEngine.substitutionCheck(athlete: athlete, catalogue: catalogue, requested: planned?.decision?.sessionType)
         else {
-            // No profiles or no sport yet: what hurts and a hold still count.
-            if TodayEngine.trainingHold() != nil { return IneligibleReason.resting.sentence }
+            // No profiles or no sport yet: what hurts still counts.
             return PainFilter.loads(item, areas: TodaysPain.areas()) ? IneligibleReason.pain.sentence : nil
         }
         if swapping ?? self.swapping, let old = current {
@@ -1280,6 +1284,7 @@ public struct LiveSessionView: View {
         added.origin = .athleteAdded
         queue.append(TrainingGate.eased(added, item: item, ramp: PainFollowUp.returning()))
         jump(to: queue.count - 1)
+        recheck()
     }
 
     private func jump(to position: Int) {

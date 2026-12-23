@@ -178,6 +178,20 @@ final class TrainingGateTests: XCTestCase {
         XCTAssertFalse(TrainingGate.skipsAfterPain(position: 0, now: 0, skipped: [], blocked: true), "the workout is held: nothing more to skip")
     }
 
+    func testWhileIllOnlyEasyMovementCanBeAddedOrSwappedIn() throws {
+        let library = try library(), ill = hold { $0.illness = .yes }, back = hold { $0.returningFromIllnessDay = 1 }
+        for slug in ["goblet-squat", "box-jump", "burpee"] {
+            guard let item = library.item(slug) else { continue }
+            XCTAssertEqual(TrainingGate.pickRefusal(item, hold: ill), .resting, "ill, and \(slug) could be added to an easy workout")
+            XCTAssertEqual(TrainingGate.pickRefusal(item, hold: back), .resting)
+            XCTAssertNil(TrainingGate.pickRefusal(item, hold: nil), "a healthy athlete adds what they like")
+        }
+        let squat = try XCTUnwrap(library.item(try squats(library)[0])), easy = try XCTUnwrap(library.item(try gentle(library)[0]))
+        XCTAssertEqual(TrainingGate.pickRefusal(squat, hold: ill), .resting)
+        XCTAssertNil(TrainingGate.pickRefusal(easy, hold: ill), "easy mobility stays open")
+        XCTAssertEqual(TrainingGate.pickRefusal(easy, hold: hold(sick: true)), .resting, "a sick day: nothing goes in")
+    }
+
     // MARK: The next weight
 
     private func steadySessions(_ start: Date, days: [Int], kg: Double = 60) -> [ProgressionSession] {
