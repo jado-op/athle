@@ -17,6 +17,7 @@ struct WatchCheckInView: View {
     @State private var energy: Int?
     @State private var stress: Int?
     @State private var illness: IllnessAnswer?
+    @State private var saved = false
     /// Sleep (hours, quality) and energy from Health; nil until loaded or when missing.
     @State private var measured: (hours: Double, sleep: Int, energy: Int)?
     @State private var loaded = false
@@ -34,9 +35,12 @@ struct WatchCheckInView: View {
         NavigationStack {
             Group {
                 if let painArea {
-                    WatchStopPrompt(area: painArea, headEnds: painArea == .head) { onDone() }
+                    WatchStopPrompt(area: painArea, headEnds: painArea == .head) {
+                        // A head ends it (training is paused); after any other pain "sick or told to rest" is still asked.
+                        if painArea == .head { save() } else { self.painArea = nil; advance() }
+                    }
                 } else if askingPain {
-                    WatchPainAreaPicker(onPick: { area in save(pain: area) }, onCancel: { askingPain = false })
+                    WatchPainAreaPicker(onPick: { area in report(area) }, onCancel: { askingPain = false })
                 } else if !loaded {
                     ProgressView()
                 } else {
@@ -104,7 +108,15 @@ struct WatchCheckInView: View {
 
     private func advance() {
         step += 1
-        if step >= questions.count { save(pain: nil) }
+        if step >= questions.count { save() }
+    }
+
+    /// Pain leaves for the phone at once, so it counts even when the rest of the check-in is never finished.
+    private func report(_ area: PainArea) {
+        PhoneWatchBridge.shared.sendToPhone(day: DayKey.of(.now), pain: true, painAreas: [area], painLevel: .some)
+        WKInterfaceDevice.current().play(.notification)
+        askingPain = false
+        painArea = area
     }
 
     private func option(_ text: String, action: @escaping () -> Void) -> some View {
@@ -118,33 +130,26 @@ struct WatchCheckInView: View {
         .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
-    private func save(pain: PainArea?) {
+    private func save() {
+        guard !saved else { return }
+        saved = true
         let yesterday = athlete.checkIns.max { $0.date < $1.date }
-        let entry: WatchCheckInInbox.Entry
-        if let measured {
-            entry = .init(day: DayKey.of(.now), sleepQuality: measured.sleep, sleepHours: measured.hours, soreness: soreness ?? 2,
-                          energy: measured.energy, stress: yesterday?.stress ?? 2,
-                          illness: illness?.rawValue,
-                          // F063: not asked here, so the phone treats them as the usual, not as the athlete's answer.
-                          assumed: ["sleepQuality", "energy", "mood"])
-        } else {
-            entry = .init(day: DayKey.of(.now), sleepQuality: sleep ?? 3, sleepHours: nil, soreness: soreness ?? 2,
-                          energy: energy ?? 3, stress: stress ?? 2, illness: illness?.rawValue,
-                          assumed: soreness == nil ? ["soreness"] : [])
-        }
+        // F063: what was not asked or not reached travels as assumed: the phone never takes it for the athlete's answer.
+        var assumed: [String] = []
+        if sleep == nil { assumed.append("sleepQuality") }
+        if energy == nil { assumed.append("energy") }
+        if soreness == nil { assumed.append("soreness") }
+        if stress == nil { assumed.append("mood") }
+        let entry = WatchCheckInInbox.Entry(
+            day: DayKey.of(.now), sleepQuality: sleep ?? measured?.sleep ?? 3, sleepHours: measured?.hours, soreness: soreness ?? 2,
+            energy: energy ?? measured?.energy ?? 3, stress: stress ?? yesterday?.stress ?? 2, illness: illness?.rawValue, assumed: assumed)
         _ = try? CheckInStore(modelContext: modelContext).submit(
             athlete: athlete, sleepQuality: entry.sleepQuality, sleepHours: entry.sleepHours, soreness: entry.soreness,
             energy: entry.energy, stress: entry.stress
         )
-        // The phone plans the day: the answers travel with the pain flag (one transfer), filed there as today's check-in.
-        PhoneWatchBridge.shared.sendToPhone(day: entry.day, pain: pain != nil, painAreas: pain.map { [$0] } ?? [],
-                                            painLevel: pain == nil ? nil : PainLevel.some, checkIn: entry)
-        if let pain {
-            WKInterfaceDevice.current().play(.notification)
-            askingPain = false
-            painArea = pain
-            return
-        }
+        // Kept on the wrist too: after "yes" the Watch starts nothing, whether or not the phone can be reached.
+        if let illness { IllnessStore.set(illness) }
+        PhoneWatchBridge.shared.sendToPhone(day: entry.day, checkIn: entry)
         WKInterfaceDevice.current().play(.success)
         onDone()
     }

@@ -62,7 +62,8 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
         resend?.cancel()
         resend = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 1_500_000_000)
-            guard !Task.isCancelled, let last = lastSent else { return }
+            // An athlete deleted meanwhile (log out, delete account) has no context any more and must not be read.
+            guard !Task.isCancelled, let last = lastSent, last.athlete.modelContext != nil else { return }
             sendToday(athlete: last.athlete, week: last.week)
         }
     }
@@ -222,7 +223,13 @@ public enum WatchCheckInInbox {
         guard !all.isEmpty else { return false }
         pending = []
         let today = DayKey.of(now, calendar: calendar)
-        guard let entry = all.last(where: { $0.day == today }), AthleteStats.todaysCheckIn(athlete) == nil else { return false }
+        guard let entry = all.last(where: { $0.day == today }) else { return false }
+        guard AthleteStats.todaysCheckIn(athlete) == nil else {
+            // Checked in on the phone too: its answers stay, but "I'm sick" said on the Watch is never dropped.
+            guard entry.illness == IllnessAnswer.yes.rawValue, IllnessStore.answer(on: now, calendar: calendar) != .yes else { return false }
+            IllnessStore.set(.yes, on: now, calendar: calendar)
+            return true
+        }
         let filed = (try? CheckInStore(modelContext: context).submit(
             athlete: athlete, sleepQuality: entry.sleepQuality, sleepHours: entry.sleepHours, soreness: entry.soreness,
             energy: entry.energy, stress: entry.stress, now: now, calendar: calendar)) != nil
