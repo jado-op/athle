@@ -19,6 +19,7 @@ final class LiveWordsTests: XCTestCase {
         XCTAssertEqual(LiveWords.effort("Stop each set with 2 good reps left."), "Stop when you could still do 2 more.")
         XCTAssertEqual(LiveWords.effort("Go light and move well. Stop when you could still do 3 or 4 more.", limit: 8),
                        "8 at most. Stop when you could still do 3 or 4 more.")
+        XCTAssertEqual(LiveWords.effort("Stop when you could still do 3 or 4 more.", limit: 8), "8 at most. Stop when you could still do 3 or 4 more.")
         XCTAssertEqual(LiveWords.effort("Race in two days: stop each set with 3 reps left."), "Race in two days. Stop when you could still do 3 more.")
         // A text without a plain version stays as it is; no text, no line.
         XCTAssertEqual(LiveWords.effort("Something new."), "Something new.")
@@ -91,5 +92,12 @@ final class LiveWordsTests: XCTestCase {
         XCTAssertEqual(LiveEnd.change(weight: "7.5 kg", before: nil, wentUp: false), "7.5 kg, saved for next time")
         XCTAssertEqual(LiveEnd.change(weight: "22.5 kg", before: "20 kg", wentUp: true), "20 kg to 22.5 kg")
         XCTAssertNil(LiveEnd.change(weight: "20 kg", before: "20 kg", wentUp: false))
+    }
+
+    func testFourStepsAtMostButNeverWithoutTheOtherSide() {
+        let six = ["1", "2", "3", "4", "5", "Then the other side."]
+        XCTAssertEqual(ExerciseSteps.visible(six, perSide: false).count, 4)
+        XCTAssertEqual(ExerciseSteps.visible(six, perSide: true), six)
+        XCTAssertEqual(ExerciseSteps.visible(["1"], perSide: false), ["1"])
     }
 }

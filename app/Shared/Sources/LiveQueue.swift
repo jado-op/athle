@@ -84,7 +84,8 @@ public struct LiveQueue: Equatable, Sendable {
     public var allClosed: Bool { !entries.isEmpty && entries.allSatisfy(\.isClosed) }
     public var totalLogged: Int { entries.reduce(0) { $0 + $1.logged } }
     public var totalSets: Int { max(1, entries.reduce(0) { $0 + $1.sets }) }
-    public var skippedCount: Int { entries.filter { !$0.setsDone && ($0.skipped || $0.leftOut != nil || $0.hurt != nil) }.count }
+    /// Left out because of a safety rule or because it hurt, not by choice.
+    public var keptOutCount: Int { entries.filter { !$0.setsDone && ($0.leftOut != nil || $0.hurt != nil) }.count }
 
     /// The exercise that comes after this one: the next open one, else the first open one before it.
     public func next(after id: Int?) -> Entry? {
@@ -136,6 +137,12 @@ public struct LiveQueue: Equatable, Sendable {
     public mutating func skip(_ id: Int) { change(id) { $0.skipped = true } }
 
     public mutating func setSets(_ id: Int, to sets: Int) { change(id) { $0.item.dose.sets = max(1, sets) } }
+
+    /// "One more set", said out loud. Up to ten in all, and always one more: the answer never says something that isn't true.
+    public mutating func addSets(_ id: Int, _ more: Int) {
+        guard let entry = entry(id), more > 0 else { return }
+        setSets(id, to: min(entry.sets + more, max(10, entry.sets + 1)))
+    }
 
     /// "It's taken. Do it later": behind the next open exercise of the same part, never into another part.
     public func laterPosition(_ id: Int) -> Int? {
@@ -197,13 +204,13 @@ public struct LiveQueue: Equatable, Sendable {
         return new
     }
 
-    /// "Skip this exercise" after "something hurts".
+    /// "Skip this exercise" after "something hurts", and everything else that loads the place: out for the whole workout.
     public mutating func stop(_ id: Int, hurt area: PainArea) { change(id) { $0.hurt = area } }
 
     /// Can be done after all: skipped by the athlete, not left out for safety.
     public var skippedByChoice: [Entry] { entries.filter { $0.skipped && !$0.setsDone && $0.leftOut == nil && $0.hurt == nil } }
 
-    /// Pain in the middle of a workout: these positions stay out.
+    /// Out until the start check says otherwise (`apply`).
     public mutating func leaveOut(_ ids: [Int], _ reason: IneligibleReason) {
         for id in ids { change(id) { if !$0.setsDone { $0.leftOut = reason } } }
     }

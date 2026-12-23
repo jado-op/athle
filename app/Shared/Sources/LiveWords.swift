@@ -2,7 +2,7 @@ import Foundation
 
 /// Every sentence the live workout says about a set (#40, canon 3.3): what to do, when to stop, and why the number is what
 /// it is. The engine decides; this file only puts its own fields into plain words, one whole sentence per case, so each can
-/// be translated. An engine text without a plain version here is shown as it is (`tools/live-words.test.mjs` finds it).
+/// be translated. An engine text without a plain version here is shown as it is.
 public enum LiveWords {
     // MARK: What to do (the first three workouts)
 
@@ -41,6 +41,7 @@ public enum LiveWords {
         // The engine's later wording (`StrengthEffort`): already plain, but the same case, so the number stays a limit.
         "Go light and move well. Stop when you could still do 3 or 4 more.": threeOrFour,
         "Move well. Stop when you could still do 3 or 4 more.": threeOrFour,
+        threeOrFour: threeOrFour,
         "Stop each set with 2–3 good reps left.": twoOrThree,
         "Stop each set with 2 good reps left.": two,
         "Hard: stop with 1–2 reps left.": oneOrTwo,
