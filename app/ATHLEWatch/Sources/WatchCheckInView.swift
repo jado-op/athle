@@ -16,16 +16,18 @@ struct WatchCheckInView: View {
     @State private var soreness: Int?
     @State private var energy: Int?
     @State private var stress: Int?
+    @State private var illness: IllnessAnswer?
     /// Sleep (hours, quality) and energy from Health; nil until loaded or when missing.
     @State private var measured: (hours: Double, sleep: Int, energy: Int)?
     @State private var loaded = false
     @State private var askingPain = false
     @State private var painArea: PainArea?
 
-    private enum Question { case sleep, soreness, energy, stress, pain }
+    private enum Question { case sleep, soreness, energy, stress, pain, illness }
 
     private var questions: [Question] {
-        measured == nil ? [.sleep, .soreness, .energy, .stress, .pain] : [.soreness, .pain]
+        // F063: safety first (pain, then "sick or told to rest"), then the rest; the last answer saves.
+        measured == nil ? [.pain, .illness, .sleep, .soreness, .energy, .stress] : [.pain, .illness, .soreness]
     }
 
     var body: some View {
@@ -51,7 +53,7 @@ struct WatchCheckInView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
                 progress
-                if let measured, step == 0 {
+                if let measured, step == questions.firstIndex(of: .soreness) {
                     Text(tr("\(WatchFormat.hours(measured.hours)) of sleep from your watch"))
                         .font(.system(size: 12))
                         .foregroundStyle(WatchInk.secondary)
@@ -67,8 +69,10 @@ struct WatchCheckInView: View {
                     ask("Stress, school, life?", ["Calm", "A bit", "Some", "A lot", "Too much"], values: [1, 2, 3, 4, 5]) { stress = $0 }
                 case .pain:
                     Text("Any pain?").font(.system(size: 17, weight: .semibold))
-                    option("No pain") { save(pain: nil) }
+                    option("No pain") { advance() }
                     option("Yes, something hurts") { askingPain = true }
+                case .illness:
+                    ask("Are you sick, or told to rest?", ["No", "Not sure", "Yes"], values: [0, 1, 2]) { illness = [IllnessAnswer.no, .unsure, .yes][$0] }
                 }
             }
         }
@@ -92,10 +96,15 @@ struct WatchCheckInView: View {
                 option(word) {
                     set(values[index])
                     WKInterfaceDevice.current().play(.click)
-                    step += 1
+                    advance()
                 }
             }
         }
+    }
+
+    private func advance() {
+        step += 1
+        if step >= questions.count { save(pain: nil) }
     }
 
     private func option(_ text: String, action: @escaping () -> Void) -> some View {
@@ -114,10 +123,14 @@ struct WatchCheckInView: View {
         let entry: WatchCheckInInbox.Entry
         if let measured {
             entry = .init(day: DayKey.of(.now), sleepQuality: measured.sleep, sleepHours: measured.hours, soreness: soreness ?? 2,
-                          energy: measured.energy, stress: yesterday?.stress ?? 2)
+                          energy: measured.energy, stress: yesterday?.stress ?? 2,
+                          illness: illness?.rawValue,
+                          // F063: not asked here, so the phone treats them as the usual, not as the athlete's answer.
+                          assumed: ["sleepQuality", "energy", "mood"])
         } else {
             entry = .init(day: DayKey.of(.now), sleepQuality: sleep ?? 3, sleepHours: nil, soreness: soreness ?? 2,
-                          energy: energy ?? 3, stress: stress ?? 2)
+                          energy: energy ?? 3, stress: stress ?? 2, illness: illness?.rawValue,
+                          assumed: soreness == nil ? ["soreness"] : [])
         }
         _ = try? CheckInStore(modelContext: modelContext).submit(
             athlete: athlete, sleepQuality: entry.sleepQuality, sleepHours: entry.sleepHours, soreness: entry.soreness,
