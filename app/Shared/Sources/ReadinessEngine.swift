@@ -50,12 +50,16 @@ public enum ReadinessEngine {
     /// answers are scored against it, matching §11 exactly. Returns nil
     /// when fewer than 7 days of history fall inside the trailing 28-day
     /// window: not enough to trust a personal baseline yet.
+    ///
+    /// `oneTapMornings` (K14): "Normal, no pain, not sick" mornings of the same 28 days. They say the morning was usual, so
+    /// they count towards the seven; their repeated numbers never enter the mean or the spread, and at least three
+    /// mornings must be answered in full.
     public static func score(
-        today: CheckInAnswers, history: [CheckInAnswers], now: Date = .now, calendar: Calendar = .current
+        today: CheckInAnswers, history: [CheckInAnswers], oneTapMornings: Int = 0, now: Date = .now, calendar: Calendar = .current
     ) -> (band: ReadinessBand, z: Double)? {
         let cutoff = calendar.date(byAdding: .day, value: -28, to: now) ?? now
         let recent = history.filter { $0.date >= cutoff }
-        guard recent.count >= minimumHistoryDays else { return nil }
+        guard isEnough(full: recent.count, oneTap: oneTapMornings) else { return nil }
 
         // Soreness and stress are "bad when high" — negate their z-scores so
         // every term means the same thing (positive = better than normal),
@@ -68,6 +72,13 @@ public enum ReadinessEngine {
 
         let band: ReadinessBand = combined <= redThreshold ? .red : (combined <= amberThreshold ? .amber : .green)
         return (band, combined)
+    }
+
+    /// Answered in full, the least a usual can be read from (the one tap itself is only offered from here on).
+    static let minimumFullDays = 3
+
+    public static func isEnough(full: Int, oneTap: Int) -> Bool {
+        full >= minimumFullDays && full + max(0, oneTap) >= minimumHistoryDays
     }
 
     private static func zScore(_ value: Int, in samples: [Int]) -> Double {

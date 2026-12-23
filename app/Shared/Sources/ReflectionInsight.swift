@@ -6,7 +6,8 @@ import Foundation
 /// for its own sake.
 public enum ReflectionInsight {
     /// `today` was just saved; `recent` are the days before it (any order).
-    public static func make(today: Reflection, recent: [Reflection], practiceToday: Bool, lastShown: String? = nil) -> (key: String, text: String)? {
+    /// `lighter`: the saved plan for tomorrow really got shorter tonight; only then does a line say so.
+    public static func make(today: Reflection, recent: [Reflection], practiceToday: Bool, lighter: Bool = false, lastShown: String? = nil) -> (key: String, text: String)? {
         let earlier = recent.filter { $0.day < today.day }.sorted { $0.day > $1.day }
         // "This week" and "the last four evenings" are calendar days, not the last answers however old they are.
         func daysAgo(_ days: Int) -> String { dayKey(days, before: today.day) }
@@ -17,15 +18,14 @@ public enum ReflectionInsight {
             candidates.append(("hurt", "You said something hurt. Tomorrow's plan stays gentle until you say it's gone — and if it's sharp, swelling or getting worse, tell an adult tonight."))
         }
         if today.hardness == 4 {
-            let usual = earlier.prefix(6).compactMap(\.hardness)
-            let harder = usual.isEmpty || Double(usual.reduce(0, +)) / Double(usual.count) < 3.2
-            candidates.append(("hard", practiceToday && harder
-                ? "Practice felt harder than usual today. Tomorrow's supplemental session has been adjusted."
-                : "Today felt very hard. Tomorrow's session is lighter, so the hard work turns into fitness."))
+            // A comparison needs a usual: five earlier evenings, their middle (F036).
+            let usual = earlier.compactMap(\.hardness).prefix(28).sorted()
+            let harder = usual.count >= 5 && usual[usual.count / 2] < 4
+            candidates.append(("hard", harder ? "Harder than your usual. Tomorrow is planned with that in mind." : "Hard day. We'll keep tomorrow in mind."))
         }
         let tiredEvenings = ([today] + week.filter { $0.day >= daysAgo(3) }).filter { ($0.body ?? 0) == 3 }.count
-        if tiredEvenings >= 3 {
-            candidates.append(("tired", "You've felt very tired on three of the last four evenings. Tomorrow is lighter — and an early night will help more than anything in the gym."))
+        if tiredEvenings >= 3, lighter {
+            candidates.append(("tired", "You've been very tired for days. Tomorrow is lighter."))
         }
         let greatPractices = ([today] + week).filter { $0.practice == 4 }.count
         if greatPractices >= 3, today.practice == 4 {
@@ -34,14 +34,14 @@ public enum ReflectionInsight {
         for area in today.wentWell ?? [] where EveningOptions.areas.contains(area) {
             let times = ([today] + week).filter { $0.wentWell?.contains(area) == true }.count
             if times >= 3 {
-                candidates.append(("well-\(area)", tr("\(area) went well \(times) times this week. That's a strength you're building — keep doing what's working.")))
+                candidates.append(("well-\(area)", tr("\(EveningNote.title(area, team: false)): went well \(times) times this week.")))
                 break
             }
         }
         for area in today.needsWork ?? [] where EveningOptions.areas.contains(area) {
             let times = ([today] + week).filter { $0.needsWork?.contains(area) == true }.count
             if times >= 3 {
-                candidates.append(("work-\(area)", tr("\(area) has come up as needing work \(times) times this week. Pick one small thing to try in the next practice.")))
+                candidates.append(("work-\(area)", tr("\(EveningNote.title(area, team: false)): on your list \(times) times this week. Try one small thing next time.")))
                 break
             }
         }

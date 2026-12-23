@@ -35,7 +35,10 @@ public struct CheckInStore {
                 )
             }
         let todayAnswers = CheckInAnswers(date: today, sleepQuality: sleepQuality, soreness: soreness, energy: energy, stress: stress)
-        let scored = ReadinessEngine.score(today: todayAnswers, history: history, now: now, calendar: calendar)
+        // K14: they count towards the seven mornings, never towards the spread.
+        let since = calendar.date(byAdding: .day, value: -28, to: now) ?? now
+        let oneTap = athlete.checkIns.filter { $0.date < today && $0.date >= since && OneTapCheckIns.isWholeDay($0.date, calendar: calendar) }.count
+        let scored = ReadinessEngine.score(today: todayAnswers, history: history, oneTapMornings: oneTap, now: now, calendar: calendar)
 
         if let existing = athlete.checkIns.first(where: { calendar.isDate($0.date, inSameDayAs: today) }) {
             existing.sleepQuality = sleepQuality

@@ -54,8 +54,8 @@ public struct NowCard: Sendable, Equatable {
 
     // MARK: Switches
 
-    /// The 3-page check-in ships (F055). Off, the card says "8 short questions" (canon 3.1): the promise must be true.
-    public static let shortCheckInShips = false
+    /// The 3-page check-in ships (F055). Off, the card would say "8 short questions" (canon 3.1): the promise must be true.
+    public static let shortCheckInShips = true
     /// Decision 11: an easy run, swim or ride no longer ends the day. Last, and only behind clean simulations.
     public static let easyCardioKeepsWorkout = false
 

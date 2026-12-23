@@ -30,9 +30,9 @@ public struct Reflection: Codable, Sendable, Equatable, Identifiable {
 /// Tap answers for the evening check-in.
 public enum EveningOptions {
     public static let hardness = ["Easy", "Normal", "Hard", "Very hard"]
-    /// 4 is "Something hurt": the evening says to tell a coach or parent.
-    public static let body = ["Good", "Tired", "Very tired", "Something hurt"]
-    public static let practice = ["Poor", "Okay", "Good", "Great"]
+    /// 4 is "Something hurts": the evening says to tell a coach or parent.
+    public static let body = ["Good", "Tired", "Very tired", "Something hurts"]
+    public static let practice = ["Badly", "OK", "Good", "Great"]
     /// The value kept when the body and pain are asked apart (the Watch): 4 means something hurt, so it only
     /// ever comes from that answer, never from a very tired body.
     public static func bodyValue(felt: Int?, hurt: Bool) -> Int? { hurt ? 4 : felt.map { min(3, max(1, $0)) } }
@@ -116,9 +116,10 @@ public enum MindsetStore {
 
     /// Last evening's answers, for today's plan (ADAPT).
     public static func yesterdaySignal(now: Date = .now, calendar: Calendar = .current) -> EveningSignal? {
-        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
-              let reflection = reflection(on: yesterday, calendar: calendar),
-              reflection.hardness != nil || reflection.body != nil else { return nil }
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: now) else { return nil }
+        // Closed halfway: what was answered still counts.
+        guard let reflection = reflection(on: yesterday, calendar: calendar) else { return EveningDraft.load(day: dayKey(yesterday, calendar: calendar))?.signal }
+        guard reflection.hardness != nil || reflection.body != nil else { return nil }
         return EveningSignal(hardness: reflection.hardness, body: reflection.body)
     }
 

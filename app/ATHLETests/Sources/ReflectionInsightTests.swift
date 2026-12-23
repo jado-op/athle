@@ -14,11 +14,20 @@ final class ReflectionInsightTests: XCTestCase {
         XCTAssertNil(ReflectionInsight.make(today: r("2026-10-02", hardness: 2, body: 1, practice: 3), recent: [], practiceToday: true))
     }
 
-    func testAHarderThanUsualPracticeSaysTheSessionChanged() {
-        let week = (1...4).map { r("2026-09-2\($0)", hardness: 2) }
-        let insight = ReflectionInsight.make(today: r("2026-10-02", hardness: 4), recent: week, practiceToday: true)
-        XCTAssertEqual(insight?.key, "hard")
-        XCTAssertTrue(insight?.text.contains("adjusted") ?? false)
+    /// F036: "harder than usual" needs five earlier evenings, and "lighter" needs a plan that really changed.
+    func testHarderThanUsualNeedsAUsual() {
+        let today = r("2026-10-02", hardness: 4)
+        let few = (1...4).map { r("2026-09-2\($0)", hardness: 2) }
+        for recent in [[], few] {
+            let insight = ReflectionInsight.make(today: today, recent: recent, practiceToday: true)
+            XCTAssertEqual(insight?.key, "hard")
+            XCTAssertEqual(insight?.text, "Hard day. We'll keep tomorrow in mind.")
+        }
+        let five = few + [r("2026-09-25", hardness: 2)]
+        XCTAssertEqual(ReflectionInsight.make(today: today, recent: five, practiceToday: true)?.text,
+                       "Harder than your usual. Tomorrow is planned with that in mind.")
+        let always = (1...6).map { r("2026-09-2\($0)", hardness: 4) }
+        XCTAssertEqual(ReflectionInsight.make(today: today, recent: always, practiceToday: true)?.text, "Hard day. We'll keep tomorrow in mind.")
     }
 
     func testSomethingHurtComesFirst() {
@@ -41,9 +50,10 @@ final class ReflectionInsightTests: XCTestCase {
 
     func testTiredEveningsMustBeTheLastFour() {
         let spread = [r("2026-09-28", body: 3), r("2026-10-01", body: 3)]
-        XCTAssertNil(ReflectionInsight.make(today: r("2026-10-02", body: 3), recent: spread, practiceToday: false))
+        XCTAssertNil(ReflectionInsight.make(today: r("2026-10-02", body: 3), recent: spread, practiceToday: false, lighter: true))
         let close = [r("2026-09-29", body: 3), r("2026-10-01", body: 3)]
-        XCTAssertEqual(ReflectionInsight.make(today: r("2026-10-02", body: 3), recent: close, practiceToday: false)?.key, "tired")
+        XCTAssertEqual(ReflectionInsight.make(today: r("2026-10-02", body: 3), recent: close, practiceToday: false, lighter: true)?.key, "tired")
+        XCTAssertNil(ReflectionInsight.make(today: r("2026-10-02", body: 3), recent: close, practiceToday: false), "nothing got lighter: nothing says so")
     }
 
     /// The Watch asks body and pain apart: a very tired body is never kept as "something hurt" (B072).

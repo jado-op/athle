@@ -1,4 +1,7 @@
 import XCTest
+#if canImport(Engine)
+@testable import Engine
+#endif
 
 final class ReadinessEngineTests: XCTestCase {
     private let calendar = Calendar(identifier: .gregorian)
@@ -126,5 +129,69 @@ final class ReadinessEngineTests: XCTestCase {
         let crash = score(CheckInAnswers(date: day(0), sleepQuality: 1, soreness: 2, energy: 4, stress: 2))
         XCTAssertEqual(crash?.band, .amber, "one item alone: amber at most")
         XCTAssertEqual(crash?.z ?? 0, -0.5, accuracy: 0.001)
+    }
+
+    // MARK: K14, one-tap mornings
+
+    private func usualHistory(_ days: ClosedRange<Int>) -> [CheckInAnswers] {
+        days.map { CheckInAnswers(date: day(-$0), sleepQuality: $0 % 2 == 0 ? 4 : 3, soreness: 2, energy: $0 % 3 == 0 ? 3 : 4, stress: 2) }
+    }
+
+    func testOneTapMorningsCountTowardsTheSeven() {
+        let today = CheckInAnswers(date: day(0), sleepQuality: 3, soreness: 2, energy: 4, stress: 2)
+        func scored(_ full: Int, _ oneTap: Int) -> Bool {
+            ReadinessEngine.score(today: today, history: full == 0 ? [] : usualHistory(1...full), oneTapMornings: oneTap, now: referenceNow, calendar: calendar) != nil
+        }
+        XCTAssertFalse(scored(3, 3))
+        XCTAssertTrue(scored(3, 4))
+        XCTAssertTrue(scored(7, 0))
+        XCTAssertFalse(scored(2, 20), "at least three answered in full")
+        XCTAssertFalse(scored(6, 0))
+    }
+
+    func testOneTapMorningsNeverMoveTheSpread() {
+        let today = CheckInAnswers(date: day(0), sleepQuality: 1, soreness: 5, energy: 1, stress: 5)
+        let without = ReadinessEngine.score(today: today, history: usualHistory(1...8), now: referenceNow, calendar: calendar)
+        let with = ReadinessEngine.score(today: today, history: usualHistory(1...8), oneTapMornings: 19, now: referenceNow, calendar: calendar)
+        XCTAssertEqual(without?.z, with?.z)
+    }
+
+    /// The simulation the decision asks for: made-up athletes with their own usual, mornings drawn around it. A usual read
+    /// from three to six full mornings plus one taps must not call an ordinary morning low much more often than one read
+    /// from seven full mornings, and it must still see a clearly bad one.
+    func testSimulatedMorningsStayHonest() {
+        var seed: UInt64 = 42
+        func random() -> Double {
+            seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Double(seed >> 11) / Double(1 << 53)
+        }
+        func near(_ usual: Int, _ scale: [Int]) -> Int {
+            let at = scale.firstIndex(of: usual) ?? 0, roll = random()
+            return scale[min(scale.count - 1, max(0, roll < 0.2 ? at - 1 : roll > 0.8 ? at + 1 : at))]
+        }
+        let felt = [1, 3, 4, 5], sore = [1, 2, 3, 5], stress = [1, 2, 4, 5]
+        func run(full: Int, oneTap: Int) -> (amber: Double, red: Double, missed: Double) {
+            var amber = 0, red = 0, missed = 0
+            for _ in 0..<4000 {
+                let usual = (felt[1 + Int(random() * 2)], sore[Int(random() * 2)], felt[1 + Int(random() * 2)], stress[Int(random() * 2)])
+                func morning(_ back: Int) -> CheckInAnswers {
+                    CheckInAnswers(date: day(-back), sleepQuality: near(usual.0, felt), soreness: near(usual.1, sore), energy: near(usual.2, felt), stress: near(usual.3, stress))
+                }
+                let history = (1...full).map { morning($0) }
+                let band = ReadinessEngine.score(today: morning(0), history: history, oneTapMornings: oneTap, now: referenceNow, calendar: calendar)?.band
+                if band == .amber { amber += 1 } else if band == .red { red += 1 }
+                let bad = CheckInAnswers(date: day(0), sleepQuality: 1, soreness: 5, energy: 1, stress: 5)
+                if ReadinessEngine.score(today: bad, history: history, oneTapMornings: oneTap, now: referenceNow, calendar: calendar)?.band == .green { missed += 1 }
+            }
+            return (Double(amber) / 4000, Double(red) / 4000, Double(missed) / 4000)
+        }
+        let seven = run(full: 7, oneTap: 0)
+        for full in 3...6 {
+            let mixed = run(full: full, oneTap: 7 - full)
+            print("K14 full \(full) one tap \(7 - full): amber \(mixed.amber) red \(mixed.red) missed \(mixed.missed) | seven full: amber \(seven.amber) red \(seven.red) missed \(seven.missed)")
+            XCTAssertLessThan(mixed.red, seven.red + 0.05)
+            XCTAssertLessThan(mixed.amber, seven.amber + 0.08)
+            XCTAssertEqual(mixed.missed, 0, accuracy: 0.01)
+        }
     }
 }
