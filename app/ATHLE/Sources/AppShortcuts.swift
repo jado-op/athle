@@ -91,18 +91,9 @@ struct TodaysPlanIntent: AppIntent {
         guard let snapshot = WidgetSnapshot.load(), snapshot.isCurrent else {
             return .result(dialog: "\(tr("Open ATHLE once today and I'll know your plan."))")
         }
-        if snapshot.isGameDay { return .result(dialog: "\(tr("It's game day. No workout — save your energy."))") }
-        // B228: a finished workout is not read out again.
-        if snapshot.doneToday == true {
-            return .result(dialog: "\(tr("Done for today")). \(tr("Recovery is training too."))")
-        }
-        if let title = snapshot.sessionTitle, let minutes = snapshot.sessionMinutes {
-            let line = snapshot.checkedIn
-                ? tr("\(AppLanguage.t(title)), about \(minutes) minutes, \(snapshot.exerciseCount) exercises.")
-                : tr("\(AppLanguage.t(title)), about \(minutes) minutes, \(snapshot.exerciseCount) exercises. You haven't checked in yet.")
-            return .result(dialog: "\(line)")
-        }
-        return .result(dialog: "\(tr("No workout planned today. Rest is part of the plan."))")
+        // F277: the same card as the widgets and the Watch. It already covers a game day (B228), a finished day,
+        // practice as the whole training (B219) and a rest day.
+        return .result(dialog: "\(DayCard.make(snapshot, at: .now).spoken)")
     }
 }
 

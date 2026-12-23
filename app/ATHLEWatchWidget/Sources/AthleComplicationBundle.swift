@@ -37,8 +37,9 @@ enum ComplicationState {
     case checkIn
     case done
     case session(title: String, minutes: Int)
-    case gameDay
-    case countdown(days: Int)
+    case gameDay(event: String)
+    case countdown(days: Int, event: String)
+    case practice(title: String)
     case rest
 
     init(_ snapshot: WidgetSnapshot?) {
@@ -46,19 +47,25 @@ enum ComplicationState {
             self = .checkIn
             return
         }
-        if snapshot.isGameDay {
-            self = .gameDay
+        let event = snapshot.eventWord ?? "Game"
+        if snapshot.todayIsOff == true {
+            self = .rest
+        } else if snapshot.isGameDay {
+            self = .gameDay(event: event)
         } else if snapshot.doneToday == true {
             self = .done
         } else if !snapshot.checkedIn {
             self = .checkIn
         } else if let title = snapshot.sessionTitle, let minutes = snapshot.sessionMinutes {
             self = .session(title: title, minutes: minutes)
+        } else if let practice = snapshot.practiceTitle {
+            // B219: practice is today's training, not a rest day.
+            self = .practice(title: practice)
         } else if let next = snapshot.nextGameDate {
             let days = Calendar.current.dateComponents(
                 [.day], from: Calendar.current.startOfDay(for: .now), to: Calendar.current.startOfDay(for: next)
             ).day ?? 0
-            self = days >= 0 ? .countdown(days: days) : .rest
+            self = days >= 0 ? .countdown(days: days, event: event) : .rest
         } else {
             self = .rest
         }
@@ -70,6 +77,7 @@ enum ComplicationState {
         case .done: "checkmark.circle.fill"
         case .session: "figure.run"
         case .gameDay, .countdown: "sportscourt.fill"
+        case .practice: "figure.run"
         case .rest: "moon.zzz.fill"
         }
     }
@@ -79,8 +87,9 @@ enum ComplicationState {
         case .checkIn: "Check in"
         case .done: "Done"
         case .session(_, let minutes): "\(minutes)m"
-        case .gameDay: "Game"
-        case .countdown(let days): "\(days)d"
+        case .gameDay(let event): event
+        case .countdown(let days, _): "\(days)d"
+        case .practice: "Practice"
         case .rest: "Rest"
         }
     }
@@ -90,8 +99,9 @@ enum ComplicationState {
         case .checkIn: "Morning check-in"
         case .done: "Training done"
         case .session(let title, _): title
-        case .gameDay: "Game day"
-        case .countdown(let days): days == 1 ? "Game tomorrow" : tr("Game in \(days) days")
+        case .gameDay(let event): tr("\(event) day")
+        case .countdown(let days, let event): days == 1 ? tr("\(event) tomorrow") : tr("\(event) in \(days) days")
+        case .practice(let title): title
         case .rest: "Rest day"
         }
     }
@@ -103,6 +113,7 @@ enum ComplicationState {
         case .session(_, let minutes): tr("\(minutes) min planned")
         case .gameDay: "Warm-up only"
         case .countdown: "Stay sharp"
+        case .practice: "That's today's training."
         case .rest: "Recover well"
         }
     }

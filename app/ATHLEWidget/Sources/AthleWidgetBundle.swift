@@ -100,9 +100,12 @@ struct TodayProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<TodayEntry>) -> Void) {
-        let entry = TodayEntry(date: .now, snapshot: WidgetSnapshot.load())
+        // F277: a second entry at midnight, so the Home Screen never shows "—" after midnight while the Lock Screen
+        // card already knows the day.
+        let snapshot = WidgetSnapshot.load()
         let midnight = Calendar.current.startOfDay(for: .now.addingTimeInterval(86_400))
-        completion(Timeline(entries: [entry], policy: .after(midnight)))
+        let entries = [TodayEntry(date: .now, snapshot: snapshot), TodayEntry(date: midnight, snapshot: snapshot)]
+        completion(Timeline(entries: entries, policy: .after(midnight.addingTimeInterval(86_400))))
     }
 }
 
@@ -147,78 +150,39 @@ struct TodayWidgetView: View {
     let entry: TodayEntry
     @Environment(\.widgetFamily) private var family
 
-    /// A snapshot from a previous day would show yesterday's plan — treat it
-    /// as "open the app" rather than stale data.
-    private var snapshot: WidgetSnapshot? {
-        guard let snapshot = entry.snapshot, snapshot.isCurrent else { return nil }
-        return snapshot
-    }
+    /// F277: the same card as the Lock Screen, Siri and the Watch (`DayCard`); after midnight the entry's date decides.
+    private var card: DayCard { DayCard.make(entry.snapshot, at: entry.date) }
 
-    /// Today's readiness in words (never a score); "Check in" before it.
-    private var readinessWord: String {
-        guard let snapshot, snapshot.checkedIn else { return "Check in" }
-        switch snapshot.readiness {
-        case "AMBER": return "Reduced"
-        case "RED": return "Recovery focus"
-        default: return "Normal"
-        }
-    }
-
-    private var headline: String {
-        guard let snapshot else { return "Open to plan today" }
-        if snapshot.isGameDay { return tr("\(event) day") }
-        if snapshot.doneToday == true { return "Done for today" }
-        return snapshot.sessionTitle ?? "Rest day"
-    }
-
-    private var bigNumber: String {
-        guard let snapshot else { return "—" }
-        if snapshot.isGameDay { return event }
-        if snapshot.doneToday == true { return "Done" }
-        return snapshot.sessionMinutes.map { "\($0)" } ?? "Rest"
-    }
-
-    private var event: String { snapshot?.eventWord ?? "Game" }
-
-    private func countdown(_ days: Int) -> String { days == 0 ? tr("\(event) today") : tr("\(event) in \(days)d") }
-
-    private var weekProgress: Double {
-        guard let snapshot, snapshot.plannedThisWeek > 0 else { return 0 }
-        return Double(snapshot.sessionsThisWeek) / Double(snapshot.plannedThisWeek)
+    private var weekMarks: [String] {
+        guard let snapshot = entry.snapshot, snapshot.isCurrent, let marks = snapshot.weekMarks, marks.count == 7 else { return [] }
+        return marks
     }
 
     var body: some View {
-        switch family {
-        case .systemMedium: medium
-        default: small
+        Group {
+            switch family {
+            case .systemMedium: medium
+            default: small
+            }
         }
+        .widgetURL(URL(string: card.link))
     }
 
     private var small: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("Today")
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(WidgetInk.muted)
-                Spacer()
-                Text(readinessWord)
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(WidgetInk.ink)
-            }
-            Spacer(minLength: 0)
-            Text(bigNumber)
-                .font(.system(size: 38, weight: .light))
-                .minimumScaleFactor(0.6)
-                .lineLimit(1)
-            Text(snapshot?.sessionMinutes != nil && snapshot?.doneToday != true && snapshot?.isGameDay != true ? tr("min · \(headline)") : headline)
-                .font(.caption)
+            Text("Today")
+                .font(.caption2.weight(.medium))
                 .foregroundStyle(WidgetInk.muted)
+            Spacer(minLength: 0)
+            Text(card.title)
+                .font(.system(size: 26, weight: .light))
+                .minimumScaleFactor(0.6)
                 .lineLimit(2)
-            if let next = snapshot?.nextGameDate {
-                let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: .now), to: Calendar.current.startOfDay(for: next)).day ?? 0
-                Text(countdown(days))
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(WidgetInk.game)
+            if let line = card.line {
+                Text(line)
+                    .font(.caption)
+                    .foregroundStyle(card.kind == .game ? WidgetInk.game : WidgetInk.muted)
+                    .lineLimit(2)
             }
         }
     }
@@ -226,43 +190,54 @@ struct TodayWidgetView: View {
     private var medium: some View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(snapshot?.sportName ?? "ATHLE")
+                Text(entry.snapshot?.sportName ?? "ATHLE")
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(WidgetInk.muted)
-                Text(bigNumber)
-                    .font(.system(size: 40, weight: .light))
+                Text(card.title)
+                    .font(.system(size: 28, weight: .light))
                     .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-                Text(headline)
-                    .font(.subheadline.weight(.medium))
                     .lineLimit(2)
+                if let line = card.line {
+                    Text(line)
+                        .font(.subheadline)
+                        .foregroundStyle(card.kind == .game ? WidgetInk.game : WidgetInk.muted)
+                        .lineLimit(2)
+                }
                 Spacer(minLength: 0)
-                HStack(spacing: 10) {
-                    if let snapshot {
-                        Label(readinessWord, systemImage: snapshot.checkedIn ? "checkmark.circle.fill" : "sun.max.fill")
-                        if let next = snapshot.nextGameDate {
-                            let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: .now), to: Calendar.current.startOfDay(for: next)).day ?? 0
-                            Label(countdown(days), systemImage: "sportscourt.fill")
-                                .foregroundStyle(WidgetInk.game)
+                // Seven days, Monday first: a filled dot is done, a ring is coming up. No ring with 0/0.
+                if !weekMarks.isEmpty {
+                    HStack(spacing: 8) {
+                        ForEach(0..<7, id: \.self) { index in
+                            VStack(spacing: 3) {
+                                Text(Self.initial(index))
+                                    .font(.system(size: 9, weight: .medium))
+                                    .foregroundStyle(WidgetInk.muted)
+                                mark(weekMarks[index])
+                            }
                         }
                     }
                 }
-                .font(.caption2.weight(.medium))
-                .foregroundStyle(WidgetInk.muted)
             }
             Spacer(minLength: 0)
-            ZStack {
-                WidgetRing(progress: weekProgress, lineWidth: 9)
-                VStack(spacing: 0) {
-                    Text("\(snapshot?.sessionsThisWeek ?? 0)/\(snapshot?.plannedThisWeek ?? 0)")
-                        .font(.caption.weight(.medium).monospacedDigit())
-                    Text("this week")
-                        .font(.system(size: 9))
-                        .foregroundStyle(WidgetInk.muted)
-                }
-            }
-            .frame(width: 92, height: 92)
         }
+    }
+
+    @ViewBuilder
+    private func mark(_ kind: String) -> some View {
+        switch kind {
+        case "done": Circle().fill(WidgetInk.ink).frame(width: 9, height: 9)
+        case "planned": Circle().stroke(WidgetInk.ink, lineWidth: 1.2).frame(width: 9, height: 9)
+        case "game": Circle().stroke(WidgetInk.game, lineWidth: 1.6).frame(width: 9, height: 9)
+        default: Circle().fill(Color.secondary.opacity(0.25)).frame(width: 4, height: 4).frame(width: 9, height: 9)
+        }
+    }
+
+    /// First letter of Monday … Sunday in the athlete's language.
+    private static func initial(_ index: Int) -> String {
+        let calendar = AppLanguage.calendar
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
+        // Calendar symbols start on Sunday: Monday = 1 … Sunday = 0.
+        return symbols[(index + 1) % 7]
     }
 }
 
@@ -273,7 +248,7 @@ struct TodayWidget: Widget {
                 .containerBackground(for: .widget) { WidgetMist() }
         }
         .configurationDisplayName("Today")
-        .description("Today's readiness and training, and your next game.")
+        .description("What's on today, and why.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -349,29 +324,12 @@ struct MorningCard: Equatable {
     var because: String?
     var link: URL
 
-    static let open = MorningCard(headline: "Open ATHLE to plan today", because: nil, link: URL(string: "athle://today")!)
+    static let open = MorningCard(headline: "Open ATHLE", because: "Your training for today is one tap away.", link: URL(string: "athle://today")!)
 
+    /// F277: built from the one `DayCard`, so the Lock Screen card, the Home Screen widget, Siri and the Watch agree.
     static func make(_ snapshot: WidgetSnapshot?, at date: Date, calendar: Calendar = .current) -> MorningCard {
-        guard let snapshot else { return .open }
-        let event = snapshot.eventWord ?? "Game"
-        if calendar.isDate(snapshot.day, inSameDayAs: date) {
-            if snapshot.isGameDay {
-                return MorningCard(headline: tr("\(event) day"), because: "Warm up, then save everything for it", link: URL(string: "athle://today")!)
-            }
-            if snapshot.doneToday == true {
-                return MorningCard(headline: "Done for today", because: "Recovery is training too", link: URL(string: "athle://today")!)
-            }
-            let headline = snapshot.sessionMinutes.map { tr("\($0) min · \(snapshot.sessionTitle ?? "Training")") } ?? "Rest day"
-            // Before the check-in the card still shows the plan; the tap opens the check-in.
-            return MorningCard(headline: headline, because: snapshot.why,
-                               link: URL(string: snapshot.checkedIn ? "athle://workout" : "athle://checkin")!)
-        }
-        if let tomorrow = snapshot.tomorrowDay, calendar.isDate(tomorrow, inSameDayAs: date), let title = snapshot.tomorrowTitle {
-            let headline = snapshot.tomorrowMinutes.map { tr("\($0) min · \(title)") } ?? title
-            return MorningCard(headline: headline, because: snapshot.tomorrowWhy,
-                               link: URL(string: snapshot.tomorrowIsGame == true ? "athle://today" : "athle://checkin")!)
-        }
-        return .open
+        let card = DayCard.make(snapshot, at: date, calendar: calendar)
+        return MorningCard(headline: card.title, because: card.line, link: URL(string: card.link) ?? URL(string: DayCard.todayLink)!)
     }
 }
 
@@ -450,8 +408,8 @@ struct MorningCardWidget: Widget {
             MorningCardView(entry: entry)
                 .containerBackground(for: .widget) { WidgetMist() }
         }
-        .configurationDisplayName("Morning card")
-        .description("Today's training and why, already decided — on your Lock Screen.")
+        .configurationDisplayName("Today")
+        .description("What's on today, and why — on your Lock Screen.")
         .supportedFamilies([.accessoryRectangular, .accessoryInline, .systemSmall])
     }
 }

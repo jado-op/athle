@@ -3,70 +3,7 @@ import Foundation
 import WidgetKit
 #endif
 
-/// The small, read-only picture of "today" the widget and the Watch
-/// complication show (§16): written by the app into the shared App Group
-/// container, never the full relational store.
-public struct WidgetSnapshot: Codable, Sendable, Equatable {
-    public var day: Date
-    public var sportName: String
-    public var sessionTitle: String?
-    public var sessionMinutes: Int?
-    public var exerciseCount: Int
-    public var isGameDay: Bool
-    public var checkedIn: Bool
-    public var readiness: String?
-    public var nextGameDate: Date?
-    public var sessionsThisWeek: Int
-    public var plannedThisWeek: Int
-    /// The athlete's word for a competition ("Match", "Race"); nil in older snapshots.
-    public var eventWord: String?
-    /// Today's session is already done.
-    public var doneToday: Bool?
-    /// What shaped today, short: "Game in 2 days · legs tired" (the lock-screen card).
-    public var why: String?
-    /// Tomorrow, decided the evening before (owner, 2026-11-27: "decided before
-    /// you look"): after midnight the card shows it until the app writes a new day.
-    public var tomorrowDay: Date?
-    public var tomorrowTitle: String?
-    public var tomorrowMinutes: Int?
-    public var tomorrowWhy: String?
-    public var tomorrowIsGame: Bool?
-    /// Today's push-ups (the Watch complication; written by the Watch).
-    public var pushUpsToday: Int?
-    /// B177: the language picked in the app (nil = like the iPhone); widgets adopt it when they read the snapshot.
-    public var language: String?
-    /// F277 / B219: team practice today (the whole training on many in-season days) and its start; nil in older snapshots.
-    public var practiceTitle: String?
-    public var practiceStart: Date?
-    /// Today is a day off or can't train (sick, paused, away): the Lock Screen says only "Rest day".
-    public var todayIsOff: Bool?
-    /// Tomorrow's practice, for "Tomorrow: Practice" on a finished day.
-    public var tomorrowPracticeTitle: String?
-
-    public init(
-        day: Date, sportName: String, sessionTitle: String?, sessionMinutes: Int?, exerciseCount: Int,
-        isGameDay: Bool, checkedIn: Bool, readiness: String?, nextGameDate: Date?,
-        sessionsThisWeek: Int, plannedThisWeek: Int
-    ) {
-        self.day = day
-        self.sportName = sportName
-        self.sessionTitle = sessionTitle
-        self.sessionMinutes = sessionMinutes
-        self.exerciseCount = exerciseCount
-        self.isGameDay = isGameDay
-        self.checkedIn = checkedIn
-        self.readiness = readiness
-        self.nextGameDate = nextGameDate
-        self.sessionsThisWeek = sessionsThisWeek
-        self.plannedThisWeek = plannedThisWeek
-    }
-
-    public static let placeholder = WidgetSnapshot(
-        day: .now, sportName: "Soccer", sessionTitle: "Speed session", sessionMinutes: 42, exerciseCount: 4,
-        isGameDay: false, checkedIn: false, readiness: nil, nextGameDate: Calendar.current.date(byAdding: .day, value: 3, to: .now),
-        sessionsThisWeek: 1, plannedThisWeek: 3
-    )
-
+extension WidgetSnapshot {
     static var fileURL: URL? {
         AppIdentifiers.sharedContainer?.appending(path: "widget-snapshot.json")
     }
@@ -82,8 +19,6 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
         return snapshot
     }
 
-    /// Whether this snapshot still describes today.
-    public var isCurrent: Bool { Calendar.current.isDateInToday(day) }
 }
 
 @MainActor
@@ -94,10 +29,17 @@ enum WidgetSnapshotWriter {
         let checkIn = AthleteStats.todaysCheckIn(athlete)
         let catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
         let adjusted = TodayEngine.todaysWorkout(athlete: athlete, week: week, catalogue: catalogue, calendar: calendar)
-        let weekInterval = calendar.dateInterval(of: .weekOfYear, for: today)
+        // F231: Monday-first like the app's "This week", whatever the region says.
+        let weekInterval = Calendar.mondayFirst.dateInterval(of: .weekOfYear, for: today)
         // Workouts against the week's planned gym days, as on Home: mobility
         // alone doesn't count, and the ring stops at the plan (never 5/3).
-        let planned = week?.sessions.count ?? 0
+        // A plan built for another week (a US Sunday builds Sunday to Saturday) is not this week's: count the plan of
+        // record's days in this Monday-first week instead.
+        let planned: Int = {
+            if let week, let weekInterval, weekInterval.contains(week.weekStart) { return week.sessions.count }
+            guard let weekInterval, let record = PlanStore.shared.record else { return week?.sessions.count ?? 0 }
+            return record.days.filter { weekInterval.contains($0.date) && $0.items.contains { $0.kind == .workout } }.count
+        }()
         let trained = athlete.sessions.filter {
             (weekInterval?.contains($0.startedAt) ?? false) && SessionKinds.kind(of: $0.clientId) != .mobility
         }.count
@@ -116,6 +58,27 @@ enum WidgetSnapshotWriter {
             sessionsThisWeek: sessionsThisWeek,
             plannedThisWeek: planned
         )
+        snapshot.language = AppLanguage.chosen
+        if let weekInterval {
+            let monday = Calendar.mondayFirst
+            snapshot.weekMarks = (0..<7).map { offset in
+                guard let day = monday.date(byAdding: .day, value: offset, to: weekInterval.start) else { return "" }
+                if athlete.sessions.contains(where: { calendar.isDate($0.startedAt, inSameDayAs: day) && SessionKinds.kind(of: $0.clientId) != .mobility }) { return "done" }
+                guard day >= calendar.startOfDay(for: today), let planned = PlanStore.shared.day(on: day, calendar: calendar) else { return "" }
+                if planned.items.contains(where: { $0.kind == .game }) { return "game" }
+                return planned.items.contains { $0.kind == .workout || $0.kind == .practice } ? "planned" : ""
+            }
+        }
+        // B219: practice is often the whole training; the widget, the Lock Screen, Siri and the Watch must say so.
+        if let day = PlanStore.shared.day(on: today, calendar: calendar) {
+            snapshot.todayIsOff = day.kind == .off && day.items.contains { $0.kind == .off && $0.state == .planned } ? true : nil
+            if let practice = day.items.first(where: { $0.kind == .practice && $0.state != .done }) {
+                snapshot.practiceTitle = practice.title
+                if let time = PracticeSchedule.time(on: today, calendar: calendar) {
+                    snapshot.practiceStart = calendar.date(bySettingHour: time.start / 60, minute: time.start % 60, second: 0, of: today)
+                }
+            }
+        }
         snapshot.eventWord = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"]
         // As on Home: a short mobility session alone isn't "done for today".
         snapshot.doneToday = TodayEngine.workoutDone(athlete, calendar: calendar)
@@ -135,6 +98,7 @@ enum WidgetSnapshotWriter {
             snapshot.tomorrowTitle = off ? "Rest day" : day.isGame ? tr("\(day.title) day") : day.title
             snapshot.tomorrowMinutes = day.minutes
             snapshot.tomorrowWhy = off && day.title != PlanRecord.cantTrain ? nil : day.publicBecause
+            snapshot.tomorrowPracticeTitle = day.items.first { $0.kind == .practice }?.title
         }
         guard let url = WidgetSnapshot.fileURL, let data = try? JSONEncoder().encode(snapshot) else { return }
         try? data.write(to: url, options: .atomic)
