@@ -52,7 +52,7 @@ enum LiveSupport {
         let today = calendar.startOfDay(for: now)
         for day in days.sorted(by: { $0.date < $1.date }) where calendar.startOfDay(for: day.date) > today {
             guard let item = day.items.first(where: { $0.kind == .workout && $0.state == .planned }) else { continue }
-            let weekday = day.date.formatted(Date.FormatStyle(locale: AppLanguage.locale).weekday(.wide))
+            let weekday = day.date.formatted(.dateTime.weekday(.wide).locale(AppLanguage.locale))
             return LiveEnd.next(day: weekday, title: item.title, minutes: day.minutes)
         }
         return nil

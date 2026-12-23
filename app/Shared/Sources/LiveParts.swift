@@ -48,7 +48,7 @@ struct LiveStepper: View {
                         .buttonStyle(.pressable)
                         .accessibilityLabel(label)
                         .accessibilityValue(value)
-                        .accessibilityHint("Type a number")
+                        .accessibilityHint(AppLanguage.t("Type a number"))
                 } else {
                     number
                         .accessibilityLabel(label)

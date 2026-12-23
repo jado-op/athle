@@ -175,21 +175,21 @@ public enum LiveWords {
         public var effort: String?
         /// `easingEffort`: an area easing back in after pain. Never makes room for another line.
         public var easing: String?
-        /// The reason above already names the area that eases back in.
-        public var reasonIsEasing = false
+        /// The reason above is about pain or an area easing back in: it stays, whatever else there is to say.
+        public var reasonIsPain = false
         /// Lighter sets before the first one, only with a weight that is known.
         public var lighterSets = 0
         public var next: String?
 
         public init(done: Int, sets: Int, doIt: String? = nil, reason: String? = nil, effort: String? = nil, easing: String? = nil,
-                    reasonIsEasing: Bool = false, lighterSets: Int = 0, next: String? = nil) {
+                    reasonIsPain: Bool = false, lighterSets: Int = 0, next: String? = nil) {
             self.done = done
             self.sets = sets
             self.doIt = doIt
             self.reason = reason
             self.effort = effort
             self.easing = easing
-            self.reasonIsEasing = reasonIsEasing
+            self.reasonIsPain = reasonIsPain
             self.lighterSets = lighterSets
             self.next = next
         }
@@ -198,9 +198,9 @@ public enum LiveWords {
     public static func lines(_ f: SetFacts) -> [String] {
         var out: [String] = []
         if f.done == 0 {
-            if let easing = f.easing { out.append(f.reasonIsEasing ? (f.reason ?? easing) : easing) }
+            if f.reasonIsPain, let reason = f.reason { out.append(reason) } else if let easing = f.easing { out.append(easing) }
             if let doIt = f.doIt { out.append(doIt) }
-            if f.easing == nil, f.doIt == nil, let reason = f.reason { out.append(reason) }
+            if out.isEmpty, let reason = f.reason { out.append(reason) }
             if f.lighterSets > 0 { out.append(lighterSets(f.lighterSets)) } else if out.isEmpty, let effort = f.effort { out.append(effort) }
         } else if let line = f.easing ?? f.effort {
             out.append(line)

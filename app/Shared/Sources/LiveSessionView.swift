@@ -28,7 +28,12 @@ public struct LiveSessionView: View {
     private enum Stage { case training, effort, result(LiveResult), stopped(LiveGuide) }
     private enum Picker: Identifiable {
         case add, swap(Int)
-        var id: Int { if case .swap(let id) = self { id } else { -1 } }
+        /// The entry a swap replaces, fixed when the list opens (B075, B076).
+        var swaps: Int? {
+            if case .swap(let id) = self { return id }
+            return nil
+        }
+        var id: Int { swaps ?? -1 }
     }
     /// What the number pad fills.
     private enum Typing { case reps, weight, savedSet }
@@ -163,7 +168,10 @@ public struct LiveSessionView: View {
     private var unit: WeightUnit { WeightUnit(rawValue: unitRaw) ?? .kg }
     private var entry: LiveQueue.Entry? { queue.current }
     private var currentItem: CatalogueItem? { entry.flatMap { catalogue.item($0.item.itemSlug) } }
-    private var isTraining: Bool { if case .training = stage { true } else { false } }
+    private var isTraining: Bool {
+        if case .training = stage { return true }
+        return false
+    }
     /// Every exercise is done, skipped or left out.
     private var allDone: Bool { queue.allClosed }
 
@@ -228,7 +236,7 @@ public struct LiveSessionView: View {
         #endif
         .overlay(alignment: .top) { noteBanner }
         .animation(.easeInOut(duration: 0.25), value: note)
-        .alert("Stop this exercise", isPresented: Binding(get: { painHeard != nil }, set: { if !$0 { painHeard = nil } }),
+        .alert(AppLanguage.t("Stop this exercise"), isPresented: Binding(get: { painHeard != nil }, set: { if !$0 { painHeard = nil } }),
                presenting: painHeard) { area in
             Button("Skip this exercise") { stopExercise(area) }
             Button("End the workout", role: .destructive) { endBecauseOfPain(area) }
@@ -265,7 +273,7 @@ public struct LiveSessionView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
-        .confirmationDialog(queue.totalLogged > 0 ? "Stop here?" : "Nothing done yet.", isPresented: $showingLeave, titleVisibility: .visible) {
+        .confirmationDialog(AppLanguage.t(queue.totalLogged > 0 ? "Stop here?" : "Nothing done yet."), isPresented: $showingLeave, titleVisibility: .visible) {
             if queue.totalLogged > 0 {
                 Button("Save what I did") { finishWorkout() }
                 Button("Something hurts") { openPain() }
@@ -277,7 +285,7 @@ public struct LiveSessionView: View {
         } message: {
             if queue.totalLogged > 0 { Text(verbatim: LiveEnd.soFar(queue.exercisesDone)) }
         }
-        .alert("Delete it?", isPresented: $askDelete) {
+        .alert(AppLanguage.t("Delete it?"), isPresented: $askDelete) {
             Button("Delete", role: .destructive) { discard() }
             Button("Keep it", role: .cancel) {}
         } message: {
@@ -286,9 +294,9 @@ public struct LiveSessionView: View {
         .alert(confirmTitle, isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }), presenting: confirm) { asked in
             confirmButtons(asked)
         }
-        .alert(typing == .reps ? "How many?" : "Weight", isPresented: Binding(get: { typing != nil }, set: { if !$0 { typing = nil } }),
+        .alert(AppLanguage.t(typing == .reps ? "How many?" : "Weight"), isPresented: Binding(get: { typing != nil }, set: { if !$0 { typing = nil } }),
                presenting: typing) { target in
-            TextField(target == .reps ? "Number" : unit.rawValue, text: $typed)
+            TextField(target == .reps ? AppLanguage.t("Number") : unit.rawValue, text: $typed)
                 #if os(iOS)
                 .keyboardType(target == .reps ? .numberPad : .decimalPad)
                 #endif
@@ -522,7 +530,7 @@ public struct LiveSessionView: View {
         } else if hold != nil {
             Button("Done") { tapped { finishHold(at: .now) } }
                 .buttonStyle(.primary)
-                .accessibilityHint("Saves the time so far")
+                .accessibilityHint(AppLanguage.t("Saves the time so far"))
         } else if findsWeight(entry) {
             Button("Start") { tapped { foundWeight.insert(entry.id); editingDose = true } }
                 .buttonStyle(.primary)
@@ -745,7 +753,7 @@ public struct LiveSessionView: View {
             reason: reason,
             effort: LiveWords.effort(item.effort, limit: TrainingExperience.current == .beginner && item.dose.kind == "reps" ? reps : nil),
             easing: pain.easing.flatMap { area in pain.stage.map { LiveWords.easingEffort(area, $0) } },
-            reasonIsEasing: pain.easing != nil && !pain.open && lastKg != nil,
+            reasonIsPain: reason != nil && (pain.open || (pain.easing != nil && lastKg != nil)),
             lighterSets: weightKg > 0 ? item.rampSets ?? 0 : 0,
             next: next.map { name($0.item.itemSlug) }))
     }
@@ -790,7 +798,7 @@ public struct LiveSessionView: View {
         .buttonStyle(.pressable)
         .animation(.smooth(duration: 0.2), value: text)
         .accessibilityLabel(text)
-        .accessibilityHint(editingDose ? "Hides the controls" : "Change it")
+        .accessibilityHint(AppLanguage.t(editingDose ? "Hides the controls" : "Change it"))
     }
 
     /// First moment of a new exercise with weight: get it. Only with the coach's OK (`WeightHelp.isApprovedByCoach`).
@@ -1003,7 +1011,9 @@ public struct LiveSessionView: View {
         guard let value = SessionEditSheet.number(typed), value > 0 else { return }
         switch target {
         case .reps: reps = min(100, max(1, Int(min(value, 100))))
-        case .weight: setWeight(unit.kg(from: value))
+        case .weight:
+            // After the number pad has gone: it may ask once more.
+            soon { setWeight(unit.kg(from: value)) }
         case .savedSet:
             guard let set = unweighed, let session else { return }
             let kg = min(400, unit.kg(from: value))
@@ -1028,10 +1038,18 @@ public struct LiveSessionView: View {
     private func confirmButtons(_ asked: Confirm) -> some View {
         switch asked {
         case .reps:
-            Button("Yes") { confirmed.insert(key("reps")); if let entry { doneTapped(entry) } }
+            Button("Yes") {
+                confirmed.insert(key("reps"))
+                // After the alert has gone: the next question may follow.
+                soon { if let entry { doneTapped(entry) } }
+            }
             Button("Change", role: .cancel) { editingDose = true }
         case .weight:
-            Button("Yes") { confirmed.insert(key("weight")); if let entry { doneTapped(entry) } }
+            Button("Yes") {
+                confirmed.insert(key("weight"))
+                // After the alert has gone: the next question may follow.
+                soon { if let entry { doneTapped(entry) } }
+            }
             Button("Change", role: .cancel) { editingDose = true }
         case .easing(let kg, let last, _):
             Button(tr("Stay at \(unit.format(kg: last))"), role: .cancel) { weightKg = last }
@@ -1069,8 +1087,7 @@ public struct LiveSessionView: View {
         // out what today's safety rules keep out. Both are checked again on the tap.
         let check = TodayEngine.substitutionCheck(athlete: athlete, catalogue: catalogue, requested: planned?.decision?.sessionType)
         let slugs = Set(queue.items.map(\.itemSlug))
-        var old: String?
-        if case .swap(let id) = purpose { old = queue.entry(id)?.item.itemSlug }
+        let old = purpose.swaps.flatMap { queue.entry($0) }?.item.itemSlug
         return ExercisePickerSheet(catalogue: catalogue, sports: SportVisibility.sports(for: athlete),
                                    swapOptions: old.flatMap { check?.options(for: $0, in: slugs) },
                                    isBlocked: { check?.additionBlocked($0) != nil },
@@ -2042,8 +2059,9 @@ public struct LiveSessionView: View {
             // Pain first, and then no praise, no legs line and no next date: the plan is being built again.
             return [tr("\(hurting.map { AppLanguage.t($0.title) }.joined(separator: ", ")): stays out until you say it's gone.")]
         }
+        let easingDays: Int = PainReturn.days
         var lines = PainFollowUp.returning().sorted { $0.key.rawValue < $1.key.rawValue }.map { area, day in
-            tr("\(AppLanguage.t(area.title)): day \(day) of \(PainReturn.days). No more weight on it yet.")
+            tr("\(AppLanguage.t(area.title)): day \(day) of \(easingDays). No more weight on it yet.")
         }
         if let legs = TwinPulse.shared.current(for: [.workout])?.text { lines.append(AppLanguage.t(legs)) }
         let strength = TodayEngine.strengthDays(athlete.sessions, catalogue: catalogue)
@@ -2236,7 +2254,7 @@ struct ExercisePickerSheet: View {
             }
             .appScreen()
             .sheetBar(onClose: { dismiss() })
-            .alert("Not today", isPresented: Binding(get: { refused != nil }, set: { if !$0 { refused = nil } })) {
+            .alert(AppLanguage.t("Not today"), isPresented: Binding(get: { refused != nil }, set: { if !$0 { refused = nil } })) {
                 Button("OK", role: .cancel) { refused = nil }
             } message: {
                 Text(refused ?? "")

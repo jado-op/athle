@@ -125,10 +125,20 @@ struct LiveResultPage: View {
     @State private var goals: [Struggle] = []
     @State private var answered: String?
 
-    private static let goalChoices: [(title: String, goal: Struggle)] = [
-        ("Faster", .acceleration), ("Stronger", .strength), ("Jump higher", .verticalJump),
-        ("Last longer", .conditioning), ("Move better", .movementQuality), ("Sport skills", .sportSkill),
-    ]
+    private static let goalChoices: [Struggle] = [.acceleration, .strength, .verticalJump, .conditioning, .movementQuality, .sportSkill]
+
+    /// The goal in the words somebody new uses; Me > Goals keeps the exact ones.
+    private func plain(_ goal: Struggle) -> String {
+        switch goal {
+        case .acceleration: "Faster"
+        case .strength: "Stronger"
+        case .verticalJump: "Jump higher"
+        case .conditioning: "Last longer"
+        case .movementQuality: "Move better"
+        case .sportSkill: "Sport skills"
+        default: goal.title
+        }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -200,7 +210,7 @@ struct LiveResultPage: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.pressable)
-            .accessibilityValue(showsAll ? "Open" : "Closed")
+            .accessibilityValue(AppLanguage.t(showsAll ? "Open" : "Closed"))
             if showsAll {
                 ForEach(result.all) { exercise in
                     VStack(alignment: .leading, spacing: Space.xxs) {
@@ -225,11 +235,11 @@ struct LiveResultPage: View {
             VStack(alignment: .leading, spacing: Space.s) {
                 QuestionLabel("What do you want to get better at?", detail: "Pick up to 3.")
                 WrapLayout(spacing: Space.xs) {
-                    ForEach(Self.goalChoices, id: \.title) { choice in
-                        let picked = goals.contains(choice.goal)
+                    ForEach(Self.goalChoices) { goal in
+                        let picked = goals.contains(goal)
                         Button {
-                            if picked { goals.removeAll { $0 == choice.goal } } else if goals.count < Struggles.maximum { goals.append(choice.goal) }
-                        } label: { Chip(choice.title, isSelected: picked) }
+                            if picked { goals.removeAll { $0 == goal } } else if goals.count < Struggles.maximum { goals.append(goal) }
+                        } label: { Chip(plain(goal), isSelected: picked) }
                             .buttonStyle(.pressable)
                             .accessibilityAddTraits(picked ? .isSelected : [])
                     }
