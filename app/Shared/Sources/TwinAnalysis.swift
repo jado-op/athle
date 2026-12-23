@@ -43,14 +43,20 @@ public struct TwinInput: Sendable {
         public var minutes: Int?
         /// Session effort 0–10 when the athlete rated it (else `hard` × 2).
         public var rpe: Int?
+        /// `hard` as the athlete's own answer (1–5); nil when the form's middle or a watch filled it in.
+        public var saidHard: Int?
 
-        public init(date: Date, went: Int, hard: Int, minutes: Int?, rpe: Int? = nil) {
+        public init(date: Date, went: Int, hard: Int, minutes: Int?, rpe: Int? = nil, saidHard: Int? = nil) {
+            self.saidHard = saidHard
             self.date = date
             self.went = went
             self.hard = hard
             self.minutes = minutes
             self.rpe = rpe
         }
+
+        /// What the athlete said about how hard it was, on one scale: the evening's 0–10, else the log's 1–5 doubled (N077).
+        public var ratedEffort: Int? { rpe ?? saidHard.map { $0 * 2 } }
 
         /// Minutes × effort, the same session load a workout has (Foster).
         public var load: Double { Double(minutes ?? 90) * Double(rpe ?? hard * 2) }
