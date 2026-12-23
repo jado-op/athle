@@ -18,6 +18,8 @@ final class WorkoutVoiceListener: ObservableObject {
 
     @Published private(set) var status: Status = .off
     var onCommand: ((WorkoutVoiceCommand) -> Void)?
+    /// B087: called on every failed start (the status alone can't repeat the same message).
+    var onUnavailable: ((String) -> Void)?
 
     private let engine = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
@@ -33,6 +35,11 @@ final class WorkoutVoiceListener: ObservableObject {
 
     var isListening: Bool { status == .listening }
 
+    private func fail(_ message: String) {
+        status = .unavailable(message)
+        onUnavailable?(message)
+    }
+
     func toggle() {
         if isListening { stop() } else { Task { await start() } }
     }
@@ -43,12 +50,12 @@ final class WorkoutVoiceListener: ObservableObject {
         }
         let micAllowed = await AVAudioApplication.requestRecordPermission()
         guard speechAllowed, micAllowed else {
-            status = .unavailable("Allow the microphone and speech recognition for ATHLE in Settings to talk to it.")
+            fail("Allow the microphone and speech recognition for ATHLE in Settings to talk to it.")
             return
         }
         guard let recognizer = SFSpeechRecognizer(locale: Locale.current) ?? SFSpeechRecognizer(locale: Locale(identifier: "en-US")),
               recognizer.supportsOnDeviceRecognition else {
-            status = .unavailable("Talking needs speech recognition that works on your phone, without the internet. Your language isn't there yet.")
+            fail("Talking needs speech recognition that works on your phone, without the internet. Your language isn't there yet.")
             return
         }
         self.recognizer = recognizer
@@ -60,7 +67,7 @@ final class WorkoutVoiceListener: ObservableObject {
             try begin()
             status = .listening
         } catch {
-            status = .unavailable("The microphone couldn't start.")
+            fail("The microphone couldn't start.")
             end()
         }
     }
@@ -124,7 +131,7 @@ final class WorkoutVoiceListener: ObservableObject {
             restarts += 1
             guard restarts < 60 else { stop(); return }
             end()
-            do { try begin() } catch { status = .unavailable("The microphone stopped."); end() }
+            do { try begin() } catch { fail("The microphone stopped."); end() }
             return
         }
         // A short pause after the last word: then read what's new.
