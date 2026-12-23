@@ -137,7 +137,7 @@ private let allTopicsStore = PerLanguage { withPackLessons([
     CampusTopic(id: "training-science", title: "Training science",
                 subtitle: "Strength, power, speed, conditioning — and how your body adapts.", systemImage: "bolt.heart.fill",
                 lessons: ordered(["adaptation", "qualities", "warm-up"], extra: trainingScienceLessons + trainingResearchLessons)),
-    CampusTopic(id: "injury-anatomy", title: "Anatomy & movement",
+    CampusTopic(id: "injury-anatomy", title: "How your body moves",
                 subtitle: "Muscles, joints, the movement patterns, and moving well.", systemImage: "figure.walk.motion",
                 lessons: ordered(["body-basics", "technique-load", "force", "landing", "pain"], extra: anatomyLessons + anatomyResearchLessons)),
     CampusTopic(id: "nutrition", title: "Nutrition & hydration",
@@ -146,10 +146,10 @@ private let allTopicsStore = PerLanguage { withPackLessons([
     CampusTopic(id: "sleep", title: "Sleep & recovery",
                 subtitle: "Sleep, rest days, stress and switching off.", systemImage: "moon.zzz.fill",
                 lessons: ordered(["sleep-power", "rest-days", "overtraining"], extra: sleepLessons + recoveryResearchLessons)),
-    CampusTopic(id: "body-signals", title: "Your body's signals",
-                subtitle: "HRV, resting heart, Recovery and Strain — what they mean for you.", systemImage: "waveform.path.ecg",
+    CampusTopic(id: "body-signals", title: "What your watch tells you",
+                subtitle: "HRV, resting heart rate, Recovery and Strain: what they mean for you.", systemImage: "waveform.path.ecg",
                 lessons: ordered([], extra: bodySignalLessons)),
-    CampusTopic(id: "psychology", title: "Sports psychology",
+    CampusTopic(id: "psychology", title: "Head",
                 subtitle: "Confidence, focus, pressure, mistakes — skills you can train.", systemImage: "brain.head.profile",
                 lessons: ordered(["confidence", "pressure", "mistakes", "feedback", "coach", "teammates", "leadership"], extra: psychologyLessons + mentalResearchLessons)),
     CampusTopic(id: "supplements", title: "Supplements & performance",
@@ -158,23 +158,32 @@ private let allTopicsStore = PerLanguage { withPackLessons([
     CampusTopic(id: "substances", title: "Alcohol, nicotine & co.",
                 subtitle: "What they do to a growing athlete — the facts, and how to say no.", systemImage: "nosign",
                 lessons: ordered([], extra: substanceLessons)),
-    CampusTopic(id: "digital", title: "Digital performance",
+    CampusTopic(id: "digital", title: "Phone & focus",
                 subtitle: "Phones, attention, sleep and recovery time — used on purpose.", systemImage: "iphone",
                 lessons: ordered([], extra: digitalLessons)),
-    CampusTopic(id: "tactics", title: "Sport IQ",
+    CampusTopic(id: "tactics", title: "Reading the game",
                 subtitle: "Reading the game, positioning and decisions.", systemImage: "sportscourt.fill",
                 lessons: ordered(["reading", "positioning", "game-plan"], extra: [])),
-    CampusTopic(id: "long-term", title: "Self-coaching",
+    CampusTopic(id: "long-term", title: "Being your own coach",
                 subtitle: "Reading your body, adjusting your plan, thinking long-term.", systemImage: "compass.drawing",
                 lessons: ordered(["what-matters", "check-ins", "healthy-data", "years", "specialise", "balance"], extra: selfCoachingLessons)),
 ]) }
+
+extension CampusLesson {
+    /// An older card lesson with the time its cards really take (F205), not a typed number.
+    var timed: CampusLesson {
+        let questions = min(3, (campusQuestions[id] ?? campusQuestionsV6[id] ?? []).count)
+        return CampusLesson(id: id, title: title, minutes: CampusShort.minutes(sections.map { "\($0.heading) \($0.body)" } + takeaways, questions: questions),
+                            sections: sections, takeaways: takeaways)
+    }
+}
 
 private func withPackLessons(_ topics: [CampusTopic]) -> [CampusTopic] {
     let existing = Set(topics.flatMap(\.lessons).map(\.id))
     return topics.map { topic in
         let extra = CampusPackStore.newLessons(inTopic: topic.id, existing: existing)
         // A lesson the pack has rebuilt is listed as the one that opens: same id, its new title and length.
-        let current = topic.lessons.map { CampusPackStore.lesson($0.id)?.summary ?? $0 }
+        let current = topic.lessons.map { CampusPackStore.lesson($0.id)?.summary ?? $0.timed }
         // Kept in level order (a new lesson is Foundations unless the library says otherwise); stable within a level.
         let lessons = (current + extra).enumerated().sorted { lhs, rhs in
             let l = CampusLibrary.level(of: lhs.element.id), r = CampusLibrary.level(of: rhs.element.id)

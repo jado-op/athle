@@ -77,11 +77,11 @@ let bodySignalLessons: [CampusLesson] = [
 
     campusLesson("bs-recovery-strain", "Recovery and Strain, explained", 4,
                  hook: ("Two numbers, no secrets", "Recovery says how ready your body looks this morning. Strain says how much today asked of it. Here's exactly how ATHLE works them out."), [
-        ("Recovery %", "Recovery compares this morning with your own usual of the last four weeks: HRV counts most (35 %), then your check-in (25 %), resting heart (20 %) and last night's sleep (20 %). 67 % and up reads Recovered, 34–66 % Moderate, 33 % and under Low. Sleep alone isn't enough for a score."),
+        ("Recovery %", "Recovery compares this morning with your own usual of the last four weeks: HRV counts most (35 %), then your check-in (25 %), resting heart (20 %) and last night's sleep (20 %). 67 % and up reads Good, 34–66 % OK, 33 % and under Low. Sleep alone isn't enough for a score."),
         ("Strain 0–10", "Strain adds up minutes × how hard each session felt (0–10) for the day — gym, practice and games. The scale bends: going from 8 to 9 takes about six times the work of going from 1 to 2, because a very hard day is very hard to add to."),
         ("Muscle readiness 1–4", "Each body part gets 1 (ready) to 4 (most tired), from how much of its rest has passed since you trained it hard. Runs and rides count for the legs. If you tell ATHLE your legs are dead, they're at least a 3."),
     ], example: "Tom, 17, had 41 % Recovery after a game and a short night. ATHLE kept his gym session short with no heavy legs. Two days later, back at 78 %, the full session came back.",
-                 ["Recovery reads you against your own usual.", "Strain is minutes × effort on a bending scale.", "Muscle readiness: 1 is ready, 4 is most tired."]),
+                 ["Recovery reads you against your own usual.", "Strain is minutes × effort on a bending scale.", "Muscles: 1 is ready, 4 is very tired."]),
 
     campusLesson("bs-trends", "Trends beat single days", 4,
                  hook: ("One morning is weather, a week is climate", "Every body signal jumps around from day to day. The skill is reading the trend."), [
@@ -138,7 +138,7 @@ let bodyAndSubstanceQuestions: [String: [CampusQuestion]] = [
                 explain: "The number starts the question; how you feel answers it."),
     ],
     "bs-recovery-strain": [
-        .match(prompt: "Match the score to what it says", pairs: [["Recovery", "How ready you look this morning"], ["Strain", "How much today asked"], ["Muscle readiness 4", "Most tired"]]),
+        .match(prompt: "Match the score to what it says", pairs: [["Recovery", "How ready you look this morning"], ["Strain", "How much today asked"], ["Muscles 4", "Very tired"]]),
         .trueFalse(statement: "Going from Strain 8 to 9 takes the same work as from 1 to 2.", answer: false,
                    explain: "About six times as much — the scale bends."),
     ],
