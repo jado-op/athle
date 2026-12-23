@@ -88,10 +88,10 @@ public enum WorkoutMode: String, Sendable {
 
     public var title: String {
         switch self {
-        case .afterPractice: "After-practice workout"
+        case .afterPractice: "After practice"
         case .gymDay: "Gym day"
-        case .mobility: "Mobility & movement prep"
-        case .travel: "Travel workout"
+        case .mobility: "Stretching"
+        case .travel: "No equipment"
         }
     }
 
@@ -116,9 +116,9 @@ public enum PrepMoment: String, Sendable {
 
     public var title: String {
         switch self {
-        case .beforePractice: "Movement prep"
-        case .evening: "Evening mobility"
-        case .anytime: "Mobility"
+        case .beforePractice: "Warm-up"
+        case .evening: "Evening stretching"
+        case .anytime: "Stretching"
         }
     }
 

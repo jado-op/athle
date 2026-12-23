@@ -194,8 +194,8 @@ struct GymSetupView: View {
     private func leave(_ next: ((GeneratedSession) -> Void)?) {
         guard let session else { return }
         GymChoiceStore.save(.init(focus: focus, length: length), lengthTapped: lengthTapped)
-        dismiss()
         next?(session)
+        dismiss()
     }
 
     // MARK: Building
