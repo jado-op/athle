@@ -200,7 +200,8 @@ public enum CloudSync {
         let defaults = UserDefaults.standard
         let last = defaults.object(forKey: lastRowPullKey) as? Date
         if !full, let last, now.timeIntervalSince(last) < 4 * 3600 { return }
-        let since = full ? nil : Calendar.current.date(byAdding: .day, value: -14, to: now)
+        // Never pulled on this phone (the restore's own pull was cut off): everything, not only two weeks.
+        let since = full || last == nil ? nil : Calendar.current.date(byAdding: .day, value: -14, to: now)
 
         guard let checkIns = try? await apiClient.fetchCheckIns(since: since, sessionToken: token),
               let sessions = try? await apiClient.fetchSessions(since: since, sessionToken: token),

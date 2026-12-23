@@ -114,6 +114,47 @@ final class AccountAndBackupTests: XCTestCase {
         XCTAssertTrue(log.keys.last?.contains("sports") ?? false, "the local edit is pushed")
     }
 
+    // MARK: - AccountRestore (B043)
+
+    func testOnlyAnAccountOlderThanThisSignInHasSomethingToBringBack() {
+        let now = Date(timeIntervalSince1970: 1_798_000_000)
+        XCTAssertFalse(AccountRestore.isReturning(saidSo: false, accountCreatedAt: now.addingTimeInterval(-5), now: now))
+        XCTAssertFalse(AccountRestore.isReturning(saidSo: false, accountCreatedAt: now.addingTimeInterval(60), now: now), "the server's clock is ahead")
+        XCTAssertTrue(AccountRestore.isReturning(saidSo: false, accountCreatedAt: now.addingTimeInterval(-86_400), now: now))
+        XCTAssertTrue(AccountRestore.isReturning(saidSo: true, accountCreatedAt: now, now: now))
+    }
+
+    func testARestoreWithoutAConnectionSaysSoAndTryingAgainBringsItBack() async throws {
+        UserDefaults.standard.removeObject(forKey: "cloud.meta")
+        let context = try makeContext()
+        let athlete = Athlete(appleUserId: "sub-restore", birthDate: Date(timeIntervalSince1970: 1_262_304_000))
+        context.insert(athlete)
+        let tokens = InMemoryTokenStore(token: "tok")
+        StubURLProtocol.handler = { _ in throw URLError(.notConnectedToInternet) }
+        let offline = await AccountRestore.run(athlete: athlete, context: context, apiClient: makeClient(), tokenStore: tokens)
+        XCTAssertEqual(offline, .unreachable)
+
+        stubServer(sportsUpdatedAt: "2026-09-20T10:00:00.000Z", log: PushLog())
+        let online = await AccountRestore.run(athlete: athlete, context: context, apiClient: makeClient(), tokenStore: tokens)
+        XCTAssertEqual(online, .restored)
+        XCTAssertEqual(athlete.sports.map(\.sportSlug), ["soccer"])
+    }
+
+    func testARestoreCountsWhenOnlyTheUploadFailed() async throws {
+        UserDefaults.standard.removeObject(forKey: "cloud.meta")
+        let context = try makeContext()
+        let athlete = Athlete(appleUserId: "sub-upload", birthDate: Date(timeIntervalSince1970: 1_262_304_000))
+        context.insert(athlete)
+        StubURLProtocol.handler = { request in
+            if request.httpMethod == "PUT" {
+                return (HTTPURLResponse(url: request.url!, statusCode: 500, httpVersion: nil, headerFields: nil)!, Data("{}".utf8))
+            }
+            return Self.ok(request, #"{"states": {}}"#)
+        }
+        let outcome = await AccountRestore.run(athlete: athlete, context: context, apiClient: makeClient(), tokenStore: InMemoryTokenStore(token: "tok"))
+        XCTAssertEqual(outcome, .restored, "the account is empty: the setup may open")
+    }
+
     func testWithoutASignInNothingIsSent() async throws {
         let context = try makeContext()
         let athlete = Athlete(appleUserId: "sub-offline", birthDate: .now)
