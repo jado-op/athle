@@ -38,6 +38,9 @@ public enum LiveWords {
         "Easier today: stop each set with 3–4 reps left.": threeOrFour,
         "First sessions back: stop each set with 3–4 reps left.": threeOrFour,
         "Light enough for perfect form — stop with 3–4 reps left.": threeOrFour,
+        // The engine's later wording (`StrengthEffort`): already plain, but the same case, so the number stays a limit.
+        "Go light and move well. Stop when you could still do 3 or 4 more.": threeOrFour,
+        "Move well. Stop when you could still do 3 or 4 more.": threeOrFour,
         "Stop each set with 2–3 good reps left.": twoOrThree,
         "Stop each set with 2 good reps left.": two,
         "Hard: stop with 1–2 reps left.": oneOrTwo,

@@ -3,14 +3,14 @@ import Foundation
 /// The running workout as a list (#40, CH18): every exercise in it has its own identity, so a swap, "do it later", an
 /// addition or an Undo never moves a saved set to another exercise. Foundation only (harness: `LiveQueueTests`).
 public struct LiveQueue: Equatable, Sendable {
-    /// The three parts an athlete sees; the engine's blocks stay finer.
+    /// The three parts an athlete sees, cut like the preview's (`SessionPart`); the engine's blocks stay finer.
     public enum Part: String, Sendable, CaseIterable {
         case warmUp, workout, coolDown
 
         public init(_ block: SessionBlock?) {
             switch block {
             case .prep: self = .warmUp
-            case .mobility, .cooldown: self = .coolDown
+            case .cooldown: self = .coolDown
             default: self = .workout
             }
         }

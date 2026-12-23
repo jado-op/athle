@@ -41,6 +41,7 @@ public enum ExerciseSteps {
         "clamshell": ["Lie on your side, band above your knees.", "Feet together. Open the top knee.", "Close it slowly. Then the other side."],
         "bird-dog": ["Start on your hands and knees.", "Reach one arm and the other leg out.", "Hold 2 seconds. Then switch."],
 
+        "cat-camel": ["Start on your hands and knees.", "Round your back up slowly.", "Then let it sink down. Keep breathing."],
         // Core
         "plank-shoulder-tap": ["Start at the top of a push-up.", "Touch one shoulder with the other hand.", "Switch hands. Keep your hips still."],
         "superman-hold": ["Lie face down with your arms overhead.", "Lift arms, chest and legs a little.", "Stay there and keep breathing."],
@@ -95,6 +96,8 @@ public enum ExerciseSteps {
         "single-leg-balance-eyes-closed": ["Stand on one leg next to a wall.", "Close your eyes and stay still.", "Then the other leg."],
         "hip-airplane": ["Stand on one leg and lean forward.", "Turn your hips open, then closed.", "Go slowly. Then the other leg."],
 
+        "bodyweight-squat": ["Feet shoulder-width apart.", "Squat down. Heels stay on the floor.", "Stand back up."],
+        "hip-thrust-bodyweight": ["Upper back on a bench or sofa.", "Push your hips up. Hold one second.", "Lower slowly."],
         // Landing, jumping, running, throwing
         "drop-landing-stick": ["Stand on a low step.", "Step off. Land on both feet.", "Bend your knees and stand still 2 seconds."],
         "deceleration-drop-stick": ["Run three fast steps.", "Stop within two steps.", "Stand still for 2 seconds."],
