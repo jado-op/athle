@@ -36,7 +36,7 @@ final class DistanceUnitsTests: XCTestCase {
             input.cardio.append(.init(date: c.date(byAdding: .day, value: -back, to: now)!, activity: "Run", minutes: 36, km: 6))
         }
         let line = TwinKnowledgeEngine.build(input, calendar: c).lines.first { $0.id == "training.distance" }
-        XCTAssertEqual(line?.text, "In the last four weeks: 15 mi running in 4 runs.")
+        XCTAssertEqual(line?.text, "You ran 15 mi in the last four weeks.")
         XCTAssertEqual(line?.evidence?.unit, "mi")
     }
 }

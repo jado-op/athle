@@ -16,15 +16,38 @@ public struct ConditioningPrescription: Sendable, Equatable {
     public var intensity: String
     public var minutes: Int
 
-    /// "2 × 6 × 6 s fast, 20 s easy between, 3 min between sets"
+    /// The block in whole sentences, said the way the athlete does it: "10 times: 1 minute hard, 1 minute easy. Hard is
+    /// about 8 of 10." One sentence for each kind, never pieces glued together (report text 6).
     public var summary: String {
-        if reps == 1 { return tr("\(workSeconds / 60) min continuous — \(intensity)") }
-        let work = workSeconds >= 60 ? tr("\(workSeconds / 60) min") : "\(workSeconds) s"
-        let rest = restSeconds >= 60 ? tr("\(restSeconds / 60) min") : "\(restSeconds) s"
-        let perBlock = reps / max(blocks, 1)
-        let structure = blocks > 1 ? tr("\(blocks) sets × \(perBlock) × \(work)") : "\(reps) × \(work)"
-        let between = blocks > 1 ? tr(", \(blockRestSeconds / 60) min between sets") : ""
-        return tr("\(structure), \(rest) easy between\(between) — \(intensity)")
+        switch type {
+        case .aerobicBase: return tr("\(minutes) minutes easy. You can talk the whole time.")
+        case .recovery: return tr("\(minutes) minutes very easy. You should feel better after.")
+        case .aerobicPower where workSeconds >= 60: return tr("\(reps) times: 1 minute hard, 1 minute easy. Hard is about 8 of 10.")
+        case .aerobicPower:
+            return blocks > 1
+                ? tr("\(blocks) rounds, \(blockRestSeconds / 60) minutes rest between. Each round \(reps / max(blocks, 1)) times: \(workSeconds) seconds hard, \(restSeconds) seconds easy.")
+                : tr("\(reps) times: \(workSeconds) seconds hard, \(restSeconds) seconds easy. The last one as fast as the first.")
+        case .tempo:
+            return blocks > 1
+                ? tr("\(blocks) rounds, \(blockRestSeconds / 60) minutes rest between. Each round \(reps / max(blocks, 1)) times: \(workSeconds) seconds smooth, \(restSeconds) seconds easy.")
+                : tr("\(reps) times: \(workSeconds) seconds smooth, \(restSeconds) seconds easy.")
+        case .repeatedSprint:
+            return tr("\(blocks) rounds, \(blockRestSeconds / 60) minutes rest between. Each round \(reps / max(blocks, 1)) times: \(workSeconds) seconds fast, \(restSeconds) seconds easy.")
+        case .anaerobic: return tr("\(reps) times: \(workSeconds) seconds very hard, then go easy until your breathing is calm.")
+        }
+    }
+
+    /// How hard, for the live workout: one whole sentence per kind.
+    public var effort: String {
+        switch type {
+        case .aerobicBase: "Easy. You can talk in full sentences."
+        case .recovery: "Very easy. You should feel better after."
+        case .aerobicPower where workSeconds < 60: "Hard but steady. The last one as fast as the first."
+        case .aerobicPower: "About 8 out of 10. Breathe hard, but stay in control."
+        case .tempo: "Smooth, about 70% of your top speed."
+        case .repeatedSprint: "Fast. Stop the round if you get a lot slower."
+        case .anaerobic: "Very hard for 15 seconds, then easy until your breathing is calm."
+        }
     }
 }
 
@@ -48,8 +71,10 @@ public enum ConditioningEngine {
 
         switch type {
         case .aerobicBase:
-            // Long and easy: you can talk in full sentences.
-            guard let slug = first(lowImpact ? ["easy-bike-ride", "rowing-machine-intervals", "continuous-easy-run"]
+            // Long and easy: you can talk in full sentences. With low impact asked for (sore legs, a hard run yesterday, few
+            // leg sets left) never a run, however easy: without a bike the day becomes easy movement. Not the rowing
+            // intervals either: their own instructions say "row hard" (review of 782b74c).
+            guard let slug = first(lowImpact ? ["easy-bike-ride"]
                                              : ["continuous-easy-run", "easy-bike-ride", "fartlek-run", "long-easy-run"]) else { return nil }
             let total = min(minutes, youngOrNew ? 25 : 40)
             return ConditioningPrescription(type: type, itemSlug: slug, reps: 1, workSeconds: total * 60, restSeconds: 0, blocks: 1,
@@ -92,8 +117,9 @@ public enum ConditioningEngine {
             return ConditioningPrescription(type: type, itemSlug: slug, reps: reps, workSeconds: 15, restSeconds: 90, blocks: 1, blockRestSeconds: 0,
                                             intensity: "very hard for 15 seconds, then walk until your breathing settles", minutes: reps * 105 / 60 + 1)
         case .recovery:
-            // Never a run: landing on every step isn't recovery. Without a bike or a rower the day keeps its easy movement.
-            guard let slug = first(["easy-bike-ride", "rowing-machine-intervals"]) else { return nil }
+            // Never a run: landing on every step isn't recovery. Without a bike the day keeps its easy movement. The rower
+            // only exists as hard intervals ("row hard for each interval"), so it is no recovery either.
+            guard let slug = first(["easy-bike-ride"]) else { return nil }
             let total = min(minutes, 20)
             return ConditioningPrescription(type: type, itemSlug: slug, reps: 1, workSeconds: total * 60, restSeconds: 0, blocks: 1, blockRestSeconds: 0,
                                             intensity: "very easy — an easy bike, walk or swim; you should feel better after", minutes: total)

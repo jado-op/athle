@@ -1,0 +1,30 @@
+{
+  "title": "Track distance runner, 21, trains regularly, season never said",
+  "focus": "Two days a week and half an hour as long as nobody says when the season is.",
+  "athlete": {
+    "id": "sim27-121",
+    "equipment": "fullGymCardio",
+    "experience": "experienced",
+    "sport": "track-and-field",
+    "position": "distance",
+    "age": 21,
+    "newcomer": true,
+    "seasonKnownDay": 9999,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3,
+      5
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 84,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

@@ -1,0 +1,173 @@
+{
+  "title": "Soccer midfielder, 13, an easy run every training morning",
+  "focus": "The youngest with a run and a workout on one day.",
+  "athlete": {
+    "id": "sim27-124",
+    "equipment": "home",
+    "experience": "beginner",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 13,
+    "goals": []
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 35,
+    "seasonEndDay": 160,
+    "gameDays": [
+      6
+    ]
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "morningRun",
+      "day": 0,
+      "minutes": 25,
+      "effort": 4
+    },
+    {
+      "kind": "morningRun",
+      "day": 2,
+      "minutes": 25,
+      "effort": 3
+    },
+    {
+      "kind": "morningRun",
+      "day": 4,
+      "minutes": 30,
+      "effort": 4
+    },
+    {
+      "kind": "morningRun",
+      "day": 7,
+      "minutes": 25,
+      "effort": 4
+    },
+    {
+      "kind": "morningRun",
+      "day": 9,
+      "minutes": 25,
+      "effort": 3
+    },
+    {
+      "kind": "morningRun",
+      "day": 11,
+      "minutes": 30,
+      "effort": 4
+    },
+    {
+      "kind": "morningRun",
+      "day": 14,
+      "minutes": 25,
+      "effort": 4
+    },
+    {
+      "kind": "morningRun",
+      "day": 16,
+      "minutes": 25,
+      "effort": 3
+    },
+    {
+      "kind": "morningRun",
+      "day": 18,
+      "minutes": 30,
+      "effort": 4
+    },
+    {
+      "kind": "morningRun",
+      "day": 21,
+      "minutes": 25,
+      "effort": 4
+    },
+    {
+      "kind": "morningRun",
+      "day": 23,
+      "minutes": 25,
+      "effort": 3
+    },
+    {
+      "kind": "morningRun",
+      "day": 25,
+      "minutes": 30,
+      "effort": 4
+    },
+    {
+      "kind": "morningRun",
+      "day": 28,
+      "minutes": 25,
+      "effort": 4
+    },
+    {
+      "kind": "morningRun",
+      "day": 30,
+      "minutes": 25,
+      "effort": 3
+    },
+    {
+      "kind": "morningRun",
+      "day": 32,
+      "minutes": 30,
+      "effort": 4
+    },
+    {
+      "kind": "morningRun",
+      "day": 35,
+      "minutes": 25,
+      "effort": 4
+    },
+    {
+      "kind": "morningRun",
+      "day": 37,
+      "minutes": 25,
+      "effort": 3
+    },
+    {
+      "kind": "morningRun",
+      "day": 39,
+      "minutes": 30,
+      "effort": 4
+    },
+    {
+      "kind": "morningRun",
+      "day": 42,
+      "minutes": 25,
+      "effort": 4
+    },
+    {
+      "kind": "morningRun",
+      "day": 44,
+      "minutes": 25,
+      "effort": 3
+    },
+    {
+      "kind": "morningRun",
+      "day": 46,
+      "minutes": 30,
+      "effort": 4
+    },
+    {
+      "kind": "morningRun",
+      "day": 49,
+      "minutes": 25,
+      "effort": 4
+    },
+    {
+      "kind": "morningRun",
+      "day": 51,
+      "minutes": 25,
+      "effort": 3
+    },
+    {
+      "kind": "morningRun",
+      "day": 53,
+      "minutes": 30,
+      "effort": 4
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

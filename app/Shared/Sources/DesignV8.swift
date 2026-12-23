@@ -118,7 +118,8 @@ public enum AuraTone: String, Sendable, CaseIterable {
         switch self {
         case .training: [Color(rgb: 0xE9E6B8), Color(rgb: 0xF5F08C), Color(rgb: 0xF7F2C6), Color(rgb: 0xEEDDE3)]
         case .body: [Color(rgb: 0x6A6684), Color(rgb: 0x6C5BC0), Color(rgb: 0x5243B8)]
-        case .mind: [Color(rgb: 0xB8502C), Color(rgb: 0xB23E78), Color(rgb: 0x8E36AA)]
+        // F326: about 10 % darker, so small white text on the coral reads.
+        case .mind: [Color(rgb: 0xA64828), Color(rgb: 0xA0386C), Color(rgb: 0x803199)]
         case .game: [Color(rgb: 0x34506A), Color(rgb: 0x2D5E57), Color(rgb: 0x2F8A5C)]
         // Frosted glass follows the app's mode: a white plate on the mist, a whisper of white in dark mode.
         case .calm: [Color.dynamic(light: 0xFFFFFF, lightAlpha: 0.7, dark: 0xFFFFFF, darkAlpha: 0.1),
@@ -517,63 +518,6 @@ public struct RingTimer: View {
         .frame(width: size, height: size)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(caption): \(value) \(unit)")
-    }
-}
-
-/// The floating tab bar: a dark pill, the open tab a white circle that
-/// slides to the tab you tap (with a selection tick on the phone).
-struct PillTabBar: View {
-    @Binding var selection: AppTab
-    let items: [(tab: AppTab, title: String, symbol: String)]
-    @Namespace private var pill
-
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(items, id: \.title) { item in
-                let selected = selection == item.tab
-                Button {
-                    withAnimation(Motion.reduced ? nil : .smooth(duration: 0.3)) { selection = item.tab }
-                } label: {
-                    Image(systemName: item.symbol)
-                        .font(.system(size: 19, weight: .regular))
-                        .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.secondaryText)
-                        .frame(width: 58, height: 52)
-                        .background {
-                            if selected {
-                                Capsule().fill(AppTheme.accent).matchedGeometryEffect(id: "selected", in: pill)
-                            }
-                        }
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.pressable)
-                .accessibilityLabel(item.title)
-                .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-            }
-        }
-        .padding(6)
-        // V9: a frosted glass pill on the mist; the open tab a charcoal capsule (the reference's glass rail).
-        .background {
-            ZStack {
-                Capsule().fill(.ultraThinMaterial)
-                Capsule().fill(Color.white.opacity(0.55))
-            }
-        }
-        .overlay { Capsule().strokeBorder(Color.white.opacity(0.9), lineWidth: 1) }
-        .shadow(color: .black.opacity(0.12), radius: 20, x: 0, y: 10)
-        .environment(\.colorScheme, .light)
-        .modifier(TabTick(selection: selection))
-    }
-}
-
-/// The selection tick when the tab changes (phone only).
-private struct TabTick: ViewModifier {
-    let selection: AppTab
-    func body(content: Content) -> some View {
-        #if os(iOS) && !APP_EXTENSION
-        content.sensoryFeedback(Haptics.pick, trigger: selection)
-        #else
-        content
-        #endif
     }
 }
 

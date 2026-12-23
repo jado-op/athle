@@ -24,10 +24,10 @@ public enum WorkoutVoiceCommand: Equatable, Sendable {
         switch self {
         case .lighter: "Lighter for the next set"
         case .heavier: "A step up for the next set"
-        case .moreSets(let n): n == 1 ? "One more set" : "\(n) more sets"
+        case .moreSets(let n): n == 1 ? "One more set" : tr("\(n) more sets")
         case .skip: "Skipped"
         case .logSet: "Set logged"
-        case .pain(let area): area == .other ? "Pain: stop this exercise" : "\(area.title) pain: stop this exercise"
+        case .pain(let area): area == .other ? "Stop this exercise" : tr("\(area.title): stop this exercise")
         }
     }
 

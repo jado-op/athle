@@ -1,166 +1,140 @@
 import Charts
 import SwiftUI
 
-// The twin rework (owner, 2026-12-02: "Iron Man… the more you press the more you see"; research and rules in
-// docs/TWIN-DESIGN-RESEARCH.md). Three depths: the page (the body as the twin's "suit" with four readings pinned to
-// it, three boxes rotating through the biggest changes), a reading (the same data as a chart against the athlete's own
-// usual band), and the evidence (every point behind a line, with its count). One aura, behind the body. Colour lights
-// only past the engine's own line. Nothing loops except the boxes' rotation (owner's exception), which Reduce Motion
-// stops.
+// The body with its readings, the chart every page shares, and how ATHLE knows a line (#40, canon 3.4; before: the twin
+// rework of 2026-12-02 and the owner's notebook of 2026-12-08). Words first: hours for sleep, one word for recovery and
+// for what was trained today, whole sentences for muscles; the numbers stand beside them in Detail: Full and always on
+// the reading's own page. Colour lights only past the engine's own line. Nothing loops.
 
 // MARK: - Formatting
 
 enum TwinFormat {
+    /// The yes/no factors of the games lines ("a hard leg session before"): their own unit, so a performance added
+    /// without a unit is its number and never "yes" (B114).
+    static let yesNo = "yesno"
+
     /// A value in its unit: "7 h 40 min", "22:40", "52 bpm", "6.0 of 10".
     static func value(_ v: Double, _ unit: String) -> String {
-        // A yes/no factor (a hard leg session before a game) has no unit.
-        unit.isEmpty ? (v >= 0.5 ? "yes" : "no") : TwinChanges.value(v, unit)
+        unit == yesNo ? (v >= 0.5 ? "yes" : "no") : TwinChanges.value(v, unit)
     }
 
-    static func day(_ date: Date) -> String { date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)) }
+    /// The unit of a line's evidence: a games comparison stored without a unit is a yes/no factor.
+    static func unit(of evidence: TwinEvidence, area: KnowledgeLine.Area) -> String {
+        evidence.unit.isEmpty && area == .games && evidence.groups != nil ? yesNo : evidence.unit
+    }
+
+    static func day(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(locale: AppLanguage.locale).weekday(.abbreviated).day().month(.abbreviated))
+    }
 
     /// A chart's scale label, short: "8 h", "48", "5 h" (minutes), "3 d".
     static func short(_ v: Double, _ unit: String) -> String {
         switch unit {
         case "h": "\(Int(v.rounded())) h"
         case "min": v >= 60 ? "\(Int((v / 60).rounded())) h" : tr("\(Int(v.rounded())) min")
-        case "bpm": "\(Int(v.rounded()))"
+        case "bpm", "ms": "\(Int(v.rounded()))"
         case "days": "\(Int(v.rounded())) d"
         default: value(v, unit)
         }
     }
 }
 
-// MARK: - The band glyph (a small bullet graph)
+// MARK: - The body with its readings
 
-/// The athlete's middle half as a soft bar with three ticks (low, usual, high), today as a dot. A fixed span around the
-/// usual keeps the same gap the same size from day to day. Drawn with Canvas: cheap on a scrolling page.
-struct BandGlyph: View {
-    let band: TwinBand?
-    let value: Double?
-    var lit = false
-    var tone: Color = AuraTone.body.mark
-    /// Half the glyph's width in the reading's unit, around the usual (nil: fitted to the band and the value).
-    var span: Double? = nil
-    /// A value still growing (this week so far): a ring, not a dot.
-    var hollow = false
-
-    var body: some View {
-        Canvas { context, size in
-            let mid = size.height / 2
-            context.fill(Path(roundedRect: CGRect(x: 0, y: mid - 0.5, width: size.width, height: 1), cornerRadius: 0.5),
-                         with: .color(AppTheme.ink.opacity(0.14)))
-            guard let band else { return }
-            let domain: ClosedRange<Double> = {
-                if let span, span > 0 { return (band.usual - span)...(band.usual + span) }
-                let values = [band.low, band.high, value].compactMap { $0 }
-                let low = values.min() ?? band.low, high = values.max() ?? band.high
-                let pad = max((high - low) * 0.35, abs(band.usual) * 0.02, 0.01)
-                return (low - pad)...(high + pad)
-            }()
-            func x(_ v: Double) -> CGFloat {
-                let raw = CGFloat((v - domain.lowerBound) / (domain.upperBound - domain.lowerBound)) * size.width
-                return min(max(raw, 3), size.width - 3)
-            }
-            let bandRect = CGRect(x: x(band.low), y: mid - 2.5, width: max(x(band.high) - x(band.low), 4), height: 5)
-            context.fill(Path(roundedRect: bandRect, cornerRadius: 2.5), with: .color(AppTheme.ink.opacity(0.2)))
-            // Ticks at real values: the edges of the middle half and the usual (a ruler, not decoration).
-            for (tick, tall) in [(band.low, false), (band.usual, true), (band.high, false)] {
-                let h: CGFloat = tall ? size.height : 5
-                context.fill(Path(CGRect(x: x(tick) - 0.5, y: mid - h / 2, width: 1, height: h)), with: .color(AppTheme.ink.opacity(0.4)))
-            }
-            if let value {
-                let dot = CGRect(x: x(value) - 3, y: mid - 3, width: 6, height: 6)
-                if hollow {
-                    // A ring only: the stage is a dark card, so a filled "background" centre would read as a black hole.
-                    context.stroke(Path(ellipseIn: dot.insetBy(dx: 0.6, dy: 0.6)), with: .color(AppTheme.ink), lineWidth: 1.25)
-                } else {
-                    if lit {
-                        context.stroke(Path(ellipseIn: dot.insetBy(dx: -2.5, dy: -2.5)), with: .color(tone.opacity(0.35)), lineWidth: 1)
-                    }
-                    context.fill(Path(ellipseIn: dot), with: .color(lit ? tone : AppTheme.ink))
-                }
-            }
-        }
-        .frame(width: 56, height: 10)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Days or nights as a row of cells: filled = so far, faint = still to come. A twin still learning its usual shows
-/// how many nights it has; the legs show how many of their recovery days are gone (all filled = ready).
-struct DayRuler: View {
-    let progress: TwinReading.Progress
-    var leading = true
-
-    var body: some View {
-        Canvas { context, size in
-            let count = max(progress.need, 1)
-            let gap: CGFloat = count > 8 ? 2 : 3
-            let cell = min(10, (size.width - CGFloat(count - 1) * gap) / CGFloat(count))
-            let total = CGFloat(count) * cell + CGFloat(count - 1) * gap
-            let start = leading ? 0 : size.width - total
-            for index in 0..<count {
-                let rect = CGRect(x: start + CGFloat(index) * (cell + gap), y: size.height / 2 - 2, width: cell, height: 4)
-                context.fill(Path(roundedRect: rect, cornerRadius: 1),
-                             with: .color(AppTheme.ink.opacity(index < progress.have ? 0.75 : 0.15)))
-            }
-        }
-        .frame(width: 56, height: 10)
-        .accessibilityHidden(true)
-    }
-}
-
-// MARK: - Depth 0: the stage
-
-/// The body, lit by this week's training, with the four readings pinned to it by thin lines. Tap a reading for its
-/// chart; tap the body for this week's training (the This week reading, never the old week page).
+/// The body, lit by this week's training, with its readings pinned to it. Tap a reading, or its place on the body, for
+/// its page. In the first days, and at the accessibility text sizes, the readings are a list: below the body, or above it.
 struct TwinStage: View {
-    let readings: [TwinReading]
+    let today: BodyToday
+    /// Sleep against the athlete's own range (its state, and whether it is short for them).
+    let sleep: TwinReading?
+    var recoveryLit = false
     let heat: [String: WorkoutTagging.Band]
-    let provenance: String
+    /// Nothing real can be read yet: each line says when its value comes.
+    var firstDays = false
+    /// The page has read its data; the reveal waits for it.
+    var loaded = true
     var zoom: Namespace.ID? = nil
-    /// The owner's notebook (2026-12-08): the chest shows Recovery %, the core today's Strain and the hips Muscle
-    /// readiness 1–4, each with the dotted glass bar. Nil: the older words (screenshots without data).
-    var today: BodyToday? = nil
     let onReading: (TwinReading.Kind) -> Void
-    let onBody: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(DetailLevel.key) private var detail = DetailLevel.short.rawValue
     @State private var drawn = false
     /// The reveal plays once per new reading, not on every visit (research §8: at most once per new data).
     @AppStorage("ui.twinStageRevealed") private var revealed = ""
-    /// Follows the body's size, so a narrower phone has no empty band under the provenance line.
+    /// Follows the body's size, so a narrower phone has no empty band under the figure.
     @State private var stageHeight: CGFloat = 390
 
-    /// Where each reading sits and where its line meets the body (in the 100 × 200 anatomy space).
+    private var isFull: Bool { detail == DetailLevel.full.rawValue }
+
+    /// Where a reading sits and where its line meets the body (in the 100 × 200 anatomy space).
     private struct Pin {
-        let kind: TwinReading.Kind
+        let slot: Slot
         let leading: Bool
         let anchor: CGPoint
     }
 
-    /// The owner's sketch: Sleep left at the head, Recovery right at the chest, Strain right at the core, Muscle
-    /// readiness left at the hips.
-    private var pins: [Pin] {
-        guard today != nil else {
-            return [
-                Pin(kind: .sleep, leading: true, anchor: CGPoint(x: 42.4, y: 12.2)),
-                Pin(kind: .recovery, leading: false, anchor: CGPoint(x: 60, y: 44)),
-                Pin(kind: .week, leading: true, anchor: CGPoint(x: 44, y: 75)),
-                Pin(kind: .legs, leading: false, anchor: CGPoint(x: 61, y: 118)),
-            ]
-        }
-        return [
-            Pin(kind: .sleep, leading: true, anchor: CGPoint(x: 42.4, y: 12.2)),
-            Pin(kind: .recovery, leading: false, anchor: CGPoint(x: 59, y: 32)),
-            Pin(kind: .week, leading: false, anchor: CGPoint(x: 57, y: 78)),
-            Pin(kind: .legs, leading: true, anchor: CGPoint(x: 42, y: 104)),
-        ]
+    /// One reading in words: a value, or a sentence that says when it comes.
+    private struct Slot {
+        let kind: TwinReading.Kind
+        let label: String
+        var value: String? = nil
+        /// The number beside the word, shown in Full.
+        var number: String? = nil
+        /// The line under it ("short for you", "5 of 14 nights").
+        var note: String? = nil
+        /// More than one thing to say (muscles), or a sentence instead of a value.
+        var lines: [String] = []
+        /// "Legs 3 · Core 1 · Upper body 1", its place kept in Short so nothing moves.
+        var numbers: String? = nil
+        var lit = false
+
+        var spoken: String { ([value] + lines.map(Optional.some) + [note]).compactMap { $0 }.map(AppLanguage.t).joined(separator: ", ") }
     }
-    /// The readings' columns: 16 in from the card's edge (a compact tile's inset), 104 wide — together the same
-    /// 120 as before, so the body keeps its size and the readings keep off it.
+
+    // MARK: What each says
+
+    private var sleepSlot: Slot {
+        guard let last = today.sleepLast else {
+            return Slot(kind: .sleep, label: "Sleep", lines: [BodyPage.sleepMissing(nights: today.sleepNights)])
+        }
+        return Slot(kind: .sleep, label: "Sleep", value: BodyScores.hours(last),
+                    note: BodyPage.sleepState(last: last, band: sleep?.band) ?? sleep?.learning, lit: sleep?.band?.isLit(last) ?? false)
+    }
+
+    /// None while training is paused or the athlete is sick.
+    private var recoverySlot: Slot? {
+        guard today.held == nil else { return nil }
+        guard let recovery = today.shownRecovery else {
+            return Slot(kind: .recovery, label: "Recovery", lines: [firstDays ? "After a week of full check-ins" : today.wait.short])
+        }
+        return Slot(kind: .recovery, label: "Recovery", value: recovery.band.word, number: "\(recovery.percent) %", lit: recoveryLit)
+    }
+
+    /// Only once something was logged today: a day without an entry isn't "0.0".
+    private var trainedSlot: Slot? {
+        guard let shown = today.strain.shown else { return nil }
+        return Slot(kind: .week, label: BodyPage.trained, value: shown, number: today.strain.mostlyUnrated ? nil : today.strain.text)
+    }
+
+    private var muscleSlot: Slot {
+        Slot(kind: .legs, label: BodyPage.muscles, lines: BodyPage.muscleLines(today.muscles), numbers: BodyPage.muscleNumbers(today.muscles))
+    }
+
+    private var slots: [Slot] { [sleepSlot, recoverySlot, muscleSlot, trainedSlot].compactMap { $0 } }
+
+    private var pins: [Pin] {
+        var pins = [Pin(slot: sleepSlot, leading: true, anchor: CGPoint(x: 42.4, y: 12.2))]
+        if let recoverySlot { pins.append(Pin(slot: recoverySlot, leading: false, anchor: CGPoint(x: 59, y: 32))) }
+        // 72 units lower than Recovery: also on the narrowest phone the two never touch (N012).
+        if let trainedSlot { pins.append(Pin(slot: trainedSlot, leading: false, anchor: CGPoint(x: 58, y: 104))) }
+        pins.append(Pin(slot: muscleSlot, leading: true, anchor: CGPoint(x: 42, y: 104)))
+        return pins
+    }
+
+    // MARK: Layout
+
+    /// The readings' columns: 16 in from the card's edge (a compact tile's inset), 104 wide, so they keep off the body.
     private let slotWidth: CGFloat = 104
     private let slotInset: CGFloat = Layout.tile
     private let bodyTop: CGFloat = 30
@@ -175,22 +149,33 @@ struct TwinStage: View {
         return CGSize(width: w, height: w * 2)
     }
 
-    /// A logged workout changes the heat: the next visit replays the reveal, so the trained regions visibly arrive (motion plan 7).
+    /// A logged workout changes the heat: the next visit replays the reveal, so the trained regions visibly arrive.
     private var revealKey: String {
-        provenance + "|" + readings.map { "\($0.kind.rawValue)=\(slotTitle($0).value)" }.joined(separator: ",")
+        slots.map { "\($0.kind.rawValue)=\($0.value ?? $0.lines.joined(separator: "/"))" }.joined(separator: ",")
             + "|" + heat.sorted { $0.key < $1.key }.map { "\($0.key)=\(String(describing: $0.value))" }.joined(separator: ",")
     }
 
     var body: some View {
         Group {
             if typeSize.isAccessibilitySize {
-                stackedLayout
+                // Very large text: the values first, the figure under them (K19).
+                VStack(alignment: .leading, spacing: Space.m) {
+                    list
+                    HStack { Spacer(); bodyFigure(CGSize(width: 150, height: 300)); Spacer() }
+                }
+                .padding(Layout.card)
+            } else if firstDays {
+                VStack(alignment: .leading, spacing: Space.m) {
+                    HStack { Spacer(); bodyFigure(CGSize(width: 130, height: 260)); Spacer() }
+                    list
+                }
+                .padding(Layout.card)
             } else {
-                // Always beside the body, like the mockup (a narrow phone shrinks the body, never drops the pins).
+                // Always beside the body (a narrow phone shrinks the body, never drops the pins).
                 pinnedLayout
             }
         }
-        // V9: the stage is a lilac aura card (the reference's footprint card); its content reads in white.
+        // V9: the stage is a lilac aura card; its content reads in white.
         .environment(\.colorScheme, .dark)
         .background { stageBackground }
         .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -200,24 +185,29 @@ struct TwinStage: View {
                               lineWidth: 1)
         }
         .shadow(color: Color.black.opacity(0.12), radius: 24, x: 0, y: 14)
-        .onAppear {
-            guard !drawn else { return }
-            if reduceMotion || revealed == revealKey {
-                var quiet = Transaction()
-                quiet.disablesAnimations = true
-                withTransaction(quiet) { drawn = true }
-            } else {
-                revealed = revealKey
-                drawn = true
-            }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: detail)
+        .onAppear(perform: reveal)
+        .onChange(of: loaded) { reveal() }
+    }
+
+    /// Waits for the page's data: this view appears before its page has read it, and the empty key would overwrite the
+    /// last real one.
+    private func reveal() {
+        guard loaded, !drawn else { return }
+        if reduceMotion || revealed == revealKey {
+            var quiet = Transaction()
+            quiet.disablesAnimations = true
+            withTransaction(quiet) { drawn = true }
+        } else {
+            revealed = revealKey
+            drawn = true
         }
     }
 
     private var stageBackground: some View {
         ZStack {
             AuraBackground(.body, focus: UnitPoint(x: 0.5, y: 0.42), radius: 260)
-            // A warm light high on the card, like the reference's gold-to-lilac footprint card.
-            // Kept off the reading columns and faint: white words over it stay readable.
+            // A warm light high on the card. Kept off the reading columns and faint: white words over it stay readable.
             LinearGradient(colors: [Color(rgb: 0xE8DDB0).opacity(0.14), .clear], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35))
         }
         .accessibilityHidden(true)
@@ -227,13 +217,9 @@ struct TwinStage: View {
         reduceMotion ? nil : .easeOut(duration: duration).delay(delay)
     }
 
-    /// Which reading a tap on the body opens (owner, 2026-12-08: "tap on the body parts… to open the corresponding
-    /// pop-up"): head → Sleep, chest and shoulders → Recovery, arms and core → This week, hips down → Legs, in the
-    /// 100 × 200 anatomy space. A part whose reading isn't on the stage opens the week, as before.
-    private func kind(atBodyY y: CGFloat) -> TwinReading.Kind? {
-        let wanted: TwinReading.Kind = y < 26 ? .sleep : y < 58 ? .recovery : y < 98 ? .week : .legs
-        return readings.contains { $0.kind == wanted } ? wanted : nil
-    }
+    /// Which reading a tap on the body opens (owner, 2026-12-08): head → Sleep, chest and shoulders → Recovery, arms and
+    /// core → Trained today, hips down → Muscles, in the 100 × 200 anatomy space.
+    private func kind(atBodyY y: CGFloat) -> TwinReading.Kind { y < 26 ? .sleep : y < 58 ? .recovery : y < 98 ? .week : .legs }
 
     private func bodyFigure(_ size: CGSize) -> some View {
         ZStack {
@@ -246,19 +232,17 @@ struct TwinStage: View {
         .animation(motion(0.2, 0.9), value: drawn)
         .frame(width: size.width, height: size.height)
         .contentShape(Rectangle())
-        .onTapGesture(coordinateSpace: .local) { location in
-            if let kind = kind(atBodyY: location.y / size.height * 200) { onReading(kind) } else { onBody() }
-        }
+        .onTapGesture(coordinateSpace: .local) { location in onReading(kind(atBodyY: location.y / size.height * 200)) }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel("Your body this week")
-        .accessibilityHint("Opens this week's training")
-        .accessibilityAction { onBody() }
+        .accessibilityHint("Opens which muscles are ready")
+        .accessibilityAction { onReading(.legs) }
     }
 
     /// The glass puck where a reading's line meets the body is a button too: it opens that reading.
-    private func puckButton(_ reading: TwinReading, at point: CGPoint) -> some View {
-        Button { onReading(reading.kind) } label: {
+    private func puckButton(_ kind: TwinReading.Kind, at point: CGPoint) -> some View {
+        Button { onReading(kind) } label: {
             Color.clear
                 .frame(width: Layout.barButton, height: Layout.barButton)
                 .contentShape(Circle())
@@ -275,37 +259,20 @@ struct TwinStage: View {
             ZStack(alignment: .topLeading) {
                 guides(width: proxy.size.width, origin: origin, size: size)
                 bodyFigure(size).offset(x: origin.x, y: origin.y)
-                ForEach(Array(pins.enumerated()), id: \.element.kind) { index, pin in
-                    if let reading = readings.first(where: { $0.kind == pin.kind }) {
-                        let end = CGPoint(x: origin.x + pin.anchor.x / 100 * size.width, y: origin.y + pin.anchor.y / 200 * size.height)
-                        let start = CGPoint(x: pin.leading ? slotInset + slotWidth : proxy.size.width - slotInset - slotWidth, y: end.y)
-                        leader(reading, from: start, to: end, order: index)
-                        puckButton(reading, at: end)
-                        slot(reading, leading: pin.leading)
-                            .frame(width: slotWidth, alignment: pin.leading ? .leading : .trailing)
-                            .offset(x: pin.leading ? slotInset : proxy.size.width - slotInset - slotWidth, y: end.y - valueMid)
-                            .opacity(drawn ? 1 : 0)
-                            .offset(y: drawn ? 0 : 6)
-                            .animation(motion(0.45 + 0.08 * Double(index), 0.4), value: drawn)
-                    }
+                ForEach(Array(pins.enumerated()), id: \.element.slot.kind) { index, pin in
+                    let end = CGPoint(x: origin.x + pin.anchor.x / 100 * size.width, y: origin.y + pin.anchor.y / 200 * size.height)
+                    let start = CGPoint(x: pin.leading ? slotInset + slotWidth : proxy.size.width - slotInset - slotWidth, y: end.y)
+                    leader(lit: pin.slot.lit, from: start, to: end, order: index)
+                    puckButton(pin.slot.kind, at: end)
+                    slotButton(pin.slot, leading: pin.leading)
+                        .frame(width: slotWidth, alignment: pin.leading ? .leading : .trailing)
+                        .offset(x: pin.leading ? slotInset : proxy.size.width - slotInset - slotWidth, y: end.y - valueMid)
+                        .opacity(drawn ? 1 : 0)
+                        .offset(y: drawn ? 0 : 6)
+                        .animation(motion(0.45 + 0.08 * Double(index), 0.4), value: drawn)
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
-            // Where the readings come from: a quiet note in the empty column beside the legs, its last line level with
-            // the feet — not a band across the card's foot, where the floating tab bar sits when the page is at rest.
-            .overlay(alignment: .bottomLeading) {
-                Text(provenance)
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.quietText)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(5)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(width: slotWidth, alignment: .leading)
-                    .padding(.leading, slotInset)
-                    .padding(.bottom, max(0, proxy.size.height - origin.y - size.height))
-                    .opacity(drawn ? 1 : 0)
-                    .animation(motion(0.8, 0.4), value: drawn)
-            }
         }
         .frame(height: stageHeight)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
@@ -331,8 +298,8 @@ struct TwinStage: View {
 
     /// A dotted guide from the slot to the body: a node where it leaves the reading, a glass puck where it meets the
     /// body (lemon-centred, with a still ring, when the reading is lit). It draws itself once, slot to body.
-    private func leader(_ reading: TwinReading, from: CGPoint, to: CGPoint, order: Int) -> some View {
-        let color: Color = reading.lit ? AppTheme.spark.opacity(0.9) : AppTheme.ink.opacity(0.55)
+    private func leader(lit: Bool, from: CGPoint, to: CGPoint, order: Int) -> some View {
+        let color: Color = lit ? AppTheme.spark.opacity(0.9) : AppTheme.ink.opacity(0.55)
         return ZStack(alignment: .topLeading) {
             DottedGuide(from: from, to: to, color: color, pitch: 4.5, dot: 1.5, nodes: false, progress: drawn ? 1 : 0)
                 .animation(motion(0.3 + 0.08 * Double(order)), value: drawn)
@@ -341,7 +308,7 @@ struct TwinStage: View {
                 .position(x: from.x, y: from.y)
                 .opacity(drawn ? 1 : 0)
                 .animation(motion(0.3 + 0.08 * Double(order), 0.2), value: drawn)
-            GlassPuck(size: 22, lit: reading.lit)
+            GlassPuck(size: 22, lit: lit)
                 .scaleEffect(drawn ? 1 : 0.6)
                 .position(x: to.x, y: to.y)
                 .opacity(drawn ? 1 : 0)
@@ -351,161 +318,108 @@ struct TwinStage: View {
         .accessibilityHidden(true)
     }
 
-    /// Very large text: the body, then the readings as a plain list.
-    private var stackedLayout: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            HStack { Spacer(); bodyFigure(CGSize(width: 170, height: 340)); Spacer() }
-            ForEach(readings) { reading in slot(reading, leading: true) }
-            Text(provenance).font(.caption).foregroundStyle(AppTheme.quietText)
-        }
-        .padding(Layout.card)
-    }
+    // MARK: The readings
 
-    /// What a slot says: the scores when they're on the stage, else the reading's own word.
-    private func slotTitle(_ reading: TwinReading) -> (label: String, state: String?, value: String) {
-        guard let today else { return (reading.kind.label, reading.slotState, reading.slotValue) }
-        switch reading.kind {
-        case .sleep: return (reading.kind.label, reading.slotState, reading.slotValue)
-        case .recovery: return ("Recovery", today.recovery?.band.word.lowercased(), today.recovery.map { "\($0.percent) %" } ?? "–")
-        case .week: return ("Strain", today.strain.word.lowercased(), today.strain.text)
-        case .legs: return ("Muscle readiness", nil, "")
-        }
-    }
-
-    /// The share the dotted bar shows under a score (nil: no bar).
-    private func barValue(_ reading: TwinReading) -> Double? {
-        guard let today else { return nil }
-        switch reading.kind {
-        case .recovery: return today.recovery.map { Double($0.percent) / 100 }
-        case .week: return today.strain.value / 10
-        case .sleep, .legs: return nil
-        }
-    }
-
-    @ViewBuilder
-    private func slot(_ reading: TwinReading, leading: Bool) -> some View {
-        if reading.kind == .legs, let muscles = today?.muscles, !muscles.isEmpty {
-            muscleSlot(muscles, leading: leading)
-        } else if let bar = barValue(reading) {
-            scoreSlot(reading, bar: bar, leading: leading)
-        } else if today != nil, reading.kind == .recovery {
-            scoreSlot(reading, bar: nil, leading: leading)
-        } else {
-            readingSlot(reading, leading: leading)
-        }
-    }
-
-    /// Recovery % and Strain: the label, the number, the dotted glass bar.
-    private func scoreSlot(_ reading: TwinReading, bar: Double?, leading: Bool) -> some View {
-        let title = slotTitle(reading)
-        return Button { onReading(reading.kind) } label: {
-            VStack(alignment: leading ? .leading : .trailing, spacing: Space.xxs) {
-                (Text(title.label).foregroundColor(AppTheme.secondaryText)
-                 + Text(title.state.map { " · \($0)" } ?? "").foregroundColor(AppTheme.ink.opacity(0.85)))
-                    .font(.footnote)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                Text(title.value)
-                    .font(.system(size: 26, weight: .thin))
-                    .monospacedDigit()
-                    .tracking(-0.4)
-                    .foregroundStyle(AppTheme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                    .contentTransition(.numericText())
-                if let bar {
-                    DotProgressBar(value: bar, height: 12)
-                        .frame(width: slotWidth - 8)
-                } else {
-                    Text(today?.checkedIn == true ? "Learning your usual" : "Check in to see it").font(.caption).foregroundStyle(AppTheme.quietText)
+    /// The readings as rows: the name above, its words below, so nothing is printed over anything in any language.
+    private var list: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(slots, id: \.kind) { slot in
+                Button { onReading(slot.kind) } label: {
+                    HStack(spacing: Space.s) {
+                        VStack(alignment: .leading, spacing: Space.xxs) {
+                            Text(slot.label).font(.footnote).foregroundStyle(AppTheme.secondaryText)
+                            words(slot, leading: true, size: 20)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText).accessibilityHidden(true)
+                    }
+                    .padding(.vertical, Space.xs)
+                    .frame(minHeight: 48)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.pressable)
+                .modifier(SlotSpeech(label: slot.label, value: spoken(slot)))
             }
-            .padding(.vertical, Space.xs)
-            .frame(minWidth: Layout.barButton, minHeight: Layout.barButton)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.pressable)
-        .zoomSource(reading.kind, in: zoom)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title.label)\(title.state.map { ", \($0)" } ?? ""): \(title.value)")
-        .accessibilityHint("Opens what it's read from")
     }
 
-    /// Muscle readiness as the owner drew it: Legs, Core, Upper body, each with its 1–4 box (1 ready … 4 most tired).
-    private func muscleSlot(_ muscles: [BodyScores.Muscle], leading: Bool) -> some View {
-        Button { onReading(.legs) } label: {
+    private func slotButton(_ slot: Slot, leading: Bool) -> some View {
+        Button { onReading(slot.kind) } label: {
             VStack(alignment: leading ? .leading : .trailing, spacing: Space.xxs) {
-                Text("Muscle readiness")
+                Text(slot.label)
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
-                ForEach(muscles) { muscle in
-                    HStack(spacing: Space.xs) {
-                        // The slot is 104 pt: "Upper body" has to fit beside its box, never "Upper bo…".
-                        Text(muscle.label)
-                            .font(.footnote)
-                            .foregroundStyle(AppTheme.ink)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .layoutPriority(1)
-                        Spacer(minLength: Space.xxs)
-                        MuscleScoreBox(score: muscle.score)
-                    }
-                }
+                words(slot, leading: leading, size: 24)
             }
+            .multilineTextAlignment(leading ? .leading : .trailing)
             .padding(.vertical, Space.xs)
             .frame(minWidth: Layout.barButton, minHeight: Layout.barButton)
             .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
-        .zoomSource(TwinReading.Kind.legs, in: zoom)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Muscle readiness, 1 ready to 4 most tired: " + muscles.map { "\($0.label) \($0.score), \($0.word)" }.joined(separator: "; "))
-        .accessibilityHint("Opens what each score is read from")
+        .zoomSource(slot.kind, in: zoom)
+        .modifier(SlotSpeech(label: slot.label, value: spoken(slot)))
     }
 
-    private func readingSlot(_ reading: TwinReading, leading: Bool) -> some View {
-        let waiting = reading.slotValue == "–" && reading.learning != nil
-        return Button { onReading(reading.kind) } label: {
-            VStack(alignment: leading ? .leading : .trailing, spacing: Space.xxs) {
-                (Text(reading.kind.label).foregroundColor(AppTheme.secondaryText)
-                 + Text(reading.slotState.map { " · \($0)" } ?? "").foregroundColor(reading.lit ? AppTheme.spark : AppTheme.ink.opacity(0.85)))
-                    .font(.footnote)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                Text(waiting ? "Learning" : reading.slotValue)
-                    .font(.system(size: 26, weight: .thin))
+    /// "Low, 11 percent" in Full, "Low" in Short.
+    private func spoken(_ slot: Slot) -> String {
+        [slot.spoken, isFull ? slot.number ?? slot.numbers : nil].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    @ViewBuilder
+    private func words(_ slot: Slot, leading: Bool, size: CGFloat) -> some View {
+        if let value = slot.value {
+            HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
+                Text(value)
+                    .scaledFont(size: size, weight: .light, relativeTo: .title2)
                     .monospacedDigit()
                     .tracking(-0.4)
-                    .foregroundStyle(reading.lit ? AppTheme.spark : waiting ? AppTheme.ink.opacity(0.6) : AppTheme.ink)
+                    .foregroundStyle(slot.lit ? AppTheme.spark : AppTheme.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.7)
                     .contentTransition(.numericText())
-                if let progress = reading.progress {
-                    DayRuler(progress: progress, leading: leading)
-                } else if reading.band != nil {
-                    BandGlyph(band: reading.band, value: reading.latest, lit: reading.lit, span: glyphSpan(reading),
-                              hollow: reading.kind == .week)
+                if let number = slot.number, isFull {
+                    Text(verbatim: number).font(.footnote).monospacedDigit().foregroundStyle(AppTheme.secondaryText).lineLimit(1)
+                        .transition(.opacity)
                 }
             }
-            .padding(.vertical, Space.xs)
-            .frame(minWidth: Layout.barButton, minHeight: Layout.barButton)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.pressable)
-        .zoomSource(reading.kind, in: zoom)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(reading.kind.label)\(reading.slotState.map { ", \($0)" } ?? ""): \(waiting ? "learning, \(reading.learning ?? "")" : reading.slotValue). \(reading.title)")
-        .accessibilityHint("Opens the chart")
+        ForEach(slot.lines, id: \.self) { line in
+            Text(line)
+                .font(slot.lines.count == 1 && slot.numbers != nil ? .body : .footnote)
+                .foregroundStyle(AppTheme.ink.opacity(0.92))
+                .lineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if let note = slot.note {
+            Text(note).font(.caption).foregroundStyle(slot.lit ? AppTheme.spark : AppTheme.secondaryText)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if let numbers = slot.numbers {
+            Text(verbatim: numbers)
+                .font(.caption2)
+                .monospacedDigit()
+                .foregroundStyle(AppTheme.secondaryText)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .opacity(isFull ? 1 : 0)
+        }
     }
 
-    /// A fixed span per reading, so the same gap from the usual always looks the same size.
-    private func glyphSpan(_ reading: TwinReading) -> Double? {
-        switch reading.kind {
-        case .sleep: 2.5
-        case .recovery: 10
-        case .week, .legs: nil
+    private struct SlotSpeech: ViewModifier {
+        let label: String
+        let value: String
+
+        func body(content: Content) -> some View {
+            content
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityLabel(label)
+                .accessibilityValue(value)
+                .accessibilityHint("Opens the page behind it")
         }
     }
 }
@@ -538,264 +452,6 @@ extension View {
         #else
         self
         #endif
-    }
-}
-
-// MARK: - Depth 0: three boxes rotating through the biggest changes
-
-struct TwinDoors: View {
-    let changes: [TwinChange]
-    /// The box grows into its list of changes (iOS 18 zoom): the list is the box, opened.
-    var zoom: Namespace.ID? = nil
-    let onOpen: (TwinChange.Area) -> Void
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
-    @State private var tick = 0
-
-    var body: some View {
-        HStack(alignment: .top, spacing: Space.s) {
-            ForEach(TwinChange.Area.allCases, id: \.self) { area in door(area) }
-        }
-        // Three boxes, one height: the tallest sets it.
-        .fixedSize(horizontal: false, vertical: true)
-        // The owner's one exception to "nothing loops" (2026-12-02); Reduce Motion stops it.
-        .task(id: reduceMotion || voiceOver) {
-            // Reduce Motion and VoiceOver: the boxes hold still (a label that changes by itself is lost).
-            guard !reduceMotion, !voiceOver else { return }
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 3_800_000_000)
-                guard !Task.isCancelled else { return }
-                withAnimation(.easeInOut(duration: 0.6)) { tick += 1 }
-            }
-        }
-    }
-
-    /// V9: each box is a small aura tile in its area's tone (the reference's HRV and body tiles).
-    private func tone(_ area: TwinChange.Area) -> AuraTone {
-        switch area {
-        case .performing: .training
-        case .changing: .body
-        case .mind: .mind
-        }
-    }
-
-    private func door(_ area: TwinChange.Area) -> some View {
-        let items = Array(TwinChanges.area(changes, area).prefix(4))
-        let current = items.isEmpty ? nil : items[tick % items.count]
-        return Button { onOpen(area) } label: {
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text(area.title)
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(AppTheme.secondaryText)
-                ZStack(alignment: .topLeading) {
-                    if items.isEmpty {
-                        VStack(alignment: .leading, spacing: Space.xxs) {
-                            Text("Learning")
-                                .scaledFont(size: 18, weight: .light, relativeTo: .body)
-                                .foregroundStyle(AppTheme.ink.opacity(0.6))
-                            Text("needs a few weeks")
-                                .font(.caption)
-                                .foregroundStyle(AppTheme.quietText)
-                        }
-                    }
-                    ForEach(Array(items.enumerated()), id: \.element.id) { index, change in
-                        let on = index == tick % items.count
-                        VStack(alignment: .leading, spacing: Space.xxs) {
-                            Text(change.name)
-                                .font(.caption)
-                                .foregroundStyle(AppTheme.ink.opacity(0.75))
-                                .lineLimit(2)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text(change.change)
-                                .scaledFont(size: 18, weight: .light, relativeTo: .body)
-                                .monospacedDigit()
-                                .foregroundStyle(AppTheme.ink)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                        }
-                        .opacity(on ? 1 : 0)
-                        .offset(y: on ? 0 : 6)
-                    }
-                }
-                .frame(maxWidth: .infinity, minHeight: 62, alignment: .topLeading)
-                Spacer(minLength: 0)
-                // Four places, always: filled ones hold a change, rings are still empty.
-                HStack(spacing: Space.xxs) {
-                    ForEach(0..<4, id: \.self) { index in
-                        if index < items.count {
-                            Circle().fill(index == tick % items.count ? AppTheme.ink : AppTheme.ink.opacity(0.3)).frame(width: 4, height: 4)
-                        } else {
-                            Circle().strokeBorder(AppTheme.ink.opacity(0.25), lineWidth: 1).frame(width: 4, height: 4)
-                        }
-                    }
-                }
-                .accessibilityHidden(true)
-            }
-            .padding(Layout.tile)
-            .frame(maxWidth: .infinity, minHeight: 124, maxHeight: .infinity, alignment: .topLeading)
-            .environment(\.colorScheme, tone(area).isDark ? .dark : .light)
-            .background(AuraBackground(tone(area), focus: UnitPoint(x: 0.3, y: 0.8), radius: 120))
-            .clipShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
-                    .strokeBorder(Color.white.opacity(tone(area).isDark ? 0.3 : 0.85), lineWidth: 1)
-            }
-            .shadow(color: Color.black.opacity(0.08), radius: 14, x: 0, y: 8)
-        }
-        .buttonStyle(.pressable)
-        .zoomSource(area, in: zoom)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(current.map { "\(area.title): \($0.name) \($0.change)" } ?? tr("\(area.title): still learning"))
-        .accessibilityHint(tr("Lists every change in \(area.title.lowercased())"))
-    }
-}
-
-// MARK: - Depth 1: every change in one area
-
-struct TwinChangesView: View {
-    let area: TwinChange.Area
-    let changes: [TwinChange]
-    /// Lines with evidence, by id ("What goes with it").
-    let evidenceLines: Set<String>
-    let openEvidence: (String) -> Void
-    let moreTitle: String
-    let openMore: () -> Void
-
-    @State private var open: String?
-
-    private var tone: Color {
-        switch area {
-        case .performing: AuraTone.training.mark
-        case .changing: AuraTone.body.mark
-        case .mind: AuraTone.mind.mark
-        }
-    }
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s) {
-                // The page's title block, then the list 24 under it.
-                ScreenTitle(title, subtitle: "Biggest change first, each against where you started. Tap one to see every step.")
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, Space.xl - Space.s)
-                if changes.isEmpty {
-                    EmptyNote(systemImage: "chart.xyaxis.line", title: "Nothing has moved enough yet.",
-                              detail: "Changes show up after about four weeks of your data.")
-                }
-                ForEach(changes) { change in row(change) }
-                Button(action: openMore) {
-                    HStack {
-                        Text(moreTitle)
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .accessibilityHidden(true)
-                    }
-                    .font(.body)
-                    .foregroundStyle(AppTheme.ink)
-                    .padding(.horizontal, Layout.tile)
-                    .frame(minHeight: 56)
-                    .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-                    .overlay { RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-                }
-                .buttonStyle(.pressable)
-                Text(area == .performing ? "Only against your own start." : "Only against your own start. A change in your body isn't good or bad by itself.")
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.quietText)
-            }
-            .padding(.horizontal, Layout.page)
-            .padding(.top, Space.xs)
-            .padding(.bottom, Space.xxxl)
-        }
-        .scrollIndicators(.hidden)
-        .appScreen(.hero, sportSlug: nil)
-        .navigationTitle(area.title)
-        .navigationBarTitleDisplayModeInline()
-    }
-
-    private var title: String {
-        switch area {
-        case .performing: "Every change in how you perform."
-        case .changing: "Every change in your body and training."
-        case .mind: "Every change in how you feel."
-        }
-    }
-
-    private func row(_ change: TwinChange) -> some View {
-        let isOpen = open == change.id
-        return VStack(alignment: .leading, spacing: 0) {
-            Button {
-                withAnimation(.easeInOut(duration: 0.25)) { open = isOpen ? nil : change.id }
-            } label: {
-                HStack(spacing: Space.s) {
-                    VStack(alignment: .leading, spacing: Space.xxs) {
-                        Text(change.name).font(.body).foregroundStyle(AppTheme.ink)
-                        Text(change.fromTo).font(.footnote).monospacedDigit().foregroundStyle(AppTheme.secondaryText)
-                    }
-                    Spacer(minLength: Space.xs)
-                    TwinSparkline(points: change.points, tone: tone).frame(width: 64, height: 28)
-                    Text(change.change)
-                        .scaledFont(size: 19, weight: .light, relativeTo: .body)
-                        .monospacedDigit()
-                        .foregroundStyle(AppTheme.ink)
-                        .frame(minWidth: 70, alignment: .trailing)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-                .padding(.horizontal, Layout.tile)
-                .padding(.vertical, Space.s)
-                .frame(minHeight: 56)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.pressable)
-            .accessibilityLabel("\(change.name), \(change.fromTo), \(change.change)")
-            .accessibilityHint(isOpen ? "Hides the steps" : "Shows every step")
-            if isOpen {
-                VStack(alignment: .leading, spacing: Space.s) {
-                    SeriesChart(points: change.points, band: nil, bars: false, unit: change.unit, tone: tone, daily: false)
-                        .frame(height: 140)
-                    steps(change)
-                    if let lineID = change.lineID, evidenceLines.contains(lineID) {
-                        Button("What goes with it") { openEvidence(lineID) }
-                            .buttonStyle(.secondaryCompact)
-                    }
-                }
-                .padding(.horizontal, Layout.tile)
-                .padding(.bottom, Layout.tile)
-                .transition(.opacity)
-            }
-        }
-        // V9: a row you can press is glass; the open one is the brighter plate.
-        .background(isOpen ? AppTheme.selectedPlate : AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-    }
-
-    /// Every step the value changed, newest first, back to the start.
-    private func steps(_ change: TwinChange) -> some View {
-        let points = change.points
-        var rows: [(date: Date, value: String, delta: String)] = []
-        for index in stride(from: points.count - 1, to: 0, by: -1) {
-            let delta = points[index].value - points[index - 1].value
-            guard abs(delta) > 1e-9 else { continue }
-            rows.append((points[index].date, TwinFormat.value(points[index].value, change.unit), TwinChanges.signed(delta, unit: change.unit)))
-        }
-        if let first = points.first { rows.append((first.date, TwinFormat.value(first.value, change.unit), "start")) }
-        return VStack(spacing: 0) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                HStack {
-                    Text(row.date.formatted(.dateTime.day().month(.abbreviated))).foregroundStyle(AppTheme.secondaryText)
-                    Spacer()
-                    Text(row.value).foregroundStyle(AppTheme.ink)
-                    Text(row.delta).foregroundStyle(AppTheme.secondaryText).frame(width: 96, alignment: .trailing)
-                }
-                .font(.subheadline)
-                .monospacedDigit()
-                .padding(.vertical, Space.s)
-                .overlay(alignment: .top) { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
-            }
-        }
     }
 }
 
@@ -889,7 +545,7 @@ struct SeriesChart: View {
                 .monospacedDigit()
                 .foregroundStyle(AppTheme.quietText)
                 // Ends where the plot ends: the scale's labels take the right gutter.
-                .padding(.trailing, 44)
+                .padding(.trailing, band == nil ? 44 : 64)
                 .accessibilityHidden(true)
             }
         }
@@ -906,9 +562,6 @@ struct SeriesChart: View {
                 RuleMark(y: .value("Usual", band.usual))
                     .foregroundStyle(AppTheme.ink.opacity(0.45))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                    .annotation(position: .top, alignment: .leading, spacing: 3) {
-                        Text("usual").font(.caption2).foregroundStyle(AppTheme.secondaryText.opacity(selectedPoint == nil ? 1 : 0.3))
-                    }
                 if let limit = band.limit, let label = band.limitLabel {
                     RuleMark(y: .value("Line", limit))
                         .foregroundStyle(tone.opacity(0.55))
@@ -969,8 +622,8 @@ struct SeriesChart: View {
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 1, lineCap: .round, dash: [1, 4]))
                     .foregroundStyle(AppTheme.ink.opacity(0.18))
                 AxisValueLabel {
-                    if let v = value.as(Double.self), v == yDomain.lowerBound || v == yDomain.upperBound {
-                        Text(TwinFormat.short(v, unit)).font(.caption2).monospacedDigit().foregroundStyle(AppTheme.quietText)
+                    if let v = value.as(Double.self), let label = axisLabel(v) {
+                        Text(label).font(.caption2).monospacedDigit().foregroundStyle(AppTheme.quietText)
                     }
                 }
             }
@@ -980,9 +633,20 @@ struct SeriesChart: View {
         .animation(.easeInOut(duration: 0.35), value: plotted.count)
     }
 
+    /// The scale's ends, and the usual in place of its middle: its label stands in the gutter, never on the line (N081).
     private var axisValues: [Double] {
         let d = yDomain
-        return [d.lowerBound, (d.lowerBound + d.upperBound) / 2, d.upperBound]
+        return [d.lowerBound, band?.usual ?? (d.lowerBound + d.upperBound) / 2, d.upperBound]
+    }
+
+    private func axisLabel(_ v: Double) -> String? {
+        let d = yDomain
+        if let usual = band?.usual {
+            if v == usual { return AppLanguage.fill(AppLanguage.t("usual %@"), [TwinFormat.short(usual, unit)]) }
+            // An end that would touch the usual's label stays quiet.
+            if abs(v - usual) < (d.upperBound - d.lowerBound) * 0.12 { return nil }
+        }
+        return v == d.lowerBound || v == d.upperBound ? TwinFormat.short(v, unit) : nil
     }
 
     /// The data and the band, padded, then rounded out to the unit's own step (whole hours, 5 bpm, whole days), with
@@ -999,7 +663,7 @@ struct SeriesChart: View {
         high += pad
         let step: Double? = switch unit {
         case "h": 1
-        case "bpm": 5
+        case "bpm", "ms": 5
         case "min": 60
         case "days": 1
         default: nil
@@ -1007,7 +671,7 @@ struct SeriesChart: View {
         if let step {
             low = (low / step).rounded(.down) * step
             high = (high / step).rounded(.up) * step
-            if unit != "bpm" { low = max(low, 0) }
+            if unit != "bpm", unit != "ms" { low = max(low, 0) }
         }
         return low...max(high, low + (step ?? 1))
     }
@@ -1015,184 +679,24 @@ struct SeriesChart: View {
     private var accessibilitySummary: String {
         guard let first = points.first, let last = points.last else { return "No readings yet" }
         var text = tr("\(points.count) readings from \(TwinFormat.day(first.date)) to \(TwinFormat.day(last.date)). Latest \(TwinFormat.value(last.value, unit)).")
-        if let band { text += tr(" Your usual \(TwinFormat.value(band.usual, unit)).") }
+        if let band { text = NowCard.joined(text, tr("Your usual \(TwinFormat.value(band.usual, unit)).")) }
         return text
     }
 }
 
-// MARK: - Depth 1: a reading
+// MARK: - How ATHLE knows this
 
-struct TwinReadingView: View {
-    let reading: TwinReading
-    let heat: [String: WorkoutTagging.Band]
-    let lines: [KnowledgeLine]
-    let openEvidence: (String) -> Void
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var zoomed = false
-    @State private var range = 28
-
-    private var tone: Color { reading.kind == .week || reading.kind == .legs ? AuraTone.training.mark : AuraTone.body.mark }
-
-    /// The body zooms to the part this reading is about.
-    private var zoom: (scale: CGFloat, y: CGFloat) {
-        switch reading.kind {
-        case .sleep: (2.4, 150 * 2.4)
-        case .recovery: (2.2, 95 * 2.2)
-        case .week: (1.8, 42 * 1.8)
-        case .legs: (1.6, -45 * 1.6)
-        }
-    }
-
-    private var shown: [TwinPoint] {
-        guard reading.daily, let last = reading.series.last?.date,
-              let from = Calendar.current.date(byAdding: .day, value: -range, to: last) else { return reading.series }
-        return reading.series.filter { $0.date > from }
-    }
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.l) {
-                bodyZoom
-                Text(reading.title)
-                    .scaledFont(size: 24, weight: .regular, relativeTo: .title2)
-                    .tracking(-0.3)
-                    .foregroundStyle(AppTheme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
-                    Text(reading.figure)
-                        .font(.system(size: 60, weight: .ultraLight))
-                        .monospacedDigit()
-                        .tracking(-2)
-                        .foregroundStyle(reading.lit ? tone : AppTheme.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                    Text(reading.figureNote)
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
-                }
-                if reading.daily, reading.series.count > 7 { rangeTrack }
-                if shown.isEmpty {
-                    EmptyNote(systemImage: "chart.xyaxis.line", title: reading.learning.map { tr("Still learning: \($0).") } ?? "No readings yet.")
-                } else {
-                    SeriesChart(points: shown, band: reading.band, bars: reading.bars, unit: reading.unit, tone: tone, daily: reading.daily,
-                                bins: reading.kind == .sleep ? .day : reading.kind == .week ? .weekOfYear : nil,
-                                span: reading.kind == .sleep ? 2.5 : reading.kind == .recovery ? 10 : nil)
-                        .frame(height: 216)
-                }
-                if !reading.stats.isEmpty {
-                    StatTiles(cells: reading.stats.map { ($0.value, $0.label) })
-                }
-                if !reading.factors.isEmpty { factors }
-                if !lines.isEmpty { reads }
-            }
-            .padding(.horizontal, Layout.page)
-            .padding(.top, Space.xs)
-            .padding(.bottom, Space.xxxl)
-        }
-        .scrollIndicators(.hidden)
-        .appScreen(.hero, sportSlug: nil)
-        .navigationTitle(reading.kind.label)
-        .navigationBarTitleDisplayModeInline()
-        .onAppear {
-            if reduceMotion { zoomed = true } else { withAnimation(.spring(duration: 0.6, bounce: 0)) { zoomed = true } }
-        }
-    }
-
-    /// 7 d / 4 wk / 3 mo on the app's one pill track (glass track, charcoal thumb).
-    private var rangeTrack: some View {
-        SegmentSwitch(options: [7, 28, 91], selection: $range) { days in
-            days == 7 ? "7 d" : days == 28 ? "4 wk" : "3 mo"
-        }
-        .fixedSize()
-    }
-
-    private var bodyZoom: some View {
-        ZStack {
-            AuraBackground(.body, focus: .center, radius: 220)
-            TrainingBodyView(brightness: [:], showsLabels: false, facing: .front, heat: heat)
-                .frame(width: 170, height: 340)
-                .scaleEffect(zoomed ? zoom.scale : 1)
-                .offset(y: zoomed ? zoom.y : 0)
-        }
-        .frame(height: 230)
-        .frame(maxWidth: .infinity)
-        .environment(\.colorScheme, .dark)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-        .accessibilityHidden(true)
-    }
-
-    private var factors: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("The signs behind the word")
-                .font(.footnote)
-                .foregroundStyle(AppTheme.secondaryText)
-                .padding(.bottom, Space.xs)
-            ForEach(reading.factors, id: \.name) { factor in
-                HStack(spacing: Space.s) {
-                    ZStack {
-                        if factor.outside { Circle().strokeBorder(tone.opacity(0.4), lineWidth: 1).frame(width: 12, height: 12) }
-                        Circle().fill(factor.outside ? tone : AppTheme.ink.opacity(0.25)).frame(width: 6, height: 6)
-                    }
-                    .frame(width: 12)
-                    Text(factor.name).font(.body).foregroundStyle(AppTheme.ink)
-                    Spacer()
-                    Text(factor.value).font(.subheadline).monospacedDigit().foregroundStyle(AppTheme.secondaryText)
-                }
-                .frame(minHeight: Layout.barButton)
-                .overlay(alignment: .top) { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
-                .accessibilityElement(children: .combine)
-            }
-        }
-    }
-
-    private var reads: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            Text("What the twin reads here")
-                .font(.footnote)
-                .foregroundStyle(AppTheme.secondaryText)
-            ForEach(lines) { line in
-                let hasEvidence = line.evidence != nil && !line.safety
-                Button { if hasEvidence { openEvidence(line.id) } } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                        Text(line.text)
-                            .font(.body)
-                            .foregroundStyle(AppTheme.ink)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: Space.xxs)
-                        if hasEvidence {
-                            Text("Evidence").font(.footnote).foregroundStyle(AppTheme.secondaryText)
-                            Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.medium))
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .accessibilityHidden(true)
-                        }
-                    }
-                    .padding(Layout.tile)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    // V9: a line that opens its evidence is glass; one that doesn't is a quiet tile.
-                    .background(hasEvidence ? AppTheme.glass : AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-                    .overlay {
-                        if hasEvidence {
-                            RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1)
-                        }
-                    }
-                }
-                .buttonStyle(.pressable)
-                .disabled(!hasEvidence)
-            }
-        }
-    }
-}
-
-// MARK: - Depth 2: the evidence
-
-struct TwinEvidenceView: View {
+/// One line, opened (canon: "How ATHLE knows this"): the sentence, its chart, what it is based on, all values behind a
+/// closed row, and "Not right?" as the caller's own row.
+struct TwinEvidenceView<Footer: View>: View {
     let line: KnowledgeLine
+    @ViewBuilder let notRight: () -> Footer
 
     private var evidence: TwinEvidence? { line.evidence }
+    private var unit: String { evidence.map { TwinFormat.unit(of: $0, area: line.area) } ?? "" }
     private var tone: Color { line.area == .games ? AuraTone.game.mark : line.area == .training ? AuraTone.training.mark : AuraTone.body.mark }
+    /// Only a line that puts two things side by side needs the sentence about cause.
+    private var compares: Bool { evidence?.groups != nil || line.id == "body.legs" }
 
     var body: some View {
         ScrollView {
@@ -1202,31 +706,30 @@ struct TwinEvidenceView: View {
                     .tracking(-0.3)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
                 if let evidence {
                     VStack(alignment: .leading, spacing: Space.s) {
                         Text(evidence.caption).font(.footnote).foregroundStyle(AppTheme.secondaryText)
                         if let groups = evidence.groups, groups.count == 2 {
-                            PairedDots(groups: groups, unit: evidence.unit, tone: tone).frame(height: 220)
+                            PairedDots(groups: groups, unit: unit, tone: tone).frame(height: 220)
                         } else if !evidence.points.isEmpty {
                             // No band here: the line's own sentence says the usual, by its own rule.
-                            SeriesChart(points: evidence.points, band: nil,
-                                        bars: evidence.style == .bars, unit: evidence.unit, tone: tone, daily: true)
+                            SeriesChart(points: evidence.points, band: nil, bars: evidence.style == .bars, unit: unit, tone: tone, daily: true)
                                 .frame(height: 200)
                         }
                     }
                     .padding(Layout.card)
                     .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-                    basis(evidence)
                 }
-                Text(line.basis)
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("This goes with it, it doesn't cause it. Read only against your own usual, on this phone.")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let evidence { readings(evidence) }
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text(line.basis)
+                    if compares { Text("They happen together. That doesn't prove one causes the other.") }
+                }
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                if let evidence { HowRow(title: "All values") { values(evidence) } }
+                notRight()
             }
             .padding(.horizontal, Layout.page)
             .padding(.top, Space.xs)
@@ -1234,98 +737,40 @@ struct TwinEvidenceView: View {
         }
         .scrollIndicators(.hidden)
         .appScreen(.hero, sportSlug: nil)
-        .navigationTitle("Evidence")
+        .navigationTitle(BodyPage.howKnown)
         .navigationBarTitleDisplayModeInline()
+        .toolbar(.visible, for: .navigationBar)
     }
 
-    private func basis(_ evidence: TwinEvidence) -> some View {
-        let count = evidence.groups.map { $0.reduce(0) { $0 + $1.values.count } } ?? evidence.points.count
-        let span: Int? = {
-            guard let first = evidence.points.first?.date, let last = evidence.points.last?.date else { return nil }
-            return max(1, Int((last.timeIntervalSince(first) / (7 * 86_400)).rounded()))
-        }()
-        var cells: [(String, String)] = [("\(count)", "readings")]
-        if let span { cells.append((tr("\(span) wk"), "of your data")) }
-        if evidence.halvesAgree == true { cells.append(("2 of 2", "halves agree")) }
-        return StatTiles(cells: cells)
-    }
-
-    /// The raw readings: newest first for a series, each group's values for a comparison.
-    @ViewBuilder
-    private func readings(_ evidence: TwinEvidence) -> some View {
+    /// The raw values: newest first for a series, each group's values for a comparison.
+    private func values(_ evidence: TwinEvidence) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("The readings").font(.footnote).foregroundStyle(AppTheme.secondaryText).padding(.bottom, Space.xs)
+            if evidence.halvesAgree == true {
+                Text("Seen in older and newer weeks.").font(.footnote).foregroundStyle(AppTheme.secondaryText).padding(.bottom, Space.xs)
+            }
             if let groups = evidence.groups {
                 ForEach(groups, id: \.label) { group in
-                    HStack(alignment: .top) {
-                        Text(group.label).foregroundStyle(AppTheme.secondaryText)
-                        Spacer()
-                        Text(group.values.map { TwinFormat.value($0, evidence.unit) }.joined(separator: ", "))
-                            .foregroundStyle(AppTheme.ink)
-                            .multilineTextAlignment(.trailing)
-                    }
-                    .font(.subheadline)
-                    .monospacedDigit()
-                    .padding(.vertical, Space.s)
-                    .overlay(alignment: .top) { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
+                    row(group.label, group.values.map { AppLanguage.t(TwinFormat.value($0, unit)) }.joined(separator: ", "), marked: false)
                 }
             } else {
                 ForEach(Array(evidence.points.reversed().prefix(40).enumerated()), id: \.offset) { _, point in
-                    HStack {
-                        Text(TwinFormat.day(point.date)).foregroundStyle(AppTheme.secondaryText)
-                        Spacer()
-                        Text(TwinFormat.value(point.value, evidence.unit)).foregroundStyle(point.marked ? tone : AppTheme.ink)
-                    }
-                    .font(.subheadline)
-                    .monospacedDigit()
-                    .padding(.vertical, Space.s)
-                    .overlay(alignment: .top) { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
+                    row(TwinFormat.day(point.date), TwinFormat.value(point.value, unit), marked: point.marked)
                 }
             }
         }
     }
-}
 
-/// Small number tiles under a chart (a reading's stats, the evidence's counts): up to three to a row, equal columns,
-/// 12 apart, every tile in a row as tall as the tallest; a short last row keeps the same column width.
-struct StatTiles: View {
-    let cells: [(String, String)]
-
-    private var columns: Int { min(max(cells.count, 1), 3) }
-
-    var body: some View {
-        VStack(spacing: Space.s) {
-            ForEach(Array(stride(from: 0, to: cells.count, by: columns)), id: \.self) { start in
-                HStack(alignment: .top, spacing: Space.s) {
-                    ForEach(start..<(start + columns), id: \.self) { index in
-                        if index < cells.count {
-                            tile(cells[index])
-                        } else {
-                            Color.clear.frame(maxWidth: .infinity)
-                        }
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-            }
+    private func row(_ name: String, _ value: String, marked: Bool) -> some View {
+        HStack(alignment: .top) {
+            Text(name).foregroundStyle(AppTheme.secondaryText)
+            Spacer()
+            Text(value).foregroundStyle(marked ? tone : AppTheme.ink).multilineTextAlignment(.trailing)
         }
-    }
-
-    private func tile(_ cell: (String, String)) -> some View {
-        VStack(alignment: .leading, spacing: Space.xxs) {
-            Text(cell.0)
-                .scaledFont(size: 22, weight: .light, relativeTo: .title2)
-                .monospacedDigit()
-                .foregroundStyle(AppTheme.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Text(cell.1)
-                .font(.caption)
-                .foregroundStyle(AppTheme.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(Layout.tile)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+        .font(.subheadline)
+        .monospacedDigit()
+        .padding(.vertical, Space.s)
+        .overlay(alignment: .top) { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
+        .accessibilityElement(children: .combine)
     }
 }
 

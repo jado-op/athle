@@ -51,7 +51,7 @@ final class LessonOpeningUITests: XCTestCase {
         let area = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Training science")).firstMatch
         XCTAssertTrue(area.waitForExistence(timeout: 20))
         area.tap()
-        let lesson = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "How training makes you better")).firstMatch
+        let lesson = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "You get fitter after training")).firstMatch
         XCTAssertTrue(lesson.waitForExistence(timeout: 10), "the area lists its lessons")
         lesson.tap()
         let opened = lessonOpened(app)

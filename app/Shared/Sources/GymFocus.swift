@@ -16,7 +16,7 @@ public enum GymFocus: String, Codable, Sendable, CaseIterable, Identifiable {
 
     public var title: String {
         switch self {
-        case .auto: "You pick"
+        case .auto: "ATHLE's pick"
         case .upper: "Upper body"
         case .lower: "Legs"
         case .core: "Core"
@@ -72,9 +72,9 @@ public enum GymLength: Int, Codable, Sendable, CaseIterable, Identifiable {
     /// One line on what the length holds.
     public var detail: String {
         switch self {
-        case .quick: "The anchor lifts, nothing extra"
-        case .standard: "Anchors, power and accessories"
-        case .full: "Everything, plus a bike or rower finisher"
+        case .quick: "The main lifts, nothing extra"
+        case .standard: "Main lifts, fast strength, extra exercises"
+        case .full: "Everything, with endurance at the end"
         }
     }
 }
@@ -138,6 +138,9 @@ public struct GymHistory: Sendable, Equatable {
     public var legsTwinDays: Int? = nil
     /// A big push-up day that holds the upper body (`PushUpLoad`), so the advisor can name it.
     public var pushUps: PushUpLoad.Exposure? = nil
+    /// Any strength workout in the athlete's whole history. Without one nothing is said about the past (F091, F312), and the
+    /// first pick is a bit of everything.
+    public var everTrained: Bool = true
 
     /// The upper body's gym-only clock, before push-ups were folded in (nil: no gym upper session in two weeks).
     public var gymUpperDaysSince: Int? = nil
@@ -212,6 +215,8 @@ public struct GymRequest: Sendable, Equatable {
     public var lastAccessories: Set<String>
     /// Why this focus, in one sentence (from the advisor, or the athlete's own pick).
     public var note: String?
+    /// The other reasons and the numbers behind them, whole sentences, for "Why this one?".
+    public var details: [String] = []
     /// The advisor found nothing meaningful left to train today (Phase 2.7, owner Q1): only core was open and core
     /// had no reason of its own. Set only when the athlete didn't pick the focus; the planner then plans rest.
     public var noMeaningfulFocus: Bool = false
@@ -232,12 +237,14 @@ public struct GymRequest: Sendable, Equatable {
     }
 }
 
-/// "You pick": which focus today, and why — in the athlete's words.
+/// ATHLE's pick: which focus today, and why — in plain words.
 public struct GymAdvice: Sendable, Equatable {
     public var focus: GymFocus
     public var length: GymLength
-    /// One sentence: "Legs today — upper body yesterday, core two days ago."
+    /// The strongest reason, one short sentence for the card: "Your legs need one more day."
     public var reason: String
+    /// Every other reason and the numbers, for "Why this one?".
+    public var details: [String] = []
     /// Focuses that aren't a good idea today, with the reason ("Game tomorrow").
     public var notToday: [GymFocus: String]
     /// Nothing meaningful left to train today (owner Q1, Phase 2.7): upper and lower body are resting or at the week's
@@ -257,56 +264,53 @@ public enum GymAdvisor {
         // the session's focus, whatever else is due (phase 2 §1; `PainFilter` keeps it out).
         let lowerPain = PainArea.allCases.first { PainFilter.isLowerBody($0) && day.painAreas.contains($0) }
         let upperPain = PainArea.allCases.first { [.shoulder, .chest, .arm, .back, .neck].contains($0) && day.painAreas.contains($0) }
-        if let area = lowerPain { legsBlocked = tr("Pain in your \(area.title.lowercased()) — it stays out until you say it's gone") }
-        else if day.gameToday { legsBlocked = tr("\(day.Event) today") }
-        else if day.daysToNextGame == 1 { legsBlocked = tr("\(day.Event) tomorrow — legs stay fresh") }
-        else if day.daysSinceLastGame == 1 { legsBlocked = tr("You \(day.eventPast) yesterday") }
-        else if day.twinHoldsLegsAfterGame { legsBlocked = tr("You usually still feel a \(day.event) two days later") }
-        else if day.context.lowerFatigue >= 2 { legsBlocked = "You said your legs are still tired" }
-        else if day.soreLegs { legsBlocked = "Your legs are sore" }
+        // Beside each focus a few words ("Rest one more day"); on the card one whole sentence (`GymReason`).
+        var legsWhy: GymReason?
+        if lowerPain != nil { (legsBlocked, legsWhy) = ("Leaves out what hurts", .pain) }
+        else if day.gameToday { (legsBlocked, legsWhy) = (tr("\(day.Event) today"), nil) }
+        else if day.daysToNextGame == 1 { (legsBlocked, legsWhy) = (tr("\(day.Event) tomorrow"), .legsFreshTomorrow(day.Event)) }
+        else if day.daysSinceLastGame == 1 { (legsBlocked, legsWhy) = (tr("You \(day.eventPast) yesterday"), .legsAfterGame) }
+        else if day.twinHoldsLegsAfterGame { (legsBlocked, legsWhy) = (tr("You usually still feel a \(day.event) two days later"), .legsAfterGame) }
+        else if day.context.lowerFatigue >= 2 { (legsBlocked, legsWhy) = ("You said your legs are tired", .legsTired) }
+        else if day.soreLegs { (legsBlocked, legsWhy) = ("Your legs are sore", .legsTired) }
         else if let area = PainReturn.firstLight(day, among: [.hip, .leg, .knee, .ankle]) {
             // The first days back after pain (`PainReturn`): legs aren't the session's focus yet.
-            legsBlocked = tr("Your \(area.title.lowercased()) is easing back in after the pain cleared")
+            (legsBlocked, legsWhy) = (tr("Easing back in: \(area.title)"), .easing)
         }
-        else if day.practice == .hard { legsBlocked = "Hard practice today already loads your legs" }
-        else if let left = history.legsHeldByTwin, let days = history.legsTwinDays {
-            // The twin's own finding, said as such (one analyst, every why traceable).
-            legsBlocked = tr("Your legs usually need \(days) days after a hard session — ready \(left == 1 ? "tomorrow" : "in \(left) days")")
+        else if day.practice == .hard { (legsBlocked, legsWhy) = ("Practice was enough for your legs", .legsPractice) }
+        else if let left = history.legsHeldByTwin {
+            // The twin's own finding: this athlete's legs usually need longer (its number stands under "Why this one?").
+            (legsBlocked, legsWhy) = (Self.restDays(left), .legsNeedDays(left))
         }
         else if let since = history.daysSince[.lower], since < history.recoveryDays(.lower) {
             let left = history.recoveryDays(.lower) - since
-            legsBlocked = since == 0 ? "Legs trained today" : since == 1 ? "Legs trained yesterday"
-                : tr("Legs trained \(since == 2 ? "two" : "\(since)") days ago — \(left == 1 ? "one more day" : "\(left) more days") to recover")
+            (legsBlocked, legsWhy) = (since == 0 ? "Legs trained today" : Self.restDays(left), .legsNeedDays(left))
         }
-        else if let cardio = history.legsHeldByCardio {
-            let left = cardio.daysLeft
-            legsBlocked = tr("Your \(cardio.noun) \(ago(cardio.daysAgo)) was hard on the legs — ready \(left == 1 ? "tomorrow" : "in \(left) days")")
-        }
-        else if let hours = history.measuredSleepHours, hours < 6 { legsBlocked = "Under 6 h of sleep — no heavy legs today" }
-        else if let heavy = day.recent.daysSinceHeavyLower, heavy <= 1 { legsBlocked = "Legs trained yesterday" }
+        else if let cardio = history.legsHeldByCardio { (legsBlocked, legsWhy) = (Self.restDays(cardio.daysLeft), .legsAfterCardio(cardio)) }
+        else if let hours = history.measuredSleepHours, hours < 6 { (legsBlocked, legsWhy) = ("Too little sleep for heavy legs", nil) }
+        else if let heavy = day.recent.daysSinceHeavyLower, heavy <= 1 { (legsBlocked, legsWhy) = (Self.restDays(1), .legsNeedDays(1)) }
         if let legsBlocked {
             notToday[.lower] = legsBlocked
             notToday[.full] = legsBlocked
         }
-        if let area = upperPain {
-            let why = tr("Pain in your \(area.title.lowercased()) — it stays out until you say it's gone")
-            notToday[.upper] = why
-            if notToday[.full] == nil { notToday[.full] = why }
-        } else if let area = PainReturn.firstLight(day, among: [.shoulder, .chest, .arm, .back, .neck]) {
-            let why = tr("Your \(area.title.lowercased()) is easing back in after the pain cleared")
-            notToday[.upper] = why
-            if notToday[.full] == nil { notToday[.full] = why }
+        var upperWhy: GymReason?
+        var upperBlocked: String?
+        if upperPain != nil { (upperBlocked, upperWhy) = ("Leaves out what hurts", .pain) }
+        else if let area = PainReturn.firstLight(day, among: [.shoulder, .chest, .arm, .back, .neck]) {
+            (upperBlocked, upperWhy) = (tr("Easing back in: \(area.title)"), .easing)
         } else if day.context.upperFatigue >= 2 {
-            notToday[.upper] = "You said your upper body is still tired"
-            if notToday[.full] == nil { notToday[.full] = "You said your upper body is still tired" }
+            (upperBlocked, upperWhy) = ("You said your upper body is tired", .upperTired)
         } else if history.upperHeldByPushUps, let push = history.pushUps {
-            let why = tr("\(push.count) push-ups \(ago(push.daysAgo)) — upper body gets its rest")
-            notToday[.upper] = why
-            if notToday[.full] == nil { notToday[.full] = why }
+            (upperBlocked, upperWhy) = (push.daysAgo == 0 ? tr("\(push.count) push-ups today. Rest your arms")
+                                        : push.daysAgo == 1 ? tr("\(push.count) push-ups yesterday. Rest your arms")
+                                        : tr("\(push.count) push-ups \(push.daysAgo) days ago. Rest your arms"), .pushUps(push))
         } else if let since = history.daysSince[.upper], since < history.recoveryDays(.upper) {
-            let why = since == 0 ? "Upper body trained today" : "Upper body trained yesterday"
-            notToday[.upper] = why
-            if notToday[.full] == nil { notToday[.full] = why }
+            let left = history.recoveryDays(.upper) - since
+            (upperBlocked, upperWhy) = (since == 0 ? "Upper body trained today" : Self.restDays(left), .upperNeedsDays(left))
+        }
+        if let upperBlocked {
+            notToday[.upper] = upperBlocked
+            if notToday[.full] == nil { notToday[.full] = upperBlocked }
         }
 
         // Two days before a game legs may train, but short and light (Part 2, A6):
@@ -354,6 +358,8 @@ public enum GymAdvisor {
             .filter { notToday[$0] == nil }
             .sorted { (scores[$0] ?? 0) != (scores[$1] ?? 0) ? (scores[$0] ?? 0) > (scores[$1] ?? 0) : $0.rawValue < $1.rawValue }
         var focus = ranked.first ?? .core
+        // Never lifted with ATHLE: a bit of everything, unless something above holds one half back.
+        if !history.everTrained, notToday[.full] == nil { focus = .full }
         // A core session needs its own reason (owner Q1, Phase 2.7): a trunk or movement-control goal, trunk work
         // missing for a week, or a sport where the trunk leads with none in four days. Otherwise the next open focus
         // that still has something to build trains; with none, nothing is added — rest, not a filler session.
@@ -367,13 +373,15 @@ public enum GymAdvisor {
         // in season the gym keeps strength, it doesn't chase more.
         var length: GymLength = day.phase == .inSeason || day.stage == .foundation ? .quick : .standard
         if day.phase == .offSeason, day.experience != .beginner, day.age >= 15 { length = .standard }
-        var sleepNote: String?
+        // The first workouts and an unknown season: half an hour (`StarterRules`).
+        if StarterRules.isFirst(day) || day.seasonUnknown { length = .quick }
+        var sleep: GymReason?
         if let hours = history.measuredSleepHours, hours < 7 {
             length = .quick
-            sleepNote = tr("you slept \(Self.hours(hours)) — shorter today")
+            sleep = .shortNight(Self.hours(hours))
         } else if let average = history.measuredSleepAverage, average < 7 {
             length = .quick
-            sleepNote = tr("sleep has been short lately (\(Self.hours(average)) a night)")
+            sleep = .shortNights(Self.hours(average))
         } else if day.readiness < .normal {
             length = .quick
         }
@@ -384,11 +392,16 @@ public enum GymAdvisor {
         let fallbackCore = focus == .core && (notToday[.upper] != nil || full.contains(.upper)) && (notToday[.lower] != nil || full.contains(.lower))
         if regionsDone || fallbackCore { length = .quick }
 
-        return GymAdvice(focus: focus, length: length,
-                         reason: noMeaningfulFocus ? noFocusReason(notToday: notToday, full: full)
-                             : reason(focus, history: history, notToday: notToday, sleepNote: sleepNote, day: day, full: full),
-                         notToday: notToday, noMeaningfulFocus: noMeaningfulFocus)
+        if noMeaningfulFocus {
+            return GymAdvice(focus: focus, length: length, reason: noFocusReason(notToday: notToday, full: full), notToday: notToday, noMeaningfulFocus: true)
+        }
+        let why = reasons(focus, history: history, legs: legsWhy, upper: upperWhy, sleep: sleep, day: day, full: full)
+        return GymAdvice(focus: focus, length: length, reason: (why.first ?? .turn(focus)).sentence,
+                         details: details(why, history: history, full: full, focus: focus), notToday: notToday)
     }
+
+    /// "Rest one more day": the few words beside a focus.
+    static func restDays(_ left: Int) -> String { left <= 1 ? "Rest one more day" : tr("Rest \(left) more days") }
 
     /// Days without trunk work before it is "repeatedly unavailable" (owner Q1). A coaching heuristic, not a finding.
     static let coreGapDays = 7
@@ -408,11 +421,11 @@ public enum GymAdvisor {
     }
 
     static func noFocusReason(notToday: [GymFocus: String], full: Set<GymRegion>) -> String {
-        let lower = notToday[.lower] ?? (full.contains(.lower) ? "Legs already had this week's hard sets" : nil)
-        let upper = notToday[.upper] ?? (full.contains(.upper) ? "Upper body already had this week's hard sets" : nil)
+        let lower = notToday[.lower] ?? (full.contains(.lower) ? "Your legs did enough this week" : nil)
+        let upper = notToday[.upper] ?? (full.contains(.upper) ? "Your upper body did enough this week" : nil)
         // Each piece is its own sentence and its own key (already said in the language when it came through `tr`).
         let pieces = [lower, upper].compactMap { $0 }.map { AppLanguage.t($0) }.map { $0.hasSuffix(".") ? $0 : $0 + "." }
-        return (pieces + [AppLanguage.t("Nothing left to build today — rest is the plan.")]).joined(separator: " ")
+        return (pieces + [AppLanguage.t("Nothing left to train today. Rest is the plan.")]).joined(separator: " ")
     }
 
     static func hours(_ value: Double) -> String {
@@ -420,63 +433,84 @@ public enum GymAdvisor {
         return rounded == rounded.rounded() ? "\(Int(rounded)) h" : String(format: "%.1f h", rounded)
     }
 
-    static func ago(_ days: Int?) -> String {
-        guard let days else { return "not in two weeks" }
-        switch days {
-        case 0: return "today"
-        case 1: return "yesterday"
-        case 2: return "two days ago"
-        default: return tr("\(days) days ago")
-        }
+    /// Every reason for today's pick, strongest first. Safety, then what rests, then the week, then whose turn it is.
+    static func reasons(_ focus: GymFocus, history: GymHistory, legs: GymReason?, upper: GymReason?, sleep: GymReason?, day: TrainingDay,
+                        full: Set<GymRegion>) -> [GymReason] {
+        var out: [GymReason] = []
+        func add(_ reason: GymReason?) { if let reason, !out.contains(reason) { out.append(reason) } }
+        let trainsLegs = focus.regions.contains(.lower), trainsUpper = focus.regions.contains(.upper)
+        for reason in [legs, upper] where reason == .pain || reason == .easing { add(reason) }
+        add(sleep)
+        if !trainsLegs { add(legs) }
+        if !trainsUpper { add(upper) }
+        // Told before the week's bookkeeping: somebody who never trained isn't told what the week lacked.
+        if !history.everTrained { add(.first(focus)) }
+        if day.daysToNextGame == 2, legs == nil { add(trainsLegs ? .fewLegSets(day.Event) : .legsFreshInTwo(day.Event)) }
+        if full.contains(where: focus.regions.contains) { add(.weekFull) }
+        if trainsUpper, history.sides.pullBehind { add(.pullFirst) }
+        if focus.regionsInOrder.contains(where: history.stalledRegions.contains) { add(.stalled) }
+        if history.everTrained { add(.turn(focus)) }
+        return out
     }
 
-    /// "Legs today: upper body yesterday, core two days ago."
-    static func reason(_ focus: GymFocus, history: GymHistory, notToday: [GymFocus: String], sleepNote: String?, day: TrainingDay,
-                       full: Set<GymRegion> = []) -> String {
-        var parts: [String] = []
-        let others = GymRegion.allCases.filter { !focus.regions.contains($0) }
-        // Legs blocked by recovery already says when they were trained: say it once.
-        let legsNote = notToday[.lower].flatMap { focus != .lower && focus != .full ? $0 : nil }
-        for region in others {
-            if region == .lower, legsNote != nil, (history.daysSince[.lower] ?? 99) < history.recoveryDays(.lower) { continue }
-            if region == .upper, let push = history.pushUps, history.daysSince[.upper] == push.daysAgo {
-                parts.append("\(push.count) push-ups \(ago(push.daysAgo))")
-            } else if let days = history.daysSince[region], days <= 3 { parts.append("\(region.title) \(ago(days))") }
+    /// The reasons after the first, and the numbers behind them: whole sentences for "Why this one?".
+    static func details(_ reasons: [GymReason], history: GymHistory, full: Set<GymRegion>, focus: GymFocus) -> [String] {
+        var lines = reasons.dropFirst().filter { if case .turn = $0 { false } else { true } }.map(\.sentence)
+        if reasons.contains(.pullFirst) {
+            lines.append(tr("This week: \(history.sides.push) pushing sets, \(history.sides.pull) pulling."))
         }
-        var sentence = tr("\(focus.title) today")
-        if focus == .full {
-            if parts.isEmpty { parts.append("everything is fresh") }
-        } else if let own = focus.regionsInOrder.first, let days = history.daysSince[own], days >= 3 {
-            parts.append(tr("\(own.title) last \(ago(days))"))
-        } else if let own = focus.regionsInOrder.first, history.daysSince[own] == nil {
-            parts.append(tr("No \(own.title.lowercased()) workout in two weeks"))
-        }
-        var notes: [String] = []
-        if let legsNote { notes.append(legsNote) }
-        if let region = focus.regionsInOrder.first(where: history.stalledRegions.contains) { notes.append(tr("\(region.title) stalled — new angle on it")) }
-        if day.daysToNextGame == 2, notToday[.lower] == nil {
-            notes.append(focus.regions.contains(.lower) ? tr("\(day.event) in two days, so legs stay short and light") : tr("\(day.event) in two days, legs stay fresh"))
-        } else if day.phase == .inSeason, focus.regions.contains(.lower), (history.daysSince[.lower] ?? 14) >= 8 {
-            notes.append("a week without heavy legs is when strength starts to fade in season")
-        }
-        if focus.regions.contains(.upper), history.sides.pullBehind {
-            let sides = history.sides
-            notes.append(tr("pulling first: \(sides.push) pushing sets this week, \(sides.pull) pulling"))
-        }
-        for region in [GymRegion.lower, .upper] where focus.regions.contains(region) && full.contains(region) {
-            if let top = WeekBalance.fullest(region, in: history.groupSets) {
-                notes.append(tr("\(top.group.name) already had \(top.sets) hard sets this week, so the extras stay short"))
+        if reasons.contains(.weekFull) {
+            for region in [GymRegion.lower, .upper] where focus.regions.contains(region) && full.contains(region) {
+                if let top = WeekBalance.fullest(region, in: history.groupSets) { lines.append(tr("\(top.group.name): \(top.sets) hard sets this week.")) }
             }
         }
-        if let sleepNote { notes.append(sleepNote) }
-        // One short sentence per note, not one long run-on line.
-        let tail = notes.map { (note: String) -> String in
-            let first = note.prefix(1).uppercased()
-            let end = note.hasSuffix(".") ? "" : "."
-            return " " + first + String(note.dropFirst()) + end
-        }.joined()
-        if parts.isEmpty { return sentence + "." + tail }
-        return sentence + ": " + parts.joined(separator: ", ") + "." + tail
+        if let days = history.legsTwinDays, history.legsHeldByTwin != nil {
+            lines.append(tr("Your legs usually need \(days) days after a hard workout."))
+        }
+        return lines
+    }
+}
+
+/// Why ATHLE picked today's focus. A case per reason and one whole sentence for each, so nothing is glued together and
+/// every language can say it its own way (F091, F162, DE02, B245).
+public enum GymReason: Sendable, Equatable {
+    case pain, easing
+    case shortNight(String), shortNights(String)
+    case legsFreshTomorrow(String), legsAfterGame, legsTired, legsPractice, legsNeedDays(Int), legsAfterCardio(LegCardio)
+    case upperTired, upperNeedsDays(Int), pushUps(PushUpLoad.Exposure)
+    case fewLegSets(String), legsFreshInTwo(String)
+    case weekFull, pullFirst, stalled
+    case first(GymFocus), turn(GymFocus)
+
+    public var sentence: String {
+        switch self {
+        case .pain: "It leaves out what hurts."
+        case .easing: "Easy start for the sore spot."
+        case .shortNight(let hours): tr("Shorter today, you slept \(hours).")
+        case .shortNights(let hours): tr("Shorter today, you've slept about \(hours) a night lately.")
+        case .legsFreshTomorrow(let event): tr("\(event) tomorrow, so your legs stay fresh.")
+        case .legsAfterGame: "You competed lately, so your legs rest."
+        case .legsTired: "Your legs are tired, so they rest."
+        case .legsPractice: "Practice was enough for your legs."
+        case .legsNeedDays(let days): days <= 1 ? "Your legs need one more day." : tr("Your legs need \(days) more days.")
+        case .legsAfterCardio(let cardio): cardio.restSentence
+        case .upperTired: "Your arms and shoulders are tired, so they rest."
+        case .upperNeedsDays(let days): days <= 1 ? "Your upper body needs one more day." : tr("Your upper body needs \(days) more days.")
+        case .pushUps(let push): tr("You did \(push.count) push-ups, so your arms rest.")
+        case .fewLegSets(let event): tr("\(event) in two days, so only a few leg sets.")
+        case .legsFreshInTwo(let event): tr("\(event) in two days, so your legs stay fresh.")
+        case .weekFull: "Fewer sets, your week was big."
+        case .pullFirst: "More pulling today, to balance your week."
+        case .stalled: "A new main lift, because the last one stopped going up."
+        case .first(.full), .first(.auto): "A good first gym workout: a bit of everything."
+        case .first(.upper): "Your first gym workout: upper body."
+        case .first(.lower): "Your first gym workout: legs."
+        case .first(.core): "Your first gym workout: core."
+        case .turn(.full), .turn(.auto): "Everything is rested, so a bit of everything."
+        case .turn(.upper): "It's time for your upper body again."
+        case .turn(.lower): "It's time for your legs again."
+        case .turn(.core): "It's time for your core again."
+        }
     }
 }
 
@@ -493,22 +527,22 @@ enum GymSlots {
     /// pull joins as an anchor, and the press comes last (a quick session keeps the two pulls).
     static func anchors(_ focus: GymFocus, legBudget: Int, pullFirst: Bool = false) -> [Slot] {
         let squat = Slot(block: .primaryStrength, groups: ["squat-bilateral", "single-leg-knee"],
-                         why: "Anchor: squat strength — the base for acceleration, jumping and landing.")
+                         why: "Main lift: strong legs for fast starts, jumps and landings.")
         let hinge = Slot(block: .primaryStrength, groups: ["hinge-bilateral", "hinge-hip-extension", "single-leg-hip"],
-                         why: "Anchor: hip-hinge strength — the engine for sprinting and jumping.")
+                         why: "Main lift: the back of your legs. It drives sprints and jumps.")
         let singleLeg = Slot(block: .secondaryStrength, groups: ["single-leg-knee", "single-leg-hip", "single-leg-lateral"],
-                             why: "Anchor: one leg at a time — how you actually run, cut and land.")
+                             why: "Main lift: one leg at a time, the way you run, turn and land.")
         let pressH = Slot(block: .primaryStrength, groups: ["push-horizontal", "push-incline"],
-                          why: "Anchor: pressing strength for pushing, blocking and fending.")
+                          why: "Main lift: pushing strength for your chest, shoulders and arms.")
         let rowH = Slot(block: .primaryStrength, groups: ["pull-horizontal", "pull-vertical"],
-                        why: "Anchor: pulling strength — balances all the pushing and throwing in sport.")
+                        why: "Main lift: pulling strength. It balances the pushing and throwing in sport.")
         let pullV = Slot(block: .secondaryStrength, groups: ["pull-vertical", "pull-horizontal"],
-                         why: "Anchor: vertical pull for the lats and shoulder health.")
+                         why: "Main lift: pulling down, for your back and shoulders.")
         let pressV = Slot(block: .secondaryStrength, groups: ["push-vertical", "push-incline"],
-                          why: "Anchor: overhead strength for throwing, reaching and contesting.")
-        let antiExt = Slot(block: .accessory, groups: ["anti-extension"], why: "Anchor: a trunk that resists arching — protects the lower back.")
-        let antiRot = Slot(block: .accessory, groups: ["anti-rotation"], why: "Anchor: a trunk that resists twisting passes force from legs to arms.")
-        let antiLat = Slot(block: .accessory, groups: ["anti-lateral", "carry"], why: "Anchor: side strength for cutting, contact and balance.")
+                          why: "Main lift: pushing overhead, for throwing and reaching.")
+        let antiExt = Slot(block: .accessory, groups: ["anti-extension"], why: "Main lift: a core that keeps your back steady.")
+        let antiRot = Slot(block: .accessory, groups: ["anti-rotation"], why: "Main lift: a core that carries power from your legs to your arms.")
+        let antiLat = Slot(block: .accessory, groups: ["anti-lateral", "carry"], why: "Main lift: strong sides for turning, contact and balance.")
         // Research rule 5: upper = one push + one pull, legs = one squat + one
         // hinge, core = anti-extension + anti-rotation, full = lower + upper.
         _ = (pullV, pressV, antiLat)

@@ -18,6 +18,11 @@ enum TwinHeat {
         return heat
     }
 
+    /// "Core: solid." as one sentence.
+    static func named(_ entry: (region: GymRegion, band: WorkoutTagging.Band)) -> String {
+        tr("\(BodyScores.Muscle.label(entry.region)): \(entry.band.title).")
+    }
+
     /// The hardest band in each region that worked, hardest first.
     static func regionBands(_ weeks: [MuscleTraining.GroupWeek]) -> [(region: GymRegion, band: WorkoutTagging.Band)] {
         let found: [(region: GymRegion, band: WorkoutTagging.Band)] = [GymRegion.lower, .upper, .core].compactMap { region in
@@ -33,16 +38,27 @@ enum TwinHeat {
     static func sentence(_ weeks: [MuscleTraining.GroupWeek]) -> String {
         let regions = regionBands(weeks)
         guard let lead = regions.first else { return "A rested week so far." }
-        let name = MuscleTraining.capitalized(lead.region.title)
+        let name = AppLanguage.t(BodyScores.Muscle.label(lead.region))
         var text: String
         switch lead.band {
         case .veryHard: text = tr("\(name) worked very hard.")
         case .solid: text = tr("\(name) had a solid week.")
         case .light: text = tr("\(name) had a light week.")
         }
-        let rest = regions.dropFirst().map { "\($0.region.title) \($0.band.title.lowercased())" }
-        if !rest.isEmpty { text += " " + MuscleTraining.capitalized(rest.joined(separator: ", ")) + "." }
+        for other in regions.dropFirst() { text = NowCard.joined(text, named(other)) }
         return text
+    }
+
+    /// "Legs: ready on Sunday" for each region still resting: whole sentences, one per line.
+    static func readyAgain(_ recovering: [(region: GymRegion, days: Int)], now: Date = .now, calendar: Calendar = .current) -> String? {
+        guard !recovering.isEmpty else { return nil }
+        return recovering.map { entry -> String in
+            let place = AppLanguage.t(BodyScores.Muscle.label(entry.region))
+            guard entry.days > 1, let day = calendar.date(byAdding: .day, value: entry.days, to: calendar.startOfDay(for: now)) else {
+                return tr("\(place): ready tomorrow")
+            }
+            return tr("\(place): ready on \(NowCard.weekday(day))")
+        }.joined(separator: "\n")
     }
 
     static func region(of group: MuscleGroup) -> GymRegion {
@@ -85,6 +101,8 @@ struct TwinWeekView: View {
     let recovering: [(region: GymRegion, days: Int)]
     @ObservedObject var health: HealthInsightsViewModel
     let training: [TwinWeek.Training]
+    /// HRV beside the figure only in Detail: Full; it always stays on its own page.
+    var showsHRV = true
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -98,7 +116,7 @@ struct TwinWeekView: View {
     private var heat: [String: WorkoutTagging.Band] { TwinHeat.map(weeks) }
 
     private var stats: [TwinWeek.Stat] {
-        TwinWeek.stats(snapshot: health.snapshot, training: training, now: .now)
+        TwinWeek.stats(snapshot: health.snapshot, training: training, now: .now).filter { showsHRV || $0.id != HealthMetric.heartRateVariability.rawValue }
     }
 
     private var range: String {
@@ -209,10 +227,10 @@ struct TwinWeekView: View {
     }
 
     private var bodyLabel: String {
-        let parts = TwinHeat.regionBands(weeks).map { "\($0.region.title) \($0.band.title.lowercased())" }
-        let side = facing == .front ? "front" : "back"
-        return tr("Your body from the \(side). ") + (parts.isEmpty ? "Rested this week." : parts.joined(separator: ", ") + ".")
-            + " Tap a muscle for its week."
+        let side = facing == .front ? tr("Your body from the front.") : tr("Your body from behind.")
+        let bands = TwinHeat.regionBands(weeks)
+        let said = bands.isEmpty ? tr("Rested this week.") : bands.map(TwinHeat.named).joined(separator: " ")
+        return [side, said, tr("Tap a muscle.")].joined(separator: " ")
     }
 
     /// Where a callout's line meets the body (fractions of the figure).
@@ -279,27 +297,52 @@ struct TwinWeekView: View {
             // The app's one pill track; picking a side turns the body.
             SegmentSwitch(options: [BodyAnatomy.Facing.front, .back],
                           selection: Binding(get: { facing }, set: { turn(to: $0) })) { side in
-                side == .front ? "Front" : "Back"
+                side == .front ? "Front" : BackWord.figure
             }
             .fixedSize()
 
             HStack(spacing: Space.xs) {
                 ForEach(Array(Self.scale.enumerated()), id: \.offset) { _, band in
-                    VStack(spacing: Space.xs) {
-                        Capsule().fill(HeatScale.color(band)).frame(height: 5)
-                        Text(HeatScale.word(band))
+                    VStack(spacing: Space.xxs) {
+                        ScaleDot(band: band).frame(width: 22, height: 22)
+                        Text(Self.scaleWord(band))
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(AppTheme.secondaryText)
                     }
+                    .frame(maxWidth: .infinity)
                 }
             }
             .padding(.horizontal, Layout.page)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Colour scale: rested, light, solid, very hard")
+            .accessibilityElement(children: .combine)
+            Text("Bigger dots = trained more")
+                .font(.caption)
+                .foregroundStyle(AppTheme.secondaryText)
         }
     }
 
     private static let scale: [WorkoutTagging.Band?] = [nil, .light, .solid, .veryHard]
+
+    private static func scaleWord(_ band: WorkoutTagging.Band?) -> String {
+        switch band {
+        case nil: "Rested"
+        case .light?: "Light"
+        case .solid?: "Solid"
+        case .veryHard?: "Hard"
+        }
+    }
+
+    /// One dot of the figure, larger: the key is drawn with the same ink as the body (`HalftoneInk`), so it can't say
+    /// "brighter" where more is darker.
+    private struct ScaleDot: View {
+        let band: WorkoutTagging.Band?
+
+        var body: some View {
+            let ink = HalftoneInk.heat(band)
+            Circle()
+                .fill(ink.spark ? AuraTone.training.mark : AppTheme.ink.opacity(ink.strength))
+                .frame(width: 34 * ink.size, height: 34 * ink.size)
+        }
+    }
 
     private func turn(to side: BodyAnatomy.Facing) {
         guard side != facing else { return }
@@ -334,13 +377,13 @@ struct TwinWeekView: View {
                         .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    if let ready = BodyStatusWidget.readyAgain(recovering) {
+                    if let ready = TwinHeat.readyAgain(recovering) {
                         Text(ready)
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text("Tap a muscle or a number for its week.")
+                    Text("Tap a muscle.")
                         .font(.footnote)
                         .foregroundStyle(AppTheme.quietText)
                     if health.phase == .empty {
@@ -371,7 +414,7 @@ struct TwinWeekView: View {
                         .foregroundStyle(AppTheme.ink)
                     HStack(spacing: Space.xs) {
                         Circle().fill(HeatScale.color(week?.band)).frame(width: 8, height: 8).accessibilityHidden(true)
-                        Text(week.map { $0.band.title + " this week" } ?? "Rested this week")
+                        Text(week.map { tr("\($0.band.title) this week") } ?? "Rested this week")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.ink.opacity(0.85))
                     }
@@ -403,7 +446,7 @@ struct TwinWeekView: View {
                                 .foregroundStyle(AppTheme.ink)
                                 .lineLimit(1)
                             Spacer(minLength: Space.xs)
-                            Text(item.day.formatted(.dateTime.weekday(.abbreviated)) + " · effort " + HealthFormat.number(item.effort, decimals: 0))
+                            Text(item.day.formatted(.dateTime.weekday(.abbreviated)) + " · " + tr("effort \(HealthFormat.number(item.effort, decimals: 0)) of 10"))
                                 .font(.footnote.monospacedDigit())
                                 .foregroundStyle(AppTheme.secondaryText)
                         }
@@ -436,9 +479,9 @@ struct TwinWeekView: View {
     }
 
     private func readyText(_ days: Int) -> String {
-        if days <= 1 { return "Ready tomorrow" }
+        if days <= 1 { return tr("Ready tomorrow") }
         let day = Calendar.current.date(byAdding: .day, value: days, to: Calendar.current.startOfDay(for: .now)) ?? .now
-        return "Ready " + day.formatted(.dateTime.weekday(.wide))
+        return tr("Ready on \(NowCard.weekday(day))")
     }
 
     private func chart(_ stat: TwinWeek.Stat) -> some View {

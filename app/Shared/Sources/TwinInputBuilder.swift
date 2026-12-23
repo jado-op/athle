@@ -41,9 +41,9 @@ enum TwinInputBuilder {
             // Minutes the athlete or watch gave, else the schedule's length for that day.
             let scheduled = PracticeSchedule.time(on: date, calendar: calendar).map { $0.end - $0.start }.flatMap { $0 > 0 ? $0 : nil }
             return TwinInput.Practice(date: date.addingTimeInterval(17 * 3600), went: log.saidWent, hard: log.hard,
-                                      minutes: log.minutes ?? scheduled, rpe: log.rpe)
+                                      minutes: log.minutes ?? scheduled, rpe: log.rpe, saidHard: log.saidHard)
         }
-        let loads = athlete.sessions.map { TwinInput.Load(date: $0.startedAt, minutes: $0.minutes, rpe: $0.sessionRPE) }
+        let loads = athlete.countedSessions.map { TwinInput.Load(date: $0.startedAt, minutes: $0.minutes, rpe: $0.sessionRPE) }
         let evenings = CompetitionStore.evenings()
         // A game the watch recorded gives its real minutes and measured effort; the athlete's own effort wins,
         // and "didn't play" stays 0.
@@ -65,8 +65,8 @@ enum TwinInputBuilder {
             guard let watch, let watchEffort else { return nil }
             return TwinInput.Load(date: game.date, minutes: watch.minutes, rpe: watchEffort)
         }
-        var built = TwinInput(mornings: mornings, games: athlete.competitions.map(\.date), sessions: athlete.sessions.map(\.startedAt),
-                         lifts: lifts, tests: results, reflections: reflections, practices: practices, loads: loads, intake: state.intake,
+        var built = TwinInput(mornings: mornings, games: athlete.competitions.map(\.date), sessions: athlete.countedSessions.map(\.startedAt),
+                         lifts: lifts, tests: results, reflections: reflections, practices: practices, loads: loads, intake: IntakeRounds.answers(state),
                          sportSlug: athlete.activeSport?.sportSlug, now: now)
         built.gameLoads = gameLoads
         return built

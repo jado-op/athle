@@ -134,6 +134,15 @@ public enum ParentConsentStore {
         }
     }
 
+    /// The server linked a parent's yes to the account just signed in to (a new phone). A request asked on this phone
+    /// that isn't that yes is forgotten, so its later answer can't take the account's yes away.
+    public static func recordAccountApproval(now: Date = .now, defaults: UserDefaults = .standard) {
+        if status(defaults: defaults) != .approved {
+            for key in [requestIdKey, secretKey, parentEmailKey] { defaults.removeObject(forKey: key) }
+        }
+        record(.approved, now: now, defaults: defaults)
+    }
+
     /// Asked on foreground, at most every 5 minutes, while a request is
     /// open — and now and then after a yes, so a parent can withdraw it.
     public static func shouldCheck(now: Date = .now, defaults: UserDefaults = .standard) -> Bool {

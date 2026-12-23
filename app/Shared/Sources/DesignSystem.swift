@@ -463,23 +463,28 @@ public struct PrimaryButtonStyle: ButtonStyle {
         let compact: Bool
         @Environment(\.isEnabled) private var isEnabled
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.dynamicTypeSize) private var typeSize
 
         var body: some View {
             configuration.label
                 .font(.headline.weight(.semibold))
-                // One line, never wrapped: shrink a little first; a row of
-                // buttons that still doesn't fit stacks instead (ButtonRow).
-                .lineLimit(1)
+                // One line: shrink a little first; a row of buttons that still doesn't fit stacks instead
+                // (ButtonRow). F327: at the accessibility text sizes the words take two lines and the button grows.
+                .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.7)
                 .padding(.horizontal, Space.l)
+                .padding(.vertical, typeSize.isAccessibilitySize ? Space.xs : 0)
                 // V9: a charcoal pill with white type ("Next step →" in the reference) — the one thing on
                 // the screen to press; white with dark type on a dark card.
-                .foregroundStyle(AppTheme.onAccent)
+                // F326/BT11: switched off, it is a white pill with an ink edge and readable words (the label says
+                // what is missing), never grey on grey.
+                .foregroundStyle(isEnabled ? AppTheme.onAccent : AppTheme.quietText)
                 .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 44 : 54)
-                .background(Capsule().fill(AppTheme.accent))
-                .overlay { Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5) }
+                .background(Capsule().fill(isEnabled ? AppTheme.accent : AppTheme.selectedPlate))
+                .overlay { Capsule().strokeBorder(isEnabled ? Color.white.opacity(0.12) : AppTheme.ink.opacity(0.25), lineWidth: isEnabled ? 0.5 : 1) }
                 .shadow(color: Color.black.opacity(isEnabled ? 0.16 : 0), radius: 14, x: 0, y: 6)
-                .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.3)
+                .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 1)
                 .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
                 .animation(.spring(response: 0.28, dampingFraction: 1), value: configuration.isPressed)
                 .modifier(PressHaptic(pressed: configuration.isPressed))
@@ -492,21 +497,33 @@ public struct SecondaryButtonStyle: ButtonStyle {
     var compact = false
     public init(compact: Bool = false) { self.compact = compact }
     public func makeBody(configuration: Configuration) -> some View {
+        SecondaryButtonBody(configuration: configuration, compact: compact)
+    }
+
+    private struct SecondaryButtonBody: View {
+        let configuration: Configuration
+        let compact: Bool
+        @Environment(\.dynamicTypeSize) private var typeSize
+
+        var body: some View {
         configuration.label
             .font(.headline)
-            .lineLimit(1)
+            .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+            .multilineTextAlignment(.center)
             .minimumScaleFactor(0.7)
             .padding(.horizontal, Space.l)
+            .padding(.vertical, typeSize.isAccessibilitySize ? Space.xs : 0)
             .foregroundStyle(AppTheme.ink)
             .tint(AppTheme.ink)
             .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 44 : 54)
             // V9: a frosted glass capsule, readable on the mist and on a coloured card.
             .background(AppTheme.glass, in: Capsule())
             .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-            // On the light mist white glass alone barely reads as a button: a faint ink line gives it its edge.
-            .overlay { Capsule().strokeBorder(AppTheme.hairline, lineWidth: 1) }
+            // F322: another action is a white pill with a visible ink hairline (0.25).
+            .overlay { Capsule().strokeBorder(AppTheme.ink.opacity(0.25), lineWidth: 1) }
             .opacity(configuration.isPressed ? 0.75 : 1)
             .modifier(PressScale(pressed: configuration.isPressed))
+        }
     }
 }
 
@@ -1048,10 +1065,19 @@ public struct QuestionPage<Content: View>: View {
 struct QuestionFlowButton: View {
     let title: String
     let enabled: Bool
+    /// F326/BT11: what is missing, written as the step ("Pick your sport"); shown instead of `title` while switched off.
+    var missing: String?
     let action: () -> Void
 
+    init(title: String, enabled: Bool, missing: String? = nil, action: @escaping () -> Void) {
+        self.title = title
+        self.enabled = enabled
+        self.missing = missing
+        self.action = action
+    }
+
     var body: some View {
-        Button(title, action: action)
+        Button(enabled ? title : (missing ?? title), action: action)
             .buttonStyle(.primary)
             .disabled(!enabled)
             .padding(.horizontal, Layout.page)
@@ -1447,20 +1473,26 @@ public struct ItemThumbnail: View {
 }
 
 /// "1 set", "3 sets".
+/// B246: the noun is looked up in the athlete's language (both forms are keys: "set" and "sets"), the number stays first.
 public func countedNoun(_ n: Int, _ singular: String, plural: String? = nil) -> String {
-    "\(n) \(n == 1 ? singular : (plural ?? singular + "s"))"
+    "\(n) \(AppLanguage.t(n == 1 ? singular : (plural ?? singular + "s")))"
 }
 
 /// Human-readable dose, e.g. "3 × 8", "3 × 20s", "2 × 10 contacts".
 public enum DoseFormatter {
     /// In plain words: "3 sets of 8 reps", "2 sets of 30 seconds each side".
     public static func text(_ dose: Dose) -> String {
-        let perSide = dose.perSide == true ? " each side" : ""
+        // B246: whole sentences, with and without "each side".
+        let perSide = dose.perSide == true
         let sets = countedNoun(dose.sets, "set")
         switch dose.kind {
-        case "reps": return tr("\(sets) of \(countedNoun(dose.reps ?? 0, "rep"))\(perSide)")
-        case "time": return tr("\(sets) of \(duration(dose.seconds ?? 0))\(perSide)")
-        case "distance": return "\(dose.sets == 1 ? "1 time" : "\(dose.sets) times") \(Measure.distance(m: dose.metres ?? 0))"
+        case "reps":
+            let reps = countedNoun(dose.reps ?? 0, "rep")
+            return perSide ? tr("\(sets) of \(reps) each side") : tr("\(sets) of \(reps)")
+        case "time":
+            let time = duration(dose.seconds ?? 0)
+            return perSide ? tr("\(sets) of \(time) each side") : tr("\(sets) of \(time)")
+        case "distance": return "\(countedNoun(dose.sets, "time")) \(Measure.distance(m: dose.metres ?? 0))"
         case "contacts": return tr("\(sets) of \(dose.contacts ?? 0) jumps")
         default: return sets
         }
@@ -1470,7 +1502,7 @@ public enum DoseFormatter {
     public static func duration(_ seconds: Int) -> String {
         if seconds < 60 { return tr("\(seconds) seconds") }
         let m = seconds / 60, s = seconds % 60
-        if s == 0 { return m == 1 ? "1 minute" : tr("\(m) minutes") }
+        if s == 0 { return m == 1 ? AppLanguage.t("1 minute") : tr("\(m) minutes") }
         return tr("\(m) min \(s) s")
     }
 
@@ -1552,5 +1584,78 @@ public enum Measure {
     /// the rules, Foundation-only, so the twin and Health cards share them).
     public static func distance(km: Double, imperial: Bool = Measure.imperial) -> String {
         DistanceUnits.amount(km: km, imperial: imperial)
+    }
+}
+
+
+// MARK: - Placeholders, wide text, surfaces, saving (F322, F326, F327, F330)
+
+extension Text {
+    /// F326: a field's placeholder in readable ink (0.62), for `TextField("", text:, prompt: Text.placeholder("…"))`.
+    static func placeholder(_ key: String) -> Text {
+        Text(key).foregroundStyle(AppTheme.quietText)
+    }
+}
+
+/// F327: a title with its value. Beside each other at normal sizes, the value under the title from accessibility1.
+struct AdaptiveRow<Title: View, Value: View>: View {
+    let title: Title
+    let value: Value
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(@ViewBuilder title: () -> Title, @ViewBuilder value: () -> Value) {
+        self.title = title()
+        self.value = value()
+    }
+
+    var body: some View {
+        if typeSize >= .accessibility1 {
+            VStack(alignment: .leading, spacing: Space.xxs) { title; value }
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                title
+                Spacer(minLength: Space.xs)
+                value
+            }
+        }
+    }
+}
+
+/// F322: the four kinds of surface. Information has no plate edge; a field is a flat fill with an ink edge; a row or
+/// tile that goes somewhere is white with a chevron (top right on tiles); the actions are the two button styles.
+enum AppSurface {
+    case info, field, row
+}
+
+extension View {
+    func appSurface(_ kind: AppSurface, cornerRadius: CGFloat = AppTheme.controlCornerRadius) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        return Group {
+            switch kind {
+            case .info:
+                self.background(AppTheme.fill, in: shape)
+            case .field:
+                self.background(AppTheme.tile, in: shape).overlay { shape.strokeBorder(AppTheme.ink.opacity(0.25), lineWidth: 1) }
+            case .row:
+                self.background(AppTheme.selectedPlate, in: shape)
+                    .overlay(alignment: .trailing) {
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(AppTheme.mutedText)
+                            .padding(.trailing, Space.m)
+                            .accessibilityHidden(true)
+                    }
+            }
+        }
+    }
+
+    /// F330: closing with X when something was changed asks once: Save or Discard. Use with a `@State var asking`.
+    /// The page's own bottom button saves; the X sets `asking = true` when `changed`, else closes.
+    func saveYourChangesDialog(isPresented: Binding<Bool>, onSave: @escaping () -> Void, onDiscard: @escaping () -> Void) -> some View {
+        confirmationDialog(tr("Save your changes?"), isPresented: isPresented, titleVisibility: .visible) {
+            Button(tr("Save"), action: onSave)
+            Button(tr("Discard"), role: .destructive, action: onDiscard)
+            Button(tr("Keep editing"), role: .cancel) {}
+        }
     }
 }

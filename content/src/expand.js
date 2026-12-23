@@ -15,6 +15,7 @@
  */
 
 import { MAX_QUALITY_WEIGHT, MIN_QUALITY_WEIGHT } from './schema.js';
+import { VARIANT_NAMES } from './variantNames.js';
 
 function clampWeight(w) {
   return Math.max(MIN_QUALITY_WEIGHT, Math.min(MAX_QUALITY_WEIGHT, w));
@@ -66,7 +67,7 @@ export function expandEquipment(base, chainEntry, chainIndex) {
   return {
     ...base,
     slug: `${base.slug}-${chainEntry.tier}`,
-    name: `${base.name} (${chainEntry.label})`,
+    name: VARIANT_NAMES[`${base.slug}-${chainEntry.tier}`] ?? `${base.name} (${chainEntry.label})`,
     equipment: chainEntry.equipment,
     qualities,
     baseSlug: base.slug,

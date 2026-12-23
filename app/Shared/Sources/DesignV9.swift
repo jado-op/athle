@@ -202,7 +202,7 @@ enum HalftoneFigure {
     }
 }
 
-/// The reference's day-pill check: a small charcoal disc with a tick when chosen, an empty glass ring when not.
+/// The reference's day-pill check: a small white plate with an ink edge and a tick when chosen, an empty glass ring when not.
 /// Readable on the mist (a GlassPuck is white on white there).
 struct CheckPuck: View {
     var on: Bool
@@ -210,12 +210,13 @@ struct CheckPuck: View {
 
     var body: some View {
         ZStack {
-            Circle().fill(on ? AppTheme.accent : AppTheme.glass)
-            Circle().strokeBorder(on ? Color.clear : AppTheme.ink.opacity(0.2), lineWidth: 1)
+            // F323: what is chosen is a white plate with an ink edge and a check; charcoal stays for the action.
+            Circle().fill(on ? AppTheme.selectedPlate : AppTheme.glass)
+            Circle().strokeBorder(on ? AppTheme.ink : AppTheme.ink.opacity(0.2), lineWidth: on ? 1.5 : 1)
             if on {
                 Image(systemName: "checkmark")
                     .font(.system(size: size * 0.45, weight: .semibold))
-                    .foregroundStyle(AppTheme.onAccent)
+                    .foregroundStyle(AppTheme.ink)
             }
         }
         .frame(width: size, height: size)
@@ -224,7 +225,7 @@ struct CheckPuck: View {
     }
 }
 
-/// One segmented switch for the whole app: a glass track, a charcoal thumb that slides to the picked segment.
+/// One segmented switch for the whole app: a glass track, a white plate with an ink edge that slides to the picked segment.
 struct SegmentSwitch<Option: Hashable>: View {
     let options: [Option]
     @Binding var selection: Option
@@ -242,7 +243,7 @@ struct SegmentSwitch<Option: Hashable>: View {
                 } label: {
                     Text(title(option))
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(picked ? AppTheme.onAccent : AppTheme.ink.opacity(0.8))
+                        .foregroundStyle(picked ? AppTheme.ink : AppTheme.ink.opacity(0.8))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .padding(.horizontal, Space.m)
@@ -250,7 +251,9 @@ struct SegmentSwitch<Option: Hashable>: View {
                         .frame(minHeight: Layout.barButton - 6)
                         .background {
                             if picked {
-                                Capsule().fill(AppTheme.accent).matchedGeometryEffect(id: "thumb", in: thumb)
+                                Capsule().fill(AppTheme.selectedPlate)
+                                    .overlay { Capsule().strokeBorder(AppTheme.ink, lineWidth: 1.5) }
+                                    .matchedGeometryEffect(id: "thumb", in: thumb)
                             }
                         }
                         .contentShape(Capsule())
@@ -269,12 +272,29 @@ struct SegmentSwitch<Option: Hashable>: View {
 
 extension View {
     /// A text field or editor on the mist: frosted glass, a bright edge, the control corner radius.
+    /// B237: the whole plate answers a tap (it used to be only the ~22 pt text line): the surface owns a focus state
+    /// and hands it to the field inside.
     func fieldSurface(cornerRadius: CGFloat = AppTheme.controlCornerRadius) -> some View {
+        modifier(FieldSurface(cornerRadius: cornerRadius))
+    }
+}
+
+private struct FieldSurface: ViewModifier {
+    let cornerRadius: CGFloat
+    @FocusState private var focused: Bool
+
+    func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        return padding(.horizontal, Space.m)
+        content
+            .focused($focused)
+            .padding(.horizontal, Space.m)
             .padding(.vertical, Space.s)
-            .background(AppTheme.glass, in: shape)
-            .overlay { shape.strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+            .frame(minHeight: Layout.barButton)
+            // F322: a field is a flat fill with an ink edge.
+            .background(AppTheme.tile, in: shape)
+            .overlay { shape.strokeBorder(AppTheme.ink.opacity(0.25), lineWidth: 1) }
+            .contentShape(shape)
+            .onTapGesture { focused = true }
     }
 }
 
@@ -292,30 +312,35 @@ struct EmptyNote<Action: View>: View {
         self.action = action()
     }
 
+    /// F319: one small left-aligned row (about 72 pt): icon, a short line, one button that brings the data. At most one
+    /// per screen is the rule for the pages that use it; the row itself stays quiet (no plate, no edge: it is information).
     var body: some View {
-        VStack(spacing: 12) {
+        HStack(alignment: .top, spacing: Space.m) {
             Image(systemName: systemImage)
-                .font(.system(size: 20, weight: .light))
+                .font(.system(size: 18, weight: .light))
                 .foregroundStyle(AppTheme.secondaryText)
-                .frame(width: 52, height: 52)
-                .background(AppTheme.glass, in: Circle())
-                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                .frame(width: 36, height: 36)
+                .background(AppTheme.fill, in: Circle())
                 .accessibilityHidden(true)
-            Text(title)
-                .scaledFont(size: 17, weight: .medium, relativeTo: .body)
-                .foregroundStyle(AppTheme.ink)
-                .multilineTextAlignment(.center)
-            if let detail {
-                Text(detail)
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .multilineTextAlignment(.center)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text(title)
+                    .scaledFont(size: 16, weight: .medium, relativeTo: .body)
+                    .foregroundStyle(AppTheme.ink)
+                    .multilineTextAlignment(.leading)
+                if let detail {
+                    Text(detail)
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .multilineTextAlignment(.leading)
+                }
+                action
             }
-            action
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, Space.xxl)
+        .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+        .padding(.vertical, Space.m)
         .padding(.horizontal, Layout.card)
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -421,7 +446,7 @@ struct SheetTopBar<Trailing: View>: View {
         HStack(spacing: Space.m) {
             switch leading {
             case .close: CircleIconButton(systemImage: "xmark", accessibilityLabel: leadingLabel ?? "Close", action: onLeading)
-            case .back: CircleIconButton(systemImage: "chevron.left", accessibilityLabel: leadingLabel ?? "Back", action: onLeading)
+            case .back: CircleIconButton(systemImage: "chevron.left", accessibilityLabel: leadingLabel ?? "Go back", action: onLeading)
             case .none: EmptyView()
             }
             if let progress {
@@ -521,4 +546,20 @@ private struct DrawIn: ViewModifier {
 
 extension View {
     func drawIn() -> some View { modifier(DrawIn()) }
+}
+
+// MARK: - A chosen option (F323)
+
+extension View {
+    /// What is chosen: a white plate with an ink edge (the unchosen option stays glass). Charcoal is for the one action.
+    /// Replaces `.background(on ? AppTheme.accent : AppTheme.glass, in: shape)` and its `AppTheme.onAccent` text.
+    func choicePlate<S: InsettableShape>(_ on: Bool, in shape: S) -> some View {
+        background(on ? AppTheme.selectedPlate : AppTheme.glass, in: shape)
+            .overlay { shape.strokeBorder(on ? AppTheme.ink : AppTheme.glassEdge, lineWidth: on ? 1.5 : 1) }
+    }
+}
+
+extension AppTheme {
+    /// Text on a chosen option's plate (was `onAccent` on charcoal).
+    static func choiceInk(_ on: Bool) -> Color { on ? ink : ink.opacity(0.8) }
 }

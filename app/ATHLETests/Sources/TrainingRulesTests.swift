@@ -112,12 +112,12 @@ final class TrainingRulesTests: XCTestCase {
             XCTAssertEqual(profile(first)?.trains, .deceleration, "landing first: \(first.itemSlug)")
         }
         for item in session.items where item.block == .primaryStrength {
-            XCTAssertTrue(item.effort?.contains("3–4 reps left") ?? false, "\(item.itemSlug): \(item.effort ?? "nil")")
+            XCTAssertTrue(item.effort?.contains("3 or 4 more") ?? false, "\(item.itemSlug): \(item.effort ?? "nil")")
         }
         // Never a maximal or near-failure set for under-18s.
         let older = build(day("basketball", phase: .offSeason, age: 17, experience: .experienced), sport: "basketball")
         for item in older.items where item.block == .primaryStrength {
-            XCTAssertFalse(item.effort?.contains("1–2 reps") ?? false, "under 18: \(item.effort ?? "nil")")
+            XCTAssertFalse(item.effort?.contains("1 or 2 more") ?? false, "under 18: \(item.effort ?? "nil")")
         }
     }
 
@@ -126,7 +126,7 @@ final class TrainingRulesTests: XCTestCase {
         let soccer = build(day("soccer", phase: .offSeason), sport: "soccer")
         XCTAssertTrue(soccer.items.contains { profile($0)?.group == "hamstring-eccentric" }, "soccer: Nordics, \(soccer.items.map(\.itemSlug))")
         XCTAssertTrue(soccer.decision?.reasons.contains(.sportInjuryRisk) ?? false)
-        XCTAssertTrue(soccer.explanation?.parts.contains { $0.question == "What's behind it?" } ?? false)
+        XCTAssertTrue(soccer.explanation?.parts.contains { $0.question == "What is behind it?" } ?? false)
         let baseball = build(day("baseball", phase: .offSeason), sport: "baseball")
         XCTAssertTrue(baseball.items.contains { profile($0)?.group == "shoulder-health" }, "baseball: shoulder work")
         XCTAssertEqual(InjuryPrevention.risks(sport: "soccer", demands: nil).first, .hamstring)
@@ -174,7 +174,7 @@ final class TrainingRulesTests: XCTestCase {
         let builds = SessionTrains.builds(session.items, catalogue: Self.catalogue)
         XCTAssertFalse(builds.isEmpty)
         XCTAssertLessThanOrEqual(builds.count, 3)
-        XCTAssertTrue(session.explanation?.parts.contains { $0.question == "What does it build?" } ?? false)
+        XCTAssertTrue(session.explanation?.parts.contains { $0.question == "What does it train?" } ?? false)
         XCTAssertTrue(session.explanation?.parts.contains { $0.question == "How hard should it feel?" } ?? false)
         XCTAssertFalse(SessionTrains.sets(session.items, catalogue: Self.catalogue).isEmpty)
     }

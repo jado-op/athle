@@ -148,16 +148,21 @@ enum TellModelReader {
         if !goals.isEmpty { out.append(.goals(Array(goals.prefix(3)))) }
         // Safety never depends on the model: the rules' head knock and pain warnings stay.
         if rules.proposals.contains(.headKnock), !out.contains(.headKnock) { out.append(.headKnock) }
-        // Pain the rules read is never lost because the model missed it.
-        if !out.contains(where: { if case .pain = $0 { true } else { false } }) {
-            out += rules.proposals.filter { if case .pain = $0 { true } else { false } }
-        }
+        // A head knock only the model saw: when the rules read "no concussion" or something else about the head, theirs counts.
+        if !rules.proposals.contains(.headKnock), rules.asks.contains(.headHit) || rules.notes.contains(.clearedElsewhere) { out.removeAll { $0 == .headKnock } }
+        // Pain is merged by place: every area the rules read stays, once, with the higher level; the model may add a place.
+        out = mergingPain(out, rules: rules)
         // A sentence the rules left out on purpose could mean the reverse, and a moved game is handled on its own: the
-        // model's reading of the plan is then used only where the rules read the same.
-        if !rules.unsure.isEmpty || !rules.moves.isEmpty {
+        // model's reading of the plan is then used only where the rules read the same thing on the same day.
+        if !rules.unsure.isEmpty || !rules.moves.isEmpty || rules.emergency || rules.support {
+            out.removeAll { proposal in planned(proposal) && !rules.proposals.contains { sameThing($0, proposal, calendar) } }
+            for proposal in rules.proposals where planned(proposal) && !out.contains(where: { sameThing($0, proposal, calendar) }) { out.append(proposal) }
+        }
+        // After fainting or chest pain nothing adds training, whoever read it.
+        if rules.emergency || rules.support {
             out.removeAll { proposal in
                 switch proposal {
-                case .practice, .competition, .competitionOff, .dayStatus, .examWeek, .busy: !rules.proposals.contains(proposal)
+                case .training, .workout, .time, .gameReport, .goals: !rules.proposals.contains(proposal)
                 default: false
                 }
             }
@@ -173,12 +178,13 @@ enum TellModelReader {
             // The shared context: the rules' reading where the model read none of that kind.
             case .fatigue where !out.contains(where: { if case .fatigue = $0 { true } else { false } }): out.append(proposal)
             case .training where !out.contains(where: { if case .training = $0 { true } else { false } }): out.append(proposal)
+            case .practiceDays where !out.contains(where: { if case .practiceDays = $0 { true } else { false } }): out.append(proposal)
             case .workout where !out.contains(where: { if case .workout = $0 { true } else { false } }): out.append(proposal)
             case .equipment where !out.contains(where: { if case .equipment = $0 { true } else { false } }): out.append(proposal)
             case .time where !out.contains(where: { if case .time = $0 { true } else { false } }): out.append(proposal)
             case .result where !out.contains(where: { if case .result = $0 { true } else { false } }): out.append(proposal)
             // Kinds only the rules read (days off, push-ups, a cancelled competition, well again): always kept.
-            case .busy, .pushUps, .competitionOff, .wellAgain: out.append(proposal)
+            case .busy, .pushUps, .competitionOff, .wellAgain, .gameReport, .fatigueOver: if !out.contains(proposal) { out.append(proposal) }
             default: break
             }
         }
@@ -190,6 +196,13 @@ enum TellModelReader {
         if !off.isEmpty {
             out.removeAll { if case .competition(let date, _, _, _) = $0 { off.contains(calendar.startOfDay(for: date)) } else { false } }
         }
+        // What a game was like is never a practice; practice every Tuesday is not only next Tuesday.
+        for proposal in rules.proposals {
+            if case .gameReport(let day, _, _) = proposal { out.removeAll { if case .training(let other, _, _) = $0 { calendar.isDate(other, inSameDayAs: day) } else { false } } }
+            if case .practiceDays = proposal { out.removeAll { if case .practice(_, _, true) = $0 { true } else { false } } }
+            // "Not sore anymore" is not tired.
+            if case .fatigueOver(let regions) = proposal { out.removeAll { if case .fatigue(_, let tired, _) = $0 { tired.allSatisfy(regions.contains) } else { false } } }
+        }
         // Push-ups alone aren't a workout too (the rules leave it out; the model may not).
         if rules.proposals.contains(where: { if case .pushUps = $0 { true } else { false } }),
            !rules.proposals.contains(where: { if case .workout = $0 { true } else { false } }) {
@@ -197,10 +210,81 @@ enum TellModelReader {
         }
         var seen: [TellParser.Proposal] = []
         for p in out where !seen.contains(p) { seen.append(p) }
-        return TellParser.Result(proposals: seen, safety: rules.safety ?? (seen.contains(.headKnock)
-            ? "Hit your head? Stop training and tell an adult. A doctor clears you to play again." : nil),
-            unread: unread.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty },
-            questions: rules.questions, statements: rules.statements)
+        // Questions, moves and everything the rules left out or asked travel with the model's reading; an ask the model
+        // answered (it found the place, the day) is gone.
+        var result = rules
+        result.proposals = seen
+        result.guessedEffort = rules.guessedEffort.filter(seen.contains)
+        result.safety = rules.safety ?? (seen.contains(.headKnock) ? TellSafety.head : nil)
+        var left = unread.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        for line in rules.unsure where !left.contains(where: { $0.lowercased() == line.lowercased() }) { left.append(line) }
+        result.unread = rules.support ? [] : left
+        result.asks = rules.asks.filter { ask in
+            switch ask {
+            case .painPlace: !seen.contains { if case .pain = $0 { true } else { false } }
+            case .tiredPlace: !seen.contains { if case .fatigue = $0 { true } else { false } }
+            case .gameDay: !seen.contains { if case .competition = $0 { true } else { false } }
+            case .workoutParts: !seen.contains { if case .workout(_, _, _, let names, _, _) = $0 { !names.isEmpty } else { false } }
+            case .seasonDay: !seen.contains { if case .season = $0 { true } else { false } }
+            case .gameMoved, .headHit: true
+            }
+        }
+        // An empty workout is asked about, never saved as nothing.
+        result.proposals.removeAll { if case .workout(_, let patterns, let qualities, let names, _, _) = $0 { patterns.isEmpty && qualities.isEmpty && names.isEmpty } else { false } }
+        return result
+    }
+
+    /// The kinds that change the days of the plan.
+    private static func planned(_ proposal: TellParser.Proposal) -> Bool {
+        switch proposal {
+        case .practice, .competition, .competitionOff, .dayStatus, .examWeek, .busy: true
+        default: false
+        }
+    }
+
+    /// The same kind of change on the same day, whatever the opponent, time or length was read as.
+    static func sameThing(_ a: TellParser.Proposal, _ b: TellParser.Proposal, _ calendar: Calendar) -> Bool {
+        switch (a, b) {
+        case (.practice(let x, _, let on), .practice(let y, _, let other)): on == other && calendar.isDate(x, inSameDayAs: y)
+        case (.competition(let x, _, _, _), .competition(let y, _, _, _)): calendar.isDate(x, inSameDayAs: y)
+        case (.competitionOff(let x), .competitionOff(let y)): calendar.isDate(x, inSameDayAs: y)
+        case (.dayStatus(let kind, let x, _), .dayStatus(let other, let y, _)): kind == other && calendar.isDate(x, inSameDayAs: y)
+        case (.examWeek(let x), .examWeek(let y)): calendar.isDate(x, inSameDayAs: y)
+        case (.busy(let x, _), .busy(let y, _)): calendar.isDate(x, inSameDayAs: y)
+        default: a == b
+        }
+    }
+
+    private static func mergingPain(_ proposals: [TellParser.Proposal], rules: TellParser.Result) -> [TellParser.Proposal] {
+        let order = ["little", "some", "lot"]
+        var levels: [(area: String, level: String)] = []
+        func add(_ areas: [String], _ level: String) {
+            for area in areas {
+                if let index = levels.firstIndex(where: { $0.area == area }) {
+                    if (order.firstIndex(of: level) ?? 1) > (order.firstIndex(of: levels[index].level) ?? 1) { levels[index].level = level }
+                } else { levels.append((area, level)) }
+            }
+        }
+        // The rules' level first: they read the athlete's words, the model only guesses "some" when none was said.
+        for case .pain(let areas, let level) in rules.proposals { add(areas, level) }
+        let known = levels.map(\.area)
+        for case .pain(let areas, let level) in proposals { add(areas.filter { !known.contains($0) }, level) }
+        var out: [TellParser.Proposal] = []
+        var placed = false
+        for proposal in proposals {
+            guard case .pain = proposal else { out.append(proposal); continue }
+            if !placed { out += grouped(levels); placed = true }
+        }
+        return placed ? out : out + grouped(levels)
+    }
+
+    /// Areas with the same level on one row.
+    private static func grouped(_ levels: [(area: String, level: String)]) -> [TellParser.Proposal] {
+        var out: [(level: String, areas: [String])] = []
+        for entry in levels {
+            if let index = out.firstIndex(where: { $0.level == entry.level }) { out[index].areas.append(entry.area) } else { out.append((entry.level, [entry.area])) }
+        }
+        return out.map { .pain(areas: $0.areas, level: $0.level) }
     }
 
     /// Today and the next three weeks written out, so the model never has to count days.

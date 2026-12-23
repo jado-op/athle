@@ -47,8 +47,33 @@ public enum AppLanguage {
     public static var current: String { Store.shared.current }
 
     /// The locale that matches it (dates and numbers follow the language when the athlete picked one).
+    /// B175: the language the athlete picked plus the phone's own region, so the clock style (24 h or AM/PM), the first
+    /// weekday and number format stay the phone's. pt-BR already has a region.
     public static var locale: Locale {
-        chosen.map { Locale(identifier: $0) } ?? .autoupdatingCurrent
+        guard let code = chosen else { return .autoupdatingCurrent }
+        let id = code.replacingOccurrences(of: "-", with: "_")
+        if code.contains("-") { return Locale(identifier: id) }
+        if let region = Locale.autoupdatingCurrent.region?.identifier, !region.isEmpty {
+            return Locale(identifier: "\(id)_\(region)")
+        }
+        return Locale(identifier: id)
+    }
+
+    /// B175: the user's calendar with this locale, for weekday and month names made in code.
+    public static var calendar: Calendar {
+        var calendar = Calendar.autoupdatingCurrent
+        calendar.locale = locale
+        return calendar
+    }
+
+    /// B177: widgets and the Watch run in their own process, so the phone sends its language along. nil clears an
+    /// earlier choice (the phone follows the iPhone). Never called on the phone itself.
+    public static func adopt(_ code: String?) {
+        let defaults = UserDefaults.standard
+        let wanted = code.flatMap { supported.contains($0) ? $0 : nil }
+        guard defaults.string(forKey: storageKey) != wanted else { return }
+        if let wanted { defaults.set(wanted, forKey: storageKey) } else { defaults.removeObject(forKey: storageKey) }
+        Store.shared.reset()
     }
 
     /// Pick a language (nil = like the iPhone). Text in the app changes at once; system texts (alerts from iOS,

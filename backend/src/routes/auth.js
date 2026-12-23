@@ -133,6 +133,7 @@ export function authRouter({
     }
 
     await linkConsent(prisma, consent, athlete.id);
+    const consentApproved = await hasLinkedConsent(prisma, athlete.id);
 
     const token = signSessionToken(athlete.id, { secret: sessionSecret });
     res.json({
@@ -148,6 +149,8 @@ export function authRouter({
         birthDate: athlete.birthDate,
         createdAt: athlete.createdAt,
       },
+      // A parent's yes kept with the account: a new phone doesn't know it, and would ask the parent again.
+      ...(consentApproved ? { consent: 'approved' } : {}),
     });
   }
 
@@ -170,6 +173,16 @@ export async function linkConsent(prisma, consent, athleteId) {
     return count > 0;
   } catch (err) {
     console.error('[consent] link failed', err?.code ?? err?.name ?? '');
+    return false;
+  }
+}
+
+/** Whether a parent's yes is kept with this account. Best effort: sign-in never fails over it. */
+async function hasLinkedConsent(prisma, athleteId) {
+  try {
+    return Boolean(await prisma.consentRequest.findFirst({ where: { athleteId, status: 'approved' } }));
+  } catch (err) {
+    console.error('[consent] lookup failed', err?.code ?? err?.name ?? '');
     return false;
   }
 }

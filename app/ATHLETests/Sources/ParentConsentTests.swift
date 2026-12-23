@@ -37,6 +37,26 @@ final class ParentConsentTests: XCTestCase {
         XCTAssertFalse(ParentConsent.needsConsent(birthDate: day(2012, 1, 1), regionCode: nil, now: now, calendar: calendar))
     }
 
+    func testTheAccountsYesOpensTheServerOnANewPhoneAndNoOldRequestTakesItAway() {
+        let defaults = freshDefaults()
+        let now = day(2026, 12, 23)
+        ParentConsentStore.refresh(birthDate: day(2012, 3, 1), regionCode: "DE", now: now, calendar: calendar, defaults: defaults)
+        ParentConsentStore.saveRequest(id: "other", secret: "s", parentEmail: "mum@example.com", defaults: defaults)
+        XCTAssertFalse(ParentConsentStore.serverAllowed(now: now, defaults: defaults))
+        ParentConsentStore.recordAccountApproval(now: now, defaults: defaults)
+        XCTAssertTrue(ParentConsentStore.serverAllowed(now: now, defaults: defaults))
+        XCTAssertNil(ParentConsentStore.request(defaults: defaults))
+        XCTAssertFalse(ParentConsentStore.shouldCheck(now: now.addingTimeInterval(86_400), defaults: defaults))
+    }
+
+    func testAnApprovedRequestOnThisPhoneStaysSoItCanStillBeWithdrawn() {
+        let defaults = freshDefaults()
+        ParentConsentStore.saveRequest(id: "mine", secret: "s", parentEmail: "mum@example.com", defaults: defaults)
+        ParentConsentStore.record(.approved, defaults: defaults)
+        ParentConsentStore.recordAccountApproval(defaults: defaults)
+        XCTAssertEqual(ParentConsentStore.request(defaults: defaults)?.id, "mine")
+    }
+
     func testOnlyAYesOrTheBirthdayOpensTheServer() {
         let until = day(2027, 3, 1)
         XCTAssertFalse(ParentConsent.allowsServer(neededUntil: until, approved: false, now: day(2026, 12, 5)))

@@ -3,6 +3,8 @@
 //
 //   node tools/l10n.mjs extract   collect every user-facing English sentence from the Swift sources → l10n/en.json
 //                                 (and l10n/needs-tr.txt: interpolated sentences not yet written as tr("…"))
+//   node tools/l10n.mjs check     fails when a tr() sentence is missing from l10n/en.json, or when a UI text uses a word the
+//                                 word list (tools/l10n-words.json) forbids; the known offenders are in its baseline
 //   node tools/l10n.mjs status    per language: how many keys are translated, how many words are still open
 //   node tools/l10n.mjs build     l10n/<lang>.json → app/<Target>/Resources/<lang>.lproj/Localizable.strings
 //   node tools/l10n.mjs todo <lang> [n]   the next n open keys for a language (JSON, for translating in batches)
@@ -104,7 +106,8 @@ function readString(src, i, multi) {
 }
 
 // What the code around a literal says it is for.
-const CODE_CONTEXT = /(forKey|forResource|named|systemName|systemImageName|systemImage|imageName|identifier|kind|key|id|slug|suiteName|withExtension|ofType|keyPath|entityName|accessibilityIdentifier|scheme|path|url|URL|route|host|queryItem|Logger|subsystem|category|print|fatalError|precondition|assert|assertionFailure|NSLog|debugPrint|os_log|log|Notification\.Name|UTType|forHTTPHeaderField|httpMethod|format|dateFormat|regex|Regex|pattern|range\(of|hasPrefix|hasSuffix|contains|replacingOccurrences|components|split|lowercased\(\) ==|== |!= |case )\s*[:(]?\s*$/;
+// B249: the word alternatives are anchored (a variable called "isTitle" must not read as "id"); the symbol ones are not.
+const CODE_CONTEXT = /((?<![A-Za-z])(?:forKey|forResource|named|systemName|systemImageName|systemImage|imageName|identifier|kind|key|id|slug|suiteName|withExtension|ofType|keyPath|entityName|accessibilityIdentifier|scheme|path|url|URL|route|host|queryItem|Logger|subsystem|category|print|fatalError|precondition|assert|assertionFailure|NSLog|debugPrint|os_log|log|Notification\.Name|UTType|forHTTPHeaderField|httpMethod|format|dateFormat|regex|Regex|pattern|range\(of|hasPrefix|hasSuffix|contains|replacingOccurrences|components|split|case )|lowercased\(\) ==|== |!= )\s*[:(]?\s*$/;
 
 function looksHuman(s) {
   const t = s.trim();
@@ -116,17 +119,33 @@ function looksHuman(s) {
   if (/^[a-z]+[A-Z][A-Za-z0-9]*$/.test(t)) return false;         // camelCase
   if (/^[A-Za-z0-9]+(\.[A-Za-z0-9]+)+$/.test(t)) return false;   // dotted names
   if (/^%[@dlfs.0-9]+$/.test(t)) return false;
-  if (/^#?[0-9A-F]{3,8}$/i.test(t)) return false;              // colours
+  if (/^#[0-9A-F]{3,8}$/i.test(t) || /^(?=.*\d)[0-9A-F]{3,8}$/i.test(t)) return false; // colours: a leading # or a digit
   if (/^[\p{Ll}\s'-]+$/u.test(t) && /[äöüß]/.test(t)) return false;   // German parser words
   if (/^\s*[{[<]/.test(t)) return false;                         // JSON, HTML
   if (/^[MLCQZHVmlcqzhv0-9 .,\-]+$/.test(t) && /\d/.test(t)) return false;  // SVG path data
   if (/\\[bdswBDSW]|\(\?[:=!<]|\[[^\]]*-[^\]]*\]|\|.*\|/.test(t)) return false; // regular expressions
-  if (/^[dMyHhmsaEL .:,'\/-]+$/.test(t) && /[dMyHhm]/.test(t) && !/\s[a-z]{3,}/.test(t)) return false; // date formats
+  if (/^[dMyHhmsaEL .:,'\/-]+$/.test(t) && /[dMyHhm]/.test(t) && !/\s[a-z]{3,}/.test(t) && !/^[A-Z][a-z]/.test(t)) return false; // date formats (a capitalised word is a word)
   if (/^[A-Z0-9]{1,12}$/.test(t) && t.length <= 12 && !/^(OK|ACL|MCL|HRV|BPM|RPE|PR|PRS)$/.test(t)) return false; // codes, enums
   return true;
 }
 
-function extract() {
+// B248: the plain words a ternary or `??` inside an interpolation chooses between: `cond ? "day" : "days"`. Format
+// strings, code arguments and anything with a symbol stay out.
+function branchWords(expr) {
+  const out = [];
+  for (const lit of literals(expr)) {
+    if (lit.parts.some((p) => p.expr !== undefined)) continue;
+    const text = lit.parts.map((p) => p.text).join('');
+    const before = expr.slice(Math.max(0, lit.start - 4), lit.start);
+    if (!/[?:]\s*$|\?\?\s*$/.test(before)) continue;
+    if (!/^[A-Za-z][A-Za-z' -]{1,40}$/.test(text)) continue;
+    if (CODE_CONTEXT.test(expr.slice(0, lit.start).replace(/[?:]\s*$/, ''))) continue;
+    out.push(text);
+  }
+  return out;
+}
+
+function extract(dry = false) {
   const keys = new Map();      // key -> first file:line
   const needsTr = new Map();
   for (const dir of SOURCES) {
@@ -142,7 +161,10 @@ function extract() {
         if (isTr || hasExpr) {
           const key = lit.parts.map((p) => (p.expr !== undefined ? '%@' : p.text.replace(/%/g, '%%'))).join('');
           const english = lit.parts.map((p) => p.text ?? '').join('');
-          if (!looksHuman(english.replace(/%@/g, ''))) continue;
+          // B247: inside tr() any text with a letter is a key ("3 days"); only a bare interpolation is checked.
+          if (isTr ? !/\p{L}/u.test(english.replace(/%@/g, '')) : !looksHuman(english.replace(/%@/g, ''))) continue;
+          // B248: words chosen inside a sentence ("\(n == 1 ? "day" : "days")") are keys of their own.
+          for (const p of lit.parts) if (p.expr !== undefined) for (const inner of branchWords(p.expr)) if (!keys.has(inner)) keys.set(inner, `${rel}:${lineNo}`);
           if (isTr) { if (!keys.has(key)) keys.set(key, `${rel}:${lineNo}`); }
           else if (!CODE_CONTEXT.test(before)) needsTr.set(key, `${rel}:${lineNo}`);
           // The literal parts of an interpolation can be shown alone too ("Ready " + day): not keys.
@@ -151,13 +173,16 @@ function extract() {
         const text = lit.parts.map((p) => p.text).join('');
         const asked = /AppLanguage\.t\([^)]*$/.test(before);   // looked up on purpose: always a key
         // A sport's own words ("race", "raced", "training") go into sentences as values: they need keys too.
-        const sportWord = file.endsWith('SportLanguage.swift') && /^[A-Za-z][A-Za-z &'’]*$/.test(text)
+        const sportWord = /(SportLanguage|MuscleTraining)\.swift$/.test(file) && /^[A-Za-z][A-Za-z &'’]*$/.test(text)
           && !/^\s*:/.test(src.slice(readString(src, lit.start, false).end, readString(src, lit.start, false).end + 3));
-        if (!asked && !sportWord && (!looksHuman(text) || CODE_CONTEXT.test(before))) continue;
+        // B255: a literal handed straight to Text(, Button(, Label(, title:, label: or unit: is on screen ("Add", "Easy").
+        const direct = /\b(?:Text|Button|Label|Toggle|navigationTitle|accessibilityLabel)\(\s*$|\b(?:title|label|unit)\s*:\s*$/.test(before) && /\p{L}/u.test(text) && !/^[a-z0-9_.\-\/:+#]+$/.test(text.trim());
+        if (!asked && !sportWord && !direct && (!looksHuman(text) || CODE_CONTEXT.test(before))) continue;
         if (!keys.has(text)) keys.set(text, `${rel}:${lineNo}`);
       }
     }
   }
+  if (dry === true) return keys;
   fs.mkdirSync(DIR, { recursive: true });
   const sorted = Object.fromEntries([...keys.keys()].sort().map((k) => [k, keys.get(k)]));
   fs.writeFileSync(path.join(DIR, 'en.json'), JSON.stringify(sorted, null, 1) + '\n');
@@ -396,9 +421,49 @@ function todo(lang, n = 300) {
   console.log(JSON.stringify(open, null, 1));
 }
 
+
+// F293 + B247: the word list that keeps the jargon from coming back. tools/l10n-words.json = { forbidden: { word: "say this
+// instead" }, baseline: [keys that already use one, to be cleaned up], exempt: [regex for key text that may keep a word] }.
+// Lessons, sources and exercise names live in the content JSON, not in en.json, so they are never checked.
+function check() {
+  const keys = extract(true);
+  const en = load('en');
+  let bad = 0;
+  const missing = [...keys.keys()].filter((k) => !(k in en));
+  if (missing.length) {
+    bad++;
+    console.error(`${missing.length} sentence(s) in the code are not in l10n/en.json (run: node tools/l10n.mjs extract, commit it):`);
+    for (const k of missing.slice(0, 40)) console.error(`  ${keys.get(k)}  ${JSON.stringify(k)}`);
+  }
+  const wordsFile = path.join(ROOT, 'tools', 'l10n-words.json');
+  const words = JSON.parse(fs.readFileSync(wordsFile, 'utf8'));
+  const baseline = new Set(words.baseline ?? []);
+  const exempt = (words.exempt ?? []).map((r) => new RegExp(r, 'i'));
+  const forbidden = Object.entries(words.forbidden).map(([w, say]) => [new RegExp(`(?<![A-Za-z])${w}s?(?![A-Za-z])`, 'i'), w, say]);
+  const offenders = [];
+  for (const k of Object.keys(en)) {
+    if (baseline.has(k) || exempt.some((r) => r.test(k))) continue;
+    for (const [re, w, say] of forbidden) if (re.test(k)) { offenders.push({ k, w, say }); break; }
+  }
+  if (offenders.length) {
+    bad++;
+    console.error(`${offenders.length} UI text(s) use a forbidden word (tools/l10n-words.json):`);
+    for (const o of offenders.slice(0, 40)) console.error(`  "${o.w}" -> ${o.say}: ${JSON.stringify(o.k)}`);
+  }
+  if (process.argv.includes('--write-baseline')) {
+    const all = Object.keys(en).filter((k) => forbidden.some(([re]) => re.test(k)) && !exempt.some((r) => r.test(k)));
+    words.baseline = all.sort();
+    fs.writeFileSync(wordsFile, JSON.stringify(words, null, 1) + '\n');
+    console.log(`baseline: ${all.length} keys`);
+    return;
+  }
+  if (bad) process.exit(1);
+  console.log(`check ok: ${keys.size} sentences, ${baseline.size} known offenders still to clean up`);
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [cmd, ...args] = process.argv.slice(2);
-  const commands = { extract, status, build, wrap, todo: () => todo(...args), batches: () => batches(...args), merge: () => merge(...args) };
+  const commands = { extract: () => extract(), check, status, build, wrap, todo: () => todo(...args), batches: () => batches(...args), merge: () => merge(...args) };
   if (commands[cmd]) commands[cmd]();
   else console.log('usage: node tools/l10n.mjs extract|status|build|todo <lang> [n]');
 }

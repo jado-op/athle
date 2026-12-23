@@ -405,7 +405,9 @@ struct WatchCurrentItemPage: View {
             } else {
                 done
             }
-            if let undo = model.undoable {
+            // B233: Undo floats only over the set page; on rest and "All done" it sits in the top bar
+            // so it never covers Skip rest / Finish.
+            if let undo = model.undoable, !model.isResting, model.current != nil {
                 Button {
                     model.undo(context: modelContext)
                 } label: {
@@ -420,6 +422,16 @@ struct WatchCurrentItemPage: View {
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: model.undoable?.set.clientId)
         .toolbar {
+            if model.undoable != nil, model.isResting || model.current == nil {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        model.undo(context: modelContext)
+                    } label: {
+                        Image(systemName: "arrow.uturn.backward")
+                    }
+                    .accessibilityLabel("Saved · Undo")
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     model.askingPain = true
@@ -485,6 +497,8 @@ struct WatchCurrentItemPage: View {
                             .font(.system(size: 13))
                             .buttonStyle(.plain)
                             .foregroundStyle(WatchInk.secondary)
+                            .frame(maxWidth: .infinity, minHeight: 36)
+                            .contentShape(Rectangle())
                     } else {
                         Button("Log set") { model.logSet(context: modelContext) }
                             .buttonStyle(.spark)
@@ -493,10 +507,12 @@ struct WatchCurrentItemPage: View {
                         .font(.system(size: 13))
                         .buttonStyle(.plain)
                         .foregroundStyle(WatchInk.tertiary)
-                        .padding(.top, 2)
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .contentShape(Rectangle())
+                        .padding(.top, 8)
                 }
             }
-            .padding(.bottom, model.undoable == nil ? 0 : 44)
+            .padding(.bottom, model.undoable == nil || model.isResting ? 0 : 44)
         }
     }
 

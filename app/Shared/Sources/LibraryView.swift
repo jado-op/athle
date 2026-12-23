@@ -46,6 +46,13 @@ public struct LibraryView: View {
     @State private var showingMusclePicker = false
     @State private var showingFilters = false
     @State private var mySportOnly = false
+    /// False until the catalogue has been read: the page says "Loading", never "0 exercises" (F337).
+    @State private var loaded = false
+    @State private var ownKit = false
+    /// "Show all" on the start page: the whole list, as before the shelves.
+    @State private var showAll = false
+    @Environment(\.isPresented) private var isPresented
+    @Environment(\.dismiss) private var dismiss
     let athlete: Athlete?
 
     public init(athlete: Athlete? = nil) {
@@ -72,6 +79,7 @@ public struct LibraryView: View {
         let filtered = allItems.filter { item in
             (group == nil || item.qualities.contains { entry in entry.value >= 0.5 && qualitiesBySlug[entry.key]?.group == group })
                 && equipment.allows(item)
+                && (!ownKit || Self.fits(item, own: Set(athlete?.equipmentAvailable ?? [])))
                 && (kind == nil || item.kind == kind)
                 && (surface == nil || item.surface == surface)
                 && (!mySportOnly || (sportSlug != nil && item.itemSportSlug == sportSlug))
@@ -82,37 +90,79 @@ public struct LibraryView: View {
     }
 
     private var activeFilterCount: Int {
-        [equipment != .any, kind != nil, surface != nil].filter { $0 }.count
+        [equipment != .any, kind != nil, surface != nil, ownKit].filter { $0 }.count
     }
+
+    /// An exercise whose kit is all in what the athlete said they have (no kit needed always fits).
+    static func fits(_ item: CatalogueItem, own: Set<String>) -> Bool {
+        // A wall or a step is assumed everywhere and never asked about.
+        item.equipment.allSatisfy { tag in own.contains(tag) || equipmentLevelByTag[tag] == EquipmentLevel.none }
+    }
+
+    /// The start page: shelves, until the athlete searches or filters.
+    private var isBrowsing: Bool {
+        !showAll && searchText.isEmpty && group == nil && !mySportOnly && region == nil && kind == nil && surface == nil && equipment == .any
+    }
+
+    private var inMyWorkouts: [CatalogueItem] {
+        var seen = Set<String>()
+        let slugs = MyWorkoutsStore.load().flatMap(\.items).map(\.itemSlug).filter { seen.insert($0).inserted }
+        return slugs.compactMap { catalogue.item($0) }
+    }
+
+    private var sportDrills: [CatalogueItem] {
+        guard let sportSlug else { return [] }
+        return allItems.filter { $0.itemSportSlug == sportSlug }
+    }
+
+    private var showsShelves: Bool {
+        if case .ready = status { return true }
+        return false
+    }
+
+    private var status: LibraryShelves.Status { LibraryShelves.status(loaded: loaded, count: allItems.count) }
 
     public var body: some View {
         NavigationStack {
             ScrollView {
                 // Title block → 24 → the rest, 12 apart.
                 LazyVStack(alignment: .leading, spacing: Space.s, pinnedViews: []) {
-                    ScreenTitle("Library", subtitle: tr("\(allItems.count) exercises and drills, all offline."))
-                        .padding(.bottom, Space.s)
-                    TipCard(id: "library", icon: "play.rectangle.fill", title: "Every move, step by step",
-                            message: "Tap an exercise to see its key positions.")
-                    searchRow
-                    groupChips
-                    if let region {
-                        activeRegionRow(region)
+                    if isPresented {
+                        HStack { CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close") { dismiss() }; Spacer(minLength: 0) }
                     }
-                    Text(countedNoun(filteredItems.count, "result"))
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .padding(.top, Space.xs)
-                    if catalogue.itemsBySlug.isEmpty {
-                        emptyState
+                    ScreenTitle("Exercises", subtitle: statusLine)
+                        .padding(.bottom, Space.s)
+                    searchRow
+                    if isBrowsing, showsShelves {
+                        shelves
                     } else {
-                        ForEach(filteredItems) { item in
-                            NavigationLink {
-                                ItemDetailView(item: item)
-                            } label: {
-                                LibraryRow(item: item)
+                        if !isBrowsing {
+                            groupChips
+                            if let region { activeRegionRow(region) }
+                            Text(countedNoun(filteredItems.count, "result"))
+                                .font(.footnote.weight(.medium))
+                                .foregroundStyle(AppTheme.secondaryText)
+                                .padding(.top, Space.xs)
+                        }
+                        switch status {
+                        case .loading:
+                            ProgressView().frame(maxWidth: .infinity, minHeight: 96)
+                        case .empty:
+                            emptyState
+                        case .ready:
+                            // Nothing fits what they have: say so by offering the rest, never a dead end.
+                            if ownKit, filteredItems.isEmpty {
+                                Button("Any equipment") { ownKit = false }
+                                    .buttonStyle(.secondary)
                             }
-                            .buttonStyle(.pressable)
+                            ForEach(filteredItems) { item in
+                                NavigationLink {
+                                    ItemDetailView(item: item)
+                                } label: {
+                                    LibraryRow(item: item)
+                                }
+                                .buttonStyle(.pressable)
+                            }
                         }
                     }
                 }
@@ -123,12 +173,20 @@ public struct LibraryView: View {
             .scrollIndicators(.hidden)
             .appScreen()
             .toolbar(.hidden, for: .navigationBar)
-            .task { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
+            .task {
+                catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
+                // Runs again on the way back from an exercise: the athlete's own filter stays.
+                guard !loaded else { return }
+                // "What I have" is on from the start when the athlete said what they have (F337).
+                ownKit = !(athlete?.equipmentAvailable.isEmpty ?? true)
+                loaded = true
+            }
             .sheet(isPresented: $showingMusclePicker) {
                 MusclePickerSheet(selection: $region)
             }
             .sheet(isPresented: $showingFilters) {
-                LibraryFilterSheet(equipment: $equipment, kind: $kind, surface: $surface, surfaces: surfaces)
+                LibraryFilterSheet(equipment: $equipment, kind: $kind, surface: $surface, ownKit: $ownKit,
+                                   hasOwnKit: !(athlete?.equipmentAvailable.isEmpty ?? true), surfaces: surfaces)
                     .presentationDetents([.medium, .large])
             }
         }
@@ -162,7 +220,7 @@ public struct LibraryView: View {
                     }
             }
             .buttonStyle(.pressable)
-            .accessibilityLabel("Filter by muscle")
+            .accessibilityLabel("Muscle")
             .accessibilityAddTraits(region == nil ? [] : .isSelected)
 
             Button {
@@ -198,7 +256,7 @@ public struct LibraryView: View {
     private var groupChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Space.xs) {
-                Button { group = nil; mySportOnly = false } label: { Chip("All", isSelected: group == nil && !mySportOnly) }
+                Button { group = nil; mySportOnly = false; showAll = true } label: { Chip("All", isSelected: group == nil && !mySportOnly) }
                     .buttonStyle(.pressable)
                 if let sportName {
                     Button { mySportOnly.toggle() } label: { Chip(tr("\(sportName) drills"), isSelected: mySportOnly) }
@@ -225,6 +283,79 @@ public struct LibraryView: View {
         }
         .frame(minHeight: 56)
         .scheduleRowCard()
+    }
+
+    private var statusLine: String? {
+        switch status {
+        case .loading: nil
+        case .empty: nil
+        case .ready(let n): tr("\(n) exercises and drills")
+        }
+    }
+
+    /// Shelves (F337): what's already in the athlete's workouts, their sport's drills, a muscle to pick, then the rest.
+    @ViewBuilder private var shelves: some View {
+        VStack(alignment: .leading, spacing: Layout.section) {
+            if !inMyWorkouts.isEmpty { shelf("In your workouts", inMyWorkouts) }
+            if let sportName, !sportDrills.isEmpty {
+                shelf(tr("\(sportName) drills"), Array(sportDrills.prefix(12)), more: sportDrills.count > 12 ? { mySportOnly = true } : nil)
+            }
+            VStack(alignment: .leading, spacing: Space.s) {
+                Text("Pick a muscle")
+                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                    .foregroundStyle(AppTheme.ink)
+                WrapLayout(spacing: Space.xs) {
+                    ForEach(MuscleRegion.allCases, id: \.self) { value in
+                        Button { region = value } label: { Chip(value.displayName, isSelected: false) }
+                            .buttonStyle(.pressable)
+                    }
+                }
+            }
+            VStack(alignment: .leading, spacing: Space.s) {
+                Text("More")
+                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                    .foregroundStyle(AppTheme.ink)
+                WrapLayout(spacing: Space.xs) {
+                    ForEach(QualityGroup.allCases, id: \.self) { value in
+                        Button { group = value } label: { Chip(value.displayName, isSelected: false) }
+                            .buttonStyle(.pressable)
+                    }
+                    Button { showAll = true } label: { Chip("Show all", isSelected: false) }
+                        .buttonStyle(.pressable)
+                }
+            }
+        }
+        .padding(.top, Space.s)
+    }
+
+    private func shelf(_ title: String, _ items: [CatalogueItem], more: (() -> Void)? = nil) -> some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title)
+                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                    .foregroundStyle(AppTheme.ink)
+                Spacer(minLength: Space.xs)
+                if let more { Button("Show all", action: more).buttonStyle(.quiet) }
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: Space.s) {
+                    ForEach(items) { item in
+                        NavigationLink { ItemDetailView(item: item) } label: {
+                            VStack(alignment: .leading, spacing: Space.xs) {
+                                ItemThumbnail(item: item, size: 112)
+                                Text(item.name)
+                                    .font(.footnote.weight(.medium))
+                                    .foregroundStyle(AppTheme.ink)
+                                    .multilineTextAlignment(.leading)
+                                    .lineLimit(2, reservesSpace: true)
+                                    .frame(width: 112, alignment: .leading)
+                            }
+                        }
+                        .buttonStyle(.pressable)
+                    }
+                }
+            }
+        }
     }
 
     private var emptyState: some View {
@@ -284,7 +415,7 @@ struct MusclePickerSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    ScreenTitle("Filter by muscle", subtitle: "Pick a body area to see what trains it.")
+                    ScreenTitle("Filter by muscle", subtitle: "Pick an area below")
                         .padding(.bottom, Space.s)
                     HStack(spacing: Space.s) {
                         MuscleMapView(side: .front, weights: highlight)
@@ -328,6 +459,9 @@ struct LibraryFilterSheet: View {
     @Binding var equipment: EquipmentFilter
     @Binding var kind: String?
     @Binding var surface: String?
+    @Binding var ownKit: Bool
+    /// The athlete said what they have: "What I have" is offered first (F337).
+    let hasOwnKit: Bool
     let surfaces: [String]
     @Environment(\.dismiss) private var dismiss
 
@@ -337,6 +471,10 @@ struct LibraryFilterSheet: View {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     ScreenTitle("Filters")
                     filterGroup("Equipment") {
+                        if hasOwnKit {
+                            Button { ownKit.toggle() } label: { Chip("What I have", isSelected: ownKit) }
+                                .buttonStyle(.pressable)
+                        }
                         ForEach(EquipmentFilter.allCases) { value in
                             Button { equipment = value } label: { Chip(value.title, isSelected: equipment == value) }
                                 .buttonStyle(.pressable)
@@ -363,6 +501,7 @@ struct LibraryFilterSheet: View {
                             equipment = .any
                             kind = nil
                             surface = nil
+                            ownKit = false
                         }
                         .buttonStyle(.secondary)
                     }
@@ -439,6 +578,10 @@ struct ItemDetailView: View {
     var closes = false
     @Environment(\.dismiss) private var dismiss
     @AppStorage("libraryOpened") private var libraryOpened = false
+    /// Remembered (F335): an experienced lifter keeps it open.
+    @AppStorage("library.moreOpen") private var showMore = false
+    @State private var catalogue = Catalogue()
+    @State private var related: CatalogueItem?
 
     private var muscleNames: [String] {
         item.muscles.sorted { $0.value > $1.value }.compactMap { musclesBySlug[$0.key]?.plainName }
@@ -466,75 +609,78 @@ struct ItemDetailView: View {
                         .padding(Space.s)
                 }
 
+                // How to do it comes first (F335): the name, one line, the numbered steps, what to watch for.
                 VStack(alignment: .leading, spacing: Space.xs) {
                     Text(item.name)
                         .scaledFont(size: 34, weight: .regular, relativeTo: .largeTitle)
                         .tracking(-0.7)
                         .foregroundStyle(AppTheme.ink)
-                    FlowLayout(spacing: Space.xs) {
-                        Tag(item.kind == "drill" ? "Sport drill" : "Exercise", color: AppTheme.ink)
-                        ForEach(item.qualities.sorted { $0.value > $1.value }.prefix(3), id: \.key) { entry in
-                            if let quality = qualitiesBySlug[entry.key] {
-                                Tag(quality.shortName, color: quality.group.color)
-                            }
-                        }
-                        if item.isCoached {
-                            Tag("Do with a coach", color: AppTheme.brand)
-                        }
-                    }
+                    Text(oneLine)
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, Space.xs)
                 .padding(.bottom, Space.s)
 
-                if item.profile != nil { trainsCard }
+                stepsCard
+                watchOutCard
 
-                StartWorkoutButton("Try it now", session: .single(item))
+                FoldRow(title: "More about this exercise", isOpen: $showMore) {
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        FlowLayout(spacing: Space.xs) {
+                            Tag(item.kind == "drill" ? "Sport drill" : "Exercise", color: AppTheme.ink)
+                            ForEach(item.qualities.sorted { $0.value > $1.value }.prefix(3), id: \.key) { entry in
+                                if let quality = qualitiesBySlug[entry.key] {
+                                    Tag(quality.shortName, color: quality.group.color)
+                                }
+                            }
+                            if item.isCoached {
+                                Tag("Do with a coach", color: AppTheme.brand)
+                            }
+                        }
+                        if item.profile != nil { trainsCard }
+                        VStack(spacing: Space.s) {
+                            factCard(DoseFormatter.text(item.defaultDose), "Suggested start", "repeat")
+                            // Two equal tiles, the same height whatever their text.
+                            HStack(alignment: .top, spacing: Space.s) {
+                                factCard(DoseFormatter.duration(item.restSeconds), "Rest between sets", "timer")
+                                factCard(item.surface.capitalized, "Where", "mappin.and.ellipse")
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                        }
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            Text("Muscles worked")
+                                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                                .foregroundStyle(AppTheme.ink)
+                            HStack(spacing: Space.s) {
+                                MuscleMapView(side: .front, weights: item.muscles)
+                                    .frame(height: 190)
+                                MuscleMapView(side: .back, weights: item.muscles)
+                                    .frame(height: 190)
+                            }
+                            .frame(maxWidth: .infinity)
+                            Text(muscleNames.joined(separator: ", "))
+                                .font(.caption)
+                                .foregroundStyle(AppTheme.secondaryText)
+                        }
+                        .cardStyle()
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(tr("Muscles worked: \(muscleNames.joined(separator: ", "))"))
 
-                VStack(spacing: Space.s) {
-                    factCard(DoseFormatter.text(item.defaultDose), "Suggested start", "repeat")
-                    // Two equal tiles, the same height whatever their text.
-                    HStack(alignment: .top, spacing: Space.s) {
-                        factCard(DoseFormatter.duration(item.restSeconds), "Rest between sets", "timer")
-                        factCard(item.surface.capitalized, "Where", "mappin.and.ellipse")
+                        if !item.equipment.isEmpty {
+                            listCard("Equipment", item.equipment.map(displayName(forSlug:)), icon: "bag")
+                        }
+                        listCard("Coaching cues", item.cues, icon: "megaphone")
+                        listCard("Common mistakes", item.mistakes, icon: "exclamationmark.triangle")
+                        relatedCard("Make it harder", item.progressions, icon: "arrow.up.circle")
+                        relatedCard("Make it easier", item.regressions, icon: "arrow.down.circle")
+                        relatedCard("Swap for", item.substitutes, icon: "arrow.left.arrow.right.circle")
                     }
-                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Space.s)
                 }
+                .padding(.top, Space.s)
 
-                VStack(alignment: .leading, spacing: Space.s) {
-                    Text("Muscles worked")
-                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
-                        .foregroundStyle(AppTheme.ink)
-                    HStack(spacing: Space.s) {
-                        MuscleMapView(side: .front, weights: item.muscles)
-                            .frame(height: 190)
-                        MuscleMapView(side: .back, weights: item.muscles)
-                            .frame(height: 190)
-                    }
-                    .frame(maxWidth: .infinity)
-                    Text(muscleNames.joined(separator: ", "))
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.secondaryText)
-                }
-                .cardStyle()
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(tr("Muscles worked: \(muscleNames.joined(separator: ", "))"))
-
-                if !item.equipment.isEmpty {
-                    listCard("Equipment", item.equipment.map(displayName(forSlug:)), icon: "bag")
-                }
-                listCard("Setup", item.setup, icon: "1.circle")
-                listCard("How to do it", item.execution, icon: "play.circle")
-                listCard("Coaching cues", item.cues, icon: "megaphone")
-                listCard("Common mistakes", item.mistakes, icon: "exclamationmark.triangle")
-                if !item.progressions.isEmpty {
-                    listCard("Make it harder", item.progressions.map(displayName(forSlug:)), icon: "arrow.up.circle")
-                }
-                if !item.regressions.isEmpty {
-                    listCard("Make it easier", item.regressions.map(displayName(forSlug:)), icon: "arrow.down.circle")
-                }
-                if !item.substitutes.isEmpty {
-                    listCard("Swap for", item.substitutes.map(displayName(forSlug:)), icon: "arrow.left.arrow.right.circle")
-                }
                 ReviewNote(reviewed: KnowledgeReleaseStore.current.isReviewed(item: item.slug), subject: "exercise")
                     .padding(.top, Space.xl - Space.s)
             }
@@ -546,6 +692,111 @@ struct ItemDetailView: View {
         .appScreen()
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { libraryOpened = true }
+        .task { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
+        // The one action stays in reach while the steps scroll.
+        .safeAreaInset(edge: .bottom) {
+            StartWorkoutButton("Try it now", session: .single(item))
+                .padding(.horizontal, Layout.page)
+                .padding(.vertical, Space.s)
+                .background(.ultraThinMaterial)
+        }
+        .sheet(item: $related) { next in
+            ItemDetailView(item: next, closes: true)
+        }
+    }
+
+    /// Setup and execution as one numbered list.
+    private var stepsCard: some View {
+        let steps = item.setup + item.execution
+        return Group {
+            if !steps.isEmpty {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    Text("How to do it")
+                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                        .foregroundStyle(AppTheme.ink)
+                    ForEach(Array(steps.enumerated()), id: \.offset) { index, line in
+                        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                            Text("\(index + 1)")
+                                .font(.subheadline.weight(.medium).monospacedDigit())
+                                .foregroundStyle(AppTheme.secondaryText)
+                                .frame(width: 20, alignment: .leading)
+                                .accessibilityHidden(true)
+                            Text(line)
+                                .font(.body)
+                                .foregroundStyle(AppTheme.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .cardStyle()
+            }
+        }
+    }
+
+    /// One thing to do and one thing not to do.
+    @ViewBuilder
+    private var watchOutCard: some View {
+        if item.cues.first != nil || item.mistakes.first != nil {
+            VStack(alignment: .leading, spacing: Space.s) {
+                Text("Watch out")
+                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                    .foregroundStyle(AppTheme.ink)
+                if let cue = item.cues.first {
+                    Label { Text(cue).foregroundStyle(AppTheme.ink) } icon: { Image(systemName: "checkmark.circle").foregroundStyle(AppTheme.secondaryText) }
+                        .font(.subheadline)
+                }
+                if let mistake = item.mistakes.first {
+                    Label { Text(mistake).foregroundStyle(AppTheme.ink) } icon: { Image(systemName: "xmark.circle").foregroundStyle(AppTheme.secondaryText) }
+                        .font(.subheadline)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardStyle()
+        }
+    }
+
+    /// The exercise's one line under its name: what it is and how to start.
+    private var oneLine: String {
+        let kind = item.kind == "drill" ? tr("Sport drill") : tr("Exercise")
+        return "\(kind) · \(DoseFormatter.text(item.defaultDose))"
+    }
+
+    /// Easier, harder and swap lines (F336): looked up in the downloaded catalogue, shown by their translated name, tappable.
+    /// An exercise that isn't downloaded is left out.
+    @ViewBuilder
+    private func relatedCard(_ title: String, _ slugs: [String], icon: String) -> some View {
+        let found: [CatalogueItem] = slugs.compactMap { catalogue.item($0) }
+        if !found.isEmpty {
+            VStack(alignment: .leading, spacing: Space.s) {
+                Label {
+                    Text(title).foregroundStyle(AppTheme.ink)
+                } icon: {
+                    Image(systemName: icon).fontWeight(.regular).foregroundStyle(AppTheme.secondaryText)
+                }
+                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                ForEach(found) { other in
+                    Button { related = other } label: {
+                        HStack(spacing: Space.s) {
+                            ItemThumbnail(item: other)
+                            Text(other.name)
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(AppTheme.ink)
+                                .multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.medium))
+                                .foregroundStyle(AppTheme.secondaryText)
+                                .accessibilityHidden(true)
+                        }
+                        .frame(minHeight: 44)
+                    }
+                    .buttonStyle(.pressable)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardStyle()
+        }
     }
 
     /// What it trains, big and short: the quality, the main muscles, and how

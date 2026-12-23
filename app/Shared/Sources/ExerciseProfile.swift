@@ -113,7 +113,7 @@ public struct ExerciseProfile: Codable, Sendable, Hashable {
             if isUpper { return "upper-body strength" }
             return "strength"
         case .stability:
-            return role == "trunk" || regions == ["trunk"] ? "trunk control" : "balance"
+            return role == "trunk" || regions == ["trunk"] ? "core strength" : "balance"
         default:
             return trains.phrase
         }
@@ -181,7 +181,7 @@ public enum TrainingQuality: String, CaseIterable, Codable, Sendable {
     public var phrase: String {
         switch self {
         case .strengthSpeed, .speedStrength: "power"
-        case .injuryPrevention: "injury resilience"
+        case .injuryPrevention: "injury prevention"
         case .repeatedSprint: "repeat-sprint fitness"
         default: title.lowercased()
         }

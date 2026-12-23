@@ -57,6 +57,66 @@ public enum PhaseCalculator {
     }
 }
 
+/// The setup's season picture (`SeasonPlanChart`): the phases ahead from today, as shares of the width. The first part
+/// is the phase the athlete is in now, the same one `PhaseCalculator` gives.
+public enum SeasonOutline {
+    public struct Part: Equatable, Sendable {
+        public let phase: SeasonPhase
+        /// 0…1 across the picture.
+        public let from: Double
+        public let to: Double
+    }
+
+    /// Today's phase stays readable however few days of it are left.
+    static let minimumFirst = 0.15
+    /// Thinner than this isn't drawn.
+    static let minimumShare = 0.04
+
+    public static func parts(today: Date, seasonStart: Date, seasonEnd: Date, calendar: Calendar = .current) -> [Part] {
+        // Whole calendar days, so a clock change never shifts a border.
+        let today = calendar.startOfDay(for: today)
+        func days(to date: Date) -> Double { Double(calendar.dateComponents([.day], from: today, to: date).day ?? 0) }
+        var start = calendar.startOfDay(for: seasonStart)
+        var end = calendar.startOfDay(for: seasonEnd)
+        // The season is over: recover, then build up to next year's.
+        var recovery = 0.0
+        if end < today {
+            recovery = max(0, days(to: end) + 29) // the 28th day still counts, as in `PhaseCalculator`
+            for _ in 0..<100 where end < today {
+                guard let nextStart = calendar.date(byAdding: .year, value: 1, to: start),
+                      let nextEnd = calendar.date(byAdding: .year, value: 1, to: end) else { break }
+                start = nextStart
+                end = nextEnd
+            }
+        }
+        let untilStart = max(0, days(to: start))
+        let recover = min(recovery, untilStart)
+        let prepare = min(56, untilStart - recover)
+        let build = untilStart - recover - prepare
+        let season = max(days(to: end) - untilStart, 7)
+        var lengths: [(phase: SeasonPhase, length: Double)] = [
+            (.postSeason, recover), (.offSeason, build), (.preSeason, prepare), (.inSeason, season),
+        ]
+        // Recovery is drawn once: now, or after the season ahead.
+        if recover == 0 { lengths.append((.postSeason, 28)) }
+        lengths.removeAll { $0.length <= 0 }
+        let total = lengths.reduce(0) { $0 + $1.length }
+        let shown = lengths.enumerated().filter { $0.offset == 0 || $0.element.length / total > minimumShare }.map(\.element)
+        guard let first = shown.first else { return [] }
+        let rest = shown.dropFirst().reduce(0) { $0 + $1.length }
+        guard rest > 0 else { return [Part(phase: first.phase, from: 0, to: 1)] }
+        let firstShare = max(first.length / (first.length + rest), minimumFirst)
+        var parts = [Part(phase: first.phase, from: 0, to: firstShare)]
+        var x = firstShare
+        for (phase, length) in shown.dropFirst() {
+            let next = x + length / rest * (1 - firstShare)
+            parts.append(Part(phase: phase, from: x, to: next))
+            x = next
+        }
+        return parts
+    }
+}
+
 /// The day pre-season training starts, when the athlete has said so (Tell
 /// ATHLE: "dryland starts the first week of December"). Used by
 /// `PhaseCalculator` only while it lies before the season start.
@@ -102,7 +162,14 @@ public enum SeasonDefaults {
             else { return nil }
             return (start, end)
         }
-        return (year - 1...year + 1).lazy.compactMap(season).first { $0.end >= today } ?? season(year) ?? (now, now)
+        // The window that contains today, else the one that ended up to 4 weeks ago (it is still post-season), else the next
+        // one (F048).
+        let windows = (year - 1...year + 1).compactMap(season)
+        let grace = calendar.date(byAdding: .day, value: -28, to: today) ?? today
+        return windows.first { $0.start <= today && $0.end >= today }
+            ?? windows.first { $0.end < today && $0.end >= grace }
+            ?? windows.first { $0.start > today }
+            ?? season(year) ?? (now, now)
     }
 
     static func label(_ season: String) -> String {

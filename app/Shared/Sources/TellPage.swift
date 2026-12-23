@@ -1,0 +1,429 @@
+import Foundation
+
+/// The Tell ATHLE page without its drawing: the tiles, what an answer changes, which changes are shown (and why one isn't),
+/// and the words of every row. Foundation only, so the harness reads the same sentences the athlete does.
+public enum TellPage {
+    // MARK: Tiles
+
+    /// One tap instead of typing. The first six are on the page, the rest in the "More" line.
+    public enum Tile: String, CaseIterable, Sendable, Identifiable {
+        case workout, practice, tired, game, pain, cannotTrain, sick, noGym, exams, result
+        public var id: String { rawValue }
+    }
+
+    /// The order on the page: a game evening starts with its result, a practice day with how practice was. "Something hurts"
+    /// is always among the first six.
+    public static func tiles(gameToRate: Bool, practiceToday: Bool) -> (first: [Tile], more: [Tile]) {
+        var first: [Tile] = [.workout, .practice, .tired, .game, .pain, .cannotTrain]
+        var more: [Tile] = [.sick, .noGym, .exams, .result]
+        if gameToRate {
+            first = [.result, .workout, .practice, .tired, .pain, .cannotTrain]
+            more = [.game, .sick, .noGym, .exams]
+        } else if practiceToday {
+            first = [.practice, .workout, .tired, .game, .pain, .cannotTrain]
+        }
+        return (first, more)
+    }
+
+    // MARK: Answers
+
+    /// What a workout trained, as one tap. The same words and patterns the reader gives "I did legs".
+    public enum Part: String, CaseIterable, Sendable, Identifiable {
+        case legs, upperBody, core, fullBody, cardio
+        public var id: String { rawValue }
+        public var title: String {
+            switch self {
+            case .legs: "Legs"
+            case .upperBody: "Upper body"
+            case .core: "Core"
+            case .fullBody: "Full body"
+            case .cardio: "Cardio"
+            }
+        }
+        var reading: (patterns: [String], qualities: [String], names: [String]) {
+            switch self {
+            case .legs: (["squat"], ["lowerStrength"], ["legs"])
+            case .upperBody: (["push", "pull"], ["upperStrength"], ["upper body"])
+            case .core: ([], ["core"], ["core"])
+            case .fullBody: (["squat", "push", "pull"], ["lowerStrength", "upperStrength", "core"], ["full body"])
+            case .cardio: ([], ["conditioning"], ["cardio"])
+            }
+        }
+    }
+
+    public static func workout(day: Date, parts: [Part], level: Int, minutes: Int?) -> TellParser.Proposal {
+        var draft = TellParser.WorkoutDraft(day: day)
+        for part in Part.allCases where parts.contains(part) { draft.add(part.reading) }
+        draft.level = level
+        draft.minutes = minutes
+        return draft.proposal
+    }
+
+    /// "How was it?" for practice, with what there was a lot of.
+    public static func practice(day: Date, level: Int, running: Bool, jumping: Bool) -> TellParser.Proposal {
+        .training(day: day, qualities: (running ? ["conditioning"] : []) + (jumping ? ["jumping"] : []), level: level)
+    }
+
+    public static func game(day: Date, kind: TellParser.CompetitionWord, note: String?, hour: Int?, minute: Int?, calendar: Calendar = .current) -> TellParser.Proposal {
+        let timed = hour.flatMap { calendar.date(bySettingHour: $0, minute: minute ?? 0, second: 0, of: day) }
+        return .competition(date: timed ?? calendar.startOfDay(for: day), kind: kind, note: note, hasTime: timed != nil)
+    }
+
+    /// The level of a row that was only guessed ("Practice was good"), changed by a tap.
+    public static func withLevel(_ level: Int, _ proposal: TellParser.Proposal) -> TellParser.Proposal {
+        switch proposal {
+        case .training(let day, let qualities, _): .training(day: day, qualities: qualities, level: level)
+        case .gameReport(let day, let qualities, _): .gameReport(day: day, qualities: qualities, level: level)
+        case .workout(let day, let patterns, let qualities, let names, _, let minutes):
+            .workout(day: day, patterns: patterns, qualities: qualities, names: names, level: level, minutes: minutes)
+        default: proposal
+        }
+    }
+
+    public static func level(of proposal: TellParser.Proposal) -> Int? {
+        switch proposal {
+        case .training(_, _, let level), .gameReport(_, _, let level), .workout(_, _, _, _, let level, _): level
+        default: nil
+        }
+    }
+
+    // MARK: What is shown
+
+    /// What the app already holds, for telling "nothing to change" from "not understood".
+    public struct World: Sendable {
+        public var now: Date
+        public var games: [TellParser.Known]
+        /// Days already off (day keys start of day).
+        public var busy: Set<Date>
+        /// Days whose check-in said "game" although none is saved.
+        public var saidGame: Set<Date>
+        public var practiceWeekdays: Set<Int>
+        public var sick: Bool
+        public var paused: Bool
+        public var openPain: Bool
+        public init(now: Date = .now, games: [TellParser.Known] = [], busy: Set<Date> = [], saidGame: Set<Date> = [], practiceWeekdays: Set<Int> = [],
+                    sick: Bool = false, paused: Bool = false, openPain: Bool = false) {
+            self.now = now; self.games = games; self.busy = busy; self.saidGame = saidGame; self.practiceWeekdays = practiceWeekdays
+            self.sick = sick; self.paused = paused; self.openPain = openPain
+        }
+    }
+
+    public struct Changes: Sendable, Equatable {
+        public var rows: [TellParser.Proposal] = []
+        /// One quiet line for each thing that was understood and changes nothing.
+        public var reasons: [String] = []
+    }
+
+    /// The rows of a message: moves looked up in the athlete's own games, a span as one row a day (any single day can be
+    /// unticked), the head first and pain next. A change that is already so isn't a row, it says why.
+    public static func changes(_ result: TellParser.Result, world: World, words: Words, calendar: Calendar = .current) -> Changes {
+        var out = Changes()
+        func say(_ line: String) { if !out.reasons.contains(line) { out.reasons.append(line) } }
+        func days(_ from: Date, _ count: Int) -> [Date] {
+            (0..<max(1, min(count, 14))).compactMap { calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: from)) }
+        }
+        var all: [TellParser.Proposal] = []
+        for move in result.moves {
+            let moved = TellParser.moved(move, known: world.games, now: world.now, calendar: calendar)
+            if moved.isEmpty { say(tr("You have no \(words.event) saved, so there is nothing to change.")) }
+            all += moved
+        }
+        all += result.proposals
+        for proposal in all {
+            switch proposal {
+            case .dayStatus(let status, let from, let count) where count <= 14:
+                out.rows += days(from, count).map { .dayStatus(status, from: $0, days: 1) }
+            case .noGym(let from, let count) where count <= 14:
+                out.rows += days(from, count).map { .noGym(from: $0, days: 1) }
+            case .practice(let from, let count, let happening) where count <= 14:
+                out.rows += days(from, count).map { .practice(from: $0, days: 1, happening: happening) }
+            case .busy(let from, let count):
+                for day in days(from, count) {
+                    if world.busy.contains(day) { say(tr("\(words.When(day)) is already a day off.")) } else { out.rows.append(.busy(from: day, days: 1)) }
+                }
+            case .wellAgain where world.paused:
+                say("Training stays paused until a doctor clears you")
+            case .wellAgain where !world.sick:
+                say("You're not marked as sick. Nothing to change.")
+            case .competitionOff(let date) where !world.games.contains(where: { calendar.isDate($0.date, inSameDayAs: date) }) && !world.saidGame.contains(calendar.startOfDay(for: date)):
+                say(tr("There is no \(words.event) saved for \(words.when(date))."))
+            case .practiceDays(let weekdays) where Set(weekdays).isSubset(of: world.practiceWeekdays):
+                say("Those practice days are already in your plan.")
+            default:
+                out.rows.append(proposal)
+            }
+        }
+        for note in result.notes {
+            switch note {
+            case .sickBefore: say("You were sick before today. Nothing to change.")
+            case .clearedElsewhere: say("A pause after a head injury ends in the Safety Center, once a doctor cleared you.")
+            case .asPlanned: say("It stays in your plan. Nothing to change.")
+            case .painOver: say(world.openPain ? "Good. Say it's gone in your check-in too. Training then comes back step by step." : "Good. Nothing to change.")
+            }
+        }
+        var seen: [TellParser.Proposal] = []
+        for row in out.rows where !seen.contains(row) { seen.append(row) }
+        out.rows = seen.filter { $0 == .headKnock } + seen.filter(isPain) + seen.filter { $0 != .headKnock && !isPain($0) }
+        return out
+    }
+
+    public static func isPain(_ proposal: TellParser.Proposal) -> Bool { if case .pain = proposal { true } else { false } }
+
+    /// Pain and a head knock are never lost by closing the page.
+    public static func mustNotBeLost(_ proposals: [TellParser.Proposal]) -> Bool { proposals.contains { $0 == .headKnock || isPain($0) } }
+
+    // MARK: Words
+
+    /// Every sentence of the page's rows, in the sport's own words. A row is a fact and one short line; no sentence is built
+    /// from pieces a language would order differently.
+    public struct Words: Sendable {
+        /// "game", "race", "match": the sport's word (translated when shown).
+        public var event: String
+        public var now: Date
+        public var calendar: Calendar
+        public var goalTitle: @Sendable (String) -> String
+        public init(event: String = "game", now: Date = .now, calendar: Calendar = .current, goalTitle: @escaping @Sendable (String) -> String = { $0 }) {
+            self.event = event; self.now = now; self.calendar = calendar; self.goalTitle = goalTitle
+        }
+
+        var Event: String { capital(event) }
+        private func capital(_ text: String) -> String { text.prefix(1).uppercased() + text.dropFirst() }
+
+        /// "Sat, Dec 12", with the time when it is known.
+        public func day(_ date: Date, time: Bool = false) -> String {
+            var style = Date.FormatStyle(locale: AppLanguage.locale, calendar: calendar, timeZone: calendar.timeZone).weekday(.abbreviated).month(.abbreviated).day()
+            if time { style = style.hour().minute() }
+            return date.formatted(style)
+        }
+
+        /// "today", "yesterday", "tomorrow", else the date.
+        public func when(_ date: Date, time: Bool = false) -> String {
+            let today = calendar.startOfDay(for: now)
+            let offset = calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: date)).day ?? 0
+            if !time {
+                switch offset {
+                case 0: return AppLanguage.t("today")
+                case -1: return AppLanguage.t("yesterday")
+                case 1: return AppLanguage.t("tomorrow")
+                default: break
+                }
+            }
+            return day(date, time: time)
+        }
+
+        /// The same at the start of a sentence.
+        public func When(_ date: Date) -> String { capital(when(date)) }
+
+        public func kindWord(_ kind: TellParser.CompetitionWord) -> String { self.kind(kind) }
+        func kind(_ kind: TellParser.CompetitionWord) -> String {
+            switch kind {
+            case .game: event
+            case .tournament: "tournament"
+            case .meet: event == "game" ? "meet" : event
+            }
+        }
+
+        func levelWord(_ level: Int) -> String { word(level >= 3 ? "hard" : level <= 1 ? "easy" : "normal") }
+
+        func list(_ words: [String]) -> String { words.map(word).joined(separator: ", ") }
+
+        /// Single small words look like code to the translation tool; written out here it finds them.
+        func word(_ word: String) -> String {
+            switch word {
+            case "barbell": AppLanguage.t("barbell")
+            case "bench": AppLanguage.t("bench")
+            case "box": AppLanguage.t("box")
+            case "cables": AppLanguage.t("cables")
+            case "bands": AppLanguage.t("bands")
+            case "kettlebells": AppLanguage.t("kettlebells")
+            case "machines": AppLanguage.t("machines")
+            case "dumbbells": AppLanguage.t("dumbbells")
+            case "bodyweight": AppLanguage.t("bodyweight")
+            case "hard": AppLanguage.t("hard")
+            case "easy": AppLanguage.t("easy")
+            case "normal": AppLanguage.t("normal")
+            case "Easy": AppLanguage.t("Easy")
+            case "legs": AppLanguage.t("legs")
+            case "calves": AppLanguage.t("calves")
+            case "hamstrings": AppLanguage.t("hamstrings")
+            case "quads": AppLanguage.t("quads")
+            case "hips": AppLanguage.t("hips")
+            case "shoulders": AppLanguage.t("shoulders")
+            case "arms": AppLanguage.t("arms")
+            case "chest": AppLanguage.t("chest")
+            case "back": AppLanguage.t("back")
+            case "core": AppLanguage.t("core")
+            case "abs": AppLanguage.t("abs")
+            case "sprinting": AppLanguage.t("sprinting")
+            case "conditioning": AppLanguage.t("conditioning")
+            case "jumping": AppLanguage.t("jumping")
+            case "cardio": AppLanguage.t("cardio")
+            case "squats": AppLanguage.t("squats")
+            default: AppLanguage.t(word)
+            }
+        }
+
+        func regions(_ raw: [String]) -> String { list(raw.compactMap(ContextRegion.init(rawValue:)).map { $0 == .wholeBody ? "whole body" : String($0.phrase.dropFirst(5)) }) }
+
+        func qualities(_ raw: [String]) -> String {
+            list(raw.compactMap(ContextQuality.init(rawValue:)).filter { $0 != .skill || raw.count == 1 }.map(\.title))
+        }
+
+        func equipment(_ tags: [String]) -> String {
+            let names: [String: String] = ["dumbbell": "dumbbells", "barbell": "barbell", "bench": "bench", "cable-machine": "cables",
+                                           "band": "bands", "kettlebell": "kettlebells", "pull-up-bar": "pull-up bar", "box": "box",
+                                           "med-ball": "med ball", "lat-pulldown": "machines"]
+            var out: [String] = []
+            for tag in tags { if let name = names[tag], !out.contains(name) { out.append(name) } }
+            return list(out.isEmpty ? ["bodyweight"] : out)
+        }
+
+        /// The fact without its day: what "ATHLE remembers" keeps, so a stored "today" is never wrong tomorrow.
+        public func fact(_ proposal: TellParser.Proposal) -> String {
+            switch proposal {
+            case .competition(_, let word, let note, _): return note.map { tr("\(capital(kind(word))) \($0)") } ?? AppLanguage.t(capital(kind(word)))
+            case .pain(let areas, let level):
+                let names = list(areas.compactMap { PainArea(rawValue: $0)?.title })
+                return tr("Pain: \(names) · \((PainLevel(rawValue: level) ?? .some).title)")
+            case .headKnock: return "Pause training — possible head injury"
+            case .examWeek: return "Exams"
+            case .dayStatus(let status, _, _): return status == "sick" ? "Sick" : status == "travel" ? "Travel" : "Holiday"
+            case .noGym: return "No gym"
+            case .practice(_, _, let happening): return happening ? "Practice" : "No practice"
+            case .practiceDays: return "Practice every week"
+            case .goals(let goals): return tr("Goals: \(list(goals.map(goalTitle)))")
+            case .season(let part, _): return part == "pre" ? "Pre-season starts" : part == "end" ? "Season ends" : "Season starts"
+            case .fatigue(_, let raw, let level):
+                let names = regions(raw)
+                return level >= 3 ? tr("Very tired: \(names)") : level == 2 ? tr("Tired: \(names)") : tr("A little tired: \(names)")
+            case .fatigueOver(let raw): return tr("Not tired anymore: \(regions(raw))")
+            case .training(_, let raw, let level):
+                let what = qualities(raw)
+                return what.isEmpty ? tr("Practice · \(levelWord(level))") : level >= 3 ? tr("Practice · \(levelWord(level)), a lot of \(what)") : tr("Practice · \(levelWord(level)), \(what)")
+            case .gameReport(_, let raw, let level):
+                let what = qualities(raw)
+                return what.isEmpty ? tr("\(Event) · \(levelWord(level))") : tr("\(Event) · \(levelWord(level)), \(what)")
+            case .workout(_, _, _, let names, let level, let minutes):
+                let what = names.isEmpty ? levelWord(level) : list(names) + ", " + levelWord(level)
+                guard let minutes, minutes > 0 else { return tr("Workout · \(what)") }
+                return tr("Workout · \(what), \(minutes) min")
+            case .equipment(_, _, let tags): return tr("Only \(equipment(tags))")
+            case .time(_, let minutes): return minutes >= 90 ? "Plenty of time" : tr("\(minutes) minutes")
+            case .result(_, let outcome, let score, let placement, let rating):
+                return CompetitionResult(id: "", outcome: CompetitionResult.Outcome(rawValue: outcome) ?? .win, placement: placement, score: score, rating: rating ?? 0).summary
+            case .busy: return "Day off"
+            case .pushUps(_, let count): return tr("\(count) push-ups")
+            case .competitionOff: return tr("Remove: \(Event)")
+            case .wellAgain: return "Feeling better"
+            }
+        }
+
+        /// The day a row is about.
+        func days(_ proposal: TellParser.Proposal) -> String? {
+            func span(_ from: Date, _ count: Int) -> String {
+                guard count > 1, let last = calendar.date(byAdding: .day, value: count - 1, to: from) else { return when(from) }
+                return tr("\(day(from)) to \(day(last))")
+            }
+            switch proposal {
+            case .competition(let date, _, _, let time): return when(date, time: time)
+            case .examWeek(let date):
+                let monday = calendar.date(byAdding: .day, value: -((calendar.component(.weekday, from: date) + 5) % 7), to: calendar.startOfDay(for: date)) ?? date
+                return tr("week of \(day(monday))")
+            case .dayStatus(_, let from, let count), .noGym(let from, let count), .practice(let from, let count, _), .equipment(let from, let count, _), .busy(let from, let count): return span(from, count)
+            case .season(_, let date), .fatigue(let date, _, _), .training(let date, _, _), .gameReport(let date, _, _), .workout(let date, _, _, _, _, _), .time(let date, _),
+                 .result(let date, _, _, _, _), .pushUps(let date, _), .competitionOff(let date): return when(date)
+            case .practiceDays(let weekdays):
+                let symbols = calendarSymbols
+                return weekdays.sorted { ($0 + 5) % 7 < ($1 + 5) % 7 }.compactMap { symbols.indices.contains($0 - 1) ? symbols[$0 - 1] : nil }.joined(separator: ", ")
+            case .pain, .headKnock, .goals, .fatigueOver, .wellAgain: return nil
+            }
+        }
+
+        private var calendarSymbols: [String] {
+            var named = calendar
+            named.locale = AppLanguage.locale
+            return named.standaloneWeekdaySymbols
+        }
+
+        /// The row's fact, with its day: "Game vs. Central · Sat, Dec 12, 4:00 PM".
+        public func title(_ proposal: TellParser.Proposal) -> String {
+            let fact = AppLanguage.t(fact(proposal))
+            return days(proposal).map { fact + " · " + $0 } ?? fact
+        }
+
+        /// What happens, in eight words or fewer — pain, head and illness in full.
+        public func line(_ proposal: TellParser.Proposal) -> String {
+            switch proposal {
+            case .competition: return "Easier training before it."
+            case .pain: return "Today's training leaves it alone. Sharp or getting worse: stop and get it checked."
+            case .headKnock: return "No training until a doctor clears you. Tell a parent or coach today."
+            case .examWeek: return "Fewer, shorter workouts that week."
+            case .dayStatus(let status, _, _): return status == "sick" ? "No training. Rest up." : "Short workouts without equipment, if you like."
+            case .noGym: return "Workouts without equipment."
+            case .practice(_, _, let happening): return happening ? "Your workout gets shorter that day." : "Your plan uses the free day."
+            case .practiceDays: return "Your workouts go around it."
+            case .goals: return "More of this in your training."
+            case .season(let part, _):
+                return part == "pre" ? "Strength and speed for the season from then." : part == "end" ? "A few easy weeks, then you build again." : "Shorter workouts, so you're fresh to compete."
+            case .fatigue: return "Easier work there. We ask again tomorrow."
+            case .fatigueOver: return "They train normally again."
+            case .training, .gameReport: return "Your next workout doesn't repeat it."
+            case .workout: return "Saved to your workouts."
+            case .equipment: return "Just for that time."
+            case .time(_, let minutes): return minutes >= 90 ? "Room for the full workout." : "Your workout fits that time."
+            case .result: return tr("Saved with your \(event) results.")
+            case .busy: return "Workouts move to other days."
+            case .pushUps: return "Added to your push-ups."
+            case .competitionOff: return "The days around it train normally again."
+            case .wellAgain: return "Easy first days. Still feeling off? Rest longer."
+            }
+        }
+    }
+
+    /// Facts saved before the day was left out of them ("Hard practice · today"): the old ending comes off when shown.
+    public static func withoutDay(_ text: String) -> String {
+        for ending in ["today", "yesterday", "tomorrow", AppLanguage.t("today"), AppLanguage.t("yesterday"), AppLanguage.t("tomorrow")] where text.hasSuffix(" · " + ending) {
+            return String(text.dropLast(ending.count + 3))
+        }
+        return text
+    }
+
+    // MARK: A told workout and the watch
+
+    /// Whether what was told is the workout the watch already saved: the same kind of work, or nothing that says otherwise.
+    public static func sameWorkout(toldRegions: Set<String>, toldCardio: Bool, savedRegions: Set<String>, savedCardio: Bool) -> Bool {
+        if toldRegions.isEmpty && !toldCardio { return true }
+        if savedRegions.isEmpty && !savedCardio { return true }
+        return !toldRegions.isDisjoint(with: savedRegions) || toldCardio && savedCardio
+    }
+
+    // MARK: Draft
+
+    /// Unsent words stay for the day they were typed, on this phone only (no backed-up prefix).
+    public static func draft(_ defaults: UserDefaults = .standard, now: Date = .now, calendar: Calendar = .current) -> String? {
+        guard let text = defaults.string(forKey: "tell.draft"), !text.isEmpty, let at = defaults.object(forKey: "tell.draftAt") as? Date,
+              calendar.isDate(at, inSameDayAs: now) else { return nil }
+        return text
+    }
+
+    public static func keepDraft(_ text: String, _ defaults: UserDefaults = .standard, now: Date = .now) {
+        let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if clean.isEmpty {
+            defaults.removeObject(forKey: "tell.draft")
+            defaults.removeObject(forKey: "tell.draftAt")
+        } else {
+            defaults.set(clean, forKey: "tell.draft")
+            defaults.set(now, forKey: "tell.draftAt")
+        }
+    }
+
+    /// Sentences opened from search that are only a beginning: the matching question opens instead of an error.
+    public static func starter(_ text: String) -> Starter? {
+        switch text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "i did a workout:", "did a workout today:": .workout
+        case "extra practice on": .extraPractice
+        default: nil
+        }
+    }
+    public enum Starter: Sendable { case workout, extraPractice }
+}

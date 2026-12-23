@@ -24,6 +24,7 @@ final class APIClientTests: XCTestCase {
         let response = try APIClient.decodeAuthResponse(from: Data(json.utf8))
 
         XCTAssertEqual(response.sessionToken, "tok_abc123")
+        XCTAssertFalse(response.parentConsentApproved, "nothing said about a parent's yes")
         XCTAssertEqual(response.athlete.id, "athlete-1")
         XCTAssertEqual(response.athlete.appleUserId, "001234.abcdef.5678")
 
@@ -32,6 +33,14 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(utc.dateComponents([.year, .month, .day], from: response.athlete.birthDate).year, 2010)
         XCTAssertEqual(utc.dateComponents([.year, .month, .day], from: response.athlete.birthDate).day, 1)
         XCTAssertEqual(utc.component(.second, from: response.athlete.createdAt), 11)
+    }
+
+    func testAParentsYesKeptWithTheAccountIsRead() throws {
+        let json = """
+        {"sessionToken": "tok", "consent": "approved",
+         "athlete": {"id": "a", "appleUserId": "s", "birthDate": "2012-05-01T00:00:00.000Z", "createdAt": "2026-09-22T14:03:11.472Z"}}
+        """
+        XCTAssertTrue(try APIClient.decodeAuthResponse(from: Data(json.utf8)).parentConsentApproved)
     }
 
     /// A future backend change that drops milliseconds should not break

@@ -39,7 +39,7 @@ enum EquipmentCatalog {
     static func title(for level: EquipmentLevel) -> String {
         switch level {
         case .none: "Bodyweight"
-        case .minimal: "Kit you can carry"
+        case .minimal: "Small kit and extras"
         case .full: "Gym equipment"
         }
     }
@@ -67,7 +67,7 @@ struct SportChooser: View {
             // The featured sports first; everything else under "More sports".
             // While searching, one ranked list.
             if searchText.trimmingCharacters(in: .whitespaces).isEmpty {
-                sportList(sports.filter { $0.featured == true })
+                sportTiles(sports.filter { $0.featured == true })
                 Text("More sports")
                     .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
@@ -82,6 +82,37 @@ struct SportChooser: View {
         }
     }
 
+    /// Two columns of tiles for the common sports (F054): quicker to scan than seven tall rows.
+    private func sportTiles(_ list: [SportInfo]) -> some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s), GridItem(.flexible(), spacing: Space.s)], spacing: Space.s) {
+            ForEach(list, id: \.slug) { sport in
+                Button { selection = sport.slug } label: {
+                    VStack(alignment: .leading, spacing: Space.xs) {
+                        Image(systemName: SportIcon.name(for: sport.slug))
+                            .font(.system(size: 22))
+                            .foregroundStyle(AppTheme.ink)
+                            .accessibilityHidden(true)
+                        Text(sport.name)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(AppTheme.ink)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+                    .padding(Layout.tile)
+                    .glassSurface(cornerRadius: Radius.tile)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
+                            .strokeBorder(selection == sport.slug ? AppTheme.ink : Color.clear, lineWidth: 2)
+                    }
+                }
+                .buttonStyle(.pressable)
+                .accessibilityAddTraits(selection == sport.slug ? .isSelected : [])
+                .accessibilityHint(SeasonLine.text(sport.season))
+            }
+        }
+    }
+
     private func sportList(_ list: [SportInfo]) -> some View {
         LazyVStack(spacing: Space.s) {
             ForEach(list, id: \.slug) { sport in
@@ -89,11 +120,12 @@ struct SportChooser: View {
                     selection = sport.slug
                 } label: {
                     OptionRow(
-                        title: sport.name, subtitle: SeasonDefaults.label(sport.season) + " season",
+                        title: sport.name,
                         systemImage: SportIcon.name(for: sport.slug), isSelected: selection == sport.slug
                     )
                 }
                 .buttonStyle(.pressable)
+                .accessibilityHint(SeasonLine.text(sport.season))
             }
         }
     }
@@ -139,19 +171,14 @@ struct PositionChooser: View {
             Button {
                 selection = nil
             } label: {
-                OptionRow(title: "No specific position", subtitle: "Train for the sport as a whole", systemImage: "person.fill", isSelected: selection == nil)
+                OptionRow(title: "No specific position", subtitle: "Train for the sport as a whole", isSelected: selection == nil)
             }
             .buttonStyle(.pressable)
             ForEach(sport.positions, id: \.slug) { position in
                 Button {
                     selection = position.slug
                 } label: {
-                    OptionRow(
-                        title: position.name,
-                        subtitle: position.qualityProfile.sorted { $0.value > $1.value }.prefix(2)
-                            .compactMap { qualitiesBySlug[$0.key]?.shortName }.joined(separator: " · "),
-                        systemImage: "person.fill.checkmark", isSelected: selection == position.slug
-                    )
+                    OptionRow(title: position.name, isSelected: selection == position.slug)
                 }
                 .buttonStyle(.pressable)
             }
@@ -162,6 +189,28 @@ struct PositionChooser: View {
 struct SeasonEditor: View {
     @Binding var start: Date
     @Binding var end: Date
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Both dates one format (N002); at large text the label sits above its date instead of beside it (BT01).
+    @ViewBuilder
+    private func dateRow(_ title: String, icon: String, date: Binding<Date>, range: ClosedRange<Date>) -> some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Label(title, systemImage: icon).foregroundStyle(AppTheme.ink)
+                DatePicker(AppLanguage.t(title), selection: date, in: range, displayedComponents: .date).labelsHidden()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, Space.s)
+        } else {
+            HStack(spacing: Space.s) {
+                Label(title, systemImage: icon).foregroundStyle(AppTheme.ink)
+                Spacer(minLength: Space.xs)
+                // Its full width: squeezed, the picker falls back to "11/30/26" beside "Aug 1, 2026" (N002).
+                DatePicker(AppLanguage.t(title), selection: date, in: range, displayedComponents: .date).labelsHidden().fixedSize()
+            }
+            .padding(.vertical, Space.s)
+        }
+    }
 
     private var weeks: Int {
         max(0, (Calendar.current.dateComponents([.day], from: start, to: end).day ?? 0) / 7)
@@ -170,17 +219,9 @@ struct SeasonEditor: View {
     var body: some View {
         VStack(spacing: Space.s) {
             VStack(spacing: 0) {
-                DatePicker(selection: $start, displayedComponents: .date) {
-                    Label("Season starts", systemImage: "flag.fill")
-                        .foregroundStyle(AppTheme.ink)
-                }
-                .padding(.vertical, Space.s)
+                dateRow("Season starts", icon: "flag.fill", date: $start, range: .distantPast ... .distantFuture)
                 Divider().overlay(AppTheme.hairline)
-                DatePicker(selection: $end, in: start..., displayedComponents: .date) {
-                    Label("Season ends", systemImage: "flag.checkered")
-                        .foregroundStyle(AppTheme.ink)
-                }
-                .padding(.vertical, Space.s)
+                dateRow("Season ends", icon: "flag.checkered", date: $end, range: start ... .distantFuture)
             }
             .tint(AppTheme.accent)
             .cardStyle()
@@ -202,48 +243,55 @@ struct SeasonEditor: View {
 
 struct EquipmentChooser: View {
     @Binding var selection: Set<String>
+    /// The athlete's sport: its own gear leads, other sports' gear sits under "Other sports" (N006).
+    var sportSlug: String? = nil
+    @State private var showList = false
+    @State private var showOthers = false
+
+    /// What "Some things at home" fills in: small things most homes can hold.
+    private static let homeKit = ["dumbbell", "band", "mini-band", "jump-rope", "foam-roller", "kettlebell", "pull-up-bar"]
+
+    private var others: Set<String> { SportKit.others(sportSlug: sportSlug) }
+    private var own: [String] { allTags.filter { SportKit.own(sportSlug: sportSlug).contains($0) }.sorted() }
+    private var allTags: [String] { EquipmentCatalog.options.flatMap(\.tags) }
+    private var pickedCount: Int { selection.filter { !TrainingSpace.tags.contains($0) }.count }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xl) {
-            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                Image(systemName: "figure.strengthtraining.functional")
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .accessibilityHidden(true)
-                Text("No equipment? No problem — there's always a bodyweight option.")
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+            // Three big answers first (F237): the long list is one tap behind.
+            VStack(spacing: Space.s) {
+                answer("Full gym", detail: "Racks, barbells, benches, machines", icon: "dumbbell.fill") {
+                    selection.formUnion(allTags.filter { !others.contains($0) })
+                }
+                answer("Some things at home", detail: "Dumbbells, bands, a bar", icon: "house.fill") {
+                    // Room to move and their sport's own gear stay as said; the list opens, so nothing is assumed unseen.
+                    let kept = selection.filter { TrainingSpace.tags.contains($0) || own.contains($0) }
+                    selection = kept.union(Self.homeKit.filter { allTags.contains($0) })
+                    withAnimation { showList = true }
+                }
+                answer("Nothing", detail: "Bodyweight only is a real answer", icon: "figure.strengthtraining.functional") {
+                    selection = selection.filter { TrainingSpace.tags.contains($0) }
+                }
             }
-            .cardStyle(padding: Layout.tile)
+            HStack {
+                Text(pickedCount == 1 ? tr("1 thing picked") : tr("\(pickedCount) things picked"))
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+                Spacer(minLength: Space.xs)
+                Button(showList ? "Hide the list" : "Change the list") { withAnimation { showList.toggle() } }
+                    .buttonStyle(.quiet)
+            }
 
-            ForEach(EquipmentCatalog.options, id: \.level) { group in
-                VStack(alignment: .leading, spacing: Space.s) {
-                    HStack {
-                        Text(EquipmentCatalog.title(for: group.level))
-                            .font(.body.weight(.medium))
-                            .foregroundStyle(AppTheme.ink)
-                        Spacer()
-                        let allSelected = Set(group.tags).isSubset(of: selection)
-                        Button(allSelected ? "Clear" : "Select all") {
-                            if allSelected {
-                                selection.subtract(group.tags)
-                            } else {
-                                selection.formUnion(group.tags)
-                            }
-                        }
-                        .buttonStyle(.quiet)
-                    }
-                    FlowLayout(spacing: Space.xs) {
-                        ForEach(group.tags, id: \.self) { tag in
-                            Button {
-                                if selection.contains(tag) { selection.remove(tag) } else { selection.insert(tag) }
-                            } label: {
-                                Chip(displayName(forSlug: tag), isSelected: selection.contains(tag))
-                            }
-                            .buttonStyle(.pressable)
-                        }
+            if showList {
+                // The athlete's own sport first.
+                if !own.isEmpty { chipGroup(sportSlug.flatMap { allSportsBySlug[$0]?.name }, tags: own) }
+                ForEach(EquipmentCatalog.options, id: \.level) { group in
+                    chipGroup(EquipmentCatalog.title(for: group.level), tags: group.tags.filter { !others.contains($0) && !own.contains($0) })
+                }
+                if !others.isEmpty {
+                    FoldRow(title: "Other sports", isOpen: $showOthers) {
+                        chipGroup(nil, tags: allTags.filter { others.contains($0) }.sorted())
+                            .padding(.top, Space.xs)
                     }
                 }
             }
@@ -285,6 +333,60 @@ struct EquipmentChooser: View {
             }
         }
     }
+
+    private func answer(_ title: String, detail: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: Space.s) {
+                Image(systemName: icon)
+                    .font(.system(size: 20))
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .frame(width: 28)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    Text(title)
+                        .scaledFont(size: 17, weight: .medium, relativeTo: .body)
+                        .foregroundStyle(AppTheme.ink)
+                    Text(detail)
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(Layout.tile)
+            .frame(minHeight: 64)
+            .glassSurface(cornerRadius: Radius.tile)
+        }
+        .buttonStyle(.pressable)
+    }
+
+    private func chipGroup(_ title: String?, tags: [String]) -> some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            HStack {
+                if let title {
+                    Text(title)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(AppTheme.ink)
+                }
+                Spacer()
+                let allSelected = Set(tags).isSubset(of: selection)
+                Button(allSelected ? "Clear" : "Select all") {
+                    if allSelected { selection.subtract(tags) } else { selection.formUnion(tags) }
+                }
+                .buttonStyle(.quiet)
+            }
+            FlowLayout(spacing: Space.xs) {
+                ForEach(tags, id: \.self) { tag in
+                    Button {
+                        if selection.contains(tag) { selection.remove(tag) } else { selection.insert(tag) }
+                    } label: {
+                        Chip(displayName(forSlug: tag), isSelected: selection.contains(tag))
+                    }
+                    .buttonStyle(.pressable)
+                }
+            }
+        }
+    }
 }
 
 /// What the athlete can say about their training experience: a level, or that they don't know.
@@ -320,6 +422,19 @@ struct ExperienceChooser: View {
                 OptionRow(title: "Not sure", subtitle: "We start easy and careful", isSelected: selection == .unsure)
             }
             .buttonStyle(.pressable)
+        }
+    }
+}
+
+/// The season line under a sport (B054): whole translated sentences, never "Year Round season".
+enum SeasonLine {
+    static func text(_ season: String) -> String {
+        switch season.uppercased().replacingOccurrences(of: " ", with: "_") {
+        case "FALL": return tr("Fall season")
+        case "WINTER": return tr("Winter season")
+        case "SPRING": return tr("Spring season")
+        case "SUMMER": return tr("Summer season")
+        default: return tr("All year")
         }
     }
 }

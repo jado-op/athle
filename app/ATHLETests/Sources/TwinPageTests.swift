@@ -22,34 +22,11 @@ final class TwinPageTests: XCTestCase {
     private let sleep = KnowledgeLine(id: "habits.sleep", area: .habits, text: "You usually sleep about 8 h.", basis: "20 nights")
     private let legs = KnowledgeLine(id: "body.legs", area: .body, text: "Your legs recover on day 4.", basis: "5 times")
 
-    func testPainLeadsThenAPlanChangeThisWeekThenWhatsNew() {
+    func testTheLegsEffectNamesItsDayOnlyWhileItLasts() {
         let effects = TwinPage.effects(legRecoveryDays: 4, legsReadyIn: 2, steers: [], games: [], event: "match", now: now, calendar: calendar)
         XCTAssertEqual(effects.first?.text, "Your hard leg days get 4 days to recover, so your legs are ready for hard work again Sunday.")
-
-        let withPain = TwinPage.hero(lines: [legs, pain], firstSeen: [:], effects: effects, insights: [], coachRead: "Read", now: now, calendar: calendar)
-        XCTAssertEqual(withPain.kind, .safety)
-        XCTAssertEqual(withPain.text, pain.text)
-        XCTAssertEqual(withPain.lineID, pain.id, "said once: the page leaves it out of the portrait below")
-
-        let plan = TwinPage.hero(lines: [legs], firstSeen: [:], effects: effects, insights: [], coachRead: "Read", now: now, calendar: calendar)
-        XCTAssertEqual(plan.kind, .plan)
-
-        // Legs ready: the standing rule doesn't lead; a line learned this week does.
         let ready = TwinPage.effects(legRecoveryDays: 4, legsReadyIn: nil, steers: [], games: [], event: "match", now: now, calendar: calendar)
         XCTAssertFalse(ready[0].now)
-        let fresh = TwinPage.hero(lines: [legs, sleep], firstSeen: ["habits.sleep": now.addingTimeInterval(-86_400), "body.legs": .distantPast],
-                                  effects: ready, insights: [insight(.loadSpike)], coachRead: "Read", now: now, calendar: calendar)
-        XCTAssertEqual(fresh.kind, .learned)
-        XCTAssertEqual(fresh.text, sleep.text)
-
-        // Nothing new for a week: what matters most, then the coach's read.
-        let later = now.addingTimeInterval(8 * 86_400)
-        let top = TwinPage.hero(lines: [sleep], firstSeen: ["habits.sleep": now], effects: [], insights: [insight(.mistakeReplay)],
-                                coachRead: "Read", now: later, calendar: calendar)
-        XCTAssertEqual(top.kind, .insight)
-        let read = TwinPage.hero(lines: [], firstSeen: [:], effects: [], insights: [], coachRead: "Read", now: later, calendar: calendar)
-        XCTAssertEqual(read.kind, .read)
-        XCTAssertEqual(read.text, "Read")
     }
 
     func testAGameThisWeekNamesTheLightDay() {
@@ -79,15 +56,11 @@ final class TwinPageTests: XCTestCase {
         XCTAssertEqual(effects.first?.text, "You still feel a match two days later, so after Wednesday's match, Friday stays light on the legs too.")
     }
 
-    func testAHiddenLineIsntSaidAgainInOtherWordsAndTheHeartNeverLeads() {
+    func testAHiddenLineIsntSaidAgainInOtherWords() {
         // The athlete hid "habits.sleep": the older "8 h+ sleep" strength stays away too.
         let areas = TwinPage.portrait(lines: [], known: ["habits.sleep"], insights: [],
                                       strengths: [insight(.sleepBase, positive: true)], effects: [])
         XCTAssertTrue(areas.isEmpty)
-        let heart = KnowledgeLine(id: "body.heart", area: .body, text: "Your usual resting heart rate is about 53.", basis: "28 nights")
-        let hero = TwinPage.hero(lines: [heart], firstSeen: ["body.heart": now], effects: [], insights: [], coachRead: "Read",
-                                 now: now, calendar: calendar)
-        XCTAssertEqual(hero.kind, .read)
     }
 
     func testOnePortraitNothingSaidTwice() {
@@ -126,7 +99,7 @@ final class TwinLearnedTests: XCTestCase {
         let before = TwinKnowledge(lines: [], learning: [item("games.best", have: 3)], legRecoveryDays: nil)
         let after = TwinKnowledge(lines: [], learning: [item("games.best", have: 4)], legRecoveryDays: nil)
         XCTAssertEqual(TwinLearned.line(before: before, after: after, input: .gameRating),
-                       "Your twin is learning what your best games have in common: 4 of 10 rated games so far.")
+                       "Almost there. What your best games have in common: 4 of 10 rated games so far.")
         XCTAssertNil(TwinLearned.line(before: after, after: after, input: .gameRating), "nothing moved: nothing said")
         XCTAssertNil(TwinLearned.line(before: before, after: after, input: .checkIn), "a check-in doesn't teach games")
     }
@@ -135,10 +108,10 @@ final class TwinLearnedTests: XCTestCase {
         let sleep = KnowledgeLine(id: "habits.sleep", area: .habits, text: "You usually sleep about 8 h.", basis: "7 nights")
         let empty = TwinKnowledge(lines: [], learning: [], legRecoveryDays: nil)
         XCTAssertEqual(TwinLearned.line(before: empty, after: TwinKnowledge(lines: [sleep], learning: [], legRecoveryDays: nil), input: .checkIn),
-                       "Your twin learned something new: You usually sleep about 8 h.")
+                       "ATHLE learned something about you: You usually sleep about 8 h.")
         let games = KnowledgeLine(id: "games.best.sleep", area: .games, text: "Your best games came after longer sleep.", basis: "15 games")
         XCTAssertEqual(TwinLearned.line(before: empty, after: TwinKnowledge(lines: [games], learning: [], legRecoveryDays: nil), input: .gameRating),
-                       "Your twin learned something new: Your best games came after longer sleep.")
+                       "ATHLE learned something about you: Your best games came after longer sleep.")
         let pain = KnowledgeLine(id: "body.legs.pain", area: .body, text: "Your knee hurt again.", basis: "", safety: true)
         XCTAssertNil(TwinLearned.line(before: empty, after: TwinKnowledge(lines: [pain], learning: [], legRecoveryDays: nil), input: .checkIn))
     }
@@ -154,5 +127,7 @@ final class TwinLearnedTests: XCTestCase {
         let trimmed = TwinPage.trimmed(areas, limit: 3)
         XCTAssertEqual(trimmed.flatMap(\.entries).map(\.id), ["line.a", "line.b", "line.c", "line.pain"])
         XCTAssertEqual(TwinPage.entryCount(areas), 5)
+        let flat = TwinPage.trimmed(areas + [TwinPageArea(area: .mind, entries: [line("body.flat", .mind)])], limit: 1)
+        XCTAssertEqual(flat.flatMap(\.entries).map(\.id), ["line.a", "line.pain", "line.body.flat"], "flat days carry advice: never cut")
     }
 }

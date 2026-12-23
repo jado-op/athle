@@ -19,38 +19,33 @@ struct CampusReader: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showingSupport = false
     @State private var confirmQuit = false
+    /// The Done button has been on screen: the lesson was read to its end, so the ✕ counts it too.
+    @State private var reachedEnd = false
 
     private var sources: [CampusSource] { CampusPackStore.sources(for: lesson) }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.xl) {
-                header
-                ForEach(Array(lesson.blocks.enumerated()), id: \.offset) { _, block in
-                    CampusBlockView(block: block, onRoute: route)
+        VStack(spacing: 0) {
+            // The app's popup bar, as in the long reads: the text ends under it, never behind the clock or the ✕.
+            SheetTopBar(leading: .close, leadingLabel: "Close lesson", onLeading: close)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    header
+                    ForEach(Array(lesson.blocks.enumerated()), id: \.offset) { _, block in
+                        CampusBlockView(block: block, onRoute: route)
+                    }
+                    finish
+                    sourceList
                 }
-                finish
-                sourceList
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xxl)
+                .frame(maxWidth: ReadableWidth.maxWidth, alignment: .leading)
+                .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, Layout.page)
-            .padding(.top, Space.xl)
-            .padding(.bottom, Space.xxl)
-            .frame(maxWidth: ReadableWidth.maxWidth, alignment: .leading)
-            .frame(maxWidth: .infinity)
+            .scrollIndicators(.hidden)
         }
-        .scrollIndicators(.hidden)
         .background(MistBackground().ignoresSafeArea())
-        .overlay(alignment: .topTrailing) {
-            Button { confirmQuit = true } label: {
-                Image(systemName: "xmark")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink)
-                    .frame(width: 44, height: 44)
-                    .background(Circle().fill(AppTheme.glass))
-            }
-            .accessibilityLabel("Close lesson")
-            .padding(.trailing, Layout.page)
-        }
         .confirmationDialog("Close this lesson?", isPresented: $confirmQuit, titleVisibility: .visible) {
             Button("Close") { dismiss() }
             Button("Keep reading", role: .cancel) {}
@@ -70,7 +65,6 @@ struct CampusReader: View {
                 .font(.largeTitle.weight(.regular))
                 .foregroundStyle(AppTheme.ink)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.trailing, 52)
             if lesson.shownInEnglish {
                 // §14: the whole lesson in English rather than half translated.
                 Text("Shown in English: this lesson isn't fully translated yet.")
@@ -131,6 +125,14 @@ struct CampusReader: View {
                 dismiss()
             }
             .buttonStyle(.primary)
+            .background {
+                GeometryReader { geo in
+                    let seen = geo.frame(in: .scrollView).minY < (geo.bounds(of: .scrollView)?.height ?? 0)
+                    Color.clear.onChange(of: seen, initial: true) { _, now in
+                        if now { reachedEnd = true }
+                    }
+                }
+            }
         }
     }
 
@@ -179,13 +181,26 @@ struct CampusReader: View {
         }
     }
 
+    /// The ✕: a lesson read to its end counts as learned, an unfinished one asks first.
+    private func close() {
+        if reachedEnd {
+            onFinish()
+            dismiss()
+        } else {
+            confirmQuit = true
+        }
+    }
+
     private func route(_ route: CampusRoute) {
         switch route {
         case .checkin:
-            if let url = URL(string: "athle://checkin") {
-                _ = IntentRoute.open(url)
-            }
+            if reachedEnd { onFinish() }
             dismiss()
+            // Home shows the check-in once the lesson has gone (two presentations at once can drop the second).
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(500))
+                if let url = URL(string: "athle://checkin") { _ = IntentRoute.open(url) }
+            }
         case .support, .emergency:
             showingSupport = true
         }
@@ -542,8 +557,13 @@ struct CampusVisualView: View {
             }
             CRBlockHeading(visual.title)
             Group {
-                if asTable || typeSize.isAccessibilitySize && isDataChart {
+                if asTable || tableOnly {
                     CampusTableView(table: visual.table)
+                } else if visual.chartType == "cards" {
+                    // Cards are typed into: each title and field stays reachable with VoiceOver.
+                    chart
+                        .accessibilityElement(children: .contain)
+                        .accessibilityLabel(visual.altText)
                 } else {
                     chart
                         .accessibilityElement(children: .ignore)
@@ -563,14 +583,19 @@ struct CampusVisualView: View {
                     .font(.caption)
                     .foregroundStyle(AppTheme.quietText)
             }
-            Button(asTable ? "Show as a chart" : "Show as a table") { asTable.toggle() }
-                .font(.footnote.weight(.medium))
-                .frame(minHeight: 44)
+            if !tableOnly {
+                Button(asTable ? "Show as a chart" : "Show as a table") { asTable.toggle() }
+                    .font(.footnote.weight(.medium))
+                    .frame(minHeight: 44)
+            }
         }
         .padding(Layout.card)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassSurface(cornerRadius: Radius.card)
     }
+
+    /// With accessibility text sizes a data chart is always its table (nothing to switch).
+    private var tableOnly: Bool { typeSize.isAccessibilitySize && isDataChart }
 
     private var isDataChart: Bool { ["interval", "guidance", "counts", "series"].contains(visual.chartType) }
 
@@ -859,6 +884,7 @@ private struct CRCardsDiagram: View {
                     TextField(card.placeholder ?? "", text: binding(index), axis: .vertical)
                         .font(.footnote)
                         .lineLimit(1...3)
+                        .accessibilityLabel(card.title)
                 }
                 .padding(Space.s)
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -7,20 +7,23 @@ import Foundation
 public enum ReflectionInsight {
     /// `today` was just saved; `recent` are the days before it (any order).
     public static func make(today: Reflection, recent: [Reflection], practiceToday: Bool, lastShown: String? = nil) -> (key: String, text: String)? {
-        let week = recent.filter { $0.day < today.day }.sorted { $0.day > $1.day }.prefix(6)
+        let earlier = recent.filter { $0.day < today.day }.sorted { $0.day > $1.day }
+        // "This week" and "the last four evenings" are calendar days, not the last answers however old they are.
+        func daysAgo(_ days: Int) -> String { dayKey(days, before: today.day) }
+        let week = earlier.filter { $0.day >= daysAgo(6) }
         var candidates: [(String, String)] = []
 
         if today.body == 4 {
             candidates.append(("hurt", "You said something hurt. Tomorrow's plan stays gentle until you say it's gone — and if it's sharp, swelling or getting worse, tell an adult tonight."))
         }
         if today.hardness == 4 {
-            let usual = week.compactMap(\.hardness)
+            let usual = earlier.prefix(6).compactMap(\.hardness)
             let harder = usual.isEmpty || Double(usual.reduce(0, +)) / Double(usual.count) < 3.2
             candidates.append(("hard", practiceToday && harder
                 ? "Practice felt harder than usual today. Tomorrow's supplemental session has been adjusted."
                 : "Today felt very hard. Tomorrow's session is lighter, so the hard work turns into fitness."))
         }
-        let tiredEvenings = ([today] + week.prefix(3)).filter { ($0.body ?? 0) == 3 }.count
+        let tiredEvenings = ([today] + week.filter { $0.day >= daysAgo(3) }).filter { ($0.body ?? 0) == 3 }.count
         if tiredEvenings >= 3 {
             candidates.append(("tired", "You've felt very tired on three of the last four evenings. Tomorrow is lighter — and an early night will help more than anything in the gym."))
         }
@@ -44,5 +47,13 @@ public enum ReflectionInsight {
         }
         // The first one that wasn't just shown.
         return candidates.first { $0.0 != lastShown }.map { (key: $0.0, text: $0.1) }
+    }
+
+    /// The day key `days` calendar days before `day` (a key that can't be read keeps only that day).
+    static func dayKey(_ days: Int, before day: String) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        guard let date = PainReturn.date(day, calendar), let earlier = calendar.date(byAdding: .day, value: -days, to: date) else { return day }
+        return PainReturn.key(earlier, calendar)
     }
 }

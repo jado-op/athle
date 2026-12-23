@@ -42,19 +42,19 @@ public enum TaperApplier {
             // is exactly what "lifting to failure" describes, so it's the
             // one group explicitly excluded here.
             return rebuilt(
-                session, title: "Sharp and technical — game in 2 days",
+                session, title: "Short and sharp, you compete in two days",
                 items: capped(excluding(session.items, group: .strength), maxCount: 2, halveSets: true)
             )
 
         case .primer:
             return rebuilt(
-                session, title: "Primer — not a hard session, game tomorrow",
+                session, title: "Quick warm-up for tomorrow",
                 items: capped(preferring(session.items, groups: [.speed, .power]), maxCount: 1, halveSets: true)
             )
 
         case .betweenGames:
             return rebuilt(
-                session, title: "Recovery and primer — two games this week",
+                session, title: "Easy and quick, two games this week",
                 items: capped(preferring(session.items, groups: [.speed, .power]), maxCount: 1, halveSets: true)
             )
 

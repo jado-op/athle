@@ -81,6 +81,8 @@ struct RootView: View {
     @State private var wiping = false
     /// A returning athlete's backup is coming back down after sign-in.
     @State private var restoring = false
+    /// Set at a returning athlete's sign-in until the backup is on this phone, across launches.
+    @AppStorage(AccountRestore.pendingKey) private var restorePending = false
 
     private var apiClient: APIClient {
         APIClient(baseURL: AppConfig.backendBaseURL)
@@ -129,7 +131,9 @@ struct RootView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .appScreen()
         } else if let athlete = athletes.first {
-            if athlete.sports.isEmpty {
+            if restorePending {
+                RestoreAccountView(athlete: athlete, apiClient: apiClient)
+            } else if athlete.sports.isEmpty {
                 SetupFlowView(athlete: athlete)
             } else {
                 MainTabView(athlete: athlete, apiClient: apiClient)
@@ -144,6 +148,9 @@ struct RootView: View {
                 .appScreen()
         } else {
             OnboardingView(apiClient: apiClient, packDownloader: packDownloader, onRestoring: { restoring = $0 }) {
+                // The library's download can outlive the athlete (Back from the first setup page wipes the phone):
+                // without a row this would leave the spinner above on screen for good.
+                guard ((try? modelContext.fetchCount(FetchDescriptor<Athlete>())) ?? 0) > 0 else { return }
                 onboardingComplete = true
             }
         }

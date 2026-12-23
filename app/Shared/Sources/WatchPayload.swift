@@ -167,6 +167,8 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
     public var hold: TrainingHold?
     /// The newest pain said on this Watch that this plan already includes (`WatchPain`).
     public var painAcknowledgedAt: Double?
+    /// B177: the language picked in the app (nil = like the iPhone), so the Watch speaks it too.
+    public var language: String?
 
     public init(
         athleteId: String, appleUserId: String, birthDate: Date, sportSlug: String, sportName: String,
@@ -258,7 +260,9 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
         let event = payload.eventWord ?? "Game"
         payload.because = TodayEngine.todaysPick(athlete: athlete, week: week, catalogue: catalogue, calendar: calendar)?
             .session.decision.flatMap { PlanExplanation.because($0.reasons, event: event) }
-        payload.body = watchBody(BodyScoresStore.today(athlete, history: nil))
+        // B221: muscle readiness needs the gym history; the catalogue is loaded above.
+        let gym: GymHistory? = catalogue.itemsBySlug.isEmpty ? nil : GymHistoryBuilder.history(athlete, catalogue: catalogue)
+        payload.body = watchBody(BodyScoresStore.today(athlete, history: gym))
         payload.days = PlanStore.shared.record?.days.filter { $0.date >= calendar.startOfDay(for: .now) }
         let pushDay = PushUpStore.today()
         payload.pushUpsToday = PushUpStore.load().count(on: pushDay)
@@ -267,6 +271,7 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
         payload.usesPounds = WeightUnit.current == .lb
         payload.hold = TodayEngine.trainingHold()
         payload.painAcknowledgedAt = WatchPain.acknowledged()
+        payload.language = AppLanguage.chosen
         return payload
     }
 
@@ -333,6 +338,16 @@ public enum WatchPain {
 
     public static func start(_ plan: WatchTodayPayload, _ defaults: UserDefaults = .standard) -> WatchGate.Start {
         let open = pending(plan, defaults)
+        #if os(watchOS)
+        // F063: "sick or told to rest" said on this Watch counts here at once, until a plan from the phone includes it.
+        if !(plan.isForToday && plan.checkedInOnPhone), IllnessStore.answer() == .yes {
+            var facts = PlanningContext()
+            facts.illness = .yes
+            if let hold = TrainingGate.hold(PlanningRules.evaluate(facts), sickToday: false) {
+                return WatchGate.Start(leftOut: [], blocked: hold.explanation)
+            }
+        }
+        #endif
         return WatchGate.start(loads: plan.items.map(\.loads), hold: plan.isForToday ? plan.hold : nil, reported: open?.areas ?? [],
                                reportedAt: open?.at, acknowledged: plan.painAcknowledgedAt)
     }

@@ -24,9 +24,9 @@ final class TwinEvidenceTests: XCTestCase {
         let line = build(KnowledgeInput(base: TwinInput(mornings: mornings, now: now))).lines.first { $0.id == "habits.sleep" }
         XCTAssertEqual(line?.evidence?.points.count, 16)
         XCTAssertEqual(line?.evidence?.points.filter(\.marked).count, 1, "only the 4 h night is an hour under her usual")
-        // Before 14 nights there is no real usual: the line is said, nothing is marked short.
+        // Before 14 nights there is no usual, so there is no line and nothing marked short (B123).
         let early = build(KnowledgeInput(base: TwinInput(mornings: Array(mornings.prefix(10)), now: now))).lines.first { $0.id == "habits.sleep" }
-        XCTAssertEqual(early?.evidence?.points.filter(\.marked).count, 0)
+        XCTAssertNil(early)
         XCTAssertEqual(line?.evidence?.points.map(\.date), line?.evidence?.points.map(\.date).sorted(), "oldest first")
     }
 

@@ -32,27 +32,71 @@ public enum LiveSet {
         return String(format: "%d:%02d", s / 60, s % 60)
     }
 
-    /// The set's values in one line, the card's hero: "8 reps · 60 kg", "10 reps each side", "0:30 each side",
-    /// "20 m", "10 jumps". `weight` is already formatted (nil = no weight shown).
+    /// The set's values in one line, the card's hero, in whole sentences of the athlete's language (B085): "8 reps · 60 kg",
+    /// "8 times" while workouts are new, "10 reps on each side", "20 seconds", "20 m", "10 jumps".
+    /// `weight` is already formatted (nil = no weight shown).
     public static func values(kind: String, reps: Int, weight: String?, seconds: Int, distance: String,
-                              contacts: Int, perSide: Bool) -> String {
-        let side = perSide ? " each side" : ""
+                              contacts: Int, perSide: Bool, newcomer: Bool = false) -> String {
         switch kind {
         case "reps":
-            let base = "\(reps) \(reps == 1 ? "rep" : "reps")\(side)"
+            let base: String
+            if newcomer {
+                base = perSide ? (reps == 1 ? tr("Once on each side") : tr("\(reps) times on each side"))
+                               : (reps == 1 ? tr("Once") : tr("\(reps) times"))
+            } else {
+                base = perSide ? (reps == 1 ? tr("1 rep on each side") : tr("\(reps) reps on each side"))
+                               : (reps == 1 ? tr("1 rep") : tr("\(reps) reps"))
+            }
             return weight.map { "\(base) · \($0)" } ?? base
-        case "time": return clock(seconds) + side
+        case "time": return time(seconds, perSide: perSide)
         case "distance": return distance
-        case "contacts": return "\(contacts) \(contacts == 1 ? "jump" : "jumps")"
+        case "contacts": return contacts == 1 ? tr("1 jump") : tr("\(contacts) jumps")
         default: return ""
         }
+    }
+
+    /// "20 seconds", "4 minutes", "30 seconds on each side".
+    static func time(_ seconds: Int, perSide: Bool) -> String {
+        if seconds >= 120, seconds % 60 == 0 {
+            let minutes = seconds / 60
+            return perSide ? tr("\(minutes) minutes on each side") : tr("\(minutes) minutes")
+        }
+        return perSide ? tr("\(seconds) seconds on each side") : tr("\(seconds) seconds")
+    }
+
+    /// What a timed set is, so nobody reads "Hold" while pedalling (N035).
+    public enum Clock: Sendable, Equatable {
+        case hold, stretch, interval
+    }
+
+    /// Conditioning goes, a warm-up or stretch by role stretches, a plank holds.
+    public static func clockKind(block: SessionBlock?, role: String?, pattern: String?) -> Clock {
+        // Breathing and rolling are neither a hold nor a stretch: the plain "go until 0".
+        if block == .conditioning || role == "conditioning" || role == "recovery" || pattern == "breathing" { return .interval }
+        if ["sprint", "jump", "locomotion", "change-of-direction", "conditioning", "carry"].contains(pattern ?? "") { return .interval }
+        if block == .mobility || block == .cooldown || role == "mobility" || pattern == "mobility" { return .stretch }
+        return .hold
+    }
+
+    /// Entering far more than planned asks once (the recording reached 48 instead of 5 without a word).
+    public static func looksWrong(entered: Int, planned: Int?) -> Bool {
+        guard let planned, planned > 0 else { return false }
+        return entered > planned * 2 && entered > planned + 5
+    }
+
+    /// The same for a weight: more than double the last one.
+    public static func looksWrong(kg: Double, last: Double?) -> Bool {
+        guard let last, last > 0 else { return false }
+        return kg > last * 2 + 0.01
     }
 }
 
 /// A timed set that runs by the clock, so a locked phone or a swipe away doesn't stop it: the first side,
-/// a short "switch sides" pause, the second side. Everything is read from the start time.
+/// a short "switch sides" pause, the second side. Everything is read from the start time. A few seconds to get into
+/// position come first and never count (F108).
 public struct HoldClock: Equatable, Sendable {
     public enum Phase: Equatable, Sendable {
+        case getReady
         case work(side: Int)
         case switchSides
     }
@@ -65,18 +109,34 @@ public struct HoldClock: Equatable, Sendable {
     }
 
     public static let switchSeconds = 5
+    public static let readySeconds = 3
 
     public let startedAt: Date
     public let seconds: Int
     public let perSide: Bool
+    /// Seconds to get into position before the clock counts (0 = none).
+    public let ready: Int
 
-    public init(startedAt: Date, seconds: Int, perSide: Bool) {
+    public init(startedAt: Date, seconds: Int, perSide: Bool, ready: Int = 0) {
         self.startedAt = startedAt
         self.seconds = max(1, seconds)
         self.perSide = perSide
+        self.ready = max(0, ready)
     }
 
+    /// The same set with "Get ready" cut short by a tap.
+    public func skippingReady(at date: Date) -> HoldClock {
+        HoldClock(startedAt: date, seconds: seconds, perSide: perSide)
+    }
+
+    /// When the first side starts: "Done" before that saves nothing.
+    public var workStartsAt: Date { startedAt.addingTimeInterval(Double(ready)) }
+
     var segments: [(phase: Phase, length: Int)] {
+        (ready > 0 ? [(.getReady, ready)] : []) + work
+    }
+
+    private var work: [(phase: Phase, length: Int)] {
         perSide ? [(.work(side: 0), seconds), (.switchSides, Self.switchSeconds), (.work(side: 1), seconds)]
                 : [(.work(side: 0), seconds)]
     }
@@ -101,14 +161,15 @@ public struct HoldClock: Equatable, Sendable {
     }
 
     /// What's logged when the set ends at `date`: the full time when it ran out; stopped early, the seconds
-    /// held on the side being worked (per side, like the plan's "30 s each side"); at least 1.
+    /// held on the side being worked (per side, like the plan's "30 s each side"); at least 1, 0 while getting ready.
     public func loggedSeconds(at date: Date) -> Int {
         let reading = reading(at: date)
         if reading.finished { return seconds }
         switch reading.phase {
+        case .getReady: return 0
         case .switchSides: return seconds
         case .work(let side):
-            var elapsed = max(0, date.timeIntervalSince(startedAt))
+            var elapsed = max(0, date.timeIntervalSince(workStartsAt))
             if side == 1 { elapsed -= Double(seconds + Self.switchSeconds) }
             // Stopped on the second side: that side is the shorter one, so it's what each side managed.
             return max(1, Int(elapsed.rounded(.down)))

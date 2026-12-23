@@ -15,9 +15,23 @@ public enum CloudSeal {
     /// Settings groups that are sealed (see `CloudSync.settingGroup(of:)`).
     static let sealedGroups: Set<String> = ["mindset", "safety", "academyTwin", "campus"]
 
-    static func isSealed(documentKey key: String) -> Bool {
+    /// Practice notes, chosen struggles and private calendar links (Project Zero N21), still readable on the server.
+    /// OFF until the build that can read a sealed copy of them is in every athlete's hands: an older app can't open
+    /// one, so on a second phone (or after going back a version) their practice logs would be missing. This build reads
+    /// both; the next one turns it on.
+    static let sealsMoreGroups = false
+    static let laterGroups: Set<String> = ["progress", "profile", "calendar"]
+
+    static func isSealed(documentKey key: String, sealsMore: Bool = sealsMoreGroups) -> Bool {
         guard key.hasPrefix("settings.") else { return false }
-        return sealedGroups.contains(String(key.dropFirst("settings.".count)))
+        let group = String(key.dropFirst("settings.".count))
+        return sealedGroups.contains(group) || (sealsMore && laterGroups.contains(group))
+    }
+
+    /// Sealed by rule, or because the copy on the server already is (a newer build wrote it): it is opened, and it
+    /// goes back up sealed, never readable again.
+    static func isSealed(documentKey key: String, onServer: Data?) -> Bool {
+        isSealed(documentKey: key) || (onServer.map(isEnvelope) ?? false)
     }
 
     struct Envelope: Codable, Equatable {
