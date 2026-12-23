@@ -178,12 +178,23 @@ public enum MuscleTraining {
 
     // MARK: The analysis
 
-    public static func report(_ sets: [LoggedSet], now: Date, calendar: Calendar = .current) -> Report {
+    /// The push-ups tapped into the counter, as sets for the body map (N056, N083): one per ten, like in the week's pushing and
+    /// pulling (`WeekBalance.pushUpSets`). `log` holds only the taps; push-ups done in a workout are its own sets already.
+    public static func pushUpSets(_ log: PushUpLog, muscles: [String: Double], calendar: Calendar = .current) -> [LoggedSet] {
+        log.days.sorted { $0.key < $1.key }.flatMap { key, count -> [LoggedSet] in
+            guard let date = PushUpLog.date(key, calendar: calendar) else { return [] }
+            let set = LoggedSet(date: date, exercise: "Push-ups", muscles: muscles)
+            return Array(repeating: set, count: min(WeekBalance.pushUpSets(count), 100))
+        }
+    }
+
+    /// `pushUps` (`pushUpSets`) train the chest and arms like any set, but they are neither a workout nor its sets.
+    public static func report(_ logged: [LoggedSet], pushUps: [LoggedSet] = [], now: Date, calendar: Calendar = .current) -> Report {
+        let sets = logged + pushUps
         let today = calendar.startOfDay(for: now)
         let windowStart = calendar.date(byAdding: .day, value: -(windowDays - 1), to: today) ?? today
         let fadeStart = calendar.date(byAdding: .day, value: -(fadeDays - 1), to: today) ?? today
         let past = sets.filter { $0.date <= now }
-        let inWindow = past.filter { $0.date >= windowStart }
 
         // Weeks covered: four, or fewer when the first set is more recent.
         let first = past.map(\.date).min()
@@ -243,10 +254,11 @@ public enum MuscleTraining {
         let peak = load.values.max() ?? 0
         let brightness = peak > 0 ? load.mapValues { $0 / peak } : [:]
 
-        let workoutDays = Set(inWindow.map { calendar.startOfDay(for: $0.date) }).count
-        let partial = Report(groups: groups, brightness: brightness, workouts: workoutDays, totalSets: inWindow.count,
+        let workoutSets = logged.filter { $0.date <= now && $0.date >= windowStart }
+        let workoutDays = Set(workoutSets.map { calendar.startOfDay(for: $0.date) }).count
+        let partial = Report(groups: groups, brightness: brightness, workouts: workoutDays, totalSets: workoutSets.count,
                              weeks: weeks, hasHistory: !past.isEmpty, summary: "")
-        return Report(groups: groups, brightness: brightness, workouts: workoutDays, totalSets: inWindow.count,
+        return Report(groups: groups, brightness: brightness, workouts: workoutDays, totalSets: workoutSets.count,
                       weeks: weeks, hasHistory: !past.isEmpty, summary: summary(partial))
     }
 
@@ -303,10 +315,10 @@ public enum MuscleTraining {
         if !untrained.isEmpty {
             // Longest waiting first: never trained, then the oldest last day.
             let waiting = untrained.sorted { ($0.daysSince ?? .max) > ($1.daysSince ?? .max) }
-            let names = waiting.map(\.group.name)
-            let shown = names.count > 2 ? tr("\(names[0]), \(names[1]) and \(names.count - 2) more") : list(names)
-            let plural = names.count > 1 || waiting[0].group.plural
-            second = tr("\(capitalized(shown)) \(plural ? "haven't" : "hasn't") been trained in four weeks.")
+            // The names after a colon: each has its own translation, and no verb has to agree with them.
+            let names = waiting.map { AppLanguage.t($0.group.name) }
+            second = names.count > 2 ? tr("Not trained in four weeks: \(names[0]), \(names[1]) and \(names.count - 2) more.")
+                : tr("Not trained in four weeks: \(names.joined(separator: ", ")).")
         } else if let least = report.groups.last, least.group != top.group {
             let when = least.daysSince.map { tr(", last \(ago($0))") } ?? ""
             second = tr("\(capitalized(least.group.name)) \(least.group.plural ? "get" : "gets") the least\(when).")
@@ -335,15 +347,19 @@ public enum MuscleTraining {
         }
     }
 
-    static func list(_ names: [String]) -> String {
+    static func list(_ rawNames: [String]) -> String {
+        let names = rawNames.map { AppLanguage.t($0) }
         switch names.count {
         case 0: return ""
         case 1: return names[0]
-        default: return names.dropLast().joined(separator: ", ") + " and " + names[names.count - 1]
+        default: return tr("\(names.dropLast().joined(separator: ", ")) and \(names[names.count - 1])")
         }
     }
 
-    static func capitalized(_ text: String) -> String { text.prefix(1).uppercased() + text.dropFirst() }
+    static func capitalized(_ text: String) -> String {
+        let shown = AppLanguage.t(text)
+        return shown.prefix(1).uppercased() + shown.dropFirst()
+    }
 }
 
 /// The ten groups the athlete sees (the neck is left out: it is never a
@@ -390,7 +406,21 @@ public enum MuscleGroup: String, CaseIterable, Sendable, Identifiable {
     }
 
     /// "Glutes and hips" (the hip region also holds the hip flexors and adductors).
-    public var title: String { self == .glutes ? "Glutes and hips" : MuscleTraining.capitalized(name) }
+    /// DE04: each title is a whole English key of its own (a capitalised copy of `name` was never translated).
+    public var title: String {
+        switch self {
+        case .chest: "Chest"
+        case .shoulders: "Shoulders"
+        case .upperBack: "Upper back"
+        case .lowerBack: "Lower back"
+        case .arms: "Arms"
+        case .core: "Core"
+        case .glutes: "Glutes and hips"
+        case .quads: "Quads"
+        case .hamstrings: "Hamstrings"
+        case .calves: "Calves"
+        }
+    }
 
     var plural: Bool {
         switch self {

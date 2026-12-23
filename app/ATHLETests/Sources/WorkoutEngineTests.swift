@@ -76,7 +76,7 @@ final class WorkoutEngineTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(decision.legBudget, 2)
         XCTAssertTrue(decision.avoidToday.contains(.highVolumeLowerBody), "few leg sets")
         XCTAssertTrue(decision.avoidToday.contains(.hardConditioning), "practice gave the running")
-        XCTAssertTrue(session.explanation?.summary.contains("strength session comes after practice") ?? false)
+        XCTAssertTrue(session.explanation?.summary.contains("strength workout comes after practice") ?? false)
         // Two days before the game, or after a hard practice: the usual short add-on.
         var close = day("soccer", position: "midfielder", phase: .inSeason, practice: .normal, nextGame: 2)
         close.strengthAfterPractice = true
@@ -226,7 +226,7 @@ final class WorkoutEngineTests: XCTestCase {
         XCTAssertEqual(decision.durationTarget, 0)
         let text = PlanExplanation.make(decision: decision, day: day("cross-country", phase: .inSeason, gymDay: false), items: [],
                                         catalogue: Self.catalogue, conditioning: nil).summary
-        XCTAssertTrue(text.contains("part of the plan"))
+        XCTAssertTrue(text.contains("part of training"))
     }
 
     // Q20 (phase 2.7): before the athlete says how practice went, the plan speaks of what practice usually gives —
@@ -240,11 +240,11 @@ final class WorkoutEngineTests: XCTestCase {
         }
         let before = text(expected)
         XCTAssertTrue(before.contains("Practice usually"), before)
-        XCTAssertFalse(before.contains("already gave"), before)
+        XCTAssertFalse(before.contains("Practice trained"), before)
         XCTAssertNil(before.range(of: #"\d+ (min|minutes|sprints|jumps|m\b)"#, options: .regularExpression), before)
         expected.practiceConfirmed = true
         let after = text(expected)
-        XCTAssertTrue(after.contains("Practice already gave you"), after)
+        XCTAssertTrue(after.contains("Practice trained your"), after)
     }
 
     // §23: a conditioning goal adds programmed work, but never to a sport that is itself the conditioning.
@@ -447,7 +447,7 @@ final class WorkoutEngineTests: XCTestCase {
         XCTAssertEqual(decision.sessionType, .gymDevelopment)
         XCTAssertTrue(decision.reasons.contains(.choseGym))
         XCTAssertTrue(session.items.contains { $0.block == .primaryStrength })
-        XCTAssertTrue(session.explanation?.summary.hasPrefix("You said gym today") ?? false)
+        XCTAssertTrue(session.explanation?.summary.contains("You picked this.") ?? false)
         XCTAssertTrue(session.explanation?.parts.contains { $0.question == "What did you tell ATHLE?" } ?? false)
     }
 

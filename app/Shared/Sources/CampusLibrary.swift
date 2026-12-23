@@ -123,12 +123,17 @@ private func ordered(_ ids: [String], extra: [CampusLesson]) -> [CampusLesson] {
 /// The library the athlete sees: every lesson that may be shown (Project 3 §6 — `CampusCatalog` removes old
 /// lessons held for expert review and revoked lessons). Everything that lists, searches, recommends, reviews
 /// or opens a lesson reads this.
-public let campusTopics: [CampusTopic] = CampusCatalog.visibleTopics(allCampusTopics, eligibility: CampusCatalog.eligibility)
+public var campusTopics: [CampusTopic] { visibleTopicsStore.value }
+
+/// Built once per language: the pack's titles are already in the athlete's language, so a new language needs a new list.
+private let visibleTopicsStore = PerLanguage { CampusCatalog.visibleTopics(allCampusTopics, eligibility: CampusCatalog.eligibility) }
 
 /// The V6 categories. Ids of the old units are kept where the unit lives on.
 /// Full lessons from the evidence pack that no older lesson has join their topic.
 /// Unfiltered: read only by `campusTopics` and the catalogue's own checks.
-let allCampusTopics: [CampusTopic] = withPackLessons([
+var allCampusTopics: [CampusTopic] { allTopicsStore.value }
+
+private let allTopicsStore = PerLanguage { withPackLessons([
     CampusTopic(id: "training-science", title: "Training science",
                 subtitle: "Strength, power, speed, conditioning — and how your body adapts.", systemImage: "bolt.heart.fill",
                 lessons: ordered(["adaptation", "qualities", "warm-up"], extra: trainingScienceLessons + trainingResearchLessons)),
@@ -162,16 +167,16 @@ let allCampusTopics: [CampusTopic] = withPackLessons([
     CampusTopic(id: "long-term", title: "Self-coaching",
                 subtitle: "Reading your body, adjusting your plan, thinking long-term.", systemImage: "compass.drawing",
                 lessons: ordered(["what-matters", "check-ins", "healthy-data", "years", "specialise", "balance"], extra: selfCoachingLessons)),
-])
-
+]) }
 
 private func withPackLessons(_ topics: [CampusTopic]) -> [CampusTopic] {
     let existing = Set(topics.flatMap(\.lessons).map(\.id))
     return topics.map { topic in
         let extra = CampusPackStore.newLessons(inTopic: topic.id, existing: existing)
-        guard !extra.isEmpty else { return topic }
+        // A lesson the pack has rebuilt is listed as the one that opens: same id, its new title and length.
+        let current = topic.lessons.map { CampusPackStore.lesson($0.id)?.summary ?? $0 }
         // Kept in level order (a new lesson is Foundations unless the library says otherwise); stable within a level.
-        let lessons = (topic.lessons + extra).enumerated().sorted { lhs, rhs in
+        let lessons = (current + extra).enumerated().sorted { lhs, rhs in
             let l = CampusLibrary.level(of: lhs.element.id), r = CampusLibrary.level(of: rhs.element.id)
             return l != r ? l < r : lhs.offset < rhs.offset
         }.map(\.element)

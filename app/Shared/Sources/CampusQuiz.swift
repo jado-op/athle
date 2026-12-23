@@ -29,10 +29,66 @@ public extension CampusLesson {
     var steps: [CampusStep] {
         var out = sections.map { CampusStep.teach($0) }
         if !takeaways.isEmpty {
-            out.append(.teach(CampusSection(heading: Self.meansForYouHeading, body: takeaways.map { "• \($0)" }.joined(separator: "\n"))))
+            out.append(.teach(CampusSection(heading: Self.meansForYouHeading, body: takeaways.map { "• " + AppLanguage.t($0) }.joined(separator: "\n"))))
         }
         out += questions.prefix(3).map { CampusStep.question($0) }
         return out
+    }
+
+    /// What "Listen to this lesson" reads: the title and every teaching card, in the language on the screen.
+    var spokenText: String {
+        ([AppLanguage.t(title)] + steps.compactMap { step -> String? in
+            guard case .teach(let section) = step else { return nil }
+            return AppLanguage.t(section.heading) + ". " + AppLanguage.t(section.body).replacingOccurrences(of: "•", with: "")
+        }).joined(separator: "\n\n")
+    }
+
+    /// The voice for the app's language: the phone's own regional one when it speaks that language (en-GB stays en-GB).
+    static func voiceCode(for language: String, phone: String) -> String {
+        if language.contains("-") { return language }
+        if phone.hasPrefix(language + "-") { return phone }
+        // de-DE, es-ES, fr-FR, it-IT; English and Japanese have a region of their own name.
+        return language + "-" + (["en": "US", "ja": "JP"][language] ?? language.uppercased())
+    }
+}
+
+/// Single words in the older lessons' word banks ("Your bedroom: dark and cool"). `tools/l10n.mjs extract` only takes
+/// a bare lowercase word as a key where it is looked up by name, so each one is named here once.
+enum CampusQuizWords {
+    static var shown: Set<String> {
+        [AppLanguage.t("neck"), AppLanguage.t("trunk"), AppLanguage.t("wrist"),
+         AppLanguage.t("cool"), AppLanguage.t("hot"), AppLanguage.t("bright"),
+         AppLanguage.t("enjoyment"), AppLanguage.t("pressure"), AppLanguage.t("trophies"),
+         AppLanguage.t("minutes"), AppLanguage.t("sleep"),
+         AppLanguage.t("after"), AppLanguage.t("training."),
+         AppLanguage.t("ten"), AppLanguage.t("sixty"), AppLanguage.t("seconds.")]
+    }
+}
+
+/// How long a lesson was really open, and how much of its quiz was right first time.
+public struct CampusLessonClock: Sendable, Equatable {
+    private var banked: TimeInterval = 0
+    private var runningSince: Date?
+
+    public init() {}
+
+    public mutating func start(at now: Date = .now) {
+        if runningSince == nil { runningSince = now }
+    }
+
+    public mutating func pause(at now: Date = .now) {
+        banked = seconds(at: now)
+        runningSince = nil
+    }
+
+    public func seconds(at now: Date = .now) -> TimeInterval {
+        banked + (runningSince.map { max(0, now.timeIntervalSince($0)) } ?? 0)
+    }
+
+    /// The share of questions never answered wrong, in percent.
+    public static func rightFirstTime(questions: Int, missed: Int) -> Int {
+        guard questions > 0 else { return 100 }
+        return Int((Double(max(0, questions - missed)) / Double(questions) * 100).rounded())
     }
 }
 

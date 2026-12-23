@@ -160,25 +160,34 @@ public enum PainReturn {
         }
     }
 
+    /// The exercise's line from set 1 on. The place stands after a colon, never inside the sentence: "Knee" has a translation of
+    /// its own in every language, "your knee" pasted into a sentence stays English.
     public static func effort(area: PainArea, stage: Stage) -> String {
-        let name = area.title.lowercased()
         switch stage {
-        case .light: return tr("Easing your \(name) back in: stop each set with 4 or more reps left.")
-        case .moderate: return tr("Easing your \(name) back in: stop each set with 3–4 reps left, nothing all-out.")
-        case .steady: return tr("Your \(name) is nearly back to normal: weights you know, no new bests for it yet.")
+        case .light: tr("Easing back in: \(area.title). Stop when you could still do 4 or more.")
+        case .moderate: tr("Easing back in: \(area.title). Stop when you could still do 3 or 4 more.")
+        case .steady: tr("Easing back in: \(area.title). Weights you know, nothing heavier yet.")
         }
     }
 
-    /// One calm line per eased area, for "Why this plan?". Never a diagnosis.
+    /// One line above the exercises (F252): "Knee: day 2 of 10 back. Light work only." A tap opens `line`. Never on the Lock Screen.
+    public static func shortLine(area: PainArea, day: Int) -> String? {
+        guard let stage = stage(day) else { return nil }
+        return switch stage {
+        case .light: tr("\(area.title): day \(day) of \(days) back. Light work only.")
+        case .moderate: tr("\(area.title): day \(day) of \(days) back. One set fewer, nothing at full effort.")
+        case .steady: tr("\(area.title): day \(day) of \(days) back. Normal work, no more weight yet.")
+        }
+    }
+
+    /// The whole sentence per eased area, for "Why this one?". Never a diagnosis.
     public static func line(area: PainArea, day: Int) -> String? {
         guard let stage = stage(day) else { return nil }
-        let what: String
-        switch stage {
-        case .light: what = "light work for it, nothing heavy, no jumps or sprints on it"
-        case .moderate: what = "its usual exercises with one set fewer, nothing all-out"
-        case .steady: what = "normal work for it, just no new bests yet"
+        return switch stage {
+        case .light: tr("\(area.title): day \(day) of \(days) back. Light work only: nothing heavy, no jumps, no sprints. If it hurts again, stop and say so in the check-in.")
+        case .moderate: tr("\(area.title): day \(day) of \(days) back. Your usual exercises with one set fewer, nothing at full effort. If it hurts again, stop and say so in the check-in.")
+        case .steady: tr("\(area.title): day \(day) of \(days) back. Normal work, but no more weight yet. If it hurts again, stop and say so in the check-in.")
         }
-        return tr("\(area.title): day \(day) of \(days) easing back in after the pain cleared — \(what). If it hurts again, stop and say so in the check-in.")
     }
 
     /// The first of these areas on its light days (1–3), for the gym advisor: that half of

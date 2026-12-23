@@ -67,8 +67,8 @@ public enum TwinWeek {
             let mean = slept.reduce(0, +) / Double(slept.count)
             let earlierStart = calendar.date(byAdding: .day, value: -7, to: week[0]) ?? week[0]
             let before = snapshot.nights.filter { $0.morning >= earlierStart && $0.morning < week[0] }.map(\.asleepHours)
-            let change = before.isEmpty ? nil : signed(mean - before.reduce(0, +) / Double(before.count), unit: "h", decimals: 1)
-            result.append(Stat(id: "sleep", title: "Sleep", value: HealthFormat.number(mean, decimals: 1), unit: "h a night",
+            let change = before.isEmpty ? nil : signed((mean - before.reduce(0, +) / Double(before.count)) * 60, unit: "min", decimals: 0)
+            result.append(Stat(id: "sleep", title: "Sleep", value: BodyScores.hours(mean), unit: "a night",
                                symbol: "moon.zzz.fill", anchor: .head, change: change, days: nights, fromHealth: true))
         }
 
@@ -93,7 +93,7 @@ public enum TwinWeek {
                                symbol: metric.symbol, anchor: anchor, change: change, days: daily, fromHealth: true))
         }
 
-        metric(.restingHeartRate, title: "Resting heart", anchor: .chest)
+        metric(.restingHeartRate, title: "Resting heart rate", anchor: .chest)
         metric(.heartRateVariability, title: "HRV", anchor: .chest)
         metric(.steps, title: "Steps", unit: "a day", anchor: .legs)
 
@@ -117,7 +117,7 @@ public enum TwinWeek {
                                return count > 0 ? Double(count) : nil
                            }, fromHealth: false))
 
-        metric(.vo2Max, title: "VO2 max", unit: "ml/kg/min", anchor: .chest, latestOnly: true)
+        metric(.vo2Max, title: "Endurance (VO2 max)", unit: "ml/kg/min", anchor: .chest, latestOnly: true)
         metric(.respiratoryRate, title: "Breathing", anchor: .chest)
         metric(.bloodOxygen, title: "Blood oxygen", anchor: .chest)
         return Array(result.prefix(limit))

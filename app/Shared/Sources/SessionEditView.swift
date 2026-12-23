@@ -16,6 +16,13 @@ struct SessionEditSheet: View {
     @State private var rows: [Row]
     @FocusState private var focused: Bool
     private let unit = WeightUnit.current
+    /// The clientId from when the sheet opened: read without touching a workout that is being removed.
+    private let clientId: String
+    /// The workout became practice or isn't training: the sheet closes and draws nothing of it any more (B089).
+    @State private var leaving = false
+    /// Three figures of a number pad at the athlete's text size.
+    @ScaledMetric(relativeTo: .body) private var countWidth: CGFloat = 44
+    @ScaledMetric(relativeTo: .body) private var weightWidth: CGFloat = 56
 
     /// Numbers are kept as the typed text and read on Save: a number pad has no Return key, so a value-bound field
     /// could still hold the last digits uncommitted when Save is tapped.
@@ -43,6 +50,7 @@ struct SessionEditSheet: View {
     init(session: Session, catalogue: Catalogue) {
         self.session = session
         self.catalogue = catalogue
+        clientId = session.clientId
         let unit = WeightUnit.current
         _effort = State(initialValue: session.sessionRPE)
         _minutes = State(initialValue: session.minutes)
@@ -69,6 +77,18 @@ struct SessionEditSheet: View {
     }
 
     var body: some View {
+        Group {
+            if leaving || SessionRemoval.isGone(session) { Color.clear.appScreen() } else { page }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: SessionRemoval.leaving)) { note in
+            guard SessionRemoval.isLeaving(note, clientId) else { return }
+            leaving = true
+            changingWhat = false
+            dismiss()
+        }
+    }
+
+    private var page: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
@@ -156,11 +176,9 @@ struct SessionEditSheet: View {
 
     /// Back from "Change": a workout that became practice or was removed is gone; else read its sets and effort again.
     private func afterChangingWhat() {
+        guard !leaving, !SessionRemoval.isGone(session) else { leaving = true; dismiss(); return }
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
-        if session.isDeleted || session.modelContext == nil || !HealthWorkoutInbox.isImported(session) {
-            dismiss()
-            return
-        }
+        guard HealthWorkoutInbox.isImported(session) else { leaving = true; dismiss(); return }
         effort = session.sessionRPE
         // Sets typed here but not saved yet stay; picked or dropped exercises follow the answer.
         let fresh = Self.rows(of: session, unit: unit)
@@ -224,32 +242,59 @@ struct SessionEditSheet: View {
         .cardStyle()
     }
 
+    /// One line where it fits; on a narrow phone, in a longer language or with large text the label and the button stand
+    /// above the fields (B239).
     private func setRow(_ number: Int, _ index: Int) -> some View {
-        HStack(spacing: Space.xs) {
-            Text(tr("Set \(number)"))
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.secondaryText)
-                .frame(width: 48, alignment: .leading)
-            if rows[index].timed {
-                field($rows[index].seconds, unit: "s")
-            } else {
-                field($rows[index].reps, unit: "reps")
-            }
-            if rows[index].weighted || !rows[index].timed {
-                field($rows[index].weight, unit: unit == .kg ? "kg" : "lb", decimal: true)
-            }
-            Spacer(minLength: 0)
-            Button {
-                withAnimation(.easeInOut(duration: 0.2)) { rows[index].removed = true }
-            } label: {
-                Image(systemName: "minus.circle")
-                    .font(.body)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Space.xs) {
+                Text(verbatim: "\(number)")
+                    .font(.subheadline.monospacedDigit())
                     .foregroundStyle(AppTheme.secondaryText)
-                    .frame(width: 44, height: 44)
+                    .frame(minWidth: 20, alignment: .leading)
+                    .accessibilityLabel(tr("Set \(number)"))
+                fields(index)
+                Spacer(minLength: 0)
+                removeButton(number, index)
             }
-            .buttonStyle(.pressable)
-            .accessibilityLabel(tr("Remove set \(number)"))
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: Space.xs) {
+                    Text(verbatim: tr("Set \(number)"))
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.secondaryText)
+                    Spacer(minLength: 0)
+                    removeButton(number, index)
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Space.xs) { fields(index) }
+                    VStack(alignment: .leading, spacing: Space.xs) { fields(index) }
+                }
+            }
         }
+    }
+
+    @ViewBuilder
+    private func fields(_ index: Int) -> some View {
+        if rows[index].timed {
+            field($rows[index].seconds, unit: "s")
+        } else {
+            field($rows[index].reps, unit: "reps")
+        }
+        if rows[index].weighted || !rows[index].timed {
+            field($rows[index].weight, unit: unit == .kg ? "kg" : "lb", decimal: true)
+        }
+    }
+
+    private func removeButton(_ number: Int, _ index: Int) -> some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.2)) { rows[index].removed = true }
+        } label: {
+            Image(systemName: "minus.circle")
+                .font(.body)
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(width: 44, height: 44)
+        }
+        .buttonStyle(.pressable)
+        .accessibilityLabel(tr("Remove set \(number)"))
     }
 
     static func text(_ value: Double) -> String {
@@ -274,8 +319,12 @@ struct SessionEditSheet: View {
                 .multilineTextAlignment(.trailing)
                 .monospacedDigit()
                 .focused($focused)
-                .frame(width: decimal ? 56 : 44)
-            Text(unit).font(.footnote).foregroundStyle(AppTheme.secondaryText)
+                .frame(width: decimal ? weightWidth : countWidth)
+            Text(unit)
+                .font(.footnote)
+                .foregroundStyle(AppTheme.secondaryText)
+                .lineLimit(1)
+                .fixedSize()
         }
         .padding(.horizontal, Space.xs)
         // As tall as the remove button beside it.

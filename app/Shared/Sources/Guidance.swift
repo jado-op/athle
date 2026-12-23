@@ -85,7 +85,7 @@ struct StartWorkoutButton: View {
                 }
             }
             .fullScreenCover(item: $launch) { launch in
-                LiveSessionView(athlete: context.athlete, apiClient: context.apiClient, planned: launch.planned, kind: launch.kind)
+                GuardedLiveSession(athlete: context.athlete, apiClient: context.apiClient, planned: launch.planned, kind: launch.kind)
             }
         }
     }
@@ -93,9 +93,9 @@ struct StartWorkoutButton: View {
 
 // MARK: - First-run tour
 
-/// How ATHLE works (owner, 2026-12-15: "ein Tutorial, wie man was nutzt und was was macht"): one page per place —
-/// Home, the check-in, Workout, Twin, Campus, Me and safety — each saying what it is for and the few things to do
-/// there. Shown at the end of the first setup and any time from Me → Help.
+/// How ATHLE works (owner, 2026-12-15: "ein Tutorial, wie man was nutzt und was was macht"): one page per place,
+/// each saying what it is for and the few things to do there. Since #40 it never opens by itself: one-line hints at the
+/// thing itself (`Hints`) took its place, and it stays in Me → Help.
 struct AppTourView: View {
     let onFinish: () -> Void
     var finishTitle: String = "Let's go"
@@ -112,30 +112,30 @@ struct AppTourView: View {
     }
 
     static let pages: [Page] = [
-        Page(icon: "sun.max", tone: .body, place: "Home",
-             title: "Your day in one message",
-             body: "Home opens with one message: how you slept, your recovery and today's plan with its reason. Swipe it for sleep and recovery. The three doors below lead to Twin, Campus and Workout.",
-             steps: ["Read today's plan and why", "Swipe for sleep and recovery", "Anything else for today waits in the list below"]),
-        Page(icon: "checklist", tone: .body, place: "Home · the sun button",
+        Page(icon: "house.fill", tone: .training, place: AreaNames.home,
+             title: "What to do today",
+             body: "Home has one card with the one thing to do now, and why. Under it stand two buttons for real life, then your day and what comes next.",
+             steps: ["Do what the card says", "Something hurts? One tap", "Change today: no time, sick, already trained"]),
+        Page(icon: "checklist", tone: .body, place: AreaNames.home,
              title: "Check in, morning and evening",
-             body: "In the morning ATHLE asks about pain and illness, then only what's different today. In the evening, how practice or the game went. Your answers move the plan. Nothing is guessed.",
-             steps: ["Morning check-in: about 30 seconds", "After a few days, a usual morning is one tap", "Evening: rate practice or the game"]),
-        Page(icon: "figure.strengthtraining.traditional", tone: .training, place: "Workout tab",
-             title: "Train with one tap",
-             body: "Workout holds today's session, your week and the training calendar. Press Start: each set shows its reps and weight big, Done saves it and the rest timer runs by itself. Every exercise can be swapped, added or removed.",
-             steps: ["Start today's workout", "Tap Done after every set. Undo is there for 6 seconds", "Edit week: mark days you can't train or add a game"]),
-        Page(icon: "figure.stand", tone: .mind, place: "Twin tab",
-             title: "Your twin learns you",
-             body: "The twin reads your check-ins, sleep, training and games and shows Sleep, Recovery, Strain and how ready each muscle group is, on your own body. Everything is compared with your own usual. Only you can see it.",
-             steps: ["Tap a reading for its chart", "Talk to ATHLE: \u{201C}game on Saturday\u{201D}, \u{201C}my knee hurts\u{201D}", "What it has learned about you is under Extra information"]),
-        Page(icon: "book", tone: .game, place: "Campus tab",
-             title: "Learn why it works",
-             body: "Short lessons on training, recovery, nutrition and the mental game, in four areas. The first ones are picked from your own readings, so you learn what matters for you right now.",
-             steps: ["Read recommended: picked for today", "Keep growing: Nutrition, Recovery, Mental, Training", "Three lessons a day are free"]),
+             body: "In the morning ATHLE asks if anything is wrong, how you slept and how you feel. In the evening, how practice or the game went. Your answers move the plan. Nothing is guessed.",
+             steps: ["Morning: a few quick questions", "After a few days, a usual morning is one tap", "Evening: how practice or the game was"]),
+        Page(icon: "figure.strengthtraining.traditional", tone: .training, place: AreaNames.workout,
+             title: "Your training and your week",
+             body: "Workout holds today's workout and your week. Press Start: do the set, tap Done, rest. The next set comes up by itself. Every exercise can be swapped or skipped.",
+             steps: ["Start today's workout", "Tap Done after every set. Undo is there for 6 seconds", "Can't train one day? Change your week"]),
+        Page(icon: "figure.stand", tone: .mind, place: AreaNames.body,
+             title: "How your body is doing",
+             body: "Your sleep, your recovery, how much you've trained today and which muscles are tired. Everything is compared with your own normal. Only you can see it.",
+             steps: ["Tap a reading to see more", "Tell ATHLE: \u{201C}game on Saturday\u{201D}, \u{201C}my knee hurts\u{201D}", "See what ATHLE knows about you"]),
+        Page(icon: "book", tone: .game, place: AreaNames.campus,
+             title: "Short lessons",
+             body: "Two-minute lessons on training, sleep and recovery, your mind and your sport. The first one is picked for you.",
+             steps: ["Read the lesson picked for you", "More lessons by topic below it", "Three new lessons a day are free"]),
         Page(icon: "person.crop.circle", tone: .calm, place: "Top left on every tab",
-             title: "You, your settings and safety",
-             body: "The round button opens Me: your goals, sports, practice schedule, devices, language and account. If something hurts, stop and say so — ATHLE takes that part out of your plan and tells you to get it checked. It never diagnoses.",
-             steps: ["Me → Development goals", "Something hurts? One tap in every workout", "Replay this tour any time in Me → Help"]),
+             title: "Goals, sport, settings",
+             body: "The round button opens Me: your goals, sport, practice days, equipment, watch and account. Safety & help is there too. ATHLE never says what an injury is; it tells you to get it checked.",
+             steps: ["Set your goals", "Fill in your emergency card", "See this again in Me, then Help"]),
     ]
 
     var body: some View {
@@ -233,7 +233,8 @@ struct AppTourView: View {
             .padding(.horizontal, Layout.page)
             .padding(.bottom, Space.xl)
         }
-        .scrollIndicators(.hidden)
+        // Large text runs past the fold: the bar says there is more (BT10).
+        .scrollIndicators(.visible)
     }
 }
 
@@ -309,102 +310,108 @@ struct TipCard: View {
 
 // MARK: - Help
 
-/// Me → Help: replay the tour, bring the tips back, and plain answers to
-/// the questions a new athlete actually has.
+/// Where an answer in Help leads.
+enum HelpDoor {
+    case tab(AppTab), me(String), hurts, tell
+}
+
+/// Me → Help (#40; F029, F242, F305, B015): short true answers, each with a button that goes there. What hurts comes first;
+/// "Show me around", the old tour and the hints stand at the end.
 struct HelpCenterView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.workoutContext) private var context
     @State private var showingTour = false
-    @State private var tipsReset = false
+    @State private var showingPain = false
+    @State private var showingTell = false
+    @State private var hintsReset = false
     @State private var expanded: String?
 
-    private let faqs: [(q: String, a: String)] = [
-        ("How do I start a workout?",
-         "Home → the next step, or the Workout tab: today's workout is on top, the other workouts below. You can also start any day of a skill plan, or a single exercise from the Library (Try it now)."),
-        ("What happens during a workout?",
-         "You see one exercise at a time with its key positions. Set the reps or weight with the big buttons, tap Log set, and a rest timer starts on its own. Swipe or tap Next when you're done with an exercise. Tap × to finish."),
-        ("Why did my workout change?",
-         "If your morning check-in shows poor sleep or high soreness, workouts get lighter. You can always switch back to the full ones."),
-        ("How do games change my week?",
-         "Tell ATHLE (“game on Saturday”), or use the trophy on Home (your games, results and game prep). Heavy work moves early in the week and the day before the game stays light, so you're fresh."),
-        ("What do the colours in the calendar mean?",
-         "Gold: a workout, the one after practice too. Violet: team practice. Cyan: stretching and mobility. Green: a game. One mark for each under a day: filled means done, a ring means still to come, a dash is a day off."),
-        ("How do I log team practice?",
-         "Tell ATHLE (“practice was hard”), or Workout → Training calendar → Team practice → Log today's practice, or tap an earlier day in the calendar. Choose Easy (how hard, how it went, mood) or Exact (also tired muscles and how each part of your game went)."),
-        ("How do I get better at one skill?",
-         "Workout → Build and explore → Skill plans → choose a skill → set the date → Build my plan. Its drills then show on Home and Workout."),
-        ("How do I make workouts more personal?",
-         "Me → My Development Goals: choose up to three, like acceleration, strength or conditioning. Your training leans towards them."),
-        ("What do the dots on the body mean?",
-         "Bigger, stronger dots are what an exercise mainly works; smaller, fainter ones are what helps. The hardest-worked muscles stand out in colour."),
-        ("Does it work without internet?",
-         "Yes. Every exercise, drill and plan is on your phone. Internet is only used to back up your history."),
-        ("How do I change my sport or equipment?",
-         "Me → Your training setup. Your workouts rebuild straight away."),
+    struct Answer {
+        let q: String
+        let a: String
+        var button: String? = nil
+        var door: HelpDoor? = nil
+    }
+
+    private let answers: [Answer] = [
+        Answer(q: "Something hurts",
+               a: "Stop. In a workout tap Something hurts?, anywhere else tap Something hurts. Tell an adult and get it checked.",
+               button: "Something hurts", door: .hurts),
+        Answer(q: "How do I start a workout?", a: "It's on Home and in Workout. Tap Start.", button: "Open Workout", door: .tab(.workout)),
+        Answer(q: "What do I do in a workout?",
+               a: "Do the set, then tap Done. Rest starts by itself. You can swap or skip any exercise."),
+        Answer(q: "Why did my workout change?",
+               a: "Your check-in, a game or a hard day changed it. The card says why, and See exercises has the whole answer."),
+        Answer(q: "I can't train one day, or I have a game",
+               a: "Today: tap Change today on Home. Another day: change your week in Workout.", button: "Open Workout", door: .tab(.workout)),
+        Answer(q: "How do I log practice?",
+               a: "Set your practice days once. After practice, say how it was with one tap, or write it to Tell ATHLE.",
+               button: "Practice days", door: .me("schedule")),
+        Answer(q: "How do I get better at one thing?", a: "Pick up to three goals. Your workouts lean that way.", button: "Goals", door: .me("struggles")),
+        Answer(q: "How do I change my sport or equipment?", a: "Both are in Me. Your workouts change right away.",
+               button: "Equipment", door: .me("equipment")),
+        Answer(q: "What do the marks in the calendar mean?",
+               a: "Full means done, a ring means still to come, a dash is a day off. Gold is a workout, violet practice, cyan stretching, green a game."),
+        Answer(q: "What do the dots on the body mean?", a: "Bigger dots worked harder."),
+        Answer(q: "Does it work without internet?", a: "Yes. Only backup, teams and new downloads need it."),
+    ]
+
+    /// Five rows, each opens the place it talks about.
+    private let places: [(title: String, line: String, tab: AppTab)] = [
+        (AreaNames.home, "What to do today", .today),
+        (AreaNames.workout, "Your training and your week", .workout),
+        (AreaNames.body, "How your body is doing", .academy),
+        (AreaNames.campus, "Short lessons", .campus),
+        ("Me", "Goals, sport, settings", .me),
     ]
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Space.xl) {
-                    ScreenTitle("Help", subtitle: "How the app works, in plain words.")
-
-                    VStack(spacing: Space.s) {
-                        Button { showingTour = true } label: {
-                            Label("Replay the app tour", systemImage: "play.circle")
+                VStack(alignment: .leading, spacing: Layout.section) {
+                    ScreenTitle("Help")
+                    RowGroup {
+                        ForEach(Array(answers.enumerated()), id: \.offset) { index, answer in
+                            row(answer)
+                            if index < answers.count - 1 { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
                         }
-                        .buttonStyle(.primary)
-                        Button {
-                            TipCard.resetAll()
-                            tipsReset = true
-                        } label: {
-                            Label(tipsReset ? "Tips are back on every screen" : "Show screen tips again", systemImage: tipsReset ? "checkmark" : "lightbulb")
-                        }
-                        .buttonStyle(.secondary)
                     }
-
                     VStack(alignment: .leading, spacing: Space.s) {
-                        SectionHeader("Questions")
-                        VStack(spacing: 0) {
-                            ForEach(Array(faqs.enumerated()), id: \.offset) { index, faq in
-                                Button {
-                                    withAnimation(.smooth) { expanded = expanded == faq.q ? nil : faq.q }
-                                } label: {
-                                    VStack(alignment: .leading, spacing: Space.xs) {
-                                        HStack {
-                                            Text(faq.q)
-                                                .font(.subheadline.weight(.medium))
-                                                .foregroundStyle(AppTheme.ink)
-                                                .multilineTextAlignment(.leading)
-                                            Spacer()
-                                            Image(systemName: expanded == faq.q ? "chevron.up" : "chevron.down")
-                                                .font(.footnote.weight(.medium))
-                                                .foregroundStyle(AppTheme.secondaryText)
-                                                .accessibilityHidden(true)
-                                        }
-                                        if expanded == faq.q {
-                                            Text(faq.a)
-                                                .font(.footnote)
-                                                .foregroundStyle(AppTheme.secondaryText)
-                                                .multilineTextAlignment(.leading)
-                                                .fixedSize(horizontal: false, vertical: true)
-                                        }
-                                    }
-                                    .padding(.vertical, Space.m)
-                                    .frame(minHeight: 56)
-                                    .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.pressable)
-                                .accessibilityAddTraits(expanded == faq.q ? .isSelected : [])
-                                if index < faqs.count - 1 {
-                                    Rectangle().fill(AppTheme.hairline).frame(height: 1)
-                                }
+                        SectionHeader("Show me around")
+                        RowGroup {
+                            ForEach(Array(places.enumerated()), id: \.offset) { index, place in
+                                PlainRow(title: place.title, value: place.line) { open(.tab(place.tab)) }
+                                if index < places.count - 1 { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
                             }
                         }
-                        // The rows carry their own vertical room; the card adds the tile inset at the sides.
-                        .padding(.horizontal, Layout.tile)
-                        .glassSurface()
                     }
-                    .padding(.top, Layout.section - Space.xl)
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        SectionHeader("Words")
+                        RowGroup {
+                            ForEach(Array(HelpWords.all.enumerated()), id: \.offset) { index, word in
+                                VStack(alignment: .leading, spacing: Space.xxs) {
+                                    Text(word.word).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
+                                    Text(word.line).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                                }
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, Space.s)
+                                .accessibilityElement(children: .combine)
+                                if index < HelpWords.all.count - 1 { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
+                            }
+                        }
+                    }
+                    VStack(spacing: Space.s) {
+                        Button("Take the tour") { showingTour = true }.buttonStyle(.secondary)
+                        // Says what it did only because it did it: the hints count from the next workout.
+                        Button(hintsReset ? "Hints are back" : "Show hints again") {
+                            Hints.reset()
+                            TipCard.resetAll()
+                            hintsReset = true
+                        }
+                        .buttonStyle(.secondary)
+                        .disabled(hintsReset)
+                    }
                 }
                 .padding(Layout.page)
             }
@@ -414,9 +421,82 @@ struct HelpCenterView: View {
             .fullScreenCover(isPresented: $showingTour) {
                 AppTourView { showingTour = false }
             }
+            .painPage(isPresented: $showingPain)
+            .sheet(isPresented: $showingTell) {
+                if let context { TellView(athlete: context.athlete, onChanged: { PainIntake.changed() }) }
+            }
+        }
+    }
+
+    private func row(_ answer: Answer) -> some View {
+        let isOpen = expanded == answer.q
+        return VStack(alignment: .leading, spacing: Space.xs) {
+            Button { withAnimation(Motion.reduced ? nil : .smooth) { expanded = isOpen ? nil : answer.q } } label: {
+                HStack(spacing: Space.s) {
+                    Text(answer.q)
+                        .font(.body)
+                        .foregroundStyle(AppTheme.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.down")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.mutedText)
+                        .rotationEffect(.degrees(isOpen ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: 52)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.pressable)
+            .accessibilityValue(AppLanguage.t(isOpen ? "Open" : "Closed"))
+            if isOpen {
+                Text(answer.a)
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let title = answer.button, let door = answer.door {
+                    Button(title) { open(door) }.buttonStyle(.secondaryCompact)
+                }
+                Color.clear.frame(height: Space.xs)
+            }
+        }
+    }
+
+    private func open(_ door: HelpDoor) {
+        switch door {
+        case .hurts: showingPain = true
+        case .tell: showingTell = true
+        case .tab(let tab): leave { PushRoute.shared.tab = tab }
+        case .me(let sheet): leave { PushRoute.shared.tab = .me; PushRoute.shared.meSheet = sheet }
+        }
+    }
+
+    /// Help closes first, then the place opens: two sheets can't change at once.
+    private func leave(_ then: @escaping @MainActor () -> Void) {
+        dismiss()
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(600))
+            then()
         }
     }
 }
+
+/// The few words athletes meet elsewhere too, each with one line, the same for every age (adaptation-final 2.6). The line
+/// also stands on the word's own page.
+enum HelpWords {
+    static let all: [(word: String, line: String)] = [
+        ("Set, rep", "A rep is doing it once. A set is all your reps, then you rest."),
+        ("Main lift", "The big exercise that stays for four weeks."),
+        ("Recovery", "How rested you are this morning, compared with your normal."),
+        ("HRV", "How much the time between your heartbeats changes. Only compare it with yourself."),
+        ("Resting heart rate", "How fast your heart beats when you rest."),
+        ("Effort", "How hard it felt. 1 is very easy, 10 is all you had."),
+        ("In season, off-season", "In season you play games, so workouts are short. Off-season you build."),
+        ("Core", "Your belly, back and sides."),
+    ]
+}
+
 
 // MARK: - Pro
 

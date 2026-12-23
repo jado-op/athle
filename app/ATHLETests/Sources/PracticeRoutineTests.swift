@@ -82,4 +82,19 @@ final class PracticeRoutineTests: XCTestCase {
         // A game day: it was the game.
         XCTAssertFalse(asks("Soccer", gameDay: true))
     }
+
+    /// F312: nothing is said about days before the athlete joined.
+    func testNothingIsAskedOrToldAboutBeforeJoining() {
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now))!
+        func ask(_ joined: Date) -> Date? {
+            PracticeRoutine.dayToAsk(now: now, hadPractice: { _ in true }, logged: { _ in false }, answered: { _ in false }, joined: joined, calendar: calendar)
+        }
+        XCTAssertNil(ask(now))
+        XCTAssertEqual(ask(yesterday), yesterday)
+        let start = calendar.date(byAdding: .day, value: -40, to: now)!, end = calendar.date(byAdding: .day, value: -10, to: now)!
+        XCTAssertEqual(JoinDay.daysHere(from: start, to: end, joined: now, now: now, calendar: calendar), 0)
+        XCTAssertGreaterThanOrEqual(JoinDay.daysHere(from: start, to: end, joined: .distantPast, now: now, calendar: calendar), 30)
+        let late = calendar.date(byAdding: .day, value: -20, to: now)!
+        XCTAssertLessThan(JoinDay.daysHere(from: start, to: end, joined: late, now: now, calendar: calendar), JoinDay.letterDays)
+    }
 }

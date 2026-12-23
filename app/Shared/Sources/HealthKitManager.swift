@@ -195,7 +195,7 @@ public final class HealthKitManager: @unchecked Sendable {
             let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
             let query = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: predicate, limit: 50, sortDescriptors: [sort]) { _, samples, _ in
                 let workouts = (samples as? [HKWorkout] ?? [])
-                    .filter { !$0.sourceRevision.source.bundleIdentifier.hasPrefix(own) }
+                    .filter { WatchTracked.isImported($0, ownBundle: own) }
                     .map(HealthKitManager.external)
                 continuation.resume(returning: workouts)
             }

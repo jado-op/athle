@@ -1,0 +1,42 @@
+{
+  "title": "Checker self-test: A session after a hard morning run",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [
+    {
+      "kind": "morningRun",
+      "day": 9,
+      "minutes": 45,
+      "effort": 8
+    }
+  ],
+  "inject": [
+    {
+      "day": 9,
+      "kind": "session"
+    }
+  ],
+  "expect": [
+    "SIM-DAY-HARD-RUN"
+  ],
+  "seed": "1"
+}

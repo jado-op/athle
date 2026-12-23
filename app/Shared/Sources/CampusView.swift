@@ -64,6 +64,24 @@ struct CampusProgress {
         CampusLog.recordLesson(on: date, defaults: defaults)
     }
 
+    /// When help lessons were finished: they count as read, never against the free allowance.
+    static let helpLessonsKey = "campus.helpLessonDates"
+
+    static func recordHelpLesson(_ date: Date = .now, _ defaults: UserDefaults = .standard) {
+        let kept = (helpLessonDates(defaults) + [date]).suffix(10).map(\.timeIntervalSince1970)
+        defaults.set(Array(kept), forKey: helpLessonsKey)
+        CampusLog.recordLesson(on: date, defaults: defaults)
+    }
+
+    private static func helpLessonDates(_ defaults: UserDefaults) -> [Date] {
+        (defaults.array(forKey: helpLessonsKey) as? [Double] ?? []).map(Date.init(timeIntervalSince1970:))
+    }
+
+    /// Every lesson finished for the first time, help lessons included (Home's "read today", the season report).
+    static func finishedLessonDates(_ defaults: UserDefaults = .standard) -> [Date] {
+        newLessonDates(defaults) + helpLessonDates(defaults)
+    }
+
     /// New lessons left today on free; nil on Pro.
     @MainActor
     static func lessonsLeftToday(_ defaults: UserDefaults = .standard) -> Int? {
@@ -206,6 +224,7 @@ struct CampusView: View {
         }
         .onAppear(perform: loadRecommendation)
         .onChange(of: learnedRaw) { loadRecommendation() }
+        .modifier(CampusDayRefresh(refresh: refreshDay))
         .fullScreenCover(item: $playing, onDismiss: {
             playingFromContinue = false
             // "Read next": the chosen lesson opens once this one has gone.
@@ -497,8 +516,10 @@ struct CampusView: View {
                     .multilineTextAlignment(.leading)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
-                DotProgressBar(value: lessons.isEmpty ? 0 : Double(done) / Double(lessons.count), height: 10)
-                    .padding(.top, Space.xs)
+                if !lessons.isEmpty {
+                    DotProgressBar(value: Double(done) / Double(lessons.count), height: 10)
+                        .padding(.top, Space.xs)
+                }
             }
             .padding(Layout.tile)
             .frame(maxWidth: .infinity, minHeight: 150, maxHeight: .infinity, alignment: .topLeading)
@@ -510,7 +531,8 @@ struct CampusView: View {
         .buttonStyle(.pressable)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(area.title)
-        .accessibilityValue(tr("\(area.line). \(done) of \(lessons.count) lessons learned"))
+        .accessibilityValue(lessons.isEmpty ? AppLanguage.t("Being checked by an outside expert")
+                            : tr("\(area.line). \(done) of \(lessons.count) lessons learned"))
         .accessibilityAddTraits(.isButton)
     }
 
@@ -525,9 +547,14 @@ struct CampusView: View {
             .0.reasons.map(\.rawValue) ?? []
     }
 
+    private func refreshDay() {
+        revision += 1
+        loadRecommendation()
+    }
+
     /// The twin's reading for this morning, turned into one lesson to read (`CampusRecommend`).
     private func loadRecommendation() {
-        guard embedded else { return }
+        guard embedded, !athlete.isDeleted else { return }
         let calendar = Calendar.current
         let today = BodyScoresStore.today(athlete, history: nil)
         let heart = HeartStore.morning()
@@ -586,7 +613,10 @@ struct CampusView: View {
         guard !lesson.id.hasPrefix("position-") else { return }
         var set = learned
         let firstTime = !set.contains(lesson.id)
-        if firstTime { CampusProgress.recordNewLesson() }
+        if firstTime {
+            // Help lessons never use the free allowance (§8).
+            if CampusCatalog.isHelpLesson(lesson.id) { CampusProgress.recordHelpLesson() } else { CampusProgress.recordNewLesson() }
+        }
         set.insert(lesson.id)
         learnedRaw = set.sorted().joined(separator: ",")
         UserDefaults.standard.set(lesson.id, forKey: CampusProgress.lastLessonKey)
@@ -627,6 +657,20 @@ struct CampusView: View {
     }
 }
 
+/// The app came back, midnight passed, or this morning's sleep and heart readings arrived: today's
+/// recommendation, allowance and reviews, never yesterday's.
+private struct CampusDayRefresh: ViewModifier {
+    let refresh: () -> Void
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: scenePhase) { _, phase in if phase == .active { refresh() } }
+            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in refresh() }
+            .onReceive(NotificationCenter.default.publisher(for: MainTabView.healthRefreshed)) { _ in refresh() }
+    }
+}
+
 /// V10: one of the four sections — its topics, each opening its lessons by level.
 struct GrowAreaView: View {
     let area: GrowArea
@@ -634,10 +678,19 @@ struct GrowAreaView: View {
 
     private var learned: Set<String> { CampusProgress.learned(learnedRaw) }
 
+    /// Every topic is held for the outside review: said once at the top, not under each row.
+    private var allUnderReview: Bool { area.topics.allSatisfy { CampusCatalog.isUnderReview(topic: $0) } }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
                 ScreenTitle(area.title, subtitle: area.line)
+                if allUnderReview {
+                    Text("These lessons are not open yet. An outside expert is checking them first.")
+                        .font(.body)
+                        .foregroundStyle(AppTheme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(area.topics) { topic in
                         if CampusCatalog.isUnderReview(topic: topic) {
@@ -649,10 +702,12 @@ struct GrowAreaView: View {
                         }
                     }
                 }
-                Text(CampusLibrary.reviewNote)
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.quietText)
-                    .fixedSize(horizontal: false, vertical: true)
+                if !allUnderReview {
+                    Text(CampusLibrary.reviewNote)
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.quietText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Layout.page)
@@ -681,10 +736,12 @@ struct GrowAreaView: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 if CampusCatalog.isUnderReview(topic: topic) {
-                    Text("Being checked by an outside expert. The lessons open once that review is done.")
-                        .font(.footnote)
-                        .foregroundStyle(AppTheme.quietText)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if !allUnderReview {
+                        Text("Being checked by an outside expert. The lessons open once that review is done.")
+                            .font(.footnote)
+                            .foregroundStyle(AppTheme.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 } else {
                     Text(tr("\(done) of \(topic.lessons.count) learned"))
                         .font(.footnote.monospacedDigit())
@@ -841,17 +898,18 @@ struct CampusLessonPlayer: View {
     @State private var queue: [CampusStep] = []
     @State private var index = 0
     @State private var completed = 0
-    @State private var mistakes = 0
     @State private var phase: Phase = .answering
     @State private var choice: Int?
     @State private var fillWord: String?
     @State private var match = MatchState()
-    @State private var startedAt = Date.now
-    @State private var finishedAt: Date?
+    /// Only the time the lesson was open on screen (a locked phone doesn't count).
+    @State private var clock = CampusLessonClock()
+    @State private var finished = false
     @State private var feedbackTrigger = 0
     @State private var confirmQuit = false
     @State private var wrong: Set<CampusQuestion> = []
     @StateObject private var speaker = LessonSpeaker()
+    @Environment(\.scenePhase) private var scenePhase
 
     enum Phase { case answering, correct, wrong }
 
@@ -864,8 +922,9 @@ struct CampusLessonPlayer: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if finishedAt != nil {
-                CampusComplete(accuracy: accuracy, seconds: Int((finishedAt ?? .now).timeIntervalSince(startedAt)),
+            if finished {
+                CampusComplete(accuracy: CampusLessonClock.rightFirstTime(questions: questionCount, missed: wrong.count),
+                               seconds: Int(clock.seconds()),
                                related: onRead == nil ? [] : related, reasons: reasons, onRead: { next in
                                    onMistakes(wrong)
                                    onFinish()
@@ -887,11 +946,19 @@ struct CampusLessonPlayer: View {
                     .padding(.bottom, Space.xl)
                 }
                 .scrollIndicators(.hidden)
+                // A new card is a new scroll view, so it always starts at the top.
+                .id(index)
                 footer
             }
         }
         .background(MistBackground().ignoresSafeArea())
-        .onAppear { if queue.isEmpty { queue = allSteps } }
+        .onAppear {
+            if queue.isEmpty { queue = allSteps }
+            if !finished { clock.start() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, !finished { clock.start() } else { clock.pause() }
+        }
         .onDisappear { speaker.stop() }
         .sensoryFeedback(trigger: feedbackTrigger) { _, _ in phase == .wrong ? Haptics.wrong : Haptics.done }
         .confirmationDialog("Quit this lesson?", isPresented: $confirmQuit, titleVisibility: .visible) {
@@ -900,11 +967,6 @@ struct CampusLessonPlayer: View {
         } message: {
             Text("Your progress in this lesson will be lost.")
         }
-    }
-
-    private var accuracy: Int {
-        let answered = questionCount + mistakes
-        return answered == 0 ? 100 : Int((Double(questionCount) / Double(answered) * 100).rounded())
     }
 
     private var header: some View {
@@ -932,7 +994,6 @@ struct CampusLessonPlayer: View {
                 phase = .correct
                 feedbackTrigger += 1
             }
-            .id(index)
         }
     }
 
@@ -974,9 +1035,9 @@ struct CampusLessonPlayer: View {
     private var wrongDetail: String {
         guard let step, case .question(let q) = step else { return "" }
         switch q {
-        case .choice(_, let options, let answer, let explain): return "\(options[answer])\n\(explain)"
-        case .trueFalse(_, let answer, let explain): return "\(answer ? "True" : "False")\n\(explain)"
-        case .fill(_, _, _, let answer, let explain): return "\(answer)\n\(explain)"
+        case .choice(_, let options, let answer, let explain): return AppLanguage.t(options[answer]) + "\n" + AppLanguage.t(explain)
+        case .trueFalse(_, let answer, let explain): return AppLanguage.t(answer ? "True" : "False") + "\n" + AppLanguage.t(explain)
+        case .fill(_, _, _, let answer, let explain): return AppLanguage.t(answer) + "\n" + AppLanguage.t(explain)
         case .match: return ""
         }
     }
@@ -999,7 +1060,6 @@ struct CampusLessonPlayer: View {
         }
         phase = right ? .correct : .wrong
         if !right {
-            mistakes += 1
             wrong.insert(q)
             // A missed question comes back at the end of the lesson.
             queue.append(queue[index])
@@ -1017,7 +1077,8 @@ struct CampusLessonPlayer: View {
             index += 1
         } else {
             completed = total
-            finishedAt = .now
+            clock.pause()
+            finished = true
         }
     }
 }
@@ -1027,6 +1088,7 @@ private struct TeachCard: View {
     let section: CampusSection
     let lessonTitle: String
     var fact: CampusFact? = nil
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let forYou = section.heading == CampusLesson.meansForYouHeading
@@ -1052,7 +1114,7 @@ private struct TeachCard: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(forYou || example ? Layout.card : 0)
-                .environment(\.colorScheme, forYou || example ? .dark : .light)
+                .environment(\.colorScheme, forYou || example ? .dark : scheme)
                 .background {
                     if forYou || example {
                         AuraBackground(.mind, focus: UnitPoint(x: 0.1, y: 0), radius: 260)
@@ -1106,7 +1168,9 @@ struct MatchState: Equatable {
     var left: Int?
     var right: Int?
     var matched: Set<Int> = []
-    var wrong: [Int] = []
+    /// The two tapped tiles that don't belong together (each side its own, so their partners stay quiet).
+    var wrongLeft: Int?
+    var wrongRight: Int?
     var pairCount = 0
     var isComplete: Bool { pairCount > 0 && matched.count == pairCount }
 }
@@ -1188,7 +1252,8 @@ private struct QuestionView: View {
 
     private func sentence(before: String, after: String) -> some View {
         let blank = fillWord ?? "        "
-        return (Text(before + " ") + Text(blank).underline().foregroundColor(AppTheme.ink).fontWeight(.medium) + Text(" " + after))
+        return (Text(verbatim: AppLanguage.t(before) + " ") + Text(blank).underline().foregroundColor(AppTheme.ink).fontWeight(.medium)
+            + Text(verbatim: " " + AppLanguage.t(after)))
             .font(.title2)
             .foregroundStyle(AppTheme.ink)
             .lineSpacing(10)
@@ -1218,7 +1283,7 @@ private struct QuestionView: View {
     private func matchTile(_ text: String, pair: Int, isLeft: Bool) -> some View {
         let picked = isLeft ? match.left == pair : match.right == pair
         let state: AnswerTile.State = match.matched.contains(pair) ? .done
-            : (match.wrong.contains(pair) ? .wrong : (picked ? .selected : .idle))
+            : ((isLeft ? match.wrongLeft : match.wrongRight) == pair ? .wrong : (picked ? .selected : .idle))
         return Button {
             guard !match.matched.contains(pair) else { return }
             if isLeft { match.left = pair } else { match.right = pair }
@@ -1228,9 +1293,9 @@ private struct QuestionView: View {
                 match.left = nil; match.right = nil
                 if match.isComplete { onMatched() }
             } else {
-                match.wrong = [l, r]
+                match.wrongLeft = l; match.wrongRight = r
                 match.left = nil; match.right = nil
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { match.wrong = [] }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { match.wrongLeft = nil; match.wrongRight = nil }
             }
         } label: {
             AnswerTile(text: text, state: state)
@@ -1285,6 +1350,7 @@ private struct FeedbackPanel: View {
     let title: String
     let detail: String?
     let onContinue: () -> Void
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
@@ -1298,10 +1364,11 @@ private struct FeedbackPanel: View {
                     .foregroundStyle(AppTheme.ink)
             }
             if let detail, !detail.isEmpty {
-                Text(detail)
-                    .font(.body)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Too long for its share of the screen (large text, a small phone): it scrolls, the button stays.
+                ViewThatFits(in: .vertical) {
+                    detailText(detail)
+                    ScrollView { detailText(detail) }
+                }
             }
             Button(correct ? "Continue" : "Got it", action: onContinue)
                 .buttonStyle(.primary)
@@ -1311,10 +1378,18 @@ private struct FeedbackPanel: View {
         .padding(.top, Layout.card)
         .padding(.bottom, Layout.actionBottom)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .environment(\.colorScheme, correct ? .dark : .light)
+        .environment(\.colorScheme, correct ? .dark : scheme)
         // V8: the answer's own colour — green when right, the calm plate when not.
         .background(AuraBackground(correct ? .game : .calm, focus: UnitPoint(x: 0.1, y: 0), radius: 260).ignoresSafeArea(edges: .bottom))
         .transition(.moving(.move(edge: .bottom)))
+    }
+
+    private func detailText(_ detail: String) -> some View {
+        Text(verbatim: detail)
+            .font(.body)
+            .foregroundStyle(AppTheme.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -1329,8 +1404,30 @@ private struct CampusComplete: View {
     @State private var appeared = false
 
     var body: some View {
+        VStack(spacing: 0) {
+            // Centred when it fits; with large text it scrolls and Continue stays on screen.
+            GeometryReader { geo in
+                ScrollView {
+                    result
+                        .padding(.horizontal, Layout.page)
+                        .padding(.vertical, Space.xl)
+                        .frame(maxWidth: .infinity, minHeight: geo.size.height)
+                }
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize)
+            }
+            Button("Continue", action: onContinue)
+                .buttonStyle(.primary)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.s)
+                .padding(.bottom, Layout.actionBottom)
+        }
+        .onAppear { appeared = true }
+        .sensoryFeedback(Haptics.done, trigger: appeared)
+    }
+
+    private var result: some View {
         VStack(spacing: Space.xl) {
-            Spacer()
             // V8: one magenta card, the sentence big, two light numbers.
             AuraCard(.mind, focus: UnitPoint(x: 0.25, y: 0.75), radius: 240) {
                 VStack(alignment: .leading, spacing: Space.xl) {
@@ -1364,15 +1461,7 @@ private struct CampusComplete: View {
                     }
                 }
             }
-            Spacer()
-            Button("Continue", action: onContinue)
-                .buttonStyle(.primary)
         }
-        .padding(.horizontal, Layout.page)
-        .padding(.top, Space.xl)
-        .padding(.bottom, Layout.actionBottom)
-        .onAppear { appeared = true }
-        .sensoryFeedback(Haptics.done, trigger: appeared)
     }
 }
 

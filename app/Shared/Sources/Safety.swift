@@ -91,6 +91,13 @@ public enum ConcussionGuide {
         "Never go back to contact or games until a doctor has cleared you.",
     ]
 
+    /// The first page's three lines (F247); `rightAway` stays the longer list for lessons and search.
+    public static let now = [
+        "Stop now. No more sport today, even if you feel fine.",
+        "Tell an adult now.",
+        "See a doctor.",
+    ]
+
     public static let rightAway = [
         "Stop playing straight away — don't finish the game or practice.",
         "Tell your coach, athletic trainer or a parent.",
@@ -115,6 +122,12 @@ public enum ConcussionGuide {
 
     static let stepKey = "safety.concussionStep"
 
+    /// The step tapped or recorded; nil while nobody chose one, so step 1 never looks chosen (F247).
+    public static var chosenStep: Int? {
+        let stored = UserDefaults.standard.integer(forKey: stepKey)
+        return (1...6).contains(stored) ? stored : nil
+    }
+
     /// The step the athlete's doctor or trainer said they're on (for their own reference).
     public static var currentStep: Int {
         get { max(1, min(6, UserDefaults.standard.integer(forKey: stepKey))) }
@@ -128,6 +141,9 @@ public enum SafetyTopic: String, CaseIterable, Identifiable, Sendable {
     case pain, headInjury, whenToStop, heat, afterIllness, rest, talkToAdult
 
     public var id: String { rawValue }
+
+    /// Under "Good to know"; the head injury has its own button above.
+    public static var reading: [SafetyTopic] { allCases.filter { $0 != .headInjury } }
 
     public var title: String {
         switch self {
@@ -172,7 +188,7 @@ public enum SafetyTopic: String, CaseIterable, Identifiable, Sendable {
             "Pain that is sharp, in a joint or bone, makes you limp, or gets worse as you train is different: stop that exercise.",
             "Swelling, a pop, numbness or tingling: stop training and tell an adult today.",
             "Pain that lasts more than a few days, or wakes you at night, needs a doctor or athletic trainer.",
-            "Report pain in the morning check-in and today's training gets lighter.",
+            "Tap Something hurts, and today's workout leaves out what hurts.",
         ]
         case .headInjury: ConcussionGuide.rightAway
         case .whenToStop: [
@@ -186,7 +202,7 @@ public enum SafetyTopic: String, CaseIterable, Identifiable, Sendable {
             "Fever, body aches or a stomach bug: no training until you've had no fever for 24 hours without medicine.",
             "Just a head cold? Light training can be fine. Stop if you feel worse.",
             "Come back with a few lighter days before full training.",
-            "Set your day to Sick / rest on Home and the plan backs off.",
+            "Tap Change today, then I'm sick, and your plan rests too.",
             "Chest pain, a racing heart or unusual breathlessness after being ill: see a doctor before training.",
         ]
         case .heat: [
@@ -205,7 +221,7 @@ public enum SafetyTopic: String, CaseIterable, Identifiable, Sendable {
             "Coaches, athletic trainers, parents and school nurses are there to help. Telling them is the smart move.",
             "Tell someone about pain, a head knock, feeling low for a long time, or anything that worries you.",
             "If an adult is the problem — someone hurts, pressures or scares you — tell a different adult you trust. You never have to sort that out on your own.",
-            "Struggling or thinking about hurting yourself? Talk to someone now: a parent, a trusted adult, or your local emergency number. In the US, call or text 988 (Suicide & Crisis Lifeline), any time.",
+            "Struggling or thinking about hurting yourself? Talk to someone now: a parent, a trusted adult, or your local emergency number. Free help in your country stands under Need to talk.",
         ]
         }
     }

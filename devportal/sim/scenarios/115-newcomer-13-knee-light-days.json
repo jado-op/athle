@@ -1,0 +1,46 @@
+{
+  "title": "Basketball guard, 13, knee pain in the first week, asks for something light",
+  "focus": "Stretching days while the knee hurts: no deep squat hold, no lunge stretch (N074).",
+  "athlete": {
+    "id": "sim27-115",
+    "equipment": "home",
+    "experience": "unsure",
+    "sport": "basketball",
+    "position": "guard",
+    "age": 13,
+    "newcomer": true,
+    "seasonKnownDay": 21,
+    "goals": []
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 4,
+      "area": "knee",
+      "level": "some",
+      "resolved": 13
+    },
+    {
+      "kind": "said",
+      "day": 5,
+      "until": 8,
+      "value": "light"
+    },
+    {
+      "kind": "said",
+      "day": 12,
+      "value": "light"
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

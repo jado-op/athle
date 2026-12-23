@@ -12,62 +12,9 @@ extension PerformanceRecord {
     var sourceLine: String {
         switch source {
         case .lift: "From your logged sets — the heaviest set each day."
-        case .test: "From your tests in Progress."
+        case .test: "From your tests."
         case .custom: "Added by you."
         }
-    }
-}
-
-/// One performance on the twin: the best, how it moved in six weeks, a line.
-struct PerformanceTile: View {
-    let record: PerformanceRecord
-    /// Every tile in the performances grid is this tall (the "Add" tile too), so a row never steps.
-    static let height: CGFloat = 132
-
-    private var change: String? {
-        guard let since = Calendar.current.date(byAdding: .day, value: -42, to: .now),
-              let delta = record.improvement(since: since), abs(delta) > 0.0001 else { return nil }
-        let amount = record.unit == "kg" ? WeightUnit.current.format(kg: abs(delta))
-            : "\(Performances.number(abs(delta), unit: record.unit))\(record.unit.isEmpty ? "" : " \(record.unit)")"
-        return delta > 0 ? tr("+\(amount) in 6 weeks") : tr("−\(amount) in 6 weeks")
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.xxs) {
-            Text(record.name)
-                .font(.footnote)
-                .foregroundStyle(AppTheme.secondaryText)
-                .lineLimit(1)
-            BigFigure(record.best.map { record.formatted($0.value) } ?? "–", size: 30)
-            Text(change ?? "Personal best")
-                .font(.caption)
-                .foregroundStyle(change == nil ? AppTheme.quietText : (change?.hasPrefix("+") == true ? AppTheme.green : AppTheme.secondaryText))
-            Spacer(minLength: Space.xs)
-            if record.history.count >= 2 {
-                // A word-sized line, straight segments, its newest result as a dot.
-                Chart(Array(record.history.enumerated()), id: \.offset) { index, point in
-                    LineMark(x: .value("Day", point.date), y: .value("Value", point.value))
-                        .foregroundStyle(AuraTone.training.mark)
-                        .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
-                    if index == record.history.count - 1 {
-                        PointMark(x: .value("Day", point.date), y: .value("Value", point.value))
-                            .foregroundStyle(AuraTone.training.mark)
-                            .symbolSize(16)
-                    }
-                }
-                .chartXAxis(.hidden)
-                .chartYAxis(.hidden)
-                .chartYScale(domain: .automatic(includesZero: false))
-                .frame(height: 26)
-            }
-        }
-        .padding(Layout.tile)
-        .frame(maxWidth: .infinity, minHeight: Self.height, alignment: .topLeading)
-        // V9: a tile you can press is frosted glass with its bright edge.
-        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(tr("\(record.name): best \(record.best.map { record.formatted($0.value) } ?? "none")"))
     }
 }
 
@@ -148,10 +95,10 @@ struct PerformanceDetailSheet: View {
                     if case .custom(let id) = record.source {
                         Button { addingResult = true } label: { HeroCTALabel("Add a result") }
                             .buttonStyle(.primary)
-                        Button("Remove this performance", role: .destructive) { confirmDelete = true }
+                        Button("Remove this record", role: .destructive) { confirmDelete = true }
                             .font(.subheadline)
                             .frame(maxWidth: .infinity)
-                            .confirmationDialog("Remove \(record.name) and all its results?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                            .confirmationDialog(tr("Remove \(record.name) and all its results?"), isPresented: $confirmDelete, titleVisibility: .visible) {
                                 Button("Remove", role: .destructive) {
                                     AcademyStore.save(AcademyStore.removingPerformance(id, in: AcademyStore.load()))
                                     dismiss()
@@ -253,8 +200,8 @@ struct AddPerformanceSheet: View {
                 .padding(.vertical, Space.xl)
             }
             .appScreen()
-            .navigationTitle(fixedName ?? "Add a performance")
-            .sheetBar(fixedName ?? "Add a performance", onClose: { dismiss() })
+            .navigationTitle(fixedName ?? "Add a result")
+            .sheetBar(fixedName ?? "Add a result", onClose: { dismiss() })
         }
     }
 

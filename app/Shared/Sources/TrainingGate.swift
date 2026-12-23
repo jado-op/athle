@@ -49,12 +49,17 @@ public struct StartCheck: Sendable, Equatable {
 }
 
 public enum TrainingGate {
+    /// Owner decision 7: while sick nothing starts, stretching included. OFF until a doctor has read it (NP02); full workouts
+    /// are closed either way.
+    public static let sickClosesStretching = false
+
     /// The rules about the person's health, strictest first. Schedule rules (a game today, six days in a row) advise what
     /// ATHLE plans; whether they should also stop the athlete's own choice is a product question, not decided here.
     static let personRules: [(id: String, reason: TrainingHold.Reason, gentle: Bool)] = [
         (id: "SAFE-CONCUSSION-01", reason: .headInjury, gentle: false),
+        (id: "SAFE-CHEST-03", reason: .strongPain, gentle: false),
         (id: "SAFE-PAIN-03", reason: .strongPain, gentle: false),
-        (id: "SAFE-ILLNESS-02", reason: .illness, gentle: true),
+        (id: "SAFE-ILLNESS-02", reason: .illness, gentle: !sickClosesStretching),
         (id: "RETURN-ILLNESS-08", reason: .backFromIllness, gentle: true),
     ]
 
@@ -191,7 +196,11 @@ public enum WatchGate {
         if let hold, !hold.allowsGentle || loads.isEmpty { return Start(leftOut: [], blocked: hold.explanation) }
         guard let reportedAt, !reported.isEmpty, (acknowledged ?? 0) < reportedAt else { return Start(leftOut: [], blocked: nil) }
         if reported.contains(.head) {
-            return Start(leftOut: [], blocked: "Training is paused until a doctor clears you after the head injury.")
+            return Start(leftOut: [], blocked: "Training is paused until a doctor clears you.")
+        }
+        // Chest pain holds at any level here too, before the phone has answered (SAFE-CHEST-03).
+        if reported.contains(.chest) {
+            return Start(leftOut: [], blocked: "Chest pain needs checking. Tell an adult now. No training today.")
         }
         let out = leftOut(loads: loads, areas: reported)
         return Start(leftOut: out, blocked: out.count == loads.count ? "Everything in this workout loads the area that hurts. Leave it for today." : nil)

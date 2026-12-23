@@ -40,7 +40,7 @@ final class GymFocusTests: XCTestCase {
     }
 
     private func anchors(_ session: GeneratedSession) -> [String] {
-        session.items.filter { $0.rationale.hasPrefix("Anchor") }.map(\.itemSlug)
+        session.items.filter { $0.isMainLift }.map(\.itemSlug)
     }
 
     private func profile(_ slug: String) -> ExerciseProfile? { Self.catalogue.item(slug)?.planProfile }
@@ -86,7 +86,7 @@ final class GymFocusTests: XCTestCase {
         let accessories = Set(first.items.filter { $0.block == .accessory }.map(\.itemSlug))
         let second = build(day(gym: request(.upper, .standard, last: accessories), date: later), seed: "thursday").1
         XCTAssertEqual(Set(anchors(first)), Set(anchors(second)), "anchors hold for the block")
-        let next = Set(second.items.filter { $0.block == .accessory && !$0.rationale.hasPrefix("Anchor") }.map(\.itemSlug))
+        let next = Set(second.items.filter { $0.block == .accessory && !$0.isMainLift }.map(\.itemSlug))
         XCTAssertFalse(next.isEmpty)
         XCTAssertNotEqual(next, accessories.subtracting(anchors(first)), "accessories change session to session")
     }
@@ -106,13 +106,13 @@ final class GymFocusTests: XCTestCase {
         }
     }
 
-    // MARK: You pick
+    // MARK: ATHLE's pick
 
     func testAdvisorPicksTheRegionMissingLongest() {
         let history = GymHistory(daysSince: [.upper: 1, .core: 2, .lower: 5])
         let advice = GymAdvisor.advise(day: day(gym: nil), history: history)
         XCTAssertEqual(advice.focus, .lower)
-        XCTAssertTrue(advice.reason.contains("upper body yesterday"), advice.reason)
+        XCTAssertTrue(advice.reason == "Your upper body needs one more day.", advice.reason)
     }
 
     func testTheReasonSaysLegsOnce() {

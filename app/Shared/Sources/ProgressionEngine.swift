@@ -171,9 +171,9 @@ public enum ProgressionEngine {
     }
 
     static func easingNote(_ area: PainArea, weight: Bool) -> String {
-        let name = area.title.lowercased()
-        return weight ? tr("Easing your \(name) back in: no step up. Last time's weight at most — start lighter if you're not sure.")
-                      : tr("Easing your \(name) back in: no step up. Stop if it hurts.")
+        // The place after a colon: pasted into the sentence it stayed English in six languages (B120).
+        weight ? tr("Easing back in: \(area.title). Last time's weight at most. Not sure? Take less.")
+               : tr("Easing back in: \(area.title). Nothing more than last time. Stop if it hurts.")
     }
 
     static func rounded(_ kg: Double, step: Double) -> Double {

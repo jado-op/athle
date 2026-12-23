@@ -100,7 +100,7 @@ final class TaperApplierTests: XCTestCase {
         let resultItems = tapered.sessions.first?.items ?? []
         XCTAssertEqual(resultItems.map(\.itemSlug), ["power-item"])
         XCTAssertEqual(resultItems.first?.dose.sets, 2)
-        XCTAssertEqual(tapered.sessions.first?.title, "Primer — not a hard session, game tomorrow")
+        XCTAssertEqual(tapered.sessions.first?.title, "Quick warm-up for tomorrow")
     }
 
     func testPostGameRecoveryIsMinimalForACollisionSportButUnchangedForANonContactOne() {
@@ -127,7 +127,7 @@ final class TaperApplierTests: XCTestCase {
             to: week, competitions: [date(2026, 10, 5), date(2026, 10, 8)], contactLevel: "NONE", calendar: calendar
         )
 
-        XCTAssertEqual(tapered.sessions.first?.title, "Recovery and primer — two games this week")
+        XCTAssertEqual(tapered.sessions.first?.title, "Easy and quick, two games this week")
         XCTAssertEqual(tapered.sessions.first?.items.first?.dose.sets, 2)
     }
 

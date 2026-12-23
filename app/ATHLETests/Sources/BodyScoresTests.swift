@@ -55,20 +55,24 @@ final class BodyScoresTests: XCTestCase {
         XCTAssertEqual(easy.value, 1.8)
         let practice = BodyScores.strain([.init(minutes: 90, rpe: 7, name: "Practice")])
         XCTAssertEqual(practice.value, 7.5)
-        XCTAssertEqual(practice.word, "Hard")
+        XCTAssertEqual(practice.word, "A lot")
+        XCTAssertEqual(practice.shown, "A lot")
         let twice = BodyScores.strain([.init(minutes: 90, rpe: 7, name: "Practice"), .init(minutes: 60, rpe: 7, name: "Gym")])
         XCTAssertGreaterThanOrEqual(twice.value, 9)
         XCTAssertLessThan(twice.value, 10.01)
         let unrated = BodyScores.strain([.init(minutes: 45, rpe: nil, name: "Gym")])
         XCTAssertEqual(unrated.unratedMinutes, 45)
         XCTAssertEqual(unrated.load, 45 * BodyScores.unratedEffort)
+        XCTAssertEqual(unrated.shown, "45 min", "nobody rated it: the minutes, never a word or a number")
+        XCTAssertFalse(BodyScores.strain([.init(minutes: 90, rpe: 7, name: "Practice"), .init(minutes: 30, rpe: nil, name: "Gym")]).mostlyUnrated)
+        XCTAssertNil(BodyScores.strain([]).shown)
     }
 
     func testMuscles() {
         let fresh = BodyScores.muscles(GymHistory())
         // The owner's scale: 1 = ready … 4 = most tired.
         XCTAssertEqual(fresh.map(\.score), [1, 1, 1])
-        XCTAssertEqual(fresh.map(\.word), ["Ready", "Ready", "Ready"])
+        XCTAssertFalse(fresh.contains(where: \.known), "nothing logged: unknown, not ready")
         XCTAssertEqual(fresh.map(\.label), ["Legs", "Core", "Upper body"])
 
         let history = GymHistory(daysSince: [.lower: 0, .upper: 1, .core: 0])
@@ -89,6 +93,30 @@ final class BodyScoresTests: XCTestCase {
         let full = BodyScores.muscles(GymHistory(), full: [.upper], tired: [.lower])
         XCTAssertEqual(full[0].score, 3)
         XCTAssertEqual(full[2].score, 2)
+        XCTAssertTrue(full[2].weekFull)
+        XCTAssertTrue(full[0].known && full[2].known)
+        XCTAssertFalse(full[1].known)
+        XCTAssertEqual(m[0].readyIn, 3)
+    }
+
+    func testNeverGoodWhenTheAthleteFeelsWorse() {
+        var input = BodyScores.RecoveryInput()
+        input.hrvRecent = 72; input.hrvUsual = 60; input.restingLatest = 48; input.restingUsual = 52
+        input.checkInZ = -0.4
+        let r = BodyScores.recovery(input)!
+        XCTAssertGreaterThanOrEqual(r.percent, 67)
+        XCTAssertEqual(r.band, .medium)
+        XCTAssertEqual(r.band.word, "OK")
+        input.checkInZ = 0
+        XCTAssertEqual(BodyScores.recovery(input)!.band.word, "Good")
+    }
+
+    func testARatedGameCountsToday() {
+        XCTAssertEqual(BodyScores.game(evening: (.most, 60, 9), watch: nil), .init(minutes: 60, rpe: 9, name: "Game"))
+        XCTAssertNil(BodyScores.game(evening: (.benched, 0, nil), watch: (90, 6)), "didn't play")
+        XCTAssertEqual(BodyScores.game(evening: (.part, 30, 7), watch: (85, 6))?.minutes, 30)
+        XCTAssertEqual(BodyScores.game(evening: nil, watch: (85, 0)), .init(minutes: 85, rpe: nil, name: "Game"))
+        XCTAssertNil(BodyScores.game(evening: (nil, 60, nil), watch: nil), "not rated, not measured")
     }
 
     func testDots() {

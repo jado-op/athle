@@ -155,11 +155,12 @@ function timingSafeEqualHex(a, b) {
 /** What ATHLE keeps on the server, and what stays on the phone. Shared by the email and the page. */
 export const CONSENT_FACTS = {
   server: [
-    'An account from Sign in with Apple: an anonymous ID and the date of birth. No name, email or phone number.',
-    'An encrypted backup of their training, check-ins and settings, so it survives a new phone. Private notes and reflections are encrypted on the phone with a key we never have.',
+    'An account from Sign in with Apple or Google: an anonymous ID and the date of birth. No name, email or phone number.',
+    'A backup of their training, check-ins and settings, so it survives a new phone. Hours of sleep they save with a check-in are part of it.',
+    'Reflections, pain notes and interview answers are locked on the phone before they are backed up, so we can\'t read them. Notes on practices and games are not locked this way yet.',
     'Team sharing only if they join a coach\'s team: their nickname, whether they checked in, a readiness word and how much they trained. Never anything they wrote.',
   ],
-  phone: 'Apple Health data, location and anything they write stay on the phone. No ads, no tracking, nothing sold.',
+  phone: 'Apple Health records and location stay on the phone. No ads, no tracking, nothing sold.',
 };
 
 export function consentEmail(row, link) {

@@ -43,14 +43,20 @@ public struct TwinInput: Sendable {
         public var minutes: Int?
         /// Session effort 0–10 when the athlete rated it (else `hard` × 2).
         public var rpe: Int?
+        /// `hard` as the athlete's own answer (1–5); nil when the form's middle or a watch filled it in.
+        public var saidHard: Int?
 
-        public init(date: Date, went: Int, hard: Int, minutes: Int?, rpe: Int? = nil) {
+        public init(date: Date, went: Int, hard: Int, minutes: Int?, rpe: Int? = nil, saidHard: Int? = nil) {
+            self.saidHard = saidHard
             self.date = date
             self.went = went
             self.hard = hard
             self.minutes = minutes
             self.rpe = rpe
         }
+
+        /// What the athlete said about how hard it was, on one scale: the evening's 0–10, else the log's 1–5 doubled (N077).
+        public var ratedEffort: Int? { rpe ?? saidHard.map { $0 * 2 } }
 
         /// Minutes × effort, the same session load a workout has (Foster).
         public var load: Double { Double(minutes ?? 90) * Double(rpe ?? hard * 2) }
@@ -195,7 +201,7 @@ public struct TwinInsight: Sendable, Hashable, Identifiable {
     public var headline: String
     public var detail: String
     public var strength: Strength
-    /// What it rests on: "9 games", "your interview"…
+    /// What it rests on: "9 games", "your answers"…
     public var basis: String
     public var evidence: TwinEvidence?
     /// The numbers a briefing's "why" uses.
@@ -253,8 +259,6 @@ public struct TwinReport: Sendable {
     public var insights: [TwinInsight]
     /// Things that are working.
     public var strengths: [TwinInsight]
-    /// The coach's read, one paragraph.
-    public var coachRead: String
     public var counts: Counts
 
     public var assigned: [Briefing] { insights.compactMap(\.briefing) }
@@ -302,9 +306,7 @@ public enum TwinAnalysis {
             .sorted { ($0.element.strength == .strong ? 0 : 1, $0.offset) < ($1.element.strength == .strong ? 0 : 1, $1.offset) }
             .map(\.element)
         let strengths = issues.filter(\.positive) + [consistentTraining(context), sleepBase(context)].compactMap { $0 }
-        return TwinReport(insights: found, strengths: strengths,
-                          coachRead: coachRead(found, strengths: strengths, counts: context.counts, hasIntake: !input.intake.isEmpty, events: context.events),
-                          counts: context.counts)
+        return TwinReport(insights: found, strengths: strengths, counts: context.counts)
     }
 
     // MARK: Shared
@@ -384,8 +386,9 @@ public enum TwinAnalysis {
         let ratesLower = gameFeel.count >= 2 && otherFeel.count >= 3 && mean(otherFeel) - mean(gameFeel) >= 0.5
         return TwinInsight(
             kind: .sleepBeforeGames,
-            headline: tr("You sleep \(gapText) less before \(c.events)\(ratesLower ? " — and rate those \(c.events) lower." : ".")"),
-            detail: tr("Before your last \(eves.count) \(c.events) you slept \(one(before)) h on average; on other nights \(one(usual)) h."),
+            headline: tr("You sleep \(gapText) less before \(c.events)."),
+            detail: NowCard.joined(tr("Before your last \(eves.count) \(c.events) you slept \(one(before)) h on average; on other nights \(one(usual)) h."),
+                                   ratesLower ? tr("You rate those \(c.events) lower too.") : ""),
             strength: eves.count >= 3 && gap >= 0.6 ? .strong : .emerging,
             basis: "\(eves.count) \(c.events)",
             evidence: TwinEvidence(style: .bars,
@@ -409,7 +412,7 @@ public enum TwinAnalysis {
         let span = twoDays ? "two days" : "a day"
         return TwinInsight(
             kind: .recoveryAfterGames,
-            headline: tr("\(c.family.tokens["Events"] ?? "Games") leave you sore for \(span) — far more than training does."),
+            headline: twoDays ? tr("You're sore for two days after your \(c.events).") : tr("You're sore the day after your \(c.events)."),
             detail: tr("The morning after a \(c.event) your soreness is \(one(after)) of 5; on other mornings \(one(normal)). If it's sharp or in one spot, get it checked."),
             strength: dayOne.count >= 3 ? .strong : .emerging,
             basis: "\(dayOne.count) \(c.events)",
@@ -429,7 +432,7 @@ public enum TwinAnalysis {
             if gap >= 0.8 {
                 return TwinInsight(
                     kind: .gameDayFuel,
-                    headline: tr("Your energy is lowest on \(c.event) days — exactly when you need it most."),
+                    headline: tr("Your energy is lowest on \(c.event) days."),
                     detail: tr("On the mornings of your last \(game.count) \(c.events) your energy was \(one(gap)) points lower (of 5) than on other days."),
                     strength: game.count >= 3 ? .strong : .emerging,
                     basis: "\(game.count) \(c.events)",
@@ -482,8 +485,8 @@ public enum TwinAnalysis {
         guard c.family.speed, let id = sprints.last?.testID else {
             return TwinInsight(
                 kind: .strengthRising, headline: tr("Your \(lift) is up \(gainText) in \(weeks) weeks."),
-                detail: c.family.speed ? "Test your sprint (Academy → Performances → Tests) so the twin can see whether the strength carries into speed."
-                    : "Strength you build now protects you and carries into every part of your sport.",
+                detail: c.family.speed ? "Test your sprint (What changed, Test yourself) and ATHLE can see whether you got faster too."
+                    : "Strength helps in every part of your sport.",
                 strength: .strong, basis: tr("\(best.points.count) sessions"), evidence: nil, values: [:], reason: "", positive: true)
         }
         let runs = sprints.filter { $0.testID == id }
@@ -502,7 +505,7 @@ public enum TwinAnalysis {
         let sprintChange = abs(faster) <= 0.003 ? "no change" : (faster < 0 ? "a little slower" : "barely faster")
         return TwinInsight(
             kind: .strengthNotSpeed,
-            headline: tr("Your \(lift) is up \(gainText), your \(firstRun.name.inSentence) hasn't moved. The strength isn't turning into speed yet."),
+            headline: tr("Your \(lift) is up \(gainText), your \(firstRun.name.inSentence) hasn't moved yet."),
             detail: tr("\(firstRun.name): \(String(format: "%.2f", firstRun.value)) s then, \(String(format: "%.2f", lastRun.value)) s now."),
             strength: runs.count >= 3 ? .strong : .emerging,
             basis: tr("\(best.points.count) sessions, \(runs.count) tests"),
@@ -527,25 +530,26 @@ public enum TwinAnalysis {
         let flagged = c.reflections.filter { $0.needsWork.contains("Focus") || $0.needsWork.contains("Decisions") }.count
         let fromData = flagged >= 2 && c.reflections.count >= 4
         guard fromInterview || fromData else { return nil }
-        let habit = switch answer {
-        case "angry": "get angry"
-        case "quiet": "go quiet"
-        default: "replay it"
+        // Whole sentences for each answer: "you replay it" can't be set into a frame in every language.
+        let said = switch answer {
+        case "angry": tr("After a mistake you get angry.")
+        case "quiet": tr("After a mistake you go quiet.")
+        default: tr("After a mistake you replay it in your head.")
         }
         let headline = fromInterview
-            ? tr("After a mistake you \(habit) — and that's where the next play gets lost.")
+            ? said
             : tr("Focus came up as the thing to work on in \(flagged) of your last \(c.reflections.count) reflections.")
         var values = c.family.tokens
         if flagged >= 1, c.reflections.count >= 3 { values.merge(["mistakeCount": "\(flagged)", "reflectionCount": "\(c.reflections.count)"]) { $1 } }
         return TwinInsight(
             kind: .mistakeReplay, headline: headline,
             detail: fromData ? tr("In \(flagged) of \(c.reflections.count) evening reflections you named focus or decisions as the thing to work on.")
-                : tr("You told the twin that after a mistake you \(habit). A practised reset gets you to the next action."),
+                : tr("That is your own answer. A practised reset gets you to the next action."),
             strength: fromInterview && fromData ? .strong : .emerging,
-            basis: fromData ? (fromInterview ? "your interview and reflections" : tr("\(c.reflections.count) reflections")) : "your interview",
+            basis: fromData ? (fromInterview ? "your answers and reflections" : tr("\(c.reflections.count) reflections")) : "your answers",
             evidence: reflectionEvidence(c, marking: "Focus", caption: "How your days felt · highlighted: focus was the thing to work on"),
             values: values,
-            reason: fromInterview ? tr("You told your twin that after a mistake you \(habit).") : "Focus keeps coming up in your reflections.",
+            reason: fromInterview ? said : "Focus keeps coming up in your reflections.",
             positive: false)
     }
 
@@ -571,10 +575,10 @@ public enum TwinAnalysis {
             kind: .pressureConfidence, headline: headline,
             detail: "Confidence you can count on is built from preparation and evidence, not from waiting to feel it.",
             strength: fromInterview && fromData ? .strong : .emerging,
-            basis: fromData ? (fromInterview ? "your interview and reflections" : tr("\(c.reflections.count) reflections")) : "your interview",
+            basis: fromData ? (fromInterview ? "your answers and reflections" : tr("\(c.reflections.count) reflections")) : "your answers",
             evidence: reflectionEvidence(c, marking: "Confidence", caption: "How your days felt · highlighted: confidence was the thing to work on"),
             values: values,
-            reason: fromInterview ? "You told your twin how big moments feel for you." : "Confidence keeps coming up in your reflections.",
+            reason: fromInterview ? "You said how big moments feel for you." : "Confidence keeps coming up in your reflections.",
             positive: false)
     }
 
@@ -672,13 +676,13 @@ public enum TwinAnalysis {
         guard drop >= 0.6 else { return nil }
         return TwinInsight(
             kind: .sleepAffectsPractice,
-            headline: tr("After nights an hour under your usual, you rate your practice \(one(drop)) points lower."),
-            detail: tr("Short nights: \(one(mean(short))) of 5. Longer nights: \(one(mean(long))) of 5. Sleep is where practice turns into progress — and it shows the next day."),
+            headline: tr("After short nights you rate your practice lower."),
+            detail: tr("Short nights: \(one(mean(short))) of 5. Longer nights: \(one(mean(long))) of 5. Short means an hour or more under your usual."),
             strength: short.count >= 5 ? .strong : .emerging,
             basis: tr("\(short.count + long.count) practices"),
             evidence: TwinEvidence(style: .bars, points: Array(points.suffix(16)), unit: "/5",
                                    caption: "How each practice went · highlighted: after a night an hour under your usual"),
-            values: c.family.tokens, reason: "Your practice suffers after short nights.", positive: false,
+            values: c.family.tokens, reason: "You rate practice lower after short nights.", positive: false,
             measure: drop, measureText: tr("\(one(drop)) points"))
     }
 
@@ -709,14 +713,14 @@ public enum TwinAnalysis {
         guard gap >= 0.5 else { return nil }
         return TwinInsight(
             kind: .stressAndSleep,
-            headline: tr("Stressful days cost you \(duration(gap)) of sleep."),
+            headline: tr("On stressful days you sleep \(duration(gap)) less."),
             detail: tr("On \(tense.count) stressful days in three weeks you slept less. A short wind-down — phone away, write tomorrow's list, slow breathing — protects the night. If stress stays heavy, talk to someone you trust."),
             strength: tense.count >= 5 ? .strong : .emerging,
             basis: "\(recent.count) check-ins",
             evidence: TwinEvidence(style: .bars,
                                    points: recent.map { TwinPoint(date: $0.date, value: $0.sleepHours ?? 0, marked: $0.stress >= 4) },
                                    unit: "h", caption: "Sleep each night · highlighted: stressful days"),
-            values: c.family.tokens, reason: "Stress is eating into your sleep.", positive: false,
+            values: c.family.tokens, reason: "You sleep less on stressful days.", positive: false,
             measure: gap, measureText: duration(gap))
     }
 
@@ -732,7 +736,7 @@ public enum TwinAnalysis {
             guard count >= 2 else { return nil }
             total += count
         }
-        return TwinInsight(kind: .consistentTraining, headline: "You've trained or competed at least twice every week for a month.",
+        return TwinInsight(kind: .consistentTraining, headline: "You've trained at least twice a week for a month.",
                            detail: tr("\(total) sessions and \(c.events) in four weeks. Consistency is what turns training into progress."),
                            strength: .strong, basis: tr("\(total) sessions"), evidence: nil, values: [:], reason: "", positive: true)
     }
@@ -745,46 +749,9 @@ public enum TwinAnalysis {
         guard recent.count >= 10 else { return nil }
         let steady = recent.filter { abs($0 - usual) <= 0.75 }.count
         guard steady >= 10, !recent.contains(where: { $0 <= usual - 1 }) else { return nil }
-        return TwinInsight(kind: .sleepBase, headline: tr("Your sleep is steady: \(steady) of your last \(recent.count) nights close to your usual."),
-                           detail: "Steady nights are where your training turns into progress.",
+        return TwinInsight(kind: .sleepBase, headline: "Your sleep is steady.",
+                           detail: tr("\(steady) of your last \(recent.count) nights were close to your usual."),
                            strength: .strong, basis: tr("\(recent.count) nights"), evidence: nil, values: [:], reason: "", positive: true)
-    }
-
-    // MARK: The coach's read
-
-    static func coachRead(_ insights: [TwinInsight], strengths: [TwinInsight], counts: TwinReport.Counts, hasIntake: Bool,
-                          events: String = "games") -> String {
-        let enough = counts.checkIns >= 5 || counts.sessions >= 3 || counts.games >= 1
-        guard enough || !insights.isEmpty else {
-            return hasIntake
-                ? "Your twin is learning you. Check in each morning — in about two weeks it starts showing you patterns."
-                : "Your twin needs to get to know you. Start with the five-minute interview."
-        }
-        var parts: [String] = []
-        if let good = strengths.first {
-            parts.append(good.headline)
-        } else {
-            parts.append("You're putting in the work.")
-        }
-        if let first = insights.first {
-            parts.append(tr("What matters most right now: \(lowercasedStart(first.headline))"))
-            if let briefing = first.briefing {
-                parts.append(tr("Read “\(briefing.title)” this week."))
-            } else if let next = insights.dropFirst().first(where: { $0.briefing != nil }), let briefing = next.briefing {
-                parts.append(tr("Then read “\(briefing.title)”."))
-            }
-        } else {
-            parts.append("Nothing in your data is holding you back right now — keep the habits that got you here.")
-        }
-        return parts.joined(separator: " ")
-    }
-
-    static func lowercasedStart(_ text: String) -> String {
-        guard let first = text.first else { return text }
-        // Keep "I" and acronyms as they are.
-        let second = text.dropFirst().first
-        if second.map({ $0.isUppercase }) == true { return text }
-        return first.lowercased() + text.dropFirst()
     }
 }
 

@@ -7,10 +7,13 @@ import SwiftUI
 
 struct CampusPage: View {
     let athlete: Athlete
+    /// Bumped when an answer changes: AcademyStore isn't observed, and the first answer adds a section.
+    @State private var revision = 0
 
     var body: some View {
         // One order (redesign 2026-11-28): the header and the next question,
         // the next lesson, your sport, long reads, the areas, then what you've told it.
+        let _ = revision
         let state = AcademyStore.load()
         let ids = AcademyContent.intake(forSport: athlete.activeSport?.sportSlug).map(\.id)
         let answered = AcademyStore.answeredCount(state.intake.merging(state.intakeDraft?.answers ?? [:]) { _, draft in draft }, of: ids)
@@ -23,6 +26,7 @@ struct CampusPage: View {
             asks: answered < ids.count ? AnyView(CampusAsksSection(athlete: athlete, part: .ask)) : nil,
             middle: AnyView(CampusReadingSection(athlete: athlete))
         )
+        .onReceive(NotificationCenter.default.publisher(for: CampusAsksSection.changed)) { _ in revision += 1 }
     }
 }
 
@@ -95,7 +99,8 @@ struct CampusAsksSection: View {
         AuraCard(.mind, focus: UnitPoint(x: 0.85, y: 0.15), radius: 220) {
             VStack(alignment: .leading, spacing: Space.m) {
                 HStack {
-                    Text(tr("Campus asks · \(answeredCount + 1) of \(questions.count)"))
+                    // The question's own place, so Skip moves on too.
+                    Text(tr("Campus asks · \((questions.firstIndex { $0.id == question.id } ?? 0) + 1) of \(questions.count)"))
                         .font(.footnote.weight(.medium).monospacedDigit())
                         .foregroundStyle(AppTheme.secondaryText)
                     Spacer()
@@ -268,7 +273,8 @@ struct CampusReadingSection: View {
                                     .scaledFont(size: 18, weight: .medium, relativeTo: .body)
                                     .foregroundStyle(AppTheme.ink)
                                     .multilineTextAlignment(.leading)
-                                Text(tr("\(briefing.topic.title) · \(briefing.minutes) min\(assigned.contains(briefing.id) ? " · picked for you" : "")"))
+                                Text(assigned.contains(briefing.id) ? tr("\(briefing.topic.title) · \(briefing.minutes) min · picked for you")
+                                     : tr("\(briefing.topic.title) · \(briefing.minutes) min"))
                                     .font(.subheadline)
                                     .foregroundStyle(AppTheme.secondaryText)
                                     .multilineTextAlignment(.leading)

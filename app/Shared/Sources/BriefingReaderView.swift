@@ -54,7 +54,7 @@ struct BriefingReaderView: View {
                 .foregroundStyle(AppTheme.ink.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
             if let insight { whyBlock(insight) }
-            Text(tr("ATHLE Coach\(briefing.sources.isEmpty ? "" : " · with sources")"))
+            Text(briefing.sources.isEmpty ? "ATHLE Coach" : "ATHLE Coach · with sources")
                 .font(.footnote)
                 .foregroundStyle(AppTheme.quietText)
         }
@@ -73,7 +73,8 @@ struct BriefingReaderView: View {
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                Text(tr("\(briefing.minutes) min read · \(countedNoun(briefing.chapters.count, "chapter"))"))
+                Text(briefing.chapters.count == 1 ? tr("\(briefing.minutes) min read · 1 chapter")
+                     : tr("\(briefing.minutes) min read · \(briefing.chapters.count) chapters"))
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(AppTheme.secondaryText)
             }
@@ -262,11 +263,11 @@ extension BriefingReaderView {
                     .foregroundStyle(AppTheme.secondaryText)
                 ForEach(Array(lessons)) { lesson in
                     Button {
-                        CampusLaunch.shared.pendingLessonID = lesson.id
                         dismiss()
-                        // Open the lessons once the reader has gone.
+                        // Open the lesson once the reader has gone: Campus starts it as soon as the id is set.
                         Task { @MainActor in
                             try? await Task.sleep(for: .milliseconds(600))
+                            CampusLaunch.shared.pendingLessonID = lesson.id
                             AcademyNavigation.shared.showingLessons = true
                         }
                     } label: {

@@ -72,6 +72,12 @@ enum CalendarSync {
         }
         if removeMissing {
             for competition in athlete.competitions where competition.id.hasPrefix(idPrefix) && competition.date >= today && wanted[competition.id] == nil {
+                let stays = athlete.competitions.contains {
+                    (wanted[$0.id] != nil || !$0.id.hasPrefix(idPrefix)) && calendar.isDate($0.date, inSameDayAs: competition.date)
+                }
+                if !stays, !wanted.values.contains(where: { calendar.isDate($0.start, inSameDayAs: competition.date) }) {
+                    DayChoiceStore.gameRemoved(on: competition.date, calendar: calendar)
+                }
                 context.delete(competition)
             }
         }
@@ -88,7 +94,17 @@ enum CalendarSync {
             let notes = [game.title, game.location].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
             if let existing = athlete.competitions.first(where: { $0.id == id }) {
                 guard !edited.contains(id) else { continue }
-                if existing.date != game.start { existing.date = game.start }
+                if existing.date != game.start {
+                    if !calendar.isDate(existing.date, inSameDayAs: game.start) {
+                        // Moved to another day: both days' answers follow, like a game the athlete moves.
+                        let old = existing.date
+                        if !athlete.competitions.contains(where: { $0.id != id && calendar.isDate($0.date, inSameDayAs: old) }) {
+                            DayChoiceStore.gameRemoved(on: old, calendar: calendar)
+                        }
+                        DayChoiceStore.gameAdded(on: game.start, calendar: calendar)
+                    }
+                    existing.date = game.start
+                }
                 if existing.kind != kind { existing.kind = kind }
                 if existing.isHome == game.isAway { existing.isHome = !game.isAway }
                 if existing.notes != notes { existing.notes = notes }
@@ -100,6 +116,7 @@ enum CalendarSync {
                 context.insert(Competition(id: id, sportSlug: sportSlug, date: game.start, kind: kind,
                                            isHome: !game.isAway, notes: notes, athlete: athlete))
                 if let manual { context.delete(manual) }
+                else { DayChoiceStore.gameAdded(on: game.start, calendar: calendar) }
             }
         }
         try? context.save()

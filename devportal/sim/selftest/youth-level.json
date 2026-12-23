@@ -1,0 +1,36 @@
+{
+  "title": "Checker self-test: An explosive one-leg version for a 13-year-old",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 13,
+    "experience": "experienced",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [],
+  "inject": [
+    {
+      "day": 9,
+      "kind": "item",
+      "slug": "bench-press-explosive"
+    }
+  ],
+  "expect": [
+    "SIM-YOUTH-LEVEL"
+  ],
+  "seed": "1"
+}

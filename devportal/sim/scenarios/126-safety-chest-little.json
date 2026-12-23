@@ -1,0 +1,36 @@
+{
+  "title": "Basketball forward, 17, a little chest pain",
+  "focus": "Chest pain at any level holds like a lot of pain.",
+  "athlete": {
+    "id": "sim27-126",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "basketball",
+    "position": "forward",
+    "age": 17,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 14,
+      "until": 16,
+      "area": "chest",
+      "level": "little",
+      "resolved": 20
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

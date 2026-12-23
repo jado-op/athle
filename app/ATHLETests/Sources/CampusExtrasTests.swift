@@ -47,3 +47,19 @@ final class CampusExtrasTests: XCTestCase {
         XCTAssertEqual(CampusReview.lesson(of: questions[0]), ids[0])
     }
 }
+
+/// Help lessons count as read but never use up the free allowance (#40 B136).
+final class CampusHelpLessonTests: XCTestCase {
+    func testAHelpLessonLeavesTheAllowanceAlone() throws {
+        let name = "CampusHelpLessonTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        CampusProgress.recordHelpLesson(.now, defaults)
+        XCTAssertTrue(CampusProgress.newLessonDates(defaults).isEmpty)
+        XCTAssertEqual(CampusProgress.finishedLessonDates(defaults).count, 1)
+        XCTAssertEqual(CampusLog.lessons(defaults: defaults), 1)
+        CampusProgress.recordNewLesson(.now, defaults)
+        XCTAssertEqual(CampusProgress.newLessonDates(defaults).count, 1)
+        XCTAssertEqual(CampusProgress.finishedLessonDates(defaults).count, 2)
+    }
+}

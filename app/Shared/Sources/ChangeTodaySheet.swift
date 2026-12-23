@@ -1,0 +1,275 @@
+import SwiftData
+import SwiftUI
+
+/// "Change today" (#40, canon 3.1): what's different today, in one place, for Home, Workout and the status chip. It
+/// writes into the stores that exist and has the week built again; Tell ATHLE is its row "Something else". While
+/// training is paused it shows only the head injury page (B150). Present it with `.changeToday(isPresented:athlete:)`.
+struct ChangeTodaySheet: View {
+    let athlete: Athlete
+    var onChanged: () -> Void = {}
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var catalogue = Catalogue()
+    @State private var next: Next?
+    @State private var asking: Asking?
+    @State private var done: String?
+    @State private var revision = 0
+
+    private enum Next: String, Identifiable {
+        case todayPlan, tell, away, week, better
+        var id: String { rawValue }
+    }
+
+    private enum Asking { case sick, practiceToo, today }
+
+    private var status: DayFacts.Status { _ = revision; return DayFactsBuilder.status(DayStatusStore.status()) }
+    private var ill: Bool { _ = revision; return IllnessStore.answer() == .yes }
+    private var cantTrain: Bool { _ = revision; return BusyDays.contains(.now) }
+    private var rows: [ChangeToday.Row] { ChangeToday.rows(status: status, ill: ill, cantTrain: cantTrain, workoutPending: workoutPending) }
+    private var workoutPending: Bool {
+        PlanStore.shared.record?.day(on: .now)?.items.contains { $0.kind == .workout && $0.state == .planned } ?? true
+    }
+
+    var body: some View {
+        Group {
+            if status == .paused {
+                HeadInjurySheet()
+            } else if let done {
+                PageWithButton(button: "OK", action: { dismiss() }) {
+                    ScreenTitle("Done")
+                    Text(verbatim: done).font(.body).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
+                } link: { EmptyView() }
+            } else {
+                list
+            }
+        }
+        .appScreen()
+        .onAppear { if catalogue.itemsBySlug.isEmpty { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) } }
+        .sheet(item: $next, onDismiss: { revision += 1 }) { page in
+            switch page {
+            case .todayPlan: todayPlan
+            case .tell:
+                TellView(athlete: athlete, catalogue: catalogue,
+                         plannedGymDay: PlanStore.shared.thisWeek?.sessions.contains { Calendar.current.isDateInToday($0.date) } ?? false,
+                         onChanged: { changed() })
+            case .away:
+                DayStatusSheet(current: DayStatusStore.status()) { status, days in
+                    // "Normal day" never ends being sick here: that takes its own two questions.
+                    if status == .active, DayStatusStore.status() == .sick || IllnessStore.answer() == .yes { next = .better; return }
+                    DayStatusStore.set(status, days: days)
+                    next = nil
+                    changed()
+                }
+            case .week: WeekBendView(athlete: athlete)
+            case .better: FeelBetterSheet(onDone: { ended in if ended { changed(); dismiss() } })
+            }
+        }
+    }
+
+    private var list: some View {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() }) { EmptyView() }
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    ScreenTitle("What's different today?")
+                    RowGroup {
+                        ForEach(rows) { row in
+                            rowView(row)
+                            if row != rows.last { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
+            }
+            .scrollIndicators(.hidden)
+        }
+    }
+
+    @ViewBuilder
+    private func rowView(_ row: ChangeToday.Row) -> some View {
+        switch row {
+        case .lessTime:
+            // The lengths stand in the row itself: one tap and it is told.
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text(row.title).font(.body).foregroundStyle(AppTheme.ink)
+                FitRow(spacing: Space.xs) {
+                    ForEach(ChangeToday.lengths, id: \.self) { minutes in
+                        ChoicePill(title: tr("\(minutes) min"), isSelected: told == minutes) { lessTime(minutes) }
+                    }
+                }
+            }
+            .padding(.vertical, Space.s)
+        case .sick:
+            VStack(alignment: .leading, spacing: Space.xs) {
+                PlainRow(title: row.title, opens: asking != .sick) { asking = asking == .sick ? nil : .sick }
+                if asking == .sick {
+                    WrapLayout(spacing: Space.xs) {
+                        ForEach(ChangeToday.sickLengths, id: \.title) { length in
+                            Button { sick(length.days) } label: { Chip(length.title, isSelected: false) }.buttonStyle(.pressable)
+                        }
+                    }
+                    .padding(.bottom, Space.s)
+                }
+            }
+        case .cantTrain:
+            VStack(alignment: .leading, spacing: Space.xs) {
+                PlainRow(title: row.title, opens: false) {
+                    if TodayEngine.practiceRead(on: .now) != nil { asking = .practiceToo } else { cantTrainToday(skipPractice: false) }
+                }
+                if asking == .practiceToo {
+                    QuestionLabel("Practice too?")
+                    FitRow(spacing: Space.xs) {
+                        ChoicePill(title: "Skip practice", isSelected: false) { cantTrainToday(skipPractice: true) }
+                        ChoicePill(title: "Practice is still on", isSelected: false) { cantTrainToday(skipPractice: false) }
+                    }
+                    .padding(.bottom, Space.s)
+                }
+            }
+        case .backToNormal:
+            PlainRow(title: row.title, opens: status == .sick || ill) { backToNormal() }
+        case .practiceOrGame:
+            PlainRow(title: row.title) { next = .todayPlan }
+        case .trained:
+            PlainRow(title: row.title) {
+                IntentRoute.prefillTell(tr("I did a workout: "))
+                next = .tell
+            }
+        case .away:
+            PlainRow(title: row.title) { next = .away }
+        case .somethingElse:
+            PlainRow(title: row.title) { next = .tell }
+        case .anotherDay:
+            PlainRow(title: row.title) { next = .week }
+        }
+    }
+
+    /// Today's page "What's on today?", unchanged.
+    private var todayPlan: some View {
+        let practice = PracticeSchedule.hasPractice(on: .now)
+        let game = athlete.competitions.first { Calendar.current.isDateInToday($0.date) }
+        let word = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game"
+        return TodayChoiceSheet(initial: DayChoicePicker.startingAnswer(practiceToday: practice, gameToday: game != nil), gameWord: word,
+                                hint: DayChoicePicker.scheduleHint(practiceToday: practice, practiceTime: PracticeSchedule.time(on: .now), game: game?.date, gameWord: word),
+                                onSave: { answer in
+                                    DayChoiceStore.set(answer)
+                                    next = nil
+                                    changed()
+                                    dismiss()
+                                }, onOtherKindOfDay: { next = .away })
+    }
+
+    // MARK: What each row does
+
+    /// Time already told for today.
+    private var told: Int? { _ = revision; return AthleteContextStore.signals(on: .now).minutes }
+
+    private func lessTime(_ minutes: Int) {
+        let start = Calendar.current.startOfDay(for: .now)
+        AthleteContextStore.add(AthleteContextEvent(from: start, until: start, kind: .time, source: .tellATHLE,
+                                                    reported: [tr("Only \(minutes) min today")], minutes: minutes))
+        changed()
+        dismiss()
+    }
+
+    private func sick(_ days: Int?) {
+        DayStatusStore.set(.sick, days: days)
+        changed()
+        dismiss()
+    }
+
+    private func cantTrainToday(skipPractice: Bool) {
+        if skipPractice { PracticeSkip.set() }
+        let before = PlanStore.shared.thisWeek?.sessions.map(\.date) ?? []
+        if !BusyDays.contains(.now) { BusyDays.toggle(.now) }
+        // The athlete sees where it went right here, so Home doesn't tell it again.
+        let after = PlanStore.shared.rebuild(for: athlete, announce: false)?.sessions ?? []
+        let moved = ChangeToday.moved(before: before, after: after.map { session in
+            (date: session.date, title: session.decision?.gymFocus?.shownTitle ?? session.title)
+        }, today: .now)
+        MovedWorkoutStore.save(moved)
+        done = moved.map { tr("OK. Moved to \(NowCard.weekday($0.date)): \($0.title).") } ?? tr("OK. Your week goes on tomorrow.")
+        changed()
+    }
+
+    private func backToNormal() {
+        // Being sick ends only through its own two questions.
+        if status == .sick || ill { next = .better; return }
+        DayReset.backToNormal()
+        changed()
+        dismiss()
+    }
+
+    private func changed() {
+        revision += 1
+        PainIntake.changed()
+        onChanged()
+    }
+}
+
+/// Ends travel, holiday and "can't train today". Never a pause after a head injury and never being sick.
+@MainActor
+enum DayReset {
+    static func backToNormal() {
+        let status = DayStatusStore.status()
+        guard status != .concussion, status != .sick else { return }
+        if status != .active { DayStatusStore.set(.active, days: nil) }
+        if BusyDays.contains(.now) {
+            BusyDays.toggle(.now)
+            MovedWorkoutStore.save(nil)
+            PracticeSkip.undo()
+        }
+    }
+}
+
+/// "I feel better": well again, and nobody's order to rest still open. Ends being sick into the easier days, or leaves
+/// everything as it is.
+struct FeelBetterSheet: View {
+    /// true: being sick ended.
+    let onDone: (Bool) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var answers = FeelBetter()
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() }) { EmptyView() }
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.xxl) {
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        QuestionLabel("Do you feel well again?")
+                        FitRow(spacing: Space.xs) {
+                            ChoicePill(title: "Yes", isSelected: answers.well == true) { answers.well = true }
+                            ChoicePill(title: "Not yet", isSelected: answers.well == false) { answers.well = false }
+                        }
+                    }
+                    if answers.well == true {
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            QuestionLabel("Did a doctor, athletic trainer or coach tell you to rest?")
+                            ForEach(FeelBetter.RestOrder.allCases, id: \.self) { order in
+                                ChoicePill(title: order.title, isSelected: answers.told == order) { answers.told = order }
+                            }
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
+            }
+            QuestionFlowButton(title: "OK", enabled: answers.isComplete) {
+                if answers.ends { PainIntake.endIllness() }
+                dismiss()
+                onDone(answers.ends)
+            }
+        }
+        .appScreen()
+    }
+}
+
+extension View {
+    func changeToday(isPresented: Binding<Bool>, athlete: Athlete, onChanged: @escaping () -> Void = {}) -> some View {
+        sheet(isPresented: isPresented) { ChangeTodaySheet(athlete: athlete, onChanged: onChanged) }
+    }
+}

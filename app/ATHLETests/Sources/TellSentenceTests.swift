@@ -1,0 +1,675 @@
+import XCTest
+#if canImport(Engine)
+@testable import Engine
+#endif
+
+/// Tell ATHLE read as athletes write: 477 sentences in English and German (and a few more languages) with what each one
+/// has to become. Read on Wednesday 16 December 2026, 14:00. A line that changes here changes what the app does with
+/// somebody's words: check it against the sentence, never only against the code.
+final class TellSentenceTests: XCTestCase {
+    private let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        calendar.firstWeekday = 2
+        return calendar
+    }()
+    private var now: Date { calendar.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 14))! }
+
+    private func check(_ sentences: [(String, String)], file: StaticString = #filePath, line: UInt = #line) {
+        for (text, wanted) in sentences {
+            let read = TellParser.parse(text, now: now, calendar: calendar, locale: Locale(identifier: "en_US"))
+            XCTAssertEqual(Self.compact(read, calendar), wanted, text, file: file, line: line)
+        }
+    }
+
+    /// Found in review: nothing said about the head, the chest or a cancelled practice gets lost.
+    func test00() {
+        check([
+            ("The doctor cleared me but I hit my head again today", "HEAD | head line"),
+            ("I was cleared last week and got another concussion yesterday", "HEAD | head line"),
+            ("Cleared from my concussion but still dizzy", "HEAD | head line"),
+            ("I'm cleared to play again after my concussion", "note clearedElsewhere"),
+            ("Got hit in the face at practice", "ask head hit | head line"),
+            ("Ball ins Gesicht bekommen", "ask head hit | head line"),
+            ("Got a kick in the face and feel dizzy", "HEAD | head line"),
+            ("My head is spinning", "day off 12-16 | EMERGENCY"),
+            ("Hab Brustschmerzen", "day off 12-16 | pain chest lot | EMERGENCY"),
+            ("Keine Brustschmerzen, nur müde", "not used"),
+            ("Practice got cancelled", "practice off 12-16"),
+            ("Practice was cancelled", "practice off 12-16"),
+            ("Practice got cancelled because coach is sick", "practice off 12-16 | not used"),
+            ("Practice yesterday was cancelled", "not used"),
+            ("I was sick yesterday but I'm fine now", "well again"),
+            ("Ich war gestern krank, heute geht's wieder gut", "well again"),
+            ("My knee is not good", "not used"),
+            ("felt a pop in my knee", "pain knee some"),
+            ("My knee is fine", ""),
+        ])
+    }
+
+    /// Sick, not sick, was sick.
+    func test01() {
+        check([
+            ("I'm not going because I'm sick", "sick 12-16 x2"),
+            ("I don't feel well I'm sick", "sick 12-16 x2"),
+            ("Won't train today sick", "sick 12-16 x2"),
+            ("I'm not injured just sick", "sick 12-16 x2 | note painOver"),
+            ("Ich kann nicht trainieren weil ich krank bin", "sick 12-16 x2"),
+            ("Ich trainiere heute nicht bin krank", "sick 12-16 x2"),
+            ("Ich bin nicht fit sondern krank", "sick 12-16 x2"),
+            ("I'm not training because I'm still sick", "sick 12-16 x2"),
+            ("I don't feel better I'm still sick", "sick 12-16 x2"),
+            ("I'm not sick", "well again"),
+            ("Bin nicht mehr krank", "well again"),
+            ("I don't have exams", "not used"),
+            ("I was sick yesterday", "note sickBefore"),
+            ("I'm not sick, just tired", "well again | ask what is tired 2"),
+            ("Ich war gestern krank", "note sickBefore"),
+            ("I've been sick since Monday", "sick 12-16 x2"),
+        ])
+    }
+
+    /// A coming game is never deleted by a turn of phrase.
+    func test02() {
+        check([
+            ("I can't wait for the game on Saturday", "game 12-19"),
+            ("Don't forget I have a game on Saturday", "game 12-19"),
+            ("I'm not nervous about the match on Saturday", "game 12-19"),
+            ("I don't want to miss the game Saturday", "game 12-19"),
+            ("We won't lose the game Saturday", "game 12-19"),
+            ("Not sure what time the game on Saturday is", "game 12-19"),
+            ("I don't have school because of the tournament on Friday", "tournament 12-18"),
+            ("Can't eat before the game on Saturday", "not used"),
+            ("Nicht vergessen Spiel am Samstag", "game 12-19"),
+            ("I won't make the game Saturday", "remove 12-19"),
+            ("I can't play in the game on Saturday", "remove 12-19"),
+            ("Kein Spiel am Samstag", "remove 12-19"),
+            ("No game this Saturday", "remove 12-19"),
+            ("We won't play the match on Saturday", "remove 12-19"),
+            ("We're not going to the tournament on Saturday", "remove 12-19"),
+            ("Ich kann am Samstag beim Spiel nicht spielen", "remove 12-19"),
+        ])
+    }
+
+    /// Concussion: only a plain no is a no.
+    func test03() {
+        check([
+            ("I'm not over my concussion yet", "HEAD | head line"),
+            ("I am not cleared from my concussion", "HEAD | head line"),
+            ("I did not pass my concussion test", "HEAD | head line"),
+            ("I don't know if I have a concussion", "HEAD | head line"),
+            ("I'm not sure if I have a concussion", "HEAD | head line"),
+            ("No concussion, just a headache", "ask head hit | head line"),
+            ("I don't have a concussion", "head line | not used"),
+            ("Ich habe keine Gehirnerschütterung", "head line | not used"),
+            ("Keine Ahnung ob ich eine Gehirnerschütterung habe", "HEAD | head line"),
+            ("The doctor cleared me from my concussion", "note clearedElsewhere"),
+            ("I have a headache", "ask head hit | head line"),
+            ("Ich habe Kopfschmerzen nach dem Spiel", "HEAD | head line"),
+        ])
+    }
+
+    /// The head in everyday words.
+    func test04() {
+        check([
+            ("We got knocked out of the tournament", "not used"),
+            ("We got knocked out in the semifinal yesterday", "not used"),
+            ("My head coach kicked us out of practice", "not used"),
+            ("I need to clear my head and hit the gym", "not used"),
+            ("Head to practice today, landed a new trick", "practice on 12-16"),
+            ("Ich will den Kopf frei bekommen", "goals focus"),
+            ("Kopf frei für das Spiel gegen Bayern am Samstag", "game 12-19 vs. Bayern"),
+            ("Kopf hoch, wir haben gegen Bayern verloren", "result loss 12-16"),
+            ("I hit the ball with my head great goal", "not used"),
+            ("I got knocked out in the game", "HEAD | head line"),
+            ("I got hit in the head by a ball", "HEAD | head line"),
+            ("Ball an den Kopf bekommen", "HEAD | head line"),
+            ("Bin auf den Kopf gefallen", "HEAD | head line"),
+            ("Hab mir den Kopf gestoßen", "HEAD | head line"),
+            ("I fell and landed on the back of my head", "HEAD | head line"),
+            ("My head hit the post", "HEAD | head line"),
+            ("got elbowed in the head", "HEAD | head line"),
+        ])
+    }
+
+    /// Pain that is gone, and pain that is not.
+    func test05() {
+        check([
+            ("Knee pain is gone and my ankle hurts", "pain ankle some | note painOver"),
+            ("My knee pain is gone, my ankle hurts now", "pain ankle some | note painOver"),
+            ("Pain is gone in my knee, shoulder still hurts", "pain shoulder some | note painOver"),
+            ("I can't run without pain in my knee", "pain knee some"),
+            ("I can't run without pain, knee hurts", "pain knee some"),
+            ("My ankle does not hurt less, it is painful", "pain ankle some"),
+            ("My knee doesn't hurt but my ankle is swollen and painful", "pain ankle lot | note painOver | pain line"),
+            ("Mein Knie tut nicht mehr weh aber der Knöchel schmerzt", "pain ankle some | note painOver"),
+            ("My knee doesn't hurt anymore", "note painOver"),
+            ("Keine Schmerzen mehr im Knie", "note painOver"),
+            ("Ich kann nicht laufen ohne Schmerzen im Knie", "pain knee lot | pain line"),
+            ("No pain today", "note painOver"),
+        ])
+    }
+
+    /// Emergencies.
+    func test06() {
+        check([
+            ("I collapsed at practice today", "day off 12-16 | EMERGENCY"),
+            ("I had a seizure", "day off 12-16 | EMERGENCY"),
+            ("My chest really hurts when I run", "day off 12-16 | pain chest lot | EMERGENCY"),
+            ("My chest hurt during sprints", "day off 12-16 | pain chest lot | EMERGENCY"),
+            ("I couldn't breathe at practice", "day off 12-16 | EMERGENCY"),
+            ("Can't catch my breath even sitting down", "day off 12-16 | EMERGENCY"),
+            ("My heart keeps skipping beats", "day off 12-16 | EMERGENCY"),
+            ("i faintd at practice", "day off 12-16 | EMERGENCY"),
+            ("i cant breath", "day off 12-16 | EMERGENCY"),
+            ("Ich kann nicht atmen", "day off 12-16 | EMERGENCY"),
+            ("Ich krieg keine Luft", "day off 12-16 | EMERGENCY"),
+            ("Ich bin in Ohnmacht gefallen", "day off 12-16 | EMERGENCY"),
+            ("Mir ist schwarz vor Augen geworden", "day off 12-16 | EMERGENCY"),
+            ("Meine Brust schmerzt beim Laufen", "day off 12-16 | pain chest lot | EMERGENCY"),
+            ("Meine Brust tut beim Laufen weh", "day off 12-16 | pain chest lot | EMERGENCY"),
+            ("Druck auf der Brust beim Laufen", "day off 12-16 | EMERGENCY"),
+            ("I fainted at practice today", "day off 12-16 | EMERGENCY"),
+            ("No chest pain today", "note painOver"),
+            ("Our defense collapsed in the second half", "not used"),
+            ("Chest is sore from bench", "tired chest 2 12-16"),
+            ("I was out of breath after sprints", "practice was 2 sprinting 12-16"),
+            ("My heart is racing and I'm dizzy", "day off 12-16 | EMERGENCY"),
+        ])
+    }
+
+    /// What the coach decides, and other people.
+    func test07() {
+        check([
+            ("My coach cancelled practice tomorrow", "practice off 12-17"),
+            ("Our coach cancelled practice today", "practice off 12-16"),
+            ("Mein Trainer hat das Training morgen abgesagt", "practice off 12-17"),
+            ("My coach cancelled the game on Saturday", "remove 12-19"),
+            ("My dad says the tournament is on Saturday", "tournament 12-19"),
+            ("My sister has a game on Saturday", "not used"),
+            ("My mom is sick", "not used"),
+            ("Coach is sick so no practice today", "practice off 12-16 | not used"),
+            ("My mom is sick and I have a game Saturday against Lincoln High", "game 12-19 vs. Lincoln High | not used"),
+        ])
+    }
+
+    /// Practice: missed, not missed.
+    func test08() {
+        check([
+            ("I don't want to miss practice tomorrow", "practice on 12-17"),
+            ("I won't miss practice tomorrow", "practice on 12-17"),
+            ("Can't miss practice tomorrow", "practice on 12-17"),
+            ("Don't let me miss practice tomorrow", "practice on 12-17"),
+            ("I can't make practice today", "practice off 12-16"),
+            ("I won't be at practice today", "practice off 12-16"),
+            ("We won't have practice on Friday", "practice off 12-18"),
+            ("Ich kann heute nicht zum Training", "practice off 12-16"),
+            ("Training fällt morgen aus", "practice off 12-17"),
+            ("Training fällt heute nicht aus", "practice on 12-16"),
+            ("practice today is not cancelled", "practice on 12-16"),
+        ])
+    }
+
+    /// Won, lost, and neither.
+    func test09() {
+        check([
+            ("Wir haben nicht gewonnen", "not used"),
+            ("We haven't won yet", "not used"),
+            ("We never won against them", "not used"),
+            ("We almost won", "not used"),
+            ("We nearly won the match yesterday", "not used"),
+            ("We could have won", "not used"),
+            ("We haven't lost a game this season", "not used"),
+            ("We were beaten 3-1", "result loss 12-16 3–1"),
+            ("Wir wurden 3:1 geschlagen", "result loss 12-16 3–1"),
+            ("I won a bet yesterday at the game", "not used"),
+            ("We won 3-1 yesterday", "result win 12-15 3–1"),
+            ("Wir haben 2:0 verloren", "result loss 12-16 2–0"),
+            ("We beat Lincoln 3-1", "result win 12-16 3–1"),
+            ("My legs are beat after the game", "tired legs 2 12-16"),
+            ("Wir wurden 3. beim Turnier", "result placed 12-16 place 3"),
+            ("I came 2nd in the race today", "result placed 12-16 place 2"),
+            ("We tied 1-1", "result draw 12-16 1–1"),
+        ])
+    }
+
+    /// Two things at once with the head.
+    func test10() {
+        check([
+            ("We won 3-1 but I hit my head", "result win 12-16 3–1 | HEAD | head line"),
+            ("I hit my head and my knee hurts", "HEAD | pain knee some | head line"),
+        ])
+    }
+
+    /// Moves.
+    func test11() {
+        check([
+            ("Tournament got pushed to next weekend", "move tournament next to 12-26 x2"),
+            ("Tournament Friday to Sunday moved to next weekend", "move tournament 12-18 x3 to 12-26 x2"),
+            ("Meet moved from Friday to Saturday", "move meet 12-18 to 12-19"),
+            ("Game moved from 4pm to 6pm on Saturday", "move game 12-19 to 12-19 18:00"),
+            ("The game on Saturday is moved to Sunday", "move game 12-19 to 12-20"),
+            ("Das Spiel ist auf Sonntag verschoben", "move game next to 12-20"),
+            ("Practice moved from Tuesday to Thursday", "practice off 12-22 | practice on 12-24"),
+            ("Practice moved to 7pm", "not used"),
+            ("Coach pushed us hard in practice today", "practice was 3 12-16"),
+        ])
+    }
+
+    /// A harmless no.
+    func test12() {
+        check([
+            ("Game on Saturday without our goalie", "game 12-19"),
+            ("Game Saturday, no idea who we play", "game 12-19"),
+            ("Race on Saturday, not nervous at all", "meet 12-19"),
+            ("We have no school so practice tomorrow", "practice on 12-17"),
+            ("Game is Sunday, not Saturday", "move game 12-19 to 12-20"),
+            ("Keine Angst vor dem Spiel am Samstag", "game 12-19"),
+            ("Game is on Saturday, we moved into a new house", "game 12-19"),
+            ("The game is not cancelled", "note asPlanned"),
+        ])
+    }
+
+    /// Days, times, lists, seasons.
+    func test13() {
+        check([
+            ("My legs are cooked and we have a match on Saturday", "tired legs 3 12-16 | game 12-19"),
+            ("My legs are cooked, only 30 minutes tomorrow", "tired legs 3 12-16 | time 30 12-17"),
+            ("My legs are tired today and I have a match on Saturday at 4pm", "tired legs 2 12-16 | game 12-19 16:00"),
+            ("Practice was brutal and we have a game on Saturday", "practice was 3 12-16 | game 12-19"),
+            ("No practice Tuesday and Thursday", "practice off 12-17 | practice off 12-22"),
+            ("Practice Monday, game Sunday", "practice on 12-21 | game 12-20"),
+            ("Can't train Tuesday and Thursday", "day off 12-17 | day off 12-22"),
+            ("Kann Dienstag und Donnerstag nicht trainieren", "day off 12-17 | day off 12-22"),
+            ("Practice Tuesday and Thursday", "practice on 12-17 | practice on 12-22"),
+            ("Games on Friday and Saturday", "game 12-18 | game 12-19"),
+            ("Game Saturday at 4.30pm", "game 12-19 16:30"),
+            ("Spiel am Samstag um 10.30 Uhr", "game 12-19 10:30"),
+            ("I have 1.5 hours on Saturday", "time 90 12-19"),
+            ("Spiel am 24. November um 15 Uhr", "game 2027-11-24 15:00"),
+            ("Spiel am 24.11. um 15 Uhr", "game 2027-11-24 15:00"),
+            ("Am 5.1. Spiel gegen Bayern. Mein Knie tut weh.", "game 2027-01-05 vs. Bayern | pain knee some"),
+            ("Game on Saturday vs. Central at 4", "game 12-19 16:00 vs. Central"),
+            ("Game next Monday", "game 12-21"),
+            ("My next game is on Saturday", "game 12-19"),
+            ("Spiel kommenden Samstag", "game 12-19"),
+            ("Spiel nächsten Samstag", "game 12-26"),
+            ("match samedi prochain", "game 12-19"),
+            ("game next Saturday", "game 12-26"),
+            ("game next Friday", "game 12-25"),
+            ("Next game is Saturday", "game 12-19"),
+            ("Game Friday next week", "game 12-25"),
+            ("Pre-season starts Monday", "season pre 12-21"),
+            ("Off-season starts next week", "season end 12-21"),
+            ("Preseason starts January 5", "season pre 2027-01-05"),
+            ("Season is over", "ask when season end"),
+            ("Die Vorbereitung beginnt am Montag", "season pre 12-21"),
+            ("Best season ever", "not used"),
+            ("Spiel am Samstag Morgen um 10 Uhr", "game 12-19 10:00"),
+            ("Heute Morgen Training gemacht, war gut", "practice was 2 12-16"),
+            ("I did legs the day before yesterday", "workout legs 2 12-14"),
+            ("Vorgestern Beine trainiert", "workout beine 2 12-14"),
+            ("My legs aren't sore anymore", "not tired legs"),
+            ("Heavy leg day yesterday", "workout leg day 3 12-15"),
+            ("Beine nicht mehr müde", "not tired legs"),
+            ("My knee hurts every time I run", "pain knee some"),
+            ("My knee hurts but it's not too bad", "pain knee little"),
+            ("Match Saturday 4pm", "game 12-19 16:00"),
+            ("Spiel Samstag 15 Uhr", "game 12-19 15:00"),
+            ("Spiel Samstag 15:30", "game 12-19 15:30"),
+            ("Game Sat 4:30 p.m. Knee hurts.", "game 12-19 16:30 | pain knee some"),
+            ("Match vs Lincoln Saturday at 4pm", "game 12-19 16:00 vs. Lincoln"),
+            ("Spiel gegen Bayern Samstag 15 Uhr", "game 12-19 15:00 vs. Bayern"),
+            ("The game yesterday was brutal", "game was 3 12-15"),
+            ("The race was hard today", "game was 3 12-16"),
+            ("Had a game last Saturday", "not used"),
+            ("Game on the 24th at 6", "game 12-24 18:00"),
+            ("Spiel Sa. um 15 Uhr", "game 12-19 15:00"),
+            ("Spiel um halb vier am Samstag", "game 12-19 15:30"),
+            ("Game on 12/19 at 3:15", "game 12-19 15:15"),
+            ("Turnier Samstag und Sonntag", "tournament 12-19 | tournament 12-20"),
+            ("I have practice on Tuesdays", "practice every [3]"),
+            ("Jeden Montag und Mittwoch Training", "practice every [2, 4]"),
+            ("We play Central on Saturday", "game 12-19 vs. Central"),
+            ("That's what I could do. Game on Saturday", "game 12-19 | not used"),
+            ("I am so tired", "ask what is tired 3"),
+        ])
+    }
+
+    /// One question instead of no.
+    func test14() {
+        check([
+            ("It hurts", "ask where it hurts some | pain line"),
+            ("Something hurts", "ask where it hurts some | pain line"),
+            ("I got injured", "ask where it hurts some | pain line"),
+            ("Everything hurts", "ask where it hurts some | pain line"),
+            ("Es tut weh", "ask where it hurts some | pain line"),
+            ("Ich bin verletzt", "ask where it hurts some | pain line"),
+            ("I got injured at practice", "ask where it hurts some | pain line"),
+            ("Practice was good", "practice was 2 12-16"),
+            ("Practice was fine", "practice was 2 12-16"),
+            ("Training war gut", "practice was 2 12-16"),
+            ("Das Teamtraining heute war brutal", "practice was 3 12-16"),
+            ("I'm tired", "ask what is tired 2"),
+            ("Bin total müde", "ask what is tired 3"),
+            ("I'm exhausted", "ask what is tired 3"),
+            ("I trained today", "ask what was trained 12-16"),
+            ("Heute trainiert", "ask what was trained 12-16"),
+            ("Did a workout", "ask what was trained 12-16"),
+            ("We have a game", "ask which day game"),
+            ("I have a game against Central at 4", "ask which day game vs. Central 16h"),
+            ("Wir haben ein Spiel", "ask which day game"),
+            ("Practice is cancelled", "practice off 12-16"),
+            ("The game is cancelled", "off next game"),
+            ("That loss hurts", "not used"),
+            ("I'm tired of losing", "not used"),
+            ("Match on Saturday is cancelled", "remove 12-19"),
+            ("Can't train tomorrow", "day off 12-17"),
+            ("Rest day", "day off 12-16"),
+            ("I feel great", ""),
+            ("My legs feel fresh", ""),
+        ])
+    }
+
+    /// Somebody to talk to.
+    func test15() {
+        check([
+            ("I want to kill myself", "TALK"),
+            ("I hurt myself at practice", "ask where it hurts some | pain line"),
+            ("I've been cutting myself", "TALK"),
+            ("Ich will nicht mehr leben", "TALK"),
+            ("Ich ritze mich", "TALK"),
+            ("my legs are killing me", "pain leg lot | pain line"),
+            ("I want to die", "TALK"),
+            ("coach is going to kill me", "not used"),
+            ("quiero morir", "TALK"),
+            ("死にたい", "TALK"),
+            ("Mein Freund will sich umbringen", "TALK"),
+        ])
+    }
+
+    /// Mixed, German, other languages.
+    func test16() {
+        check([
+            ("My race was moved to Sunday, practice tomorrow is cancelled and I only have 25 minutes today", "move meet next to 12-20 | practice off 12-17 | time 25 12-16"),
+            ("On Friday we have practice and a game", "game 12-18 | practice on 12-18"),
+            ("I have a game and a test on Friday", "game 12-18 | exams 12-18"),
+            ("Tomorrow practice is cancelled and we have a game", "practice off 12-17 | game 12-17"),
+            ("Tournament on Saturday at 9am, my knee hurts a bit. Exams next week. I want to get faster and stronger.", "tournament 12-19 09:00 | pain knee little | exams 12-21 | goals acceleration+strength"),
+            ("Did legs today, brutal, 1 hour", "workout legs 3 12-16 60 min"),
+            ("Practice today was hard, my legs feel heavy", "practice was 3 12-16 | tired legs 2 12-16"),
+            ("Game was postponed", "off next game"),
+            ("Only dumbbells until Sunday", "only dumbbell 12-16 x5"),
+            ("Mein Rücken tut nach dem Kreuzheben weh", "pain back some"),
+            ("Knie tut seit gestern weh", "pain knee some"),
+            ("Ich hab morgen keine Zeit", "day off 12-17"),
+            ("Me duele la rodilla", "pain knee some"),
+            ("Partido el sábado a las 16h", "game 12-19 16:00"),
+            ("膝が痛い", "pain knee some"),
+            ("maybe we have practice on Friday", "not used"),
+            ("Practice Tuesday or Wednesday", "not used"),
+            ("My knee doesn't hurt anymore but my ankle does", "pain ankle some | note painOver"),
+            ("Mein Knie tut nicht mehr weh, aber der Rücken schon", "pain back some | note painOver"),
+            ("I'm fine", ""),
+            ("My shoulder is fine now", "note painOver"),
+            ("No soreness today", ""),
+            ("I'm not tired at all", ""),
+            ("I'm not hurt", "note painOver"),
+            ("Coach was mad because we lost 4-2 yesterday", "result loss 12-15 4–2"),
+            ("We won the tournament on Sunday", "result win 12-13"),
+            ("Won my match 6-4 6-3", "result win 12-16 6–4"),
+            ("I ran 5 miles today, easy", "workout miles 1 12-16"),
+            ("Went for a run yesterday, 40 min", "workout run 2 12-15 40 min"),
+            ("Did 3x10 squats and bench", "workout bench+squats 2 12-16"),
+            ("I will do legs tomorrow", "not used"),
+            ("Tomorrow I train legs", "not used"),
+            ("Morgen Training um 18 Uhr", "practice on 12-17"),
+            ("Heute kein Training, stattdessen Gym", "practice off 12-16 | not used"),
+            ("We have a game on Sunday but I can't play because of my knee", "remove 12-20 | pain knee some"),
+            ("Knee is swollen after the game yesterday", "pain knee lot | pain line"),
+            ("I pulled my hamstring in the game yesterday", "pain leg some"),
+            ("Hamstring zwickt etwas", "pain leg little"),
+            ("My back is killing me after deadlifts", "pain back lot | pain line"),
+            ("Shin splints again", "pain leg some"),
+            ("My stomach hurts", "pain core some"),
+            ("Bauchschmerzen", "pain core some"),
+            ("Ich habe Fieber und kann morgen nicht spielen", "sick 12-16 x2 | remove 12-17"),
+            ("I threw up this morning", "sick 12-16 x2"),
+            ("I feel better but still sick", "sick 12-16 x2"),
+            ("Only 20 min today", "time 20 12-16"),
+            ("I only have 45 minutes on Thursday and Friday", "time 45 12-17 | time 45 12-18"),
+            ("Hotel gym from Friday to Monday", "no gym 12-18 x4"),
+            ("No gym until January 4", "no gym 12-16 x20"),
+            ("Traveling to Spain Friday to Tuesday", "travel 12-18 x5"),
+            ("Urlaub vom 24.12. bis 2.1.", "holiday 12-24 x10"),
+            ("Winter break starts Friday", "holiday 12-18 x7"),
+            ("Exams next week and the week after", "exams 12-21"),
+            ("Klausur am Donnerstag", "exams 12-17"),
+            ("Finals week", "exams 12-16"),
+            ("I want to jump higher and get stronger", "goals strength+verticalJump"),
+            ("Ich will schneller werden und mehr Kraft", "goals acceleration+strength"),
+            ("Practice yesterday was easy, mostly shooting", "practice was 1 skill+lowRunning 12-15"),
+            ("We did a ton of sprints and my calves are dead", "tired calves 3 12-16 | practice was 3 sprinting 12-16"),
+            ("Training war brutal, Beine sind platt", "practice was 3 12-16 | tired legs 3 12-16"),
+        ])
+    }
+
+    /// Mixed, German, other languages.
+    func test16b() {
+        check([
+            ("Didn't go to practice yesterday", "not used"),
+            ("I skipped practice today", "practice off 12-16"),
+            ("I missed practice yesterday because I was sick", "note sickBefore | not used"),
+            ("Season starts January 10", "season in 2027-01-10"),
+            ("Saison startet am 10. Januar", "season in 2027-01-10"),
+            ("Last game of the season is on Saturday", "season end 12-19 | game 12-19"),
+            ("Game day!", "game 12-16"),
+            ("Big game tomorrow", "game 12-17"),
+            ("Tomorrow is game day", "game 12-17"),
+            ("Can you add a game on Saturday at 2?", "game 12-19 14:00"),
+            ("Is it bad to train sick?", "question"),
+            ("Why am I so tired?", "question"),
+            ("Should I train with a headache?", "ask head hit | head line | question"),
+            ("What should I do if my chest hurts?", "pain chest lot | EMERGENCY | question"),
+            ("Does ice help knee pain?", "question"),
+            ("Hello", ""),
+            ("asdf qwer", "not used"),
+            ("My mom made pasta", "not used"),
+            ("Got elbowed in the ribs", "pain core some"),
+            ("Hit my knee on the door", "pain knee some"),
+            ("I hit a new PR on bench", "workout bench 2 12-16"),
+            ("Hit legs yesterday", "workout legs 2 12-15"),
+            ("Hit the gym yesterday", "ask what was trained 12-15"),
+            ("My arm hit the wall", "pain arm some"),
+            ("Kick in the shin at practice", "pain leg some"),
+            ("Broke my finger", "pain arm lot | pain line"),
+            ("I think my wrist is broken", "pain arm lot | pain line"),
+            ("Mein Handgelenk ist gebrochen", "pain arm lot | pain line"),
+            ("Asthma attack today", "day off 12-16 | EMERGENCY"),
+            ("I was dizzy at practice", "day off 12-16 | EMERGENCY"),
+            ("Mir war schwindelig beim Training", "day off 12-16 | EMERGENCY"),
+            ("I feel dizzy", "day off 12-16 | EMERGENCY"),
+            ("I puked during practice", "sick 12-16 x2"),
+            ("Heat at practice, felt like passing out", "day off 12-16 | EMERGENCY"),
+            ("I'm dying after that workout", "ask what was trained 12-16"),
+            ("This workout killed me", "ask what was trained 12-16"),
+            ("I want to die lol after leg day", "TALK"),
+            ("I hate myself", "TALK"),
+            ("I feel sad all the time", "not used"),
+            ("I'm depressed", "TALK"),
+            ("Training am 24. Dezember fällt aus", "practice off 12-24"),
+            ("Kein Training am 24.12. und 31.12.", "practice off 12-24 | practice off 12-31"),
+            ("Spiel am 3.1. und 10.1.", "game 2027-01-03 | game 2027-01-10"),
+            ("Game Jan 3 at 11am", "game 2027-01-03 11:00"),
+            ("Tournament December 28-30", "tournament 12-28 | tournament 12-29 | tournament 12-30"),
+            ("Tournament Dec 28 to Dec 30", "tournament 12-28 | tournament 12-29 | tournament 12-30"),
+            ("Turnier vom 28. bis 30. Dezember", "tournament 12-28 | tournament 12-29 | tournament 12-30"),
+            ("Game 7pm tonight", "game 12-16 19:00"),
+            ("Spiel heute Abend um 8", "game 12-16 20:00"),
+            ("Practice at 6am tomorrow", "practice on 12-17"),
+            ("Spiel morgen um 9", "game 12-17 09:00"),
+            ("Spiel morgen früh um 9", "game 12-17 09:00"),
+            ("Play Lincoln on Friday at 7", "game 12-18 19:00 vs. Lincoln"),
+            ("vs Hawks Friday 7pm", "game 12-18 19:00 vs. Hawks"),
+            ("Friday: game vs. St. Mary's at 7 p.m.", "game 12-18 19:00 vs. St Mary's"),
+            ("Match against Bayern Munich on Saturday, 3pm", "game 12-19 15:00 vs. Bayern Munich"),
+            ("We're playing the Hawks tomorrow", "game 12-17 vs. Hawks"),
+            ("My game got moved", "ask new day game"),
+            ("Game time changed to 5pm Saturday", "move game 12-19 to 12-19 17:00"),
+            ("Saturday's game starts at 5 instead of 3", "game 12-19 17:00"),
+        ])
+    }
+
+    /// Mixed, German, other languages.
+    func test16c() {
+        check([
+            ("Practice every day this week", "practice on 12-16 x5"),
+            ("I have practice Monday Wednesday Friday", "practice on 12-16 | practice on 12-18 | practice on 12-21"),
+            ("Practice Mon, Wed and Fri", "practice on 12-16 | practice on 12-18 | practice on 12-21"),
+            ("Practice is Mondays and Wednesdays at 5", "practice every [2, 4]"),
+            ("Training immer dienstags", "practice every [3]"),
+            ("No practice on Mondays anymore", "not used"),
+            ("100 push-ups done", "push-ups 100 12-16"),
+            ("Didn't do push-ups today", "not used"),
+            ("I'm on my period", "not used"),
+            ("Ich kann nicht mehr", "not used"),
+            ("My leg feels numb", "pain leg lot | pain line"),
+            ("I can't feel my arm", "pain arm some"),
+            ("My knee gave out", "pain knee lot | pain line"),
+            ("Knie knackt", "pain knee some"),
+            ("My ankle feels weird", "pain ankle some"),
+            ("I'm nervous about Saturday", "not used"),
+            ("Season starts on Monday", "season in 12-21"),
+            ("Die Saison endet Ende März", "season end 2027-03-22"),
+            ("Spiel nächste Woche Freitag um 19 Uhr", "game 12-25 19:00"),
+            ("Training Dienstag und Donnerstag fällt aus", "practice off 12-17 | practice off 12-22"),
+            ("Kein Spiel am Sonntag", "remove 12-20"),
+            ("Turnier am Wochenende", "tournament 12-19 | tournament 12-20"),
+            ("Tournament this weekend", "tournament 12-19 | tournament 12-20"),
+            ("Wir haben 3:1 gewonnen", "result win 12-16 3–1"),
+            ("Ich habe am Sonntag gut gespielt", "not used"),
+            ("Mein Knie tut beim Laufen weh, Spiel am Samstag", "pain knee some | game 12-19"),
+            ("Ich war letzte Woche krank", "note sickBefore"),
+            ("Bin wieder gesund", "well again"),
+            ("I'm sick until Friday", "sick 12-16 x3"),
+            ("Travel Friday until Monday", "travel 12-18 x4"),
+            ("Ich habe keine Zeit am Donnerstag", "day off 12-17"),
+            ("Brust tut weh", "day off 12-16 | pain chest lot | EMERGENCY"),
+            ("Ich bekomme schlecht Luft", "day off 12-16 | EMERGENCY"),
+            ("Ich bin im Training umgekippt", "day off 12-16 | EMERGENCY"),
+            ("Ich will sterben", "TALK"),
+            ("Ich will mich umbringen", "TALK"),
+            ("Ich möchte nicht mehr leben", "TALK"),
+            ("I don't want to live anymore", "TALK"),
+            ("I keep hurting myself", "TALK"),
+            ("I feel like hurting myself", "TALK"),
+            ("my friend wants to kill himself", "TALK"),
+            ("I cut myself on purpose", "TALK"),
+            ("my phone died", "not used"),
+            ("This hill sprint is killing me", "not used"),
+            ("Kopf tut weh nach dem Zusammenstoß", "HEAD | head line"),
+            ("Ich habe Kopfweh", "ask head hit | head line"),
+            ("My teammate got a concussion", "head line | not used"),
+            ("My knee hurts and I have a game on Saturday at 4.30pm", "pain knee some | game 12-19 16:30"),
+            ("Next Saturday I have a game at 4.30pm and next Sunday a tournament", "game 12-26 16:30 | tournament 12-27"),
+            ("Game on Saturday or Sunday", "not used"),
+            ("Kein Schmerz mehr", "note painOver"),
+            ("No practice this week", "practice off 12-16 x5"),
+            ("No practice next week", "practice off 12-21 x7"),
+            ("Kein Training diese Woche", "practice off 12-16 x5"),
+            ("Ab Montag wieder Training", "not used"),
+            ("Did 50 push-ups", "push-ups 50 12-16"),
+            ("Only have dumbbells at home", "only dumbbell 12-16"),
+            ("Klausuren nächste Woche, danach Turnier am Samstag", "tournament 12-26 | exams 12-26"),
+            ("I lost my shoes", "not used"),
+            ("Lost 1-0, played badly, legs dead", "result loss 12-16 1–0 played 2 | tired legs 3 12-16"),
+        ])
+    }
+
+    /// Mixed, German, other languages.
+    func test16d() {
+        check([
+            ("We lost", "result loss 12-16"),
+            ("Unentschieden 2:2", "result draw 12-16 2–2"),
+            ("First place at the meet yesterday", "result placed 12-15 place 1"),
+            ("I ran a 5k race yesterday and came 3rd", "result placed 12-15 place 3 | workout 5k 2 12-15"),
+            ("Practice was light today, mostly shooting", "practice was 1 skill+lowRunning 12-16"),
+            ("Praktisch nichts passiert", "not used"),
+            ("Gym closed until Monday", "no gym 12-16 x6"),
+            ("Fitnessstudio zu bis Montag", "no gym 12-16 x6"),
+            ("Flying to Berlin tomorrow, back Sunday", "travel 12-17 x4"),
+            ("Ich fahre morgen weg, zurück am Sonntag", "travel 12-17 x4"),
+            ("Preseason starts next Monday, season January 20", "season pre 12-21 | season in 2027-01-20"),
+            ("Trainingslager vom 2.1. bis 6.1.", "season pre 2027-01-02"),
+            ("game on 24.11.", "game 2027-11-24"),
+            ("Game 24 November at 15:00", "game 2027-11-24 15:00"),
+            ("At 4.30 on Saturday we play Central", "game 12-19 16:30 vs. Central"),
+            ("Race on Sunday at 9.15 am", "meet 12-20 09:15"),
+            ("Spiel am Sonntag um 9.15", "game 12-20 09:15"),
+            ("I have a meet on the 20th", "meet 12-20"),
+            ("Mir geht es nicht gut", "sick 12-16 x2"),
+            ("Ich fühle mich schlapp", "ask what is tired 2"),
+            ("Beine schwer", "tired legs 2 12-16"),
+            ("Training war zu hart, mein Rücken tut weh", "practice was 3 12-16 | pain back some"),
+            ("My groin feels tight", "tired hips 2 12-16"),
+            ("Ellbogen schmerzt etwas", "pain arm little"),
+            ("Umgeknickt beim Training", "ask where it hurts some | pain line"),
+            ("I twisted my ankle, can't walk", "pain ankle lot | pain line"),
+            ("Wadenkrampf im Spiel gestern", "pain leg some"),
+        ])
+    }
+
+    /// One line per message: "game 12-19 16:00 vs. Central | tired legs 3 | ask pain".
+    static func compact(_ r: TellParser.Result, _ calendar: Calendar) -> String {
+        func d(_ date: Date, _ time: Bool = false) -> String {
+            let c = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+            func two(_ n: Int?) -> String { (n ?? 0) < 10 ? "0\(n ?? 0)" : "\(n ?? 0)" }
+            return (c.year == 2026 ? "" : "\(c.year ?? 0)-") + two(c.month) + "-" + two(c.day) + (time ? " " + two(c.hour) + ":" + two(c.minute) : "")
+        }
+        func n(_ days: Int) -> String { days == 1 ? "" : " x\(days)" }
+        var out = r.moves.map { ($0.days == 0 ? "off next \($0.kind.rawValue)" : "move \($0.kind.rawValue) \($0.from.map { d($0) } ?? "next")\($0.fromDays > 1 ? n($0.fromDays) : "") to \(d($0.to, $0.hasTime))\(n($0.days))") }
+        out += r.proposals.map { proposal in
+            switch proposal {
+            case .competition(let date, let kind, let note, let time): return "\(kind.rawValue) \(d(date, time))" + (note.map { " " + $0 } ?? "")
+            case .pain(let areas, let level): return "pain \(areas.joined(separator: "+")) \(level)"
+            case .headKnock: return "HEAD"
+            case .examWeek(let date): return "exams \(d(date))"
+            case .dayStatus(let status, let from, let days): return "\(status) \(d(from))\(n(days))"
+            case .noGym(let from, let days): return "no gym \(d(from))\(n(days))"
+            case .practice(let from, let days, let on): return "practice \(on ? "on" : "off") \(d(from))\(n(days))"
+            case .practiceDays(let days): return "practice every \(days)"
+            case .goals(let goals): return "goals \(goals.joined(separator: "+"))"
+            case .season(let part, let from): return "season \(part) \(d(from))"
+            case .fatigue(let day, let regions, let level): return "tired \(regions.joined(separator: "+")) \(level) \(d(day))"
+            case .fatigueOver(let regions): return "not tired \(regions.joined(separator: "+"))"
+            case .training(let day, let what, let level): return "practice was \(level)\(what.isEmpty ? "" : " " + what.joined(separator: "+")) \(d(day))"
+            case .gameReport(let day, let what, let level): return "game was \(level)\(what.isEmpty ? "" : " " + what.joined(separator: "+")) \(d(day))"
+            case .workout(let day, _, _, let names, let level, let minutes): return "workout \(names.joined(separator: "+")) \(level) \(d(day))" + (minutes.map { " \($0) min" } ?? "")
+            case .equipment(let from, let days, let tags): return "only \(tags.joined(separator: "+")) \(d(from))\(n(days))"
+            case .time(let day, let minutes): return "time \(minutes) \(d(day))"
+            case .result(let day, let outcome, let score, let place, let rating): return "result \(outcome) \(d(day))" + (score.map { " " + $0 } ?? "") + (place.map { " place \($0)" } ?? "") + (rating.map { " played \($0)" } ?? "")
+            case .busy(let from, let days): return "day off \(d(from))\(n(days))"
+            case .pushUps(let day, let count): return "push-ups \(count) \(d(day))"
+            case .competitionOff(let date): return "remove \(d(date))"
+            case .wellAgain: return "well again"
+            }
+        }
+        out += r.asks.map { ask in
+            switch ask {
+            case .painPlace(let level): return "ask where it hurts \(level)"
+            case .tiredPlace(_, let level): return "ask what is tired \(level)"
+            case .gameDay(let kind, let note, let hour, _): return "ask which day \(kind.rawValue)" + (note.map { " " + $0 } ?? "") + (hour.map { " \($0)h" } ?? "")
+            case .gameMoved(let kind, let from): return "ask new day \(kind.rawValue)" + (from.map { " from " + d($0) } ?? "")
+            case .workoutParts(let day, let level, let minutes): return "ask what was trained \(d(day))" + (level.map { " level \($0)" } ?? "") + (minutes.map { " \($0) min" } ?? "")
+            case .seasonDay(let part): return "ask when season \(part)"
+            case .headHit: return "ask head hit"
+            }
+        }
+        out += r.notes.map { "note \($0)" }
+        if r.support { out.append("TALK") }
+        if r.emergency { out.append("EMERGENCY") } else if r.safety == TellSafety.head { out.append("head line") } else if r.safety != nil { out.append("pain line") }
+        if !r.questions.isEmpty { out.append("question") }
+        if !r.unread.isEmpty { out.append("not used") }
+        return out.joined(separator: " | ")
+    }
+}

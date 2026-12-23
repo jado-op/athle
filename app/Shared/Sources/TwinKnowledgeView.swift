@@ -1,65 +1,78 @@
 import SwiftUI
 
-// The pieces of the Twin page's portrait (docs/TWIN-RESEARCH.md, TwinPage):
-// a line the twin knows, an insight from the analysis, something still
-// being learned, last month's letter. One look for all of them, so the
-// athlete reads one portrait, not two analysts.
+// The pieces of "What ATHLE knows about you" (#40, canon 3.4): one short sentence a line, the proof one tap away on "How
+// ATHLE knows this", which also holds "Not right?". In Detail · Full the numbers stand under the sentence. Pain that came
+// back is always whole, first, and never hidden (T9).
 
-/// "In your plan: …" — what this line changes, said where the fact is.
-struct PlanEffectNote: View {
-    let text: String
-
+/// The tag on a line that changes the plan.
+struct InPlanTag: View {
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
-            Image(systemName: "calendar")
-                .font(.footnote)
-                .accessibilityHidden(true)
-            Text("In your plan: " + text)
-                .font(.subheadline.weight(.medium))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .foregroundStyle(AuraTone.training.mark)
+        Text("In your plan")
+            .font(.footnote.weight(.medium))
+            .foregroundStyle(AuraTone.training.mark)
     }
 }
 
-/// A line the twin knows, with its basis and "Not right?" (T13; pain lines
-/// can't be hidden — showing it to someone is the safety rule, T9).
+/// One thing ATHLE knows: icon, sentence, chevron.
 struct KnowledgeRow: View {
     let line: KnowledgeLine
+    /// What it changes this week, in a sentence (shown in Full).
     let effect: String?
     var openEvidence: (() -> Void)? = nil
-    /// "It read something wrong — fix it": where the data behind the line can be changed.
     var fix: LineFix? = nil
+    /// It changes the plan, also when not on a day of this week.
+    var inPlan = false
     let notRight: () -> Void
 
+    @AppStorage(DetailLevel.key) private var detail = DetailLevel.short.rawValue
+    private var full: Bool { detail == DetailLevel.full.rawValue }
+    private var steers: Bool { inPlan || effect != nil }
+
     var body: some View {
-        if line.safety || effect != nil { card } else { plain }
-    }
-
-    /// A line as text (mockup: the portrait reads like a page, not a stack of cards); a tap opens its evidence.
-    private var plain: some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            if let openEvidence {
-                Button(action: openEvidence) { lineText(chevron: true).contentShape(Rectangle()) }
-                    .buttonStyle(.pressable)
-                    .accessibilityHint("Shows the evidence")
-            } else {
-                lineText(chevron: false)
+        if line.safety {
+            safety
+        } else if let openEvidence {
+            Button(action: openEvidence) { row(chevron: true).contentShape(Rectangle()) }
+                .buttonStyle(.pressable)
+                .accessibilityHint(AppLanguage.t(BodyPage.howKnown))
+        } else {
+            HStack(alignment: .top, spacing: 0) {
+                row(chevron: false)
+                LineMenu(fix: fix, inPlan: steers, hide: notRight)
             }
-            footerRow
         }
-        // Starts on the page's edge, like the cards beside it (no 4 pt hang).
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func lineText(chevron: Bool) -> some View {
+    private var symbol: String {
+        switch line.area {
+        case .body: "figure.stand"
+        case .training: "dumbbell"
+        case .games: "trophy"
+        case .mind: "bubble.left"
+        case .habits: "moon"
+        }
+    }
+
+    private func row(chevron: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-            Text(line.text)
-                .scaledFont(size: 17, relativeTo: .body)
-                .lineSpacing(4)
-                .foregroundStyle(AppTheme.ink)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+            Image(systemName: symbol)
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(width: 24)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                Text(line.text)
+                    .scaledFont(size: 17, relativeTo: .body)
+                    .lineSpacing(4)
+                    .foregroundStyle(AppTheme.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                if steers { InPlanTag() }
+                if full {
+                    if let effect { note(effect) }
+                    note(line.basis)
+                }
+            }
             Spacer(minLength: 0)
             if chevron {
                 Image(systemName: "chevron.right")
@@ -68,64 +81,39 @@ struct KnowledgeRow: View {
                     .accessibilityHidden(true)
             }
         }
+        .padding(.vertical, Space.xs)
+        .frame(maxWidth: .infinity, minHeight: Layout.barButton, alignment: .leading)
     }
 
-    /// A line that steers the plan, or a pain line (always in full, T9): a quiet card.
-    private var card: some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            if let effect {
-                Text("In your plan")
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(AuraTone.training.mark)
-            }
-            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                if line.safety {
-                    // On the first line's baseline, not hanging above it.
-                    Image(systemName: "cross.case.fill")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.danger)
-                        .accessibilityHidden(true)
-                }
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .font(.footnote)
+            .foregroundStyle(AppTheme.secondaryText)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Pain that came back: the whole text, open, with where it comes from.
+    private var safety: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+            Image(systemName: "cross.case.fill")
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.danger)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text(line.text)
                     .scaledFont(size: 17, relativeTo: .body)
                     .lineSpacing(4)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+                note(line.basis)
             }
-            if let effect {
-                Text(effect)
-                    .font(.subheadline)
-                    .foregroundStyle(AuraTone.training.mark)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let openEvidence, !line.safety {
-                Button("See the evidence", action: openEvidence)
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.ink.opacity(0.8))
-                    .frame(minHeight: Layout.barButton)
-                    .buttonStyle(.pressable)
-            }
-            footerRow
+            Spacer(minLength: 0)
         }
         .padding(Layout.card)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The same card as an insight beside it: one inset, one radius for the whole portrait.
         .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-    }
-
-    private var footerRow: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-            Text(line.basis)
-                .font(.footnote)
-                .foregroundStyle(AppTheme.quietText)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            if !line.safety {
-                LineMenu(fix: fix, openEvidence: openEvidence, delete: notRight)
-                    .lineMenuInline()
-            }
-        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -135,24 +123,26 @@ struct LineFix {
     let action: () -> Void
 }
 
-/// One quiet "⋯" on a twin line (owner, 2026-12-03: "put it to the button and then get a menu of what's wrong and then
-/// you can change it, delete it"): fix what it read, see the evidence, or delete the line. Never on a pain line (T9).
+/// "Not right?" on a line without a page of its own: fix what it read, or hide the line. A line the plan listens to asks
+/// first and says what taking it out does (K12: "delete" sounded like tidying up). Never on a pain line (T9).
 struct LineMenu: View {
     let fix: LineFix?
-    let openEvidence: (() -> Void)?
-    let delete: () -> Void
+    var inPlan = false
+    let hide: () -> Void
+    @State private var asking = false
 
     var body: some View {
         #if os(iOS)
         Menu {
-            Section("What's wrong?") {
+            Section("Not right?") {
                 if let fix {
                     Button(action: fix.action) { Label(fix.title, systemImage: "pencil") }
                 }
-                Button(role: .destructive, action: delete) { Label("It's not true for me — delete it", systemImage: "trash") }
-            }
-            if let openEvidence {
-                Button(action: openEvidence) { Label("See the evidence", systemImage: "chart.dots.scatter") }
+                if inPlan {
+                    Button { asking = true } label: { Label("This isn't right for me.", systemImage: "hand.thumbsdown") }
+                } else {
+                    Button(action: hide) { Label("Hide this line", systemImage: "eye.slash") }
+                }
             }
         } label: {
             Image(systemName: "ellipsis")
@@ -161,43 +151,44 @@ struct LineMenu: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .accessibilityLabel("Not right? Fix or delete this line")
+        .accessibilityLabel("Not right?")
+        .confirmationDialog(AppLanguage.t("This isn't right for me."), isPresented: $asking, titleVisibility: .visible) {
+            Button("Yes, stop using it", action: hide)
+            Button("Keep it", role: .cancel) {}
+        } message: {
+            Text("Your plan stops using it.")
+        }
         #else
-        Button("Not right?", action: delete).font(.footnote)
+        Button("Not right?", action: hide).font(.footnote)
         #endif
     }
 }
 
-extension View {
-    /// The "⋯" set into a line of text: its 44 pt target stays, but it takes no more height than the line, and its
-    /// glyph ends on the text's right edge (where a row's chevron sits) instead of 13 pt inside it.
-    func lineMenuInline() -> some View {
-        padding(.vertical, -Space.s).padding(.trailing, -Space.s)
-    }
-}
-
-/// Something the analysis found: the sentence, how it moved, what it changes
-/// in the plan, the athlete's own chart and numbers on a tap, and the
-/// briefing the coach assigned. Something that works has no briefing.
+/// Something the analysis found: how sure, the sentence, whether it is in the plan, and the long read behind it. The numbers
+/// open on a tap, and by themselves in Full.
 struct TwinInsightRow: View {
     let insight: TwinInsight
     let effect: String?
     let read: Bool
     let openBriefing: (Briefing) -> Void
 
-    @State private var open = false
+    @AppStorage(DetailLevel.key) private var detail = DetailLevel.short.rawValue
+    @State private var tapped: Bool?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var full: Bool { detail == DetailLevel.full.rawValue }
+    private var open: Bool { tapped ?? full }
     private var tint: Color { insight.positive ? AppTheme.green : insight.kind.topic?.color ?? AuraTone.mind.mark }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
                 Circle().fill(tint).frame(width: 6, height: 6).accessibilityHidden(true)
-                Text(insight.positive ? "Working for you" : insight.strength == .strong ? "Strong pattern" : "Emerging")
+                Text(insight.positive ? "Going well" : insight.strength == .strong ? "Seen often" : "Early sign")
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(tint)
                 Spacer(minLength: Space.xs)
-                if let trend = insight.trend, trend != .steady {
+                if full, let trend = insight.trend, trend != .steady {
                     Text(trend.label)
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
@@ -208,85 +199,82 @@ struct TwinInsightRow: View {
                 .lineSpacing(4)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            if insight.positive, !insight.detail.isEmpty {
-                Text(insight.detail)
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let effect { PlanEffectNote(text: effect) }
-            if !insight.positive {
-                Button { withAnimation(.easeInOut(duration: 0.25)) { open.toggle() } } label: {
-                    HStack(spacing: Space.xxs) {
-                        Text(open ? "Hide the numbers" : "The numbers")
-                        Image(systemName: open ? "chevron.up" : "chevron.down")
-                            .font(.caption.weight(.medium))
-                            .accessibilityHidden(true)
-                    }
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .frame(minHeight: Layout.barButton)
-                    .contentShape(Rectangle())
+            if effect != nil { InPlanTag() }
+            Button { withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { tapped = !open } } label: {
+                HStack(spacing: Space.xxs) {
+                    Text(BodyPage.howKnown)
+                    Image(systemName: "chevron.down")
+                        .font(.caption.weight(.medium))
+                        .rotationEffect(.degrees(open ? 180 : 0))
+                        .accessibilityHidden(true)
                 }
-                .buttonStyle(.pressable)
-                if open {
-                    VStack(alignment: .leading, spacing: Space.xs) {
-                        if let evidence = insight.evidence {
-                            TwinEvidenceChart(evidence: evidence, tint: tint).frame(height: 110)
-                        }
-                        Text(insight.detail)
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(tr("From \(insight.basis)"))
-                            .font(.footnote)
-                            .foregroundStyle(AppTheme.quietText)
-                    }
-                    .transition(.opacity)
-                }
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(minHeight: Layout.barButton)
+                .contentShape(Rectangle())
             }
-            if let briefing = insight.briefing {
-                Button {
-                    AcademyEvent.log(.insightOpened)
-                    openBriefing(briefing)
-                } label: {
-                    HStack(spacing: Space.s) {
-                        VStack(alignment: .leading, spacing: Space.xxs) {
-                            Text(read ? tr("Read again: \(briefing.title)") : tr("Read \u{201C}\(briefing.title)\u{201D}"))
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(AppTheme.ink)
-                                .multilineTextAlignment(.leading)
-                            Text(read ? "You read it · the coach's pick" : tr("The coach's pick · \(briefing.minutes) min"))
-                                .font(.footnote)
-                                .foregroundStyle(AppTheme.secondaryText)
-                        }
-                        Spacer(minLength: Space.xs)
-                        Image(systemName: read ? "checkmark" : "arrow.right")
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.ink)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(Layout.tile)
-                    // V9: pressable = glass (no tinted wash); the insight's colour stays in its dot and label.
-                    // A tile inside the card: card 28 → tile 20.
-                    .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
-                            .strokeBorder(AppTheme.glassEdge, lineWidth: 1)
-                    }
-                }
-                .buttonStyle(.pressable)
-                .padding(.top, Space.xs)
-            }
+            .buttonStyle(.pressable)
+            .accessibilityValue(AppLanguage.t(open ? "Open" : "Closed"))
+            if open { numbers.transition(.opacity) }
+            if let briefing = insight.briefing { longRead(briefing) }
         }
         .padding(Layout.card)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The same quiet card as a plan-steering line: the glass is kept for the briefing you press inside it.
         .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+    }
+
+    private var numbers: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            if let evidence = insight.evidence {
+                TwinEvidenceChart(evidence: evidence, tint: tint).frame(height: 110)
+            }
+            if let effect {
+                Text(effect).fixedSize(horizontal: false, vertical: true)
+            }
+            if !insight.detail.isEmpty {
+                Text(insight.detail).fixedSize(horizontal: false, vertical: true)
+            }
+            Text(tr("From \(insight.basis)")).font(.footnote)
+        }
+        .font(.subheadline)
+        .foregroundStyle(AppTheme.secondaryText)
+    }
+
+    private func longRead(_ briefing: Briefing) -> some View {
+        Button {
+            AcademyEvent.log(.insightOpened)
+            openBriefing(briefing)
+        } label: {
+            HStack(spacing: Space.s) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    Text(briefing.title)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(AppTheme.ink)
+                        .multilineTextAlignment(.leading)
+                    Text(read ? tr("Long read · you read it") : tr("Long read · \(briefing.minutes) min"))
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.secondaryText)
+                }
+                Spacer(minLength: Space.xs)
+                Image(systemName: read ? "checkmark" : "chevron.right")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .accessibilityHidden(true)
+            }
+            .padding(Layout.tile)
+            // Pressable = glass; the insight's colour stays in its dot and label. A tile inside the card: card 28 → tile 20.
+            .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
+                    .strokeBorder(AppTheme.glassEdge, lineWidth: 1)
+            }
+        }
+        .buttonStyle(.pressable)
+        .padding(.top, Space.xs)
     }
 }
 
-/// Something the twin can't say yet: the question, a real count (never a
+/// Something ATHLE can't say yet: the question, a real count (never a
 /// head start, never a %), and the one thing that adds what's missing.
 struct LearningRow: View {
     let question: String
@@ -337,52 +325,115 @@ struct LearningRow: View {
     }
 }
 
-/// Last month's letter (T15), on the Twin page in the first ten days of a month.
+/// The first week's or last month's letter on top of the page (F119): counts, up to two lines that open how ATHLE knows
+/// them ("Not right?" is there), one next thing, Done.
 struct TwinLetterCard: View {
     let letter: TwinLetter
+    /// Opens "How ATHLE knows this" for a line; nil: the lines are plain text, and nothing points elsewhere (B128).
+    var open: ((KnowledgeLine) -> Void)? = nil
     let close: () -> Void
 
     var body: some View {
         AuraCard(.mind, focus: UnitPoint(x: 0.85, y: 0.15), radius: 200) {
             VStack(alignment: .leading, spacing: Space.s) {
-                HStack(alignment: .center, spacing: Space.s) {
-                    Text(tr("\(letter.monthName): what I learned about you"))
-                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
-                        .foregroundStyle(AppTheme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close the letter", action: close)
-                }
-                if let summary = letter.summary {
-                    Text(summary)
-                        .font(.body)
-                        .foregroundStyle(AppTheme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if letter.learned.isEmpty {
-                    Text(letter.summary == nil ? "Nothing new I can say for sure yet — I'd rather wait than guess."
-                                               : "Nothing for sure yet — the closest ones are below.")
-                        .font(.body)
-                        .foregroundStyle(AppTheme.ink)
-                } else {
-                    ForEach(letter.learned) { line in
-                        Text("· \(line.text)")
-                            .font(.body)
-                            .foregroundStyle(AppTheme.ink)
-                            .fixedSize(horizontal: false, vertical: true)
+                LetterHead(letter: letter)
+                ForEach(letter.learned) { line in
+                    if let open {
+                        Button { open(line) } label: { sentence(line.text, chevron: true) }
+                            .buttonStyle(.pressable)
+                            .accessibilityHint(AppLanguage.t(BodyPage.howKnown))
+                    } else {
+                        sentence(line.text, chevron: false)
                     }
                 }
-                if !letter.unsure.isEmpty {
-                    Text("Still unsure: " + letter.unsure.map { $0.question.lowercased() }.joined(separator: "; ") + ".")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Text("Anything wrong? Tap ⋯ on that line below.")
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.secondaryText)
+                if let next = letter.next { nextUp(next) }
+                Button("Done", action: close)
+                    .buttonStyle(.secondaryCompact)
+                    .padding(.top, Space.xs)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .onAppear { if letter.month == TwinLetters.firstWeekKey { TwinKnowledgeStore.weekOneSeen() } }
+    }
+
+    private func sentence(_ text: String, chevron: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+            Text(text)
+                .font(.body)
+                .foregroundStyle(AppTheme.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if chevron {
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(minHeight: chevron ? Layout.barButton : 0)
+        .contentShape(Rectangle())
+    }
+
+    @ViewBuilder
+    private func nextUp(_ item: LearningItem) -> some View {
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            if let nearly = item.nearly {
+                Text(nearly)
+            } else {
+                Text(tr("Next: \(item.question)"))
+                Text(item.progress)
+            }
+        }
+        .font(.subheadline)
+        .foregroundStyle(AppTheme.secondaryText)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Title and counts, the same on Home and on the page.
+private struct LetterHead: View {
+    let letter: TwinLetter
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            Text(letter.title)
+                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if let counts = letter.counts {
+                Text(counts)
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+/// "Your first week" on Home, once, on the first visit from day 7 to day 21 (F316, K8): what was done, one true fact, and
+/// the way to the rest. `TwinKnowledgeStore.homeWeekOneLetter` says whether there is one; never with a zero.
+struct FirstWeekCard: View {
+    let letter: TwinLetter
+    let seeMore: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            LetterHead(letter: letter)
+            if let fact = letter.fact {
+                Text(fact)
+                    .font(.body)
+                    .foregroundStyle(AppTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button("See more", action: seeMore)
+                .buttonStyle(.secondaryCompact)
+        }
+        .padding(Layout.card)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .onAppear { TwinKnowledgeStore.weekOneSeen() }
+        .accessibilityIdentifier("home.firstWeek")
     }
 }

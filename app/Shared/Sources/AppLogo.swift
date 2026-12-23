@@ -10,9 +10,9 @@ enum AppLogo {
         [12, 1, 2].contains(calendar.component(.month, from: date))
     }
 
-    static var winterEnabled: Bool {
-        UserDefaults.standard.object(forKey: winterSettingKey) as? Bool ?? true
-    }
+    /// The athlete's own yes; never on by itself (#40, decision 16).
+    static var winterChoice: Bool? { UserDefaults.standard.object(forKey: winterSettingKey) as? Bool }
+    static var winterEnabled: Bool { winterChoice ?? false }
 
     /// The asset the app shows: the usual logo all year.
     static var assetName: String { "Logo" }

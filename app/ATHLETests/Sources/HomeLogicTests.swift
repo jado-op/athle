@@ -123,13 +123,13 @@ final class HomeLogicTests: XCTestCase {
 
     func testMovementPrepWakesYouUpBeforePracticeAndCalmsYouDownInTheEvening() throws {
         let before = try XCTUnwrap(WorkoutModeBuilder.build(.mobility, context(moment: .beforePractice)))
-        XCTAssertEqual(before.title, "Movement prep")
+        XCTAssertEqual(before.title, "Warm-up")
         XCTAssertFalse(before.items.contains { $0.itemSlug == "breathing-90-90" }, "no wind-down before practice")
         XCTAssertTrue(before.items.allSatisfy { $0.dose.sets == 1 }, "one quick round of each")
         XCTAssertTrue((5...15).contains(before.estimatedMinutes))
 
         let evening = try XCTUnwrap(WorkoutModeBuilder.build(.mobility, context(moment: .evening)))
-        XCTAssertEqual(evening.title, "Evening mobility")
+        XCTAssertEqual(evening.title, "Evening stretch")
         XCTAssertEqual(evening.items.last?.itemSlug, "breathing-90-90")
         XCTAssertTrue((5...15).contains(evening.estimatedMinutes))
         XCTAssertNotEqual(before.items.map(\.itemSlug), evening.items.map(\.itemSlug))

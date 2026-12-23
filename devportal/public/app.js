@@ -74,7 +74,7 @@ const DEFAULTS = {
   practice: '',
   gameToday: false, daysToNextGame: '', daysSinceLastGame: '',
   readiness: 'normal', soreLegs: false, painAreas: [], illnessReturnDay: '', painReturnArea: '', painReturnDay: '', reflectionDayFelt: '', reflectionBodyFelt: '',
-  recent: [], daysTrainedInARow: 0, lowerDaysAgo: '', upperDaysAgo: '', coreDaysAgo: '', jumpedYesterday: false, contactsLeft: 100,
+  recent: [], daysTrainedInARow: 0, lowerDaysAgo: '', upperDaysAgo: '', coreDaysAgo: '', jumpedYesterday: false, contactsLeft: 100, finishedWorkouts: '', seasonUnknown: false, rightHere: false,
   availableMinutes: '', plannedGymDay: true, travelling: false, examOrLongDay: false, beforeSession: false, evening: false, said: [], twin: [],
   gymFocus: 'auto', gymLength: '', requested: '', seed: '1',
 };
@@ -82,7 +82,7 @@ const FIELD_GROUP = {
   sport: 'athlete', position: 'athlete', format: 'athlete', age: 'athlete', experience: 'athlete', equipment: 'athlete', trainsUnderCoach: 'athlete', goals: 'athlete',
   phase: 'season', daysToKeyEvent: 'season', deloadWeek: 'season', practice: 'practice', gameToday: 'games', daysToNextGame: 'games', daysSinceLastGame: 'games',
   readiness: 'body', soreLegs: 'body', painAreas: 'body', illnessReturnDay: 'body', painReturnArea: 'body', painReturnDay: 'body', reflectionDayFelt: 'body', reflectionBodyFelt: 'body',
-  recent: 'week', daysTrainedInARow: 'week', lowerDaysAgo: 'week', upperDaysAgo: 'week', coreDaysAgo: 'week', jumpedYesterday: 'week', contactsLeft: 'week',
+  recent: 'week', daysTrainedInARow: 'week', lowerDaysAgo: 'week', upperDaysAgo: 'week', coreDaysAgo: 'week', jumpedYesterday: 'week', contactsLeft: 'week', finishedWorkouts: 'athlete', seasonUnknown: 'season', rightHere: 'context',
   availableMinutes: 'context', plannedGymDay: 'context', travelling: 'context', examOrLongDay: 'context', beforeSession: 'context', evening: 'context',
   said: 'context', twin: 'context', gymFocus: 'gym', gymLength: 'gym', requested: 'gym', seed: 'gym',
 };
@@ -110,13 +110,15 @@ function inputCards() {
       ${field('Format', '<select name="format"></select>')}
       ${field('Alter', num('age', '16', 13, 25))}
       ${field('Erfahrung', `<select name="experience">${opt('beginner', 'Anfänger')}${opt('intermediate', 'Fortgeschritten')}${opt('experienced', 'Erfahren')}</select>`)}
-      ${field('Ausrüstung', `<select name="equipment">${opt('fullGym', 'Volles Gym')}${opt('home', 'Zuhause')}${opt('bodyweight', 'Körpergewicht')}</select>`)}
+      ${field('Ausrüstung', `<select name="equipment">${opt('fullGym', 'Volles Gym')}${opt('fullGymCardio', 'Volles Gym mit Rad und Rudergerät')}${opt('home', 'Zuhause')}${opt('bodyweight', 'Körpergewicht')}</select>`)}
       ${check('trainsUnderCoach', 'Unter Coach')}
+      ${field('Fertige Workouts (neu dabei)', num('finishedWorkouts', 'viele', 0, 50))}
       <div class="sub">Ziele</div>${multi('goals', c.capacity, CAP_DE)}`],
     ['season', 'Saison', `
       ${field('Phase', `<select name="phase">${c.phase.map((x) => opt(x, PHASE_DE[x] || x)).join('')}</select>`)}
       ${field('Turnier in Tagen', num('daysToKeyEvent', 'keins', 0, 60))}
-      ${check('deloadWeek', 'Leichtere Woche (Deload)')}`],
+      ${check('deloadWeek', 'Leichtere Woche (Deload)')}
+      ${check('seasonUnknown', 'Saison noch nicht gesagt')}`],
     ['practice', 'Training heute', `
       ${field('Teamtraining', `<select name="practice">${opt('', 'Keins')}${opt('light', 'Leicht')}${opt('normal', 'Normal')}${opt('hard', 'Hart')}</select>`)}`],
     ['games', 'Spiele', `
@@ -144,6 +146,7 @@ function inputCards() {
       ${field('Minuten verfügbar', num('availableMinutes', 'offen', 5, 120))}
       ${check('plannedGymDay', 'Geplanter Gym-Tag')}
       ${check('travelling', 'Unterwegs')}
+      ${check('rightHere', 'Nicht im Gym (Right here)')}
       ${check('examOrLongDay', 'Prüfung / langer Tag')}
       ${check('beforeSession', 'Vor dem Training')}
       ${check('evening', 'Abends')}
@@ -225,7 +228,7 @@ function fastLine(items) {
 function toRequest(s) {
   const out = {};
   const ints = ['age', 'daysToNextGame', 'daysSinceLastGame', 'daysToKeyEvent', 'illnessReturnDay', 'painReturnDay', 'daysTrainedInARow', 'availableMinutes',
-    'reflectionDayFelt', 'reflectionBodyFelt', 'gymLength', 'lowerDaysAgo', 'upperDaysAgo', 'coreDaysAgo', 'contactsLeft'];
+    'reflectionDayFelt', 'reflectionBodyFelt', 'gymLength', 'finishedWorkouts', 'lowerDaysAgo', 'upperDaysAgo', 'coreDaysAgo', 'contactsLeft'];
   for (const [k, v] of Object.entries(s)) {
     if (v === '' || v === undefined || (Array.isArray(v) && !v.length)) continue;
     out[k] = ints.includes(k) ? Number(v) : v;

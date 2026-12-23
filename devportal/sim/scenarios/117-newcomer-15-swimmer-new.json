@@ -1,0 +1,41 @@
+{
+  "title": "Swimmer, 15, new to strength training, joins on a Friday",
+  "focus": "Daily practice from the first day; the first week is planned from the day of joining.",
+  "athlete": {
+    "id": "sim27-117",
+    "equipment": "home",
+    "experience": "beginner",
+    "sport": "swimming-diving",
+    "position": "sprinter",
+    "age": 15,
+    "newcomer": true,
+    "joinDay": 4,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120,
+    "gameDays": [
+      6
+    ]
+  },
+  "days": 84,
+  "events": [
+    {
+      "kind": "break",
+      "day": 0,
+      "until": 3
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

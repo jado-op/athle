@@ -27,14 +27,14 @@ public struct MainTabView: View {
     let apiClient: APIClient
 
     @Environment(\.modelContext) private var modelContext
+    /// Posted when the open app has read the latest sleep and heart data (Campus picks its lesson again).
+    static let healthRefreshed = Notification.Name("ATHLE.healthRefreshed")
+
     @Environment(\.scenePhase) private var scenePhase
     @State private var week: GeneratedWeek?
     @State private var selectedTab: AppTab = DemoData.initialTab
     @State private var showingMe = false
-    @AppStorage("healthPermissionAsked") private var healthPermissionAsked = false
-    @State private var showingHealthPermission = false
-    @AppStorage("appTourSeen") private var appTourSeen = false
-    /// "What's new" for this build: taken once at launch, shown after the Health ask (never two sheets stacked).
+    /// "What's new" after an update, waiting for a moment when nothing else is open (`FirstOpen`).
     @State private var whatsNewPending: [WhatsNewItem]?
     @State private var showingWhatsNew = false
     @State private var workoutContext: WorkoutContext?
@@ -46,6 +46,8 @@ public struct MainTabView: View {
     @State private var linkMessage: String?
     @State private var startFromLink: CustomWorkout?
     @State private var liveFromLink: LiveSessionLaunch?
+    /// "Something hurts", "Change today" or the paused page, from any tab.
+    @State private var door: DayDoor?
 
     public init(athlete: Athlete, apiClient: APIClient) {
         self.athlete = athlete
@@ -56,45 +58,40 @@ public struct MainTabView: View {
         TabView(selection: $selectedTab) {
             // Home has the tab bar again (owner, 2026-12-09; the notebook had taken it away on 2026-12-08).
             HomeView(athlete: athlete, apiClient: apiClient, week: week, selectedTab: $selectedTab, onPlanInputsChanged: regenerate)
-                .tabItem { Label("Home", systemImage: "house.fill") }
+                .tabItem { Label(AreaNames.home, systemImage: "house.fill") }
                 .tint(AppTheme.accent)
                 .modifier(FloatingTabBarSpace())
                 .tag(AppTab.today)
 
             // Twin and Campus are tabs of their own (owner, 2026-12-08; were one Academy tab with a switch).
             AcademyHomeView(athlete: athlete)
-                .tabItem { Label("Twin", systemImage: "figure.stand.line.dotted.figure.stand") }
+                .tabItem { Label(AreaNames.body, systemImage: "figure.stand") }
                 .tint(AppTheme.accent)
                 .modifier(FloatingTabBarSpace())
                 .tag(AppTab.academy)
 
             CampusPage(athlete: athlete)
-                .tabItem { Label("Campus", systemImage: "book") }
+                .tabItem { Label(AreaNames.campus, systemImage: "book") }
                 .tint(AppTheme.accent)
                 .modifier(FloatingTabBarSpace())
                 .tag(AppTab.campus)
 
             WorkoutTabView(athlete: athlete, apiClient: apiClient, week: week, onPlanInputsChanged: regenerate)
-                .tabItem { Label("Workout", systemImage: "figure.strengthtraining.traditional") }
+                .tabItem { Label(AreaNames.workout, systemImage: "figure.strengthtraining.traditional") }
                 .tint(AppTheme.accent)
                 .modifier(FloatingTabBarSpace())
                 .tag(AppTab.workout)
         }
         #if os(iOS)
-        // V8: the floating pill tab bar replaces the system bar.
+        // The app's own bar replaces the system's: icon and word on solid ground (#40).
         .overlay(alignment: .bottom) {
-            PillTabBar(selection: $selectedTab, items: [
-                (AppTab.today, "Home", "house.fill"),
-                (AppTab.academy, "Twin", "figure.stand.line.dotted.figure.stand"),
-                (AppTab.campus, "Campus", "book"),
-                (AppTab.workout, "Workout", "figure.strengthtraining.traditional"),
-            ])
-            // Optical: the pill sits 2 pt above the home indicator's safe area (FloatingTabBarSpace keeps 66 for it).
-            .padding(.bottom, 2)
+            WordTabBar(selection: $selectedTab, items: WordTabBar.areas)
+            .padding(.bottom, WordTabBar.lift)
             .ignoresSafeArea(.keyboard, edges: .bottom)
         }
         #endif
         .environment(\.openMe, OpenMeAction { showingMe = true })
+        .environment(\.dayDoors, DayDoors(hurts: { door = .hurts }, change: { door = .change }, paused: { door = .paused }))
         // The top bar's day chip and search on Twin, Campus and Workout: their sheets live on Home (owner, 2026-12-09).
         .environment(\.topBarAction, TopBarAction { request in
             selectedTab = .today
@@ -121,6 +118,7 @@ public struct MainTabView: View {
             if tab == .academy { AcademyNavigation.shared.page = .twin }
             if tab == .campus { AcademyNavigation.shared.page = .campus }
             UsageCounts.count("tab.\(tab)")
+            showWhatsNewIfPending()
         }
         // A cold start from Siri / Shortcuts.
         .onAppear {
@@ -147,11 +145,13 @@ public struct MainTabView: View {
         tabView
         .modifier(CompactTabBar())
         .environment(\.workoutContext, workoutContext)
-        .sheet(isPresented: $showingHealthPermission, onDismiss: showWhatsNewIfPending) {
-            HealthPermissionView()
-        }
-        .sheet(isPresented: $showingWhatsNew) {
-            WhatsNewView(items: whatsNewPending ?? [])
+        .sheet(isPresented: $showingWhatsNew, onDismiss: { whatsNewPending = [] }) {
+            WhatsNewView(items: whatsNewPending ?? []) { place in
+                Task {
+                    _ = await RouteGate.clear()
+                    go(place.tab)
+                }
+            }
         }
         .sheet(isPresented: $showingMe) {
             MeView(athlete: athlete, onPlanInputsChanged: regenerate, onClose: { showingMe = false })
@@ -181,8 +181,16 @@ public struct MainTabView: View {
         .proPaywall(isPresented: $demoPaywall, athlete: athlete, feature: .skillBlocks)
     }
 
-    private var links: some View {
+    private var doors: some View {
         chrome
+        .sheet(item: $door) { DayDoorPage(door: $0, athlete: athlete) }
+        .closesForRoutes(closeSheets)
+        // Midnight, or a new time zone, with the app open: today's plan at once (B028, B036, B164).
+        .modifier(DayChanged(run: regenerateIfNewDay))
+    }
+
+    private var links: some View {
+        doors
         .sheet(item: $linkSheet, onDismiss: {
             if let workout = startFromLink {
                 startFromLink = nil
@@ -217,7 +225,7 @@ public struct MainTabView: View {
             demoExercise = CatalogueLoader.load(from: AppConfig.packsDirectory()).item(slug)
         }
         .fullScreenCover(item: $liveFromLink) { launch in
-            LiveSessionView(athlete: athlete, apiClient: apiClient, planned: launch.planned, kind: launch.kind)
+            GuardedLiveSession(athlete: athlete, apiClient: apiClient, planned: launch.planned, kind: launch.kind)
         }
         .alert("Couldn't open that code", isPresented: Binding(get: { linkMessage != nil }, set: { if !$0 { linkMessage = nil } })) {
             Button("OK", role: .cancel) {}
@@ -240,11 +248,40 @@ public struct MainTabView: View {
         .onReceive(NotificationCenter.default.publisher(for: IntentRoute.didChange)) { note in
             // The route rides along: Home may already have taken it off the shelf.
             switch (note.object as? String).flatMap(IntentRoute.init(rawValue:)) {
-            case .workout?: _ = IntentRoute.take([.workout]); selectedTab = .workout
-            case .checkIn?, .reflection?, .tell?: selectedTab = .today
+            case .workout?: _ = IntentRoute.take([.workout]); go(.workout)
+            case .checkIn?, .reflection?, .tell?: go(.today)
             default: break
             }
         }
+    }
+
+    private func closeSheets() {
+        showingMe = false
+        showingWhatsNew = false
+        linkSheet = nil
+        door = nil
+    }
+
+    /// The tab a reminder, widget, Siri or a coach's message asks for, with nothing left standing over it.
+    private func go(_ tab: AppTab) {
+        guard !RouteGate.workoutOnScreen else { return }
+        guard tab == .me else { closeSheets(); selectedTab = tab; return }
+        // Me is open already: it takes the page it is asked for itself (`PushRoute.meSheet`).
+        guard !showingMe else { return }
+        closeSheets()
+        selectedTab = .today
+        Task {
+            // Two sheets can't change at once: Me opens when the others are gone.
+            _ = await RouteGate.clear()
+            showingMe = true
+        }
+    }
+
+    /// A plan built on an earlier day is rebuilt before anything waits for the network.
+    private func regenerateIfNewDay() {
+        guard !athlete.isDeleted else { return }
+        if let built = PlanStore.shared.record?.builtAt, Calendar.current.isDateInToday(built) { return }
+        regenerate()
     }
 
     public var body: some View {
@@ -258,18 +295,22 @@ public struct MainTabView: View {
             if phase == .active {
                 // Siri / Shortcuts: open the right tab (the screen takes the rest).
                 switch IntentRoute.pending {
-                case .workout?: _ = IntentRoute.take([.workout]); selectedTab = .workout
-                case .checkIn?, .reflection?, .tell?: selectedTab = .today
-                case .logPractice?: selectedTab = .progress
+                case .workout?: _ = IntentRoute.take([.workout]); go(.workout)
+                case .checkIn?, .reflection?, .tell?: go(.today)
+                case .logPractice?: go(.progress)
                 case nil: break
                 }
+                regenerateIfNewDay()
+                takePushRoute()
                 StreakFreeze.protectTodayIfResting()
                 fileWatchCheckIn()
+                showWhatsNewIfPending()
                 Task {
                     await GoogleHealthSync.shared.refresh()
                     await ExternalWorkoutStore.refresh(sportSlug: athlete.activeSport?.sportSlug, birthDate: athlete.birthDate)
                     await HeartStore.refresh()
                     await MeasuredSleepStore.backfill()
+                    NotificationCenter.default.post(name: Self.healthRefreshed, object: nil)
                     // A workout from Health counts as today's training straight away.
                     if !athlete.isDeleted, HealthWorkoutInbox.importNew(athlete: athlete, context: modelContext) > 0 { regenerate() }
                 }
@@ -282,11 +323,14 @@ public struct MainTabView: View {
         .task {
             _ = RatingMoment.firstUse
             StreakFreeze.protectTodayIfResting()
+            // This week's plan first, before anything waits for the network (B036).
+            if week == nil, !athlete.isDeleted { regenerate() }
             if !DemoData.isEnabled {
                 await GoogleHealthSync.shared.refresh()
                 await ExternalWorkoutStore.refresh(sportSlug: athlete.activeSport?.sportSlug, birthDate: athlete.birthDate)
                 await HeartStore.refresh()
                 await MeasuredSleepStore.backfill()
+                NotificationCenter.default.post(name: Self.healthRefreshed, object: nil)
                 guard !Task.isCancelled, !athlete.isDeleted, athlete.modelContext != nil else { return }
                 HealthWorkoutInbox.importNew(athlete: athlete, context: modelContext)
             }
@@ -294,20 +338,20 @@ public struct MainTabView: View {
             #if os(iOS) && !APP_EXTENSION
             ProStore.shared.start(athlete: athlete)
             #endif
-            // First run: a short tour of the five tabs, then (once) the
-            // HealthKit ask, reason first — never two prompts stacked.
             if DemoData.showsPaywall { demoPaywall = true }
-            // The tour stays in Me → Help; first run goes straight to the day
-            // (Home's next step guides), with the one Health ask.
-            if !appTourSeen { appTourSeen = true }
-            askForHealthIfNeeded()
-            // First launch, or the first launch after an update: what's new, once (`WhatsNew`).
+            // Nothing opens by itself on a first launch (#40, decision 16): Health is asked where it helps (the sleep
+            // question, Me → Watch & Health), the tour waits in Help, What's new only tells people who had the app before.
             if !DemoData.isEnabled, whatsNewPending == nil {
-                whatsNewPending = WhatsNew.takeItems()
-                if !showingHealthPermission { showWhatsNewIfPending() }
+                switch FirstOpen.news(hasHistory: hasHistory) {
+                case .show(let items): whatsNewPending = items
+                case .remember: FirstOpen.markSeen()
+                case .nothing: break
+                }
             }
+            settleHelp()
             regenerate()
             await openPendingLink()
+            showWhatsNewIfPending()
             await backUp()
             guard !Task.isCancelled, !athlete.isDeleted, athlete.modelContext != nil else { return }
             // Keep the offline packs current: newer exercises, cues and
@@ -345,7 +389,9 @@ public struct MainTabView: View {
         let reached = await CloudSync.sync(athlete: athlete, context: modelContext, apiClient: apiClient)
         if reached {
             await CloudSync.restoreRows(athlete: athlete, context: modelContext, apiClient: apiClient, full: false)
+            UserDefaults.standard.set(true, forKey: AdaptationBuilder.backupReadKey)
         }
+        settleHelp()
         // Team and school calendars: new games, moved or cancelled practices, exams.
         if !athlete.isDeleted, scenePhase != .background {
             await CalendarSync.refresh(athlete: athlete, context: modelContext)
@@ -353,6 +399,9 @@ public struct MainTabView: View {
         // Workouts and announcements from the coach.
         await CoachAssignments.refresh(apiClient: apiClient)
         await TeamAnnouncements.refresh(apiClient: apiClient)
+        // Pain notes that waited for a connection, and who sees them (the pain page says so offline too).
+        await HealthOutboxSender.flush(apiClient: apiClient)
+        await TeamSharing.refresh(apiClient: apiClient)
         await PushSettings.syncIfNeeded(apiClient: apiClient)
         if !athlete.isDeleted, scenePhase != .background { regenerate() }
     }
@@ -367,8 +416,9 @@ public struct MainTabView: View {
     }
 
     private func takePushRoute() {
-        guard let tab = PushRoute.shared.tab else { return }
-        selectedTab = tab
+        // During a workout the request waits; it is taken the next time the app comes to the front.
+        guard let tab = PushRoute.shared.tab, !RouteGate.workoutOnScreen else { return }
+        go(tab)
         PushRoute.shared.tab = nil
     }
 
@@ -406,15 +456,20 @@ public struct MainTabView: View {
         await CampusPackUpdater.refresh(packsBaseURL: apiClient.baseURL.appending(path: "packs"))
     }
 
+    /// Only while the app rests on a tab: never over a check-in, a workout, a link or a reminder's page (B037). Not shown
+    /// now means asked again at the next tab change or return, and the build counts as seen only once it was on screen.
     private func showWhatsNewIfPending() {
-        guard let items = whatsNewPending, !items.isEmpty, !showingWhatsNew else { return }
+        guard let items = whatsNewPending, !items.isEmpty, !showingWhatsNew, !showingMe, linkSheet == nil, liveFromLink == nil,
+              IntentRoute.pending == nil, DeepLinkCenter.shared.pending == nil, !TabTop.somethingIsOpen else { return }
         showingWhatsNew = true
     }
 
-    private func askForHealthIfNeeded() {
-        if !healthPermissionAsked, HealthKitManager.shared.isAvailable, !DemoData.isEnabled {
-            showingHealthPermission = true
-        }
+    private var hasHistory: Bool { AdaptationBuilder.hasHistory(athlete) }
+
+    /// Detail's start value and whether hints are for this athlete (`AdaptationBuilder`).
+    private func settleHelp() {
+        guard !DemoData.isEnabled, !athlete.isDeleted else { return }
+        AdaptationBuilder.settle(athlete)
     }
 
     /// Today's Watch check-in, if one arrived and the phone has none (`WatchCheckInInbox`).
@@ -499,8 +554,9 @@ enum WeeklyPlan {
             seed: PlanVariant.seed("\(athlete.id)-\(Int(weekStart.timeIntervalSince1970))", variant: variant),
             timeBudgetMinutesPerSession: custom.settings.effectiveMinutesPerSession ?? 60,
             sportSlug: athleteSport.sportSlug, positionSlug: athleteSport.positionSlug, formatSlug: athleteSport.formatSlug,
-            sessionsPerWeek: custom.settings.effectiveSessionsPerWeek,
-            experience: TrainingExperience.current, avoid: avoid, painAreas: painAreas
+            // While nobody has said when the season is: two gym days, unless the athlete set their own number (decision 5).
+            sessionsPerWeek: custom.settings.effectiveSessionsPerWeek ?? (SeasonAnswer.isUnknown() ? StarterRules.unknownSeasonGymDays : nil),
+            experience: TodayEngine.experience(of: athlete), avoid: avoid, painAreas: painAreas
         )
     }
 
@@ -565,8 +621,15 @@ enum WeeklyPlan {
                               isHardPracticeDay: { TodayEngine.practiceIntensity(on: $0, calendar: calendar) == .hard },
                               calendar: calendar)
             : PlanCustomizer.place(tapered, weekdays: custom.settings.weekdays, calendar: calendar)
+        // The week they join in is planned from that day on, not from a Monday they weren't here for (F311).
+        let joined = athlete.createdAt
+        let started = custom.settings.weekdays.isEmpty && calendar.isDate(joined, equalTo: weekStart, toGranularity: .weekOfYear)
+            ? placed.map { WeekPlacement.joinWeek($0, joined: joined, isNew: TodayEngine.experience(of: athlete) == .beginner,
+                                                  isPracticeDay: { PracticeSchedule.hasPractice(on: $0, calendar: calendar) },
+                                                  gameDays: athlete.competitions.map(\.date), calendar: calendar) }
+            : placed
         // Days the athlete can't train: the workout moves to the nearest free day.
-        let aligned = BusyDays.moveOff(placed, isPracticeDay: { PracticeSchedule.hasPractice(on: $0, calendar: calendar) },
+        let aligned = BusyDays.moveOff(started, isPracticeDay: { PracticeSchedule.hasPractice(on: $0, calendar: calendar) },
                                        gameDays: athlete.competitions.map(\.date), calendar: calendar)
         // V6: each gym day of the week is built by the engine for that day
         // (its games, school and season); the athlete's own versions stay theirs.
@@ -580,7 +643,10 @@ enum WeeklyPlan {
                 let besideGame = athlete.competitions.contains { game in
                     abs(calendar.dateComponents([.day], from: calendar.startOfDay(for: game.date), to: calendar.startOfDay(for: planned.date)).day ?? 9) == 1
                 }
-                let ask: SessionType? = practiceDay ? .afterPractice : besideGame ? nil : .gymDevelopment
+                // "Right here" too: the week shows the same workout as today's card.
+                let here = TodayEngine.rightHere(athlete, sessions: athlete.sessions, date: planned.date, experience: TodayEngine.experience(of: athlete),
+                                                 daysToNextGame: nil, calendar: calendar)
+                let ask: SessionType? = practiceDay ? .afterPractice : besideGame || here ? nil : .gymDevelopment
                 guard var built = TodayEngine.session(ask, athlete: athlete,
                                                       sessions: athlete.sessions, catalogue: catalogue,
                                                       date: planned.date, plannedGymDay: true, offered: false) else { return planned }
@@ -681,18 +747,25 @@ enum AthleteStats {
     }
 }
 
-/// V8: the system tab bar is hidden (the pill floats instead) and every tab
-/// keeps room at the bottom so nothing ends under the pill.
-struct FloatingTabBarSpace: ViewModifier {
-    /// False only for a tab without the pill (none since 2026-12-09: Home has it again).
-    var reserve = true
+private extension WhatsNewPlace {
+    var tab: AppTab {
+        switch self {
+        case .home: .today
+        case .body: .academy
+        case .campus: .campus
+        case .workout: .workout
+        case .me: .me
+        }
+    }
+}
+
+/// The day changed while the app is open.
+private struct DayChanged: ViewModifier {
+    let run: () -> Void
 
     func body(content: Content) -> some View {
         #if os(iOS)
-        content
-            .toolbar(.hidden, for: .tabBar)
-            // The pill's own height (52 + 2 × 6) plus its 2 pt lift: content ends exactly above it.
-            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: reserve ? 66 : 0).allowsHitTesting(false) }
+        content.onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in run() }
         #else
         content
         #endif
