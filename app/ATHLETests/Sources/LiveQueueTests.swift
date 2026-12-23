@@ -111,4 +111,24 @@ final class LiveQueueTests: XCTestCase {
         XCTAssertEqual(q.skippedPositions, [1])
         XCTAssertEqual(q.next(after: 1)?.id, 2)
     }
+
+    func testOneMoreSetAlwaysAddsOne() {
+        var q = LiveQueue(items: [item("a", sets: 3), item("bike", sets: 10), item("long", sets: 12)])
+        q.addSets(0, 2)
+        q.addSets(1, 1)
+        q.addSets(2, 1)
+        XCTAssertEqual(q.entries.map(\.sets), [5, 11, 13])
+        q.addSets(0, 9)
+        XCTAssertEqual(q.entry(0)?.sets, 10)
+    }
+
+    /// Two reasons on one exercise count once; what was skipped by choice doesn't count.
+    func testKeptOutIsNotSkipped() {
+        var q = queue()
+        q.skip(3)
+        q.stop(1, hurt: .knee)
+        q.leaveOut([1, 2], .pain)
+        XCTAssertEqual(q.keptOutCount, 2)
+        XCTAssertEqual(q.skippedByChoice.map(\.id), [3])
+    }
 }

@@ -39,6 +39,9 @@ enum LiveSupport {
 
     // MARK: Engine flags
 
+    /// The level every rule uses (`TodayEngine.experience`): under 14 and "Not sure" count as the starting level too (F301).
+    static func isStartingLevel(_ athlete: Athlete) -> Bool { TodayEngine.experience(of: athlete) == .beginner }
+
     /// One of the session's main lifts. Workouts saved by an older version only say it in their reason.
     static func isMainLift(_ item: GeneratedPlannedItem) -> Bool {
         item.mainLift ?? item.rationale.hasPrefix("Anchor")

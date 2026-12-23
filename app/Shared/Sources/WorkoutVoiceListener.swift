@@ -43,7 +43,7 @@ final class WorkoutVoiceListener: ObservableObject {
     private static var spokenLocale: Locale {
         let app = AppLanguage.current
         if Locale.current.language.languageCode?.identifier == app { return Locale.current }
-        return Locale(identifier: app == "de" ? "de-DE" : "en-US")
+        return app == "de" ? Locale(identifier: "de-DE") : Locale(identifier: "en-US")
     }
 
     func toggle() {

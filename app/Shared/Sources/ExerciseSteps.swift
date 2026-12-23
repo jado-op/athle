@@ -8,6 +8,10 @@ import Foundation
 public enum ExerciseSteps {
     public static func steps(_ slug: String) -> [String]? { table[slug] }
 
+    /// At most four steps, the rest behind "Show all". One side at a time: all of them, so the step about the other side is
+    /// never the one that is hidden.
+    public static func visible(_ all: [String], perSide: Bool) -> [String] { perSide ? all : Array(all.prefix(4)) }
+
     /// Dumbbells in both hands: "each hand", "take the lightest pair". Every other dumbbell exercise uses one.
     static let pairs: Set<String> = [
         "competitive-spirit-base-press-strength", "weighted-jump-squat", "step-up", "reverse-lunge", "dumbbell-bench-press",

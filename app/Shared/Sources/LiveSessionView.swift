@@ -177,6 +177,9 @@ public struct LiveSessionView: View {
 
     private func name(_ slug: String) -> String { catalogue.item(slug)?.name ?? displayName(forSlug: slug) }
 
+    /// One rule for the plan and for the weights (F301).
+    private var isStartingLevel: Bool { LiveSupport.isStartingLevel(athlete) }
+
     // MARK: - Page
 
     /// In four pieces, so the compiler can check each on its own.
@@ -275,7 +278,7 @@ public struct LiveSessionView: View {
         }
         .sheet(item: $picker) { purpose in pickerSheet(purpose) }
         .sheet(isPresented: $showingCues) {
-            HowToSheet(item: currentItem) { showingCues = false }
+            HowToSheet(item: currentItem, planned: entry?.item) { showingCues = false }
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
@@ -291,7 +294,8 @@ public struct LiveSessionView: View {
         .confirmationDialog(AppLanguage.t(queue.totalLogged > 0 ? "Stop here?" : "Nothing done yet."), isPresented: $showingLeave, titleVisibility: .visible) {
             if queue.totalLogged > 0 {
                 Button("Save what I did") { finishWorkout() }
-                Button("Something hurts") { openPain() }
+                // The clock stops at once; the page after the dialog has gone, so it always shows.
+                Button("Something hurts") { cancelHold(); soon { openPain() } }
                 Button("Delete workout", role: .destructive) { soon { askDelete = true } }
             } else {
                 Button("Leave", role: .destructive) { discard() }
@@ -533,7 +537,7 @@ public struct LiveSessionView: View {
     @ViewBuilder
     private func mainButton(_ entry: LiveQueue.Entry) -> some View {
         if allDone {
-            Button("Finish") { if queue.totalLogged > 0 { finishWorkout() } else { showingLeave = true } }
+            Button("Finish") { tapped { if queue.totalLogged > 0 { finishWorkout() } else { showingLeave = true } } }
                 .buttonStyle(.primary)
         } else if restRemaining > 0 {
             // Quiet on purpose: the strong button never means less rest.
@@ -766,7 +770,7 @@ public struct LiveSessionView: View {
             done: entry.logged, sets: entry.sets,
             doIt: help.newToWorkouts ? doIt(item) : nil,
             reason: reason,
-            effort: LiveWords.effort(item.effort, limit: TrainingExperience.current == .beginner && item.dose.kind == "reps" ? reps : nil),
+            effort: LiveWords.effort(item.effort, limit: isStartingLevel && item.dose.kind == "reps" ? reps : nil),
             easing: pain.easing.flatMap { area in pain.stage.map { LiveWords.easingEffort(area, $0) } },
             reasonIsPain: reason != nil && (pain.open || (pain.easing != nil && lastKg != nil)),
             lighterSets: weightKg > 0 ? item.rampSets ?? 0 : 0,
@@ -1087,7 +1091,7 @@ public struct LiveSessionView: View {
     private func answerWeight(_ answer: WeightHelp.Answer, _ entry: LiveQueue.Entry) {
         let slug = entry.item.itemSlug
         let reply = WeightHelp.reply(answer, weightKg: weightKg, stepKg: unit.stepKg, allowed: mayStepUp, stepsTaken: stepsTaken[entry.id, default: 0],
-                                     startingLevel: TrainingExperience.current == .beginner)
+                                     startingLevel: isStartingLevel)
         if reply.settled { WeightSettled.set(weightKg, for: slug) }
         if reply.steppedUp { stepsTaken[entry.id, default: 0] += 1 }
         weightKg = reply.weightKg ?? 0
@@ -1289,6 +1293,25 @@ public struct LiveSessionView: View {
         painSheet = start
     }
 
+    /// Pain said out loud while another page is open: that page goes first, or the prompt would never show.
+    private func overThePage(_ action: @escaping @MainActor () -> Void) {
+        cancelHold()
+        guard showingList || showingCues || showingSwap || picker != nil || showingLeave || askDelete || confirm != nil || typing != nil else {
+            action()
+            return
+        }
+        showingList = false
+        showingCues = false
+        swapChoice = nil
+        showingSwap = false
+        picker = nil
+        showingLeave = false
+        askDelete = false
+        confirm = nil
+        typing = nil
+        soon(action)
+    }
+
     private func painSheetClosed() {
         if let stopPicked {
             self.stopPicked = nil
@@ -1306,17 +1329,18 @@ public struct LiveSessionView: View {
         cancelHold()
         endRest()
         clearUndo()
-        let before = queue.entries.filter { $0.leftOut != nil }.count
         if let id = queue.currentID { queue.stop(id, hurt: area) }
+        let before = queue.keptOutCount
         LiveSupport.savePain(area)
         recheck()
         guard safety?.isBlocked != true else { return }
-        // What the gate can't judge is left out too: with pain, unknown never means safe.
+        // What the gate can't judge is left out too: with pain, unknown never means safe. Out for the whole workout, like the
+        // exercise that hurt: the next check, asked when the app comes back, would open it again.
         let open = LivePain.positionsToLeave(queue.items, catalogue: catalogue, areas: [area]) { position in
             !queue.entries[position].isClosed && queue.entries[position].logged == 0
         }
-        queue.leaveOut(open.map { queue.entries[$0].id }, .pain)
-        let more = queue.entries.filter { $0.leftOut != nil }.count - before
+        open.map { queue.entries[$0].id }.forEach { queue.stop($0, hurt: area) }
+        let more = queue.keptOutCount - before
         if more > 0 {
             let place = AppLanguage.t(area.title)
             show(more == 1 ? tr("\(place): 1 more exercise left out") : tr("\(place): \(more) more exercises left out"))
@@ -1420,6 +1444,10 @@ public struct LiveSessionView: View {
 
     /// The exercise at hand is closed: on to the next open one. Nothing open any more: the card says so.
     private func leaveCurrent() {
+        // Already moved on: saving the pain asks the safety check, which may have done it.
+        if let entry, !entry.isClosed { return }
+        // Without a next exercise nothing else would stop the clock, and it would save a set on a closed one.
+        cancelHold()
         if let next = queue.next(after: queue.currentID) { move(to: next.id) } else { endRest(); updateActivity() }
     }
 
@@ -1566,7 +1594,7 @@ public struct LiveSessionView: View {
         let step = lastWeight.flatMap { last in weightKg > last + 0.01 ? unit.format(kg: weightKg - last) : nil }
         reason = LiveWords.reason(.init(note: target?.note, pain: pain, lastWeight: lastWeight.map { unit.format(kg: $0) }, step: step,
                                         lastTime: previous.flatMap { Self.setText($0, unit: unit, weight: lastWeight) }),
-                                  unrated: lastSession != nil && lastSession?.sessionRPE == nil && TrainingExperience.current == .beginner)
+                                  unrated: lastSession != nil && lastSession?.sessionRPE == nil && isStartingLevel)
         // Days 1 to 3 after pain the field stays empty: a filled one reads like a recommendation.
         if pain.stage == .light, !pain.open { weightKg = 0 }
 
@@ -1609,7 +1637,7 @@ public struct LiveSessionView: View {
             ProgressionSession(start: entry.start,
                                sets: entry.sets.sorted { $0.setIndex < $1.setIndex }
                                    .map { LoggedSet(reps: $0.reps, weightKg: $0.weightKg, seconds: $0.seconds) },
-                               rpe: TrainingExperience.current == .beginner ? EffortProvenance.ownAnswer(entry.rpe, sessionStart: entry.start) : entry.rpe,
+                               rpe: isStartingLevel ? EffortProvenance.ownAnswer(entry.rpe, sessionStart: entry.start) : entry.rpe,
                                deload: isDeload(entry.start))
         }
         let read = ProgressionReference.from(history)
@@ -1632,7 +1660,7 @@ public struct LiveSessionView: View {
                                       previous: reference.previous, previousRPE: reference.previousRPE,
                                       painInArea: pain.open, shortSleep: shortSleep,
                                       maintain: planned?.decision?.intent == .maintain,
-                                      learning: TrainingExperience.current == .beginner,
+                                      learning: isStartingLevel,
                                       firstAfterDeload: firstAfterDeload, reduced: reduced, comeback: comeback, pain: pain)
     }
 
@@ -1864,9 +1892,9 @@ public struct LiveSessionView: View {
         case .pain(let area):
             // The head and the chest have their own page, the same as tapped.
             switch area {
-            case .head: openPain(.head)
-            case .chest: openPain(.chest)
-            default: painHeard = area
+            case .head: overThePage { openPain(.head) }
+            case .chest: overThePage { openPain(.chest) }
+            default: overThePage { painHeard = area }
             }
             show(command.heard)
         case .skip:
@@ -1882,7 +1910,7 @@ public struct LiveSessionView: View {
                     return
                 }
                 let left = restRemaining
-                queue.setSets(last, to: min(done.sets + n, 10))
+                queue.addSets(last, n)
                 move(to: last)
                 startRest(left)
                 show(command.heard)
@@ -1894,7 +1922,7 @@ public struct LiveSessionView: View {
 
     private func adjust(_ command: WorkoutVoiceCommand, _ entry: LiveQueue.Entry) {
         if case .moreSets(let n) = command {
-            queue.setSets(entry.id, to: min(entry.sets + n, 10))
+            queue.addSets(entry.id, n)
             updateActivity()
             show(command.heard)
             return
@@ -1903,7 +1931,7 @@ public struct LiveSessionView: View {
         let up = command == .heavier
         // A step up goes through the same rule as everywhere: never after pain, on short sleep, an easier day…
         if up {
-            guard mayStepUp, stepsTaken[entry.id, default: 0] < WeightHelp.stepsPerWorkout(startingLevel: TrainingExperience.current == .beginner) else {
+            guard mayStepUp, stepsTaken[entry.id, default: 0] < WeightHelp.stepsPerWorkout(startingLevel: isStartingLevel) else {
                 show(tr("Stay with this one today."))
                 return
             }
@@ -1969,7 +1997,8 @@ public struct LiveSessionView: View {
         if hold != nil { finishHold(at: .now) }
         stopClocks()
         guard queue.totalLogged > 0 else { showingLeave = true; return }
-        EffortProvenance.markOpenQuestion()
+        // From this workout's start, so that its own answer already counts.
+        EffortProvenance.markOpenQuestion(session?.startedAt ?? startedAt)
         stage = .effort
     }
 
@@ -2306,10 +2335,13 @@ enum RestAlarm {
     }
 }
 
-/// "How to do it": the steps first (the short ones where written, else the exercise's own), then what to look for.
+/// "How to do it" (F100): the picture, at most four steps, one thing to watch out for; everything else behind "More tips".
 struct HowToSheet: View {
     let item: CatalogueItem?
+    /// In a workout: the rest between sets and why the exercise is in it.
+    var planned: GeneratedPlannedItem? = nil
     let onClose: () -> Void
+    @State private var showsAll = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -2317,61 +2349,7 @@ struct HowToSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     ScreenTitle(item?.name ?? "How to do it")
-                    if let item {
-                        VStack(alignment: .leading, spacing: Layout.section) {
-                            if let pattern = item.posePattern {
-                                HStack(spacing: Space.xs) {
-                                    RigPoseView(pattern: pattern, muscles: item.muscles, detailed: true)
-                                        .frame(maxWidth: .infinity)
-                                    if !item.muscles.isEmpty {
-                                        MuscleMapView(side: .front, weights: item.muscles)
-                                            .frame(width: 80)
-                                            .accessibilityHidden(true)
-                                    }
-                                }
-                                .frame(height: 220)
-                            }
-                            if let steps = ExerciseSteps.steps(item.slug) {
-                                ExerciseStepList(steps: steps)
-                            } else if !item.execution.isEmpty {
-                                ExerciseStepList(steps: item.execution)
-                            }
-                            if !item.cues.isEmpty {
-                                VStack(alignment: .leading, spacing: Space.s) {
-                                    SectionHeader("Look for")
-                                    ForEach(item.cues, id: \.self) { cue in
-                                        Label(cue, systemImage: "checkmark")
-                                            .font(.body)
-                                            .foregroundStyle(AppTheme.ink)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
-                            }
-                            if !item.setup.isEmpty {
-                                // How to get into it, first asked by anyone who hasn't done it before.
-                                VStack(alignment: .leading, spacing: Space.s) {
-                                    SectionHeader("Get ready")
-                                    ForEach(item.setup, id: \.self) { line in
-                                        Text(line)
-                                            .font(.body)
-                                            .foregroundStyle(AppTheme.ink)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
-                            }
-                            if !item.mistakes.isEmpty {
-                                VStack(alignment: .leading, spacing: Space.s) {
-                                    SectionHeader("Avoid")
-                                    ForEach(item.mistakes, id: \.self) { mistake in
-                                        Label(mistake, systemImage: "xmark")
-                                            .font(.body)
-                                            .foregroundStyle(AppTheme.ink.opacity(0.85))
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    if let item { page(item) }
                 }
                 .pageMargins()
                 .padding(.top, Layout.titleTop)
@@ -2380,5 +2358,75 @@ struct HowToSheet: View {
             .scrollIndicators(.hidden)
         }
         .background(AppTheme.background.ignoresSafeArea())
+    }
+
+    @ViewBuilder
+    private func page(_ item: CatalogueItem) -> some View {
+        let all = item.setup + item.execution
+        let short = ExerciseSteps.steps(item.slug) ?? ExerciseSteps.visible(all, perSide: item.defaultDose.perSide == true)
+        if let pattern = item.posePattern {
+            RigPoseView(pattern: pattern, muscles: item.muscles, detailed: true)
+                .frame(maxWidth: .infinity)
+                .frame(height: 220)
+        }
+        VStack(alignment: .leading, spacing: Space.xs) {
+            ExerciseStepList(steps: showsAll ? all : short)
+            if !all.isEmpty, all != short {
+                QuietLink(showsAll ? "Show less" : "Show all") { showsAll.toggle() }
+            }
+        }
+        if let mistake = item.mistakes.first {
+            VStack(alignment: .leading, spacing: Space.s) {
+                SectionHeader("Watch out")
+                sentence(mistake)
+            }
+        }
+        HowRow(title: "More tips") { more(item) }
+    }
+
+    private func more(_ item: CatalogueItem) -> some View {
+        VStack(alignment: .leading, spacing: Space.l) {
+            if let quality = item.primaryQuality { sentence(tr("Good for: \(AppLanguage.t(quality.name))")) }
+            if !item.cues.isEmpty { list("Look for", item.cues, icon: "checkmark") }
+            if item.mistakes.count > 1 { list("Avoid", Array(item.mistakes.dropFirst()), icon: "xmark") }
+            if let planned {
+                if !planned.rationale.isEmpty { sentence(AppLanguage.t(planned.rationale)) }
+                if planned.restSec > 0 { sentence(DoseFormatter.rest(planned.restSec)) }
+            }
+            if let easier = item.regressions.first { sentence(tr("Easier: \(displayName(forSlug: easier))")) }
+            if let harder = item.progressions.first { sentence(tr("Harder: \(displayName(forSlug: harder))")) }
+            if !item.muscles.isEmpty {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    SectionHeader("Muscles worked")
+                    HStack(spacing: Space.s) {
+                        MuscleMapView(side: .front, weights: item.muscles).frame(height: 190)
+                        MuscleMapView(side: .back, weights: item.muscles).frame(height: 190)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityHidden(true)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func list(_ title: String, _ lines: [String], icon: String) -> some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            SectionHeader(title)
+            ForEach(lines, id: \.self) { line in
+                Label(line, systemImage: icon)
+                    .font(.body)
+                    .foregroundStyle(AppTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func sentence(_ text: String) -> some View {
+        Text(text)
+            .font(.body)
+            .foregroundStyle(AppTheme.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
