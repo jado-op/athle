@@ -24,12 +24,19 @@ struct PerformanceTile: View {
     /// Every tile in the performances grid is this tall (the "Add" tile too), so a row never steps.
     static let height: CGFloat = 132
 
+    /// B115: delta > 0 means better; for a time that is a smaller number, shown as "−0.20 s".
+    private var improved: Bool {
+        guard let since = Calendar.current.date(byAdding: .day, value: -42, to: .now),
+              let delta = record.improvement(since: since) else { return false }
+        return delta > 0.0001
+    }
+
     private var change: String? {
         guard let since = Calendar.current.date(byAdding: .day, value: -42, to: .now),
               let delta = record.improvement(since: since), abs(delta) > 0.0001 else { return nil }
         let amount = record.unit == "kg" ? WeightUnit.current.format(kg: abs(delta))
             : "\(Performances.number(abs(delta), unit: record.unit))\(record.unit.isEmpty ? "" : " \(record.unit)")"
-        return delta > 0 ? tr("+\(amount) in 6 weeks") : tr("−\(amount) in 6 weeks")
+        return (delta > 0) == record.higherIsBetter ? tr("+\(amount) in 6 weeks") : tr("−\(amount) in 6 weeks")
     }
 
     var body: some View {
@@ -41,7 +48,7 @@ struct PerformanceTile: View {
             BigFigure(record.best.map { record.formatted($0.value) } ?? "–", size: 30)
             Text(change ?? "Personal best")
                 .font(.caption)
-                .foregroundStyle(change == nil ? AppTheme.quietText : (change?.hasPrefix("+") == true ? AppTheme.green : AppTheme.secondaryText))
+                .foregroundStyle(change == nil ? AppTheme.quietText : (improved ? AppTheme.green : AppTheme.secondaryText))
             Spacer(minLength: Space.xs)
             if record.history.count >= 2 {
                 // A word-sized line, straight segments, its newest result as a dot.
