@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 extension MindsetRoutine: Identifiable {
@@ -6,62 +7,199 @@ extension MindsetRoutine: Identifiable {
 
 // MARK: - Reflection
 
-/// "One win, one lesson" — two big fields and done.
-/// The evening reflection (V3): about a minute of taps — how hard today
-/// was, how the body feels, how practice went, what went well and what needs
-/// work — and one optional line on what you learned. Then the day is done.
-/// Tomorrow's plan reads it (ADAPT).
+/// "How was today?" (#40, F032 to F041, canon 3.3): what happened that ATHLE can't know, one page for each practice or game,
+/// the body, and what comes next. A tap only selects. Every Next, every Skip and the ✕ keep what was answered
+/// (`EveningDraft`), so an evening closed halfway goes on where it stopped; it counts as answered at the end only. Tomorrow's
+/// plan reads it.
 struct ReflectionSheet: View {
+    typealias GameToRate = (id: String, team: Bool, event: String)
+
     /// The evening's day and what happened on it, kept from when the sheet opened: left open overnight (or redrawn by
     /// Home at 5:00), the answers still belong to that day and no question disappears from under the athlete.
     private struct Evening {
         let day: Date
-        let practiceToday: Bool
-        let gameToRate: (id: String, team: Bool, event: String)?
+        let gameToRate: GameToRate?
         let sportSlug: String?
-        let restDay: Bool
         let trained: Bool
         let trainedEffort: Int?
+        /// A game that day, rated or not.
         let hadGame: Bool
     }
+
     @State private var evening: Evening
-    /// The day being reflected on.
     private var day: Date { evening.day }
-    private var practiceToday: Bool { evening.practiceToday }
-    /// That day's game the athlete hasn't rated yet: the evening asks how they
-    /// played (its rating — the hub won't ask again), how much, how hard.
-    private var gameToRate: (id: String, team: Bool, event: String)? { evening.gameToRate }
-    private var gameToday: Bool { gameToRate != nil }
-    /// The sport the evening's practice answer is saved for (a `PracticeLog`).
-    private var sportSlug: String? { evening.sportSlug }
-    /// A day without training, practice or a game: no "how hard" question.
-    private var restDay: Bool { evening.restDay }
-    /// A workout was logged that day (gym, run, Health workout).
-    private var trained: Bool { evening.trained }
-    /// The hardest effort (0–10) the day's workouts already have: no "how hard"
-    /// question then — the day's hardness follows from it.
-    private var trainedEffort: Int? { evening.trainedEffort }
-    /// A game that day (with or without a result): its effort isn't known, so
-    /// "How hard did today feel?" is asked.
-    private var hadGame: Bool { evening.hadGame }
-    /// Whose twin a rated practice teaches ("Your twin learned …" on Home).
+    private var key: String { DayKey.of(evening.day) }
     var athlete: Athlete?
-    /// The athlete's sport in its own words.
-    private var words: SportLanguage { SportLanguage.of(athlete?.activeSport?.sportSlug ?? sportSlug, format: athlete?.activeSport?.formatSlug) }
     let onSaved: () -> Void
-    @State private var insight: String?
-    @State private var wentWellNote = ""
-    @State private var improveNote = ""
-    /// The rest of today, for the "Today completed" ticks (nil: not shown).
-    @State private var completion: DayCompletion?
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
 
-    enum Step: Hashable { case gameRating, gamePlayed, gameEffort, practice, practiceEffort, hardness, body, pain, wentWell, needsWork, nextWeek, learned, review, done }
+    private enum Page: Hashable { case step(EveningPages.Step), extraNote, review, done }
+    @State private var page: Page
+    /// Next slides the question in from the trailing edge, Back from the leading edge (like the check-in).
+    @State private var forward = true
+    @State private var pages: EveningPages
+    @State private var passed: Set<EveningPages.Step>
 
-    /// One Campus review question at the end (spaced repetition without a
-    /// separate screen): the lesson that's most overdue.
-    private let review: (lessonID: String, question: CampusQuestion)? = {
+    // Practice
+    @State private var practice: Int?
+    /// Practice effort 0–10 (CR-10) and minutes: practice's load, like a workout's.
+    @State private var practiceRPE: Int?
+    /// Said on Home or in Tell already: one line with "Change".
+    @State private var effortKnown: Bool
+    @State private var minutes: Int?
+    /// "from your watch", "from your schedule"; nil once the athlete changed it.
+    @State private var minutesSource: String?
+    @State private var changingMinutes = false
+    /// This visit made the day's practice log.
+    @State private var wroteLog = false
+    /// A watch's heart-rate read of the practice, a small label on its row, never picked.
+    @State private var practiceEstimate: Int?
+    /// The day's kind of practice as tapped here (nil: what was stated before).
+    @State private var practiceKindName: String?
+
+    // Game
+    @State private var gameRating: Int?
+    @State private var gamePlayed: GameEvening.Played?
+    @State private var gameRPE: Int?
+    @State private var outcome: CompetitionResult.Outcome?
+    /// The day had a result before this sheet: the games page owns it, nothing is asked here.
+    private let hadResult: Bool
+    /// The game added here ("Game" on the first page); it goes again when that tap is taken back.
+    @State private var addedGame: GameToRate?
+    @State private var createdGame = false
+
+    // Workout
+    @State private var ownRPE: Int?
+    @State private var ownWorkout: String?
+    /// The effort of a workout from today, when it was skipped at its end or is changed here.
+    @State private var trainedRPE: Int?
+    @State private var changingEffort = false
+    @State private var showingTell = false
+
+    // Body
+    @State private var bodyFeel: Int?
+    @State private var pain = PainVisit()
+    @State private var showingPain = false
+
+    // Notes, next week
+    @State private var wentWell: Set<String>
+    @State private var needsWork: Set<String>
+    @State private var wentWellNote: String
+    @State private var improveNote: String
+    @State private var showsIdeas = false
+    @State private var showsWentWell = false
+    /// Sunday evening: "Next week" (nil: not answered).
+    @State private var busyNextWeek: Bool?
+
+    /// The day already has a finished evening: there's nothing to skip as a whole.
+    private let alreadyReflected: Bool
+    private let savedHardness: Int?
+    private let savedPractice: Int?
+    private let learned: String?
+    @State private var tomorrowBefore: EveningEnd.Day?
+    @State private var tomorrow: EveningEnd.Day?
+    @State private var insight: String?
+    @State private var finished = false
+
+    /// One Campus review question (spaced repetition without a screen of its own), only after two weeks with ATHLE.
+    private let review: (lessonID: String, question: CampusQuestion)?
+    @State private var reviewAnswer: Int?
+
+    /// `completion` and `restDay` are read by nobody since the evening ends with what comes next (F040); callers may leave them out.
+    init(completion: DayCompletion? = nil, practiceToday: Bool = false, gameToRate: GameToRate? = nil, sportSlug: String? = nil,
+         restDay: Bool = false, trained: Bool = false, trainedEffort: Int? = nil, scheduledMinutes: Int? = nil,
+         hadGame: Bool = false, athlete: Athlete? = nil, onSaved: @escaping () -> Void) {
+        self.athlete = athlete
+        self.onSaved = onSaved
+        let day = Self.reflectionDay()
+        let key = DayKey.of(day)
+        let calendar = Calendar.current
+        let isToday = calendar.isDateInToday(day)
+        let now = Self.minute(.now)
+
+        // Still ahead: not asked about yet.
+        let gameDate = gameToRate.flatMap { game in athlete?.competitions.first { $0.id == game.id }?.date }
+        let game = EveningPages.isAhead(startMinute: gameDate.map(Self.minute), nowMinute: now, isToday: isToday) ? nil : gameToRate
+        let practiceStart = PracticeSchedule.time(on: day)?.start
+        let askPractice = practiceToday && !EveningPages.isAhead(startMinute: practiceStart, nowMinute: now, isToday: isToday)
+        _evening = State(initialValue: Evening(day: day, gameToRate: game, sportSlug: sportSlug, trained: trained, trainedEffort: trainedEffort, 
+                                               hadGame: hadGame && (gameToRate == nil || game != nil)))
+
+        let existing = MindsetStore.reflection(on: day)
+        let draft = existing == nil ? EveningDraft.load(day: key) : nil
+        alreadyReflected = existing != nil
+        savedHardness = existing?.hardness
+        savedPractice = existing?.practice
+        learned = existing?.learned
+        let log = PracticeLogStore.log(on: key, sportSlug: sportSlug)
+
+        var pages = EveningPages()
+        pages.practice = askPractice
+        pages.game = game != nil
+        pages.workout = trained
+        // A practice or game on the schedule is known, also when it is still ahead.
+        pages.practiceDaysKnown = PracticeSchedule.isSet || practiceToday || hadGame
+        pages.did = draft?.didRows ?? []
+        // Reopened: a practice told here is on the log, not on the schedule.
+        if existing != nil, pages.asksDid, log != nil { pages.did.insert(.practice) }
+        if existing != nil, pages.asksDid, pages.did.isEmpty, !trained { pages.did = [.nothing] }
+        if let athlete, let monday = Self.nextWeekStart(day),
+           (calendar.dateComponents([.day], from: calendar.startOfDay(for: TodayEngine.joinDay(athlete)), to: day).day ?? 0) >= 6,
+           !ScheduleStore.isExamWeek(monday) {
+            pages.asksNextWeek = true
+        }
+
+        // The game as already told tonight.
+        let toldGame = game.flatMap { CompetitionStore.evenings()[$0.id] }
+        _gameRating = State(initialValue: toldGame?.rating)
+        _gamePlayed = State(initialValue: toldGame?.played)
+        _gameRPE = State(initialValue: toldGame?.rpe)
+        pages.played = toldGame?.played != GameEvening.Played.benched
+        hadResult = game.map { CompetitionStore.results()[$0.id] != nil } ?? false
+
+        // Practice as already known: a watch's minutes and heart-rate read, one tap on Home, or tonight's earlier answer.
+        _practiceRPE = State(initialValue: log?.rpe)
+        _effortKnown = State(initialValue: log?.rpe != nil)
+        // Effort measured or guessed (a watch): a label, never picked.
+        _practiceEstimate = State(initialValue: log.flatMap { $0.rpe == nil && $0.isFromWatch ? min(10, $0.hard * 2) : nil })
+        if let told = log?.minutes, told > 0 {
+            _minutes = State(initialValue: told)
+            _minutesSource = State(initialValue: log?.isFromWatch == true ? "from your watch" : nil)
+        } else if let scheduledMinutes, scheduledMinutes > 0 {
+            _minutes = State(initialValue: scheduledMinutes)
+            _minutesSource = State(initialValue: "from your schedule")
+        } else {
+            _minutes = State(initialValue: nil)
+        }
+        _practice = State(initialValue: existing?.practice ?? draft?.practice
+            ?? (EveningPractice.skipped(on: key) ? EveningOptions.didntGo : nil))
+        _bodyFeel = State(initialValue: existing?.body ?? draft?.body)
+
+        // Chips are the known areas; anything else is the athlete's own note.
+        let areas = Set(EveningOptions.areas)
+        let well = existing?.wentWell ?? draft?.wentWell ?? [], improve = existing?.needsWork ?? draft?.needsWork ?? []
+        _wentWell = State(initialValue: Set(well.filter { areas.contains($0) }))
+        _needsWork = State(initialValue: Set(improve.filter { areas.contains($0) }))
+        _wentWellNote = State(initialValue: well.first { !areas.contains($0) } ?? "")
+        _improveNote = State(initialValue: improve.first { !areas.contains($0) } ?? "")
+        let age = athlete.map { PlanGenerator.ageInYears(birthDate: $0.birthDate, now: .now) } ?? 16
+        let regular = EveningNote.wentWellOpen(finishedDays: MindsetStore.reflections.map(\.day), today: key,
+                                               startingLevel: TrainingStage.of(age: age, experience: TrainingExperience.current) == .foundation)
+        _showsWentWell = State(initialValue: regular || !well.isEmpty)
+        _showsIdeas = State(initialValue: improve.contains { areas.contains($0) } || well.contains { areas.contains($0) })
+
+        _pages = State(initialValue: pages)
+        let passed = draft?.passedSteps ?? []
+        _passed = State(initialValue: passed)
+        _page = State(initialValue: .step(pages.resume(passed: passed)))
+
+        let joined = athlete.map { calendar.dateComponents([.day], from: TodayEngine.joinDay($0), to: .now).day ?? 0 } ?? 0
+        review = joined < 14 ? nil : Self.dueReview()
+    }
+
+    private static func dueReview() -> (lessonID: String, question: CampusQuestion)? {
         let learned = CampusProgress.learned(UserDefaults.standard.string(forKey: CampusProgress.learnedKey) ?? "")
         for id in CampusReview.due(learned: learned) {
             if let question = CampusReview.questions(for: [id]).first(where: {
@@ -71,121 +209,10 @@ struct ReflectionSheet: View {
             }) { return (id, question) }
         }
         return nil
-    }()
-    @State private var reviewAnswer: Int?
-
-    @State private var step: Step = .hardness
-    /// Next slides the question in from the trailing edge, Back from the leading edge (like the check-in).
-    @State private var forward = true
-    @State private var hardness: Int?
-    @State private var bodyFeel: Int?
-    @State private var practice: Int?
-    /// Practice effort 0–10 (CR-10) and minutes: practice's load, like a workout's.
-    @State private var practiceRPE: Int?
-    @State private var practiceMinutes = 90
-    /// Where the minutes came from ("from your watch", "from your schedule").
-    @State private var minutesSource: String?
-    /// The length is known (watch, schedule, or the athlete set it): only then
-    /// is it saved — a minute is never made up.
-    @State private var minutesKnown = false
-    /// A watch's heart-rate read of the practice, shown as a dot, never picked.
-    @State private var practiceEstimate: Int?
-    /// The game: how they played (1–5), how much (team sports), how hard (0–10).
-    @State private var gameRating: Int?
-    @State private var gamePlayed: GameEvening.Played?
-    @State private var gameRPE: Int?
-    /// Sunday evening: "Next week looks…" (nil: not answered).
-    @State private var busyNextWeek: Bool?
-    @State private var wentWell: Set<String> = []
-    @State private var needsWork: Set<String> = []
-    @State private var learned = ""
-    /// "Something hurt": where and how much, asked once and kept like the
-    /// check-in's pain (no diagnosis; the head goes to the pause).
-    @State private var painAreas: Set<PainArea> = []
-    @State private var painLevel: PainLevel?
-    /// What this sheet saved about the day's pain, so a corrected answer replaces the first one.
-    @State private var painAnswer: PainAnswer
-    /// The day already has a reflection: there's nothing to skip.
-    @State private var alreadyReflected: Bool
-    @State private var paused = DayStatusStore.status() == .concussion
-    @State private var saved = false
-
-    init(completion: DayCompletion? = nil, practiceToday: Bool = false, gameToRate: (id: String, team: Bool, event: String)? = nil,
-         sportSlug: String? = nil,
-         restDay: Bool = false, trained: Bool = false, trainedEffort: Int? = nil, scheduledMinutes: Int? = nil,
-         hadGame: Bool = false, athlete: Athlete? = nil, onSaved: @escaping () -> Void) {
-        self.athlete = athlete
-        let day = Self.reflectionDay()
-        _evening = State(initialValue: Evening(day: day, practiceToday: practiceToday, gameToRate: gameToRate, sportSlug: sportSlug, restDay: restDay,
-                                               trained: trained, trainedEffort: trainedEffort, hadGame: hadGame))
-        _completion = State(initialValue: completion)
-        if let gameToRate, let evening = CompetitionStore.evenings()[gameToRate.id] {
-            _gameRating = State(initialValue: evening.rating)
-            _gamePlayed = State(initialValue: evening.played)
-            _gameRPE = State(initialValue: evening.rpe)
-        }
-        // Practice as already known: a watch's minutes and heart-rate read, or
-        // tonight's earlier answer.
-        let log = PracticeLogStore.log(on: DayKey.of(day), sportSlug: sportSlug)
-        _practiceRPE = State(initialValue: log?.rpe)
-        let fromWatch = log?.note?.hasPrefix("From your ") == true
-        // Effort already said (Tell, the morning card) or measured (watch): the dot, never picked.
-        if log?.rpe == nil, let hard = log?.hard { _practiceEstimate = State(initialValue: min(10, hard * 2)) }
-        if let minutes = log?.minutes, minutes > 0 {
-            _practiceMinutes = State(initialValue: minutes)
-            _minutesSource = State(initialValue: fromWatch ? "from your watch" : nil)
-            _minutesKnown = State(initialValue: true)
-        } else if let scheduledMinutes, scheduledMinutes > 0 {
-            _practiceMinutes = State(initialValue: scheduledMinutes)
-            _minutesSource = State(initialValue: "from your schedule")
-            _minutesKnown = State(initialValue: true)
-        }
-        self.onSaved = onSaved
-        let existing = MindsetStore.reflection(on: day)
-        _alreadyReflected = State(initialValue: existing != nil)
-        _hardness = State(initialValue: existing?.hardness)
-        _bodyFeel = State(initialValue: existing?.body)
-        _practice = State(initialValue: existing?.practice
-            ?? (EveningPractice.skipped(on: DayKey.of(day)) ? EveningOptions.didntGo : nil))
-        // Chips are the known areas; anything else is the athlete's own note.
-        let areas = Set(EveningOptions.areas)
-        _wentWell = State(initialValue: Set((existing?.wentWell ?? []).filter { areas.contains($0) }))
-        _needsWork = State(initialValue: Set((existing?.needsWork ?? []).filter { areas.contains($0) }))
-        _wentWellNote = State(initialValue: (existing?.wentWell ?? []).first { !areas.contains($0) } ?? "")
-        _improveNote = State(initialValue: (existing?.needsWork ?? []).first { !areas.contains($0) } ?? "")
-        _learned = State(initialValue: existing?.learned ?? "")
-        // Reopened: what was already said about pain tonight is shown, not asked blank.
-        let reported = PainStore.report(on: day)
-        let showsPain = existing?.body == 4 && reported != nil
-        if showsPain, let reported {
-            _painAreas = State(initialValue: Set(reported.areas))
-            _painLevel = State(initialValue: reported.level)
-        }
-        _painAnswer = State(initialValue: PainAnswer(before: reported, shown: showsPain))
-        let asks = EveningOptions.asksHardness(restDay: restDay, trained: trained, trainedEffort: trainedEffort, game: hadGame && gameToRate == nil)
-        _step = State(initialValue: gameToRate.map { $0.team ? Step.gamePlayed : Step.gameRating } ?? (practiceToday ? .practice : asks ? .hardness : .body))
     }
 
-
-    private var asksHardness: Bool {
-        // A game asked about tonight has its own effort; one rated in the hub doesn't.
-        EveningOptions.asksHardness(restDay: restDay, trained: trained, trainedEffort: trainedEffort, game: hadGame && gameToRate == nil)
-    }
-
-    private var practiceWent: Bool { practiceToday && practice != nil && practice != EveningOptions.didntGo }
-    private var playedGame: Bool { gameToRate != nil && gamePlayed != GameEvening.Played.benched }
-
-    /// The day's hardness (1 easy … 4 very hard) for tomorrow's plan: what the
-    /// athlete said, else the hardest effort the day's sessions were rated.
-    private var dayHardness: Int? {
-        let efforts = [practiceWent ? practiceRPE : nil, playedGame ? gameRPE : nil, trainedEffort].compactMap { $0 }
-        let derived = efforts.max().map(EveningOptions.hardness(fromRPE:))
-        // The answer counts only when it was asked tonight (a reopened evening
-        // pre-fills the saved, derived value — it mustn't hold the day up).
-        switch (asksHardness ? hardness : nil, derived) {
-        case let (said?, derived?): return max(said, derived)
-        case let (said, derived): return said ?? derived
-        }
+    private static func minute(_ date: Date) -> Int {
+        Calendar.current.component(.hour, from: date) * 60 + Calendar.current.component(.minute, from: date)
     }
 
     /// The day being reflected on: after midnight (until 5:00) it is still yesterday.
@@ -195,274 +222,748 @@ struct ReflectionSheet: View {
         return calendar.date(byAdding: .day, value: -1, to: now) ?? now
     }
 
-    /// A few short questions, depending on the day (V6 §18): what happened
-    /// (game, practice), then the body. "Something hurt"
-    /// asks where and how much — once, never "None" after it.
-    private var steps: [Step] {
-        var steps: [Step] = []
-        // Team sports ask first whether they played: no rating, no effort for a game on the bench.
-        if let gameToRate {
-            if gameToRate.team { steps.append(.gamePlayed) }
-            if playedGame {
-                steps.append(.gameRating)
-                steps.append(.gameEffort)
-            }
-        }
-        if practiceToday {
-            steps.append(.practice)
-            if practiceWent { steps.append(.practiceEffort) }
-        }
-        if asksHardness { steps.append(.hardness) }
-        steps.append(.body)
-        if bodyFeel == 4 { steps.append(.pain) }
-        // What went well / what to improve follow a practice that happened or a
-        // game the games hub hasn't asked about — not a rest day or a gym
-        // session that already asked its effort (research C-rules).
-        if practiceWent || gameToday {
-            // One page for both (easier check-ins): what went well and what to improve.
-            steps.append(.wentWell)
-        }
-        if asksNextWeek { steps.append(.nextWeek) }
-        return steps
-    }
-
     /// The Monday after the reflected Sunday (nil on any other evening).
-    private var nextWeekStart: Date? {
+    private static func nextWeekStart(_ day: Date) -> Date? {
         let calendar = Calendar.current
         guard calendar.component(.weekday, from: day) == 1 else { return nil }
         return calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: day))
     }
 
-    /// Once a week, on Sunday evening, one extra question — unless the coming
-    /// week is already known to be an exam week, or was answered tonight.
-    private var asksNextWeek: Bool {
-        guard let nextWeekStart else { return false }
-        return !ScheduleStore.isExamWeek(nextWeekStart) || busyNextWeek != nil
+    // MARK: What is known
+
+    /// The athlete's sport in its own words.
+    private var words: SportLanguage { SportLanguage.of(athlete?.activeSport?.sportSlug ?? evening.sportSlug, format: athlete?.activeSport?.formatSlug) }
+    private var game: GameToRate? { evening.gameToRate ?? addedGame }
+    private var asksPractice: Bool { pages.practice || pages.did.contains(.practice) }
+    private var practiceWent: Bool { asksPractice && practice != nil && practice != EveningOptions.didntGo }
+    private var playedGame: Bool { game != nil && gamePlayed != GameEvening.Played.benched }
+    /// The day had training whose effort nobody said: asked once, with the body.
+    private var asksEffort: Bool {
+        EveningOptions.asksHardness(restDay: false, trained: evening.trained, trainedEffort: evening.trainedEffort,
+                                    game: evening.hadGame && evening.gameToRate == nil && addedGame == nil)
     }
 
+    /// The day's hardness (1 easy … 4 very hard) for tomorrow's plan: the hardest effort of the day.
+    private var dayHardness: Int? {
+        let efforts = [practiceWent ? practiceRPE : nil, playedGame ? gameRPE : nil, pages.did.contains(.ownWorkout) ? ownRPE : nil,
+                       trainedRPE ?? evening.trainedEffort].compactMap { $0 }
+        // Nothing said tonight: a finished evening keeps what it had.
+        return efforts.max().map(EveningOptions.hardness(fromRPE:)) ?? savedHardness
+    }
+
+    private var step: EveningPages.Step? {
+        if case .step(let step) = page { return step }
+        return nil
+    }
     private var progress: Double {
-        guard let index = steps.firstIndex(of: step) else { return 1 }
-        return Double(index) / Double(steps.count)
+        guard let step, let index = pages.steps.firstIndex(of: step) else { return 1 }
+        return Double(index + 1) / Double(pages.steps.count + 1)
+    }
+    private var back: (() -> Void)? {
+        guard let step, let index = pages.steps.firstIndex(of: step), index > 0 else { return nil }
+        let previous = pages.steps[index - 1]
+        return {
+            forward = false
+            withAnimation(.easeInOut(duration: 0.2)) { page = .step(previous) }
+        }
     }
 
     var body: some View {
         ZStack {
-            page
-                .questionFlowPage(step)
-                .id(step)
+            content
+                .questionFlowPage(page)
+                .id(page)
                 .transition(.asymmetric(insertion: .moving(.move(edge: forward ? .trailing : .leading).combined(with: .opacity)), removal: .opacity))
         }
         // Only the question moves between steps; the bar and the button stay where they are.
-        .questionFlowHost(step)
-        .sensoryFeedback(trigger: step == .done) { _, isDone in isDone ? (bodyFeel == 4 && !painAreas.isEmpty ? Haptics.attention : Haptics.done) : nil }
+        .questionFlowHost(page)
+        .sensoryFeedback(trigger: page == .done) { _, isDone in isDone ? (bodyFeel == 4 ? Haptics.attention : Haptics.done) : nil }
+        .onAppear { if tomorrowBefore == nil { tomorrowBefore = plannedTomorrow() } }
+        // A swipe down keeps the answers like the ✕ does.
+        .onDisappear { if !finished { persist() } }
+        .painPage(isPresented: $showingPain) {
+            pain.saved()
+            bodyFeel = 4
+        }
+        .onChange(of: showingPain) { _, open in
+            // A head injury ends the evening: the pause is what counts now.
+            if !open, bodyFeel == 4, PainStore.report()?.involvesHead == true, DayStatusStore.status() == .concussion { finish() }
+        }
+        .sheet(isPresented: $showingTell) {
+            if let athlete {
+                TellView(athlete: athlete, catalogue: CatalogueLoader.load(from: AppConfig.packsDirectory()),
+                         onChanged: { NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil) })
+            }
+        }
     }
 
     @ViewBuilder
-    private var page: some View {
-        switch step {
-        case .hardness:
-            scale("How hard did today feel?", EveningOptions.hardness, selection: $hardness) { skipFooter(.hardness) }
-        case .pain:
-            QuestionPage(progress: progress, question: "Where does it hurt?", hint: "Tap every place, then how much.",
-                         buttonTitle: "Next", buttonEnabled: !painAreas.isEmpty && painLevel != nil,
-                         onClose: { dismiss() }, onBack: { back() }, onButton: { savePain(); next(from: .pain) }, tone: .mind) {
-                ChoiceGrid(PainArea.allCases, title: { (area: PainArea) -> String in area.title },
-                           isSelected: { (area: PainArea) -> Bool in painAreas.contains(area) }) { (area: PainArea) in
-                    if painAreas.contains(area) { painAreas.remove(area) } else { painAreas.insert(area) }
-                }
-                QuestionSubtitle("How much?")
-                ChoiceGrid(PainLevel.allCases, title: { (level: PainLevel) -> String in level.title },
-                           isSelected: { (level: PainLevel) -> Bool in level == painLevel }) { (level: PainLevel) in painLevel = level }
-                if painAreas.contains(.head) {
-                    // The head isn't trained through: saving this pauses training
-                    // tonight (a head report has no follow-up of its own).
-                    HeadKnockNote()
-                    Text(paused ? "Training is paused until a doctor clears you."
-                                : "Training pauses when you go on, until a doctor clears you. You lift the pause in the Safety Center.")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Text("Tomorrow's plan stays lighter until you say it's gone. If it's sharp, swelling or getting worse, tell an adult tonight.")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+    private var content: some View {
+        switch page {
+        case .step(.did): didPage
+        case .step(.game): gamePage
+        case .step(.practice): practicePage
+        case .step(.ownWorkout): ownWorkoutPage
+        case .step(.body): bodyPage
+        case .step(.note):
+            QuestionPage(progress: progress, question: "One thing for next time?", onClose: close, onBack: back, onButton: next, tone: .mind) {
+                noteFields
+                skip
             }
-        case .body:
-            scale("How did your body feel?", EveningOptions.body, selection: $bodyFeel) { skipFooter(.body) }
-        case .practice:
-            // The day's kind of practice by name ("How did dry land go?"), switchable in one tap.
-            // "Didn't go" is no step on the scale: no bars.
-            scale(tr("How did \(practiceKind?.noun ?? words.practice) go?"), EveningOptions.practice + [EveningOptions.skippedPractice],
-                  unscaled: EveningOptions.skippedPractice, selection: $practice) {
-                kindSwitch
-                skipFooter(.practice)
-            }
-        case .practiceEffort:
-            practiceEffortPage
-        case .gameRating:
-            // The sport's words (`SportLanguage`): "How did the race go?" — never "How did you play?" to a skier.
-            scale(words.howDidItGo, GameEvening.ratings, selection: $gameRating) { skipFooter(.gameRating) }
-        case .gamePlayed:
-            QuestionPage(progress: progress, question: words.didYou, hint: tr("How much of the \(gameToRate?.event ?? "game") you were on."),
-                         buttonEnabled: gamePlayed != nil, onClose: { dismiss() }, onBack: steps.first == .gamePlayed ? nil : { back() },
-                         onButton: { next(from: .gamePlayed) }, tone: .mind) {
-                AnswerList(GameEvening.Played.allCases, title: { (played: GameEvening.Played) -> String in played.title },
-                           isSelected: { (played: GameEvening.Played) -> Bool in played == gamePlayed }) { (played: GameEvening.Played) in
-                    gamePlayed = played
-                    advance(from: .gamePlayed)
-                }
-                skipFooter(.gamePlayed)
-            }
-        case .gameEffort:
-            QuestionPage(progress: progress, question: tr("How hard was the \(gameToRate?.event ?? "game") for you?"),
-                         hint: tr("Think of the whole \(gameToRate?.event ?? "game"), not just the end."),
-                         buttonEnabled: gameRPE != nil, onClose: { dismiss() }, onBack: { back() },
-                         onButton: { next(from: .gameEffort) }, tone: .training) {
-                EffortScale(rating: $gameRPE)
-            }
-        case .wentWell:
-            howItWentPage
-        case .needsWork:
-            areas("What should improve next time?", selection: $needsWork, note: $improveNote, placeholder: "One small thing to try (optional)")
-        case .nextWeek:
-            QuestionPage(progress: progress, question: "Next week looks…", hint: "Exams or a busy school week: two shorter gym sessions at most, and the twin won't compare that week's sleep with your usual.",
-                         buttonTitle: "Save", buttonEnabled: busyNextWeek != nil, onClose: { dismiss() }, onBack: { back() },
-                         onButton: { next(from: .nextWeek) }, tone: .mind) {
-                AnswerList([false, true], title: { (busy: Bool) -> String in busy ? "Exams or busy with school" : "Normal" },
-                           isSelected: { (busy: Bool) -> Bool in busy == busyNextWeek }) { (busy: Bool) in
-                    busyNextWeek = busy
-                    advance(from: .nextWeek)
-                }
-            }
-        case .learned:
-            QuestionPage(progress: progress, question: "What did you learn today?", hint: "Optional. One line is plenty.",
-                         buttonTitle: "Save", onClose: { dismiss() }, onBack: { back() }, onButton: { save() }, tone: .mind) {
-                TextField("e.g. Call for the ball earlier", text: $learned, axis: .vertical)
-                    .lineLimit(2...4)
-                    .font(.body)
-                    .fieldSurface()
+        case .extraNote:
+            QuestionPage(progress: 1, question: "One thing for next time?", buttonTitle: "Save", onClose: { dismiss() },
+                         onBack: { show(.done, forward: false) }, onButton: {
+                             saveEvening()
+                             saveGame()
+                             show(.done, forward: false)
+                         }, tone: .mind) { noteFields }
+        case .step(.nextWeek):
+            QuestionPage(progress: progress, question: "How does next week look?", buttonEnabled: busyNextWeek != nil, onClose: close, onBack: back,
+                         onButton: next, tone: .mind) {
+                nextWeekPills
+                Text("Busy at school: two shorter gym workouts at most.")
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                skip
             }
         case .review:
             if let review { reviewPage(review) }
-        case .done:
-            // Calm, not a trophy: rest days finish the same way.
-            // V8: one sentence says it; what today showed sits on the mind card.
-            QuestionPage(progress: 1, question: "", buttonTitle: nil, onClose: { dismiss() }, tone: .mind) {
-                VStack(alignment: .leading, spacing: Space.l) {
-                    Headline([.icon("checkmark"), .strong(restDay ? " Rest day done." : " Day done."),
-                              .soft(" Your answers shape tomorrow's plan.")])
-                    if bodyFeel == 4, painAreas.contains(.head) {
-                        Text("Training is paused until a doctor clears you. Tell a parent or coach tonight.")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(AppTheme.danger)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else if let insight {
-                        AuraCard(.mind, focus: UnitPoint(x: 0.2, y: 0.3), radius: 200) {
-                            VStack(alignment: .leading, spacing: Space.xs) {
-                                Text("What today shows")
-                                    .font(.footnote.weight(.medium))
-                                    .foregroundStyle(AppTheme.secondaryText)
-                                Text(insight)
-                                    .font(.title3)
-                                    .foregroundStyle(AppTheme.ink)
-                                    .multilineTextAlignment(.leading)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .accessibilityElement(children: .combine)
-                    } else if bodyFeel == 4 {
-                        Text("Pain is saved, and tomorrow stays lighter around it until you say it's gone. Tell a coach or parent.")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(AppTheme.danger)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+        case .done: donePage
+        }
+    }
+
+    /// Quiet, on every page but pain. The first page of a new evening skips the evening.
+    @ViewBuilder
+    private var skip: some View {
+        if step == pages.steps.first, !alreadyReflected, passed.isEmpty {
+            QuietLink("Skip today") { saveNothing() }
+        } else {
+            QuietLink("Skip") { skipPage() }
+        }
+    }
+
+    // MARK: What did you do today?
+
+    private var didPage: some View {
+        QuestionPage(progress: progress, question: "What did you do today?", buttonEnabled: !pages.did.isEmpty || evening.trained,
+                     onClose: close, onBack: back, onButton: next, tone: .mind) {
+            VStack(spacing: Space.s) {
+                if evening.trained {
+                    // What ATHLE knows stands ticked; practice can still be told beside it.
+                    RowGroup { PlainRow(title: "Your workout", value: AppLanguage.t("Done"), mark: .done, opens: false) {}.disabled(true) }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                AnswerList(didRows, title: { (row: EveningPages.Did) -> String in didTitle(row) },
+                           isSelected: { (row: EveningPages.Did) -> Bool in pages.did.contains(row) }) { (row: EveningPages.Did) in
+                    pages.did = EveningPages.tapped(row, in: pages.did)
+                }
+            }
+            skip
+        }
+    }
+
+    /// Without a sport or an athlete there is nothing to save a practice or a game to.
+    private var didRows: [EveningPages.Did] {
+        EveningPages.Did.allCases.filter { row in
+            switch row {
+            case .practice: evening.sportSlug != nil
+            case .game, .ownWorkout: athlete != nil
+            // With a finished workout the day wasn't "nothing": Next goes on without a pick.
+            case .nothing: !evening.trained
             }
         }
     }
 
-    /// The day's kind of practice (`PracticeSchedule.kind`), nil for sports with one kind.
-    @State private var practiceKindName: String?
+    private func didTitle(_ row: EveningPages.Did) -> String {
+        switch row {
+        case .practice: words.Practice
+        case .game: words.Event
+        case .ownWorkout: "My own workout"
+        case .nothing: "Nothing, rest day"
+        }
+    }
+
+    /// "Game" was tapped: it stands in the athlete's games from now on, today, without a time. Taken back, it goes again.
+    private func fileGame() {
+        guard let athlete, evening.gameToRate == nil else { return }
+        if pages.did.contains(.game) {
+            guard addedGame == nil else { return }
+            let family = AcademyContent.family(forSport: athlete.activeSport?.sportSlug)
+            let start = Calendar.current.startOfDay(for: day)
+            // Told before this evening was closed halfway: that game, not a second one.
+            let known = athlete.competitions.first { Calendar.current.isDate($0.date, inSameDayAs: day) }
+            let created = known ?? Competition(sportSlug: athlete.activeSport?.sportSlug ?? "general", date: start, kind: .game, athlete: athlete)
+            if known == nil {
+                modelContext.insert(created)
+                DayChoiceStore.gameAdded(on: start)
+                try? modelContext.save()
+            }
+            addedGame = (created.id, family.team, family.event)
+            createdGame = known == nil
+        } else if let added = addedGame {
+            addedGame = nil
+            (gameRating, gamePlayed, gameRPE, outcome) = (nil, nil, nil, nil)
+            pages.played = true
+            guard createdGame, let model = athlete.competitions.first(where: { $0.id == added.id }) else { return }
+            CompetitionStore.forget(added.id)
+            DayChoiceStore.gameRemoved(on: model.date)
+            modelContext.delete(model)
+            try? modelContext.save()
+        }
+    }
+
+    // MARK: One page per practice
+
     private var practiceKind: SportLanguage.PracticeKind? {
-        // Only what the athlete picked here or stated before (day, weekday) — never the sport's first kind as a guess.
+        // Only what the athlete picked here or stated before (day, weekday), never the sport's first kind as a guess.
         words.kind(named: practiceKindName) ?? PracticeSchedule.statedKind(on: day, sport: words)
     }
 
-    /// "On snow · Dry land": the schedule's guess for the day, one tap to say it was the other.
-    @ViewBuilder
-    private var kindSwitch: some View {
-        if words.hasKinds {
-            HStack(spacing: Space.xs) {
-                ForEach(words.kinds, id: \.name) { kind in
-                    let on = practiceKind == kind
-                    Button { practiceKindName = kind.name } label: {
-                        Text(kind.name)
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
-                            .padding(.horizontal, Space.m)
-                            .frame(minHeight: 44)
-                            // V9: charcoal for the pick, glass for the rest.
-                            .background(on ? AppTheme.accent : AppTheme.glass, in: Capsule())
-                            .overlay { Capsule().strokeBorder(on ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
+    private var practicePage: some View {
+        QuestionPage(progress: progress, question: NowCard.sentence(tr("How was \(NowCard.inside(practiceKind?.noun ?? words.practice))?")),
+                     buttonEnabled: practiceWent && practiceRPE != nil, onClose: close, onBack: back, onButton: next, tone: .mind) {
+            if words.hasKinds {
+                FitGrid {
+                    ForEach(words.kinds, id: \.name) { kind in
+                        WordPill(title: kind.name, isSelected: practiceKind == kind) { practiceKindName = kind.name }
                     }
-                    .buttonStyle(.pressable)
-                    .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            if practice == EveningOptions.didntGo {
+                Text("You said you didn't go.")
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+            }
+            FitGrid {
+                ForEach(Array(EveningOptions.practice.enumerated()), id: \.offset) { index, word in
+                    WordPill(title: word, isSelected: practice == index + 1) { practice = index + 1 }
+                }
+            }
+            VStack(alignment: .leading, spacing: Space.s) {
+                QuestionLabel("How hard was it?")
+                if effortKnown, let practiceRPE {
+                    RowGroup {
+                        PlainRow(title: EffortWord.of(practiceRPE).title, value: AppLanguage.t("Change"), opens: false) { effortKnown = false }
+                    }
+                } else {
+                    EffortChoice(rating: $practiceRPE, estimate: practiceEstimate, breath: true)
+                }
+            }
+            minutesRow
+            QuietLink("I didn't go") {
+                practice = EveningOptions.didntGo
+                next()
+            }
+            skip
         }
     }
 
-    /// Reflection is never forced (Backend Knowledge System §20): the first
-    /// question, whichever it is, can skip the evening. A quiet text action
-    /// under the answers, centred, on the page's own background.
+    /// "90 min, from your schedule · Change"; without a known length four answers and "Not sure".
     @ViewBuilder
-    private func skipFooter(_ current: Step) -> some View {
-        if current == steps.first, !alreadyReflected {
-            Button("Skip today") { saveNothing() }
-                .buttonStyle(.quiet)
-                .frame(maxWidth: .infinity)
-        }
-    }
-
-    /// Foster's session effort for the practice, with its minutes already
-    /// filled in (watch, else schedule): effort × minutes is its load.
-    private var practiceEffortPage: some View {
-        QuestionPage(progress: progress, question: tr("How hard was \(practiceKind?.noun ?? words.practice)?"), hint: tr("Think of the whole \(words.practice), not just the end."),
-                     buttonEnabled: practiceRPE != nil, onClose: { dismiss() }, onBack: { back() },
-                     onButton: { next(from: .practiceEffort) }, tone: .training) {
-            EffortScale(rating: $practiceRPE, estimate: practiceEstimate,
-                        estimateNote: practiceEstimate.map { tr("Your watch suggests about \($0) (the dot). How it felt decides.") })
-            HStack(spacing: Space.s) {
-                VStack(alignment: .leading, spacing: Space.xxs) {
-                    Text(minutesKnown ? tr("About \(practiceMinutes) min") : "How long was it?")
-                        .font(.headline.monospacedDigit())
-                        .foregroundStyle(AppTheme.ink)
-                    Text(minutesKnown ? (minutesSource ?? "how long it went") : "Optional — tap − or + to set it")
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.secondaryText)
-                }
-                Spacer()
-                minutesButton("minus", by: -15)
-                minutesButton("plus", by: 15)
+    private var minutesRow: some View {
+        if let minutes, !changingMinutes {
+            RowGroup {
+                PlainRow(title: minutesTitle(minutes), value: AppLanguage.t("Change"), opens: false) { changingMinutes = true }
             }
-            .padding(Layout.tile)
-            .glassSurface(cornerRadius: Radius.control)
+        } else {
+            VStack(alignment: .leading, spacing: Space.s) {
+                QuestionLabel("How long?")
+                FitGrid {
+                    ForEach([30, 60, 90, 120], id: \.self) { value in
+                        WordPill(title: tr("\(value) min"), isSelected: minutes == value) {
+                            minutes = value
+                            minutesSource = nil
+                        }
+                    }
+                }
+                // A length nobody knows is never made up.
+                WordPill(title: "Not sure", isSelected: changingMinutes && minutes == nil) {
+                    minutes = nil
+                    minutesSource = nil
+                    changingMinutes = true
+                }
+            }
         }
     }
 
-    private func minutesButton(_ symbol: String, by change: Int) -> some View {
-        // V9: the app's round stepper buttons.
-        StepCircle(kind: symbol == "plus" ? .plus : .minus, size: 44,
-                   label: change > 0 ? "15 minutes longer" : "15 minutes shorter") {
-            if minutesKnown { practiceMinutes = min(300, max(15, practiceMinutes + change)) }
-            minutesKnown = true
-            minutesSource = nil
+    private func minutesTitle(_ minutes: Int) -> String {
+        switch minutesSource {
+        case "from your watch"?: tr("\(minutes) min, from your watch")
+        case "from your schedule"?: tr("\(minutes) min, from your schedule")
+        default: tr("\(minutes) min")
         }
+    }
+
+    // MARK: One page per game
+
+    private var gamePage: some View {
+        // The sport's words (`SportLanguage`): "How did the race go?", never "How did you play?" to a skier.
+        let team = game?.team ?? false
+        return QuestionPage(progress: progress, question: team ? words.didYou : words.howDidItGo,
+                            buttonEnabled: gamePlayed == GameEvening.Played.benched || (gameRating != nil && gameRPE != nil && (!team || gamePlayed != nil)),
+                            onClose: close, onBack: back, onButton: next, tone: .mind) {
+            if team {
+                FitGrid {
+                    ForEach(GameEvening.Played.allCases, id: \.self) { played in
+                        WordPill(title: played.title, isSelected: gamePlayed == played) {
+                            gamePlayed = played
+                            pages.played = played != .benched
+                        }
+                    }
+                }
+            }
+            if !team || (gamePlayed != nil && playedGame) {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    if team { QuestionLabel(words.howDidItGo) }
+                    // The stored 1 to 5 keep the words the games page uses for them.
+                    FitGrid {
+                        ForEach(Array(GameEvening.ratings.enumerated()), id: \.offset) { index, word in
+                            WordPill(title: word, isSelected: gameRating == index + 1) { gameRating = index + 1 }
+                        }
+                    }
+                }
+                VStack(alignment: .leading, spacing: Space.s) {
+                    QuestionLabel("How hard was it?")
+                    EffortChoice(rating: $gameRPE, breath: true)
+                }
+            }
+            if !outcomes.isEmpty {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    QuestionLabel("Result", detail: "Only if you want.")
+                    FitGrid {
+                        ForEach(outcomes, id: \.self) { value in
+                            WordPill(title: value.title, isSelected: outcome == value) { outcome = outcome == value ? nil : value }
+                        }
+                    }
+                }
+            }
+            skip
+        }
+    }
+
+    /// Won, Draw, Lost in the sport's own form. Empty: a place or a time, asked on the games page; or a result exists.
+    private var outcomes: [CompetitionResult.Outcome] {
+        guard !hadResult, let game else { return [] }
+        let model = athlete?.competitions.first { $0.id == game.id }
+        let sport = SportLanguage.of(model?.sportSlug ?? athlete?.activeSport?.sportSlug, format: athlete?.activeSport?.formatSlug)
+        return ResultEntry.shape(sport.result, tournament: model?.kind == .tournament).outcomes
+    }
+
+    // MARK: My own workout
+
+    private var ownWorkoutPage: some View {
+        QuestionPage(progress: progress, question: "How hard was your workout?", buttonEnabled: ownRPE != nil, onClose: close, onBack: back,
+                     onButton: next, tone: .training) {
+            EffortChoice(rating: $ownRPE)
+            RowGroup {
+                PlainRow(title: "Add details", value: AppLanguage.t("Tell ATHLE")) { showingTell = true }
+            }
+            skip
+        }
+    }
+
+    /// Saved like a workout told to ATHLE: one a day, never a second one, and its effort stands as tapped.
+    private func saveOwnWorkout() {
+        guard let athlete else { return }
+        guard pages.did.contains(.ownWorkout) else {
+            // The tick was taken back: only the workout made here goes.
+            if let id = ownWorkout, let session = athlete.sessions.first(where: { $0.clientId == id }) {
+                HealthWorkoutInbox.remove(session, context: modelContext)
+            }
+            ownWorkout = nil
+            return
+        }
+        guard let ownRPE else { return }
+        let known = Set(athlete.sessions.map(\.clientId))
+        let session = HealthWorkoutInbox.logTold(day: day, names: [], patterns: [], qualities: [], level: ownRPE >= 7 ? 3 : ownRPE <= 3 ? 1 : 2,
+                                                 minutes: nil, athlete: athlete, context: modelContext)
+        session.sessionRPE = max(1, ownRPE)
+        HealthWorkoutInbox.changeRating(ownRPE, for: session)
+        if !known.contains(session.clientId) { ownWorkout = session.clientId }
+        try? modelContext.save()
+    }
+
+    // MARK: How does your body feel?
+
+    private var bodyPage: some View {
+        QuestionPage(progress: progress, question: "How does your body feel?", buttonEnabled: bodyFeel != nil, onClose: close, onBack: back,
+                     onButton: next, tone: .mind) {
+            AnswerList(Array(1...EveningOptions.body.count), title: { (value: Int) -> String in EveningOptions.body[value - 1] },
+                       isSelected: { (value: Int) -> Bool in bodyFeel == value }) { (value: Int) in
+                if value == 4 {
+                    // The one pain page of every door (F037); the answer stands once something is saved there.
+                    pain.opens()
+                    showingPain = true
+                } else {
+                    // The last answer counts: pain told on this visit goes with it (B058). A pause for the head stays.
+                    pain.takeBack()
+                    bodyFeel = value
+                }
+            }
+            if bodyFeel == 4, let report = PainStore.report() {
+                Text(verbatim: tr("Already saved: \(PainNames.list(report.areas))"))
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            effortBlock
+            skip
+        }
+    }
+
+    /// A workout whose effort was skipped asks here once; a rated one is a line with "Change".
+    @ViewBuilder
+    private var effortBlock: some View {
+        if asksEffort || changingEffort {
+            VStack(alignment: .leading, spacing: Space.s) {
+                QuestionLabel(evening.trained ? "How hard was your workout?" : "How hard was today?")
+                EffortChoice(rating: $trainedRPE, breath: !evening.trained)
+            }
+        } else if let effort = trainedRPE ?? evening.trainedEffort {
+            RowGroup {
+                PlainRow(title: tr("Your workout: \(EffortWord.of(effort).title)"), value: AppLanguage.t("Change"), opens: false) {
+                    trainedRPE = effort
+                    changingEffort = true
+                }
+            }
+        }
+    }
+
+    /// The effort belongs to the day's workout; a watch workout that waits for its own questions keeps them.
+    private func saveTrainedEffort() {
+        guard let trainedRPE, let athlete else { return }
+        let done = athlete.countedSessions.filter { session in
+            Calendar.current.isDate(session.startedAt, inSameDayAs: day)
+                && !(HealthWorkoutInbox.isImported(session) && HealthWorkoutInbox.answer(for: session) == nil)
+        }
+        // Asked because one was skipped: that one. Changed from its line: the hardest, which the line shows.
+        let target = done.first { $0.sessionRPE == nil } ?? (evening.trainedEffort == nil ? nil : done.max { ($0.sessionRPE ?? 0) < ($1.sessionRPE ?? 0) })
+        guard let session = target, session.sessionRPE != trainedRPE else { return }
+        session.sessionRPE = max(1, trainedRPE)
+        HealthWorkoutInbox.changeRating(trainedRPE, for: session)
+        // Changed since its last upload; a Health or told workout stays on this phone.
+        if !HealthWorkoutInbox.isImported(session) { session.syncedAt = nil }
+        try? modelContext.save()
+    }
+
+    // MARK: One thing for next time?
+
+    @ViewBuilder
+    private var noteFields: some View {
+        TextField("", text: $improveNote, prompt: Text.placeholder("One small thing to try"), axis: .vertical)
+            .lineLimit(1...3)
+            .font(.body)
+            .fieldSurface()
+            .accessibilityLabel(AppLanguage.t("One thing for next time?"))
+        if showsIdeas { areaChips($needsWork) }
+        if showsWentWell {
+            VStack(alignment: .leading, spacing: Space.s) {
+                QuestionLabel("What went well?")
+                TextField("", text: $wentWellNote, prompt: Text.placeholder("In your own words"), axis: .vertical)
+                    .lineLimit(1...3)
+                    .font(.body)
+                    .fieldSurface()
+                    .accessibilityLabel(AppLanguage.t("What went well?"))
+                if showsIdeas { areaChips($wentWell) }
+            }
+        }
+        FitRow(spacing: Space.s) {
+            if !showsIdeas { QuietLink("Need ideas?") { showsIdeas = true } }
+            if !showsWentWell { QuietLink("Add what went well") { showsWentWell = true } }
+        }
+    }
+
+    private func areaChips(_ selection: Binding<Set<String>>) -> some View {
+        WrapLayout(spacing: Space.xs) {
+            ForEach(EveningOptions.areas, id: \.self) { area in
+                Button { selection.wrappedValue.formSymmetricDifference([area]) } label: {
+                    Chip(EveningNote.title(area, team: words.team), isSelected: selection.wrappedValue.contains(area))
+                }
+                .buttonStyle(.pressable)
+            }
+        }
+    }
+
+    private var wentWellAnswers: [String] { answers(wentWell, wentWellNote) }
+    private var needsWorkAnswers: [String] { answers(needsWork, improveNote) }
+    /// The stored English area names in their order, then the athlete's own words.
+    private func answers(_ picked: Set<String>, _ note: String) -> [String] {
+        let words = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        return EveningOptions.areas.filter { picked.contains($0) } + (words.isEmpty ? [] : [words])
+    }
+
+    // MARK: Next week
+
+    private var nextWeekPills: some View {
+        FitGrid {
+            WordPill(title: "Normal", isSelected: busyNextWeek == false) { setNextWeek(false) }
+            WordPill(title: "Busy at school", isSelected: busyNextWeek == true) { setNextWeek(true) }
+        }
+    }
+
+    /// "Busy": the coming week is lighter (the exam-week plan) and its nights stay out of the sleep comparisons. Saved with
+    /// the tap, because it also stands on the last page.
+    private func setNextWeek(_ busy: Bool) {
+        guard let monday = Self.nextWeekStart(day) else { return }
+        // "Normal" only takes back what was tapped here a moment ago.
+        if busy { ScheduleStore.setManualExamWeek(monday, true) } else if busyNextWeek == true { ScheduleStore.setManualExamWeek(monday, false) }
+        busyNextWeek = busy
+        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+    }
+
+    // MARK: Moving through
+
+    private func show(_ target: Page, forward: Bool) {
+        self.forward = forward
+        withAnimation(.easeInOut(duration: forward ? 0.25 : 0.2)) { page = target }
+    }
+
+    /// Every Next saves its page.
+    private func next() {
+        guard let step else { return }
+        // The first page decides which pages follow.
+        if step == .did { fileGame() }
+        advance(from: step)
+    }
+
+    /// Nothing of this page counts; what was saved before stays.
+    private func skipPage() {
+        guard let step else { return }
+        switch step {
+        case .did: pages.did = []; fileGame()
+        case .practice: if practice != EveningOptions.didntGo, !practiceComplete { practice = nil }
+        case .game: if gamePlayed != GameEvening.Played.benched, gameRating == nil || gameRPE == nil { (gameRating, gameRPE) = (nil, nil) }
+        case .ownWorkout: ownRPE = nil
+        case .body: if bodyFeel != 4, !alreadyReflected { (bodyFeel, trainedRPE) = (nil, nil) }
+        default: break
+        }
+        advance(from: step)
+    }
+
+    private var practiceComplete: Bool { practiceWent && practiceRPE != nil }
+
+    private func advance(from step: EveningPages.Step) {
+        passed.insert(step)
+        persist()
+        let steps = pages.steps
+        guard let index = steps.firstIndex(of: step), index + 1 < steps.count else { finish(); return }
+        show(.step(steps[index + 1]), forward: true)
+    }
+
+    /// ✕: the page's answers are kept too.
+    private func close() {
+        persist()
+        dismiss()
+    }
+
+    /// What is answered so far, each part where it belongs. The evening itself isn't finished by it (F035).
+    private func persist() {
+        guard !finished else { return }
+        // Opened and closed again: nothing to keep.
+        guard !passed.isEmpty || practice != nil || bodyFeel != nil || gameRating != nil || gamePlayed != nil || ownRPE != nil || trainedRPE != nil
+                || !needsWorkAnswers.isEmpty || !wentWellAnswers.isEmpty || !pages.did.isEmpty else { return }
+        savePractice()
+        saveGame()
+        saveOwnWorkout()
+        saveTrainedEffort()
+        saveBody()
+        var draft = EveningDraft(day: key)
+        draft.passed = EveningPages.Step.allCases.filter { passed.contains($0) }.map(\.rawValue)
+        draft.did = pages.did.map(\.rawValue).sorted()
+        draft.hardness = dayHardness
+        draft.body = bodyFeel
+        draft.practice = asksPractice ? practice : nil
+        draft.wentWell = wentWellAnswers
+        draft.needsWork = needsWorkAnswers
+        // A finished evening that was reopened stays the one that counts; it is saved again as a whole.
+        if alreadyReflected { saveEvening() } else { draft.save() }
+        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+    }
+
+    private func saveEvening() {
+        MindsetStore.saveEvening(hardness: dayHardness, body: bodyFeel, practice: practiceWent ? practice : asksPractice ? nil : savedPractice,
+                                 wentWell: wentWellAnswers,
+                                 needsWork: needsWorkAnswers, learned: learned, on: day)
+    }
+
+    /// "Skip today": the day counts as reflected, nothing asked.
+    private func saveNothing() {
+        finished = true
+        // An evening already saved (the Watch, earlier tonight) is never wiped by skipping.
+        if MindsetStore.reflection(on: day) == nil {
+            MindsetStore.saveEvening(hardness: nil, body: nil, practice: nil, wentWell: [], needsWork: [], learned: nil, on: day)
+        }
+        EveningDraft.clear(day: key)
+        // That evening's reminder goes too (the reflected day's, also after midnight).
+        ReminderScheduler.markDone(reflection: true, now: day)
+        onSaved()
+        dismiss()
+    }
+
+    /// The end: now the evening counts as answered.
+    private func finish() {
+        guard !finished else { return }
+        // What a rated practice or game taught the twin, never next to pain (its own path).
+        let twinBefore = athlete.map { TwinPulse.before($0) }
+        persist()
+        finished = true
+        saveEvening()
+        EveningDraft.clear(day: key)
+        if let athlete, let twinBefore, (practiceWent && practiceRPE != nil) || gameRating != nil, bodyFeel != 4 {
+            TwinPulse.after(athlete, before: twinBefore, input: .evening)
+        }
+        ReminderScheduler.markDone(reflection: true, now: day)
+        // Tonight's answers shape tomorrow: the saved plan (Lock Screen card, Home's Tomorrow) is rebuilt now, and the last
+        // page reads it, so "lighter" is only said when it is.
+        if let athlete { PlanStore.shared.rebuild(for: athlete, announce: false) }
+        tomorrow = plannedTomorrow()
+        if let today = MindsetStore.reflection(on: day) {
+            let last = UserDefaults.standard.string(forKey: "reflection.lastInsight")
+            if let found = ReflectionInsight.make(today: today, recent: MindsetStore.reflections, practiceToday: practiceWent,
+                                                  lighter: EveningEnd.isLighter(before: tomorrowBefore, after: tomorrow), lastShown: last) {
+                insight = found.text
+                UserDefaults.standard.set(found.key, forKey: "reflection.lastInsight")
+            }
+        }
+        onSaved()
+        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+        show(review != nil && bodyFeel != 4 ? .review : .done, forward: true)
+    }
+
+    private func plannedTomorrow() -> EveningEnd.Day? {
+        let calendar = Calendar.current
+        guard let date = calendar.date(byAdding: .day, value: 1, to: day), let planned = PlanStore.shared.record?.day(on: date) else { return nil }
+        return EveningEnd.Day(title: AppLanguage.t(planned.title), minutes: planned.minutes, isWorkout: planned.kind == .workout)
+    }
+
+    // MARK: Saving each part
+
+    /// The practice answer is the practice: saved as (or joined into) the day's `PracticeLog`, so the morning doesn't ask
+    /// again and the twin reads how it went. A log from a watch or Tell keeps its minutes and effort.
+    private func savePractice() {
+        guard asksPractice, let practice else {
+            // The tick on the first page was taken back: only what this visit wrote goes.
+            if !asksPractice, wroteLog { removeOwnLog() }
+            return
+        }
+        if practice == EveningOptions.didntGo {
+            // An answer this evening gave earlier goes; a log from a watch or Tell stands (something happened then).
+            removeOwnLog()
+            if PracticeLogStore.log(on: key) == nil {
+                PracticeOverride.set(false, on: key)
+                EveningPractice.setSkipped(true, on: key)
+            }
+            return
+        }
+        // Went after all: the evening's own "didn't go" is undone.
+        if EveningPractice.skipped(on: key) {
+            EveningPractice.setSkipped(false, on: key)
+            if PracticeOverride.hasPractice(on: key) == false { PracticeOverride.set(nil, on: key) }
+        }
+        guard let sportSlug = evening.sportSlug else { return }
+        let existing = PracticeLogStore.log(on: key, sportSlug: sportSlug)
+        var log = existing ?? PracticeLog(day: key, sportSlug: sportSlug, types: [], hard: EveningOptions.practiceHard(dayHardness: nil),
+                                          went: 0, mood: 0, note: EveningPractice.note)
+        log.went = EveningOptions.practiceWent(practice)
+        // The kind it was (on snow, dry land): on the log, and for the plan that day.
+        if let kind = practiceKind {
+            log.kind = kind.name
+            if practiceKindName != nil { PracticeSchedule.setKind(kind.name, on: day) }
+        }
+        // The athlete's own effort and minutes: their word wins over a watch's estimate.
+        if let practiceRPE {
+            log.rpe = practiceRPE
+            log.hard = PracticeLog.hard(fromRPE: practiceRPE)
+            log.minutes = minutes
+        }
+        if log != existing { PracticeLogStore.save(log) }
+        if existing == nil { wroteLog = true }
+    }
+
+    private func removeOwnLog() {
+        for log in PracticeLogStore.logs where log.day == key && log.note == EveningPractice.note { PracticeLogStore.delete(log) }
+    }
+
+    /// The game's evening answers: its rating (the games page shows it, never asks it again), how much was played, how hard.
+    private func saveGame() {
+        guard let game, gameRating != nil || gamePlayed != nil || gameRPE != nil || outcome != nil else { return }
+        if !hadResult {
+            if let outcome {
+                CompetitionStore.save(CompetitionResult(id: game.id, outcome: outcome, rating: playedGame ? gameRating ?? 0 : 0))
+            } else if CompetitionStore.results()[game.id] != nil {
+                // The result tapped a moment ago was taken back.
+                var all = CompetitionStore.results()
+                all[game.id] = nil
+                UserDefaults.standard.set(try? JSONEncoder().encode(all), forKey: CompetitionStore.resultsKey)
+            }
+        }
+        CompetitionStore.save(GameEvening(id: game.id, rating: playedGame ? gameRating : nil, played: game.team ? gamePlayed : nil,
+                                          rpe: playedGame ? gameRPE : nil, wentWell: EveningOptions.areas.filter { wentWell.contains($0) },
+                                          toImprove: EveningOptions.areas.filter { needsWork.contains($0) }))
+    }
+
+    /// A very tired body (physical, kept apart from how hard the day was): the morning check-in asks how it feels, and
+    /// today's plan stays easier until then.
+    private func saveBody() {
+        guard let bodyFeel else { return }
+        let tired = AthleteContextStore.all.filter { $0.source == .reflection && $0.kind == .fatigue && Calendar.current.isDate($0.from, inSameDayAs: day) }
+        if bodyFeel == 3 {
+            // Saved again the same evening: the one event stands.
+            if tired.isEmpty {
+                AthleteContextStore.add(AthleteContextEvent(from: Calendar.current.startOfDay(for: day), kind: .fatigue, source: .reflection,
+                                                            reported: ["Body very tired in the evening"], regions: [.wholeBody], level: 2))
+            }
+        } else {
+            // Corrected the same evening: the morning doesn't ask about it, tomorrow isn't eased for it.
+            for event in tired where event.status == .open { AthleteContextStore.remove(event.id) }
+        }
+    }
+
+    // MARK: The end
+
+    private var donePage: some View {
+        PageWithButton(button: "Done", action: { dismiss() }) {
+            VStack(alignment: .leading, spacing: Space.s) {
+                ScreenTitle("Done for today.")
+                if let line = EveningEnd.line(before: tomorrowBefore, after: tomorrow), !isPaused {
+                    Text(verbatim: line)
+                        .font(.title3)
+                        .foregroundStyle(AppTheme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if isPaused {
+                careLine("Training is paused until a doctor clears you. Tell a parent or coach tonight.")
+            } else if bodyFeel == 4 {
+                careLine("Pain is saved, and tomorrow stays lighter around it until you say it's gone. Tell a coach or parent.")
+            } else if let insight {
+                Text(insight)
+                    .font(.body)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !isPaused {
+                RowGroup {
+                    PlainRow(title: "Add a note for next time") { show(.extraNote, forward: true) }
+                }
+            }
+            if pages.asksNextWeek, !pages.steps.contains(.nextWeek), !isPaused {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    QuestionLabel("How does next week look?")
+                    nextWeekPills
+                }
+            }
+        } link: { EmptyView() }
+        .appScreen()
+    }
+
+    private var isPaused: Bool { DayStatusStore.status() == .concussion }
+
+    private func careLine(_ text: String) -> some View {
+        Text(text)
+            .font(.body.weight(.medium))
+            .foregroundStyle(AppTheme.danger)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func reviewPage(_ review: (lessonID: String, question: CampusQuestion)) -> some View {
@@ -482,16 +983,14 @@ struct ReflectionSheet: View {
                     if reviewAnswer == nil { reviewAnswer = index }
                 }
                 if let reviewAnswer {
-                    Label(reviewAnswer == answer ? "Right. " + explain : tr("The answer: \(options[answer]). ") + explain,
+                    Label(reviewAnswer == answer ? AppLanguage.t("Right. ") + explain : tr("The answer: \(options[answer]). ") + explain,
                           systemImage: reviewAnswer == answer ? "checkmark.circle.fill" : "arrow.uturn.backward.circle.fill")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     // Optional: the day is already saved.
-                    Button("Not now") { closeReview() }
-                        .buttonStyle(.quiet)
-                        .frame(maxWidth: .infinity)
+                    QuietLink("Not now") { show(.done, forward: true) }
                 }
             }
         }
@@ -499,268 +998,7 @@ struct ReflectionSheet: View {
 
     private func finishReview(_ review: (lessonID: String, question: CampusQuestion), right: Bool) {
         CampusReview.record(reviewed: [review.lessonID], wrong: right ? [] : [review.lessonID])
-        closeReview()
-    }
-
-    private func closeReview() {
-        if completion == nil && insight == nil {
-            dismiss()
-        } else {
-            withAnimation(.easeInOut(duration: 0.25)) {
-                completion?.reflected = true
-                step = .done
-            }
-        }
-    }
-
-    private func scale(_ question: String, _ options: [String], unscaled: String? = nil, selection: Binding<Int?>) -> some View {
-        scale(question, options, unscaled: unscaled, selection: selection) { EmptyView() }
-    }
-
-    /// A scale page with what belongs under the answers (the kind switch, "Skip today") inside the page.
-    private func scale<Extra: View>(_ question: String, _ options: [String], unscaled: String? = nil, selection: Binding<Int?>,
-                                    @ViewBuilder extra: () -> Extra) -> some View {
-        let current = step
-        let backAction: (() -> Void)? = current == steps.first ? nil : { back() }
-        // One column of words, read top to bottom (easier check-ins), like the morning.
-        let rows = options.enumerated().map { CheckInOption($0.element, Double($0.offset + 1)) }
-        return QuestionPage(progress: progress, question: question, buttonEnabled: selection.wrappedValue != nil,
-                            onClose: { dismiss() }, onBack: backAction, onButton: { next(from: current) }, tone: .mind) {
-            ScaleList(options: rows, selected: selection.wrappedValue.flatMap { value in rows.first { $0.scale == value } },
-                      unscaled: unscaled.flatMap { title in rows.first { $0.title == title } }) { option in
-                selection.wrappedValue = option.scale
-                advance(from: current)
-            }
-            extra()
-        }
-    }
-
-    /// A tap only picks the answer; Next (or Save) moves on (owner, 2026-12-13: "it shouldn't auto continue" —
-    /// the athlete sees and can change the choice first).
-    private func advance(from current: Step) {}
-
-    /// What went well and what to improve, on one optional page: tap any, or skip.
-    private var howItWentPage: some View {
-        let last = step == steps.last
-        let empty = wentWell.isEmpty && needsWork.isEmpty && improveNote.trimmingCharacters(in: .whitespaces).isEmpty
-        return QuestionPage(progress: progress, question: "How did it go?", hint: "Optional — tap any that fit.",
-                            buttonTitle: last ? (empty ? "Skip and save" : "Save") : (empty ? "Skip" : "Next"),
-                            onClose: { dismiss() }, onBack: { back() }, onButton: { next(from: .wentWell) }, tone: .mind) {
-            VStack(alignment: .leading, spacing: Space.xl) {
-                VStack(alignment: .leading, spacing: Space.s) {
-                    QuestionSubtitle("Went well")
-                    ChoiceGrid(EveningOptions.areas, title: { (area: String) -> String in area },
-                               isSelected: { (area: String) -> Bool in wentWell.contains(area) }) { (area: String) in
-                        if wentWell.contains(area) { wentWell.remove(area) } else { wentWell.insert(area) }
-                    }
-                }
-                VStack(alignment: .leading, spacing: Space.s) {
-                    QuestionSubtitle("To improve")
-                    ChoiceGrid(EveningOptions.areas, title: { (area: String) -> String in area },
-                               isSelected: { (area: String) -> Bool in needsWork.contains(area) }) { (area: String) in
-                        if needsWork.contains(area) { needsWork.remove(area) } else { needsWork.insert(area) }
-                    }
-                    TextField("One small thing to try next time (optional)", text: $improveNote, axis: .vertical)
-                        .lineLimit(1...3)
-                        .font(.body)
-                        .fieldSurface()
-                }
-            }
-        }
-    }
-
-    private func areas(_ question: String, selection: Binding<Set<String>>, note: Binding<String>, placeholder: String) -> some View {
-        let current = step
-        let last = current == steps.last
-        let empty = selection.wrappedValue.isEmpty && note.wrappedValue.trimmingCharacters(in: .whitespaces).isEmpty
-        return QuestionPage(progress: progress, question: question, hint: "Tap any that fit.",
-                            buttonTitle: last ? "Save" : (empty ? "Skip" : "Next"),
-                            onClose: { dismiss() }, onBack: { back() }, onButton: { next(from: current) }, tone: .mind) {
-            VStack(alignment: .leading, spacing: Space.s) {
-                ChoiceGrid(EveningOptions.areas, title: { (area: String) -> String in area },
-                           isSelected: { (area: String) -> Bool in selection.wrappedValue.contains(area) }) { (area: String) in
-                    if selection.wrappedValue.contains(area) { selection.wrappedValue.remove(area) } else { selection.wrappedValue.insert(area) }
-                }
-                TextField(placeholder, text: note, axis: .vertical)
-                    .lineLimit(1...3)
-                    .font(.body)
-                    .fieldSurface()
-            }
-        }
-    }
-
-    private func next(from current: Step) {
-        guard step == current, let index = steps.firstIndex(of: current) else { return }
-        // Went back and nothing hurts after all: the pain this sheet saved goes again.
-        if current == .body, bodyFeel != 4 { takeBackPain() }
-        if index + 1 < steps.count {
-            forward = true
-            withAnimation(.easeInOut(duration: 0.25)) { step = steps[index + 1] }
-        } else {
-            save()
-        }
-    }
-
-    private func back() {
-        guard let index = steps.firstIndex(of: step), index > 0 else { return }
-        forward = false
-        withAnimation(.easeInOut(duration: 0.2)) { step = steps[index - 1] }
-    }
-
-    /// "Nothing to review today": the day counts as reflected, nothing asked.
-    private func saveNothing() {
-        if bodyFeel != 4 { takeBackPain() }
-        // An evening already saved (the Watch, earlier tonight) is never wiped by skipping.
-        if MindsetStore.reflection(on: day) == nil {
-            MindsetStore.saveEvening(hardness: nil, body: nil, practice: nil, wentWell: [], needsWork: [], learned: nil, on: day)
-        }
-        // That evening's reminder goes too (the reflected day's, also after midnight).
-        ReminderScheduler.markDone(reflection: true, now: day)
-        onSaved()
-        dismiss()
-    }
-
-    /// Pain after training is kept like pain in the check-in (no diagnosis), on
-    /// the day reflected on, joined with anything already said that day — as
-    /// soon as it's answered, so closing the sheet early doesn't lose it. The
-    /// head pauses training at once.
-    private func savePain() {
-        guard bodyFeel == 4, !painAreas.isEmpty, let painLevel else { return }
-        if painAreas.contains(.head), !paused { pauseForHead() }
-        let report = painAnswer.report(day: DayKey.of(day), areas: painAreas, level: painLevel, stored: PainStore.report(on: day))
-        PainStore.set(report, on: day)
-        HealthShare.send(kind: "pain", areas: report.areas, level: report.level, day: day)
-        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
-    }
-
-    /// The last answer counts: the day's report goes back to what it was before this sheet. A pause for the head stays —
-    /// only the Safety Center lifts it.
-    private func takeBackPain() {
-        guard painAnswer.takeBack(stored: PainStore.report(on: day)) else { return }
-        PainStore.set(painAnswer.before, on: day)
-        if let before = painAnswer.before {
-            HealthShare.send(kind: "pain", areas: before.areas, level: before.level, day: day)
-        } else {
-            HealthShare.send(kind: "painGone", day: day)
-        }
-        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
-    }
-
-    /// The practice answer is the practice: saved as (or joined into) the day's
-    /// `PracticeLog`, so the morning doesn't ask again and the twin reads how it
-    /// went. A log from a watch or Tell keeps its minutes and effort.
-    private func savePractice() {
-        guard practiceToday, let practice else { return }
-        let key = DayKey.of(day)
-        if practice == EveningOptions.didntGo {
-            // Didn't go: an answer this evening gave earlier goes; a log from a
-            // watch or Tell stands (something happened then), else no practice that day.
-            for log in PracticeLogStore.logs where log.day == key && log.note == EveningPractice.note { PracticeLogStore.delete(log) }
-            if PracticeLogStore.log(on: key) == nil {
-                PracticeOverride.set(false, on: key)
-                EveningPractice.setSkipped(true, on: key)
-            }
-            return
-        }
-        // Went after all: the evening's own "didn't go" is undone.
-        if EveningPractice.skipped(on: key) {
-            EveningPractice.setSkipped(false, on: key)
-            if PracticeOverride.hasPractice(on: key) == false { PracticeOverride.set(nil, on: key) }
-        }
-        guard let sportSlug else { return }
-        let existing = PracticeLogStore.log(on: key, sportSlug: sportSlug)
-        var log = existing ?? PracticeLog(day: key, sportSlug: sportSlug, types: [], hard: EveningOptions.practiceHard(dayHardness: hardness),
-                                          went: 0, mood: 0, note: EveningPractice.note)
-        log.went = EveningOptions.practiceWent(practice)
-        // The kind it was (on snow, dry land): on the log, and for the plan that day.
-        if let kind = practiceKind {
-            log.kind = kind.name
-            if practiceKindName != nil { PracticeSchedule.setKind(kind.name, on: day) }
-        }
-        // The athlete's own effort and minutes: their word wins over a watch's estimate.
-        if let practiceRPE {
-            log.rpe = practiceRPE
-            log.hard = PracticeLog.hard(fromRPE: practiceRPE)
-            if minutesKnown { log.minutes = practiceMinutes }
-        }
-        PracticeLogStore.save(log)
-    }
-
-    /// The game's evening answers: its rating (the hub shows it, never asks
-    /// it again), how much was played, how hard — the twin's game load.
-    private func saveGame(wentWell: [String], toImprove: [String]) {
-        guard let gameToRate, gameRating != nil || gamePlayed != nil || gameRPE != nil else { return }
-        CompetitionStore.save(GameEvening(id: gameToRate.id, rating: playedGame ? gameRating : nil, played: gameToRate.team ? gamePlayed : nil,
-                                          rpe: playedGame ? gameRPE : nil, wentWell: wentWell, toImprove: toImprove))
-    }
-
-    private func pauseForHead() {
-        DayStatusStore.set(.concussion, days: nil)
-        HealthShare.send(kind: "paused")
-        paused = true
-        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
-    }
-
-    private func save() {
-        // A quick double tap on the last scale queues two advances: save once.
-        guard !saved else { return }
-        saved = true
-        let order = EveningOptions.areas
-        let wellNote = wentWellNote.trimmingCharacters(in: .whitespacesAndNewlines)
-        let improve = improveNote.trimmingCharacters(in: .whitespacesAndNewlines)
-        MindsetStore.saveEvening(
-            hardness: restDay ? nil : dayHardness, body: bodyFeel, practice: practiceToday && practice != EveningOptions.didntGo ? practice : nil,
-            wentWell: order.filter { wentWell.contains($0) } + (wellNote.isEmpty ? [] : [wellNote]),
-            needsWork: order.filter { needsWork.contains($0) } + (improve.isEmpty ? [] : [improve]),
-            learned: learned.isEmpty ? nil : learned, on: day
-        )
-        // What a rated practice or game taught the twin — never next to pain (its own path).
-        let twinBefore = athlete.map { TwinPulse.before($0) }
-        savePractice()
-        // "Exams or busy": the coming week is lighter (the exam-week plan) and
-        // its nights stay out of the twin's sleep comparisons.
-        if busyNextWeek == true, let nextWeekStart { ScheduleStore.setManualExamWeek(nextWeekStart, true) }
-        saveGame(wentWell: order.filter { wentWell.contains($0) }, toImprove: order.filter { needsWork.contains($0) })
-        if let athlete, let twinBefore, (practiceWent && practiceRPE != nil) || gameRating != nil, bodyFeel != 4 {
-            TwinPulse.after(athlete, before: twinBefore, input: .evening)
-        }
-        ReminderScheduler.markDone(reflection: true, now: day)
-        // Tonight's answers shape tomorrow: the saved plan (Lock Screen card,
-        // Home's Tomorrow) is rebuilt now, not at the next app open.
-        defer { NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil) }
-        // A very tired body (physical, kept apart from how the day felt): the
-        // morning check-in asks how it feels, and today's plan stays easier until then.
-        let tired = AthleteContextStore.all.filter { $0.source == .reflection && $0.kind == .fatigue && Calendar.current.isDate($0.from, inSameDayAs: day) }
-        if bodyFeel == 3 {
-            // Saved again the same evening: the one event stands.
-            if tired.isEmpty {
-                AthleteContextStore.add(AthleteContextEvent(from: Calendar.current.startOfDay(for: day), kind: .fatigue, source: .reflection,
-                                                            reported: ["Body very tired in the evening"], regions: [.wholeBody], level: 2))
-            }
-        } else {
-            // Corrected the same evening: the morning doesn't ask about it, tomorrow isn't eased for it.
-            for event in tired where event.status == .open { AthleteContextStore.remove(event.id) }
-        }
-        // Sometimes one small thing back (V6 §19), never the same one twice in a row.
-        if let today = MindsetStore.reflection(on: day) {
-            let last = UserDefaults.standard.string(forKey: "reflection.lastInsight")
-            if let found = ReflectionInsight.make(today: today, recent: MindsetStore.reflections,
-                                                  practiceToday: practiceToday && practice != EveningOptions.didntGo, lastShown: last) {
-                insight = found.text
-                UserDefaults.standard.set(found.key, forKey: "reflection.lastInsight")
-            }
-        }
-        onSaved()
-        if review != nil {
-            withAnimation(.easeInOut(duration: 0.25)) { step = .review }
-        } else if completion == nil && insight == nil {
-            dismiss()
-        } else {
-            withAnimation(.easeInOut(duration: 0.25)) {
-                completion?.reflected = true
-                step = .done
-            }
-        }
+        show(.done, forward: true)
     }
 }
 
@@ -880,11 +1118,9 @@ struct BreathingView: View {
                                     Button { minutes = value } label: {
                                         Text(tr("\(value) min"))
                                             .font(.headline)
-                                            .foregroundStyle(minutes == value ? AppTheme.onAccent : AppTheme.ink)
+                                            .foregroundStyle(AppTheme.choiceInk(minutes == value))
                                             .frame(maxWidth: .infinity, minHeight: 56)
-                                            // V9: charcoal for the pick, glass for the rest.
-                                            .background(minutes == value ? AppTheme.accent : AppTheme.glass, in: Capsule())
-                                            .overlay { Capsule().strokeBorder(minutes == value ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
+                                            .choicePlate(minutes == value, in: Capsule())
                                     }
                                     .buttonStyle(.pressable)
                                     .accessibilityAddTraits(minutes == value ? .isSelected : [])
@@ -973,7 +1209,7 @@ struct VisualizationView: View {
                 Spacer()
                 ButtonRow {
                     if step > 0 {
-                        Button("Back") { self.step = step - 1 }
+                        Button(BackWord.button) { self.step = step - 1 }
                             .buttonStyle(.secondary)
                     }
                     Button(step == steps.count - 1 ? "Finish" : "Next") { advance() }
@@ -1010,12 +1246,10 @@ struct VisualizationView: View {
                                 ForEach(["Next", "Reset", "Attack", "Smooth", "Breathe"], id: \.self) { word in
                                     Button(word) { cueWord = word }
                                         .font(.subheadline.weight(.medium))
-                                        .foregroundStyle(cueWord == word ? AppTheme.onAccent : AppTheme.ink)
+                                        .foregroundStyle(AppTheme.choiceInk(cueWord == word))
                                         .padding(.horizontal, Space.m)
                                         .frame(minHeight: 44)
-                                        // V9: charcoal for the pick, glass for the rest.
-                                        .background(cueWord == word ? AppTheme.accent : AppTheme.glass, in: Capsule())
-                                        .overlay { Capsule().strokeBorder(cueWord == word ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
+                                        .choicePlate(cueWord == word, in: Capsule())
                                         .buttonStyle(.pressable)
                                         .accessibilityAddTraits(cueWord == word ? .isSelected : [])
                                 }

@@ -303,7 +303,7 @@ struct WorkoutCheckSheet: View {
                 if isFirst { firstPageButtons }
             }
         case .done:
-            QuestionPage(progress: 1, question: editing ? "Changed." : "Saved.", hint: "Here's what it changes now.", buttonTitle: "Done",
+            QuestionPage(progress: 1, question: editing ? "Changed." : "Saved.", buttonTitle: "Done",
                          onClose: finish, onButton: finish, tone: .training) {
                 summary
             }
@@ -440,12 +440,10 @@ struct WorkoutCheckSheet: View {
                     Button { bands[region] = band } label: {
                         Text(band.title)
                             .font(.subheadline.weight(.medium))
-                            .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.ink)
+                            .foregroundStyle(AppTheme.choiceInk(selected))
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            // V9: a compact value grid — charcoal for the pick, glass for the rest.
                             // Concentric with the track: its control radius less the 4 pt inset.
-                            .background(selected ? AppTheme.accent : AppTheme.glass,
-                                        in: RoundedRectangle(cornerRadius: Radius.control - Space.xxs, style: .continuous))
+                            .choicePlate(selected, in: RoundedRectangle(cornerRadius: Radius.control - Space.xxs, style: .continuous))
                     }
                     .buttonStyle(.pressable)
                     .accessibilityAddTraits(selected ? .isSelected : [])
@@ -477,68 +475,45 @@ struct WorkoutCheckSheet: View {
     /// Saved as practice: what it now counts as.
     private var practiceSummary: some View {
         VStack(alignment: .leading, spacing: Space.m) {
-            AuraCard(.training, focus: .topLeading, radius: 230) {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    Text(rating.map(WorkoutTagging.word) ?? "Not rated")
-                        .scaledFont(size: 32, weight: .regular, relativeTo: .largeTitle)
-                        .foregroundStyle(AppTheme.ink)
-                    Text(tr("\(minutes) min of \(practiceNoun), counted as your \(words.practice), not as an extra workout."))
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            ListRow(systemImage: "calendar", color: AppTheme.secondaryText, title: "In your calendar",
-                    detail: tr("\(words.Practice) on \(start.formatted(.dateTime.weekday(.wide)))")) { EmptyView() }
+            summaryLine(tr("\(minutes) min · \(effortWord)"), strong: true)
+            summaryLine(tr("Counts as your \(NowCard.inside(words.practice)), not as an extra workout."))
             if hurt { painResult }
         }
     }
 
+    private var effortWord: String { AppLanguage.t(rating.map(WorkoutTagging.word) ?? "Not rated") }
+
+    /// Only what still needs rest (F040): a part that is ready again already isn't news.
     private var workoutSummary: some View {
-        let ready = WorkoutTagging.readyAfter(answer, minutes: minutes)
+        let resting = WorkoutTagging.readyAfter(answer, minutes: minutes).filter { readyDay($0.days) > Calendar.current.startOfDay(for: .now) }
+        let distance = (healthDistance ?? typedKm).map { " · " + DistanceUnits.amount(km: $0) } ?? ""
         return VStack(alignment: .leading, spacing: Space.m) {
-            AuraCard(.training, focus: .topLeading, radius: 230) {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    Text(rating.map(WorkoutTagging.word) ?? "Not rated")
-                        .scaledFont(size: 32, weight: .regular, relativeTo: .largeTitle)
-                        .foregroundStyle(AppTheme.ink)
-                    Text(tr("\(minutes) min of \(activity.lowercased())\((healthDistance ?? typedKm).map { ", " + DistanceUnits.amount(km: $0) } ?? ""), counted as today's training."))
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            if !ready.isEmpty, !isPaused {
-                VStack(alignment: .leading, spacing: Space.xxs) {
-                    QuestionSubtitle("Ready for hard work again")
-                    ForEach(ready, id: \.region) { entry in
-                        ListRow(systemImage: Self.symbol(entry.region), color: AuraTone.training.mark,
-                                title: MuscleTraining.capitalized(entry.region.title)) {
-                            Text(readyText(entry.days))
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(AppTheme.ink)
-                                .padding(.horizontal, Space.s)
-                                .padding(.vertical, Space.xs)
-                                .background(AppTheme.glass, in: Capsule())
-                                .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
-                        }
-                    }
+            summaryLine(tr("\(activity) · \(minutes) min") + distance + " · " + effortWord, strong: true)
+            if !isPaused {
+                ForEach(resting, id: \.region) { entry in
+                    summaryLine(restLine(AppLanguage.t(MuscleTraining.capitalized(entry.region.title)), until: readyDay(entry.days)))
                 }
             }
-            ListRow(systemImage: "figure.stand.line.dotted.figure.stand", color: AppTheme.secondaryText, title: "ATHLE counts it",
-                    detail: "In your week and your muscles") { EmptyView() }
             if hurt { painResult }
         }
     }
 
-    private func readyText(_ days: Int) -> String {
+    private func summaryLine(_ text: String, strong: Bool = false) -> some View {
+        Text(verbatim: text)
+            .font(strong ? .title3.weight(.medium) : .title3)
+            .foregroundStyle(strong ? AppTheme.ink : AppTheme.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func readyDay(_ days: Int) -> Date {
         let calendar = Calendar.current
-        let day = calendar.date(byAdding: .day, value: days, to: calendar.startOfDay(for: start)) ?? .now
-        if day <= calendar.startOfDay(for: .now) { return "Ready now" }
-        if calendar.isDateInTomorrow(day) { return "Tomorrow" }
-        return day.formatted(.dateTime.weekday(.wide))
+        return calendar.date(byAdding: .day, value: days, to: calendar.startOfDay(for: start)) ?? .now
+    }
+
+    private func restLine(_ part: String, until day: Date) -> String {
+        if Calendar.current.isDateInTomorrow(day) { return tr("\(part): go easy until tomorrow") }
+        let weekday = day.formatted(Date.FormatStyle(locale: AppLanguage.locale).weekday(.wide))
+        return tr("\(part): go easy until \(weekday)")
     }
 
     private var defaultBand: WorkoutTagging.Band { WorkoutTagging.band(forRating: rating ?? 5) }
@@ -892,17 +867,12 @@ struct EffortScale: View {
         return Button { rating = value } label: {
             Text("\(value)")
                 .font(.title3.weight(.medium).monospacedDigit())
-                .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.ink)
+                .foregroundStyle(AppTheme.choiceInk(selected))
                 .frame(maxWidth: .infinity, minHeight: 56)
-                // V9: a compact value grid — charcoal for the pick, glass for the rest.
-                .background(selected ? AppTheme.accent : AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
-                        .strokeBorder(selected ? Color.clear : AppTheme.glassEdge, lineWidth: 1)
-                }
+                .choicePlate(selected, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
                 .overlay(alignment: .topTrailing) {
                     if estimate == value {
-                        Circle().fill(selected ? AppTheme.onAccent : AuraTone.training.mark).frame(width: 6, height: 6).padding(Space.xs)
+                        Circle().fill(AuraTone.training.mark).frame(width: 6, height: 6).padding(Space.xs)
                     }
                 }
                 .animation(.easeOut(duration: 0.15), value: selected)

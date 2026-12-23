@@ -2,10 +2,9 @@ import SwiftData
 import SwiftUI
 import WatchKit
 
-/// §16: the morning check-in on the wrist, V9 (2026-12-11): one question at a time, ordered words in one column
-/// (never numbers, never preselected), pain always asked on its own with the area (head first) and the stop
-/// prompt. With a watch that measured the night, sleep and energy come from Apple Health and it's soreness and
-/// pain. Saved through the same CheckInStore the phone uses; where it hurts goes to the phone.
+/// §16: the morning check-in on the wrist: the phone's questions in the phone's words (#40, decision 6), one at a time,
+/// nothing preselected. Does anything hurt, sick or told to rest, then sleep and how it feels. A measured night isn't asked
+/// for its hours. Saved through the same CheckInStore the phone uses; where it hurts goes to the phone.
 struct WatchCheckInView: View {
     let athlete: Athlete
     let onDone: () -> Void
@@ -18,17 +17,19 @@ struct WatchCheckInView: View {
     @State private var stress: Int?
     @State private var illness: IllnessAnswer?
     @State private var saved = false
-    /// Sleep (hours, quality) and energy from Health; nil until loaded or when missing.
-    @State private var measured: (hours: Double, sleep: Int, energy: Int)?
+    /// The band tapped (0: not sure), and the hours Health measured.
+    @State private var toldHours: Double?
+    @State private var measured: Double?
     @State private var loaded = false
     @State private var askingPain = false
     @State private var painArea: PainArea?
 
-    private enum Question { case sleep, soreness, energy, stress, pain, illness }
+    private enum Question { case hours, sleep, soreness, energy, stress, pain, illness }
 
     private var questions: [Question] {
         // F063: safety first (pain, then "sick or told to rest"), then the rest; the last answer saves.
-        measured == nil ? [.pain, .illness, .sleep, .soreness, .energy, .stress] : [.pain, .illness, .soreness]
+        // How well and how much energy are never worked out from a sensor: the athlete says them, as on the phone.
+        [.pain, .illness] + (measured == nil ? [.hours] : []) + [.sleep, .energy, .soreness, .stress]
     }
 
     var body: some View {
@@ -57,26 +58,31 @@ struct WatchCheckInView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
                 progress
-                if let measured, step == questions.firstIndex(of: .soreness) {
-                    Text(tr("\(WatchFormat.hours(measured.hours)) of sleep from your watch"))
+                if let measured, question == .sleep {
+                    Text(verbatim: tr("\(WatchFormat.hours(measured)), from Apple Health"))
                         .font(.system(size: 12))
                         .foregroundStyle(WatchInk.secondary)
                 }
                 switch question {
-                case .sleep:
-                    ask("How did you sleep?", ["Great", "Good", "Okay", "Poorly", "Very badly"], values: [5, 4, 3, 2, 1]) { sleep = $0 }
-                case .soreness:
-                    ask("How sore are you?", ["Not at all", "A little", "Some", "Quite", "Very"], values: [1, 2, 3, 4, 5]) { soreness = $0 }
-                case .energy:
-                    ask("Your energy?", ["Buzzing", "Good", "Okay", "Low", "Drained"], values: [5, 4, 3, 2, 1]) { energy = $0 }
-                case .stress:
-                    ask("Stress, school, life?", ["Calm", "A bit", "Some", "A lot", "Too much"], values: [1, 2, 3, 4, 5]) { stress = $0 }
+                case .hours: ask("How long did you sleep?", CheckInWords.sleepHours) { toldHours = $0.value }
+                case .sleep: ask("How did you sleep?", CheckInWords.sleepQuality) { sleep = $0.scale }
+                case .energy: ask("Energy", CheckInWords.energy) { energy = $0.scale }
+                case .soreness: ask("Sore muscles", CheckInWords.soreness) { soreness = $0.scale }
+                case .stress: ask("Stress", CheckInWords.stress) { stress = $0.scale }
                 case .pain:
-                    Text("Any pain?").font(.system(size: 17, weight: .semibold))
-                    option("No pain") { advance() }
-                    option("Yes, something hurts") { askingPain = true }
+                    Text("Does anything hurt?").font(.system(size: 17, weight: .semibold))
+                    Text("Not normal sore muscles.").font(.system(size: 12)).foregroundStyle(WatchInk.secondary)
+                    option("No") { advance() }
+                    option("Yes") { askingPain = true }
                 case .illness:
-                    ask("Are you sick, or told to rest?", ["No", "Not sure", "Yes"], values: [0, 1, 2]) { illness = [IllnessAnswer.no, .unsure, .yes][$0] }
+                    Text("Are you sick, or told to rest?").font(.system(size: 17, weight: .semibold))
+                    Text("By a doctor, athletic trainer or coach.").font(.system(size: 12)).foregroundStyle(WatchInk.secondary)
+                    ForEach([IllnessAnswer.no, .unsure, .yes], id: \.self) { answer in
+                        option(answer.title) {
+                            illness = answer
+                            advance()
+                        }
+                    }
                 }
             }
         }
@@ -93,12 +99,12 @@ struct WatchCheckInView: View {
         .accessibilityHidden(true)
     }
 
-    private func ask(_ title: String, _ words: [String], values: [Int], set: @escaping (Int) -> Void) -> some View {
+    private func ask(_ title: String, _ options: [CheckInOption], set: @escaping (CheckInOption) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(title).font(.system(size: 17, weight: .semibold))
-            ForEach(Array(words.enumerated()), id: \.offset) { index, word in
-                option(word) {
-                    set(values[index])
+            ForEach(options, id: \.self) { word in
+                option(word.title) {
+                    set(word)
                     WKInterfaceDevice.current().play(.click)
                     advance()
                 }
@@ -113,11 +119,14 @@ struct WatchCheckInView: View {
 
     /// Pain leaves for the phone at once, so it counts even when the rest of the check-in is never finished.
     private func report(_ area: PainArea) {
-        PhoneWatchBridge.shared.sendToPhone(day: DayKey.of(.now), pain: true, painAreas: [area], painLevel: .some)
+        PhoneWatchBridge.shared.sendToPhone(day: DayKey.of(.now), pain: true, painAreas: [area], painLevel: Self.level(area))
         WKInterfaceDevice.current().play(.notification)
         askingPain = false
         painArea = area
     }
+
+    /// The wrist doesn't ask how much. The chest is told at the strictest level, as on the phone: nothing starts today.
+    static func level(_ area: PainArea) -> PainLevel { area == .chest ? .lot : .some }
 
     private func option(_ text: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -141,8 +150,9 @@ struct WatchCheckInView: View {
         if soreness == nil { assumed.append("soreness") }
         if stress == nil { assumed.append("mood") }
         let entry = WatchCheckInInbox.Entry(
-            day: DayKey.of(.now), sleepQuality: sleep ?? measured?.sleep ?? 3, sleepHours: measured?.hours, soreness: soreness ?? 2,
-            energy: energy ?? measured?.energy ?? 3, stress: stress ?? yesterday?.stress ?? 2, illness: illness?.rawValue, assumed: assumed)
+            day: DayKey.of(.now), sleepQuality: sleep ?? 3, sleepHours: measured ?? toldHours.flatMap { $0 > 0 ? $0 : nil },
+            soreness: soreness ?? 2,
+            energy: energy ?? 3, stress: stress ?? yesterday?.stress ?? 2, illness: illness?.rawValue, assumed: assumed)
         _ = try? CheckInStore(modelContext: modelContext).submit(
             athlete: athlete, sleepQuality: entry.sleepQuality, sleepHours: entry.sleepHours, soreness: entry.soreness,
             energy: entry.energy, stress: entry.stress
@@ -156,19 +166,16 @@ struct WatchCheckInView: View {
 
     private func load() async {
         guard !loaded else { return }
-        let health = HealthKitManager.shared
-        if let hours = await health.sleepHours() {
-            let energy = WearablePrefill.energy(restingHeartRate: await health.restingHeartRate(), hrv: await health.heartRateVariability())
-            if let energy { measured = (hours, WearablePrefill.sleepQuality(hours: hours), energy) }
-        }
+        measured = await HealthKitManager.shared.sleepHours()
         loaded = true
     }
 }
 
-/// The evening reflection on the wrist: how hard, how the body feels, and whether something hurt — sent to the phone.
+/// The evening on the wrist: how hard, and how the body feels in the phone's four answers (B072). "Something hurts" asks
+/// where; everything goes to the phone.
 struct WatchReflectionView: View {
     let onDone: () -> Void
-    @State private var hardness: Int?
+    @State private var effort: EffortWord?
     @State private var feel: Int?
     @State private var askingPain = false
     @State private var painArea: PainArea?
@@ -183,17 +190,19 @@ struct WatchReflectionView: View {
                 } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 5) {
-                            if hardness == nil {
+                            if effort == nil {
                                 Text("How hard was today?").font(.system(size: 17, weight: .semibold))
-                                options([("Easy", 1), ("Okay", 2), ("Hard", 3), ("Very hard", 4)]) { hardness = $0 }
-                            } else if feel == nil {
-                                Text("How does your body feel?").font(.system(size: 17, weight: .semibold))
-                                // The phone's scale (`EveningOptions.body`): 1 good, 2 tired, 3 very tired; 4 is pain, asked next.
-                                options([("Fresh", 1), ("Okay", 1), ("Sore", 2), ("Beaten up", 3)]) { feel = $0 }
+                                options(EffortWord.allCases.map { ($0.title, $0.rawValue) }) { effort = EffortWord(rawValue: $0) }
                             } else {
-                                Text("Did anything hurt?").font(.system(size: 17, weight: .semibold))
-                                options([("No", 0), ("Yes", 1)]) { answer in
-                                    if answer == 1 { askingPain = true } else { finish(pain: nil) }
+                                Text("How does your body feel?").font(.system(size: 17, weight: .semibold))
+                                // 1 good, 2 tired, 3 very tired, 4 something hurts: the phone's scale.
+                                options(EveningOptions.body.enumerated().map { ($0.element, $0.offset + 1) }) { value in
+                                    if value == EveningOptions.body.count {
+                                        askingPain = true
+                                    } else {
+                                        feel = value
+                                        finish(pain: nil)
+                                    }
                                 }
                             }
                         }
@@ -206,10 +215,11 @@ struct WatchReflectionView: View {
 
     private func finish(pain: PainArea?) {
         let day = DayKey.of(.now)
+        let hardness = effort.map { EveningOptions.hardness(fromRPE: $0.rawValue) }
         let body = EveningOptions.bodyValue(felt: feel, hurt: pain != nil)
         MindsetStore.saveEvening(hardness: hardness, body: body, practice: nil, wentWell: [], needsWork: [], learned: nil)
         PhoneWatchBridge.shared.sendToPhone(day: day, hardness: hardness, body: body, pain: pain != nil,
-                                            painAreas: pain.map { [$0] } ?? [], painLevel: pain == nil ? nil : .some)
+                                            painAreas: pain.map { [$0] } ?? [], painLevel: pain.map(WatchCheckInView.level))
         WKInterfaceDevice.current().play(.success)
         onDone()
     }
