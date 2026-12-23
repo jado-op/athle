@@ -1,0 +1,29 @@
+{
+  "title": "Football linebacker, 17, knows the basics, 90-minute gym habit",
+  "focus": "A picked 90 minutes still means half an hour in the first two workouts.",
+  "athlete": {
+    "id": "sim27-118",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "football",
+    "position": "linebacker",
+    "age": 17,
+    "gymLength": 90,
+    "newcomer": true,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 84,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

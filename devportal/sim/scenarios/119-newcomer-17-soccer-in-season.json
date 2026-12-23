@@ -1,0 +1,43 @@
+{
+  "title": "Soccer forward, 17, knows the basics, a game every Saturday",
+  "focus": "Joining in season, one break of three weeks.",
+  "athlete": {
+    "id": "sim27-119",
+    "equipment": "fullGym",
+    "experience": "intermediate",
+    "sport": "soccer",
+    "position": "forward",
+    "age": 17,
+    "newcomer": true,
+    "joinDay": 1,
+    "goals": [
+      "acceleration"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120,
+    "gameDays": [
+      6
+    ]
+  },
+  "days": 84,
+  "events": [
+    {
+      "kind": "break",
+      "day": 0,
+      "until": 0
+    },
+    {
+      "kind": "break",
+      "day": 35,
+      "until": 55
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

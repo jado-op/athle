@@ -1025,6 +1025,7 @@ private struct BuildState {
         if day.gymComeback || StarterRules.isLearning(day), [.primaryStrength, .secondaryStrength, .accessory].contains(block), dose.sets > StarterRules.learningSets {
             dose.sets = StarterRules.learningSets
         }
+        if StarterRules.isLearning(day), block == .skill { dose.sets = min(dose.sets, StarterRules.learningSets) }
         if day.tapering, [.primaryStrength, .secondaryStrength, .accessory, .power].contains(block), dose.sets > 1 {
             dose.sets = (dose.sets + 1) / 2
             if dose.kind == plyometricDoseKind, let contacts = dose.contacts { dose.contacts = max(3, contacts / 2) }

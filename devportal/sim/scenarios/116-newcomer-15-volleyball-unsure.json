@@ -1,0 +1,30 @@
+{
+  "title": "Volleyball outside hitter, 15, \"Not sure\", full gym",
+  "focus": "The unasked beginner: starts light, two days a week until the season is known.",
+  "athlete": {
+    "id": "sim27-116",
+    "equipment": "fullGym",
+    "experience": "unsure",
+    "sport": "volleyball",
+    "position": "outside-hitter",
+    "format": "indoor",
+    "age": 15,
+    "newcomer": true,
+    "seasonKnownDay": 21,
+    "goals": [
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 84,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

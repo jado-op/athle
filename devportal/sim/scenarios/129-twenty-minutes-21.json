@@ -1,0 +1,33 @@
+{
+  "title": "Rugby back, 21, experienced, says 20 minutes every day",
+  "focus": "Twenty minutes for somebody who usually takes an hour.",
+  "athlete": {
+    "id": "sim27-129",
+    "equipment": "fullGym",
+    "experience": "experienced",
+    "sport": "rugby",
+    "age": 21,
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "limitedTime",
+      "day": 0,
+      "until": 55,
+      "minutes": 20
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}
