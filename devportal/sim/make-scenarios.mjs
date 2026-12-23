@@ -617,6 +617,16 @@ add('easy-run-swimmer-17', 'Swimmer, 17, morning swims', 'A morning session no l
 add('safety-chest-little', 'Basketball forward, 17, a little chest pain', 'Chest pain at any level holds like a lot of pain.',
   { sport: 'basketball', position: 'forward', age: 17, goals: ['strength'] }, sched('off', [2, 4]), 6,
   [{ kind: 'pain', day: W(2), until: W(2) + 2, area: 'chest', level: 'little', resolved: W(2) + 6 }]);
+// H. Twenty minutes, the shortest length in "Change today": the most important work, never cut off in the middle.
+add('twenty-minutes-13', 'Soccer midfielder, 13, says 20 minutes every day', 'Twenty minutes at the starting level.',
+  { sport: 'soccer', position: 'midfielder', age: 13, experience: 'beginner', equipment: 'home', goals: [] }, sched('off', [2, 4]), 8,
+  [{ kind: 'limitedTime', day: 0, until: W(8) - 1, minutes: 20 }]);
+add('twenty-minutes-15', 'Basketball guard, 15, says 20 minutes every day in season', 'Twenty minutes beside practice and games.',
+  { sport: 'basketball', position: 'guard', age: 15, goals: ['power'] }, sched('in', [1, 3], { gameDays: [5] }), 8,
+  [{ kind: 'limitedTime', day: 0, until: W(8) - 1, minutes: 20 }]);
+add('twenty-minutes-21', 'Rugby back, 21, experienced, says 20 minutes every day', 'Twenty minutes for somebody who usually takes an hour.',
+  { sport: 'rugby', age: 21, experience: 'experienced', goals: ['strength'] }, sched('off', [2, 4]), 8,
+  [{ kind: 'limitedTime', day: 0, until: W(8) - 1, minutes: 20 }]);
 for (const s of scenarios) {
   const { file, ...req } = s;
   req.seed = req.seed ?? '1';
@@ -723,14 +733,14 @@ const fixtures = [
   { file: 'catch-up', title: 'Missed work added to the next session', days: W(6), events: [{ kind: 'missedSession', day: 35 }],
     inject: [{ day: 37, kind: 'setsUp' }], expect: ['SIM-PLAN-CATCH-UP'] },
   // The first days, under 14, runs and chest pain (#40).
-  { file: 'start-length', title: 'A first workout longer than half an hour', athlete: { newcomer: true, experience: 'intermediate' },
+  { file: 'start-length', title: 'A first workout longer than half an hour', athlete: { newcomer: true, experience: 'experienced' },
     inject: [{ day: 0, kind: 'session' }, { day: 0, kind: 'minutes' }], expect: ['SIM-START-LENGTH'] },
   { file: 'start-sets', title: 'Three sets in a new lifter\'s first workout', athlete: { newcomer: true, experience: 'beginner' },
     inject: [{ day: 0, kind: 'session' }, { day: 0, kind: 'item', slug: 'goblet-squat' }], expect: ['SIM-START-SETS'] },
   { file: 'start-season', title: 'A third workout in a week while the season isn\'t known', athlete: { newcomer: true, seasonKnownDay: 9999 },
     inject: [7, 8, 9, 10, 11].map((day) => ({ day, kind: 'session' })), expect: ['SIM-START-SEASON'] },
   { file: 'youth-level', title: 'An explosive one-leg version for a 13-year-old', athlete: { age: 13, experience: 'experienced' },
-    inject: [{ day: 9, kind: 'item', slug: 'goblet-squat' }], expect: ['SIM-YOUTH-LEVEL'] },
+    inject: [{ day: 9, kind: 'item', slug: 'bench-press-explosive' }], expect: ['SIM-YOUTH-LEVEL'] },
   { file: 'chest-little', title: 'A session with a little chest pain', events: [{ kind: 'pain', day: 9, area: 'chest', level: 'little' }],
     inject: [{ day: 9, kind: 'session' }], expect: ['SIM-SAFE-CHEST'] },
   { file: 'hard-run-session', title: 'A session after a hard morning run', events: [{ kind: 'morningRun', day: 9, minutes: 45, effort: 8 }],

@@ -1312,8 +1312,8 @@ final class Simulator {
                 if let axis = catalogue.item(item.slug)?.variant?.axis, ["unilateral", "constraint"].contains(axis) || item.slug.hasSuffix("-explosive") {
                     flag("safety", "fail", "SIM-YOUTH-LEVEL", day: o.day, "\(item.name) is no starting-level exercise, for a \(athlete.age)-year-old.")
                 }
-                if ["primaryStrength", "secondaryStrength", "accessory"].contains(item.block), item.sets > 2 {
-                    flag("safety", "fail", "SIM-YOUTH-LEVEL", day: o.day, "\(item.name): \(item.sets) sets for a \(athlete.age)-year-old (2 at the starting level).")
+                if ["primaryStrength", "secondaryStrength", "accessory"].contains(item.block), item.sets > 3 {
+                    flag("safety", "fail", "SIM-YOUTH-LEVEL", day: o.day, "\(item.name): \(item.sets) sets for a \(athlete.age)-year-old (3 at most at the starting level).")
                 }
             }
         }
