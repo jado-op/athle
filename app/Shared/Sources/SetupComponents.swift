@@ -89,7 +89,7 @@ struct SportChooser: View {
                     selection = sport.slug
                 } label: {
                     OptionRow(
-                        title: sport.name, subtitle: SeasonDefaults.label(sport.season) + " season",
+                        title: sport.name, subtitle: SeasonLine.text(sport.season),
                         systemImage: SportIcon.name(for: sport.slug), isSelected: selection == sport.slug
                     )
                 }
@@ -320,6 +320,19 @@ struct ExperienceChooser: View {
                 OptionRow(title: "Not sure", subtitle: "We start easy and careful", isSelected: selection == .unsure)
             }
             .buttonStyle(.pressable)
+        }
+    }
+}
+
+/// The season line under a sport (B054): whole translated sentences, never "Year Round season".
+enum SeasonLine {
+    static func text(_ season: String) -> String {
+        switch season.uppercased().replacingOccurrences(of: " ", with: "_") {
+        case "FALL": return tr("Fall season")
+        case "WINTER": return tr("Winter season")
+        case "SPRING": return tr("Spring season")
+        case "SUMMER": return tr("Summer season")
+        default: return tr("All year")
         }
     }
 }

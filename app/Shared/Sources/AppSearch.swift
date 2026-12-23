@@ -175,12 +175,11 @@ enum AppSearch {
         }
     }
 
-    /// Lessons the athlete can open now: done ones, and the next of each unit.
+    /// Every lesson (B141): Campus lists and opens them all, so search finds them all.
     static func lessons(learned: Set<String>) -> [AppSearchEntry] {
         campusTopics.flatMap { topic in
-            topic.lessons.enumerated().compactMap { index, lesson -> AppSearchEntry? in
+            topic.lessons.enumerated().compactMap { _, lesson -> AppSearchEntry? in
                 let done = learned.contains(lesson.id)
-                guard done || index == 0 || learned.contains(topic.lessons[index - 1].id) else { return nil }
                 return AppSearchEntry(id: "lesson.\(lesson.id)", section: .lessons, title: lesson.title,
                                       detail: tr("\(topic.title) · \(lesson.minutes) min\(done ? " · done" : "")"),
                                       systemImage: "graduationcap.fill", keywords: [topic.title, topic.subtitle], target: .lesson(lesson.id))

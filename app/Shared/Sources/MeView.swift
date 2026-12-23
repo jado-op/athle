@@ -756,6 +756,7 @@ struct SportEditorSheet: View {
     @State private var positionSlug: String?
     @State private var formatSlug: String?
     @State private var choosingPosition = false
+    @State private var showingPaywall = false
 
     private var sport: SportInfo? { sportSlug.flatMap { allSportsBySlug[$0] } }
 
@@ -781,6 +782,7 @@ struct SportEditorSheet: View {
                 }
             }
         }
+        .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .multipleSports)
         .onAppear {
             sportSlug = athlete.activeSport?.sportSlug
             positionSlug = athlete.activeSport?.positionSlug
@@ -788,17 +790,30 @@ struct SportEditorSheet: View {
         }
     }
 
+    /// B178: a changed sport counts against the monthly allowance and never makes a second copy of a sport
+    /// the athlete already has; changing only the position or format stays free.
     private func save() {
         guard let sport else { return }
         if let existing = athlete.activeSport {
             if existing.sportSlug != sport.slug {
-                let defaults = SeasonDefaults.dates(for: sport)
-                existing.seasonStart = defaults.start
-                existing.seasonEnd = defaults.end
+                guard SportSwitchLedger.canSwitch else { showingPaywall = true; return }
+                if let other = athlete.sports.first(where: { $0.sportSlug == sport.slug && $0.id != existing.id }) {
+                    other.positionSlug = positionSlug
+                    other.formatSlug = formatSlug
+                    athlete.switchSport(to: other)
+                } else {
+                    let defaults = SeasonDefaults.dates(for: sport)
+                    existing.seasonStart = defaults.start
+                    existing.seasonEnd = defaults.end
+                    existing.sportSlug = sport.slug
+                    existing.positionSlug = positionSlug
+                    existing.formatSlug = formatSlug
+                }
+                SportSwitchLedger.record()
+            } else {
+                existing.positionSlug = positionSlug
+                existing.formatSlug = formatSlug
             }
-            existing.sportSlug = sport.slug
-            existing.positionSlug = positionSlug
-            existing.formatSlug = formatSlug
         } else {
             let defaults = SeasonDefaults.dates(for: sport)
             modelContext.insert(AthleteSport(sportSlug: sport.slug, positionSlug: positionSlug, formatSlug: formatSlug, seasonStart: defaults.start, seasonEnd: defaults.end, isPrimary: true, athlete: athlete))
