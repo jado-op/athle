@@ -39,6 +39,12 @@
 *Easy mobility* stays open when ill and on the first days back, as the Workout tab always allowed. Not after a head injury, on a "Sick / rest" day, or with a lot of pain.
 An exercise ATHLE does not know never counts as easy, and is left out while something hurts.
 
+## Found while checking: a head-injury pause could be lifted by accident (N23)
+
+While training was paused, search still opened "Kind of day". It started on "active". **One tap on save ended the pause, without any doctor.** Sick, travel or holiday did the same.
+ATHLE's own rule was already that only the Safety Center may end it. Now the place that stores the status refuses everything else, and "Kind of day" leads to the Safety Center during a pause.
+Shown with the app's own file before and after: four of four choices lifted the pause, now none does. "A doctor has cleared me" still does. ATHLE takes the athlete's word for that, as before.
+
 ## Weights after pain: the whole path
 
 | Moment | What happens to a lift that loads the area |
@@ -65,7 +71,7 @@ The sentence is the one the rule already had. Someone whose answer was a mistake
 |---|---|
 | Engine tests on the real exercise library | 703 run, 0 failed |
 | New gate tests | 18: every rule, every source, unknown exercises, interrupted workout, day 1 to 11, several areas, healthy athlete unchanged |
-| App tests | 7 more: ill before and after building, corrected answer, own/coach/library, restart offline, pain after building, Watch report. **Mac run pending** |
+| App tests | 7 more: ill before and after building, corrected answer, own/coach/library, restart offline, pain after building, Watch report. [First full Mac run](https://github.com/jado-op/athle/actions/runs/51071214282): app, Watch and UI tests build; UI tests pass; 1,048 of 1,052 app tests pass, 3 are skipped (food log, switched off), **1 failed**. The app was right and the test wrong: it forgot that a sick day before the head injury still means two easy days. Test corrected in `86f3d56`; **new Mac run pending** |
 | **Breaking each guard on purpose** | 20 deliberate faults in the gate and the weight rule. 18 were caught at once. One survivor led to a missing check, now added. The other is covered by a second line of defence; removing both is caught |
 | Simulated athletes | 113, no safety violation |
 | **Breaking the weight rule in the simulator** | At first **nothing** failed: none of the 111 athletes reached the situation. Two were added whose lifts were due for a step up; both now fail without the rule |

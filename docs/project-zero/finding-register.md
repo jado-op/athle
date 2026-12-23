@@ -21,7 +21,7 @@ Last updated 2026-12-22. Corrections are on `claude/vigilant-hypatia-r1rwtg`, **
 | Structural (C1–C11) | C3, C8, C10 | – | C1, C2, C4, C5, C6, C7, C9, C11 |
 | Found while correcting (N1–N22) | N1, N2, N4–N7, N22 | N3 | N8–N21 |
 
-**The two safety points N5 and N6 are corrected on this branch; the Mac run for them is still pending.** What still needs a decision there is listed as [S1 to S6](03-safety-gate.md#decisions-not-made-here).
+**The safety points N5, N6 and N23 are corrected on this branch.** The [first Mac run](https://github.com/jado-op/athle/actions/runs/51071214282) had one failing test, a mistake in the test itself; the run with the correction is pending. What still needs a decision there is listed as [S1 to S6](03-safety-gate.md#decisions-not-made-here).
 
 ## Root cause 1 · A guess is stored like an answer
 
@@ -115,6 +115,7 @@ The app saved assumed values in the same place as the athlete's own, so nothing 
 | N20 | Two warning rules of our own can meet: jumps on the day after 24 landings | Before this work, for one simulated athlete returning from a break | Look at the rule | open | simulator finds it | Not caused by the corrections |
 | N21 | Private calendar links, practice notes, game reflections and chosen "struggles" are stored readable on our server | New names go up readable unless someone thinks of sealing them (`CloudSync.settingGroup`) | Seal these groups; a test for every new name | open | none | [Handover](04-privacy-handover.md), decision P2 |
 | N22 | The 111 simulated athletes never met a step up during a return from pain, so the simulator could not see N6 | Found by breaking the rule on purpose | Two athletes and a planted fault added (`f104e60`, `d51b9c4`) | corrected | simulator | Other rules may have the same blind spot: stage 3 |
+| N23 | A head-injury pause ended when the athlete saved "Kind of day", found through search, without a doctor | Every caller could overwrite the status | Only the Safety Center's button ends it (`86f3d56`) | corrected | Xcode, Mac run pending | ATHLE believes the athlete that a doctor cleared them |
 
 Stage 3 has its own list, T1 to T13: [training and long-term development](stage-3/00-training-and-development.md#what-we-found). None is corrected yet.
 
@@ -133,5 +134,6 @@ Stage 3 has its own list, T1 to T13: [training and long-term development](stage-
 | `45883af` | N4 and N7 |
 | `57a6b65` | N5 and N6: the safety gate |
 | `f104e60`, `d51b9c4` | Simulator checks for N6 |
+| `86f3d56` | N23: head-injury pause |
 
 No training volume, formula or medical rule was added. Two existing rules reach further than before: the 14-day comeback also holds the weight (A6), and temperature no longer counts alone (C3).
