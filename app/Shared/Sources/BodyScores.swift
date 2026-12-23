@@ -62,8 +62,9 @@ public enum BodyScores {
         public var sign: Sign? = nil
 
         /// Off its usual, in the direction that costs recovery: the line the page has always used. Breathing and
-        /// temperature are only ever in the list when they are raised, so they count as off whenever they are there.
-        public var isOff: Bool { sign == .breathing || sign == .temperature || pull <= -0.15 }
+        /// temperature are only ever in the list when they are raised, so they count as off whenever they are there; the check-in by the line
+        /// that also caps the word (z −0.3), so the word and the sentence never disagree.
+        public var isOff: Bool { sign == .breathing || sign == .temperature || pull <= (sign == .checkIn ? -0.12 : -0.15) }
     }
 
     public enum Sign: String, Sendable, Equatable, Hashable, CaseIterable {
@@ -211,7 +212,9 @@ public enum BodyScores {
         public var told = false
         public var id: String { region.rawValue }
 
-        public var label: String {
+        public var label: String { Self.label(region) }
+
+        public static func label(_ region: GymRegion) -> String {
             switch region {
             case .lower: "Legs"
             case .core: "Core"

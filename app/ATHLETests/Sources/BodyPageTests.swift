@@ -134,4 +134,12 @@ final class BodyPageTests: XCTestCase {
         XCTAssertEqual(all.first { $0.id == "perf.custom.x" }?.fromTo, "8 → 10", "no unit is a number, not yes")
         XCTAssertEqual(all.map { WhatChanged.part(of: $0) }, [.strength, .strength, .strength])
     }
+
+    func testRunningDistanceStartsWithTheFirstRun() {
+        func run(_ back: Int, _ km: Double?, _ activity: String = "Run") -> KnowledgeInput.Cardio { .init(date: day(back), activity: activity, minutes: 30, km: km) }
+        let weeks = WhatChanged.weeklyRunning([run(0, 5), run(15, 4), run(15, 3), run(8, 20, "Ride"), run(20, nil)], now: now, calendar: calendar)
+        XCTAssertEqual(weeks.first?.value, 7)
+        XCTAssertEqual(weeks.last?.value, 5)
+        XCTAssertTrue(WhatChanged.weeklyRunning([], now: now, calendar: calendar).isEmpty)
+    }
 }

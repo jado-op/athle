@@ -141,6 +141,8 @@ struct RecoveryPage: View {
     /// Resting heart rate, one device, against the athlete's own range (`TwinReadings`).
     let resting: TwinReading?
     let lines: [KnowledgeLine]
+    /// When and from what it was read, for the row that explains it.
+    let sources: String
     let onCheckIn: () -> Void
     let open: (TwinRoute) -> Void
 
@@ -162,6 +164,7 @@ struct RecoveryPage: View {
                     "HRV counts most, then your check-in, then resting heart rate and sleep.",
                     "\u{201C}Usually\u{201D} means the middle of your last 4 weeks. It needs 14 nights.",
                     "Recovery alone never decides your workout.",
+                    sources,
                 ])
             }
         }

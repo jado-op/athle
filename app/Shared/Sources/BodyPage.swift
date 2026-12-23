@@ -298,6 +298,18 @@ public enum WhatChanged {
         return rest.filter { $0.better == true }.max { $0.size < $1.size } ?? rest.max { $0.size < $1.size }
     }
 
+    /// Kilometres run a week, oldest first, this week last: only runs with a distance.
+    public static func weeklyRunning(_ cardio: [KnowledgeInput.Cardio], now: Date, weeks: Int = 12, calendar: Calendar = .current) -> [TwinPoint] {
+        guard let this = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return [] }
+        let runs = cardio.filter { $0.activity == "Run" && ($0.km ?? 0) > 0 && $0.date <= now }
+        let all = (0..<weeks).reversed().compactMap { back -> TwinPoint? in
+            guard let start = calendar.date(byAdding: .weekOfYear, value: -back, to: this), let end = calendar.date(byAdding: .weekOfYear, value: 1, to: start) else { return nil }
+            return TwinPoint(date: start, value: runs.filter { $0.date >= start && $0.date < end }.reduce(0) { $0 + ($1.km ?? 0) })
+        }
+        // The weeks before the first run aren't zeros.
+        return Array(all.drop { $0.value == 0 })
+    }
+
     public static func weeks(_ change: TwinChange, calendar: Calendar = .current) -> Int {
         guard let first = change.points.first?.date, let last = change.points.last?.date else { return 0 }
         return max(1, Int((last.timeIntervalSince(first) / (7 * 86_400)).rounded()))
