@@ -2,11 +2,11 @@
  "title": "ATHLE",
  "percent": 0,
  "done": 0,
- "inProgress": 63,
- "open": 603,
+ "inProgress": 169,
+ "open": 497,
  "total": 666,
  "now": "Dominiks Korrekturen prüfen",
- "updated": "2026-12-23T02:19+01:00",
+ "updated": "2026-12-23T02:25+01:00",
  "packages": [
   {
    "name": "0. Sicherheit und tote Knöpfe",
