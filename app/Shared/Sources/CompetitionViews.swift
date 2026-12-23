@@ -21,6 +21,8 @@ struct CompetitionHubView: View {
     @State private var results = CompetitionStore.results()
     @State private var chance: Double = 50
     @State private var editingResult = false
+    /// F215: any past game opens its result (Edit game is on that page).
+    @State private var resultGame: Competition?
     @State private var reading: Briefing?
     @State private var adding = false
     /// The game being changed or deleted.
@@ -173,6 +175,15 @@ struct CompetitionHubView: View {
                     .navigationBarTitleDisplayModeInline()
                     .sheetBar(tr("Edit \(family.event)"), onClose: { editingGame = nil })
                 }
+            }
+            .sheet(item: $resultGame, onDismiss: { results = CompetitionStore.results() }) { game in
+                CompetitionResultForm(competition: game, existing: results[game.id], family: family, athlete: athlete, onEditGame: {
+                    resultGame = nil
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 450_000_000)
+                        editingGame = game
+                    }
+                })
             }
             .sheet(isPresented: $editingResult, onDismiss: { results = CompetitionStore.results() }) {
                 if let last {
@@ -496,7 +507,7 @@ struct CompetitionHubView: View {
             VStack(spacing: 0) {
                 ForEach(Array(games.enumerated()), id: \.element.id) { index, competition in
                     if index > 0 { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
-                    Button { editingGame = competition } label: { HStack(spacing: Space.s) {
+                    Button { resultGame = competition } label: { HStack(spacing: Space.s) {
                         Text(competition.date.formatted(.dateTime.day().month(.abbreviated)))
                             .font(.telemetry(12))
                             .foregroundStyle(AppTheme.secondaryText)
@@ -506,7 +517,7 @@ struct CompetitionHubView: View {
                             .foregroundStyle(AppTheme.ink)
                             .lineLimit(1)
                         Spacer(minLength: Space.xs)
-                        Text(results[competition.id]?.summary ?? "–")
+                        Text(results[competition.id]?.summary ?? tr("Add result"))
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.ink)
                         Image(systemName: "chevron.right")
@@ -822,6 +833,8 @@ struct CompetitionResultForm: View {
     let family: SportFamily
     /// Whose twin learns from the rating ("Your twin is learning …").
     var athlete: Athlete? = nil
+    /// F215: "Edit game" (date, place) on the game's own page.
+    var onEditGame: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     /// Nothing is preset: the twin learns only from what the athlete picks.
@@ -886,12 +899,12 @@ struct CompetitionResultForm: View {
                         }
                     }
                     group("How it went") {
-                        // The same full-width capsules as the result chips above.
-                        HStack(spacing: Space.s) {
+                        // F039: the same five words as the evening, one column, nothing preset.
+                        VStack(spacing: Space.xs) {
                             ForEach(1...5, id: \.self) { n in
                                 Button { rating = n } label: {
-                                    Text("\(n)")
-                                        .font(.telemetry(16, weight: .medium))
+                                    Text(GameEvening.ratings[n - 1])
+                                        .font(.subheadline.weight(.medium))
                                         .foregroundStyle(n == rating ? AppTheme.onAccent : AppTheme.ink)
                                         .frame(maxWidth: .infinity, minHeight: 44)
                                         .background(Capsule().fill(n == rating ? AppTheme.accent : AppTheme.glass))
@@ -901,7 +914,6 @@ struct CompetitionResultForm: View {
                                 .accessibilityAddTraits(n == rating ? .isSelected : [])
                             }
                         }
-                        Text("1 poorly · 5 your best").font(.caption).foregroundStyle(AppTheme.quietText)
                     }
                     group("Went well") { areaChips($wentWell) }
                     group("To improve") { areaChips($toImprove) }
@@ -914,6 +926,21 @@ struct CompetitionResultForm: View {
                         .buttonStyle(.primary)
                         .disabled(!canSave)
                         .opacity(canSave ? 1 : 0.5)
+                    // Why Save is grey.
+                    if !canSave {
+                        Text("Pick Won, Draw or Lost")
+                            .font(.footnote)
+                            .foregroundStyle(AppTheme.secondaryText)
+                    }
+                    if let onEditGame {
+                        Button(action: onEditGame) {
+                            Text("Edit game")
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(AppTheme.ink)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.pressable)
+                    }
                 }
                 .padding(.horizontal, Layout.page)
                 .padding(.top, Space.s)
