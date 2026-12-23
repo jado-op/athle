@@ -43,6 +43,8 @@ public struct MainTabView: View {
     @State private var linkMessage: String?
     @State private var startFromLink: CustomWorkout?
     @State private var liveFromLink: LiveSessionLaunch?
+    /// "Something hurts", "Change today" or the paused page, from any tab.
+    @State private var door: DayDoor?
 
     public init(athlete: Athlete, apiClient: APIClient) {
         self.athlete = athlete
@@ -86,6 +88,7 @@ public struct MainTabView: View {
         }
         #endif
         .environment(\.openMe, OpenMeAction { showingMe = true })
+        .environment(\.dayDoors, DayDoors(hurts: { door = .hurts }, change: { door = .change }, paused: { door = .paused }))
         // The top bar's day chip and search on Twin, Campus and Workout: their sheets live on Home (owner, 2026-12-09).
         .environment(\.topBarAction, TopBarAction { request in
             selectedTab = .today
@@ -146,6 +149,8 @@ public struct MainTabView: View {
             MeView(athlete: athlete, onPlanInputsChanged: regenerate, onClose: { showingMe = false })
                 .environment(\.workoutContext, workoutContext)
         }
+        .sheet(item: $door) { DayDoorPage(door: $0, athlete: athlete) }
+        .closesForRoutes(closeSheets)
         // Switching or adding a sport rebuilds the week for it.
         .onChange(of: athlete.activeSport?.id) { regenerate() }
         .onChange(of: athlete.sports.count) { regenerate() }
@@ -161,6 +166,8 @@ public struct MainTabView: View {
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name("WatchCheckInInbox.arrived"))) { _ in fileWatchCheckIn() }
         // A "why" from the twin, tapped anywhere: its home is the Twin page.
         .onReceive(NotificationCenter.default.publisher(for: AcademyNavigation.openTwinRequested)) { _ in selectedTab = .academy }
+        // Midnight, or a new time zone, with the app open: today's plan at once (B028, B036, B164).
+        .modifier(DayChanged(run: regenerateIfNewDay))
         // A lesson picked in a briefing: Campus is its own tab now.
         .onReceive(AcademyNavigation.shared.$showingLessons) { asked in
             guard asked else { return }
@@ -229,11 +236,31 @@ public struct MainTabView: View {
         .onReceive(NotificationCenter.default.publisher(for: IntentRoute.didChange)) { note in
             // The route rides along: Home may already have taken it off the shelf.
             switch (note.object as? String).flatMap(IntentRoute.init(rawValue:)) {
-            case .workout?: _ = IntentRoute.take([.workout]); selectedTab = .workout
-            case .checkIn?, .reflection?, .tell?: selectedTab = .today
+            case .workout?: _ = IntentRoute.take([.workout]); go(.workout)
+            case .checkIn?, .reflection?, .tell?: go(.today)
             default: break
             }
         }
+    }
+
+    private func closeSheets() {
+        showingMe = false
+        showingWhatsNew = false
+        linkSheet = nil
+        door = nil
+    }
+
+    /// The tab a reminder, widget, Siri or a coach's message asks for, with nothing left standing over it.
+    private func go(_ tab: AppTab) {
+        guard !RouteGate.workoutOnScreen else { return }
+        closeSheets()
+        if tab == .me { selectedTab = .today; showingMe = true } else { selectedTab = tab }
+    }
+
+    /// A plan built on an earlier day is rebuilt before anything waits for the network.
+    private func regenerateIfNewDay() {
+        guard !athlete.isDeleted, let built = PlanStore.shared.record?.builtAt, !Calendar.current.isDateInToday(built) else { return }
+        regenerate()
     }
 
     public var body: some View {
@@ -247,11 +274,13 @@ public struct MainTabView: View {
             if phase == .active {
                 // Siri / Shortcuts: open the right tab (the screen takes the rest).
                 switch IntentRoute.pending {
-                case .workout?: _ = IntentRoute.take([.workout]); selectedTab = .workout
-                case .checkIn?, .reflection?, .tell?: selectedTab = .today
-                case .logPractice?: selectedTab = .progress
+                case .workout?: _ = IntentRoute.take([.workout]); go(.workout)
+                case .checkIn?, .reflection?, .tell?: go(.today)
+                case .logPractice?: go(.progress)
                 case nil: break
                 }
+                regenerateIfNewDay()
+                takePushRoute()
                 StreakFreeze.protectTodayIfResting()
                 fileWatchCheckIn()
                 showWhatsNewIfPending()
@@ -362,8 +391,9 @@ public struct MainTabView: View {
     }
 
     private func takePushRoute() {
-        guard let tab = PushRoute.shared.tab else { return }
-        selectedTab = tab
+        // During a workout the request waits; it is taken the next time the app comes to the front.
+        guard let tab = PushRoute.shared.tab, !RouteGate.workoutOnScreen else { return }
+        go(tab)
         PushRoute.shared.tab = nil
     }
 
@@ -687,5 +717,18 @@ enum AthleteStats {
         case .postSeason: "Post-season"
         case nil: "This week"
         }
+    }
+}
+
+/// The day changed while the app is open.
+private struct DayChanged: ViewModifier {
+    let run: () -> Void
+
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        content.onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in run() }
+        #else
+        content
+        #endif
     }
 }

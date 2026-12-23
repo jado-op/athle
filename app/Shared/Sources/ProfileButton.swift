@@ -45,7 +45,7 @@ struct ProfileButton: View {
                 .overlay { Circle().strokeBorder(AppTheme.brightRed.opacity(0.35), lineWidth: 1) }
             }
             .buttonStyle(.pressable)
-            .accessibilityLabel("Me: profile and settings")
+            .accessibilityLabel("Me, profile and settings")
         }
     }
 }
@@ -54,13 +54,28 @@ struct ProfileButton: View {
 /// in der Leiste, wo das Profil auch ist").
 struct TabTitle: View {
     let title: String
+    /// One line for a name that says little by itself ("Short lessons"). Dropped at the accessibility sizes.
+    var line: String? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Text(title)
-            .font(.title3.weight(.semibold))
-            .foregroundStyle(AppTheme.ink)
-            .lineLimit(1)
-            .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(AppTheme.ink)
+                .lineLimit(1)
+            if let line, !typeSize.isAccessibilitySize {
+                Text(line)
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityHint(line.map(AppLanguage.t) ?? "")
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -92,63 +107,58 @@ extension EnvironmentValues {
     }
 }
 
-/// The one top bar of every tab (owner, 2026-12-09): profile and the tab's name on the left; the kind of day
-/// and search on the right, side by side.
+/// The one top bar of every tab (owner, 2026-12-09; #40): profile and the tab's name on the left, search on the right. A
+/// chip stands between them only when the day isn't normal: Sick, Travel, Holiday open "Change today", Paused opens the
+/// head injury page and nothing else (B150). "Normal day" is gone; its job is the button Change today.
 struct TabTopBar: View {
     let name: String?
     let title: String
+    /// Missing: the area's own line, for the two names that need one.
+    var line: String? = nil
     @Environment(\.topBarAction) private var action
+    @Environment(\.dayDoors) private var doors
     @ObservedObject private var route = TopBarRoute.shared
     @State private var appeared = 0
 
     private var status: DayStatus { _ = route.revision; _ = appeared; return DayStatusStore.status() }
-    private var said: DayAnswer? { _ = route.revision; _ = appeared; return TodayEngine.said(on: .now) }
 
     private var chipTitle: String {
-        guard status == .active, let said else { return status.title }
-        return tr("Today: \(said.label)")
+        switch status {
+        case .active: ""
+        case .sick: "Sick"
+        case .concussion: "Paused"
+        case .travel: "Travel"
+        case .holiday: "Holiday"
+        }
     }
 
-    private var chipImage: String {
-        guard status == .active, let first = said?.ordered.first else { return status.systemImage }
-        return first.systemImage
+    private var ownLine: String? {
+        line ?? (title == AreaNames.body ? AreaNames.bodyLine : title == AreaNames.campus ? AreaNames.campusLine : nil)
     }
 
     var body: some View {
         HStack(spacing: Space.xs) {
             ProfileButton(name: name)
-            TabTitle(title: title)
-                .fixedSize()
+            TabTitle(title: title, line: ownLine)
                 .padding(.horizontal, Space.xxs)
             Spacer(minLength: Space.xxs)
-            if let action {
-                // A normal day: what's on today (the athlete's word), changeable any time. Sick, travel or holiday:
-                // that status.
-                Button { action(.today) } label: {
-                    HStack(spacing: Space.xs) {
-                        Image(systemName: chipImage)
-                            .foregroundStyle(status == .active ? AppTheme.secondaryText : AppTheme.brand)
-                            .accessibilityHidden(true)
-                        Text(chipTitle)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                        Image(systemName: "chevron.down")
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .accessibilityHidden(true)
-                    }
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(AppTheme.ink)
-                    .padding(.horizontal, Space.s)
-                    .frame(minHeight: 40)
-                    .glassCapsule()
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+            if status != .active, let doors {
+                Button { if status == .concussion { doors.paused() } else { doors.change() } } label: {
+                    Label(chipTitle, systemImage: status.systemImage)
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.ink)
+                        .lineLimit(1)
+                        .padding(.horizontal, Space.s)
+                        .frame(minHeight: 40)
+                        .glassCapsule()
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressable)
-                .accessibilityLabel(tr("Today is: \(chipTitle). Change what's on today."))
-                // A long day ("game + something light") truncates instead of pushing search off the screen
-                // (profile, name and search have fixed sizes; the spacer gives way first).
+                .layoutPriority(1)
+                .accessibilityIdentifier("day.status")
+            }
+            if let action {
                 Button { action(.search) } label: {
                     Image(systemName: "magnifyingglass")
                         .font(.subheadline)

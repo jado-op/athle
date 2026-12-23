@@ -85,7 +85,7 @@ struct StartWorkoutButton: View {
                 }
             }
             .fullScreenCover(item: $launch) { launch in
-                LiveSessionView(athlete: context.athlete, apiClient: context.apiClient, planned: launch.planned, kind: launch.kind)
+                GuardedLiveSession(athlete: context.athlete, apiClient: context.apiClient, planned: launch.planned, kind: launch.kind)
             }
         }
     }
