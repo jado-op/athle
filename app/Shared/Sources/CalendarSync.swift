@@ -120,6 +120,14 @@ enum CalendarSync {
         context.delete(game)
     }
 
+    /// F214: how many calendar games the athlete hid, and bringing them all back (the next refresh, or `refresh(force:)`,
+    /// puts them in the plan again). The row "Hidden games · Show again" in My week calls these.
+    static var hiddenGameCount: Int { ScheduleStore.hiddenGameIDs.count }
+
+    static func showHiddenGames() {
+        ScheduleStore.hiddenGameIDs = []
+    }
+
     /// The athlete changed an imported game (its kind, home or away, notes): their version stays through every download. An
     /// event moved in the calendar has a new id (it holds the start time), so a real change there still arrives.
     static func keepAthleteVersion(of game: Competition) {

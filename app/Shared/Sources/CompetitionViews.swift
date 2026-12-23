@@ -586,6 +586,40 @@ struct AddGameForm: View {
         }
     }
 
+    /// F214: a game from the team calendar shows day, time and place as they are there; changes belong to the calendar.
+    private func calendarCard(_ game: Competition) -> some View {
+        VStack(alignment: .leading, spacing: Space.m) {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text(game.date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated).hour().minute()))
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(AppTheme.ink)
+                if let note = game.notes, !note.isEmpty {
+                    Text(verbatim: note).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Layout.tile)
+            .glassSurface()
+            Text("This comes from your team calendar. Changes there show up here by themselves.")
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            Button { confirmingDelete = true } label: {
+                Text("Hide this game")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AppTheme.danger)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.pressable)
+            .confirmationDialog("Hide this game?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+                Button("Hide this game", role: .destructive, action: delete)
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("It stays hidden until you show it again under Schedule.")
+            }
+        }
+    }
+
     private var saveTitle: String {
         if editing != nil { return "Save changes" }
         guard dayChosen else { return "Pick a day" }
@@ -599,98 +633,102 @@ struct AddGameForm: View {
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
-            // F212: nothing is chosen for the athlete. Day chips first, "Other day" opens the month grid.
-            group("Which day?") {
-                VStack(alignment: .leading, spacing: Space.s) {
-                    if editing == nil {
-                        HStack(spacing: Space.xs) {
-                            ForEach(Array(dayOptions.enumerated()), id: \.offset) { _, option in
-                                chip(option.formatted(.dateTime.weekday(.abbreviated).day()),
-                                     on: dayChosen && !showGrid && Calendar.current.isDate(day, inSameDayAs: option)) {
-                                    day = option; dayChosen = true; showGrid = false
+            if let game = editing, CalendarSync.isImported(game) {
+                calendarCard(game)
+            } else {
+                // F212: nothing is chosen for the athlete. Day chips first, "Other day" opens the month grid.
+                group("Which day?") {
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        if editing == nil {
+                            HStack(spacing: Space.xs) {
+                                ForEach(Array(dayOptions.enumerated()), id: \.offset) { _, option in
+                                    chip(option.formatted(.dateTime.weekday(.abbreviated).day()),
+                                         on: dayChosen && !showGrid && Calendar.current.isDate(day, inSameDayAs: option)) {
+                                        day = option; dayChosen = true; showGrid = false
+                                    }
                                 }
+                                chip(tr("Other day"), on: showGrid) { showGrid = true }
                             }
-                            chip(tr("Other day"), on: showGrid) { showGrid = true }
+                        }
+                        if showGrid || editing != nil {
+                            DatePicker("Day", selection: Binding(get: { day }, set: { day = $0; dayChosen = true }), in: earliestDay..., displayedComponents: .date)
+                                .labelsHidden()
+                                .calendarDatePickerStyle()
+                                .tint(AppTheme.accent)
+                                .padding(Layout.tile)
+                                .glassSurface()
                         }
                     }
-                    if showGrid || editing != nil {
-                        DatePicker("Day", selection: Binding(get: { day }, set: { day = $0; dayChosen = true }), in: earliestDay..., displayedComponents: .date)
-                            .labelsHidden()
-                            .calendarDatePickerStyle()
-                            .tint(AppTheme.accent)
-                            .padding(Layout.tile)
-                            .glassSurface()
-                    }
                 }
-            }
-            group("What time?") {
-                VStack(alignment: .leading, spacing: Space.s) {
-                    Toggle("I know the start time", isOn: $knowsTime)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(AppTheme.ink)
-                        .tint(AppTheme.accent)
-                        .frame(minHeight: 44)
-                    if knowsTime {
-                        DatePicker("Starts at", selection: $time, displayedComponents: .hourAndMinute)
-                            .font(.subheadline)
+                group("What time?") {
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        Toggle("I know the start time", isOn: $knowsTime)
+                            .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.ink)
+                            .tint(AppTheme.accent)
                             .frame(minHeight: 44)
-                    } else {
-                        Text("Not sure yet")
-                            .font(.footnote)
-                            .foregroundStyle(AppTheme.secondaryText)
+                        if knowsTime {
+                            DatePicker("Starts at", selection: $time, displayedComponents: .hourAndMinute)
+                                .font(.subheadline)
+                                .foregroundStyle(AppTheme.ink)
+                                .frame(minHeight: 44)
+                        } else {
+                            Text("Not sure yet")
+                                .font(.footnote)
+                                .foregroundStyle(AppTheme.secondaryText)
+                        }
                     }
+                    .padding(Layout.tile)
+                    .glassSurface()
                 }
-                .padding(Layout.tile)
-                .glassSurface()
-            }
-            group("Who against? (optional)") {
-                TextField("Opponent or event (optional)", text: $notes)
-                    .fieldSurface()
-            }
-            // Type and home or away: under More, nothing chosen for the athlete.
-            DisclosureGroup(isExpanded: $showMore) {
-                VStack(alignment: .leading, spacing: Space.m) {
-                    if kindOptions.count > 1 {
-                        group("Type") {
-                            HStack(spacing: Space.s) {
-                                ForEach(kindOptions, id: \.self) { option in
-                                    chip(typeWord(option), on: kind == option) { kind = option }
+                group("Who against? (optional)") {
+                    TextField("Opponent or event (optional)", text: $notes)
+                        .fieldSurface()
+                }
+                // Type and home or away: under More, nothing chosen for the athlete.
+                DisclosureGroup(isExpanded: $showMore) {
+                    VStack(alignment: .leading, spacing: Space.m) {
+                        if kindOptions.count > 1 {
+                            group("Type") {
+                                HStack(spacing: Space.s) {
+                                    ForEach(kindOptions, id: \.self) { option in
+                                        chip(typeWord(option), on: kind == option) { kind = option }
+                                    }
                                 }
                             }
                         }
-                    }
-                    group("Where") {
-                        HStack(spacing: Space.s) {
-                            chip("Home", on: isHome == true) { isHome = true }
-                            chip("Away", on: isHome == false) { isHome = false }
+                        group("Where") {
+                            HStack(spacing: Space.s) {
+                                chip("Home", on: isHome == true) { isHome = true }
+                                chip("Away", on: isHome == false) { isHome = false }
+                            }
                         }
                     }
+                    .padding(.top, Space.s)
+                } label: {
+                    Text("More")
                 }
-                .padding(.top, Space.s)
-            } label: {
-                Text("More")
-            }
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(AppTheme.ink)
-            .tint(AppTheme.secondaryText)
-            Button(action: save) { HeroCTALabel(saveTitle) }
-                .buttonStyle(.primary)
-                .disabled(!dayChosen)
-                .opacity(dayChosen ? 1 : 0.5)
-            if editing != nil, onDelete != nil {
-                Button(role: .destructive) { confirmingDelete = true } label: {
-                    Label(tr("Delete this \(family.event)"), systemImage: "trash")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(AppTheme.danger)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.pressable)
-                .confirmationDialog("Delete this \(family.event)?", isPresented: $confirmingDelete, titleVisibility: .visible) {
-                    Button("Delete", role: .destructive, action: delete)
-                    Button("Cancel", role: .cancel) {}
-                } message: {
-                    Text("Your plan around it goes back to normal. Its result and notes are deleted too.")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(AppTheme.ink)
+                .tint(AppTheme.secondaryText)
+                Button(action: save) { HeroCTALabel(saveTitle) }
+                    .buttonStyle(.primary)
+                    .disabled(!dayChosen)
+                    .opacity(dayChosen ? 1 : 0.5)
+                if editing != nil, onDelete != nil {
+                    Button(role: .destructive) { confirmingDelete = true } label: {
+                        Label(tr("Delete this \(family.event)"), systemImage: "trash")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(AppTheme.danger)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.pressable)
+                    .confirmationDialog("Delete this \(family.event)?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+                        Button("Delete", role: .destructive, action: delete)
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("Your plan around it goes back to normal. Its result and notes are deleted too.")
+                    }
                 }
             }
         }
