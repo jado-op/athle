@@ -50,12 +50,14 @@ public enum TwinLetters {
         /// Each part a whole phrase, so every language counts in its own way. Nothing at zero is named.
         public func text(event: String = "game", events eventsWord: String = "games") -> String? {
             var parts: [String] = []
-            if checkIns > 0 { parts.append(checkIns == 1 ? tr("1 check-in") : tr("\(checkIns) check-ins")) }
-            if workouts > 0 { parts.append(workouts == 1 ? tr("1 workout") : tr("\(workouts) workouts")) }
-            if practices > 0 { parts.append(practices == 1 ? tr("1 practice") : tr("\(practices) practices")) }
+            if checkIns > 0 { parts.append(checkIns == 1 ? tr("1 check-in") : counted(AppLanguage.t("%@ check-ins"), checkIns)) }
+            if workouts > 0 { parts.append(workouts == 1 ? tr("1 workout") : counted(AppLanguage.t("%@ workouts"), workouts)) }
+            if practices > 0 { parts.append(practices == 1 ? tr("1 practice") : counted(AppLanguage.t("%@ practices"), practices)) }
             if events > 0 { parts.append("\(events) " + NowCard.inside(events == 1 ? event : eventsWord)) }
             return parts.isEmpty ? nil : parts.joined(separator: " · ")
         }
+
+        private func counted(_ phrase: String, _ n: Int) -> String { AppLanguage.fill(phrase, ["\(n)"]) }
     }
 
     /// Lines a letter may name: short facts about the athlete. Pain, flat days and the usual HRV have their own place.

@@ -60,7 +60,7 @@ struct IntakeInterviewView: View {
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: index)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: finished)
         .onAppear(perform: load)
-        .confirmationDialog("Save your change?", isPresented: $confirmingClose, titleVisibility: .visible) {
+        .confirmationDialog(AppLanguage.t("Save your change?"), isPresented: $confirmingClose, titleVisibility: .visible) {
             Button("Save") { saveOne() }
             Button("Discard changes", role: .destructive) { dismiss() }
             Button("Keep editing", role: .cancel) {}

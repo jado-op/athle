@@ -824,7 +824,7 @@ public enum TwinKnowledgeEngine {
             // The advice comes from region and age; the place is a whole sentence in every language.
             if occasions.count >= 2 {
                 let dates = occasions.suffix(3).map { short($0.start, calendar) }
-                let joined = dates.count == 2 ? tr("\(dates[0]) and \(dates[1])") : tr("\(dates[0]), \(dates[1]) and \(dates[2])")
+                let joined = dates.count == 2 ? AppLanguage.fill(AppLanguage.t("%@ and %@"), dates) : AppLanguage.fill(AppLanguage.t("%@, %@ and %@"), dates)
                 lines.append(KnowledgeLine(id: "body.pain.\(area)", area: .body, text: sentences(hurtAgain(area, joined), input.helper.painCameBack),
                                            basis: tr("Your check-ins in the last 8 weeks."), safety: true))
             } else if let only = occasions.first, let span = calendar.dateComponents([.day], from: only.start, to: only.end).day, span >= 10 {

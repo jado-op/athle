@@ -201,7 +201,7 @@ public struct TwinInsight: Sendable, Hashable, Identifiable {
     public var headline: String
     public var detail: String
     public var strength: Strength
-    /// What it rests on: "9 games", "your interview"…
+    /// What it rests on: "9 games", "your answers"…
     public var basis: String
     public var evidence: TwinEvidence?
     /// The numbers a briefing's "why" uses.
@@ -546,7 +546,7 @@ public enum TwinAnalysis {
             detail: fromData ? tr("In \(flagged) of \(c.reflections.count) evening reflections you named focus or decisions as the thing to work on.")
                 : tr("That is your own answer. A practised reset gets you to the next action."),
             strength: fromInterview && fromData ? .strong : .emerging,
-            basis: fromData ? (fromInterview ? "your interview and reflections" : tr("\(c.reflections.count) reflections")) : "your interview",
+            basis: fromData ? (fromInterview ? "your answers and reflections" : tr("\(c.reflections.count) reflections")) : "your answers",
             evidence: reflectionEvidence(c, marking: "Focus", caption: "How your days felt · highlighted: focus was the thing to work on"),
             values: values,
             reason: fromInterview ? said : "Focus keeps coming up in your reflections.",
@@ -575,7 +575,7 @@ public enum TwinAnalysis {
             kind: .pressureConfidence, headline: headline,
             detail: "Confidence you can count on is built from preparation and evidence, not from waiting to feel it.",
             strength: fromInterview && fromData ? .strong : .emerging,
-            basis: fromData ? (fromInterview ? "your interview and reflections" : tr("\(c.reflections.count) reflections")) : "your interview",
+            basis: fromData ? (fromInterview ? "your answers and reflections" : tr("\(c.reflections.count) reflections")) : "your answers",
             evidence: reflectionEvidence(c, marking: "Confidence", caption: "How your days felt · highlighted: confidence was the thing to work on"),
             values: values,
             reason: fromInterview ? "You said how big moments feel for you." : "Confidence keeps coming up in your reflections.",
