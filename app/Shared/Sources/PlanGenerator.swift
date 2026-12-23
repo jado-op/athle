@@ -113,6 +113,9 @@ public struct GeneratedPlannedItem: Sendable, Equatable, Codable {
     /// Lighter warm-up sets before the first working set of a loaded main lift (phase 2.5): not logged,
     /// counted in the session's time (`SessionDuration`).
     public var rampSets: Int? = nil
+    /// One of the session's main lifts, the same for four weeks. A flag of its own (nil: not one), so no screen has to
+    /// recognise it by the words of its reason.
+    public var mainLift: Bool? = nil
 }
 
 public enum PlanGenerator {

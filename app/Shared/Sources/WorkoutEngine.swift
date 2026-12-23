@@ -29,13 +29,14 @@ public enum SessionType: String, Codable, Sendable, CaseIterable {
 
     public var title: String {
         switch self {
-        case .afterPractice: "After-practice strength"
-        case .gymDevelopment: "Gym development day"
-        case .primer: "Game-eve primer"
-        case .conditioning: "Conditioning"
-        case .recovery: "Recovery session"
-        case .mobility: "Mobility"
-        case .travel: "Travel session"
+        // One word per thing (F289): ATHLE's is a workout, the team's is practice; no trainer words.
+        case .afterPractice: "After practice"
+        case .gymDevelopment: "Gym workout"
+        case .primer: "Quick warm-up for tomorrow"
+        case .conditioning: "Endurance"
+        case .recovery: "Easy movement"
+        case .mobility: "Stretching"
+        case .travel: "No equipment"
         case .rest: "Rest day"
         }
     }
@@ -46,10 +47,10 @@ public enum MobilityPurpose: String, Codable, Sendable {
 
     public var title: String {
         switch self {
-        case .preTraining: "Movement prep"
-        case .targeted: "Targeted mobility"
-        case .recovery: "Recovery movement"
-        case .eveningDownshift: "Evening downshift"
+        case .preTraining: "Warm-up"
+        case .targeted: "Stretching"
+        case .recovery: "Easy movement"
+        case .eveningDownshift: "Evening stretch"
         }
     }
 }
@@ -66,13 +67,13 @@ public enum AvoidToday: String, Codable, Sendable, CaseIterable {
 
     public var phrase: String {
         switch self {
-        case .heavyLowerBody: "heavy lower-body lifting"
-        case .highVolumeLowerBody: "a lot of leg volume"
-        case .hardConditioning: "hard conditioning"
-        case .highImpact: "jumping and other high-impact work"
-        case .maxSprinting: "all-out sprinting"
+        case .heavyLowerBody: "heavy leg lifts"
+        case .highVolumeLowerBody: "a lot of leg sets"
+        case .hardConditioning: "hard intervals"
+        case .highImpact: "jumps and hard landings"
+        case .maxSprinting: "full-speed sprints"
         case .newHardExercises: "hard new exercises"
-        case .heavyUpperBody: "heavy upper-body work"
+        case .heavyUpperBody: "heavy pushing and pulling"
         }
     }
 }
@@ -487,6 +488,17 @@ public struct TrainingDay: Sendable {
     public var setsFull: Set<GymRegion> = []
     /// The planned lighter week of the five-week cycle (`Deload.isDeloadWeek`, off- and pre-season only).
     public var deloadWeek: Bool = false
+    // The first days and workouts (`StarterRules`). All of them only make training lighter; nil or false = nothing known, no rule.
+    /// ATHLE workouts finished before today (stretching, watch and told workouts don't count).
+    public var finishedWorkouts: Int? = nil
+    /// The athlete hasn't said when their season is.
+    public var seasonUnknown: Bool = false
+    /// The day they joined: nothing is added on top of the first workout.
+    public var joinedToday: Bool = false
+    /// Not at a gym: the short workout that needs nothing.
+    public var rightHere: Bool = false
+    /// The gym length is the athlete's own pick (for today, or the one they always pick).
+    public var gymLengthChosen: Bool = false
     /// Within ten days of a tournament or meet: half the gym sets, same weights.
     public var tapering: Bool { (daysToKeyEvent ?? 99) >= 1 && (daysToKeyEvent ?? 99) <= 10 }
     /// Training stage, from age and training age.
@@ -557,6 +569,10 @@ public struct SessionDecision: Sendable, Equatable, Codable {
     public var intent: TrainingIntent? = nil
     /// The session's one main objective; the builder stops when it is met.
     public var purpose: SessionPurpose? = nil
+    /// Why the start is careful (`StarterRules`), nil on every other day.
+    public var starter: [StarterReason]? = nil
+
+    public func starts(_ reason: StarterReason) -> Bool { starter?.contains(reason) ?? false }
 
     public func avoids(_ avoid: AvoidToday) -> Bool { avoidToday.contains(avoid) }
 }
@@ -766,7 +782,7 @@ public enum SessionPlanner {
                 type = .rest
             } else if day.plannedGymDay {
                 type = .gymDevelopment
-            } else if conditioningRemaining(day) >= 20, day.readiness >= .normal, !avoid.contains(.hardConditioning) || day.demands.need == .aerobicBase {
+            } else if !day.joinedToday, !day.seasonUnknown, !StarterRules.isLearning(day), conditioningRemaining(day) >= 20, day.readiness >= .normal, !avoid.contains(.hardConditioning) || day.demands.need == .aerobicBase {
                 if day.optionalPaused {
                     // An offer, not the plan: paused after a few weren't done — the free day stays free.
                     add(.optionalPaused)
@@ -819,6 +835,11 @@ public enum SessionPlanner {
                 type = requested
             }
         }
+
+        // "Right here": the day's gym workout, done where the athlete is. Only instead of a gym day the engine itself chose:
+        // whoever opens the gym sheet or says "gym" gets the gym, and a day that needs recovery keeps it.
+        let rightHere = day.rightHere && requested == nil && type == .gymDevelopment && !saidGym
+        if rightHere { type = .travel }
 
         // First strength sessions back: less leg volume (the soreness comes from volume).
         if day.gymComeback, type == .gymDevelopment || type == .afterPractice {
@@ -898,6 +919,19 @@ public enum SessionPlanner {
             if let told = day.context.minutes, told < duration { duration = max(10, told); add(.availableTimeToday) }
         }
 
+        // The first workouts, and a season nobody has told ATHLE about: shorter, never longer (`StarterRules`).
+        var starter: [StarterReason] = []
+        let trains: [SessionType] = [.gymDevelopment, .afterPractice, .conditioning, .travel]
+        if trains.contains(type) {
+            if StarterRules.isFirst(day) { starter.append(.firstWorkouts) }
+            if day.seasonUnknown { starter.append(.seasonUnknown) }
+            if let most = StarterRules.minutes(day, chosenByAthlete: gym != nil && day.gymLengthChosen), duration > most { duration = most }
+            if rightHere {
+                starter.append(.rightHere)
+                duration = min(duration, StarterRules.rightHereMinutes)
+            }
+        }
+
         // 4. What for.
         var (primary, maintain) = targets(type: type, day: day, legBudget: legBudget, avoid: avoid)
         if let gym { (primary, maintain) = gymTargets(gym.focus, day: day, legBudget: legBudget, avoid: avoid) }
@@ -910,6 +944,9 @@ public enum SessionPlanner {
         let remaining = conditioningRemaining(day)
         if day.demands.practiceConditioning >= 2, day.practice != nil || day.recent.practiceDays >= 3 { add(.sportProvidesConditioning) }
         switch type {
+        case .gymDevelopment where day.seasonUnknown || day.joinedToday || StarterRules.isFirst(day) || StarterRules.isLearning(day):
+            // Nothing added on top while ATHLE hardly knows the athlete.
+            break
         case .conditioning:
             conditioning = conditioningType(day, avoid: avoid)
             conditioningMinutes = min(max(remaining, 20), duration - 8)
@@ -969,12 +1006,12 @@ public enum SessionPlanner {
             add(.weekPullBehind)
         }
         // A region at the week's set ceiling: the session keeps its main lifts, the extras go.
-        let trains: Set<GymRegion> = gym?.focus.regions ?? [.upper, .lower]
-        if [.gymDevelopment, .afterPractice].contains(type), !day.setsFull.isDisjoint(with: trains) { add(.weekSetsFull) }
+        let regions: Set<GymRegion> = gym?.focus.regions ?? [.upper, .lower]
+        if [.gymDevelopment, .afterPractice].contains(type), !day.setsFull.isDisjoint(with: regions) { add(.weekSetsFull) }
         // Legs asked for on a day they need to stay fresh: lighter leg work, said plainly.
         var gymNote: String? = gym?.note
         if let gym, gym.focus == .lower, legBudget < 2 {
-            gymNote = avoid.contains(.heavyLowerBody) ? "Legs today, kept light: they need to stay fresh." : "Legs today, kept light: practice already loads them."
+            gymNote = avoid.contains(.heavyLowerBody) ? "Legs, but light: they need to stay fresh." : "Legs, but light: practice already works them."
         }
 
         primary = Array(primary.prefix(3))
@@ -997,7 +1034,8 @@ public enum SessionPlanner {
             gymFocus: gym?.focus,
             gymNote: gymNote,
             intent: intent,
-            purpose: WeekDevelopment.purpose(type: type, intent: intent, primary: primary, focus: gym?.focus, conditioning: conditioning)
+            purpose: WeekDevelopment.purpose(type: type, intent: intent, primary: primary, focus: gym?.focus, conditioning: conditioning),
+            starter: starter.isEmpty ? nil : starter
         )
     }
 

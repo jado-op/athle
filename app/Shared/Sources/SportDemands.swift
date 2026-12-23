@@ -19,19 +19,19 @@ public enum Capacity: String, CaseIterable, Codable, Sendable {
 
     public var title: String {
         switch self {
-        case .strength: "lower-body strength"
+        case .strength: "leg strength"
         case .upperStrength: "upper-body strength"
         case .power: "power"
         case .acceleration: "acceleration"
         case .speed: "top speed"
-        case .deceleration: "braking and landing"
+        case .deceleration: "stopping and landing"
         case .coordination: "change of direction"
-        case .aerobic: "aerobic fitness"
-        case .repeatedEffort: "repeated-effort fitness"
+        case .aerobic: "endurance"
+        case .repeatedEffort: "endurance for many sprints"
         case .mobility: "mobility"
-        case .trunk: "trunk strength"
-        case .balance: "balance and stability"
-        case .resilience: "injury resilience"
+        case .trunk: "core strength"
+        case .balance: "balance"
+        case .resilience: "protection from injuries"
         }
     }
 
@@ -85,12 +85,12 @@ public enum ConditioningType: String, CaseIterable, Codable, Sendable {
 
     public var title: String {
         switch self {
-        case .aerobicBase: "Aerobic base"
-        case .aerobicPower: "Aerobic intervals"
-        case .tempo: "Tempo conditioning"
+        case .aerobicBase: "Easy endurance"
+        case .aerobicPower: "Intervals"
+        case .tempo: "Steady efforts"
         case .repeatedSprint: "Repeated sprints"
         case .anaerobic: "Short hard efforts"
-        case .recovery: "Recovery cardio"
+        case .recovery: "Easy cardio"
         }
     }
 }
