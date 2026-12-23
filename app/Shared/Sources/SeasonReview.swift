@@ -31,6 +31,8 @@ public enum SeasonReviewStore {
         guard let sport = athlete.activeSport else { return nil }
         let end = sport.seasonEnd
         guard now >= end.addingTimeInterval(-7 * 86_400), now <= end.addingTimeInterval(30 * 86_400) else { return nil }
+        // Three weeks of this season with ATHLE, or there is nothing to look back on (F312).
+        guard JoinDay.daysHere(from: sport.seasonStart, to: end, joined: TodayEngine.joinDay(athlete), now: now) >= JoinDay.seasonDays else { return nil }
         return all.contains { $0.season == season(for: sport) } ? nil : sport
     }
 
