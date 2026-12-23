@@ -3,12 +3,13 @@ import SwiftUI
 /// The first screen of the app (owner, 2026-12-15: "this is ATHLE… clean, professional, like Hinge"; the best of Hinge,
 /// Cal AI and the like): the logo and the name, three short looks at what the app does — each a small piece of the
 /// real app, not an illustration — one "Get started" and a way back in for someone who already has an account.
-/// The looks turn by themselves every few seconds until the athlete swipes (Reduce Motion: only by swiping).
+/// The looks turn by themselves every few seconds until the athlete swipes (Reduce Motion or VoiceOver: only by swiping).
 struct OnboardingWelcome: View {
     let onStart: () -> Void
     let onSignIn: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var page = 0
     @State private var swiped = false
 
@@ -46,8 +47,9 @@ struct OnboardingWelcome: View {
             .padding(.bottom, Layout.actionBottom)
         }
         .appScreen(.hero)
-        .task(id: swiped) {
-            guard !reduceMotion, !swiped else { return }
+        .task(id: swiped || voiceOver) {
+            // With VoiceOver a look must not move away while it is being read.
+            guard !reduceMotion, !voiceOver, !swiped else { return }
             for _ in 0..<60 {
                 try? await Task.sleep(for: .seconds(4.5))
                 guard !Task.isCancelled, !swiped else { return }
@@ -75,32 +77,52 @@ struct OnboardingWelcome: View {
         }
     }
 
+    /// The whole look where it fits; without the card on a small iPhone or with larger text; and scrolling when even
+    /// the words need more room than there is.
     private func look<Preview: View>(tone: AuraTone, title: String, detail: String,
                                      @ViewBuilder preview: () -> Preview) -> some View {
-        VStack(spacing: Space.xl) {
-            Spacer(minLength: Space.s)
-            AuraCard(tone, focus: .topTrailing) {
-                preview()
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        let card = preview()
+        return ViewThatFits(in: .vertical) {
+            VStack(spacing: Space.xl) {
+                Spacer(minLength: Space.s)
+                AuraCard(tone, focus: .topTrailing) {
+                    card
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(maxWidth: 340)
+                .accessibilityHidden(true)
+                lookText(title: title, detail: detail)
+                Spacer(minLength: 0)
             }
-            .frame(maxWidth: 340)
-            .accessibilityHidden(true)
-            VStack(spacing: Space.s) {
-                Text(title)
-                    .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
-                    .foregroundStyle(AppTheme.ink)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(detail)
-                    .font(.body)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                lookText(title: title, detail: detail)
+                Spacer(minLength: 0)
             }
-            .padding(.horizontal, Space.s)
-            Spacer(minLength: 0)
+            ScrollView(.vertical) {
+                lookText(title: title, detail: detail)
+                    .padding(.vertical, Space.m)
+            }
+            .scrollIndicators(.hidden)
         }
         .padding(.horizontal, Layout.page)
+    }
+
+    private func lookText(title: String, detail: String) -> some View {
+        VStack(spacing: Space.s) {
+            Text(title)
+                .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
+                .foregroundStyle(AppTheme.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(detail)
+                .font(.body)
+                .foregroundStyle(AppTheme.secondaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, Space.s)
         .accessibilityElement(children: .combine)
     }
 

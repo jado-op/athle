@@ -16,7 +16,10 @@ struct MeView: View {
     var onClose: (() -> Void)? = nil
 
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \Session.startedAt, order: .reverse) private var sessions: [Session]
+    /// iOS blocks ATHLE's notifications: a reminder that's switched on here still never comes.
+    @State private var remindersBlocked = false
     @State private var activeSheet: MeSheet?
     @State private var showingDeleteConfirmation = false
     @State private var showingGuestDelete = false
@@ -159,7 +162,7 @@ struct MeView: View {
                         menuRow("Help & app tour", icon: "questionmark.circle.fill", tint: AppTheme.ink, detail: "") { activeSheet = .help }
                         menuDivider
                         menuRow("Reminders", icon: "bell.fill", tint: AppTheme.amber,
-                                detail: ReminderScheduler.settings.anyEnabled ? "On" : "Off") { activeSheet = .reminders }
+                                detail: remindersDetail) { activeSheet = .reminders }
                         menuDivider
                         menuRow("Weight units", icon: "scalemass.fill", tint: AppTheme.ink,
                                 detail: weightUnitRaw == WeightUnit.lb.rawValue ? "lb · tap for kg" : "kg · tap for lb") {
@@ -264,7 +267,12 @@ struct MeView: View {
             .task {
                 if DemoData.initialTab == .me, let name = DemoData.initialSheet { activeSheet = MeSheet(rawValue: name) }
             }
+            .task(id: scenePhase) {
+                if scenePhase == .active { await readRemindersBlocked() }
+            }
             .onChange(of: activeSheet) { _, sheet in
+                // The Reminders sheet may just have asked for permission.
+                if sheet == nil { Task { await readRemindersBlocked() } }
                 if let sheet { UsageCounts.count("me.\(sheet.rawValue)") }
             }
             // A tapped notification about a team or its health notes.
@@ -633,6 +641,15 @@ struct MeView: View {
         }
     }
 
+    private var remindersDetail: String {
+        guard ReminderScheduler.settings.anyEnabled else { return "Off" }
+        return remindersBlocked ? "Off in iOS Settings" : "On"
+    }
+
+    private func readRemindersBlocked() async {
+        remindersBlocked = await ReminderScheduler.isBlocked()
+    }
+
     /// Signs a guest in: the account is created with this phone's data (a
     /// new account keeps the same id), then everything is backed up — or, for
     /// an existing account, merged with what's already there.
@@ -674,6 +691,7 @@ struct MeView: View {
             do {
                 let response = try await request()
                 try? KeychainTokenStore().save(response.sessionToken)
+                if response.parentConsentApproved { ParentConsentStore.recordAccountApproval() }
                 athlete.id = response.athlete.id
                 athlete.appleUserId = response.athlete.appleUserId
                 try? context.save()
