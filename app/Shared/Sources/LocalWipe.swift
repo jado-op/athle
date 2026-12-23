@@ -82,6 +82,8 @@ public enum LocalWipe {
             for key in defaults.dictionaryRepresentation().keys { defaults.removeObject(forKey: key) }
         }
         for (key, value) in kept { defaults.set(value, forKey: key) }
+        // Pain the Watch still holds from this athlete is never filed for the next one.
+        WatchPain.forgetAthletes(defaults)
     }
 
     /// Row by row rather than a store-level batch delete, so the context

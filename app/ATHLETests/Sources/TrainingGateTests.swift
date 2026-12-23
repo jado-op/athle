@@ -272,4 +272,25 @@ final class TrainingGateTests: XCTestCase {
         XCTAssertEqual(WatchGate.start(loads: [nil], hold: nil, reported: [.knee], reportedAt: 10, acknowledged: nil).leftOut, [0], "an older plan doesn't say what it loads")
         XCTAssertNotNil(WatchGate.start(loads: loads, hold: hold(sick: true), reported: [], reportedAt: nil, acknowledged: nil).blocked)
     }
+
+    func testPainFromTheWatchStaysWithTheAthleteWhoSaidIt() {
+        let head = WatchGate.Report(areas: [.head], at: 1_000, athlete: "a")
+        XCTAssertEqual(WatchGate.standing(head, athletes: ["a"], acknowledged: nil), .open)
+        XCTAssertEqual(WatchGate.standing(head, athletes: nil, acknowledged: nil), .open, "no plan yet: it still counts on the wrist")
+        XCTAssertEqual(WatchGate.standing(head, athletes: ["a"], acknowledged: 1_000), .filed)
+        XCTAssertEqual(WatchGate.standing(head, athletes: ["b"], acknowledged: nil), .someoneElse, "another athlete's head injury paused this one")
+        XCTAssertEqual(WatchGate.standing(head, athletes: ["a", "account"], acknowledged: nil), .open, "signing in gives a guest a new id: still their pain")
+        // The phone.
+        XCTAssertTrue(WatchGate.accepts(from: "a", athletes: ["a"]))
+        XCTAssertFalse(WatchGate.accepts(from: "a", athletes: ["b"]))
+        XCTAssertFalse(WatchGate.accepts(from: "a", athletes: []), "logged out: nobody to file it for")
+        XCTAssertFalse(WatchGate.accepts(from: nil, athletes: []))
+        XCTAssertTrue(WatchGate.accepts(from: "a", athletes: nil), "just updated: pain is never dropped for that")
+        XCTAssertTrue(WatchGate.accepts(from: nil, athletes: ["b"]), "an older Watch build sends no name")
+        // Sent again.
+        XCTAssertTrue(WatchGate.resends(head, now: 1_000 + 5 * 86_400), "a head injury the phone never got must still arrive")
+        let nobody = WatchGate.Report(areas: [.knee], at: 1_000, athlete: nil)
+        XCTAssertTrue(WatchGate.resends(nobody, now: 1_000 + 86_400))
+        XCTAssertFalse(WatchGate.resends(nobody, now: 1_000 + 2 * 86_400))
+    }
 }

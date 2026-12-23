@@ -158,9 +158,40 @@ final class SafetyGateTests: XCTestCase {
 
     // MARK: The Watch
 
+    private func forgetTheWatch() {
+        for key in [WatchPain.acknowledgedKey, WatchPain.areasKey, WatchPain.atKey, WatchPain.athleteKey, WatchPain.athletesKey] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+    }
+
+    /// Log out on the phone, another athlete signs in, the Watch still holds the first one's pain.
+    func testPainOfTheAthleteBeforeIsNeverFiledForTheNextOne() throws {
+        forgetTheWatch()
+        defer { forgetTheWatch() }
+        let first = try athlete("soccer"), second = try athlete("tennis")
+        WatchPain.setAthlete(first.id)
+        let before = WatchTodayPayload.make(athlete: first, week: nil)
+        let at = WatchPain.report(.head, plan: before)
+        XCTAssertEqual(WatchPain.pending(before)?.athlete, first.id)
+        // Logged out: the phone forgets what it had filed.
+        UserDefaults.standard.removeObject(forKey: WatchPain.acknowledgedKey)
+        WatchPain.forgetAthletes()
+        PhoneWatchBridge.apply(day: DayKey.of(.now), hardness: 3, body: 3, pain: true, areas: [.head], level: .some, painAt: at, athleteId: first.id)
+        XCTAssertNil(PainStore.report())
+        WatchPain.setAthlete(second.id)
+        PhoneWatchBridge.apply(day: DayKey.of(.now), hardness: 3, body: 3, pain: true, areas: [.head], level: .some, painAt: at, athleteId: first.id)
+        XCTAssertNil(PainStore.report(), "another athlete's pain was filed")
+        XCTAssertNotEqual(DayStatusStore.status(), .concussion, "another athlete's head injury paused this one")
+        XCTAssertNil(MindsetStore.reflection(on: .now))
+        let plan = WatchTodayPayload.make(athlete: second, week: nil)
+        XCTAssertNil(WatchPain.pending(plan), "the Watch still held the next athlete for it")
+        WatchPain.settle(plan)
+        XCTAssertNil(WatchPain.pending(nil), "kept on the Watch although it was somebody else's")
+    }
+
     func testPainFromTheWatchIsFiledOnceAndAcknowledged() throws {
-        for key in [WatchPain.acknowledgedKey, WatchPain.areasKey, WatchPain.atKey] { UserDefaults.standard.removeObject(forKey: key) }
-        defer { for key in [WatchPain.acknowledgedKey, WatchPain.areasKey, WatchPain.atKey] { UserDefaults.standard.removeObject(forKey: key) } }
+        forgetTheWatch()
+        defer { forgetTheWatch() }
         let library = try library(), athlete = try athlete()
         let at = WatchPain.report(.knee)
         XCTAssertNotNil(WatchPain.pending(nil))

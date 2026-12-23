@@ -197,6 +197,41 @@ public enum WatchGate {
         public var blocked: String?
     }
 
+    /// Pain said on this Watch: where, when, and whose Watch it was then (nil: no plan had arrived yet).
+    public struct Report: Equatable, Sendable {
+        public var areas: Set<PainArea>
+        public var at: Double
+        public var athlete: String?
+
+        public init(areas: Set<PainArea>, at: Double, athlete: String?) {
+            self.areas = areas
+            self.at = at
+            self.athlete = athlete
+        }
+    }
+
+    public enum Standing: Sendable { case open, filed, someoneElse }
+
+    /// What a kept report still means under the plan that's here now (S3). `athletes`: every id the plan's athlete has had on
+    /// this phone (signing in gives a guest a new one); nil: no plan. Only `open` counts, the other two are deleted.
+    public static func standing(_ report: Report, athletes: [String]?, acknowledged: Double?) -> Standing {
+        if let athlete = report.athlete, let athletes, !athletes.contains(athlete) { return .someoneElse }
+        return (acknowledged ?? 0) >= report.at ? .filed : .open
+    }
+
+    /// Whether an open report is sent to the phone again. One without a name only for two days: later nobody can say whose it was.
+    public static func resends(_ report: Report, now: Double) -> Bool {
+        report.athlete != nil || now - report.at < 2 * 86_400
+    }
+
+    /// On the phone: whether a message from the Watch belongs to the athlete who is here now. `athletes` nil: this phone hasn't
+    /// sent a plan since the update; empty: logged out, nobody is here.
+    public static func accepts(from athlete: String?, athletes: [String]?) -> Bool {
+        guard let athletes else { return true }
+        guard !athletes.isEmpty else { return false }
+        return athlete.map { athletes.contains($0) } ?? true
+    }
+
     /// `loads`: per exercise the areas it loads, worked out on the phone (nil from an older phone build: unknown).
     /// `reported` / `reportedAt`: pain said on this Watch; `acknowledged`: the newest such report the phone's plan includes.
     public static func start(loads: [[String]?], hold: TrainingHold?, reported: Set<PainArea>, reportedAt: Double?, acknowledged: Double?) -> Start {

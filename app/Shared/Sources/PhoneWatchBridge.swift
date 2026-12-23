@@ -31,9 +31,11 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
         }
         // Said while the connection wasn't up: sent now. The phone files each report once.
         if activationState == .activated, session.outstandingUserInfoTransfers.isEmpty,
-           let open = WatchPain.pending(WatchTodayPayload.loadFromDevice()) {
-            session.transferUserInfo(["day": DayKey.of(Date(timeIntervalSince1970: open.at)), "pain": true, "painAt": open.at,
-                                      "painAreas": open.areas.map(\.rawValue).sorted(), "painLevel": PainLevel.some.rawValue])
+           let open = WatchPain.pending(WatchTodayPayload.loadFromDevice()), WatchGate.resends(open, now: Date.now.timeIntervalSince1970) {
+            var info: [String: Any] = ["day": DayKey.of(Date(timeIntervalSince1970: open.at)), "pain": true, "painAt": open.at,
+                                       "painAreas": open.areas.map(\.rawValue).sorted(), "painLevel": PainLevel.some.rawValue]
+            if let athlete = open.athlete { info["athleteId"] = athlete }
+            session.transferUserInfo(info)
         }
         #endif
     }
@@ -43,6 +45,7 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
     /// check-in saved, game added).
     @MainActor
     public func sendToday(athlete: Athlete, week: GeneratedWeek?) {
+        WatchPain.setAthlete(athlete.id)
         let session = WCSession.default
         guard WCSession.isSupported(), session.activationState == .activated,
               session.isPaired, session.isWatchAppInstalled else { return }
@@ -60,10 +63,13 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
         let pushUps = userInfo["pushUpsTotal"] as? Int
         let checkIn = WatchCheckInInbox.Entry(day: day, userInfo: userInfo)
         let painAt = userInfo["painAt"] as? Double
+        let athleteId = userInfo["athleteId"] as? String
         Task { @MainActor in
+            // Said by the athlete who was here before: never this one's (S3).
+            guard WatchGate.accepts(from: athleteId, athletes: WatchPain.athletes()) else { return }
             if let pushUps { PushUpStore.applyWatch(total: pushUps, on: day) }
             if let checkIn { WatchCheckInInbox.add(checkIn) }
-            Self.apply(day: day, hardness: hardness, body: body, pain: pain, areas: areas, level: level, painAt: painAt)
+            Self.apply(day: day, hardness: hardness, body: body, pain: pain, areas: areas, level: level, painAt: painAt, athleteId: athleteId)
         }
     }
 
@@ -71,7 +77,8 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
     /// one for that day yet; pain only when none is reported.
     @MainActor
     static func apply(day: String, hardness: Int?, body: Int?, pain: Bool, areas: [PainArea] = [], level: PainLevel? = nil,
-                      painAt: Double? = nil, calendar: Calendar = .current) {
+                      painAt: Double? = nil, athleteId: String? = nil, calendar: Calendar = .current) {
+        guard WatchGate.accepts(from: athleteId, athletes: WatchPain.athletes()) else { return }
         let parts = day.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3, let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return }
         if hardness != nil || body != nil, MindsetStore.reflection(on: date, calendar: calendar) == nil {
@@ -120,6 +127,7 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
         if !painAreas.isEmpty { info["painAreas"] = painAreas.map(\.rawValue) }
         if let painLevel { info["painLevel"] = painLevel.rawValue }
         if let painAt { info["painAt"] = painAt }
+        if let athlete = plan?.athleteId { info["athleteId"] = athlete }
         if let pushUpsTotal { info["pushUpsTotal"] = pushUpsTotal }
         WCSession.default.transferUserInfo(info)
     }
@@ -133,6 +141,7 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
               let payload = try? JSONDecoder().decode(WatchTodayPayload.self, from: data)
         else { return }
         payload.saveOnDevice()
+        WatchPain.settle(payload)
         NotificationCenter.default.post(name: Self.payloadDidChange, object: nil)
     }
     #endif
