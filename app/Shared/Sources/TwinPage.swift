@@ -1,16 +1,8 @@
 import Foundation
 
-/// The Twin page's order (owner, 2026-11-27: "shape the twin page around the
-/// ecosystem"; research: inverted pyramid, one salient element, explanation
-/// where the fact is, progress as real counts). Four parts:
-/// 1. a stable anchor (name, figure, what it's read from) and **one** line
-///    that changes only when its cause does (`hero`);
-/// 2. "What I know about you" — one portrait: the knowledge lines and the
-///    analysis's insights and strengths in one list by area, the ones that
-///    shape the plan first and saying how (`portrait`, `effects`);
-/// 3. "Learning next" (inside "What I know about you") — the few closest to known first (`stillLearning`);
-/// 4. the evidence, one level down.
-/// Never a score; the heart's note stays in the check-in (its own rule).
+/// What "What ATHLE knows about you" shows and in which order: one portrait (`portrait`) with the knowledge lines and the
+/// analysis's insights and strengths by area, what steers the plan first and saying how (`effects`), and the few things
+/// closest to known (`stillLearning`). The line on top of the body page is `BodyPage.topLines`.
 public struct TwinPlanEffect: Equatable, Sendable {
     /// The line or insight it belongs to ("body.legs", "recoveryAfterGames").
     public var id: String
@@ -67,7 +59,8 @@ public extension TwinPage {
         var left = limit
         return areas.compactMap { area in
             let kept = area.entries.filter { entry in
-                if case .line(let line) = entry, line.safety { return true }
+                // Pain, and the flat days with their advice, are never behind "Show all".
+                if case .line(let line) = entry, line.safety || line.id == "body.flat" { return true }
                 guard left > 0 else { return false }
                 left -= 1
                 return true
@@ -79,32 +72,7 @@ public extension TwinPage {
     static func entryCount(_ areas: [TwinPageArea]) -> Int { areas.reduce(0) { $0 + $1.entries.count } }
 }
 
-public struct TwinHero: Equatable, Sendable {
-    public enum Kind: Equatable, Sendable { case safety, plan, learned, insight, read }
-    public var kind: Kind
-    /// The small word above the sentence: what kind of thing this is.
-    public var eyebrow: String
-    public var text: String
-    /// The entry it comes from, when there is one (to open its briefing).
-    public var insight: TwinInsight?
-    /// The knowledge line it repeats word for word: left out of the
-    /// portrait below, so it's said once (research: no second copy).
-    public var lineID: String? = nil
-}
-
 public enum TwinPage {
-    /// The words a hero sentence lights (V8 `Headline`: key words white, the rest dimmed): numbers with their unit
-    /// ("7 h 40 min", "52 bpm", "3 of 10"), weekdays and today / tonight / tomorrow. A sentence with none of them is lit
-    /// whole, so a line is never all grey.
-    public static func keyRanges(_ text: String) -> [Range<String.Index>] {
-        let units = "h|min|s|kg|lb|bpm|ms|km|m|cm|%|°C|days?|nights?|weeks?|times?|sessions?|games?|steps|hours?|minutes?"
-        let number = tr("\\d+(?:[.,:]\\d+)*(?:\\s?(?:\(units))(?![\\p{L}]))?(?:\\s\\d+\\s?(?:min|s)(?![\\p{L}]))?(?:\\s(?:of|in)\\s\\d+)?")
-        let days = "\\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|today|tonight|tomorrow)\\b"
-        guard let pattern = try? NSRegularExpression(pattern: "\(number)|\(days)") else { return [] }
-        let ranges = pattern.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { Range($0.range, in: text) }
-        return ranges.isEmpty ? [text.startIndex..<text.endIndex] : ranges
-    }
-
     /// Which part of the athlete an insight is about.
     public static func area(of kind: TwinInsightKind) -> KnowledgeLine.Area {
         switch kind {
@@ -226,30 +194,6 @@ public enum TwinPage {
         return effects
     }
 
-    /// The one line that leads the page. Fixed priority, and each kind only
-    /// while its cause lasts, so it doesn't flip every morning:
-    /// pain that came back → a plan change happening this week → something
-    /// learned this week → what matters most → the coach's read.
-    public static func hero(lines: [KnowledgeLine], firstSeen: [String: Date], effects: [TwinPlanEffect],
-                            insights: [TwinInsight], coachRead: String, now: Date, calendar: Calendar = .current) -> TwinHero {
-        if let pain = lines.first(where: \.safety) {
-            return TwinHero(kind: .safety, eyebrow: "Worth getting checked", text: pain.text, insight: nil, lineID: pain.id)
-        }
-        if let effect = effects.first(where: \.now) {
-            return TwinHero(kind: .plan, eyebrow: "In your plan", text: effect.text, insight: nil)
-        }
-        let weekAgo = calendar.date(byAdding: .day, value: -7, to: now) ?? now
-        // The heart never leads the page: its note lives in the check-in.
-        if let learned = lines.filter({ $0.id != "body.heart" && $0.id != "body.hrv" && $0.id != "body.easyRuns" && (firstSeen[$0.id] ?? .distantPast) > weekAgo })
-            .max(by: { (firstSeen[$0.id] ?? .distantPast) < (firstSeen[$1.id] ?? .distantPast) }) {
-            return TwinHero(kind: .learned, eyebrow: "New about you", text: learned.text, insight: nil, lineID: learned.id)
-        }
-        if let top = insights.first {
-            return TwinHero(kind: .insight, eyebrow: "What matters most", text: top.headline, insight: top)
-        }
-        return TwinHero(kind: .read, eyebrow: "Your coach's read", text: coachRead, insight: nil)
-    }
-
     /// The few things closest to known, first (goal gradient): a real count,
     /// never a head start. A pattern being checked is closest of all.
     public static func stillLearning(_ items: [LearningItem], limit: Int = 3) -> [LearningItem] {
@@ -267,7 +211,7 @@ public enum TwinPage {
     }
 }
 
-/// "Your twin learned …" after an input (owner, 2026-11-27: "every button
+/// "ATHLE learned something about you" after an input (owner, 2026-11-27: "every button
 /// almost you tap everything turns into the twin"): what this one input
 /// added — a line known just now, else the progress of what it feeds. Never
 /// a score; nothing when the input changed nothing the twin tracks.
@@ -287,7 +231,8 @@ public enum TwinLearned {
         }
     }
 
-    public static let newPrefix = "Your twin learned something new: "
+    /// In the athlete's language; `TwinPulse` finds a new line by it.
+    public static var newPrefix: String { AppLanguage.t("ATHLE learned something about you:") }
 
     public static func line(before: TwinKnowledge, after: TwinKnowledge, input: Input) -> String? {
         let known = Set(before.lines.map(\.id))
@@ -295,20 +240,15 @@ public enum TwinLearned {
         if let new = after.lines.first(where: { line in
             !known.contains(line.id) && !line.safety && input.feeds.contains { line.id == $0 || line.id.hasPrefix($0 + ".") }
         }) {
-            return newPrefix + new.text
+            return NowCard.joined(newPrefix, AppLanguage.t(new.text))
         }
         for id in input.feeds {
             guard let now = after.learning.first(where: { $0.id == id }) else { continue }
             let was = before.learning.first { $0.id == id }
             let moved = was.map { now.have > $0.have || (now.checking && !$0.checking) } ?? true
             guard moved else { continue }
-            return tr("Your twin is learning \(lowercasedFirst(now.question)): \(lowercasedFirst(now.progress)).")
+            return tr("Almost there. \(now.question): \(now.progress).")
         }
         return nil
-    }
-
-    static func lowercasedFirst(_ text: String) -> String {
-        guard let first = text.first else { return text }
-        return first.lowercased() + text.dropFirst()
     }
 }

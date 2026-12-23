@@ -274,6 +274,120 @@ struct PushUpCard: View {
     }
 }
 
+/// The push-up counter as the Workout tab's last row (K2, canon 3.2): today's number and "+10". The chart, the total and −10
+/// are behind the row. A tap counts at once and can be taken back for six seconds.
+struct PushUpRow: View {
+    @State private var log = PushUpStore.load()
+    @State private var added = 0
+    @State private var canUndo = false
+    @State private var open = false
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let count = log.count(on: PushUpStore.today())
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs)) : AnyLayout(HStackLayout(spacing: Space.s))
+        layout {
+            Button { open = true } label: {
+                HStack(spacing: Space.s) {
+                    Text("Push-ups").foregroundStyle(AppTheme.ink)
+                    Spacer(minLength: Space.xs)
+                    Text(verbatim: tr("\(count) today"))
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .contentTransition(.numericText())
+                }
+                .font(.body.monospacedDigit())
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.pressable)
+            .accessibilityHint(AppLanguage.t("Opens the chart"))
+            HStack(spacing: Space.xs) {
+                if canUndo {
+                    Button("Undo") { undo() }
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(AppTheme.ink)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .buttonStyle(.pressable)
+                        .transition(.opacity)
+                }
+                Button { add() } label: {
+                    Text(verbatim: "+10")
+                        .font(.body.weight(.medium).monospacedDigit())
+                        .foregroundStyle(AppTheme.ink)
+                        .frame(minWidth: 60, minHeight: 44)
+                        .glassCapsule()
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.pressable)
+                .accessibilityLabel("Add 10 push-ups")
+                .accessibilityIdentifier("pushups.add")
+            }
+        }
+        .padding(.leading, Layout.tile)
+        .padding(.trailing, Space.xs)
+        .padding(.vertical, Space.xxs)
+        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+        .sensoryFeedback(Haptics.up, trigger: added)
+        .onAppear { log = PushUpStore.load() }
+        // Workout sets and the Watch add to the counter too (B100).
+        .onReceive(NotificationCenter.default.publisher(for: WeeklyPlan.inputsChanged)) { _ in log = PushUpStore.load() }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { log = PushUpStore.load() } }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
+            log = PushUpStore.load()
+            canUndo = false
+        }
+        // The six seconds start again with every tap.
+        .task(id: added) {
+            guard canUndo else { return }
+            try? await Task.sleep(for: .seconds(6))
+            guard !Task.isCancelled else { return }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { canUndo = false }
+        }
+        .sheet(isPresented: $open, onDismiss: { log = PushUpStore.load() }) { PushUpPage() }
+    }
+
+    private func add() {
+        change { $0.add(on: PushUpStore.today()) }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { canUndo = true }
+        added += 1
+    }
+
+    /// Takes back the last tap.
+    private func undo() {
+        change { $0.remove(on: PushUpStore.today()) }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { canUndo = false }
+    }
+
+    /// Read, change, save in one go, so counts a sync brought in meanwhile are never overwritten.
+    private func change(_ edit: (inout PushUpLog) -> Void) {
+        var fresh = PushUpStore.load()
+        edit(&fresh)
+        PushUpStore.save(fresh)
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { log = fresh }
+    }
+}
+
+/// The counter's own page: chart, total, ten more or ten back.
+struct PushUpPage: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() }) { EmptyView() }
+            ScrollView {
+                PushUpCard()
+                    .pageMargins()
+                    .padding(.vertical, Layout.titleTop)
+            }
+        }
+        .appScreen()
+        .presentationDetents([.medium, .large])
+    }
+}
+
 /// A "+10" that rises from today's number and fades, then asks to be removed.
 private struct RisingTen: View {
     let done: () -> Void

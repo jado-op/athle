@@ -1,0 +1,28 @@
+{
+  "title": "Rugby back, 21, trains regularly",
+  "focus": "Experienced from day one: only the first two workouts are short.",
+  "athlete": {
+    "id": "sim27-120",
+    "equipment": "fullGymCardio",
+    "experience": "experienced",
+    "sport": "rugby",
+    "age": 21,
+    "newcomer": true,
+    "goals": [
+      "strength",
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 84,
+  "events": [],
+  "phase27": true,
+  "seed": "1"
+}

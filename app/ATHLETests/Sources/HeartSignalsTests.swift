@@ -90,7 +90,8 @@ final class HeartSignalsTests: XCTestCase {
         for back in 0...90 { values[back] = back > 56 ? 58 : 53 }
         let input = KnowledgeInput(base: TwinInput(now: now), restingHeart: nights(values))
         let line = TwinKnowledgeEngine.build(input, calendar: calendar).lines.first { $0.id == "body.heart" }
-        XCTAssertEqual(line?.text, "Your usual resting heart rate is about 53 beats a minute. It has come down from about 58 two months ago — that often goes with getting fitter.")
+        XCTAssertEqual(line?.text, "Your resting heart rate is usually about 53.")
+        XCTAssertTrue(line?.basis.hasPrefix("Two months ago it was about 58. Lower often goes with getting fitter.") ?? false, line?.basis ?? "")
 
         let few = KnowledgeInput(base: TwinInput(now: now), restingHeart: nights([1: 52, 2: 52]))
         let learning = TwinKnowledgeEngine.build(few, calendar: calendar).learning.first { $0.id == "body.heart" }

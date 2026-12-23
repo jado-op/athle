@@ -28,9 +28,26 @@ final class TwinKnowledgeTests: XCTestCase {
     }
 
     func testUsualSleepIsTheAthletesOwnMedian() {
-        let mornings = (1...10).map { TwinInput.Morning(date: day(-$0), sleepHours: $0 == 1 ? 4 : 7.67, energy: 3, soreness: 2) }
+        let mornings = (1...15).map { TwinInput.Morning(date: day(-$0), sleepHours: $0 == 1 ? 4 : 7.67, energy: 3, soreness: 2) }
         let knowledge = build(KnowledgeInput(base: TwinInput(mornings: mornings, now: now)))
         XCTAssertEqual(knowledge.lines.first { $0.id == "habits.sleep" }?.text, "You usually sleep about 7 h 40 min.")
+        // B123: one minimum for the line, the band on the page and the plan. Never known and still learning at once.
+        let few = build(KnowledgeInput(base: TwinInput(mornings: Array(mornings.prefix(13)), now: now)))
+        XCTAssertNil(few.lines.first { $0.id == "habits.sleep" })
+        let item = few.learning.first { $0.id == "habits.sleep" }
+        XCTAssertEqual(item?.progress, "13 of 14 nights so far")
+        XCTAssertEqual(item?.nearly, "One more night and ATHLE knows your usual sleep.")
+    }
+
+    /// F316: the "nearly there" is only said once something is counted, and never for a pattern being checked.
+    func testNearlyThereIsTrueOrSilent() {
+        var item = LearningItem(id: "habits.sleep", area: .habits, question: "", have: 12, need: 14, unit: "nights")
+        XCTAssertEqual(item.nearly, "2 more nights and ATHLE knows your usual sleep.")
+        item.have = 0
+        XCTAssertNil(item.nearly)
+        item.have = 14
+        XCTAssertNil(item.nearly)
+        XCTAssertNil(LearningItem(id: "games.best", area: .games, question: "", have: 11, need: 14, unit: "rated games", checking: true).nearly)
     }
 
     /// Rated games: every third one is best, after 8 h+ nights; the others after ~7 h.
@@ -52,12 +69,13 @@ final class TwinKnowledgeTests: XCTestCase {
         // 12 games: seen, but it must still hold after 3 more (T6) — no direction yet.
         let early = build(gamesInput(bestAfterLongSleep: true))
         XCTAssertFalse(early.lines.contains { $0.area == .games })
-        XCTAssertEqual(early.learning.first { $0.id == "games.best" }?.progress, "Checking it against your next 3 rated games")
+        XCTAssertEqual(early.learning.first { $0.id == "games.best" }?.progress, "Checking it against your next rated games", "every further game is again the next (B124)")
 
         let knowledge = build(gamesInput(bestAfterLongSleep: true, count: 15))
         let line = knowledge.lines.first { $0.id == "games.best.sleep" }
         XCTAssertNotNil(line)
-        XCTAssertTrue(line?.text.contains("5 best-rated games") ?? false, line?.text ?? "")
+        XCTAssertTrue(line?.text.hasPrefix("Your best games came after two nights of") ?? false, line?.text ?? "")
+        XCTAssertTrue(line?.basis.contains("5 best of 15 rated games") ?? false, line?.basis ?? "")
         XCTAssertTrue(line?.basis.contains("doesn't decide") ?? false)
         XCTAssertFalse(line?.text.contains("because") ?? true, "goes with, never causes (T7)")
     }
@@ -83,7 +101,8 @@ final class TwinKnowledgeTests: XCTestCase {
         let knowledge = build(KnowledgeInput(base: TwinInput(now: now), pains: pains))
         let knee = knowledge.lines.first { $0.id == "body.pain.knee" }
         XCTAssertEqual(knee?.safety, true)
-        XCTAssertEqual(knee?.text, "Your knee hurt again: 16 Dec and 9 Jan. Pain that comes back is worth showing to an athletic trainer, physio or doctor.")
+        let first = TwinKnowledgeEngine.short(day(-30), calendar), second = TwinKnowledgeEngine.short(day(-6), calendar)
+        XCTAssertEqual(knee?.text, "Your knee hurt again: \(first) and \(second). Pain that comes back is worth showing to a physio or doctor.")
         XCTAssertNil(knowledge.lines.first { $0.id == "body.pain.back" }, "once in 8 weeks isn't 'again'")
         XCTAssertFalse(knowledge.lines.contains { $0.text.lowercased().contains("injury") || $0.text.contains("%") })
     }
@@ -101,13 +120,14 @@ final class TwinKnowledgeTests: XCTestCase {
         }
         let knowledge = build(KnowledgeInput(base: TwinInput(mornings: mornings, now: now), efforts: efforts))
         XCTAssertEqual(knowledge.legRecoveryDays, 4)
-        XCTAssertTrue(knowledge.lines.first { $0.id == "body.legs" }?.text.contains("on day 4, not day 3") ?? false)
+        XCTAssertTrue(knowledge.lines.first { $0.id == "body.legs" }?.text == "Your legs need 4 days after a hard leg day.")
+        XCTAssertTrue(knowledge.lines.first { $0.id == "body.legs" }?.basis.contains("Your plan gives them that, not the usual 3 days.") ?? false)
 
         // Faster than the plan: said, but the plan's rest never shrinks (T10).
         let fast = mornings.map { TwinInput.Morning(date: $0.date, sleepHours: 8, energy: 3, soreness: 2) }
         let quick = build(KnowledgeInput(base: TwinInput(mornings: fast, now: now), efforts: efforts))
         XCTAssertNil(quick.legRecoveryDays)
-        XCTAssertTrue(quick.lines.first { $0.id == "body.legs" }?.text.contains("still keeps 3 days") ?? false)
+        XCTAssertTrue(quick.lines.first { $0.id == "body.legs" }?.basis.contains("still keeps 3 days") ?? false)
     }
 
     func testShortNightsAndPractice() {
@@ -121,7 +141,8 @@ final class TwinKnowledgeTests: XCTestCase {
         }
         let knowledge = build(KnowledgeInput(base: TwinInput(mornings: mornings, practices: practices, now: now)))
         let line = knowledge.lines.first { $0.id == "training.sleep" }
-        XCTAssertEqual(line?.text, "On days after short nights you rated practice about a step lower (6 of 6 times).")
+        XCTAssertEqual(line?.text, "After short nights you rate your practice lower.")
+        XCTAssertTrue(line?.basis.hasPrefix("About one step of five lower, 6 of 6 times.") ?? false, line?.basis ?? "")
 
         // Exam, travel and sick days are left out: fewer than 5 short nights remain.
         let excluded = Set(mornings.enumerated().filter { $0.offset % 4 == 0 }.prefix(3).map { $0.element.date })
@@ -172,12 +193,17 @@ final class TwinKnowledgeTests: XCTestCase {
         let weeks = [0, 7, 14, 21]
         let practices = weeks.map { practice($0 + 1, rpe: 8) } + weeks.map { practice($0 + 3, rpe: 4) }
         let line = build(KnowledgeInput(base: TwinInput(practices: practices, now: now))).lines.first { $0.id == "training.practice" }
-        let hardDay = calendar.weekdaySymbols[calendar.component(.weekday, from: day(-1, hour: 18)) - 1]
-        XCTAssertEqual(line?.text, "Your practices usually run about 1 h 30 min at 6 of 10 — hard. \(hardDay)'s is usually the hardest.")
-        XCTAssertEqual(line?.basis, "median of 8 practices you rated in the last 8 weeks")
+        let hardDay = TwinKnowledgeEngine.weekdayName(day(-1, hour: 18), calendar)
+        XCTAssertEqual(line?.text, "Your practices usually feel medium.")
+        XCTAssertEqual(line?.basis, "They last about 1 h 30 min, 6 of 10 in effort. \(hardDay) is usually the hardest. The middle of 8 practices you rated in the last 8 weeks.")
         // Unrated practices only: nothing claimed.
         let unrated = build(KnowledgeInput(base: TwinInput(practices: weeks.map { practice($0 + 1, rpe: nil) }, now: now)))
         XCTAssertNil(unrated.lines.first { $0.id == "training.practice" })
+        // N077: "how hard" said in the practice log (1-5) is a rating too; the form's own middle is none.
+        let logged = weeks.map { TwinInput.Practice(date: day(-$0 - 1, hour: 18), went: 4, hard: 4, minutes: 60, saidHard: 4) }
+            + weeks.prefix(2).map { TwinInput.Practice(date: day(-$0 - 3, hour: 18), went: 4, hard: 4, minutes: 60, saidHard: 4) }
+        XCTAssertEqual(build(KnowledgeInput(base: TwinInput(practices: logged, now: now))).lines.first { $0.id == "training.practice" }?.text,
+                       "Your practices usually feel hard.")
     }
 
     /// With a watch, the usual sleep is known from Apple Health's nights on day
@@ -185,10 +211,10 @@ final class TwinKnowledgeTests: XCTestCase {
     func testUsualSleepFromHealthNightsOnDayOne() {
         var input = KnowledgeInput(base: TwinInput(now: now))
         XCTAssertNotNil(build(input).learning.first { $0.id == "habits.sleep" })
-        input.measuredSleep = Dictionary(uniqueKeysWithValues: (1...8).map { (calendar.startOfDay(for: day(-$0)), 7.5) })
+        input.measuredSleep = Dictionary(uniqueKeysWithValues: (1...14).map { (calendar.startOfDay(for: day(-$0)), 7.5) })
         let line = build(input).lines.first { $0.id == "habits.sleep" }
         XCTAssertEqual(line?.text, "You usually sleep about 7 h 30 min.")
-        XCTAssertEqual(line?.basis, "Middle value of your last 8 nights")
+        XCTAssertEqual(line?.basis, "The middle of your last 14 nights.")
     }
 
     // MARK: Step 3 (owner, 2026-12-02): bedtimes, active days, runs and rides
@@ -199,7 +225,8 @@ final class TwinKnowledgeTests: XCTestCase {
         var input = KnowledgeInput(base: TwinInput(now: now))
         for back in 0..<12 { input.bedtimes[morningKey(back)] = -70 + Double(back % 3) * 10 }  // 22:50 … 23:10
         let line = build(input).lines.first { $0.id == "habits.bedtime" }
-        XCTAssertEqual(line?.text, "You usually fall asleep around 23:00, most nights within half an hour of that.")
+        XCTAssertEqual(line?.text, "You usually fall asleep around 23:00.")
+        XCTAssertTrue(line?.basis.hasPrefix("Most nights within half an hour of that.") ?? false)
         var few = KnowledgeInput(base: TwinInput(now: now))
         for back in 0..<5 { few.bedtimes[morningKey(back)] = -60 }
         XCTAssertEqual(build(few).learning.first { $0.id == "habits.bedtime" }?.have, 5)
@@ -213,7 +240,7 @@ final class TwinKnowledgeTests: XCTestCase {
             input.bedtimes[morningKey(back - 1)] = active ? -90 : -50   // 22:30 after active days, 23:10 after quiet ones
         }
         XCTAssertEqual(build(input).lines.first { $0.id == "habits.activeSleep" }?.text,
-                       "On your more active days you usually fall asleep about 40 minutes earlier.")
+                       "On more active days you fall asleep about 40 minutes earlier.")
         // Older half strongly one way (+60), newer half slightly the other (−15): overall still 20+, but it doesn't
         // hold now and before (T6), so nothing is said.
         for back in 21...40 { input.bedtimes[morningKey(back - 1)] = back % 2 == 0 ? -100 : -40 }
@@ -231,11 +258,56 @@ final class TwinKnowledgeTests: XCTestCase {
             input.cardio.append(.init(date: day(-back), activity: "Run", minutes: 36, km: 6, averageHeartRate: 160))
         }
         let lines = build(input).lines
-        XCTAssertEqual(lines.first { $0.id == "training.distance" }?.text, "In the last four weeks: 24 km running in 4 runs.")
+        XCTAssertEqual(lines.first { $0.id == "training.distance" }?.text, "You ran 24 km in the last four weeks.")
         XCTAssertEqual(lines.first { $0.id == "body.easyRuns" }?.text,
-                       "Your runs at your usual pace take about 10 fewer beats a minute than two months ago — that often goes with getting fitter.")
+                       "Your usual runs take about 10 fewer beats a minute than two months ago.")
         // A small change is noise: nothing said.
         input.cardio = input.cardio.map { var run = $0; if run.averageHeartRate == 160 { run.averageHeartRate = 152 }; return run }
         XCTAssertNil(build(input).lines.first { $0.id == "body.easyRuns" })
+    }
+
+    // MARK: #40
+
+    /// F294: who to go to fits the country, a parent comes first under 16; when to go stays the same.
+    func testPainNamesTheRightHelper() {
+        XCTAssertEqual(SafetyHelper(region: "US", age: 17).painCameBack, "Pain that comes back is worth showing to an athletic trainer or doctor.")
+        XCTAssertEqual(SafetyHelper(region: "DE", age: 17).painCameBack, "Pain that comes back is worth showing to a physio or doctor.")
+        XCTAssertEqual(SafetyHelper(region: "DE", age: 15).painCameBack, "Tell a parent and show it to a physio or doctor.")
+        XCTAssertEqual(SafetyHelper(region: "US", age: 13).painLasts, "Tell a parent and show it to an athletic trainer or doctor.")
+        XCTAssertEqual(SafetyHelper(region: nil, age: nil).painLasts, "Pain that lasts is worth showing to a physio or doctor.")
+        var input = KnowledgeInput(base: TwinInput(now: now), pains: [.init(date: day(-30), areas: ["knee"]), .init(date: day(-6), areas: ["knee"])])
+        input.helper = SafetyHelper(region: "US", age: 14)
+        XCTAssertTrue(build(input).lines.first?.text.hasSuffix("Tell a parent and show it to an athletic trainer or doctor.") ?? false)
+    }
+
+    /// B253, N073: day and month in the language's own order and words.
+    func testDatesFollowTheLanguage() {
+        let before = AppLanguage.chosen
+        defer { AppLanguage.set(before) }
+        AppLanguage.set("de")
+        XCTAssertEqual(TwinKnowledgeEngine.short(day(-6), calendar), "9. Jan.")
+        AppLanguage.set("en")
+        // The order follows the phone's region (US "Jan 9", elsewhere "9 Jan").
+        XCTAssertTrue(["Jan 9", "9 Jan"].contains(TwinKnowledgeEngine.short(day(-6), calendar)))
+    }
+
+    /// B125: one workout in four weeks is not "none".
+    func testRareTrainingIsNotNoTraining() {
+        let rare = build(KnowledgeInput(base: TwinInput(sessions: [day(-90), day(-5)], now: now))).lines.first { $0.id == "training.rhythm" }
+        XCTAssertEqual(rare?.text, "You train less than once a week.")
+        XCTAssertTrue(rare?.basis.contains("Days with a workout: 1.") ?? false, rare?.basis ?? "")
+        let none = build(KnowledgeInput(base: TwinInput(sessions: [day(-90)], now: now))).lines.first { $0.id == "training.rhythm" }
+        XCTAssertEqual(none?.text, "No workouts logged in the last few weeks.")
+    }
+
+    /// F112: about twelve words a line; a pain line may be longer.
+    func testLinesAreOneShortSentence() {
+        var input = gamesInput(bestAfterLongSleep: true, count: 15)
+        input.measuredSleep = Dictionary(uniqueKeysWithValues: (1...20).map { (calendar.startOfDay(for: day(-$0)), 7.5) })
+        for back in 0..<12 { input.bedtimes[morningKey(back)] = -70 }
+        for line in build(input).lines where !line.safety && line.id != "body.flat" {
+            XCTAssertLessThanOrEqual(line.text.split(separator: " ").count, 15, line.text)
+            XCTAssertFalse(line.text.contains("median") || line.basis.contains("median"), line.basis)
+        }
     }
 }

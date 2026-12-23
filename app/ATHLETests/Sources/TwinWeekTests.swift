@@ -28,9 +28,9 @@ final class TwinWeekTests: XCTestCase {
         let stats = TwinWeek.stats(snapshot: snapshot, training: training, now: now, calendar: calendar)
         let byID = Dictionary(uniqueKeysWithValues: stats.map { ($0.id, $0) })
 
-        XCTAssertEqual(byID["sleep"]?.value, "8.0")
+        XCTAssertEqual(byID["sleep"]?.value, "8 h")
         XCTAssertEqual(byID["sleep"]?.anchor, .head)
-        XCTAssertEqual(byID["sleep"]?.change, "+1.0 h vs last week")
+        XCTAssertEqual(byID["sleep"]?.change, "+60 min vs last week")
         XCTAssertEqual(byID["steps"]?.value, "9,000")
         XCTAssertEqual(byID["steps"]?.change, "Same as last week")
         XCTAssertEqual(byID["training"]?.value, "90")

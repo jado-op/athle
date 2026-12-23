@@ -15,6 +15,8 @@ public struct APIClient: Sendable {
     public struct AuthResponse: Sendable {
         public let sessionToken: String
         public let athlete: AthleteSummary
+        /// A parent's yes is linked to this account (under 16 in the EU). False from an older server.
+        public let parentConsentApproved: Bool
         public struct AthleteSummary: Sendable {
             public let id: String
             /// The Apple `sub`. Needed, not just `id`, because a restore onto
@@ -35,6 +37,7 @@ public struct APIClient: Sendable {
     private struct WireAuthResponse: Decodable {
         let sessionToken: String
         let athlete: WireAthleteSummary
+        let consent: String?
         struct WireAthleteSummary: Decodable {
             let id: String
             let appleUserId: String
@@ -181,7 +184,8 @@ public struct APIClient: Sendable {
             athlete: .init(
                 id: wire.athlete.id, appleUserId: wire.athlete.appleUserId,
                 birthDate: birthDate, createdAt: createdAt
-            )
+            ),
+            parentConsentApproved: wire.consent == ParentConsentStore.Status.approved.rawValue
         )
     }
 

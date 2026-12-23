@@ -1,0 +1,32 @@
+{
+  "title": "Soccer midfielder, 13, says 20 minutes every day",
+  "focus": "Twenty minutes at the starting level.",
+  "athlete": {
+    "id": "sim27-127",
+    "equipment": "home",
+    "experience": "beginner",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 13,
+    "goals": []
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "limitedTime",
+      "day": 0,
+      "until": 55,
+      "minutes": 20
+    }
+  ],
+  "phase27": true,
+  "seed": "1"
+}

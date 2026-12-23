@@ -63,8 +63,10 @@ public enum PracticeRoutine {
     /// The day before `now`, if its scheduled practice should be asked about:
     /// practice was on the schedule, nothing is logged, nobody answered.
     public static func dayToAsk(now: Date, hadPractice: (Date) -> Bool, logged: (Date) -> Bool, answered: (Date) -> Bool,
-                                calendar: Calendar = .current) -> Date? {
+                                joined: Date? = nil, calendar: Calendar = .current) -> Date? {
         guard let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)),
+              // Never about a day before the athlete joined (F312).
+              joined.map({ yesterday >= calendar.startOfDay(for: $0) }) ?? true,
               hadPractice(yesterday), !logged(yesterday), !answered(yesterday) else { return nil }
         return yesterday
     }
@@ -89,5 +91,20 @@ public enum PracticeRoutine {
             case .didntGo: nil
             }
         }
+    }
+}
+
+/// What may be said about a stretch of time, from the day the athlete joined (F312): a new athlete is never told about weeks
+/// ATHLE never saw.
+public extension JoinDay {
+    /// A monthly letter needs two weeks of that month, a season review three weeks of that season.
+    static let letterDays = 14
+    static let seasonDays = 21
+
+    /// Days of `start ..< end` the athlete was here for, up to `now`.
+    static func daysHere(from start: Date, to end: Date, joined: Date, now: Date, calendar: Calendar = .current) -> Int {
+        let first = max(calendar.startOfDay(for: start), calendar.startOfDay(for: joined)), last = min(end, now)
+        guard last > first else { return 0 }
+        return calendar.dateComponents([.day], from: first, to: last).day ?? 0
     }
 }

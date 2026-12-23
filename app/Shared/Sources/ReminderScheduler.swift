@@ -33,7 +33,12 @@ public enum Bedtime {
 
     public static func label(_ minutes: Int) -> String {
         let date = Calendar.current.date(bySettingHour: (minutes / 60) % 24, minute: minutes % 60, second: 0, of: .now) ?? .now
-        return date.formatted(date: .omitted, time: .shortened)
+        // N060 / B175: the app's language with the phone's own 12 / 24 hour style.
+        let formatter = DateFormatter()
+        formatter.locale = AppLanguage.locale
+        formatter.timeStyle = .short
+        formatter.dateStyle = .none
+        return formatter.string(from: date)
     }
 }
 
@@ -196,6 +201,11 @@ public enum ReminderScheduler {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     }
 
+    /// iOS doesn't let ATHLE show notifications: refused, or switched off in Settings.
+    public static func isBlocked() async -> Bool {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
+    }
+
     /// Replaces every reminder this app owns with ones matching `settings`
     /// and the given upcoming games. Safe to call as often as convenient.
     ///
@@ -234,8 +244,17 @@ public enum ReminderScheduler {
                 guard let when = calendar.date(from: components), when > .now else { continue }
                 if offset == 0, UserDefaults.standard.string(forKey: checkedInDayKey) == DayKey.of(day, calendar: calendar) { continue }
                 let content = UNMutableNotificationContent()
-                content.title = "Morning check-in"
-                content.body = "30 seconds: how did you sleep? Your plan adjusts to how you feel."
+                // F278: the plan itself, from the plan of record; no body words on the Lock Screen. Days the
+                // record does not cover yet get a plain ask.
+                if let planned = await PlanStore.shared.day(on: day, calendar: calendar) {
+                    let name = planned.kind == .off ? tr("Rest day") : planned.isGame ? tr("\(planned.title) day") : AppLanguage.t(planned.title)
+                    let minutes: Int? = planned.kind == .workout ? planned.minutes : nil
+                    let head = minutes.map { tr("\(name) · \($0) min") } ?? name
+                    content.title = tr("Today: \(head)")
+                } else {
+                    content.title = tr("Morning check-in")
+                }
+                content.body = tr("How are you today? A few taps, then your training fits.")
                 content.sound = .default
                 // A tap opens the check-in itself, not just the app.
                 content.userInfo = ["route": IntentRoute.checkIn.rawValue]
@@ -271,12 +290,13 @@ public enum ReminderScheduler {
                 if let plan = tomorrow[key] {
                     // The plan itself, as a when/what (P9), then the ask.
                     content.title = tr("Tomorrow: \(plan.title)")
-                    content.body = (plan.detail.map { "\($0). " } ?? "") + "How did today feel? 45 seconds fine-tunes it."
+                    content.body = (plan.detail.map { "\($0). " } ?? "") + tr("How was today? A few quick questions.")
                 } else {
-                    content.title = "Evening reflection"
-                    content.body = "45 seconds: how today felt shapes tomorrow's plan."
+                    content.title = tr("Evening reflection")
+                    content.body = tr("How was today? A few quick questions.")
                 }
-                content.userInfo = ["route": IntentRoute.reflection.rawValue]
+                // B039: the evening this message is about, so a tap the next morning doesn't record today.
+                content.userInfo = ["route": IntentRoute.reflection.rawValue, "day": key]
                 if current.bedtimeEnabled, let tomorrowDay = calendar.date(byAdding: .day, value: 1, to: day) {
                     // The wind-down folds in here: one message, not two. Only a
                     // bedtime still ahead of this message is worth saying.
@@ -311,8 +331,9 @@ public enum ReminderScheduler {
                 let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: at)
                 guard at > .now else { continue }
                 let content = UNMutableNotificationContent()
-                content.title = "Wind down"
-                content.body = "Bed in 30 minutes gives you enough sleep for tomorrow. Screens away."
+                content.title = tr("Time to wind down")
+                // F278: the real bedtime, not a promise of "enough sleep" from a fixed target.
+                content.body = tr("Bed at \(Bedtime.label(minutes + 30)). Put your phone away.")
                 let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
                 let id = "\(bedtimeIdentifier).\(components.year ?? 0)-\(components.month ?? 0)-\(components.day ?? 0)"
                 try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
@@ -323,8 +344,14 @@ public enum ReminderScheduler {
             for game in games.prefix(20) {
                 guard let when = gameReminderDate(for: game.date) else { continue }
                 let content = UNMutableNotificationContent()
-                content.title = tr("\(game.kind) tomorrow")
-                content.body = "Keep today light and get to bed early."
+                let startsAt = Calendar.current.dateComponents([.hour, .minute], from: game.date)
+                if (startsAt.hour ?? 0) != 0 || (startsAt.minute ?? 0) != 0 {
+                    content.title = tr("\(game.kind) tomorrow · \(DayCard.clock(game.date))")
+                } else {
+                    content.title = tr("\(game.kind) tomorrow")
+                }
+                content.body = tr("Pack your bag tonight and get to bed early.")
+                content.userInfo = ["route": DayCard.todayRoute]
                 content.sound = .default
                 let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: when)
                 let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
@@ -346,9 +373,9 @@ public enum AwayReminders {
     /// "holiday", "travel" or "noGym" for each day.
     public static func title(_ kind: String) -> String {
         switch kind {
-        case "holiday": "Holiday"
-        case "travel": "Travel day"
-        default: "No gym"
+        case "holiday": AppLanguage.t("Holiday")
+        case "travel": AppLanguage.t("Travel day")
+        default: AppLanguage.t("No gym")
         }
     }
 
@@ -360,8 +387,9 @@ public enum AwayReminders {
         func add(_ id: String, at date: Date, title: String, body: String) async {
             guard date > now else { return }
             let content = UNMutableNotificationContent()
-            content.title = title
-            content.body = body
+            // B243: said in the language the athlete uses; these are scheduled once, so they keep it.
+            content.title = AppLanguage.t(title)
+            content.body = AppLanguage.t(body)
             content.sound = .default
             let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
             try? await center.add(UNNotificationRequest(identifier: id, content: content,

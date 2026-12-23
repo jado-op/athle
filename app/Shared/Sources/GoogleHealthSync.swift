@@ -85,6 +85,13 @@ final class GoogleHealthSync: NSObject, ObservableObject, ASWebAuthenticationPre
     /// Signs out at Google too and forgets every Google reading kept on this phone. Workouts already in the
     /// athlete's training stay (they're their sessions now).
     func disconnect() async {
+        if let token = forgetOnThisPhone() { await Self.revoke(token) }
+        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+    }
+
+    /// The sign-in and every Google reading gone from this phone, at once and without the network; a read still under
+    /// way stops writing. Returns the token to hand back to Google (`revoke`).
+    func forgetOnThisPhone() -> String? {
         let token = Self.refreshToken
         // Forgotten here first: a slow or missing connection never keeps it.
         Self.refreshToken = nil
@@ -92,15 +99,16 @@ final class GoogleHealthSync: NSObject, ObservableObject, ASWebAuthenticationPre
         connected = false
         for key in [Self.workoutsKey, Self.lastReadKey] { UserDefaults.standard.removeObject(forKey: key) }
         HeartStore.forget(source: GoogleHealth.source)
-        if let token {
-            var request = URLRequest(url: URL(string: "https://oauth2.googleapis.com/revoke")!)
-            request.httpMethod = "POST"
-            request.timeoutInterval = 5
-            request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-            request.httpBody = Self.form(["token": token])
-            _ = try? await URLSession.shared.data(for: request)
-        }
-        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+        return token
+    }
+
+    static func revoke(_ token: String) async {
+        var request = URLRequest(url: URL(string: "https://oauth2.googleapis.com/revoke")!)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 5
+        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        request.httpBody = form(["token": token])
+        _ = try? await URLSession.shared.data(for: request)
     }
 
     private func signIn(_ url: URL) async throws -> URL {
@@ -147,19 +155,21 @@ final class GoogleHealthSync: NSObject, ObservableObject, ASWebAuthenticationPre
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
         func back(_ days: Int) -> Date { calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: now)) ?? now }
 
-        if let data = await Self.all("exercise", from: back(3), to: tomorrow, token: token) {
+        // Signed out while Google was answering: nothing is written any more.
+        if let data = await Self.all("exercise", from: back(3), to: tomorrow, token: token), connected {
             let workouts = data.flatMap { GoogleHealth.workouts($0) }.filter { $0.end <= now }
             UserDefaults.standard.set(try? JSONEncoder().encode(workouts), forKey: Self.workoutsKey)
         }
-        if let data = await Self.all("sleep", from: back(27), to: tomorrow, token: token) {
+        if let data = await Self.all("sleep", from: back(27), to: tomorrow, token: token), connected {
             MeasuredSleepStore.merge(google: data.flatMap { GoogleHealth.nights($0, calendar: calendar) }, now: now, calendar: calendar)
         }
         var changed = false
         for kind in GoogleHealth.DailyKind.allCases {
             let days = (kind == .restingHeartRate || kind == .variability) ? 90 : 60
-            guard let data = await Self.all(kind.rawValue, from: back(days), to: tomorrow, token: token) else { continue }
+            guard let data = await Self.all(kind.rawValue, from: back(days), to: tomorrow, token: token), connected else { continue }
             changed = HeartStore.merge(data.flatMap { GoogleHealth.daily($0, kind: kind, calendar: calendar) }, kind: kind) || changed
         }
+        guard connected else { return }
         UserDefaults.standard.set(now, forKey: Self.lastReadKey)
         if changed { NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil) }
     }
@@ -191,6 +201,7 @@ final class GoogleHealthSync: NSObject, ObservableObject, ASWebAuthenticationPre
             connected = false
             return nil
         }
+        guard connected else { return nil }
         access = (token.access_token, Date.now.addingTimeInterval(Double(token.expires_in ?? 3600) - 60))
         return token.access_token
     }

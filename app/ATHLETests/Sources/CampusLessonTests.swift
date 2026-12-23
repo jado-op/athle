@@ -15,7 +15,8 @@ final class CampusLessonTests: XCTestCase {
                 if case .teach(let section) = step { return section } else { return nil }
             }
             XCTAssertGreaterThanOrEqual(teach.count, 4, lesson.id)
-            if let hook = campusHooks[lesson.id] {
+            // A lesson the pack has rebuilt opens with its own first block, not the old hook.
+            if let hook = campusHooks[lesson.id], CampusPackStore.lesson(lesson.id) == nil {
                 XCTAssertEqual(teach.first?.heading, hook.0, "\(lesson.id) opens with its hook")
             }
             XCTAssertFalse(lesson.questions.isEmpty, "\(lesson.id) has a quiz")
@@ -23,6 +24,87 @@ final class CampusLessonTests: XCTestCase {
             XCTAssertEqual(teach.dropLast().last?.heading, CampusLesson.exampleHeading, "\(lesson.id) has an example before the meaning")
             XCTAssertEqual(teach.last?.heading, CampusLesson.meansForYouHeading, lesson.id)
         }
+    }
+}
+
+/// The lists say what opens (#40 B131, B145), and the player's own small rules (B139, B144).
+final class CampusListAndPlayerTests: XCTestCase {
+    func testListsShowTheTitleAndLengthOfTheLessonThatOpens() {
+        var rebuilt = 0
+        for lesson in campusTopics.flatMap(\.lessons) {
+            guard let rich = CampusPackStore.lesson(lesson.id) else { continue }
+            rebuilt += 1
+            XCTAssertEqual(lesson.title, rich.title, lesson.id)
+            XCTAssertEqual(lesson.minutes, rich.minutes, lesson.id)
+        }
+        XCTAssertGreaterThan(rebuilt, 50)
+        XCTAssertEqual(CampusCatalog.visibleIDs, Set(campusTopics.flatMap(\.lessons).map(\.id)))
+    }
+
+    func testAValuePerLanguageIsBuiltAgainForANewLanguage() {
+        let before = UserDefaults.standard.string(forKey: AppLanguage.storageKey)
+        defer { AppLanguage.set(before) }
+        let store = PerLanguage { AppLanguage.current }
+        AppLanguage.set("de")
+        XCTAssertEqual(store.value, "de")
+        XCTAssertFalse(campusTopics.isEmpty)
+        AppLanguage.set("es")
+        XCTAssertEqual(store.value, "es")
+        XCTAssertFalse(campusTopics.isEmpty)
+    }
+
+    func testRightFirstTimeCountsQuestionsNotAttempts() {
+        XCTAssertEqual(CampusLessonClock.rightFirstTime(questions: 3, missed: 1), 67)
+        XCTAssertEqual(CampusLessonClock.rightFirstTime(questions: 3, missed: 0), 100)
+        XCTAssertEqual(CampusLessonClock.rightFirstTime(questions: 0, missed: 0), 100)
+        XCTAssertEqual(CampusLessonClock.rightFirstTime(questions: 1, missed: 2), 0)
+    }
+
+    func testTheClockLeavesOutTheTimeThePhoneWasLocked() {
+        let start = Date(timeIntervalSince1970: 1_000)
+        var clock = CampusLessonClock()
+        XCTAssertEqual(clock.seconds(at: start), 0)
+        clock.start(at: start)
+        clock.pause(at: start.addingTimeInterval(60))
+        clock.pause(at: start.addingTimeInterval(500)) // inactive, then background
+        clock.start(at: start.addingTimeInterval(3_660))
+        clock.start(at: start.addingTimeInterval(3_670)) // twice is once
+        XCTAssertEqual(clock.seconds(at: start.addingTimeInterval(3_690)), 90)
+    }
+
+    func testTheSpokenLessonHasEveryCardAndTheRightVoice() throws {
+        let lesson = try XCTUnwrap(LessonPicker.lesson("warm-up")?.lesson)
+        XCTAssertTrue(lesson.spokenText.hasPrefix(lesson.title))
+        XCTAssertFalse(lesson.spokenText.contains("•"))
+        for takeaway in lesson.takeaways { XCTAssertTrue(lesson.spokenText.contains(takeaway)) }
+        XCTAssertEqual(CampusLesson.voiceCode(for: "en", phone: "en-GB"), "en-GB")
+        XCTAssertEqual(CampusLesson.voiceCode(for: "en", phone: "de-DE"), "en-US")
+        XCTAssertEqual(CampusLesson.voiceCode(for: "de", phone: "en-US"), "de-DE")
+        XCTAssertEqual(CampusLesson.voiceCode(for: "pt-BR", phone: "pt-PT"), "pt-BR")
+        XCTAssertEqual(CampusLesson.voiceCode(for: "ja", phone: "en-US"), "ja-JP")
+    }
+
+    /// A bare lowercase word is only translated when `CampusQuizWords` names it (#40 B143).
+    func testEverySingleQuizWordIsATranslationKey() {
+        let bare = CharacterSet.lowercaseLetters
+        for lesson in campusTopics.flatMap(\.lessons) where CampusPackStore.lesson(lesson.id) == nil {
+            for question in lesson.questions {
+                let words: [String] = switch question {
+                case .choice(_, let options, _, _): options
+                case .trueFalse: []
+                case .fill(let before, let after, let options, _, _): options + [before, after]
+                case .match(_, let pairs): pairs.flatMap { $0 }
+                }
+                for word in words where word.unicodeScalars.count > 1 && word.unicodeScalars.allSatisfy({ bare.contains($0) || $0 == "." }) {
+                    XCTAssertTrue(CampusQuizWords.shown.contains(word), "\(lesson.id): \(word)")
+                }
+            }
+        }
+    }
+
+    func testAShortNightIsSaidWithItsTwoNumbers() {
+        let pick = CampusRecommend.pick(body: .init(lastNight: 5, usualNight: 8), day: .init())
+        XCTAssertEqual(pick?.reason, "You slept \(BodyScores.hours(5)). Your usual is \(BodyScores.hours(8)).")
     }
 }
 

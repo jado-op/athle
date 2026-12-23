@@ -24,6 +24,11 @@ let equipmentPresets: [String: Set<String>] = [
                 "lat-pulldown", "foam-roller", "jump-rope", "bumper-plates", "landmine", "hurdle", "ball", "stick", "partner",
                 // Room confirmed (owner Q21, `TrainingSpace`): the lab's full gym has it; home and bodyweight don't say.
                 "space-run", "space-jump", "space-throw"],
+    // A gym whose athlete also confirmed a bike and a rower (a tag of its own: nobody without a machine gets one).
+    "fullGymCardio": ["dumbbell", "barbell", "rack", "bench", "pull-up-bar", "band", "box", "med-ball", "wall", "cones",
+                      "kettlebell", "weight-plate", "trap-bar", "low-bar", "step", "mini-band", "slider", "cable-machine",
+                      "lat-pulldown", "foam-roller", "jump-rope", "bumper-plates", "landmine", "hurdle", "ball", "stick", "partner",
+                      "bike", "rowing-machine", "battle-rope", "space-run", "space-jump", "space-throw"],
     "home": ["dumbbell", "band", "mini-band", "jump-rope", "wall", "step", "foam-roller", "ball"],
     "bodyweight": ["wall"],
 ]
@@ -85,6 +90,10 @@ struct Scenario: Codable {
     var jumpedYesterday: Bool?
     var trainsUnderCoach: Bool?
     var seed: String?
+    // The first days (`StarterRules`).
+    var finishedWorkouts: Int?
+    var seasonUnknown: Bool?
+    var rightHere: Bool?
 }
 
 func practiceIntensity(_ value: String?) -> PracticeIntensity? {
@@ -146,6 +155,12 @@ func trainingDay(_ s: Scenario) -> TrainingDay {
     if let area = s.painReturnArea.flatMap(PainArea.init(rawValue:)), let rampDay = s.painReturnDay {
         day.painReturn = [area: rampDay]
     }
+    if let finished = s.finishedWorkouts {
+        day.finishedWorkouts = finished
+        day.hasTrainedBefore = finished > 0
+    }
+    day.seasonUnknown = s.seasonUnknown ?? false
+    day.rightHere = s.rightHere ?? false
     return day
 }
 
@@ -218,7 +233,9 @@ func plan(_ s: Scenario) -> PlanOut {
     if let v = s.lowerDaysAgo { daysSince[.lower] = v }
     if let v = s.upperDaysAgo { daysSince[.upper] = v }
     if let v = s.coreDaysAgo { daysSince[.core] = v }
-    let advice = GymAdvisor.advise(day: day, history: GymHistory(daysSince: daysSince))
+    var history = GymHistory(daysSince: daysSince)
+    history.everTrained = day.hasTrainedBefore || !daysSince.isEmpty
+    let advice = GymAdvisor.advise(day: day, history: history)
     let picked = s.gymFocus.flatMap(GymFocus.init(rawValue:)) ?? .auto
     let focus = picked == .auto ? advice.focus : picked
     let length = s.gymLength.flatMap(GymLength.init(rawValue:)) ?? advice.length
@@ -351,7 +368,7 @@ func meta() -> MetaOut {
             "avoidToday": AvoidToday.allCases.map(\.rawValue),
             "readiness": ["low", "belowNormal", "normal", "good"],
             "practice": ["light", "normal", "hard"],
-            "equipment": ["fullGym", "home", "bodyweight"],
+            "equipment": ["fullGym", "fullGymCardio", "home", "bodyweight"],
         ],
         sports: sportOut,
         matrixScenarios: archetypes.map { ["id": $0.id, "title": $0.title] },

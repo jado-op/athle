@@ -31,7 +31,11 @@ enum UncertaintyWords {
 /// an honest line that nothing has been expert-reviewed yet.
 struct DecisionsView: View {
     @Environment(\.dismiss) private var dismiss
-    private let traces = DecisionTraceStore.all().reversed()
+    /// One card a day, the newest decision (N022: two builds' rules showed the same day twice).
+    private let traces: [DecisionTrace] = {
+        var days = Set<String>()
+        return DecisionTraceStore.all().reversed().filter { days.insert($0.day).inserted }
+    }()
     private let release = KnowledgeReleaseStore.current
 
     var body: some View {
@@ -145,7 +149,7 @@ private struct TraceCard: View {
                     .font(.caption)
                     .foregroundStyle(AppTheme.secondaryText)
             }
-            Text("Rules: " + (trace.rules.isEmpty ? "none triggered" : trace.rules.joined(separator: ", ")) + " · release " + trace.knowledgeRelease)
+            Text("Rules: " + (trace.rules.isEmpty ? "none triggered" : trace.rules.joined(separator: ", ")))
                 .font(.caption2.monospaced())
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)

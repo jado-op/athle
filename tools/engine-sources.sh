@@ -15,10 +15,10 @@ mkdir -p "$DEST"
 put() { if [ "$MODE" = copy ]; then cp "$1" "$2"; else ln -s "$1" "$2"; fi; }
 
 for f in CatalogueModels ExerciseProfile ExerciseEligibility TrainingGate TrainingSpace SessionDuration SportDemands WorkoutEngine GymFocus DayChoice ConditioningEngine SessionBuilder PlanExplanation \
-         PlanGenerator SeasonPhase TrainingExperience SeededGenerator Mindset ReflectionInsight TodayPlan \
+         CheckInPrefill PainAnswer PlanGenerator SeasonPhase TrainingExperience SeededGenerator Mindset ReflectionInsight TodayPlan MeLogic \
          CampusContent CampusQuiz CampusLibrary CampusLessonsSupplements CampusLessonsDigital CampusLessonsPsychology \
          CampusLessonsTraining CampusLessonsAnatomy CampusLessonsNutrition CampusLessonsSleep CampusLessonsSelfCoaching CampusLessonsBody CampusGrowth CampusLessonsResearch CampusPack CampusCatalog CampusGraph \
-         AcademyModels TwinAnalysis Performances AcademyStore SupportResources UsageCounts TellParser TellGuard TellSafety TellSpelling TellLexicon TellModelReader CompetitionCoach MuscleTraining SleepMath GameTime ProgressionEngine OpenWorkout WearableSignals HealthMetric HealthWidgetRegistry WorkoutTagging TwinWeek AthleteContext WorkoutVoice WeekBend TrainingCalendar PlanRecord PlanChanges TwinKnowledge PracticeRoutine HeartSignals TwinPage TwinAgent GoogleHealthModel TwinBand TwinChanges TwinReadings BodyScores LiveSet GameClock PushUps FoodLog Localization ContentLocalization WeekBalance SportLanguage ParentConsent PainReturn DistanceUnits ReminderTiming WeekReview WeekPlacement WeekDevelopment OptionalSessions ExerciseIntelligence TaperCalculator TaperApplier KnowledgeSystem ReadinessRule WhatsNew \
+         AcademyModels TwinAnalysis Performances AcademyStore SupportResources UsageCounts TellParser TellGuard TellSafety TellSpelling TellLexicon TellModelReader CompetitionCoach MuscleTraining SleepMath GameTime ProgressionEngine OpenWorkout WearableSignals HealthMetric HealthWidgetRegistry WorkoutTagging TwinWeek AthleteContext WorkoutVoice WeekBend TrainingCalendar PlanRecord PlanChanges TwinKnowledge PracticeRoutine HeartSignals TwinPage TwinAgent GoogleHealthModel TwinBand TwinChanges TwinReadings BodyScores LiveSet PushUps GameClock PracticeLogDraft FoodLog Localization ContentLocalization WeekBalance SportLanguage ParentConsent PainReturn DistanceUnits ReminderTiming WeekReview WeekPlacement WeekDevelopment OptionalSessions ExerciseIntelligence TaperCalculator TaperApplier KnowledgeSystem ReadinessRule WhatsNew AppWords DayFacts NowCard PainDraft DetailLevel Hints ChangeToday FirstOpen HealthOutbox Adaptation GuestMerge BackupDictionaries LogOutNotice SetupDraft WorkoutClock ExportFormat TwinDeletionKept StarterRules StrengthEffort LiveQueue WorkoutPage LiveWords WeightHelp ExerciseSteps BodyPage WidgetSnapshotModel DayCard TimeText TellPage SafetyHelper TwinLetter IntakeRounds WorkoutNote \
          Generated/Qualities Generated/Equipment Generated/AllSports Generated/AcademyContent Generated/Muscles Generated/TellLexiconBundled Generated/CampusPackContent; do
   put "$SRC/$f.swift" "$DEST/$(basename "$f").swift"
 done
@@ -31,8 +31,12 @@ awk '/^\/\/\/ Today.s workouts with today.s pain/{exit} {print}' "$SRC/PainFilte
   awk '/^public enum PainArea/,/^}/' "$SRC/DailyLoop.swift"
   awk '/^public enum PainLevel/,/^}/' "$SRC/DailyLoop.swift"
   awk '/^public struct PainReport: Codable/,/^}/' "$SRC/DailyLoop.swift"
+  awk '/^public enum DayKey/,/^}/' "$SRC/ProgressModels.swift"
+  awk '/^public struct PracticeLog: Codable/,/^}/' "$SRC/ProgressModels.swift"
   awk '/^public struct EveningSignal/,/^}/' "$SRC/DailyLoop.swift"
   awk '/^public enum ReadinessBand/,/^}/' "$SRC/AthleteModels.swift"
   awk '/^public struct Dose: Codable/,/^}/' "$SRC/AthleteModels.swift"
+  awk '/^public struct CustomItem: Codable/,/^}/' "$SRC/PlanCustomization.swift"
+  awk '/^public struct CustomWorkout: Codable/,/^}/' "$SRC/PlanCustomization.swift"
 } > "$DEST/Shims.swift"
 

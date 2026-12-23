@@ -1,11 +1,16 @@
 import SwiftData
 import SwiftUI
+#if os(iOS) && !APP_EXTENSION
+import UIKit
+#endif
 
 /// Me → Reminders: the morning check-in nudge, the evening reflection and
 /// game-eve reminders.
 struct RemindersSheet: View {
     let athlete: Athlete
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @State private var settings = ReminderScheduler.settings
     @State private var time = Date.now
     @State private var reflectionTime = Date.now
@@ -35,12 +40,15 @@ struct RemindersSheet: View {
                             divider
                             timeRow($reflectionTime)
                         }
+                        // It only moves these two, so it isn't there without them.
+                        if settings.checkInEnabled || settings.reflectionEnabled {
+                            divider
+                            toggleRow($settings.smartTiming, "Smart timing", "Check-in near when you usually do it, reflection after practice", "clock.arrow.circlepath", AppTheme.ink)
+                        }
                         divider
                         toggleRow($settings.gameRemindersEnabled, "Game eve", "The evening before each game", "sportscourt.fill", AuraTone.game.mark)
                         divider
                         toggleRow($settings.bedtimeEnabled, "Bedtime", "In the evening message, or a silent nudge before bed", "bed.double.fill", AuraTone.body.mark)
-                        divider
-                        toggleRow($settings.smartTiming, "Smart timing", "Check-in near when you usually do it, reflection after practice", "clock.arrow.circlepath", AppTheme.ink)
                     }
 
                     if PushSettings.hasTeam {
@@ -54,16 +62,24 @@ struct RemindersSheet: View {
                     }
 
                     if denied {
-                        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                            Image(systemName: "bell.slash")
-                                .font(.footnote)
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .frame(width: 28)
-                                .accessibilityHidden(true)
-                            Text("Notifications are turned off for ATHLE. Turn them on in the Settings app → Notifications.")
-                                .font(.footnote)
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .fixedSize(horizontal: false, vertical: true)
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                                Image(systemName: "bell.slash")
+                                    .font(.footnote)
+                                    .foregroundStyle(AppTheme.secondaryText)
+                                    .frame(width: 28)
+                                    .accessibilityHidden(true)
+                                Text("Messages are off for ATHLE.")
+                                    .font(.subheadline)
+                                    .foregroundStyle(AppTheme.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            #if os(iOS) && !APP_EXTENSION
+                            Button("Open Settings") {
+                                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                            }
+                            .buttonStyle(.secondary)
+                            #endif
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(Layout.tile)
@@ -80,6 +96,10 @@ struct RemindersSheet: View {
         .onAppear {
             time = Calendar.current.date(bySettingHour: settings.checkInHour, minute: settings.checkInMinute, second: 0, of: .now) ?? .now
             reflectionTime = Calendar.current.date(bySettingHour: settings.reflectionHour, minute: settings.reflectionMinute, second: 0, of: .now) ?? .now
+        }
+        // On opening and on the way back from Settings.
+        .task(id: scenePhase) {
+            if scenePhase == .active { denied = await ReminderScheduler.isBlocked() }
         }
     }
 

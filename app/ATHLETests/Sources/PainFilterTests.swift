@@ -32,6 +32,24 @@ final class PainFilterTests: XCTestCase {
         GeneratedPlannedItem(itemSlug: slug, order: order, dose: Dose(kind: "reps", sets: 3, reps: 8), restSec: 60, rationale: "", quality: quality)
     }
 
+    /// N074: with a sore knee the Mobility page still offered a Deep Squat Hold, because its muscles are hip muscles and
+    /// its pattern is "mobility". Every real stretch in a loaded, bent-leg position stays out; the ones lying down stay in.
+    func testAStretchOnABentLegLoadsASoreKnee() throws {
+        guard let dist = ProcessInfo.processInfo.environment["AOS_CONTENT_DIST"] else { throw XCTSkip("needs the content packs") }
+        let catalogue = CatalogueLoader.load(from: URL(fileURLWithPath: dist))
+        for slug in ["deep-squat-hold", "cossack-squat", "worlds-greatest-stretch", "mobility-flow-series", "ankle-knee-to-wall",
+                     "pigeon-stretch", "couch-stretch", "barbell-overhead-squat-pvc"] {
+            let item = try XCTUnwrap(catalogue.item(slug))
+            XCTAssertTrue(PainFilter.loads(item, areas: [.knee]), slug)
+        }
+        for slug in ["thoracic-open-book", "cat-camel", "breathing-90-90", "sleeper-stretch"] {
+            let item = try XCTUnwrap(catalogue.item(slug))
+            XCTAssertFalse(PainFilter.loads(item, areas: [.knee]), slug)
+        }
+        let hold = try XCTUnwrap(catalogue.item("deep-squat-hold"))
+        XCTAssertFalse(PainFilter.loads(hold, areas: [.shoulder]), "nothing new for the arms")
+    }
+
     func testLegPainTakesOutLegWorkAndJumpsButKeepsTheRest() {
         let squat = item("squat", muscles: ["vastus-lateralis": 0.8, "gluteus-maximus": 0.6])
         let hop = item("pogo", muscles: [:], quality: "reactive-strength", dose: Dose(kind: plyometricDoseKind, sets: 2, contacts: 10))

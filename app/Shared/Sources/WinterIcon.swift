@@ -3,8 +3,9 @@ import UIKit
 
 /// The winter edition of the app icon (owner, 2026-12-07: "use the new logo usually, the winter
 /// version when it is winter season"): AppIconWinter from December to February, the usual icon the
-/// rest of the year. Me → Settings → "Winter icon" turns the switch off (`ui.winterIcon` = false).
-/// iOS shows its own short note when the icon changes, so it only changes when the season does.
+/// rest of the year — once the athlete turned it on in Settings (`ui.winterIcon` = true; #40, decision 16). iOS shows
+/// a message of its own when an icon changes, and on a first launch that was the first thing a newcomer saw (F318,
+/// F320). Whoever wears the winter icon already keeps it, without a new message.
 enum WinterIcon {
     static let storageKey = AppLogo.winterSettingKey
     static let name = "AppIconWinter"
@@ -15,6 +16,10 @@ enum WinterIcon {
     @MainActor static func apply(date: Date = .now) async {
         let app = UIApplication.shared
         guard app.supportsAlternateIcons else { return }
+        // Worn from before the switch became a yes: that counts as one.
+        if AppLogo.winterChoice == nil, FirstOpen.winterIcon(stored: nil, wearing: app.alternateIconName == name) {
+            UserDefaults.standard.set(true, forKey: storageKey)
+        }
         let wanted: String? = enabled && AppLogo.isWinter(date) ? name : nil
         guard app.alternateIconName != wanted else { return }
         try? await app.setAlternateIconName(wanted)

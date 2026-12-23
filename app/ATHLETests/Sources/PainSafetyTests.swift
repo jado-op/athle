@@ -148,7 +148,7 @@ final class PainSafetyTests: XCTestCase {
         let knee = GymAdvisor.advise(day: day("soccer", "midfielder", pain: [.knee]), history: GymHistory())
         XCTAssertNotEqual(knee.focus, .lower)
         XCTAssertNotEqual(knee.focus, .full)
-        XCTAssertEqual(knee.notToday[.lower], "Pain in your knee — it stays out until you say it's gone")
+        XCTAssertEqual(knee.notToday[.lower], "Leaves out what hurts")
     }
 
     func testTheReturnRampOnlyTakesTheJointBroaderToo() {

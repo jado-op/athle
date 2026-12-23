@@ -56,15 +56,9 @@ public enum WorkoutTagging {
         }
     }
 
-    /// Foster's CR-10 with its validated words (0–10; the gaps have none).
-    public static let scale: [(value: Int, word: String?)] = [
-        (0, "Rest"), (1, "Very, very easy"), (2, "Easy"), (3, "Moderate"), (4, "Somewhat hard"), (5, "Hard"),
-        (6, nil), (7, "Very hard"), (8, nil), (9, nil), (10, "Maximal"),
-    ]
-
-    /// The nearest word at or below a rating ("Hard" for 6).
+    /// One word for a rating, the same five everywhere (`EffortWord`): 7 was "Very hard" here and "Hard" for the day.
     public static func word(_ rating: Int) -> String {
-        scale.filter { $0.value <= rating }.last { $0.word != nil }?.word ?? "Rest"
+        rating <= 0 ? "Rest" : EffortWord.of(rating).title
     }
 
     /// What a rating feels like, by the talk test (helps a teen pick a number).

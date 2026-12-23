@@ -201,6 +201,18 @@ struct ImproveView: View {
         }
     }
 
+    /// DE05: one whole sentence per count (never "Needs " glued to a joined list); the qualities are keys, translated in it.
+    private func needsLine(_ names: [String]) -> String {
+        // English reads in lower case inside a sentence; other languages keep their own capitals.
+        let shown = AppLanguage.current == "en" ? names.map { $0.lowercased() } : names
+        switch shown.count {
+        case 0: return ""
+        case 1: return tr("Needs \(shown[0])")
+        case 2: return tr("Needs \(shown[0]) and \(shown[1])")
+        default: return tr("Needs \(shown[0]), \(shown[1]) and \(shown[2])")
+        }
+    }
+
     private func skillCard(_ skill: SportSkill) -> some View {
         let top = skill.rankedQualities.prefix(2)
         let group = top.first?.quality.group ?? .power
@@ -220,7 +232,7 @@ struct ImproveView: View {
                 .multilineTextAlignment(.leading)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text("Needs " + top.map { $0.quality.shortName.lowercased() }.joined(separator: " and "))
+            Text(needsLine(top.map { $0.quality.shortName }))
                 .font(.caption)
                 .foregroundStyle(AppTheme.secondaryText)
                 .lineLimit(2)
@@ -233,7 +245,7 @@ struct ImproveView: View {
 
     private var savedSection: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("Your skill plans", subtitle: "Today's drills from these also show on your Today screen.")
+            SectionHeader("Your skill plans", subtitle: "Today's drills from these also show on Home.")
             ForEach(savedBlocks) { saved in
                 HStack(spacing: Space.s) {
                     NavigationLink(value: ImproveRoute.block(skillSlug: saved.skillSlug, gameDate: saved.targetDate, seed: saved.seed, isSaved: true)) {
@@ -462,7 +474,7 @@ struct SkillBlockView: View {
 
     private var saveHint: String {
         let remaining = ProGate.remainingSkillBlocks(isPro: ProAccess.isPro, savedBlockDates: SkillBlockStore.quotaDates(for: athlete))
-        let base = "Saving puts each day's drills on your Today screen."
+        let base = "Saving puts each day's drills on Home."
         guard let remaining else { return base }
         return base + tr(" \(remaining) of \(ProLimits.freeSkillBlocksPerMonth) free plans left this month.")
     }
@@ -486,7 +498,7 @@ struct SkillBlockView: View {
                             }
                         }
                         if isSaved {
-                            Label("Saved — today's drills show on your Today screen", systemImage: "checkmark.circle.fill")
+                            Label("Saved. Today's drills show on Home.", systemImage: "checkmark.circle.fill")
                                 .multilineTextAlignment(.center)
                                 .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                                 .foregroundStyle(AppTheme.green)

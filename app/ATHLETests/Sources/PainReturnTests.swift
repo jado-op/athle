@@ -132,10 +132,10 @@ final class PainReturnTests: XCTestCase {
             XCTAssertFalse(PainReturn.tooHard(catalogueItem, stage: .light), "\(item.itemSlug) is too hard for a knee on day 2")
             if workBlocks.contains(item.block ?? .prep) {
                 XCTAssertLessThanOrEqual(item.dose.sets, 2, "\(item.itemSlug)")
-                XCTAssertEqual(item.effort, "Easing your knee back in: stop each set with 4 or more reps left.")
+                XCTAssertEqual(item.effort, "Easing back in: Knee. Stop when you could still do 4 or more.")
             }
         }
-        XCTAssertTrue(session.explanation?.summary.contains("Knee: day 2 of 10 easing back in after the pain cleared") ?? false,
+        XCTAssertTrue(session.explanation?.summary.contains("Knee: day 2 of 10 back. Light work only") ?? false,
                       session.explanation?.summary ?? "")
     }
 
@@ -149,7 +149,7 @@ final class PainReturnTests: XCTestCase {
         for item in loaded {
             guard let catalogueItem = Self.catalogue.item(item.itemSlug) else { continue }
             XCTAssertFalse(PainReturn.tooHard(catalogueItem, stage: .moderate), item.itemSlug)
-            XCTAssertEqual(item.effort, "Easing your shoulder back in: stop each set with 3–4 reps left, nothing all-out.")
+            XCTAssertEqual(item.effort, "Easing back in: Shoulder. Stop when you could still do 3 or 4 more.")
             XCTAssertLessThanOrEqual(item.dose.sets, 3)
         }
     }
@@ -188,7 +188,7 @@ final class PainReturnTests: XCTestCase {
         let knee = GymAdvisor.advise(day: gymDay([.knee: 2]), history: history)
         XCTAssertNotEqual(knee.focus, .lower)
         XCTAssertNotEqual(knee.focus, .full)
-        XCTAssertEqual(knee.notToday[.lower], "Your knee is easing back in after the pain cleared")
+        XCTAssertEqual(knee.notToday[.lower], "Easing back in: Knee")
         // Day 4 on: legs may be the focus again (the builder still keeps it moderate).
         XCTAssertNil(GymAdvisor.advise(day: gymDay([.knee: 4]), history: history).notToday[.lower])
         let shoulder = GymAdvisor.advise(day: gymDay([.shoulder: 1]), history: GymHistory(daysSince: [.lower: 1]))

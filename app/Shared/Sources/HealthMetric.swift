@@ -61,11 +61,11 @@ public enum HealthMetric: String, CaseIterable, Sendable, Codable {
         case .activeEnergy: "Active energy"
         case .restingEnergy: "Resting energy"
         case .restingHeartRate: "Resting heart rate"
-        case .heartRateVariability: "Heart-rate variability"
+        case .heartRateVariability: "Heart rate variability"
         case .heartRate: "Heart rate"
         case .walkingHeartRate: "Walking heart rate"
-        case .heartRateRecovery: "Heart-rate recovery"
-        case .vo2Max: "VO2 max"
+        case .heartRateRecovery: "Heart rate recovery"
+        case .vo2Max: "Endurance (VO2 max)"
         case .bloodOxygen: "Blood oxygen"
         case .respiratoryRate: "Breathing rate"
         case .wristTemperature: "Wrist temperature"
@@ -470,6 +470,22 @@ public struct HealthSummary: Sendable, Equatable {
             current = series.latest ?? series.days.last?.value
             currentDate = series.latestDate
         }
+    }
+
+    /// Resting heart rate and HRV as the card above them reads this morning (one device against its own usual): one page
+    /// never shows two mornings (F120). Other measurements, or no such reading: unchanged.
+    public func reading(_ morning: HeartMorning?) -> HealthSummary {
+        var read = self
+        switch metric {
+        case .restingHeartRate:
+            guard let latest = morning?.lastTwo.last, let usual = morning?.usual else { return self }
+            (read.current, read.usual) = (latest, usual)
+        case .heartRateVariability:
+            guard let recent = morning?.variabilityRecent, let usual = morning?.variabilityUsual else { return self }
+            (read.current, read.usual) = (recent, usual)
+        default: break
+        }
+        return read
     }
 
     /// Progress toward a daily goal (0…1+), today.

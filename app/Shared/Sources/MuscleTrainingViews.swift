@@ -20,9 +20,8 @@ extension MuscleTraining {
     }
 }
 
-/// The top of the Workout tab: the body map with what was trained most, and
-/// a one-line summary under it. Tap to walk through every muscle group.
-struct MuscleTrainingSection: View {
+/// "Muscles trained": a row in the Calendar (canon 3.2; the body page has its own). Opens the four weeks, muscle by muscle.
+struct MuscleTrainingRow: View {
     let athlete: Athlete
     let catalogue: Catalogue
 
@@ -35,45 +34,21 @@ struct MuscleTrainingSection: View {
     }
 
     var body: some View {
-        Button { if report != nil { showingDetail = true } } label: {
-            VStack(alignment: .leading, spacing: Space.s) {
-                SectionHeader("Your body")
-                TrainingBodyView(brightness: report?.brightness ?? [:], showsLabels: false)
-                    .frame(maxWidth: 340)
-                    .frame(height: 250)
-                    .frame(maxWidth: .infinity)
-                HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
-                    Text(report?.summary ?? " ")
-                        .font(.footnote)
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if report?.hasHistory == true {
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .accessibilityHidden(true)
-                    }
-                }
+        // Nothing logged yet: no row, never an empty body.
+        Group {
+            if report?.hasHistory == true {
+                RowGroup { PlainRow(title: "Muscles trained", value: "Last 4 weeks") { showingDetail = true } }
+            } else {
+                Color.clear.frame(height: 0)
             }
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.pressable)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(tr("Your training by muscle group. \(report?.summary ?? "")"))
-        .accessibilityHint(report?.hasHistory == true ? "Opens each muscle group in turn" : "")
-        .task(id: inputKey) { recompute() }
+        .task(id: inputKey) {
+            guard !catalogue.itemsBySlug.isEmpty else { report = nil; return }
+            report = MuscleTraining.report(MuscleTraining.loggedSets(athlete.sessions, catalogue: catalogue), now: .now)
+        }
         .fullScreenCover(isPresented: $showingDetail) {
             if let report { MuscleTrainingDetailView(report: report) }
         }
-    }
-
-    private func recompute() {
-        // Until the catalogue has loaded, no set can be placed: show nothing yet
-        // rather than "no workouts logged".
-        guard !catalogue.itemsBySlug.isEmpty else { report = nil; return }
-        report = MuscleTraining.report(MuscleTraining.loggedSets(athlete.sessions, catalogue: catalogue), now: .now)
     }
 }
 
@@ -159,11 +134,21 @@ struct MuscleTrainingDetailView: View {
             HStack(alignment: .top, spacing: Space.s) {
                 FigureStat("\(report.workouts)", label: "workouts")
                 FigureStat("\(report.totalSets)", label: "sets")
-                FigureStat(String(format: "%.1f", report.weeks), label: "weeks")
+                // "2.9 weeks" explained nothing (N091): how often, in a whole number.
+                if let often = Self.aWeek(workouts: report.workouts, weeks: report.weeks) {
+                    FigureStat(often, label: "a week")
+                }
             }
             ranking
             howItsCounted
         }
+    }
+
+    /// "About 2" workouts a week; nil under one a week, where it would say nothing.
+    static func aWeek(workouts: Int, weeks: Double) -> String? {
+        guard weeks > 0 else { return nil }
+        let often = Int((Double(workouts) / weeks).rounded())
+        return often >= 1 ? tr("About \(often)") : nil
     }
 
     /// Every group as a bar, most trained first.

@@ -54,8 +54,10 @@ public enum WearableLoad {
         else { return nil }
         let effort = workout.effort(age: age)
         let hard = PracticeLog.hard(fromRPE: effort)
-        return PracticeLog(day: DayKey.of(day, calendar: calendar), sportSlug: sportSlug, types: [], hard: hard, went: 0, mood: 0,
-                           minutes: workout.minutes, note: tr("From your \(workout.device)"))
+        var log = PracticeLog(day: DayKey.of(day, calendar: calendar), sportSlug: sportSlug, types: [], hard: hard, went: 0, mood: 0,
+                              minutes: workout.minutes, note: PracticeLog.watchNote(workout.device))
+        log.fromWatch = true
+        return log
     }
 }
 

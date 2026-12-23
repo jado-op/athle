@@ -42,9 +42,10 @@ final class CorrectnessTests: XCTestCase {
                             let season = SeasonDefaults.dates(for: sport, calendar: c, now: now)
                             let label = "\(sport.name), \(year)-\(month)-\(day), \(zone)"
                             XCTAssertLessThan(season.start, season.end, label)
-                            XCTAssertGreaterThanOrEqual(season.end, c.startOfDay(for: now), "\(label): the season offered is already over")
+                            // F048: a season that ended up to 4 weeks ago is still offered (post-season), never an older one.
+                            XCTAssertGreaterThanOrEqual(season.end, c.date(byAdding: .day, value: -28, to: c.startOfDay(for: now))!, "\(label): the season offered is long over")
                             let phase = PhaseCalculator.phase(today: now, seasonStart: season.start, seasonEnd: season.end, calendar: c, preSeasonStart: nil)
-                            XCTAssertEqual(phase == .inSeason, running, "\(label): \(phase)")
+                            if running { XCTAssertEqual(phase, .inSeason, "\(label): \(phase)") } else { XCTAssertNotEqual(phase, .inSeason, "\(label): \(phase)") }
                             XCTAssertLessThanOrEqual(c.dateComponents([.day], from: now, to: season.start).day!, 366, label)
                         }
                     }
@@ -59,7 +60,8 @@ final class CorrectnessTests: XCTestCase {
         let last = SeasonDefaults.dates(startMonth: 11, endMonth: 2, calendar: c, now: date(2028, 2, 29, 23, c))
         XCTAssertEqual(last.start, date(2027, 11, 1, 0, c))
         XCTAssertEqual(last.end, date(2028, 2, 29, 0, c))
-        XCTAssertEqual(SeasonDefaults.dates(startMonth: 11, endMonth: 2, calendar: c, now: date(2028, 3, 1, 0, c)).start, date(2028, 11, 1, 0, c), "the day after: the next one")
+        XCTAssertEqual(SeasonDefaults.dates(startMonth: 11, endMonth: 2, calendar: c, now: date(2028, 3, 1, 0, c)).start, date(2027, 11, 1, 0, c), "the day after: still the one that just ended (F048)")
+        XCTAssertEqual(SeasonDefaults.dates(startMonth: 11, endMonth: 2, calendar: c, now: date(2028, 4, 5, 0, c)).start, date(2028, 11, 1, 0, c), "more than 4 weeks after: the next one")
         XCTAssertEqual(SeasonDefaults.dates(startMonth: 1, endMonth: 12, calendar: c, now: date(2027, 6, 1, 0, c)).start, date(2027, 1, 1, 0, c))
     }
 

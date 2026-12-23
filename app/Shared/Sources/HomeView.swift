@@ -283,7 +283,7 @@ struct HomeView: View {
 
     private var learnedToday: Bool {
         _ = campusLearnedRaw
-        return briefingReadToday || CampusProgress.newLessonDates().contains { calendar.isDateInToday($0) }
+        return briefingReadToday || CampusProgress.finishedLessonDates().contains { calendar.isDateInToday($0) }
     }
 
     /// After Tell ATHLE or the Competitions hub: the day status, the plan
@@ -476,7 +476,8 @@ struct HomeView: View {
                     }
                 case .todayPlan:
                     TodayChoiceSheet(initial: todayAnswer, gameWord: gameWord, hint: todayHint, onSave: { answer in
-                        DayChoiceStore.set(answer)
+                        // Saved unchanged says nothing new: a practice told off stays off, the schedule keeps deciding.
+                        if answer != todayAnswer { DayChoiceStore.set(answer) }
                         activeSheet = nil
                         onPlanInputsChanged()
                     }, onOtherKindOfDay: {
@@ -2318,19 +2319,6 @@ struct HomeView: View {
 
 }
 
-/// `GeneratedSession` isn't Identifiable; this wraps one for `.sheet(item:)`.
-struct PreviewBox: Identifiable {
-    let id = UUID()
-    let session: GeneratedSession
-    var kind: WorkoutKind? = nil
-    /// Where the workout comes from, so it can be edited: a planned workout…
-    var slot: PlanSlot? = nil
-    /// …or one of the athlete's own.
-    var myWorkoutID: UUID? = nil
-    /// Opened from Home's today card: the preview grows out of that card (motion plan 1).
-    var fromTodayCard = false
-}
-
 /// "What kind of day is it?" — each option says what the app does about it.
 struct DayStatusSheet: View {
     let current: DayStatus
@@ -2396,137 +2384,6 @@ struct PracticeDaysSheet: View {
                 }
             }
         }
-    }
-}
-
-/// A workout's exercises in order, with the Start button.
-struct SessionPreviewSheet: View {
-    let catalogue: Catalogue
-    /// Starts the workout as shown (with the athlete's edits, when they made any).
-    let onStart: (GeneratedSession) -> Void
-    /// Offered when the workout can be changed / shared. Without it the exercises are edited right here
-    /// (owner, 2026-12-08: "edit the individual exercises in an ATHLE workout"): the edit
-    /// counts for this start. Free (owner, 2026-12-08: "free, forever").
-    var onEdit: (() -> Void)? = nil
-    var onShare: (() -> Void)? = nil
-    @State private var session: GeneratedSession
-    @State private var detailItem: CatalogueItem?
-    @State private var editingDraft: CustomWorkout?
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.workoutContext) private var context
-
-    init(session: GeneratedSession, catalogue: Catalogue, onEdit: (() -> Void)? = nil, onShare: (() -> Void)? = nil,
-         onStart: @escaping (GeneratedSession) -> Void) {
-        _session = State(initialValue: session)
-        self.catalogue = catalogue
-        self.onEdit = onEdit
-        self.onShare = onShare
-        self.onStart = onStart
-    }
-
-    /// Editing a workout's exercises is free, for good (owner, 2026-12-08).
-    private func edit() {
-        if let onEdit { onEdit() } else { editingDraft = CustomWorkout(session: session) }
-    }
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.s) {
-                    if let explanation = session.explanation {
-                        // The hero, the exercises and the why: three sections, 24 / 32 apart.
-                        VStack(alignment: .leading, spacing: Space.xl) {
-                            PlanHero(session: session, explanation: explanation)
-                            TwinShapedNote(explanation: explanation) {
-                                dismiss()
-                                AcademyNavigation.shared.openTwin()
-                            }
-                            BlockedSessionList(session: session, catalogue: catalogue) { detailItem = $0 }
-                            WhyThisPlanPanel(explanation: explanation) {
-                                dismiss()
-                                AcademyNavigation.shared.openTwin()
-                            }
-                            .padding(.top, Layout.section - Space.xl)
-                        }
-                    } else {
-                        Text("Do them in this order. Tap one to watch how it's done.")
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.secondaryText)
-                        ForEach(Array(session.items.enumerated()), id: \.element.order) { index, item in
-                            row(item, number: index + 1)
-                        }
-                    }
-                    GatedStart(session: session, athlete: context?.athlete) {
-                        Button { onStart(session) } label: { Label("Start", systemImage: "play.fill") }
-                            .buttonStyle(.primary)
-                    }
-                    .padding(.top, Space.s)
-                    ButtonRow {
-                        Button { edit() } label: { Label("Edit exercises", systemImage: "pencil") }
-                            .buttonStyle(.secondary)
-                        if let onShare {
-                            Button { onShare() } label: { Label("Share", systemImage: "qrcode") }
-                                .buttonStyle(.secondary)
-                        }
-                    }
-                }
-                .padding(Layout.page)
-            }
-            .appScreen()
-            .navigationTitle(session.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .sheetBar(session.title, onClose: { dismiss() })
-            .sheet(item: $detailItem) { item in
-                NavigationStack { ItemDetailView(item: item, closes: true) }
-            }
-            .sheet(item: $editingDraft) { draft in
-                WorkoutEditorView(heading: "Edit exercises", workout: draft, sportSlug: context?.athlete.activeSport?.sportSlug) { saved in
-                    session = saved.session(date: session.date, catalogue: catalogue, slot: session.slot,
-                                            rationale: "You changed this workout.")
-                }
-            }
-        }
-    }
-
-    private func row(_ item: GeneratedPlannedItem, number: Int) -> some View {
-        let catalogueItem = catalogue.item(item.itemSlug)
-        return Button { detailItem = catalogueItem } label: {
-            HStack(spacing: Space.s) {
-                ItemThumbnail(item: catalogueItem)
-                    .overlay(alignment: .topLeading) {
-                        Text("\(number)")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(AppTheme.onAccent)
-                            .frame(width: 22, height: 22)
-                            .background(AppTheme.accent, in: Circle())
-                            .offset(x: -6, y: -6)
-                    }
-                VStack(alignment: .leading, spacing: Space.xxs) {
-                    Text(catalogueItem?.name ?? displayName(forSlug: item.itemSlug))
-                        .font(.headline)
-                        .foregroundStyle(AppTheme.ink)
-                        .multilineTextAlignment(.leading)
-                    Text(DoseFormatter.text(item.dose))
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(AppTheme.ink)
-                    if !item.rationale.isEmpty {
-                        Text(item.rationale)
-                            .font(.caption)
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .accessibilityHidden(true)
-            }
-            .cardStyle(padding: Layout.tile)
-        }
-        .buttonStyle(.pressable)
-        .disabled(catalogueItem == nil)
     }
 }
 

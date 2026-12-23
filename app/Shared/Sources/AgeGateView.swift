@@ -28,16 +28,18 @@ public enum AgeGate {
 public struct AgeGateView: View {
     @State private var birthDate: Date
     /// Nothing counts until the athlete has turned the wheel themselves.
-    @State private var picked = false
+    @State private var picked: Bool
     private let onEligible: (Date) -> Void
     private let onBack: (() -> Void)?
 
-    public init(onBack: (() -> Void)? = nil, onEligible: @escaping (Date) -> Void) {
+    /// `initial`: the date the athlete already picked, when they come back to this page.
+    public init(initial: Date? = nil, onBack: (() -> Void)? = nil, onEligible: @escaping (Date) -> Void) {
         self.onEligible = onEligible
         self.onBack = onBack
         // A neutral age screen: the wheel opens on today, never on an age that passes,
         // and Continue waits until the athlete has picked their own date.
-        _birthDate = State(initialValue: .now)
+        _birthDate = State(initialValue: initial ?? .now)
+        _picked = State(initialValue: initial != nil)
     }
 
     private var result: AgeGateResult {

@@ -12,24 +12,21 @@ public struct WorkoutActivityAttributes: ActivityAttributes {
         public var restEndsAt: Date?
         public var setsDone: Int
         public var setsTotal: Int
-        /// B086: what the line says once the rest is over (nothing updates a locked phone then).
-        /// Optional so an activity still running from an older build decodes.
-        public var afterRest: String?
+        /// The set after the rest ("Set 3 of 4 · 8 reps · 60 kg"), handed over at its start: the phone may be locked when the
+        /// rest ends. Nil while working, and from versions before it.
+        public var next: String?
 
-        public init(exercise: String, detail: String, restEndsAt: Date?, setsDone: Int, setsTotal: Int, afterRest: String? = nil) {
-            self.afterRest = afterRest
+        public init(exercise: String, detail: String, restEndsAt: Date?, setsDone: Int, setsTotal: Int, next: String? = nil) {
             self.exercise = exercise
             self.detail = detail
             self.restEndsAt = restEndsAt
             self.setsDone = setsDone
             self.setsTotal = setsTotal
+            self.next = next
         }
 
-        /// The line to show: after the rest's end (the activity went stale) the rest is over.
-        public func shownDetail(isStale: Bool) -> String {
-            guard restEndsAt != nil, isStale || (restEndsAt ?? .distantFuture) <= .now else { return detail }
-            return afterRest ?? tr("Next set")
-        }
+        /// What to do now: once the rest is over, the next set.
+        public func line(resting: Bool) -> String { resting ? detail : next ?? detail }
 
         public var progress: Double { setsTotal == 0 ? 0 : min(1, Double(setsDone) / Double(setsTotal)) }
     }
@@ -48,10 +45,9 @@ enum WorkoutActivity {
 
     static func show(title: String, state: WorkoutActivityAttributes.ContentState) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-        // Goes grey on the Lock Screen if nothing updates it for two hours.
-        // While resting it goes stale exactly when the rest ends, so the Lock Screen redraws as "set N" (B086).
-        let stale = state.restEndsAt.map { max($0, Date.now.addingTimeInterval(1)) } ?? Date.now.addingTimeInterval(2 * 3600)
-        let content = ActivityContent(state: state, staleDate: stale)
+        // The system draws it again when it goes stale: at the end of the rest that turns "Rest" into the next set without the
+        // app running; otherwise it goes grey if nothing updates it for two hours.
+        let content = ActivityContent(state: state, staleDate: state.restEndsAt ?? Date.now.addingTimeInterval(2 * 3600))
         if let current {
             Task { await current.update(content) }
         } else {

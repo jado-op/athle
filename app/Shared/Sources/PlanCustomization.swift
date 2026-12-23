@@ -204,6 +204,8 @@ public enum MyWorkoutsStore {
     static let key = "plans.myWorkouts"
     /// Plenty for anyone; keeps the backup small.
     public static let limit = 50
+    /// Posted after a change, so an open list shows a workout a link or code just added (B034).
+    public static let changed = Notification.Name("ATHLE.myWorkoutsChanged")
 
     public static func load(_ defaults: UserDefaults = .standard) -> [CustomWorkout] {
         defaults.data(forKey: key).flatMap { try? JSONDecoder().decode([CustomWorkout].self, from: $0) } ?? []
@@ -211,6 +213,7 @@ public enum MyWorkoutsStore {
 
     public static func save(_ workouts: [CustomWorkout], _ defaults: UserDefaults = .standard) {
         defaults.set(try? JSONEncoder().encode(Array(workouts.prefix(limit))), forKey: key)
+        NotificationCenter.default.post(name: changed, object: nil)
     }
 
     /// Adds it, or replaces the one with the same id; the newest first.

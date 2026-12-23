@@ -312,6 +312,8 @@ struct Sparkline: View {
 struct HealthRecoveryWidget: View {
     let reading: HealthRecovery.Reading
     let readinessDays: [(date: Date, band: ReadinessBand?)]
+    /// The one recovery word of this morning (Good, OK, Low), as every other page says it; nil: none is known.
+    var word: String? = nil
 
     var body: some View {
         AuraCard(.body, focus: UnitPoint(x: 0.85, y: 0.15), radius: 230) {
@@ -319,12 +321,15 @@ struct HealthRecoveryWidget: View {
                 Text("This morning")
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
-                Text((reading.recovery ?? .learning).word)
-                    .font(.system(size: 44, weight: .light))
-                    .tracking(-1.2)
-                    .foregroundStyle(AppTheme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                // None while training is paused or the athlete is sick.
+                if let word {
+                    Text(word)
+                        .font(.system(size: 44, weight: .light))
+                        .tracking(-1.2)
+                        .foregroundStyle(AppTheme.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
                 VStack(alignment: .leading, spacing: Space.xxs) {
                     ForEach(reading.lines, id: \.self) { line in
                         Text(line)
@@ -391,11 +396,7 @@ struct HealthSleepWidget: View {
                 HealthLabel(title: "Sleep", symbol: "moon.zzz.fill", tint: AuraTone.body.mark,
                             trailing: lastNight == nil ? "Last measured" : "Last night")
                 if let shown = lastNight ?? nights.last {
-                    let minutes = Int((shown.asleepHours * 60).rounded())
-                    HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
-                        BigFigure("\(minutes / 60)", unit: "h", size: 56)
-                        BigFigure(String(format: "%02d", minutes % 60), unit: "min", size: 56)
-                    }
+                    BigFigure(BodyScores.hours(shown.asleepHours), size: 48)
                     if let stages = shown.stages {
                         SleepStagesBar(stages: stages).padding(.bottom, Space.xs)
                     }
@@ -414,8 +415,10 @@ struct HealthSleepWidget: View {
                     }
                 }
                 .chartXAxis {
-                    AxisMarks(values: .stride(by: .day, count: 7)) { _ in
-                        AxisValueLabel(format: .dateTime.weekday(.abbreviated)).foregroundStyle(AppTheme.quietText)
+                    // Where the line starts and ends; "Thu … Thu" said nothing.
+                    AxisMarks(values: [nights.suffix(14).first?.morning, nights.last?.morning].compactMap { $0 }) { value in
+                        AxisValueLabel(format: .dateTime.day().month(.abbreviated), anchor: value.index == 0 ? .topLeading : .topTrailing)
+                            .foregroundStyle(AppTheme.quietText)
                     }
                 }
                 .chartYAxis(.hidden)
@@ -510,7 +513,7 @@ struct SleepStagesBar: View {
     private var parts: [Part] {
         // V9: one hue in steps (the body's violet), not the old V8 blues.
         [Part(label: "Deep", minutes: stages.deep, color: AuraTone.body.mark),
-         Part(label: "Core", minutes: stages.core, color: AuraTone.body.mark.opacity(0.55)),
+         Part(label: "Light", minutes: stages.core, color: AuraTone.body.mark.opacity(0.55)),
          Part(label: "REM", minutes: stages.rem, color: AuraTone.body.mark.opacity(0.3)),
          Part(label: "Awake", minutes: stages.awake, color: AppTheme.ink.opacity(0.2))]
     }
@@ -539,7 +542,7 @@ struct SleepStagesBar: View {
                                 .font(.caption.weight(.medium))
                                 .foregroundStyle(AppTheme.secondaryText)
                         }
-                        Text(SleepMath.label(part.minutes / 60))
+                        Text(BodyScores.hours(part.minutes / 60))
                             .font(.subheadline.weight(.light).monospacedDigit())
                             .foregroundStyle(AppTheme.ink)
                     }
@@ -548,7 +551,7 @@ struct SleepStagesBar: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(tr("Last night by stage: deep \(SleepMath.label(stages.deep / 60)), core \(SleepMath.label(stages.core / 60)), REM \(SleepMath.label(stages.rem / 60)), awake \(SleepMath.label(stages.awake / 60))"))
+        .accessibilityLabel(tr("Last night by stage: deep \(BodyScores.hours(stages.deep / 60)), light \(BodyScores.hours(stages.core / 60)), REM \(BodyScores.hours(stages.rem / 60)), awake \(BodyScores.hours(stages.awake / 60))"))
     }
 }
 

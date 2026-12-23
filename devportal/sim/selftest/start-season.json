@@ -1,0 +1,53 @@
+{
+  "title": "Checker self-test: A third workout in a week while the season isn't known",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ],
+    "newcomer": true,
+    "seasonKnownDay": 9999
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [],
+  "inject": [
+    {
+      "day": 7,
+      "kind": "session"
+    },
+    {
+      "day": 8,
+      "kind": "session"
+    },
+    {
+      "day": 9,
+      "kind": "session"
+    },
+    {
+      "day": 10,
+      "kind": "session"
+    },
+    {
+      "day": 11,
+      "kind": "session"
+    }
+  ],
+  "expect": [
+    "SIM-START-SEASON"
+  ],
+  "seed": "1"
+}

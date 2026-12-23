@@ -209,17 +209,16 @@ final class TwinAnalysisTests: XCTestCase {
         withInterview.intake = ["gameFood": "small"]
         let report = TwinAnalysis.report(withInterview, calendar: calendar)
         XCTAssertEqual(report.insights.first?.strength, .strong)
-        XCTAssertFalse(report.insights.contains { $0.kind == .gameDayFuel && $0.basis == "your interview" })
-        XCTAssertTrue(report.coachRead.contains("“\(report.insights[0].briefing?.title ?? "")”"))
+        XCTAssertFalse(report.insights.contains { $0.kind == .gameDayFuel && $0.basis == "your answers" })
         XCTAssertEqual(report.counts.games, 3)
         XCTAssertEqual(report.counts.checkIns, 21)
         XCTAssertEqual(Set(report.assigned.map(\.id)).count, report.assigned.count)
     }
 
-    func testANewTwinSaysWhatItNeeds() {
+    func testNothingIsSaidWithoutData() {
         let report = TwinAnalysis.report(TwinInput(now: now), calendar: calendar)
         XCTAssertTrue(report.insights.isEmpty)
-        XCTAssertTrue(report.coachRead.contains("interview"))
+        XCTAssertTrue(report.strengths.isEmpty)
     }
 
     func testOldDataIsOutsideTheWindow() {
@@ -386,7 +385,7 @@ final class TwinAnalysisTests: XCTestCase {
         let report = TwinAnalysis.report(TwinInput(mornings: mornings, practices: practices, now: now), calendar: calendar)
         let insight = report.insights.first { $0.kind == .sleepAffectsPractice }
         // Short for this athlete: an hour under their own usual (7½ h here), owner OK 2026-11-28.
-        XCTAssertEqual(insight?.headline, "After nights an hour under your usual, you rate your practice 2.0 points lower.")
+        XCTAssertEqual(insight?.headline, "After short nights you rate your practice lower.")
         XCTAssertNotNil(report.insights.first { $0.kind == .irregularSleep })
     }
 
@@ -395,7 +394,7 @@ final class TwinAnalysisTests: XCTestCase {
             TwinInput.Morning(date: day(back), sleepHours: back % 3 == 0 ? 6.8 : 8.3, energy: 4, soreness: 2, stress: back % 3 == 0 ? 5 : 2)
         }
         let insight = TwinAnalysis.report(TwinInput(mornings: mornings, now: now), calendar: calendar).insights.first { $0.kind == .stressAndSleep }
-        XCTAssertEqual(insight?.headline, "Stressful days cost you 1 h 30 min of sleep.")
+        XCTAssertEqual(insight?.headline, "On stressful days you sleep 1 h 30 min less.")
     }
 
     func testTrendsCompareWithThreeWeeksAgo() {

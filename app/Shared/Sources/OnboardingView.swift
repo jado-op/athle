@@ -18,10 +18,11 @@ public struct OnboardingView: View {
     @State private var signingIn = false
     @State private var birthDate: Date?
     @State private var errorMessage: String?
-    @State private var askingParent = false
     /// Set by the setup's first page "back": the phone forgot the account just made, so onboarding
     /// opens again on the account page with the birthday already answered (owner, 2026-12-15).
     public static var resumeAtSignIn: Date?
+    /// "Go back" after a backup that didn't load (`RestoreAccountView`): onboarding opens on "Welcome back".
+    static var resumeAsReturning = false
     /// Under 16 in the EU: no account until a parent agrees (ParentConsent).
     private var consent = ParentConsentGate()
 
@@ -54,6 +55,10 @@ public struct OnboardingView: View {
             _step = State(initialValue: .signIn)
             _birthDate = State(initialValue: birthDate)
             Self.resumeAtSignIn = nil
+        } else if Self.resumeAsReturning {
+            _step = State(initialValue: .signIn)
+            _returning = State(initialValue: true)
+            Self.resumeAsReturning = false
         }
     }
 
@@ -76,7 +81,7 @@ public struct OnboardingView: View {
                     SetupAnswers(options: ["Female", "Male", "Nonbinary", "Another gender"], selection: $gender)
                 }
             case .ageGate:
-                AgeGateView(onBack: { step = .gender }) { dob in
+                AgeGateView(initial: birthDate, onBack: { step = .gender }) { dob in
                     birthDate = dob
                     ParentConsentRegion.refresh(birthDate: dob)
                     step = .signIn
@@ -97,6 +102,8 @@ public struct OnboardingView: View {
         VStack(spacing: 0) {
             SheetTopBar(leading: .back, progress: returning ? nil : 0.3,
                         onLeading: { step = returning ? .welcome : .ageGate })
+                // Leaving now would end in two athletes: the sign-in still finishes behind it.
+                .disabled(signingIn)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
@@ -104,13 +111,22 @@ public struct OnboardingView: View {
                                   hint: returning
                                     ? "Sign in the way you did before. Everything comes back onto this phone."
                                     : "An account backs up your plan, your workouts and your twin. ATHLE works without one too.")
+                    if askingParentFirst {
+                        // GDPR Art. 8: the whole app on the phone, no account until a parent agrees. The card says
+                        // where the request stands; the list is short, so the privacy promise isn't cut off.
+                        ParentConsentCard()
+                    }
                     VStack(alignment: .leading, spacing: Space.l) {
-                        AccountReason(systemImage: "arrow.triangle.2.circlepath", title: "Backed up, encrypted",
-                                      detail: "A new phone gets everything back, down to the last set.")
+                        if !askingParentFirst {
+                            AccountReason(systemImage: "arrow.triangle.2.circlepath", title: "Backed up, encrypted",
+                                          detail: "A new phone gets everything back, down to the last set.")
+                        }
                         AccountReason(systemImage: "hand.raised", title: "Private by design",
                                       detail: "No email, no name, no ads. Your health data stays on your phone.")
-                        AccountReason(systemImage: "person.2", title: "Ready for your team",
-                                      detail: "Join your coach's team later. You decide what they see.")
+                        if !askingParentFirst {
+                            AccountReason(systemImage: "person.2", title: "Ready for your team",
+                                          detail: "Join your coach's team later. You decide what they see.")
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -126,8 +142,10 @@ public struct OnboardingView: View {
                 .padding(.bottom, Layout.actionBottom)
         }
         .appScreen()
-        .sheet(isPresented: $askingParent) { AskParentSheet() }
     }
+
+    /// Under 16 where a parent has to agree, and nobody has yet.
+    private var askingParentFirst: Bool { consent.isNeeded && !returning }
 
     @ViewBuilder private var signInActions: some View {
         VStack(spacing: Space.s) {
@@ -139,17 +157,9 @@ public struct OnboardingView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, Space.xs)
             }
-            if consent.isNeeded && !returning {
-                // GDPR Art. 8: the whole app on the phone, no account until a parent agrees.
-                Text("You're under 16, so a parent agrees before anything leaves this phone. Your training works the same.")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.ink)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+            if askingParentFirst {
                 Button("Continue on this phone") { continueAsGuest() }
                     .buttonStyle(.primary)
-                Button("Ask a parent") { askingParent = true }
-                    .buttonStyle(.quiet)
             } else if signingIn {
                 ProgressView()
                     .tint(AppTheme.ink)
@@ -229,7 +239,10 @@ public struct OnboardingView: View {
     }
 
     private func signInWithGoogle() {
+        guard !signingIn else { return }
         errorMessage = nil
+        // From the tap on: after the browser closes, Google's answer still takes a moment.
+        signingIn = true
         let client = apiClient
         let birth = returning ? nil : birthDate
         Task {
@@ -240,9 +253,12 @@ public struct OnboardingView: View {
                 }
             } catch GoogleSignInFailure.cancelled {
                 // Closed the sheet: nothing to say.
+                signingIn = false
             } catch GoogleSignInFailure.refused {
+                signingIn = false
                 errorMessage = "Google didn't sign you in. Try again or use another way."
             } catch {
+                signingIn = false
                 errorMessage = "Couldn't reach Google — check your connection and try again."
             }
         }
@@ -252,6 +268,7 @@ public struct OnboardingView: View {
     private func completeSignIn(_ request: @escaping @Sendable () async throws -> APIClient.AuthResponse) {
         errorMessage = nil
         signingIn = true
+        let saidReturning = returning
         // Captured while this view is on screen: the root view swaps it out
         // as soon as the athlete exists, and the work below carries on.
         let context = modelContext
@@ -263,13 +280,22 @@ public struct OnboardingView: View {
                 // this session has nothing to authenticate with and quietly
                 // no-ops (SyncQueue) until the athlete signs in again.
                 try? KeychainTokenStore().save(response.sessionToken)
+                // A parent's yes that belongs to the account counts on this phone too (B050).
+                if response.parentConsentApproved { ParentConsentStore.recordAccountApproval() }
                 // A returning athlete (new phone, reinstall) gets everything
-                // back before choosing between setup and the app.
-                onRestoring(true)
-                let athlete = persistAthlete(from: response, in: context)
-                await CloudSync.sync(athlete: athlete, context: context, apiClient: apiClient)
-                await CloudSync.restoreRows(athlete: athlete, context: context, apiClient: apiClient, full: true)
-                onRestoring(false)
+                // back before choosing between setup and the app: the root view
+                // shows `RestoreAccountView` until that worked, also after a relaunch.
+                let hasBackup = AccountRestore.isReturning(saidSo: saidReturning, accountCreatedAt: response.athlete.createdAt)
+                AccountRestore.isPending = hasBackup
+                if hasBackup {
+                    persistAthlete(from: response, in: context)
+                } else {
+                    onRestoring(true)
+                    let athlete = persistAthlete(from: response, in: context)
+                    await CloudSync.sync(athlete: athlete, context: context, apiClient: apiClient)
+                    await CloudSync.restoreRows(athlete: athlete, context: context, apiClient: apiClient, full: true)
+                    onRestoring(false)
+                }
                 signingIn = false
                 step = .downloadingCore
                 await downloadCorePack(into: context)
@@ -290,7 +316,9 @@ public struct OnboardingView: View {
     /// No account: a local athlete (the age gate still applies), the core
     /// library, and the same setup. Signing in later keeps all of it.
     private func continueAsGuest() {
+        guard !signingIn else { return }
         errorMessage = nil
+        AccountRestore.isPending = false
         let context = modelContext
         let athlete = Athlete(appleUserId: Athlete.guestPrefix + UUID().uuidString, birthDate: birthDate ?? .now)
         context.insert(athlete)
@@ -299,7 +327,16 @@ public struct OnboardingView: View {
         Task { await downloadCorePack(into: context) }
     }
 
+    /// One athlete per phone: a row that is already here takes the account instead of getting a second one beside it.
+    @discardableResult
     private func persistAthlete(from response: APIClient.AuthResponse, in context: ModelContext) -> Athlete {
+        if let existing = (try? context.fetch(FetchDescriptor<Athlete>()))?.first {
+            existing.id = response.athlete.id
+            existing.appleUserId = response.athlete.appleUserId
+            existing.birthDate = response.athlete.birthDate
+            try? context.save()
+            return existing
+        }
         let athlete = Athlete(
             id: response.athlete.id,
             appleUserId: response.athlete.appleUserId,

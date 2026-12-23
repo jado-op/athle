@@ -35,6 +35,19 @@ final class WorkoutVoiceListener: ObservableObject {
 
     var isListening: Bool { status == .listening }
 
+    /// The commands exist in English and German only, so it is offered only when the app and the phone speak one of them.
+    static var isOffered: Bool {
+        let spoken = ["en", "de"]
+        return spoken.contains(AppLanguage.current) && spoken.contains(Locale.current.language.languageCode?.identifier ?? "")
+    }
+
+    /// Listens in the language the app speaks: the phone's own region for it when both match.
+    private static var spokenLocale: Locale {
+        let app = AppLanguage.current
+        if Locale.current.language.languageCode?.identifier == app { return Locale.current }
+        return app == "de" ? Locale(identifier: "de-DE") : Locale(identifier: "en-US")
+    }
+
     private func fail(_ message: String) {
         status = .unavailable(message)
         onUnavailable?(message)
@@ -50,12 +63,12 @@ final class WorkoutVoiceListener: ObservableObject {
         }
         let micAllowed = await AVAudioApplication.requestRecordPermission()
         guard speechAllowed, micAllowed else {
-            fail("Allow the microphone and speech recognition for ATHLE in Settings to talk to it.")
+            fail("Allow the microphone and speech recognition in Settings.")
             return
         }
-        guard let recognizer = SFSpeechRecognizer(locale: Locale.current) ?? SFSpeechRecognizer(locale: Locale(identifier: "en-US")),
+        guard let recognizer = SFSpeechRecognizer(locale: Self.spokenLocale) ?? SFSpeechRecognizer(locale: Locale(identifier: "en-US")),
               recognizer.supportsOnDeviceRecognition else {
-            fail("Talking needs speech recognition that works on your phone, without the internet. Your language isn't there yet.")
+            fail("Your phone can't understand speech without internet yet.")
             return
         }
         self.recognizer = recognizer
