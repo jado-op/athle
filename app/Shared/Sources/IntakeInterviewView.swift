@@ -48,6 +48,8 @@ struct IntakeInterviewView: View {
             #if os(iOS)
             .scrollDismissesKeyboard(.interactively)
             #endif
+            // A new question is a new scroll view, so it always starts at the top.
+            .id(index)
             footer
         }
         .background(MistBackground().ignoresSafeArea())

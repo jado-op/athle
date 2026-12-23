@@ -283,7 +283,7 @@ struct HomeView: View {
 
     private var learnedToday: Bool {
         _ = campusLearnedRaw
-        return briefingReadToday || CampusProgress.newLessonDates().contains { calendar.isDateInToday($0) }
+        return briefingReadToday || CampusProgress.finishedLessonDates().contains { calendar.isDateInToday($0) }
     }
 
     /// After Tell ATHLE or the Competitions hub: the day status, the plan

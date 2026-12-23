@@ -140,7 +140,9 @@ public enum CampusCatalog {
     }
 
     /// Every lesson the library shows.
-    public static let visibleIDs: Set<String> = Set(campusTopics.flatMap(\.lessons).map(\.id))
+    public static var visibleIDs: Set<String> { visibleIDStore.value }
+    /// Follows `campusTopics`, so a list built again for a new language never disagrees with what may open.
+    private static let visibleIDStore = PerLanguage { Set(campusTopics.flatMap(\.lessons).map(\.id)) }
 
     public static func isVisible(_ id: String) -> Bool { visibleIDs.contains(id) }
 

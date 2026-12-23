@@ -798,7 +798,8 @@ public enum CampusPackStore {
 
     /// The pack this launch shows: an accepted signed download newer than the bundle, else the bundled
     /// pack. A damaged signed release shows `.quarantined` (never an older release). A download committed
-    /// while the app runs is read on the next launch: the library lists (`campusTopics`) are fixed per launch.
+    /// while the app runs is read on the next launch, or when the athlete picks another language: the pack and
+    /// the library lists (`campusTopics`) are then built again together.
     static func resolve(in dir: URL? = CampusPackCache.directory, bundled: String = campusPackJSON,
                         key: String? = nil, appBuild: Int? = nil) -> CampusPackContent {
         #if canImport(CryptoKit)

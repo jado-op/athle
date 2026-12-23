@@ -27,6 +27,9 @@ public struct MainTabView: View {
     let apiClient: APIClient
 
     @Environment(\.modelContext) private var modelContext
+    /// Posted when the open app has read the latest sleep and heart data (Campus picks its lesson again).
+    static let healthRefreshed = Notification.Name("ATHLE.healthRefreshed")
+
     @Environment(\.scenePhase) private var scenePhase
     @State private var week: GeneratedWeek?
     @State private var selectedTab: AppTab = DemoData.initialTab
@@ -307,6 +310,7 @@ public struct MainTabView: View {
                     await ExternalWorkoutStore.refresh(sportSlug: athlete.activeSport?.sportSlug, birthDate: athlete.birthDate)
                     await HeartStore.refresh()
                     await MeasuredSleepStore.backfill()
+                    NotificationCenter.default.post(name: Self.healthRefreshed, object: nil)
                     // A workout from Health counts as today's training straight away.
                     if !athlete.isDeleted, HealthWorkoutInbox.importNew(athlete: athlete, context: modelContext) > 0 { regenerate() }
                 }
@@ -326,6 +330,7 @@ public struct MainTabView: View {
                 await ExternalWorkoutStore.refresh(sportSlug: athlete.activeSport?.sportSlug, birthDate: athlete.birthDate)
                 await HeartStore.refresh()
                 await MeasuredSleepStore.backfill()
+                NotificationCenter.default.post(name: Self.healthRefreshed, object: nil)
                 guard !Task.isCancelled, !athlete.isDeleted, athlete.modelContext != nil else { return }
                 HealthWorkoutInbox.importNew(athlete: athlete, context: modelContext)
             }
