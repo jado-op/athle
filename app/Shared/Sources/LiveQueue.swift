@@ -34,10 +34,13 @@ public struct LiveQueue: Equatable, Sendable {
         /// Left out by a safety rule (pain, needs a coach…): the list says why, and a tap doesn't start it.
         public var leftOut: IneligibleReason?
 
+        /// It hurt while doing it: it stays out for the rest of this workout, also when the safety check alone would allow it.
+        public var hurt: PainArea?
+
         public var sets: Int { max(item.dose.sets, 1) }
         public var setsDone: Bool { logged >= sets }
         /// Nothing left to do here.
-        public var isClosed: Bool { setsDone || skipped || leftOut != nil }
+        public var isClosed: Bool { setsDone || skipped || leftOut != nil || hurt != nil }
         public var part: Part { Part(item.block) }
     }
 
@@ -74,14 +77,14 @@ public struct LiveQueue: Equatable, Sendable {
     public func entry(_ id: Int) -> Entry? { entries.first { $0.id == id } }
 
     /// Positions for `OpenWorkout.skipped`: older versions read left-out exercises the same way.
-    public var skippedPositions: [Int] { entries.indices.filter { entries[$0].skipped || entries[$0].leftOut != nil } }
+    public var skippedPositions: [Int] { entries.indices.filter { entries[$0].skipped || entries[$0].leftOut != nil || entries[$0].hurt != nil } }
     /// Positions whose sets are all saved, for the start check (history is never taken away).
     public var donePositions: Set<Int> { Set(entries.indices.filter { entries[$0].setsDone }) }
 
     public var allClosed: Bool { !entries.isEmpty && entries.allSatisfy(\.isClosed) }
     public var totalLogged: Int { entries.reduce(0) { $0 + $1.logged } }
     public var totalSets: Int { max(1, entries.reduce(0) { $0 + $1.sets }) }
-    public var skippedCount: Int { entries.filter { !$0.setsDone && ($0.skipped || $0.leftOut != nil) }.count }
+    public var skippedCount: Int { entries.filter { !$0.setsDone && ($0.skipped || $0.leftOut != nil || $0.hurt != nil) }.count }
 
     /// The exercise that comes after this one: the next open one, else the first open one before it.
     public func next(after id: Int?) -> Entry? {
@@ -118,7 +121,7 @@ public struct LiveQueue: Equatable, Sendable {
     /// Go there. A skipped exercise is open again (B073); one left out for safety isn't.
     @discardableResult
     public mutating func select(_ id: Int) -> Bool {
-        guard let entry = entry(id), entry.leftOut == nil || entry.setsDone else { return false }
+        guard let entry = entry(id), (entry.leftOut == nil && entry.hurt == nil) || entry.setsDone else { return false }
         change(id) { $0.skipped = false }
         currentID = id
         return true
@@ -193,6 +196,12 @@ public struct LiveQueue: Equatable, Sendable {
         }
         return new
     }
+
+    /// "Skip this exercise" after "something hurts".
+    public mutating func stop(_ id: Int, hurt area: PainArea) { change(id) { $0.hurt = area } }
+
+    /// Can be done after all: skipped by the athlete, not left out for safety.
+    public var skippedByChoice: [Entry] { entries.filter { $0.skipped && !$0.setsDone && $0.leftOut == nil && $0.hurt == nil } }
 
     /// Pain in the middle of a workout: these positions stay out.
     public mutating func leaveOut(_ ids: [Int], _ reason: IneligibleReason) {

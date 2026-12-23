@@ -162,6 +162,57 @@ public enum LiveWords {
         return tr("Still easing back in: \(place). Last time: \(lastWeight).")
     }
 
+    // MARK: The lines under the number
+
+    /// Everything the card may say about the set at hand; `lines` picks at most two.
+    public struct SetFacts: Sendable, Equatable {
+        public var done: Int
+        public var sets: Int
+        /// The sentence for somebody new to workouts; nil for everyone else.
+        public var doIt: String?
+        /// `reason`: why the number is what it is.
+        public var reason: String?
+        public var effort: String?
+        /// `easingEffort`: an area easing back in after pain. Never makes room for another line.
+        public var easing: String?
+        /// The reason above already names the area that eases back in.
+        public var reasonIsEasing = false
+        /// Lighter sets before the first one, only with a weight that is known.
+        public var lighterSets = 0
+        public var next: String?
+
+        public init(done: Int, sets: Int, doIt: String? = nil, reason: String? = nil, effort: String? = nil, easing: String? = nil,
+                    reasonIsEasing: Bool = false, lighterSets: Int = 0, next: String? = nil) {
+            self.done = done
+            self.sets = sets
+            self.doIt = doIt
+            self.reason = reason
+            self.effort = effort
+            self.easing = easing
+            self.reasonIsEasing = reasonIsEasing
+            self.lighterSets = lighterSets
+            self.next = next
+        }
+    }
+
+    public static func lines(_ f: SetFacts) -> [String] {
+        var out: [String] = []
+        if f.done == 0 {
+            if let easing = f.easing { out.append(f.reasonIsEasing ? (f.reason ?? easing) : easing) }
+            if let doIt = f.doIt { out.append(doIt) }
+            if f.easing == nil, f.doIt == nil, let reason = f.reason { out.append(reason) }
+            if f.lighterSets > 0 { out.append(lighterSets(f.lighterSets)) } else if out.isEmpty, let effort = f.effort { out.append(effort) }
+        } else if let line = f.easing ?? f.effort {
+            out.append(line)
+        }
+        // What comes after the last set; a rest is never announced where none comes (N036, N038).
+        if f.done + 1 >= f.sets, f.doIt == nil || f.sets > 1 {
+            if f.sets > 1 { out.append(f.next.map { tr("Last set. Then: \($0).") } ?? AppLanguage.t("Last set.")) }
+            else if let next = f.next { out.append(tr("Then: \(next)")) }
+        }
+        return Array(out.prefix(2))
+    }
+
     // MARK: Swap or skip
 
     /// The equipment word for "You need: pulldown machine".
@@ -170,10 +221,73 @@ public enum LiveWords {
         return tr("You need: \(names.map { AppLanguage.t($0) }.joined(separator: ", "))")
     }
 
+    /// The things an exercise needs, in words; what everybody has, and a sport's own field or net, isn't listed.
+    static let equipment: [String: String] = [
+        "band": "band", "mini-band": "mini band", "dumbbell": "dumbbells", "barbell": "barbell", "bench": "bench", "pull-up-bar": "pull-up bar",
+        "weight-plate": "weight plate", "med-ball": "medicine ball", "box": "box", "rack": "squat rack", "foam-roller": "foam roller", "step": "step",
+        "kettlebell": "kettlebell", "low-bar": "bar at hip height", "slider": "sliders", "hurdle": "hurdles", "sled": "sled", "trap-bar": "trap bar",
+        "bumper-plates": "bumper plates", "cable-machine": "cable machine", "landmine": "landmine bar", "leg-curl-machine": "leg curl machine",
+        "bike": "bike", "jump-rope": "jump rope", "lat-pulldown": "pulldown machine", "reverse-hyper": "reverse hyper machine",
+        "battle-rope": "battle rope", "rowing-machine": "rowing machine", "cones": "cones", "ball": "ball", "stick": "stick", "partner": "a partner",
+        "wall": "a wall",
+    ]
+
+    /// What the next exercise needs that this one didn't: "You need: pulldown machine" / "You have everything."
+    public static func need(next: [String], now: [String]) -> String {
+        let names = next.filter { !now.contains($0) }.compactMap { equipment[$0] }
+        return need(names) ?? tr("You have everything.")
+    }
+
     // MARK: The parts
 
     public static func place(_ place: (part: LiveQueue.Part, number: Int, count: Int)) -> String {
         tr("\(AppLanguage.t(place.part.title)) · \(place.number) of \(place.count)")
+    }
+}
+
+/// The end of a workout, in whole sentences (#40, canon end 1 and 2).
+public enum LiveEnd {
+    public enum Title: Sendable, Equatable { case first, done, saved }
+
+    /// "Saved." when it stopped early or because something hurts: no praise there.
+    public static func title(finishedBefore: Int, everythingDone: Bool, pain: Bool) -> Title {
+        if pain || !everythingDone { return .saved }
+        return finishedBefore == 0 ? .first : .done
+    }
+
+    public static func text(_ title: Title) -> String {
+        switch title {
+        case .first: "First workout done."
+        case .done: "Workout done."
+        case .saved: "Saved."
+        }
+    }
+
+    /// "15 min · 5 exercises"
+    public static func summary(minutes: Int, exercises: Int) -> String {
+        exercises == 1 ? tr("\(minutes) min · 1 exercise") : tr("\(minutes) min · \(exercises) exercises")
+    }
+
+    /// "3 of 5 exercises done." / "Warm-up done."
+    public static func soFar(_ done: (done: Int, count: Int, warmUpOnly: Bool)) -> String {
+        done.warmUpOnly ? tr("Warm-up done.") : tr("\(done.done) of \(done.count) exercises done.")
+    }
+
+    /// "Next: Thursday, Legs, 25 min"
+    public static func next(day: String, title: String?, minutes: Int?) -> String {
+        switch (title.map { AppLanguage.t($0) }, minutes) {
+        case (let title?, let minutes?): tr("Next: \(day), \(title), \(minutes) min")
+        case (let title?, nil): tr("Next: \(day), \(title)")
+        case (nil, let minutes?): tr("Next: \(day), \(minutes) min")
+        case (nil, nil): tr("Next: \(day)")
+        }
+    }
+
+    /// A lift in the result: a weight for the first time, or more than last time. Nil: nothing to say about it.
+    public static func change(weight: String?, before: String?, wentUp: Bool) -> String? {
+        guard let weight else { return nil }
+        guard let before else { return tr("\(weight), saved for next time") }
+        return wentUp ? tr("\(before) to \(weight)") : nil
     }
 }
 
