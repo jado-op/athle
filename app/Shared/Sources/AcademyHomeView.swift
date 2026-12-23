@@ -337,7 +337,7 @@ struct AcademyHomeView: View {
             }
         }
         if let about = knowsDetail {
-            BodyRow(title: BodyPage.knows, detail: about, badge: newCount > 0 ? tr("\(newCount) new") : nil) { path.append(.knows) }
+            BodyRow(title: BodyPage.knows, detail: about, badge: newCount > 0 ? AppLanguage.fill(AppLanguage.t("%@ new"), ["\(newCount)"]) : nil) { path.append(.knows) }
         }
         BodyRow(title: "Tell ATHLE", detail: isFirstDays ? BodyPage.tellExampleFirstDays : BodyPage.tellExample) { sheet = .tell }
             .accessibilityIdentifier("body.tell")
@@ -402,7 +402,7 @@ struct AcademyHomeView: View {
                     if !line.safety {
                         NotRightRow(line: line, inPlan: model.effects.contains { $0.id == line.id }, fix: fix(for: line)) {
                             hide(line)
-                            if path.last == .evidence(id) { path.removeLast() }
+                            if path.last == TwinRoute.evidence(id) { path.removeLast() }
                         }
                     }
                 }

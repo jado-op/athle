@@ -253,7 +253,7 @@ public enum BodyPage {
         switch rpe {
         case ..<3: "very easy"
         case ..<5: "easy"
-        case ..<7: "medium"
+        case ..<7: AppLanguage.t("medium")
         case ..<9: "hard"
         default: "as hard as you can"
         }

@@ -111,7 +111,7 @@ struct WhatChangedPage: View {
             if !listed.isEmpty {
                 RowGroup {
                     ForEach(listed) { record in
-                        PlainRow(title: record.name, value: record.best.map { tr("best \(record.formatted($0.value))") }) { actions.record(record) }
+                        PlainRow(title: record.name, value: record.best.map { AppLanguage.fill(AppLanguage.t("best %@"), [record.formatted($0.value)]) }) { actions.record(record) }
                     }
                 }
             }
@@ -253,7 +253,7 @@ struct WhatChangedPage: View {
             guard abs(delta) > 1e-9 else { continue }
             rows.append((points[index].date, TwinFormat.value(points[index].value, change.unit), TwinChanges.signed(delta, unit: change.unit)))
         }
-        if let first = points.first { rows.append((first.date, TwinFormat.value(first.value, change.unit), "start")) }
+        if let first = points.first { rows.append((first.date, TwinFormat.value(first.value, change.unit), AppLanguage.t("start"))) }
         return VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack {

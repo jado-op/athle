@@ -238,10 +238,10 @@ struct BodyTiles: View {
         if !sleep.isEmpty {
             let average = sleep.map(\.value).reduce(0, +) / Double(sleep.count)
             tile(sleep.count == 1 ? tr("Sleep, 1 night") : tr("Sleep, \(sleep.count) nights"), BodyScores.hours(average),
-                 today.sleepUsual.map { tr("usually \(BodyScores.hours($0))") }, points: sleep, action: onSleep)
+                 today.sleepUsual.map { tr("Usually \(BodyScores.hours($0))") }, points: sleep, action: onSleep)
         }
         if let value = today.hrv {
-            tile("HRV", tr("\(Int(value.rounded())) ms"), today.hrvUsual.map { tr("usually \(Int($0.rounded()))") } ?? tr("last 3 nights"),
+            tile("HRV", tr("\(Int(value.rounded())) ms"), today.hrvUsual.map { tr("Usually \(Int($0.rounded()))") } ?? tr("last 3 nights"),
                  points: Array(hrv.suffix(14)), action: onHRV)
                 .accessibilityLabel(tr("Heart rate variability, last 3 nights: \(Int(value.rounded())) milliseconds"))
         }

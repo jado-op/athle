@@ -93,7 +93,7 @@ public enum TwinChanges {
                                   change: signed(delta, unit: record.unit), fromTo: "\(value(first.value, record.unit)) → \(value(last.value, record.unit))",
                                   size: abs(delta / first.value), lineID: nil, better: (delta > 0) == record.higherIsBetter)
             entry.bestLine = improved ? tr("best \(shown(best)), was \(shown(first.value))") : tr("now \(shown(last.value)), was \(shown(first.value))")
-            entry.short = record.higherIsBetter ? entry.change : improved ? tr("best \(shown(best))") : tr("now \(shown(last.value))")
+            entry.short = record.higherIsBetter ? entry.change : AppLanguage.fill(improved ? AppLanguage.t("best %@") : AppLanguage.t("now %@"), [shown(improved ? best : last.value)])
             out.append(entry)
         }
 
@@ -146,7 +146,7 @@ public enum TwinChanges {
         case "h": return TwinKnowledgeEngine.hours(v)
         case "clock": return SleepSchedule.clock(v)
         case "min": return v >= 60 ? TwinKnowledgeEngine.hours(v / 60) : tr("\(Int(v.rounded())) min")
-        case "/5", "/10": return tr("\(String(format: "%.1f", v)) of \(String(unit.dropFirst()))")
+        case "/5", "/10": return AppLanguage.fill(AppLanguage.t("%@ of %@"), [String(format: "%.1f", v), String(unit.dropFirst())])
         // A performance added without a unit is just its number (B114).
         default: return unit.isEmpty ? number(v) : "\(number(v)) \(unitWord(unit))"
         }
@@ -167,7 +167,13 @@ public enum TwinChanges {
     }
 
     /// Units that are words ("reps", "level") in the athlete's language; symbols (kg, s, bpm) stay.
-    static func unitWord(_ unit: String) -> String { unit.count > 3 ? AppLanguage.t(unit) : unit }
+    static func unitWord(_ unit: String) -> String {
+        switch unit {
+        case "reps": AppLanguage.t("reps")
+        case "level": AppLanguage.t("level")
+        default: unit
+        }
+    }
 
     /// Whole numbers without decimals, others to one or two places ("92.5", "3.24").
     static func number(_ v: Double) -> String {

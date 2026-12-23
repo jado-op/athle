@@ -33,7 +33,7 @@ enum TwinFormat {
         case "h": "\(Int(v.rounded())) h"
         case "min": v >= 60 ? "\(Int((v / 60).rounded())) h" : tr("\(Int(v.rounded())) min")
         case "bpm", "ms": "\(Int(v.rounded()))"
-        case "days": tr("\(Int(v.rounded())) d")
+        case "days": "\(Int(v.rounded())) d"
         default: value(v, unit)
         }
     }
@@ -97,7 +97,7 @@ struct TwinStage: View {
             return Slot(kind: .sleep, label: "Sleep", lines: [BodyPage.sleepMissing(nights: today.sleepNights)])
         }
         return Slot(kind: .sleep, label: "Sleep", value: BodyScores.hours(last),
-                    note: BodyPage.sleepState(last: last, band: sleep?.band) ?? sleep?.learning, lit: sleep?.lit ?? false)
+                    note: BodyPage.sleepState(last: last, band: sleep?.band) ?? sleep?.learning, lit: sleep?.band?.isLit(last) ?? false)
     }
 
     /// None while training is paused or the athlete is sick.
@@ -635,7 +635,7 @@ struct SeriesChart: View {
     private func axisLabel(_ v: Double) -> String? {
         let d = yDomain
         if let usual = band?.usual {
-            if v == usual { return tr("usual \(TwinFormat.short(usual, unit))") }
+            if v == usual { return AppLanguage.fill(AppLanguage.t("usual %@"), [TwinFormat.short(usual, unit)]) }
             // An end that would touch the usual's label stays quiet.
             if abs(v - usual) < (d.upperBound - d.lowerBound) * 0.12 { return nil }
         }
