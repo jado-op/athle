@@ -177,7 +177,7 @@ struct EmergencyCardDisplay: View {
             if !card.medicalNotes.isEmpty { field("Medical notes", card.medicalNotes) }
             ForEach(card.contacts) { contact in
                 let label = contact.relation.isEmpty ? "Call" : tr("Call · \(contact.relation)")
-                if let url = Self.callURL(contact.phone) {
+                if let url = CallNumber.url(contact.phone) {
                     Link(destination: url) {
                         HStack(spacing: Space.s) {
                             VStack(alignment: .leading, spacing: Space.xxs) {
@@ -198,13 +198,6 @@ struct EmergencyCardDisplay: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle()
-    }
-
-    /// `tel:` with only the digits and a leading plus, so spaces and dashes never break the call.
-    static func callURL(_ phone: String) -> URL? {
-        let digits = phone.filter { $0.isNumber || $0 == "+" }
-        guard digits.filter(\.isNumber).count >= 3 else { return nil }
-        return URL(string: "tel:\(digits)")
     }
 
     private func field(_ label: String, _ value: String) -> some View {

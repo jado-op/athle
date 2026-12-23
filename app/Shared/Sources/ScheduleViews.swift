@@ -558,23 +558,14 @@ extension View {
     }
 }
 
-/// "1 game (away)", "3 games (1 away)", "1 practice", "1 exam": a count of one has its own sentence (B168).
+/// Counts as short lines, from `ScheduleCountWords` (B168).
 enum ScheduleCounts {
     static func lines(_ events: [ScheduleEvent], short: Bool = false) -> [String] {
         let live = events.filter { !$0.cancelled }
         let games = live.filter { $0.kind == .game }
-        let practices = live.filter { $0.kind == .practice }.count
-        let exams = live.filter { $0.kind == .exam }.count
-        var lines: [String] = []
-        if games.count == 1 {
-            lines.append(games[0].isAway ? tr("1 game (away)") : tr("1 game (home)"))
-        } else if games.count > 1 {
-            let away = games.filter(\.isAway).count
-            lines.append(short ? tr("\(games.count) games (\(away) away)") : tr("\(games.count) games — \(away) away"))
-        }
-        if practices == 1 { lines.append(tr("1 practice")) } else if practices > 1 { lines.append(tr("\(practices) practices")) }
-        if exams == 1 { lines.append(tr("1 exam")) } else if exams > 1 { lines.append(tr("\(exams) exams")) }
-        return lines
+        return ScheduleCountWords.lines(games: games.count, away: games.filter(\.isAway).count,
+                                        practices: live.filter { $0.kind == .practice }.count,
+                                        exams: live.filter { $0.kind == .exam }.count, short: short)
     }
 }
 
