@@ -269,6 +269,13 @@ public enum WatchGate {
         return Start(leftOut: out, blocked: out.count == loads.count ? "Everything in this workout loads the area that hurts. Leave it for today." : nil)
     }
 
+    /// Whether a workout running on the Watch stops for a plan that just arrived (S7): held without easy movement, or held and
+    /// not (any more) the workout the phone has for today — the same question as before a start.
+    public static func stopsRunning(hold: TrainingHold?, plan: [String], running: [String]) -> Bool {
+        guard let hold else { return false }
+        return !hold.allowsGentle || plan.isEmpty || !Set(running).isSubset(of: plan)
+    }
+
     public static func leftOut(loads: [[String]?], areas: Set<PainArea>) -> Set<Int> {
         Set(loads.indices.filter { position in
             guard let known = loads[position] else { return true }

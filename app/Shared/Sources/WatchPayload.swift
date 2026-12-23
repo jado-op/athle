@@ -169,6 +169,8 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
     public var painAcknowledgedAt: Double?
     /// Every id this athlete has had on the phone since the last log out, so the Watch knows whose pain it kept (`WatchPain`).
     public var athleteIds: [String]?
+    /// What hurts right now (`TodaysPain`), so a workout already running on the Watch leaves it out too.
+    public var painAreas: [String]?
 
     public init(
         athleteId: String, appleUserId: String, birthDate: Date, sportSlug: String, sportName: String,
@@ -270,6 +272,7 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
         payload.hold = TodayEngine.trainingHold()
         payload.painAcknowledgedAt = WatchPain.acknowledged()
         payload.athleteIds = WatchPain.athletes()
+        payload.painAreas = TodaysPain.areas().map(\.rawValue).sorted()
         return payload
     }
 

@@ -222,6 +222,8 @@ final class SafetyGateTests: XCTestCase {
         // An older phone build sends none of the new fields: still readable, and what's said on the wrist counts.
         plan.hold = nil; plan.painAcknowledgedAt = nil
         XCTAssertNotNil(WatchPain.pending(try JSONDecoder().decode(WatchTodayPayload.self, from: JSONEncoder().encode(plan))))
+        PainStore.set(PainReport(day: DayKey.of(.now), areas: [.knee], level: .some))
+        XCTAssertEqual(WatchTodayPayload.make(athlete: athlete, week: nil).painAreas, ["knee"], "a workout running on the Watch doesn't hear of it")
         IllnessStore.set(.yes)
         XCTAssertEqual(WatchTodayPayload.make(athlete: athlete, week: nil).hold?.reason, .illness)
         _ = library

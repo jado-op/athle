@@ -297,6 +297,15 @@ final class TrainingGateTests: XCTestCase {
         XCTAssertNotNil(WatchGate.start(loads: loads, hold: hold(sick: true), reported: [], reportedAt: nil, acknowledged: nil).blocked)
     }
 
+    func testARunningWatchWorkoutStopsWhenIllnessIsSaidOnThePhone() {
+        let ill = hold { $0.illness = .yes }, back = hold { $0.returningFromIllnessDay = 1 }
+        XCTAssertFalse(WatchGate.stopsRunning(hold: nil, plan: [], running: ["goblet-squat"]))
+        XCTAssertTrue(WatchGate.stopsRunning(hold: ill, plan: [], running: ["goblet-squat"]), "\"I'm ill\" on the phone, and the full workout went on")
+        XCTAssertTrue(WatchGate.stopsRunning(hold: back, plan: ["easy-bike-ride"], running: ["goblet-squat"]), "a recovery plan doesn't cover the old workout")
+        XCTAssertFalse(WatchGate.stopsRunning(hold: back, plan: ["easy-bike-ride"], running: ["easy-bike-ride"]))
+        XCTAssertTrue(WatchGate.stopsRunning(hold: hold(sick: true), plan: ["easy-bike-ride"], running: ["easy-bike-ride"]))
+    }
+
     func testPainFromTheWatchStaysWithTheAthleteWhoSaidIt() {
         let head = WatchGate.Report(areas: [.head], at: 1_000, athlete: "a")
         XCTAssertEqual(WatchGate.standing(head, athletes: ["a"], acknowledged: nil), .open)

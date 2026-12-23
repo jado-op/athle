@@ -265,6 +265,20 @@ final class WatchSessionModel {
         WKInterfaceDevice.current().play(.notification)
     }
 
+    /// Pain told on the phone meanwhile: everything still open that loads it is left out here too.
+    func leaveOut(_ areas: Set<PainArea>) {
+        guard !areas.isEmpty else { return }
+        let new = WatchGate.leftOut(loads: items.map(\.loads), areas: areas).filter { setsLogged[$0] < items[$0].sets && !held.contains($0) }
+        guard !new.isEmpty else { return }
+        held.formUnion(new)
+        skipped.formUnion(new)
+        guard new.contains(index) else { return }
+        stopHold()
+        skipRest()
+        moveToNextOpen()
+        WKInterfaceDevice.current().play(.notification)
+    }
+
     func stopFor(_ reason: String) {
         guard holdReason == nil else { return }
         stopHold()
@@ -365,10 +379,14 @@ struct WatchSessionView: View {
             model.pendingContext = modelContext
             model.start(athlete: athlete, sportSlug: sportSlug, context: modelContext)
         }
-        // A new plan from the phone while training here: a hold stops this workout too.
+        // A new plan from the phone while training here: a hold stops this workout too, pain leaves out what loads it.
         .onReceive(NotificationCenter.default.publisher(for: PhoneWatchBridge.payloadDidChange).receive(on: RunLoop.main)) { _ in
-            guard let plan = WatchTodayPayload.loadFromDevice(), plan.isForToday, let hold = plan.hold, !hold.allowsGentle else { return }
-            model.stopFor(hold.explanation)
+            guard let plan = WatchTodayPayload.loadFromDevice(), plan.isForToday else { return }
+            if let hold = plan.hold, WatchGate.stopsRunning(hold: hold, plan: plan.items.map(\.itemSlug), running: items.map(\.itemSlug)) {
+                model.stopFor(hold.explanation)
+            } else {
+                model.leaveOut(Set((plan.painAreas ?? []).compactMap(PainArea.init(rawValue:))))
+            }
         }
     }
 }
