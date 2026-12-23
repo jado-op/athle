@@ -198,6 +198,10 @@ public enum WatchGate {
         if reported.contains(.head) {
             return Start(leftOut: [], blocked: "Training is paused until a doctor clears you.")
         }
+        // Chest pain holds at any level here too, before the phone has answered (SAFE-CHEST-03).
+        if reported.contains(.chest) {
+            return Start(leftOut: [], blocked: "Chest pain needs checking. Tell an adult now. No training today.")
+        }
         let out = leftOut(loads: loads, areas: reported)
         return Start(leftOut: out, blocked: out.count == loads.count ? "Everything in this workout loads the area that hurts. Leave it for today." : nil)
     }

@@ -162,7 +162,14 @@ public enum SeasonDefaults {
             else { return nil }
             return (start, end)
         }
-        return (year - 1...year + 1).lazy.compactMap(season).first { $0.end >= today } ?? season(year) ?? (now, now)
+        // The window that contains today, else the one that ended up to 4 weeks ago (it is still post-season), else the next
+        // one (F048).
+        let windows = (year - 1...year + 1).compactMap(season)
+        let grace = calendar.date(byAdding: .day, value: -28, to: today) ?? today
+        return windows.first { $0.start <= today && $0.end >= today }
+            ?? windows.first { $0.end < today && $0.end >= grace }
+            ?? windows.first { $0.start > today }
+            ?? season(year) ?? (now, now)
     }
 
     static func label(_ season: String) -> String {

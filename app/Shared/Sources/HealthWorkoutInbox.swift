@@ -336,7 +336,7 @@ enum HealthWorkoutInbox {
     static func historyLine(_ session: Session, effort: Bool) -> String {
         var parts: [String] = []
         if session.minutes > 0 { parts.append(tr("\(session.minutes) min")) }
-        parts.append(session.sets.isEmpty && isImported(session) ? activity(of: session) : countedNoun(session.sets.count, "set"))
+        parts.append(session.sets.isEmpty && isImported(session) ? AppLanguage.t(activity(of: session)) : countedNoun(session.sets.count, "set"))
         if effort, let rpe = session.sessionRPE { parts.append(tr("effort \(rpe)/10")) }
         return parts.joined(separator: " · ")
     }
@@ -529,7 +529,7 @@ enum HealthWorkoutInbox {
                                                               to: calendar.startOfDay(for: .now)).day, days <= 1 {
             let regions: [ContextRegion] = tired.sorted { $0.rawValue < $1.rawValue }.map { $0 == .lower ? .legs : $0 == .upper ? .upperBody : .core }
             AthleteContextStore.add(AthleteContextEvent(from: calendar.startOfDay(for: session.startedAt), kind: .fatigue, source: .healthWorkout,
-                                                        reported: [tr("Very hard \(activity(of: session).lowercased())")], regions: regions, level: 2))
+                                                        reported: [tr("Very hard \(AppLanguage.t(activity(of: session)).lowercased())")], regions: regions, level: 2))
         }
         bump()
         try? context.save()
