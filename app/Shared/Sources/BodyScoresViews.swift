@@ -112,7 +112,8 @@ enum BodyScoresStore {
         body.wait = BodyPage.RecoveryWait(checkedIn: checkIn != nil, earlier: earlier, todayFull: full, watchNights: nights > 0 ? nights : nil)
         body.sleepNights = sleep.count
         body.checkInZ = full ? checkIn?.readinessZ : nil
-        body.held = status == .concussion ? .paused : status == .sick || IllnessStore.answer(on: now, calendar: calendar) == .yes ? .sick : nil
+        // The head in today's report pauses too, before the status is set (`DayFacts.isPaused`).
+        body.held = status == .concussion || DayFactsBuilder.pain(on: now, calendar: calendar).head ? .paused : status == .sick || IllnessStore.answer(on: now, calendar: calendar) == .yes ? .sick : nil
         (body.hrv, body.hrvUsual) = (morning.variabilityRecent, morning.variabilityUsual)
         (body.resting, body.restingUsual) = (morning.lastTwo.last, morning.usual)
         body.bodySignsOff = morning.signs >= 2

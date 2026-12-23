@@ -170,7 +170,7 @@ struct AcademyHomeView: View {
                 AcademyPageSwitcher(name: athlete.displayName, title: AreaNames.body)
                 topLines
                 TwinStage(today: model.body, sleep: model.reading(.sleep), recoveryLit: model.body.bodySignsOff && model.body.held == nil,
-                          heat: TwinHeat.map(model.heat), firstDays: isFirstDays, zoom: twinZoom) { kind in
+                          heat: TwinHeat.map(model.heat), firstDays: isFirstDays, loaded: model.loaded, zoom: twinZoom) { kind in
                     Hints.done(.readings)
                     path.append(.reading(kind))
                 }
