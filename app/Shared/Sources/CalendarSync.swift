@@ -32,17 +32,27 @@ enum CalendarSync {
         }
 
         var downloaded = false
+        var fetched: [String: [ScheduleEvent]] = [:]
         for feed in feeds {
             // A calendar that can't be reached keeps its last download.
             if let events = try? await feed.fetchEvents(session: session, now: now) {
-                schedule.byFeed[feed.id] = events
+                fetched[feed.id] = events
                 downloaded = true
             }
         }
         guard !athlete.isDeleted else { return false }
+        // B161: the awaits above can take long; a calendar connected or disconnected meanwhile must win, so
+        // start again from what is stored now and only add downloads for feeds that are still connected.
+        let currentFeeds = ScheduleStore.feeds
+        let stillConnected = Set(currentFeeds.map(\.id))
+        schedule = ScheduleStore.imported
+        schedule.byFeed = schedule.byFeed.filter { stillConnected.contains($0.key) }
+        for (id, events) in fetched where stillConnected.contains(id) { schedule.byFeed[id] = events }
         if downloaded { schedule.fetchedAt = now }
         ScheduleStore.imported = schedule
-        applyGames(schedule, athlete: athlete, context: context, now: now)
+        // B151: a connected calendar with no download yet (new phone, failed first fetch) must not delete its games.
+        let incomplete = currentFeeds.contains { schedule.byFeed[$0.id] == nil }
+        applyGames(schedule, athlete: athlete, context: context, now: now, removeMissing: !incomplete)
         return downloaded
     }
 
@@ -51,7 +61,7 @@ enum CalendarSync {
     /// one. A game that disappears from the calendar or gets cancelled is
     /// removed; past games are left alone.
     static func applyGames(_ schedule: ImportedSchedule, athlete: Athlete, context: ModelContext, now: Date = .now,
-                           calendar: Calendar = .current) {
+                           calendar: Calendar = .current, removeMissing: Bool = true) {
         let today = calendar.startOfDay(for: now)
         let sportSlug = athlete.activeSport?.sportSlug ?? athlete.sports.first?.sportSlug ?? ""
         let hidden = ScheduleStore.hiddenGameIDs, edited = ScheduleStore.editedGameIDs
@@ -60,10 +70,20 @@ enum CalendarSync {
             let id = competitionID(for: game)
             if !hidden.contains(id) { wanted[id] = game }
         }
-        for competition in athlete.competitions where competition.id.hasPrefix(idPrefix) && competition.date >= today && wanted[competition.id] == nil {
-            context.delete(competition)
+        if removeMissing {
+            for competition in athlete.competitions where competition.id.hasPrefix(idPrefix) && competition.date >= today && wanted[competition.id] == nil {
+                context.delete(competition)
+            }
         }
-        for (id, game) in wanted {
+        // B158: a game added by hand on the same day and of the same kind is replaced by the calendar's, keeping
+        // its result, evening and chance. A second event with the same start and kind is one game.
+        var seenStarts = Set<String>()
+        var wantedOrdered: [(String, ScheduleEvent)] = []
+        for (id, game) in wanted.sorted(by: { $0.key < $1.key }) {
+            let key = "\(game.start.timeIntervalSinceReferenceDate)|\(game.competitionKind)"
+            if athlete.competitions.contains(where: { $0.id == id }) || seenStarts.insert(key).inserted { wantedOrdered.append((id, game)) }
+        }
+        for (id, game) in wantedOrdered {
             let kind = CompetitionKind(rawValue: game.competitionKind) ?? .game
             let notes = [game.title, game.location].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
             if let existing = athlete.competitions.first(where: { $0.id == id }) {
@@ -73,8 +93,13 @@ enum CalendarSync {
                 if existing.isHome == game.isAway { existing.isHome = !game.isAway }
                 if existing.notes != notes { existing.notes = notes }
             } else {
+                let manual = athlete.competitions.first {
+                    !$0.id.hasPrefix(idPrefix) && $0.kind == kind && calendar.isDate($0.date, inSameDayAs: game.start)
+                }
+                if let manual { CompetitionMerge.moveAnswers(from: manual.id, to: id) }
                 context.insert(Competition(id: id, sportSlug: sportSlug, date: game.start, kind: kind,
                                            isHome: !game.isAway, notes: notes, athlete: athlete))
+                if let manual { context.delete(manual) }
             }
         }
         try? context.save()

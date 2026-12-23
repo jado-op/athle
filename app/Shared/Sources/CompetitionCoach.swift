@@ -379,3 +379,25 @@ public enum CompetitionCoach {
         return "\(n)\(suffix)"
     }
 }
+
+
+/// B158: a game added by hand is replaced by the same game from a calendar; its result, evening and chance move to the
+/// new id (additive: only the keys change inside the stored dictionaries, nothing is renamed or reinterpreted).
+public enum CompetitionMerge {
+    public static func moveAnswers(from old: String, to new: String, _ defaults: UserDefaults = .standard) {
+        guard old != new else { return }
+        if var result = CompetitionStore.results(defaults)[old], CompetitionStore.results(defaults)[new] == nil {
+            result.id = new
+            CompetitionStore.save(result, defaults)
+        }
+        if var evening = CompetitionStore.evenings(defaults)[old], CompetitionStore.evenings(defaults)[new] == nil {
+            evening.id = new
+            CompetitionStore.save(evening, defaults)
+        }
+        if var outlook = CompetitionStore.outlooks(defaults)[old], CompetitionStore.outlooks(defaults)[new] == nil {
+            outlook.id = new
+            CompetitionStore.save(outlook, defaults)
+        }
+        CompetitionStore.forget(old, defaults)
+    }
+}

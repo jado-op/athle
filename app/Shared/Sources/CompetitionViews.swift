@@ -645,7 +645,10 @@ struct AddGameForm: View {
         let start = calendar.startOfDay(for: day)
         guard knowsTime else { return start }
         let minutes = calendar.component(.hour, from: time) * 60 + calendar.component(.minute, from: time)
-        return calendar.date(byAdding: .minute, value: max(1, minutes), to: start) ?? start
+        // B165: set the clock time on that day (adding minutes is an hour off on clock-change days);
+        // 00:00 stays "unknown", so a game at midnight is stored at 00:01.
+        if minutes == 0 { return calendar.date(byAdding: .minute, value: 1, to: start) ?? start }
+        return calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: start) ?? start
     }
 
     private func save() {
@@ -814,6 +817,8 @@ struct CompetitionResultForm: View {
                 // A result Tell made ("we won 3-1") without a rating: the evening's answers fill it.
                 let evening = CompetitionStore.evenings()[competition.id]
                 placeText = existing.placement.map(String.init) ?? ""
+                // B163: the athlete's tap stands only where the saved outcome differs from what the score says,
+                // so correcting a score later changes Won / Lost with it.
                 outcomeTapped = true
                 if shape.usThem, let pair = ResultEntry.usThem(existing.score) {
                     // Tell keeps the order said ("we lost 3-1"): read it the way the outcome says.
@@ -821,6 +826,7 @@ struct CompetitionResultForm: View {
                     let theirs = existing.outcome == .loss ? max(pair.us, pair.them) : existing.outcome == .win ? min(pair.us, pair.them) : pair.them
                     us = String(ours)
                     them = String(theirs)
+                    outcomeTapped = ResultEntry.outcome(us: ours, them: theirs) != existing.outcome
                 } else {
                     score = existing.score ?? ""
                 }

@@ -105,7 +105,11 @@ public enum ScheduleClassifier {
 
     /// "@" anywhere, or the word "at" (as in "Game at Lions").
     private static func hasAt(_ title: String) -> Bool {
-        title.contains("@") || contains(title, any: ["at"])
+        // B166: "Game at 5 PM", "at 17:30", "at noon", "at home" name a time or place, not an away game.
+        let stripped = title.replacingOccurrences(
+            of: #"(?:\bat|@)\s*(?:\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)?\b|noon\b|midnight\b|home\b)"#,
+            with: " ", options: [.regularExpression, .caseInsensitive])
+        return stripped.contains("@") || contains(stripped, any: ["at"])
     }
 
     /// Whole-word (or whole-phrase) match, case-insensitive; punctuation
