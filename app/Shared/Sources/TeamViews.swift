@@ -1771,12 +1771,12 @@ struct ShareHealthToggle: View {
                 isOn = newValue
                 Task { await save(newValue) }
             })) {
-                Text("Share pain and training pauses")
+                Text("Tell my coach when I'm hurt")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
             }
             .tint(AppTheme.accent)
-            Text(failed ? "Couldn't save — check your connection." : tr("With \(team.name)'s coach and athletic trainer: where it hurts and when training was paused after a head injury. Never what you write."))
+            Text(failed ? "Couldn't save — check your connection." : tr("\(team.name)'s coach and athletic trainer see it. Only where it hurts, and if a head injury stopped your training. Never what you write."))
                 .font(.caption)
                 .foregroundStyle(failed ? AppTheme.danger : AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
