@@ -196,6 +196,11 @@ public enum ReminderScheduler {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     }
 
+    /// iOS doesn't let ATHLE show notifications: refused, or switched off in Settings.
+    public static func isBlocked() async -> Bool {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
+    }
+
     /// Replaces every reminder this app owns with ones matching `settings`
     /// and the given upcoming games. Safe to call as often as convenient.
     ///
