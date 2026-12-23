@@ -1,45 +1,64 @@
 import SwiftUI
 
-/// §15/§17: "HealthKit permission with the reason stated before the system
-/// sheet." Everything here is optional — "Not now" leaves the whole app
-/// working, and the check-in simply asks for sleep manually.
+/// §15/§17: the one Apple Health ask, with the reason before the system page (#40, F272). It never opens by itself: the
+/// check-in's sleep question and Me → Watch & Health open it. Everything here is optional; "Not now" leaves the whole app
+/// working and asks nobody twice.
 struct HealthPermissionView: View {
     var onFinished: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
     @AppStorage("healthPermissionAsked") private var asked = false
     @State private var isRequesting = false
+    @State private var details = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         QuestionStep(
-            question: "Connect Apple Health?",
-            hint: "Optional. Everything in ATHLE works without it.",
-            buttonTitle: isRequesting ? "Connecting…" : "Continue",
+            question: "Let your phone fill this in",
+            hint: "Sleep, heart and workouts from your watch, band or ring. Stays on this phone. Never shared, never sold.",
+            buttonTitle: isRequesting ? "Connecting…" : "Connect Apple Health",
             buttonEnabled: !isRequesting,
             onClose: { finish() },
             tone: .body,
+            secondaryTitle: "Not now",
+            onSecondary: { finish() },
             onContinue: request
         ) {
-            VStack(alignment: .leading, spacing: Space.m) {
-                reason("moon.zzz.fill", AuraTone.body.mark, "Sleep",
-                       "Reads how long you actually slept, so your morning check-in fills itself in instead of you guessing.")
-                reason("heart.fill", AuraTone.body.mark, "Resting heart rate",
-                       "A resting heart rate above your normal can mean you're tired or getting sick — it fills in your energy, so the check-in is two taps.")
-                reason("figure.run", AuraTone.training.mark, "Workouts",
-                       "A run or game your watch recorded lightens the gym that day. Each session you finish is saved to Health, once.")
-                reason("waveform.path.ecg", AuraTone.mind.mark, "Your health, in your twin",
-                       "Heart-rate variability, activity, VO2 max, temperature and more: only what your watch, band or phone actually records.")
-                reason("hand.raised.fill", AppTheme.secondaryText, "Stays private",
-                       "Health data stays on your phone and is only used inside the app. Never for ads, never shared, never sold.")
+            Button { withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { details.toggle() } } label: {
+                HStack(spacing: Space.s) {
+                    Text("What exactly?")
+                        .font(.body)
+                        .foregroundStyle(AppTheme.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.down")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.mutedText)
+                        .rotationEffect(.degrees(details ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
             }
-            .cardStyle()
-
-            Button("Not now") { finish() }
-                .buttonStyle(.secondary)
+            .buttonStyle(.pressable)
+            .accessibilityValue(AppLanguage.t(details ? "Open" : "Closed"))
+            if details {
+                VStack(alignment: .leading, spacing: Space.m) {
+                    reason("moon.zzz.fill", "Sleep",
+                           "Reads how long you actually slept, so your morning check-in fills itself in instead of you guessing.")
+                    reason("heart.fill", "Resting heart rate", "If it's higher than normal, the check-in asks how you feel.")
+                    reason("figure.run", "Workouts",
+                           "A run or game your watch recorded lightens the gym that day. Each session you finish is saved to Health, once.")
+                    reason("waveform.path.ecg", "More readings",
+                           "Heart-rate variability, activity, VO2 max, temperature and more: only what your watch, band or phone actually records.")
+                    reason("hand.raised.fill", "Stays private",
+                           "Health data stays on your phone and is only used inside the app. Never for ads, never shared, never sold.")
+                }
+                .cardStyle()
+            }
         }
     }
 
-    private func reason(_ icon: String, _ tint: Color, _ title: String, _ detail: String) -> some View {
+    private func reason(_ icon: String, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.s) {
             // Unslop: one quiet glyph colour in a 28 pt column, no tinted tiles.
             Image(systemName: icon)
@@ -63,6 +82,8 @@ struct HealthPermissionView: View {
         isRequesting = true
         Task {
             await HealthKitManager.shared.requestAuthorization()
+            // Only a real ask counts: this also starts the background reading.
+            asked = true
             isRequesting = false
             finish()
             await HealthDataRepository.shared.reset()
@@ -71,7 +92,6 @@ struct HealthPermissionView: View {
     }
 
     private func finish() {
-        asked = true
         onFinished()
         dismiss()
     }
