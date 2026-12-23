@@ -144,11 +144,9 @@ final class LessonSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelega
             isSpeaking = false
             return
         }
-        let text = ([lesson.title] + lesson.steps.compactMap { step -> String? in
-            if case .teach(let section) = step { return "\(section.heading). \(section.body.replacingOccurrences(of: "•", with: ""))" }
-            return nil
-        }).joined(separator: "\n\n")
-        let utterance = AVSpeechUtterance(string: text)
+        let utterance = AVSpeechUtterance(string: lesson.spokenText)
+        utterance.voice = AVSpeechSynthesisVoice(language: CampusLesson.voiceCode(for: AppLanguage.current,
+                                                                                  phone: AVSpeechSynthesisVoice.currentLanguageCode()))
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.95
         synthesizer.speak(utterance)
         isSpeaking = true
