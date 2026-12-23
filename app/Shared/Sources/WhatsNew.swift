@@ -3,12 +3,18 @@ import Foundation
 /// "What's new" (owner, 2026-12-16): one sheet on the first launch and on the first launch after an update — never
 /// otherwise. Each release with something worth telling adds a `WhatsNewRelease` at the top of `releases`, keyed by the
 /// first build that has it. Foundation-only (harness: `WhatsNewTests`).
+/// Where a line of "New in ATHLE" leads.
+public enum WhatsNewPlace: String, Hashable, Sendable { case home, body, campus, workout, me }
+
 public struct WhatsNewItem: Hashable, Sendable {
     public let symbol: String
     public let title: String
     public let detail: String
+    /// The line opens it (nil: only a line, "on your Watch").
+    public let place: WhatsNewPlace?
 
-    public init(symbol: String, title: String, detail: String) {
+    public init(symbol: String, title: String, detail: String, place: WhatsNewPlace? = nil) {
+        self.place = place
         self.symbol = symbol
         self.title = title
         self.detail = detail
@@ -25,19 +31,15 @@ public enum WhatsNew {
     /// The build the athlete last saw the sheet for (or opened the app on).
     public static let lastSeenKey = "whatsNew.lastSeenBuild"
     /// At most this many lines, newest release first, so a long gap between updates stays one short sheet.
-    public static let maxItems = 5
+    public static let maxItems = 3
 
     /// Newest first. Plain English sentences: the sheet looks each one up in the athlete's language.
     public static let releases: [WhatsNewRelease] = [
         WhatsNewRelease(build: 282, items: [
-            WhatsNewItem(symbol: "figure.strengthtraining.traditional", title: "A clearer exercise figure",
-                         detail: "Real depth, and positions corrected movement by movement. Tap the figure to step through them."),
-            WhatsNewItem(symbol: "globe", title: "ATHLE in your language",
-                         detail: "English, German, Spanish, French, Portuguese, Italian and Japanese. Change it in Me → Settings → Language."),
-            WhatsNewItem(symbol: "applewatch", title: "A new Apple Watch app",
-                         detail: "Today's plan, your recovery, push-ups and the live workout, right on your wrist."),
-            WhatsNewItem(symbol: "book", title: "Learning paths in Campus",
-                         detail: "Lessons now lead into each other, and each one tells you why it comes next."),
+            WhatsNewItem(symbol: "figure.strengthtraining.traditional", title: "Exercises are easier to see",
+                         detail: "Tap the figure to see each position.", place: .workout),
+            WhatsNewItem(symbol: "globe", title: "Pick your language", detail: "Me → Settings → Language.", place: .me),
+            WhatsNewItem(symbol: "applewatch", title: "New Apple Watch app", detail: "Start your workout from your wrist."),
         ]),
     ]
 

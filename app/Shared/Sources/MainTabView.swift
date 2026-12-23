@@ -143,7 +143,12 @@ public struct MainTabView: View {
         .modifier(CompactTabBar())
         .environment(\.workoutContext, workoutContext)
         .sheet(isPresented: $showingWhatsNew, onDismiss: { whatsNewPending = [] }) {
-            WhatsNewView(items: whatsNewPending ?? [])
+            WhatsNewView(items: whatsNewPending ?? []) { place in
+                Task {
+                    _ = await RouteGate.clear()
+                    go(place.tab)
+                }
+            }
         }
         .sheet(isPresented: $showingMe) {
             MeView(athlete: athlete, onPlanInputsChanged: regenerate, onClose: { showingMe = false })
@@ -257,13 +262,22 @@ public struct MainTabView: View {
     /// The tab a reminder, widget, Siri or a coach's message asks for, with nothing left standing over it.
     private func go(_ tab: AppTab) {
         guard !RouteGate.workoutOnScreen else { return }
+        guard tab == .me else { closeSheets(); selectedTab = tab; return }
+        // Me is open already: it takes the page it is asked for itself (`PushRoute.meSheet`).
+        guard !showingMe else { return }
         closeSheets()
-        if tab == .me { selectedTab = .today; showingMe = true } else { selectedTab = tab }
+        selectedTab = .today
+        Task {
+            // Two sheets can't change at once: Me opens when the others are gone.
+            _ = await RouteGate.clear()
+            showingMe = true
+        }
     }
 
     /// A plan built on an earlier day is rebuilt before anything waits for the network.
     private func regenerateIfNewDay() {
-        guard !athlete.isDeleted, let built = PlanStore.shared.record?.builtAt, !Calendar.current.isDateInToday(built) else { return }
+        guard !athlete.isDeleted else { return }
+        if let built = PlanStore.shared.record?.builtAt, Calendar.current.isDateInToday(built) { return }
         regenerate()
     }
 
@@ -305,6 +319,8 @@ public struct MainTabView: View {
         .task {
             _ = RatingMoment.firstUse
             StreakFreeze.protectTodayIfResting()
+            // This week's plan first, before anything waits for the network (B036).
+            if week == nil, !athlete.isDeleted { regenerate() }
             if !DemoData.isEnabled {
                 await GoogleHealthSync.shared.refresh()
                 await ExternalWorkoutStore.refresh(sportSlug: athlete.activeSport?.sportSlug, birthDate: athlete.birthDate)
@@ -711,6 +727,18 @@ enum AthleteStats {
         case .inSeason: "In-season"
         case .postSeason: "Post-season"
         case nil: "This week"
+        }
+    }
+}
+
+private extension WhatsNewPlace {
+    var tab: AppTab {
+        switch self {
+        case .home: .today
+        case .body: .academy
+        case .campus: .campus
+        case .workout: .workout
+        case .me: .me
         }
     }
 }
