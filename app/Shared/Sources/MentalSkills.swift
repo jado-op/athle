@@ -14,7 +14,7 @@ public enum MentalSkill: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .focusCue: "One word to focus"
         case .selfTalk: "What to say to yourself"
-        case .mistakeReset: "Shake it off"
+        case .mistakeReset: "Shake off a mistake"
         case .pressureLadder: "Practise under pressure"
         case .preparation: "Proof you're ready"
         case .valuesToAction: "One small goal this week"
@@ -171,7 +171,7 @@ struct MentalSkillsView: View {
                             Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 28 + Space.m)
                         }
                         Button { drafting = true } label: {
-                            ListRow(systemImage: "text.bubble", color: AppTheme.secondaryText, title: "Talking to your coach or a parent",
+                            ListRow(systemImage: "text.bubble", color: AppTheme.secondaryText, title: "Talk to your coach or a parent",
                                     detail: "A draft you can change and send yourself")
                         }
                         .buttonStyle(.pressable)

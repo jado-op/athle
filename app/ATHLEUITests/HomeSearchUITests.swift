@@ -21,7 +21,7 @@ final class HomeSearchUITests: XCTestCase {
         field.tap()
         field.typeText("concussion")
 
-        let result = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Safety Center")).firstMatch
+        let result = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Safety & help")).firstMatch
         XCTAssertTrue(result.waitForExistence(timeout: 10), "a synonym finds the Safety Center")
         let found = XCTAttachment(screenshot: app.screenshot())
         found.name = "search-results"
