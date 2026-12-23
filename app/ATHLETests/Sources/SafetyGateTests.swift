@@ -118,6 +118,23 @@ final class SafetyGateTests: XCTestCase {
         XCTAssertFalse(check(items, athlete, library).isBlocked, "cleared, but training stayed paused")
     }
 
+    /// What the check-in saves when the head hurts: the pause starts there and outlives the day and a later "no pain".
+    func testAHeadSaidInTheCheckInPausesUntilADoctorClears() throws {
+        let library = try library(), athlete = try athlete()
+        let items = workout([try slug(library) { $0.planProfile.role == "primary" }])
+        XCTAssertFalse(DayStatusStore.pauseForHead([.knee]), "a knee never pauses everything")
+        XCTAssertEqual(DayStatusStore.status(), .active)
+        PainStore.set(PainReport(day: DayKey.of(day(-1)), areas: [.head], level: .little), on: day(-1))
+        XCTAssertTrue(DayStatusStore.pauseForHead([.head, .neck], now: day(-1)))
+        XCTAssertFalse(DayStatusStore.pauseForHead([.head]), "told to the team once, not twice")
+        XCTAssertEqual(check(items, athlete, library).hold?.reason, .headInjury, "reported yesterday, open again today")
+        PainStore.clearToday()
+        PainFollowUp.markResolved()
+        XCTAssertEqual(check(items, athlete, library).hold?.reason, .headInjury, "\"no pain\" ended a head-injury pause without a doctor")
+        DayStatusStore.clearHeadInjury()
+        XCTAssertFalse(check(items, athlete, library).isBlocked)
+    }
+
     /// The answers live on the phone: nothing here needs a network, and a restart reads the same place.
     func testARestrictionSurvivesARestartWithoutANetwork() throws {
         let library = try library(), first = try athlete()

@@ -265,7 +265,6 @@ struct HeadKnockNote: View {
 struct PainNote: View {
     let report: PainReport
     var paused = false
-    var onPause: (() -> Void)?
     let onSafety: () -> Void
 
     var body: some View {
@@ -280,9 +279,10 @@ struct PainNote: View {
                 .fixedSize(horizontal: false, vertical: true)
             if report.involvesHead {
                 HeadKnockNote()
-                if !paused, let onPause {
-                    Button("Pause training", action: onPause)
-                        .buttonStyle(.secondary)
+                if paused {
+                    Text("Training is paused.")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(AppTheme.ink)
                 }
             }
             Button("Safety Center", action: onSafety)

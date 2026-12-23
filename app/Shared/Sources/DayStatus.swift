@@ -182,6 +182,14 @@ public enum DayStatusStore {
         StreakFreeze.protect(today, calendar: calendar)
     }
 
+    /// Pain in the head, said anywhere: training pauses at once, never only after a second tap (S4). True when the pause is new.
+    @discardableResult
+    public static func pauseForHead(_ areas: [PainArea], now: Date = .now, calendar: Calendar = .current) -> Bool {
+        guard areas.contains(.head), status(on: now, calendar: calendar) != .concussion else { return false }
+        set(.concussion, days: nil, now: now, calendar: calendar)
+        return true
+    }
+
     /// The athlete says a doctor has cleared them (the Safety Center's button): the one way out of a head-injury pause.
     public static func clearHeadInjury() {
         guard stored?.status == .concussion else { return }

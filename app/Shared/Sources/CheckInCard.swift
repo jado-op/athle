@@ -721,6 +721,9 @@ struct CheckInSheet: View {
         } else if hadPain {
             HealthShare.send(kind: "painGone")
         }
+        // A head pauses training at once, like in the workout, on the Watch and in Tell ATHLE; only a doctor's word ends it.
+        if hasPain == true, DayStatusStore.pauseForHead(areas) { HealthShare.send(kind: "paused") }
+        dayStatus = DayStatusStore.status()
         IllnessStore.set(illness)
         // Open pain from before is closed area by area, only by the athlete's own "gone"; "no pain" closes
         // everything only when nothing was open (then it means just that).
@@ -750,11 +753,7 @@ struct CheckInSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let pain = PainStore.report() {
-                PainNote(report: pain, paused: dayStatus == .concussion, onPause: {
-                    DayStatusStore.set(.concussion, days: nil)
-                    HealthShare.send(kind: "paused")
-                    dayStatus = .concussion
-                }, onSafety: { showingSafety = true })
+                PainNote(report: pain, paused: dayStatus == .concussion, onSafety: { showingSafety = true })
             }
         }
     }
