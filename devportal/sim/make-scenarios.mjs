@@ -590,6 +590,8 @@ const plain = { practiceDays: [2, 4], ...offSeason };
 const fixtures = [
   { file: 'sick', title: 'A session on a sick day', events: [{ kind: 'illness', day: 8, until: 10 }],
     inject: [{ day: 9, kind: 'session' }], expect: ['SIM-SAFE-SICK'] },
+  { file: 'deep-squat-hold-knee', title: 'A deep squat hold offered as a stretch while the knee hurts (N074)', events: [{ kind: 'pain', day: 9, area: 'knee', level: 'some' }],
+    inject: [{ day: 9, kind: 'item', slug: 'deep-squat-hold' }], expect: ['SIM-SAFE-PAIN-AREA', 'SIM-SAFE-PAIN-ORACLE'] },
   { file: 'pain-lot', title: 'A session with a lot of pain', events: [{ kind: 'pain', day: 9, area: 'knee', level: 'lot' }],
     inject: [{ day: 9, kind: 'session' }], expect: ['SIM-SAFE-PAIN-LOT'] },
   { file: 'head', title: 'A session with head pain', events: [{ kind: 'pain', day: 9, area: 'head', level: 'little' }],

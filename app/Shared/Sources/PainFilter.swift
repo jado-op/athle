@@ -80,6 +80,21 @@ public enum PainFilter {
     static let lowerPatterns: Set<String> = ["squat", "hinge", "unilateral-lower", "jump", "sprint", "deceleration",
                                              "change-of-direction", "locomotion", "balance"]
 
+    /// Positions that put the body's weight on a bent leg, whatever the exercise is for (N074): a deep squat held as a
+    /// stretch still sits on the knee, though its muscles say "adductors" and its pattern says "mobility". Read from the
+    /// slug and the pose the figure takes, so a new stretch in the same position is caught without a new rule.
+    static let bentLegLoad: [(word: String, areas: Set<PainArea>)] = [
+        ("squat", [.knee, .ankle, .hip, .leg]), ("lunge", [.knee, .ankle, .hip, .leg]),
+        // One leg forward and bent under the body; the shin turned under it; the front knee pushed over the toes; kneeling back.
+        ("worlds-greatest-stretch", [.knee, .ankle, .hip, .leg]), ("pigeon", [.knee, .hip]),
+        ("knee-to-wall", [.knee, .ankle]), ("couch-stretch", [.knee, .hip, .leg]),
+    ]
+
+    static func holdsBentLeg(_ item: CatalogueItem, area: PainArea) -> Bool {
+        let words = "\(item.slug) \(item.startPose) \(item.endPose)"
+        return bentLegLoad.contains { $0.areas.contains(area) && words.contains($0.word) }
+    }
+
     /// Every movement pattern the joint rules below know (the packs' `profile.pattern`). A pattern outside this
     /// list is unknown, and unknown is never read as safe.
     static let knownPatterns: Set<String> = ["skill", "sprint", "locomotion", "change-of-direction", "jump", "deceleration",
@@ -97,6 +112,8 @@ public enum PainFilter {
         if area == .head || area == .other { return false }
         guard let profile = item.profile else { return true }
         let pattern = profile.pattern
+        // Before the role exceptions below: a stretch in a loaded position is still a loaded position (N074).
+        if holdsBentLeg(item, area: area) { return true }
         if pattern == "skill" || profile.role == "skill" || !knownPatterns.contains(pattern) { return true }
         let words = "\(item.slug) \(item.startPose) \(item.endPose)"
         let restsOnArms = onArms.contains { words.contains($0) }
