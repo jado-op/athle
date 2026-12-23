@@ -33,6 +33,15 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
     public var tomorrowIsGame: Bool?
     /// Today's push-ups (the Watch complication; written by the Watch).
     public var pushUpsToday: Int?
+    /// B177: the language picked in the app (nil = like the iPhone); widgets adopt it when they read the snapshot.
+    public var language: String?
+    /// F277 / B219: team practice today (the whole training on many in-season days) and its start; nil in older snapshots.
+    public var practiceTitle: String?
+    public var practiceStart: Date?
+    /// Today is a day off or can't train (sick, paused, away): the Lock Screen says only "Rest day".
+    public var todayIsOff: Bool?
+    /// Tomorrow's practice, for "Tomorrow: Practice" on a finished day.
+    public var tomorrowPracticeTitle: String?
 
     public init(
         day: Date, sportName: String, sessionTitle: String?, sessionMinutes: Int?, exerciseCount: Int,
@@ -66,7 +75,11 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
     /// missing — §16's silent failure mode).
     public static func load() -> WidgetSnapshot? {
         guard let url = fileURL, let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(WidgetSnapshot.self, from: data)
+        guard let snapshot = try? JSONDecoder().decode(WidgetSnapshot.self, from: data) else { return nil }
+        #if APP_EXTENSION
+        AppLanguage.adopt(snapshot.language)
+        #endif
+        return snapshot
     }
 
     /// Whether this snapshot still describes today.

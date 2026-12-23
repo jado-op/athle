@@ -167,6 +167,8 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
     public var hold: TrainingHold?
     /// The newest pain said on this Watch that this plan already includes (`WatchPain`).
     public var painAcknowledgedAt: Double?
+    /// B177: the language picked in the app (nil = like the iPhone), so the Watch speaks it too.
+    public var language: String?
 
     public init(
         athleteId: String, appleUserId: String, birthDate: Date, sportSlug: String, sportName: String,
@@ -269,6 +271,7 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
         payload.usesPounds = WeightUnit.current == .lb
         payload.hold = TodayEngine.trainingHold()
         payload.painAcknowledgedAt = WatchPain.acknowledged()
+        payload.language = AppLanguage.chosen
         return payload
     }
 

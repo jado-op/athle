@@ -133,6 +133,7 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
               let payload = try? JSONDecoder().decode(WatchTodayPayload.self, from: data)
         else { return }
         payload.saveOnDevice()
+        AppLanguage.adopt(payload.language)
         NotificationCenter.default.post(name: Self.payloadDidChange, object: nil)
     }
     #endif
