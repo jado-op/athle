@@ -520,30 +520,57 @@ public struct RingTimer: View {
     }
 }
 
-/// The floating tab bar: a dark pill, the open tab a white circle that
-/// slides to the tab you tap (with a selection tick on the phone).
+/// The names of the four areas, in one place (canon: "Twin" becomes "Body" only after the name test, so the switch is this one line).
+/// The tab bar, page titles and the search read these; the English word is the l10n key.
+public enum AreaName {
+    public static var home: String { tr("Home") }
+    public static var twin: String { tr("Twin") }
+    public static var campus: String { tr("Campus") }
+    public static var workout: String { tr("Workout") }
+}
+
+extension Notification.Name {
+    /// F321/B040: the lit tab was tapped again. `object` is the `AppTab`. A page answers by closing what it opened and
+    /// scrolling to its top (its scroll view has an id "top").
+    static let tabReselected = Notification.Name("PillTabBar.reselected")
+}
+
+/// The floating tab bar: four equal cells with a word under each icon, on solid ground (F321, K1, CH08, B040).
+/// The open tab is a charcoal capsule; a second tap on it posts `tabReselected`.
 struct PillTabBar: View {
     @Binding var selection: AppTab
     let items: [(tab: AppTab, title: String, symbol: String)]
     @Namespace private var pill
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 2) {
             ForEach(items, id: \.title) { item in
                 let selected = selection == item.tab
                 Button {
-                    withAnimation(Motion.reduced ? nil : .smooth(duration: 0.3)) { selection = item.tab }
+                    if selected {
+                        NotificationCenter.default.post(name: .tabReselected, object: item.tab)
+                    } else {
+                        withAnimation(Motion.reduced ? nil : .smooth(duration: 0.3)) { selection = item.tab }
+                    }
                 } label: {
-                    Image(systemName: item.symbol)
-                        .font(.system(size: 19, weight: .regular))
-                        .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.secondaryText)
-                        .frame(width: 58, height: 52)
-                        .background {
-                            if selected {
-                                Capsule().fill(AppTheme.accent).matchedGeometryEffect(id: "selected", in: pill)
-                            }
+                    VStack(spacing: 2) {
+                        Image(systemName: item.symbol)
+                            .font(.system(size: 20, weight: .regular))
+                            .frame(height: 24)
+                        Text(item.title)
+                            .font(.system(size: 11, weight: .medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.secondaryText)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 52)
+                    .background {
+                        if selected {
+                            Capsule().fill(AppTheme.accent).matchedGeometryEffect(id: "selected", in: pill)
                         }
-                        .contentShape(Capsule())
+                    }
+                    .contentShape(Capsule())
                 }
                 .buttonStyle(.pressable)
                 .accessibilityLabel(item.title)
@@ -551,15 +578,18 @@ struct PillTabBar: View {
             }
         }
         .padding(6)
-        // V9: a frosted glass pill on the mist; the open tab a charcoal capsule (the reference's glass rail).
+        // Page width minus 40 pt, at most 420 pt, centred.
+        .frame(maxWidth: 420)
+        // Solid ground: nothing shows through (the mist canvas under a frosted tint, then a plate).
         .background {
             ZStack {
-                Capsule().fill(.ultraThinMaterial)
-                Capsule().fill(Color.white.opacity(0.55))
+                Capsule().fill(AppTheme.background)
+                Capsule().fill(AppTheme.tile)
             }
         }
-        .overlay { Capsule().strokeBorder(Color.white.opacity(0.9), lineWidth: 1) }
+        .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
         .shadow(color: .black.opacity(0.12), radius: 20, x: 0, y: 10)
+        .padding(.horizontal, 20)
         .environment(\.colorScheme, .light)
         .modifier(TabTick(selection: selection))
     }
