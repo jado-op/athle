@@ -22,6 +22,8 @@ for f in CatalogueModels ExerciseProfile ExerciseEligibility TrainingGate Traini
          Generated/Qualities Generated/Equipment Generated/AllSports Generated/AcademyContent Generated/Muscles Generated/TellLexiconBundled Generated/CampusPackContent; do
   put "$SRC/$f.swift" "$DEST/$(basename "$f").swift"
 done
+# Team group (#40): schedule counts, phone numbers on the emergency card.
+put "$SRC/TeamWords.swift" "$DEST/TeamWords.swift"
 # App-only lines stripped.
 grep -v "KnowledgeReleaseStore" "$SRC/CatalogueStore.swift" > "$DEST/CatalogueStore.swift"
 awk '/^\/\/\/ Today.s workouts with today.s pain/{exit} {print}' "$SRC/PainFilter.swift" > "$DEST/PainFilter.swift"

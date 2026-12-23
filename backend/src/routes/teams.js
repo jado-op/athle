@@ -598,6 +598,8 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
         return {
           memberId: m.athleteId,
           nickname: m.nickname,
+          // The coach's phone says "Joined today" instead of "Not checked in" on the first day, in its own time zone.
+          joinedAt: m.joinedAt ?? null,
           checkedInToday: Boolean(todays),
           readiness: todays?.readinessBand ?? null,
           // The last 14 days, oldest first: GREEN / AMBER / RED, NONE (checked in, no band yet) or null (no check-in).

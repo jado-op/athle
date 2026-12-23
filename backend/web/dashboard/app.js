@@ -121,7 +121,10 @@ const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1
 const weekStart = (d = new Date()) => { const m = new Date(d); m.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(m); };
 const fmtDate = (iso) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 const fmtTime = (iso) => new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-const bandLabel = { GREEN: 'Ready', AMBER: 'A bit tired', RED: 'Go easy', NONE: 'Checked in' };
+const bandLabel = { GREEN: 'Ready', AMBER: 'Steady', RED: 'Go easy', NONE: 'Checked in' };
+
+/** On the first day "no check-in" would read like something missed. */
+const joinedToday = (member) => Boolean(member.joinedAt) && dayKey(new Date(member.joinedAt)) === dayKey();
 
 function bandOf(member) {
   if (member.health?.paused) return 'PAUSED';
@@ -129,7 +132,7 @@ function bandOf(member) {
 }
 function bandView(member) {
   const band = bandOf(member);
-  const text = band === 'PAUSED' ? 'Paused — head injury' : band ? bandLabel[band] : 'No check-in';
+  const text = band === 'PAUSED' ? 'Paused — head injury' : band ? bandLabel[band] : joinedToday(member) ? 'Joined today' : 'No check-in';
   return h(`span.band.${band ?? 'NONE'}`, {}, h('i'), text);
 }
 function trendView(trend = []) {
@@ -329,7 +332,7 @@ function metrics(members) {
   const count = (fn) => members.filter(fn).length;
   return [
     ['Ready', count((m) => bandOf(m) === 'GREEN'), 'var(--green)'],
-    ['A bit tired', count((m) => bandOf(m) === 'AMBER'), 'var(--amber)'],
+    ['Steady', count((m) => bandOf(m) === 'AMBER'), 'var(--amber)'],
     ['Go easy', count((m) => bandOf(m) === 'RED'), 'var(--danger)'],
     ['Paused', count((m) => bandOf(m) === 'PAUSED'), 'var(--danger)'],
     ['No check-in', count((m) => !m.checkedInToday), 'var(--faint)'],
