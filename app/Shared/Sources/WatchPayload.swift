@@ -226,7 +226,13 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
         let checkIn = AthleteStats.todaysCheckIn(athlete)
         let catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
         let session = TodayEngine.todaysWorkout(athlete: athlete, week: week, catalogue: catalogue, calendar: calendar)
-        let items = (session?.items ?? []).map { item -> WatchPlanItem in
+        // The same gate as every start on the phone: the athlete's own version of today's workout leaves out what hurts, is too
+        // hard for an area easing back in, or needs a coach, before it reaches the wrist (stage 1C).
+        let check = session.map { TodayEngine.startCheck($0.items, decision: $0.decision, athlete: athlete, catalogue: catalogue) }
+        let allowed: [GeneratedPlannedItem] = check.map { found in
+            found.isBlocked ? [] : found.items.indices.filter { found.leftOut[$0] == nil }.map { found.items[$0] }
+        } ?? []
+        let items = allowed.map { item -> WatchPlanItem in
             let catalogueItem = catalogue.item(item.itemSlug)
             let last = lastWeight(athlete, slug: item.itemSlug)
             var planned = WatchPlanItem(
