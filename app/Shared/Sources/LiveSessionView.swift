@@ -179,7 +179,10 @@ public struct LiveSessionView: View {
 
     // MARK: - Page
 
-    public var body: some View {
+    /// In four pieces, so the compiler can check each on its own.
+    public var body: some View { withDialogs(withSheets(withEvents(currentPage))) }
+
+    private var currentPage: some View {
         Group {
             switch stage {
             case .training: training
@@ -196,6 +199,10 @@ public struct LiveSessionView: View {
                 LiveGuidePage(guide: guide, onDone: { dismiss() })
             }
         }
+    }
+
+    private func withEvents<Page: View>(_ page: Page) -> some View {
+        page
         .appScreen()
         .sensoryFeedback(Haptics.saved, trigger: loggedCount)
         .sensoryFeedback(Haptics.attention, trigger: restEndedCount)
@@ -236,6 +243,10 @@ public struct LiveSessionView: View {
         #endif
         .overlay(alignment: .top) { noteBanner }
         .animation(.easeInOut(duration: 0.25), value: note)
+    }
+
+    private func withSheets<Page: View>(_ page: Page) -> some View {
+        page
         .alert(AppLanguage.t("Stop this exercise"), isPresented: Binding(get: { painHeard != nil }, set: { if !$0 { painHeard = nil } }),
                presenting: painHeard) { area in
             Button("Skip this exercise") { stopExercise(area) }
@@ -273,6 +284,10 @@ public struct LiveSessionView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
+    }
+
+    private func withDialogs<Page: View>(_ page: Page) -> some View {
+        page
         .confirmationDialog(AppLanguage.t(queue.totalLogged > 0 ? "Stop here?" : "Nothing done yet."), isPresented: $showingLeave, titleVisibility: .visible) {
             if queue.totalLogged > 0 {
                 Button("Save what I did") { finishWorkout() }
@@ -1669,6 +1684,8 @@ public struct LiveSessionView: View {
         // All sets done: the next open exercise is there already, the rest runs on the way.
         if queue.entry(entry.id)?.setsDone == true, let next = queue.next(after: entry.id) { move(to: next.id) }
         startRest(current.restSec)
+        // The next exercise's empty weight waits until the rest is over (`restIsOver`).
+        if restRemaining > 0 { editingDose = false }
     }
 
     /// Heavier than in every earlier workout. Not in the first two workouts with an exercise (everything is a best there),
