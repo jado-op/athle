@@ -61,6 +61,8 @@ struct CalendarSource {
     let todayPlan: GeneratedSession?
     let practiceFrom: Date
     let event: String
+    /// Results by game id, read once per draw (N055, B102).
+    let results: [String: CompetitionResult]
 
     /// `ahead`: planned days beyond this week (the plan of record passes next
     /// week); by default only tomorrow from it, so Sunday's "tomorrow" isn't empty.
@@ -83,6 +85,7 @@ struct CalendarSource {
         practiceFrom = min(athlete.activeSport?.seasonStart ?? calendar.date(byAdding: .year, value: -1, to: .now) ?? .now,
                            calendar.startOfDay(for: .now))
         event = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game"
+        results = CompetitionStore.results()
     }
 
     func items(on date: Date) -> [TrainingCalendar.Item] {
@@ -108,6 +111,9 @@ struct CalendarSource {
         for game in games[key] ?? [] {
             let title = game.kind == .game ? event : game.kind.rawValue.capitalized
             facts.games.append((title: title, detail: ([GameClock.timeText(game.date, calendar: calendar)].compactMap { $0 } + [game.isHome ? "home" : "away"]).joined(separator: " · ")))
+            let result = results[game.id]
+            // Played = a result or the evening's rating exists (B102): the day sheet then stops saying "still to come".
+            facts.gameInfo.append(.init(id: game.id, played: result != nil || CompetitionStore.rating(for: game.id) != nil, result: result?.summary))
         }
         if facts.when == .today {
             facts.plannedWorkout = todayPlan.map { (title: $0.title, minutes: $0.estimatedMinutes) }
@@ -639,8 +645,11 @@ struct DayDetailSheet: View {
     let onLogPractice: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    /// N055: a game row opens that game's result form.
+    @State private var gameToOpen: Competition?
 
     private var calendar: Calendar { .current }
+    private var checkInOfDay: CheckIn? { athlete.checkIns.first(where: { calendar.isDate($0.date, inSameDayAs: date) }) }
     private var isFuture: Bool { calendar.startOfDay(for: date) > calendar.startOfDay(for: .now) }
     private var done: [TrainingCalendar.Item] { items.filter { $0.state != .planned } }
     private var coming: [TrainingCalendar.Item] { items.filter { $0.state == .planned } }
@@ -652,8 +661,9 @@ struct DayDetailSheet: View {
                     ScreenTitle(date.formatted(.dateTime.weekday(.wide).month(.wide).day()),
                                 subtitle: calendar.isDateInToday(date) ? "Today" : isFuture ? "Coming up" : nil)
                     if items.isEmpty {
+                        // N057: with a check-in below, "nothing" would be wrong; only the training is missing.
                         EmptyNote(systemImage: isFuture ? "moon" : "calendar",
-                                  title: isFuture ? "Nothing on this day yet." : "Nothing on this day.",
+                                  title: isFuture ? "Nothing on this day yet." : (checkInOfDay != nil ? "No training on this day." : "Nothing on this day."),
                                   detail: isFuture ? "Rest is part of the plan." : nil)
                     }
                     if !done.isEmpty {
@@ -662,10 +672,11 @@ struct DayDetailSheet: View {
                     if !coming.isEmpty {
                         group(calendar.isDateInToday(date) ? "Still to come" : "Planned", coming)
                     }
-                    if let checkIn = athlete.checkIns.first(where: { calendar.isDate($0.date, inSameDayAs: date) }) {
+                    if let checkIn = checkInOfDay {
                         row(TrainingCalendar.Item(kind: .off, state: .done, title: "Check-in", detail: checkInSummary(checkIn)), mark: false)
                     }
-                    if !isFuture {
+                    // A game day without practice offers the game's result (in its row), not a practice log (N055).
+                    if !isFuture, !(items.contains { $0.kind == .game } && !items.contains { $0.kind == .practice }) {
                         Button { onLogPractice() } label: {
                             Label(PracticeLogStore.log(on: DayKey.of(date)) == nil ? "Log a team practice on this day" : "Edit this practice",
                                   systemImage: "square.and.pencil")
@@ -678,6 +689,10 @@ struct DayDetailSheet: View {
             }
             .appScreen()
             .sheetBar(onClose: { dismiss() })
+            .sheet(item: $gameToOpen) { game in
+                CompetitionResultForm(competition: game, existing: CompetitionStore.results()[game.id],
+                                      family: AcademyContent.family(forSport: game.sportSlug), athlete: athlete)
+            }
         }
         .presentationDetents([.medium, .large])
     }
@@ -692,7 +707,22 @@ struct DayDetailSheet: View {
         }
     }
 
+    private func game(for item: TrainingCalendar.Item) -> Competition? {
+        guard let id = item.gameID else { return nil }
+        return athlete.competitions.first { $0.id == id }
+    }
+
+    @ViewBuilder
     private func row(_ item: TrainingCalendar.Item, mark: Bool) -> some View {
+        if let game = game(for: item) {
+            Button { gameToOpen = game } label: { rowBody(item, mark: mark, openable: true) }
+                .buttonStyle(.pressable)
+        } else {
+            rowBody(item, mark: mark, openable: false)
+        }
+    }
+
+    private func rowBody(_ item: TrainingCalendar.Item, mark: Bool, openable: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.s) {
             // The mark sits optically centred on the title's first line.
             Group {
@@ -710,8 +740,12 @@ struct DayDetailSheet: View {
                 if let detail = item.detail {
                     Text(detail).font(.subheadline).foregroundStyle(AppTheme.secondaryText).fixedSize(horizontal: false, vertical: true)
                 }
+                if item.resultMissing == true {
+                    Text("Add result").font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.ink)
+                }
             }
             Spacer(minLength: 0)
+            if openable { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(AppTheme.quietText) }
         }
         .cardStyle(padding: Layout.tile)
         .accessibilityElement(children: .combine)
