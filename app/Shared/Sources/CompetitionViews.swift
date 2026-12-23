@@ -540,17 +540,57 @@ struct AddGameForm: View {
     let onSaved: () -> Void
 
     @Environment(\.modelContext) private var modelContext
-    @State private var day = Calendar.current.date(byAdding: .day, value: 3, to: .now) ?? .now
+    @State private var day = Calendar.current.startOfDay(for: .now)
+    /// F212: no day is preset; Save names the day once one is picked.
+    @State private var dayChosen = false
+    @State private var showGrid = false
+    @State private var showMore = false
     @State private var knowsTime = false
     @State private var time = Calendar.current.date(bySettingHour: 15, minute: 0, second: 0, of: .now) ?? .now
     @State private var kind: CompetitionKind = .game
-    @State private var isHome = true
+    /// nil = not said (saved as home, as before).
+    @State private var isHome: Bool? = nil
     @State private var notes = ""
     @State private var loaded = false
     @State private var confirmingDelete = false
 
     /// New games start today at the earliest; an existing one can be moved anywhere.
     private var earliestDay: Date { editing == nil ? Calendar.current.startOfDay(for: .now) : .distantPast }
+
+    /// The next Saturday, Sunday and the Saturday after.
+    private var dayOptions: [Date] {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        func next(_ weekday: Int, after: Date) -> Date {
+            calendar.nextDate(after: after.addingTimeInterval(-1), matching: DateComponents(weekday: weekday), matchingPolicy: .nextTime) ?? after
+        }
+        let saturday = next(7, after: today)
+        let sunday = next(1, after: today)
+        let later = next(7, after: calendar.date(byAdding: .day, value: 1, to: saturday) ?? saturday)
+        return [saturday, sunday, later].sorted()
+    }
+
+    /// The sport's own word, plus Tournament only when that is a different word.
+    private var kindOptions: [CompetitionKind] {
+        var options: [CompetitionKind] = family.event == "meet" ? [.meet] : family.event == "tournament" ? [] : [.game]
+        if family.event != "tournament" { options.append(.tournament) } else { options = [.tournament] }
+        if let current = editing?.kind, !options.contains(current) { options.append(current) }
+        return options
+    }
+
+    private func typeWord(_ kind: CompetitionKind) -> String {
+        switch kind {
+        case .tournament: "Tournament"
+        case .meet: family.event == "game" ? "Meet" : (family.tokens["Event"] ?? "Meet")
+        case .game: family.tokens["Event"] ?? "Game"
+        }
+    }
+
+    private var saveTitle: String {
+        if editing != nil { return "Save changes" }
+        guard dayChosen else { return "Pick a day" }
+        return tr("Add \(family.event) · \(day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xl) {
@@ -559,14 +599,32 @@ struct AddGameForm: View {
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
-            // The day and its start time on one card: the month grid, a hairline, the time row(s).
-            group("Day") {
+            // F212: nothing is chosen for the athlete. Day chips first, "Other day" opens the month grid.
+            group("Which day?") {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    DatePicker("Day", selection: $day, in: earliestDay..., displayedComponents: .date)
-                        .labelsHidden()
-                        .calendarDatePickerStyle()
-                        .tint(AppTheme.accent)
-                    Rectangle().fill(AppTheme.hairline).frame(height: 1)
+                    if editing == nil {
+                        HStack(spacing: Space.xs) {
+                            ForEach(Array(dayOptions.enumerated()), id: \.offset) { _, option in
+                                chip(option.formatted(.dateTime.weekday(.abbreviated).day()),
+                                     on: dayChosen && !showGrid && Calendar.current.isDate(day, inSameDayAs: option)) {
+                                    day = option; dayChosen = true; showGrid = false
+                                }
+                            }
+                            chip(tr("Other day"), on: showGrid) { showGrid = true }
+                        }
+                    }
+                    if showGrid || editing != nil {
+                        DatePicker("Day", selection: Binding(get: { day }, set: { day = $0; dayChosen = true }), in: earliestDay..., displayedComponents: .date)
+                            .labelsHidden()
+                            .calendarDatePickerStyle()
+                            .tint(AppTheme.accent)
+                            .padding(Layout.tile)
+                            .glassSurface()
+                    }
+                }
+            }
+            group("What time?") {
+                VStack(alignment: .leading, spacing: Space.s) {
                     Toggle("I know the start time", isOn: $knowsTime)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
@@ -577,30 +635,49 @@ struct AddGameForm: View {
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.ink)
                             .frame(minHeight: 44)
+                    } else {
+                        Text("Not sure yet")
+                            .font(.footnote)
+                            .foregroundStyle(AppTheme.secondaryText)
                     }
                 }
                 .padding(Layout.tile)
                 .glassSurface()
             }
-            group("Type") {
-                HStack(spacing: Space.s) {
-                    chip(family.tokens["Event"] ?? "Game", on: kind == .game) { kind = .game }
-                    chip("Tournament", on: kind == .tournament) { kind = .tournament }
-                    chip("Meet", on: kind == .meet) { kind = .meet }
-                }
-            }
-            group("Where") {
-                HStack(spacing: Space.s) {
-                    chip("Home", on: isHome) { isHome = true }
-                    chip("Away", on: !isHome) { isHome = false }
-                }
-            }
-            group("Note") {
+            group("Who against? (optional)") {
                 TextField("Opponent or event (optional)", text: $notes)
                     .fieldSurface()
             }
-            Button(action: save) { HeroCTALabel(editing == nil ? "Save" : "Save changes") }
+            // Type and home or away: under More, nothing chosen for the athlete.
+            DisclosureGroup(isExpanded: $showMore) {
+                VStack(alignment: .leading, spacing: Space.m) {
+                    if kindOptions.count > 1 {
+                        group("Type") {
+                            HStack(spacing: Space.s) {
+                                ForEach(kindOptions, id: \.self) { option in
+                                    chip(typeWord(option), on: kind == option) { kind = option }
+                                }
+                            }
+                        }
+                    }
+                    group("Where") {
+                        HStack(spacing: Space.s) {
+                            chip("Home", on: isHome == true) { isHome = true }
+                            chip("Away", on: isHome == false) { isHome = false }
+                        }
+                    }
+                }
+                .padding(.top, Space.s)
+            } label: {
+                Text("More")
+            }
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(AppTheme.ink)
+            .tint(AppTheme.secondaryText)
+            Button(action: save) { HeroCTALabel(saveTitle) }
                 .buttonStyle(.primary)
+                .disabled(!dayChosen)
+                .opacity(dayChosen ? 1 : 0.5)
             if editing != nil, onDelete != nil {
                 Button(role: .destructive) { confirmingDelete = true } label: {
                     Label(tr("Delete this \(family.event)"), systemImage: "trash")
@@ -617,7 +694,10 @@ struct AddGameForm: View {
                 }
             }
         }
-        .onAppear(perform: load)
+        .onAppear {
+            if editing == nil, !kindOptions.contains(kind) { kind = kindOptions.first ?? .game }
+            load()
+        }
     }
 
     /// Fills the form from the game being changed (once).
@@ -626,12 +706,14 @@ struct AddGameForm: View {
         loaded = true
         let calendar = Calendar.current
         day = game.date
+        dayChosen = true
         let minutes = calendar.component(.hour, from: game.date) * 60 + calendar.component(.minute, from: game.date)
         knowsTime = minutes > 0
         if knowsTime { time = game.date }
         kind = game.kind
         isHome = game.isHome
         notes = game.notes ?? ""
+        showMore = false
     }
 
     private func delete() {
@@ -657,13 +739,13 @@ struct AddGameForm: View {
             CalendarSync.keepAthleteVersion(of: game)
             game.date = date
             game.kind = kind
-            game.isHome = isHome
+            game.isHome = isHome ?? game.isHome
             game.notes = trimmed.isEmpty ? nil : trimmed
             try? modelContext.save()
             onSaved()
             return
         }
-        modelContext.insert(Competition(sportSlug: athlete.activeSport?.sportSlug ?? "general", date: date, kind: kind, isHome: isHome,
+        modelContext.insert(Competition(sportSlug: athlete.activeSport?.sportSlug ?? "general", date: date, kind: kind, isHome: isHome ?? true,
                                         notes: trimmed.isEmpty ? nil : trimmed, athlete: athlete))
         try? modelContext.save()
         onSaved()
