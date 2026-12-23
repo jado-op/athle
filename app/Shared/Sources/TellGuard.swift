@@ -108,7 +108,7 @@ public enum TellGuard {
         if emergencyPhrases.contains(where: s.contains) { return true }
         return [
             // Chest or Brust close to pain, tightness or pressure (sore from training is not on this list).
-            #"\b(chest|heart)\b[^,;.]{0,22}\b(hurts?|hurting|pains?|painful|tight|tightness|pressure|burns|burning|stabbing)\b"#, #"\b(pain|pressure|tightness|stabbing)\b[^,;.]{0,14}\b(chest|heart)\b"#,
+            #"\b(chest|heart)\b[^,;.]{0,22}\b(hurts?|hurting|pains?|painful|tight|tightness|pressure|burns|burning|stabbing)\b"#, #"\b(pain|hurts?|pressure|tightness|stabbing)\b[^,;.]{0,14}\b(chest|heart)\b"#,
             #"\b(brust|herz|brustkorb)\b[^,;.]{0,26}\b(weh|schmerz\w*|eng|enge|druck|drückt|sticht|stechen|brennt)\b"#, #"\b(druck|stechen|schmerz\w*|enge)\b[^,;.]{0,14}\b(brust|herz|herzen|brustkorb)\b"#,
             // Breath that doesn't come. "Out of breath after sprints" is training.
             #"\b(can't|cannot|can not|couldn't|could not|trouble|hard to|struggl\w+ to|struggled to|difficulty|hardly|barely)\b[^,;.]{0,18}\b(breathe?|breathing|breath)\b"#,
@@ -289,6 +289,8 @@ public enum TellGuard {
     /// The "not" has to stand on the word itself: "I'm not going because I'm sick" is sick.
     static func statusIsDenied(_ sentence: String) -> Bool {
         matches(sentence, #"\b(not|no|isn't|aren't|wasn't|no longer|nicht|kein|keine|keinen)\s+((really|actually|even|mehr|wirklich|so|any|a|the|school|going|on|im|in den|auf)\s+){0,2}(sick|ill|travell?ing|traveling|away|on holiday|holiday|on vacation|vacation|trip|exam|exams|tests?|krank|erkältet|verreist|unterwegs|urlaub|klausur|klausuren|prüfung|prüfungen|reise|fieber|fever)\b"#)
+            // What other languages leave of "je ne suis pas malade", "non sono malato".
+            || matches(sentence, #"\b(pas|plus) sick\b|\b(não|nao|non) i'm sick\b"#)
             || matches(sentence, #"\b(don't|do not|doesn't|won't|will not|didn't)\s+(have|be|feel|get)\s+((really|actually|any|a|an|the|school)\s+){0,2}(sick|ill|travell?ing|traveling|away|trip|exam|exams|tests?|fever|flu|cold|holiday|vacation)\b"#)
             || matches(sentence, #"\b(trip|travel|flight|holiday|vacation|exam|exams|test|midterm|reise|urlaub|klausur|prüfung|viaje|examen)\b[^,;]{0,40}\b(cancell?ed|called off|postponed|moved|abgesagt|verschoben|fällt aus|cancelad[oa])\b"#)
     }

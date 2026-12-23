@@ -32,7 +32,7 @@ final class TellPageTests: XCTestCase {
 
     func testAChangeThatIsAlreadySoSaysWhy() {
         XCTAssertEqual(changes("Can't train tomorrow") { $0.busy = [self.day(17)] }.reasons, ["Tomorrow is already a day off."])
-        XCTAssertEqual(changes("Match on Saturday is cancelled").reasons, ["There is no game saved for Sat, Dec 19."])
+        XCTAssertEqual(changes("Match on Saturday is cancelled").reasons, ["There is no game saved for \(words.when(day(19)))."])
         XCTAssertEqual(changes("I'm not sick").reasons, ["You're not marked as sick. Nothing to change."])
         XCTAssertEqual(changes("I was sick yesterday").rows, [])
         XCTAssertEqual(changes("I was sick yesterday").reasons.count, 1)

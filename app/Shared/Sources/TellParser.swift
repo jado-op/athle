@@ -141,6 +141,11 @@ public enum TellParser {
         var s = text.replacingOccurrences(of: "’", with: "'").replacingOccurrences(of: "‘", with: "'").replacingOccurrences(of: "\u{00A0}", with: " ")
         func change(_ pattern: String, _ new: String) { s = TellGuard.replacing(s, pattern, with: new) }
         change(#"(?i)\bvs\.\s*"#, "vs ")
+        // "16時半", "16時" and "alle 16" (never "alle 2 Tage").
+        change(#"(\d{1,2})時半"#, " at $1:30 ")
+        change(#"(\d{1,2})時(\d{1,2})分"#, " at $1:$2 ")
+        change(#"(\d{1,2})時"#, " at $1 ")
+        change(#"(?i)\balle (?=\d{1,2}([:.]\d{2})?\b)(?!\d+ (tage|wochen|stunden|minuten|jahre|monate))"#, "at ")
         change(#"(?i)\b([ap])\.\s?m\.(?=\s+[A-ZÄÖÜ])"#, "$1m.")
         change(#"(?i)\b([ap])\.\s?m\b\.?"#, "$1m")
         change(#"(?i)\b(\d{1,2})\.\s+(?=(jan|feb|mär|mar|apr|mai|may|jun|jul|aug|sep|okt|oct|nov|dez|dec)[a-zä]*\b)"#, "$1 ")
