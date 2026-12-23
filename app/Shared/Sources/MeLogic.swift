@@ -78,11 +78,14 @@ public enum MeLogic {
         case "Settings": return ["me", "profile", "account", "units", "weight units", "language", "dark mode", "winter icon", "my data", "about", "privacy", "terms", "contact"]
         case "Twin": return ["academy", "digital twin", "twin"]
         case "Short lessons": return ["campus", "academy"]
-        case "Parent summary": return ["for parents", "parent", "weekly"]
-        case "Coach mode": return ["i'm a coach", "coach"]
+        case "For parents": return ["parent summary", "weekly"]
+        case "I'm a coach": return ["coach mode"]
+        case "Watch & Health": return ["apple health", "watches", "bands"]
+        case "Goals": return ["development goals"]
+        case "Exercises": return ["exercise library", "library"]
         case "Reminders": return ["notifications", "smart timing", "fit my day"]
         case "Gym experience": return ["training experience", "lifting experience"]
-        case "Your week": return ["practice schedule", "practice days"]
+        case "Practice days": return ["practice schedule", "your week"]
         case "Safety & help": return ["safety center", "pain", "hurt", "injury", "emergency"]
         default: return []
         }
@@ -94,15 +97,8 @@ public enum MeLogic {
     }
 }
 
-/// Library shelves and the equipment filter (F337): pure rules.
+/// Library shelves (F337): pure rules.
 public enum LibraryShelves {
-    /// The equipment filter offers what the athlete said they have; when nothing is said it offers everything.
-    public static func offeredEquipment(all: [String], own: [String]) -> [String] {
-        let have = Set(own)
-        guard !have.isEmpty else { return all }
-        return all.filter { have.contains($0) }
-    }
-
     /// While the catalogue is still loading the page says "Loading", never "0 exercises" or "Nothing downloaded yet".
     public enum Status: Equatable, Sendable { case loading, empty, ready(Int) }
 
@@ -115,23 +111,28 @@ public enum LibraryShelves {
 /// Which equipment names belong to one sport only (N006, F237): a soccer player is not offered a puck. Names are the tags
 /// the catalogue uses; an unknown sport has no own gear.
 public enum SportKit {
-    static let byFamily: [(slugs: [String], tags: [String])] = [
-        (["baseball", "softball", "beep-baseball"], ["bat"]),
-        (["ice-hockey", "inline-hockey", "adapted-floor-hockey", "field-hockey"], ["puck", "stick", "goal"]),
-        (["ice-hockey", "speed-skating", "figure-skating"], ["skates"]),
-        (["tennis", "badminton", "squash", "pickleball", "table-tennis"], ["racket"]),
-        (["lacrosse", "lacrosse-box"], ["stick", "goal"]),
-        (["soccer", "futsal", "football", "flag-football"], ["goal"]),
-        (["track-and-field", "indoor-track-and-field", "unified-track", "para-track"], ["blocks", "hurdle"]),
+    /// The sports whose drills in the catalogue ask for each tag. Variants are formats of these
+    /// sports, not slugs of their own. A hurdle is general jump kit, so it isn't here.
+    static let byTag: [(tag: String, slugs: [String])] = [
+        ("bat", ["baseball", "softball"]),
+        ("puck", ["ice-hockey"]),
+        ("skates", ["ice-hockey"]),
+        ("stick", ["ice-hockey", "field-hockey", "lacrosse", "weightlifting",
+                   "color-guard", "golf", "rifle", "skiing"]),
+        ("goal", ["soccer", "ice-hockey", "field-hockey", "lacrosse",
+                  "basketball", "netball", "team-handball", "water-polo"]),
+        ("net", ["volleyball", "baseball", "softball", "tennis", "badminton", "table-tennis", "pickleball", "spikeball"]),
+        ("racket", ["tennis", "badminton", "squash", "pickleball", "table-tennis", "racquetball"]),
+        ("blocks", ["track-and-field", "indoor-track-and-field", "gymnastics"]),
     ]
 
     /// Every tag that belongs to some sport.
-    public static var sportOnly: Set<String> { Set(byFamily.flatMap(\.tags)) }
+    public static var sportOnly: Set<String> { Set(byTag.map(\.tag)) }
 
     /// The sport's own gear.
     public static func own(sportSlug: String?) -> Set<String> {
         guard let sportSlug else { return [] }
-        return Set(byFamily.filter { $0.slugs.contains(sportSlug) }.flatMap(\.tags))
+        return Set(byTag.filter { $0.slugs.contains(sportSlug) }.map(\.tag))
     }
 
     /// Other sports' gear: left out of the main list, kept under "Other sports".

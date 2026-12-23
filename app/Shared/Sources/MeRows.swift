@@ -173,3 +173,33 @@ struct MeSafetyTiles: View {
         .buttonStyle(.pressable)
     }
 }
+
+/// A closed row that opens in place. Not `DisclosureGroup`: the Watch, which compiles these files too, has none.
+struct FoldRow<Content: View>: View {
+    let title: String
+    @Binding var isOpen: Bool
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { withAnimation(.smooth) { isOpen.toggle() } } label: {
+                HStack(spacing: Space.xs) {
+                    Text(title)
+                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                        .foregroundStyle(AppTheme.ink)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: Space.xs)
+                    Image(systemName: isOpen ? "chevron.up" : "chevron.down")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.pressable)
+            .accessibilityAddTraits(isOpen ? .isSelected : [])
+            if isOpen { content() }
+        }
+    }
+}

@@ -61,9 +61,7 @@ final class MeLogicTests: XCTestCase {
         XCTAssertEqual(MeLogic.oldNames(for: "Unknown"), [])
     }
 
-    func testLibraryEquipmentAndStatus() {
-        XCTAssertEqual(LibraryShelves.offeredEquipment(all: ["a", "b", "c"], own: ["b"]), ["b"])
-        XCTAssertEqual(LibraryShelves.offeredEquipment(all: ["a", "b"], own: []), ["a", "b"])
+    func testLibraryStatus() {
         XCTAssertEqual(LibraryShelves.status(loaded: false, count: 0), .loading)
         XCTAssertEqual(LibraryShelves.status(loaded: true, count: 0), .empty)
         XCTAssertEqual(LibraryShelves.status(loaded: true, count: 9), .ready(9))
@@ -74,5 +72,15 @@ final class MeLogicTests: XCTestCase {
         XCTAssertFalse(SportKit.others(sportSlug: "ice-hockey").contains("puck"))
         XCTAssertTrue(SportKit.own(sportSlug: "baseball").contains("bat"))
         XCTAssertTrue(SportKit.own(sportSlug: nil).isEmpty)
+        // "Full gym" leaves other sports' gear out, so a sport's own gear must never count as another's.
+        XCTAssertFalse(SportKit.others(sportSlug: "basketball").contains("goal"))
+        XCTAssertFalse(SportKit.others(sportSlug: "racquetball").contains("racket"))
+        XCTAssertFalse(SportKit.others(sportSlug: "golf").contains("stick"))
+        XCTAssertFalse(SportKit.others(sportSlug: "soccer").contains("hurdle"))
+        let known = Set(allSports.map(\.slug))
+        for entry in SportKit.byTag {
+            XCTAssertNotNil(equipmentLevelByTag[entry.tag], entry.tag)
+            for slug in entry.slugs { XCTAssertTrue(known.contains(slug), slug) }
+        }
     }
 }

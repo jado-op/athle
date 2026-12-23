@@ -101,7 +101,7 @@ enum AppSearch {
         function("Competitions", "Your next game, results and record", "trophy.fill", ["competition", "competitions", "games", "results", "record", "score", "chance"], .competitions),
         function("Past workouts", "Training History", "clock.arrow.circlepath", ["history", "past", "logged", "sessions", "training history"], .history),
         function("Kind of day", "Normal, sick, travel, holiday", "calendar.day.timeline.left", ["sick", "ill", "travel", "holiday", "vacation", "rest", "status", "day"], .dayStatus),
-        function("Your week", "Practice days and times", "calendar.badge.clock", ["schedule", "practice", "practice days", "times", "days", "calendar", "team"], .schedule),
+        function("Practice days", "Practice days and times", "calendar.badge.clock", ["schedule", "practice", "practice days", "times", "days", "calendar", "team"], .schedule),
         function("Evening reflection", "How today went", "moon.stars.fill", ["reflect", "reflection", "evening", "journal", "diary", "went well"], .reflection),
         function("Something hurts", "Say where, and see what to do", "bandage.fill", ["hurts", "hurt", "pain", "sore", "ache", "knee", "ankle", "back", "head", "shoulder", "hip", "wrist", "elbow", "neck", "foot", "hamstring", "injury"], .safety),
         function("Safety & help", "Pain, head injury, illness, who to call", "cross.case.fill", ["safety", "injury", "concussion", "doctor", "sick", "emergency"], .safety),
@@ -120,8 +120,8 @@ enum AppSearch {
         function("Equipment", "What you can train with", "dumbbell.fill", ["equipment", "gym", "weights", "dumbbells", "bands", "bodyweight", "barbell"], .equipment),
         function("Gym experience", "How long you have done strength training", "figure.strengthtraining.traditional", ["experience", "training experience", "level", "beginner", "advanced", "lifting", "coach", "supervised", "supervision"], .experience),
         function("Your name", "How the app greets you", "person.text.rectangle", ["name", "profile"], .name),
-        function("Development Goals", "What you want to get better at", "target", ["goals", "improve", "weakness", "struggles", "development"], .goals),
-        function("Exercise library", "Every exercise and drill, with how it looks", "books.vertical.fill", ["library", "exercises", "drills", "catalogue", "browse", "how to"], .library),
+        function("Goals", "What you want to get better at", "target", ["goals", "improve", "weakness", "struggles", "development"], .goals),
+        function("Exercises", "Every exercise and drill, with how it looks", "books.vertical.fill", ["library", "exercises", "drills", "catalogue", "browse", "how to"], .library),
         function("Sport guide", "Know your sport and position", "book.fill", ["guide", "rules", "position", "sport", "know"], .sportGuide),
         function("Trends", "Sleep, load and the last 30 days", "chart.xyaxis.line", ["trends", "charts", "sleep", "load", "graph", "30 days", "month"], .trends),
         function("Exercise progress", "Charts for every exercise", "chart.line.uptrend.xyaxis", ["progress", "charts", "strength", "weights", "exercise"], .exerciseProgress),
@@ -129,7 +129,7 @@ enum AppSearch {
         function("Season review", "Your season, a PDF report, recruiting profile", "flag.checkered", ["season review", "season", "report", "pdf", "recruiting", "college", "review"], .seasonReview),
         function("Export my data", "Your data as a file you own", "square.and.arrow.up", ["export", "data", "download", "json", "backup"], .settings("export")),
         function("Reminders", "Check-in, reflection and bedtime reminders", "bell.fill", ["reminders", "notifications", "alerts", "bedtime"], .settings("reminders")),
-        function("Apple Health", "Sleep, heart rate and workouts", "heart.fill", ["health", "apple health", "healthkit", "heart rate", "watch", "sleep"], .health),
+        function("Watch & Health", "Sleep, heart rate and workouts", "heart.fill", ["health", "apple health", "healthkit", "heart rate", "watch", "sleep"], .health),
         function("My team", "Join your team with a code", "person.3.fill", ["team", "join", "code", "teammates"], .team),
         function("I'm a coach", "Teams, athletes, assignments", "person.2.badge.gearshape.fill", ["coach", "coach mode", "team", "athletes", "assign"], .settings("coach")),
         function("For parents", "A weekly summary for parents", "house.fill", ["parent", "parents", "family", "summary", "parent summary", "weekly"], .parent),
@@ -153,7 +153,6 @@ enum AppSearch {
         function("Start Campus over", "Forget the lessons you have learned", "arrow.counterclockwise", ["campus", "reset", "start over", "lessons"], .settings("campus")),
         function("Review lessons", "Questions from lessons that are due", "arrow.triangle.2.circlepath", ["review", "quiz", "questions", "repeat", "remember"], .tab(.campus)),
         function("Know your position", "Your job on the field", "person.fill.viewfinder", ["position", "role", "job", "tactics"], .sportGuide),
-        
         function("Log out", "Back up and sign out", "rectangle.portrait.and.arrow.right", ["log out", "sign out", "logout"], .settings("logOut")),
         function("Delete account", "Remove everything for good", "trash", ["delete", "account", "remove", "erase"], .settings("delete")),
         function("Settings", "Reminders, units, language, your data and account", "gearshape.fill", ["settings", "preferences", "account"], .settings("reminders")),
@@ -217,7 +216,11 @@ enum AppSearch {
     /// Body words put "Something hurts" first (F333); never more than 4 app rows, then the rest in their order.
     static func results(_ entries: [AppSearchEntry], query: String) -> [AppSearchEntry] {
         var ranked = rank(entries, query: query)
-        let bodyWords: Set<String> = ["knee", "ankle", "back", "head", "hurts", "hurt", "pain", "sore", "shoulder", "hip", "wrist", "elbow", "neck", "foot"]
+        var bodyWords: Set<String> = ["knee", "ankle", "back", "head", "hurts", "hurt", "pain", "sore", "shoulder", "hip", "wrist", "elbow", "neck", "foot"]
+        // The same words in the athlete's language (the l10n line for this entry); short ones like "tut" say nothing alone.
+        let localKey = "Search words: Something hurts"
+        let local = AppLanguage.t(localKey)
+        if local != localKey { bodyWords.formUnion(FuzzySearch.words(local).filter { $0.count > 3 || AppLanguage.current == "ja" }) }
         if FuzzySearch.words(query).contains(where: bodyWords.contains),
            let index = ranked.firstIndex(where: { $0.id == "fn.Something hurts" }), index > 0 {
             ranked.insert(ranked.remove(at: index), at: 0)
@@ -246,7 +249,7 @@ enum AppSearch {
         let byID = Dictionary(entries.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let recent = recentIDs.compactMap { byID[$0] }
         if !recent.isEmpty { return Array(recent.prefix(3)) }
-        return ["Something hurts", "Add a game", "Your week", "Past workouts", "Exercise library"].compactMap { byID["fn." + $0] }
+        return ["Something hurts", "Add a game", "Practice days", "Past workouts", "Exercises"].compactMap { byID["fn." + $0] }
     }
 }
 

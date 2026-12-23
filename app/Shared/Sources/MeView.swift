@@ -55,7 +55,7 @@ struct MeView: View {
 
     // MARK: Values
 
-    private var goalTitles: [String] { Struggles.selected.map(\.title) }
+    private var goalTitles: [String] { Struggles.selected.map { AppLanguage.t($0.title) } }
     private var weekSet: Bool { PracticeSchedule.isSet }
     private var experienceAnswered: Bool { TrainingExperience.saved != nil || TrainingExperience.isUnsure }
     private var pickedEquipment: Int { athlete.equipmentAvailable.filter { !TrainingSpace.tags.contains($0) }.count }
@@ -71,8 +71,9 @@ struct MeView: View {
 
     private var sportValue: String {
         if athlete.sports.count > 1 { return tr("\(athlete.sports.count) sports") }
-        return [sportInfo?.name, phase.map { AthleteStats.phaseLabel($0) }].compactMap { $0 }.joined(separator: " · ")
+        return [sportInfo?.name, phaseWord].compactMap { $0 }.map { AppLanguage.t($0) }.joined(separator: " · ")
     }
+    private var phaseWord: String? { phase.map { AthleteStats.phaseLabel($0) } }
 
     private var weekValue: String { weekSet ? practiceDetail : tr("Add days") }
 
@@ -103,24 +104,18 @@ struct MeView: View {
 
     private var healthValue: String {
         if !HealthKitManager.shared.isAvailable { return tr("Unavailable") }
-        return UserDefaults.standard.bool(forKey: "healthPermissionAsked") ? tr("Connected") : tr("Connect")
+        if GoogleHealthSync.shared.connected { return tr("Connected") }
+        guard UserDefaults.standard.bool(forKey: "healthPermissionAsked") else { return tr("Connect") }
+        // iOS never says whether reading was allowed: "Connected" only once something really came in.
+        let arrived = !ExternalWorkoutStore.recent.isEmpty || !HeartStore.resting.isEmpty || !MeasuredSleepStore.all().isEmpty
+        return arrived ? tr("Connected") : tr("Not seen yet")
     }
 
     private var teamRowValue: String { teamValue ?? tr("Join a team") }
 
-    /// "Soccer · Midfielder · 16" (the plain line under the name).
+    /// "Soccer · Midfielder · In-season" (canon 3.6, the plain line under the name).
     private var profileLine: String {
-        [sportInfo?.name, positionName, age > 0 ? "\(age)" : nil].compactMap { $0 }.joined(separator: " · ")
-    }
-
-    /// "In season until Feb 7": the phase, with the date it ends while it is running.
-    private var phaseLine: String? {
-        guard let athleteSport, let phase else { return nil }
-        let label = AthleteStats.phaseLabel(phase)
-        if phase == .inSeason {
-            return tr("\(label) until \(athleteSport.seasonEnd.formatted(.dateTime.month(.abbreviated).day()))")
-        }
-        return label
+        [sportInfo?.name, positionName, phaseWord].compactMap { $0 }.map { AppLanguage.t($0) }.joined(separator: " · ")
     }
 
     private var hasLoggedAnything: Bool { !athlete.checkIns.isEmpty || sessions.contains { $0.endedAt != nil } }
@@ -158,7 +153,7 @@ struct MeView: View {
             .toolbar(.hidden, for: .navigationBar)
             .task {
                 if DemoData.initialTab == .me, let name = DemoData.initialSheet { activeSheet = MeSheet(rawValue: name) }
-                if let settingsRow { _ = settingsRow; activeSheet = .settings }
+                if settingsRow != nil { activeSheet = .settings }
                 await loadTeam()
             }
             .onChange(of: activeSheet) { _, sheet in
@@ -209,7 +204,7 @@ struct MeView: View {
 
     // MARK: Header
 
-    /// The name big with a small pencil beside it, one plain line, the season line, the streak from day 3.
+    /// The name big with a small pencil beside it, one plain line, the streak from day 3.
     private var profileCard: some View {
         let hasName = athlete.displayName?.isEmpty == false
         return VStack(alignment: .leading, spacing: Space.xs) {
@@ -235,11 +230,6 @@ struct MeView: View {
                     .font(.system(size: 17))
                     .foregroundStyle(AppTheme.ink)
             }
-            if let phaseLine {
-                Text(phaseLine)
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-            }
             if MeLogic.showsStreak(streak) {
                 Text(tr("\(streak) days in a row. Rest days don't break it."))
                     .font(.footnote.monospacedDigit())
@@ -263,7 +253,7 @@ struct MeView: View {
                 MeDivider()
                 MeRow(title: athlete.sports.count > 1 ? "Sports" : "Sport", value: sportValue, icon: sportInfo.map { SportIcon.name(for: $0.slug) } ?? "sportscourt.fill") { activeSheet = .sports }
                 MeDivider()
-                MeRow(title: "Your week", value: weekValue, icon: "calendar.badge.clock", dot: missing == .week) { activeSheet = .schedule }
+                MeRow(title: "Practice days", value: weekValue, icon: "calendar.badge.clock", dot: missing == .week) { activeSheet = .schedule }
                 MeDivider()
                 MeRow(title: "Equipment", value: equipmentValue, icon: "dumbbell.fill", dot: missing == .equipment) { activeSheet = .equipment }
                 MeDivider()
@@ -588,6 +578,12 @@ struct DataExportView: View {
     @Environment(\.dismiss) private var dismiss
     /// The JSON written to a temporary file (B186): a file the athlete can save or send, not pasted text.
     @State private var exportURL: URL?
+    @State private var exportFailed = false
+
+    private func prepareExport() {
+        exportURL = writeExport()
+        exportFailed = exportURL == nil
+    }
 
     /// Writes `ATHLE-export-<date>.json` into the temporary folder; nil when writing fails.
     private func writeExport() -> URL? {
@@ -668,7 +664,7 @@ struct DataExportView: View {
             SheetTopBar(onLeading: { dismiss() })
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
-                    ScreenTitle("Export my data", subtitle: "Your check-ins, workouts and sets, games, pain reports and why each day's plan looked as it did, in a file you own. Not in the file: practice logs, reflections, results, push-ups and your twin.")
+                    ScreenTitle("Export my data", subtitle: "Your check-ins, workouts and sets, practice logs, games, sports, pain reports and why each day's plan looked as it did, in a file you own. Not in the file: reflections, results, push-ups and your twin.")
                     HStack(spacing: Space.s) {
                         exportStat("\(sessions.count)", "sessions")
                         exportStat("\(sessions.reduce(0) { $0 + $1.sets.count })", "sets")
@@ -680,6 +676,12 @@ struct DataExportView: View {
                                 Label("Share export", systemImage: "square.and.arrow.up")
                             }
                             .buttonStyle(.primary)
+                        } else if exportFailed {
+                            Text("Couldn't write the file.")
+                                .font(.subheadline)
+                                .foregroundStyle(AppTheme.danger)
+                            Button("Try again") { prepareExport() }
+                                .buttonStyle(.secondary)
                         } else {
                             ProgressView().frame(maxWidth: .infinity, minHeight: 56)
                         }
@@ -697,7 +699,7 @@ struct DataExportView: View {
             }
         }
         .appScreen()
-        .task { exportURL = writeExport() }
+        .task { prepareExport() }
     }
 
     private func exportStat(_ value: String, _ label: String) -> some View {

@@ -2,6 +2,7 @@ import SwiftData
 import SwiftUI
 #if os(iOS) && !APP_EXTENSION
 import UIKit
+import UserNotifications
 #endif
 
 /// Names for the areas the Me page points at. Foundation (`AreaNames`) owns them once it lands (hooks/me.md); until then one
@@ -41,7 +42,7 @@ struct MeSettingsView: View {
     @State private var notificationsAllowed: Bool?
     var consent = ParentConsentGate()
 
-    enum SettingsSheet: String, Identifiable { case reminders, export, shared, coach; var id: String { rawValue } }
+    enum SettingsSheet: String, Identifiable { case reminders, export, shared, coach, decisions; var id: String { rawValue } }
 
     /// Something went wrong logging out or deleting, said plainly with the one thing to do about it.
     enum AccountProblem: String, Identifiable {
@@ -139,6 +140,7 @@ struct MeSettingsView: View {
                 case .export: DataExportView(athlete: athlete, sessions: sessions)
                 case .shared: SharedByMeView(athlete: athlete)
                 case .coach: CoachView()
+                case .decisions: DecisionsView()
                 }
             })
         }
@@ -196,7 +198,7 @@ struct MeSettingsView: View {
     // MARK: Sections
 
     private var general: some View {
-        MeSection(title: "Settings") {
+        VStack(alignment: .leading, spacing: Space.s) {
             MeCard {
                 MeRow(title: "Reminders", value: remindersValue, icon: "bell.fill") { sheet = .reminders }
                     .id(Row.reminders)
@@ -230,21 +232,17 @@ struct MeSettingsView: View {
 
     private func refreshNotifications() async {
         #if os(iOS) && !APP_EXTENSION
-        let settings = await UNUserNotificationCenter.current().notificationSettings()
-        notificationsAllowed = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
-            || settings.authorizationStatus == .ephemeral
+        let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        notificationsAllowed = status == .authorized || status == .provisional || status == .ephemeral
         #endif
     }
 
     /// kg | lb as one segmented choice (canon: Units).
     private var unitsRow: some View {
         MeRowBody(title: "Units", value: "", icon: "scalemass.fill") {
-            Picker("Weight", selection: $weightUnitRaw) {
-                Text(verbatim: "kg").tag(WeightUnit.kg.rawValue)
-                Text(verbatim: "lb").tag(WeightUnit.lb.rawValue)
-            }
-            .pickerStyle(.segmented)
-            .frame(maxWidth: 140)
+            // The app's own switch: a segmented Picker doesn't exist on the Watch, which compiles this file too.
+            SegmentSwitch(options: [WeightUnit.kg.rawValue, WeightUnit.lb.rawValue], selection: $weightUnitRaw) { $0 }
+                .fixedSize()
         }
     }
 
@@ -310,7 +308,7 @@ struct MeSettingsView: View {
                 .confirmationDialog("Delete everything on this phone?", isPresented: $showingGuestDelete, titleVisibility: .visible) {
                     Button("Delete all my data", role: .destructive) {
                         let context = modelContext
-                        onCloseAll?()
+                        closeAll()
                         Task { await LocalWipe.wipe(context: context) }
                     }
                 } message: {
@@ -347,6 +345,8 @@ struct MeSettingsView: View {
     private var about: some View {
         MeSection(title: "About ATHLE") {
             MeCard {
+                MeRow(title: "How ATHLE decides", icon: "list.bullet.rectangle") { sheet = .decisions }
+                MeDivider()
                 MeLinkRow(title: "Privacy policy", icon: "hand.raised.fill", url: AppConfig.backendBaseURL.appending(path: "privacy"))
                 MeDivider()
                 MeLinkRow(title: "Terms of use", icon: "doc.text.fill", url: AppConfig.backendBaseURL.appending(path: "terms"))
@@ -363,6 +363,11 @@ struct MeSettingsView: View {
     }
 
     // MARK: Log out and delete
+
+    /// Nothing may draw the athlete while its rows go: opened from search there is no Me behind this page, so it closes itself.
+    private func closeAll() {
+        if let onCloseAll { onCloseAll() } else { dismiss() }
+    }
 
     /// Backs everything up, then removes it from this phone. If the backup can't finish, the athlete decides whether to lose
     /// what's only here.
@@ -383,7 +388,7 @@ struct MeSettingsView: View {
                 }
             }
             // Close first: nothing may draw the athlete while its rows go.
-            onCloseAll?()
+            closeAll()
             // Log out keeps a parent's OK, so the same athlete can sign back in.
             await LocalWipe.wipe(context: context, keepParentConsent: true)
         }
@@ -411,7 +416,7 @@ struct MeSettingsView: View {
                 accountProblem = .deleteFailed
                 return
             }
-            onCloseAll?()
+            closeAll()
             await LocalWipe.wipe(context: context)
         }
     }
@@ -442,12 +447,8 @@ struct MeDetailRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             MeRowBody(title: "Detail", value: "", icon: "text.alignleft") {
-                Picker("Detail", selection: $detail) {
-                    Text("Short").tag("short")
-                    Text("Full").tag("full")
-                }
-                .pickerStyle(.segmented)
-                .frame(maxWidth: 160)
+                SegmentSwitch(options: ["short", "full"], selection: $detail) { $0 == "full" ? tr("Full") : tr("Short") }
+                    .fixedSize()
             }
             Text("Full shows numbers and explanations right away.")
                 .font(.footnote)
@@ -466,10 +467,18 @@ struct AccountLinkCard: View {
     @Environment(\.modelContext) private var modelContext
     @State private var linking = false
     @State private var linkMessage: String?
+    /// Under 16 in the EU the parent's card takes this one's place, on every page that shows it.
+    var consent = ParentConsentGate()
+    /// After a finished sign-in (a page that has to load again).
+    var onSignedIn: (() -> Void)? = nil
 
     private var apiClient: APIClient { APIClient(baseURL: AppConfig.backendBaseURL) }
 
     var body: some View {
+        if consent.isNeeded { ParentConsentCard() } else { card }
+    }
+
+    private var card: some View {
         VStack(alignment: .leading, spacing: Space.s) {
             Text("Save your progress")
                 .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
@@ -546,6 +555,7 @@ struct AccountLinkCard: View {
                 await CloudSync.sync(athlete: athlete, context: context, apiClient: client)
                 await CloudSync.restoreRows(athlete: athlete, context: context, apiClient: client, full: true)
                 linking = false
+                onSignedIn?()
             } catch {
                 linking = false
                 linkMessage = "Couldn't sign in — check your connection and try again."

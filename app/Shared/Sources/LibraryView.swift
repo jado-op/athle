@@ -49,6 +49,8 @@ public struct LibraryView: View {
     /// False until the catalogue has been read: the page says "Loading", never "0 exercises" (F337).
     @State private var loaded = false
     @State private var ownKit = false
+    /// "Show all" on the start page: the whole list, as before the shelves.
+    @State private var showAll = false
     @Environment(\.isPresented) private var isPresented
     @Environment(\.dismiss) private var dismiss
     let athlete: Athlete?
@@ -93,12 +95,13 @@ public struct LibraryView: View {
 
     /// An exercise whose kit is all in what the athlete said they have (no kit needed always fits).
     static func fits(_ item: CatalogueItem, own: Set<String>) -> Bool {
-        item.equipment.allSatisfy { own.contains($0) }
+        // A wall or a step is assumed everywhere and never asked about.
+        item.equipment.allSatisfy { tag in own.contains(tag) || equipmentLevelByTag[tag] == EquipmentLevel.none }
     }
 
     /// The start page: shelves, until the athlete searches or filters.
     private var isBrowsing: Bool {
-        searchText.isEmpty && group == nil && !mySportOnly && region == nil && kind == nil && surface == nil && equipment == .any
+        !showAll && searchText.isEmpty && group == nil && !mySportOnly && region == nil && kind == nil && surface == nil && equipment == .any
     }
 
     private var inMyWorkouts: [CatalogueItem] {
@@ -127,7 +130,7 @@ public struct LibraryView: View {
                     if isPresented {
                         HStack { CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close") { dismiss() }; Spacer(minLength: 0) }
                     }
-                    ScreenTitle("Library", subtitle: statusLine)
+                    ScreenTitle("Exercises", subtitle: statusLine)
                         .padding(.bottom, Space.s)
                     searchRow
                     if isBrowsing, showsShelves {
@@ -147,6 +150,11 @@ public struct LibraryView: View {
                         case .empty:
                             emptyState
                         case .ready:
+                            // Nothing fits what they have: say so by offering the rest, never a dead end.
+                            if ownKit, filteredItems.isEmpty {
+                                Button("Any equipment") { ownKit = false }
+                                    .buttonStyle(.secondary)
+                            }
                             ForEach(filteredItems) { item in
                                 NavigationLink {
                                     ItemDetailView(item: item)
@@ -167,6 +175,8 @@ public struct LibraryView: View {
             .toolbar(.hidden, for: .navigationBar)
             .task {
                 catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
+                // Runs again on the way back from an exercise: the athlete's own filter stays.
+                guard !loaded else { return }
                 // "What I have" is on from the start when the athlete said what they have (F337).
                 ownKit = !(athlete?.equipmentAvailable.isEmpty ?? true)
                 loaded = true
@@ -246,7 +256,7 @@ public struct LibraryView: View {
     private var groupChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Space.xs) {
-                Button { group = nil; mySportOnly = false } label: { Chip("All", isSelected: group == nil && !mySportOnly) }
+                Button { group = nil; mySportOnly = false; showAll = true } label: { Chip("All", isSelected: group == nil && !mySportOnly) }
                     .buttonStyle(.pressable)
                 if let sportName {
                     Button { mySportOnly.toggle() } label: { Chip(tr("\(sportName) drills"), isSelected: mySportOnly) }
@@ -287,7 +297,9 @@ public struct LibraryView: View {
     @ViewBuilder private var shelves: some View {
         VStack(alignment: .leading, spacing: Layout.section) {
             if !inMyWorkouts.isEmpty { shelf("In your workouts", inMyWorkouts) }
-            if let sportName, !sportDrills.isEmpty { shelf(tr("\(sportName) drills"), Array(sportDrills.prefix(12))) }
+            if let sportName, !sportDrills.isEmpty {
+                shelf(tr("\(sportName) drills"), Array(sportDrills.prefix(12)), more: sportDrills.count > 12 ? { mySportOnly = true } : nil)
+            }
             VStack(alignment: .leading, spacing: Space.s) {
                 Text("Pick a muscle")
                     .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
@@ -308,17 +320,23 @@ public struct LibraryView: View {
                         Button { group = value } label: { Chip(value.displayName, isSelected: false) }
                             .buttonStyle(.pressable)
                     }
+                    Button { showAll = true } label: { Chip("Show all", isSelected: false) }
+                        .buttonStyle(.pressable)
                 }
             }
         }
         .padding(.top, Space.s)
     }
 
-    private func shelf(_ title: String, _ items: [CatalogueItem]) -> some View {
+    private func shelf(_ title: String, _ items: [CatalogueItem], more: (() -> Void)? = nil) -> some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Text(title)
-                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
-                .foregroundStyle(AppTheme.ink)
+            HStack(alignment: .firstTextBaseline) {
+                Text(title)
+                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                    .foregroundStyle(AppTheme.ink)
+                Spacer(minLength: Space.xs)
+                if let more { Button("Show all", action: more).buttonStyle(.quiet) }
+            }
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: Space.s) {
                     ForEach(items) { item in
@@ -560,7 +578,8 @@ struct ItemDetailView: View {
     var closes = false
     @Environment(\.dismiss) private var dismiss
     @AppStorage("libraryOpened") private var libraryOpened = false
-    @State private var showMore = false
+    /// Remembered (F335): an experienced lifter keeps it open.
+    @AppStorage("library.moreOpen") private var showMore = false
     @State private var catalogue = Catalogue()
     @State private var related: CatalogueItem?
 
@@ -607,7 +626,7 @@ struct ItemDetailView: View {
                 stepsCard
                 watchOutCard
 
-                DisclosureGroup(isExpanded: $showMore) {
+                FoldRow(title: "More about this exercise", isOpen: $showMore) {
                     VStack(alignment: .leading, spacing: Space.s) {
                         FlowLayout(spacing: Space.xs) {
                             Tag(item.kind == "drill" ? "Sport drill" : "Exercise", color: AppTheme.ink)
@@ -659,13 +678,7 @@ struct ItemDetailView: View {
                         relatedCard("Swap for", item.substitutes, icon: "arrow.left.arrow.right.circle")
                     }
                     .padding(.top, Space.s)
-                } label: {
-                    Text("More about this exercise")
-                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
-                        .foregroundStyle(AppTheme.ink)
-                        .frame(minHeight: 44, alignment: .leading)
                 }
-                .tint(AppTheme.ink)
                 .padding(.top, Space.s)
 
                 ReviewNote(reviewed: KnowledgeReleaseStore.current.isReviewed(item: item.slug), subject: "exercise")

@@ -197,13 +197,16 @@ struct SeasonEditor: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: Space.xs) {
                 Label(title, systemImage: icon).foregroundStyle(AppTheme.ink)
-                DatePicker(title, selection: date, in: range, displayedComponents: .date).labelsHidden()
+                DatePicker(AppLanguage.t(title), selection: date, in: range, displayedComponents: .date).labelsHidden()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, Space.s)
         } else {
-            DatePicker(selection: date, in: range, displayedComponents: .date) {
+            HStack(spacing: Space.s) {
                 Label(title, systemImage: icon).foregroundStyle(AppTheme.ink)
+                Spacer(minLength: Space.xs)
+                // Its full width: squeezed, the picker falls back to "11/30/26" beside "Aug 1, 2026" (N002).
+                DatePicker(AppLanguage.t(title), selection: date, in: range, displayedComponents: .date).labelsHidden().fixedSize()
             }
             .padding(.vertical, Space.s)
         }
@@ -249,6 +252,7 @@ struct EquipmentChooser: View {
     private static let homeKit = ["dumbbell", "band", "mini-band", "jump-rope", "foam-roller", "kettlebell", "pull-up-bar"]
 
     private var others: Set<String> { SportKit.others(sportSlug: sportSlug) }
+    private var own: [String] { allTags.filter { SportKit.own(sportSlug: sportSlug).contains($0) }.sorted() }
     private var allTags: [String] { EquipmentCatalog.options.flatMap(\.tags) }
     private var pickedCount: Int { selection.filter { !TrainingSpace.tags.contains($0) }.count }
 
@@ -260,8 +264,10 @@ struct EquipmentChooser: View {
                     selection.formUnion(allTags.filter { !others.contains($0) })
                 }
                 answer("Some things at home", detail: "Dumbbells, bands, a bar", icon: "house.fill") {
-                    let spaces = selection.filter { TrainingSpace.tags.contains($0) }
-                    selection = spaces.union(Self.homeKit.filter { allTags.contains($0) })
+                    // Room to move and their sport's own gear stay as said; the list opens, so nothing is assumed unseen.
+                    let kept = selection.filter { TrainingSpace.tags.contains($0) || own.contains($0) }
+                    selection = kept.union(Self.homeKit.filter { allTags.contains($0) })
+                    withAnimation { showList = true }
                 }
                 answer("Nothing", detail: "Bodyweight only is a real answer", icon: "figure.strengthtraining.functional") {
                     selection = selection.filter { TrainingSpace.tags.contains($0) }
@@ -277,20 +283,16 @@ struct EquipmentChooser: View {
             }
 
             if showList {
+                // The athlete's own sport first.
+                if !own.isEmpty { chipGroup(sportSlug.flatMap { allSportsBySlug[$0]?.name }, tags: own) }
                 ForEach(EquipmentCatalog.options, id: \.level) { group in
-                    chipGroup(EquipmentCatalog.title(for: group.level), tags: group.tags.filter { !others.contains($0) })
+                    chipGroup(EquipmentCatalog.title(for: group.level), tags: group.tags.filter { !others.contains($0) && !own.contains($0) })
                 }
                 if !others.isEmpty {
-                    DisclosureGroup(isExpanded: $showOthers) {
+                    FoldRow(title: "Other sports", isOpen: $showOthers) {
                         chipGroup(nil, tags: allTags.filter { others.contains($0) }.sorted())
                             .padding(.top, Space.xs)
-                    } label: {
-                        Text("Other sports")
-                            .font(.body.weight(.medium))
-                            .foregroundStyle(AppTheme.ink)
-                            .frame(minHeight: 44, alignment: .leading)
                     }
-                    .tint(AppTheme.ink)
                 }
             }
 

@@ -24,7 +24,7 @@ struct SharedByMeView: View {
                         Text(message).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                     }
                     if signedOut, let athlete {
-                        AccountLinkCard(athlete: athlete)
+                        AccountLinkCard(athlete: athlete, onSignedIn: { Task { await load() } })
                     }
                     if let workouts {
                         if workouts.isEmpty, knownEmpty {
@@ -69,6 +69,8 @@ struct SharedByMeView: View {
             message = "Sign in to see what you shared."
             return
         }
+        signedOut = false
+        message = nil
         do {
             workouts = try await apiClient.mySharedWorkouts(sessionToken: token)
             knownEmpty = workouts?.isEmpty ?? false
@@ -83,6 +85,7 @@ struct SharedByMeView: View {
         do {
             try await apiClient.stopSharing(code: workout.code, sessionToken: token)
             withAnimation { workouts?.removeAll { $0.code == workout.code } }
+            knownEmpty = workouts?.isEmpty ?? false
         } catch {
             message = "Couldn't stop sharing — try again."
         }
