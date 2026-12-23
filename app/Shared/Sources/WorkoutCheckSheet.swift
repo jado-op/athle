@@ -531,7 +531,7 @@ struct WorkoutCheckSheet: View {
                             .font(.title3)
                             .foregroundStyle(AppTheme.secondaryText)
                     }
-                    Text(tr("\(minutes) min of \(AppLanguage.t(activity).lowercased())\((healthDistance ?? typedKm).map { ", " + DistanceUnits.amount(km: $0) } ?? ""), counted as today's training."))
+                    Text(tr("\(minutes) min of \(activity.lowercased())\((healthDistance ?? typedKm).map { ", " + DistanceUnits.amount(km: $0) } ?? ""), counted as today's training."))
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
