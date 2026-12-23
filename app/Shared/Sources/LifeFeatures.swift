@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 #if canImport(WidgetKit)
 import WidgetKit
@@ -56,8 +57,8 @@ public struct EmergencyCard: Codable, Sendable, Equatable {
 /// number (F250). Nothing typed is lost: X with changes asks, and a swipe down saves (B184).
 struct EmergencyCardView: View {
     @Environment(\.dismiss) private var dismiss
-    /// The athlete's own name for an empty card (Me passes it; nil = leave empty).
-    var prefillName: String? = nil
+    /// For the athlete's own name on an empty card.
+    @Query private var athletes: [Athlete]
     @State private var card = EmergencyCard.load()
     @State private var saved = EmergencyCard.load()
     @State private var editing = EmergencyCard.load().isEmpty
@@ -151,7 +152,7 @@ struct EmergencyCardView: View {
 
     /// An empty card starts with the athlete's own name.
     private func fillInName() {
-        guard card.isEmpty, card.name.isEmpty, let name = prefillName, !name.isEmpty else { return }
+        guard card.isEmpty, card.name.isEmpty, let name = athletes.first?.displayName, !name.isEmpty else { return }
         card.name = name
         baseline = cleaned
     }

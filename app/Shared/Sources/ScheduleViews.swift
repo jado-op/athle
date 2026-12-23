@@ -72,7 +72,7 @@ struct ScheduleSheet: View {
             .scrollIndicators(.hidden)
             .appScreen()
             .sheetBar(onClose: { dismiss() })
-            .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .moreCalendars)
+            .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .moreCalendars, onUnlocked: { addingCalendar = true })
             .sheet(isPresented: $addingCalendar) {
                 AddCalendarSheet(sportName: AthleteStats.sportName(athlete)) { feed, events in
                     feeds.append(feed)
@@ -264,14 +264,16 @@ struct ScheduleSheet: View {
 
     private var calendarsSection: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("Team & school calendars", subtitle: "Connect a calendar link once. Games with their times, away trips, practices (and cancelled ones) and exams come in by themselves and stay up to date.")
+            SectionHeader("Team & school calendars", subtitle: "Games, practices and exams come in by themselves and stay up to date.")
             ForEach(feeds) { feed in
                 feedRow(feed)
             }
             // One calendar is free; school + club + more is Pro.
             let canAdd = ProGate.canAddCalendar(isPro: ProAccess.isPro, calendarCount: feeds.count)
             Button { if canAdd { addingCalendar = true } else { showingPaywall = true } } label: {
-                Label(feeds.isEmpty ? "Connect a calendar" : "Connect another calendar", systemImage: "link.badge.plus")
+                // "Pro" stands there before the tap (K16).
+                Label(feeds.isEmpty ? "Connect a calendar" : (canAdd ? "Connect another calendar" : "Connect another calendar · Pro"),
+                      systemImage: "link.badge.plus")
             }
             .buttonStyle(.primary)
             if !feeds.isEmpty {
@@ -356,7 +358,7 @@ struct ScheduleSheet: View {
         let today = DayKey.of(.now, calendar: calendar)
         let coming = extras.filter { $0.day >= today }
         return VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("Extra trainings", subtitle: "A one-off team session counts as a practice day.")
+            SectionHeader("One-time practice", subtitle: "It counts as a practice day.")
             if !coming.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(coming.enumerated()), id: \.element.id) { index, extra in
@@ -388,7 +390,7 @@ struct ScheduleSheet: View {
                 }
                 .scheduleRowCard()
             }
-            Button { addingTraining = true } label: { Label("Add a training", systemImage: "plus") }
+            Button { addingTraining = true } label: { Label("Add a practice", systemImage: "plus") }
                 .buttonStyle(.secondary)
         }
     }
@@ -576,6 +578,8 @@ struct AddCalendarSheet: View {
     @State private var role: CalendarFeed.Role = .team
     @State private var link = ""
     @State private var checking = false
+    /// The read that is running: an older one never overwrites what came after it, or after "back".
+    @State private var reading: UUID?
     @State private var found: [ScheduleEvent]?
     /// The calendar that was checked: its events carry its id.
     @State private var checkedFeed: CalendarFeed?
@@ -642,12 +646,11 @@ struct AddCalendarSheet: View {
 
     private func feedName(_ role: CalendarFeed.Role) -> String { role == .team ? (sportName.isEmpty ? "Team calendar" : tr("\(sportName) team")) : "School calendar" }
 
-    /// A calendar with mostly exams is a school's, anything else a team's.
-    private static func guessedRole(_ events: [ScheduleEvent]) -> CalendarFeed.Role {
+    /// More games and practices than exams: a team's calendar.
+    private static func looksLikeTeam(_ events: [ScheduleEvent]) -> Bool {
         let live = events.filter { !$0.cancelled }
-        let exams = live.filter { $0.kind == .exam }.count
         let team = live.filter { $0.kind == .game || $0.kind == .practice }.count
-        return exams > team ? .school : .team
+        return team > 0 && team >= live.filter { $0.kind == .exam }.count
     }
 
     private var title: String {
@@ -669,6 +672,7 @@ struct AddCalendarSheet: View {
     }
 
     private var buttonTitle: String {
+        if found != nil, checking { return "Checking…" }
         if found != nil { return (found ?? []).isEmpty ? "Try another" : "Use this calendar" }
         switch mode {
         case .ask: return "Look on this phone"
@@ -678,7 +682,7 @@ struct AddCalendarSheet: View {
     }
 
     private var buttonEnabled: Bool {
-        if found != nil { return true }
+        if found != nil { return !checking }
         switch mode {
         case .ask: return true
         case .phone: return false
@@ -714,6 +718,8 @@ struct AddCalendarSheet: View {
     }
 
     private func back() {
+        reading = nil
+        checking = false
         if found != nil {
             found = nil
             checkedFeed = nil
@@ -823,21 +829,39 @@ struct AddCalendarSheet: View {
     }
 
     private func pickPhone(_ choice: PhoneCalendars.Choice) {
-        let feed = CalendarFeed(url: PhoneCalendars.prefix + choice.id, name: choice.title, role: role)
+        link = ""
+        read(CalendarFeed(url: PhoneCalendars.prefix + choice.id, name: choice.title, role: .team), guesses: true,
+             failure: "That calendar couldn't be read. Try another one, or use a link.")
+    }
+
+    /// Reads a calendar. Its role decides what the events mean (a "test" is an exam only on a school calendar, and a
+    /// school's calendar brings no games), so a guessed or changed role reads the same calendar again with it (B162).
+    private func read(_ feed: CalendarFeed, guesses: Bool, failure: String) {
+        let run = UUID()
+        reading = run
         checking = true
         errorMessage = nil
-        link = ""
         Task {
             do {
-                let events = try await feed.fetchEvents()
-                let guess = Self.guessedRole(events)
-                role = guess
                 var picked = feed
-                picked.role = guess
+                var events = try await picked.fetchEvents()
+                if guesses, !Self.looksLikeTeam(events) {
+                    var school = feed
+                    school.role = .school
+                    let schoolEvents = try await school.fetchEvents()
+                    if schoolEvents.contains(where: { $0.kind == .exam && !$0.cancelled }) {
+                        picked = school
+                        events = schoolEvents
+                    }
+                }
+                if !PhoneCalendars.isPhone(picked) { picked.name = feedName(picked.role) }
+                guard reading == run else { return }
+                role = picked.role
                 found = events
                 checkedFeed = picked
             } catch {
-                errorMessage = "That calendar couldn't be read. Try another one, or use a link."
+                guard reading == run else { return }
+                errorMessage = failure
             }
             checking = false
         }
@@ -872,8 +896,8 @@ struct AddCalendarSheet: View {
                 }
                 .scheduleRowCard()
             }
-            if !lines.isEmpty {
-                // Guessed from what is in it; one tap changes it. The same events keep their calendar's id (B162).
+            if !events.isEmpty {
+                // Guessed from what is in it; one tap changes it and reads it again.
                 VStack(alignment: .leading, spacing: Space.xs) {
                     Text("This is my").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
                     HStack(spacing: Space.xs) {
@@ -887,13 +911,9 @@ struct AddCalendarSheet: View {
 
     private func roleButton(_ title: String, _ value: CalendarFeed.Role) -> some View {
         Button {
-            role = value
-            if var feed = checkedFeed {
-                feed.role = value
-                // A calendar from the phone keeps its own name; a pasted link has none, so it is named by its role.
-                if !feed.url.hasPrefix(PhoneCalendars.prefix) { feed.name = feedName(value) }
-                checkedFeed = feed
-            }
+            guard value != role, var feed = checkedFeed else { return }
+            feed.role = value
+            read(feed, guesses: false, failure: "That calendar couldn't be read. Try another one, or use a link.")
         } label: {
             Text(title)
                 .font(.subheadline.weight(role == value ? .semibold : .regular))
@@ -904,6 +924,7 @@ struct AddCalendarSheet: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(.pressable)
+        .disabled(checking)
         .accessibilityAddTraits(role == value ? .isSelected : [])
     }
 
@@ -946,23 +967,8 @@ struct AddCalendarSheet: View {
     }
 
     private func check() {
-        var feed = CalendarFeed(url: link, name: feedName(role), role: role)
-        checking = true
-        errorMessage = nil
-        Task {
-            do {
-                let events = try await feed.fetchEvents()
-                let guess = Self.guessedRole(events)
-                role = guess
-                feed.role = guess
-                feed.name = feedName(guess)
-                found = events
-                checkedFeed = feed
-            } catch {
-                errorMessage = "That link didn't open a calendar. Check it's the full calendar link (webcal://, or https://… ending in .ics) and that you're online."
-            }
-            checking = false
-        }
+        read(CalendarFeed(url: link, name: feedName(.team), role: .team), guesses: true,
+             failure: "That link didn't open a calendar. Check it's the full calendar link (webcal://, or https://… ending in .ics) and that you're online.")
     }
 }
 
@@ -1047,7 +1053,8 @@ struct PracticeDaySheet: View {
         let calendar = Calendar.current
         func minutes(_ date: Date) -> Int { calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date) }
         let time = clear ? nil : PracticeTime(start: minutes(start), end: max(minutes(end), minutes(start) + 15))
-        onSave(time, words.hasKinds ? (kind ?? words.kind(named: nil)?.name ?? words.kinds.first?.name) : nil, forAll && !clear)
+        // The kind only when the athlete said it: never the sport's first one as a guess.
+        onSave(time, words.hasKinds ? kind : nil, forAll && !clear)
         dismiss()
     }
 }
@@ -1065,7 +1072,7 @@ struct ExtraPracticeSheet: View {
     @State private var end = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: .now) ?? .now
 
     var body: some View {
-        StepScaffold(title: "Add a training", subtitle: "An extra team session. It counts as a practice day, so your gym workout moves off it.",
+        StepScaffold(title: "One-time practice", subtitle: "It counts as a practice day, so your gym workout moves off it.",
                      onClose: { dismiss() }, onConfirm: save) {
             TextField("What is it?", text: $title)
                 .font(.title3)

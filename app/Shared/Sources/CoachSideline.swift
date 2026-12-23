@@ -36,6 +36,15 @@ enum BoardBand {
         }
     }
 
+    /// On the first day "not checked in" would read like something missed (K18).
+    static func joinedToday(_ member: APIClient.TeamReadiness.Member, now: Date = .now) -> Bool {
+        guard let joined = member.joinedAt else { return false }
+        let reader = ISO8601DateFormatter()
+        reader.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        guard let date = reader.date(from: joined) ?? ISO8601DateFormatter().date(from: joined) else { return false }
+        return Calendar.current.isDate(date, inSameDayAs: now)
+    }
+
     /// Paused, in pain or "Go easy": the ones the coach talks to first. "Steady" is an ordinary day.
     static func needsALook(_ member: APIClient.TeamReadiness.Member) -> Bool { rank(member) <= 1 }
 

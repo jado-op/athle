@@ -107,6 +107,7 @@ public final class ProStore {
                 purchaseState = hasActiveSubscription ? .purchased : .idle
             case .pending:
                 purchaseState = .pending
+                ProApproval.isWaiting = true
             case .userCancelled:
                 purchaseState = .idle
             @unknown default:

@@ -127,7 +127,9 @@ test('teams: the coach sees readiness and training, never more; members get assi
     prisma._db.checkIn.push({ athleteId: 'ath1', date: new Date('2026-09-25T00:00:00Z'), readinessBand: 'AMBER', energy: 2, sleepHours: 7 });
     prisma._db.session.push({ athleteId: 'ath1', startedAt: new Date('2026-09-23T16:00:00Z'), minutes: 45 });
     const board = await (await call('coach', 'GET', `/teams/${team.id}/readiness?today=2026-09-25&weekStart=2026-09-21`)).json();
-    assert.deepEqual(board.members[0], {
+    const { joinedAt, ...sam } = board.members[0];
+    assert.ok(joinedAt === null || !Number.isNaN(Date.parse(joinedAt)), 'when they joined, for "Joined today"');
+    assert.deepEqual(sam, {
       nickname: 'Sam', checkedInToday: true, readiness: 'AMBER', checkInsThisWeek: 1, sessionsThisWeek: 1, minutesThisWeek: 45,
       memberId: 'ath1', trend: [...Array(13).fill(null), 'AMBER'], missedThisWeek: 4, sharesHealth: false, health: null,
     });

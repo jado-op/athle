@@ -24,10 +24,11 @@ public enum CallNumber {
     public static func url(_ phone: String) -> URL? {
         var digits = ""
         for character in phone {
-            if character.isNumber { digits.append(character) }
+            // Any script's digits, written as 0 to 9: a number typed on another keyboard still calls.
+            if let value = character.wholeNumberValue, value < 10 { digits.append(String(value)) }
             else if character == "+", digits.isEmpty { digits.append(character) }
         }
-        guard digits.filter(\.isNumber).count >= 3 else { return nil }
+        guard digits.filter { $0 != "+" }.count >= 3 else { return nil }
         return URL(string: "tel:\(digits)")
     }
 }

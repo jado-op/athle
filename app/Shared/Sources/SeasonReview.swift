@@ -124,7 +124,7 @@ struct SeasonReviewSheet: View {
             .sheetBar(onClose: { dismiss() })
             .onAppear(perform: prefill)
             #if os(iOS)
-            .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .fullHistory)
+            .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .recruitingProfile)
             #endif
         }
     }

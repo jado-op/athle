@@ -2,12 +2,6 @@
 import StoreKit
 import SwiftUI
 
-public extension Notification.Name {
-    /// Posted when Pro turns on (F265): open Pro sheets and upsell cards close, the action the athlete tapped runs, and one
-    /// line says "You're Pro. This is open now." Posted by the paywall and, for a parent's later approval, by `ProStore`.
-    static let athleProUnlocked = Notification.Name("athle.pro.unlocked")
-}
-
 /// §4/§18's paywall. Everything App Review checks is on this one screen,
 /// readable without buying anything: subscription length, price per period,
 /// what's included, Restore Purchases, and links to the Terms and Privacy
@@ -76,8 +70,7 @@ public struct PaywallView: View {
         }
         .onChange(of: store.isPro) {
             if store.isPro {
-                // Everything that explained Pro closes, the tapped feature opens, one line says so (F265).
-                NotificationCenter.default.post(name: .athleProUnlocked, object: nil)
+                // The page behind it opens what was tapped and says so (`proFeature`, F265).
                 dismiss()
             }
         }
@@ -217,7 +210,7 @@ public struct PaywallView: View {
                 .foregroundStyle(AppTheme.secondaryText)
                 .frame(width: 16, alignment: .leading)
                 .accessibilityHidden(true)
-            Text("Always free: check-in, your plan, every workout, logging, Watch, short lessons daily, the Academy, teams.")
+            Text("Your plan, check-in, every workout, the Watch and safety stay free.")
                 .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -234,8 +227,8 @@ public struct PaywallView: View {
         } else if store.products.isEmpty && DemoData.isEnabled {
             // Screenshot runs have no StoreKit: show the real App Store prices.
             VStack(spacing: Space.s) {
-                demoPlan("Yearly", "$24.99 per year · $2.08/month", badge: "Save 30%", selected: false)
-                demoPlan("Monthly", "$0.99/month for your first 3 months, then $2.99/month", badge: "−67%", selected: true)
+                demoPlan("Yearly", "$24.99 a year, that's $2.08 a month", badge: "Save 30%", selected: false)
+                demoPlan("Monthly", "$0.99 a month for 3 months, then $2.99 a month", badge: "−67%", selected: true)
             }
         } else if store.products.isEmpty {
             VStack(spacing: Space.s) {
@@ -306,11 +299,11 @@ public struct PaywallView: View {
                         // The regular price, struck through, next to the offer — and what it renews at.
                         if offer.paymentMode == .freeTrial {
                             let total = offer.periodCount * offer.period.value
-                            Text(tr("Free for \(total) \(unitWord(offer.period.unit, count: total))"))
+                            Text(tr("Free for \(length(total, offer.period.unit))"))
                                 .scaledFont(size: 24, weight: .light, relativeTo: .title2)
                                 .foregroundStyle(AppTheme.ink)
                         } else {
-                            // Old price, offer and unit on one baseline.
+                            // Old price and offer on one baseline; the line below says for how long.
                             HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
                                 Text(product.displayPrice)
                                     .strikethrough()
@@ -318,8 +311,6 @@ public struct PaywallView: View {
                                 // V9: the price is the message — big and light.
                                 Text(offer.displayPrice)
                                     .scaledFont(size: 28, weight: .light, relativeTo: .title2, monospacedDigit: true)
-                                    .foregroundStyle(AppTheme.ink)
-                                Text("/ \(unitWord(offer.period.unit, count: 1))")
                                     .foregroundStyle(AppTheme.ink)
                             }
                             .font(.subheadline)
@@ -331,8 +322,8 @@ public struct PaywallView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         Text(isYearly
-                             ? tr("\(product.displayPrice) per year\(product.monthlyEquivalent.map { " · \($0)/month" } ?? "")")
-                             : tr("\(product.displayPrice) per month"))
+                             ? product.monthlyEquivalent.map { tr("\(product.displayPrice) a year, that's \($0) a month") } ?? renewal(product)
+                             : renewal(product))
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
                     }
@@ -346,20 +337,38 @@ public struct PaywallView: View {
             .selectableSurface(isSelected, shape: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         }
         .buttonStyle(.pressable)
-        .accessibilityLabel(offer(for: product).map { "\(isYearly ? "Yearly" : "Monthly"), \(offerTerms($0, regular: product))" }
-                            ?? (isYearly ? tr("Yearly, \(product.displayPrice) per year") : tr("Monthly, \(product.displayPrice) per month")))
+        .accessibilityLabel(AppLanguage.t(isYearly ? "Yearly" : "Monthly") + ", "
+                            + (offer(for: product).map { offerTerms($0, regular: product) } ?? renewal(product)))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    /// "€0.99/month for your first 3 months, then €2.99/month."
+    /// "$0.99 a month for 3 months, then $2.99 a month", "Free for 7 days, then $24.99 a year".
     private func offerTerms(_ offer: Product.SubscriptionOffer, regular: Product) -> String {
-        let total = offer.periodCount * offer.period.value
-        let span = "\(total) \(unitWord(offer.period.unit, count: total))"
-        let renewal = "\(regular.displayPrice)/\(regular.subscription.map { unitWord($0.subscriptionPeriod.unit, count: 1) } ?? "month")"
+        let span = length(offer.periodCount * offer.period.value, offer.period.unit)
         switch offer.paymentMode {
-        case .freeTrial: return tr("Free for your first \(span), then \(renewal)")
-        case .payUpFront: return tr("\(offer.displayPrice) for your first \(span), then \(renewal)")
-        default: return tr("\(offer.displayPrice)/\(unitWord(offer.period.unit, count: 1)) for your first \(span), then \(renewal)")
+        case .freeTrial: return tr("Free for \(span), then \(renewal(regular))")
+        case .payUpFront: return tr("\(offer.displayPrice) for \(span), then \(renewal(regular))")
+        default: return tr("\(rate(offer.displayPrice, per: offer.period.unit)) for \(span), then \(renewal(regular))")
+        }
+    }
+
+    /// "3 months", "1 year".
+    private func length(_ n: Int, _ unit: Product.SubscriptionPeriod.Unit) -> String {
+        switch unit {
+        case .day: return n == 1 ? tr("1 day") : tr("\(n) days")
+        case .week: return n == 1 ? tr("1 week") : tr("\(n) weeks")
+        case .year: return n == 1 ? tr("1 year") : tr("\(n) years")
+        default: return n == 1 ? tr("1 month") : tr("\(n) months")
+        }
+    }
+
+    /// "$2.99 a month".
+    private func rate(_ price: String, per unit: Product.SubscriptionPeriod.Unit?) -> String {
+        switch unit {
+        case .year: return tr("\(price) a year")
+        case .week: return tr("\(price) a week")
+        case .day: return tr("\(price) a day")
+        default: return tr("\(price) a month")
         }
     }
 
@@ -371,18 +380,6 @@ public struct PaywallView: View {
               offer.period.unit == regular.subscription?.subscriptionPeriod.unit else { return nil }
         let percent = NSDecimalNumber(decimal: (1 - offer.price / regular.price) * 100).intValue
         return percent > 0 ? "−\(percent)%" : nil
-    }
-
-    private func unitWord(_ unit: Product.SubscriptionPeriod.Unit, count: Int) -> String {
-        let word: String
-        switch unit {
-        case .day: word = "day"
-        case .week: word = "week"
-        case .month: word = "month"
-        case .year: word = "year"
-        @unknown default: word = "period"
-        }
-        return count == 1 ? word : word + "s"
     }
 
     /// "Save 44%" versus twelve months of the monthly plan.
@@ -432,13 +429,7 @@ public struct PaywallView: View {
 
     /// "$24.99 a year" / "$2.99 a month", from the App Store's own price.
     private func renewal(_ product: Product) -> String {
-        let unit = product.subscription?.subscriptionPeriod.unit
-        switch unit {
-        case .year: return tr("\(product.displayPrice) a year")
-        case .week: return tr("\(product.displayPrice) a week")
-        case .day: return tr("\(product.displayPrice) a day")
-        default: return tr("\(product.displayPrice) a month")
-        }
+        rate(product.displayPrice, per: product.subscription?.subscriptionPeriod.unit)
     }
 
     /// What the button says, by the kind of offer: "Start 7 days free", "Start for $0.99" (F267) — never a zero price.

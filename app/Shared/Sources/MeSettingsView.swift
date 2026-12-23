@@ -548,9 +548,12 @@ struct AccountLinkCard: View {
         Task {
             do {
                 let response = try await request()
+                // Before the first sync: an existing account's copy and this phone's are joined, neither replaces the other (B181).
+                GuestMerge.begin()
                 try? KeychainTokenStore().save(response.sessionToken)
                 athlete.id = response.athlete.id
                 athlete.appleUserId = response.athlete.appleUserId
+                athlete.createdAt = min(athlete.createdAt, response.athlete.createdAt)
                 try? context.save()
                 await CloudSync.sync(athlete: athlete, context: context, apiClient: client)
                 await CloudSync.restoreRows(athlete: athlete, context: context, apiClient: client, full: true)

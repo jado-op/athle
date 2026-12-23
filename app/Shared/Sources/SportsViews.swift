@@ -168,6 +168,9 @@ struct SportsManagerSheet: View {
     @State private var showingPaywall = false
     @State private var showingChange = false
     @State private var showingLimit = false
+    /// What was tapped before Pro was explained: it opens by itself after buying (F265).
+    private enum Wants { case nothing, change, add }
+    @State private var wants = Wants.nothing
     /// The allowance text appears only after "Change sport" was tapped.
     @State private var showsAllowance = false
 
@@ -187,7 +190,8 @@ struct SportsManagerSheet: View {
         case .inSeason: return tr("In season until \(day(sport.seasonEnd))")
         case .preSeason: return tr("Season starts \(day(sport.seasonStart))")
         case .postSeason: return "Season is over"
-        case .offSeason: return tr("Off-season, next season starts \(day(sport.seasonStart))")
+        // After a season the dates are still the old ones: only a start that is ahead is "next".
+        case .offSeason: return sport.seasonStart > .now ? tr("Off-season, next season starts \(day(sport.seasonStart))") : "Off-season"
         }
     }
 
@@ -217,11 +221,14 @@ struct SportsManagerSheet: View {
                                     showingChange = true
                                 } else {
                                     showsAllowance = true
+                                    wants = .change
                                     showingLimit = true
                                 }
                             }
                             Divider().overlay(AppTheme.hairline)
-                            row("Add a sport", nil) {
+                            // "Pro" stands there before the tap (K16).
+                            row("Add a sport", canAdd ? nil : "Pro") {
+                                wants = .add
                                 if canAdd { showingAdd = true } else { showingPaywall = true }
                             }
                         }
@@ -260,7 +267,14 @@ struct SportsManagerSheet: View {
             .sheet(isPresented: $showingChange) {
                 AddSportSheet(athlete: athlete, replacing: true, onSaved: onChanged)
             }
-            .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .multipleSports)
+            .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .multipleSports,
+                        onUnlocked: {
+                            switch wants {
+                            case .change: showingChange = true
+                            case .add: showingAdd = true
+                            case .nothing: break
+                            }
+                        })
             .alert("No sport changes left", isPresented: $showingLimit) {
                 Button("See what Pro adds") { showingPaywall = true }
                 Button("Not now", role: .cancel) {}
@@ -364,7 +378,7 @@ struct SportsManagerSheet: View {
             }
             ButtonRow(spacing: Space.s) {
                 Button("Switch to it") {
-                    guard SportSwitchLedger.canSwitch else { showingLimit = true; return }
+                    guard SportSwitchLedger.canSwitch else { wants = .nothing; showingLimit = true; return }
                     SportSwitchLedger.record()
                     athlete.switchSport(to: sport)
                     try? modelContext.save()
