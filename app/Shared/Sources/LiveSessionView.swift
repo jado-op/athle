@@ -1669,6 +1669,8 @@ public struct LiveSessionView: View {
         // All sets done: the next open exercise is there already, the rest runs on the way.
         if queue.entry(entry.id)?.setsDone == true, let next = queue.next(after: entry.id) { move(to: next.id) }
         startRest(current.restSec)
+        // The next exercise's empty weight waits until the rest is over (`restIsOver`).
+        if restRemaining > 0 { editingDose = false }
     }
 
     /// Heavier than in every earlier workout. Not in the first two workouts with an exercise (everything is a best there),
