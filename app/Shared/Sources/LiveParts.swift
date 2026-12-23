@@ -28,7 +28,8 @@ struct LiveStepper: View {
     let value: String
     /// "tap to type" while nothing is entered, "one dumbbell" under a weight.
     var hint: String? = nil
-    let onType: () -> Void
+    /// Nil: only counted, never typed (seconds, metres).
+    var onType: (() -> Void)? = nil
     let onMinus: () -> Void
     let onPlus: () -> Void
 
@@ -42,20 +43,17 @@ struct LiveStepper: View {
             HStack(spacing: 0) {
                 StepCircle(kind: .minus, size: 44, label: AppLanguage.t("Less") + ", " + AppLanguage.t(label), action: onMinus)
                     .buttonRepeatBehavior(.enabled)
-                Button(action: onType) {
-                    Text(value)
-                        .scaledFont(size: 26, weight: .light, relativeTo: .title2, monospacedDigit: true)
-                        .foregroundStyle(AppTheme.ink)
-                        .contentTransition(.numericText())
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(Rectangle())
+                if let onType {
+                    Button(action: onType) { number }
+                        .buttonStyle(.pressable)
+                        .accessibilityLabel(label)
+                        .accessibilityValue(value)
+                        .accessibilityHint("Type a number")
+                } else {
+                    number
+                        .accessibilityLabel(label)
+                        .accessibilityValue(value)
                 }
-                .buttonStyle(.pressable)
-                .accessibilityLabel(label)
-                .accessibilityValue(value)
-                .accessibilityHint("Type a number")
                 StepCircle(kind: .plus, size: 44, label: AppLanguage.t("More") + ", " + AppLanguage.t(label), action: onPlus)
                     .buttonRepeatBehavior(.enabled)
             }
@@ -73,6 +71,17 @@ struct LiveStepper: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .contain)
+    }
+
+    private var number: some View {
+        Text(value)
+            .scaledFont(size: 26, weight: .light, relativeTo: .title2, monospacedDigit: true)
+            .foregroundStyle(AppTheme.ink)
+            .contentTransition(.numericText())
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
     }
 }
 
