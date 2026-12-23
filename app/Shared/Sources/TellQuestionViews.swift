@@ -155,14 +155,14 @@ struct TellQuestionView: View {
             chip("Pick a day", on: picking) { picking = true; days = [picked] }
         }
         if picking {
-            DatePicker("Day", selection: $picked, in: today..., displayedComponents: .date)
+            DatePicker(selection: $picked, in: today..., displayedComponents: .date) { Text("Day") }
                 .tint(AppTheme.accent)
                 .onChange(of: picked) { days = [calendar.startOfDay(for: picked)] }
         }
         Toggle("I know the time", isOn: $hasTime)
             .tint(AppTheme.accent)
         if hasTime {
-            DatePicker("Start", selection: $time, displayedComponents: .hourAndMinute)
+            DatePicker(selection: $time, displayedComponents: .hourAndMinute) { Text("Start time") }
                 .tint(AppTheme.accent)
         }
     }
@@ -212,7 +212,7 @@ struct TellQuestionView: View {
 
     @ViewBuilder private func season(_ part: String) -> some View {
         QuestionTitle(part == "pre" ? "When does pre-season start?" : part == "end" ? "When did the season end, or when will it?" : "When does the season start?")
-        DatePicker("Day", selection: $picked, displayedComponents: .date)
+        DatePicker(selection: $picked, displayedComponents: .date) { Text("Day") }
             .datePickerStyle(.graphical)
             .tint(AppTheme.accent)
     }
@@ -243,8 +243,8 @@ struct TellQuestionView: View {
 
     private func chips(_ options: [(Int, String)], selection: Binding<Int?>) -> some View {
         FlowLayout(spacing: Space.xs) {
-            ForEach(options, id: \.0) { value, title in
-                chip(title, on: selection.wrappedValue == value) { selection.wrappedValue = value }
+            ForEach(options, id: \.0) { option in
+                chip(option.1, on: selection.wrappedValue == option.0) { selection.wrappedValue = option.0 }
             }
         }
     }

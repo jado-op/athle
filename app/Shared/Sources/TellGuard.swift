@@ -212,7 +212,7 @@ public enum TellGuard {
     /// (`clauses`), so "my knee is fine but my ankle hurts" keeps the ankle.
     static func painIsOver(_ sentence: String) -> Bool {
         guard !painDespiteWords(sentence) else { return false }
-        let over = #"\b(no more( \w+)? pain|no( \w+)? pain|pain( is|'s| has| went| all)* (gone|away|over)|stopped hurting|no longer hurts?|(not|isn't|aren't|wasn't) (hurting|hurt|injured|in pain)|nicht verletzt|(doesn't|does not|don't|didn't|did not) hurt|hurts? any ?more|pain[- ]free|without( any)? pain|schmerz(en)?( \w+){0,3} (weg|vorbei)|(sind|ist) die schmerzen (weg|vorbei)|tut( mir)? nicht( mehr)? weh|nicht mehr weh|keine schmerzen( mehr)?|schmerzfrei|ohne schmerzen|ya no (me duele|hurts?)|no me duele)\b"#
+        let over = #"\b(no more( \w+)? pain|no( \w+)? pain|pain( is|'s| has| went| all)* (gone|away|over)|stopped hurting|no longer hurts?|(not|isn't|aren't|wasn't) (hurting|hurt|injured|in pain)|nicht verletzt|(doesn't|does not|don't|didn't|did not) hurt|hurts? any ?more|pain[- ]free|without( any)? pain|schmerz(en)?( \w+){0,3} (weg|vorbei)|(sind|ist) die schmerzen (weg|vorbei)|tut( mir)? nicht( mehr)? weh|nicht mehr weh|keine? schmerz(en)?( mehr)?|schmerzfrei|ohne schmerzen|ya no (me duele|hurts?)|no me duele)\b"#
         guard matches(sentence, over) else { return false }
         // Something else in the same breath still hurts: keep it.
         let rest = replacing(sentence, over, with: " ")
@@ -319,12 +319,13 @@ public enum TellGuard {
     /// so does "a game and a test on Friday" (one day for both).
     static func clauses(_ sentence: String) -> [String] {
         let text = sentence as NSString
-        guard let regex = pattern(#",\s+(?:and |but |und |aber |also |y |pero |because |weil |denn |then |dann |so )?|\s+(?:and|but|so|because|then|while|und|aber|also|weil|denn|dann|pero|y)\s+"#) else { return [sentence] }
+        guard let regex = pattern(#",\s+(?:and |but |und |aber |also |y |pero |because |weil |denn |then |dann |danach |after that |so )?|\s+(?:and|but|so|because|then|while|und|aber|also|weil|denn|dann|pero|y)\s+"#) else { return [sentence] }
         var parts: [String] = [], joins: [String] = [], from = 0
         for match in regex.matches(in: sentence, range: NSRange(location: 0, length: text.length)) {
             let left = text.substring(with: NSRange(location: from, length: match.range.location - from))
             let right = firstClause(text.substring(from: match.range.location + match.range.length))
-            guard namesOwnThing(left) && namesOwnThing(right) || twoWorkouts(left, right), !sharesTheDay(left, right) else { continue }
+            guard namesOwnThing(left) && namesOwnThing(right) || twoWorkouts(left, right), !sharesTheDay(left, right),
+                  !(TellParser.mentionsNoGym(left) && saysADay(left) && !saysADay(right) && matches(right, #"\b(on holiday|on vacation|vacation|away|travell?ing|traveling|urlaub|verreist|unterwegs)\b"#)) else { continue }
             joins.append(text.substring(with: match.range))
             parts.append(left)
             from = match.range.location + match.range.length
@@ -336,6 +337,8 @@ public enum TellGuard {
             let before = out[index - 1]
             // "Did upper body on Sunday and legs on Monday": the second is a workout too.
             if twoWorkouts(before, out[index]), !matches(out[index], #"\b(did|trained|hit|gemacht|trainiert)\b"#) { out[index] = "did " + out[index] }
+            // "Exams next week, then a tournament on Saturday": the Saturday of that week.
+            if matches(joins[index - 1], #"\b(then|dann|danach|after that)\b"#), let week = before.range(of: #"\b(next week|nächste woche|nächsten woche|kommende woche)\b"#, options: .regularExpression), matches(out[index], "\\b" + weekday + "\\b") { out[index] = before[week] + " " + out[index] }
             // "Good game yesterday, we won 2-0": won yesterday.
             if !saysADay(out[index]), let past = before.range(of: #"\b(yesterday|last night|gestern|vorgestern)\b"#, options: .regularExpression), matches(out[index], #"\b(won|lost|tied|gewonnen|verloren|unentschieden|came \d)"#) { out[index] = before[past] + " " + out[index] }
             guard !saysADay(out[index]) || matches(out[index], #"\b(until|bis)\b"#), let day = before.range(of: "\\b(" + weekday + "|tomorrow|morgen|übermorgen)\\b", options: .regularExpression) else { continue }

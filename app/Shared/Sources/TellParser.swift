@@ -573,7 +573,7 @@ public enum TellParser {
             if headSaid, areas.isEmpty { return }
             if !headSaid, containsAny(words, TellGuard.withoutHeadIdioms(sentence), head) {
                 // "My head hurts": a pause when it comes with training or a game, else one question.
-                if TellGuard.matches(sentence, #"\b(game|match|practice|training|hit|fall|fell|tackle|spiel|sturz)\b"#) || painLevel(sentence) == "lot" {
+                if TellGuard.matches(sentence, #"\b(game|match|practice|training|hit|fall|fell|tackle|crash|collision|spiel|sturz|gestürzt|gefallen|zusammenstoß|zusammengestoßen)\b"#) || painLevel(sentence) == "lot" {
                     if !result.proposals.contains(.headKnock) { result.proposals.append(.headKnock) }
                 } else { ask(.headHit) }
                 result.safety = headLine
@@ -932,7 +932,7 @@ public enum TellParser {
         (["calf", "calves", "wade", "waden"], "calves"),
         (["hamstring", "hamstrings", "hammies", "beinbeuger"], "hamstrings"),
         (["quad", "quads", "oberschenkel"], "quads"),
-        (["hip", "hips", "glute", "glutes", "booty", "hüfte", "hüften", "po", "gesäß"], "hips"),
+        (["hip", "hips", "groin", "leiste", "glute", "glutes", "booty", "hüfte", "hüften", "po", "gesäß"], "hips"),
         (["leg", "legs", "beine", "bein"], "legs"),
         (["upper body", "oberkörper"], "upperBody"),
         (["shoulder", "shoulders", "delts", "traps", "schulter", "schultern"], "shoulders"),
@@ -1415,7 +1415,7 @@ public enum TellParser {
         "killing me", "killin me", "kills", "hurts like hell",
         "tut weh", "tut mir weh", "tun weh", "weh", "schmerz", "schmerzen", "schmerzt", "schmerzhaft", "verletzt", "verletzung", "zwickt",
         "verstaucht", "gezerrt", "zerrung", "umgeknickt", "prellung", "geprellt", "bänderriss", "verdreht", "entzündet", "entzündung",
-        "krampf", "krämpfe", "sticht", "stechen", "geschwollen", "hit my head", "kopf gestoßen"]
+        "krampf", "krämpfe", "wadenkrampf", "sticht", "stechen", "geschwollen", "hit my head", "kopf gestoßen"]
     static let competitionWords = ["tournament", "tourney", "turnier", "cup", "championship", "championships", "meisterschaft", "meisterschaften",
         "invitational", "regionals", "sectionals", "districts", "state finals", "state meet", "state championship", "nationals", "conference",
         "jamboree", "showcase", "combine", "pokal", "race", "regatta", "rennen", "wettkampf", "competition", "contest", "wettbewerb", "horse show",
@@ -1470,7 +1470,7 @@ public enum TellParser {
         (["neck", "nacken", "hals", "halswirbel"], "neck"),
         (["wrist", "wrists", "elbow", "elbows", "arm", "arms", "hand", "hands", "finger", "fingers", "thumb", "forearm", "forearms", "bicep",
           "biceps", "tricep", "triceps", "handgelenk", "ellbogen", "ellenbogen", "unterarm", "oberarm", "daumen", "hände"], "arm"),
-        (["thigh", "hamstring", "hamstrings", "quad", "quads", "calf", "calves", "shin", "shins", "leg", "legs", "it band", "shin splints", "oberschenkel", "wade", "waden", "schienbein", "bein", "beine",
+        (["thigh", "hamstring", "hamstrings", "quad", "quads", "calf", "calves", "shin", "shins", "leg", "legs", "it band", "shin splints", "oberschenkel", "wade", "waden", "wadenkrampf", "schienbein", "bein", "beine",
           "beinbeuger", "muskelfaserriss"], "leg"),
         (["stomach", "magen", "belly", "side", "ribs", "rib", "abs", "oblique", "obliques", "bauch", "rippen", "rippe"], "core"),
         (["chest", "pec", "pecs", "sternum", "brust", "brustbein"], "chest"),
@@ -1526,6 +1526,8 @@ public enum TellParser {
         } else if let match = sentence.range(of: #"\b(\d{1,2})(st|nd|rd|th)\s+place\b"#, options: .regularExpression),
                   let number = Int(sentence[match].prefix { $0.isNumber }), number > 0 {
             placement = number
+        } else if let match = sentence.range(of: #"\b(first|second|third|erster|erste|zweiter|zweite|dritter|dritte) (place|platz)\b"#, options: .regularExpression) {
+            placement = ["f": 1, "e": 1, "s": 2, "z": 2, "t": 3, "d": 3][String(sentence[match].prefix(1))]
         }
         let team = containsAny(words, sentence, ["we", "wir", "team", "us"]) || competitionWord(words, sentence) != nil || score != nil
         if let placement { return (placement == 1 && containsAny(words, sentence, ["won"]) ? "win" : "placed", score, placement) }

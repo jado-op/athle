@@ -1,0 +1,164 @@
+import XCTest
+#if canImport(Engine)
+@testable import Engine
+#endif
+
+/// The Tell ATHLE page without its drawing: what becomes a row, what is said instead, and the model beside the rules.
+final class TellPageTests: XCTestCase {
+    private let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        calendar.firstWeekday = 2
+        return calendar
+    }()
+    /// Wednesday 16 December 2026, 14:00.
+    private var now: Date { calendar.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 14))! }
+    private func day(_ d: Int, _ hour: Int = 0) -> Date { calendar.date(from: DateComponents(year: 2026, month: 12, day: d, hour: hour))! }
+    private func parse(_ text: String) -> TellParser.Result { TellParser.parse(text, now: now, calendar: calendar, locale: Locale(identifier: "en_US")) }
+    private var words: TellPage.Words { TellPage.Words(event: "game", now: now, calendar: calendar) }
+    private func changes(_ text: String, _ change: (inout TellPage.World) -> Void = { _ in }) -> TellPage.Changes {
+        var world = TellPage.World(now: now)
+        change(&world)
+        return TellPage.changes(parse(text), world: world, words: words, calendar: calendar)
+    }
+    private func item(_ kind: String, _ day: String = "", areas: [String] = [], level: String = "", opponent: String = "", parts: [String] = [], effort: String = "", words: String = "") -> TellModelReader.Item {
+        TellModelReader.Item(kind: kind, day: day, time: "", days: 0, areas: areas, level: level, goals: [], opponent: opponent, words: words, parts: parts, effort: effort)
+    }
+    private func model(_ text: String, _ items: [TellModelReader.Item]) -> TellParser.Result {
+        TellModelReader.proposals(from: items, rules: parse(text), now: now, calendar: calendar)
+    }
+
+    // MARK: Nothing is silent (B206)
+
+    func testAChangeThatIsAlreadySoSaysWhy() {
+        XCTAssertEqual(changes("Can't train tomorrow") { $0.busy = [self.day(17)] }.reasons, ["Tomorrow is already a day off."])
+        XCTAssertEqual(changes("Match on Saturday is cancelled").reasons, ["There is no game saved for Sat, Dec 19."])
+        XCTAssertEqual(changes("I'm not sick").reasons, ["You're not marked as sick. Nothing to change."])
+        XCTAssertEqual(changes("I was sick yesterday").rows, [])
+        XCTAssertEqual(changes("I was sick yesterday").reasons.count, 1)
+        XCTAssertEqual(changes("The game is cancelled").reasons, ["You have no game saved, so there is nothing to change."])
+        XCTAssertEqual(changes("I have practice on Tuesdays") { $0.practiceWeekdays = [3] }.reasons.count, 1)
+        // Paused by a head injury: "not sick" lifts nothing.
+        XCTAssertEqual(changes("I'm not sick anymore") { $0.sick = true; $0.paused = true }.rows, [])
+    }
+
+    func testARealChangeIsARow() {
+        XCTAssertEqual(changes("I'm not sick") { $0.sick = true }.rows, [.wellAgain])
+        XCTAssertEqual(changes("Match on Saturday is cancelled") { $0.games = [.init(date: self.day(19, 15), kind: .game)] }.rows, [.competitionOff(date: day(19))])
+        // Only the check-in said "game" (B207): still a row, so today can become a normal day.
+        XCTAssertEqual(changes("The game today got cancelled") { $0.saidGame = [self.day(16)] }.rows, [.competitionOff(date: day(16))])
+        XCTAssertEqual(changes("I'm sick for 3 days").rows, [16, 17, 18].map { .dayStatus("sick", from: day($0), days: 1) })
+    }
+
+    func testTheHeadComesFirstAndPainNext() {
+        let rows = changes("We won 3-1 and my knee hurts but I hit my head").rows
+        XCTAssertEqual(rows.first, .headKnock)
+        XCTAssertTrue(TellPage.isPain(rows[1]))
+        XCTAssertTrue(TellPage.mustNotBeLost(rows))
+        XCTAssertFalse(TellPage.mustNotBeLost(changes("Game on Saturday").rows))
+    }
+
+    // MARK: Moves
+
+    func testAMovedGameKeepsItsOpponentAndTouchesNoOther() {
+        let games: [TellParser.Known] = [.init(date: day(18, 18), kind: .meet, note: nil), .init(date: day(19, 15), kind: .game, note: "vs. Central")]
+        XCTAssertEqual(changes("The game got moved to Sunday") { $0.games = games }.rows,
+                       [.competitionOff(date: day(19)), .competition(date: day(20), kind: .game, note: "vs. Central", hasTime: false)])
+        // A day was named and nothing is saved there: the new day, and no other competition goes.
+        XCTAssertEqual(changes("The game on Monday is moved to Tuesday") { $0.games = games }.rows, [.competition(date: day(22), kind: .game, note: nil, hasTime: false)])
+        // Every day of a tournament goes, every new day comes.
+        let cup = (18...20).map { TellParser.Known(date: day($0), kind: .tournament) }
+        XCTAssertEqual(changes("Tournament Friday to Sunday moved to next weekend") { $0.games = cup }.rows,
+                       [.competitionOff(date: day(18)), .competitionOff(date: day(19)), .competitionOff(date: day(20)),
+                        .competition(date: day(26), kind: .tournament, note: nil, hasTime: false), .competition(date: day(27), kind: .tournament, note: nil, hasTime: false)])
+    }
+
+    // MARK: The model beside the rules (T3, B208)
+
+    func testAMovedGameSurvivesTheModel() {
+        let read = model("The game on Saturday was moved to Sunday", [item("game", "2026-12-20")])
+        XCTAssertEqual(read.moves.count, 1)
+        XCTAssertEqual(read.moves.first?.to, day(20))
+    }
+
+    func testTheRulesReadingIsNotLostBesideAnUnusedSentence() {
+        let read = model("My mom is sick and I have a game Saturday against Lincoln High", [item("game", "2026-12-19", opponent: "Lincoln"), item("sick", "2026-12-16")])
+        XCTAssertEqual(read.proposals, [.competition(date: day(19), kind: .game, note: "vs. Lincoln", hasTime: false)])
+        XCTAssertFalse(read.unread.isEmpty, "the sentence about somebody else is still shown as not used")
+        XCTAssertEqual(model("My coach cancelled practice tomorrow", [item("practiceOff", "2026-12-17")]).proposals, [.practice(from: day(17), days: 1, happening: false)])
+        XCTAssertEqual(model("I'm not going because I'm sick", [item("sick", "2026-12-16")]).proposals, [.dayStatus("sick", from: day(16), days: 2)])
+    }
+
+    func testPainIsMergedByPlace() {
+        // The model missed one place and read the other weaker: both stay, once, with the athlete's own strength.
+        let read = model("My knee really hurts and my ankle hurts", [item("pain", areas: ["knee"], level: "some")])
+        XCTAssertEqual(read.proposals, [.pain(areas: ["knee"], level: "lot"), .pain(areas: ["ankle"], level: "some")])
+        XCTAssertEqual(model("Why does my knee hurt? Game on Saturday.", [item("game", "2026-12-19")]).proposals.filter(TellPage.isPain).count, 1)
+    }
+
+    func testTheModelNeverBringsBackTrainingInAnEmergency() {
+        let read = model("I fainted at practice today", [item("practiceReport", "2026-12-16", effort: "hard"), item("practiceOn", "2026-12-16")])
+        XCTAssertEqual(read.proposals, [.busy(from: day(16), days: 1)])
+        XCTAssertTrue(read.emergency)
+    }
+
+    func testAnEmptyWorkoutIsAskedAboutNotSaved() {
+        let read = model("I trained today", [item("ownWorkout", "2026-12-16")])
+        XCTAssertEqual(read.proposals, [])
+        XCTAssertEqual(read.asks.count, 1)
+        XCTAssertEqual(model("I trained today", [item("ownWorkout", "2026-12-16", parts: ["legs"])]).asks, [])
+    }
+
+    // MARK: Tiles, words, draft
+
+    func testAnswersBecomeTheSameChangesAsWords() {
+        XCTAssertEqual(TellPage.workout(day: day(16), parts: [.legs], level: 3, minutes: 60), parse("Did legs today, brutal, 1 hour").proposals.first)
+        XCTAssertEqual(TellPage.game(day: day(19), kind: .game, note: nil, hour: 16, minute: 0, calendar: calendar), parse("Game on Saturday at 4").proposals.first)
+        XCTAssertEqual(TellPage.practice(day: day(16), level: 2, running: false, jumping: false), parse("Practice was good").proposals.first)
+        XCTAssertEqual(parse("Practice was good").guessedEffort.count, 1, "normal is only a guess, the row lets them change it")
+        XCTAssertEqual(TellPage.level(of: TellPage.withLevel(3, parse("Practice was good").proposals[0])), 3)
+        for (rate, practice) in [(true, true), (true, false), (false, true), (false, false)] {
+            let tiles = TellPage.tiles(gameToRate: rate, practiceToday: practice)
+            XCTAssertEqual(tiles.first.count, 6)
+            XCTAssertTrue(tiles.first.contains(.pain))
+            XCTAssertEqual(Set(tiles.first + tiles.more), Set(TellPage.Tile.allCases))
+        }
+    }
+
+    func testRowsAreAFactAndOneShortLine() {
+        XCTAssertEqual(words.title(.fatigue(day: day(15), regions: ["legs"], level: 3)), "Very tired: legs · yesterday")
+        XCTAssertEqual(words.title(.busy(from: day(17), days: 1)), "Day off · tomorrow")
+        XCTAssertEqual(words.title(.gameReport(day: day(15), qualities: [], level: 3)), "Game · hard · yesterday")
+        XCTAssertEqual(words.title(.practiceDays([1, 3])), "Practice every week · Tuesday, Sunday")
+        XCTAssertEqual(words.title(.headKnock), "Pause training — possible head injury")
+        XCTAssertEqual(words.line(.headKnock), "No training until a doctor clears you. Tell a parent or coach today.")
+        for text in ["Game on Saturday", "I'm sick", "Exams next week", "No gym tomorrow", "Practice was hard", "Can't train tomorrow", "Season starts Monday", "50 push-ups"] {
+            for row in changes(text).rows { XCTAssertLessThanOrEqual(words.line(row).split(separator: " ").count, 9, text) }
+        }
+        // What is remembered has no day in it (B204); older entries lose theirs when shown.
+        XCTAssertEqual(words.fact(.training(day: day(16), qualities: ["sprinting"], level: 3)), "Practice · hard, a lot of sprinting")
+        XCTAssertEqual(TellPage.withoutDay("Hard practice: a lot of sprinting · today"), "Hard practice: a lot of sprinting")
+    }
+
+    func testDraftLastsForTheDay() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "TellPageTests"))
+        defaults.removePersistentDomain(forName: "TellPageTests")
+        TellPage.keepDraft("Game on Sat", defaults, now: now)
+        XCTAssertEqual(TellPage.draft(defaults, now: now, calendar: calendar), "Game on Sat")
+        XCTAssertNil(TellPage.draft(defaults, now: day(17, 8), calendar: calendar))
+        TellPage.keepDraft("  ", defaults, now: now)
+        XCTAssertNil(TellPage.draft(defaults, now: now, calendar: calendar))
+    }
+
+    func testAToldWorkoutKnowsTheWatchsOne() {
+        XCTAssertTrue(TellPage.sameWorkout(toldRegions: ["lower"], toldCardio: false, savedRegions: ["lower", "core"], savedCardio: false))
+        XCTAssertFalse(TellPage.sameWorkout(toldRegions: ["upper"], toldCardio: false, savedRegions: [], savedCardio: true))
+        XCTAssertTrue(TellPage.sameWorkout(toldRegions: [], toldCardio: false, savedRegions: ["upper"], savedCardio: false))
+    }
+
+    func testHalfASentenceFromSearchOpensItsQuestion() {
+        XCTAssertEqual(TellPage.starter("I did a workout: "), .workout)
+        XCTAssertEqual(TellPage.starter("Extra practice on "), .extraPractice)
+        XCTAssertNil(TellPage.starter("I did a workout: legs"))
+    }
+}
