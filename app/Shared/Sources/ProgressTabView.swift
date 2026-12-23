@@ -65,6 +65,7 @@ struct CalendarSource {
     /// Results by game id, read once per draw (N055, B102).
     let results: [String: CompetitionResult]
     let evenings: [String: GameEvening]
+    let venueUnsaid: Set<String>
 
     /// `ahead`: planned days beyond this week (the plan of record passes next
     /// week); by default only tomorrow from it, so Sunday's "tomorrow" isn't empty.
@@ -90,6 +91,7 @@ struct CalendarSource {
         event = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game"
         results = CompetitionStore.results()
         evenings = CompetitionStore.evenings()
+        venueUnsaid = ScheduleStore.venueUnsaid
     }
 
     func items(on date: Date) -> [TrainingCalendar.Item] {
@@ -114,7 +116,10 @@ struct CalendarSource {
         }
         for game in games[key] ?? [] {
             let title = game.kind == .game ? event : game.kind.rawValue.capitalized
-            facts.games.append((title: title, detail: ([GameClock.timeText(game.date, calendar: calendar)].compactMap { $0 } + [AppLanguage.t(game.isHome ? "Home" : "Away")]).joined(separator: " · ")))
+            // Home or away only when it was said (a calendar game may not know).
+            let venue: String? = venueUnsaid.contains(game.id) ? nil : AppLanguage.t(game.isHome ? "Home" : "Away")
+            let detail = [GameClock.timeText(game.date, calendar: calendar), venue].compactMap { $0 }.joined(separator: " · ")
+            facts.games.append((title: title, detail: detail.isEmpty ? nil : detail))
             let result = results[game.id]
             // Played = a result exists or the evening asked about it, "Didn't play" included (B102): no longer "still to come".
             facts.gameInfo.append(.init(id: game.id, played: result != nil || evenings[game.id] != nil, result: result?.summary))
