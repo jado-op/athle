@@ -268,6 +268,8 @@ final class CampusLaunch {
 struct AppSearchSheet: View {
     let entries: [AppSearchEntry]
     let exercises: [CatalogueItem]
+    /// A miss can go to Tell ATHLE with the words filled in; nil = the page has no such door yet.
+    var onTell: ((String) -> Void)? = nil
     let onPick: (AppSearchTarget) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -275,7 +277,7 @@ struct AppSearchSheet: View {
     @FocusState private var focused: Bool
 
     private var trimmed: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var hits: [AppSearchEntry] { trimmed.isEmpty ? [] : AppSearch.rank(entries, query: trimmed) }
+    private var hits: [AppSearchEntry] { trimmed.isEmpty ? [] : AppSearch.results(entries, query: trimmed) }
     private var exerciseHits: [CatalogueItem] {
         trimmed.isEmpty ? [] : Array(CatalogueSearch.rank(exercises, query: trimmed).prefix(30))
     }
@@ -290,17 +292,14 @@ struct AppSearchSheet: View {
                     } else if hits.isEmpty && exerciseHits.isEmpty {
                         EmptyNote(systemImage: "magnifyingglass", title: tr("Nothing found for \"\(trimmed)\"."))
                             .padding(.top, Space.xs)
+                        if let onTell {
+                            Button("Tell ATHLE") { onTell(trimmed) }
+                                .buttonStyle(.secondary)
+                        }
                     } else {
-                        ForEach(AppSearchEntry.Section.allCases, id: \.self) { section in
-                            let rows = hits.filter { $0.section == section }.prefix(section == .functions ? 12 : 8)
-                            if !rows.isEmpty {
-                                group(section.rawValue) {
-                                    ForEach(Array(rows.enumerated()), id: \.element.id) { index, entry in
-                                        entryRow(entry)
-                                        if index < rows.count - 1 { rule.padding(.leading, rowTextInset) }
-                                    }
-                                }
-                            }
+                        // The app's own places first, then exercises, then lessons (F333).
+                        ForEach(AppSearchEntry.Section.allCases.filter { $0 != .lessons }, id: \.self) { section in
+                            sectionRows(section)
                         }
                         if !exerciseHits.isEmpty {
                             group("Exercises & drills") {
@@ -315,6 +314,7 @@ struct AppSearchSheet: View {
                                 }
                             }
                         }
+                        sectionRows(.lessons)
                     }
                 }
                 .padding(.horizontal, Layout.page)
@@ -368,16 +368,21 @@ struct AppSearchSheet: View {
         Rectangle().fill(AppTheme.hairline).frame(height: 1)
     }
 
-    /// Before typing: the things people look for most.
-    private var suggestions: some View {
-        let common: [AppSearchTarget] = [.checkIn, .skillPlans, .sportGuide, .library, .safety]
-        let rows = common.compactMap { target in entries.first { $0.target == target } }
-        return group("Popular") {
-            ForEach(Array(rows.enumerated()), id: \.element.id) { index, entry in
-                entryRow(entry)
-                if index < rows.count - 1 { rule.padding(.leading, rowTextInset) }
-            }
+    @ViewBuilder private func sectionRows(_ section: AppSearchEntry.Section) -> some View {
+        let rows = Array(hits.filter { $0.section == section }.prefix(8))
+        if !rows.isEmpty { group(section.rawValue) { list(rows) } }
+    }
+
+    private func list(_ rows: [AppSearchEntry]) -> some View {
+        ForEach(Array(rows.enumerated()), id: \.element.id) { index, entry in
+            entryRow(entry)
+            if index < rows.count - 1 { rule.padding(.leading, rowTextInset) }
         }
+    }
+
+    /// Before typing: the last three picks, on the first visit five plain entries.
+    private var suggestions: some View {
+        group("What are you looking for?") { list(AppSearch.emptyPage(entries)) }
     }
 
     private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
@@ -395,7 +400,10 @@ struct AppSearchSheet: View {
     }
 
     private func entryRow(_ entry: AppSearchEntry) -> some View {
-        Button { onPick(entry.target) } label: {
+        Button {
+            AppSearch.didPick(entry)
+            onPick(entry.target)
+        } label: {
             ListRow(systemImage: entry.systemImage, color: AppTheme.secondaryText, title: entry.title, detail: entry.detail)
                 .contentShape(Rectangle())
         }
