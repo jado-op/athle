@@ -1237,16 +1237,22 @@ struct AssignWorkoutSheet: View {
 
 // MARK: - Parent summary
 
-/// A private link to this week's summary, for a parent. Only numbers —
-/// never anything the athlete wrote. Can be replaced or switched off.
+/// A private link to this week's summary, for a parent — or the same by email every Sunday. Only numbers, never
+/// anything the athlete wrote. The page says what the parent really sees (F259), one choice first (F241).
 struct ParentSummaryView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var link: URL?
     @State private var loading = true
-    @State private var failed = false
+    /// Either request threw: the page doesn't know whether a link or an address exists, so it offers nothing to
+    /// change (B180). Reset at the start of `load()`.
+    @State private var loadFailed = false
+    /// A change (new link, switch off) didn't go through.
+    @State private var actionFailed = false
     @State private var email: APIClient.ParentEmail?
     @State private var emailDraft = ""
     @State private var emailMessage: String?
+    @State private var choosingEmail = false
+    @State private var confirmsNewLink = false
     /// No account on this phone: the page lives on the server, so it needs one.
     @State private var signedOut = false
     /// Under 16 in the EU: the parent page waits for a parent's OK.
@@ -1259,50 +1265,36 @@ struct ParentSummaryView: View {
             SheetTopBar(onLeading: { dismiss() })
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    ScreenTitle("Parent summary", subtitle: "A private page for a parent: training, sleep, upcoming games and lessons learned. Never what you write.")
+                    ScreenTitle("Weekly update for a parent",
+                                subtitle: "They see your workouts, sleep, ready and tired days, games, lessons and test results. If you're low on energy most days, they see that too.")
                         .padding(.bottom, Space.s)
                     if consent.isNeeded {
                         ParentConsentCard()
                     } else if loading {
                         ProgressView().frame(maxWidth: .infinity)
                     } else if signedOut {
-                        Text("The parent page needs an account — sign in with Apple in Me → Account.")
+                        Text("The parent update needs an account — sign in in Me → Account.")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.danger)
                             .fixedSize(horizontal: false, vertical: true)
-                    } else if let link {
+                    } else if loadFailed {
                         VStack(alignment: .leading, spacing: Space.s) {
-                            Label("Your link is on", systemImage: "checkmark.circle")
-                                .font(.body.weight(.medium))
-                                .foregroundStyle(AppTheme.green)
-                            Text(link.absoluteString)
-                                .font(.footnote.monospaced())
-                                .foregroundStyle(AppTheme.secondaryText)
-                                #if os(iOS)
-                                .textSelection(.enabled)
-                                #endif
-                            #if os(iOS) && !APP_EXTENSION
-                            ShareLink(item: link, message: Text("My training week in ATHLE — this page updates every day.")) {
-                                Label("Send to a parent", systemImage: "square.and.arrow.up")
-                            }
-                            .buttonStyle(.primary)
-                            #endif
-                            Button("Make a new link (the old one stops working)") { Task { await make() } }
-                                .buttonStyle(.secondary)
-                            Button("Switch it off", role: .destructive) { Task { await switchOff() } }
-                                .font(.body.weight(.medium))
-                                .frame(minHeight: 44)
-                                .foregroundStyle(AppTheme.danger)
-                                .frame(maxWidth: .infinity)
+                            Text("Couldn't reach the server — check your connection.").foregroundStyle(AppTheme.danger)
+                            Button("Try again") { Task { await load() } }.buttonStyle(.secondary)
                         }
-                        .cardStyle()
                     } else {
-                        Button { Task { await make() } } label: { Label("Create the link", systemImage: "link") }
-                            .buttonStyle(.primary)
-                    }
-                    if !loading && !signedOut && !consent.isNeeded { emailSection }
-                    if failed && !signedOut && !consent.isNeeded {
-                        Text("Couldn't reach the server — check your connection.").foregroundStyle(AppTheme.danger)
+                        sample
+                        if link == nil && email == nil {
+                            choice
+                        } else {
+                            if link != nil { linkStatus }
+                            if email != nil || choosingEmail { emailSection }
+                            if link == nil && email != nil { addLinkRow }
+                            if link != nil && email == nil && !choosingEmail { addEmailRow }
+                        }
+                        if actionFailed {
+                            Text("Couldn't reach the server — check your connection.").foregroundStyle(AppTheme.danger)
+                        }
                     }
                 }
                 .padding(.horizontal, Layout.page)
@@ -1315,25 +1307,126 @@ struct ParentSummaryView: View {
         .appScreen()
     }
 
+    /// A small picture of what the parent's page holds.
+    private var sample: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Text("Example").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+            HStack(spacing: Space.m) {
+                sampleStat("3", tr("workouts"))
+                sampleStat("140", tr("minutes"))
+                sampleStat("6/7", tr("check-ins"))
+            }
+            Text("Never what you write.")
+                .font(.footnote.weight(.medium)).foregroundStyle(AppTheme.ink)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle()
+    }
+
+    private func sampleStat(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            Text(value).scaledFont(size: 28, weight: .light, relativeTo: .title).foregroundStyle(AppTheme.ink)
+            Text(label).font(.caption).foregroundStyle(AppTheme.secondaryText)
+        }
+    }
+
+    /// Nothing is on yet: link or email.
+    private var choice: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Button { Task { await make() } } label: { Label("Send a link", systemImage: "link") }
+                .buttonStyle(.primary)
+            if !choosingEmail {
+                Button { choosingEmail = true } label: { Label("Email every Sunday", systemImage: "envelope") }
+                    .buttonStyle(.secondary)
+            }
+            if choosingEmail { emailSection }
+        }
+    }
+
+    private var addEmailRow: some View {
+        Button("Email every Sunday") { choosingEmail = true }
+            .font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+            .frame(minHeight: 44)
+    }
+
+    private var addLinkRow: some View {
+        Button("Send a link") { Task { await make() } }
+            .font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+            .frame(minHeight: 44)
+    }
+
+    /// "Link is on", Send again, and the rest behind the dots. The web address is never shown.
+    private var linkStatus: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            HStack {
+                Label("Link is on", systemImage: "checkmark.circle")
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(AppTheme.green)
+                Spacer(minLength: 0)
+                #if os(iOS)
+                Menu {
+                    Button("Make a new link") { confirmsNewLink = true }
+                    Button("Turn off", role: .destructive) { Task { await switchOff() } }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("More")
+                #endif
+            }
+            #if os(iOS) && !APP_EXTENSION
+            if let link {
+                ShareLink(item: link, message: Text("My training week in ATHLE — this page updates every day.")) {
+                    Label(email == nil && !choosingEmail ? "Send a link" : "Send again", systemImage: "square.and.arrow.up")
+                }
+                .buttonStyle(.primary)
+            }
+            #endif
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle()
+        .confirmationDialog("Make a new link?", isPresented: $confirmsNewLink, titleVisibility: .visible) {
+            Button("Make a new link") { Task { await make() } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The old link stops working.")
+        }
+    }
+
     /// The same summary by email every Sunday, once the parent confirms.
     private var emailSection: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Text("Every Sunday by email").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
             if let email {
-                Label(email.confirmed ? tr("Sent to \(email.email) every Sunday") : tr("Waiting for \(email.email) to confirm"),
-                      systemImage: email.confirmed ? "checkmark.circle.fill" : "envelope.badge")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(email.confirmed ? AppTheme.green : AppTheme.ink)
+                HStack {
+                    Label(email.confirmed ? tr("Sent to \(email.email) every Sunday") : tr("Waiting for \(email.email) to confirm"),
+                          systemImage: email.confirmed ? "checkmark.circle.fill" : "envelope.badge")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(email.confirmed ? AppTheme.green : AppTheme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    #if os(iOS)
+                    Menu {
+                        Button("Stop the emails", role: .destructive) { Task { await removeEmail() } }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 18, weight: .medium))
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("More")
+                    #endif
+                }
                 if !email.confirmed {
                     Text("We sent them an email. Nothing else goes out until they confirm.")
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
                 }
-                Button("Stop the emails", role: .destructive) { Task { await removeEmail() } }
-                    .font(.subheadline.weight(.medium))
-                    .frame(minHeight: 44)
-                    .foregroundStyle(AppTheme.danger)
             } else {
+                Text("Every Sunday by email").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
                 Text("A parent gets this week's numbers every Sunday. They confirm first, and every email has a stop link.")
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
@@ -1353,6 +1446,8 @@ struct ParentSummaryView: View {
                 Text(emailMessage).font(.caption).foregroundStyle(AppTheme.danger)
             }
         }
+        // Full width, left-aligned, like the card above (N071) — before the card style.
+        .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle()
     }
 
@@ -1375,27 +1470,34 @@ struct ParentSummaryView: View {
         do {
             try await apiClient.deleteParentEmail(sessionToken: token)
             email = nil
+            choosingEmail = false
         } catch {
             emailMessage = "Couldn't reach the server — check your connection."
         }
     }
 
+    /// Reads the link and the address. A failure of either is a failed load, never "no link" (B180).
     private func load() async {
+        loadFailed = false
         defer { loading = false }
         if DemoTeams.isOn { link = DemoTeams.parentLink; email = DemoTeams.parentEmail; return }
         guard let token = try? KeychainTokenStore().read() else { signedOut = true; return }
-        do { link = try await apiClient.parentLink(sessionToken: token) } catch { failed = true }
-        email = try? await apiClient.parentEmail(sessionToken: token)
+        do {
+            link = try await apiClient.parentLink(sessionToken: token)
+            email = try await apiClient.parentEmail(sessionToken: token)
+        } catch {
+            loadFailed = true
+        }
     }
 
     private func make() async {
         guard let token = try? KeychainTokenStore().read() else { return }
-        do { link = try await apiClient.makeParentLink(sessionToken: token); failed = false } catch { failed = true }
+        do { link = try await apiClient.makeParentLink(sessionToken: token); actionFailed = false } catch { actionFailed = true }
     }
 
     private func switchOff() async {
         guard let token = try? KeychainTokenStore().read() else { return }
-        do { try await apiClient.deleteParentLink(sessionToken: token); link = nil } catch { failed = true }
+        do { try await apiClient.deleteParentLink(sessionToken: token); link = nil; actionFailed = false } catch { actionFailed = true }
     }
 }
 
