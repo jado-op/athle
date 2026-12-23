@@ -75,7 +75,7 @@ struct WorkoutCheckSheet: View {
         return session.notes
     }
 
-    private var healthActivity: String { (notes ?? "Workout").components(separatedBy: " · ").first ?? "Workout" }
+    private var healthActivity: String { WorkoutNote.activity(notes) }
     private var activity: String { chosenActivity ?? healthActivity }
 
     /// Activities where distance is the detail that matters (not which muscles).
@@ -531,7 +531,7 @@ struct WorkoutCheckSheet: View {
                             .font(.title3)
                             .foregroundStyle(AppTheme.secondaryText)
                     }
-                    Text(tr("\(minutes) min of \(activity.lowercased())\((healthDistance ?? typedKm).map { ", " + DistanceUnits.amount(km: $0) } ?? ""), counted as today's training."))
+                    Text(tr("\(minutes) min of \(AppLanguage.t(activity).lowercased())\((healthDistance ?? typedKm).map { ", " + DistanceUnits.amount(km: $0) } ?? ""), counted as today's training."))
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
