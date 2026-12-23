@@ -98,16 +98,6 @@ final class DayCardTests: XCTestCase {
         XCTAssertNil(decoded.language)
         XCTAssertNil(decoded.practiceTitle)
     }
-}
-
-/// N060: one duration style.
-final class TimeTextTests: XCTestCase {
-    func testDurationsNeverReadNineHZeroM() {
-        XCTAssertEqual(TimeText.duration(minutes: 540), "9 h")
-        XCTAssertEqual(TimeText.duration(minutes: 510), "8 h 30 min")
-        XCTAssertEqual(TimeText.duration(minutes: 45), "45 min")
-        XCTAssertEqual(TimeText.duration(hours: 7.5), "7 h 30 min")
-    }
 
     func testASickOrPausedGameDaySaysOnlyRestDay() {
         var s = snapshot()
@@ -128,5 +118,15 @@ final class TimeTextTests: XCTestCase {
         XCTAssertTrue(off.isDayOff)
         XCTAssertNil(off.openPractice, "a day off is never called a practice day")
         XCTAssertFalse(PlannedDay(date: at(14), items: [item(.game), item(.off)]).isDayOff, "a game leads the day")
+    }
+}
+
+/// N060: one duration style.
+final class TimeTextTests: XCTestCase {
+    func testDurationsNeverReadNineHZeroM() {
+        XCTAssertEqual(TimeText.duration(minutes: 540), "9 h")
+        XCTAssertEqual(TimeText.duration(minutes: 510), "8 h 30 min")
+        XCTAssertEqual(TimeText.duration(minutes: 45), "45 min")
+        XCTAssertEqual(TimeText.duration(hours: 7.5), "7 h 30 min")
     }
 }

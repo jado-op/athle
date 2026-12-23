@@ -97,7 +97,8 @@ enum WatchSnapshotWriter {
         snapshot.pushUpsToday = WatchPushUps.shown(payload)
         // B177: the complication runs in its own process and adopts this language.
         snapshot.language = payload.language
-        let held = today && payload.hold?.allowsGentle == false || IllnessStore.answer() == .yes
+        let held = today && payload.hold?.allowsGentle == false
+            || (IllnessStore.answer() == .yes && !(today && payload.checkedInOnPhone))
         snapshot.todayIsOff = held || entry?.isDayOff == true ? true : nil
         snapshot.practiceTitle = entry?.openPractice?.title
         if let next = payload.days?.first(where: { calendar.isDateInTomorrow($0.date) }) {
