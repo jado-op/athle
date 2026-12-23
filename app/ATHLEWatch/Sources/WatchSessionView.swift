@@ -31,6 +31,8 @@ final class WatchSessionModel {
     var skipped: Set<Int> = []
     /// Left out because they load what hurts: they stay left out, also from the list (stage 1C).
     var held: Set<Int> = []
+    /// Everything said to hurt since this workout began, on the wrist or on the phone.
+    private var hurting: Set<PainArea> = []
     /// The phone said meanwhile that training is held: the reason; the workout can only be ended.
     var holdReason: String?
     var restRemaining = 0
@@ -209,7 +211,15 @@ final class WatchSessionModel {
         let item = undo.item
         try? SessionLogger(modelContext: context).removeSet(undo.set, from: session)
         setsLogged[item] = max(0, setsLogged[item] - 1)
-        if !held.contains(item) { index = item; skipped.remove(item) }
+        // Pain told since: the set is taken back, but an exercise that loads it stays left out, also one that was finished (S9).
+        if held.contains(item) || WatchGate.leftOut(loads: items.map(\.loads), areas: hurting).contains(item) {
+            held.insert(item)
+            skipped.insert(item)
+            if index == item { moveToNextOpen() }
+        } else {
+            index = item
+            skipped.remove(item)
+        }
         undoable = nil
         skipRest()
         WKInterfaceDevice.current().play(.retry)
@@ -255,6 +265,7 @@ final class WatchSessionModel {
         stopHold()
         skipRest()
         if area != .head {
+            hurting.insert(area)
             // Everything still open that loads it, not only this exercise.
             held.formUnion(WatchGate.leftOut(loads: items.map(\.loads), areas: [area]).filter { setsLogged[$0] < items[$0].sets })
             skipped.formUnion(held)
@@ -268,6 +279,7 @@ final class WatchSessionModel {
     /// Pain told on the phone meanwhile: everything still open that loads it is left out here too.
     func leaveOut(_ areas: Set<PainArea>) {
         guard !areas.isEmpty else { return }
+        hurting.formUnion(areas)
         let new = WatchGate.leftOut(loads: items.map(\.loads), areas: areas).filter { setsLogged[$0] < items[$0].sets && !held.contains($0) }
         guard !new.isEmpty else { return }
         held.formUnion(new)
@@ -820,7 +832,6 @@ struct WatchPainAreaPicker: View {
     }
 }
 
-/// Pain = stop and get checked, never a diagnosis (under-18 safety).
 /// Training was held on the phone meanwhile: the reason, and the way out.
 struct WatchHoldView: View {
     let reason: String
@@ -843,6 +854,7 @@ struct WatchHoldView: View {
     }
 }
 
+/// Pain = stop and get checked, never a diagnosis (under-18 safety).
 struct WatchStopPrompt: View {
     let area: PainArea
     let headEnds: Bool
