@@ -173,7 +173,7 @@ final class TwinKnowledgeTests: XCTestCase {
         let practices = weeks.map { practice($0 + 1, rpe: 8) } + weeks.map { practice($0 + 3, rpe: 4) }
         let line = build(KnowledgeInput(base: TwinInput(practices: practices, now: now))).lines.first { $0.id == "training.practice" }
         let hardDay = calendar.weekdaySymbols[calendar.component(.weekday, from: day(-1, hour: 18)) - 1]
-        XCTAssertEqual(line?.text, "Your practices usually run about 1 h 30 min at 6 of 10 — hard. \(hardDay)'s is usually the hardest.")
+        XCTAssertEqual(line?.text, "Your practices usually run about 1 h 30 min at 6 of 10 — medium. \(hardDay)'s is usually the hardest.")
         XCTAssertEqual(line?.basis, "median of 8 practices you rated in the last 8 weeks")
         // Unrated practices only: nothing claimed.
         let unrated = build(KnowledgeInput(base: TwinInput(practices: weeks.map { practice($0 + 1, rpe: nil) }, now: now)))

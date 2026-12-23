@@ -497,11 +497,14 @@ struct WorkoutTabView: View {
             guard let workout = PlanCustomizationStore.load().workout(for: slot) else { return }
             var day = Date.now
             var index: Int?
-            if case .gym(let own) = slot {
+            var kind = WorkoutKind.gym
+            switch slot {
+            case .mode(let mode): kind = Self.kind(mode)
+            case .gym(let own):
                 index = own
                 day = PlanStore.shared.weeks.flatMap(\.sessions).first { $0.slot == own && $0.date >= calendar.startOfDay(for: .now) }?.date ?? .now
             }
-            open(.preview(PreviewBox(session: workout.session(date: day, catalogue: catalogue, slot: index), kind: .gym, slot: slot)))
+            open(.preview(PreviewBox(session: workout.session(date: day, catalogue: catalogue, slot: index), kind: kind, slot: slot)))
         }
     }
 

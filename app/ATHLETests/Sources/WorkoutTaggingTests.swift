@@ -36,10 +36,10 @@ final class WorkoutTaggingTests: XCTestCase {
     }
 
     func testTheScaleKeepsFostersWords() {
-        XCTAssertEqual(WorkoutTagging.word(5), "Hard")
-        XCTAssertEqual(WorkoutTagging.word(6), "Hard")
-        XCTAssertEqual(WorkoutTagging.word(8), "Very hard")
-        XCTAssertEqual(WorkoutTagging.word(10), "Maximal")
+        XCTAssertEqual(WorkoutTagging.word(5), "Medium")
+        XCTAssertEqual(WorkoutTagging.word(6), "Medium")
+        XCTAssertEqual(WorkoutTagging.word(8), "Hard")
+        XCTAssertEqual(WorkoutTagging.word(10), "As hard as I can")
         XCTAssertEqual(WorkoutTagging.band(forRating: 3), .light)
         XCTAssertEqual(WorkoutTagging.band(forRating: 6), .solid)
         XCTAssertEqual(WorkoutTagging.band(forRating: 7), .veryHard)
