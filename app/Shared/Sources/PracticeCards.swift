@@ -40,121 +40,107 @@ enum PracticeAnswers {
     }
 }
 
-/// "Yesterday's practice?" — one tap, the next morning only (P17).
+/// "How was practice yesterday?": one tap, the next morning only (P17).
 struct PracticeAskCard: View {
-    let day: Date
-    /// The sport's word, or the day's kind ("dry land"), for the title.
+    /// The sport's word, or the day's kind ("dry land").
     var noun: String = "practice"
     let answer: (PracticeRoutine.Answer) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Label(tr("Yesterday's \(noun)"), systemImage: "person.3")
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(AppTheme.secondaryText)
-            Text("It was on your schedule. How was it?")
-                .font(.body)
+            Text(verbatim: NowCard.sentence(tr("How was \(NowCard.inside(noun)) yesterday?")))
+                .font(.body.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
-            HStack(spacing: Space.xs) {
-                ForEach(PracticeRoutine.Answer.allCases, id: \.self) { option in
-                    Button { answer(option) } label: {
-                        Text(option.title)
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.secondary)
-                }
+                .fixedSize(horizontal: false, vertical: true)
+            FitRow(spacing: Space.xs) {
+                button("Normal", .normal)
+                button("Hard", .hard)
+                button("Didn't go", .didntGo)
             }
         }
-        .padding(Layout.card)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassSurface()
+        .homeMessage()
+    }
+
+    private func button(_ title: String, _ value: PracticeRoutine.Answer) -> some View {
+        Button { answer(value) } label: { Text(title).frame(maxWidth: .infinity) }
+            .buttonStyle(.secondary)
     }
 }
 
-/// "Practice on Tuesday and Thursday?" — offered from the logs, never assumed (P14).
+/// "Practice every Tuesday and Thursday?": offered from the logs, never assumed (P14).
 struct RoutineOfferCard: View {
     let weekdays: Set<Int>
     let decide: (Bool) -> Void
     let adjust: () -> Void
 
+    /// "Tuesday, Thursday" in the athlete's language, Monday first.
+    private var days: String {
+        weekdays.sorted { ($0 + 5) % 7 < ($1 + 5) % 7 }.compactMap { day in
+            let symbols = AppLanguage.weekdayNames
+            return symbols.indices.contains(day - 1) ? symbols[day - 1] : nil
+        }.joined(separator: ", ")
+    }
+
     var body: some View {
-        AuraCard(.body, focus: UnitPoint(x: 0.85, y: 0.2), radius: 180) {
-            VStack(alignment: .leading, spacing: Space.s) {
-                Headline([.icon("person.3.fill"), .strong(tr(" Practice on \(PracticeRoutine.names(weekdays))?")),
-                          .soft(" You've logged it there most weeks.")], size: 24)
-                Text("Say yes and your gym days plan around it.")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-                HStack(spacing: Space.xs) {
-                    Button("Yes") { decide(true) }
-                        .buttonStyle(.primary)
-                    Button("Not quite") { adjust() }
-                        .buttonStyle(.secondary)
-                    Button("No") { decide(false) }
-                        .buttonStyle(.secondary)
-                }
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text(verbatim: tr("Practice every week: \(days)?"))
+                .font(.body.weight(.medium))
+                .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            FitRow(spacing: Space.xs) {
+                Button { decide(true) } label: { Text("Add").frame(maxWidth: .infinity) }
+                Button { adjust() } label: { Text("Change days").frame(maxWidth: .infinity) }
+                Button { decide(false) } label: { Text("No").frame(maxWidth: .infinity) }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .buttonStyle(.secondary)
         }
+        .homeMessage()
     }
 }
 
-
-/// "How long have you been lifting?" for an athlete the setup never asked. It stays until answered: the plan's sets,
-/// jumps and lifts depend on it.
+/// "How long have you done strength training?" for an athlete the setup never asked. It belongs under a finished workout,
+/// never on Home (canon conflict 14); Me → Gym experience asks the same at any time.
 struct ExperienceAskCard: View {
     let answer: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Text("How long have you been lifting?")
+            Text("How long have you done strength training?")
                 .font(.body.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
-            Text("Your plan has assumed some experience. Tell it, so sets, jumps and lifts fit you.")
+                .fixedSize(horizontal: false, vertical: true)
+            Text("Then your workouts fit you.")
                 .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Answer", action: answer)
                 .buttonStyle(.secondary)
         }
-        .padding(Layout.card)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassSurface()
+        .homeMessage()
     }
 }
 
-/// Morning reminders are off by default: offered once on Home, after a couple
-/// of check-ins. Calm, one tap either way, never asked again.
+/// Check-in reminders are off by default: offered once on Home. "No thanks" is final here; Me keeps the switch.
 struct ReminderOfferCard: View {
     static let answeredKey = "reminder.offerAnswered"
     let time: String
-    let answer: (Bool) -> Void
+    let onYes: () -> Void
+    let onChangeTime: () -> Void
+    let onNo: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Label("Morning check-in", systemImage: "bell")
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(AppTheme.secondaryText)
-            Text("Want one reminder in the morning? Tap it and the check-in opens.")
-                .font(.body)
+            Text(verbatim: tr("Want a check-in reminder at \(time)?"))
+                .font(.body.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: Space.xs) {
-                // V9: the one action is the charcoal pill, the other glass.
-                Button(tr("Yes, at \(time)")) { answer(true) }
-                    .buttonStyle(.primary)
-                Button("No thanks") { answer(false) }
-                    .buttonStyle(.secondary)
+            FitRow(spacing: Space.xs) {
+                Button(action: onYes) { Text("Yes").frame(maxWidth: .infinity) }
+                Button(action: onChangeTime) { Text("Change the time").frame(maxWidth: .infinity) }
             }
-            Text("Change the time any time in Me → Reminders.")
-                .font(.footnote)
-                .foregroundStyle(AppTheme.secondaryText)
+            .buttonStyle(.secondary)
+            QuietLink("No thanks", action: onNo)
         }
-        .padding(Layout.card)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassSurface()
+        .homeMessage()
     }
 }
