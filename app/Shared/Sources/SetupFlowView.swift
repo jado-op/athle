@@ -123,7 +123,7 @@ public struct SetupFlowView: View {
                     PositionChips(sport: sport, position: $positionSlug, format: $formatSlug)
                 }
             } else {
-                SportChooser(selection: Binding(get: { sportSlug }, set: pickSport))
+                SportChooser(selection: Binding(get: { sportSlug }, set: { pickSport($0) }))
             }
         }
     }

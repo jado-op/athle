@@ -81,12 +81,17 @@ struct SetupFirstWorkoutPage: View {
         }
     }
 
-    /// Started without internet and it came back: the page becomes the real one, unless a workout is open.
+    /// Started without internet and it came back: the page becomes the real one, unless a workout is open. The setup's own
+    /// download has given up by then, so this asks again.
     private func switchToLibrary() async {
         guard !libraryIsHere else { return }
-        for _ in 0..<120 {
+        for attempt in 0..<120 {
             try? await Task.sleep(for: .seconds(2))
             if Task.isCancelled { return }
+            if attempt % 5 == 4, !libraryIsHere {
+                await SportPackInstaller.install(slug: athlete.activeSport?.sportSlug ?? "core", context: modelContext)
+                if Task.isCancelled { return }
+            }
             if libraryIsHere {
                 if launch == nil { read() }
                 return

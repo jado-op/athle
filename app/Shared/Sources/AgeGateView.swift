@@ -33,7 +33,11 @@ public struct AgeGateView: View {
     @State private var turned: Bool
     @FocusState private var focus: BirthdayEntry.Field?
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    #if os(iOS)
     @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
+    #else
+    private let switchControl = false
+    #endif
     private let onEligible: (Date) -> Void
     private let onBack: (() -> Void)?
 
@@ -116,7 +120,9 @@ public struct AgeGateView: View {
             // Moves on by itself once nothing more fits, never while something is being deleted.
             guard entry[field].count > before.count, entry.isFull(field) else { return }
             let order = BirthdayEntry.order()
-            let next = order.firstIndex(of: field).map { order.dropFirst($0 + 1).first { entry[$0].isEmpty } } ?? nil
+            let next: BirthdayEntry.Field? = order.firstIndex(of: field).flatMap { index in
+                order.dropFirst(index + 1).first { later in entry[later].isEmpty }
+            }
             focus = next
         })
     }
