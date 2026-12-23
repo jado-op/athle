@@ -1,5 +1,7 @@
 import XCTest
+#if canImport(Engine)
 @testable import Engine
+#endif
 
 final class GameLineTests: XCTestCase {
     func testHomeAwayWord() {
@@ -40,6 +42,32 @@ final class GameLineTests: XCTestCase {
         XCTAssertEqual(GameLine.askResult(pastGames: [("a", d(2)), ("b", d(5))], results: ["b"], now: now), "a")
         XCTAssertNil(GameLine.askResult(pastGames: [("a", d(2))], results: ["a"], now: now))
         XCTAssertNil(GameLine.askResult(pastGames: [("a", d(9))], results: [], now: now))
+    }
+
+    private func plan(_ titles: [String], from start: Date, minutes: Int? = nil) -> PlanRecord {
+        PlanRecord(builtAt: start, days: titles.enumerated().map { offset, title in
+            PlannedDay(date: Calendar.current.date(byAdding: .day, value: offset, to: Calendar.current.startOfDay(for: start))!,
+                       items: [TrainingCalendar.Item(kind: .workout, state: .planned, title: title)], minutes: minutes)
+        })
+    }
+
+    func testMovedTellsOnlyRealChangesOnOtherDays() {
+        let now = Date(), cal = Calendar.current
+        let old = plan(["Legs", "Legs", "Core", "Upper body", "Core"], from: now)
+        let new = plan(["Core", "Upper body", "Core", "Match", "Legs"], from: now)
+        let moved = GameLine.moved(from: old, to: new, except: cal.date(byAdding: .day, value: 3, to: now)!, now: now)
+        XCTAssertEqual(moved.count, 2, "not today, not the game's own day, not an unchanged day")
+        XCTAssertTrue(moved[0].hasSuffix(": Legs → Upper body"))
+        XCTAssertTrue(GameLine.moved(from: old, to: old, except: now, now: now).isEmpty)
+        XCTAssertTrue(GameLine.moved(from: nil, to: new, except: now, now: now).isEmpty)
+    }
+
+    func testDayBeforeNamesThatDay() {
+        let now = Date(), cal = Calendar.current
+        let record = plan(["Legs", "Core", "Upper body", "Match"], from: now, minutes: 25)
+        XCTAssertTrue(GameLine.dayBefore(cal.date(byAdding: .day, value: 3, to: now)!, in: record, now: now)?.hasSuffix(": Upper body · 25 min") ?? false)
+        XCTAssertNil(GameLine.dayBefore(now, in: record, now: now), "yesterday is no plan")
+        XCTAssertNil(GameLine.dayBefore(now, in: nil, now: now))
     }
 
     func testChanceChoicesKeepTheirWord() {

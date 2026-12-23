@@ -31,6 +31,8 @@ struct CompetitionHubView: View {
     /// The game being changed or deleted.
     @State private var editingGame: Competition?
     @State private var leaned = false
+    /// F212: after adding: what really moved in the plan (empty: nothing did). nil = no note.
+    @State private var addedNote: [String]?
     /// Bumped after a game is added, so the lists redraw.
     @State private var revision = 0
 
@@ -102,33 +104,23 @@ struct CompetitionHubView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Layout.section) {
-                    // What the rating just taught the twin; tap closes the hub and opens it.
-                    TwinPulseLine(sources: [.gameRating]) { dismiss() }
-                    if adding {
-                        VStack(alignment: .leading, spacing: Space.s) {
-                            SpaceSection(1, tr("Add \(family.event)"))
-                            AddGameForm(athlete: athlete, family: family) {
-                                adding = false
-                                revision += 1
-                                onChanged()
-                            }
-                        }
-                    } else {
-                        if let game = askedGame, daysToNext != 0 { resultAsk(game) }
-                        nextSection
-                        if next != nil, !focus.isEmpty { tipSection }
-                        listSection
+            // Not a `Group`: its onAppear would run again each time the form and the overview swap.
+            ZStack {
+                if adding {
+                    AddGameForm(athlete: athlete, family: family) { day in
+                        let before = PlanStore.shared.record
+                        adding = false
+                        revision += 1
+                        // Rebuilds the plan at once, so the note says what really moved.
+                        onChanged()
+                        addedNote = GameLine.moved(from: before, to: PlanStore.shared.record, except: day)
                     }
+                } else {
+                    overview
                 }
-                .padding(.horizontal, Layout.page)
-                .padding(.top, Space.s)
-                .padding(.bottom, Space.xl)
             }
-            .scrollIndicators(.hidden)
             .background(AppBackground(.hero).ignoresSafeArea())
-            .navigationTitle(family.tokens["Events"] ?? "Competitions")
+            .navigationTitle(adding ? tr("Add \(family.event)") : (family.tokens["Events"] ?? "Competitions"))
             .navigationBarTitleDisplayModeInline()
             .toolbar {
                 // V9 popup rule: one round button top left — ✕ closes; while adding a game from inside the hub,
@@ -141,12 +133,12 @@ struct CompetitionHubView: View {
                         ToolbarGlyph(systemImage: backToOverview ? "chevron.left" : "xmark")
                     }
                     .buttonStyle(.pressable)
-                    .accessibilityLabel(backToOverview ? "Back" : "Close")
+                    .accessibilityLabel(backToOverview ? BackWord.button : "Close")
                 }
                 // F211: "+ Add" top right.
                 ToolbarItem(placement: .confirmationAction) {
                     if !adding {
-                        Button { adding = true } label: { ToolbarGlyph(systemImage: "plus") }
+                        Button { addedNote = nil; adding = true } label: { ToolbarGlyph(systemImage: "plus") }
                             .buttonStyle(.pressable)
                             .accessibilityLabel(tr("Add \(family.event)"))
                     }
@@ -163,16 +155,11 @@ struct CompetitionHubView: View {
             }
             .sheet(item: $editingGame) { game in
                 NavigationStack {
-                    ScrollView {
-                        AddGameForm(athlete: athlete, family: family, editing: game, onDelete: delete) {
-                            editingGame = nil
-                            revision += 1
-                            results = CompetitionStore.results()
-                            onChanged()
-                        }
-                        .padding(.horizontal, Layout.page)
-                        .padding(.top, Space.s)
-                        .padding(.bottom, Space.xl)
+                    AddGameForm(athlete: athlete, family: family, editing: game, onDelete: delete) { _ in
+                        editingGame = nil
+                        revision += 1
+                        results = CompetitionStore.results()
+                        onChanged()
                     }
                     .background(AppBackground(.hero).ignoresSafeArea())
                     .navigationTitle(tr("Edit \(family.event)"))
@@ -195,24 +182,86 @@ struct CompetitionHubView: View {
         }
     }
 
+    /// F211: only what is due, in order: the result, the next game, one tip, one list.
+    private var overview: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Layout.section) {
+                // What the rating just taught the twin; tap closes the hub and opens it.
+                TwinPulseLine(sources: [.gameRating]) { dismiss() }
+                if let addedNote { addedCard(addedNote) }
+                if let game = askedGame, daysToNext != 0 { resultAsk(game) }
+                nextSection
+                if let days = daysToNext, !focus.isEmpty { tipSection(days: days) }
+                listSection
+            }
+            .padding(.horizontal, Layout.page)
+            .padding(.top, Space.s)
+            .padding(.bottom, Space.xl)
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    /// F212: "Added." and at most two days the plan really changed.
+    private func addedCard(_ moved: [String]) -> some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("Added.")
+                .font(.body.weight(.medium))
+                .foregroundStyle(AppTheme.ink)
+            if moved.isEmpty {
+                Text("Your plan already fits.").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+            }
+            ForEach(moved, id: \.self) { line in
+                Text(verbatim: line)
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ButtonRow {
+                Button { addedNote = nil } label: { Text("Done") }.buttonStyle(.secondary)
+                Button { addedNote = nil; adding = true } label: { Text("Add another") }.buttonStyle(.secondary)
+            }
+        }
+        .padding(Layout.card)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassSurface()
+    }
+
+    /// Home, away, or nil when the athlete never said.
+    private func side(_ game: Competition) -> Bool? {
+        ScheduleStore.venueUnsaid.contains(game.id) ? nil : game.isHome
+    }
+
     // MARK: Result ask
+
+    /// The outcomes one tap can save: the sport's own (a racket match has no draw). None for a race, a judged sport or a
+    /// tournament: their result is a place or a time, so the form asks it.
+    private func quickOutcomes(_ game: Competition) -> [CompetitionResult.Outcome] {
+        guard game.kind != .tournament else { return [] }
+        return ResultEntry.shape(SportLanguage.of(game.sportSlug).result).outcomes
+    }
 
     /// F211 (a): the last game has no result yet: ask in one tap.
     private func resultAsk(_ game: Competition) -> some View {
         let weekday = game.date.formatted(.dateTime.weekday(.wide))
+        let outcomes = quickOutcomes(game)
         return VStack(alignment: .leading, spacing: Space.s) {
-            Text(tr("\(weekday): how did it go?"))
+            Text(verbatim: tr("How did \(weekday)'s \(family.event) go?"))
                 .font(.title3.weight(.regular))
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            ButtonRow {
-                ForEach([CompetitionResult.Outcome.win, .draw, .loss], id: \.self) { outcome in
-                    Button { quickResult(game, outcome) } label: { Text(verbatim: AppLanguage.t(outcome.title)) }
-                        .buttonStyle(.secondary)
+            if outcomes.isEmpty {
+                Button { resultGame = game } label: { Text("Add result") }
+                    .buttonStyle(.secondary)
+            } else {
+                ButtonRow {
+                    ForEach(outcomes, id: \.self) { outcome in
+                        Button { quickResult(game, outcome) } label: { Text(outcome.title) }
+                            .buttonStyle(.secondary)
+                    }
                 }
+                Button { resultGame = game } label: { Text("Add more").frame(minHeight: 44) }
+                    .buttonStyle(.quiet)
             }
-            Button { resultGame = game } label: { Text("Add more").frame(minHeight: 44) }
-                .buttonStyle(.quiet)
         }
         .padding(Layout.card)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -224,18 +273,9 @@ struct CompetitionHubView: View {
     /// "Friday · in 3 days · 4:00 PM" (the time only when it is known: midnight = unknown).
     private func whenLine(_ game: Competition, days: Int) -> String {
         let calendar = Calendar.current
-        let known = calendar.component(.hour, from: game.date) * 60 + calendar.component(.minute, from: game.date) > 1
+        let known = calendar.component(.hour, from: game.date) * 60 + calendar.component(.minute, from: game.date) > 0
         let time = known ? game.date.formatted(.dateTime.hour().minute()) : nil
         return GameLine.whenLine(weekday: game.date.formatted(.dateTime.weekday(.wide)), days: days, time: time)
-    }
-
-    /// The one true line from the saved plan for that day, nothing made up.
-    private func planLine(_ game: Competition) -> String? {
-        guard let record = PlanStore.loadSaved() else { return nil }
-        let calendar = Calendar.current
-        let day = record.days.first { calendar.isDate($0.date, inSameDayAs: calendar.date(byAdding: .day, value: -1, to: game.date) ?? game.date) }
-        guard let day, !day.isGame, !day.isDayOff, let because = day.publicBecause, !because.isEmpty else { return nil }
-        return because
     }
 
     private var nextSection: some View {
@@ -244,7 +284,7 @@ struct CompetitionHubView: View {
                 AuraCard(.game, focus: UnitPoint(x: 0.22, y: 0.42), radius: 210) {
                     VStack(alignment: .leading, spacing: Space.xs) {
                         HStack(alignment: .top) {
-                            Text(whenLine(next, days: days))
+                            Text(verbatim: whenLine(next, days: days))
                                 .font(.title3)
                                 .foregroundStyle(AppTheme.ink)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -259,12 +299,13 @@ struct CompetitionHubView: View {
                             .buttonStyle(.pressable)
                             .accessibilityLabel(tr("Edit \(family.event)"))
                         }
-                        Text(GameLine.title(word: kindWord(next.kind), isHome: next.isHome, notes: next.notes))
+                        Text(verbatim: GameLine.title(word: kindWord(next.kind), isHome: side(next), notes: next.notes))
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
-                        if let line = planLine(next) {
-                            Text(line).font(.subheadline).foregroundStyle(AppTheme.ink)
+                        // One true line from the plan every screen reads, naming its day.
+                        if let line = GameLine.dayBefore(next.date, in: PlanStore.shared.record) {
+                            Text(verbatim: line).font(.subheadline).foregroundStyle(AppTheme.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -294,11 +335,18 @@ struct CompetitionHubView: View {
 
     // MARK: One tip
 
-    /// F211 (c): one tip with "Why?", the rest behind "N more tips".
-    private var tipSection: some View {
+    /// F211 (c): "Until Friday", one tip with "Show me how", the rest behind "N more tips".
+    private func tipSection(days: Int) -> some View {
         let first = focus[0]
         let rest = Array(focus.dropFirst())
+        let style: Date.FormatStyle = days < 7 ? Date.FormatStyle.dateTime.weekday(.wide) : Date.FormatStyle.dateTime.day().month(.wide)
+        let until = next.map { $0.date.formatted(style) }
         return VStack(alignment: .leading, spacing: Space.s) {
+            if days > 0, let until {
+                Text(verbatim: tr("Until \(until)"))
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
+            }
             Text(verbatim: family.fill(AppLanguage.t(first.title)))
                 .font(.body.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
@@ -307,7 +355,7 @@ struct CompetitionHubView: View {
                 tipDetail(first)
             }
             HStack(spacing: Space.m) {
-                Button { withAnimation(.easeOut(duration: 0.2)) { showWhy.toggle() } } label: { Text("Why?").frame(minHeight: 44) }
+                Button { withAnimation(.easeOut(duration: 0.2)) { showWhy.toggle() } } label: { Text(showWhy ? "Show less" : "Show me how").frame(minHeight: 44) }
                     .buttonStyle(.quiet)
                 if !rest.isEmpty {
                     Button { withAnimation(.easeOut(duration: 0.2)) { moreTips.toggle() } } label: {
@@ -336,7 +384,7 @@ struct CompetitionHubView: View {
                         leaned = true
                         onChanged()
                     } label: {
-                        Text(leaned ? "Your training leans this way now" : "Train more for this")
+                        Text(leaned ? "Your training leans this way now" : "Train for this")
                     }
                     .buttonStyle(.secondary)
                     .disabled(leaned)
@@ -368,16 +416,15 @@ struct CompetitionHubView: View {
 
     /// F211 (d): one list with a switch; every row opens its game (a past one opens its result).
     private var listSection: some View {
-        let comingGames = Array(upcoming.dropFirst().prefix(8))
-        let doneGames = Array(past.prefix(12))
+        let comingGames = Array(upcoming.dropFirst())
+        // Every past game can still get its result.
+        let doneGames = past
         let known = past.compactMap { results[$0.id] }
         let record = CompetitionCoach.record(known)
         return VStack(alignment: .leading, spacing: Space.s) {
-            Picker("", selection: $showResults) {
-                Text(verbatim: tr("Coming up \(comingGames.count)")).tag(false)
-                Text(verbatim: tr("Results \(doneGames.count)")).tag(true)
+            SegmentSwitch(options: [false, true], selection: $showResults) { results in
+                results ? tr("Results \(doneGames.count)") : tr("Coming up \(comingGames.count)")
             }
-            .pickerStyle(.segmented)
             if showResults, let words = GameLine.record(wins: record.wins, draws: record.draws, losses: record.losses) {
                 Text(verbatim: words).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
             }
@@ -387,21 +434,21 @@ struct CompetitionHubView: View {
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
             } else {
-                VStack(spacing: 0) {
+                LazyVStack(spacing: 0) {
                     ForEach(Array(games.enumerated()), id: \.element.id) { index, game in
                         if index > 0 { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
                         Button { if showResults { resultGame = game } else { editingGame = game } } label: { HStack(spacing: Space.s) {
-                            Text(game.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+                            Text(verbatim: game.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
                                 .font(.telemetry(12))
                                 .foregroundStyle(AppTheme.secondaryText)
                                 .frame(width: 96, alignment: .leading)
-                            Text(GameLine.title(word: kindWord(game.kind), isHome: game.isHome, notes: game.notes))
+                            Text(verbatim: GameLine.title(word: kindWord(game.kind), isHome: side(game), notes: game.notes))
                                 .font(.subheadline)
                                 .foregroundStyle(AppTheme.ink)
                                 .lineLimit(2)
                             Spacer(minLength: Space.xs)
                             if showResults {
-                                Text(results[game.id]?.summary ?? tr("Add result"))
+                                Text(verbatim: results[game.id]?.summary ?? tr("Add result"))
                                     .font(.subheadline.weight(.medium))
                                     .foregroundStyle(AppTheme.ink)
                             }
@@ -433,7 +480,8 @@ struct AddGameForm: View {
     var editing: Competition? = nil
     /// Deleting is the owner's job (it closes the sheet before the model goes).
     var onDelete: ((Competition) -> Void)? = nil
-    let onSaved: () -> Void
+    /// The day it was saved for.
+    let onSaved: (Date) -> Void
 
     @Environment(\.modelContext) private var modelContext
     @State private var day = Calendar.current.startOfDay(for: .now)
@@ -468,8 +516,10 @@ struct AddGameForm: View {
 
     /// The sport's own word, plus Tournament only when that is a different word.
     private var kindOptions: [CompetitionKind] {
-        var options: [CompetitionKind] = family.event == "meet" ? [.meet] : family.event == "tournament" ? [] : [.game]
-        if family.event != "tournament" { options.append(.tournament) } else { options = [.tournament] }
+        // `.game` is the sport's usual event whatever its word: `.meet` and `.tournament` are the key events the plan
+        // tapers ten days for, so a swimmer's weekly meet must not become one by itself.
+        var options: [CompetitionKind] = [.game]
+        if family.event != "tournament" { options.append(.tournament) }
         if let current = editing?.kind, !options.contains(current) { options.append(current) }
         return options
     }
@@ -486,7 +536,7 @@ struct AddGameForm: View {
     private func calendarCard(_ game: Competition) -> some View {
         VStack(alignment: .leading, spacing: Space.m) {
             VStack(alignment: .leading, spacing: Space.xs) {
-                Text(game.date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated).hour().minute()))
+                Text(verbatim: calendarWhen(game))
                     .font(.body.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                 if let note = game.notes, !note.isEmpty {
@@ -516,27 +566,51 @@ struct AddGameForm: View {
         }
     }
 
+    /// Midnight = no start time in the calendar: only the day then.
+    private func calendarWhen(_ game: Competition) -> String {
+        let clock = Calendar.current.dateComponents([.hour, .minute], from: game.date)
+        let known = (clock.hour ?? 0) * 60 + (clock.minute ?? 0) > 0
+        return known ? game.date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated).hour().minute())
+            : game.date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))
+    }
+
     private var saveTitle: String {
         if editing != nil { return "Save changes" }
         guard dayChosen else { return "Pick a day" }
         return tr("Add \(family.event) · \(day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))")
     }
 
+    /// The button stays at the bottom and names the day; a game from the calendar has nothing to save.
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.xl) {
-            Text(editing == nil ? "Your week rearranges around it — heavy work early, sharp and fresh on the day."
-                                : "Change anything — your week rearranges around the new day.")
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
+        Group {
             if let game = editing, CalendarSync.isImported(game) {
-                calendarCard(game)
+                ScrollView {
+                    calendarCard(game)
+                        .padding(.horizontal, Layout.page)
+                        .padding(.top, Space.s)
+                        .padding(.bottom, Space.xl)
+                }
             } else {
+                PageWithButton(button: saveTitle, enabled: dayChosen, underBar: true, action: save) { fields } link: { EmptyView() }
+            }
+        }
+        .onAppear { load() }
+    }
+
+    private var fields: some View {
+        VStack(alignment: .leading, spacing: Space.xl) {
+            if editing != nil {
+                Text("Change anything — your week rearranges around the new day.")
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Group {
                 // F212: nothing is chosen for the athlete. Day chips first, "Other day" opens the month grid.
                 group("Which day?") {
                     VStack(alignment: .leading, spacing: Space.s) {
                         if editing == nil {
-                            HStack(spacing: Space.xs) {
+                            FitRow(spacing: Space.xs) {
                                 ForEach(Array(dayOptions.enumerated()), id: \.offset) { _, option in
                                     chip(option.formatted(.dateTime.weekday(.abbreviated).day()),
                                          on: dayChosen && !showGrid && Calendar.current.isDate(day, inSameDayAs: option)) {
@@ -582,7 +656,7 @@ struct AddGameForm: View {
                         .fieldSurface()
                 }
                 // Type and home or away: under More, nothing chosen for the athlete.
-                DisclosureGroup(isExpanded: $showMore) {
+                FoldRow(title: "More", isOpen: $showMore) {
                     VStack(alignment: .leading, spacing: Space.m) {
                         if kindOptions.count > 1 {
                             group("Type") {
@@ -595,22 +669,13 @@ struct AddGameForm: View {
                         }
                         group("Where") {
                             HStack(spacing: Space.s) {
-                                chip("Home", on: isHome == true) { isHome = true }
+                                chip("At home", on: isHome == true) { isHome = true }
                                 chip("Away", on: isHome == false) { isHome = false }
                             }
                         }
                     }
                     .padding(.top, Space.s)
-                } label: {
-                    Text("More")
                 }
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(AppTheme.ink)
-                .tint(AppTheme.secondaryText)
-                Button(action: save) { HeroCTALabel(saveTitle) }
-                    .buttonStyle(.primary)
-                    .disabled(!dayChosen)
-                    .opacity(dayChosen ? 1 : 0.5)
                 if editing != nil, onDelete != nil {
                     Button(role: .destructive) { confirmingDelete = true } label: {
                         Label(tr("Delete this \(family.event)"), systemImage: "trash")
@@ -619,7 +684,7 @@ struct AddGameForm: View {
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.pressable)
-                    .confirmationDialog("Delete this \(family.event)?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+                    .confirmationDialog(tr("Delete this \(family.event)?"), isPresented: $confirmingDelete, titleVisibility: .visible) {
                         Button("Delete", role: .destructive, action: delete)
                         Button("Cancel", role: .cancel) {}
                     } message: {
@@ -627,10 +692,6 @@ struct AddGameForm: View {
                     }
                 }
             }
-        }
-        .onAppear {
-            if editing == nil, !kindOptions.contains(kind) { kind = kindOptions.first ?? .game }
-            load()
         }
     }
 
@@ -645,7 +706,7 @@ struct AddGameForm: View {
         knowsTime = minutes > 0
         if knowsTime { time = game.date }
         kind = game.kind
-        isHome = game.isHome
+        isHome = ScheduleStore.venueUnsaid.contains(game.id) ? nil : game.isHome
         notes = game.notes ?? ""
         showMore = false
     }
@@ -680,17 +741,22 @@ struct AddGameForm: View {
             }
             game.date = date
             game.kind = kind
-            game.isHome = isHome ?? game.isHome
+            if let isHome {
+                game.isHome = isHome
+                ScheduleStore.venueUnsaid.remove(game.id)
+            }
             game.notes = trimmed.isEmpty ? nil : trimmed
             try? modelContext.save()
-            onSaved()
+            onSaved(date)
             return
         }
-        modelContext.insert(Competition(sportSlug: athlete.activeSport?.sportSlug ?? "general", date: date, kind: kind, isHome: isHome ?? true,
-                                        notes: trimmed.isEmpty ? nil : trimmed, athlete: athlete))
+        let game = Competition(sportSlug: athlete.activeSport?.sportSlug ?? "general", date: date, kind: kind, isHome: isHome ?? true,
+                               notes: trimmed.isEmpty ? nil : trimmed, athlete: athlete)
+        if isHome == nil { ScheduleStore.venueUnsaid.insert(game.id) }
+        modelContext.insert(game)
         DayChoiceStore.gameAdded(on: date)
         try? modelContext.save()
-        onSaved()
+        onSaved(date)
     }
 
     private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
@@ -758,6 +824,13 @@ struct CompetitionResultForm: View {
     @State private var wentWell: Set<String> = []
     @State private var toImprove: Set<String> = []
     @State private var note = ""
+    /// F039: went well, to improve and the note wait here; open when something is in them.
+    @State private var showDetails = false
+    /// The evening already answered "how did it go": one line with Edit instead of asking again.
+    @State private var ratingSaid = false
+
+    /// Why Save is grey, in the words the chips really have.
+    private var missing: String { shape.outcomes.contains(.draw) ? "Pick Won, Draw or Lost" : "Pick Won or Lost" }
 
     var body: some View {
         NavigationStack {
@@ -791,7 +864,17 @@ struct CompetitionResultForm: View {
                             numberField("Place (optional)", text: digits($placeText))
                         }
                     }
-                    group("How it went") {
+                    group("How did it go?") {
+                        if ratingSaid, (1...5).contains(rating) {
+                            HStack(spacing: Space.s) {
+                                Text(verbatim: tr("You said: \(GameEvening.ratings[rating - 1])"))
+                                    .font(.subheadline)
+                                    .foregroundStyle(AppTheme.ink)
+                                Spacer(minLength: 0)
+                                Button { ratingSaid = false } label: { Text("Edit").frame(minHeight: 44) }
+                                    .buttonStyle(.quiet)
+                            }
+                        } else {
                         // F039: the same five words as the evening, one column, nothing preset.
                         VStack(spacing: Space.xs) {
                             ForEach(1...5, id: \.self) { n in
@@ -807,13 +890,19 @@ struct CompetitionResultForm: View {
                                 .accessibilityAddTraits(n == rating ? .isSelected : [])
                             }
                         }
+                        }
                     }
-                    group("Went well") { areaChips($wentWell) }
-                    group("To improve") { areaChips($toImprove) }
-                    group("Note") {
-                        TextField("Anything to remember (optional)", text: $note, axis: .vertical)
-                            .lineLimit(2...4)
-                            .fieldSurface()
+                    FoldRow(title: "Add details", isOpen: $showDetails) {
+                        VStack(alignment: .leading, spacing: Space.xl) {
+                            group("Went well") { areaChips($wentWell) }
+                            group("To improve") { areaChips($toImprove) }
+                            group("Note") {
+                                TextField("Anything to remember (optional)", text: $note, axis: .vertical)
+                                    .lineLimit(2...4)
+                                    .fieldSurface()
+                            }
+                        }
+                        .padding(.top, Space.s)
                     }
                     Button(action: save) { HeroCTALabel("Save") }
                         .buttonStyle(.primary)
@@ -821,13 +910,13 @@ struct CompetitionResultForm: View {
                         .opacity(canSave ? 1 : 0.5)
                     // Why Save is grey.
                     if !canSave {
-                        Text("Pick Won, Draw or Lost")
+                        Text(missing)
                             .font(.footnote)
                             .foregroundStyle(AppTheme.secondaryText)
                     }
                     if let onEditGame {
                         Button(action: onEditGame) {
-                            Text("Edit game")
+                            Text(tr("Edit \(family.event)"))
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
                                 .frame(maxWidth: .infinity, minHeight: 44)
@@ -848,6 +937,8 @@ struct CompetitionResultForm: View {
                     // Said the evening after: shown here, not asked again.
                     if let evening = CompetitionStore.evenings()[competition.id] {
                         rating = evening.rating ?? 0
+                        ratingSaid = rating > 0
+                        showDetails = !evening.wentWell.isEmpty || !evening.toImprove.isEmpty
                         wentWell = Set(evening.wentWell)
                         toImprove = Set(evening.toImprove)
                     }
@@ -874,6 +965,8 @@ struct CompetitionResultForm: View {
                 wentWell = Set(existing.wentWell.isEmpty ? evening?.wentWell ?? [] : existing.wentWell)
                 toImprove = Set(existing.toImprove.isEmpty ? evening?.toImprove ?? [] : existing.toImprove)
                 note = existing.note ?? ""
+                ratingSaid = rating > 0
+                showDetails = !wentWell.isEmpty || !toImprove.isEmpty || !note.isEmpty
             }
         }
     }

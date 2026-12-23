@@ -49,6 +49,32 @@ public enum GameLine {
         return nil
     }
 
+    /// F212: what a new game really moved: days after today whose main thing changed, the game's own day left out, at most
+    /// `most`. "Thursday: Legs → Upper body".
+    public static func moved(from old: PlanRecord?, to new: PlanRecord?, except gameDay: Date, most: Int = 2,
+                             calendar: Calendar = .current, now: Date = .now) -> [String] {
+        guard let old, let new else { return [] }
+        let today = calendar.startOfDay(for: now)
+        return Array(new.days.compactMap { after -> String? in
+            guard calendar.startOfDay(for: after.date) > today, !calendar.isDate(after.date, inSameDayAs: gameDay),
+                  let before = old.day(on: after.date, calendar: calendar), before.title != after.title else { return nil }
+            let weekday = after.date.formatted(.dateTime.weekday(.wide))
+            return tr("\(weekday): \(before.title) → \(after.title)")
+        }.prefix(most))
+    }
+
+    /// The day before the game, as the saved plan has it: "Thursday: Upper body · 25 min". nil when there is no such day
+    /// after today, or it is a day off (its reason may be private).
+    public static func dayBefore(_ game: Date, in record: PlanRecord?, calendar: Calendar = .current, now: Date = .now) -> String? {
+        guard let record, let date = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: game)),
+              date >= calendar.startOfDay(for: now), let day = record.day(on: date, calendar: calendar),
+              !day.isGame, !day.isDayOff else { return nil }
+        let weekday = date.formatted(.dateTime.weekday(.wide))
+        let line = tr("\(weekday): \(day.title)")
+        guard let minutes = day.minutes, minutes > 0 else { return line }
+        return line + " · " + tr("\(minutes) min")
+    }
+
     /// F211: the next game's second line, "Friday · in 3 days · 4:00 PM" (time only when it is known).
     public static func whenLine(weekday: String, days: Int, time: String?) -> String {
         let away = days == 0 ? tr("today") : days == 1 ? tr("tomorrow") : tr("in \(days) days")

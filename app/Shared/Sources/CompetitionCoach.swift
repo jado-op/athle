@@ -46,11 +46,11 @@ public struct CompetitionResult: Codable, Equatable, Sendable, Identifiable {
     /// "Won 2–1", "Placed 3rd · 11.84 s", "1:02.45" (a time without a place).
     public var summary: String {
         let value = score.flatMap { $0.isEmpty ? nil : $0 }
-        guard outcome == .placed else { return [outcome.title, value].compactMap { $0 }.joined(separator: " ") }
+        guard outcome == .placed else { return [AppLanguage.t(outcome.title), value].compactMap { $0 }.joined(separator: " ") }
         let place = placement.map { tr("Placed \(CompetitionCoach.ordinal($0))") }
         let text = [place, value].compactMap { $0 }.joined(separator: " · ")
         // Saved for how it went, without a place or a time.
-        return text.isEmpty ? "Finished" : text
+        return text.isEmpty ? tr("Finished") : text
     }
 }
 
@@ -314,8 +314,8 @@ public enum CompetitionCoach {
         for insight in insights {
             switch insight {
             case .sleepBeforeGames:
-                add(CompetitionFocus(id: "sleep", title: "Bank sleep before the {event}",
-                               detail: "Your twin sees short nights before {events}. Bed 30 minutes earlier on the three nights before.",
+                add(CompetitionFocus(id: "sleep", title: "Sleep more before the {event}",
+                               detail: "Your nights before {events} are short. Go to bed 30 minutes earlier on the three nights before.",
                                briefingID: "sleep-before-games", goal: nil))
             case .gameDayFuel:
                 // Nutrition advice stays held until a dietitian has reviewed it (Phase 3.1 §7): the athlete's own

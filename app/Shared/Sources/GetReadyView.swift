@@ -52,7 +52,7 @@ struct GetReadyView: View {
                     }
                     if let bestGames {
                         VStack(alignment: .leading, spacing: Space.xxs) {
-                            Text("From your twin")
+                            Text(verbatim: tr("What your best \(family.events) share"))
                                 .font(.footnote.weight(.medium))
                                 .foregroundStyle(AuraTone.mind.mark)
                             Text(bestGames.text).font(.subheadline).foregroundStyle(AppTheme.ink)
@@ -73,7 +73,7 @@ struct GetReadyView: View {
             }
             .scrollIndicators(.hidden)
             .background(AppBackground(.hero).ignoresSafeArea())
-            .navigationTitle(tr("Get ready"))
+            .navigationTitle("Get ready")
             .navigationBarTitleDisplayModeInline()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
