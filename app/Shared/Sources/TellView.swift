@@ -309,10 +309,11 @@ struct TellView: View {
                 } else {
                     ForEach(Array(lessons)) { lesson in
                         Button {
-                            CampusLaunch.shared.pendingLessonID = lesson.id
                             dismiss()
+                            // Campus starts the lesson as soon as the id is set, so only once this sheet has gone.
                             Task { @MainActor in
                                 try? await Task.sleep(for: .milliseconds(600))
+                                CampusLaunch.shared.pendingLessonID = lesson.id
                                 AcademyNavigation.shared.showingLessons = true
                             }
                         } label: {

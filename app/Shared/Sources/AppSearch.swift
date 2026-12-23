@@ -182,7 +182,7 @@ enum AppSearch {
                 let done = learned.contains(lesson.id)
                 guard done || index == 0 || learned.contains(topic.lessons[index - 1].id) else { return nil }
                 return AppSearchEntry(id: "lesson.\(lesson.id)", section: .lessons, title: lesson.title,
-                                      detail: tr("\(topic.title) · \(lesson.minutes) min\(done ? " · done" : "")"),
+                                      detail: done ? tr("\(topic.title) · \(lesson.minutes) min · done") : tr("\(topic.title) · \(lesson.minutes) min"),
                                       systemImage: "graduationcap.fill", keywords: [topic.title, topic.subtitle], target: .lesson(lesson.id))
             }
         }
