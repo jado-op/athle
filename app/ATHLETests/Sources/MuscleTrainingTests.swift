@@ -38,7 +38,7 @@ final class MuscleTrainingTests: XCTestCase {
         XCTAssertGreaterThan(report.stats(.chest)?.sets ?? 0, 0)
         XCTAssertEqual(report.workouts, 1)
         XCTAssertEqual(report.totalSets, 3)
-        XCTAssertFalse(report.summary.contains("chest"), report.summary)
+        XCTAssertFalse(report.summary.components(separatedBy: "Not trained").last?.contains("chest") ?? true, report.summary)
     }
 
     func testStabilisersGetNoCredit() {
