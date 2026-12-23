@@ -6,6 +6,11 @@ struct SharedByMeView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var workouts: [APIClient.MySharedWorkout]?
     @State private var message: String?
+    /// True only after the server really said "nothing shared": signed out or a failed read never says so (N070).
+    @State private var knownEmpty = false
+    @State private var signedOut = false
+    /// With the athlete, the sign-in line comes with its button.
+    var athlete: Athlete? = nil
     private let apiClient = APIClient(baseURL: AppConfig.backendBaseURL)
 
     var body: some View {
@@ -18,8 +23,11 @@ struct SharedByMeView: View {
                     if let message {
                         Text(message).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                     }
+                    if signedOut, let athlete {
+                        AccountLinkCard(athlete: athlete)
+                    }
                     if let workouts {
-                        if workouts.isEmpty {
+                        if workouts.isEmpty, knownEmpty {
                             Text("You haven't shared a workout.")
                                 .font(.subheadline)
                                 .foregroundStyle(AppTheme.secondaryText)
@@ -57,11 +65,13 @@ struct SharedByMeView: View {
     private func load() async {
         guard let token = try? KeychainTokenStore().read() else {
             workouts = []
+            signedOut = true
             message = "Sign in to see what you shared."
             return
         }
         do {
             workouts = try await apiClient.mySharedWorkouts(sessionToken: token)
+            knownEmpty = workouts?.isEmpty ?? false
         } catch {
             workouts = []
             message = "Couldn't load them — check your connection."
