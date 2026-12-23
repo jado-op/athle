@@ -33,4 +33,18 @@ final class GameLineTests: XCTestCase {
         XCTAssertNil(CompetitionStore.results(defaults)["old"])
         XCTAssertEqual(CompetitionStore.outlooks(defaults)["cal-x"]?.chance, 70)
     }
+
+    func testAskResultOnlyRecentUnresulted() {
+        let cal = Calendar.current, now = Date()
+        let d: (Int) -> Date = { cal.date(byAdding: .day, value: -$0, to: now)! }
+        XCTAssertEqual(GameLine.askResult(pastGames: [("a", d(2)), ("b", d(5))], results: ["b"], now: now), "a")
+        XCTAssertNil(GameLine.askResult(pastGames: [("a", d(2))], results: ["a"], now: now))
+        XCTAssertNil(GameLine.askResult(pastGames: [("a", d(9))], results: [], now: now))
+    }
+
+    func testChanceChoicesKeepTheirWord() {
+        for choice in ChanceChoice.allCases { XCTAssertEqual(ChanceChoice.from(chance: choice.rawValue), choice) }
+        XCTAssertEqual(ChanceChoice.from(chance: 50), .even)
+        XCTAssertEqual(ChanceChoice.from(chance: 100), .favourite)
+    }
 }

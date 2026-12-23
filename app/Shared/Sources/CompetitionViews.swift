@@ -19,8 +19,11 @@ struct CompetitionHubView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @State private var results = CompetitionStore.results()
-    @State private var chance: Double = 50
-    @State private var editingResult = false
+    /// F211: "Get ready" is its own page; the list switches between what is coming and what is done.
+    @State private var gettingReady = false
+    @State private var showResults = false
+    @State private var showWhy = false
+    @State private var moreTips = false
     /// F215: any past game opens its result (Edit game is on that page).
     @State private var resultGame: Competition?
     @State private var reading: Briefing?
@@ -28,8 +31,6 @@ struct CompetitionHubView: View {
     /// The game being changed or deleted.
     @State private var editingGame: Competition?
     @State private var leaned = false
-    @State private var routine: MindsetRoutine?
-    @State private var showingVisualizationPaywall = false
     /// Bumped after a game is added, so the lists redraw.
     @State private var revision = 0
 
@@ -45,7 +46,6 @@ struct CompetitionHubView: View {
             try? context.save()
             revision += 1
             results = CompetitionStore.results()
-            if let next { chance = Double(CompetitionStore.outlooks()[next.id]?.chance ?? 50) }
             onChanged()
         }
     }
@@ -87,26 +87,17 @@ struct CompetitionHubView: View {
             .first { $0.id.hasPrefix("games.best.") }
     }
 
-    /// Sections in the order they show; numbered by what is actually on screen.
-    private enum Section: CaseIterable { case next, comingUp, gamePrep, focus, last, record }
-
-    /// Game prep comes right under the next game on game day, and when the
-    /// hub was opened for it.
-    private var sections: [Section] {
-        let prepFirst = opening == .gamePrep || daysToNext == 0
-        var shown: [Section] = [.next]
-        if prepFirst { shown.append(.gamePrep) }
-        // V8: what to work on sits right under the countdown.
-        shown.append(.focus)
-        if upcoming.count > 1 { shown.append(.comingUp) }
-        if !prepFirst { shown.append(.gamePrep) }
-        shown.append(.last)
-        if !past.isEmpty { shown.append(.record) }
-        return shown
+    /// F211: the last game (up to 7 days ago) that still has no result: the card on top asks for it.
+    private var askedGame: Competition? {
+        let id = GameLine.askResult(pastGames: past.map { (id: $0.id, date: $0.date) }, results: Set(results.keys))
+        return past.first { $0.id == id }
     }
 
-    private func number(_ section: Section) -> Int {
-        (sections.firstIndex(of: section) ?? 0) + 1
+    /// Saves Won / Draw / Lost at once; nothing else is made up (rating 0 = not said). Details open from the list.
+    private func quickResult(_ game: Competition, _ outcome: CompetitionResult.Outcome) {
+        CompetitionStore.save(CompetitionResult(id: game.id, outcome: outcome, rating: 0))
+        results = CompetitionStore.results()
+        onChanged()
     }
 
     var body: some View {
@@ -115,15 +106,20 @@ struct CompetitionHubView: View {
                 VStack(alignment: .leading, spacing: Layout.section) {
                     // What the rating just taught the twin; tap closes the hub and opens it.
                     TwinPulseLine(sources: [.gameRating]) { dismiss() }
-                    ForEach(sections, id: \.self) { section in
-                        switch section {
-                        case .next: nextSection
-                        case .comingUp: comingUpSection
-                        case .gamePrep: gamePrepSection
-                        case .focus: focusSection
-                        case .last: lastSection
-                        case .record: historySection
+                    if adding {
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            SpaceSection(1, tr("Add \(family.event)"))
+                            AddGameForm(athlete: athlete, family: family) {
+                                adding = false
+                                revision += 1
+                                onChanged()
+                            }
                         }
+                    } else {
+                        if let game = askedGame, daysToNext != 0 { resultAsk(game) }
+                        nextSection
+                        if next != nil, !focus.isEmpty { tipSection }
+                        listSection
                     }
                 }
                 .padding(.horizontal, Layout.page)
@@ -147,10 +143,18 @@ struct CompetitionHubView: View {
                     .buttonStyle(.pressable)
                     .accessibilityLabel(backToOverview ? "Back" : "Close")
                 }
+                // F211: "+ Add" top right.
+                ToolbarItem(placement: .confirmationAction) {
+                    if !adding {
+                        Button { adding = true } label: { ToolbarGlyph(systemImage: "plus") }
+                            .buttonStyle(.pressable)
+                            .accessibilityLabel(tr("Add \(family.event)"))
+                    }
+                }
             }
             .onAppear {
-                if let next { chance = Double(CompetitionStore.outlooks()[next.id]?.chance ?? 50) }
                 if opening == .addGame { adding = true }
+                if opening == .gamePrep, next != nil { gettingReady = true }
                 loadTwinInsights()
             }
             .fullScreenCover(item: $reading) { briefing in
@@ -185,158 +189,98 @@ struct CompetitionHubView: View {
                     }
                 })
             }
-            .sheet(isPresented: $editingResult, onDismiss: { results = CompetitionStore.results() }) {
-                if let last {
-                    CompetitionResultForm(competition: last, existing: results[last.id], family: family, athlete: athlete)
-                }
+            .sheet(isPresented: $gettingReady) {
+                GetReadyView(athlete: athlete, family: family, game: next, bestGames: bestGames)
             }
         }
+    }
+
+    // MARK: Result ask
+
+    /// F211 (a): the last game has no result yet: ask in one tap.
+    private func resultAsk(_ game: Competition) -> some View {
+        let weekday = game.date.formatted(.dateTime.weekday(.wide))
+        return VStack(alignment: .leading, spacing: Space.s) {
+            Text(tr("\(weekday): how did it go?"))
+                .font(.title3.weight(.regular))
+                .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            ButtonRow {
+                ForEach([CompetitionResult.Outcome.win, .draw, .loss], id: \.self) { outcome in
+                    Button { quickResult(game, outcome) } label: { Text(verbatim: AppLanguage.t(outcome.title)) }
+                        .buttonStyle(.secondary)
+                }
+            }
+            Button { resultGame = game } label: { Text("Add more").frame(minHeight: 44) }
+                .buttonStyle(.quiet)
+        }
+        .padding(Layout.card)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassSurface()
     }
 
     // MARK: Next
 
+    /// "Friday · in 3 days · 4:00 PM" (the time only when it is known: midnight = unknown).
+    private func whenLine(_ game: Competition, days: Int) -> String {
+        let calendar = Calendar.current
+        let known = calendar.component(.hour, from: game.date) * 60 + calendar.component(.minute, from: game.date) > 1
+        let time = known ? game.date.formatted(.dateTime.hour().minute()) : nil
+        return GameLine.whenLine(weekday: game.date.formatted(.dateTime.weekday(.wide)), days: days, time: time)
+    }
+
+    /// The one true line from the saved plan for that day, nothing made up.
+    private func planLine(_ game: Competition) -> String? {
+        guard let record = PlanStore.loadSaved() else { return nil }
+        let calendar = Calendar.current
+        let day = record.days.first { calendar.isDate($0.date, inSameDayAs: calendar.date(byAdding: .day, value: -1, to: game.date) ?? game.date) }
+        guard let day, !day.isGame, !day.isDayOff, let because = day.publicBecause, !because.isEmpty else { return nil }
+        return because
+    }
+
     private var nextSection: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            SpaceSection(number(.next), tr("Coming up: \(family.event)"))
-            if adding {
-                AddGameForm(athlete: athlete, family: family) {
-                    adding = false
-                    revision += 1
-                    if let next { chance = Double(CompetitionStore.outlooks()[next.id]?.chance ?? 50) }
-                    onChanged()
-                }
-            } else if let next, let days = daysToNext {
-                // V8: the countdown is the one thing to see — big, on the green games card.
+            if let next, let days = daysToNext {
                 AuraCard(.game, focus: UnitPoint(x: 0.22, y: 0.42), radius: 210) {
                     VStack(alignment: .leading, spacing: Space.xs) {
-                        Text(GameLine.title(word: kindWord(next.kind), isHome: next.isHome, notes: next.notes, withNote: false))
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(AppTheme.secondaryText)
-                        if days > 1 {
-                            BigFigure("\(days)", unit: "days to go", size: 84)
-                        } else {
-                            Text(days == 0 ? "Today" : "Tomorrow")
-                                // V9: big words are thin, like the big figures.
-                                .font(.system(size: 60, weight: .thin))
-                                .tracking(-1.2)
-                                .foregroundStyle(AppTheme.ink)
-                        }
-                        if let note = next.notes, !note.isEmpty {
-                            Text(note)
+                        HStack(alignment: .top) {
+                            Text(whenLine(next, days: days))
                                 .font(.title3)
                                 .foregroundStyle(AppTheme.ink)
                                 .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: Space.s)
+                            Button { editingGame = next } label: {
+                                Image(systemName: "pencil")
+                                    .font(.body.weight(.medium))
+                                    .foregroundStyle(AppTheme.ink)
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.pressable)
+                            .accessibilityLabel(tr("Edit \(family.event)"))
                         }
-                        Text(next.date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated).hour().minute()))
+                        Text(GameLine.title(word: kindWord(next.kind), isHome: next.isHome, notes: next.notes))
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .accessibilityElement(children: .combine)
-                .contentShape(Rectangle())
-                .onTapGesture { editingGame = next }
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction(named: "Edit") { editingGame = next }
-                // The twin, where it helps: before the game, what your best ones share.
-                if let bestGames {
-                    HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                        Image(systemName: "trophy")
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: Space.xxs) {
-                            Text("From your twin")
-                                .font(.footnote.weight(.medium))
-                                .foregroundStyle(AuraTone.mind.mark)
-                            Text(bestGames.text)
-                                .font(.subheadline)
-                                .foregroundStyle(AppTheme.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                            // Its basis says it goes with, never decides (T7).
-                            Text(bestGames.basis)
-                                .font(.footnote)
-                                .foregroundStyle(AppTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let line = planLine(next) {
+                            Text(line).font(.subheadline).foregroundStyle(AppTheme.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .padding(Layout.card)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .glassSurface()
-                    .accessibilityElement(children: .combine)
                 }
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    HStack {
-                        Text("Your chance")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(AppTheme.ink)
-                        Spacer()
-                        Text("\(Int(chance))% · \(CompetitionCoach.chanceWord(Int(chance)))")
-                            .font(.subheadline.weight(.medium).monospacedDigit())
-                            .foregroundStyle(AuraTone.game.mark)
-                    }
-                    Slider(value: $chance, in: 0...100, step: 5, onEditingChanged: { editing in
-                        if !editing { CompetitionStore.save(CompetitionOutlook(id: next.id, chance: Int(chance))) }
-                    })
-                    // V9: system controls are charcoal.
-                    .tint(AppTheme.accent)
-                    Text("Your own read — how you rate it, not a prediction.")
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.quietText)
-                }
-                .padding(Layout.card)
-                .glassSurface()
-                ButtonRow {
-                    Button { editingGame = next } label: { Text("Edit or delete") }
-                        .buttonStyle(.secondary)
-                    Button { adding = true } label: { Text("Add another") }
-                        .buttonStyle(.secondary)
+                if days == 0 {
+                    Button { gettingReady = true } label: { HeroCTALabel("Get ready") }.buttonStyle(.primary)
+                } else {
+                    Button { gettingReady = true } label: { Text("Get ready") }.buttonStyle(.secondary)
                 }
             } else {
-                // V9: a calm empty state, the one action under it.
-                EmptyNote(systemImage: "calendar", title: "Nothing planned yet.")
+                // V9: a calm empty state, the one action under it (the first game asks for nothing else).
+                EmptyNote(systemImage: "calendar", title: tr("Nothing planned yet. Add one and the plan works around it."))
                 Button { adding = true } label: { HeroCTALabel(tr("Add your next \(family.event)")) }
                     .buttonStyle(.primary)
             }
-        }
-    }
-
-    // MARK: Coming up
-
-    /// Everything planned after the next one (added here, by Tell ATHLE
-    /// or from a team calendar).
-    private var comingUpSection: some View {
-        let games = Array(upcoming.dropFirst().prefix(8))
-        return VStack(alignment: .leading, spacing: Space.s) {
-            SpaceSection(number(.comingUp), "Coming up") { Text("\(upcoming.count - 1)") }
-            // One list card, like game prep's: rows at least 56 tall, hairlines between them.
-            VStack(spacing: 0) {
-                ForEach(Array(games.enumerated()), id: \.element.id) { index, game in
-                    if index > 0 { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
-                    Button { editingGame = game } label: { HStack(spacing: Space.s) {
-                        Text(game.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-                            .font(.telemetry(12))
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .frame(width: 96, alignment: .leading)
-                        Text(GameLine.title(word: kindWord(game.kind), isHome: game.isHome, notes: game.notes))
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.ink)
-                            .lineLimit(2)
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.vertical, Space.xs)
-                    .frame(minHeight: 56)
-                    .contentShape(Rectangle()) }
-                    .buttonStyle(.pressable)
-                    .accessibilityHint("Edit or delete")
-                }
-            }
-            .padding(.horizontal, Layout.tile)
-            .glassSurface()
         }
     }
 
@@ -348,192 +292,133 @@ struct CompetitionHubView: View {
         }
     }
 
-    // MARK: Game prep
+    // MARK: One tip
 
-    /// Nerves mean you care: two minutes of breathing (free), the guided
-    /// visualization (Pro), and what went well lately, to read before it starts.
-    private var gamePrepSection: some View {
-        let wins = MindsetStore.reflections.map(\.win).filter { !$0.isEmpty }.prefix(3)
+    /// F211 (c): one tip with "Why?", the rest behind "N more tips".
+    private var tipSection: some View {
+        let first = focus[0]
+        let rest = Array(focus.dropFirst())
         return VStack(alignment: .leading, spacing: Space.s) {
-            SpaceSection(number(.gamePrep), "Game prep")
-            Text("Nerves are normal — they mean you care. These get you calm and sharp.")
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.secondaryText)
+            Text(verbatim: family.fill(AppLanguage.t(first.title)))
+                .font(.body.weight(.medium))
+                .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 0) {
-                Button { routine = .breathing } label: {
-                    ListRow(systemImage: "wind", color: AppTheme.secondaryText, title: "2-minute breathing", detail: "Calm your nerves or lock in")
-                }
-                .buttonStyle(.pressable)
-                // The divider starts at the text: ListRow's 28 pt glyph column + its 14 pt gap.
-                Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 28 + Space.m)
-                Button {
-                    if ProAccess.isPro { routine = .visualization } else { showingVisualizationPaywall = true }
-                } label: {
-                    ListRow(systemImage: "eye", color: AppTheme.secondaryText, title: "Visualization", detail: tr("5 minutes: play the \(family.event) in your head first"))
-                }
-                .buttonStyle(.pressable)
+            if showWhy {
+                tipDetail(first)
             }
-            .padding(.horizontal, Layout.tile)
-            .padding(.vertical, Space.xxs)
-            .glassSurface()
-            if !wins.isEmpty {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    Text("Went well lately")
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(AppTheme.secondaryText)
-                    ForEach(Array(wins.enumerated()), id: \.offset) { _, win in
-                        Text(win)
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.ink)
+            HStack(spacing: Space.m) {
+                Button { withAnimation(.easeOut(duration: 0.2)) { showWhy.toggle() } } label: { Text("Why?").frame(minHeight: 44) }
+                    .buttonStyle(.quiet)
+                if !rest.isEmpty {
+                    Button { withAnimation(.easeOut(duration: 0.2)) { moreTips.toggle() } } label: {
+                        Text(moreTips ? tr("Fewer tips") : (rest.count == 1 ? tr("1 more tip") : tr("\(rest.count) more tips")))
+                            .frame(minHeight: 44)
                     }
+                    .buttonStyle(.quiet)
                 }
-                .padding(.top, Space.xs)
             }
-        }
-        .fullScreenCover(item: $routine) { routine in
-            switch routine {
-            case .breathing: BreathingView()
-            case .visualization: VisualizationView(sportName: AthleteStats.sportName(athlete))
-            }
-        }
-        .proFeature(isPresented: $showingVisualizationPaywall, athlete: athlete, feature: .visualization)
-    }
-
-    // MARK: Until the next one
-
-    private var focusSection: some View {
-        VStack(alignment: .leading, spacing: Space.m) {
-            SpaceSection(number(.focus), "Until the next one") { Text(GameLine.tips(focus.count)) }
-            ForEach(Array(focus.enumerated()), id: \.element.id) { index, point in
-                HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                    Text("\(index + 1)")
-                        .font(.title3.weight(.light).monospacedDigit())
-                        .foregroundStyle(AppTheme.secondaryText)
-                        // The rows' one glyph column.
-                        .frame(width: 28, alignment: .leading)
+            if moreTips {
+                ForEach(Array(rest.enumerated()), id: \.element.id) { _, point in
                     VStack(alignment: .leading, spacing: Space.xxs) {
                         Text(verbatim: family.fill(AppLanguage.t(point.title)))
                             .font(.body.weight(.medium))
                             .foregroundStyle(AppTheme.ink)
-                        Text(verbatim: family.fill(AppLanguage.t(point.detail)))
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
-                        if let id = point.briefingID, let briefing = AcademyContent.briefing(id) {
-                            Button { reading = briefing } label: {
-                                Text(tr("Read: \(briefing.title) →"))
-                                    .font(.footnote.weight(.medium))
-                                    .foregroundStyle(AppTheme.ink)
-                                    .multilineTextAlignment(.leading)
-                                    .frame(minHeight: 44)
-                            }
-                            .buttonStyle(.pressable)
-                        }
+                        tipDetail(point)
                     }
                 }
-            }
-            let goals = focus.compactMap { $0.goal.flatMap(Struggle.init(rawValue:)) }
-            if !goals.isEmpty {
-                Button {
-                    var merged = goals
-                    for goal in Struggles.selected where !merged.contains(goal) { merged.append(goal) }
-                    Struggles.selected = Array(merged.prefix(Struggles.maximum))
-                    leaned = true
-                    onChanged()
-                } label: {
-                    Text(leaned ? "Your training leans this way now" : "Lean my training this way")
+                let goals = focus.compactMap { $0.goal.flatMap(Struggle.init(rawValue:)) }
+                if !goals.isEmpty {
+                    Button {
+                        var merged = goals
+                        for goal in Struggles.selected where !merged.contains(goal) { merged.append(goal) }
+                        Struggles.selected = Array(merged.prefix(Struggles.maximum))
+                        leaned = true
+                        onChanged()
+                    } label: {
+                        Text(leaned ? "Your training leans this way now" : "Train more for this")
+                    }
+                    .buttonStyle(.secondary)
+                    .disabled(leaned)
                 }
-                .buttonStyle(.secondary)
-                .disabled(leaned)
             }
         }
     }
 
-    // MARK: Last result
-
-    private var lastSection: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            SpaceSection(number(.last), tr("Last \(family.event)")) {
-                if let last { Text(last.date.formatted(.dateTime.day().month(.abbreviated))) }
-            }
-            if let last {
-                if let result = results[last.id] {
-                    VStack(alignment: .leading, spacing: Space.xs) {
-                        Text(result.summary)
-                            .scaledFont(size: 26, weight: .regular, relativeTo: .title2)
-                            .foregroundStyle(AppTheme.ink)
-                        if let rating = CompetitionStore.rating(for: result.id) { HStack(spacing: Space.xs) {
-                            ForEach(1...5, id: \.self) { n in
-                                Circle().fill(n <= rating ? AppTheme.brightRed : AppTheme.ink.opacity(0.12)).frame(width: 8, height: 8)
-                            }
-                            Text("how it went").font(.caption).foregroundStyle(AppTheme.secondaryText)
-                        } }
-                        if !result.wentWell.isEmpty {
-                            Text(tr("Went well: \(result.wentWell.joined(separator: ", "))"))
-                                .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
-                        }
-                        if !result.toImprove.isEmpty {
-                            Text(tr("To improve: \(result.toImprove.joined(separator: ", "))"))
-                                .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
-                        }
-                        Button("Edit") { editingResult = true }
-                            .buttonStyle(.quiet)
-                    }
-                } else {
-                    Text("How did it go? Two minutes now make the next one better.")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
-                    Button { editingResult = true } label: { HeroCTALabel("Add your result") }
-                        .buttonStyle(.primary)
+    private func tipDetail(_ point: CompetitionFocus) -> some View {
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            Text(verbatim: family.fill(AppLanguage.t(point.detail)))
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            if let id = point.briefingID, let briefing = AcademyContent.briefing(id) {
+                Button { reading = briefing } label: {
+                    Text(tr("Read: \(briefing.title) →"))
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.ink)
+                        .multilineTextAlignment(.leading)
+                        .frame(minHeight: 44)
                 }
-            } else {
-                EmptyNote(systemImage: "trophy", title: tr("Your results show up here after your first \(family.event)."))
+                .buttonStyle(.pressable)
             }
         }
     }
 
-    // MARK: History
+    // MARK: Coming up | Results
 
-    private var historySection: some View {
+    /// F211 (d): one list with a switch; every row opens its game (a past one opens its result).
+    private var listSection: some View {
+        let comingGames = Array(upcoming.dropFirst().prefix(8))
+        let doneGames = Array(past.prefix(12))
         let known = past.compactMap { results[$0.id] }
         let record = CompetitionCoach.record(known)
-        let games = Array(past.prefix(8))
         return VStack(alignment: .leading, spacing: Space.s) {
-            SpaceSection(number(.record), "Game record") {
-                if let words = GameLine.record(wins: record.wins, draws: record.draws, losses: record.losses) { Text(verbatim: words) }
+            Picker("", selection: $showResults) {
+                Text(verbatim: tr("Coming up \(comingGames.count)")).tag(false)
+                Text(verbatim: tr("Results \(doneGames.count)")).tag(true)
             }
-            // The same list card as "Coming up".
-            VStack(spacing: 0) {
-                ForEach(Array(games.enumerated()), id: \.element.id) { index, competition in
-                    if index > 0 { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
-                    Button { resultGame = competition } label: { HStack(spacing: Space.s) {
-                        Text(competition.date.formatted(.dateTime.day().month(.abbreviated)))
-                            .font(.telemetry(12))
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .frame(width: 64, alignment: .leading)
-                        Text(competition.notes ?? family.tokens["Event"] ?? "Game")
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.ink)
-                            .lineLimit(1)
-                        Spacer(minLength: Space.xs)
-                        Text(results[competition.id]?.summary ?? tr("Add result"))
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(AppTheme.ink)
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .accessibilityHidden(true)
+            .pickerStyle(.segmented)
+            if showResults, let words = GameLine.record(wins: record.wins, draws: record.draws, losses: record.losses) {
+                Text(verbatim: words).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+            }
+            let games = showResults ? doneGames : comingGames
+            if games.isEmpty {
+                Text(showResults ? tr("Your results show up here after your first \(family.event).") : tr("Nothing else planned."))
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(Array(games.enumerated()), id: \.element.id) { index, game in
+                        if index > 0 { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
+                        Button { if showResults { resultGame = game } else { editingGame = game } } label: { HStack(spacing: Space.s) {
+                            Text(game.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+                                .font(.telemetry(12))
+                                .foregroundStyle(AppTheme.secondaryText)
+                                .frame(width: 96, alignment: .leading)
+                            Text(GameLine.title(word: kindWord(game.kind), isHome: game.isHome, notes: game.notes))
+                                .font(.subheadline)
+                                .foregroundStyle(AppTheme.ink)
+                                .lineLimit(2)
+                            Spacer(minLength: Space.xs)
+                            if showResults {
+                                Text(results[game.id]?.summary ?? tr("Add result"))
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(AppTheme.ink)
+                            }
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.medium))
+                                .foregroundStyle(AppTheme.secondaryText)
+                                .accessibilityHidden(true)
+                        }
+                        .padding(.vertical, Space.xs)
+                        .frame(minHeight: 56)
+                        .contentShape(Rectangle()) }
+                        .buttonStyle(.pressable)
                     }
-                    .padding(.vertical, Space.xs)
-                    .frame(minHeight: 56)
-                    .contentShape(Rectangle()) }
-                    .buttonStyle(.pressable)
-                    .accessibilityHint("Edit or delete")
                 }
+                .padding(.horizontal, Layout.tile)
+                .glassSurface()
             }
-            .padding(.horizontal, Layout.tile)
-            .glassSurface()
         }
     }
 }
