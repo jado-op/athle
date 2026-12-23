@@ -10,21 +10,22 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         Task { @MainActor in await PushSettings.registerIfAllowed() }
         // Background delivery needs its observer queries registered at every launch.
         HealthSync.startIfAllowed()
+        // A SwiftUI app runs in scenes, so UIKit never calls `applicationDidBecomeActive`; this notification does arrive.
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+            Task { await AppDelegate.clearOldReflections() }
+        }
         return true
     }
 
     /// B039: reflection reminders of an earlier night leave the Notification Center once the app is open.
-    func applicationDidBecomeActive(_ application: UIApplication) {
-        Task {
-            let center = UNUserNotificationCenter.current()
-            let delivered = await center.deliveredNotifications()
-            let current = await MainActor.run { DayKey.of(ReflectionSheet.reflectionDay()) }
-            let old = delivered.filter {
-                $0.request.identifier.hasPrefix(ReminderScheduler.reflectionIdentifier)
-                    && (($0.request.content.userInfo["day"] as? String).map { $0 != current } ?? false)
-            }.map(\.request.identifier)
-            if !old.isEmpty { center.removeDeliveredNotifications(withIdentifiers: old) }
-        }
+    nonisolated static func clearOldReflections() async {
+        let center = UNUserNotificationCenter.current()
+        let current = await MainActor.run { DayKey.of(ReflectionSheet.reflectionDay()) }
+        let old = await center.deliveredNotifications().filter {
+            $0.request.identifier.hasPrefix(ReminderScheduler.reflectionIdentifier)
+                && (($0.request.content.userInfo["day"] as? String).map { $0 != current } ?? false)
+        }.map(\.request.identifier)
+        if !old.isEmpty { center.removeDeliveredNotifications(withIdentifiers: old) }
     }
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
@@ -80,9 +81,8 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate, @unc
                    day != DayKey.of(ReflectionSheet.reflectionDay()) {
                     raw = IntentRoute.checkIn.rawValue
                 }
-                if raw == DayCard.todayRoute {
-                    NotificationCenter.default.post(name: IntentRoute.didChange, object: raw)
-                } else if let route = IntentRoute(rawValue: raw) {
+                // "today" (the game note) is a route once IntentRoute has that case; until then the app just opens.
+                if let route = IntentRoute(rawValue: raw) {
                     IntentRoute.set(route)
                     NotificationCenter.default.post(name: IntentRoute.didChange, object: route.rawValue)
                 }
