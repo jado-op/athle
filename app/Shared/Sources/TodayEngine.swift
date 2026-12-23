@@ -464,6 +464,11 @@ enum TodayEngine {
                            done: done, catalogue: catalogue)
     }
 
+    /// Why a performance test isn't done today (nil: it may be), asked like every workout (S5).
+    static func testRefusal(_ test: BenchmarkTest) -> StartCheck? {
+        TestGate.refusal(test.id, hold: trainingHold(), hurting: TodaysPain.areas(), easing: PainFollowUp.returning())
+    }
+
     /// The offered workout when training is held: nil, or the easy movement that's left of it.
     private static func allowedToday(_ session: GeneratedSession, athlete: Athlete, catalogue: Catalogue) -> GeneratedSession? {
         guard trainingHold() != nil else { return session }

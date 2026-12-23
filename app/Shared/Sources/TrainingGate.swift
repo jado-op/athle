@@ -188,6 +188,31 @@ public struct PainProgression: Sendable, Equatable {
     }
 }
 
+/// Performance tests are all-out work ATHLE runs the clock for, so they ask the same gate (S5). Typing in a result that
+/// already happened is never blocked.
+public enum TestGate {
+    /// The areas a test loads. One that isn't listed (most sports' own tests) counts as loading everything: with pain,
+    /// unknown never means safe. "Somewhere else" can't be placed, so it holds every test, as it does every exercise.
+    public static func areas(_ testID: String) -> Set<PainArea> {
+        let legs: Set<PainArea> = [.back, .hip, .leg, .knee, .ankle, .other]
+        switch testID {
+        case "jump", "sprint10", "sprint30": return legs
+        case "pushups", "plank": return [.neck, .shoulder, .chest, .arm, .back, .core, .other]
+        default: return Set(PainArea.allCases).subtracting([.head])
+        }
+    }
+
+    /// Nil: the test may be done. Otherwise why not, in the rule's own words. An area easing back in holds it for all ten
+    /// days ("no max sprints, no new bests").
+    public static func refusal(_ testID: String, hold: TrainingHold?, hurting: Set<PainArea>, easing: [PainArea: Int]) -> StartCheck? {
+        if let hold { return StartCheck(items: [], hold: hold) }
+        let loads = areas(testID)
+        if !loads.isDisjoint(with: hurting) { return StartCheck(items: [], nothingLeft: .pain) }
+        if easing.contains(where: { loads.contains($0.key) && PainReturn.stage($0.value) != nil }) { return StartCheck(items: [], nothingLeft: .painReturn) }
+        return nil
+    }
+}
+
 /// The Watch on its own: pain said on the wrist counts there at once, before the phone has answered.
 public enum WatchGate {
     public struct Start: Equatable, Sendable {

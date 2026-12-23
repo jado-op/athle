@@ -192,6 +192,30 @@ final class TrainingGateTests: XCTestCase {
         XCTAssertEqual(TrainingGate.pickRefusal(easy, hold: hold(sick: true)), .resting, "a sick day: nothing goes in")
     }
 
+    // MARK: Performance tests
+
+    func testNoAllOutTestDuringAHoldOrWithPainInWhatItLoads() {
+        let ids = ["jump", "sprint10", "sprint30", "plank", "pushups", "sport.soccer", "sport.ice-hockey"]
+        for id in ids {
+            XCTAssertNil(TestGate.refusal(id, hold: nil, hurting: [], easing: [:]), "\(id): a healthy athlete was stopped")
+            for reason in [hold { $0.headPainToday = true }, hold { $0.illness = .yes }, hold(sick: true), hold { $0.returningFromIllnessDay = 1 }] {
+                XCTAssertNotNil(reason)
+                XCTAssertEqual(TestGate.refusal(id, hold: reason, hurting: [], easing: [:])?.hold, reason, "\(id) ran during \(reason!.reason.rawValue)")
+            }
+            XCTAssertEqual(TestGate.refusal(id, hold: nil, hurting: [.other], easing: [:])?.nothingLeft, .pain)
+        }
+        for id in ["jump", "sprint10", "sprint30"] {
+            for area in [PainArea.hip, .leg, .knee, .ankle] {
+                XCTAssertEqual(TestGate.refusal(id, hold: nil, hurting: [area], easing: [:])?.nothingLeft, .pain, "\(id) with a painful \(area.rawValue)")
+                XCTAssertEqual(TestGate.refusal(id, hold: nil, hurting: [], easing: [area: 9])?.nothingLeft, .painReturn, "\(id): no max effort on day nine")
+            }
+            XCTAssertNil(TestGate.refusal(id, hold: nil, hurting: [.shoulder], easing: [:]))
+        }
+        for area in [PainArea.shoulder, .arm, .chest] { XCTAssertEqual(TestGate.refusal("pushups", hold: nil, hurting: [area], easing: [:])?.nothingLeft, .pain) }
+        XCTAssertNil(TestGate.refusal("pushups", hold: nil, hurting: [.knee], easing: [:]))
+        XCTAssertNotNil(TestGate.refusal("sport.ice-hockey", hold: nil, hurting: [.knee], easing: [:]), "skater hops")
+    }
+
     // MARK: The next weight
 
     private func steadySessions(_ start: Date, days: [Int], kg: Double = 60) -> [ProgressionSession] {
