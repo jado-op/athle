@@ -10,13 +10,44 @@ struct HealthPermissionView: View {
     @AppStorage("healthPermissionAsked") private var asked = false
     @State private var isRequesting = false
     @State private var details = false
+    /// Allowed: how many nights of the last four weeks came in (nil: not read yet).
+    @State private var nights: Int?
+    @State private var showingHow = false
+    @Environment(\.workoutContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        if let nights {
+            result(nights)
+        } else {
+            ask
+        }
+    }
+
+    /// Something shows at once (F317): what came in, or what to turn on. No data is not an error.
+    private func result(_ nights: Int) -> some View {
+        QuestionStep(
+            question: nights == 0 ? "Nothing there yet" : nights == 1 ? tr("Got 1 night.") : tr("Got \(nights) nights."),
+            hint: nights == 0 ? "Turn on Apple Health in your watch's app." : "Your sleep fills in by itself now.",
+            buttonTitle: "OK",
+            onClose: { finish() },
+            tone: .body,
+            secondaryTitle: nights == 0 && context != nil ? "Show me how" : nil,
+            onSecondary: { showingHow = true },
+            onContinue: { finish() }
+        ) {
+            EmptyView()
+        }
+        .sheet(isPresented: $showingHow) {
+            if let context { HealthConnectionView(athlete: context.athlete) }
+        }
+    }
+
+    private var ask: some View {
         QuestionStep(
             question: "Let your phone fill this in",
             hint: "Sleep, heart and workouts from your watch, band or ring. Stays on this phone. Never shared, never sold.",
-            buttonTitle: isRequesting ? "Connecting…" : "Connect Apple Health",
+            buttonTitle: isRequesting ? "Reading your last 4 weeks…" : "Connect Apple Health",
             buttonEnabled: !isRequesting,
             onClose: { finish() },
             tone: .body,
@@ -84,10 +115,19 @@ struct HealthPermissionView: View {
             await HealthKitManager.shared.requestAuthorization()
             // Only a real ask counts: this also starts the background reading.
             asked = true
-            isRequesting = false
-            finish()
             await HealthDataRepository.shared.reset()
             HealthSync.startIfAllowed()
+            // Read at once, so the body page, Home and the plan have it when this page closes.
+            await HeartStore.refresh()
+            await MeasuredSleepStore.backfill()
+            if let athlete = context?.athlete, !athlete.isDeleted {
+                await ExternalWorkoutStore.refresh(sportSlug: athlete.activeSport?.sportSlug, birthDate: athlete.birthDate)
+                NotificationCenter.default.post(name: ExternalWorkoutStore.changed, object: nil)
+            }
+            NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+            let since = DayKey.of(Calendar.current.date(byAdding: .day, value: -28, to: .now) ?? .now)
+            nights = MeasuredSleepStore.all().keys.filter { $0 >= since }.count
+            isRequesting = false
         }
     }
 
