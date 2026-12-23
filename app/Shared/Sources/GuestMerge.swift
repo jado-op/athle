@@ -203,7 +203,7 @@ enum GuestMerge {
             guard let theirs = account["sessions"], let mine = phone["sessions"] else { return joined(phone, account, deep: false) }
             return account.setting("sessions", joined(mine, theirs, deep: false))
         default:
-            return joined(phone, account, deep: deepValues.contains(key), perDayAndSport: perDayAndSport.contains(key))
+            return joined(phone, account, deep: deepValues.contains(key) || BackupDictionaries.isPack(key), perDayAndSport: perDayAndSport.contains(key))
         }
     }
 

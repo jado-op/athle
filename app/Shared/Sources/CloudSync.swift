@@ -268,6 +268,8 @@ public enum CloudSync {
 
     private static let discardedSessionsKey = "cloud.discardedSessions"
 
+    static var discardedSessionIDs: [String] { UserDefaults.standard.stringArray(forKey: discardedSessionsKey) ?? [] }
+
     /// A workout the athlete discarded: never brought back by a restore.
     static func discard(sessionClientId: String) {
         var ids = UserDefaults.standard.stringArray(forKey: discardedSessionsKey) ?? []
@@ -474,9 +476,11 @@ public enum CloudSync {
 
     static func exportSettings(group: String, _ defaults: UserDefaults = .standard) -> [String: SettingValue] {
         var out: [String: SettingValue] = [:]
-        for (key, value) in defaults.dictionaryRepresentation() where settingGroup(of: key) == group {
+        let stored = defaults.dictionaryRepresentation().filter { settingGroup(of: $0.key) == group && !BackupDictionaries.isPack($0.key) }
+        for (key, value) in stored {
             if let setting = SettingValue(value) { out[key] = setting }
         }
+        if let pack = BackupDictionaries.pack(stored) { out[BackupDictionaries.key(group: group)] = .data(pack) }
         return out
     }
 
@@ -547,12 +551,16 @@ public enum CloudSync {
 
     static func applySettings(_ settings: [String: SettingValue], group: String, to defaults: UserDefaults = .standard) {
         for key in defaults.dictionaryRepresentation().keys where settingGroup(of: key) == group && settings[key] == nil {
-            // A value the backup can't carry (a dictionary: practice kinds, push-up sets) is missing from every copy: missing isn't deleted.
+            // Dictionaries (practice kinds, push-up sets) aren't in copies from older apps: missing isn't deleted.
             if let value = defaults.object(forKey: key), SettingValue(value) == nil { continue }
             defaults.removeObject(forKey: key)
         }
         for (key, value) in settings where settingGroup(of: key) == group {
-            defaults.set(value.object, forKey: key)
+            if BackupDictionaries.isPack(key), case .data(let pack) = value {
+                for (name, dictionary) in BackupDictionaries.unpack(pack) where settingGroup(of: name) == group { defaults.set(dictionary, forKey: name) }
+            } else {
+                defaults.set(value.object, forKey: key)
+            }
         }
     }
 

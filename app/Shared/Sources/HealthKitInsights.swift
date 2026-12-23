@@ -172,7 +172,7 @@ extension HealthKitManager {
                     continuation.resume(throwing: error)
                     return
                 }
-                continuation.resume(returning: (samples as? [HKWorkout] ?? []).filter { !$0.sourceRevision.source.bundleIdentifier.hasPrefix(own) })
+                continuation.resume(returning: (samples as? [HKWorkout] ?? []).filter { WatchTracked.isImported($0, ownBundle: own) })
             }
             store.execute(query)
         }
@@ -414,7 +414,7 @@ extension HealthKitManager {
             let query = HKAnchoredObjectQuery(type: HKObjectType.workoutType(), predicate: predicate, anchor: anchor,
                                               limit: HKObjectQueryNoLimit) { _, samples, deleted, newAnchor, _ in
                 let added = (samples as? [HKWorkout] ?? [])
-                    .filter { !$0.sourceRevision.source.bundleIdentifier.hasPrefix(own) }
+                    .filter { WatchTracked.isImported($0, ownBundle: own) }
                     .map(HealthKitManager.external)
                 continuation.resume(returning: (added, Set((deleted ?? []).map(\.uuid.uuidString)), newAnchor))
             }

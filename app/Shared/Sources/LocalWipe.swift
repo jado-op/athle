@@ -34,6 +34,11 @@ public enum LocalWipe {
         // Long enough for an open sheet (Me) to finish closing before its rows go.
         try? await Task.sleep(nanoseconds: 700_000_000)
 
+        #if os(iOS) && !APP_EXTENSION
+        // The next athlete on this phone must not receive this one's Fitbit or Pixel Watch data: forgotten here before
+        // the rest goes, so a read under way writes nothing back; Google itself is told in the background.
+        let googleToken = GoogleHealthSync.shared.forgetOnThisPhone()
+        #endif
         PushSettings.forget(tokenStore: tokenStore)
         let consent = keepParentConsent ? ParentConsentStore.snapshot() : [:]
         wipeData(context: context, tokenStore: tokenStore, defaults: .standard)
@@ -48,14 +53,16 @@ public enum LocalWipe {
             if let url { try? FileManager.default.removeItem(at: url) }
         }
         #if os(iOS) && !APP_EXTENSION
-        // The next athlete on this phone must not receive this one's Fitbit or Pixel Watch data.
-        await GoogleHealthSync.shared.disconnect()
+        if let googleToken { Task { await GoogleHealthSync.revoke(googleToken) } }
         #endif
         #if canImport(WidgetKit)
         WidgetCenter.shared.reloadAllTimelines()
         #endif
+        PlanStore.shared.reset()
         #if os(iOS) && !APP_EXTENSION
         ProStore.shared.signedOut()
+        // The Watch lets go of its copy too. After a log out it first uploads what only it has.
+        WatchClear.announce(keepsUnsent: keepParentConsent)
         #endif
 
         isWiping = false
@@ -89,6 +96,9 @@ public enum LocalWipe {
             for key in defaults.dictionaryRepresentation().keys { defaults.removeObject(forKey: key) }
         }
         for (key, value) in kept { defaults.set(value, forKey: key) }
+        // iOS's own texts and dates follow the language chosen in the app (`AppLanguage.set` keeps both), never one
+        // nobody chose.
+        if let language = defaults.string(forKey: AppLanguage.storageKey) { defaults.set([language], forKey: "AppleLanguages") }
     }
 
     /// Row by row rather than a store-level batch delete, so the context
