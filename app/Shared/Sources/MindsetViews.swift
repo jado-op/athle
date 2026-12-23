@@ -12,25 +12,38 @@ extension MindsetRoutine: Identifiable {
 /// work — and one optional line on what you learned. Then the day is done.
 /// Tomorrow's plan reads it (ADAPT).
 struct ReflectionSheet: View {
-    let practiceToday: Bool
+    /// The evening's day and what happened on it, kept from when the sheet opened: left open overnight (or redrawn by
+    /// Home at 5:00), the answers still belong to that day and no question disappears from under the athlete.
+    private struct Evening {
+        let day: Date
+        let practiceToday: Bool
+        let gameToRate: (id: String, team: Bool, event: String)?
+        let sportSlug: String?
+        let restDay: Bool
+        let trained: Bool
+        let trainedEffort: Int?
+        let hadGame: Bool
+    }
+    @State private var evening: Evening
+    /// The day being reflected on.
+    private var day: Date { evening.day }
+    private var practiceToday: Bool { evening.practiceToday }
     /// That day's game the athlete hasn't rated yet: the evening asks how they
     /// played (its rating — the hub won't ask again), how much, how hard.
-    var gameToRate: (id: String, team: Bool, event: String)?
+    private var gameToRate: (id: String, team: Bool, event: String)? { evening.gameToRate }
     private var gameToday: Bool { gameToRate != nil }
     /// The sport the evening's practice answer is saved for (a `PracticeLog`).
-    var sportSlug: String?
+    private var sportSlug: String? { evening.sportSlug }
     /// A day without training, practice or a game: no "how hard" question.
-    let restDay: Bool
+    private var restDay: Bool { evening.restDay }
     /// A workout was logged that day (gym, run, Health workout).
-    var trained = false
+    private var trained: Bool { evening.trained }
     /// The hardest effort (0–10) the day's workouts already have: no "how hard"
     /// question then — the day's hardness follows from it.
-    var trainedEffort: Int?
-    /// Practice length from the schedule (minutes), the evening's starting value.
-    var scheduledMinutes: Int?
+    private var trainedEffort: Int? { evening.trainedEffort }
     /// A game that day (with or without a result): its effort isn't known, so
     /// "How hard did today feel?" is asked.
-    var hadGame = false
+    private var hadGame: Bool { evening.hadGame }
     /// Whose twin a rated practice teaches ("Your twin learned …" on Home).
     var athlete: Athlete?
     /// The athlete's sport in its own words.
@@ -90,6 +103,10 @@ struct ReflectionSheet: View {
     /// check-in's pain (no diagnosis; the head goes to the pause).
     @State private var painAreas: Set<PainArea> = []
     @State private var painLevel: PainLevel?
+    /// What this sheet saved about the day's pain, so a corrected answer replaces the first one.
+    @State private var painAnswer: PainAnswer
+    /// The day already has a reflection: there's nothing to skip.
+    @State private var alreadyReflected: Bool
     @State private var paused = DayStatusStore.status() == .concussion
     @State private var saved = false
 
@@ -98,22 +115,18 @@ struct ReflectionSheet: View {
          restDay: Bool = false, trained: Bool = false, trainedEffort: Int? = nil, scheduledMinutes: Int? = nil,
          hadGame: Bool = false, athlete: Athlete? = nil, onSaved: @escaping () -> Void) {
         self.athlete = athlete
-        self.hadGame = hadGame
+        let day = Self.reflectionDay()
+        _evening = State(initialValue: Evening(day: day, practiceToday: practiceToday, gameToRate: gameToRate, sportSlug: sportSlug, restDay: restDay,
+                                               trained: trained, trainedEffort: trainedEffort, hadGame: hadGame))
         _completion = State(initialValue: completion)
-        self.practiceToday = practiceToday
-        self.gameToRate = gameToRate
         if let gameToRate, let evening = CompetitionStore.evenings()[gameToRate.id] {
             _gameRating = State(initialValue: evening.rating)
             _gamePlayed = State(initialValue: evening.played)
             _gameRPE = State(initialValue: evening.rpe)
         }
-        self.sportSlug = sportSlug
-        self.trained = trained
-        self.trainedEffort = trainedEffort
-        self.scheduledMinutes = scheduledMinutes
         // Practice as already known: a watch's minutes and heart-rate read, or
         // tonight's earlier answer.
-        let log = PracticeLogStore.log(on: DayKey.of(Self.reflectionDay()), sportSlug: sportSlug)
+        let log = PracticeLogStore.log(on: DayKey.of(day), sportSlug: sportSlug)
         _practiceRPE = State(initialValue: log?.rpe)
         let fromWatch = log?.note?.hasPrefix("From your ") == true
         // Effort already said (Tell, the morning card) or measured (watch): the dot, never picked.
@@ -127,13 +140,13 @@ struct ReflectionSheet: View {
             _minutesSource = State(initialValue: "from your schedule")
             _minutesKnown = State(initialValue: true)
         }
-        self.restDay = restDay
         self.onSaved = onSaved
-        let existing = MindsetStore.reflection(on: Self.reflectionDay())
+        let existing = MindsetStore.reflection(on: day)
+        _alreadyReflected = State(initialValue: existing != nil)
         _hardness = State(initialValue: existing?.hardness)
         _bodyFeel = State(initialValue: existing?.body)
         _practice = State(initialValue: existing?.practice
-            ?? (EveningPractice.skipped(on: DayKey.of(Self.reflectionDay())) ? EveningOptions.didntGo : nil))
+            ?? (EveningPractice.skipped(on: DayKey.of(day)) ? EveningOptions.didntGo : nil))
         // Chips are the known areas; anything else is the athlete's own note.
         let areas = Set(EveningOptions.areas)
         _wentWell = State(initialValue: Set((existing?.wentWell ?? []).filter { areas.contains($0) }))
@@ -142,10 +155,13 @@ struct ReflectionSheet: View {
         _improveNote = State(initialValue: (existing?.needsWork ?? []).first { !areas.contains($0) } ?? "")
         _learned = State(initialValue: existing?.learned ?? "")
         // Reopened: what was already said about pain tonight is shown, not asked blank.
-        if existing?.body == 4, let pain = PainStore.report(on: Self.reflectionDay()) {
-            _painAreas = State(initialValue: Set(pain.areas))
-            _painLevel = State(initialValue: pain.level)
+        let reported = PainStore.report(on: day)
+        let showsPain = existing?.body == 4 && reported != nil
+        if showsPain, let reported {
+            _painAreas = State(initialValue: Set(reported.areas))
+            _painLevel = State(initialValue: reported.level)
         }
+        _painAnswer = State(initialValue: PainAnswer(before: reported, shown: showsPain))
         let asks = EveningOptions.asksHardness(restDay: restDay, trained: trained, trainedEffort: trainedEffort, game: hadGame && gameToRate == nil)
         _step = State(initialValue: gameToRate.map { $0.team ? Step.gamePlayed : Step.gameRating } ?? (practiceToday ? .practice : asks ? .hardness : .body))
     }
@@ -213,7 +229,6 @@ struct ReflectionSheet: View {
     /// The Monday after the reflected Sunday (nil on any other evening).
     private var nextWeekStart: Date? {
         let calendar = Calendar.current
-        let day = Self.reflectionDay()
         guard calendar.component(.weekday, from: day) == 1 else { return nil }
         return calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: day))
     }
@@ -239,7 +254,7 @@ struct ReflectionSheet: View {
         }
         // Only the question moves between steps; the bar and the button stay where they are.
         .questionFlowHost(step)
-        .sensoryFeedback(trigger: step == .done) { _, isDone in isDone ? (painAreas.isEmpty ? Haptics.done : Haptics.attention) : nil }
+        .sensoryFeedback(trigger: step == .done) { _, isDone in isDone ? (bodyFeel == 4 && !painAreas.isEmpty ? Haptics.attention : Haptics.done) : nil }
     }
 
     @ViewBuilder
@@ -278,7 +293,7 @@ struct ReflectionSheet: View {
             scale("How did your body feel?", EveningOptions.body, selection: $bodyFeel) { skipFooter(.body) }
         case .practice:
             // The day's kind of practice by name ("How did dry land go?"), switchable in one tap.
-            // "Didn't go" is no step on the scale: its bars stay empty.
+            // "Didn't go" is no step on the scale: no bars.
             scale(tr("How did \(practiceKind?.noun ?? words.practice) go?"), EveningOptions.practice + [EveningOptions.skippedPractice],
                   unscaled: EveningOptions.skippedPractice, selection: $practice) {
                 kindSwitch
@@ -291,7 +306,7 @@ struct ReflectionSheet: View {
             scale(words.howDidItGo, GameEvening.ratings, selection: $gameRating) { skipFooter(.gameRating) }
         case .gamePlayed:
             QuestionPage(progress: progress, question: words.didYou, hint: tr("How much of the \(gameToRate?.event ?? "game") you were on."),
-                         buttonTitle: gamePlayed == nil ? nil : "Next", onClose: { dismiss() }, onBack: steps.first == .gamePlayed ? nil : { back() },
+                         buttonEnabled: gamePlayed != nil, onClose: { dismiss() }, onBack: steps.first == .gamePlayed ? nil : { back() },
                          onButton: { next(from: .gamePlayed) }, tone: .mind) {
                 AnswerList(GameEvening.Played.allCases, title: { (played: GameEvening.Played) -> String in played.title },
                            isSelected: { (played: GameEvening.Played) -> Bool in played == gamePlayed }) { (played: GameEvening.Played) in
@@ -303,7 +318,7 @@ struct ReflectionSheet: View {
         case .gameEffort:
             QuestionPage(progress: progress, question: tr("How hard was the \(gameToRate?.event ?? "game") for you?"),
                          hint: tr("Think of the whole \(gameToRate?.event ?? "game"), not just the end."),
-                         buttonTitle: gameRPE == nil ? nil : "Next", onClose: { dismiss() }, onBack: { back() },
+                         buttonEnabled: gameRPE != nil, onClose: { dismiss() }, onBack: { back() },
                          onButton: { next(from: .gameEffort) }, tone: .training) {
                 EffortScale(rating: $gameRPE)
             }
@@ -313,7 +328,7 @@ struct ReflectionSheet: View {
             areas("What should improve next time?", selection: $needsWork, note: $improveNote, placeholder: "One small thing to try (optional)")
         case .nextWeek:
             QuestionPage(progress: progress, question: "Next week looks…", hint: "Exams or a busy school week: two shorter gym sessions at most, and the twin won't compare that week's sleep with your usual.",
-                         buttonTitle: busyNextWeek == nil ? nil : "Save", onClose: { dismiss() }, onBack: { back() },
+                         buttonTitle: "Save", buttonEnabled: busyNextWeek != nil, onClose: { dismiss() }, onBack: { back() },
                          onButton: { next(from: .nextWeek) }, tone: .mind) {
                 AnswerList([false, true], title: { (busy: Bool) -> String in busy ? "Exams or busy with school" : "Normal" },
                            isSelected: { (busy: Bool) -> Bool in busy == busyNextWeek }) { (busy: Bool) in
@@ -374,7 +389,7 @@ struct ReflectionSheet: View {
     @State private var practiceKindName: String?
     private var practiceKind: SportLanguage.PracticeKind? {
         // Only what the athlete picked here or stated before (day, weekday) — never the sport's first kind as a guess.
-        words.kind(named: practiceKindName) ?? PracticeSchedule.statedKind(on: Self.reflectionDay(), sport: words)
+        words.kind(named: practiceKindName) ?? PracticeSchedule.statedKind(on: day, sport: words)
     }
 
     /// "On snow · Dry land": the schedule's guess for the day, one tap to say it was the other.
@@ -407,7 +422,7 @@ struct ReflectionSheet: View {
     /// under the answers, centred, on the page's own background.
     @ViewBuilder
     private func skipFooter(_ current: Step) -> some View {
-        if current == steps.first {
+        if current == steps.first, !alreadyReflected {
             Button("Skip today") { saveNothing() }
                 .buttonStyle(.quiet)
                 .frame(maxWidth: .infinity)
@@ -418,7 +433,7 @@ struct ReflectionSheet: View {
     /// filled in (watch, else schedule): effort × minutes is its load.
     private var practiceEffortPage: some View {
         QuestionPage(progress: progress, question: tr("How hard was \(practiceKind?.noun ?? words.practice)?"), hint: tr("Think of the whole \(words.practice), not just the end."),
-                     buttonTitle: practiceRPE == nil ? nil : "Next", onClose: { dismiss() }, onBack: { back() },
+                     buttonEnabled: practiceRPE != nil, onClose: { dismiss() }, onBack: { back() },
                      onButton: { next(from: .practiceEffort) }, tone: .training) {
             EffortScale(rating: $practiceRPE, estimate: practiceEstimate,
                         estimateNote: practiceEstimate.map { tr("Your watch suggests about \($0) (the dot). How it felt decides.") })
@@ -507,10 +522,9 @@ struct ReflectionSheet: View {
                                     @ViewBuilder extra: () -> Extra) -> some View {
         let current = step
         let backAction: (() -> Void)? = current == steps.first ? nil : { back() }
-        let buttonTitle: String? = selection.wrappedValue == nil ? nil : "Next"
         // One column of words, read top to bottom (easier check-ins), like the morning.
         let rows = options.enumerated().map { CheckInOption($0.element, Double($0.offset + 1)) }
-        return QuestionPage(progress: progress, question: question, buttonTitle: buttonTitle,
+        return QuestionPage(progress: progress, question: question, buttonEnabled: selection.wrappedValue != nil,
                             onClose: { dismiss() }, onBack: backAction, onButton: { next(from: current) }, tone: .mind) {
             ScaleList(options: rows, selected: selection.wrappedValue.flatMap { value in rows.first { $0.scale == value } },
                       unscaled: unscaled.flatMap { title in rows.first { $0.title == title } }) { option in
@@ -577,6 +591,8 @@ struct ReflectionSheet: View {
 
     private func next(from current: Step) {
         guard step == current, let index = steps.firstIndex(of: current) else { return }
+        // Went back and nothing hurts after all: the pain this sheet saved goes again.
+        if current == .body, bodyFeel != 4 { takeBackPain() }
         if index + 1 < steps.count {
             forward = true
             withAnimation(.easeInOut(duration: 0.25)) { step = steps[index + 1] }
@@ -593,7 +609,13 @@ struct ReflectionSheet: View {
 
     /// "Nothing to review today": the day counts as reflected, nothing asked.
     private func saveNothing() {
-        MindsetStore.saveEvening(hardness: nil, body: nil, practice: nil, wentWell: [], needsWork: [], learned: nil, on: Self.reflectionDay())
+        if bodyFeel != 4 { takeBackPain() }
+        // An evening already saved (the Watch, earlier tonight) is never wiped by skipping.
+        if MindsetStore.reflection(on: day) == nil {
+            MindsetStore.saveEvening(hardness: nil, body: nil, practice: nil, wentWell: [], needsWork: [], learned: nil, on: day)
+        }
+        // That evening's reminder goes too (the reflected day's, also after midnight).
+        ReminderScheduler.markDone(reflection: true, now: day)
         onSaved()
         dismiss()
     }
@@ -605,10 +627,22 @@ struct ReflectionSheet: View {
     private func savePain() {
         guard bodyFeel == 4, !painAreas.isEmpty, let painLevel else { return }
         if painAreas.contains(.head), !paused { pauseForHead() }
-        let day = Self.reflectionDay()
-        let report = PainReport.joining(PainStore.report(on: day), day: DayKey.of(day), areas: painAreas, level: painLevel)
+        let report = painAnswer.report(day: DayKey.of(day), areas: painAreas, level: painLevel, stored: PainStore.report(on: day))
         PainStore.set(report, on: day)
         HealthShare.send(kind: "pain", areas: report.areas, level: report.level, day: day)
+        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+    }
+
+    /// The last answer counts: the day's report goes back to what it was before this sheet. A pause for the head stays —
+    /// only the Safety Center lifts it.
+    private func takeBackPain() {
+        guard painAnswer.takeBack(stored: PainStore.report(on: day)) else { return }
+        PainStore.set(painAnswer.before, on: day)
+        if let before = painAnswer.before {
+            HealthShare.send(kind: "pain", areas: before.areas, level: before.level, day: day)
+        } else {
+            HealthShare.send(kind: "painGone", day: day)
+        }
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
     }
 
@@ -617,7 +651,7 @@ struct ReflectionSheet: View {
     /// went. A log from a watch or Tell keeps its minutes and effort.
     private func savePractice() {
         guard practiceToday, let practice else { return }
-        let key = DayKey.of(Self.reflectionDay())
+        let key = DayKey.of(day)
         if practice == EveningOptions.didntGo {
             // Didn't go: an answer this evening gave earlier goes; a log from a
             // watch or Tell stands (something happened then), else no practice that day.
@@ -641,7 +675,7 @@ struct ReflectionSheet: View {
         // The kind it was (on snow, dry land): on the log, and for the plan that day.
         if let kind = practiceKind {
             log.kind = kind.name
-            if practiceKindName != nil { PracticeSchedule.setKind(kind.name, on: Self.reflectionDay()) }
+            if practiceKindName != nil { PracticeSchedule.setKind(kind.name, on: day) }
         }
         // The athlete's own effort and minutes: their word wins over a watch's estimate.
         if let practiceRPE {
@@ -678,7 +712,7 @@ struct ReflectionSheet: View {
             hardness: restDay ? nil : dayHardness, body: bodyFeel, practice: practiceToday && practice != EveningOptions.didntGo ? practice : nil,
             wentWell: order.filter { wentWell.contains($0) } + (wellNote.isEmpty ? [] : [wellNote]),
             needsWork: order.filter { needsWork.contains($0) } + (improve.isEmpty ? [] : [improve]),
-            learned: learned.isEmpty ? nil : learned, on: Self.reflectionDay()
+            learned: learned.isEmpty ? nil : learned, on: day
         )
         // What a rated practice or game taught the twin — never next to pain (its own path).
         let twinBefore = athlete.map { TwinPulse.before($0) }
@@ -690,23 +724,25 @@ struct ReflectionSheet: View {
         if let athlete, let twinBefore, (practiceWent && practiceRPE != nil) || gameRating != nil, bodyFeel != 4 {
             TwinPulse.after(athlete, before: twinBefore, input: .evening)
         }
-        ReminderScheduler.markDone(reflection: true)
+        ReminderScheduler.markDone(reflection: true, now: day)
         // Tonight's answers shape tomorrow: the saved plan (Lock Screen card,
         // Home's Tomorrow) is rebuilt now, not at the next app open.
         defer { NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil) }
         // A very tired body (physical, kept apart from how the day felt): the
         // morning check-in asks how it feels, and today's plan stays easier until then.
+        let tired = AthleteContextStore.all.filter { $0.source == .reflection && $0.kind == .fatigue && Calendar.current.isDate($0.from, inSameDayAs: day) }
         if bodyFeel == 3 {
-            let day = Calendar.current.startOfDay(for: Self.reflectionDay())
             // Saved again the same evening: the one event stands.
-            let known = AthleteContextStore.all.contains { $0.source == .reflection && $0.kind == .fatigue && Calendar.current.isDate($0.from, inSameDayAs: day) }
-            if !known {
-            AthleteContextStore.add(AthleteContextEvent(from: day, kind: .fatigue, source: .reflection,
-                                                        reported: ["Body very tired in the evening"], regions: [.wholeBody], level: 2))
+            if tired.isEmpty {
+                AthleteContextStore.add(AthleteContextEvent(from: Calendar.current.startOfDay(for: day), kind: .fatigue, source: .reflection,
+                                                            reported: ["Body very tired in the evening"], regions: [.wholeBody], level: 2))
             }
+        } else {
+            // Corrected the same evening: the morning doesn't ask about it, tomorrow isn't eased for it.
+            for event in tired where event.status == .open { AthleteContextStore.remove(event.id) }
         }
         // Sometimes one small thing back (V6 §19), never the same one twice in a row.
-        if let today = MindsetStore.reflection(on: Self.reflectionDay()) {
+        if let today = MindsetStore.reflection(on: day) {
             let last = UserDefaults.standard.string(forKey: "reflection.lastInsight")
             if let found = ReflectionInsight.make(today: today, recent: MindsetStore.reflections,
                                                   practiceToday: practiceToday && practice != EveningOptions.didntGo, lastShown: last) {
@@ -730,6 +766,14 @@ struct ReflectionSheet: View {
 
 // MARK: - Breathing
 
+/// Breathing and visualization are followed without touching the phone: it doesn't lock while one runs.
+@MainActor
+private func keepScreenOn(_ on: Bool) {
+    #if os(iOS) && !APP_EXTENSION
+    UIApplication.shared.isIdleTimerDisabled = on
+    #endif
+}
+
 /// A circle that grows as you breathe in and shrinks as you breathe out.
 struct BreathingView: View {
     @Environment(\.dismiss) private var dismiss
@@ -751,6 +795,7 @@ struct BreathingView: View {
                 .padding(.bottom, Layout.actionBottom)
         }
         .appScreen()
+        .onDisappear { keepScreenOn(false) }
         // A new breathing phase: a soft tap (see `Haptics`).
         .sensoryFeedback(Haptics.breath, trigger: lastPhase)
     }
@@ -794,6 +839,7 @@ struct BreathingView: View {
                     guard !Task.isCancelled else { return }
                     MindsetStore.logRoutine(.breathing)
                     finished = true
+                    keepScreenOn(false)
                 }
                 Button("Stop") {
                     if let started = self.startedAt, Date.now.timeIntervalSince(started) >= 60 { MindsetStore.logRoutine(.breathing) }
@@ -848,7 +894,10 @@ struct BreathingView: View {
                     }
                 }
                 .scrollIndicators(.hidden)
-                Button { startedAt = .now } label: { Label("Start", systemImage: "play.fill") }
+                Button {
+                    startedAt = .now
+                    keepScreenOn(true)
+                } label: { Label("Start", systemImage: "play.fill") }
                     .buttonStyle(.primary)
             }
         }
@@ -887,6 +936,7 @@ struct VisualizationView: View {
                 .padding(.bottom, Layout.actionBottom)
         }
         .appScreen()
+        .onDisappear { keepScreenOn(false) }
     }
 
     @ViewBuilder
@@ -978,6 +1028,7 @@ struct VisualizationView: View {
                     cueWord = word.isEmpty ? "Next" : word
                     MindsetStore.cueWord = cueWord
                     step = 0
+                    keepScreenOn(true)
                 } label: {
                     Label("Start", systemImage: "play.fill")
                 }
@@ -988,7 +1039,10 @@ struct VisualizationView: View {
 
     private func advance() {
         guard let step else { return }
-        if step + 1 >= steps.count { MindsetStore.logRoutine(.visualization) }
+        if step + 1 >= steps.count {
+            MindsetStore.logRoutine(.visualization)
+            keepScreenOn(false)
+        }
         self.step = step + 1
     }
 }
