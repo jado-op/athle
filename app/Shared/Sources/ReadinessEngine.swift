@@ -32,7 +32,8 @@ public enum ReadinessEngine {
     /// broad slump does.
     private static let amberThreshold = -0.3
     private static let redThreshold = -1.0
-    private static let minimumHistoryDays = 7
+    /// Full check-ins before today's that a score needs (`BodyScores.checkInsNeeded`: the pages count with the same one).
+    public static let minimumHistoryDays = BodyScores.checkInsNeeded
     /// The swing assumed for an item whose history never (or barely) moved: one point off
     /// stays at baseline-ish (green), two points read amber.
     private static let priorSpread = 1.0

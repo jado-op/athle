@@ -35,6 +35,14 @@ public struct TwinChange: Identifiable, Equatable, Sendable {
     public var lineID: String?
     /// Performances only: whether the newest result is better than the first. Nil: neither good nor bad by itself.
     public var better: Bool? = nil
+    /// Performances: the best against the first ("best 38 kg, was 30 kg"), or where it stands now when the first is still
+    /// the best. Weekly values keep `fromTo`.
+    public var bestLine: String? = nil
+    /// The few words after a name in a row ("+8 kg", "best 2.01 s"). A time never carries a plus: a faster sprint would
+    /// read like a slower one (B115).
+    public var short: String = ""
+
+    public var line: String { bestLine ?? fromTo }
 
     public var since: Date? { points.first?.date }
 }
@@ -71,14 +79,22 @@ public enum TwinChanges {
         // Performing: each performance from its first result in the window to its newest. (First to best could never
         // show a decline; the best stays in Performances.)
         for record in input.performances {
+            // Shown as whole pounds, so the steps, the ends and the gain are the same numbers (N079, N086).
             let history = record.history.filter { $0.date >= since && $0.date <= input.now }
+                .map { record.unit == "lb" ? TwinPoint(date: $0.date, value: $0.value.rounded(), marked: $0.marked) : $0 }
             guard history.count >= 2, let first = history.first, let last = history.last,
                   let span = calendar.dateComponents([.day], from: first.date, to: last.date).day, span >= 14 else { continue }
             let delta = last.value - first.value
             guard abs(delta) > 1e-9, first.value != 0 else { continue }
-            out.append(TwinChange(id: "perf.\(record.id)", area: .performing, name: record.name, points: history, unit: record.unit,
+            let best = history.map(\.value).reduce(first.value) { record.higherIsBetter ? max($0, $1) : min($0, $1) }
+            let improved = best != first.value
+            let shown = { value($0, record.unit) }
+            var entry = TwinChange(id: "perf.\(record.id)", area: .performing, name: record.name, points: history, unit: record.unit,
                                   change: signed(delta, unit: record.unit), fromTo: "\(value(first.value, record.unit)) → \(value(last.value, record.unit))",
-                                  size: abs(delta / first.value), lineID: nil, better: (delta > 0) == record.higherIsBetter))
+                                  size: abs(delta / first.value), lineID: nil, better: (delta > 0) == record.higherIsBetter)
+            entry.bestLine = improved ? tr("best \(shown(best)), was \(shown(first.value))") : tr("now \(shown(last.value)), was \(shown(first.value))")
+            entry.short = record.higherIsBetter ? entry.change : improved ? tr("best \(shown(best))") : tr("now \(shown(last.value))")
+            out.append(entry)
         }
 
         // Changing: the body and the training week, week by week.
@@ -106,9 +122,9 @@ public enum TwinChanges {
             guard abs(delta) >= minimum else { return }
             out.append(TwinChange(id: id, area: area, name: name, points: points, unit: unit, change: signed(delta, unit: unit),
                                   fromTo: "\(value(start, unit)) → \(value(end, unit))",
-                                  size: abs(delta) / (scale ?? max(abs(start), 1e-9)), lineID: lineID))
+                                  size: abs(delta) / (scale ?? max(abs(start), 1e-9)), lineID: lineID, short: signed(delta, unit: unit)))
         }
-        add("body.heart", .changing, "Resting heart", weekly(byDay(input.restingHeart)), unit: "bpm", minimum: 1, lineID: "body.heart")
+        add("body.heart", .changing, "Resting heart rate", weekly(byDay(input.restingHeart)), unit: "bpm", minimum: 1, lineID: "body.heart")
         add("body.hrv", .changing, "Heart rate variability", weekly(byDay(input.variability)), unit: "ms", minimum: 2, lineID: "body.hrv")
         add("habits.sleep", .changing, "Usual sleep", weekly(input.sleep), unit: "h", minimum: 1.0 / 6, lineID: "habits.sleep")
         add("habits.bedtime", .changing, "Falling asleep", weekly(input.bedtimes), unit: "clock", minimum: 10, scale: 600, lineID: "habits.bedtime")
@@ -130,8 +146,9 @@ public enum TwinChanges {
         case "h": return TwinKnowledgeEngine.hours(v)
         case "clock": return SleepSchedule.clock(v)
         case "min": return v >= 60 ? TwinKnowledgeEngine.hours(v / 60) : tr("\(Int(v.rounded())) min")
-        case "/5", "/10": return String(format: "%.1f of %@", v, String(unit.dropFirst()))
-        default: return "\(number(v)) \(unit)"
+        case "/5", "/10": return tr("\(String(format: "%.1f", v)) of \(String(unit.dropFirst()))")
+        // A performance added without a unit is just its number (B114).
+        default: return unit.isEmpty ? number(v) : "\(number(v)) \(unitWord(unit))"
         }
     }
 
@@ -145,9 +162,12 @@ public enum TwinChanges {
         case "h": return tr("\(sign)\(Int((abs(delta) * 60 / 5).rounded()) * 5) min")
         case "min": return abs(delta) >= 60 ? "\(sign)\(TwinKnowledgeEngine.hours(abs(delta) / 60))" : tr("\(sign)\(Int(abs(delta).rounded())) min")
         case "/5", "/10": return "\(sign)\(String(format: "%.1f", abs(delta)))"
-        default: return "\(sign)\(number(abs(delta))) \(unit)"
+        default: return unit.isEmpty ? "\(sign)\(number(abs(delta)))" : "\(sign)\(number(abs(delta))) \(unitWord(unit))"
         }
     }
+
+    /// Units that are words ("reps", "level") in the athlete's language; symbols (kg, s, bpm) stay.
+    static func unitWord(_ unit: String) -> String { unit.count > 3 ? AppLanguage.t(unit) : unit }
 
     /// Whole numbers without decimals, others to one or two places ("92.5", "3.24").
     static func number(_ v: Double) -> String {

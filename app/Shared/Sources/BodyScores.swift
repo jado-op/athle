@@ -8,6 +8,8 @@ import Foundation
 /// no watch and no check-in = no recovery score. The scores describe; the plan still comes from the one brain
 /// (`TodayEngine.todaysPick`), so a number never decides a workout on its own. Foundation only (harness).
 public enum BodyScores {
+    /// Full check-ins before today's that the check-in's own reading needs (`ReadinessEngine`).
+    public static let checkInsNeeded = 7
 
     // MARK: Recovery 1–100 %
 
@@ -40,11 +42,12 @@ public enum BodyScores {
             case high, medium, low
             /// WHOOP's well-known split: 67+ ready, 34–66 moderate, 33 and under low.
             static func of(_ percent: Int) -> Band { percent >= 67 ? .high : percent >= 34 ? .medium : .low }
+            /// The one set of words for recovery, everywhere: Good, OK, Low (canon conflict 2).
             public var word: String {
                 switch self {
-                case .high: "Recovered"
-                case .medium: "Moderate"
-                case .low: "Low"
+                case .high: DayFacts.RecoveryWord.good.title
+                case .medium: DayFacts.RecoveryWord.ok.title
+                case .low: DayFacts.RecoveryWord.low.title
                 }
             }
         }
@@ -55,6 +58,16 @@ public enum BodyScores {
         public var value: String
         /// −1 … +1: how far this part pulled the score down or up.
         public var pull: Double
+        /// What it reads, for the sentence and the page behind its row.
+        public var sign: Sign? = nil
+
+        /// Off its usual, in the direction that costs recovery: the line the page has always used. Breathing and
+        /// temperature are only ever in the list when they are raised, so they count as off whenever they are there.
+        public var isOff: Bool { sign == .breathing || sign == .temperature || pull <= -0.15 }
+    }
+
+    public enum Sign: String, Sendable, Equatable, Hashable, CaseIterable {
+        case hrv, resting, sleep, checkIn, breathing, temperature
     }
 
     /// Each part as a standard step against the athlete's own usual, using the same lines the twin already reads:
@@ -66,23 +79,23 @@ public enum BodyScores {
         var terms: [(weight: Double, z: Double, part: Part)] = []
         if let recent = input.hrvRecent, let usual = input.hrvUsual, recent > 0, usual > 0 {
             let z = clamp(log(recent / usual) / 0.10)
-            terms.append((0.35, z, Part(name: "Heart rate variability", value: tr("\(Int(recent.rounded())) ms · usual \(Int(usual.rounded()))"), pull: z / 2.5)))
+            terms.append((0.35, z, Part(name: "Heart rate variability", value: tr("\(Int(recent.rounded())) ms · usual \(Int(usual.rounded()))"), pull: z / 2.5, sign: .hrv)))
         }
         if let latest = input.restingLatest, let usual = input.restingUsual, usual > 0 {
             let z = clamp(-(latest - usual) / max(3, usual * 0.05))
-            terms.append((0.2, z, Part(name: "Resting heart", value: tr("\(Int(latest.rounded())) bpm · usual \(Int(usual.rounded()))"), pull: z / 2.5)))
+            terms.append((0.2, z, Part(name: "Resting heart", value: tr("\(Int(latest.rounded())) bpm · usual \(Int(usual.rounded()))"), pull: z / 2.5, sign: .resting)))
         }
         if let last = input.sleepLast, let usual = input.sleepUsual {
             let z = clamp(last - usual)
-            terms.append((0.2, z, Part(name: "Sleep", value: tr("\(hours(last)) · usual \(hours(usual))"), pull: z / 2.5)))
+            terms.append((0.2, z, Part(name: "Sleep", value: tr("\(hours(last)) · usual \(hours(usual))"), pull: z / 2.5, sign: .sleep)))
         }
         if let checkIn = input.checkInZ {
             let z = clamp(checkIn)
             terms.append((0.25, z, Part(name: "Your check-in", value: checkIn >= 0.3 ? "better than usual" : checkIn <= -0.3 ? "worse than usual" : "like usual",
-                                        pull: z / 2.5)))
+                                        pull: z / 2.5, sign: .checkIn)))
         }
         // Sleep alone isn't a recovery read: it needs the body (watch) or the athlete's own answer.
-        guard terms.contains(where: { $0.part.name != "Sleep" }) else { return nil }
+        guard terms.contains(where: { $0.part.sign != .sleep }) else { return nil }
         let weight = terms.reduce(0) { $0 + $1.weight }
         var z = terms.reduce(0) { $0 + $1.weight * $1.z } / weight
         // Breathing and temperature only ever take away, and only a little each.
@@ -90,10 +103,12 @@ public enum BodyScores {
         if input.temperatureRaised { z -= 0.3 }
         let percent = min(99, max(1, Int((100 / (1 + exp(-(1.6 * z + 0.66)))).rounded())))
         var parts = terms.map(\.part)
-        if input.breathingRaised { parts.append(Part(name: "Breathing in your sleep", value: "above your usual", pull: -0.12)) }
-        if input.temperatureRaised { parts.append(Part(name: "Wrist temperature", value: "above your usual", pull: -0.12)) }
+        if input.breathingRaised { parts.append(Part(name: "Breathing in your sleep", value: "above your usual", pull: -0.12, sign: .breathing)) }
+        if input.temperatureRaised { parts.append(Part(name: "Wrist temperature", value: "above your usual", pull: -0.12, sign: .temperature)) }
         parts.sort { abs($0.pull) > abs($1.pull) }
-        return Recovery(percent: percent, band: .of(percent), parts: parts)
+        // Never Good when the athlete feels clearly worse than usual: their own answer counts more than the watch.
+        let word = DayFacts.RecoveryWord.of(percent: percent, checkInZ: input.checkInZ)
+        return Recovery(percent: percent, band: word == .good ? .high : word == .ok ? .medium : .low, parts: parts)
     }
 
     // MARK: Strain 0–10
@@ -103,11 +118,14 @@ public enum BodyScores {
         /// 0–10 (session RPE); nil: not rated.
         public var rpe: Int?
         public var name: String
+        /// The workout behind it, so its row can ask how hard it was (nil: practice or a game).
+        public var sessionID: String?
 
-        public init(minutes: Int, rpe: Int?, name: String) {
+        public init(minutes: Int, rpe: Int?, name: String, sessionID: String? = nil) {
             self.minutes = minutes
             self.rpe = rpe
             self.name = name
+            self.sessionID = sessionID
         }
     }
 
@@ -125,13 +143,19 @@ public enum BodyScores {
             // No entry isn't a rest day: the athlete may just not have logged it.
             if parts.isEmpty { return "Nothing logged" }
             return switch value {
-            case ..<0.1: "Rest"
-            case ..<3: "Light"
-            case ..<6: "Moderate"
-            case ..<8: "Hard"
-            default: "Very hard"
+            case ..<3: "A little"
+            case ..<6: "Medium"
+            case ..<8: "A lot"
+            default: "Very much"
             }
         }
+
+        /// Half or more of the minutes were never rated: only the minutes are known, so no word and no number stands for
+        /// them (canon conflict 23: no made-up effort).
+        public var mostlyUnrated: Bool { minutes > 0 && unratedMinutes * 2 >= minutes }
+
+        /// What a page says: the word, or the minutes while nobody said how hard they were. nil: nothing logged.
+        public var shown: String? { parts.isEmpty ? nil : mostlyUnrated ? tr("\(minutes) min") : word }
 
         public var text: String { String(format: "%.1f", value) }
     }
@@ -152,6 +176,24 @@ public enum BodyScores {
                       parts: counted, unratedMinutes: counted.filter { $0.rpe == nil }.reduce(0) { $0 + $1.minutes })
     }
 
+    /// Today's game, by the rule the twin's weekly load uses (`TwinInputBuilder`): the evening's minutes and effort first
+    /// ("didn't play" is nothing, "part of it" never more than what the athlete said), else what the watch measured.
+    /// nil: the game isn't rated and nothing measured it.
+    public static func game(evening: (played: GameEvening.Played?, minutes: Int, rpe: Int?)?, watch: (minutes: Int, effort: Int)?) -> Effort? {
+        let watch = watch.flatMap { $0.minutes > 0 ? $0 : nil }
+        let measured = watch.flatMap { $0.effort > 0 ? $0.effort : nil }
+        if let evening, evening.rpe != nil || evening.played == .benched {
+            let minutes: Int
+            switch evening.played {
+            case .benched?: return nil
+            case .part?: minutes = min(watch?.minutes ?? evening.minutes, evening.minutes)
+            default: minutes = watch?.minutes ?? evening.minutes
+            }
+            return minutes > 0 ? Effort(minutes: minutes, rpe: evening.rpe ?? measured, name: "Game") : nil
+        }
+        return watch.map { Effort(minutes: $0.minutes, rpe: measured, name: "Game") }
+    }
+
     // MARK: Muscle readiness 1–4
 
     public struct Muscle: Sendable, Equatable, Identifiable {
@@ -159,6 +201,14 @@ public enum BodyScores {
         /// 1 = ready for hard work … 4 = just trained hard (owner, 2026-12-08: "1 = ready, 4 = most tired").
         public var score: Int
         public var reason: String
+        /// False: nothing logged for it lately and nothing said, so it is unknown and never called ready (F072).
+        public var known = true
+        /// Days until it is ready again, when the engine names one.
+        public var readyIn: Int?
+        /// Its week is full (`WeekBalance.fullRegions`): the plan holds it back though it feels fresh (B232).
+        public var weekFull = false
+        /// The athlete said it is tired.
+        public var told = false
         public var id: String { region.rawValue }
 
         public var label: String {
@@ -172,9 +222,9 @@ public enum BodyScores {
         public var word: String {
             switch score {
             case 1: "Ready"
-            case 2: "Almost"
-            case 3: "Recovering"
-            default: "Tired"
+            case 2: "Almost ready"
+            case 3: "Tired"
+            default: "Very tired"
             }
         }
     }
@@ -183,10 +233,13 @@ public enum BodyScores {
     /// legs 72 h, upper 48 h, a rated Health workout's own days, a hard run or game on the legs), then its load:
     /// a region full for the week (`WeekBalance.fullRegions`) or still reported tired is at least 2 / 3.
     /// Core recovers within the day: trained today = 2, else 1. The owner's scale: 1 = ready … 4 = most tired.
+    /// A region without a logged session in two weeks and without a word from the athlete is unknown (`known`).
     public static func muscles(_ history: GymHistory, full: Set<GymRegion> = [], tired: Set<GymRegion> = []) -> [Muscle] {
         [GymRegion.lower, .core, .upper].map { region in
             var score = 1
             var reason = "Rested"
+            var known = history.daysSince[region].map { $0 < 14 } ?? false
+            var readyIn: Int?
             let rest = history.recoveryDays(region)
             if let since = history.daysSince[region] {
                 if rest <= 0 {
@@ -194,13 +247,16 @@ public enum BodyScores {
                 } else if since < rest {
                     score = tiredness(done: Double(since) / Double(rest))
                     let left = rest - since
+                    readyIn = left
                     reason = left == 1 ? "Ready tomorrow" : tr("Ready in \(left) days")
                 } else {
                     reason = since == 0 ? "Trained today" : since == 1 ? "Trained yesterday" : tr("Trained \(since) days ago")
                 }
             }
             if region == .lower, let cardio = history.legCardio, cardio.holdsLegs {
+                known = true
                 let cardioScore = tiredness(done: Double(cardio.daysAgo) / Double(max(cardio.recoveryDays, 1)))
+                readyIn = max(readyIn ?? 0, cardio.daysLeft)
                 if cardioScore > score {
                     score = cardioScore
                     let left = cardio.recoveryDays - cardio.daysAgo
@@ -209,7 +265,10 @@ public enum BodyScores {
             }
             if full.contains(region), score < 2 { score = 2; reason = "A full week of sets" }
             if tired.contains(region), score < 3 { score = 3; reason = "You said they're tired" }
-            return Muscle(region: region, score: score, reason: reason)
+            if full.contains(region) || tired.contains(region) { known = true }
+            if !known { reason = "Nothing logged lately" }
+            return Muscle(region: region, score: score, reason: reason, known: known, readyIn: readyIn,
+                          weekFull: full.contains(region), told: tired.contains(region))
         }
     }
 
