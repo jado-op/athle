@@ -96,13 +96,17 @@ enum TodayEngine {
                                      hasTrained: athlete.sessions.contains { $0.endedAt != nil && !isOnlyOpened($0) }, calendar: calendar)
     }
 
-    /// ATHLE workouts finished before `date`'s day: a set logged, not stretching, not from a watch, not told.
+    /// ATHLE workouts finished before `date`'s day: a set logged, not stretching, not from a watch, not told. Counted only as far
+    /// as the start rules ask (`StarterRules.learningWorkouts`): this runs for every plan, also with years of history.
     static func finishedWorkouts(_ sessions: [Session], before date: Date, calendar: Calendar = .current) -> Int {
         let day = calendar.startOfDay(for: date)
-        return sessions.filter {
-            $0.startedAt < day && $0.endedAt != nil && !$0.sets.isEmpty && !HealthWorkoutInbox.isImported($0) && !HealthWorkoutInbox.isTold($0)
-                && SessionKinds.kind(of: $0.clientId) != .mobility
-        }.count
+        var count = 0
+        for session in sessions where session.startedAt < day && session.endedAt != nil && !session.sets.isEmpty {
+            if HealthWorkoutInbox.isImported(session) || HealthWorkoutInbox.isTold(session) || SessionKinds.kind(of: session.clientId) == .mobility { continue }
+            count += 1
+            if count == StarterRules.learningWorkouts { break }
+        }
+        return count
     }
 
     /// The day the athlete joined (F312): the account's creation, or the oldest workout or check-in when that is earlier.

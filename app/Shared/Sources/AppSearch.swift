@@ -41,6 +41,8 @@ enum AppSearchTarget: Hashable {
     case sports, season, equipment, experience, name, checkIns, exerciseProgress, dataExport
     case reminders, health, help, team, coach, parent, goals, trends, library, sportGuide
     case upgrade, support
+    /// A row of Settings (F230): the raw value of `MeSettingsView.Row`; search scrolls to it.
+    case settings(String)
     case skillPlans, planSettings, newWorkout, addWithCode, addTraining, calendars
     case sportPosition
     case skill(String)
@@ -68,8 +70,20 @@ struct AppSearchEntry: Identifiable {
     let keywords: [String]
     let target: AppSearchTarget
 
+    /// The words searched (F333): the title and detail as shown (translated) and in English, the keywords in English and in the
+    /// athlete's language (`Search words: <title>` in the l10n files), and the names from before the renames.
     var fields: [FuzzySearch.Field] {
-        [FuzzySearch.Field(title, weight: 3), FuzzySearch.Field(keywords, weight: 1.5), FuzzySearch.Field(detail, weight: 1, fuzzy: false)]
+        let shownTitle = AppLanguage.t(title)
+        let shownDetail = AppLanguage.t(detail)
+        var titles = [title]
+        if shownTitle != title { titles.append(shownTitle) }
+        var details = [detail]
+        if shownDetail != detail { details.append(shownDetail) }
+        var words = keywords + MeLogic.oldNames(for: title)
+        let key = "Search words: " + title
+        let local = AppLanguage.t(key)
+        if local != key { words.append(local) }
+        return [FuzzySearch.Field(titles, weight: 3), FuzzySearch.Field(words, weight: 1.5), FuzzySearch.Field(details, weight: 1, fuzzy: false)]
     }
 }
 
@@ -87,37 +101,38 @@ enum AppSearch {
         function("Competitions", "Your next game, results and record", "trophy.fill", ["competition", "competitions", "games", "results", "record", "score", "chance"], .competitions),
         function("Past workouts", "Training History", "clock.arrow.circlepath", ["history", "past", "logged", "sessions", "training history"], .history),
         function("Kind of day", "Normal, sick, travel, holiday", "calendar.day.timeline.left", ["sick", "ill", "travel", "holiday", "vacation", "rest", "status", "day"], .dayStatus),
-        function("Practice schedule", "Practice days and times", "calendar.badge.clock", ["schedule", "practice", "times", "days", "calendar", "team"], .schedule),
+        function("Practice days", "Practice days and times", "calendar.badge.clock", ["schedule", "practice", "practice days", "times", "days", "calendar", "team"], .schedule),
         function("Evening reflection", "How today went", "moon.stars.fill", ["reflect", "reflection", "evening", "journal", "diary", "went well"], .reflection),
-        function("Safety Center", "Pain, head injury, illness", "cross.case.fill", ["safety", "injury", "hurt", "pain", "concussion", "head", "doctor", "sick"], .safety),
+        function("Something hurts", "Say where, and see what to do", "bandage.fill", ["hurts", "hurt", "pain", "sore", "ache", "knee", "ankle", "back", "head", "shoulder", "hip", "wrist", "elbow", "neck", "foot", "hamstring", "injury"], .safety),
+        function("Safety & help", "Pain, head injury, illness, who to call", "cross.case.fill", ["safety", "injury", "concussion", "doctor", "sick", "emergency"], .safety),
         function("Mental skills", "Confidence, focus, talking it through", "brain.head.profile", ["mindset", "mental", "confidence", "focus", "pressure", "self-talk", "talk to coach"], .mentalSkills),
         function("Game prep", "Breathing and visualization before a game", "wind", ["breathing", "breathe", "calm", "relax", "nerves", "anxiety", "visualize", "visualization", "imagery", "routine"], .gamePrep),
         function("Tests", "Sprint, jump and other benchmarks", "stopwatch.fill", ["test", "benchmark", "sprint", "jump", "speed", "measure", "personal best", "pb"], .tests),
         function("Home", "Today at a glance", "house.fill", ["home", "today", "overview"], .tab(.today)),
         function("Short lessons", "100 quick lessons on training, sleep and mind", "graduationcap.fill", ["campus", "learn", "lessons", "school", "course"], .tab(.campus)),
-        function("Twin", "Your digital twin, your body today and what it learned", "figure.stand.line.dotted.figure.stand", ["academy", "twin", "digital twin", "insights", "briefings", "personal best", "pr", "performances"], .tab(.academy)),
+        function(MeAreaWords.body, "Your digital twin, your body today and what it learned", "figure.stand.line.dotted.figure.stand", ["academy", "twin", "digital twin", "insights", "briefings", "personal best", "pr", "performances"], .tab(.academy)),
         function("Need to talk to someone?", "A helpline for your country", "bubble.left.and.bubble.right.fill", ["talk", "helpline", "crisis", "kummer", "someone to talk to"], .support),
         function("Workout", "After practice, gym day, mobility, travel", "figure.strengthtraining.traditional", ["workout", "train", "gym", "plan", "exercise"], .tab(.workout)),
         function("Training calendar", "Calendar, practice log and history", "calendar", ["progress", "calendar", "week", "month", "stats"], .tab(.progress)),
-        function("Me", "Profile and settings", "person.fill", ["me", "profile", "settings", "account"], .tab(.me)),
+        function("Me", "Your profile and what your plan uses", "person.fill", ["me", "profile"], .tab(.me)),
         function("Sports", "Switch, change or add a sport", "sportscourt.fill", ["sport", "sports", "position", "switch", "change", "add"], .sports),
         function("Season dates", "When your season starts and ends", "calendar", ["season", "dates", "off-season", "in-season", "preseason"], .season),
         function("Equipment", "What you can train with", "dumbbell.fill", ["equipment", "gym", "weights", "dumbbells", "bands", "bodyweight", "barbell"], .equipment),
-        function("Training experience", "Beginner, intermediate, experienced", "figure.strengthtraining.traditional", ["experience", "level", "beginner", "advanced", "lifting"], .experience),
+        function("Gym experience", "How long you have done strength training", "figure.strengthtraining.traditional", ["experience", "training experience", "level", "beginner", "advanced", "lifting", "coach", "supervised", "supervision"], .experience),
         function("Your name", "How the app greets you", "person.text.rectangle", ["name", "profile"], .name),
-        function("Development Goals", "What you want to get better at", "target", ["goals", "improve", "weakness", "struggles", "development"], .goals),
-        function("Exercise library", "Every exercise and drill, with how it looks", "books.vertical.fill", ["library", "exercises", "drills", "catalogue", "browse", "how to"], .library),
+        function("Goals", "What you want to get better at", "target", ["goals", "improve", "weakness", "struggles", "development"], .goals),
+        function("Exercises", "Every exercise and drill, with how it looks", "books.vertical.fill", ["library", "exercises", "drills", "catalogue", "browse", "how to"], .library),
         function("Sport guide", "Know your sport and position", "book.fill", ["guide", "rules", "position", "sport", "know"], .sportGuide),
         function("Trends", "Sleep, load and the last 30 days", "chart.xyaxis.line", ["trends", "charts", "sleep", "load", "graph", "30 days", "month"], .trends),
         function("Exercise progress", "Charts for every exercise", "chart.line.uptrend.xyaxis", ["progress", "charts", "strength", "weights", "exercise"], .exerciseProgress),
         function("Past check-ins", "Every morning check-in", "sun.max.fill", ["check-ins", "history", "sleep", "readiness"], .checkIns),
         function("Season review", "Your season, a PDF report, recruiting profile", "flag.checkered", ["season review", "season", "report", "pdf", "recruiting", "college", "review"], .seasonReview),
-        function("Export my data", "Download everything as JSON", "square.and.arrow.up", ["export", "data", "download", "json", "backup"], .dataExport),
-        function("Reminders", "Check-in, reflection and bedtime reminders", "bell.fill", ["reminders", "notifications", "alerts", "bedtime"], .reminders),
-        function("Apple Health", "Sleep, heart rate and workouts", "heart.fill", ["health", "apple health", "healthkit", "heart rate", "watch", "sleep"], .health),
+        function("Export my data", "Your data as a file you own", "square.and.arrow.up", ["export", "data", "download", "json", "backup"], .settings("export")),
+        function("Reminders", "Check-in, reflection and bedtime reminders", "bell.fill", ["reminders", "notifications", "alerts", "bedtime"], .settings("reminders")),
+        function("Watch & Health", "Sleep, heart rate and workouts", "heart.fill", ["health", "apple health", "healthkit", "heart rate", "watch", "sleep"], .health),
         function("My team", "Join your team with a code", "person.3.fill", ["team", "join", "code", "teammates"], .team),
-        function("Coach mode", "For coaches", "whistle.fill", ["coach", "team", "athletes", "assign"], .coach),
-        function("Parent summary", "A weekly summary for parents", "house.fill", ["parent", "parents", "family", "summary"], .parent),
+        function("I'm a coach", "Teams, athletes, assignments", "person.2.badge.gearshape.fill", ["coach", "coach mode", "team", "athletes", "assign"], .settings("coach")),
+        function("For parents", "A weekly summary for parents", "house.fill", ["parent", "parents", "family", "summary", "parent summary", "weekly"], .parent),
         function("Help & app tour", "How the app works", "questionmark.circle.fill", ["help", "tour", "faq", "support", "how"], .help),
         function("ATHLE Pro", "What Pro adds", "star.fill", ["pro", "upgrade", "subscription", "premium", "pay"], .upgrade),
         function("Skill plans", "A dated plan to get better at one skill", "scope", ["skill", "skills", "improve", "get better", "technique", "plan", "block"], .skillPlans),
@@ -128,15 +143,22 @@ enum AppSearch {
         function("Add a training", "Tell ATHLE about an extra session", "plus.circle", ["extra", "training", "session", "team", "add"], .addTraining),
         function("Team & school calendars", "Connect TeamSnap, Google or Apple", "link", ["calendar", "teamsnap", "google", "apple", "school", "sync", "import", "exams"], .calendars),
         function("Sport & position", "Your sport, position and format", "sportscourt.fill", ["position", "role", "format", "sport", "goalkeeper"], .sportPosition),
-        function("Weight units", "kg or lb — in Me, Settings", "scalemass", ["units", "kg", "lb", "pounds", "kilograms", "metric", "imperial"], .tab(.me)),
+        function("Units", "kg or lb", "scalemass", ["units", "weight", "weight units", "kg", "lb", "pounds", "kilograms", "metric", "imperial"], .settings("units")),
+        function("Language", "The language of the app", "globe", ["language", "sprache", "english", "german", "spanish", "french", "italian", "japanese", "portuguese"], .settings("language")),
+        function("Dark mode", "Light or dark", "moon.fill", ["dark", "light", "look", "appearance", "night"], .settings("look")),
+        function("Detail", "Short or Full: how many numbers you see", "text.alignleft", ["detail", "short", "full", "numbers", "explanations"], .settings("detail")),
+        function("Winter icon", "The snow icon from December to February", "snowflake", ["winter", "icon", "snow"], .settings("winter")),
+        function("Backup", "Whether your data is saved online", "icloud.fill", ["backup", "saved", "upload", "sync", "cloud"], .settings("backup")),
+        function("Shared workouts", "Stop sharing a workout code", "qrcode", ["shared", "sharing", "code", "stop sharing"], .settings("shared")),
+        function("Start Campus over", "Forget the lessons you have learned", "arrow.counterclockwise", ["campus", "reset", "start over", "lessons"], .settings("campus")),
         function("Review lessons", "Questions from lessons that are due", "arrow.triangle.2.circlepath", ["review", "quiz", "questions", "repeat", "remember"], .tab(.campus)),
         function("Know your position", "Your job on the field", "person.fill.viewfinder", ["position", "role", "job", "tactics"], .sportGuide),
-        function("Coach supervision", "Whether you train with a coach", "person.2.fill", ["coach", "supervised", "supervision", "trainer"], .tab(.me)),
-        function("Log out", "Back up and sign out", "rectangle.portrait.and.arrow.right", ["log out", "sign out", "logout"], .tab(.me)),
-        function("Delete account", "Remove everything for good", "trash", ["delete", "account", "remove", "erase"], .tab(.me)),
+        function("Log out", "Back up and sign out", "rectangle.portrait.and.arrow.right", ["log out", "sign out", "logout"], .settings("logOut")),
+        function("Delete account", "Remove everything for good", "trash", ["delete", "account", "remove", "erase"], .settings("delete")),
+        function("Settings", "Reminders, units, language, your data and account", "gearshape.fill", ["settings", "preferences", "account"], .settings("reminders")),
         function("Privacy policy", "How your data is handled", "hand.raised.fill", ["privacy", "data", "policy"], .link("privacy")),
         function("Terms of use", "The app's terms", "doc.text.fill", ["terms", "conditions", "legal"], .link("terms")),
-        function("Support", "Get help from us", "questionmark.circle.fill", ["support", "contact", "email", "bug", "problem"], .link("support")),
+        function("Contact us", "Get help from us", "envelope.fill", ["support", "contact", "email", "bug", "problem"], .link("support")),
     ] }
 
     /// The active sport's skills, each opening its skill plan.
@@ -175,12 +197,11 @@ enum AppSearch {
         }
     }
 
-    /// Lessons the athlete can open now: done ones, and the next of each unit.
+    /// Every lesson (B141): Campus lists and opens them all, so search finds them all.
     static func lessons(learned: Set<String>) -> [AppSearchEntry] {
         campusTopics.flatMap { topic in
-            topic.lessons.enumerated().compactMap { index, lesson -> AppSearchEntry? in
+            topic.lessons.enumerated().compactMap { _, lesson -> AppSearchEntry? in
                 let done = learned.contains(lesson.id)
-                guard done || index == 0 || learned.contains(topic.lessons[index - 1].id) else { return nil }
                 return AppSearchEntry(id: "lesson.\(lesson.id)", section: .lessons, title: lesson.title,
                                       detail: done ? tr("\(topic.title) · \(lesson.minutes) min · done") : tr("\(topic.title) · \(lesson.minutes) min"),
                                       systemImage: "graduationcap.fill", keywords: [topic.title, topic.subtitle], target: .lesson(lesson.id))
@@ -190,6 +211,45 @@ enum AppSearch {
 
     static func rank(_ entries: [AppSearchEntry], query: String) -> [AppSearchEntry] {
         FuzzySearch.rank(entries, query: query) { $0.fields }
+    }
+
+    /// Body words put "Something hurts" first (F333); never more than 4 app rows, then the rest in their order.
+    static func results(_ entries: [AppSearchEntry], query: String) -> [AppSearchEntry] {
+        var ranked = rank(entries, query: query)
+        var bodyWords: Set<String> = ["knee", "ankle", "back", "head", "hurts", "hurt", "pain", "sore", "shoulder", "hip", "wrist", "elbow", "neck", "foot"]
+        // The same words in the athlete's language (the l10n line for this entry); short ones like "tut" say nothing alone.
+        let localKey = "Search words: Something hurts"
+        let local = AppLanguage.t(localKey)
+        if local != localKey { bodyWords.formUnion(FuzzySearch.words(local).filter { $0.count > 3 || AppLanguage.current == "ja" }) }
+        if FuzzySearch.words(query).contains(where: bodyWords.contains),
+           let index = ranked.firstIndex(where: { $0.id == "fn.Something hurts" }), index > 0 {
+            ranked.insert(ranked.remove(at: index), at: 0)
+        }
+        var apps = 0
+        return ranked.filter { entry in
+            guard entry.section == .functions else { return true }
+            apps += 1
+            return apps <= 4
+        }
+    }
+
+    // MARK: Empty page
+
+    private static let recentKey = "search.recent"
+
+    /// The last picks, newest first (ids; kept on this phone only).
+    static var recentIDs: [String] { UserDefaults.standard.stringArray(forKey: recentKey) ?? [] }
+
+    static func didPick(_ entry: AppSearchEntry) {
+        UserDefaults.standard.set(MeLogic.remember(entry.id, in: recentIDs), forKey: recentKey)
+    }
+
+    /// What the empty search shows: the last 3 picks, and before first use five plain entries. Nothing here claims "Popular".
+    static func emptyPage(_ entries: [AppSearchEntry]) -> [AppSearchEntry] {
+        let byID = Dictionary(entries.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let recent = recentIDs.compactMap { byID[$0] }
+        if !recent.isEmpty { return Array(recent.prefix(3)) }
+        return ["Something hurts", "Add a game", "Practice days", "Past workouts", "Exercises"].compactMap { byID["fn." + $0] }
     }
 }
 
@@ -208,6 +268,8 @@ final class CampusLaunch {
 struct AppSearchSheet: View {
     let entries: [AppSearchEntry]
     let exercises: [CatalogueItem]
+    /// A miss can go to Tell ATHLE with the words filled in; nil = the page has no such door yet.
+    var onTell: ((String) -> Void)? = nil
     let onPick: (AppSearchTarget) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -215,7 +277,7 @@ struct AppSearchSheet: View {
     @FocusState private var focused: Bool
 
     private var trimmed: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var hits: [AppSearchEntry] { trimmed.isEmpty ? [] : AppSearch.rank(entries, query: trimmed) }
+    private var hits: [AppSearchEntry] { trimmed.isEmpty ? [] : AppSearch.results(entries, query: trimmed) }
     private var exerciseHits: [CatalogueItem] {
         trimmed.isEmpty ? [] : Array(CatalogueSearch.rank(exercises, query: trimmed).prefix(30))
     }
@@ -230,17 +292,14 @@ struct AppSearchSheet: View {
                     } else if hits.isEmpty && exerciseHits.isEmpty {
                         EmptyNote(systemImage: "magnifyingglass", title: tr("Nothing found for \"\(trimmed)\"."))
                             .padding(.top, Space.xs)
+                        if let onTell {
+                            Button("Tell ATHLE") { onTell(trimmed) }
+                                .buttonStyle(.secondary)
+                        }
                     } else {
-                        ForEach(AppSearchEntry.Section.allCases, id: \.self) { section in
-                            let rows = hits.filter { $0.section == section }.prefix(section == .functions ? 12 : 8)
-                            if !rows.isEmpty {
-                                group(section.rawValue) {
-                                    ForEach(Array(rows.enumerated()), id: \.element.id) { index, entry in
-                                        entryRow(entry)
-                                        if index < rows.count - 1 { rule.padding(.leading, rowTextInset) }
-                                    }
-                                }
-                            }
+                        // The app's own places first, then exercises, then lessons (F333).
+                        ForEach(AppSearchEntry.Section.allCases.filter { $0 != .lessons }, id: \.self) { section in
+                            sectionRows(section)
                         }
                         if !exerciseHits.isEmpty {
                             group("Exercises & drills") {
@@ -255,6 +314,7 @@ struct AppSearchSheet: View {
                                 }
                             }
                         }
+                        sectionRows(.lessons)
                     }
                 }
                 .padding(.horizontal, Layout.page)
@@ -308,16 +368,21 @@ struct AppSearchSheet: View {
         Rectangle().fill(AppTheme.hairline).frame(height: 1)
     }
 
-    /// Before typing: the things people look for most.
-    private var suggestions: some View {
-        let common: [AppSearchTarget] = [.checkIn, .skillPlans, .sportGuide, .library, .safety]
-        let rows = common.compactMap { target in entries.first { $0.target == target } }
-        return group("Popular") {
-            ForEach(Array(rows.enumerated()), id: \.element.id) { index, entry in
-                entryRow(entry)
-                if index < rows.count - 1 { rule.padding(.leading, rowTextInset) }
-            }
+    @ViewBuilder private func sectionRows(_ section: AppSearchEntry.Section) -> some View {
+        let rows = Array(hits.filter { $0.section == section }.prefix(8))
+        if !rows.isEmpty { group(section.rawValue) { list(rows) } }
+    }
+
+    private func list(_ rows: [AppSearchEntry]) -> some View {
+        ForEach(Array(rows.enumerated()), id: \.element.id) { index, entry in
+            entryRow(entry)
+            if index < rows.count - 1 { rule.padding(.leading, rowTextInset) }
         }
+    }
+
+    /// Before typing: the last three picks, on the first visit five plain entries.
+    private var suggestions: some View {
+        group("What are you looking for?") { list(AppSearch.emptyPage(entries)) }
     }
 
     private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
@@ -335,7 +400,10 @@ struct AppSearchSheet: View {
     }
 
     private func entryRow(_ entry: AppSearchEntry) -> some View {
-        Button { onPick(entry.target) } label: {
+        Button {
+            AppSearch.didPick(entry)
+            onPick(entry.target)
+        } label: {
             ListRow(systemImage: entry.systemImage, color: AppTheme.secondaryText, title: entry.title, detail: entry.detail)
                 .contentShape(Rectangle())
         }

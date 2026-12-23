@@ -58,6 +58,12 @@ final class TrainingGateTests: XCTestCase {
         XCTAssertEqual(hold { $0.painToday = PainReport(day: "2026-12-01", areas: [.knee], level: .lot) }?.reason, .strongPain)
         XCTAssertNil(hold { $0.painToday = PainReport(day: "2026-12-01", areas: [.knee], level: .some) }, "some pain leaves the rest of the body to train")
         XCTAssertNil(hold { $0.illness = .no })
+        // Chest pain is never "a little" to train around: it holds everything, stretching too (owner decision 8).
+        for level in [PainLevel.little, .some, .lot] {
+            let chest = hold { $0.painToday = PainReport(day: "2026-12-01", areas: [.knee, .chest], level: level) }
+            XCTAssertEqual(chest?.explanation, "Chest pain needs checking. Tell an adult now. No training today.")
+            XCTAssertEqual(chest?.allowsGentle, false)
+        }
     }
 
     func testTheStrictestReasonWins() {
@@ -241,6 +247,9 @@ final class TrainingGateTests: XCTestCase {
         XCTAssertEqual(WatchGate.start(loads: loads, hold: nil, reported: [.knee], reportedAt: 10, acknowledged: nil).leftOut, [0])
         XCTAssertNotNil(WatchGate.start(loads: loads, hold: nil, reported: [.head], reportedAt: 10, acknowledged: 5).blocked)
         XCTAssertEqual(WatchGate.start(loads: loads, hold: nil, reported: [.head], reportedAt: 10, acknowledged: 10).blocked, nil, "the phone's plan decides from here")
+        // Chest pain closes the start on the wrist as it does on the phone, whatever the workout loads.
+        XCTAssertEqual(WatchGate.start(loads: loads, hold: nil, reported: [.chest], reportedAt: 10, acknowledged: 5),
+                       .init(leftOut: [], blocked: "Chest pain needs checking. Tell an adult now. No training today."))
         XCTAssertEqual(WatchGate.start(loads: [nil], hold: nil, reported: [.knee], reportedAt: 10, acknowledged: nil).leftOut, [0], "an older plan doesn't say what it loads")
         XCTAssertNotNil(WatchGate.start(loads: loads, hold: hold(sick: true), reported: [], reportedAt: nil, acknowledged: nil).blocked)
     }

@@ -78,7 +78,7 @@ struct WorkoutCheckSheet: View {
         return session.notes
     }
 
-    private var healthActivity: String { (notes ?? "Workout").components(separatedBy: " · ").first ?? "Workout" }
+    private var healthActivity: String { WorkoutNote.activity(notes) }
     private var activity: String { chosenActivity ?? healthActivity }
 
     /// Activities where distance is the detail that matters (not which muscles).
