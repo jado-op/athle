@@ -286,7 +286,8 @@ enum TwinKnowledgeStore {
     static func closeLetter(_ month: String) {
         if month == TwinLetters.firstWeekKey { UserDefaults.standard.set(true, forKey: AcademyStore.weekOneClosedKey) }
         var state = AcademyStore.load()
-        state.letterClosed = month
+        // The first week has its own mark; the month closed before it stays closed.
+        if month != TwinLetters.firstWeekKey || state.letterClosed == nil { state.letterClosed = month }
         AcademyStore.save(state)
     }
 }
