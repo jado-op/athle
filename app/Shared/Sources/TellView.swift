@@ -1,370 +1,671 @@
 import SwiftData
 import SwiftUI
 
-/// "Tell ATHLE": write what's going on in your own words; the app reads it
-/// (TellParser, on the phone) and proposes how to change itself — a
-/// competition, a pain report, an exam week, a day status, goals. Nothing
-/// changes until the athlete ticks it and taps Apply.
+/// "Tell ATHLE": tap what happened, or write it in your own words. The words are read on the phone (`TellParser`, and
+/// Apple's on-device model where there is one), one missing thing is asked, and one page shows what changes. Nothing
+/// changes until the athlete saves it. What is shown and said is decided in `TellPage`; the questions are `TellQuestionView`.
 struct TellView: View {
     let athlete: Athlete
-    /// For "Plan adjusted": today's decision before and after the change.
+    /// For "Today: …": today's decision before and after the change.
     var catalogue: Catalogue = Catalogue()
     var plannedGymDay = false
     var onChanged: () -> Void = {}
 
+    private enum Page: Equatable { case write, ask(TellQuestion), confirm, done }
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
+    @State private var page: Page = .write
     @State private var text = ""
-    @State private var skipped: Set<Int> = []
-    @State private var applied: [String]?
+    /// What the message (or a tile's answer) says so far, the questions still to ask, and what the answers brought.
+    @State private var result = TellParser.Result(proposals: [])
+    @State private var questions: [TellQuestion] = []
+    /// The confirm page: its rows, the ones taken out, and why something isn't one.
+    @State private var rows: [TellParser.Proposal] = []
+    @State private var off: Set<TellParser.Proposal> = []
+    @State private var reasons: [String] = []
+    /// A sent message with nothing to confirm: the answer stands under the field.
+    @State private var answered = false
+    /// The safety signs in what is being typed; everything else waits for the arrow.
+    @State private var typed = TellParser.Result(proposals: [])
+    @State private var reading = false
+    /// Told workouts that are the one the watch saved (session id), or a new one ("").
+    @State private var joins: [TellParser.Proposal: String] = [:]
+    @State private var lines: [Line] = []
     /// Today's plan before → after, when the change moved it (nil: unchanged or unknown).
     @State private var adjusted: (before: String, now: String, why: String?)?
+    @State private var showingWhy = false
+    @State private var undo: TellUndo?
     /// Remind the evening before and each morning of days away (on by default: the athlete asked).
     @State private var remind = true
-    /// A told workout was saved as training (shown on the done screen).
-    @State private var savedWorkout = false
-    /// What ATHLE is using from earlier (shown under the empty editor).
+    /// What ATHLE is using from earlier.
     @State private var remembered: [AthleteContextEvent] = []
-    /// What the on-device language model read (nil: the rules' reading shows).
-    @State private var modelResult: TellParser.Result?
-    @State private var reading = false
+    @State private var showingPrivacy = false
+    @State private var savingPainFirst = false
+    @State private var sheet: Sheet?
     @FocusState private var writing: Bool
+    /// Messages written so far: after three the field comes first.
+    @AppStorage("tell.messages") private var messages = 0
 
-    private var result: TellParser.Result { modelResult ?? TellParser.parse(text) }
+    private enum Sheet: String, Identifiable { case games, workouts, support, whenToStop; var id: String { rawValue } }
+    /// A saved line and where it went.
+    private struct Line: Identifiable { let id = UUID(); let text: String; var opens: Sheet? }
+
     private var family: SportFamily { AcademyContent.family(forSport: athlete.activeSport?.sportSlug) }
+    private var words: TellPage.Words {
+        TellPage.Words(event: family.event) { Struggle(rawValue: $0)?.title ?? $0 }
+    }
+    private var chosen: [TellParser.Proposal] { rows.filter { !off.contains($0) } }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
-                    if let applied {
-                        done(applied)
-                    } else {
-                        editor
-                        proposals
-                    }
+                    pageContent
                 }
                 .padding(.horizontal, Layout.page)
                 .padding(.top, Layout.titleTop)
                 .padding(.bottom, Space.xl)
             }
             .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
             .background(AppBackground(.subtle).ignoresSafeArea())
+            .safeAreaInset(edge: .bottom) { if page == .confirm { saveBar } }
             .navigationTitle("Tell ATHLE")
             .navigationBarTitleDisplayModeInline()
-            .sheetBar("Tell ATHLE", onClose: { dismiss() })
-            .onAppear {
-                // Said to Siri ("Tell ATHLE my legs are dead"): the words are already here to confirm.
-                if text.isEmpty, let said = IntentRoute.takeTellText() { text = said }
-                remembered = AthleteContextStore.remembered()
-                writing = true
+            .sheetBar("Tell ATHLE", onClose: close)
+            .onAppear(perform: appear)
+            // Said to Siri while this page is open: the words arrive here, not next time.
+            .onReceive(NotificationCenter.default.publisher(for: IntentRoute.didChange)) { _ in takeSaid() }
+            .onChange(of: scenePhase) { _, phase in if phase == .active { takeSaid() } }
+            .onChange(of: text) { answered = false; TellPage.keepDraft(text) }
+            .task(id: text) { await watchForSafety() }
+            .sheet(item: $sheet, onDismiss: { if undo?.isOutdated == true { undo = nil } }) { opened($0) }
+            // Pain and a head knock are never lost by closing (a swipe only bounces while one is unsaved).
+            .interactiveDismissDisabled(unsavedSafety)
+            .confirmationDialog(AppLanguage.t(unsavedHead ? "Pause your training first?" : "Save the pain first?"), isPresented: $savingPainFirst, titleVisibility: .visible) {
+                Button("Save") { savePainThenClose() }
+                Button("Don't save", role: .destructive) { TellPage.keepDraft(""); dismiss() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(unsavedHead ? "No training until a doctor clears you. Tell a parent or coach today." : "Your workout will leave it alone.")
             }
-            .task(id: text) { await readWithModel() }
         }
     }
 
-    /// When the athlete pauses typing, Apple's on-device model reads the whole
-    /// text (TellModelReader); until then — and on phones without it — the rules do.
-    private func readWithModel() async {
-        modelResult = nil
-        reading = false
-        guard TellModelReader.isAvailable, text.trimmingCharacters(in: .whitespacesAndNewlines).count > 8 else { return }
-        try? await Task.sleep(for: .milliseconds(900))
+    @ViewBuilder private var pageContent: some View {
+        switch page {
+        case .write: writePage
+        case .ask(let question):
+            safety(result)
+            TellQuestionView(question: question, words: words, onAnswer: take) { next(skipping: true) }
+                .id(question)
+        case .confirm: confirmPage
+        case .done: donePage
+        }
+    }
+
+    @ViewBuilder private func opened(_ place: Sheet) -> some View {
+        switch place {
+        case .games: CompetitionHubView(athlete: athlete, onChanged: onChanged)
+        case .workouts: SessionHistoryView()
+        case .support: SupportSheet()
+        case .whenToStop: NavigationStack { SafetyTopicView(topic: .whenToStop).sheetBar(onClose: { sheet = nil }) }
+        }
+    }
+
+    // MARK: Opening and closing
+
+    private func appear() {
+        remembered = AthleteContextStore.remembered()
+        guard text.isEmpty else { return }
+        takeSaid()
+        if text.isEmpty, page == .write, let draft = TellPage.draft() { text = draft }
+        if messages >= 3, page == .write { writing = true }
+    }
+
+    /// The words from Siri or search: into the field, on a new line when there is text already. A bare beginning
+    /// ("I did a workout: ") opens its question instead.
+    private func takeSaid() {
+        // Pain tapped (not written) and not saved yet: the new words wait, or it would be gone.
+        if text.isEmpty, tappedPain { return }
+        guard let said = IntentRoute.takeTellText() else { return }
+        switch TellPage.starter(said) {
+        case .workout?: ask(.workout(day: Calendar.current.startOfDay(for: .now), level: nil, minutes: nil))
+        case .extraPractice?: ask(.extraPractice)
+        case nil:
+            // On the confirm page or a question the open message comes back first, so nothing of it is lost.
+            if page != .write { page = .write }
+            text = text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? said : text + "\n" + said
+        }
+    }
+
+    private var unsavedChanges: [TellParser.Proposal] {
+        switch page {
+        case .confirm: chosen
+        case .ask: result.proposals
+        case .write: text.isEmpty ? [] : typed.proposals
+        case .done: []
+        }
+    }
+    private var tappedPain: Bool {
+        if case .ask(.pain) = page { return true }
+        return page != .write && TellPage.mustNotBeLost(unsavedChanges)
+    }
+    private var unsavedHead: Bool { unsavedChanges.contains(.headKnock) }
+    private var unsavedSafety: Bool {
+        if TellPage.mustNotBeLost(unsavedChanges) { return true }
+        guard !text.isEmpty else { return false }
+        switch page {
+        case .write: return typed.asks.contains { if case .painPlace = $0 { true } else { false } }
+        // "It hurts" was written and the place isn't said yet.
+        case .ask(let question): return (questions + [question]).contains { if case .pain = $0 { true } else { false } }
+        case .confirm, .done: return false
+        }
+    }
+
+    private func close() {
+        writing = false
+        // Closed right after the last letter: read now, not after the short wait while typing.
+        if page == .write, !text.isEmpty { typed = TellParser.parse(text) }
+        if unsavedSafety { savingPainFirst = true } else { dismiss() }
+    }
+
+    /// Only the pain or the pause is saved. When the text said more, it stays as today's draft. Pain without a place is asked first.
+    private func savePainThenClose() {
+        let safe = TellPage.changes(TellParser.Result(proposals: unsavedChanges), world: world, words: words).rows.filter { TellPage.mustNotBeLost([$0]) }
+        guard !safe.isEmpty else {
+            // The question where it hurts is already open: it stays, with what was tapped.
+            if case .ask(.pain) = page { return }
+            if case .ask = page {} else { result = TellParser.Result(proposals: []) }
+            ask(.pain(level: nil))
+            return
+        }
+        apply(safe)
+        if questions.isEmpty, !unsavedChanges.contains(where: { !TellPage.mustNotBeLost([$0]) }) { TellPage.keepDraft("") }
+        dismiss()
+    }
+
+    /// While typing only the signs that never wait are read; the plan waits for the arrow.
+    private func watchForSafety() async {
+        let words = text
+        guard !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { typed = TellParser.Result(proposals: []); return }
+        try? await Task.sleep(for: .milliseconds(350))
         guard !Task.isCancelled else { return }
+        let read = await Task.detached(priority: .userInitiated) { TellParser.parse(words) }.value
+        guard !Task.isCancelled else { return }
+        typed = read
+    }
+
+    // MARK: Reading
+
+    /// The arrow: read once, ask what is missing, then one page to confirm. Apple's on-device model helps where it is there
+    /// (never in an emergency or when somebody needs to talk) and has a few seconds; the rules' reading always stands.
+    private func send() {
+        let said = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !said.isEmpty, !reading else { return }
+        writing = false
         reading = true
-        let read = await TellModelReader.read(text)
-        guard !Task.isCancelled else { return }
-        reading = false
-        if let read {
-            skipped = []
-            modelResult = read
+        Task {
+            let rules = await Task.detached(priority: .userInitiated) { TellParser.parse(said) }.value
+            var read = rules
+            if TellModelReader.isAvailable, said.count > 8, !rules.support, !rules.emergency {
+                read = await Self.modelReading(said) ?? rules
+            }
+            reading = false
+            // The words changed while reading: they get their own turn.
+            guard page == .write, text.trimmingCharacters(in: .whitespacesAndNewlines) == said else { return }
+            messages += 1
+            result = read
+            off = []
+            questions = read.support ? [] : read.asks.map(TellQuestion.init)
+            next()
         }
     }
 
-    private var editor: some View {
-        // V8: calm — one big question, then a big, quiet place to write.
-        // The question as every flow asks one (`QuestionTitle`), then the field and what helps fill it.
-        VStack(alignment: .leading, spacing: Space.xl) {
-            QuestionTitle("What's going on?", hint: "Practice, tired legs, games, no gym, time, pain, exams — in your words. The app adjusts.")
-            VStack(alignment: .leading, spacing: Space.s) {
-                ZStack(alignment: .topLeading) {
-                    if text.isEmpty {
-                        Text("e.g. Practice was brutal, tons of sprints, my legs are cooked. Only 30 minutes tomorrow. Match on Saturday at 4pm.")
-                            .font(.title3)
-                            .foregroundStyle(AppTheme.mutedText)
-                            // Optical: on the field's first line of text.
-                            .padding(.top, 2)
-                            .accessibilityHidden(true)
+    private static func modelReading(_ said: String) async -> TellParser.Result? {
+        await withTaskGroup(of: TellParser.Result?.self) { group in
+            group.addTask { await TellModelReader.read(said) }
+            group.addTask { try? await Task.sleep(for: .seconds(8)); return nil }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first
+        }
+    }
+
+    private func ask(_ question: TellQuestion) {
+        writing = false
+        questions = []
+        page = .ask(question)
+    }
+
+    /// A tile: its question alone.
+    private func start(_ tile: TellPage.Tile) {
+        let today = Calendar.current.startOfDay(for: .now)
+        if tile == .result { sheet = .games; return }
+        result = TellParser.Result(proposals: [])
+        off = []
+        switch tile {
+        case .workout: ask(.workout(day: today, level: nil, minutes: nil))
+        case .practice: ask(.practice(day: today))
+        case .tired: ask(.tired(day: today))
+        case .game: ask(.game(kind: family.event == "game" ? .game : family.event == "match" ? .game : family.event == "tournament" ? .tournament : .meet, note: nil, hour: nil, minute: nil))
+        case .pain: ask(.pain(level: nil))
+        case .cannotTrain: ask(.cannotTrain)
+        case .sick: ask(.sick)
+        case .noGym: ask(.noGym)
+        case .exams: ask(.exams)
+        case .result: break
+        }
+    }
+
+    private func take(_ answer: TellAnswer) {
+        result.proposals += answer.proposals
+        result.moves += answer.moves
+        if answer.emergency { result.emergency = true; result.safety = TellSafety.emergency }
+        if answer.proposals.contains(.headKnock), result.safety == nil { result.safety = TellSafety.head }
+        next()
+    }
+
+    /// The next question, the confirm page, or back to the field with an answer.
+    private func next(skipping: Bool = false) {
+        if !questions.isEmpty {
+            page = .ask(questions.removeFirst())
+            return
+        }
+        let changes = TellPage.changes(result, world: world, words: words)
+        rows = changes.rows
+        reasons = changes.reasons
+        joins = [:]
+        for row in rows { if let saved = watchWorkouts(for: row), let same = saved.same { joins[row] = same } }
+        if rows.isEmpty {
+            // A skipped tile is no "didn't get that".
+            answered = !(skipping && text.isEmpty)
+            page = .write
+        } else {
+            page = .confirm
+        }
+    }
+
+    /// What the app already holds.
+    private var world: TellPage.World {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        let ahead = (0..<60).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
+        return TellPage.World(games: athlete.competitions.map { TellParser.Known(date: $0.date, kind: $0.kind == .tournament ? .tournament : $0.kind == .meet ? .meet : .game, note: $0.notes) },
+                              busy: Set(ahead.filter { BusyDays.contains($0) }), saidGame: Set(ahead.prefix(2).filter { DayChoiceStore.saysGame(on: $0) == true }),
+                              practiceWeekdays: PracticeSchedule.weekdays, sick: DayStatusStore.status() == .sick, paused: DayStatusStore.status() == .concussion,
+                              openPain: PainStore.report() != nil)
+    }
+
+    // MARK: Write
+
+    private var writePage: some View {
+        let shown = answered ? result : typed
+        return VStack(alignment: .leading, spacing: Space.l) {
+            QuestionTitle("What's up?")
+            if text.isEmpty == false || answered { safety(shown) }
+            HStack(alignment: .bottom, spacing: Space.xs) {
+                TextField(tr("\(family.tokens["Event"] ?? "Game") on Saturday at 4"), text: $text, axis: .vertical)
+                    .accessibilityLabel("What's up?")
+                    .lineLimit(1...5)
+                    .font(.title3)
+                    .foregroundStyle(AppTheme.ink)
+                    .focused($writing)
+                    .padding(.vertical, Space.xs)
+                Button(action: send) {
+                    ZStack {
+                        Circle().fill(text.isEmpty ? AppTheme.ink.opacity(0.12) : AppTheme.accent)
+                        if reading {
+                            ProgressView().controlSize(.small).tint(AppTheme.onAccent)
+                        } else {
+                            Image(systemName: "arrow.up").font(.body.weight(.semibold)).foregroundStyle(text.isEmpty ? AppTheme.mutedText : AppTheme.onAccent)
+                        }
                     }
-                    TextField("", text: $text, axis: .vertical)
-                        .accessibilityLabel("What's going on")
-                        .lineLimit(5...12)
-                        .font(.title3)
-                        .foregroundStyle(AppTheme.ink)
-                        .focused($writing)
-                        .onChange(of: text) { skipped = [] }
+                    .frame(width: Layout.barButton, height: Layout.barButton)
+                    .contentShape(Circle())
                 }
-                .padding(Space.xxs)
-                .frame(minHeight: 144, alignment: .topLeading)
-                // V9: the one place to write is a field — frosted glass with its bright edge, the control radius.
-                .fieldSurface(cornerRadius: Radius.control)
+                .buttonStyle(.pressable)
+                .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || reading)
+                .accessibilityLabel(reading ? "Reading…" : "Send")
+            }
+            .fieldSurface(cornerRadius: Radius.control)
+            privacy
+            if answered { reply }
+            if messages >= 3 {
+                // Written often: the field first, the tiles in one row.
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: Space.xs) { ForEach(tiles.first + tiles.more) { tile in pill(title(tile)) { start(tile) } } }
+                }
+            } else {
+                Text("Or tap one")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: Space.s)], spacing: Space.s) {
+                    ForEach(tiles.first) { tile in
+                        Button { start(tile) } label: {
+                            Text(title(tile))
+                                .font(.headline)
+                                .foregroundStyle(AppTheme.ink)
+                                .multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                                .padding(.horizontal, Layout.tile)
+                                .glassSurface(cornerRadius: Radius.tile)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.pressable)
+                    }
+                }
+                FlowLayout(spacing: Space.xs) { ForEach(tiles.more) { tile in pill(title(tile)) { start(tile) } } }
+            }
+            if !remembered.isEmpty { rememberedList }
+        }
+    }
+
+    private var tiles: (first: [TellPage.Tile], more: [TellPage.Tile]) {
+        let calendar = Calendar.current
+        let results = CompetitionStore.results()
+        // Over about two hours after its start; without a time from six in the evening.
+        let toRate = athlete.competitions.contains { game in
+            guard calendar.isDateInToday(game.date), results[game.id] == nil else { return false }
+            let timed = calendar.component(.hour, from: game.date) != 0
+            return timed ? game.date.addingTimeInterval(2 * 3600) < .now : calendar.component(.hour, from: .now) >= 18
+        }
+        return TellPage.tiles(gameToRate: toRate, practiceToday: PracticeSchedule.hasPractice(on: .now))
+    }
+
+    private func title(_ tile: TellPage.Tile) -> String {
+        switch tile {
+        case .workout: "I did a workout"
+        case .practice: "Practice today"
+        case .tired: "I'm tired"
+        case .game: tr("I have a \(family.event)")
+        case .pain: "Something hurts"
+        case .cannotTrain: "I can't train"
+        case .sick: "I'm sick"
+        case .noGym: "No gym"
+        case .exams: "Exams"
+        case .result: tr("\(family.tokens["Event"] ?? "Game") result")
+        }
+    }
+
+    private func pill(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(AppTheme.ink)
+                .padding(.horizontal, Space.m)
+                .frame(minHeight: Layout.barButton)
+                .glassCapsule()
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.pressable)
+    }
+
+    private var privacy: some View {
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            Button { withAnimation { showingPrivacy.toggle() } } label: {
                 HStack(spacing: Space.xs) {
-                    if reading { ProgressView().controlSize(.small) }
-                    Text(reading ? "Reading…" : "Read on your phone. Nothing is sent anywhere.")
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.quietText)
+                    Text("Your words stay on this phone.")
+                    Image(systemName: "info.circle").accessibilityHidden(true)
                 }
-                if text.isEmpty { starters }
-                if text.isEmpty, !remembered.isEmpty { rememberedList }
+                .font(.footnote)
+                .foregroundStyle(AppTheme.quietText)
+                .frame(minHeight: Layout.barButton, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.pressable)
+            if showingPrivacy {
+                Text("If you share health with your team, they see pain you report and when your training is paused. Never your words.")
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
-    /// One tap to start the usual things (Tell is the one place to add anything;
-    /// owner, 2026-11-26): the sentence begins, the athlete finishes it.
-    private var starters: some View {
-        let game = family.event.lowercased()
-        let items: [(String, String, String)] = [
-            ("figure.strengthtraining.traditional", "Did a workout", "Did a workout today: "),
-            ("person.3.fill", "Practice was…", "Practice today was "),
-            ("figure.walk", "Legs feel…", "My legs feel "),
-            ("sportscourt.fill", tr("Next \(game)"), tr("\(family.tokens["Event"] ?? "Game") on ")),
-            ("trophy.fill", "Result", "We "),
-            ("bandage.fill", "Something hurts", "Pain in my "),
-            ("house.fill", "No gym", "No gym "),
-            ("bed.double.fill", "Sick", "I'm sick today"),
-        ]
-        return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Space.xs) {
-                ForEach(items, id: \.1) { item in
-                    Button {
-                        text = item.2
-                        writing = true
-                    } label: {
-                        Label(item.1, systemImage: item.0)
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(AppTheme.ink)
-                            .padding(.horizontal, Space.s)
-                            .frame(height: 36)
-                            .glassCapsule()
-                            // A 44 pt target around the 36 pt pill.
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
+    /// The signs that never wait: above everything, in full.
+    @ViewBuilder private func safety(_ read: TellParser.Result) -> some View {
+        if read.support {
+            VStack(alignment: .leading, spacing: Space.s) {
+                Text("Need to talk to someone?")
+                    .font(.headline)
+                    .foregroundStyle(AppTheme.ink)
+                Text("You don't have to sort it out alone. Talking helps — to a parent, a coach, a teacher, or someone at a helpline.")
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button { writing = false; sheet = .support } label: { HeroCTALabel("Free, confidential help") }
+                    .buttonStyle(.primary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardStyle()
+        }
+        if let line = read.safety {
+            VStack(alignment: .leading, spacing: Space.s) {
+                Label(line, systemImage: "exclamationmark.triangle.fill")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AppTheme.danger)
+                    .fixedSize(horizontal: false, vertical: true)
+                if read.emergency {
+                    let number = SupportResources.resource(region: Locale.current.region?.identifier).emergency
+                    if number.allSatisfy(\.isNumber), let url = URL(string: "tel:\(number)") {
+                        Button { openURL(url) } label: { HeroCTALabel(tr("Call \(number)")) }
+                            .buttonStyle(.primary)
                     }
-                    .buttonStyle(.pressable)
+                    Button("When to stop training") { writing = false; sheet = .whenToStop }
+                        .buttonStyle(.secondary)
                 }
             }
         }
     }
+
+    /// The answer to a message with nothing to confirm: why nothing changes, a lesson for a question, or three to try.
+    @ViewBuilder private var reply: some View {
+        ForEach(reasons, id: \.self) { line in
+            Text(line)
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if !result.questions.isEmpty { lessons }
+        if !result.unread.isEmpty, !result.support, reasons.isEmpty {
+            VStack(alignment: .leading, spacing: Space.s) {
+                Text("ATHLE didn't get that. Nothing was saved. Try one of these:")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AppTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                FlowLayout(spacing: Space.xs) {
+                    if TellParser.containsAny(TellParser.tokens(text.lowercased()), text.lowercased(), TellParser.painWords) { pill("Something hurts") { start(.pain) } }
+                    ForEach([tr("\(family.tokens["Event"] ?? "Game") on Saturday"), AppLanguage.t("My legs are tired"), AppLanguage.t("Exams next week")], id: \.self) { example in
+                        pill(example) { text = example }
+                    }
+                }
+            }
+        } else if result.unread.isEmpty, reasons.isEmpty, result.questions.isEmpty, !result.support, result.safety == nil {
+            Text("Got it. Nothing in your plan changes.")
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.ink)
+        }
+    }
+
+    /// §16: a question changes nothing — Campus may have the answer.
+    private var lessons: some View {
+        let found = result.questions.flatMap { CampusCatalog.lessons(answering: $0) }
+            .reduce(into: [CampusLesson]()) { list, lesson in if !list.contains(where: { $0.id == lesson.id }) { list.append(lesson) } }
+            .prefix(3)
+        return VStack(alignment: .leading, spacing: Space.xs) {
+            Text(found.isEmpty ? "That's a question. There is no lesson on it yet." : "That's a question. This can help:")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(AppTheme.ink)
+            ForEach(Array(found)) { lesson in
+                Button {
+                    let id = lesson.id
+                    dismiss()
+                    // Asked for once this page is gone: a cover can't open over a closing one.
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(600))
+                        CampusLaunch.shared.pendingLessonID = id
+                        AcademyNavigation.shared.showingLessons = true
+                    }
+                } label: {
+                    ListRow(systemImage: "book", color: AppTheme.secondaryText, title: lesson.title, detail: tr("Campus · \(lesson.minutes) min"))
+                }
+                .buttonStyle(.pressable)
+            }
+        }
+    }
+
+    // MARK: What ATHLE remembers
 
     /// What the app is going by right now, from earlier: told once, used until it
     /// ends — and removable when it's wrong or over.
     private var rememberedList: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            Text("ATHLE remembers")
-                .font(.footnote.weight(.medium))
+            Text("ATHLE is using this")
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
                 .padding(.top, Space.s)
             ForEach(remembered) { event in
+                let fact = TellPage.withoutDay(event.reported.first ?? "")
                 HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                    Circle().fill(event.kind == .fatigue ? AuraTone.body.mark : AuraTone.training.mark).frame(width: 8, height: 8)
                     VStack(alignment: .leading, spacing: Space.xxs) {
-                        Text(event.reported.first ?? "")
+                        Text(fact)
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.ink)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(rememberedWhen(event))
-                            .font(.caption)
+                            .font(.footnote)
                             .foregroundStyle(AppTheme.quietText)
                     }
                     Spacer(minLength: Space.xs)
-                    Button {
-                        AthleteContextStore.remove(event.id)
-                        withAnimation { remembered = AthleteContextStore.remembered() }
-                        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
-                        onChanged()
-                    } label: {
+                    Button { forget(event) } label: {
                         Image(systemName: "xmark.circle")
                             .font(.body)
                             .foregroundStyle(AppTheme.secondaryText)
-                            .frame(width: 44, height: 44)
+                            .frame(width: Layout.barButton, height: Layout.barButton)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.pressable)
-                    .accessibilityLabel(tr("Forget: \(event.reported.first ?? "")"))
+                    .accessibilityLabel(tr("Forget: \(fact)"))
                 }
             }
         }
     }
 
     private func rememberedWhen(_ event: AthleteContextEvent) -> String {
-        let told = relative(event.from)
-        switch event.kind {
-        case .fatigue: return tr("Told \(told) · asked each morning until it's back to normal")
-        case .equipment: return tr("Until \(day(event.until ?? event.from, time: false))")
-        case .time: return relative(event.from).prefix(1).uppercased() + relative(event.from).dropFirst()
-        case .exposure: return tr("Counted \(told) · the plan doesn't repeat it")
+        let told = words.when(event.from)
+        return switch event.kind {
+        case .fatigue: tr("Told \(told) · asked each morning until it's back to normal")
+        case .equipment: tr("Until \(words.day(event.until ?? event.from))")
+        case .time: words.When(event.from)
+        case .exposure: tr("Counted \(told) · the plan doesn't repeat it")
         }
     }
 
-    /// Everything this message changes, a moved competition looked up in the athlete's own list.
-    private func allChanges(_ parsed: TellParser.Result) -> [TellParser.Proposal] {
-        changes(parsed.moves.flatMap { TellParser.moved($0, known: athlete.competitions.map(\.date)) } + parsed.proposals)
-    }
-
-    /// The proposals, a span ("holiday Friday until Monday") as one row per
-    /// day so any single day can be unticked.
-    private func changes(_ proposals: [TellParser.Proposal]) -> [TellParser.Proposal] {
+    /// Gone everywhere it went: the workout it saved (never one from the watch), or the practice it wrote and how hard the
+    /// day's check-in called it.
+    private func forget(_ event: AthleteContextEvent) {
         let calendar = Calendar.current
-        func days(_ from: Date, _ count: Int) -> [Date] {
-            (0..<count).compactMap { calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: from)) }
-        }
-        var out: [TellParser.Proposal] = []
-        for proposal in proposals {
-            switch proposal {
-            case .dayStatus(let status, let from, let count) where count > 1 && count <= 14:
-                out += days(from, count).map { TellParser.Proposal.dayStatus(status, from: $0, days: 1) }
-            case .noGym(let from, let count) where count > 1 && count <= 14:
-                out += days(from, count).map { TellParser.Proposal.noGym(from: $0, days: 1) }
-            case .practice(let from, let count, let happening) where count > 1 && count <= 14:
-                out += days(from, count).map { TellParser.Proposal.practice(from: $0, days: 1, happening: happening) }
-            case .busy(let from, let count):
-                // Days already marked stay as they are (there's nothing to change).
-                out += days(from, max(1, min(count, 14))).filter { !BusyDays.contains($0) }.map { TellParser.Proposal.busy(from: $0, days: 1) }
-            case .wellAgain where DayStatusStore.status() != .sick:
-                continue
-            case .competitionOff(let date) where !athlete.competitions.contains(where: { calendar.isDate($0.date, inSameDayAs: date) }):
-                continue
-            default:
-                out.append(proposal)
+        AthleteContextStore.remove(event.id)
+        if event.kind == .exposure, event.source == .tellATHLE {
+            if event.practice {
+                let key = DayKey.of(event.from)
+                if let log = PracticeLogStore.logs.first(where: { $0.day == key && $0.note == Self.toldNote }) { PracticeLogStore.delete(log) }
+                if var said = DayChoiceStore.answer(on: event.from), said.practice != nil, said.practice != .normal {
+                    said.practice = .normal
+                    DayChoiceStore.set(said, on: event.from)
+                }
+            } else if let session = athlete.sessions.first(where: { calendar.isDate($0.startedAt, inSameDayAs: event.from) && HealthWorkoutInbox.isTold($0) }) {
+                CloudSync.discard(sessionClientId: session.clientId)
+                AthleteContextStore.forgetToldWorkout(on: session.startedAt)
+                modelContext.delete(session)
+                try? modelContext.save()
             }
         }
-        return out
+        withAnimation { remembered = AthleteContextStore.remembered() }
+        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+        onChanged()
     }
 
-    @ViewBuilder
-    private var proposals: some View {
-        let parsed = result
-        let all = allChanges(parsed)
-        let chosen = all.enumerated().filter { !skipped.contains($0.offset) }.map(\.element)
-        if let safety = parsed.safety {
-            Label(safety, systemImage: "exclamationmark.triangle.fill")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(AppTheme.danger)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        if !all.isEmpty {
-            VStack(alignment: .leading, spacing: Space.m) {
-                // V8: the whole change in one sentence, then a row per day or thing.
-                Headline(summary(chosen.isEmpty ? all : chosen), size: 28)
-                SectionLabel("What changes") { Text(tr("\(chosen.count) of \(all.count)")) }
-                VStack(spacing: 0) {
-                    ForEach(Array(all.enumerated()), id: \.offset) { index, proposal in
-                        changeRow(proposal, on: !skipped.contains(index)) {
-                            if skipped.contains(index) { skipped.remove(index) } else { skipped.insert(index) }
-                        }
+    // MARK: Confirm
+
+    private var confirmPage: some View {
+        VStack(alignment: .leading, spacing: Space.l) {
+            QuestionTitle("Did we get this right?")
+            safety(result)
+            VStack(spacing: 0) {
+                ForEach(rows, id: \.self) { row in
+                    VStack(alignment: .leading, spacing: 0) {
+                        changeRow(row)
+                        if result.guessedEffort.contains(row), !off.contains(row) { effortChips(row) }
+                        if let saved = watchWorkouts(for: row), !off.contains(row) { joinChips(row, saved.sessions) }
                     }
                 }
-                if chosen.contains(where: { awayKind($0) != nil }) {
-                    Toggle(isOn: $remind) {
-                        VStack(alignment: .leading, spacing: Space.xxs) {
-                            Text("Remind me")
-                                .font(.body.weight(.medium))
-                                .foregroundStyle(AppTheme.ink)
-                            Text("The evening before and each morning: today's bodyweight workout, if you feel like it.")
-                                .font(.footnote)
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    // V9: system controls are charcoal.
+            }
+            if chosen.contains(where: { awayKind($0) != nil }) {
+                Toggle("Remind me on those days", isOn: $remind)
+                    .font(.body)
+                    .foregroundStyle(AppTheme.ink)
                     .tint(AppTheme.accent)
-                    .padding(.vertical, Space.xs)
-                }
-                Button { apply(chosen) } label: {
-                    HeroCTALabel(chosen.count == 1 ? "Apply" : tr("Apply \(chosen.count) changes"))
-                }
-                .buttonStyle(.primary)
-                .disabled(chosen.isEmpty)
-                Text("Nothing is forced: workouts stay optional, and you can change any day later.")
+            }
+            ForEach(reasons, id: \.self) { line in
+                Text(line)
                     .font(.footnote)
-                    .foregroundStyle(AppTheme.quietText)
+                    .foregroundStyle(AppTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
-        }
-        if !parsed.questions.isEmpty && !reading {
-            // §16: a question changes nothing — Campus may have the answer.
-            let lessons = parsed.questions.flatMap { CampusCatalog.lessons(answering: $0) }
-                .reduce(into: [CampusLesson]()) { list, lesson in if !list.contains(where: { $0.id == lesson.id }) { list.append(lesson) } }
-                .prefix(3)
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text("That's a question — nothing in your plan changes")
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(AppTheme.secondaryText)
-                if lessons.isEmpty {
-                    Text("Campus has no lesson on that yet. To change your plan, say what happens: \u{201C}I can't train today\u{201D}.")
-                        .font(.footnote)
-                        .foregroundStyle(AppTheme.quietText)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    ForEach(Array(lessons)) { lesson in
-                        Button {
-                            dismiss()
-                            // Campus starts the lesson as soon as the id is set, so only once this sheet has gone.
-                            Task { @MainActor in
-                                try? await Task.sleep(for: .milliseconds(600))
-                                CampusLaunch.shared.pendingLessonID = lesson.id
-                                AcademyNavigation.shared.showingLessons = true
-                            }
-                        } label: {
-                            ListRow(systemImage: "book", color: AppTheme.secondaryText, title: lesson.title,
-                                    detail: tr("Campus · \(lesson.minutes) min"))
-                        }
-                        .buttonStyle(.pressable)
+            if !result.unread.isEmpty, !result.support {
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    Text("Not used")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
+                    ForEach(result.unread, id: \.self) { line in
+                        Text(verbatim: "“\(line)”")
+                            .font(.footnote)
+                            .foregroundStyle(AppTheme.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
-        }
-        if !parsed.unread.isEmpty && !reading {
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text(parsed.proposals.isEmpty ? "Nothing the app can change from that yet" : "Not used")
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(AppTheme.secondaryText)
-                ForEach(parsed.unread, id: \.self) { line in
-                    Text("“\(line)”")
-                        .font(.footnote)
-                        .foregroundStyle(AppTheme.quietText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Text("Tell works with days and what happens on them: games, practice and what it was like, how your body feels, workouts you did, the equipment and time you have, the season, pain, exams, being sick or away, and what you want to get better at.")
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.quietText)
-                    .fixedSize(horizontal: false, vertical: true)
+            if !result.questions.isEmpty { lessons }
+            if !text.isEmpty {
+                Button("Change what I wrote") { page = .write; writing = true }
+                    .buttonStyle(.quiet)
             }
         }
     }
 
-    /// One change: its colour mark, what changes, what that day looks like, a tick.
-    private func changeRow(_ proposal: TellParser.Proposal, on: Bool, toggle: @escaping () -> Void) -> some View {
-        Button(action: toggle) {
+    private var saveBar: some View {
+        Button { save() } label: { HeroCTALabel("Save") }
+            .buttonStyle(.primary)
+            .disabled(chosen.isEmpty)
+            .padding(.horizontal, Layout.page)
+            .padding(.top, Space.s)
+            .padding(.bottom, Layout.actionBottom)
+            .background(.ultraThinMaterial)
+    }
+
+    /// One change: the fact, one short line, a tick. A possible head injury comes first and starts ticked like the rest.
+    private func changeRow(_ row: TellParser.Proposal) -> some View {
+        let on = !off.contains(row)
+        return Button {
+            if on { off.insert(row) } else { off.remove(row) }
+        } label: {
             HStack(alignment: .center, spacing: Space.s) {
-                Capsule()
-                    .fill(color(proposal).opacity(on ? 1 : 0.3))
-                    .frame(width: 4, height: 38)
-                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Space.xxs) {
-                    Text(title(proposal))
+                    Text(verbatim: words.title(row))
                         .font(.body.weight(.medium))
                         .foregroundStyle(on ? AppTheme.ink : AppTheme.mutedText)
-                        .multilineTextAlignment(.leading)
-                    Text(detail(proposal))
-                        .font(.footnote)
+                    Text(words.line(row))
+                        .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                // V9: the check puck, as on every other choice.
                 CheckPuck(on: on)
             }
             .padding(.vertical, Space.s)
@@ -375,23 +676,65 @@ struct TellView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    /// The activity colour of a change (V8).
-    private func color(_ proposal: TellParser.Proposal) -> Color {
-        switch proposal {
-        case .competition, .result: AuraTone.game.mark
-        case .pain, .headKnock: AppTheme.danger
-        case .examWeek: AuraTone.mind.mark
-        case .dayStatus(let status, _, _): status == "sick" ? AuraTone.calm.mark : AuraTone.training.mark
-        case .noGym, .goals: AuraTone.training.mark
-        case .practice, .season: AuraTone.body.mark
-        case .fatigue: AuraTone.body.mark
-        case .training, .workout, .equipment, .time, .pushUps: AuraTone.training.mark
-        case .busy, .wellAgain: AuraTone.calm.mark
-        case .competitionOff: AuraTone.game.mark
+    /// "Practice was good" is saved as normal, and says so: one tap makes it easy or hard.
+    private func effortChips(_ row: TellParser.Proposal) -> some View {
+        HStack(spacing: Space.xs) {
+            ForEach([1, 2, 3], id: \.self) { level in
+                choice(level == 1 ? "Easy" : level == 2 ? "Normal" : "Hard", on: TellPage.level(of: row) == level) {
+                    let changed = TellPage.withLevel(level, row)
+                    guard changed != row, let index = rows.firstIndex(of: row) else { return }
+                    rows[index] = changed
+                    result.guessedEffort.insert(changed)
+                    joins[changed] = joins[row]
+                }
+            }
         }
+        .padding(.bottom, Space.s)
     }
 
-    /// "holiday", "travel" or "noGym" for a day that gets a bodyweight workout (and a reminder).
+    private func choice(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
+                .padding(.horizontal, Space.m)
+                .frame(minHeight: Layout.barButton)
+                .background { if on { Capsule().fill(AppTheme.accent) } }
+                .glassCapsule()
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.pressable)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// The watch's workouts of that day the athlete already answered: is this one of them? `same`: the only one, when nothing
+    /// says otherwise. (An unanswered one takes the words as its answer without asking.)
+    private func watchWorkouts(for row: TellParser.Proposal) -> (sessions: [Session], same: String?)? {
+        guard case .workout(let day, let patterns, let qualities, _, _, _) = row else { return nil }
+        let calendar = Calendar.current
+        let sameDay = athlete.sessions.filter { calendar.isDate($0.startedAt, inSameDayAs: day) && HealthWorkoutInbox.isImported($0) }
+        guard !sameDay.contains(where: { HealthWorkoutInbox.isTold($0) || HealthWorkoutInbox.answer(for: $0) == nil }), !sameDay.isEmpty else { return nil }
+        let told = Set(HealthWorkoutInbox.toldRegions(patterns: patterns, qualities: qualities).map(\.rawValue))
+        let fits = sameDay.filter { session in
+            let answer = HealthWorkoutInbox.answer(for: session)
+            return TellPage.sameWorkout(toldRegions: told, toldCardio: qualities.contains("conditioning"),
+                                        savedRegions: Set((answer?.bands ?? [:]).keys.map(\.rawValue)), savedCardio: answer?.cardio ?? false)
+        }
+        return (sameDay.sorted { $0.startedAt < $1.startedAt }, sameDay.count == 1 ? fits.first?.clientId : nil)
+    }
+
+    private func joinChips(_ row: TellParser.Proposal, _ sessions: [Session]) -> some View {
+        FlowLayout(spacing: Space.xs) {
+            ForEach(sessions, id: \.clientId) { session in
+                let time = session.startedAt.formatted(Date.FormatStyle(locale: AppLanguage.locale).hour().minute())
+                choice(tr("Add to your \(time) workout"), on: joins[row] == session.clientId) { joins[row] = session.clientId }
+            }
+            choice("It was another one", on: (joins[row] ?? "") == "") { joins[row] = "" }
+        }
+        .padding(.bottom, Space.s)
+    }
+
+    /// "holiday", "travel" or "noGym" for a day that gets a workout without equipment (and a reminder).
     private func awayKind(_ proposal: TellParser.Proposal) -> String? {
         switch proposal {
         case .dayStatus(let status, _, _) where status == "holiday" || status == "travel": return status
@@ -400,230 +743,106 @@ struct TellView: View {
         }
     }
 
-    /// The headline: the main change in white, what it means dimmed.
-    private func summary(_ chosen: [TellParser.Proposal]) -> [Headline.Part] {
-        let calendar = Calendar.current
-        func span(_ days: [Date]) -> String {
-            guard let first = days.min(), let last = days.max() else { return "" }
-            let f = first.formatted(.dateTime.weekday(.abbreviated))
-            return calendar.isDate(first, inSameDayAs: last) ? f : "\(f)–\(last.formatted(.dateTime.weekday(.abbreviated)))"
-        }
-        var away: [Date] = []
-        var awayName = ""
-        var sick: [Date] = []
-        var noGym: [Date] = []
-        for proposal in chosen {
-            switch proposal {
-            case .dayStatus(let status, let from, let days):
-                let all = (0..<max(1, days)).compactMap { calendar.date(byAdding: .day, value: $0, to: from) }
-                if status == "sick" { sick += all } else { away += all; awayName = status == "travel" ? "Away" : "Holiday" }
-            case .noGym(let from, let days):
-                noGym += (0..<max(1, days)).compactMap { calendar.date(byAdding: .day, value: $0, to: from) }
-            default: break
-            }
-        }
-        let others = chosen.count - chosen.filter { if case .dayStatus = $0 { true } else if case .noGym = $0 { true } else { false } }.count
-        let more: Headline.Part = .soft(others > 0 ? tr(" Plus \(others) more.") : "")
-        if !away.isEmpty {
-            return [.strong("\(awayName) \(span(away))."), .soft(" A quick bodyweight workout each day — all optional."), more]
-        }
-        if !noGym.isEmpty {
-            return [.strong(tr("No gym \(span(noGym)).")), .soft(" Your workouts switch to bodyweight."), more]
-        }
-        if !sick.isEmpty {
-            return [.strong(tr("Rest \(span(sick)).")), .soft(" No training while you're sick."), more]
-        }
-        guard let first = chosen.first else { return [.soft("Nothing ticked.")] }
-        return [.strong(title(first) + "."), .soft(chosen.count > 1 ? tr(" Plus \(chosen.count - 1) more.") : "")]
-    }
+    // MARK: Done
 
-    private func done(_ lines: [String]) -> some View {
-        VStack(alignment: .leading, spacing: Space.m) {
-            Headline([.strong("Done. "), .soft("The app follows it from now on.")], size: 34)
-            ForEach(lines, id: \.self) { line in
-                Label(line, systemImage: "checkmark")
-                    .font(.body)
-                    .foregroundStyle(AppTheme.ink)
-            }
-            if savedWorkout {
-                Label("Saved to your training: Progress, Training History and the body map count it.", systemImage: "figure.strengthtraining.traditional")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+    private var donePage: some View {
+        VStack(alignment: .leading, spacing: Space.l) {
+            QuestionTitle("Saved")
             if let adjusted {
-                // V8: one card, the change in two lines and the reason under it.
-                VStack(alignment: .leading, spacing: Space.s) {
-                    Text("Plan adjusted")
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(AuraTone.training.mark)
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text(tr("Today: \(adjusted.now)"))
+                        .font(.title3.weight(.medium))
+                        .foregroundStyle(AppTheme.ink)
                     if adjusted.before != adjusted.now {
-                        VStack(alignment: .leading, spacing: Space.xxs) {
-                            Text("Before").font(.caption.weight(.medium)).foregroundStyle(AppTheme.quietText)
-                            Text(adjusted.before).font(.body).foregroundStyle(AppTheme.secondaryText).strikethrough(true, color: AppTheme.mutedText)
-                        }
-                        VStack(alignment: .leading, spacing: Space.xxs) {
-                            Text("Now").font(.caption.weight(.medium)).foregroundStyle(AppTheme.quietText)
-                            Text(adjusted.now).font(.title3.weight(.medium)).foregroundStyle(AppTheme.ink)
-                        }
+                        Text(tr("It was: \(adjusted.before)"))
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.quietText)
                     }
                     if let why = adjusted.why {
-                        Text(why)
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
+                        if showingWhy {
+                            Text(why)
+                                .font(.subheadline)
+                                .foregroundStyle(AppTheme.secondaryText)
+                        } else {
+                            Button("Why?") { withAnimation { showingWhy = true } }
+                                .buttonStyle(.quiet)
+                        }
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .cardStyle()
             }
-            Button { dismiss() } label: { HeroCTALabel("Close") }
-                .buttonStyle(.primary)
-                .padding(.top, Space.xs)
-        }
-    }
-
-    // MARK: Words
-
-    private func day(_ date: Date, time: Bool) -> String {
-        time ? date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
-            : date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
-    }
-
-    private func kindWord(_ kind: TellParser.CompetitionWord) -> String {
-        switch kind {
-        case .game: family.event
-        case .tournament: "tournament"
-        case .meet: family.event == "game" ? "meet" : family.event
-        }
-    }
-
-    private func title(_ proposal: TellParser.Proposal) -> String {
-        switch proposal {
-        case .competition(let date, let kind, let note, let time):
-            return tr("Add a \(kindWord(kind)) · \(day(date, time: time))\(note.map { " · \($0)" } ?? "")")
-        case .pain(let areas, let level):
-            let names = areas.compactMap { PainArea(rawValue: $0)?.title.lowercased() }.joined(separator: ", ")
-            return tr("Report pain: \(names) (\((PainLevel(rawValue: level) ?? .some).title.lowercased()))")
-        case .headKnock:
-            return "Pause training — possible head injury"
-        case .examWeek(let date):
-            return tr("Exam week from \(day(ScheduleStore.weekStart(of: date), time: false))")
-        case .dayStatus(let status, let from, let days):
-            let name = status == "travel" ? "Away" : DayStatus(rawValue: status)?.title ?? status
-            if days == 1 { return "\(day(from, time: false)) · \(status == "sick" ? "Sick" : name)" }
-            return tr("\(name) from \(day(from, time: false)) for \(days) days")
-        case .noGym(let from, let days):
-            if days == 1 { return tr("\(day(from, time: false)) · No gym") }
-            return tr("No gym from \(day(from, time: false)) for \(days) days")
-        case .practice(let from, let days, let happening):
-            let what = happening ? "Team practice" : "No team practice"
-            return days == 1 ? "\(day(from, time: false)) · \(what)" : tr("\(what) from \(day(from, time: false)) for \(days) days")
-        case .goals(let goals):
-            return "Goals: " + goals.compactMap { Struggle(rawValue: $0)?.title }.joined(separator: ", ")
-        case .season(let part, let from):
-            switch part {
-            case "pre": return tr("Pre-season training from \(day(from, time: false))")
-            case "end": return tr("Season ends \(day(from, time: false))")
-            default: return tr("Season starts \(day(from, time: false))")
+            VStack(spacing: 0) {
+                ForEach(lines) { line in
+                    if let place = line.opens {
+                        Button { sheet = place } label: { ListRow(systemImage: "checkmark", color: AppTheme.secondaryText, title: line.text) }
+                            .buttonStyle(.pressable)
+                    } else {
+                        ListRow(systemImage: "checkmark", color: AppTheme.secondaryText, title: line.text) { EmptyView() }
+                    }
+                }
             }
-        case .fatigue(let date, let regions, let level):
-            let names = regions.compactMap(ContextRegion.init(rawValue:)).map { $0.phrase.replacingOccurrences(of: "your ", with: "") }
-            let word = level >= 3 ? "very tired" : level == 2 ? "tired" : "a little tired"
-            let text = PlanExplanation.list(names)
-            return "\(text.prefix(1).uppercased() + text.dropFirst()) \(word) · \(relative(date))"
-        case .training(let date, let qualities, let level):
-            let parts = qualities.compactMap(ContextQuality.init(rawValue:)).filter { $0 != .skill || qualities.count == 1 }
-                .map { $0 == .lowRunning ? "little running" : (level >= 3 ? tr("a lot of \($0.title)") : $0.title) }
-            let load = level >= 3 ? "Hard practice" : level <= 1 ? "Light practice" : "Practice"
-            return parts.isEmpty ? "\(load) · \(relative(date))" : "\(load): \(PlanExplanation.list(parts)) · \(relative(date))"
-        case .workout(let date, _, _, let names, let level, let minutes):
-            var facts: [String] = []
-            if level >= 3 { facts.append("hard") } else if level <= 1 { facts.append("easy") }
-            if let minutes { facts.append(minutes % 60 == 0 ? "\(minutes / 60) h" : tr("\(minutes) min")) }
-            let what = names.isEmpty ? "Your workout" : tr("Your workout: \(PlanExplanation.list(names))")
-            return ([what] + facts + [relative(date)]).joined(separator: " · ")
-        case .equipment(let from, let days, let tags):
-            let names = equipmentNames(tags)
-            let when = days == 1 ? day(from, time: false) : "\(day(from, time: false)) – \(day(Calendar.current.date(byAdding: .day, value: days - 1, to: from) ?? from, time: false))"
-            return tr("Only \(PlanExplanation.list(names)) · \(when)")
-        case .time(let date, let minutes):
-            return "\(minutes >= 90 ? "Plenty of time" : "\(minutes) minutes") · \(day(date, time: false))"
-        case .result(let date, let outcome, let score, let placement, let rating):
-            let result = CompetitionResult(id: "", outcome: CompetitionResult.Outcome(rawValue: outcome) ?? .win, placement: placement,
-                                           score: score, rating: rating ?? 0)
-            let played = rating.map { $0 >= 5 ? "played great" : $0 == 4 ? "played well" : $0 <= 2 ? "not your best game" : "played okay" }
-            return ([tr("Result: \(result.summary)")] + (played.map { [$0] } ?? []) + [relative(date)]).joined(separator: " · ")
-        case .busy(let from, let days):
-            if days == 1 { return tr("\(day(from, time: false)) · No training") }
-            return tr("No training from \(day(from, time: false)) for \(days) days")
-        case .pushUps(let date, let count):
-            return tr("\(count) push-ups · \(relative(date))")
-        case .competitionOff(let date):
-            let stored = athlete.competitions.first { Calendar.current.isDate($0.date, inSameDayAs: date) }?.kind
-            let kind = stored == .tournament ? "tournament" : stored == .meet ? kindWord(.meet) : kindWord(.game)
-            return tr("Remove the \(kind) · \(day(date, time: false))")
-        case .wellAgain:
-            return "Back to training — not sick anymore"
+            Button { dismiss() } label: { HeroCTALabel("Done") }
+                .buttonStyle(.primary)
+            // Never for pain or a head knock: those are taken back where they are asked about.
+            if undo != nil {
+                Button("Undo", action: takeBack)
+                    .buttonStyle(.quiet)
+                    .frame(maxWidth: .infinity)
+            }
         }
     }
 
-    /// "today", "yesterday", or the date.
-    private func relative(_ date: Date) -> String {
-        let calendar = Calendar.current
-        if calendar.isDateInToday(date) { return "today" }
-        if calendar.isDateInYesterday(date) { return "yesterday" }
-        return day(date, time: false)
-    }
-
-    private func equipmentNames(_ tags: [String]) -> [String] {
-        let names: [String: String] = ["dumbbell": "dumbbells", "barbell": "a barbell", "bench": "a bench", "cable-machine": "cables",
-                                       "band": "bands", "kettlebell": "kettlebells", "pull-up-bar": "a pull-up bar", "box": "a box",
-                                       "med-ball": "a med ball", "lat-pulldown": "machines"]
-        var out: [String] = []
-        for tag in tags { if let name = names[tag], !out.contains(name) { out.append(name) } }
-        return out.isEmpty ? ["bodyweight"] : out
-    }
-
-    private func detail(_ proposal: TellParser.Proposal) -> String {
-        switch proposal {
-        case .competition: "Your training tapers for it; it shows up in Competitions and on Home."
-        case .pain: "Today's training leaves it alone. Sharp or getting worse: stop and get it checked."
-        case .headKnock: "No training until a doctor clears you. Tell a parent or coach today."
-        case .examWeek: "Fewer, shorter sessions that week — time and sleep for studying."
-        case .dayStatus(let status, _, _):
-            status == "sick" ? "No training. Rest and recover — it never counts against you."
-                : "Bodyweight workout, about 20 min — only if you feel like it."
-        case .noGym: "Your planned workout with bodyweight exercises only. Skip it or do more — your call."
-        case .practice(_, _, let happening):
-            happening ? "Counted as practice; the gym part that day gets lighter." : "Your plan uses the free day — or rest, your call."
-        case .goals: "Your training leans towards them (up to three)."
-        case .season(let part, _):
-            part == "pre" ? "Strength and speed for the season ahead from then; until then you build in the off-season."
-                : part == "end" ? "A few lighter weeks after it, then building again."
-                : "Training switches to short sessions that keep what you built, fresh for competitions."
-        case .fatigue:
-            "Leg or upper-body work stays lighter while it lasts. The morning check-in asks how it feels until it's back to normal."
-        case .training:
-            "Counted as what practice gave you, so the gym doesn't repeat it."
-        case .workout:
-            "Counted in your training: the next gym session knows what you already did."
-        case .equipment:
-            "Workouts on those days use only this. Your usual setup comes back by itself afterwards."
-        case .time(_, let minutes):
-            minutes >= 90 ? "Room for the full session." : "The session is built for that time — the most important work first."
-        case .result:
-            "Saved in Competitions with your record; add what went well there. The next focus points build on it."
-        case .busy:
-            "A day off in your week: gym days move to the days you have. Change it any time in Edit week."
-        case .pushUps:
-            "Added to your push-up counter in the Workout tab."
-        case .competitionOff:
-            "Taken out of Competitions; the days around it train normally again."
-        case .wellAgain:
-            "The first days back are easier and build up. Still feeling off? Rest longer — it never counts against you."
+    private func save() {
+        let now = chosen
+        // Pain and a pause are saved first and stay, whatever is taken back afterwards.
+        let safe = now.filter { TellPage.mustNotBeLost([$0]) }
+        let rest = now.filter { !TellPage.mustNotBeLost([$0]) }
+        let before = planLine()
+        lines = []
+        if !safe.isEmpty { apply(safe) }
+        if !rest.isEmpty {
+            let recorder = TellUndo(athlete: athlete)
+            apply(rest, undo: recorder)
+            recorder.finish(athlete: athlete)
+            undo = recorder
         }
+        // What it did to today's plan (only when it changed).
+        if let before, let after = planLine(), before.title != after.title || after.why != before.why {
+            adjusted = (before.title, after.title, after.why ?? (before.title == after.title ? nil : before.why))
+        } else {
+            adjusted = nil
+        }
+        showingWhy = false
+        text = ""
+        TellPage.keepDraft("")
+        withAnimation { page = .done }
     }
+
+    /// Everything of this save except pain and a head knock goes back to what it was, and the words can be changed.
+    private func takeBack() {
+        undo?.run(context: modelContext)
+        undo = nil
+        #if canImport(UserNotifications)
+        AwayReminders.cancel(rows.compactMap { row in
+            switch row {
+            case .dayStatus(_, let day, _), .noGym(let day, _): day
+            default: nil
+            }
+        })
+        #endif
+        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+        onChanged()
+        remembered = AthleteContextStore.remembered()
+        rows = []
+        result = TellParser.Result(proposals: [])
+        reasons = ["Taken back. Your plan is as it was."]
+        answered = true
+        page = .write
+    }
+
+    static let toldNote = "Told ATHLE"
 
     // MARK: Apply
 
@@ -635,7 +854,7 @@ struct TellView: View {
         let day = DayKey.of(date)
         let hard = level >= 3 ? 4 : level <= 1 ? 2 : 3
         var log = PracticeLogStore.log(on: day, sportSlug: sport)
-            ?? PracticeLog(day: day, sportSlug: sport, types: [], hard: hard, went: 0, mood: 0, note: "Told ATHLE")
+            ?? PracticeLog(day: day, sportSlug: sport, types: [], hard: hard, went: 0, mood: 0, note: Self.toldNote)
         log.hard = hard
         // "Dry land was brutal": that day's practice was that kind (on the log and for the plan).
         // Only when the message names one kind: "dry land yesterday, on snow today" can't be split safely here.
@@ -697,8 +916,9 @@ struct TellView: View {
         try? modelContext.save()
     }
 
-    private func apply(_ proposals: [TellParser.Proposal]) {
-        var lines: [String] = []
+    private func apply(_ proposals: [TellParser.Proposal], undo: TellUndo? = nil) {
+        let words = self.words
+        func done(_ text: String, _ opens: Sheet? = nil) { if !lines.contains(where: { $0.text == text }) { lines.append(Line(text: text, opens: opens)) } }
         let calendar = Calendar.current
         var statusDays: [(DayStatus, Date)] = []
         var awayDays: [(day: Date, kind: String)] = []
@@ -717,7 +937,6 @@ struct TellView: View {
         // Day statuses are confirmed only when they are really saved (not past, not replaced by a head knock).
         var statusLines: [String] = []
         var pastStatus = false
-        let before = planLine()
         for proposal in ordered {
             switch proposal {
             case .competition(let date, let kind, let note, _):
@@ -732,12 +951,14 @@ struct TellView: View {
                     if case .competition(_, _, _, true) = proposal { CalendarSync.keepAthleteVersion(of: same); same.date = date }
                     if let note, !note.isEmpty { same.notes = note }
                     try? modelContext.save()
-                    lines.append(title(proposal))
+                    done(words.title(proposal), .games)
                     continue
                 }
                 modelContext.insert(Competition(sportSlug: athlete.activeSport?.sportSlug ?? "general", date: date, kind: stored,
                                                 isHome: true, notes: note, athlete: athlete))
                 try? modelContext.save()
+                done(words.title(proposal), .games)
+                continue
             case .pain(let areas, let level):
                 // Added to today's report, never replacing it; the higher level wins.
                 let new = areas.compactMap(PainArea.init(rawValue:))
@@ -755,7 +976,7 @@ struct TellView: View {
                 ScheduleStore.setManualExamWeek(date, true)
             case .dayStatus(let status, let from, let days):
                 guard !paused else {
-                    lines.append("Training stays paused until a doctor clears you")
+                    done("Training stays paused until a doctor clears you")
                     continue
                 }
                 guard let kind = DayStatus(rawValue: status) else { continue }
@@ -767,7 +988,7 @@ struct TellView: View {
                     statusDays.append((kind, day))
                     future = true
                 }
-                if future { statusLines.append(title(proposal)) }
+                if future { statusLines.append(words.title(proposal)) }
                 continue
             case .noGym(let from, let days):
                 NoGymDays.add(from: from, days: days)
@@ -804,9 +1025,21 @@ struct TellView: View {
                 }
                 if sport.seasonEnd <= weeks(4, sport.seasonStart) { sport.seasonEnd = weeks(20, sport.seasonStart) }
                 try? modelContext.save()
+            case .gameReport(let date, let qualities, let level):
+                // What the game was like: the plan and the twin read it, but it is no practice.
+                AthleteContextStore.add(AthleteContextEvent(from: calendar.startOfDay(for: date), kind: .exposure, source: .tellATHLE,
+                                                            reported: [words.fact(proposal)], qualities: qualities.compactMap(ContextQuality.init(rawValue:)),
+                                                            level: level, practice: false))
+            case .practiceDays(let weekdays):
+                PracticeSchedule.weekdays.formUnion(weekdays)
+            case .fatigueOver(let regions):
+                let over = Set(regions.compactMap(ContextRegion.init(rawValue:)))
+                for event in AthleteContextStore.all where event.kind == .fatigue && event.status == .open && (over.contains(.wholeBody) || !over.isDisjoint(with: event.regions)) {
+                    AthleteContextStore.all = AthleteContext.answering(.backToNormal, to: event.id, in: AthleteContextStore.all, now: .now)
+                }
             case .training(let date, let qualities, let level):
                 let event = AthleteContextEvent(from: calendar.startOfDay(for: date), kind: .exposure, source: .tellATHLE,
-                                                reported: [title(proposal)], qualities: qualities.compactMap(ContextQuality.init(rawValue:)),
+                                                reported: [words.fact(proposal)], qualities: qualities.compactMap(ContextQuality.init(rawValue:)),
                                                 level: level, practice: true)
                 AthleteContextStore.add(event)
                 exposures[calendar.startOfDay(for: date)] = event.id
@@ -815,25 +1048,32 @@ struct TellView: View {
                 logToldPractice(on: date, level: level)
             case .workout(let date, let patterns, let qualities, let names, let level, let minutes):
                 // Saved as training (Training History, "Training done", body map), and as context for the plan.
-                HealthWorkoutInbox.logTold(day: date, names: names, patterns: patterns, qualities: qualities, level: level,
-                                           minutes: minutes, athlete: athlete, context: modelContext)
-                savedWorkout = true
+                if let id = joins[proposal], !id.isEmpty, let session = athlete.sessions.first(where: { $0.clientId == id }) {
+                    HealthWorkoutInbox.addTold(to: session, patterns: patterns, qualities: qualities, level: level, context: modelContext)
+                } else {
+                    HealthWorkoutInbox.logTold(day: date, names: names, patterns: patterns, qualities: qualities, level: level,
+                                               minutes: minutes, athlete: athlete, context: modelContext)
+                }
                 AthleteContextStore.add(AthleteContextEvent(from: calendar.startOfDay(for: date), kind: .exposure, source: .tellATHLE,
-                                                            reported: [title(proposal)], qualities: qualities.compactMap(ContextQuality.init(rawValue:)),
+                                                            reported: [words.fact(proposal)], qualities: qualities.compactMap(ContextQuality.init(rawValue:)),
                                                             level: level, patterns: patterns, minutes: minutes))
+                done(words.title(proposal), .workouts)
+                continue
             case .fatigue:
                 // After the exposures, so tired legs link to the practice that tired them.
                 fatigues.append(proposal)
             case .equipment(let from, let days, let tags):
                 let start = calendar.startOfDay(for: from)
                 AthleteContextStore.add(AthleteContextEvent(from: start, until: calendar.date(byAdding: .day, value: max(0, days - 1), to: start),
-                                                            kind: .equipment, source: .tellATHLE, reported: [title(proposal)], equipment: tags))
+                                                            kind: .equipment, source: .tellATHLE, reported: [words.fact(proposal)], equipment: tags))
             case .result(let date, let outcome, let score, let placement, let rating):
                 saveResult(day: date, outcome: outcome, score: score, placement: placement, rating: rating)
+                done(words.title(proposal), .games)
+                continue
             case .time(let date, let minutes):
                 let start = calendar.startOfDay(for: date)
                 AthleteContextStore.add(AthleteContextEvent(from: start, until: start, kind: .time, source: .tellATHLE,
-                                                            reported: [title(proposal)], minutes: minutes))
+                                                            reported: [words.fact(proposal)], minutes: minutes))
             case .busy(let from, let days):
                 for offset in 0..<max(1, min(days, 31)) {
                     if let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)),
@@ -846,30 +1086,30 @@ struct TellView: View {
                 log.add(count, on: PushUpStore.today(date, calendar: calendar))
                 PushUpStore.save(log)
             case .competitionOff(let date):
-                let line = title(proposal)
                 let gone = athlete.competitions.filter { calendar.isDate($0.date, inSameDayAs: date) }
-                guard !gone.isEmpty else { continue }
                 for competition in gone { CalendarSync.removeForAthlete(competition, context: modelContext) }
+                // The check-in's "game" goes too, even when no game was ever saved.
+                DayChoiceStore.gameRemoved(on: date)
                 try? modelContext.save()
-                lines.append(line.replacingOccurrences(of: "Remove the", with: "Removed the"))
+                done(tr("Removed: \(family.tokens["Event"] ?? "Game") · \(words.when(date))"))
                 continue
             case .wellAgain:
                 guard !paused, DayStatusStore.status() == .sick else { continue }
                 DayStatusStore.set(.active, days: nil)
             }
-            lines.append(title(proposal))
+            done(words.title(proposal))
         }
         for case .fatigue(let date, let regions, let level) in fatigues {
             let day = calendar.startOfDay(for: date)
-            AthleteContextStore.add(AthleteContextEvent(from: day, kind: .fatigue, source: .tellATHLE, reported: [title(.fatigue(day: date, regions: regions, level: level))],
+            AthleteContextStore.add(AthleteContextEvent(from: day, kind: .fatigue, source: .tellATHLE, reported: [words.fact(.fatigue(day: date, regions: regions, level: level))],
                                                         regions: regions.compactMap(ContextRegion.init(rawValue:)), level: level,
                                                         relatedID: exposures[day]))
         }
         // Day statuses: consecutive days of one kind become one span (today's starts now, later ones wait).
         // A head knock told now keeps training paused: no other status replaces it.
         let sortedDays = chosen.contains(where: isKnock) ? [] : statusDays.sorted { $0.1 < $1.1 }
-        if !chosen.contains(where: isKnock) { lines += statusLines }
-        if pastStatus { lines.append("Days already over stay as they were") }
+        if !chosen.contains(where: isKnock) { statusLines.forEach { done($0) } }
+        if pastStatus { done("Days already over stay as they were") }
         var index = 0
         while index < sortedDays.count {
             let (status, start) = sortedDays[index]
@@ -895,13 +1135,6 @@ struct TellView: View {
         #endif
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
         onChanged()
-        // What it did to today's plan, in one line (only when it changed).
-        if let before, let after = planLine(), before.title != after.title || after.why != before.why, let why = after.why ?? before.why {
-            adjusted = (before.title, after.title, before.title == after.title ? why : (after.why ?? why))
-        }
-        var shown: [String] = []
-        for line in lines where !shown.contains(line) { shown.append(line) }
-        withAnimation { applied = shown }
     }
 
     /// Today's plan in a few words, and the first thing the athlete told that shaped it.
@@ -910,9 +1143,9 @@ struct TellView: View {
               let result = TodayEngine.decision(athlete: athlete, sessions: athlete.sessions, catalogue: catalogue,
                                                 plannedGymDay: plannedGymDay) else { return nil }
         let (decision, day) = result
-        var title = decision.sessionType.title
-        if let focus = decision.gymFocus { title += " · \(focus.title)" }
-        else if decision.legBudget <= 1, [.gymDevelopment, .afterPractice].contains(decision.sessionType) { title += " · light on the legs" }
+        var title = AppLanguage.t(decision.gymFocus?.title ?? decision.sessionType.title)
+        if decision.gymFocus == nil, decision.legBudget <= 1, [.gymDevelopment, .afterPractice].contains(decision.sessionType) { title = tr("\(title), light on the legs") }
+        title = decision.durationTarget > 0 ? tr("\(title) · \(decision.durationTarget) min") : title
         return (title, PlanExplanation.contextLines(Set(decision.reasons), day: day, decision: decision).first)
     }
 }
