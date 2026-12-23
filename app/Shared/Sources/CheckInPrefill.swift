@@ -68,15 +68,3 @@ public enum RestingHeartRate {
         return (latest.bpm, median)
     }
 }
-
-/// How far the check-in's bar is. The short check-in only knows its length after "What's different this morning?", so the
-/// questions up to there have the first half of the bar and what's picked shares the rest: it never runs backwards.
-public enum CheckInProgress {
-    /// `index` of `count` pages; `branch` is the page that adds the others (nil: the length is known from the start).
-    public static func value(index: Int, count: Int, branch: Int?) -> Double {
-        guard count > 0 else { return 0 }
-        guard let branch, branch > 0, count > branch else { return Double(index) / Double(count) }
-        if index <= branch { return 0.5 * Double(index) / Double(branch) }
-        return 0.5 + 0.5 * Double(index - branch) / Double(count - branch)
-    }
-}

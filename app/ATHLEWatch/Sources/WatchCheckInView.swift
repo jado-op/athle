@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import WatchConnectivity
 import WatchKit
 
 /// §16: the morning check-in on the wrist: the phone's questions in the phone's words (#40, decision 6), one at a time,
@@ -168,6 +169,115 @@ struct WatchCheckInView: View {
         guard !loaded else { return }
         measured = await HealthKitManager.shared.sleepHours()
         loaded = true
+    }
+}
+
+/// "Anything wrong today?" on the wrist (#40, decision 6): the two safety questions before a workout on a day without a
+/// check-in, the same as on the phone. Nothing is preselected and nothing skips them; closing starts nothing.
+struct WatchStartQuestionsView: View {
+    /// Nothing wrong: the workout opens.
+    let onGo: () -> Void
+    /// Something was: nothing opens now. The phone makes the workout again and sends it back.
+    let onStop: () -> Void
+
+    @State private var hurts: Bool?
+    @State private var askingPain = false
+    @State private var painArea: PainArea?
+    @State private var sick: IllnessAnswer?
+
+    static func isDue(checkedIn: Bool) -> Bool { StartQuestions.isDue(checkedInToday: checkedIn, resuming: false, held: false) }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let painArea {
+                    WatchStopPrompt(area: painArea, headEnds: painArea == .head || painArea == .chest) {
+                        self.painArea = nil
+                        hurts = true
+                        // The head or the chest: no more questions, nothing starts today.
+                        if painArea == .head || painArea == .chest { finish(onStop) }
+                    }
+                } else if askingPain {
+                    WatchPainAreaPicker(onPick: { report($0) }, onCancel: { askingPain = false })
+                } else if sick == .yes {
+                    ending("Rest up", "No training until you feel better. Told to rest? Wait until you're cleared.")
+                } else if sick == .unsure {
+                    ending("Light today", "Tell a coach, athletic trainer or parent how you feel.")
+                } else if sick == .no, hurts == true {
+                    ending("Saved.", "We changed it. It leaves out what hurts.")
+                } else {
+                    questions
+                }
+            }
+            .containerBackground(for: .navigation) { WatchTone.training.page }
+        }
+    }
+
+    private var questions: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                if hurts == nil {
+                    Text("Does anything hurt?").font(.system(size: 17, weight: .semibold))
+                    Text("Not normal sore muscles.").font(.system(size: 12)).foregroundStyle(WatchInk.secondary)
+                    row("No") { hurts = false }
+                    row("Yes") { askingPain = true }
+                } else {
+                    Text("Are you sick, or told to rest?").font(.system(size: 17, weight: .semibold))
+                    Text("By a doctor, athletic trainer or coach.").font(.system(size: 12)).foregroundStyle(WatchInk.secondary)
+                    ForEach([IllnessAnswer.no, .unsure, .yes], id: \.self) { answer in
+                        row(answer.title) { answered(answer) }
+                    }
+                }
+            }
+        }
+    }
+
+    private func answered(_ answer: IllnessAnswer) {
+        // Kept on the wrist at once: after a yes nothing starts here, whether or not the phone can be reached.
+        IllnessStore.set(answer)
+        StartQuestions.markAnswered()
+        if WCSession.isSupported(), WCSession.default.activationState == .activated {
+            WCSession.default.transferUserInfo(["day": DayKey.of(.now), "startIllness": answer.rawValue])
+        }
+        sick = answer
+        if answer == .no, hurts == false { onGo() }
+    }
+
+    private func report(_ area: PainArea) {
+        PhoneWatchBridge.shared.sendToPhone(day: DayKey.of(.now), pain: true, painAreas: [area], painLevel: WatchCheckInView.level(area))
+        WKInterfaceDevice.current().play(.notification)
+        askingPain = false
+        painArea = area
+    }
+
+    private func finish(_ done: () -> Void) {
+        StartQuestions.markAnswered()
+        done()
+    }
+
+    private func ending(_ title: String, _ line: String) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(title).font(.system(size: 20, weight: .semibold))
+                Text(line).font(.system(size: 14)).foregroundStyle(WatchInk.secondary)
+                row("OK") { onStop() }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func row(_ text: String, action: @escaping () -> Void) -> some View {
+        Button {
+            WKInterfaceDevice.current().play(.click)
+            action()
+        } label: {
+            Text(text)
+                .font(.system(size: 15, weight: .medium))
+                .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
+                .padding(.horizontal, 10)
+        }
+        .buttonStyle(.plain)
+        .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 

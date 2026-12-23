@@ -121,7 +121,7 @@ struct ReflectionSheet: View {
 
         // Still ahead: not asked about yet.
         let gameDate = gameToRate.flatMap { game in athlete?.competitions.first { $0.id == game.id }?.date }
-        let game = EveningPages.isAhead(startMinute: gameDate.map(Self.minute), nowMinute: now, isToday: isToday) ? nil : gameToRate
+        let game = EveningPages.isAhead(startMinute: gameDate.map { Self.minute($0) }, nowMinute: now, isToday: isToday) ? nil : gameToRate
         let practiceStart = PracticeSchedule.time(on: day)?.start
         let askPractice = practiceToday && !EveningPages.isAhead(startMinute: practiceStart, nowMinute: now, isToday: isToday)
         _evening = State(initialValue: Evening(day: day, gameToRate: game, sportSlug: sportSlug, trained: trained, trainedEffort: trainedEffort, 
