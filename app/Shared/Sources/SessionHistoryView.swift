@@ -184,14 +184,15 @@ struct SessionDetailView: View {
                         .foregroundStyle(AppTheme.secondaryText)
                     }
                     .padding(.vertical, Space.xs)
-                } else {
+                } else if session.syncedAt == nil {
+                    // F342: the line shows only when a workout is not backed up yet.
                     HStack(spacing: Space.xs) {
-                        Image(systemName: session.syncedAt != nil ? "checkmark.icloud" : "icloud.slash")
+                        Image(systemName: "icloud.slash")
                             .accessibilityHidden(true)
-                        Text(session.syncedAt != nil ? "Backed up" : "Saved on this phone — backs up next time you're online")
+                        Text("Saved on this phone — backs up next time you're online")
                     }
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(session.syncedAt != nil ? AppTheme.green : AppTheme.secondaryText)
+                    .foregroundStyle(AppTheme.secondaryText)
                     .padding(.vertical, Space.xxs)
                 }
 

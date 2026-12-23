@@ -68,11 +68,16 @@ struct WorkoutEditorView: View {
                 Section {
                     TextField("Name", text: $draft.title)
                         .font(.title3.weight(.semibold))
-                    Label(tr("About \(draft.estimatedMinutes) min · \(draft.items.count) exercises"), systemImage: "clock")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
+                    // N090: nothing to time, swap or reorder in an empty workout.
+                    if !draft.items.isEmpty {
+                        Label(tr("About \(draft.estimatedMinutes) min · \(draft.items.count) exercises"), systemImage: "clock")
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
+                    }
                 } footer: {
-                    Text("Tap an exercise to change its sets, reps and rest. ⇄ swaps it for another, swipe left removes it, and Reorder lets you drag them into a new order.")
+                    if !draft.items.isEmpty {
+                        Text("Tap an exercise to change its sets, reps and rest. ⇄ swaps it for another, swipe left removes it, and Reorder lets you drag them into a new order.")
+                    }
                 }
                 .listRowBackground(AppTheme.card)
 
@@ -98,6 +103,7 @@ struct WorkoutEditorView: View {
                         Text("Exercises")
                         Spacer()
                         #if os(iOS)
+                        if !draft.items.isEmpty {
                         Button {
                             if fullAccess {
                                 withAnimation { editMode = editMode == .active ? .inactive : .active }
@@ -113,6 +119,7 @@ struct WorkoutEditorView: View {
                         }
                         .font(.subheadline.weight(.semibold))
                         .textCase(nil)
+                        }
                         #endif
                     }
                 }
