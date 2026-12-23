@@ -167,12 +167,17 @@ public struct HomeList: Sendable, Equatable {
 
 /// Everything Home may want to say below "Next", most important first (home-final 2.6). One at a time; health always shows.
 public enum HomeMessage: String, Sendable, CaseIterable {
-    case watchWorkout, lowEnergy, coachNote, planChanged, yesterdayPractice, firstWeek, weekReview, learned
-    case practicePattern, optionalSessions, reminder, watch, widget
+    case watchWorkout, lowEnergy, coachNote, parentAnswer, planChanged, yesterdayPractice, firstWeek, weekReview, learned
+    case practicePattern, optionalSessions, reminder, season, watch, account, moveWorkout, widget
 
     public var isHealth: Bool { self == .watchWorkout || self == .lowEnergy }
     /// An offer, not news: at most one a day.
-    public var isOffer: Bool { self == .reminder || self == .watch || self == .widget }
+    public var isOffer: Bool {
+        switch self {
+        case .reminder, .season, .watch, .account, .moveWorkout, .widget: true
+        default: false
+        }
+    }
 
     public struct Shown: Sendable, Equatable {
         public var now: [HomeMessage]
@@ -198,7 +203,28 @@ public enum HomeMessage: String, Sendable, CaseIterable {
 
     public static func noteOffer(_ message: HomeMessage, on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
         guard message.isOffer else { return }
-        defaults.set(DayKey.of(date, calendar: calendar) + "=" + message.rawValue, forKey: offerKey)
+        let entry = DayKey.of(date, calendar: calendar) + "=" + message.rawValue
+        defaults.set(entry, forKey: offerKey)
+        let seen = defaults.stringArray(forKey: offerDaysKey) ?? []
+        if !seen.contains(entry) { defaults.set(Array((seen + [entry]).suffix(60)), forKey: offerDaysKey) }
+    }
+
+    static let offerDaysKey = "ui.homeOfferDays"
+    static let answeredKey = "ui.homeAnswered"
+
+    /// Answered, or shown on two earlier days without a tap: that says no too, and it never comes back by itself.
+    public static func isOver(_ message: HomeMessage, on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> Bool {
+        if (defaults.stringArray(forKey: answeredKey) ?? []).contains(message.rawValue) { return true }
+        guard message.isOffer else { return false }
+        let today = DayKey.of(date, calendar: calendar)
+        let earlier = (defaults.stringArray(forKey: offerDaysKey) ?? []).filter { $0.hasSuffix("=" + message.rawValue) && !$0.hasPrefix(today + "=") }
+        return earlier.count >= 2
+    }
+
+    /// Its question is settled for good.
+    public static func answer(_ message: HomeMessage, _ defaults: UserDefaults = .standard) {
+        let kept = (defaults.stringArray(forKey: answeredKey) ?? []).filter { $0 != message.rawValue }
+        defaults.set(kept + [message.rawValue], forKey: answeredKey)
     }
 }
 

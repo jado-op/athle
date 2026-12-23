@@ -1,3 +1,4 @@
+import Accessibility
 import Combine
 import SwiftData
 import SwiftUI
@@ -28,6 +29,10 @@ struct HomeView: View {
     @State private var skillSessions: [String: GeneratedSession] = [:]
     /// What the last answer changed, once, under the card.
     @State private var note: String?
+    /// After the one-tap morning, for a few seconds.
+    @State private var undo: OneTapUndo?
+    /// The first time the one-tap morning is offered, one line says so.
+    @State private var oneTapIsNew = false
 
     // Messages.
     @State private var waiting: Set<HomeMessage> = []
@@ -76,7 +81,7 @@ struct HomeView: View {
 
     /// Everything that opens over Home.
     private enum Page: Identifiable {
-        case checkIn, evening, pain, feelBetter, help, schedule, reminders, health, history, season, travelTips, search, tell, widgetSteps
+        case checkIn, evening, pain, feelBetter, help, schedule, reminders, health, account, history, season, travelTips, search, tell, widgetSteps
         case hub(CompetitionHubFocus)
         case week(Date?), day(Date), practice(Date)
         case preview(PreviewBox)
@@ -95,6 +100,7 @@ struct HomeView: View {
             case .schedule: "schedule"
             case .reminders: "reminders"
             case .health: "health"
+            case .account: "account"
             case .history: "history"
             case .season: "season"
             case .travelTips: "travelTips"
@@ -207,7 +213,8 @@ struct HomeView: View {
             // Only somebody with two or more sports needs it here; everybody has it in Me.
             if athlete.sports.count > 1 { SportSwitcher(athlete: athlete, onChanged: onPlanInputsChanged) }
             NowCardView(card: NowCard.decide(facts), meta: meta, perform: perform)
-            if let note {
+            if undo != nil { SavedUndoLine(onUndo: takeBack).transition(.opacity) }
+            if let note = note ?? (oneTapIsNew ? tr("New: a normal day is one tap now.") : nil) {
                 Text(verbatim: note)
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
@@ -228,8 +235,11 @@ struct HomeView: View {
     }
 
     private func perform(_ action: NowCard.Action) {
+        let before = action == .normalDay ? OneTapUndo() : nil
+        undo = nil
         if NowCardActions.perform(action, athlete: athlete, context: modelContext) {
             refresh()
+            if let before { offerUndo(before) }
             return
         }
         switch action {
@@ -259,6 +269,26 @@ struct HomeView: View {
         case .seeTrained: open(.day(.now))
         // Saved above; an open workout that is gone already only needs the page read again.
         default: refresh()
+        }
+    }
+
+    /// Six seconds; with VoiceOver long enough to get there.
+    private func offerUndo(_ step: OneTapUndo) {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { undo = step }
+        Task {
+            try? await Task.sleep(for: .seconds(voiceOver ? 20 : 6))
+            if undo == step { withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { undo = nil } }
+        }
+    }
+
+    private func takeBack() {
+        guard let step = undo else { return }
+        undo = nil
+        if step.run(athlete, context: modelContext) {
+            refresh()
+            note = nil
+        } else {
+            open(.checkIn)
         }
     }
 
@@ -493,6 +523,28 @@ struct HomeView: View {
                     refreshMessages()
                 }
             }
+        case .parentAnswer:
+            if ParentConsentStore.status() == .approved {
+                HomeAskCard(text: "Your parent said yes. Save your progress?", yes: "Sign in", no: "Not now",
+                            onYes: { settle(.parentAnswer, then: .account) }, onNo: { settle(.parentAnswer) })
+            } else {
+                HomeAskCard(text: "Your parent said no. Everything stays on this phone, and training works the same.", yes: "Got it",
+                            onYes: { settle(.parentAnswer) })
+            }
+        case .season:
+            HomeAskCard(text: "Is your season on right now? Your workouts stay short until ATHLE knows.", yes: "Answer", no: "Not now",
+                        onYes: { open(.found(.season)) }, onNo: { settle(.season) })
+                .onAppear { HomeMessage.noteOffer(.season) }
+        case .account:
+            HomeAskCard(text: ParentConsentStore.isNeeded() ? "Save your progress. A parent has to say yes first. Training works without it."
+                            : "Save your progress. New phone? Your plan and workouts come back.",
+                        yes: ParentConsentStore.isNeeded() ? "Ask a parent" : "Sign in", no: "Not now",
+                        onYes: { settle(.account, then: .account) }, onNo: { settle(.account) })
+                .onAppear { HomeMessage.noteOffer(.account) }
+        case .moveWorkout:
+            HomeAskCard(text: "Wrong day? You can move a workout in your week.", yes: "Show me", no: "Got it",
+                        onYes: { settle(.moveWorkout, then: .week(nil)) }, onNo: { settle(.moveWorkout) })
+                .onAppear { HomeMessage.noteOffer(.moveWorkout) }
         case .planChanged:
             PlanChangeCard(changes: PlanStore.shared.changes, event: words.Event) {
                 PlanStore.shared.changesSeen()
@@ -573,6 +625,12 @@ struct HomeView: View {
         }
     }
 
+    private func settle(_ message: HomeMessage, then next: Page? = nil) {
+        HomeMessage.answer(message)
+        refreshMessages()
+        if let next { open(next) }
+    }
+
     static let firstWeekClosedKey = "ui.homeFirstWeekClosed"
 
     private var watchSession: Session? {
@@ -630,6 +688,7 @@ struct HomeView: View {
 
     private func open(_ next: Page) {
         note = nil
+        undo = nil
         // One sheet closes before the next opens.
         if pageUp {
             nextPage = next
@@ -642,6 +701,7 @@ struct HomeView: View {
 
     private func launch(_ next: LiveSessionLaunch) {
         note = nil
+        undo = nil
         if pageUp {
             nextLaunch = next
             page = nil
@@ -677,11 +737,15 @@ struct HomeView: View {
         case .schedule: ScheduleSheet(athlete: athlete, onChanged: onPlanInputsChanged)
         case .reminders: RemindersSheet(athlete: athlete)
         case .health: HealthConnectionView(athlete: athlete)
+        case .account: accountPage
         case .history: SessionHistoryView()
         case .season: SeasonReviewSheet(athlete: athlete, sessions: allSessions, catalogue: catalogue)
         case .travelTips: TournamentModeView(onHotelWorkout: { preview(.travel) })
         case .search:
-            AppSearchSheet(entries: searchEntries, exercises: searchableExercises) { target in
+            AppSearchSheet(entries: searchEntries, exercises: searchableExercises, onTell: { words in
+                IntentRoute.prefillTell(words)
+                open(.tell)
+            }) { target in
                 pendingSearch = target
                 self.page = nil
             }
@@ -737,6 +801,21 @@ struct HomeView: View {
         #else
         EmptyView()
         #endif
+    }
+
+    /// The same sign-in (or, under 16, "Ask a parent") as in Me.
+    private var accountPage: some View {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { page = nil }) { EmptyView() }
+            ScrollView {
+                AccountLinkCard(athlete: athlete, onSignedIn: { page = nil })
+                    .pageMargins()
+                    .padding(.top, Layout.titleTop)
+                    .padding(.bottom, Space.xl)
+            }
+        }
+        .appScreen()
+        .presentationDetents([.medium, .large])
     }
 
     private func daySheet(_ date: Date) -> some View {
@@ -869,6 +948,7 @@ struct HomeView: View {
         pick = today
         facts = now
         factsDay = day
+        oneTapIsNew = OneTapHint.shows(offered: NowCard.decide(now).buttons.contains { $0.action == .normalDay })
         if !byClock {
             readExtras(now)
             // The record of today's decision (Me → How ATHLE decides), under the name the card shows.
@@ -980,8 +1060,17 @@ struct HomeView: View {
         if !routineOffer.isEmpty { found.insert(.practicePattern) }
         if normal, !demo, OptionalSessionStore.shouldAsk(sessions: athlete.sessions) { found.insert(.optionalSessions) }
 
+        // The parent's answer, once, on a phone without an account yet.
+        let answered = ParentConsentStore.status()
+        if athlete.isGuest, !demo, answered == .approved || answered == .declined, !HomeMessage.isOver(.parentAnswer) { found.insert(.parentAnswer) }
+
         // Offers: things that are off until somebody wants them, each asked once.
         if normal, !demo, facts.minute >= NowCard.nightEnd {
+            let workouts = athlete.countedSessions.count
+            if SeasonAnswer.isUnknown(), extras.daysHere >= 1, facts.checkedIn { found.insert(.season) }
+            if athlete.isGuest, extras.daysHere >= 4, workouts >= 2 || checkIns >= 3, !found.contains(.parentAnswer) { found.insert(.account) }
+            // For the first weeks only: who has trained here for long knows the week.
+            if workouts >= 2, extras.daysHere < 28 { found.insert(.moveWorkout) }
             if !UserDefaults.standard.bool(forKey: ReminderOfferCard.answeredKey), !ReminderScheduler.settings.checkInEnabled,
                checkIns >= 2 || facts.firstWorkoutFinished {
                 found.insert(.reminder)
@@ -994,6 +1083,7 @@ struct HomeView: View {
             if WidgetHelp.shouldOffer(checkIns: checkIns) { found.insert(.widget) }
             #endif
         }
+        found = found.filter { !HomeMessage.isOver($0) }
         if found != waiting { withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { waiting = found } }
     }
 
@@ -1010,6 +1100,12 @@ struct HomeView: View {
     private func readLastNight() {
         guard !DemoData.isEnabled else { return }
         Task { if await LastNight.read(calendar: calendar), !athlete.isDeleted { refresh() } }
+        // A parent decides on their own page: ask for the answer when the app comes back (at most every few minutes).
+        guard ParentConsentStore.status() == .pending else { return }
+        Task {
+            await ParentConsentCheck.checkIfDue(apiClient: apiClient, force: false)
+            if !athlete.isDeleted { refreshMessages() }
+        }
     }
 
     // MARK: - Reminders, widgets, Siri, search from another tab
@@ -1144,9 +1240,13 @@ struct HomeView: View {
         switch target {
         case .practiceLog: PracticeLogSheet(athlete: athlete, date: .now)
         case .sports, .sportPosition: SportsManagerSheet(athlete: athlete, onChanged: onPlanInputsChanged)
-        case .season: SeasonEditorSheet(athlete: athlete, onSaved: onPlanInputsChanged)
+        case .season: SeasonEditorSheet(athlete: athlete, onSaved: {
+                SeasonAnswer.markAnswered()
+                onPlanInputsChanged()
+            })
+        case .settings(let row): MeSettingsView(athlete: athlete, onPlanInputsChanged: onPlanInputsChanged, scrollTo: MeSettingsView.Row(rawValue: row))
         case .equipment: EquipmentEditorSheet(athlete: athlete, onSaved: onPlanInputsChanged)
-        case .experience: ExperienceEditorSheet(onSaved: onPlanInputsChanged)
+        case .experience: ExperienceEditorSheet(athlete: athlete, onSaved: onPlanInputsChanged)
         case .name: NameEditorSheet(athlete: athlete)
         case .checkIns: CheckInHistoryView(checkIns: athlete.checkIns)
         case .exerciseProgress: ExerciseProgressListView(sessions: allSessions, catalogue: catalogue)

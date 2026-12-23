@@ -124,7 +124,7 @@ final class HomeListTests: XCTestCase {
     func testOneMessageAndHealthAlways() {
         let all = HomeMessage.arrange(Set(HomeMessage.allCases), offeredToday: nil)
         XCTAssertEqual(all.now, [.watchWorkout, .lowEnergy, .coachNote])
-        XCTAssertEqual(all.more.first, .planChanged)
+        XCTAssertEqual(Array(all.more.prefix(2)), [.parentAnswer, .planChanged])
         XCTAssertEqual(all.more.filter(\.isOffer), [.reminder], "one offer a day")
         XCTAssertEqual(HomeMessage.arrange([.watch, .widget], offeredToday: .reminder).now, [], "today's offer was another one")
         XCTAssertEqual(HomeMessage.arrange([.watch, .reminder], offeredToday: .watch).now, [.watch], "the one shown stays")
@@ -140,6 +140,18 @@ final class HomeListTests: XCTestCase {
         HomeMessage.noteOffer(.watch, on: day, defaults)
         XCTAssertEqual(HomeMessage.offered(on: day, defaults), .watch)
         XCTAssertNil(HomeMessage.offered(on: day.addingTimeInterval(86_400), defaults))
+    }
+
+    func testTwoDaysWithoutATapEndAnOffer() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "HomeListTests"))
+        defaults.removePersistentDomain(forName: "HomeListTests")
+        let day = Date(timeIntervalSince1970: 1_766_000_000)
+        for back in [2, 2, 1] { HomeMessage.noteOffer(.season, on: day.addingTimeInterval(Double(-back) * 86_400), defaults) }
+        XCTAssertTrue(HomeMessage.isOver(.season, on: day, defaults))
+        XCTAssertFalse(HomeMessage.isOver(.season, on: day.addingTimeInterval(-86_400), defaults), "the second day still shows it")
+        XCTAssertFalse(HomeMessage.isOver(.account, on: day, defaults))
+        HomeMessage.answer(.parentAnswer, defaults)
+        XCTAssertTrue(HomeMessage.isOver(.parentAnswer, on: day, defaults))
     }
 
     func testTheNoteAfterAnAnswer() {

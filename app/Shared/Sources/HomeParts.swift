@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 // The pieces only Home uses (#40, home-final 2.4 to 2.6). Quiet on purpose: the card above is the page's one colour.
@@ -134,6 +135,119 @@ struct WatchOfferCard: View {
             .buttonStyle(.secondary)
         }
         .homeMessage()
+    }
+}
+
+/// A message with one sentence and one or two answers.
+struct HomeAskCard: View {
+    let text: String
+    let yes: String
+    var no: String? = nil
+    let onYes: () -> Void
+    var onNo: () -> Void = {}
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text(text)
+                .font(.body.weight(.medium))
+                .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            FitRow(spacing: Space.xs) {
+                Button(action: onYes) { Text(yes).frame(maxWidth: .infinity) }
+                if let no {
+                    Button(action: onNo) { Text(no).frame(maxWidth: .infinity) }
+                }
+            }
+            .buttonStyle(.secondary)
+        }
+        .homeMessage()
+    }
+}
+
+/// "Saved · Undo" for a few seconds after the one-tap morning (F064): one tap answered pain and illness too, so a slip must
+/// be easy to take back. Puts back exactly what that tap wrote.
+@MainActor
+struct OneTapUndo: Equatable {
+    let id = UUID()
+    private let day = DayKey.of(.now)
+    private let lists: [String: [String]]
+    private let words: [String: String]
+    private let moment: Double?
+
+    private static let listKeys = [OneTapCheckIns.key, IllnessStore.key, PainFollowUp.resolvedKey]
+    private static let wordKeys = [IllnessReturn.key]
+
+    nonisolated static func == (a: OneTapUndo, b: OneTapUndo) -> Bool { a.id == b.id }
+
+    /// Before the tap is saved.
+    init(_ defaults: UserDefaults = .standard) {
+        var lists: [String: [String]] = [:], words: [String: String] = [:]
+        for key in Self.listKeys { lists[key] = defaults.stringArray(forKey: key) }
+        for key in Self.wordKeys { words[key] = defaults.string(forKey: key) }
+        self.lists = lists
+        self.words = words
+        moment = defaults.object(forKey: CheckInMoment.key) as? Double
+    }
+
+    /// false: another day, or already in the account's backup. Then the check-in page changes the answers instead.
+    func run(_ athlete: Athlete, context: ModelContext, _ defaults: UserDefaults = .standard) -> Bool {
+        guard day == DayKey.of(.now), let saved = athlete.checkIns.first(where: { Calendar.current.isDateInToday($0.date) }),
+              saved.syncedAt == nil else { return false }
+        context.delete(saved)
+        guard (try? context.save()) != nil else {
+            context.rollback()
+            return false
+        }
+        for key in Self.listKeys { put(lists[key], key, defaults) }
+        for key in Self.wordKeys { put(words[key], key, defaults) }
+        put(moment, CheckInMoment.key, defaults)
+        TwinPulse.shared.dismiss()
+        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+        return true
+    }
+
+    private func put(_ value: Any?, _ key: String, _ defaults: UserDefaults) {
+        if let value { defaults.set(value, forKey: key) } else { defaults.removeObject(forKey: key) }
+    }
+}
+
+/// "New: a normal day is one tap now.", on the first day it is offered and never to anyone who has used it.
+enum OneTapHint {
+    static let key = "ui.homeOneTapDay"
+
+    static func shows(offered: Bool, on date: Date = .now, _ defaults: UserDefaults = .standard) -> Bool {
+        guard offered, OneTapCheckIns.days.isEmpty else { return false }
+        let today = DayKey.of(date)
+        guard let first = defaults.string(forKey: key) else {
+            defaults.set(today, forKey: key)
+            return true
+        }
+        return first == today
+    }
+}
+
+/// "Saved" and its way back, under the card.
+struct SavedUndoLine: View {
+    let onUndo: () -> Void
+
+    var body: some View {
+        HStack(spacing: Space.xs) {
+            Text("Saved")
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.secondaryText)
+            Button(action: onUndo) {
+                Text("Undo")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AppTheme.ink)
+                    .underline()
+                    .padding(.horizontal, Space.s)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.pressable)
+            .accessibilityIdentifier("home.undo")
+        }
+        .padding(.horizontal, Space.xs)
     }
 }
 

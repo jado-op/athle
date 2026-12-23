@@ -75,10 +75,11 @@ struct RoutineOfferCard: View {
 
     /// "Tuesday, Thursday" in the athlete's language, Monday first.
     private var days: String {
-        weekdays.sorted { ($0 + 5) % 7 < ($1 + 5) % 7 }.compactMap { day in
-            let symbols = AppLanguage.weekdayNames
-            return symbols.indices.contains(day - 1) ? symbols[day - 1] : nil
-        }.joined(separator: ", ")
+        var named = Calendar.current
+        named.locale = AppLanguage.locale
+        let symbols = named.standaloneWeekdaySymbols
+        return weekdays.sorted { ($0 + 5) % 7 < ($1 + 5) % 7 }.filter { symbols.indices.contains($0 - 1) }
+            .map { symbols[$0 - 1] }.joined(separator: ", ")
     }
 
     var body: some View {
