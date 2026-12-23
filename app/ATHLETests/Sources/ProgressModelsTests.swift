@@ -49,6 +49,9 @@ final class ProgressModelsTests: XCTestCase {
             XCTAssertTrue(log(note).isFromWatch, note)
             XCTAssertEqual(log(note).saidWent, 0)
         }
+        var answered = log(PracticeLog.watchNote("Garmin"))
+        answered.fromWatch = true
+        XCTAssertEqual(answered.saidWent, 3, "rated by the athlete, not the old invented 3")
         XCTAssertFalse(log("Told ATHLE").isFromWatch)
         XCTAssertFalse(log(nil).isFromWatch)
         // An older version's log has no such field, and an older version ignores the new one.

@@ -136,9 +136,10 @@ public struct PracticeLog: Codable, Sendable, Equatable, Identifiable {
     }
 
     /// How it went as the athlete said it (0: not said). Logs made from a watch
-    /// workout used to carry an invented "3, 3"; those count as not said.
+    /// workout used to carry an invented "3, 3"; those count as not said. Logs with `fromWatch` never did: a 3 there is
+    /// the athlete's own.
     public var saidWent: Int {
-        isFromWatch && went == 3 && mood == 3 ? 0 : went
+        fromWatch == nil && isFromWatch && went == 3 && mood == 3 ? 0 : went
     }
 
     /// The note on a practice confirmed with one tap on Home the next morning ("Went · hard").
