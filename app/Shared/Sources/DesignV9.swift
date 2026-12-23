@@ -290,8 +290,9 @@ private struct FieldSurface: ViewModifier {
             .padding(.horizontal, Space.m)
             .padding(.vertical, Space.s)
             .frame(minHeight: Layout.barButton)
-            .background(AppTheme.glass, in: shape)
-            .overlay { shape.strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+            // F322: a field is a flat fill with an ink edge.
+            .background(AppTheme.tile, in: shape)
+            .overlay { shape.strokeBorder(AppTheme.ink.opacity(0.25), lineWidth: 1) }
             .contentShape(shape)
             .onTapGesture { focused = true }
     }

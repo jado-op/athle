@@ -118,7 +118,8 @@ public enum AuraTone: String, Sendable, CaseIterable {
         switch self {
         case .training: [Color(rgb: 0xE9E6B8), Color(rgb: 0xF5F08C), Color(rgb: 0xF7F2C6), Color(rgb: 0xEEDDE3)]
         case .body: [Color(rgb: 0x6A6684), Color(rgb: 0x6C5BC0), Color(rgb: 0x5243B8)]
-        case .mind: [Color(rgb: 0xB8502C), Color(rgb: 0xB23E78), Color(rgb: 0x8E36AA)]
+        // F326: about 10 % darker, so small white text on the coral reads.
+        case .mind: [Color(rgb: 0xA64828), Color(rgb: 0xA0386C), Color(rgb: 0x803199)]
         case .game: [Color(rgb: 0x34506A), Color(rgb: 0x2D5E57), Color(rgb: 0x2F8A5C)]
         // Frosted glass follows the app's mode: a white plate on the mist, a whisper of white in dark mode.
         case .calm: [Color.dynamic(light: 0xFFFFFF, lightAlpha: 0.7, dark: 0xFFFFFF, darkAlpha: 0.1),
