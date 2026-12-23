@@ -15,6 +15,14 @@ struct WatchTodayPage: View {
     let onStart: () -> Void
     let onCheckIn: () -> Void
     let onReflect: () -> Void
+    /// F280: a labelled "More" row at the bottom (the "…" stays in the corner).
+    var onMore: (() -> Void)?
+
+    /// F279: after midnight the payload is yesterday's; the plan for today is already inside `days`.
+    private var todayEntry: PlannedDay? {
+        guard !payload.isForToday else { return nil }
+        return payload.days?.first { Calendar.current.isDateInToday($0.date) }
+    }
 
     private var greeting: String {
         let hour = Calendar.current.component(.hour, from: .now)
@@ -30,11 +38,16 @@ struct WatchTodayPage: View {
                     .foregroundStyle(WatchInk.secondary)
                     .lineLimit(2)
 
+                // F280: one lemon button per state: "How are you?" before the check-in, Start after it.
                 if askCheckIn {
                     Button(action: onCheckIn) {
-                        Label("Morning check-in", systemImage: "sun.max.fill")
+                        Text("How are you?")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(Color(rgb: 0x16171A))
+                            .frame(maxWidth: .infinity, minHeight: 38)
+                            .background(Capsule().fill(AppTheme.spark))
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.plain)
                 }
                 if askReflection {
                     Button(action: onReflect) {
@@ -51,6 +64,15 @@ struct WatchTodayPage: View {
                           systemImage: "sportscourt.fill")
                         .font(.system(size: 13))
                         .foregroundStyle(TrainingCalendar.Item.Kind.game.watchColor)
+                }
+                if let onMore {
+                    Button(action: onMore) {
+                        Label("More", systemImage: "ellipsis.circle")
+                            .font(.system(size: 14, weight: .medium))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .buttonStyle(.glass)
+                    .padding(.top, 4)
                 }
             }
         }
@@ -85,19 +107,25 @@ struct WatchTodayPage: View {
                             .opacity(0.8)
                             .lineLimit(3)
                     }
-                    Button(action: onStart) {
-                        Text("Start")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(Color.white)
-                            .frame(maxWidth: .infinity, minHeight: 38)
-                            .background(Capsule().fill(Color(rgb: 0x16171A)))
+                    if !askCheckIn {
+                        Button(action: onStart) {
+                            Text("Start")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(Color.white)
+                                .frame(maxWidth: .infinity, minHeight: 38)
+                                .background(Capsule().fill(Color(rgb: 0x16171A)))
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, 2)
                     }
-                    .buttonStyle(.plain)
-                    .padding(.top, 2)
                 }
             }
         } else if today {
             big("Rest", detail: payload.because ?? "Recovery is part of the plan.", icon: "moon.zzz.fill")
+        } else if let entry = todayEntry, let main = entry.main {
+            // F279: today's plan from the week the phone sent, until the phone is opened.
+            let title = entry.minutes.map { tr("\(main.title) · \($0) min") } ?? main.title
+            big(title, detail: "Open ATHLE on your iPhone to start it here.", icon: "iphone")
         } else {
             big("—", detail: "Open ATHLE on your iPhone to refresh today's plan.", icon: "iphone")
         }
@@ -125,18 +153,29 @@ struct WatchTodayPage: View {
 /// Sleep and Recovery with the dotted bars, Strain and muscle readiness (V10's scores, from the phone).
 struct WatchBodyPage: View {
     let reading: WatchBody?
+    /// F279: the phone's last numbers are from an earlier day.
+    var stale = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 if let reading, reading.recoveryPercent != nil || reading.sleepLast != nil || reading.strainMinutes > 0 {
+                    // F280: the word leads, the number is small; muscles show a word only.
                     if let percent = reading.recoveryPercent {
                         NavigationLink {
                             WatchRecoveryDetail(reading: reading)
                         } label: {
                             VStack(alignment: .leading, spacing: 3) {
-                                WatchEyebrow(text: tr("Recovery · \(reading.recoveryWord ?? "")"))
-                                WatchFigure(value: "\(percent)", unit: "%", size: 44)
+                                WatchEyebrow(text: "Recovery")
+                                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                                    Text(reading.recoveryWord ?? "")
+                                        .font(.system(size: 24, weight: .light, design: .rounded))
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.6)
+                                    Text("\(percent) %")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(WatchInk.secondary)
+                                }
                                 WatchDotBar(value: Double(percent) / 100)
                             }
                         }
@@ -155,8 +194,9 @@ struct WatchBodyPage: View {
                         }
                     }
                     VStack(alignment: .leading, spacing: 3) {
-                        WatchEyebrow(text: tr("Strain · \(reading.strainWord)"))
-                        WatchFigure(value: String(format: "%.1f", reading.strain), unit: "of 10", size: 30)
+                        WatchEyebrow(text: "Today's load")
+                        Text(reading.strainWord)
+                            .font(.system(size: 20, weight: .light, design: .rounded))
                         WatchDotBar(value: reading.strain / 10)
                     }
                     if !reading.muscles.isEmpty {
@@ -166,17 +206,9 @@ struct WatchBodyPage: View {
                                 HStack(spacing: 6) {
                                     Text(muscle.label).font(.system(size: 14, weight: .medium))
                                     Spacer(minLength: 4)
-                                    HStack(spacing: 3) {
-                                        ForEach(1...4, id: \.self) { step in
-                                            Circle()
-                                                .fill(step <= muscle.score ? (muscle.score >= 3 ? AppTheme.spark : Color.white) : Color.white.opacity(0.2))
-                                                .frame(width: 6, height: 6)
-                                        }
-                                    }
                                     Text(muscle.word)
-                                        .font(.system(size: 12))
-                                        .foregroundStyle(WatchInk.secondary)
-                                        .frame(width: 66, alignment: .trailing)
+                                        .font(.system(size: 13))
+                                        .foregroundStyle(muscle.score >= 3 ? AppTheme.spark : WatchInk.secondary)
                                 }
                                 .accessibilityElement(children: .combine)
                             }
@@ -184,7 +216,8 @@ struct WatchBodyPage: View {
                     }
                 } else {
                     WatchEyebrow(text: "Your body today")
-                    Text("Wear your watch to sleep. Recovery shows after a few nights.")
+                    // F279: no numbers yet is told apart from numbers that are only old.
+                    Text(stale ? "Open ATHLE on your iPhone for today's numbers." : "No sleep data yet. Wear your watch at night.")
                         .font(.system(size: 15))
                 }
             }
@@ -382,6 +415,11 @@ struct WatchMoreView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
+                // F280: "Something hurts" is the first row in More.
+                Button { askingPain = true } label: {
+                    WatchRow(icon: "bandage.fill", title: "Something hurts", tint: Color(rgb: 0xFF6B6B))
+                }
+                .buttonStyle(.plain)
                 Button { dismiss(); onCheckIn() } label: {
                     WatchRow(icon: "sun.max.fill", title: "Morning check-in", detail: checkedIn ? "Done today" : nil, tint: AppTheme.spark)
                 }
@@ -397,10 +435,6 @@ struct WatchMoreView: View {
                     }
                 } label: {
                     WatchRow(icon: "stopwatch.fill", title: "Track an activity", detail: "Practice, run, ride…", tint: TrainingCalendar.Item.Kind.game.watchColor)
-                }
-                .buttonStyle(.plain)
-                Button { askingPain = true } label: {
-                    WatchRow(icon: "bandage.fill", title: "Something hurts", tint: Color(rgb: 0xFF6B6B))
                 }
                 .buttonStyle(.plain)
                 if let card = payload.emergency {

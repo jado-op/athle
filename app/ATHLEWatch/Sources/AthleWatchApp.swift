@@ -115,6 +115,7 @@ struct WatchRootView: View {
     @State private var activity: WatchActivity?
     @State private var reflectedToday = MindsetStore.reflection(on: .now) != nil
     @State private var pushUps = 0
+    @State private var showingMore = false
 
     private var athlete: Athlete? {
         guard let payload else { return athletes.first }
@@ -185,7 +186,7 @@ struct WatchRootView: View {
             Text("Open ATHLE on your iPhone")
                 .font(.system(size: 16, weight: .semibold))
                 .multilineTextAlignment(.center)
-            Text("Your plan arrives here once, then everything works without your phone.")
+            Text("Then your plan shows up here.")
                 .font(.system(size: 12))
                 .foregroundStyle(WatchInk.secondary)
                 .multilineTextAlignment(.center)
@@ -198,15 +199,14 @@ struct WatchRootView: View {
             WatchTodayPage(
                 payload: payload, doneToday: doneToday, eventWord: eventWord,
                 askCheckIn: !checkedInToday && !isEvening, askReflection: isEvening && !reflectionDone,
-                onStart: { if WatchPain.start(payload).blocked == nil { showingSession = true } }, onCheckIn: { showingCheckIn = true }, onReflect: { showingReflection = true }
+                onStart: { if WatchPain.start(payload).blocked == nil { showingSession = true } }, onCheckIn: { showingCheckIn = true }, onReflect: { showingReflection = true },
+                onMore: { showingMore = true }
             )
             .tag(HomePage.today)
             .containerBackground(for: .tabView) { WatchTone.training.page }
 
-            WatchBodyPage(reading: payload.isForToday ? payload.body : nil)
-                .tag(HomePage.body)
-                .containerBackground(for: .tabView) { WatchTone.body.page }
-
+            // F280: the pages with something to say. Today, Week, Push-ups first; Body from the first reading,
+            // Read once a lesson was sent, Breathe last.
             WatchWeekPage(days: payload.days ?? [], nextEvent: payload.nextGameDate, eventWord: eventWord)
                 .tag(HomePage.week)
                 .containerBackground(for: .tabView) { WatchTone.game.page }
@@ -224,15 +224,30 @@ struct WatchRootView: View {
             .tag(HomePage.pushUps)
             .containerBackground(for: .tabView) { WatchTone.training.page }
 
-            WatchLearnPage(lesson: payload.lesson)
-                .tag(HomePage.learn)
-                .containerBackground(for: .tabView) { WatchTone.mind.page }
+            if payload.body != nil {
+                WatchBodyPage(reading: payload.isForToday ? payload.body : nil, stale: !payload.isForToday)
+                    .tag(HomePage.body)
+                    .containerBackground(for: .tabView) { WatchTone.body.page }
+            }
+
+            if payload.lesson != nil {
+                WatchLearnPage(lesson: payload.lesson)
+                    .tag(HomePage.learn)
+                    .containerBackground(for: .tabView) { WatchTone.mind.page }
+            }
 
             WatchCalmPage { breathe = $0 }
                 .tag(HomePage.calm)
                 .containerBackground(for: .tabView) { WatchTone.calm.page }
         }
         .tabViewStyle(.verticalPage)
+        .navigationDestination(isPresented: $showingMore) {
+            WatchMoreView(
+                payload: payload, athlete: athlete, checkedIn: checkedInToday, reflected: reflectionDone,
+                onCheckIn: { showingCheckIn = true }, onReflect: { showingReflection = true },
+                onTrack: { activity = $0 }
+            )
+        }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 NavigationLink {
