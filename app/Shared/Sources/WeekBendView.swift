@@ -154,6 +154,7 @@ struct WeekBendView: View {
                 } undo: {
                     modelContext.insert(Competition(sportSlug: athlete.activeSport?.sportSlug ?? "general", date: start, kind: kind,
                                                     isHome: isHome, notes: notes, athlete: athlete))
+                    DayChoiceStore.gameAdded(on: start)
                     try? modelContext.save()
                 }
             }
@@ -164,9 +165,10 @@ struct WeekBendView: View {
                 let created = Competition(sportSlug: athlete.activeSport?.sportSlug ?? "general", date: start, kind: .game, athlete: athlete)
                 bend(tr("\(event) added")) {
                     modelContext.insert(created)
+                    DayChoiceStore.gameAdded(on: start)
                     try? modelContext.save()
                 } undo: {
-                    if let again = game(on: date) { modelContext.delete(again); try? modelContext.save() }
+                    if let again = game(on: date) { CalendarSync.removeForAthlete(again, context: modelContext); try? modelContext.save() }
                 }
             }
         }

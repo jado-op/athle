@@ -55,6 +55,13 @@ public enum DayChoiceStore {
         if said.choices.isEmpty { forget(on: date, calendar: calendar, defaults) } else { set(said, on: date, calendar: calendar, defaults) }
     }
 
+    /// A game was added that day after it was answered: the answer now says "game" too, or the plan would keep treating the
+    /// day as it was. Nothing when the day has no answer (the schedule decides).
+    public static func gameAdded(on date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
+        guard let said = answer(on: date, calendar: calendar, defaults), !said.isAuto, !said.choices.contains(.game) else { return }
+        set(said.toggling(.game), on: date, calendar: calendar, defaults)
+    }
+
     /// The athlete's word on a game today: nil when they left it to the
     /// schedule (then the competitions list decides).
     public static func saysGame(on date: Date = .now, calendar: Calendar = .current) -> Bool? {

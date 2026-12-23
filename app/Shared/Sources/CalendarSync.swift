@@ -61,6 +61,12 @@ enum CalendarSync {
             if !hidden.contains(id) { wanted[id] = game }
         }
         for competition in athlete.competitions where competition.id.hasPrefix(idPrefix) && competition.date >= today && wanted[competition.id] == nil {
+            let stays = athlete.competitions.contains {
+                (wanted[$0.id] != nil || !$0.id.hasPrefix(idPrefix)) && calendar.isDate($0.date, inSameDayAs: competition.date)
+            }
+            if !stays, !wanted.values.contains(where: { calendar.isDate($0.start, inSameDayAs: competition.date) }) {
+                DayChoiceStore.gameRemoved(on: competition.date, calendar: calendar)
+            }
             context.delete(competition)
         }
         for (id, game) in wanted {
@@ -75,6 +81,7 @@ enum CalendarSync {
             } else {
                 context.insert(Competition(id: id, sportSlug: sportSlug, date: game.start, kind: kind,
                                            isHome: !game.isAway, notes: notes, athlete: athlete))
+                DayChoiceStore.gameAdded(on: game.start, calendar: calendar)
             }
         }
         try? context.save()
