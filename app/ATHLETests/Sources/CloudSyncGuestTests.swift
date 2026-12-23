@@ -4,7 +4,7 @@ import XCTest
 /// Signing in to an account that has data (B181), and "Delete twin" while a sync is under way.
 @MainActor
 final class CloudSyncGuestTests: XCTestCase {
-    private let keys = ["cloud.meta", "cloud.lastRowPull", "cloud.guestMerge", "cloud.pendingDeletes", "cloud.twinDeletedAt", "cloud.twinMarkerDone"]
+    private let keys = ["cloud.meta", "cloud.lastRowPull", "cloud.guestMerge", "cloud.pendingDeletes", "cloud.twinDeletedAt", "cloud.twinMarkerDone", "cloud.twinDeletionKept"]
 
     override func setUp() {
         super.setUp()
@@ -116,5 +116,23 @@ final class CloudSyncGuestTests: XCTestCase {
         XCTAssertEqual(suite.dictionary(forKey: "schedule.practiceKinds") as? [String: String], ["2": "On snow"])
         XCTAssertNil(suite.object(forKey: "schedule.isSet"), "a value the backup carries still follows it")
         XCTAssertEqual(suite.array(forKey: "schedule.practiceWeekdays") as? [Int], [2, 4])
+    }
+
+    /// "Delete twin" offline, then log out: the first sync of the same account deletes it on the server, another account's never.
+    func testATwinDeletedOfflineBeforeALogOutIsDeletedAtTheNextSignIn() async throws {
+        let context = ModelContext(try AthleteStore.makeContainer(inMemory: true))
+        let athlete = guest(context)
+        let tokens = InMemoryTokenStore(token: "tok")
+        StubURLProtocol.handler = { request in throw URLError(.notConnectedToInternet) }
+        TwinDeletionKept(account: "somebody else", deletedAt: .now).save()
+        _ = await CloudSync.sync(athlete: athlete, context: context, apiClient: client(), tokenStore: tokens)
+        XCTAssertFalse(CloudSync.pendingDeletes.contains(CloudSync.twinKey))
+        XCTAssertNotNil(TwinDeletionKept.load())
+
+        TwinDeletionKept(account: athlete.id, deletedAt: .now).save()
+        _ = await CloudSync.sync(athlete: athlete, context: context, apiClient: client(), tokenStore: tokens)
+        XCTAssertTrue(CloudSync.pendingDeletes.contains(CloudSync.twinKey), "waits until the server has it")
+        XCTAssertNotNil(CloudSync.twinDeletedAt)
+        XCTAssertNil(TwinDeletionKept.load())
     }
 }

@@ -89,4 +89,17 @@ final class DataKeepingTests: XCTestCase {
         LocalWipe.wipeData(context: context, tokenStore: InMemoryTokenStore(token: nil), defaults: suite)
         XCTAssertEqual(suite.stringArray(forKey: "AppleLanguages"), ["de"])
     }
+
+    /// N010: a workout that was only opened is no workout; one saved set, or a finished one from Health, is.
+    func testAWorkoutThatWasOnlyOpenedCountsNowhere() throws {
+        let (athlete, context) = try makeAthlete()
+        let opened = Session(startedAt: .now, source: .phone, athlete: athlete)
+        let started = Session(startedAt: .now, source: .phone, athlete: athlete)
+        let fromHealth = Session(startedAt: .now, endedAt: .now, source: .phone, athlete: athlete)
+        for session in [opened, started, fromHealth] { context.insert(session) }
+        context.insert(SetLog(itemSlug: "push-up", setIndex: 0, reps: 8, session: started))
+        try context.save()
+        XCTAssertEqual(Set(athlete.countedSessions.map(\.clientId)), [started.clientId, fromHealth.clientId])
+        XCTAssertFalse(opened.countsAsWorkout)
+    }
 }

@@ -31,7 +31,7 @@ public enum CloudSync {
         "freeSportSwitchDates", "season.preSeasonStart",
     ]
     /// Whole families of athlete keys, including ones later features add.
-    static let settingsPrefixes = ["campus.", "schedule.", "plans.", "progress.", "profile.", "tip.", "mindset.", "benchmark.", "calendar.", "safety.", "league.", "academyTwin."]
+    static let settingsPrefixes = ["campus.", "schedule.", "plans.", "progress.", "profile.", "tip.", "mindset.", "benchmark.", "calendar.", "safety.", "league.", "academyTwin.", "detail."]
     /// Keys of cut features (season goals, off-season program, training
     /// together): no longer backed up or restored, and cleared from this phone.
     static let retiredKeys: Set<String> = ["mindset.goals", "mindset.focusDone", "plans.program", "league.partnerNickname"]
@@ -70,7 +70,7 @@ public enum CloudSync {
         guard !DemoData.isEnabled, let token = try? tokenStore.read() else { return false }
         retireMealsBackupOnce()
         // Deletions first ("Delete twin" made offline), so they can't come back.
-        for key in pendingDeletes {
+        for key in deletesWaiting(for: athlete) {
             if (try? await apiClient.deleteState(key, sessionToken: token)) != nil {
                 pendingDeletes.removeAll { $0 == key }
             } else if key == "meals" {
@@ -663,6 +663,16 @@ public enum CloudSync {
         AcademyStore.delete()
         twinDeletedAt = .now
         return await deleteBackup(twinKey)
+    }
+
+    /// The deletions still to send. One made offline before a log out is due again now that its account is back.
+    private static func deletesWaiting(for athlete: Athlete) -> [String] {
+        if let deletedAt = TwinDeletionKept.due(account: athlete.id, kept: TwinDeletionKept.load()) {
+            twinDeletedAt = max(twinDeletedAt ?? .distantPast, deletedAt)
+            if !pendingDeletes.contains(twinKey) { pendingDeletes.append(twinKey) }
+            UserDefaults.standard.removeObject(forKey: TwinDeletionKept.key)
+        }
+        return pendingDeletes
     }
 
     // MARK: - Bookkeeping

@@ -17,6 +17,7 @@ const READABLE = {
   'schedule.practiceKindOnDay': 'kind of practice', 'schedule.practiceKinds': 'kind of practice', 'schedule.practiceTimes': 'practice times',
   'schedule.practiceWeekdays': 'practice days', 'schedule.routineDeclinedUntil': 'a question put off', 'schedule.schoolEnds': 'a date',
   'plans.custom': 'edited workouts', 'plans.deletedSkillPlanDates': 'dates', 'plans.myWorkouts': 'own workouts', 'plans.variant': 'a number', 'plans.program': 'retired',
+  'detail.level': 'how much the app explains (Short or Full)',
   'benchmark.goals': 'test goals', 'benchmark.results': 'test results', 'league.partnerNickname': 'retired',
   'progress.competitionOutlooks': 'later', 'progress.competitionResults': 'later', 'progress.decisionTraces': 'never uploaded (phoneOnlyKeys)',
   'progress.effortAskedOpenlySince': 'later', 'progress.frozenDays': 'later', 'progress.practiceLogs': 'later', 'progress.pushUps': 'later',

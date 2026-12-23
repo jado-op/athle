@@ -78,14 +78,17 @@ struct ParentConsentCard: View {
     }
 }
 
-/// The athlete types a parent's email; the parent gets one email with what
-/// ATHLE keeps on its server and decides on the page it links to.
+/// The athlete types a parent's email; the parent gets one email with what ATHLE keeps on its server and decides on the
+/// page it links to. Once it is sent, this sheet says so (F006): closing without a word made people send it twice.
 struct AskParentSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var email = ""
     @State private var firstName = ""
     @State private var sending = false
     @State private var message: String?
+    @State private var showsFacts = false
+    /// The address the email went to; the sheet is the confirmation then.
+    @State private var sentTo: String?
 
     private let apiClient = APIClient(baseURL: AppConfig.backendBaseURL)
 
@@ -96,52 +99,7 @@ struct AskParentSheet: View {
             SheetTopBar(onLeading: { dismiss() })
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    ScreenTitle("Ask a parent", subtitle: "They get one email that explains what ATHLE keeps, and decide with one tap.")
-                        .padding(.bottom, Space.s)
-                    VStack(alignment: .leading, spacing: Space.xs) {
-                        Text("With their OK")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(AppTheme.ink)
-                        ForEach(["Sign in with Apple and an encrypted backup", "Your coach's team, if you join one",
-                                 "Parent summary and shared workouts"], id: \.self) { line in
-                            Label(line, systemImage: "checkmark")
-                                .font(.footnote)
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Text("Apple Health data and what you write stay on this phone either way.")
-                            .font(.footnote)
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    TextField("Parent's email", text: $email)
-                        #if os(iOS)
-                        .keyboardType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        .textContentType(.emailAddress)
-                        #endif
-                        .autocorrectionDisabled()
-                        .font(.title3)
-                        .fieldSurface()
-                    VStack(alignment: .leading, spacing: Space.xs) {
-                        TextField("Your first name (optional)", text: $firstName)
-                            #if os(iOS)
-                            .textContentType(.givenName)
-                            #endif
-                            .font(.title3)
-                            .fieldSurface()
-                        Text("So they know who's asking. It's only used in the email.")
-                            .font(.caption)
-                            .foregroundStyle(AppTheme.secondaryText)
-                    }
-                    if let message {
-                        Text(message)
-                            .font(.caption)
-                            .foregroundStyle(AppTheme.danger)
-                    }
-                    Button(sending ? "Sending…" : "Send the email") { Task { await send() } }
-                        .buttonStyle(.primary)
-                        .disabled(sending || !trimmedEmail.contains("@") || !trimmedEmail.contains("."))
+                    if let sentTo { sent(to: sentTo) } else { form }
                 }
                 .padding(.horizontal, Layout.page)
                 .padding(.top, Layout.titleTop)
@@ -152,14 +110,94 @@ struct AskParentSheet: View {
         .appScreen()
     }
 
+    @ViewBuilder
+    private func sent(to address: String) -> some View {
+        ScreenTitle(tr("Email sent to \(address)."), subtitle: "It can take 10 minutes.")
+            .padding(.bottom, Space.s)
+        Button("Done") { dismiss() }
+            .buttonStyle(.primary)
+    }
+
+    @ViewBuilder
+    private var form: some View {
+        ScreenTitle("Ask a parent", subtitle: "They get an email and decide there.")
+            .padding(.bottom, Space.s)
+        TextField("Your first name (optional)", text: $firstName)
+            #if os(iOS)
+            .textContentType(.givenName)
+            #endif
+            .font(.title3)
+            .fieldSurface()
+        TextField("Parent's email", text: $email)
+            #if os(iOS)
+            .keyboardType(.emailAddress)
+            .textInputAutocapitalization(.never)
+            .textContentType(.emailAddress)
+            #endif
+            .autocorrectionDisabled()
+            .font(.title3)
+            .fieldSurface()
+        if let message {
+            Text(message)
+                .font(.caption)
+                .foregroundStyle(AppTheme.danger)
+        }
+        Button(sending ? "Sending…" : "Send the email") { Task { await send() } }
+            .buttonStyle(.primary)
+            .disabled(sending || !trimmedEmail.contains("@") || !trimmedEmail.contains("."))
+        facts
+            .padding(.top, Space.xs)
+    }
+
+    /// Closed until tapped: what the parent says yes to, and what we can and can't read. Keep in step with
+    /// `CONSENT_FACTS` (backend/src/routes/consent.js), the parent's email and page.
+    private var facts: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Button { showsFacts.toggle() } label: {
+                HStack {
+                    Text("What are they agreeing to?")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(AppTheme.ink)
+                    Spacer(minLength: Space.s)
+                    Image(systemName: showsFacts ? "chevron.up" : "chevron.down")
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if showsFacts {
+                ForEach(["Sign-in and a backup on our server", "Your coach's team, if you join one",
+                         "Parent summary and shared workouts"], id: \.self) { line in
+                    Label(line, systemImage: "checkmark")
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                ForEach(["Apple Health records stay on this phone. What you save in the app, like hours of sleep, is backed up.",
+                         "Your reflections, pain notes and interview answers are locked before they're backed up, so we can't read them. Notes on practices and games aren't locked yet."],
+                        id: \.self) { line in
+                    Text(line)
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
     private func send() async {
         sending = true
         defer { sending = false }
+        message = nil
         let name = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let address = trimmedEmail.lowercased()
         do {
-            let created = try await apiClient.askParent(email: trimmedEmail.lowercased(), firstName: name.isEmpty ? nil : name)
-            ParentConsentStore.saveRequest(id: created.id, secret: created.pollSecret, parentEmail: trimmedEmail.lowercased())
-            dismiss()
+            let created = try await apiClient.askParent(email: address, firstName: name.isEmpty ? nil : name)
+            ParentConsentStore.saveRequest(id: created.id, secret: created.pollSecret, parentEmail: address)
+            sentTo = address
         } catch APIClient.APIError.http(status: 400, _) {
             message = "That doesn't look like an email address."
         } catch APIClient.APIError.http(status: 429, _) {

@@ -39,11 +39,16 @@ public enum LocalWipe {
         // the rest goes, so a read under way writes nothing back; Google itself is told in the background.
         let googleToken = GoogleHealthSync.shared.forgetOnThisPhone()
         #endif
+        // A "Delete twin" the server hasn't heard of yet waits for this account to sign in again.
+        let account = (try? context.fetch(FetchDescriptor<Athlete>()))?.first { !$0.isGuest }?.id
+        let twinDeletion = keepParentConsent
+            ? TwinDeletionKept.forLogOut(account: account, waitingSince: CloudSync.twinDeletedAt, kept: TwinDeletionKept.load()) : nil
         PushSettings.forget(tokenStore: tokenStore)
         let consent = keepParentConsent ? ParentConsentStore.snapshot() : [:]
         wipeData(context: context, tokenStore: tokenStore, defaults: .standard)
         ParentConsentStore.restore(consent)
 
+        twinDeletion?.save()
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
         center.removeAllDeliveredNotifications()
