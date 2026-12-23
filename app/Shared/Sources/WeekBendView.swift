@@ -89,7 +89,7 @@ struct WeekBendView: View {
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { picked = open ? nil : day.date }
             } label: { row(day, items: items, change: change, open: open) }
                 .buttonStyle(.pressable)
-                .accessibilityValue(open ? "Open" : "Closed")
+                .accessibilityValue(AppLanguage.t(open ? "Open" : "Closed"))
             if open {
                 switches(day)
                     .padding(.bottom, Space.s)
