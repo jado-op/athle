@@ -253,11 +253,11 @@ public struct LiveSessionView: View {
             // Phase 2.5: the same rules the plan was built with — a swap offers only same-purpose, eligible
             // replacements; an addition leaves out what today's safety rules keep out. Both checked again on the tap.
             let check = TodayEngine.substitutionCheck(athlete: athlete, catalogue: catalogue, requested: planned?.decision?.sessionType)
-            let hold = TodayEngine.trainingHold()
+            let dayHold = TodayEngine.trainingHold()
             ExercisePickerSheet(catalogue: catalogue, sports: SportVisibility.sports(for: athlete),
                                 swapOptions: swapping ? current.flatMap { c in check?.options(for: c.itemSlug, in: Set(queue.map(\.itemSlug))) }?
-                                    .filter { TrainingGate.pickRefusal($0, hold: hold) == nil } : nil,
-                                isBlocked: { TrainingGate.pickRefusal($0, hold: hold) != nil || check?.additionBlocked($0) != nil },
+                                    .filter { TrainingGate.pickRefusal($0, hold: dayHold) == nil } : nil,
+                                isBlocked: { TrainingGate.pickRefusal($0, hold: dayHold) != nil || check?.additionBlocked($0) != nil },
                                 refusal: { item in pickRefusal(item) }) { item in
                 if swapping { swap(to: item) } else { add(item) }
                 swapping = false

@@ -331,11 +331,11 @@ public enum WatchPain {
 
     /// What the phone's plan doesn't include yet.
     public static func pending(_ plan: WatchTodayPayload?, _ defaults: UserDefaults = .standard) -> WatchGate.Report? {
-        guard let kept = kept(defaults), standing(kept, plan) == .open else { return nil }
+        guard let kept = stored(defaults), standing(kept, plan) == .open else { return nil }
         return kept
     }
 
-    private static func kept(_ defaults: UserDefaults) -> WatchGate.Report? {
+    private static func stored(_ defaults: UserDefaults) -> WatchGate.Report? {
         let areas = Set((defaults.stringArray(forKey: areasKey) ?? []).compactMap(PainArea.init(rawValue:)))
         let at = defaults.double(forKey: atKey)
         guard !areas.isEmpty, at > 0 else { return nil }
@@ -348,7 +348,7 @@ public enum WatchPain {
 
     /// On the Watch, when a plan arrives: a report it includes, or one from an earlier athlete, is deleted for good.
     public static func settle(_ plan: WatchTodayPayload, _ defaults: UserDefaults = .standard) {
-        guard let kept = kept(defaults), standing(kept, plan) != .open else { return }
+        guard let kept = stored(defaults), standing(kept, plan) != .open else { return }
         for key in [areasKey, atKey, athleteKey] { defaults.removeObject(forKey: key) }
     }
 
