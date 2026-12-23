@@ -9,12 +9,21 @@ struct WorkoutPartsList: View {
     let catalogue: Catalogue
     /// Slug → "7.5 kg × 8", from the last workout with it.
     var lastTime: [String: String] = [:]
+    /// Position in the workout → "Left out: …", for what won't be done today.
+    var leftOut: [Int: String] = [:]
     let onOpen: (CatalogueItem) -> Void
     @State private var opened: Set<SessionPart> = []
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private func items(_ part: SessionPart) -> [GeneratedPlannedItem] {
-        session.items.filter { ($0.block ?? .primaryStrength).part == part }
+    private struct Entry: Identifiable {
+        /// Its position in the whole workout.
+        let id: Int
+        let item: GeneratedPlannedItem
+    }
+
+    private func items(_ part: SessionPart) -> [Entry] {
+        session.items.enumerated().map { Entry(id: $0.offset, item: $0.element) }
+            .filter { ($0.item.block ?? .primaryStrength).part == part }
     }
 
     /// A stretching session has no middle part of its own: nothing is folded away then.
@@ -41,7 +50,7 @@ struct WorkoutPartsList: View {
         }
     }
 
-    private func folded(_ part: SessionPart, _ own: [GeneratedPlannedItem]) -> some View {
+    private func folded(_ part: SessionPart, _ own: [Entry]) -> some View {
         let open = opened.contains(part)
         return VStack(alignment: .leading, spacing: Space.xs) {
             Button {
@@ -69,11 +78,11 @@ struct WorkoutPartsList: View {
         }
     }
 
-    private func rows(_ own: [GeneratedPlannedItem]) -> some View {
-        ForEach(Array(own.enumerated()), id: \.offset) { _, item in row(item) }
+    private func rows(_ own: [Entry]) -> some View {
+        ForEach(own) { entry in row(entry.item, out: leftOut[entry.id]) }
     }
 
-    private func row(_ item: GeneratedPlannedItem) -> some View {
+    private func row(_ item: GeneratedPlannedItem, out: String?) -> some View {
         let known = catalogue.item(item.itemSlug)
         return Button { if let known { onOpen(known) } } label: {
             HStack(spacing: Space.s) {
@@ -82,7 +91,7 @@ struct WorkoutPartsList: View {
                     Text(known?.name ?? displayName(forSlug: item.itemSlug))
                         .font(.headline)
                         .foregroundStyle(AppTheme.ink)
-                    Text(verbatim: line(item))
+                    Text(verbatim: out ?? line(item))
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                 }

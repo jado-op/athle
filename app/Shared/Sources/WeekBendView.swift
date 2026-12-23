@@ -19,6 +19,8 @@ struct WeekBendView: View {
     @State private var changes: [Int: String] = [:]
     @State private var picked: Date?
     @State private var undo: (() -> Void)?
+    /// Turning the clock moves a game several times: Undo goes back to the time before the first turn.
+    @State private var movedFrom: (id: String, date: Date)?
     @State private var custom = PlanCustomizationStore.load()
     @State private var page: Page?
     @AppStorage(PlanVariant.key) private var planVariant = 0
@@ -106,7 +108,7 @@ struct WeekBendView: View {
 
     private func row(_ day: WeekBend.Day, items: [TrainingCalendar.Item], change: String?, open: Bool) -> some View {
         let main = items.first
-        let line = items.count > 1 ? TrainingCalendar.line(Array(items.dropFirst())) : main?.detail
+        let line = items.count > 1 ? WeekStripDay.words(Array(items.dropFirst())) : main?.detail
         return HStack(alignment: .center, spacing: Space.s) {
             VStack(alignment: .leading, spacing: Space.xxs) {
                 // A date is never looked up as a sentence: German's "Do" came back as "Machen" (DE01).
@@ -168,7 +170,9 @@ struct WeekBendView: View {
             }
             if let existing, !CalendarSync.isImported(existing) {
                 #if os(iOS)
-                DatePicker(selection: Binding(get: { existing.date }, set: { move(existing, to: $0) }), displayedComponents: .hourAndMinute) {
+                // The time is copied: the picker may still read it while the game is being removed.
+                let start = existing.date
+                DatePicker(selection: Binding(get: { start }, set: { move(existing, to: $0) }), displayedComponents: .hourAndMinute) {
                     Text("Starts at").font(.body).foregroundStyle(AppTheme.secondaryText)
                 }
                 .frame(minHeight: 48)
@@ -210,7 +214,7 @@ struct WeekBendView: View {
         VStack(alignment: .leading, spacing: Space.s) {
             QuestionLabel("The same every week?")
             RowGroup {
-                PlainRow(title: "Practice days", value: PracticeSchedule.isSet ? nil : "Add") { page = .practiceDays }
+                PlainRow(title: "Practice days", value: PracticeSchedule.isSet ? nil : AppLanguage.t("Add")) { page = .practiceDays }
                 Rectangle().fill(AppTheme.hairline).frame(height: 1)
                 PlainRow(title: "Gym days and length", value: gymDays) { page = .gymDays }
                 // Only for athletes who built a new plan before that sheet was cut (focus cut).
@@ -289,8 +293,9 @@ struct WeekBendView: View {
     }
 
     private func move(_ game: Competition, to time: Date) {
-        let before = game.date, id = game.id
-        guard time != before else { return }
+        guard !game.isDeleted, time != game.date else { return }
+        let id = game.id
+        let before = movedFrom.flatMap { $0.id == id ? $0.date : nil } ?? game.date
         bend {
             game.date = time
             try? modelContext.save()
@@ -299,6 +304,7 @@ struct WeekBendView: View {
             again.date = before
             try? modelContext.save()
         }
+        movedFrom = (id: id, date: before)
     }
 
     private func game(on date: Date) -> Competition? {
@@ -308,6 +314,7 @@ struct WeekBendView: View {
     /// Changes the week, rebuilds it and shows what moved; the undo puts it back.
     private func bend(_ change: () -> Void, undo reverse: @escaping () -> Void) {
         let before = days
+        movedFrom = nil
         change()
         rebuild()
         let after = current()
@@ -335,11 +342,12 @@ struct WeekBendView: View {
         words = describe(days)
         changes = [:]
         undo = nil
+        movedFrom = nil
     }
 
     /// Each day in the strip's and the calendar's own words.
     private func describe(_ days: [WeekBend.Day]) -> [[TrainingCalendar.Item]] {
-        let source = CalendarSource(athlete: athlete, sessions: athlete.sessions, week: PlanStore.shared.thisWeek,
+        let source = CalendarSource(athlete: athlete, sessions: athlete.countedSessions, week: PlanStore.shared.thisWeek,
                                     catalogue: catalogue, calendar: calendar, ahead: PlanStore.shared.weeks.flatMap(\.sessions))
         return days.map { source.items(on: $0.date) }
     }

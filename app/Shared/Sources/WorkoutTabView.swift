@@ -122,7 +122,7 @@ struct WorkoutTabView: View {
                 GuardedLiveSession(athlete: athlete, apiClient: apiClient, planned: launch.planned, kind: launch.kind, resuming: launch.resuming)
             }
             .fullScreenCover(isPresented: $breathing) { BreathingView() }
-            .confirmationDialog("End this workout?", isPresented: $askEnd, titleVisibility: .visible) {
+            .confirmationDialog(AppLanguage.t("End this workout?"), isPresented: $askEnd, titleVisibility: .visible) {
                 Button("End it here") { endOpenWorkout() }
                 Button("Keep going", role: .cancel) {}
             } message: {
@@ -295,7 +295,7 @@ struct WorkoutTabView: View {
             }
             RowGroup {
                 if practiceUnknown {
-                    PlainRow(title: "When do you practice?", value: "Add") { open(.practiceDays) }
+                    PlainRow(title: "When do you practice?", value: AppLanguage.t("Add")) { open(.practiceDays) }
                     hairline
                 }
                 PlainRow(title: "Change your week") { open(.week(nil)) }

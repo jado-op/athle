@@ -68,6 +68,12 @@ final class WorkoutPageTests: XCTestCase {
         XCTAssertFalse(WeekStripDay.week(now: now, joined: joined, calendar: calendar) { _ in [done] }[0].beforeJoining)
     }
 
+    func testADayIsSaidInWordsThatAreLookedUpOneByOne() {
+        XCTAssertEqual(WeekStripDay.words([]), "Rest day")
+        XCTAssertEqual(WeekStripDay.words([.init(kind: .workout, state: .planned, title: "Upper body", detail: "About 20 min"),
+                                           .init(kind: .practice, state: .planned, title: "Team practice")]), "Upper body, About 20 min. Team practice")
+    }
+
     func testTheWeekFollowsThePhonesFirstDay() {
         var sunday = calendar
         sunday.firstWeekday = 1

@@ -40,6 +40,7 @@ struct SessionPreviewSheet: View {
     @State private var page: Page?
     @State private var detailItem: CatalogueItem?
     @State private var askKeep = false
+    @State private var askReset = false
     @State private var choosingLength = false
     @State private var isToday = false
     @State private var isTodaysPick = false
@@ -48,6 +49,9 @@ struct SessionPreviewSheet: View {
     @State private var full: FullVersion?
     @State private var switchable = false
     @State private var lastTime: [String: String] = [:]
+    /// What the gate leaves out when this workout starts today (position in `session.items` → why). A coach's, an own or an
+    /// edited workout still lists those exercises, so each says it.
+    @State private var leftOut: [Int: String] = [:]
     @State private var adaptation = Adaptation(known: false)
     @State private var usedGym = true
     @State private var allNeeds = false
@@ -93,7 +97,7 @@ struct SessionPreviewSheet: View {
                         lines
                     }
                     needs
-                    WorkoutPartsList(session: session, catalogue: catalogue, lastTime: lastTime) { detailItem = $0 }
+                    WorkoutPartsList(session: session, catalogue: catalogue, lastTime: lastTime, leftOut: leftOut) { detailItem = $0 }
                     if adaptation.newToWorkouts, let sentence = PreviewWords.setsSentence(session.items) {
                         Text(verbatim: sentence)
                             .font(.subheadline)
@@ -112,15 +116,23 @@ struct SessionPreviewSheet: View {
             .sheetBar(onClose: { dismiss() }) { more }
             .safeAreaInset(edge: .bottom, spacing: 0) { foot }
             .task { read() }
+            .onChange(of: session) { _, _ in readLeftOut() }
+            .onReceive(NotificationCenter.default.publisher(for: WeeklyPlan.inputsChanged)) { _ in readLeftOut() }
             .sheet(item: $detailItem) { item in
                 NavigationStack { ItemDetailView(item: item, closes: true) }
             }
             .sheet(item: $page) { page in pageView(page) }
-            .confirmationDialog("Keep the whole workout like this?", isPresented: $askKeep, titleVisibility: .visible) {
+            .confirmationDialog(AppLanguage.t("Keep the whole workout like this?"), isPresented: $askKeep, titleVisibility: .visible) {
                 Button("Keep it") { keep() }
                 Button("Just today", role: .cancel) {}
             } message: {
                 Text("ATHLE stops changing its exercises. What hurts still stays out.")
+            }
+            .confirmationDialog(AppLanguage.t("Undo your changes to this workout?"), isPresented: $askReset, titleVisibility: .visible) {
+                Button("Undo my changes", role: .destructive) { reset() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("ATHLE builds this workout for you again.")
             }
             .sensoryFeedback(Haptics.saved, trigger: kept)
         }
@@ -159,19 +171,19 @@ struct SessionPreviewSheet: View {
             if choosingLength { lengths.padding(.bottom, Space.s) }
             // Pain and easing back never fold; a coach's note stands beside them.
             if let pain = painLine { quiet(pain) }
-            if let easing = easingLine { quiet(easing) }
+            ForEach(easingLines, id: \.self) { quiet($0) }
             if let coach { quiet(coach) }
             if let coachNote, !coachNote.isEmpty { quiet(coachNote, own: true) }
             if isYours, draft == nil {
                 HStack(spacing: Space.s) {
                     quiet(AppLanguage.t("Your version."))
-                    Button("Undo changes") { reset() }
+                    Button("Undo changes") { askReset = true }
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                         .frame(minHeight: 44)
                         .buttonStyle(.pressable)
                 }
-            } else if coach == nil, painLine == nil, easingLine == nil, let reason = session.explanation?.today?.first {
+            } else if coach == nil, painLine == nil, easingLines.isEmpty, let reason = session.explanation?.today?.first {
                 reasonLine(reason)
             }
             if session.explanation != nil {
@@ -229,15 +241,14 @@ struct SessionPreviewSheet: View {
         return tr("Leaves out what hurts: \(PainNames.list(PainArea.allCases.filter(hurting.contains)))")
     }
 
-    private var easingLine: String? {
-        guard isToday else { return nil }
+    /// One line for each place still easing back in, in the engine's own words for that day (`PainReturn`).
+    private var easingLines: [String] {
+        guard isToday else { return [] }
         let hurting = TodaysPain.areas()
-        // The place that came back last is the one that limits today.
-        guard let (area, day) = PainFollowUp.returning().filter({ !hurting.contains($0.key) }).min(by: { ($0.value, $0.key.rawValue) < ($1.value, $1.key.rawValue) })
-        else { return nil }
-        let place = AppLanguage.t(area.title)
-        return day >= 8 ? tr("Easing back in: \(place), day \(day) of 10. Normal work, no more weight yet.")
-            : tr("Easing back in: \(place), day \(day) of 10. Light work only.")
+        let returning = PainFollowUp.returning()
+        return PainArea.allCases.filter { !hurting.contains($0) }.compactMap { area in
+            returning[area].flatMap { PainReturn.shortLine(area: area, day: $0) }
+        }
     }
 
     // MARK: How long
@@ -433,9 +444,16 @@ struct SessionPreviewSheet: View {
 
     // MARK: Changes
 
+    private func readLeftOut() {
+        guard isToday, let athlete else { leftOut = [:]; return }
+        leftOut = TodayEngine.startCheck(session.items, decision: session.decision, coach: coach != nil, athlete: athlete, catalogue: catalogue)
+            .leftOut.mapValues { tr("Left out: \(AppLanguage.t($0.sentence))") }
+    }
+
     private func read() {
         isToday = Calendar.current.isDateInToday(session.date) || session.slot == nil
         isYours = slot.map { PlanCustomizationStore.load().workout(for: $0) != nil } ?? false
+        readLeftOut()
         guard let athlete else { return }
         adaptation = AdaptationBuilder.current(athlete)
         usedGym = athlete.sessions.contains { $0.sets.contains { set in !Self.gymOnly.isDisjoint(with: catalogue.item(set.itemSlug)?.equipment ?? []) } }
@@ -454,19 +472,20 @@ struct SessionPreviewSheet: View {
               IllnessStore.answer().map({ $0 == .no }) ?? true, TodayEngine.trainingHold() == nil, let type = session.decision?.sessionType else { return }
         let on = ReadinessOverride.isOn()
         guard on || DailyLoop.todayBand(athlete) != nil else { return }
-        guard let other = Self.build(type, athlete: athlete, catalogue: catalogue, full: !on) else { return }
+        guard let other = Self.build(athlete: athlete, catalogue: catalogue, full: !on), other.decision?.sessionType == type else { return }
         full = FullVersion.compare(easier: on ? other : session, full: on ? session : other)
         // The same sets and minutes: there is nothing to switch (N076).
         switchable = full != nil
     }
 
-    /// Today's workout with the check-in's easing on or off; the athlete's own choice stands again right after.
-    private static func build(_ type: SessionType, athlete: Athlete, catalogue: Catalogue, full: Bool) -> GeneratedSession? {
+    /// ATHLE's pick for today with the check-in's easing on or off, so only the easing differs; the athlete's own choice
+    /// stands again right after.
+    private static func build(athlete: Athlete, catalogue: Catalogue, full: Bool) -> GeneratedSession? {
         let defaults = UserDefaults.standard
         let before = defaults.string(forKey: ReadinessOverride.key)
         defer { defaults.set(before, forKey: ReadinessOverride.key) }
         defaults.set(full ? DayKey.of(.now) : nil, forKey: ReadinessOverride.key)
-        return TodayEngine.session(type, athlete: athlete, sessions: athlete.sessions, catalogue: catalogue, plannedGymDay: true)
+        return TodayEngine.todaysPick(athlete: athlete, week: PlanStore.shared.thisWeek, catalogue: catalogue)?.session
     }
 
     private func switchVersion() {
@@ -477,6 +496,11 @@ struct SessionPreviewSheet: View {
     /// The same workout decided again after something was said here.
     private func rebuilt() {
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+        // Today's pick stays what every other page shows; another workout is built again as its own kind.
+        if isTodaysPick, let athlete, let pick = TodayEngine.todaysPick(athlete: athlete, week: PlanStore.shared.thisWeek, catalogue: catalogue) {
+            show(pick.session)
+            return
+        }
         guard let athlete, let type = session.decision?.sessionType,
               let fresh = TodayEngine.session(type, athlete: athlete, sessions: athlete.sessions, catalogue: catalogue, plannedGymDay: true) else { return }
         show(fresh)
