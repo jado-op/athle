@@ -78,7 +78,10 @@ struct CalendarSource {
                              uniquingKeysWith: { first, _ in first })
         // Today: the one workout Home, Workout, the Watch and the widgets show.
         todayPlan = catalogue.itemsBySlug.isEmpty ? nil : TodayEngine.todaysPick(athlete: athlete, week: week, catalogue: catalogue)?.session
-        practiceFrom = athlete.activeSport?.seasonStart ?? calendar.date(byAdding: .year, value: -1, to: .now) ?? .now
+        // B096: only the past is limited to the season (a practice before it never happened as far as the app knows);
+        // today and ahead always show the schedule, even before the season starts.
+        practiceFrom = min(athlete.activeSport?.seasonStart ?? calendar.date(byAdding: .year, value: -1, to: .now) ?? .now,
+                           calendar.startOfDay(for: .now))
         event = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game"
     }
 

@@ -70,6 +70,13 @@ public enum PracticeSchedule {
     /// When practice is on that day, if the athlete told us.
     public static func time(on date: Date, calendar: Calendar = .current) -> PracticeTime? {
         if let extra = ExtraPractices.on(DayKey.of(date, calendar: calendar)).first?.time { return extra }
+        // B167: the team calendar's own practice time, as Home already shows it.
+        if let event = ScheduleStore.imported.practices(on: date, calendar: calendar).first(where: { !$0.cancelled && !$0.allDay }) {
+            let day = calendar.startOfDay(for: event.start)
+            let start = Int(event.start.timeIntervalSince(day) / 60)
+            let finish = event.end.flatMap { calendar.isDate($0, inSameDayAs: event.start) ? Int($0.timeIntervalSince(day) / 60) : nil }
+            return PracticeTime(start: start, end: finish.map { max($0, start + 1) } ?? start + 90)
+        }
         return PracticeTimes.all[calendar.component(.weekday, from: date)]
     }
 }
