@@ -28,180 +28,99 @@ extension DailyLoop {
     }
 }
 
-/// The morning check-in (V3): about thirty seconds, one question at a time,
-/// one tap each — what's on today, sleep, energy, soreness, pain, mood —
-/// then today's readiness in words. Checking in again the same day edits
-/// the day's answers (one check-in per day).
+/// The morning check-in on three pages (#40, decision 6, F055): anything wrong, how you slept, how you feel. With a usual to
+/// compare with it is two: anything wrong, then "What's different?" (F060). A tap only selects, Next or Save moves on,
+/// nothing is chosen before a tap. Pain and being sick are saved on their page, so closing never loses them (B065). Checking
+/// in again the same day edits the day's answers.
 struct CheckInSheet: View {
     let athlete: Athlete
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.workoutContext) private var workoutContext
+
+    enum Step: Hashable { case safety, sleep, feel, different, result }
 
     /// The morning these answers are about: left open overnight, the sheet closes instead of saving them as today's.
     @State private var openedDay = DayKey.of(.now)
+    @State private var step: Step = .safety
+    /// Which way the last step went: Back slides in from the left.
+    @State private var forward = true
 
-    enum Step: Hashable { case loading, summary, context(Int), today, sleepHours, sleepQuality, energy, soreness, openPain, pain, painDetail, illness, whatsDifferent, mood, result }
+    // Page 1
+    /// At most two follow-ups on what the athlete told ATHLE, each with its reason: only what can change today's plan.
+    @State private var contextQuestions: [ContextQuestion]
+    @State private var contextAnswers: [UUID: ContextQuestion.Answer] = [:]
+    @State private var safety: StartQuestions
+    /// Answered today already, before a workout or in an earlier check-in: one line with "Change".
+    @State private var alreadyTold: Bool
+    @State private var pain = PainVisit()
+    @State private var painSaved = false
+    @State private var showingPain = false
+    @State private var askSave = false
 
-    /// "What's different this morning?" (easier check-ins, 2026-11-28): with a
-    /// usual to stand on, only what changed is asked; the rest is saved as the
-    /// usual and marked so (`OneTapCheckIns.setItems`).
-    enum Different: String, CaseIterable, Identifiable {
-        case sleep, energy, soreness, mood, today
-        var id: String { rawValue }
-        var title: String {
-            switch self {
-            case .sleep: "Sleep"
-            case .energy: "Energy"
-            case .soreness: "Soreness"
-            case .mood: "Mood or stress"
-            case .today: "Today's plan"
-            }
-        }
-        /// Its name among the saved answers (`OneTapCheckIns.itemNames`); today's plan isn't one of them.
-        var answerName: String? {
-            switch self {
-            case .sleep: "sleepQuality"
-            case .energy: "energy"
-            case .soreness: "soreness"
-            case .mood: "mood"
-            case .today: nil
-            }
-        }
-    }
-    /// The athlete's usual answers (median of the last 14 days' answered check-ins; nil: not enough yet).
-    private let usual: (sleepQuality: Int, energy: Int, soreness: Int, stress: Int)?
-    @State private var different: Set<Different> = []
-    /// Items the athlete answered this morning (the others are their usual in quick mode).
-    @State private var answeredItems: Set<String> = []
-    private var quickMode: Bool { usual != nil }
-    /// Either heart sign: energy is always asked (T12), never assumed.
-    private var heartSign: Bool { (heart?.signs ?? 0) > 0 }
-
-    @State private var step: Step = .loading
+    // Page 2 and 3
     @State private var sleepHours: CheckInOption?
     @State private var sleepQuality: CheckInOption?
     @State private var energy: CheckInOption?
     @State private var soreness: CheckInOption?
-    @State private var hasPain: Bool?
-    @State private var painAreas: Set<PainArea> = []
-    @State private var painLevel: PainLevel?
-    /// What this sheet saved about today's pain, so a corrected answer replaces the first one.
-    @State private var painAnswer: PainAnswer
-    /// Pain said on an earlier day and not yet said gone: asked area by area, so one better
-    /// area never closes another (true = still hurts, false = gone).
-    private let openPainAreas: [PainArea] = PainFollowUp.pending()?.areas ?? []
-    @State private var openPainAnswers: [PainArea: Bool] = [:]
-    @State private var mood: CheckInOption?
-    /// Ill or under a new restriction (yes / no / not sure).
-    @State private var illness: IllnessAnswer? = IllnessStore.answer()
-    /// "What's on today?": the athlete decides; starts from what the schedule says.
-    @State private var dayAnswer: DayAnswer
-    /// Where `dayAnswer` started: only a changed answer is the athlete's word; an untouched one leaves the schedule in charge.
-    @State private var startingAnswer: DayAnswer
-    /// Hours slept from Apple Health, when connected: pre-selects the answer.
+    @State private var stress: CheckInOption?
+    @State private var different: Set<CheckInDifferent>
+    /// The athlete's usual answers (median of the last 14 days' answered check-ins; nil: not enough yet).
+    private let usual: (sleepQuality: Int, energy: Int, soreness: Int, stress: Int)?
+    /// Hours slept from Apple Health: said instead of asked.
     @State private var healthHours: Double?
-    /// Where `healthHours` came from, named in the sleep question's hint.
-    /// Recovery signals from a watch or band, against the athlete's normal.
-    @State private var energyFromWatch = false
-    /// Resting heart rate read the careful way (two nights, own usual; `HeartSignals`).
+    /// Resting heart rate and the other signs read the careful way (two nights, own usual; `HeartSignals`).
     @State private var heart: HeartMorning?
-    /// Confirmed on the summary with pain: ask where, then save.
-    @State private var saveAfterPain = false
-    /// The summary exists: the step-by-step flow can go back to it.
-    @State private var hasSummary = false
-    /// Apple Health filled in sleep or energy (the summary shows where from).
-    @State private var fromWatch = false
     @State private var canConnectHealth = false
-    @State private var dayStatus = DayStatusStore.status()
-    @State private var showingSafety = false
+    @State private var showingHealth = false
+
+    // The last page
+    @State private var minutesBefore: Int?
     @State private var saveCount = 0
-    /// Which way the last step went: Back slides in from the left.
-    @State private var forward = true
-    /// Follow-ups on what the athlete told ATHLE ("You said your legs were
-    /// very tired. How do they feel this morning?"): only what can change today's plan.
-    @State private var contextQuestions: [ContextQuestion]
-    @State private var contextAnswers: [UUID: ContextQuestion.Answer] = [:]
+    @State private var result: CheckInResult?
+    @State private var resultFacts: DayFacts?
+    @State private var catalogue = Catalogue()
+    @State private var preview: PreviewBox?
+    /// Started from the exercises: opens once their page is gone.
+    @State private var starting: LiveSessionLaunch?
+    @State private var live: LiveSessionLaunch?
+    @State private var showingChange = false
+    @State private var showingHelp = false
 
     init(athlete: Athlete) {
         self.athlete = athlete
         _contextQuestions = State(initialValue: AthleteContextStore.questions(athlete: athlete))
-        // A one-tap morning saved the athlete's usual, not answers: reopened,
-        // the felt questions start empty (saving would turn the usual into answers).
         usual = QuickCheckIn.usual(athlete)
+        // A one-tap morning saved the athlete's usual, not answers: reopened, the felt questions start empty (saving would
+        // turn the usual into answers). What was answered stays; what was left as the usual starts empty too.
         let existing = OneTapCheckIns.isWholeDay(.now) ? nil : AthleteStats.todaysCheckIn(athlete)
-        // Reopened: what was answered this morning stays answered; what was left as
-        // the usual starts empty (never shown as if it were an answer).
-        let assumedToday = existing == nil ? [] : OneTapCheckIns.items(on: .now)
-        let answeredToday: Set<String> = existing == nil ? [] : Set(OneTapCheckIns.itemNames).subtracting(assumedToday)
-        _answeredItems = State(initialValue: answeredToday)
-        // "What's different this morning?" shows what was already said.
-        _different = State(initialValue: Set(Different.allCases.filter { $0.answerName.map(answeredToday.contains) ?? false }))
-        func kept(_ item: String, _ value: Int?) -> Double? { assumedToday.contains(item) ? nil : value.map(Double.init) }
-        _sleepHours = State(initialValue: CheckInOptions.nearest(existing?.sleepHours, in: CheckInOptions.sleepHours))
-        _sleepQuality = State(initialValue: CheckInOptions.nearest(kept("sleepQuality", existing?.sleepQuality), in: CheckInOptions.sleepQuality))
-        _energy = State(initialValue: CheckInOptions.nearest(kept("energy", existing?.energy), in: CheckInOptions.energy))
-        _soreness = State(initialValue: CheckInOptions.nearest(kept("soreness", existing?.soreness), in: CheckInOptions.soreness))
-        _mood = State(initialValue: CheckInOptions.nearest(kept("mood", existing?.stress), in: CheckInOptions.mood))
-        let pain = PainStore.report()
-        _hasPain = State(initialValue: existing == nil && pain == nil ? nil : pain != nil)
-        _painAreas = State(initialValue: Set(pain?.areas ?? []))
-        _painLevel = State(initialValue: pain?.level)
-        _painAnswer = State(initialValue: PainAnswer(before: pain, shown: true))
-        let starting = DayChoicePicker.startingAnswer(
-            practiceToday: PracticeSchedule.hasPractice(on: .now),
-            gameToday: athlete.competitions.contains { Calendar.current.isDateInToday($0.date) })
-        _dayAnswer = State(initialValue: starting)
-        _startingAnswer = State(initialValue: starting)
-    }
-
-    private var steps: [Step] { flow(painDetail: hasPain == true) }
-
-    private func flow(painDetail: Bool) -> [Step] {
-        if quickMode {
-            // Safety first and always asked, then only what's different.
-            var steps = contextQuestions.indices.map { Step.context($0) } + openPainSteps + [.pain] + (painDetail ? [.painDetail] : []) + [.illness, .whatsDifferent]
-            if different.contains(.today) { steps.append(.today) }
-            if different.contains(.sleep) {
-                // "Fill in from Apple Health" answers this page while it's open: it stays until the athlete moves on.
-                if healthHours == nil || step == .sleepHours { steps.append(.sleepHours) }
-                steps.append(.sleepQuality)
-            }
-            if different.contains(.energy) || heartSign { steps.append(.energy) }
-            if different.contains(.soreness), !legsAsked { steps.append(.soreness) }
-            if different.contains(.mood) { steps.append(.mood) }
-            return steps
+        let assumed = existing == nil ? [] : OneTapCheckIns.items(on: .now)
+        func kept(_ item: CheckInDifferent, _ value: Int?, _ options: [CheckInOption]) -> CheckInOption? {
+            assumed.contains(item.answerName) ? nil : CheckInOptions.nearest(value.map(Double.init), in: options)
         }
-        // A legs follow-up already says how sore the athlete is: no second question about it.
-        return contextQuestions.indices.map { Step.context($0) } + [.today, .sleepHours, .sleepQuality, .energy]
-            + (legsAsked ? [] : [.soreness]) + openPainSteps + [.pain] + (painDetail ? [.painDetail] : []) + [.illness, .mood]
+        // Hours nobody told ("Not sure") aren't stored: they show as that answer again.
+        let slept = existing.map { $0.sleepHours ?? 0 }
+        _sleepHours = State(initialValue: assumed.contains(CheckInDifferent.sleep.answerName) ? nil : CheckInOptions.nearest(slept, in: CheckInWords.sleepHours))
+        _sleepQuality = State(initialValue: kept(.sleep, existing?.sleepQuality, CheckInWords.sleepQuality))
+        _energy = State(initialValue: kept(.energy, existing?.energy, CheckInWords.energy))
+        _soreness = State(initialValue: kept(.soreness, existing?.soreness, CheckInWords.soreness))
+        _stress = State(initialValue: kept(.stress, existing?.stress, CheckInWords.stress))
+        _different = State(initialValue: existing == nil ? [] : Set(CheckInDifferent.allCases.filter { !assumed.contains($0.answerName) }))
+        let sick = IllnessStore.answer()
+        _safety = State(initialValue: StartQuestions(openPlaces: DayFactsBuilder.pain().places, sick: sick))
+        _alreadyTold = State(initialValue: sick != nil && UserDefaults.standard.string(forKey: StartQuestions.key) == DayKey.of(.now))
     }
 
-    private var openPainSteps: [Step] { openPainAreas.isEmpty ? [] : [.openPain] }
-    private var openPainAnswered: Bool { openPainAreas.allSatisfy { openPainAnswers[$0] != nil } }
-
-    /// A follow-up covers the legs, so its answer stands in for "How sore are you?".
+    private var quick: Bool { usual != nil }
+    private var steps: [Step] { quick ? [.safety, .different] : [.safety, .sleep, .feel] }
+    private var progress: Double { Double((steps.firstIndex(of: step) ?? 0) + 1) / Double(steps.count + 1) }
+    private var isStillToday: Bool { DayKey.of(.now) == openedDay }
+    /// Any body sign: energy is asked, never assumed (T12).
+    private var heartSign: Bool { (heart?.signs ?? 0) > 0 }
+    /// A follow-up covers the legs, so its answer stands in for "Sore muscles".
     private var legsAsked: Bool { contextQuestions.contains { $0.covers.contains(.lower) } }
-
-    private var contextAnswered: Bool { contextQuestions.allSatisfy { contextAnswers[$0.id] != nil } }
-
-    private func answerContext(_ question: ContextQuestion, _ answer: ContextQuestion.Answer) {
-        contextAnswers[question.id] = answer
-        if question.covers.contains(.lower) {
-            // The most tired legs answer sets soreness.
-            let values = contextQuestions.filter { $0.covers.contains(.lower) }.compactMap { contextAnswers[$0.id] }
-                .map { AthleteContext.soreness(for: $0) }
-            soreness = CheckInOptions.nearest(Double(values.max() ?? 1), in: CheckInOptions.soreness)
-        }
-    }
-
-    private var progress: Double {
-        // "Where does it hurt?" always has its place, so answering yes to pain doesn't move the bar.
-        let pages = flow(painDetail: true)
-        guard let index = pages.firstIndex(of: step) else { return 1 }
-        return CheckInProgress.value(index: index, count: pages.count, branch: pages.firstIndex(of: .whatsDifferent))
-    }
 
     var body: some View {
         ZStack {
@@ -212,551 +131,328 @@ struct CheckInSheet: View {
         }
         // Only the question moves between steps; the bar and the button stay where they are.
         .questionFlowHost(step)
-        .sensoryFeedback(trigger: saveCount) { _, _ in hasPain == true ? Haptics.attention : Haptics.done }
+        .sensoryFeedback(trigger: saveCount) { _, _ in result?.kind == .held || result?.kind == .pain ? Haptics.attention : Haptics.done }
         .task {
+            if catalogue.itemsBySlug.isEmpty { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
+            if minutesBefore == nil {
+                minutesBefore = TodayEngine.todaysPick(athlete: athlete, week: PlanStore.shared.thisWeek, catalogue: catalogue)?.session.estimatedMinutes
+            }
             canConnectHealth = await HealthKitManager.shared.needsAuthorization()
             await loadHealth()
-            // With a watch or band's data, or an earlier check-in to start
-            // from: one screen to confirm or edit. The very first check-in
-            // goes step by step (and the summary keeps that one tap away).
-            fromWatch = healthHours != nil || energyFromWatch
-            // One question at a time (easier check-ins): the long summary page is gone.
-            hasSummary = false
-            withAnimation(.easeInOut(duration: 0.2)) { step = steps.first ?? .today }
         }
-        .sheet(isPresented: $showingSafety) { SafetyCenterView() }
+        // Something picked on the first page isn't lost to a swipe.
+        .interactiveDismissDisabled(hasUnsaved)
+        .painPage(isPresented: $showingPain) {
+            pain.saved()
+            painSaved = true
+            safety.hurts = true
+        }
+        .onChange(of: showingPain) { _, open in
+            // The head was hit: the pause is on, and there is nothing left to ask this morning.
+            if !open, DayStatusStore.status() == .concussion { finish() }
+        }
+        .sheet(isPresented: $showingHealth) {
+            HealthPermissionView(onFinished: {
+                canConnectHealth = false
+                Task { await loadHealth() }
+            })
+        }
+        .confirmationDialog(AppLanguage.t("Save this first?"), isPresented: $askSave, titleVisibility: .visible) {
+            Button("Save") {
+                saveSafety()
+                dismiss()
+            }
+            Button("Don't save", role: .destructive) { dismiss() }
+            Button("Cancel", role: .cancel) {}
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, !isStillToday { dismiss() }
         }
     }
 
-    private var isStillToday: Bool { DayKey.of(.now) == openedDay }
-
     @ViewBuilder
     private var page: some View {
         switch step {
-        case .loading:
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .appScreen()
-        case .summary:
-            summaryPage
-        case .context(let index):
-            contextPage(index)
-        case .today:
-            QuestionPage(progress: progress, question: "What's on today?", hint: todayHint,
-                         buttonTitle: "Next", buttonEnabled: !dayAnswer.choices.isEmpty,
-                         onClose: { dismiss() }, onBack: todayBack, onButton: { next(from: .today) }, tone: .body) {
-                DayChoicePicker(answer: $dayAnswer, gameWord: gameWord)
+        case .safety: safetyPage
+        case .sleep:
+            QuestionPage(progress: progress, question: "How did you sleep?", buttonEnabled: sleepAnswered, onClose: { dismiss() }, onBack: back,
+                         onButton: next, tone: .body) { sleepRows }
+        case .feel:
+            QuestionPage(progress: progress, question: "How do you feel?", buttonTitle: "Save",
+                         buttonEnabled: energy != nil && (soreness != nil || legsAsked) && stress != nil,
+                         onClose: { dismiss() }, onBack: back, onButton: next, tone: .body) {
+                row(.energy)
+                if !legsAsked { row(.soreness) }
+                row(.stress)
             }
-        case .sleepHours:
-            question("How long did you sleep?", hint: healthHours.map { tr("Apple Health: \(SleepMath.label($0))") },
-                     options: CheckInOptions.sleepHours, unscaled: CheckInOptions.sleepHours.first { $0.value == 0 }, selection: $sleepHours) {
-                if canConnectHealth {
-                    Button {
-                        Task {
-                            _ = await HealthKitManager.shared.requestAuthorization()
-                            canConnectHealth = false
-                            await loadHealth()
+        case .different: differentPage
+        case .result: resultPage
+        }
+    }
+
+    // MARK: 1 Anything wrong today?
+
+    private var contextAnswered: Bool { contextQuestions.allSatisfy { contextAnswers[$0.id] != nil } }
+    private var safetyAnswered: Bool { contextAnswered && (alreadyTold || safety.isComplete) }
+    /// Picked on the first page and not saved yet (pain itself is saved on its own page).
+    private var hasUnsaved: Bool {
+        step == .safety && !alreadyTold && (safety.sick != IllnessStore.answer() || !safety.gone.isEmpty)
+    }
+
+    private var safetyPage: some View {
+        QuestionPage(progress: progress, question: "Anything wrong today?", buttonEnabled: safetyAnswered,
+                     onClose: { if hasUnsaved { askSave = true } else { dismiss() } }, onButton: next, tone: .body) {
+            ForEach(contextQuestions) { followUp($0) }
+            if alreadyTold {
+                RowGroup {
+                    PlainRow(title: "Already told", value: AppLanguage.t("Change"), mark: .done, opens: false) { askAgain() }
+                }
+                Text(verbatim: toldLine)
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                if !safety.openPlaces.isEmpty { PainNowRows(places: safety.openPlaces, gone: $safety.gone) }
+                VStack(alignment: .leading, spacing: Space.s) {
+                    QuestionLabel(safety.openPlaces.isEmpty ? "Does anything hurt?" : "Anything else that hurts?", detail: "Not normal sore muscles.")
+                    FitRow(spacing: Space.xs) {
+                        // What was saved a moment ago is never taken away by a No: that is "Tapped by mistake", or "Gone" later.
+                        ChoicePill(title: "No", isSelected: safety.hurts == false) { safety.hurts = false }
+                            .disabled(painSaved)
+                        ChoicePill(title: "Yes", isSelected: safety.hurts == true) {
+                            pain.opens()
+                            showingPain = true
                         }
-                    } label: {
-                        Label("Fill in from Apple Health", systemImage: "heart")
+                        .accessibilityIdentifier("checkin.hurts.yes")
                     }
-                    // V9: a small glass action, not bare text.
-                    .buttonStyle(.quiet)
-                }
-            }
-        case .sleepQuality:
-            question("How well did you sleep?", options: CheckInOptions.sleepQuality, selection: $sleepQuality,
-                     usual: usual.map { $0.sleepQuality }, item: "sleepQuality")
-        case .energy:
-            question("How is your energy?", hint: heart?.note, options: CheckInOptions.energy, selection: $energy,
-                     usual: usual.map { $0.energy }, item: "energy")
-        case .soreness:
-            question("How sore are you?", hint: "Normal muscle soreness from training.", options: CheckInOptions.soreness, selection: $soreness,
-                     usual: usual.map { $0.soreness }, item: "soreness")
-        case .whatsDifferent:
-            whatsDifferentPage
-        case .openPain:
-            QuestionPage(progress: progress, question: "The pain you told us about — how is it now?",
-                         hint: "Each one on its own. Gone means it doesn't hurt at all now, not just better.",
-                         buttonTitle: "Next", buttonEnabled: openPainAnswered, onClose: { dismiss() },
-                         onBack: steps.first == .openPain ? nil : { back() }, onButton: { next(from: .openPain) }, tone: .body) {
-                openPainRows
-            }
-        case .pain:
-            QuestionPage(progress: progress, question: openPainAreas.isEmpty ? "Any pain or discomfort?" : "Any other pain or discomfort?",
-                         hint: "Something that hurts — not normal soreness.",
-                         buttonEnabled: hasPain != nil, onClose: { dismiss() }, onBack: steps.first == .pain ? nil : { back() },
-                         onButton: { next(from: .pain) },
-                         tone: .body) {
-                // One answer from a few: a column of answer rows, like every scale in the check-in.
-                AnswerList([false, true], title: { (answer: Bool) -> String in answer ? "Yes" : "No" },
-                           isSelected: { (answer: Bool) -> Bool in answer == hasPain }) { (answer: Bool) in
-                    hasPain = answer
-                    if !answer {
-                        painAreas = []
-                        painLevel = nil
+                    if painSaved, let report = PainStore.report() {
+                        Text(verbatim: tr("Already saved: \(PainNames.list(report.areas))"))
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    advance(from: .pain)
-                }
-            }
-        case .painDetail:
-            QuestionPage(progress: progress, question: "Where does it hurt?", hint: "Tap every place, then how much.",
-                         buttonEnabled: !painAreas.isEmpty && painLevel != nil,
-                         onClose: { dismiss() }, onBack: { back() }, onButton: { next(from: .painDetail) }) {
-                ChoiceGrid(PainArea.allCases, title: { (area: PainArea) -> String in area.title },
-                           isSelected: { (area: PainArea) -> Bool in painAreas.contains(area) }) { (area: PainArea) in
-                    if painAreas.contains(area) { painAreas.remove(area) } else { painAreas.insert(area) }
-                }
-                QuestionSubtitle("How much?")
-                ChoiceGrid(PainLevel.allCases, title: { (level: PainLevel) -> String in level.title },
-                           isSelected: { (level: PainLevel) -> Bool in level == painLevel }) { (level: PainLevel) in painLevel = level }
-                if painAreas.contains(.head) {
-                    HeadKnockNote()
-                }
-            }
-        case .illness:
-            QuestionPage(progress: progress, question: "Are you ill, or told to hold back?",
-                         hint: "By a doctor, athletic trainer or coach. Not sure is a fine answer.",
-                         buttonEnabled: illness != nil, onClose: { dismiss() }, onBack: { back() }, onButton: { next(from: .illness) },
-                         tone: .body) {
-                AnswerList(IllnessAnswer.allCases, title: { (answer: IllnessAnswer) -> String in answer.title },
-                           isSelected: { (answer: IllnessAnswer) -> Bool in answer == illness }) { (answer: IllnessAnswer) in
-                    illness = answer
-                    advance(from: .illness)
-                }
-            }
-        case .mood:
-            question("How do you feel today?", hint: "Mood and stress — school, home, anything.", options: CheckInOptions.mood, selection: $mood,
-                     usual: usual.map { $0.stress }, item: "mood")
-        case .result:
-            resultPage
-        }
-    }
-
-    @ViewBuilder
-    private func contextPage(_ index: Int) -> some View {
-        if contextQuestions.indices.contains(index) {
-            let question = contextQuestions[index]
-            let current = Step.context(index)
-            let chosen = contextAnswers[question.id]
-            let backAction: (() -> Void)? = hasSummary || index > 0 ? { back() } : nil
-            QuestionPage(progress: progress, question: question.question,
-                         hint: [question.eyebrow, question.context].compactMap { $0 }.joined(separator: " · "),
-                         buttonEnabled: chosen != nil, onClose: { dismiss() },
-                         onBack: backAction, onButton: { next(from: current) }, tone: .body) {
-                AnswerList(question.options.map(\.answer), title: { (answer: ContextQuestion.Answer) -> String in
-                    question.options.first { $0.answer == answer }?.title ?? ""
-                }, isSelected: { (answer: ContextQuestion.Answer) -> Bool in answer == chosen }) { (answer: ContextQuestion.Answer) in
-                    answerContext(question, answer)
-                    if answer != .worse { advance(from: current) }
-                }
-                if chosen == .worse {
-                    // Worse can mean pain: the next questions ask, and pain is never trained through.
-                    Text("If it hurts rather than feels tired, say yes when it asks about pain.")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-    }
-
-    /// The follow-ups on the summary page: the question, its context, the answers as chips.
-    @ViewBuilder
-    private var contextSummary: some View {
-        ForEach(contextQuestions) { question in
-            VStack(alignment: .leading, spacing: Space.xs) {
-                if let context = question.context {
-                    Text("\(question.eyebrow) · \(context)")
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Text(question.question).font(.headline).foregroundStyle(AppTheme.ink)
-                WrapLayout(spacing: Space.xs) {
-                    ForEach(question.options, id: \.self) { option in
-                        Button { answerContext(question, option.answer) } label: {
-                            Chip(option.title, isSelected: contextAnswers[question.id] == option.answer)
+                    if painSaved, pain.canTakeBack {
+                        QuietLink("Tapped by mistake") {
+                            pain.takeBack()
+                            painSaved = false
+                            safety.hurts = nil
                         }
-                        .buttonStyle(.pressable)
+                    }
+                }
+                VStack(alignment: .leading, spacing: Space.s) {
+                    QuestionLabel("Are you sick, or told to rest?", detail: "By a doctor, athletic trainer or coach.")
+                    FitRow(spacing: Space.xs) {
+                        ForEach([IllnessAnswer.no, .unsure, .yes], id: \.self) { answer in
+                            ChoicePill(title: answer.title, isSelected: safety.sick == answer) { safety.sick = answer }
+                        }
                     }
                 }
             }
         }
     }
 
-    private var gameWord: String {
-        AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game"
+    /// The questions again, from what is saved now.
+    private func askAgain() {
+        safety = StartQuestions(openPlaces: DayFactsBuilder.pain().places, sick: IllnessStore.answer())
+        painSaved = false
+        alreadyTold = false
     }
 
-    private var todayHint: String {
-        DayChoicePicker.scheduleHint(practiceToday: PracticeSchedule.hasPractice(on: .now), practiceTime: PracticeSchedule.time(on: .now),
-                                     game: athlete.competitions.first(where: { Calendar.current.isDateInToday($0.date) })?.date,
-                                     gameWord: gameWord)
-    }
-
-    /// The first question goes back to the summary when there is one.
-    private var todayBack: (() -> Void)? {
-        guard steps.first != .today else { return nil }
-        return { back() }
-    }
-
-    private func question(
-        _ text: String, hint: String? = nil, options: [CheckInOption], selection: Binding<CheckInOption?>,
-        usual: Int? = nil, item: String? = nil
-    ) -> some View {
-        question(text, hint: hint, options: options, selection: selection, usual: usual, item: item) { EmptyView() }
-    }
-
-    private func question<Extra: View>(
-        _ text: String, hint: String? = nil, options: [CheckInOption], unscaled: CheckInOption? = nil, selection: Binding<CheckInOption?>,
-        usual: Int? = nil, item: String? = nil, @ViewBuilder extra: () -> Extra
-    ) -> some View {
-        let current = step
-        let backAction: (() -> Void)? = current == steps.first ? nil : { back() }
-        let buttonTitle = current == steps.last ? "Save" : "Next"
-        // The usual as a marker, never preselected (preloaded answers get confirmed without a look).
-        let marker = quickMode ? usual.flatMap { CheckInOptions.nearest(Double($0), in: options) } : nil
-        return QuestionPage(progress: progress, question: text, hint: hint, buttonTitle: buttonTitle, buttonEnabled: selection.wrappedValue != nil,
-                            onClose: { dismiss() }, onBack: backAction, onButton: {
-                                // Confirming what's shown with Next is an answer too.
-                                if let item, selection.wrappedValue != nil { answeredItems.insert(item) }
-                                next(from: current)
-                            }, tone: .body) {
-            ScaleList(options: options, selected: selection.wrappedValue, usual: marker, unscaled: unscaled) { option in
-                selection.wrappedValue = option
-                if let item { answeredItems.insert(item) }
-                advance(from: current)
-            }
-            extra()
+    /// "Still hurts: Knee", or that nothing does, and the answer about being sick.
+    private var toldLine: String {
+        let places = DayFactsBuilder.pain().places
+        let hurts = places.isEmpty ? tr("Nothing hurts.") : tr("Hurts: \(PainNames.list(places))")
+        switch IllnessStore.answer() {
+        case .yes?: return hurts + "\n" + tr("Sick, or told to rest.")
+        case .unsure?: return hurts + "\n" + tr("Not sure if you're sick.")
+        default: return hurts + "\n" + tr("Not sick.")
         }
     }
 
-    /// "What's different this morning?" — tap what changed; the rest is your usual.
-    private var whatsDifferentPage: some View {
-        QuestionPage(progress: progress, question: "What's different this morning?",
-                     hint: "Tap what changed. Everything else stays as your usual.",
-                     buttonTitle: different.isEmpty && !heartSign ? "Nothing else — save" : "Next",
-                     onClose: { dismiss() }, onBack: { back() }, onButton: { next(from: .whatsDifferent) }, tone: .body) {
-            ChoiceGrid(Different.allCases.filter { !($0 == .soreness && legsAsked) },
-                       title: { (item: Different) -> String in item.title },
-                       isSelected: { (item: Different) -> Bool in different.contains(item) || (item == .energy && heartSign) }) { (item: Different) in
-                if different.contains(item) { untick(item) } else { different.insert(item) }
-            }
-            if heartSign {
-                Text("Energy is asked today — your heart was a little off its usual.")
-                    .font(.footnote)
+    /// A follow-up with its reason, in front of the pain question: it uncovers pain.
+    private func followUp(_ question: ContextQuestion) -> some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            QuestionLabel(question.question, detail: [question.eyebrow, question.context].compactMap { $0 }.map { AppLanguage.t($0) }.joined(separator: " · "))
+            AnswerList(question.options.map(\.answer), title: { (answer: ContextQuestion.Answer) -> String in
+                question.options.first { $0.answer == answer }?.title ?? ""
+            }, isSelected: { (answer: ContextQuestion.Answer) -> Bool in contextAnswers[question.id] == answer }) { answerContext(question, $0) }
+            if contextAnswers[question.id] == .worse {
+                // Worse can mean pain, and pain is never trained through.
+                Text("Does it hurt, or is it tired? If it hurts, tap Yes below.")
+                    .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
-    /// Not different after all: the item goes back to the usual, its answer with it.
-    private func untick(_ item: Different) {
-        different.remove(item)
-        // With a heart sign energy is asked either way: its answer stays.
-        if item == .energy, heartSign { return }
-        if let name = item.answerName { answeredItems.remove(name) }
+    private func answerContext(_ question: ContextQuestion, _ answer: ContextQuestion.Answer) {
+        contextAnswers[question.id] = answer
+        // It may be pain: the question below is asked again, whatever was said before a workout.
+        if answer == .worse, alreadyTold { askAgain() }
+        guard question.covers.contains(.lower) else { return }
+        // The most tired legs answer sets how sore they are.
+        let values = contextQuestions.filter { $0.covers.contains(.lower) }.compactMap { contextAnswers[$0.id] }.map { AthleteContext.soreness(for: $0) }
+        soreness = CheckInOptions.nearest(Double(values.max() ?? 1), in: CheckInWords.soreness)
+    }
+
+    /// What was answered on the first page counts from here on, not only after the last page.
+    private func saveSafety() {
+        guard isStillToday, !alreadyTold else { return }
+        if safety.isComplete {
+            PainIntake.save(safety)
+            // Back from page 2 it reads "Already told · Change".
+            alreadyTold = true
+        } else {
+            if let sick = safety.sick { IllnessStore.set(sick) }
+            if !safety.closed.isEmpty { PainIntake.gone(safety.closed) }
+            PainIntake.changed()
+        }
+    }
+
+    // MARK: 2 How did you sleep?
+
+    private var sleepAnswered: Bool { sleepQuality != nil && (healthHours != nil || sleepHours != nil) }
+
+    @ViewBuilder
+    private var sleepRows: some View {
+        if let healthHours {
+            // Measured: said, not asked. How well isn't how long, so that stays a question.
+            Text(verbatim: tr("\(SleepMath.label(healthHours)), from Apple Health"))
+                .font(.title3)
+                .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            WordRow(title: "How long?", options: CheckInWords.sleepHours, selected: $sleepHours)
+            if canConnectHealth {
+                RowGroup { PlainRow(title: "Fill in from Apple Health") { showingHealth = true } }
+            }
+        }
+        WordRow(title: "How well?", options: CheckInWords.sleepQuality, selected: $sleepQuality,
+                usual: usual.flatMap { CheckInOptions.nearest(Double($0.sleepQuality), in: CheckInWords.sleepQuality) })
+    }
+
+    // MARK: 3 How do you feel?
+
+    @ViewBuilder
+    private func row(_ item: CheckInDifferent) -> some View {
         switch item {
-        case .sleep:
-            sleepQuality = nil
-            sleepHours = CheckInOptions.nearest(healthHours, in: CheckInOptions.sleepHours)
+        case .sleep: sleepRows
+        case .energy:
+            if let note = heart?.note {
+                // Two signs: the calm sentence, where the athlete answers how they feel.
+                bodyNote(note)
+            } else if heartSign, quick {
+                bodyNote("Your heart was a little off its usual. How is your energy?")
+            }
+            WordRow(title: "Energy", options: CheckInWords.energy, selected: $energy,
+                    usual: usual.flatMap { CheckInOptions.nearest(Double($0.energy), in: CheckInWords.energy) })
+        case .soreness:
+            WordRow(title: "Sore muscles", options: CheckInWords.soreness, selected: $soreness,
+                    usual: usual.flatMap { CheckInOptions.nearest(Double($0.soreness), in: CheckInWords.soreness) })
+        case .stress:
+            WordRow(title: "Stress", options: CheckInWords.stress, selected: $stress,
+                    usual: usual.flatMap { CheckInOptions.nearest(Double($0.stress), in: CheckInWords.stress) })
+        }
+    }
+
+    private func bodyNote(_ text: String) -> some View {
+        Text(text)
+            .font(.body)
+            .foregroundStyle(AppTheme.ink)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: What's different?
+
+    private var openRows: Set<CheckInDifferent> { CheckInDifferent.open(different, heartSign: heartSign) }
+
+    private func isAnswered(_ item: CheckInDifferent) -> Bool {
+        switch item {
+        case .sleep: sleepAnswered
+        case .energy: energy != nil
+        case .soreness: soreness != nil
+        case .stress: stress != nil
+        }
+    }
+
+    private var differentPage: some View {
+        let shown = CheckInDifferent.shown(legsAsked: legsAsked)
+        return QuestionPage(progress: progress, question: "What's different?", hint: "Tap what isn't like usual.", buttonTitle: "Save",
+                            buttonEnabled: shown.filter { openRows.contains($0) }.allSatisfy { isAnswered($0) },
+                            onClose: { dismiss() }, onBack: back, onButton: next, tone: .body) {
+            WrapLayout(spacing: Space.xs) {
+                ForEach(shown) { item in
+                    Button { toggle(item) } label: { Chip(item.title, isSelected: openRows.contains(item)) }
+                        .buttonStyle(.pressable)
+                        // A body sign keeps Energy open: it can't be closed.
+                        .disabled(item == .energy && heartSign)
+                }
+            }
+            ForEach(shown.filter { openRows.contains($0) }) { row($0) }
+            Text("The rest is saved as your usual.")
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.secondaryText)
+        }
+    }
+
+    /// Not different after all: the item goes back to the usual, its answer with it (B070).
+    private func toggle(_ item: CheckInDifferent) {
+        guard different.contains(item) else {
+            different.insert(item)
+            return
+        }
+        different.remove(item)
+        switch item {
+        case .sleep: (sleepQuality, sleepHours) = (nil, nil)
         case .energy: energy = nil
         case .soreness: soreness = nil
-        case .mood: mood = nil
-        case .today: dayAnswer = startingAnswer
+        case .stress: stress = nil
         }
     }
 
     // MARK: Moving through
 
-    /// A tap only picks the answer; Next (or Save) moves on (owner, 2026-12-13: "it shouldn't auto continue" —
-    /// the athlete sees and can change the choice first).
-    private func advance(from current: Step) {}
-
-    private func next(from current: Step) {
+    private func next() {
         guard isStillToday else { dismiss(); return }
+        // Pain and being sick count from here on.
+        if step == .safety { saveSafety() }
+        guard let index = steps.firstIndex(of: step) else { return }
         forward = true
-        // Pain counts from here on, not only after the last page.
-        if current == .painDetail { savePain() }
-        if current == .pain, hasPain == false { takeBackPain() }
-        if current == .painDetail, saveAfterPain, step == .painDetail {
-            save()
-            return
-        }
-        guard step == current, let index = steps.firstIndex(of: current) else { return }
         if index + 1 < steps.count {
-            forward = true; withAnimation(.easeInOut(duration: 0.25)) { step = steps[index + 1] }
+            withAnimation(.easeInOut(duration: 0.25)) { step = steps[index + 1] }
         } else {
             save()
         }
     }
 
     private func back() {
-        forward = false
-        if hasSummary, step == steps.first || step == .today || step == .sleepHours || (saveAfterPain && step == .painDetail) {
-            saveAfterPain = false
-            withAnimation(.easeInOut(duration: 0.2)) { step = .summary }
-            return
-        }
         guard let index = steps.firstIndex(of: step), index > 0 else { return }
+        forward = false
         withAnimation(.easeInOut(duration: 0.2)) { step = steps[index - 1] }
-    }
-
-    /// Reported pain is saved as soon as its page is confirmed: closing the check-in early doesn't lose it.
-    private func savePain() {
-        guard hasPain == true, !painAreas.isEmpty, let painLevel else { return }
-        let sent = painAnswer.saved
-        let stored = PainStore.report()
-        let report = painAnswer.report(day: DayKey.of(.now), areas: painAreas, level: painLevel, stored: stored)
-        if report != stored { PainStore.set(report) }
-        guard report != sent else { return }
-        HealthShare.send(kind: "pain", areas: report.areas, level: report.level)
-        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
-    }
-
-    /// "No" after all: a mis-tap goes back to what was known before this sheet. It never counts as pain that went away.
-    private func takeBackPain() {
-        guard painAnswer.takeBack(stored: PainStore.report()) else { return }
-        PainStore.set(painAnswer.before)
-        if let before = painAnswer.before {
-            HealthShare.send(kind: "pain", areas: before.areas, level: before.level)
-        } else {
-            HealthShare.send(kind: "painGone")
-        }
-        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
     }
 
     private func loadHealth() async {
         healthHours = await HealthKitManager.shared.sleepHours()
         if let healthHours { MeasuredSleepStore.save(healthHours) }
-        // The heart, read one way everywhere (`HeartSignals`): one device, two
-        // nights, the athlete's own 28-night usual.
+        // The heart, read one way everywhere (`HeartSignals`): one device, two nights, the athlete's own 28-night usual.
+        // It never fills in an answer: it only makes sure energy is asked.
         await HeartStore.refresh()
         heart = HeartStore.morning()
-        if sleepHours == nil, let healthHours {
-            sleepHours = CheckInOptions.nearest(healthHours, in: CheckInOptions.sleepHours)
-        }
-        // How well you slept isn't how long (research: separate signals): always asked,
-        // never worked out from hours. Nothing starts as yesterday's answer either: Next would save it as today's.
-        // One morning is noise (research T3): energy is guessed from the heart
-        // only against 14+ nights of the athlete's own usual, and never when
-        // it has been raised two nights — then the athlete is asked (T12).
-        if let heart, let level = HeartSignals.energyPrefill(heart) {
-            energyFromWatch = true
-            // Step by step only: with a usual, energy shows the usual as a marker, never a guess preselected.
-            if energy == nil, !quickMode { energy = CheckInOptions.nearest(Double(level), in: CheckInOptions.energy) }
-        }
-    }
-
-    /// The most recent check-in before today the athlete answered (a one-tap
-    /// day only repeats their usual).
-    private var lastCheckIn: CheckIn? {
-        let today = Calendar.current.startOfDay(for: .now)
-        return athlete.checkIns.filter { $0.date < today && !OneTapCheckIns.contains($0.date) }.max { $0.date < $1.date }
-    }
-
-    /// One row per open pain area: still hurts or gone, never one answer for all of them.
-    private var openPainRows: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            ForEach(openPainAreas) { area in
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    Text(area.title).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.ink)
-                    WrapLayout(spacing: Space.xs) {
-                        ForEach([true, false], id: \.self) { hurts in
-                            Button { openPainAnswers[area] = hurts } label: {
-                                Chip(hurts ? "Still hurts" : "Gone", isSelected: openPainAnswers[area] == hurts)
-                            }
-                            .buttonStyle(.pressable)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // MARK: Summary (a watch or band filled it in)
-
-    private var energyDetail: String? {
-        guard let heart, let usual = heart.usual, let latest = heart.lastTwo.last else { return nil }
-        return tr("Resting heart rate \(Int(latest.rounded())) (usually \(Int(usual.rounded())))")
-    }
-
-    private var summaryPage: some View {
-        QuestionPage(progress: 0, question: "Your morning",
-                     hint: fromWatch ? "Filled in from Apple Health. Confirm, or change anything." : "Tap what's true this morning, then confirm.",
-                     buttonTitle: "Confirm", buttonEnabled: sleepQuality != nil && energy != nil && soreness != nil && mood != nil && hasPain != nil && illness != nil
-                        && !dayAnswer.choices.isEmpty && contextAnswered && openPainAnswered,
-                     onClose: { dismiss() }, onButton: { confirm() }, tone: .body) {
-            contextSummary
-            if !fromWatch {
-                // Nothing measured: this morning's sleep and energy as taps, right here.
-                compactRow("Sleep", hint: nil, CheckInOptions.sleepHours, selection: $sleepHours)
-                compactRow("Sleep quality", hint: lastCheckIn == nil ? nil : "like yesterday — tap to change", CheckInOptions.sleepQuality, selection: $sleepQuality)
-                if let note = heart?.note { heartNote(note) }
-                compactRow("Energy", hint: nil, CheckInOptions.energy, selection: $energy)
-            } else {
-            if let note = heart?.note { heartNote(note) }
-            VStack(spacing: 0) {
-                Button { edit(from: .sleepHours) } label: {
-                    ListRow(systemImage: "moon", color: AppTheme.secondaryText,
-                            title: healthHours.map { tr("Sleep · \(SleepMath.label($0))") } ?? "Sleep · not recorded",
-                            detail: sleepQuality.map { tr("Quality: \($0.title.lowercased())") + (lastCheckIn == nil ? "" : " · like yesterday") } ?? "Tap to answer") { editMark }
-                }
-                .buttonStyle(.pressable)
-                // The divider starts at the text: ListRow's 28 pt glyph column + its 14 pt gap.
-                Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 28 + Space.m)
-                Button { edit(from: .energy) } label: {
-                    ListRow(systemImage: "bolt", color: AppTheme.secondaryText,
-                            title: energy.map { tr("Energy · \($0.title)") } ?? "Energy",
-                            detail: heart?.note != nil ? "Tap to answer" : (energyFromWatch ? energyDetail : "Tap to answer")) { editMark }
-                }
-                .buttonStyle(.pressable)
-            }
-            .cardStyle(padding: Layout.tile)
-            }
-            compactRow("Soreness", hint: legsAsked && contextAnswered ? "from your answer above" : lastCheckIn == nil ? nil : "like yesterday — tap to change",
-                       CheckInOptions.soreness, selection: $soreness)
-            if !openPainAreas.isEmpty {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    Text("The pain you told us about").font(.headline).foregroundStyle(AppTheme.ink)
-                    openPainRows
-                }
-            }
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text(openPainAreas.isEmpty ? "Any pain or discomfort?" : "Any other pain or discomfort?").font(.headline).foregroundStyle(AppTheme.ink)
-                WrapLayout(spacing: Space.xs) {
-                    ForEach([false, true], id: \.self) { answer in
-                        Button {
-                            hasPain = answer
-                            if !answer { painAreas = []; painLevel = nil }
-                        } label: { Chip(answer ? "Yes" : "No", isSelected: hasPain == answer) }
-                        .buttonStyle(.pressable)
-                    }
-                }
-            }
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text("Ill, or told to hold back?").font(.headline).foregroundStyle(AppTheme.ink)
-                WrapLayout(spacing: Space.xs) {
-                    ForEach(IllnessAnswer.allCases, id: \.self) { answer in
-                        Button { illness = answer } label: { Chip(answer.title, isSelected: illness == answer) }
-                            .buttonStyle(.pressable)
-                    }
-                }
-            }
-            compactRow("Mood", hint: lastCheckIn == nil ? nil : "like yesterday — tap to change", CheckInOptions.mood, selection: $mood)
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text("What's on today?").font(.headline).foregroundStyle(AppTheme.ink)
-                WrapLayout(spacing: Space.xs) {
-                    ForEach(DayChoice.order) { choice in
-                        Button { dayAnswer = dayAnswer.toggling(choice) } label: {
-                            Chip(choice == .game ? gameWord : choice.title, isSelected: dayAnswer.choices.contains(choice))
-                        }
-                        .buttonStyle(.pressable)
-                    }
-                }
-                if dayAnswer.choices.contains(.practice) {
-                    WrapLayout(spacing: Space.xs) {
-                        ForEach(PracticeIntensity.choices, id: \.self) { level in
-                            Button { dayAnswer = DayAnswer(choices: dayAnswer.choices, practice: level) } label: {
-                                Chip(tr("Practice: \(level.choiceTitle.lowercased())"), isSelected: dayAnswer.practice == level)
-                            }
-                            .buttonStyle(.pressable)
-                        }
-                    }
-                }
-            }
-            Button("Edit step by step") { edit(from: .today) }
-                .buttonStyle(.quiet)
-                .frame(maxWidth: .infinity)
-        }
-    }
-
-    private var editMark: some View {
-        Text("Edit")
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(AppTheme.secondaryText)
-    }
-
-    /// The heart's two signs, said where the athlete answers how they feel:
-    /// a sentence to read, not fine print next to a title.
-    private func heartNote(_ note: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-            Image(systemName: "heart.fill")
-                .font(.subheadline)
-                .foregroundStyle(AuraTone.body.mark)
-                .accessibilityHidden(true)
-            Text(note)
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(Layout.tile)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassSurface()
-    }
-
-    private func compactRow(_ title: String, hint: String?, _ options: [CheckInOption], selection: Binding<CheckInOption?>) -> some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
-                Text(title).font(.headline).foregroundStyle(AppTheme.ink)
-                if let hint {
-                    Text(hint).font(.caption).foregroundStyle(AppTheme.secondaryText)
-                }
-            }
-            WrapLayout(spacing: Space.xs) {
-                ForEach(options, id: \.self) { option in
-                    Button { selection.wrappedValue = option } label: {
-                        Chip(option.title, isSelected: selection.wrappedValue == option)
-                    }
-                    .buttonStyle(.pressable)
-                }
-            }
-        }
-    }
-
-    private func edit(from start: Step) {
-        saveAfterPain = false
-        forward = true; withAnimation(.easeInOut(duration: 0.25)) { step = start }
-    }
-
-    /// Confirm: saves straight away — or first asks where it hurts.
-    private func confirm() {
-        if hasPain == true {
-            saveAfterPain = true
-            forward = true; withAnimation(.easeInOut(duration: 0.25)) { step = .painDetail }
-        } else {
-            save()
-        }
     }
 
     private func save() {
-        guard isStillToday else { dismiss(); return }
-        // "Something's different": what wasn't opened is the athlete's usual, marked so.
+        guard isStillToday, result == nil else { return }
+        // "What's different?": a row that wasn't opened is the athlete's usual, marked so.
         var assumed: Set<String> = []
-        var quality = sleepQuality, felt = energy, sore = soreness, feeling = mood
-        if quickMode, let usual {
-            if !answeredItems.contains("sleepQuality") {
-                assumed.insert("sleepQuality")
-                quality = quality ?? CheckInOptions.nearest(Double(usual.sleepQuality), in: CheckInOptions.sleepQuality)
-            }
-            if !answeredItems.contains("energy") {
-                assumed.insert("energy")
-                felt = felt ?? CheckInOptions.nearest(Double(usual.energy), in: CheckInOptions.energy)
-            }
-            if !answeredItems.contains("soreness"), !(legsAsked && contextAnswered) {
-                assumed.insert("soreness")
-                sore = sore ?? CheckInOptions.nearest(Double(usual.soreness), in: CheckInOptions.soreness)
-            }
-            if !answeredItems.contains("mood") {
-                assumed.insert("mood")
-                feeling = feeling ?? CheckInOptions.nearest(Double(usual.stress), in: CheckInOptions.mood)
-            }
+        func value(_ item: CheckInDifferent, _ said: CheckInOption?, _ usually: Int?) -> Int? {
+            let answered = !quick || openRows.contains(item) || (item == .soreness && legsAsked)
+            if answered { return said?.scale }
+            assumed.insert(item.answerName)
+            return usually
         }
-        guard let sleepQuality = quality, let energy = felt, let soreness = sore, let mood = feeling else { return }
+        guard let quality = value(.sleep, sleepQuality, usual?.sleepQuality), let felt = value(.energy, energy, usual?.energy),
+              let sore = value(.soreness, soreness, usual?.soreness), let tense = value(.stress, stress, usual?.stress) else { return }
         OneTapCheckIns.setItems(assumed, on: .now)
         ReminderScheduler.markDone(checkIn: true)
         let twinBefore = TwinPulse.before(athlete)
@@ -764,105 +460,136 @@ struct CheckInSheet: View {
         for question in contextQuestions {
             if let answer = contextAnswers[question.id] { AthleteContextStore.answer(answer, to: question) }
         }
-        // The athlete's word on today wins over the schedule (and sets the
-        // day's practice override only when it differs from it). What was only
-        // shown, or never asked, isn't the athlete's word: the schedule decides.
-        if dayAnswer != startingAnswer { DayChoiceStore.set(dayAnswer) }
-        // The exact hours from Apple Health when the answer agrees with them.
-        let hours = healthHours.flatMap { CheckInOptions.nearest($0, in: CheckInOptions.sleepHours) == sleepHours ? $0 : nil }
-            ?? sleepHours.flatMap { $0.value > 0 ? $0.value : nil }
+        // The exact hours from Apple Health, else the band that was tapped; "Not sure" is stored as no hours.
+        let hours = healthHours ?? sleepHours.flatMap { $0.value > 0 ? $0.value : nil }
         OneTapCheckIns.set(false, on: .now)
         _ = try? CheckInStore(modelContext: modelContext).submit(
-            athlete: athlete, sleepQuality: sleepQuality.scale, sleepHours: hours,
-            soreness: soreness.scale, energy: energy.scale, stress: mood.scale
-        )
-        let hadPain = PainStore.report() != nil
-        if hasPain == true, !painAreas.isEmpty {
-            // Saved on its own page already; the last answer counts.
-            savePain()
-        } else if hasPain == false {
-            // Pain said earlier today (the Watch, a workout) and now "no": it eases back in, never all at once.
-            PainStore.clearToday()
-        } else {
-            PainStore.set(nil)
-        }
-        if hadPain, PainStore.report() == nil { HealthShare.send(kind: "painGone") }
-        IllnessStore.set(illness)
-        // Open pain from before is closed area by area, only by the athlete's own "gone"; "no pain" closes
-        // everything only when nothing was open (then it means just that).
-        PainFollowUp.markResolved(areas: Set(openPainAreas.filter { openPainAnswers[$0] == false }))
-        if hasPain == false, openPainAreas.isEmpty { PainFollowUp.markResolved() }
-        // Pain has its own path and words: no twin line next to it.
-        if hasPain != true { TwinPulse.after(athlete, before: twinBefore, input: .checkIn) }
+            athlete: athlete, sleepQuality: quality, sleepHours: hours, soreness: sore, energy: felt, stress: tense)
+        // Pain has its own path and words: no line about what was learned next to it.
+        if !DayFactsBuilder.pain().any { TwinPulse.after(athlete, before: twinBefore, input: .checkIn) }
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+        finish(CheckInResult.Said(hours: hours, quality: assumed.contains("sleepQuality") ? nil : quality, energy: assumed.contains("energy") ? nil : felt,
+                                  soreness: assumed.contains("soreness") ? nil : sore, stress: assumed.contains("mood") ? nil : tense, hasUsual: quick))
+    }
+
+    // MARK: What it changed
+
+    /// The result page, read from the new day. After a head injury there is no check-in, only the pause.
+    private func finish(_ said: CheckInResult.Said = .init()) {
+        readResult(said)
         saveCount += 1
-        forward = true; withAnimation(.easeInOut(duration: 0.25)) { step = .result }
+        forward = true
+        withAnimation(.easeInOut(duration: 0.25)) { step = .result }
     }
 
-    // MARK: Result
+    @State private var said = CheckInResult.Said()
 
+    private func readResult(_ answers: CheckInResult.Said? = nil) {
+        if let answers { said = answers }
+        if catalogue.itemsBySlug.isEmpty { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
+        let pick = TodayEngine.todaysPick(athlete: athlete, week: PlanStore.shared.thisWeek, catalogue: catalogue)
+        let facts = DayFactsBuilder.build(athlete: athlete, week: PlanStore.shared.thisWeek, catalogue: catalogue, pick: pick)
+        resultFacts = facts
+        result = CheckInResult.make(facts, said: said, readiness: DailyLoop.today(athlete),
+                                    belowUsual: DayFacts.RecoveryWord.feelsWorse(AthleteStats.todaysCheckIn(athlete)?.readinessZ), minutesBefore: minutesBefore)
+    }
+
+    @ViewBuilder
     private var resultPage: some View {
-        QuestionPage(progress: 1, question: "Today's readiness", buttonTitle: "Done", onClose: { dismiss() },
-                     onButton: { dismiss() }, tone: .body) {
-            // What the rules decided (illness, a game tomorrow…), in words.
-            let planning = PlanningRules.today(athlete, sessions: athlete.sessions)
-            let ruling = planning.decision > .modifyOptionalWork ? planning.explanation : nil
-            let readiness = DailyLoop.today(athlete)
-            if let ruling, (readiness?.level ?? .normal) == .normal {
-                // One message: never "train as planned" above "no added training today".
-                AuraCard(.body, focus: UnitPoint(x: 0.25, y: 0.3), radius: 200) {
-                    Text(ruling)
-                        .font(.title3)
-                        .foregroundStyle(AppTheme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+        if let result {
+            PageWithButton(button: result.workout == nil ? "Done" : "See exercises", action: { result.workout == nil ? dismiss() : openExercises() }) {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    ScreenTitle(result.title)
+                    if !result.line.isEmpty {
+                        Text(verbatim: result.line)
+                            .font(.title3)
+                            .foregroundStyle(AppTheme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-            } else {
-                if let readiness {
-                    ReadinessBlock(level: readiness.level, reason: readiness.reason)
+                if let workout = result.workout { workoutLine(workout) }
+                if result.kind != .held {
+                    RowGroup { PlainRow(title: todayRow, value: AppLanguage.t("Change")) { showingChange = true } }
                 }
-                if let ruling {
-                    Label(ruling, systemImage: "hand.raised")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(AppTheme.ink)
+                if let coachLine {
+                    Text(verbatim: coachLine)
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
+                }
+                if result.kind == .held || result.kind == .pain || result.kind == .unsure || result.kind == .easingBack {
+                    QuietLink("When to get help") { showingHelp = true }
+                }
+            } link: {
+                if result.workout != nil { QuietLink("Done") { dismiss() } }
+            }
+            .appScreen()
+            .sheet(isPresented: $showingHelp) { SafetyCenterView() }
+            .changeToday(isPresented: $showingChange, athlete: athlete) { readResult() }
+            .sheet(item: $preview, onDismiss: {
+                live = starting
+                starting = nil
+            }) { box in
+                SessionPreviewSheet(session: box.session, catalogue: catalogue, slot: box.slot) { session in
+                    starting = LiveSessionLaunch(planned: session, kind: box.kind)
+                    preview = nil
                 }
             }
-            if let pain = PainStore.report() {
-                PainNote(report: pain, paused: dayStatus == .concussion, onPause: {
-                    DayStatusStore.set(.concussion, days: nil)
-                    HealthShare.send(kind: "paused")
-                    dayStatus = .concussion
-                }, onSafety: { showingSafety = true })
+            .fullScreenCover(item: $live, onDismiss: { dismiss() }) { launch in
+                if let workoutContext {
+                    GuardedLiveSession(athlete: athlete, apiClient: workoutContext.apiClient, planned: launch.planned, kind: launch.kind)
+                }
             }
         }
     }
-}
 
-/// Today's readiness in words — never a score. V8: the word big on a blue
-/// (body) card with the aura behind it, the three-step scale, the reason.
-struct ReadinessBlock: View {
-    let level: TodayReadiness
-    let reason: String
-
-    var body: some View {
-        AuraCard(.body, focus: UnitPoint(x: 0.25, y: 0.3), radius: 200) {
-            VStack(alignment: .leading, spacing: Space.m) {
-                Text(level.title)
-                    // V9: the big word is light, like the app's big figures.
-                    .font(.system(size: 44, weight: .light))
-                    .tracking(-1)
-                    .foregroundStyle(AppTheme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                ReadinessScale(level: level)
-                Text(reason)
-                    .font(.body)
+    private func workoutLine(_ workout: CheckInResult.Workout) -> some View {
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            Text(verbatim: tr("\(workout.title) · \(workout.minutes) min"))
+                .font(.title3.weight(.medium))
+                .foregroundStyle(AppTheme.ink)
+            if let was = workout.was {
+                Text(verbatim: tr("was \(was) min"))
+                    .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+
+    /// "Today: Practice at 4:00 PM", so a day that turned out differently is one tap away.
+    private var todayRow: String {
+        guard let facts = resultFacts else { return "Change today" }
+        if let game = facts.games.first { return todayLine(facts.words.Event, game.start) }
+        if let practice = facts.practice { return todayLine(facts.words.Practice, practice.start) }
+        return "Change today"
+    }
+
+    private func todayLine(_ word: String, _ start: Int?) -> String {
+        let what = AppLanguage.t(word)
+        guard let start else { return tr("Today: \(what)") }
+        let time = NowCard.time(start)
+        return tr("Today: \(what) at \(time)")
+    }
+
+    /// A coach reads one word for this morning; the athlete sees which.
+    private var coachLine: String? {
+        guard let teams = TeamSharing.teams, !teams.isEmpty,
+              let word = CheckInResult.coachWord(AthleteStats.todaysCheckIn(athlete)?.readinessBand) else { return nil }
+        return tr("\(teams.map(\.name).joined(separator: ", ")) sees: \(AppLanguage.t(word))")
+    }
+
+    private func openExercises() {
+        guard let pick = TodayEngine.todaysPick(athlete: athlete, week: PlanStore.shared.thisWeek, catalogue: catalogue) else { dismiss(); return }
+        let slot: PlanSlot? = pick.mode == .gymDay ? pick.session.slot.map { PlanSlot.gym($0) } : .mode(pick.mode)
+        let kind: WorkoutKind = switch pick.mode {
+        case .afterPractice: .afterPractice
+        case .gymDay: .gym
+        case .mobility: .mobility
+        case .travel: .travel
+        }
+        preview = PreviewBox(session: pick.session, kind: kind, slot: slot)
     }
 }
 
@@ -919,6 +646,8 @@ enum QuickCheckIn {
             soreness: values.soreness, energy: values.energy, stress: values.stress
         )
         IllnessStore.set(.no)
+        // The one tap says it in words: nothing hurts, not sick. A workout doesn't ask again.
+        StartQuestions.markAnswered()
         // Only offered with nothing open, so "no pain" closes nothing that was open.
         PainFollowUp.markResolved()
         TwinPulse.after(athlete, before: twinBefore, input: .checkIn)
@@ -953,7 +682,7 @@ struct ScaleList: View {
                 }
                 .buttonStyle(.pressable)
                 .padding(.top, option == unscaled ? Space.s : 0)
-                .accessibilityLabel(option.title + (option == usual ? ", your usual" : ""))
+                .accessibilityLabel(option == usual ? tr("\(option.title), your usual") : AppLanguage.t(option.title))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
