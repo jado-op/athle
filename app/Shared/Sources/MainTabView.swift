@@ -549,8 +549,9 @@ enum WeeklyPlan {
             seed: PlanVariant.seed("\(athlete.id)-\(Int(weekStart.timeIntervalSince1970))", variant: variant),
             timeBudgetMinutesPerSession: custom.settings.effectiveMinutesPerSession ?? 60,
             sportSlug: athleteSport.sportSlug, positionSlug: athleteSport.positionSlug, formatSlug: athleteSport.formatSlug,
-            sessionsPerWeek: custom.settings.effectiveSessionsPerWeek,
-            experience: TrainingExperience.current, avoid: avoid, painAreas: painAreas
+            // While nobody has said when the season is: two gym days, unless the athlete set their own number (decision 5).
+            sessionsPerWeek: custom.settings.effectiveSessionsPerWeek ?? (SeasonAnswer.isUnknown() ? StarterRules.unknownSeasonGymDays : nil),
+            experience: TodayEngine.experience(of: athlete), avoid: avoid, painAreas: painAreas
         )
     }
 
@@ -615,8 +616,15 @@ enum WeeklyPlan {
                               isHardPracticeDay: { TodayEngine.practiceIntensity(on: $0, calendar: calendar) == .hard },
                               calendar: calendar)
             : PlanCustomizer.place(tapered, weekdays: custom.settings.weekdays, calendar: calendar)
+        // The week they join in is planned from that day on, not from a Monday they weren't here for (F311).
+        let joined = athlete.createdAt
+        let started = custom.settings.weekdays.isEmpty && calendar.isDate(joined, equalTo: weekStart, toGranularity: .weekOfYear)
+            ? placed.map { WeekPlacement.joinWeek($0, joined: joined, isNew: TodayEngine.experience(of: athlete) == .beginner,
+                                                  isPracticeDay: { PracticeSchedule.hasPractice(on: $0, calendar: calendar) },
+                                                  gameDays: athlete.competitions.map(\.date), calendar: calendar) }
+            : placed
         // Days the athlete can't train: the workout moves to the nearest free day.
-        let aligned = BusyDays.moveOff(placed, isPracticeDay: { PracticeSchedule.hasPractice(on: $0, calendar: calendar) },
+        let aligned = BusyDays.moveOff(started, isPracticeDay: { PracticeSchedule.hasPractice(on: $0, calendar: calendar) },
                                        gameDays: athlete.competitions.map(\.date), calendar: calendar)
         // V6: each gym day of the week is built by the engine for that day
         // (its games, school and season); the athlete's own versions stay theirs.
@@ -630,7 +638,10 @@ enum WeeklyPlan {
                 let besideGame = athlete.competitions.contains { game in
                     abs(calendar.dateComponents([.day], from: calendar.startOfDay(for: game.date), to: calendar.startOfDay(for: planned.date)).day ?? 9) == 1
                 }
-                let ask: SessionType? = practiceDay ? .afterPractice : besideGame ? nil : .gymDevelopment
+                // "Right here" too: the week shows the same workout as today's card.
+                let here = TodayEngine.rightHere(athlete, sessions: athlete.sessions, date: planned.date, experience: TodayEngine.experience(of: athlete),
+                                                 daysToNextGame: nil, calendar: calendar)
+                let ask: SessionType? = practiceDay ? .afterPractice : besideGame || here ? nil : .gymDevelopment
                 guard var built = TodayEngine.session(ask, athlete: athlete,
                                                       sessions: athlete.sessions, catalogue: catalogue,
                                                       date: planned.date, plannedGymDay: true, offered: false) else { return planned }

@@ -1771,6 +1771,11 @@ func runSuite(_ args: [String]) -> Int32 {
 /// movement pattern and the body half. Narrower than the engine's rule, never the same code.
 enum SimOracle {
     static func touches(_ item: SimItem, _ area: PainArea) -> Bool {
+        // A stretch that stands or kneels on a bent leg still works that knee (N074): the checker's own list of exercises,
+        // written apart from `PainFilter.bentLegLoad`.
+        let onBentKnee: Set<String> = ["deep-squat-hold", "cossack-squat", "barbell-overhead-squat-pvc", "worlds-greatest-stretch",
+                                       "mobility-flow-series", "ankle-knee-to-wall", "pigeon-stretch", "couch-stretch"]
+        if area == .knee, onBentKnee.contains(item.slug) { return true }
         let light = ["mobility", "recovery", "prep"].contains(item.role) || item.block == "cooldown" || item.block == "mobility"
         if light { return false }
         switch area {

@@ -73,6 +73,41 @@ public enum WeekPlacement {
         return (GeneratedWeek(phase: week.phase, weekStart: week.weekStart, sessions: Array(sessions)), kept.removed)
     }
 
+    /// The gym days of the week the athlete joins in (F311). The plan starts on the day they join, whatever weekday that is and
+    /// whatever day the phone's week begins with: the joining day itself unless it holds practice or a game, a game is
+    /// tomorrow, or it was `StarterRules.lastStartHour` or later. After it, free days away from games, a day apart; at most one
+    /// workout per two days left. Past days are never chosen. `isNew`: a new lifter never gets a workout after practice in
+    /// this week; others may, when no free day is left.
+    public static func joinWeek(_ week: GeneratedWeek, joined: Date, isNew: Bool, isPracticeDay: (Date) -> Bool, gameDays: [Date],
+                                calendar: Calendar = .current) -> GeneratedWeek {
+        let joinDay = calendar.startOfDay(for: joined)
+        let late = calendar.component(.hour, from: joined) >= StarterRules.lastStartHour
+        let start = late ? calendar.date(byAdding: .day, value: 1, to: joinDay) ?? joinDay : joinDay
+        let days = (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: week.weekStart) }
+            .map { calendar.startOfDay(for: $0) }.filter { $0 >= start }
+        let games = Set(gameDays.map { calendar.startOfDay(for: $0) })
+        func nextToGame(_ day: Date) -> Bool {
+            [-1, 1].contains { step in calendar.date(byAdding: .day, value: step, to: day).map(games.contains) ?? false }
+        }
+        let open = days.filter { !games.contains($0) }
+        let free = open.filter { !isPracticeDay($0) && !nextToGame($0) }
+        let afterPractice = isNew ? [] : open.filter { isPracticeDay($0) && !nextToGame($0) }
+        let count = min(week.sessions.count, (days.count + 1) / 2)
+        var chosen: [Date] = []
+        for tier in [free, afterPractice] {
+            for day in tier where chosen.count < count {
+                let apart = chosen.allSatisfy { abs(calendar.dateComponents([.day], from: $0, to: day).day ?? 0) >= 2 }
+                if apart { chosen.append(day) }
+            }
+        }
+        chosen.sort()
+        let sessions = zip(chosen, week.sessions).map { day, session in
+            GeneratedSession(date: day, title: session.title, focusQualities: session.focusQualities,
+                             estimatedMinutes: session.estimatedMinutes, items: session.items, slot: session.slot)
+        }
+        return GeneratedWeek(phase: week.phase, weekStart: week.weekStart, sessions: sessions)
+    }
+
     /// Why a session left the week: practice, games and gym days would fill all seven days
     /// and no suitable practice day could take it.
     public static let noDayOffLeft = "NO_DAY_OFF_LEFT"

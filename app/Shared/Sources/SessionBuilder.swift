@@ -10,16 +10,42 @@ public enum SessionBlock: String, Codable, Sendable, CaseIterable {
 
     public var title: String {
         switch self {
-        case .prep: "Movement prep"
-        case .power: "Power & speed"
+        case .prep: "Warm-up"
+        case .power: "Fast strength"
         case .skill: "Your sport"
-        case .primaryStrength: "Main strength"
-        case .secondaryStrength: "Secondary strength"
-        case .accessory: "Trunk & resilience"
-        case .conditioning: "Conditioning"
-        case .mobility: "Mobility"
+        case .primaryStrength: "Main lifts"
+        case .secondaryStrength: "More strength"
+        case .accessory: "Core and injury prevention"
+        case .conditioning: "Endurance"
+        case .mobility: "Stretching"
         case .cooldown: "Cool-down"
         }
+    }
+
+    /// The three parts an athlete sees, everywhere: the preview, the workout and the end page.
+    public var part: SessionPart {
+        switch self {
+        case .prep: .warmUp
+        case .cooldown: .coolDown
+        case .power, .skill, .primaryStrength, .secondaryStrength, .accessory, .conditioning, .mobility: .workout
+        }
+    }
+}
+
+public enum SessionPart: String, Sendable, CaseIterable {
+    case warmUp, workout, coolDown
+
+    public var title: String {
+        switch self {
+        case .warmUp: "Warm-up"
+        case .workout: "Workout"
+        case .coolDown: "Cool-down"
+        }
+    }
+
+    /// "5 exercises" counts the middle part only, on every screen.
+    public static func exercises(_ items: [GeneratedPlannedItem]) -> Int {
+        items.filter { ($0.block ?? .primaryStrength).part == .workout }.count
     }
 }
 
@@ -54,6 +80,25 @@ public struct AthleteKit: Sendable {
     }
 }
 
+/// The no-equipment versions of a few lifts are plain exercises the library also has on its own: the bodyweight version of a
+/// bench press is a push-up. Their slugs stay (logged sets point to them); a session never holds both, and a workout without
+/// equipment takes the plain one.
+public enum ExerciseTwin {
+    static let plain: [String: String] = [
+        "dumbbell-bench-press-bodyweight": "push-up", "bench-press-bodyweight": "push-up",
+        "goblet-squat-bodyweight": "bodyweight-squat", "barbell-front-squat-bodyweight": "bodyweight-squat",
+        "trap-bar-deadlift-bodyweight": "bodyweight-squat",
+    ]
+
+    /// The plain exercise this entry really is, nil for every other one.
+    public static func plainSlug(_ slug: String) -> String? { plain[slug] }
+
+    static func isDouble(_ slug: String, of used: Set<String>) -> Bool {
+        let own = plain[slug] ?? slug
+        return used.contains { $0 != slug && (plain[$0] ?? $0) == own }
+    }
+}
+
 public enum SessionBuilder {
     /// Groups that protect the areas a sport loads most.
     static let resilienceGroups: [String: [String]] = [
@@ -80,7 +125,7 @@ public enum SessionBuilder {
         case .conditioning: state.conditioningSession()
         case .recovery: state.recovery()
         case .mobility: state.mobility(decision.mobilityPurpose ?? .targeted)
-        case .travel: state.travel()
+        case .travel: decision.starts(.rightHere) ? state.rightHere() : state.travel()
         case .rest: break
         }
         // Nothing safe to condition with (every option loads what hurts, or the kit is missing): the day becomes the
@@ -190,6 +235,9 @@ private struct BuildState {
     /// No drill of the sport works on a gym floor (worked out once per build).
     var drillNeedsOutside = false
 
+    /// The main lifts of the block (`pickAnchor`): marked on the item, not recognised by their words.
+    var mainLifts: Set<String> = []
+
     /// Slugs already in the session (kept in step with `picks`; read for every item on every pick).
     var used: Set<String> = []
     /// Field or track items in a gym session (one at most, power work only).
@@ -227,6 +275,8 @@ private struct BuildState {
         for candidate in pool {
             if matching.count == size { break }
             if used.contains(candidate.item.slug) { continue }
+            // The same movement under two entries (a push-up is also the no-equipment version of a bench press): once a session.
+            if ExerciseTwin.isDouble(candidate.item.slug, of: used) { continue }
             if strengthBlock, candidate.item.variant?.tempo == "explosive" { continue }
             // Trunk work never fills time (phase 2.4): two trunk exercises a session, except a core focus.
             if candidate.profile.role == "trunk", decision.gymFocus != .core,
@@ -270,7 +320,7 @@ private struct BuildState {
     /// Foundation keeps the top lift; others may swap between the top two once per four-week block.
     func primaryChoice(_ filter: (CatalogueItem, ExerciseProfile) -> Bool) -> CatalogueItem? {
         var matching: [PrimaryRanking.Candidate] = []
-        for candidate in pool where !used.contains(candidate.item.slug) {
+        for candidate in pool where !used.contains(candidate.item.slug) && !ExerciseTwin.isDouble(candidate.item.slug, of: used) {
             if candidate.item.variant?.tempo == "explosive" { continue }
             guard filter(candidate.item, candidate.profile), placeFits(candidate.item, .primaryStrength) else { continue }
             if Self.landings(candidate.item, candidate.profile, sets: 3) > 0 { continue }
@@ -329,7 +379,7 @@ private struct BuildState {
 
     mutating func prep(count: Int, upperFocus: Bool, fast: Bool) {
         pickGroup(.prep, ["mobility-flow"], why: "Opens hips, hamstrings and upper back in one movement.")
-        pickGroup(.prep, ["mobility-hip", "mobility-ankle"], role: "prep", why: "Range at the hips and ankles before you load them.")
+        pickGroup(.prep, ["mobility-hip", "mobility-ankle"], role: "prep", why: "Loosens hips and ankles before the harder work.")
         if upperFocus {
             pickGroup(.prep, ["shoulder-health", "mobility-shoulder"], role: "prep", why: "Wakes up the shoulder blade before pressing and pulling.")
         } else {
@@ -337,7 +387,7 @@ private struct BuildState {
         }
         if count >= 4 {
             if fast, !decision.avoids(.highImpact) {
-                pickGroup(.prep, ["sprint-mechanics", "sprint-accel-drill"], why: "Rhythm and posture: the bridge from warm-up to fast work.")
+                pickGroup(.prep, ["sprint-mechanics", "sprint-accel-drill"], why: "Rhythm and posture, so your body is ready for fast work.")
             } else {
                 pickGroup(.prep, ["crawl", "hip-activation", "shoulder-health"], why: "Gets the whole body working together.")
             }
@@ -358,7 +408,7 @@ private struct BuildState {
     /// hold power, acceleration or deceleration, readiness is normal or better and nothing rules out impact.
     /// The session's time target doesn't move: the fit-to-time pass trims it like any other power item.
     func quickFoundationMovement(focus: GymFocus, gym: GymRequest) -> Bool {
-        guard gym.length == .quick, stage == .foundation, day.readiness >= .normal, !decision.avoids(.highImpact) else { return false }
+        guard gym.length == .quick || decision.durationTarget <= GymLength.quick.minutes, stage == .foundation, !StarterRules.isLearning(day), day.readiness >= .normal, !decision.avoids(.highImpact) else { return false }
         guard (focus == .lower || focus == .full), decision.legBudget >= 2 else { return false }
         return !decision.primaryTargets.filter({ [.power, .acceleration, .deceleration].contains($0) }).isEmpty
     }
@@ -369,13 +419,13 @@ private struct BuildState {
         // Foundation stage, or a sport that tears knee ligaments: learn to land
         // before jumping higher (Lloyd & Oliver 2012; Petushek 2019).
         if !decision.avoids(.highImpact), stage == .foundation || (risks.first == .knee && stage != .performance), placed < count,
-           pickGroup(.power, ["landing", "decel"], why: "Landing and braking first: soft, quiet, knees over toes — the skill every jump is built on.") {
+           pickGroup(.power, ["landing", "decel"], why: "Landing and stopping first: soft, quiet, knees over toes. Every jump is built on it.") {
             placed += 1
         }
         if targets.contains(.acceleration), placed < count,
-           pickGroup(.power, ["sprint-accel", "sprint-accel-resisted"], why: "Short sprints while you're fresh: acceleration is trained at full speed or not at all.") { placed += 1 }
+           pickGroup(.power, ["sprint-accel", "sprint-accel-resisted"], why: "Short sprints while you're fresh. Speed only grows from fast runs.") { placed += 1 }
         if targets.contains(.speed), placed < count,
-           pickGroup(.power, ["sprint-maxv"], why: "A few fast runs to build top speed — full rest between.") { placed += 1 }
+           pickGroup(.power, ["sprint-maxv"], why: "A few fast runs for top speed. Rest fully in between.") { placed += 1 }
         if (targets.contains(.power) || placed < count), placed < count {
             let lateral = (day.demands.weights[.coordination] ?? 0) >= 0.7
             // Performance stage: the heavier end of power too (loaded jumps,
@@ -384,10 +434,10 @@ private struct BuildState {
             let groups = decision.avoids(.highImpact)
                 ? ["throw-rotational", "throw-overhead", "throw-chest", "hinge-ballistic"]
                 : heavy + (lateral ? ["jump-lateral", "jump-vertical", "jump-horizontal"] : ["jump-vertical", "jump-horizontal", "jump-lateral"]) + ["throw-rotational", "throw-overhead"]
-            if pickGroup(.power, groups, why: "Explosive work goes first, before fatigue blunts it.") { placed += 1 }
+            if pickGroup(.power, groups, why: "Fast work goes first, while you're fresh.") { placed += 1 }
         }
         if placed < count, (day.demands.weights[.power] ?? 0) >= 0.5 || (qualityWeight["rotational-power"] ?? 0) > 0.5 {
-            pickGroup(.power, ["throw-rotational", "throw-overhead", "throw-chest"], why: "Throws train power with almost no impact on the legs.")
+            pickGroup(.power, ["throw-rotational", "throw-overhead", "throw-chest"], why: "Throws make you powerful and spare your legs.")
         }
     }
 
@@ -402,7 +452,7 @@ private struct BuildState {
             skillMayGoOutside = outside
             defer { skillMayGoOutside = false }
             if let position = kit.positionSlug,
-               pick(.skill, why: "A drill for your position — the job you do in your sport.", { item, profile in
+               pick(.skill, why: "A drill for your position.", { item, profile in
                    profile.role == "skill" && item.itemSportSlug == sport && (item.positions?.contains(position) ?? false)
                }) { return }
         }
@@ -463,10 +513,11 @@ private struct BuildState {
             var anchorRng = SeededGenerator(seed: "\(seed)|\(group)")
             let item = choices[Int(anchorRng.next() % UInt64(choices.count))].item
             let replaced = matching.prefix(2).contains { stalled.contains($0.item.slug) } && !stalled.contains(item.slug)
-            let why = replaced ? slot.why + " New variation: the last one stopped going up." : slot.why
+            let why = replaced ? slot.why + " A new exercise: the last one stopped going up." : slot.why
             let quality = item.qualities.max { $0.value != $1.value ? $0.value < $1.value : $0.key > $1.key }?.key ?? ""
             picks.append((item, slot.block, why, quality))
             used.insert(item.slug)
+            mainLifts.insert(item.slug)
             return true
         }
         return false
@@ -484,25 +535,27 @@ private struct BuildState {
     /// the anchors of the focus, rotating accessories, and — in the full
     /// version — a conditioning finisher and a cool-down.
     mutating func focusedGym(_ focus: GymFocus, _ gym: GymRequest) {
-        let length = gym.length
+        // A session held to half an hour (the first two workouts, an unknown season) is built like a half-hour one, whatever was picked.
+        let length: GymLength = decision.durationTarget <= GymLength.quick.minutes ? .quick : gym.length
+        let learning = StarterRules.isLearning(day)
         let lowerHeavy = (focus == .lower || focus == .full) && decision.legBudget >= 2
         prep(count: length == .quick ? 2 : length == .standard ? 3 : 4, upperFocus: focus == .upper || focus == .core || !lowerHeavy,
              fast: lowerHeavy && length != .quick)
         // Power before strength, while fresh: legs and full body get a jump or
         // sprint; upper body a throw (no landings).
-        if length != .quick, day.readiness >= .normal {
+        if length != .quick, !learning, day.readiness >= .normal {
             if lowerHeavy, !decision.primaryTargets.filter({ [.power, .acceleration, .speed].contains($0) }).isEmpty {
                 powerBlock(count: length == .full ? 2 : 1)
             } else if focus == .upper, upperPowerHasPurpose {
-                pickGroup(.power, ["throw-chest", "throw-overhead", "throw-rotational", "push-vertical-power"], why: "Explosive upper-body work first, while you're fresh.")
+                pickGroup(.power, ["throw-chest", "throw-overhead", "throw-rotational", "push-vertical-power"], why: "Fast upper-body work first, while you're fresh.")
             }
         }
         if quickFoundationMovement(focus: focus, gym: gym) {
-            _ = pick(.power, why: "One easy landing or start drill: the movement skill every jump and sprint is built on.") { _, p in
+            _ = pick(.power, why: "One easy landing or start drill. Every jump and sprint is built on it.") { _, p in
                 ["landing", "decel", "sprint-accel-drill"].contains(p.group) && p.technique <= 1 && p.impact <= 2
             }
         }
-        skillBlock(why: "A drill of your sport while you're fresh: skill and strength in one session.")
+        skillBlock(why: "A drill of your sport while you're fresh.")
         // Anchors: quick keeps the first two, longer sessions all of them.
         let pullFirst = day.pullBehind && (focus == .upper || focus == .full)
         let slots = GymSlots.anchors(focus, legBudget: decision.legBudget, pullFirst: pullFirst)
@@ -537,7 +590,7 @@ private struct BuildState {
         if focus != .core {
             if length != .quick || focus == .full {
                 pickGroup(.accessory, ["anti-rotation", "anti-extension", "anti-lateral", "carry"], role: "trunk",
-                          why: "A trunk that resists movement passes force from legs to arms.")
+                          why: "A strong core carries the power of your legs into your arms.")
             }
         }
         // The sport's proven prevention work is a fixed part of the region it
@@ -573,23 +626,23 @@ private struct BuildState {
 
     func accessoryWhy(_ group: String) -> String {
         switch group {
-        case "hamstring-eccentric": "Strong hamstrings when they lengthen — the best-proven way to prevent hamstring strains."
+        case "hamstring-eccentric": "Makes the back of your thighs strong. The best-proven way to prevent strains there."
         case "single-leg-lateral": "Sideways strength for cutting and changing direction."
-        case "calf-ankle": "Calves and ankles that soak up every landing."
+        case "calf-ankle": "Strong calves and ankles for every landing."
         case "hip-adductor": "Inner-thigh strength protects the groin."
         case "knee-isometric", "knee-eccentric": "Knee strength that keeps tendons healthy."
         case "hinge-hip-extension", "single-leg-hip": "Glutes and hamstrings, the engine of sprinting."
-        case "push-incline", "push-vertical": "A second pressing angle, so the shoulders get strong all round."
+        case "push-incline", "push-vertical": "Pushing from another angle, so your shoulders get strong all round."
         case "shoulder-health": "Small shoulder muscles that keep throwing and contact safe."
         case "arm-isolation": "Arms: a little extra for elbows that hold up to the work."
-        case "pull-horizontal", "pull-vertical": "More pulling: the upper back holds your posture under load."
+        case "pull-horizontal", "pull-vertical": "More pulling, for a strong upper back."
         case "grip": "Grip strength for holding on, catching and lifting more."
         case "neck": "Neck strength lowers the risk from hits and falls."
         case "rotation": "Rotation with control: throwing, swinging and striking."
-        case "carry": "Carries: the whole trunk working while you walk."
+        case "carry": "Your whole core works while you walk."
         case "back-extension": "The lower back's own strength, so it holds up."
-        case "trunk-flexion": "Abs that curl the trunk: the other half of a strong middle."
-        case "anti-rotation", "anti-lateral": "Trunk from another direction."
+        case "trunk-flexion": "For your belly muscles, the other half of a strong core."
+        case "anti-rotation", "anti-lateral": "Your core from another direction."
         case "balance": "Control on one leg."
         default: "Rotates every session, so the work stays fresh."
         }
@@ -601,11 +654,11 @@ private struct BuildState {
         if !decision.primaryTargets.filter({ [.power, .acceleration, .speed].contains($0) }).isEmpty {
             powerBlock(count: decision.durationTarget >= 55 ? 2 : 1)
         }
-        skillBlock(why: "A drill of your sport while you're fresh: skill and strength in one session.")
+        skillBlock(why: "A drill of your sport while you're fresh.")
         // Main strength: one lower pattern and one upper, alternating through the week.
         if !upperOnly {
             if !pickGroup(.primaryStrength, lowerGroups(decision.lowerPattern), role: "primary",
-                          why: decision.lowerPattern == "hinge" ? "Hip-hinge strength: the engine for sprinting and jumping." : "Squat strength: the base for acceleration, jumping and landing.") {
+                          why: decision.lowerPattern == "hinge" ? "Strength for the back of your legs. It drives sprints and jumps." : "Leg strength for fast starts, jumps and landings.") {
                 pickGroup(.primaryStrength, lowerGroups(decision.lowerPattern), why: "Lower-body strength for your sport.")
             }
         }
@@ -613,13 +666,13 @@ private struct BuildState {
                   why: decision.upperPattern == "pull" ? "Pulling strength balances all the pushing and throwing in sport." : "Upper-body pressing strength.")
         // Secondary: the other patterns.
         if upperOnly {
-            pickGroup(.primaryStrength, upperGroups(decision.upperPattern == "pull" ? "push" : "pull"), role: "primary", why: "The opposite upper-body pattern, so both sides stay balanced.")
+            pickGroup(.primaryStrength, upperGroups(decision.upperPattern == "pull" ? "push" : "pull"), role: "primary", why: "The other direction, so front and back stay balanced.")
         } else if !decision.avoids(.highVolumeLowerBody) {
             let secondaryLower = decision.lowerPattern == "hinge" ? ["single-leg-knee", "single-leg-lateral"] : ["single-leg-hip", "hinge-hip-extension", "hamstring-eccentric"]
-            pickGroup(.secondaryStrength, secondaryLower, why: "One leg at a time — how you actually run, cut and land.")
+            pickGroup(.secondaryStrength, secondaryLower, why: "One leg at a time, the way you run, turn and land.")
         }
         pickGroup(.secondaryStrength, upperGroups(decision.upperPattern == "pull" ? "push" : "pull"),
-                  why: "The opposite upper-body pattern, so both sides stay balanced.")
+                  why: "The other direction, so front and back stay balanced.")
         trunkAndResilience(count: 2)
         if decision.primaryTargets.contains(.balance) || day.goals.first == .balance {
             pickGroup(.accessory, ["balance"], why: "For your balance goal: control on one leg.")
@@ -631,7 +684,7 @@ private struct BuildState {
     mutating func trunkAndResilience(count: Int) {
         let offset = Int((Calendar.current.ordinality(of: .day, in: .era, for: day.date) ?? 0) % SessionBuilder.trunkGroups.count)
         let rotated = Array(SessionBuilder.trunkGroups[offset...] + SessionBuilder.trunkGroups[..<offset])
-        pickGroup(.accessory, rotated, role: "trunk", why: "A trunk that resists movement passes force from legs to arms.")
+        pickGroup(.accessory, rotated, role: "trunk", why: "A strong core carries the power of your legs into your arms.")
         guard count > 1 else { return }
         // First the sport's proven injury-prevention exercise (Nordics, Copenhagen,
         // landing, shoulder, balance — docs/TRAINING-RESEARCH.md §5): on a gym day the
@@ -642,9 +695,9 @@ private struct BuildState {
         let areas = loadAreas.isEmpty ? [] : Array(loadAreas[(offset % loadAreas.count)...] + loadAreas[..<(offset % loadAreas.count)])
         for area in areas {
             let groups = (SessionBuilder.resilienceGroups[area] ?? []).filter { group in !picks.contains { $0.item.planProfile.group == group } }
-            if !groups.isEmpty, pickGroup(.accessory, groups, why: tr("Protects your \(area.replacingOccurrences(of: "-", with: " ")), which your sport loads a lot.")) { return }
+            if !groups.isEmpty, pickGroup(.accessory, groups, why: "Protects a part your sport uses a lot.") { return }
         }
-        pickGroup(.accessory, ["hamstring-eccentric", "shoulder-health", "calf-ankle"], why: "Small strength that prevents common injuries.")
+        pickGroup(.accessory, ["hamstring-eccentric", "shoulder-health", "calf-ankle"], why: "Small exercises that help prevent common injuries.")
     }
 
     /// One exercise for the sport's preventable injuries, unless the session
@@ -707,12 +760,12 @@ private struct BuildState {
                                                     afterLifting: decision.reasons.contains(.strengthBeforeCardio), usable: usable),
               let item = kit.catalogue.item(rx.itemSlug) else { return }
         conditioning = rx
-        picks.append((item, .conditioning, "\(type.title): \(rx.summary).", item.qualities.max { $0.value < $1.value }?.key ?? ""))
+        picks.append((item, .conditioning, rx.summary, item.qualities.max { $0.value < $1.value }?.key ?? ""))
         used.insert(item.slug)
     }
 
     mutating func afterPractice() {
-        skillBlock(why: "One focused drill of your sport — a few clean reps, not more volume.")
+        skillBlock(why: "One drill of your sport. A few clean ones are enough.")
         // A strength day after practice (the week's heavy leg dose or its strength-after-practice day)
         // carries a real lower-body main lift: the reason promises it, so the session delivers it.
         let legStrengthDay = decision.reasons.contains(.strengthAfterPractice) || decision.reasons.contains(.weeklyHeavyLegs)
@@ -721,21 +774,21 @@ private struct BuildState {
         let legsRested = (day.recent.daysSinceHeavyLower ?? 9) >= 2
         if legStrengthDay, legsRested, decision.primaryTargets.contains(.strength), decision.legBudget >= 2 {
             // The day's pattern first; when it has no main lift that fits (a beginner's hinge), the other one.
-            let why = "The week's main leg strength: a few heavy sets, low volume, because practice already used your legs."
+            let why = "This week's main leg lift. Only a few sets, because practice already used your legs."
             lowerMain = pickGroup(.primaryStrength, lowerGroups(decision.lowerPattern), role: "primary", why: why)
                 || pickGroup(.primaryStrength, lowerGroups(decision.lowerPattern == "hinge" ? "squat" : "hinge"), role: "primary", why: why)
         }
         if !lowerMain, decision.primaryTargets.contains(.strength), decision.legBudget >= 2 {
             pickGroup(.secondaryStrength, ["single-leg-knee", "single-leg-hip", "hinge-hip-extension"],
-                      why: "A little single-leg strength — low volume, because practice already used your legs.")
+                      why: "A little one-leg strength. Only a few sets, because practice already used your legs.")
         }
         if !pickGroup(.primaryStrength, upperGroups(decision.upperPattern), role: "primary", why: "Practice rarely trains the upper body: this is where it gets strong.") {
             pickGroup(.primaryStrength, upperGroups(decision.upperPattern), why: "Upper-body strength practice doesn't give you.")
         }
-        pickGroup(.secondaryStrength, upperGroups(decision.upperPattern == "pull" ? "push" : "pull"), why: "The opposite pattern keeps the shoulders balanced.")
+        pickGroup(.secondaryStrength, upperGroups(decision.upperPattern == "pull" ? "push" : "pull"), why: "The other direction keeps your shoulders balanced.")
         trunkAndResilience(count: 2)
         if decision.legBudget == 1, !loadAreas.contains("hamstrings") {
-            pickGroup(.accessory, ["knee-isometric", "calf-ankle"], why: "Gentle strength for knees and ankles that adds little fatigue.")
+            pickGroup(.accessory, ["knee-isometric", "calf-ankle"], why: "Gentle strength for knees and ankles. It hardly tires you.")
         }
     }
 
@@ -743,27 +796,27 @@ private struct BuildState {
         prep(count: 4, upperFocus: false, fast: true)
         // Sprint starts only where the sport sprints; everyone gets a sharp drill of their own sport.
         if (day.demands.weights[.acceleration] ?? 0) >= 0.4 || (day.demands.weights[.speed] ?? 0) >= 0.4 {
-            pickGroup(.power, ["sprint-accel"], why: "Two or three short, fast starts to feel quick for tomorrow — not to get tired.")
+            pickGroup(.power, ["sprint-accel"], why: "Two or three short, fast starts, so you feel quick tomorrow.")
         }
         skillBlock(why: "A few sharp reps of your sport's skill to feel ready for tomorrow.")
-        pickGroup(.power, ["throw-rotational", "throw-overhead", "throw-chest"], why: "A few crisp throws wake up the nervous system with no leg cost.")
-        pickGroup(.primaryStrength, upperGroups(decision.upperPattern), why: "Light upper-body strength: maintained, never tiring.")
-        pickGroup(.accessory, ["anti-rotation", "anti-extension"], role: "trunk", why: "Trunk control, low effort.")
+        pickGroup(.power, ["throw-rotational", "throw-overhead", "throw-chest"], why: "A few fast throws wake you up and spare your legs.")
+        pickGroup(.primaryStrength, upperGroups(decision.upperPattern), why: "Light upper-body strength. It shouldn't tire you.")
+        pickGroup(.accessory, ["anti-rotation", "anti-extension"], role: "trunk", why: "Easy core work.")
     }
 
     mutating func conditioningSession() {
         prep(count: 3, upperFocus: false, fast: decision.conditioning == .repeatedSprint)
         conditioningBlock()
-        pickGroup(.cooldown, ["mobility-hip", "mobility-hamstring"], role: "mobility", why: "Easy range after running.")
+        pickGroup(.cooldown, ["mobility-hip", "mobility-hamstring"], role: "mobility", why: "Easy stretching after your endurance work.")
         pickGroup(.cooldown, ["breathing"], why: "Slow breathing brings the heart rate down.")
     }
 
     mutating func recovery() {
         conditioningBlock()
-        pickGroup(.mobility, ["soft-tissue", "mobility-spine"], why: "Easy movement helps you feel fresher — it isn't training.")
+        pickGroup(.mobility, ["soft-tissue", "mobility-spine"], why: "Easy movement helps you feel fresher. It isn't training.")
         pickGroup(.mobility, ["mobility-hip"], role: "mobility", why: "Keeps the hips moving after a hard day.")
         pickGroup(.mobility, ["mobility-thoracic", "mobility-hamstring"], why: "Loosens the upper back and hamstrings.")
-        pickGroup(.cooldown, ["breathing"], why: "Slow breathing switches your body into recovery mode.")
+        pickGroup(.cooldown, ["breathing"], why: "Slow breathing helps your body calm down.")
     }
 
     mutating func mobility(_ purpose: MobilityPurpose) {
@@ -776,7 +829,7 @@ private struct BuildState {
                 let group = ["hamstrings": "mobility-hamstring", "hips": "mobility-hip", "hip-flexors": "mobility-hip", "groin": "mobility-hip",
                              "ankles": "mobility-ankle", "shoulder": "mobility-shoulder", "shoulders": "mobility-shoulder",
                              "upper-back": "mobility-thoracic", "lower-back": "mobility-spine"][area] ?? "mobility-hip"
-                pickGroup(.mobility, [group, "mobility-hip"], why: tr("Range for your \(area.replacingOccurrences(of: "-", with: " ")), which your sport loads."))
+                pickGroup(.mobility, [group, "mobility-hip"], why: "For the parts your sport uses most.")
             }
             pickGroup(.mobility, ["mobility-flow"], why: "Moves everything once.")
             pickGroup(.mobility, ["mobility-thoracic"], why: "Upper-back rotation for throwing, swinging and breathing.")
@@ -785,7 +838,7 @@ private struct BuildState {
             pickGroup(.mobility, ["soft-tissue", "mobility-spine"], why: "Easy movement to feel fresher.")
             pickGroup(.mobility, ["mobility-hip"], role: "mobility", why: "Gentle hip range.")
             pickGroup(.mobility, ["mobility-thoracic"], why: "Opens the upper back.")
-            pickGroup(.cooldown, ["breathing"], why: "Slow breathing switches your body into recovery mode.")
+            pickGroup(.cooldown, ["breathing"], why: "Slow breathing helps your body calm down.")
         case .eveningDownshift:
             pickGroup(.mobility, ["mobility-spine"], why: "Moves the spine gently after a day of sitting and training.")
             pickGroup(.mobility, ["mobility-thoracic"], why: "Opens the chest and upper back.")
@@ -794,13 +847,38 @@ private struct BuildState {
         }
     }
 
+    /// "Right here" (report change 3): fifteen minutes on any floor, everything counted and standing or lying where the athlete
+    /// is. A standing warm-up, then squat, push, glutes, core. No drill of the sport, no jumps, no machine, two sets at most.
+    /// A fixed list on purpose: the first workout is the same easy one for everybody, and each slot has a stand-in for when an
+    /// area hurts or eases back in (`fits` still decides).
+    mutating func rightHere() {
+        /// The first of `slugs` this athlete may do.
+        func one(_ block: SessionBlock, _ slugs: [String], _ why: String) {
+            var found: Candidate?
+            for slug in slugs where found == nil && !used.contains(slug) { found = pool.first { $0.item.slug == slug } }
+            guard let candidate = found else { return }
+            let best = candidate.item.qualities.max { $0.value != $1.value ? $0.value < $1.value : $0.key > $1.key }
+            picks.append((candidate.item, block, why, best?.key ?? ""))
+            used.insert(candidate.item.slug)
+        }
+        one(.prep, ["hip-circles-standing", "scapular-wall-slide", "cat-camel"], "Gets your joints moving.")
+        one(.primaryStrength, ["bodyweight-squat", "split-squat"], "Leg strength, for running, jumping and landing.")
+        one(.primaryStrength, ["push-up"], "Strength for your chest, shoulders and arms.")
+        one(.secondaryStrength, ["hip-thrust-bodyweight", "single-leg-glute-bridge"], "Strength for the back of your hips. It helps you sprint.")
+        one(.accessory, ["dead-bug", "bird-dog"], "A strong core keeps your back steady.")
+        one(.accessory, ["bird-dog", "prone-y-t-w-raise", "side-plank"], "Strength for your back, to balance the push-ups.")
+    }
+
     mutating func travel() {
         pickGroup(.prep, ["mobility-flow"], why: "Loosens up after sitting in a car, bus or plane.")
         skillBlock(why: "A drill of your sport you can do anywhere.")
         pickGroup(.primaryStrength, ["single-leg-knee", "squat-bilateral"], why: "Leg strength with no equipment.")
-        pickGroup(.primaryStrength, ["push-horizontal"], why: "Push-ups: upper-body strength anywhere.")
+        // A real push-up, called one (N021, N075), not the bodyweight version of a bench press.
+        if !pick(.primaryStrength, why: "Push-ups: upper-body strength anywhere.", { item, _ in item.slug == "push-up" }) {
+            pickGroup(.primaryStrength, ["push-horizontal"], why: "Upper-body strength anywhere.")
+        }
         pickGroup(.secondaryStrength, ["hinge-hip-extension", "single-leg-hip"], why: "Glutes and hamstrings, no weights needed.")
-        pickGroup(.accessory, ["anti-extension", "anti-lateral"], role: "trunk", why: "Trunk strength on the floor of a hotel room.")
+        pickGroup(.accessory, ["anti-extension", "anti-lateral"], role: "trunk", why: "Core strength on any floor.")
         balancePulling()
     }
 
@@ -809,10 +887,11 @@ private struct BuildState {
     func dose(_ item: CatalogueItem, block: SessionBlock) -> (Dose, Int, String?) {
         let youth = day.age < 18
         var dose = item.defaultDose
-        let inSeason = day.phase == .inSeason || day.phase == .postSeason
+        // While the season isn't known it counts as one for the sets: the smaller number (`StarterRules`).
+        let inSeason = day.phase == .inSeason || day.phase == .postSeason || day.seasonUnknown
         // A session the engine reduced (a taper, the twin easing, the athlete's own lighter ask: intent `.reduced`)
         // asks for the easier effort too, so the intent reaches the prescription, not only the set count.
-        let easier = day.readiness == .belowNormal || day.illnessReturnDay != nil || decision.intent == .reduced
+        let easier = StrengthEffort.isEasier(day: day, decision: decision)
         let profile = item.planProfile
         let quality = profile.trains
         var rest = 60
@@ -833,28 +912,28 @@ private struct BuildState {
             case .strengthSpeed:
                 if dose.kind == "reps" { dose.reps = min(dose.reps ?? 3, 3) }
                 rest = 120
-                effort = "Moderate weight, as fast as you can — stop the set if the bar slows."
+                effort = "Lift fast. Stop when it gets slow."
             case .reactive:
                 if dose.kind == plyometricDoseKind { dose.contacts = min(dose.contacts ?? 5, stage == .performance ? 8 : stage == .foundation ? 5 : 6) }
                 if dose.kind == "reps" { dose.reps = min(dose.reps ?? 5, 5) }
                 rest = 90
-                effort = "Quick, stiff contacts — off the ground fast."
+                effort = "Off the ground fast."
             case .acceleration, .maxVelocity, .changeOfDirection:
                 if dose.kind == "reps" { dose.reps = min(dose.reps ?? 4, 4) }
                 if dose.kind == "distance" { dose.metres = min(dose.metres ?? 20, quality == .maxVelocity ? 30 : 20) }
                 rest = quality == .maxVelocity ? 150 : 120
-                effort = "All-out with full rest — stop when you start to slow down."
+                effort = "Run fast. Stop when you get slower."
             case .deceleration:
                 if dose.kind == "reps" { dose.reps = min(dose.reps ?? 4, 5) }
                 if dose.kind == plyometricDoseKind { dose.contacts = min(dose.contacts ?? 5, 5) }
                 rest = 60
-                effort = "Stick every landing for two seconds: quiet feet, knees over toes."
+                effort = "Land softly. Stand still for 2 seconds."
             default:
                 if dose.kind == "reps" { dose.reps = min(dose.reps ?? 5, 5) }
                 if dose.kind == plyometricDoseKind { dose.contacts = min(dose.contacts ?? 5, 6) }
                 if dose.kind == "distance" { dose.metres = min(dose.metres ?? 20, 20) }
                 rest = profile.pattern == "throw" ? 75 : 90
-                effort = "Every rep at full intent — quality, not fatigue."
+                effort = "Do every one as fast as you can. Stop when they get slower."
             }
         case .skill:
             // A drill of the athlete's own sport: its own dose, a little less in season.
@@ -880,11 +959,11 @@ private struct BuildState {
                !(item.defaultDose.load?.hasPrefix("bodyweight") ?? false) {
                 dose.reps = max(youth ? 6 : 4, reps - 2)
             }
-            effort = strengthEffort(primary: true, easier: easier)
+            effort = strengthEffort(primary: true, easier: easier, loaded: SessionDuration.isLoaded(item))
             if item.planProfile.isLower, decision.avoids(.highVolumeLowerBody) { dose.sets = 2 }
             if item.planProfile.isLower, decision.reasons.contains(.legsShortBeforeGame) {
                 dose.sets = min(dose.sets, 2)
-                effort = tr("\(day.Event) in two days: stop each set with 3 reps left.")
+                effort = tr("\(day.Event) in two days. Stop when you could still do 3 more.")
             }
             if dose.kind != "reps" { dose.reps = item.defaultDose.reps }
             // Bodyweight lifts: their own (higher) reps — 2 × 8 air squats isn't main strength.
@@ -895,10 +974,10 @@ private struct BuildState {
             dose.sets = day.experience == .beginner || inSeason || easier || decision.sessionType == .afterPractice ? 2 : 3
             if dose.kind == "reps" { dose.reps = day.experience == .experienced ? 8 : 10 }
             rest = stage == .foundation ? 75 : 90
-            effort = strengthEffort(primary: false, easier: easier)
+            effort = strengthEffort(primary: false, easier: easier, loaded: SessionDuration.isLoaded(item))
             if item.planProfile.isLower, decision.reasons.contains(.legsShortBeforeGame) {
                 dose.sets = min(dose.sets, 2)
-                effort = tr("\(day.Event) in two days: stop each set with 3 reps left.")
+                effort = tr("\(day.Event) in two days. Stop when you could still do 3 more.")
             }
         case .accessory:
             dose.sets = day.experience == .experienced && !inSeason ? 3 : 2
@@ -910,19 +989,25 @@ private struct BuildState {
                 if dose.kind == "reps" { dose.reps = min(item.defaultDose.reps ?? 6, 6) }
                 dose.sets = inSeason || stage == .foundation ? 2 : 3
                 rest = 90
-                effort = "Lower as slowly as you can; it's fine to fall the last bit."
-            case .injuryPrevention: effort = "Slow and controlled — small doses, every week."
-            case .stability: effort = "Hold the position; stop when it starts to shake or sag."
-            case .deceleration: effort = "Stick every landing for two seconds."
+                effort = "Go down slowly. Falling the last bit is fine."
+            case .injuryPrevention: effort = "Slow and controlled."
+            case .stability: effort = "Stop when you start to shake or sag."
+            case .deceleration: effort = "Land softly. Stand still for 2 seconds."
             default: break
             }
         case .conditioning:
             if let rx = conditioning {
                 dose = Dose(kind: "time", sets: rx.reps, seconds: rx.workSeconds)
                 rest = rx.restSeconds
-                let first: String = String(rx.intensity.prefix(1)).uppercased()
-                effort = first + String(rx.intensity.dropFirst()) + "."
+                effort = rx.effort
             }
+        }
+        // "Right here": two sets of eight, short rests (nothing is heavy), a hold instead of reps stays a hold.
+        if decision.starts(.rightHere), ![.prep, .mobility, .cooldown].contains(block) {
+            dose.sets = 2
+            if dose.kind == "reps" { dose.reps = StarterRules.rightHereReps }
+            if dose.kind == "time" { dose.seconds = min(dose.seconds ?? 20, 20) }
+            rest = 45
         }
         if let extra = extraSets[block] { dose.sets = max(1, min(dose.sets + extra, youth ? 3 : 4)) }
         // A region at the week's set ceiling (`WeekBalance`): its smaller work one set lighter.
@@ -937,7 +1022,9 @@ private struct BuildState {
         // Taper before a tournament or meet: half the sets, the same weights
         // and reps (Bosquet 2007; Part 2, A9). Last, so filling time can't undo it.
         // First sessions back: two sets at most on the strength work.
-        if day.gymComeback, [.primaryStrength, .secondaryStrength, .accessory].contains(block), dose.sets > 2 { dose.sets = 2 }
+        if day.gymComeback || StarterRules.isLearning(day), [.primaryStrength, .secondaryStrength, .accessory].contains(block), dose.sets > StarterRules.learningSets {
+            dose.sets = StarterRules.learningSets
+        }
         if day.tapering, [.primaryStrength, .secondaryStrength, .accessory, .power].contains(block), dose.sets > 1 {
             dose.sets = (dose.sets + 1) / 2
             if dose.kind == plyometricDoseKind, let contacts = dose.contacts { dose.contacts = max(3, contacts / 2) }
@@ -951,17 +1038,10 @@ private struct BuildState {
         return (dose, rest, effort)
     }
 
-    /// How hard a strength set should feel: reps left in the tank (RIR,
-    /// Helms et al. 2016) by stage and today's check-in. Never to failure; no
+    /// How hard a strength set should feel (`StrengthEffort`): by stage, age and today's check-in. Never to failure; no
     /// maximum testing — the effort is felt, not a percentage of a max.
-    func strengthEffort(primary: Bool, easier: Bool) -> String {
-        if easier { return "Easier today: stop each set with 3–4 reps left." }
-        if day.gymComeback { return "First sessions back: stop each set with 3–4 reps left." }
-        switch stage {
-        case .foundation: return "Light enough for perfect form — stop with 3–4 reps left."
-        case .development: return "Stop each set with 2–3 good reps left."
-        case .performance: return primary && day.age >= 18 ? "Hard: stop with 1–2 reps left." : "Stop each set with 2 good reps left."
-        }
+    func strengthEffort(primary: Bool, easier: Bool, loaded: Bool = true) -> String {
+        StrengthEffort.of(day: day, stage: stage, primary: primary, easier: easier).line(loaded: loaded, afterBreak: day.isBackFromBreak)
     }
 
     // MARK: Fitting the time
@@ -1011,6 +1091,7 @@ private struct BuildState {
             var item = GeneratedPlannedItem(itemSlug: pick.item.slug, order: index, dose: dose, restSec: rest, rationale: pick.why, quality: pick.quality)
             item.block = pick.block
             item.effort = effort
+            item.mainLift = mainLifts.contains(pick.item.slug) ? true : nil
             // Phase 2.6 (owner, Q13): ramp-up sets follow the exercise and its resistance — none before a light,
             // simple loaded move (fatigue 2 or less), one before a moderate one, two before the first demanding
             // lift. A provisional heuristic; never removed to make a session fit (`fit` drops whole exercises).
@@ -1032,7 +1113,7 @@ private struct BuildState {
 
     /// Trims to the target (drop the least important first), or — when
     /// there's lots of room — adds an accessory.
-    static let pullBalanceWhy = "More pulling than pressing keeps the shoulders healthy and balanced."
+    static let pullBalanceWhy = "A bit more pulling than pushing, to balance your shoulders."
 
     /// The accessory to drop first when the session runs long: the latest
     /// one that isn't keeping pulling level with pressing.
@@ -1059,6 +1140,14 @@ private struct BuildState {
             return
         }
         let target = decision.durationTarget
+        // A new lifter's first three workouts: five exercises after the warm-up, the least important ones go.
+        if StarterRules.isLearning(day), [.gymDevelopment, .afterPractice, .travel].contains(decision.sessionType) {
+            for _ in 0..<picks.count where picks.filter({ $0.block.part == .workout }).count > StarterRules.learningExercises {
+                guard let i = trimmableAccessory ?? picks.lastIndex(where: { $0.block == .secondaryStrength })
+                        ?? picks.firstIndex(where: { $0.block == .skill }) ?? picks.lastIndex(where: { $0.block == .power }) else { break }
+                picks.remove(at: i)
+            }
+        }
         var guardCount = 0
         var trimmedHard = false
         // The time there is, is a ceiling (phase 2.5): a session that runs over loses its least important work
@@ -1089,6 +1178,8 @@ private struct BuildState {
         }
         // Trimmed to fit: never grown back past the time.
         if trimmedHard { return }
+        // The first workouts end when their work is done; nothing is added to fill the time.
+        if StarterRules.isLearning(day) || decision.starts(.rightHere) { return }
         grow()
     }
 
@@ -1108,13 +1199,13 @@ private struct BuildState {
         // any normal week), then `planned` takes one set off the work.
         let endsWhenDone = !developing && !(maintaining && decision.sessionType == .gymDevelopment && decision.gymFocus == nil)
         if endsWhenDone, [.gymDevelopment, .afterPractice].contains(decision.sessionType) {
-            if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
+            if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A few easy minutes to finish.") }
             return
         }
         switch decision.sessionType {
         case .gymDevelopment where decision.gymFocus.map { !day.setsFull.isDisjoint(with: $0.regions) } ?? false:
             // A focus at the week's set ceiling: shorter is the point — only a little easy range to finish.
-            if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
+            if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A few easy minutes to finish.") }
         case .gymDevelopment where decision.gymFocus != nil:
             // The athlete's own focus: more good sets of the anchors, then one
             // more accessory of the same focus — never another body part.
@@ -1127,9 +1218,9 @@ private struct BuildState {
                     if pickAccessory(groups, avoid: day.gym?.lastAccessories ?? [], why: accessoryWhy(groups.first ?? "")) { break }
                 }
             }
-            if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
+            if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A few easy minutes to finish.") }
         case .gymDevelopment where !day.setsFull.isEmpty:
-            if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
+            if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A few easy minutes to finish.") }
         case .gymDevelopment:
             // More good sets of the main work first, then more exercises. Keeping strength: the patterns,
             // not the volume (in season ≤ 2 sets per main lift — intensity kept, volume cut).
@@ -1137,27 +1228,27 @@ private struct BuildState {
             if developing, short(8) { extraSets[.secondaryStrength] = 1 }
             if short(10), !decision.avoids(.highVolumeLowerBody), decision.legBudget >= 2,
                !picks.contains(where: { $0.block == .secondaryStrength && $0.item.planProfile.isLower }) {
-                pickGroup(.secondaryStrength, ["single-leg-knee", "single-leg-hip", "single-leg-lateral"], why: "One leg at a time — how you actually run, cut and land.")
+                pickGroup(.secondaryStrength, ["single-leg-knee", "single-leg-hip", "single-leg-lateral"], why: "One leg at a time, the way you run, turn and land.")
             }
-            if developing, short(8) { pickGroup(.accessory, ["carry", "hamstring-eccentric", "shoulder-health", "calf-ankle"], why: "Extra resilience work while there's time.") }
-            if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
+            if developing, short(8) { pickGroup(.accessory, ["carry", "hamstring-eccentric", "shoulder-health", "calf-ankle"], why: "A little extra to help prevent injuries, while there's time.") }
+            if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A few easy minutes to finish.") }
         case .afterPractice where !day.setsFull.isEmpty:
-            if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
+            if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A few easy minutes to finish.") }
         case .afterPractice:
-            if short(6) { pickGroup(.accessory, ["shoulder-health", "grip", "neck"], why: "Small shoulder work that keeps throwing, tackling and falling safe.") }
-            if short(6), decision.legBudget >= 1 { pickGroup(.accessory, ["hamstring-eccentric", "calf-ankle"], why: "Low-volume work that protects hamstrings and ankles.") }
-            if short(6) { pickGroup(.accessory, ["anti-lateral", "anti-extension", "carry"], role: "trunk", why: "A second trunk exercise from a different direction.") }
-            if short(4) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic", "breathing"], why: "Easy range and slow breathing to start recovering.") }
-            if short(4) { pickGroup(.cooldown, ["breathing", "mobility-spine"], why: "Slow breathing switches your body into recovery mode.") }
+            if short(6) { pickGroup(.accessory, ["shoulder-health", "grip", "neck"], why: "Small shoulder work for throwing, tackling and falling.") }
+            if short(6), decision.legBudget >= 1 { pickGroup(.accessory, ["hamstring-eccentric", "calf-ankle"], why: "A few sets that help protect your thighs and ankles.") }
+            if short(6) { pickGroup(.accessory, ["anti-lateral", "anti-extension", "carry"], role: "trunk", why: "A second core exercise, from another direction.") }
+            if short(4) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic", "breathing"], why: "Easy stretching and slow breathing to finish.") }
+            if short(4) { pickGroup(.cooldown, ["breathing", "mobility-spine"], why: "Slow breathing helps your body calm down.") }
         case .primer:
-            if short(6) { pickGroup(.cooldown, ["mobility-hip", "mobility-flow"], why: "Easy range to finish, nothing tiring.") }
+            if short(6) { pickGroup(.cooldown, ["mobility-hip", "mobility-flow"], why: "Easy stretching to finish. Nothing tiring.") }
         case .mobility where decision.mobilityPurpose != .preTraining:
             var guardCount = 0
             while short(3), guardCount < 2 {
                 guardCount += 1
                 let groups = decision.mobilityPurpose == .preTraining ? ["hip-activation", "sprint-mechanics", "mobility-ankle"]
                     : ["mobility-hamstring", "mobility-ankle", "mobility-shoulder", "mobility-hip", "mobility-spine"]
-                if !pickGroup(.mobility, groups, why: "More easy range for the areas your sport loads.") { break }
+                if !pickGroup(.mobility, groups, why: "More easy stretching for the parts your sport uses most.") { break }
             }
         default:
             break
@@ -1170,14 +1261,14 @@ private struct BuildState {
         let items = planned()
         let title: String
         switch decision.sessionType {
-        case .mobility: title = decision.mobilityPurpose?.title ?? "Mobility"
-        case .conditioning: title = decision.conditioning?.title ?? "Conditioning"
+        case .mobility: title = decision.mobilityPurpose?.title ?? "Stretching"
+        case .conditioning: title = decision.conditioning?.title ?? "Endurance"
         case .gymDevelopment where decision.gymFocus != nil:
             let focus = decision.gymFocus ?? .full
-            title = focus == .lower && decision.legBudget < 2 ? "Legs, kept light" : focus.title
+            title = focus == .lower && decision.legBudget < 2 ? "Legs, light" : focus.title
         case .gymDevelopment:
-            let focus = decision.primaryTargets.first.map { $0 == .strength ? "Strength" : $0 == .upperStrength ? "Upper-body strength" : $0.title.capitalized } ?? "Development"
-            title = tr("\(focus) day")
+            title = decision.sessionType.title
+        case .travel where decision.starts(.rightHere): title = "Full body"
         default: title = decision.sessionType.title
         }
         var session = GeneratedSession(date: day.date, title: title, focusQualities: decision.primaryTargets.map(\.rawValue),
@@ -1185,12 +1276,21 @@ private struct BuildState {
         session.duration = decision.sessionType == .rest ? nil : duration(items)
         // What the builder itself decided joins the decision's reasons.
         var built = decision
+        // Decided, but nothing the athlete has fits (no bike or rower for a finisher indoors): the session doesn't promise
+        // minutes of conditioning that aren't in it, and doesn't explain them (review of 782b74c).
+        if built.conditioning != nil, conditioning == nil {
+            built.conditioning = nil
+            built.conditioningMinutes = 0
+            built.reasons.removeAll { [.conditioningGap, .strengthBeforeCardio].contains($0) }
+        } else if let conditioning, built.sessionType != .conditioning {
+            built.conditioningMinutes = conditioning.minutes
+        }
         // Only what survived the time fit.
         let groups = Set(items.compactMap { kit.catalogue.item($0.itemSlug)?.planProfile.group })
         var extra = addedReasons.filter { reason in
             switch reason {
             case .sportInjuryRisk: return risks.contains { !groups.isDisjoint(with: $0.groups) }
-            case .pullBalancesPush: return items.contains { $0.rationale.hasPrefix("More pulling than pressing") }
+            case .pullBalancesPush: return items.contains { $0.rationale.hasPrefix("A bit more pulling than pushing") }
             default: return true
             }
         }

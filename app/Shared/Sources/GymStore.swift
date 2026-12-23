@@ -132,11 +132,13 @@ enum GymChoiceStore {
         return Choice(focus: focus, length: length)
     }
 
-    static func save(_ choice: Choice, on date: Date = .now, calendar: Calendar = .current) {
+    /// Only when the athlete starts or keeps it: opening the gym page, trying a length or closing it saves nothing (B093).
+    /// `lengthTapped`: the length was the athlete's own tap, so it is remembered for later days; ATHLE's never is.
+    static func save(_ choice: Choice, on date: Date = .now, lengthTapped: Bool = true, calendar: Calendar = .current) {
         var raw = "\(DayKey.of(date, calendar: calendar))|\(choice.focus.rawValue)"
         if let length = choice.length {
             raw += "|\(length.rawValue)"
-            UserDefaults.standard.set(length.rawValue, forKey: lengthKey)
+            if lengthTapped { UserDefaults.standard.set(length.rawValue, forKey: lengthKey) }
         }
         UserDefaults.standard.set(raw, forKey: key)
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
@@ -223,7 +225,8 @@ enum GymHistoryBuilder {
             for region in regions { recoveryOverride[region] = rated[region] }
             if regions.contains(.lower) {
                 let band = HealthWorkoutInbox.answer(for: session).flatMap { WorkoutTagging.effectiveBands($0, minutes: session.minutes)[.lower] }
-                lastLegsHard = band.map { $0 == .veryHard } ?? ((session.sessionRPE ?? 0) >= 7)
+                // No answer counts as hard: legs nobody rated get the longer rest, not the shorter one (report change 16).
+                lastLegsHard = band.map { $0 == .veryHard } ?? (session.sessionRPE.map { $0 >= 7 } ?? true)
             }
             guard session.startedAt >= twoWeeks else { continue }
             for region in regions {
@@ -264,6 +267,7 @@ enum GymHistoryBuilder {
                                  stalledRegions: Set(stalled.compactMap { regionOf[$0] }), lastAccessories: lastAccessories,
                                  measuredSleepHours: sleep?.lastNight, measuredSleepAverage: sleep?.average,
                                  recoveryOverride: recoveryOverride.compactMapValues { $0 })
+        history.everTrained = !TodayEngine.strengthDays(athlete.sessions, catalogue: catalogue).isEmpty || !daysSince.isEmpty
         history.legsUsualDays = legsUsual
         history.legsTwinDays = legsTwin
         history.legCardio = legCardio
@@ -329,11 +333,12 @@ enum GymHistoryBuilder {
     }
 
     /// Today's gym request: the athlete's pick when they made one, the
-    /// advisor's otherwise.
-    static func request(_ athlete: Athlete, day: TrainingDay, catalogue: Catalogue, calendar: Calendar = .current) -> (GymRequest, GymAdvice) {
+    /// advisor's otherwise. `draft`: what the gym page shows right now, before anything is saved.
+    static func request(_ athlete: Athlete, day: TrainingDay, catalogue: Catalogue, draft: GymChoiceStore.Choice? = nil,
+                        calendar: Calendar = .current) -> (GymRequest, GymAdvice) {
         let history = self.history(athlete, catalogue: catalogue, now: calendar.isDateInToday(day.date) ? .now : day.date, calendar: calendar)
         let advice = GymAdvisor.advise(day: day, history: history)
-        let choice = GymChoiceStore.choice(on: day.date, calendar: calendar)
+        let choice = draft ?? GymChoiceStore.choice(on: day.date, calendar: calendar)
         let focus = choice.map { $0.focus == .auto ? advice.focus : $0.focus } ?? advice.focus
         let length = choice?.length ?? GymChoiceStore.lastLength ?? advice.length
         let note: String? = focus == advice.focus ? advice.reason : nil
@@ -343,6 +348,7 @@ enum GymHistoryBuilder {
                                  lastAccessories: history.lastAccessories[focus] ?? [], note: note)
         // The athlete's own pick always trains; only the advisor's "nothing meaningful left" becomes rest (owner Q1).
         var planned = request
+        planned.details = focus == advice.focus ? advice.details : []
         planned.noMeaningfulFocus = advice.noMeaningfulFocus && (choice == nil || choice?.focus == .auto)
         return (planned, advice)
     }
