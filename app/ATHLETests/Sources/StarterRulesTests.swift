@@ -146,6 +146,20 @@ final class StarterRulesTests: XCTestCase {
         XCTAssertLessThanOrEqual(SessionPlanner.decide(unknown, requested: .gymDevelopment).durationTarget, 30, "never over the first two")
     }
 
+    // "20 min" in Change today: the time the athlete said is the time it takes, at every level.
+    func testTwentyMinutesTakeTwentyMinutes() {
+        for (age, experience) in [(13, TrainingExperience.beginner), (15, .intermediate), (17, .experienced), (21, .experienced)] {
+            for focus in [GymFocus.upper, .lower, .full, .core] {
+                var short = day(age: age, experience, finished: nil, length: .quick)
+                short.gym?.focus = focus
+                short.context.minutes = 20
+                let session = build(short, requested: .gymDevelopment).1
+                XCTAssertLessThanOrEqual(session.estimatedMinutes, 20, "\(age) \(focus): \(session.items.map(\.itemSlug))")
+                if focus != .core { XCTAssertTrue(session.items.contains { $0.block == .primaryStrength }, "\(age) \(focus)") }
+            }
+        }
+    }
+
     // MARK: The week of joining (F311)
 
     func testTheFirstWeekStartsOnTheDayOfJoining() {
