@@ -30,7 +30,45 @@ public struct LegCardio: Sendable, Equatable, Codable {
     /// Days until heavy legs are fine again (0: already).
     public var daysLeft: Int { max(0, recoveryDays - daysAgo) }
 
-    /// "run", "ride", "soccer game"… for inside a sentence.
+    /// What it was, for choosing a whole sentence (B245: "run" and "ride" are verbs in the app's word list, so a pasted noun
+    /// became "Dein gelaufen yesterday"). Anything else is a "workout".
+    public enum Kind: Sendable { case run, ride, other }
+    public var kind: Kind {
+        switch activity {
+        case "Run", "Track", "Hike": .run
+        case "Ride", "Cycling", "Bike": .ride
+        default: .other
+        }
+    }
+
+    /// "Your run yesterday was hard on your legs." One sentence for each case.
+    public var sentence: String {
+        switch (kind, daysAgo) {
+        case (.run, 0): tr("Your run today was hard on your legs.")
+        case (.run, 1): tr("Your run yesterday was hard on your legs.")
+        case (.run, _): tr("Your run \(daysAgo) days ago was hard on your legs.")
+        case (.ride, 0): tr("Your ride today was hard on your legs.")
+        case (.ride, 1): tr("Your ride yesterday was hard on your legs.")
+        case (.ride, _): tr("Your ride \(daysAgo) days ago was hard on your legs.")
+        case (.other, 0): tr("Your workout today was hard on your legs.")
+        case (.other, 1): tr("Your workout yesterday was hard on your legs.")
+        case (.other, _): tr("Your workout \(daysAgo) days ago was hard on your legs.")
+        }
+    }
+
+    /// "Your legs rest after yesterday's run."
+    public var restSentence: String {
+        switch (kind, daysAgo) {
+        case (.run, 1): "Your legs rest after yesterday's run."
+        case (.ride, 1): "Your legs rest after yesterday's ride."
+        case (.run, _): "Your legs rest after your run."
+        case (.ride, _): "Your legs rest after your ride."
+        case (.other, 1): "Your legs rest after yesterday's workout."
+        case (.other, _): "Your legs rest after your workout."
+        }
+    }
+
+    /// "run", "ride", "soccer game"… Kept for the places that still build their own sentence.
     public var noun: String {
         switch WorkoutTagging.kind(ofActivity: activity) {
         case .sport: tr("\(activity.lowercased()) session")

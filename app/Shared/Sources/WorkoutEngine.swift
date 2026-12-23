@@ -489,6 +489,8 @@ public struct TrainingDay: Sendable {
     /// The planned lighter week of the five-week cycle (`Deload.isDeloadWeek`, off- and pre-season only).
     public var deloadWeek: Bool = false
     // The first days and workouts (`StarterRules`). All of them only make training lighter; nil or false = nothing known, no rule.
+    /// Any strength workout in the athlete's history, however long ago (`gymComeback` is also true for a first one).
+    public var hasTrainedBefore: Bool = true
     /// ATHLE workouts finished before today (stretching, watch and told workouts don't count).
     public var finishedWorkouts: Int? = nil
     /// The athlete hasn't said when their season is.

@@ -219,10 +219,16 @@ public enum PlanningRules {
                      status: .draftRequiresExpertReview, reasonCode: "PAIN_REPORTED", decision: .holdForProfessionalReview,
                      explanation: "You reported a lot of pain. No added training today — tell a coach, athletic trainer or parent.",
                      when: { $0.painToday?.level == .lot }),
+        // Chest pain at any level holds like a lot of pain, whoever saved it (check-in, evening, Tell, the Watch): it is never
+        // "a little" to train around (owner decision 8).
+        PlanningRule(id: "SAFE-CHEST-03", version: "1.0.0", priority: 910, label: .guidance, basis: ["R03"],
+                     status: .draftRequiresExpertReview, reasonCode: "CHEST_PAIN_REPORTED", decision: .holdForProfessionalReview,
+                     explanation: "Chest pain needs checking. Tell an adult now. No training today.",
+                     when: { $0.painToday?.areas.contains(.chest) == true }),
         PlanningRule(id: "SAFE-PAIN-04", version: "1.0.0", priority: 890, label: .guidance, basis: ["R03"],
                      status: .draftRequiresExpertReview, reasonCode: "PAIN_REPORTED", decision: .modifyOptionalWork,
                      explanation: "Because you reported pain, work that loads that area is left out today.",
-                     when: { $0.painToday != nil && $0.painToday?.level != .lot }),
+                     when: { $0.painToday != nil && $0.painToday?.level != .lot && $0.painToday?.areas.contains(.chest) != true }),
         PlanningRule(id: "ELIG-SUPERVISION-03", version: "1.0.0", priority: 800, label: .guidance, basis: ["R05"],
                      status: .draftRequiresExpertReview, reasonCode: "SUPERVISION_REQUIRED", decision: .planAsReviewed,
                      explanation: "New to lifting and no coach supervising: coached lifts stay out; familiar exercises only.",

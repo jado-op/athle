@@ -124,6 +124,9 @@ public enum DayDone {
     public static let easyEffort = 4
     public static let easyMinutes = 75
 
+    /// Decision 11's switch. On: the simulation of 2026-12-23 was clean with it (simulation-report.md).
+    public static let easyCardioKeepsWorkout = true
+
     public static func isEasyCardio(_ done: Finished) -> Bool {
         done.kind == .cardio && done.minutes < easyMinutes && (done.effort.map { $0 <= easyEffort } ?? false)
     }
@@ -135,7 +138,7 @@ public enum DayDone {
             switch done.kind {
             case .workout: true
             case .mobility: lightWasThePlan
-            case .cardio: !(strengthPlanned && isEasyCardio(done))
+            case .cardio: !(easyCardioKeepsWorkout && strengthPlanned && isEasyCardio(done))
             }
         }
     }
