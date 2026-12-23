@@ -11,9 +11,10 @@ The audit is `docs/project-zero/`. Product corrections (stage 1B) are separate c
 | 0 | #24 reset design ([proposal and model](issue-24/PROPOSAL.md)) | Done, awaiting Jacob's decision |
 | 1 | [Baseline and five foundational journeys](01-foundational-journeys.md) (1, 5, parts of 2, 3, 4, 7) | Done |
 | 1B | [Finding register](finding-register.md), corrections and the [athlete test layer](02-testing-layer.md) | Corrections on this branch, not on master. Independent review open |
-| 1C | [Safety: every way into a workout](03-safety-gate.md) (N5, N6) and the [privacy handover](04-privacy-handover.md) (N2) | Corrected on this branch. Independent review open |
+| 1C | [Safety: every way into a workout](03-safety-gate.md) (N5, N6) and the [privacy handover](04-privacy-handover.md) (N2) | Corrected on this branch. Reviewed: right approach, [fixes required](stage-3b/08-safety-coverage.md) |
 | 2 | [Founder report](stage-2/09-founder-report.md), [summary](stage-2/00-stage-2-report.md) (2, 3, 10) | Done, awaiting decisions |
 | 3 | Training engine and long-term development (4, 7, 9) | [First report](stage-3/00-training-and-development.md) and [evidence](stage-3/01-evidence.md); continues |
+| 3B | [Long-term athlete development](stage-3b/README.md): weight rule corrected (T13), four simulated years, three concepts, coach package | Done, awaiting decisions, review and a professional |
 | 4 | Every screen, accessibility, design (8) | Open. Reuse the walk-throughs of branch `ux-audit` first |
 | 5 | Campus and assessment (6) | Open. Start from [the 3.2B assessment](../CAMPUS-3.2B-ASSESSMENT.md) |
 | 7 | Architecture, roadmap, founder decisions (11) | Open |

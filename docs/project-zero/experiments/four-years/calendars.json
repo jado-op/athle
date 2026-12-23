@@ -1,0 +1,425 @@
+[
+ {
+  "sport": "Basketball",
+  "every": 1,
+  "keyEvent": 6.0,
+  "keyEventTypes": {
+   "rest": 48,
+   "gymDevelopment": 48,
+   "primer": 24,
+   "None": 48
+  },
+  "keyEventTaper": 120,
+  "keyEventReasons": {
+   "IN_SEASON": 120,
+   "TAPER": 120,
+   "NO_PRACTICE_TODAY": 72,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "LOWER_BODY_TRAINED_RECENTLY": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "IN_SEASON_KEEP_INTENSITY": 48,
+   "DEVELOPMENT_GOAL": 24,
+   "GAME_WITHIN_48H": 24,
+   "GAME_TOMORROW": 24
+  },
+  "gameAdded": 12.0,
+  "gameAddedTypes": {
+   "rest": 48,
+   "gymDevelopment": 48,
+   "primer": 24,
+   "None": 48
+  },
+  "gameAddedTaper": 0,
+  "gameAddedReasons": {
+   "IN_SEASON": 120,
+   "NO_PRACTICE_TODAY": 72,
+   "LOWER_BODY_TRAINED_RECENTLY": 49,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "IN_SEASON_KEEP_INTENSITY": 48,
+   "GAME_WITHIN_48H": 24,
+   "DEVELOPMENT_GOAL": 24,
+   "GAME_TOMORROW": 24
+  }
+ },
+ {
+  "sport": "Basketball",
+  "every": 2,
+  "keyEvent": 7.2,
+  "keyEventTypes": {
+   "rest": 83,
+   "gymDevelopment": 48,
+   "primer": 12,
+   "None": 24,
+   "conditioning": 1
+  },
+  "keyEventTaper": 115,
+  "keyEventReasons": {
+   "IN_SEASON": 144,
+   "TAPER": 115,
+   "NO_PRACTICE_TODAY": 96,
+   "LOWER_BODY_TRAINED_RECENTLY": 60,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "IN_SEASON_KEEP_INTENSITY": 36,
+   "PLANNED_REST_DAY": 35,
+   "DEVELOPMENT_GOAL": 24,
+   "GAME_WITHIN_48H": 12,
+   "GAME_TOMORROW": 12
+  },
+  "gameAdded": 12.0,
+  "gameAddedTypes": {
+   "rest": 72,
+   "gymDevelopment": 48,
+   "primer": 12,
+   "None": 24,
+   "conditioning": 12
+  },
+  "gameAddedTaper": 0,
+  "gameAddedReasons": {
+   "IN_SEASON": 144,
+   "NO_PRACTICE_TODAY": 96,
+   "LOWER_BODY_TRAINED_RECENTLY": 72,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "IN_SEASON_KEEP_INTENSITY": 36,
+   "DEVELOPMENT_GOAL": 24,
+   "PLANNED_REST_DAY": 24,
+   "GAME_WITHIN_48H": 12,
+   "GAME_TOMORROW": 12,
+   "CONDITIONING_GAP": 12
+  }
+ },
+ {
+  "sport": "Basketball",
+  "every": 4,
+  "gameAdded": 11.3,
+  "gameAddedTypes": {
+   "rest": 84,
+   "gymDevelopment": 48,
+   "primer": 6,
+   "None": 12,
+   "conditioning": 18
+  },
+  "gameAddedTaper": 0,
+  "gameAddedReasons": {
+   "IN_SEASON": 156,
+   "NO_PRACTICE_TODAY": 108,
+   "LOWER_BODY_TRAINED_RECENTLY": 61,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "PLANNED_REST_DAY": 36,
+   "IN_SEASON_KEEP_INTENSITY": 34,
+   "DEVELOPMENT_GOAL": 18,
+   "CONDITIONING_GAP": 18,
+   "GAME_WITHIN_48H": 6,
+   "GAME_TOMORROW": 6
+  },
+  "keyEvent": 9.0,
+  "keyEventTypes": {
+   "rest": 89,
+   "gymDevelopment": 48,
+   "primer": 6,
+   "None": 12,
+   "conditioning": 13
+  },
+  "keyEventTaper": 55,
+  "keyEventReasons": {
+   "IN_SEASON": 156,
+   "NO_PRACTICE_TODAY": 108,
+   "LOWER_BODY_TRAINED_RECENTLY": 60,
+   "TAPER": 55,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "PLANNED_REST_DAY": 41,
+   "IN_SEASON_KEEP_INTENSITY": 34,
+   "DEVELOPMENT_GOAL": 18,
+   "CONDITIONING_GAP": 13,
+   "GAME_WITHIN_48H": 6
+  }
+ },
+ {
+  "sport": "Cross country",
+  "every": 1,
+  "keyEvent": 6.0,
+  "keyEventTypes": {
+   "rest": 48,
+   "gymDevelopment": 48,
+   "primer": 24,
+   "None": 48
+  },
+  "keyEventTaper": 120,
+  "keyEventReasons": {
+   "IN_SEASON": 120,
+   "TAPER": 120,
+   "NO_PRACTICE_TODAY": 72,
+   "LOWER_BODY_TRAINED_RECENTLY": 49,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "IN_SEASON_KEEP_INTENSITY": 48,
+   "GAME_WITHIN_48H": 24,
+   "DEVELOPMENT_GOAL": 24,
+   "GAME_TOMORROW": 24
+  },
+  "gameAdded": 12.0,
+  "gameAddedTypes": {
+   "rest": 48,
+   "gymDevelopment": 48,
+   "primer": 24,
+   "None": 48
+  },
+  "gameAddedTaper": 0,
+  "gameAddedReasons": {
+   "IN_SEASON": 120,
+   "NO_PRACTICE_TODAY": 72,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "LOWER_BODY_TRAINED_RECENTLY": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "IN_SEASON_KEEP_INTENSITY": 48,
+   "DEVELOPMENT_GOAL": 24,
+   "GAME_WITHIN_48H": 24,
+   "GAME_TOMORROW": 24
+  }
+ },
+ {
+  "sport": "Cross country",
+  "every": 2,
+  "gameAdded": 12.0,
+  "gameAddedTypes": {
+   "rest": 84,
+   "gymDevelopment": 48,
+   "primer": 12,
+   "None": 24
+  },
+  "gameAddedTaper": 0,
+  "gameAddedReasons": {
+   "IN_SEASON": 144,
+   "NO_PRACTICE_TODAY": 96,
+   "LOWER_BODY_TRAINED_RECENTLY": 59,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "IN_SEASON_KEEP_INTENSITY": 36,
+   "PLANNED_REST_DAY": 36,
+   "DEVELOPMENT_GOAL": 24,
+   "GAME_WITHIN_48H": 12,
+   "GAME_TOMORROW": 12
+  },
+  "keyEvent": 7.2,
+  "keyEventTypes": {
+   "rest": 84,
+   "gymDevelopment": 48,
+   "primer": 12,
+   "None": 24
+  },
+  "keyEventTaper": 115,
+  "keyEventReasons": {
+   "IN_SEASON": 144,
+   "TAPER": 115,
+   "NO_PRACTICE_TODAY": 96,
+   "LOWER_BODY_TRAINED_RECENTLY": 60,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "IN_SEASON_KEEP_INTENSITY": 36,
+   "PLANNED_REST_DAY": 36,
+   "DEVELOPMENT_GOAL": 24,
+   "GAME_WITHIN_48H": 12,
+   "GAME_TOMORROW": 12
+  }
+ },
+ {
+  "sport": "Cross country",
+  "every": 4,
+  "gameAdded": 11.0,
+  "gameAddedTypes": {
+   "rest": 102,
+   "gymDevelopment": 48,
+   "primer": 6,
+   "None": 12
+  },
+  "gameAddedTaper": 0,
+  "gameAddedReasons": {
+   "IN_SEASON": 156,
+   "NO_PRACTICE_TODAY": 108,
+   "LOWER_BODY_TRAINED_RECENTLY": 54,
+   "PLANNED_REST_DAY": 54,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "IN_SEASON_KEEP_INTENSITY": 36,
+   "DEVELOPMENT_GOAL": 18,
+   "GAME_WITHIN_48H": 6,
+   "GAME_TOMORROW": 6
+  },
+  "keyEvent": 9.2,
+  "keyEventTypes": {
+   "rest": 102,
+   "gymDevelopment": 48,
+   "primer": 6,
+   "None": 12
+  },
+  "keyEventTaper": 55,
+  "keyEventReasons": {
+   "IN_SEASON": 156,
+   "NO_PRACTICE_TODAY": 108,
+   "TAPER": 55,
+   "LOWER_BODY_TRAINED_RECENTLY": 55,
+   "PLANNED_REST_DAY": 54,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "IN_SEASON_KEEP_INTENSITY": 33,
+   "DEVELOPMENT_GOAL": 18,
+   "GAME_WITHIN_48H": 6,
+   "GAME_TOMORROW": 6
+  }
+ },
+ {
+  "sport": "Swimming",
+  "every": 1,
+  "gameAdded": 12.0,
+  "gameAddedTypes": {
+   "rest": 48,
+   "gymDevelopment": 48,
+   "primer": 24,
+   "None": 48
+  },
+  "gameAddedTaper": 0,
+  "gameAddedReasons": {
+   "IN_SEASON": 120,
+   "NO_PRACTICE_TODAY": 72,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "IN_SEASON_KEEP_INTENSITY": 48,
+   "GAME_WITHIN_48H": 24,
+   "DEVELOPMENT_GOAL": 24,
+   "GAME_TOMORROW": 24,
+   "LOWER_BODY_TRAINED_RECENTLY": 24
+  },
+  "keyEvent": 6.0,
+  "keyEventTypes": {
+   "rest": 48,
+   "gymDevelopment": 48,
+   "primer": 24,
+   "None": 48
+  },
+  "keyEventTaper": 120,
+  "keyEventReasons": {
+   "IN_SEASON": 120,
+   "TAPER": 120,
+   "NO_PRACTICE_TODAY": 72,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "IN_SEASON_KEEP_INTENSITY": 48,
+   "DEVELOPMENT_GOAL": 24,
+   "LOWER_BODY_TRAINED_RECENTLY": 24,
+   "GAME_WITHIN_48H": 24,
+   "GAME_TOMORROW": 24
+  }
+ },
+ {
+  "sport": "Swimming",
+  "every": 2,
+  "keyEvent": 7.2,
+  "keyEventTypes": {
+   "rest": 84,
+   "gymDevelopment": 48,
+   "primer": 12,
+   "None": 24
+  },
+  "keyEventTaper": 115,
+  "keyEventReasons": {
+   "IN_SEASON": 144,
+   "TAPER": 115,
+   "NO_PRACTICE_TODAY": 96,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "IN_SEASON_KEEP_INTENSITY": 36,
+   "PLANNED_REST_DAY": 36,
+   "DEVELOPMENT_GOAL": 24,
+   "LOWER_BODY_TRAINED_RECENTLY": 24,
+   "GAME_WITHIN_48H": 12,
+   "GAME_TOMORROW": 12
+  },
+  "gameAdded": 12.0,
+  "gameAddedTypes": {
+   "rest": 84,
+   "gymDevelopment": 48,
+   "primer": 12,
+   "None": 24
+  },
+  "gameAddedTaper": 0,
+  "gameAddedReasons": {
+   "IN_SEASON": 144,
+   "NO_PRACTICE_TODAY": 96,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "IN_SEASON_KEEP_INTENSITY": 36,
+   "PLANNED_REST_DAY": 36,
+   "DEVELOPMENT_GOAL": 24,
+   "LOWER_BODY_TRAINED_RECENTLY": 24,
+   "GAME_WITHIN_48H": 12,
+   "GAME_TOMORROW": 12
+  }
+ },
+ {
+  "sport": "Swimming",
+  "every": 4,
+  "gameAdded": 11.8,
+  "gameAddedTypes": {
+   "rest": 102,
+   "gymDevelopment": 48,
+   "primer": 6,
+   "None": 12
+  },
+  "gameAddedTaper": 0,
+  "gameAddedReasons": {
+   "IN_SEASON": 156,
+   "NO_PRACTICE_TODAY": 108,
+   "PLANNED_REST_DAY": 54,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "IN_SEASON_KEEP_INTENSITY": 31,
+   "DEVELOPMENT_GOAL": 18,
+   "LOWER_BODY_TRAINED_RECENTLY": 18,
+   "GAME_WITHIN_48H": 6,
+   "GAME_TOMORROW": 6
+  },
+  "keyEvent": 8.8,
+  "keyEventTypes": {
+   "rest": 102,
+   "gymDevelopment": 48,
+   "primer": 6,
+   "None": 12
+  },
+  "keyEventTaper": 55,
+  "keyEventReasons": {
+   "IN_SEASON": 156,
+   "NO_PRACTICE_TODAY": 108,
+   "TAPER": 55,
+   "PLANNED_REST_DAY": 54,
+   "PRACTICE_TODAY": 48,
+   "SUPPLEMENTAL_SESSION_NOT_NEEDED": 48,
+   "SPORT_PROVIDES_CONDITIONING": 48,
+   "IN_SEASON_KEEP_INTENSITY": 35,
+   "DEVELOPMENT_GOAL": 20,
+   "LOWER_BODY_TRAINED_RECENTLY": 20,
+   "GAME_WITHIN_48H": 6,
+   "GAME_TOMORROW": 6
+  }
+ }
+]

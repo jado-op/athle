@@ -1,7 +1,7 @@
 # Finding register
 
 The one list of what Project Zero found and where each point stands. Updated in the same commit as any change of status.
-Last updated 2026-12-22. Corrections are on `claude/vigilant-hypatia-r1rwtg`, **not on master and in no build**.
+Last updated 2026-12-23. Corrections are on `claude/vigilant-hypatia-r1rwtg`, **not on master and in no build**.
 
 **How to read it**
 
@@ -112,12 +112,39 @@ The app saved assumed values in the same place as the athlete's own, so nothing 
 | N17 | One-tap marks, practice kinds and push-up counts vanish when a second phone or a restore takes the server's copy | The backup can't carry dictionaries or dates and deletes what it can't carry (`CloudSync.swift:300, 501`) | Encode them; never delete what can't be expressed | open | documented for Campus | Includes the known `revisionSeen` gap. Coordinate with #24 |
 | N18 | The export leaves out most of what is stored | Written early, never extended | Export everything the athlete gave | open (*read*) | none | A legal question too |
 | N19 | Injury history, tired muscles and devices are asked for and never used | [Unused answers](stage-2/01-athlete-model.md) | Use or stop asking | decision D9 | – | – |
-| N20 | Two warning rules of our own can meet: jumps on the day after 24 landings | Before this work, for one simulated athlete returning from a break | Look at the rule | open | simulator finds it | Not caused by the corrections |
+| N20 | Two warning rules of our own can meet: jumps on the day after 24 landings | Before this work, for one simulated athlete returning from a break | Cause found, see T16 | decision J3 | simulator finds it | Not caused by the corrections |
 | N21 | Private calendar links, practice notes, game reflections and chosen "struggles" are stored readable on our server | New names go up readable unless someone thinks of sealing them (`CloudSync.settingGroup`) | Seal these groups; a test for every new name | open | none | [Handover](04-privacy-handover.md), decision P2 |
 | N22 | The 111 simulated athletes never met a step up during a return from pain, so the simulator could not see N6 | Found by breaking the rule on purpose | Two athletes and a planted fault added (`f104e60`, `d51b9c4`) | corrected | simulator | Other rules may have the same blind spot: stage 3 |
 | N23 | A head-injury pause ended when the athlete saved "Kind of day", found through search, without a doctor | Every caller could overwrite the status | Only the Safety Center's button ends it (`86f3d56`) | corrected | Xcode, green on the Mac | ATHLE believes the athlete that a doctor cleared them |
 
-Stage 3 has its own list, T1 to T13: [training and long-term development](stage-3/00-training-and-development.md#what-we-found). None is corrected yet.
+**Independent review, 2026-12-23** (Jacob's Claude session): N23 and N6 approved, N5 approved with required fixes S1 to S5, more points on Tell and "Delete twin".
+[Part 1](https://github.com/jado-op/athle/issues/39#issuecomment-7974973819), [part 2](https://github.com/jado-op/athle/issues/39#issuecomment-7982117460), [safety verdict](https://github.com/jado-op/athle/issues/39#issuecomment-8000077655).
+That session corrects the Tell and training findings and prepares S1 to S5; not repeated here. So **"corrected" for N5, `c2eac8a` (Tell) and `bae0618` (Delete twin) means: approach right, fixes required.**
+
+## Stage 3 and 3b
+
+T1 to T13 are described in [stage 3](stage-3/00-training-and-development.md#what-we-found), the rest in [stage 3B](stage-3b/README.md).
+
+| ID | What the athlete gets | Status | Proof | Next |
+|---|---|---|---|---|
+| T13 | One step up at almost every good workout | **corrected** (`ec3dc3e`), not on master | Linux, Xcode green | Review; Jacob confirms (J0) |
+| T1 | Misses reps, gets the same weight again (29 of 9,108 times less) | decision D2, J2, coach | [four years](stage-3b/02-four-years.md) | Ask why, offer less |
+| T2 | "One more steady session" that never comes | open | run | Change the sentence |
+| T3 | 2.5 kg steps for light weights too | coach | run | Smaller steps or reps first |
+| T4 | "Stalled" on 70 % of gym days for the most reliable athlete | decision D3 | run | "Keeping strength" |
+| T5 | Experience asked once; **changing it doubles the sets overnight** | decision J4, coach | [clean test](experiments/four-years/levels.txt) | Come in over weeks |
+| T6 | No second season; year four is all off-season | decision D4 | run | Offer the next season |
+| T7 | No direction beyond two weeks | decision D1 | run | Concept B |
+| T8 | No ceiling for hand-held weights | coach | run | Offer another exercise |
+| T9 | Easier week counted from the sign-up date | coach | read | After hard weeks |
+| T10 | Only one sport counts | open | run | Practice of both first |
+| T11 | A lighter week cut twice, or not lighter than last week | open, **cause not settled** | simulator alarms | Fairer long-run check, then judge |
+| T12 | 17 planning reasons no simulated athlete reached | open | run | More athletes |
+| T14 | Bodyweight reps and holds step up after every good workout | decision Jacob | read, run | The same rule as T13 |
+| T15 | Never says whether a dumbbell weight is per hand or both | open | read | One word beside the weight |
+| T16 | Jumps on two days in a row: 50 of 60 landing exercises are not remembered (cause of N20) | decision J3 | run, 84 times | Count the dose, not the group (`TodayEngine.swift:395`) |
+| T17 | "30 minutes" changes nothing on gym days (part of N10) | decision J5 | run; app code read (`GymStore.swift:338`) | Ceiling for the gym planner |
+| T18 | Same weight, or more, after six and more weeks away (11 of 11) | coach | run | Start below, together with the athlete |
 
 *N5 stands under privacy only because the safety gate and the wipe were checked together; it is a safety fault.*
 
@@ -135,5 +162,7 @@ Stage 3 has its own list, T1 to T13: [training and long-term development](stage-
 | `57a6b65` | N5 and N6: the safety gate |
 | `f104e60`, `d51b9c4` | Simulator checks for N6 |
 | `86f3d56` | N23: head-injury pause |
+| `6455435`, `ec3dc3e` | T13: tests first, then the weight rule |
+| `c78dd52` | Screen tests for illness and head-injury pause |
 
 No training volume, formula or medical rule was added. Two existing rules reach further than before: the 14-day comeback also holds the weight (A6), and temperature no longer counts alone (C3).

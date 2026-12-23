@@ -1,6 +1,6 @@
 # The weight rule, corrected (finding T13)
 
-Project Zero stage 3B, part 1. Requested by Dominik on 2026-12-23. **Awaiting review and Jacob's confirmation; not on master.**
+Project Zero stage 3B, part 1. Requested by Dominik on 2026-12-23. **iPhone build and tests green ([run](https://github.com/jado-op/athle/actions/runs/51380971541)). Awaiting review and Jacob's confirmation; not on master.**
 
 ## What a qualifying workout is
 

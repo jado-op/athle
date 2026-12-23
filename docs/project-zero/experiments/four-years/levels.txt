@@ -1,0 +1,24 @@
+basketball · beginner to intermediate          before:  22.6 strength sets a week, 3.0 gym days,  18 min each
+                                               after:   46.8 strength sets a week, 2.8 gym days,  34 min each
+cross-country · beginner to intermediate       before:  21.4 strength sets a week, 3.0 gym days,  21 min each
+                                               after:   48.3 strength sets a week, 3.0 gym days,  34 min each
+volleyball · beginner to intermediate          before:  21.7 strength sets a week, 3.0 gym days,  22 min each
+                                               after:   51.5 strength sets a week, 3.0 gym days,  41 min each
+basketball · intermediate to experienced       before:  48.7 strength sets a week, 3.0 gym days,  33 min each
+                                               after:   71.3 strength sets a week, 2.0 gym days,  44 min each
+cross-country · intermediate to experienced    before:  46.9 strength sets a week, 2.9 gym days,  35 min each
+                                               after:   65.8 strength sets a week, 2.0 gym days,  45 min each
+volleyball · intermediate to experienced       before:  49.3 strength sets a week, 3.0 gym days,  40 min each
+                                               after:   78.3 strength sets a week, 2.0 gym days,  51 min each
+basketball · 60 to 30 minutes                  before:  52.3 strength sets a week, 3.0 gym days,  36 min each
+                                               after:   51.7 strength sets a week, 3.0 gym days,  34 min each
+cross-country · 60 to 30 minutes               before:  49.9 strength sets a week, 3.0 gym days,  35 min each
+                                               after:   51.3 strength sets a week, 3.0 gym days,  36 min each
+volleyball · 60 to 30 minutes                  before:  46.3 strength sets a week, 2.9 gym days,  40 min each
+                                               after:   50.3 strength sets a week, 3.0 gym days,  41 min each
+basketball · nothing changed                   before:  49.6 strength sets a week, 3.0 gym days,  34 min each
+                                               after:   46.8 strength sets a week, 2.8 gym days,  34 min each
+cross-country · nothing changed                before:  49.1 strength sets a week, 3.0 gym days,  35 min each
+                                               after:   50.3 strength sets a week, 3.0 gym days,  36 min each
+volleyball · nothing changed                   before:  49.6 strength sets a week, 3.0 gym days,  40 min each
+                                               after:   50.5 strength sets a week, 3.0 gym days,  40 min each
