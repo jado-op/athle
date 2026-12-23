@@ -214,7 +214,7 @@ enum HealthWorkoutInbox {
 
     /// "Strength training · from your Apple Watch" → "Strength training".
     static func activity(of session: Session) -> String {
-        (session.notes ?? "Workout").components(separatedBy: " · ").first ?? "Workout"
+        WorkoutNote.activity(session.notes)
     }
 
     /// What an imported workout did to the body map: the picked exercises
@@ -304,7 +304,7 @@ enum HealthWorkoutInbox {
             existing.sessionRPE = answer.rating
             let old = activity(of: existing)
             let merged = merge(old == "Workout" ? [] : old.components(separatedBy: ", ").flatMap { $0.components(separatedBy: " and ") }, names)
-            existing.notes = tr("\(toldTitle(merged)) · told ATHLE")
+            existing.notes = WorkoutNote.told(toldTitle(merged))
             if !regions.isEmpty { SessionKinds.record(existing.clientId, .gym) }
             bump()
             try? context.save()
@@ -316,7 +316,7 @@ enum HealthWorkoutInbox {
         // Told for today, it stays today: just after midnight it never starts yesterday.
         let start = max(end.addingTimeInterval(-Double(length) * 60), calendar.startOfDay(for: day))
         let session = Session(startedAt: start, endedAt: end, sessionRPE: rating, minutes: length,
-                              source: .phone, notes: tr("\(toldTitle(names)) · told ATHLE"), syncedAt: now, athlete: athlete)
+                              source: .phone, notes: WorkoutNote.told(toldTitle(names)), syncedAt: now, athlete: athlete)
         context.insert(session)
         if !regions.isEmpty { SessionKinds.record(session.clientId, .gym) }
         map[session.clientId] = toldPrefix + session.clientId
@@ -428,7 +428,7 @@ enum HealthWorkoutInbox {
             let session = Session(startedAt: workout.start, endedAt: workout.end,
                                   sessionRPE: workout.effort(age: age),
                                   minutes: workout.minutes, source: .watch, healthKitWorkoutId: id,
-                                  notes: tr("\(workout.activity) · from your \(workout.device)"), syncedAt: now, athlete: athlete)
+                                  notes: WorkoutNote.imported(workout.activity, device: workout.device), syncedAt: now, athlete: athlete)
             context.insert(session)
             if WorkoutTagging.kind(ofActivity: workout.activity) == .strength { SessionKinds.record(session.clientId, .gym) }
             logCardio(session: session.clientId, workout: workout, activity: workout.activity)
@@ -463,6 +463,8 @@ enum HealthWorkoutInbox {
         let later = snoozed
         return sessions
             .filter { isImported($0) && answered[$0.clientId] == nil && !skip.contains($0.clientId) }
+            // From before the athlete joined: logged quietly, never the first question of a new app (F317).
+            .filter { session in session.athlete.map { (session.endedAt ?? session.startedAt) >= $0.createdAt } ?? true }
             .filter { later[$0.clientId].map { now.timeIntervalSince($0) > 3 * 3600 } ?? true }
             .filter { WorkoutTagging.stillAskable(workoutEnd: $0.endedAt ?? $0.startedAt, now: now) }
             .max { $0.startedAt < $1.startedAt }
@@ -495,8 +497,8 @@ enum HealthWorkoutInbox {
             cardioLog = log
         }
         if let named = answer.activity {
-            let device = (session.notes ?? "").components(separatedBy: " · from your ").dropFirst().first ?? "watch"
-            session.notes = tr("\(named) · from your \(device)")
+            let device = WorkoutNote.device(session.notes)
+            session.notes = WorkoutNote.imported(named, device: device)
             if WorkoutTagging.kind(ofActivity: named) == .strength {
                 SessionKinds.record(session.clientId, .gym)
             } else if SessionKinds.kind(of: session.clientId) == .gym {
@@ -568,7 +570,7 @@ enum HealthWorkoutInbox {
     static func saveAsPractice(_ session: Session, sportSlug: String, kind: String?, rating: Int?, context: ModelContext,
                                calendar: Calendar = .current) {
         let day = DayKey.of(session.startedAt, calendar: calendar)
-        let device = (session.notes ?? "").components(separatedBy: " · from your ").dropFirst().first ?? "watch"
+        let device = WorkoutNote.device(session.notes)
         // The watch's own estimate stands in for "how hard" only until the athlete rates it.
         let effort = rating ?? session.sessionRPE ?? WearableLoad.effort(averageHeartRate: nil, minutes: session.minutes, age: 16)
         var fresh = PracticeLog(day: day, sportSlug: sportSlug, types: [], hard: PracticeLog.hard(fromRPE: effort), went: 0, mood: 0,
