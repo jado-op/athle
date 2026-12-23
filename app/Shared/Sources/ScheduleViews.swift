@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// "My week" (F209): the seven days at the top (tap = practice, each with its time), everything else one closed list with
+/// "Practice days" (F209, canon 3.6): the seven days at the top (tap = practice, each with its time), everything else one closed list with
 /// its value on the right. Changes save at once. Connected calendars, one-time practices, exams, school hours and the
 /// usual game time stay on this page, one tap down.
 struct ScheduleSheet: View {
@@ -17,13 +17,14 @@ struct ScheduleSheet: View {
     @State private var examNextWeek = ScheduleStore.isManualExamWeek(Calendar.current.date(byAdding: .day, value: 7, to: .now) ?? .now)
     @State private var addingCalendar = false
     @State private var showingPaywall = false
-    @State private var editingPracticeDays = false
     @State private var feedPendingRemoval: CalendarFeed?
     @State private var refreshing = false
     @State private var extras = ExtraPractices.all
     @State private var addingTraining = false
     @AppStorage(GameTime.usualStartKey) private var gameStartMinutes = GameTime.defaultUsualMinutes
     @State private var practiceTimes = PracticeTimes.all
+    /// The practice days were told (or a calendar has them): "no team practice" counts too.
+    @State private var answered = PracticeSchedule.isSet
     @State private var editingDay: Int?
     @State private var subpage: Subpage?
 
@@ -48,7 +49,7 @@ struct ScheduleSheet: View {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     if let subpage {
                         Button { self.subpage = nil } label: {
-                            Label("My week", systemImage: "chevron.left")
+                            Label("Practice days", systemImage: "chevron.left")
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.secondaryText)
                                 .frame(minHeight: 44)
@@ -99,14 +100,6 @@ struct ScheduleSheet: View {
                     onChanged()
                 }
             }
-            .sheet(isPresented: $editingPracticeDays) {
-                PracticeDaysSheet(selection: practiceDays) { days in
-                    PracticeSchedule.weekdays = days
-                    practiceDays = days
-                    editingPracticeDays = false
-                    onChanged()
-                }
-            }
             .confirmationDialog(
                 "Disconnect this calendar?", isPresented: Binding(
                     get: { feedPendingRemoval != nil }, set: { if !$0 { feedPendingRemoval = nil } }
@@ -129,8 +122,10 @@ struct ScheduleSheet: View {
 
     /// "When do you practice?" — the sport's own word for it.
     private var header: some View {
-        ScreenTitle(words.practice == "practice" ? "When do you practice?" : tr("When is your \(words.practice)?"),
-                    subtitle: "Your workouts fit around it.")
+        let sport = AthleteStats.sportName(athlete)
+        let question = !words.team && !sport.isEmpty ? tr("When do you train for \(sport.inSentence)?")
+            : words.practice == "practice" ? "When do you practice?" : tr("When is your \(words.practice)?")
+        return ScreenTitle(question, subtitle: "Your workouts fit around it.")
     }
 
     /// M T W T F S S: a tap switches a day on or off, saved at once.
@@ -144,6 +139,7 @@ struct ScheduleSheet: View {
                     if on { days.remove(weekday) } else { days.insert(weekday) }
                     PracticeSchedule.weekdays = days
                     practiceDays = days
+                    answered = true
                     onChanged()
                 } label: {
                     Text(symbols[weekday - 1])
@@ -178,7 +174,7 @@ struct ScheduleSheet: View {
                                 .font(.body)
                                 .foregroundStyle(practiceTimes[weekday] == nil ? AppTheme.secondaryText : AppTheme.ink)
                             if words.hasKinds, let kind = words.kind(named: practiceKinds[weekday]) ?? words.kinds.first {
-                                Text("· \(kind.name)").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                                Text(verbatim: "· \(AppLanguage.t(kind.name))").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                             }
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
@@ -190,9 +186,13 @@ struct ScheduleSheet: View {
                 }
             }
             .scheduleRowCard()
+        }
+        // Also before the first day is picked: "none" is an answer, and it is asked only until it is given.
+        if !picked.isEmpty || !answered {
             Button("I have no team practice") {
                 PracticeSchedule.weekdays = []
                 practiceDays = []
+                answered = true
                 onChanged()
             }
             .font(.subheadline.weight(.medium))
@@ -217,13 +217,14 @@ struct ScheduleSheet: View {
         let comingExtras = extras.filter { $0.day >= DayKey.of(.now, calendar: calendar) }.count
         let examsText: String = examThisWeek ? tr("This week") : (examNextWeek ? tr("Next week") : tr("None"))
         let schoolSet = !SchoolHours.ends.isEmpty
-        let rows: [(Subpage, String, String)] = [
+        var rows: [(Subpage, String, String)] = [
             (.calendars, "Team calendar", feeds.isEmpty ? tr("Connect") : tr("\(feeds.count) connected")),
             (.oneTime, "One-time practice", comingExtras == 0 ? tr("Add") : "\(comingExtras)"),
             (.exams, "Exams", examsText),
             (.school, "School ends", schoolSet ? tr("Set") : tr("Add")),
-        ] + (needsUsualGameTime ? [(.gameTime, "Usual game time", gameStartLabel)] : [])
-          + (upcoming.isEmpty ? [] : [(.coming, "Coming from your calendar", "\(upcoming.count)")])
+        ]
+        if needsUsualGameTime { rows.append((.gameTime, "Usual game time", gameStartLabel)) }
+        if !upcoming.isEmpty { rows.append((.coming, "Coming from your calendar", "\(upcoming.count)")) }
         return VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                 if index > 0 { Divider().overlay(AppTheme.hairline) }
@@ -426,12 +427,6 @@ struct ScheduleSheet: View {
                 gameStartMinutes = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
             }
         )
-    }
-
-    private var practiceDayNames: String {
-        let symbols = calendar.shortWeekdaySymbols
-        // Monday first.
-        return practiceDays.sorted { ($0 + 5) % 7 < ($1 + 5) % 7 }.map { symbols[($0 - 1) % 7] }.joined(separator: ", ")
     }
 
     // MARK: - Exams
@@ -895,7 +890,8 @@ struct AddCalendarSheet: View {
             role = value
             if var feed = checkedFeed {
                 feed.role = value
-                feed.name = feedName(value)
+                // A calendar from the phone keeps its own name; a pasted link has none, so it is named by its role.
+                if !feed.url.hasPrefix(PhoneCalendars.prefix) { feed.name = feedName(value) }
                 checkedFeed = feed
             }
         } label: {

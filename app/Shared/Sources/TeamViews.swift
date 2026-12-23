@@ -223,7 +223,6 @@ struct MyTeamView: View {
     @State private var joinedName: String?
     /// Joining shares daily data with an adult: the athlete agrees to exactly what, first.
     @State private var agreed = false
-    @State private var showsShared = false
     /// Under 16 in the EU: joining waits for a parent's OK.
     var consent = ParentConsentGate()
 
@@ -251,8 +250,8 @@ struct MyTeamView: View {
                         Text(thanks).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    if showsTeamPage {
-                        ForEach(members) { team in teamSection(team, showsName: members.count > 1) }
+                    // An athletic trainer's health board comes first, also for someone who is in no team as an athlete.
+                    if showsTeamPage || step == .code {
                         ForEach(teams?.trainer ?? []) { team in
                             Button { trainerTeam = team } label: {
                                 ListRow(systemImage: "cross.case.fill", color: AppTheme.danger, title: team.name, detail: "You're the athletic trainer")
@@ -260,16 +259,18 @@ struct MyTeamView: View {
                             }
                             .buttonStyle(.pressable)
                         }
+                    }
+                    if showsTeamPage {
+                        ForEach(members) { team in teamSection(team, showsName: members.count > 1) }
                         bottomLinks
                     } else {
                         switch step {
-                        case .code: codePage
+                        case .code: codePage; trainerLink
                         case .details: detailsPage
                         case .done: donePage
                         }
-                        if step == .code { trainerLink }
                     }
-                    if showsTrainerForm { trainerForm }
+                    if showsTrainerForm, showsTeamPage || step == .code { trainerForm }
                 }
                 .padding(.horizontal, Layout.page)
                 .padding(.top, Layout.titleTop)
@@ -310,7 +311,7 @@ struct MyTeamView: View {
             switch step {
             case .code: ScreenTitle("What's your team code?", subtitle: "Your coach gives it to you. It's 6 letters and numbers.")
                     .padding(.bottom, Space.s)
-            case .details: ScreenTitle(teamName.map { tr("Join \($0)?") } ?? tr("Join this team?"))
+            case .details: ScreenTitle(teamName.map { tr("Join \($0)") } ?? tr("Join this team"))
                     .padding(.bottom, Space.s)
             case .done: ScreenTitle("You're in.").padding(.bottom, Space.s)
             }
@@ -320,10 +321,6 @@ struct MyTeamView: View {
     /// Page 1: one big code field, the scan button is in it.
     private var codePage: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            if consent.isNeeded, PendingTeamJoin.current != nil {
-                Text("A code is waiting for your parent's yes.")
-                    .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
-            }
             CodeField(placeholder: "Team code, like K7MP3Q", text: $code)
             Button(working ? "Looking…" : "Next") { Task { await next() } }
                 .buttonStyle(.primary)
@@ -341,35 +338,19 @@ struct MyTeamView: View {
                 .fieldSurface()
             Text("Your coach sees only the name you type here.")
                 .font(.footnote).foregroundStyle(AppTheme.secondaryText)
+            coachSees(joining: true)
             VStack(alignment: .leading, spacing: Space.xs) {
-                Text(tr("Ready · \(sampleName) · 3 workouts · 140 min"))
+                Text("Example").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+                Text(tr("\(sampleName) · Ready · 3 workouts, 140 min"))
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
-                    .padding(Layout.tile)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius))
-                Text("This is what your coach sees, starting with your last 14 days. Never what you write.")
+                Text("Last 14 days: 9 check-ins, 7 ready, 2 steady")
                     .font(.footnote).foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
             }
-            DisclosureGroup(isExpanded: $showsShared) {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    ForEach(["Your team name, not your real name",
-                             "Every day, for the last 14 days: if you checked in, and if you're ready, a bit tired or should take it easy",
-                             "This week: how many workouts and minutes"], id: \.self) { line in
-                        Label(line, systemImage: "eye")
-                            .font(.footnote).foregroundStyle(AppTheme.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text("Never your reflections, notes, twin or anything you wrote. Pain only if you turn it on later. Leave any time.")
-                        .font(.footnote).foregroundStyle(AppTheme.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.top, Space.xs)
-            } label: {
-                Text("Exactly what's shared").font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.ink)
-            }
-            .tint(AppTheme.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(Layout.tile)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius))
             if consent.isNeeded {
                 Text("You're under 16, so a parent has to say yes first. We'll keep the code.")
                     .font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.ink)
@@ -386,16 +367,46 @@ struct MyTeamView: View {
                 Toggle("I'm OK with that", isOn: $agreed)
                     .font(.subheadline.weight(.medium))
                     .tint(AppTheme.accent)
-                Button(working ? "Joining…" : "Join and share this") { Task { await join() } }
+                Button(working ? "Joining…" : "Join") { Task { await join() } }
                     .buttonStyle(.primary)
                     .disabled(working || !agreed || nickname.trimmingCharacters(in: .whitespaces).count < 2)
             }
-            Button("Not this team") { reset() }
+            Button("Not this team") {
+                PendingTeamJoin.current = nil
+                reset()
+            }
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
                 .frame(minHeight: 44)
         }
-        .onAppear { if consent.isNeeded { savePending() } }
+        .onAppear { savePending() }
+        .onChange(of: nickname) { savePending() }
+    }
+
+    /// Everything the coach gets, always the whole list (canon 3.6: every fact stays).
+    private func coachSees(joining: Bool) -> some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            if joining {
+                Text("Your coach sees:").font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.ink)
+            }
+            ForEach(["Your team name, not your real name",
+                     "Every day, for the last 14 days: if you checked in, and if you're ready, steady or should go easy",
+                     "This week: how many workouts and minutes"], id: \.self) { line in
+                Label(line, systemImage: "eye")
+                    .font(.footnote).foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text("Never what you write. Never your page What ATHLE knows about you.")
+                .font(.footnote).foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            if joining {
+                Text("Pain only if you turn it on later.")
+                    .font(.footnote).foregroundStyle(AppTheme.secondaryText)
+            }
+            Text("Leave any time.")
+                .font(.footnote).foregroundStyle(AppTheme.secondaryText)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var sampleName: String { nickname.trimmingCharacters(in: .whitespaces).count >= 2 ? nickname : "Maya" }
@@ -431,25 +442,7 @@ struct MyTeamView: View {
                 Spacer(minLength: 0)
                 teamMenu(team)
             }
-            DisclosureGroup(isExpanded: $showsShared) {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    ForEach(["Your team name, not your real name",
-                             "Every day, for the last 14 days: if you checked in, and if you're ready, a bit tired or should take it easy",
-                             "This week: how many workouts and minutes"], id: \.self) { line in
-                        Label(line, systemImage: "eye")
-                            .font(.footnote).foregroundStyle(AppTheme.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text("Never your reflections, notes, twin or anything you wrote. Leave any time.")
-                        .font(.footnote).foregroundStyle(AppTheme.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.top, Space.xs)
-            } label: {
-                Text("What your coach sees").font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
-                    .frame(minHeight: 44, alignment: .leading)
-            }
-            .tint(AppTheme.secondaryText)
+            FoldGroup("What your coach sees") { coachSees(joining: false) }
             .cardStyle(padding: Layout.tile)
             ShareHealthToggle(team: team)
             fromCoach(team)
@@ -457,7 +450,7 @@ struct MyTeamView: View {
     }
 
     @ViewBuilder private func fromCoach(_ team: APIClient.Teams.Joined) -> some View {
-        let workouts = CoachAssignments.cached.filter { $0.teamId == team.id }.prefix(3)
+        let workouts = CoachAssignments.cached.filter { $0.teamId == team.id && $0.date >= DayKey.of(.now) }.sorted { $0.date < $1.date }.prefix(3)
         let notes = TeamAnnouncements.cached.filter { $0.teamId == team.id }.prefix(3)
         VStack(alignment: .leading, spacing: Space.xs) {
             Text("From your coach").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
@@ -465,7 +458,7 @@ struct MyTeamView: View {
                 Text("Nothing from your coach yet.").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
             }
             ForEach(Array(workouts), id: \.id) { workout in
-                Text(tr("\(Self.weekday(workout.date)) · \(workout.title) · \(Self.exercises(workout.items.count))"))
+                Text(verbatim: "\(Self.weekday(workout.date)) · \(workout.title) · \(Self.exercises(workout.items.count))")
                     .font(.subheadline).foregroundStyle(AppTheme.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -534,9 +527,20 @@ struct MyTeamView: View {
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             CodeField(placeholder: "Trainer code", text: $trainerCode)
-            Button("Join as athletic trainer") { Task { await joinAsTrainer() } }
-                .buttonStyle(.secondary)
-                .disabled(working || consent.isNeeded || trainerCode.count < 6)
+            if consent.isNeeded {
+                ParentConsentCard()
+            } else if signedOut, let athlete = athletes.first {
+                Text("Teams need an account.")
+                    .font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.ink)
+                TeamSignInCard(athlete: athlete) {
+                    signedOut = false
+                    Task { await load() }
+                }
+            } else {
+                Button("Join as athletic trainer") { Task { await joinAsTrainer() } }
+                    .buttonStyle(.secondary)
+                    .disabled(working || trainerCode.count < 6)
+            }
         }
         .cardStyle()
     }
@@ -547,17 +551,20 @@ struct MyTeamView: View {
     private func start() {
         if let initialCode, code.isEmpty {
             code = initialCode
+            // Someone who is in a team already gets the new team's page, not the old one's.
+            joiningAnother = true
             Task { await next() }
-        } else if code.isEmpty, !consent.isNeeded, let pending = PendingTeamJoin.current {
+        } else if code.isEmpty, let pending = PendingTeamJoin.current {
             code = pending.code
             nickname = pending.name
             teamName = pending.teamName
+            joiningAnother = true
             step = .details
         }
     }
 
     private func savePending() {
-        guard code.count >= 6 else { return }
+        guard consent.isNeeded, code.count >= 6 else { return }
         PendingTeamJoin.current = PendingTeamJoin.Entry(code: code.trimmingCharacters(in: .whitespaces).uppercased(),
                                                        name: nickname, teamName: teamName)
     }
@@ -617,8 +624,8 @@ struct MyTeamView: View {
             PendingTeamJoin.current = nil
             message = nil
             joinedName = teamName
-            await load()
             step = .done
+            await load()
             await CoachAssignments.refresh(apiClient: apiClient)
         } catch {
             message = Self.joinMessage(for: error)
@@ -627,7 +634,10 @@ struct MyTeamView: View {
     }
 
     private func joinAsTrainer() async {
-        guard let token = try? KeychainTokenStore().read() else { return }
+        guard let token = try? KeychainTokenStore().read() else {
+            signedOut = true
+            return
+        }
         working = true
         do {
             try await apiClient.joinAsTrainer(code: trainerCode.uppercased(), sessionToken: token)
@@ -665,6 +675,8 @@ struct MyTeamView: View {
             try await apiClient.leaveTeam(id: team.id, sessionToken: token)
             message = nil
             await load()
+            // The team's workouts leave Home with it.
+            await CoachAssignments.refresh(apiClient: apiClient)
         } catch {
             message = "Couldn't leave the team — check your connection and try again. Until then your coach still sees you."
         }
@@ -769,6 +781,7 @@ struct CoachView: View {
                                 guard let token = try? KeychainTokenStore().read() else { return }
                                 working = true
                                 do {
+                                    let before = Set((teams?.coaching ?? []).map(\.id))
                                     let name = newTeamName.trimmingCharacters(in: .whitespaces)
                                     try await apiClient.createTeam(name: name, sessionToken: token)
                                     newTeamName = ""
@@ -776,7 +789,7 @@ struct CoachView: View {
                                     Task { await PushSettings.enable() }
                                     await load()
                                     // The new team opens by itself, and its invite with it.
-                                    if let made = teams?.coaching.last(where: { $0.name == name }) {
+                                    if let made = teams?.coaching.first(where: { !before.contains($0.id) }) {
                                         justMade = true
                                         openTeam = made
                                     }
@@ -968,7 +981,7 @@ struct TeamBoardView: View {
     private var summaryLine: String? {
         guard let members = board?.members, !members.isEmpty else { return nil }
         let checked = members.filter(\.checkedInToday).count
-        let look = members.filter { BoardBand.rank($0) <= 2 }.count
+        let look = members.filter { BoardBand.needsALook($0) }.count
         return look == 0 ? tr("\(checked) checked in") : tr("\(checked) checked in · \(look) to look at")
     }
 
@@ -1046,10 +1059,11 @@ struct TeamBoardView: View {
 
     /// One line per athlete; a tap opens the 14 days, the week and a note.
     private func memberRow(_ member: APIClient.TeamReadiness.Member) -> some View {
-        let open = openMember == member.nickname
+        let id = member.memberId ?? member.nickname
+        let open = openMember == id
         let paused = member.health?.paused == true
         return VStack(alignment: .leading, spacing: Space.xs) {
-            Button { openMember = open ? nil : member.nickname } label: {
+            Button { openMember = open ? nil : id } label: {
                 HStack(spacing: Space.s) {
                     Circle().fill(paused ? AppTheme.danger : color(member.checkedInToday ? member.readiness : nil)).frame(width: 14, height: 14)
                     Text(member.nickname).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
@@ -1062,6 +1076,10 @@ struct TeamBoardView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.pressable)
+            // Pain and a pause are never behind a tap.
+            if let health = member.health, health.paused || health.pain != nil {
+                HealthLine(health: health).padding(.leading, 14 + Space.s)
+            }
             if open {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     Text(tr("\(member.sessionsThisWeek) workouts · \(member.minutesThisWeek) min · \(member.checkInsThisWeek) check-ins this week"))
@@ -1074,9 +1092,6 @@ struct TeamBoardView: View {
                         Text((missed == 1 ? tr("\(missed) check-in missed this week") : tr("\(missed) check-ins missed this week")))
                             .font(.caption)
                             .foregroundStyle(AppTheme.secondaryText)
-                    }
-                    if let health = member.health {
-                        HealthLine(health: health)
                     }
                     if let memberId = member.memberId {
                         Button("Send a note") { noteFor = NoteTarget(memberId, member.nickname) }
@@ -1130,8 +1145,8 @@ struct TeamBoardView: View {
     private func label(_ band: String?) -> String {
         switch band {
         case "GREEN": "Ready"
-        case "AMBER": "A bit tired"
-        case "RED": "Take it easy"
+        case "AMBER": "Steady"
+        case "RED": "Go easy"
         default: "Checked in"
         }
     }
@@ -1357,7 +1372,10 @@ struct AssignWorkoutSheet: View {
 /// anything the athlete wrote. The page says what the parent really sees (F259), one choice first (F241).
 struct ParentSummaryView: View {
     @Environment(\.dismiss) private var dismiss
+    @Query private var athletes: [Athlete]
     @State private var link: URL?
+    /// A link made on this visit hasn't been sent yet: "Send a link", later "Send again".
+    @State private var justMade = false
     @State private var loading = true
     /// Either request threw: the page doesn't know whether a link or an address exists, so it offers nothing to
     /// change (B180). Reset at the start of `load()`.
@@ -1389,10 +1407,17 @@ struct ParentSummaryView: View {
                     } else if loading {
                         ProgressView().frame(maxWidth: .infinity)
                     } else if signedOut {
-                        Text("The parent update needs an account — sign in in Me → Account.")
+                        Text("The parent update needs an account.")
                             .font(.subheadline.weight(.medium))
-                            .foregroundStyle(AppTheme.danger)
+                            .foregroundStyle(AppTheme.ink)
                             .fixedSize(horizontal: false, vertical: true)
+                        if let athlete = athletes.first {
+                            TeamSignInCard(athlete: athlete) {
+                                signedOut = false
+                                loading = true
+                                Task { await load() }
+                            }
+                        }
                     } else if loadFailed {
                         VStack(alignment: .leading, spacing: Space.s) {
                             Text("Couldn't reach the server — check your connection.").foregroundStyle(AppTheme.danger)
@@ -1432,6 +1457,9 @@ struct ParentSummaryView: View {
                 sampleStat("140", tr("minutes"))
                 sampleStat("6/7", tr("check-ins"))
             }
+            Text("They also see how many check-ins and evening reflections you did.")
+                .font(.footnote).foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
             Text("Never what you write.")
                 .font(.footnote.weight(.medium)).foregroundStyle(AppTheme.ink)
         }
@@ -1496,7 +1524,7 @@ struct ParentSummaryView: View {
             #if os(iOS) && !APP_EXTENSION
             if let link {
                 ShareLink(item: link, message: Text("My training week in ATHLE — this page updates every day.")) {
-                    Label(email == nil && !choosingEmail ? "Send a link" : "Send again", systemImage: "square.and.arrow.up")
+                    Label(justMade ? "Send a link" : "Send again", systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(.primary)
             }
@@ -1608,7 +1636,7 @@ struct ParentSummaryView: View {
 
     private func make() async {
         guard let token = try? KeychainTokenStore().read() else { return }
-        do { link = try await apiClient.makeParentLink(sessionToken: token); actionFailed = false } catch { actionFailed = true }
+        do { link = try await apiClient.makeParentLink(sessionToken: token); justMade = true; actionFailed = false } catch { actionFailed = true }
     }
 
     private func switchOff() async {
@@ -1771,12 +1799,12 @@ struct ShareHealthToggle: View {
                 isOn = newValue
                 Task { await save(newValue) }
             })) {
-                Text("Tell my coach when I'm hurt")
+                Text("Share pain with the team")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
             }
             .tint(AppTheme.accent)
-            Text(failed ? "Couldn't save — check your connection." : tr("\(team.name)'s coach and athletic trainer see it. Only where it hurts, and if a head injury stopped your training. Never what you write."))
+            Text(failed ? "Couldn't save — check your connection." : tr("\(team.name)'s coach and athletic trainer see where it hurts, how much, and if a head injury stopped your training. Never what you write."))
                 .font(.caption)
                 .foregroundStyle(failed ? AppTheme.danger : AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1786,10 +1814,16 @@ struct ShareHealthToggle: View {
     }
 
     private func save(_ share: Bool) async {
-        guard let token = try? KeychainTokenStore().read() else { return }
+        guard let token = try? KeychainTokenStore().read() else {
+            // Signed out nothing is shared: the switch never says otherwise.
+            if !DemoTeams.isOn { failed = true; isOn = !share }
+            return
+        }
         do {
             try await apiClient.setShareHealth(teamID: team.id, share: share, sessionToken: token)
             failed = false
+            // The pain page names who sees it, right from now.
+            await TeamSharing.refresh(apiClient: apiClient)
             // Today's pain or pause, so the coach doesn't wait for the next one.
             if share {
                 if let pain = PainStore.report() { HealthShare.send(kind: "pain", areas: pain.areas, level: pain.level) }

@@ -64,7 +64,8 @@ struct EmergencyCardView: View {
     @State private var asksToSave = false
     /// "Don't save" was chosen: the clean-up on disappear must not save what was typed.
     @State private var discarded = false
-    @State private var showsWidgetHelp = false
+    /// What the form started with, a filled-in name included: only something typed after that counts as a change.
+    @State private var baseline = EmergencyCard.load()
 
     /// The card as it would be kept: empty contacts removed.
     private var cleaned: EmergencyCard {
@@ -73,13 +74,13 @@ struct EmergencyCardView: View {
         return copy
     }
 
-    private var hasChanges: Bool { cleaned != saved }
+    private var hasChanges: Bool { cleaned != baseline }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.m) {
-                    ScreenTitle("Emergency card", subtitle: editing && saved.isEmpty ? "Who should we call?" : "For someone helping you. Fill it in with a parent.")
+                    ScreenTitle("Emergency card", subtitle: editing && saved.isEmpty ? nil : "For someone helping you. Fill it in with a parent.")
                         .padding(.bottom, Space.xs) // the title block → the first section: 24
                     if editing {
                         EmergencyCardEditor(card: $card)
@@ -89,28 +90,23 @@ struct EmergencyCardView: View {
                     Button(editing ? "Save" : "Change") {
                         if editing {
                             finish()
+                            editing = card.isEmpty
+                        } else {
+                            editing = true
                         }
-                        editing.toggle()
                     }
                     .buttonStyle(.primary)
                     VStack(alignment: .leading, spacing: Space.xs) {
                         Text("Only on this phone.")
                             .font(.caption)
                             .foregroundStyle(AppTheme.secondaryText)
-                        DisclosureGroup(isExpanded: $showsWidgetHelp) {
+                        FoldGroup("Show it on your Lock Screen") {
                             VStack(alignment: .leading, spacing: Space.xs) {
                                 step("lock.fill", "Touch and hold your Lock Screen, then tap Customize.")
                                 step("plus.rectangle.on.rectangle", "Tap the area under the time and choose the ATHLE widget Emergency.")
                                 step("person.fill.checkmark", "Helpers can then open your card without unlocking your phone.")
                             }
-                            .padding(.top, Space.xs)
-                        } label: {
-                            Text("Show it on your Lock Screen")
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(AppTheme.ink)
-                                .frame(minHeight: 44, alignment: .leading)
                         }
-                        .tint(AppTheme.secondaryText)
                         Text("Also fill in Medical ID in Apple's Health app. Helpers can open it from a locked phone.")
                             .font(.caption)
                             .foregroundStyle(AppTheme.secondaryText)
@@ -133,7 +129,7 @@ struct EmergencyCardView: View {
             }
             // A swipe down never throws away what was typed: it saves (B184).
             .onDisappear { if editing && !discarded && hasChanges { finish() } }
-            .onAppear { prefillName() }
+            .onAppear { fillInName() }
         }
     }
 
@@ -149,14 +145,15 @@ struct EmergencyCardView: View {
         card = cleaned
         card.save()
         saved = card
+        baseline = card
         reloadWidgets()
     }
 
     /// An empty card starts with the athlete's own name.
-    private func prefillName() {
+    private func fillInName() {
         guard card.isEmpty, card.name.isEmpty, let name = prefillName, !name.isEmpty else { return }
         card.name = name
-        saved.name = ""
+        baseline = cleaned
     }
 
     private func reloadWidgets() {
@@ -173,7 +170,7 @@ struct EmergencyCardDisplay: View {
         VStack(alignment: .leading, spacing: Space.s) {
             if !card.name.isEmpty { field("Name", card.name) }
             if !card.allergies.isEmpty { field("Allergies", card.allergies) }
-            if !card.medications.isEmpty { field("Medications", card.medications) }
+            if !card.medications.isEmpty { field("Medicines", card.medications) }
             if !card.medicalNotes.isEmpty { field("Medical notes", card.medicalNotes) }
             ForEach(card.contacts) { contact in
                 let label = contact.relation.isEmpty ? "Call" : tr("Call · \(contact.relation)")
@@ -182,7 +179,7 @@ struct EmergencyCardDisplay: View {
                         HStack(spacing: Space.s) {
                             VStack(alignment: .leading, spacing: Space.xxs) {
                                 Text(label).font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
-                                Text("\(contact.name)  \(contact.phone)").font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
+                                Text(verbatim: "\(contact.name)  \(contact.phone)").font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: 0)
@@ -231,7 +228,7 @@ private struct EmergencyCardEditor: View {
             }
             input("Your name", text: $card.name)
             input("Allergies (e.g. peanuts, penicillin)", text: $card.allergies)
-            input("Medications", text: $card.medications)
+            input("Medicines", text: $card.medications)
             input("Anything a helper should know (e.g. asthma, inhaler in bag)", text: $card.medicalNotes)
         }
         .onAppear { if card.contacts.isEmpty { card.contacts.append(EmergencyCard.Contact()) } }

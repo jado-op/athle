@@ -37,17 +37,6 @@ public struct PaywallView: View {
         _showsAll = State(initialValue: highlight == nil)
     }
 
-    private var features: [ProFeature] {
-        // Only what really is Pro in the app — each has a gate.
-        let all: [ProFeature] = [
-            .myWorkouts, .shareWorkouts, .unlimitedLessons, .skillBlocks,
-            .multipleSports, .fullSeasonCalendar, .detailedTracking, .exerciseProgress, .fullHistory,
-            .videoJumpTest, .visualization, .moreCalendars, .coachWorkouts, .coachNotes,
-        ]
-        guard let highlight, all.contains(highlight) else { return all }
-        return [highlight] + all.filter { $0 != highlight }
-    }
-
     private var selectedProduct: Product? {
         store.products.first { $0.id == selectedID }
     }
@@ -119,7 +108,8 @@ public struct PaywallView: View {
         // "Pro" first, then the tip (K16): what brought the athlete here is named in the sentence.
         AuraCard(.training, focus: .topTrailing) {
             if let highlight, !highlight.proTitle.isEmpty, highlight.proTitle != "ATHLE Pro" {
-                Headline([.strong(highlight.proTitle + "."), .soft(" " + highlight.proBenefit)], size: 32)
+                // Translated before the point and the space go on: the pieces are keys, the glued text isn't.
+                Headline([.strong(AppLanguage.t(highlight.proTitle) + "."), .soft(" " + AppLanguage.t(highlight.proBenefit))], size: 32)
             } else {
                 Headline([.strong("ATHLE Pro."), .soft(" More workouts, lessons and sports.")], size: 32)
             }
@@ -131,7 +121,7 @@ public struct PaywallView: View {
         VStack(alignment: .leading, spacing: Space.s) {
             if !showsAll {
                 Button { showsAll = true } label: {
-                    Text("See all of Pro")
+                    Text("All of Pro, and what's free")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -334,6 +324,11 @@ public struct PaywallView: View {
                             }
                             .font(.subheadline)
                         }
+                        // What it renews at, as readable as the offer itself.
+                        Text(offer.paymentMode == .freeTrial ? tr("Then \(renewal(product))") : offerTerms(offer, regular: product))
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
                     } else {
                         Text(isYearly
                              ? tr("\(product.displayPrice) per year\(product.monthlyEquivalent.map { " · \($0)/month" } ?? "")")

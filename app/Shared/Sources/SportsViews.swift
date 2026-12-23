@@ -402,8 +402,8 @@ struct SportsManagerSheet: View {
     private func remove() {
         guard let sport = pendingRemoval else { return }
         let wasActive = sport.id == athlete.activeSport?.id
-        for game in athlete.competitions where game.sportSlug == sport.sportSlug {
-            modelContext.delete(game)
+        for game in Array(athlete.competitions) where game.sportSlug == sport.sportSlug {
+            CalendarSync.removeForAthlete(game, context: modelContext)
         }
         modelContext.delete(sport)
         pendingRemoval = nil
@@ -509,7 +509,7 @@ struct SportSettingsSheet: View {
     private var info: SportInfo? { allSportsBySlug[sport.sportSlug] }
 
     var body: some View {
-        StepScaffold(title: info?.name ?? displayName(forSlug: sport.sportSlug), subtitle: tr("\(info.map { SportLanguage.of($0.slug).positionLabel } ?? "Position") and season for this sport."),
+        StepScaffold(title: info?.name ?? displayName(forSlug: sport.sportSlug), subtitle: part == .both ? tr("\(info.map { SportLanguage.of($0.slug).positionLabel } ?? "Position") and season for this sport.") : nil,
                      onClose: { dismiss() }, onConfirm: save) {
             if let info, info.hasRoleChoice, part != .season {
                 VStack(alignment: .leading, spacing: Space.s) {
