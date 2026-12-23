@@ -41,18 +41,12 @@ enum CoachAssignments {
 
 /// Pain and training pauses, sent to the server — which keeps them only
 /// while the athlete shares health with a team (My team → Share health).
-/// Silently does nothing offline, signed out or in demo mode.
+/// Offline, a note waits with its day and goes out once there is a connection (`HealthOutboxSender`, in order, at most
+/// a week; XS01). Signed out or in demo mode nothing is kept.
 enum HealthShare {
     @MainActor
     static func send(kind: String, areas: [PainArea] = [], level: PainLevel? = nil, day: Date = .now) {
-        guard !DemoData.isEnabled, let token = try? KeychainTokenStore().read() else { return }
-        let key = DayKey.of(day)
-        let areaNames = areas.map(\.rawValue)
-        let levelName = level?.rawValue
-        Task {
-            try? await APIClient(baseURL: AppConfig.backendBaseURL)
-                .postHealthNote(day: key, kind: kind, areas: areaNames, level: levelName, sessionToken: token)
-        }
+        HealthOutboxSender.add(kind: kind, areas: areas, level: level, day: day)
     }
 }
 
@@ -788,10 +782,10 @@ struct AssignWorkoutSheet: View {
                             Label(item.name, systemImage: "plus.circle")
                                 .font(.body)
                                 .foregroundStyle(AppTheme.ink)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.pressable)
-                        .padding(.vertical, Space.xxs)
                     }
                     if failed {
                         Text("Couldn't send it — check your connection.").foregroundStyle(AppTheme.danger)
