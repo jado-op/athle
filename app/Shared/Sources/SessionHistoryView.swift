@@ -93,6 +93,8 @@ struct SessionDetailView: View {
         let context = modelContext
         let doomed = session
         CloudSync.discard(sessionClientId: clientId)
+        // B101: its push-ups leave the counter with it.
+        for set in session.sets { PushUpStore.removeWorkoutSet(id: set.clientId) }
         if HealthWorkoutInbox.isTold(session) { AthleteContextStore.forgetToldWorkout(on: session.startedAt) }
         // Leave the screen first: a view must never draw a deleted model.
         dismiss()
