@@ -227,7 +227,7 @@ struct TrainingPauseControl: View {
                 .fixedSize(horizontal: false, vertical: true)
             if status == .concussion {
                 Button("A doctor has cleared me") {
-                    DayStatusStore.set(.active, days: nil)
+                    DayStatusStore.clearHeadInjury()
                     HealthShare.send(kind: "cleared")
                     status = .active
                 }

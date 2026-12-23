@@ -454,7 +454,7 @@ struct HomeView: View {
                 TopBarRoute.shared.revision += 1
                 if openDayStatusNext {
                     openDayStatusNext = false
-                    activeSheet = .dayStatus
+                    activeSheet = dayStatusSheet
                 }
                 refreshTwinBriefing()
                 runPendingSearch()
@@ -972,7 +972,7 @@ struct HomeView: View {
         // The one add-a-game form lives in the Competitions hub.
         case .addGame: openHub(.addGame)
         case .history: activeSheet = .history
-        case .dayStatus: activeSheet = .dayStatus
+        case .dayStatus: activeSheet = dayStatusSheet
         case .schedule: activeSheet = .schedule
         case .reflection: activeSheet = .reflection
         case .safety: activeSheet = .safety
@@ -1099,9 +1099,12 @@ struct HomeView: View {
             .environment(\.topBarAction, TopBarAction { handleTopBar($0) })
     }
 
+    /// "Kind of day" can't end a head-injury pause: while paused it leads to the Safety Center.
+    private var dayStatusSheet: HomeSheet { DayStatusStore.status() == .concussion ? .safety : .dayStatus }
+
     private func handleTopBar(_ request: TopBarRoute.Request) {
         switch request {
-        case .today: activeSheet = status == .active ? .todayPlan : .dayStatus
+        case .today: activeSheet = status == .active ? .todayPlan : dayStatusSheet
         case .search: activeSheet = .search
         }
     }
