@@ -31,7 +31,7 @@ We don't fix these a second time. **"N5 is complete" was too strong**: tests had
 | No network | No | Answers are stored on the phone and need no network (*read*) | **Real phone, flight mode** |
 
 The new screen tests are in [`SafetyHoldUITests.swift`](../../../app/ATHLEUITests/SafetyHoldUITests.swift) (`c78dd52`).
-**Mac result for `c78dd52`:** iPhone build and tests, Watch build and Linux checks green. **The UI tests, with these two among them, were still waiting for a Mac** when this was written: [run](https://github.com/jado-op/athle/actions/runs/51380971541).
+**Mac result for `c78dd52`:** all green: iPhone build and tests, UI tests, Watch build, Linux checks ([run](https://github.com/jado-op/athle/actions/runs/51380971541)). 8 UI tests ran and passed, both new ones among them; 15 are screen recordings and tours that are skipped on purpose.
 
 ## Still outstanding, on purpose
 
