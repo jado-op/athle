@@ -20,8 +20,12 @@ enum NowCardActions {
         case .enoughForToday: PutOff.set(.workout)
         case .practiceNormal: practice(.normal, effort: PracticeAnswer.normal, sport: sport)
         case .practiceHard: practice(.hard, effort: PracticeAnswer.hard, sport: sport)
-        case .practiceMissed: practice(.didntGo, effort: nil, sport: sport)
-        case .noPracticeToday: PracticeOverride.set(false, on: DayKey.of(.now))
+        case .practiceMissed:
+            practice(.didntGo, effort: nil, sport: sport)
+            PracticeSkip.set()
+            // A practice the watch logged stays logged; the card still doesn't ask twice.
+            PutOff.set(.practice)
+        case .noPracticeToday: PracticeSkip.set()
         case .backToNormal, .trainAfterAll: DayReset.backToNormal()
         case .finishWorkout:
             let today = athlete.sessions.filter { Calendar.current.isDateInToday($0.startedAt) }
@@ -48,5 +52,22 @@ enum NowCardActions {
             log.rpe = effort
             PracticeLogStore.save(log)
         }
+    }
+}
+
+/// "No practice today", from the card or "Change today": off the schedule, and also when the athlete had said "practice"
+/// for the day before (their own later word wins, else the card would ask again at once).
+@MainActor
+enum PracticeSkip {
+    static func set(on now: Date = .now) {
+        PracticeOverride.set(false, on: DayKey.of(now))
+        EveningPractice.setSkipped(true, on: DayKey.of(now))
+    }
+
+    /// Training after all: the schedule counts again.
+    static func undo(on now: Date = .now) {
+        let day = DayKey.of(now)
+        if PracticeOverride.hasPractice(on: day) == false { PracticeOverride.set(nil, on: day) }
+        EveningPractice.setSkipped(false, on: day)
     }
 }

@@ -13,13 +13,13 @@ enum PainIntake {
     }
 
     /// "Chest pain, or trouble breathing": saved at once, nothing starts today.
-    static func saveChest(now: Date = .now) {
-        store(PainDraft.chest(day: DayKey.of(now), existing: PainStore.report(on: now)), now: now)
+    static func saveChest(also draft: PainDraft? = nil, now: Date = .now) {
+        store(PainDraft.chest(day: DayKey.of(now), existing: PainStore.report(on: now), also: draft?.unsaved ?? []), now: now)
     }
 
     /// "Pause my training" after a knock to the head: paused until a doctor clears the athlete (Safety Center only).
-    static func pauseForHead(now: Date = .now) {
-        PainStore.set(PainDraft.head(day: DayKey.of(now), existing: PainStore.report(on: now)), on: now)
+    static func pauseForHead(also draft: PainDraft? = nil, now: Date = .now) {
+        PainStore.set(PainDraft.head(day: DayKey.of(now), existing: PainStore.report(on: now), also: draft?.unsaved ?? [], level: draft?.level), on: now)
         if DayStatusStore.status() != .concussion {
             DayStatusStore.set(.concussion, days: nil)
             HealthShare.send(kind: "paused")

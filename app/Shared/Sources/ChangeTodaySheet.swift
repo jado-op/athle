@@ -54,6 +54,8 @@ struct ChangeTodaySheet: View {
                          onChanged: { changed() })
             case .away:
                 DayStatusSheet(current: DayStatusStore.status()) { status, days in
+                    // "Normal day" never ends being sick here: that takes its own two questions.
+                    if status == .active, DayStatusStore.status() == .sick || IllnessStore.answer() == .yes { next = .better; return }
                     DayStatusStore.set(status, days: days)
                     next = nil
                     changed()
@@ -179,7 +181,7 @@ struct ChangeTodaySheet: View {
     }
 
     private func cantTrainToday(skipPractice: Bool) {
-        if skipPractice { PracticeOverride.set(false, on: DayKey.of(.now)) }
+        if skipPractice { PracticeSkip.set() }
         let before = PlanStore.shared.thisWeek?.sessions.map(\.date) ?? []
         if !BusyDays.contains(.now) { BusyDays.toggle(.now) }
         // The athlete sees where it went right here, so Home doesn't tell it again.
@@ -217,6 +219,7 @@ enum DayReset {
         if BusyDays.contains(.now) {
             BusyDays.toggle(.now)
             MovedWorkoutStore.save(nil)
+            PracticeSkip.undo()
         }
     }
 }

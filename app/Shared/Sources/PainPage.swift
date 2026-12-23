@@ -56,7 +56,7 @@ struct PainPage: View {
                     VStack(spacing: Space.s) {
                         urgent("Head: a knock, or feeling dizzy", icon: "brain.head.profile", id: "pain.head") { page = .head }
                         urgent("Chest pain, or trouble breathing", icon: "lungs", id: "pain.chest") {
-                            PainIntake.saveChest()
+                            PainIntake.saveChest(also: draft)
                             onSaved()
                             page = .chest
                         }
@@ -136,7 +136,7 @@ struct PainPage: View {
 
     private var head: some View {
         PageWithButton(button: "Pause my training", action: {
-            PainIntake.pauseForHead()
+            PainIntake.pauseForHead(also: draft)
             onSaved()
             page = .headGuide
         }) {

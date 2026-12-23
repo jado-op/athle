@@ -43,6 +43,15 @@ final class PainDraftTests: XCTestCase {
         XCTAssertEqual(Set(PainDraft.places).union([.head, .chest]), Set(PainArea.allCases))
     }
 
+    func testPlacesPickedBeforeTheHeadOrChestAreNotLost() {
+        var draft = PainDraft()
+        draft.tap(.knee)
+        XCTAssertEqual(Set(PainDraft.chest(day: "d", existing: nil, also: draft.unsaved).areas), [.chest, .knee])
+        let head = PainDraft.head(day: "d", existing: nil, also: draft.unsaved, level: .lot)
+        XCTAssertEqual(Set(head.areas), [.head, .knee])
+        XCTAssertEqual(head.level, .lot)
+    }
+
     func testTheTwoQuestions() {
         var q = StartQuestions()
         XCTAssertNil(q.outcome)

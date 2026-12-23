@@ -126,7 +126,12 @@ struct GuardedLiveSession: View {
     private func answered(_ outcome: StartQuestions.Outcome) {
         switch outcome {
         case .go:
-            step = .live(planned)
+            // "No, not sick anymore" can start the easy days after an illness: then the old workout isn't today's.
+            if let planned, TodayEngine.trainingHold() != nil {
+                step = Self.rebuilt(planned, kind: kind, athlete: athlete)
+            } else {
+                step = .live(planned)
+            }
         case .rest:
             // Home's card says what now ("Rest up", "Training is paused").
             dismiss()
@@ -169,6 +174,7 @@ struct GuardedLiveSession: View {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     if hurts { line("We changed it. It leaves out what hurts.") }
                     if IllnessStore.answer() == .unsure { line("Light today. Tell a coach, athletic trainer or parent how you feel.") }
+                    if (IllnessReturn.day() ?? 9) <= 2 { line("Light movement only. Fever or feeling worse? Stop and rest.") }
                 }
                 RowGroup {
                     ForEach(Array(session.items.enumerated()), id: \.offset) { _, item in

@@ -42,14 +42,17 @@ public struct PainDraft: Sendable, Equatable {
         return PainReport.joining(existing, day: day, areas: picked, level: level)
     }
 
+    /// Places tapped but not saved yet: they go along when the head or chest is told, nothing picked is lost.
+    public var unsaved: Set<PainArea> { picked }
+
     /// Chest pain needs no level: it is saved at the strictest one, so the gate stops every workout today.
-    public static func chest(day: String, existing: PainReport?) -> PainReport {
-        PainReport.joining(existing, day: day, areas: [.chest], level: .lot)
+    public static func chest(day: String, existing: PainReport?, also: Set<PainArea> = []) -> PainReport {
+        PainReport.joining(existing, day: day, areas: also.union([.chest]), level: .lot)
     }
 
     /// The head joins what was said before; the pause itself is the day status.
-    public static func head(day: String, existing: PainReport?) -> PainReport {
-        PainReport.joining(existing, day: day, areas: [.head], level: existing?.level ?? .some)
+    public static func head(day: String, existing: PainReport?, also: Set<PainArea> = [], level: PainLevel? = nil) -> PainReport {
+        PainReport.joining(existing, day: day, areas: also.union([.head]), level: level ?? existing?.level ?? .some)
     }
 }
 
