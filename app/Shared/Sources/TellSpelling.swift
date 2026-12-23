@@ -72,142 +72,147 @@ public enum TellSpelling {
     adduktoren aerobicfitness afraid after afternoon again against agile agility ahnung airdyne alive all alla allenamento \
     alles almost alright also always amazing amiga amigo and anderthalb anfang angehauen angeschlagen angestoßen angst \
     ankle ankles annual another anpfiff anstatt anstoß anstrengend antritt antun anxiety anxious any anymore aplazado apr \
-    april arch are aren arm arme arms arnold arrive arsch asking assault assist assists atemnot athletiktraining atmen \
-    attend auf aufgeregt aufgeschlagen aufregung auftreten aug augen august aus ausdauer ausfallschritte ausflug \
-    ausgefallen ausgelaugt auswärts auswärtsspiel award away awful back bad badly ball band bands bandscheibe banged bank \
-    bankdrücken bar barbell barbells barely baseline battery bauch bauchübungen beat beaten because become bed bedeutet \
-    been beenden beep beerdigung before begin beginning beginnt begins behind bei beim bein beinahe beinarbeit beinbeuger \
-    beine beinpresse beintraining bekam bekomm bekommen bench benched bend beschleunigung beschäftigt besser best bet \
-    better beugen bewegen beweglich beweglichkeit bewusstlos bicep biceps big bike biked bin bio biology bis bisschen bit \
-    bitte bizeps black blacked blackout blood blow blurry body bodyweight booty born bounced bout bouts box boyfriend \
-    bracket brale break breath breathe breathing brennt bringe broke broken bronchitis brother brought bruder bruise \
-    bruised brust brustbein brustenge brustkorb brustschmerz brutal bug bugs bulgarian bulgarians bumped bunch burn burned \
-    burning burns burnt busy but bye bänder bänderriss cabe cabeza cable cables calf called calves cambiado came camp can \
-    cancel cancelad cancelado canceled cancell cancelled cannot cant car cardio cards career carrera carries carry catch \
-    caught cerebrale challenge championship championships chances change changed cheftrainer chem chemistry chest chill \
-    chills chin chinups choke christmas ciao class classes cleans clear cleared clearing clicking climber clock clocked \
-    closed clue coach cold collapsed collarbone collided collision colpo com combine come coming commotion commozione \
-    compet compete competing competition completely concentrate concentration concuss concussed concussion concussions \
-    conditioning conference confidence confident confused conmoci consciousness consigo contest convulsion cooked cool \
-    cooper copenhagen core corona couch coughing could couldn coup course court cousin covid cracked cramp cramping cramps \
-    crash crashed crazy crunches crushed cuff cup curl curls cut cuts cutting cycled cycling dabei dad danke dann darf darm \
-    das daumen day days dbs dead deadlift deadlifts deal dec december decent defeated dehnen del deliberately delts dem den \
-    denn der derby des desmaiei desmay desmayo destroyed dez dezember did didn didnt die dienstag dienstags diese diesen \
-    dieses difficulty dije dio dips direction dislocated districts dizzy doch does doesn dog doing dolor dolore doms don \
-    done donnerstag donnerstags dont door doppeleinheit dor double doubleheader douleur down dragging drained draw drawn \
-    drei dribbling drills dritte dritten druck drug dry dryland drückt dual duals due duele dull dumbbell dumbbells dumbell \
-    dumbells dunk durch during each earlier early easy eat eigengewicht eight ein eine eineinhalb einen einer einheit \
-    einheiten eins einschließlich either elbow elbowed elbows eleven elf ellbogen ellenbogen elliptical end ende endet \
-    endgeschwindigkeit ending endless ends endurance energie energy enferma enfermo eng enge english entra entrenamiento \
-    entspannt entweder entzündet entzündung envie equipment erg ergo ergometer erholung erkältet erkältung erlaubnis \
-    erledigt erschöpft erste ersten erstes essay etwas eve even evening event eventuell every everything exam examen exams \
-    excited exercised exhausted exist explosiv explosive extensions extra extrem extremely face fahre fahren fahrrad failed \
-    faint fainted fainting faire fall familienfeier family farmer farmi faschingsferien fast faster father fatigue fatigued \
-    feb februar february feel feeling feelings feels feet fell felt ferien ferse fertig fever fieber field film final \
-    finale finals finden findet fine finger fingers finished finishes first fit fitness fitnessband fitnessstudio fitter \
-    five flat flexibility flexible flexor flexors fliege fliegen flight flu flug flutter fly flying flys focus focused \
-    foggy fokus food foot footwork for forearm forearms forget form fortnite forty forward four fourth free frei freien \
-    freigegeben freitag freitags french fresh freund freundin freundschaftsspiel fri friday fridays fried friend friendly \
-    friends frisch from front früh full fun funeral fuß fußsohle fällt fühl fühle fünf für füße gains game games ganz ganze \
-    ganzer gas gassed gave gebrochen gefallen gefragt gefühle gegen gehabt gehauen gehirnerschütterung geht gehts geknallt \
-    gekriegt gelandet gelaufen gelenkig gemacht genug geprellt geradelt geräte gesagt geschafft geschlagen geschossen \
-    geschrieben geschwollen geschwommen gespielt gesprintet gestern gestoßen gestürzt gesund gesäß get getroffen getting \
-    gewicht gewinnen gewonnen gezerrt gibt gimnasio girlfriend gives giving glaube glute glutes goal goals goblet going \
-    golpe gone gonna good got grade grandma grandpa great grippaler grippe groggy groin gut guten gym hab habe haben \
-    hacerme had haha hahaha halb halbe halbfinale half hallo hals halsschmerzen halsweh halswirbel hammies hamstring \
-    hamstrings hand handgelenk hands hang hanging hantel hantelbank hanteln happen happening hard hardly harm harming hart \
-    has hasn hat hatte hatten hattrick hauptsächlich hausaufgaben have haven having hay head headache headaches headed \
-    header heading heads health healthy heart heats heavy heben heel heels heftig heimspiel heimtraining heißt hell hello \
-    her herbstferien here hermana hermano herself herz herzen heute hex hey high higher hiit hill himself hinge hinter hip \
-    hips his history hit hits hiya hoch hochzeit hold holiday holidays hollow home homework hope horrible horse hotel hour \
-    hours house how hrs humple hurt hurting hurts hände hätte hätten hättest höchstgeschwindigkeit höher höllisch \
-    hüftbeuger hüfte hüften ice ich idea ill immer improve incline including infection infekt ing injured injury inning ins \
-    insane instead intense intervals into inverted invitational irregular isn isnt ist jamboree jammed jan januar january \
-    jede jeden jello jelly jetzt jog joggen jogging jul juli july jump jumping jumps jun june juni just jänner kabelzug \
-    kann kannst kaputt karten kaum keep kein keine keinen kept kettlebell kettlebells keys kick kicked kickoff kill killed \
-    killer killin killing kills kilos kind kinda klaren klassenarbeit klassenarbeiten klassenfahrt klausur klausuren \
-    klausurenphase klimmzugstange klimmzüge kms knackered knee kneecap kneed knees knie kniebeuge kniebeugen kniescheibe \
-    knock knocked know knöchel komme kommende kommenden kommendes komplett kondition konnte konzentration konzentrieren \
+    april arch are aren arm arme arms arnold arrive arsch asking assault assist assists asthma asthmaanfall atemnot \
+    athletiktraining atmen attack attacks attend auf aufgeregt aufgeschlagen aufregung auftreten aug augen august aus \
+    ausdauer ausfallschritte ausflug ausgefallen ausgelaugt auswärts auswärtsspiel award away awful back bad badly ball \
+    band bands bandscheibe banged bank bankdrücken bar barbell barbells barely baseball baseline basketball battery bauch \
+    bauchübungen beat beaten because become bed bedeutet been beenden beep beerdigung before begin beginning beginnt begins \
+    behind bei beim bein beinahe beinarbeit beinbeuger beine beinpresse beintraining bekam bekomm bekommen bench benched \
+    bend beschleunigung beschäftigt besser best bet better beugen bewegen beweglich beweglichkeit bewusstlos bicep biceps \
+    big bike biked bin bio biology bis bisschen bit bitte bizeps black blacked blackout blood blow blurry body bodyweight \
+    booty born bounced bout bouts box boyfriend bracket brale break breath breathe breathing brennt bringe broke broken \
+    bronchitis brother brought bruder bruise bruised brust brustbein brustenge brustkorb brustschmerz brutal bug bugs \
+    bulgarian bulgarians bumped bunch burn burned burning burns burnt busy but bye bänder bänderriss cabe cabeza cable \
+    cables calf called calves cambiado came camp can cancel cancelad cancelado canceled cancell cancelled cannot cant car \
+    cardio cards career carrera carries carry catch caught cerebrale challenge championship championships chances change \
+    changed cheftrainer chem chemistry chest chill chills chin chinups choke christmas ciao class classes cleans clear \
+    cleared clearing clicking climber clock clocked closed clue coach cold collapsed collarbone collided collision colpo \
+    com combine come coming commotion commozione compet compete competing competition completely concentrate concentration \
+    concuss concussed concussion concussions conditioning conference confidence confident confused conmoci consciousness \
+    consigo contest convulsion cooked cool cooper copenhagen core corona couch coughing could couldn coup course court \
+    cousin covid cracked cramp cramping cramps crash crashed crazy crunches crushed cuff cup curl curls cut cuts cutting \
+    cycled cycling dabei dad dafür daily danke dann darf darm das daumen day days dbs dead deadlift deadlifts deal dec \
+    december decent defeated dehnen del deliberately delts dem den denn depressed depressiv der derby des desmaiei desmay \
+    desmayo destroyed dez dezember did didn didnt die dienstag dienstags diese diesen dieses difficulty dije dio dips \
+    direction dislocated districts dizziness dizzy doch does doesn doesnt dog doing dolor dolore doms don done donnerstag \
+    donnerstags dont door doppeleinheit dor double doubleheader douleur down dragging drained draw drawn drei dribbling \
+    drills dritte dritten druck drug dry dryland drückt dual duals due duele dull dumbbell dumbbells dumbell dumbells dunk \
+    durch during each earlier early easy eat eigengewicht eight ein eine eineinhalb einen einer einheit einheiten eins \
+    einschließlich either elbow elbowed elbows eleven elf ellbogen ellenbogen elliptical end ende endet endgeschwindigkeit \
+    ending endless ends endurance energie energy enferma enfermo eng enge english entra entrenamiento entspannt entweder \
+    entzündet entzündung envie equipment erg ergo ergometer erholung erkältet erkältung erlaubnis erledigt erschöpft erste \
+    ersten erstes essay etwas eve even evening event eventuell every everything exam examen exams excited exercised \
+    exhausted exist explosiv explosive extensions extra extrem extremely face fahre fahren fahrrad failed faint fainted \
+    fainting faire fall familienfeier family farmer farmi faschingsferien fast faster father fatigue fatigued feb februar \
+    february feel feeling feelings feels feet fell felt ferien ferse fersen fertig fever fieber field film final finale \
+    finals finden findet fine finger fingers finished finishes first fit fitness fitnessband fitnessstudio fitter five flat \
+    flexibility flexible flexor flexors fliege fliegen flight flu flug flutter fly flying flys focus focused foggy fokus \
+    food foot football footwork for forearm forearms forget form fortnite forty forward four fourth fracture fractured free \
+    frei freien freigegeben freitag freitags french fresh freund freundin freundschaftsspiel fri friday fridays fried \
+    friend friendly friends frisch from front früh full fun funeral funny fuß fußsohle fällt fühl fühle fühlt fünf für füße \
+    gains game games ganz ganze ganzer gas gassed gave gebrochen gefallen gefragt gefühle gegen gehabt gehauen \
+    gehirnerschütterung geht gehts geknallt gekotzt gekriegt gelandet gelaufen gelenkig gemacht genug geprellt geradelt \
+    geräte gesagt geschafft geschlagen geschossen geschrieben geschwollen geschwommen gespielt gesprintet gestern gestoßen \
+    gestürzt gesund gesäß get getroffen getting gewicht gewinnen gewonnen gezerrt gibt gimnasio girlfriend gives giving \
+    glaube glute glutes goal goals goblet going golf golpe gone gonna good got grade grandma grandpa great grippaler grippe \
+    groggy groin gut guten gym hab habe haben hacerme had haha hahaha halb halbe halbfinale half hallo hals halsschmerzen \
+    halsweh halswirbel hammies hamstring hamstrings hand handball handgelenk hands hang hanging hantel hantelbank hanteln \
+    happen happening hard hardly harm harming hart has hasn hasse hat hate hatte hatten hattrick hauptsächlich hausaufgaben \
+    have haven having hay head headache headaches headed header heading heads health healthy heart heats heavy heben heel \
+    heels heftig heimspiel heimtraining heißt hell hello her herbstferien here hermana hermano herself herz herzen heute \
+    hex hey high higher hiit hill himself hinge hinter hip hips his history hit hits hiya hoch hochzeit hockey hoffnungslos \
+    hold holiday holidays hollow home homework hope hopeless horrible horse hotel hour hours house how hrs humple hurt \
+    hurting hurts hände hätte hätten hättest höchstgeschwindigkeit höher höllisch hüft hüftbeuger hüfte hüften ice ich idea \
+    ill immer improve incline including infection infekt ing injured injury inning ins insane instabil instead intense \
+    intervals into inverted invitational irregular isn isnt ist its jamboree jammed jan januar january jede jeden jello \
+    jelly jetzt jog joggen jogging jul juli july jump jumping jumps jun june juni just jänner kabelzug kann kannst kaputt \
+    karten kaum keep kein keine keinen kept kettlebell kettlebells keys kick kicked kickoff kill killed killer killin \
+    killing kills kilos kind kinda klaren klassenarbeit klassenarbeiten klassenfahrt klausur klausuren klausurenphase \
+    klimmzugstange klimmzüge kms knackered knackt knee kneecap kneed knees knie kniebeuge kniebeugen kniescheibe knock \
+    knocked know knöchel komisch komme kommende kommenden kommendes komplett kondition konnte konzentration konzentrieren \
     kopf kopfball kopfschmerzen kopfstoß kopfverletzung kopfweh kraft krafteinheit kraftraum krafttraining krampf \
-    krampfanfall krank kreuz kreuzband kreuzheben krieg kräftiger krämpfe kränklich kurz kurzhantel kurzhanteln können \
-    könnte könntest körper labrum lahm land landed landmine langhantel laps last lat late later lats latzug lauf laufband \
-    laufen lbs league leaving leben leg legs leicht leichte leiste lendenwirbel lernen lernphase less lesson let letzte \
-    letzten letzter lieber liegestütze life lift lifted lifting ligaspiel light lightheaded like limping little live living \
-    loads locker lol long longer loop los lose losgeht losing loss lost lot lots lottery lower lowerstrength lowrunning \
-    luft luftnot lumbar lunge lunges lying länger läufe läuft machen machine machines machucar madre magen mai mais make \
-    mal male mama man mannschaft mannschaftstraining many mar marathon march mareada mareado matar match matches math matt \
-    matter max maxed maximum maxspeed may maybe mcl mean meaning med medicine medizinball meet meets mehr mein meine meinem \
-    meinen meiner meint meisterschaft meisterschaften meniscus meniskus mental mentally meters mich mid middle midterm \
-    midterms mies might migraine migräne mild mile miles military min mindset minecraft ming mini minor mins minute minuten \
-    minutes minutos mir miss missed missing mit mitmachen mitspieler mitspielerin mitte mittwoch mittwochs mobility \
-    moderate moin mom mon monday mondays mono montag montags more morgen morgens morir morire morning mornings morrer \
-    mostly mother mourir move moved moves movido much mum muskelfaserriss muskelkater muss mutter mvp myself mär märz \
-    möchte müde nach nachmittag nachmittags nacken nationals nauseous nearly neck need nehmen nein nement nerves nervous \
-    nervös neujahr neun never new next nice nicht nie niederlage niemals niente night nine ning noch nogym non nonstop \
-    noodles noon nope nordic nordics normal normally nose not nov november now nuestra nuestro nunca nur nächste nächsten \
-    nächster nächstes oberarm oberkörper oberschenkel oblique obliques oct october oder off offseason ohne ohnmacht \
-    ohnmächtig ohp okay okt oktober oma one only opa opener opening ordentlich ordnung osterferien other our out over \
-    overhead own padre pain painful pains pallof pancada papa para partido pas pass passed passen passing past patella \
-    patellar pause pausentag pec pecho pecs peito peloton performance perhaps period pero petto peux pfingstferien phone \
-    physics pitch place placed plan plank planks plantar plate plates platt platz play played playing playoff playoffs \
-    plays please plenty plus plyo plyometrics plyos point points poisoning poitrine pokal pokalspiel poorly popped possibly \
-    postponed pounding pounds power powerful prac practice practiceoff practiceon pre prellung preseason presentation press \
-    pressure pride prize probably probetraining problem progress project prop proper protocol prüfung prüfungen \
-    prüfungsphase prüfungswoche puck puedo puking pull pulldown pulldowns pulled pulls pullup pullups pump punched \
-    punktspiel purpose push pushed pushups put quad quads qualifier qualifiers quarter quarterfinal quarterfinals quarters \
-    que quero quicker quiero quitarme quiz quizzes rac race races racing rack radfahren raffle rained raise raises ran rast \
-    rather rdl rdls ready real really reason recital recover recovered recovery regatta regeneration regionals reise reisen \
-    relaxed remind remis rennen rennrad repeat reps reschedule rescheduled resistance respirar respirare respirer rest \
-    resting rib ribs richtig richtiges riesco right ring rippe rippen ritz ritze ritzen road rode rolled romanian room \
-    roommate rope rotator rough round row rowed rower rowing rows rubbery rudergerät rudern ruhetag rumpf run running runny \
-    russian rücken sagt sagte said saison saisonbeginn saisonende saisonstart saisonvorbereitung samstag samstags sat \
-    saturday saturdays save say says scared schienbein schlafen schlapp schlecht schlimm schlüsselbein schmerz schmerzen \
-    schmerzfrei schmerzhaft schmerzt schneetraining schneller schnellkraft school schools schreibt schularbeit \
-    schularbeiten schule schullandheim schulter schulterdrücken schultern schuss schwarz schwer schwester schwimmen \
-    schwindelig schwindlig schwänzen schädel science score scored screening scrimmage scrimmaging season seated sec sechs \
-    second seconds sectionals sehr seilspringen sein seit seizure selbst selbstbewusst selbstmord selbstmordgedanken \
-    selbstvertrauen self sem semifinal semifinals semis sep sept september servus session set sets setzt seven shall shape \
-    sharp shattered she shifted shin shins shoes shoot shooting short shot should shoulder shoulders show showcase shuttles \
-    sich sicher sick side sieben siegten significa silvester sin since sind sinn sister sit sito sitting situps six skierg \
-    skill skills skip skipped skipping skull slammed sled sleep slight slightly sluggish smacked smalltalk smashed smith \
-    smoked snow snowed sofa solid sollte sollten some something sommerferien sonnabend sonntag sonntags sore soreness sorge \
-    spanish speed spent spiel spiele spielen spielt spielte spine spinning splints split sportskill sprain sprained spring \
-    springen sprint sprinted sprinten sprinting sprints spritzig spritzigkeit sprunggelenk sprungkraft sprungtraining \
-    sprünge squat squats stabbing stair stairmaster stamina standardized stark starke start started starten startet \
-    starting starts state states statt stattdessen stechen stechend steht steif steißbein step sterben sternum sticht stick \
-    stiff still stinging stolpert stomach stop stopped straight straighten strain strained strecken strength strep stressed \
-    stressige strong stronger struck struggl struggled studio study studying stunde stunden sturz stärker suic suicidal \
-    suicidarme suicidarmi suicide suicider suicides suicidio suizid suizidgedanken summer sun sunday sundays sup super sure \
-    suspended svenut swam swelling swim swimming swings swollen sätze tackle tackled tactics tag tage tagen tailbone take \
-    taking taktik tank team teammate teammates teams teamtraining tear technik technique tempo ten tendinitis tendonitis \
-    tengo tenho ter terrible test testa tests testspiel texted than thank thanks thanksgiving that the themselves then \
-    theraband there they thigh think thinking third this though thoughts three threw throat throbbing through throwing thru \
-    thrust thrusts thu thumb thur thurs thursday thursdays thx tie tied tiene tight tightness til till time tiny tip tired \
-    tiredness toast today toe toes told tomorrow ton tonight tons too took top tor tore torn torneo tot total totally touch \
-    tough tournament tourney town track train trained trainer trainiere trainieren trainiert training trainingsfrei \
+    krampfanfall krank kreuz kreuzband kreuzheben kribbelt krieg kräftiger krämpfe kränklich kurz kurzhantel kurzhanteln \
+    können könnte könntest körper labrum lacrosse lahm land landed landmine langhantel laps last lat late later lats latzug \
+    lauf laufband laufen lbs league leaving leben leg legs leicht leichte leider leiste leisten lendenwirbel lernen \
+    lernphase less lesson let letzte letzten letzter lieber liegestütze life lift lifted lifting ligaspiel light \
+    lightheaded like limping little live living loads locked locker lol long longer loop los lose losgeht losing loss lost \
+    lot lots lottery lower lowerstrength lowrunning luft luftnot lumbar lunge lunges lying länger läufe läuft machen \
+    machine machines machucar madre magen mai mais make mal male mama man mannschaft mannschaftstraining many mar marathon \
+    march mareada mareado matar match matches math matt matter max maxed maximum maxspeed may maybe mcl mean meaning med \
+    medicine medizinball meet meets mehr mein meine meinem meinen meiner meint meisterschaft meisterschaften meniscus \
+    meniskus mental mentally meters mich mid middle midterm midterms mies might migraine migräne mild mile miles military \
+    min mindset minecraft ming mini minor mins minute minuten minutes minutos mir miss missed missing mit mitmachen \
+    mitspieler mitspielerin mitte mittwoch mittwochs mobility moderate moin mom mon monday mondays mono montag montags more \
+    morgen morgens morir morire morning mornings morrer mostly mother mourir move moved moves movido mrs much mum \
+    muskelfaserriss muskelkater muss mutter mvp myself mär märz möchte müde nach nachmittag nachmittags nacken nationals \
+    nauseous nearly neck need nehmen nein nement nerves nervous nervös neujahr neun never new next nice nicht nie \
+    niederlage niemals niente night nine ning noch nogym non nonstop noodles noon nope nordic nordics normal normally nose \
+    not nov november now nuestra nuestro numb numbness nunca nur nächste nächsten nächster nächstes oberarm oberkörper \
+    oberschenkel oblique obliques oct october oder off offseason ohne ohnmacht ohnmächtig ohp okay okt oktober oma one only \
+    opa opener opening ordentlich ordnung osterferien other our out over overhead own padre pain painful pains pallof \
+    pancada panic panikattacken papa para partido pas pass passed passen passing past patella patellar pause pausentag pec \
+    pecho pecs peito peloton performance perhaps period pero petto peux pfingstferien phone physics pitch place placed plan \
+    plank planks plantar plate plates platt platz play played playing playoff playoffs plays please plenty plus plyo \
+    plyometrics plyos point points poisoning poitrine pokal pokalspiel poorly popped possibly postponed pounding pounds \
+    power powerful prac practice practiceoff practiceon pre prellung preseason presentation press pressure pride prize \
+    probably probetraining problem progress project prop proper protocol prüfung prüfungen prüfungsphase prüfungswoche puck \
+    puedo puked puking pull pulldown pulldowns pulled pulls pullup pullups pump punched punktspiel purpose push pushed \
+    pushups put quad quads qualifier qualifiers quarter quarterfinal quarterfinals quarters que quero quicker quiero \
+    quitarme quiz quizzes rac race races racing rack radfahren raffle rained raise raises ran rast rather rdl rdls ready \
+    real really reason recital recover recovered recovery regatta regeneration regionals reise reisen relaxed remind remis \
+    rennen rennrad repeat reps reschedule rescheduled resistance respirar respirare respirer rest resting rib ribs richtig \
+    richtiges riesco right ring rippe rippen ritz ritze ritzen road rode rolled romanian room roommate rope rotator rough \
+    round row rowed rower rowing rows rubbery rudergerät rudern rugby ruhetag rumpf run running runny russian rücken sagt \
+    sagte said saison saisonbeginn saisonende saisonstart saisonvorbereitung samstag samstags sat saturday saturdays save \
+    say says scared schienbein schlafen schlapp schlecht schlimm schlüsselbein schmerz schmerzen schmerzfrei schmerzhaft \
+    schmerzt schneetraining schneller schnellkraft schon school schools schreibt schularbeit schularbeiten schule \
+    schullandheim schulter schulterdrücken schultern schuss schwarz schwer schwester schwimmen schwindel schwindelig \
+    schwindlig schwänzen schädel science score scored screening scrimmage scrimmaging season seated sec sechs second \
+    seconds sectionals sehr seilspringen sein seit seizure selbst selbstbewusst selbstmord selbstmordgedanken \
+    selbstvertrauen self seltsam sem semifinal semifinals semis sep sept september servus session set sets setzt seven \
+    shall shape sharp shattered she shifted shin shins shoes shoot shooting short shot should shoulder shoulders show \
+    showcase shuttles sich sicher sick side sieben siegten significa silvester sin since sind sinn sister sit sito sitting \
+    situps six skierg skill skills skip skipped skipping skull slammed sled sleep slight slightly sluggish smacked \
+    smalltalk smashed smith smoked snow snowed soccer sofa softball solid sollte sollten some something sommerferien \
+    sonnabend sonntag sonntags sore soreness sorge spanish speed spent spiel spiele spielen spielt spieltag spielte spine \
+    spinning splints split sportskill sprain sprained spring springen sprint sprinted sprinten sprinting sprints spritzig \
+    spritzigkeit sprunggelenk sprungkraft sprungtraining sprünge squat squats stabbing stair stairmaster stamina \
+    standardized stark starke start started starten startet starting starts state states statt stattdessen stechen stechend \
+    steht steif steißbein step sterben sternum sticht stick stiff still stinging stolpert stomach stop stopped straight \
+    straighten strain strained strange strecken strength strep stressed stressige strong stronger struck struggl struggled \
+    stubbed studio study studying stunde stunden sturz stärker suic suicidal suicidarme suicidarmi suicide suicider \
+    suicides suicidio suizid suizidgedanken summer sun sunday sundays sup super sure suspended svenut swam swelling swim \
+    swimming swings swollen sätze tackle tackled tactics tag tage tagen tailbone take taking taktik tank taub team teammate \
+    teammates teams teamtraining tear technik technique tempo ten tendinitis tendonitis tengo tenho tennis ter terrible \
+    test testa tests testspiel texted than thank thanks thanksgiving that the them themselves then theraband there they \
+    thigh think thinking third this though thoughts three threw throat throbbing through throwing thru thrust thrusts thu \
+    thumb thur thurs thursday thursdays thx tie tied tiene tight tightness til till time tingling tiny tip tired tiredness \
+    toast today toe toes told tomorrow ton tonight tons too took top tor tore torn torneo tot total totally touch tough \
+    tournament tourney town track train trained trainer trainiere trainieren trainiert training trainingsfrei \
     trainingslager trap traps travel traveling travell travelling treadmill treino trial triathlon tricep triceps trick \
     trip trizeps trockentraining trotzdem trouble tryout tryouts tschüss tue tuer tues tuesday tuesdays tun turn turnier \
-    tut tweak tweaked twelve twisted twists two uccidermi uhr umbringen umgekippt umgeknickt unable unbearable unconscious \
-    und under unentschieden uns unser unsere unterarm unterarme unterricht unterwegs until upcoming upper upperbody \
-    upperstrength ups urge urlaub use used usually vacation vanoui vater verbessern verdreht vereinstraining vergangenen \
-    vergessen vergiss verlegt verletze verletzen verletzt verletzung verlieren verloren verpasse verpassen verreisen \
-    verreist verschoben verstaucht versus vertical verticaljump verwirrt very veux viaje vida video viel viele vielleicht \
-    vier viertelfinale visiting viver vivere vivir vivre voglio vom vomit vomited vomiting von vor vorbei vorbereitung \
-    vorbereitungsphase vorgestern vormittags vorverlegt wade waden wait wake walk walkthrough wall wann wanna want wants \
-    war waren warum was wasn water weather wed wedding wednesday wednesdays week weekend weeks weg wegen wegfahren weh \
-    weight weightroom weights weihnachten weihnachtsferien weil weiss weiß welche welcher welches well wellagain wen wendig \
-    wendigkeit wenig weniger wenn went wer werde werden were weshalb weswegen wettbewerb wettkampf whacked what whats when \
-    where whereas whether which while who whole wholebody why widerstandsband widerstandsbänder wie wieder wieso will win \
-    winter winterferien wir wirbelsäule wirklich wish wissen with without woche wochen wochenende wollen wollte won wont \
-    work worked workout worn worried worries worst would wouldn wrecked wrist wrists wrote wurde wurden während wäre würde \
-    yard yeah year yearly yep yes yesterday yet you your zeh zehen zehn zeit zerrung ziel ziele zone zonked zuhause zum zur \
-    zurück zusammengebrochen zusammenstoß zusatztraining zwei zweite zweiten zwickt zwölf zäöü zäöüäöü äöüß übel übelkeit \
-    über übermorgen übers
+    tut tweak tweaked twelve twice twisted twists two uccidermi uhr uhrzeit umbringen umgekippt umgeknickt unable \
+    unbearable unconscious und under unentschieden uns unser unsere unstable unterarm unterarme unterricht unterwegs until \
+    upcoming upper upperbody upperstrength ups urge urlaub use used usually vacation vanoui vater verbessern verdreht \
+    vereinstraining vergangenen vergessen vergiss verlegt verletze verletzen verletzt verletzung verlieren verloren \
+    verpasse verpassen verreisen verreist verschoben verstaucht versus vertical verticaljump verwirrt very veux viaje vida \
+    video viel viele vielleicht vier viertelfinale visiting viver vivere vivir vivre voglio volleyball vom vomit vomited \
+    vomiting von vor vorbei vorbereitung vorbereitungsphase vorgestern vormittags vorverlegt wade waden wait wake walk \
+    walkthrough wall wann wanna want wants war waren warum was wasn water weather wed wedding wednesday wednesdays week \
+    weekend weeks weg wegen wegfahren weh weight weightroom weights weihnachten weihnachtsferien weil weird weiss weiß \
+    welche welcher welches well wellagain wen wendig wendigkeit wenig weniger wenn went wer werde werden were wertlos \
+    weshalb weswegen wettbewerb wettkampf whacked what whats when where whereas whether which while who whole wholebody why \
+    widerstandsband widerstandsbänder wie wieder wieso will win winter winterferien wir wirbelsäule wirklich wish wissen \
+    with without woche wochen wochenende wollen wollte won wont woozy work worked workout world worn worried worries worst \
+    worthless would wouldn wrecked wrist wrists wrong wrote wurde wurden während wäre würde yard yeah year yearly yep yes \
+    yesterday yet you your zeh zehen zehn zeit zerrung ziel ziele zone zonked zuhause zum zur zurück zusammengebrochen \
+    zusammenstoß zusatztraining zwei zweite zweiten zwickt zwölf zäöü zäöüäöü äöüß übel übelkeit über übermorgen übers
     """
 
     /// Real words that look like a typo of a known one ("tried" ~ "tired", "heat" ~ "head", "gave" ~ "game"):
     /// never corrected. Common English and German words; the parser's own words are safe anyway.
     static let common: Set<String> = Set("""
+    spain france italy germany austria swiss brazil japan paris london berlin rome madrid pasta dying lonely worthless hopeless depressed panic anxiety attack asthma \
     lose loses losing geworden beim zum vom couldn wouldn shouldn didn doesn isn wasn weren hasn haven hadn don won aren ain mustn needn \
     nearly almost really early year yearly wait waiting trainers clear cleared pushed myself yourself kill die died \
     the a an and or but if then than that this these those there their they them we us our you your yours he she him her his \

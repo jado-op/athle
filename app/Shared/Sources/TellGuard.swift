@@ -97,7 +97,7 @@ public enum TellGuard {
     /// Signs that never wait for a plan: said plainly, on every phone, whatever else the sentence holds.
     static let emergencyPhrases = [
         "passed out", "pass out", "passing out", "blacked out", "black out", "blackout", "fainted", "fainting", "lost consciousness", "unconscious", "seizure", "convulsion",
-        "chest pain", "pain in my chest", "pains in my chest", "tight chest", "short of breath at rest", "coughing up blood", "can't feel my legs", "can't move my legs",
+        "chest pain", "pain in my chest", "pains in my chest", "tight chest", "short of breath at rest", "coughing up blood", "asthma attack", "asthmaanfall", "can't feel my legs", "can't move my legs",
         "ohnmächtig", "ohnmacht", "bewusstlos", "umgekippt", "zusammengebrochen", "krampfanfall", "schwarz vor augen", "schwarz vor den augen", "brustschmerz", "brustenge", "atemnot", "luftnot",
         "me desmayé", "desmayo", "dolor en el pecho", "no puedo respirar", "évanoui", "mal à la poitrine", "douleur à la poitrine", "n'arrive pas à respirer", "peux pas respirer",
         "desmaiei", "dor no peito", "não consigo respirar", "svenut", "dolore al petto", "non riesco a respirare", "気を失", "失神", "倒れた", "胸が痛", "息ができ",
@@ -119,8 +119,13 @@ public enum TellGuard {
         ].contains { matches(s, $0) }
     }
 
+    static func isDizzy(_ sentence: String) -> Bool {
+        matches(sentence, #"\b(dizzy|dizziness|light-?headed|woozy|schwindelig|schwindlig|schwindel)\b"#) && !matches(sentence, #"\b(not|no|never|nicht|kein\w*|n't)\b( \w+)? (dizzy|dizziness|schwindel\w*|schwindlig)\b"#)
+    }
+
     /// Words about hurting oneself or not wanting to live: the app shows who to talk to and changes nothing from that sentence.
     /// An injury ("I hurt myself at practice", "my legs are killing me") is not this.
+    /// Low for a long time ("I'm depressed", "I hate myself") gets the same offer.
     static func needsSomeoneToTalkTo(_ text: String) -> Bool {
         let s = text.replacingOccurrences(of: "’", with: "'")
         return [
@@ -131,6 +136,7 @@ public enum TellGuard {
             #"\b(cut|cutting|cuts|hurt|hurting|harm|harming|burn|burning) (myself|himself|herself)\b[^.]{0,20}\b(on purpose|deliberately|again to feel)\b"#,
             #"\b(want|wanna|wants|urge|thinking|think|thoughts|started|keep|kept|feel like)\b[^.]{0,16}\b(cut|cutting|hurt|hurting|harm|harming) (myself|himself|herself)\b"#, #"\b(i've been|i'm|been) (cutting|harming) myself\b"#,
             #"\b(will|möchte|wollte|würde)\b[^.]{0,20}\b(sterben|tot sein|nicht mehr leben|nicht mehr da sein|mich umbringen|mir was antun|mir etwas antun|mein leben beenden)\b"#, #"\b(bringe? mich um|(mich|sich) (selbst )?umbringen|umbringen will)\b"#,
+            #"\b(i'm|i am|feel|feeling|been|bin|fühle mich) (\w+ )?(depressed|hopeless|worthless|depressiv|hoffnungslos|wertlos)\b"#, #"\b(i hate myself|hasse mich( selbst)?|panic attacks?|panikattacken?)\b"#,
             #"\b(ritze|ritzen|ritz) (mich|mir)\b|\bmich (zu )?ritzen\b|\bmich ritze\b"#, #"\b(verletze|verletzen) (ich )?mich selbst\b|\bmich selbst (zu )?(verletzen|verletze)\b"#, #"\b(nicht mehr leben|keinen sinn mehr (im leben|zu leben)|lieber tot|wäre ich (nur )?tot|will nicht mehr da sein)\b"#,
             #"\b(suicidarme|quitarme la vida|quiero morir|me quiero morir|no quiero vivir|hacerme daño|suicidio)\b"#, #"\b(me suicider|me tuer|envie de mourir|veux mourir|plus envie de vivre|me faire du mal)\b"#,
             #"\b(me matar|quero morrer|não quero (mais )?viver|me machucar de propósito|suicídio)\b"#, #"\b(uccidermi|voglio morire|non voglio (più )?vivere|farmi del male|suicidarmi)\b"#,
@@ -244,7 +250,8 @@ public enum TellGuard {
             #"\b(no|kein|keinen|keine|sin)\s+(\w+\s+)?\#(e)\b"#,
             #"\b(not|won't|wont|can't|cant|cannot|couldn't|unable to)\s+(be able to\s+)?(be\s+at|be\s+in|go(ing)?\s+to|make(\s+it)?(\s+to)?|play(ing)?(\s+in)?|attend(ing)?|com(e|ing)\s+to|rac(e|ing)(\s+in|\s+at)?|compet(e|ing)\s+(in|at)|run(ning)?|swim(ming)?|do(ing)?|having|have|at)\s+(\w+\s+){0,2}\#(e)\b"#,
             #"\b(don't|dont|do not|won't|doesn't)\s+(have|got)\s+(\w+\s+){0,2}\#(e)\b"#, #"\b(there's not|there isn't|there is not|isn't|is not)\s+(a|an|any)\s+(\w+\s+)?\#(e)\b"#,
-            #"\b(miss|missing|skip|skipping|sitting out|sit out|benched for|out for|suspended for|there won't be|there will not be)\s+(\w+\s+){0,2}\#(e)\b"#,
+            #"\b(miss|missing|skip|skipping|sitting out|sit out|out for|suspended for|there won't be|there will not be)\s+(\w+\s+){0,2}\#(e)\b"#,
+            #"\#(e)\b[^;]{0,40}\b(can't|cannot|won't|not able to|unable to|not going to) (play|race|compete|run)\b"#, #"\#(e)\b[^;]{0,40}\b(kann|darf|werde)\b[^;]{0,20}\bnicht (mit)?spielen\b"#,
             #"\#(e)\b[^,;]{0,24}\b(isn't happening|not happening|won't happen|isn't on|is not on|findet nicht statt|findet \w+ nicht statt)"#,
             #"\bnicht\s+(zum|beim|am|auf dem|mit zum)\s+(\w+\s+)?\#(e)\b"#, #"\b(kann|darf|werde)\b[^,;]{0,20}\b\#(e)\b[^,;]{0,20}\bnicht\s+(mit)?(spielen|dabei sein|laufen|mitmachen|starten)\b"#,
         ].contains { matches(sentence, $0) }
@@ -300,7 +307,7 @@ public enum TellGuard {
 
     /// "Maybe", "might", "Tuesday or Wednesday": not a fact yet.
     static func isUnsure(_ words: [String], _ sentence: String) -> Bool {
-        !Set(words).isDisjoint(with: ["maybe", "might", "either", "entweder", "perhaps", "possibly", "probably", "vielleicht", "eventuell", "quizás", "quizá"])
+        !Set(words).isDisjoint(with: ["maybe", "might", "benched", "either", "entweder", "perhaps", "possibly", "probably", "vielleicht", "eventuell", "quizás", "quizá"])
             || matches(sentence, "\\b(" + weekday + "|today|tomorrow|heute|morgen) (or|oder)( on| am)? (" + weekday + "|tomorrow|today|morgen)\\b")
             || sentence.contains("not sure if") || sentence.contains("don't know if") || sentence.contains("weiß nicht ob") || sentence.contains("weiß nicht, ob")
     }
@@ -329,9 +336,11 @@ public enum TellGuard {
             let before = out[index - 1]
             // "Did upper body on Sunday and legs on Monday": the second is a workout too.
             if twoWorkouts(before, out[index]), !matches(out[index], #"\b(did|trained|hit|gemacht|trainiert)\b"#) { out[index] = "did " + out[index] }
+            // "Good game yesterday, we won 2-0": won yesterday.
+            if !saysADay(out[index]), let past = before.range(of: #"\b(yesterday|last night|gestern|vorgestern)\b"#, options: .regularExpression), matches(out[index], #"\b(won|lost|tied|gewonnen|verloren|unentschieden|came \d)"#) { out[index] = before[past] + " " + out[index] }
             guard !saysADay(out[index]) || matches(out[index], #"\b(until|bis)\b"#), let day = before.range(of: "\\b(" + weekday + "|tomorrow|morgen|übermorgen)\\b", options: .regularExpression) else { continue }
             // "Game Friday, then I'm away until Monday" starts on Friday; "exam tomorrow and I can't get to the gym" is tomorrow.
-            if matches(joins[index - 1], #"\b(then|dann)\b"#) && matches(out[index], #"\b(until|bis)\b"#) || !saysADay(out[index]) && TellParser.mentionsNoGym(out[index]) { out[index] = before[day] + " " + out[index] }
+            if matches(joins[index - 1], #"\b(then|dann)\b"#) && matches(out[index], #"\b(until|bis)\b"#) || !saysADay(out[index]) && (TellParser.mentionsNoGym(out[index]) || matches(out[index], #"\b(can't|cannot|won't|nicht) (play|spielen)\b"#)) { out[index] = before[day] + " " + out[index] }
         }
         // "Tomorrow practice is cancelled and we have a game": the day in front counts for both.
         if out.count > 1, let first = out.first, let lead = first.range(of: #"^((on|am|this|next|nächsten|kommenden)\s+)?(\#(weekday)|tomorrow|morgen|übermorgen)\b"#, options: .regularExpression) {
@@ -363,7 +372,7 @@ public enum TellGuard {
     }
 
     private static func namesOwnThing(_ text: String) -> Bool {
-        if matches(text, #"\b(practice|training|game|match|race|meet|tournament|exam|exams|test|gym|sick|ill|krank|only have|minutes|mins|trip|travel(l)?ing|spiel|turnier|rennen|wettkampf|klausur|prüfung|minuten|entrenamiento|partido|carrera|torneo|examen|minutos|gimnasio|can't train|cannot train|nicht trainieren|rest day|ruhetag|day off|won|lost|gewonnen|verloren|push-?ups|liegestütze|hit my head|concussion|gehirnerschütterung|i want to|ich will|ich möchte|season|saison|preseason|pre-season|off-season)\b"#) { return true }
+        if matches(text, #"\b(practice|training|game|match|race|meet|tournament|exam|exams|test|gym|sick|ill|krank|only have|minutes|mins|trip|travel(l)?ing|spiel|turnier|rennen|wettkampf|klausur|prüfung|minuten|entrenamiento|partido|carrera|torneo|examen|minutos|gimnasio|can't train|cannot train|nicht trainieren|can't play|nicht spielen|rest day|ruhetag|day off|won|lost|gewonnen|verloren|push-?ups|liegestütze|hit my head|concussion|gehirnerschütterung|i want to|ich will|ich möchte|season|saison|preseason|pre-season|off-season)\b"#) { return true }
         if TellParser.containsAny(TellParser.tokens(text), text, TellParser.sickWords) || TellParser.mentionsNoGym(text) || matches(text, #"\b(away|flying|out of town|on holiday|on vacation|verreist|im urlaub|homework|scrimmage)\b"#) { return true }
         // A body part and what is with it: "my legs are cooked", "ankle hurts". "Calves and quads are sore" stays whole.
         let words = TellParser.tokens(text)
