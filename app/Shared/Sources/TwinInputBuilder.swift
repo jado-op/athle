@@ -43,7 +43,7 @@ enum TwinInputBuilder {
             return TwinInput.Practice(date: date.addingTimeInterval(17 * 3600), went: log.saidWent, hard: log.hard,
                                       minutes: log.minutes ?? scheduled, rpe: log.rpe)
         }
-        let loads = athlete.sessions.map { TwinInput.Load(date: $0.startedAt, minutes: $0.minutes, rpe: $0.sessionRPE) }
+        let loads = athlete.countedSessions.map { TwinInput.Load(date: $0.startedAt, minutes: $0.minutes, rpe: $0.sessionRPE) }
         let evenings = CompetitionStore.evenings()
         // A game the watch recorded gives its real minutes and measured effort; the athlete's own effort wins,
         // and "didn't play" stays 0.
@@ -65,7 +65,7 @@ enum TwinInputBuilder {
             guard let watch, let watchEffort else { return nil }
             return TwinInput.Load(date: game.date, minutes: watch.minutes, rpe: watchEffort)
         }
-        var built = TwinInput(mornings: mornings, games: athlete.competitions.map(\.date), sessions: athlete.sessions.map(\.startedAt),
+        var built = TwinInput(mornings: mornings, games: athlete.competitions.map(\.date), sessions: athlete.countedSessions.map(\.startedAt),
                          lifts: lifts, tests: results, reflections: reflections, practices: practices, loads: loads, intake: state.intake,
                          sportSlug: athlete.activeSport?.sportSlug, now: now)
         built.gameLoads = gameLoads

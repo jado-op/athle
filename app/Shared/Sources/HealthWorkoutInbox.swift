@@ -554,7 +554,7 @@ enum HealthWorkoutInbox {
         guard isImported(session), !isTold(session) else { return false }
         let day = DayKey.of(session.startedAt, calendar: calendar)
         let watchPractice = sportSlug.flatMap { PracticeLogStore.log(on: day, sportSlug: $0) }
-            .map { $0.minutes != nil && $0.note?.hasPrefix("From your ") == true } ?? false
+            .map { $0.minutes != nil && $0.isFromWatch } ?? false
         let gameDay = session.athlete?.competitions.contains { calendar.isDate($0.date, inSameDayAs: session.startedAt) } ?? false
         return PracticeRoutine.mightBePractice(activity: activity(of: session), minutes: session.minutes,
                                                hasSport: sportSlug != nil, dayHasWatchPractice: watchPractice,
@@ -571,9 +571,10 @@ enum HealthWorkoutInbox {
         let device = (session.notes ?? "").components(separatedBy: " · from your ").dropFirst().first ?? "watch"
         // The watch's own estimate stands in for "how hard" only until the athlete rates it.
         let effort = rating ?? session.sessionRPE ?? WearableLoad.effort(averageHeartRate: nil, minutes: session.minutes, age: 16)
-        var log = PracticeLogStore.log(on: day, sportSlug: sportSlug)
-            ?? PracticeLog(day: day, sportSlug: sportSlug, types: [], hard: PracticeLog.hard(fromRPE: effort), went: 0, mood: 0,
-                           note: tr("From your \(device)"))
+        var fresh = PracticeLog(day: day, sportSlug: sportSlug, types: [], hard: PracticeLog.hard(fromRPE: effort), went: 0, mood: 0,
+                                note: PracticeLog.watchNote(device))
+        fresh.fromWatch = true
+        var log = PracticeLogStore.log(on: day, sportSlug: sportSlug) ?? fresh
         if log.minutes == nil { log.minutes = session.minutes }
         if let rating {
             log.rpe = rating
