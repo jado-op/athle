@@ -112,11 +112,34 @@ public struct PracticeLog: Codable, Sendable, Equatable, Identifiable {
     /// The kind of practice it was ("On snow", "Dry land"; `SportLanguage.kinds`), only when the athlete said or set it.
     /// Kept apart from `types` (what the practice was made of), so the stats and their insight never count it.
     public var kind: String? = nil
+    /// Made from a watch workout (`WearableLoad`, "Was this your practice?"). Nil in logs from before this was kept:
+    /// `isFromWatch` reads their note.
+    public var fromWatch: Bool? = nil
+
+    /// Whether a watch brought this practice in, in every language (B252): older logs saved the note already translated.
+    public var isFromWatch: Bool { fromWatch ?? note.map(Self.isWatchNote) ?? false }
+
+    /// The note a watch practice carries. Kept in English and translated when it is shown (`shownNote`).
+    public static func watchNote(_ device: String) -> String { watchNoteStarts[0] + device }
+
+    /// "From your %@" as the app wrote it in each language before the note was kept in English (l10n keeps no history).
+    static let watchNoteStarts = ["From your ", "Aus deinem ", "De tu ", "De ton ", "Do seu ", "Dal tuo "]
+
+    static func isWatchNote(_ note: String) -> Bool {
+        watchNoteStarts.contains { note.hasPrefix($0) } || (note.hasPrefix("あなたの") && note.hasSuffix("より"))
+    }
+
+    /// The note in the athlete's language.
+    public var shownNote: String? {
+        guard let note, note.hasPrefix(Self.watchNoteStarts[0]) else { return note }
+        return tr("From your \(String(note.dropFirst(Self.watchNoteStarts[0].count)))")
+    }
 
     /// How it went as the athlete said it (0: not said). Logs made from a watch
-    /// workout used to carry an invented "3, 3"; those count as not said.
+    /// workout used to carry an invented "3, 3"; those count as not said. Logs with `fromWatch` never did: a 3 there is
+    /// the athlete's own.
     public var saidWent: Int {
-        note?.hasPrefix("From your ") == true && went == 3 && mood == 3 ? 0 : went
+        fromWatch == nil && isFromWatch && went == 3 && mood == 3 ? 0 : went
     }
 
     /// The note on a practice confirmed with one tap on Home the next morning ("Went · hard").
@@ -175,8 +198,11 @@ public enum PracticeLogStore {
         }
     }
 
-    /// One log per day and sport: saving again replaces it.
-    public static func save(_ log: PracticeLog) {
+    /// One log per day and sport: saving again replaces it. A log carried over to another sport of the same day is a
+    /// second log, never the first one's replacement (B091).
+    public static func save(_ saved: PracticeLog) {
+        var log = saved
+        if logs.contains(where: { $0.id == log.id && $0.day == log.day && $0.sportSlug != log.sportSlug }) { log.id = UUID().uuidString }
         var all = logs.filter { $0.id != log.id && !($0.day == log.day && $0.sportSlug == log.sportSlug) }
         all.append(log)
         logs = all

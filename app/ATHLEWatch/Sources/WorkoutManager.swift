@@ -134,7 +134,8 @@ final class WorkoutManager: NSObject {
 
     /// Ends the workout and hands back the saved HKWorkout's UUID (nil if
     /// Health access wasn't granted or nothing was running).
-    func end(completion: @escaping @MainActor (String?) -> Void) {
+    /// `tracked`: a free activity without a plan ("run"); marked so the iPhone imports it and asks how it went.
+    func end(tracked: String? = nil, completion: @escaping @MainActor (String?) -> Void) {
         if isPaused { resume() }
         guard let session, let builder else {
             completion(nil)
@@ -142,6 +143,7 @@ final class WorkoutManager: NSObject {
         }
         session.end()
         isRunning = false
+        if let tracked { builder.addMetadata(WatchTracked.metadata(activity: tracked)) { _, _ in } }
         builder.endCollection(withEnd: Date()) { _, _ in
             builder.finishWorkout { workout, _ in
                 let id = workout?.uuid.uuidString
