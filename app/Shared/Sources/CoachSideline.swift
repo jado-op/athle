@@ -19,7 +19,7 @@ enum BoardBand {
         switch band {
         case "GREEN": "Ready"
         case "AMBER": "A bit tired"
-        case "RED": "Go easy"
+        case "RED": "Take it easy"
         default: "Checked in"
         }
     }
@@ -151,8 +151,8 @@ struct SidelineView: View {
         let members = board?.members ?? []
         let counts: [(String, Int, Color)] = [
             ("Ready", members.filter { $0.checkedInToday && $0.readiness == "GREEN" }.count, AppTheme.green),
-            ("Tired", members.filter { $0.checkedInToday && $0.readiness == "AMBER" }.count, AppTheme.amber),
-            ("Go easy", members.filter { $0.checkedInToday && $0.readiness == "RED" }.count, AppTheme.danger),
+            ("A bit tired", members.filter { $0.checkedInToday && $0.readiness == "AMBER" }.count, AppTheme.amber),
+            ("Take it easy", members.filter { $0.checkedInToday && $0.readiness == "RED" }.count, AppTheme.danger),
             ("Paused", members.filter { $0.health?.paused == true }.count, AppTheme.danger),
             ("No check-in", members.filter { !$0.checkedInToday }.count, AppTheme.secondaryText),
         ]

@@ -716,6 +716,9 @@ struct CoachView: View {
     @State private var newTeamName = ""
     @State private var working = false
     @State private var message: String?
+    /// "Couldn't reach the server" while reading the teams: gone as soon as they load (B190).
+    @State private var loadError: String?
+    @State private var justMade = false
     @State private var openTeam: APIClient.Teams.Coached?
 
     private let apiClient = APIClient(baseURL: AppConfig.backendBaseURL)
@@ -725,8 +728,12 @@ struct CoachView: View {
             SheetTopBar(onLeading: { dismiss() })
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    ScreenTitle("Coach mode", subtitle: "Create a team and share the code. See check-ins and training, and send workouts.")
+                    ScreenTitle(teams?.coaching.isEmpty == false ? "Your teams" : "Name your team",
+                                subtitle: teams?.coaching.isEmpty == false ? nil : "Then invite your athletes. You see who checked in and how they are, and you can send workouts.")
                         .padding(.bottom, Space.s)
+                    if let loadError {
+                        Text(loadError).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.danger)
+                    }
                     if let message {
                         Text(message).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.danger)
                     }
@@ -762,10 +769,17 @@ struct CoachView: View {
                                 guard let token = try? KeychainTokenStore().read() else { return }
                                 working = true
                                 do {
-                                    try await apiClient.createTeam(name: newTeamName, sessionToken: token)
+                                    let name = newTeamName.trimmingCharacters(in: .whitespaces)
+                                    try await apiClient.createTeam(name: name, sessionToken: token)
                                     newTeamName = ""
+                                    message = nil
                                     Task { await PushSettings.enable() }
                                     await load()
+                                    // The new team opens by itself, and its invite with it.
+                                    if let made = teams?.coaching.last(where: { $0.name == name }) {
+                                        justMade = true
+                                        openTeam = made
+                                    }
                                 } catch {
                                     message = "Couldn't create the team — check your connection."
                                 }
@@ -783,8 +797,8 @@ struct CoachView: View {
                 .containerRelativeFrame(.horizontal)
             }
             .liveReload { await load() }
-            .sheet(item: $openTeam, onDismiss: { Task { await load() } }) { team in
-                TeamBoardView(team: team)
+            .sheet(item: $openTeam, onDismiss: { justMade = false; Task { await load() } }) { team in
+                TeamBoardView(team: team, opensInvite: justMade)
             }
         }
         .appScreen()
@@ -796,11 +810,13 @@ struct CoachView: View {
             message = "Sign in to use coach mode."
             return
         }
-        if let fresh = try? await apiClient.teams(sessionToken: token) {
+        do {
+            let fresh = try await apiClient.teams(sessionToken: token)
             teams = fresh
+            loadError = nil
             PushSettings.noteTeams(fresh)
-        } else if teams == nil {
-            message = "Couldn't reach the server — check your connection."
+        } catch {
+            if teams == nil { loadError = "Couldn't reach the server — check your connection." }
         }
     }
 }
@@ -808,6 +824,8 @@ struct CoachView: View {
 /// One team, for the coach: readiness today, training this week, workouts sent.
 struct TeamBoardView: View {
     let team: APIClient.Teams.Coached
+    /// A team just made: its invite opens by itself once, when the board is empty (F260).
+    var opensInvite = false
 
     @Environment(\.dismiss) private var dismiss
     @State private var board: APIClient.TeamReadiness?
@@ -823,6 +841,11 @@ struct TeamBoardView: View {
     @State private var trainerCode: String?
     @State private var noteFor: NoteTarget?
     @State private var sideline = false
+    @State private var messaging = false
+    @State private var showsTrainer = false
+    @State private var showsDashboard = false
+    @State private var openMember: String?
+    @State private var autoInvited = false
     @Environment(\.workoutContext) private var context
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -846,28 +869,25 @@ struct TeamBoardView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Layout.section) {
                     VStack(alignment: .leading, spacing: Space.s) {
-                        ScreenTitle(team.name, subtitle: tr("Code \(team.code) — give it to your athletes to join."))
+                        ScreenTitle(team.name, subtitle: summaryLine)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .overlay(alignment: .topTrailing) { teamMenu }
                             .padding(.bottom, Space.s)
-                        Button { inviting = true } label: {
-                            Label("Invite athletes: code, link or QR code", systemImage: "qrcode")
-                        }
-                        .buttonStyle(.secondary)
                         if failed {
                             Text("Couldn't load the team — check your connection.")
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.danger)
                         }
                     }
-                    readinessSection
-                    announcementsSection
-                    assignmentsSection
-                    trainerSection
-                    // A footer: 40 above (32 + 8), centred, 44 pt tall.
-                    Button("Delete this team", role: .destructive) { confirmDelete = true }
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(AppTheme.danger)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .padding(.top, Space.xs)
+                    if let members = board?.members, !members.isEmpty {
+                        readinessSection(members)
+                        actionButtons
+                        if !assignments.isEmpty { assignmentsSection }
+                    } else if board != nil {
+                        invitePage
+                    } else if !failed {
+                        ProgressView().frame(maxWidth: .infinity)
+                    }
                 }
                 .padding(.horizontal, Layout.page)
                 .padding(.top, Layout.titleTop)
@@ -882,6 +902,44 @@ struct TeamBoardView: View {
             }
             .sheet(isPresented: $assigning, onDismiss: { Task { await load() } }) {
                 AssignWorkoutSheet(teamID: team.id)
+            }
+            .sheet(isPresented: $messaging, onDismiss: { Task { await load() } }) {
+                VStack(spacing: 0) {
+                    SheetTopBar(onLeading: { messaging = false })
+                    ScrollView {
+                        announcementsSection
+                            .padding(.horizontal, Layout.page)
+                            .padding(.top, Layout.titleTop)
+                            .padding(.bottom, Space.xl)
+                            .containerRelativeFrame(.horizontal)
+                    }
+                }
+                .appScreen()
+            }
+            .sheet(isPresented: $showsTrainer) {
+                VStack(spacing: 0) {
+                    SheetTopBar(onLeading: { showsTrainer = false })
+                    ScrollView {
+                        trainerSection
+                            .padding(.horizontal, Layout.page)
+                            .padding(.top, Layout.titleTop)
+                            .padding(.bottom, Space.xl)
+                            .containerRelativeFrame(.horizontal)
+                    }
+                }
+                .appScreen()
+            }
+            .sheet(isPresented: $showsDashboard) {
+                VStack(spacing: 0) {
+                    SheetTopBar(onLeading: { showsDashboard = false })
+                    ScrollView {
+                        CoachDashboardCard()
+                            .padding(.horizontal, Layout.page)
+                            .padding(.top, Layout.titleTop)
+                            .containerRelativeFrame(.horizontal)
+                    }
+                }
+                .appScreen()
             }
             .sheet(item: $noteFor) { target in
                 ShoutoutSheet(teamID: team.id, memberId: target.memberId, nickname: target.nickname, athlete: context?.athlete)
@@ -906,66 +964,128 @@ struct TeamBoardView: View {
         .appScreen()
     }
 
-    private var readinessSection: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("Today", subtitle: "From morning check-ins. Green: ready. Amber: a bit tired. Red: go easy.")
-            #if os(iOS) && !APP_EXTENSION
-            Button { sideline = true } label: {
-                Label("Sideline mode — full screen, refreshes itself", systemImage: "rectangle.grid.2x2.fill")
-            }
-            .buttonStyle(.secondary)
+    /// "5 checked in · 1 to look at": who needs the coach first is told before the list.
+    private var summaryLine: String? {
+        guard let members = board?.members, !members.isEmpty else { return nil }
+        let checked = members.filter(\.checkedInToday).count
+        let look = members.filter { BoardBand.rank($0) <= 2 }.count
+        return look == 0 ? tr("\(checked) checked in") : tr("\(checked) checked in · \(look) to look at")
+    }
+
+    @ViewBuilder private var teamMenu: some View {
+        #if os(iOS)
+        Menu {
+            Button("Invite athletes") { inviting = true }
+            Button("Athletic trainer code") { showsTrainer = true }
+            #if !APP_EXTENSION
+            if !isWide { Button("Sideline mode") { sideline = true } }
             #endif
-            if isWide, let members = board?.members, !members.isEmpty {
+            Button("On a computer") { showsDashboard = true }
+            Button("Delete this team", role: .destructive) { confirmDelete = true }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("More")
+        #else
+        EmptyView()
+        #endif
+    }
+
+    /// An empty team shows only its invite.
+    private var invitePage: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("Invite your athletes").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
+            Text(tr("Code \(team.code) — give it to your athletes to join."))
+                .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+            Button { inviting = true } label: { Label("Send the link", systemImage: "qrcode") }
+                .buttonStyle(.primary)
+        }
+        .cardStyle()
+    }
+
+    private var actionButtons: some View {
+        HStack(spacing: Space.s) {
+            Button { messaging = true } label: { Label("Message", systemImage: "text.bubble") }
+                .buttonStyle(.secondary)
+            // The readiness board is free for coaches; sending workouts is Pro.
+            Button { if ProAccess.isPro { assigning = true } else { showingPaywall = true } } label: {
+                Label("Workout", systemImage: "paperplane.fill")
+            }
+            .buttonStyle(.primary)
+        }
+    }
+
+    private func readinessSection(_ members: [APIClient.TeamReadiness.Member]) -> some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            #if os(iOS) && !APP_EXTENSION
+            if isWide {
+                Button { sideline = true } label: {
+                    Label("Sideline mode — full screen, refreshes itself", systemImage: "rectangle.grid.2x2.fill")
+                }
+                .buttonStyle(.secondary)
+            }
+            #endif
+            if isWide {
                 ReadinessGrid(members: members)
-            } else if let members = board?.members, !members.isEmpty {
+            } else {
+                let ordered = BoardBand.sorted(members)
                 VStack(spacing: 0) {
-                    ForEach(Array(members.enumerated()), id: \.offset) { index, member in
-                        HStack(spacing: Space.s) {
-                            Circle()
-                                .fill(color(member.readiness))
-                                .frame(width: 16, height: 16)
-                            VStack(alignment: .leading, spacing: Space.xxs) {
-                                Text(member.nickname).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
-                                Text(member.checkedInToday ? label(member.readiness) : "Not checked in yet")
-                                    .font(.caption)
-                                    .foregroundStyle(AppTheme.secondaryText)
-                                if let trend = member.trend {
-                                    TrendDots(trend: trend, color: color)
-                                }
-                                if let missed = member.missedThisWeek, missed > 0 {
-                                    Text((missed == 1 ? tr("\(missed) check-in missed this week") : tr("\(missed) check-ins missed this week")))
-                                        .font(.caption)
-                                        .foregroundStyle(AppTheme.secondaryText)
-                                }
-                                if let health = member.health {
-                                    HealthLine(health: health)
-                                }
-                                if let memberId = member.memberId {
-                                    Button("Send a note") { noteFor = NoteTarget(memberId, member.nickname) }
-                                        .font(.caption.weight(.medium))
-                                        .foregroundStyle(AppTheme.ink)
-                                        .frame(minHeight: 44)
-                                }
-                            }
-                            Spacer()
-                            VStack(alignment: .trailing, spacing: Space.xxs) {
-                                Text(tr("\(member.sessionsThisWeek) workouts · \(member.minutesThisWeek) min"))
-                                    .font(.subheadline.weight(.medium).monospacedDigit())
-                                    .foregroundStyle(AppTheme.ink)
-                                Text(tr("\(member.checkInsThisWeek) check-ins this week"))
-                                    .font(.caption)
-                                    .foregroundStyle(AppTheme.secondaryText)
-                            }
-                        }
-                        .padding(.vertical, Space.s)
-                        if index < members.count - 1 { Divider().overlay(AppTheme.hairline) }
+                    ForEach(Array(ordered.enumerated()), id: \.offset) { index, member in
+                        memberRow(member)
+                        if index < ordered.count - 1 { Divider().overlay(AppTheme.hairline) }
                     }
                 }
                 .cardStyle(padding: Layout.tile)
-            } else if board != nil {
-                EmptyNote(systemImage: "person.3", title: "No athletes yet.", detail: "Send them the code.")
-            } else {
-                ProgressView().frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    /// One line per athlete; a tap opens the 14 days, the week and a note.
+    private func memberRow(_ member: APIClient.TeamReadiness.Member) -> some View {
+        let open = openMember == member.nickname
+        let paused = member.health?.paused == true
+        return VStack(alignment: .leading, spacing: Space.xs) {
+            Button { openMember = open ? nil : member.nickname } label: {
+                HStack(spacing: Space.s) {
+                    Circle().fill(paused ? AppTheme.danger : color(member.checkedInToday ? member.readiness : nil)).frame(width: 14, height: 14)
+                    Text(member.nickname).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
+                    Spacer(minLength: Space.xs)
+                    Text(paused ? "Paused" : (member.checkedInToday ? label(member.readiness) : "Not checked in yet"))
+                        .font(.subheadline)
+                        .foregroundStyle(member.checkedInToday || paused ? AppTheme.ink : AppTheme.secondaryText)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.pressable)
+            if open {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text(tr("\(member.sessionsThisWeek) workouts · \(member.minutesThisWeek) min · \(member.checkInsThisWeek) check-ins this week"))
+                        .font(.caption)
+                        .foregroundStyle(AppTheme.secondaryText)
+                    if let trend = member.trend {
+                        TrendDots(trend: trend, color: color)
+                    }
+                    if let missed = member.missedThisWeek, missed > 0 {
+                        Text((missed == 1 ? tr("\(missed) check-in missed this week") : tr("\(missed) check-ins missed this week")))
+                            .font(.caption)
+                            .foregroundStyle(AppTheme.secondaryText)
+                    }
+                    if let health = member.health {
+                        HealthLine(health: health)
+                    }
+                    if let memberId = member.memberId {
+                        Button("Send a note") { noteFor = NoteTarget(memberId, member.nickname) }
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(AppTheme.ink)
+                            .frame(minHeight: 44)
+                    }
+                }
+                .padding(.leading, 14 + Space.s)
             }
         }
     }
@@ -995,11 +1115,6 @@ struct TeamBoardView: View {
                 }
                 .cardStyle(padding: Layout.tile)
             }
-            // The readiness board is free for coaches; sending workouts is Pro.
-            Button { if ProAccess.isPro { assigning = true } else { showingPaywall = true } } label: {
-                Label("Send a workout", systemImage: "paperplane.fill")
-            }
-            .buttonStyle(.primary)
         }
     }
 
@@ -1016,7 +1131,7 @@ struct TeamBoardView: View {
         switch band {
         case "GREEN": "Ready"
         case "AMBER": "A bit tired"
-        case "RED": "Tired — go easy"
+        case "RED": "Take it easy"
         default: "Checked in"
         }
     }
@@ -1069,7 +1184,7 @@ struct TeamBoardView: View {
                     #if os(iOS)
                     .textSelection(.enabled)
                     #endif
-                Text("They enter it in Me → My team → Athletic trainer.")
+                Text("They enter it in Me → My team → I'm the athletic trainer.")
                     .font(.caption)
                     .foregroundStyle(AppTheme.secondaryText)
                 Button("Switch it off and remove trainers", role: .destructive) {
@@ -1123,6 +1238,7 @@ struct TeamBoardView: View {
             assignments = try await apiClient.teamAssignments(teamID: team.id, from: today, sessionToken: token)
             announcements = (try? await apiClient.teamAnnouncements(teamID: team.id, sessionToken: token)) ?? []
             failed = false
+            if opensInvite, !autoInvited, board?.members.isEmpty == true { autoInvited = true; inviting = true }
         } catch {
             failed = true
         }
