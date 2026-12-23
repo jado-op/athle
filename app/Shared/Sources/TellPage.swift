@@ -223,9 +223,45 @@ public enum TellPage {
             }
         }
 
-        func levelWord(_ level: Int) -> String { level >= 3 ? "hard" : level <= 1 ? "easy" : "normal" }
+        func levelWord(_ level: Int) -> String { word(level >= 3 ? "hard" : level <= 1 ? "easy" : "normal") }
 
-        func list(_ words: [String]) -> String { words.map(AppLanguage.t).joined(separator: ", ") }
+        func list(_ words: [String]) -> String { words.map(word).joined(separator: ", ") }
+
+        /// Single small words look like code to the translation tool; written out here it finds them.
+        func word(_ word: String) -> String {
+            switch word {
+            case "barbell": AppLanguage.t("barbell")
+            case "bench": AppLanguage.t("bench")
+            case "box": AppLanguage.t("box")
+            case "cables": AppLanguage.t("cables")
+            case "bands": AppLanguage.t("bands")
+            case "kettlebells": AppLanguage.t("kettlebells")
+            case "machines": AppLanguage.t("machines")
+            case "dumbbells": AppLanguage.t("dumbbells")
+            case "bodyweight": AppLanguage.t("bodyweight")
+            case "hard": AppLanguage.t("hard")
+            case "easy": AppLanguage.t("easy")
+            case "normal": AppLanguage.t("normal")
+            case "Easy": AppLanguage.t("Easy")
+            case "legs": AppLanguage.t("legs")
+            case "calves": AppLanguage.t("calves")
+            case "hamstrings": AppLanguage.t("hamstrings")
+            case "quads": AppLanguage.t("quads")
+            case "hips": AppLanguage.t("hips")
+            case "shoulders": AppLanguage.t("shoulders")
+            case "arms": AppLanguage.t("arms")
+            case "chest": AppLanguage.t("chest")
+            case "back": AppLanguage.t("back")
+            case "core": AppLanguage.t("core")
+            case "abs": AppLanguage.t("abs")
+            case "sprinting": AppLanguage.t("sprinting")
+            case "conditioning": AppLanguage.t("conditioning")
+            case "jumping": AppLanguage.t("jumping")
+            case "cardio": AppLanguage.t("cardio")
+            case "squats": AppLanguage.t("squats")
+            default: AppLanguage.t(word)
+            }
+        }
 
         func regions(_ raw: [String]) -> String { list(raw.compactMap(ContextRegion.init(rawValue:)).map { $0 == .wholeBody ? "whole body" : String($0.phrase.dropFirst(5)) }) }
 
@@ -268,7 +304,7 @@ public enum TellPage {
                 let what = qualities(raw)
                 return what.isEmpty ? tr("\(Event) · \(levelWord(level))") : tr("\(Event) · \(levelWord(level)), \(what)")
             case .workout(_, _, _, let names, let level, let minutes):
-                let what = names.isEmpty ? AppLanguage.t(levelWord(level)) : list(names) + ", " + AppLanguage.t(levelWord(level))
+                let what = names.isEmpty ? levelWord(level) : list(names) + ", " + levelWord(level)
                 guard let minutes, minutes > 0 else { return tr("Workout · \(what)") }
                 return tr("Workout · \(what), \(minutes) min")
             case .equipment(_, _, let tags): return tr("Only \(equipment(tags))")

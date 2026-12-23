@@ -63,15 +63,7 @@ struct TellView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
-                    switch page {
-                    case .write: writePage
-                    case .ask(let question):
-                        safety(result)
-                        TellQuestionView(question: question, words: words, onAnswer: take) { next(skipping: true) }
-                            .id(question)
-                    case .confirm: confirmPage
-                    case .done: donePage
-                    }
+                    pageContent
                 }
                 .padding(.horizontal, Layout.page)
                 .padding(.top, Layout.titleTop)
@@ -90,14 +82,7 @@ struct TellView: View {
             .onChange(of: scenePhase) { _, phase in if phase == .active { takeSaid() } }
             .onChange(of: text) { answered = false; TellPage.keepDraft(text) }
             .task(id: text) { await watchForSafety() }
-            .sheet(item: $sheet) { sheet in
-                switch sheet {
-                case .games: CompetitionHubView(athlete: athlete, onChanged: onChanged)
-                case .workouts: SessionHistoryView()
-                case .support: SupportSheet()
-                case .whenToStop: NavigationStack { SafetyTopicView(topic: .whenToStop).sheetBar(onClose: { self.sheet = nil }) }
-                }
-            }
+            .sheet(item: $sheet) { opened($0) }
             // Pain and a head knock are never lost by closing (a swipe only bounces while one is unsaved).
             .interactiveDismissDisabled(unsavedSafety)
             .confirmationDialog(AppLanguage.t(unsavedHead ? "Pause your training first?" : "Save the pain first?"), isPresented: $savingPainFirst, titleVisibility: .visible) {
@@ -107,6 +92,27 @@ struct TellView: View {
             } message: {
                 Text(unsavedHead ? "No training until a doctor clears you. Tell a parent or coach today." : "Your workout will leave it alone.")
             }
+        }
+    }
+
+    @ViewBuilder private var pageContent: some View {
+        switch page {
+        case .write: writePage
+        case .ask(let question):
+            safety(result)
+            TellQuestionView(question: question, words: words, onAnswer: take) { next(skipping: true) }
+                .id(question)
+        case .confirm: confirmPage
+        case .done: donePage
+        }
+    }
+
+    @ViewBuilder private func opened(_ place: Sheet) -> some View {
+        switch place {
+        case .games: CompetitionHubView(athlete: athlete, onChanged: onChanged)
+        case .workouts: SessionHistoryView()
+        case .support: SupportSheet()
+        case .whenToStop: NavigationStack { SafetyTopicView(topic: .whenToStop).sheetBar(onClose: { sheet = nil }) }
         }
     }
 
@@ -123,6 +129,8 @@ struct TellView: View {
     /// The words from Siri or search: into the field, on a new line when there is text already. A bare beginning
     /// ("I did a workout: ") opens its question instead.
     private func takeSaid() {
+        // Pain tapped (not written) and not saved yet: the new words wait, or it would be gone.
+        if text.isEmpty, tappedPain { return }
         guard let said = IntentRoute.takeTellText() else { return }
         switch TellPage.starter(said) {
         case .workout?: ask(.workout(day: Calendar.current.startOfDay(for: .now), level: nil, minutes: nil))
@@ -141,6 +149,10 @@ struct TellView: View {
         case .write: text.isEmpty ? [] : typed.proposals
         case .done: []
         }
+    }
+    private var tappedPain: Bool {
+        if case .ask(.pain) = page { return true }
+        return page != .write && TellPage.mustNotBeLost(unsavedChanges)
     }
     private var unsavedHead: Bool { unsavedChanges.contains(.headKnock) }
     private var unsavedSafety: Bool {
@@ -501,7 +513,7 @@ struct TellView: View {
     /// ends — and removable when it's wrong or over.
     private var rememberedList: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            Text("ATHLE remembers")
+            Text("ATHLE is using this")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
                 .padding(.top, Space.s)
