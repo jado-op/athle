@@ -246,7 +246,7 @@ public enum ReminderScheduler {
                 let content = UNMutableNotificationContent()
                 // F278: the plan itself, from the plan of record; no body words on the Lock Screen. Days the
                 // record does not cover yet get a plain ask.
-                if let planned = PlanStore.shared.day(on: day, calendar: calendar) {
+                if let planned = await PlanStore.shared.day(on: day, calendar: calendar) {
                     let name = planned.kind == .off ? tr("Rest day") : planned.isGame ? tr("\(planned.title) day") : AppLanguage.t(planned.title)
                     let minutes: Int? = planned.kind == .workout ? planned.minutes : nil
                     let head = minutes.map { tr("\(name) · \($0) min") } ?? name

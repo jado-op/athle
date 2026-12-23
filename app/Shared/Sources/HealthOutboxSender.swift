@@ -50,7 +50,7 @@ enum TeamSharing {
         UserDefaults.standard.set(try? JSONEncoder().encode(joined.map { Team(name: $0.name, shares: $0.shareHealth ?? false) }), forKey: key)
     }
 
-    static func refresh(apiClient: APIClient) async {
+    @MainActor static func refresh(apiClient: APIClient) async {
         guard !DemoData.isEnabled, let token = try? KeychainTokenStore().read(),
               let teams = try? await apiClient.teams(sessionToken: token) else { return }
         save(teams.member)
