@@ -4,7 +4,12 @@ import XCTest
 #endif
 
 final class SeasonOutlineTests: XCTestCase {
-    private let calendar = Calendar(identifier: .gregorian)
+    /// A zone with clock changes: borders fall on calendar days.
+    private let calendar: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        return c
+    }()
 
     private func date(_ year: Int, _ month: Int, _ day: Int) -> Date {
         calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12))!

@@ -73,14 +73,15 @@ public enum SeasonOutline {
     static let minimumShare = 0.04
 
     public static func parts(today: Date, seasonStart: Date, seasonEnd: Date, calendar: Calendar = .current) -> [Part] {
-        let day = 86_400.0
+        // Whole calendar days, so a clock change never shifts a border.
         let today = calendar.startOfDay(for: today)
+        func days(to date: Date) -> Double { Double(calendar.dateComponents([.day], from: today, to: date).day ?? 0) }
         var start = calendar.startOfDay(for: seasonStart)
         var end = calendar.startOfDay(for: seasonEnd)
         // The season is over: recover, then build up to next year's.
         var recovery = 0.0
         if end < today {
-            recovery = max(0, end.addingTimeInterval(28 * day).timeIntervalSince(today))
+            recovery = max(0, days(to: end) + 29) // the 28th day still counts, as in `PhaseCalculator`
             for _ in 0..<100 where end < today {
                 guard let nextStart = calendar.date(byAdding: .year, value: 1, to: start),
                       let nextEnd = calendar.date(byAdding: .year, value: 1, to: end) else { break }
@@ -88,16 +89,16 @@ public enum SeasonOutline {
                 end = nextEnd
             }
         }
-        let untilStart = max(0, start.timeIntervalSince(today))
+        let untilStart = max(0, days(to: start))
         let recover = min(recovery, untilStart)
-        let prepare = min(56 * day, untilStart - recover)
+        let prepare = min(56, untilStart - recover)
         let build = untilStart - recover - prepare
-        let season = max(end.timeIntervalSince(today) - untilStart, 7 * day)
+        let season = max(days(to: end) - untilStart, 7)
         var lengths: [(phase: SeasonPhase, length: Double)] = [
             (.postSeason, recover), (.offSeason, build), (.preSeason, prepare), (.inSeason, season),
         ]
         // Recovery is drawn once: now, or after the season ahead.
-        if recover == 0 { lengths.append((.postSeason, 28 * day)) }
+        if recover == 0 { lengths.append((.postSeason, 28)) }
         lengths.removeAll { $0.length <= 0 }
         let total = lengths.reduce(0) { $0 + $1.length }
         let shown = lengths.enumerated().filter { $0.offset == 0 || $0.element.length / total > minimumShare }.map(\.element)
