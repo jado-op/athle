@@ -22,6 +22,11 @@ public enum StrengthEffort: String, Sendable, Equatable, CaseIterable {
         }
     }
 
+    /// An easier day: the check-in, a return from illness, or a session the engine made lighter (a taper, short nights).
+    public static func isEasier(day: TrainingDay, decision: SessionDecision) -> Bool {
+        day.readiness == .belowNormal || day.illnessReturnDay != nil || decision.intent == .reduced
+    }
+
     /// The sentence that is always there.
     public var sentence: String {
         switch self {

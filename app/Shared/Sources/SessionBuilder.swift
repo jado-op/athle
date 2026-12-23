@@ -852,8 +852,11 @@ private struct BuildState {
     /// A fixed list on purpose: the first workout is the same easy one for everybody, and each slot has a stand-in for when an
     /// area hurts or eases back in (`fits` still decides).
     mutating func rightHere() {
+        /// The first of `slugs` this athlete may do.
         func one(_ block: SessionBlock, _ slugs: [String], _ why: String) {
-            guard let candidate = slugs.lazy.compactMap({ slug in pool.first { $0.item.slug == slug } }).first(where: { !used.contains($0.item.slug) }) else { return }
+            var found: Candidate?
+            for slug in slugs where found == nil && !used.contains(slug) { found = pool.first { $0.item.slug == slug } }
+            guard let candidate = found else { return }
             let best = candidate.item.qualities.max { $0.value != $1.value ? $0.value < $1.value : $0.key > $1.key }
             picks.append((candidate.item, block, why, best?.key ?? ""))
             used.insert(candidate.item.slug)
@@ -888,7 +891,7 @@ private struct BuildState {
         let inSeason = day.phase == .inSeason || day.phase == .postSeason || day.seasonUnknown
         // A session the engine reduced (a taper, the twin easing, the athlete's own lighter ask: intent `.reduced`)
         // asks for the easier effort too, so the intent reaches the prescription, not only the set count.
-        let easier = day.readiness == .belowNormal || day.illnessReturnDay != nil || decision.intent == .reduced
+        let easier = StrengthEffort.isEasier(day: day, decision: decision)
         let profile = item.planProfile
         let quality = profile.trains
         var rest = 60
