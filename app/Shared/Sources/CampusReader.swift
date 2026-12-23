@@ -1,11 +1,13 @@
 #if os(iOS)
+import AVFoundation
 import Charts
 import SwiftUI
 
-/// Reads a full Campus lesson from the evidence pack (`CampusPackStore`): our own
-/// teaching, made-up examples, product rules and research kept visibly apart. Research
-/// shows its plain line first and opens to the claims, who was studied and the limits;
-/// every chart can be read as a table. Works offline; nothing typed here is saved.
+/// Reads a full Campus lesson as one page of two minutes (#40, canon 3.5, `CampusShort`): the title asks, the first
+/// sentence answers, then a short paragraph, the picture, one question with reasons and the safety text, whole and open.
+/// Everything else stands in "Read the rest", closed in Detail Short, open in Full. Research shows its plain line first and
+/// opens to the claims, who was studied and the limits; every chart can be read as a table. Works offline; nothing typed
+/// here is saved.
 struct CampusReader: View {
     let lesson: CampusRichLesson
     /// The athlete learned this lesson before (an updated lesson says what changed).
@@ -13,116 +15,263 @@ struct CampusReader: View {
     var related: [CampusLesson] = []
     /// Why each related lesson connects (lesson id → the graph edge's authored reason); missing = a hand-picked link.
     var reasons: [String: String] = [:]
+    /// The athlete's age: a sleep range stands only for the ages it was written for.
+    var age: Int? = nil
     var onRead: ((CampusLesson) -> Void)? = nil
     let onFinish: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var phoneSize
+    @AppStorage(DetailLevel.key) private var detail = DetailLevel.short.rawValue
+    @AppStorage("campus.textSize") private var textStep = 0
+    /// Lessons whose rest was opened by hand while Detail is Short; after the third the reader asks once.
+    @AppStorage("campus.restOpened") private var restOpened = ""
+    @AppStorage("campus.restAsked") private var restAsked = false
+    @StateObject private var speaker = LessonSpeaker()
+    @State private var short: CampusShort?
     @State private var showingSupport = false
-    @State private var confirmQuit = false
+    @State private var showingSources = false
+    @State private var restTapped: Bool?
     /// The Done button has been on screen: the lesson was read to its end, so the ✕ counts it too.
     @State private var reachedEnd = false
+    /// Done was tapped: the same page says what comes next.
+    @State private var learnedNow = false
+    /// As it was on opening: finishing the lesson must not bring the "Updated" line.
+    @State private var wasLearned = false
+    @State private var place: String?
 
     private var sources: [CampusSource] { CampusPackStore.sources(for: lesson) }
+    private var full: Bool { detail == DetailLevel.full.rawValue }
+    private var restOpen: Bool { restTapped ?? full }
 
     var body: some View {
         VStack(spacing: 0) {
             // The app's popup bar, as in the long reads: the text ends under it, never behind the clock or the ✕.
-            SheetTopBar(leading: .close, leadingLabel: "Close lesson", onLeading: close)
+            SheetTopBar(leading: .close, leadingLabel: "Close lesson", onLeading: close) { menu }
             ScrollView {
-                VStack(alignment: .leading, spacing: Space.xl) {
-                    header
-                    ForEach(Array(lesson.blocks.enumerated()), id: \.offset) { _, block in
-                        CampusBlockView(block: block, onRoute: route)
-                    }
-                    finish
-                    sourceList
+                if let short {
+                    page(short)
+                        .scrollTargetLayout()
+                        .padding(.horizontal, Layout.page)
+                        .padding(.top, Layout.titleTop)
+                        .padding(.bottom, Space.xxl)
+                        .frame(maxWidth: ReadableWidth.maxWidth, alignment: .leading)
+                        .frame(maxWidth: .infinity)
+                        .dynamicTypeSize(textSize)
                 }
-                .padding(.horizontal, Layout.page)
-                .padding(.top, Layout.titleTop)
-                .padding(.bottom, Space.xxl)
-                .frame(maxWidth: ReadableWidth.maxWidth, alignment: .leading)
-                .frame(maxWidth: .infinity)
             }
+            .scrollPosition(id: $place, anchor: .top)
             .scrollIndicators(.hidden)
         }
         .background(MistBackground().ignoresSafeArea())
-        .confirmationDialog("Close this lesson?", isPresented: $confirmQuit, titleVisibility: .visible) {
-            Button("Close") { dismiss() }
-            Button("Keep reading", role: .cancel) {}
-        } message: {
-            Text("It counts as learned when you reach the end.")
-        }
         .sheet(isPresented: $showingSupport) { SupportSheet() }
-        .onAppear { CampusRevisionSeen.markSeen(lesson.id, revision: lesson.revision) }
+        .sheet(isPresented: $showingSources) { CampusSourcesSheet(sources: sources) }
+        .onAppear(perform: open)
+        .onDisappear { speaker.stop() }
+        .sensoryFeedback(Haptics.done, trigger: learnedNow)
+        .onChange(of: place) { _, now in
+            if !learnedNow, !reachedEnd, !wasLearned, let now { CampusPlace.keep(lesson.id, block: now) }
+        }
     }
 
-    private var header: some View {
+    private func open() {
+        guard short == nil else { return }
+        wasLearned = learnedBefore
+        short = lesson.short
+        CampusRevisionSeen.markSeen(lesson.id, revision: lesson.revision)
+        // Back where it was closed; opened for the first time it starts at the top.
+        if let kept = CampusPlace.block(in: lesson.id) {
+            if kept.hasPrefix("rest") { restTapped = true }
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(120))
+                place = kept
+            }
+        } else if !learnedBefore {
+            CampusPlace.keep(lesson.id, block: nil)
+        }
+    }
+
+    // MARK: ⋯
+
+    private var hasVoice: Bool { LessonSpeaker.voice() != nil }
+
+    private var menu: some View {
+        Menu {
+            if hasVoice, let short {
+                Button { speaker.toggle(text: short.spoken) } label: {
+                    Label(speaker.isSpeaking ? "Stop reading" : "Listen", systemImage: speaker.isSpeaking ? "stop.fill" : "speaker.wave.2")
+                }
+            }
+            Picker("Text size", selection: $textStep) {
+                Text("Like the phone").tag(0)
+                Text("Larger").tag(1)
+                Text("Largest").tag(3)
+            }
+        } label: {
+            CircleIconFace(systemImage: "ellipsis")
+        }
+        .accessibilityLabel("More")
+    }
+
+    /// The phone's own size, one or three steps up; never smaller than what the athlete set on the phone.
+    private var textSize: DynamicTypeSize {
+        let all = Array(DynamicTypeSize.allCases)
+        guard textStep > 0, let index = all.firstIndex(of: phoneSize) else { return phoneSize }
+        return all[min(index + textStep, all.count - 1)]
+    }
+
+    // MARK: The page
+
+    private func page(_ short: CampusShort) -> some View {
+        VStack(alignment: .leading, spacing: Space.xl) {
+            header(short).id("top")
+            if let paragraph = short.paragraph {
+                Text(verbatim: paragraph)
+                    .font(.body)
+                    .foregroundStyle(AppTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .id("paragraph")
+            }
+            if let id = short.picture, let visual = CampusPackStore.visual(id) {
+                CampusVisualView(visual: visual).id("picture")
+            }
+            if !short.nodes.isEmpty {
+                CRScenarioView(nodes: short.nodes, personalRoute: short.personalRoute, onRoute: route).id("question")
+            }
+            // Safety, pain, illness and "talk to somebody": whole, open, above Done, in every Detail.
+            ForEach(Array(short.open.enumerated()), id: \.offset) { index, part in
+                partView(part).id("open.\(index)")
+            }
+            if let closing = short.closing {
+                Text(verbatim: closing)
+                    .font(.title3.weight(.medium))
+                    .foregroundStyle(AppTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .id("closing")
+            }
+            restSection(short)
+            ending
+        }
+    }
+
+    private func header(_ short: CampusShort) -> some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            Text(tr("\(lesson.subcategoryTitle) · \(lesson.minutes) min"))
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(AppTheme.secondaryText)
-            Text(lesson.title)
+            Text(verbatim: short.title)
                 .font(.largeTitle.weight(.regular))
                 .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+            Text(tr("\(short.minutes) min"))
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
             if lesson.shownInEnglish {
                 // §14: the whole lesson in English rather than half translated.
                 Text("Shown in English: this lesson isn't fully translated yet.")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
-                    .padding(.top, Space.xxs)
             }
-            if learnedBefore, lesson.merged, let change = lesson.changeSummary {
+            if wasLearned, lesson.merged, let change = lesson.changeSummary {
                 Text(tr("Updated: \(change)"))
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
-                    .padding(.top, Space.xxs)
+            }
+            Text(verbatim: short.answer)
+                .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
+                .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, Space.s)
+            if let note = short.teenNote, let age, (13...18).contains(age) {
+                Text(verbatim: note)
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
     @ViewBuilder
-    private var finish: some View {
-        VStack(alignment: .leading, spacing: Space.m) {
-            if !related.isEmpty, let onRead {
-                Text("Read next")
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(AppTheme.secondaryText)
-                CampusListCard {
-                    ForEach(Array(related.enumerated()), id: \.element.id) { index, next in
-                        if index > 0 { CampusRowDivider() }
-                        Button {
-                            onFinish()
-                            onRead(next)
-                            dismiss()
-                        } label: {
-                            ListRow(systemImage: GrowArea.of(lesson: next.id)?.symbol ?? "book", color: AppTheme.secondaryText,
-                                    title: next.title,
-                                    detail: reasons[next.id] ?? tr("\(GrowArea.of(lesson: next.id)?.title ?? "Campus") · \(next.minutes) min"))
-                        }
-                        .buttonStyle(.pressable)
-                    }
+    private func partView(_ part: CampusShort.Part) -> some View {
+        switch part {
+        case .block(let block): CampusBlockView(block: block, onRoute: route)
+        case .research(let block, let charts): CREvidenceBlockView(block: block, charts: charts, startsOpen: full)
+        }
+    }
+
+    @ViewBuilder
+    private func restSection(_ short: CampusShort) -> some View {
+        if !short.rest.isEmpty || !sources.isEmpty {
+            Button(action: toggleRest) {
+                HStack(spacing: Space.s) {
+                    Text(tr("Read the rest · \(short.restMinutes) min"))
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(AppTheme.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.down")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.mutedText)
+                        .rotationEffect(.degrees(restOpen ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.pressable)
+            .accessibilityValue(AppLanguage.t(restOpen ? "Open" : "Closed"))
+            .accessibilityIdentifier("lesson.rest")
+            .id("rest")
+            if restOpen {
+                if asksForFull { fullQuestion }
+                ForEach(Array(short.rest.enumerated()), id: \.offset) { index, part in
+                    partView(part).id("rest.\(index)")
+                }
+                if !sources.isEmpty {
+                    PlainRow(title: tr("Sources (\(sources.count))")) { showingSources = true }
                 }
             }
-            // The athlete's own numbers for what this lesson explains live in the twin (spec §8.4): the lesson
-            // explains, the twin's reading keeps its own data and evidence.
-            if let twin = twinReading {
-                Button {
-                    onFinish()
-                    dismiss()
-                    Task { @MainActor in
-                        try? await Task.sleep(for: .milliseconds(500))
-                        AcademyNavigation.shared.openTwin(twin.part)
-                    }
-                } label: {
-                    ListRow(systemImage: "figure.stand", color: AppTheme.secondaryText, title: twin.title,
-                            detail: "Your own numbers against your usual")
-                }
-                .buttonStyle(.pressable)
+        }
+    }
+
+    private func toggleRest() {
+        withAnimation(Motion.reduced ? nil : .easeOut(duration: 0.2)) { restTapped = !restOpen }
+        guard restOpen, !full, !restAsked else { return }
+        var ids = restOpened.split(separator: ",").map(String.init)
+        if !ids.contains(lesson.id) { ids.append(lesson.id) }
+        restOpened = ids.suffix(3).joined(separator: ",")
+    }
+
+    /// Asked once, after the rest was opened in three lessons. It sets Detail, the one switch for the whole app.
+    private var asksForFull: Bool { !full && !restAsked && restOpened.split(separator: ",").count >= 3 }
+
+    private var fullQuestion: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("Always open everything?")
+                .font(.body)
+                .foregroundStyle(AppTheme.ink)
+            Text("Sets Detail to Full in the whole app: numbers and explanations right away.")
+                .font(.footnote)
+                .foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            FitRow {
+                Button("Yes") { restAsked = true; restTapped = true; detail = DetailLevel.full.rawValue }.buttonStyle(.secondary)
+                Button("No") { restAsked = true }.buttonStyle(.secondary)
             }
+        }
+        .padding(Layout.tile)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).fill(AppTheme.tile))
+    }
+
+    // MARK: The end
+
+    @ViewBuilder
+    private var ending: some View {
+        if learnedNow {
+            learnedPart.id("end")
+        } else {
+            // In the page, after the safety text; never pinned, so nobody passes that text without seeing it.
             Button("Done") {
-                onFinish()
-                dismiss()
+                finish()
+                withAnimation(Motion.reduced ? nil : .easeOut(duration: 0.2)) { learnedNow = true }
             }
             .buttonStyle(.primary)
             .background {
@@ -133,68 +282,77 @@ struct CampusReader: View {
                     }
                 }
             }
+            .id("end")
         }
     }
 
-    @ViewBuilder
-    private var sourceList: some View {
-        if !sources.isEmpty {
-            VStack(alignment: .leading, spacing: Space.s) {
-                Text("Sources")
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.ink)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(sources) { source in
-                    VStack(alignment: .leading, spacing: Space.xxs) {
-                        Text(source.shortCitation)
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(AppTheme.ink)
-                        Text(source.title)
-                            .font(.footnote)
-                            .foregroundStyle(AppTheme.secondaryText)
-                        if let design = source.design {
-                            Text(design)
-                                .font(.caption)
-                                .foregroundStyle(AppTheme.quietText)
-                        }
-                        if let url = URL(string: source.url) {
-                            Link("Open the source", destination: url)
-                                .font(.caption.weight(.medium))
+    private var learnedPart: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("Learned.")
+                .font(.title3.weight(.medium))
+                .foregroundStyle(AppTheme.ink)
+                .accessibilityAddTraits(.isHeader)
+            RowGroup {
+                if onRead != nil {
+                    // One next step; a second one only when the lesson has two.
+                    ForEach(Array(related.prefix(2).enumerated()), id: \.element.id) { index, next in
+                        if index > 0 { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
+                        VStack(alignment: .leading, spacing: 0) {
+                            PlainRow(title: index == 0 ? tr("Next: \(next.title)") : tr("Or: \(next.title)"), value: tr("\(next.minutes) min")) {
+                                onRead?(next)
+                                dismiss()
+                            }
+                            if index == 0, let reason = reasons[next.id] {
+                                Text(verbatim: reason)
+                                    .font(.footnote)
+                                    .foregroundStyle(AppTheme.secondaryText)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(.bottom, Space.s)
+                            }
                         }
                     }
                 }
-                Text(CampusPackStore.shared.reviewNote)
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.quietText)
-                    .padding(.top, Space.xxs)
+                // The athlete's own numbers for what this lesson explains (spec §8.4): the lesson explains, the page keeps the data.
+                if let reading = ownReading {
+                    PlainRow(title: reading.title) {
+                        dismiss()
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(500))
+                            AcademyNavigation.shared.openTwin(reading.part)
+                        }
+                    }
+                }
             }
+            Button("Close") { dismiss() }
+                .buttonStyle(.secondary)
         }
     }
 
-    /// "This is happening to me": the check-in, someone to talk to, or the emergency number.
-    /// Lessons about sleep or the body's signals link to the matching twin reading.
-    private var twinReading: (part: String, title: String)? {
+    /// Lessons about sleep or the body's signals lead to the matching reading.
+    private var ownReading: (part: String, title: String)? {
         switch lesson.subcategory {
-        case "sleep": ("reading.sleep", "See your sleep in your twin")
-        case "body-signals": ("reading.recovery", "See your recovery in your twin")
+        case "sleep": ("reading.sleep", "See your sleep")
+        case "body-signals": ("reading.recovery", "See your recovery")
         default: nil
         }
     }
 
-    /// The ✕: a lesson read to its end counts as learned, an unfinished one asks first.
-    private func close() {
-        if reachedEnd {
-            onFinish()
-            dismiss()
-        } else {
-            confirmQuit = true
-        }
+    private func finish() {
+        CampusPlace.done(lesson.id)
+        onFinish()
     }
 
+    /// The ✕ never asks: read to its end it counts, earlier it keeps the place.
+    private func close() {
+        if reachedEnd, !learnedNow { finish() }
+        dismiss()
+    }
+
+    /// "This is me right now": the check-in, someone to talk to, or the emergency number.
     private func route(_ route: CampusRoute) {
         switch route {
         case .checkin:
-            if reachedEnd { onFinish() }
+            if reachedEnd, !learnedNow { finish() }
             dismiss()
             // Home shows the check-in once the lesson has gone (two presentations at once can drop the second).
             Task { @MainActor in
@@ -203,6 +361,50 @@ struct CampusReader: View {
             }
         case .support, .emergency:
             showingSupport = true
+        }
+    }
+}
+
+/// Every citation of a lesson, and who has not checked it yet.
+private struct CampusSourcesSheet: View {
+    let sources: [CampusSource]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.l) {
+                    ScreenTitle("Sources")
+                    ForEach(sources) { source in
+                        VStack(alignment: .leading, spacing: Space.xxs) {
+                            Text(source.shortCitation)
+                                .font(.footnote.weight(.medium))
+                                .foregroundStyle(AppTheme.ink)
+                            Text(source.title)
+                                .font(.footnote)
+                                .foregroundStyle(AppTheme.secondaryText)
+                            if let design = source.design {
+                                Text(design)
+                                    .font(.caption)
+                                    .foregroundStyle(AppTheme.quietText)
+                            }
+                            if let url = URL(string: source.url) {
+                                Link("Open the source", destination: url)
+                                    .font(.footnote.weight(.medium))
+                                    .frame(minHeight: 44)
+                            }
+                        }
+                    }
+                    Text(CampusPackStore.shared.reviewNote)
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.quietText)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Layout.page)
+                .padding(.vertical, Space.m)
+            }
+            .appScreen()
+            .sheetBar(onClose: { dismiss() })
         }
     }
 }
@@ -233,7 +435,7 @@ private struct CampusBlockView: View {
             }
         case .example(let heading, let text):
             VStack(alignment: .leading, spacing: Space.xs) {
-                Label("A made-up example", systemImage: "person.crop.circle.dashed")
+                Label("Example", systemImage: "person.crop.circle.dashed")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                 if let heading { CRBlockHeading(heading) }
@@ -244,8 +446,8 @@ private struct CampusBlockView: View {
             .padding(Layout.tile)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(AppTheme.tile))
-        case .evidence(let heading, let text, let simple, let claimIDs, let guidance):
-            CREvidenceBlockView(heading: heading, text: text, simple: simple, claimIDs: claimIDs, guidance: guidance)
+        case .evidence:
+            CREvidenceBlockView(block: block, charts: [], startsOpen: false)
         case .visual(let id):
             if let visual = CampusPackStore.visual(id) { CampusVisualView(visual: visual) }
         case .scenario(let nodes, let personalRoute):
@@ -275,54 +477,63 @@ private struct CRBlockHeading: View {
     }
 }
 
-/// Research: the plain line, then (on a tap) what was studied, in whom, and its limits.
+/// Research: one plain sentence in normal ink. "How do we know?" opens the exact text, who was studied, the limits, any
+/// data chart and the source.
 private struct CREvidenceBlockView: View {
-    let heading: String?
-    let text: String
-    let simple: String?
-    let claimIDs: [String]
-    let guidance: Bool
-    @State private var open = false
+    let block: CampusBlock
+    let charts: [String]
+    /// Detail Full opens it right away; a tap still closes it.
+    let startsOpen: Bool
+    @State private var tapped: Bool?
 
-    private var claims: [CampusClaim] { claimIDs.compactMap(CampusPackStore.claim) }
+    private var isOpen: Bool { tapped ?? startsOpen }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            Label(guidance ? "Official guidance" : "What research says", systemImage: guidance ? "building.columns" : "doc.text.magnifyingglass")
-                .font(.caption.weight(.medium))
-                .foregroundStyle(AppTheme.secondaryText)
-            if let heading { CRBlockHeading(heading) }
-            Text(text)
-                .font(.body)
-                .foregroundStyle(AppTheme.ink)
-            if let simple {
-                Text(simple)
-                    .font(.callout)
-                    .foregroundStyle(AppTheme.secondaryText)
-            }
-            if !claims.isEmpty {
+        if case .evidence(let heading, let text, let simple, let claimIDs, let guidance) = block {
+            let claims = claimIDs.compactMap(CampusPackStore.claim)
+            VStack(alignment: .leading, spacing: Space.s) {
+                if let heading { CRBlockHeading(heading) }
+                Text(simple ?? text)
+                    .font(.body)
+                    .foregroundStyle(AppTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 Button {
-                    withAnimation(Motion.reduced ? nil : .easeOut(duration: 0.2)) { open.toggle() }
+                    withAnimation(Motion.reduced ? nil : .easeOut(duration: 0.2)) { tapped = !isOpen }
                 } label: {
                     HStack(spacing: Space.xxs) {
-                        Text(open ? "Hide the details" : "The details and the limits")
-                        Image(systemName: open ? "chevron.up" : "chevron.down")
+                        Text("How do we know?")
+                        Image(systemName: isOpen ? "chevron.up" : "chevron.down").accessibilityHidden(true)
                     }
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                     .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.pressable)
+                .accessibilityValue(AppLanguage.t(isOpen ? "Open" : "Closed"))
                 .accessibilityHint("Shows who was studied, what was found and what it can't tell you")
-                if open {
+                if isOpen {
                     VStack(alignment: .leading, spacing: Space.m) {
+                        Label(guidance ? "Official guidance" : "What research says", systemImage: guidance ? "building.columns" : "doc.text.magnifyingglass")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(AppTheme.secondaryText)
+                        if simple != nil {
+                            Text(text)
+                                .font(.callout)
+                                .foregroundStyle(AppTheme.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         ForEach(claims) { claim in CRClaimDetail(claim: claim) }
+                        ForEach(charts, id: \.self) { id in
+                            if let visual = CampusPackStore.visual(id) { CampusVisualView(visual: visual, framed: false) }
+                        }
                     }
                 }
             }
+            .padding(Layout.card)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .glassSurface(cornerRadius: Radius.card)
         }
-        .padding(Layout.card)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassSurface(cornerRadius: Radius.card)
     }
 }
 
@@ -378,13 +589,13 @@ private struct CRScenarioView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
-            Label("Your call", systemImage: "arrow.triangle.branch")
+            Label("What would you do?", systemImage: "arrow.triangle.branch")
                 .font(.caption.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
             ForEach(shown, id: \.id) { node in nodeView(node) }
             if let personalRoute {
                 Button { onRoute(personalRoute) } label: {
-                    Text(personalRoute == .checkin ? "This is happening to me: open my check-in" : "This is happening to me: someone to talk to")
+                    Text(personalRoute == .checkin ? "This is me right now: open my check-in" : "This is me right now: someone to talk to")
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                         .frame(minHeight: 44)
@@ -406,7 +617,7 @@ private struct CRScenarioView: View {
                 choiceRow(node: node, index: index, choice: choice)
             }
             if picks[node.id] != nil, !showAll.contains(node.id) {
-                Button("See the reasoning for every option") { showAll.insert(node.id) }
+                Button("Compare all answers") { showAll.insert(node.id) }
                     .font(.footnote.weight(.medium))
                     .frame(minHeight: 44)
             }
@@ -419,8 +630,6 @@ private struct CRScenarioView: View {
         let reveal: Bool = picked || showAll.contains(node.id)
         let label: String = AppLanguage.t(choice.semantics.label)
         let feedback: String = reveal ? label + ". " + choice.why : ""
-        let unsafe: Bool = choice.semantics == .potentiallyUnsafe
-        let tint: Color = unsafe ? AppTheme.danger : AppTheme.secondaryText
         let fill: Color = picked ? AppTheme.glass : AppTheme.tile
         let edge: Color = picked ? AppTheme.ink.opacity(0.4) : AppTheme.hairline
         let shape = RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
@@ -435,7 +644,7 @@ private struct CRScenarioView: View {
                 if reveal {
                     Text(verbatim: feedback)
                         .font(.footnote)
-                        .foregroundStyle(tint)
+                        .foregroundStyle(AppTheme.secondaryText)
                 }
             }
             .padding(Layout.tile)
@@ -459,7 +668,7 @@ private struct CRRetrievalView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Label("From memory", systemImage: "brain")
+            Label("Quick check", systemImage: "brain")
                 .font(.caption.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
             Text(prompt)
@@ -475,7 +684,7 @@ private struct CRRetrievalView: View {
                         .foregroundStyle(AppTheme.secondaryText)
                 }
             } else {
-                Button("Think of your answer, then show it") {
+                Button("Show answer") {
                     withAnimation(Motion.reduced ? nil : .easeOut(duration: 0.2)) { revealed = true }
                 }
                 .font(.footnote.weight(.medium))
@@ -542,20 +751,48 @@ private struct CRSafetyBlockView: View {
 
 // MARK: - Visuals
 
-/// A chart or diagram with its caption, its limits and a table to read instead.
+/// A chart or diagram. A real measurement keeps its caption; what a drawn model can't show, who was studied, the limits and
+/// the table stand behind the (i) (F207).
 struct CampusVisualView: View {
     let visual: CampusVisual
+    /// false inside a research card, which has its own surface.
+    var framed = true
     @State private var asTable = false
+    @State private var showingInfo = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        if framed {
+            content
+                .padding(Layout.card)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .glassSurface(cornerRadius: Radius.card)
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: Space.s) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                CRBlockHeading(visual.title)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button { withAnimation(Motion.reduced ? nil : .easeOut(duration: 0.2)) { showingInfo.toggle() } } label: {
+                    Image(systemName: showingInfo ? "info.circle.fill" : "info.circle")
+                        .font(.body)
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.pressable)
+                .accessibilityLabel("About this picture")
+                .accessibilityValue(AppLanguage.t(showingInfo ? "Open" : "Closed"))
+            }
             if visual.isIllustrative {
-                Label("Illustrative: made-up numbers", systemImage: "person.crop.circle.dashed")
+                Label("Example numbers", systemImage: "person.crop.circle.dashed")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
             }
-            CRBlockHeading(visual.title)
             Group {
                 if asTable || tableOnly {
                     CampusTableView(table: visual.table)
@@ -570,28 +807,30 @@ struct CampusVisualView: View {
                         .accessibilityLabel(visual.altText)
                 }
             }
-            Text(visual.caption)
-                .font(.footnote)
-                .foregroundStyle(AppTheme.secondaryText)
-            if let population = visual.populationLabel {
-                Text(tr("Who: \(population)"))
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.quietText)
+            if isDataChart || showingInfo {
+                Text(visual.caption)
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            if let limit = visual.limitationLabel {
-                Text(tr("Limit: \(limit)"))
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.quietText)
-            }
-            if !tableOnly {
-                Button(asTable ? "Show as a chart" : "Show as a table") { asTable.toggle() }
-                    .font(.footnote.weight(.medium))
-                    .frame(minHeight: 44)
+            if showingInfo {
+                if let population = visual.populationLabel {
+                    Text(tr("Who: \(population)"))
+                        .font(.caption)
+                        .foregroundStyle(AppTheme.quietText)
+                }
+                if let limit = visual.limitationLabel {
+                    Text(tr("Limit: \(limit)"))
+                        .font(.caption)
+                        .foregroundStyle(AppTheme.quietText)
+                }
+                if !tableOnly {
+                    Button(asTable ? "Show as a chart" : "Show as a table") { asTable.toggle() }
+                        .font(.footnote.weight(.medium))
+                        .frame(minHeight: 44)
+                }
             }
         }
-        .padding(Layout.card)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassSurface(cornerRadius: Radius.card)
     }
 
     /// With accessibility text sizes a data chart is always its table (nothing to switch).

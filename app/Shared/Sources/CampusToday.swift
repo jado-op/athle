@@ -138,18 +138,24 @@ final class LessonSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         synthesizer.delegate = self
     }
 
-    func toggle(_ lesson: CampusLesson) {
+    func toggle(_ lesson: CampusLesson) { toggle(text: lesson.spokenText) }
+
+    func toggle(text: String) {
         if isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
             isSpeaking = false
             return
         }
-        let utterance = AVSpeechUtterance(string: lesson.spokenText)
-        utterance.voice = AVSpeechSynthesisVoice(language: CampusLesson.voiceCode(for: AppLanguage.current,
-                                                                                  phone: AVSpeechSynthesisVoice.currentLanguageCode()))
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = Self.voice()
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.95
         synthesizer.speak(utterance)
         isSpeaking = true
+    }
+
+    /// The phone's voice for the app's language; nil when it has none (then there is nothing to listen to).
+    static func voice() -> AVSpeechSynthesisVoice? {
+        AVSpeechSynthesisVoice(language: CampusLesson.voiceCode(for: AppLanguage.current, phone: AVSpeechSynthesisVoice.currentLanguageCode()))
     }
 
     func stop() {
