@@ -220,7 +220,7 @@ struct ImproveView: View {
                 .multilineTextAlignment(.leading)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text("Needs " + top.map { $0.quality.shortName.lowercased() }.joined(separator: " and "))
+            Text(needsLine(top.map { $0.quality.shortName }))
                 .font(.caption)
                 .foregroundStyle(AppTheme.secondaryText)
                 .lineLimit(2)
@@ -559,6 +559,18 @@ struct SkillBlockView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+        }
+    }
+
+    /// DE05: one whole sentence per count (never "Needs " glued to a joined list); the qualities are keys, translated in it.
+    private func needsLine(_ names: [String]) -> String {
+        // English reads in lower case inside a sentence; other languages keep their own capitals.
+        let shown = AppLanguage.current == "en" ? names.map { $0.lowercased() } : names
+        switch shown.count {
+        case 0: return ""
+        case 1: return tr("Needs \(shown[0])")
+        case 2: return tr("Needs \(shown[0]) and \(shown[1])")
+        default: return tr("Needs \(shown[0]), \(shown[1]) and \(shown[2])")
         }
     }
 
