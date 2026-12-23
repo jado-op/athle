@@ -23,6 +23,8 @@ struct HomeView: View {
     // The day as it stands, read once per change and never per redraw.
     @State private var facts: DayFacts?
     @State private var factsDay = ""
+    /// The last reading had this week's plan and the exercises: without them the first full one would look like a change.
+    @State private var readWithPlan = false
     @State private var pick: (mode: WorkoutMode, session: GeneratedSession)?
     @State private var history: GymHistory?
     @State private var extras = HomeExtras()
@@ -40,6 +42,8 @@ struct HomeView: View {
     @State private var watchAsk: WatchAsk?
     /// "No" to "Was it practice?": the same workout is only asked about pain then.
     @State private var notPractice: Set<String> = []
+    /// "Yes, something hurts": the question stays until a place is reported, so a closed page never loses the answer.
+    @State private var watchHurts = false
     @State private var lowEnergy: LowEnergyWarning?
     @State private var letter: TwinLetter?
     @State private var practiceToAsk: Date?
@@ -158,6 +162,7 @@ struct HomeView: View {
                 openForScreenshots()
                 takeRoute()
                 takeSearch()
+                readLastNight()
             }
             .onAppear { if facts != nil { refresh() } }
             .onChange(of: selectedTab) { _, tab in if tab == .today { refresh() } }
@@ -209,7 +214,7 @@ struct HomeView: View {
     @ViewBuilder
     private func top(_ facts: DayFacts) -> some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            PainLine(facts: facts, onUpdate: { open(.pain) }, onHead: { doors?.paused() })
+            PainLine(facts: facts, onUpdate: { open(.pain) }, onHead: { undo = nil; doors?.paused() })
             // Only somebody with two or more sports needs it here; everybody has it in Me.
             if athlete.sports.count > 1 { SportSwitcher(athlete: athlete, onChanged: onPlanInputsChanged) }
             NowCardView(card: NowCard.decide(facts), meta: meta, perform: perform)
@@ -223,7 +228,8 @@ struct HomeView: View {
                     .transition(.opacity)
                     .accessibilityIdentifier("home.note")
             }
-            DayPills(paused: facts.isPaused, onHurts: { doors?.hurts() }, onChange: { doors?.change() })
+            // Undo puts the morning's answers back: never over something told after them.
+            DayPills(paused: facts.isPaused, onHurts: { undo = nil; doors?.hurts() }, onChange: { undo = nil; doors?.change() })
         }
     }
 
@@ -655,11 +661,20 @@ struct HomeView: View {
             }
             return
         }
-        // Answered: not asked again. Effort and muscles stay one tap away on its row in Today.
-        if let session { HealthWorkoutInbox.skip(session) }
+        if yes {
+            watchHurts = true
+            doors?.hurts()
+        } else {
+            settleWatch()
+        }
+    }
+
+    /// Answered: not asked again. Effort and muscles stay one tap away on its row in Today.
+    private func settleWatch() {
+        if let session = watchSession { HealthWorkoutInbox.skip(session) }
         watchAsk = nil
+        watchHurts = false
         refreshMessages()
-        if yes { doors?.hurts() }
     }
 
     /// Yes counts only once iPhone allows messages (B027): refused, the card stays and says where to turn them on.
@@ -929,7 +944,8 @@ struct HomeView: View {
         let day = DayKey.of(.now, calendar: calendar)
         // A new day reads everything again, also when only the clock moved.
         let byClock = byClock && day == factsDay
-        if catalogue.itemsBySlug.isEmpty { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
+        // Decoded once and kept by the loader; a sport added or a pack updated while the app is open comes in here.
+        if !byClock || catalogue.itemsBySlug.isEmpty { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
         let ready = !catalogue.itemsBySlug.isEmpty
         let today = ready ? TodayEngine.todaysPick(athlete: athlete, week: week, catalogue: catalogue) : nil
         if !byClock { history = ready ? GymHistoryBuilder.history(athlete, catalogue: catalogue) : nil }
@@ -939,7 +955,7 @@ struct HomeView: View {
             practiceOpen = false
             showsAllRows = false
             showsAllMessages = false
-        } else if !byClock, let before = facts, let line = HomeNote.line(before: before, after: now) {
+        } else if !byClock, readWithPlan, let before = facts, let line = HomeNote.line(before: before, after: now) {
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { note = line }
             AccessibilityNotification.Announcement(line).post()
         } else if note != nil, now.isHeld || now.workoutDone {
@@ -948,6 +964,7 @@ struct HomeView: View {
         pick = today
         facts = now
         factsDay = day
+        readWithPlan = week != nil && ready
         oneTapIsNew = OneTapHint.shows(offered: NowCard.decide(now).buttons.contains { $0.action == .normalDay })
         if !byClock {
             readExtras(now)
@@ -1023,6 +1040,10 @@ struct HomeView: View {
         let demo = DemoData.isEnabled
         let checkIns = athlete.checkIns.count
         offeredToday = HomeMessage.offered()
+        if watchHurts, facts.isPaused || !facts.pain.today.isEmpty {
+            settleWatch()
+            return
+        }
 
         var found: Set<HomeMessage> = []
         // A workout that became practice still waits for its pain question; else the newest one nobody was asked about.
@@ -1037,7 +1058,7 @@ struct HomeView: View {
         lowEnergy = normal && !LowEnergyCheck.isSnoozed ? LowEnergyCheck.current(for: athlete) : nil
         if lowEnergy != nil { found.insert(.lowEnergy) }
         if TeamAnnouncements.current != nil { found.insert(.coachNote) }
-        if !PlanStore.shared.changes.isEmpty { found.insert(.planChanged) }
+        if !facts.isPaused, !PlanStore.shared.changes.isEmpty { found.insert(.planChanged) }
 
         practiceToAsk = !normal || athlete.activeSport == nil ? nil : PracticeRoutine.dayToAsk(
             now: .now,
