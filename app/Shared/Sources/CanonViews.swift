@@ -423,10 +423,13 @@ struct HintLine: View {
 /// The emergency number of the phone's region as a button, else the plain line (F249).
 struct EmergencyCallButton: View {
     @Environment(\.openURL) private var openURL
-    private let number = SupportResources.resource(region: Locale.current.region?.identifier).emergency
+    private let region = Locale.current.region?.identifier
+    private var number: String { SupportResources.resource(region: region).emergency }
+    /// The phone's region setting, not where the athlete is: the country is named with it.
+    private var country: String? { region.flatMap { AppLanguage.locale.localizedString(forRegionCode: $0) } }
 
     private var url: URL? {
-        number.allSatisfy(\.isNumber) ? URL(string: "tel:\(number)") : nil
+        !number.isEmpty && number.allSatisfy(\.isNumber) ? URL(string: "tel:\(number)") : nil
     }
 
     var body: some View {
@@ -436,7 +439,7 @@ struct EmergencyCallButton: View {
                     Label(tr("Call \(number)"), systemImage: "phone.fill").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primary)
-                Text("In another country? Use the number there.")
+                Text(verbatim: NowCard.joined(country.map { tr("Emergency number in \($0).") } ?? "", tr("In another country? Use the number there.")).trimmingCharacters(in: .whitespaces))
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)

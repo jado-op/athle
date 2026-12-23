@@ -30,7 +30,7 @@ struct PainPage: View {
             case .head: head
             case .chest: chest
             case .saved: saved
-            case .headGuide: guide { ConcussionGuideContent() }
+            case .headGuide: HeadInjurySheet()
             case .help: guide { SafetyTopicView(topic: .whenToStop) }
             }
         }

@@ -33,10 +33,7 @@ struct ChangeTodaySheet: View {
     var body: some View {
         Group {
             if status == .paused {
-                VStack(spacing: 0) {
-                    SheetTopBar(onLeading: { dismiss() }) { EmptyView() }
-                    ConcussionGuideContent()
-                }
+                HeadInjurySheet()
             } else if let done {
                 PageWithButton(button: "OK", action: { dismiss() }) {
                     ScreenTitle("Done")

@@ -222,3 +222,13 @@ final class NowCardTests: XCTestCase {
         XCTAssertTrue(PutOff.isSet(.evening, on: now, defaults))
     }
 }
+
+final class RecoveryWordTests: XCTestCase {
+    func testOneWordAndNeverGoodWhenYouFeelWorse() {
+        XCTAssertEqual(DayFacts.RecoveryWord.of(percent: 67, checkInZ: nil), .good)
+        XCTAssertEqual(DayFacts.RecoveryWord.of(percent: 66, checkInZ: 1), .ok)
+        XCTAssertEqual(DayFacts.RecoveryWord.of(percent: 33, checkInZ: 1), .low)
+        XCTAssertEqual(DayFacts.RecoveryWord.of(percent: 90, checkInZ: -0.3), .ok)
+        XCTAssertEqual(DayFacts.RecoveryWord.of(percent: 20, checkInZ: -2), .low)
+    }
+}
