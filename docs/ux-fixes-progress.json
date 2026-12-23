@@ -1,21 +1,21 @@
 {
  "title": "ATHLE",
- "percent": 2,
- "done": 17,
- "inProgress": 51,
- "open": 598,
+ "percent": 7,
+ "done": 50,
+ "inProgress": 138,
+ "open": 478,
  "total": 666,
- "now": "Fundament für den Umbau",
- "updated": "2026-12-23T02:49+01:00",
+ "now": "Fundament und Datenverlust",
+ "updated": "2026-12-23T03:17+01:00",
  "packages": [
   {
    "name": "0. Sicherheit und tote Knöpfe",
-   "done": 4,
+   "done": 6,
    "total": 54
   },
   {
    "name": "1. Nichts geht verloren",
-   "done": 1,
+   "done": 2,
    "total": 18
   },
   {
@@ -25,7 +25,7 @@
   },
   {
    "name": "3. Ehrlich ab Tag 1",
-   "done": 8,
+   "done": 11,
    "total": 102
   },
   {
@@ -50,7 +50,7 @@
   },
   {
    "name": "8. Einrichtung in 7 Seiten",
-   "done": 0,
+   "done": 8,
    "total": 65
   },
   {
@@ -60,7 +60,7 @@
   },
   {
    "name": "10. Campus und Abend",
-   "done": 4,
+   "done": 21,
    "total": 60
   },
   {
@@ -70,7 +70,7 @@
   },
   {
    "name": "12. Der Rest",
-   "done": 0,
+   "done": 2,
    "total": 104
   }
  ]
