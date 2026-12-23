@@ -258,7 +258,9 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
         let event = payload.eventWord ?? "Game"
         payload.because = TodayEngine.todaysPick(athlete: athlete, week: week, catalogue: catalogue, calendar: calendar)?
             .session.decision.flatMap { PlanExplanation.because($0.reasons, event: event) }
-        payload.body = watchBody(BodyScoresStore.today(athlete, history: nil))
+        // B221: muscle readiness needs the gym history; the catalogue is loaded above.
+        let gym: GymHistory? = catalogue.itemsBySlug.isEmpty ? nil : GymHistoryBuilder.history(athlete, catalogue: catalogue)
+        payload.body = watchBody(BodyScoresStore.today(athlete, history: gym))
         payload.days = PlanStore.shared.record?.days.filter { $0.date >= calendar.startOfDay(for: .now) }
         let pushDay = PushUpStore.today()
         payload.pushUpsToday = PushUpStore.load().count(on: pushDay)
