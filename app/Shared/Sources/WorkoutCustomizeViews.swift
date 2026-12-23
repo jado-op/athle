@@ -587,9 +587,28 @@ struct ShareWorkoutSheet: View {
             }
             .appScreen()
             .sheetBar(onClose: { dismiss() })
-            .onAppear { code = workout.shareCode }
+            .onAppear {
+                // B099: a code shows only while the workout is still the version that was shared.
+                code = Self.sharedVersionIsCurrent(workout) ? workout.shareCode : nil
+            }
             .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .shareWorkouts)
         }
+    }
+
+    private static func signatureKey(_ workout: CustomWorkout) -> String { "share.signature.\(workout.id.uuidString)" }
+
+    /// What was shared: the title and the exercises, as text (additive key; older shares have none and stay trusted).
+    private static func signature(_ workout: CustomWorkout) -> String {
+        let data = (try? JSONEncoder().encode(workout.items)) ?? Data()
+        // FNV-1a: stable between launches (Swift's hashValue is not).
+        var hash: UInt64 = 14_695_981_039_346_656_037
+        for byte in data { hash = (hash ^ UInt64(byte)) &* 1_099_511_628_211 }
+        return workout.title + "|" + String(data.count) + "|" + String(hash)
+    }
+
+    private static func sharedVersionIsCurrent(_ workout: CustomWorkout) -> Bool {
+        guard let saved = UserDefaults.standard.string(forKey: signatureKey(workout)) else { return true }
+        return saved == signature(workout)
     }
 
     private func share() async {
@@ -602,6 +621,7 @@ struct ShareWorkoutSheet: View {
         do {
             let new = try await apiClient.shareWorkout(workout, sportSlug: athlete.activeSport?.sportSlug, sessionToken: token)
             code = new
+            UserDefaults.standard.set(Self.signature(workout), forKey: Self.signatureKey(workout))
             onShared(new)
         } catch {
             message = "Couldn't share it — check your connection and try again."
