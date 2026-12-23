@@ -243,6 +243,9 @@ public enum CloudSync {
               !athlete.isDeleted, athlete.modelContext != nil else { return }
         mergeCheckIns(checkIns, into: athlete, context: context, now: now)
         mergeSessions(sessions, into: athlete, context: context, now: now)
+        // A new phone isn't a new athlete: easier weeks and the first-week letter count from their real start (F295).
+        let earliest = (athlete.sessions.map(\.startedAt) + athlete.checkIns.map(\.date)).min()
+        if let earliest, earliest < athlete.createdAt { athlete.createdAt = earliest }
         try? context.save()
         defaults.set(now, forKey: lastRowPullKey)
     }

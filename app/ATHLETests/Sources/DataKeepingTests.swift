@@ -59,6 +59,29 @@ final class DataKeepingTests: XCTestCase {
         XCTAssertEqual(athlete.sessions.count, 1)
     }
 
+    func testARemovedGameComesBackWithItsResult() throws {
+        let (athlete, context) = try makeAthlete()
+        let suite = try suite("game")
+        let game = Competition(id: "cal-test-removed", sportSlug: "golf", date: Date(timeIntervalSince1970: 1_797_000_000), kind: .game, isHome: false,
+                               notes: "Away at Central", athlete: athlete)
+        context.insert(game)
+        try context.save()
+        CompetitionStore.save(CompetitionOutlook(id: game.id, chance: 70), suite)
+        let removed = RemovedGame(game, suite)
+        ScheduleStore.hiddenGameIDs.insert(game.id)
+        CompetitionStore.forget(game.id, suite)
+        context.delete(game)
+        try context.save()
+
+        removed.restore(athlete: athlete, context: context)
+        removed.restore(athlete: athlete, context: context)
+
+        XCTAssertEqual(athlete.competitions.map(\.id), ["cal-test-removed"])
+        XCTAssertEqual(athlete.competitions.first?.sportSlug, "golf")
+        XCTAssertEqual(CompetitionStore.outlooks(suite)["cal-test-removed"]?.chance, 70)
+        XCTAssertFalse(ScheduleStore.hiddenGameIDs.contains("cal-test-removed"), "the calendar keeps it up to date again")
+    }
+
     func testLogOutKeepsTheChosenLanguageForIOSToo() throws {
         let (_, context) = try makeAthlete()
         let suite = try suite("language")
