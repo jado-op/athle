@@ -55,9 +55,9 @@ export const STYLE = `
 const strip = (s) => String(s).replace(/<[^>]+>/g, '');
 
 /** A whole page: the wordmark (linking to the website) with optional nav links, the title, the body. */
-export function shell({ title, body, head = '', nav = '', heading = true }) {
+export function shell({ title, body, head = '', nav = '', heading = true, lang = 'en' }) {
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

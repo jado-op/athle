@@ -540,58 +540,126 @@ extension ProFeature: Identifiable {
     public var id: String { rawValue }
 }
 
-/// Entering a Pro feature: what it is, that it's part of Pro, one Upgrade
-/// button (V3 — no lock icons around the app, no hard sell).
-struct ProFeatureSheet: View {
-    let feature: ProFeature
+/// Entering a Pro feature: one page for Pro, led by what was tapped (F264, K16). After buying it closes, one line says so
+/// and what was tapped opens by itself (F265).
+private struct ProFeatureDoor: ViewModifier {
+    @Binding var isPresented: Bool
     let athlete: Athlete?
-    @Environment(\.dismiss) private var dismiss
-    @State private var showingPaywall = false
+    let feature: ProFeature
+    let onUnlocked: (() -> Void)?
+    @State private var showsLine = false
+
+    func body(content: Content) -> some View {
+        #if os(iOS) && !APP_EXTENSION
+        content
+            .sheet(isPresented: $isPresented, onDismiss: closed) { ProPage(athlete: athlete, feature: feature) }
+            .overlay(alignment: .bottom) {
+                if showsLine { ProUnlockedLine().padding(.bottom, Space.xl) }
+            }
+        #else
+        content
+        #endif
+    }
+
+    /// The door opens only without Pro: Pro now means it was just bought (or a parent just said yes).
+    @MainActor private func closed() {
+        guard ProAccess.isPro else { return }
+        ProApproval.isWaiting = false
+        showsLine = true
+        AccessibilityNotification.Announcement(tr("You're Pro. This is open now.")).post()
+        Task {
+            // Long enough to read the line before the page it announces covers it.
+            try? await Task.sleep(for: .seconds(1.2))
+            onUnlocked?()
+            try? await Task.sleep(for: .seconds(3))
+            showsLine = false
+        }
+    }
+}
+
+#if os(iOS) && !APP_EXTENSION
+/// The Pro page for whoever is on this phone: a page that doesn't know its athlete still opens it.
+private struct ProPage: View {
+    let athlete: Athlete?
+    let feature: ProFeature
+    @Query private var athletes: [Athlete]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            // V9: a thin glyph in a glass circle; "Upgrade" is the one charcoal action.
-            Image(systemName: "lightbulb")
-                .font(.system(size: 20, weight: .light))
-                .foregroundStyle(AppTheme.ink)
-                .frame(width: 52, height: 52)
-                .background(AppTheme.glass, in: Circle())
-                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-                .accessibilityHidden(true)
-            Text(feature.proTitle)
-                .scaledFont(size: 24, weight: .regular, relativeTo: .title2)
-                .foregroundStyle(AppTheme.ink)
-            Text(feature.proBenefit)
-                .font(.body)
-                .foregroundStyle(AppTheme.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Text("Available with ATHLE Pro.")
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.secondaryText)
-            Spacer(minLength: Space.s)
-            Button("Upgrade") { showingPaywall = true }
-                .buttonStyle(.primary)
-            Button("Not now") { dismiss() }
-                .buttonStyle(.secondary)
+        if let athlete = athlete ?? athletes.first { PaywallView(athlete: athlete, highlight: feature) }
+    }
+}
+#endif
+
+/// "You're Pro. This is open now."
+struct ProUnlockedLine: View {
+    var body: some View {
+        Text("You're Pro. This is open now.")
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(AppTheme.ink)
+            .padding(.horizontal, Space.m)
+            .frame(minHeight: 44)
+            .background(AppTheme.background, in: Capsule())
+            .overlay { Capsule().strokeBorder(AppTheme.hairline, lineWidth: 1) }
+    }
+}
+
+/// A purchase that waited for a parent (Ask to Buy): the yes often comes while the app is closed, so the next time it is
+/// open one line says that Pro is on (F265). On this phone only.
+enum ProApproval {
+    static let key = "ui.proWaitsForParent"
+
+    static var isWaiting: Bool {
+        get { UserDefaults.standard.bool(forKey: key) }
+        set {
+            if newValue { UserDefaults.standard.set(true, forKey: key) } else { UserDefaults.standard.removeObject(forKey: key) }
         }
-        .padding(.horizontal, Layout.page)
-        .padding(.top, Layout.titleTop)
-        .padding(.bottom, Layout.actionBottom)
-        .presentationDetents([.medium])
-        .appScreen()
-        .proPaywall(isPresented: $showingPaywall, athlete: athlete, feature: feature)
+    }
+}
+
+private struct ProApprovedLine: ViewModifier {
+    @State private var shows = false
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .top) {
+                if shows {
+                    Button { shows = false } label: {
+                        Text("Your parent said yes. You're Pro now.")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(AppTheme.ink)
+                            .padding(.horizontal, Space.m)
+                            .frame(minHeight: 44)
+                            .background(AppTheme.background, in: Capsule())
+                            .overlay { Capsule().strokeBorder(AppTheme.hairline, lineWidth: 1) }
+                    }
+                    .buttonStyle(.pressable)
+                    .padding(.top, Space.xs)
+                }
+            }
+            .onAppear { check() }
+            .onChange(of: ProAccess.isPro) { check() }
+    }
+
+    @MainActor private func check() {
+        guard ProAccess.isPro, ProApproval.isWaiting else { return }
+        ProApproval.isWaiting = false
+        shows = true
     }
 }
 
 extension View {
-    /// Explains a Pro feature when the athlete taps into it (then Upgrade).
-    func proFeature(item: Binding<ProFeature?>, athlete: Athlete?) -> some View {
-        sheet(item: item) { feature in ProFeatureSheet(feature: feature, athlete: athlete) }
+    /// The one Pro page, opened on the feature that was tapped. `onUnlocked` is the tapped action: it runs after buying.
+    func proFeature(isPresented: Binding<Bool>, athlete: Athlete?, feature: ProFeature, onUnlocked: (() -> Void)? = nil) -> some View {
+        modifier(ProFeatureDoor(isPresented: isPresented, athlete: athlete, feature: feature, onUnlocked: onUnlocked))
     }
 
-    func proFeature(isPresented: Binding<Bool>, athlete: Athlete?, feature: ProFeature) -> some View {
-        sheet(isPresented: isPresented) { ProFeatureSheet(feature: feature, athlete: athlete) }
+    func proFeature(item: Binding<ProFeature?>, athlete: Athlete?) -> some View {
+        proFeature(isPresented: Binding(get: { item.wrappedValue != nil }, set: { if !$0 { item.wrappedValue = nil } }),
+                   athlete: athlete, feature: item.wrappedValue ?? .skillBlocks)
     }
+
+    /// On the app's main page: says once that a parent's later yes turned Pro on.
+    func proApprovedLine() -> some View { modifier(ProApprovedLine()) }
 }
 
 /// A calm card where a Pro feature would be: what it adds and one button.
@@ -603,8 +671,20 @@ struct ProLockCard: View {
 
     @Environment(\.workoutContext) private var context
     @State private var showingPaywall = false
+    @State private var unlockedHere = false
 
+    /// Pro turned on: the card goes, and one line stands in its place where it was bought (F265).
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !ProAccess.isPro { card } else if unlockedHere { ProUnlockedLine() }
+        }
+        .proPaywall(isPresented: $showingPaywall, athlete: context?.athlete, feature: feature)
+        .onChange(of: showingPaywall) {
+            if !showingPaywall, ProAccess.isPro { unlockedHere = true; ProApproval.isWaiting = false }
+        }
+    }
+
+    private var card: some View {
         VStack(alignment: .leading, spacing: Space.s) {
             HStack(spacing: Space.s) {
                 Image(systemName: "lightbulb")
@@ -631,7 +711,6 @@ struct ProLockCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle()
-        .proPaywall(isPresented: $showingPaywall, athlete: context?.athlete, feature: feature)
     }
 }
 

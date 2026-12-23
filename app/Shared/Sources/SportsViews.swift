@@ -25,6 +25,18 @@ enum SportSwitchLedger {
         UserDefaults.standard.set(recent + [Date.now.timeIntervalSince1970], forKey: key)
     }
 
+    /// When this month's allowance starts again: the first of next month (F269).
+    static var resetDate: Date {
+        let calendar = Calendar.current
+        let start = calendar.date(from: calendar.dateComponents([.year, .month], from: .now)) ?? .now
+        return calendar.date(byAdding: .month, value: 1, to: start) ?? .now
+    }
+
+    /// Why a change isn't possible now, with the date it is again (F269). Own words, not the several-sports text.
+    static var limitText: String {
+        tr("\(ProLimits.freeSportSwitchesPerMonth) sport changes used. You can change again on \(resetDate.formatted(.dateTime.day().month(.wide))). With Pro, any time.")
+    }
+
     /// "2 of 3 sport changes left this month" (free only).
     static var summary: String? {
         remaining.map { tr("\($0) of \(ProLimits.freeSportSwitchesPerMonth) sport changes left this month") }
@@ -40,6 +52,7 @@ struct SportSwitcher: View {
     @State private var showingManage = false
     @State private var showingPaywall = false
     @State private var showingChange = false
+    @State private var showingLimit = false
 
     private var canAdd: Bool { ProGate.canAddSport(isPro: ProAccess.isPro, currentSportCount: athlete.sports.count) }
 
@@ -65,7 +78,7 @@ struct SportSwitcher: View {
                     }
                 }
                 Button {
-                    if SportSwitchLedger.canSwitch { showingChange = true } else { showingPaywall = true }
+                    if SportSwitchLedger.canSwitch { showingChange = true } else { showingLimit = true }
                 } label: {
                     Label("Change sport", systemImage: "arrow.left.arrow.right")
                     Text(SportSwitchLedger.summary ?? tr("Replace \(activeName) with another sport"))
@@ -95,6 +108,12 @@ struct SportSwitcher: View {
             SportsManagerSheet(athlete: athlete, onChanged: onChanged)
         }
         .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .multipleSports)
+        .alert("No sport changes left", isPresented: $showingLimit) {
+            Button("See what Pro adds") { showingPaywall = true }
+            Button("Not now", role: .cancel) {}
+        } message: {
+            Text(SportSwitchLedger.limitText)
+        }
     }
 
     private var label: some View {
@@ -123,7 +142,7 @@ struct SportSwitcher: View {
 
     private func switchTo(_ sport: AthleteSport) {
         guard sport.id != athlete.activeSport?.id else { return }
-        guard SportSwitchLedger.canSwitch else { showingPaywall = true; return }
+        guard SportSwitchLedger.canSwitch else { showingLimit = true; return }
         SportSwitchLedger.record()
         athlete.switchSport(to: sport)
         try? modelContext.save()
@@ -131,51 +150,107 @@ struct SportSwitcher: View {
     }
 }
 
-/// Me → Sports: every sport the athlete plays, which one is active, and
-/// each one's own position and season.
+/// Me → Sport: one page for the active sport (F233). Position, season, change sport, add a sport; other sports below.
+/// There is no pencil any more: changing a sport always goes through "Change sport", which asks for the season dates and
+/// counts against the month's allowance.
 struct SportsManagerSheet: View {
     let athlete: Athlete
     let onChanged: () -> Void
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    /// Inactive cards sit on a quiet plate that follows the app's scheme; the active one is always the dark green card (B179).
+    @Environment(\.colorScheme) private var scheme
     @State private var showingAdd = false
     @State private var editing: AthleteSport?
+    @State private var editsPart = SportSettingsSheet.Part.position
     @State private var pendingRemoval: AthleteSport?
     @State private var showingPaywall = false
     @State private var showingChange = false
+    @State private var showingLimit = false
+    /// What was tapped before Pro was explained: it opens by itself after buying (F265).
+    private enum Wants { case nothing, change, add }
+    @State private var wants = Wants.nothing
+    /// The allowance text appears only after "Change sport" was tapped.
+    @State private var showsAllowance = false
 
     private var canAdd: Bool { ProGate.canAddSport(isPro: ProAccess.isPro, currentSportCount: athlete.sports.count) }
+
+    private var active: AthleteSport? { athlete.activeSport }
+
+    private func name(_ sport: AthleteSport) -> String {
+        allSportsBySlug[sport.sportSlug]?.name ?? displayName(forSlug: sport.sportSlug)
+    }
+
+    /// "In season until Feb 7".
+    private func phaseLine(_ sport: AthleteSport) -> String {
+        let phase = PhaseCalculator.phase(today: .now, seasonStart: sport.seasonStart, seasonEnd: sport.seasonEnd)
+        let day: (Date) -> String = { $0.formatted(.dateTime.month(.abbreviated).day()) }
+        switch phase {
+        case .inSeason: return tr("In season until \(day(sport.seasonEnd))")
+        case .preSeason: return tr("Season starts \(day(sport.seasonStart))")
+        case .postSeason: return "Season is over"
+        // After a season the dates are still the old ones: only a start that is ahead is "next".
+        case .offSeason: return sport.seasonStart > .now ? tr("Off-season, next season starts \(day(sport.seasonStart))") : "Off-season"
+        }
+    }
+
+    private func positionName(_ sport: AthleteSport) -> String? {
+        sport.positionSlug.flatMap { slug in allSportsBySlug[sport.sportSlug]?.positions.first { $0.slug == slug }?.name }
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                // Rhythm: the title → the sports 24, the sport cards 12 apart, the actions 24 below them.
                 VStack(alignment: .leading, spacing: Space.xl) {
-                    Headline([.strong("Your sports."), .soft(" The app follows the active one. Switch any time from the top of Home.")], size: 32)
-                    VStack(alignment: .leading, spacing: Space.s) {
-                        ForEach(athlete.sortedSports) { sport in
-                            sportCard(sport)
+                    if let active {
+                        ScreenTitle(name(active), subtitle: phaseLine(active))
+                        VStack(spacing: 0) {
+                            if allSportsBySlug[active.sportSlug]?.hasRoleChoice == true {
+                                row(SportLanguage.of(active.sportSlug).positionLabel, positionName(active) ?? "No specific position") {
+                                    editsPart = .position
+                                    editing = active
+                                }
+                                Divider().overlay(AppTheme.hairline)
+                            }
+                            seasonRow(active)
+                            Divider().overlay(AppTheme.hairline)
+                            row("Change sport", nil) {
+                                if SportSwitchLedger.canSwitch {
+                                    showsAllowance = true
+                                    showingChange = true
+                                } else {
+                                    showsAllowance = true
+                                    wants = .change
+                                    showingLimit = true
+                                }
+                            }
+                            Divider().overlay(AppTheme.hairline)
+                            // "Pro" stands there before the tap (K16).
+                            row("Add a sport", canAdd ? nil : "Pro") {
+                                wants = .add
+                                if canAdd { showingAdd = true } else { showingPaywall = true }
+                            }
                         }
-                    }
-                    VStack(alignment: .leading, spacing: Space.s) {
-                        Button {
-                            if SportSwitchLedger.canSwitch { showingChange = true } else { showingPaywall = true }
-                        } label: {
-                            Label("Change sport", systemImage: "arrow.left.arrow.right")
-                        }
-                        .buttonStyle(.primary)
-                        Button {
-                            if canAdd { showingAdd = true } else { showingPaywall = true }
-                        } label: { Label("Add a sport", systemImage: "plus") }
-                        .buttonStyle(.secondary)
-                        if !canAdd {
-                            Text(tr("Free covers one sport, and you can change it \(ProLimits.freeSportSwitchesPerMonth) times a month\(SportSwitchLedger.remaining.map { " (\($0) left)" } ?? ""). Pro adds every sport you play."))
+                        .cardStyle(padding: Layout.tile)
+                        if showsAllowance, let summary = SportSwitchLedger.summary {
+                            Text(summary)
                                 .font(.caption)
                                 .foregroundStyle(AppTheme.secondaryText)
-                                .frame(maxWidth: .infinity)
-                                .multilineTextAlignment(.center)
-                                .padding(.top, Space.xxs)
+                                .padding(.top, -Space.m)
+                        }
+                    } else {
+                        ScreenTitle("Your sport")
+                    }
+                    let others = athlete.sortedSports.filter { $0.id != active?.id }
+                    if !others.isEmpty {
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            Text("Your other sports")
+                                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                                .foregroundStyle(AppTheme.ink)
+                            ForEach(others) { sport in
+                                sportCard(sport)
+                            }
                         }
                     }
                 }
@@ -192,9 +267,22 @@ struct SportsManagerSheet: View {
             .sheet(isPresented: $showingChange) {
                 AddSportSheet(athlete: athlete, replacing: true, onSaved: onChanged)
             }
-            .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .multipleSports)
+            .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .multipleSports,
+                        onUnlocked: {
+                            switch wants {
+                            case .change: showingChange = true
+                            case .add: showingAdd = true
+                            case .nothing: break
+                            }
+                        })
+            .alert("No sport changes left", isPresented: $showingLimit) {
+                Button("See what Pro adds") { showingPaywall = true }
+                Button("Not now", role: .cancel) {}
+            } message: {
+                Text(SportSwitchLedger.limitText)
+            }
             .sheet(item: $editing) { sport in
-                SportSettingsSheet(sport: sport, onSaved: onChanged)
+                SportSettingsSheet(sport: sport, part: editsPart, onSaved: onChanged)
             }
             .confirmationDialog(
                 "Remove this sport?", isPresented: Binding(
@@ -209,13 +297,65 @@ struct SportsManagerSheet: View {
         }
     }
 
+    private func row(_ title: String, _ value: String?, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: Space.s) {
+                Text(title).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
+                Spacer(minLength: Space.xs)
+                if let value {
+                    Text(value).font(.subheadline).foregroundStyle(AppTheme.secondaryText).multilineTextAlignment(.trailing)
+                }
+                Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+            }
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressable)
+    }
+
+    /// Season: a small bar with today marked, the two dates under it. Opens the season dates.
+    private func seasonRow(_ sport: AthleteSport) -> some View {
+        let day: (Date) -> String = { $0.formatted(.dateTime.month(.abbreviated).day()) }
+        let span = max(1, sport.seasonEnd.timeIntervalSince(sport.seasonStart))
+        let today = min(1, max(0, Date.now.timeIntervalSince(sport.seasonStart) / span))
+        return Button {
+            editsPart = .season
+            editing = sport
+        } label: {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                HStack {
+                    Text("Season").font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
+                    Spacer(minLength: Space.xs)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+                }
+                GeometryReader { proxy in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(AppTheme.fill).frame(height: 6)
+                        Circle().fill(AppTheme.ink).frame(width: 12, height: 12)
+                            .offset(x: max(0, min(proxy.size.width - 12, proxy.size.width * today - 6)))
+                    }
+                    .frame(maxHeight: .infinity)
+                }
+                .frame(height: 14)
+                .accessibilityHidden(true)
+                HStack {
+                    Text(day(sport.seasonStart)).font(.caption).foregroundStyle(AppTheme.secondaryText)
+                    Spacer()
+                    Text(day(sport.seasonEnd)).font(.caption).foregroundStyle(AppTheme.secondaryText)
+                }
+            }
+            .padding(.vertical, Space.xs)
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressable)
+    }
+
+    /// One of the other sports: switch to it, or remove it.
     private func sportCard(_ sport: AthleteSport) -> some View {
-        let info = allSportsBySlug[sport.sportSlug]
-        let isActive = sport.id == athlete.activeSport?.id
-        let position = sport.positionSlug.flatMap { slug in info?.positions.first { $0.slug == slug }?.name }
+        let position = positionName(sport)
         return VStack(alignment: .leading, spacing: Space.m) {
             HStack(spacing: Space.m) {
-                // V9: a thin glyph in a glass circle; the green card already says which sport is active.
                 Image(systemName: SportIcon.name(for: sport.sportSlug))
                     .font(.system(size: 20, weight: .light))
                     .foregroundStyle(AppTheme.ink)
@@ -224,14 +364,9 @@ struct SportsManagerSheet: View {
                     .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Space.xxs) {
-                    HStack(spacing: Space.xs) {
-                        Text(info?.name ?? displayName(forSlug: sport.sportSlug))
-                            .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
-                            .foregroundStyle(AppTheme.ink)
-                        if isActive {
-                            Tag("Active", color: AppTheme.ink)
-                        }
-                    }
+                    Text(name(sport))
+                        .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
+                        .foregroundStyle(AppTheme.ink)
                     Text(position ?? "No specific position")
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
@@ -242,19 +377,14 @@ struct SportsManagerSheet: View {
                 Spacer(minLength: 0)
             }
             ButtonRow(spacing: Space.s) {
-                if !isActive {
-                    Button("Switch to it") {
-                        guard SportSwitchLedger.canSwitch else { showingPaywall = true; return }
-                        SportSwitchLedger.record()
-                        athlete.switchSport(to: sport)
-                        try? modelContext.save()
-                        onChanged()
-                    }
-                    // Glass: "Change sport" below is the page's one charcoal action.
-                    .buttonStyle(.secondary)
+                Button("Switch to it") {
+                    guard SportSwitchLedger.canSwitch else { wants = .nothing; showingLimit = true; return }
+                    SportSwitchLedger.record()
+                    athlete.switchSport(to: sport)
+                    try? modelContext.save()
+                    onChanged()
                 }
-                Button("Edit") { editing = sport }
-                    .buttonStyle(.secondary)
+                .buttonStyle(.secondary)
                 if athlete.sports.count > 1 {
                     Button {
                         pendingRemoval = sport
@@ -273,9 +403,9 @@ struct SportsManagerSheet: View {
             }
         }
         .padding(Layout.card)
-        .environment(\.colorScheme, isActive ? .dark : .light)
-        // V8: the active sport on the games (green) card; the others quiet plates.
-        .background(AuraBackground(isActive ? .game : .calm, focus: UnitPoint(x: 0.15, y: 0.3), radius: 180))
+        // These cards are never the dark active one: they follow the app's own scheme (B179).
+        .environment(\.colorScheme, scheme)
+        .background(AuraBackground(.calm, focus: UnitPoint(x: 0.15, y: 0.3), radius: 180))
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
@@ -286,8 +416,8 @@ struct SportsManagerSheet: View {
     private func remove() {
         guard let sport = pendingRemoval else { return }
         let wasActive = sport.id == athlete.activeSport?.id
-        for game in athlete.competitions where game.sportSlug == sport.sportSlug {
-            modelContext.delete(game)
+        for game in Array(athlete.competitions) where game.sportSlug == sport.sportSlug {
+            CalendarSync.removeForAthlete(game, context: modelContext)
         }
         modelContext.delete(sport)
         pendingRemoval = nil
@@ -354,6 +484,8 @@ struct AddSportSheet: View {
 
     private func save() {
         guard let sport, !alreadyPlays else { return }
+        // Read before the new sport exists: it is inserted as the primary one (B171).
+        let replaced = athlete.activeSport
         let added = AthleteSport(
             sportSlug: sport.slug, positionSlug: positionSlug, formatSlug: formatSlug,
             seasonStart: seasonStart, seasonEnd: max(seasonStart, seasonEnd), isPrimary: true, athlete: athlete
@@ -361,7 +493,8 @@ struct AddSportSheet: View {
         modelContext.insert(added)
         if replacing {
             SportSwitchLedger.record()
-            for old in athlete.sports where old.id != added.id { modelContext.delete(old) }
+            // Only the sport that is replaced goes; a Pro athlete's other sports stay.
+            if let replaced, replaced.id != added.id { modelContext.delete(replaced) }
         }
         athlete.switchSport(to: added)
         try? modelContext.save()
@@ -374,7 +507,10 @@ struct AddSportSheet: View {
 
 /// One sport's own settings: position and season.
 struct SportSettingsSheet: View {
+    enum Part { case position, season, both }
+
     let sport: AthleteSport
+    var part: Part = .both
     let onSaved: () -> Void
 
     @Environment(\.modelContext) private var modelContext
@@ -387,9 +523,9 @@ struct SportSettingsSheet: View {
     private var info: SportInfo? { allSportsBySlug[sport.sportSlug] }
 
     var body: some View {
-        StepScaffold(title: info?.name ?? displayName(forSlug: sport.sportSlug), subtitle: tr("\(info.map { SportLanguage.of($0.slug).positionLabel } ?? "Position") and season for this sport."),
+        StepScaffold(title: info?.name ?? displayName(forSlug: sport.sportSlug), subtitle: part == .both ? tr("\(info.map { SportLanguage.of($0.slug).positionLabel } ?? "Position") and season for this sport.") : nil,
                      onClose: { dismiss() }, onConfirm: save) {
-            if let info, info.hasRoleChoice {
+            if let info, info.hasRoleChoice, part != .season {
                 VStack(alignment: .leading, spacing: Space.s) {
                     if info.formatList.isEmpty {
                         Text(SportLanguage.of(info.slug).positionLabel)
@@ -399,11 +535,13 @@ struct SportSettingsSheet: View {
                     PositionChooser(sport: info, selection: $positionSlug, format: $formatSlug)
                 }
             }
-            VStack(alignment: .leading, spacing: Space.s) {
-                Text("Season")
-                    .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
-                    .foregroundStyle(AppTheme.ink)
-                SeasonEditor(start: $start, end: $end)
+            if part != .position {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    Text("Season")
+                        .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
+                        .foregroundStyle(AppTheme.ink)
+                    SeasonEditor(start: $start, end: $end)
+                }
             }
         }
         .onAppear {

@@ -18,15 +18,16 @@ enum BoardBand {
     static func label(_ band: String?) -> String {
         switch band {
         case "GREEN": "Ready"
-        case "AMBER": "A bit tired"
+        case "AMBER": "Steady"
         case "RED": "Go easy"
         default: "Checked in"
         }
     }
 
-    /// Who the coach should look at first: paused, red, amber, no check-in, green.
+    /// Who the coach should look at first: paused, reported pain or red, steady, no check-in, ready.
     static func rank(_ member: APIClient.TeamReadiness.Member) -> Int {
         if member.health?.paused == true { return 0 }
+        if member.health?.pain != nil { return 1 }
         switch member.checkedInToday ? member.readiness : nil {
         case "RED": return 1
         case "AMBER": return 2
@@ -34,6 +35,18 @@ enum BoardBand {
         default: return 4
         }
     }
+
+    /// On the first day "not checked in" would read like something missed (K18).
+    static func joinedToday(_ member: APIClient.TeamReadiness.Member, now: Date = .now) -> Bool {
+        guard let joined = member.joinedAt else { return false }
+        let reader = ISO8601DateFormatter()
+        reader.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        guard let date = reader.date(from: joined) ?? ISO8601DateFormatter().date(from: joined) else { return false }
+        return Calendar.current.isDate(date, inSameDayAs: now)
+    }
+
+    /// Paused, in pain or "Go easy": the ones the coach talks to first. "Steady" is an ordinary day.
+    static func needsALook(_ member: APIClient.TeamReadiness.Member) -> Bool { rank(member) <= 1 }
 
     static func sorted(_ members: [APIClient.TeamReadiness.Member]) -> [APIClient.TeamReadiness.Member] {
         members.sorted { lhs, rhs in
@@ -151,7 +164,7 @@ struct SidelineView: View {
         let members = board?.members ?? []
         let counts: [(String, Int, Color)] = [
             ("Ready", members.filter { $0.checkedInToday && $0.readiness == "GREEN" }.count, AppTheme.green),
-            ("Tired", members.filter { $0.checkedInToday && $0.readiness == "AMBER" }.count, AppTheme.amber),
+            ("Steady", members.filter { $0.checkedInToday && $0.readiness == "AMBER" }.count, AppTheme.amber),
             ("Go easy", members.filter { $0.checkedInToday && $0.readiness == "RED" }.count, AppTheme.danger),
             ("Paused", members.filter { $0.health?.paused == true }.count, AppTheme.danger),
             ("No check-in", members.filter { !$0.checkedInToday }.count, AppTheme.secondaryText),

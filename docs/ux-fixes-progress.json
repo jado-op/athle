@@ -1,16 +1,16 @@
 {
  "title": "ATHLE",
- "percent": 25,
- "done": 169,
- "inProgress": 284,
- "open": 213,
+ "percent": 40,
+ "done": 270,
+ "inProgress": 214,
+ "open": 182,
  "total": 666,
- "now": "Erste Prüfung auf dem Mac",
- "updated": "2026-12-23T12:36+01:00",
+ "now": "Kleiner Sicherheitsstand",
+ "updated": "2026-12-23T17:29+01:00",
  "packages": [
   {
    "name": "0. Sicherheit und tote Knöpfe",
-   "done": 18,
+   "done": 23,
    "total": 54
   },
   {
@@ -20,22 +20,22 @@
   },
   {
    "name": "2. Talk to ATHLE versteht Tage",
-   "done": 25,
+   "done": 26,
    "total": 31
   },
   {
    "name": "3. Ehrlich ab Tag 1",
-   "done": 22,
+   "done": 51,
    "total": 102
   },
   {
    "name": "4. Eine Schmerzseite für alles",
-   "done": 0,
+   "done": 1,
    "total": 15
   },
   {
    "name": "5. Neues Home",
-   "done": 2,
+   "done": 17,
    "total": 84
   },
   {
@@ -50,27 +50,27 @@
   },
   {
    "name": "8. Einrichtung in 7 Seiten",
-   "done": 11,
+   "done": 16,
    "total": 65
   },
   {
    "name": "9. Üben ohne Ratlosigkeit",
-   "done": 8,
+   "done": 16,
    "total": 29
   },
   {
    "name": "10. Campus und Abend",
-   "done": 21,
+   "done": 23,
    "total": 60
   },
   {
    "name": "11. Körper statt Twin",
-   "done": 31,
+   "done": 40,
    "total": 71
   },
   {
    "name": "12. Der Rest",
-   "done": 5,
+   "done": 31,
    "total": 104
   }
  ]
