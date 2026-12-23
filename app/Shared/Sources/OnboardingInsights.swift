@@ -22,21 +22,14 @@ struct SeasonPlanChart: View {
     }
 
     private var phases: [Phase] {
-        let day = 86_400.0
-        let t0 = today.timeIntervalSince1970
-        let s = max(start.timeIntervalSince1970, t0)
-        let e = max(end.timeIntervalSince1970, s + 7 * day)
-        let pre = max(t0, s - 56 * day)
-        let tail = e + 28 * day
-        let span = max(tail - t0, day)
-        func x(_ t: Double) -> Double { (t - t0) / span }
-        let all = [
-            Phase(id: 0, name: "Build", from: 0, to: x(pre), load: 0.86),
-            Phase(id: 1, name: "Prepare", from: x(pre), to: x(s), load: 0.72),
-            Phase(id: 2, name: "Season", from: x(s), to: x(e), load: 0.42),
-            Phase(id: 3, name: "Recover", from: x(e), to: 1, load: 0.2),
-        ]
-        return all.filter { $0.to - $0.from > 0.04 }
+        SeasonOutline.parts(today: today, seasonStart: start, seasonEnd: end).enumerated().map { index, part -> Phase in
+            switch part.phase {
+            case .offSeason: return Phase(id: index, name: "Build", from: part.from, to: part.to, load: 0.86)
+            case .preSeason: return Phase(id: index, name: "Prepare", from: part.from, to: part.to, load: 0.72)
+            case .inSeason: return Phase(id: index, name: "Season", from: part.from, to: part.to, load: 0.42)
+            case .postSeason: return Phase(id: index, name: "Recover", from: part.from, to: part.to, load: 0.2)
+            }
+        }
     }
 
     var body: some View {

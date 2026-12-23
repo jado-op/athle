@@ -57,6 +57,65 @@ public enum PhaseCalculator {
     }
 }
 
+/// The setup's season picture (`SeasonPlanChart`): the phases ahead from today, as shares of the width. The first part
+/// is the phase the athlete is in now, the same one `PhaseCalculator` gives.
+public enum SeasonOutline {
+    public struct Part: Equatable, Sendable {
+        public let phase: SeasonPhase
+        /// 0…1 across the picture.
+        public let from: Double
+        public let to: Double
+    }
+
+    /// Today's phase stays readable however few days of it are left.
+    static let minimumFirst = 0.15
+    /// Thinner than this isn't drawn.
+    static let minimumShare = 0.04
+
+    public static func parts(today: Date, seasonStart: Date, seasonEnd: Date, calendar: Calendar = .current) -> [Part] {
+        let day = 86_400.0
+        let today = calendar.startOfDay(for: today)
+        var start = calendar.startOfDay(for: seasonStart)
+        var end = calendar.startOfDay(for: seasonEnd)
+        // The season is over: recover, then build up to next year's.
+        var recovery = 0.0
+        if end < today {
+            recovery = max(0, end.addingTimeInterval(28 * day).timeIntervalSince(today))
+            for _ in 0..<100 where end < today {
+                guard let nextStart = calendar.date(byAdding: .year, value: 1, to: start),
+                      let nextEnd = calendar.date(byAdding: .year, value: 1, to: end) else { break }
+                start = nextStart
+                end = nextEnd
+            }
+        }
+        let untilStart = max(0, start.timeIntervalSince(today))
+        let recover = min(recovery, untilStart)
+        let prepare = min(56 * day, untilStart - recover)
+        let build = untilStart - recover - prepare
+        let season = max(end.timeIntervalSince(today) - untilStart, 7 * day)
+        var lengths: [(phase: SeasonPhase, length: Double)] = [
+            (.postSeason, recover), (.offSeason, build), (.preSeason, prepare), (.inSeason, season),
+        ]
+        // Recovery is drawn once: now, or after the season ahead.
+        if recover == 0 { lengths.append((.postSeason, 28 * day)) }
+        lengths.removeAll { $0.length <= 0 }
+        let total = lengths.reduce(0) { $0 + $1.length }
+        let shown = lengths.enumerated().filter { $0.offset == 0 || $0.element.length / total > minimumShare }.map(\.element)
+        guard let first = shown.first else { return [] }
+        let rest = shown.dropFirst().reduce(0) { $0 + $1.length }
+        guard rest > 0 else { return [Part(phase: first.phase, from: 0, to: 1)] }
+        let firstShare = max(first.length / (first.length + rest), minimumFirst)
+        var parts = [Part(phase: first.phase, from: 0, to: firstShare)]
+        var x = firstShare
+        for (phase, length) in shown.dropFirst() {
+            let next = x + length / rest * (1 - firstShare)
+            parts.append(Part(phase: phase, from: x, to: next))
+            x = next
+        }
+        return parts
+    }
+}
+
 /// The day pre-season training starts, when the athlete has said so (Tell
 /// ATHLE: "dryland starts the first week of December"). Used by
 /// `PhaseCalculator` only while it lies before the season start.
