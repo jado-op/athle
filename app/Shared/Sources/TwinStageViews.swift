@@ -51,6 +51,8 @@ struct TwinStage: View {
     let heat: [String: WorkoutTagging.Band]
     /// Nothing real can be read yet: each line says when its value comes.
     var firstDays = false
+    /// The page has read its data; the reveal waits for it.
+    var loaded = true
     var zoom: Namespace.ID? = nil
     let onReading: (TwinReading.Kind) -> Void
 
@@ -184,16 +186,21 @@ struct TwinStage: View {
         }
         .shadow(color: Color.black.opacity(0.12), radius: 24, x: 0, y: 14)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: detail)
-        .onAppear {
-            guard !drawn else { return }
-            if reduceMotion || revealed == revealKey {
-                var quiet = Transaction()
-                quiet.disablesAnimations = true
-                withTransaction(quiet) { drawn = true }
-            } else {
-                revealed = revealKey
-                drawn = true
-            }
+        .onAppear(perform: reveal)
+        .onChange(of: loaded) { reveal() }
+    }
+
+    /// Waits for the page's data: this view appears before its page has read it, and the empty key would overwrite the
+    /// last real one.
+    private func reveal() {
+        guard loaded, !drawn else { return }
+        if reduceMotion || revealed == revealKey {
+            var quiet = Transaction()
+            quiet.disablesAnimations = true
+            withTransaction(quiet) { drawn = true }
+        } else {
+            revealed = revealKey
+            drawn = true
         }
     }
 
