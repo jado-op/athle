@@ -7,8 +7,9 @@ import SwiftUI
 enum AccountRestore {
     enum Outcome: Equatable {
         case restored
-        /// The server answered, but the backup isn't on this phone yet.
+        /// The server says a backup exists, but it isn't on this phone yet.
         case notLoaded
+        /// No answer that says so (no connection, a server error, a refused sign-in): never promise that nothing is lost.
         case unreachable
     }
 
@@ -30,16 +31,14 @@ enum AccountRestore {
         var reached = await CloudSync.sync(athlete: athlete, context: context, apiClient: apiClient, tokenStore: tokenStore)
         if !reached {
             // Sync also says no when only the upload failed: then nothing is missing here.
-            guard let token = try? tokenStore.read() else { return .notLoaded }
+            guard let token = try? tokenStore.read() else { return .unreachable }
             do {
                 let stored = try await apiClient.fetchState(sessionToken: token)
                 guard !athlete.isDeleted, athlete.modelContext != nil else { return .notLoaded }
                 let nothingToRestore = stored["sports"].map { $0.json == Data("[]".utf8) } ?? true
                 reached = nothingToRestore || !athlete.sports.isEmpty
-            } catch APIClient.APIError.transport {
-                return .unreachable
             } catch {
-                return .notLoaded
+                return .unreachable
             }
         }
         guard reached else { return .notLoaded }
@@ -86,7 +85,7 @@ struct RestoreAccountView: View {
             } else {
                 VStack(spacing: Space.m) {
                     ProgressView()
-                    Text("Getting your account back…")
+                    Text("Getting your training back…")
                         .font(.headline)
                         .foregroundStyle(AppTheme.ink)
                 }
@@ -107,9 +106,12 @@ struct RestoreAccountView: View {
 
     /// The account stays on the server; this phone forgets the sign-in and opens "Welcome back" again.
     private func goBack() {
-        AccountRestore.isPending = false
         OnboardingView.resumeAsReturning = true
         let context = modelContext
-        Task { await LocalWipe.wipe(context: context, keepParentConsent: true) }
+        Task {
+            await LocalWipe.wipe(context: context, keepParentConsent: true)
+            // Only now: cleared while the athlete is still here, the root view would open the setup for a moment.
+            AccountRestore.isPending = false
+        }
     }
 }

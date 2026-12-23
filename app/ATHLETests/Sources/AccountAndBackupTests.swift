@@ -140,6 +140,19 @@ final class AccountAndBackupTests: XCTestCase {
         XCTAssertEqual(athlete.sports.map(\.sportSlug), ["soccer"])
     }
 
+    /// "Nothing on our side is lost" is only said when the server confirmed a backup.
+    func testAServerErrorNeverClaimsTheBackupIsSafe() async throws {
+        UserDefaults.standard.removeObject(forKey: "cloud.meta")
+        let context = try makeContext()
+        let athlete = Athlete(appleUserId: "sub-error", birthDate: Date(timeIntervalSince1970: 1_262_304_000))
+        context.insert(athlete)
+        StubURLProtocol.handler = { request in
+            (HTTPURLResponse(url: request.url!, statusCode: 500, httpVersion: nil, headerFields: nil)!, Data("{}".utf8))
+        }
+        let outcome = await AccountRestore.run(athlete: athlete, context: context, apiClient: makeClient(), tokenStore: InMemoryTokenStore(token: "tok"))
+        XCTAssertEqual(outcome, .unreachable)
+    }
+
     func testARestoreCountsWhenOnlyTheUploadFailed() async throws {
         UserDefaults.standard.removeObject(forKey: "cloud.meta")
         let context = try makeContext()
