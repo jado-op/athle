@@ -119,8 +119,9 @@ public enum CloudSync {
             // A sealed backup already on the server: wait for its key (iCloud
             // Keychain may still be bringing it) rather than making a new one.
             let sealedOnServer = remote[key].map { CloudSeal.isEnvelope($0.json) } ?? false
-            let sealKey = CloudSeal.isSealed(documentKey: key) ? CloudSeal.key(createIfMissing: !sealedOnServer) : nil
-            if CloudSeal.isSealed(documentKey: key), sealKey == nil { continue }
+            let seals = CloudSeal.isSealed(documentKey: key, onServer: remote[key]?.json)
+            let sealKey = seals ? CloudSeal.key(createIfMissing: !sealedOnServer) : nil
+            if seals, sealKey == nil { continue }
             var server = remote[key]
             var serverIsPlain = false
             if let sealKey, let stored = server {
@@ -171,7 +172,7 @@ public enum CloudSync {
         guard !toPush.isEmpty else { finishGuestMerge(meta, remote: remote); return true }
         var outgoing: [String: APIClient.SyncedDoc] = [:]
         for (key, doc) in toPush {
-            if CloudSeal.isSealed(documentKey: key) {
+            if CloudSeal.isSealed(documentKey: key, onServer: remote[key]?.json) {
                 guard let sealKey = CloudSeal.key(), let sealed = CloudSeal.seal(doc.json, key: sealKey) else { continue }
                 outgoing[key] = .init(json: sealed, updatedAt: doc.updatedAt)
             } else {
@@ -188,7 +189,7 @@ public enum CloudSync {
         }
         var winners: [String: APIClient.SyncedDoc] = [:]
         for (key, doc) in returned {
-            if CloudSeal.isSealed(documentKey: key), CloudSeal.isEnvelope(doc.json) {
+            if CloudSeal.isEnvelope(doc.json) {
                 guard let sealKey = CloudSeal.key(createIfMissing: false), let plain = CloudSeal.open(doc.json, key: sealKey) else { continue }
                 winners[key] = .init(json: plain, updatedAt: doc.updatedAt)
             } else {
