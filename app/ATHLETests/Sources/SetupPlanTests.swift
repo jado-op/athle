@@ -19,6 +19,29 @@ final class SetupPlanTests: XCTestCase {
         XCTAssertTrue(SetupGate.needsSetup(sports: 0, restorePending: false))
     }
 
+    /// Everybody who used ATHLE before this version: a sport, and none of the setup's own keys.
+    func testAnExistingAthleteNeverSeesAnyPageOfIt() {
+        for open in [nil, "", "2026-12-22"] {
+            XCTAssertFalse(SetupGate.shows(sports: 1, restorePending: false, open: open, today: "2026-12-23"))
+            XCTAssertFalse(SetupGate.shows(sports: 0, restorePending: true, open: open, today: "2026-12-23"))
+        }
+        XCTAssertFalse(SetupGate.shows(sports: 1, restorePending: true, open: "2026-12-23", today: "2026-12-23"))
+    }
+
+    func testTheLastPageStaysOpenForItsDay() throws {
+        let suite = try XCTUnwrap(UserDefaults(suiteName: "SetupGateTests"))
+        suite.removePersistentDomain(forName: "SetupGateTests")
+        func shows(_ sports: Int, _ day: String) -> Bool {
+            SetupGate.shows(sports: sports, restorePending: false, open: suite.string(forKey: SetupGate.openKey), today: day)
+        }
+        XCTAssertTrue(shows(0, "2026-12-23"), "a new athlete")
+        SetupGate.open(on: "2026-12-23", suite)
+        XCTAssertTrue(shows(1, "2026-12-23"), "closed on the first workout")
+        XCTAssertFalse(shows(1, "2026-12-24"), "the next day opens Home")
+        SetupGate.close(suite)
+        XCTAssertFalse(shows(1, "2026-12-23"))
+    }
+
     func testFiveQuestionsAndUnknownPagesOpenTheFirst() {
         XCTAssertEqual(SetupPage.allCases.compactMap(\.question), [2, 3, 4, 5], "the birthday is question 1")
         XCTAssertEqual(SetupPage.resume("week"), .week)
@@ -238,5 +261,27 @@ final class SetupPlanTests: XCTestCase {
         XCTAssertGreaterThan(dates.end, dates.start, "a season never ends before it starts (B046)")
         XCTAssertTrue(SeasonAsk.prefills(region: "US"))
         XCTAssertFalse(SeasonAsk.prefills(region: "DE"))
+    }
+
+    // MARK: Asked later
+
+    func testLaterAsksWaitForTheirMoment() {
+        func season(_ unknown: Bool, _ days: Int, _ checkedIn: Bool, _ closed: Bool = false) -> Bool {
+            LaterAsk.seasonIsDue(seasonUnknown: unknown, daysSinceJoining: days, checkedInToday: checkedIn, closed: closed)
+        }
+        XCTAssertFalse(season(true, 0, true), "never on the first day")
+        XCTAssertFalse(season(true, 1, false), "after the check-in")
+        XCTAssertTrue(season(true, 1, true))
+        XCTAssertFalse(season(true, 9, true, true))
+        XCTAssertFalse(season(false, 9, true), "everybody from before this version has answered")
+        func save(_ guest: Bool, _ days: Int, _ workouts: Int, _ checkIns: Int, _ closed: Bool = false) -> Bool {
+            LaterAsk.saveIsDue(isGuest: guest, daysSinceJoining: days, workouts: workouts, checkIns: checkIns, closed: closed)
+        }
+        XCTAssertFalse(save(true, 3, 5, 5))
+        XCTAssertFalse(save(true, 4, 1, 2))
+        XCTAssertTrue(save(true, 4, 2, 0))
+        XCTAssertTrue(save(true, 4, 0, 3))
+        XCTAssertFalse(save(false, 9, 9, 9))
+        XCTAssertFalse(save(true, 9, 9, 9, true))
     }
 }

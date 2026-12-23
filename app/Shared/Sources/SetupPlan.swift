@@ -7,6 +7,19 @@ import Foundation
 /// and somebody whose backup is still on its way waits for it instead of answering questions that would overwrite it.
 public enum SetupGate {
     public static func needsSetup(sports: Int, restorePending: Bool) -> Bool { sports == 0 && !restorePending }
+
+    /// "Your first workout" is still open: the plan is saved and the page after it isn't left yet. Holds the day it was saved on,
+    /// so tomorrow the app opens on Home. Only the setup itself writes it: nobody who trained before this version has it.
+    public static let openKey = "onboarding.setupOpen"
+
+    /// What the root view asks: the setup, or its last page after a closed app.
+    public static func shows(sports: Int, restorePending: Bool, open: String?, today: String) -> Bool {
+        guard !restorePending else { return false }
+        return sports == 0 || (open?.isEmpty == false && open == today)
+    }
+
+    public static func open(on day: String, _ defaults: UserDefaults = .standard) { defaults.set(day, forKey: openKey) }
+    public static func close(_ defaults: UserDefaults = .standard) { defaults.removeObject(forKey: openKey) }
 }
 
 /// The pages after the birthday, in their order. The raw value is what a draft remembers; an unknown one (another version's
@@ -44,6 +57,8 @@ public struct SetupWeekDraft: Codable, Equatable, Sendable {
     public var usesFullList: Bool?
     /// The page after the week was shown ("Join …"), so it isn't asked twice.
     public var joinAnswered: Bool?
+    /// The game this setup put in, so going back and changing the day never leaves two.
+    public var gameID: String?
 
     public init(athleteID: String) { self.athleteID = athleteID }
 
@@ -224,6 +239,35 @@ public enum SetupGame: String, CaseIterable, Sendable {
 public enum SetupWeek {
     /// The seven days as the region starts its week (1 = Sunday … 7 = Saturday).
     public static func weekdays(calendar: Calendar) -> [Int] { (0..<7).map { (calendar.firstWeekday - 1 + $0) % 7 + 1 } }
+
+    /// "Game day", "Race day": the title on a day like that. Whole phrases, for the same reason as `gameQuestion`.
+    public static func eventDay(_ language: SportLanguage) -> String {
+        switch language.event {
+        case "game": "Game day"
+        case "match": "Match day"
+        case "race": "Race day"
+        case "meet": "Meet day"
+        case "tournament": "Tournament day"
+        case "regatta": "Regatta day"
+        case "show": "Show day"
+        case "round": "Round today"
+        default: "Competition day"
+        }
+    }
+
+    public static func eventTomorrow(_ language: SportLanguage) -> String {
+        switch language.event {
+        case "game": "Game tomorrow"
+        case "match": "Match tomorrow"
+        case "race": "Race tomorrow"
+        case "meet": "Meet tomorrow"
+        case "tournament": "Tournament tomorrow"
+        case "regatta": "Regatta tomorrow"
+        case "show": "Show tomorrow"
+        case "round": "Round tomorrow"
+        default: "Competition tomorrow"
+        }
+    }
 
     /// The page's question. A team practices; a runner runs; everybody else trains for their sport.
     public static func question(sportSlug: String?, language: SportLanguage) -> String {
@@ -407,4 +451,29 @@ public enum SeasonAsk {
 
     /// The stored months are US school seasons: only a US phone gets one filled in.
     public static func prefills(region: String?) -> Bool { region?.uppercased() == "US" }
+}
+
+// MARK: - Asked later, on Home
+
+/// What the setup no longer asks and Home asks once, when it helps (canon section 2, "Asked later"). Home shows at most one
+/// offer a day; these only say whether one is due. "Not now" closes it for good: Me keeps both.
+public enum LaterAsk: String, CaseIterable, Sendable {
+    /// From day 2, after the check-in: "Is your season on right now?"
+    case season
+    /// From day 5, with something to lose: "Save your progress."
+    case saveProgress
+
+    static let prefix = "ui.laterAsk."
+
+    public static func isClosed(_ ask: LaterAsk, _ defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: prefix + ask.rawValue) }
+    public static func close(_ ask: LaterAsk, _ defaults: UserDefaults = .standard) { defaults.set(true, forKey: prefix + ask.rawValue) }
+
+    /// `daysSinceJoining`: 0 on the first day.
+    public static func seasonIsDue(seasonUnknown: Bool, daysSinceJoining: Int, checkedInToday: Bool, closed: Bool) -> Bool {
+        seasonUnknown && daysSinceJoining >= 1 && checkedInToday && !closed
+    }
+
+    public static func saveIsDue(isGuest: Bool, daysSinceJoining: Int, workouts: Int, checkIns: Int, closed: Bool) -> Bool {
+        isGuest && daysSinceJoining >= 4 && (workouts >= 2 || checkIns >= 3) && !closed
+    }
 }

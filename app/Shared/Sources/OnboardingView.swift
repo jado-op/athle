@@ -177,6 +177,7 @@ public struct OnboardingView: View {
         Task {
             do {
                 let google = try await GoogleSignIn().signIn()
+                UserDefaults.standard.set(true, forKey: GoogleReview.testKey)
                 completeSignIn {
                     try await client.signInWithGoogle(idToken: google.idToken, rawNonce: google.rawNonce, birthDate: nil)
                 }
