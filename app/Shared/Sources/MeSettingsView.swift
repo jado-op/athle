@@ -549,6 +549,7 @@ struct AccountLinkCard: View {
             do {
                 let response = try await request()
                 try? KeychainTokenStore().save(response.sessionToken)
+                if response.parentConsentApproved { ParentConsentStore.recordAccountApproval() }
                 athlete.id = response.athlete.id
                 athlete.appleUserId = response.athlete.appleUserId
                 try? context.save()
