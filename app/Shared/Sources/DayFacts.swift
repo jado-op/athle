@@ -169,6 +169,15 @@ public struct DayFacts: Sendable, Equatable {
             case .low: "Low"
             }
         }
+
+        /// The one place a percent becomes a word. Never Good when the athlete feels clearly worse than usual (the
+        /// check-in's own line, -0.3): what they say counts more than what the watch reads (canon conflict 4).
+        public static func of(percent: Int, checkInZ: Double?) -> RecoveryWord {
+            let word: RecoveryWord = percent >= 67 ? .good : percent >= 34 ? .ok : .low
+            return word == .good && feelsWorse(checkInZ) ? .ok : word
+        }
+
+        public static func feelsWorse(_ checkInZ: Double?) -> Bool { checkInZ.map { $0 <= -0.3 } ?? false }
     }
 
     // MARK: Now

@@ -1,7 +1,5 @@
 import XCTest
-#if canImport(ATHLE)
-@testable import ATHLE
-#else
+#if canImport(Engine)
 @testable import Engine
 #endif
 
