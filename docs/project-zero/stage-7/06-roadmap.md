@@ -1,5 +1,7 @@
 # Proposed roadmap
 
+> **Replaced by the [master roadmap](../MASTER-ROADMAP.md)** (2026-12-25). Kept for its reasoning and details.
+
 To discuss. **What everything supports:** *Tell ATHLE once. See what changes. Try it before you decide.*
 
 **No dates on purpose:** steps wait for people (reviews, athletes, professionals) more than for code. A step begins when the one before it meets its test.
