@@ -167,7 +167,7 @@ K-1 is answered in the [pilot](campus-pilot/README.md) for ten ideas. The app's 
 
 ## Zero to one
 
-ZO-1 (high, run): Tell offers the opposite or a wrong day for some ordinary team messages, for example "ist abgesagt" and "Saturday the 18th". 9 of 40 invented messages. [Table](experiments/zero-to-one/results.md). Jacob's branch corrects both (22 right instead of 13). Left there: departure or arrival taken as kickoff (07, 09), "19.01." read as 19:01 (21). [Table](experiments/zero-to-one/results-redesign.md).
+ZO-1 (high, run): Tell offers the opposite or a wrong day for some ordinary team messages, for example "ist abgesagt" and "Saturday the 18th". 9 of 40 invented messages. [Table](experiments/zero-to-one/results.md). Jacob's branch corrects both (22 right instead of 13). Left there: "Das Training … entfällt" offers the practice (40), departure or arrival taken as kickoff (07, 09), "19.01." read as 19:01 (21). [Table](experiments/zero-to-one/results-redesign.md).
 ZO-2 (medium, run): in one in-season week, an extra practice or a trip raises workout time from 55 to 63 minutes, and an exam week changes nothing. For a coach to judge.
 
 ## The redesign, seen running
