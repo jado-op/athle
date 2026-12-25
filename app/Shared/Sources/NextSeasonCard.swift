@@ -16,7 +16,7 @@ enum NextSeasonStore {
         defaults.set(all, forKey: key)
     }
 
-    static func offer(_ athlete: Athlete, now: Date = .now) -> NextSeason.Offer? {
+    @MainActor static func offer(_ athlete: Athlete, now: Date = .now) -> NextSeason.Offer? {
         guard let sport = athlete.activeSport else { return nil }
         // Demo data (screenshots, UI tests): only when a launch argument asks for the card, as if the season had ended.
         if DemoData.isEnabled {

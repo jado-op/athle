@@ -472,11 +472,19 @@ struct HomeView: View {
                 case .experience:
                     ExperienceEditorSheet(onSaved: { onPlanInputsChanged() })
                 case .painPick:
+                    #if os(iOS)
                     PainPickSheet()
+                    #else
+                    EmptyView()
+                    #endif
                 case .nextSeason:
+                    #if os(iOS)
                     if let sport = athlete.activeSport {
                         NextSeasonSheet(sport: sport, offer: NextSeasonStore.offer(athlete), onSaved: onPlanInputsChanged)
                     }
+                    #else
+                    EmptyView()
+                    #endif
                 case .dayStatus:
                     DayStatusSheet(current: status) { newStatus, days in
                         DayStatusStore.set(newStatus, days: days)
@@ -1431,6 +1439,7 @@ struct HomeView: View {
                     }
                     .transition(noticeTransition)
                 }
+                #if os(iOS)
                 // Reps missing twice in a row at one weight: "What was it?" — once, skippable (`LiftQuestion`).
                 if let ask = LiftQuestionStore.due(athlete, catalogue: catalogue) {
                     LiftQuestionCard(ask: ask, name: catalogue.item(ask.slug)?.name ?? displayName(forSlug: ask.slug)) { answer in
@@ -1467,6 +1476,7 @@ struct HomeView: View {
                     }
                     .transition(noticeTransition)
                 }
+                #endif
                 // Set up before the setup asked: until they say, the plan assumes some experience (Project Zero A3).
                 if TrainingExperience.wasNeverAsked {
                     ExperienceAskCard { activeSheet = .experience }
