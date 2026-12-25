@@ -6,7 +6,9 @@
 
 **Round 1: the automatic checks passed, and the blind test failed.** Two fresh readers (AI models) saw only the answers, without the questions, and still found the best one in 23 and 27 of 30. Chance is 10. So we rewrote all 30 scored questions.
 
-**Round 2: rewritten, with the blind test still open.** The automatic checks pass again, but round 1 showed how little that means.
+**Round 2: rewritten, and the blind test passed.** Two new readers who saw only the answers found 10 of 30, exactly chance. Two who saw the questions got 29 of 30.
+
+**Round 3: eight questions reworded, and the new blind test passed.** Answers only: 7 and 9 of 30. With the questions: 30 and 30 of 30. [What changed](#after-round-2-eight-questions-reworded). Two sentences were corrected after that.
 
 ## Round 1
 
@@ -40,15 +42,15 @@ Each idea now has **one set of three answers for its three scored questions, and
 | Best possible score from the answers alone, always tapping the same one in a set | 10 | not computable, each set is used once |
 | Tap the longest answer | 10 | 128 |
 | Tap the shortest answer | 10 | 10 |
-| Tap the answer that repeats the question's words | 8.2 | 70 |
-| Tap the answer that repeats them least | 11.2 | 56 |
+| Tap the answer that repeats the question's words | 9.8 | 70 |
+| Tap the answer that repeats them least | 9.8 | 56 |
 
 Most of the tens follow from the design. They aren't a discovery. The two rows about the question's words are a real check, because they could have failed.
 
 **What the new form costs:**
 
 - Someone who sees all three questions of an idea in one sitting can work out the last one by elimination. They are meant for different days.
-- The questions are longer: up to 41 words, and 8 of 30 have more than 35. The first round had none that long.
+- The questions are longer: up to 41 words, and 13 of 30 have more than 35 (it was 8 before the last rewording). The first round had none that long.
 - Similar questions share a few phrases ("Why should you be careful?").
 - Now everything depends on the situation being clear. That's where a second right answer could hide.
 
@@ -69,9 +71,47 @@ Run on 25 December with four fresh readers (two kinds of AI model). None saw the
 
 **Question missed, and why.** Both readers missed the same one, on the limits of rest: "three months off … his coach has planned an easy start … train again". They chose "take it easy, because of what came before". They had a point: an easy start after three months *is* taking it easy. **The question was wrong, not the readers.** We rewrote it (four free days, contest in six weeks). One more fresh reader then chose the marked answer. One reader is a first look, not a test.
 
-Reader 4 also marked nine more pilot questions where a second answer could be argued, among them "nervous, half the dance learned" and "12 of 14 throws". We kept them, because the marked answer was still chosen. They're the first ones the teacher should look at.
+Reader 4 also marked nine more pilot questions where a second answer could be argued, among them "nervous, half the dance learned" and "12 of 14 throws". At first we kept them, because the marked answer was still chosen. Later we went through all 30 again, see below.
 
 **How to read it.** The answers-only score should be near 10, almost by design. The more important number is the one *with* the question. If readers who know the idea miss a question there, it's probably unclear.
+
+## After round 2: eight questions reworded
+
+We read all 30 scored questions again and looked for a second answer that someone could defend with a good reason. **This was a self-test by the same team that wrote them.** We found eight. Only the situation changed, plus five of the explanations. The answers and the marked answer stayed the same.
+
+| Question | What could be argued | What the situation says now |
+|---|---|---|
+| Hint or pattern, Apply (handball) | 12 of 14 throws are still few, so "a hint" | 36 of 40 throws this season, the last ones on Saturday |
+| One result, Apply (swimming) | "Test again the same way" could mean: by hand, as before | The timing changed from a machine to a stopwatch, and a friend compares old with new |
+| Tired, Recognize (ice hockey) | "It doesn't tell you much yet" is true if he asks whether it helped | He asks what Tuesday took out of him |
+| Tired, Apply (running) | An easy round does show a low cost | You ask if all the running has helped |
+| Tired, Limits (rowing) | No tiredness does show a low cost | He asks if the exercise can make him better |
+| Familiar, Recognize (handball) | Trying the moves on the court also shows what she remembers | It's evening, and she's alone at home |
+| Nervous, Apply (dance) | "Begin with the first step" could mean: start learning the second half | You train each day already, and the second half is still missing |
+| Big word, Apply (field hockey) | If you know what the coach means, you can just do it | Last time you two meant different things |
+
+Two of them are the examples reader 4 named. The other seven that reader 4 marked were never written down here, so we can't say how many of them are covered.
+
+**Still debatable, but kept:** "What Tuesday took out of him" comes close to the words of the marked answer, so that question may now be too easy. The teacher should look at it.
+
+### Round 3, the results
+
+Four fresh readers (two kinds of AI model), new numbers, new order, 25 December. Each opened only its own sheet. They could still see this project's general instructions, as in every round, so they aren't outsiders.
+
+| | Pilot (30) | Today's app questions (30) |
+|---|---|---|
+| Only the answers, reader 1 | 9 | 30 |
+| Only the answers, reader 2 | 7 | 30 |
+| With the question, reader 3 | 30 | 30 |
+| With the question, reader 4 | 30 | 30 |
+
+Guessing gives 10. **The answers alone still give nothing away, and the situation decides.** Today's questions can be solved without reading them.
+
+**A factual mistake was found.** In the swimming question the timing changed from hand to machine and got better. But a stopwatch usually shows *better* times, because a person starts it late. So better machine times could really mean faster. We turned the change around: first the machine, then the stopwatch. We also smoothed one sentence in the handball question. **No fresh reader has seen these two corrections.**
+
+**Still debatable,** for the teacher: is "repeat it in your own words" also right when an athlete doesn't understand the coach? · cooler weather could also make the same round feel easier · "What Tuesday took out of him" may be too easy.
+
+This shows that the questions are clear to AI models. **It doesn't show that a 13-year-old understands them, or that anybody learns.**
 
 ## How far to trust the checks
 
@@ -107,6 +147,8 @@ We translated three activities by machine. No native speaker has checked them.
 So each language needs its own word lists, its own length check and a person who reads it.
 
 ## Trying them with real athletes
+
+**What they use:** the [page to try](try/index.html), in the mode "Athlete". It shows no lesson, hides the title of an idea until the end and saves nothing. Step 2 needs answers without questions, which the page doesn't show: read them out from [activities.md](activities.md).
 
 **Who:** five to eight athletes from 13 up, from different sports, some of whom don't like reading. For anyone under 18, a parent agrees first. Everyone can stop at any time.
 

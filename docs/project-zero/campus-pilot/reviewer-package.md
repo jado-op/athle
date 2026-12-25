@@ -32,7 +32,7 @@ Choose the best answer. If two answers are defensible, write both and say why. T
 
 **Your answer:**
 
-**3.** Yesterday Nils tried a new exercise for the first time. He wasn’t tired afterwards, so he thinks it’s useless. What does one session without tiredness tell him?
+**3.** Yesterday Nils tried a new exercise for the first time. He wasn’t tired afterwards, so a friend says it’s useless. Nils wants to know if it can make him better. What does this one session tell him?
 
 - A: It doesn’t tell you much yet. Give it time.
 - B: It shows how much the training cost you.
@@ -110,11 +110,11 @@ The mistaken belief behind it: *Two examples are enough to know what an opponent
 - ✓ It’s a hint. Be ready, but don’t count on it yet. *Two serves are a reason to get ready. They’re too few to be sure.*
 - It’s a strong pattern. Build your plan on it. *For a plan you need more than two examples.*
 
-**Apply.** You’re in goal. The same player has taken 14 penalty throws against your team, and 12 of them went low. The last ones were two weeks ago. You’re planning your practice for the next game against her. What do you have?
+**Apply.** You’re in goal. Your next opponent’s best player has taken 40 penalty throws this season, and 36 of them went low. Her last ones, on Saturday, went low too. You’re planning what to practise for this game. What do you have?
 
 - ✓ It’s a strong pattern. Build your plan on it. *Many throws, the same player, the same situation. That is worth planning for.*
 - It’s an old pattern. Collect new examples first. *The throws are recent, and nothing important has changed.*
-- It’s a hint. Be ready, but don’t count on it yet. *Twelve of 14 is more than a hint. You can plan with it and still watch her arm.*
+- It’s a hint. Be ready, but don’t count on it yet. *Thirty-six of 40 is more than a hint. You can plan with it and still watch her arm.*
 
 **Explain (voluntary, never scored).** A teammate says: “I play badly in the rain. It happened twice.” What do you answer?
 
@@ -136,9 +136,9 @@ The mistaken belief behind it: *I can only perform well once my nerves and doubt
 - Ask how it works, so that you know what’s coming. *She already knows how it works.*
 - ✓ Begin with the first step, even while nervous. *She’s prepared. The feeling doesn’t have to be gone before she starts.*
 
-**Apply.** Your dance contest is in two weeks. You know the place and how the day works. You’ve learned half of the dance so far, and you’re nervous. What fits now?
+**Apply.** Your dance contest is in two weeks. You know the place and how the day works. You train each day, but you can’t dance the second half yet, and that makes you nervous. What fits now?
 
-- Begin with the first step, even while nervous. *You could start, but only with half of the dance. You have two weeks to change that.*
+- Begin with the first step, even while nervous. *You began long ago. What’s missing isn’t the start, it’s the second half.*
 - ✓ Practise what’s missing. There’s still time. *Nerves alone can’t tell you how well you’re prepared. The missing half can.*
 - Ask how it works, so that you know what’s coming. *You know how the day works. What you don’t know yet is the second half.*
 
@@ -156,13 +156,13 @@ Is anything here wrong, unclear or unkind to a 13-year-old?
 
 The mistaken belief behind it: *The more exhausted a session leaves me, the more it helped.*
 
-**Recognize.** After a hard session on Tuesday, Omar is completely worn out. He’s sure that he has never trained so well. What does being worn out tell him?
+**Recognize.** Omar felt fine after Monday’s easy session. After Tuesday’s hard one, he’s completely worn out. Now he’s planning the rest of his week and asks what Tuesday took out of him. What does being worn out tell him?
 
 - It’s a good sign that the training works. *It would be a good sign if he could do more than before. Being tired isn’t that.*
 - ✓ It shows how much the training cost you. *Being worn out shows the cost of the session. It doesn’t show what it gave him.*
-- It doesn’t tell you much yet. Give it time. *It does tell him something today: the session was hard for him.*
+- It doesn’t tell you much yet. Give it time. *For that, he doesn’t have to wait. It tells him today that the session was hard for him.*
 
-**Apply.** In September, your usual round through the park felt hard. For three weeks now, the same round at the same speed has felt easy. What does that tell you?
+**Apply.** In September, your usual round through the park felt hard. For three weeks now, the same round at the same speed has felt easy. You want to know if all the running has helped. What does that tell you?
 
 - It doesn’t tell you much yet. Give it time. *It has been like this for three weeks. You’ve already given it time.*
 - It shows how much the training cost you. *The cost has gone down. That’s the interesting part.*

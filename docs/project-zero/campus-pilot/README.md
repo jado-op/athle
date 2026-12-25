@@ -7,6 +7,7 @@
 - **Round 1 failed.** All automatic checks passed. But two fresh readers (AI models) who saw only the answers still found 23 and 27 of 30. Chance is 10. Usually just one answer sounded sensible.
 - **Round 2 is rewritten.** The three scored questions of an idea now share the same three answers, and each answer is right once. Only the situation decides.
 - **Round 2 passed the blind test.** Two new readers who saw only the answers found 10 of 30, exactly chance. Today's questions: 29 and 30 of 30. Two others who saw the questions got 29 of 30. Both missed the same one, which was unclear. We rewrote it.
+- **Round 3, eight questions reworded, passed too:** 7 and 9 of 30 from the answers alone, 30 and 30 with the questions. A reader also found a factual mistake about hand timing, [now corrected](quality.md#round-3-the-results).
 
 None of this shows that anyone learns from the questions.
 
@@ -14,9 +15,10 @@ None of this shows that anyone learns from the questions.
 
 | File | What it is |
 |---|---|
+| [try/index.html](try/index.html) | A page to try the questions, for athletes and for reviewers. Download it and open it in a browser. It saves and sends nothing |
 | [activities.md](activities.md) | All 40 activities, readable, with answers and explanations |
 | [quality.md](quality.md) | How we checked them, what failed, and what the checks can't see |
-| [reviewer-package.md](reviewer-package.md) | 30 to 45 minutes of work for a teacher or sport psychologist (also as a Word file) |
+| [reviewer-package.md](reviewer-package.md) | 30 to 45 minutes of work for a teacher or sport psychologist (a Word copy made before the last rewording is out of date) |
 
 ## How it works for an athlete
 
@@ -43,7 +45,7 @@ All ten are published today, and none is held for a professional review. We left
 
 ## What has to happen next
 
-1. Second blind test: done.
+1. Blind tests: done, three rounds.
 2. The outside review. Dominik looks for the person.
 3. A trial with five to eight athletes ([plan](quality.md#trying-them-with-real-athletes)).
 4. Only then a decision about putting them in the app and writing more.
@@ -60,4 +62,8 @@ node --test content/pilot/campus/pilot.test.mjs
 node content/pilot/campus/report.mjs
 ```
 
-After changing an activity, run `node content/pilot/campus/render.mjs` to rewrite the readable files.
+After changing an activity, rewrite the readable files and the page:
+
+```bash
+node content/pilot/campus/render.mjs && node docs/project-zero/campus-pilot/try/build.mjs
+```

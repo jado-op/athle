@@ -22,10 +22,10 @@ Ana has never played this opponent before. On the first two big points, the oppo
 
 **Apply · handball**
 
-You’re in goal. The same player has taken 14 penalty throws against your team, and 12 of them went low. The last ones were two weeks ago. You’re planning your practice for the next game against her. What do you have?
+You’re in goal. Your next opponent’s best player has taken 40 penalty throws this season, and 36 of them went low. Her last ones, on Saturday, went low too. You’re planning what to practise for this game. What do you have?
 
 - ✓ It’s a strong pattern. Build your plan on it.<br>*Many throws, the same player, the same situation. That is worth planning for.*
-- It’s a hint. Be ready, but don’t count on it yet.<br>*Twelve of 14 is more than a hint. You can plan with it and still watch her arm.*
+- It’s a hint. Be ready, but don’t count on it yet.<br>*Thirty-six of 40 is more than a hint. You can plan with it and still watch her arm.*
 - It’s an old pattern. Collect new examples first.<br>*The throws are recent, and nothing important has changed.*
 
 **Limits · basketball**
@@ -58,11 +58,11 @@ This morning Lia jumped higher than ever, on the same mat as always. She wants t
 
 **Apply · swimming**
 
-Until last month, your coach timed your starts by hand. Now a machine does it. On all ten days since then, your times were better than before. You want to know if you’ve become faster. What fits?
+A machine used to time your starts. It broke, and now your coach uses a stopwatch. On all ten days since then, your times were better. A friend puts the old and new times side by side: “You’re faster!” What fits?
 
-- ✓ Don’t compare old and new. The test has changed.<br>*The machine may simply time differently. Compare its times with each other from now on.*
+- ✓ Don’t compare old and new. The test has changed.<br>*A person often starts the watch a little late, so the time looks better. Compare stopwatch times only with each other.*
 - One result answers this. You don’t need more.<br>*There are ten days of results, but they come from a new way of timing.*
-- Test again the same way. One day can mislead.<br>*You already have ten days. Another day with the machine doesn’t explain the jump.*
+- Test again the same way. One day can mislead.<br>*You already have ten days. Another day with the stopwatch doesn’t explain the jump.*
 
 **Limits · running**
 
@@ -86,15 +86,15 @@ Many believe: *The more exhausted a session leaves me, the more it helped.*
 
 **Recognize · ice hockey**
 
-After a hard session on Tuesday, Omar is completely worn out. He’s sure that he has never trained so well. What does being worn out tell him?
+Omar felt fine after Monday’s easy session. After Tuesday’s hard one, he’s completely worn out. Now he’s planning the rest of his week and asks what Tuesday took out of him. What does being worn out tell him?
 
 - It’s a good sign that the training works.<br>*It would be a good sign if he could do more than before. Being tired isn’t that.*
-- It doesn’t tell you much yet. Give it time.<br>*It does tell him something today: the session was hard for him.*
+- It doesn’t tell you much yet. Give it time.<br>*For that, he doesn’t have to wait. It tells him today that the session was hard for him.*
 - ✓ It shows how much the training cost you.<br>*Being worn out shows the cost of the session. It doesn’t show what it gave him.*
 
 **Apply · running**
 
-In September, your usual round through the park felt hard. For three weeks now, the same round at the same speed has felt easy. What does that tell you?
+In September, your usual round through the park felt hard. For three weeks now, the same round at the same speed has felt easy. You want to know if all the running has helped. What does that tell you?
 
 - It doesn’t tell you much yet. Give it time.<br>*It has been like this for three weeks. You’ve already given it time.*
 - It shows how much the training cost you.<br>*The cost has gone down. That’s the interesting part.*
@@ -102,7 +102,7 @@ In September, your usual round through the park felt hard. For three weeks now, 
 
 **Limits · rowing**
 
-Yesterday Nils tried a new exercise for the first time. He wasn’t tired afterwards, so he thinks it’s useless. What does one session without tiredness tell him?
+Yesterday Nils tried a new exercise for the first time. He wasn’t tired afterwards, so a friend says it’s useless. Nils wants to know if it can make him better. What does this one session tell him?
 
 - It’s a good sign that the training works.<br>*He can’t do anything better yet. It was only one session.*
 - ✓ It doesn’t tell you much yet. Give it time.<br>*Not being tired doesn’t prove anything either. What counts is what he can do after some weeks.*
@@ -158,11 +158,11 @@ Many believe: *If my notes feel familiar when I reread them, I have learned them
 
 **Recognize · handball**
 
-Ida has read the sheet with the new moves five times. She understands all of it, and it looks familiar. Now she wants to know which moves she has really kept in her head. What helps most?
+Ida has read the sheet with the new moves five times. She understands all of it, and it looks familiar. This evening, alone at home, she wants to know which moves she has really kept in her head. What helps most?
 
 - ✓ Put the sheet away and say it from memory.<br>*Without the sheet, she notices which moves are missing.*
 - Read the sheet again and ask what’s unclear.<br>*She understands it already. Reading it again only makes it look more familiar.*
-- Try it on the court with others in the way.<br>*That comes later. First she wants to know what she remembers.*
+- Try it on the court with others in the way.<br>*For that she needs the court and the others. Tonight she wants to know what she remembers.*
 
 **Apply · basketball**
 
@@ -238,11 +238,11 @@ Mara has practised her routine for weeks and knows how the contest works. In two
 
 **Apply · dance**
 
-Your dance contest is in two weeks. You know the place and how the day works. You’ve learned half of the dance so far, and you’re nervous. What fits now?
+Your dance contest is in two weeks. You know the place and how the day works. You train each day, but you can’t dance the second half yet, and that makes you nervous. What fits now?
 
 - Ask how it works, so that you know what’s coming.<br>*You know how the day works. What you don’t know yet is the second half.*
 - ✓ Practise what’s missing. There’s still time.<br>*Nerves alone can’t tell you how well you’re prepared. The missing half can.*
-- Begin with the first step, even while nervous.<br>*You could start, but only with half of the dance. You have two weeks to change that.*
+- Begin with the first step, even while nervous.<br>*You began long ago. What’s missing isn’t the start, it’s the second half.*
 
 **Limits · running**
 
@@ -348,11 +348,11 @@ After practice, the coach says to Hannah: “You have to be braver.” She has t
 
 **Apply · field hockey**
 
-In a break, your coach says: “Start running as soon as she looks up, not after the pass.” You know what that means, and the next exercise starts in a minute. What fits best?
+In a break, your coach says: “Start running as soon as she looks up, not after the pass.” You think you understand. But last time you two meant different things. The next exercise starts in a minute. What fits best?
 
 - ✓ Repeat it in your own words, then try it.<br>*You both hear if you understood it in the same way. Then you try it.*
 - Ask what you should do differently.<br>*The coach has just told you that very clearly.*
-- Do it now and ask about it later.<br>*The game isn’t running. You have a minute to check that you both mean the same.*
+- Do it now and ask about it later.<br>*Last time, that went wrong. Now you have a minute to check that you both mean the same.*
 
 **Limits · soccer**
 

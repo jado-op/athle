@@ -2,6 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import * as C from './checks.mjs'; import { PILOT, scored, JOBS } from './activities.mjs'; import { markdown, OUT, reviewer, REVIEW } from './render.mjs';
 import { campusPayload } from '../../src/campus/index.js'; import { conceptKey, conceptStates, isConceptHeld, isPublished } from '../../src/campus/publication.js';
+import { OUT as TRY, page } from '../../../docs/project-zero/campus-pilot/try/build.mjs';
 import { LESSONS } from '../../src/campus/all.js'; import { MISCONCEPTIONS } from '../../src/campus/misconceptions.js'; import { CONCEPTS } from '../../src/campus/curriculum.js';
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const qs = scored().map((q) => ({ id: q.id, prompt: q.prompt, best: q.options[0][0], wrong: q.options.slice(1).map((o) => o[0]) }));
@@ -33,4 +34,4 @@ test('three different answers, each with its own explanation, in short plain sen
   for (const q of scored()) { assert.equal(new Set(q.options.map((o) => o[0])).size, 3); assert.ok(q.options.every((o) => o[1].length > 20)); assert.ok(C.longestSentence(q.prompt) <= 25, `${q.id} ${C.longestSentence(q.prompt)}`); }
   for (const c of PILOT) assert.equal(new Set(JOBS.map((j) => c[j].prompt)).size, 3);
 });
-test('the readable versions match the data', () => { assert.equal(fs.readFileSync(OUT, 'utf8'), markdown()); assert.equal(fs.readFileSync(REVIEW, 'utf8'), reviewer()); });
+test('the readable versions match the data', () => { assert.equal(fs.readFileSync(OUT, 'utf8'), markdown()); assert.equal(fs.readFileSync(REVIEW, 'utf8'), reviewer()); assert.equal(fs.readFileSync(TRY, 'utf8'), page()); });

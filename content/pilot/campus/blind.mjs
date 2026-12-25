@@ -8,7 +8,7 @@ const order = (n, seed) => present(Array.from({ length: n }), seed, 0);
 if (!answers) {
   const old = existing().filter((q) => q.wrong.length === 2); const sample = order(old.length, 'sample-2026-12-25').slice(0, 30).map((i) => old[i]);
   const all = [...scored().map((q) => ({ group: 'pilot', id: q.id, prompt: q.prompt, o: q.options.map((x) => x[0]) })), ...sample.map((q) => ({ group: 'today', id: q.id, prompt: q.prompt, o: [q.best, ...q.wrong] }))];
-  const key = {}, a = [], b = []; order(all.length, 'round-2-mix').forEach((i, n) => { const q = all[i]; const p = present(q.o, q.id, 11); const lines = p.map((x, j) => `${'ABC'[j]}. ${q.o[x]}`).join('\n'); key[n + 1] = { group: q.group, id: q.id, right: 'ABC'[p.indexOf(0)] }; a.push(`${n + 1}.\n${lines}`); b.push(`${n + 1}. ${q.prompt}\n${lines}`); });
+  const key = {}, a = [], b = []; order(all.length, 'round-3-mix').forEach((i, n) => { const q = all[i]; const p = present(q.o, q.id, 12); const lines = p.map((x, j) => `${'ABC'[j]}. ${q.o[x]}`).join('\n'); key[n + 1] = { group: q.group, id: q.id, right: 'ABC'[p.indexOf(0)] }; a.push(`${n + 1}.\n${lines}`); b.push(`${n + 1}. ${q.prompt}\n${lines}`); });
   for (const d of [dir, keyDir]) fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(dir, 'options-only.md'), a.join('\n\n')); fs.writeFileSync(path.join(dir, 'with-question.md'), b.join('\n\n')); fs.writeFileSync(path.join(keyDir, 'key.json'), JSON.stringify(key, null, 1));
 } else {
   const key = JSON.parse(fs.readFileSync(path.join(keyDir, 'key.json'))), got = JSON.parse(fs.readFileSync(answers));
