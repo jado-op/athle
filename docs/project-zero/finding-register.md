@@ -155,6 +155,16 @@ X2 (recovery shown before the check-in), X6, X7 and X12 (large text). X3 and X4 
 
 K-1 to K-10, Campus: [evidence](stage-5/02-evidence.md). High and open: K-1 (the longest answer is best in 128 of 141 questions) and K-2 (the same questions return).
 
+## Stage 6
+
+S6-1 to S6-14, competitions and seasons: [findings](stage-6/README.md#findings). High and open: S6-1 (dates move after a flight), S6-2 (calendar events lose their identity), S6-3 (a camp becomes pre-season).
+C4 needs no server table for competitions, unlike noted above. Only the parent page would read the last day.
+
+## Stage 7
+
+H1 to H5, the Home card on Jacob's branch: [findings](stage-7/01-home.md). High: H1 (a reason can be shown though the workout is identical, 174 of 2,436 pairs).
+K-1 is answered in the [pilot](campus-pilot/README.md) for ten ideas. The app's own questions are unchanged.
+
 *N5 stands under privacy only because the safety gate and the wipe were checked together; it is a safety fault.*
 
 ## Corrections by commit

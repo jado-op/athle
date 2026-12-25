@@ -66,4 +66,4 @@ Decide **before** the first athlete what would change your mind. With six people
 
 ## After
 
-Destroy the consent sheets' link to the notes as agreed on the sheet. Send only the anonymous notes to the project, not to the public repository.
+Then destroy the list that connects names with notes. Send only the anonymous notes to the project, not to the public repository.

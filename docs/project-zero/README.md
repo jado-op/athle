@@ -17,13 +17,21 @@ The audit is `docs/project-zero/`. Product corrections (stage 1B) are separate c
 | 3B | [Long-term athlete development](stage-3b/README.md): weight rule corrected (T13), four simulated years, three concepts, [short package for a coach](stage-3b/coach-review-short.md) | Done. Dominik decided D1 to D5 on 2026-12-25; the first three are built on this branch. Open: review and a professional |
 | 4 | [The app as an athlete sees it](stage-4/README.md) (8, 5) | Done on simulator pictures. U1 to U5 decided 2026-12-25. Open: real iPhone, VoiceOver, athletes, and Jacob's redesign seen running |
 | 5 | [Campus: does it teach, and could we tell?](stage-5/README.md) (6) | Done on content and code. K1 to K5 decided 2026-12-25. Open: the pilot, a teacher or sport psychologist, real athletes |
-| 6 | Competitions and season (7) | Partly answered in stages 2 and 3B (D4, C4, C5, T6). Open: travel, camps, holidays, several sports |
-| 7 | Architecture, roadmap, founder decisions (11) | Open |
+| 6 | [Competitions and seasons](stage-6/README.md) (7): 13 made-up calendars run through the engine | Done on the engine. Open: real phone, coach for amounts |
+| 7 | **[Founder report](stage-7/README.md)**, [architecture](stage-7/04-architecture.md), [evidence index](stage-7/05-evidence-index.md), [roadmap](stage-7/06-roadmap.md) (11) | Proposed, awaiting Dominik and Jacob |
+
+| Beside the stages | State |
+|---|---|
+| [Campus pilot](campus-pilot/README.md), ten ideas | Second round passed the blind reading. Open: outside reader, athletes. Isolated from the app |
+| [Three looks](design/README.md) | Drawn, awaiting a choice |
+| [Competitors](competition-research/README.md) | Done from public pages, no app tested |
+| [Test with athletes](usability-test/README.md) | Ready, Dominik runs it |
+| Experiments: [Home card](experiments/home-states/README.md), [you said, we changed](experiments/you-said/README.md), [seasons](experiments/season/journeys.md) | Repeatable |
 
 ## How to continue
 
 1. Fetch master. If it moved past the baseline, re-check a finding before quoting it.
-2. Take the first open stage. Add one file per stage here and update this table in the same commit.
+2. Take the next step of the [roadmap](stage-7/06-roadmap.md) that Dominik and Jacob have agreed. Update this table in the same commit.
 3. Every finding: what happens, evidence, impact, severity, fix, alternatives, how to verify. Label it *run*, *rendered*, *computed*
    or *read*. No quality scores, no invented percentages.
 4. Check other sessions' work first (`git branch -r`, open issues). Never mix audit and product changes in one commit.
