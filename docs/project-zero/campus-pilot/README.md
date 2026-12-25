@@ -18,7 +18,7 @@ None of this shows that anyone learns from the questions.
 | [try/index.html](try/index.html) | A page to try the questions, for athletes and for reviewers. Download it and open it in a browser. It saves and sends nothing |
 | [activities.md](activities.md) | All 40 activities, readable, with answers and explanations |
 | [quality.md](quality.md) | How we checked them, what failed, and what the checks can't see |
-| [reviewer-package.md](reviewer-package.md) | 30 to 45 minutes of work for a teacher or sport psychologist (a Word copy made before the last rewording is out of date) |
+| [reviewer-package.md](reviewer-package.md) | 30 to 45 minutes of work for a teacher or sport psychologist (also as a Word file) |
 
 ## How it works for an athlete
 

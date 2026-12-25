@@ -8,7 +8,7 @@
 
 ## The list an athlete would see
 
-| The athlete taps | We would leave out | Understandable? | Missing or wrong? |
+| The athlete taps | We would leave out | Clear? | Missing or wrong? |
 |---|---|---|---|
 | No jumping | Jumps, hops, skipping, landings | | |
 | No running | Running of any speed, also in the warm-up | | |
