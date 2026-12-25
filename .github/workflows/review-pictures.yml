@@ -1,0 +1,98 @@
+name: review-pictures
+
+# Pictures of the app for a person to look at. A simulator, a made-up athlete, the pictures as a download on this run.
+# It can't publish anything: read-only token, no secrets, no App Store Connect, no signing, no server. It gates nothing.
+# On a task branch it runs when this file or the walk changes. Once it is on master it can also be started by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch to photograph (empty = this one)'
+        default: ''
+  push:
+    branches: ['claude/**', 'codex/**']
+    paths:
+      - '.github/workflows/review-pictures.yml'
+      - 'app/ATHLEUITests/ReviewPicturesUITests.swift'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: review-pictures-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pictures:
+    name: ${{ matrix.name }}
+    runs-on: macos-26
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: this-branch, ref: ''}
+          # The redesign (#40), only read and photographed, never written to.
+          - {name: redesign, ref: 'claude/ux-fixes'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref || inputs.ref || github.sha }}
+          persist-credentials: false
+      # The same walk on every branch.
+      - uses: actions/checkout@v4
+        with:
+          path: walk
+          sparse-checkout: app/ATHLEUITests
+          persist-credentials: false
+      - run: cp walk/app/ATHLEUITests/ReviewPicturesUITests.swift app/ATHLEUITests/ && rm -rf walk && git log -1 --format='%H %s'
+      - name: Use the newest Xcode
+        run: |
+          newest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          if [ -n "$newest" ]; then sudo xcode-select -s "$newest/Contents/Developer"; fi
+          xcodebuild -version
+      - uses: actions/setup-node@v4
+        with: {node-version: '20'}
+      - run: brew install xcodegen
+      - run: cd content && npm ci && npm run build
+      - run: cd app && xcodegen generate --spec project.yml
+      - name: Build for testing
+        working-directory: app
+        run: set -o pipefail; xcodebuild build-for-testing -project ATHLE.xcodeproj -scheme ATHLE -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO | grep -E "error:|BUILD|TEST" | tail -40
+      - name: Walk on a usual and on a small iPhone
+        run: |
+          set -uo pipefail
+          APP=$(find app/build/Build/Products -maxdepth 2 -name 'ATHLE.app' -path '*iphonesimulator*' | head -1)
+          rm -rf "$APP/PlugIns" "$APP/Watch"
+          RT=$(xcrun simctl list runtimes available | grep iOS | tail -1 | grep -oE 'com\.apple[^ ]+')
+          # Mid-morning for the app, whatever hour the runner starts.
+          H=$(date -u +%H); OFF=$(( (9 - 10#$H + 24) % 24 )); if [ "$OFF" -gt 12 ]; then OFF=$((OFF - 24)); fi
+          if [ "$OFF" -ge 0 ]; then ZONE="Etc/GMT-$OFF"; else ZONE="Etc/GMT+$((-OFF))"; fi
+          mkdir -p out; FAILED=0
+          for size in usual small; do
+            if [ "$size" = usual ]; then TYPES="iPhone-17-Pro iPhone-16-Pro"; else TYPES="iPhone-SE-3rd-generation iPhone-13-mini iPhone-17e"; fi
+            UDID=""
+            for T in $TYPES; do
+              UDID=$(xcrun simctl create "review-$size" com.apple.CoreSimulator.SimDeviceType.$T "$RT" 2>/dev/null || true)
+              if [ -n "$UDID" ]; then echo "$size: $T"; break; fi
+            done
+            if [ -z "$UDID" ]; then echo "::error::no $size iPhone"; FAILED=1; continue; fi
+            xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+            xcrun simctl install "$UDID" "$APP"
+            DATA=$(xcrun simctl get_app_container "$UDID" com.studentathlete.app data)
+            mkdir -p "$DATA/Library/Application Support/packs"
+            cp content/dist/*.json "$DATA/Library/Application Support/packs/"
+            (cd app && TEST_RUNNER_AOS_REVIEW=$size TEST_RUNNER_AOS_TZ=$ZONE xcodebuild test-without-building -project ATHLE.xcodeproj -scheme ATHLE \
+              -destination "id=$UDID" -derivedDataPath build -resultBundlePath "../$size.xcresult" \
+              -only-testing:ATHLEUITests/ReviewPicturesUITests CODE_SIGNING_ALLOWED=NO | tail -25) || FAILED=1
+            xcrun xcresulttool export attachments --path "$size.xcresult" --output-path "out/$size" || FAILED=1
+            xcrun simctl shutdown "$UDID" || true
+          done
+          exit $FAILED
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-pictures-${{ matrix.name }}
+          path: out/
+          retention-days: 14

@@ -1,0 +1,101 @@
+import XCTest
+
+/// Pictures of the real app for a person to look at: made-up demo athlete, one PNG and one text list per screen.
+/// Only runs from the review-pictures workflow (`TEST_RUNNER_AOS_REVIEW=1`); the normal check skips it.
+/// Uses launch arguments and the accessibility tree only, so the same file also runs on another branch's app.
+final class ReviewPicturesUITests: XCTestCase {
+    private var app = XCUIApplication()
+    private let env = ProcessInfo.processInfo.environment
+
+    /// How the app is shown: language, dark, large text.
+    private struct Look {
+        let name: String
+        let arguments: [String]
+    }
+
+    private static let english = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ui.language", "en"]
+    private static let german = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-ui.language", "de"]
+    private static let largest = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+
+    override func setUpWithError() throws {
+        try XCTSkipUnless(env["AOS_REVIEW"] != nil, "pictures only run from the review-pictures workflow")
+        continueAfterFailure = true
+    }
+
+    func testPictures() {
+        let looks: [Look]
+        if env["AOS_REVIEW"] == "small" {
+            looks = [Look(name: "small-large-dark", arguments: Self.english + Self.largest + ["-ui.darkMode", "YES"]),
+                     Look(name: "small-de-large", arguments: Self.german + Self.largest)]
+        } else {
+            looks = [Look(name: "en", arguments: Self.english), Look(name: "de", arguments: Self.german),
+                     Look(name: "en-dark", arguments: Self.english + ["-ui.darkMode", "YES"])]
+        }
+        for look in looks {
+            for tab in ["today", "workout", "twin", "campus", "me"] {
+                launch(look, ["-tab", tab])
+                pages("\(look.name)-\(tab)", 4)
+            }
+            for (flag, name) in [("-liftQuestion", "lift-question"), ("-nextSeason", "next-season")] {
+                launch(look, ["-tab", "today", flag])
+                pages("\(look.name)-\(name)", 5)
+            }
+        }
+    }
+
+    private func launch(_ look: Look, _ extra: [String]) {
+        app.terminate()
+        app = XCUIApplication()
+        app.launchArguments = ["-demoData"] + look.arguments + extra
+        if let zone = env["AOS_TZ"] { app.launchEnvironment["TZ"] = zone }
+        app.launch()
+        Thread.sleep(forTimeInterval: 5)
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for label in ["Don’t Allow", "Don't Allow", "Nicht erlauben"] {
+            let button = system.buttons[label]
+            if button.exists { button.tap() }
+        }
+    }
+
+    /// The screen, then what follows below it, until nothing new comes.
+    private func pages(_ name: String, _ most: Int) {
+        var last = ""
+        for page in 1...most {
+            let words = texts()
+            let seen = words.joined(separator: "\n")
+            if seen == last { return }
+            last = seen
+            let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            picture.name = "\(name)-\(page)"
+            picture.lifetime = .keepAlways
+            add(picture)
+            let list = XCTAttachment(string: seen)
+            list.name = "\(name)-\(page)-text"
+            list.lifetime = .keepAlways
+            add(list)
+            app.swipeUp(velocity: .slow)
+            Thread.sleep(forTimeInterval: 1)
+        }
+    }
+
+    private func texts() -> [String] {
+        guard let root = try? app.snapshot() else { return [] }
+        var out: [String] = []
+        func walk(_ element: XCUIElementSnapshot) {
+            let kind: String
+            switch element.elementType {
+            case .button: kind = "B"
+            case .staticText: kind = "T"
+            case .switch: kind = "S"
+            default: kind = ""
+            }
+            if !kind.isEmpty {
+                let f = element.frame
+                out.append("[\(kind)] \(element.label.isEmpty ? "UNLABELED" : element.label) @\(Int(f.minX)),\(Int(f.minY)),\(Int(f.width))x\(Int(f.height))")
+            }
+            for child in element.children { walk(child) }
+        }
+        walk(root)
+        return out
+    }
+}
