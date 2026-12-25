@@ -9,7 +9,7 @@ Nobody waits for the other's yes on routine work.
 | Area | Decides |
 |---|---|
 | Product direction, athlete experience, features, UI/UX, Campus, research, prototypes, corrections to these | Dominik |
-| Backend, server, infrastructure, technical foundations, and his own product assignments | Jacob |
+| Backend, server, infrastructure, technical foundations, security, sign-in, privacy and consent boundaries, database migrations, and his own product assignments. His OK is needed for safety content | Jacob |
 | Prices, distribution, TestFlight, App Store, deployment, signing, credentials | Jacob |
 
 ## Tell or ask
@@ -18,9 +18,9 @@ Nobody waits for the other's yes on routine work.
 and don't ask one founder to pass on what GitHub already shows.
 
 **Coordinate first** only for these four. Work on a branch goes on meanwhile. What waits is putting it on master,
-into a build or on a server.
+into a build or on a server: that needs **Jacob's explicit OK, recorded on the issue**. Silence is not an OK.
 
-1. **Safety**: pain, illness, head injury, emergency and return to training; rules that change how much or how
+1. **Safety**: the free safety paths; pain, illness, head injury, emergency and return to training; rules that change how much or how
    hard athletes train; text on nutrition, supplements and substances.
 2. **Sensitive data**: privacy, consent, sign-in, deletion, what is stored or sent.
 3. **Shared infrastructure**: server, database, build and release workflows, stored formats both sides use.
@@ -44,6 +44,8 @@ Also talk first when a change overlaps the other's current task or reverses a de
   something else, or agree who does it.
 - Master: one at a time, with the [lock and the steps in the workflow](ENGINEERING-WORKFLOW.md), because
   translations, generated content and version numbers collide otherwise. That is a technical reason, not an approval.
+- **Whatever is on master goes to our testers:** a daily job uploads it to TestFlight ([#11](https://github.com/jado-op/athle/issues/11)).
+  So integrate only what is ready for them. Being allowed to integrate is not permission to release.
 - Work ends with a handover on the issue: branch and commit, what was tested, what wasn't, next step.
 
 ## Where this comes from
@@ -51,8 +53,9 @@ Also talk first when a change overlaps the other's current task or reverses a de
 - Jacob's recorded [decision of 2026-12-17](https://github.com/jado-op/athle/issues/33#issuecomment-7794172533),
   posted by his Claude session from his account: Dominik decides product, Campus, UI/UX and features without a
   sign-off per task; infrastructure, privacy, releases and prices stay with Jacob; reviews are independent.
-  It tied the switch to task branches to a pilot and master protection.
-- On 2026-12-25 **Dominik communicated** that Jacob has explicitly agreed to this independent workflow. Jacob hasn't
-  confirmed that separately on GitHub. If he corrects anything here, his correction counts.
-- Not claimed: the pilot and master protection. Neither has happened (no protection seen on 2026-12-25). Only Jacob, as
-  administrator, can switch protection on. Everyday work on branches doesn't wait for it.
+- In writing he set three conditions for task branches: two fixes to the lock tools, a pilot, and protection of master that he
+  switches on. Until then the old rule (one lock, no branches) was to stay in force. On 2026-12-23 he
+  [allowed one branch as an exception](https://github.com/jado-op/athle/issues/40#issuecomment-7974418589) and said that it
+  activated nothing else. None of the three conditions is met on master yet.
+- Using task branches before that rests on what **Dominik communicated on 2026-12-25**: Jacob has explicitly agreed to this
+  independent workflow. Jacob hasn't confirmed that on GitHub. If he corrects anything here, his correction counts.

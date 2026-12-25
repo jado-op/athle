@@ -144,7 +144,7 @@ Only the ones that hold something up. The [stage 2 list](../stage-2/00-stage-2-r
 
 ## 14 · The order we recommend
 
-[Roadmap with what must be true at each step](06-roadmap.md)
+[Master roadmap with what must be true at each step](../MASTER-ROADMAP.md)
 
 1. **Bring home what's done.** Review, then master: Jacob's safety fixes, our corrections, his redesign.
 2. **Make it true.** One list of facts, dates that stay put, one length for today's workout.
@@ -169,4 +169,4 @@ Also missing: a real iPhone and Watch, VoiceOver, every professional review, and
 
 ## All parts
 
-[Home](01-home.md) · [First 100 days](02-first-100-days.md) · [Simplicity](03-simplicity.md) · [Architecture](04-architecture.md) · [Evidence index and contradictions](05-evidence-index.md) · [Roadmap](06-roadmap.md) · [Design](../design/README.md) · [Competitors](../competition-research/README.md) · [Seasons](../stage-6/README.md) · [Campus pilot](../campus-pilot/README.md) · [Test with athletes](../usability-test/README.md) · [Zero to one](../zero-to-one/README.md)
+[Home](01-home.md) · [First 100 days](02-first-100-days.md) · [Simplicity](03-simplicity.md) · [Architecture](04-architecture.md) · [Evidence index and contradictions](05-evidence-index.md) · [Master roadmap](../MASTER-ROADMAP.md) · [Design](../design/README.md) · [Competitors](../competition-research/README.md) · [Seasons](../stage-6/README.md) · [Campus pilot](../campus-pilot/README.md) · [Test with athletes](../usability-test/README.md) · [Zero to one](../zero-to-one/README.md)

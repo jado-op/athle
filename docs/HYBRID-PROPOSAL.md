@@ -1,7 +1,8 @@
 # Master protection · background and administrator checklist (E3)
 
 Task branches are in use since 2026-12-25 ([working agreement](WORKING-AGREEMENT.md)). Still open: the pilot and protection
-of master, which Jacob switches on. The text below is the original proposal. Compare alternatives: serialized work keeps generation simple
+of master, which Jacob switches on. The original proposal follows. Its first sentence was “Keep direct
+master and the exclusive lock now.” Compare alternatives: serialized work keeps generation simple
 but idles writers. Fully parallel branches complicate translation and release-number conflicts. A hybrid allows
 independent source work with a single integration owner for models, safety, migrations, signed content and releases.
 

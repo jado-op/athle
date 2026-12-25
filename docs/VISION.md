@@ -52,4 +52,4 @@ We don't manufacture precision, personalization or scientific certainty. Safety,
 
 Not every interesting idea becomes a task. We rank by demonstrated athlete value, strategic importance and dependencies. The master roadmap keeps apart: essential foundations · existing functions worth protecting · corrections for trust and safety · improvements · distinctive ATHLE capabilities · zero-to-one experiments · long-term research · what we choose not to build.
 
-**Where it is worked out:** [zero-to-one investigation](project-zero/zero-to-one/README.md) · [roadmap](project-zero/stage-7/06-roadmap.md) · [founder report](project-zero/stage-7/README.md)
+**Where it is worked out** (drafts on the Project Zero branch, not on master yet)**:** [zero-to-one investigation](https://github.com/jado-op/athle/blob/8ae640c436a9c3e953c384cf88bb7052e75d9ebc/docs/project-zero/zero-to-one/README.md) · [roadmap](https://github.com/jado-op/athle/blob/8ae640c436a9c3e953c384cf88bb7052e75d9ebc/docs/project-zero/stage-7/06-roadmap.md) · [founder report](https://github.com/jado-op/athle/blob/8ae640c436a9c3e953c384cf88bb7052e75d9ebc/docs/project-zero/stage-7/README.md)

@@ -12,8 +12,10 @@ specification and latest task handover, local changes and actual environment. Re
 Edit on your own task branch. Master needs the lock (docs/ENGINEERING-WORKFLOW.md). Continue only
 assigned work, recording checkpoints continuously. Reviews are read-only. Keep docs/HANDOVER.md as
 the workstream index. Who decides what: docs/WORKING-AGREEMENT.md (2026-12-25). Dominik directs product, features and
-UI/UX, Jacob the technical side, infrastructure, prices and releases. Routine work needs no yes from the other founder;
-"owner" in older rules below means a recorded decision, not a person to ask each time. Dominik uses English.
+UI/UX, Jacob the technical side, infrastructure, prices and releases. Routine work needs no yes from the other founder.
+Safety content, sensitive data, shared infrastructure and releases need Jacob's recorded OK first.
+"Owner" in older rules below marks a decision already recorded: follow it without asking again. Changing or reversing one needs
+the founder who made it, prices always Jacob. Dominik uses English.
 Respond to Jacob in German unless directed otherwise. Use $HOME in commands.
 
 ## Vision (Dominik, 2026-12-25)

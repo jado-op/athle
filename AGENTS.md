@@ -8,5 +8,7 @@ own task branch without waiting for the other founder's approval of routine work
 
 Research, reviews and task branches need no lock. Master does. Follow [the workflow](docs/ENGINEERING-WORKFLOW.md)
 for session identity, integration into master and release of the lock. Never force-push.
-Dominik directs product and UI/UX. Jacob directs infrastructure, pricing and releases. Dominik uses English. Follow each user's direct
+Dominik directs product and UI/UX. Jacob directs infrastructure, pricing and releases.
+Safety content, sensitive data, shared infrastructure and releases need Jacob's recorded OK first.
+Dominik uses English. Follow each user's direct
 language preference. This repository is public. Do not print credentials, private paths or sensitive data.

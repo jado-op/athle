@@ -4,6 +4,8 @@ Commissioned by Dominik, 2026-12-22. Nothing is deployed or on master.
 **Baseline:** master `a17ef04a916380a2b09429f14aa682906cdf148e` (2026-12-18). Work happens on `claude/vigilant-hypatia-r1rwtg`.
 The audit is `docs/project-zero/`. Product corrections (stage 1B) are separate commits, listed in the [register](finding-register.md).
 
+**Start with the [master roadmap](MASTER-ROADMAP.md)**, a draft for both founders to finish.
+
 ## Status
 
 | Stage | Covers (parts of the brief) | State |
@@ -18,11 +20,12 @@ The audit is `docs/project-zero/`. Product corrections (stage 1B) are separate c
 | 4 | [The app as an athlete sees it](stage-4/README.md) (8, 5) | Done on simulator pictures. U1 to U5 decided 2026-12-25. Open: real iPhone, VoiceOver, athletes, and Jacob's redesign seen running |
 | 5 | [Campus: does it teach, and could we tell?](stage-5/README.md) (6) | Done on content and code. K1 to K5 decided 2026-12-25. Open: the pilot, a teacher or sport psychologist, real athletes |
 | 6 | [Competitions and seasons](stage-6/README.md) (7): 13 made-up calendars run through the engine | Done on the engine. Open: real phone, coach for amounts |
-| 7 | **[Founder report](stage-7/README.md)**, [architecture](stage-7/04-architecture.md), [evidence index](stage-7/05-evidence-index.md), [roadmap](stage-7/06-roadmap.md) (11) | Proposed, awaiting Dominik and Jacob |
+| 7 | **[Founder report](stage-7/README.md)**, [architecture](stage-7/04-architecture.md), [evidence index](stage-7/05-evidence-index.md), [master roadmap](MASTER-ROADMAP.md) (11) | Proposed, awaiting Dominik and Jacob |
 
 | Beside the stages | State |
 |---|---|
 | **[Zero to one](zero-to-one/README.md)**, 19 ideas from first principles ([vision](../VISION.md)) | Proposed. Prototype with invented data. Nothing built into the app |
+| **[Four cheap tests with people](zero-to-one/ask/README.md)** | Ready. Need Dominik, ten athletes and three professionals |
 | [Campus pilot](campus-pilot/README.md), ten ideas | Second round passed the blind reading. Open: outside reader, athletes. Isolated from the app |
 | [Three looks](design/README.md) | Drawn, awaiting a choice |
 | [Competitors](competition-research/README.md) | Done from public pages, no app tested |
@@ -32,7 +35,7 @@ The audit is `docs/project-zero/`. Product corrections (stage 1B) are separate c
 ## How to continue
 
 1. Fetch master. If it moved past the baseline, re-check a finding before quoting it.
-2. Take the next step of the [roadmap](stage-7/06-roadmap.md) that Dominik and Jacob have agreed. Update this table in the same commit.
+2. Take the next step of the [master roadmap](MASTER-ROADMAP.md) that Dominik and Jacob have agreed. Update this table in the same commit.
 3. Every finding: what happens, evidence, impact, severity, fix, alternatives, how to verify. Label it *run*, *rendered*, *computed*
    or *read*. No quality scores, no invented percentages.
 4. Check other sessions' work first (`git branch -r`, open issues). Never mix audit and product changes in one commit.
