@@ -30,6 +30,7 @@ The audit is `docs/project-zero/`. Product corrections (stage 1B) are separate c
 | [Three looks](design/README.md) | Drawn, awaiting a choice |
 | [Competitors](competition-research/README.md) | Done from public pages, no app tested |
 | [Test with athletes](usability-test/README.md) | Ready, Dominik runs it |
+| **New:** [events that hold a season](experiments/events/README.md) | Prototype works for dates, tournaments and camps. Repeatable, not in the app |
 | Experiments: [Home card](experiments/home-states/README.md), [you said, we changed](experiments/you-said/README.md), [seasons](experiments/season/journeys.md) | Repeatable |
 
 ## How to continue

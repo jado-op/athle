@@ -49,6 +49,10 @@ For Dominik, Jacob and the product strategist. 2026-12-25. All athletes are inve
 - **Jet lag and time-zone training.** Nothing in the app adapts training to a flight across zones, and we propose no rule. The Tournament & travel page has general tips. What a young athlete should train after such a flight is a question for a professional.
 - **How much lighter** before a main event, and what belongs beside a camp. Both go to the youth strength coach.
 
+## Tried since: the proposed model
+
+[A prototype beside the app's own code](../experiments/events/README.md) fixes dates, tournaments and camps, and most calendar cases (18 of 24 instead of 6). In 23 journeys without the new facts, not one set changed. **It doesn't fix importance (S6-7) or two sports (S6-8).** Three conditions came out of it: convert old races only while the phone is at home, keep the old ID on the entry, and store the new facts beside today's list so that an older version can't delete them.
+
 ## Order of work
 
 1. S6-1, S6-2, S6-4: corrections without a training rule.

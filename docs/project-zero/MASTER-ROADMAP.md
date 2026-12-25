@@ -53,9 +53,9 @@ No dates: these steps wait for people more than for code. A step starts when the
 
 ### 5 · Give the year a shape
 **Athletes get:** a tournament with a first and last day, a main event, a camp, a trip, a second sport, a look back at the season's end.
-**Work:** four optional facts for an event (last day, importance, confirmed, time zone), later training blocks.
+**Work:** four optional facts for an event (last day, importance, confirmed, time zone), later training blocks. **[Tried in a prototype](experiments/events/README.md):** dates, tournaments and camps come right and no existing plan changes. Two sports in one season and what "important" should change stay unsolved: the second is the coach's question.
 **Done when:** our 13 invented calendars are planned without a contradiction, and a coach has signed off every amount.
-**Needs:** decision 5, a coach. Older app versions must still read the data.
+**Needs:** decision 5, a coach. Older app versions must still read the data. The prototype shows how.
 
 ### 6 · Campus that teaches
 **Athletes get:** questions that need thinking, a lesson at the moment of a reason ("Why less today?").
@@ -93,9 +93,9 @@ They don't enter a step by being interesting.
 | **2** | One shared list of facts before new screens? | Yes, grown from Jacob's | Both | Step 2 |
 | **3** | Which look? | The mix: today's calm look, crossed-out changes, four lines on the Twin | Both | Step 3 |
 | **4** | Who are the coach, clinician and teacher? | One of each. A trusted person nearby is enough to begin | Dominik | 5, 6, parts of 1 |
-| **5** | Four optional facts for an event | Yes | Jacob | Step 5 |
+| **5** | Four optional facts for an event | Yes, [the prototype](experiments/events/README.md) worked | Jacob | Step 5 |
 | 6 | Recovery % and Strain before enough is known | Hide until known, words before numbers | Jacob | – |
-| 7 | May an unconfirmed event ease training? | No. Ask a week before | Both, coach | Step 5 |
+| 7 | May an unconfirmed event ease training? | No. Ask a week before. The price: if nobody answers, the day before a real game has normal leg work | Both, coach | Step 5 |
 | 8 | Quiet or daily check-in | Paper test first, then decide | Both | Final form of step 3 |
 | 9 | Deletion and sync | [As proposed](issue-24/PROPOSAL.md) | Jacob | Step 6 |
 | 10 | Seven questions on training rules | [J0 to J6](stage-3b/README.md) | Jacob, some with the coach | Parts of 1 and 5 |
