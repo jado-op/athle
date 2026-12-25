@@ -16,6 +16,11 @@ UI/UX, Jacob the technical side, infrastructure, prices and releases. Routine wo
 "owner" in older rules below means a recorded decision, not a person to ask each time. Dominik uses English.
 Respond to Jacob in German unless directed otherwise. Use $HOME in commands.
 
+## Vision (Dominik, 2026-12-25)
+**Zero to one: a personal intelligence system that understands your athletic life, develops alongside you and helps you become
+the athlete you want to be.** Start from athletes' real problems, not competitors' features. Every significant feature passes the
+eleven tests in `docs/VISION.md`; not every idea becomes a task. The rules below stay.
+
 ## What this is
 - iOS + watchOS training companion for athletes 13 and up, no upper age limit (owner, 2026-12-08), mostly high-school and college,
   built end to end from the owner's own spec, `docs/BUILD-PLAN.md` (§22 milestones,

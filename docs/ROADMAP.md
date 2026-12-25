@@ -1,5 +1,7 @@
 # ATHLE roadmap
 
+Where all of this is heading: [the vision](VISION.md).
+
 ## Working map · 2026-12-16 UTC
 
 See [current owners and next actions](HANDOVER.md), [release evidence](RELEASES.md) and
