@@ -31,14 +31,16 @@ For Dominik and Jacob. 2026-12-25. An audit: **no lesson, question or app code w
 | [Better questions](01-questions.md) | The problem in examples, a method that scales, five finished samples |
 | [Evidence](02-evidence.md) | All findings, how we measured, what we couldn't check |
 
-## Decisions for Dominik
+## Decided by Dominik, 25 December 2026
 
-| # | Question | We recommend |
-|---|---|---|
-| **K1** | Rewrite the 141 questions before storing any answers? | **Yes.** It delays 3.2B, and makes it worth having |
-| **K2** | Start with about 40 key ideas and four different questions each, instead of all 245 aims? | Yes. The [method](01-questions.md#a-method-that-scales) says how to choose them |
-| **K3** | Add "I'm not sure" as an answer that is never counted as wrong? | Yes |
-| **K4** | Who reads the new questions as a teacher or sport psychologist? | Someone you find, like the strength coach. Until then they're "checked by us", not "reviewed" |
-| **K5** | Remove the percentage and the time after a review? | Yes. It's a grade, and our rule says none |
+Recorded as P7 in the [decision register](../../DECISIONS.md).
 
-K1 only changes Campus texts and needs no coordination, except questions about pain, illness or body signals. Storing answers stays sensitive data and is settled with Jacob.
+| # | Decision |
+|---|---|
+| **K1** | Yes: rewrite and validate the questions before any personal answer is stored |
+| **K2** | Yes: first a pilot of 10 ideas with four different activities each, then about 40 ideas and 160 activities. At most three are scored. Explaining stays voluntary and unscored |
+| **K3** | Yes: "I'm not sure" is neutral, never wrong, never pressure |
+| **K4** | A short package for a teacher or sport psychologist. Dominik looks for the person |
+| **K5** | Yes: no percentage and no time after a review, a calm conclusion instead |
+
+No new learning record until privacy, deletion and sync are solved.

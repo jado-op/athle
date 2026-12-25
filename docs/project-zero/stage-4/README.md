@@ -40,16 +40,16 @@ For Dominik and Jacob. 2026-12-25. An audit: **nothing was redesigned.** All ath
 | **Replace** | Two swiped Home pages and three doors → one card and today's order · 27 first pages → few questions, explanations where they're needed |
 | **Remove** | Repeated "why" texts · the second Apple Health request · the system message about a changed icon on first launch |
 
-## Questions for Dominik
+## Decided by Dominik, 25 December 2026
 
-None of them blocks other work.
+Recorded as P6 in the [decision register](../../DECISIONS.md). A direction to prototype and test, not a finished design.
 
-| # | Question | We recommend |
-|---|---|---|
-| **U1** | Home: one card instead of two swiped pages and three doors? | Yes |
-| **U2** | "You said → we changed" as the thread through the app? | Yes. Try it with athletes before building all of it |
-| **U3** | Workout tab: only today and this week in front, the rest one tap further? | Yes |
-| **U4** | "Twin" or "Body" as the name? | Ask 8 athletes. Jacob's branch can switch it in one line |
-| **U5** | Who can watch 5 to 8 athletes use the app for 20 minutes? | You, with the [short script](03-direction.md#try-it-with-athletes) |
+| # | Decision |
+|---|---|
+| **U1** | Yes: one adaptive main card on Home and one coherent navigation |
+| **U2** | Yes: "You said → we changed", to prototype and test. Every explanation matches a decision the engine really made. Nothing is invented |
+| **U3** | Yes: Workout shows today and this week first, the rest one level down |
+| **U4** | "Twin" stays the working name. First find out what athletes understand. It should come to stand for the whole development, not only the body |
+| **U5** | Dominik tests with 5 to 8 athletes, using made-up profiles and consent |
 
-U1 and U3 change decisions from November and December, so tell Jacob. His branch already contains most of the first.
+U1 and U3 change decisions from November and December. Jacob's branch already contains most of the first.

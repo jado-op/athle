@@ -15,8 +15,8 @@ The audit is `docs/project-zero/`. Product corrections (stage 1B) are separate c
 | 2 | [Founder report](stage-2/09-founder-report.md), [summary](stage-2/00-stage-2-report.md) (2, 3, 10) | Done, awaiting decisions |
 | 3 | Training engine and long-term development (4, 7, 9) | [First report](stage-3/00-training-and-development.md) and [evidence](stage-3/01-evidence.md); continues |
 | 3B | [Long-term athlete development](stage-3b/README.md): weight rule corrected (T13), four simulated years, three concepts, [short package for a coach](stage-3b/coach-review-short.md) | Done. Dominik decided D1 to D5 on 2026-12-25; the first three are built on this branch. Open: review and a professional |
-| 4 | [The app as an athlete sees it](stage-4/README.md) (8, 5) | Done on simulator pictures. Open: real iPhone, VoiceOver, athletes, and Jacob's redesign seen running |
-| 5 | [Campus: does it teach, and could we tell?](stage-5/README.md) (6) | Done on content and code. Open: decisions K1 to K5, a teacher or sport psychologist, real athletes |
+| 4 | [The app as an athlete sees it](stage-4/README.md) (8, 5) | Done on simulator pictures. U1 to U5 decided 2026-12-25. Open: real iPhone, VoiceOver, athletes, and Jacob's redesign seen running |
+| 5 | [Campus: does it teach, and could we tell?](stage-5/README.md) (6) | Done on content and code. K1 to K5 decided 2026-12-25. Open: the pilot, a teacher or sport psychologist, real athletes |
 | 6 | Competitions and season (7) | Partly answered in stages 2 and 3B (D4, C4, C5, T6). Open: travel, camps, holidays, several sports |
 | 7 | Architecture, roadmap, founder decisions (11) | Open |
 
