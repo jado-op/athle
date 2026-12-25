@@ -25,6 +25,10 @@ The nine wrong ones:
 
 Lists and tables are mostly missed: of five, none was read fully.
 
+**The redesign branch reads better:** 22 right, 3 partly, 6 missed, 9 wrong ([table](results-redesign.md)). Both cancelled German messages and
+"Saturday the 18th" are right there. What stays wrong matters most: departure or arrival taken as the start (07, 09), and "auf den 19.01. … verlegt" gets the
+time 19:01, made from the date (21). Two of its nine are strict counting: in 10 it also offers a practice the message does name, in 23 the right day without the new time.
+
 The athlete confirms before anything is saved. That catches a strange offer. It does not catch a believable one
 (right game, wrong hour), and a missed line only shows as "not used".
 

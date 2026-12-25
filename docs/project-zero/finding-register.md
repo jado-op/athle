@@ -167,8 +167,21 @@ K-1 is answered in the [pilot](campus-pilot/README.md) for ten ideas. The app's 
 
 ## Zero to one
 
-ZO-1 (high, run): Tell offers the opposite or a wrong day for some ordinary team messages, for example "ist abgesagt" and "Saturday the 18th". 9 of 40 invented messages. [Table](experiments/zero-to-one/results.md). Jacob's branch has a new reader: test the same messages there first.
+ZO-1 (high, run): Tell offers the opposite or a wrong day for some ordinary team messages, for example "ist abgesagt" and "Saturday the 18th". 9 of 40 invented messages. [Table](experiments/zero-to-one/results.md). Jacob's branch corrects both (22 right instead of 13). Left there: departure or arrival taken as kickoff (07, 09), "19.01." read as 19:01 (21). [Table](experiments/zero-to-one/results-redesign.md).
 ZO-2 (medium, run): in one in-season week, an extra practice or a trip raises workout time from 55 to 63 minutes, and an exam week changes nothing. For a coach to judge.
+
+## The redesign, seen running
+
+Pictures of `claude/ux-fixes` at `4971bba` from a simulator with a made-up athlete ([run](https://github.com/jado-op/athle/actions/runs/51809620234)).
+Nothing was changed on that branch. English, light and dark, on a usual phone look finished.
+
+UX-1 (high before a release, seen): 2,319 of 8,724 sentences have no translation yet, the same number in all six languages. About 120 of them
+contain words such as pain, doctor or head injury (counted by keyword). In German, "Your knee hurt again… worth showing to a physio or doctor" shows in English,
+where the old sentence was translated. Translate the safety sentences first.
+UX-2 (medium, seen): small phone with large text: Home's three doors break inside words ("Cam/pus", "Wor/kout"), the sport button shows "F…",
+and "Tomorrow" and "Next game" are cut off.
+UX-3 (low, seen): German "Nächste: spiel" (small s), "16. Dez.." (two full stops), "+16 reps".
+UX-4: Recovery before the check-in is X2, already reported to #40.
 
 *N5 stands under privacy only because the safety gate and the wipe were checked together; it is a safety fault.*
 

@@ -37,7 +37,7 @@ We tried the first three with the app's own code and invented people. [Method an
 | **Try it first** | Works. Five of six changes alter the week, worked out in under half a second on our computer | Buildable. It also **exposed the plan**: exams change nothing in this week, and an extra practice *adds* gym time. Settle that first, with a coach |
 | **Bring the message** | 40 messages: 13 right, 7 partly, 11 missed, **9 wrong** | Not ready. The wrong ones look believable, for example the arrival time as kickoff |
 
-**One fault affects today's app.** Tell already reads such sentences. "Das Spiel am 25.01. ist abgesagt" (the game is off) offers to *add* the game, and "Saturday the 18th" becomes the 11th. Athletes still have to confirm. Jacob's branch has a new reader, so we report it to him instead of correcting it twice.
+**One fault affects today's app.** Tell already reads such sentences. "Das Spiel am 25.01. ist abgesagt" (the game is off) offers to *add* the game, and "Saturday the 18th" becomes the 11th. Athletes still have to confirm. **Jacob's branch already corrects both:** the same 40 messages give 22 right instead of 13. Still wrong there: a departure time taken as kickoff, and a date read as a time.
 
 ## The fifteen questions
 
