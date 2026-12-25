@@ -10,9 +10,11 @@ For Dominik and Jacob. 2026-12-25. The end of the investigation and a **proposal
 
 > ### It listens. What you tell it changes today's training, it shows you exactly what changed, and that is always true.
 
-Nothing we read about other apps documents all of this together. ATHLE already has most of the machinery. And it answers the main reason pupils in one study gave up on a health app: "it changed nothing".
+We found no other app that documents all of this together. ATHLE already has most of the machinery. And it answers the main reason pupils in one study gave up on a health app: "it changed nothing".
 
 **What we'd do next, in order:** make every screen agree → show the true change → let real athletes try it → give the year a shape. New features wait.
+
+**Where this could lead (zero to one).** *Tell ATHLE once. See what changes. Try it before you decide.* Listening then includes the physio's rule and the coach's message, and answering includes "what if?". [19 ideas, five walked through, three to try](../zero-to-one/README.md)
 
 ---
 
@@ -55,6 +57,7 @@ Strength coach · physician or athletic trainer · teacher or sport psychologist
 3. **The end of a season.** The moment to look back and begin again. Today the app stays in "off-season".
 4. **The reason as a lesson.** "Why less today?" is when an athlete wants to learn. Campus knows little of it.
 5. **Parents.** They pay and worry, and no page explains to them what they buy.
+6. **The people around the athlete.** What the physio or coach said never reaches the plan. Problem well documented, and nobody we found solves it with a source and a date. [Zero to one](../zero-to-one/README.md)
 
 ## 6 · The athlete experience we propose
 
@@ -136,7 +139,8 @@ Only the ones that hold something up. The [stage 2 list](../stage-2/00-stage-2-r
 | **Z5** | Four additions to an event | Yes | Jacob |
 | **Z6** | May an unconfirmed event ease training? | No. Ask a week before | Both, coach |
 | **Z7** | Who are the coach, the teacher and the clinician? | Send the two short packages first | Dominik |
-| **Z8** | Deletion and sync ([#24](../issue-24/PROPOSAL.md)) | As proposed | Jacob |
+| **Z8** | Test *Quiet by default* against the daily check-in before polishing the card? | Yes. In one study athletes on their own kept up with a daily tool only 28 % and 8 % of the time | Both |
+| **Z9** | Deletion and sync ([#24](../issue-24/PROPOSAL.md)) | As proposed | Jacob |
 
 ## 14 · The order we recommend
 
@@ -151,7 +155,7 @@ Only the ones that hold something up. The [stage 2 list](../stage-2/00-stage-2-r
 
 ## 15 · The single most important thing
 
-**When an athlete says something, ATHLE answers with a change they can see, understand and take back.** If a feature doesn't make that better or safer, it waits.
+**When an athlete says something, ATHLE answers with a change they can see, understand and take back.** If a feature doesn't make that better or safer, it waits. The next stage of the same idea: what *others* told the athlete counts too, and the athlete can try a change before deciding.
 
 ---
 
@@ -165,4 +169,4 @@ Also missing: a real iPhone and Watch, VoiceOver, every professional review, and
 
 ## All parts
 
-[Home](01-home.md) · [First 100 days](02-first-100-days.md) · [Simplicity](03-simplicity.md) · [Architecture](04-architecture.md) · [Evidence index and contradictions](05-evidence-index.md) · [Roadmap](06-roadmap.md) · [Design](../design/README.md) · [Competitors](../competition-research/README.md) · [Seasons](../stage-6/README.md) · [Campus pilot](../campus-pilot/README.md) · [Test with athletes](../usability-test/README.md)
+[Home](01-home.md) · [First 100 days](02-first-100-days.md) · [Simplicity](03-simplicity.md) · [Architecture](04-architecture.md) · [Evidence index and contradictions](05-evidence-index.md) · [Roadmap](06-roadmap.md) · [Design](../design/README.md) · [Competitors](../competition-research/README.md) · [Seasons](../stage-6/README.md) · [Campus pilot](../campus-pilot/README.md) · [Test with athletes](../usability-test/README.md) · [Zero to one](../zero-to-one/README.md)

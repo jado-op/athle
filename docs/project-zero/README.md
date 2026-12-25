@@ -22,6 +22,7 @@ The audit is `docs/project-zero/`. Product corrections (stage 1B) are separate c
 
 | Beside the stages | State |
 |---|---|
+| **[Zero to one](zero-to-one/README.md)**, 19 ideas from first principles ([vision](../VISION.md)) | Proposed. Prototype with invented data. Nothing built into the app |
 | [Campus pilot](campus-pilot/README.md), ten ideas | Second round passed the blind reading. Open: outside reader, athletes. Isolated from the app |
 | [Three looks](design/README.md) | Drawn, awaiting a choice |
 | [Competitors](competition-research/README.md) | Done from public pages, no app tested |
