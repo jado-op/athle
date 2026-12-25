@@ -74,7 +74,7 @@ They don't enter a step by being interesting.
 
 | Idea | Goes on if | Then belongs to |
 |---|---|---|
-| **Quiet by default** | It misses no more unusual days than daily questions | Step 3. **Ask first: it changes what Home is** |
+| **Quiet by default** | It misses no more unusual days than daily questions | Step 3, and N24: today a measured short night can go unused without a check-in. **Ask first: it changes what Home is** |
 | **Try it first** | Athletes can say what they give up, and nobody reads it as permission | After step 2 |
 | **Rules from people you trust** | Three professionals can state their usual limits with the [list](zero-to-one/ask/physio-list.md), and somebody has checked the exercises | After step 2, with a clinician |
 | **Bring the message** | Most athletes had such a message in the last month | After step 2. Our reading still makes believable mistakes |
@@ -96,7 +96,7 @@ They don't enter a step by being interesting.
 | **5** | Four optional facts for an event | Yes, [the prototype](experiments/events/README.md) worked | Jacob | Step 5 |
 | 6 | Recovery % and Strain before enough is known | Hide until known, words before numbers | Jacob | – |
 | 7 | May an unconfirmed event ease training? | No. Ask a week before. The price: if nobody answers, the day before a real game has normal leg work | Both, coach | Step 5 |
-| 8 | Quiet or daily check-in | Paper test first, then decide | Both | Final form of step 3 |
+| 8 | Quiet or daily check-in | Paper test first, then decide. [Our engine test](experiments/check-in-value/README.md): besides pain, illness and today's plan, 6 of 17 answers change a typical day, and 5 of them give the same lighter workout | Both | Final form of step 3 |
 | 9 | Deletion and sync | [As proposed](issue-24/PROPOSAL.md) | Jacob | Step 6 |
 | 10 | Seven questions on training rules | [J0 to J6](stage-3b/README.md) | Jacob, some with the coach | Parts of 1 and 5 |
 

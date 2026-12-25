@@ -183,7 +183,7 @@
 | Others | Close: Reps, from watch data. None found that works without a watch. |
 | Evidence for the problem | Fits our case best of all: athletes on their own kept up with a daily tool only 28 % (individual sports) and 8 % (team sports) of the time, 84 % with a coach behind it. One study, one tool. |
 | Still an assumption | That silence isn't hiding something. |
-| Can it be done? | High. The engine works without a check-in. |
+| Can it be done? | High. The engine works without a check-in, but then ignores a measured night of 5 to 6 hours ([tested](../experiments/check-in-value/README.md)). That comes first. |
 | Needs to know | Less than today. |
 | Privacy | Better than today. |
 | Limits of science | Silence isn't "I'm fine". It must be stored as *not asked*. The Twin learns less. |
