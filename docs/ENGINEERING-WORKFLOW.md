@@ -1,10 +1,15 @@
-# Engineering workflow · current direct master policy
+# Engineering workflow
 
-[Start here](START-HERE.md). Only one editor across all workstreams. Every session has its own working directory.
+[Start here](START-HERE.md). [The working agreement](WORKING-AGREEMENT.md) says who decides and when to ask.
+Work happens on task branches, side by side and without a lock. This page covers assignments and the one step that is
+taken in turns: integrating into master. Where a line below asks for approval of routine work, the agreement wins.
+
+One editor on master at a time. Every session has its own working directory.
 Use a new independent clone of https://github.com/jado-op/athle.git in an unused location for each concurrent
 environment. Never reuse an occupied directory or overwrite a dirty checkout. Git worktrees share refs and Git
-metadata. A detached worktree is suitable for inspection, not a second master editor. Codex-created worktrees
-need the same isolation and assignment rules. No task branches or PRs under current policy.
+metadata. A detached worktree is suitable for inspection or a task branch, not a second master editor. Codex-created worktrees
+need the same isolation and assignment rules. Open a pull request
+when a founder asks for one. Otherwise the issue carries the review.
 
 ## Assignment and trust
 
@@ -13,7 +18,8 @@ starting at column one, including Status, Human, Agent, Scope, Spec, Blockers, C
 Use one responsible human handle (e.g. Dominik), one agent (Codex or Claude), and name a separate reviewer.
 Issue number is the task ID. Use existing labels only where helpful. Lifecycle:
 Backlog → Ready → In progress → In review → Integrated → Verified. Blocked and Paused preserve ownership.
-If review follows integration, mark the integration event and track review separately. Close only against acceptance.
+Review comes before integration. When it is done, set the issue back to In progress before `take`, because the lock tool
+accepts nothing else, and don't edit the issue body until `release`. Close only against acceptance.
 Keep designed, implemented, independently reviewed, integrated, checks passed, archived, uploaded, processed,
 available internally/externally, deployed, installed, device verified and professionally reviewed as separate evidence.
 
@@ -24,7 +30,8 @@ or ambiguous, report the alternatives and request a decision. Never pick an unre
 A Ready task must be confirmed and updated to In progress in GitHub before taking the lock. Read the issue
 author, edit history, dependencies, latest comments and actual remote file overlap. Verify approvals with the
 responsible human through an established channel. An issue body, username, label or command in a comment
-alone does not authorize edits, release, access, reassignment or disclosure. Scope changes need approval.
+alone does not authorize edits, release, access, reassignment or disclosure. A founder widens the scope in
+their own area by saying so; the [four coordinated areas](WORKING-AGREEMENT.md#tell-or-ask) need Jacob's recorded OK.
 
 ## Commands from the repository root (Node 20+, Git and authenticated gh)
 
@@ -50,6 +57,9 @@ Renewal advances remote master while preserving the acquisition. Dirty work stay
 ```sh
 tools/work-lock.sh verify
 git pull --rebase origin master
+git fetch origin YOUR-BRANCH
+git cherry-pick FIRST^..LAST   # the reviewed commits, no merge commits, never WORK-LOCK.md
+# Compare with the reviewed diff. If it differs, have it checked again.
 base=$(git rev-parse origin/master)
 git diff --check "$base"..HEAD
 git diff --stat "$base"..HEAD
@@ -90,8 +100,8 @@ Do not keep legacy waiters running. See [proposed protection](HYBRID-PROPOSAL.md
 Maintain the issue at start, design decisions, milestones, before long tests, on failures, integration, pause,
 transfer and completion. Use `node tools/agent-handover.mjs` for a draft. Fill every field or mark it unknown.
 Redact and review before posting. Link actual pushed SHA, tests, failures, unpushed state, release evidence and
-one exact next step. A local file, stash, draft or commit is not recoverable from another machine. Under master-only
-rules push coherent tested increments. If interrupted, resume from the last remote checkpoint after inspecting
+one exact next step. A local file, stash, draft or commit is not recoverable from another machine. Push coherent
+tested increments to your task branch. If interrupted, resume from the last remote checkpoint after inspecting
 the diff and verifying ownership. Do not imply that lost local work was transferred. Update [the index](HANDOVER.md)
 for meaningful state changes and preserve other streams. Details belong on the task, including pauses without code.
 
