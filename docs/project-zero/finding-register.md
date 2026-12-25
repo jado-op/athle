@@ -178,9 +178,12 @@ Nothing was changed on that branch. English, light and dark, on a usual phone lo
 UX-1 (high before a release, seen): 2,319 of 8,724 sentences have no translation yet, the same number in all six languages. About 120 of them
 contain words such as pain, doctor or head injury (counted by keyword). In German, "Your knee hurt again… worth showing to a physio or doctor" shows in English,
 where the old sentence was translated. Translate the safety sentences first.
-UX-2 (medium, seen): small phone with large text: Home's three doors break inside words ("Cam/pus", "Wor/kout"), the sport button shows "F…",
+UX-2 (medium, seen, today's app too): small phone with large text: Home's three doors break inside words ("Cam/pus", "Wor/kout"), the sport button shows "F…",
 and "Tomorrow" and "Next game" are cut off.
 UX-3 (low, seen): German "Nächste: spiel" (small s), "16. Dez.." (two full stops), "+16 reps".
+UX-5 (medium, seen on our own branch, corrected there): small phone with large text: the answers on our two new Home cards ran off the right
+edge. The shared chip layout never narrowed a chip, so the check-in, the library and Campus could do the same, and so does `claude/ux-fixes`
+(same code). A chip wider than its row now wraps. New UI test at the largest text size. At usual size both cards look right in English and German, light and dark.
 UX-4: Recovery before the check-in is X2, already reported to #40.
 
 *N5 stands under privacy only because the safety gate and the wipe were checked together; it is a safety fault.*

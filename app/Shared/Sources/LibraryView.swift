@@ -395,13 +395,19 @@ struct LibraryFilterSheet: View {
 struct FlowLayout: SwiftUI.Layout {
     var spacing: CGFloat = 8
 
+    /// A chip wider than the row (large text, long words) gets the row's width and wraps, instead of running off the screen.
+    static func size(_ subview: LayoutSubview, within width: CGFloat) -> CGSize {
+        let ideal = subview.sizeThatFits(.unspecified)
+        return ideal.width > width ? subview.sizeThatFits(ProposedViewSize(width: width, height: nil)) : ideal
+    }
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? .infinity
         var x: CGFloat = 0
         var y: CGFloat = 0
         var rowHeight: CGFloat = 0
         for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
+            let size = Self.size(subview, within: width)
             if x + size.width > width, x > 0 {
                 x = 0
                 y += rowHeight + spacing
@@ -418,7 +424,7 @@ struct FlowLayout: SwiftUI.Layout {
         var y = bounds.minY
         var rowHeight: CGFloat = 0
         for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
+            let size = Self.size(subview, within: bounds.width)
             if x + size.width > bounds.maxX, x > bounds.minX {
                 x = bounds.minX
                 y += rowHeight + spacing

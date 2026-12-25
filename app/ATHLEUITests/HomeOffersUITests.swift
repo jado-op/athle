@@ -7,10 +7,10 @@ final class HomeOffersUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch(_ argument: String) -> XCUIApplication {
+    private func launch(_ arguments: String...) -> XCUIApplication {
         let app = XCUIApplication()
         app.terminate()
-        app.launchArguments = ["-demoData", "-tab", "today", argument]
+        app.launchArguments = ["-demoData", "-tab", "today"] + arguments
         app.launch()
         return app
     }
@@ -41,6 +41,19 @@ final class HomeOffersUITests: XCTestCase {
         screenshot(app, "lift-question-weight")
         use.tap()
         XCTAssertTrue(use.waitForNonExistence(timeout: 10), "answered, still asking")
+    }
+
+    /// Seen in pictures (25 December): with large text the answers ran off the right edge.
+    func testLargeTextKeepsTheAnswersOnTheScreen() {
+        let app = launch("-liftQuestion", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
+        show(app.buttons["Too heavy"].firstMatch, in: app, "the question is on Home")
+        let edge = app.windows.firstMatch.frame.maxX
+        for title in ["Too heavy", "I was unusually tired", "Something hurt", "I recorded it incorrectly"] {
+            let answer = app.buttons[title].firstMatch
+            show(answer, in: app, title)
+            XCTAssertLessThanOrEqual(answer.frame.maxX, edge, "\(title) runs off the screen")
+        }
+        screenshot(app, "lift-question-large")
     }
 
     func testTheNextSeasonIsOnlyOffered() {

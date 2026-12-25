@@ -1193,7 +1193,9 @@ public struct Chip: View {
     public var body: some View {
         Text(title)
             .font(.headline)
-            .lineLimit(1)
+            // One line as long as it fits; `FlowLayout` narrows it only when the text is wider than the row.
+            .lineLimit(3)
+            .multilineTextAlignment(.leading)
             .foregroundStyle(AppTheme.ink)
             .padding(.horizontal, Space.m)
             .padding(.vertical, Space.s)
