@@ -89,7 +89,7 @@
 | Still an assumption | That plans mostly arrive as messages, change late, and that a teenager would share them. |
 | Can it be done? | Reading text on the phone and a share button are normal iPhone functions. Our own reader understands single sentences well, whole team messages only partly ([test](../experiments/zero-to-one/README.md)). |
 | Needs to know | Only the message the athlete chooses. |
-| Privacy | Read on the phone, original deleted after saving. Messages contain other people's names and numbers: nothing of that may be kept. |
+| Privacy | Read on the phone. Only the words the event came from are kept. Messages contain other people's names and numbers: nothing of that may be kept. |
 | Limits of science | None. It is about dates, not bodies. |
 | How it can fail | A wrong date believed. So: always show the original beside it, never save alone, never guess a missing day. |
 | Upkeep | Medium to high. New ways of writing appear all the time, in seven languages. |

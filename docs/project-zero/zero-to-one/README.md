@@ -27,7 +27,17 @@ It extends "it listens" from the [founder report](../stage-7/README.md): listeni
 
 **[Try the first three](prototype/index.html)** (open the file in a browser) · [All 19 ideas](concepts.md) · [Evidence](evidence.md) · [What the engine can already do](../experiments/zero-to-one/README.md)
 
-%%FEAS%%
+## What our engine can already do
+
+We tried the first three with the app's own code and invented people. [Method and results](../experiments/zero-to-one/README.md)
+
+| Idea | Result | Honest reading |
+|---|---|---|
+| **Rules from people you trust** | Not with today's inputs. A test filter removed every labelled jump on 1,392 invented days | Possible. But some drills carry the wrong label, so a person has to check the exercises first |
+| **Try it first** | Works. Five of six changes alter the week, worked out in under half a second on our computer | Buildable. It also **exposed the plan**: exams change nothing in this week, and an extra practice *adds* gym time. Settle that first, with a coach |
+| **Bring the message** | 40 messages: 13 right, 7 partly, 11 missed, **9 wrong** | Not ready. The wrong ones look believable, for example the arrival time as kickoff |
+
+**One fault affects today's app.** Tell already reads such sentences. "Das Spiel am 25.01. ist abgesagt" (the game is off) offers to *add* the game, and "Saturday the 18th" becomes the 11th. Athletes still have to confirm. Jacob's branch has a new reader, so we report it to him instead of correcting it twice.
 
 ## The fifteen questions
 

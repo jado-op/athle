@@ -1,0 +1,3622 @@
+{
+ "about": "Invented athlete. Every workout is output of the app's engine (devportal simulator), nothing is written by hand.",
+ "athlete": {
+  "name": "Mia",
+  "age": 17,
+  "sport": "Soccer",
+  "position": "Midfielder",
+  "phase": "in season",
+  "practice": [
+   "Tuesday",
+   "Thursday"
+  ],
+  "game": "Saturday"
+ },
+ "weeks": [
+  {
+   "id": "base",
+   "title": "The week as it is",
+   "days": [
+    {
+     "day": "Monday",
+     "date": "2031-01-27",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "lower",
+      "title": "Legs",
+      "minutes": 21,
+      "main": [
+       "Single-side Goblet Squat",
+       "Romanian Deadlift"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Clamshell",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Single-side Goblet Squat",
+        "dose": "2 × 6 reps each side · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Romanian Deadlift",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-side Hamstring Slider Curl",
+        "dose": "2 × 6 reps each side · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "90/90 Hip Switch",
+        "dose": "10 reps · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL",
+      "IN_SEASON_KEEP_INTENSITY",
+      "SPORT_INJURY_RISK"
+     ]
+    },
+    {
+     "day": "Tuesday",
+     "date": "2031-01-28",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Wednesday",
+     "date": "2031-01-29",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "upper",
+      "title": "Upper body",
+      "minutes": 15,
+      "main": [
+       "Dumbbell Bench Press",
+       "Single-Arm Dumbbell Row"
+      ],
+      "items": [
+       {
+        "name": "Lower-Body Mobility Flow",
+        "dose": "30 s · bodyweight",
+        "block": "prep",
+        "role": "mobility"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Serratus Foam-Roller Wall Slide",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Dumbbell Bench Press",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Couch Stretch",
+        "dose": "45 s · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "NO_PRACTICE_TODAY",
+      "IN_SEASON_KEEP_INTENSITY"
+     ]
+    },
+    {
+     "day": "Thursday",
+     "date": "2031-01-30",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_WITHIN_48H",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Friday",
+     "date": "2031-01-31",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "primer",
+      "focus": null,
+      "title": "Game-eve primer",
+      "minutes": 19,
+      "main": [
+       "Falling Start",
+       "Step-Behind Med-Ball Side Toss",
+       "Single-Arm Dumbbell Row"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Lateral Band Walk",
+        "dose": "2 × 10 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Bear Crawl",
+        "dose": "2 × 15 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Falling Start",
+        "dose": "2 × 3 reps · bodyweight",
+        "block": "power",
+        "role": "speed"
+       },
+       {
+        "name": "Step-Behind Med-Ball Side Toss",
+        "dose": "2 × 5 reps · light",
+        "block": "power",
+        "role": "power"
+       },
+       {
+        "name": "First-Touch Wall Rebounds (moving)",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Plank Shoulder Tap",
+        "dose": "2 × 15 reps · bodyweight",
+        "block": "accessory",
+        "role": "trunk"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_TOMORROW",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL"
+     ]
+    },
+    {
+     "day": "Saturday",
+     "date": "2031-02-01",
+     "game": true,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "gameDay",
+     "reasons": []
+    },
+    {
+     "day": "Sunday",
+     "date": "2031-02-02",
+     "game": false,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "NO_EXTRA_TRAINING",
+     "reasons": []
+    }
+   ],
+   "nextMonday": "Legs, 21 min",
+   "minutes": 55,
+   "changes": [],
+   "comparedWith": null
+  },
+  {
+   "id": "game-sunday",
+   "title": "Game moves from Saturday to Sunday",
+   "days": [
+    {
+     "day": "Monday",
+     "date": "2031-01-27",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "lower",
+      "title": "Legs",
+      "minutes": 21,
+      "main": [
+       "Single-side Goblet Squat",
+       "Romanian Deadlift"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Clamshell",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Single-side Goblet Squat",
+        "dose": "2 × 6 reps each side · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Romanian Deadlift",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-side Hamstring Slider Curl",
+        "dose": "2 × 6 reps each side · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "90/90 Hip Switch",
+        "dose": "10 reps · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL",
+      "IN_SEASON_KEEP_INTENSITY",
+      "SPORT_INJURY_RISK"
+     ]
+    },
+    {
+     "day": "Tuesday",
+     "date": "2031-01-28",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Wednesday",
+     "date": "2031-01-29",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "upper",
+      "title": "Upper body",
+      "minutes": 15,
+      "main": [
+       "Dumbbell Bench Press",
+       "Single-Arm Dumbbell Row"
+      ],
+      "items": [
+       {
+        "name": "Lower-Body Mobility Flow",
+        "dose": "30 s · bodyweight",
+        "block": "prep",
+        "role": "mobility"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Serratus Foam-Roller Wall Slide",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Dumbbell Bench Press",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Couch Stretch",
+        "dose": "45 s · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "NO_PRACTICE_TODAY",
+      "IN_SEASON_KEEP_INTENSITY"
+     ]
+    },
+    {
+     "day": "Thursday",
+     "date": "2031-01-30",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Friday",
+     "date": "2031-01-31",
+     "game": false,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_WITHIN_48H",
+      "NO_PRACTICE_TODAY",
+      "PLANNED_REST_DAY"
+     ]
+    },
+    {
+     "day": "Saturday",
+     "date": "2031-02-01",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "primer",
+      "focus": null,
+      "title": "Game-eve primer",
+      "minutes": 18,
+      "main": [
+       "Push-Up Position Start",
+       "Step-Behind Med-Ball Side Toss",
+       "Chin-Up"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Lateral Band Walk",
+        "dose": "2 × 10 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Bear Crawl",
+        "dose": "2 × 15 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Push-Up Position Start",
+        "dose": "2 × 3 reps · bodyweight",
+        "block": "power",
+        "role": "speed"
+       },
+       {
+        "name": "Step-Behind Med-Ball Side Toss",
+        "dose": "2 × 5 reps · light",
+        "block": "power",
+        "role": "power"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Chin-Up",
+        "dose": "2 × 8 reps · bodyweight",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Split-Stance Pallof Hold",
+        "dose": "2 × 20 s · bodyweight",
+        "block": "accessory",
+        "role": "trunk"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_TOMORROW",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL"
+     ]
+    },
+    {
+     "day": "Sunday",
+     "date": "2031-02-02",
+     "game": true,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "gameDay",
+     "reasons": []
+    }
+   ],
+   "nextMonday": "Recovery session, 5 min",
+   "minutes": 54,
+   "changes": [
+    {
+     "day": "Friday",
+     "before": "Game-eve primer, 19 min",
+     "after": "Nothing planned",
+     "removed": [
+      "World's Greatest Stretch",
+      "Standing Hip Circles",
+      "Lateral Band Walk",
+      "Bear Crawl",
+      "Falling Start",
+      "Step-Behind Med-Ball Side Toss",
+      "First-Touch Wall Rebounds (moving)",
+      "Single-Arm Dumbbell Row",
+      "Plank Shoulder Tap"
+     ],
+     "added": [],
+     "otherDose": []
+    },
+    {
+     "day": "Saturday",
+     "before": "Game",
+     "after": "Game-eve primer, 18 min",
+     "removed": [],
+     "added": [
+      "World's Greatest Stretch",
+      "Standing Hip Circles",
+      "Lateral Band Walk",
+      "Bear Crawl",
+      "Push-Up Position Start",
+      "Step-Behind Med-Ball Side Toss",
+      "First-Touch Wall Rebounds",
+      "Chin-Up",
+      "Split-Stance Pallof Hold"
+     ],
+     "otherDose": []
+    },
+    {
+     "day": "Sunday",
+     "before": "Nothing planned",
+     "after": "Game",
+     "removed": [],
+     "added": [],
+     "otherDose": []
+    }
+   ],
+   "comparedWith": "base"
+  },
+  {
+   "id": "extra-practice",
+   "title": "Extra practice on Wednesday",
+   "days": [
+    {
+     "day": "Monday",
+     "date": "2031-01-27",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "lower",
+      "title": "Legs",
+      "minutes": 21,
+      "main": [
+       "Single-side Goblet Squat",
+       "Romanian Deadlift"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Clamshell",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Single-side Goblet Squat",
+        "dose": "2 × 6 reps each side · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Romanian Deadlift",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-side Hamstring Slider Curl",
+        "dose": "2 × 6 reps each side · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "90/90 Hip Switch",
+        "dose": "10 reps · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL",
+      "IN_SEASON_KEEP_INTENSITY",
+      "SPORT_INJURY_RISK"
+     ]
+    },
+    {
+     "day": "Tuesday",
+     "date": "2031-01-28",
+     "game": false,
+     "practice": true,
+     "workout": {
+      "kind": "afterPractice",
+      "focus": null,
+      "title": "After-practice strength",
+      "minutes": 23,
+      "main": [
+       "Dumbbell Bench Press",
+       "Reverse Lunge",
+       "Pull-Up"
+      ],
+      "items": [
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Dumbbell Bench Press",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Reverse Lunge",
+        "dose": "2 × 10 reps · light",
+        "block": "secondaryStrength",
+        "role": "secondary"
+       },
+       {
+        "name": "Pull-Up",
+        "dose": "2 × 10 reps · bodyweight",
+        "block": "secondaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Bird Dog",
+        "dose": "2 × 8 reps · bodyweight",
+        "block": "accessory",
+        "role": "trunk"
+       },
+       {
+        "name": "Hamstring Slider Curl",
+        "dose": "2 × 6 reps · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Couch Stretch",
+        "dose": "45 s · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "PRACTICE_TODAY",
+      "WEEK_STRENGTH_AFTER_PRACTICE",
+      "DEVELOPMENT_GOAL",
+      "SPORT_PROVIDES_CONDITIONING",
+      "IN_SEASON_KEEP_INTENSITY",
+      "SPORT_INJURY_RISK"
+     ]
+    },
+    {
+     "day": "Wednesday",
+     "date": "2031-01-29",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Thursday",
+     "date": "2031-01-30",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_WITHIN_48H",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Friday",
+     "date": "2031-01-31",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "primer",
+      "focus": null,
+      "title": "Game-eve primer",
+      "minutes": 19,
+      "main": [
+       "Falling Start",
+       "Step-Behind Med-Ball Side Toss",
+       "Single-Arm Dumbbell Row"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Lateral Band Walk",
+        "dose": "2 × 10 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Bear Crawl",
+        "dose": "2 × 15 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Falling Start",
+        "dose": "2 × 3 reps · bodyweight",
+        "block": "power",
+        "role": "speed"
+       },
+       {
+        "name": "Step-Behind Med-Ball Side Toss",
+        "dose": "2 × 5 reps · light",
+        "block": "power",
+        "role": "power"
+       },
+       {
+        "name": "First-Touch Wall Rebounds (moving)",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Plank Shoulder Tap",
+        "dose": "2 × 15 reps · bodyweight",
+        "block": "accessory",
+        "role": "trunk"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_TOMORROW",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Saturday",
+     "date": "2031-02-01",
+     "game": true,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "gameDay",
+     "reasons": []
+    },
+    {
+     "day": "Sunday",
+     "date": "2031-02-02",
+     "game": false,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "NO_EXTRA_TRAINING",
+     "reasons": []
+    }
+   ],
+   "nextMonday": "Legs, 21 min",
+   "minutes": 63,
+   "changes": [
+    {
+     "day": "Tuesday",
+     "before": "Practice",
+     "after": "Practice + After-practice strength, 23 min",
+     "removed": [],
+     "added": [
+      "First-Touch Wall Rebounds",
+      "Dumbbell Bench Press",
+      "Reverse Lunge",
+      "Pull-Up",
+      "Bird Dog",
+      "Hamstring Slider Curl",
+      "Couch Stretch"
+     ],
+     "otherDose": []
+    },
+    {
+     "day": "Wednesday",
+     "before": "Upper body, 15 min",
+     "after": "Practice",
+     "removed": [
+      "Lower-Body Mobility Flow",
+      "Standing Hip Circles",
+      "Serratus Foam-Roller Wall Slide",
+      "First-Touch Wall Rebounds",
+      "Dumbbell Bench Press",
+      "Single-Arm Dumbbell Row",
+      "Couch Stretch"
+     ],
+     "added": [],
+     "otherDose": []
+    }
+   ],
+   "comparedWith": "base"
+  },
+  {
+   "id": "exam-week",
+   "title": "Exams all week",
+   "days": [
+    {
+     "day": "Monday",
+     "date": "2031-01-27",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "lower",
+      "title": "Legs",
+      "minutes": 21,
+      "main": [
+       "Single-side Goblet Squat",
+       "Romanian Deadlift"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Clamshell",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Single-side Goblet Squat",
+        "dose": "2 × 6 reps each side · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Romanian Deadlift",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-side Hamstring Slider Curl",
+        "dose": "2 × 6 reps each side · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "90/90 Hip Switch",
+        "dose": "10 reps · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "MODIFY_OPTIONAL_WORK",
+     "reasons": [
+      "IN_SEASON",
+      "EXAM_OR_LONG_SCHOOL_DAY",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL",
+      "IN_SEASON_KEEP_INTENSITY",
+      "SPORT_INJURY_RISK"
+     ]
+    },
+    {
+     "day": "Tuesday",
+     "date": "2031-01-28",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "MODIFY_OPTIONAL_WORK",
+     "reasons": [
+      "IN_SEASON",
+      "EXAM_OR_LONG_SCHOOL_DAY",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Wednesday",
+     "date": "2031-01-29",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "upper",
+      "title": "Upper body",
+      "minutes": 15,
+      "main": [
+       "Dumbbell Bench Press",
+       "Single-Arm Dumbbell Row"
+      ],
+      "items": [
+       {
+        "name": "Lower-Body Mobility Flow",
+        "dose": "30 s · bodyweight",
+        "block": "prep",
+        "role": "mobility"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Serratus Foam-Roller Wall Slide",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Dumbbell Bench Press",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Couch Stretch",
+        "dose": "45 s · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "MODIFY_OPTIONAL_WORK",
+     "reasons": [
+      "IN_SEASON",
+      "EXAM_OR_LONG_SCHOOL_DAY",
+      "NO_PRACTICE_TODAY",
+      "IN_SEASON_KEEP_INTENSITY"
+     ]
+    },
+    {
+     "day": "Thursday",
+     "date": "2031-01-30",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "MODIFY_OPTIONAL_WORK",
+     "reasons": [
+      "IN_SEASON",
+      "EXAM_OR_LONG_SCHOOL_DAY",
+      "GAME_WITHIN_48H",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Friday",
+     "date": "2031-01-31",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "primer",
+      "focus": null,
+      "title": "Game-eve primer",
+      "minutes": 19,
+      "main": [
+       "Falling Start",
+       "Step-Behind Med-Ball Side Toss",
+       "Single-Arm Dumbbell Row"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Lateral Band Walk",
+        "dose": "2 × 10 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Bear Crawl",
+        "dose": "2 × 15 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Falling Start",
+        "dose": "2 × 3 reps · bodyweight",
+        "block": "power",
+        "role": "speed"
+       },
+       {
+        "name": "Step-Behind Med-Ball Side Toss",
+        "dose": "2 × 5 reps · light",
+        "block": "power",
+        "role": "power"
+       },
+       {
+        "name": "First-Touch Wall Rebounds (moving)",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Plank Shoulder Tap",
+        "dose": "2 × 15 reps · bodyweight",
+        "block": "accessory",
+        "role": "trunk"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "MODIFY_OPTIONAL_WORK",
+     "reasons": [
+      "IN_SEASON",
+      "EXAM_OR_LONG_SCHOOL_DAY",
+      "GAME_TOMORROW",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL"
+     ]
+    },
+    {
+     "day": "Saturday",
+     "date": "2031-02-01",
+     "game": true,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "gameDay",
+     "reasons": []
+    },
+    {
+     "day": "Sunday",
+     "date": "2031-02-02",
+     "game": false,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "NO_EXTRA_TRAINING",
+     "reasons": []
+    }
+   ],
+   "nextMonday": "Legs, 21 min",
+   "minutes": 55,
+   "changes": [],
+   "comparedWith": "base"
+  },
+  {
+   "id": "trip",
+   "title": "Away on Thursday and Friday, no gym, practice missed",
+   "days": [
+    {
+     "day": "Monday",
+     "date": "2031-01-27",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "lower",
+      "title": "Legs",
+      "minutes": 21,
+      "main": [
+       "Single-side Goblet Squat",
+       "Romanian Deadlift"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Clamshell",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Single-side Goblet Squat",
+        "dose": "2 × 6 reps each side · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Romanian Deadlift",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-side Hamstring Slider Curl",
+        "dose": "2 × 6 reps each side · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "90/90 Hip Switch",
+        "dose": "10 reps · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL",
+      "IN_SEASON_KEEP_INTENSITY",
+      "SPORT_INJURY_RISK"
+     ]
+    },
+    {
+     "day": "Tuesday",
+     "date": "2031-01-28",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Wednesday",
+     "date": "2031-01-29",
+     "game": false,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "NO_PRACTICE_TODAY",
+      "PLANNED_REST_DAY"
+     ]
+    },
+    {
+     "day": "Thursday",
+     "date": "2031-01-30",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "travel",
+      "focus": null,
+      "title": "Travel session",
+      "minutes": 19,
+      "main": [
+       "Push-Up",
+       "Hip Thrust (glute bridge)"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Eccentric Step-Down",
+        "dose": "2 × 8 reps · bodyweight",
+        "block": "primaryStrength",
+        "role": "accessory"
+       },
+       {
+        "name": "Push-Up",
+        "dose": "2 × 12 reps · bodyweight",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Hip Thrust (glute bridge)",
+        "dose": "2 × 10 reps · moderate",
+        "block": "secondaryStrength",
+        "role": "secondary"
+       },
+       {
+        "name": "Prone I-Y Raise",
+        "dose": "2 × 10 reps · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Scapular Wall Slide",
+        "dose": "2 × 10 reps · bodyweight",
+        "block": "accessory",
+        "role": "prep"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_WITHIN_48H",
+      "TRAVELLING",
+      "DEVELOPMENT_GOAL",
+      "PULL_BALANCES_PUSH"
+     ]
+    },
+    {
+     "day": "Friday",
+     "date": "2031-01-31",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "travel",
+      "focus": null,
+      "title": "Travel session",
+      "minutes": 18,
+      "main": [
+       "Push-Up"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Eccentric Step-Down",
+        "dose": "2 × 8 reps · bodyweight",
+        "block": "primaryStrength",
+        "role": "accessory"
+       },
+       {
+        "name": "Push-Up",
+        "dose": "2 × 12 reps · bodyweight",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-Leg Glute Bridge",
+        "dose": "2 × 10 reps · bodyweight",
+        "block": "secondaryStrength",
+        "role": "accessory"
+       },
+       {
+        "name": "Hollow Body Hold",
+        "dose": "2 × 20 s · bodyweight",
+        "block": "accessory",
+        "role": "trunk"
+       },
+       {
+        "name": "Prone Y-T-W Raise",
+        "dose": "2 × 8 reps · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_TOMORROW",
+      "TRAVELLING",
+      "DEVELOPMENT_GOAL",
+      "PULL_BALANCES_PUSH"
+     ]
+    },
+    {
+     "day": "Saturday",
+     "date": "2031-02-01",
+     "game": true,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "gameDay",
+     "reasons": []
+    },
+    {
+     "day": "Sunday",
+     "date": "2031-02-02",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "recovery",
+      "focus": null,
+      "title": "Recovery session",
+      "minutes": 5,
+      "main": [],
+      "items": [
+       {
+        "name": "Foam Roll Legs",
+        "dose": "60 s · bodyweight",
+        "block": "mobility",
+        "role": "recovery"
+       },
+       {
+        "name": "90/90 Hip Switch",
+        "dose": "2 × 10 reps · bodyweight",
+        "block": "mobility",
+        "role": "mobility"
+       },
+       {
+        "name": "Thoracic Open Book",
+        "dose": "2 × 8 reps · bodyweight",
+        "block": "mobility",
+        "role": "mobility"
+       },
+       {
+        "name": "90/90 Breathing Reset",
+        "dose": "6 reps · bodyweight",
+        "block": "cooldown",
+        "role": "recovery"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_YESTERDAY",
+      "NO_PRACTICE_TODAY"
+     ]
+    }
+   ],
+   "nextMonday": "Legs, 21 min",
+   "minutes": 63,
+   "changes": [
+    {
+     "day": "Wednesday",
+     "before": "Upper body, 15 min",
+     "after": "Nothing planned",
+     "removed": [
+      "Lower-Body Mobility Flow",
+      "Standing Hip Circles",
+      "Serratus Foam-Roller Wall Slide",
+      "First-Touch Wall Rebounds",
+      "Dumbbell Bench Press",
+      "Single-Arm Dumbbell Row",
+      "Couch Stretch"
+     ],
+     "added": [],
+     "otherDose": []
+    },
+    {
+     "day": "Thursday",
+     "before": "Practice",
+     "after": "Travel session, 19 min",
+     "removed": [],
+     "added": [
+      "World's Greatest Stretch",
+      "Eccentric Step-Down",
+      "Push-Up",
+      "Hip Thrust (glute bridge)",
+      "Prone I-Y Raise",
+      "Scapular Wall Slide"
+     ],
+     "otherDose": []
+    },
+    {
+     "day": "Friday",
+     "before": "Game-eve primer, 19 min",
+     "after": "Travel session, 18 min",
+     "removed": [
+      "Standing Hip Circles",
+      "Lateral Band Walk",
+      "Bear Crawl",
+      "Falling Start",
+      "Step-Behind Med-Ball Side Toss",
+      "First-Touch Wall Rebounds (moving)",
+      "Single-Arm Dumbbell Row",
+      "Plank Shoulder Tap"
+     ],
+     "added": [
+      "Eccentric Step-Down",
+      "Push-Up",
+      "Single-Leg Glute Bridge",
+      "Hollow Body Hold",
+      "Prone Y-T-W Raise"
+     ],
+     "otherDose": []
+    },
+    {
+     "day": "Sunday",
+     "before": "Nothing planned",
+     "after": "Recovery session, 5 min",
+     "removed": [],
+     "added": [
+      "Foam Roll Legs",
+      "90/90 Hip Switch",
+      "Thoracic Open Book",
+      "90/90 Breathing Reset"
+     ],
+     "otherDose": []
+    }
+   ],
+   "comparedWith": "base"
+  },
+  {
+   "id": "second-game",
+   "title": "A second game on Wednesday",
+   "days": [
+    {
+     "day": "Monday",
+     "date": "2031-01-27",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "lower",
+      "title": "Legs",
+      "minutes": 21,
+      "main": [
+       "Single-side Goblet Squat",
+       "Romanian Deadlift"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Clamshell",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Single-side Goblet Squat",
+        "dose": "2 × 6 reps each side · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Romanian Deadlift",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-side Hamstring Slider Curl",
+        "dose": "2 × 6 reps each side · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "90/90 Hip Switch",
+        "dose": "10 reps · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_WITHIN_48H",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL",
+      "IN_SEASON_KEEP_INTENSITY",
+      "SPORT_INJURY_RISK"
+     ]
+    },
+    {
+     "day": "Tuesday",
+     "date": "2031-01-28",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "NO_EXTRA_TRAINING",
+     "reasons": []
+    },
+    {
+     "day": "Wednesday",
+     "date": "2031-01-29",
+     "game": true,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "gameDay",
+     "reasons": []
+    },
+    {
+     "day": "Thursday",
+     "date": "2031-01-30",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_WITHIN_48H",
+      "GAME_YESTERDAY",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Friday",
+     "date": "2031-01-31",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "primer",
+      "focus": null,
+      "title": "Game-eve primer",
+      "minutes": 20,
+      "main": [
+       "Falling Start",
+       "Step-Behind Med-Ball Side Toss",
+       "Standing Dumbbell Overhead Press"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Lateral Band Walk",
+        "dose": "2 × 10 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Bear Crawl",
+        "dose": "2 × 15 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Falling Start",
+        "dose": "2 × 3 reps · bodyweight",
+        "block": "power",
+        "role": "speed"
+       },
+       {
+        "name": "Step-Behind Med-Ball Side Toss",
+        "dose": "2 × 5 reps · light",
+        "block": "power",
+        "role": "power"
+       },
+       {
+        "name": "First-Touch Wall Rebounds (moving)",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Standing Dumbbell Overhead Press",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Plank Shoulder Tap",
+        "dose": "2 × 15 reps · bodyweight",
+        "block": "accessory",
+        "role": "trunk"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_TOMORROW",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL"
+     ]
+    },
+    {
+     "day": "Saturday",
+     "date": "2031-02-01",
+     "game": true,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "gameDay",
+     "reasons": []
+    },
+    {
+     "day": "Sunday",
+     "date": "2031-02-02",
+     "game": false,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "NO_EXTRA_TRAINING",
+     "reasons": []
+    }
+   ],
+   "nextMonday": "Legs, 21 min",
+   "minutes": 41,
+   "changes": [
+    {
+     "day": "Wednesday",
+     "before": "Upper body, 15 min",
+     "after": "Game",
+     "removed": [
+      "Lower-Body Mobility Flow",
+      "Standing Hip Circles",
+      "Serratus Foam-Roller Wall Slide",
+      "First-Touch Wall Rebounds",
+      "Dumbbell Bench Press",
+      "Single-Arm Dumbbell Row",
+      "Couch Stretch"
+     ],
+     "added": [],
+     "otherDose": []
+    },
+    {
+     "day": "Friday",
+     "before": "Game-eve primer, 19 min",
+     "after": "Game-eve primer, 20 min",
+     "removed": [
+      "Single-Arm Dumbbell Row"
+     ],
+     "added": [
+      "Standing Dumbbell Overhead Press"
+     ],
+     "otherDose": []
+    }
+   ],
+   "comparedWith": "base"
+  },
+  {
+   "id": "skip-gym",
+   "title": "The first planned workout is skipped",
+   "days": [
+    {
+     "day": "Monday",
+     "date": "2031-01-27",
+     "game": false,
+     "practice": false,
+     "workout": null,
+     "skipped": true,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL",
+      "IN_SEASON_KEEP_INTENSITY",
+      "SPORT_INJURY_RISK"
+     ]
+    },
+    {
+     "day": "Tuesday",
+     "date": "2031-01-28",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Wednesday",
+     "date": "2031-01-29",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "lower",
+      "title": "Legs",
+      "minutes": 21,
+      "main": [
+       "Single-side Goblet Squat",
+       "Romanian Deadlift"
+      ],
+      "items": [
+       {
+        "name": "Lower-Body Mobility Flow",
+        "dose": "30 s · bodyweight",
+        "block": "prep",
+        "role": "mobility"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Clamshell",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Single-side Goblet Squat",
+        "dose": "2 × 6 reps each side · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Romanian Deadlift",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Hamstring Slider Curl",
+        "dose": "2 × 6 reps · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Couch Stretch",
+        "dose": "45 s · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL",
+      "IN_SEASON_KEEP_INTENSITY",
+      "SPORT_INJURY_RISK"
+     ]
+    },
+    {
+     "day": "Thursday",
+     "date": "2031-01-30",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_WITHIN_48H",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Friday",
+     "date": "2031-01-31",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "primer",
+      "focus": null,
+      "title": "Game-eve primer",
+      "minutes": 20,
+      "main": [
+       "Falling Start",
+       "Step-Behind Med-Ball Side Toss",
+       "Standing Dumbbell Overhead Press"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Lateral Band Walk",
+        "dose": "2 × 10 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Bear Crawl",
+        "dose": "2 × 15 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Falling Start",
+        "dose": "2 × 3 reps · bodyweight",
+        "block": "power",
+        "role": "speed"
+       },
+       {
+        "name": "Step-Behind Med-Ball Side Toss",
+        "dose": "2 × 5 reps · light",
+        "block": "power",
+        "role": "power"
+       },
+       {
+        "name": "First-Touch Wall Rebounds (moving)",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Standing Dumbbell Overhead Press",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Plank Shoulder Tap",
+        "dose": "2 × 15 reps · bodyweight",
+        "block": "accessory",
+        "role": "trunk"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_TOMORROW",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL"
+     ]
+    },
+    {
+     "day": "Saturday",
+     "date": "2031-02-01",
+     "game": true,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "gameDay",
+     "reasons": []
+    },
+    {
+     "day": "Sunday",
+     "date": "2031-02-02",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "recovery",
+      "focus": null,
+      "title": "Recovery session",
+      "minutes": 5,
+      "main": [],
+      "items": [
+       {
+        "name": "Foam Roll Legs",
+        "dose": "60 s · bodyweight",
+        "block": "mobility",
+        "role": "recovery"
+       },
+       {
+        "name": "90/90 Hip Switch",
+        "dose": "2 × 10 reps · bodyweight",
+        "block": "mobility",
+        "role": "mobility"
+       },
+       {
+        "name": "Thoracic Open Book",
+        "dose": "2 × 8 reps · bodyweight",
+        "block": "mobility",
+        "role": "mobility"
+       },
+       {
+        "name": "90/90 Breathing Reset",
+        "dose": "6 reps · bodyweight",
+        "block": "cooldown",
+        "role": "recovery"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_YESTERDAY",
+      "NO_PRACTICE_TODAY"
+     ]
+    }
+   ],
+   "nextMonday": "Legs, 21 min",
+   "minutes": 46,
+   "changes": [
+    {
+     "day": "Monday",
+     "before": "Legs, 21 min",
+     "after": "Skipped",
+     "removed": [
+      "World's Greatest Stretch",
+      "Standing Hip Circles",
+      "Clamshell",
+      "First-Touch Wall Rebounds",
+      "Single-side Goblet Squat",
+      "Romanian Deadlift",
+      "Single-side Hamstring Slider Curl",
+      "90/90 Hip Switch"
+     ],
+     "added": [],
+     "otherDose": []
+    },
+    {
+     "day": "Wednesday",
+     "before": "Upper body, 15 min",
+     "after": "Legs, 21 min",
+     "removed": [
+      "Serratus Foam-Roller Wall Slide",
+      "Dumbbell Bench Press",
+      "Single-Arm Dumbbell Row"
+     ],
+     "added": [
+      "Clamshell",
+      "Single-side Goblet Squat",
+      "Romanian Deadlift",
+      "Hamstring Slider Curl"
+     ],
+     "otherDose": []
+    },
+    {
+     "day": "Friday",
+     "before": "Game-eve primer, 19 min",
+     "after": "Game-eve primer, 20 min",
+     "removed": [
+      "Single-Arm Dumbbell Row"
+     ],
+     "added": [
+      "Standing Dumbbell Overhead Press"
+     ],
+     "otherDose": []
+    },
+    {
+     "day": "Sunday",
+     "before": "Nothing planned",
+     "after": "Recovery session, 5 min",
+     "removed": [],
+     "added": [
+      "Foam Roll Legs",
+      "90/90 Hip Switch",
+      "Thoracic Open Book",
+      "90/90 Breathing Reset"
+     ],
+     "otherDose": []
+    }
+   ],
+   "comparedWith": "base"
+  },
+  {
+   "id": "no-jumping",
+   "title": "The same week without jumping (test filter, not in the app)",
+   "days": [
+    {
+     "day": "Monday",
+     "date": "2031-01-27",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "lower",
+      "title": "Legs",
+      "minutes": 21,
+      "main": [
+       "Single-side Goblet Squat",
+       "Romanian Deadlift"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Clamshell",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Single-side Goblet Squat",
+        "dose": "2 × 6 reps each side · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Romanian Deadlift",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-side Hamstring Slider Curl",
+        "dose": "2 × 6 reps each side · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "90/90 Hip Switch",
+        "dose": "10 reps · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL",
+      "IN_SEASON_KEEP_INTENSITY",
+      "SPORT_INJURY_RISK"
+     ]
+    },
+    {
+     "day": "Tuesday",
+     "date": "2031-01-28",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Wednesday",
+     "date": "2031-01-29",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "upper",
+      "title": "Upper body",
+      "minutes": 15,
+      "main": [
+       "Dumbbell Bench Press",
+       "Single-Arm Dumbbell Row"
+      ],
+      "items": [
+       {
+        "name": "Lower-Body Mobility Flow",
+        "dose": "30 s · bodyweight",
+        "block": "prep",
+        "role": "mobility"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Serratus Foam-Roller Wall Slide",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Dumbbell Bench Press",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Couch Stretch",
+        "dose": "45 s · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "NO_PRACTICE_TODAY",
+      "IN_SEASON_KEEP_INTENSITY"
+     ]
+    },
+    {
+     "day": "Thursday",
+     "date": "2031-01-30",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_WITHIN_48H",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Friday",
+     "date": "2031-01-31",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "primer",
+      "focus": null,
+      "title": "Game-eve primer",
+      "minutes": 19,
+      "main": [
+       "Falling Start",
+       "Step-Behind Med-Ball Side Toss",
+       "Single-Arm Dumbbell Row"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Lateral Band Walk",
+        "dose": "2 × 10 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Bear Crawl",
+        "dose": "2 × 15 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Falling Start",
+        "dose": "2 × 3 reps · bodyweight",
+        "block": "power",
+        "role": "speed"
+       },
+       {
+        "name": "Step-Behind Med-Ball Side Toss",
+        "dose": "2 × 5 reps · light",
+        "block": "power",
+        "role": "power"
+       },
+       {
+        "name": "First-Touch Wall Rebounds (moving)",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Plank Shoulder Tap",
+        "dose": "2 × 15 reps · bodyweight",
+        "block": "accessory",
+        "role": "trunk"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_TOMORROW",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL"
+     ]
+    },
+    {
+     "day": "Saturday",
+     "date": "2031-02-01",
+     "game": true,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "gameDay",
+     "reasons": []
+    },
+    {
+     "day": "Sunday",
+     "date": "2031-02-02",
+     "game": false,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "NO_EXTRA_TRAINING",
+     "reasons": []
+    }
+   ],
+   "nextMonday": "Legs, 21 min",
+   "minutes": 55,
+   "changes": [],
+   "comparedWith": "base"
+  },
+  {
+   "id": "no-running",
+   "title": "The same week without running exercises (test filter, not in the app)",
+   "days": [
+    {
+     "day": "Monday",
+     "date": "2031-01-27",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "lower",
+      "title": "Legs",
+      "minutes": 21,
+      "main": [
+       "Single-side Goblet Squat",
+       "Romanian Deadlift"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Clamshell",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Single-side Goblet Squat",
+        "dose": "2 × 6 reps each side · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Romanian Deadlift",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-side Hamstring Slider Curl",
+        "dose": "2 × 6 reps each side · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "90/90 Hip Switch",
+        "dose": "10 reps · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL",
+      "IN_SEASON_KEEP_INTENSITY",
+      "SPORT_INJURY_RISK"
+     ]
+    },
+    {
+     "day": "Tuesday",
+     "date": "2031-01-28",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Wednesday",
+     "date": "2031-01-29",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "upper",
+      "title": "Upper body",
+      "minutes": 15,
+      "main": [
+       "Dumbbell Bench Press",
+       "Single-Arm Dumbbell Row"
+      ],
+      "items": [
+       {
+        "name": "Lower-Body Mobility Flow",
+        "dose": "30 s · bodyweight",
+        "block": "prep",
+        "role": "mobility"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Serratus Foam-Roller Wall Slide",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Dumbbell Bench Press",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Couch Stretch",
+        "dose": "45 s · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "NO_PRACTICE_TODAY",
+      "IN_SEASON_KEEP_INTENSITY"
+     ]
+    },
+    {
+     "day": "Thursday",
+     "date": "2031-01-30",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_WITHIN_48H",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Friday",
+     "date": "2031-01-31",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "primer",
+      "focus": null,
+      "title": "Game-eve primer",
+      "minutes": 15,
+      "main": [
+       "Medicine Ball Rotational Throw",
+       "Single-Arm Dumbbell Row"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Lateral Band Walk",
+        "dose": "2 × 10 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Bear Crawl",
+        "dose": "2 × 15 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Medicine Ball Rotational Throw",
+        "dose": "2 × 5 reps · light",
+        "block": "power",
+        "role": "power"
+       },
+       {
+        "name": "First-Touch Wall Rebounds (moving)",
+        "dose": "2 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "dose": "2 × 6 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Bird Dog",
+        "dose": "2 × 8 reps · bodyweight",
+        "block": "accessory",
+        "role": "trunk"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "IN_SEASON",
+      "GAME_TOMORROW",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL"
+     ]
+    },
+    {
+     "day": "Saturday",
+     "date": "2031-02-01",
+     "game": true,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "gameDay",
+     "reasons": []
+    },
+    {
+     "day": "Sunday",
+     "date": "2031-02-02",
+     "game": false,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "NO_EXTRA_TRAINING",
+     "reasons": []
+    }
+   ],
+   "nextMonday": "Legs, 21 min",
+   "minutes": 51,
+   "changes": [
+    {
+     "day": "Friday",
+     "before": "Game-eve primer, 19 min",
+     "after": "Game-eve primer, 15 min",
+     "removed": [
+      "Falling Start",
+      "Step-Behind Med-Ball Side Toss",
+      "Plank Shoulder Tap"
+     ],
+     "added": [
+      "Medicine Ball Rotational Throw",
+      "Bird Dog"
+     ],
+     "otherDose": []
+    }
+   ],
+   "comparedWith": "base"
+  },
+  {
+   "id": "preseason",
+   "title": "A pre-season week, for comparison",
+   "days": [
+    {
+     "day": "Monday",
+     "date": "2031-01-27",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "upper",
+      "title": "Upper body",
+      "minutes": 44,
+      "main": [
+       "Medicine Ball Rotational Throw",
+       "Dumbbell Bench Press",
+       "Single-Arm Dumbbell Row",
+       "Pull-Up"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Serratus Foam-Roller Wall Slide",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Medicine Ball Rotational Throw",
+        "dose": "3 × 5 reps · light",
+        "block": "power",
+        "role": "power"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "3 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Dumbbell Bench Press",
+        "dose": "3 × 8 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "dose": "3 × 8 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Band Neck Extension",
+        "dose": "2 × 12 reps · light band",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Pull-Up",
+        "dose": "2 × 8 reps · bodyweight",
+        "block": "accessory",
+        "role": "primary"
+       },
+       {
+        "name": "Incline Dumbbell Press",
+        "dose": "2 × 10 reps · moderate",
+        "block": "accessory",
+        "role": "primary"
+       },
+       {
+        "name": "Plank Shoulder Tap",
+        "dose": "2 × 15 reps · bodyweight",
+        "block": "accessory",
+        "role": "trunk"
+       },
+       {
+        "name": "Band-Assisted Nordic Curl",
+        "dose": "3 × 6 reps · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Lat Pulldown",
+        "dose": "2 × 10 reps · moderate",
+        "block": "accessory",
+        "role": "primary"
+       },
+       {
+        "name": "Couch Stretch",
+        "dose": "45 s · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "PRE_SEASON",
+      "NO_PRACTICE_TODAY",
+      "SPORT_INJURY_RISK"
+     ]
+    },
+    {
+     "day": "Tuesday",
+     "date": "2031-01-28",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "PRE_SEASON",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Wednesday",
+     "date": "2031-01-29",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "full",
+      "title": "Full body",
+      "minutes": 52,
+      "main": [
+       "Explosive Wall Reach Jump",
+       "Goblet Squat",
+       "Dumbbell Bench Press",
+       "Single-Arm Dumbbell Row"
+      ],
+      "items": [
+       {
+        "name": "Lower-Body Mobility Flow",
+        "dose": "30 s · bodyweight",
+        "block": "prep",
+        "role": "mobility"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Clamshell",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Explosive Wall Reach Jump",
+        "dose": "3 × 5 reps · bodyweight",
+        "block": "power",
+        "role": "power"
+       },
+       {
+        "name": "First-Touch Wall Rebounds (moving)",
+        "dose": "3 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Goblet Squat",
+        "dose": "3 × 8 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Dumbbell Bench Press",
+        "dose": "3 × 8 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "dose": "3 × 8 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Eccentric Step-Down",
+        "dose": "2 × 8 reps · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Plank Shoulder Tap",
+        "dose": "2 × 15 reps · bodyweight",
+        "block": "accessory",
+        "role": "trunk"
+       },
+       {
+        "name": "Single-side Hamstring Slider Curl",
+        "dose": "3 × 6 reps each side · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Adductor Ball Squeeze",
+        "dose": "2 × 8 reps · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Band Pull-Apart",
+        "dose": "2 × 15 reps · light",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Couch Stretch",
+        "dose": "45 s · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "PRE_SEASON",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL",
+      "WEEK_SETS_FULL",
+      "SPORT_INJURY_RISK",
+      "PULL_BALANCES_PUSH"
+     ]
+    },
+    {
+     "day": "Thursday",
+     "date": "2031-01-30",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "PRE_SEASON",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Friday",
+     "date": "2031-01-31",
+     "game": false,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "PRE_SEASON",
+      "NO_PRACTICE_TODAY",
+      "PLANNED_REST_DAY"
+     ]
+    },
+    {
+     "day": "Saturday",
+     "date": "2031-02-01",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "lower",
+      "title": "Legs",
+      "minutes": 49,
+      "main": [
+       "Split-Squat Jump",
+       "Single-side Goblet Squat",
+       "Romanian Deadlift",
+       "Hip Thrust"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Lateral Band Walk",
+        "dose": "2 × 10 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Split-Squat Jump",
+        "dose": "4 × 6 contacts · bodyweight",
+        "block": "power",
+        "role": "power"
+       },
+       {
+        "name": "First-Touch Wall Rebounds (moving)",
+        "dose": "3 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Single-side Goblet Squat",
+        "dose": "3 × 8 reps each side · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Romanian Deadlift",
+        "dose": "3 × 8 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Copenhagen Plank",
+        "dose": "2 × 20 s · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Spanish Squat",
+        "dose": "2 × 30 s · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Hip Thrust",
+        "dose": "2 × 10 reps · moderate",
+        "block": "accessory",
+        "role": "secondary"
+       },
+       {
+        "name": "Bird Dog",
+        "dose": "2 × 8 reps · bodyweight",
+        "block": "accessory",
+        "role": "trunk"
+       },
+       {
+        "name": "Single-side Hamstring Slider Curl",
+        "dose": "3 × 6 reps each side · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Kickstand RDL",
+        "dose": "2 × 8 reps · moderate",
+        "block": "accessory",
+        "role": "secondary"
+       },
+       {
+        "name": "90/90 Hip Switch",
+        "dose": "10 reps · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "PRE_SEASON",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL",
+      "SPORT_INJURY_RISK"
+     ]
+    },
+    {
+     "day": "Sunday",
+     "date": "2031-02-02",
+     "game": false,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "PRE_SEASON",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "NO_PRACTICE_TODAY",
+      "PLANNED_REST_DAY"
+     ]
+    }
+   ],
+   "nextMonday": "Upper body, 27 min",
+   "minutes": 145,
+   "changes": [],
+   "comparedWith": null
+  },
+  {
+   "id": "preseason-no-jumping",
+   "title": "The pre-season week without jumping (test filter, not in the app)",
+   "days": [
+    {
+     "day": "Monday",
+     "date": "2031-01-27",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "upper",
+      "title": "Upper body",
+      "minutes": 44,
+      "main": [
+       "Medicine Ball Rotational Throw",
+       "Dumbbell Bench Press",
+       "Single-Arm Dumbbell Row",
+       "Pull-Up"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Serratus Foam-Roller Wall Slide",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Medicine Ball Rotational Throw",
+        "dose": "3 × 5 reps · light",
+        "block": "power",
+        "role": "power"
+       },
+       {
+        "name": "First-Touch Wall Rebounds",
+        "dose": "3 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Dumbbell Bench Press",
+        "dose": "3 × 8 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "dose": "3 × 8 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Band Neck Extension",
+        "dose": "2 × 12 reps · light band",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Pull-Up",
+        "dose": "2 × 8 reps · bodyweight",
+        "block": "accessory",
+        "role": "primary"
+       },
+       {
+        "name": "Incline Dumbbell Press",
+        "dose": "2 × 10 reps · moderate",
+        "block": "accessory",
+        "role": "primary"
+       },
+       {
+        "name": "Plank Shoulder Tap",
+        "dose": "2 × 15 reps · bodyweight",
+        "block": "accessory",
+        "role": "trunk"
+       },
+       {
+        "name": "Band-Assisted Nordic Curl",
+        "dose": "3 × 6 reps · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Lat Pulldown",
+        "dose": "2 × 10 reps · moderate",
+        "block": "accessory",
+        "role": "primary"
+       },
+       {
+        "name": "Couch Stretch",
+        "dose": "45 s · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "PRE_SEASON",
+      "NO_PRACTICE_TODAY",
+      "SPORT_INJURY_RISK"
+     ]
+    },
+    {
+     "day": "Tuesday",
+     "date": "2031-01-28",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "PRE_SEASON",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Wednesday",
+     "date": "2031-01-29",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "full",
+      "title": "Full body",
+      "minutes": 48,
+      "main": [
+       "Medicine Ball Rotational Throw",
+       "Goblet Squat",
+       "Dumbbell Bench Press",
+       "Single-Arm Dumbbell Row"
+      ],
+      "items": [
+       {
+        "name": "Lower-Body Mobility Flow",
+        "dose": "30 s · bodyweight",
+        "block": "prep",
+        "role": "mobility"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Clamshell",
+        "dose": "10 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Medicine Ball Rotational Throw",
+        "dose": "3 × 5 reps · light",
+        "block": "power",
+        "role": "power"
+       },
+       {
+        "name": "First-Touch Wall Rebounds (moving)",
+        "dose": "3 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Goblet Squat",
+        "dose": "3 × 8 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Dumbbell Bench Press",
+        "dose": "3 × 8 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "dose": "3 × 8 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Eccentric Step-Down",
+        "dose": "2 × 8 reps · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Plank Shoulder Tap",
+        "dose": "2 × 15 reps · bodyweight",
+        "block": "accessory",
+        "role": "trunk"
+       },
+       {
+        "name": "Single-side Hamstring Slider Curl",
+        "dose": "3 × 6 reps each side · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Adductor Ball Squeeze",
+        "dose": "2 × 8 reps · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Pigeon Stretch",
+        "dose": "45 s · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "PRE_SEASON",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL",
+      "WEEK_SETS_FULL",
+      "SPORT_INJURY_RISK"
+     ]
+    },
+    {
+     "day": "Thursday",
+     "date": "2031-01-30",
+     "game": false,
+     "practice": true,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "PRE_SEASON",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "PRACTICE_TODAY",
+      "SUPPLEMENTAL_SESSION_NOT_NEEDED",
+      "SPORT_PROVIDES_CONDITIONING"
+     ]
+    },
+    {
+     "day": "Friday",
+     "date": "2031-01-31",
+     "game": false,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "PRE_SEASON",
+      "NO_PRACTICE_TODAY",
+      "PLANNED_REST_DAY"
+     ]
+    },
+    {
+     "day": "Saturday",
+     "date": "2031-02-01",
+     "game": false,
+     "practice": false,
+     "workout": {
+      "kind": "gymDevelopment",
+      "focus": "lower",
+      "title": "Legs",
+      "minutes": 47,
+      "main": [
+       "Med-Ball Scoop Toss",
+       "Single-side Goblet Squat",
+       "Romanian Deadlift",
+       "Hip Thrust"
+      ],
+      "items": [
+       {
+        "name": "World's Greatest Stretch",
+        "dose": "5 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Standing Hip Circles",
+        "dose": "6 reps · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Lateral Band Walk",
+        "dose": "2 × 10 m · bodyweight",
+        "block": "prep",
+        "role": "prep"
+       },
+       {
+        "name": "Med-Ball Scoop Toss",
+        "dose": "3 × 5 reps · light",
+        "block": "power",
+        "role": "power"
+       },
+       {
+        "name": "First-Touch Wall Rebounds (moving)",
+        "dose": "3 × 45 s",
+        "block": "skill",
+        "role": "skill"
+       },
+       {
+        "name": "Single-side Goblet Squat",
+        "dose": "3 × 8 reps each side · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Romanian Deadlift",
+        "dose": "3 × 8 reps · moderate",
+        "block": "primaryStrength",
+        "role": "primary"
+       },
+       {
+        "name": "Copenhagen Plank",
+        "dose": "2 × 20 s · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Spanish Squat",
+        "dose": "2 × 30 s · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Hip Thrust",
+        "dose": "2 × 10 reps · moderate",
+        "block": "accessory",
+        "role": "secondary"
+       },
+       {
+        "name": "Bird Dog",
+        "dose": "2 × 8 reps · bodyweight",
+        "block": "accessory",
+        "role": "trunk"
+       },
+       {
+        "name": "Single-side Hamstring Slider Curl",
+        "dose": "3 × 6 reps each side · bodyweight",
+        "block": "accessory",
+        "role": "accessory"
+       },
+       {
+        "name": "Kickstand RDL",
+        "dose": "2 × 8 reps · moderate",
+        "block": "accessory",
+        "role": "secondary"
+       },
+       {
+        "name": "90/90 Hip Switch",
+        "dose": "10 reps · bodyweight",
+        "block": "cooldown",
+        "role": "mobility"
+       }
+      ]
+     },
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "PRE_SEASON",
+      "NO_PRACTICE_TODAY",
+      "DEVELOPMENT_GOAL",
+      "SPORT_INJURY_RISK"
+     ]
+    },
+    {
+     "day": "Sunday",
+     "date": "2031-02-02",
+     "game": false,
+     "practice": false,
+     "workout": null,
+     "skipped": false,
+     "gate": "PLAN_AS_REVIEWED",
+     "reasons": [
+      "PRE_SEASON",
+      "LOWER_BODY_TRAINED_RECENTLY",
+      "NO_PRACTICE_TODAY",
+      "PLANNED_REST_DAY"
+     ]
+    }
+   ],
+   "nextMonday": "Upper body, 27 min",
+   "minutes": 139,
+   "changes": [
+    {
+     "day": "Wednesday",
+     "before": "Full body, 52 min",
+     "after": "Full body, 48 min",
+     "removed": [
+      "Explosive Wall Reach Jump",
+      "Band Pull-Apart",
+      "Couch Stretch"
+     ],
+     "added": [
+      "Medicine Ball Rotational Throw",
+      "Pigeon Stretch"
+     ],
+     "otherDose": []
+    },
+    {
+     "day": "Saturday",
+     "before": "Legs, 49 min",
+     "after": "Legs, 47 min",
+     "removed": [
+      "Split-Squat Jump"
+     ],
+     "added": [
+      "Med-Ball Scoop Toss"
+     ],
+     "otherDose": []
+    }
+   ],
+   "comparedWith": "preseason"
+  }
+ ]
+}

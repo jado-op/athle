@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Three ideas for ATHLE</title>
+<meta name="claude:search" content="Clickable phone prototype of three product ideas for the training app ATHLE: keep a physio's rule, try a changed week before deciding, and turn a coach's message into the week. Invented athlete, plans from ATHLE's workout engine.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#ECEBF1;--ink:#1A1820;--two:#5A5764;--line:#d3d1db;--tile:#fff;--lemon:#F2EC6B;--lilac:#5746A8;--red:#B3261E}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,-apple-system,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}h1{font-size:clamp(32px,5vw,46px);line-height:1.08;font-weight:500;letter-spacing:-.02em}h2{font-size:28px;line-height:1.15;font-weight:500;letter-spacing:-.015em}h3{font-size:20px;font-weight:500;line-height:1.25}
+.wrap{max-width:1080px;margin:0 auto;padding:40px 20px 72px}.lead{max-width:62ch;margin-top:14px;color:var(--two)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0}.tabs button,.chip{min-height:44px;padding:8px 18px;border-radius:22px;border:1px solid var(--line);background:var(--tile);color:inherit;font:inherit;cursor:pointer}
+.tabs [aria-selected=true],.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:48px;align-items:start}
+.phone{background:linear-gradient(#f8f7fb,#e6e4ef);border:1px solid var(--line);border-radius:44px;padding:28px 18px 24px;min-height:720px;display:flex;flex-direction:column;gap:14px}
+.card{border-radius:26px;padding:20px;background:var(--tile)}.lemon{background:linear-gradient(#e5df75,#F2EC6B 45%,#f4eec4)}.lilac{background:linear-gradient(#5d5877,#6353b4 50%,#5344a6);color:#fff}.lilac .two{color:#e4e0f5}
+.two{color:var(--two)}.small{font-size:15px;line-height:1.4}.lemon .two{color:#45430f}
+.btn{display:block;width:100%;min-height:50px;border:0;border-radius:25px;background:var(--ink);color:#fff;font:inherit;font-weight:500;cursor:pointer}.lilac .btn{background:#fff;color:var(--ink)}
+.lnk{display:block;width:100%;min-height:44px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.opts{display:grid;gap:8px;margin-top:14px}.opt{min-height:48px;text-align:left;padding:10px 16px;border-radius:16px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;cursor:pointer}.opt:disabled{color:#dcd8f2;background:transparent;border-color:#a59bd6;cursor:default}
+.day{display:grid;grid-template-columns:46px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.day:first-child{border:0}.same{color:var(--two)}
+.day button{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}.day button:focus-visible,button:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
+s{color:var(--two);text-decoration-thickness:1.5px}.new{background:var(--lemon);border-radius:6px;padding:1px 6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ex{list-style:none;padding:6px 0 2px;font-size:15px;line-height:1.45}.ex .new{font-weight:500}
+.msg{background:#dfe9dc;border-radius:20px 20px 20px 6px;padding:12px 16px}mark{background:var(--lemon);color:inherit;border-radius:4px;padding:0 3px}
+.got{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.got:first-of-type{border:0}
+.side h2{margin-bottom:10px}.side p+p,.side ul{margin-top:12px}.side ul{padding-left:20px}.side li{margin-top:6px}.box{margin-top:24px;padding-top:18px;border-top:1px solid var(--ink)}
+.push{margin-top:auto}[hidden]{display:none!important}
+@media(max-width:820px){.cols{grid-template-columns:1fr;gap:32px}.phone{max-width:390px;width:100%;margin:0 auto;min-height:640px}.wrap{padding-top:28px}}
+</style></head><body><div class="wrap">
+<h1>Three ideas for ATHLE</h1>
+<p class="lead">Tell ATHLE once. See what changes. Try it before you decide. A prototype to click through: nothing here is in the app, and Mia, 17, midfielder, is invented. The workouts are real output of ATHLE’s engine, run in our lab.</p>
+<div class="tabs" role="tablist" aria-label="Ideas"><button role="tab" data-t="rule">A rule from your physio</button><button role="tab" data-t="try">Try it first</button><button role="tab" data-t="msg">Bring the message</button></div>
+<div class="cols"><div class="phone" id="ph" role="tabpanel" aria-live="polite" tabindex="-1"></div><div class="side" id="sd"></div></div></div>
+<script>{
+const W=/*DATA*/;
+const ph=document.getElementById('ph'),sd=document.getElementById('sd');
+let S={t:'rule',step:0,who:'',opt:'',open:'',msg:0,kept:'',ask:''};
+const set=o=>{Object.assign(S,o);draw()};
+const label=(x)=>x.s?'Skipped':x.g?'Game':[x.p?'Practice':'',x.w?`${x.w.t}, ${x.w.m} min`:''].filter(Boolean).join(' + ')||'Nothing planned';
+const week=(id,from)=>W[id].d.map((x,i)=>{const o=from&&W[from].d[i],a=label(x),b=o&&label(o),c=from&&W[id].c[x.d],open=S.open===x.d;
+ const names=o&&o.w?o.w.i.map(k=>k[0]):[],gone=c?c.r:[];
+ const list=open&&(x.w||gone.length)?`<ul class="ex">${(x.w?x.w.i:[]).map(k=>`<li>${c&&names.length&&!names.includes(k[0])?`<span class="new">${k[0]}</span>`:k[0]} <span class="two">${k[1]}</span></li>`).join('')}${x.w?gone.map(n=>`<li><s>${n}</s></li>`).join(''):''}</ul>`:'';
+ const text=x.w?`<button data-open="${x.d}" aria-expanded="${open}">${a}</button>`:a;
+ return `<div class="day ${from&&!c?'same':''}"><span class="two">${x.d.slice(0,3)}</span><div>${c&&a!==b?`<s>${b}</s><br><span class="new">${text}</span>`:text}${c&&a===b?' <span class="new small">changed</span>':''}${list}</div></div>`}).join('');
+const changed=id=>Object.keys(W[id].c);
+const gym=id=>W[id].d.filter(x=>x.w&&!x.s).length;
+const V={
+rule(){
+ if(S.step===0)return[`<section class="card lilac"><h2>Did someone give you a rule?</h2><p class="two" style="margin-top:8px">Your physio, a doctor or your coach. ATHLE keeps to it.</p><div class="opts"><button class="opt" data-set='{"step":1}'>No jumping</button><button class="opt" disabled>No running</button><button class="opt" disabled>No pressing overhead</button><button class="opt" disabled>No legs the day before a game</button></div></section><p class="small two">In this prototype only the first one works.</p>`];
+ if(S.step===1)return[`<section class="card lilac"><h2>No jumping. Who said so?</h2><div class="opts">${['My physio','My doctor','My coach'].map(w=>`<button class="opt" data-set='{"step":2,"who":"${w}"}'>${w}</button>`).join('')}</div></section>`];
+ const w=S.who.replace('My','Your').toLowerCase();
+ if(S.step===2)return[`<section class="card lilac"><h2>Until when?</h2><p class="two" style="margin-top:8px">ATHLE doesn’t set the end. It asks you again.</p><div class="opts"><button class="opt" data-set='{"step":3}'>Until I’ve seen them again, around 14 March</button><button class="opt" data-set='{"step":3}'>I don’t know. Ask me each week</button></div></section>`];
+ if(S.step===3)return[`<section class="card lemon"><h2>No jumping</h2><p class="two" style="margin-top:4px">${w[0].toUpperCase()+w.slice(1)} said so. It stays until you say what they said next.</p></section><section class="card"><h3>Your week</h3><p class="small two" style="margin:4px 0 6px">Two workouts changed. Tap one to see how.</p>${week('preseason-no-jumping','preseason')}</section><button class="btn push" data-set='{"step":4,"open":""}'>Go to 14 March</button>`];
+ if(S.step===4)return[`<section class="card lilac"><h2>Have you seen ${w}?</h2><p class="two" style="margin-top:8px">The rule is still on: no jumping.</p><div class="opts"><button class="opt" data-set='{"step":5,"ask":"off"}'>Yes. I may jump again</button><button class="opt" data-set='{"step":5,"ask":"on"}'>Yes. Still no jumping</button><button class="opt" data-set='{"step":5,"ask":"on"}'>Not yet</button></div></section>`];
+ return[S.ask==='off'?`<section class="card lemon"><h2>The rule is off.</h2><p style="margin-top:8px">If something hurts, stop and tell us. Then the pain questions lead, not this page.</p></section>`:`<section class="card lemon"><h2>The rule stays.</h2><p style="margin-top:8px">No jumping. We’ll ask again next week.</p></section>`,`<button class="btn push" data-set='{"step":0,"open":""}'>Start again</button>`]},
+try(){
+ const o=[['second-game','I play an extra game on Wednesday'],['extra-practice','Extra practice on Wednesday'],['trip','I’m away Thursday and Friday'],['game-sunday','The game moves to Sunday'],['skip-gym','I skip Monday’s workout'],['exam-week','I have exams all week']];
+ if(S.kept)return[`<section class="card lemon"><h2>${S.kept==='no'?'Nothing changed.':'Done. This is your week.'}</h2></section><section class="card">${week(S.kept==='no'?'base':S.kept)}</section><button class="btn push" data-set='{"kept":"","opt":"","open":""}'>Try something else</button>`];
+ if(!S.opt)return[`<section class="card lilac"><h2>What if…?</h2><p class="two" style="margin-top:8px">Look first. Nothing changes until you say so.</p><div class="opts">${o.map(([k,l])=>`<button class="opt" data-set='{"opt":"${k}","open":""}'>${l}</button>`).join('')}</div></section><section class="card"><h3>Your week now</h3>${week('base')}</section>`];
+ const n=changed(S.opt).length,a=gym('base'),b=gym(S.opt);
+ return[`<section class="card lemon"><h2>${n?`${n} ${n===1?'day':'days'} would change.`:'Your training stays the same.'}</h2><p class="two" style="margin-top:6px">“${o.find(q=>q[0]===S.opt)[1]}.” ${n?(a===b?`Still ${b} workouts`:`${b} workouts instead of ${a}`)+`, ${W[S.opt].m} minutes instead of ${W.base.m}.`:'Exams don’t change this week’s workouts.'}</p></section><section class="card">${week(S.opt,'base')}</section><p class="small two">This is what your plan would do. How tired you’d be, nobody can calculate.</p><div class="push"><button class="btn" data-set='{"kept":"${S.opt}","open":""}'>Keep it</button><button class="lnk" data-set='{"kept":"no","open":""}'>Leave it as it is</button></div>`]},
+msg(){
+ const M=[{x:'Hi all, <mark>Saturday’s game is moved to Sunday</mark>, same time. Bus 8:15, bring both kits',g:[['Game','Sunday, 11:00'],['Was','Saturday']],note:'Bus 8:15, both kits',w:'game-sunday'},
+ {x:'<mark>Extra practice Wednesday at 5!</mark> Everyone please. Who has the ball bag??',g:[['Practice','Wednesday, 17:00']],note:'',w:'extra-practice'},
+ {x:'Saturday: <mark>meet at 9:15, kickoff 10:30</mark> vs Rovers. <mark>No practice next Tuesday</mark>',g:[['Game against Rovers','Saturday, 10:30'],['Be there','9:15']],note:'',q:1}];
+ const m=M[S.msg];
+ if(S.step===0)return[`<h2>Team chat</h2>`,...M.map((k,i)=>`<div><div class="msg">${k.x.replace(/<\/?mark>/g,'')}</div><button class="lnk" style="text-align:left;text-decoration:underline;text-underline-offset:4px" data-set='{"step":1,"msg":${i},"ask":"","open":""}'>Share to ATHLE</button></div>`)];
+ if(S.step===1)return[`<div class="msg small">${m.x}</div><section class="card"><h3>ATHLE understood</h3><div style="margin-top:6px">${m.g.map(([a,b])=>`<div class="got"><span class="two">${a}</span><span>${b}</span></div>`).join('')}${m.note?`<div class="got"><span class="two">Note</span><span>${m.note}</span></div>`:''}</div>${m.q?`<p style="margin-top:12px">“Next Tuesday”: which one?</p><div style="display:flex;gap:8px;margin-top:8px">${['4 February','11 February'].map(q=>`<button class="chip" aria-pressed="${S.ask===q}" data-set='{"ask":"${q}"}'>${q}</button>`).join('')}</div>`:''}</section><p class="small two">In the app you could correct each line. Only the marked words would be kept, not the message.</p><div class="push"><button class="btn" ${m.q&&!S.ask?'disabled style="opacity:.45"':''} data-set='{"step":2}'>Save</button><button class="lnk" data-set='{"step":0}'>Not now</button></div>`];
+ return[`<section class="card lemon"><h2>${m.w?'Saved. Your week changes.':'Saved.'}</h2><p class="two" style="margin-top:6px">${m.w?`${changed(m.w).length} days are different.`:`No practice on ${S.ask}. This week’s training stays as it is.`}</p></section>${m.w?`<section class="card">${week(m.w,'base')}</section>`:''}<button class="btn push" data-set='{"step":0,"open":""}'>Back to the chat</button>`]}
+};
+const SIDE={
+rule:`<h2>The person who examined you leads.</h2><p>A physio sets a limit. Today ATHLE can’t know about it. Here it becomes a rule with a name behind it, and every workout keeps to it.</p><div class="box"><h3>What is real here</h3><ul><li>The two weeks come from the engine, a pre-season week with and without jumps. The filter that takes jumps out exists only in our test, not in the app.</li><li>Many athletes return too early after a concussion or knee surgery. That is well documented. That a feature like this helps is not.</li></ul></div><div class="box"><h3>Before anyone builds it</h3><ul><li>Physios have to confirm the list of rules.</li><li>Some drills still carry the wrong label, so a skipping drill could slip through.</li><li>ATHLE never judges a rule and never ends one by itself.</li></ul></div>`,
+try:`<h2>See the week before you say yes.</h2><p>Someone asks you to play an extra game. You look at both weeks, then decide. Nothing is saved until you keep it.</p><div class="box"><h3>What is real here</h3><ul><li>All six changes are real plans from the engine. Tap a workout to see its exercises.</li><li>A cycling app already lets riders look ahead. For a school and team week we found none.</li></ul></div><div class="box"><h3>What looks wrong to us</h3><ul><li><b>Exams:</b> the engine names exams as a reason, but this week stays identical.</li><li><b>Extra practice and the trip:</b> gym time goes up, from 55 to 63 minutes. A coach should look at that.</li><li>A preview makes such oddities visible. That is a good reason to build it, and to settle them first.</li></ul></div>`,
+msg:`<h2>The plan is already in the chat.</h2><p>Share the message instead of typing it again. You see what ATHLE understood, next to the original, before anything is saved.</p><div class="box"><h3>What is real here</h3><ul><li><b>The reading on this screen is scripted.</b> The changed weeks after it are real engine output.</li><li>We gave the app’s real reader 40 invented messages. 13 right, 7 partly, 11 missed and 9 wrong. It took “meet at 9:15, kickoff 10:30” as a game at 9:15.</li></ul></div><div class="box"><h3>Before anyone builds it</h3><ul><li>Ask athletes to show their last schedule change. We found no study showing that this problem is common.</li><li>Apps that turn messages into calendar entries exist. What we didn’t find is one that then changes your training.</li></ul></div>`};
+const tabs=[...document.querySelectorAll('[data-t]')];
+function draw(){ph.innerHTML=V[S.t]().join('');sd.innerHTML=SIDE[S.t];tabs.forEach(b=>{b.setAttribute('aria-selected',b.dataset.t===S.t);b.tabIndex=b.dataset.t===S.t?0:-1})}
+tabs.forEach((b,i)=>{b.onclick=()=>set({t:b.dataset.t,step:0,opt:'',open:'',kept:'',ask:'',who:''});b.onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){const n=tabs[(i+k+tabs.length)%tabs.length];n.click();n.focus()}}});
+ph.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.open){const d=b.dataset.open;set({open:S.open===d?'':d});ph.querySelector(`[data-open="${d}"]`)?.focus();return}if(b.dataset.set){set(JSON.parse(b.dataset.set));ph.focus({preventScroll:true})}});
+draw()
+}</script></body></html>

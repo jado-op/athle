@@ -45,7 +45,7 @@ All people are invented. The first three can be [tried in the prototype](prototy
 5. On Friday evening the phone says "Tomorrow: game, 11:00. Bus 8:15."
 
 **If it can't read it:** "I found no date here. Tap the day it belongs to." Never an empty error.
-**If it was wrong:** The saved event still shows the original sentence, so she sees why.
+**If it was wrong:** The saved event still shows the sentence it came from, so she sees why. The rest of the message, with other people's names, isn't kept.
 **First version:** copied text only, English and German, dates and changes. Photos later.
 **Must be true:** no wrong date is ever saved without having been shown.
 

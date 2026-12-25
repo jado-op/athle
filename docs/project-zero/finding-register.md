@@ -165,6 +165,11 @@ C4 needs no server table for competitions, unlike noted above. Only the parent p
 H1 to H5, the Home card on Jacob's branch: [findings](stage-7/01-home.md). High: H1 (a reason can be shown though the workout is identical, 174 of 2,436 pairs).
 K-1 is answered in the [pilot](campus-pilot/README.md) for ten ideas. The app's own questions are unchanged.
 
+## Zero to one
+
+ZO-1 (high, run): Tell offers the opposite or a wrong day for some ordinary team messages, for example "ist abgesagt" and "Saturday the 18th". 9 of 40 invented messages. [Table](experiments/zero-to-one/results.md). Jacob's branch has a new reader: test the same messages there first.
+ZO-2 (medium, run): in one in-season week, an extra practice or a trip raises workout time from 55 to 63 minutes, and an exam week changes nothing. For a coach to judge.
+
 *N5 stands under privacy only because the safety gate and the wipe were checked together; it is a safety fault.*
 
 ## Corrections by commit
