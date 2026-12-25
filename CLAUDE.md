@@ -9,9 +9,11 @@ The repo is public: no secrets, key IDs or server internals go in this file.
 
 Read docs/START-HERE.md first. Verify remote master, open assignments, scopes and lock, relevant
 specification and latest task handover, local changes and actual environment. Read the product rules below.
-Obtain editing authority through docs/ENGINEERING-WORKFLOW.md before changing files. Continue only
+Edit on your own task branch. Master needs the lock (docs/ENGINEERING-WORKFLOW.md). Continue only
 assigned work, recording checkpoints continuously. Reviews are read-only. Keep docs/HANDOVER.md as
-the workstream index. Jacob owns product, price and distribution decisions. Dominik uses English.
+the workstream index. Who decides what: docs/WORKING-AGREEMENT.md (2026-12-25). Dominik directs product, features and
+UI/UX, Jacob the technical side, infrastructure, prices and releases. Routine work needs no yes from the other founder;
+"owner" in older rules below means a recorded decision, not a person to ask each time. Dominik uses English.
 Respond to Jacob in German unless directed otherwise. Use $HOME in commands.
 
 ## What this is
@@ -695,7 +697,7 @@ Respond to Jacob in German unless directed otherwise. Use $HOME in commands.
   The website's pixel world and map are off (`WORLD_ENABLED` in `website/src/parts.mjs`; ChatGPT images) — never delete them.
 - Every milestone ships with real, reachable UI — no headless engine code, no
   placeholder or debug text.
-- Direct master only. Follow docs/ENGINEERING-WORKFLOW.md for coordinated integration and
+- Task branches, one per task; master only through docs/ENGINEERING-WORKFLOW.md after independent review. See
   docs/RELEASES.md for the existing owner instructions, exceptions and unresolved release conflict.
   An engineering assignment grants no new release authority.
 - Use CI for the app outside the authorized Mac session, except the Foundation-only

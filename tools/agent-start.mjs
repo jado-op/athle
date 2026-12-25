@@ -13,6 +13,7 @@ const row = (body,key)=>body.split('\n').find(l=>l.startsWith(key+':'))?.slice(k
 const safe = text=>text.replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g,'');
 
 export function advise({dirty,branch,local,remote,lock,tasks,originOK},agent,human) {
+  if(originOK && /^(claude|codex)\/./.test(branch)) return 'Task branch '+branch+': continue your assignment, no lock needed. See docs/WORKING-AGREEMENT.md. Master needs review and the lock.';
   if(!originOK || branch!=='master') return 'STOP: inspect checkout and origin. Do not switch automatically.';
   if(dirty) return 'STOP: preserve local changes and identify their owner.';
   if(local!==remote) return 'STOP: compare with remote, inspect any unpublished commits and refresh safely.';

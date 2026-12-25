@@ -3,7 +3,7 @@
 [Start here](START-HERE.md). Read remote [issues](https://github.com/jado-op/athle/issues) and
 [lock](https://github.com/jado-op/athle/blob/master/WORK-LOCK.md) for current assignments. UTC snapshot
 2026-12-16. Preserve each stream. Detailed handovers, tests, checkpoints and next actions belong on that issue.
-See [roadmap](ROADMAP.md), [decisions](DECISIONS.md) and [release evidence](RELEASES.md).
+See [roadmap](ROADMAP.md), [decisions](DECISIONS.md), [working agreement](WORKING-AGREEMENT.md) and [release evidence](RELEASES.md).
 Last verified upload 282. Live Campus 6 and animations 11. Do not reuse a build number.
 
 ## Now
@@ -19,4 +19,4 @@ Last verified upload 282. Live Campus 6 and animations 11. Do not reuse a build 
 | [Campus 3.2A #12](https://github.com/jado-op/athle/issues/12) | Suggested next Codex development task after approval and assignment. [Contract](specifications/CAMPUS-3.2A.md) first. [Audit](CAMPUS-AUDIT-EF1.md) and [A–G](specifications/README.md) remain proposals. |
 | Validation and launch | No new assignment. Await [professional review #31](https://github.com/jado-op/athle/issues/31), device evidence and release decisions. Preserve existing content review issues #3–6. |
 
-No assigned work means report the specific ambiguity. A paused task never becomes somebody else's by default.
+No assigned work: pick the next step of your founder's current assignment, or ask them. A paused task never becomes somebody else's by default.
