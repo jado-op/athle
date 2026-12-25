@@ -73,9 +73,13 @@ Home has [one card with 17 possible states](01-home.md). It never moves its cont
 
 **A · Calm Light** is closest to today. **B · Team Sheet** crosses out what changed, like a coach with a blue pencil. **C · Long Exposure** draws the athlete along a line of time.
 
-**We recommend A, with B's crossed-out change and C's four lines on the Twin.** [All pictures, light, dark and large text](../design/README.md)
+**We recommend a mix, D:** A, with B's crossed-out change and C's four lines on the Twin.
 
-It keeps nearly everything Jacob has built on his branch. These are drawings, not app screens.
+![The recommended mix](../design/d-recommended-mix-light.jpg)
+
+[All pictures, light, dark and large text](../design/README.md)
+
+It keeps nearly everything Jacob has built on his branch. One thing it changes: the body on the Twin becomes small, and Jacob wanted it large. These are drawings, not app screens.
 
 ## 8 · How to stand among others
 
@@ -127,7 +131,7 @@ Only the ones that hold something up. The [stage 2 list](../stage-2/00-stage-2-r
 |---|---|---|---|
 | **Z1** | Is "it listens" the one thing? | Yes, until the comparison or the athletes say otherwise | Both |
 | **Z2** | One shared list of facts before new screens? | Yes, grown from Jacob's | Both |
-| **Z3** | Which look? | A with one idea each from B and C | Both |
+| **Z3** | Which look? | D, the mix. If the large body stays, A's Twin instead | Both |
 | **Z4** | Recovery % and Strain | Hide until known, words before numbers | Jacob, it's his decision of 8 December |
 | **Z5** | Four additions to an event | Yes | Jacob |
 | **Z6** | May an unconfirmed event ease training? | No. Ask a week before | Both, coach |
