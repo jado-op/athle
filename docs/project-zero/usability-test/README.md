@@ -66,4 +66,4 @@ Decide **before** the first athlete what would change your mind. With six people
 
 ## After
 
-Then destroy the list that connects names with notes. Send only the anonymous notes to the project, not to the public repository.
+Destroy the list that connects names with notes. Send only the anonymous notes to the project, not to the public repository.
