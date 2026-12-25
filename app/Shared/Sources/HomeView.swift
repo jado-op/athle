@@ -98,6 +98,8 @@ struct HomeView: View {
 
     /// The Health workout `WorkoutCheckSheet` asks about.
     @State private var checkSession: Session?
+    /// "I recorded it incorrectly": the workout to correct.
+    @State private var editLog: Session?
     @State private var checkStartStep: WorkoutCheckSheet.Step = .effort
 
     enum HomeSheet: String, Identifiable {
@@ -105,6 +107,8 @@ struct HomeView: View {
         /// "How hard was it, what did it train?" after a workout from Apple Health.
         case workoutCheck
         case experience
+        /// "Something hurt" after reps were missing twice, and the next season's dates.
+        case painPick, nextSeason
         var id: String { rawValue }
     }
 
@@ -467,6 +471,12 @@ struct HomeView: View {
                     SessionHistoryView()
                 case .experience:
                     ExperienceEditorSheet(onSaved: { onPlanInputsChanged() })
+                case .painPick:
+                    PainPickSheet()
+                case .nextSeason:
+                    if let sport = athlete.activeSport {
+                        NextSeasonSheet(sport: sport, offer: NextSeasonStore.offer(athlete), onSaved: onPlanInputsChanged)
+                    }
                 case .dayStatus:
                     DayStatusSheet(current: status) { newStatus, days in
                         DayStatusStore.set(newStatus, days: days)
@@ -1421,6 +1431,42 @@ struct HomeView: View {
                     }
                     .transition(noticeTransition)
                 }
+                // Reps missing twice in a row at one weight: "What was it?" — once, skippable (`LiftQuestion`).
+                if let ask = LiftQuestionStore.due(athlete, catalogue: catalogue) {
+                    LiftQuestionCard(ask: ask, name: catalogue.item(ask.slug)?.name ?? displayName(forSlug: ask.slug)) { answer in
+                        LiftQuestionStore.markAsked(ask.slug)
+                        withAnimation { revision += 1 }
+                        switch answer {
+                        case .hurt: activeSheet = .painPick
+                        case .wrongLog:
+                            editLog = athlete.sessions.filter { $0.sets.contains { $0.itemSlug == ask.slug } }.max { $0.startedAt < $1.startedAt }
+                        default: break
+                        }
+                    } onWeight: { kg in
+                        LiftQuestionStore.setOwnWeight(kg, for: ask.slug)
+                        LiftQuestionStore.markAsked(ask.slug)
+                        withAnimation { revision += 1 }
+                    }
+                    .transition(noticeTransition)
+                }
+                // The season and its recovery weeks are over: the next one is offered, never assumed.
+                if let offer = NextSeasonStore.offer(athlete), let sport = athlete.activeSport {
+                    NextSeasonCard(offer: offer) { dates in
+                        sport.seasonStart = dates.start
+                        sport.seasonEnd = dates.end
+                        try? modelContext.save()
+                        withAnimation { revision += 1 }
+                        onPlanInputsChanged()
+                    } onEdit: {
+                        activeSheet = .nextSeason
+                    } onOtherSport: {
+                        searchDestination = SearchBox(target: .sports)
+                    } onLater: {
+                        NextSeasonStore.quiet(sport.sportSlug)
+                        withAnimation { revision += 1 }
+                    }
+                    .transition(noticeTransition)
+                }
                 // Set up before the setup asked: until they say, the plan assumes some experience (Project Zero A3).
                 if TrainingExperience.wasNeverAsked {
                     ExperienceAskCard { activeSheet = .experience }
@@ -1456,6 +1502,7 @@ struct HomeView: View {
                 } else if !scheduleIsSet && status == .active { scheduleCard }
             }
             .sheet(item: $weekReview) { WeekReviewSheet(content: $0) }
+            .sheet(item: $editLog, onDismiss: { onPlanInputsChanged() }) { SessionEditSheet(session: $0, catalogue: catalogue) }
         }
     }
 

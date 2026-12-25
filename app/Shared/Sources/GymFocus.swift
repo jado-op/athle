@@ -122,6 +122,8 @@ public struct GymHistory: Sendable, Equatable {
     public var stalledAnchors: Set<String>
     /// Regions with a stalled anchor.
     public var stalledRegions: Set<GymRegion>
+    /// Regions with a lift that may be on a plateau (`LiftStanding`): only then is a related lift explained by it.
+    public var plateauRegions: Set<GymRegion> = []
     /// The accessories of the last session per focus, so the next one rotates.
     public var lastAccessories: [GymFocus: Set<String>]
     /// Hours slept last night when a watch or Health measured it (nil: not measured).
@@ -453,7 +455,9 @@ public enum GymAdvisor {
         }
         var notes: [String] = []
         if let legsNote { notes.append(legsNote) }
-        if let region = focus.regionsInOrder.first(where: history.stalledRegions.contains) { notes.append(tr("\(region.title) stalled — new angle on it")) }
+        if let region = focus.regionsInOrder.first(where: history.plateauRegions.contains) {
+            notes.append(tr("No new best lately on a main lift (\(region.title)), so a related one may take its place"))
+        }
         if day.daysToNextGame == 2, notToday[.lower] == nil {
             notes.append(focus.regions.contains(.lower) ? tr("\(day.event) in two days, so legs stay short and light") : tr("\(day.event) in two days, legs stay fresh"))
         } else if day.phase == .inSeason, focus.regions.contains(.lower), (history.daysSince[.lower] ?? 14) >= 8 {

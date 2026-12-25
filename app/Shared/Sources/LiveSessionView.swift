@@ -1364,6 +1364,13 @@ public struct LiveSessionView: View {
         }
 
         guard lastSession != nil else { return }
+        // The weight the athlete picked after "Too heavy": the last word, and only ever lighter than the target.
+        defer {
+            if let own = LiftQuestionStore.ownWeight(slug), own < weightKg {
+                weightKg = own
+                targetNote = "The weight you picked. Change it any time."
+            }
+        }
         let age = PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: .now)
         let calendar = Calendar.current
         func isDeload(_ date: Date) -> Bool {
@@ -1645,6 +1652,8 @@ public struct LiveSessionView: View {
         OpenWorkoutStore.clear()
         // Home says what the twin makes of it ("legs ready again Sunday").
         TwinPulse.afterWorkout(athlete, session: session, catalogue: catalogue)
+        // The reps it asked for: only so that reps missing twice in a row can be asked about (`LiftQuestion`).
+        LiftQuestionStore.finished(session: session.clientId, items: queue, decision: planned?.decision, loggedSlugs: Set(session.sets.map(\.itemSlug)))
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
         let sessionRef = session
         let sportSlug = athlete.activeSport?.sportSlug

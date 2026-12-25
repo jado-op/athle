@@ -224,7 +224,9 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
         let session = TodayEngine.todaysWorkout(athlete: athlete, week: week, catalogue: catalogue, calendar: calendar)
         let items = (session?.items ?? []).map { item -> WatchPlanItem in
             let catalogueItem = catalogue.item(item.itemSlug)
-            let last = lastWeight(athlete, slug: item.itemSlug)
+            // The weight the athlete picked after "Too heavy" (`LiftQuestion`) counts here too: only ever lighter.
+            let own = LiftQuestionStore.ownWeight(item.itemSlug)
+            let last = lastWeight(athlete, slug: item.itemSlug).map { min($0, own ?? $0) }
             var planned = WatchPlanItem(
                 itemSlug: item.itemSlug, name: catalogueItem?.name ?? displayName(forSlug: item.itemSlug),
                 doseKind: item.dose.kind, sets: item.dose.sets, reps: item.dose.reps, seconds: item.dose.seconds,

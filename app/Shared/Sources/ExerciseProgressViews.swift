@@ -174,6 +174,26 @@ struct ExerciseProgressDetailView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Where the lift stands (`LiftStanding`); nothing for exercises without a weight.
+    private var standing: LiftStanding? {
+        guard sets.contains(where: { ($0.weightKg ?? 0) > 0 }) else { return nil }
+        return LiftStanding.of(LiftQuestionStore.lifts(sessions, only: slug)[slug] ?? [], learning: TrainingExperience.current == .beginner, today: .now)
+    }
+
+    private func standingCard(_ standing: LiftStanding) -> some View {
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            Text(standing.title)
+                .scaledFont(size: 17, weight: .medium, relativeTo: .body)
+                .foregroundStyle(AppTheme.ink)
+            Text(standing.detail { WeightUnit.current.format(kg: $0) })
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .cardStyle(padding: Layout.tile)
+        .accessibilityElement(children: .combine)
+    }
+
     private var changeLine: String {
         let best = ExerciseProgress.bestLabel(sets).map { tr("Best \($0)") } ?? "Nothing measured yet"
         guard let change else { return best }
@@ -187,6 +207,7 @@ struct ExerciseProgressDetailView: View {
                 Headline([.strong(name), .soft(" · \(countedNoun(points.count, "session"))")], size: 32)
                     .padding(.bottom, Space.s)
                 latestCard
+                if let standing { standingCard(standing) }
                 VStack(alignment: .leading, spacing: Space.s) {
                     Text("Best set each session")
                         .font(.footnote.weight(.medium))

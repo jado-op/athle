@@ -264,6 +264,13 @@ enum GymHistoryBuilder {
                                  stalledRegions: Set(stalled.compactMap { regionOf[$0] }), lastAccessories: lastAccessories,
                                  measuredSleepHours: sleep?.lastNight, measuredSleepAverage: sleep?.average,
                                  recoveryOverride: recoveryOverride.compactMapValues { $0 })
+        if !stalled.isEmpty {
+            let lifts = LiftQuestionStore.lifts(athlete.sessions, now: now, calendar: calendar)
+            let learning = TrainingExperience.current == .beginner
+            history.plateauRegions = Set(stalled.filter {
+                LiftStanding.of(lifts[$0] ?? [], learning: learning, today: now, calendar: calendar) == .possiblePlateau
+            }.compactMap { regionOf[$0] })
+        }
         history.legsUsualDays = legsUsual
         history.legsTwinDays = legsTwin
         history.legCardio = legCardio
