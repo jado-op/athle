@@ -151,6 +151,10 @@ T1 to T13 are described in [stage 3](stage-3/00-training-and-development.md#what
 X1 to X17, the app as an athlete sees it: [findings](stage-4/01-findings.md). High and still open on this branch: X1 (half-translated sentences, pain text included),
 X2 (recovery shown before the check-in), X6, X7 and X12 (large text). X3 and X4 are corrected here and not on master.
 
+## Stage 5
+
+K-1 to K-10, Campus: [evidence](stage-5/02-evidence.md). High and open: K-1 (the longest answer is best in 128 of 141 questions) and K-2 (the same questions return).
+
 *N5 stands under privacy only because the safety gate and the wipe were checked together; it is a safety fault.*
 
 ## Corrections by commit
