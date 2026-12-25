@@ -35,17 +35,21 @@ For Dominik, Jacob and the product strategist. 2026-12-23. Everything about athl
 | 12 Three concepts | [Concepts](07-three-concepts.md), one athlete, one season |
 | Safety follow-up | [Coverage and what is open](08-safety-coverage.md) |
 
-## Decisions for Dominik
+## Decisions for Dominik: all five taken on 2026-12-25
 
-| # | Question | We recommend |
+Built on this branch in `3ca5e95`, not on master: D2, D3, D4. Not built: smaller weights and season planning (D1), they wait for the coach and for J2 and J6.
+
+| # | Question | Decided |
 |---|---|---|
-| **D1** | Which direction? | "A with a voice, then B" |
-| **D2** | May ATHLE ask *why* after repeated misses (one tap)? | Yes. The most useful single change |
-| **D3** | Replace "stalled"? | Yes: "Keeping strength" when ATHLE holds, the question when reps are missed |
-| **D4** | May a finished season offer the next one, confirmed by the athlete? | Yes |
-| **D5** | Who finds the youth strength coach, and when? | Now. Most of what follows waits for it |
+| **D1** | Which direction? | **Yes**: honest progression first, then intelligent season planning |
+| **D2** | May ATHLE ask *why* after repeated misses (one tap)? | **Yes, in principle**: optional, short, not after every miss. Pain goes the existing safety way |
+| **D3** | Replace "stalled"? | **Yes**. "Keeping strength" only when holding is really the aim |
+| **D4** | May a finished season offer the next one, confirmed by the athlete? | **Yes**, with editable dates |
+| **D5** | Who finds the youth strength coach, and when? | **Dominik**. [Package to send](coach-review-short.md) |
 
-## Decisions for Jacob
+## To settle with Jacob
+
+Under the [working agreement](../../WORKING-AGREEMENT.md) these stay coordinated, because they change training amounts (J0 to J5) or stored data (J6).
 
 | # | Question | We recommend |
 |---|---|---|

@@ -1,7 +1,7 @@
 # Finding register
 
 The one list of what Project Zero found and where each point stands. Updated in the same commit as any change of status.
-Last updated 2026-12-23. Corrections are on `claude/vigilant-hypatia-r1rwtg`, **not on master and in no build**.
+Last updated 2026-12-25. Corrections are on `claude/vigilant-hypatia-r1rwtg`, **not on master and in no build**.
 
 **How to read it**
 
@@ -128,13 +128,13 @@ T1 to T13 are described in [stage 3](stage-3/00-training-and-development.md#what
 | ID | What the athlete gets | Status | Proof | Next |
 |---|---|---|---|---|
 | T13 | One step up at almost every good workout | **corrected** (`ec3dc3e`), not on master | Linux, Xcode green | Review; Jacob confirms (J0) |
-| T1 | Misses reps, gets the same weight again (29 of 9,108 times less) | decision D2, J2, coach | [four years](stage-3b/02-four-years.md) | Ask why, offer less |
+| T1 | Misses reps, gets the same weight again (29 of 9,108 times less) | **partly** (`3ca5e95`): ATHLE asks why, the athlete can set their own lighter weight. Suggesting one: J2, coach | [four years](stage-3b/02-four-years.md) | Ask why, offer less |
 | T2 | "One more steady session" that never comes | open | run | Change the sentence |
 | T3 | 2.5 kg steps for light weights too | coach | run | Smaller steps or reps first |
-| T4 | "Stalled" on 70 % of gym days for the most reliable athlete | decision D3 | run | "Keeping strength" |
+| T4 | "Stalled" on 70 % of gym days for the most reliable athlete | **corrected** (`3ca5e95`), not on master | Linux | Review |
 | T5 | Experience asked once; **changing it doubles the sets overnight** | decision J4, coach | [clean test](experiments/four-years/levels.txt) | Come in over weeks |
-| T6 | No second season; year four is all off-season | decision D4 | run | Offer the next season |
-| T7 | No direction beyond two weeks | decision D1 | run | Concept B |
+| T6 | No second season; year four is all off-season | **corrected** (`3ca5e95`), not on master: offered, never set without the athlete | Linux | Mac check, review |
+| T7 | No direction beyond two weeks | direction decided (D1), not built | run | Coach, then J6, then concept B |
 | T8 | No ceiling for hand-held weights | coach | run | Offer another exercise |
 | T9 | Easier week counted from the sign-up date | coach | read | After hard weeks |
 | T10 | Only one sport counts | open | run | Practice of both first |
@@ -145,6 +145,11 @@ T1 to T13 are described in [stage 3](stage-3/00-training-and-development.md#what
 | T16 | Jumps on two days in a row: 50 of 60 landing exercises are not remembered (cause of N20) | decision J3 | run, 84 times | Count the dose, not the group (`TodayEngine.swift:395`) |
 | T17 | "30 minutes" changes nothing on gym days (part of N10) | decision J5 | run; app code read (`GymStore.swift:338`) | Ceiling for the gym planner |
 | T18 | Same weight, or more, after six and more weeks away (11 of 11) | coach | run | Start below, together with the athlete |
+
+## Stage 4
+
+X1 to X17, the app as an athlete sees it: [findings](stage-4/01-findings.md). High and still open on this branch: X1 (half-translated sentences, pain text included),
+X2 (recovery shown before the check-in), X6, X7 and X12 (large text). X3 and X4 are corrected here and not on master.
 
 *N5 stands under privacy only because the safety gate and the wipe were checked together; it is a safety fault.*
 
@@ -164,5 +169,6 @@ T1 to T13 are described in [stage 3](stage-3/00-training-and-development.md#what
 | `86f3d56` | N23: head-injury pause |
 | `6455435`, `ec3dc3e` | T13: tests first, then the weight rule |
 | `c78dd52` | Screen tests for illness and head-injury pause |
+| `3ca5e95` | Asking why after missed reps, offering the next season, no more "stalled" |
 
 No training volume, formula or medical rule was added. Two existing rules reach further than before: the 14-day comeback also holds the weight (A6), and temperature no longer counts alone (C3).

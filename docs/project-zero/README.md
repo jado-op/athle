@@ -14,8 +14,8 @@ The audit is `docs/project-zero/`. Product corrections (stage 1B) are separate c
 | 1C | [Safety: every way into a workout](03-safety-gate.md) (N5, N6) and the [privacy handover](04-privacy-handover.md) (N2) | Corrected on this branch. Reviewed: right approach, [fixes required](stage-3b/08-safety-coverage.md) |
 | 2 | [Founder report](stage-2/09-founder-report.md), [summary](stage-2/00-stage-2-report.md) (2, 3, 10) | Done, awaiting decisions |
 | 3 | Training engine and long-term development (4, 7, 9) | [First report](stage-3/00-training-and-development.md) and [evidence](stage-3/01-evidence.md); continues |
-| 3B | [Long-term athlete development](stage-3b/README.md): weight rule corrected (T13), four simulated years, three concepts, coach package | Done, awaiting decisions, review and a professional |
-| 4 | Every screen, accessibility, design (8) | Open. Reuse the walk-throughs of branch `ux-audit` first |
+| 3B | [Long-term athlete development](stage-3b/README.md): weight rule corrected (T13), four simulated years, three concepts, [short package for a coach](stage-3b/coach-review-short.md) | Done. Dominik decided D1 to D5 on 2026-12-25; the first three are built on this branch. Open: review and a professional |
+| 4 | [The app as an athlete sees it](stage-4/README.md) (8, 5) | Done on simulator pictures. Open: real iPhone, VoiceOver, athletes, and Jacob's redesign seen running |
 | 5 | Campus and assessment (6) | Open. Start from [the 3.2B assessment](../CAMPUS-3.2B-ASSESSMENT.md) |
 | 7 | Architecture, roadmap, founder decisions (11) | Open |
 
