@@ -249,7 +249,7 @@ struct DayChangeView: View {
     }
 
     private func spoken(_ difference: PlanDifference, several: Bool) -> String {
-        let before = AppLanguage.t(difference.before ?? ""), after = AppLanguage.t(difference.after ?? "")
+        let before = difference.before.map { AppLanguage.t($0) } ?? String(), after = difference.after.map { AppLanguage.t($0) } ?? String()
         let change = difference.before == nil ? after : tr("from \(before) to \(after)")
         return [AppLanguage.t(label(difference)), change, several ? cause(difference) : nil].compactMap { $0 }.joined(separator: ". ")
     }
