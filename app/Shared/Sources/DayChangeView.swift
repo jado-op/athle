@@ -363,7 +363,8 @@ struct DayChangeView: View {
         .padding(.horizontal, Layout.page)
         .padding(.top, Space.s)
         .padding(.bottom, Layout.actionBottom)
-        .background(AppTheme.background.opacity(0.96))
+        // Solid: the list scrolls away under it, it doesn't show through the buttons.
+        .background(AppTheme.background)
     }
 
     private func quiet(_ title: String, _ action: @escaping () -> Void) -> some View {

@@ -98,6 +98,7 @@ struct TabTopBar: View {
     let name: String?
     let title: String
     @Environment(\.topBarAction) private var action
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ObservedObject private var route = TopBarRoute.shared
     @State private var appeared = 0
 
@@ -123,6 +124,8 @@ struct TabTopBar: View {
                 .layoutPriority(1)
                 .padding(.horizontal, Space.xxs)
             Spacer(minLength: Space.xxs)
+                // Only takes what the chip leaves, so "Normal day" isn't cut off beside empty space.
+                .layoutPriority(-1)
             if let action {
                 // A normal day: what's on today (the athlete's word), changeable any time. Sick, travel or holiday:
                 // that status.
@@ -131,9 +134,13 @@ struct TabTopBar: View {
                         Image(systemName: chipImage)
                             .foregroundStyle(status == .active ? AppTheme.secondaryText : AppTheme.brand)
                             .accessibilityHidden(true)
-                        Text(chipTitle)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
+                        // At the accessibility sizes there is room for one letter at most: the symbol stands for it (VoiceOver
+                        // reads the day, and the sheet behind it says it in full).
+                        if !typeSize.isAccessibilitySize {
+                            Text(chipTitle)
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                        }
                         Image(systemName: "chevron.down")
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(AppTheme.secondaryText)

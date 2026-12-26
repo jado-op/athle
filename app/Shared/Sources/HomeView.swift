@@ -226,8 +226,10 @@ struct HomeView: View {
         return ReadinessApplier.apply(to: safe, band: band).session
     }
 
+    /// Not when today's workout is easy movement itself: one session, said once (the row had its own length beside it).
     private var movementPrep: GeneratedSession? {
-        isTrainingDay ? engine(.mobility) : nil
+        guard isTrainingDay, todaysWorkout?.session.decision?.sessionType != .mobility else { return nil }
+        return engine(.mobility)
     }
 
     // MARK: - Game time

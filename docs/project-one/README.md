@@ -75,3 +75,5 @@ Joining this whole branch with Jacob's touches the same lines in nine files (`Te
   all had pain in knee, shoulder and back at once. On this branch such a day is called what it is, easy movement, with the reason. Not solved: offering another part of the body instead is a training decision.
   Training behaviour, so Jacob's OK before master.
 - **After this update, practices before the season may be announced once** as newly added, because ATHLE used to leave them out of the plan. To settle before master.
+- **The plan depends on where the phone thinks a week starts** (N26). In a US region the week is planned Sunday to Saturday, in Germany Monday to Sunday; the week on screen is always Monday to Sunday.
+  The same made-up athlete rested on Saturday in one and trained in the other. Each phone is consistent with itself. Nothing changed: it moves gym days, so Jacob's OK first.

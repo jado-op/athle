@@ -45,8 +45,8 @@ final class ReviewPicturesUITests: XCTestCase {
 
     /// Project 1: what's different, what would change, kept, taken back.
     func testDayChange() {
-        let motionless = Look(name: "en", arguments: Self.english)
-        var looks = [motionless, Look(name: "de", arguments: Self.german), Look(name: "en-dark", arguments: Self.english + ["-ui.darkMode", "YES"]),
+        // The week plan starts on the region's first weekday (Monday in the UK, Sunday in the US), so both are walked.
+        var looks = [Look(name: "en", arguments: ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB", "-ui.language", "en"]), Look(name: "de", arguments: Self.german), Look(name: "en-dark", arguments: Self.english + ["-ui.darkMode", "YES"]),
                      Look(name: "en-large", arguments: Self.english + Self.largest)]
         if env["AOS_REVIEW"] == "small" { looks.append(Look(name: "ja", arguments: ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP", "-ui.language", "ja"])) }
         for look in looks {
