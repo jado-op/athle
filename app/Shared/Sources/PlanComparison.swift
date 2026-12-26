@@ -141,6 +141,14 @@ public struct PlanSnapshot: Equatable, Sendable {
             self.items = items
             self.workout = workout
         }
+
+        /// What the day is, in the calendar's words: the workout, else practice, a game or why it's off, else a rest day.
+        public var title: String {
+            workout?.title ?? items.first { $0.kind != .mobility && $0.kind != .workout }?.title ?? "Rest day"
+        }
+
+        /// Nothing on it: no workout, practice or game, and no reason it's off.
+        public var isRest: Bool { workout == nil && items.allSatisfy { $0.kind == .mobility } }
     }
 
     public var days: [Day]

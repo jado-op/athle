@@ -1900,6 +1900,7 @@
 "Easy movement helps you feel fresher — it isn't training." = "Movimento leve ajuda você a se sentir mais descansado; não é treino.";
 "Easy movement helps you recover faster than lying still. It isn't meant to make you tired." = "Movimento leve ajuda você a se recuperar mais rápido do que ficar parado. Não serve para cansar você.";
 "Easy movement instead of conditioning" = "Movimento leve em vez de condicionamento";
+"Easy movement stays there if you feel like it." = "Movimento leve continua disponível, se você quiser.";
 "Easy movement the day after a game often helps you feel better than complete rest." = "Movimento leve no dia seguinte a um jogo costuma fazer você se sentir melhor que o descanso total.";
 "Easy movement the next day." = "Movimento leve no dia seguinte.";
 "Easy movement to feel fresher." = "Movimento leve para se sentir mais descansado.";
@@ -3800,7 +3801,6 @@
 "No weight" = "Sem peso";
 "No workout has that code. Check it and try again." = "Nenhum treino tem esse código. Confira e tente de novo.";
 "No workout planned" = "Nenhum treino planejado";
-"No workout that day." = "Sem treino nesse dia.";
 "No workouts in the last four weeks." = "Nenhum treino nas últimas quatro semanas.";
 "No workouts in the last four weeks. Your %@ %@ trained last, %@." = "Nenhum treino nas últimas quatro semanas. Seu %@ %@ foi treinado por último, %@.";
 "No workouts logged in the last few weeks" = "Nenhum treino registrado nas últimas semanas";

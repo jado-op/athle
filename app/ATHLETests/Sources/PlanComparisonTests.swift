@@ -116,4 +116,18 @@ final class PlanComparisonTests: XCTestCase {
         XCTAssertEqual(said(.noGym).id, said(.equipment(["band"])).id)
         XCTAssertNotEqual(said(.minutes(25)).id, said(.minutes(25), 1).id)
     }
+
+    /// A day without a workout says what it is, in the words the calendar uses.
+    func testADayWithoutAWorkoutSaysWhatItIs() {
+        let rest = PlanSnapshot.Day(date: .now)
+        XCTAssertEqual(rest.title, "Rest day")
+        XCTAssertTrue(rest.isRest)
+        let moved = PlanSnapshot.Day(date: .now, items: [.init(kind: .mobility, state: .done, title: "Mobility")])
+        XCTAssertEqual(moved.title, "Rest day")
+        XCTAssertTrue(moved.isRest)
+        let practice = PlanSnapshot.Day(date: .now, items: [.init(kind: .practice, state: .planned, title: "Team practice")])
+        XCTAssertEqual(practice.title, "Team practice")
+        XCTAssertFalse(practice.isRest)
+        XCTAssertEqual(PlanSnapshot.Day(date: .now, items: [.init(kind: .off, state: .planned, title: PlanRecord.cantTrain)]).title, "Can't train")
+    }
 }

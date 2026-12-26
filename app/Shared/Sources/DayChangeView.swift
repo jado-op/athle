@@ -59,8 +59,16 @@ struct DayChangeView: View {
                     .padding(.bottom, Space.xxl)
                 }
                 .scrollIndicators(.hidden)
+                // Answers and list fade out under the card and above the button instead of being cut off.
+                .mask {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, AppTheme.ink], startPoint: .top, endPoint: .bottom).frame(height: Space.m)
+                        AppTheme.ink
+                        LinearGradient(colors: [AppTheme.ink, .clear], startPoint: .top, endPoint: .bottom).frame(height: Space.l)
+                    }
+                }
+                action
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) { action }
             .appScreen()
             .sheetBar("What's different?", onClose: { dismiss() })
             .sensoryFeedback(Haptics.saved, trigger: saves)
@@ -134,13 +142,19 @@ struct DayChangeView: View {
                             .foregroundStyle(AppTheme.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
-                        Text(now.map { AppLanguage.t($0.title) } ?? tr("No workout that day."))
-                            .scaledFont(size: 28, weight: .regular, relativeTo: .title)
-                            .foregroundStyle(AppTheme.ink)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.7)
-                            .contentTransition(.opacity)
-                        if let now { BigFigure("\(now.minutes)", unit: "min", size: 56) }
+                        // Side by side: the card stays low enough that every answer fits under it on a small phone.
+                        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xxs))
+                            : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: Space.s))
+                        layout {
+                            Text(dayTitle(preview))
+                                .scaledFont(size: 28, weight: .regular, relativeTo: .title)
+                                .foregroundStyle(AppTheme.ink)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.7)
+                                .contentTransition(.opacity)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            if let now { BigFigure("\(now.minutes)", unit: "min", size: 56).fixedSize() }
+                        }
                     }
                     // What it was, or that it stays. There before anything is said too, so the card doesn't jump.
                     if let earlier = earlierLine(preview) {
@@ -149,20 +163,34 @@ struct DayChangeView: View {
                             .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    ForEach(preview.stillCounts, id: \.self) { rule in
-                        Text(rule)
+                    if offersMovement(preview) {
+                        Text("Easy movement stays there if you feel like it.")
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if !preview.stillCounts.isEmpty {
+                        Text(preview.stillCounts.joined(separator: " · "))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(AppTheme.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
-                    Color.clear.frame(height: 112)
+                    Color.clear.frame(height: 96)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("day-change-plan")
+    }
+
+    private func dayTitle(_ preview: DayChanges.Preview) -> String { AppLanguage.t(preview.after.day(day)?.title ?? "Rest day") }
+
+    /// The Workout tab offers a few easy minutes on a rest day. Said here too, or the two pages would disagree.
+    private func offersMovement(_ preview: DayChanges.Preview) -> Bool {
+        calendar.isDateInToday(day) && todayNote(preview) == nil && preview.after.day(day)?.isRest == true
+            && TodayEngine.said(on: .now)?.choices.contains(.rest) != true
     }
 
     private var eyebrow: String {
@@ -193,7 +221,7 @@ struct DayChangeView: View {
     }
 
     private func spokenPlan(_ preview: DayChanges.Preview) -> String {
-        let plan = todayNote(preview) ?? now.map { AppLanguage.t($0.title) + ", " + tr("\($0.minutes) min") } ?? tr("No workout that day.")
+        let plan = todayNote(preview) ?? ([dayTitle(preview)] + (now.map { [tr("\($0.minutes) min")] } ?? [])).joined(separator: ", ")
         return [plan, earlierLine(preview)].compactMap { $0 }.joined(separator: ". ")
     }
 
@@ -444,8 +472,6 @@ struct DayChangeView: View {
         .padding(.horizontal, Layout.page)
         .padding(.top, Space.s)
         .padding(.bottom, Layout.actionBottom)
-        // Solid: the list scrolls away under it, it doesn't show through the button.
-        .background(AppTheme.background)
     }
 
     private func keep() async {
@@ -471,6 +497,7 @@ struct DayChangeView: View {
 /// athlete keeps a plan until the day ends, after a restart too.
 struct DayChangedLine: View {
     let athlete: Athlete
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var record = DayChanges.last
     /// What an undo did, in one line.
     @State private var undone: String?
@@ -502,23 +529,32 @@ struct DayChangedLine: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let record {
-                    Text("Changed today")
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(AppTheme.secondaryText)
-                    Text(DayChanges.facts(record.changes))
-                        .font(.body)
-                        .foregroundStyle(AppTheme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button { undo(record) } label: {
-                        Label("Undo", systemImage: "arrow.uturn.backward")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.ink)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
+                    // Beside the words, not under them: on a small phone the tab bar would cover it.
+                    let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+                        : AnyLayout(HStackLayout(alignment: .center, spacing: Space.s))
+                    layout {
+                        VStack(alignment: .leading, spacing: Space.xxs) {
+                            Text("Changed today")
+                                .font(.footnote.weight(.medium))
+                                .foregroundStyle(AppTheme.secondaryText)
+                            Text(DayChanges.facts(record.changes))
+                                .font(.subheadline)
+                                .foregroundStyle(AppTheme.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Button { undo(record) } label: {
+                            Label("Undo", systemImage: "arrow.uturn.backward")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(AppTheme.ink)
+                                .fixedSize()
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.pressable)
+                        .accessibilityIdentifier("day-change-undo")
+                        .accessibilityHint("Your plan goes back to what it was")
                     }
-                    .buttonStyle(.pressable)
-                    .accessibilityIdentifier("day-change-undo")
-                    .accessibilityHint("Your plan goes back to what it was")
                 }
             }
             .padding(.horizontal, Layout.tile)

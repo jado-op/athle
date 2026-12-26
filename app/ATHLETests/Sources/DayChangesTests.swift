@@ -83,17 +83,18 @@ final class DayChangesTests: XCTestCase {
     /// The live page: the plan comes before its reasons, a tried answer is remembered, and both say what a fresh look says.
     func testLivePreviewShowsThePlanFirstAndRemembersWhatWasTried() async throws {
         let library = try library(), athlete = try athlete(), before = stored()
-        let tried = DayChanges.Tried()
+        // The same answers each time: every answer carries when it was said.
+        let tried = DayChanges.Tried(), said = brief(), one = [DayChange(.noGym, day: day(0))]
         var first: DayChanges.Preview?
-        let look = await DayChanges.look(brief(), on: day(0), tried: tried, athlete: athlete, catalogue: library) { first = $0 }
+        let look = await DayChanges.look(said, on: day(0), tried: tried, athlete: athlete, catalogue: library) { first = $0 }
         let live = try XCTUnwrap(look)
-        let fresh = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        let fresh = await DayChanges.preview(said, athlete: athlete, catalogue: library)
         XCTAssertEqual(first?.after, live.after, "what the athlete sees first is what they get")
         XCTAssertEqual(live, fresh)
-        let again = await DayChanges.look(brief(), on: day(0), tried: tried, athlete: athlete, catalogue: library)
+        let again = await DayChanges.look(said, on: day(0), tried: tried, athlete: athlete, catalogue: library)
         XCTAssertEqual(again, live)
-        let less = await DayChanges.look([DayChange(.noGym, day: day(0))], on: day(0), tried: tried, athlete: athlete, catalogue: library)
-        let lessFresh = await DayChanges.preview([DayChange(.noGym, day: day(0))], athlete: athlete, catalogue: library)
+        let less = await DayChanges.look(one, on: day(0), tried: tried, athlete: athlete, catalogue: library)
+        let lessFresh = await DayChanges.preview(one, athlete: athlete, catalogue: library)
         XCTAssertEqual(less, lessFresh, "a remembered plan must never stand in for another answer")
         XCTAssertEqual(stored(), before, "looking saves nothing")
     }
