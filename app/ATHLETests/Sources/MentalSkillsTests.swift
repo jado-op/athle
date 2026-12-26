@@ -30,6 +30,15 @@ final class MentalSkillsTests: XCTestCase {
         XCTAssertFalse(MentalSkillFeedback.isRetired(.focusCue), "another try is always possible")
     }
 
+    func testAHiddenOneComesBackByHand() {
+        MentalSkillFeedback.record(.selfTalk, helped: true)
+        MentalSkillFeedback.decline(.selfTalk)
+        XCTAssertTrue(MentalSkillFeedback.isDeclined(.selfTalk))
+        MentalSkillFeedback.show(.selfTalk)
+        XCTAssertFalse(MentalSkillFeedback.isDeclined(.selfTalk))
+        XCTAssertTrue(MentalSkillFeedback.entries.contains("selfTalk=helped"), "what was said stays")
+    }
+
     func testEveryScriptIsShortAndCitesKnownSources() {
         for skill in MentalSkill.allCases {
             XCTAssertLessThanOrEqual(skill.steps.count, 5, "\(skill.title) stays brief")
