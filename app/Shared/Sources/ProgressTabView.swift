@@ -59,6 +59,8 @@ struct CalendarSource {
     let games: [String: [Competition]]
     let planned: [String: GeneratedSession]
     let todayPlan: GeneratedSession?
+    /// Past practices from the schedule are only shown since the season began. From today on every practice the planner
+    /// counts is shown: before the season, a day was planned around a practice the athlete couldn't see.
     let practiceFrom: Date
     let event: String
 
@@ -99,7 +101,7 @@ struct CalendarSource {
         }
         if let log = practiceLogs[key] {
             facts.practiceLogged = Self.practiceSummary(log)
-        } else if date >= practiceFrom, PracticeSchedule.hasPractice(on: date, calendar: calendar) {
+        } else if facts.when != .past || date >= practiceFrom, PracticeSchedule.hasPractice(on: date, calendar: calendar) {
             facts.practiceScheduled = PracticeSchedule.time(on: date, calendar: calendar)?.label ?? ""
         }
         for game in games[key] ?? [] {

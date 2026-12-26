@@ -549,7 +549,7 @@ enum WeeklyPlan {
         // A practice cancelled today or later pulls a gym day onto that day.
         let startOfToday = calendar.startOfDay(for: .now)
         let cancelled = calendar.dateInterval(of: .weekOfYear, for: weekStart).map {
-            ScheduleStore.imported.cancelledPracticeDays(in: $0, calendar: calendar).filter { $0 >= startOfToday }
+            PracticeSchedule.cancelledDays(in: $0, calendar: calendar).filter { $0 >= startOfToday }
         } ?? []
         // Days the athlete picked win over the automatic placement.
         let placed = custom.settings.weekdays.isEmpty

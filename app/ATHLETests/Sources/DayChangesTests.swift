@@ -254,6 +254,35 @@ final class DayChangesTests: XCTestCase {
         XCTAssertEqual(items.filter { $0.kind == .practice }.count, 1, "\(items)")
     }
 
+    /// Practice is off: the plan is the same whether the team calendar or the athlete says it.
+    func testACancelledPracticeCountsTheSameWhoeverSaysIt() throws {
+        let library = try library(), athlete = try athlete()
+        DayChanges.keep([DayChange(.practice(on: false), day: day(0))])
+        let bySelf = plan(athlete, library).day(.now)
+        XCTAssertNotNil(bySelf?.workout)
+        DayChanges.takeBack(try XCTUnwrap(DayChanges.last))
+        let week = try XCTUnwrap(calendar.dateInterval(of: .weekOfYear, for: .now))
+        ScheduleStore.imported = ImportedSchedule(byFeed: ["team": (0..<7).map { offset in
+            let start = calendar.date(byAdding: .day, value: offset, to: week.start)!.addingTimeInterval(17 * 3600)
+            var practice = ScheduleEvent(id: "\(offset)", title: "Practice", start: start, end: start.addingTimeInterval(5400), kind: .practice)
+            practice.cancelled = calendar.isDateInToday(start)
+            return practice
+        }], fetchedAt: .now)
+        let byTeam = plan(athlete, library).day(.now)
+        XCTAssertEqual(byTeam?.workout?.exercises.map(\.slug), bySelf?.workout?.exercises.map(\.slug))
+        XCTAssertEqual(byTeam?.workout?.minutes, bySelf?.workout?.minutes)
+    }
+
+    /// A day the athlete wants to rest doesn't pull a gym day onto it.
+    func testARestDayIsNotACancelledPractice() throws {
+        _ = try athlete()
+        let week = try XCTUnwrap(calendar.dateInterval(of: .weekOfYear, for: .now))
+        DayChoiceStore.set(DayAnswer(choices: [.rest]), on: .now)
+        XCTAssertEqual(PracticeSchedule.cancelledDays(in: week), [])
+        DayChoiceStore.set(DayAnswer(choices: [.gym]), on: .now)
+        XCTAssertEqual(PracticeSchedule.cancelledDays(in: week), [day(0)])
+    }
+
     func testANoteStaysOnItsDayInAnotherTimeZone() throws {
         _ = try athlete()
         DayChanges.keep([DayChange(.minutes(25), day: day(1))])

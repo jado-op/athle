@@ -23,10 +23,28 @@ public enum PracticeSchedule {
     /// A connected team calendar decides first (a cancelled practice is no
     /// practice); weeks it says nothing about use the practice days.
     public static func hasPractice(on date: Date, calendar: Calendar = .current) -> Bool {
-        if let confirmed = PracticeOverride.hasPractice(on: DayKey.of(date, calendar: calendar)) { return confirmed }
+        PracticeOverride.hasPractice(on: DayKey.of(date, calendar: calendar)) ?? isScheduled(on: date, calendar: calendar)
+    }
+
+    /// What the schedule alone says, before the athlete's own word about that day.
+    private static func isScheduled(on date: Date, calendar: Calendar) -> Bool {
         if !ExtraPractices.on(DayKey.of(date, calendar: calendar)).isEmpty { return true }
         return ScheduleStore.imported.practiceStatus(on: date, calendar: calendar)
             ?? weekdays.contains(calendar.component(.weekday, from: date))
+    }
+
+    /// Days in `week` whose practice is off, whoever said so: the team calendar or the athlete ("practice is cancelled").
+    /// The athlete's word used to count for less: a gym day moved onto a day the calendar cancelled, and away from one the
+    /// athlete cancelled. A day they want to rest or keep light doesn't pull a gym day.
+    public static func cancelledDays(in week: DateInterval, calendar: Calendar = .current) -> [Date] {
+        let byCalendar = Set(ScheduleStore.imported.cancelledPracticeDays(in: week, calendar: calendar))
+        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: week.start)) }.filter { day in
+            guard !hasPractice(on: day, calendar: calendar) else { return false }
+            let choices = DayChoiceStore.answer(on: day, calendar: calendar)?.choices ?? []
+            guard choices.isDisjoint(with: [.rest, .light]) else { return false }
+            return byCalendar.contains(day)
+                || (PracticeOverride.hasPractice(on: DayKey.of(day, calendar: calendar)) == false && isScheduled(on: day, calendar: calendar))
+        }
     }
 
     private static let kindsKey = "schedule.practiceKinds"
