@@ -228,6 +228,50 @@ final class GymFocusTests: XCTestCase {
         }
     }
 
+    /// A gym session always trains something, or says it can't (found in Project 1: pulling was behind, there was no gym,
+    /// and "Upper body · 5 min" was two warm-up drills).
+    func testAGymSessionWithNothingToTrainBecomesEasyMovement() {
+        var empty: [String] = [], built = 0, easy = 0
+        for sport in ["soccer"] {
+            for equipment in [fullGym, Set(["none"])] {
+                for focus in GymFocus.allCases where focus != .auto {
+                    for length in [GymLength.quick, .standard] {
+                        for behind in [false, true] {
+                            for morning in [ReadinessLevel.belowNormal, .normal] {
+                                for experience in [TrainingExperience.beginner, .experienced] {
+                                    for areas in [Set<PainArea>(), [.knee], [.knee, .shoulder, .back]] {
+                                        var d = day(phase: .inSeason, gym: request(focus, length))
+                                        d.pullBehind = behind
+                                        d.painAreas = areas
+                                        d.readiness = morning
+                                        d.experience = experience
+                                        let decision = SessionPlanner.decide(d)
+                                        guard decision.sessionType == .gymDevelopment else { continue }
+                                        let kit = AthleteKit(catalogue: Self.catalogue, sport: Self.catalogue.sportsBySlug[sport], equipment: equipment, seed: "e")
+                                        let session = SessionBuilder.build(decision, day: d, kit: kit)
+                                        built += 1
+                                        let trains = session.items.contains { ![.prep, .mobility, .cooldown].contains($0.block) }
+                                        if session.decision?.sessionType == .gymDevelopment {
+                                            if !trains { empty.append("\(sport) \(focus) \(length) behind \(behind) gym \(equipment.count > 1) \(morning) \(experience) pain \(areas.map(\.rawValue).sorted())") }
+                                        } else {
+                                            easy += 1
+                                            XCTAssertFalse(trains)
+                                            XCTAssertFalse(session.items.isEmpty)
+                                            XCTAssertTrue(session.decision?.reasons.contains(.nothingToTrain) ?? false)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(built, 200)
+        XCTAssertEqual(empty.count, 0, "of \(built) gym sessions train nothing: \(empty.prefix(8))")
+        XCTAssertGreaterThan(easy, 0, "the case this is about never came up")
+    }
+
     func testGymSessionsStayInTheGym() {
         XCTAssertEqual(Self.catalogue.item("skiing-hop-turns")?.venue, .away)
         let sports = ["skiing", "snowboarding", "soccer", "ice-hockey", "cross-country", "rowing", "ultimate", "mountain-biking", "basketball"]

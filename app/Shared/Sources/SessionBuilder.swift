@@ -95,6 +95,16 @@ public enum SessionBuilder {
             return build(easy, day: day, kit: kit)
         }
         state.fit()
+        // The same for a gym session: a warm-up alone is no "Upper body".
+        if [.gymDevelopment, .afterPractice].contains(decision.sessionType), state.conditioning == nil,
+           state.picks.allSatisfy({ [.prep, .mobility, .cooldown].contains($0.block) }) {
+            var easy = decision
+            easy.sessionType = .mobility
+            easy.mobilityPurpose = .targeted
+            easy.gymFocus = nil
+            if !easy.reasons.contains(.nothingToTrain) { easy.reasons.append(.nothingToTrain) }
+            return build(easy, day: day, kit: kit)
+        }
         return state.session()
     }
 

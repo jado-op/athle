@@ -179,6 +179,9 @@ public enum PlanReason: String, Codable, Sendable, CaseIterable {
     /// A conditioning session found no conditioning exercise that fits today (what hurts, the area easing back in,
     /// equipment, age): the builder makes it easy movement instead of a session with nothing in it (phase 2.6).
     case noSafeConditioning = "NO_SAFE_CONDITIONING"
+    /// A gym session found nothing it could train with what hurts and the equipment there is: easy movement instead of a
+    /// warm-up that counts as training (Project 1).
+    case nothingToTrain = "NOTHING_TO_TRAIN"
     /// Yesterday's practice was reported hard by the athlete (evening, practice log or Tell) in a sport whose practice
     /// loads the legs, and the morning gave no "legs fresh": less leg volume and no extra jumping today (phase 2.4).
     /// A heuristic, not a recovery period: the athlete's own answer lifts it.

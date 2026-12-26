@@ -71,3 +71,7 @@ Joining this whole branch with Jacob's touches the same lines in nine files (`Te
 ## Open questions this project found
 
 - [A short night nobody answered, and a workout that pain adds](sleep-and-pain/README.md) (N24, N25): reproduced, nothing changed, decision needed.
+- **A gym workout with nothing to train.** The review pictures showed "Upper body, 5 min" made of two warm-up drills. In a sweep of 1,152 made-up gym days it came up 114 times; the ones listed first
+  all had pain in knee, shoulder and back at once. On this branch such a day is called what it is, easy movement, with the reason. Not solved: offering another part of the body instead is a training decision.
+  Training behaviour, so Jacob's OK before master.
+- **After this update, practices before the season may be announced once** as newly added, because ATHLE used to leave them out of the plan. To settle before master.

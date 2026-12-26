@@ -28,6 +28,7 @@ const REASON = {
   NO_PRACTICE_TODAY: ['practice', 'Kein Training heute'], SPORT_PROVIDES_CONDITIONING: ['practice', 'Sport liefert schon Kondition'],
   PRACTICE_COVERED_CONDITIONING: ['practice', 'Training deckte Kondition ab'], WEEK_STRENGTH_AFTER_PRACTICE: ['practice', 'Kraft nach dem Training'],
   DRY_LAND_TODAY: ['practice', 'Heute Trockentraining'],
+  NOTHING_TO_TRAIN: ['body', 'Nichts Passendes zu trainieren – leichte Bewegung'],
   NO_SAFE_CONDITIONING: ['body', 'Keine passende Ausdauer – leichte Bewegung'],
   GAME_TODAY: ['games', 'Spiel heute'], GAME_TOMORROW: ['games', 'Spiel morgen'], GAME_WITHIN_48H: ['games', 'Spiel in 48 h'], GAME_YESTERDAY: ['games', 'Spiel gestern'],
   TAPER: ['season', 'Turnier naht: weniger Volumen'],

@@ -225,6 +225,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         if r.contains(.firstSessionsBack) { behind.append("Your first strength sessions back are a bit lighter: muscles get sorest after the first one, and they adapt fast — by the third session you're back to full.") }
         if r.contains(.taper) { behind.append("A tournament or meet is coming: half the sets at the same weights, so you arrive strong and fresh.") }
         if r.contains(.noSafeConditioning) { behind.append("Every conditioning option today would load what hurts or needs kit you don't have, so this is easy movement instead. Conditioning comes back when it fits again.") }
+        if r.contains(.nothingToTrain) { behind.append("What this session would train either loads what hurts or needs kit you don't have today, so this is easy movement instead.") }
         if r.contains(.jumpsYesterday) { behind.append("You jumped yesterday. Today's fast work is throws, because legs need about 48 hours between jump sessions.") }
         if r.contains(.landingsCapped) { behind.append("Jumps are capped at what you're ready to land in one session; more come as your training age grows.") }
         if !behind.isEmpty { add("What's behind it?", behind.joined(separator: " ")) }
@@ -363,11 +364,11 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
     }
 
     static func list(_ items: [String]) -> String {
+        let items = items.map(AppLanguage.t)
         switch items.count {
         case 0: return ""
         case 1: return items[0]
-        case 2: return tr("\(items[0]) and \(items[1])")
-        default: return items.dropLast().joined(separator: ", ") + " and " + items.last!
+        default: return tr("\(items.dropLast().joined(separator: ", ")) and \(items[items.count - 1])")
         }
     }
 }
@@ -383,7 +384,7 @@ public extension PlanExplanation {
     static let privateReasons: Set<PlanReason> = [
         .reflectionSomethingHurt, .returnAfterIllness, .highLowerBodyFatigue, .lowerBodyFatigue,
         .highUpperBodyFatigue, .lowReadiness, .belowNormalReadiness, .painReturn, .twinShortSleep, .twinFlatDays,
-        .noSafeConditioning
+        .noSafeConditioning, .nothingToTrain
     ]
 
     /// The same short because, without anything private.
@@ -402,6 +403,7 @@ public extension PlanExplanation {
             (.returnAfterIllness, "Back from being sick"),
             (.painReturn, "Easing back in after pain"),
             (.noSafeConditioning, "Easy movement instead of conditioning"),
+            (.nothingToTrain, "Easy movement: nothing else fits today"),
             (.taper, tr("\(event) day close: fewer sets")),
             (.highLowerBodyFatigue, "Legs very tired"),
             (.lowerBodyFatigue, "Legs tired"),
