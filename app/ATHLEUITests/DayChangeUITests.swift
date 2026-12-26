@@ -1,16 +1,16 @@
 import XCTest
 
-/// Project 1, tapped like an athlete would: say what's different, see what changes, keep the old plan, then keep the new one,
-/// restart, take it back. Demo data only. The numbers themselves are tested in `DayChangesTests`.
+/// Project 1, tapped like an athlete would: say what's different, see the plan move, take an answer back, close without
+/// keeping, then keep it, restart, take it back. Demo data only. The numbers themselves are tested in `DayChangesTests`.
 final class DayChangeUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
     }
 
-    private func launch(sheet: Bool) -> XCUIApplication {
+    private func launch() -> XCUIApplication {
         let app = XCUIApplication()
         app.terminate()
-        app.launchArguments = ["-demoData", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "workout"] + (sheet ? ["-sheet", "dayChange"] : [])
+        app.launchArguments = ["-demoData", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "workout"]
         app.launch()
         return app
     }
@@ -38,36 +38,52 @@ final class DayChangeUITests: XCTestCase {
     }
 
     func testTryItKeepTheOldPlanThenTheNewOneAndTakeItBack() {
-        var app = launch(sheet: false)
+        var app = launch()
         let row = app.buttons["day-change-open"].firstMatch
         for _ in 0..<8 where !(row.exists && row.isHittable) { app.swipeUp() }
         XCTAssertTrue(row.waitForExistence(timeout: 10), "the Workout tab has no way in")
         row.tap()
 
-        let look = app.buttons["day-change-look"].firstMatch
-        XCTAssertTrue(look.waitForExistence(timeout: 15), "the page did not open; on screen: \(onScreen(app))")
-        XCTAssertFalse(look.isEnabled, "nothing is said yet, so there is nothing to look at")
-        tap(app, "No gym", "the answers are listed")
-        tap(app, "25 minutes", "the times are listed")
-        look.tap()
         let keep = app.buttons["day-change-keep"].firstMatch
-        XCTAssertTrue(keep.waitForExistence(timeout: 30), "the comparison opens")
-        screenshot(app, "compare")
-        tap(app, "Keep my plan", "the way back")
-        XCTAssertTrue(look.waitForExistence(timeout: 10), "back to the question")
-        XCTAssertFalse(app.buttons["Undo"].exists, "nothing was kept, so there is nothing to take back")
+        XCTAssertTrue(keep.waitForExistence(timeout: 15), "the page did not open; on screen: \(onScreen(app))")
+        XCTAssertFalse(keep.isEnabled, "nothing is said yet, so there is nothing to accept")
+        tap(app, "No gym", "the answers are listed")
+        waitUntilEnabled(keep, "the plan for one answer")
+        tap(app, "No gym", "an answer can be taken back where it was given")
+        XCTAssertFalse(keep.isEnabled, "everything was taken back, so there is nothing to accept")
+        tap(app, "No gym", "and given again")
+        tap(app, "25 minutes", "the times are listed")
+        waitUntilEnabled(keep, "the plan for both")
+        screenshot(app, "live")
 
-        look.tap()
-        XCTAssertTrue(keep.waitForExistence(timeout: 30))
+        // Closing keeps the old plan.
+        tap(app, "Close", "the way out")
+        XCTAssertTrue(keep.waitForNonExistence(timeout: 10))
+        let undo = app.buttons["day-change-undo"].firstMatch
+        XCTAssertFalse(undo.exists, "nothing was kept, so there is nothing to take back")
+
+        row.tap()
+        tap(app, "No gym", "the page opens again")
+        tap(app, "25 minutes", "the times are listed")
+        waitUntilEnabled(keep, "the plan for both, again")
         keep.tap()
-        XCTAssertTrue(app.buttons["Undo"].firstMatch.waitForExistence(timeout: 30), "a kept change can be taken back at once")
+        XCTAssertTrue(undo.waitForExistence(timeout: 30), "a kept change is named under the workout and can be taken back")
+        XCTAssertTrue(app.staticTexts["No gym · 25 minutes"].exists, "what was kept is said in the athlete's words")
+        XCTAssertFalse(keep.exists, "the page closes by itself")
         screenshot(app, "kept")
 
-        app = launch(sheet: true)
-        XCTAssertTrue(app.buttons["Undo"].firstMatch.waitForExistence(timeout: 30), "after a restart the change can no longer be taken back")
+        app = launch()
+        let again = app.buttons["day-change-undo"].firstMatch
+        XCTAssertTrue(again.waitForExistence(timeout: 30), "after a restart the change can no longer be taken back")
         screenshot(app, "after-restart")
-        app.buttons["Undo"].firstMatch.tap()
+        for _ in 0..<6 where !again.isHittable { app.swipeUp() }
+        again.tap()
         XCTAssertTrue(app.staticTexts["Taken back. Your plan is as it was."].waitForExistence(timeout: 20))
-        XCTAssertFalse(app.buttons["Undo"].exists)
+        XCTAssertFalse(again.exists)
+    }
+
+    private func waitUntilEnabled(_ button: XCUIElement, _ why: String, line: UInt = #line) {
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: button)
+        XCTAssertEqual(XCTWaiter().wait(for: [ready], timeout: 40), .completed, "\(why) never came", line: line)
     }
 }

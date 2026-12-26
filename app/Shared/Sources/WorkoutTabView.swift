@@ -150,14 +150,18 @@ struct WorkoutTabView: View {
                         // Sport first: today's training, then the drills of the athlete's skill plans.
                         VStack(alignment: .leading, spacing: Space.s) {
                             recommendedCard
-                            // Practice off, less time, no gym: tried out first, then decided (Project 1).
-                            Button { showingDayChange = true } label: {
-                                ListRow(systemImage: "arrow.triangle.2.circlepath", color: AppTheme.secondaryText, title: "Something different today?",
-                                        detail: "See what changes before you decide")
+                            // Practice off, less time, no gym: tried out first, then decided (Project 1). What was kept is
+                            // named under the workout it changed, with the way back.
+                            VStack(alignment: .leading, spacing: 0) {
+                                DayChangedLine(athlete: athlete)
+                                Button { showingDayChange = true } label: {
+                                    ListRow(systemImage: "arrow.triangle.2.circlepath", color: AppTheme.secondaryText, title: "Something different today?",
+                                            detail: "See what changes before you decide")
+                                }
+                                .buttonStyle(.pressable)
+                                .accessibilityIdentifier("day-change-open")
+                                .sheet(isPresented: $showingDayChange) { DayChangeView(athlete: athlete) }
                             }
-                            .buttonStyle(.pressable)
-                            .accessibilityIdentifier("day-change-open")
-                            .sheet(isPresented: $showingDayChange) { DayChangeView(athlete: athlete) }
                             skillDrillsToday
                         }
                         // Owner, 2026-11-29: the push-up counter sits above "This week", one scroll from the top.

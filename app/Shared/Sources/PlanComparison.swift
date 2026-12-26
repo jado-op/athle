@@ -45,9 +45,19 @@ public struct DayChange: Codable, Equatable, Sendable, Identifiable {
         case .practice(let on): on ? tr("There is practice") : tr("Practice is off")
         case .minutes(let minutes): tr("\(minutes) minutes")
         case .noGym: tr("No gym")
-        case .equipment: tr("Other equipment")
+        case .equipment(let tags): tr("Only \(PlanExplanation.list(Self.names(of: tags)))")
         case .cantTrain: tr("Can't train")
         }
+    }
+
+    /// Equipment as an athlete says it: "dumbbells", "a bench".
+    public static func names(of tags: [String]) -> [String] {
+        let names: [String: String] = ["dumbbell": "dumbbells", "barbell": "a barbell", "bench": "a bench", "cable-machine": "cables",
+                                       "band": "bands", "kettlebell": "kettlebells", "pull-up-bar": "a pull-up bar", "box": "a box",
+                                       "med-ball": "a med ball", "lat-pulldown": "machines"]
+        var out: [String] = []
+        for tag in tags { if let name = names[tag], !out.contains(name) { out.append(name) } }
+        return out.isEmpty ? ["bodyweight"] : out
     }
 
     /// "Because practice is off."

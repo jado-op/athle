@@ -1,0 +1,6 @@
+const{chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1100,height:1000}});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('file://'+process.argv[2]);const out=process.argv[3];const ph=p.locator('#ph');
+const steps={A:['[data-a=open]','[data-k=p][data-v="0"]','[data-v="25"]','[data-k=g]','[data-a=look]','[data-a=keep]','[data-a=close]'],B:['[data-a=open]','[data-k=p][data-v="0"]','[data-v="25"]','[data-k=g]','[data-a=keep]'],C:['[data-a=open]','[data-o=p]','[data-k=p][data-v="0"]','[data-o=m]','[data-v="25"]','[data-o=g]','[data-k=g][data-v="0"]','[data-a=keep]']};
+let n=0;for(const t of 'ABC'){await p.click(`[data-t=${t}]`);for(const s of steps[t]){await ph.locator(s).last().click();await p.waitForTimeout(350);await ph.screenshot({path:`${out}/${t}${n++}.png`})}console.log(t,await p.textContent('.n'))}
+await p.click('[data-t=B]');await p.check('#big');await ph.locator('[data-a=open]').click();await ph.locator('[data-k=p]').click();await p.waitForTimeout(350);await ph.screenshot({path:out+'/Bbig.png'});
+await p.setViewportSize({width:360,height:800});await p.waitForTimeout(100);console.log('overflow',await p.evaluate(()=>document.documentElement.scrollWidth));await p.screenshot({path:out+'/m.png'});await b.close()})()

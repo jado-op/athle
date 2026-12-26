@@ -108,6 +108,8 @@ struct TellView: View {
         // The question as every flow asks one (`QuestionTitle`), then the field and what helps fill it.
         VStack(alignment: .leading, spacing: Space.xl) {
             QuestionTitle("What's going on?", hint: "Practice, tired legs, games, no gym, time, pain, exams — in your words. The app adjusts.")
+            // Kept from here a moment ago: what it was, and the way back.
+            if text.isEmpty { DayChangedLine(athlete: athlete) }
             VStack(alignment: .leading, spacing: Space.s) {
                 ZStack(alignment: .topLeading) {
                     if text.isEmpty {
@@ -575,7 +577,7 @@ struct TellView: View {
             let what = names.isEmpty ? "Your workout" : tr("Your workout: \(PlanExplanation.list(names))")
             return ([what] + facts + [relative(date)]).joined(separator: " · ")
         case .equipment(let from, let days, let tags):
-            let names = equipmentNames(tags)
+            let names = DayChange.names(of: tags)
             let when = days == 1 ? day(from, time: false) : "\(day(from, time: false)) – \(day(Calendar.current.date(byAdding: .day, value: days - 1, to: from) ?? from, time: false))"
             return tr("Only \(PlanExplanation.list(names)) · \(when)")
         case .time(let date, let minutes):
@@ -605,15 +607,6 @@ struct TellView: View {
         if calendar.isDateInToday(date) { return "today" }
         if calendar.isDateInYesterday(date) { return "yesterday" }
         return day(date, time: false)
-    }
-
-    private func equipmentNames(_ tags: [String]) -> [String] {
-        let names: [String: String] = ["dumbbell": "dumbbells", "barbell": "a barbell", "bench": "a bench", "cable-machine": "cables",
-                                       "band": "bands", "kettlebell": "kettlebells", "pull-up-bar": "a pull-up bar", "box": "a box",
-                                       "med-ball": "a med ball", "lat-pulldown": "machines"]
-        var out: [String] = []
-        for tag in tags { if let name = names[tag], !out.contains(name) { out.append(name) } }
-        return out.isEmpty ? ["bodyweight"] : out
     }
 
     private func detail(_ proposal: TellParser.Proposal) -> String {

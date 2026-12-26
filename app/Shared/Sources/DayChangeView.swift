@@ -1,212 +1,189 @@
 import SwiftData
 import SwiftUI
 
-/// "Tell ATHLE once. See what changes. Try it before you decide." (Project 1): what's different about a day, what that
-/// really does to the plan, and only then the athlete's yes. The first page can be skipped (`starting`): Tell ATHLE opens
-/// the second one with what it understood.
+/// "Tell ATHLE once. See what changes. Try it before you decide." (Project 1), as one live page: the day's workout on top, the
+/// answers under it in reach of the thumb. Every tap shows at once what it does to the workout; tapping an answer again takes
+/// it back. Nothing is saved before "Use this plan", and then the athlete is back where they were, with the way back there
+/// (`DayChangedLine`). Tell ATHLE opens the same page with what it understood already picked (`starting`), so a
+/// misunderstanding is one tap to correct.
+/// Chosen from three clickable versions fed by the real planner: docs/project-one/day-change.
 struct DayChangeView: View {
     let athlete: Athlete
-    /// Already said somewhere else: straight to what it would change.
+    /// Already said somewhere else.
     var starting: [DayChange] = []
     /// After the athlete kept the new plan.
     var onKept: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
-    @State private var catalogue = Catalogue()
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var catalogue: Catalogue?
     @State private var day = Calendar.current.startOfDay(for: .now)
-    @State private var picked: [DayChange.What] = []
+    @State private var said: [DayChange] = []
     @State private var preview: DayChanges.Preview?
-    @State private var working = false
-    /// The day moved while the preview was open: what's shown is new.
+    /// Which answers the shown preview belongs to: the button waits for the plan the athlete is about to accept.
+    @State private var shownFor: Ask?
+    /// The causes are worked out after the plan itself.
+    @State private var explained = false
+    @State private var keeping = false
+    /// The day moved while the page was open: what's shown is new.
     @State private var refreshed = false
-    @State private var kept = false
-    @State private var earlier: DayChanges.Record?
-    /// What an undo did, in one line.
-    @State private var undone: String?
+    @State private var inputs = 0
     @State private var saves = 0
+    @State private var tried = DayChanges.Tried()
 
     private var calendar: Calendar { .current }
-    private static let top = "top"
+
+    private struct Ask: Equatable {
+        var said: [DayChange]
+        var day: Date
+        var inputs: Int
+        var ready: Bool
+    }
+
+    private var ask: Ask { Ask(said: said, day: day, inputs: inputs, ready: catalogue != nil) }
+    private var working: Bool { shownFor != ask }
 
     var body: some View {
         NavigationStack {
-            ScrollViewReader { scroll in
+            VStack(spacing: 0) {
+                // The workout stays in sight while the answers scroll. With large text it would fill the screen: then it scrolls too.
+                if !typeSize.isAccessibilitySize { plan.pageMargins().padding(.top, Space.xs) }
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.xl) {
-                        if kept, let preview { done(preview) }
-                        else if let preview { result(preview) }
-                        else if starting.isEmpty { question }
-                        else { ProgressView().frame(maxWidth: .infinity, minHeight: 200) }
+                        if typeSize.isAccessibilitySize { plan }
+                        answers
+                        effects
                     }
                     .pageMargins()
-                    .padding(.top, Layout.titleTop)
+                    .padding(.top, typeSize.isAccessibilitySize ? Space.xs : Space.m)
                     .padding(.bottom, Space.xxl)
-                    .animation(Motion.reduced ? nil : .easeOut(duration: 0.25), value: preview)
-                    .animation(Motion.reduced ? nil : .easeOut(duration: 0.25), value: kept)
-                    .id(Self.top)
                 }
-                // Each page starts at its first line: kept or taken back must be read, not left above the screen.
-                .onChange(of: preview) { scroll.scrollTo(Self.top, anchor: .top) }
-                .onChange(of: kept) { scroll.scrollTo(Self.top, anchor: .top) }
-                .onChange(of: undone) { scroll.scrollTo(Self.top, anchor: .top) }
+                .scrollIndicators(.hidden)
             }
-            .scrollIndicators(.hidden)
-            .safeAreaInset(edge: .bottom, spacing: 0) { actions }
+            .safeAreaInset(edge: .bottom, spacing: 0) { action }
             .appScreen()
-            .sheetBar(preview == nil && starting.isEmpty ? nil : "What's different?", onClose: { dismiss() })
+            .sheetBar("What's different?", onClose: { dismiss() })
             .sensoryFeedback(Haptics.saved, trigger: saves)
-            .task {
-                catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
-                earlier = DayChanges.last
-                if !starting.isEmpty { await look(starting) }
-                else if DemoData.initialSheet == "dayPreview" { await look([DayChange(.practice(on: false), day: .now), DayChange(.minutes(25), day: .now), DayChange(.noGym, day: .now)]) }
+            .sensoryFeedback(Haptics.pick, trigger: said)
+            .onAppear(perform: open)
+            .onReceive(NotificationCenter.default.publisher(for: WeeklyPlan.inputsChanged)) { _ in
+                guard !keeping else { return }
+                tried.forget()
+                inputs += 1
             }
+            .task(id: ask) { await work(ask) }
         }
     }
 
-    // MARK: 1 · What's different
+    private func open() {
+        guard catalogue == nil, said.isEmpty else { return }
+        said = starting
+        if starting.isEmpty, DemoData.initialSheet == "dayPreview" {
+            said = [DayChange(.practice(on: false), day: .now), DayChange(.minutes(25), day: .now), DayChange(.noGym, day: .now)]
+        }
+        day = said.map(\.day).min() ?? day
+    }
 
-    @ViewBuilder
-    private var question: some View {
-        QuestionTitle("What's different?", hint: "Say it once. You see what changes before anything is saved.")
-        if let undone {
-            Text(undone)
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-        } else if let earlier {
-            VStack(alignment: .leading, spacing: Space.s) {
-                Text(tr("Changed earlier: \(facts(earlier.changes))"))
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button { undo(earlier) } label: {
-                    Label("Undo", systemImage: "arrow.uturn.backward")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(minHeight: 44)
-                }
-                .buttonStyle(.secondary)
-            }
+    private func work(_ asked: Ask) async {
+        guard let catalogue else {
+            // After the page has opened; the plan follows (`ready`).
+            self.catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
+            return
         }
-        group("Day") {
-            ForEach([0, 1], id: \.self) { offset in
-                let date = calendar.startOfDay(for: calendar.date(byAdding: .day, value: offset, to: .now) ?? .now)
-                chip(offset == 0 ? "Today" : "Tomorrow", on: calendar.isDate(day, inSameDayAs: date)) {
-                    day = date
-                    picked = []
-                }
-            }
+        guard !keeping, shownFor != asked else { return }
+        // A short breath: the tapped answer lights up first, and quick taps become one calculation.
+        try? await Task.sleep(for: .milliseconds(preview == nil ? 50 : 180))
+        guard !Task.isCancelled else { return }
+        let whole = await DayChanges.look(asked.said, on: asked.day, tried: tried, athlete: athlete, catalogue: catalogue) { plan in
+            show(plan, for: asked, explained: asked.said.count < 2)
         }
-        group("What") {
-            let practice = PracticeSchedule.hasPractice(on: day, calendar: calendar)
-            option(.practice(on: !practice))
-            option(.noGym)
-            option(.cantTrain)
-        }
-        if !picked.contains(.cantTrain) {
-            group("How much time do you have?") {
-                ForEach([15, 25, 35, 45, 60], id: \.self) { option(.minutes($0)) }
-            }
+        guard let whole, !Task.isCancelled, !keeping else { return }
+        show(whole, for: asked, explained: true)
+        if !asked.said.isEmpty { AccessibilityNotification.Announcement(spokenPlan(whole)).post() }
+    }
+
+    private func show(_ plan: DayChanges.Preview, for asked: Ask, explained: Bool) {
+        withAnimation(Motion.reduced ? nil : .easeOut(duration: 0.28)) {
+            preview = plan
+            shownFor = asked
+            self.explained = explained
         }
     }
 
-    private func group<Content: View>(_ title: String, @ViewBuilder _ chips: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            SectionLabel(title)
-            WrapLayout(spacing: Space.xs) { chips() }
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
+    // MARK: The workout, as it would be
 
-    private func option(_ what: DayChange.What) -> some View {
-        chip(DayChange(what, day: day).title, on: picked.contains(what)) { toggle(what) }
-    }
+    private var now: PlanSnapshot.Workout? { preview?.after.day(day)?.workout }
+    private var was: PlanSnapshot.Workout? { preview?.before.day(day)?.workout }
+    private var moved: Bool { preview?.differences.contains { calendar.isDate($0.day, inSameDayAs: day) } ?? false }
 
-    private func chip(_ title: String, on: Bool, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) { Chip(title, isSelected: on) }
-            .buttonStyle(.pressable)
-            .sensoryFeedback(Haptics.pick, trigger: on)
-    }
-
-    private func toggle(_ what: DayChange.What) {
-        if picked.contains(what) { picked.removeAll { $0 == what }; return }
-        // Can't train says it all; every other answer means there is something to plan.
-        if what == .cantTrain { picked = picked.filter { if case .practice = $0 { true } else { false } } } else { picked.removeAll { $0 == .cantTrain } }
-        let id = DayChange(what, day: day).id
-        picked.removeAll { DayChange($0, day: day).id == id }
-        picked.append(what)
-    }
-
-    // MARK: 2 · What would change
-
-    @ViewBuilder
-    private func result(_ preview: DayChanges.Preview) -> some View {
-        VStack(alignment: .leading, spacing: Space.m) {
-            Headline(headline(preview), size: 30)
-            if refreshed {
-                Text("Your day changed while you were looking. This is the new comparison.")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        VStack(alignment: .leading, spacing: Space.s) {
-            SectionLabel("You said")
-            Text(facts(preview.changes))
-                .font(.body)
-                .foregroundStyle(AppTheme.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        if let note = todayNote(preview) {
-            Text(note)
-                .font(.body)
-                .foregroundStyle(AppTheme.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        if !preview.differences.isEmpty {
-            VStack(alignment: .leading, spacing: Space.s) {
-                SectionLabel("What would change")
-                VStack(spacing: Space.xs) {
-                    ForEach(preview.differences) { row($0, several: preview.changes.count > 1) }
-                }
-            }
-        }
-        ForEach(preview.about, id: \.self) { date in
-            if preview.differences.contains(where: { $0.day == date }), let workout = preview.after.day(date)?.workout {
-                exercises(workout, before: preview.before.day(date)?.workout)
-            }
-        }
-        if !preview.stillCounts.isEmpty {
-            VStack(alignment: .leading, spacing: Space.s) {
-                SectionLabel("Still counts")
-                ForEach(preview.stillCounts, id: \.self) { rule in
-                    Text(rule)
-                        .font(.body)
-                        .foregroundStyle(AppTheme.ink)
+    private var plan: some View {
+        AuraCard(.training, focus: UnitPoint(x: 0.22, y: 0.6), radius: 180) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                HStack(spacing: Space.xs) {
+                    Text(eyebrow)
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    if working { ProgressView().controlSize(.small).accessibilityLabel("Working it out…") }
+                }
+                if let preview {
+                    if let fixed = todayNote(preview) {
+                        Text(fixed)
+                            .font(.title3)
+                            .foregroundStyle(AppTheme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(now.map { AppLanguage.t($0.title) } ?? tr("No workout that day."))
+                            .scaledFont(size: 28, weight: .regular, relativeTo: .title)
+                            .foregroundStyle(AppTheme.ink)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.7)
+                            .contentTransition(.opacity)
+                        if let now { BigFigure("\(now.minutes)", unit: "min", size: 56) }
+                    }
+                    // What it was, or that it stays. There before anything is said too, so the card doesn't jump.
+                    if let earlier = earlierLine(preview) {
+                        Text(earlier)
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    ForEach(preview.stillCounts, id: \.self) { rule in
+                        Text(rule)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AppTheme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                } else {
+                    Color.clear.frame(height: 112)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("day-change-plan")
     }
 
-    private func headline(_ preview: DayChanges.Preview) -> [Headline.Part] {
-        if preview.changesNothing { return [.strong(tr("Your plan stays the same.")), .soft(" " + tr("It already fits what you said."))] }
-        let about = Set(preview.about)
-        if !preview.differences.contains(where: { about.contains($0.day) }) {
-            return [.strong(tr("Only the days ahead change.")), .soft(" " + tr("Nothing is saved yet."))]
-        }
-        guard preview.about.count == 1, let date = preview.about.first else {
-            return [.strong(tr("Your plan would change.")), .soft(" " + tr("Nothing is saved yet."))]
-        }
-        if let workout = preview.after.day(date)?.workout {
-            return [.strong(AppLanguage.t(workout.title) + ", " + tr("\(workout.minutes) min") + "."), .soft(" " + tr("Nothing is saved yet."))]
-        }
-        return [.strong(tr("No workout that day.")), .soft(" " + tr("Nothing is saved yet."))]
+    private var eyebrow: String {
+        let name = DayChanges.dayName(day)
+        return said.isEmpty ? name : tr("\(name) · not saved yet")
+    }
+
+    private func earlierLine(_ preview: DayChanges.Preview) -> String? {
+        if refreshed { return tr("Your day changed while you were looking. This is the new comparison.") }
+        // A fixed day has said it all, unless the days after it move.
+        if todayNote(preview) != nil { return preview.differences.isEmpty ? nil : tr("Only the days ahead change.") }
+        guard !preview.changes.isEmpty else { return tr("Your plan as it is") }
+        if preview.changesNothing { return tr("It already fits what you said.") }
+        guard moved else { return tr("Only the days ahead change.") }
+        guard let was else { return tr("Before: no workout") }
+        return tr("Before: \(AppLanguage.t(was.title)), \(was.minutes) min")
     }
 
     /// A day that can't move, said before the athlete wonders why.
     private func todayNote(_ preview: DayChanges.Preview) -> String? {
-        guard preview.about.contains(where: { calendar.isDateInToday($0) }) else { return nil }
+        guard calendar.isDateInToday(day) else { return nil }
         return switch preview.today {
         case .ahead: nil
         case .done: tr("Today's workout is done and stays as it is.")
@@ -215,28 +192,159 @@ struct DayChangeView: View {
         }
     }
 
-    private func row(_ difference: PlanDifference, several: Bool) -> some View {
-        VStack(alignment: .leading, spacing: Space.xxs) {
+    private func spokenPlan(_ preview: DayChanges.Preview) -> String {
+        let plan = todayNote(preview) ?? now.map { AppLanguage.t($0.title) + ", " + tr("\($0.minutes) min") } ?? tr("No workout that day.")
+        return [plan, earlierLine(preview)].compactMap { $0 }.joined(separator: ". ")
+    }
+
+    // MARK: The answers
+
+    private var answers: some View {
+        VStack(alignment: .leading, spacing: Space.m) {
+            row { ForEach(days, id: \.self) { date in
+                Button { day = date } label: { Chip(DayChanges.dayName(date), isSelected: calendar.isDate(day, inSameDayAs: date)) }
+                    .buttonStyle(.pressable)
+            } }
+            row { ForEach(whats, id: \.self) { option($0) } }
+            if !holds(.cantTrain) {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text("How many minutes do you have?")
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.secondaryText)
+                    row { ForEach(minutes, id: \.self) { option(.minutes($0), "\($0)") } }
+                }
+            }
+            // Said about another day: named here, so nothing is accepted unseen.
+            let others = said.filter { !calendar.isDate($0.day, inSameDayAs: day) }
+            if !others.isEmpty {
+                Text(DayChanges.facts(others))
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func row<Content: View>(@ViewBuilder _ chips: () -> Content) -> some View {
+        WrapLayout(spacing: Space.xs) { chips() }
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Today, tomorrow, and any other day Tell ATHLE understood.
+    private var days: [Date] {
+        let near = [0, 1].compactMap { calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: .now)) }
+        return Array(Set(near + (starting + said).map(\.day))).sorted()
+    }
+
+    private var whats: [DayChange.What] {
+        let practice = said.first { change in
+            if case .practice = change.what { return calendar.isDate(change.day, inSameDayAs: day) }
+            return false
+        }
+        let kit = (said + starting).compactMap { change -> DayChange.What? in
+            if case .equipment = change.what, calendar.isDate(change.day, inSameDayAs: day) { return change.what }
+            return nil
+        }
+        return [practice?.what ?? .practice(on: !PracticeSchedule.hasPractice(on: day, calendar: calendar))] + Array(kit.prefix(1)) + [.noGym, .cantTrain]
+    }
+
+    private var minutes: [Int] {
+        let told = (said + starting).compactMap { change -> Int? in
+            if case .minutes(let count) = change.what, calendar.isDate(change.day, inSameDayAs: day) { return count }
+            return nil
+        }
+        return Array(Set([15, 25, 35, 45, 60] + told)).sorted()
+    }
+
+    private func holds(_ what: DayChange.What) -> Bool {
+        said.contains { $0.what == what && calendar.isDate($0.day, inSameDayAs: day) }
+    }
+
+    private func option(_ what: DayChange.What, _ short: String? = nil) -> some View {
+        let title = DayChange(what, day: day).title
+        return Button { toggle(what) } label: { Chip(short ?? title, isSelected: holds(what)) }
+            .buttonStyle(.pressable)
+            .disabled(keeping)
+            .accessibilityLabel(title)
+    }
+
+    private func toggle(_ what: DayChange.What) {
+        refreshed = false
+        let change = DayChange(what, day: day)
+        if holds(what) { said.removeAll { $0.id == change.id }; return }
+        // Can't train says it all; every other answer means there is something to plan.
+        said.removeAll { other in
+            guard calendar.isDate(other.day, inSameDayAs: day) else { return false }
+            if case .practice = other.what { return other.id == change.id }
+            return other.id == change.id || what == .cantTrain || (other.what == .cantTrain && !isPractice(what))
+        }
+        said.append(change)
+    }
+
+    private func isPractice(_ what: DayChange.What) -> Bool {
+        if case .practice = what { return true }
+        return false
+    }
+
+    // MARK: What it changes, and why
+
+    @ViewBuilder
+    private var effects: some View {
+        if let preview, !preview.changes.isEmpty, !preview.differences.isEmpty {
+            if explained {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    SectionLabel("What changes")
+                    ForEach(causes(preview), id: \.why) { group in
+                        VStack(alignment: .leading, spacing: Space.xs) {
+                            if let why = group.why {
+                                Text(why)
+                                    .font(.footnote.weight(.medium))
+                                    .foregroundStyle(AppTheme.secondaryText)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            ForEach(group.differences) { line($0) }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(Layout.tile)
+                        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .transition(.opacity)
+            }
+            if moved, let now { exercises(now, before: was) }
+        }
+    }
+
+    private struct Effect {
+        var why: String?
+        var differences: [PlanDifference]
+    }
+
+    /// The differences under the answer that made them.
+    private func causes(_ preview: DayChanges.Preview) -> [Effect] {
+        var out: [Effect] = []
+        for difference in preview.differences {
+            let why = cause(difference)
+            if let index = out.firstIndex(where: { $0.why == why }) { out[index].differences.append(difference) }
+            else { out.append(Effect(why: why, differences: [difference])) }
+        }
+        return out
+    }
+
+    private func line(_ difference: PlanDifference) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             Text(label(difference))
-                .font(.footnote.weight(.medium))
+                .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
             // Old and new on one line; large text puts them under each other.
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: Space.xs) { values(difference) }
                 VStack(alignment: .leading, spacing: Space.xxs) { values(difference) }
             }
-            if several, let why = cause(difference) {
-                Text(why)
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Layout.tile)
-        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken(difference, several: several))
+        .accessibilityLabel(spoken(difference))
     }
 
     @ViewBuilder
@@ -256,10 +364,9 @@ struct DayChangeView: View {
         }
     }
 
-    private func spoken(_ difference: PlanDifference, several: Bool) -> String {
+    private func spoken(_ difference: PlanDifference) -> String {
         let before = difference.before.map { AppLanguage.t($0) } ?? String(), after = difference.after.map { AppLanguage.t($0) } ?? String()
-        let change = difference.before == nil ? after : tr("from \(before) to \(after)")
-        return [AppLanguage.t(label(difference)), change, several ? cause(difference) : nil].compactMap { $0 }.joined(separator: ". ")
+        return AppLanguage.t(label(difference)) + ". " + (difference.before == nil ? after : tr("from \(before) to \(after)"))
     }
 
     private func label(_ difference: PlanDifference) -> String {
@@ -325,117 +432,109 @@ struct DayChangeView: View {
         }
     }
 
-    // MARK: 3 · Kept
+    // MARK: The one action
 
-    @ViewBuilder
-    private func done(_ preview: DayChanges.Preview) -> some View {
-        Headline(preview.changesNothing ? [.strong(tr("Noted.")), .soft(" " + tr("Your plan stays the same."))]
-                 : [.strong(tr("Your plan is changed.")), .soft(" " + tr("Every screen shows the new one."))], size: 30)
-        if !preview.differences.isEmpty {
-            VStack(spacing: Space.xs) {
-                ForEach(preview.differences) { row($0, several: preview.changes.count > 1) }
-            }
+    private var action: some View {
+        Button { Task { await keep() } } label: {
+            HeroCTALabel(preview?.changesNothing == true && !said.isEmpty && !working ? "Remember it" : "Use this plan")
         }
-        Text("You can take this back until the end of the day.")
-            .font(.footnote)
-            .foregroundStyle(AppTheme.quietText)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    // MARK: Actions, in reach of the thumb
-
-    private var actions: some View {
-        VStack(spacing: Space.xs) {
-            if kept {
-                Button { dismiss() } label: { HeroCTALabel("Done") }
-                    .buttonStyle(.primary)
-                if let earlier {
-                    quiet("Undo") { undo(earlier) }
-                }
-            } else if let preview {
-                Button { Task { await keep(preview) } } label: { HeroCTALabel(preview.changesNothing ? "Remember it" : "Use this plan") }
-                    .buttonStyle(.primary)
-                    .disabled(working)
-                    .accessibilityIdentifier("day-change-keep")
-                quiet("Keep my plan") {
-                    // Nothing was saved, so there is nothing to put back.
-                    if starting.isEmpty { self.preview = nil; refreshed = false } else { dismiss() }
-                }
-            } else if starting.isEmpty {
-                Button { Task { await look(picked.map { DayChange($0, day: day) }) } } label: { HeroCTALabel(working ? "Working it out…" : "See what changes") }
-                    .buttonStyle(.primary)
-                    .disabled(picked.isEmpty || working)
-                    .accessibilityIdentifier("day-change-look")
-            }
-        }
+        .buttonStyle(.primary)
+        .disabled(said.isEmpty || working || keeping)
+        .accessibilityIdentifier("day-change-keep")
         .padding(.horizontal, Layout.page)
         .padding(.top, Space.s)
         .padding(.bottom, Layout.actionBottom)
-        // Solid: the list scrolls away under it, it doesn't show through the buttons.
+        // Solid: the list scrolls away under it, it doesn't show through the button.
         .background(AppTheme.background)
     }
 
-    private func quiet(_ title: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(AppTheme.ink)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.pressable)
-        .disabled(working)
-    }
-
-    private func look(_ changes: [DayChange]) async {
-        guard !changes.isEmpty, !working else { return }
-        working = true
-        undone = nil
-        // One frame for the button to answer before the planner works.
-        try? await Task.sleep(for: .milliseconds(50))
-        preview = await DayChanges.preview(changes, athlete: athlete, catalogue: catalogue)
-        refreshed = false
-        working = false
-    }
-
-    private func keep(_ shown: DayChanges.Preview) async {
-        guard !working else { return }
-        working = true
-        switch await DayChanges.confirm(shown, athlete: athlete, catalogue: catalogue) {
+    private func keep() async {
+        guard let preview, let catalogue, !working, !keeping else { return }
+        keeping = true
+        switch await DayChanges.confirm(preview, athlete: athlete, catalogue: catalogue) {
         case .kept:
-            earlier = DayChanges.last
-            kept = true
             saves += 1
+            AccessibilityNotification.Announcement(tr("Your plan is changed.")).post()
             onKept()
+            dismiss()
         case .stale(let new):
-            preview = new
+            tried.forget()
+            keeping = false
             refreshed = true
+            show(new, for: ask, explained: true)
+            AccessibilityNotification.Announcement(tr("Your day changed while you were looking. This is the new comparison.")).post()
         }
-        working = false
+    }
+}
+
+/// "Changed today: practice is off · 25 minutes · no gym" with Undo, under the workout it changed. There from the moment the
+/// athlete keeps a plan until the day ends, after a restart too.
+struct DayChangedLine: View {
+    let athlete: Athlete
+    @State private var record = DayChanges.last
+    /// What an undo did, in one line.
+    @State private var undone: String?
+    @State private var undos = 0
+
+    var body: some View {
+        // The stack is always there, so the line can appear on a page that was already open.
+        VStack(alignment: .leading, spacing: 0) { content }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onReceive(NotificationCenter.default.publisher(for: WeeklyPlan.inputsChanged)) { _ in
+                let last = DayChanges.last
+                guard last?.id != record?.id else { return }
+                withAnimation(Motion.reduced ? nil : .easeOut(duration: 0.25)) {
+                    if last != nil { undone = nil }
+                    record = last
+                }
+            }
+            .sensoryFeedback(Haptics.saved, trigger: undos)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if record != nil || undone != nil {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                if let undone {
+                    Text(undone)
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let record {
+                    Text("Changed today")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
+                    Text(DayChanges.facts(record.changes))
+                        .font(.body)
+                        .foregroundStyle(AppTheme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button { undo(record) } label: {
+                        Label("Undo", systemImage: "arrow.uturn.backward")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AppTheme.ink)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.pressable)
+                    .accessibilityIdentifier("day-change-undo")
+                    .accessibilityHint("Your plan goes back to what it was")
+                }
+            }
+            .padding(.horizontal, Layout.tile)
+            .padding(.bottom, Space.s)
+            .transition(.opacity)
+        }
     }
 
     private func undo(_ record: DayChanges.Record) {
-        undone = DayChanges.undo(record, athlete: athlete) ? tr("Taken back. Your plan is as it was.")
+        let words = DayChanges.undo(record, athlete: athlete) ? tr("Taken back. Your plan is as it was.")
             : tr("Taken back, except what you changed again since.")
-        saves += 1
-        earlier = DayChanges.last
-        if starting.isEmpty {
-            kept = false
-            preview = nil
-            picked = []
-        } else {
-            dismiss()
+        undos += 1
+        withAnimation(Motion.reduced ? nil : .easeOut(duration: 0.25)) {
+            undone = words
+            self.record = DayChanges.last
         }
-    }
-
-    /// "Practice is off · 25 minutes · No gym", with the day when it isn't today.
-    private func facts(_ changes: [DayChange]) -> String {
-        let days = Array(Set(changes.map(\.day))).sorted()
-        return days.map { date in
-            let words = changes.filter { $0.day == date }.map(\.title).joined(separator: " · ")
-            if calendar.isDateInToday(date) { return words }
-            return (calendar.isDateInTomorrow(date) ? AppLanguage.t("Tomorrow") : date.formatted(.dateTime.weekday(.wide))) + ": " + words
-        }
-        .joined(separator: "\n")
+        AccessibilityNotification.Announcement(words).post()
     }
 }

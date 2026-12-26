@@ -8033,5 +8033,13 @@
  "…you felt a pop or snap, a joint swells or gives way, you can't put weight on it, pain wakes you at night, you have numbness or tingling, or pain changes how you move. After any hit to the head, stop playing and get checked — never play through a possible concussion.": "…tu as senti un claquement ou un craquement, une articulation gonfle ou lâche, tu ne peux pas poser le poids dessus, la douleur te réveille la nuit, tu as des engourdissements ou des fourmillements, ou la douleur change ta façon de bouger. Après tout coup à la tête, arrête de jouer et fais-toi examiner — ne joue jamais malgré une possible commotion.",
  "−%@ in 6 weeks": "−%@ en 6 semaines",
  "−15 s": "−15 s",
- "チャイルドライン": "チャイルドライン"
+ "チャイルドライン": "チャイルドライン",
+ "%@ · not saved yet": "%@ · pas encore enregistré",
+ "Before: %@, %@ min": "Avant : %@, %@ min",
+ "Before: no workout": "Avant : pas de séance",
+ "Changed today": "Modifié aujourd’hui",
+ "How many minutes do you have?": "Combien de minutes as-tu ?",
+ "Only %@": "Seulement %@",
+ "Your plan as it is": "Ton plan tel qu’il est",
+ "Your plan goes back to what it was": "Ton plan redevient comme avant"
 }

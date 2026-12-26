@@ -80,6 +80,43 @@ final class DayChangesTests: XCTestCase {
 
     // MARK: 1, 3, 4, 12 · the changes themselves
 
+    /// The live page: the plan comes before its reasons, a tried answer is remembered, and both say what a fresh look says.
+    func testLivePreviewShowsThePlanFirstAndRemembersWhatWasTried() async throws {
+        let library = try library(), athlete = try athlete(), before = stored()
+        let tried = DayChanges.Tried()
+        var first: DayChanges.Preview?
+        let look = await DayChanges.look(brief(), on: day(0), tried: tried, athlete: athlete, catalogue: library) { first = $0 }
+        let live = try XCTUnwrap(look)
+        let fresh = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        XCTAssertEqual(first?.after, live.after, "what the athlete sees first is what they get")
+        XCTAssertEqual(live, fresh)
+        let again = await DayChanges.look(brief(), on: day(0), tried: tried, athlete: athlete, catalogue: library)
+        XCTAssertEqual(again, live)
+        let less = await DayChanges.look([DayChange(.noGym, day: day(0))], on: day(0), tried: tried, athlete: athlete, catalogue: library)
+        let lessFresh = await DayChanges.preview([DayChange(.noGym, day: day(0))], athlete: athlete, catalogue: library)
+        XCTAssertEqual(less, lessFresh, "a remembered plan must never stand in for another answer")
+        XCTAssertEqual(stored(), before, "looking saves nothing")
+    }
+
+    /// Remembered plans never reach the saved plan: keeping checks the day itself.
+    func testAPlanRememberedFromBeforeTheDayMovedIsNotKept() async throws {
+        let library = try library(), athlete = try athlete(), tried = DayChanges.Tried()
+        let changes = [DayChange(.minutes(25), day: day(0))]
+        _ = await DayChanges.look(changes, tried: tried, athlete: athlete, catalogue: library)
+        BusyDays.toggle(day(0))
+        let old = await DayChanges.look(changes, tried: tried, athlete: athlete, catalogue: library)
+        guard case .stale = await DayChanges.confirm(try XCTUnwrap(old), athlete: athlete, catalogue: library) else {
+            return XCTFail("a plan from before the day moved was kept")
+        }
+        XCTAssertNil(DayChanges.last)
+    }
+
+    /// Equipment is named, so the athlete can see what was understood.
+    func testEquipmentSaysWhatItIs() {
+        XCTAssertTrue(DayChange(.equipment(["dumbbell"]), day: day(0)).title.contains("dumbbells"))
+        XCTAssertTrue(DayChange(.equipment([]), day: day(0)).title.contains("bodyweight"))
+    }
+
     func testPracticeOffTwentyFiveMinutesNoGymGivesAWorkoutThatFits() async throws {
         let library = try library(), athlete = try athlete()
         let shown = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)

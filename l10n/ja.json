@@ -8033,5 +8033,13 @@
  "…you felt a pop or snap, a joint swells or gives way, you can't put weight on it, pain wakes you at night, you have numbness or tingling, or pain changes how you move. After any hit to the head, stop playing and get checked — never play through a possible concussion.": "…ポキッ、パチッという音がした、関節が腫れる・外れる、体重をかけられない、痛みで夜中に目が覚める、しびれやピリピリ感がある、痛みで動き方が変わる。頭を打ったあとは、すぐにプレーをやめてチェックを受けてください。脳しんとうの可能性があるまま、絶対にプレーを続けてはいけません。",
  "−%@ in 6 weeks": "6週間で−%@",
  "−15 s": "−15秒",
- "チャイルドライン": "チャイルドライン"
+ "チャイルドライン": "チャイルドライン",
+ "%@ · not saved yet": "%@・まだ保存されていません",
+ "Before: %@, %@ min": "変更前：%@、%@分",
+ "Before: no workout": "変更前：ワークアウトなし",
+ "Changed today": "今日の変更",
+ "How many minutes do you have?": "使える時間は何分ですか？",
+ "Only %@": "%@のみ",
+ "Your plan as it is": "現在のプラン",
+ "Your plan goes back to what it was": "プランが元に戻ります"
 }

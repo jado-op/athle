@@ -53,29 +53,27 @@ final class ReviewPicturesUITests: XCTestCase {
             launch(look, ["-tab", "workout"])
             pages("\(look.name)-workout", 2)
             launch(look, ["-tab", "workout", "-sheet", "dayChange"])
-            pages("\(look.name)-1-question", 3)
+            pages("\(look.name)-1-question", 2)
             launch(look, ["-tab", "workout", "-sheet", "dayPreview"])
             // The planner works on the main thread right after the start: on a cold, slow simulator the first question to the
             // screen can time out, and that can't be retried.
             Thread.sleep(forTimeInterval: 10)
             let keep = app.buttons["day-change-keep"].firstMatch
             XCTAssertTrue(keep.waitForExistence(timeout: 40), "\(look.name): no comparison")
-            pages("\(look.name)-2-compare", 5)
+            pages("\(look.name)-2-live", 4)
             keep.tap()
             Thread.sleep(forTimeInterval: 4)
-            pages("\(look.name)-3-kept", 3)
+            pages("\(look.name)-3-kept", 2)
             launch(look, ["-tab", "today"])
             pages("\(look.name)-4-home-after", 2)
             launch(look, ["-tab", "workout"])
-            pages("\(look.name)-4-workout-after", 2)
-            launch(look, ["-tab", "workout", "-sheet", "dayChange"])
-            let undo = app.buttons.matching(NSPredicate(format: "label IN %@", ["Undo", "Rückgängig", "元に戻す"])).firstMatch
+            let undo = app.buttons["day-change-undo"].firstMatch
             XCTAssertTrue(undo.waitForExistence(timeout: 20), "\(look.name): nothing to take back")
-            pages("\(look.name)-5-earlier", 1)
+            pages("\(look.name)-4-workout-after", 2)
             for _ in 0..<4 where !undo.isHittable { app.swipeDown() }
             undo.tap()
             Thread.sleep(forTimeInterval: 3)
-            pages("\(look.name)-6-undone", 1)
+            pages("\(look.name)-5-undone", 1)
         }
     }
 

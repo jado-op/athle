@@ -36,28 +36,58 @@ enum DayChanges {
         return (0...7).contains(days)
     }
 
+    /// Plans already worked out while the athlete taps back and forth, so an answer taken back is there at once. Emptied when
+    /// anything the planner reads has moved; `confirm` never uses it.
+    final class Tried {
+        fileprivate var plans: [Set<String>: PlanSnapshot] = [:]
+        func forget() { plans = [:] }
+    }
+
+    private static func plan(with changes: [DayChange], tried: Tried?, athlete: Athlete, catalogue: Catalogue) -> PlanSnapshot {
+        let key = Set(changes.map { "\($0.id) \($0.what)" })
+        if let known = tried?.plans[key] { return known }
+        let made = plan(with: changes, athlete: athlete, catalogue: catalogue)
+        tried?.plans[key] = made
+        return made
+    }
+
     /// What would change, worked out on a copy. Nothing is saved, whatever the athlete does next.
-    static func preview(_ changes: [DayChange], athlete: Athlete, catalogue: Catalogue) async -> Preview {
+    /// `first` gets the new plan before it's known which answer did what: the plan is what the athlete waits for.
+    /// Nil when the task was cancelled on the way (another answer was tapped).
+    static func look(_ changes: [DayChange], on day: Date? = nil, tried: Tried? = nil, athlete: Athlete, catalogue: Catalogue,
+                     first: ((Preview) -> Void)? = nil) async -> Preview? {
         let changes = latest(changes)
-        let before = plan(with: [], athlete: athlete, catalogue: catalogue)
+        let before = plan(with: [], tried: tried, athlete: athlete, catalogue: catalogue)
         await Task.yield()
-        let after = plan(with: changes, athlete: athlete, catalogue: catalogue)
+        if Task.isCancelled { return nil }
+        let after = plan(with: changes, tried: tried, athlete: athlete, catalogue: catalogue)
         let about = Array(Set(changes.map(\.day)))
         let found = PlanComparison.differences(before, after, about: about)
+        let event = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game"
+        var shown = Preview(changes: changes, before: before, after: after, differences: found,
+                            stillCounts: PlanComparison.stillCounts(before, after, about: day.map { [$0] } ?? about, event: event, pain: openPain),
+                            today: today(athlete))
+        first?(shown)
         var without: [PlanSnapshot] = []
         // Which of several things did it: the plan again without each one. Not needed when nothing moved.
         if changes.count > 1, !found.isEmpty {
             for index in changes.indices {
                 await Task.yield()
+                if Task.isCancelled { return nil }
                 var others = changes
                 others.remove(at: index)
-                without.append(plan(with: others, athlete: athlete, catalogue: catalogue))
+                without.append(plan(with: others, tried: tried, athlete: athlete, catalogue: catalogue))
             }
         }
-        let event = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game"
-        return Preview(changes: changes, before: before, after: after,
-                       differences: PlanComparison.explain(found, in: after, changes: changes, without: without),
-                       stillCounts: PlanComparison.stillCounts(before, after, about: about, event: event, pain: openPain), today: today(athlete))
+        shown.differences = PlanComparison.explain(found, in: after, changes: changes, without: without)
+        return shown
+    }
+
+    static func preview(_ changes: [DayChange], athlete: Athlete, catalogue: Catalogue) async -> Preview {
+        // Its own task: worked out to the end even when the page around it goes away.
+        let whole = Task { @MainActor in await look(changes, athlete: athlete, catalogue: catalogue) }
+        return await whole.value ?? Preview(changes: changes, before: PlanSnapshot(days: []), after: PlanSnapshot(days: []),
+                                            differences: [], stillCounts: [], today: .ahead)
     }
 
     /// "Pain: Knee", as long as the athlete hasn't said it's gone.
@@ -240,6 +270,19 @@ enum DayChanges {
 
     /// The last thing confirmed today, while it can be taken back.
     static var last: Record? { records.last }
+
+    /// "Practice is off · 25 minutes · No gym", with the day when it isn't today.
+    static func facts(_ changes: [DayChange], calendar: Calendar = .current) -> String {
+        Array(Set(changes.map(\.day))).sorted().map { date in
+            let words = changes.filter { $0.day == date }.map(\.title).joined(separator: " · ")
+            return calendar.isDateInToday(date) ? words : dayName(date, calendar: calendar) + ": " + words
+        }
+        .joined(separator: "\n")
+    }
+
+    static func dayName(_ date: Date, calendar: Calendar = .current) -> String {
+        calendar.isDateInToday(date) ? tr("Today") : calendar.isDateInTomorrow(date) ? tr("Tomorrow") : date.formatted(.dateTime.weekday(.wide))
+    }
 
     /// Takes the last confirmed changes back. Whatever the athlete changed again since stays as they last said it.
     /// Returns false when something was left alone for that reason.

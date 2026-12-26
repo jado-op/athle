@@ -4,8 +4,9 @@ Goal: ATHLE understands what an athlete says once, shows what would change, and 
 
 ## What an athlete can do on this branch
 
-Workout → **Something different today?** (or "See what changes" after telling ATHLE) → say that practice is off, how much time there is, that there is no gym → **see the old and the new plan
-side by side, with the reason for each real difference** → keep the old plan, or take the new one → take it back until the day ends.
+Workout → **Something different today?** (or "See what changes" after telling ATHLE) → one live page: tap that practice is off, how many minutes there are, that there is no gym, and
+**the workout on top changes with every tap, with the reason for each real difference below** → "Use this plan", or close and nothing happened → the change stays named under the workout, with Undo, until the day ends.
+Chosen from three tappable versions: [comparison](day-change/README.md).
 
 - Trying it saves nothing. The preview works on a copy of the day's answers, with the same planner that makes the real plan.
 - If something changed in the meantime (a game moved, a late short night arrived, illness), the old preview can't be accepted; the new one is shown first.
