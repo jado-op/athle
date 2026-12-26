@@ -1,8 +1,8 @@
 {
  "title": "ATHLE",
- "percent": 58,
- "done": 387,
- "inProgress": 85,
+ "percent": 57,
+ "done": 385,
+ "inProgress": 87,
  "open": 194,
  "total": 666,
  "now": "Übergabe auf GitHub",
@@ -10,7 +10,7 @@
  "packages": [
   {
    "name": "0. Sicherheit und tote Knöpfe",
-   "done": 30,
+   "done": 28,
    "total": 54
   },
   {
