@@ -63,13 +63,15 @@ Read against `master` (`5ac4cbc`) and Jacob's `claude/ux-fixes` (`4971bba`) on 2
 | **C** | Real-app tests: ill athlete, head injury | `c78dd52` | Ours only, tests only. Applies cleanly to both |
 | **D** | Why were reps missing · next season · no more "stalled" | `3ca5e95`, `08096c6` | Ours only. Waits for B |
 | **E** | Large text wraps, pictures without a release | `3e47e3c`, `8ae640c` | Ours only. Independent |
-| **F** | Something different today? | `fb3930a` and what follows | Ours only. **Jacob's `ChangeTodaySheet` asks the same question without preview or undo; there should be one.** Proposal: his sheet stays the door and opens this preview |
+| **F** | Something different today? | `fb3930a` and what follows | Ours only. **Jacob's `ChangeTodaySheet` asks the same question without preview or undo; there should be one.** Proposal: his sheet stays the door and opens this preview. **Only after Jacob's `1bc1c5a` (N074)**, see below |
 | – | Studies, prototypes, pictures | `docs/project-zero`, `docs/project-one` | Never together with app code |
 
 Joining this whole branch with Jacob's touches the same lines in nine files (`TellView`, `WorkoutTabView`, `LiveSessionView`, `GymStore`, `GymFocus`, `PlanStore`, the simulator, two test lists). Hours of work, not a rebuild.
 
 ## Open questions this project found
 
+- **"No gym" can put a deep squat hold in front of a sore knee.** The review pictures of `a5fa524` show it: knee pain open, no gym, and the new easy workout holds a deep squat (an athlete can reach it without
+  this page too). Jacob's `1bc1c5a` treats that hold as load on the knee and is not in master, so package F must not go in before it. Until then the comparison names the open pain first ("Pain: Knee").
 - [A short night nobody answered, and a workout that pain adds](sleep-and-pain/README.md) (N24, N25): reproduced, nothing changed, decision needed.
 - **A gym workout with nothing to train.** The review pictures showed "Upper body, 5 min" made of two warm-up drills. In a sweep of 1,152 made-up gym days it came up 114 times; the ones listed first
   all had pain in knee, shoulder and back at once. On this branch such a day is called what it is, easy movement, with the reason. Not solved: offering another part of the body instead is a training decision.

@@ -242,13 +242,16 @@ public enum PlanComparison {
     }
 
     /// Rules that shaped the day before and still do ("Match tomorrow"): said, so nobody thinks the change switched them off.
-    public static func stillCounts(_ before: PlanSnapshot, _ after: PlanSnapshot, about: [Date], event: String = "Game", calendar: Calendar = .current) -> [String] {
+    public static func stillCounts(_ before: PlanSnapshot, _ after: PlanSnapshot, about: [Date], event: String = "Game", pain: String? = nil,
+                                   calendar: Calendar = .current) -> [String] {
         let rules: [PlanReason] = [.painReturn, .reflectionSomethingHurt, .returnAfterIllness, .gameTomorrow, .gameWithin48h, .gameYesterday, .taper,
                                    .highLowerBodyFatigue, .lowerBodyFatigue, .highUpperBodyFatigue, .lowReadiness, .belowNormalReadiness,
                                    .hardLegCardio, .deloadWeek, .firstSessionsBack]
         var out: [String] = []
         for date in about {
             let after = Set(after.day(date, calendar: calendar)?.workout?.reasons ?? [])
+            // Open pain leads: a comparison that doesn't name it reads as if the change had settled it.
+            if after.contains(.painReported), let pain, !out.contains(pain) { out.insert(pain, at: 0) }
             for rule in rules where after.contains(rule) {
                 if let words = PlanExplanation.because([rule], event: event), !out.contains(words) { out.append(words) }
             }

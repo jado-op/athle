@@ -103,6 +103,14 @@ final class PlanComparisonTests: XCTestCase {
         XCTAssertEqual(PlanComparison.stillCounts(a, plan(workout()), about: [today]), [])
     }
 
+    func testOpenPainIsNamedFirst() {
+        let a = plan(workout(reasons: [.gameTomorrow, .painReported, .belowNormalReadiness]))
+        XCTAssertEqual(PlanComparison.stillCounts(a, a, about: [today], event: "Match", pain: "Pain: Knee"), ["Pain: Knee", "Match tomorrow"])
+        XCTAssertEqual(PlanComparison.stillCounts(a, a, about: [today], event: "Match"), ["Match tomorrow", "A bit below your normal"])
+        // A day the pain didn't shape doesn't claim it did.
+        XCTAssertEqual(PlanComparison.stillCounts(a, plan(workout()), about: [today], pain: "Pain: Knee"), [])
+    }
+
     func testALaterAnswerReplacesTheEarlierOne() {
         XCTAssertEqual(said(.minutes(25)).id, said(.minutes(40)).id)
         XCTAssertEqual(said(.noGym).id, said(.equipment(["band"])).id)

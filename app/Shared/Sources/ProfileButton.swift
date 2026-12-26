@@ -123,9 +123,7 @@ struct TabTopBar: View {
                 .minimumScaleFactor(0.6)
                 .layoutPriority(1)
                 .padding(.horizontal, Space.xxs)
-            Spacer(minLength: Space.xxs)
-                // Only takes what the chip leaves, so "Normal day" isn't cut off beside empty space.
-                .layoutPriority(-1)
+            if action == nil { Spacer(minLength: 0) }
             if let action {
                 // A normal day: what's on today (the athlete's word), changeable any time. Sick, travel or holiday:
                 // that status.
@@ -156,8 +154,10 @@ struct TabTopBar: View {
                 }
                 .buttonStyle(.pressable)
                 .accessibilityLabel(tr("Today is: \(chipTitle). Change what's on today."))
+                // All the room the title leaves is the chip's (no spacer to share it with), so "Normal day" isn't cut off
+                // beside empty space.
+                .frame(maxWidth: .infinity, alignment: .trailing)
                 // A long day ("game + something light") truncates instead of pushing search off the screen
-                // (the spacer gives way first, then the chip).
                 Button { action(.search) } label: {
                     Image(systemName: "magnifyingglass")
                         .font(.subheadline)

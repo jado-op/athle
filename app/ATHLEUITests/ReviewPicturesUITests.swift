@@ -55,6 +55,9 @@ final class ReviewPicturesUITests: XCTestCase {
             launch(look, ["-tab", "workout", "-sheet", "dayChange"])
             pages("\(look.name)-1-question", 3)
             launch(look, ["-tab", "workout", "-sheet", "dayPreview"])
+            // The planner works on the main thread right after the start: on a cold, slow simulator the first question to the
+            // screen can time out, and that can't be retried.
+            Thread.sleep(forTimeInterval: 10)
             let keep = app.buttons["day-change-keep"].firstMatch
             XCTAssertTrue(keep.waitForExistence(timeout: 40), "\(look.name): no comparison")
             pages("\(look.name)-2-compare", 5)

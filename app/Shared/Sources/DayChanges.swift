@@ -57,7 +57,13 @@ enum DayChanges {
         let event = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game"
         return Preview(changes: changes, before: before, after: after,
                        differences: PlanComparison.explain(found, in: after, changes: changes, without: without),
-                       stillCounts: PlanComparison.stillCounts(before, after, about: about, event: event), today: today(athlete))
+                       stillCounts: PlanComparison.stillCounts(before, after, about: about, event: event, pain: openPain), today: today(athlete))
+    }
+
+    /// "Pain: Knee", as long as the athlete hasn't said it's gone.
+    private static var openPain: String? {
+        let areas = TodaysPain.areas().map { AppLanguage.t($0.title) }.sorted().joined(separator: ", ")
+        return areas.isEmpty ? nil : tr("Pain: \(areas)")
     }
 
     /// The last thing said of each kind for a day.

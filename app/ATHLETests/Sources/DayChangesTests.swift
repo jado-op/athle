@@ -379,6 +379,14 @@ final class DayChangesTests: XCTestCase {
         XCTAssertNil(plan(athlete, library).day(.now)?.workout)
     }
 
+    func testTheComparisonNamesOpenPain() async throws {
+        let library = try library(), athlete = try athlete()
+        PainStore.set(PainReport(day: DayKey.of(.now), areas: [.knee], level: .little), on: .now)
+        let shown = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        XCTAssertNotNil(shown.after.day(.now)?.workout)
+        XCTAssertEqual(shown.stillCounts.first, "Pain: Knee")
+    }
+
     func testIllnessSaidWhileLookingStopsTheOldComparison() async throws {
         let library = try library(), athlete = try athlete()
         let shown = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
