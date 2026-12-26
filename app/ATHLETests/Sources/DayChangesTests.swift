@@ -381,6 +381,19 @@ final class DayChangesTests: XCTestCase {
         XCTAssertEqual(widget.exerciseCount, workout.exercises.count)
     }
 
+    /// Said in words or tapped on the page: the same three changes, the same new plan.
+    func testTellingItInWordsShowsTheSamePlanAsTappingIt() async throws {
+        let library = try library(), athlete = try athlete()
+        let tapped = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        for text in ["Practice is cancelled today, I only have 25 minutes and no gym", "Heute kein Training, ich habe nur 25 Minuten und kein Gym"] {
+            let changes = try TellParser.parse(text).proposals.flatMap { try XCTUnwrap(TellView.dayChanges($0), "\($0) doesn't open the comparison") }
+            XCTAssertEqual(Set(changes.map(\.what)), Set(brief().map(\.what)), text)
+            let told = await DayChanges.preview(changes, athlete: athlete, catalogue: library)
+            XCTAssertEqual(told.after, tapped.after, text)
+            XCTAssertEqual(told.before, tapped.before, text)
+        }
+    }
+
     // MARK: Every sport
 
     /// The brief's scenario for a few very different sports: always inside the time and without equipment, or no workout at all.

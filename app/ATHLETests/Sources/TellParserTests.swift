@@ -408,4 +408,16 @@ final class TellParserTests: XCTestCase {
         TellLexiconStore.shared.use(TellLexicon())
         XCTAssertTrue(parse("game on saturday").proposals.contains(.competition(date: day(21), kind: .game, note: nil, hasTime: false)))
     }
+
+    /// Project 1's own scenario, in the athlete's words: exactly the three facts, all for today.
+    func testPracticeOffLittleTimeAndNoGymInOneMessage() {
+        let start = Calendar.current.startOfDay(for: .now)
+        for text in ["Practice is cancelled today, I only have 25 minutes and no gym", "Heute kein Training, ich habe nur 25 Minuten und kein Gym"] {
+            let found = TellParser.parse(text, now: .now).proposals
+            XCTAssertEqual(found.count, 3, "\(text): \(found)")
+            XCTAssertTrue(found.contains { if case .practice(let from, 1, false) = $0 { Calendar.current.isDate(from, inSameDayAs: start) } else { false } }, "\(text): \(found)")
+            XCTAssertTrue(found.contains { if case .time(let day, 25) = $0 { Calendar.current.isDate(day, inSameDayAs: start) } else { false } }, "\(text): \(found)")
+            XCTAssertTrue(found.contains { if case .noGym(let from, 1) = $0 { Calendar.current.isDate(from, inSameDayAs: start) } else { false } }, "\(text): \(found)")
+        }
+    }
 }

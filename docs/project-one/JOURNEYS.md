@@ -35,7 +35,7 @@ CI run named in the [README](README.md), not here.**
 | Watch | Yes: what the phone sends. **Not** a paired Watch receiving it |
 | Widget | Yes: what is written for it. **Not** the drawn widget |
 | Explanation | Partly: reasons come from the same decision; no test compares the shown sentences |
-| Tell ATHLE | **No.** It still has its own short "before / now" line from the same planner. Moving it to this comparison waits for Jacob's sheet |
+| Tell ATHLE | Yes for practice, time, gym, equipment and "can't train": the words open the same comparison and give the same plan (English and German). Everything else it understands still shows its own short "before / now" line |
 | Twin | **No.** It reads the plan only for "is there a workout today" and the days its own rules touch |
 
-So: complete consistency is **not** claimed. Five of seven surfaces are compared in code, none on real devices.
+So: complete consistency is **not** claimed. Six of seven surfaces are compared in code, none on real devices.
