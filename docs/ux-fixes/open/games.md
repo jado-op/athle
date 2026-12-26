@@ -90,7 +90,7 @@ Also read [hooks/games.md](../hooks/games.md).
 
 ### F212 · Add a game: ask, don't guess, and show what changed
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 5, new Home and week · **Kind:** redesign
 - **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `70d06e9`, `68d3213`
 - **Files:** `app/Shared/Sources/CompetitionViews.swift`, `app/Shared/Sources/WeekBendView.swift`
@@ -112,7 +112,7 @@ Also read [hooks/games.md](../hooks/games.md).
 
 ### F039 · One game form, split sensibly between evening and games hub
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 12, the rest · **Kind:** redesign
 - **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `70d06e9`, `6391912`
 - **Files:** `app/Shared/Sources/CompetitionViews.swift`, `app/Shared/Sources/MindsetViews.swift`

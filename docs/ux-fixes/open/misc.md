@@ -43,7 +43,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F320 · System alert about a changed icon covers the first screen
 
-- **Status:** started, not reviewed (`fix/misc`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/misc`)
 - **Package:** 0e, dead buttons · **Kind:** bugfix
 - **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `02cb9dc`, `02cb9dc`
 - **Files:** `app/Shared/Sources/WinterIcon.swift`
@@ -106,7 +106,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F309 · Set a text budget and check it automatically
 
-- **Status:** started, not reviewed (`fix/misc`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/misc`)
 - **Package:** 3, honest from day 1 · **Kind:** l10n
 - **Files:** `.github/workflows/check.yml`
 
@@ -124,7 +124,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### XD02 · D2: remove "up 40 % on your four-week average"; show "This week 4 h 10 min. A usual week for you is about 3 h."
 
-- **Status:** started, not reviewed (`fix/misc`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/misc`)
 - **Package:** 3, honest from day 1 · **Kind:** copy
 - **Files:** `app/Shared/Sources/LoadCalculator.swift`
 - **Note:** At once per decision 4. Dominik N15
@@ -199,7 +199,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F012 · Parent email and consent page in the family's language
 
-- **Status:** started, not reviewed (`fix/misc`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/misc`)
 - **Package:** 8, setup in 7 pages · **Kind:** server
 - **Files:** `backend/src/routes/consent.js`, `backend/src/lib/webPage.js`
 - **After:** NP05, NP14, CH03, CH05, CH09
@@ -284,7 +284,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F235 · Goals in plain words, six first
 
-- **Status:** started, not reviewed (`fix/misc`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/misc`)
 - **Package:** 12, the rest · **Kind:** copy
 - **Files:** `app/Shared/Sources/StrugglesView.swift`, `app/Shared/Sources/ProgressModels.swift`
 
@@ -302,7 +302,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F284 · Reminders page: say what arrives, not what it is called
 
-- **Status:** started, not reviewed (`fix/misc`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/misc`)
 - **Package:** 12, the rest · **Kind:** copy
 - **Files:** `app/Shared/Sources/SettingsSheets.swift`
 
@@ -320,7 +320,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F338 · Skill plan appears after one tap, not three pages
 
-- **Status:** started, not reviewed (`fix/misc`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/misc`)
 - **Package:** 12, the rest · **Kind:** redesign
 - **Files:** `app/Shared/Sources/ImproveView.swift`
 - **After:** CH04
@@ -360,7 +360,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### N082 · Skill plans: step icons look like buttons, skill icons do not fit the skill
 
-- **Status:** started, not reviewed (`fix/misc`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/misc`)
 - **Package:** 12, the rest · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/ImproveView.swift`
 

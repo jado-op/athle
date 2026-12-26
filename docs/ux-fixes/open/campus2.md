@@ -4,7 +4,7 @@ Sorted by package (0 first). Line numbers are from master `a17ef04`; on this bra
 
 ### CH21 · Änderung 21: Campus: eine Lektion zuerst, Antwort im ersten Satz
 
-- **Status:** started, not reviewed (`fix/campus2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/campus2`)
 - **Package:** 10, Campus and evening · **Kind:** redesign
 - **Files:** `app/Shared/Sources/CampusPage.swift`, `app/Shared/Sources/CampusReader.swift`
 - **After:** NP07, F220, F217, F218, F219, F221, B131, B132, B135, N011
@@ -23,7 +23,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F200 · Research: one plain sentence first, statistics behind 'How do we know?'
 
-- **Status:** started, not reviewed (`fix/campus2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/campus2`)
 - **Package:** 10, Campus and evening · **Kind:** redesign
 - **Files:** `app/Shared/Sources/CampusReader.swift`
 - **After:** CH09
@@ -43,7 +43,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F201 · A clear ending: takeaway, one next step, Done, and a true close message
 
-- **Status:** started, not reviewed (`fix/campus2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/campus2`)
 - **Package:** 10, Campus and evening · **Kind:** redesign
 - **Files:** `app/Shared/Sources/CampusReader.swift`
 - **After:** CH09
@@ -102,7 +102,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F204 · Lesson depth follows age, and the athlete can change it
 
-- **Status:** started, not reviewed (`fix/campus2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/campus2`)
 - **Package:** 10, Campus and evening · **Kind:** redesign
 - **Files:** `app/Shared/Sources/CampusReader.swift`
 - **After:** CH09
@@ -122,7 +122,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F205 · Say the real time, and make the first lesson the easiest
 
-- **Status:** started, not reviewed (`fix/campus2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/campus2`)
 - **Package:** 10, Campus and evening · **Kind:** redesign
 - **Files:** `app/Shared/Sources/CampusReader.swift`, `app/Shared/Sources/CampusView.swift`
 - **After:** CH09
@@ -141,7 +141,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F206 · Split the Recovery and Strain lesson: how to read it, then the formula
 
-- **Status:** started, not reviewed (`fix/campus2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/campus2`)
 - **Package:** 10, Campus and evening · **Kind:** copy
 - **Files:** `app/Shared/Sources/CampusGrowth.swift`
 
@@ -160,7 +160,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F207 · Plain labels and one 'Example' tag instead of repeated disclaimers
 
-- **Status:** started, not reviewed (`fix/campus2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/campus2`)
 - **Package:** 10, Campus and evening · **Kind:** copy
 - **Files:** `app/Shared/Sources/CampusReader.swift`, `content/src/campus/visuals.js`
 
@@ -179,7 +179,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F208 · Review questions should have three answers, not two
 
-- **Status:** started, not reviewed (`fix/campus2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/campus2`)
 - **Package:** 10, Campus and evening · **Kind:** redesign
 - **Files:** `app/Shared/Sources/CampusPack.swift`, `content/src/campus/scenario-kinds.js`
 - **After:** CH09
@@ -261,7 +261,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F220 · Lessons: two minutes first, the rest behind Read more
 
-- **Status:** started, not reviewed (`fix/campus2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/campus2`)
 - **Package:** 10, Campus and evening · **Kind:** redesign
 - **Files:** `app/Shared/Sources/CampusReader.swift`
 - **After:** NP07, CH09
@@ -298,7 +298,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F221 · Lesson titles a 13-year-old understands
 
-- **Status:** started, not reviewed (`fix/campus2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/campus2`)
 - **Package:** 10, Campus and evening · **Kind:** copy
 - **Files:** `app/Shared/Sources/CampusView.swift`, `app/Shared/Sources/CampusContent.swift`
 - **After:** NP07
@@ -318,7 +318,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F222 · First lessons should cover different topics
 
-- **Status:** started, not reviewed (`fix/campus2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/campus2`)
 - **Package:** 10, Campus and evening · **Kind:** redesign
 - **Files:** `app/Shared/Sources/CampusView.swift`, `app/Shared/Sources/CampusLibrary.swift`
 - **After:** CH09
@@ -338,7 +338,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F223 · Say in plain words why a lesson was picked
 
-- **Status:** started, not reviewed (`fix/campus2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/campus2`)
 - **Package:** 10, Campus and evening · **Kind:** copy
 - **Files:** `app/Shared/Sources/CampusGrowth.swift`, `app/Shared/Sources/CampusView.swift`
 

@@ -26,7 +26,7 @@ Also read [hooks/foundation.md](../hooks/foundation.md).
 
 ### F272 · One short Health ask, at the right moment, never twice
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 0e, dead buttons · **Kind:** redesign
 - **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `adcfc7c`
 - **Files:** `app/Shared/Sources/HealthPermissionView.swift`, `app/Shared/Sources/MainTabView.swift`, `app/Shared/Sources/TrackingDeviceSetup.swift`, `app/Shared/Sources/CheckInCard.swift`

@@ -35,7 +35,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### B089 · Turning a Health workout into practice (or "Not training") from its detail page leaves a deleted workout on screen: likely crash
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 0e, dead buttons · **Kind:** bugfix
 - **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `1287b61`, `b3da7cd`
 - **Files:** `app/Shared/Sources/SessionEditView.swift`

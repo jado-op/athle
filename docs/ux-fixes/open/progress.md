@@ -5,7 +5,7 @@ Also read [hooks/progress.md](../hooks/progress.md).
 
 ### B091 · Logging practice for a second sport overwrites the first sport's log of that day
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 1, nothing gets lost · **Kind:** bugfix
 - **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `34053e2`
 - **Files:** `app/Shared/Sources/ProgressTabView.swift`
@@ -22,7 +22,7 @@ Also read [hooks/progress.md](../hooks/progress.md).
 
 ### B098 · Editing a practice log silently drops data and adds invented numbers
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 1, nothing gets lost · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/ProgressTabView.swift`
 
@@ -38,7 +38,7 @@ Also read [hooks/progress.md](../hooks/progress.md).
 
 ### B085 · The big set values stay English in every other language
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 3, honest from day 1 · **Kind:** l10n
 - **Files:** `app/Shared/Sources/LiveSet.swift`
 - **Same finding:** F155 (closed with this one)
@@ -90,7 +90,7 @@ Also read [hooks/progress.md](../hooks/progress.md).
 
 ### B096 · Scheduled practice is missing from the strip, calendar, Edit week and tomorrow's plan until the season starts
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 5, new Home and week · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/ProgressTabView.swift`
 - **Same finding:** B155 (closed with this one)
@@ -118,7 +118,7 @@ Also read [hooks/progress.md](../hooks/progress.md).
 
 ### B100 · Push-ups done in a workout don't appear on the push-up card when the workout closes
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 5, new Home and week · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/PushUpViews.swift`
 
@@ -134,7 +134,7 @@ Also read [hooks/progress.md](../hooks/progress.md).
 
 ### B101 · Deleting a workout leaves its push-ups in the counter, and push-up sets added with the pencil are never counted
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 5, new Home and week · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/SessionHistoryView.swift`
 
@@ -149,7 +149,7 @@ Also read [hooks/progress.md](../hooks/progress.md).
 
 ### B102 · Today's game stays "Still to come" after it was played and rated
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 5, new Home and week · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/TrainingCalendar.swift`
 
@@ -164,7 +164,7 @@ Also read [hooks/progress.md](../hooks/progress.md).
 
 ### B154 · A game without a start time shows as "12:00 AM"
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 5, new Home and week · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/ProgressTabView.swift`
 - **Note:** part of CH20
@@ -181,7 +181,7 @@ Also read [hooks/progress.md](../hooks/progress.md).
 
 ### B167 · Practice times from the team calendar are missing in the week and for bedtime
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 5, new Home and week · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/WorkoutModes.swift`
 
@@ -233,7 +233,7 @@ Also read [hooks/progress.md](../hooks/progress.md).
 
 ### N025 · Push-up chart with one day is one huge block
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 5, new Home and week · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/PushUpViews.swift`
 - **Same finding:** KL08 (closed with this one)
@@ -245,7 +245,7 @@ Also read [hooks/progress.md](../hooks/progress.md).
 
 ### N057 · 'Nothing on this day.' directly above a check-in from that day
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 5, new Home and week · **Kind:** copy
 - **Files:** `app/Shared/Sources/ProgressTabView.swift`, `app/Shared/Sources/TrainingCalendar.swift`
 - **Same finding:** N064 (closed with this one)
@@ -264,7 +264,7 @@ Also read [hooks/progress.md](../hooks/progress.md).
 
 ### B005 · Live workout: tapping the exercise figure does nothing
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 6, first set explains itself · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/RigPoseView.swift`
 - **Same finding:** KL04 (closed with this one)
@@ -281,7 +281,7 @@ Also read [hooks/progress.md](../hooks/progress.md).
 
 ### B086 · Lock Screen stays on "Rest 0:00" after the rest is over
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 6, first set explains itself · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/WorkoutActivity.swift`
 
@@ -297,7 +297,7 @@ Also read [hooks/progress.md](../hooks/progress.md).
 
 ### B087 · "Talk to ATHLE" says it is listening when the microphone is not allowed
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 6, first set explains itself · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/WorkoutVoiceListener.swift`
 
@@ -394,7 +394,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### N090 · Empty new workout shows a time and a Reorder button
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 9, training without puzzles · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/WorkoutCustomizeViews.swift`
 
@@ -405,7 +405,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### B010 · Health charts for daily totals: touching just right of a dot shows the next day
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 11, Body instead of Twin · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/HealthWidgetView.swift`
 
@@ -421,7 +421,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### B113 · HRV in the Health cards compares one single reading with a usual made of daily averages
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 11, Body instead of Twin · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/HealthMetric.swift`
 
@@ -436,7 +436,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### B115 · A faster sprint is shown as "+0.20 s"
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 11, Body instead of Twin · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/PerformanceViews.swift`
 
@@ -451,7 +451,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### B130 · Bedtimes ignore the phone's 12-hour clock
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 11, Body instead of Twin · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/HealthMetric.swift`
 
@@ -466,7 +466,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### B099 · After editing a shared workout, "Share" still shows the old code, so friends get the old version
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 12, the rest · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/WorkoutCustomizeViews.swift`
 
@@ -482,7 +482,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### B235 · Timed test results cannot be typed as 6:12, the keyboard has no colon
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 12, the rest · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/BenchmarkViews.swift`
 
@@ -547,7 +547,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F082 · Practice log: three answers, nothing chosen beforehand
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 12, the rest · **Kind:** redesign
 - **Files:** `app/Shared/Sources/ProgressTabView.swift`
 - **After:** CH04
@@ -587,7 +587,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F268 · Say 'Pro' before the tap, not after
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 12, the rest · **Kind:** copy
 - **Files:** `app/Shared/Sources/ProgressTabView.swift`, `app/Shared/Sources/AcademyHomeView.swift`, `app/Shared/Sources/CompetitionViews.swift`, `app/Shared/Sources/TeamViews.swift`
 
@@ -626,7 +626,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F342 · Past workouts say what they were
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 12, the rest · **Kind:** redesign
 - **Files:** `app/Shared/Sources/TodayView.swift`, `app/Shared/Sources/SessionHistoryView.swift`
 - **After:** CH04
@@ -646,7 +646,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### N055 · Past game days hide the result
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 12, the rest · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/ProgressTabView.swift`, `app/Shared/Sources/TrainingCalendar.swift`
 - **Same finding:** KL16 (closed with this one)
@@ -658,7 +658,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### N065 · Practice shows 'effort 3/5 · went 4/5' without explanation
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 12, the rest · **Kind:** copy
 - **Files:** `app/Shared/Sources/ProgressTabView.swift`, `app/Shared/Sources/TrainingCalendar.swift`
 - **Same finding:** KL17 (closed with this one)
@@ -670,7 +670,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### XD09 · D9: tired muscles leave the practice form
 
-- **Status:** started, not reviewed (`fix/progress`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
 - **Package:** 12, the rest · **Kind:** redesign
 - **Files:** `app/Shared/Sources/ProgressTabView.swift`
 - **After:** CH04

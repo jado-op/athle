@@ -5,7 +5,7 @@ Also read [hooks/checkin2.md](../hooks/checkin2.md).
 
 ### CH09 · Änderung 9: Zwei Sicherheitsfragen, Check-in mit 3 Seiten
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 3, honest from day 1 · **Kind:** redesign
 - **Files:** `app/Shared/Sources/CheckInCard.swift`
 - **After:** NP02, F055, F056, B067, B065, B068, F060, F061, F063, B056, N027
@@ -14,7 +14,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### DEC06 · Entscheidung 6: Zwei Sicherheitsfragen vor dem Workout, Check-in auf 3 Seiten
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 3, honest from day 1 · **Kind:** redesign
 - **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `cfda6cf`, `3824be3`, `9b1fe7b`, `3be245b`
 - **After:** CH09, NP02
@@ -24,7 +24,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F055 · First check-in: 3 pages instead of 8, safety first
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 3, honest from day 1 · **Kind:** redesign
 - **Files:** `app/Shared/Sources/CheckInCard.swift`
 - **Note:** part of CH09
@@ -44,7 +44,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F060 · 'Something's different' becomes 2 pages
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 3, honest from day 1 · **Kind:** redesign
 - **Files:** `app/Shared/Sources/CheckInCard.swift`
 - **Note:** part of CH09
@@ -63,7 +63,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### K14 · K14: Ein-Tipp-Morgen zählen zu den sieben für Recovery
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 3, honest from day 1 · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/ReadinessEngine.swift`, `app/Shared/Sources/CheckInStore.swift`
 - **After:** F065
@@ -104,7 +104,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### CH24 · Änderung 24: Der Abend fragt, was du gemacht hast
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 10, Campus and evening · **Kind:** redesign
 - **Files:** `app/Shared/Sources/MindsetViews.swift`, `app/Shared/Sources/Mindset.swift`
 - **After:** CH09, F018, F032, F033, F036
@@ -113,7 +113,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F032 · Ask "What did you do today?" when the app knows nothing
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 10, Campus and evening · **Kind:** redesign
 - **Files:** `app/Shared/Sources/MindsetViews.swift`, `app/Shared/Sources/HomeView.swift`
 - **After:** CH09
@@ -156,7 +156,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F033 · One page per practice or game instead of two or three
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 10, Campus and evening · **Kind:** redesign
 - **Files:** `app/Shared/Sources/MindsetViews.swift`
 - **After:** CH09
@@ -202,7 +202,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F035 · Save every answer at once and let the evening be reopened
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 10, Campus and evening · **Kind:** redesign
 - **Files:** `app/Shared/Sources/MindsetViews.swift`
 - **After:** CH09
@@ -239,7 +239,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F036 · Stop claiming "harder than usual" on the first evening
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 10, Campus and evening · **Kind:** bugfix
 - **Files:** `app/Shared/Sources/ReflectionInsight.swift`
 - **Same finding:** F135 (closed with this one)
@@ -278,7 +278,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F040 · Done pages that say what happens next
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 10, Campus and evening · **Kind:** redesign
 - **Files:** `app/Shared/Sources/MindsetViews.swift`
 - **After:** CH09
@@ -322,7 +322,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F041 · One small reflection question instead of 18 chips
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 10, Campus and evening · **Kind:** redesign
 - **Files:** `app/Shared/Sources/MindsetViews.swift`, `app/Shared/Sources/Mindset.swift`
 - **After:** CH09
@@ -364,7 +364,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### K6 · K6: Abends eine Seite pro Training, Notizen hinter einer Zeile, sonntags vorn
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 10, Campus and evening · **Kind:** redesign
 - **Files:** `app/Shared/Sources/MindsetViews.swift`
 - **After:** F033, F041

@@ -37,7 +37,7 @@ Also read [hooks/workouttab.md](../hooks/workouttab.md).
 
 ### F037 · Head injury and pain in the workout check: same words as the evening
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 0c, pain, head, illness · **Kind:** copy
 - **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `b1ece1b`
 - **Files:** `app/Shared/Sources/WorkoutCheckSheet.swift`, `app/Shared/Sources/HealthWorkoutInbox.swift`, `app/Shared/Sources/MindsetViews.swift`
@@ -141,7 +141,7 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F034 · Effort in words first, the 0-10 grid on request
 
-- **Status:** started, not reviewed (`fix/checkin2`)
+- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/checkin2`)
 - **Package:** 6, first set explains itself · **Kind:** redesign
 - **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `b1ece1b`
 - **Files:** `app/Shared/Sources/WorkoutCheckSheet.swift`, `app/Shared/Sources/WorkoutTagging.swift`, `app/Shared/Sources/Mindset.swift`

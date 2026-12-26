@@ -10,7 +10,7 @@
 |---|---|---|
 | Built | 385 | In this branch, read by a second agent. List: [BUILT.md](BUILT.md) |
 | In Dominik's corrections | 21 | Already in this branch through his commits; confirm only |
-| Started | 66 | Written, not reviewed, on a branch that is **not on GitHub** (below) |
+| Started | 66 | **Code exists, don't write it again.** Continue on the `fix/…` branch named in the finding (below) |
 | Open | 177 | Not finished. 99 of them say **Partly built**: a merged commit names them, so read the code first |
 | Needs a person | 17 | Name test, clinician, coach, translators: [open/people.md](open/people.md) |
 
@@ -63,7 +63,7 @@ Ids: B = bug, F = redesign finding, N = seen in screenshots, CH and K = larger c
 
 1. **Read #39 and #40 first.** Dominik's branch `claude/vigilant-hypatia-r1rwtg` has moved on. He took over: why reps were missing, next season, the word "stalled". Don't build those again. Take his small-phone fixes (`FlowLayout`, `WrapLayout`, `Chip`).
 2. Get `check.yml` green on this branch.
-3. Finish the started areas: progress, checkin2, campus2, misc. The Watch safety lines in `hooks/checkin2.md` come first.
+3. Finish the started areas by continuing their branches: progress, checkin2, campus2, misc. Don't start them over. The Watch safety lines in `hooks/checkin2.md` come first.
 4. Safety and privacy from the review of his corrections, see below.
 5. All remaining `open/*.md`, package 0 first, then the open hooks.
 6. **One** language pass: `strings/`, extract, translate, build. Safety sentences first. `tools/back-words.test.mjs` has 7 red tests until then.
@@ -77,7 +77,7 @@ Full texts: [part 1](https://github.com/jado-op/athle/issues/39#issuecomment-797
 | Points | State |
 |---|---|
 | Tell T1 to T15, engine majors | Fixed on this branch |
-| Safety N5, N6, N23, S1 to S5, S7, S9, S10 | Built and approved as a small separate release on `fix/safetyrel` (not on GitHub). Not in this branch yet |
+| Safety N5, N6, N23, S1 to S5, S7, S9, S10 | Built and approved as a small separate release on [`fix/safetyrel`](https://github.com/jado-op/athle/tree/fix/safetyrel). Not in this branch yet. Take its commits, don't rebuild them |
 | S6 (how long "I'm ill" counts), S11 (same-day clearance) | Decision for Jacob or a physician |
 | Privacy PD1 to PD11 | Open |
 | Tests, translations and build order of his corrections | Never reviewed |
@@ -91,11 +91,19 @@ Full texts: [part 1](https://github.com/jado-op/athle/issues/39#issuecomment-797
 - Pro promises tournaments, but a tournament is stored as one day (XD08).
 - To decide together: Z1 to Z9 in his [report](https://github.com/jado-op/athle/blob/claude/vigilant-hypatia-r1rwtg/docs/project-zero/stage-7/README.md).
 
-## Unfinished branches, only on Jacob's server
+## Work that already exists: don't do it again
 
-`fix/progress` 2129b54 · `fix/checkin2` d8bd292 · `fix/campus2` c2e7beb · `fix/misc` 7e9fbf4 · `fix/safetyrel` baaf2f1
+Five branches were uploaded on 2026-12-26 with Jacob's OK. **If a finding says "started", its code is on one of them.** Read the branch, finish it, have it reviewed, then merge it into `claude/ux-fixes`.
 
-A session elsewhere can't see them. Ask Jacob for them before rebuilding a "started" finding.
+| Branch | State | What to do |
+|---|---|---|
+| [`fix/progress`](https://github.com/jado-op/athle/tree/fix/progress) | 29 findings written, corrected after one review, second review missing | Review, then merge. Not started: F080, F081, F094, F098, F262, F289, F339, K3. Partly: F268, F342 |
+| [`fix/checkin2`](https://github.com/jado-op/athle/tree/fix/checkin2) | Check-in and evening rebuilt, stopped in the middle (last commit is WIP) | Read the WIP commit, finish, review, merge. Then the Watch lines in `hooks/checkin2.md` |
+| [`fix/campus2`](https://github.com/jado-op/athle/tree/fix/campus2) | Lessons and reader rebuilt, stopped in the middle (last commit is WIP) | Read the WIP commit, finish, review, merge |
+| [`fix/misc`](https://github.com/jado-op/athle/tree/fix/misc) | Eight findings written, not reviewed | Review, merge, then `hooks/misc.md` |
+| [`fix/safetyrel`](https://github.com/jado-op/athle/tree/fix/safetyrel) | Safety N5, N6, N23, S1 to S5, S7, S9, S10. Reviewed and approved. Separate small release from `a17ef04` | Take its commits into this branch. It goes to master only when Jacob says so. Mac and device test missing |
+
+The first four start from an older state of `claude/ux-fixes`, so expect conflicts with the new Home. In `PracticeCards.swift` keep the version of this branch. Their Mac checks were cancelled on purpose; run the check after the merge. These branches are never deleted either.
 
 ## Rules for this work
 
