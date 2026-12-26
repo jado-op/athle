@@ -267,13 +267,17 @@ final class DayChangesTests: XCTestCase {
     /// Practice is off: the plan is the same whether the team calendar or the athlete says it.
     func testACancelledPracticeCountsTheSameWhoeverSaysIt() throws {
         let library = try library(), athlete = try athlete()
+        // No practice yesterday: seven practices in a row would rightly end in a day off, and the two ways couldn't be compared.
+        let yesterday = calendar.component(.weekday, from: day(-1))
+        PracticeSchedule.weekdays = Set(1...7).subtracting([yesterday])
         DayChanges.keep([DayChange(.practice(on: false), day: day(0))])
         let bySelf = plan(athlete, library).day(.now)
         XCTAssertNotNil(bySelf?.workout, seen(athlete, library))
         DayChanges.takeBack(try XCTUnwrap(DayChanges.last))
         let week = try XCTUnwrap(calendar.dateInterval(of: .weekOfYear, for: .now))
-        ScheduleStore.imported = ImportedSchedule(byFeed: ["team": (0..<7).map { offset in
+        ScheduleStore.imported = ImportedSchedule(byFeed: ["team": (0..<7).compactMap { offset -> ScheduleEvent? in
             let start = calendar.date(byAdding: .day, value: offset, to: week.start)!.addingTimeInterval(17 * 3600)
+            guard calendar.component(.weekday, from: start) != yesterday else { return nil }
             var practice = ScheduleEvent(id: "\(offset)", title: "Practice", start: start, end: start.addingTimeInterval(5400), kind: .practice)
             practice.cancelled = calendar.isDateInToday(start)
             return practice
@@ -281,6 +285,26 @@ final class DayChangesTests: XCTestCase {
         let byTeam = plan(athlete, library).day(.now)
         XCTAssertEqual(byTeam?.workout?.exercises.map(\.slug), bySelf?.workout?.exercises.map(\.slug))
         XCTAssertEqual(byTeam?.workout?.minutes, bySelf?.workout?.minutes)
+    }
+
+    /// Practice every day of the last week: today is the day off, however little the athlete says they have time for.
+    func testNoChangeBringsAWorkoutOnTheSeventhDayInARow() async throws {
+        let library = try library(), athlete = try athlete()
+        let ways: [(String, [DayChange])] = [
+            ("practice off", [DayChange(.practice(on: false), day: day(0))]),
+            ("practice off, 25 min", Array(brief().prefix(2))),
+            ("practice off, no gym", [brief()[0], brief()[2]]),
+            ("practice off, 25 min, no gym", brief()),
+        ]
+        for (name, changes) in ways {
+            DayChanges.keep(changes)
+            let kept = plan(athlete, library).day(.now)?.workout?.title
+            print("SEVENTH-DAY \(name): workout \(kept ?? "none"); \(seen(athlete, library))")
+            XCTAssertNil(kept, "\(name), kept: \(seen(athlete, library))")
+            DayChanges.takeBack(try XCTUnwrap(DayChanges.last))
+            let shown = await DayChanges.preview(changes, athlete: athlete, catalogue: library)
+            XCTAssertNil(shown.after.day(.now)?.workout, "\(name), tried: \(seen(athlete, library))")
+        }
     }
 
     /// A day the athlete wants to rest doesn't pull a gym day onto it.
