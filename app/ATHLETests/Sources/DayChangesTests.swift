@@ -74,7 +74,7 @@ final class DayChangesTests: XCTestCase {
     private func plan(_ athlete: Athlete, _ library: Catalogue) -> PlanSnapshot {
         DayChanges.snapshot(PlanStore.work(out: athlete, catalogue: library), athlete: athlete, catalogue: library)
     }
-    private func told(_ kind: AthleteContextEvent.Kind, on date: Date) -> [AthleteContextEvent] {
+    private func told(_ kind: ContextKind, on date: Date) -> [AthleteContextEvent] {
         AthleteContextStore.all.filter { $0.status == .open && $0.kind == kind && $0.covers(date, calendar: calendar) }
     }
 
