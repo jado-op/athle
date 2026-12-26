@@ -67,7 +67,9 @@ final class DayChangeUITests: XCTestCase {
         tap(app, "25 minutes", "the times are listed")
         waitUntilEnabled(keep, "the plan for both, again")
         keep.tap()
-        XCTAssertTrue(undo.waitForExistence(timeout: 30), "a kept change is named under the workout and can be taken back")
+        XCTAssertTrue(undo.waitForExistence(timeout: 30), "a kept change is named over the workout and can be taken back")
+        for _ in 0..<10 where !undo.isHittable { Thread.sleep(forTimeInterval: 0.5) }
+        XCTAssertTrue(undo.isHittable, "the page goes to what changed, without scrolling and not behind the tab bar")
         XCTAssertTrue(app.staticTexts["No gym · 25 minutes"].exists, "what was kept is said in the athlete's words")
         XCTAssertFalse(keep.exists, "the page closes by itself")
         screenshot(app, "kept")

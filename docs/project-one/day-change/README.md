@@ -17,6 +17,6 @@ Open `index.html`. Rebuild (needs Docker): `sh run.sh <repo> <empty folder>`. Wa
 
 **Chosen: B.** Cause and effect sit on one screen, so the page needs no explanation, no summary and no "done" page. Tell ATHLE opens the same page with
 what it understood already lit, so speaking and tapping are one experience. Of the ten steps in the brief, five are one page
-(say, interpreted, correct, preview, what and why); confirming closes it; undo waits under the workout it changed.
+(say, interpreted, correct, preview, what and why); confirming closes it; undo waits over the workout it changed.
 
 **What this can't show:** that athletes understand it. The choice rests on counted taps, rendered pages and judgement. Nobody but its makers has tried it yet.

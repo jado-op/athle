@@ -170,7 +170,7 @@ struct DayChangeView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if !preview.stillCounts.isEmpty {
-                        Text(preview.stillCounts.joined(separator: " · "))
+                        Text(preview.stillCounts.map { AppLanguage.t($0) }.joined(separator: " · "))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(AppTheme.ink)
                             .fixedSize(horizontal: false, vertical: true)
@@ -493,7 +493,7 @@ struct DayChangeView: View {
     }
 }
 
-/// "Changed today: practice is off · 25 minutes · no gym" with Undo, under the workout it changed. There from the moment the
+/// "Changed today: practice is off · 25 minutes · no gym" with Undo, over the workout it changed. There from the moment the
 /// athlete keeps a plan until the day ends, after a restart too.
 struct DayChangedLine: View {
     let athlete: Athlete

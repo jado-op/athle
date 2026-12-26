@@ -142,25 +142,29 @@ struct WorkoutTabView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            ScrollViewReader { page in ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ProfileButtonBar(name: athlete.displayName, title: "Workout")
+                        .id("top")
                     // Rhythm: the bar → the first section 24, then 32 between sections.
                     VStack(alignment: .leading, spacing: Layout.section) {
                         // Sport first: today's training, then the drills of the athlete's skill plans.
                         VStack(alignment: .leading, spacing: Space.s) {
-                            recommendedCard
-                            // Practice off, less time, no gym: tried out first, then decided (Project 1). What was kept is
-                            // named under the workout it changed, with the way back.
+                            // What the athlete said and kept stands over the workout it changed, with the way back: under the
+                            // card the tab bar covered it (Project 1).
                             VStack(alignment: .leading, spacing: 0) {
                                 DayChangedLine(athlete: athlete)
-                                Button { showingDayChange = true } label: {
-                                    ListRow(systemImage: "arrow.triangle.2.circlepath", color: AppTheme.secondaryText, title: "Something different today?",
-                                            detail: "See what changes before you decide")
-                                }
-                                .buttonStyle(.pressable)
-                                .accessibilityIdentifier("day-change-open")
-                                .sheet(isPresented: $showingDayChange) { DayChangeView(athlete: athlete) }
+                                recommendedCard
+                            }
+                            // Practice off, less time, no gym: tried out first, then decided.
+                            Button { showingDayChange = true } label: {
+                                ListRow(systemImage: "arrow.triangle.2.circlepath", color: AppTheme.secondaryText, title: "Something different today?",
+                                        detail: "See what changes before you decide")
+                            }
+                            .buttonStyle(.pressable)
+                            .accessibilityIdentifier("day-change-open")
+                            .sheet(isPresented: $showingDayChange) {
+                                DayChangeView(athlete: athlete, onKept: { page.scrollTo("top", anchor: .top) })
                             }
                             skillDrillsToday
                         }
@@ -182,7 +186,7 @@ struct WorkoutTabView: View {
                 .padding(.top, Space.xs)
                 .padding(.bottom, Space.xxl)
                 .containerRelativeFrame(.horizontal)
-            }
+            } }
             .scrollIndicators(.hidden)
             .appScreen(.hero)
             .toolbar(.hidden, for: .navigationBar)
