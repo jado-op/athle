@@ -45,7 +45,7 @@ struct DayChangeView: View {
             .scrollIndicators(.hidden)
             .safeAreaInset(edge: .bottom, spacing: 0) { actions }
             .appScreen()
-            .sheetBar("What's different?", onClose: { dismiss() })
+            .sheetBar(preview == nil && starting.isEmpty ? nil : "What's different?", onClose: { dismiss() })
             .sensoryFeedback(Haptics.saved, trigger: saves)
             .task {
                 catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
@@ -280,10 +280,12 @@ struct DayChangeView: View {
         let was = Dictionary((before?.exercises ?? []).map { ($0.slug, $0) }, uniquingKeysWith: { first, _ in first })
         let now = Set(workout.exercises.map(\.slug))
         let gone = (before?.exercises ?? []).filter { $0.counts && !now.contains($0.slug) }.map { AppLanguage.t($0.name) }
+        // Easy movement is all warm-up blocks: then those are the workout.
+        let shown = workout.working.isEmpty ? workout.exercises : workout.working
         return VStack(alignment: .leading, spacing: Space.s) {
             SectionLabel("The new workout")
             VStack(spacing: 0) {
-                ForEach(workout.exercises.filter(\.counts)) { exercise in
+                ForEach(shown) { exercise in
                     HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                         VStack(alignment: .leading, spacing: Space.xxs) {
                             Text(exercise.name)

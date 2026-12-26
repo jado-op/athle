@@ -127,6 +127,7 @@
 "%@ >= \"%@\" AND %@ < \"%@\"" = "%@ >= \"%@\" AND %@ < \"%@\"";
 "%@ Easy movement now helps you feel fresher tomorrow." = "%@ Movimento leve agora ajuda você a se sentir mais descansado amanhã.";
 "%@ already had %@ hard sets this week, so the extras stay short" = "%@ já teve %@ séries pesadas esta semana, então os extras ficam curtos";
+"%@ and %@" = "%@ e %@";
 "%@ and season for this sport." = "%@ e temporada para este esporte.";
 "%@ bpm · usual %@" = "%@ bpm · habitual %@";
 "%@ check-in missed this week" = "%@ check-in perdido esta semana";
@@ -142,6 +143,7 @@
 "%@ drill · %@" = "%@ exercício · %@";
 "%@ drills · %@ min" = "%@ exercícios · %@ min";
 "%@ drills · %@ min · skill plan" = "%@ exercícios · %@ min · plano de habilidade";
+"%@ exercises" = "%@ exercícios";
 "%@ exercises and drills, all offline." = "%@ exercícios e treinos específicos, tudo offline.";
 "%@ exercises left out: %@" = "%@ exercícios deixados de fora: %@";
 "%@ exercises · about %@ min%@" = "%@ exercícios · cerca de %@ min%@";
@@ -182,6 +184,8 @@
 "%@ lesson to refresh" = "%@ lição para revisar";
 "%@ lessons to refresh" = "%@ lições para revisar";
 "%@ light on the legs" = "%@ leve para as pernas";
+"%@ m" = "%@ m";
+"%@ min" = "%@ min";
 "%@ min %@ s" = "%@ min %@ s";
 "%@ min continuous — %@" = "%@ min contínuos — %@";
 "%@ min each" = "%@ min cada";
@@ -203,8 +207,10 @@
 "%@ min · next on %@" = "%@ min · próximo em %@";
 "%@ min · your job in the %@" = "%@ min · sua função no %@";
 "%@ min, easy and steady" = "%@ min, leve e constante";
+"%@ minutes" = "%@ minutos";
 "%@ more exercises left out for your %@" = "Mais %@ exercícios deixados de fora pela sua região: %@";
 "%@ ms · usual %@" = "%@ ms · habitual %@";
+"%@ new" = "%@ novos";
 "%@ new lesson left today · replays are always free" = "%@ lição nova restante hoje · repetições são sempre gratuitas";
 "%@ new lessons left today · replays are always free" = "%@ lições novas restantes hoje · repetições são sempre gratuitas";
 "%@ of %@ %@ so far" = "%@ de %@ %@ até agora";
@@ -233,6 +239,7 @@
 "%@ readings from %@ to %@. Latest %@." = "%@ medições de %@ a %@. A mais recente: %@.";
 "%@ readings in the last four weeks." = "%@ medições nas últimas quatro semanas.";
 "%@ runs within 5 %% of your usual pace, from Apple Health" = "%@ corridas dentro de 5 %% do seu ritmo habitual, do Apple Health";
+"%@ s" = "%@ s";
 "%@ sessions and %@ in four weeks. Consistency is what turns training into progress." = "%@ sessões e %@ em quatro semanas. A constância é o que transforma treino em progresso.";
 "%@ sessions, %@ tests" = "%@ sessões, %@ testes";
 "%@ sets logged" = "%@ séries registradas";
@@ -351,6 +358,7 @@
 ". Warm up, then save everything for it." = ". Aqueça e guarde todo o resto para isso.";
 "/dataPoints" = "/dataPoints";
 "0 is rest, 10 is the hardest you can go" = "0 é descanso, 10 é o máximo que você consegue";
+"1 exercise" = "1 exercício";
 "1 exercise left out: %@" = "1 exercício deixado de fora: %@";
 "1 game ahead" = "1 jogo pela frente";
 "1 is ready for hard work, 4 is just trained hard." = "1 é pronto para trabalho pesado, 4 é acabou de treinar forte.";
@@ -1885,6 +1893,7 @@
 "Easy enough to talk, or steady hard intervals — it builds the engine that recovers you." = "Leve o bastante para conversar, ou intervalos constantes e fortes: constroem o motor que recupera você.";
 "Easy means easy on recovery days." = "Leve significa leve nos dias de recuperação.";
 "Easy mobility is still there if you feel like moving. If you answered by mistake, change it in your check-in." = "A mobilidade leve continua disponível se você quiser se mexer. Se respondeu por engano, mude no seu check-in.";
+"Easy movement" = "Movimento leve";
 "Easy movement helps you feel fresher — it isn't training." = "Movimento leve ajuda você a se sentir mais descansado; não é treino.";
 "Easy movement helps you recover faster than lying still. It isn't meant to make you tired." = "Movimento leve ajuda você a se recuperar mais rápido do que ficar parado. Não serve para cansar você.";
 "Easy movement instead of conditioning" = "Movimento leve em vez de condicionamento";
@@ -1894,6 +1903,7 @@
 "Easy movement to feel fresher. It isn't training." = "Movimento leve para se sentir mais descansado. Não é treino.";
 "Easy movement — a walk, an easy bike, mobility — usually feels better than complete rest. Save hard training until you feel fresh again." = "Movimento leve (uma caminhada, uma bike leve, mobilidade) costuma ser melhor que o descanso total. Guarde o treino pesado até se sentir descansado de novo.";
 "Easy movement — a walk, light cycling, mobility — can help you feel fresher than doing nothing at all, as long as it stays truly easy." = "Movimento leve (uma caminhada, pedalada leve, mobilidade) pode fazer você se sentir mais descansado do que não fazer nada, desde que continue realmente leve.";
+"Easy movement: nothing else fits today" = "Movimento leve: nada mais se encaixa hoje";
 "Easy range after running." = "Amplitude leve depois de correr.";
 "Easy range and slow breathing to start recovering." = "Amplitude leve e respiração lenta para começar a se recuperar.";
 "Easy range to finish, nothing tiring." = "Amplitude leve para terminar, nada cansativo.";
@@ -6652,6 +6662,7 @@
 "What they do" = "O que fazem";
 "What they do to a growing athlete — the facts, and how to say no." = "O que fazem com um atleta em crescimento — os fatos e como dizer não.";
 "What this means for you" = "O que isso significa para você";
+"What this session would train either loads what hurts or needs kit you don't have today, so this is easy movement instead." = "O que esta sessão treinaria ou sobrecarrega o que dói ou precisa de equipamento que você não tem hoje, então fica um movimento leve no lugar.";
 "What to build. Your plan already includes these — tap one to see how it's done." = "O que construir. Seu plano já inclui isso — toque em um para ver como se faz.";
 "What to do" = "O que fazer";
 "What to do about it" = "O que fazer a respeito";

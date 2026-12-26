@@ -142,7 +142,8 @@ function extract() {
         if (isTr || hasExpr) {
           const key = lit.parts.map((p) => (p.expr !== undefined ? '%@' : p.text.replace(/%/g, '%%'))).join('');
           const english = lit.parts.map((p) => p.text ?? '').join('');
-          if (!looksHuman(english.replace(/%@/g, ''))) continue;
+          // B247: inside tr() any text with a letter is a key ("3 days"); only a bare interpolation is checked.
+          if (isTr ? !/\p{L}/u.test(english.replace(/%@/g, '')) : !looksHuman(english.replace(/%@/g, ''))) continue;
           if (isTr) { if (!keys.has(key)) keys.set(key, `${rel}:${lineNo}`); }
           else if (!CODE_CONTEXT.test(before)) needsTr.set(key, `${rel}:${lineNo}`);
           // The literal parts of an interpolation can be shown alone too ("Ready " + day): not keys.

@@ -127,6 +127,7 @@
 "%@ >= \"%@\" AND %@ < \"%@\"" = "%@ >= \"%@\" AND %@ < \"%@\"";
 "%@ Easy movement now helps you feel fresher tomorrow." = "%@ El movimiento suave ahora te ayuda a sentirte más fresco mañana.";
 "%@ already had %@ hard sets this week, so the extras stay short" = "%@ ya tenía %@ series duras esta semana, así que los extras se quedan cortos";
+"%@ and %@" = "%@ y %@";
 "%@ and season for this sport." = "%@ y temporada para este deporte.";
 "%@ bpm · usual %@" = "%@ lpm · habitual %@";
 "%@ check-in missed this week" = "%@ check-in sin hacer esta semana";
@@ -142,6 +143,7 @@
 "%@ drill · %@" = "%@ ejercicio técnico · %@";
 "%@ drills · %@ min" = "%@ ejercicios técnicos · %@ min";
 "%@ drills · %@ min · skill plan" = "%@ ejercicios técnicos · %@ min · plan de habilidad";
+"%@ exercises" = "%@ ejercicios";
 "%@ exercises and drills, all offline." = "%@ ejercicios y ejercicios técnicos, todo sin conexión.";
 "%@ exercises left out: %@" = "%@ ejercicios omitidos: %@";
 "%@ exercises · about %@ min%@" = "%@ ejercicios · unos %@ min%@";
@@ -182,6 +184,8 @@
 "%@ lesson to refresh" = "%@ lección para repasar";
 "%@ lessons to refresh" = "%@ lecciones para repasar";
 "%@ light on the legs" = "%@ ligero para las piernas";
+"%@ m" = "%@ m";
+"%@ min" = "%@ min";
 "%@ min %@ s" = "%@ min %@ s";
 "%@ min continuous — %@" = "%@ min seguidos: %@";
 "%@ min each" = "%@ min cada uno";
@@ -203,8 +207,10 @@
 "%@ min · next on %@" = "%@ min · siguiente el %@";
 "%@ min · your job in the %@" = "%@ min · tu papel en el %@";
 "%@ min, easy and steady" = "%@ min, suave y constante";
+"%@ minutes" = "%@ minutos";
 "%@ more exercises left out for your %@" = "%@ ejercicios más fuera por tu zona: %@";
 "%@ ms · usual %@" = "%@ ms · habitual %@";
+"%@ new" = "%@ nuevos";
 "%@ new lesson left today · replays are always free" = "Te queda %@ lección nueva hoy · repasar siempre es gratis";
 "%@ new lessons left today · replays are always free" = "Te quedan %@ lecciones nuevas hoy · repasar siempre es gratis";
 "%@ of %@ %@ so far" = "%@ de %@ %@ hasta ahora";
@@ -233,6 +239,7 @@
 "%@ readings from %@ to %@. Latest %@." = "%@ lecturas de %@ a %@. Última: %@.";
 "%@ readings in the last four weeks." = "%@ lecturas en las últimas cuatro semanas.";
 "%@ runs within 5 %% of your usual pace, from Apple Health" = "%@ carreras a menos de un 5 %% de tu ritmo habitual, de Apple Health";
+"%@ s" = "%@ s";
 "%@ sessions and %@ in four weeks. Consistency is what turns training into progress." = "%@ sesiones y %@ en cuatro semanas. La constancia es lo que convierte el entrenamiento en progreso.";
 "%@ sessions, %@ tests" = "%@ sesiones, %@ pruebas";
 "%@ sets logged" = "%@ series registradas";
@@ -351,6 +358,7 @@
 ". Warm up, then save everything for it." = ". Calienta y guarda todo para ello.";
 "/dataPoints" = "/dataPoints";
 "0 is rest, 10 is the hardest you can go" = "0 es descanso, 10 es lo más duro que puedes hacer";
+"1 exercise" = "1 ejercicio";
 "1 exercise left out: %@" = "1 ejercicio omitido: %@";
 "1 game ahead" = "1 partido por delante";
 "1 is ready for hard work, 4 is just trained hard." = "1 es listo para trabajo duro, 4 es recién entrenado duro.";
@@ -1885,6 +1893,7 @@
 "Easy enough to talk, or steady hard intervals — it builds the engine that recovers you." = "Lo bastante suave para hablar, o intervalos duros y constantes: construye el motor que te recupera.";
 "Easy means easy on recovery days." = "Suave significa suave en los días de recuperación.";
 "Easy mobility is still there if you feel like moving. If you answered by mistake, change it in your check-in." = "La movilidad suave sigue disponible si te apetece moverte. Si respondiste por error, cámbialo en tu check-in.";
+"Easy movement" = "Movimiento suave";
 "Easy movement helps you feel fresher — it isn't training." = "El movimiento suave te ayuda a sentirte más fresco; no es entrenar.";
 "Easy movement helps you recover faster than lying still. It isn't meant to make you tired." = "El movimiento suave te ayuda a recuperarte más rápido que estar quieto. No pretende cansarte.";
 "Easy movement instead of conditioning" = "Movimiento suave en lugar de resistencia";
@@ -1894,6 +1903,7 @@
 "Easy movement to feel fresher. It isn't training." = "Movimiento suave para sentirte más fresco. No es entrenar.";
 "Easy movement — a walk, an easy bike, mobility — usually feels better than complete rest. Save hard training until you feel fresh again." = "El movimiento suave (un paseo, una bici tranquila, movilidad) suele sentar mejor que el descanso total. Deja el entrenamiento duro para cuando vuelvas a sentirte fresco.";
 "Easy movement — a walk, light cycling, mobility — can help you feel fresher than doing nothing at all, as long as it stays truly easy." = "El movimiento suave (un paseo, ciclismo ligero, movilidad) puede ayudarte a sentirte más fresco que no hacer nada, siempre que sea de verdad suave.";
+"Easy movement: nothing else fits today" = "Movimiento suave: hoy no encaja otra cosa";
 "Easy range after running." = "Rango suave después de correr.";
 "Easy range and slow breathing to start recovering." = "Rango suave y respiración lenta para empezar a recuperarte.";
 "Easy range to finish, nothing tiring." = "Rango suave para terminar, nada agotador.";
@@ -6652,6 +6662,7 @@
 "What they do" = "Qué hacen";
 "What they do to a growing athlete — the facts, and how to say no." = "Lo que le hacen a un deportista en crecimiento: los hechos, y cómo decir que no.";
 "What this means for you" = "Lo que esto significa para ti";
+"What this session would train either loads what hurts or needs kit you don't have today, so this is easy movement instead." = "Lo que esta sesión entrenaría carga lo que te duele o necesita material que hoy no tienes, así que en su lugar hay movimiento suave.";
 "What to build. Your plan already includes these — tap one to see how it's done." = "Qué construir. Tu plan ya los incluye: toca uno para ver cómo se hace.";
 "What to do" = "Qué hacer";
 "What to do about it" = "Qué hacer al respecto";

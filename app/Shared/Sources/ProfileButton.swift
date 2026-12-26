@@ -118,7 +118,9 @@ struct TabTopBar: View {
         HStack(spacing: Space.xs) {
             ProfileButton(name: name)
             TabTitle(title: title)
-                .fixedSize()
+                // Gets its room first; at the largest text it shrinks a little instead of pushing the page off the screen.
+                .minimumScaleFactor(0.6)
+                .layoutPriority(1)
                 .padding(.horizontal, Space.xxs)
             Spacer(minLength: Space.xxs)
             if let action {
@@ -148,7 +150,7 @@ struct TabTopBar: View {
                 .buttonStyle(.pressable)
                 .accessibilityLabel(tr("Today is: \(chipTitle). Change what's on today."))
                 // A long day ("game + something light") truncates instead of pushing search off the screen
-                // (profile, name and search have fixed sizes; the spacer gives way first).
+                // (the spacer gives way first, then the chip).
                 Button { action(.search) } label: {
                     Image(systemName: "magnifyingglass")
                         .font(.subheadline)

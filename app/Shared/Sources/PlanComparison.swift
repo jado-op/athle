@@ -195,9 +195,13 @@ public enum PlanComparison {
             }
             let was = Set(a.working.map(\.slug)), now = Set(b.working.map(\.slug))
             if was != now {
-                add(.exercises, tr("\(a.working.count) exercises"), exercisesLine(new: now.subtracting(was).count, kept: now.intersection(was).count))
+                add(.exercises, was.isEmpty ? tr("Easy movement") : exercisesCount(a.working.count),
+                    now.isEmpty ? tr("Easy movement") : was.isEmpty ? exercisesCount(now.count)
+                        : exercisesLine(new: now.subtracting(was).count, kept: now.intersection(was).count))
             }
-            if a.sets != b.sets { add(.sets, "\(a.sets)", "\(b.sets)") }
+            // Easy movement has no sets to compare.
+            let trains = !was.isEmpty && !now.isEmpty
+            if trains, a.sets != b.sets { add(.sets, "\(a.sets)", "\(b.sets)") }
             else if was == now, a.working.map(\.amount) != b.working.map(\.amount), Set(a.working.map { $0.slug + $0.amount }) != Set(b.working.map { $0.slug + $0.amount }) {
                 add(.amounts, nil, tr("Other reps for the same exercises"))
             }
@@ -261,6 +265,8 @@ public enum PlanComparison {
 
     private static func equipmentLine(_ workout: PlanSnapshot.Workout) -> String { workout.needsEquipment ? tr("With equipment") : tr("No equipment") }
     private static func legsLine(_ workout: PlanSnapshot.Workout) -> String { workout.lightOnLegs ? tr("Kept light") : tr("Trained as usual") }
+
+    private static func exercisesCount(_ count: Int) -> String { count == 1 ? tr("1 exercise") : tr("\(count) exercises") }
 
     private static func exercisesLine(new: Int, kept: Int) -> String {
         if new == 0 { return tr("\(kept) of them stay") }

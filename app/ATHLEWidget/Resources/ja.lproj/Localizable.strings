@@ -127,6 +127,7 @@
 "%@ >= \"%@\" AND %@ < \"%@\"" = "%@ >= \"%@\" AND %@ < \"%@\"";
 "%@ Easy movement now helps you feel fresher tomorrow." = "%@ 軽く動くと、明日すっきり感じやすくなります。";
 "%@ already had %@ hard sets this week, so the extras stay short" = "%@は今週すでにハードなセットを%@回行ったので、追加分は短めです";
+"%@ and %@" = "%@と%@";
 "%@ and season for this sport." = "%@、そしてこの競技のシーズン。";
 "%@ bpm · usual %@" = "%@ bpm · 普段は%@";
 "%@ check-in missed this week" = "今週のチェックイン未実施：%@";
@@ -142,6 +143,7 @@
 "%@ drill · %@" = "%@のドリル · %@";
 "%@ drills · %@ min" = "%@のドリル · %@分";
 "%@ drills · %@ min · skill plan" = "%@のドリル · %@分 · スキルプラン";
+"%@ exercises" = "%@種目";
 "%@ exercises and drills, all offline." = "%@種目とドリル、すべてオフラインで使えます。";
 "%@ exercises left out: %@" = "%@種目を外しました：%@";
 "%@ exercises · about %@ min%@" = "%@種目 · 約%@分%@";
@@ -182,6 +184,8 @@
 "%@ lesson to refresh" = "復習するレッスン%@件";
 "%@ lessons to refresh" = "復習するレッスン%@件";
 "%@ light on the legs" = "%@ 脚は軽め";
+"%@ m" = "%@ m";
+"%@ min" = "%@分";
 "%@ min %@ s" = "%@分%@秒";
 "%@ min continuous — %@" = "%@分間連続 — %@";
 "%@ min each" = "各%@分";
@@ -203,8 +207,10 @@
 "%@ min · next on %@" = "%@分 · 次は%@";
 "%@ min · your job in the %@" = "%@分 · %@でのあなたの役割";
 "%@ min, easy and steady" = "%@分、楽に一定のペースで";
+"%@ minutes" = "%@分";
 "%@ more exercises left out for your %@" = "%@ 種目をさらに外しました（%@ のため）";
 "%@ ms · usual %@" = "%@ ms · 普段は%@";
+"%@ new" = "新しい種目%@";
 "%@ new lesson left today · replays are always free" = "今日の新しいレッスンはあと%@件 · 復習はいつでも無料";
 "%@ new lessons left today · replays are always free" = "今日の新しいレッスンはあと%@件 · 復習はいつでも無料";
 "%@ of %@ %@ so far" = "%@/%@ %@ ここまで";
@@ -233,6 +239,7 @@
 "%@ readings from %@ to %@. Latest %@." = "%@から%@までの測定%@件。最新は%@。";
 "%@ readings in the last four weeks." = "過去4週間の測定%@件。";
 "%@ runs within 5 %% of your usual pace, from Apple Health" = "普段のペースの5 %%以内のラン%@回（Apple Healthより）";
+"%@ s" = "%@秒";
 "%@ sessions and %@ in four weeks. Consistency is what turns training into progress." = "4週間で%@セッションと%@。継続こそが、トレーニングを成長に変えます。";
 "%@ sessions, %@ tests" = "%@セッション、%@テスト";
 "%@ sets logged" = "記録したセット%@";
@@ -351,6 +358,7 @@
 ". Warm up, then save everything for it." = "。ウォームアップして、そのために全力を温存しましょう。";
 "/dataPoints" = "/dataPoints";
 "0 is rest, 10 is the hardest you can go" = "0は休み、10は出せる最大の強度";
+"1 exercise" = "1種目";
 "1 exercise left out: %@" = "1種目を外しました：%@";
 "1 game ahead" = "この先1試合";
 "1 is ready for hard work, 4 is just trained hard." = "1はハードな運動ができる状態、4はきついトレーニングをしたばかり。";
@@ -1885,6 +1893,7 @@
 "Easy enough to talk, or steady hard intervals — it builds the engine that recovers you." = "話せるくらい楽に、または一定のきついインターバル — 回復を支えるエンジンを築きます。";
 "Easy means easy on recovery days." = "回復日の「楽」は、本当に楽にという意味です。";
 "Easy mobility is still there if you feel like moving. If you answered by mistake, change it in your check-in." = "体を動かしたければ、軽いモビリティはできます。間違えて答えた場合は、チェックインで変更してください。";
+"Easy movement" = "軽い運動";
 "Easy movement helps you feel fresher — it isn't training." = "楽な動きはフレッシュに感じる助けになります。トレーニングではありません。";
 "Easy movement helps you recover faster than lying still. It isn't meant to make you tired." = "楽な動きは、じっと横になっているより早く回復する助けになります。疲れさせるためのものではありません。";
 "Easy movement instead of conditioning" = "コンディショニングの代わりに軽い運動";
@@ -1894,6 +1903,7 @@
 "Easy movement to feel fresher. It isn't training." = "フレッシュに感じるための楽な動き。トレーニングではありません。";
 "Easy movement — a walk, an easy bike, mobility — usually feels better than complete rest. Save hard training until you feel fresh again." = "楽な動き（散歩、楽なバイク、モビリティ）は、たいてい完全に休むより気分がよくなります。きついトレーニングは、またフレッシュに感じるまで待ちましょう。";
 "Easy movement — a walk, light cycling, mobility — can help you feel fresher than doing nothing at all, as long as it stays truly easy." = "楽な動き（散歩、軽いサイクリング、モビリティ）は、本当に楽なままなら、何もしないよりフレッシュに感じる助けになります。";
+"Easy movement: nothing else fits today" = "軽い運動：今日はほかに合うものがありません";
 "Easy range after running." = "ランニングのあとの楽な可動域。";
 "Easy range and slow breathing to start recovering." = "回復を始めるための、楽な可動域とゆっくりした呼吸。";
 "Easy range to finish, nothing tiring." = "最後に楽な可動域を、疲れることはなし。";
@@ -6652,6 +6662,7 @@
 "What they do" = "その働き";
 "What they do to a growing athlete — the facts, and how to say no." = "成長期の選手への影響：事実と、断り方。";
 "What this means for you" = "あなたにとっての意味";
+"What this session would train either loads what hurts or needs kit you don't have today, so this is easy movement instead." = "このセッションで鍛える内容は、痛む部位に負担がかかるか、今日は使えない器具が必要です。そのため、代わりに軽い運動にしています。";
 "What to build. Your plan already includes these — tap one to see how it's done." = "何をつくるか。あなたのプランにはすでに含まれています。タップするとやり方が見られます。";
 "What to do" = "どうするか";
 "What to do about it" = "どう対処するか";
