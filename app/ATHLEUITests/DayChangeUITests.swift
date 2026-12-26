@@ -29,6 +29,14 @@ final class DayChangeUITests: XCTestCase {
         button.tap()
     }
 
+    /// What a failure should say: the alerts, then the buttons, as they are at that moment.
+    private func onScreen(_ app: XCUIApplication) -> String {
+        let alerts = app.alerts.allElementsBoundByIndex.map(\.label)
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.allElementsBoundByIndex.map(\.label)
+        let buttons = app.buttons.allElementsBoundByIndex.prefix(30).map(\.label)
+        return "alerts \(alerts), system \(system), buttons \(buttons)"
+    }
+
     func testTryItKeepTheOldPlanThenTheNewOneAndTakeItBack() {
         var app = launch(sheet: false)
         let row = app.buttons["day-change-open"].firstMatch
@@ -37,7 +45,7 @@ final class DayChangeUITests: XCTestCase {
         row.tap()
 
         let look = app.buttons["day-change-look"].firstMatch
-        XCTAssertTrue(look.waitForExistence(timeout: 15))
+        XCTAssertTrue(look.waitForExistence(timeout: 15), "the page did not open; on screen: \(onScreen(app))")
         XCTAssertFalse(look.isEnabled, "nothing is said yet, so there is nothing to look at")
         tap(app, "No gym", "the answers are listed")
         tap(app, "25 minutes", "the times are listed")
