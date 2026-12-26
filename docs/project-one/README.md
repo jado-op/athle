@@ -12,7 +12,7 @@ side by side, with the reason for each real difference** → keep the old plan, 
 - Pain, illness and head injury come first, in the preview, on accepting and on taking back.
 - If nothing would change, it says so.
 
-Code: `DayChanges`, `DaySandbox`, `PlanComparison`, `DayChangeView`. Tests: `PlanComparisonTests`, `DayChangesTests`, `DayChangeUITests`. **On the branch only; not in master or a tester build.**
+Code: `DayChanges`, `DaySandbox`, `PlanComparison`, `DayChangeView`. Tests: `PlanComparisonTests`, `DayChangesTests`, `DayChangeUITests`. What is covered and what isn't: [the twenty journeys](JOURNEYS.md). **On the branch only; not in master or a tester build.**
 
 ## Who owns which fact
 

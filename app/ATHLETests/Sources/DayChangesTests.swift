@@ -334,7 +334,7 @@ final class DayChangesTests: XCTestCase {
         let outcome = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
         XCTAssertEqual(outcome, .kept)
         let workout = try XCTUnwrap(shown.after.day(.now)?.workout)
-        // Home, the Workout tab and the widget all ask this one question.
+        // Home and the Workout tab both ask this one question.
         let pick = try XCTUnwrap(TodayEngine.todaysPick(athlete: athlete, week: PlanStore.shared.thisWeek, catalogue: library))
         XCTAssertEqual(pick.session.title, workout.title)
         XCTAssertEqual(pick.session.items.map(\.itemSlug), workout.exercises.map(\.slug))
@@ -346,6 +346,10 @@ final class DayChangesTests: XCTestCase {
         XCTAssertEqual(watch.sessionTitle, workout.title)
         XCTAssertEqual(watch.items.map(\.itemSlug), workout.exercises.map(\.slug))
         XCTAssertEqual(watch.days?.first?.items, today.items)
+        let widget = WidgetSnapshotWriter.snapshot(for: athlete, week: PlanStore.shared.thisWeek)
+        XCTAssertEqual(widget.sessionTitle, workout.title)
+        XCTAssertEqual(widget.sessionMinutes, workout.minutes)
+        XCTAssertEqual(widget.exerciseCount, workout.exercises.count)
     }
 
     // MARK: Every sport

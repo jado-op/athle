@@ -1,0 +1,41 @@
+# The twenty journeys, and what really covers them
+
+All with invented athletes. "App test" = production stores and planner on an iPhone simulator with the real exercise library (`DayChangesTests`). "Tapped" = `DayChangeUITests` taps through the running app. **Whether they pass is in the
+CI run named in the [README](README.md), not here.**
+
+| Journey | Covered by | Not covered |
+|---|---|---|
+| 1 Cancelled practice | App test, alone and with time and no gym | – |
+| 2 Competition moved | App test: moved while looking, the old comparison can't be kept | Moving it *through* this page; that is the games hub |
+| 3 Limited time | App test, tapped | – |
+| 4 Missing equipment | App test, tapped | – |
+| 5 Same practice imported twice | App test; watch copies in `HealthDuplicateTests` | – |
+| 6 No wearable | App test | – |
+| 7 Late wearable data | App test: a short night arrives while looking | A real watch |
+| 8 Corrected answer | App test: replaces the earlier one, undo brings it back | – |
+| 9 Another time zone | App test: a note stays on its day | Competitions and workouts across a change |
+| 10 Interrupted workout | App test: today isn't planned again | – |
+| 11 Safety restriction | App tests: illness before, and illness while looking. Head injury and illness in the running app: package C | Pain said on the Watch while the phone compares |
+| 12 Several changes at once | App test and `PlanComparisonTests` (which change caused what) | – |
+| 13 Offline | By design: nothing here uses the network | No test switches the network off |
+| 14 Restart | App test reads only stored values; tapped | – |
+| 15 Undo | App test, tapped; leaves alone what changed since | – |
+| 16 Preview cancelled | App test: nothing stored at all; tapped | – |
+| 17 Calendar changes while looking | App test | A real calendar account |
+| 18 Long break | App test | – |
+| 19 Workout already done | App test | – |
+| 20 Every surface reads the same day | App test, see below | See below |
+
+## The same day on every surface
+
+| Surface | Compared with the kept plan? |
+|---|---|
+| Home, Workout | Yes: the one question both ask, title and every exercise |
+| Calendar, Home's days ahead | Yes: the plan of record |
+| Watch | Yes: what the phone sends. **Not** a paired Watch receiving it |
+| Widget | Yes: what is written for it. **Not** the drawn widget |
+| Explanation | Partly: reasons come from the same decision; no test compares the shown sentences |
+| Tell ATHLE | **No.** It still has its own short "before / now" line from the same planner. Moving it to this comparison waits for Jacob's sheet |
+| Twin | **No.** It reads the plan only for "is there a workout today" and the days its own rules touch |
+
+So: complete consistency is **not** claimed. Five of seven surfaces are compared in code, none on real devices.
