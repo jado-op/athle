@@ -1,0 +1,98 @@
+{
+ "%@ exercises left out: %@": {
+  "de": "%@ Übungen ausgelassen: %@",
+  "es": "%@ ejercicios omitidos: %@",
+  "fr": "%@ exercices laissés de côté : %@",
+  "pt-BR": "%@ exercícios deixados de fora: %@",
+  "it": "%@ esercizi esclusi: %@",
+  "ja": "%@種目を外しました：%@"
+ },
+ "1 exercise left out: %@": {
+  "de": "1 Übung ausgelassen: %@",
+  "es": "1 ejercicio omitido: %@",
+  "fr": "1 exercice laissé de côté : %@",
+  "pt-BR": "1 exercício deixado de fora: %@",
+  "it": "1 esercizio escluso: %@",
+  "ja": "1種目を外しました：%@"
+ },
+ "Easing your %@ back in: no step up. Last time's weight at most — start lighter if you're not sure.": {
+  "de": "%@ steigt langsam wieder ein: keine Steigerung. Höchstens das Gewicht vom letzten Mal – fang leichter an, wenn du unsicher bist.",
+  "es": "Tu zona (%@) vuelve poco a poco: sin subir carga. Como máximo el peso de la última vez; empieza con menos si no estás seguro.",
+  "fr": "Reprise en douceur (%@) : pas d’augmentation. Au maximum le poids de la dernière fois ; commence plus léger si tu hésites.",
+  "pt-BR": "Voltando aos poucos (%@): sem aumento. No máximo o peso da última vez; comece mais leve se não tiver certeza.",
+  "it": "Rientro graduale (%@): nessun aumento. Al massimo il peso dell'ultima volta; inizia più leggero se non sei sicuro.",
+  "ja": "%@は段階的に復帰中です。負荷は上げません。前回の重さまでにし、迷ったら軽めから始めましょう。"
+ },
+ "Easing your %@ back in: no step up. Stop if it hurts.": {
+  "de": "%@ steigt langsam wieder ein: keine Steigerung. Hör auf, wenn es wehtut.",
+  "es": "Tu zona (%@) vuelve poco a poco: sin subir carga. Para si duele.",
+  "fr": "Reprise en douceur (%@) : pas d’augmentation. Arrête si ça fait mal.",
+  "pt-BR": "Voltando aos poucos (%@): sem aumento. Pare se doer.",
+  "it": "Rientro graduale (%@): nessun aumento. Fermati se fa male.",
+  "ja": "%@は段階的に復帰中です。負荷は上げません。痛んだら中止してください。"
+ },
+ "Easy mobility is still there if you feel like moving. If you answered by mistake, change it in your check-in.": {
+  "de": "Lockere Mobility bleibt offen, wenn dir nach Bewegung ist. Falls du dich vertippt hast, ändere es in deinem Check-in.",
+  "es": "La movilidad suave sigue disponible si te apetece moverte. Si respondiste por error, cámbialo en tu check-in.",
+  "fr": "La mobilité douce reste possible si tu as envie de bouger. Si tu t’es trompé de réponse, change-la dans ton check-in.",
+  "pt-BR": "A mobilidade leve continua disponível se você quiser se mexer. Se respondeu por engano, mude no seu check-in.",
+  "it": "La mobilità leggera resta disponibile se hai voglia di muoverti. Se hai risposto per errore, cambialo nel check-in.",
+  "ja": "体を動かしたければ、軽いモビリティはできます。間違えて答えた場合は、チェックインで変更してください。"
+ },
+ "Everything in this workout loads the area that hurts. Leave it for today.": {
+  "de": "Alles in diesem Workout belastet die Stelle, die wehtut. Lass es heute.",
+  "es": "Todo en este entrenamiento carga la zona que te duele. Déjalo por hoy.",
+  "fr": "Tout dans cette séance sollicite la zone douloureuse. Laisse-la pour aujourd’hui.",
+  "pt-BR": "Tudo neste treino sobrecarrega a área que dói. Deixe para outro dia.",
+  "it": "Tutto in questo allenamento carica la zona che fa male. Lascialo per oggi.",
+  "ja": "このワークアウトはすべて痛む部位に負荷がかかります。今日はやめておきましょう。"
+ },
+ "Last time was before the pain: no step up yet. Go lighter if it feels heavy.": {
+  "de": "Das letzte Mal war vor den Schmerzen: noch keine Steigerung. Nimm weniger, wenn es sich schwer anfühlt.",
+  "es": "La última vez fue antes del dolor: todavía no se sube. Usa menos si lo notas pesado.",
+  "fr": "La dernière fois, c’était avant la douleur : pas encore d’augmentation. Prends plus léger si ça semble lourd.",
+  "pt-BR": "A última vez foi antes da dor: ainda sem aumento. Use menos se parecer pesado.",
+  "it": "L'ultima volta era prima del dolore: ancora nessun aumento. Usa meno peso se lo senti pesante.",
+  "ja": "前回は痛みが出る前でした。まだ負荷は上げません。重く感じたら軽くしましょう。"
+ },
+ "No step up on this one today.": {
+  "de": "Hier heute keine Steigerung.",
+  "es": "Hoy no se sube en este ejercicio.",
+  "fr": "Pas d’augmentation sur celui-ci aujourd’hui.",
+  "pt-BR": "Sem aumento neste exercício hoje.",
+  "it": "Oggi nessun aumento su questo.",
+  "ja": "今日はこの種目の負荷を上げません。"
+ },
+ "Only easy movement today": {
+  "de": "Heute nur leichte Bewegung",
+  "es": "Hoy solo movimiento suave",
+  "fr": "Mouvement doux uniquement aujourd’hui",
+  "pt-BR": "Hoje só movimento leve",
+  "it": "Oggi solo movimento leggero",
+  "ja": "今日は軽い動きだけ"
+ },
+ "Save what you did": {
+  "de": "Speichern, was du gemacht hast",
+  "es": "Guardar lo que has hecho",
+  "fr": "Enregistrer ce que tu as fait",
+  "pt-BR": "Salvar o que você fez",
+  "it": "Salva quello che hai fatto",
+  "ja": "ここまでの内容を保存"
+ },
+ "You can still look at every exercise and everything you've logged.": {
+  "de": "Du kannst dir weiter jede Übung und alles ansehen, was du geloggt hast.",
+  "es": "Puedes seguir viendo todos los ejercicios y todo lo que has registrado.",
+  "fr": "Tu peux toujours consulter chaque exercice et tout ce que tu as enregistré.",
+  "pt-BR": "Você ainda pode ver todos os exercícios e tudo o que registrou.",
+  "it": "Puoi comunque guardare ogni esercizio e tutto quello che hai registrato.",
+  "ja": "すべての種目と、これまでの記録は引き続き見られます。"
+ },
+ "You can still look at every exercise.": {
+  "de": "Du kannst dir weiter jede Übung ansehen.",
+  "es": "Puedes seguir viendo todos los ejercicios.",
+  "fr": "Tu peux toujours consulter chaque exercice.",
+  "pt-BR": "Você ainda pode ver todos os exercícios.",
+  "it": "Puoi comunque guardare ogni esercizio.",
+  "ja": "すべての種目は引き続き見られます。"
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "We couldn't load your training yet. Nothing on our side is lost.": {
+  "de": "Wir konnten dein Training noch nicht laden. Bei uns ist nichts verloren.",
+  "es": "Aún no pudimos cargar tu entrenamiento. No se ha perdido nada de nuestro lado.",
+  "fr": "Nous n'avons pas encore pu charger ton entraînement. Rien n'est perdu de notre côté.",
+  "pt-BR": "Ainda não conseguimos carregar seu treino. Nada se perdeu do nosso lado.",
+  "it": "Non siamo ancora riusciti a caricare i tuoi allenamenti. Da parte nostra non è andato perso nulla.",
+  "ja": "トレーニングデータをまだ読み込めませんでした。サーバー側のデータは失われていません。"
+ },
+ "We can't reach ATHLE. Check your connection.": {
+  "de": "Wir erreichen ATHLE nicht. Prüf deine Verbindung.",
+  "es": "No podemos conectar con ATHLE. Revisa tu conexión.",
+  "fr": "Impossible de joindre ATHLE. Vérifie ta connexion.",
+  "pt-BR": "Não conseguimos acessar o ATHLE. Verifique sua conexão.",
+  "it": "Non riusciamo a raggiungere ATHLE. Controlla la connessione.",
+  "ja": "ATHLEに接続できません。通信環境を確認してください。"
+ },
+ "Go back": {
+  "de": "Zurück",
+  "es": "Volver",
+  "fr": "Retour",
+  "pt-BR": "Voltar",
+  "it": "Indietro",
+  "ja": "戻る"
+ },
+ "Messages are off for ATHLE.": {
+  "de": "Mitteilungen sind für ATHLE ausgeschaltet.",
+  "es": "Las notificaciones están desactivadas para ATHLE.",
+  "fr": "Les notifications sont désactivées pour ATHLE.",
+  "pt-BR": "As notificações estão desativadas para o ATHLE.",
+  "it": "Le notifiche sono disattivate per ATHLE.",
+  "ja": "ATHLEの通知はオフになっています。"
+ },
+ "Open Settings": {
+  "de": "Einstellungen öffnen",
+  "es": "Abrir Ajustes",
+  "fr": "Ouvrir Réglages",
+  "pt-BR": "Abrir Ajustes",
+  "it": "Apri Impostazioni",
+  "ja": "設定を開く"
+ },
+ "Off in iOS Settings": {
+  "de": "In den iOS-Einstellungen aus",
+  "es": "Desactivado en Ajustes de iOS",
+  "fr": "Désactivé dans Réglages iOS",
+  "pt-BR": "Desativado nos Ajustes do iOS",
+  "it": "Disattivato nelle Impostazioni iOS",
+  "ja": "iOSの設定でオフ"
+ },
+ "Getting your training back…": {
+  "de": "Dein Training wird wiederhergestellt …",
+  "es": "Recuperando tu entrenamiento…",
+  "fr": "Récupération de ton entraînement…",
+  "pt-BR": "Recuperando seu treino…",
+  "it": "Recupero dei tuoi allenamenti…",
+  "ja": "トレーニングデータを復元しています…"
+ }
+}

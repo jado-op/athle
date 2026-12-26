@@ -1,0 +1,450 @@
+{
+ "Turn them on in Settings, then tap Yes again.": {
+  "de": "Schalte sie in den Einstellungen ein und tippe dann nochmal auf Ja.",
+  "es": "Actívalos en Ajustes y toca Sí otra vez.",
+  "fr": "Active-les dans Réglages, puis touche Oui encore une fois.",
+  "pt-BR": "Ative nos Ajustes e toque em Sim de novo.",
+  "it": "Attivali in Impostazioni, poi tocca di nuovo Sì.",
+  "ja": "設定でオンにしてから、もう一度「はい」をタップ。"
+ },
+ "New: a normal day is one tap now.": {
+  "de": "Neu: Ein normaler Tag ist jetzt ein Tipp.",
+  "es": "Nuevo: un día normal ahora es un toque.",
+  "fr": "Nouveau : un jour normal, c'est une seule touche.",
+  "pt-BR": "Novo: um dia normal agora é um toque.",
+  "it": "Novità: un giorno normale ora è un tocco.",
+  "ja": "新機能：いつも通りの日はワンタップ。"
+ },
+ "Your parent said yes. Save your progress?": {
+  "de": "Deine Eltern haben Ja gesagt. Fortschritt sichern?",
+  "es": "Tu padre o madre dijo que sí. ¿Guardar tu progreso?",
+  "fr": "Ton parent a dit oui. Sauvegarder ta progression ?",
+  "pt-BR": "Seu responsável disse sim. Salvar seu progresso?",
+  "it": "Il tuo genitore ha detto sì. Salvare i tuoi progressi?",
+  "ja": "保護者が「はい」と答えました。進捗を保存する？"
+ },
+ "Your parent said no. Everything stays on this phone, and training works the same.": {
+  "de": "Deine Eltern haben Nein gesagt. Alles bleibt auf diesem Handy, und dein Training läuft genauso.",
+  "es": "Tu padre o madre dijo que no. Todo se queda en este teléfono y el entrenamiento funciona igual.",
+  "fr": "Ton parent a dit non. Tout reste sur ce téléphone, et l'entraînement marche pareil.",
+  "pt-BR": "Seu responsável disse não. Tudo fica neste celular, e o treino funciona igual.",
+  "it": "Il tuo genitore ha detto no. Tutto resta su questo telefono e l'allenamento funziona come prima.",
+  "ja": "保護者が「いいえ」と答えました。すべてこのスマホに残り、トレーニングはこれまで通り使えます。"
+ },
+ "Sign in": {
+  "de": "Anmelden",
+  "es": "Iniciar sesión",
+  "fr": "Se connecter",
+  "pt-BR": "Entrar",
+  "it": "Accedi",
+  "ja": "サインイン"
+ },
+ "Is your season on right now? Your workouts stay short until ATHLE knows.": {
+  "de": "Läuft deine Saison gerade? Deine Workouts bleiben kurz, bis ATHLE das weiß.",
+  "es": "¿Estás en temporada ahora? Tus entrenamientos serán cortos hasta que ATHLE lo sepa.",
+  "fr": "Ta saison est en cours ? Tes séances restent courtes tant qu'ATHLE ne le sait pas.",
+  "pt-BR": "Sua temporada está rolando agora? Seus treinos ficam curtos até o ATHLE saber.",
+  "it": "La tua stagione è in corso? I tuoi allenamenti restano brevi finché ATHLE non lo sa.",
+  "ja": "今はシーズン中？ATHLEに伝えるまでワークアウトは短めです。"
+ },
+ "Save your progress. A parent has to say yes first. Training works without it.": {
+  "de": "Sichere deinen Fortschritt. Erst muss ein Elternteil Ja sagen. Trainieren geht auch ohne.",
+  "es": "Guarda tu progreso. Primero tu padre o madre tiene que decir que sí. Puedes entrenar sin eso.",
+  "fr": "Sauvegarde ta progression. Un parent doit d'abord dire oui. L'entraînement marche sans.",
+  "pt-BR": "Salve seu progresso. Primeiro um responsável precisa dizer sim. O treino funciona sem isso.",
+  "it": "Salva i tuoi progressi. Prima un genitore deve dire sì. L'allenamento funziona anche senza.",
+  "ja": "進捗を保存しよう。先に保護者の「はい」が必要です。なくてもトレーニングはできます。"
+ },
+ "Save your progress. New phone? Your plan and workouts come back.": {
+  "de": "Sichere deinen Fortschritt. Neues Handy? Dein Plan und deine Workouts kommen zurück.",
+  "es": "Guarda tu progreso. ¿Teléfono nuevo? Tu plan y tus entrenamientos vuelven.",
+  "fr": "Sauvegarde ta progression. Nouveau téléphone ? Ton plan et tes séances reviennent.",
+  "pt-BR": "Salve seu progresso. Celular novo? Seu plano e seus treinos voltam.",
+  "it": "Salva i tuoi progressi. Telefono nuovo? Il tuo piano e i tuoi allenamenti tornano.",
+  "ja": "進捗を保存しよう。機種変更しても、プランとワークアウトが戻ります。"
+ },
+ "Wrong day? You can move a workout in your week.": {
+  "de": "Falscher Tag? Du kannst ein Workout in deiner Woche verschieben.",
+  "es": "¿Mal día? Puedes mover un entrenamiento en tu semana.",
+  "fr": "Mauvais jour ? Tu peux déplacer une séance dans ta semaine.",
+  "pt-BR": "Dia errado? Você pode mover um treino na sua semana.",
+  "it": "Giorno sbagliato? Puoi spostare un allenamento nella tua settimana.",
+  "ja": "都合が悪い日？週の中でワークアウトを動かせます。"
+ },
+ "Show me": {
+  "de": "Zeig mir",
+  "es": "Muéstrame",
+  "fr": "Montre-moi",
+  "pt-BR": "Mostrar",
+  "it": "Mostrami",
+  "ja": "見てみる"
+ },
+ "Change the time": {
+  "de": "Uhrzeit ändern",
+  "es": "Cambiar la hora",
+  "fr": "Changer l'heure",
+  "pt-BR": "Mudar o horário",
+  "it": "Cambia l'orario",
+  "ja": "時間を変える"
+ },
+ "Add details": {
+  "de": "Mehr angeben",
+  "es": "Añadir detalles",
+  "fr": "Ajouter des détails",
+  "pt-BR": "Adicionar detalhes",
+  "it": "Aggiungi dettagli",
+  "ja": "詳細を追加"
+ },
+ "Do you wear a watch, band or ring? Your sleep can fill in by itself.": {
+  "de": "Trägst du eine Uhr, ein Band oder einen Ring? Dein Schlaf kann sich von selbst eintragen.",
+  "es": "¿Llevas reloj, pulsera o anillo? Tu sueño se puede rellenar solo.",
+  "fr": "Tu portes une montre, un bracelet ou une bague ? Ton sommeil peut se remplir tout seul.",
+  "pt-BR": "Você usa relógio, pulseira ou anel? Seu sono pode ser preenchido sozinho.",
+  "it": "Porti un orologio, un bracciale o un anello? Il tuo sonno può compilarsi da solo.",
+  "ja": "時計、バンド、リングを着けてる？睡眠が自動で入ります。"
+ },
+ "Optional today": {
+  "de": "Heute freiwillig",
+  "es": "Opcional hoy",
+  "fr": "Facultatif aujourd'hui",
+  "pt-BR": "Opcional hoje",
+  "it": "Facoltativo oggi",
+  "ja": "今日は任意"
+ },
+ "How was it?": {
+  "de": "Wie war's?",
+  "es": "¿Qué tal?",
+  "fr": "C'était comment ?",
+  "pt-BR": "Como foi?",
+  "it": "Com'è andata?",
+  "ja": "どうだった？"
+ },
+ "Change days": {
+  "de": "Tage ändern",
+  "es": "Cambiar días",
+  "fr": "Changer les jours",
+  "pt-BR": "Mudar os dias",
+  "it": "Cambia giorni",
+  "ja": "曜日を変える"
+ },
+ "Then your workouts fit you.": {
+  "de": "Dann passen deine Workouts zu dir.",
+  "es": "Así tus entrenamientos encajan contigo.",
+  "fr": "Comme ça, tes séances te correspondent.",
+  "pt-BR": "Assim seus treinos combinam com você.",
+  "it": "Così gli allenamenti sono adatti a te.",
+  "ja": "ワークアウトがあなたに合います。"
+ },
+ "%@ more": {
+  "de": "%@ weitere",
+  "es": "%@ más",
+  "fr": "%@ de plus",
+  "pt-BR": "Mais %@",
+  "it": "Altri %@",
+  "ja": "あと%@件"
+ },
+ "%@, %@ min": {
+  "de": "%1$@, %2$@ Min.",
+  "es": "%1$@, %2$@ min",
+  "fr": "%1$@, %2$@ min",
+  "pt-BR": "%1$@, %2$@ min",
+  "it": "%1$@, %2$@ min",
+  "ja": "%1$@、%2$@分"
+ },
+ "%@: %@, %@ → %@ min": {
+  "de": "%1$@: %2$@, %3$@ → %4$@ Min.",
+  "es": "%1$@: %2$@, %3$@ → %4$@ min",
+  "fr": "%1$@ : %2$@, %3$@ → %4$@ min",
+  "pt-BR": "%1$@: %2$@, %3$@ → %4$@ min",
+  "it": "%1$@: %2$@, %3$@ → %4$@ min",
+  "ja": "%1$@：%2$@、%3$@ → %4$@分"
+ },
+ "From your watch: %@, %@ min": {
+  "de": "Von deiner Uhr: %1$@, %2$@ Min.",
+  "es": "De tu reloj: %1$@, %2$@ min",
+  "fr": "De ta montre : %1$@, %2$@ min",
+  "pt-BR": "Do seu relógio: %1$@, %2$@ min",
+  "it": "Dal tuo orologio: %1$@, %2$@ min",
+  "ja": "時計から：%1$@、%2$@分"
+ },
+ "Hi %@": {
+  "de": "Hi %@",
+  "es": "Hola, %@",
+  "fr": "Salut %@",
+  "pt-BR": "Oi, %@",
+  "it": "Ciao %@",
+  "ja": "こんにちは、%@"
+ },
+ "How was %@ yesterday?": {
+  "de": "%@ gestern: Wie war's?",
+  "es": "%@ de ayer: ¿qué tal?",
+  "fr": "%@ hier : c'était comment ?",
+  "pt-BR": "%@ de ontem: como foi?",
+  "it": "%@ di ieri: com'è andata?",
+  "ja": "昨日の%@はどうだった？"
+ },
+ "No %@ today": {
+  "de": "Heute nicht: %@",
+  "es": "Hoy no hay %@",
+  "fr": "Pas aujourd'hui : %@",
+  "pt-BR": "Hoje não tem %@",
+  "it": "Oggi niente %@",
+  "ja": "今日は%@なし"
+ },
+ "Practice every week: %@?": {
+  "de": "Jede Woche Training: %@?",
+  "es": "¿Entrenas cada semana: %@?",
+  "fr": "Entraînement chaque semaine : %@ ?",
+  "pt-BR": "Treino toda semana: %@?",
+  "it": "Allenamento ogni settimana: %@?",
+  "ja": "毎週の練習：%@？"
+ },
+ "Want a check-in reminder at %@?": {
+  "de": "Erinnerung an den Check-in um %@?",
+  "es": "¿Quieres un recordatorio del check-in a las %@?",
+  "fr": "Un rappel pour le check-in à %@ ?",
+  "pt-BR": "Quer um lembrete do check-in às %@?",
+  "it": "Vuoi un promemoria per il check-in alle %@?",
+  "ja": "%@にチェックインのリマインダーを送る？"
+ },
+ "Was it %@?": {
+  "de": "War das %@?",
+  "es": "¿Era %@?",
+  "fr": "C'était %@ ?",
+  "pt-BR": "Foi %@?",
+  "it": "Era %@?",
+  "ja": "これは%@だった？"
+ },
+ "Mind exercises": {
+  "de": "Mentaltraining",
+  "es": "Ejercicios mentales",
+  "fr": "Exercices mentaux",
+  "pt-BR": "Exercícios mentais",
+  "it": "Esercizi mentali",
+  "ja": "メンタル練習"
+ },
+ "Try one. Skip what doesn't help.": {
+  "de": "Probier eine aus. Lass weg, was dir nicht hilft.",
+  "es": "Prueba uno. Deja lo que no te ayude.",
+  "fr": "Essaies-en un. Laisse ce qui ne t'aide pas.",
+  "pt-BR": "Teste um. Deixe de lado o que não ajuda.",
+  "it": "Provane uno. Lascia stare quello che non aiuta.",
+  "ja": "ひとつ試そう。合わないものは飛ばして。"
+ },
+ "One word to focus": {
+  "de": "Ein Wort für den Fokus",
+  "es": "Una palabra para concentrarte",
+  "fr": "Un mot pour te concentrer",
+  "pt-BR": "Uma palavra para focar",
+  "it": "Una parola per concentrarti",
+  "ja": "集中のためのひと言"
+ },
+ "What to say to yourself": {
+  "de": "Was du dir selbst sagst",
+  "es": "Qué decirte a ti mismo",
+  "fr": "Quoi te dire à toi-même",
+  "pt-BR": "O que dizer a si mesmo",
+  "it": "Cosa dire a te stesso",
+  "ja": "自分にかける言葉"
+ },
+ "Practise under pressure": {
+  "de": "Unter Druck üben",
+  "es": "Practica bajo presión",
+  "fr": "S'entraîner sous pression",
+  "pt-BR": "Pratique sob pressão",
+  "it": "Allenati sotto pressione",
+  "ja": "プレッシャーの中で練習"
+ },
+ "Proof you're ready": {
+  "de": "Beweise, dass du bereit bist",
+  "es": "Pruebas de que estás listo",
+  "fr": "La preuve que tu es prêt",
+  "pt-BR": "Provas de que você está pronto",
+  "it": "La prova che sei pronto",
+  "ja": "準備できている証拠"
+ },
+ "One small goal this week": {
+  "de": "Ein kleines Ziel für diese Woche",
+  "es": "Una pequeña meta esta semana",
+  "fr": "Un petit objectif cette semaine",
+  "pt-BR": "Uma pequena meta nesta semana",
+  "it": "Un piccolo obiettivo questa settimana",
+  "ja": "今週の小さな目標"
+ },
+ "One short word for the task, not five instructions.": {
+  "de": "Ein kurzes Wort für die Aufgabe, nicht fünf Anweisungen.",
+  "es": "Una palabra corta para la tarea, no cinco instrucciones.",
+  "fr": "Un mot court pour la tâche, pas cinq consignes.",
+  "pt-BR": "Uma palavra curta para a tarefa, não cinco instruções.",
+  "it": "Una parola breve per il compito, non cinque istruzioni.",
+  "ja": "課題に短いひと言だけ。指示を5つも並べない。"
+ },
+ "Your own words, before, during and after.": {
+  "de": "Deine eigenen Worte: davor, dabei und danach.",
+  "es": "Tus propias palabras: antes, durante y después.",
+  "fr": "Tes propres mots : avant, pendant et après.",
+  "pt-BR": "Suas próprias palavras: antes, durante e depois.",
+  "it": "Parole tue: prima, durante e dopo.",
+  "ja": "前、最中、後に、自分の言葉で。"
+ },
+ "Notice it, say one calm word, do the next thing.": {
+  "de": "Bemerken, ein ruhiges Wort sagen, das Nächste tun.",
+  "es": "Nótalo, di una palabra tranquila, haz lo siguiente.",
+  "fr": "Remarque-le, dis un mot calme, passe à la suite.",
+  "pt-BR": "Perceba, diga uma palavra calma, faça o próximo.",
+  "it": "Notalo, di' una parola calma, fai la cosa dopo.",
+  "ja": "気づく、落ち着くひと言、次の行動へ。"
+ },
+ "A little more pressure each time.": {
+  "de": "Jedes Mal ein bisschen mehr Druck.",
+  "es": "Un poco más de presión cada vez.",
+  "fr": "Un peu plus de pression à chaque fois.",
+  "pt-BR": "Um pouco mais de pressão a cada vez.",
+  "it": "Un po' più di pressione ogni volta.",
+  "ja": "毎回少しずつプレッシャーを上げる。"
+ },
+ "Three things to remember before you compete.": {
+  "de": "Drei Dinge, an die du vor dem Wettkampf denkst.",
+  "es": "Tres cosas para recordar antes de competir.",
+  "fr": "Trois choses à te rappeler avant la compétition.",
+  "pt-BR": "Três coisas para lembrar antes de competir.",
+  "it": "Tre cose da ricordare prima di gareggiare.",
+  "ja": "試合前に思い出す3つのこと。"
+ },
+ "One small thing you can do yourself.": {
+  "de": "Eine kleine Sache, die du selbst tun kannst.",
+  "es": "Una cosa pequeña que puedes hacer tú.",
+  "fr": "Une petite chose que tu peux faire toi-même.",
+  "pt-BR": "Uma coisa pequena que você mesmo pode fazer.",
+  "it": "Una piccola cosa che puoi fare da solo.",
+  "ja": "自分でできる小さなこと。"
+ },
+ "Hidden for 2 weeks": {
+  "de": "2 Wochen ausgeblendet",
+  "es": "Oculto 2 semanas",
+  "fr": "Masqué pendant 2 semaines",
+  "pt-BR": "Oculto por 2 semanas",
+  "it": "Nascosto per 2 settimane",
+  "ja": "2週間非表示"
+ },
+ "You said it didn't help.": {
+  "de": "Du hast gesagt, es hat nicht geholfen.",
+  "es": "Dijiste que no ayudó.",
+  "fr": "Tu as dit que ça n'a pas aidé.",
+  "pt-BR": "Você disse que não ajudou.",
+  "it": "Hai detto che non ha aiutato.",
+  "ja": "役に立たなかったと答えました。"
+ },
+ "Show hidden (%@)": {
+  "de": "Ausgeblendete zeigen (%@)",
+  "es": "Mostrar ocultos (%@)",
+  "fr": "Afficher les masqués (%@)",
+  "pt-BR": "Mostrar ocultos (%@)",
+  "it": "Mostra nascosti (%@)",
+  "ja": "非表示を見る（%@）"
+ },
+ "Results vary from person to person.": {
+  "de": "Das wirkt bei jedem anders.",
+  "es": "Los resultados cambian según la persona.",
+  "fr": "Les résultats varient d'une personne à l'autre.",
+  "pt-BR": "Os resultados variam de pessoa para pessoa.",
+  "it": "I risultati variano da persona a persona.",
+  "ja": "効果には個人差があります。"
+ },
+ "Did it help?": {
+  "de": "Hat es geholfen?",
+  "es": "¿Te ayudó?",
+  "fr": "Ça t'a aidé ?",
+  "pt-BR": "Ajudou?",
+  "it": "Ti ha aiutato?",
+  "ja": "役に立った？"
+ },
+ "Thanks. Noted.": {
+  "de": "Danke. Notiert.",
+  "es": "Gracias. Anotado.",
+  "fr": "Merci. C'est noté.",
+  "pt-BR": "Obrigado. Anotado.",
+  "it": "Grazie. Annotato.",
+  "ja": "ありがとう。記録しました。"
+ },
+ "Where this comes from": {
+  "de": "Woher das kommt",
+  "es": "De dónde viene esto",
+  "fr": "D'où ça vient",
+  "pt-BR": "De onde vem isso",
+  "it": "Da dove viene",
+  "ja": "この情報の出典"
+ },
+ "Hide for 2 weeks": {
+  "de": "2 Wochen ausblenden",
+  "es": "Ocultar 2 semanas",
+  "fr": "Masquer 2 semaines",
+  "pt-BR": "Ocultar por 2 semanas",
+  "it": "Nascondi per 2 settimane",
+  "ja": "2週間非表示にする"
+ },
+ "Show it again": {
+  "de": "Wieder zeigen",
+  "es": "Mostrar de nuevo",
+  "fr": "Afficher à nouveau",
+  "pt-BR": "Mostrar de novo",
+  "it": "Mostra di nuovo",
+  "ja": "もう一度表示"
+ },
+ "If someone is hurting, pressuring or scaring you, don't sort it out alone: tell a different adult you trust (Me → Safety & help → Need to talk?).": {
+  "de": "Wenn dir jemand wehtut, dich unter Druck setzt oder dir Angst macht, klär das nicht allein: Sag es einem anderen Erwachsenen, dem du vertraust (Profil → Sicherheit & Hilfe → Reden?).",
+  "es": "Si alguien te hace daño, te presiona o te asusta, no lo resuelvas solo: cuéntaselo a otro adulto de confianza (Perfil → Seguridad y ayuda → ¿Necesitas hablar?).",
+  "fr": "Si quelqu'un te fait du mal, te met la pression ou te fait peur, ne règle pas ça seul : parles-en à un autre adulte de confiance (Profil → Sécurité et aide → Besoin de parler ?).",
+  "pt-BR": "Se alguém machuca, pressiona ou assusta você, não resolva sozinho: conte a outro adulto de confiança (Perfil → Segurança e ajuda → Precisa conversar?).",
+  "it": "Se qualcuno ti fa male, ti mette pressione o ti spaventa, non risolverlo da solo: dillo a un altro adulto di cui ti fidi (Profilo → Sicurezza e aiuto → Hai bisogno di parlare?).",
+  "ja": "誰かに傷つけられたり、圧力をかけられたり、怖い思いをしているなら、ひとりで抱えないで。信頼できる別の大人に話して（プロフィール → 安全とヘルプ → 話したいですか？）。"
+ },
+ "On your schedule: %@. One tap if nothing changed.": {
+  "de": "In deinem Kalender: %@. Ein Tipp, wenn sich nichts geändert hat.",
+  "es": "En tu calendario: %@. Un toque si nada cambió.",
+  "fr": "Dans ton calendrier : %@. Une touche si rien n'a changé.",
+  "pt-BR": "Na sua agenda: %@. Um toque se nada mudou.",
+  "it": "Nel tuo calendario: %@. Un tocco se non è cambiato nulla.",
+  "ja": "今日の予定：%@。変更がなければワンタップ。"
+ },
+ "No practice or game today. What you pick shapes your plan.": {
+  "de": "Heute kein Training und kein Spiel im Kalender. Was du wählst, bestimmt deinen Plan.",
+  "es": "Hoy no hay entrenamiento ni partido. Lo que elijas define tu plan.",
+  "fr": "Pas d'entraînement ni de match aujourd'hui. Ton choix façonne ton plan.",
+  "pt-BR": "Hoje não tem treino nem jogo. O que você escolher define seu plano.",
+  "it": "Oggi niente allenamento né partita. La tua scelta definisce il piano.",
+  "ja": "今日は練習も試合もなし。選んだ内容でプランが決まります。"
+ },
+ "No practice or game today. ATHLE planned: %@.": {
+  "de": "Heute kein Training und kein Spiel im Kalender. ATHLE hat geplant: %@.",
+  "es": "Hoy no hay entrenamiento ni partido. ATHLE planeó: %@.",
+  "fr": "Pas d'entraînement ni de match aujourd'hui. ATHLE a prévu : %@.",
+  "pt-BR": "Hoje não tem treino nem jogo. O ATHLE planejou: %@.",
+  "it": "Oggi niente allenamento né partita. ATHLE ha previsto: %@.",
+  "ja": "今日は練習も試合もなし。ATHLEの予定：%@。"
+ },
+ "Shake off a mistake": {
+  "de": "Fehler abhaken",
+  "es": "Suelta un error",
+  "fr": "Tourner la page après une erreur",
+  "pt-BR": "Deixar um erro para trás",
+  "it": "Lasciati alle spalle un errore",
+  "ja": "ミスを引きずらない"
+ },
+ "Talk to your coach or a parent": {
+  "de": "Mit deinem Coach oder deinen Eltern reden",
+  "es": "Habla con tu entrenador o tus padres",
+  "fr": "Parler à ton coach ou à un parent",
+  "pt-BR": "Falar com seu treinador ou seus pais",
+  "it": "Parla con il tuo allenatore o un genitore",
+  "ja": "コーチや保護者に話す"
+ },
+ "Add time": {
+  "de": "Uhrzeit angeben",
+  "es": "Añadir hora",
+  "fr": "Ajouter l'heure",
+  "pt-BR": "Adicionar horário",
+  "it": "Aggiungi l'ora",
+  "ja": "時刻を追加"
+ }
+}

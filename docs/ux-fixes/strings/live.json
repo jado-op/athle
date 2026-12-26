@@ -1,0 +1,3362 @@
+{
+ "%@ at most. Stop when you could still do 3 or 4 more.": {
+  "de": "Höchstens %@. Hör auf, wenn du noch 3 oder 4 schaffen würdest.",
+  "es": "%@ como máximo. Para cuando aún podrías hacer 3 o 4 más.",
+  "fr": "%@ au maximum. Arrête quand tu pourrais encore en faire 3 ou 4.",
+  "pt-BR": "No máximo %@. Pare quando ainda conseguiria fazer mais 3 ou 4.",
+  "it": "Al massimo %@. Fermati quando potresti farne ancora 3 o 4.",
+  "ja": "最大%@回。あと3〜4回できそうなところでやめよう。"
+ },
+ "%@ at most. Take less if it feels heavy.": {
+  "de": "Höchstens %@. Nimm weniger, wenn es sich schwer anfühlt.",
+  "es": "%@ como máximo. Usa menos si se siente pesado.",
+  "fr": "%@ au maximum. Prends moins si ça semble lourd.",
+  "pt-BR": "No máximo %@. Use menos se parecer pesado.",
+  "it": "Al massimo %@. Prendi meno se ti sembra pesante.",
+  "ja": "最大%@。重く感じたら軽くしよう。"
+ },
+ "%@ comes later · Undo": {
+  "de": "%@ kommt später · Rückgängig",
+  "es": "%@ viene después · Deshacer",
+  "fr": "%@ vient plus tard · Annuler",
+  "pt-BR": "%@ vem depois · Desfazer",
+  "it": "%@ viene dopo · Annulla",
+  "ja": "%@はあとで · 取り消す"
+ },
+ "%@ in two days. Stop when you could still do 3 more.": {
+  "de": "%@ in zwei Tagen. Hör auf, wenn du noch 3 schaffen würdest.",
+  "es": "%@ en dos días. Para cuando aún podrías hacer 3 más.",
+  "fr": "%@ dans deux jours. Arrête quand tu pourrais encore en faire 3.",
+  "pt-BR": "%@ em dois dias. Pare quando ainda conseguiria fazer mais 3.",
+  "it": "%@ tra due giorni. Fermati quando potresti farne ancora 3.",
+  "ja": "%@まであと2日。あと3回できそうなところでやめよう。"
+ },
+ "%@ instead of %@. Is that right?": {
+  "de": "%@ statt %@. Stimmt das?",
+  "es": "%@ en vez de %@. ¿Es correcto?",
+  "fr": "%@ au lieu de %@. C'est bien ça ?",
+  "pt-BR": "%@ em vez de %@. Está certo?",
+  "it": "%@ invece di %@. È giusto?",
+  "ja": "%2$@ではなく%1$@。合っていますか？"
+ },
+ "%@ is done. The next exercise stays as planned.": {
+  "de": "%@ ist fertig. Die nächste Übung bleibt wie geplant.",
+  "es": "%@ está hecho. El siguiente ejercicio queda como estaba.",
+  "fr": "%@ est terminé. L'exercice suivant reste comme prévu.",
+  "pt-BR": "%@ está feito. O próximo exercício fica como planejado.",
+  "it": "%@ è finito. Il prossimo esercizio resta come previsto.",
+  "ja": "%@は終わりました。次の種目は予定どおりです。"
+ },
+ "%@ min · 1 exercise": {
+  "de": "%@ min · 1 Übung",
+  "es": "%@ min · 1 ejercicio",
+  "fr": "%@ min · 1 exercice",
+  "pt-BR": "%@ min · 1 exercício",
+  "it": "%@ min · 1 esercizio",
+  "ja": "%@分 · 1種目"
+ },
+ "%@ minutes on each side": {
+  "de": "%@ Minuten auf jeder Seite",
+  "es": "%@ minutos por cada lado",
+  "fr": "%@ minutes de chaque côté",
+  "pt-BR": "%@ minutos de cada lado",
+  "it": "%@ minuti per lato",
+  "ja": "左右それぞれ%@分"
+ },
+ "%@ more. Last time you did more than planned.": {
+  "de": "%@ mehr. Letztes Mal hast du mehr geschafft als geplant.",
+  "es": "%@ más. La última vez hiciste más de lo previsto.",
+  "fr": "%@ de plus. La dernière fois, tu as fait plus que prévu.",
+  "pt-BR": "Mais %@. Da última vez você fez mais que o planejado.",
+  "it": "%@ in più. L'ultima volta hai fatto più del previsto.",
+  "ja": "%@アップ。前回は予定より多くできました。"
+ },
+ "%@ more. Your last two workouts were steady.": {
+  "de": "%@ mehr. Deine letzten zwei Workouts liefen sicher.",
+  "es": "%@ más. Tus dos últimos entrenamientos fueron estables.",
+  "fr": "%@ de plus. Tes deux dernières séances étaient solides.",
+  "pt-BR": "Mais %@. Seus dois últimos treinos foram firmes.",
+  "it": "%@ in più. I tuoi ultimi due allenamenti sono andati bene.",
+  "ja": "%@アップ。直近2回のワークアウトが安定していました。"
+ },
+ "%@ of %@ exercises done.": {
+  "de": "%@ von %@ Übungen fertig.",
+  "es": "%@ de %@ ejercicios hechos.",
+  "fr": "%@ exercices sur %@ terminés.",
+  "pt-BR": "%@ de %@ exercícios feitos.",
+  "it": "%@ esercizi su %@ fatti.",
+  "ja": "%2$@種目中%1$@種目が完了。"
+ },
+ "%@ of %@ sets done": {
+  "de": "%@ von %@ Sätzen fertig",
+  "es": "%@ de %@ series hechas",
+  "fr": "%@ séries sur %@ terminées",
+  "pt-BR": "%@ de %@ séries feitas",
+  "it": "%@ serie su %@ fatte",
+  "ja": "%2$@セット中%1$@セット完了"
+ },
+ "%@ reps on each side": {
+  "de": "%@ Wiederholungen auf jeder Seite",
+  "es": "%@ repeticiones por cada lado",
+  "fr": "%@ répétitions de chaque côté",
+  "pt-BR": "%@ repetições de cada lado",
+  "it": "%@ ripetizioni per lato",
+  "ja": "左右それぞれ%@回"
+ },
+ "%@ seconds on each side": {
+  "de": "%@ Sekunden auf jeder Seite",
+  "es": "%@ segundos por cada lado",
+  "fr": "%@ secondes de chaque côté",
+  "pt-BR": "%@ segundos de cada lado",
+  "it": "%@ secondi per lato",
+  "ja": "左右それぞれ%@秒"
+ },
+ "%@ times on each side": {
+  "de": "%@-mal auf jeder Seite",
+  "es": "%@ veces por cada lado",
+  "fr": "%@ fois de chaque côté",
+  "pt-BR": "%@ vezes de cada lado",
+  "it": "%@ volte per lato",
+  "ja": "左右それぞれ%@回"
+ },
+ "%@, last time %@": {
+  "de": "%@, letztes Mal %@",
+  "es": "%@, la última vez %@",
+  "fr": "%@, la dernière fois %@",
+  "pt-BR": "%@, da última vez %@",
+  "it": "%@, l'ultima volta %@",
+  "ja": "%@、前回は%@"
+ },
+ "%@, saved for next time": {
+  "de": "%@, für nächstes Mal gespeichert",
+  "es": "%@, guardado para la próxima vez",
+  "fr": "%@, enregistré pour la prochaine fois",
+  "pt-BR": "%@, salvo para a próxima vez",
+  "it": "%@, salvato per la prossima volta",
+  "ja": "%@、次回のために保存しました"
+ },
+ "%@: %@ more exercises left out": {
+  "de": "%@: %@ weitere Übungen weggelassen",
+  "es": "%@: se quitaron %@ ejercicios más",
+  "fr": "%@ : %@ autres exercices retirés",
+  "pt-BR": "%@: mais %@ exercícios retirados",
+  "it": "%@: altri %@ esercizi tolti",
+  "ja": "%@：さらに%@種目を外しました"
+ },
+ "%@: 1 more exercise left out": {
+  "de": "%@: 1 weitere Übung weggelassen",
+  "es": "%@: se quitó 1 ejercicio más",
+  "fr": "%@ : 1 autre exercice retiré",
+  "pt-BR": "%@: mais 1 exercício retirado",
+  "it": "%@: tolto 1 altro esercizio",
+  "ja": "%@：さらに1種目を外しました"
+ },
+ "%@: day %@ of %@. No more weight on it yet.": {
+  "de": "%@: Tag %@ von %@. Noch nicht mehr Gewicht darauf.",
+  "es": "%@: día %@ de %@. Todavía sin más peso ahí.",
+  "fr": "%@ : jour %@ sur %@. Pas encore plus de poids dessus.",
+  "pt-BR": "%@: dia %@ de %@. Ainda sem mais peso aí.",
+  "it": "%@: giorno %@ di %@. Ancora niente peso in più.",
+  "ja": "%1$@：%3$@日中%2$@日目。まだ重さは増やしません。"
+ },
+ "%@: stays out until you say it's gone.": {
+  "de": "%@: bleibt draußen, bis du sagst, dass es weg ist.",
+  "es": "%@: queda fuera hasta que digas que ya no duele.",
+  "fr": "%@ : reste de côté jusqu'à ce que tu dises que c'est passé.",
+  "pt-BR": "%@: fica de fora até você dizer que passou.",
+  "it": "%@: resta fuori finché non dici che è passato.",
+  "ja": "%@：痛みがなくなったと言うまで外しておきます。"
+ },
+ "1 jump": {
+  "de": "1 Sprung",
+  "es": "1 salto",
+  "fr": "1 saut",
+  "pt-BR": "1 salto",
+  "it": "1 salto",
+  "ja": "ジャンプ1回"
+ },
+ "1 rep": {
+  "de": "1 Wiederholung",
+  "es": "1 repetición",
+  "fr": "1 répétition",
+  "pt-BR": "1 repetição",
+  "it": "1 ripetizione",
+  "ja": "1回"
+ },
+ "1 rep on each side": {
+  "de": "1 Wiederholung auf jeder Seite",
+  "es": "1 repetición por cada lado",
+  "fr": "1 répétition de chaque côté",
+  "pt-BR": "1 repetição de cada lado",
+  "it": "1 ripetizione per lato",
+  "ja": "左右それぞれ1回"
+ },
+ "5 seconds more. Your last two workouts were steady.": {
+  "de": "5 Sekunden mehr. Deine letzten zwei Workouts liefen sicher.",
+  "es": "5 segundos más. Tus dos últimos entrenamientos fueron estables.",
+  "fr": "5 secondes de plus. Tes deux dernières séances étaient solides.",
+  "pt-BR": "Mais 5 segundos. Seus dois últimos treinos foram firmes.",
+  "it": "5 secondi in più. I tuoi ultimi due allenamenti sono andati bene.",
+  "ja": "5秒プラス。直近2回のワークアウトが安定していました。"
+ },
+ "A bit less this week, on purpose.": {
+  "de": "Diese Woche etwas weniger, mit Absicht.",
+  "es": "Un poco menos esta semana, a propósito.",
+  "fr": "Un peu moins cette semaine, c'est voulu.",
+  "pt-BR": "Um pouco menos esta semana, de propósito.",
+  "it": "Un po' meno questa settimana, di proposito.",
+  "ja": "今週は少し軽めです。わざとそうしています。"
+ },
+ "Add exercises on the way. Every set is saved right away, also without internet.": {
+  "de": "Füge unterwegs Übungen hinzu. Jeder Satz wird sofort gespeichert, auch ohne Internet.",
+  "es": "Añade ejercicios sobre la marcha. Cada serie se guarda al momento, también sin internet.",
+  "fr": "Ajoute des exercices au fur et à mesure. Chaque série est enregistrée tout de suite, même sans internet.",
+  "pt-BR": "Adicione exercícios no caminho. Cada série é salva na hora, mesmo sem internet.",
+  "it": "Aggiungi esercizi man mano. Ogni serie viene salvata subito, anche senza internet.",
+  "ja": "種目は途中で追加できます。セットはすぐ保存され、ネットがなくても大丈夫です。"
+ },
+ "All sets": {
+  "de": "Alle Sätze",
+  "es": "Todas las series",
+  "fr": "Toutes les séries",
+  "pt-BR": "Todas as séries",
+  "it": "Tutte le serie",
+  "ja": "すべてのセット"
+ },
+ "Allow the microphone and speech recognition in Settings.": {
+  "de": "Erlaube Mikrofon und Spracherkennung in den Einstellungen.",
+  "es": "Permite el micrófono y el reconocimiento de voz en Ajustes.",
+  "fr": "Autorise le micro et la reconnaissance vocale dans Réglages.",
+  "pt-BR": "Permita o microfone e o reconhecimento de fala nos Ajustes.",
+  "it": "Consenti microfono e riconoscimento vocale in Impostazioni.",
+  "ja": "設定でマイクと音声認識を許可してください。"
+ },
+ "As hard as I can": {
+  "de": "So hart ich kann",
+  "es": "Todo lo que puedo",
+  "fr": "À fond",
+  "pt-BR": "O máximo que consigo",
+  "it": "Al massimo",
+  "ja": "全力"
+ },
+ "Back to your normal weight.": {
+  "de": "Zurück zu deinem normalen Gewicht.",
+  "es": "De vuelta a tu peso normal.",
+  "fr": "Retour à ton poids normal.",
+  "pt-BR": "De volta ao seu peso normal.",
+  "it": "Di nuovo al tuo peso normale.",
+  "ja": "いつもの重さに戻ります。"
+ },
+ "Back, head and arms against a wall.": {
+  "de": "Rücken, Kopf und Arme an die Wand.",
+  "es": "Espalda, cabeza y brazos contra la pared.",
+  "fr": "Dos, tête et bras contre un mur.",
+  "pt-BR": "Costas, cabeça e braços na parede.",
+  "it": "Schiena, testa e braccia contro il muro.",
+  "ja": "背中、頭、腕を壁につける。"
+ },
+ "Band around your legs. Bend your knees slightly.": {
+  "de": "Band um die Beine. Knie leicht beugen.",
+  "es": "Banda alrededor de las piernas. Dobla un poco las rodillas.",
+  "fr": "Élastique autour des jambes. Plie un peu les genoux.",
+  "pt-BR": "Elástico em volta das pernas. Dobre um pouco os joelhos.",
+  "it": "Elastico intorno alle gambe. Piega un po' le ginocchia.",
+  "ja": "脚にバンドを巻き、膝を軽く曲げる。"
+ },
+ "Bend your elbows. Lower your head.": {
+  "de": "Ellbogen beugen. Kopf absenken.",
+  "es": "Dobla los codos. Baja la cabeza.",
+  "fr": "Plie les coudes. Descends la tête.",
+  "pt-BR": "Dobre os cotovelos. Abaixe a cabeça.",
+  "it": "Piega i gomiti. Abbassa la testa.",
+  "ja": "肘を曲げて頭を下げる。"
+ },
+ "Bend your knees and stand still 2 seconds.": {
+  "de": "Knie beugen und 2 Sekunden ruhig stehen.",
+  "es": "Dobla las rodillas y quédate quieto 2 segundos.",
+  "fr": "Plie les genoux et reste immobile 2 secondes.",
+  "pt-BR": "Dobre os joelhos e fique parado 2 segundos.",
+  "it": "Piega le ginocchia e resta fermo 2 secondi.",
+  "ja": "膝を曲げて2秒止まる。"
+ },
+ "Breathe all the way out through your mouth.": {
+  "de": "Atme durch den Mund ganz aus.",
+  "es": "Suelta todo el aire por la boca.",
+  "fr": "Expire à fond par la bouche.",
+  "pt-BR": "Solte todo o ar pela boca.",
+  "it": "Butta fuori tutta l'aria dalla bocca.",
+  "ja": "口から息を全部吐く。"
+ },
+ "Breathe in through your nose.": {
+  "de": "Atme durch die Nase ein.",
+  "es": "Inspira por la nariz.",
+  "fr": "Inspire par le nez.",
+  "pt-BR": "Inspire pelo nariz.",
+  "it": "Inspira dal naso.",
+  "ja": "鼻から息を吸う。"
+ },
+ "Breathe. Then the other side.": {
+  "de": "Atmen. Dann die andere Seite.",
+  "es": "Respira. Luego el otro lado.",
+  "fr": "Respire. Puis l'autre côté.",
+  "pt-BR": "Respire. Depois o outro lado.",
+  "it": "Respira. Poi l'altro lato.",
+  "ja": "呼吸して、反対側も。"
+ },
+ "Breathing a bit faster": {
+  "de": "Atem etwas schneller",
+  "es": "Respirando un poco más rápido",
+  "fr": "Respiration un peu plus rapide",
+  "pt-BR": "Respirando um pouco mais rápido",
+  "it": "Respiro un po' più veloce",
+  "ja": "少し息が速い"
+ },
+ "Bring it back very slowly. Don't turn.": {
+  "de": "Ganz langsam zurück. Nicht drehen.",
+  "es": "Vuelve muy despacio. No gires.",
+  "fr": "Reviens très lentement. Ne tourne pas.",
+  "pt-BR": "Volte bem devagar. Não gire.",
+  "it": "Torna molto lentamente. Non girarti.",
+  "ja": "とてもゆっくり戻す。体はひねらない。"
+ },
+ "Bring one knee forward, other leg long behind.": {
+  "de": "Ein Knie nach vorn, das andere Bein lang nach hinten.",
+  "es": "Una rodilla adelante, la otra pierna estirada atrás.",
+  "fr": "Un genou devant, l'autre jambe allongée derrière.",
+  "pt-BR": "Um joelho à frente, a outra perna esticada atrás.",
+  "it": "Un ginocchio avanti, l'altra gamba distesa dietro.",
+  "ja": "片膝を前に、反対の脚は後ろに伸ばす。"
+ },
+ "Catch it. Later the other side.": {
+  "de": "Fangen. Später die andere Seite.",
+  "es": "Atrápala. Después el otro lado.",
+  "fr": "Rattrape-le. Plus tard l'autre côté.",
+  "pt-BR": "Pegue. Depois o outro lado.",
+  "it": "Prendila. Più tardi l'altro lato.",
+  "ja": "キャッチする。あとで反対側も。"
+ },
+ "Chest up, back flat. Stand up.": {
+  "de": "Brust raus, Rücken gerade. Aufstehen.",
+  "es": "Pecho arriba, espalda recta. Levántate.",
+  "fr": "Poitrine haute, dos plat. Lève-toi.",
+  "pt-BR": "Peito alto, costas retas. Levante.",
+  "it": "Petto alto, schiena dritta. Alzati.",
+  "ja": "胸を張り背中を平らにして立ち上がる。"
+ },
+ "Close it slowly. Then the other side.": {
+  "de": "Langsam schließen. Dann die andere Seite.",
+  "es": "Ciérrala despacio. Luego el otro lado.",
+  "fr": "Referme lentement. Puis l'autre côté.",
+  "pt-BR": "Feche devagar. Depois o outro lado.",
+  "it": "Chiudi lentamente. Poi l'altro lato.",
+  "ja": "ゆっくり閉じて、反対側も。"
+ },
+ "Close your eyes and stay still.": {
+  "de": "Augen zu und ruhig stehen.",
+  "es": "Cierra los ojos y quédate quieto.",
+  "fr": "Ferme les yeux et reste immobile.",
+  "pt-BR": "Feche os olhos e fique parado.",
+  "it": "Chiudi gli occhi e resta fermo.",
+  "ja": "目を閉じて動かない。"
+ },
+ "Come back up. Then the other leg.": {
+  "de": "Wieder hoch. Dann das andere Bein.",
+  "es": "Vuelve arriba. Luego la otra pierna.",
+  "fr": "Remonte. Puis l'autre jambe.",
+  "pt-BR": "Volte para cima. Depois a outra perna.",
+  "it": "Torna su. Poi l'altra gamba.",
+  "ja": "体を起こして、反対の脚も。"
+ },
+ "Come back. Then the other side.": {
+  "de": "Zurück. Dann die andere Seite.",
+  "es": "Vuelve. Luego el otro lado.",
+  "fr": "Reviens. Puis l'autre côté.",
+  "pt-BR": "Volte. Depois o outro lado.",
+  "it": "Torna indietro. Poi l'altro lato.",
+  "ja": "戻して、反対側も。"
+ },
+ "Curl up until you sit tall.": {
+  "de": "Rolle dich hoch, bis du aufrecht sitzt.",
+  "es": "Sube hasta quedar bien sentado.",
+  "fr": "Enroule-toi jusqu'à être assis bien droit.",
+  "pt-BR": "Suba até ficar sentado com as costas retas.",
+  "it": "Sali finché sei seduto dritto.",
+  "ja": "体を丸めて、まっすぐ座るまで起き上がる。"
+ },
+ "Delete it?": {
+  "de": "Löschen?",
+  "es": "¿Eliminarlo?",
+  "fr": "Supprimer ?",
+  "pt-BR": "Apagar?",
+  "it": "Eliminarlo?",
+  "ja": "削除しますか？"
+ },
+ "Delete workout": {
+  "de": "Workout löschen",
+  "es": "Eliminar entrenamiento",
+  "fr": "Supprimer la séance",
+  "pt-BR": "Apagar treino",
+  "it": "Elimina allenamento",
+  "ja": "ワークアウトを削除"
+ },
+ "Do %@ jumps, then tap Done.": {
+  "de": "Mach %@ Sprünge und tipp dann auf Fertig.",
+  "es": "Haz %@ saltos y toca Hecho.",
+  "fr": "Fais %@ sauts, puis touche Terminé.",
+  "pt-BR": "Faça %@ saltos e toque em Concluído.",
+  "it": "Fai %@ salti, poi tocca Fatto.",
+  "ja": "%@回ジャンプして「完了」をタップ。"
+ },
+ "Do %@ lighter sets first. Don't count them.": {
+  "de": "Mach zuerst %@ leichtere Sätze. Zähl sie nicht mit.",
+  "es": "Haz primero %@ series más ligeras. No las cuentes.",
+  "fr": "Fais d'abord %@ séries plus légères. Ne les compte pas.",
+  "pt-BR": "Faça antes %@ séries mais leves. Não conte.",
+  "it": "Fai prima %@ serie più leggere. Non contarle.",
+  "ja": "先に軽めのセットを%@回。数には入れません。"
+ },
+ "Do 1 jump, then tap Done.": {
+  "de": "Mach 1 Sprung und tipp dann auf Fertig.",
+  "es": "Haz 1 salto y toca Hecho.",
+  "fr": "Fais 1 saut, puis touche Terminé.",
+  "pt-BR": "Faça 1 salto e toque em Concluído.",
+  "it": "Fai 1 salto, poi tocca Fatto.",
+  "ja": "1回ジャンプして「完了」をタップ。"
+ },
+ "Do 1 lighter set first. Don't count it.": {
+  "de": "Mach zuerst 1 leichteren Satz. Zähl ihn nicht mit.",
+  "es": "Haz primero 1 serie más ligera. No la cuentes.",
+  "fr": "Fais d'abord 1 série plus légère. Ne la compte pas.",
+  "pt-BR": "Faça antes 1 série mais leve. Não conte.",
+  "it": "Fai prima 1 serie più leggera. Non contarla.",
+  "ja": "先に軽めのセットを1回。数には入れません。"
+ },
+ "Do a skipped exercise": {
+  "de": "Ausgelassene Übung machen",
+  "es": "Hacer un ejercicio saltado",
+  "fr": "Faire un exercice passé",
+  "pt-BR": "Fazer um exercício pulado",
+  "it": "Fai un esercizio saltato",
+  "ja": "とばした種目をやる"
+ },
+ "Do each one fast. Stop when it gets slow.": {
+  "de": "Mach jede schnell. Hör auf, wenn es langsam wird.",
+  "es": "Haz cada una rápido. Para cuando se vuelva lento.",
+  "fr": "Fais chacune vite. Arrête quand ça ralentit.",
+  "pt-BR": "Faça cada uma rápido. Pare quando ficar lento.",
+  "it": "Fai ognuna veloce. Fermati quando rallenta.",
+  "ja": "1回ずつ速く。遅くなったらやめよう。"
+ },
+ "Do fewer": {
+  "de": "Weniger machen",
+  "es": "Hacer menos",
+  "fr": "En faire moins",
+  "pt-BR": "Fazer menos",
+  "it": "Fanne meno",
+  "ja": "回数を減らす"
+ },
+ "Do it %@ times, rest, do it again.": {
+  "de": "Mach es %@-mal, ruh dich aus, mach es noch mal.",
+  "es": "Hazlo %@ veces, descansa y repite.",
+  "fr": "Fais-le %@ fois, repose-toi, recommence.",
+  "pt-BR": "Faça %@ vezes, descanse, faça de novo.",
+  "it": "Fallo %@ volte, riposa, rifallo.",
+  "ja": "%@回やって、休んで、もう一度。"
+ },
+ "Do it %@ times, then rest. %@ sets in all.": {
+  "de": "Mach es %@-mal, dann Pause. Insgesamt %@ Sätze.",
+  "es": "Hazlo %@ veces y descansa. %@ series en total.",
+  "fr": "Fais-le %@ fois, puis repose-toi. %@ séries en tout.",
+  "pt-BR": "Faça %@ vezes e descanse. %@ séries no total.",
+  "it": "Fallo %@ volte, poi riposa. %@ serie in tutto.",
+  "ja": "%@回やって休む。全部で%@セット。"
+ },
+ "Do it %@ times, then tap Done.": {
+  "de": "Mach es %@-mal und tipp dann auf Fertig.",
+  "es": "Hazlo %@ veces y toca Hecho.",
+  "fr": "Fais-le %@ fois, puis touche Terminé.",
+  "pt-BR": "Faça %@ vezes e toque em Concluído.",
+  "it": "Fallo %@ volte, poi tocca Fatto.",
+  "ja": "%@回やって「完了」をタップ。"
+ },
+ "Do it again with your arms in a Y.": {
+  "de": "Noch mal mit den Armen im Y.",
+  "es": "Repite con los brazos en Y.",
+  "fr": "Recommence avec les bras en Y.",
+  "pt-BR": "Faça de novo com os braços em Y.",
+  "it": "Rifallo con le braccia a Y.",
+  "ja": "腕をYの形にしてもう一度。"
+ },
+ "Do it once, then tap Done.": {
+  "de": "Mach es einmal und tipp dann auf Fertig.",
+  "es": "Hazlo una vez y toca Hecho.",
+  "fr": "Fais-le une fois, puis touche Terminé.",
+  "pt-BR": "Faça uma vez e toque em Concluído.",
+  "it": "Fallo una volta, poi tocca Fatto.",
+  "ja": "1回やって「完了」をタップ。"
+ },
+ "Do the skipped exercise": {
+  "de": "Ausgelassene Übung machen",
+  "es": "Hacer el ejercicio saltado",
+  "fr": "Faire l'exercice passé",
+  "pt-BR": "Fazer o exercício pulado",
+  "it": "Fai l'esercizio saltato",
+  "ja": "とばした種目をやる"
+ },
+ "Don't let it turn you. Then switch sides.": {
+  "de": "Lass dich nicht drehen. Dann Seite wechseln.",
+  "es": "No dejes que te gire. Luego cambia de lado.",
+  "fr": "Ne le laisse pas te tourner. Puis change de côté.",
+  "pt-BR": "Não deixe girar você. Depois troque de lado.",
+  "it": "Non farti girare. Poi cambia lato.",
+  "ja": "体を回されないように。次に反対側。"
+ },
+ "Draw big, slow circles with your knee.": {
+  "de": "Mach große, langsame Kreise mit dem Knie.",
+  "es": "Haz círculos grandes y lentos con la rodilla.",
+  "fr": "Fais de grands cercles lents avec le genou.",
+  "pt-BR": "Faça círculos grandes e lentos com o joelho.",
+  "it": "Disegna cerchi grandi e lenti con il ginocchio.",
+  "ja": "膝で大きくゆっくり円を描く。"
+ },
+ "Drop fast into a small squat.": {
+  "de": "Lass dich schnell in eine kleine Kniebeuge fallen.",
+  "es": "Cae rápido a una sentadilla corta.",
+  "fr": "Tombe vite dans un petit squat.",
+  "pt-BR": "Desça rápido num agachamento curto.",
+  "it": "Scendi veloce in un mezzo squat.",
+  "ja": "すばやく浅いスクワットに落ちる。"
+ },
+ "Easier: %@": {
+  "de": "Leichter: %@",
+  "es": "Más fácil: %@",
+  "fr": "Plus facile : %@",
+  "pt-BR": "Mais fácil: %@",
+  "it": "Più facile: %@",
+  "ja": "やさしい種目：%@"
+ },
+ "Easing back in: %@. %@ at most.": {
+  "de": "Langsam zurück: %@. Höchstens %@.",
+  "es": "Volviendo poco a poco: %@. %@ como máximo.",
+  "fr": "Reprise en douceur : %@. %@ au maximum.",
+  "pt-BR": "Voltando aos poucos: %@. No máximo %@.",
+  "it": "Ripresa graduale: %@. Al massimo %@.",
+  "ja": "少しずつ再開中：%@。最大%@。"
+ },
+ "Easing back in: %@. %@ at most. Not sure? Take less.": {
+  "de": "Langsam zurück: %@. Höchstens %@. Unsicher? Nimm weniger.",
+  "es": "Volviendo poco a poco: %@. %@ como máximo. ¿Dudas? Usa menos.",
+  "fr": "Reprise en douceur : %@. %@ au maximum. Un doute ? Prends moins.",
+  "pt-BR": "Voltando aos poucos: %@. No máximo %@. Na dúvida, use menos.",
+  "it": "Ripresa graduale: %@. Al massimo %@. Non sei sicuro? Prendi meno.",
+  "ja": "少しずつ再開中：%@。最大%@。迷ったら軽くしよう。"
+ },
+ "Easing back in: %@. Stop if it hurts.": {
+  "de": "Langsam zurück: %@. Hör auf, wenn es wehtut.",
+  "es": "Volviendo poco a poco: %@. Para si duele.",
+  "fr": "Reprise en douceur : %@. Arrête si ça fait mal.",
+  "pt-BR": "Voltando aos poucos: %@. Pare se doer.",
+  "it": "Ripresa graduale: %@. Fermati se fa male.",
+  "ja": "少しずつ再開中：%@。痛んだらやめよう。"
+ },
+ "Easing back in: %@. Stop when you could still do 3 or 4 more.": {
+  "de": "Langsam zurück: %@. Hör auf, wenn du noch 3 oder 4 schaffen würdest.",
+  "es": "Volviendo poco a poco: %@. Para cuando aún podrías hacer 3 o 4 más.",
+  "fr": "Reprise en douceur : %@. Arrête quand tu pourrais encore en faire 3 ou 4.",
+  "pt-BR": "Voltando aos poucos: %@. Pare quando ainda conseguiria fazer mais 3 ou 4.",
+  "it": "Ripresa graduale: %@. Fermati quando potresti farne ancora 3 o 4.",
+  "ja": "少しずつ再開中：%@。あと3〜4回できそうなところでやめよう。"
+ },
+ "Easing back in: %@. Stop when you could still do 4 or more.": {
+  "de": "Langsam zurück: %@. Hör auf, wenn du noch 4 oder mehr schaffen würdest.",
+  "es": "Volviendo poco a poco: %@. Para cuando aún podrías hacer 4 o más.",
+  "fr": "Reprise en douceur : %@. Arrête quand tu pourrais encore en faire 4 ou plus.",
+  "pt-BR": "Voltando aos poucos: %@. Pare quando ainda conseguiria fazer 4 ou mais.",
+  "it": "Ripresa graduale: %@. Fermati quando potresti farne ancora 4 o più.",
+  "ja": "少しずつ再開中：%@。あと4回以上できそうなところでやめよう。"
+ },
+ "Easing back in: %@. Weights you know, nothing heavier yet.": {
+  "de": "Langsam zurück: %@. Bekannte Gewichte, noch nichts Schwereres.",
+  "es": "Volviendo poco a poco: %@. Pesos conocidos, nada más pesado aún.",
+  "fr": "Reprise en douceur : %@. Des poids connus, rien de plus lourd.",
+  "pt-BR": "Voltando aos poucos: %@. Pesos conhecidos, nada mais pesado ainda.",
+  "it": "Ripresa graduale: %@. Pesi che conosci, ancora niente di più.",
+  "ja": "少しずつ再開中：%@。慣れた重さで、まだ重くしない。"
+ },
+ "Elbow down, then reach that arm up.": {
+  "de": "Ellbogen runter, dann den Arm nach oben strecken.",
+  "es": "Codo abajo, luego sube ese brazo.",
+  "fr": "Coude vers le bas, puis lève ce bras.",
+  "pt-BR": "Cotovelo para baixo, depois suba esse braço.",
+  "it": "Gomito giù, poi allunga quel braccio in alto.",
+  "ja": "肘を下げ、その腕を上に伸ばす。"
+ },
+ "Face the band, one end in each hand.": {
+  "de": "Schau zum Band, in jeder Hand ein Ende.",
+  "es": "Mira hacia la banda, un extremo en cada mano.",
+  "fr": "Face à l'élastique, une extrémité dans chaque main.",
+  "pt-BR": "De frente para o elástico, uma ponta em cada mão.",
+  "it": "Di fronte all'elastico, un'estremità per mano.",
+  "ja": "バンドに向かい、両端を手に持つ。"
+ },
+ "Faster": {
+  "de": "Schneller",
+  "es": "Más rápido",
+  "fr": "Plus rapide",
+  "pt-BR": "Mais rápido",
+  "it": "Più veloce",
+  "ja": "速く"
+ },
+ "Feet shoulder-width apart, arms at your sides.": {
+  "de": "Füße schulterbreit, Arme an den Seiten.",
+  "es": "Pies al ancho de los hombros, brazos a los lados.",
+  "fr": "Pieds écartés largeur d'épaules, bras le long du corps.",
+  "pt-BR": "Pés na largura dos ombros, braços ao lado.",
+  "it": "Piedi larghi come le spalle, braccia lungo i fianchi.",
+  "ja": "足は肩幅、腕は体の横。"
+ },
+ "Feet shoulder-width apart, toes slightly out.": {
+  "de": "Füße schulterbreit, Zehen leicht nach außen.",
+  "es": "Pies al ancho de los hombros, puntas algo afuera.",
+  "fr": "Pieds écartés largeur d'épaules, pointes un peu dehors.",
+  "pt-BR": "Pés na largura dos ombros, pontas um pouco para fora.",
+  "it": "Piedi larghi come le spalle, punte un po' in fuori.",
+  "ja": "足は肩幅、つま先は少し外へ。"
+ },
+ "Feet shoulder-width apart.": {
+  "de": "Füße schulterbreit.",
+  "es": "Pies al ancho de los hombros.",
+  "fr": "Pieds écartés largeur d'épaules.",
+  "pt-BR": "Pés na largura dos ombros.",
+  "it": "Piedi larghi come le spalle.",
+  "ja": "足は肩幅に開く。"
+ },
+ "Feet together. Open the top knee.": {
+  "de": "Füße zusammen. Oberes Knie öffnen.",
+  "es": "Pies juntos. Abre la rodilla de arriba.",
+  "fr": "Pieds joints. Ouvre le genou du dessus.",
+  "pt-BR": "Pés juntos. Abra o joelho de cima.",
+  "it": "Piedi uniti. Apri il ginocchio in alto.",
+  "ja": "足はつけたまま、上の膝を開く。"
+ },
+ "Find your weight": {
+  "de": "Finde dein Gewicht",
+  "es": "Encuentra tu peso",
+  "fr": "Trouve ton poids",
+  "pt-BR": "Encontre seu peso",
+  "it": "Trova il tuo peso",
+  "ja": "自分の重さを見つけよう"
+ },
+ "First one side, then the other. Then tap Done.": {
+  "de": "Erst die eine Seite, dann die andere. Dann auf Fertig tippen.",
+  "es": "Primero un lado, luego el otro. Después toca Hecho.",
+  "fr": "D'abord un côté, puis l'autre. Ensuite touche Terminé.",
+  "pt-BR": "Primeiro um lado, depois o outro. Aí toque em Concluído.",
+  "it": "Prima un lato, poi l'altro. Poi tocca Fatto.",
+  "ja": "片側ずつやって「完了」をタップ。"
+ },
+ "First set done · Undo": {
+  "de": "Erster Satz fertig · Rückgängig",
+  "es": "Primera serie hecha · Deshacer",
+  "fr": "Première série faite · Annuler",
+  "pt-BR": "Primeira série feita · Desfazer",
+  "it": "Prima serie fatta · Annulla",
+  "ja": "最初のセット完了 · 取り消す"
+ },
+ "First side": {
+  "de": "Erste Seite",
+  "es": "Primer lado",
+  "fr": "Premier côté",
+  "pt-BR": "Primeiro lado",
+  "it": "Primo lato",
+  "ja": "最初の側"
+ },
+ "First workout done.": {
+  "de": "Erstes Workout geschafft.",
+  "es": "Primer entrenamiento hecho.",
+  "fr": "Première séance terminée.",
+  "pt-BR": "Primeiro treino feito.",
+  "it": "Primo allenamento fatto.",
+  "ja": "最初のワークアウト完了。"
+ },
+ "Fold forward. Then do the other side.": {
+  "de": "Nach vorn beugen. Dann die andere Seite.",
+  "es": "Inclínate adelante. Luego el otro lado.",
+  "fr": "Penche-toi en avant. Puis l'autre côté.",
+  "pt-BR": "Incline para a frente. Depois o outro lado.",
+  "it": "Piegati in avanti. Poi l'altro lato.",
+  "ja": "前に倒れて、反対側も。"
+ },
+ "Forearms on a foam roller at the wall.": {
+  "de": "Unterarme auf eine Faszienrolle an der Wand.",
+  "es": "Antebrazos sobre un rodillo en la pared.",
+  "fr": "Avant-bras sur un rouleau contre le mur.",
+  "pt-BR": "Antebraços num rolo de espuma na parede.",
+  "it": "Avambracci su un foam roller al muro.",
+  "ja": "壁のフォームローラーに前腕を当てる。"
+ },
+ "Freeze. Then stand back up.": {
+  "de": "Stillhalten. Dann wieder aufstehen.",
+  "es": "Quédate quieto. Luego levántate.",
+  "fr": "Fige-toi. Puis relève-toi.",
+  "pt-BR": "Congele. Depois levante.",
+  "it": "Fermo. Poi torna su.",
+  "ja": "止まる。それから立ち上がる。"
+ },
+ "Get ready": {
+  "de": "Mach dich bereit",
+  "es": "Prepárate",
+  "fr": "Prépare-toi",
+  "pt-BR": "Prepare-se",
+  "it": "Preparati",
+  "ja": "準備"
+ },
+ "Go %@, then tap Done.": {
+  "de": "Leg %@ zurück und tipp dann auf Fertig.",
+  "es": "Recorre %@ y toca Hecho.",
+  "fr": "Parcours %@, puis touche Terminé.",
+  "pt-BR": "Percorra %@ e toque em Concluído.",
+  "it": "Percorri %@, poi tocca Fatto.",
+  "ja": "%@進んで「完了」をタップ。"
+ },
+ "Go back down slowly.": {
+  "de": "Langsam wieder runter.",
+  "es": "Baja despacio.",
+  "fr": "Redescends lentement.",
+  "pt-BR": "Desça devagar.",
+  "it": "Torna giù lentamente.",
+  "ja": "ゆっくり戻る。"
+ },
+ "Go back slowly.": {
+  "de": "Langsam zurück.",
+  "es": "Vuelve despacio.",
+  "fr": "Reviens lentement.",
+  "pt-BR": "Volte devagar.",
+  "it": "Torna lentamente.",
+  "ja": "ゆっくり戻す。"
+ },
+ "Go back slowly. Keep your back straight.": {
+  "de": "Langsam zurück. Rücken gerade halten.",
+  "es": "Vuelve despacio. Mantén la espalda recta.",
+  "fr": "Reviens lentement. Garde le dos droit.",
+  "pt-BR": "Volte devagar. Mantenha as costas retas.",
+  "it": "Torna lentamente. Tieni la schiena dritta.",
+  "ja": "ゆっくり戻す。背中はまっすぐ。"
+ },
+ "Go back until your arms are straight.": {
+  "de": "Zurück, bis die Arme gestreckt sind.",
+  "es": "Vuelve hasta estirar los brazos.",
+  "fr": "Reviens jusqu'à avoir les bras tendus.",
+  "pt-BR": "Volte até esticar os braços.",
+  "it": "Torna finché le braccia sono tese.",
+  "ja": "腕が伸びるまで戻す。"
+ },
+ "Go down slowly. Falling the last bit is fine.": {
+  "de": "Geh langsam runter. Das letzte Stück darfst du fallen.",
+  "es": "Baja despacio. Puedes dejarte caer al final.",
+  "fr": "Descends lentement. Tu peux tomber à la fin.",
+  "pt-BR": "Desça devagar. No final pode cair.",
+  "it": "Scendi lentamente. Alla fine puoi lasciarti cadere.",
+  "ja": "ゆっくり下りる。最後は落ちても大丈夫。"
+ },
+ "Go down, then push up fast.": {
+  "de": "Runter, dann schnell hochdrücken.",
+  "es": "Baja y empuja rápido hacia arriba.",
+  "fr": "Descends, puis pousse vite.",
+  "pt-BR": "Desça e empurre rápido para cima.",
+  "it": "Scendi, poi spingi su veloce.",
+  "ja": "下りてから、すばやく押し上げる。"
+ },
+ "Go light and move well. Stop when you could still do 3 or 4 more.": {
+  "de": "Nimm wenig und beweg dich sauber. Hör auf, wenn du noch 3 oder 4 schaffen würdest.",
+  "es": "Usa poco peso y muévete bien. Para cuando aún podrías hacer 3 o 4 más.",
+  "fr": "Prends léger et bouge bien. Arrête quand tu pourrais encore en faire 3 ou 4.",
+  "pt-BR": "Pegue leve e mova-se bem. Pare quando ainda conseguiria fazer mais 3 ou 4.",
+  "it": "Usa poco peso e muoviti bene. Fermati quando potresti farne ancora 3 o 4.",
+  "ja": "軽めで、きれいに動く。あと3〜4回できそうなところでやめよう。"
+ },
+ "Go slowly. Then the other leg.": {
+  "de": "Langsam. Dann das andere Bein.",
+  "es": "Ve despacio. Luego la otra pierna.",
+  "fr": "Va lentement. Puis l'autre jambe.",
+  "pt-BR": "Vá devagar. Depois a outra perna.",
+  "it": "Vai lentamente. Poi l'altra gamba.",
+  "ja": "ゆっくり。次に反対の脚。"
+ },
+ "Go until the clock shows 0.": {
+  "de": "Mach weiter, bis die Uhr 0 zeigt.",
+  "es": "Sigue hasta que el reloj marque 0.",
+  "fr": "Continue jusqu'à ce que le chrono affiche 0.",
+  "pt-BR": "Continue até o relógio mostrar 0.",
+  "it": "Continua finché il timer segna 0.",
+  "ja": "タイマーが0になるまで続ける。"
+ },
+ "Hands a bit wider than your shoulders.": {
+  "de": "Hände etwas breiter als die Schultern.",
+  "es": "Manos algo más anchas que los hombros.",
+  "fr": "Mains un peu plus larges que les épaules.",
+  "pt-BR": "Mãos um pouco mais abertas que os ombros.",
+  "it": "Mani un po' più larghe delle spalle.",
+  "ja": "手は肩幅より少し広く。"
+ },
+ "Hands and feet down, hips up high.": {
+  "de": "Hände und Füße am Boden, Hüfte weit oben.",
+  "es": "Manos y pies en el suelo, cadera arriba.",
+  "fr": "Mains et pieds au sol, hanches bien hautes.",
+  "pt-BR": "Mãos e pés no chão, quadril bem alto.",
+  "it": "Mani e piedi a terra, bacino in alto.",
+  "ja": "手足を床につけ、腰を高く上げる。"
+ },
+ "Hands and feet down, knees just off the floor.": {
+  "de": "Hände und Füße am Boden, Knie knapp darüber.",
+  "es": "Manos y pies en el suelo, rodillas apenas en el aire.",
+  "fr": "Mains et pieds au sol, genoux juste au-dessus.",
+  "pt-BR": "Mãos e pés no chão, joelhos quase tocando.",
+  "it": "Mani e piedi a terra, ginocchia appena sollevate.",
+  "ja": "手足を床につけ、膝を少し浮かせる。"
+ },
+ "Hands leave the floor. Land with soft elbows.": {
+  "de": "Hände verlassen den Boden. Weich mit den Ellbogen landen.",
+  "es": "Las manos se despegan. Cae con los codos blandos.",
+  "fr": "Les mains quittent le sol. Atterris coudes souples.",
+  "pt-BR": "As mãos saem do chão. Caia com cotovelos macios.",
+  "it": "Le mani si staccano. Atterra con i gomiti morbidi.",
+  "ja": "手が床から離れる。肘をやわらかく着地。"
+ },
+ "Hands under your shoulders, knees under your hips.": {
+  "de": "Hände unter die Schultern, Knie unter die Hüfte.",
+  "es": "Manos bajo los hombros, rodillas bajo la cadera.",
+  "fr": "Mains sous les épaules, genoux sous les hanches.",
+  "pt-BR": "Mãos sob os ombros, joelhos sob o quadril.",
+  "it": "Mani sotto le spalle, ginocchia sotto il bacino.",
+  "ja": "手は肩の下、膝は腰の下。"
+ },
+ "Hang from the bar, palms facing away.": {
+  "de": "Häng dich an die Stange, Handflächen von dir weg.",
+  "es": "Cuélgate de la barra, palmas hacia afuera.",
+  "fr": "Suspends-toi à la barre, paumes vers l'avant.",
+  "pt-BR": "Pendure-se na barra, palmas para a frente.",
+  "it": "Appenditi alla sbarra, palmi in avanti.",
+  "ja": "手のひらを前に向けてぶら下がる。"
+ },
+ "Hang from the bar, palms facing you.": {
+  "de": "Häng dich an die Stange, Handflächen zu dir.",
+  "es": "Cuélgate de la barra, palmas hacia ti.",
+  "fr": "Suspends-toi à la barre, paumes vers toi.",
+  "pt-BR": "Pendure-se na barra, palmas para você.",
+  "it": "Appenditi alla sbarra, palmi verso di te.",
+  "ja": "手のひらを自分に向けてぶら下がる。"
+ },
+ "Heart: %@ on average, %@ at the top.": {
+  "de": "Herz: im Schnitt %@, höchstens %@.",
+  "es": "Corazón: %@ de media, %@ como máximo.",
+  "fr": "Cœur : %@ en moyenne, %@ au plus haut.",
+  "pt-BR": "Coração: %@ em média, %@ no máximo.",
+  "it": "Cuore: %@ in media, %@ al massimo.",
+  "ja": "心拍：平均%@、最高%@。"
+ },
+ "Hold 2 seconds. Then switch.": {
+  "de": "2 Sekunden halten. Dann wechseln.",
+  "es": "Aguanta 2 segundos. Luego cambia.",
+  "fr": "Tiens 2 secondes. Puis change.",
+  "pt-BR": "Segure 2 segundos. Depois troque.",
+  "it": "Tieni 2 secondi. Poi cambia.",
+  "ja": "2秒キープして、入れ替える。"
+ },
+ "Hold it at your chest with both hands.": {
+  "de": "Halt es mit beiden Händen vor der Brust.",
+  "es": "Sujétala en el pecho con las dos manos.",
+  "fr": "Tiens-le contre la poitrine à deux mains.",
+  "pt-BR": "Segure no peito com as duas mãos.",
+  "it": "Tienilo al petto con due mani.",
+  "ja": "両手で胸の前に持つ。"
+ },
+ "Hold it at your chest.": {
+  "de": "Halt es vor der Brust.",
+  "es": "Sujétalo en el pecho.",
+  "fr": "Tiens-le contre la poitrine.",
+  "pt-BR": "Segure no peito.",
+  "it": "Tienilo al petto.",
+  "ja": "胸の前で持つ。"
+ },
+ "Hold it. Then the other side.": {
+  "de": "Halten. Dann die andere Seite.",
+  "es": "Aguanta. Luego el otro lado.",
+  "fr": "Tiens. Puis l'autre côté.",
+  "pt-BR": "Segure. Depois o outro lado.",
+  "it": "Tieni. Poi l'altro lato.",
+  "ja": "キープして、反対側も。"
+ },
+ "Hold the band at head height.": {
+  "de": "Halt das Band auf Kopfhöhe.",
+  "es": "Sujeta la banda a la altura de la cabeza.",
+  "fr": "Tiens l'élastique à hauteur de tête.",
+  "pt-BR": "Segure o elástico na altura da cabeça.",
+  "it": "Tieni l'elastico all'altezza della testa.",
+  "ja": "バンドを頭の高さで持つ。"
+ },
+ "Hold the band in front of you.": {
+  "de": "Halt das Band vor dich.",
+  "es": "Sujeta la banda delante de ti.",
+  "fr": "Tiens l'élastique devant toi.",
+  "pt-BR": "Segure o elástico à sua frente.",
+  "it": "Tieni l'elastico davanti a te.",
+  "ja": "バンドを体の前で持つ。"
+ },
+ "Hold the stick overhead with wide hands.": {
+  "de": "Halt den Stab breit gefasst über dem Kopf.",
+  "es": "Sujeta el palo sobre la cabeza, manos separadas.",
+  "fr": "Tiens le bâton au-dessus de la tête, mains écartées.",
+  "pt-BR": "Segure o bastão acima da cabeça, mãos afastadas.",
+  "it": "Tieni il bastone sopra la testa, mani larghe.",
+  "ja": "棒を広めに持って頭の上に上げる。"
+ },
+ "Hop sideways. Land on the same leg.": {
+  "de": "Hüpf zur Seite. Lande auf demselben Bein.",
+  "es": "Salta de lado. Cae con la misma pierna.",
+  "fr": "Saute sur le côté. Atterris sur la même jambe.",
+  "pt-BR": "Salte de lado. Caia na mesma perna.",
+  "it": "Salta di lato. Atterra sulla stessa gamba.",
+  "ja": "横に跳び、同じ脚で着地する。"
+ },
+ "How hard was the workout?": {
+  "de": "Wie hart war das Workout?",
+  "es": "¿Qué tan duro fue el entrenamiento?",
+  "fr": "C'était dur, cette séance ?",
+  "pt-BR": "O treino foi puxado?",
+  "it": "Quanto è stato duro l'allenamento?",
+  "ja": "ワークアウトはどれくらいきつかった？"
+ },
+ "How long have you done strength training?": {
+  "de": "Wie lange machst du schon Krafttraining?",
+  "es": "¿Cuánto llevas haciendo entrenamiento de fuerza?",
+  "fr": "Depuis quand fais-tu de la musculation ?",
+  "pt-BR": "Há quanto tempo você faz treino de força?",
+  "it": "Da quanto tempo fai allenamento di forza?",
+  "ja": "筋力トレーニングの経験はどれくらい？"
+ },
+ "How many": {
+  "de": "Wie oft",
+  "es": "Cuántas",
+  "fr": "Combien",
+  "pt-BR": "Quantas",
+  "it": "Quante",
+  "ja": "回数"
+ },
+ "How many?": {
+  "de": "Wie oft?",
+  "es": "¿Cuántas?",
+  "fr": "Combien ?",
+  "pt-BR": "Quantas?",
+  "it": "Quante?",
+  "ja": "何回？"
+ },
+ "How was the weight?": {
+  "de": "Wie war das Gewicht?",
+  "es": "¿Qué tal el peso?",
+  "fr": "Le poids, c'était comment ?",
+  "pt-BR": "Como foi o peso?",
+  "it": "Com'era il peso?",
+  "ja": "重さはどうだった？"
+ },
+ "I could chat all the time": {
+  "de": "Ich konnte die ganze Zeit reden",
+  "es": "Podía hablar todo el rato",
+  "fr": "Je pouvais parler tout le temps",
+  "pt-BR": "Dava para conversar o tempo todo",
+  "it": "Potevo parlare tutto il tempo",
+  "ja": "ずっと話せた"
+ },
+ "I could have done it all again": {
+  "de": "Ich hätte alles noch mal geschafft",
+  "es": "Podría haberlo repetido todo",
+  "fr": "J'aurais pu tout refaire",
+  "pt-BR": "Eu faria tudo de novo",
+  "it": "Avrei potuto rifare tutto",
+  "ja": "もう一回全部できそう"
+ },
+ "I don't know": {
+  "de": "Weiß ich nicht",
+  "es": "No lo sé",
+  "fr": "Je ne sais pas",
+  "pt-BR": "Não sei",
+  "it": "Non lo so",
+  "ja": "わからない"
+ },
+ "I know the basics": {
+  "de": "Ich kenne die Grundlagen",
+  "es": "Conozco lo básico",
+  "fr": "Je connais les bases",
+  "pt-BR": "Sei o básico",
+  "it": "Conosco le basi",
+  "ja": "基本はわかる"
+ },
+ "I train regularly": {
+  "de": "Ich trainiere regelmäßig",
+  "es": "Entreno con regularidad",
+  "fr": "Je m'entraîne régulièrement",
+  "pt-BR": "Treino com regularidade",
+  "it": "Mi alleno regolarmente",
+  "ja": "定期的にやっている"
+ },
+ "I'm new to it": {
+  "de": "Das ist neu für mich",
+  "es": "Soy nuevo en esto",
+  "fr": "Je débute",
+  "pt-BR": "Sou iniciante",
+  "it": "Sono all'inizio",
+  "ja": "はじめて"
+ },
+ "It saves itself at 0.": {
+  "de": "Speichert sich bei 0 von selbst.",
+  "es": "Se guarda solo al llegar a 0.",
+  "fr": "S'enregistre tout seul à 0.",
+  "pt-BR": "Salva sozinho no 0.",
+  "it": "Si salva da solo a 0.",
+  "ja": "0になると自動で保存されます。"
+ },
+ "It sets how much you start with.": {
+  "de": "Danach richtet sich, mit wie viel du anfängst.",
+  "es": "Decide con cuánto empiezas.",
+  "fr": "Ça fixe par quoi tu commences.",
+  "pt-BR": "Define com quanto você começa.",
+  "it": "Decide con quanto inizi.",
+  "ja": "最初の量がこれで決まります。"
+ },
+ "It was light": {
+  "de": "Es war leicht",
+  "es": "Fue ligero",
+  "fr": "C'était léger",
+  "pt-BR": "Foi leve",
+  "it": "È stato leggero",
+  "ja": "軽かった"
+ },
+ "It's taken. Do it later": {
+  "de": "Besetzt. Später machen",
+  "es": "Está ocupado. Hacerlo después",
+  "fr": "C'est occupé. Le faire plus tard",
+  "pt-BR": "Está ocupado. Fazer depois",
+  "it": "È occupato. Fallo dopo",
+  "ja": "使用中。あとでやる"
+ },
+ "It's too hard": {
+  "de": "Es ist zu schwer",
+  "es": "Es demasiado difícil",
+  "fr": "C'est trop dur",
+  "pt-BR": "É difícil demais",
+  "it": "È troppo difficile",
+  "ja": "きつすぎる"
+ },
+ "Jog to a cone.": {
+  "de": "Lauf locker zu einem Hütchen.",
+  "es": "Trota hasta un cono.",
+  "fr": "Trottine jusqu'à un plot.",
+  "pt-BR": "Trote até um cone.",
+  "it": "Corri piano fino a un cono.",
+  "ja": "コーンまで軽く走る。"
+ },
+ "Jump higher": {
+  "de": "Höher springen",
+  "es": "Saltar más alto",
+  "fr": "Sauter plus haut",
+  "pt-BR": "Pular mais alto",
+  "it": "Saltare più in alto",
+  "ja": "高く跳ぶ"
+ },
+ "Just right": {
+  "de": "Genau richtig",
+  "es": "Justo bien",
+  "fr": "Parfait",
+  "pt-BR": "Na medida",
+  "it": "Giusto",
+  "ja": "ちょうどいい"
+ },
+ "Just the bar first. Ask what it weighs. Too heavy? Swap it.": {
+  "de": "Erst nur die Stange. Frag, was sie wiegt. Zu schwer? Tausch sie.",
+  "es": "Primero solo la barra. Pregunta cuánto pesa. ¿Muy pesada? Cámbiala.",
+  "fr": "D'abord la barre seule. Demande son poids. Trop lourd ? Change.",
+  "pt-BR": "Primeiro só a barra. Pergunte quanto pesa. Pesada demais? Troque.",
+  "it": "Prima solo il bilanciere. Chiedi quanto pesa. Troppo? Cambialo.",
+  "ja": "まずバーだけ。重さを聞こう。重すぎたら変えよう。"
+ },
+ "Keep going": {
+  "de": "Weitermachen",
+  "es": "Seguir",
+  "fr": "Continuer",
+  "pt-BR": "Continuar",
+  "it": "Continua",
+  "ja": "続ける"
+ },
+ "Keep it": {
+  "de": "Behalten",
+  "es": "Conservar",
+  "fr": "Garder",
+  "pt-BR": "Manter",
+  "it": "Tienilo",
+  "ja": "残す"
+ },
+ "Keep it as it is": {
+  "de": "So lassen",
+  "es": "Dejarlo como está",
+  "fr": "Garder comme ça",
+  "pt-BR": "Deixar como está",
+  "it": "Lascia così",
+  "ja": "このままにする"
+ },
+ "Keep the same speed.": {
+  "de": "Halt das gleiche Tempo.",
+  "es": "Mantén la misma velocidad.",
+  "fr": "Garde la même vitesse.",
+  "pt-BR": "Mantenha a mesma velocidade.",
+  "it": "Tieni la stessa velocità.",
+  "ja": "同じペースを保つ。"
+ },
+ "Keep your knees low and your back flat.": {
+  "de": "Knie tief, Rücken gerade halten.",
+  "es": "Rodillas bajas y espalda recta.",
+  "fr": "Genoux bas, dos plat.",
+  "pt-BR": "Joelhos baixos e costas retas.",
+  "it": "Ginocchia basse e schiena piatta.",
+  "ja": "膝は低く、背中は平らに。"
+ },
+ "Kneel with one shin against a wall.": {
+  "de": "Knie dich hin, ein Schienbein an der Wand.",
+  "es": "De rodillas, una espinilla contra la pared.",
+  "fr": "À genoux, un tibia contre un mur.",
+  "pt-BR": "De joelhos, uma canela na parede.",
+  "it": "In ginocchio, una tibia contro il muro.",
+  "ja": "片方のすねを壁につけて膝立ち。"
+ },
+ "Land softly. Stand still for 2 seconds.": {
+  "de": "Lande weich. Steh 2 Sekunden still.",
+  "es": "Cae suave. Quédate quieto 2 segundos.",
+  "fr": "Atterris en douceur. Reste immobile 2 secondes.",
+  "pt-BR": "Caia suave. Fique parado 2 segundos.",
+  "it": "Atterra morbido. Resta fermo 2 secondi.",
+  "ja": "やわらかく着地して2秒止まる。"
+ },
+ "Last longer": {
+  "de": "Länger durchhalten",
+  "es": "Aguantar más",
+  "fr": "Tenir plus longtemps",
+  "pt-BR": "Aguentar mais",
+  "it": "Resistere di più",
+  "ja": "長く動ける"
+ },
+ "Last set.": {
+  "de": "Letzter Satz.",
+  "es": "Última serie.",
+  "fr": "Dernière série.",
+  "pt-BR": "Última série.",
+  "it": "Ultima serie.",
+  "ja": "最後のセット。"
+ },
+ "Last set. Then: %@.": {
+  "de": "Letzter Satz. Danach: %@.",
+  "es": "Última serie. Después: %@.",
+  "fr": "Dernière série. Ensuite : %@.",
+  "pt-BR": "Última série. Depois: %@.",
+  "it": "Ultima serie. Poi: %@.",
+  "ja": "最後のセット。次は%@。"
+ },
+ "Lean forward and breathe. Then the other side.": {
+  "de": "Vorlehnen und atmen. Dann die andere Seite.",
+  "es": "Inclínate y respira. Luego el otro lado.",
+  "fr": "Penche-toi et respire. Puis l'autre côté.",
+  "pt-BR": "Incline-se e respire. Depois o outro lado.",
+  "it": "Piegati avanti e respira. Poi l'altro lato.",
+  "ja": "前に倒れて呼吸。次に反対側。"
+ },
+ "Lean forward with a flat back.": {
+  "de": "Beug dich mit geradem Rücken vor.",
+  "es": "Inclínate con la espalda recta.",
+  "fr": "Penche-toi, dos plat.",
+  "pt-BR": "Incline-se com as costas retas.",
+  "it": "Piegati avanti a schiena piatta.",
+  "ja": "背中を平らにして前に倒す。"
+ },
+ "Lean forward. Free leg goes straight back.": {
+  "de": "Beug dich vor. Das freie Bein geht gerade nach hinten.",
+  "es": "Inclínate. La pierna libre va recta atrás.",
+  "fr": "Penche-toi. La jambe libre part droit derrière.",
+  "pt-BR": "Incline-se. A perna livre vai reta para trás.",
+  "it": "Piegati avanti. La gamba libera va dritta dietro.",
+  "ja": "前に倒れ、浮いた脚はまっすぐ後ろへ。"
+ },
+ "Lean into a wall with straight arms.": {
+  "de": "Lehn dich mit gestreckten Armen an die Wand.",
+  "es": "Apóyate en la pared con los brazos estirados.",
+  "fr": "Appuie-toi au mur, bras tendus.",
+  "pt-BR": "Apoie-se na parede com os braços esticados.",
+  "it": "Appoggiati al muro a braccia tese.",
+  "ja": "腕を伸ばして壁にもたれる。"
+ },
+ "Left out: %@": {
+  "de": "Weggelassen: %@",
+  "es": "Se dejó fuera: %@",
+  "fr": "Mis de côté : %@",
+  "pt-BR": "Fora: %@",
+  "it": "Tolto: %@",
+  "ja": "外しました：%@"
+ },
+ "Less than 6 months": {
+  "de": "Weniger als 6 Monate",
+  "es": "Menos de 6 meses",
+  "fr": "Moins de 6 mois",
+  "pt-BR": "Menos de 6 meses",
+  "it": "Meno di 6 mesi",
+  "ja": "6か月未満"
+ },
+ "Let go and do it again.": {
+  "de": "Loslassen und noch mal.",
+  "es": "Suelta y repite.",
+  "fr": "Relâche et recommence.",
+  "pt-BR": "Solte e faça de novo.",
+  "it": "Lascia e rifallo.",
+  "ja": "ゆるめて、もう一度。"
+ },
+ "Let it rise slowly.": {
+  "de": "Lass sie langsam hochgehen.",
+  "es": "Deja que suba despacio.",
+  "fr": "Laisse-la remonter lentement.",
+  "pt-BR": "Deixe subir devagar.",
+  "it": "Lasciala risalire lentamente.",
+  "ja": "ゆっくり戻す。"
+ },
+ "Lie down with a ball between your knees.": {
+  "de": "Leg dich hin, ein Ball zwischen den Knien.",
+  "es": "Túmbate con un balón entre las rodillas.",
+  "fr": "Allonge-toi, un ballon entre les genoux.",
+  "pt-BR": "Deite com uma bola entre os joelhos.",
+  "it": "Sdraiati con una palla tra le ginocchia.",
+  "ja": "膝にボールをはさんで寝る。"
+ },
+ "Lie down with your feet on a wall.": {
+  "de": "Leg dich hin, die Füße an die Wand.",
+  "es": "Túmbate con los pies en la pared.",
+  "fr": "Allonge-toi, pieds contre un mur.",
+  "pt-BR": "Deite com os pés na parede.",
+  "it": "Sdraiati con i piedi al muro.",
+  "ja": "足を壁につけて寝る。"
+ },
+ "Lie down, knees bent, arms on your chest.": {
+  "de": "Leg dich hin, Knie gebeugt, Arme auf der Brust.",
+  "es": "Túmbate, rodillas dobladas, brazos en el pecho.",
+  "fr": "Allonge-toi, genoux pliés, bras sur la poitrine.",
+  "pt-BR": "Deite, joelhos dobrados, braços no peito.",
+  "it": "Sdraiati, ginocchia piegate, braccia sul petto.",
+  "ja": "膝を曲げて寝て、腕は胸の上。"
+ },
+ "Lie down, one foot flat, other leg up.": {
+  "de": "Leg dich hin, ein Fuß am Boden, das andere Bein hoch.",
+  "es": "Túmbate, un pie apoyado, la otra pierna arriba.",
+  "fr": "Allonge-toi, un pied à plat, l'autre jambe en l'air.",
+  "pt-BR": "Deite, um pé no chão, a outra perna no alto.",
+  "it": "Sdraiati, un piede a terra, l'altra gamba su.",
+  "ja": "寝て片足を床に、反対の脚は上げる。"
+ },
+ "Lie down. Arms up, knees above your hips.": {
+  "de": "Leg dich hin. Arme hoch, Knie über der Hüfte.",
+  "es": "Túmbate. Brazos arriba, rodillas sobre la cadera.",
+  "fr": "Allonge-toi. Bras en l'air, genoux au-dessus des hanches.",
+  "pt-BR": "Deite. Braços para cima, joelhos sobre o quadril.",
+  "it": "Sdraiati. Braccia su, ginocchia sopra il bacino.",
+  "ja": "寝て腕を上げ、膝は腰の真上。"
+ },
+ "Lie face down with your arms in front.": {
+  "de": "Leg dich auf den Bauch, Arme nach vorn.",
+  "es": "Boca abajo con los brazos adelante.",
+  "fr": "À plat ventre, bras devant.",
+  "pt-BR": "De bruços, com os braços à frente.",
+  "it": "A pancia in giù, braccia avanti.",
+  "ja": "うつ伏せで腕を前に。"
+ },
+ "Lie face down with your arms overhead.": {
+  "de": "Leg dich auf den Bauch, Arme über den Kopf.",
+  "es": "Boca abajo con los brazos sobre la cabeza.",
+  "fr": "À plat ventre, bras au-dessus de la tête.",
+  "pt-BR": "De bruços, com os braços acima da cabeça.",
+  "it": "A pancia in giù, braccia sopra la testa.",
+  "ja": "うつ伏せで腕を頭の先に。"
+ },
+ "Lie face down, arms overhead, thumbs up.": {
+  "de": "Leg dich auf den Bauch, Arme über den Kopf, Daumen hoch.",
+  "es": "Boca abajo, brazos sobre la cabeza, pulgares arriba.",
+  "fr": "À plat ventre, bras au-dessus de la tête, pouces levés.",
+  "pt-BR": "De bruços, braços acima da cabeça, polegares para cima.",
+  "it": "A pancia in giù, braccia sopra la testa, pollici su.",
+  "ja": "うつ伏せで腕を頭の先に、親指は上。"
+ },
+ "Lie on the bench, one dumbbell per hand.": {
+  "de": "Leg dich auf die Bank, in jeder Hand eine Hantel.",
+  "es": "Túmbate en el banco, una mancuerna por mano.",
+  "fr": "Allonge-toi sur le banc, un haltère par main.",
+  "pt-BR": "Deite no banco, um halter em cada mão.",
+  "it": "Sdraiati sulla panca, un manubrio per mano.",
+  "ja": "ベンチに寝て、両手にダンベルを持つ。"
+ },
+ "Lie on your side, band above your knees.": {
+  "de": "Leg dich auf die Seite, Band über den Knien.",
+  "es": "Túmbate de lado, banda sobre las rodillas.",
+  "fr": "Allonge-toi sur le côté, élastique au-dessus des genoux.",
+  "pt-BR": "Deite de lado, elástico acima dos joelhos.",
+  "it": "Sdraiati su un fianco, elastico sopra le ginocchia.",
+  "ja": "横向きに寝て、バンドは膝の上。"
+ },
+ "Lie on your side, elbow under your shoulder.": {
+  "de": "Leg dich auf die Seite, Ellbogen unter die Schulter.",
+  "es": "Túmbate de lado, codo bajo el hombro.",
+  "fr": "Allonge-toi sur le côté, coude sous l'épaule.",
+  "pt-BR": "Deite de lado, cotovelo sob o ombro.",
+  "it": "Sdraiati su un fianco, gomito sotto la spalla.",
+  "ja": "横向きに寝て、肘は肩の下。"
+ },
+ "Lift arms, chest and legs a little.": {
+  "de": "Heb Arme, Brust und Beine ein wenig.",
+  "es": "Levanta un poco brazos, pecho y piernas.",
+  "fr": "Lève un peu bras, poitrine et jambes.",
+  "pt-BR": "Levante um pouco braços, peito e pernas.",
+  "it": "Solleva un po' braccia, petto e gambe.",
+  "ja": "腕と胸と脚を少し上げる。"
+ },
+ "Lift both dumbbells out to the sides.": {
+  "de": "Heb beide Hanteln zur Seite.",
+  "es": "Sube las dos mancuernas hacia los lados.",
+  "fr": "Lève les deux haltères sur les côtés.",
+  "pt-BR": "Levante os dois halteres para os lados.",
+  "it": "Solleva i due manubri ai lati.",
+  "ja": "両方のダンベルを横に上げる。"
+ },
+ "Lift fast. Stop when it gets slow.": {
+  "de": "Heb schnell. Hör auf, wenn es langsam wird.",
+  "es": "Levanta rápido. Para cuando se vuelva lento.",
+  "fr": "Soulève vite. Arrête quand ça ralentit.",
+  "pt-BR": "Levante rápido. Pare quando ficar lento.",
+  "it": "Solleva veloce. Fermati quando rallenta.",
+  "ja": "速く上げる。遅くなったらやめよう。"
+ },
+ "Lift one knee to your hip.": {
+  "de": "Heb ein Knie auf Hüfthöhe.",
+  "es": "Sube una rodilla hasta la cadera.",
+  "fr": "Lève un genou à hauteur de hanche.",
+  "pt-BR": "Suba um joelho até o quadril.",
+  "it": "Porta un ginocchio all'altezza del bacino.",
+  "ja": "片膝を腰の高さまで上げる。"
+ },
+ "Lift your arms a little. Hold 2 seconds.": {
+  "de": "Heb die Arme ein wenig. 2 Sekunden halten.",
+  "es": "Levanta un poco los brazos. Aguanta 2 segundos.",
+  "fr": "Lève un peu les bras. Tiens 2 secondes.",
+  "pt-BR": "Levante um pouco os braços. Segure 2 segundos.",
+  "it": "Solleva un po' le braccia. Tieni 2 secondi.",
+  "ja": "腕を少し上げて2秒キープ。"
+ },
+ "Lift your arms in a Y and hold.": {
+  "de": "Heb die Arme zum Y und halte.",
+  "es": "Levanta los brazos en Y y aguanta.",
+  "fr": "Lève les bras en Y et tiens.",
+  "pt-BR": "Levante os braços em Y e segure.",
+  "it": "Solleva le braccia a Y e tieni.",
+  "ja": "腕をYの形に上げてキープ。"
+ },
+ "Lift your arms in a Y, then a T.": {
+  "de": "Heb die Arme zum Y, dann zum T.",
+  "es": "Levanta los brazos en Y, luego en T.",
+  "fr": "Lève les bras en Y, puis en T.",
+  "pt-BR": "Levante os braços em Y, depois em T.",
+  "it": "Solleva le braccia a Y, poi a T.",
+  "ja": "腕をY、次にTの形に上げる。"
+ },
+ "Lift your hands off, then roll down.": {
+  "de": "Heb die Hände ab, dann roll runter.",
+  "es": "Despega las manos y rueda hacia abajo.",
+  "fr": "Décolle les mains, puis redescends.",
+  "pt-BR": "Tire as mãos e role para baixo.",
+  "it": "Stacca le mani, poi rotola giù.",
+  "ja": "手を離してから、転がして下ろす。"
+ },
+ "Lift your hips. Make a straight line.": {
+  "de": "Heb die Hüfte. Mach eine gerade Linie.",
+  "es": "Sube la cadera. Forma una línea recta.",
+  "fr": "Lève les hanches. Forme une ligne droite.",
+  "pt-BR": "Suba o quadril. Faça uma linha reta.",
+  "it": "Solleva il bacino. Fai una linea dritta.",
+  "ja": "腰を上げて体を一直線に。"
+ },
+ "Lift your knees just off the floor.": {
+  "de": "Heb die Knie knapp vom Boden.",
+  "es": "Despega apenas las rodillas del suelo.",
+  "fr": "Décolle juste les genoux du sol.",
+  "pt-BR": "Tire os joelhos só um pouco do chão.",
+  "it": "Stacca appena le ginocchia da terra.",
+  "ja": "膝を床から少しだけ浮かせる。"
+ },
+ "Look for": {
+  "de": "Achte auf",
+  "es": "Fíjate en",
+  "fr": "À surveiller",
+  "pt-BR": "Preste atenção",
+  "it": "Fai attenzione a",
+  "ja": "ポイント"
+ },
+ "Lower it slowly the same way.": {
+  "de": "Langsam genauso wieder runter.",
+  "es": "Bájala despacio igual.",
+  "fr": "Redescends-la lentement pareil.",
+  "pt-BR": "Desça devagar do mesmo jeito.",
+  "it": "Riabbassalo lentamente allo stesso modo.",
+  "ja": "同じようにゆっくり下ろす。"
+ },
+ "Lower it slowly. Then the other side.": {
+  "de": "Langsam ablassen. Dann die andere Seite.",
+  "es": "Bájala despacio. Luego el otro lado.",
+  "fr": "Redescends lentement. Puis l'autre côté.",
+  "pt-BR": "Desça devagar. Depois o outro lado.",
+  "it": "Abbassalo lentamente. Poi l'altro lato.",
+  "ja": "ゆっくり下ろして、反対側も。"
+ },
+ "Lower one arm and the other leg.": {
+  "de": "Senk einen Arm und das andere Bein.",
+  "es": "Baja un brazo y la pierna contraria.",
+  "fr": "Descends un bras et la jambe opposée.",
+  "pt-BR": "Desça um braço e a perna contrária.",
+  "it": "Abbassa un braccio e la gamba opposta.",
+  "ja": "片腕と反対の脚を下ろす。"
+ },
+ "Lower slowly until the other heel touches.": {
+  "de": "Langsam runter, bis die andere Ferse aufkommt.",
+  "es": "Baja despacio hasta que toque el otro talón.",
+  "fr": "Descends lentement jusqu'à toucher l'autre talon.",
+  "pt-BR": "Desça devagar até o outro calcanhar tocar.",
+  "it": "Scendi lentamente finché tocca l'altro tallone.",
+  "ja": "反対のかかとが着くまでゆっくり下りる。"
+ },
+ "Lower slowly.": {
+  "de": "Langsam runter.",
+  "es": "Baja despacio.",
+  "fr": "Descends lentement.",
+  "pt-BR": "Desça devagar.",
+  "it": "Scendi lentamente.",
+  "ja": "ゆっくり下ろす。"
+ },
+ "Lower slowly. Then the other leg.": {
+  "de": "Langsam runter. Dann das andere Bein.",
+  "es": "Baja despacio. Luego la otra pierna.",
+  "fr": "Descends lentement. Puis l'autre jambe.",
+  "pt-BR": "Desça devagar. Depois a outra perna.",
+  "it": "Scendi lentamente. Poi l'altra gamba.",
+  "ja": "ゆっくり下ろして、反対の脚も。"
+ },
+ "Lower them slowly the same way.": {
+  "de": "Langsam genauso wieder runter.",
+  "es": "Bájalas despacio igual.",
+  "fr": "Redescends-les lentement pareil.",
+  "pt-BR": "Desça os dois devagar do mesmo jeito.",
+  "it": "Riabbassali lentamente allo stesso modo.",
+  "ja": "同じようにゆっくり下ろす。"
+ },
+ "Lower them slowly to your shoulders.": {
+  "de": "Langsam zu den Schultern ablassen.",
+  "es": "Bájalas despacio a los hombros.",
+  "fr": "Redescends-les lentement aux épaules.",
+  "pt-BR": "Desça devagar até os ombros.",
+  "it": "Abbassali lentamente alle spalle.",
+  "ja": "ゆっくり肩まで下ろす。"
+ },
+ "Lower them slowly.": {
+  "de": "Langsam ablassen.",
+  "es": "Bájalas despacio.",
+  "fr": "Redescends-les lentement.",
+  "pt-BR": "Desça devagar.",
+  "it": "Abbassali lentamente.",
+  "ja": "ゆっくり下ろす。"
+ },
+ "Lower them to the sides of your chest.": {
+  "de": "Senk sie seitlich zur Brust.",
+  "es": "Bájalas a los lados del pecho.",
+  "fr": "Descends-les sur les côtés de la poitrine.",
+  "pt-BR": "Desça até os lados do peito.",
+  "it": "Abbassali ai lati del petto.",
+  "ja": "胸の横まで下ろす。"
+ },
+ "Lower them very slowly.": {
+  "de": "Ganz langsam ablassen.",
+  "es": "Bájalas muy despacio.",
+  "fr": "Redescends-les très lentement.",
+  "pt-BR": "Desça bem devagar.",
+  "it": "Abbassali molto lentamente.",
+  "ja": "とてもゆっくり下ろす。"
+ },
+ "Lower your back knee toward the floor.": {
+  "de": "Senk das hintere Knie Richtung Boden.",
+  "es": "Baja la rodilla de atrás hacia el suelo.",
+  "fr": "Descends le genou arrière vers le sol.",
+  "pt-BR": "Desça o joelho de trás em direção ao chão.",
+  "it": "Abbassa il ginocchio dietro verso terra.",
+  "ja": "後ろの膝を床に近づける。"
+ },
+ "Lower your chest. Keep your body straight.": {
+  "de": "Senk die Brust. Körper gerade halten.",
+  "es": "Baja el pecho. Mantén el cuerpo recto.",
+  "fr": "Descends la poitrine. Garde le corps droit.",
+  "pt-BR": "Desça o peito. Mantenha o corpo reto.",
+  "it": "Abbassa il petto. Tieni il corpo dritto.",
+  "ja": "胸を下ろす。体はまっすぐ。"
+ },
+ "Lower yourself slowly.": {
+  "de": "Lass dich langsam runter.",
+  "es": "Baja despacio.",
+  "fr": "Redescends lentement.",
+  "pt-BR": "Desça devagar.",
+  "it": "Scendi lentamente.",
+  "ja": "ゆっくり下りる。"
+ },
+ "Lower yourself until your arms are straight.": {
+  "de": "Lass dich runter, bis die Arme gestreckt sind.",
+  "es": "Baja hasta estirar los brazos.",
+  "fr": "Redescends jusqu'à avoir les bras tendus.",
+  "pt-BR": "Desça até esticar os braços.",
+  "it": "Scendi finché le braccia sono tese.",
+  "ja": "腕が伸びるまで下りる。"
+ },
+ "Lower yourself very slowly.": {
+  "de": "Lass dich ganz langsam runter.",
+  "es": "Baja muy despacio.",
+  "fr": "Redescends très lentement.",
+  "pt-BR": "Desça bem devagar.",
+  "it": "Scendi molto lentamente.",
+  "ja": "とてもゆっくり下りる。"
+ },
+ "March. Lift each knee to your hip.": {
+  "de": "Marschier. Heb jedes Knie auf Hüfthöhe.",
+  "es": "Marcha. Sube cada rodilla a la cadera.",
+  "fr": "Marche. Lève chaque genou à la hanche.",
+  "pt-BR": "Marche. Suba cada joelho até o quadril.",
+  "it": "Marcia. Porta ogni ginocchio al bacino.",
+  "ja": "足踏み。膝を腰の高さまで上げる。"
+ },
+ "Medium": {
+  "de": "Mittel",
+  "es": "Medio",
+  "fr": "Moyen",
+  "pt-BR": "Médio",
+  "it": "Medio",
+  "ja": "ふつう"
+ },
+ "More than 2 years": {
+  "de": "Mehr als 2 Jahre",
+  "es": "Más de 2 años",
+  "fr": "Plus de 2 ans",
+  "pt-BR": "Mais de 2 anos",
+  "it": "Più di 2 anni",
+  "ja": "2年以上"
+ },
+ "Move better": {
+  "de": "Besser bewegen",
+  "es": "Moverme mejor",
+  "fr": "Mieux bouger",
+  "pt-BR": "Me mover melhor",
+  "it": "Muovermi meglio",
+  "ja": "うまく動く"
+ },
+ "Move one hand and the other foot.": {
+  "de": "Beweg eine Hand und den anderen Fuß.",
+  "es": "Mueve una mano y el pie contrario.",
+  "fr": "Avance une main et le pied opposé.",
+  "pt-BR": "Mova uma mão e o pé contrário.",
+  "it": "Muovi una mano e il piede opposto.",
+  "ja": "片手と反対の足を動かす。"
+ },
+ "Move well. Stop when you could still do 3 or 4 more.": {
+  "de": "Beweg dich sauber. Hör auf, wenn du noch 3 oder 4 schaffen würdest.",
+  "es": "Muévete bien. Para cuando aún podrías hacer 3 o 4 más.",
+  "fr": "Bouge bien. Arrête quand tu pourrais encore en faire 3 ou 4.",
+  "pt-BR": "Mova-se bem. Pare quando ainda conseguiria fazer mais 3 ou 4.",
+  "it": "Muoviti bene. Fermati quando potresti farne ancora 3 o 4.",
+  "ja": "きれいに動く。あと3〜4回できそうなところでやめよう。"
+ },
+ "Nearly nothing left": {
+  "de": "Fast nichts mehr übrig",
+  "es": "Casi sin fuerzas",
+  "fr": "Presque plus rien",
+  "pt-BR": "Quase nada sobrando",
+  "it": "Quasi niente più",
+  "ja": "ほとんど残っていない"
+ },
+ "New best: %@": {
+  "de": "Neuer Bestwert: %@",
+  "es": "Nueva marca: %@",
+  "fr": "Nouveau record : %@",
+  "pt-BR": "Novo recorde: %@",
+  "it": "Nuovo record: %@",
+  "ja": "自己ベスト：%@"
+ },
+ "New to you? See how it works": {
+  "de": "Neu für dich? So geht's",
+  "es": "¿Es nuevo para ti? Mira cómo se hace",
+  "fr": "Nouveau pour toi ? Vois comment faire",
+  "pt-BR": "Novo para você? Veja como fazer",
+  "it": "Nuovo per te? Guarda come si fa",
+  "ja": "はじめて？やり方を見る"
+ },
+ "Next: %@ times": {
+  "de": "Als Nächstes: %@-mal",
+  "es": "Siguiente: %@ veces",
+  "fr": "Ensuite : %@ fois",
+  "pt-BR": "Próximo: %@ vezes",
+  "it": "Poi: %@ volte",
+  "ja": "次：%@回"
+ },
+ "Next: %@ times · %@": {
+  "de": "Als Nächstes: %@-mal · %@",
+  "es": "Siguiente: %@ veces · %@",
+  "fr": "Ensuite : %@ fois · %@",
+  "pt-BR": "Próximo: %@ vezes · %@",
+  "it": "Poi: %@ volte · %@",
+  "ja": "次：%@回 · %@"
+ },
+ "Next: %@, %@": {
+  "de": "Als Nächstes: %@, %@",
+  "es": "Siguiente: %@, %@",
+  "fr": "Ensuite : %@, %@",
+  "pt-BR": "Próximo: %@, %@",
+  "it": "Prossimo: %@, %@",
+  "ja": "次：%@、%@"
+ },
+ "Next: %@, %@ min": {
+  "de": "Als Nächstes: %@, %@ min",
+  "es": "Siguiente: %@, %@ min",
+  "fr": "Ensuite : %@, %@ min",
+  "pt-BR": "Próximo: %@, %@ min",
+  "it": "Prossimo: %@, %@ min",
+  "ja": "次：%@、%@分"
+ },
+ "Next: %@, %@, %@ min": {
+  "de": "Als Nächstes: %@, %@, %@ min",
+  "es": "Siguiente: %@, %@, %@ min",
+  "fr": "Ensuite : %@, %@, %@ min",
+  "pt-BR": "Próximo: %@, %@, %@ min",
+  "it": "Prossimo: %@, %@, %@ min",
+  "ja": "次：%@、%@、%@分"
+ },
+ "Next: about %@. Take the closest one.": {
+  "de": "Als Nächstes: etwa %@. Nimm das nächstliegende.",
+  "es": "Siguiente: unos %@. Toma el más cercano.",
+  "fr": "Ensuite : environ %@. Prends le plus proche.",
+  "pt-BR": "Próximo: cerca de %@. Pegue o mais próximo.",
+  "it": "Poi: circa %@. Prendi il più vicino.",
+  "ja": "次：約%@。いちばん近い重さで。"
+ },
+ "Nothing done yet.": {
+  "de": "Noch nichts gemacht.",
+  "es": "Aún no hay nada hecho.",
+  "fr": "Rien de fait pour l'instant.",
+  "pt-BR": "Nada feito ainda.",
+  "it": "Ancora niente di fatto.",
+  "ja": "まだ何もしていません。"
+ },
+ "Nothing else fits today. You can skip this exercise instead.": {
+  "de": "Heute passt nichts anderes. Du kannst die Übung auslassen.",
+  "es": "Hoy no encaja nada más. Puedes saltar este ejercicio.",
+  "fr": "Rien d'autre ne convient aujourd'hui. Tu peux passer cet exercice.",
+  "pt-BR": "Nada mais serve hoje. Você pode pular este exercício.",
+  "it": "Oggi non va bene nient'altro. Puoi saltare questo esercizio.",
+  "ja": "今日はほかに合う種目がありません。この種目をとばせます。"
+ },
+ "Number": {
+  "de": "Zahl",
+  "es": "Número",
+  "fr": "Nombre",
+  "pt-BR": "Número",
+  "it": "Numero",
+  "ja": "数"
+ },
+ "Off the ground fast.": {
+  "de": "Schnell weg vom Boden.",
+  "es": "Despega rápido del suelo.",
+  "fr": "Quitte vite le sol.",
+  "pt-BR": "Saia rápido do chão.",
+  "it": "Stacca veloce da terra.",
+  "ja": "すばやく地面を離れる。"
+ },
+ "Once": {
+  "de": "Einmal",
+  "es": "Una vez",
+  "fr": "Une fois",
+  "pt-BR": "Uma vez",
+  "it": "Una volta",
+  "ja": "1回"
+ },
+ "Once on each side": {
+  "de": "Einmal auf jeder Seite",
+  "es": "Una vez por cada lado",
+  "fr": "Une fois de chaque côté",
+  "pt-BR": "Uma vez de cada lado",
+  "it": "Una volta per lato",
+  "ja": "左右それぞれ1回"
+ },
+ "One knee and one hand on the bench.": {
+  "de": "Ein Knie und eine Hand auf die Bank.",
+  "es": "Una rodilla y una mano en el banco.",
+  "fr": "Un genou et une main sur le banc.",
+  "pt-BR": "Um joelho e uma mão no banco.",
+  "it": "Un ginocchio e una mano sulla panca.",
+  "ja": "片膝と片手をベンチに置く。"
+ },
+ "One more than last time. Your last two workouts were steady.": {
+  "de": "Eine mehr als letztes Mal. Deine letzten zwei Workouts liefen sicher.",
+  "es": "Una más que la última vez. Tus dos últimos entrenamientos fueron estables.",
+  "fr": "Une de plus que la dernière fois. Tes deux dernières séances étaient solides.",
+  "pt-BR": "Uma a mais que da última vez. Seus dois últimos treinos foram firmes.",
+  "it": "Una in più dell'ultima volta. I tuoi ultimi due allenamenti sono andati bene.",
+  "ja": "前回より1回多く。直近2回のワークアウトが安定していました。"
+ },
+ "Only a few words": {
+  "de": "Nur ein paar Wörter",
+  "es": "Solo unas palabras",
+  "fr": "Juste quelques mots",
+  "pt-BR": "Só algumas palavras",
+  "it": "Solo qualche parola",
+  "ja": "数語しか話せない"
+ },
+ "Only short sentences": {
+  "de": "Nur kurze Sätze",
+  "es": "Solo frases cortas",
+  "fr": "Juste des phrases courtes",
+  "pt-BR": "Só frases curtas",
+  "it": "Solo frasi brevi",
+  "ja": "短い文なら話せる"
+ },
+ "Other foot in front. Lift your chest.": {
+  "de": "Anderer Fuß nach vorn. Brust hoch.",
+  "es": "El otro pie adelante. Sube el pecho.",
+  "fr": "L'autre pied devant. Relève la poitrine.",
+  "pt-BR": "O outro pé à frente. Suba o peito.",
+  "it": "L'altro piede avanti. Alza il petto.",
+  "ja": "反対の足を前に。胸を起こす。"
+ },
+ "Other side": {
+  "de": "Andere Seite",
+  "es": "Otro lado",
+  "fr": "Autre côté",
+  "pt-BR": "Outro lado",
+  "it": "Altro lato",
+  "ja": "反対側"
+ },
+ "Pick a flat, safe way.": {
+  "de": "Such dir einen flachen, sicheren Weg.",
+  "es": "Elige un camino plano y seguro.",
+  "fr": "Choisis un chemin plat et sûr.",
+  "pt-BR": "Escolha um caminho plano e seguro.",
+  "it": "Scegli un percorso piano e sicuro.",
+  "ja": "平らで安全な道を選ぶ。"
+ },
+ "Pick a number instead": {
+  "de": "Lieber eine Zahl wählen",
+  "es": "Elegir un número",
+  "fr": "Choisir plutôt un chiffre",
+  "pt-BR": "Escolher um número",
+  "it": "Scegli un numero",
+  "ja": "数字で選ぶ"
+ },
+ "Pick a word instead": {
+  "de": "Lieber ein Wort wählen",
+  "es": "Elegir una palabra",
+  "fr": "Choisir plutôt un mot",
+  "pt-BR": "Escolher uma palavra",
+  "it": "Scegli una parola",
+  "ja": "言葉で選ぶ"
+ },
+ "Pick up one dumbbell in each hand.": {
+  "de": "Nimm in jede Hand eine Hantel.",
+  "es": "Toma una mancuerna en cada mano.",
+  "fr": "Prends un haltère dans chaque main.",
+  "pt-BR": "Pegue um halter em cada mão.",
+  "it": "Prendi un manubrio per mano.",
+  "ja": "両手にダンベルを1つずつ持つ。"
+ },
+ "Pick up to 3.": {
+  "de": "Wähl bis zu 3.",
+  "es": "Elige hasta 3.",
+  "fr": "Choisis-en 3 au plus.",
+  "pt-BR": "Escolha até 3.",
+  "it": "Scegline fino a 3.",
+  "ja": "3つまで選べます。"
+ },
+ "Pull it apart with straight arms.": {
+  "de": "Zieh es mit gestreckten Armen auseinander.",
+  "es": "Sepárala con los brazos estirados.",
+  "fr": "Écarte-le bras tendus.",
+  "pt-BR": "Abra com os braços esticados.",
+  "it": "Aprilo a braccia tese.",
+  "ja": "腕を伸ばしたまま左右に引く。"
+ },
+ "Pull it to your face, hands apart.": {
+  "de": "Zieh es zum Gesicht, Hände auseinander.",
+  "es": "Llévala a la cara, manos separadas.",
+  "fr": "Tire-le vers ton visage, mains écartées.",
+  "pt-BR": "Puxe até o rosto, mãos afastadas.",
+  "it": "Tiralo al viso, mani separate.",
+  "ja": "両手を開きながら顔に引く。"
+ },
+ "Pull it to your lower ribs.": {
+  "de": "Zieh ihn zu den unteren Rippen.",
+  "es": "Llévalo a las costillas bajas.",
+  "fr": "Tire-la vers le bas des côtes.",
+  "pt-BR": "Puxe até as costelas de baixo.",
+  "it": "Tirala alle costole basse.",
+  "ja": "肋骨の下のほうへ引く。"
+ },
+ "Pull the bar to the top of your chest.": {
+  "de": "Zieh die Stange zur oberen Brust.",
+  "es": "Lleva la barra a la parte alta del pecho.",
+  "fr": "Tire la barre vers le haut de la poitrine.",
+  "pt-BR": "Puxe a barra até o alto do peito.",
+  "it": "Tira la barra alla parte alta del petto.",
+  "ja": "バーを胸の上部まで引く。"
+ },
+ "Pull the dumbbell to your hip.": {
+  "de": "Zieh die Hantel zur Hüfte.",
+  "es": "Lleva la mancuerna a la cadera.",
+  "fr": "Tire l'haltère vers la hanche.",
+  "pt-BR": "Puxe o halter até o quadril.",
+  "it": "Tira il manubrio al fianco.",
+  "ja": "ダンベルを腰に引く。"
+ },
+ "Pull until your chin is over the bar.": {
+  "de": "Zieh, bis dein Kinn über der Stange ist.",
+  "es": "Sube hasta pasar la barbilla por la barra.",
+  "fr": "Tire jusqu'à passer le menton au-dessus de la barre.",
+  "pt-BR": "Puxe até o queixo passar da barra.",
+  "it": "Tira finché il mento supera la sbarra.",
+  "ja": "あごがバーを越えるまで引く。"
+ },
+ "Pull your hands to your lower ribs.": {
+  "de": "Zieh die Hände zu den unteren Rippen.",
+  "es": "Lleva las manos a las costillas bajas.",
+  "fr": "Tire les mains vers le bas des côtes.",
+  "pt-BR": "Puxe as mãos até as costelas de baixo.",
+  "it": "Tira le mani alle costole basse.",
+  "ja": "手を肋骨の下のほうへ引く。"
+ },
+ "Pull your hands to your ribs.": {
+  "de": "Zieh die Hände zu den Rippen.",
+  "es": "Lleva las manos a las costillas.",
+  "fr": "Tire les mains vers les côtes.",
+  "pt-BR": "Puxe as mãos até as costelas.",
+  "it": "Tira le mani alle costole.",
+  "ja": "手を肋骨へ引く。"
+ },
+ "Push back up.": {
+  "de": "Drück dich wieder hoch.",
+  "es": "Empuja hacia arriba.",
+  "fr": "Remonte en poussant.",
+  "pt-BR": "Empurre de volta para cima.",
+  "it": "Spingi e torna su.",
+  "ja": "押して戻る。"
+ },
+ "Push back up. Then the other leg.": {
+  "de": "Drück dich wieder hoch. Dann das andere Bein.",
+  "es": "Empuja hacia arriba. Luego la otra pierna.",
+  "fr": "Remonte en poussant. Puis l'autre jambe.",
+  "pt-BR": "Empurre para cima. Depois a outra perna.",
+  "it": "Spingi e torna su. Poi l'altra gamba.",
+  "ja": "押して戻り、反対の脚も。"
+ },
+ "Push each foot down under your hip.": {
+  "de": "Drück jeden Fuß unter der Hüfte runter.",
+  "es": "Apoya cada pie debajo de la cadera.",
+  "fr": "Pousse chaque pied au sol sous la hanche.",
+  "pt-BR": "Empurre cada pé para baixo do quadril.",
+  "it": "Spingi ogni piede a terra sotto il bacino.",
+  "ja": "足を腰の真下に踏み下ろす。"
+ },
+ "Push it straight out from your chest.": {
+  "de": "Drück es von der Brust gerade nach vorn.",
+  "es": "Empújala recto desde el pecho.",
+  "fr": "Pousse-le droit devant la poitrine.",
+  "pt-BR": "Empurre reto para a frente do peito.",
+  "it": "Spingilo dritto dal petto in avanti.",
+  "ja": "胸からまっすぐ前に押し出す。"
+ },
+ "Push it straight out. Don't let it turn you.": {
+  "de": "Drück es gerade nach vorn. Lass dich nicht drehen.",
+  "es": "Empújala recto. No dejes que te gire.",
+  "fr": "Pousse-le droit devant. Ne le laisse pas te tourner.",
+  "pt-BR": "Empurre reto. Não deixe girar você.",
+  "it": "Spingilo dritto. Non farti girare.",
+  "ja": "まっすぐ押し出す。体を回されないように。"
+ },
+ "Push off the other way.": {
+  "de": "Drück dich in die andere Richtung ab.",
+  "es": "Impúlsate hacia el otro lado.",
+  "fr": "Repars dans l'autre sens.",
+  "pt-BR": "Empurre para o outro lado.",
+  "it": "Spingi e riparti dall'altra parte.",
+  "ja": "反対方向へ踏み出す。"
+ },
+ "Push the band out and hold it there.": {
+  "de": "Drück das Band nach vorn und halt es dort.",
+  "es": "Empuja la banda y mantenla ahí.",
+  "fr": "Pousse l'élastique et tiens-le là.",
+  "pt-BR": "Empurre o elástico e segure ali.",
+  "it": "Spingi avanti l'elastico e tienilo lì.",
+  "ja": "バンドを押し出してキープ。"
+ },
+ "Push them back up.": {
+  "de": "Drück sie wieder hoch.",
+  "es": "Empújalas hacia arriba.",
+  "fr": "Repousse-les vers le haut.",
+  "pt-BR": "Empurre de volta para cima.",
+  "it": "Spingili di nuovo su.",
+  "ja": "押し上げて戻す。"
+ },
+ "Push them straight up.": {
+  "de": "Drück sie gerade nach oben.",
+  "es": "Empújalas recto hacia arriba.",
+  "fr": "Pousse-les droit vers le haut.",
+  "pt-BR": "Empurre reto para cima.",
+  "it": "Spingili dritti in alto.",
+  "ja": "まっすぐ上に押し上げる。"
+ },
+ "Push your hands straight up.": {
+  "de": "Drück die Hände gerade nach oben.",
+  "es": "Empuja las manos recto hacia arriba.",
+  "fr": "Pousse les mains droit vers le haut.",
+  "pt-BR": "Empurre as mãos retas para cima.",
+  "it": "Spingi le mani dritte in alto.",
+  "ja": "手をまっすぐ上に押し上げる。"
+ },
+ "Push your hips up. Hold one second.": {
+  "de": "Drück die Hüfte hoch. Eine Sekunde halten.",
+  "es": "Sube la cadera. Aguanta un segundo.",
+  "fr": "Monte les hanches. Tiens une seconde.",
+  "pt-BR": "Suba o quadril. Segure um segundo.",
+  "it": "Spingi su il bacino. Tieni un secondo.",
+  "ja": "腰を押し上げて1秒キープ。"
+ },
+ "Put one foot or knee in the band.": {
+  "de": "Stell einen Fuß oder ein Knie ins Band.",
+  "es": "Pon un pie o una rodilla en la banda.",
+  "fr": "Mets un pied ou un genou dans l'élastique.",
+  "pt-BR": "Coloque um pé ou joelho no elástico.",
+  "it": "Metti un piede o un ginocchio nell'elastico.",
+  "ja": "片足か片膝をバンドに入れる。"
+ },
+ "Put the pin at the top. It should feel easy.": {
+  "de": "Steck den Stift ganz oben. Es soll sich leicht anfühlen.",
+  "es": "Pon el pasador arriba del todo. Debe sentirse fácil.",
+  "fr": "Mets la goupille tout en haut. Ça doit sembler facile.",
+  "pt-BR": "Coloque o pino no topo. Deve parecer fácil.",
+  "it": "Metti il perno in cima. Deve sembrarti facile.",
+  "ja": "ピンをいちばん上に。楽に感じる重さで。"
+ },
+ "Put them down slowly.": {
+  "de": "Stell sie langsam ab.",
+  "es": "Déjalas despacio en el suelo.",
+  "fr": "Pose-les lentement.",
+  "pt-BR": "Coloque no chão devagar.",
+  "it": "Appoggiali lentamente.",
+  "ja": "ゆっくり下に置く。"
+ },
+ "Reach one arm and the other leg out.": {
+  "de": "Streck einen Arm und das andere Bein aus.",
+  "es": "Estira un brazo y la pierna contraria.",
+  "fr": "Tends un bras et la jambe opposée.",
+  "pt-BR": "Estique um braço e a perna contrária.",
+  "it": "Allunga un braccio e la gamba opposta.",
+  "ja": "片腕と反対の脚を伸ばす。"
+ },
+ "Reach the other foot front, side and back.": {
+  "de": "Streck den anderen Fuß nach vorn, zur Seite und nach hinten.",
+  "es": "Lleva el otro pie adelante, al lado y atrás.",
+  "fr": "Tends l'autre pied devant, sur le côté et derrière.",
+  "pt-BR": "Leve o outro pé à frente, ao lado e atrás.",
+  "it": "Porta l'altro piede avanti, di lato e dietro.",
+  "ja": "反対の足を前、横、後ろに伸ばす。"
+ },
+ "Ready for a bit more?": {
+  "de": "Bereit für etwas mehr?",
+  "es": "¿Listo para un poco más?",
+  "fr": "Envie d'un peu plus ?",
+  "pt-BR": "Quer um pouco mais?",
+  "it": "Vuoi un po' di più?",
+  "ja": "もう少し増やしてみる？"
+ },
+ "Rest %@": {
+  "de": "Pause %@",
+  "es": "Descanso %@",
+  "fr": "Repos %@",
+  "pt-BR": "Descanso %@",
+  "it": "Riposo %@",
+  "ja": "休憩 %@"
+ },
+ "Roll it up. Push gently into it.": {
+  "de": "Roll sie hoch. Drück sanft dagegen.",
+  "es": "Hazlo rodar hacia arriba con presión suave.",
+  "fr": "Fais-le rouler vers le haut en appuyant doucement.",
+  "pt-BR": "Role para cima, apertando de leve.",
+  "it": "Fallo rotolare su premendo piano.",
+  "ja": "軽く押しながら上に転がす。"
+ },
+ "Round your back up slowly.": {
+  "de": "Mach den Rücken langsam rund.",
+  "es": "Arquea la espalda hacia arriba despacio.",
+  "fr": "Arrondis lentement le dos.",
+  "pt-BR": "Arredonde as costas devagar.",
+  "it": "Inarca la schiena in alto lentamente.",
+  "ja": "背中をゆっくり丸める。"
+ },
+ "Run fast. Stop when you get slower.": {
+  "de": "Lauf schnell. Hör auf, wenn du langsamer wirst.",
+  "es": "Corre rápido. Para cuando vayas más lento.",
+  "fr": "Cours vite. Arrête quand tu ralentis.",
+  "pt-BR": "Corra rápido. Pare quando ficar mais lento.",
+  "it": "Corri veloce. Fermati quando rallenti.",
+  "ja": "速く走る。遅くなったらやめよう。"
+ },
+ "Run slowly enough to talk.": {
+  "de": "Lauf so langsam, dass du reden kannst.",
+  "es": "Corre tan despacio que puedas hablar.",
+  "fr": "Cours assez lentement pour parler.",
+  "pt-BR": "Corra devagar a ponto de conseguir falar.",
+  "it": "Corri così piano da poter parlare.",
+  "ja": "話せるくらいゆっくり走る。"
+ },
+ "Run three fast steps.": {
+  "de": "Lauf drei schnelle Schritte.",
+  "es": "Da tres pasos rápidos.",
+  "fr": "Fais trois pas rapides.",
+  "pt-BR": "Dê três passos rápidos.",
+  "it": "Fai tre passi veloci.",
+  "ja": "すばやく3歩走る。"
+ },
+ "Same as before the pain. Stop earlier if it feels hard.": {
+  "de": "Wie vor den Schmerzen. Hör früher auf, wenn es schwerfällt.",
+  "es": "Igual que antes del dolor. Para antes si cuesta.",
+  "fr": "Comme avant la douleur. Arrête plus tôt si c'est dur.",
+  "pt-BR": "Igual a antes da dor. Pare antes se ficar difícil.",
+  "it": "Come prima del dolore. Fermati prima se è dura.",
+  "ja": "痛みの前と同じ。きつければ早めにやめよう。"
+ },
+ "Same as last time. You slept little lately.": {
+  "de": "Wie letztes Mal. Du hast zuletzt wenig geschlafen.",
+  "es": "Igual que la última vez. Has dormido poco últimamente.",
+  "fr": "Comme la dernière fois. Tu as peu dormi ces temps-ci.",
+  "pt-BR": "Igual à última vez. Você dormiu pouco ultimamente.",
+  "it": "Come l'ultima volta. Ultimamente hai dormito poco.",
+  "ja": "前回と同じ。最近あまり眠れていません。"
+ },
+ "Same weight as before the pain. Take less if it feels heavy.": {
+  "de": "Gleiches Gewicht wie vor den Schmerzen. Nimm weniger, wenn es sich schwer anfühlt.",
+  "es": "El mismo peso que antes del dolor. Usa menos si se siente pesado.",
+  "fr": "Même poids qu'avant la douleur. Prends moins si ça semble lourd.",
+  "pt-BR": "Mesmo peso de antes da dor. Use menos se parecer pesado.",
+  "it": "Stesso peso di prima del dolore. Prendi meno se ti sembra pesante.",
+  "ja": "痛みの前と同じ重さ。重く感じたら軽くしよう。"
+ },
+ "Same weight. Tell ATHLE how hard it was, then it can go up.": {
+  "de": "Gleiches Gewicht. Sag ATHLE, wie hart es war, dann kann es steigen.",
+  "es": "Mismo peso. Dile a ATHLE qué tan duro fue y podrá subir.",
+  "fr": "Même poids. Dis à ATHLE si c'était dur, et il pourra monter.",
+  "pt-BR": "Mesmo peso. Diga ao ATHLE se foi puxado, aí pode subir.",
+  "it": "Stesso peso. Di' ad ATHLE quanto è stato duro, poi può salire.",
+  "ja": "同じ重さ。どれくらいきつかったか伝えると、上げられます。"
+ },
+ "Same weight. You slept little lately.": {
+  "de": "Gleiches Gewicht. Du hast zuletzt wenig geschlafen.",
+  "es": "Mismo peso. Has dormido poco últimamente.",
+  "fr": "Même poids. Tu as peu dormi ces temps-ci.",
+  "pt-BR": "Mesmo peso. Você dormiu pouco ultimamente.",
+  "it": "Stesso peso. Ultimamente hai dormito poco.",
+  "ja": "同じ重さ。最近あまり眠れていません。"
+ },
+ "Save what I did": {
+  "de": "Speichern, was ich gemacht habe",
+  "es": "Guardar lo que hice",
+  "fr": "Enregistrer ce que j'ai fait",
+  "pt-BR": "Salvar o que eu fiz",
+  "it": "Salva quello che ho fatto",
+  "ja": "やった分を保存"
+ },
+ "Saved. It starts with your next workout.": {
+  "de": "Gespeichert. Es gilt ab deinem nächsten Workout.",
+  "es": "Guardado. Vale desde tu próximo entrenamiento.",
+  "fr": "Enregistré. Ça commence à ta prochaine séance.",
+  "pt-BR": "Salvo. Vale a partir do próximo treino.",
+  "it": "Salvato. Vale dal prossimo allenamento.",
+  "ja": "保存しました。次のワークアウトから変わります。"
+ },
+ "Saved. Skill drills are in Workout.": {
+  "de": "Gespeichert. Technikübungen findest du unter Workout.",
+  "es": "Guardado. Los ejercicios de técnica están en Workout.",
+  "fr": "Enregistré. Les exercices techniques sont dans Workout.",
+  "pt-BR": "Salvo. Os exercícios de técnica estão em Workout.",
+  "it": "Salvato. Gli esercizi di tecnica sono in Workout.",
+  "ja": "保存しました。スキル練習は「ワークアウト」にあります。"
+ },
+ "Saves the time so far": {
+  "de": "Speichert die bisherige Zeit",
+  "es": "Guarda el tiempo hasta ahora",
+  "fr": "Enregistre le temps déjà fait",
+  "pt-BR": "Salva o tempo até agora",
+  "it": "Salva il tempo fatto finora",
+  "ja": "ここまでの時間を保存します"
+ },
+ "Say: that was heavy, two more, skip, done.": {
+  "de": "Sag: das war schwer, noch zwei, überspringen, fertig.",
+  "es": "Di: that was heavy, two more, skip, done.",
+  "fr": "Dis : that was heavy, two more, skip, done.",
+  "pt-BR": "Diga: that was heavy, two more, skip, done.",
+  "it": "Di': that was heavy, two more, skip, done.",
+  "ja": "言ってみよう：that was heavy, two more, skip, done."
+ },
+ "Second side": {
+  "de": "Zweite Seite",
+  "es": "Segundo lado",
+  "fr": "Deuxième côté",
+  "pt-BR": "Segundo lado",
+  "it": "Secondo lato",
+  "ja": "2つ目の側"
+ },
+ "Set %@ of %@ · %@": {
+  "de": "Satz %@ von %@ · %@",
+  "es": "Serie %@ de %@ · %@",
+  "fr": "Série %@ sur %@ · %@",
+  "pt-BR": "Série %@ de %@ · %@",
+  "it": "Serie %@ di %@ · %@",
+  "ja": "セット%@/%@ · %@"
+ },
+ "Sit back and down. Keep your chest up.": {
+  "de": "Setz dich nach hinten und unten. Brust bleibt oben.",
+  "es": "Siéntate atrás y abajo. Pecho arriba.",
+  "fr": "Assieds-toi en arrière et en bas. Poitrine haute.",
+  "pt-BR": "Sente para trás e para baixo. Peito alto.",
+  "it": "Siediti indietro e in basso. Petto alto.",
+  "ja": "お尻を後ろへ引いて下げる。胸は張る。"
+ },
+ "Sit down with your thighs under the pad.": {
+  "de": "Setz dich, die Oberschenkel unter das Polster.",
+  "es": "Siéntate con los muslos bajo la almohadilla.",
+  "fr": "Assieds-toi, cuisses sous le coussin.",
+  "pt-BR": "Sente com as coxas sob o apoio.",
+  "it": "Siediti con le cosce sotto il cuscinetto.",
+  "ja": "太ももをパッドの下に入れて座る。"
+ },
+ "Sit down. Bend both knees to one side.": {
+  "de": "Setz dich. Beide Knie zu einer Seite beugen.",
+  "es": "Siéntate. Dobla las dos rodillas hacia un lado.",
+  "fr": "Assieds-toi. Plie les deux genoux d'un côté.",
+  "pt-BR": "Sente. Dobre os dois joelhos para um lado.",
+  "it": "Siediti. Piega le ginocchia da un lato.",
+  "ja": "座って両膝を片側に倒す。"
+ },
+ "Sit into a deep squat. Stay a moment.": {
+  "de": "Geh in die tiefe Hocke. Bleib kurz dort.",
+  "es": "Baja a una sentadilla profunda. Quédate un momento.",
+  "fr": "Descends en squat profond. Reste un instant.",
+  "pt-BR": "Desça num agachamento fundo. Fique um pouco.",
+  "it": "Scendi in uno squat profondo. Resta un attimo.",
+  "ja": "深くしゃがんで少しとどまる。"
+ },
+ "Sit tall and face the band.": {
+  "de": "Sitz aufrecht, Blick zum Band.",
+  "es": "Siéntate recto mirando a la banda.",
+  "fr": "Assieds-toi droit, face à l'élastique.",
+  "pt-BR": "Sente reto, de frente para o elástico.",
+  "it": "Siediti dritto di fronte all'elastico.",
+  "ja": "背すじを伸ばしてバンドに向かって座る。"
+ },
+ "Sit tall and go slowly.": {
+  "de": "Sitz aufrecht und mach langsam.",
+  "es": "Siéntate recto y ve despacio.",
+  "fr": "Reste droit et va lentement.",
+  "pt-BR": "Sente reto e vá devagar.",
+  "it": "Siediti dritto e vai lentamente.",
+  "ja": "背すじを伸ばして、ゆっくり。"
+ },
+ "Sit tall with the handle in both hands.": {
+  "de": "Sitz aufrecht, den Griff in beiden Händen.",
+  "es": "Siéntate recto con el agarre en las dos manos.",
+  "fr": "Assieds-toi droit, la poignée à deux mains.",
+  "pt-BR": "Sente reto com o puxador nas duas mãos.",
+  "it": "Siediti dritto con la maniglia in due mani.",
+  "ja": "背すじを伸ばし、両手でハンドルを持つ。"
+ },
+ "Skip it today": {
+  "de": "Heute auslassen",
+  "es": "Saltarlo hoy",
+  "fr": "Le passer aujourd'hui",
+  "pt-BR": "Pular hoje",
+  "it": "Saltalo oggi",
+  "ja": "今日はとばす"
+ },
+ "Skipped · Undo": {
+  "de": "Ausgelassen · Rückgängig",
+  "es": "Saltado · Deshacer",
+  "fr": "Passé · Annuler",
+  "pt-BR": "Pulado · Desfazer",
+  "it": "Saltato · Annulla",
+  "ja": "とばしました · 取り消す"
+ },
+ "Skipped. Tap to do it after all.": {
+  "de": "Ausgelassen. Tipp, um es doch zu machen.",
+  "es": "Saltado. Toca para hacerlo igualmente.",
+  "fr": "Passé. Touche pour le faire quand même.",
+  "pt-BR": "Pulado. Toque para fazer mesmo assim.",
+  "it": "Saltato. Tocca per farlo comunque.",
+  "ja": "とばしました。タップするとできます。"
+ },
+ "Slide them back down slowly.": {
+  "de": "Schieb sie langsam wieder runter.",
+  "es": "Bájalos despacio.",
+  "fr": "Redescends-les lentement.",
+  "pt-BR": "Desça devagar.",
+  "it": "Falle scendere lentamente.",
+  "ja": "ゆっくり下にすべらせる。"
+ },
+ "Slide your arms up the wall.": {
+  "de": "Schieb die Arme an der Wand hoch.",
+  "es": "Desliza los brazos hacia arriba por la pared.",
+  "fr": "Fais glisser les bras vers le haut du mur.",
+  "pt-BR": "Deslize os braços parede acima.",
+  "it": "Fai scorrere le braccia su per il muro.",
+  "ja": "腕を壁に沿って上げる。"
+ },
+ "Slow and controlled.": {
+  "de": "Langsam und kontrolliert.",
+  "es": "Lento y controlado.",
+  "fr": "Lentement et contrôlé.",
+  "pt-BR": "Devagar e com controle.",
+  "it": "Lento e controllato.",
+  "ja": "ゆっくり、コントロールして。"
+ },
+ "Sore muscles tomorrow or the day after are normal. Sharp pain isn't. Then tap Something hurts.": {
+  "de": "Muskelkater morgen oder übermorgen ist normal. Stechender Schmerz nicht. Dann tipp auf Etwas tut weh.",
+  "es": "Tener agujetas mañana o pasado es normal. Un dolor agudo no. Entonces toca Algo duele.",
+  "fr": "Des courbatures demain ou après-demain, c'est normal. Une douleur vive, non. Touche alors Quelque chose fait mal.",
+  "pt-BR": "Músculos doloridos amanhã ou depois são normais. Dor aguda não. Aí toque em Algo dói.",
+  "it": "I muscoli indolenziti domani o dopodomani sono normali. Un dolore acuto no. Allora tocca Qualcosa fa male.",
+  "ja": "明日や明後日の筋肉痛はふつうです。鋭い痛みは違います。そのときは「どこか痛い」をタップ。"
+ },
+ "Sport skills": {
+  "de": "Technik im Sport",
+  "es": "Técnica de mi deporte",
+  "fr": "Technique de mon sport",
+  "pt-BR": "Técnica do esporte",
+  "it": "Tecnica del mio sport",
+  "ja": "競技スキル"
+ },
+ "Squat as deep as your heels allow.": {
+  "de": "Geh so tief, wie deine Fersen es erlauben.",
+  "es": "Baja tanto como permitan tus talones.",
+  "fr": "Descends aussi bas que tes talons le permettent.",
+  "pt-BR": "Agache até onde os calcanhares deixarem.",
+  "it": "Scendi finché i talloni restano a terra.",
+  "ja": "かかとが浮かない深さまでしゃがむ。"
+ },
+ "Squat down. Chest up.": {
+  "de": "Geh in die Hocke. Brust raus.",
+  "es": "Baja en sentadilla. Pecho arriba.",
+  "fr": "Descends en squat. Poitrine haute.",
+  "pt-BR": "Agache. Peito alto.",
+  "it": "Scendi in squat. Petto alto.",
+  "ja": "胸を張ってしゃがむ。"
+ },
+ "Squat down. Heels stay on the floor.": {
+  "de": "Geh in die Hocke. Fersen bleiben am Boden.",
+  "es": "Baja en sentadilla. Los talones quedan en el suelo.",
+  "fr": "Descends en squat. Les talons restent au sol.",
+  "pt-BR": "Agache. Os calcanhares ficam no chão.",
+  "it": "Scendi in squat. I talloni restano a terra.",
+  "ja": "しゃがむ。かかとは床につけたまま。"
+ },
+ "Squat down. The stick stays above your feet.": {
+  "de": "Geh in die Hocke. Der Stab bleibt über den Füßen.",
+  "es": "Baja en sentadilla. El palo queda sobre los pies.",
+  "fr": "Descends en squat. Le bâton reste au-dessus des pieds.",
+  "pt-BR": "Agache. O bastão fica acima dos pés.",
+  "it": "Scendi in squat. Il bastone resta sopra i piedi.",
+  "ja": "しゃがむ。棒は足の真上に保つ。"
+ },
+ "Squeeze it for 5 seconds.": {
+  "de": "Drück ihn 5 Sekunden zusammen.",
+  "es": "Apriétalo 5 segundos.",
+  "fr": "Serre-le 5 secondes.",
+  "pt-BR": "Aperte por 5 segundos.",
+  "it": "Stringila per 5 secondi.",
+  "ja": "5秒間しめつける。"
+ },
+ "Stand back up slowly.": {
+  "de": "Langsam wieder aufstehen.",
+  "es": "Levántate despacio.",
+  "fr": "Relève-toi lentement.",
+  "pt-BR": "Levante devagar.",
+  "it": "Torna su lentamente.",
+  "ja": "ゆっくり立ち上がる。"
+ },
+ "Stand back up.": {
+  "de": "Wieder aufstehen.",
+  "es": "Vuelve a levantarte.",
+  "fr": "Relève-toi.",
+  "pt-BR": "Levante de novo.",
+  "it": "Torna su.",
+  "ja": "立ち上がる。"
+ },
+ "Stand between the dumbbells. Bend and grip them.": {
+  "de": "Stell dich zwischen die Hanteln. Bück dich und greif sie.",
+  "es": "Ponte entre las mancuernas. Agáchate y agárralas.",
+  "fr": "Mets-toi entre les haltères. Penche-toi et saisis-les.",
+  "pt-BR": "Fique entre os halteres. Abaixe e segure-os.",
+  "it": "Mettiti tra i manubri. Piegati e afferrali.",
+  "ja": "ダンベルの間に立ち、かがんで握る。"
+ },
+ "Stand inside the bar. Grip the handles.": {
+  "de": "Stell dich in die Stange. Greif die Griffe.",
+  "es": "Ponte dentro de la barra. Agarra las asas.",
+  "fr": "Place-toi dans la barre. Saisis les poignées.",
+  "pt-BR": "Fique dentro da barra. Segure as alças.",
+  "it": "Mettiti dentro la barra. Afferra le maniglie.",
+  "ja": "バーの中に立ち、ハンドルを握る。"
+ },
+ "Stand on a low step.": {
+  "de": "Stell dich auf eine niedrige Stufe.",
+  "es": "Súbete a un escalón bajo.",
+  "fr": "Monte sur une marche basse.",
+  "pt-BR": "Suba num degrau baixo.",
+  "it": "Sali su un gradino basso.",
+  "ja": "低い段の上に立つ。"
+ },
+ "Stand on a step with one leg.": {
+  "de": "Stell dich mit einem Bein auf eine Stufe.",
+  "es": "Súbete a un escalón con una pierna.",
+  "fr": "Tiens-toi sur une marche, sur une jambe.",
+  "pt-BR": "Fique num degrau com uma perna.",
+  "it": "Stai su un gradino con una gamba.",
+  "ja": "段の上に片脚で立つ。"
+ },
+ "Stand on one leg and lean forward.": {
+  "de": "Steh auf einem Bein und beug dich vor.",
+  "es": "Sobre una pierna, inclínate adelante.",
+  "fr": "Sur une jambe, penche-toi en avant.",
+  "pt-BR": "Numa perna só, incline-se para a frente.",
+  "it": "Su una gamba, piegati in avanti.",
+  "ja": "片脚で立って前に倒れる。"
+ },
+ "Stand on one leg next to a line.": {
+  "de": "Steh auf einem Bein neben einer Linie.",
+  "es": "Sobre una pierna, junto a una línea.",
+  "fr": "Sur une jambe, à côté d'une ligne.",
+  "pt-BR": "Numa perna só, ao lado de uma linha.",
+  "it": "Su una gamba, accanto a una linea.",
+  "ja": "線の横に片脚で立つ。"
+ },
+ "Stand on one leg next to a wall.": {
+  "de": "Steh auf einem Bein neben einer Wand.",
+  "es": "Sobre una pierna, junto a una pared.",
+  "fr": "Sur une jambe, à côté d'un mur.",
+  "pt-BR": "Numa perna só, ao lado de uma parede.",
+  "it": "Su una gamba, accanto a un muro.",
+  "ja": "壁の横に片脚で立つ。"
+ },
+ "Stand on one leg, knee slightly bent.": {
+  "de": "Steh auf einem Bein, Knie leicht gebeugt.",
+  "es": "Sobre una pierna, rodilla algo doblada.",
+  "fr": "Sur une jambe, genou un peu plié.",
+  "pt-BR": "Numa perna só, joelho um pouco dobrado.",
+  "it": "Su una gamba, ginocchio un po' piegato.",
+  "ja": "膝を軽く曲げて片脚で立つ。"
+ },
+ "Stand on one leg. Hold a wall.": {
+  "de": "Steh auf einem Bein. Halt dich an der Wand fest.",
+  "es": "Sobre una pierna. Apóyate en una pared.",
+  "fr": "Sur une jambe. Tiens-toi à un mur.",
+  "pt-BR": "Numa perna só. Apoie na parede.",
+  "it": "Su una gamba. Tieniti al muro.",
+  "ja": "壁につかまって片脚で立つ。"
+ },
+ "Stand on the band, ends at your shoulders.": {
+  "de": "Stell dich auf das Band, Enden an den Schultern.",
+  "es": "Pisa la banda, extremos en los hombros.",
+  "fr": "Debout sur l'élastique, extrémités aux épaules.",
+  "pt-BR": "Pise no elástico, pontas nos ombros.",
+  "it": "Stai sull'elastico, estremità alle spalle.",
+  "ja": "バンドを踏み、端を肩の高さで持つ。"
+ },
+ "Stand sideways to a wall with the ball.": {
+  "de": "Steh mit dem Ball seitlich zur Wand.",
+  "es": "De lado a la pared con el balón.",
+  "fr": "De côté par rapport au mur, avec le ballon.",
+  "pt-BR": "De lado para a parede com a bola.",
+  "it": "Di fianco al muro con la palla.",
+  "ja": "ボールを持って壁に横向きに立つ。"
+ },
+ "Stand sideways to a wall, ball at your hip.": {
+  "de": "Steh seitlich zur Wand, Ball an der Hüfte.",
+  "es": "De lado a la pared, balón en la cadera.",
+  "fr": "De côté par rapport au mur, ballon à la hanche.",
+  "pt-BR": "De lado para a parede, bola no quadril.",
+  "it": "Di fianco al muro, palla al bacino.",
+  "ja": "壁に横向きに立ち、ボールは腰の横。"
+ },
+ "Stand sideways to a wall, ball at your shoulder.": {
+  "de": "Steh seitlich zur Wand, Ball an der Schulter.",
+  "es": "De lado a la pared, balón en el hombro.",
+  "fr": "De côté par rapport au mur, ballon à l'épaule.",
+  "pt-BR": "De lado para a parede, bola no ombro.",
+  "it": "Di fianco al muro, palla alla spalla.",
+  "ja": "壁に横向きに立ち、ボールは肩の横。"
+ },
+ "Stand sideways to the band, one foot forward.": {
+  "de": "Steh seitlich zum Band, ein Fuß vorn.",
+  "es": "De lado a la banda, un pie adelante.",
+  "fr": "De côté par rapport à l'élastique, un pied devant.",
+  "pt-BR": "De lado para o elástico, um pé à frente.",
+  "it": "Di fianco all'elastico, un piede avanti.",
+  "ja": "バンドに横向きに立ち、片足を前に。"
+ },
+ "Stand sideways to the band.": {
+  "de": "Steh seitlich zum Band.",
+  "es": "De lado a la banda.",
+  "fr": "De côté par rapport à l'élastique.",
+  "pt-BR": "De lado para o elástico.",
+  "it": "Di fianco all'elastico.",
+  "ja": "バンドに横向きに立つ。"
+ },
+ "Stand still 2 seconds. Later the other leg.": {
+  "de": "Steh 2 Sekunden still. Später das andere Bein.",
+  "es": "Quédate quieto 2 segundos. Después la otra pierna.",
+  "fr": "Reste immobile 2 secondes. Plus tard l'autre jambe.",
+  "pt-BR": "Fique parado 2 segundos. Depois a outra perna.",
+  "it": "Resta fermo 2 secondi. Più tardi l'altra gamba.",
+  "ja": "2秒止まる。あとで反対の脚も。"
+ },
+ "Stand still for 2 seconds.": {
+  "de": "Steh 2 Sekunden still.",
+  "es": "Quédate quieto 2 segundos.",
+  "fr": "Reste immobile 2 secondes.",
+  "pt-BR": "Fique parado 2 segundos.",
+  "it": "Resta fermo 2 secondi.",
+  "ja": "2秒止まる。"
+ },
+ "Stand tall and lean slightly forward.": {
+  "de": "Steh aufrecht und lehn dich leicht vor.",
+  "es": "De pie, recto, algo inclinado adelante.",
+  "fr": "Debout bien droit, légèrement penché en avant.",
+  "pt-BR": "Em pé, reto, um pouco inclinado à frente.",
+  "it": "In piedi, dritto, un po' inclinato avanti.",
+  "ja": "まっすぐ立ち、少し前に傾く。"
+ },
+ "Stand tall with your arms up.": {
+  "de": "Steh aufrecht, Arme oben.",
+  "es": "De pie, recto, brazos arriba.",
+  "fr": "Debout bien droit, bras levés.",
+  "pt-BR": "Em pé, reto, braços para cima.",
+  "it": "In piedi, dritto, braccia in alto.",
+  "ja": "腕を上げてまっすぐ立つ。"
+ },
+ "Stand tall, dumbbells at your shoulders.": {
+  "de": "Steh aufrecht, Hanteln an den Schultern.",
+  "es": "De pie, recto, mancuernas en los hombros.",
+  "fr": "Debout bien droit, haltères aux épaules.",
+  "pt-BR": "Em pé, reto, halteres nos ombros.",
+  "it": "In piedi, dritto, manubri alle spalle.",
+  "ja": "まっすぐ立ち、ダンベルは肩の横。"
+ },
+ "Start at the top of a push-up.": {
+  "de": "Starte oben im Liegestütz.",
+  "es": "Empieza arriba, en posición de flexión.",
+  "fr": "Commence en haut d'une pompe.",
+  "pt-BR": "Comece no alto da flexão.",
+  "it": "Parti dall'alto di un piegamento.",
+  "ja": "腕立て伏せの上の姿勢から始める。"
+ },
+ "Start on your hands and knees.": {
+  "de": "Starte auf Händen und Knien.",
+  "es": "Empieza a cuatro patas.",
+  "fr": "Commence à quatre pattes.",
+  "pt-BR": "Comece de quatro apoios.",
+  "it": "Parti a quattro zampe.",
+  "ja": "四つんばいから始める。"
+ },
+ "Start without plates. It should feel easy.": {
+  "de": "Fang ohne Scheiben an. Es soll sich leicht anfühlen.",
+  "es": "Empieza sin discos. Debe sentirse fácil.",
+  "fr": "Commence sans disques. Ça doit sembler facile.",
+  "pt-BR": "Comece sem anilhas. Deve parecer fácil.",
+  "it": "Inizia senza dischi. Deve sembrarti facile.",
+  "ja": "プレートなしで始める。楽に感じる重さで。"
+ },
+ "Stay at %@": {
+  "de": "Bei %@ bleiben",
+  "es": "Quedarme en %@",
+  "fr": "Rester à %@",
+  "pt-BR": "Ficar em %@",
+  "it": "Resta a %@",
+  "ja": "%@のままにする"
+ },
+ "Stay in the stretch until 0.": {
+  "de": "Bleib in der Dehnung bis 0.",
+  "es": "Mantén el estiramiento hasta 0.",
+  "fr": "Reste dans l'étirement jusqu'à 0.",
+  "pt-BR": "Fique no alongamento até 0.",
+  "it": "Resta nell'allungamento fino a 0.",
+  "ja": "0になるまで伸ばしたまま。"
+ },
+ "Stay there and keep breathing.": {
+  "de": "Bleib so und atme weiter.",
+  "es": "Quédate ahí y sigue respirando.",
+  "fr": "Reste là et continue de respirer.",
+  "pt-BR": "Fique ali e continue respirando.",
+  "it": "Resta lì e continua a respirare.",
+  "ja": "そのまま呼吸を続ける。"
+ },
+ "Stay there. Keep your back flat.": {
+  "de": "Bleib so. Rücken gerade halten.",
+  "es": "Quédate ahí. Espalda recta.",
+  "fr": "Reste là. Garde le dos plat.",
+  "pt-BR": "Fique ali. Costas retas.",
+  "it": "Resta lì. Schiena piatta.",
+  "ja": "そのまま。背中は平らに。"
+ },
+ "Stay there. Push your knees out gently.": {
+  "de": "Bleib so. Drück die Knie sanft nach außen.",
+  "es": "Quédate ahí. Empuja suave las rodillas hacia afuera.",
+  "fr": "Reste là. Pousse doucement les genoux vers l'extérieur.",
+  "pt-BR": "Fique ali. Empurre de leve os joelhos para fora.",
+  "it": "Resta lì. Spingi piano le ginocchia in fuori.",
+  "ja": "そのまま、膝をやさしく外へ押す。"
+ },
+ "Stay with this one today.": {
+  "de": "Bleib heute dabei.",
+  "es": "Quédate con este hoy.",
+  "fr": "Reste à ce poids aujourd'hui.",
+  "pt-BR": "Fique com este hoje.",
+  "it": "Oggi resta su questo.",
+  "ja": "今日はこのままで。"
+ },
+ "Step behind with your back foot. Throw.": {
+  "de": "Setz den hinteren Fuß hinten über. Wirf.",
+  "es": "Cruza el pie de atrás por detrás. Lanza.",
+  "fr": "Croise le pied arrière derrière. Lance.",
+  "pt-BR": "Cruze o pé de trás por trás. Jogue.",
+  "it": "Incrocia il piede dietro. Lancia.",
+  "ja": "後ろの足を後ろに交差させて投げる。"
+ },
+ "Step into a long lunge. Stay a moment.": {
+  "de": "Mach einen langen Ausfallschritt. Bleib kurz dort.",
+  "es": "Da una zancada larga. Quédate un momento.",
+  "fr": "Fais une longue fente. Reste un instant.",
+  "pt-BR": "Dê um passo longo de afundo. Fique um pouco.",
+  "it": "Fai un affondo lungo. Resta un attimo.",
+  "ja": "大きく踏み出して、少しとどまる。"
+ },
+ "Step off. Land on both feet.": {
+  "de": "Steig runter. Lande auf beiden Füßen.",
+  "es": "Da un paso y cae con los dos pies.",
+  "fr": "Descends. Atterris sur les deux pieds.",
+  "pt-BR": "Saia do degrau. Caia com os dois pés.",
+  "it": "Scendi. Atterra su due piedi.",
+  "ja": "踏み出して両足で着地する。"
+ },
+ "Step sideways. Keep the band tight.": {
+  "de": "Geh zur Seite. Halt das Band gespannt.",
+  "es": "Da pasos de lado. Mantén la banda tensa.",
+  "fr": "Fais des pas de côté. Garde l'élastique tendu.",
+  "pt-BR": "Ande de lado. Mantenha o elástico esticado.",
+  "it": "Fai passi di lato. Tieni l'elastico teso.",
+  "ja": "横に歩く。バンドは張ったまま。"
+ },
+ "Still easing back in: %@. Last time: %@.": {
+  "de": "Noch langsam zurück: %@. Letztes Mal: %@.",
+  "es": "Aún volviendo poco a poco: %@. Última vez: %@.",
+  "fr": "Encore en reprise : %@. La dernière fois : %@.",
+  "pt-BR": "Ainda voltando aos poucos: %@. Última vez: %@.",
+  "it": "Ancora in ripresa graduale: %@. L'ultima volta: %@.",
+  "ja": "まだ少しずつ再開中：%@。前回：%@。"
+ },
+ "Stop and tap here.": {
+  "de": "Stopp und hier tippen.",
+  "es": "Para y toca aquí.",
+  "fr": "Stop, touche ici.",
+  "pt-BR": "Pare e toque aqui.",
+  "it": "Fermati e tocca qui.",
+  "ja": "止まってここをタップ。"
+ },
+ "Stop hard on your outside foot. Hold 2 seconds.": {
+  "de": "Brems hart auf dem äußeren Fuß. 2 Sekunden halten.",
+  "es": "Frena fuerte con el pie de afuera. Aguanta 2 segundos.",
+  "fr": "Freine fort sur le pied extérieur. Tiens 2 secondes.",
+  "pt-BR": "Freie forte no pé de fora. Segure 2 segundos.",
+  "it": "Frena forte sul piede esterno. Tieni 2 secondi.",
+  "ja": "外側の足で強く止まり、2秒キープ。"
+ },
+ "Stop here?": {
+  "de": "Hier aufhören?",
+  "es": "¿Parar aquí?",
+  "fr": "S'arrêter là ?",
+  "pt-BR": "Parar aqui?",
+  "it": "Fermarti qui?",
+  "ja": "ここで終わりますか？"
+ },
+ "Stop when you could still do 1 or 2 more.": {
+  "de": "Hör auf, wenn du noch 1 oder 2 schaffen würdest.",
+  "es": "Para cuando aún podrías hacer 1 o 2 más.",
+  "fr": "Arrête quand tu pourrais encore en faire 1 ou 2.",
+  "pt-BR": "Pare quando ainda conseguiria fazer mais 1 ou 2.",
+  "it": "Fermati quando potresti farne ancora 1 o 2.",
+  "ja": "あと1〜2回できそうなところでやめよう。"
+ },
+ "Stop when you could still do 2 more.": {
+  "de": "Hör auf, wenn du noch 2 schaffen würdest.",
+  "es": "Para cuando aún podrías hacer 2 más.",
+  "fr": "Arrête quand tu pourrais encore en faire 2.",
+  "pt-BR": "Pare quando ainda conseguiria fazer mais 2.",
+  "it": "Fermati quando potresti farne ancora 2.",
+  "ja": "あと2回できそうなところでやめよう。"
+ },
+ "Stop when you could still do 2 or 3 more.": {
+  "de": "Hör auf, wenn du noch 2 oder 3 schaffen würdest.",
+  "es": "Para cuando aún podrías hacer 2 o 3 más.",
+  "fr": "Arrête quand tu pourrais encore en faire 2 ou 3.",
+  "pt-BR": "Pare quando ainda conseguiria fazer mais 2 ou 3.",
+  "it": "Fermati quando potresti farne ancora 2 o 3.",
+  "ja": "あと2〜3回できそうなところでやめよう。"
+ },
+ "Stop when you could still do 3 or 4 more.": {
+  "de": "Hör auf, wenn du noch 3 oder 4 schaffen würdest.",
+  "es": "Para cuando aún podrías hacer 3 o 4 más.",
+  "fr": "Arrête quand tu pourrais encore en faire 3 ou 4.",
+  "pt-BR": "Pare quando ainda conseguiria fazer mais 3 ou 4.",
+  "it": "Fermati quando potresti farne ancora 3 o 4.",
+  "ja": "あと3〜4回できそうなところでやめよう。"
+ },
+ "Stop when you start to shake or sag.": {
+  "de": "Hör auf, wenn du zitterst oder durchhängst.",
+  "es": "Para cuando empieces a temblar o a ceder.",
+  "fr": "Arrête quand tu trembles ou t'affaisses.",
+  "pt-BR": "Pare quando começar a tremer ou ceder.",
+  "it": "Fermati quando inizi a tremare o a cedere.",
+  "ja": "ふるえたり腰が落ちたりしたらやめよう。"
+ },
+ "Stop within two steps.": {
+  "de": "Bremse in zwei Schritten.",
+  "es": "Frena en dos pasos.",
+  "fr": "Arrête-toi en deux pas.",
+  "pt-BR": "Pare em dois passos.",
+  "it": "Fermati in due passi.",
+  "ja": "2歩以内で止まる。"
+ },
+ "Straighten the front leg. Then the other side.": {
+  "de": "Streck das vordere Bein. Dann die andere Seite.",
+  "es": "Estira la pierna de delante. Luego el otro lado.",
+  "fr": "Tends la jambe avant. Puis l'autre côté.",
+  "pt-BR": "Estique a perna da frente. Depois o outro lado.",
+  "it": "Stendi la gamba davanti. Poi l'altro lato.",
+  "ja": "前の脚を伸ばす。次に反対側。"
+ },
+ "Stretch": {
+  "de": "Dehnen",
+  "es": "Estira",
+  "fr": "Étire",
+  "pt-BR": "Alongue",
+  "it": "Allunga",
+  "ja": "伸ばす"
+ },
+ "Stronger": {
+  "de": "Stärker",
+  "es": "Más fuerte",
+  "fr": "Plus fort",
+  "pt-BR": "Mais forte",
+  "it": "Più forte",
+  "ja": "強く"
+ },
+ "Swap for something else": {
+  "de": "Gegen etwas anderes tauschen",
+  "es": "Cambiar por otra cosa",
+  "fr": "Remplacer par autre chose",
+  "pt-BR": "Trocar por outra coisa",
+  "it": "Cambia con altro",
+  "ja": "別の種目に替える"
+ },
+ "Swap or skip": {
+  "de": "Geht nicht?",
+  "es": "Cambiar o saltar",
+  "fr": "Changer ou passer",
+  "pt-BR": "Trocar ou pular",
+  "it": "Cambia o salta",
+  "ja": "替える・とばす"
+ },
+ "Switch hands. Keep your hips still.": {
+  "de": "Hände wechseln. Hüfte ruhig halten.",
+  "es": "Cambia de mano. Cadera quieta.",
+  "fr": "Change de main. Hanches immobiles.",
+  "pt-BR": "Troque de mão. Quadril parado.",
+  "it": "Cambia mano. Bacino fermo.",
+  "ja": "手を替える。腰は動かさない。"
+ },
+ "Switch legs fast. Keep your body straight.": {
+  "de": "Beine schnell wechseln. Körper gerade halten.",
+  "es": "Cambia rápido de pierna. Cuerpo recto.",
+  "fr": "Change vite de jambe. Corps droit.",
+  "pt-BR": "Troque de perna rápido. Corpo reto.",
+  "it": "Cambia gamba veloce. Corpo dritto.",
+  "ja": "脚をすばやく替える。体はまっすぐ。"
+ },
+ "Take a lighter one, or do fewer.": {
+  "de": "Nimm ein leichteres oder mach weniger.",
+  "es": "Toma uno más ligero o haz menos.",
+  "fr": "Prends plus léger, ou fais-en moins.",
+  "pt-BR": "Pegue um mais leve ou faça menos.",
+  "it": "Prendine uno più leggero, o fanne meno.",
+  "ja": "軽いものにするか、回数を減らそう。"
+ },
+ "Take a long step and stay there.": {
+  "de": "Mach einen langen Schritt und bleib dort.",
+  "es": "Da un paso largo y quédate ahí.",
+  "fr": "Fais un grand pas et reste là.",
+  "pt-BR": "Dê um passo longo e fique ali.",
+  "it": "Fai un passo lungo e resta lì.",
+  "ja": "大きく一歩出て、そのまま。"
+ },
+ "Take a long step into a lunge.": {
+  "de": "Mach einen langen Ausfallschritt.",
+  "es": "Da un paso largo a zancada.",
+  "fr": "Fais un grand pas en fente.",
+  "pt-BR": "Dê um passo longo de afundo.",
+  "it": "Fai un passo lungo in affondo.",
+  "ja": "大きく踏み出してランジの姿勢に。"
+ },
+ "Take the lightest one. It should feel easy.": {
+  "de": "Nimm das leichteste. Es soll sich leicht anfühlen.",
+  "es": "Toma el más ligero. Debe sentirse fácil.",
+  "fr": "Prends le plus léger. Ça doit sembler facile.",
+  "pt-BR": "Pegue o mais leve. Deve parecer fácil.",
+  "it": "Prendi il più leggero. Deve sembrarti facile.",
+  "ja": "いちばん軽いものを。楽に感じる重さで。"
+ },
+ "Take the lightest pair. It should feel easy.": {
+  "de": "Nimm das leichteste Paar. Es soll sich leicht anfühlen.",
+  "es": "Toma el par más ligero. Debe sentirse fácil.",
+  "fr": "Prends la paire la plus légère. Ça doit sembler facile.",
+  "pt-BR": "Pegue o par mais leve. Deve parecer fácil.",
+  "it": "Prendi la coppia più leggera. Deve sembrarti facile.",
+  "ja": "いちばん軽いペアを。楽に感じる重さで。"
+ },
+ "Tap Finish to save it.": {
+  "de": "Tipp auf Beenden, um es zu speichern.",
+  "es": "Toca Terminar para guardarlo.",
+  "fr": "Touche Terminer pour l'enregistrer.",
+  "pt-BR": "Toque em Terminar para salvar.",
+  "it": "Tocca Fine per salvarlo.",
+  "ja": "「終了」をタップして保存。"
+ },
+ "That didn't save. Tap Done again.": {
+  "de": "Das wurde nicht gespeichert. Tipp noch mal auf Fertig.",
+  "es": "No se guardó. Toca Hecho otra vez.",
+  "fr": "Ça n'a pas été enregistré. Touche encore Terminé.",
+  "pt-BR": "Não salvou. Toque em Concluído de novo.",
+  "it": "Non è stato salvato. Tocca di nuovo Fatto.",
+  "ja": "保存できませんでした。もう一度「完了」をタップ。"
+ },
+ "The last ones were hard": {
+  "de": "Die letzten waren schwer",
+  "es": "Las últimas costaron",
+  "fr": "Les dernières étaient dures",
+  "pt-BR": "As últimas foram difíceis",
+  "it": "Le ultime erano dure",
+  "ja": "最後のほうがきつかった"
+ },
+ "Then a W. Hold each one briefly.": {
+  "de": "Dann zum W. Jede kurz halten.",
+  "es": "Luego en W. Aguanta cada una un momento.",
+  "fr": "Puis en W. Tiens chacune un instant.",
+  "pt-BR": "Depois em W. Segure cada uma um pouco.",
+  "it": "Poi a W. Tieni ognuna un attimo.",
+  "ja": "次にW。それぞれ少しキープ。"
+ },
+ "Then a W. Lower them slowly each time.": {
+  "de": "Dann zum W. Jedes Mal langsam ablassen.",
+  "es": "Luego en W. Bájalos despacio cada vez.",
+  "fr": "Puis en W. Redescends lentement à chaque fois.",
+  "pt-BR": "Depois em W. Desça devagar toda vez.",
+  "it": "Poi a W. Abbassale lentamente ogni volta.",
+  "ja": "次にW。毎回ゆっくり下ろす。"
+ },
+ "Then go back the other way.": {
+  "de": "Dann in die andere Richtung zurück.",
+  "es": "Luego vuelve hacia el otro lado.",
+  "fr": "Puis reviens dans l'autre sens.",
+  "pt-BR": "Depois volte para o outro lado.",
+  "it": "Poi torna dall'altra parte.",
+  "ja": "それから反対方向へ戻る。"
+ },
+ "Then hold a T, then a W.": {
+  "de": "Dann ein T halten, dann ein W.",
+  "es": "Luego aguanta en T y después en W.",
+  "fr": "Puis tiens en T, puis en W.",
+  "pt-BR": "Depois segure em T e em W.",
+  "it": "Poi tieni una T, poi una W.",
+  "ja": "次にT、次にWでキープ。"
+ },
+ "Then let it sink down. Keep breathing.": {
+  "de": "Dann lass ihn sinken. Atme weiter.",
+  "es": "Luego deja que baje. Sigue respirando.",
+  "fr": "Puis laisse-le descendre. Continue de respirer.",
+  "pt-BR": "Depois deixe descer. Continue respirando.",
+  "it": "Poi lasciala scendere. Continua a respirare.",
+  "ja": "それから下に沈める。呼吸は続ける。"
+ },
+ "Then the other leg.": {
+  "de": "Dann das andere Bein.",
+  "es": "Luego la otra pierna.",
+  "fr": "Puis l'autre jambe.",
+  "pt-BR": "Depois a outra perna.",
+  "it": "Poi l'altra gamba.",
+  "ja": "次に反対の脚。"
+ },
+ "Then the other way, then the other leg.": {
+  "de": "Dann andersherum, dann das andere Bein.",
+  "es": "Luego al revés y después la otra pierna.",
+  "fr": "Puis dans l'autre sens, puis l'autre jambe.",
+  "pt-BR": "Depois ao contrário e a outra perna.",
+  "it": "Poi nell'altro verso, poi l'altra gamba.",
+  "ja": "次に逆回り、そのあと反対の脚。"
+ },
+ "These train the same.": {
+  "de": "Die trainieren dasselbe.",
+  "es": "Estos entrenan lo mismo.",
+  "fr": "Ceux-ci travaillent la même chose.",
+  "pt-BR": "Estes treinam a mesma coisa.",
+  "it": "Questi allenano la stessa cosa.",
+  "ja": "どれも同じ部分を鍛えます。"
+ },
+ "This can't be undone.": {
+  "de": "Das lässt sich nicht rückgängig machen.",
+  "es": "No se puede deshacer.",
+  "fr": "C'est définitif.",
+  "pt-BR": "Não dá para desfazer.",
+  "it": "Non si può annullare.",
+  "ja": "元に戻せません。"
+ },
+ "Too heavy": {
+  "de": "Zu schwer",
+  "es": "Muy pesado",
+  "fr": "Trop lourd",
+  "pt-BR": "Pesado demais",
+  "it": "Troppo pesante",
+  "ja": "重すぎる"
+ },
+ "Too light": {
+  "de": "Zu leicht",
+  "es": "Muy ligero",
+  "fr": "Trop léger",
+  "pt-BR": "Leve demais",
+  "it": "Troppo leggero",
+  "ja": "軽すぎる"
+ },
+ "Touch one shoulder with the other hand.": {
+  "de": "Tipp mit der anderen Hand an eine Schulter.",
+  "es": "Toca un hombro con la mano contraria.",
+  "fr": "Touche une épaule avec la main opposée.",
+  "pt-BR": "Toque um ombro com a mão contrária.",
+  "it": "Tocca una spalla con la mano opposta.",
+  "ja": "反対の手で肩にさわる。"
+ },
+ "Turn away, then turn back and throw.": {
+  "de": "Dreh dich weg, dann zurück und wirf.",
+  "es": "Gira hacia afuera, vuelve y lanza.",
+  "fr": "Tourne-toi à l'opposé, puis reviens et lance.",
+  "pt-BR": "Gire para longe, volte e jogue.",
+  "it": "Girati via, poi torna e lancia.",
+  "ja": "壁から離れるようにひねり、戻しながら投げる。"
+ },
+ "Turn both knees to the other side.": {
+  "de": "Dreh beide Knie zur anderen Seite.",
+  "es": "Gira las dos rodillas al otro lado.",
+  "fr": "Bascule les deux genoux de l'autre côté.",
+  "pt-BR": "Vire os dois joelhos para o outro lado.",
+  "it": "Gira le ginocchia dall'altro lato.",
+  "ja": "両膝を反対側に倒す。"
+ },
+ "Turn from your back foot. Push the ball.": {
+  "de": "Dreh dich aus dem hinteren Fuß. Stoß den Ball.",
+  "es": "Gira desde el pie de atrás. Empuja el balón.",
+  "fr": "Tourne à partir du pied arrière. Pousse le ballon.",
+  "pt-BR": "Gire a partir do pé de trás. Empurre a bola.",
+  "it": "Gira dal piede dietro. Spingi la palla.",
+  "ja": "後ろ足から回って、ボールを押し出す。"
+ },
+ "Turn your hips and throw from below.": {
+  "de": "Dreh die Hüfte und wirf von unten.",
+  "es": "Gira la cadera y lanza desde abajo.",
+  "fr": "Tourne les hanches et lance par en dessous.",
+  "pt-BR": "Gire o quadril e jogue por baixo.",
+  "it": "Gira il bacino e lancia dal basso.",
+  "ja": "腰を回して下から投げる。"
+ },
+ "Turn your hips open, then closed.": {
+  "de": "Dreh die Hüfte auf und wieder zu.",
+  "es": "Abre la cadera y luego ciérrala.",
+  "fr": "Ouvre les hanches, puis referme.",
+  "pt-BR": "Abra o quadril e depois feche.",
+  "it": "Apri il bacino, poi chiudilo.",
+  "ja": "腰を開いて、閉じる。"
+ },
+ "Type a number": {
+  "de": "Zahl eintippen",
+  "es": "Escribe un número",
+  "fr": "Saisis un nombre",
+  "pt-BR": "Digite um número",
+  "it": "Scrivi un numero",
+  "ja": "数を入力"
+ },
+ "Type it": {
+  "de": "Eintippen",
+  "es": "Escribirlo",
+  "fr": "Le saisir",
+  "pt-BR": "Digitar",
+  "it": "Scrivilo",
+  "ja": "入力する"
+ },
+ "Units": {
+  "de": "Einheiten",
+  "es": "Unidades",
+  "fr": "Unités",
+  "pt-BR": "Unidades",
+  "it": "Unità",
+  "ja": "単位"
+ },
+ "Upper back on a bench or sofa.": {
+  "de": "Oberer Rücken auf eine Bank oder ein Sofa.",
+  "es": "Parte alta de la espalda en un banco o sofá.",
+  "fr": "Haut du dos sur un banc ou un canapé.",
+  "pt-BR": "Parte alta das costas num banco ou sofá.",
+  "it": "Parte alta della schiena su panca o divano.",
+  "ja": "ベンチかソファに背中の上部を乗せる。"
+ },
+ "Upper back on the bench, bar on your hips.": {
+  "de": "Oberer Rücken auf die Bank, Stange auf der Hüfte.",
+  "es": "Parte alta de la espalda en el banco, barra en la cadera.",
+  "fr": "Haut du dos sur le banc, barre sur les hanches.",
+  "pt-BR": "Parte alta das costas no banco, barra no quadril.",
+  "it": "Parte alta della schiena sulla panca, bilanciere sul bacino.",
+  "ja": "背中の上部をベンチに、バーは腰の上。"
+ },
+ "Use %@": {
+  "de": "%@ nehmen",
+  "es": "Usar %@",
+  "fr": "Prendre %@",
+  "pt-BR": "Usar %@",
+  "it": "Usa %@",
+  "ja": "%@にする"
+ },
+ "Use less weight": {
+  "de": "Weniger Gewicht nehmen",
+  "es": "Usar menos peso",
+  "fr": "Prendre moins lourd",
+  "pt-BR": "Usar menos peso",
+  "it": "Usa meno peso",
+  "ja": "軽くする"
+ },
+ "Use your voice": {
+  "de": "Stimme benutzen",
+  "es": "Usar la voz",
+  "fr": "Utiliser ta voix",
+  "pt-BR": "Usar a voz",
+  "it": "Usa la voce",
+  "ja": "声で操作"
+ },
+ "Very easy": {
+  "de": "Sehr leicht",
+  "es": "Muy fácil",
+  "fr": "Très facile",
+  "pt-BR": "Muito fácil",
+  "it": "Molto facile",
+  "ja": "とても楽"
+ },
+ "Walk tall, shoulders back.": {
+  "de": "Geh aufrecht, Schultern zurück.",
+  "es": "Camina recto, hombros atrás.",
+  "fr": "Marche bien droit, épaules en arrière.",
+  "pt-BR": "Ande reto, ombros para trás.",
+  "it": "Cammina dritto, spalle indietro.",
+  "ja": "背すじを伸ばし、肩を引いて歩く。"
+ },
+ "Warm-up done.": {
+  "de": "Aufwärmen fertig.",
+  "es": "Calentamiento hecho.",
+  "fr": "Échauffement terminé.",
+  "pt-BR": "Aquecimento feito.",
+  "it": "Riscaldamento fatto.",
+  "ja": "ウォームアップ完了。"
+ },
+ "We couldn't bring back the rest. Add what's missing.": {
+  "de": "Der Rest ließ sich nicht zurückholen. Füg hinzu, was fehlt.",
+  "es": "No pudimos recuperar el resto. Añade lo que falta.",
+  "fr": "Impossible de récupérer le reste. Ajoute ce qui manque.",
+  "pt-BR": "Não deu para recuperar o resto. Adicione o que falta.",
+  "it": "Non siamo riusciti a recuperare il resto. Aggiungi ciò che manca.",
+  "ja": "残りを復元できませんでした。足りないものを追加してください。"
+ },
+ "What do you want to get better at?": {
+  "de": "Worin willst du besser werden?",
+  "es": "¿En qué quieres mejorar?",
+  "fr": "En quoi veux-tu progresser ?",
+  "pt-BR": "No que você quer melhorar?",
+  "it": "In cosa vuoi migliorare?",
+  "ja": "何をうまくなりたい？"
+ },
+ "Which weight was it?": {
+  "de": "Welches Gewicht war es?",
+  "es": "¿Qué peso era?",
+  "fr": "C'était quel poids ?",
+  "pt-BR": "Qual era o peso?",
+  "it": "Che peso era?",
+  "ja": "重さはいくつだった？"
+ },
+ "Work, but in control": {
+  "de": "Anstrengend, aber im Griff",
+  "es": "Esfuerzo, pero con control",
+  "fr": "Du travail, mais maîtrisé",
+  "pt-BR": "Esforço, mas sob controle",
+  "it": "Impegno, ma sotto controllo",
+  "ja": "きついけど余裕はある"
+ },
+ "Workout done.": {
+  "de": "Workout geschafft.",
+  "es": "Entrenamiento hecho.",
+  "fr": "Séance terminée.",
+  "pt-BR": "Treino feito.",
+  "it": "Allenamento fatto.",
+  "ja": "ワークアウト完了。"
+ },
+ "Yes, a bit more": {
+  "de": "Ja, etwas mehr",
+  "es": "Sí, un poco más",
+  "fr": "Oui, un peu plus",
+  "pt-BR": "Sim, um pouco mais",
+  "it": "Sì, un po' di più",
+  "ja": "はい、もう少し"
+ },
+ "You can go there now.": {
+  "de": "Du kannst schon hingehen.",
+  "es": "Ya puedes ir allí.",
+  "fr": "Tu peux y aller maintenant.",
+  "pt-BR": "Você já pode ir até lá.",
+  "it": "Puoi già andarci.",
+  "ja": "今のうちに移動できます。"
+ },
+ "You have everything.": {
+  "de": "Du hast alles.",
+  "es": "Tienes todo.",
+  "fr": "Tu as tout.",
+  "pt-BR": "Você tem tudo.",
+  "it": "Hai tutto.",
+  "ja": "必要なものはそろっています。"
+ },
+ "You may swap in a coach's workout.": {
+  "de": "Auch im Workout vom Coach darfst du tauschen.",
+  "es": "También puedes cambiar en un entrenamiento del coach.",
+  "fr": "Tu peux aussi changer dans une séance du coach.",
+  "pt-BR": "Você também pode trocar num treino do coach.",
+  "it": "Puoi cambiare anche in un allenamento del coach.",
+  "ja": "コーチのワークアウトでも替えて大丈夫です。"
+ },
+ "You need: %@": {
+  "de": "Du brauchst: %@",
+  "es": "Necesitas: %@",
+  "fr": "Il te faut : %@",
+  "pt-BR": "Você precisa de: %@",
+  "it": "Ti serve: %@",
+  "ja": "必要なもの：%@"
+ },
+ "You reported pain, so no more weight today. Stop if it hurts.": {
+  "de": "Du hast Schmerzen gemeldet, deshalb heute nicht mehr Gewicht. Hör auf, wenn es wehtut.",
+  "es": "Dijiste que te duele, así que hoy no hay más peso. Para si duele.",
+  "fr": "Tu as signalé une douleur, donc pas plus de poids aujourd'hui. Arrête si ça fait mal.",
+  "pt-BR": "Você relatou dor, então hoje sem mais peso. Pare se doer.",
+  "it": "Hai segnalato dolore, quindi oggi niente peso in più. Fermati se fa male.",
+  "ja": "痛みがあるとのことなので、今日は重さを増やしません。痛んだらやめよう。"
+ },
+ "You reported pain, so nothing goes up today. Stop if it hurts.": {
+  "de": "Du hast Schmerzen gemeldet, deshalb steigt heute nichts. Hör auf, wenn es wehtut.",
+  "es": "Dijiste que te duele, así que hoy no sube nada. Para si duele.",
+  "fr": "Tu as signalé une douleur, donc rien n'augmente aujourd'hui. Arrête si ça fait mal.",
+  "pt-BR": "Você relatou dor, então hoje nada aumenta. Pare se doer.",
+  "it": "Hai segnalato dolore, quindi oggi non aumenta niente. Fermati se fa male.",
+  "ja": "痛みがあるとのことなので、今日は何も増やしません。痛んだらやめよう。"
+ },
+ "You've done %@ strength workouts.": {
+  "de": "Du hast %@ Kraft-Workouts gemacht.",
+  "es": "Has hecho %@ entrenamientos de fuerza.",
+  "fr": "Tu as fait %@ séances de musculation.",
+  "pt-BR": "Você fez %@ treinos de força.",
+  "it": "Hai fatto %@ allenamenti di forza.",
+  "ja": "筋力ワークアウトを%@回やりました。"
+ },
+ "Your phone can't understand speech without internet yet.": {
+  "de": "Dein Handy versteht Sprache noch nicht ohne Internet.",
+  "es": "Tu teléfono aún no entiende la voz sin internet.",
+  "fr": "Ton téléphone ne comprend pas encore la voix sans internet.",
+  "pt-BR": "Seu celular ainda não entende fala sem internet.",
+  "it": "Il tuo telefono non capisce ancora la voce senza internet.",
+  "ja": "このスマホはまだオフラインで音声を認識できません。"
+ },
+ "Your watch says: %@. How it felt decides.": {
+  "de": "Deine Uhr sagt: %@. Dein Gefühl entscheidet.",
+  "es": "Tu reloj dice: %@. Decide cómo lo sentiste.",
+  "fr": "Ta montre dit : %@. C'est ton ressenti qui compte.",
+  "pt-BR": "Seu relógio diz: %@. O que você sentiu decide.",
+  "it": "Il tuo orologio dice: %@. Decide come ti sei sentito.",
+  "ja": "ウォッチの判定：%@。決めるのはあなたの感覚です。"
+ },
+ "Your workouts can grow a little now.": {
+  "de": "Deine Workouts können jetzt etwas wachsen.",
+  "es": "Tus entrenamientos ya pueden crecer un poco.",
+  "fr": "Tes séances peuvent maintenant augmenter un peu.",
+  "pt-BR": "Seus treinos já podem crescer um pouco.",
+  "it": "I tuoi allenamenti ora possono crescere un po'.",
+  "ja": "ワークアウトを少し増やせるようになりました。"
+ },
+ "a partner": {
+  "de": "einen Partner",
+  "es": "un compañero",
+  "fr": "un partenaire",
+  "pt-BR": "um parceiro",
+  "it": "un compagno",
+  "ja": "パートナー"
+ },
+ "a wall": {
+  "de": "eine Wand",
+  "es": "una pared",
+  "fr": "un mur",
+  "pt-BR": "uma parede",
+  "it": "un muro",
+  "ja": "壁"
+ },
+ "all plates together": {
+  "de": "alle Scheiben zusammen",
+  "es": "todos los discos juntos",
+  "fr": "tous les disques ensemble",
+  "pt-BR": "todas as anilhas juntas",
+  "it": "tutti i dischi insieme",
+  "ja": "プレートの合計"
+ },
+ "bar and plates together": {
+  "de": "Stange und Scheiben zusammen",
+  "es": "barra y discos juntos",
+  "fr": "barre et disques ensemble",
+  "pt-BR": "barra e anilhas juntas",
+  "it": "bilanciere e dischi insieme",
+  "ja": "バーとプレートの合計"
+ },
+ "bar at hip height": {
+  "de": "Stange auf Hüfthöhe",
+  "es": "barra a la altura de la cadera",
+  "fr": "barre à hauteur de hanche",
+  "pt-BR": "barra na altura do quadril",
+  "it": "sbarra all'altezza del bacino",
+  "ja": "腰の高さのバー"
+ },
+ "battle rope": {
+  "de": "Battle Rope",
+  "es": "cuerda de batalla",
+  "fr": "corde ondulatoire",
+  "pt-BR": "corda naval",
+  "it": "battle rope",
+  "ja": "バトルロープ"
+ },
+ "bumper plates": {
+  "de": "Gummischeiben",
+  "es": "discos bumper",
+  "fr": "disques bumper",
+  "pt-BR": "anilhas de borracha",
+  "it": "dischi bumper",
+  "ja": "バンパープレート"
+ },
+ "cable machine": {
+  "de": "Kabelzug",
+  "es": "máquina de poleas",
+  "fr": "poulie",
+  "pt-BR": "máquina de cabos",
+  "it": "macchina ai cavi",
+  "ja": "ケーブルマシン"
+ },
+ "each hand": {
+  "de": "pro Hand",
+  "es": "cada mano",
+  "fr": "par main",
+  "pt-BR": "cada mão",
+  "it": "per mano",
+  "ja": "片手ごと"
+ },
+ "foam roller": {
+  "de": "Faszienrolle",
+  "es": "rodillo de espuma",
+  "fr": "rouleau de massage",
+  "pt-BR": "rolo de espuma",
+  "it": "foam roller",
+  "ja": "フォームローラー"
+ },
+ "jump rope": {
+  "de": "Springseil",
+  "es": "comba",
+  "fr": "corde à sauter",
+  "pt-BR": "corda de pular",
+  "it": "corda per saltare",
+  "ja": "なわとび"
+ },
+ "landmine bar": {
+  "de": "Landmine-Stange",
+  "es": "barra landmine",
+  "fr": "barre landmine",
+  "pt-BR": "barra landmine",
+  "it": "bilanciere landmine",
+  "ja": "ランドマインバー"
+ },
+ "leg curl machine": {
+  "de": "Beinbeuger-Maschine",
+  "es": "máquina de curl femoral",
+  "fr": "machine à leg curl",
+  "pt-BR": "mesa flexora",
+  "it": "macchina per leg curl",
+  "ja": "レッグカールマシン"
+ },
+ "medicine ball": {
+  "de": "Medizinball",
+  "es": "balón medicinal",
+  "fr": "médecine-ball",
+  "pt-BR": "bola medicinal",
+  "it": "palla medica",
+  "ja": "メディシンボール"
+ },
+ "mini band": {
+  "de": "Mini-Band",
+  "es": "mini banda",
+  "fr": "mini-élastique",
+  "pt-BR": "mini band",
+  "it": "mini band",
+  "ja": "ミニバンド"
+ },
+ "one dumbbell": {
+  "de": "eine Hantel",
+  "es": "una mancuerna",
+  "fr": "un haltère",
+  "pt-BR": "um halter",
+  "it": "un manubrio",
+  "ja": "ダンベル1つ"
+ },
+ "one weight": {
+  "de": "ein Gewicht",
+  "es": "un peso",
+  "fr": "un poids",
+  "pt-BR": "um peso",
+  "it": "un peso",
+  "ja": "重り1つ"
+ },
+ "pulldown machine": {
+  "de": "Latzug",
+  "es": "máquina de jalones",
+  "fr": "machine de tirage",
+  "pt-BR": "puxador alto",
+  "it": "lat machine",
+  "ja": "ラットプルダウンマシン"
+ },
+ "reverse hyper machine": {
+  "de": "Reverse-Hyper-Maschine",
+  "es": "máquina de reverse hyper",
+  "fr": "machine reverse hyper",
+  "pt-BR": "máquina reverse hyper",
+  "it": "macchina reverse hyper",
+  "ja": "リバースハイパーマシン"
+ },
+ "squat rack": {
+  "de": "Kniebeugenständer",
+  "es": "rack de sentadillas",
+  "fr": "rack à squat",
+  "pt-BR": "rack de agachamento",
+  "it": "rack per squat",
+  "ja": "スクワットラック"
+ },
+ "tap to type": {
+  "de": "tippen und eingeben",
+  "es": "toca y escribe",
+  "fr": "touche pour saisir",
+  "pt-BR": "toque e digite",
+  "it": "tocca e scrivi",
+  "ja": "タップして入力"
+ },
+ "the ball": {
+  "de": "der Ball",
+  "es": "el balón",
+  "fr": "le ballon",
+  "pt-BR": "a bola",
+  "it": "la palla",
+  "ja": "ボール"
+ },
+ "the number at the pin": {
+  "de": "die Zahl am Stift",
+  "es": "el número del pasador",
+  "fr": "le chiffre à la goupille",
+  "pt-BR": "o número no pino",
+  "it": "il numero sul perno",
+  "ja": "ピンの位置の数字"
+ },
+ "trap bar": {
+  "de": "Trap Bar",
+  "es": "barra hexagonal",
+  "fr": "barre hexagonale",
+  "pt-BR": "barra hexagonal",
+  "it": "trap bar",
+  "ja": "トラップバー"
+ },
+ "weight plate": {
+  "de": "Hantelscheibe",
+  "es": "disco",
+  "fr": "disque",
+  "pt-BR": "anilha",
+  "it": "disco",
+  "ja": "ウェイトプレート"
+ },
+ "Watch out": {
+  "de": "Pass auf",
+  "es": "Ten cuidado",
+  "fr": "Attention",
+  "pt-BR": "Cuidado",
+  "it": "Attenzione",
+  "ja": "気をつけること"
+ },
+ "More tips": {
+  "de": "Mehr Tipps",
+  "es": "Más consejos",
+  "fr": "Plus de conseils",
+  "pt-BR": "Mais dicas",
+  "it": "Altri consigli",
+  "ja": "もっとコツを見る"
+ },
+ "Show all": {
+  "de": "Alle anzeigen",
+  "es": "Mostrar todo",
+  "fr": "Tout afficher",
+  "pt-BR": "Mostrar tudo",
+  "it": "Mostra tutto",
+  "ja": "すべて表示"
+ },
+ "Good for: %@": {
+  "de": "Gut für: %@",
+  "es": "Bueno para: %@",
+  "fr": "Utile pour : %@",
+  "pt-BR": "Bom para: %@",
+  "it": "Utile per: %@",
+  "ja": "効果：%@"
+ },
+ "Harder: %@": {
+  "de": "Schwerer: %@",
+  "es": "Más difícil: %@",
+  "fr": "Plus difficile : %@",
+  "pt-BR": "Mais difícil: %@",
+  "it": "Più difficile: %@",
+  "ja": "難しくする：%@"
+ }
+}

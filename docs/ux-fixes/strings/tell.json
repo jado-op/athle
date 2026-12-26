@@ -1,0 +1,1274 @@
+{
+ "%@ is already a day off.": {
+  "de": "%@ ist schon ein freier Tag.",
+  "es": "%@ ya es un día libre.",
+  "fr": "%@ : c'est déjà un jour de repos.",
+  "pt-BR": "%@ já é um dia livre.",
+  "it": "%@ è già un giorno libero.",
+  "ja": "%@はすでに休みの日です。"
+ },
+ "%@ on Saturday": {
+  "de": "%@ am Samstag",
+  "es": "%@ el sábado",
+  "fr": "%@ samedi",
+  "pt-BR": "%@ no sábado",
+  "it": "%@ sabato",
+  "ja": "土曜日に%@"
+ },
+ "%@ on Saturday at 4": {
+  "de": "%@ am Samstag um 16 Uhr",
+  "es": "%@ el sábado a las 4",
+  "fr": "%@ samedi à 16h",
+  "pt-BR": "%@ no sábado às 16h",
+  "it": "%@ sabato alle 16",
+  "ja": "土曜日16時に%@"
+ },
+ "%@, light on the legs": {
+  "de": "%@, wenig für die Beine",
+  "es": "%@, suave para las piernas",
+  "fr": "%@, léger pour les jambes",
+  "pt-BR": "%@, leve para as pernas",
+  "it": "%@, leggero per le gambe",
+  "ja": "%@（脚は軽め）"
+ },
+ "A few easy weeks, then you build again.": {
+  "de": "Ein paar leichte Wochen, dann baust du wieder auf.",
+  "es": "Unas semanas suaves y luego vuelves a progresar.",
+  "fr": "Quelques semaines légères, puis tu progresses à nouveau.",
+  "pt-BR": "Algumas semanas leves, depois você volta a evoluir.",
+  "it": "Qualche settimana leggera, poi ricominci a costruire.",
+  "ja": "数週間は軽めにして、そのあとまた積み上げます。"
+ },
+ "A little tired: %@": {
+  "de": "Etwas müde: %@",
+  "es": "Un poco cansado: %@",
+  "fr": "Un peu fatigué : %@",
+  "pt-BR": "Um pouco cansado: %@",
+  "it": "Un po' stanco: %@",
+  "ja": "少し疲れている：%@"
+ },
+ "A pause after a head injury ends in the Safety Center, once a doctor cleared you.": {
+  "de": "Eine Pause nach einer Kopfverletzung endet im Sicherheitsbereich, wenn ein Arzt dich freigegeben hat.",
+  "es": "Una pausa por un golpe en la cabeza termina en el Centro de seguridad, cuando un médico te dé el alta.",
+  "fr": "Une pause après une blessure à la tête se termine dans le Centre de sécurité, une fois qu'un médecin a donné son accord.",
+  "pt-BR": "Uma pausa por lesão na cabeça termina na Central de segurança, depois que um médico liberar você.",
+  "it": "Una pausa dopo un colpo alla testa finisce nel Centro sicurezza, quando un medico ti dà il via libera.",
+  "ja": "頭のけがによる休止は、医師の許可が出たあと、セーフティセンターで解除します。"
+ },
+ "ATHLE didn't get that. Nothing was saved. Try one of these:": {
+  "de": "ATHLE hat das nicht verstanden. Nichts wurde gespeichert. Versuch eins davon:",
+  "es": "ATHLE no lo entendió. No se guardó nada. Prueba con uno de estos:",
+  "fr": "ATHLE n'a pas compris. Rien n'a été enregistré. Essaie l'un de ceux-ci :",
+  "pt-BR": "O ATHLE não entendeu. Nada foi salvo. Tente um destes:",
+  "it": "ATHLE non ha capito. Non è stato salvato nulla. Prova uno di questi:",
+  "ja": "ATHLEは理解できませんでした。何も保存されていません。次から試してみてください："
+ },
+ "Add to your %@ workout": {
+  "de": "Zum Workout um %@ dazu",
+  "es": "Añadir a tu entrenamiento de las %@",
+  "fr": "Ajouter à ta séance de %@",
+  "pt-BR": "Adicionar ao seu treino das %@",
+  "it": "Aggiungi all'allenamento delle %@",
+  "ja": "%@のワークアウトに追加"
+ },
+ "Added to your push-ups.": {
+  "de": "Zu deinen Liegestützen gezählt.",
+  "es": "Añadido a tus flexiones.",
+  "fr": "Ajouté à tes pompes.",
+  "pt-BR": "Somado às suas flexões.",
+  "it": "Aggiunto ai tuoi piegamenti.",
+  "ja": "腕立て伏せに加えました。"
+ },
+ "Change what I wrote": {
+  "de": "Meinen Text ändern",
+  "es": "Cambiar lo que escribí",
+  "fr": "Modifier mon texte",
+  "pt-BR": "Mudar o que escrevi",
+  "it": "Modifica quello che ho scritto",
+  "ja": "書いた内容を変える"
+ },
+ "Chest pain, or trouble breathing": {
+  "de": "Schmerzen in der Brust oder Probleme beim Atmen",
+  "es": "Dolor en el pecho o dificultad para respirar",
+  "fr": "Douleur à la poitrine ou difficulté à respirer",
+  "pt-BR": "Dor no peito ou dificuldade para respirar",
+  "it": "Dolore al petto o difficoltà a respirare",
+  "ja": "胸の痛み、または息が苦しい"
+ },
+ "Did we get this right?": {
+  "de": "Haben wir das richtig verstanden?",
+  "es": "¿Lo entendimos bien?",
+  "fr": "On a bien compris ?",
+  "pt-BR": "Entendemos certo?",
+  "it": "Abbiamo capito bene?",
+  "ja": "これで合っていますか？"
+ },
+ "Did you hit your head?": {
+  "de": "Hast du dir den Kopf gestoßen?",
+  "es": "¿Te golpeaste la cabeza?",
+  "fr": "T'es-tu cogné la tête ?",
+  "pt-BR": "Você bateu a cabeça?",
+  "it": "Hai battuto la testa?",
+  "ja": "頭を打ちましたか？"
+ },
+ "Don't save": {
+  "de": "Nicht speichern",
+  "es": "No guardar",
+  "fr": "Ne pas enregistrer",
+  "pt-BR": "Não salvar",
+  "it": "Non salvare",
+  "ja": "保存しない"
+ },
+ "Easier training before it.": {
+  "de": "Davor wird das Training leichter.",
+  "es": "Entrenamiento más suave antes.",
+  "fr": "Entraînement plus léger avant.",
+  "pt-BR": "Treino mais leve antes.",
+  "it": "Allenamento più leggero prima.",
+  "ja": "その前は軽めのトレーニングになります。"
+ },
+ "Easier work there. We ask again tomorrow.": {
+  "de": "Dort wird es leichter. Morgen fragen wir nach.",
+  "es": "Trabajo más suave ahí. Mañana volvemos a preguntar.",
+  "fr": "Travail plus léger à cet endroit. On redemande demain.",
+  "pt-BR": "Trabalho mais leve ali. Amanhã perguntamos de novo.",
+  "it": "Lì si lavora più leggero. Domani lo chiediamo di nuovo.",
+  "ja": "そこは軽めにします。明日また聞きます。"
+ },
+ "Easy first days. Still feeling off? Rest longer.": {
+  "de": "Die ersten Tage sind leicht. Noch nicht ganz fit? Ruh dich länger aus.",
+  "es": "Primeros días suaves. ¿Aún no estás bien? Descansa más.",
+  "fr": "Premiers jours en douceur. Pas encore en forme ? Repose-toi plus longtemps.",
+  "pt-BR": "Primeiros dias leves. Ainda não está bem? Descanse mais.",
+  "it": "Primi giorni leggeri. Non stai ancora bene? Riposa di più.",
+  "ja": "最初の数日は軽めです。まだ調子が悪ければ、もっと休みましょう。"
+ },
+ "Everywhere": {
+  "de": "Überall",
+  "es": "En todo el cuerpo",
+  "fr": "Partout",
+  "pt-BR": "No corpo todo",
+  "it": "Dappertutto",
+  "ja": "全身"
+ },
+ "Feeling better": {
+  "de": "Es geht mir besser",
+  "es": "Me siento mejor",
+  "fr": "Je me sens mieux",
+  "pt-BR": "Estou melhor",
+  "it": "Mi sento meglio",
+  "ja": "よくなった"
+ },
+ "Fewer, shorter workouts that week.": {
+  "de": "Weniger und kürzere Workouts in der Woche.",
+  "es": "Menos entrenamientos y más cortos esa semana.",
+  "fr": "Moins de séances, et plus courtes, cette semaine-là.",
+  "pt-BR": "Menos treinos e mais curtos nessa semana.",
+  "it": "Meno allenamenti e più brevi quella settimana.",
+  "ja": "その週はワークアウトを減らして短くします。"
+ },
+ "Free, confidential help": {
+  "de": "Kostenlose, vertrauliche Hilfe",
+  "es": "Ayuda gratuita y confidencial",
+  "fr": "Aide gratuite et confidentielle",
+  "pt-BR": "Ajuda gratuita e confidencial",
+  "it": "Aiuto gratuito e riservato",
+  "ja": "無料・秘密厳守の相談先"
+ },
+ "Goals: %@": {
+  "de": "Ziele: %@",
+  "es": "Objetivos: %@",
+  "fr": "Objectifs : %@",
+  "pt-BR": "Objetivos: %@",
+  "it": "Obiettivi: %@",
+  "ja": "目標：%@"
+ },
+ "Good. Nothing to change.": {
+  "de": "Gut. Es ändert sich nichts.",
+  "es": "Bien. No hay nada que cambiar.",
+  "fr": "Bien. Rien à changer.",
+  "pt-BR": "Que bom. Nada a mudar.",
+  "it": "Bene. Non cambia nulla.",
+  "ja": "よかったです。変更はありません。"
+ },
+ "Good. Say it's gone in your check-in too. Training then comes back step by step.": {
+  "de": "Gut. Sag auch im Check-in, dass es weg ist. Dann kommt das Training Schritt für Schritt zurück.",
+  "es": "Bien. Di también en tu check-in que ya no duele. Así el entrenamiento vuelve paso a paso.",
+  "fr": "Bien. Dis aussi dans ton check-in que c'est passé. L'entraînement revient alors étape par étape.",
+  "pt-BR": "Que bom. Diga também no check-in que passou. Assim o treino volta passo a passo.",
+  "it": "Bene. Dillo anche nel check-in che è passato. Così l'allenamento torna un passo alla volta.",
+  "ja": "よかったです。チェックインでも痛みがなくなったと答えてください。少しずつトレーニングに戻ります。"
+ },
+ "Got it. Nothing in your plan changes.": {
+  "de": "Verstanden. An deinem Plan ändert sich nichts.",
+  "es": "Entendido. Tu plan no cambia.",
+  "fr": "Compris. Rien ne change dans ton plan.",
+  "pt-BR": "Entendi. Nada muda no seu plano.",
+  "it": "Capito. Il tuo piano non cambia.",
+  "ja": "わかりました。プランは変わりません。"
+ },
+ "Head: a knock, or feeling dizzy": {
+  "de": "Kopf: gestoßen, oder dir ist schwindelig",
+  "es": "Cabeza: un golpe o mareo",
+  "fr": "Tête : un choc ou des vertiges",
+  "pt-BR": "Cabeça: uma pancada ou tontura",
+  "it": "Testa: un colpo, o ti gira la testa",
+  "ja": "頭：ぶつけた、またはめまいがする"
+ },
+ "How hard?": {
+  "de": "Wie anstrengend?",
+  "es": "¿Qué tan duro?",
+  "fr": "Quelle intensité ?",
+  "pt-BR": "Quão puxado?",
+  "it": "Quanto è stato duro?",
+  "ja": "きつさは？"
+ },
+ "How long? (optional)": {
+  "de": "Wie lange? (optional)",
+  "es": "¿Cuánto tiempo? (opcional)",
+  "fr": "Combien de temps ? (facultatif)",
+  "pt-BR": "Quanto tempo? (opcional)",
+  "it": "Per quanto tempo? (facoltativo)",
+  "ja": "時間は？（任意）"
+ },
+ "How was practice?": {
+  "de": "Wie war das Teamtraining?",
+  "es": "¿Cómo fue el entrenamiento?",
+  "fr": "Comment était l'entraînement ?",
+  "pt-BR": "Como foi o treino?",
+  "it": "Com'è andato l'allenamento?",
+  "ja": "練習はどうでしたか？"
+ },
+ "I can't train": {
+  "de": "Ich kann nicht trainieren",
+  "es": "No puedo entrenar",
+  "fr": "Je ne peux pas m'entraîner",
+  "pt-BR": "Não posso treinar",
+  "it": "Non posso allenarmi",
+  "ja": "トレーニングできない"
+ },
+ "I did a workout": {
+  "de": "Ich habe ein Workout gemacht",
+  "es": "Hice un entrenamiento",
+  "fr": "J'ai fait une séance",
+  "pt-BR": "Fiz um treino",
+  "it": "Ho fatto un allenamento",
+  "ja": "ワークアウトをした"
+ },
+ "I have a %@": {
+  "de": "Bald ansteht: %@",
+  "es": "Tengo: %@",
+  "fr": "J'ai bientôt : %@",
+  "pt-BR": "Tenho: %@",
+  "it": "In arrivo: %@",
+  "ja": "%@がある"
+ },
+ "I know the time": {
+  "de": "Ich kenne die Uhrzeit",
+  "es": "Sé la hora",
+  "fr": "Je connais l'heure",
+  "pt-BR": "Sei o horário",
+  "it": "So l'orario",
+  "ja": "時間がわかる"
+ },
+ "I'm sick": {
+  "de": "Ich bin krank",
+  "es": "Estoy enfermo",
+  "fr": "Je suis malade",
+  "pt-BR": "Estou doente",
+  "it": "Sono malato",
+  "ja": "体調が悪い"
+ },
+ "I'm tired": {
+  "de": "Ich bin müde",
+  "es": "Estoy cansado",
+  "fr": "Je suis fatigué",
+  "pt-BR": "Estou cansado",
+  "it": "Sono stanco",
+  "ja": "疲れている"
+ },
+ "If you share health with your team, they see pain you report and when your training is paused. Never your words.": {
+  "de": "Wenn du Gesundheitsdaten mit deinem Team teilst, sieht es gemeldete Schmerzen und wann dein Training pausiert. Nie deine Worte.",
+  "es": "Si compartes tu salud con tu equipo, ven el dolor que indicas y cuándo tu entrenamiento está en pausa. Nunca tus palabras.",
+  "fr": "Si tu partages ta santé avec ton équipe, elle voit les douleurs que tu signales et quand ton entraînement est en pause. Jamais tes mots.",
+  "pt-BR": "Se você compartilha sua saúde com o time, eles veem a dor que você informa e quando seu treino está pausado. Nunca as suas palavras.",
+  "it": "Se condividi la salute con la squadra, vedono il dolore che segnali e quando l'allenamento è in pausa. Mai le tue parole.",
+  "ja": "健康情報をチームと共有している場合、報告した痛みとトレーニングの休止がチームに見えます。書いた言葉は見えません。"
+ },
+ "It stays in your plan. Nothing to change.": {
+  "de": "Es bleibt in deinem Plan. Nichts ändert sich.",
+  "es": "Sigue en tu plan. No hay nada que cambiar.",
+  "fr": "Ça reste dans ton plan. Rien à changer.",
+  "pt-BR": "Continua no seu plano. Nada a mudar.",
+  "it": "Resta nel tuo piano. Non cambia nulla.",
+  "ja": "プランにそのまま残ります。変更はありません。"
+ },
+ "It was another one": {
+  "de": "Es war ein anderes",
+  "es": "Fue otro",
+  "fr": "C'en était une autre",
+  "pt-BR": "Foi outro",
+  "it": "Era un altro",
+  "ja": "別のワークアウト"
+ },
+ "It was: %@": {
+  "de": "Vorher: %@",
+  "es": "Antes: %@",
+  "fr": "Avant : %@",
+  "pt-BR": "Antes: %@",
+  "it": "Prima: %@",
+  "ja": "変更前：%@"
+ },
+ "Just for that time.": {
+  "de": "Nur für diese Zeit.",
+  "es": "Solo durante ese tiempo.",
+  "fr": "Juste pour cette période.",
+  "pt-BR": "Só nesse período.",
+  "it": "Solo per quel periodo.",
+  "ja": "その期間だけです。"
+ },
+ "Lots of jumping": {
+  "de": "Viele Sprünge",
+  "es": "Muchos saltos",
+  "fr": "Beaucoup de sauts",
+  "pt-BR": "Muitos saltos",
+  "it": "Tanti salti",
+  "ja": "ジャンプが多かった"
+ },
+ "Lots of running": {
+  "de": "Viel Laufen",
+  "es": "Mucha carrera",
+  "fr": "Beaucoup de course",
+  "pt-BR": "Muita corrida",
+  "it": "Tanta corsa",
+  "ja": "走る量が多かった"
+ },
+ "More of this in your training.": {
+  "de": "Mehr davon in deinem Training.",
+  "es": "Más de esto en tu entrenamiento.",
+  "fr": "Plus de ça dans ton entraînement.",
+  "pt-BR": "Mais disso no seu treino.",
+  "it": "Più di questo nel tuo allenamento.",
+  "ja": "トレーニングに増やします。"
+ },
+ "My legs are tired": {
+  "de": "Meine Beine sind müde",
+  "es": "Tengo las piernas cansadas",
+  "fr": "J'ai les jambes fatiguées",
+  "pt-BR": "Minhas pernas estão cansadas",
+  "it": "Ho le gambe stanche",
+  "ja": "脚が疲れた"
+ },
+ "Next week": {
+  "de": "Nächste Woche",
+  "es": "La próxima semana",
+  "fr": "La semaine prochaine",
+  "pt-BR": "Próxima semana",
+  "it": "Settimana prossima",
+  "ja": "来週"
+ },
+ "No training. Rest up.": {
+  "de": "Kein Training. Ruh dich aus.",
+  "es": "Sin entrenamiento. Descansa.",
+  "fr": "Pas d'entraînement. Repose-toi.",
+  "pt-BR": "Sem treino. Descanse.",
+  "it": "Niente allenamento. Riposati.",
+  "ja": "トレーニングはなし。休みましょう。"
+ },
+ "Not normal sore muscles.": {
+  "de": "Kein normaler Muskelkater.",
+  "es": "No agujetas normales.",
+  "fr": "Pas des courbatures normales.",
+  "pt-BR": "Não é dor muscular normal de treino.",
+  "it": "Non i normali indolenzimenti.",
+  "ja": "普通の筋肉痛は含みません。"
+ },
+ "Not tired anymore: %@": {
+  "de": "Nicht mehr müde: %@",
+  "es": "Ya sin cansancio: %@",
+  "fr": "Plus de fatigue : %@",
+  "pt-BR": "Sem cansaço agora: %@",
+  "it": "Non più stanco: %@",
+  "ja": "もう疲れていない：%@"
+ },
+ "Only %@": {
+  "de": "Nur %@",
+  "es": "Solo %@",
+  "fr": "Seulement %@",
+  "pt-BR": "Só %@",
+  "it": "Solo %@",
+  "ja": "%@のみ"
+ },
+ "Or did somebody or something hit it?": {
+  "de": "Oder hat dich jemand oder etwas am Kopf getroffen?",
+  "es": "¿O alguien o algo te golpeó?",
+  "fr": "Ou quelqu'un ou quelque chose l'a-t-il heurtée ?",
+  "pt-BR": "Ou alguém ou algo bateu nela?",
+  "it": "O qualcuno o qualcosa l'ha colpita?",
+  "ja": "または誰かや何かが当たりましたか？"
+ },
+ "Or tap one": {
+  "de": "Oder tippe eins an",
+  "es": "O toca uno",
+  "fr": "Ou touche un choix",
+  "pt-BR": "Ou toque em um",
+  "it": "Oppure tocca una scelta",
+  "ja": "またはタップして選ぶ"
+ },
+ "Pain: %@ · %@": {
+  "de": "Schmerzen: %@ · %@",
+  "es": "Dolor: %@ · %@",
+  "fr": "Douleur : %@ · %@",
+  "pt-BR": "Dor: %@ · %@",
+  "it": "Dolore: %@ · %@",
+  "ja": "痛み：%@ · %@"
+ },
+ "Pause your training first?": {
+  "de": "Erst dein Training pausieren?",
+  "es": "¿Pausar primero tu entrenamiento?",
+  "fr": "Mettre d'abord ton entraînement en pause ?",
+  "pt-BR": "Pausar seu treino primeiro?",
+  "it": "Mettere prima in pausa l'allenamento?",
+  "ja": "先にトレーニングを休止しますか？"
+ },
+ "Pick a day": {
+  "de": "Tag wählen",
+  "es": "Elegir un día",
+  "fr": "Choisir un jour",
+  "pt-BR": "Escolher um dia",
+  "it": "Scegli un giorno",
+  "ja": "日を選ぶ"
+ },
+ "Plenty of time": {
+  "de": "Viel Zeit",
+  "es": "Tiempo de sobra",
+  "fr": "Beaucoup de temps",
+  "pt-BR": "Tempo de sobra",
+  "it": "Tanto tempo",
+  "ja": "時間はたっぷり"
+ },
+ "Practice every week": {
+  "de": "Teamtraining jede Woche",
+  "es": "Entrenamiento cada semana",
+  "fr": "Entraînement chaque semaine",
+  "pt-BR": "Treino toda semana",
+  "it": "Allenamento ogni settimana",
+  "ja": "毎週の練習"
+ },
+ "Practice · %@": {
+  "de": "Teamtraining · %@",
+  "es": "Entrenamiento · %@",
+  "fr": "Entraînement · %@",
+  "pt-BR": "Treino · %@",
+  "it": "Allenamento · %@",
+  "ja": "練習 · %@"
+ },
+ "Practice · %@, %@": {
+  "de": "Teamtraining · %@, %@",
+  "es": "Entrenamiento · %@, %@",
+  "fr": "Entraînement · %@, %@",
+  "pt-BR": "Treino · %@, %@",
+  "it": "Allenamento · %@, %@",
+  "ja": "練習 · %@、%@"
+ },
+ "Practice · %@, a lot of %@": {
+  "de": "Teamtraining · %@, viel %@",
+  "es": "Entrenamiento · %@, mucho: %@",
+  "fr": "Entraînement · %@, beaucoup : %@",
+  "pt-BR": "Treino · %@, muito: %@",
+  "it": "Allenamento · %@, tanto: %@",
+  "ja": "練習 · %@、多め：%@"
+ },
+ "Pre-season starts": {
+  "de": "Vorbereitung beginnt",
+  "es": "Empieza la pretemporada",
+  "fr": "Début de la préparation",
+  "pt-BR": "Começa a pré-temporada",
+  "it": "Inizia la preparazione",
+  "ja": "プレシーズン開始"
+ },
+ "Remind me on those days": {
+  "de": "Erinnere mich an diesen Tagen",
+  "es": "Recordármelo esos días",
+  "fr": "Me le rappeler ces jours-là",
+  "pt-BR": "Lembrar-me nesses dias",
+  "it": "Ricordamelo in quei giorni",
+  "ja": "その日に知らせる"
+ },
+ "Remove: %@": {
+  "de": "Entfernen: %@",
+  "es": "Quitar: %@",
+  "fr": "Retirer : %@",
+  "pt-BR": "Remover: %@",
+  "it": "Togli: %@",
+  "ja": "削除：%@"
+ },
+ "Removed: %@ · %@": {
+  "de": "Entfernt: %@ · %@",
+  "es": "Quitado: %@ · %@",
+  "fr": "Retiré : %@ · %@",
+  "pt-BR": "Removido: %@ · %@",
+  "it": "Tolto: %@ · %@",
+  "ja": "削除しました：%@ · %@"
+ },
+ "Room for the full workout.": {
+  "de": "Zeit für das ganze Workout.",
+  "es": "Hay tiempo para el entrenamiento completo.",
+  "fr": "Assez de temps pour la séance complète.",
+  "pt-BR": "Dá tempo do treino completo.",
+  "it": "C'è tempo per l'allenamento completo.",
+  "ja": "フルのワークアウトができます。"
+ },
+ "Save the pain first?": {
+  "de": "Erst die Schmerzen speichern?",
+  "es": "¿Guardar primero el dolor?",
+  "fr": "Enregistrer d'abord la douleur ?",
+  "pt-BR": "Salvar a dor primeiro?",
+  "it": "Salvare prima il dolore?",
+  "ja": "先に痛みを保存しますか？"
+ },
+ "Saved": {
+  "de": "Gespeichert",
+  "es": "Guardado",
+  "fr": "Enregistré",
+  "pt-BR": "Salvo",
+  "it": "Salvato",
+  "ja": "保存しました"
+ },
+ "Saved to your workouts.": {
+  "de": "In deinen Workouts gespeichert.",
+  "es": "Guardado en tus entrenamientos.",
+  "fr": "Enregistré dans tes séances.",
+  "pt-BR": "Salvo nos seus treinos.",
+  "it": "Salvato nei tuoi allenamenti.",
+  "ja": "ワークアウトに保存します。"
+ },
+ "Saved with your %@ results.": {
+  "de": "Bei deinen Ergebnissen gespeichert (%@).",
+  "es": "Guardado en tus resultados (%@).",
+  "fr": "Enregistré dans tes résultats (%@).",
+  "pt-BR": "Salvo nos seus resultados (%@).",
+  "it": "Salvato nei tuoi risultati (%@).",
+  "ja": "%@の結果に保存します。"
+ },
+ "Sharp pain, swelling, or pain that gets worse: stop and get it checked.": {
+  "de": "Stechender Schmerz, Schwellung oder Schmerz, der schlimmer wird: hör auf und lass es untersuchen.",
+  "es": "Dolor agudo, hinchazón o dolor que empeora: para y haz que lo revisen.",
+  "fr": "Douleur vive, gonflement ou douleur qui empire : arrête et fais-toi examiner.",
+  "pt-BR": "Dor aguda, inchaço ou dor que piora: pare e procure avaliação.",
+  "it": "Dolore acuto, gonfiore o dolore che peggiora: fermati e fatti controllare.",
+  "ja": "鋭い痛み、腫れ、悪化する痛み：中止して診てもらいましょう。"
+ },
+ "Short workouts without equipment, if you like.": {
+  "de": "Kurze Workouts ohne Geräte, wenn du magst.",
+  "es": "Entrenamientos cortos sin material, si quieres.",
+  "fr": "Séances courtes sans matériel, si tu veux.",
+  "pt-BR": "Treinos curtos sem equipamento, se quiser.",
+  "it": "Allenamenti brevi senza attrezzi, se vuoi.",
+  "ja": "よければ、器具なしの短いワークアウト。"
+ },
+ "Shorter workouts, so you're fresh to compete.": {
+  "de": "Kürzere Workouts, damit du beim Wettkampf frisch bist.",
+  "es": "Entrenamientos más cortos para competir con piernas frescas.",
+  "fr": "Séances plus courtes, pour être frais en compétition.",
+  "pt-BR": "Treinos mais curtos, para competir descansado.",
+  "it": "Allenamenti più brevi, così arrivi fresco alle gare.",
+  "ja": "試合に疲れを残さない短めのワークアウト。"
+ },
+ "Start time": {
+  "de": "Beginn",
+  "es": "Hora de inicio",
+  "fr": "Heure de début",
+  "pt-BR": "Horário de início",
+  "it": "Ora di inizio",
+  "ja": "開始時間"
+ },
+ "Strength and speed for the season from then.": {
+  "de": "Ab dann Kraft und Tempo für die Saison.",
+  "es": "Desde entonces, fuerza y velocidad para la temporada.",
+  "fr": "À partir de là, force et vitesse pour la saison.",
+  "pt-BR": "A partir daí, força e velocidade para a temporada.",
+  "it": "Da allora forza e velocità per la stagione.",
+  "ja": "そこからシーズンに向けた筋力とスピード。"
+ },
+ "Taken back. Your plan is as it was.": {
+  "de": "Zurückgenommen. Dein Plan ist wie vorher.",
+  "es": "Deshecho. Tu plan está como antes.",
+  "fr": "Annulé. Ton plan est comme avant.",
+  "pt-BR": "Desfeito. Seu plano está como antes.",
+  "it": "Annullato. Il tuo piano è come prima.",
+  "ja": "取り消しました。プランは元のままです。"
+ },
+ "That's a question. There is no lesson on it yet.": {
+  "de": "Das ist eine Frage. Dazu gibt es noch keine Lektion.",
+  "es": "Es una pregunta. Aún no hay una lección sobre eso.",
+  "fr": "C'est une question. Il n'y a pas encore de leçon là-dessus.",
+  "pt-BR": "Isso é uma pergunta. Ainda não há uma lição sobre isso.",
+  "it": "È una domanda. Non c'è ancora una lezione su questo.",
+  "ja": "これは質問ですね。まだそのレッスンはありません。"
+ },
+ "That's a question. This can help:": {
+  "de": "Das ist eine Frage. Das kann helfen:",
+  "es": "Es una pregunta. Esto puede ayudarte:",
+  "fr": "C'est une question. Ceci peut t'aider :",
+  "pt-BR": "Isso é uma pergunta. Isto pode ajudar:",
+  "it": "È una domanda. Questo può aiutarti:",
+  "ja": "これは質問ですね。こちらが役立ちます："
+ },
+ "The days around it train normally again.": {
+  "de": "Die Tage davor und danach laufen wieder normal.",
+  "es": "Los días de alrededor vuelven a ser normales.",
+  "fr": "Les jours autour redeviennent normaux.",
+  "pt-BR": "Os dias em volta voltam ao normal.",
+  "it": "I giorni intorno tornano normali.",
+  "ja": "前後の日は通常のトレーニングに戻ります。"
+ },
+ "There is no %@ saved for %@.": {
+  "de": "Nicht gespeichert: %@, %@.",
+  "es": "No hay guardado: %@, %@.",
+  "fr": "Rien d'enregistré : %@, %@.",
+  "pt-BR": "Nada salvo: %@, %@.",
+  "it": "Non c'è nulla di salvato: %@, %@.",
+  "ja": "%@は保存されていません（%@）。"
+ },
+ "They train normally again.": {
+  "de": "Sie trainieren wieder normal.",
+  "es": "Vuelven a entrenar con normalidad.",
+  "fr": "Retour à l'entraînement normal pour cette zone.",
+  "pt-BR": "Voltam a treinar normalmente.",
+  "it": "Tornano ad allenarsi normalmente.",
+  "ja": "通常のトレーニングに戻ります。"
+ },
+ "Those practice days are already in your plan.": {
+  "de": "Diese Trainingstage sind schon in deinem Plan.",
+  "es": "Esos días de entrenamiento ya están en tu plan.",
+  "fr": "Ces jours d'entraînement sont déjà dans ton plan.",
+  "pt-BR": "Esses dias de treino já estão no seu plano.",
+  "it": "Quei giorni di allenamento sono già nel tuo piano.",
+  "ja": "その練習日はすでにプランに入っています。"
+ },
+ "Tired: %@": {
+  "de": "Müde: %@",
+  "es": "Cansado: %@",
+  "fr": "Fatigué : %@",
+  "pt-BR": "Cansado: %@",
+  "it": "Stanco: %@",
+  "ja": "疲れている：%@"
+ },
+ "Undo": {
+  "de": "Rückgängig",
+  "es": "Deshacer",
+  "fr": "Annuler l'enregistrement",
+  "pt-BR": "Desfazer",
+  "it": "Annulla salvataggio",
+  "ja": "元に戻す"
+ },
+ "Very tired: %@": {
+  "de": "Sehr müde: %@",
+  "es": "Muy cansado: %@",
+  "fr": "Très fatigué : %@",
+  "pt-BR": "Muito cansado: %@",
+  "it": "Molto stanco: %@",
+  "ja": "とても疲れている：%@"
+ },
+ "Was there a lot of one thing? (optional)": {
+  "de": "Gab es viel von einer Sache? (optional)",
+  "es": "¿Hubo mucho de algo? (opcional)",
+  "fr": "Y a-t-il eu beaucoup d'une chose ? (facultatif)",
+  "pt-BR": "Teve muito de alguma coisa? (opcional)",
+  "it": "C'è stato tanto di qualcosa? (facoltativo)",
+  "ja": "特に多かったものは？（任意）"
+ },
+ "What did you train?": {
+  "de": "Was hast du trainiert?",
+  "es": "¿Qué entrenaste?",
+  "fr": "Qu'as-tu travaillé ?",
+  "pt-BR": "O que você treinou?",
+  "it": "Cosa hai allenato?",
+  "ja": "何を鍛えましたか？"
+ },
+ "What feels tired?": {
+  "de": "Was ist müde?",
+  "es": "¿Qué notas cansado?",
+  "fr": "Qu'est-ce qui est fatigué ?",
+  "pt-BR": "O que está cansado?",
+  "it": "Cosa senti stanco?",
+  "ja": "どこが疲れていますか？"
+ },
+ "What's up?": {
+  "de": "Was gibt's?",
+  "es": "¿Qué hay?",
+  "fr": "Quoi de neuf ?",
+  "pt-BR": "E aí, o que houve?",
+  "it": "Che c'è di nuovo?",
+  "ja": "どうしましたか？"
+ },
+ "When did the season end, or when will it?": {
+  "de": "Wann war oder ist die Saison zu Ende?",
+  "es": "¿Cuándo terminó o terminará la temporada?",
+  "fr": "Quand la saison s'est-elle terminée, ou se termine-t-elle ?",
+  "pt-BR": "Quando a temporada terminou ou vai terminar?",
+  "it": "Quando è finita o finirà la stagione?",
+  "ja": "シーズンはいつ終わりましたか、または終わりますか？"
+ },
+ "When does pre-season start?": {
+  "de": "Wann beginnt die Vorbereitung?",
+  "es": "¿Cuándo empieza la pretemporada?",
+  "fr": "Quand commence la préparation ?",
+  "pt-BR": "Quando começa a pré-temporada?",
+  "it": "Quando inizia la preparazione?",
+  "ja": "プレシーズンはいつ始まりますか？"
+ },
+ "When does the season start?": {
+  "de": "Wann beginnt die Saison?",
+  "es": "¿Cuándo empieza la temporada?",
+  "fr": "Quand commence la saison ?",
+  "pt-BR": "Quando começa a temporada?",
+  "it": "Quando inizia la stagione?",
+  "ja": "シーズンはいつ始まりますか？"
+ },
+ "When is the %@ now?": {
+  "de": "Wann ist es jetzt? (%@)",
+  "es": "¿Cuándo es ahora? (%@)",
+  "fr": "C'est quand maintenant ? (%@)",
+  "pt-BR": "Quando é agora? (%@)",
+  "it": "Quando è adesso? (%@)",
+  "ja": "%@はいつになりましたか？"
+ },
+ "Which day is the %@?": {
+  "de": "An welchem Tag? (%@)",
+  "es": "¿Qué día? (%@)",
+  "fr": "Quel jour ? (%@)",
+  "pt-BR": "Que dia? (%@)",
+  "it": "Che giorno? (%@)",
+  "ja": "%@はどの日ですか？"
+ },
+ "Which day is the extra practice?": {
+  "de": "An welchem Tag ist das Zusatztraining?",
+  "es": "¿Qué día es el entrenamiento extra?",
+  "fr": "Quel jour a lieu l'entraînement supplémentaire ?",
+  "pt-BR": "Que dia é o treino extra?",
+  "it": "Che giorno è l'allenamento extra?",
+  "ja": "追加練習はどの日ですか？"
+ },
+ "Which days can't you train?": {
+  "de": "An welchen Tagen kannst du nicht trainieren?",
+  "es": "¿Qué días no puedes entrenar?",
+  "fr": "Quels jours ne peux-tu pas t'entraîner ?",
+  "pt-BR": "Em que dias você não pode treinar?",
+  "it": "In quali giorni non puoi allenarti?",
+  "ja": "トレーニングできない日は？"
+ },
+ "Which days have no gym?": {
+  "de": "An welchen Tagen hast du kein Gym?",
+  "es": "¿Qué días no tienes gimnasio?",
+  "fr": "Quels jours es-tu sans salle ?",
+  "pt-BR": "Em que dias você está sem academia?",
+  "it": "In quali giorni non hai la palestra?",
+  "ja": "ジムが使えない日は？"
+ },
+ "Which week are your exams?": {
+  "de": "In welcher Woche sind deine Prüfungen?",
+  "es": "¿En qué semana son tus exámenes?",
+  "fr": "Quelle semaine sont tes examens ?",
+  "pt-BR": "Em que semana são suas provas?",
+  "it": "In che settimana hai gli esami?",
+  "ja": "試験はどの週ですか？"
+ },
+ "Why?": {
+  "de": "Warum?",
+  "es": "¿Por qué?",
+  "fr": "Pourquoi ?",
+  "pt-BR": "Por quê?",
+  "it": "Perché?",
+  "ja": "なぜ？"
+ },
+ "Workout · %@": {
+  "de": "Workout · %@",
+  "es": "Entrenamiento · %@",
+  "fr": "Séance · %@",
+  "pt-BR": "Treino · %@",
+  "it": "Allenamento · %@",
+  "ja": "ワークアウト · %@"
+ },
+ "Workout · %@, %@ min": {
+  "de": "Workout · %@, %@ min",
+  "es": "Entrenamiento · %@, %@ min",
+  "fr": "Séance · %@, %@ min",
+  "pt-BR": "Treino · %@, %@ min",
+  "it": "Allenamento · %@, %@ min",
+  "ja": "ワークアウト · %@、%@分"
+ },
+ "Workouts move to other days.": {
+  "de": "Workouts wandern auf andere Tage.",
+  "es": "Los entrenamientos pasan a otros días.",
+  "fr": "Les séances passent à d'autres jours.",
+  "pt-BR": "Os treinos vão para outros dias.",
+  "it": "Gli allenamenti passano ad altri giorni.",
+  "ja": "ワークアウトは別の日に移ります。"
+ },
+ "Workouts without equipment.": {
+  "de": "Workouts ohne Geräte.",
+  "es": "Entrenamientos sin material.",
+  "fr": "Séances sans matériel.",
+  "pt-BR": "Treinos sem equipamento.",
+  "it": "Allenamenti senza attrezzi.",
+  "ja": "器具なしのワークアウト。"
+ },
+ "Yes, or I'm not sure": {
+  "de": "Ja, oder ich bin nicht sicher",
+  "es": "Sí, o no estoy seguro",
+  "fr": "Oui, ou je ne suis pas sûr",
+  "pt-BR": "Sim, ou não tenho certeza",
+  "it": "Sì, o non sono sicuro",
+  "ja": "はい、またはわからない"
+ },
+ "You have no %@ saved, so there is nothing to change.": {
+  "de": "Bei dir ist nichts gespeichert (%@), also ändert sich nichts.",
+  "es": "No tienes nada guardado (%@), así que no hay nada que cambiar.",
+  "fr": "Tu n'as rien d'enregistré (%@), donc rien ne change.",
+  "pt-BR": "Você não tem nada salvo (%@), então nada muda.",
+  "it": "Non hai nulla di salvato (%@), quindi non cambia nulla.",
+  "ja": "保存された%@がないので、変更はありません。"
+ },
+ "You were sick before today. Nothing to change.": {
+  "de": "Du warst vor heute krank. Nichts ändert sich.",
+  "es": "Estuviste enfermo antes de hoy. No hay nada que cambiar.",
+  "fr": "Tu étais malade avant aujourd'hui. Rien à changer.",
+  "pt-BR": "Você esteve doente antes de hoje. Nada a mudar.",
+  "it": "Eri malato prima di oggi. Non cambia nulla.",
+  "ja": "体調が悪かったのは昨日までですね。変更はありません。"
+ },
+ "You're not marked as sick. Nothing to change.": {
+  "de": "Du bist nicht als krank eingetragen. Nichts ändert sich.",
+  "es": "No estás marcado como enfermo. No hay nada que cambiar.",
+  "fr": "Tu n'es pas noté comme malade. Rien à changer.",
+  "pt-BR": "Você não está marcado como doente. Nada a mudar.",
+  "it": "Non risulti malato. Non cambia nulla.",
+  "ja": "病気として記録されていません。変更はありません。"
+ },
+ "Your next workout doesn't repeat it.": {
+  "de": "Dein nächstes Workout wiederholt das nicht.",
+  "es": "Tu próximo entrenamiento no lo repite.",
+  "fr": "Ta prochaine séance ne le répète pas.",
+  "pt-BR": "Seu próximo treino não repete isso.",
+  "it": "Il prossimo allenamento non lo ripete.",
+  "ja": "次のワークアウトでは同じことを繰り返しません。"
+ },
+ "Your plan uses the free day.": {
+  "de": "Dein Plan nutzt den freien Tag.",
+  "es": "Tu plan aprovecha el día libre.",
+  "fr": "Ton plan utilise le jour libre.",
+  "pt-BR": "Seu plano usa o dia livre.",
+  "it": "Il tuo piano usa il giorno libero.",
+  "ja": "空いた日をプランで使います。"
+ },
+ "Your words stay on this phone.": {
+  "de": "Deine Worte bleiben auf diesem Handy.",
+  "es": "Tus palabras se quedan en este teléfono.",
+  "fr": "Tes mots restent sur ce téléphone.",
+  "pt-BR": "Suas palavras ficam neste celular.",
+  "it": "Le tue parole restano su questo telefono.",
+  "ja": "書いた言葉はこのスマホの中だけに残ります。"
+ },
+ "Your workout fits that time.": {
+  "de": "Dein Workout passt in diese Zeit.",
+  "es": "Tu entrenamiento cabe en ese tiempo.",
+  "fr": "Ta séance tient dans ce temps.",
+  "pt-BR": "Seu treino cabe nesse tempo.",
+  "it": "L'allenamento sta in quel tempo.",
+  "ja": "その時間に合わせたワークアウトになります。"
+ },
+ "Your workout gets shorter that day.": {
+  "de": "An dem Tag wird dein Workout kürzer.",
+  "es": "Ese día tu entrenamiento es más corto.",
+  "fr": "Ta séance est plus courte ce jour-là.",
+  "pt-BR": "Seu treino fica mais curto nesse dia.",
+  "it": "Quel giorno l'allenamento è più corto.",
+  "ja": "その日のワークアウトは短くなります。"
+ },
+ "Your workout will leave it alone.": {
+  "de": "Dein Workout lässt es in Ruhe.",
+  "es": "Tu entrenamiento no lo cargará.",
+  "fr": "Ta séance n'y touchera pas.",
+  "pt-BR": "Seu treino não vai mexer aí.",
+  "it": "L'allenamento non lo toccherà.",
+  "ja": "ワークアウトではその部分を使いません。"
+ },
+ "Your workouts go around it.": {
+  "de": "Deine Workouts richten sich danach.",
+  "es": "Tus entrenamientos se adaptan a eso.",
+  "fr": "Tes séances s'organisent autour.",
+  "pt-BR": "Seus treinos se encaixam em volta.",
+  "it": "I tuoi allenamenti si organizzano intorno.",
+  "ja": "ワークアウトはそれに合わせます。"
+ },
+ "today": {
+  "de": "heute",
+  "es": "hoy",
+  "fr": "aujourd'hui",
+  "pt-BR": "hoje",
+  "it": "oggi",
+  "ja": "今日"
+ },
+ "tomorrow": {
+  "de": "morgen",
+  "es": "mañana",
+  "fr": "demain",
+  "pt-BR": "amanhã",
+  "it": "domani",
+  "ja": "明日"
+ },
+ "yesterday": {
+  "de": "gestern",
+  "es": "ayer",
+  "fr": "hier",
+  "pt-BR": "ontem",
+  "it": "ieri",
+  "ja": "昨日"
+ },
+ "week of %@": {
+  "de": "Woche ab %@",
+  "es": "semana del %@",
+  "fr": "semaine du %@",
+  "pt-BR": "semana de %@",
+  "it": "settimana del %@",
+  "ja": "%@の週"
+ },
+ "whole body": {
+  "de": "ganzer Körper",
+  "es": "todo el cuerpo",
+  "fr": "tout le corps",
+  "pt-BR": "corpo todo",
+  "it": "tutto il corpo",
+  "ja": "全身"
+ },
+ "full body": {
+  "de": "ganzer Körper",
+  "es": "cuerpo completo",
+  "fr": "corps entier",
+  "pt-BR": "corpo inteiro",
+  "it": "corpo intero",
+  "ja": "全身"
+ },
+ "med ball": {
+  "de": "Medizinball",
+  "es": "balón medicinal",
+  "fr": "médecine-ball",
+  "pt-BR": "medicine ball",
+  "it": "palla medica",
+  "ja": "メディシンボール"
+ },
+ "pull-up bar": {
+  "de": "Klimmzugstange",
+  "es": "barra de dominadas",
+  "fr": "barre de traction",
+  "pt-BR": "barra fixa",
+  "it": "sbarra per trazioni",
+  "ja": "懸垂バー"
+ },
+ "barbell": {
+  "de": "Langhantel",
+  "es": "barra",
+  "fr": "barre",
+  "pt-BR": "barra",
+  "it": "bilanciere",
+  "ja": "バーベル"
+ },
+ "bench": {
+  "de": "Bank",
+  "es": "banco",
+  "fr": "banc",
+  "pt-BR": "banco",
+  "it": "panca",
+  "ja": "ベンチ"
+ },
+ "box": {
+  "de": "Box",
+  "es": "cajón",
+  "fr": "box",
+  "pt-BR": "caixa",
+  "it": "box",
+  "ja": "ボックス"
+ },
+ "cables": {
+  "de": "Kabelzug",
+  "es": "poleas",
+  "fr": "poulies",
+  "pt-BR": "polias",
+  "it": "cavi",
+  "ja": "ケーブル"
+ },
+ "bands": {
+  "de": "Bänder",
+  "es": "bandas elásticas",
+  "fr": "élastiques",
+  "pt-BR": "elásticos",
+  "it": "elastici",
+  "ja": "バンド"
+ },
+ "kettlebells": {
+  "de": "Kettlebells",
+  "es": "pesas rusas",
+  "fr": "kettlebells",
+  "pt-BR": "kettlebells",
+  "it": "kettlebell",
+  "ja": "ケトルベル"
+ },
+ "machines": {
+  "de": "Geräte",
+  "es": "máquinas",
+  "fr": "machines",
+  "pt-BR": "máquinas",
+  "it": "macchine",
+  "ja": "マシン"
+ },
+ "dumbbells": {
+  "de": "Kurzhanteln",
+  "es": "mancuernas",
+  "fr": "haltères",
+  "pt-BR": "halteres",
+  "it": "manubri",
+  "ja": "ダンベル"
+ },
+ "bodyweight": {
+  "de": "Körpergewicht",
+  "es": "peso corporal",
+  "fr": "poids du corps",
+  "pt-BR": "peso do corpo",
+  "it": "corpo libero",
+  "ja": "自重"
+ },
+ "hard": {
+  "de": "hart",
+  "es": "duro",
+  "fr": "dur",
+  "pt-BR": "puxado",
+  "it": "duro",
+  "ja": "きつい"
+ },
+ "easy": {
+  "de": "leicht",
+  "es": "suave",
+  "fr": "facile",
+  "pt-BR": "leve",
+  "it": "facile",
+  "ja": "楽"
+ },
+ "normal": {
+  "de": "normal",
+  "es": "normal",
+  "fr": "normal",
+  "pt-BR": "normal",
+  "it": "normale",
+  "ja": "普通"
+ },
+ "Easy": {
+  "de": "Leicht",
+  "es": "Suave",
+  "fr": "Facile",
+  "pt-BR": "Leve",
+  "it": "Facile",
+  "ja": "楽"
+ },
+ "legs": {
+  "de": "Beine",
+  "es": "piernas",
+  "fr": "jambes",
+  "pt-BR": "pernas",
+  "it": "gambe",
+  "ja": "脚"
+ },
+ "calves": {
+  "de": "Waden",
+  "es": "gemelos",
+  "fr": "mollets",
+  "pt-BR": "panturrilhas",
+  "it": "polpacci",
+  "ja": "ふくらはぎ"
+ },
+ "hamstrings": {
+  "de": "Beinbeuger",
+  "es": "isquios",
+  "fr": "ischios",
+  "pt-BR": "posteriores da coxa",
+  "it": "femorali",
+  "ja": "ハムストリングス"
+ },
+ "quads": {
+  "de": "Oberschenkel vorn",
+  "es": "cuádriceps",
+  "fr": "quadriceps",
+  "pt-BR": "quadríceps",
+  "it": "quadricipiti",
+  "ja": "前もも"
+ },
+ "hips": {
+  "de": "Hüfte",
+  "es": "caderas",
+  "fr": "hanches",
+  "pt-BR": "quadril",
+  "it": "anche",
+  "ja": "股関節"
+ },
+ "shoulders": {
+  "de": "Schultern",
+  "es": "hombros",
+  "fr": "épaules",
+  "pt-BR": "ombros",
+  "it": "spalle",
+  "ja": "肩"
+ },
+ "arms": {
+  "de": "Arme",
+  "es": "brazos",
+  "fr": "bras",
+  "pt-BR": "braços",
+  "it": "braccia",
+  "ja": "腕"
+ },
+ "chest": {
+  "de": "Brust",
+  "es": "pecho",
+  "fr": "poitrine",
+  "pt-BR": "peito",
+  "it": "petto",
+  "ja": "胸"
+ },
+ "back": {
+  "de": "Rücken",
+  "es": "espalda",
+  "fr": "dos",
+  "pt-BR": "costas",
+  "it": "schiena",
+  "ja": "背中"
+ },
+ "upper back": {
+  "de": "oberer Rücken",
+  "es": "espalda alta",
+  "fr": "haut du dos",
+  "pt-BR": "parte superior das costas",
+  "it": "parte alta della schiena",
+  "ja": "上背部"
+ },
+ "core": {
+  "de": "Rumpf",
+  "es": "core",
+  "fr": "tronc",
+  "pt-BR": "core",
+  "it": "core",
+  "ja": "体幹"
+ },
+ "abs": {
+  "de": "Bauch",
+  "es": "abdominales",
+  "fr": "abdos",
+  "pt-BR": "abdômen",
+  "it": "addominali",
+  "ja": "腹筋"
+ },
+ "sprinting": {
+  "de": "Sprints",
+  "es": "sprints",
+  "fr": "sprints",
+  "pt-BR": "tiros de velocidade",
+  "it": "sprint",
+  "ja": "スプリント"
+ },
+ "conditioning": {
+  "de": "Ausdauer",
+  "es": "resistencia",
+  "fr": "endurance",
+  "pt-BR": "condicionamento",
+  "it": "resistenza",
+  "ja": "持久系"
+ },
+ "jumping": {
+  "de": "Sprünge",
+  "es": "saltos",
+  "fr": "sauts",
+  "pt-BR": "saltos",
+  "it": "salti",
+  "ja": "ジャンプ"
+ },
+ "cardio": {
+  "de": "Cardio",
+  "es": "cardio",
+  "fr": "cardio",
+  "pt-BR": "cardio",
+  "it": "cardio",
+  "ja": "有酸素運動"
+ },
+ "squats": {
+  "de": "Kniebeugen",
+  "es": "sentadillas",
+  "fr": "squats",
+  "pt-BR": "agachamentos",
+  "it": "squat",
+  "ja": "スクワット"
+ },
+ "%@ result": {
+  "de": "Ergebnis: %@",
+  "es": "Resultado: %@",
+  "fr": "Résultat : %@",
+  "pt-BR": "Resultado: %@",
+  "it": "Risultato: %@",
+  "ja": "%@の結果"
+ },
+ "%@ min": {
+  "de": "%@ Min.",
+  "es": "%@ min",
+  "fr": "%@ min",
+  "pt-BR": "%@ min",
+  "it": "%@ min",
+  "ja": "%@分"
+ },
+ "%@ to %@": {
+  "de": "%@ bis %@",
+  "es": "%@ a %@",
+  "fr": "%@ au %@",
+  "pt-BR": "%@ a %@",
+  "it": "%@ - %@",
+  "ja": "%@〜%@"
+ },
+ "%@ minutes": {
+  "de": "%@ Minuten",
+  "es": "%@ minutos",
+  "fr": "%@ minutes",
+  "pt-BR": "%@ minutos",
+  "it": "%@ minuti",
+  "ja": "%@分"
+ },
+ "%@ push-ups": {
+  "de": "%@ Liegestütze",
+  "es": "%@ flexiones",
+  "fr": "%@ pompes",
+  "pt-BR": "%@ flexões",
+  "it": "%@ piegamenti",
+  "ja": "腕立て伏せ%@回"
+ },
+ "%@ %@": {
+  "de": "%@ %@",
+  "es": "%@ %@",
+  "fr": "%@ %@",
+  "pt-BR": "%@ %@",
+  "it": "%@ %@",
+  "ja": "%@ %@"
+ },
+ "%@ · %@, %@": {
+  "de": "%@ · %@, %@",
+  "es": "%@ · %@, %@",
+  "fr": "%@ · %@, %@",
+  "pt-BR": "%@ · %@, %@",
+  "it": "%@ · %@, %@",
+  "ja": "%@ · %@、%@"
+ },
+ "ATHLE is using this": {
+  "de": "Das nutzt ATHLE gerade",
+  "es": "ATHLE está usando esto",
+  "fr": "ATHLE tient compte de ceci",
+  "pt-BR": "O ATHLE está usando isto",
+  "it": "ATHLE sta usando questo",
+  "ja": "ATHLEが今使っている情報"
+ }
+}

@@ -1,0 +1,1746 @@
+{
+ "Don't save": {
+  "de": "Nicht speichern",
+  "es": "No guardar",
+  "fr": "Ne pas enregistrer",
+  "pt-BR": "Não salvar",
+  "it": "Non salvare",
+  "ja": "保存しない"
+ },
+ "Who should we call?": {
+  "de": "Wen sollen wir anrufen?",
+  "es": "¿A quién debemos llamar?",
+  "fr": "Qui devons-nous appeler ?",
+  "pt-BR": "Para quem devemos ligar?",
+  "it": "Chi dobbiamo chiamare?",
+  "ja": "誰に連絡すればいいですか？"
+ },
+ "Only on this phone.": {
+  "de": "Nur auf diesem Handy.",
+  "es": "Solo en este teléfono.",
+  "fr": "Uniquement sur ce téléphone.",
+  "pt-BR": "Somente neste celular.",
+  "it": "Solo su questo telefono.",
+  "ja": "このiPhoneにのみ保存されます。"
+ },
+ "Touch and hold your Lock Screen, then tap Customize.": {
+  "de": "Halte den Sperrbildschirm gedrückt und tippe auf „Anpassen“.",
+  "es": "Mantén pulsada la pantalla de bloqueo y toca Personalizar.",
+  "fr": "Maintiens l'écran verrouillé et touche Personnaliser.",
+  "pt-BR": "Toque e segure a Tela de Bloqueio e toque em Personalizar.",
+  "it": "Tieni premuta la schermata di blocco e tocca Personalizza.",
+  "ja": "ロック画面を長押しして「カスタマイズ」をタップします。"
+ },
+ "Tap the area under the time and choose the ATHLE widget Emergency.": {
+  "de": "Tippe auf den Bereich unter der Uhrzeit und wähle das ATHLE-Widget „Notfall“.",
+  "es": "Toca la zona bajo la hora y elige el widget Emergencia de ATHLE.",
+  "fr": "Touche la zone sous l'heure et choisis le widget Urgence d'ATHLE.",
+  "pt-BR": "Toque na área abaixo da hora e escolha o widget Emergência do ATHLE.",
+  "it": "Tocca l'area sotto l'ora e scegli il widget Emergenza di ATHLE.",
+  "ja": "時刻の下の領域をタップし、ATHLEのウィジェット「緊急」を選びます。"
+ },
+ "Helpers can then open your card without unlocking your phone.": {
+  "de": "Helfende können deine Karte dann öffnen, ohne dein Handy zu entsperren.",
+  "es": "Así, quien te ayude podrá abrir tu tarjeta sin desbloquear el teléfono.",
+  "fr": "Les personnes qui t'aident pourront alors ouvrir ta carte sans déverrouiller ton téléphone.",
+  "pt-BR": "Assim, quem te ajudar poderá abrir seu cartão sem desbloquear o celular.",
+  "it": "Così chi ti aiuta potrà aprire la tua scheda senza sbloccare il telefono.",
+  "ja": "これで、助けてくれる人は電話のロックを解除せずにカードを開けます。"
+ },
+ "Show it on your Lock Screen": {
+  "de": "Auf dem Sperrbildschirm zeigen",
+  "es": "Mostrarla en la pantalla de bloqueo",
+  "fr": "L'afficher sur l'écran verrouillé",
+  "pt-BR": "Mostrar na Tela de Bloqueio",
+  "it": "Mostrala nella schermata di blocco",
+  "ja": "ロック画面に表示する"
+ },
+ "Also fill in Medical ID in Apple's Health app. Helpers can open it from a locked phone.": {
+  "de": "Fülle auch die Notfallpass-Angaben in Apples Health-App aus. Helfende können sie bei gesperrtem Handy öffnen.",
+  "es": "Rellena también la Ficha médica en la app Salud de Apple. Quien te ayude puede abrirla con el teléfono bloqueado.",
+  "fr": "Remplis aussi la fiche Santé dans l'app Santé d'Apple. Les secours peuvent l'ouvrir depuis un téléphone verrouillé.",
+  "pt-BR": "Preencha também a Ficha Médica no app Saúde da Apple. Quem ajudar pode abri-la com o celular bloqueado.",
+  "it": "Compila anche la Scheda medica nell'app Salute di Apple. Chi ti aiuta può aprirla da un telefono bloccato.",
+  "ja": "AppleのヘルスケアアプリのメディカルIDも入力してください。ロック中でも助けてくれる人が開けます。"
+ },
+ "Save your card?": {
+  "de": "Karte speichern?",
+  "es": "¿Guardar tu tarjeta?",
+  "fr": "Enregistrer ta carte ?",
+  "pt-BR": "Salvar seu cartão?",
+  "it": "Salvare la tua scheda?",
+  "ja": "カードを保存しますか？"
+ },
+ "Keep editing": {
+  "de": "Weiter bearbeiten",
+  "es": "Seguir editando",
+  "fr": "Continuer à modifier",
+  "pt-BR": "Continuar editando",
+  "it": "Continua a modificare",
+  "ja": "編集を続ける"
+ },
+ "Add a person to call": {
+  "de": "Person zum Anrufen hinzufügen",
+  "es": "Añadir una persona a la que llamar",
+  "fr": "Ajouter une personne à appeler",
+  "pt-BR": "Adicionar uma pessoa para ligar",
+  "it": "Aggiungi una persona da chiamare",
+  "ja": "連絡先を追加"
+ },
+ "Add another contact": {
+  "de": "Weiteren Kontakt hinzufügen",
+  "es": "Añadir otro contacto",
+  "fr": "Ajouter un autre contact",
+  "pt-BR": "Adicionar outro contato",
+  "it": "Aggiungi un altro contatto",
+  "ja": "連絡先をもう1件追加"
+ },
+ "Your name": {
+  "de": "Dein Name",
+  "es": "Tu nombre",
+  "fr": "Ton nom",
+  "pt-BR": "Seu nome",
+  "it": "Il tuo nome",
+  "ja": "あなたの名前"
+ },
+ "Anything a helper should know (e.g. asthma, inhaler in bag)": {
+  "de": "Was Helfende wissen sollten (z. B. Asthma, Inhalator in der Tasche)",
+  "es": "Algo que deba saber quien te ayude (p. ej., asma, inhalador en la mochila)",
+  "fr": "Ce que les secours doivent savoir (p. ex. asthme, inhalateur dans le sac)",
+  "pt-BR": "Algo que quem ajuda deve saber (ex.: asma, bombinha na bolsa)",
+  "it": "Qualcosa che chi ti aiuta dovrebbe sapere (es. asma, inalatore nella borsa)",
+  "ja": "助ける人に知っておいてほしいこと（例：ぜんそく、バッグに吸入器）"
+ },
+ "You're Pro. This is open now.": {
+  "de": "Du bist Pro. Das ist jetzt freigeschaltet.",
+  "es": "Ya eres Pro. Esto ya está abierto.",
+  "fr": "Tu es Pro. C'est maintenant ouvert.",
+  "pt-BR": "Você é Pro. Isto já está liberado.",
+  "it": "Sei Pro. Ora è aperto.",
+  "ja": "Proになりました。これで開けるようになりました。"
+ },
+ "Free": {
+  "de": "Kostenlos",
+  "es": "Gratis",
+  "fr": "Gratuit",
+  "pt-BR": "Grátis",
+  "it": "Gratis",
+  "ja": "無料"
+ },
+ "More in Pro": {
+  "de": "Mehr in Pro",
+  "es": "Más en Pro",
+  "fr": "Plus dans Pro",
+  "pt-BR": "Mais no Pro",
+  "it": "Di più in Pro",
+  "ja": "Proのその他の機能"
+ },
+ "For coaches": {
+  "de": "Für Trainer",
+  "es": "Para entrenadores",
+  "fr": "Pour les coachs",
+  "pt-BR": "Para treinadores",
+  "it": "Per gli allenatori",
+  "ja": "コーチ向け"
+ },
+ "Plan, check-in, all workouts, Watch": {
+  "de": "Plan, Check-in, alle Workouts, Watch",
+  "es": "Plan, registro diario, todos los entrenamientos, Watch",
+  "fr": "Plan, bilan du jour, toutes les séances, Watch",
+  "pt-BR": "Plano, check-in, todos os treinos, Watch",
+  "it": "Piano, check-in, tutti gli allenamenti, Watch",
+  "ja": "プラン、チェックイン、すべてのワークアウト、Watch"
+ },
+ "Yes": {
+  "de": "Ja",
+  "es": "Sí",
+  "fr": "Oui",
+  "pt-BR": "Sim",
+  "it": "Sì",
+  "ja": "はい"
+ },
+ "Own workouts": {
+  "de": "Eigene Workouts",
+  "es": "Entrenamientos propios",
+  "fr": "Séances perso",
+  "pt-BR": "Treinos próprios",
+  "it": "Allenamenti propri",
+  "ja": "自分のワークアウト"
+ },
+ "No limit + sharing": {
+  "de": "Unbegrenzt + Teilen",
+  "es": "Sin límite + compartir",
+  "fr": "Sans limite + partage",
+  "pt-BR": "Sem limite + compartilhar",
+  "it": "Illimitati + condivisione",
+  "ja": "無制限＋共有"
+ },
+ "New lessons a day": {
+  "de": "Neue Lektionen pro Tag",
+  "es": "Lecciones nuevas al día",
+  "fr": "Nouvelles leçons par jour",
+  "pt-BR": "Lições novas por dia",
+  "it": "Nuove lezioni al giorno",
+  "ja": "1日の新しいレッスン"
+ },
+ "No limit": {
+  "de": "Unbegrenzt",
+  "es": "Sin límite",
+  "fr": "Sans limite",
+  "pt-BR": "Sem limite",
+  "it": "Illimitate",
+  "ja": "無制限"
+ },
+ "Sports and calendars": {
+  "de": "Sportarten und Kalender",
+  "es": "Deportes y calendarios",
+  "fr": "Sports et calendriers",
+  "pt-BR": "Esportes e calendários",
+  "it": "Sport e calendari",
+  "ja": "スポーツとカレンダー"
+ },
+ "All": {
+  "de": "Alle",
+  "es": "Todos",
+  "fr": "Tous",
+  "pt-BR": "Todos",
+  "it": "Tutti",
+  "ja": "すべて"
+ },
+ "History and charts": {
+  "de": "Verlauf und Diagramme",
+  "es": "Historial y gráficos",
+  "fr": "Historique et graphiques",
+  "pt-BR": "Histórico e gráficos",
+  "it": "Cronologia e grafici",
+  "ja": "履歴とグラフ"
+ },
+ "%@ days": {
+  "de": "%@ Tage",
+  "es": "%@ días",
+  "fr": "%@ jours",
+  "pt-BR": "%@ dias",
+  "it": "%@ giorni",
+  "ja": "%@日間"
+ },
+ "Everything": {
+  "de": "Alles",
+  "es": "Todo",
+  "fr": "Tout",
+  "pt-BR": "Tudo",
+  "it": "Tutto",
+  "ja": "すべて"
+ },
+ "Detailed practice log": {
+  "de": "Ausführliches Trainingsprotokoll",
+  "es": "Registro detallado de entrenos",
+  "fr": "Journal d'entraînement détaillé",
+  "pt-BR": "Registro detalhado de treinos",
+  "it": "Registro dettagliato degli allenamenti",
+  "ja": "詳細な練習ログ"
+ },
+ "Camera jump test": {
+  "de": "Sprungtest mit der Kamera",
+  "es": "Prueba de salto con la cámara",
+  "fr": "Test de saut avec la caméra",
+  "pt-BR": "Teste de salto com a câmera",
+  "it": "Test di salto con la fotocamera",
+  "ja": "カメラでジャンプテスト"
+ },
+ "Game-day visualization": {
+  "de": "Visualisierung für den Spieltag",
+  "es": "Visualización para el día de partido",
+  "fr": "Visualisation pour le jour de match",
+  "pt-BR": "Visualização para o dia do jogo",
+  "it": "Visualizzazione per il giorno della partita",
+  "ja": "試合当日のビジュアライゼーション"
+ },
+ "Skill plans": {
+  "de": "Skill-Pläne",
+  "es": "Planes de habilidades",
+  "fr": "Plans de compétences",
+  "pt-BR": "Planos de habilidades",
+  "it": "Piani di abilità",
+  "ja": "スキルプラン"
+ },
+ "Recruiting profile": {
+  "de": "Recruiting-Profil",
+  "es": "Perfil para ojeadores",
+  "fr": "Profil de recrutement",
+  "pt-BR": "Perfil de recrutamento",
+  "it": "Profilo per i reclutatori",
+  "ja": "スカウト用プロフィール"
+ },
+ "Multi-game weeks": {
+  "de": "Wochen mit mehreren Spielen",
+  "es": "Semanas con varios partidos",
+  "fr": "Semaines à plusieurs matchs",
+  "pt-BR": "Semanas com vários jogos",
+  "it": "Settimane con più partite",
+  "ja": "複数試合の週"
+ },
+ "Send workouts to your whole team": {
+  "de": "Workouts an das ganze Team senden",
+  "es": "Envía entrenamientos a todo tu equipo",
+  "fr": "Envoie des séances à toute ton équipe",
+  "pt-BR": "Envie treinos para toda a equipe",
+  "it": "Invia allenamenti a tutta la squadra",
+  "ja": "チーム全員にワークアウトを送る"
+ },
+ "As many private notes to each athlete as you like": {
+  "de": "So viele private Notizen an jeden Athleten, wie du willst",
+  "es": "Tantas notas privadas a cada deportista como quieras",
+  "fr": "Autant de notes privées à chaque athlète que tu veux",
+  "pt-BR": "Quantas notas privadas quiser para cada atleta",
+  "it": "Tutte le note private che vuoi a ogni atleta",
+  "ja": "各選手に好きなだけ個別メモを送れる"
+ },
+ "%@ a year": {
+  "de": "%@ pro Jahr",
+  "es": "%@ al año",
+  "fr": "%@ par an",
+  "pt-BR": "%@ por ano",
+  "it": "%@ all'anno",
+  "ja": "年%@"
+ },
+ "%@ a week": {
+  "de": "%@ pro Woche",
+  "es": "%@ a la semana",
+  "fr": "%@ par semaine",
+  "pt-BR": "%@ por semana",
+  "it": "%@ a settimana",
+  "ja": "週%@"
+ },
+ "%@ a day": {
+  "de": "%@ pro Tag",
+  "es": "%@ al día",
+  "fr": "%@ par jour",
+  "pt-BR": "%@ por dia",
+  "it": "%@ al giorno",
+  "ja": "1日%@"
+ },
+ "%@ a month": {
+  "de": "%@ pro Monat",
+  "es": "%@ al mes",
+  "fr": "%@ par mois",
+  "pt-BR": "%@ por mês",
+  "it": "%@ al mese",
+  "ja": "月%@"
+ },
+ "Start for %@": {
+  "de": "Für %@ starten",
+  "es": "Empezar por %@",
+  "fr": "Commencer pour %@",
+  "pt-BR": "Começar por %@",
+  "it": "Inizia a %@",
+  "ja": "%@で始める"
+ },
+ "Start %@ days free": {
+  "de": "%@ Tage gratis starten",
+  "es": "Empezar con %@ días gratis",
+  "fr": "Commencer %@ jours gratuits",
+  "pt-BR": "Começar com %@ dias grátis",
+  "it": "Inizia con %@ giorni gratis",
+  "ja": "%@日間無料で始める"
+ },
+ "Start 1 month free": {
+  "de": "1 Monat gratis starten",
+  "es": "Empezar con 1 mes gratis",
+  "fr": "Commencer 1 mois gratuit",
+  "pt-BR": "Começar com 1 mês grátis",
+  "it": "Inizia con 1 mese gratis",
+  "ja": "1か月無料で始める"
+ },
+ "Start %@ months free": {
+  "de": "%@ Monate gratis starten",
+  "es": "Empezar con %@ meses gratis",
+  "fr": "Commencer %@ mois gratuits",
+  "pt-BR": "Começar com %@ meses grátis",
+  "it": "Inizia con %@ mesi gratis",
+  "ja": "%@か月無料で始める"
+ },
+ "Start 1 year free": {
+  "de": "1 Jahr gratis starten",
+  "es": "Empezar con 1 año gratis",
+  "fr": "Commencer 1 an gratuit",
+  "pt-BR": "Começar com 1 ano grátis",
+  "it": "Inizia con 1 anno gratis",
+  "ja": "1年間無料で始める"
+ },
+ "Start %@ years free": {
+  "de": "%@ Jahre gratis starten",
+  "es": "Empezar con %@ años gratis",
+  "fr": "Commencer %@ ans gratuits",
+  "pt-BR": "Começar com %@ anos grátis",
+  "it": "Inizia con %@ anni gratis",
+  "ja": "%@年間無料で始める"
+ },
+ "A parent may need to approve.": {
+  "de": "Eventuell muss ein Elternteil zustimmen.",
+  "es": "Puede que un padre o madre tenga que aprobarlo.",
+  "fr": "Un parent devra peut-être donner son accord.",
+  "pt-BR": "Um responsável pode precisar aprovar.",
+  "it": "Potrebbe servire l'approvazione di un genitore.",
+  "ja": "保護者の承認が必要な場合があります。"
+ },
+ "%@ until you cancel. Cancel any time in your iPhone's Settings: tap your name, then Subscriptions.": {
+  "de": "%@, bis du kündigst. Jederzeit kündbar in den iPhone-Einstellungen: Tippe auf deinen Namen, dann auf Abonnements.",
+  "es": "%@ hasta que canceles. Cancela cuando quieras en Ajustes del iPhone: toca tu nombre y luego Suscripciones.",
+  "fr": "%@ jusqu'à ce que tu résilies. Résilie quand tu veux dans les Réglages de l'iPhone : touche ton nom, puis Abonnements.",
+  "pt-BR": "%@ até você cancelar. Cancele quando quiser nos Ajustes do iPhone: toque no seu nome e depois em Assinaturas.",
+  "it": "%@ finché non annulli. Annulla quando vuoi nelle Impostazioni di iPhone: tocca il tuo nome, poi Abbonamenti.",
+  "ja": "解約するまで%@。解約はiPhoneの設定でいつでも可能です：名前をタップし、サブスクリプションを選びます。"
+ },
+ "Then %@ until you cancel (Settings → your name → Subscriptions).": {
+  "de": "Danach %@, bis du kündigst (Einstellungen → dein Name → Abonnements).",
+  "es": "Después, %@ hasta que canceles (Ajustes → tu nombre → Suscripciones).",
+  "fr": "Ensuite %@ jusqu'à ce que tu résilies (Réglages → ton nom → Abonnements).",
+  "pt-BR": "Depois, %@ até você cancelar (Ajustes → seu nome → Assinaturas).",
+  "it": "Poi %@ finché non annulli (Impostazioni → il tuo nome → Abbonamenti).",
+  "ja": "その後は解約するまで%@（設定 → 名前 → サブスクリプション）。"
+ },
+ "Renews until you cancel. Cancel any time in your iPhone's Settings: tap your name, then Subscriptions.": {
+  "de": "Verlängert sich, bis du kündigst. Jederzeit kündbar in den iPhone-Einstellungen: Tippe auf deinen Namen, dann auf Abonnements.",
+  "es": "Se renueva hasta que canceles. Cancela cuando quieras en Ajustes del iPhone: toca tu nombre y luego Suscripciones.",
+  "fr": "Se renouvelle jusqu'à ce que tu résilies. Résilie quand tu veux dans les Réglages de l'iPhone : touche ton nom, puis Abonnements.",
+  "pt-BR": "Renova até você cancelar. Cancele quando quiser nos Ajustes do iPhone: toque no seu nome e depois em Assinaturas.",
+  "it": "Si rinnova finché non annulli. Annulla quando vuoi nelle Impostazioni di iPhone: tocca il tuo nome, poi Abbonamenti.",
+  "ja": "解約するまで自動更新されます。解約はiPhoneの設定でいつでも可能です：名前をタップし、サブスクリプションを選びます。"
+ },
+ "I have a Pro code": {
+  "de": "Ich habe einen Pro-Code",
+  "es": "Tengo un código Pro",
+  "fr": "J'ai un code Pro",
+  "pt-BR": "Tenho um código Pro",
+  "it": "Ho un codice Pro",
+  "ja": "Proコードを持っています"
+ },
+ "More workouts, lessons and sports": {
+  "de": "Mehr Workouts, Lektionen und Sportarten",
+  "es": "Más entrenamientos, lecciones y deportes",
+  "fr": "Plus de séances, de leçons et de sports",
+  "pt-BR": "Mais treinos, lições e esportes",
+  "it": "Più allenamenti, lezioni e sport",
+  "ja": "より多くのワークアウト、レッスン、スポーツ"
+ },
+ "ATHLE Pro.": {
+  "de": "ATHLE Pro.",
+  "es": "ATHLE Pro.",
+  "fr": "ATHLE Pro.",
+  "pt-BR": "ATHLE Pro.",
+  "it": "ATHLE Pro.",
+  "ja": "ATHLE Pro。"
+ },
+ " More workouts, lessons and sports.": {
+  "de": " Mehr Workouts, Lektionen und Sportarten.",
+  "es": " Más entrenamientos, lecciones y deportes.",
+  "fr": " Plus de séances, de leçons et de sports.",
+  "pt-BR": " Mais treinos, lições e esportes.",
+  "it": " Più allenamenti, lezioni e sport.",
+  "ja": " より多くのワークアウト、レッスン、スポーツ。"
+ },
+ "When do you practice?": {
+  "de": "Wann trainierst du mit dem Team?",
+  "es": "¿Cuándo entrenas con el equipo?",
+  "fr": "Quand t'entraînes-tu avec l'équipe ?",
+  "pt-BR": "Quando você treina com a equipe?",
+  "it": "Quando ti alleni con la squadra?",
+  "ja": "チーム練習はいつですか？"
+ },
+ "When is your %@?": {
+  "de": "Wann ist dein %@?",
+  "es": "¿Cuándo es tu %@?",
+  "fr": "Quand est ton %@ ?",
+  "pt-BR": "Quando é o seu %@?",
+  "it": "Quando è il tuo %@?",
+  "ja": "%@はいつですか？"
+ },
+ "Your workouts fit around it.": {
+  "de": "Deine Workouts passen sich daran an.",
+  "es": "Tus entrenamientos se adaptan a eso.",
+  "fr": "Tes séances s'organisent autour.",
+  "pt-BR": "Seus treinos se encaixam em volta disso.",
+  "it": "I tuoi allenamenti si adattano.",
+  "ja": "ワークアウトはそれに合わせて組まれます。"
+ },
+ "Add time": {
+  "de": "Zeit hinzufügen",
+  "es": "Añadir hora",
+  "fr": "Ajouter l'heure",
+  "pt-BR": "Adicionar horário",
+  "it": "Aggiungi orario",
+  "ja": "時間を追加"
+ },
+ "I have no team practice": {
+  "de": "Ich habe kein Teamtraining",
+  "es": "No tengo entrenamiento de equipo",
+  "fr": "Je n'ai pas d'entraînement d'équipe",
+  "pt-BR": "Não tenho treino de equipe",
+  "it": "Non ho allenamenti di squadra",
+  "ja": "チーム練習はありません"
+ },
+ "This week": {
+  "de": "Diese Woche",
+  "es": "Esta semana",
+  "fr": "Cette semaine",
+  "pt-BR": "Esta semana",
+  "it": "Questa settimana",
+  "ja": "今週"
+ },
+ "Next week": {
+  "de": "Nächste Woche",
+  "es": "La próxima semana",
+  "fr": "La semaine prochaine",
+  "pt-BR": "Próxima semana",
+  "it": "Prossima settimana",
+  "ja": "来週"
+ },
+ "None": {
+  "de": "Keine",
+  "es": "Ninguno",
+  "fr": "Aucun",
+  "pt-BR": "Nenhum",
+  "it": "Nessuno",
+  "ja": "なし"
+ },
+ "%@ connected": {
+  "de": "%@ verbunden",
+  "es": "%@ conectados",
+  "fr": "%@ connectés",
+  "pt-BR": "%@ conectados",
+  "it": "%@ collegati",
+  "ja": "%@件接続済み"
+ },
+ "One-time practice": {
+  "de": "Einmaliges Training",
+  "es": "Entrenamiento puntual",
+  "fr": "Entraînement ponctuel",
+  "pt-BR": "Treino avulso",
+  "it": "Allenamento singolo",
+  "ja": "単発の練習"
+ },
+ "Add": {
+  "de": "Hinzufügen",
+  "es": "Añadir",
+  "fr": "Ajouter",
+  "pt-BR": "Adicionar",
+  "it": "Aggiungi",
+  "ja": "追加"
+ },
+ "School ends": {
+  "de": "Schulschluss",
+  "es": "Salida del colegio",
+  "fr": "Fin des cours",
+  "pt-BR": "Fim da aula",
+  "it": "Fine della scuola",
+  "ja": "下校時間"
+ },
+ "Set": {
+  "de": "Festgelegt",
+  "es": "Definido",
+  "fr": "Défini",
+  "pt-BR": "Definido",
+  "it": "Impostato",
+  "ja": "設定済み"
+ },
+ "Usual game time": {
+  "de": "Übliche Spielzeit",
+  "es": "Hora habitual de partido",
+  "fr": "Heure habituelle des matchs",
+  "pt-BR": "Horário habitual dos jogos",
+  "it": "Orario abituale delle partite",
+  "ja": "いつもの試合時間"
+ },
+ "Coming from your calendar": {
+  "de": "Aus deinem Kalender",
+  "es": "Desde tu calendario",
+  "fr": "Depuis ton calendrier",
+  "pt-BR": "Vindo do seu calendário",
+  "it": "Dal tuo calendario",
+  "ja": "カレンダーから"
+ },
+ "I have a link": {
+  "de": "Ich habe einen Link",
+  "es": "Tengo un enlace",
+  "fr": "J'ai un lien",
+  "pt-BR": "Tenho um link",
+  "it": "Ho un link",
+  "ja": "リンクを持っています"
+ },
+ "Is this your calendar?": {
+  "de": "Ist das dein Kalender?",
+  "es": "¿Es este tu calendario?",
+  "fr": "Est-ce bien ton calendrier ?",
+  "pt-BR": "Este é o seu calendário?",
+  "it": "È questo il tuo calendario?",
+  "ja": "これがあなたのカレンダーですか？"
+ },
+ "Is your schedule on this phone?": {
+  "de": "Ist dein Terminplan auf diesem Handy?",
+  "es": "¿Tu horario está en este teléfono?",
+  "fr": "Ton planning est-il sur ce téléphone ?",
+  "pt-BR": "Sua agenda está neste celular?",
+  "it": "Il tuo programma è su questo telefono?",
+  "ja": "スケジュールはこのiPhoneにありますか？"
+ },
+ "Which app is it in?": {
+  "de": "In welcher App ist er?",
+  "es": "¿En qué app está?",
+  "fr": "Dans quelle app est-il ?",
+  "pt-BR": "Em qual app está?",
+  "it": "In quale app si trova?",
+  "ja": "どのアプリにありますか？"
+ },
+ "TeamSnap, school and Google often are. We only read it.": {
+  "de": "TeamSnap, Schule und Google sind es oft. Wir lesen ihn nur.",
+  "es": "TeamSnap, el colegio y Google suelen estar aquí. Solo lo leemos.",
+  "fr": "TeamSnap, l'école et Google y sont souvent. Nous le lisons seulement.",
+  "pt-BR": "TeamSnap, escola e Google costumam estar. Nós só lemos.",
+  "it": "TeamSnap, scuola e Google spesso ci sono. Lo leggiamo soltanto.",
+  "ja": "TeamSnapや学校、Googleのものは入っていることが多いです。読み取るだけです。"
+ },
+ "Pick your team's or school's. We only read it — nothing is ever changed or shared.": {
+  "de": "Wähle den deines Teams oder deiner Schule. Wir lesen ihn nur – nichts wird geändert oder geteilt.",
+  "es": "Elige el de tu equipo o tu colegio. Solo lo leemos: nada se cambia ni se comparte.",
+  "fr": "Choisis celui de ton équipe ou de ton école. Nous le lisons seulement : rien n'est modifié ni partagé.",
+  "pt-BR": "Escolha o da sua equipe ou escola. Nós só lemos: nada é alterado nem compartilhado.",
+  "it": "Scegli quello della tua squadra o scuola. Lo leggiamo soltanto: nulla viene modificato o condiviso.",
+  "ja": "チームまたは学校のものを選んでください。読み取るだけで、変更も共有もしません。"
+ },
+ "Pick the app, follow its steps, then paste the link. We only read it — nothing is ever changed or shared.": {
+  "de": "Wähle die App, folge den Schritten und füge dann den Link ein. Wir lesen ihn nur – nichts wird geändert oder geteilt.",
+  "es": "Elige la app, sigue sus pasos y pega el enlace. Solo lo leemos: nada se cambia ni se comparte.",
+  "fr": "Choisis l'app, suis ses étapes, puis colle le lien. Nous le lisons seulement : rien n'est modifié ni partagé.",
+  "pt-BR": "Escolha o app, siga os passos e cole o link. Nós só lemos: nada é alterado nem compartilhado.",
+  "it": "Scegli l'app, segui i passaggi e incolla il link. Lo leggiamo soltanto: nulla viene modificato o condiviso.",
+  "ja": "アプリを選び、手順に沿ってリンクを貼り付けてください。読み取るだけで、変更も共有もしません。"
+ },
+ "Try another": {
+  "de": "Anderen versuchen",
+  "es": "Probar otro",
+  "fr": "Essayer un autre",
+  "pt-BR": "Tentar outro",
+  "it": "Prova un altro",
+  "ja": "別のものを試す"
+ },
+ "Use this calendar": {
+  "de": "Diesen Kalender verwenden",
+  "es": "Usar este calendario",
+  "fr": "Utiliser ce calendrier",
+  "pt-BR": "Usar este calendário",
+  "it": "Usa questo calendario",
+  "ja": "このカレンダーを使う"
+ },
+ "Look on this phone": {
+  "de": "Auf diesem Handy suchen",
+  "es": "Buscar en este teléfono",
+  "fr": "Chercher sur ce téléphone",
+  "pt-BR": "Procurar neste celular",
+  "it": "Cerca su questo telefono",
+  "ja": "このiPhoneで探す"
+ },
+ "Pick a calendar above": {
+  "de": "Wähle oben einen Kalender",
+  "es": "Elige un calendario arriba",
+  "fr": "Choisis un calendrier ci-dessus",
+  "pt-BR": "Escolha um calendário acima",
+  "it": "Scegli un calendario qui sopra",
+  "ja": "上からカレンダーを選んでください"
+ },
+ "ATHLE can't read your calendars. Allow it in Settings → ATHLE → Calendars, or use a link.": {
+  "de": "ATHLE kann deine Kalender nicht lesen. Erlaube es unter Einstellungen → ATHLE → Kalender oder nutze einen Link.",
+  "es": "ATHLE no puede leer tus calendarios. Permítelo en Ajustes → ATHLE → Calendarios o usa un enlace.",
+  "fr": "ATHLE ne peut pas lire tes calendriers. Autorise-le dans Réglages → ATHLE → Calendriers, ou utilise un lien.",
+  "pt-BR": "O ATHLE não consegue ler seus calendários. Permita em Ajustes → ATHLE → Calendários ou use um link.",
+  "it": "ATHLE non può leggere i tuoi calendari. Consenti l'accesso in Impostazioni → ATHLE → Calendari o usa un link.",
+  "ja": "ATHLEはカレンダーを読み取れません。設定 → ATHLE → カレンダーで許可するか、リンクを使ってください。"
+ },
+ "No calendars on this phone yet. Use a link instead.": {
+  "de": "Noch keine Kalender auf diesem Handy. Nutze stattdessen einen Link.",
+  "es": "Aún no hay calendarios en este teléfono. Usa un enlace.",
+  "fr": "Aucun calendrier sur ce téléphone pour l'instant. Utilise plutôt un lien.",
+  "pt-BR": "Ainda não há calendários neste celular. Use um link.",
+  "it": "Ancora nessun calendario su questo telefono. Usa un link.",
+  "ja": "このiPhoneにはまだカレンダーがありません。代わりにリンクを使ってください。"
+ },
+ "Paste the link": {
+  "de": "Link einfügen",
+  "es": "Pega el enlace",
+  "fr": "Colle le lien",
+  "pt-BR": "Cole o link",
+  "it": "Incolla il link",
+  "ja": "リンクを貼り付ける"
+ },
+ "Look on this phone instead": {
+  "de": "Stattdessen auf diesem Handy suchen",
+  "es": "Buscar en este teléfono",
+  "fr": "Chercher plutôt sur ce téléphone",
+  "pt-BR": "Procurar neste celular",
+  "it": "Cerca invece su questo telefono",
+  "ja": "代わりにこのiPhoneで探す"
+ },
+ "That calendar couldn't be read. Try another one, or use a link.": {
+  "de": "Dieser Kalender konnte nicht gelesen werden. Versuche einen anderen oder nutze einen Link.",
+  "es": "No se pudo leer ese calendario. Prueba con otro o usa un enlace.",
+  "fr": "Ce calendrier n'a pas pu être lu. Essaie-en un autre ou utilise un lien.",
+  "pt-BR": "Não foi possível ler esse calendário. Tente outro ou use um link.",
+  "it": "Non è stato possibile leggere quel calendario. Provane un altro o usa un link.",
+  "ja": "そのカレンダーは読み取れませんでした。別のものを試すか、リンクを使ってください。"
+ },
+ "Nothing coming up in this calendar.": {
+  "de": "In diesem Kalender steht nichts an.",
+  "es": "No hay nada próximo en este calendario.",
+  "fr": "Rien à venir dans ce calendrier.",
+  "pt-BR": "Nada por vir neste calendário.",
+  "it": "Niente in arrivo in questo calendario.",
+  "ja": "このカレンダーには今後の予定がありません。"
+ },
+ "Next up": {
+  "de": "Als Nächstes",
+  "es": "Lo siguiente",
+  "fr": "À venir",
+  "pt-BR": "A seguir",
+  "it": "Prossimi",
+  "ja": "次の予定"
+ },
+ "This is my": {
+  "de": "Das ist mein",
+  "es": "Este es mi",
+  "fr": "C'est mon",
+  "pt-BR": "Este é o meu",
+  "it": "Questo è il mio",
+  "ja": "これは私の"
+ },
+ "Use for all days": {
+  "de": "Für alle Tage verwenden",
+  "es": "Usar para todos los días",
+  "fr": "Utiliser pour tous les jours",
+  "pt-BR": "Usar para todos os dias",
+  "it": "Usa per tutti i giorni",
+  "ja": "すべての日に使う"
+ },
+ "When does it start and end?": {
+  "de": "Wann beginnt und endet es?",
+  "es": "¿Cuándo empieza y termina?",
+  "fr": "Quand commence-t-il et finit-il ?",
+  "pt-BR": "Quando começa e termina?",
+  "it": "Quando inizia e finisce?",
+  "ja": "いつ始まり、いつ終わりますか？"
+ },
+ "What kind of practice?": {
+  "de": "Welche Art von Training?",
+  "es": "¿Qué tipo de entrenamiento?",
+  "fr": "Quel type d'entraînement ?",
+  "pt-BR": "Que tipo de treino?",
+  "it": "Che tipo di allenamento?",
+  "ja": "どんな練習ですか？"
+ },
+ "No set time": {
+  "de": "Keine feste Zeit",
+  "es": "Sin hora fija",
+  "fr": "Pas d'heure fixe",
+  "pt-BR": "Sem horário fixo",
+  "it": "Nessun orario fisso",
+  "ja": "時間は決まっていない"
+ },
+ "%@ sport changes used. You can change again on %@. With Pro, any time.": {
+  "de": "%@ Sportwechsel verbraucht. Am %@ kannst du wieder wechseln. Mit Pro jederzeit.",
+  "es": "%@ cambios de deporte usados. Podrás cambiar de nuevo el %@. Con Pro, cuando quieras.",
+  "fr": "%@ changements de sport utilisés. Tu pourras changer à nouveau le %@. Avec Pro, à tout moment.",
+  "pt-BR": "%@ trocas de esporte usadas. Você poderá trocar de novo em %@. Com o Pro, a qualquer hora.",
+  "it": "%@ cambi di sport usati. Potrai cambiare di nuovo il %@. Con Pro, quando vuoi.",
+  "ja": "スポーツの変更を%@回使いました。%@にまた変更できます。Proならいつでも可能です。"
+ },
+ "No sport changes left": {
+  "de": "Keine Sportwechsel mehr übrig",
+  "es": "No quedan cambios de deporte",
+  "fr": "Plus de changement de sport",
+  "pt-BR": "Sem trocas de esporte restantes",
+  "it": "Nessun cambio di sport rimasto",
+  "ja": "スポーツの変更回数がありません"
+ },
+ "See what Pro adds": {
+  "de": "Ansehen, was Pro bietet",
+  "es": "Ver qué añade Pro",
+  "fr": "Voir ce que Pro apporte",
+  "pt-BR": "Ver o que o Pro oferece",
+  "it": "Scopri cosa aggiunge Pro",
+  "ja": "Proでできることを見る"
+ },
+ "Not now": {
+  "de": "Jetzt nicht",
+  "es": "Ahora no",
+  "fr": "Pas maintenant",
+  "pt-BR": "Agora não",
+  "it": "Non ora",
+  "ja": "今はしない"
+ },
+ "In season until %@": {
+  "de": "In der Saison bis %@",
+  "es": "En temporada hasta el %@",
+  "fr": "En saison jusqu'au %@",
+  "pt-BR": "Em temporada até %@",
+  "it": "In stagione fino al %@",
+  "ja": "%@までシーズン中"
+ },
+ "Season starts %@": {
+  "de": "Saison beginnt am %@",
+  "es": "La temporada empieza el %@",
+  "fr": "La saison commence le %@",
+  "pt-BR": "A temporada começa em %@",
+  "it": "La stagione inizia il %@",
+  "ja": "シーズンは%@に始まります"
+ },
+ "Season is over": {
+  "de": "Die Saison ist vorbei",
+  "es": "La temporada ha terminado",
+  "fr": "La saison est terminée",
+  "pt-BR": "A temporada acabou",
+  "it": "La stagione è finita",
+  "ja": "シーズンは終了しました"
+ },
+ "Off-season, next season starts %@": {
+  "de": "Nebensaison, nächste Saison beginnt am %@",
+  "es": "Fuera de temporada, la próxima empieza el %@",
+  "fr": "Hors saison, la prochaine commence le %@",
+  "pt-BR": "Fora de temporada, a próxima começa em %@",
+  "it": "Fuori stagione, la prossima inizia il %@",
+  "ja": "オフシーズン、次のシーズンは%@に始まります"
+ },
+ "Your sport": {
+  "de": "Deine Sportart",
+  "es": "Tu deporte",
+  "fr": "Ton sport",
+  "pt-BR": "Seu esporte",
+  "it": "Il tuo sport",
+  "ja": "あなたのスポーツ"
+ },
+ "Your other sports": {
+  "de": "Deine anderen Sportarten",
+  "es": "Tus otros deportes",
+  "fr": "Tes autres sports",
+  "pt-BR": "Seus outros esportes",
+  "it": "I tuoi altri sport",
+  "ja": "ほかのスポーツ"
+ },
+ "You're %@ here.": {
+  "de": "Hier bist du %@.",
+  "es": "Aquí eres %@.",
+  "fr": "Ici, tu es %@.",
+  "pt-BR": "Aqui você é %@.",
+  "it": "Qui sei %@.",
+  "ja": "ここでは%@です。"
+ },
+ "My teams": {
+  "de": "Meine Teams",
+  "es": "Mis equipos",
+  "fr": "Mes équipes",
+  "pt-BR": "Minhas equipes",
+  "it": "Le mie squadre",
+  "ja": "マイチーム"
+ },
+ "What's your team code?": {
+  "de": "Wie lautet dein Team-Code?",
+  "es": "¿Cuál es el código de tu equipo?",
+  "fr": "Quel est le code de ton équipe ?",
+  "pt-BR": "Qual é o código da sua equipe?",
+  "it": "Qual è il codice della tua squadra?",
+  "ja": "チームコードは何ですか？"
+ },
+ "Your coach gives it to you. It's 6 letters and numbers.": {
+  "de": "Deine Trainerin oder dein Trainer gibt ihn dir. Er besteht aus 6 Buchstaben und Zahlen.",
+  "es": "Te lo da tu entrenador. Son 6 letras y números.",
+  "fr": "Ton coach te le donne. Ce sont 6 lettres et chiffres.",
+  "pt-BR": "Seu treinador te dá. São 6 letras e números.",
+  "it": "Te lo dà il tuo allenatore. Sono 6 lettere e numeri.",
+  "ja": "コーチが教えてくれます。英数字6文字です。"
+ },
+ "You're in.": {
+  "de": "Du bist dabei.",
+  "es": "Ya estás dentro.",
+  "fr": "Tu es dans l'équipe.",
+  "pt-BR": "Você entrou.",
+  "it": "Ci sei dentro.",
+  "ja": "参加しました。"
+ },
+ "Team code, like K7MP3Q": {
+  "de": "Team-Code, z. B. K7MP3Q",
+  "es": "Código de equipo, como K7MP3Q",
+  "fr": "Code d'équipe, comme K7MP3Q",
+  "pt-BR": "Código da equipe, como K7MP3Q",
+  "it": "Codice squadra, come K7MP3Q",
+  "ja": "チームコード（例：K7MP3Q）"
+ },
+ "Looking…": {
+  "de": "Suche …",
+  "es": "Buscando…",
+  "fr": "Recherche…",
+  "pt-BR": "Procurando…",
+  "it": "Cerco…",
+  "ja": "探しています…"
+ },
+ "What should your coach call you?": {
+  "de": "Wie soll dein Coach dich nennen?",
+  "es": "¿Cómo quieres que te llame tu entrenador?",
+  "fr": "Comment ton coach doit-il t'appeler ?",
+  "pt-BR": "Como seu treinador deve te chamar?",
+  "it": "Come deve chiamarti il tuo allenatore?",
+  "ja": "コーチにどう呼ばれたいですか？"
+ },
+ "Name your coach will see": {
+  "de": "Name, den dein Coach sieht",
+  "es": "Nombre que verá tu entrenador",
+  "fr": "Nom que ton coach verra",
+  "pt-BR": "Nome que seu treinador verá",
+  "it": "Nome che vedrà il tuo allenatore",
+  "ja": "コーチに表示される名前"
+ },
+ "Your coach sees only the name you type here.": {
+  "de": "Dein Coach sieht nur den Namen, den du hier eingibst.",
+  "es": "Tu entrenador solo ve el nombre que escribas aquí.",
+  "fr": "Ton coach ne voit que le nom que tu saisis ici.",
+  "pt-BR": "Seu treinador só vê o nome que você digitar aqui.",
+  "it": "Il tuo allenatore vede solo il nome che scrivi qui.",
+  "ja": "コーチにはここに入力した名前だけが見えます。"
+ },
+ "Your team name, not your real name": {
+  "de": "Dein Teamname, nicht dein echter Name",
+  "es": "Tu nombre en el equipo, no tu nombre real",
+  "fr": "Ton nom d'équipe, pas ton vrai nom",
+  "pt-BR": "Seu nome na equipe, não seu nome real",
+  "it": "Il tuo nome di squadra, non il tuo vero nome",
+  "ja": "チームでの名前（本名ではありません）"
+ },
+ "This week: how many workouts and minutes": {
+  "de": "Diese Woche: wie viele Workouts und Minuten",
+  "es": "Esta semana: cuántos entrenamientos y minutos",
+  "fr": "Cette semaine : combien de séances et de minutes",
+  "pt-BR": "Esta semana: quantos treinos e minutos",
+  "it": "Questa settimana: quanti allenamenti e minuti",
+  "ja": "今週：ワークアウトの回数と分数"
+ },
+ "You're under 16, so a parent has to say yes first. We'll keep the code.": {
+  "de": "Du bist unter 16, deshalb muss zuerst ein Elternteil zustimmen. Wir merken uns den Code.",
+  "es": "Tienes menos de 16 años, así que primero un padre o madre debe decir que sí. Guardaremos el código.",
+  "fr": "Tu as moins de 16 ans, donc un parent doit d'abord donner son accord. Nous gardons le code.",
+  "pt-BR": "Você tem menos de 16 anos, então um responsável precisa dizer sim primeiro. Vamos guardar o código.",
+  "it": "Hai meno di 16 anni, quindi prima deve dire sì un genitore. Teniamo il codice.",
+  "ja": "16歳未満なので、まず保護者の承認が必要です。コードは保管しておきます。"
+ },
+ "Teams need an account.": {
+  "de": "Teams brauchen ein Konto.",
+  "es": "Los equipos necesitan una cuenta.",
+  "fr": "Les équipes nécessitent un compte.",
+  "pt-BR": "Equipes precisam de uma conta.",
+  "it": "Le squadre richiedono un account.",
+  "ja": "チームにはアカウントが必要です。"
+ },
+ "Not this team": {
+  "de": "Nicht dieses Team",
+  "es": "No es este equipo",
+  "fr": "Pas cette équipe",
+  "pt-BR": "Não é esta equipe",
+  "it": "Non è questa squadra",
+  "ja": "このチームではない"
+ },
+ "Workouts and messages from your coach show up on Home.": {
+  "de": "Workouts und Nachrichten deines Coachs erscheinen auf „Home“.",
+  "es": "Los entrenamientos y mensajes de tu entrenador aparecen en Inicio.",
+  "fr": "Les séances et messages de ton coach apparaissent sur Accueil.",
+  "pt-BR": "Os treinos e mensagens do seu treinador aparecem no Início.",
+  "it": "Gli allenamenti e i messaggi del tuo allenatore compaiono in Home.",
+  "ja": "コーチからのワークアウトとメッセージはホームに表示されます。"
+ },
+ "Done": {
+  "de": "Fertig",
+  "es": "Listo",
+  "fr": "Terminé",
+  "pt-BR": "Concluir",
+  "it": "Fine",
+  "ja": "完了"
+ },
+ "What your coach sees": {
+  "de": "Was dein Coach sieht",
+  "es": "Lo que ve tu entrenador",
+  "fr": "Ce que ton coach voit",
+  "pt-BR": "O que seu treinador vê",
+  "it": "Cosa vede il tuo allenatore",
+  "ja": "コーチに見える内容"
+ },
+ "From your coach": {
+  "de": "Von deinem Coach",
+  "es": "De tu entrenador",
+  "fr": "De ton coach",
+  "pt-BR": "Do seu treinador",
+  "it": "Dal tuo allenatore",
+  "ja": "コーチから"
+ },
+ "Nothing from your coach yet.": {
+  "de": "Noch nichts von deinem Coach.",
+  "es": "Todavía nada de tu entrenador.",
+  "fr": "Rien de ton coach pour l'instant.",
+  "pt-BR": "Nada do seu treinador ainda.",
+  "it": "Ancora nulla dal tuo allenatore.",
+  "ja": "コーチからはまだ何もありません。"
+ },
+ "1 exercise": {
+  "de": "1 Übung",
+  "es": "1 ejercicio",
+  "fr": "1 exercice",
+  "pt-BR": "1 exercício",
+  "it": "1 esercizio",
+  "ja": "1種目"
+ },
+ "%@ exercises": {
+  "de": "%@ Übungen",
+  "es": "%@ ejercicios",
+  "fr": "%@ exercices",
+  "pt-BR": "%@ exercícios",
+  "it": "%@ esercizi",
+  "ja": "%@種目"
+ },
+ "Report this team": {
+  "de": "Dieses Team melden",
+  "es": "Denunciar este equipo",
+  "fr": "Signaler cette équipe",
+  "pt-BR": "Denunciar esta equipe",
+  "it": "Segnala questa squadra",
+  "ja": "このチームを報告する"
+ },
+ "Leave this team": {
+  "de": "Dieses Team verlassen",
+  "es": "Salir de este equipo",
+  "fr": "Quitter cette équipe",
+  "pt-BR": "Sair desta equipe",
+  "it": "Lascia questa squadra",
+  "ja": "このチームを退出する"
+ },
+ "More": {
+  "de": "Mehr",
+  "es": "Más",
+  "fr": "Plus",
+  "pt-BR": "Mais",
+  "it": "Altro",
+  "ja": "その他"
+ },
+ "Join another team": {
+  "de": "Weiterem Team beitreten",
+  "es": "Unirte a otro equipo",
+  "fr": "Rejoindre une autre équipe",
+  "pt-BR": "Entrar em outra equipe",
+  "it": "Unisciti a un'altra squadra",
+  "ja": "別のチームに参加する"
+ },
+ "I'm the athletic trainer": {
+  "de": "Ich bin der Physio / die medizinische Betreuung",
+  "es": "Soy el fisioterapeuta / preparador médico",
+  "fr": "Je suis le soigneur / le préparateur médical",
+  "pt-BR": "Sou o fisioterapeuta / a equipe médica",
+  "it": "Sono il fisioterapista / il medico sportivo",
+  "ja": "私はアスレティックトレーナー（医療担当）です"
+ },
+ "The person who looks after injuries. Enter the trainer code the coach gave you. You'll see the pain reports and training pauses athletes choose to share.": {
+  "de": "Die Person, die sich um Verletzungen kümmert. Gib den Betreuer-Code ein, den der Coach dir gegeben hat. Du siehst die Schmerzmeldungen und Trainingspausen, die Athleten teilen möchten.",
+  "es": "La persona que se ocupa de las lesiones. Introduce el código de preparador que te dio el entrenador. Verás los avisos de dolor y las pausas que los deportistas decidan compartir.",
+  "fr": "La personne qui s'occupe des blessures. Saisis le code soigneur donné par le coach. Tu verras les signalements de douleur et les pauses d'entraînement que les athlètes choisissent de partager.",
+  "pt-BR": "A pessoa que cuida das lesões. Digite o código que o treinador te deu. Você verá os relatos de dor e as pausas de treino que os atletas escolherem compartilhar.",
+  "it": "La persona che si occupa degli infortuni. Inserisci il codice che ti ha dato l'allenatore. Vedrai le segnalazioni di dolore e le pause di allenamento che gli atleti scelgono di condividere.",
+  "ja": "けがの面倒を見る人です。コーチから受け取ったトレーナーコードを入力してください。選手が共有を選んだ痛みの報告とトレーニング休止が見られます。"
+ },
+ "Couldn't send the report — check your connection and try again.": {
+  "de": "Die Meldung konnte nicht gesendet werden – prüfe deine Verbindung und versuche es erneut.",
+  "es": "No se pudo enviar la denuncia: revisa tu conexión e inténtalo de nuevo.",
+  "fr": "Le signalement n'a pas pu être envoyé : vérifie ta connexion et réessaie.",
+  "pt-BR": "Não foi possível enviar a denúncia: verifique sua conexão e tente de novo.",
+  "it": "Impossibile inviare la segnalazione: controlla la connessione e riprova.",
+  "ja": "報告を送信できませんでした。接続を確認して、もう一度お試しください。"
+ },
+ "You're signed out on this phone, so the team couldn't be left. Sign in and try again.": {
+  "de": "Du bist auf diesem Handy abgemeldet, daher konnte das Team nicht verlassen werden. Melde dich an und versuche es erneut.",
+  "es": "Has cerrado sesión en este teléfono, así que no se pudo salir del equipo. Inicia sesión e inténtalo de nuevo.",
+  "fr": "Tu es déconnecté sur ce téléphone, l'équipe n'a donc pas pu être quittée. Connecte-toi et réessaie.",
+  "pt-BR": "Você saiu da conta neste celular, então não foi possível sair da equipe. Entre de novo e tente outra vez.",
+  "it": "Sei disconnesso su questo telefono, quindi non è stato possibile lasciare la squadra. Accedi e riprova.",
+  "ja": "このiPhoneではログアウトしているため、チームを退出できませんでした。ログインしてもう一度お試しください。"
+ },
+ "Couldn't leave the team — check your connection and try again. Until then your coach still sees you.": {
+  "de": "Das Team konnte nicht verlassen werden – prüfe deine Verbindung und versuche es erneut. Bis dahin sieht dein Coach dich weiterhin.",
+  "es": "No se pudo salir del equipo: revisa tu conexión e inténtalo de nuevo. Hasta entonces, tu entrenador te sigue viendo.",
+  "fr": "L'équipe n'a pas pu être quittée : vérifie ta connexion et réessaie. D'ici là, ton coach te voit toujours.",
+  "pt-BR": "Não foi possível sair da equipe: verifique sua conexão e tente de novo. Até lá, seu treinador ainda vê você.",
+  "it": "Impossibile lasciare la squadra: controlla la connessione e riprova. Fino ad allora il tuo allenatore ti vede ancora.",
+  "ja": "チームを退出できませんでした。接続を確認して、もう一度お試しください。それまではコーチにあなたの情報が見えます。"
+ },
+ "You're signed out on this phone. Log out and sign in again, then join.": {
+  "de": "Du bist auf diesem Handy abgemeldet. Melde dich ab, wieder an und tritt dann bei.",
+  "es": "Has cerrado sesión en este teléfono. Cierra sesión, vuelve a entrar y únete.",
+  "fr": "Tu es déconnecté sur ce téléphone. Déconnecte-toi, reconnecte-toi, puis rejoins l'équipe.",
+  "pt-BR": "Você saiu da conta neste celular. Saia, entre de novo e depois participe.",
+  "it": "Sei disconnesso su questo telefono. Esci, accedi di nuovo e poi unisciti.",
+  "ja": "このiPhoneではログアウトしています。一度ログアウトしてもう一度ログインしてから参加してください。"
+ },
+ "Your teams": {
+  "de": "Deine Teams",
+  "es": "Tus equipos",
+  "fr": "Tes équipes",
+  "pt-BR": "Suas equipes",
+  "it": "Le tue squadre",
+  "ja": "あなたのチーム"
+ },
+ "Name your team": {
+  "de": "Gib deinem Team einen Namen",
+  "es": "Pon nombre a tu equipo",
+  "fr": "Donne un nom à ton équipe",
+  "pt-BR": "Dê um nome à sua equipe",
+  "it": "Dai un nome alla tua squadra",
+  "ja": "チームに名前を付ける"
+ },
+ "Then invite your athletes. You see who checked in and how they are, and you can send workouts.": {
+  "de": "Lade dann deine Athleten ein. Du siehst, wer eingecheckt hat und wie es ihnen geht, und kannst Workouts senden.",
+  "es": "Luego invita a tus deportistas. Verás quién hizo el registro y cómo está, y podrás enviar entrenamientos.",
+  "fr": "Invite ensuite tes athlètes. Tu vois qui a fait son bilan et comment ils vont, et tu peux envoyer des séances.",
+  "pt-BR": "Depois convide seus atletas. Você vê quem fez o check-in e como estão, e pode enviar treinos.",
+  "it": "Poi invita i tuoi atleti. Vedi chi ha fatto il check-in e come stanno, e puoi inviare allenamenti.",
+  "ja": "次に選手を招待します。誰がチェックインしたか、調子はどうかが見え、ワークアウトも送れます。"
+ },
+ "%@ checked in": {
+  "de": "%@ eingecheckt",
+  "es": "%@ con registro",
+  "fr": "%@ ont fait leur bilan",
+  "pt-BR": "%@ fizeram check-in",
+  "it": "%@ hanno fatto il check-in",
+  "ja": "%@人がチェックイン済み"
+ },
+ "%@ checked in · %@ to look at": {
+  "de": "%@ eingecheckt · %@ zum Ansehen",
+  "es": "%@ con registro · %@ para revisar",
+  "fr": "%@ ont fait leur bilan · %@ à surveiller",
+  "pt-BR": "%@ fizeram check-in · %@ para olhar",
+  "it": "%@ hanno fatto il check-in · %@ da controllare",
+  "ja": "%@人がチェックイン済み · %@人に要確認"
+ },
+ "Athletic trainer code": {
+  "de": "Betreuer-Code",
+  "es": "Código de preparador",
+  "fr": "Code soigneur",
+  "pt-BR": "Código do preparador",
+  "it": "Codice del preparatore",
+  "ja": "トレーナーコード"
+ },
+ "Sideline mode": {
+  "de": "Seitenlinien-Modus",
+  "es": "Modo banda",
+  "fr": "Mode bord de terrain",
+  "pt-BR": "Modo beira do campo",
+  "it": "Modalità a bordo campo",
+  "ja": "サイドラインモード"
+ },
+ "On a computer": {
+  "de": "Am Computer",
+  "es": "En un ordenador",
+  "fr": "Sur un ordinateur",
+  "pt-BR": "No computador",
+  "it": "Su un computer",
+  "ja": "パソコンで"
+ },
+ "Invite your athletes": {
+  "de": "Lade deine Athleten ein",
+  "es": "Invita a tus deportistas",
+  "fr": "Invite tes athlètes",
+  "pt-BR": "Convide seus atletas",
+  "it": "Invita i tuoi atleti",
+  "ja": "選手を招待する"
+ },
+ "Send the link": {
+  "de": "Link senden",
+  "es": "Enviar el enlace",
+  "fr": "Envoyer le lien",
+  "pt-BR": "Enviar o link",
+  "it": "Invia il link",
+  "ja": "リンクを送る"
+ },
+ "Message": {
+  "de": "Nachricht",
+  "es": "Mensaje",
+  "fr": "Message",
+  "pt-BR": "Mensagem",
+  "it": "Messaggio",
+  "ja": "メッセージ"
+ },
+ "Workout": {
+  "de": "Workout",
+  "es": "Entrenamiento",
+  "fr": "Séance",
+  "pt-BR": "Treino",
+  "it": "Allenamento",
+  "ja": "ワークアウト"
+ },
+ "%@ workouts · %@ min · %@ check-ins this week": {
+  "de": "%@ Workouts · %@ Min. · %@ Check-ins diese Woche",
+  "es": "%@ entrenamientos · %@ min · %@ registros esta semana",
+  "fr": "%@ séances · %@ min · %@ bilans cette semaine",
+  "pt-BR": "%@ treinos · %@ min · %@ check-ins esta semana",
+  "it": "%@ allenamenti · %@ min · %@ check-in questa settimana",
+  "ja": "今週：ワークアウト%@回 · %@分 · チェックイン%@回"
+ },
+ "They enter it in Me → My team → I'm the athletic trainer.": {
+  "de": "Sie geben ihn unter Ich → Mein Team → „Ich bin der Physio / die medizinische Betreuung“ ein.",
+  "es": "Lo introducen en Yo → Mi equipo → Soy el preparador.",
+  "fr": "Il le saisit dans Moi → Mon équipe → Je suis le soigneur.",
+  "pt-BR": "Eles digitam em Eu → Minha equipe → Sou o preparador.",
+  "it": "Lo inseriscono in Io → La mia squadra → Sono il preparatore.",
+  "ja": "「自分」→「マイチーム」→「アスレティックトレーナーです」で入力します。"
+ },
+ "Weekly update for a parent": {
+  "de": "Wöchentliches Update für ein Elternteil",
+  "es": "Resumen semanal para un padre o madre",
+  "fr": "Récap hebdomadaire pour un parent",
+  "pt-BR": "Resumo semanal para um responsável",
+  "it": "Aggiornamento settimanale per un genitore",
+  "ja": "保護者向けの週間レポート"
+ },
+ "They see your workouts, sleep, ready and tired days, games, lessons and test results. If you're low on energy most days, they see that too.": {
+  "de": "Sie sehen deine Workouts, deinen Schlaf, Tage, an denen du bereit oder müde warst, Spiele, Lektionen und Testergebnisse. Wenn du an den meisten Tagen wenig Energie hast, sehen sie auch das.",
+  "es": "Ven tus entrenamientos, sueño, días de estar listo y cansado, partidos, lecciones y resultados de pruebas. Si casi todos los días tienes poca energía, también lo ven.",
+  "fr": "Ils voient tes séances, ton sommeil, tes jours prêts et fatigués, tes matchs, leçons et résultats de tests. Si tu manques d'énergie la plupart des jours, ils le voient aussi.",
+  "pt-BR": "Eles veem seus treinos, sono, dias de estar pronto e cansado, jogos, lições e resultados de testes. Se você está com pouca energia na maioria dos dias, eles também veem isso.",
+  "it": "Vedono i tuoi allenamenti, il sonno, i giorni in cui eri pronto e stanco, le partite, le lezioni e i risultati dei test. Se hai poca energia quasi ogni giorno, lo vedono anche.",
+  "ja": "ワークアウト、睡眠、準備OKの日と疲れた日、試合、レッスン、テスト結果が見えます。ほとんどの日にエネルギーが低い場合は、それも見えます。"
+ },
+ "Example": {
+  "de": "Beispiel",
+  "es": "Ejemplo",
+  "fr": "Exemple",
+  "pt-BR": "Exemplo",
+  "it": "Esempio",
+  "ja": "例"
+ },
+ "Never what you write.": {
+  "de": "Nie, was du schreibst.",
+  "es": "Nunca lo que escribes.",
+  "fr": "Jamais ce que tu écris.",
+  "pt-BR": "Nunca o que você escreve.",
+  "it": "Mai ciò che scrivi.",
+  "ja": "あなたが書いたものは見えません。"
+ },
+ "Send a link": {
+  "de": "Link senden",
+  "es": "Enviar un enlace",
+  "fr": "Envoyer un lien",
+  "pt-BR": "Enviar um link",
+  "it": "Invia un link",
+  "ja": "リンクを送る"
+ },
+ "Email every Sunday": {
+  "de": "Jeden Sonntag per E-Mail",
+  "es": "Email cada domingo",
+  "fr": "E-mail chaque dimanche",
+  "pt-BR": "E-mail todo domingo",
+  "it": "Email ogni domenica",
+  "ja": "毎週日曜にメールで"
+ },
+ "Link is on": {
+  "de": "Link ist aktiv",
+  "es": "El enlace está activado",
+  "fr": "Le lien est actif",
+  "pt-BR": "O link está ativo",
+  "it": "Il link è attivo",
+  "ja": "リンクはオンです"
+ },
+ "Make a new link": {
+  "de": "Neuen Link erstellen",
+  "es": "Crear un enlace nuevo",
+  "fr": "Créer un nouveau lien",
+  "pt-BR": "Criar um novo link",
+  "it": "Crea un nuovo link",
+  "ja": "新しいリンクを作る"
+ },
+ "Turn off": {
+  "de": "Ausschalten",
+  "es": "Desactivar",
+  "fr": "Désactiver",
+  "pt-BR": "Desativar",
+  "it": "Disattiva",
+  "ja": "オフにする"
+ },
+ "Send again": {
+  "de": "Erneut senden",
+  "es": "Enviar de nuevo",
+  "fr": "Renvoyer",
+  "pt-BR": "Enviar de novo",
+  "it": "Invia di nuovo",
+  "ja": "もう一度送る"
+ },
+ "Make a new link?": {
+  "de": "Neuen Link erstellen?",
+  "es": "¿Crear un enlace nuevo?",
+  "fr": "Créer un nouveau lien ?",
+  "pt-BR": "Criar um novo link?",
+  "it": "Creare un nuovo link?",
+  "ja": "新しいリンクを作りますか？"
+ },
+ "The old link stops working.": {
+  "de": "Der alte Link funktioniert dann nicht mehr.",
+  "es": "El enlace anterior dejará de funcionar.",
+  "fr": "L'ancien lien ne fonctionnera plus.",
+  "pt-BR": "O link antigo deixa de funcionar.",
+  "it": "Il vecchio link smette di funzionare.",
+  "ja": "古いリンクは使えなくなります。"
+ },
+ "1 game (away)": {
+  "de": "1 Spiel (auswärts)",
+  "es": "1 partido (fuera)",
+  "fr": "1 match (à l'extérieur)",
+  "pt-BR": "1 jogo (fora)",
+  "it": "1 partita (in trasferta)",
+  "ja": "試合1回（アウェイ）"
+ },
+ "1 game (home)": {
+  "de": "1 Spiel (Heim)",
+  "es": "1 partido (en casa)",
+  "fr": "1 match (à domicile)",
+  "pt-BR": "1 jogo (em casa)",
+  "it": "1 partita (in casa)",
+  "ja": "試合1回（ホーム）"
+ },
+ "1 practice": {
+  "de": "1 Training",
+  "es": "1 entrenamiento",
+  "fr": "1 entraînement",
+  "pt-BR": "1 treino",
+  "it": "1 allenamento",
+  "ja": "練習1回"
+ },
+ "1 exam": {
+  "de": "1 Prüfung",
+  "es": "1 examen",
+  "fr": "1 examen",
+  "pt-BR": "1 prova",
+  "it": "1 esame",
+  "ja": "試験1回"
+ },
+ "%@ games — %@ away": {
+  "de": "%@ Spiele – %@ auswärts",
+  "es": "%@ partidos: %@ fuera",
+  "fr": "%@ matchs — %@ à l'extérieur",
+  "pt-BR": "%@ jogos — %@ fora",
+  "it": "%@ partite — %@ in trasferta",
+  "ja": "試合%@回 — アウェイ%@回"
+ },
+ "%@ practices": {
+  "de": "%@ Trainings",
+  "es": "%@ entrenamientos",
+  "fr": "%@ entraînements",
+  "pt-BR": "%@ treinos",
+  "it": "%@ allenamenti",
+  "ja": "練習%@回"
+ },
+ "%@ exams": {
+  "de": "%@ Prüfungen",
+  "es": "%@ exámenes",
+  "fr": "%@ examens",
+  "pt-BR": "%@ provas",
+  "it": "%@ esami",
+  "ja": "試験%@回"
+ },
+ "$0.99 a month for 3 months, then $2.99 a month": {
+  "de": "3 Monate lang 0,99 $ pro Monat, danach 2,99 $ pro Monat",
+  "es": "0,99 $ al mes durante 3 meses, después 2,99 $ al mes",
+  "fr": "0,99 $ par mois pendant 3 mois, puis 2,99 $ par mois",
+  "pt-BR": "US$ 0,99 por mês por 3 meses, depois US$ 2,99 por mês",
+  "it": "0,99 $ al mese per 3 mesi, poi 2,99 $ al mese",
+  "ja": "最初の3か月は月額$0.99、その後は月額$2.99"
+ },
+ "$24.99 a year, that's $2.08 a month": {
+  "de": "24,99 $ pro Jahr, das sind 2,08 $ pro Monat",
+  "es": "24,99 $ al año, son 2,08 $ al mes",
+  "fr": "24,99 $ par an, soit 2,08 $ par mois",
+  "pt-BR": "US$ 24,99 por ano, ou US$ 2,08 por mês",
+  "it": "24,99 $ all'anno, cioè 2,08 $ al mese",
+  "ja": "年額$24.99(月あたり$2.08)"
+ },
+ "%@ a year, that's %@ a month": {
+  "de": "%@ pro Jahr, das sind %@ pro Monat",
+  "es": "%@ al año, son %@ al mes",
+  "fr": "%@ par an, soit %@ par mois",
+  "pt-BR": "%@ por ano, ou %@ por mês",
+  "it": "%@ all'anno, cioè %@ al mese",
+  "ja": "年額%@(月あたり%@)"
+ },
+ "%@ for %@, then %@": {
+  "de": "%@ für %@, danach %@",
+  "es": "%@ durante %@, después %@",
+  "fr": "%@ pendant %@, puis %@",
+  "pt-BR": "%@ por %@, depois %@",
+  "it": "%@ per %@, poi %@",
+  "ja": "%@(%@)、その後%@"
+ },
+ "Free for %@": {
+  "de": "%@ kostenlos",
+  "es": "%@ gratis",
+  "fr": "%@ gratuits",
+  "pt-BR": "%@ grátis",
+  "it": "%@ gratis",
+  "ja": "%@無料"
+ },
+ "Free for %@, then %@": {
+  "de": "%@ kostenlos, danach %@",
+  "es": "%@ gratis, después %@",
+  "fr": "%@ gratuits, puis %@",
+  "pt-BR": "%@ grátis, depois %@",
+  "it": "%@ gratis, poi %@",
+  "ja": "%@無料、その後%@"
+ },
+ "Then %@": {
+  "de": "Danach %@",
+  "es": "Después %@",
+  "fr": "Puis %@",
+  "pt-BR": "Depois %@",
+  "it": "Poi %@",
+  "ja": "その後%@"
+ },
+ "%@ months": {
+  "de": "%@ Monate",
+  "es": "%@ meses",
+  "fr": "%@ mois",
+  "pt-BR": "%@ meses",
+  "it": "%@ mesi",
+  "ja": "%@か月"
+ },
+ "%@ weeks": {
+  "de": "%@ Wochen",
+  "es": "%@ semanas",
+  "fr": "%@ semaines",
+  "pt-BR": "%@ semanas",
+  "it": "%@ settimane",
+  "ja": "%@週間"
+ },
+ "%@ years": {
+  "de": "%@ Jahre",
+  "es": "%@ años",
+  "fr": "%@ ans",
+  "pt-BR": "%@ anos",
+  "it": "%@ anni",
+  "ja": "%@年"
+ },
+ "1 day": {
+  "de": "1 Tag",
+  "es": "1 día",
+  "fr": "1 jour",
+  "pt-BR": "1 dia",
+  "it": "1 giorno",
+  "ja": "1日"
+ },
+ "1 week": {
+  "de": "1 Woche",
+  "es": "1 semana",
+  "fr": "1 semaine",
+  "pt-BR": "1 semana",
+  "it": "1 settimana",
+  "ja": "1週間"
+ },
+ "1 month": {
+  "de": "1 Monat",
+  "es": "1 mes",
+  "fr": "1 mois",
+  "pt-BR": "1 mês",
+  "it": "1 mese",
+  "ja": "1か月"
+ },
+ "1 year": {
+  "de": "1 Jahr",
+  "es": "1 año",
+  "fr": "1 an",
+  "pt-BR": "1 ano",
+  "it": "1 anno",
+  "ja": "1年"
+ },
+ "%@ · Ready · 3 workouts, 140 min": {
+  "de": "%@ · Bereit · 3 Workouts, 140 Min.",
+  "es": "%@ · Listo · 3 entrenamientos, 140 min",
+  "fr": "%@ · Prêt · 3 séances, 140 min",
+  "pt-BR": "%@ · Pronto · 3 treinos, 140 min",
+  "it": "%@ · Pronto · 3 allenamenti, 140 min",
+  "ja": "%@ · 準備OK · ワークアウト3回、140分"
+ },
+ "%@'s coach and athletic trainer see where it hurts, how much, and if a head injury stopped your training. Never what you write.": {
+  "de": "Coach und medizinische Betreuung von %@ sehen, wo es wehtut, wie stark und ob eine Kopfverletzung dein Training stoppt. Nie, was du schreibst.",
+  "es": "El coach y el fisio de %@ ven dónde te duele, cuánto y si una lesión en la cabeza paró tu entrenamiento. Nunca lo que escribes.",
+  "fr": "Le coach et le soigneur de %@ voient où tu as mal, à quel point, et si une blessure à la tête a arrêté ton entraînement. Jamais ce que tu écris.",
+  "pt-BR": "O coach e o fisioterapeuta de %@ veem onde dói, quanto, e se uma lesão na cabeça parou seu treino. Nunca o que você escreve.",
+  "it": "Il coach e il fisioterapista di %@ vedono dove ti fa male, quanto, e se un trauma alla testa ha fermato il tuo allenamento. Mai quello che scrivi.",
+  "ja": "%@のコーチとトレーナーには、痛む場所と強さ、頭のけがで練習を止めているかどうかが見えます。あなたが書いた内容は見えません。"
+ },
+ "A recruiting profile with your tests and training": {
+  "de": "Ein Recruiting-Profil mit deinen Tests und deinem Training",
+  "es": "Un perfil de reclutamiento con tus pruebas y tu entrenamiento",
+  "fr": "Un profil de recrutement avec tes tests et ton entraînement",
+  "pt-BR": "Um perfil de recrutamento com seus testes e treinos",
+  "it": "Un profilo per il reclutamento con i tuoi test e allenamenti",
+  "ja": "テストとトレーニングをまとめたリクルート用プロフィール"
+ },
+ "Make a recruiting profile": {
+  "de": "Mach dir ein Recruiting-Profil",
+  "es": "Crea un perfil de reclutamiento",
+  "fr": "Crée un profil de recrutement",
+  "pt-BR": "Crie um perfil de recrutamento",
+  "it": "Crea un profilo per il reclutamento",
+  "ja": "リクルート用プロフィールを作る"
+ },
+ "One page with your tests and training for college coaches.": {
+  "de": "Eine Seite mit deinen Tests und deinem Training für College-Coaches.",
+  "es": "Una página con tus pruebas y tu entrenamiento para coaches universitarios.",
+  "fr": "Une page avec tes tests et ton entraînement pour les coachs universitaires.",
+  "pt-BR": "Uma página com seus testes e treinos para coaches universitários.",
+  "it": "Una pagina con i tuoi test e allenamenti per i coach dei college.",
+  "ja": "大学のコーチに見せる、テストとトレーニングの1ページ。"
+ },
+ "See your whole season": {
+  "de": "Sieh deine ganze Saison",
+  "es": "Mira toda tu temporada",
+  "fr": "Vois toute ta saison",
+  "pt-BR": "Veja sua temporada inteira",
+  "it": "Guarda tutta la tua stagione",
+  "ja": "シーズン全体を見る"
+ },
+ "Every game, practice and workout on one page.": {
+  "de": "Jedes Spiel, Training und Workout auf einer Seite.",
+  "es": "Cada partido, entrenamiento de equipo y sesión en una página.",
+  "fr": "Chaque match, entraînement et séance sur une page.",
+  "pt-BR": "Cada jogo, treino do time e workout em uma página.",
+  "it": "Ogni partita, allenamento e workout in una pagina.",
+  "ja": "試合、練習、ワークアウトをすべて1ページに。"
+ },
+ "Add a practice": {
+  "de": "Training hinzufügen",
+  "es": "Añadir un entrenamiento",
+  "fr": "Ajouter un entraînement",
+  "pt-BR": "Adicionar um treino",
+  "it": "Aggiungi un allenamento",
+  "ja": "練習を追加"
+ },
+ "All of Pro, and what's free": {
+  "de": "Alles in Pro und was kostenlos ist",
+  "es": "Todo lo de Pro y lo que es gratis",
+  "fr": "Tout Pro, et ce qui est gratuit",
+  "pt-BR": "Tudo do Pro e o que é grátis",
+  "it": "Tutto Pro e cosa è gratis",
+  "ja": "Proの全内容と無料でできること"
+ },
+ "Your plan, check-in, every workout, the Watch and safety stay free.": {
+  "de": "Dein Plan, Check-in, jedes Workout, die Watch und Sicherheit bleiben kostenlos.",
+  "es": "Tu plan, el check-in, cada entrenamiento, el Watch y la seguridad siguen siendo gratis.",
+  "fr": "Ton plan, le check-in, chaque séance, la Watch et la sécurité restent gratuits.",
+  "pt-BR": "Seu plano, o check-in, todos os treinos, o Watch e a segurança continuam grátis.",
+  "it": "Il tuo piano, il check-in, ogni allenamento, il Watch e la sicurezza restano gratis.",
+  "ja": "プラン、チェックイン、すべてのワークアウト、Watch、安全機能はずっと無料です。"
+ },
+ "Connect another calendar · Pro": {
+  "de": "Weiteren Kalender verbinden · Pro",
+  "es": "Conectar otro calendario · Pro",
+  "fr": "Connecter un autre calendrier · Pro",
+  "pt-BR": "Conectar outro calendário · Pro",
+  "it": "Collega un altro calendario · Pro",
+  "ja": "別のカレンダーを接続 · Pro"
+ },
+ "Workout · Pro": {
+  "de": "Workout · Pro",
+  "es": "Entrenamiento · Pro",
+  "fr": "Séance · Pro",
+  "pt-BR": "Treino · Pro",
+  "it": "Allenamento · Pro",
+  "ja": "ワークアウト · Pro"
+ },
+ "Every day, for the last 14 days: if you checked in, and if you're ready, steady or should go easy": {
+  "de": "Jeden Tag, für die letzten 14 Tage: ob du eingecheckt hast und ob du bereit bist, normal drauf oder es ruhig angehen solltest",
+  "es": "Cada día, de los últimos 14 días: si hiciste el check-in y si estás listo, normal o deberías ir con calma",
+  "fr": "Chaque jour, pour les 14 derniers jours : si tu as fait ton check-in, et si tu es prêt, normal ou si tu devrais y aller doucement",
+  "pt-BR": "Todos os dias, dos últimos 14 dias: se você fez o check-in e se está pronto, normal ou deve ir com calma",
+  "it": "Ogni giorno, per gli ultimi 14 giorni: se hai fatto il check-in e se sei pronto, normale o dovresti andarci piano",
+  "ja": "毎日(過去14日分):チェックインしたかどうかと、準備OK・ふつう・軽めにすべきかどうか"
+ },
+ "Your coach sees:": {
+  "de": "Dein Coach sieht:",
+  "es": "Tu coach ve:",
+  "fr": "Ton coach voit :",
+  "pt-BR": "Seu coach vê:",
+  "it": "Il tuo coach vede:",
+  "ja": "コーチに見えるもの:"
+ },
+ "Last 14 days: 9 check-ins, 7 ready, 2 steady": {
+  "de": "Letzte 14 Tage: 9 Check-ins, 7-mal bereit, 2-mal normal",
+  "es": "Últimos 14 días: 9 check-ins, 7 listo, 2 normales",
+  "fr": "14 derniers jours : 9 check-ins, 7 prêt, 2 normal",
+  "pt-BR": "Últimos 14 dias: 9 check-ins, 7 pronto, 2 normal",
+  "it": "Ultimi 14 giorni: 9 check-in, 7 pronto, 2 normale",
+  "ja": "過去14日:チェックイン9回、準備OK 7回、ふつう2回"
+ },
+ "Never what you write. Never your page What ATHLE knows about you.": {
+  "de": "Nie, was du schreibst. Nie deine Seite „Was ATHLE über dich weiß“.",
+  "es": "Nunca lo que escribes. Nunca tu página «Lo que ATHLE sabe de ti».",
+  "fr": "Jamais ce que tu écris. Jamais ta page « Ce qu'ATHLE sait de toi ».",
+  "pt-BR": "Nunca o que você escreve. Nunca sua página “O que o ATHLE sabe sobre você”.",
+  "it": "Mai quello che scrivi. Mai la tua pagina “Cosa sa ATHLE di te”.",
+  "ja": "あなたが書いた内容は見えません。「ATHLEが知っているあなたのこと」のページも見えません。"
+ },
+ "Pain only if you turn it on later.": {
+  "de": "Schmerzen nur, wenn du das später einschaltest.",
+  "es": "El dolor, solo si lo activas después.",
+  "fr": "La douleur seulement si tu l'actives plus tard.",
+  "pt-BR": "Dor só se você ativar depois.",
+  "it": "Il dolore solo se lo attivi dopo.",
+  "ja": "痛みは、あとであなたがオンにした場合だけ見えます。"
+ },
+ "Leave any time.": {
+  "de": "Du kannst jederzeit gehen.",
+  "es": "Puedes salir cuando quieras.",
+  "fr": "Tu peux partir quand tu veux.",
+  "pt-BR": "Saia quando quiser.",
+  "it": "Puoi uscire quando vuoi.",
+  "ja": "いつでも抜けられます。"
+ },
+ "Share pain with the team": {
+  "de": "Schmerzen mit dem Team teilen",
+  "es": "Compartir el dolor con el equipo",
+  "fr": "Partager la douleur avec l'équipe",
+  "pt-BR": "Compartilhar dor com o time",
+  "it": "Condividi il dolore con la squadra",
+  "ja": "痛みをチームに共有する"
+ },
+ "Join %@": {
+  "de": "%@ beitreten",
+  "es": "Unirte a %@",
+  "fr": "Rejoindre %@",
+  "pt-BR": "Entrar em %@",
+  "it": "Entra in %@",
+  "ja": "%@に参加"
+ },
+ "Join this team": {
+  "de": "Diesem Team beitreten",
+  "es": "Unirte a este equipo",
+  "fr": "Rejoindre cette équipe",
+  "pt-BR": "Entrar neste time",
+  "it": "Entra in questa squadra",
+  "ja": "このチームに参加"
+ },
+ "Joined today": {
+  "de": "Heute beigetreten",
+  "es": "Se unió hoy",
+  "fr": "A rejoint aujourd'hui",
+  "pt-BR": "Entrou hoje",
+  "it": "Entrato oggi",
+  "ja": "今日参加"
+ },
+ "Medicines": {
+  "de": "Medikamente",
+  "es": "Medicamentos",
+  "fr": "Médicaments",
+  "pt-BR": "Medicamentos",
+  "it": "Farmaci",
+  "ja": "薬"
+ },
+ "Games, practices and exams come in by themselves and stay up to date.": {
+  "de": "Spiele, Trainings und Prüfungen kommen von selbst rein und bleiben aktuell.",
+  "es": "Los partidos, entrenamientos y exámenes entran solos y se mantienen al día.",
+  "fr": "Les matchs, entraînements et examens arrivent tout seuls et restent à jour.",
+  "pt-BR": "Jogos, treinos e provas entram sozinhos e ficam atualizados.",
+  "it": "Partite, allenamenti ed esami arrivano da soli e restano aggiornati.",
+  "ja": "試合、練習、テストは自動で入り、いつも最新です。"
+ },
+ "It counts as a practice day.": {
+  "de": "Es zählt als Trainingstag.",
+  "es": "Cuenta como día de entrenamiento.",
+  "fr": "Ça compte comme un jour d'entraînement.",
+  "pt-BR": "Conta como dia de treino.",
+  "it": "Conta come giorno di allenamento.",
+  "ja": "練習日として数えます。"
+ },
+ "It counts as a practice day, so your gym workout moves off it.": {
+  "de": "Es zählt als Trainingstag, darum rückt dein Gym-Workout auf einen anderen Tag.",
+  "es": "Cuenta como día de entrenamiento, así que tu sesión de gym pasa a otro día.",
+  "fr": "Ça compte comme un jour d'entraînement, donc ta séance de gym passe à un autre jour.",
+  "pt-BR": "Conta como dia de treino, então seu treino de academia muda de dia.",
+  "it": "Conta come giorno di allenamento, quindi la tua sessione in palestra si sposta.",
+  "ja": "練習日として数えるので、ジムのワークアウトは別の日に移ります。"
+ },
+ "The parent update needs an account.": {
+  "de": "Für die Eltern-Übersicht brauchst du ein Konto.",
+  "es": "El resumen para padres necesita una cuenta.",
+  "fr": "Le résumé pour les parents nécessite un compte.",
+  "pt-BR": "O resumo para os pais precisa de uma conta.",
+  "it": "Il riepilogo per i genitori richiede un account.",
+  "ja": "保護者向けのまとめにはアカウントが必要です。"
+ },
+ "They also see how many check-ins, evening reflections and weekly goals you did.": {
+  "de": "Sie sehen auch, wie viele Check-ins, Abendreflexionen und Wochenziele du geschafft hast.",
+  "es": "También ven cuántos check-ins, reflexiones de la noche y objetivos semanales hiciste.",
+  "fr": "Ils voient aussi combien de check-ins, de bilans du soir et d'objectifs de la semaine tu as faits.",
+  "pt-BR": "Eles também veem quantos check-ins, reflexões da noite e metas da semana você fez.",
+  "it": "Vedono anche quanti check-in, riflessioni della sera e obiettivi della settimana hai fatto.",
+  "ja": "チェックイン、夜のふり返り、今週の目標をいくつ終えたかも見えます。"
+ },
+ "When do you train for %@?": {
+  "de": "Wann trainierst du für %@?",
+  "es": "¿Cuándo entrenas para %@?",
+  "fr": "Quand t'entraînes-tu pour %@ ?",
+  "pt-BR": "Quando você treina para %@?",
+  "it": "Quando ti alleni per %@?",
+  "ja": "%@の練習はいつ?"
+ },
+ "Your parent said yes. You're Pro now.": {
+  "de": "Deine Eltern haben Ja gesagt. Du hast jetzt Pro.",
+  "es": "Tus padres dijeron que sí. Ahora tienes Pro.",
+  "fr": "Ton parent a dit oui. Tu as Pro maintenant.",
+  "pt-BR": "Seus pais disseram sim. Agora você tem o Pro.",
+  "it": "I tuoi genitori hanno detto di sì. Ora hai Pro.",
+  "ja": "保護者の方の許可が出ました。Proになりました。"
+ },
+ "check-ins": {
+  "de": "Check-ins",
+  "es": "check-ins",
+  "fr": "check-ins",
+  "pt-BR": "check-ins",
+  "it": "check-in",
+  "ja": "チェックイン"
+ },
+ "workouts": {
+  "de": "Workouts",
+  "es": "entrenamientos",
+  "fr": "séances",
+  "pt-BR": "treinos",
+  "it": "allenamenti",
+  "ja": "ワークアウト"
+ },
+ "Maya": {
+  "de": "Maya",
+  "es": "Maya",
+  "fr": "Maya",
+  "pt-BR": "Maya",
+  "it": "Maya",
+  "ja": "Maya"
+ },
+ "Varsity Soccer": {
+  "de": "Varsity Soccer",
+  "es": "Varsity Soccer",
+  "fr": "Varsity Soccer",
+  "pt-BR": "Varsity Soccer",
+  "it": "Varsity Soccer",
+  "ja": "Varsity Soccer"
+ },
+ "Steady": {
+  "de": "Normal",
+  "es": "Normal",
+  "fr": "Normal",
+  "pt-BR": "Normal",
+  "it": "Normale",
+  "ja": "ふつう"
+ },
+ "Go easy": {
+  "de": "Ruhig angehen",
+  "es": "Con calma",
+  "fr": "Doucement",
+  "pt-BR": "Com calma",
+  "it": "Con calma",
+  "ja": "軽めに"
+ }
+}
