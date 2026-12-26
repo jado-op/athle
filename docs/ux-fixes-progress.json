@@ -1,21 +1,21 @@
 {
  "title": "ATHLE",
- "percent": 40,
- "done": 270,
- "inProgress": 214,
- "open": 182,
+ "percent": 58,
+ "done": 387,
+ "inProgress": 85,
+ "open": 194,
  "total": 666,
- "now": "Kleiner Sicherheitsstand",
- "updated": "2026-12-23T17:29+01:00",
+ "now": "Übergabe auf GitHub",
+ "updated": "2026-12-26T10:21+01:00",
  "packages": [
   {
    "name": "0. Sicherheit und tote Knöpfe",
-   "done": 23,
+   "done": 30,
    "total": 54
   },
   {
    "name": "1. Nichts geht verloren",
-   "done": 7,
+   "done": 8,
    "total": 18
   },
   {
@@ -25,17 +25,17 @@
   },
   {
    "name": "3. Ehrlich ab Tag 1",
-   "done": 51,
+   "done": 62,
    "total": 102
   },
   {
    "name": "4. Eine Schmerzseite für alles",
-   "done": 1,
+   "done": 4,
    "total": 15
   },
   {
    "name": "5. Neues Home",
-   "done": 17,
+   "done": 57,
    "total": 84
   },
   {
@@ -50,17 +50,17 @@
   },
   {
    "name": "8. Einrichtung in 7 Seiten",
-   "done": 16,
+   "done": 43,
    "total": 65
   },
   {
    "name": "9. Üben ohne Ratlosigkeit",
-   "done": 16,
+   "done": 19,
    "total": 29
   },
   {
    "name": "10. Campus und Abend",
-   "done": 23,
+   "done": 24,
    "total": 60
   },
   {
@@ -70,7 +70,7 @@
   },
   {
    "name": "12. Der Rest",
-   "done": 31,
+   "done": 55,
    "total": 104
   }
  ]
