@@ -254,12 +254,22 @@ final class DayChangesTests: XCTestCase {
         XCTAssertEqual(items.filter { $0.kind == .practice }.count, 1, "\(items)")
     }
 
+    /// What the planner saw today, for a failure nobody can look at on a phone.
+    private func seen(_ athlete: Athlete, _ library: Catalogue) -> String {
+        let gate = PlanningRules.today(athlete, sessions: athlete.sessions)
+        let gymDays = WeeklyPlan.generate(for: athlete, catalogue: library)?.sessions.map { DayKey.of($0.date) } ?? []
+        let planned = gymDays.contains(DayKey.of(.now))
+        let decided = TodayEngine.decision(athlete: athlete, sessions: athlete.sessions, catalogue: library, plannedGymDay: planned)
+        return "rules \(gate.decision) \(gate.reasonCodes), days in a row \(decided?.1.daysTrainedInARow ?? -1), gym days \(gymDays), "
+            + "decision \(decided.map { "\($0.0.sessionType) \($0.0.reasons.map(\.rawValue))" } ?? "none")"
+    }
+
     /// Practice is off: the plan is the same whether the team calendar or the athlete says it.
     func testACancelledPracticeCountsTheSameWhoeverSaysIt() throws {
         let library = try library(), athlete = try athlete()
         DayChanges.keep([DayChange(.practice(on: false), day: day(0))])
         let bySelf = plan(athlete, library).day(.now)
-        XCTAssertNotNil(bySelf?.workout)
+        XCTAssertNotNil(bySelf?.workout, seen(athlete, library))
         DayChanges.takeBack(try XCTUnwrap(DayChanges.last))
         let week = try XCTUnwrap(calendar.dateInterval(of: .weekOfYear, for: .now))
         ScheduleStore.imported = ImportedSchedule(byFeed: ["team": (0..<7).map { offset in
