@@ -17,6 +17,7 @@ on:
     paths:
       - '.github/workflows/review-pictures.yml'
       - 'app/ATHLEUITests/ReviewPicturesUITests.swift'
+      - 'app/Shared/Sources/DayChangeView.swift'
 
 permissions:
   contents: read
