@@ -48,6 +48,10 @@ What is already kept, and what a true look back over years would miss. Nothing n
 Three rules follow: originals are never overwritten by a conclusion; a conclusion can always be thrown away and made again; whatever is kept longer needs a delete that truly deletes ([#24](https://github.com/jado-op/athle/issues/24)) **first**.
 Keeping pain or day answers longer is therefore not proposed now.
 
+## Three check-ins to try
+
+Ask everything, ask only what's different, or ask nothing: [comparison and clickable prototype](check-in/README.md). Not in the app.
+
 ## Packages for review
 
 Read against `master` (`5ac4cbc`) and Jacob's `claude/ux-fixes` (`4971bba`) on 2026-12-26. **Jacob's branch already contains everything of ours up to `0f4eecb`**: Project Zero corrections A1–A8, B1–B9, C3, C8, C10, N1–N6, N23 and the Campus work. They arrive with his branch; nobody needs to port them again.
