@@ -40,5 +40,7 @@ CI run named in the [README](README.md), not here.**
 
 So: complete consistency is **not** claimed. Every surface is compared in code where it speaks about the plan (the explanation only partly), none on real devices.
 
-Last full run: `aae6520`, 2026-12-26, [all four jobs green](https://github.com/jado-op/athle/actions/runs/51954227138) (1,132 unit tests and 29 UI tests; 3 and 17 of them skipped, the skipped UI tests are the tour, picture and video walks).
+Last full run: `10a4f7f`, 2026-12-26, [all four jobs green, after reruns](https://github.com/jado-op/athle/actions/runs/51985985181) (1,138 unit tests and 29 UI tests; 3 and 17 of them skipped, the skipped UI tests are the tour, picture and video walks).
+On the first attempt `LessonOpeningUITests.testALessonFromALearningAreaOpensTheLessonPlayer` failed: Campus was tapped on "Training" and its page never opened. The same code passed on the second attempt. The cause is not known.
 The walk through this page failed once on `5376da6` (the page didn't open after the tap) and passed before and after. The cause was never proven: treat a second failure as a fault in the app.
+Both failures look alike (a tap soon after the start, the page doesn't open), so they may share a cause: the work the app does right after launch is the first place to look. Not shown yet.
