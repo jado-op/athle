@@ -3,7 +3,7 @@ import XCTest
 
 /// Project 1: "Tell ATHLE once. See what changes. Try it before you decide." The journeys of the brief that a test can
 /// make, on the production stores and planner with the real exercise library. Synthetic athletes only. Practice is every day
-/// here, so no result depends on the weekday the test runs on.
+/// but yesterday's weekday, so no result depends on the weekday the test runs on and nobody is due a day off.
 @MainActor
 final class DayChangesTests: XCTestCase {
     private var saved: [String: Any] = [:]
@@ -23,7 +23,7 @@ final class DayChangesTests: XCTestCase {
     }
 
     private nonisolated static func mine(_ key: String) -> Bool {
-        ["schedule.", "calendar.", "profile.", "safety.", "progress.", "mindset.", "academyTwin.", "health.", "sleep.", "season.",
+        ["schedule.", "calendar", "profile.", "safety.", "progress.", "mindset.", "academyTwin.", "health.", "sleep.", "season.",
          "checkin.", "openWorkout", "dayStatus", "gym.", "day.", "context.", "plan.", "workout."].contains { key.hasPrefix($0) }
     }
 
@@ -42,7 +42,7 @@ final class DayChangesTests: XCTestCase {
         context.insert(AthleteSport(sportSlug: sport, seasonStart: season.start, seasonEnd: season.end, isPrimary: true, athlete: athlete))
         try context.save()
         TrainingExperience.saved = .experienced
-        PracticeSchedule.weekdays = Set(1...7)
+        PracticeSchedule.weekdays = Set(1...7).subtracting([calendar.component(.weekday, from: day(-1))])
         Self.kept.append(context)
         return athlete
     }
@@ -267,9 +267,7 @@ final class DayChangesTests: XCTestCase {
     /// Practice is off: the plan is the same whether the team calendar or the athlete says it.
     func testACancelledPracticeCountsTheSameWhoeverSaysIt() throws {
         let library = try library(), athlete = try athlete()
-        // No practice yesterday: seven practices in a row would rightly end in a day off, and the two ways couldn't be compared.
         let yesterday = calendar.component(.weekday, from: day(-1))
-        PracticeSchedule.weekdays = Set(1...7).subtracting([yesterday])
         DayChanges.keep([DayChange(.practice(on: false), day: day(0))])
         let bySelf = plan(athlete, library).day(.now)
         XCTAssertNotNil(bySelf?.workout, seen(athlete, library))
@@ -290,6 +288,7 @@ final class DayChangesTests: XCTestCase {
     /// Practice every day of the last week: today is the day off, however little the athlete says they have time for.
     func testNoChangeBringsAWorkoutOnTheSeventhDayInARow() async throws {
         let library = try library(), athlete = try athlete()
+        PracticeSchedule.weekdays = Set(1...7)
         let ways: [(String, [DayChange])] = [
             ("practice off", [DayChange(.practice(on: false), day: day(0))]),
             ("practice off, 25 min", Array(brief().prefix(2))),
@@ -299,11 +298,10 @@ final class DayChangesTests: XCTestCase {
         for (name, changes) in ways {
             DayChanges.keep(changes)
             let kept = plan(athlete, library).day(.now)?.workout?.title
-            print("SEVENTH-DAY \(name): workout \(kept ?? "none"); \(seen(athlete, library))")
             XCTAssertNil(kept, "\(name), kept: \(seen(athlete, library))")
             DayChanges.takeBack(try XCTUnwrap(DayChanges.last))
             let shown = await DayChanges.preview(changes, athlete: athlete, catalogue: library)
-            XCTAssertNil(shown.after.day(.now)?.workout, "\(name), tried: \(seen(athlete, library))")
+            XCTAssertNil(shown.after.day(.now)?.workout?.title, "\(name), tried: \(seen(athlete, library))")
         }
     }
 

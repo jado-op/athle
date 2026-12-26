@@ -15,7 +15,7 @@ CI run named in the [README](README.md), not here.**
 | 8 Corrected answer | App test: replaces the earlier one, undo brings it back | – |
 | 9 Another time zone | App test: a note stays on its day | Competitions and workouts across a change |
 | 10 Interrupted workout | App test: today isn't planned again | – |
-| 11 Safety restriction | App tests: illness before, and illness while looking. Head injury and illness in the running app: package C | Pain said on the Watch while the phone compares |
+| 11 Safety restriction | App tests: illness before, illness while looking, and the day off after six days in a row. Head injury and illness in the running app: package C | Pain said on the Watch while the phone compares |
 | 12 Several changes at once | App test and `PlanComparisonTests` (which change caused what) | – |
 | 13 Offline | By design: nothing here uses the network | No test switches the network off |
 | 14 Restart | App test reads only stored values; tapped | – |
