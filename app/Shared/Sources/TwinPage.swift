@@ -162,8 +162,10 @@ public enum TwinPage {
     /// - legsReadyIn: days until legs are ready for hard work again, only
     ///   while it is the twin's extra time holding them (the usual 3 days
     ///   alone would already say ready); nil otherwise.
+    /// `trainsToday`: the plan has a workout today (or it's done). Without one there is no session to make shorter or easier,
+    /// so the lines about today's session aren't said; what the twin noticed stays in its own lines.
     public static func effects(legRecoveryDays: Int?, legsReadyIn: Int?, steers: Set<TwinSteer>, games: [Date],
-                               event: String, now: Date, calendar: Calendar = .current) -> [TwinPlanEffect] {
+                               event: String, trainsToday: Bool = true, now: Date, calendar: Calendar = .current) -> [TwinPlanEffect] {
         var effects: [TwinPlanEffect] = []
         let today = calendar.startOfDay(for: now)
         if steers.contains(.loadSpike) {
@@ -172,12 +174,12 @@ public enum TwinPage {
                                           now: true, short: "Lighter after a big week"))
         }
         // The twin agent (`TwinAgent`): it eased today on its own, from the athlete's body and their own answers.
-        if steers.contains(.flatDays) {
+        if steers.contains(.flatDays), trainsToday {
             effects.append(TwinPlanEffect(id: "body.flat",
                                           text: "You've felt flatter than usual and your body signs agree, so today is easier: no hard conditioning, nothing all-out.",
                                           now: true, short: "Easier today"))
         }
-        if steers.contains(.shortSleepRun) {
+        if steers.contains(.shortSleepRun), trainsToday {
             effects.append(TwinPlanEffect(id: "agent.sleep",
                                           text: "Your last nights were short for you, so today's session is a bit shorter, with nothing all-out.",
                                           now: true, short: "Shorter after short nights"))

@@ -459,6 +459,29 @@ final class DayChangesTests: XCTestCase {
         XCTAssertEqual(widget.exerciseCount, workout.exercises.count)
     }
 
+    /// Three short nights: the twin says it makes today's session shorter. The athlete then can't train: it stops saying so,
+    /// and undo brings it back.
+    func testTheTwinTalksOnlyOfASessionThatIsThere() async throws {
+        let library = try installedLibrary(), athlete = try athlete()
+        let context = try XCTUnwrap(athlete.modelContext)
+        for back in 0..<24 {
+            let morning = try XCTUnwrap(calendar.date(byAdding: .hour, value: 1, to: day(-back)))
+            context.insert(CheckIn(date: morning, sleepQuality: 4, soreness: 2, energy: 4, stress: 2, athlete: athlete))
+            MeasuredSleepStore.save(back < 3 ? 6.8 : 8.2, on: morning)
+        }
+        try context.save()
+        PlanStore.shared.rebuild(for: athlete, announce: false)
+        let says = { TwinKnowledgeStore.planEffects(athlete, history: nil).contains { $0.id == "agent.sleep" } }
+        XCTAssertTrue(PlanStore.shared.day(on: .now)?.items.contains { $0.kind == .workout } == true, "a workout today")
+        XCTAssertTrue(says())
+        let shown = await DayChanges.preview([DayChange(.cantTrain, day: day(0))], athlete: athlete, catalogue: library)
+        let outcome = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
+        XCTAssertEqual(outcome, .kept)
+        XCTAssertFalse(says(), "no session today, so none that is shorter")
+        XCTAssertTrue(DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete))
+        XCTAssertTrue(says())
+    }
+
     /// Said in words or tapped on the page: the same three changes, the same new plan.
     func testTellingItInWordsShowsTheSamePlanAsTappingIt() async throws {
         let library = try library(), athlete = try athlete()

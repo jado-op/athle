@@ -165,9 +165,11 @@ enum TwinKnowledgeStore {
         let state = AcademyStore.load()
         let legDays = state.knowledgeHidden?["body.legs"] == nil ? current(athlete, state: state, now: now, calendar: calendar).legRecoveryDays : nil
         let event = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).event
+        // The plan of record: a cancelled day has no session the twin could change. No record yet = as before.
+        let trainsToday = PlanStore.shared.day(on: now)?.items.contains { $0.kind == .workout } ?? true
         return TwinPage.effects(legRecoveryDays: legDays, legsReadyIn: legDays == nil ? nil : history?.legsHeldByTwin,
                                 steers: TodayEngine.twinSteers(athlete, date: now, calendar: calendar),
-                                games: athlete.competitions.map(\.date), event: event, now: now, calendar: calendar)
+                                games: athlete.competitions.map(\.date), event: event, trainsToday: trainsToday, now: now, calendar: calendar)
     }
 
     /// Lines the athlete hasn't said were wrong.
