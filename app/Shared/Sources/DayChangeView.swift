@@ -26,21 +26,29 @@ struct DayChangeView: View {
     @State private var saves = 0
 
     private var calendar: Calendar { .current }
+    private static let top = "top"
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.xl) {
-                    if kept, let preview { done(preview) }
-                    else if let preview { result(preview) }
-                    else if starting.isEmpty { question }
-                    else { ProgressView().frame(maxWidth: .infinity, minHeight: 200) }
+            ScrollViewReader { scroll in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Space.xl) {
+                        if kept, let preview { done(preview) }
+                        else if let preview { result(preview) }
+                        else if starting.isEmpty { question }
+                        else { ProgressView().frame(maxWidth: .infinity, minHeight: 200) }
+                    }
+                    .pageMargins()
+                    .padding(.top, Layout.titleTop)
+                    .padding(.bottom, Space.xxl)
+                    .animation(Motion.reduced ? nil : .easeOut(duration: 0.25), value: preview)
+                    .animation(Motion.reduced ? nil : .easeOut(duration: 0.25), value: kept)
+                    .id(Self.top)
                 }
-                .pageMargins()
-                .padding(.top, Layout.titleTop)
-                .padding(.bottom, Space.xxl)
-                .animation(Motion.reduced ? nil : .easeOut(duration: 0.25), value: preview)
-                .animation(Motion.reduced ? nil : .easeOut(duration: 0.25), value: kept)
+                // Each page starts at its first line: kept or taken back must be read, not left above the screen.
+                .onChange(of: preview) { scroll.scrollTo(Self.top, anchor: .top) }
+                .onChange(of: kept) { scroll.scrollTo(Self.top, anchor: .top) }
+                .onChange(of: undone) { scroll.scrollTo(Self.top, anchor: .top) }
             }
             .scrollIndicators(.hidden)
             .safeAreaInset(edge: .bottom, spacing: 0) { actions }

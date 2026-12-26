@@ -115,6 +115,28 @@ struct TabTopBar: View {
         return first.systemImage
     }
 
+    private func chipLabel(arrow: Bool) -> some View {
+        HStack(spacing: Space.xs) {
+            Image(systemName: chipImage)
+                .foregroundStyle(status == .active ? AppTheme.secondaryText : AppTheme.brand)
+                .accessibilityHidden(true)
+            // At the accessibility sizes there is room for one letter at most: the symbol stands for it (VoiceOver
+            // reads the day, and the sheet behind it says it in full).
+            if !typeSize.isAccessibilitySize {
+                Text(chipTitle)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .minimumScaleFactor(0.85)
+            }
+            if arrow {
+                Image(systemName: "chevron.down")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
     var body: some View {
         HStack(spacing: Space.xs) {
             ProfileButton(name: name)
@@ -128,21 +150,10 @@ struct TabTopBar: View {
                 // A normal day: what's on today (the athlete's word), changeable any time. Sick, travel or holiday:
                 // that status.
                 Button { action(.today) } label: {
-                    HStack(spacing: Space.xs) {
-                        Image(systemName: chipImage)
-                            .foregroundStyle(status == .active ? AppTheme.secondaryText : AppTheme.brand)
-                            .accessibilityHidden(true)
-                        // At the accessibility sizes there is room for one letter at most: the symbol stands for it (VoiceOver
-                        // reads the day, and the sheet behind it says it in full).
-                        if !typeSize.isAccessibilitySize {
-                            Text(chipTitle)
-                                .lineLimit(1)
-                                .truncationMode(.tail)
-                        }
-                        Image(systemName: "chevron.down")
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .accessibilityHidden(true)
+                    // A small iPhone gives up the arrow before the words.
+                    ViewThatFits(in: .horizontal) {
+                        chipLabel(arrow: true)
+                        chipLabel(arrow: false)
                     }
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
