@@ -39,3 +39,6 @@ CI run named in the [README](README.md), not here.**
 | Twin | **No.** It reads the plan only for "is there a workout today" and the days its own rules touch |
 
 So: complete consistency is **not** claimed. Six of seven surfaces are compared in code, none on real devices.
+
+Last full run: `a5fa524`, 2026-12-26, [all four jobs green](https://github.com/jado-op/athle/actions/runs/51948267450) (1,130 unit tests and 29 UI tests; 3 and 17 of them skipped, the skipped UI tests are the tour, picture and video walks).
+The walk through this page failed once on `5376da6` (the page didn't open after the tap) and passed before and after. The cause was never proven: treat a second failure as a fault in the app.
