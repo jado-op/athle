@@ -43,6 +43,39 @@ final class ReviewPicturesUITests: XCTestCase {
         }
     }
 
+    /// Project 1: what's different, what would change, kept, taken back.
+    func testDayChange() {
+        let motionless = Look(name: "en", arguments: Self.english)
+        var looks = [motionless, Look(name: "de", arguments: Self.german), Look(name: "en-dark", arguments: Self.english + ["-ui.darkMode", "YES"]),
+                     Look(name: "en-large", arguments: Self.english + Self.largest)]
+        if env["AOS_REVIEW"] == "small" { looks.append(Look(name: "ja", arguments: ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP", "-ui.language", "ja"])) }
+        for look in looks {
+            launch(look, ["-tab", "workout"])
+            pages("\(look.name)-workout", 2)
+            launch(look, ["-tab", "workout", "-sheet", "dayChange"])
+            pages("\(look.name)-1-question", 3)
+            launch(look, ["-tab", "workout", "-sheet", "dayPreview"])
+            let keep = app.buttons["day-change-keep"].firstMatch
+            XCTAssertTrue(keep.waitForExistence(timeout: 40), "\(look.name): no comparison")
+            pages("\(look.name)-2-compare", 5)
+            keep.tap()
+            Thread.sleep(forTimeInterval: 4)
+            pages("\(look.name)-3-kept", 3)
+            launch(look, ["-tab", "today"])
+            pages("\(look.name)-4-home-after", 2)
+            launch(look, ["-tab", "workout"])
+            pages("\(look.name)-4-workout-after", 2)
+            launch(look, ["-tab", "workout", "-sheet", "dayChange"])
+            let undo = app.buttons.matching(NSPredicate(format: "label IN %@", ["Undo", "Rückgängig", "元に戻す"])).firstMatch
+            XCTAssertTrue(undo.waitForExistence(timeout: 20), "\(look.name): nothing to take back")
+            pages("\(look.name)-5-earlier", 1)
+            for _ in 0..<4 where !undo.isHittable { app.swipeDown() }
+            undo.tap()
+            Thread.sleep(forTimeInterval: 3)
+            pages("\(look.name)-6-undone", 1)
+        }
+    }
+
     private func launch(_ look: Look, _ extra: [String]) {
         app.terminate()
         app = XCUIApplication()

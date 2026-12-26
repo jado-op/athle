@@ -9,6 +9,9 @@ on:
       ref:
         description: 'Branch to photograph (empty = this one)'
         default: ''
+      walk:
+        description: 'testPictures (every tab) or testDayChange (Project 1)'
+        default: 'testPictures'
   push:
     branches: ['claude/**', 'codex/**']
     paths:
@@ -32,8 +35,6 @@ jobs:
       matrix:
         include:
           - {name: this-branch, ref: ''}
-          # The redesign (#40), only read and photographed, never written to.
-          - {name: redesign, ref: 'claude/ux-fixes'}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -85,7 +86,7 @@ jobs:
             cp content/dist/*.json "$DATA/Library/Application Support/packs/"
             (cd app && TEST_RUNNER_AOS_REVIEW=$size TEST_RUNNER_AOS_TZ=$ZONE xcodebuild test-without-building -project ATHLE.xcodeproj -scheme ATHLE \
               -destination "id=$UDID" -derivedDataPath build -resultBundlePath "../$size.xcresult" \
-              -only-testing:ATHLEUITests/ReviewPicturesUITests CODE_SIGNING_ALLOWED=NO | tail -25) || FAILED=1
+              -only-testing:ATHLEUITests/ReviewPicturesUITests/${{ inputs.walk || 'testDayChange' }} CODE_SIGNING_ALLOWED=NO | tail -25) || FAILED=1
             xcrun xcresulttool export attachments --path "$size.xcresult" --output-path "out/$size" || FAILED=1
             xcrun simctl shutdown "$UDID" || true
           done

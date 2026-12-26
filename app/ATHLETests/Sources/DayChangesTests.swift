@@ -1,0 +1,377 @@
+import SwiftData
+import XCTest
+
+/// Project 1: "Tell ATHLE once. See what changes. Try it before you decide." The journeys of the brief that a test can
+/// make, on the production stores and planner with the real exercise library. Synthetic athletes only. Practice is every day
+/// here, so no result depends on the weekday the test runs on.
+@MainActor
+final class DayChangesTests: XCTestCase {
+    private var saved: [String: Any] = [:]
+    private var packs: URL?
+    private let calendar = Calendar.current
+
+    override func setUp() async throws {
+        saved = UserDefaults.standard.dictionaryRepresentation().filter { Self.mine($0.key) }
+        for key in saved.keys { UserDefaults.standard.removeObject(forKey: key) }
+    }
+
+    override func tearDown() async throws {
+        for key in UserDefaults.standard.dictionaryRepresentation().keys where Self.mine(key) { UserDefaults.standard.removeObject(forKey: key) }
+        for (key, value) in saved { UserDefaults.standard.set(value, forKey: key) }
+        if let packs { try? FileManager.default.removeItem(at: packs) }
+        packs = nil
+    }
+
+    private nonisolated static func mine(_ key: String) -> Bool {
+        ["schedule.", "calendar.", "profile.", "safety.", "progress.", "mindset.", "academyTwin.", "health.", "sleep.", "season.",
+         "checkin.", "openWorkout", "dayStatus", "gym.", "day.", "context.", "plan.", "workout."].contains { key.hasPrefix($0) }
+    }
+
+    /// Everything the app has stored, so "nothing was saved" means nothing at all and not only the keys this test thought of.
+    private func stored() -> NSDictionary {
+        NSDictionary(dictionary: UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:])
+    }
+
+    private static var kept: [ModelContext] = []
+    private func athlete(_ sport: String = "soccer") throws -> Athlete {
+        let context = ModelContext(try AthleteStore.makeContainer(inMemory: true))
+        let athlete = Athlete(appleUserId: "changes-\(sport)", birthDate: calendar.date(byAdding: .year, value: -17, to: .now)!)
+        athlete.equipmentAvailable = ["barbell", "dumbbell", "bench", "band", "kettlebell", "pull-up-bar"]
+        context.insert(athlete)
+        let season = SeasonDefaults.dates(for: allSportsBySlug[sport]!, now: .now)
+        context.insert(AthleteSport(sportSlug: sport, seasonStart: season.start, seasonEnd: season.end, isPrimary: true, athlete: athlete))
+        try context.save()
+        TrainingExperience.saved = .experienced
+        PracticeSchedule.weekdays = Set(1...7)
+        Self.kept.append(context)
+        return athlete
+    }
+
+    private var dist: URL {
+        URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "content/dist")
+    }
+    private func library() throws -> Catalogue {
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: dist.path), "content/dist isn't built")
+        return CatalogueLoader.load(from: dist)
+    }
+    /// The same library where the app itself looks for it (the Watch and the plan of record load it from there).
+    private func installedLibrary() throws -> Catalogue {
+        _ = try library()
+        let folder = AppConfig.packsDirectory()
+        if !FileManager.default.fileExists(atPath: folder.path) {
+            try FileManager.default.copyItem(at: dist, to: folder)
+            packs = folder
+        }
+        return CatalogueLoader.load(from: folder)
+    }
+
+    private func day(_ offset: Int) -> Date { calendar.startOfDay(for: calendar.date(byAdding: .day, value: offset, to: .now)!) }
+    /// The scenario of the brief: practice is off, 25 minutes, no gym.
+    private func brief(on offset: Int = 0) -> [DayChange] {
+        [DayChange(.practice(on: false), day: day(offset)), DayChange(.minutes(25), day: day(offset)), DayChange(.noGym, day: day(offset))]
+    }
+    private func plan(_ athlete: Athlete, _ library: Catalogue) -> PlanSnapshot {
+        DayChanges.snapshot(PlanStore.work(out: athlete, catalogue: library), athlete: athlete, catalogue: library)
+    }
+    private func told(_ kind: AthleteContextEvent.Kind, on date: Date) -> [AthleteContextEvent] {
+        AthleteContextStore.all.filter { $0.status == .open && $0.kind == kind && $0.covers(date, calendar: calendar) }
+    }
+
+    // MARK: 1, 3, 4, 12 · the changes themselves
+
+    func testPracticeOffTwentyFiveMinutesNoGymGivesAWorkoutThatFits() async throws {
+        let library = try library(), athlete = try athlete()
+        let shown = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        XCTAssertEqual(shown.today, .ahead)
+        let workout = try XCTUnwrap(shown.after.day(.now)?.workout, "a cancelled practice left the athlete without a workout")
+        XCTAssertLessThanOrEqual(workout.minutes, 28, "\"\(workout.title)\" takes \(workout.minutes) of 25 minutes")
+        XCTAssertFalse(workout.needsEquipment, "no gym, but: \(workout.exercises.filter { ex in (library.item(ex.slug)?.equipment ?? []).contains { equipmentLevelByTag[$0, default: .full] != .none } }.map(\.name))")
+        XCTAssertFalse(shown.changesNothing)
+        for difference in shown.differences { XCTAssertNotNil(difference.cause, "\(difference.kind) has no cause") }
+        let what = shown.after.day(.now)?.items.map(\.kind) ?? []
+        XCTAssertFalse(what.contains(.practice), "practice is off but the day still shows it")
+    }
+
+    func testEachChangeAloneReachesThePlan() async throws {
+        let library = try library(), athlete = try athlete()
+        let short = await DayChanges.preview([DayChange(.minutes(15), day: day(0))], athlete: athlete, catalogue: library)
+        XCTAssertLessThanOrEqual(short.after.day(.now)?.workout?.minutes ?? 0, 18)
+        let empty = await DayChanges.preview([DayChange(.noGym, day: day(0))], athlete: athlete, catalogue: library)
+        XCTAssertEqual(empty.after.day(.now)?.workout?.needsEquipment ?? false, false)
+        let off = await DayChanges.preview([DayChange(.cantTrain, day: day(0))], athlete: athlete, catalogue: library)
+        XCTAssertNil(off.after.day(.now)?.workout, "can't train, but a workout is planned")
+        for shown in [short, empty, off] {
+            for difference in shown.differences { XCTAssertEqual(difference.cause, .because(shown.changes[0]), "one thing said: it is the cause") }
+        }
+    }
+
+    // MARK: 16 · looking saves nothing
+
+    func testAPreviewSavesNothingAndGivesTheSameAnswerTwice() async throws {
+        let library = try library(), athlete = try athlete()
+        // What the planner itself keeps while planning (its month of anchors) is there before the athlete looks.
+        _ = plan(athlete, library)
+        let before = stored(), record = PlanStore.shared.record, revision = AthleteContextStore.revision
+        let first = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        let after = stored()
+        for key in Set(before.allKeys.compactMap { $0 as? String }).union(after.allKeys.compactMap { $0 as? String }).sorted()
+        where !((before[key] as? NSObject) == (after[key] as? NSObject)) {
+            XCTFail("only looking changed what is stored under \"\(key)\"")
+        }
+        XCTAssertEqual(PlanStore.shared.record, record)
+        XCTAssertEqual(AthleteContextStore.revision, revision)
+        XCTAssertFalse(athlete.modelContext?.hasChanges ?? false, "only looking changed the athlete's history")
+        XCTAssertNil(DayChanges.last)
+        let second = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        XCTAssertEqual(first.after, second.after)
+        XCTAssertEqual(plan(athlete, library), first.before, "the real plan moved while only looking")
+    }
+
+    // MARK: 14 · what was shown is what is kept, also after a restart
+
+    func testTheKeptPlanIsTheOneShownAndSurvivesARestart() async throws {
+        let library = try library(), athlete = try athlete()
+        for offset in [0, 1] {
+            let shown = await DayChanges.preview(brief(on: offset), athlete: athlete, catalogue: library)
+            let outcome = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
+            XCTAssertEqual(outcome, .kept)
+            XCTAssertEqual(plan(athlete, library), shown.after, "day +\(offset): the kept plan is not the one shown")
+        }
+        // A restart keeps nothing in memory: every value here is read from what is stored.
+        XCTAssertEqual(DayChanges.records.count, 2)
+        XCTAssertEqual(DayChanges.last?.changes.map(\.what), brief(on: 1).map(\.what))
+        XCTAssertEqual(DayChanges.last?.changes.first?.source, .tapped)
+    }
+
+    // MARK: 8, 15 · corrections and undo
+
+    func testUndoGivesTheOldPlanBack() async throws {
+        let library = try library(), athlete = try athlete()
+        let original = plan(athlete, library)
+        let shown = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        _ = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
+        XCTAssertNotEqual(plan(athlete, library), original)
+        XCTAssertTrue(DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete))
+        XCTAssertEqual(plan(athlete, library), original)
+        XCTAssertNil(DayChanges.last, "it could be taken back twice")
+        XCTAssertNil(PracticeOverride.hasPractice(on: DayKey.of(.now)))
+        XCTAssertFalse(NoGymDays.contains(.now))
+        XCTAssertTrue(told(.time, on: .now).isEmpty)
+    }
+
+    func testACorrectionReplacesTheEarlierAnswerAndUndoBringsItBack() throws {
+        _ = try athlete()
+        DayChanges.keep([DayChange(.minutes(25), day: day(0))])
+        DayChanges.keep([DayChange(.minutes(45), day: day(0))])
+        XCTAssertEqual(told(.time, on: .now).map(\.minutes), [45], "both answers count")
+        XCTAssertTrue(DayChanges.takeBack(try XCTUnwrap(DayChanges.last)))
+        XCTAssertEqual(told(.time, on: .now).map(\.minutes), [25], "the earlier answer was lost")
+    }
+
+    func testUndoLeavesWhatTheAthleteChangedSince() throws {
+        _ = try athlete()
+        DayChanges.keep([DayChange(.practice(on: false), day: day(0)), DayChange(.noGym, day: day(0))])
+        let record = try XCTUnwrap(DayChanges.last)
+        // Later the coach moves it back, and the athlete says so somewhere else.
+        PracticeOverride.set(true, on: DayKey.of(.now))
+        XCTAssertFalse(DayChanges.takeBack(record), "it must say that something was left alone")
+        XCTAssertEqual(PracticeOverride.hasPractice(on: DayKey.of(.now)), true, "undo went over a newer answer")
+        XCTAssertFalse(NoGymDays.contains(.now))
+    }
+
+    func testOneDaySaidDifferentlyKeepsTheRestOfALongerNote() throws {
+        _ = try athlete()
+        AthleteContextStore.add(AthleteContextEvent(createdAt: .now, from: day(0), until: day(4), kind: .equipment, source: .tellATHLE,
+                                                    reported: ["Only dumbbells"], equipment: ["dumbbell"]))
+        DayChanges.keep([DayChange(.equipment(["none"]), day: day(2))])
+        for (offset, expected) in [(0, ["dumbbell"]), (1, ["dumbbell"]), (2, ["none"]), (3, ["dumbbell"]), (4, ["dumbbell"])] {
+            XCTAssertEqual(told(.equipment, on: day(offset)).map(\.equipment), [expected], "day +\(offset)")
+        }
+        DayChanges.takeBack(try XCTUnwrap(DayChanges.last))
+        for offset in 0...4 { XCTAssertEqual(told(.equipment, on: day(offset)).map(\.equipment), [["dumbbell"]], "after undo, day +\(offset)") }
+    }
+
+    // MARK: 2, 7, 17 · the day moves while the athlete looks
+
+    private func assertStale(_ shown: DayChanges.Preview, _ athlete: Athlete, _ library: Catalogue, _ what: String, line: UInt = #line) async {
+        let outcome = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
+        guard case .stale(let new) = outcome else { return XCTFail("\(what): an old comparison was kept", line: line) }
+        XCTAssertNil(PracticeOverride.hasPractice(on: DayKey.of(.now)), "\(what): something was saved", line: line)
+        XCTAssertNil(DayChanges.last, line: line)
+        let again = await DayChanges.confirm(new, athlete: athlete, catalogue: library)
+        XCTAssertEqual(again, .kept, "\(what): the new comparison can't be kept", line: line)
+    }
+
+    func testACompetitionMovedWhileLookingAsksAgain() async throws {
+        let library = try library(), athlete = try athlete()
+        let match = Competition(sportSlug: "soccer", date: day(5).addingTimeInterval(15 * 3600), kind: .game, athlete: athlete)
+        athlete.modelContext?.insert(match)
+        let shown = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        match.date = day(1).addingTimeInterval(15 * 3600)
+        await assertStale(shown, athlete, library, "a match moved to tomorrow")
+    }
+
+    func testACalendarChangeWhileLookingAsksAgain() async throws {
+        let library = try library(), athlete = try athlete()
+        let shown = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        PracticeSchedule.weekdays = [calendar.component(.weekday, from: .now)]
+        await assertStale(shown, athlete, library, "the practice days changed")
+    }
+
+    func testAShortNightArrivingLateFromTheWatchAsksAgain() async throws {
+        let library = try library(), athlete = try athlete()
+        let shown = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        MeasuredSleepStore.save(4)
+        let now = plan(athlete, library)
+        try XCTSkipIf(now == shown.before, "a 4 h night changes nothing for this athlete")
+        await assertStale(shown, athlete, library, "a 4 h night")
+    }
+
+    // MARK: 5, 9 · calendars and time zones
+
+    func testACancelledPracticeIsNotBroughtBackByTheCalendar() throws {
+        _ = try athlete()
+        DayChanges.keep([DayChange(.practice(on: false), day: day(0))])
+        let start = day(0).addingTimeInterval(17 * 3600)
+        let practice = ScheduleEvent(id: "a", title: "Practice", start: start, end: start.addingTimeInterval(5400), kind: .practice)
+        var twice = practice
+        twice.id = "b"
+        ScheduleStore.imported = ImportedSchedule(byFeed: ["team": [practice], "school": [twice]], fetchedAt: .now)
+        XCTAssertFalse(PracticeSchedule.hasPractice(on: .now), "the calendar brought a practice back the athlete said is off")
+        DayChanges.takeBack(try XCTUnwrap(DayChanges.last))
+        XCTAssertTrue(PracticeSchedule.hasPractice(on: .now))
+    }
+
+    func testTheSamePracticeInTwoCalendarsIsOnePractice() async throws {
+        let library = try library(), athlete = try athlete()
+        let start = day(1).addingTimeInterval(17 * 3600)
+        let practice = ScheduleEvent(id: "a", title: "Practice", start: start, end: start.addingTimeInterval(5400), kind: .practice)
+        var twice = practice
+        twice.id = "b"
+        ScheduleStore.imported = ImportedSchedule(byFeed: ["team": [practice], "school": [twice]], fetchedAt: .now)
+        let items = plan(athlete, library).day(day(1))?.items ?? []
+        XCTAssertEqual(items.filter { $0.kind == .practice }.count, 1, "\(items)")
+    }
+
+    func testANoteStaysOnItsDayInAnotherTimeZone() throws {
+        _ = try athlete()
+        DayChanges.keep([DayChange(.minutes(25), day: day(1))])
+        let note = try XCTUnwrap(told(.time, on: day(1)).first)
+        let parts = calendar.dateComponents([.year, .month, .day], from: day(1))
+        for hours in [-9, -5, 0, 5, 9] {
+            var there = Calendar(identifier: .gregorian)
+            there.timeZone = TimeZone(secondsFromGMT: TimeZone.current.secondsFromGMT() + hours * 3600)!
+            let sameDate = there.date(from: parts)!
+            XCTAssertTrue(note.covers(sameDate, calendar: there), "\(hours) h away the note is on another day")
+            XCTAssertFalse(note.covers(there.date(byAdding: .day, value: 1, to: sameDate)!, calendar: there), "\(hours) h away it covers two days")
+        }
+    }
+
+    // MARK: 6, 13, 18 · nothing from a watch, nothing from the network, a long break
+
+    func testWithoutAnyWatchDataAndAfterALongBreakTheChangesStillWork() async throws {
+        let library = try library(), athlete = try athlete()
+        let old = Session(startedAt: day(-60).addingTimeInterval(16 * 3600), endedAt: day(-60).addingTimeInterval(17 * 3600), minutes: 60, source: .phone, athlete: athlete)
+        athlete.modelContext?.insert(old)
+        let shown = await DayChanges.preview([DayChange(.practice(on: false), day: day(0))], athlete: athlete, catalogue: library)
+        let before = shown.before.day(.now)?.workout?.reasons.contains(.firstSessionsBack) ?? false
+        let after = shown.after.day(.now)?.workout?.reasons.contains(.firstSessionsBack) ?? false
+        XCTAssertTrue(!before || after, "saying practice is off switched the careful start after a break off")
+        let outcome = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
+        XCTAssertEqual(outcome, .kept)
+    }
+
+    // MARK: 10, 19 · a workout under way or done
+
+    func testAWorkoutUnderWayOrDoneIsNotPlannedAgain() async throws {
+        let library = try library(), athlete = try athlete()
+        let open = Session(startedAt: .now, source: .phone, athlete: athlete)
+        athlete.modelContext?.insert(open)
+        let set = SetLog(itemSlug: "push-up", setIndex: 0, reps: 8, session: open)
+        athlete.modelContext?.insert(set)
+        let underWay = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        XCTAssertEqual(underWay.today, .underWay)
+        XCTAssertNil(underWay.after.day(.now)?.workout)
+        XCTAssertFalse(underWay.differences.contains { calendar.isDateInToday($0.day) && $0.kind != .workout }, "\(underWay.differences)")
+        open.endedAt = .now
+        open.minutes = 30
+        let done = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        XCTAssertEqual(done.today, .done)
+        XCTAssertNil(done.after.day(.now)?.workout)
+    }
+
+    // MARK: 11 · safety holds, whatever is tried
+
+    func testNothingTriedOrKeptLiftsASafetyHold() async throws {
+        let library = try library(), athlete = try athlete()
+        IllnessStore.set(.yes)
+        let shown = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        guard case .held(let why) = shown.today else { return XCTFail("ill, but the change says today is \(shown.today)") }
+        XCTAssertFalse(why.isEmpty)
+        XCTAssertNil(shown.after.day(.now)?.workout, "ill, and a cancelled practice brings a workout")
+        _ = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
+        XCTAssertNotNil(TodayEngine.trainingHold(), "keeping a change lifted the hold")
+        XCTAssertNil(plan(athlete, library).day(.now)?.workout)
+        DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete)
+        XCTAssertNotNil(TodayEngine.trainingHold(), "undo lifted the hold")
+        XCTAssertNil(plan(athlete, library).day(.now)?.workout)
+    }
+
+    func testIllnessSaidWhileLookingStopsTheOldComparison() async throws {
+        let library = try library(), athlete = try athlete()
+        let shown = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        IllnessStore.set(.yes)
+        await assertStale(shown, athlete, library, "ill since the comparison")
+        XCTAssertNil(plan(athlete, library).day(.now)?.workout)
+    }
+
+    // MARK: 20 · every screen reads the same day
+
+    func testHomeWorkoutCalendarWatchAndWidgetShowTheKeptPlan() async throws {
+        let library = try installedLibrary(), athlete = try athlete()
+        let shown = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        let outcome = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
+        XCTAssertEqual(outcome, .kept)
+        let workout = try XCTUnwrap(shown.after.day(.now)?.workout)
+        // Home, the Workout tab and the widget all ask this one question.
+        let pick = try XCTUnwrap(TodayEngine.todaysPick(athlete: athlete, week: PlanStore.shared.thisWeek, catalogue: library))
+        XCTAssertEqual(pick.session.title, workout.title)
+        XCTAssertEqual(pick.session.items.map(\.itemSlug), workout.exercises.map(\.slug))
+        // The plan of record: Home's days ahead, the calendar, the Lock Screen card.
+        let today = try XCTUnwrap(PlanStore.shared.day(on: .now))
+        XCTAssertEqual(today.minutes, workout.minutes)
+        XCTAssertEqual(today.items, shown.after.day(.now)?.items)
+        let watch = WatchTodayPayload.make(athlete: athlete, week: PlanStore.shared.thisWeek)
+        XCTAssertEqual(watch.sessionTitle, workout.title)
+        XCTAssertEqual(watch.items.map(\.itemSlug), workout.exercises.map(\.slug))
+        XCTAssertEqual(watch.days?.first?.items, today.items)
+    }
+
+    // MARK: Every sport
+
+    /// The brief's scenario for a few very different sports: always inside the time and without equipment, or no workout at all.
+    func testTheScenarioFitsInOtherSports() async throws {
+        let library = try library()
+        for sport in ["basketball", "swimming", "alpine-skiing", "golf", "wrestling", "track-and-field"] where allSportsBySlug[sport] != nil {
+            for key in UserDefaults.standard.dictionaryRepresentation().keys where Self.mine(key) { UserDefaults.standard.removeObject(forKey: key) }
+            let athlete = try athlete(sport)
+            let shown = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+            guard let workout = shown.after.day(.now)?.workout else { continue }
+            XCTAssertLessThanOrEqual(workout.minutes, 28, "\(sport): \(workout.title)")
+            XCTAssertFalse(workout.needsEquipment, "\(sport): \(workout.title) needs equipment")
+        }
+    }
+
+    // MARK: How long the athlete waits
+
+    func testLookingIsNotSlow() async throws {
+        let library = try library(), athlete = try athlete()
+        _ = plan(athlete, library)
+        let start = Date.now
+        _ = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        let seconds = Date.now.timeIntervalSince(start)
+        print("DAY-CHANGE preview of three changes: \(String(format: "%.2f", seconds)) s")
+        XCTAssertLessThan(seconds, 8, "a preview of three changes took \(seconds) s on the test machine")
+    }
+}

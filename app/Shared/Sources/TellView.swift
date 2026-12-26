@@ -21,6 +21,14 @@ struct TellView: View {
     @State private var adjusted: (before: String, now: String, why: String?)?
     /// Remind the evening before and each morning of days away (on by default: the athlete asked).
     @State private var remind = true
+    /// What the message says about a day, shown as "what would change" before it is kept.
+    @State private var trying: Trying?
+    @State private var keptDay = false
+    private struct Trying: Identifiable {
+        let id = UUID()
+        let changes: [DayChange]
+        let away: [(day: Date, kind: String)]
+    }
     /// A told workout was saved as training (shown on the done screen).
     @State private var savedWorkout = false
     /// What ATHLE is using from earlier (shown under the empty editor).
@@ -60,6 +68,20 @@ struct TellView: View {
                 writing = true
             }
             .task(id: text) { await readWithModel() }
+            .sheet(item: $trying, onDismiss: {
+                guard keptDay else { return }
+                keptDay = false
+                text = ""
+                remembered = AthleteContextStore.remembered()
+            }) { asked in
+                DayChangeView(athlete: athlete, starting: asked.changes) {
+                    #if canImport(UserNotifications)
+                    if remind, !asked.away.isEmpty { Task { await AwayReminders.schedule(days: asked.away) } }
+                    #endif
+                    keptDay = true
+                    onChanged()
+                }
+            }
         }
     }
 
@@ -281,11 +303,21 @@ struct TellView: View {
                     .tint(AppTheme.accent)
                     .padding(.vertical, Space.xs)
                 }
-                Button { apply(chosen) } label: {
-                    HeroCTALabel(chosen.count == 1 ? "Apply" : tr("Apply \(chosen.count) changes"))
+                if let day = dayChanges(chosen) {
+                    // Only about the day (practice, time, gym): the real before and after first, then the athlete decides.
+                    Button {
+                        writing = false
+                        trying = Trying(changes: day, away: chosen.compactMap { if case .noGym(let from, _) = $0 { (day: from, kind: "noGym") } else { nil } })
+                    } label: { HeroCTALabel("See what changes") }
+                        .buttonStyle(.primary)
+                        .accessibilityIdentifier("tell-look")
+                } else {
+                    Button { apply(chosen) } label: {
+                        HeroCTALabel(chosen.count == 1 ? "Apply" : tr("Apply \(chosen.count) changes"))
+                    }
+                    .buttonStyle(.primary)
+                    .disabled(chosen.isEmpty)
                 }
-                .buttonStyle(.primary)
-                .disabled(chosen.isEmpty)
                 Text("Nothing is forced: workouts stay optional, and you can change any day later.")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.quietText)
@@ -648,24 +680,6 @@ struct TellView: View {
         PracticeLogStore.save(log)
     }
 
-    /// The check-in's "What's on today?" answer for that day, kept in step with what
-    /// was told after it (the engine reads that answer first): practice on or off,
-    /// how hard it was, a game. Nothing when the day has no answer.
-    private func markSaidDay(_ date: Date, practice: Bool? = nil, intensity: PracticeIntensity? = nil, game: Bool = false) {
-        guard let said = DayChoiceStore.answer(on: date), !said.isAuto else { return }
-        var choices = said.choices
-        if let practice { if practice { choices.insert(.practice) } else { choices.remove(.practice) } }
-        if game { choices.insert(.game) }
-        if practice == true || game { choices.subtract(DayChoice.allCases.filter(\.standsAlone)) }
-        guard !choices.isEmpty else {
-            // The practice override just told stays; only the emptied answer goes.
-            DayChoiceStore.forget(on: date)
-            return
-        }
-        let level = choices.contains(.practice) ? (intensity ?? said.practice ?? .normal) : nil
-        DayChoiceStore.set(DayAnswer(choices: choices, practice: level), on: date)
-    }
-
     /// "We won 3-1": onto that day's competition (or the one just before, told the
     /// morning after), or a new one for the day; what the athlete already wrote stays.
     private func saveResult(day date: Date, outcome: String, score: String?, placement: Int?, rating: Int?) {
@@ -694,6 +708,34 @@ struct TellView: View {
         result.savedAt = .now
         CompetitionStore.save(result)
         try? modelContext.save()
+    }
+
+    /// The message as day changes, when that is all it says and the days are ones the plan already covers (nil: apply as before).
+    private func dayChanges(_ proposals: [TellParser.Proposal]) -> [DayChange]? {
+        guard !proposals.isEmpty, TodayEngine.isAvailable(catalogue) else { return nil }
+        var out: [DayChange] = []
+        for proposal in proposals {
+            guard let changes = Self.dayChanges(proposal), changes.allSatisfy({ DayChanges.covers($0.day) }) else { return nil }
+            out += changes
+        }
+        return out
+    }
+
+    /// One proposal as day changes, one per day (nil: it is about something else).
+    static func dayChanges(_ proposal: TellParser.Proposal, calendar: Calendar = .current) -> [DayChange]? {
+        func each(_ from: Date, _ days: Int, _ what: DayChange.What) -> [DayChange] {
+            (0..<max(1, min(days, 31))).compactMap { offset in
+                calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)).map { DayChange(what, day: $0, source: .tellATHLE) }
+            }
+        }
+        return switch proposal {
+        case .practice(let from, let days, let happening): each(from, days, .practice(on: happening))
+        case .time(let date, let minutes): each(date, 1, .minutes(minutes))
+        case .noGym(let from, let days): each(from, days, .noGym)
+        case .busy(let from, let days): each(from, days, .cantTrain)
+        case .equipment(let from, let days, let tags) where days == 1: each(from, 1, .equipment(tags))
+        default: nil
+        }
     }
 
     private func apply(_ proposals: [TellParser.Proposal]) {
@@ -725,7 +767,7 @@ struct TellView: View {
                 case .tournament: .tournament
                 case .meet: .meet
                 }
-                markSaidDay(date, game: true)
+                DayChoiceStore.told(date, game: true)
                 // Told again ("match Saturday 4pm"): the one already there gets the time and note.
                 if let same = athlete.competitions.first(where: { calendar.isDate($0.date, inSameDayAs: date) && $0.kind == stored }) {
                     if case .competition(_, _, _, true) = proposal { CalendarSync.keepAthleteVersion(of: same); same.date = date }
@@ -777,7 +819,7 @@ struct TellView: View {
                 for offset in 0..<max(1, min(days, 31)) {
                     if let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)) {
                         PracticeOverride.set(happening, on: DayKey.of(day, calendar: calendar))
-                        markSaidDay(day, practice: happening)
+                        DayChoiceStore.told(day, practice: happening)
                     }
                 }
             case .goals(let goals):
@@ -809,7 +851,7 @@ struct TellView: View {
                                                 level: level, practice: true)
                 AthleteContextStore.add(event)
                 exposures[calendar.startOfDay(for: date)] = event.id
-                markSaidDay(date, intensity: level >= 3 ? .hard : level <= 1 ? .light : .normal)
+                DayChoiceStore.told(date, intensity: level >= 3 ? .hard : level <= 1 ? .light : .normal)
                 // Saved as a practice too, so the training calendar and the twin see it (owner, 2026-11-26).
                 logToldPractice(on: date, level: level)
             case .workout(let date, let patterns, let qualities, let names, let level, let minutes):

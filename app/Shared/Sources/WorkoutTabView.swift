@@ -24,6 +24,7 @@ struct WorkoutTabView: View {
     @State private var showingLibrary = false
     /// The week as a timeline that bends when a day changes (owner, 2026-11-27).
     @State private var showingBend = false
+    @State private var showingDayChange = false
     /// A day of the week strip opened as the calendar shows it.
     @State private var weekDay: ProgressTabView.DayBox?
     @ObservedObject private var navigation = WorkoutNavigation.shared
@@ -149,6 +150,14 @@ struct WorkoutTabView: View {
                         // Sport first: today's training, then the drills of the athlete's skill plans.
                         VStack(alignment: .leading, spacing: Space.s) {
                             recommendedCard
+                            // Practice off, less time, no gym: tried out first, then decided (Project 1).
+                            Button { showingDayChange = true } label: {
+                                ListRow(systemImage: "arrow.triangle.2.circlepath", color: AppTheme.secondaryText, title: "Something different today?",
+                                        detail: "See what changes before you decide")
+                            }
+                            .buttonStyle(.pressable)
+                            .accessibilityIdentifier("day-change-open")
+                            .sheet(isPresented: $showingDayChange) { DayChangeView(athlete: athlete) }
                             skillDrillsToday
                         }
                         // Owner, 2026-11-29: the push-up counter sits above "This week", one scroll from the top.
@@ -180,6 +189,7 @@ struct WorkoutTabView: View {
                 if DemoData.initialTab == .workout {
                     switch DemoData.initialSheet {
                     case "gym": showingGym = true
+                    case "dayChange", "dayPreview": showingDayChange = true
                     case "live":
                         if let session = TodayEngine.session(.gymDevelopment, athlete: athlete, sessions: athlete.sessions,
                                                              catalogue: catalogue, plannedGymDay: true) {

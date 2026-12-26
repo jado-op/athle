@@ -222,13 +222,13 @@ public enum PracticeOverride {
     static let key = "schedule.dayOverrides"
 
     /// nil: no override, the schedule decides.
-    public static func hasPractice(on day: String, _ defaults: UserDefaults = .standard) -> Bool? {
+    public static func hasPractice(on day: String, _ defaults: UserDefaults = .day) -> Bool? {
         let entries = defaults.stringArray(forKey: key) ?? []
         guard let entry = entries.last(where: { $0.hasPrefix(day + "=") }) else { return nil }
         return entry.hasSuffix("=1")
     }
 
-    public static func set(_ hasPractice: Bool?, on day: String, _ defaults: UserDefaults = .standard) {
+    public static func set(_ hasPractice: Bool?, on day: String, _ defaults: UserDefaults = .day) {
         var entries = (defaults.stringArray(forKey: key) ?? []).filter { !$0.hasPrefix(day + "=") }
         if let hasPractice { entries.append("\(day)=\(hasPractice ? 1 : 0)") }
         defaults.set(Array(entries.sorted().suffix(60)), forKey: key)

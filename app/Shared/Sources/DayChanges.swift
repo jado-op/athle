@@ -1,0 +1,276 @@
+import Foundation
+import SwiftData
+
+/// "Tell ATHLE once. See what changes. Try it before you decide." (Project 1).
+/// One way in for what the athlete says about a day: `apply` writes it to the places the planner already reads (there is
+/// no second store of facts), and `preview` runs the very same `apply` and the very same planner on a copy, so what is
+/// shown before the tap is what happens after it. `confirm` keeps it, `undo` takes it back.
+/// Pain, illness and pauses never pass through here: they hold whatever is tried, and nothing here lifts them.
+@MainActor
+enum DayChanges {
+    // MARK: Try
+
+    struct Preview: Equatable {
+        var changes: [DayChange]
+        var before: PlanSnapshot
+        var after: PlanSnapshot
+        var differences: [PlanDifference]
+        /// Rules that shape the day before and after ("Match tomorrow").
+        var stillCounts: [String]
+        var today: Today
+
+        var about: [Date] { Array(Set(changes.map(\.day))).sorted() }
+        var changesNothing: Bool { differences.isEmpty }
+    }
+
+    /// What today already is: a workout done or under way isn't planned again.
+    enum Today: Equatable {
+        case ahead, underWay, done
+        /// Training is paused (head injury, pain rule, sick), in the safety rule's own words.
+        case held(String)
+    }
+
+    /// Days a change can be about: today and the seven days the plan of record covers.
+    static func covers(_ day: Date, calendar: Calendar = .current) -> Bool {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: .now), to: calendar.startOfDay(for: day)).day ?? -1
+        return (0...7).contains(days)
+    }
+
+    /// What would change, worked out on a copy. Nothing is saved, whatever the athlete does next.
+    static func preview(_ changes: [DayChange], athlete: Athlete, catalogue: Catalogue) async -> Preview {
+        let changes = latest(changes)
+        let before = plan(with: [], athlete: athlete, catalogue: catalogue)
+        await Task.yield()
+        let after = plan(with: changes, athlete: athlete, catalogue: catalogue)
+        let about = Array(Set(changes.map(\.day)))
+        let found = PlanComparison.differences(before, after, about: about)
+        var without: [PlanSnapshot] = []
+        // Which of several things did it: the plan again without each one. Not needed when nothing moved.
+        if changes.count > 1, !found.isEmpty {
+            for index in changes.indices {
+                await Task.yield()
+                var others = changes
+                others.remove(at: index)
+                without.append(plan(with: others, athlete: athlete, catalogue: catalogue))
+            }
+        }
+        let event = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game"
+        return Preview(changes: changes, before: before, after: after,
+                       differences: PlanComparison.explain(found, in: after, changes: changes, without: without),
+                       stillCounts: PlanComparison.stillCounts(before, after, about: about, event: event), today: today(athlete))
+    }
+
+    /// The last thing said of each kind for a day.
+    static func latest(_ changes: [DayChange]) -> [DayChange] {
+        var out: [DayChange] = []
+        for change in changes {
+            out.removeAll { $0.id == change.id }
+            out.append(change)
+        }
+        return out
+    }
+
+    /// The plan with `changes`, on a copy of the day's answers.
+    private static func plan(with changes: [DayChange], athlete: Athlete, catalogue: Catalogue) -> PlanSnapshot {
+        DaySandbox.run {
+            for change in changes { apply(change) }
+            return snapshot(PlanStore.work(out: athlete, catalogue: catalogue), athlete: athlete, catalogue: catalogue)
+        }
+    }
+
+    static func snapshot(_ plan: PlanStore.Plan, athlete: Athlete, catalogue: Catalogue) -> PlanSnapshot {
+        let training = today(athlete)
+        return PlanSnapshot(days: plan.days.map { day in
+            // A workout done or under way is no longer a plan: what's said now can't change it.
+            let over = Calendar.current.isDateInToday(day.date) && (training == .done || training == .underWay)
+            return .init(date: day.date, items: day.items,
+                         workout: over ? nil : plan.sessions[DayKey.of(day.date)].map { .init($0, catalogue: catalogue) })
+        })
+    }
+
+    private static func today(_ athlete: Athlete) -> Today {
+        if let hold = TodayEngine.trainingHold() { return .held(hold.explanation) }
+        if TodayEngine.workoutDone(athlete) { return .done }
+        if athlete.sessions.contains(where: { $0.endedAt == nil && !$0.sets.isEmpty && Calendar.current.isDateInToday($0.startedAt) }) { return .underWay }
+        return .ahead
+    }
+
+    // MARK: Keep
+
+    enum Outcome: Equatable {
+        case kept
+        /// Something moved while the athlete was looking (a calendar, a check-in, midnight): nothing was saved, look again.
+        case stale(Preview)
+    }
+
+    /// Keeps the changes, but only when they still do what was shown.
+    static func confirm(_ shown: Preview, athlete: Athlete, catalogue: Catalogue) async -> Outcome {
+        // Checked and saved in one go: nothing else can slip in between.
+        guard plan(with: [], athlete: athlete, catalogue: catalogue) == shown.before,
+              plan(with: shown.changes, athlete: athlete, catalogue: catalogue) == shown.after, today(athlete) == shown.today else {
+            return .stale(await preview(shown.changes, athlete: athlete, catalogue: catalogue))
+        }
+        keep(shown.changes)
+        PlanStore.shared.rebuild(for: athlete, announce: false)
+        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+        return .kept
+    }
+
+    /// Saves the changes and how to take them back.
+    static func keep(_ changes: [DayChange]) {
+        let changes = latest(changes)
+        let keys = Set(changes.map { DayKey.of($0.day) }).sorted()
+        let before = keys.map(DayState.now), events = AthleteContextStore.all
+        for change in changes { apply(change) }
+        let known = Set(events.map(\.id)), open = Set(events.filter { $0.status == .open }.map(\.id))
+        let all = AthleteContextStore.all
+        var records = Self.records
+        records.append(Record(day: DayKey.of(.now), changes: changes, before: before, after: keys.map(DayState.now),
+                              added: all.filter { !known.contains($0.id) }.map(\.id),
+                              replaced: all.filter { open.contains($0.id) && $0.status == .superseded }.map(\.id)))
+        Self.records = records
+    }
+
+    /// Writes one change to the stores the planner reads: the only place that does, tried out or for real.
+    static func apply(_ change: DayChange, calendar: Calendar = .current) {
+        let day = calendar.startOfDay(for: change.day)
+        switch change.what {
+        case .practice(let on):
+            PracticeOverride.set(on, on: DayKey.of(day, calendar: calendar))
+            DayChoiceStore.told(day, practice: on)
+        case .minutes(let minutes):
+            told(AthleteContextEvent(createdAt: change.saidAt, from: day, until: day, kind: .time, source: .tellATHLE,
+                                     reported: [change.title], minutes: minutes), calendar: calendar)
+        case .noGym:
+            NoGymDays.add(from: day, days: 1, calendar: calendar)
+            // Equipment told earlier ("only dumbbells until Sunday") would win over a day without a gym: today, it's nothing.
+            if AthleteContextStore.signals(on: day).equipment != nil { equipment(["none"], change, day: day, calendar: calendar) }
+        case .equipment(let tags):
+            equipment(tags, change, day: day, calendar: calendar)
+        case .cantTrain:
+            if !BusyDays.contains(day, calendar: calendar) { BusyDays.toggle(day, calendar: calendar) }
+        }
+    }
+
+    private static func equipment(_ tags: [String], _ change: DayChange, day: Date, calendar: Calendar) {
+        told(AthleteContextEvent(createdAt: change.saidAt, from: day, until: day, kind: .equipment, source: .tellATHLE,
+                                 reported: [change.title], equipment: tags), calendar: calendar)
+    }
+
+    /// One day said differently inside a longer span ("only dumbbells until Sunday", today nothing at all): the span goes on
+    /// before and after that day instead of being forgotten.
+    private static func told(_ event: AthleteContextEvent, calendar: Calendar) {
+        let day = event.from
+        // Notes are kept at noon: read in another time zone they stay on the day they were said about.
+        func noon(_ date: Date) -> Date { calendar.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date }
+        var event = event
+        event.from = noon(day)
+        event.until = event.until.map(noon)
+        let spans = AthleteContextStore.all.filter { $0.status == .open && $0.kind == event.kind && $0.covers(day, calendar: calendar) }
+        AthleteContextStore.add(event)
+        var rest: [AthleteContextEvent] = []
+        for span in spans {
+            if let last = calendar.date(byAdding: .day, value: -1, to: day), calendar.startOfDay(for: span.from) <= last {
+                var early = span
+                early.id = UUID()
+                early.until = noon(last)
+                rest.append(early)
+            }
+            if let next = calendar.date(byAdding: .day, value: 1, to: day), span.until.map({ next <= calendar.startOfDay(for: $0) }) ?? true {
+                var later = span
+                later.id = UUID()
+                later.from = noon(next)
+                rest.append(later)
+            }
+        }
+        if !rest.isEmpty { AthleteContextStore.all += rest }
+    }
+
+    // MARK: Take back
+
+    /// The day of a `DayKey`, at noon so no time zone or clock change moves it.
+    private static func date(_ key: String) -> Date {
+        let parts = key.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return .now }
+        return Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)) ?? .now
+    }
+
+    /// What a day's answers were, for the undo.
+    struct DayState: Codable, Equatable {
+        var day: String
+        var practice: Bool?
+        var answer: String?
+        var noGym: Bool
+        var busy: Bool
+
+        @MainActor static func now(_ day: String) -> DayState {
+            let date = DayChanges.date(day)
+            return DayState(day: day, practice: PracticeOverride.hasPractice(on: day), answer: DayChoiceStore.answer(on: date)?.encoded,
+                            noGym: NoGymDays.contains(date), busy: BusyDays.contains(date))
+        }
+    }
+
+    /// One confirmed set of changes. Stays on this phone (the answers themselves are backed up where they always were).
+    struct Record: Codable, Equatable, Identifiable {
+        var id = UUID()
+        /// The day it was confirmed: it can be taken back until that day ends.
+        var day: String
+        var changes: [DayChange]
+        var before: [DayState]
+        var after: [DayState]
+        /// Time and equipment notes it added, and the earlier ones they replaced.
+        var added: [UUID]
+        var replaced: [UUID]
+    }
+
+    static let key = "day.changes.v1"
+    private(set) static var records: [Record] {
+        get {
+            (UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([Record].self, from: $0) } ?? [])
+                .filter { $0.day == DayKey.of(.now) }
+        }
+        set { UserDefaults.standard.set(try? JSONEncoder().encode(Array(newValue.suffix(10))), forKey: key) }
+    }
+
+    /// The last thing confirmed today, while it can be taken back.
+    static var last: Record? { records.last }
+
+    /// Takes the last confirmed changes back. Whatever the athlete changed again since stays as they last said it.
+    /// Returns false when something was left alone for that reason.
+    @discardableResult
+    static func undo(_ record: Record, athlete: Athlete) -> Bool {
+        let whole = takeBack(record)
+        PlanStore.shared.rebuild(for: athlete, announce: false)
+        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+        return whole
+    }
+
+    @discardableResult
+    static func takeBack(_ record: Record) -> Bool {
+        var whole = true
+        for (old, new) in zip(record.before, record.after) {
+            let now = DayState.now(old.day)
+            let date = date(old.day)
+            if old.practice != new.practice { if now.practice == new.practice { PracticeOverride.set(old.practice, on: old.day) } else { whole = false } }
+            if old.answer != new.answer { if now.answer == new.answer { DayChoiceStore.restore(old.answer, forDay: old.day) } else { whole = false } }
+            if old.noGym != new.noGym { if now.noGym == new.noGym { NoGymDays.remove(date) } else { whole = false } }
+            if old.busy != new.busy { if now.busy == new.busy { BusyDays.toggle(date) } else { whole = false } }
+        }
+        let events = AthleteContextStore.all
+        if !record.added.isEmpty {
+            let mine = events.filter { record.added.contains($0.id) }
+            if mine.count == record.added.count, mine.allSatisfy({ $0.status == .open }) {
+                AthleteContextStore.all = events.filter { !record.added.contains($0.id) }.map { event in
+                    guard record.replaced.contains(event.id), event.status == .superseded else { return event }
+                    var open = event
+                    open.status = .open
+                    return open
+                }
+            } else {
+                whole = false
+            }
+        }
+        records = records.filter { $0.id != record.id }
+        return whole
+    }
+}

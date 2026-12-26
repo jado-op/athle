@@ -18,11 +18,11 @@ enum OptionalSessionStore {
         defaults.set(try? JSONEncoder().encode(value), forKey: key)
     }
 
-    static func offers(_ defaults: UserDefaults = .standard) -> [OptionalSessions.Offer] { decode(offersKey, defaults) }
-    static func answers(_ defaults: UserDefaults = .standard) -> [OptionalSessions.Answer] { decode(answersKey, defaults) }
+    static func offers(_ defaults: UserDefaults = .day) -> [OptionalSessions.Offer] { decode(offersKey, defaults) }
+    static func answers(_ defaults: UserDefaults = .day) -> [OptionalSessions.Answer] { decode(answersKey, defaults) }
 
     /// Today was offered an optional session (once per day; the last 30 offers are kept).
-    static func recordOffer(_ type: SessionType, on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
+    static func recordOffer(_ type: SessionType, on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .day) {
         let day = calendar.startOfDay(for: date)
         var all = offers(defaults)
         guard !all.contains(where: { calendar.isDate($0.day, inSameDayAs: day) }) else { return }
@@ -31,7 +31,7 @@ enum OptionalSessionStore {
     }
 
     /// The athlete answered the question (nil = Skip).
-    static func answer(_ reason: OptionalSessions.Reason?, on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
+    static func answer(_ reason: OptionalSessions.Reason?, on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .day) {
         var all = answers(defaults)
         all.append(OptionalSessions.Answer(day: calendar.startOfDay(for: date), reason: reason))
         encode(Array(all.suffix(10)), answersKey, defaults)
