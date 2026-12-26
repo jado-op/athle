@@ -1,0 +1,69 @@
+# Project 1: the Athlete Intelligence Foundation
+
+Goal: ATHLE understands what an athlete says once, shows what would change, and changes it only after a yes. Started 2026-12-26 (Dominik). Direction: [P9](../DECISIONS.md). Place among the seven projects: [roadmap](../ROADMAP.md).
+
+## What an athlete can do on this branch
+
+Workout → **Something different today?** (or "See what changes" after telling ATHLE) → say that practice is off, how much time there is, that there is no gym → **see the old and the new plan
+side by side, with the reason for each real difference** → keep the old plan, or take the new one → take it back until the day ends.
+
+- Trying it saves nothing. The preview works on a copy of the day's answers, with the same planner that makes the real plan.
+- If something changed in the meantime (a game moved, a late short night arrived, illness), the old preview can't be accepted; the new one is shown first.
+- Pain, illness and head injury come first, in the preview, on accepting and on taking back.
+- If nothing would change, it says so.
+
+Code: `DayChanges`, `DaySandbox`, `PlanComparison`, `DayChangeView`. Tests: `PlanComparisonTests`, `DayChangesTests`, `DayChangeUITests`. **On the branch only; not in master or a tester build.**
+
+## Who owns which fact
+
+No second store was built. Each fact keeps the one place it already has; the slice adds only a list of today's confirmed changes, on this phone, so they can be taken back.
+
+| Fact | Kept in | Said by | Ends | Corrected by | Wins over |
+|---|---|---|---|---|---|
+| Today's pain | `PainStore`, `PainFollowUp` | Athlete only | Never by itself; only "gone" | A new answer | Everything |
+| Illness, away, head injury | `DayStatusStore`, `IllnessStore` | Athlete only | Date said, or "well again"; head injury only in the Safety Center | Same places | Everything but pain |
+| Practice on a date | `PracticeOverride`, then calendar, then weekday routine | Athlete, calendar, routine | With the day | One tap; stays when the calendar syncs again | Athlete over calendar over routine |
+| Competition | `Competition` | Athlete, calendar | With the day | Games hub | A confirmed game over any training |
+| What today is ("gym", "rest", "light") | `DayChoiceStore` | Athlete | With the day | Check-in, Tell, this page | The week plan, never safety |
+| Can't train, no gym | `BusyDays`, `NoGymDays` | Athlete | With the day | Edit week, this page | The week plan |
+| Time, equipment, tired legs, hard practice | `AthleteContextStore` (time said, days it applies to, source) | Athlete | The said day; tiredness after four silent days | A newer note replaces the older, which is kept as replaced | Usual time and equipment |
+| Sleep, heart | `MeasuredSleepStore`, `HeartStore` | Watch | Read as "last night" only for that night | Health | A guess about the same night |
+| The plan | `PlanStore` | ATHLE | Rebuilt on every change | Never by hand | – |
+
+**Known gaps**, not hidden: `PracticeOverride`, `DayChoiceStore` and `NoGymDays` don't store *when* they were said. A calendar event that moves is a new event. A time zone change can move what was stored as a moment
+rather than a day. A competition has no "maybe". Jacob's branch reads the same places into one value (`DayFacts`); once it is in master, this page should read that value instead of the places themselves.
+
+## For the Twin later
+
+What is already kept, and what a true look back over years would miss. Nothing new is collected for it.
+
+| Kept | How long | Enough to recompute later? |
+|---|---|---|
+| Check-ins, workouts with every set, competitions and results, reflections | Until deleted | Yes, these are originals |
+| Each day's decision with its reasons (`DecisionTraceStore`) | 90 days, phone only | It says what was decided, not everything the decision read |
+| Pain reports, day answers, cancelled practices | The last 60 entries | **No.** After some months the reason a week was light is gone |
+| The plan | Eight days ahead, overwritten | No, by design |
+| What the Twin concluded | Recomputed each time | Yes, conclusions are never stored as facts |
+
+Three rules follow: originals are never overwritten by a conclusion; a conclusion can always be thrown away and made again; whatever is kept longer needs a delete that truly deletes ([#24](https://github.com/jado-op/athle/issues/24)) **first**.
+Keeping pain or day answers longer is therefore not proposed now.
+
+## Packages for review
+
+Read against `master` (`5ac4cbc`) and Jacob's `claude/ux-fixes` (`4971bba`) on 2026-12-26. **Jacob's branch already contains everything of ours up to `0f4eecb`**: Project Zero corrections A1–A8, B1–B9, C3, C8, C10, N1–N6, N23 and the Campus work. They arrive with his branch; nobody needs to port them again.
+
+| | Package | Commits | Status |
+|---|---|---|---|
+| **A** | All corrections up to stage 1C | up to `0f4eecb` | In Jacob's branch. Merges into master without a conflict if it should go first. Needs his recorded OK (safety) |
+| **B** | A heavier weight needs two workouts at that weight (T13) | `6455435`, `ec3dc3e` | Ours only. Approved by Dominik. Waits for A |
+| **C** | Real-app tests: ill athlete, head injury | `c78dd52` | Ours only, tests only. Applies cleanly to both |
+| **D** | Why were reps missing · next season · no more "stalled" | `3ca5e95`, `08096c6` | Ours only. Waits for B |
+| **E** | Large text wraps, pictures without a release | `3e47e3c`, `8ae640c` | Ours only. Independent |
+| **F** | Something different today? | `fb3930a` and what follows | Ours only. **Jacob's `ChangeTodaySheet` asks the same question without preview or undo; there should be one.** Proposal: his sheet stays the door and opens this preview |
+| – | Studies, prototypes, pictures | `docs/project-zero`, `docs/project-one` | Never together with app code |
+
+Joining this whole branch with Jacob's touches the same lines in nine files (`TellView`, `WorkoutTabView`, `LiveSessionView`, `GymStore`, `GymFocus`, `PlanStore`, the simulator, two test lists). Hours of work, not a rebuild.
+
+## Open questions this project found
+
+- [A short night nobody answered, and a workout that pain adds](sleep-and-pain/README.md) (N24, N25): reproduced, nothing changed, decision needed.

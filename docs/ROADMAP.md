@@ -1,8 +1,28 @@
 # ATHLE roadmap
 
-Where all of this is heading: [the vision](VISION.md).
+Where all of this is heading: [the vision](VISION.md). Lasting goal, in Dominik's words: **Understand me. Adapt with me. Develop me.**
 
-## Working map · 2026-12-16 UTC
+## Seven projects
+
+Set by Dominik on 2026-12-26 as his product direction ([P9](DECISIONS.md)), after [Project Zero](project-zero/MASTER-ROADMAP.md), whose evidence stays as it is.
+Not dates, and not a joint decision with Jacob where his areas are touched. "Done when" is what an athlete can do, not what was written.
+
+| Project | Athletes get | Done when | Waits for | Issues |
+|---|---|---|---|---|
+| **1 Athlete Intelligence Foundation** (now) | Say it once, see what would change, then decide | The twenty journeys hold on every screen; changes can be tried, kept and taken back | Jacob's safety fixes first in master; his OK where stored data is shared | [#39](https://github.com/jado-op/athle/issues/39), [#24](https://github.com/jado-op/athle/issues/24) |
+| **2 Adaptive Athlete Experience** | A Home and a check-in that ask only what matters today | Athletes say without help what changed and why; a shorter check-in loses no unusual day | Project 1; [N24](project-one/sleep-and-pain/README.md) decided; five to eight athletes | [#40](https://github.com/jado-op/athle/issues/40), [#36](https://github.com/jado-op/athle/issues/36) |
+| **3 Training Intelligence** | Workouts a coach would sign | A coach and a clinician have answered the [open questions](project-zero/stage-3b/README.md) and the rules follow | Professionals; Jacob (J0 to J6) | [#32](https://github.com/jado-op/athle/issues/32), [#9](https://github.com/jado-op/athle/issues/9) |
+| **4 Competition and Season Intelligence** | Tournaments, camps, trips and moved games planned right | 13 invented calendars without a contradiction; amounts signed by a coach | Shared event format with Jacob ([prototype](project-zero/experiments/events/README.md)) | – |
+| **5 Digital Twin Evolution** | An honest picture of how they develop | Every statement shows its count and still holds weeks later | Projects 1 and 4; a statistician | – |
+| **6 Campus Intelligence** (may run beside the others) | Questions that need thinking, a lesson at the right moment | Outside reader agrees; answers alone give nothing away | Reader; storage only after deletion and sync | [#12](https://github.com/jado-op/athle/issues/12) to [#31](https://github.com/jado-op/athle/issues/31), [#34](https://github.com/jado-op/athle/issues/34), [#38](https://github.com/jado-op/athle/issues/38) |
+| **7 Product Excellence** | It works on their phone, in their language, with VoiceOver | Real iPhone and Watch, large text, seven languages checked by people | Testers; releases stay with Jacob | [#40](https://github.com/jado-op/athle/issues/40), [#11](https://github.com/jado-op/athle/issues/11), [#33](https://github.com/jado-op/athle/issues/33) |
+
+Safety, privacy, design quality and testing belong to every project, not to the last one. What Project 5 will need is decided in Project 1: what an athlete said, what was
+measured and what ATHLE concluded stay apart ([what we already keep](project-one/README.md#for-the-twin-later)).
+
+State of Project 1: [docs/project-one](project-one/README.md).
+
+## Earlier working map · 2026-12-16 UTC (history)
 
 See [current owners and next actions](HANDOVER.md), [release evidence](RELEASES.md) and
 [the architecture](ARCHITECTURE.md). These stages do not grant assignments.
