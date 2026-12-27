@@ -200,7 +200,9 @@ enum TellModelReader {
         return TellParser.Result(proposals: seen, safety: rules.safety ?? (seen.contains(.headKnock)
             ? "Hit your head? Stop training and tell an adult. A doctor clears you to play again." : nil),
             unread: unread.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty },
-            questions: rules.questions, statements: rules.statements)
+            questions: rules.questions, statements: rules.statements,
+            // What only the rules read. A moved game used to be lost here whenever the model answered.
+            moves: rules.moves, unsure: rules.unsure, undo: rules.undo, redirect: rules.redirect, needs: rules.needs, conflicts: rules.conflicts)
     }
 
     /// Today and the next three weeks written out, so the model never has to count days.

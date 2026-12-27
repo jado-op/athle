@@ -543,7 +543,7 @@ enum WeeklyPlan {
         // basketball game on Friday shouldn't squat heavy on Thursday.
         // Free tapers for the next game; Pro for every game in the week.
         // Next week (built ahead by the plan of record) tapers as that Monday will.
-        let competitions = ProGate.competitionsForTaper(athlete.competitions.map(\.date), isPro: ProAccess.isPro,
+        let competitions = ProGate.competitionsForTaper(PlannedGame.of(athlete).map(\.date), isPro: ProAccess.isPro,
                                                         now: max(reference, .now), calendar: calendar)
         let tapered = TaperApplier.apply(to: generated, competitions: competitions, contactLevel: sportInfo.contactLevel)
         // A practice cancelled today or later pulls a gym day onto that day.
@@ -554,7 +554,7 @@ enum WeeklyPlan {
         // Days the athlete picked win over the automatic placement.
         let placed = custom.settings.weekdays.isEmpty
             ? alignToSchedule(tapered, isPracticeDay: { PracticeSchedule.hasPractice(on: $0, calendar: calendar) },
-                              preferredDays: cancelled, gameDays: athlete.competitions.map(\.date),
+                              preferredDays: cancelled, gameDays: PlannedGame.of(athlete).map(\.date),
                               // Dry land already is a strength session: no gym day on top of it.
                               isDryLandDay: { day in
                                   PracticeSchedule.hasPractice(on: day, calendar: calendar)
@@ -567,7 +567,7 @@ enum WeeklyPlan {
             : PlanCustomizer.place(tapered, weekdays: custom.settings.weekdays, calendar: calendar)
         // Days the athlete can't train: the workout moves to the nearest free day.
         let aligned = BusyDays.moveOff(placed, isPracticeDay: { PracticeSchedule.hasPractice(on: $0, calendar: calendar) },
-                                       gameDays: athlete.competitions.map(\.date), calendar: calendar)
+                                       gameDays: PlannedGame.of(athlete).map(\.date), calendar: calendar)
         // V6: each gym day of the week is built by the engine for that day
         // (its games, school and season); the athlete's own versions stay theirs.
         if let aligned, TodayEngine.isAvailable(catalogue) {
@@ -577,7 +577,7 @@ enum WeeklyPlan {
                 let practiceDay = PracticeSchedule.hasPractice(on: planned.date, calendar: calendar)
                 // The day before a game and the day after it the engine decides, as it will on the day: asking for a gym
                 // session here showed 40 minutes that became a 20-minute primer in the morning (Project Zero B9).
-                let besideGame = athlete.competitions.contains { game in
+                let besideGame = PlannedGame.of(athlete).contains { game in
                     abs(calendar.dateComponents([.day], from: calendar.startOfDay(for: game.date), to: calendar.startOfDay(for: planned.date)).day ?? 9) == 1
                 }
                 let ask: SessionType? = practiceDay ? .afterPractice : besideGame ? nil : .gymDevelopment

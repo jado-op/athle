@@ -12,6 +12,32 @@ public struct DayChange: Codable, Equatable, Sendable, Identifiable {
         /// Only this equipment (`equipmentLevelByTag` keys).
         case equipment([String])
         case cantTrain
+        /// A competition that day.
+        case game(Game)
+        /// The competition that day is off. The word is the sport's own ("Match").
+        case noGame(String)
+
+        /// A game is about the calendar; the other answers are about the time and place to train.
+        public var isGame: Bool {
+            switch self {
+            case .game, .noGame: true
+            default: false
+            }
+        }
+    }
+    /// A competition the athlete told: added on that day, or the one already there gets the time and the note.
+    public struct Game: Codable, Equatable, Hashable, Sendable {
+        /// `CompetitionKind` raw value.
+        public var kind: String
+        /// "Match", "Race", "Tournament": as the sport says it.
+        public var word: String
+        /// With the start time when it was said.
+        public var at: Date
+        public var hasTime: Bool
+        public var note: String?
+        public init(kind: String, word: String, at: Date, hasTime: Bool, note: String? = nil) {
+            self.kind = kind; self.word = word; self.at = at; self.hasTime = hasTime; self.note = note
+        }
     }
     public enum Source: String, Codable, Sendable { case tapped, tellATHLE }
 
@@ -35,6 +61,7 @@ public struct DayChange: Codable, Equatable, Sendable, Identifiable {
         case .minutes: "minutes"
         case .noGym, .equipment: "equipment"
         case .cantTrain: "cantTrain"
+        case .game, .noGame: "game"
         }
         return "\(kind)-\(day.timeIntervalSince1970)"
     }
@@ -47,6 +74,9 @@ public struct DayChange: Codable, Equatable, Sendable, Identifiable {
         case .noGym: tr("No gym")
         case .equipment(let tags): tr("Only \(PlanExplanation.list(Self.names(of: tags)))")
         case .cantTrain: tr("Can't train")
+        case .game(let game):
+            game.hasTime ? tr("\(AppLanguage.t(game.word)) at \(game.at.formatted(date: .omitted, time: .shortened))") : AppLanguage.t(game.word)
+        case .noGame(let word): tr("\(AppLanguage.t(word)) is off")
         }
     }
 
@@ -68,6 +98,8 @@ public struct DayChange: Codable, Equatable, Sendable, Identifiable {
         case .noGym: tr("Because you have no gym.")
         case .equipment: tr("Because of the equipment you have.")
         case .cantTrain: tr("Because you can't train.")
+        case .game(let game): tr("Because of the new day: \(AppLanguage.t(game.word)).")
+        case .noGame(let word): tr("Because it is off: \(AppLanguage.t(word)).")
         }
     }
 }
@@ -176,6 +208,8 @@ public struct PlanDifference: Equatable, Sendable, Identifiable {
         case because(DayChange)
         /// Several of the things said decide it.
         case together([DayChange])
+        /// Nothing said now: an earlier change went.
+        case takenBack
     }
 
     public var kind: Kind
@@ -242,10 +276,10 @@ public enum PlanComparison {
 
     /// Who did it, checked rather than guessed: `without[i]` is the plan with everything said except `changes[i]`.
     public static func explain(_ differences: [PlanDifference], in after: PlanSnapshot, changes: [DayChange],
-                               without: [PlanSnapshot], calendar: Calendar = .current) -> [PlanDifference] {
+                               without: [PlanSnapshot], replaces: Bool = false, calendar: Calendar = .current) -> [PlanDifference] {
         differences.map { difference in
             var told = difference
-            if changes.count == 1 { told.cause = .because(changes[0]); return told }
+            if changes.count == 1, !replaces { told.cause = .because(changes[0]); return told }
             guard without.count == changes.count, !changes.isEmpty else { return told }
             let new = value(difference, in: after, calendar: calendar)
             let minutes = after.day(difference.day, calendar: calendar)?.workout
@@ -257,6 +291,9 @@ public enum PlanComparison {
             }
             if matters.count == 1 {
                 told.cause = .because(changes[matters[0]])
+            } else if matters.isEmpty, replaces {
+                // None of the new answers did it: it is the earlier one that went.
+                told.cause = .takenBack
             } else {
                 told.cause = .together(matters.count > 1 ? matters.map { changes[$0] } : changes)
             }

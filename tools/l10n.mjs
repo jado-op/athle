@@ -126,16 +126,24 @@ function looksHuman(s) {
   return true;
 }
 
-function extract() {
+// Where a literal is always shown, however short it is (also as one side of `x ? "a" : "b"`).
+const SHOWN = /(\bText\(|\bButton\(|\bChip\(|\bunit:|\blabel:|\bcaption:|\btrailing:|\.soft\(|\.strong\(|\baccessibilityLabel\(|\baccessibilityHint\()\s*([^"\n]{0,30}\?\s*("[^"\n]*"\s*:\s*)?)?$/;
+// Words the engine hands into sentences as values: qualities, body parts, days, units.
+const SAID_WORDS = new Set(['power', 'strength', 'balance', 'acceleration', 'mobility', 'gym', 'rest', 'legs', 'core', 'chest', 'back',
+  'shoulders', 'arms', 'glutes', 'quads', 'hamstrings', 'calves', 'today', 'yesterday', 'tomorrow', 'reps', 'seconds', 'contacts',
+  'steps', 'floors', 'knee', 'ankle', 'hip', 'shoulder', 'elbow', 'wrist', 'neck', 'sprinting', 'conditioning', 'jumping',
+  'sleep', 'recovery', 'workout', 'workouts', 'min', 'sec', 'day', 'days', 'week', 'weeks', 'night', 'nights', 'practice', 'practices']);
+
+// Every text the app shows, with where it first stands. `needsTr` collects sentences not written as tr("…") yet.
+export function uiKeys(needsTr = new Map()) {
   const keys = new Map();      // key -> first file:line
-  const needsTr = new Map();
   for (const dir of SOURCES) {
     for (const file of swiftFiles(dir)) {
       if (SKIP_EXTRACT.test(file)) continue;
       const src = fs.readFileSync(file, 'utf8');
       const rel = path.relative(ROOT, file);
       for (const lit of literals(src)) {
-        const before = src.slice(Math.max(0, lit.start - 40), lit.start);
+        const before = src.slice(Math.max(0, lit.start - 90), lit.start);
         const lineNo = src.slice(0, lit.start).split('\n').length;
         const isTr = /\btr\(\s*$/.test(before);
         const hasExpr = lit.parts.some((p) => p.expr !== undefined);
@@ -154,11 +162,19 @@ function extract() {
         // A sport's own words ("race", "raced", "training") go into sentences as values: they need keys too.
         const sportWord = file.endsWith('SportLanguage.swift') && /^[A-Za-z][A-Za-z &'’]*$/.test(text)
           && !/^\s*:/.test(src.slice(readString(src, lit.start, false).end, readString(src, lit.start, false).end + 3));
-        if (!asked && !sportWord && (!looksHuman(text) || CODE_CONTEXT.test(before))) continue;
+        // One lowercase word ("load", "min", "knee") looks like code, unless it stands where the app shows it.
+        const shownWord = /^[a-z][a-z' -]*$/.test(text) && (SHOWN.test(before) || SAID_WORDS.has(text));
+        if (!asked && !sportWord && !shownWord && (!looksHuman(text) || CODE_CONTEXT.test(before))) continue;
         if (!keys.has(text)) keys.set(text, `${rel}:${lineNo}`);
       }
     }
   }
+  return keys;
+}
+
+function extract() {
+  const needsTr = new Map();
+  const keys = uiKeys(needsTr);
   fs.mkdirSync(DIR, { recursive: true });
   const sorted = Object.fromEntries([...keys.keys()].sort().map((k) => [k, keys.get(k)]));
   fs.writeFileSync(path.join(DIR, 'en.json'), JSON.stringify(sorted, null, 1) + '\n');
@@ -250,7 +266,7 @@ function wrap() {
       const edits = [];
       for (const lit of literals(src)) {
         if (lit.multi) continue;
-        const before = src.slice(Math.max(0, lit.start - 40), lit.start);
+        const before = src.slice(Math.max(0, lit.start - 90), lit.start);
         if (/\btr\(\s*$/.test(before) || CODE_CONTEXT.test(before)) continue;
         if (/(#Preview|@available|\.init\(|Image\(\s*$)/.test(before)) continue;
         const exprs = lit.parts.filter((p) => p.expr !== undefined).map((p) => p.expr);

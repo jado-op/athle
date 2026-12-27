@@ -11,6 +11,8 @@ struct DayChangeView: View {
     let athlete: Athlete
     /// Already said somewhere else.
     var starting: [DayChange] = []
+    /// Kept earlier today and open to change again: one answer can go while the others stay.
+    var replacing: DayChanges.Record?
     /// After the athlete kept the new plan.
     var onKept: () -> Void = {}
 
@@ -102,7 +104,7 @@ struct DayChangeView: View {
         // A short breath: the tapped answer lights up first, and quick taps become one calculation.
         try? await Task.sleep(for: .milliseconds(preview == nil ? 50 : 180))
         guard !Task.isCancelled else { return }
-        let whole = await DayChanges.look(asked.said, on: asked.day, tried: tried, athlete: athlete, catalogue: catalogue) { plan in
+        let whole = await DayChanges.look(asked.said, instead: replacing, on: asked.day, tried: tried, athlete: athlete, catalogue: catalogue) { plan in
             show(plan, for: asked, explained: asked.said.count < 2)
         }
         guard let whole, !Task.isCancelled, !keeping else { return }
@@ -199,16 +201,23 @@ struct DayChangeView: View {
             && TodayEngine.said(on: .now)?.choices.contains(.rest) != true
     }
 
+    /// Something here isn't kept yet.
+    private var isNew: Bool {
+        guard let replacing else { return !said.isEmpty }
+        return Set(said.map(\.what)) != Set(replacing.changes.map(\.what)) || Set(said.map(\.id)) != Set(replacing.changes.map(\.id))
+    }
+
     private var eyebrow: String {
         let name = DayChanges.dayName(day)
-        return said.isEmpty ? name : tr("\(name) · not saved yet")
+        return isNew ? tr("\(name) · not saved yet") : name
     }
 
     private func earlierLine(_ preview: DayChanges.Preview) -> String? {
         if refreshed { return tr("Your day changed while you were looking. This is the new comparison.") }
         // A fixed day has said it all, unless the days after it move.
         if todayNote(preview) != nil { return preview.differences.isEmpty ? nil : tr("Only the days ahead change.") }
-        guard !preview.changes.isEmpty else { return tr("Your plan as it is") }
+        guard isNew else { return tr("Your plan as it is") }
+        if said.isEmpty, preview.changesNothing { return tr("The plan stays the same without it.") }
         if preview.changesNothing { return tooShort(preview) == nil ? tr("It already fits what you said.") : nil }
         guard moved else { return tr("Only the days ahead change.") }
         guard let was else { return tr("Before: no workout") }
@@ -285,7 +294,12 @@ struct DayChangeView: View {
             if case .equipment = change.what, calendar.isDate(change.day, inSameDayAs: day) { return change.what }
             return nil
         }
-        return [practice?.what ?? .practice(on: !PracticeSchedule.hasPractice(on: day, calendar: calendar))] + Array(kit.prefix(1)) + [.noGym, .cantTrain]
+        // A competition is only offered when it was said: the page is about the day, the hub about the season.
+        var games: [DayChange.What] = []
+        for change in said + starting where change.what.isGame && calendar.isDate(change.day, inSameDayAs: day) && !games.contains(change.what) {
+            games.append(change.what)
+        }
+        return [practice?.what ?? .practice(on: !PracticeSchedule.hasPractice(on: day, calendar: calendar))] + games + Array(kit.prefix(1)) + [.noGym, .cantTrain]
     }
 
     private var minutes: [Int] {
@@ -315,8 +329,9 @@ struct DayChangeView: View {
         // Can't train says it all; every other answer means there is something to plan.
         said.removeAll { other in
             guard calendar.isDate(other.day, inSameDayAs: day) else { return false }
+            if other.what.isGame { return other.id == change.id }
             if case .practice = other.what { return other.id == change.id }
-            return other.id == change.id || what == .cantTrain || (other.what == .cantTrain && !isPractice(what))
+            return other.id == change.id || what == .cantTrain || (other.what == .cantTrain && !isPractice(what) && !what.isGame)
         }
         said.append(change)
     }
@@ -330,7 +345,7 @@ struct DayChangeView: View {
 
     @ViewBuilder
     private var effects: some View {
-        if let preview, !preview.changes.isEmpty, !preview.differences.isEmpty {
+        if let preview, isNew, !preview.differences.isEmpty {
             if explained {
                 VStack(alignment: .leading, spacing: Space.s) {
                     SectionLabel("What changes")
@@ -426,6 +441,7 @@ struct DayChangeView: View {
         switch difference.cause {
         case .because(let change): change.because
         case .together: tr("Because of these together.")
+        case .takenBack: tr("Because the earlier change is gone.")
         case nil: nil
         }
     }
@@ -476,10 +492,10 @@ struct DayChangeView: View {
 
     private var action: some View {
         Button { Task { await keep() } } label: {
-            HeroCTALabel(preview?.changesNothing == true && !said.isEmpty && !working ? "Remember it" : "Use this plan")
+            HeroCTALabel(said.isEmpty && replacing != nil ? "Take it back" : preview?.changesNothing == true && !said.isEmpty && !working ? "Remember it" : "Use this plan")
         }
         .buttonStyle(.primary)
-        .disabled(said.isEmpty || working || keeping)
+        .disabled(!isNew || working || keeping)
         .accessibilityIdentifier("day-change-keep")
         .padding(.horizontal, Layout.page)
         .padding(.top, Space.s)
@@ -514,6 +530,7 @@ struct DayChangedLine: View {
     /// What an undo did, in one line.
     @State private var undone: String?
     @State private var undos = 0
+    @State private var changing: DayChanges.Record?
 
     var body: some View {
         // The stack is always there, so the line can appear on a page that was already open.
@@ -528,6 +545,7 @@ struct DayChangedLine: View {
                 }
             }
             .sensoryFeedback(Haptics.saved, trigger: undos)
+            .sheet(item: $changing) { DayChangeView(athlete: athlete, starting: $0.changes, replacing: $0) }
     }
 
     @ViewBuilder
@@ -545,16 +563,27 @@ struct DayChangedLine: View {
                     let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
                         : AnyLayout(HStackLayout(alignment: .center, spacing: Space.s))
                     layout {
-                        VStack(alignment: .leading, spacing: Space.xxs) {
-                            Text("Changed today")
+                        // The words open the page again: one answer can be taken back while the others stay.
+                        Button { changing = record } label: {
+                            VStack(alignment: .leading, spacing: Space.xxs) {
+                                HStack(spacing: Space.xxs) {
+                                    Text("Changed today")
+                                    Image(systemName: "pencil").accessibilityHidden(true)
+                                }
                                 .font(.footnote.weight(.medium))
                                 .foregroundStyle(AppTheme.secondaryText)
-                            Text(DayChanges.facts(record.changes))
-                                .font(.subheadline)
-                                .foregroundStyle(AppTheme.ink)
-                                .fixedSize(horizontal: false, vertical: true)
+                                Text(DayChanges.facts(record.changes))
+                                    .font(.subheadline)
+                                    .foregroundStyle(AppTheme.ink)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .buttonStyle(.pressable)
+                        .accessibilityIdentifier("day-change-edit")
+                        .accessibilityHint("Change or take back one of these")
                         Button { undo(record) } label: {
                             Label("Undo", systemImage: "arrow.uturn.backward")
                                 .font(.subheadline.weight(.semibold))

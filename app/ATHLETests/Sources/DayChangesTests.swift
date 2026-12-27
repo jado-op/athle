@@ -230,6 +230,109 @@ final class DayChangesTests: XCTestCase {
         for offset in 0...4 { XCTAssertEqual(told(.equipment, on: day(offset)).map(\.equipment), [["dumbbell"]], "after undo, day +\(offset)") }
     }
 
+    // MARK: A competition moved, one answer taken back, meant for another day
+
+    private func compete(_ athlete: Athlete, on offset: Int, id: String = "game-1") throws {
+        let at = calendar.date(byAdding: .hour, value: 15, to: day(offset))!
+        athlete.modelContext?.insert(Competition(id: id, sportSlug: "soccer", date: at, kind: .game, isHome: false, notes: "vs North", athlete: athlete))
+        try athlete.modelContext?.save()
+    }
+    private func games(_ athlete: Athlete) -> [String] {
+        athlete.competitions.map { "\($0.id) \(DayKey.of($0.date)) \($0.notes ?? "") \($0.isHome)" }.sorted()
+    }
+    /// "The match tomorrow was moved to in four days."
+    private func moved(_ from: Int, _ to: Int) -> [DayChange] {
+        [DayChange(.noGame("Match"), day: day(from)),
+         DayChange(.game(.init(kind: "GAME", word: "Match", at: calendar.date(byAdding: .hour, value: 15, to: day(to))!, hasTime: false)), day: day(to))]
+    }
+
+    func testLookingAtAMovedGameLeavesTheCalendarAlone() async throws {
+        let library = try library(), athlete = try athlete()
+        try compete(athlete, on: 1)
+        let before = games(athlete), saved = stored()
+        let shown = await DayChanges.preview(moved(1, 4), athlete: athlete, catalogue: library)
+        XCTAssertFalse(shown.changesNothing, "a game tomorrow that goes changes the plan")
+        XCTAssertTrue(shown.before.day(day(1))?.items.contains { $0.kind == .game } ?? false)
+        XCTAssertFalse(shown.after.day(day(1))?.items.contains { $0.kind == .game } ?? true, "the old day still has the game")
+        XCTAssertTrue(shown.after.day(day(4))?.items.contains { $0.kind == .game } ?? false, "the new day has no game")
+        XCTAssertEqual(games(athlete), before, "looking moved the real game")
+        XCTAssertEqual(stored(), saved, "looking saves nothing")
+    }
+
+    func testAMovedGameIsKeptAndComesBackAsItWas() async throws {
+        let library = try library(), athlete = try athlete()
+        try compete(athlete, on: 1)
+        let before = games(athlete), original = plan(athlete, library)
+        let shown = await DayChanges.preview(moved(1, 4), athlete: athlete, catalogue: library)
+        guard case .kept = await DayChanges.confirm(shown, athlete: athlete, catalogue: library) else { return XCTFail("not kept") }
+        XCTAssertEqual(athlete.competitions.map { DayKey.of($0.date) }, [DayKey.of(day(4))])
+        XCTAssertEqual(plan(athlete, library), shown.after, "what was shown is what was kept")
+        XCTAssertTrue(DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete))
+        XCTAssertEqual(games(athlete), before, "the game lost its day, its note or its id (its results hang on it)")
+        XCTAssertEqual(plan(athlete, library), original)
+    }
+
+    func testUndoLeavesAGameChangedAgainSince() async throws {
+        let library = try library(), athlete = try athlete()
+        try compete(athlete, on: 1)
+        let shown = await DayChanges.preview(moved(1, 4), athlete: athlete, catalogue: library)
+        _ = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
+        athlete.competitions.first?.notes = "Final"
+        try athlete.modelContext?.save()
+        XCTAssertFalse(DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete), "it must say that something was left alone")
+        XCTAssertTrue(athlete.competitions.contains { $0.notes == "Final" }, "undo went over a newer edit")
+    }
+
+    /// One of three answers taken back after saving: the others stay, and it ends exactly where the two alone would.
+    func testOneAnswerCanGoAfterSavingWhileTheOthersStay() async throws {
+        let library = try library(), athlete = try athlete(), all = brief(), two = Array(all.prefix(2))
+        let wanted = await DayChanges.preview(two, athlete: athlete, catalogue: library).after
+        let first = await DayChanges.preview(all, athlete: athlete, catalogue: library)
+        _ = await DayChanges.confirm(first, athlete: athlete, catalogue: library)
+        let record = try XCTUnwrap(DayChanges.last), saved = stored()
+        let shown = await DayChanges.preview(two, instead: record, athlete: athlete, catalogue: library)
+        XCTAssertEqual(shown.after, wanted)
+        XCTAssertEqual(stored(), saved, "looking saves nothing")
+        guard case .kept = await DayChanges.confirm(shown, athlete: athlete, catalogue: library) else { return XCTFail("not kept") }
+        XCTAssertFalse(NoGymDays.contains(.now), "the answer that was taken back still counts")
+        XCTAssertEqual(told(.time, on: .now).map(\.minutes), [25])
+        XCTAssertEqual(DayChanges.records.count, 1, "the old record would undo things twice")
+        XCTAssertTrue(DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete))
+        XCTAssertNil(PracticeOverride.hasPractice(on: DayKey.of(.now)))
+        XCTAssertTrue(told(.time, on: .now).isEmpty)
+    }
+
+    /// "I meant tomorrow, not today."
+    func testAChangeMeantForTomorrowLeavesTodayAsItWas() async throws {
+        let library = try library(), athlete = try athlete(), original = plan(athlete, library)
+        let first = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        _ = await DayChanges.confirm(first, athlete: athlete, catalogue: library)
+        let shown = await DayChanges.preview(brief(on: 1), instead: try XCTUnwrap(DayChanges.last), athlete: athlete, catalogue: library)
+        XCTAssertEqual(shown.after.day(day(0))?.workout, original.day(day(0))?.workout, "today isn't what it was")
+        _ = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
+        XCTAssertFalse(NoGymDays.contains(.now))
+        XCTAssertTrue(NoGymDays.contains(day(1)))
+        XCTAssertEqual(PracticeOverride.hasPractice(on: DayKey.of(day(1))), false)
+    }
+
+    /// Pain is never part of a day change, so no change and no undo can lift it.
+    func testPainHoldsThroughLookingKeepingAndTakingBack() async throws {
+        let library = try library(), athlete = try athlete()
+        PainStore.set(PainReport(day: DayKey.of(.now), areas: [.knee], level: .little), on: .now)
+        let loads = { (snapshot: PlanSnapshot) in
+            (snapshot.day(self.day(0))?.workout?.exercises ?? []).filter { known in
+                library.item(known.slug).map { PainFilter.loads($0, areas: [.knee]) } ?? false
+            }.map(\.slug)
+        }
+        XCTAssertEqual(loads(plan(athlete, library)), [])
+        let shown = await DayChanges.preview([DayChange(.practice(on: false), day: day(0)), DayChange(.minutes(45), day: day(0))], athlete: athlete, catalogue: library)
+        XCTAssertEqual(loads(shown.after), [], "the preview loads what hurts")
+        _ = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
+        XCTAssertEqual(loads(plan(athlete, library)), [])
+        DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete)
+        XCTAssertEqual(loads(plan(athlete, library)), [])
+    }
+
     // MARK: 2, 7, 17 · the day moves while the athlete looks
 
     private func assertStale(_ shown: DayChanges.Preview, _ athlete: Athlete, _ library: Catalogue, _ what: String, line: UInt = #line) async {

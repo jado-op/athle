@@ -149,7 +149,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         }
         add("Why this kind of session?", sessionTypeReason(decision, r))
         // 3. Why this duration?
-        add("Why this long?", durationReason(decision, day, r)
+        add("Why this long?", durationReason(decision, day, r, needed: items.isEmpty ? nil : needed)
             + (timeBreakdown(items, catalogue: catalogue, conditioning: conditioning).map { " " + $0 } ?? ""))
         // 4. Why these qualities?
         if !decision.primaryTargets.isEmpty {
@@ -323,8 +323,12 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         }
     }
 
-    static func durationReason(_ d: SessionDecision, _ day: TrainingDay, _ r: Set<PlanReason>) -> String {
+    static func durationReason(_ d: SessionDecision, _ day: TrainingDay, _ r: Set<PlanReason>, needed: Int? = nil) -> String {
         guard d.durationTarget > 0 else { return "No session today." }
+        // The time told can't hold even the shortest useful version: never "that's the time you said you have".
+        if r.contains(.availableTimeToday), let needed, let said = day.context.minutes, needed > said {
+            return tr("About \(needed) minutes: the shortest useful version, warm-up included. You said you have \(said).")
+        }
         var why: [String] = []
         switch d.sessionType {
         case .afterPractice: why.append("after practice, 15–35 minutes is enough")

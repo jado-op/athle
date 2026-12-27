@@ -74,6 +74,21 @@ final class ReviewPicturesUITests: XCTestCase {
             undo.tap()
             Thread.sleep(forTimeInterval: 3)
             pages("\(look.name)-5-undone", 1)
+            for (name, words) in told(look.name) {
+                launch(look, ["-tab", "academy", "-sheet", "tell", "-intent.tellText", words])
+                pages("\(look.name)-6-tell-\(name)", 2)
+            }
+        }
+    }
+
+    /// What an athlete says at once, half understood, contradicting or about an earlier change.
+    private func told(_ look: String) -> [(String, String)] {
+        switch look {
+        case "de": [("two", "Das Training fällt aus und ich habe nur 25 Minuten."), ("moved", "Das Spiel morgen wurde verschoben.")]
+        case "ja": [("two", "I have 20 minutes and no equipment."), ("moved", "Tomorrow's game was moved.")]
+        default: [("two", "My practice was cancelled and I only have 25 minutes."), ("part", "I have 20 minutes and no equipment. The coach was weird."),
+                  ("moved", "Practice finished early and tomorrow's game was moved."), ("against", "The gym is closed. The gym is open. I have 30 minutes."),
+                  ("trained", "I already trained today."), ("forget", "Forget the last change.")]
         }
     }
 

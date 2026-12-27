@@ -232,6 +232,8 @@ struct AcademyHomeView: View {
             if DemoData.initialTab == .academy, DemoData.initialSheet == "intake" { showingInterview = true }
             // Screenshots: `-tab academy -sheet week` opens "Your last 7 days".
             if DemoData.initialTab == .academy, DemoData.initialSheet == "week" { showingWeek = true }
+            // `-tab academy -sheet tell`, with the words in `-intent.tellText "…"`.
+            if DemoData.initialTab == .academy, DemoData.initialSheet == "tell" { showingTell = true }
             openPendingBriefing()
             openPendingInterview()
             openPendingTwinSheet()

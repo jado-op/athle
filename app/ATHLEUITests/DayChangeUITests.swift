@@ -7,10 +7,10 @@ final class DayChangeUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch() -> XCUIApplication {
+    private func launch(_ screen: [String] = ["-tab", "workout"]) -> XCUIApplication {
         let app = XCUIApplication()
         app.terminate()
-        app.launchArguments = ["-demoData", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "workout"]
+        app.launchArguments = ["-demoData", "-AppleLanguages", "(en)", "-ui.language", "en"] + screen
         app.launch()
         return app
     }
@@ -70,7 +70,8 @@ final class DayChangeUITests: XCTestCase {
         XCTAssertTrue(undo.waitForExistence(timeout: 30), "a kept change is named over the workout and can be taken back")
         for _ in 0..<10 where !undo.isHittable { Thread.sleep(forTimeInterval: 0.5) }
         XCTAssertTrue(undo.isHittable, "the page goes to what changed, without scrolling and not behind the tab bar")
-        XCTAssertTrue(app.staticTexts["No gym · 25 minutes"].exists, "what was kept is said in the athlete's words")
+        let words = app.buttons["day-change-edit"].firstMatch
+        XCTAssertTrue(words.exists && words.label.contains("No gym · 25 minutes"), "what was kept is said in the athlete's words; it says \(words.label)")
         XCTAssertFalse(keep.exists, "the page closes by itself")
         screenshot(app, "kept")
 
@@ -82,6 +83,38 @@ final class DayChangeUITests: XCTestCase {
         again.tap()
         XCTAssertTrue(app.staticTexts["Taken back. Your plan is as it was."].waitForExistence(timeout: 20))
         XCTAssertFalse(again.exists)
+    }
+
+    /// Told in one sentence, kept, then one of the two answers taken back while the other stays.
+    func testTellTwoThingsKeepThemThenTakeOneBack() {
+        var app = launch(["-tab", "academy", "-sheet", "tell", "-intent.tellText", "The gym is closed and I only have 25 minutes."])
+        let look = app.buttons["tell-look"].firstMatch
+        XCTAssertTrue(look.waitForExistence(timeout: 30), "both were not understood; on screen: \(onScreen(app))")
+        for _ in 0..<6 where !look.isHittable { app.swipeUp() }
+        look.tap()
+        let keep = app.buttons["day-change-keep"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: 15), "the preview did not open; on screen: \(onScreen(app))")
+        waitUntilEnabled(keep, "the plan for what was told")
+        screenshot(app, "told")
+        keep.tap()
+        XCTAssertTrue(keep.waitForNonExistence(timeout: 30))
+
+        app = launch()
+        let words = app.buttons["day-change-edit"].firstMatch
+        XCTAssertTrue(words.waitForExistence(timeout: 30), "what was told doesn't stand over the workout")
+        XCTAssertTrue(words.label.contains("No gym") && words.label.contains("25 minutes"), "it says \(words.label)")
+        for _ in 0..<6 where !words.isHittable { app.swipeUp() }
+        words.tap()
+        let again = app.buttons["day-change-keep"].firstMatch
+        XCTAssertTrue(again.waitForExistence(timeout: 15), "the change did not open again")
+        tap(app, "No gym", "one answer can be taken back")
+        waitUntilEnabled(again, "the plan without that answer")
+        screenshot(app, "one-taken-back")
+        again.tap()
+        XCTAssertTrue(again.waitForNonExistence(timeout: 30))
+        let left = NSPredicate(format: "label CONTAINS '25 minutes' AND NOT label CONTAINS 'No gym'")
+        let only = XCTNSPredicateExpectation(predicate: left, object: app.buttons["day-change-edit"].firstMatch)
+        XCTAssertEqual(XCTWaiter().wait(for: [only], timeout: 20), .completed, "the other answer should stay alone")
     }
 
     private func waitUntilEnabled(_ button: XCUIElement, _ why: String, line: UInt = #line) {

@@ -24,9 +24,13 @@ struct TellView: View {
     /// What the message says about a day, shown as "what would change" before it is kept.
     @State private var trying: Trying?
     @State private var keptDay = false
+    /// What the athlete answered to something Tell understood but couldn't place, by their own sentence.
+    @State private var answeredDay: [String: Date] = [:]
+    @State private var answeredMinutes: [String: Int] = [:]
     private struct Trying: Identifiable {
         let id = UUID()
         let changes: [DayChange]
+        var replacing: DayChanges.Record?
         let away: [(day: Date, kind: String)]
     }
     /// A told workout was saved as training (shown on the done screen).
@@ -74,7 +78,7 @@ struct TellView: View {
                 text = ""
                 remembered = AthleteContextStore.remembered()
             }) { asked in
-                DayChangeView(athlete: athlete, starting: asked.changes) {
+                DayChangeView(athlete: athlete, starting: asked.changes, replacing: asked.replacing) {
                     #if canImport(UserNotifications)
                     if remind, !asked.away.isEmpty { Task { await AwayReminders.schedule(days: asked.away) } }
                     #endif
@@ -126,7 +130,7 @@ struct TellView: View {
                         .font(.title3)
                         .foregroundStyle(AppTheme.ink)
                         .focused($writing)
-                        .onChange(of: text) { skipped = [] }
+                        .onChange(of: text) { skipped = []; answeredDay = [:]; answeredMinutes = [:] }
                 }
                 .padding(Space.xxs)
                 .frame(minHeight: 144, alignment: .topLeading)
@@ -233,7 +237,14 @@ struct TellView: View {
 
     /// Everything this message changes, a moved competition looked up in the athlete's own list.
     private func allChanges(_ parsed: TellParser.Result) -> [TellParser.Proposal] {
-        changes(parsed.moves.flatMap { TellParser.moved($0, known: athlete.competitions.map(\.date)) } + parsed.proposals)
+        let moves = parsed.moves + parsed.needs.compactMap { need in
+            guard need.kind == .newGameDay, let to = answeredDay[need.sentence] else { return nil }
+            return TellParser.Move(from: need.day, to: to, hasTime: false, kind: need.competition, sentence: need.sentence)
+        }
+        let times = parsed.needs.compactMap { need in
+            answeredMinutes[need.sentence].map { TellParser.Proposal.time(day: need.day ?? .now, minutes: $0) }
+        }
+        return changes(moves.flatMap { TellParser.moved($0, known: athlete.competitions.map(\.date)) } + parsed.proposals + times)
     }
 
     /// The proposals, a span ("holiday Friday until Monday") as one row per
@@ -326,6 +337,12 @@ struct TellView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        if parsed.undo { takeBack }
+        if let meant = parsed.redirect { redirected(meant) }
+        ForEach(parsed.needs, id: \.sentence) { ask($0) }
+        if !parsed.conflicts.isEmpty && !reading {
+            note("You said two different things", parsed.conflicts, "Leave out the one that's wrong. Until then neither is used.")
+        }
         if !parsed.questions.isEmpty && !reading {
             // §16: a question changes nothing — Campus may have the answer.
             let lessons = parsed.questions.flatMap { CampusCatalog.lessons(answering: $0) }
@@ -358,12 +375,13 @@ struct TellView: View {
                 }
             }
         }
-        if !parsed.unread.isEmpty && !reading {
+        let unread = parsed.unread.filter { !parsed.conflicts.contains($0) }
+        if !unread.isEmpty && !reading {
             VStack(alignment: .leading, spacing: Space.xs) {
-                Text(parsed.proposals.isEmpty ? "Nothing the app can change from that yet" : "Not used")
+                Text(all.isEmpty && parsed.needs.isEmpty && !parsed.undo && parsed.redirect == nil ? "Nothing the app can change from that yet" : "Not used")
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
-                ForEach(parsed.unread, id: \.self) { line in
+                ForEach(unread, id: \.self) { line in
                     Text("“\(line)”")
                         .font(.footnote)
                         .foregroundStyle(AppTheme.quietText)
@@ -374,6 +392,112 @@ struct TellView: View {
                     .foregroundStyle(AppTheme.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
+
+    // MARK: Corrections, and what is still missing
+
+    /// "Forget the last change": the same line with Undo that stands over the workout.
+    @ViewBuilder
+    private var takeBack: some View {
+        if DayChanges.last == nil { hint("Nothing was changed today, so there is nothing to take back.") }
+        DayChangedLine(athlete: athlete).padding(.horizontal, -Layout.tile)
+    }
+
+    /// "I meant tomorrow": the last change on the day that was meant, shown before it is kept.
+    @ViewBuilder
+    private func redirected(_ meant: TellParser.Redirect) -> some View {
+        let last = DayChanges.last
+        let from = meant.from ?? last?.changes.map(\.day).first
+        let moved = (last?.changes ?? []).map { change in
+            guard !change.what.isGame, let from, Calendar.current.isDate(change.day, inSameDayAs: from) else { return change }
+            return DayChange(change.what, day: meant.to, source: .tellATHLE)
+        }
+        if let last, moved != last.changes, moved.allSatisfy({ DayChanges.covers($0.day) }) {
+            VStack(alignment: .leading, spacing: Space.m) {
+                Headline([.strong(DayChanges.facts(moved)), .soft(" "), .soft(tr("Your last change, moved."))], size: 28)
+                Button {
+                    writing = false
+                    trying = Trying(changes: moved, replacing: last, away: [])
+                } label: { HeroCTALabel("See what changes") }
+                    .buttonStyle(.primary)
+                    .accessibilityIdentifier("tell-look")
+            }
+        } else {
+            hint("There is no change from today to move. Say what is different and on which day.")
+        }
+    }
+
+    /// Understood, one thing missing: one tap answers it. Nothing is assumed when it stays open.
+    @ViewBuilder
+    private func ask(_ need: TellParser.Need) -> some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text(verbatim: "“\(need.sentence)”")
+                .font(.footnote)
+                .foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            switch need.kind {
+            case .newGameDay:
+                Text("Which day is it now?").font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
+                WrapLayout(spacing: Space.xs) {
+                    ForEach(nextDays(except: need.day), id: \.self) { date in
+                        Button { answeredDay[need.sentence] = answeredDay[need.sentence] == date ? nil : date } label: {
+                            Chip(DayChanges.dayName(date), isSelected: answeredDay[need.sentence] == date)
+                        }
+                        .buttonStyle(.pressable)
+                    }
+                }
+            case .minutesNow:
+                Text("How many minutes do you have?").font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
+                WrapLayout(spacing: Space.xs) {
+                    ForEach([15, 25, 35, 45, 60], id: \.self) { minutes in
+                        Button { answeredMinutes[need.sentence] = answeredMinutes[need.sentence] == minutes ? nil : minutes } label: {
+                            Chip("\(minutes)", isSelected: answeredMinutes[need.sentence] == minutes)
+                        }
+                        .buttonStyle(.pressable)
+                        .accessibilityLabel(tr("\(minutes) minutes"))
+                    }
+                }
+            case .whatWasTrained:
+                Text("What did you train?").font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
+                Text("Then it counts and your next workouts plan around it.")
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    text = "Did a workout today: "
+                    writing = true
+                } label: { Chip("Say what you did", isSelected: false) }
+                    .buttonStyle(.pressable)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Layout.tile)
+        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+    }
+
+    private func nextDays(except day: Date?) -> [Date] {
+        let calendar = Calendar.current, today = calendar.startOfDay(for: .now)
+        return (0...7).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
+            .filter { date in day.map { !calendar.isDate($0, inSameDayAs: date) } ?? true }
+            // The same weekday a week on would read like today.
+            .prefix(7).map { $0 }
+    }
+
+    private func hint(_ words: String) -> some View {
+        Text(words)
+            .font(.subheadline)
+            .foregroundStyle(AppTheme.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func note(_ title: String, _ lines: [String], _ after: String) -> some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Text(title).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
+            ForEach(lines, id: \.self) { line in
+                Text(verbatim: "“\(line)”").font(.footnote).foregroundStyle(AppTheme.secondaryText).fixedSize(horizontal: false, vertical: true)
+            }
+            hint(after)
         }
     }
 
@@ -708,14 +832,18 @@ struct TellView: View {
         guard !proposals.isEmpty, TodayEngine.isAvailable(catalogue) else { return nil }
         var out: [DayChange] = []
         for proposal in proposals {
-            guard let changes = Self.dayChanges(proposal), changes.allSatisfy({ DayChanges.covers($0.day) }) else { return nil }
+            guard let changes = Self.dayChanges(proposal, sport: athlete.activeSport?.sportSlug), changes.allSatisfy({ DayChanges.covers($0.day) }) else { return nil }
             out += changes
         }
+        // Two competitions on one day are two facts: the page holds one per day, so both are applied as they were said.
+        let games = out.filter(\.what.isGame)
+        guard Set(games.map(\.id)).count == games.count else { return nil }
         return out
     }
 
     /// One proposal as day changes, one per day (nil: it is about something else).
-    static func dayChanges(_ proposal: TellParser.Proposal, calendar: Calendar = .current) -> [DayChange]? {
+    static func dayChanges(_ proposal: TellParser.Proposal, sport: String? = nil, calendar: Calendar = .current) -> [DayChange]? {
+        let event = AcademyContent.family(forSport: sport).tokens["Event"] ?? "Game"
         func each(_ from: Date, _ days: Int, _ what: DayChange.What) -> [DayChange] {
             (0..<max(1, min(days, 31))).compactMap { offset in
                 calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)).map { DayChange(what, day: $0, source: .tellATHLE) }
@@ -727,6 +855,11 @@ struct TellView: View {
         case .noGym(let from, let days): each(from, days, .noGym)
         case .busy(let from, let days): each(from, days, .cantTrain)
         case .equipment(let from, let days, let tags) where days == 1: each(from, 1, .equipment(tags))
+        case .competition(let date, let kind, let note, let hasTime):
+            each(date, 1, .game(.init(kind: (kind == .game ? CompetitionKind.game : kind == .tournament ? .tournament : .meet).rawValue,
+                                      word: kind == .tournament ? "Tournament" : kind == .meet && event == "Game" ? "Meet" : event,
+                                      at: date, hasTime: hasTime, note: note)))
+        case .competitionOff(let date): each(date, 1, .noGame(event))
         default: nil
         }
     }

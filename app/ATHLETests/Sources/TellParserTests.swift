@@ -420,4 +420,80 @@ final class TellParserTests: XCTestCase {
             XCTAssertTrue(found.contains { if case .noGym(let from, 1) = $0 { Calendar.current.isDate(from, inSameDayAs: start) } else { false } }, "\(text): \(found)")
         }
     }
+
+    // MARK: Several changes, corrections, and what was not understood (Project 1B)
+
+    /// "Now" in these tests is a fixed day; the day after it, and today.
+    private var here: Date { calendar.startOfDay(for: now) }
+    private var next: Date { calendar.date(byAdding: .day, value: 1, to: here)! }
+
+    func testOneSentenceWithTwoChangesIsReadWhole() {
+        for text in ["My practice was cancelled and I only have 25 minutes.", "Training fällt aus und ich habe nur 25 Minuten"] {
+            XCTAssertEqual(parse(text).proposals, [.practice(from: here, days: 1, happening: false), .time(day: here, minutes: 25)], text)
+            XCTAssertEqual(parse(text).unread, [], text)
+        }
+        XCTAssertEqual(parse("Practice tomorrow is cancelled and I only have 25 minutes").proposals,
+                       [.practice(from: next, days: 1, happening: false), .time(day: next, minutes: 25)])
+        XCTAssertEqual(parse("I have 20 minutes and no equipment.").proposals, [.time(day: here, minutes: 20), .noGym(from: here, days: 1)])
+    }
+
+    /// "Keine Geräte" used to be read as having machines, and "tomorrow" in "today and tomorrow" vanished without a word.
+    func testNothingIsReversedAndNoDayIsDropped() {
+        XCTAssertEqual(parse("Ich habe 20 Minuten und keine Geräte").proposals, [.time(day: here, minutes: 20), .noGym(from: here, days: 1)])
+        XCTAssertEqual(parse("I have dumbbells but no bench").proposals, [.equipment(from: here, days: 1, tags: ["dumbbell"])])
+        XCTAssertEqual(parse("I have no bench, barbell or rack").proposals, [])
+        XCTAssertEqual(parse("No gym, just dumbbells").proposals, [.equipment(from: here, days: 1, tags: ["dumbbell"])])
+        XCTAssertEqual(parse("no gym today and tomorrow").proposals, [.noGym(from: here, days: 1), .noGym(from: next, days: 1)])
+        XCTAssertEqual(parse("Kein Training heute und morgen").proposals.count, 2)
+    }
+
+    func testACorrectionCountsAndAContradictionIsAsked() {
+        for text in ["I have 20 minutes, no 40 minutes", "I have 20 minutes. No, 40 minutes.", "Ich habe 20 Minuten. Nein, 40 Minuten."] {
+            XCTAssertEqual(parse(text).proposals, [.time(day: here, minutes: 40)], text)
+        }
+        XCTAssertEqual(parse("Practice is cancelled. Actually practice is on.").proposals, [.practice(from: here, days: 1, happening: true)])
+        let both = parse("Practice is cancelled but practice is on")
+        XCTAssertEqual(both.proposals, [])
+        XCTAssertEqual(both.conflicts.count, 2)
+        XCTAssertEqual(both.unread, both.conflicts)
+    }
+
+    func testMeantAnotherDay() {
+        XCTAssertEqual(parse("I only have 25 minutes. I meant tomorrow, not today.").proposals, [.time(day: next, minutes: 25)])
+        for text in ["I meant tomorrow, not today.", "Not today, tomorrow", "Nicht heute, sondern morgen"] {
+            XCTAssertEqual(parse(text).redirect, .init(from: here, to: next), text)
+            XCTAssertEqual(parse(text).proposals, [], text)
+        }
+        XCTAssertEqual(parse("Ich meinte morgen").redirect, .init(from: nil, to: next))
+    }
+
+    /// "Forget that" never takes pain back.
+    func testForgetTheLastChange() {
+        for text in ["Forget the last change.", "Undo that", "Never mind", "Mach das rückgängig", "Vergiss die letzte Änderung"] {
+            XCTAssertTrue(parse(text).undo, text)
+            XCTAssertEqual(parse(text).proposals, [], text)
+        }
+        let pain = parse("Practice is off today and my knee hurts. Forget that.")
+        XCTAssertEqual(pain.proposals, [.pain(areas: ["knee"], level: "some")])
+        XCTAssertFalse(pain.undo, "it meant this message, not something kept before")
+        XCTAssertFalse(parse("Forget practice today").undo)
+    }
+
+    func testWhatIsMissingIsAskedFor() {
+        let early = parse("Practice finished early and tomorrow's game was moved.")
+        XCTAssertEqual(early.proposals, [])
+        XCTAssertEqual(early.needs.map(\.kind), [.minutesNow, .newGameDay])
+        XCTAssertEqual(early.needs.last?.day, next)
+        XCTAssertEqual(parse("I already trained today.").needs.map(\.kind), [.whatWasTrained])
+        XCTAssertEqual(parse("Ich habe heute schon trainiert").needs.map(\.kind), [.whatWasTrained])
+        XCTAssertEqual(parse("The game Saturday was moved").proposals, [], "a moved game was added on its old day")
+    }
+
+    func testAShortAnswerAndANoOnePlansOn() {
+        XCTAssertEqual(parse("15 min").proposals, [.time(day: here, minutes: 15)])
+        XCTAssertEqual(parse("half an hour today").proposals, [.time(day: here, minutes: 30)])
+        XCTAssertEqual(parse("Practice was cancelled yesterday").proposals, [])
+        XCTAssertEqual(parse("If practice is cancelled I will lift").proposals, [])
+        XCTAssertFalse(parse("Practice was brutal. 90 minutes.").proposals.contains { if case .time = $0 { true } else { false } })
+    }
 }

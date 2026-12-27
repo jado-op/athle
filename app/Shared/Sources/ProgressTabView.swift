@@ -71,7 +71,7 @@ struct CalendarSource {
         self.calendar = calendar
         sessionsByDay = Dictionary(grouping: sessions.filter { $0.endedAt != nil || !$0.sets.isEmpty }) { DayKey.of($0.startedAt, calendar: calendar) }
         practiceLogs = Dictionary(PracticeLogStore.logs.map { ($0.day, $0) }, uniquingKeysWith: { first, _ in first })
-        games = Dictionary(grouping: athlete.competitions) { DayKey.of($0.date, calendar: calendar) }
+        games = Dictionary(grouping: PlannedGame.of(athlete)) { DayKey.of($0.date, calendar: calendar) }
         // This week's plan (the calendar's rule), plus tomorrow from next week
         // so Sunday's "tomorrow" isn't empty; the rest of next week can still move.
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: .now) ?? .now

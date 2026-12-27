@@ -97,6 +97,15 @@ final class PlanComparisonTests: XCTestCase {
         XCTAssertEqual(both.first?.cause, .together([off, gym]))
     }
 
+    /// One of two answers went: what came back is the earlier change leaving, not the doing of the answer that stays.
+    func testWhatComesBackWhenAnAnswerGoesSaysSo() {
+        let time = said(.minutes(25)), bare = [exercise("push-up")]
+        let kept = plan(workout(minutes: 25, exercises: bare, equipment: false)), now = plan(workout(minutes: 25)), nothing = plan(workout())
+        let told = PlanComparison.explain(PlanComparison.differences(kept, now, about: [today]), in: now, changes: [time], without: [nothing], replaces: true)
+        XCTAssertEqual(told.first { $0.kind == .equipment }?.cause, .takenBack)
+        XCTAssertFalse(told.contains { $0.cause == .because(time) }, "the minutes stayed, so nothing here is their doing")
+    }
+
     func testRulesThatStillHoldAreSaid() {
         let a = plan(workout(reasons: [.gameTomorrow])), b = plan(workout(minutes: 25, reasons: [.gameTomorrow, .availableTimeToday]))
         XCTAssertEqual(PlanComparison.stillCounts(a, b, about: [today], event: "Match"), ["Match tomorrow"])

@@ -135,6 +135,80 @@ public enum TellGuard {
                               options: .regularExpression) != nil
     }
 
+    // MARK: Corrections and what is missing
+
+    /// "Forget the last change", "undo that", "never mind": the whole sentence, so "forget practice today" stays what it says.
+    static func isUndo(_ sentence: String) -> Bool {
+        let said = sentence.trimmingCharacters(in: CharacterSet.whitespaces.union(.punctuationCharacters))
+        return said.range(of: #"^(please |actually |no |ok |okay |bitte |nein |doch )*(undo( (that|it|this|the last (one|change|thing)|my last change))?|(forget|cancel|revert|scratch|delete|remove|ignore) (that|it|this|the last (one|change|thing)|my last (one|change|message)|what i (just )?said)|take (that|it|the last change) back|take back (that|it|the last change)|never ?mind|(mach|mache) (das|es|die letzte änderung) (wieder )?rückgängig|(das |die letzte änderung )?rückgängig( machen)?|nimm (das|die letzte änderung) (wieder )?zurück|vergiss (das|es|die letzte änderung)|vergiss was ich gesagt habe)( please| again| bitte| wieder)?$"#,
+                          options: .regularExpression) != nil
+    }
+
+    /// "I meant tomorrow, not today", "not today, tomorrow", "nicht heute, sondern morgen": the day meant and the day not meant.
+    static func meantDay(_ sentence: String) -> (to: String, notDay: String?)? {
+        let day = #"(?:on |am |next |this )?(?:today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|heute|morgen|übermorgen|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)"#
+        let lead = #"(?:(?:no|sorry|wait|actually|oh|nein|entschuldigung),? )*"#
+        let shapes: [(String, Int, Int)] = [
+            ("^" + lead + #"(?:i |ich )?(?:mean|meant|meinte|meine)(?: that)? (?:for |für )?("# + day + #")(?:,? (?:and )?(?:not|nicht) (?:for )?("# + day + "))?$", 1, 2),
+            ("^" + lead + "(?:not|nicht) (" + day + #"),? (?:but |sondern |i meant? |ich meinte )?("# + day + ")$", 2, 1),
+            ("^" + lead + "(" + day + "),? (?:not|nicht) (" + day + ")$", 1, 2),
+        ]
+        let text = sentence.trimmingCharacters(in: CharacterSet.whitespaces.union(.punctuationCharacters))
+        for (shape, to, not) in shapes {
+            guard let regex = try? NSRegularExpression(pattern: shape), let hit = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+                  let meant = Range(hit.range(at: to), in: text) else { continue }
+            return (String(text[meant]), Range(hit.range(at: not), in: text).map { String(text[$0]) })
+        }
+        return nil
+    }
+
+    /// "No, 40 minutes", "actually practice is on": this one counts, not the one before.
+    static func isCorrection(_ sentence: String) -> Bool {
+        sentence.range(of: #"^(but )?(no|nope|sorry|wait|actually|oh|correction|i mean|i meant|make (that|it)|or rather|rather|nein|doch|quatsch|halt|ich meine|ich meinte|eher|besser gesagt)\b"#, options: .regularExpression) != nil
+            || sentence.range(of: #"\b(i actually|after all|ich (habe|hab) doch|doch noch)\b"#, options: .regularExpression) != nil
+    }
+
+    /// "15 min", "half an hour today", "no, 40 minutes": a length and nothing else. Only the length and its day come back.
+    static func bareDuration(_ sentence: String, corrects: Bool) -> String? {
+        let text = sentence.trimmingCharacters(in: CharacterSet.whitespaces.union(.punctuationCharacters))
+        let lead = corrects ? #"(?:but |no|nope|sorry|wait|actually|oh|i mean|i meant|make (?:that|it)|or rather|rather|nein|doch|quatsch|ich meine|ich meinte|eher|[, ])*"# : ""
+        let shape = "^" + lead + #"((?:about |around |maybe |like |etwa |ungefähr )?(?:\d{1,3} ?(?:minutes|minute|mins|min|minuten|hours|hour|h|stunden|stunde)|half an hour|half hour|an hour|one hour|an hour and a half|(?:eine )?halbe stunde|eine stunde|eineinhalb stunden)(?: (?:today|tomorrow|now|heute|morgen|jetzt))?)$"#
+        guard let regex = try? NSRegularExpression(pattern: shape), let hit = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+              let found = Range(hit.range(at: 1), in: text) else { return nil }
+        return String(text[found])
+    }
+
+    /// The sentence without the things the athlete says they don't have: "20 minutes and no machines" → "20 minutes and ".
+    static func withoutMissingThings(_ sentence: String) -> String {
+        let word = #"(?!(?:gym|practice|training|time|studio)\b)[\p{L}-]+"#
+        let things = #"(?:dumbbells?|barbells?|weights?|plates|rack|bench|cables?|machines?|equipment|bands?|kettlebells?|box|pull-?up bar|med ball|hanteln?|kurzhanteln?|langhantel|hantelbank|bank|kabelzug|geräte|bänder|klimmzugstange|medizinball)"#
+        let no = #"(?:no|without|without any|don't have (?:a|an|any|my|the)|dont have (?:a|an|any|my|the)|do not have (?:a|an|any|my|the)|kein|keine|keinen|ohne)"#
+        let article = #"(?:(?:a|an|any|eine?|einen|keine?|keinen)\s+)?"#
+        return sentence.replacingOccurrences(of: #"\b"# + no + #"\s+(?:"# + word + #"\s+)?"# + things + #"\b(?:(?:\s*,\s*"# + article + things
+                                             + #"\b)*,?\s+(?:or|nor|oder)\s+"# + article + things + #"\b)*"#,
+                                             with: " ", options: .regularExpression)
+    }
+
+    /// "Practice is on after all", "practice is back on", "is not cancelled": said about now.
+    static func practiceIsOnNow(_ sentence: String) -> Bool {
+        cancelIsDenied(sentence) || ["practice is on", "practice is happening", "training ist doch", "training findet"].contains(where: sentence.contains)
+    }
+
+    /// "If practice is cancelled …": not a fact.
+    static func isCondition(_ sentence: String) -> Bool {
+        sentence.range(of: #"^(and |but |und |aber )?(if|unless|in case|falls|wenn)\b"#, options: .regularExpression) != nil
+    }
+
+    /// "I already trained today": done, but not what. Never read as a workout with a made-up content.
+    static func trainedAlready(_ sentence: String) -> Bool {
+        sentence.range(of: #"\b(already|bereits|schon) (trained|worked out|did (a|my) (workout|training|session)|went to the gym|trainiert)\b|\b(trained|worked out) already\b"#, options: .regularExpression) != nil
+    }
+
+    /// "Practice finished early", "Training war früher aus": there is time, but how much isn't said.
+    static func practiceEndedEarly(_ sentence: String) -> Bool {
+        sentence.range(of: #"\b(practice|training)\b[^,;]{0,24}\b(finished|ended|over|done|stopped|war|ist|endete)\b[^,;]{0,12}\b(early|earlier|sooner|früher|eher)\b"#, options: .regularExpression) != nil
+    }
+
     /// "Maybe", "might", "Tuesday or Wednesday": not a fact yet.
     static func isUnsure(_ words: [String], _ sentence: String) -> Bool {
         !Set(words).isDisjoint(with: ["maybe", "might", "either", "entweder", "perhaps", "possibly", "probably", "vielleicht", "eventuell", "quizás", "quizá"])

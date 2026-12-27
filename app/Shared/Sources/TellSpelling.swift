@@ -177,6 +177,7 @@ public enum TellSpelling {
     place plan put quite rather read ready right said same saw say says see seem seen set several show side since some something \
     sometimes soon sort still such sure take taken takes taking tell than thank thanks that the then there these thing things \
     think though thought through time times to told took toward tried tries try trying turn turned under up upon use used using \
+    undo undone forget forgot revert scratch actually closed earlier sooner \
     very want wanted wants way well went what when where which while who whole why will with within without word words work \
     worked works world would write wrote year years yet young \
     heat hear heal heard heart deal dear dead bead lead read real seal meal meat melt feet feel feels felt fell face pace rate \
@@ -204,6 +205,7 @@ public enum TellSpelling {
     mit ohne für gegen über unter vor nach bei von zu aus auf in an um bis durch seit \
     machen mache macht gemacht gehen gehe geht gegangen kommen komme kommt gekommen sagen sage sagt gesagt \
     wollen will wollte können kann konnte müssen muss musste sollen soll sollte dürfen darf mögen mag möchte \
+    rückgängig vergiss zurück doch eher geräte früher schon bereits \
     tag tage woche monat jahr heute morgen abend nacht mittag zeit mal \
     schule lehrer freunde freund familie mama papa eltern bruder schwester haus auto essen wasser schlafen geschlafen bett
     """.split(whereSeparator: { $0 == " " || $0 == "\n" }).map(String.init))

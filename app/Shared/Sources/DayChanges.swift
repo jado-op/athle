@@ -12,6 +12,8 @@ enum DayChanges {
 
     struct Preview: Equatable {
         var changes: [DayChange]
+        /// What was kept earlier and goes for these.
+        var instead: Record?
         var before: PlanSnapshot
         var after: PlanSnapshot
         var differences: [PlanDifference]
@@ -19,7 +21,7 @@ enum DayChanges {
         var stillCounts: [String]
         var today: Today
 
-        var about: [Date] { Array(Set(changes.map(\.day))).sorted() }
+        var about: [Date] { Array(Set((changes + (instead?.changes ?? [])).map(\.day))).sorted() }
         var changesNothing: Bool { differences.isEmpty }
     }
 
@@ -43,10 +45,11 @@ enum DayChanges {
         func forget() { plans = [:] }
     }
 
-    private static func plan(with changes: [DayChange], tried: Tried?, athlete: Athlete, catalogue: Catalogue) -> PlanSnapshot {
-        let key = Set(changes.map { "\($0.id) \($0.what)" })
+    private static func plan(with changes: [DayChange], instead record: Record? = nil, tried: Tried?, athlete: Athlete,
+                             catalogue: Catalogue) -> PlanSnapshot {
+        let key = Set(changes.map { "\($0.id) \($0.what)" } + (record.map { ["-\($0.id)"] } ?? []))
         if let known = tried?.plans[key] { return known }
-        let made = plan(with: changes, athlete: athlete, catalogue: catalogue)
+        let made = plan(with: changes, instead: record, athlete: athlete, catalogue: catalogue)
         tried?.plans[key] = made
         return made
     }
@@ -54,39 +57,41 @@ enum DayChanges {
     /// What would change, worked out on a copy. Nothing is saved, whatever the athlete does next.
     /// `first` gets the new plan before it's known which answer did what: the plan is what the athlete waits for.
     /// Nil when the task was cancelled on the way (another answer was tapped).
-    static func look(_ changes: [DayChange], on day: Date? = nil, tried: Tried? = nil, athlete: Athlete, catalogue: Catalogue,
+    /// `record`: something kept earlier today that these changes replace ("I meant tomorrow", one answer taken back).
+    static func look(_ changes: [DayChange], instead record: Record? = nil, on day: Date? = nil, tried: Tried? = nil, athlete: Athlete, catalogue: Catalogue,
                      first: ((Preview) -> Void)? = nil) async -> Preview? {
         let changes = latest(changes)
         let before = plan(with: [], tried: tried, athlete: athlete, catalogue: catalogue)
         await Task.yield()
         if Task.isCancelled { return nil }
-        let after = plan(with: changes, tried: tried, athlete: athlete, catalogue: catalogue)
-        let about = Array(Set(changes.map(\.day)))
+        let after = plan(with: changes, instead: record, tried: tried, athlete: athlete, catalogue: catalogue)
+        let about = Array(Set((changes + (record?.changes ?? [])).map(\.day)))
         let found = PlanComparison.differences(before, after, about: about)
         let event = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game"
-        var shown = Preview(changes: changes, before: before, after: after, differences: found,
+        var shown = Preview(changes: changes, instead: record, before: before, after: after, differences: found,
                             stillCounts: PlanComparison.stillCounts(before, after, about: day.map { [$0] } ?? about, event: event, pain: openPain),
                             today: today(athlete))
         first?(shown)
         var without: [PlanSnapshot] = []
         // Which of several things did it: the plan again without each one. Not needed when nothing moved.
-        if changes.count > 1, !found.isEmpty {
+        // One change alone is its own answer, unless something kept earlier is taken back with it.
+        if changes.count > 1 || (record != nil && !changes.isEmpty), !found.isEmpty {
             for index in changes.indices {
                 await Task.yield()
                 if Task.isCancelled { return nil }
                 var others = changes
                 others.remove(at: index)
-                without.append(plan(with: others, tried: tried, athlete: athlete, catalogue: catalogue))
+                without.append(plan(with: others, instead: record, tried: tried, athlete: athlete, catalogue: catalogue))
             }
         }
-        shown.differences = PlanComparison.explain(found, in: after, changes: changes, without: without)
+        shown.differences = PlanComparison.explain(found, in: after, changes: changes, without: without, replaces: record != nil)
         return shown
     }
 
-    static func preview(_ changes: [DayChange], athlete: Athlete, catalogue: Catalogue) async -> Preview {
+    static func preview(_ changes: [DayChange], instead record: Record? = nil, athlete: Athlete, catalogue: Catalogue) async -> Preview {
         // Its own task: worked out to the end even when the page around it goes away.
-        let whole = Task { @MainActor in await look(changes, athlete: athlete, catalogue: catalogue) }
-        return await whole.value ?? Preview(changes: changes, before: PlanSnapshot(days: []), after: PlanSnapshot(days: []),
+        let whole = Task { @MainActor in await look(changes, instead: record, athlete: athlete, catalogue: catalogue) }
+        return await whole.value ?? Preview(changes: changes, instead: record, before: PlanSnapshot(days: []), after: PlanSnapshot(days: []),
                                             differences: [], stillCounts: [], today: .ahead)
     }
 
@@ -107,9 +112,10 @@ enum DayChanges {
     }
 
     /// The plan with `changes`, on a copy of the day's answers.
-    private static func plan(with changes: [DayChange], athlete: Athlete, catalogue: Catalogue) -> PlanSnapshot {
+    private static func plan(with changes: [DayChange], instead record: Record? = nil, athlete: Athlete, catalogue: Catalogue) -> PlanSnapshot {
         DaySandbox.run {
-            for change in changes { apply(change) }
+            if let record { putBack(record, athlete: athlete) }
+            for change in changes { apply(change, athlete: athlete) }
             return snapshot(PlanStore.work(out: athlete, catalogue: catalogue), athlete: athlete, catalogue: catalogue)
         }
     }
@@ -143,32 +149,36 @@ enum DayChanges {
     static func confirm(_ shown: Preview, athlete: Athlete, catalogue: Catalogue) async -> Outcome {
         // Checked and saved in one go: nothing else can slip in between.
         guard plan(with: [], athlete: athlete, catalogue: catalogue) == shown.before,
-              plan(with: shown.changes, athlete: athlete, catalogue: catalogue) == shown.after, today(athlete) == shown.today else {
-            return .stale(await preview(shown.changes, athlete: athlete, catalogue: catalogue))
+              plan(with: shown.changes, instead: shown.instead, athlete: athlete, catalogue: catalogue) == shown.after, today(athlete) == shown.today else {
+            return .stale(await preview(shown.changes, instead: shown.instead, athlete: athlete, catalogue: catalogue))
         }
-        keep(shown.changes)
+        // What it replaces goes first, by the same way "Undo" takes it.
+        if let record = shown.instead { takeBack(record, athlete: athlete) }
+        if !shown.changes.isEmpty { keep(shown.changes, athlete: athlete) }
         PlanStore.shared.rebuild(for: athlete, announce: false)
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
         return .kept
     }
 
     /// Saves the changes and how to take them back.
-    static func keep(_ changes: [DayChange]) {
+    static func keep(_ changes: [DayChange], athlete: Athlete? = nil) {
         let changes = latest(changes)
         let keys = Set(changes.map { DayKey.of($0.day) }).sorted()
         let before = keys.map(DayState.now), events = AthleteContextStore.all
-        for change in changes { apply(change) }
+        let games = athlete.map { state(of: $0, on: keys) }
+        for change in changes { apply(change, athlete: athlete) }
         let known = Set(events.map(\.id)), open = Set(events.filter { $0.status == .open }.map(\.id))
         let all = AthleteContextStore.all
         var records = Self.records
         records.append(Record(day: DayKey.of(.now), changes: changes, before: before, after: keys.map(DayState.now),
                               added: all.filter { !known.contains($0.id) }.map(\.id),
-                              replaced: all.filter { open.contains($0.id) && $0.status == .superseded }.map(\.id)))
+                              replaced: all.filter { open.contains($0.id) && $0.status == .superseded }.map(\.id),
+                              gamesBefore: games, gamesAfter: athlete.map { state(of: $0, on: keys) }))
         Self.records = records
     }
 
     /// Writes one change to the stores the planner reads: the only place that does, tried out or for real.
-    static func apply(_ change: DayChange, calendar: Calendar = .current) {
+    static func apply(_ change: DayChange, athlete: Athlete? = nil, calendar: Calendar = .current) {
         let day = calendar.startOfDay(for: change.day)
         switch change.what {
         case .practice(let on):
@@ -185,7 +195,20 @@ enum DayChanges {
             equipment(tags, change, day: day, calendar: calendar)
         case .cantTrain:
             if !BusyDays.contains(day, calendar: calendar) { BusyDays.toggle(day, calendar: calendar) }
+        case .game(let game):
+            guard let athlete else { return }
+            DayChoiceStore.told(day, game: true)
+            PlannedGame.add(game, for: athlete, calendar: calendar)
+        case .noGame:
+            guard let athlete else { return }
+            DayChoiceStore.gameRemoved(on: day, calendar: calendar)
+            PlannedGame.remove(on: day, for: athlete, calendar: calendar)
         }
+    }
+
+    /// The competitions of those days, for the undo.
+    private static func state(of athlete: Athlete, on keys: [String]) -> [GameState] {
+        athlete.competitions.filter { keys.contains(DayKey.of($0.date)) }.map(GameState.init).sorted { $0.id < $1.id }
     }
 
     private static func equipment(_ tags: [String], _ change: DayChange, day: Date, calendar: Calendar) {
@@ -257,6 +280,22 @@ enum DayChanges {
         /// Time and equipment notes it added, and the earlier ones they replaced.
         var added: [UUID]
         var replaced: [UUID]
+        /// The competitions of those days before and after (nil: kept before games could be changed here).
+        var gamesBefore: [GameState]?
+        var gamesAfter: [GameState]?
+    }
+
+    /// One competition as it was: enough to bring it back exactly, results included (they are kept by its id).
+    struct GameState: Codable, Equatable {
+        var id: String, sport: String, date: Date, kind: String, isHome: Bool, notes: String?
+        /// A game from a connected calendar the athlete had taken out or changed.
+        var hidden: Bool, edited: Bool
+
+        @MainActor init(_ game: Competition) {
+            id = game.id; sport = game.sportSlug; date = game.date; kind = game.kind.rawValue; isHome = game.isHome; notes = game.notes
+            hidden = ScheduleStore.hiddenGameIDs.contains(game.id)
+            edited = ScheduleStore.editedGameIDs.contains(game.id)
+        }
     }
 
     static let key = "day.changes.v1"
@@ -288,14 +327,22 @@ enum DayChanges {
     /// Returns false when something was left alone for that reason.
     @discardableResult
     static func undo(_ record: Record, athlete: Athlete) -> Bool {
-        let whole = takeBack(record)
+        let whole = takeBack(record, athlete: athlete)
         PlanStore.shared.rebuild(for: athlete, announce: false)
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
         return whole
     }
 
     @discardableResult
-    static func takeBack(_ record: Record) -> Bool {
+    static func takeBack(_ record: Record, athlete: Athlete? = nil) -> Bool {
+        let whole = putBack(record, athlete: athlete)
+        records = records.filter { $0.id != record.id }
+        return whole
+    }
+
+    /// The day's answers as they were before `record`, on the copy or for real.
+    @discardableResult
+    private static func putBack(_ record: Record, athlete: Athlete?) -> Bool {
         var whole = true
         for (old, new) in zip(record.before, record.after) {
             let now = DayState.now(old.day)
@@ -319,7 +366,9 @@ enum DayChanges {
                 whole = false
             }
         }
-        records = records.filter { $0.id != record.id }
+        if let old = record.gamesBefore, let new = record.gamesAfter, old != new {
+            if let athlete { whole = PlannedGame.restore(old, instead: new, for: athlete) && whole } else { whole = false }
+        }
         return whole
     }
 }
