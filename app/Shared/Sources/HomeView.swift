@@ -396,12 +396,12 @@ struct HomeView: View {
         if row.kind == .practice, !row.done {
             HomePracticeRow(row: row, facts: facts, isOpen: $practiceOpen, onTime: { open(.schedule) }, perform: perform)
         } else {
-            PlainRow(title: row.title, value: row.value, mark: row.done ? .done : .open) { open(row.kind) }
+            PlainRow(title: row.title, value: row.value, mark: row.done ? .done : .open) { openRow(row.kind) }
                 .accessibilityIdentifier("home.row")
         }
     }
 
-    private func open(_ kind: HomeRow.Kind) {
+    private func openRow(_ kind: HomeRow.Kind) {
         switch kind {
         case .checkIn: open(.checkIn)
         case .practice: open(.practice(.now))
