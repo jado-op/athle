@@ -182,6 +182,62 @@ final class DayChangesTests: XCTestCase {
         XCTAssertEqual(DayChanges.last?.changes.first?.source, .tapped)
     }
 
+    // MARK: 13 · offline
+
+    /// Every connection fails: looking, keeping, reading it again and taking it back work as ever.
+    func testNothingHereNeedsAConnection() async throws {
+        StubURLProtocol.handler = { _ in throw URLError(.notConnectedToInternet) }
+        URLProtocol.registerClass(StubURLProtocol.self)
+        defer { URLProtocol.unregisterClass(StubURLProtocol.self); StubURLProtocol.handler = nil }
+        do {
+            _ = try await URLSession.shared.data(from: XCTUnwrap(URL(string: "https://example.invalid")))
+            XCTFail("the network is not off, so this test proves nothing")
+        } catch {}
+        let library = try library(), athlete = try athlete(), usual = plan(athlete, library)
+        let shown = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        XCTAssertFalse(shown.changesNothing)
+        let outcome = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
+        XCTAssertEqual(outcome, .kept)
+        XCTAssertEqual(plan(athlete, library), shown.after)
+        XCTAssertTrue(DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete))
+        XCTAssertEqual(plan(athlete, library), usual)
+    }
+
+    /// A new phone without a connection has no exercises yet. What the athlete says is kept, and counts once they are there.
+    func testWhatIsSaidBeforeTheExercisesArriveCountsWhenTheyDo() async throws {
+        let library = try library(), athlete = try athlete(), usual = plan(athlete, library)
+        let expected = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        let early = await DayChanges.preview(brief(), athlete: athlete, catalogue: Catalogue())
+        let outcome = await DayChanges.confirm(early, athlete: athlete, catalogue: Catalogue())
+        XCTAssertEqual(outcome, .kept)
+        XCTAssertEqual(plan(athlete, library), expected.after)
+        XCTAssertTrue(DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete))
+        XCTAssertEqual(plan(athlete, library), usual)
+    }
+
+    /// Pages that are already open hear that the exercises arrived, and only then.
+    func testOnlyANewPackIsAnnounced() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder); StubURLProtocol.handler = nil }
+        _ = try library()
+        let manifest = try JSONDecoder().decode(PackManifest.self, from: Data(contentsOf: dist.appending(path: "manifest.json")))
+        let core = try XCTUnwrap(manifest.packs.first { $0.slug == "core" }), pack = try Data(contentsOf: dist.appending(path: core.file))
+        StubURLProtocol.handler = { request in
+            (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, pack)
+        }
+        final class Count: @unchecked Sendable { var value = 0 }
+        let heard = Count()
+        let ear = NotificationCenter.default.addObserver(forName: CatalogueLoader.changed, object: nil, queue: nil) { _ in heard.value += 1 }
+        defer { NotificationCenter.default.removeObserver(ear) }
+        let downloader = PackDownloader(client: APIClient(baseURL: URL(string: "https://example.invalid")!, session: StubURLProtocol.makeSession()),
+                                        packsDirectory: folder)
+        try await downloader.download(slug: "core", manifest: manifest)
+        XCTAssertEqual(heard.value, 1)
+        XCTAssertTrue(TodayEngine.isAvailable(CatalogueLoader.load(from: folder)))
+        try await downloader.download(slug: "core", manifest: manifest)
+        XCTAssertEqual(heard.value, 1, "nothing new was written")
+    }
+
     // MARK: 8, 15 · corrections and undo
 
     /// The line over the changed workout says what the change did, measured against the plan without it, also after a correction.

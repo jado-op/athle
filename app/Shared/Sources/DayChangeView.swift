@@ -81,6 +81,12 @@ struct DayChangeView: View {
                 tried.forget()
                 inputs += 1
             }
+            .onReceive(NotificationCenter.default.publisher(for: CatalogueLoader.changed)) { _ in
+                guard catalogue != nil, !keeping else { return }
+                catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
+                tried.forget()
+                inputs += 1
+            }
             .task(id: ask) { await work(ask) }
         }
     }
@@ -137,7 +143,12 @@ struct DayChangeView: View {
                     Spacer(minLength: 0)
                     if working { ProgressView().controlSize(.small).accessibilityLabel("Working it out…") }
                 }
-                if let preview {
+                if let missing {
+                    Text(missing)
+                        .font(.title3)
+                        .foregroundStyle(AppTheme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let preview {
                     if let fixed = todayNote(preview) {
                         Text(fixed)
                             .font(.title3)
@@ -194,6 +205,13 @@ struct DayChangeView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("day-change-plan")
+    }
+
+    /// A new phone without a connection has no exercises yet. Then there is no plan to compare, and none is made up: what the
+    /// athlete says is kept and counts as soon as the exercises are there.
+    private var missing: String? {
+        guard let catalogue, !TodayEngine.isAvailable(catalogue), preview.flatMap(todayNote) == nil else { return nil }
+        return tr("Your exercises aren't on this phone yet. They load with the next connection, and what you say here counts then.")
     }
 
     /// The time the athlete has on the day shown.
@@ -253,6 +271,7 @@ struct DayChangeView: View {
     }
 
     private func spokenPlan(_ preview: DayChanges.Preview) -> String {
+        if let missing { return missing }
         let plan = todayNote(preview) ?? ([dayTitle(preview)] + (now.map { [tr("\($0.minutes) min")] } ?? [])).joined(separator: ", ")
         return [plan, earlierLine(preview), tooShort(preview)].compactMap { $0 }.joined(separator: ". ")
     }
@@ -356,7 +375,7 @@ struct DayChangeView: View {
 
     @ViewBuilder
     private var effects: some View {
-        if let preview, isNew, !preview.differences.isEmpty {
+        if let preview, missing == nil, isNew, !preview.differences.isEmpty {
             if explained {
                 VStack(alignment: .leading, spacing: Space.s) {
                     SectionLabel("What changes")
@@ -380,7 +399,7 @@ struct DayChangeView: View {
             }
             if moved, let now { exercises(now, before: was) }
         }
-        if let preview, todayNote(preview) == nil, let explanation = now?.explanation { WhyThisPlanPanel(explanation: honest(explanation)) }
+        if let preview, missing == nil, todayNote(preview) == nil, let explanation = now?.explanation { WhyThisPlanPanel(explanation: honest(explanation)) }
     }
 
     /// The planner's own reasons, and what it can't know. For whoever wants to look closer; closed until then.
@@ -515,7 +534,7 @@ struct DayChangeView: View {
 
     private var action: some View {
         Button { Task { await keep() } } label: {
-            HeroCTALabel(said.isEmpty && replacing != nil ? "Take it back" : preview?.changesNothing == true && !said.isEmpty && !working ? "Remember it" : "Use this plan")
+            HeroCTALabel(said.isEmpty && replacing != nil ? "Take it back" : (missing != nil || preview?.changesNothing == true) && !said.isEmpty && !working ? "Remember it" : "Use this plan")
         }
         .buttonStyle(.primary)
         .disabled(!isNew || working || keeping)

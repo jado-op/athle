@@ -829,7 +829,7 @@ struct TellView: View {
 
     /// The message as day changes, when that is all it says and the days are ones the plan already covers (nil: apply as before).
     private func dayChanges(_ proposals: [TellParser.Proposal]) -> [DayChange]? {
-        guard !proposals.isEmpty, TodayEngine.isAvailable(catalogue) else { return nil }
+        guard !proposals.isEmpty else { return nil }
         var out: [DayChange] = []
         for proposal in proposals {
             guard let changes = Self.dayChanges(proposal, sport: athlete.activeSport?.sportSlug), changes.allSatisfy({ DayChanges.covers($0.day) }) else { return nil }

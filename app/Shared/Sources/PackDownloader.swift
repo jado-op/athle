@@ -81,6 +81,7 @@ public struct PackDownloader: Sendable {
         if let problem = Self.problem(with: data, entry: entry, appBuild: Self.appBuild) { throw problem }
 
         try data.write(to: destination, options: .atomic)
+        await MainActor.run { NotificationCenter.default.post(name: CatalogueLoader.changed, object: nil) }
         return destination
     }
 

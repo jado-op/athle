@@ -207,6 +207,10 @@ struct WorkoutTabView: View {
                     }
                 }
             }
+            // The exercises arrived while this page was open (a new phone, an update).
+            .onReceive(NotificationCenter.default.publisher(for: CatalogueLoader.changed)) { _ in
+                catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
+            }
             // Workouts added from a link, or restored from the backup, show up.
             .onAppear {
                 myWorkouts = MyWorkoutsStore.load()

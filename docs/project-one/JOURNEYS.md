@@ -17,7 +17,7 @@ CI run named in the [README](README.md), not here.**
 | 10 Interrupted workout | App test: today isn't planned again | – |
 | 11 Safety restriction | App tests: illness before, illness while looking, and the day off after six days in a row. Head injury and illness in the running app: package C | Pain said on the Watch while the phone compares |
 | 12 Several changes at once | App test and `PlanComparisonTests` (which change caused what) | – |
-| 13 Offline | By design: nothing here uses the network | No test switches the network off |
+| 13 Offline | App tests: with every connection failing, looking, keeping and taking back work; said before the exercises ever loaded, it counts once they do | A real phone without a signal |
 | 14 Restart | App test reads only stored values; tapped | – |
 | 15 Undo | App test, tapped; leaves alone what changed since | – |
 | 16 Preview cancelled | App test: nothing stored at all; tapped | – |
@@ -44,3 +44,10 @@ Last full run: `10a4f7f`, 2026-12-26, [all four jobs green, after reruns](https:
 On the first attempt `LessonOpeningUITests.testALessonFromALearningAreaOpensTheLessonPlayer` failed: Campus was tapped on "Training" and its page never opened. The same code passed on the second attempt. The cause is not known.
 The walk through this page failed once on `5376da6` (the page didn't open after the tap) and passed before and after. The cause was never proven: treat a second failure as a fault in the app.
 Both failures look alike (a tap soon after the start, the page doesn't open), so they may share a cause: the work the app does right after launch is the first place to look. Not shown yet.
+
+**A third failure had a proven cause in the app** (run 52082259461, "told two things"). A page that is open when the exercise library
+arrives never noticed it, and Tell ATHLE then offered "Apply 2 changes" without showing the plan first. An athlete meets this on a new
+phone whose first download comes late. Now open pages hear that the library arrived, Tell always opens the comparison, and without a
+library the page says so instead of comparing two empty plans. The same failure showed that the tapped tests had always run **without**
+the exercise library (the made-up athlete never downloads it), so earlier green runs of them say less than was written here. The check now
+installs the library first.

@@ -8269,5 +8269,6 @@
  "The minutes are an estimate for sets, rest and moving between exercises. You may need more or less.": "I minuti sono una stima di serie, recuperi e passaggi tra gli esercizi. Potresti metterci di più o di meno.",
  "What isn't certain?": "Che cosa non è certo?",
  "You haven't checked in today, so this plan doesn't know how you feel.": "Oggi non hai fatto il check-in, quindi questo piano non sa come ti senti.",
- "was %@ min": "prima %@ min"
+ "was %@ min": "prima %@ min",
+ "Your exercises aren't on this phone yet. They load with the next connection, and what you say here counts then.": "I tuoi esercizi non sono ancora su questo telefono. Si caricano alla prossima connessione, e quello che dici qui varrà da quel momento."
 }

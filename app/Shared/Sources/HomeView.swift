@@ -392,6 +392,10 @@ struct HomeView: View {
                     askAboutHealthWorkout()
                 }
             }
+            // The exercises arrived while this page was open (a new phone, an update).
+            .onReceive(NotificationCenter.default.publisher(for: CatalogueLoader.changed)) { _ in
+                catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
+            }
             // The lock-screen card tapped while the app was open.
             .onReceive(NotificationCenter.default.publisher(for: IntentRoute.didChange)) { _ in
                 switch IntentRoute.take([.checkIn, .reflection, .tell]) {

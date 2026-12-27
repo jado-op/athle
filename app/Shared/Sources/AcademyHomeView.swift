@@ -242,6 +242,11 @@ struct AcademyHomeView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { reload(); Task { await health.load() } }
         }
+        // The exercises arrived while the twin was open (a new phone, an update).
+        .onReceive(NotificationCenter.default.publisher(for: CatalogueLoader.changed)) { _ in
+            catalogue = Catalogue()
+            reload()
+        }
         // A workout from Health imported or answered while the twin is open.
         .onChange(of: athlete.sessions.count) { reload() }
         .onChange(of: navigation.pendingBriefingID) { openPendingBriefing() }

@@ -19,6 +19,10 @@ public struct Catalogue: Sendable {
 }
 
 public enum CatalogueLoader {
+    /// A pack was written while the app is open (the first launch, an update): screens that are already there read again.
+    /// Posted on the main thread, and only when a file really changed.
+    public static let changed = Notification.Name("CatalogueLoader.changed")
+
     /// Decodes every `.json` pack file in `packsDirectory` (skipping
     /// `manifest.json`, which isn't a pack) into one merged `Catalogue`. A
     /// pack file that fails to decode — corrupted, mid-write, an unexpected
