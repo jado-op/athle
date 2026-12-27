@@ -50,6 +50,29 @@ final class LaunchTapsUITests: XCTestCase {
         note("behind middle=\(middle) bar=\(Int(top)) hittable=\(hittable) tab-after=\(tab)", app)
     }
 
+    /// A new phone whose exercises haven't arrived (the "empty" load only): Home and Workout offer nothing to start and never
+    /// say "0 min" (seen 2026-12-27: "Last heavy session before game day · 0 min · Start").
+    func testWithoutTheExercises() throws {
+        guard ProcessInfo.processInfo.environment["AOS_TAPS"] != nil else { throw XCTSkip("only in launch-taps.yml") }
+        for (language, missing) in [("en", "aren't on this phone yet"), ("de", "noch nicht auf diesem Handy")] {
+            for tab in ["home", "workout"] {
+                let app = XCUIApplication()
+                app.terminate()
+                app.launchArguments = ["-demoData", "-AppleLanguages", "(\(language))", "-ui.language", language, "-tab", tab]
+                app.launch()
+                guard app.buttons["tab-\(tab)"].firstMatch.waitForExistence(timeout: 30) else { note("empty \(language) \(tab) result=not-there", app); continue }
+                Thread.sleep(forTimeInterval: 4)
+                let all = app.descendants(matching: .any)
+                let zero = all.matching(NSPredicate(format: "label == '0' OR label MATCHES %@", "(.*[^0-9])?0 [Mm]in.*")).count
+                let said = all.matching(NSPredicate(format: "label CONTAINS %@", missing)).count
+                let start = app.buttons.matching(NSPredicate(format: "label IN %@", ["Start", "Start training", "Starten", "Training starten"])).count
+                note("empty \(language) \(tab) result=\(zero == 0 && start == 0 ? "ok" : "BROKEN") zero=\(zero) start=\(start) said=\(said)", app)
+                app.swipeUp()
+                picture(app, "empty \(language) \(tab) below")
+            }
+        }
+    }
+
     private func run(_ j: Journey, round: Int, warm: Bool) {
         let app = XCUIApplication()
         app.terminate()

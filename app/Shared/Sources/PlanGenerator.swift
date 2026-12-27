@@ -88,6 +88,10 @@ public struct GeneratedSession: Sendable, Equatable {
     public var explanation: PlanExplanation? = nil
     /// Where the session's time goes (phase 2.5, `SessionDuration`). Nil for sessions from older builders.
     public var duration: SessionDuration? = nil
+
+    /// The minutes, once there are exercises to count them from. Nil while the exercises aren't on this phone yet (a new
+    /// phone without a connection): the day is planned, its length isn't known — never "0 min".
+    public var knownMinutes: Int? { items.isEmpty ? nil : estimatedMinutes }
 }
 
 public struct GeneratedPlannedItem: Sendable, Equatable, Codable {

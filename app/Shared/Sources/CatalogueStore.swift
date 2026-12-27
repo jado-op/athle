@@ -23,6 +23,9 @@ public enum CatalogueLoader {
     /// Posted on the main thread, and only when a file really changed.
     public static let changed = Notification.Name("CatalogueLoader.changed")
 
+    /// What a page says while the exercises aren't on this phone: a first start without a connection.
+    public static let missingNote = "Your exercises aren't on this phone yet. They load with the next connection."
+
     /// Decodes every `.json` pack file in `packsDirectory` (skipping
     /// `manifest.json`, which isn't a pack) into one merged `Catalogue`. A
     /// pack file that fails to decode — corrupted, mid-write, an unexpected

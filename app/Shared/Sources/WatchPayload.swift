@@ -247,7 +247,7 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
             sportSlug: athlete.activeSport?.sportSlug ?? "", sportName: AthleteStats.sportName(athlete),
             // No parent's OK yet (under 16 in the EU): the watch gets no token, so it can't sync either.
             sessionToken: ParentConsentStore.serverAllowed() ? (try? KeychainTokenStore().read()) : nil, day: .now,
-            sessionTitle: session?.title, sessionMinutes: session?.estimatedMinutes, items: items,
+            sessionTitle: session?.title, sessionMinutes: session?.knownMinutes, items: items,
             nextGameDate: AthleteStats.upcomingCompetitions(athlete).first?.date,
             isGameDay: athlete.competitions.contains { calendar.isDateInToday($0.date) },
             checkedInOnPhone: checkIn != nil,

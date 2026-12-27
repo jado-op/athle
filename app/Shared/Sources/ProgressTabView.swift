@@ -79,7 +79,7 @@ struct CalendarSource {
         planned = Dictionary(((week?.sessions ?? []) + extra).map { (DayKey.of($0.date, calendar: calendar), $0) },
                              uniquingKeysWith: { first, _ in first })
         // Today: the one workout Home, Workout, the Watch and the widgets show.
-        todayPlan = catalogue.itemsBySlug.isEmpty ? nil : TodayEngine.todaysPick(athlete: athlete, week: week, catalogue: catalogue)?.session
+        todayPlan = TodayEngine.todaysPick(athlete: athlete, week: week, catalogue: catalogue)?.session
         practiceFrom = athlete.activeSport?.seasonStart ?? calendar.date(byAdding: .year, value: -1, to: .now) ?? .now
         event = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game"
     }
@@ -109,9 +109,9 @@ struct CalendarSource {
             facts.games.append((title: title, detail: "\(game.date.formatted(date: .omitted, time: .shortened)) · \(game.isHome ? tr("home") : tr("away"))"))
         }
         if facts.when == .today {
-            facts.plannedWorkout = todayPlan.map { (title: $0.title, minutes: $0.estimatedMinutes) }
+            facts.plannedWorkout = todayPlan.map { (title: $0.title, minutes: $0.knownMinutes) }
         } else if facts.when == .future, let session = planned[key] {
-            facts.plannedWorkout = (title: session.title, minutes: session.estimatedMinutes)
+            facts.plannedWorkout = (title: session.title, minutes: session.knownMinutes)
         }
         if BusyDays.contains(date, calendar: calendar) {
             facts.off = PlanRecord.cantTrain

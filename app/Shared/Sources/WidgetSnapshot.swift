@@ -95,7 +95,7 @@ enum WidgetSnapshotWriter {
             day: today,
             sportName: AthleteStats.sportName(athlete),
             sessionTitle: adjusted?.title,
-            sessionMinutes: adjusted?.estimatedMinutes,
+            sessionMinutes: adjusted?.knownMinutes,
             exerciseCount: adjusted?.items.count ?? 0,
             isGameDay: athlete.competitions.contains { calendar.isDateInToday($0.date) },
             checkedIn: checkIn != nil,

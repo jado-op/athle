@@ -399,16 +399,18 @@ struct WorkoutTabView: View {
                     Headline([.soft("Builds "), .strong(PlanExplanation.list(builds))], size: 22)
                         .accessibilityRemoveTraits(.isHeader)
                 }
-                HStack(alignment: .lastTextBaseline, spacing: Space.m) {
-                    BigFigure("\(session.estimatedMinutes)", unit: "min", size: 68)
-                    Spacer(minLength: Space.xs)
-                    VStack(alignment: .trailing, spacing: Space.xxs) {
-                        Text(band == nil ? "Normal" : "Lighter")
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(AppTheme.ink)
-                        Text("load")
-                            .font(.caption)
-                            .foregroundStyle(AppTheme.ink.opacity(0.7))
+                if let minutes = session.knownMinutes {
+                    HStack(alignment: .lastTextBaseline, spacing: Space.m) {
+                        BigFigure("\(minutes)", unit: "min", size: 68)
+                        Spacer(minLength: Space.xs)
+                        VStack(alignment: .trailing, spacing: Space.xxs) {
+                            Text(band == nil ? "Normal" : "Lighter")
+                                .font(.title3.weight(.semibold))
+                                .foregroundStyle(AppTheme.ink)
+                            Text("load")
+                                .font(.caption)
+                                .foregroundStyle(AppTheme.ink.opacity(0.7))
+                        }
                     }
                 }
             } else {
@@ -445,7 +447,7 @@ struct WorkoutTabView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -Space.xs)))
             }
-            if let mode = rec.mode, let session = recommendedSession {
+            if let mode = rec.mode, let session = recommendedSession, !session.items.isEmpty {
                 ButtonRow {
                     Button {
                         started += 1
@@ -464,12 +466,13 @@ struct WorkoutTabView: View {
                 }
                 .padding(.top, Space.xs)
             } else if rec.mode != nil {
-                Text(catalogue.itemsBySlug.isEmpty ? "Loading your exercises…"
-                    : TodayEngine.trainingHold()?.explanation ?? "Nothing fits your equipment yet. Add some in Me → Equipment.")
+                // A hold comes first, whatever else is missing.
+                Text(TodayEngine.trainingHold()?.explanation ?? (catalogue.itemsBySlug.isEmpty ? CatalogueLoader.missingNote
+                    : "Nothing fits your equipment yet. Add some in Me → Equipment."))
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
             }
-            if band != nil || readinessOverridden {
+            if !catalogue.itemsBySlug.isEmpty, band != nil || readinessOverridden {
                 Button {
                     // The card changes in place: minutes roll, the words cross-fade.
                     withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) { readinessOverridden.toggle() }
@@ -585,7 +588,10 @@ struct WorkoutTabView: View {
     }
 
     private func detail(_ mode: WorkoutMode, _ session: GeneratedSession?) -> String {
-        guard let session else { return TodayEngine.trainingHold() == nil ? "Nothing fits your equipment yet" : "Not today" }
+        guard let session, !session.items.isEmpty else {
+            if TodayEngine.trainingHold() != nil { return "Not today" }
+            return catalogue.itemsBySlug.isEmpty ? "Not on this phone yet" : "Nothing fits your equipment yet"
+        }
         if mode == .gymDay, let gym = gymSession, !gym.isToday {
             return tr("\(session.estimatedMinutes) min · next on \(gym.session.date.formatted(.dateTime.weekday(.wide)))")
         }
@@ -713,9 +719,9 @@ struct WorkoutTabView: View {
                     .foregroundStyle(main == nil || isPast ? AppTheme.secondaryText : AppTheme.ink)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
-                if let workout, main?.kind == .workout, main?.state == .planned {
+                if let workout, let minutes = workout.session.knownMinutes, main?.kind == .workout, main?.state == .planned {
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
-                        Text("\(workout.session.estimatedMinutes)")
+                        Text("\(minutes)")
                             .scaledFont(size: 26, weight: .light, relativeTo: .title2, monospacedDigit: true)
                         Text(tr("min · \(workout.session.items.count) exercises"))
                             .font(.footnote)
@@ -852,9 +858,9 @@ struct WorkoutTabView: View {
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-            if let session {
+            if let minutes = session?.knownMinutes {
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
-                    Text("\(session.estimatedMinutes)")
+                    Text("\(minutes)")
                         .scaledFont(size: 30, weight: .light, relativeTo: .largeTitle, monospacedDigit: true)
                         .foregroundStyle(AppTheme.ink)
                     Text("min")

@@ -52,7 +52,7 @@ public enum TrainingCalendar {
         /// Games that day: "Match · 3:00 pm", home or away.
         public var games: [(title: String, detail: String?)] = []
         /// The workout planned for the day (today: the one every screen shows).
-        public var plannedWorkout: (title: String, minutes: Int)?
+        public var plannedWorkout: (title: String, minutes: Int?)?
         /// Why nothing can happen: "Can't train", "Sick", "Away".
         public var off: String?
 
@@ -72,7 +72,7 @@ public enum TrainingCalendar {
         }
         // A plan never shows on a past day, nor once a workout is done that day.
         if !past, workouts.isEmpty, facts.off == nil, let planned = facts.plannedWorkout {
-            items.append(Item(kind: .workout, state: .planned, title: planned.title, detail: tr("About \(planned.minutes) min")))
+            items.append(Item(kind: .workout, state: .planned, title: planned.title, detail: planned.minutes.map { tr("About \($0) min") }))
         }
         if let logged = facts.practiceLogged {
             items.append(Item(kind: .practice, state: .done, title: "Team practice", detail: logged.isEmpty ? nil : logged))

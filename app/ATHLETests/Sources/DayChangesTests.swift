@@ -657,6 +657,27 @@ final class DayChangesTests: XCTestCase {
         XCTAssertEqual(widget.exerciseCount, workout.exercises.count)
     }
 
+    /// A new phone whose exercises haven't arrived: the week still has its gym days, but nothing says "0 min", and no
+    /// screen calls a planned day a rest day while another offers to start it (seen on the Workout tab, 2026-12-27).
+    func testWithoutTheExercisesNoScreenInventsAWorkout() async throws {
+        let athlete = try athlete(), none = Catalogue(itemsBySlug: [:])
+        let plan = PlanStore.work(out: athlete, catalogue: none)
+        XCTAssertFalse(plan.weeks.flatMap(\.sessions).isEmpty, "the days are known without the exercises")
+        XCTAssertTrue(plan.weeks.flatMap(\.sessions).allSatisfy { $0.items.isEmpty && $0.knownMinutes == nil })
+        for day in plan.days {
+            XCTAssertNil(day.minutes, day.title)
+            XCTAssertFalse(day.items.contains { $0.detail == "About 0 min" }, day.title)
+        }
+        // Today says the same in the calendar and on Home and Workout.
+        let pick = TodayEngine.todaysPick(athlete: athlete, week: plan.thisWeek, catalogue: none)
+        let today = try XCTUnwrap(plan.days.first)
+        XCTAssertEqual(pick != nil, today.items.contains { $0.kind == .workout && $0.state == .planned })
+        XCTAssertNil(pick?.session.knownMinutes)
+        // The same week once they are here: real minutes again.
+        let ready = PlanStore.work(out: athlete, catalogue: try library())
+        XCTAssertTrue(ready.weeks.flatMap(\.sessions).allSatisfy { ($0.knownMinutes ?? 0) > 0 })
+    }
+
     /// Three short nights: the twin says it makes today's session shorter. The athlete then can't train: it stops saying so,
     /// and undo brings it back.
     func testTheTwinTalksOnlyOfASessionThatIsThere() async throws {

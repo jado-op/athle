@@ -275,6 +275,13 @@ public struct MainTabView: View {
                 }
             }
             if phase == .active, !DemoData.isEnabled {
+                // Set up without a connection: the exercises are asked for again each time the app comes back, not only at its next start.
+                if CatalogueLoader.load(from: AppConfig.packsDirectory()).itemsBySlug.isEmpty, let slug = athlete.activeSport?.sportSlug {
+                    Task {
+                        await SportPackInstaller.install(slug: slug, context: modelContext)
+                        if !athlete.isDeleted, athlete.modelContext != nil { regenerate() }
+                    }
+                }
                 Task { await refreshAnimations() }
                 Task { await LiveUpdates.shared.refresh(apiClient: apiClient) }
             }

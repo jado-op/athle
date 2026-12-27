@@ -3112,6 +3112,7 @@
 "It's working" = "Funziona";
 "It's yours: export it any time." = "È tuo: esportalo quando vuoi.";
 "Its drills stop showing on your Home screen. Your logged workouts stay." = "I suoi drill non compaiono più nella tua schermata Home. I tuoi workout registrati restano.";
+"Its exercises come with your iPhone's next connection." = "I suoi esercizi arrivano alla prossima connessione del tuo iPhone.";
 "Its sets leave your history, progress and the twin's analysis. This can't be undone." = "Le sue serie escono dalla tua cronologia, dai progressi e dall’analisi del Twin. Non si può annullare.";
 "Its upcoming games, practices and exams are removed from your plan. Games you added yourself stay." = "Le sue prossime partite, allenamenti di squadra ed esami vengono rimossi dal tuo piano. Le partite che hai aggiunto tu restano.";
 "Jack, 16, a goalkeeper, let in a soft goal early. He wiped his gloves on his shorts, said 'next ball', and made three saves before half-time." = "Jack, 16 anni, portiere, ha subito un gol facile all’inizio. Si è asciugato i guanti sui pantaloncini, ha detto «prossima palla» e ha fatto tre parate prima dell’intervallo.";
@@ -3405,7 +3406,6 @@
 "Live wrestling" = "Lotta dal vivo";
 "Lknee" = "Lknee";
 "Load" = "Carico";
-"Loading your exercises…" = "Caricamento dei tuoi esercizi…";
 "Loading…" = "Caricamento…";
 "Loads the area that hurts: leave it out until it's checked" = "Carica la zona che fa male: lascialo fuori finché non viene controllata";
 "Lock in" = "Blocca";
@@ -3859,7 +3859,6 @@
 "No check-in" = "Nessun check-in";
 "No check-in that day" = "Nessun check-in quel giorno";
 "No check-ins yet." = "Ancora nessun check-in.";
-"No connection — you can finish downloading from Settings later." = "Nessuna connessione: puoi terminare il download più tardi da Impostazioni.";
 "No data on %@ of the last 14 days — counted as unknown, not as rest" = "Nessun dato per %@ degli ultimi 14 giorni: contati come sconosciuti, non come riposo";
 "No data on %@ of the last 14 days. Those days show as empty, but that means unknown, not rest." = "Nessun dato per %@ degli ultimi 14 giorni. Quei giorni risultano vuoti, ma significa sconosciuto, non riposo.";
 "No difference" = "Nessuna differenza";
@@ -3978,6 +3977,7 @@
 "Not much" = "Poco";
 "Not my best" = "Non il mio meglio";
 "Not now" = "Non ora";
+"Not on this phone yet" = "Non ancora su questo telefono";
 "Not part of your sport" = "Non fa parte del tuo sport";
 "Not quite" = "Non proprio";
 "Not quite. The answer:" = "Non proprio. La risposta:";
@@ -7361,6 +7361,7 @@
 "Your exercise library" = "La tua libreria di esercizi";
 "Your exercise library is still downloading." = "La tua libreria di esercizi si sta ancora scaricando.";
 "Your exercises aren't on this phone yet. They load with the next connection, and what you say here counts then." = "I tuoi esercizi non sono ancora su questo telefono. Si caricano alla prossima connessione, e quello che dici qui varrà da quel momento.";
+"Your exercises aren't on this phone yet. They load with the next connection." = "I tuoi esercizi non sono ancora su questo telefono. Si caricano alla prossima connessione.";
 "Your feeling decides; the number starts the question." = "Decide la tua sensazione; il numero apre la domanda.";
 "Your first day" = "Il tuo primo giorno";
 "Your first name" = "Il tuo nome";

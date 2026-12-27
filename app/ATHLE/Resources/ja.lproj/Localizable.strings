@@ -3112,6 +3112,7 @@
 "It's working" = "効いています";
 "It's yours: export it any time." = "あなたのものです。いつでもエクスポートできます。";
 "Its drills stop showing on your Home screen. Your logged workouts stay." = "そのドリルはホーム画面に表示されなくなります。記録したワークアウトは残ります。";
+"Its exercises come with your iPhone's next connection." = "iPhoneが次に接続したときにエクササイズが届きます。";
 "Its sets leave your history, progress and the twin's analysis. This can't be undone." = "そのセットは、履歴、進捗、ツインの分析から消えます。元に戻せません。";
 "Its upcoming games, practices and exams are removed from your plan. Games you added yourself stay." = "これからの試合、練習、試験がプランから削除されます。自分で追加した試合は残ります。";
 "Jack, 16, a goalkeeper, let in a soft goal early. He wiped his gloves on his shorts, said 'next ball', and made three saves before half-time." = "16歳のゴールキーパーJackは、序盤にゆるいゴールを許しました。グローブを短パンでぬぐい、「次のボール」と言って、ハーフタイム前に3つセーブしました。";
@@ -3405,7 +3406,6 @@
 "Live wrestling" = "ライブレスリング";
 "Lknee" = "Lknee";
 "Load" = "負荷";
-"Loading your exercises…" = "種目を読み込み中…";
 "Loading…" = "読み込み中…";
 "Loads the area that hurts: leave it out until it's checked" = "痛む部位に負荷がかかります：診てもらうまで外しましょう";
 "Lock in" = "集中する";
@@ -3859,7 +3859,6 @@
 "No check-in" = "チェックインなし";
 "No check-in that day" = "その日はチェックインなし";
 "No check-ins yet." = "チェックインはまだありません。";
-"No connection — you can finish downloading from Settings later." = "接続がありません。ダウンロードは後で設定から完了できます。";
 "No data on %@ of the last 14 days — counted as unknown, not as rest" = "直近14日のうち%@日はデータなし。休養ではなく不明として数えています";
 "No data on %@ of the last 14 days. Those days show as empty, but that means unknown, not rest." = "直近14日のうち%@日はデータがありません。その日は空欄で表示されますが、休養ではなく不明という意味です。";
 "No difference" = "違いなし";
@@ -3978,6 +3977,7 @@
 "Not much" = "あまりない";
 "Not my best" = "ベストではなかった";
 "Not now" = "今はしない";
+"Not on this phone yet" = "まだこのiPhoneにありません";
 "Not part of your sport" = "あなたの競技には含まれません";
 "Not quite" = "ちょっと違う";
 "Not quite. The answer:" = "惜しい。答えは次のとおりです。";
@@ -7361,6 +7361,7 @@
 "Your exercise library" = "エクササイズライブラリ";
 "Your exercise library is still downloading." = "種目ライブラリはまだダウンロード中です。";
 "Your exercises aren't on this phone yet. They load with the next connection, and what you say here counts then." = "エクササイズがまだこのiPhoneにありません。次に接続したときに読み込まれ、ここで伝えたことはそのとき反映されます。";
+"Your exercises aren't on this phone yet. They load with the next connection." = "エクササイズがまだこのiPhoneにありません。次に接続したときに読み込まれます。";
 "Your feeling decides; the number starts the question." = "決めるのはあなたの感覚で、数字は問いを立てるだけです。";
 "Your first day" = "最初の1日";
 "Your first name" = "名";

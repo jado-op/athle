@@ -164,7 +164,7 @@ final class PlanStore {
             let workoutBecause = session?.decision.flatMap { PlanExplanation.because($0.reasons, event: event) }
             let publicWorkoutBecause = session?.decision.flatMap { PlanExplanation.lockScreenBecause($0.reasons, event: event) }
             return PlannedDay(date: date, items: items,
-                              minutes: hasPlanned ? session?.estimatedMinutes : nil,
+                              minutes: hasPlanned ? session?.knownMinutes : nil,
                               because: PlanRecord.because(for: items, workoutBecause: workoutBecause),
                               publicBecause: PlanRecord.because(for: items, workoutBecause: publicWorkoutBecause))
         }

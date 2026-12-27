@@ -69,8 +69,9 @@ jobs:
           }
           HOGS=""
           if [ "${{ matrix.load }}" != quiet ]; then for _ in $(seq $(( $(sysctl -n hw.ncpu) * 2 ))); do yes > /dev/null & HOGS="$HOGS $!"; done; fi
-          for n in 1 2 3; do fresh; taps "fresh$n" 1; done
-          taps repeat 12
+          # 60 of 60 opened without exercises too (run 52094763468): fewer rounds, plus what the pages say without them.
+          fresh; taps fresh1 1
+          taps repeat 2
           # What the main thread does in the first seconds of a cold start.
           for tab in campus workout; do
             xcrun simctl terminate "$UDID" com.studentathlete.app || true

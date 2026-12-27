@@ -326,7 +326,7 @@ public struct OnboardingView: View {
             // first-launch one — a first launch with zero signal shouldn't
             // strand someone on a spinner forever, so let them continue and
             // retry the download later from Tab 5.
-            errorMessage = "No connection — you can finish downloading from Settings later."
+            errorMessage = CatalogueLoader.missingNote
         }
     }
 }

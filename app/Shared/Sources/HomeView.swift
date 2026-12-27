@@ -434,7 +434,7 @@ struct HomeView: View {
                 let planningContext = PlanningRules.context(athlete, sessions: allSessions)
                 let evaluation = PlanningRules.evaluate(planningContext, disabled: Set(KnowledgeReleaseStore.current.disabledRules))
                 DecisionTraceStore.record(evaluation, context: planningContext,
-                                          selected: todaysWorkout.map { tr("\($0.mode.title) · \($0.session.estimatedMinutes) min") }
+                                          selected: todaysWorkout.map { plan in plan.session.knownMinutes.map { tr("\(plan.mode.title) · \($0) min") } ?? plan.mode.title }
                                               ?? (evaluation.decision.allowsAddedTraining ? "No workout planned" : "No added workout"))
                 status = DayStatusStore.status()
                 refreshTwinBriefing()
@@ -705,7 +705,8 @@ struct HomeView: View {
             Button { homeScreen = 2 } label: { HeroCTALabel("Check in") }
                 .buttonStyle(.primary)
         case .workout:
-            if let workout = todaysWorkout {
+            // Without its exercises there is nothing to start yet (the message says so).
+            if let workout = todaysWorkout, !workout.session.items.isEmpty {
                 ButtonRow {
                     Button { liveLaunch = LiveSessionLaunch(planned: workout.session, kind: workoutKind(workout.mode)) } label: {
                         HeroCTALabel("Start training")
@@ -862,7 +863,7 @@ struct HomeView: View {
             }
             .riseIn(1)
             door("Workout", symbol: "figure.strengthtraining.traditional", tone: .training,
-                 detail: workoutDoneToday ? "Done today" : todaysWorkout.map { tr("\($0.session.estimatedMinutes) min today") } ?? "Your week") {
+                 detail: workoutDoneToday ? "Done today" : todaysWorkout?.session.knownMinutes.map { tr("\($0) min today") } ?? "Your week") {
                 selectedTab = .workout
             }
             .riseIn(2)
@@ -1307,6 +1308,9 @@ struct HomeView: View {
             if let workout = todaysWorkout {
                 let after = workout.mode == .afterPractice
                     ? tr(" after \(SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug).practice)") : ""
+                guard workout.session.knownMinutes != nil else {
+                    return [hello, .strong("Training is next."), .soft(" "), .soft(CatalogueLoader.missingNote)]
+                }
                 return [hello, .soft("Today: "), .icon("flame.fill"), .strong(tr(" \(workout.session.estimatedMinutes) min of training")),
                         .soft(after), .soft(readinessBand != nil ? ", lighter than usual." : "."), progress]
             }
@@ -1354,7 +1358,7 @@ struct HomeView: View {
     /// Today's workout as "title|minutes" ("|" alone without one): what the plan reaction compares.
     private var workoutSignature: String {
         guard let workout = todaysWorkout else { return "|" }
-        return "\(focusTitle(workout.session, mode: workout.mode))|\(workout.session.estimatedMinutes)"
+        return "\(focusTitle(workout.session, mode: workout.mode))|\(workout.session.knownMinutes.map(String.init) ?? "")"
     }
 
     /// "Changed: Legs → Upper body", "Changed: 45 → 30 min", "Changed: no workout today" — nil when nothing a person would see.
@@ -1366,7 +1370,8 @@ struct HomeView: View {
         if b[0].isEmpty { return "Changed: no workout today" }
         if a[0].isEmpty { return tr("Changed: \(b[0]) added") }
         if a[0] != b[0] { return tr("Changed: \(a[0]) → \(b[0])") }
-        if a[1] != b[1] { return tr("Changed: \(a[1]) → \(b[1]) min") }
+        // The exercises arriving gives the workout its length; the plan didn't change.
+        if a[1] != b[1], !a[1].isEmpty, !b[1].isEmpty { return tr("Changed: \(a[1]) → \(b[1]) min") }
         return nil
     }
 
@@ -1579,7 +1584,7 @@ struct HomeView: View {
         let because = workout?.session.decision.flatMap { PlanExplanation.because($0.reasons, event: eventWord) }
         return VStack(alignment: .leading, spacing: Space.s) {
             NextStepEyebrow("Already planned for you", accent: AppTheme.ink)
-            heroTitle(workout.map { tr("\($0.session.estimatedMinutes) min · \($0.session.title)") } ?? "Rest day")
+            heroTitle(workout.map { plan in plan.session.knownMinutes.map { tr("\($0) min · \(plan.session.title)") } ?? plan.session.title } ?? "Rest day")
             if let because { heroMeta(tr("Because: \(because)")) }
             Button {
                 QuickCheckIn.save(athlete, context: modelContext)
@@ -1659,7 +1664,14 @@ struct HomeView: View {
 
     @ViewBuilder
     private var workoutHero: some View {
-        if let workout = todaysWorkout {
+        if let workout = todaysWorkout, workout.session.items.isEmpty {
+            VStack(alignment: .leading, spacing: Space.s) {
+                NextStepEyebrow("Next step · training", accent: AppTheme.ink)
+                heroTitle(focusTitle(workout.session, mode: workout.mode))
+                heroMeta(CatalogueLoader.missingNote)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else if let workout = todaysWorkout {
             let session = workout.session
             VStack(alignment: .leading, spacing: Space.s) {
                 NextStepEyebrow("Next step · training", accent: AppTheme.ink)
@@ -1954,7 +1966,7 @@ struct HomeView: View {
             return ("Team practice", practiceStart?.formatted(date: .omitted, time: .shortened))
         case .workout:
             guard let workout = todaysWorkout else { return ("Workout", nil) }
-            return (focusTitle(workout.session, mode: workout.mode), done ? nil : tr("\(workout.session.estimatedMinutes) min"))
+            return (focusTitle(workout.session, mode: workout.mode), done ? nil : workout.session.knownMinutes.map { tr("\($0) min") })
         case .rest:
             return (status == .sick ? "Rest and recover" : "Rest day", nil)
         case .lesson:
@@ -1980,6 +1992,7 @@ struct HomeView: View {
             }
         case .workout:
             if workoutDoneToday { activeSheet = .history } else if let workout = todaysWorkout {
+                guard !workout.session.items.isEmpty else { selectedTab = .workout; return }
                 // From a plan row, not the card: a plain sheet (the zoom comes from what was tapped).
                 preview = PreviewBox(session: workout.session, kind: workoutKind(workout.mode))
             }
