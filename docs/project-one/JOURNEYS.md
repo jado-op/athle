@@ -6,7 +6,7 @@ CI run named in the [README](README.md), not here.**
 | Journey | Covered by | Not covered |
 |---|---|---|
 | 1 Cancelled practice | App test, alone and with time and no gym | – |
-| 2 Competition moved | App test: moved while looking, the old comparison can't be kept | Moving it *through* this page; that is the games hub |
+| 2 Competition moved | App tests: moved while looking, the old comparison can't be kept; a try moves the game for the safety rules too (`1b05de6`: before, a Sunday plan was shown without a workout and kept with one) | Moving it *through* this page; that is the games hub |
 | 3 Limited time | App test, tapped | – |
 | 4 Missing equipment | App test, tapped | – |
 | 5 Same practice imported twice | App test; watch copies in `HealthDuplicateTests` | – |
