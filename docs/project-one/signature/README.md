@@ -7,16 +7,16 @@ Basketball player, 17: practice is off, 25 minutes, no gym.
 
 | | A. One calm card | B. The plan changes in front of you | C. Before and after |
 |---|---|---|---|
-| Words on the page | **29** | 79 | 67 |
-| Page length (100 % = no scrolling) | **100 %** | 137 % | 103 % |
-| Movement ends after | 0.49 s | 0.68 s | **0.35 s** |
+| Words on the page | **30** | 76 | 65 |
+| Page length (100 % = no scrolling) | **100 %** | 130 % | 103 % |
+| Movement ends after, at most | 0.49 s | 0.68 s | **0.35 s** |
 | Taps to see every exercise | 1 | **0** | **0** |
 | Shows how the workout fits the time you have | No | **Yes: a mark on a strip of time** | No |
 | Shows the old plan next to the new one | No | Only while it moves | **Yes** |
 | Large text | **Good** | Long | Lists of names turn into paragraphs |
 | Reduced motion | Same page, nothing moves | Same page; "New" and "Left out" say what the movement said | Same page |
 
-**What each gets wrong.** A is quiet, but "18 min" before and "18 min" after looks like nothing happened, though every exercise is another one. B explains itself, but the movement is gone after a
+**What each gets wrong.** A is quiet, but "19 min" before and "20 min" after looks like nothing happened, though every exercise is another one. B explains itself, but the movement is gone after a
 second and then nothing shows the old plan. C is exact and reads like a receipt.
 
 **Chosen: A's card with B's strip of time, and C's "before" as a pale bar behind it.** One picture answers three questions without a sentence: how long is it, does it fit, how long was it.

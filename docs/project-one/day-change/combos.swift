@@ -2,7 +2,7 @@
 // One day only; the app itself also replans the week around it. Appended to the simulator's helpers (`run.sh`).
 func show(_ practice: Bool, _ minutes: Int?, _ gym: Bool) {
     var s = Scenario(sport: "basketball")
-    s.age = 17; s.experience = "ADVANCED"; s.phase = "OFF_SEASON"; s.goals = ["strength"]
+    s.age = 17; s.experience = "experienced"; s.phase = "OFF_SEASON"; s.goals = ["strength"]
     s.practice = practice ? "normal" : nil
     s.lowerDaysAgo = 5; s.upperDaysAgo = 3; s.coreDaysAgo = 1
     s.plannedGymDay = true

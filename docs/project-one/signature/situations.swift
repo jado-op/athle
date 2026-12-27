@@ -25,10 +25,10 @@ func person(_ name: String, _ change: (inout Scenario) -> Void) -> Person {
     return Person(name: name, gym: gym, practice: practises, plans: plans)
 }
 let people = [
-    person("Basketball, 17: practice and a gym workout today") { $0.age = 17; $0.experience = "ADVANCED"; $0.phase = "OFF_SEASON"; $0.goals = ["strength"]; $0.practice = "normal" },
-    person("Soccer, 15: game in two days") { $0.sport = "soccer"; $0.age = 15; $0.experience = "INTERMEDIATE"; $0.phase = "IN_SEASON"; $0.daysToNextGame = 2; $0.daysSinceLastGame = 5 },
-    person("Volleyball, 16: knee easing back in") { $0.sport = "volleyball"; $0.age = 16; $0.experience = "INTERMEDIATE"; $0.phase = "PRE_SEASON"; $0.practice = "light"; $0.painReturnArea = "knee"; $0.painReturnDay = 2 },
-    person("Tennis, 13: trains at home without equipment") { $0.sport = "tennis"; $0.age = 13; $0.experience = "BEGINNER"; $0.phase = "OFF_SEASON"; $0.equipment = "bodyweight" },
+    person("Basketball, 17: practice and a gym workout today") { $0.age = 17; $0.experience = "experienced"; $0.phase = "OFF_SEASON"; $0.goals = ["strength"]; $0.practice = "normal" },
+    person("Soccer, 15: game in two days") { $0.sport = "soccer"; $0.age = 15; $0.experience = "intermediate"; $0.phase = "IN_SEASON"; $0.daysToNextGame = 2; $0.daysSinceLastGame = 5 },
+    person("Volleyball, 16: knee easing back in") { $0.sport = "volleyball"; $0.age = 16; $0.experience = "intermediate"; $0.phase = "PRE_SEASON"; $0.practice = "light"; $0.painReturnArea = "knee"; $0.painReturnDay = 2 },
+    person("Tennis, 13: trains at home without equipment") { $0.sport = "tennis"; $0.age = 13; $0.experience = "beginner"; $0.phase = "OFF_SEASON"; $0.equipment = "bodyweight" },
 ]
 let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
 print(String(data: try! encoder.encode(people), encoding: .utf8)!)
