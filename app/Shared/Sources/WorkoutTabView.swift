@@ -345,6 +345,14 @@ struct WorkoutTabView: View {
         }
     }
 
+    /// Nothing is planned today and the card still offers a few easy minutes: said, so an offer never looks like a duty
+    /// (Home, the calendar and "What's different?" call the same day a rest day).
+    private func cardEyebrow(_ mode: WorkoutMode?) -> String {
+        guard status == .active, pick == nil, mode != nil, !TodayEngine.workoutDone(athlete) else { return "Today's training" }
+        let free = !PracticeSchedule.hasPractice(on: .now) && gameToday == nil
+        return free ? "Rest day · only if you feel like it" : "Only if you feel like it"
+    }
+
     /// The session at a glance: its name, three numbers, Start. The reasoning
     /// is one tap away. The list below stays practical.
     private var recommendedCard: some View {
@@ -353,9 +361,10 @@ struct WorkoutTabView: View {
         return AuraCard(.training, focus: UnitPoint(x: 0.22, y: 0.42), radius: 210) {
         VStack(alignment: .leading, spacing: Space.m) {
             VStack(alignment: .leading, spacing: Space.xs) {
-                Text("Today's training")
+                Text(cardEyebrow(rec.mode))
                     .font(.footnote.weight(.medium))
-                    .foregroundStyle(AppTheme.secondaryText)
+                    // The top of the card is its darkest part.
+                    .foregroundStyle(AppTheme.ink.opacity(0.8))
                     .accessibilityAddTraits(.isHeader)
                 Text(status == .active && TodayEngine.workoutDone(athlete) ? "Training done"
                      : recommendedSession?.decision != nil ? (recommendedSession?.title ?? "Rest today")
@@ -461,17 +470,20 @@ struct WorkoutTabView: View {
                     .foregroundStyle(AppTheme.secondaryText)
             }
             if band != nil || readinessOverridden {
-                Button(readinessOverridden ? "Use the lighter version" : "Train as planned instead") {
+                Button {
                     // The card changes in place: minutes roll, the words cross-fade.
                     withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) { readinessOverridden.toggle() }
                     overrideTaps += 1
+                } label: {
+                    // A secondary text action sits centred under the button pair, 44 pt tall — all of it can be tapped.
+                    Text(readinessOverridden ? "Use the lighter version" : "Train as planned instead")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 // Only on the tap (the choice also lapses by itself at midnight — no buzz then).
                 .sensoryFeedback(Haptics.pick, trigger: overrideTaps)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(AppTheme.ink.opacity(0.8))
-                // A secondary text action sits centred under the button pair, 44 pt tall.
-                .frame(maxWidth: .infinity, minHeight: 44)
                 // The card's 16 between groups would leave it floating; it belongs to the buttons above.
                 .padding(.top, -Space.xs)
             }
@@ -865,7 +877,7 @@ struct WorkoutTabView: View {
         }
         .opacity(session == nil ? 0.5 : 1)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(mode.title), \(detail(mode, session))")
+        .accessibilityLabel("\(AppLanguage.t(mode.title)), \(AppLanguage.t(detail(mode, session)))")
     }
 
     // MARK: - Making it yours
@@ -966,8 +978,8 @@ struct WorkoutTabView: View {
         let dayNames = Calendar.current.shortWeekdaySymbols
         let days = settings.weekdays.sorted { ($0 + 5) % 7 < ($1 + 5) % 7 }.map { dayNames[$0 - 1] }.joined(separator: ", ")
         let summary = [
-            settings.weekdays.isEmpty ? (settings.sessionsPerWeek.map { tr("\($0) gym days a week") } ?? "Gym days picked for you") : days,
-            settings.effectiveMinutesPerSession.map { tr("\($0) min each") } ?? "length picked for you",
+            settings.weekdays.isEmpty ? (settings.sessionsPerWeek.map { tr("\($0) gym days a week") } ?? tr("Gym days picked for you")) : days,
+            settings.effectiveMinutesPerSession.map { tr("\($0) min each") } ?? tr("length picked for you"),
         ].joined(separator: " · ")
         return VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Your plan")

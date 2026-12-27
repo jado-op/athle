@@ -49,6 +49,8 @@ final class ReviewPicturesUITests: XCTestCase {
         var looks = [Look(name: "en", arguments: ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB", "-ui.language", "en"]), Look(name: "de", arguments: Self.german), Look(name: "en-dark", arguments: Self.english + ["-ui.darkMode", "YES"]),
                      Look(name: "en-large", arguments: Self.english + Self.largest)]
         if env["AOS_REVIEW"] == "small" { looks.append(Look(name: "ja", arguments: ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP", "-ui.language", "ja"])) }
+        // One look keeps the demo week as it is (Sunday: no practice); the others have practice today.
+        looks = looks.map { $0.name == "en-dark" ? $0 : Look(name: $0.name, arguments: $0.arguments + ["-demoPracticeToday"]) }
         for look in looks {
             launch(look, ["-tab", "workout"])
             pages("\(look.name)-workout", 2)
@@ -101,10 +103,15 @@ final class ReviewPicturesUITests: XCTestCase {
                 launch(look, arguments)
                 Thread.sleep(forTimeInterval: 10)
                 var found: [String] = []
-                try app.performAccessibilityAudit { issue in
-                    let element = issue.element.map { "\($0.elementType.rawValue) “\($0.label)” \($0.frame)" } ?? "no element"
-                    found.append("\(issue.compactDescription) | \(element)")
-                    return true
+                // Apple's check can give up on a screen by itself; that is written down as "not checked", never as "nothing found".
+                do {
+                    try app.performAccessibilityAudit { issue in
+                        let element = issue.element.map { "\($0.elementType.rawValue) “\($0.label)” \($0.frame)" } ?? "no element"
+                        found.append("\(issue.compactDescription) | \(element)")
+                        return true
+                    }
+                } catch {
+                    found.append("NOT CHECKED: \(error)")
                 }
                 let list = XCTAttachment(string: found.isEmpty ? "nothing found" : found.joined(separator: "\n"))
                 list.name = "audit-\(look.name)-\(name)-text"
@@ -116,11 +123,14 @@ final class ReviewPicturesUITests: XCTestCase {
 
     /// Filmed by the workflow: every answer tapped, one taken back, two in quick succession. Only what a film can show.
     func testDayChangeFilm() {
-        launch(Look(name: "film", arguments: Self.english), ["-tab", "workout", "-sheet", "dayChange"])
+        launch(Look(name: "film", arguments: Self.english + ["-demoPracticeToday"]), ["-tab", "workout", "-sheet", "dayChange"])
         XCTAssertTrue(app.buttons["25 minutes"].firstMatch.waitForExistence(timeout: 60), "the answers never came")
         Thread.sleep(forTimeInterval: 8)
         for (name, pause) in [("Practice is off", 3.0), ("25 minutes", 3), ("No gym", 3), ("15 minutes", 3), ("Practice is off", 3), ("45 minutes", 0), ("No gym", 4)] {
-            app.buttons[name].firstMatch.tap()
+            let answer = app.buttons[name].firstMatch
+            XCTAssertTrue(answer.exists, "no answer called \(name)")
+            guard answer.exists else { return }
+            answer.tap()
             Thread.sleep(forTimeInterval: pause)
         }
     }
@@ -129,9 +139,9 @@ final class ReviewPicturesUITests: XCTestCase {
     private func told(_ look: String) -> [(String, String)] {
         switch look {
         case "de": [("two", "Das Training fällt aus und ich habe nur 25 Minuten."), ("moved", "Das Spiel morgen wurde verschoben.")]
-        case "ja": [("two", "I have 20 minutes and no equipment."), ("moved", "Tomorrow's game was moved.")]
+        case "ja": [("two", "I have 20 minutes and no equipment."), ("moved", "Tomorrow’s game was moved.")]
         default: [("two", "My practice was cancelled and I only have 25 minutes."), ("part", "I have 20 minutes and no equipment. The coach was weird."),
-                  ("moved", "Practice finished early and tomorrow's game was moved."), ("against", "The gym is closed. The gym is open. I have 30 minutes."),
+                  ("moved", "Practice finished early and tomorrow’s game was moved."), ("against", "The gym is closed. The gym is open. I have 30 minutes."),
                   ("trained", "I already trained today."), ("forget", "Forget the last change.")]
         }
     }

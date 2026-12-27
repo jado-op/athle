@@ -1448,9 +1448,30 @@ public struct ItemThumbnail: View {
     }
 }
 
-/// "1 set", "3 sets".
+/// "1 set", "3 sets", in the athlete's language: every noun is written out here, so each number has its own
+/// translated sentence ("3 sets" → "3 Sätze") and never an English word inside a German line.
 public func countedNoun(_ n: Int, _ singular: String, plural: String? = nil) -> String {
-    "\(n) \(n == 1 ? singular : (plural ?? singular + "s"))"
+    switch singular {
+    case "set": return n == 1 ? AppLanguage.t("1 set") : tr("\(n) sets")
+    case "rep": return n == 1 ? AppLanguage.t("1 rep") : tr("\(n) reps")
+    case "exercise": return n == 1 ? AppLanguage.t("1 exercise") : tr("\(n) exercises")
+    case "workout": return n == 1 ? AppLanguage.t("1 workout") : tr("\(n) workouts")
+    case "session": return n == 1 ? AppLanguage.t("1 session") : tr("\(n) sessions")
+    case "practice": return n == 1 ? AppLanguage.t("1 practice") : tr("\(n) practices")
+    case "competition": return n == 1 ? AppLanguage.t("1 competition") : tr("\(n) competitions")
+    case "check-in": return n == 1 ? AppLanguage.t("1 check-in") : tr("\(n) check-ins")
+    case "week": return n == 1 ? AppLanguage.t("1 week") : tr("\(n) weeks")
+    case "training day": return n == 1 ? AppLanguage.t("1 training day") : tr("\(n) training days")
+    case "mobility session": return n == 1 ? AppLanguage.t("1 mobility session") : tr("\(n) mobility sessions")
+    case "question": return n == 1 ? AppLanguage.t("1 question") : tr("\(n) questions")
+    case "chapter": return n == 1 ? AppLanguage.t("1 chapter") : tr("\(n) chapters")
+    case "result": return n == 1 ? AppLanguage.t("1 result") : tr("\(n) results")
+    case "thing": return n == 1 ? AppLanguage.t("1 thing") : tr("\(n) things")
+    case "morning": return n == 1 ? AppLanguage.t("1 morning") : tr("\(n) mornings")
+    case "athlete": return n == 1 ? AppLanguage.t("1 athlete") : tr("\(n) athletes")
+    case "time": return n == 1 ? AppLanguage.t("1 time") : tr("\(n) times")
+    default: return "\(n) \(n == 1 ? singular : (plural ?? singular + "s"))"
+    }
 }
 
 /// Human-readable dose, e.g. "3 × 8", "3 × 20s", "2 × 10 contacts".
@@ -1462,7 +1483,7 @@ public enum DoseFormatter {
         switch dose.kind {
         case "reps": return tr("\(sets) of \(countedNoun(dose.reps ?? 0, "rep"))\(perSide)")
         case "time": return tr("\(sets) of \(duration(dose.seconds ?? 0))\(perSide)")
-        case "distance": return "\(dose.sets == 1 ? "1 time" : "\(dose.sets) times") \(Measure.distance(m: dose.metres ?? 0))"
+        case "distance": return "\(countedNoun(dose.sets, "time")) \(Measure.distance(m: dose.metres ?? 0))"
         case "contacts": return tr("\(sets) of \(dose.contacts ?? 0) jumps")
         default: return sets
         }

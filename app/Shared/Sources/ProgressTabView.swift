@@ -106,7 +106,7 @@ struct CalendarSource {
         }
         for game in games[key] ?? [] {
             let title = game.kind == .game ? event : game.kind.rawValue.capitalized
-            facts.games.append((title: title, detail: "\(game.date.formatted(date: .omitted, time: .shortened)) · \(game.isHome ? "home" : "away")"))
+            facts.games.append((title: title, detail: "\(game.date.formatted(date: .omitted, time: .shortened)) · \(game.isHome ? tr("home") : tr("away"))"))
         }
         if facts.when == .today {
             facts.plannedWorkout = todayPlan.map { (title: $0.title, minutes: $0.estimatedMinutes) }
@@ -138,7 +138,7 @@ struct CalendarSource {
     }
 
     static func practiceSummary(_ log: PracticeLog) -> String {
-        let types = log.types.isEmpty ? "" : log.types.joined(separator: ", ") + " · "
+        let types = log.types.isEmpty ? "" : log.types.map(AppLanguage.t).joined(separator: ", ") + " · "
         let minutes = log.minutes.map { tr("\($0) min · ") } ?? ""
         return tr("\(types)\(minutes)effort \(log.hard)/5") + (log.saidWent > 0 ? tr(" · went \(log.saidWent)/5") : "")
     }

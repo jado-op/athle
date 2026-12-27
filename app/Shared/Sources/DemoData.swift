@@ -171,6 +171,12 @@ public enum DemoData {
         PracticeSchedule.weekdays = [2, 4, 5]
         PracticeTimes.all = [2: PracticeTime(start: 16 * 60, end: 18 * 60), 4: PracticeTime(start: 16 * 60, end: 18 * 60),
                              5: PracticeTime(start: 15 * 60 + 30, end: 17 * 60 + 30)]
+        // For pictures and films: practice today, whatever weekday it is.
+        if ProcessInfo.processInfo.arguments.contains("-demoPracticeToday") {
+            let today = calendar.component(.weekday, from: now)
+            PracticeSchedule.weekdays.insert(today)
+            PracticeTimes.all[today] = PracticeTime(start: 16 * 60, end: 18 * 60)
+        }
         Struggles.selected = [.acceleration, .strength]
         let types = SportPractice.types(for: "soccer")
         for back in 1...35 {

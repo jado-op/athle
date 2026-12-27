@@ -622,7 +622,7 @@ struct HomeView: View {
 
     /// "11 Dec · Good afternoon, Sam".
     private var greetingLine: String {
-        clock.formatted(.dateTime.day().month(.abbreviated)) + " · " + phase.greeting + (firstName.map { ", \($0)" } ?? "")
+        clock.formatted(.dateTime.day().month(.abbreviated)) + " · " + AppLanguage.t(phase.greeting) + (firstName.map { ", \($0)" } ?? "")
     }
 
     /// Screen 1: the day in one message — last night and recovery, then the plan and the next step — and its one action.
@@ -792,7 +792,7 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label): \(value)\(note.map { ", \($0)" } ?? "")")
+        .accessibilityLabel("\(AppLanguage.t(label)): \(value)\(note.map { ", " + AppLanguage.t($0) } ?? "")")
     }
 
     /// The morning check-in, as the owner drew it (a sun and two words); once done, when it was, tap to change it.
@@ -1284,7 +1284,7 @@ struct HomeView: View {
 
     /// V8: the day in one sentence — what matters bright, the rest dimmed.
     private var headlineParts: [Headline.Part] {
-        let hello: Headline.Part = .soft(firstName.map { "\(phase.greeting), \($0). " } ?? "\(phase.greeting). ")
+        let hello: Headline.Part = .soft(AppLanguage.t(phase.greeting) + (firstName.map { ", \($0). " } ?? ". "))
         guard loaded else { return [hello] }
         if status == .concussion {
             return [hello, .soft("Training is "), .strong("paused"), .soft(" until a doctor clears you.")]
@@ -1651,7 +1651,7 @@ struct HomeView: View {
                 NextStepEyebrow(tr("\(eventWord) day"), accent: AppTheme.ink)
                 heroTitle(gameTitle(game))
                 clockNumber(game.date)
-                heroMeta(game.isHome ? "Home" : "Away")
+                heroMeta(game.isHome ? tr("home") : tr("away"))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -2222,14 +2222,14 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(row.title): \(row.value)")
+        .accessibilityLabel("\(AppLanguage.t(row.title)): \(AppLanguage.t(row.value))")
     }
 
     /// Tomorrow in one line: the activity's symbol in its colour, the words, the time dimmed.
     private func tomorrowText(_ tomorrow: (title: String, detail: String?, kind: TrainingCalendar.Item.Kind?)) -> Text {
         let style = tomorrowStyle(tomorrow.kind)
         var text = Text(Image(systemName: style.icon)).foregroundColor(style.color)
-            + Text(" \(tomorrow.title)").foregroundColor(AppTheme.ink)
+            + Text(" \(AppLanguage.t(tomorrow.title))").foregroundColor(AppTheme.ink)
         if let detail = tomorrow.detail {
             text = text + Text(" · \(detail)").foregroundColor(AppTheme.quietText)
         }

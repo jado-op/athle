@@ -138,7 +138,8 @@ struct DayChangeView: View {
                 HStack(spacing: Space.xs) {
                     Text(eyebrow)
                         .font(.footnote.weight(.medium))
-                        .foregroundStyle(AppTheme.secondaryText)
+                        // The top of the card is its darkest part.
+                        .foregroundStyle(AppTheme.ink.opacity(0.8))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     if working { ProgressView().controlSize(.small).accessibilityLabel("Working it out…") }

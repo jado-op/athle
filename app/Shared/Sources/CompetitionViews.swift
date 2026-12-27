@@ -198,7 +198,7 @@ struct CompetitionHubView: View {
                 // V8: the countdown is the one thing to see — big, on the green games card.
                 AuraCard(.game, focus: UnitPoint(x: 0.22, y: 0.42), radius: 210) {
                     VStack(alignment: .leading, spacing: Space.xs) {
-                        Text("\(kindWord(next.kind)) · \(next.isHome ? "Home" : "Away")")
+                        Text("\(AppLanguage.t(kindWord(next.kind))) · \(next.isHome ? tr("home") : tr("away"))")
                             .font(.footnote.weight(.medium))
                             .foregroundStyle(AppTheme.secondaryText)
                         if days > 1 {
@@ -307,7 +307,7 @@ struct CompetitionHubView: View {
                             .font(.telemetry(12))
                             .foregroundStyle(AppTheme.secondaryText)
                             .frame(width: 96, alignment: .leading)
-                        Text([kindWord(game.kind), game.isHome ? "Home" : "Away", game.notes].compactMap { $0 }.joined(separator: " · "))
+                        Text([AppLanguage.t(kindWord(game.kind)), game.isHome ? tr("home") : tr("away"), game.notes].compactMap { $0 }.joined(separator: " · "))
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.ink)
                             .lineLimit(2)

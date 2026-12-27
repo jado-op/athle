@@ -79,6 +79,22 @@ final class MixedLanguageTests: XCTestCase {
         return all
     }
 
+    /// The week strip, the calendar and tomorrow's line join several pieces: each is said in the athlete's language.
+    func testTheWeeksLinesAreOneLanguage() {
+        AppLanguage.$probe.withValue(Self.standIn) {
+            var facts = TrainingCalendar.Facts(when: .future)
+            facts.practiceScheduled = "16:00"
+            facts.plannedWorkout = (title: "Upper body", minutes: 25)
+            XCTAssertEqual(english(in: TrainingCalendar.line(TrainingCalendar.items(facts)), names: []), [])
+            var past = TrainingCalendar.Facts(when: .past)
+            past.practiceScheduled = "16:00"
+            past.workoutsDone = [(title: "Gym workout", detail: nil, mobility: false)]
+            let items = TrainingCalendar.items(past)
+            XCTAssertEqual(english(in: TrainingCalendar.line(items) + items.compactMap(\.detail).joined(), names: []), [])
+            XCTAssertEqual(english(in: TrainingCalendar.line([]), names: []), [], "a day with nothing")
+        }
+    }
+
     func testThePlansReasonsAreOneLanguage() {
         XCTAssertGreaterThan(Self.known.count, 3000, "the word list was not found")
         var left: [String: String] = [:]

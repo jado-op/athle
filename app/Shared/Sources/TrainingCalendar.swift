@@ -79,7 +79,7 @@ public enum TrainingCalendar {
         } else if let scheduled = facts.practiceScheduled {
             let time = scheduled.isEmpty ? nil : scheduled
             items.append(past
-                ? Item(kind: .practice, state: .fromSchedule, title: "Team practice", detail: [time, "from your schedule"].compactMap { $0 }.joined(separator: " · "))
+                ? Item(kind: .practice, state: .fromSchedule, title: "Team practice", detail: [time, AppLanguage.t("from your schedule")].compactMap { $0 }.joined(separator: " · "))
                 : Item(kind: .practice, state: .planned, title: "Team practice", detail: time))
         }
         for mobility in facts.workoutsDone.filter(\.mobility) {
@@ -105,13 +105,15 @@ public enum TrainingCalendar {
 
     /// One line for the agenda: "Match · 3:00 pm, then 20 min after practice".
     public static func line(_ items: [Item]) -> String {
-        guard !items.isEmpty else { return "Rest" }
+        guard !items.isEmpty else { return AppLanguage.t("Rest") }
         return items.map { item in
+            // Joined pieces are never looked up again as a whole: each one is said in the athlete's language here.
+            let title = AppLanguage.t(item.title)
             switch item.kind {
-            case .practice: return item.state == .fromSchedule ? "Practice" : (item.detail.map { tr("Practice \($0)") } ?? "Practice")
-            case .workout where item.state == .planned: return item.detail.map { "\(item.title) · \($0.replacingOccurrences(of: "About ", with: ""))" } ?? item.title
-            case .game: return item.detail.map { "\(item.title) · \($0)" } ?? item.title
-            default: return item.title
+            case .practice: return item.state == .fromSchedule ? AppLanguage.t("Practice") : (item.detail.map { tr("Practice \($0)") } ?? AppLanguage.t("Practice"))
+            case .workout where item.state == .planned: return item.detail.map { "\(title) · \($0.replacingOccurrences(of: "About ", with: ""))" } ?? title
+            case .game: return item.detail.map { "\(title) · \($0)" } ?? title
+            default: return title
             }
         }.joined(separator: " + ")
     }

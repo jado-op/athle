@@ -217,7 +217,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         if r.contains(.strengthBeforeCardio) { behind.append(tr("Lifting first, conditioning after — on a bike or rower where possible, because running straight after leg work gets in the way of strength more than cycling.")) }
         if r.contains(.sportInjuryRisk) { behind.append(tr("Your sport has a well-known injury risk, and this session includes the exercise that measurably lowers it.")) }
         if r.contains(.pullBalancesPush) { behind.append(tr("A little more pulling than pressing keeps the shoulders healthy.")) }
-        if r.contains(.weekPullBehind) { behind.append(tr("This week had a lot more pushing than pulling\(day.pushUpsThisWeek ? ", push-ups included" : ""), so pulling comes first until it catches up: a strong upper back keeps the shoulders healthy.")) }
+        if r.contains(.weekPullBehind) { behind.append(tr("This week had a lot more pushing than pulling\(day.pushUpsThisWeek ? tr(", push-ups included") : ""), so pulling comes first until it catches up: a strong upper back keeps the shoulders healthy.")) }
         if r.contains(.hardLegCardio), let cardio = day.legCardio {
             behind.append(tr("Your \(cardio.noun) \(cardio.daysAgo == 0 ? "today" : cardio.daysAgo == 1 ? "yesterday" : tr("\(cardio.daysAgo) days ago")) was hard on the legs. Legs stay a little weaker for a day or two after that, so no heavy or jumping leg work yet."))
         }
