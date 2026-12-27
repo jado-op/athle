@@ -65,3 +65,7 @@ phone whose first download comes late. Now open pages hear that the library arri
 library the page says so instead of comparing two empty plans. The same failure showed that the tapped tests had always run **without**
 the exercise library (the made-up athlete never downloads it), so earlier green runs of them say less than was written here. The check now
 installs the library first.
+
+**The same missing library showed a fourth fault** (pictures of run 52094763468). With no exercises on the phone, Workout offered "Last heavy session before game day · 0 min" with a
+Start button, while the week below called the same day a rest day. Minutes are now known only once there are exercises to count, and Home, Workout, the calendar, Edit week, search,
+the widgets, the Watch and Siri all read that one answer. A hold (sick, head injury) is still said first. Before, a phone set up without a connection asked for its exercises again only at its next start; now it asks each time the app comes back.
