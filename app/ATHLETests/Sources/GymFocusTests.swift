@@ -255,7 +255,7 @@ final class GymFocusTests: XCTestCase {
     /// A gym session always trains something, or says it can't (found in Project 1: pulling was behind, there was no gym,
     /// and "Upper body · 5 min" was two warm-up drills).
     func testAGymSessionWithNothingToTrainBecomesEasyMovement() {
-        var empty: [String] = [], built = 0, easy = 0
+        var empty: [String] = [], untrue: [String] = [], built = 0, easy = 0, pulling = 0
         for sport in ["soccer"] {
             for equipment in [fullGym, Set(["none"])] {
                 for focus in GymFocus.allCases where focus != .auto {
@@ -275,6 +275,8 @@ final class GymFocusTests: XCTestCase {
                                         let session = SessionBuilder.build(decision, day: d, kit: kit)
                                         built += 1
                                         let trains = session.items.contains { ![.prep, .mobility, .cooldown].contains($0.block) }
+                                        untrue += claimsWithoutWork(session).map { "\(focus) \(length) \(equipment.count > 1) \(areas.map(\.rawValue).sorted()): \($0)" }
+                                        if behind, session.explanation?.parts.contains(where: { $0.answer.contains("pulling comes first") }) == true { pulling += 1 }
                                         if session.decision?.sessionType == .gymDevelopment {
                                             if !trains { empty.append("\(sport) \(focus) \(length) behind \(behind) gym \(equipment.count > 1) \(morning) \(experience) pain \(areas.map(\.rawValue).sorted())") }
                                         } else {
@@ -294,6 +296,23 @@ final class GymFocusTests: XCTestCase {
         XCTAssertGreaterThan(built, 200)
         XCTAssertEqual(empty.count, 0, "of \(built) gym sessions train nothing: \(empty.prefix(8))")
         XCTAssertGreaterThan(easy, 0, "the case this is about never came up")
+        XCTAssertEqual(untrue.count, 0, "explanations that say more than the workout holds: \(untrue.prefix(6))")
+        XCTAssertGreaterThan(pulling, 0, "a workout that does pull still says why")
+    }
+
+    /// What an explanation says that the finished workout doesn't contain (Project 1B: only what was really decided is told).
+    private func claimsWithoutWork(_ session: GeneratedSession) -> [String] {
+        guard let explanation = session.explanation else { return [] }
+        let text = ([explanation.summary] + explanation.parts.map { $0.question + " " + $0.answer }).joined(separator: "\n")
+        let lifts = session.items.filter { [.primaryStrength, .secondaryStrength, .accessory].contains($0.block) }
+        var wrong: [String] = []
+        if text.contains("pulling comes first"), !lifts.contains(where: { Self.catalogue.item($0.itemSlug)?.planProfile.pattern == "pull" }) { wrong.append("pulling first, nothing pulls") }
+        if lifts.isEmpty {
+            for claim in ["the weight stays honest", "Main focus: trunk", "strength session a week", "best day for development work", "hard sets this week", "first strength sessions back"]
+            where text.contains(claim) { wrong.append(claim) }
+        }
+        if text.contains("about 0 min") { wrong.append("0 minutes of work") }
+        return wrong
     }
 
     func testGymSessionsStayInTheGym() {

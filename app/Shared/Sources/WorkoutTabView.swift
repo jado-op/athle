@@ -687,6 +687,13 @@ struct WorkoutTabView: View {
         }
     }
 
+    /// Under a day's title when it has no detail of its own. Only a day off is recovery; a workout without minutes has no
+    /// exercises on this phone yet.
+    private func emptyLine(_ main: TrainingCalendar.Item?, _ isPast: Bool) -> String {
+        guard let main else { return isPast ? "Nothing logged" : "Recovery is part of the plan" }
+        return main.kind == .workout && main.state == .planned ? "Not on this phone yet" : ""
+    }
+
     private func weekTile(_ day: Date, items: [TrainingCalendar.Item]) -> some View {
         let isToday = calendar.isDateInToday(day)
         let isPast = calendar.startOfDay(for: day) < calendar.startOfDay(for: .now)
@@ -729,7 +736,7 @@ struct WorkoutTabView: View {
                     }
                     .foregroundStyle(AppTheme.ink)
                 } else {
-                    Text(items.count > 1 ? TrainingCalendar.line(Array(items.dropFirst())) : (main?.detail ?? (isPast ? "Nothing logged" : "Recovery is part of the plan")))
+                    Text(items.count > 1 ? TrainingCalendar.line(Array(items.dropFirst())) : (main?.detail ?? emptyLine(main, isPast)))
                         .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
                         .lineLimit(2)
@@ -1073,7 +1080,8 @@ struct WorkoutTabView: View {
                     Text(workout.title)
                         .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
-                    Text(tr("\(workout.items.count) exercises · about \(workout.estimatedMinutes) min\(workout.shareCode.map { " · shared as \($0)" } ?? "")"))
+                    Text(workout.shareCode.map { tr("\(workout.items.count) exercises · about \(workout.estimatedMinutes) min · shared as \($0)") }
+                         ?? tr("\(workout.items.count) exercises · about \(workout.estimatedMinutes) min"))
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                 }

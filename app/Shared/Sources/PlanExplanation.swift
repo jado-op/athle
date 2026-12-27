@@ -21,8 +21,14 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
                             conditioning: ConditioningPrescription?) -> PlanExplanation {
         let r = Set(decision.reasons)
         // Only what the finished workout trains: a short time or no equipment can leave a planned focus without an exercise.
-        let trains = SessionTrains.trained(decision.primaryTargets, by: items, catalogue: catalogue)
-        let keeps = SessionTrains.trained(decision.maintain, by: items, catalogue: catalogue)
+        // Easy movement trains no strength, whatever the day was first planned for: a stretch touching the trunk is no trunk strength.
+        let easy = [.mobility, .recovery].contains(decision.sessionType)
+        let trains = SessionTrains.trained(decision.primaryTargets, by: items, catalogue: catalogue).filter { !easy || $0 == .mobility }
+        let keeps = SessionTrains.trained(decision.maintain, by: items, catalogue: catalogue).filter { !easy || $0 == .mobility }
+        // The rules about sets and weights are only told when the workout has some (an explanation without items: by its kind).
+        let lifts = items.filter { [.primaryStrength, .secondaryStrength, .accessory].contains($0.block) }
+        let strength = items.isEmpty ? !easy : !lifts.isEmpty
+        let pulls = items.isEmpty ? !easy : lifts.contains { catalogue.item($0.itemSlug)?.planProfile.pattern == "pull" }
         let targets = trains.isEmpty ? list(SessionTrains.builds(items, catalogue: catalogue)) : list(trains.map(\.title))
         var parts: [Part] = []
         func add(_ q: String, _ a: String?) { if let a, !a.isEmpty { parts.append(Part(question: q, answer: a)) } }
@@ -141,6 +147,8 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
             whyToday = tr("You chose the gym today — a good day to build strength and power.")
         } else if day.practice != nil {
             whyToday = tr("Practice trains your sport. A short supplement fills what practice doesn't train.")
+        } else if easy {
+            whyToday = tr("There's no practice today, so there's room for easy movement.")
         } else {
             whyToday = tr("There's no practice today, which makes it the best day for development work.")
         }
@@ -153,7 +161,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         add("Why this kind of session?", sessionTypeReason(decision, r))
         // 3. Why this duration?
         add("Why this long?", durationReason(decision, day, r, needed: items.isEmpty ? nil : needed)
-            + (timeBreakdown(items, catalogue: catalogue, conditioning: conditioning).map { " " + $0 } ?? ""))
+            + (timeBreakdown(items, catalogue: catalogue, conditioning: conditioning, easy: easy).map { " " + $0 } ?? ""))
         // 4. Why these qualities?
         if !trains.isEmpty {
             var answer = tr("Main focus: \(targets).")
@@ -213,22 +221,24 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         }
         // The evidence-based rules that shaped this session.
         var behind: [String] = []
-        if r.contains(.inSeasonKeepIntensity) { behind.append(tr("In season the sets go down but the weight stays honest: one strength session a week is enough to keep what you built.")) }
-        if r.contains(.strengthBeforeCardio) { behind.append(tr("Lifting first, conditioning after — on a bike or rower where possible, because running straight after leg work gets in the way of strength more than cycling.")) }
+        if strength, r.contains(.inSeasonKeepIntensity) { behind.append(tr("In season the sets go down but the weight stays honest: one strength session a week is enough to keep what you built.")) }
+        if strength, r.contains(.strengthBeforeCardio) { behind.append(tr("Lifting first, conditioning after — on a bike or rower where possible, because running straight after leg work gets in the way of strength more than cycling.")) }
         if r.contains(.sportInjuryRisk) { behind.append(tr("Your sport has a well-known injury risk, and this session includes the exercise that measurably lowers it.")) }
         if r.contains(.pullBalancesPush) { behind.append(tr("A little more pulling than pressing keeps the shoulders healthy.")) }
-        if r.contains(.weekPullBehind) { behind.append(tr("This week had a lot more pushing than pulling\(day.pushUpsThisWeek ? tr(", push-ups included") : ""), so pulling comes first until it catches up: a strong upper back keeps the shoulders healthy.")) }
+        if pulls, r.contains(.weekPullBehind) { behind.append(day.pushUpsThisWeek
+            ? tr("This week had a lot more pushing than pulling, push-ups included, so pulling comes first until it catches up: a strong upper back keeps the shoulders healthy.")
+            : tr("This week had a lot more pushing than pulling, so pulling comes first until it catches up: a strong upper back keeps the shoulders healthy.")) }
         if r.contains(.hardLegCardio), let cardio = day.legCardio {
             behind.append(tr("Your \(cardio.noun) \(cardio.daysAgo == 0 ? "today" : cardio.daysAgo == 1 ? "yesterday" : tr("\(cardio.daysAgo) days ago")) was hard on the legs. Legs stay a little weaker for a day or two after that, so no heavy or jumping leg work yet."))
         }
         if r.contains(.optionalPaused) { behind.append(tr("Extra fitness sessions on free days are paused for now, so today stays free. Your planned gym days don't change, and nothing is added later to make up for it.")) }
-        if r.contains(.deloadWeek) { behind.append(tr("This is the lighter week of your cycle: one set fewer on the main work and a little less weight. It lets the last weeks' training settle in, and next week builds again.")) }
+        if strength, r.contains(.deloadWeek) { behind.append(tr("This is the lighter week of your cycle: one set fewer on the main work and a little less weight. It lets the last weeks' training settle in, and next week builds again.")) }
         if r.contains(.hardPracticeYesterday) { behind.append(tr("You said yesterday's \(day.practiceWord) was hard, so today has fewer leg sets and no extra jumping. Say your legs feel fresh in the morning check-in and the full session comes back.")) }
         if r.contains(.dryLandToday) { behind.append(tr("Today's \(day.practiceKindNoun ?? "dry land") already trains strength and fitness, so after it there's only easy movement — the next session on its own day builds on it.")) }
-        if r.contains(.weekSetsFull) { behind.append(tr("You've already done a lot of hard sets this week. The main lifts stay and the extras are shorter: past a point, more sets add tiredness, not strength.")) }
+        if strength, r.contains(.weekSetsFull) { behind.append(tr("You've already done a lot of hard sets this week. The main lifts stay and the extras are shorter: past a point, more sets add tiredness, not strength.")) }
         if easing.count > 1 { behind.append(contentsOf: easing.dropFirst()) }
-        if r.contains(.firstSessionsBack) { behind.append(tr("Your first strength sessions back are a bit lighter: muscles get sorest after the first one, and they adapt fast — by the third session you're back to full.")) }
-        if r.contains(.taper) { behind.append(tr("A tournament or meet is coming: half the sets at the same weights, so you arrive strong and fresh.")) }
+        if strength, r.contains(.firstSessionsBack) { behind.append(tr("Your first strength sessions back are a bit lighter: muscles get sorest after the first one, and they adapt fast — by the third session you're back to full.")) }
+        if strength, r.contains(.taper) { behind.append(tr("A tournament or meet is coming: half the sets at the same weights, so you arrive strong and fresh.")) }
         if r.contains(.noSafeConditioning) { behind.append(tr("Every conditioning option today would load what hurts or needs kit you don't have, so this is easy movement instead. Conditioning comes back when it fits again.")) }
         if r.contains(.nothingToTrain) { behind.append(tr("What this session would train either loads what hurts or needs kit you don't have today, so this is easy movement instead.")) }
         if r.contains(.jumpsYesterday) { behind.append(tr("You jumped yesterday. Today's fast work is throws, because legs need about 48 hours between jump sessions.")) }
@@ -354,13 +364,16 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
     }
 
     /// Where the time goes (phase 2.5, `SessionDuration`): the same numbers the builder fitted the session to.
-    static func timeBreakdown(_ items: [GeneratedPlannedItem], catalogue: Catalogue, conditioning: ConditioningPrescription?) -> String? {
+    static func timeBreakdown(_ items: [GeneratedPlannedItem], catalogue: Catalogue, conditioning: ConditioningPrescription?, easy: Bool = false) -> String? {
         guard !items.isEmpty else { return nil }
         let d = SessionDuration.of(items, loaded: { slug in catalogue.item(slug).map(SessionDuration.isLoaded) ?? false },
                                    conditioningMinutes: conditioning?.minutes)
         func m(_ seconds: Int) -> Int { Int((Double(seconds) / 60).rounded()) }
-        var parts = [tr("about \(m(d.workSeconds)) min of work"), tr("\(m(d.restSeconds)) min of rest between sets")]
-        if d.prepSeconds + d.rampSeconds >= 60 { parts.append(tr("\(m(d.prepSeconds + d.rampSeconds)) min warming up")) }
+        // Easy movement is the session itself, never "0 min of work" after a long warm-up.
+        let moving = d.workSeconds + d.prepSeconds + d.rampSeconds
+        var parts = easy ? [tr("about \(m(moving)) min of easy movement")] : m(d.workSeconds) > 0 ? [tr("about \(m(d.workSeconds)) min of work")] : []
+        if !easy || m(d.restSeconds) > 0 { parts.append(tr("\(m(d.restSeconds)) min of rest between sets")) }
+        if !easy, d.prepSeconds + d.rampSeconds >= 60 { parts.append(tr("\(m(d.prepSeconds + d.rampSeconds)) min warming up")) }
         if d.conditioningSeconds > 0 { parts.append(tr("\(m(d.conditioningSeconds)) min of conditioning")) }
         parts.append(tr("\(m(d.transitionSeconds)) min moving between exercises"))
         return tr("Where the time goes: \(list(parts)).")
