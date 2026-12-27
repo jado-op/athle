@@ -78,7 +78,7 @@ public struct HeartMorning: Sendable, Equatable {
         if variabilityLow { parts.append("heart rate variability lower") }
         if breathingRaised { parts.append("breathing rate higher") }
         if temperatureRaised { parts.append("wrist temperature higher") }
-        let list = parts.count == 2 ? tr("\(parts[0]) and \(parts[1])") : parts.dropLast().joined(separator: ", ") + " and " + (parts.last ?? "")
+        let list = PlanExplanation.list(parts)
         return tr("Your watch saw your \(list) than your usual over the last few days. ") + ending
     }
 }

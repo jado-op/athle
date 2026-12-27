@@ -375,7 +375,7 @@ public struct PaywallView: View {
             .buttonStyle(.primary)
             .disabled(selectedProduct == nil || store.purchaseState == .purchasing || store.purchaseState == .pending)
 
-            Text(footerTerms + "Renews automatically until cancelled. Cancel anytime in Settings → Apple ID → Subscriptions. A parent may need to approve the purchase.")
+            Text(footerTerms + tr("Renews automatically until cancelled. Cancel anytime in Settings → Apple ID → Subscriptions. A parent may need to approve the purchase."))
                 .font(.caption2)
                 .foregroundStyle(AppTheme.secondaryText)
                 .multilineTextAlignment(.center)

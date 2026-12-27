@@ -275,12 +275,7 @@ struct HealthInsightsSection: View {
     /// "Sleep, heart, activity and body · 14 measurements"
     private var countLine: String {
         let names = model.sections.map { $0.category.title.lowercased() }.filter { $0 != "this morning" }
-        let list: String
-        switch names.count {
-        case 0: list = ""
-        case 1: list = names[0]
-        default: list = names.dropLast().joined(separator: ", ") + " and " + names[names.count - 1]
-        }
+        let list = PlanExplanation.list(names)
         let count = model.widgets.count
         let cards = "\(count) \(count == 1 ? "card" : "cards")"
         guard let first = list.first else { return cards }

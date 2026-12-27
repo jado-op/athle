@@ -215,8 +215,8 @@ public enum WeekReview {
     /// "3 workouts · 1 match · 1 day off".
     public static func aheadLine(_ ahead: Ahead, event: String = "game", events: String = "games") -> String {
         var parts: [String] = []
-        if ahead.workouts > 0 { parts.append("\(ahead.workouts) \(ahead.workouts == 1 ? "workout" : "workouts")") }
-        if ahead.games > 0 { parts.append("\(ahead.games) \(ahead.games == 1 ? event : events)") }
+        if ahead.workouts > 0 { parts.append(tr("\(ahead.workouts) \(ahead.workouts == 1 ? "workout" : "workouts")")) }
+        if ahead.games > 0 { parts.append(tr("\(ahead.games) \(ahead.games == 1 ? event : events)")) }
         if ahead.daysOff > 0 { parts.append(tr("\(ahead.daysOff) \(ahead.daysOff == 1 ? "day" : "days") off")) }
         return parts.isEmpty ? "A light week so far" : parts.joined(separator: " · ")
     }

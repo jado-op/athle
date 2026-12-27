@@ -629,7 +629,7 @@ public enum TwinAnalysis {
             headline: harder ? "This week was a lot harder than your usual." : tr("This week was a big one: about \(now) of training."),
             detail: (harder ? tr("About \(now) of training, like a usual week, but much harder sessions. ")
                             : tr("Your usual week is about \(was). "))
-                + "A bigger week builds you when the next few days stay steady. Sleep a little more, and tell your coach if anything starts to hurt.",
+                + tr("A bigger week builds you when the next few days stay steady. Sleep a little more, and tell your coach if anything starts to hurt."),
             strength: ratio >= 1.8 ? .strong : .emerging,
             basis: "4 weeks of sessions",
             evidence: TwinEvidence(style: .bars, points: points, unit: "min",
@@ -762,9 +762,9 @@ public enum TwinAnalysis {
         }
         var parts: [String] = []
         if let good = strengths.first {
-            parts.append(good.headline)
+            parts.append(AppLanguage.t(good.headline))
         } else {
-            parts.append("You're putting in the work.")
+            parts.append(tr("You're putting in the work."))
         }
         if let first = insights.first {
             parts.append(tr("What matters most right now: \(lowercasedStart(first.headline))"))
@@ -774,7 +774,7 @@ public enum TwinAnalysis {
                 parts.append(tr("Then read “\(briefing.title)”."))
             }
         } else {
-            parts.append("Nothing in your data is holding you back right now — keep the habits that got you here.")
+            parts.append(tr("Nothing in your data is holding you back right now — keep the habits that got you here."))
         }
         return parts.joined(separator: " ")
     }

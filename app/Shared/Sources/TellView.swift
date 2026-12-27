@@ -1077,9 +1077,9 @@ struct TellView: View {
               let result = TodayEngine.decision(athlete: athlete, sessions: athlete.sessions, catalogue: catalogue,
                                                 plannedGymDay: plannedGymDay) else { return nil }
         let (decision, day) = result
-        var title = decision.sessionType.title
-        if let focus = decision.gymFocus { title += " · \(focus.title)" }
-        else if decision.legBudget <= 1, [.gymDevelopment, .afterPractice].contains(decision.sessionType) { title += " · light on the legs" }
+        var title = AppLanguage.t(decision.sessionType.title)
+        if let focus = decision.gymFocus { title += " · " + AppLanguage.t(focus.title) }
+        else if decision.legBudget <= 1, [.gymDevelopment, .afterPractice].contains(decision.sessionType) { title += tr(" · light on the legs") }
         return (title, PlanExplanation.contextLines(Set(decision.reasons), day: day, decision: decision).first)
     }
 }

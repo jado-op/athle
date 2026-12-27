@@ -11,4 +11,7 @@ app/ATHLE/Sources/AppShortcuts.swift:97	Start my workout in %@
 app/ATHLE/Sources/AppShortcuts.swift:97	Start training with %@
 app/ATHLE/Sources/AppShortcuts.swift:99	Check in with %@
 app/ATHLE/Sources/AppShortcuts.swift:99	Morning check-in in %@
+app/Shared/Sources/CompetitionViews.swift:612	Delete this %@?
+app/Shared/Sources/PerformanceViews.swift:154	Remove %@ and all its results?
 app/Shared/Sources/SocialAPI.swift:425	Bearer %@
+app/Shared/Sources/TeamViews.swift:491	Delete %@?

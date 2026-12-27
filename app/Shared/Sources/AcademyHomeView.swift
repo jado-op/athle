@@ -459,7 +459,7 @@ struct AcademyHomeView: View {
         var facts = [meta]
         if let seasonNote { facts.append(seasonNote) }
         // Not on day one: a week of data is one that has passed.
-        if let report, report.counts.days >= 7 { facts.append(countedNoun(report.counts.weeks, "week") + " of your data") }
+        if let report, report.counts.days >= 7 { facts.append(tr("\(countedNoun(report.counts.weeks, "week")) of your data")) }
         return facts
     }
 

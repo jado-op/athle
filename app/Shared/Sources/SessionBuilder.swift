@@ -55,6 +55,29 @@ public struct AthleteKit: Sendable {
 }
 
 public enum SessionBuilder {
+    /// A sport's load area ("hip-flexors") as the athlete reads it.
+    static func areaWord(_ area: String) -> String {
+        switch area {
+        case "achilles": AppLanguage.t("Achilles tendon")
+        case "ankles": AppLanguage.t("ankles")
+        case "elbow", "elbows": AppLanguage.t("elbows")
+        case "fingers": AppLanguage.t("fingers")
+        case "forearms": AppLanguage.t("forearms")
+        case "groin": AppLanguage.t("groin")
+        case "hamstrings": AppLanguage.t("hamstrings")
+        case "hip-flexors": AppLanguage.t("hip flexors")
+        case "hips": AppLanguage.t("hips")
+        case "knee", "knees", "front-knee": AppLanguage.t("knees")
+        case "lower-back": AppLanguage.t("lower back")
+        case "neck": AppLanguage.t("neck")
+        case "shins": AppLanguage.t("shins")
+        case "shoulder", "shoulders": AppLanguage.t("shoulders")
+        case "upper-back": AppLanguage.t("upper back")
+        case "wrist", "wrists", "lead-wrist": AppLanguage.t("wrists")
+        default: AppLanguage.t(area.replacingOccurrences(of: "-", with: " "))
+        }
+    }
+
     /// Groups that protect the areas a sport loads most.
     static let resilienceGroups: [String: [String]] = [
         "hamstrings": ["hamstring-eccentric"], "groin": ["hip-adductor"], "hips": ["hip-adductor", "hip-activation"], "hip-flexors": ["hip-adductor"],
@@ -264,7 +287,7 @@ private struct BuildState {
         let quality: String = best?.key ?? ""
         if item.venue == .open, indoorSession, block != .prep {
             outdoorPicks += 1
-            picks.append((item, block, why + " On a field or track next to the gym, if you have one.", quality))
+            picks.append((item, block, AppLanguage.t(why) + tr(" On a field or track next to the gym, if you have one."), quality))
         } else {
             picks.append((item, block, why, quality))
         }
@@ -473,7 +496,7 @@ private struct BuildState {
             var anchorRng = SeededGenerator(seed: "\(seed)|\(group)")
             let item = choices[Int(anchorRng.next() % UInt64(choices.count))].item
             let replaced = matching.prefix(2).contains { stalled.contains($0.item.slug) } && !stalled.contains(item.slug)
-            let why = replaced ? slot.why + " New variation: the last one stopped going up." : slot.why
+            let why = replaced ? AppLanguage.t(slot.why) + tr(" New variation: the last one stopped going up.") : slot.why
             let quality = item.qualities.max { $0.value != $1.value ? $0.value < $1.value : $0.key > $1.key }?.key ?? ""
             picks.append((item, slot.block, why, quality))
             used.insert(item.slug)
@@ -717,7 +740,7 @@ private struct BuildState {
                                                     afterLifting: decision.reasons.contains(.strengthBeforeCardio), usable: usable),
               let item = kit.catalogue.item(rx.itemSlug) else { return }
         conditioning = rx
-        picks.append((item, .conditioning, "\(type.title): \(rx.summary).", item.qualities.max { $0.value < $1.value }?.key ?? ""))
+        picks.append((item, .conditioning, "\(AppLanguage.t(type.title)): \(AppLanguage.t(rx.summary)).", item.qualities.max { $0.value < $1.value }?.key ?? ""))
         used.insert(item.slug)
     }
 
@@ -786,7 +809,7 @@ private struct BuildState {
                 let group = ["hamstrings": "mobility-hamstring", "hips": "mobility-hip", "hip-flexors": "mobility-hip", "groin": "mobility-hip",
                              "ankles": "mobility-ankle", "shoulder": "mobility-shoulder", "shoulders": "mobility-shoulder",
                              "upper-back": "mobility-thoracic", "lower-back": "mobility-spine"][area] ?? "mobility-hip"
-                pickGroup(.mobility, [group, "mobility-hip"], why: tr("Range for your \(area.replacingOccurrences(of: "-", with: " ")), which your sport loads."))
+                pickGroup(.mobility, [group, "mobility-hip"], why: tr("Range for your \(SessionBuilder.areaWord(area)), which your sport loads."))
             }
             pickGroup(.mobility, ["mobility-flow"], why: "Moves everything once.")
             pickGroup(.mobility, ["mobility-thoracic"], why: "Upper-back rotation for throwing, swinging and breathing.")

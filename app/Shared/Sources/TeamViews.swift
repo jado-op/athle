@@ -90,7 +90,7 @@ enum TeamAnnouncements {
         if let announcements = try? await apiClient.myAnnouncements(sessionToken: token) {
             // A coach's private shout-out shows the same way, marked as just for you.
             let shoutouts = ((try? await apiClient.myShoutouts(sessionToken: token)) ?? [])
-                .map { APIClient.Announcement(id: "s-" + $0.id, teamId: "", teamName: ($0.teamName.map { $0 + " · " } ?? "") + "Just for you", text: $0.text, createdAt: $0.createdAt) }
+                .map { APIClient.Announcement(id: "s-" + $0.id, teamId: "", teamName: ($0.teamName.map { $0 + " · " } ?? "") + tr("Just for you"), text: $0.text, createdAt: $0.createdAt) }
             cached = (shoutouts + announcements).sorted { $0.createdAt > $1.createdAt }
         }
     }

@@ -56,7 +56,7 @@ struct CalendarSource {
     let calendar: Calendar
     let sessionsByDay: [String: [Session]]
     let practiceLogs: [String: PracticeLog]
-    let games: [String: [Competition]]
+    let games: [String: [PlannedGame]]
     let planned: [String: GeneratedSession]
     let todayPlan: GeneratedSession?
     /// Past practices from the schedule are only shown since the season began. From today on every practice the planner

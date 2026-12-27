@@ -344,8 +344,8 @@ enum HealthWorkoutInbox {
     /// ["chest", "upper back", "core", "arms"] → "Chest, upper back, core and arms".
     static func toldTitle(_ names: [String]) -> String {
         let clean = merge([], names)
-        guard let first = clean.first else { return "Workout" }
-        let list = clean.count == 1 ? first : clean.dropLast().joined(separator: ", ") + " and " + (clean.last ?? "")
+        guard !clean.isEmpty else { return "Workout" }
+        let list = PlanExplanation.list(clean)
         return list.prefix(1).uppercased() + list.dropFirst()
     }
 

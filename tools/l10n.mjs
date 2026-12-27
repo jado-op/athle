@@ -104,7 +104,7 @@ function readString(src, i, multi) {
 }
 
 // What the code around a literal says it is for.
-const CODE_CONTEXT = /(forKey|forResource|named|systemName|systemImageName|systemImage|imageName|identifier|kind|key|id|slug|suiteName|withExtension|ofType|keyPath|entityName|accessibilityIdentifier|scheme|path|url|URL|route|host|queryItem|Logger|subsystem|category|print|fatalError|precondition|assert|assertionFailure|NSLog|debugPrint|os_log|log|Notification\.Name|UTType|forHTTPHeaderField|httpMethod|format|dateFormat|regex|Regex|pattern|range\(of|hasPrefix|hasSuffix|contains|replacingOccurrences|components|split|lowercased\(\) ==|== |!= |case )\s*[:(]?\s*$/;
+const CODE_CONTEXT = /(forKey|forResource|named|systemName|systemImageName|systemImage|imageName|identifier|\bkind|\bkey|\bid|\bslug|suiteName|withExtension|ofType|keyPath|entityName|accessibilityIdentifier|scheme|\bpath|\burl|URL|\broute|\bhost|queryItem|Logger|subsystem|category|\bprint|fatalError|precondition|assert|assertionFailure|NSLog|debugPrint|os_log|\blog|Notification\.Name|UTType|forHTTPHeaderField|httpMethod|\bformat|dateFormat|regex|Regex|\bpattern|range\(of|hasPrefix|hasSuffix|contains|replacingOccurrences|components|split|lowercased\(\) ==|== |!= |case )\s*[:(]?\s*$/;
 
 function looksHuman(s) {
   const t = s.trim();
@@ -132,7 +132,7 @@ const SHOWN = /(\bText\(|\bButton\(|\bChip\(|\bunit:|\blabel:|\bcaption:|\btrail
 const SAID_WORDS = new Set(['power', 'strength', 'balance', 'acceleration', 'mobility', 'gym', 'rest', 'legs', 'core', 'chest', 'back',
   'shoulders', 'arms', 'glutes', 'quads', 'hamstrings', 'calves', 'today', 'yesterday', 'tomorrow', 'reps', 'seconds', 'contacts',
   'steps', 'floors', 'knee', 'ankle', 'hip', 'shoulder', 'elbow', 'wrist', 'neck', 'sprinting', 'conditioning', 'jumping',
-  'sleep', 'recovery', 'workout', 'workouts', 'min', 'sec', 'day', 'days', 'week', 'weeks', 'night', 'nights', 'practice', 'practices']);
+  'games', 'sleep', 'recovery', 'workout', 'workouts', 'min', 'sec', 'day', 'days', 'week', 'weeks', 'night', 'nights', 'practice', 'practices']);
 
 // Every text the app shows, with where it first stands. `needsTr` collects sentences not written as tr("…") yet.
 export function uiKeys(needsTr = new Map()) {

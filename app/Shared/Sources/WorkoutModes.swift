@@ -276,7 +276,7 @@ public enum WorkoutModeBuilder {
                 if groups.count == 2 { break }
             }
             for group in groups {
-                pick(group.slugs, why: tr("Protects your \(group.area.replacingOccurrences(of: "-", with: " ")), which your sport loads a lot."), rotate: false)
+                pick(group.slugs, why: tr("Protects your \(SessionBuilder.areaWord(group.area)), which your sport loads a lot."), rotate: false)
             }
             if picks.count < 4 { pick(preventionByArea["hamstrings"] ?? [], why: "Hamstring strength is one of the best-proven injury protections.", rotate: false) }
             pick(core, why: "A trunk that resists twisting passes force from legs to arms.")

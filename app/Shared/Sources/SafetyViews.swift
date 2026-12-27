@@ -270,7 +270,7 @@ struct PainNote: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Label(tr("Pain: \(report.areas.map(\.title).joined(separator: ", ").lowercased())"), systemImage: "bandage.fill")
+            Label(tr("Pain: \(report.areas.map { AppLanguage.t($0.title.lowercased()) }.joined(separator: ", "))"), systemImage: "bandage.fill")
                 .font(.headline)
                 .foregroundStyle(AppTheme.ink)
                 .labelStyle(TintedIconLabelStyle(color: AppTheme.danger))
@@ -311,7 +311,7 @@ struct SafetyCenterView: View {
                     }
                     if let pain {
                         VStack(alignment: .leading, spacing: Space.s) {
-                            Label(tr("You reported pain today: \(pain.areas.map(\.title).joined(separator: ", ").lowercased())"), systemImage: "bandage.fill")
+                            Label(tr("You reported pain today: \(pain.areas.map { AppLanguage.t($0.title.lowercased()) }.joined(separator: ", "))"), systemImage: "bandage.fill")
                                 .font(.headline)
                                 .foregroundStyle(AppTheme.ink)
                                 .fixedSize(horizontal: false, vertical: true)

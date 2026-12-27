@@ -126,7 +126,6 @@ public enum PlanChanges {
 private extension Array where Element == String {
     /// "Tuesday and Thursday", "Monday, Tuesday and Friday".
     func formattedList() -> String {
-        guard count > 1 else { return first ?? "" }
-        return dropLast().joined(separator: ", ") + " and " + (last ?? "")
+        PlanExplanation.list(self)
     }
 }

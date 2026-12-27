@@ -106,9 +106,8 @@ public enum ReadinessRule {
             let flags = named.count
             if flags >= 2 {
                 // Named by what actually showed up today.
-                let list = named.count == 2 ? named.joined(separator: " and ")
-                    : named.dropLast().joined(separator: ", ") + " and " + (named.last ?? "")
-                candidates.append((.recovery, list.prefix(1).uppercased() + list.dropFirst() + " together: a recovery day helps you bounce back."))
+                let list = PlanExplanation.list(named)
+                candidates.append((.recovery, tr("\(list.prefix(1).uppercased() + list.dropFirst()) together: a recovery day helps you bounce back.")))
             } else if flags == 1 || answers.soreness >= 4 || answers.energy <= 2 || shortNights {
                 let reason = answers.soreness >= 4 ? "You're quite sore, so today is a bit lighter."
                     : (answers.energy <= 2 ? "Your energy is low, so today is a bit lighter."
@@ -139,6 +138,6 @@ public enum ReadinessRule {
     }
 
     public static func painFollowUpReason(_ report: PainReport) -> String {
-        tr("You reported pain recently (\(report.areas.map(\.title).joined(separator: ", ").lowercased())), so today stays lighter until you tell us in the check-in that it's gone. If it comes back, stop and tell an adult.")
+        tr("You reported pain recently (\(report.areas.map { AppLanguage.t($0.title.lowercased()) }.joined(separator: ", "))), so today stays lighter until you tell us in the check-in that it's gone. If it comes back, stop and tell an adult.")
     }
 }

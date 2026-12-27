@@ -80,16 +80,11 @@
 " meet your twin" = " ツインに会おう";
 " of sleep a night." = " の睡眠（1晩あたり）。";
 " of training." = " のトレーニング。";
-" of your data" = " のデータ";
 " over the last four weeks." = " 過去4週間で。";
-" than last time" = " 前回より";
-" this week" = " 今週";
 " to reflect on today." = " 今日の振り返りのために。";
-" together: a recovery day helps you bounce back." = " 合わせて：回復日は立て直しの助けになります。";
 " until a doctor clears you after the head injury." = " 頭部のけがのあと、医師の許可が出るまで。";
 " until a doctor clears you." = " 医師の許可が出るまで。";
-" vs last week" = " 先週比";
-" · effort " = " · 強度 ";
+" · effort %@" = " · 強度%@";
 " · from your " = " · あなたの ";
 " · light on the legs" = " · 脚は軽め";
 " · like yesterday" = " · 昨日と同じ";
@@ -127,6 +122,7 @@
 "%@ %@ still %@." = "%@ %@ まだ%@。";
 "%@ %@ the least%@." = "%@ %@ 最も少ない%@。";
 "%@ %@ usual" = "いつもより%@%@";
+"%@ %@ vs last week" = "先週比%@%@";
 "%@ %@, %@ %@ your usual." = "%@ %@、%@ %@ あなたの普段。";
 "%@ %@, %@ on average, longest %@." = "%@ %@、平均%@、最長%@。";
 "%@ %@, your usual." = "%@ %@、あなたの普段の値です。";
@@ -257,6 +253,7 @@
 "%@ of 5" = "5段階の%@";
 "%@ of sleep from your watch" = "ウォッチの睡眠：%@";
 "%@ of them stay" = "そのうち%@種目はそのまま";
+"%@ of your data" = "あなたのデータ%@分";
 "%@ of your last 3 nights were an hour or more under your usual %@. Today is a bit shorter, with nothing all-out." = "直近3夜のうち%@夜が普段の%@より1時間以上短めでした。今日は少し短めで、全力の運動はありません。";
 "%@ older sessions" = "古いセッション%@件";
 "%@ on" = "%@件オン";
@@ -298,11 +295,14 @@
 "%@ steps wait for an outside review." = "%@ステップは外部の確認を待っています。";
 "%@ still ahead" = "%@がこの先に控えています";
 "%@ team" = "%@チーム";
+"%@ than last time" = "前回より%@";
 "%@ this day" = "この日の%@";
 "%@ this month" = "今月の%@";
+"%@ this week" = "今週は%@";
 "%@ to go" = "あと%@";
 "%@ today" = "今日は%@";
 "%@ today, your choice." = "今日は%@、お好みで。";
+"%@ together: a recovery day helps you bounce back." = "%@が重なっています。回復日をとると立て直しやすくなります。";
 "%@ tomorrow" = "明日は%@";
 "%@ tomorrow — legs stay fresh" = "明日は%@ — 脚はフレッシュに保ちます";
 "%@ training days, the heavy work early, sharp and fresh for the game." = "%@日のトレーニング。きつい内容は早めに行い、試合には鋭くフレッシュな状態で臨みます。";
@@ -791,6 +791,7 @@
 "About %@" = "%@について";
 "About %@ min" = "約%@分";
 "About %@ min · %@ exercises" = "約%@分 · %@種目";
+"About %@ minutes. Up to %@ would fit today; the exercises picked and their rest need less." = "約%@分。今日は最大%@分まで可能ですが、選んだ種目と休憩はそれより短く済みます。";
 "About %@ minutes: " = "約%@分： ";
 "About %@ minutes: the shortest useful version, warm-up included. You said you have %@." = "約%@分：ウォームアップを含めて、意味のある最短の内容です。使える時間は%@分とのことでした。";
 "About %@ of training, like a usual week, but much harder sessions. " = "通常の週と同じ%@のトレーニングですが、セッションはずっときつめです。 ";
@@ -823,6 +824,7 @@
 "Acceleration: lean, push, short powerful steps." = "加速：前傾して、押して、短く力強いステップで。";
 "Account" = "アカウント";
 "Accumulated fatigue" = "蓄積した疲労";
+"Achilles tendon" = "アキレス腱";
 "Across 30 studies, teenagers who play sport tended to have better self-esteem, more friends and fewer depressive symptoms — more so in team sports. Most of those studies show a link, not proof of cause." = "30件の研究を通して、スポーツをする10代は、自尊心が高く、友だちが多く、抑うつ症状が少ない傾向があり、チームスポーツでとくにその傾向が強くなっていました。それらの研究の多くは関連を示すもので、原因の証明ではありません。";
 "Across 6,096 athletes, 772 of them world-class, the best adults had played more sports as kids, started their main sport later, and improved more slowly at first than national-level athletes." = "6,096人のアスリート（うち772人は世界レベル）を調べたところ、最高レベルの成人は、子どものころにより多くのスポーツを経験し、メイン競技を始めるのが遅く、最初は国内レベルのアスリートより上達がゆっくりでした。";
 "Across 69 studies, a night of 6 hours or less cut physical performance by about 7.5 % on average. Afternoon sessions suffered most, and every extra hour awake before training took a little more off." = "69件の研究を通して、6時間以下の睡眠の夜は、身体的パフォーマンスを平均約7.5 %低下させました。午後のセッションがもっとも影響を受け、トレーニング前に起きている時間が1時間増えるごとに、さらに少しずつ落ちました。";
@@ -1567,6 +1569,7 @@
 "Close lesson" = "レッスンを閉じる";
 "Close the announcement" = "お知らせを閉じる";
 "Close the letter" = "レターを閉じる";
+"Close this lesson?" = "このレッスンを閉じますか？";
 "Close to your limit." = "限界に近い強度。";
 "Close your eyes" = "目を閉じて";
 "Close — your answers so far are kept" = "閉じる — ここまでの回答は保存されています";
@@ -1794,16 +1797,22 @@
 "Delete account" = "アカウントを削除";
 "Delete all my data" = "すべてのデータを削除";
 "Delete everything" = "すべてを削除";
+"Delete everything on this phone?" = "このiPhoneのデータをすべて削除しますか？";
 "Delete plan" = "プランを削除";
 "Delete team" = "チームを削除";
 "Delete the announcement" = "お知らせを削除";
 "Delete this %@" = "この%@を削除";
 "Delete this log" = "このログを削除";
 "Delete this result" = "この結果を削除";
+"Delete this result?" = "この結果を削除しますか？";
 "Delete this skill plan" = "このスキルプランを削除";
+"Delete this skill plan?" = "このスキルプランを削除しますか？";
 "Delete this team" = "このチームを削除";
 "Delete this workout" = "このワークアウトを削除";
+"Delete this workout?" = "このワークアウトを削除しますか？";
 "Delete twin" = "ツインを削除";
+"Delete your account?" = "アカウントを削除しますか？";
+"Delete your twin?" = "ツインを削除しますか？";
 "Deletes your week" = "1週間分を削除します";
 "Deleting…" = "削除中…";
 "Deload week: a bit lighter on purpose." = "ディロード週：あえて少し軽めに。";
@@ -1838,6 +1847,8 @@
 "Discipline" = "種目";
 "Disconnect" = "接続解除";
 "Disconnect %@" = "%@の接続を解除";
+"Disconnect Fitbit?" = "Fitbitの接続を解除しますか？";
+"Disconnect this calendar?" = "このカレンダーの接続を解除しますか？";
 "Dismiss" = "閉じる";
 "Distance" = "距離";
 "Distance runner" = "長距離ランナー";
@@ -1927,7 +1938,7 @@
 "Each one on its own. Gone means it doesn't hurt at all now, not just better." = "一か所ずつ答えてください。「治った」は、良くなっただけでなく、今はまったく痛くないという意味です。";
 "Each part rests as long as its effort needs." = "各部位は、その運動の強度が必要とするだけ休みます。";
 "Each position needs different things — a goalkeeper trains differently from a midfielder." = "ポジションごとに必要なものが違います。ゴールキーパーはミッドフィールダーとは違う鍛え方をします。";
-"Each region gets the rest your gym plan gives it after hard work (legs about three days, upper body two, core " = "各部位は、きつい運動後にジムのプランが与える休養を取ります（脚は約3日、上半身は2日、体幹は ";
+"Each region gets the rest your gym plan gives it after hard work (legs about three days, upper body two, core a day), longer after a hard run or game on the legs, or when you said they're tired." = "各部位は、きつい運動のあとにジムのプランが定める休養を取ります（脚は約3日、上半身は2日、体幹は1日）。脚にきついランや試合のあと、または脚が疲れていると伝えたときは、さらに長くなります。";
 "Each session with a distance, last 4 weeks" = "距離のある各セッション、直近4週間";
 "Each side" = "各側";
 "Each step takes at least 24 hours." = "各ステップに最低24時間かけます。";
@@ -2027,6 +2038,7 @@
 "End session" = "セッションを終了";
 "End the warm-up with a few fast efforts." = "ウォームアップは、数回の速い動きで締めましょう。";
 "End the workout" = "ワークアウトを終了";
+"End this session?" = "このセッションを終了しますか？";
 "End workout" = "ワークアウトを終了";
 "Endurance" = "持久力";
 "Endurance comes in two kinds" = "持久力には2種類ある";
@@ -3041,7 +3053,6 @@
 "It's gone" = "消えた";
 "It's information, not a verdict. ATHLE asks how you feel when your heart and your other signs agree, and only your answer changes the plan. Feeling ill, dizzy or short of breath is always a reason to stop and see a doctor." = "これは判定ではなく、情報です。心拍とほかのサインが一致したとき、ATHLEは調子を聞き、プランを変えるのはあなたの答えだけです。気分が悪い、めまいがする、息切れするときは、必ずやめて医師に診てもらいましょう。";
 "It's late" = "遅い時間です";
-"It's not a target: rest days are part of training." = "目標ではありません。休養日もトレーニングの一部です。";
 "It's not true for me — delete it" = "自分には当てはまりません — 削除する";
 "It's on WADA's in-competition list." = "WADAの競技中禁止リストに載っています。";
 "It's one of burnout's three signs, with exhaustion and feeling you achieve nothing." = "消耗、何も達成できていない感覚とともに、バーンアウトの3つのサインのひとつです。";
@@ -3236,6 +3247,7 @@
 "Leave" = "退出";
 "Leave a little in the tank" = "少し余力を残す";
 "Leave out the one that's wrong. Until then neither is used." = "間違っているほうを消してください。それまではどちらも使いません。";
+"Leave this team?" = "このチームから抜けますか？";
 "Leaving a rep or two in the tank builds strength with less fatigue." = "1〜2レップ余力を残すと、疲労が少なく筋力がつきます。";
 "Left ankle sprain, 2025" = "左足首の捻挫、2025年";
 "Left out: %@" = "外れた種目：%@";
@@ -3360,6 +3372,7 @@
 "Log out" = "ログアウト";
 "Log out anyway" = "それでもログアウト";
 "Log out, sign in with Apple again, then delete your account." = "ログアウトし、もう一度Appleでサインインしてから、アカウントを削除してください。";
+"Log out?" = "ログアウトしますか？";
 "Log practice" = "練習を記録";
 "Log set" = "セットを記録";
 "Log today's practice" = "今日の練習を記録";
@@ -3896,6 +3909,7 @@
 "Not a priority right now" = "今は優先していない";
 "Not a reason to diet" = "ダイエットの理由にはならない";
 "Not a replacement" = "代わりにはならない";
+"Not a training session?" = "トレーニングではありませんでしたか？";
 "Not a validation of exact sleep-to-training adjustments." = "睡眠に合わせたトレーニング調整の正確さを裏づけるものではありません。";
 "Not about cutting" = "減らすことではない";
 "Not all cardio is the same" = "有酸素運動はどれも同じではない";
@@ -4392,7 +4406,7 @@
 "Practice %@" = "練習%@";
 "Practice after a long school day with nothing since lunch is training with the fuel light on." = "学校で長い一日を過ごし、昼食以来何も食べずに練習するのは、燃料ランプが点いたままのトレーニングです。";
 "Practice already covered the conditioning, so none is added." = "練習でコンディショニングは十分なので、追加はありません。";
-"Practice already gave you %@ load today." = "練習で今日すでに%@の負荷がかかっています。";
+"Practice already gave you %@ load today." = "練習で今日すでに負荷がかかっています：%@。";
 "Practice already gave you a lot of sprinting, so there's no sprinting or hard conditioning here." = "練習でスプリントをたくさんしたので、ここではスプリントやきついコンディショニングはありません。";
 "Practice already trained your sport. This adds strength and injury prevention — short, so you still recover." = "練習ですでに競技を鍛えました。ここでは筋力とケガの予防を加えます。短く行うので、回復もできます。";
 "Practice at 3:30, so the gym work is short: strength and injury prevention for your sport. And why." = "3:30から練習があるので、ジムは短めに：競技のための筋力とケガの予防。その理由も。";
@@ -4423,7 +4437,7 @@
 "Practice trained your sport skills today." = "今日の練習で競技のスキルを鍛えました。";
 "Practice trains your sport. A short supplement fills what practice doesn't train." = "練習が競技を鍛えます。短い補強が、練習で鍛えられないところを埋めます。";
 "Practice usually covers the conditioning, so none is added." = "練習でふだんコンディショニングは十分なので、追加はありません。";
-"Practice usually gives you %@ load." = "練習ではふだん%@の負荷がかかります。";
+"Practice usually gives you %@ load." = "練習ではふだん次の負荷がかかります：%@。";
 "Practice usually trains your sport skills." = "練習ではふだん競技のスキルを鍛えます。";
 "Practice was…" = "練習は…";
 "Practice, games and PE all count toward your week. More sessions only help if you can recover from them." = "練習、試合、体育はすべて週にカウントされます。セッションを増やしても、回復できるときだけ役に立ちます。";
@@ -4573,6 +4587,7 @@
 "Quit" = "やめる";
 "Quit instantly" = "すぐにやめる";
 "Quit lesson" = "レッスンを終了";
+"Quit this lesson?" = "このレッスンを中断しますか？";
 "Quite" = "かなり";
 "Quite a bit" = "かなり";
 "Quiz passed" = "クイズに合格";
@@ -4745,13 +4760,16 @@
 "Remove the %@" = "%@を削除";
 "Remove the %@ · %@" = "%@ · %@を削除";
 "Remove this performance" = "このパフォーマンスを削除";
+"Remove this sport?" = "このスポーツを削除しますか？";
 "Removed the" = "削除しました：";
 "Removes the lessons you've learned, your review questions and where you left off — on this phone and in your backup. Your training, check-ins and twin stay. Campus's interview answers belong to your twin: Delete twin removes them." = "覚えたレッスン、復習の問題、途中までの場所を、このスマホとバックアップから消します。トレーニング、チェックイン、ツインは残ります。Campus のインタビューの回答はツインのものです:「ツインを削除」で消えます。";
 "Renews automatically until cancelled. Cancel anytime in Settings → Apple ID → Subscriptions. A parent may need to approve the purchase." = "キャンセルするまで自動で更新されます。設定 → Apple ID → サブスクリプションからいつでもキャンセルできます。購入には保護者の承認が必要な場合があります。";
 "Reorder" = "並べ替え";
 "Repeat sprint" = "リピートスプリント";
+"Repeat sprints" = "反復スプリント";
 "Repeat-sprint ability" = "リピートスプリント能力";
 "Repeated efforts" = "繰り返しの全力";
+"Repeated short sprints with short rests: like the hardest minutes of a game." = "短い休憩をはさむ短いスプリントの繰り返し。試合で最もきつい数分間のように。";
 "Repeated sprints" = "繰り返しのスプリント";
 "Repeated sprints and short hard efforts" = "繰り返しのスプリントと短くきつい全力";
 "Repeated, independent, placebo-controlled results are hardest to fool." = "繰り返され、独立していて、プラセボ対照のある結果が、最もごまかされにくい。";
@@ -4766,6 +4784,7 @@
 "Report pain to your coach, athletic trainer or parent early. Small problems caught in week one are often a few days off; the same problem ignored for a month can end a season." = "痛みは、早めにコーチ、アスレティックトレーナー、保護者に伝えましょう。最初の週に見つかった小さな問題は数日の休みで済むことが多いですが、1か月放っておくと、シーズンを失うこともあります。";
 "Report pain: %@ (%@)" = "痛みを報告：%@（%@）";
 "Report this workout" = "このワークアウトを報告";
+"Report this workout?" = "このワークアウトを報告しますか？";
 "Reported — thank you" = "報告しました。ありがとうございます";
 "Reps" = "レップ";
 "Reps decide what you train." = "レップ数が、何を鍛えるかを決める。";
@@ -4777,6 +4796,7 @@
 "Reset" = "リセット";
 "Reset Campus" = "Campus をリセット";
 "Reset Campus progress" = "Campus の進み具合をリセット";
+"Reset Campus progress?" = "Campusの進捗をリセットしますか？";
 "Reset after a mistake" = "ミスのあとのリセット";
 "Reset and play the next play" = "リセットして次のプレーへ";
 "Reset routines after mistakes" = "ミスのあとのリセットルーティン";
@@ -4942,6 +4962,7 @@
 "Save to My workouts" = "マイワークアウトに保存";
 "Save what you did" = "ここまでの内容を保存";
 "Save without a rating" = "評価なしで保存";
+"Save your changes?" = "変更を保存しますか？";
 "Saved before this phone read it" = "このiPhoneが読み取る前に保存されました";
 "Saved in Competitions with your record; add what went well there. The next focus points build on it." = "記録と一緒に、大会に保存されました。うまくいったことをそこに追加してください。次のフォーカスポイントはそれをもとにします。";
 "Saved on this phone — backs up next time you're online" = "このiPhoneに保存しました。次にオンラインになったときにバックアップされます";
@@ -5349,6 +5370,7 @@
 "Sofia, a 15-year-old basketball player, used to rush free throws. Now she takes one slow breath, says \"smooth\", and uses the same routine every time." = "15歳のバスケットボール選手、ソフィアは、フリースローを急ぎがちでした。今は、ゆっくり1回呼吸して、「スムーズ」と言い、毎回同じルーティンを使います。";
 "Softball" = "ソフトボール";
 "Soleus" = "ヒラメ筋";
+"Solid" = "しっかり";
 "Solve conflict early and privately." = "対立は早めに、1対1で解決する。";
 "Some" = "少し";
 "Some athletes want convenience (a shake after practice), some want to fix a real deficiency a doctor found, and many simply copy what they see older athletes or influencers doing. Wanting an edge is normal. The question is whether a product actually gives one — and at what risk." = "競技の後に飲むシェイクなど便利さを求める選手もいれば、医師が見つけた本当の不足を補いたい選手もいて、多くは年上の選手やインフルエンサーのまねをしているだけです。優位に立ちたいと思うのは普通のことです。問題は、その商品が本当に優位をくれるのか、そしてどんなリスクがあるのかです。";
@@ -5585,7 +5607,7 @@
 "Stopping is harder than starting" = "やめるほうが、始めるより難しい";
 "Strain" = "負荷";
 "Strain 0–10" = "負荷 0〜10";
-"Strain adds up minutes × effort for everything you did today — workouts, practice, games — on a curve where each " = "負荷は、今日行ったすべて（ワークアウト、練習、試合）の「分×強度」を足し合わせます。曲線上では、それぞれの ";
+"Strain adds up minutes × effort for everything you did today — workouts, practice, games — on a curve where each extra hour counts a bit less. Minutes nobody rated count as moderate (%@ of 10). It's not a target: rest days are part of training." = "負荷は、今日行ったすべて（ワークアウト、練習、試合）の「分×強度」を足し合わせます。曲線になっていて、時間が増えるほど1時間あたりは少し軽く数えます。評価のない時間は中程度（10点中%@）として数えます。目標ではありません。休養日もトレーニングの一部です。";
 "Strain adds up minutes × how hard each session felt (0–10) for the day — gym, practice and games. The scale bends: going from 8 to 9 takes about six times the work of going from 1 to 2, because a very hard day is very hard to add to." = "負荷は、その日の各セッションの「分×きつさ（0〜10）」を合計したものです。ジム、練習、試合を含みます。目盛りは曲がっていて、8から9に上げるには、1から2に上げるときの約6倍の量が必要です。とてもきつい日は、さらに積み上げるのがとても難しいからです。";
 "Strain is minutes × effort on a bending scale." = "負荷は、曲がった目盛りでの「分×強度」。";
 "Strain today" = "今日の負荷";
@@ -6428,6 +6450,7 @@
 "Undo" = "元に戻す";
 "Undo my changes" = "変更を元に戻す";
 "Undo the last set" = "直前のセットを元に戻す";
+"Undo your changes to this workout?" = "このワークアウトへの変更を取り消しますか？";
 "Undo: %@" = "元に戻す：%@";
 "Unfollow what makes you feel worse." = "気分が悪くなるものはフォローをやめましょう。";
 "Unhelpful use" = "役に立たない使い方";
@@ -7392,7 +7415,7 @@
 "Your pre-game starts before warm-up" = "試合前は、ウォームアップの前から始まっている";
 "Your progress in this lesson will be lost." = "このレッスンでの進み具合は失われます。";
 "Your racing heart is fuel" = "高鳴る心臓は燃料";
-"Your recovery compares this morning with your own usual: heart rate variability, resting heart, last night's sleep " = "リカバリーは、今朝をあなた自身の普段と比べます：心拍変動、安静時心拍、昨夜の睡眠 ";
+"Your recovery compares this morning with your own usual: heart rate variability, resting heart, last night's sleep and your check-in. 67 % and up is recovered, 34–66 % moderate, 33 % and under low. It describes your body; your plan still decides from everything ATHLE knows, and pain always goes its own way." = "リカバリーは、今朝をあなた自身の普段と比べます：心拍変動、安静時心拍、昨夜の睡眠、そしてチェックイン。67 %以上は回復済み、34〜66 %は中程度、33 %以下は低い状態です。これはあなたの体を表すもので、プランはATHLEが知っているすべてをもとに決まります。痛みは、いつも独自の経路で扱います。";
 "Your recovery is " = "あなたのリカバリーは ";
 "Your reset word" = "あなたのリセットワード";
 "Your resting heart is 7 beats over your usual for two nights. What next?" = "安静時心拍が2晩続けて普段より7拍高いです。次はどうしますか？";
@@ -7506,7 +7529,6 @@
 "a bench" = "ベンチ";
 "a box" = "ボックス";
 "a day" = "1日";
-"a day), longer after a hard run or game on the legs, or when you said they're tired." = "日）。脚にきついランや試合のあと、または脚が疲れていると伝えたときは、さらに長く。";
 "a development day is usually 45–75 minutes" = "強化の日は、通常45〜75分です";
 "a half" = "半分";
 "a little" = "少し";
@@ -7549,8 +7571,8 @@
 "and conditioning last so it doesn't blunt the strength work" = "コンディショニングは最後に行い、筋力トレーニングの質を鈍らせないようにします";
 "and include them." = "そして仲間に入れましょう。";
 "and vision." = "そして視野。";
-"and your check-in. 67 % and up is recovered, 34–66 % moderate, 33 % and under low. It describes your body; " = "そしてチェックイン。67 %以上は回復済み、34〜66 %は中程度、33 %以下は低い。これはあなたの体を表すもので、";
 "ankle" = "足首";
+"ankles" = "足首";
 "apple health" = "apple health";
 "apples raw" = "りんご（生）";
 "arch of the foot" = "土踏まず";
@@ -7652,6 +7674,7 @@
 "egg whole cooked" = "卵（全卵、加熱）";
 "eistraining" = "eistraining";
 "elbow" = "ひじ";
+"elbows" = "肘";
 "energy %@" = "エネルギー %@";
 "erg" = "エルゴ";
 "erg session" = "エルゴのセッション";
@@ -7661,7 +7684,6 @@
 "exams next week" = "来週試験";
 "exams this week" = "今週試験";
 "expected through sport" = "競技で見込み";
-"extra hour counts a bit less. Minutes nobody rated count as moderate (%@ of 10). " = "追加の1時間は、少し軽く数えます。誰も評価していない分は、中程度として数えます（10点中%@）。 ";
 "fast and explosive work first, while you're fresh" = "速く爆発的なトレーニングを、フレッシュなうちに最初に";
 "fast — near full speed, stop the set if you slow down a lot" = "速く：ほぼ全速力で。大きく遅くなったらセットを止める";
 "faster sprints on average when squat strength went up — at every age studied" = "スクワットの筋力が上がると、平均してスプリントが速くなった（調べたすべての年齢で）";
@@ -7673,9 +7695,11 @@
 "final exams" = "期末試験";
 "finals week" = "期末試験週間";
 "fingerboard" = "フィンガーボード";
+"fingers" = "指";
 "fitness test" = "体力テスト";
 "floors" = "階";
 "for heavy work" = "重いトレーニング向け";
+"forearms" = "前腕";
 "free time" = "自由時間";
 "free to train again" = "再びトレーニングしてよい";
 "french fried potatoes" = "フライドポテト";
@@ -7694,6 +7718,7 @@
 "g" = "g";
 "game" = "試合";
 "game sim" = "試合シミュレーション";
+"games" = "試合";
 "get angry" = "怒る";
 "get better" = "上達する";
 "glutes" = "お尻";
@@ -7701,6 +7726,7 @@
 "goal-setting studies in sport — 20 of them not randomised, so they can’t rank process, performance and outcome goals against each other" = "スポーツの目標設定に関する研究 — うち20件はランダム化されていないため、プロセス目標・パフォーマンス目標・結果目標を互いに順位づけできません";
 "goblet squat" = "ゴブレットスクワット";
 "good energy" = "エネルギー良好";
+"groin" = "鼠径部";
 "growth in fast-twitch muscle fibres — only in the group that skipped the ice bath after lifting" = "速筋線維の成長（ウエイトトレーニングのあとに氷風呂を省いたグループのみ）";
 "gym" = "ジム";
 "h" = "時間";
@@ -7724,9 +7750,11 @@
 "hell week" = "ヘルウィーク";
 "helps you lock in under pressure." = "プレッシャーの中で集中を保つのに役立ちます。";
 "high standards weren't linked to burnout; fear of mistakes and judgement was" = "高い基準は燃え尽きと関連せず、ミスや批判への恐れは関連した";
+"hinge" = "ヒップヒンジ";
 "hip" = "股関節";
 "hip flexors" = "股関節屈筋";
 "hip thrust" = "ヒップスラスト";
+"hips" = "股関節";
 "how it went" = "どうだったか";
 "how long" = "どのくらい";
 "how long it went" = "どのくらいの時間だったか";
@@ -7757,6 +7785,7 @@
 "kinds" = "種類";
 "km" = "km";
 "knee" = "ひざ";
+"knees" = "膝";
 "kraftraum" = "kraftraum";
 "last 4 weeks" = "直近4週間";
 "last measured" = "最後の測定";
@@ -7786,6 +7815,7 @@
 "lower back" = "腰";
 "lower calf" = "ふくらはぎ下部";
 "lower than your usual" = "普段より低い";
+"lower-body" = "下半身";
 "lower-body strength" = "下半身の筋力";
 "made for rig model %@, this app has %@" = "リグモデル%@用に作られていますが、このアプリは%@です";
 "maintenance appropriate" = "維持で十分";
@@ -7904,8 +7934,10 @@
 "practices" = "練習";
 "practices with sleep logged" = "睡眠を記録した練習";
 "pre-performance routines helped under pressure and without, whatever the age or level" = "プレー前のルーティンは、年齢やレベルを問わず、プレッシャーがあってもなくても役立った";
+"pull" = "プル";
 "pulling first: %@ pushing sets this week, %@ pulling" = "引くトレーニングを先に：今週は押すセットが%@、引くセットが%@";
 "pulls it down" = "それを引き下げる";
+"push" = "プッシュ";
 "push-ups" = "腕立て伏せ";
 "quads" = "大腿四頭筋";
 "race" = "レース出場";
@@ -7919,6 +7951,7 @@
 "recovery" = "回復";
 "regatta" = "レガッタ";
 "rehearsal" = "リハーサル";
+"repeat-sprint fitness" = "反復スプリント能力";
 "repeated-effort fitness" = "繰り返し運動の体力";
 "replay it" = "もう一度再生";
 "reps" = "回";
@@ -7954,6 +7987,7 @@
 "sets" = "セット";
 "sets a week" = "週あたりのセット数";
 "seventh-graders who had started smoking already showed a sign of nicotine dependence" = "喫煙を始めていた7年生（中学1年生ごろ）は、すでにニコチン依存のサインを示していた";
+"shins" = "すね";
 "shoe size" = "靴のサイズ";
 "shoot" = "シュート";
 "shoot around" = "シュート練習";
@@ -7991,11 +8025,12 @@
 "speed only" = "スピードのみ";
 "split squat" = "スプリットスクワット";
 "sprinting" = "スプリント";
+"squat" = "スクワット";
 "steps" = "歩";
 "strength" = "筋力";
 "stretching alone had on sports injuries across trials — strength training cut them to under a third" = "ストレッチだけがスポーツのケガに与えた影響（複数の試験）。筋力トレーニングはケガを3分の1未満に減らした";
 "studies" = "研究";
-"substantial lower-body" = "下半身を大きく使う";
+"substantial lower-body" = "下半身（大きめ）";
 "surf" = "サーフィン";
 "surfed" = "サーフィンしました";
 "surfing" = "サーフィン";
@@ -8072,6 +8107,7 @@
 "wrestled" = "レスリングしました";
 "wrist" = "手首";
 "wrist temperature higher" = "手首の体温が高い";
+"wrists" = "手首";
 "yesterday" = "昨日";
 "you have limited time" = "時間が限られています";
 "you slept %@ — shorter today" = "睡眠は%@でした。今日は短めです";
@@ -8099,7 +8135,6 @@
 "your middle half" = "あなたの中間の半分";
 "your other games" = "ほかの試合";
 "your plan" = "プラン";
-"your plan still decides from everything ATHLE knows, and pain always goes its own way." = "プランは、ATHLEが知っているすべてをもとに決まります。痛みは、いつも独自の経路をたどります。";
 "your quads" = "大腿四頭筋";
 "your shoulders" = "肩";
 "your sport's drill while you're still sharp" = "キレのあるうちに、競技のドリル";

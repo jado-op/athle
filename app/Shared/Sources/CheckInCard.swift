@@ -535,7 +535,7 @@ struct CheckInSheet: View {
                 Button { edit(from: .sleepHours) } label: {
                     ListRow(systemImage: "moon", color: AppTheme.secondaryText,
                             title: healthHours.map { tr("Sleep · \(SleepMath.label($0))") } ?? "Sleep · not recorded",
-                            detail: sleepQuality.map { tr("Quality: \($0.title.lowercased())") + (lastCheckIn == nil ? "" : " · like yesterday") } ?? "Tap to answer") { editMark }
+                            detail: sleepQuality.map { tr("Quality: \($0.title.lowercased())") + (lastCheckIn == nil ? "" : tr(" · like yesterday")) } ?? "Tap to answer") { editMark }
                 }
                 .buttonStyle(.pressable)
                 // The divider starts at the text: ListRow's 28 pt glyph column + its 14 pt gap.

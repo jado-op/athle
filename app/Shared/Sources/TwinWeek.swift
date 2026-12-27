@@ -87,7 +87,7 @@ public enum TwinWeek {
                 let difference = value - previous
                 let shown = metric.format(abs(difference))
                 if shown == "0" || shown == "0.0" { return "Same as last week" }
-                return (difference > 0 ? "+" : "−") + shown + " " + (unit ?? metric.unit()) + " vs last week"
+                return tr("\((difference > 0 ? "+" : "−") + shown) \(unit ?? metric.unit()) vs last week")
             }
             result.append(Stat(id: metric.rawValue, title: title, value: metric.format(value), unit: unit ?? metric.unit(),
                                symbol: metric.symbol, anchor: anchor, change: change, days: daily, fromHealth: true))
@@ -127,7 +127,7 @@ public enum TwinWeek {
     static func signed(_ difference: Double, unit: String, decimals: Int) -> String {
         let shown = HealthFormat.number(abs(difference), decimals: decimals)
         if Double(shown.replacingOccurrences(of: ",", with: "")) == 0 { return "Same as last week" }
-        return (difference > 0 ? "+" : "−") + shown + " " + unit + " vs last week"
+        return tr("\((difference > 0 ? "+" : "−") + shown) \(unit) vs last week")
     }
 
     /// The bubbles in two columns: sorted top to bottom by where their line

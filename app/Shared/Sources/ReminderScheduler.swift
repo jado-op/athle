@@ -271,7 +271,7 @@ public enum ReminderScheduler {
                 if let plan = tomorrow[key] {
                     // The plan itself, as a when/what (P9), then the ask.
                     content.title = tr("Tomorrow: \(plan.title)")
-                    content.body = (plan.detail.map { "\($0). " } ?? "") + "How did today feel? 45 seconds fine-tunes it."
+                    content.body = (plan.detail.map { "\($0). " } ?? "") + tr("How did today feel? 45 seconds fine-tunes it.")
                 } else {
                     content.title = "Evening reflection"
                     content.body = "45 seconds: how today felt shapes tomorrow's plan."

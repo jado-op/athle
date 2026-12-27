@@ -318,16 +318,11 @@ struct BodyScoreDetail: View {
     private var explanation: String {
         switch kind {
         case .recovery:
-            return "Your recovery compares this morning with your own usual: heart rate variability, resting heart, last night's sleep "
-                + "and your check-in. 67 % and up is recovered, 34–66 % moderate, 33 % and under low. It describes your body; "
-                + "your plan still decides from everything ATHLE knows, and pain always goes its own way."
+            return "Your recovery compares this morning with your own usual: heart rate variability, resting heart, last night's sleep and your check-in. 67 % and up is recovered, 34–66 % moderate, 33 % and under low. It describes your body; your plan still decides from everything ATHLE knows, and pain always goes its own way."
         case .strain:
-            return "Strain adds up minutes × effort for everything you did today — workouts, practice, games — on a curve where each "
-                + tr("extra hour counts a bit less. Minutes nobody rated count as moderate (\(BodyScores.unratedEffort) of 10). ")
-                + "It's not a target: rest days are part of training."
+            return tr("Strain adds up minutes × effort for everything you did today — workouts, practice, games — on a curve where each extra hour counts a bit less. Minutes nobody rated count as moderate (\(BodyScores.unratedEffort) of 10). It's not a target: rest days are part of training.")
         case .muscles:
-            return "Each region gets the rest your gym plan gives it after hard work (legs about three days, upper body two, core "
-                + "a day), longer after a hard run or game on the legs, or when you said they're tired."
+            return "Each region gets the rest your gym plan gives it after hard work (legs about three days, upper body two, core a day), longer after a hard run or game on the legs, or when you said they're tired."
         }
     }
 }

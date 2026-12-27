@@ -40,7 +40,7 @@ enum TwinHeat {
         case .solid: text = tr("\(name) had a solid week.")
         case .light: text = tr("\(name) had a light week.")
         }
-        let rest = regions.dropFirst().map { "\($0.region.title) \($0.band.title.lowercased())" }
+        let rest = regions.dropFirst().map { tr("\($0.region.title) \($0.band.title.lowercased())") }
         if !rest.isEmpty { text += " " + MuscleTraining.capitalized(rest.joined(separator: ", ")) + "." }
         return text
     }
@@ -209,10 +209,10 @@ struct TwinWeekView: View {
     }
 
     private var bodyLabel: String {
-        let parts = TwinHeat.regionBands(weeks).map { "\($0.region.title) \($0.band.title.lowercased())" }
+        let parts = TwinHeat.regionBands(weeks).map { tr("\($0.region.title) \($0.band.title.lowercased())") }
         let side = facing == .front ? "front" : "back"
-        return tr("Your body from the \(side). ") + (parts.isEmpty ? "Rested this week." : parts.joined(separator: ", ") + ".")
-            + " Tap a muscle for its week."
+        return tr("Your body from the \(side). ") + (parts.isEmpty ? tr("Rested this week.") : parts.joined(separator: ", ") + ".")
+            + tr(" Tap a muscle for its week.")
     }
 
     /// Where a callout's line meets the body (fractions of the figure).
@@ -371,7 +371,7 @@ struct TwinWeekView: View {
                         .foregroundStyle(AppTheme.ink)
                     HStack(spacing: Space.xs) {
                         Circle().fill(HeatScale.color(week?.band)).frame(width: 8, height: 8).accessibilityHidden(true)
-                        Text(week.map { $0.band.title + " this week" } ?? "Rested this week")
+                        Text(week.map { tr("\($0.band.title) this week") } ?? "Rested this week")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.ink.opacity(0.85))
                     }
@@ -403,7 +403,7 @@ struct TwinWeekView: View {
                                 .foregroundStyle(AppTheme.ink)
                                 .lineLimit(1)
                             Spacer(minLength: Space.xs)
-                            Text(item.day.formatted(.dateTime.weekday(.abbreviated)) + " · effort " + HealthFormat.number(item.effort, decimals: 0))
+                            Text(item.day.formatted(.dateTime.weekday(.abbreviated)) + tr(" · effort \(HealthFormat.number(item.effort, decimals: 0))"))
                                 .font(.footnote.monospacedDigit())
                                 .foregroundStyle(AppTheme.secondaryText)
                         }

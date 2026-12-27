@@ -451,7 +451,7 @@ public enum TwinKnowledgeEngine {
         }
         guard let best = bestIndices(games) else {
             // Every game rated about the same: nothing can stand out.
-            return .learning(LearningItem(id: "games.best", area: .games, question: question + " (your ratings are very alike so far)",
+            return .learning(LearningItem(id: "games.best", area: .games, question: AppLanguage.t(question) + tr(" (your ratings are very alike so far)"),
                                           have: games.count, need: games.count + replicationGames, unit: "rated games", checking: true))
         }
         let now = patterns(games, best: best)
@@ -690,7 +690,7 @@ public enum TwinKnowledgeEngine {
             return tr("\(amount) \(words.doing) in \(these.count) \(words.noun)")
         }
         guard !parts.isEmpty else { return .none }
-        let joined = parts.count == 1 ? parts[0] : parts.dropLast().joined(separator: ", ") + " and " + parts[parts.count - 1]
+        let joined = PlanExplanation.list(parts)
         let points = recent.sorted { $0.date < $1.date }.compactMap { session in
             session.km.map { TwinPoint(date: session.date, value: DistanceUnits.value(km: $0, imperial: input.imperial)) }
         }

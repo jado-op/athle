@@ -490,7 +490,7 @@ public struct HealthSummary: Sendable, Equatable {
             if let previousWeek, previousWeek > 0 {
                 let change = (week - previousWeek) / previousWeek
                 if abs(change) < 0.05 {
-                    text += ", about the same as last week"
+                    text += tr(", about the same as last week")
                 } else {
                     text += tr(", \(Int((abs(change) * 100).rounded())) % \(change > 0 ? "more" : "less") than last week")
                 }

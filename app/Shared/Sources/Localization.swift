@@ -70,8 +70,29 @@ public enum AppLanguage {
 
     /// The English sentence in the current language.
     public static func t(_ english: String) -> String {
-        Store.shared.lookup(english)
+        guard let found = find(english) else { return english.isEmpty ? english : inSentence(english) ?? english }
+        return found
     }
+
+    /// A title said inside a sentence ("Aerobic base" → "your sport needs aerobic base") is the title's own translation:
+    /// lower case at its start, except in German, where nouns keep their capital.
+    private static func inSentence(_ english: String) -> String? {
+        guard let first = english.first, first.isLowercase, english.count <= 40, !english.contains("%"),
+              let title = find(first.uppercased() + english.dropFirst()) else { return nil }
+        return current == "de" ? title : title.prefix(1).lowercased() + title.dropFirst()
+    }
+
+    private static func find(_ english: String) -> String? {
+        #if DEBUG
+        if let probe { return probe(english) }
+        #endif
+        return Store.shared.lookup(english)
+    }
+
+    #if DEBUG
+    /// Tests only: stands in for a translation, so a sentence that was put together without one shows (`MixedLanguageTests`).
+    @TaskLocal static var probe: (@Sendable (String) -> String?)?
+    #endif
 
     /// Fill `%@` / `%1$@` placeholders with the values in order (`%%` is a percent sign).
     public static func fill(_ template: String, _ args: [String]) -> String {
@@ -133,13 +154,16 @@ public enum AppLanguage {
             return code
         }
 
-        func lookup(_ english: String) -> String {
+        /// nil: English is the language, or there is no translation.
+        func lookup(_ english: String) -> String? {
             lock.lock()
             _ = resolveLocked()
             let bundle = self.bundle
             lock.unlock()
-            guard let bundle, !english.isEmpty else { return english }
-            return bundle.localizedString(forKey: english, value: english, table: "Localizable")
+            guard let bundle, !english.isEmpty else { return nil }
+            let missing = "\u{1}"
+            let found = bundle.localizedString(forKey: english, value: missing, table: "Localizable")
+            return found == missing ? nil : found
         }
 
         /// Content text (lessons, guides, exercises): `Content.strings` first, then the UI table; nil = no translation.
