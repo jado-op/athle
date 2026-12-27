@@ -81,6 +81,8 @@ public struct PackDownloader: Sendable {
         if let problem = Self.problem(with: data, entry: entry, appBuild: Self.appBuild) { throw problem }
 
         try data.write(to: destination, options: .atomic)
+        // Decoded here, away from the main thread and before anyone is told, so the open pages find it ready and stay quick.
+        _ = CatalogueLoader.load(from: packsDirectory)
         await MainActor.run { NotificationCenter.default.post(name: CatalogueLoader.changed, object: nil) }
         return destination
     }
