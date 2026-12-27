@@ -102,6 +102,8 @@ public struct PlanSnapshot: Equatable, Sendable {
         /// The engine keeps the legs out of the hard work.
         public var lightOnLegs: Bool
         public var reasons: [PlanReason]
+        /// The minutes the athlete said they have, when even the shortest useful version takes longer.
+        public var timeSaid: Int?
 
         public init(title: String, minutes: Int, exercises: [Exercise], needsEquipment: Bool = false, lightOnLegs: Bool = false, reasons: [PlanReason] = []) {
             self.title = title
@@ -124,6 +126,9 @@ public struct PlanSnapshot: Equatable, Sendable {
                       },
                       lightOnLegs: session.decision.map { $0.legBudget <= 1 && [.gymDevelopment, .afterPractice].contains($0.sessionType) } ?? false,
                       reasons: session.decision?.reasons ?? [])
+            if let decision = session.decision, decision.reasons.contains(.availableTimeToday), session.estimatedMinutes > decision.durationTarget {
+                timeSaid = decision.durationTarget
+            }
         }
 
         var working: [Exercise] { exercises.filter(\.counts) }

@@ -276,6 +276,38 @@ final class SubstitutionTests: XCTestCase {
         }
     }
 
+    /// Project 1B: "I have 15 minutes" gave up to 23. The minutes said are a limit, to the second, on every kind of day; the
+    /// warm-up and the lighter sets before a heavy lift are never what goes, and when that can't fit the plan says so.
+    func testMinutesTheAthleteSaidAreALimitAndTheWarmUpStays() {
+        for sport in ["soccer", "rowing", "volleyball", "ice-hockey"] {
+            for experience in [TrainingExperience.beginner, .experienced] {
+                for asked in [SessionType.gymDevelopment, .conditioning, .recovery, .mobility, .travel, .primer] {
+                    for minutes in [5, 10, 15, 20, 25, 30, 45] {
+                        var d = day(experience: experience)
+                        d.demands = SportDemandsTable.demands(sport: Self.catalogue.sportsBySlug[sport], position: nil)
+                        d.context.minutes = minutes
+                        let k = AthleteKit(catalogue: Self.catalogue, sport: Self.catalogue.sportsBySlug[sport], positionSlug: nil,
+                                           equipment: fullGym, trainsUnderCoach: false, seed: "test")
+                        let decision = SessionPlanner.decide(d, requested: asked)
+                        let session = SessionBuilder.build(decision, day: d, kit: k)
+                        let what = "\(sport), \(experience), \(asked), \(minutes) min: \(session.items.map(\.itemSlug))"
+                        XCTAssertFalse(session.items.isEmpty, what)
+                        let seconds = session.duration?.totalSeconds ?? 0
+                        if seconds > minutes * 60 {
+                            XCTAssertLessThan(minutes, 10, "\(seconds) s, \(what)")
+                            if session.estimatedMinutes > minutes {
+                                XCTAssertTrue(session.explanation?.summary.contains("shortest useful version") == true, session.explanation?.summary ?? what)
+                            }
+                        }
+                        guard asked == .gymDevelopment else { continue }
+                        XCTAssertGreaterThanOrEqual(session.items.filter { $0.block == .prep }.count, 2, what)
+                        XCTAssertTrue(session.items.contains { $0.block == .primaryStrength }, what)
+                    }
+                }
+            }
+        }
+    }
+
     func testADeloadIsNotStackedOnATaper() {
         var d = day()
         d.deloadWeek = true

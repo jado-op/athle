@@ -1073,7 +1073,7 @@ private struct BuildState {
         var trimmedHard = false
         // The time there is, is a ceiling (phase 2.5): a session that runs over loses its least important work
         // until it fits; it never runs a few minutes over because they're "close enough".
-        while minutes(planned()) > target, guardCount < 24 {
+        while minutes(planned()) > target || runsOver, guardCount < 32 {
             guardCount += 1
             if let i = picks.lastIndex(where: { $0.block == .cooldown }), picks.filter({ $0.block == .cooldown }).count > 1 { picks.remove(at: i); continue }
             // A core session is its trunk work: a long sport drill (a steady erg) goes before the session's own purpose does.
@@ -1095,11 +1095,37 @@ private struct BuildState {
             if let i = picks.lastIndex(where: { $0.block == .power }) { picks.remove(at: i); trimmedHard = true; continue }
             if picks.filter({ $0.block == .prep }).count > 2, let i = picks.lastIndex(where: { $0.block == .prep }) { picks.remove(at: i); trimmedHard = true; continue }
             if let i = trimmableAccessory { picks.remove(at: i); trimmedHard = true; continue }
+            // Minutes the athlete said they have are a limit, not a wish: whole exercises go until it fits. Never the last
+            // two warm-up moves or the lighter sets before a heavy lift; when that is still too long, the page says so.
+            if runsOver, let i = expendable { picks.remove(at: i); trimmedHard = true; continue }
             break
         }
         // Trimmed to fit: never grown back past the time.
         if trimmedHard { return }
+        let fitted = self
         grow()
+        if runsOver { self = fitted }
+    }
+
+    /// Longer than the minutes the athlete said they have today, to the second.
+    var runsOver: Bool {
+        guard let told = day.context.minutes else { return false }
+        return duration(planned()).totalSeconds > told * 60
+    }
+
+    /// The next thing to leave out when nothing smaller is left: the finisher, the sport drill, the second main lift.
+    /// The day before a game the sharp drill stays and the light lift goes, unless the drill alone is too long.
+    var expendable: Int? {
+        let primer = decision.sessionType == .primer
+        if ![.conditioning, .recovery].contains(decision.sessionType), let i = picks.lastIndex(where: { $0.block == .conditioning }) { return i }
+        if let i = picks.lastIndex(where: { $0.block == .skill }) {
+            var sharp = self
+            sharp.picks.removeAll { ![.prep, .skill].contains($0.block) }
+            if !primer || sharp.runsOver { return i }
+        }
+        if picks.filter({ $0.block == .primaryStrength }).count > (primer ? 0 : 1) { return picks.lastIndex { $0.block == .primaryStrength } }
+        if picks.filter({ $0.block == .mobility }).count > 1 { return picks.lastIndex { $0.block == .mobility } }
+        return nil
     }
 
     /// Fills a session that came out well short of its target with the

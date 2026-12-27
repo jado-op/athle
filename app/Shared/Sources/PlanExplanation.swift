@@ -112,7 +112,9 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         let easing = painReturnLines(r, day: day)
         if let first = easing.first, decision.sessionType != .rest { summary += " " + first }
 
-        let told = contextLines(r, day: day, decision: decision)
+        let needed = SessionDuration.of(items, loaded: { slug in catalogue.item(slug).map(SessionDuration.isLoaded) ?? false },
+                                        conditioningMinutes: conditioning?.minutes).totalMinutes
+        let told = contextLines(r, day: day, decision: decision, needed: needed)
         if let first = told.first, decision.sessionType != .rest { summary += " " + first }
         if told.count > 1 { add("What did you tell ATHLE?", told.joined(separator: " ")) }
 
@@ -245,7 +247,8 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
     }
 
     /// What the athlete told ATHLE, as it changed today — one calm sentence each.
-    public static func contextLines(_ r: Set<PlanReason>, day: TrainingDay, decision: SessionDecision) -> [String] {
+    /// `needed`: the minutes the built session takes, when it is built.
+    public static func contextLines(_ r: Set<PlanReason>, day: TrainingDay, decision: SessionDecision, needed: Int = 0) -> [String] {
         var lines: [String] = []
         let named = day.context.fatigueRegions.filter { $0.gymRegions.contains(.lower) || $0 == .wholeBody }
         let regions = named.isEmpty ? "your legs" : list(named.map(\.phrase))
@@ -269,7 +272,10 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
                 : "Practice usually covers the conditioning, so none is added.")
         }
         if r.contains(.availableTimeToday) {
-            lines.append(tr("You said you have \(day.context.minutes ?? decision.durationTarget) minutes, so the session is built for that time: the most important work first, the rest left out."))
+            let said = day.context.minutes ?? decision.durationTarget
+            lines.append(needed > said
+                ? tr("You said you have \(said) minutes. The shortest useful version takes about \(needed), warm-up included.")
+                : tr("You said you have \(said) minutes, so the session is built for that time: the most important work first, the rest left out."))
         }
         if r.contains(.limitedEquipment) { lines.append("You told ATHLE what equipment you have these days, so every exercise uses only that.") }
         return lines

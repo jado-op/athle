@@ -7011,6 +7011,7 @@
 "You said %@ %@ %@%@." = "%@ %@ %@%@と答えました。";
 "You said %@ %@ a bit tired, so leg work is lighter today." = "%@ %@少し疲れていると答えたので、今日は脚のトレーニングを軽めにします。";
 "You said %@ %@ still very tired, so today stays away from hard leg work, jumps and sprints." = "%@ %@まだとても疲れていると答えたので、今日はきつい脚のトレーニング、ジャンプ、スプリントを避けます。";
+"You said %@ minutes. The shortest useful version takes about %@." = "%@分と答えました。効果のある最短の内容は約%@分です。";
 "You said %@ was hard%@." = "%@がきつかったと答えました%@。";
 "You said gym after a short, easy practice, so this is a full development session: %@." = "短くて楽な練習のあとにジムと答えたので、これは通常の強化セッションです：%@。";
 "You said gym today, so this is your main development session: %@." = "今日はジムと答えたので、これがメインの強化セッションです：%@。";
@@ -7029,6 +7030,7 @@
 "You said you can't train" = "トレーニングできないと答えました";
 "You said you can't train today. Rest is part of the plan." = "今日はトレーニングできないと答えました。休むこともプランの一部です。";
 "You said you have %@ minutes, so the session is built for that time: the most important work first, the rest left out." = "%@分あると答えたので、セッションはその時間に合わせてつくりました：最も大切なトレーニングが先で、残りは外しています。";
+"You said you have %@ minutes. The shortest useful version takes about %@, warm-up included." = "%@分あると答えました。効果のある最短の内容は、ウォームアップを含めて約%@分です。";
 "You said you're ill or under a new restriction, so there's no added training today." = "病気、または新しい制限があると答えたので、今日は追加のトレーニングはありません。";
 "You said your legs are still tired" = "脚がまだ疲れていると答えました";
 "You said your upper body is still tired" = "上半身がまだ疲れていると答えました";

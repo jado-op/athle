@@ -857,7 +857,7 @@ public enum TellParser {
         if containsAny(words, sentence, ["half an hour", "halbe stunde", "half hour"]) { return 30 }
         if containsAny(words, sentence, ["an hour and a half", "eineinhalb stunden", "anderthalb stunden", "1.5 hours"]) { return 90 }
         if let match = sentence.range(of: #"(\d{1,3})\s*(minutes|minute|mins|min|minuten)\b"#, options: .regularExpression),
-           let value = Int(sentence[match].prefix { $0.isNumber }), (10...180).contains(value) {
+           let value = Int(sentence[match].prefix { $0.isNumber }), (5...180).contains(value) {
             return value
         }
         if let match = sentence.range(of: #"(\d)\s*(hours|hour|stunden|stunde|h)\b"#, options: .regularExpression),

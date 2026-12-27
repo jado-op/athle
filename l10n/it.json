@@ -8042,5 +8042,7 @@
  "Only %@": "Solo %@",
  "Your plan as it is": "Il tuo piano così com’è",
  "Your plan goes back to what it was": "Il tuo piano torna com’era",
- "Easy movement stays there if you feel like it.": "Un po’ di movimento leggero resta lì, se ne hai voglia."
+ "Easy movement stays there if you feel like it.": "Un po’ di movimento leggero resta lì, se ne hai voglia.",
+ "You said %@ minutes. The shortest useful version takes about %@.": "Hai detto %@ minuti. La versione utile più breve dura circa %@.",
+ "You said you have %@ minutes. The shortest useful version takes about %@, warm-up included.": "Hai detto che hai %@ minuti. La versione utile più breve dura circa %@, riscaldamento incluso."
 }

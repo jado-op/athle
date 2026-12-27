@@ -7011,6 +7011,7 @@
 "You said %@ %@ %@%@." = "Du hast gesagt: %@ %@ %@%@.";
 "You said %@ %@ a bit tired, so leg work is lighter today." = "Du hast gesagt, %@ %@ etwas müde, deshalb ist die Beinarbeit heute leichter.";
 "You said %@ %@ still very tired, so today stays away from hard leg work, jumps and sprints." = "Du hast gesagt, %@ %@ noch sehr müde, deshalb gibt es heute keine harte Beinarbeit, keine Sprünge und keine Sprints.";
+"You said %@ minutes. The shortest useful version takes about %@." = "Du hast %@ Minuten gesagt. Die kürzeste sinnvolle Version dauert etwa %@.";
 "You said %@ was hard%@." = "Du hast gesagt, %@ war hart%@.";
 "You said gym after a short, easy practice, so this is a full development session: %@." = "Du hast nach einem kurzen, lockeren Teamtraining Gym gewählt, deshalb ist das eine volle Aufbaueinheit: %@.";
 "You said gym today, so this is your main development session: %@." = "Du hast heute Gym gewählt, deshalb ist das deine Hauptaufbaueinheit: %@.";
@@ -7029,6 +7030,7 @@
 "You said you can't train" = "Du hast gesagt, dass du nicht trainieren kannst";
 "You said you can't train today. Rest is part of the plan." = "Du hast gesagt, dass du heute nicht trainieren kannst. Ruhe gehört zum Plan.";
 "You said you have %@ minutes, so the session is built for that time: the most important work first, the rest left out." = "Du hast gesagt, dass du %@ Minuten hast, deshalb ist die Einheit für diese Zeit gebaut: das Wichtigste zuerst, der Rest fällt weg.";
+"You said you have %@ minutes. The shortest useful version takes about %@, warm-up included." = "Du hast gesagt, dass du %@ Minuten hast. Die kürzeste sinnvolle Version dauert etwa %@, Aufwärmen inklusive.";
 "You said you're ill or under a new restriction, so there's no added training today." = "Du hast gesagt, dass du krank bist oder eine neue Einschränkung hast, deshalb gibt es heute kein zusätzliches Training.";
 "You said your legs are still tired" = "Du hast gesagt, dass deine Beine noch müde sind";
 "You said your upper body is still tired" = "Du hast gesagt, dass dein Oberkörper noch müde ist";

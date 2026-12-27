@@ -7011,6 +7011,7 @@
 "You said %@ %@ %@%@." = "Tu as dit %@ %@ %@%@.";
 "You said %@ %@ a bit tired, so leg work is lighter today." = "Tu as dit %@ %@ un peu fatigué, donc le travail de jambes est plus léger aujourd'hui.";
 "You said %@ %@ still very tired, so today stays away from hard leg work, jumps and sprints." = "Tu as dit %@ %@ encore très fatigué, donc aujourd'hui évite le travail intense des jambes, les sauts et les sprints.";
+"You said %@ minutes. The shortest useful version takes about %@." = "Tu as dit %@ minutes. La version utile la plus courte prend environ %@.";
 "You said %@ was hard%@." = "Tu as dit que %@ était dur%@.";
 "You said gym after a short, easy practice, so this is a full development session: %@." = "Tu as dit salle après un entraînement court et facile, donc c'est une séance de développement complète : %@.";
 "You said gym today, so this is your main development session: %@." = "Tu as dit salle aujourd'hui, donc c'est ta principale séance de développement : %@.";
@@ -7029,6 +7030,7 @@
 "You said you can't train" = "Tu as dit que tu ne peux pas t'entraîner";
 "You said you can't train today. Rest is part of the plan." = "Tu as dit que tu ne peux pas t'entraîner aujourd'hui. Le repos fait partie du plan.";
 "You said you have %@ minutes, so the session is built for that time: the most important work first, the rest left out." = "Tu as dit que tu as %@ minutes, donc la séance est construite pour ce temps : le travail le plus important d'abord, le reste mis de côté.";
+"You said you have %@ minutes. The shortest useful version takes about %@, warm-up included." = "Tu as dit que tu as %@ minutes. La version utile la plus courte prend environ %@, échauffement compris.";
 "You said you're ill or under a new restriction, so there's no added training today." = "Tu as dit que tu es malade ou sous une nouvelle restriction, donc pas d'entraînement en plus aujourd'hui.";
 "You said your legs are still tired" = "Tu as dit que tes jambes sont encore fatiguées";
 "You said your upper body is still tired" = "Tu as dit que ton haut du corps est encore fatigué";

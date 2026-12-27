@@ -139,7 +139,7 @@ enum TellModelReader {
                 guard !tags.isEmpty else { unread.append(item.words); continue }
                 out.append(.equipment(from: when ?? today, days: (1...30).contains(item.days) ? item.days : 1, tags: tags))
             case "timeAvailable":
-                guard (10...180).contains(item.minutes) else { unread.append(item.words); continue }
+                guard (5...180).contains(item.minutes) else { unread.append(item.words); continue }
                 out.append(.time(day: when ?? today, minutes: item.minutes))
             default:
                 if !item.words.isEmpty { unread.append(item.words) }

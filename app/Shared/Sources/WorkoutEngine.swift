@@ -897,7 +897,7 @@ public enum SessionPlanner {
             // First sessions back: the chosen length, ten minutes shorter (the
             // builder then fills that time, not the full one).
             duration = gym.length.minutes - (day.gymComeback && gym.length != .quick ? 10 : 0)
-            if let told = day.context.minutes, told < duration { duration = max(10, told); add(.availableTimeToday) }
+            if let told = day.context.minutes, told < duration { duration = max(5, told); add(.availableTimeToday) }
         }
 
         // 4. What for.
@@ -949,6 +949,11 @@ public enum SessionPlanner {
             conditioningMinutes = max(10, duration - 10)
         default:
             break
+        }
+
+        // The minutes the athlete said they have include the warm-up and the easy end (`prescribe` has its own minimum).
+        if let told = day.context.minutes, [.conditioning, .recovery].contains(type) {
+            conditioningMinutes = min(conditioningMinutes, max(6, told - 6))
         }
 
         // In season the strength work keeps its intensity and loses volume
@@ -1077,8 +1082,8 @@ public enum SessionPlanner {
             // The athlete said how long they have today: the session is rebuilt
             // for that time (fewer blocks by priority), not cut off at the end.
             add(.availableTimeToday)
-            minutes = max(10, told)
-        } else if let available = day.availableMinutes, available < minutes, type != .rest {
+            minutes = max(5, told)
+        } else if day.context.minutes == nil, let available = day.availableMinutes, available < minutes, type != .rest {
             add(.limitedTime)
             minutes = max(10, available)
         }

@@ -8042,5 +8042,7 @@
  "Only %@": "Seulement %@",
  "Your plan as it is": "Ton plan tel qu’il est",
  "Your plan goes back to what it was": "Ton plan redevient comme avant",
- "Easy movement stays there if you feel like it.": "Un peu de mouvement facile reste possible si tu en as envie."
+ "Easy movement stays there if you feel like it.": "Un peu de mouvement facile reste possible si tu en as envie.",
+ "You said %@ minutes. The shortest useful version takes about %@.": "Tu as dit %@ minutes. La version utile la plus courte prend environ %@.",
+ "You said you have %@ minutes. The shortest useful version takes about %@, warm-up included.": "Tu as dit que tu as %@ minutes. La version utile la plus courte prend environ %@, échauffement compris."
 }

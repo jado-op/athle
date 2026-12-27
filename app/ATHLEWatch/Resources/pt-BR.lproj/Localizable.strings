@@ -7011,6 +7011,7 @@
 "You said %@ %@ %@%@." = "Você disse %@ %@ %@%@.";
 "You said %@ %@ a bit tired, so leg work is lighter today." = "Você disse que %@ %@ um pouco cansado, então o trabalho de pernas fica mais leve hoje.";
 "You said %@ %@ still very tired, so today stays away from hard leg work, jumps and sprints." = "Você disse que %@ %@ ainda muito cansado, então hoje fica longe de trabalho pesado de pernas, saltos e sprints.";
+"You said %@ minutes. The shortest useful version takes about %@." = "Você disse %@ minutos. A versão útil mais curta leva cerca de %@.";
 "You said %@ was hard%@." = "Você disse que %@ foi pesado%@.";
 "You said gym after a short, easy practice, so this is a full development session: %@." = "Você disse academia depois de um treino curto e leve, então esta é uma sessão de desenvolvimento completa: %@.";
 "You said gym today, so this is your main development session: %@." = "Você disse academia hoje, então esta é a sua principal sessão de desenvolvimento: %@.";
@@ -7029,6 +7030,7 @@
 "You said you can't train" = "Você disse que não pode treinar";
 "You said you can't train today. Rest is part of the plan." = "Você disse que não pode treinar hoje. Descansar faz parte do plano.";
 "You said you have %@ minutes, so the session is built for that time: the most important work first, the rest left out." = "Você disse que tem %@ minutos, então a sessão é montada para esse tempo: o trabalho mais importante primeiro, o resto fica de fora.";
+"You said you have %@ minutes. The shortest useful version takes about %@, warm-up included." = "Você disse que tem %@ minutos. A versão útil mais curta leva cerca de %@, com o aquecimento incluído.";
 "You said you're ill or under a new restriction, so there's no added training today." = "Você disse que está doente ou com uma nova restrição, então não há treino adicional hoje.";
 "You said your legs are still tired" = "Você disse que suas pernas ainda estão cansadas";
 "You said your upper body is still tired" = "Você disse que a parte superior do corpo ainda está cansada";

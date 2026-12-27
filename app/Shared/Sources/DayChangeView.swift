@@ -163,6 +163,12 @@ struct DayChangeView: View {
                             .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    if let short = tooShort(preview) {
+                        Text(short)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AppTheme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if offersMovement(preview) {
                         Text("Easy movement stays there if you feel like it.")
                             .font(.subheadline)
@@ -203,10 +209,16 @@ struct DayChangeView: View {
         // A fixed day has said it all, unless the days after it move.
         if todayNote(preview) != nil { return preview.differences.isEmpty ? nil : tr("Only the days ahead change.") }
         guard !preview.changes.isEmpty else { return tr("Your plan as it is") }
-        if preview.changesNothing { return tr("It already fits what you said.") }
+        if preview.changesNothing { return tooShort(preview) == nil ? tr("It already fits what you said.") : nil }
         guard moved else { return tr("Only the days ahead change.") }
         guard let was else { return tr("Before: no workout") }
         return tr("Before: \(AppLanguage.t(was.title)), \(was.minutes) min")
+    }
+
+    /// Even the shortest useful version takes longer than the time there is: said plainly, never a plan that can't be done.
+    private func tooShort(_ preview: DayChanges.Preview) -> String? {
+        guard todayNote(preview) == nil, let now, let said = now.timeSaid else { return nil }
+        return tr("You said \(said) minutes. The shortest useful version takes about \(now.minutes).")
     }
 
     /// A day that can't move, said before the athlete wonders why.
@@ -222,7 +234,7 @@ struct DayChangeView: View {
 
     private func spokenPlan(_ preview: DayChanges.Preview) -> String {
         let plan = todayNote(preview) ?? ([dayTitle(preview)] + (now.map { [tr("\($0.minutes) min")] } ?? [])).joined(separator: ", ")
-        return [plan, earlierLine(preview)].compactMap { $0 }.joined(separator: ". ")
+        return [plan, earlierLine(preview), tooShort(preview)].compactMap { $0 }.joined(separator: ". ")
     }
 
     // MARK: The answers

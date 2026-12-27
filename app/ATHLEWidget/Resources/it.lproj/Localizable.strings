@@ -7011,6 +7011,7 @@
 "You said %@ %@ %@%@." = "Hai detto %@ %@ %@%@.";
 "You said %@ %@ a bit tired, so leg work is lighter today." = "Hai detto che %@ %@ ancora un po' stanche, quindi oggi il lavoro per le gambe è più leggero.";
 "You said %@ %@ still very tired, so today stays away from hard leg work, jumps and sprints." = "Hai detto che %@ %@ ancora molto stanche, quindi oggi niente lavoro intenso per le gambe, salti e sprint.";
+"You said %@ minutes. The shortest useful version takes about %@." = "Hai detto %@ minuti. La versione utile più breve dura circa %@.";
 "You said %@ was hard%@." = "Hai detto che %@ era duro%@.";
 "You said gym after a short, easy practice, so this is a full development session: %@." = "Hai detto palestra dopo un allenamento di squadra breve e facile, quindi questa è una sessione di sviluppo completa: %@.";
 "You said gym today, so this is your main development session: %@." = "Hai detto palestra oggi, quindi questa è la tua sessione di sviluppo principale: %@.";
@@ -7029,6 +7030,7 @@
 "You said you can't train" = "Hai detto che non puoi allenarti";
 "You said you can't train today. Rest is part of the plan." = "Hai detto che oggi non puoi allenarti. Il riposo fa parte del piano.";
 "You said you have %@ minutes, so the session is built for that time: the most important work first, the rest left out." = "Hai detto che hai %@ minuti, quindi la sessione è costruita per quel tempo: prima il lavoro più importante, il resto lasciato fuori.";
+"You said you have %@ minutes. The shortest useful version takes about %@, warm-up included." = "Hai detto che hai %@ minuti. La versione utile più breve dura circa %@, riscaldamento incluso.";
 "You said you're ill or under a new restriction, so there's no added training today." = "Hai detto che sei malato o hai una nuova restrizione, quindi oggi nessun allenamento aggiunto.";
 "You said your legs are still tired" = "Hai detto che le gambe sono ancora stanche";
 "You said your upper body is still tired" = "Hai detto che la parte superiore è ancora stanca";

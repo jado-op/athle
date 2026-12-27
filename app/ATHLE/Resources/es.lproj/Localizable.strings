@@ -7011,6 +7011,7 @@
 "You said %@ %@ %@%@." = "Dijiste %@ %@ %@%@.";
 "You said %@ %@ a bit tired, so leg work is lighter today." = "Dijiste %@ %@ un poco cansado, así que hoy el trabajo de piernas es más ligero.";
 "You said %@ %@ still very tired, so today stays away from hard leg work, jumps and sprints." = "Dijiste %@ %@ aún muy cansado, así que hoy se evita el trabajo duro de piernas, los saltos y los sprints.";
+"You said %@ minutes. The shortest useful version takes about %@." = "Dijiste %@ minutos. La versión útil más corta dura unos %@.";
 "You said %@ was hard%@." = "Dijiste que %@ fue duro%@.";
 "You said gym after a short, easy practice, so this is a full development session: %@." = "Dijiste gimnasio tras un entrenamiento de equipo corto y suave, así que esta es una sesión de desarrollo completa: %@.";
 "You said gym today, so this is your main development session: %@." = "Dijiste gimnasio hoy, así que esta es tu sesión principal de desarrollo: %@.";
@@ -7029,6 +7030,7 @@
 "You said you can't train" = "Dijiste que no puedes entrenar";
 "You said you can't train today. Rest is part of the plan." = "Dijiste que hoy no puedes entrenar. El descanso es parte del plan.";
 "You said you have %@ minutes, so the session is built for that time: the most important work first, the rest left out." = "Dijiste que tienes %@ minutos, así que la sesión está hecha para ese tiempo: lo más importante primero, el resto fuera.";
+"You said you have %@ minutes. The shortest useful version takes about %@, warm-up included." = "Dijiste que tienes %@ minutos. La versión útil más corta dura unos %@, con el calentamiento incluido.";
 "You said you're ill or under a new restriction, so there's no added training today." = "Dijiste que estás enfermo o con una nueva restricción, así que hoy no hay entrenamiento adicional.";
 "You said your legs are still tired" = "Dijiste que tus piernas siguen cansadas";
 "You said your upper body is still tired" = "Dijiste que tu tren superior sigue cansado";

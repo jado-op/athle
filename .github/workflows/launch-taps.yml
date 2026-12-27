@@ -1,0 +1,84 @@
+name: launch-taps
+
+# A measurement, not a gate (Project 1B §1): do taps made right after launch get lost? The two journeys that each failed once,
+# many times over, on a quiet and on a deliberately busy simulator, fresh installs included, plus what the main thread does
+# in the first seconds. Read-only token, no secrets, no signing, nothing is published.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**', 'codex/**']
+    paths:
+      - '.github/workflows/launch-taps.yml'
+      - 'app/ATHLEUITests/LaunchTapsUITests.swift'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: launch-taps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  taps:
+    name: ${{ matrix.load }}
+    runs-on: macos-26
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        load: [quiet, busy]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Use the newest Xcode
+        run: |
+          newest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          if [ -n "$newest" ]; then sudo xcode-select -s "$newest/Contents/Developer"; fi
+          xcodebuild -version
+      - uses: actions/setup-node@v4
+        with: {node-version: '20'}
+      - run: brew install xcodegen
+      - run: cd content && npm ci && npm run build
+      - run: cd app && xcodegen generate --spec project.yml
+      - name: Build for testing
+        working-directory: app
+        run: set -o pipefail; xcodebuild build-for-testing -project ATHLE.xcodeproj -scheme ATHLE -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO | grep -E "error:|BUILD|TEST" | tail -40
+      - name: Tap right after launch, again and again
+        run: |
+          set -uo pipefail
+          APP=$(find app/build/Build/Products -maxdepth 2 -name 'ATHLE.app' -path '*iphonesimulator*' | head -1)
+          rm -rf "$APP/PlugIns" "$APP/Watch"
+          RT=$(xcrun simctl list runtimes available | grep iOS | tail -1 | grep -oE 'com\.apple[^ ]+')
+          UDID=$(xcrun simctl create taps com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$RT" || xcrun simctl create taps com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro "$RT")
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          mkdir -p out; sysctl -n hw.ncpu
+          fresh() {
+            xcrun simctl uninstall "$UDID" com.studentathlete.app || true
+            xcrun simctl install "$UDID" "$APP"
+            DATA=$(xcrun simctl get_app_container "$UDID" com.studentathlete.app data)
+            mkdir -p "$DATA/Library/Application Support/packs"; cp content/dist/*.json "$DATA/Library/Application Support/packs/"
+          }
+          taps() { # name, rounds
+            (cd app && TEST_RUNNER_AOS_TAPS=$2 xcodebuild test-without-building -project ATHLE.xcodeproj -scheme ATHLE -destination "id=$UDID" \
+              -derivedDataPath build -resultBundlePath "../$1.xcresult" -only-testing:ATHLEUITests/LaunchTapsUITests CODE_SIGNING_ALLOWED=NO) > "out/$1.log" 2>&1 || echo "::warning::$1 ended badly"
+            grep -h '^TAP' "out/$1.log" | sed "s/^TAP/TAP ${{ matrix.load }} $1/" | tee -a out/taps.txt
+            xcrun xcresulttool export attachments --path "$1.xcresult" --output-path "out/$1" || true
+          }
+          HOGS=""
+          if [ "${{ matrix.load }}" = busy ]; then for _ in $(seq $(( $(sysctl -n hw.ncpu) * 2 ))); do yes > /dev/null & HOGS="$HOGS $!"; done; fi
+          for n in 1 2 3; do fresh; taps "fresh$n" 1; done
+          taps repeat 12
+          # What the main thread does in the first seconds of a cold start.
+          for tab in campus workout; do
+            xcrun simctl terminate "$UDID" com.studentathlete.app || true
+            PID=$(xcrun simctl launch "$UDID" com.studentathlete.app -demoData -tab $tab | awk '{print $2}')
+            sample "$PID" 8 5 -file "out/sample-$tab.txt" || true
+          done
+          [ -z "$HOGS" ] || kill $HOGS
+          echo; echo "lost, late or broken:"; grep -v 'result=ok' out/taps.txt || echo none
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch-taps-${{ matrix.load }}
+          path: out/
+          retention-days: 14

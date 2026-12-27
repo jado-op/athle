@@ -8042,5 +8042,7 @@
  "Only %@": "%@のみ",
  "Your plan as it is": "現在のプラン",
  "Your plan goes back to what it was": "プランが元に戻ります",
- "Easy movement stays there if you feel like it.": "よければ、軽く体を動かすメニューも使えます。"
+ "Easy movement stays there if you feel like it.": "よければ、軽く体を動かすメニューも使えます。",
+ "You said %@ minutes. The shortest useful version takes about %@.": "%@分と答えました。効果のある最短の内容は約%@分です。",
+ "You said you have %@ minutes. The shortest useful version takes about %@, warm-up included.": "%@分あると答えました。効果のある最短の内容は、ウォームアップを含めて約%@分です。"
 }
