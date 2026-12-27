@@ -52,8 +52,10 @@ public enum DemoData {
     /// Seeds one soccer midfielder with three weeks of check-ins, logged
     /// sessions and two upcoming games — only if the store is empty.
     public static func seedIfNeeded(context: ModelContext, now: Date = .now) {
-        guard isEnabled, ((try? context.fetchCount(FetchDescriptor<Athlete>())) ?? 0) == 0 else { return }
+        guard isEnabled else { return }
         let calendar = Calendar.current
+        defer { practiceToday(now: now, calendar: calendar) }
+        guard ((try? context.fetchCount(FetchDescriptor<Athlete>())) ?? 0) == 0 else { return }
 
         let athlete = Athlete(
             appleUserId: "demo", displayName: "Maya", birthDate: calendar.date(byAdding: .year, value: -16, to: now) ?? now,
@@ -162,6 +164,15 @@ public enum DemoData {
         AcademyStore.save(state)
     }
 
+    /// For pictures and films: practice today, whatever weekday it is. On every launch that asks for it, also when the demo
+    /// athlete is already there.
+    private static func practiceToday(now: Date, calendar: Calendar) {
+        guard ProcessInfo.processInfo.arguments.contains("-demoPracticeToday") else { return }
+        let today = calendar.component(.weekday, from: now)
+        PracticeSchedule.weekdays.insert(today)
+        PracticeTimes.all[today] = PracticeTime(start: 16 * 60, end: 18 * 60)
+    }
+
     /// Campus, Mindset, tests and the schedule, so every screen looks lived-in.
     private static func seedProgress(now: Date, calendar: Calendar) {
         let defaults = UserDefaults.standard
@@ -171,12 +182,6 @@ public enum DemoData {
         PracticeSchedule.weekdays = [2, 4, 5]
         PracticeTimes.all = [2: PracticeTime(start: 16 * 60, end: 18 * 60), 4: PracticeTime(start: 16 * 60, end: 18 * 60),
                              5: PracticeTime(start: 15 * 60 + 30, end: 17 * 60 + 30)]
-        // For pictures and films: practice today, whatever weekday it is.
-        if ProcessInfo.processInfo.arguments.contains("-demoPracticeToday") {
-            let today = calendar.component(.weekday, from: now)
-            PracticeSchedule.weekdays.insert(today)
-            PracticeTimes.all[today] = PracticeTime(start: 16 * 60, end: 18 * 60)
-        }
         Struggles.selected = [.acceleration, .strength]
         let types = SportPractice.types(for: "soccer")
         for back in 1...35 {

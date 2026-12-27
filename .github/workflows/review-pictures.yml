@@ -87,7 +87,7 @@ jobs:
             cp content/dist/*.json "$DATA/Library/Application Support/packs/"
             (cd app && TEST_RUNNER_AOS_REVIEW=$size TEST_RUNNER_AOS_TZ=$ZONE xcodebuild test-without-building -project ATHLE.xcodeproj -scheme ATHLE \
               -destination "id=$UDID" -derivedDataPath build -resultBundlePath "../$size.xcresult" \
-              -only-testing:ATHLEUITests/ReviewPicturesUITests/${{ inputs.walk || 'testDayChange' }} -only-testing:ATHLEUITests/ReviewPicturesUITests/testAccessibilityAudit CODE_SIGNING_ALLOWED=NO | grep -E 'error:|passed|failed|Executed' | tail -40) || FAILED=1
+              -only-testing:ATHLEUITests/ReviewPicturesUITests/${{ inputs.walk || 'testDayChange' }} -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditDayChange -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditWorkout -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditTell -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditHome CODE_SIGNING_ALLOWED=NO | grep -E 'error:|passed|failed|Executed|Restarting|crash|exceeded' | tail -40) || FAILED=1
             xcrun xcresulttool export attachments --path "$size.xcresult" --output-path "out/$size" || FAILED=1
             # The same page in motion, then with Reduce Motion on.
             if [ "$size" = usual ]; then

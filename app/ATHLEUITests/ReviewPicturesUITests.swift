@@ -46,10 +46,10 @@ final class ReviewPicturesUITests: XCTestCase {
     /// Project 1: what's different, what would change, kept, taken back.
     func testDayChange() {
         // The week plan starts on the region's first weekday (Monday in the UK, Sunday in the US), so both are walked.
-        var looks = [Look(name: "en", arguments: ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB", "-ui.language", "en"]), Look(name: "de", arguments: Self.german), Look(name: "en-dark", arguments: Self.english + ["-ui.darkMode", "YES"]),
+        var looks = [Look(name: "en-dark", arguments: Self.english + ["-ui.darkMode", "YES"]), Look(name: "en", arguments: ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB", "-ui.language", "en"]), Look(name: "de", arguments: Self.german),
                      Look(name: "en-large", arguments: Self.english + Self.largest)]
         if env["AOS_REVIEW"] == "small" { looks.append(Look(name: "ja", arguments: ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP", "-ui.language", "ja"])) }
-        // One look keeps the demo week as it is (Sunday: no practice); the others have practice today.
+        // The first look keeps the demo week as it is (Sunday: no practice); from then on there is practice today.
         looks = looks.map { $0.name == "en-dark" ? $0 : Look(name: $0.name, arguments: $0.arguments + ["-demoPracticeToday"]) }
         for look in looks {
             launch(look, ["-tab", "workout"])
@@ -92,32 +92,32 @@ final class ReviewPicturesUITests: XCTestCase {
 
     /// Apple's own check (contrast, touch size, names, text that is cut off or doesn't grow), written down for a person to
     /// judge. It is not VoiceOver used by a person, and says nothing about the reading order.
-    func testAccessibilityAudit() throws {
-        let screens: [(String, [String])] = [
-            ("day-change", ["-tab", "workout", "-sheet", "dayPreview"]), ("workout", ["-tab", "workout"]), ("home", ["-tab", "today"]),
-            ("tell", ["-tab", "academy", "-sheet", "tell", "-intent.tellText", "I have 20 minutes and no equipment."]),
-        ]
+    /// One test per screen: on Home the check took the whole test process down, and the screens after it were never looked at.
+    func testAuditDayChange() { audit("day-change", ["-tab", "workout", "-sheet", "dayPreview"]) }
+    func testAuditWorkout() { audit("workout", ["-tab", "workout"]) }
+    func testAuditTell() { audit("tell", ["-tab", "academy", "-sheet", "tell", "-intent.tellText", "I have 20 minutes and no equipment."]) }
+    func testAuditHome() { audit("home", ["-tab", "today"]) }
+
+    private func audit(_ name: String, _ arguments: [String]) {
         for look in [Look(name: "en", arguments: Self.english), Look(name: "en-dark", arguments: Self.english + ["-ui.darkMode", "YES"]),
                      Look(name: "en-large", arguments: Self.english + Self.largest)] {
-            for (name, arguments) in screens {
-                launch(look, arguments)
-                Thread.sleep(forTimeInterval: 10)
-                var found: [String] = []
-                // Apple's check can give up on a screen by itself; that is written down as "not checked", never as "nothing found".
-                do {
-                    try app.performAccessibilityAudit { issue in
-                        let element = issue.element.map { "\($0.elementType.rawValue) “\($0.label)” \($0.frame)" } ?? "no element"
-                        found.append("\(issue.compactDescription) | \(element)")
-                        return true
-                    }
-                } catch {
-                    found.append("NOT CHECKED: \(error)")
+            launch(look, arguments)
+            Thread.sleep(forTimeInterval: 10)
+            var found: [String] = []
+            // Apple's check can give up on a screen by itself; that is written down as "not checked", never as "nothing found".
+            do {
+                try app.performAccessibilityAudit { issue in
+                    let element = issue.element.map { "\($0.elementType.rawValue) “\($0.label)” \($0.frame)" } ?? "no element"
+                    found.append("\(issue.compactDescription) | \(element)")
+                    return true
                 }
-                let list = XCTAttachment(string: found.isEmpty ? "nothing found" : found.joined(separator: "\n"))
-                list.name = "audit-\(look.name)-\(name)-text"
-                list.lifetime = .keepAlways
-                add(list)
+            } catch {
+                found.append("NOT CHECKED: \(error)")
             }
+            let list = XCTAttachment(string: found.isEmpty ? "nothing found" : found.joined(separator: "\n"))
+            list.name = "audit-\(look.name)-\(name)-text"
+            list.lifetime = .keepAlways
+            add(list)
         }
     }
 
