@@ -8,13 +8,16 @@ public struct SessionHistoryView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var catalogue = Catalogue()
     @State private var editing: Session?
+    /// A workout on its way out (B089): its row goes first, then it is deleted.
+    @State private var hiddenId: String?
 
     public init() {}
 
     /// §4: free shows the last 30 days; Pro shows everything.
     private var visibleSessions: [Session] {
-        guard let cutoff = ProGate.historyCutoff(isPro: ProAccess.isPro) else { return sessions }
-        return sessions.filter { $0.startedAt >= cutoff }
+        let shown = sessions.filter { !SessionRemoval.isGone($0) && $0.clientId != hiddenId }
+        guard let cutoff = ProGate.historyCutoff(isPro: ProAccess.isPro) else { return shown }
+        return shown.filter { $0.startedAt >= cutoff }
     }
 
     private var weeks: [(start: Date, sessions: [Session])] {
@@ -70,6 +73,10 @@ public struct SessionHistoryView: View {
             }
             .appScreen()
             .task { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
+            .onReceive(NotificationCenter.default.publisher(for: SessionRemoval.leaving)) { note in
+                if let open = editing, SessionRemoval.isLeaving(note, open.clientId) { editing = nil }
+                hiddenId = note.object as? String
+            }
             .sheet(item: $editing) { session in SessionEditSheet(session: session, catalogue: catalogue) }
             .sheetBar(onClose: { dismiss() })
         }
@@ -79,20 +86,32 @@ public struct SessionHistoryView: View {
 struct SessionDetailView: View {
     let session: Session
     let catalogue: Catalogue
+    /// Kept apart from the model: a deleted one must not be read (B089).
+    private let clientId: String
+
+    init(session: Session, catalogue: Catalogue) {
+        self.session = session
+        self.catalogue = catalogue
+        clientId = session.clientId
+    }
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @State private var confirmingDelete = false
     @State private var editing = false
+    /// The workout is going away ("Yes, this was practice"): the page draws nothing and closes itself.
+    @State private var leaving = false
 
     /// Deletes the workout here, keeps a restore from bringing it back, and
     /// removes the server copy when online (best effort; a restore still skips it).
     private func deleteSession() {
-        let clientId = session.clientId
+        let clientId = clientId
         let wasBackedUp = session.syncedAt != nil
         let context = modelContext
         let doomed = session
         CloudSync.discard(sessionClientId: clientId)
+        // B101: its push-ups leave the counter with it.
+        for set in session.sets { PushUpStore.removeWorkoutSet(id: set.clientId) }
         if HealthWorkoutInbox.isTold(session) { AthleteContextStore.forgetToldWorkout(on: session.startedAt) }
         // Leave the screen first: a view must never draw a deleted model.
         dismiss()
@@ -100,6 +119,8 @@ struct SessionDetailView: View {
             try? await Task.sleep(nanoseconds: 450_000_000)
             context.delete(doomed)
             try? context.save()
+            // The plan, the calendar and the push-up row read the day again without it.
+            NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
             guard wasBackedUp, let token = try? KeychainTokenStore().read() else { return }
             try? await APIClient(baseURL: AppConfig.backendBaseURL).deleteSession(clientId: clientId, sessionToken: token)
         }
@@ -154,6 +175,18 @@ struct SessionDetailView: View {
     }
 
     var body: some View {
+        Group {
+            if leaving || SessionRemoval.isGone(session) { Color.clear.appScreen() } else { page }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: SessionRemoval.leaving)) { note in
+            guard SessionRemoval.isLeaving(note, clientId) else { return }
+            leaving = true
+            editing = false
+            dismiss()
+        }
+    }
+
+    private var page: some View {
         ScrollView {
             // Title block → 24 → the summary; the cards 12 apart; the delete footer 40 below them.
             VStack(alignment: .leading, spacing: Space.s) {
@@ -182,14 +215,15 @@ struct SessionDetailView: View {
                         .foregroundStyle(AppTheme.secondaryText)
                     }
                     .padding(.vertical, Space.xs)
-                } else {
+                } else if session.syncedAt == nil {
+                    // F342: the line shows only when a workout is not backed up yet.
                     HStack(spacing: Space.xs) {
-                        Image(systemName: session.syncedAt != nil ? "checkmark.icloud" : "icloud.slash")
+                        Image(systemName: "icloud.slash")
                             .accessibilityHidden(true)
-                        Text(session.syncedAt != nil ? "Backed up" : "Saved on this phone — backs up next time you're online")
+                        Text("Saved on this phone — backs up next time you're online")
                     }
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(session.syncedAt != nil ? AppTheme.green : AppTheme.secondaryText)
+                    .foregroundStyle(AppTheme.secondaryText)
                     .padding(.vertical, Space.xxs)
                 }
 

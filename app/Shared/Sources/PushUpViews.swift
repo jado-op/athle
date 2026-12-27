@@ -86,6 +86,14 @@ struct PushUpCard: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { log = PushUpStore.load() }
         }
+        // B100: a workout closing, a Watch tap or an edited set writes the counter somewhere else; read it again.
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).receive(on: RunLoop.main)) { _ in
+            let fresh = PushUpStore.load()
+            if fresh != log { log = fresh }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: WeeklyPlan.inputsChanged).receive(on: RunLoop.main)) { _ in
+            log = PushUpStore.load()
+        }
         // Open past midnight: today starts at 0.
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
             log = PushUpStore.load()
@@ -223,6 +231,7 @@ struct PushUpCard: View {
             }
         }
         .chartYScale(domain: 0...Double(high) * 1.12)
+        .modifier(NarrowStart(first: bars.first?.start, count: bars.count, weekly: weekly))
     }
 
     /// Today's bar (this week's, when weekly) is lit; the past is the same ember, quieter. A touched bar takes the light.
@@ -323,7 +332,11 @@ struct PushUpRow: View {
         .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         .sensoryFeedback(Haptics.up, trigger: added)
         .onAppear { log = PushUpStore.load() }
-        // Workout sets and the Watch add to the counter too (B100).
+        // Workout sets, an edited or deleted workout and the Watch change the counter too (B100).
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).receive(on: RunLoop.main)) { _ in
+            let fresh = PushUpStore.load()
+            if fresh != log { log = fresh }
+        }
         .onReceive(NotificationCenter.default.publisher(for: WeeklyPlan.inputsChanged)) { _ in log = PushUpStore.load() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { log = PushUpStore.load() } }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
@@ -398,5 +411,22 @@ private struct RisingTen: View {
                     done()
                 }
             }
+    }
+}
+
+
+/// N025: with fewer than a week of bars the plot gets a week's width, so one day is a slim bar, not a block.
+private struct NarrowStart: ViewModifier {
+    let first: Date?
+    let count: Int
+    let weekly: Bool
+
+    func body(content: Content) -> some View {
+        if !weekly, count < 7, let first,
+           let end = Calendar.current.date(byAdding: .day, value: 7, to: first) {
+            content.chartXScale(domain: first...end)
+        } else {
+            content
+        }
     }
 }

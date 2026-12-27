@@ -68,11 +68,16 @@ struct WorkoutEditorView: View {
                 Section {
                     TextField("Name", text: $draft.title)
                         .font(.title3.weight(.semibold))
-                    Label(tr("About \(draft.estimatedMinutes) min · \(draft.items.count) exercises"), systemImage: "clock")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
+                    // N090: nothing to time, swap or reorder in an empty workout.
+                    if !draft.items.isEmpty {
+                        Label(tr("About \(draft.estimatedMinutes) min · \(draft.items.count) exercises"), systemImage: "clock")
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
+                    }
                 } footer: {
-                    Text("Tap an exercise to change its sets, reps and rest. ⇄ swaps it for another, swipe left removes it, and Reorder lets you drag them into a new order.")
+                    if !draft.items.isEmpty {
+                        Text("Tap an exercise to change its sets, reps and rest. ⇄ swaps it for another, swipe left removes it, and Reorder lets you drag them into a new order.")
+                    }
                 }
                 .listRowBackground(AppTheme.card)
 
@@ -98,6 +103,7 @@ struct WorkoutEditorView: View {
                         Text("Exercises")
                         Spacer()
                         #if os(iOS)
+                        if !draft.items.isEmpty {
                         Button {
                             if fullAccess {
                                 withAnimation { editMode = editMode == .active ? .inactive : .active }
@@ -113,6 +119,7 @@ struct WorkoutEditorView: View {
                         }
                         .font(.subheadline.weight(.semibold))
                         .textCase(nil)
+                        }
                         #endif
                     }
                 }
@@ -587,9 +594,31 @@ struct ShareWorkoutSheet: View {
             }
             .appScreen()
             .sheetBar(onClose: { dismiss() })
-            .onAppear { code = workout.shareCode }
+            .onAppear {
+                // B099: a code shows only while the workout is still the version that was shared.
+                code = Self.sharedVersionIsCurrent(workout) ? workout.shareCode : nil
+            }
             .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .shareWorkouts)
         }
+    }
+
+    private static func signatureKey(_ workout: CustomWorkout) -> String { "share.signature.\(workout.id.uuidString)" }
+
+    /// What was shared: the title and the exercises, as text (additive key; older shares have none and stay trusted).
+    private static func signature(_ workout: CustomWorkout) -> String {
+        // Sorted keys: without them the same workout can encode in another order after a restart and its code would vanish.
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        let data = (try? encoder.encode(workout.items)) ?? Data()
+        // FNV-1a: stable between launches (Swift's hashValue is not).
+        var hash: UInt64 = 14_695_981_039_346_656_037
+        for byte in data { hash = (hash ^ UInt64(byte)) &* 1_099_511_628_211 }
+        return workout.title + "|" + String(data.count) + "|" + String(hash)
+    }
+
+    private static func sharedVersionIsCurrent(_ workout: CustomWorkout) -> Bool {
+        guard let saved = UserDefaults.standard.string(forKey: signatureKey(workout)) else { return true }
+        return saved == signature(workout)
     }
 
     private func share() async {
@@ -602,6 +631,7 @@ struct ShareWorkoutSheet: View {
         do {
             let new = try await apiClient.shareWorkout(workout, sportSlug: athlete.activeSport?.sportSlug, sessionToken: token)
             code = new
+            UserDefaults.standard.set(Self.signature(workout), forKey: Self.signatureKey(workout))
             onShared(new)
         } catch {
             message = "Couldn't share it — check your connection and try again."

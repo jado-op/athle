@@ -73,6 +73,8 @@ public struct RigPoseView: View {
                     withAnimation(.easeInOut(duration: Self.fadeSeconds)) { shown = (visible + 1) % stills.count }
                     holdToken += 1
                 }
+                // B005: the quiet figure (live workout) must not swallow the card's tap.
+                .allowsHitTesting(detailed)
                 if detailed && stills.count > 1 {
                     HStack(spacing: Space.xs) {
                         HStack(spacing: Space.xxs) {

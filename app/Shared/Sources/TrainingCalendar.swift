@@ -27,15 +27,35 @@ public enum TrainingCalendar {
         public var state: State
         public var title: String
         public var detail: String?
+        /// A game's own id, so its row can open it (N055). Optional: saved plan records from before decode as nil.
+        public var gameID: String? = nil
+        /// A played or past game that has no result yet: its row offers "Add result" (N055).
+        public var resultMissing: Bool? = nil
 
-        public init(kind: Kind, state: State, title: String, detail: String? = nil) {
+        public init(kind: Kind, state: State, title: String, detail: String? = nil, gameID: String? = nil, resultMissing: Bool? = nil) {
             self.kind = kind
             self.state = state
             self.title = title
             self.detail = detail
+            self.gameID = gameID
+            self.resultMissing = resultMissing
         }
 
         public var id: String { "\(kind.rawValue)-\(state.rawValue)-\(title)-\(detail ?? "")" }
+    }
+
+    /// A game on a day: its id, whether it was played (a result or the evening's rating exists) and the result in words.
+    public struct GameInfo: Sendable, Equatable {
+        public var id: String?
+        public var played: Bool
+        /// "Won 3–1", "Placed 2": nil while there is no result.
+        public var result: String?
+
+        public init(id: String? = nil, played: Bool = false, result: String? = nil) {
+            self.id = id
+            self.played = played
+            self.result = result
+        }
     }
 
     /// Everything the app knows about one day, gathered by the screen.
@@ -51,6 +71,8 @@ public enum TrainingCalendar {
         public var practiceScheduled: String?
         /// Games that day: "Match · 3:00 pm", home or away.
         public var games: [(title: String, detail: String?)] = []
+        /// What the screen knows about each game above, by position (B102, N055). Empty = nothing known.
+        public var gameInfo: [GameInfo] = []
         /// The workout planned for the day (today: the one every screen shows).
         public var plannedWorkout: (title: String, minutes: Int)?
         /// Why nothing can happen: "Can't train", "Sick", "Away".
@@ -63,8 +85,13 @@ public enum TrainingCalendar {
     public static func items(_ facts: Facts) -> [Item] {
         var items: [Item] = []
         let past = facts.when == .past
-        for game in facts.games {
-            items.append(Item(kind: .game, state: past ? .done : .planned, title: game.title, detail: game.detail))
+        for (index, game) in facts.games.enumerated() {
+            let info = index < facts.gameInfo.count ? facts.gameInfo[index] : GameInfo()
+            // A game played earlier today is done, not "still to come" (B102).
+            let done = past || info.played
+            let detail = [game.detail, info.result].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+            items.append(Item(kind: .game, state: done ? .done : .planned, title: game.title, detail: detail.isEmpty ? nil : detail,
+                              gameID: info.id, resultMissing: done && info.id != nil && info.result == nil ? true : nil))
         }
         let workouts = facts.workoutsDone.filter { !$0.mobility }
         for workout in workouts {
