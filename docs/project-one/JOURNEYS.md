@@ -53,7 +53,11 @@ the first seconds the app's own longest piece of work on the main thread is abou
 had left a kept change over the workout, which pushes the row "Something different today?" down behind the floating tab bar. XCTest calls such a row tappable and taps
 its middle, and there the bar is. A person sees the bar and scrolls first, so this is a fault of the test, not of the app. "Training"
 on Campus also stands right at the bar's edge, so the two older failures fit the same cause; they kept no record of the screen, so for them it stays likely, not proven.
-The tests now scroll a button clear of the bar before they tap it, and `LaunchTapsUITests.testATapBehindTheTabBar` shows where such a tap goes.
+The tests now scroll a button clear of the bar before they tap it.
+
+**Repeated on purpose** (run 52094763468): a Workout row was put behind the bar three times. Each time XCTest called it tappable and each time the tap opened Campus instead,
+exactly like the failure. "Training" on Campus stands with its middle 24 points below the bar's upper edge at every start. The same run made the early taps 60 more times on a busy
+simulator **without the exercise library**, the state the failing tests ran in: all 60 opened their page (half within 2.0 s, slowest 2.4 s). No sign of a fault in the app was left.
 
 **A third failure had a proven cause in the app** (run 52082259461, "told two things"). A page that is open when the exercise library
 arrives never noticed it, and Tell ATHLE then offered "Apply 2 changes" without showing the plan first. An athlete meets this on a new
