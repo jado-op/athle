@@ -88,6 +88,32 @@ final class ReviewPicturesUITests: XCTestCase {
         }
     }
 
+    /// Apple's own check (contrast, touch size, names, text that is cut off or doesn't grow), written down for a person to
+    /// judge. It is not VoiceOver used by a person, and says nothing about the reading order.
+    func testAccessibilityAudit() throws {
+        let screens: [(String, [String])] = [
+            ("day-change", ["-tab", "workout", "-sheet", "dayPreview"]), ("workout", ["-tab", "workout"]), ("home", ["-tab", "today"]),
+            ("tell", ["-tab", "academy", "-sheet", "tell", "-intent.tellText", "I have 20 minutes and no equipment."]),
+        ]
+        for look in [Look(name: "en", arguments: Self.english), Look(name: "en-dark", arguments: Self.english + ["-ui.darkMode", "YES"]),
+                     Look(name: "en-large", arguments: Self.english + Self.largest)] {
+            for (name, arguments) in screens {
+                launch(look, arguments)
+                Thread.sleep(forTimeInterval: 10)
+                var found: [String] = []
+                try app.performAccessibilityAudit { issue in
+                    let element = issue.element.map { "\($0.elementType.rawValue) “\($0.label)” \($0.frame)" } ?? "no element"
+                    found.append("\(issue.compactDescription) | \(element)")
+                    return true
+                }
+                let list = XCTAttachment(string: found.isEmpty ? "nothing found" : found.joined(separator: "\n"))
+                list.name = "audit-\(look.name)-\(name)-text"
+                list.lifetime = .keepAlways
+                add(list)
+            }
+        }
+    }
+
     /// Filmed by the workflow: every answer tapped, one taken back, two in quick succession. Only what a film can show.
     func testDayChangeFilm() {
         launch(Look(name: "film", arguments: Self.english), ["-tab", "workout", "-sheet", "dayChange"])
