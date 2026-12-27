@@ -1,7 +1,7 @@
 name: launch-taps
 
 # A measurement, not a gate (Project 1B §1): do taps made right after launch get lost? The two journeys that each failed once,
-# many times over, on a quiet and on a deliberately busy simulator, fresh installs included, plus what the main thread does
+# many times over, on a quiet, a deliberately busy and a simulator without exercises, fresh installs included, plus what the main thread does
 # in the first seconds. Read-only token, no secrets, no signing, nothing is published.
 on:
   workflow_dispatch:
@@ -26,7 +26,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        load: [quiet, busy]
+        # quiet and busy: 120 of 120 taps opened their page (run 52076821365). Both had the exercise library, the two failures
+        # had none, so this round leaves it out.
+        load: [empty]
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -55,6 +57,7 @@ jobs:
           fresh() {
             xcrun simctl uninstall "$UDID" com.studentathlete.app || true
             xcrun simctl install "$UDID" "$APP"
+            [ "${{ matrix.load }}" = empty ] && return
             DATA=$(xcrun simctl get_app_container "$UDID" com.studentathlete.app data)
             mkdir -p "$DATA/Library/Application Support/packs"; cp content/dist/*.json "$DATA/Library/Application Support/packs/"
           }
@@ -65,7 +68,7 @@ jobs:
             xcrun xcresulttool export attachments --path "$1.xcresult" --output-path "out/$1" || true
           }
           HOGS=""
-          if [ "${{ matrix.load }}" = busy ]; then for _ in $(seq $(( $(sysctl -n hw.ncpu) * 2 ))); do yes > /dev/null & HOGS="$HOGS $!"; done; fi
+          if [ "${{ matrix.load }}" != quiet ]; then for _ in $(seq $(( $(sysctl -n hw.ncpu) * 2 ))); do yes > /dev/null & HOGS="$HOGS $!"; done; fi
           for n in 1 2 3; do fresh; taps "fresh$n" 1; done
           taps repeat 12
           # What the main thread does in the first seconds of a cold start.
