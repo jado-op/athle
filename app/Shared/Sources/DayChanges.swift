@@ -154,14 +154,18 @@ enum DayChanges {
         }
         // What it replaces goes first, by the same way "Undo" takes it.
         if let record = shown.instead { takeBack(record, athlete: athlete) }
-        if !shown.changes.isEmpty { keep(shown.changes, athlete: athlete) }
+        if !shown.changes.isEmpty {
+            // A corrected change is measured against the plan without it, not against its first version.
+            keep(shown.changes, athlete: athlete, minutesBefore: shown.instead.map(\.minutesBefore) ?? shown.before.day(.now)?.workout?.minutes,
+                 minutesAfter: shown.after.day(.now)?.workout?.minutes)
+        }
         PlanStore.shared.rebuild(for: athlete, announce: false)
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
         return .kept
     }
 
     /// Saves the changes and how to take them back.
-    static func keep(_ changes: [DayChange], athlete: Athlete? = nil) {
+    static func keep(_ changes: [DayChange], athlete: Athlete? = nil, minutesBefore: Int? = nil, minutesAfter: Int? = nil) {
         let changes = latest(changes)
         let keys = Set(changes.map { DayKey.of($0.day) }).sorted()
         let before = keys.map(DayState.now), events = AthleteContextStore.all
@@ -173,7 +177,8 @@ enum DayChanges {
         records.append(Record(day: DayKey.of(.now), changes: changes, before: before, after: keys.map(DayState.now),
                               added: all.filter { !known.contains($0.id) }.map(\.id),
                               replaced: all.filter { open.contains($0.id) && $0.status == .superseded }.map(\.id),
-                              gamesBefore: games, gamesAfter: athlete.map { state(of: $0, on: keys) }))
+                              gamesBefore: games, gamesAfter: athlete.map { state(of: $0, on: keys) },
+                              minutesBefore: minutesBefore, minutesAfter: minutesAfter))
         Self.records = records
     }
 
@@ -283,6 +288,9 @@ enum DayChanges {
         /// The competitions of those days before and after (nil: kept before games could be changed here).
         var gamesBefore: [GameState]?
         var gamesAfter: [GameState]?
+        /// How long today's workout was without these changes, and with them (nil: no workout, or kept before this was noted).
+        var minutesBefore: Int?
+        var minutesAfter: Int?
     }
 
     /// One competition as it was: enough to bring it back exactly, results included (they are kept by its id).
@@ -317,6 +325,14 @@ enum DayChanges {
             return calendar.isDateInToday(date) ? words : dayName(date, calendar: calendar) + ": " + words
         }
         .joined(separator: "\n")
+    }
+
+    /// The kept change and what it did to today: "20 minutes · was 46 min". A few minutes either way are within the estimate and stay out.
+    static func facts(_ record: Record, calendar: Calendar = .current) -> String {
+        let words = facts(record.changes, calendar: calendar)
+        guard let before = record.minutesBefore, let after = record.minutesAfter, abs(before - after) >= 5,
+              record.changes.allSatisfy({ calendar.isDateInToday($0.day) }) else { return words }
+        return words + " · " + tr("was \(before) min")
     }
 
     static func dayName(_ date: Date, calendar: Calendar = .current) -> String {

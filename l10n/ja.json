@@ -8268,5 +8268,6 @@
  "Remove %@ and all its results?": "%@とすべての結果を削除しますか？",
  "The minutes are an estimate for sets, rest and moving between exercises. You may need more or less.": "時間はセット、休憩、種目の移動を見積もったものです。実際は前後することがあります。",
  "What isn't certain?": "確かでないことは？",
- "You haven't checked in today, so this plan doesn't know how you feel.": "今日はまだチェックインしていないので、このプランはあなたの体調を知りません。"
+ "You haven't checked in today, so this plan doesn't know how you feel.": "今日はまだチェックインしていないので、このプランはあなたの体調を知りません。",
+ "was %@ min": "変更前%@分"
 }

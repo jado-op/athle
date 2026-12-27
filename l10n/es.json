@@ -8268,5 +8268,6 @@
  "Remove %@ and all its results?": "¿Quitar %@ y todos sus resultados?",
  "The minutes are an estimate for sets, rest and moving between exercises. You may need more or less.": "Los minutos son una estimación de series, descansos y cambios de ejercicio. Puede que necesites más o menos.",
  "What isn't certain?": "¿Qué no es seguro?",
- "You haven't checked in today, so this plan doesn't know how you feel.": "Hoy no has hecho el check-in, así que este plan no sabe cómo te sientes."
+ "You haven't checked in today, so this plan doesn't know how you feel.": "Hoy no has hecho el check-in, así que este plan no sabe cómo te sientes.",
+ "was %@ min": "antes %@ min"
 }

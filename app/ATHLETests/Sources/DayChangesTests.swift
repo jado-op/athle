@@ -184,6 +184,27 @@ final class DayChangesTests: XCTestCase {
 
     // MARK: 8, 15 · corrections and undo
 
+    /// The line over the changed workout says what the change did, measured against the plan without it, also after a correction.
+    func testTheKeptLineSaysWhatTheWorkoutWas() async throws {
+        let library = try library(), athlete = try athlete()
+        let usual = try XCTUnwrap(plan(athlete, library).day(.now)?.workout?.minutes)
+        let shown = await DayChanges.preview([DayChange(.minutes(15), day: day(0))], athlete: athlete, catalogue: library)
+        _ = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
+        let first = try XCTUnwrap(DayChanges.last)
+        XCTAssertEqual(first.minutesBefore, usual)
+        XCTAssertEqual(first.minutesAfter, shown.after.day(.now)?.workout?.minutes)
+        XCTAssertGreaterThanOrEqual(abs(usual - (first.minutesAfter ?? usual)), 5, "the example no longer changes the length")
+        XCTAssertTrue(DayChanges.facts(first).hasSuffix("was \(usual) min"), DayChanges.facts(first))
+
+        let corrected = await DayChanges.preview([DayChange(.minutes(25), day: day(0))], instead: first, athlete: athlete, catalogue: library)
+        _ = await DayChanges.confirm(corrected, athlete: athlete, catalogue: library)
+        XCTAssertEqual(DayChanges.last?.minutesBefore, usual, "measured against the first version of the change")
+
+        var close = first
+        close.minutesAfter = usual - 4
+        XCTAssertEqual(DayChanges.facts(close), DayChanges.facts(close.changes))
+    }
+
     func testUndoGivesTheOldPlanBack() async throws {
         let library = try library(), athlete = try athlete()
         let original = plan(athlete, library)

@@ -654,7 +654,7 @@ struct DayChangedLine: View {
                                 }
                                 .font(.footnote.weight(.medium))
                                 .foregroundStyle(AppTheme.secondaryText)
-                                Text(DayChanges.facts(record.changes))
+                                Text(DayChanges.facts(record))
                                     .font(.subheadline)
                                     .foregroundStyle(AppTheme.ink)
                                     .multilineTextAlignment(.leading)
