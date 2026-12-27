@@ -90,9 +90,9 @@ Also read [hooks/games.md](../hooks/games.md).
 
 ### F212 · Add a game: ask, don't guess, and show what changed
 
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
+- **Status:** open
 - **Package:** 5, new Home and week · **Kind:** redesign
-- **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `70d06e9`, `68d3213`
+- **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `2129b54`, `70d06e9`, `68d3213`
 - **Files:** `app/Shared/Sources/CompetitionViews.swift`, `app/Shared/Sources/WeekBendView.swift`
 - **After:** CH09, CH10
 - **Note:** part of CH20

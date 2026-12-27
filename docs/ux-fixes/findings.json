@@ -112,7 +112,7 @@
  {
   "id": "B005",
   "title": "Live workout: tapping the exercise figure does nothing",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "6",
   "kind": "bugfix",
@@ -124,9 +124,6 @@
    "KL04"
   ],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B005": {
     "at": "app/Shared/Sources/RigPoseView.swift:73",
@@ -237,7 +234,7 @@
  {
   "id": "B010",
   "title": "Health charts for daily totals: touching just right of a dot shows the next day",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "11",
   "kind": "bugfix",
@@ -247,9 +244,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B010": {
     "at": "app/Shared/Sources/HealthWidgetView.swift:250",
@@ -2372,7 +2366,7 @@
  {
   "id": "B085",
   "title": "The big set values stay English in every other language",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "3",
   "kind": "l10n",
@@ -2384,9 +2378,6 @@
    "F155"
   ],
   "note": "part of CH11",
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B085": {
     "at": "app/Shared/Sources/LiveSet.swift:37",
@@ -2419,7 +2410,7 @@
  {
   "id": "B086",
   "title": "Lock Screen stays on \"Rest 0:00\" after the rest is over",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "6",
   "kind": "bugfix",
@@ -2429,9 +2420,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B086": {
     "at": "app/Shared/Sources/WorkoutActivity.swift:42",
@@ -2449,7 +2437,7 @@
  {
   "id": "B087",
   "title": "\"Talk to ATHLE\" says it is listening when the microphone is not allowed",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "6",
   "kind": "bugfix",
@@ -2459,9 +2447,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B087": {
     "at": "app/Shared/Sources/WorkoutVoiceListener.swift:45",
@@ -2507,7 +2492,7 @@
  {
   "id": "B089",
   "title": "Turning a Health workout into practice (or \"Not training\") from its detail page leaves a deleted workout on screen: likely crash",
-  "status": "started",
+  "status": "open",
   "area": "live",
   "package": "0e",
   "kind": "bugfix",
@@ -2518,11 +2503,9 @@
   "alsoReportedAs": [],
   "note": "report section 11 lists it as a dead end (likely crash) though not in the 0e table",
   "alreadyTouchedIn": [
+   "c310a7e",
    "1287b61",
    "b3da7cd"
-  ],
-  "branch": [
-   "fix/progress"
   ],
   "bug": {
    "B089": {
@@ -2587,7 +2570,7 @@
  {
   "id": "B091",
   "title": "Logging practice for a second sport overwrites the first sport's log of that day",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "1",
   "kind": "bugfix",
@@ -2597,12 +2580,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "alreadyTouchedIn": [
-   "34053e2"
-  ],
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B091": {
     "at": "app/Shared/Sources/ProgressTabView.swift:954",
@@ -2761,7 +2738,7 @@
  {
   "id": "B096",
   "title": "Scheduled practice is missing from the strip, calendar, Edit week and tomorrow's plan until the season starts",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "5",
   "kind": "bugfix",
@@ -2773,9 +2750,6 @@
    "B155"
   ],
   "note": "part of CH20",
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B096": {
     "at": "app/Shared/Sources/ProgressTabView.swift:102",
@@ -2845,7 +2819,7 @@
  {
   "id": "B098",
   "title": "Editing a practice log silently drops data and adds invented numbers",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "1",
   "kind": "bugfix",
@@ -2855,9 +2829,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B098": {
     "at": "app/Shared/Sources/ProgressTabView.swift:953",
@@ -2875,7 +2846,7 @@
  {
   "id": "B099",
   "title": "After editing a shared workout, \"Share\" still shows the old code, so friends get the old version",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "12",
   "kind": "bugfix",
@@ -2885,9 +2856,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B099": {
     "at": "app/Shared/Sources/WorkoutCustomizeViews.swift:590",
@@ -2905,7 +2873,7 @@
  {
   "id": "B100",
   "title": "Push-ups done in a workout don't appear on the push-up card when the workout closes",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "5",
   "kind": "bugfix",
@@ -2915,9 +2883,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B100": {
     "at": "app/Shared/Sources/PushUpViews.swift:76",
@@ -2935,7 +2900,7 @@
  {
   "id": "B101",
   "title": "Deleting a workout leaves its push-ups in the counter, and push-up sets added with the pencil are never counted",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "5",
   "kind": "bugfix",
@@ -2945,9 +2910,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B101": {
     "at": "app/Shared/Sources/SessionHistoryView.swift:98",
@@ -2964,7 +2926,7 @@
  {
   "id": "B102",
   "title": "Today's game stays \"Still to come\" after it was played and rated",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "5",
   "kind": "bugfix",
@@ -2974,9 +2936,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B102": {
     "at": "app/Shared/Sources/TrainingCalendar.swift:76",
@@ -3277,7 +3236,7 @@
  {
   "id": "B113",
   "title": "HRV in the Health cards compares one single reading with a usual made of daily averages",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "11",
   "kind": "bugfix",
@@ -3287,9 +3246,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B113": {
     "at": "app/Shared/Sources/HealthMetric.swift:461",
@@ -3332,7 +3288,7 @@
  {
   "id": "B115",
   "title": "A faster sprint is shown as \"+0.20 s\"",
-  "status": "started",
+  "status": "open",
   "area": "progress",
   "package": "11",
   "kind": "bugfix",
@@ -3341,9 +3297,9 @@
   ],
   "dependsOn": [],
   "alsoReportedAs": [],
-  "note": "",
-  "branch": [
-   "fix/progress"
+  "note": "Review 2026-12-27: the tile it names is gone and PerformanceRecord.improvement has no caller. Looks obsolete, confirm.",
+  "alreadyTouchedIn": [
+   "29e9291"
   ],
   "bug": {
    "B115": {
@@ -3769,7 +3725,7 @@
  {
   "id": "B130",
   "title": "Bedtimes ignore the phone's 12-hour clock",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "11",
   "kind": "bugfix",
@@ -3779,9 +3735,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B130": {
     "at": "app/Shared/Sources/HealthMetric.swift:589",
@@ -4361,7 +4314,7 @@
  {
   "id": "B154",
   "title": "A game without a start time shows as \"12:00 AM\"",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "5",
   "kind": "bugfix",
@@ -4371,9 +4324,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "part of CH20",
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B154": {
     "at": "app/Shared/Sources/ProgressTabView.swift:107",
@@ -4646,7 +4596,7 @@
  {
   "id": "B167",
   "title": "Practice times from the team calendar are missing in the week and for bedtime",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "5",
   "kind": "bugfix",
@@ -4656,9 +4606,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B167": {
     "at": "app/Shared/Sources/WorkoutModes.swift:71",
@@ -6525,7 +6472,7 @@
  {
   "id": "B235",
   "title": "Timed test results cannot be typed as 6:12, the keyboard has no colon",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "12",
   "kind": "bugfix",
@@ -6535,9 +6482,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "bug": {
    "B235": {
     "at": "app/Shared/Sources/BenchmarkViews.swift:479",
@@ -7728,7 +7672,7 @@
  {
   "id": "N025",
   "title": "Push-up chart with one day is one huge block",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "5",
   "kind": "bugfix",
@@ -7740,9 +7684,6 @@
    "KL08"
   ],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "seen": {
    "N025": {
     "problem": "On the first day the chart shows nothing useful and looks like a graphics error.",
@@ -8299,7 +8240,7 @@
  {
   "id": "N055",
   "title": "Past game days hide the result",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "12",
   "kind": "bugfix",
@@ -8312,9 +8253,6 @@
    "KL16"
   ],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "seen": {
    "N055": {
     "problem": "The calendar knows the game but not how it ended, and it offers a practice log instead of the game's result.",
@@ -8353,7 +8291,7 @@
  {
   "id": "N057",
   "title": "'Nothing on this day.' directly above a check-in from that day",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "5",
   "kind": "copy",
@@ -8366,9 +8304,6 @@
    "N064"
   ],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "seen": {
    "N057": {
     "problem": "The empty message is wrong as soon as a check-in follows it.",
@@ -8510,7 +8445,7 @@
  {
   "id": "N065",
   "title": "Practice shows 'effort 3/5 · went 4/5' without explanation",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "12",
   "kind": "copy",
@@ -8523,9 +8458,6 @@
    "KL17"
   ],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "seen": {
    "N065": {
     "problem": "Two bare scores with no hint which end is good. By the project notes, effort is asked as 0 to 10 in the evening and the workout check, so this is a second scale for the same thing. The line also breaks with a stray dot at the start of the second line.",
@@ -8713,9 +8645,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "PainFilter.swift unchanged at 0f4eecb",
-  "branch": [
-   "fix/progress"
-  ],
   "seen": {
    "N074": {
     "problem": "While knee pain is open, the app offers a session with a full-depth squat hold and says nothing about the knee on the visible page. This contradicts its own pain promise, so it is rated as a safety issue.",
@@ -8878,7 +8807,7 @@
  {
   "id": "N082",
   "title": "Skill plans: step icons look like buttons, skill icons do not fit the skill",
-  "status": "started",
+  "status": "built",
   "area": "misc",
   "package": "12",
   "kind": "bugfix",
@@ -9000,7 +8929,7 @@
  {
   "id": "N090",
   "title": "Empty new workout shows a time and a Reorder button",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "9",
   "kind": "bugfix",
@@ -9010,9 +8939,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "seen": {
    "N090": {
     "problem": "There is nothing yet to time, swap or reorder. The real next step, 'Add an exercise', comes last.",
@@ -9368,7 +9294,7 @@
  {
   "id": "F012",
   "title": "Parent email and consent page in the family's language",
-  "status": "started",
+  "status": "built",
   "area": "misc",
   "package": "8",
   "kind": "server",
@@ -11912,7 +11838,7 @@
  {
   "id": "F082",
   "title": "Practice log: three answers, nothing chosen beforehand",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "12",
   "kind": "redesign",
@@ -11924,9 +11850,6 @@
   ],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/progress"
-  ],
   "redesign": {
    "F082": {
     "screen": "Log a practice",
@@ -14272,7 +14195,7 @@
  {
   "id": "F212",
   "title": "Add a game: ask, don't guess, and show what changed",
-  "status": "started",
+  "status": "open",
   "area": "games",
   "package": "5",
   "kind": "redesign",
@@ -14287,11 +14210,9 @@
   "alsoReportedAs": [],
   "note": "part of CH20",
   "alreadyTouchedIn": [
+   "2129b54",
    "70d06e9",
    "68d3213"
-  ],
-  "branch": [
-   "fix/progress"
   ],
   "redesign": {
    "F212": {
@@ -15036,7 +14957,7 @@
  {
   "id": "F235",
   "title": "Goals in plain words, six first",
-  "status": "started",
+  "status": "built",
   "area": "misc",
   "package": "12",
   "kind": "copy",
@@ -15047,9 +14968,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/misc"
-  ],
   "redesign": {
    "F235": {
     "screen": "Me > My Development Goals",
@@ -16138,7 +16056,7 @@
  {
   "id": "F268",
   "title": "Say 'Pro' before the tap, not after",
-  "status": "started",
+  "status": "open",
   "area": "progress",
   "package": "12",
   "kind": "copy",
@@ -16150,9 +16068,10 @@
   ],
   "dependsOn": [],
   "alsoReportedAs": [],
-  "note": "",
-  "branch": [
-   "fix/progress"
+  "note": "Done: calendar and practice form. Open: Performances, games hub, TeamViews.",
+  "alreadyTouchedIn": [
+   "c310a7e",
+   "23d060f"
   ],
   "redesign": {
    "F268": {
@@ -16655,7 +16574,7 @@
  {
   "id": "F284",
   "title": "Reminders page: say what arrives, not what it is called",
-  "status": "started",
+  "status": "built",
   "area": "misc",
   "package": "12",
   "kind": "copy",
@@ -16665,9 +16584,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/misc"
-  ],
   "redesign": {
    "F284": {
     "screen": "Me > Reminders",
@@ -17496,7 +17412,7 @@
  {
   "id": "F309",
   "title": "Set a text budget and check it automatically",
-  "status": "started",
+  "status": "built",
   "area": "misc",
   "package": "3",
   "kind": "l10n",
@@ -17506,9 +17422,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/misc"
-  ],
   "redesign": {
    "F309": {
     "screen": "Whole app",
@@ -17804,7 +17717,7 @@
  {
   "id": "F320",
   "title": "System alert about a changed icon covers the first screen",
-  "status": "started",
+  "status": "built",
   "area": "misc",
   "package": "0e",
   "kind": "bugfix",
@@ -17816,13 +17729,6 @@
    "F318"
   ],
   "note": "part of CH06",
-  "alreadyTouchedIn": [
-   "02cb9dc",
-   "02cb9dc"
-  ],
-  "branch": [
-   "fix/misc"
-  ],
   "redesign": {
    "F320": {
     "screen": "Welcome and every first launch, December to February",
@@ -18393,7 +18299,7 @@
  {
   "id": "F338",
   "title": "Skill plan appears after one tap, not three pages",
-  "status": "started",
+  "status": "built",
   "area": "misc",
   "package": "12",
   "kind": "redesign",
@@ -18499,7 +18405,7 @@
  {
   "id": "F342",
   "title": "Past workouts say what they were",
-  "status": "started",
+  "status": "open",
   "area": "progress",
   "package": "12",
   "kind": "redesign",
@@ -18511,9 +18417,9 @@
    "CH04"
   ],
   "alsoReportedAs": [],
-  "note": "",
-  "branch": [
-   "fix/progress"
+  "note": "Done: backup line. Open: SessionRow title, pencil in the list row.",
+  "alreadyTouchedIn": [
+   "0d402b9"
   ],
   "redesign": {
    "F342": {
@@ -20279,7 +20185,7 @@
  {
   "id": "XD02",
   "title": "D2: remove \"up 40 % on your four-week average\"; show \"This week 4 h 10 min. A usual week for you is about 3 h.\"",
-  "status": "started",
+  "status": "built",
   "area": "misc",
   "package": "3",
   "kind": "copy",
@@ -20288,10 +20194,7 @@
   ],
   "dependsOn": [],
   "alsoReportedAs": [],
-  "note": "At once per decision 4. Dominik N15",
-  "branch": [
-   "fix/misc"
-  ]
+  "note": "At once per decision 4. Dominik N15"
  },
  {
   "id": "XD03",
@@ -20345,7 +20248,7 @@
  {
   "id": "XD09",
   "title": "D9: tired muscles leave the practice form",
-  "status": "started",
+  "status": "built",
   "area": "progress",
   "package": "12",
   "kind": "redesign",
@@ -20356,10 +20259,7 @@
    "CH04"
   ],
   "alsoReportedAs": [],
-  "note": "",
-  "branch": [
-   "fix/progress"
-  ]
+  "note": ""
  },
  {
   "id": "XD10",

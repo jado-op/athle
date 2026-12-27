@@ -1,72 +1,7 @@
-# Open: Logging, history, progress (35)
+# Open: Logging, history, progress (11)
 
 Sorted by package (0 first). Line numbers are from master `a17ef04`; on this branch search for the name.
 Also read [hooks/progress.md](../hooks/progress.md).
-
-### B091 · Logging practice for a second sport overwrites the first sport's log of that day
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 1, nothing gets lost · **Kind:** bugfix
-- **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `34053e2`
-- **Files:** `app/Shared/Sources/ProgressTabView.swift`
-
-- **Where:** app/Shared/Sources/ProgressTabView.swift:954
-- **Severity:** blocks
-- **Second check:** confirmed
-- **Steps:** Athlete with two sports. Today's soccer practice is logged. Open "Edit today's practice" (or the day's "Edit this practice"), tap the Basketball chip, fill it in and save.
-- **What happens:** The soccer log is gone; only a basketball log exists for the day. The effort, minutes and mood of the soccer log are also carried into the basketball form.
-- **Expected:** Each sport keeps its own log for the day, and switching the chip shows that sport's log or an empty form.
-- **Cause:** `existing` is set only in init for the active sport. The chip changes only sportSlug and types. save() reuses existing.id, and PracticeLogStore.save filters out every log with that id, so the first sport's log is removed.
-- **Fix:** As proposed. Reloading `existing` on the chip tap also makes "Delete this log" act on the sport shown.
-- **First proposal (the fix above wins):** When the chip is tapped, set `existing = PracticeLogStore.log(on: DayKey.of(date), sportSlug: sport.sportSlug)` and reload all fields from it (or reset them). In save() reuse the id only when `existing?.sportSlug == sportSlug`.
-
-### B098 · Editing a practice log silently drops data and adds invented numbers
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 1, nothing gets lost · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/ProgressTabView.swift`
-
-- **Where:** app/Shared/Sources/ProgressTabView.swift:953
-- **Severity:** annoying
-- **Second check:** confirmed
-- **Steps:** 1) A practice was saved with a kind ("Dry land"), or has a note while the switch is on Quick Log: open it, change the mood, save. 2) A log without minutes, or a new log: open and save without touching length or effort.
-- **What happens:** 1) The kind is always lost. In Quick Log the note, ratings and tired muscles are lost too. 2) The log now says 90 minutes and effort 3/5 although nobody entered that.
-- **Expected:** Fields that are not shown keep their value, and nothing unsaid is saved as an answer.
-- **Cause:** save() builds a new PracticeLog whose init has no kind, so kind is always lost, and a log without minutes becomes 90. Correction: logs with tired muscles or ratings open in Detailed Log, so those are lost only if the athlete switches to Quick Log; a note-only log loses its note directly in Quick Log. On a brand-new log, 90 min and effort 3 are visible presets, not silent.
-- **Fix:** Start from the existing log and set only visible fields, keeping kind, note, ratings and muscles in Quick Log. Keep minutes nil when they were nil and the athlete didn't touch the stepper. Leaving effort unset on a new log is a separate design choice.
-- **First proposal (the fix above wins):** Start from the existing log: `var log = existing ?? PracticeLog(…)`, set only the fields that were visible, and leave kind, note, ratings and muscles untouched in Quick Log. Make minutes optional ("not said") and write it only when set or known from the schedule. Require or mark the effort instead of presetting 3.
-
-### B085 · The big set values stay English in every other language
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 3, honest from day 1 · **Kind:** l10n
-- **Files:** `app/Shared/Sources/LiveSet.swift`
-- **Same finding:** F155 (closed with this one)
-- **Note:** part of CH11
-
-**From B085**
-- **Where:** app/Shared/Sources/LiveSet.swift:37
-- **Severity:** annoying
-- **Second check:** confirmed
-- **Steps:** Set the app language to German and open an exercise with reps, or a one-side hold.
-- **What happens:** The largest text on the card reads "8 reps each side · 60 kg", "0:30 each side" or "10 jumps".
-- **Expected:** Translated, for example "8 Wdh. pro Seite · 60 kg".
-- **Cause:** LiveSet.values uses plain interpolation. Text(String) looks up the finished sentence ("8 reps each side"), and l10n/en.json has no such keys: only " each side", "%@ of %@ jumps" and "+%@ reps" come close. An unknown key comes back in English.
-- **Fix:** As proposed. LiveSet and Localization are both in the engine source list, so tr() works there; LiveSetTests expect the English text and stay valid in English.
-- **First proposal (the fix above wins):** Use whole sentences with tr(): "\(reps) reps", "\(reps) reps each side", "1 rep", "1 rep each side", "\(clock) each side", "\(contacts) jumps", "1 jump". Then run l10n extract, translate and build. Already noted as B7 in w1-area-live.md, re-checked.
-
-**From F155**
-- **Screen:** Live workout: set values
-- **Problem:** A German, Spanish or Japanese 13-year-old reads '8 reps each side' as the main instruction, between otherwise translated text.
-- **Solution:** Return whole translated sentences with tr for each case (times, reps, each side, jumps), and do the same in DoseFormatter. Extract, translate and build together with the copy changes above.
-- **Text before:** German app: '8 reps each side · 10 kg'
-- **Text after:** German app: '8-mal pro Seite · 10 kg' (first 3 workouts), then '8 Wdh. pro Seite · 10 kg'
-- **Who it hits:** All users not using English
-- **Seen:** code:LiveSet.swift values() builds '8 reps', ' each side' and 'jumps' without tr; no '%@ reps' key in l10n/de.json (checked). Not seen on a German device
-- **Effort:** small
-- **Effect:** high
-- **Risk:** LiveSet is covered by the harness; its expected English strings change.
-- **Better if:** l10n status shows no open keys and the live screen has no English word in German
 
 ### F289 · One word per thing for training
 
@@ -87,112 +22,6 @@ Also read [hooks/progress.md](../hooks/progress.md).
 - **Risk:** Reasons are built from short code phrases, so each needs a grammar check in 7 languages. Coaches and experienced lifters keep the exact terms on the detail page.
 - **Moves to:** Exact terms live on the exercise detail page and in Learn.
 - **Better if:** A 13-year-old can read the whole Workout card aloud and explain it.
-
-### B096 · Scheduled practice is missing from the strip, calendar, Edit week and tomorrow's plan until the season starts
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 5, new Home and week · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/ProgressTabView.swift`
-- **Same finding:** B155 (closed with this one)
-- **Note:** part of CH20
-
-**From B096**
-- **Where:** app/Shared/Sources/ProgressTabView.swift:102
-- **Severity:** annoying
-- **Second check:** confirmed
-- **Steps:** Set a season that starts in the future (pre-season) and practice days Mon/Wed. Open Workout on a Wednesday.
-- **What happens:** The card can say "Your practice is today's training. Nothing to add today." while today's tile, the calendar and Edit week show "Rest". Tomorrow's plan and the evening message leave the practice out too.
-- **Expected:** A practice day the athlete entered shows everywhere, before the season as well.
-- **Cause:** facts(on:) requires date >= activeSport.seasonStart for scheduled practice on every day, not just the past. PracticeSchedule.hasPractice, used by the card and the planner, has no such limit. PlanStore.days and WeekBendView.describe use the same CalendarSource, so tomorrow's plan misses it too.
-- **Fix:** Apply the limit to the past only: `else if (facts.when != .past || date >= practiceFrom), PracticeSchedule.hasPractice(…)`.
-
-**From B155**
-- **Where:** app/Shared/Sources/ProgressTabView.swift:102
-- **Severity:** annoying
-- **Second check:** confirmed
-- **Steps:** Have a season start date in the future (pre-season or off-season). Set practice days Monday and Wednesday, add an extra training, or connect a team calendar. Open Workout, Edit week or the training calendar, and look at Home's Tomorrow.
-- **What happens:** Those days show no practice ("Rest" or only a workout), although Home's today plan says team practice, gym days move off the practice days and the next morning asks "Yesterday's practice?".
-- **Expected:** Every scheduled practice shows, the same on all screens.
-- **Cause:** ProgressTabView:102 requires date >= practiceFrom, and practiceFrom is seasonStart (line 81). PracticeSchedule.hasPractice, used by Home and by the planner's alignToSchedule, has no such limit. PlanStore builds its record from CalendarSource, so Tomorrow misses the practice too. It happens only while the season start is in the future.
-- **Fix:** Limit only the past: let from = min(practiceFrom, calendar.startOfDay(for: .now)); show the practice when date >= from && hasPractice. Extra trainings and practices from a calendar should show without any limit.
-
-### B100 · Push-ups done in a workout don't appear on the push-up card when the workout closes
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 5, new Home and week · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/PushUpViews.swift`
-
-- **Where:** app/Shared/Sources/PushUpViews.swift:76
-- **Severity:** annoying
-- **Second check:** plausible
-- **Steps:** Workout tab > start a workout with push-ups > log 2 x 12 > finish. Look at the push-up card on the same tab.
-- **What happens:** The card still shows the old number. It jumps by 24 plus 10 at the next "+10" tap, or updates only after switching tabs or leaving the app. The same happens after Watch taps, or after editing push-up sets in the history. From code reading: a full-screen cover closing does not normally trigger onAppear again underneath.
-- **Expected:** The count and chart update as soon as the workout closes.
-- **Cause:** The card holds a @State copy reloaded only in onAppear, on scenePhase active and on day change, and PushUpStore.save sends no signal. The stale count is therefore certain for Watch taps and pencil edits while the tab stays visible. After a workout it depends on whether onAppear fires again when the full-screen cover closes, which usually it does not.
-- **Fix:** As proposed. The Changed notification fixes all paths, whatever onAppear does.
-- **First proposal (the fix above wins):** Post a `PushUpStore.changed` notification from PushUpStore.save on the main thread and reload in the card with `.onReceive`, wrapped in withAnimation so the number rolls.
-
-### B101 · Deleting a workout leaves its push-ups in the counter, and push-up sets added with the pencil are never counted
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 5, new Home and week · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/SessionHistoryView.swift`
-
-- **Where:** app/Shared/Sources/SessionHistoryView.swift:98
-- **Severity:** minor
-- **Second check:** confirmed
-- **Steps:** 1) Finish a workout with 40 push-ups, then delete it in the history. 2) Open a logged workout with the pencil, "Add a set" of 15 push-ups, save.
-- **What happens:** 1) The counter and chart still show the 40. 2) The counter does not move, although changing or removing an existing set does move it.
-- **Expected:** The counter follows the logged sets, as it does for Undo and a discarded workout.
-- **Cause:** deleteSession() never calls PushUpStore.removeWorkoutSet, while LiveSessionView.discard does (line 1520). SessionEditSheet.save() inserts new SetLogs without addWorkoutSet, while changed and removed rows do update the counter.
-- **Fix:** In deleteSession(), before deleting: `for set in session.sets { PushUpStore.removeWorkoutSet(id: set.clientId) }`, and post WeeklyPlan.inputsChanged after the save. In save(), after insert: `PushUpStore.addWorkoutSet(id: set.clientId, slug: row.slug, reps: reps, setIndex: index, date: session.startedAt)`.
-
-### B102 · Today's game stays "Still to come" after it was played and rated
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 5, new Home and week · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/TrainingCalendar.swift`
-
-- **Where:** app/Shared/Sources/TrainingCalendar.swift:76
-- **Severity:** minor
-- **Second check:** confirmed
-- **Steps:** Have a match today at 3 pm, enter the result in the evening, then tap today in the week strip or calendar.
-- **What happens:** The day sheet lists the match under "Still to come" and the mark is an empty "Coming up" ring until midnight.
-- **Expected:** Once a result or rating is saved, the game shows as done under "What happened".
-- **Cause:** TrainingCalendar.items sets a game's state only from facts.when == .past, and Facts.games carries nothing about a saved result or rating. DayDetailSheet lists today's planned items under "Still to come".
-- **Fix:** Add `played: Bool` to the Facts.games tuple, set in CalendarSource.facts from CompetitionStore.results()[game.id] != nil or an evening rating, and use `past || game.played ? .done : .planned`.
-
-### B154 · A game without a start time shows as "12:00 AM"
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 5, new Home and week · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/ProgressTabView.swift`
-- **Note:** part of CH20
-
-- **Where:** app/Shared/Sources/ProgressTabView.swift:107
-- **Severity:** annoying
-- **Second check:** confirmed
-- **Steps:** Add a game and leave "I know the start time" off (the default). Look at the games hub, the week strip, Edit week, the day sheet, Home on game day and the "Today" sheet.
-- **What happens:** "Match · 12:00 AM · home", "Saturday, 12 Dec at 12:00 AM", "It's match day at 12:00 AM", "match at 12:00 AM". The same line goes into the plan record's reason ("12:00 AM · home · save everything for it"), which the Lock Screen card reads.
-- **Expected:** Only the day, no time. Home's "Next game" row already does this.
-- **Cause:** AddGameForm saves local midnight when knowsTime is false (the default). ProgressTabView:107, CompetitionViews:219, HomeView:1271 and TodayChoiceViews:69 format game.date with its time and no midnight check. PlanRecord.because puts the same detail into the plan's reason. Only gameGlance handles midnight.
-- **Fix:** As proposed, and also fix HomeView:1873, which formats game.date the same way.
-- **First proposal (the fix above wins):** Add GameTime.label(_ date: Date) -> String? that returns nil when hour and minute are 0. Use it in the four places and leave out the time part ("at …", "… · ") when it is nil.
-
-### B167 · Practice times from the team calendar are missing in the week and for bedtime
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 5, new Home and week · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/WorkoutModes.swift`
-
-- **Where:** app/Shared/Sources/WorkoutModes.swift:71
-- **Severity:** minor
-- **Second check:** confirmed
-- **Steps:** Connect a team calendar with practices, for example Tuesday 4:00 to 6:00 PM or Saturday 7:00 AM. Compare Home with the week strip, the day sheet, the evening message and tonight's bedtime.
-- **What happens:** Home shows "Team practice 4:00 PM" today, but the strip and day sheet show no time. The evening message leaves the time out and an early Saturday practice does not move the bedtime. A watch workout during that practice is not recognised by time.
-- **Expected:** The calendar's time is used everywhere.
-- **Cause:** PracticeSchedule.time(on:) reads only ExtraPractices and PracticeTimes. grep shows PracticeTimes.all is only set in DemoData. The strip and day sheet (ProgressTabView:103), the bedtime reminder (ReminderScheduler:23), the evening line and the watch-workout overlap check (HealthWorkoutInbox:452) all depend on it. Home reads the imported events separately.
-- **Fix:** In PracticeSchedule.time(on:), after the extra trainings, use the first event in ScheduleStore.imported.practices(on: date) that is not cancelled and not all-day. Build PracticeTime from its start and end minutes, with start + 90 when the end is missing or on another day.
 
 ### F080 · Push-ups as one slim row under the week
 
@@ -230,86 +59,6 @@ Also read [hooks/progress.md](../hooks/progress.md).
 - **Risk:** The owner likes the visible chart; it is one tap further away.
 - **Moves to:** Chart, total and -10 -> sheet behind the row
 - **Better if:** One black button per screen; push-up taps don't drop.
-
-### N025 · Push-up chart with one day is one huge block
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 5, new Home and week · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/PushUpViews.swift`
-- **Same finding:** KL08 (closed with this one)
-
-- **Problem:** On the first day the chart shows nothing useful and looks like a graphics error.
-- **Fix:** Show the chart from the second counted day, or cap the bar width and centre the date under it.
-- **Seen:** 227-workout-open-Add-10-push-ups.jpeg: a single bar about two thirds of the plot width, 'Dec 22' to the left of it instead of under it.
-- **Severity:** minor
-
-### N057 · 'Nothing on this day.' directly above a check-in from that day
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 5, new Home and week · **Kind:** copy
-- **Files:** `app/Shared/Sources/ProgressTabView.swift`, `app/Shared/Sources/TrainingCalendar.swift`
-- **Same finding:** N064 (closed with this one)
-
-**From N057**
-- **Problem:** The empty message is wrong as soon as a check-in follows it.
-- **Fix:** Say 'No training on this day.' when there is a check-in.
-- **Seen:** demo-home/098 and 099, Saturday, December 5: 'Nothing on this day.', then 'Check-in, Sleep 8h 30m · energy great · soreness moderate'.
-- **Severity:** minor
-
-**From N064**
-- **Problem:** The sentence contradicts the card under it. The calendar itself names the day 'Rest' (file name of the tapped day).
-- **Fix:** Write 'Rest day' or 'No training on this day' when a check-in exists.
-- **Seen:** demo-home/112 and 113 (Saturday, December 12): 'Nothing on this day.' followed by 'Check-in, Sleep 8h 0m · energy good · soreness moderate'.
-- **Severity:** minor
-
-### B005 · Live workout: tapping the exercise figure does nothing
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 6, first set explains itself · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/RigPoseView.swift`
-- **Same finding:** KL04 (closed with this one)
-
-- **Where:** app/Shared/Sources/RigPoseView.swift:73
-- **Severity:** annoying
-- **Second check:** plausible
-- **Steps:** Start a workout with an exercise that has a figure (Reduce Motion off). Tap the figure to see how to do it.
-- **What happens:** Nothing opens. Only the thin strip around the figure and the cue line at the bottom react.
-- **Expected:** A tap anywhere on the figure card opens 'How to do it'.
-- **Cause:** The code is as claimed. LiveSessionView.swift:473-511 is a Button whose label holds RigPoseView with detailed false, and RigPoseView.swift:72-77 always attaches contentShape plus onTapGesture and returns early when not detailed. No allowsHitTesting guards it. That the inner tap gesture beats the Button is well-known SwiftUI behaviour, but it is decided at runtime and was not run here. With Reduce Motion the other branch has no gesture and works.
-- **Fix:** LiveSessionView.swift:481: add .allowsHitTesting(false) to the RigPoseView. The card's filled rectangle behind it keeps the whole Button tappable.
-- **First proposal (the fix above wins):** At LiveSessionView.swift:481 add .allowsHitTesting(false) to the RigPoseView. Or in RigPoseView attach the gesture only when active: .gesture(TapGesture().onEnded { ... }, including: detailed && stills.count > 1 ? .all : .none).
-
-### B086 · Lock Screen stays on "Rest 0:00" after the rest is over
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 6, first set explains itself · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/WorkoutActivity.swift`
-
-- **Where:** app/Shared/Sources/WorkoutActivity.swift:42
-- **Severity:** minor
-- **Second check:** plausible
-- **Steps:** Complete a set, lock the phone and wait past the end of the rest. Look at the Lock Screen or Dynamic Island.
-- **What happens:** The Live Activity still says "Rest" with a timer stuck at 0:00 until the app is opened.
-- **Expected:** It switches to the next set and the progress ring when the rest ends.
-- **Cause:** The code matches: the end of the rest is only pushed by restTask inside the app, `rest > .now` is evaluated only when the widget is drawn, staleDate is 2 hours, and `detail` is the fixed text "Rest". The visible result depends on iOS suspending the app and not redrawing the activity, which needs a device to prove.
-- **Fix:** As proposed. Make the new ContentState field optional so an activity still running from an older build can be decoded.
-- **First proposal (the fix above wins):** Set `staleDate: state.restEndsAt ?? .now + 2 h`, add a nextDetail field ("Set 3 of 4") to ContentState, and in the widget show the ring and nextDetail when `context.isStale` and restEndsAt is not nil. Apply it to the Lock Screen, expanded and compact views.
-
-### B087 · "Talk to ATHLE" says it is listening when the microphone is not allowed
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 6, first set explains itself · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/WorkoutVoiceListener.swift`
-
-- **Where:** app/Shared/Sources/WorkoutVoiceListener.swift:45
-- **Severity:** minor
-- **Second check:** confirmed
-- **Steps:** Deny the microphone or speech permission. In a workout tap ... > Talk to ATHLE, then tap it a second time.
-- **What happens:** The second time only "Listening: say ..." appears for 3 s. The explanation about Settings doesn't come back, and nothing is listening.
-- **Expected:** The Settings explanation every time, and "Listening" only when it really listens.
-- **Cause:** The menu shows the listening note right after toggle(), whose start() runs asynchronously. On the second try status gets the same .unavailable(reason), so onChange doesn't fire and the false "Listening" note stays for 3 seconds.
-- **Fix:** Setting .off and then the same .unavailable can be merged into one view update, so it isn't reliable. Give the listener an `onUnavailable: (String) -> Void` callback (like onCommand), called on every failed start, and show the reason from there. Show the "Listening: say ..." note only when status becomes .listening.
-- **First proposal (the fix above wins):** Set `status = .off` at the top of start(), and in LiveSessionView show the "Listening: say ..." note from onChange when status becomes .listening instead of in the menu button.
 
 ### F098 · Say "each side" where the exercise needs both sides
 
@@ -392,53 +141,13 @@ Also read [hooks/progress.md](../hooks/progress.md).
 
 Details: search this id or title in [design/changes-de.md](../design/changes-de.md) and [design/canon.md](../design/canon.md).
 
-### N090 · Empty new workout shows a time and a Reorder button
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 9, training without puzzles · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/WorkoutCustomizeViews.swift`
-
-- **Problem:** There is nothing yet to time, swap or reorder. The real next step, 'Add an exercise', comes last.
-- **Fix:** With 0 exercises show only the name and 'Add an exercise'. Bring in time, help and Reorder once there are exercises.
-- **Seen:** demo-workout/078-workout-open-New-workout.jpeg: 'About 1 min · 0 exercises', help text about swapping and swiping, and 'Reorder' in full black.
-- **Severity:** minor
-
-### B010 · Health charts for daily totals: touching just right of a dot shows the next day
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 11, Body instead of Twin · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/HealthWidgetView.swift`
-
-- **Where:** app/Shared/Sources/HealthWidgetView.swift:250
-- **Severity:** minor
-- **Second check:** confirmed
-- **Steps:** Open a daily-total chart such as Steps under the health insights. Put a finger on a day's dot and move slightly to the right.
-- **What happens:** The number, date and line jump to the next day although the finger is still beside the first dot.
-- **Expected:** The day whose dot is nearest to the finger is shown.
-- **Cause:** HealthKitInsights uses statistics.startDate anchored at the start of the day, so day.date is midnight. The .sum marks use unit: .day, which Swift Charts draws in the middle of the day. All four lookups in HealthWidgetView.swift (card, selectedDate, rule mark, detail) take the smallest distance to midnight, so the switch happens at noon, on the dot. Touches from noon to midnight read the next day, except on the last day.
-- **Fix:** Use one shared helper on HealthSeries for all four lookups. For .sum metrics compare the selection with day.date + 43,200 seconds; for .average metrics keep the present comparison.
-- **First proposal (the fix above wins):** Use one shared helper for the lookup in all four places. For metric.aggregation == .sum compare with day.date.addingTimeInterval(43_200), or pick the day where Calendar.current.isDate(day.date, inSameDayAs: selected) and fall back to the nearest. Keep the present comparison for .average metrics.
-
-### B113 · HRV in the Health cards compares one single reading with a usual made of daily averages
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 11, Body instead of Twin · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/HealthMetric.swift`
-
-- **Where:** app/Shared/Sources/HealthMetric.swift:461
-- **Severity:** annoying
-- **Second check:** confirmed
-- **Steps:** With an Apple Watch, open Twin, Extra information, How you're changing, the body and Health page, and look at Heart-rate variability later in the day.
-- **What happens:** The card can say, for example, "24 ms, 38 below your usual" from one daytime reading, while the Twin's HRV widget shows a normal daily value.
-- **Expected:** The same daily value everywhere, compared like with like.
-- **Cause:** HealthSummary's else branch (HealthMetric ~461) sets current = series.latest for HRV, while usual is the median of the daily values before today. Only heartRate has the like-with-like branch. The tile prints the difference as "… below usual".
-- **Fix:** Extend the heartRate branch at line 456 to heartRateVariability (also sensible for respiratoryRate and bloodOxygen): use todayDay.value, or the last day's average and date when today has none.
-
 ### B115 · A faster sprint is shown as "+0.20 s"
 
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
+- **Status:** open
 - **Package:** 11, Body instead of Twin · **Kind:** bugfix
+- **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `29e9291`
 - **Files:** `app/Shared/Sources/PerformanceViews.swift`
+- **Note:** Review 2026-12-27: the tile it names is gone and PerformanceRecord.improvement has no caller. Looks obsolete, confirm.
 
 - **Where:** app/Shared/Sources/PerformanceViews.swift:32
 - **Severity:** annoying
@@ -448,52 +157,6 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 - **Expected:** "−0.20 s in 6 weeks" (or "0.20 s faster"), still green, the same in both places.
 - **Cause:** For lower-is-better records PerformanceRecord.improvement returns old − best, which is never negative. PerformanceTile.change prefixes "+", while TwinChanges.signed uses the raw delta and gives "−0.2 s".
 - **Fix:** Take the sign from the real value change: `let sign = (delta > 0) == record.higherIsBetter ? "+" : "−"`. Colour by delta > 0 instead of by the text prefix.
-
-### B130 · Bedtimes ignore the phone's 12-hour clock
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 11, Body instead of Twin · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/HealthMetric.swift`
-
-- **Where:** app/Shared/Sources/HealthMetric.swift:589
-- **Severity:** minor
-- **Second check:** confirmed
-- **Steps:** On an iPhone set to 12-hour time (US), open the Sleep rhythm card or a line about falling asleep.
-- **What happens:** It shows "22:45", while the Twin's own reading time says "10:05 PM".
-- **Expected:** "10:45 PM" on 12-hour phones.
-- **Cause:** SleepSchedule.clock returns a fixed "%02d:%02d". It is used in the Sleep rhythm card (HealthWidgetView 455, 456, 480), TwinChanges:129 and TwinKnowledge:625, while the Twin's reading time uses the locale's short time.
-- **Fix:** Build a Date from startOfDay plus the minutes and use date.formatted(date: .omitted, time: .shortened). Keep the fixed format only for the Linux tests.
-
-### B099 · After editing a shared workout, "Share" still shows the old code, so friends get the old version
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 12, the rest · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/WorkoutCustomizeViews.swift`
-
-- **Where:** app/Shared/Sources/WorkoutCustomizeViews.swift:590
-- **Severity:** annoying
-- **Second check:** confirmed
-- **Steps:** My workouts > Share a workout (gets a code) > Change it: add or remove exercises > Share again and send the code.
-- **What happens:** The sheet says e.g. "8 exercises" for the new version but shows the old code. Whoever opens it gets the workout as it was first shared.
-- **Expected:** The code delivers the workout as it is now.
-- **Cause:** The editor's draft starts from the workout and keeps shareCode, and upsert stores it. ShareWorkoutSheet.onAppear shows that code. The backend has POST, GET and DELETE for shared workouts but no update, so the code still delivers the first copy.
-- **Fix:** Clear shareCode in save(_:for:) when title or items changed, and also call DELETE /shared/:code for the old one, because the server limits shared workouts per athlete. A new code needs active Pro, so an owner update route is the better long-term fix.
-- **First proposal (the fix above wins):** In WorkoutTabView.save(_:for:), when title or items differ from target.workout, set `workout.shareCode = nil` before upsert so sharing creates a new code. Alternatively add an update route for the owner's existing code.
-
-### B235 · Timed test results cannot be typed as 6:12, the keyboard has no colon
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 12, the rest · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/BenchmarkViews.swift`
-
-- **Where:** app/Shared/Sources/BenchmarkViews.swift:479
-- **Severity:** annoying
-- **Second check:** confirmed
-- **Steps:** Open a timed test, for example 500 m on the rowing machine, or the 1 mile run and "I measured it another way - type it in". Tap the result field and try to type 1:45 or 6:12 as the text below suggests.
-- **What happens:** The keyboard shows only digits and the decimal separator. The colon does not exist, so the format the screen asks for is impossible. Typing 6.12 is saved as 6.12 seconds.
-- **Expected:** Minutes and seconds can be typed as described.
-- **Cause:** entry always uses .decimalPad, which has no colon, while the hint for every seconds test says to type 6:12 and parse() accepts minutes only with a colon. The 500 m rowing test has runner .entry, so typing is its only input. 6.12 is parsed as 6.12 seconds. The only workarounds are typing total seconds or pasting.
-- **Fix:** Use .keyboardType(test.unit == .seconds ? .numbersAndPunctuation : .decimalPad), or better two number fields (min and s) for tests in seconds.
 
 ### F081 · Month: the calendar first, everything else as rows
 
@@ -545,26 +208,6 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 - **Moves to:** Practice bars behind 'What you practised' (row appears after 3 logs); Quick/Detailed switch inside 'Add more'
 - **Better if:** Practice saved in under 15 seconds; no saved effort the athlete didn't choose
 
-### F082 · Practice log: three answers, nothing chosen beforehand
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 12, the rest · **Kind:** redesign
-- **Files:** `app/Shared/Sources/ProgressTabView.swift`
-- **After:** CH04
-
-- **Screen:** Log a practice
-- **Problem:** Effort starts at 3 of 5 and is saved even if nobody touched it, so the plan reads an answer that was never given. The 'quick' version has seven questions.
-- **Solution:** First page: three questions and Save. Effort starts empty. Minutes are filled in only from the schedule. All other questions move behind 'Add more'.
-- **Text before:** How long? 90 min / Effort 1-5 (3 chosen) / Mood afterwards / Result: how did it go? / What kind of practice? / Enjoyed it? / Worked on
-- **Text after:** 'How long?' / 'How hard?' Easy, OK, Hard, Very hard, All out / 'How did it go?' Badly to Great / [Save]. 'Add more': mood, kind, fun, what you worked on, details.
-- **Who it hits:** Everyone who logs practice by hand
-- **Seen:** code:ProgressTabView.swift PracticeLogSheet (hard = 3, minutes = 90, save() writes both untouched; 7 sections in the quick version)
-- **Effort:** small
-- **Effect:** medium
-- **Risk:** Logs without effort must be treated as 'not said' by the readers of 'hard'.
-- **Moves to:** Behind 'Add more' in the same form
-- **Better if:** No saved log has an effort the athlete didn't tap
-
 ### F262 · Sharing a workout: one code, one button; opening one: straight to the workout
 
 - **Status:** open
@@ -587,9 +230,11 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F268 · Say 'Pro' before the tap, not after
 
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
+- **Status:** open
 - **Package:** 12, the rest · **Kind:** copy
+- **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `c310a7e`, `23d060f`
 - **Files:** `app/Shared/Sources/ProgressTabView.swift`, `app/Shared/Sources/AcademyHomeView.swift`, `app/Shared/Sources/CompetitionViews.swift`, `app/Shared/Sources/TeamViews.swift`
+- **Note:** Done: calendar and practice form. Open: Performances, games hub, TeamViews.
 
 - **Screen:** Training calendar, practice log, performances, games hub, team, sports
 - **Problem:** Season, Year and Detailed Log look like normal switches, tapping shows an upsell and the switch jumps back. A newcomer learns that tapping things leads to a sales page.
@@ -626,10 +271,12 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 
 ### F342 · Past workouts say what they were
 
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
+- **Status:** open
 - **Package:** 12, the rest · **Kind:** redesign
+- **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `0d402b9`
 - **Files:** `app/Shared/Sources/TodayView.swift`, `app/Shared/Sources/SessionHistoryView.swift`
 - **After:** CH04
+- **Note:** Done: backup line. Open: SessionRow title, pencil in the list row.
 
 - **Screen:** Past workouts and workout detail
 - **Problem:** A finished ATHLE workout is listed as date, time, minutes and sets only, with the same dumbbell icon each time. Nobody can find 'my leg day last week'. Detail shows 'Backed up' on every workout and terms such as '30 contacts'.
@@ -643,36 +290,3 @@ Details: search this id or title in [design/changes-de.md](../design/changes-de.
 - **Risk:** Older workouts may lack a stored focus; the exercise names always work
 - **Moves to:** Edit pencil: top right of the opened workout, where it already exists too
 - **Better if:** Testers find 'last week's leg workout' in one try
-
-### N055 · Past game days hide the result
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 12, the rest · **Kind:** bugfix
-- **Files:** `app/Shared/Sources/ProgressTabView.swift`, `app/Shared/Sources/TrainingCalendar.swift`
-- **Same finding:** KL16 (closed with this one)
-
-- **Problem:** The calendar knows the game but not how it ended, and it offers a practice log instead of the game's result.
-- **Fix:** Show the result in the game row, let the row open that game, and use 'Add result' when it is missing.
-- **Seen:** demo-home/097 (Dec 4) and 124 (Dec 18): only 'Game, 4:00 PM · home' and 'Log a team practice on this day'. The Games hub (054) has Dec 18 as Won and Dec 4 as Won.
-- **Severity:** annoying
-
-### N065 · Practice shows 'effort 3/5 · went 4/5' without explanation
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 12, the rest · **Kind:** copy
-- **Files:** `app/Shared/Sources/ProgressTabView.swift`, `app/Shared/Sources/TrainingCalendar.swift`
-- **Same finding:** KL17 (closed with this one)
-
-- **Problem:** Two bare scores with no hint which end is good. By the project notes, effort is asked as 0 to 10 in the evening and the workout check, so this is a second scale for the same thing. The line also breaks with a stray dot at the start of the second line.
-- **Fix:** Use words: 'medium effort, went well', with one effort scale everywhere.
-- **Seen:** demo-home/106 to 109, 116, 117, 120 to 123, for example 'Passing & first touch, Set pieces · 120 min · effort 3/5 · went 4/5'.
-- **Severity:** annoying
-
-### XD09 · D9: tired muscles leave the practice form
-
-- **Status:** started: the code exists, continue it on the branch, don't write it again (`fix/progress`)
-- **Package:** 12, the rest · **Kind:** redesign
-- **Files:** `app/Shared/Sources/ProgressTabView.swift`
-- **After:** CH04
-
-Details: search this id or title in [design/changes-de.md](../design/changes-de.md) and [design/canon.md](../design/canon.md).

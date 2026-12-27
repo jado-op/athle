@@ -7,9 +7,11 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | B001 | Home pager: message card (page 1) is on screen but dot 2 is selected and the "Check in" button does nothing | F011, F013 |
 | B002 | Sick, travelling or on holiday: "Check in" leads to a page that has no check-in button |  |
 | B004 | Home pager throws away the page the athlete swiped to when they come back to Home |  |
+| B005 | Live workout: tapping the exercise figure does nothing | KL04 |
 | B007 | Campus lesson: the next card opens already scrolled down | B137 |
 | B008 | The phone locks itself in the middle of breathing and visualization |  |
 | B009 | Week strip does not move to today after the day changes |  |
+| B010 | Health charts for daily totals: touching just right of a dot shows the next day |  |
 | B011 | Morning check-in: the progress bar jumps backwards |  |
 | B013 | Welcome looks keep turning while VoiceOver is on |  |
 | B016 | Home keeps the old day status after training is paused or cleared in Me > Safety Center |  |
@@ -67,10 +69,20 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | B082 | Tapping the current exercise in the list cancels the rest or the running hold |  |
 | B083 | Skipping everything gives "Every set done." and saves an empty workout | F106, F153 |
 | B084 | After a head knock the effort question still lets the athlete return to the workout |  |
+| B085 | The big set values stay English in every other language | F155 |
+| B086 | Lock Screen stays on "Rest 0:00" after the rest is over |  |
+| B087 | "Talk to ATHLE" says it is listening when the microphone is not allowed |  |
+| B091 | Logging practice for a second sport overwrites the first sport's log of that day |  |
 | B092 | "Edit exercises" opens a different workout than the one shown in the preview (After practice, Mobility, Travel) | F087, F160 |
 | B093 | Just opening the Gym sheet, or closing it with X, changes today's plan and fixes the gym length for all later days | F092, F163 |
 | B094 | Edit week: a removed team-calendar game comes back, and Undo creates a duplicate and loses the result |  |
+| B096 | Scheduled practice is missing from the strip, calendar, Edit week and tomorrow's plan until the season starts | B155 |
 | B097 | "Log a team practice on this day" from the week strip opens the calendar instead of the log and forgets the day | F083 |
+| B098 | Editing a practice log silently drops data and adds invented numbers |  |
+| B099 | After editing a shared workout, "Share" still shows the old code, so friends get the old version |  |
+| B100 | Push-ups done in a workout don't appear on the push-up card when the workout closes |  |
+| B101 | Deleting a workout leaves its push-ups in the counter, and push-up sets added with the pencil are never counted |  |
+| B102 | Today's game stays "Still to come" after it was played and rated |  |
 | B103 | After a night in the background the Workout tab can still show yesterday's status and strip position |  |
 | B104 | "Training done" stands above another workout's minutes and a Start button |  |
 | B105 | "1 gym days a week" in Your plan |  |
@@ -79,6 +91,7 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | B110 | Twin shows the night before last as if it were last night |  |
 | B111 | Sleep and HRV widgets show weeks-old data as current |  |
 | B112 | Tapping HRV opens a chart of resting heart rate | F173 |
+| B113 | HRV in the Health cards compares one single reading with a usual made of daily averages |  |
 | B114 | Results of a performance without a unit are listed as "yes" |  |
 | B116 | The same lift appears twice side by side, in kg and in lb |  |
 | B119 | Skipping the whole interview leaves an instruction without a button |  |
@@ -89,6 +102,7 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | B125 | "No workouts logged" although one was logged |  |
 | B127 | The green "Got it, I've hidden it" note never goes away |  |
 | B129 | With very large text the HRV and Strength widgets are cut off |  |
+| B130 | Bedtimes ignore the phone's 12-hour clock |  |
 | B131 | Campus lists show a different title and length than the lesson that opens |  |
 | B132 | Dark mode: lesson text and the "Not quite" panel are dark on dark |  |
 | B134 | "Open my check-in" inside a lesson asks for the check-in while the lesson still covers the screen | B030 |
@@ -106,11 +120,13 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | B148 | The chart/table button does nothing with accessibility text sizes |  |
 | B149 | "What you've told Campus" does not appear after the first answer |  |
 | B151 | New phone: all upcoming games from a phone calendar are deleted, then also on the old phone |  |
+| B154 | A game without a start time shows as "12:00 AM" |  |
 | B158 | A game added by hand appears twice after connecting the calendar |  |
 | B162 | Connect a calendar: button goes dead after changing Team to School |  |
 | B163 | Correcting a saved score keeps the wrong Won or Lost |  |
 | B165 | Game time is one hour off on clock-change Sundays |  |
 | B166 | Calendar games titled "Game at 5 PM" are marked Away |  |
+| B167 | Practice times from the team calendar are missing in the week and for bedtime |  |
 | B168 | "1 games (1 away)", "1 practices", "1 exams" in the calendar rows | KL18 |
 | B170 | Logging out permanently deletes every workout from Apple Health and every workout told to ATHLE, although the dialog promises to bring everything back |  |
 | B171 | 'Change sport' deletes all of a Pro athlete's other sports without warning |  |
@@ -165,6 +181,7 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | B232 | Muscle readiness says "Ready" for a region the plan holds back because its week is full |  |
 | B233 | Watch: "Saved · Undo" covers Skip rest and Finish for 6 seconds after every set |  |
 | B234 | Live workout does not fit small iPhones when the weight steppers are open |  |
+| B235 | Timed test results cannot be typed as 6:12, the keyboard has no colon |  |
 | B236 | Paywall: Terms, Privacy and Restore Purchases are tiny targets, and cut off in German and French |  |
 | B237 | Text fields ignore taps on their edge |  |
 | B238 | Coach "Send a workout": search results are hard to hit |  |
@@ -202,6 +219,7 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | N020 | Cool-down says 'after running' although the athlete was on a bike |  |
 | N021 | Push-up is called 'Dumbbell Bench Press (push-up)' | KL06 |
 | N023 | My team names only Apple although Google sign-in exists |  |
+| N025 | Push-up chart with one day is one huge block | KL08 |
 | N026 | Team form: 'Your name on the team', then 'not your real name' |  |
 | N030 | Home says the plan is built from the check-in, but already shows a finished plan |  |
 | N031 | '1 of 4 done' does not say which four things |  |
@@ -217,8 +235,11 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | N050 | VoiceOver labels are English on a German phone, and some buttons have an extra unlabeled one |  |
 | N053 | Home's Campus door names one reading, Campus recommends another | N066, N085 |
 | N054 | 'Tomorrow' on Home opens today's workout | KL15 |
+| N055 | Past game days hide the result | KL16 |
+| N057 | 'Nothing on this day.' directly above a check-in from that day | N064 |
 | N059 | Coming game repeats 'Away' | N089, KL19 |
 | N061 | Home rows cut or break their short values |  |
+| N065 | Practice shows 'effort 3/5 · went 4/5' without explanation | KL17 |
 | N067 | Nutrition page repeats itself and sounds contradictory about the review |  |
 | N069 | HRV is 60 on the tile and 52 one tap deeper | KL23 |
 | N070 | Shared workouts gives two contradicting messages |  |
@@ -230,9 +251,11 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | N079 | Weights in pounds have two decimals | KL21 |
 | N080 | Exercise names contain two different tools |  |
 | N081 | Word 'usual' is printed over the data line in the Recovery chart |  |
+| N082 | Skill plans: step icons look like buttons, skill icons do not fit the skill |  |
 | N084 | 'What's on today?' says nothing is planned although a workout is planned |  |
 | N086 | Same lift, same unit, two different gains side by side | KL22 |
 | N087 | German: 'Record' became 'Aufnehmen' (to record), plus other wrong words | KL20 |
+| N090 | Empty new workout shows a time and a Reorder button |  |
 | N091 | Body page shows '2.9 weeks' without saying what it means |  |
 | F001 | Remove the gender question | F302 |
 | F002 | Welcome: one still page instead of three self-turning looks |  |
@@ -241,6 +264,7 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | F006 | Ask-a-parent sheet: two fields, one button, a real confirmation, and a corrected privacy sentence |  |
 | F008 | Remove the library download page |  |
 | F009 | Welcome back: give a button instead of 'Go back and tap' |  |
+| F012 | Parent email and consent page in the family's language |  |
 | F014 | One scrolling Home with one now card instead of pager plus doors |  |
 | F016 | Now-card texts for every moment of the day |  |
 | F017 | Day 1 without empty scores, unexplained twin or an update sheet |  |
@@ -273,6 +297,7 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | F076 | One clear today card for every kind of day | F122 |
 | F077 | Show the whole week on one line, directly under today | F123 |
 | F078 | Edit week: next 7 days, with practice, game and 'can't train' in one place | F125 |
+| F082 | Practice log: three answers, nothing chosen beforehand |  |
 | F084 | Replace trainer words and one false sentence | F164 |
 | F085 | A workout left open can only be continued from Home |  |
 | F086 | Preview: show the workout first and pin Start to the bottom | F156 |
@@ -318,6 +343,7 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | F231 | Day 1: show what is missing instead of 'Not set' and a zero streak |  |
 | F232 | Make values fit: never cut off, in every language |  |
 | F233 | One Sport page; remove the pencil that skips the monthly limit |  |
+| F235 | Goals in plain words, six first |  |
 | F236 | Gym experience and coach question together, in words you can answer |  |
 | F237 | Equipment: three big choices, the long list behind one tap |  |
 | F239 | Watch & Health: ask which device, show only its steps |  |
@@ -338,17 +364,21 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | F277 | One DayCard text for every place outside the app |  |
 | F279 | Watch shows a dash every new morning until the phone is opened |  |
 | F280 | Watch home shows pages when they have something to say |  |
+| F284 | Reminders page: say what arrives, not what it is called |  |
 | F294 | Safety words that fit the country and the age |  |
 | F295 | New phone makes a long-time athlete look brand new |  |
 | F300 | "New to lifting" never ends |  |
 | F303 | One shared adaptation source instead of checks in every view |  |
 | F305 | Three help texts tell people the wrong thing |  |
+| F309 | Set a text budget and check it automatically |  |
 | F315 | One new thing a day: a first week driven by what the athlete has done |  |
+| F320 | System alert about a changed icon covers the first screen | F318 |
 | F329 | Check in on Home does nothing visible, and text runs under the clock |  |
 | F332 | Sport question: common sports first, compact list |  |
 | F333 | Search only understands English for app functions |  |
 | F335 | Exercise page: how to do it comes first |  |
 | F336 | Easier, harder and swap lines are dead text in English |  |
+| F338 | Skill plan appears after one tap, not three pages |  |
 | CH01 | Änderung 1: Der tote Knopf "Check in" geht wieder |  |
 | CH04 | Änderung 4: Home: eine Seite, eine Karte |  |
 | CH05 | Änderung 5: Der erste Satz sagt, was zu tun ist |  |
@@ -387,5 +417,7 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | DE02 | German Workout tab: Reason on the workout card mixes German and a whole English sentence |  |
 | DE04 | German Workout tab: Training by muscle: English muscle names, back view "Zurück" |  |
 | DE05 | German Workout tab: Skill plans: every explanation line is English |  |
+| XD02 | D2: remove "up 40 % on your four-week average"; show "This week 4 h 10 min. A usual week for you is about 3 h." |  |
 | XD07 | D7: Building your plan names only steps that really happen; later a thin bar without percent |  |
+| XD09 | D9: tired muscles leave the practice form |  |
 | XS01 | Pain message to the team is dropped silently without internet: queue it with its day |  |
