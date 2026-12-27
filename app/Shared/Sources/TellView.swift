@@ -305,6 +305,8 @@ struct TellView: View {
                         }
                     }
                 }
+                contradictions(parsed)
+                notUsed(parsed, nothing: false)
                 if chosen.contains(where: { awayKind($0) != nil }) {
                     Toggle(isOn: $remind) {
                         VStack(alignment: .leading, spacing: Space.xxs) {
@@ -345,9 +347,7 @@ struct TellView: View {
         if parsed.undo { takeBack }
         if let meant = parsed.redirect { redirected(meant) }
         ForEach(parsed.needs, id: \.sentence) { ask($0) }
-        if !parsed.conflicts.isEmpty && !reading {
-            note("You said two different things", parsed.conflicts, "Leave out the one that's wrong. Until then neither is used.")
-        }
+        if all.isEmpty { contradictions(parsed) }
         if !parsed.questions.isEmpty && !reading {
             // §16: a question changes nothing — Campus may have the answer.
             let lessons = parsed.questions.flatMap { CampusCatalog.lessons(answering: $0) }
@@ -380,10 +380,24 @@ struct TellView: View {
                 }
             }
         }
+        if all.isEmpty { notUsed(parsed, nothing: parsed.needs.isEmpty && !parsed.undo && parsed.redirect == nil) }
+    }
+
+    /// Two statements that can't both be true: neither is used, and that stands before the button, not after it.
+    @ViewBuilder
+    private func contradictions(_ parsed: TellParser.Result) -> some View {
+        if !parsed.conflicts.isEmpty && !reading {
+            note("You said two different things", parsed.conflicts, "Leave out the one that's wrong. Until then neither is used.")
+        }
+    }
+
+    /// The words the app did nothing with. Read before the decision: nothing the athlete said goes missing quietly.
+    @ViewBuilder
+    private func notUsed(_ parsed: TellParser.Result, nothing: Bool) -> some View {
         let unread = parsed.unread.filter { !parsed.conflicts.contains($0) }
         if !unread.isEmpty && !reading {
             VStack(alignment: .leading, spacing: Space.xs) {
-                Text(all.isEmpty && parsed.needs.isEmpty && !parsed.undo && parsed.redirect == nil ? "Nothing the app can change from that yet" : "Not used")
+                Text(nothing ? "Nothing the app can change from that yet" : "Not used")
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                 ForEach(unread, id: \.self) { line in
@@ -392,10 +406,12 @@ struct TellView: View {
                         .foregroundStyle(AppTheme.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Tell works with days and what happens on them: games, practice and what it was like, how your body feels, workouts you did, the equipment and time you have, the season, pain, exams, being sick or away, and what you want to get better at.")
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.quietText)
-                    .fixedSize(horizontal: false, vertical: true)
+                if nothing {
+                    Text("Tell works with days and what happens on them: games, practice and what it was like, how your body feels, workouts you did, the equipment and time you have, the season, pain, exams, being sick or away, and what you want to get better at.")
+                        .font(.caption)
+                        .foregroundStyle(AppTheme.quietText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }

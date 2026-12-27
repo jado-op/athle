@@ -456,6 +456,22 @@ final class TellParserTests: XCTestCase {
         XCTAssertEqual(both.proposals, [])
         XCTAssertEqual(both.conflicts.count, 2)
         XCTAssertEqual(both.unread, both.conflicts)
+        for text in ["The gym is closed. The gym is open. I have 30 minutes.", "Das Gym ist zu. Das Gym hat offen. Ich habe 30 Minuten."] {
+            let gym = parse(text)
+            XCTAssertEqual(gym.proposals, [.time(day: here, minutes: 30)], text)
+            XCTAssertEqual(gym.conflicts.count, 2, text)
+            XCTAssertEqual(gym.unread, gym.conflicts, text)
+        }
+        let corrected = parse("The gym is closed. Actually the gym is open. I have 30 minutes.")
+        XCTAssertEqual(corrected.proposals, [.time(day: here, minutes: 30)])
+        XCTAssertEqual(corrected.unread, [])
+        XCTAssertEqual(parse("The gym is closed today. The gym is open tomorrow.").proposals, [.noGym(from: here, days: 1)])
+        XCTAssertEqual(parse("The gym is open").proposals, [])
+        for text in ["Das Gym ist zu", "Das Gym ist heute geschlossen", "Das Studio ist zu und ich habe 30 Minuten", "The gym isn't open"] {
+            XCTAssertTrue(parse(text).proposals.contains(.noGym(from: here, days: 1)), text)
+        }
+        XCTAssertEqual(parse("Das Gym ist zu voll").proposals, [], "too full is not closed")
+        XCTAssertEqual(parse("The gym is open").conflicts, [])
     }
 
     func testMeantAnotherDay() {

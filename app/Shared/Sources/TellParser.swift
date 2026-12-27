@@ -168,6 +168,7 @@ public enum TellParser {
         var needs: [Need] = []
         // Which sentence each day change came from, and the ones said to correct an earlier one.
         var origin: [(proposal: Proposal, sentence: String, corrects: Bool)] = []
+        var gymOpen: [(day: Date, sentence: String, corrects: Bool)] = []
         // The day the clause before was about, inside one sentence.
         var lastDay: (sentence: Int, day: Date)?
         var reported = false
@@ -478,6 +479,11 @@ public enum TellParser {
                 }
             }
 
+            // "The gym is open": changes nothing by itself, but it answers a "the gym is closed" in the same message.
+            if proposals.count == before, containsAny(words, sentence, gymOpenWords), !TellGuard.isCondition(sentence) {
+                gymOpen.append((dayHere ?? today, sentence, corrects))
+            }
+
             // Goals: "I want to get faster", "ich will stärker werden".
             if !report || containsAny(words, sentence, ["want", "wanna", "goal", "goals", "möchte", "ziel"]),
                containsAny(words, sentence, ["want", "wanna", "goal", "goals", "improve", "better", "become", "get", "work", "möchte", "will", "ziel", "ziele", "verbessern", "besser", "werden"]) {
@@ -509,6 +515,13 @@ public enum TellParser {
                 for line in [old.sentence, said.sentence] where !conflicts.contains(line) { conflicts.append(line) }
                 proposals.removeAll { $0 == old.proposal || $0 == said.proposal }
             }
+        }
+        for open in gymOpen {
+            let slot = DaySlot(kind: "gym", day: calendar.startOfDay(for: open.day))
+            guard let closed = settled.first(where: { dayKind($0.proposal, calendar: calendar) == slot }) else { continue }
+            proposals.removeAll { $0 == closed.proposal }
+            unread.removeAll { $0 == open.sentence.trimmingCharacters(in: .whitespaces) }
+            if !open.corrects { for line in [closed.sentence, open.sentence] where !conflicts.contains(line) { conflicts.append(line) } }
         }
         for line in conflicts { unread.append(line); unsure.append(line) }
         // The time is known after all: nothing left to ask.
@@ -618,7 +631,11 @@ public enum TellParser {
         "mit eigengewicht", "ohne gym", "fitnessstudio zu", "gym zu", "gym hat zu", "studio hat zu",
     ]
 
-    static func mentionsNoGym(_ sentence: String) -> Bool { noGymPhrases.contains(where: sentence.contains) }
+    static func mentionsNoGym(_ sentence: String) -> Bool {
+        noGymPhrases.contains(where: sentence.contains) || sentence.range(of: gymIsShut, options: .regularExpression) != nil
+    }
+    /// Closed, never the German for too full or too far away.
+    static let gymIsShut = "(^| )(gym|studio|fitnessstudio|kraftraum) (ist |hat )?(heute |morgen )?(zu|geschlossen|dicht)($|,| und| bis| heute| morgen| am)|(^| )gym (is not|isn't|isnt) open|(^| )gym is shut"
 
     /// false: practice is off ("no practice Friday"); true: practice is on ("extra practice Saturday"); nil: not about practice.
     static func practiceChange(_ words: [String], _ sentence: String) -> Bool? {
@@ -1012,6 +1029,8 @@ public enum TellParser {
         return nil
     }
 
+    static let gymOpenWords = ["gym is open", "gym's open", "gym open again", "gym is back open", "gym hat offen", "gym ist offen", "gym hat wieder offen",
+                               "gym ist wieder offen", "gym hat doch offen", "gym ist doch offen", "gym hat geöffnet"]
     static let availabilityWords = ["only", "just", "has", "have", "got", "there's", "there is", "with", "nur", "hat", "haben", "habe", "gibt"]
 
     /// Equipment named in a sentence, as catalogue equipment tags.
