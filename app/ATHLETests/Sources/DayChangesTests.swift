@@ -293,6 +293,24 @@ final class DayChangesTests: XCTestCase {
         XCTAssertEqual(plan(athlete, library), original)
     }
 
+    /// The safety rules see the game where it would be, not where it is stored: a practice today and a game tomorrow leave no
+    /// room for a workout after it. Asking for the gym puts one there on any weekday, so this doesn't wait for a Sunday.
+    func testTheSafetyRulesSeeAMovedGameBeforeItIsKept() async throws {
+        let library = try library()
+        for (from, to) in [(1, 4), (4, 1)] {
+            let athlete = try athlete()
+            DayChoiceStore.set(DayAnswer(choices: [.practice, .gym], practice: .normal))
+            try compete(athlete, on: from)
+            let shown = await DayChanges.preview(moved(from, to), athlete: athlete, catalogue: library)
+            XCTAssertEqual(shown.before.day(.now)?.workout == nil, from == 1, "before, day +\(from)")
+            XCTAssertEqual(shown.after.day(.now)?.workout == nil, to == 1, "after, day +\(to)")
+            guard case .kept = await DayChanges.confirm(shown, athlete: athlete, catalogue: library) else { return XCTFail("not kept") }
+            XCTAssertEqual(plan(athlete, library), shown.after, "what was shown is what was kept, +\(from) to +\(to)")
+            DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete)
+            XCTAssertEqual(plan(athlete, library), shown.before, "undone, +\(from) to +\(to)")
+        }
+    }
+
     func testUndoLeavesAGameChangedAgainSince() async throws {
         let library = try library(), athlete = try athlete()
         try compete(athlete, on: 1)
