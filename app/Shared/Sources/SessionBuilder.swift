@@ -1240,7 +1240,7 @@ private struct BuildState {
         default: title = decision.sessionType.title
         }
         var session = GeneratedSession(date: day.date, title: title, focusQualities: decision.primaryTargets.map(\.rawValue),
-                                       estimatedMinutes: decision.sessionType == .rest ? 0 : max(5, minutes(items)), items: items)
+                                       estimatedMinutes: decision.sessionType == .rest ? 0 : max(1, minutes(items)), items: items)
         session.duration = decision.sessionType == .rest ? nil : duration(items)
         // What the builder itself decided joins the decision's reasons.
         var built = decision
