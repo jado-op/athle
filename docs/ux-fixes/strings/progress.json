@@ -1,0 +1,258 @@
+{
+ "%@ reps": {
+  "de": "%@ Wdh.",
+  "es": "%@ repeticiones",
+  "fr": "%@ répétitions",
+  "pt-BR": "%@ repetições",
+  "it": "%@ ripetizioni",
+  "ja": "%@回"
+ },
+ "1 rep": {
+  "de": "1 Wdh.",
+  "es": "1 repetición",
+  "fr": "1 répétition",
+  "pt-BR": "1 repetição",
+  "it": "1 ripetizione",
+  "ja": "1回"
+ },
+ "%@ jumps": {
+  "de": "%@ Sprünge",
+  "es": "%@ saltos",
+  "fr": "%@ sauts",
+  "pt-BR": "%@ saltos",
+  "it": "%@ salti",
+  "ja": "%@回のジャンプ"
+ },
+ "1 jump": {
+  "de": "1 Sprung",
+  "es": "1 salto",
+  "fr": "1 saut",
+  "pt-BR": "1 salto",
+  "it": "1 salto",
+  "ja": "ジャンプ1回"
+ },
+ "Very easy": {
+  "de": "Sehr leicht",
+  "es": "Muy fácil",
+  "fr": "Très facile",
+  "pt-BR": "Muito fácil",
+  "it": "Molto facile",
+  "ja": "とても楽"
+ },
+ "As hard as I can": {
+  "de": "So hart ich kann",
+  "es": "Lo más fuerte que puedo",
+  "fr": "Aussi fort que je peux",
+  "pt-BR": "O mais forte que consigo",
+  "it": "Il più duro possibile",
+  "ja": "全力"
+ },
+ "Not so well": {
+  "de": "Nicht so gut",
+  "es": "No tan bien",
+  "fr": "Pas très bien",
+  "pt-BR": "Não tão bem",
+  "it": "Non così bene",
+  "ja": "あまり良くない"
+ },
+ "very easy": {
+  "de": "sehr leicht",
+  "es": "muy fácil",
+  "fr": "très facile",
+  "pt-BR": "muito fácil",
+  "it": "molto facile",
+  "ja": "とても楽"
+ },
+ "easy": {
+  "de": "leicht",
+  "es": "fácil",
+  "fr": "facile",
+  "pt-BR": "fácil",
+  "it": "facile",
+  "ja": "楽"
+ },
+ "medium effort": {
+  "de": "mittlere Belastung",
+  "es": "esfuerzo medio",
+  "fr": "effort moyen",
+  "pt-BR": "esforço médio",
+  "it": "sforzo medio",
+  "ja": "中程度の強度"
+ },
+ "hard effort": {
+  "de": "harte Belastung",
+  "es": "esfuerzo duro",
+  "fr": "effort difficile",
+  "pt-BR": "esforço difícil",
+  "it": "sforzo duro",
+  "ja": "きつい強度"
+ },
+ "all-out effort": {
+  "de": "volle Belastung",
+  "es": "esfuerzo máximo",
+  "fr": "effort maximal",
+  "pt-BR": "esforço máximo",
+  "it": "sforzo massimo",
+  "ja": "全力の強度"
+ },
+ "went badly": {
+  "de": "lief schlecht",
+  "es": "fue mal",
+  "fr": "s'est mal passé",
+  "pt-BR": "foi mal",
+  "it": "è andato male",
+  "ja": "うまくいかなかった"
+ },
+ "went not so well": {
+  "de": "lief nicht so gut",
+  "es": "no fue tan bien",
+  "fr": "ne s'est pas très bien passé",
+  "pt-BR": "não foi tão bem",
+  "it": "non è andato così bene",
+  "ja": "あまりうまくいかなかった"
+ },
+ "went OK": {
+  "de": "lief okay",
+  "es": "fue bien sin más",
+  "fr": "s'est passé correctement",
+  "pt-BR": "foi razoável",
+  "it": "è andato abbastanza bene",
+  "ja": "まずまずだった"
+ },
+ "went well": {
+  "de": "lief gut",
+  "es": "fue bien",
+  "fr": "s'est bien passé",
+  "pt-BR": "foi bem",
+  "it": "è andato bene",
+  "ja": "うまくいった"
+ },
+ "went great": {
+  "de": "lief super",
+  "es": "fue genial",
+  "fr": "s'est très bien passé",
+  "pt-BR": "foi ótimo",
+  "it": "è andato benissimo",
+  "ja": "とてもうまくいった"
+ },
+ "%@ min": {
+  "de": "%@ Min.",
+  "es": "%@ min",
+  "fr": "%@ min",
+  "pt-BR": "%@ min",
+  "it": "%@ min",
+  "ja": "%@分"
+ },
+ "How long?": {
+  "de": "Wie lange?",
+  "es": "¿Cuánto duró?",
+  "fr": "Combien de temps ?",
+  "pt-BR": "Quanto tempo?",
+  "it": "Quanto è durato?",
+  "ja": "どのくらい？"
+ },
+ "How hard?": {
+  "de": "Wie anstrengend?",
+  "es": "¿Qué tan duro?",
+  "fr": "Quelle intensité ?",
+  "pt-BR": "Quão puxado?",
+  "it": "Quanto è stato duro?",
+  "ja": "きつさは？"
+ },
+ "How did it go?": {
+  "de": "Wie lief es?",
+  "es": "¿Cómo fue?",
+  "fr": "Comment ça s'est passé ?",
+  "pt-BR": "Como foi?",
+  "it": "Com'è andata?",
+  "ja": "どうだった？"
+ },
+ "Add more": {
+  "de": "Mehr angeben",
+  "es": "Añadir más",
+  "fr": "Ajouter plus",
+  "pt-BR": "Adicionar mais",
+  "it": "Aggiungi altro",
+  "ja": "さらに追加"
+ },
+ "Details": {
+  "de": "Details",
+  "es": "Detalles",
+  "fr": "Détails",
+  "pt-BR": "Detalhes",
+  "it": "Dettagli",
+  "ja": "詳細"
+ },
+ "%@ Pro": {
+  "de": "%@ Pro",
+  "es": "%@ Pro",
+  "fr": "%@ Pro",
+  "pt-BR": "%@ Pro",
+  "it": "%@ Pro",
+  "ja": "%@ Pro"
+ },
+ "No training on this day.": {
+  "de": "Kein Training an diesem Tag.",
+  "es": "No hay entrenamiento este día.",
+  "fr": "Pas d'entraînement ce jour-là.",
+  "pt-BR": "Sem treino neste dia.",
+  "it": "Nessun allenamento in questo giorno.",
+  "ja": "この日はトレーニングがありません。"
+ },
+ "Add result": {
+  "de": "Ergebnis eintragen",
+  "es": "Añadir resultado",
+  "fr": "Ajouter le résultat",
+  "pt-BR": "Adicionar resultado",
+  "it": "Aggiungi risultato",
+  "ja": "結果を追加"
+ },
+ "Easy": {
+  "de": "Leicht",
+  "es": "Suave",
+  "fr": "Facile",
+  "pt-BR": "Leve",
+  "it": "Facile",
+  "ja": "楽"
+ },
+ "Medium": {
+  "de": "Mittel",
+  "es": "Medio",
+  "fr": "Moyen",
+  "pt-BR": "Médio",
+  "it": "Medio",
+  "ja": "ふつう"
+ },
+ "Calendar": {
+  "de": "Kalender",
+  "es": "Calendario",
+  "fr": "Calendrier",
+  "pt-BR": "Calendário",
+  "it": "Calendario",
+  "ja": "カレンダー"
+ },
+ "No equipment": {
+  "de": "Ohne Geräte",
+  "es": "Sin material",
+  "fr": "Sans matériel",
+  "pt-BR": "Sem equipamento",
+  "it": "Senza attrezzi",
+  "ja": "器具なし"
+ },
+ "Muscles trained": {
+  "de": "Trainierte Muskeln",
+  "es": "Músculos entrenados",
+  "fr": "Muscles travaillés",
+  "pt-BR": "Músculos treinados",
+  "it": "Muscoli allenati",
+  "ja": "鍛えた筋肉"
+ },
+ "Last 4 weeks": {
+  "de": "Letzte 4 Wochen",
+  "es": "Últimas 4 semanas",
+  "fr": "4 dernières semaines",
+  "pt-BR": "Últimas 4 semanas",
+  "it": "Ultime 4 settimane",
+  "ja": "直近4週間"
+ }
+}

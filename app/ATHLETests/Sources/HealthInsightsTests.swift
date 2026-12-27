@@ -135,8 +135,10 @@ final class HealthInsightsTests: XCTestCase {
                       night(4, hours: 8, bedMinutes: -60), night(5, hours: 8, bedMinutes: -60)]
         let summary = SleepSchedule.summary(nights, now: now, calendar: calendar)!
         XCTAssertEqual(summary.bedtime, -60, accuracy: 0.01)
+        #if !canImport(Darwin)   // the phone writes it in its own clock, 11:00 PM in the US (B130)
         XCTAssertEqual(SleepSchedule.clock(summary.bedtime), "23:00")
         XCTAssertEqual(SleepSchedule.clock(summary.wake), "07:00")
+        #endif
         XCTAssertEqual(summary.spread, 12, accuracy: 0.01)
         XCTAssertTrue(SleepSchedule.line(summary).hasPrefix("A steady rhythm"))
         let snapshot = HealthSnapshot(nights: nights)
@@ -219,5 +221,22 @@ final class HealthInsightsTests: XCTestCase {
         morning.usual = nil
         XCTAssertEqual(summary.reading(morning), summary)
         XCTAssertEqual(summary.reading(nil), summary)
+    }
+
+    /// B010: a daily total is drawn across its day, so just right of its dot is still that day. An average sits on its date.
+    func testTheTouchedDayIsTheOneUnderTheFinger() {
+        let steps = series(.steps, [8000, 9500, 10200])
+        XCTAssertEqual(steps.day(near: day(1).addingTimeInterval(14 * 3600))?.value, 9500)
+        XCTAssertEqual(steps.day(near: day(1).addingTimeInterval(23 * 3600))?.value, 9500)
+        let hrv = series(.heartRateVariability, [60, 62, 64])
+        XCTAssertEqual(hrv.day(near: day(1).addingTimeInterval(10 * 3600))?.value, 62)
+        XCTAssertEqual(hrv.day(near: day(1).addingTimeInterval(14 * 3600))?.value, 64)
+    }
+
+    /// B113: one low daytime reading isn't compared with a usual made of daily averages.
+    func testHRVComparesTheDaysAverage() {
+        var hrv = series(.heartRateVariability, Array(repeating: 62, count: 20) + [60])
+        hrv.latest = 24
+        XCTAssertEqual(HealthSummary(hrv, now: now, calendar: calendar).current, 60)
     }
 }

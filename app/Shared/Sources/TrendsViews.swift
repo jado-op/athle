@@ -194,8 +194,8 @@ struct LoadTrendCard: View {
             }
             if let message = summary.message {
                 HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
-                    Image(systemName: summary.isSharpJump ? "exclamationmark.circle" : "checkmark.circle")
-                        .foregroundStyle(summary.isSharpJump ? AppTheme.amber : AppTheme.green)
+                    Image(systemName: "checkmark.circle")
+                        .foregroundStyle(AppTheme.green)
                         .accessibilityHidden(true)
                     Text(message)
                         .font(.footnote)

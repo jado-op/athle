@@ -154,6 +154,26 @@ final class AthleteJourneyTests: XCTestCase {
         XCTAssertEqual(athlete.competitions.first { $0.id == edited.id }?.kind, .tournament, "the download overwrote what the athlete corrected")
     }
 
+    /// B158: a second calendar with the same game, and a game added by hand, both end as one game with its answers.
+    func testTheSameGameFromTwoCalendarsAndByHandIsOneGame() throws {
+        let context = try makeContext(), athlete = athlete(context, sport: "soccer")
+        let start = Calendar.current.startOfDay(for: .now).addingTimeInterval(3 * 86_400 + 15 * 3600)
+        let byHand = Competition(sportSlug: "soccer", date: start, kind: .game, athlete: athlete)
+        context.insert(byHand)
+        try context.save()
+        CompetitionStore.save(CompetitionOutlook(id: byHand.id, chance: 65))
+        let link = ScheduleEvent(id: "two-link", title: "Game vs. Tigers", start: start, kind: .game)
+        CalendarSync.applyGames(ImportedSchedule(byFeed: ["link": [link]]), athlete: athlete, context: context)
+        XCTAssertEqual(athlete.competitions.map(\.id), [CalendarSync.competitionID(for: link)])
+        XCTAssertEqual(CompetitionStore.outlooks()[CalendarSync.competitionID(for: link)]?.chance, 65)
+        // Whatever order the ids sort in, the game already there stays the only one.
+        for copy in ["two-a", "two-b", "two-c", "two-d"] {
+            let phone = ScheduleEvent(id: copy, title: "Tigers", start: start, kind: .game)
+            CalendarSync.applyGames(ImportedSchedule(byFeed: ["link": [link], "phone": [phone]]), athlete: athlete, context: context)
+            XCTAssertEqual(athlete.competitions.map(\.id), [CalendarSync.competitionID(for: link)])
+        }
+    }
+
     func testRemovingTodaysGameFreesTheDay() throws {
         let context = try makeContext(), athlete = athlete(context, sport: "soccer")
         let game = Competition(sportSlug: "soccer", date: .now, kind: .game, athlete: athlete)

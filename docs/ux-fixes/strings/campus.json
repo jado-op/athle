@@ -1,0 +1,226 @@
+{
+ "%@ · %@ min · picked for you": {
+  "de": "%@ · %@ min · für dich ausgewählt",
+  "es": "%@ · %@ min · elegido para ti",
+  "fr": "%@ · %@ min · choisi pour toi",
+  "pt-BR": "%@ · %@ min · escolhido para você",
+  "it": "%@ · %@ min · scelto per te",
+  "ja": "%@ · %@分 · あなたにおすすめ"
+ },
+ "%@ · %@ min · done": {
+  "de": "%@ · %@ min · erledigt",
+  "es": "%@ · %@ min · hecho",
+  "fr": "%@ · %@ min · terminé",
+  "pt-BR": "%@ · %@ min · concluído",
+  "it": "%@ · %@ min · fatto",
+  "ja": "%@ · %@分 · 完了"
+ },
+ "%@ min read · %@ chapters": {
+  "de": "%@ min Lesezeit · %@ Kapitel",
+  "es": "Lectura de %@ min · %@ capítulos",
+  "fr": "Lecture de %@ min · %@ chapitres",
+  "pt-BR": "%@ min de leitura · %@ capítulos",
+  "it": "%@ min di lettura · %@ capitoli",
+  "ja": "読了%@分 · 全%@章"
+ },
+ "%@ min read · 1 chapter": {
+  "de": "%@ min Lesezeit · 1 Kapitel",
+  "es": "Lectura de %@ min · 1 capítulo",
+  "fr": "Lecture de %@ min · 1 chapitre",
+  "pt-BR": "%@ min de leitura · 1 capítulo",
+  "it": "%@ min di lettura · 1 capitolo",
+  "ja": "読了%@分 · 全1章"
+ },
+ "ATHLE Coach": {
+  "de": "ATHLE Coach",
+  "es": "ATHLE Coach",
+  "fr": "ATHLE Coach",
+  "pt-BR": "ATHLE Coach",
+  "it": "ATHLE Coach",
+  "ja": "ATHLE Coach"
+ },
+ "ATHLE Coach · with sources": {
+  "de": "ATHLE Coach · mit Quellen",
+  "es": "ATHLE Coach · con fuentes",
+  "fr": "ATHLE Coach · avec sources",
+  "pt-BR": "ATHLE Coach · com fontes",
+  "it": "ATHLE Coach · con fonti",
+  "ja": "ATHLE Coach · 出典つき"
+ },
+ "You slept %@. Your usual is %@.": {
+  "de": "Du hast %@ geschlafen. Normal sind bei dir %@.",
+  "es": "Dormiste %@. Lo habitual en ti es %@.",
+  "fr": "Tu as dormi %@. Ton habitude est de %@.",
+  "pt-BR": "Você dormiu %@. O seu normal é %@.",
+  "it": "Hai dormito %@. Il tuo solito è %@.",
+  "ja": "睡眠は%@でした。普段は%@です。"
+ },
+ "These lessons are not open yet. An outside expert is checking them first.": {
+  "de": "Diese Lektionen sind noch nicht offen. Zuerst prüft sie eine externe Fachperson.",
+  "es": "Estas lecciones todavía no están abiertas. Primero las revisa un experto externo.",
+  "fr": "Ces leçons ne sont pas encore ouvertes. Un expert externe les vérifie d’abord.",
+  "pt-BR": "Estas lições ainda não estão abertas. Um especialista externo está revisando antes.",
+  "it": "Queste lezioni non sono ancora aperte. Prima le verifica un esperto esterno.",
+  "ja": "これらのレッスンはまだ公開されていません。先に外部の専門家が確認しています。"
+ },
+ "neck": {
+  "de": "Nacken",
+  "es": "cuello",
+  "fr": "cou",
+  "pt-BR": "pescoço",
+  "it": "collo",
+  "ja": "首"
+ },
+ "trunk": {
+  "de": "Rumpf",
+  "es": "tronco",
+  "fr": "tronc",
+  "pt-BR": "tronco",
+  "it": "tronco",
+  "ja": "体幹"
+ },
+ "wrist": {
+  "de": "Handgelenk",
+  "es": "muñeca",
+  "fr": "poignet",
+  "pt-BR": "punho",
+  "it": "polso",
+  "ja": "手首"
+ },
+ "cool": {
+  "de": "kühl",
+  "es": "fresco",
+  "fr": "fraîche",
+  "pt-BR": "fresco",
+  "it": "fresca",
+  "ja": "涼しく"
+ },
+ "hot": {
+  "de": "heiß",
+  "es": "caluroso",
+  "fr": "chaude",
+  "pt-BR": "quente",
+  "it": "calda",
+  "ja": "暑く"
+ },
+ "bright": {
+  "de": "hell",
+  "es": "luminoso",
+  "fr": "lumineuse",
+  "pt-BR": "claro",
+  "it": "luminosa",
+  "ja": "明るく"
+ },
+ "enjoyment": {
+  "de": "Freude",
+  "es": "la diversión",
+  "fr": "le plaisir",
+  "pt-BR": "a diversão",
+  "it": "il divertimento",
+  "ja": "楽しさ"
+ },
+ "pressure": {
+  "de": "Druck",
+  "es": "la presión",
+  "fr": "la pression",
+  "pt-BR": "a pressão",
+  "it": "la pressione",
+  "ja": "プレッシャー"
+ },
+ "trophies": {
+  "de": "Pokale",
+  "es": "los trofeos",
+  "fr": "les trophées",
+  "pt-BR": "os troféus",
+  "it": "i trofei",
+  "ja": "トロフィー"
+ },
+ "minutes": {
+  "de": "Minuten",
+  "es": "minutos",
+  "fr": "minutes",
+  "pt-BR": "minutos",
+  "it": "minuti",
+  "ja": "分"
+ },
+ "sleep": {
+  "de": "Schlaf",
+  "es": "sueño",
+  "fr": "sommeil",
+  "pt-BR": "sono",
+  "it": "sonno",
+  "ja": "睡眠"
+ },
+ "A stable": {
+  "de": "Ein stabiler",
+  "es": "Un buen",
+  "fr": "Un bon",
+  "pt-BR": "Um bom",
+  "it": "Uno stabile",
+  "ja": "安定した"
+ },
+ "after": {
+  "de": "nach",
+  "es": "después",
+  "fr": "après",
+  "pt-BR": "depois",
+  "it": "dopo",
+  "ja": "後に"
+ },
+ "training.": {
+  "de": "dem Training.",
+  "es": "del entrenamiento.",
+  "fr": "l’entraînement.",
+  "pt-BR": "do treino.",
+  "it": "l’allenamento.",
+  "ja": "です。"
+ },
+ "right before": {
+  "de": "direkt vor",
+  "es": "justo antes",
+  "fr": "juste avant",
+  "pt-BR": "logo antes",
+  "it": "subito prima",
+  "ja": "直前に"
+ },
+ "instead of": {
+  "de": "statt",
+  "es": "en lugar",
+  "fr": "au lieu de",
+  "pt-BR": "em vez",
+  "it": "invece di",
+  "ja": "代わりに"
+ },
+ "Hold longer stretches": {
+  "de": "Halte längere Dehnungen",
+  "es": "Haz los estiramientos más largos",
+  "fr": "Fais les étirements plus longs",
+  "pt-BR": "Faça os alongamentos mais longos",
+  "it": "Fai gli allungamenti più lunghi",
+  "ja": "長めのストレッチを行うのはトレーニングの"
+ },
+ "ten": {
+  "de": "zehn",
+  "es": "diez",
+  "fr": "dix",
+  "pt-BR": "dez",
+  "it": "dieci",
+  "ja": "10"
+ },
+ "sixty": {
+  "de": "sechzig",
+  "es": "sesenta",
+  "fr": "soixante",
+  "pt-BR": "sessenta",
+  "it": "sessanta",
+  "ja": "60"
+ },
+ "seconds.": {
+  "de": "Sekunden.",
+  "es": "segundos.",
+  "fr": "secondes.",
+  "pt-BR": "segundos.",
+  "it": "secondi.",
+  "ja": "秒です。"
+ }
+}

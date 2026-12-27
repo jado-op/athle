@@ -1,0 +1,898 @@
+{
+ "%@ × %@ s": {
+  "de": "%@ × %@ s",
+  "es": "%@ × %@ s",
+  "fr": "%@ × %@ s",
+  "pt-BR": "%@ × %@ s",
+  "it": "%@ × %@ s",
+  "ja": "%@ × %@秒"
+ },
+ "%@ · %@ years old": {
+  "de": "%@ · %@ Jahre alt",
+  "es": "%@ · %@ años",
+  "fr": "%@ · %@ ans",
+  "pt-BR": "%@ · %@ anos",
+  "it": "%@ · %@ anni",
+  "ja": "%@ · %@歳"
+ },
+ "%@, today": {
+  "de": "%@, heute",
+  "es": "%@, hoy",
+  "fr": "%@, aujourd’hui",
+  "pt-BR": "%@, hoje",
+  "it": "%@, oggi",
+  "ja": "%@、今日"
+ },
+ "A few quick questions first.": {
+  "de": "Erst ein paar kurze Fragen.",
+  "es": "Primero unas preguntas rápidas.",
+  "fr": "D’abord quelques questions rapides.",
+  "pt-BR": "Primeiro, algumas perguntas rápidas.",
+  "it": "Prima qualche domanda veloce.",
+  "ja": "まずは簡単な質問に答えてください。"
+ },
+ "A parent has to say yes before you join. We'll keep your code.": {
+  "de": "Ein Elternteil muss Ja sagen, bevor du beitrittst. Wir merken uns deinen Code.",
+  "es": "Tu madre o tu padre tiene que decir que sí antes de que te unas. Guardamos tu código.",
+  "fr": "Un parent doit dire oui avant que tu rejoignes l’équipe. On garde ton code.",
+  "pt-BR": "Um dos pais precisa dizer sim antes de você entrar. Vamos guardar seu código.",
+  "it": "Un genitore deve dire di sì prima che tu ti unisca. Teniamo da parte il tuo codice.",
+  "ja": "参加するには保護者の同意が必要です。コードは保存しておきます。"
+ },
+ "A parent has to say yes before your training comes back. You can train on this phone until then.": {
+  "de": "Ein Elternteil muss Ja sagen, bevor dein Training zurückkommt. Bis dahin kannst du auf diesem Handy trainieren.",
+  "es": "Tu madre o tu padre tiene que decir que sí antes de recuperar tu entrenamiento. Mientras tanto, puedes entrenar en este teléfono.",
+  "fr": "Un parent doit dire oui avant que tes entraînements reviennent. D’ici là, tu peux t’entraîner sur ce téléphone.",
+  "pt-BR": "Um dos pais precisa dizer sim antes de seu treino voltar. Até lá, você pode treinar neste celular.",
+  "it": "Un genitore deve dire di sì prima che i tuoi allenamenti tornino. Fino ad allora puoi allenarti su questo telefono.",
+  "ja": "以前のトレーニングを戻すには保護者の同意が必要です。それまでは、このiPhoneでトレーニングできます。"
+ },
+ "All sports": {
+  "de": "Alle Sportarten",
+  "es": "Todos los deportes",
+  "fr": "Tous les sports",
+  "pt-BR": "Todos os esportes",
+  "it": "Tutti gli sport",
+  "ja": "すべてのスポーツ"
+ },
+ "Answer the last question": {
+  "de": "Beantworte die letzte Frage",
+  "es": "Responde la última pregunta",
+  "fr": "Réponds à la dernière question",
+  "pt-BR": "Responda à última pergunta",
+  "it": "Rispondi all’ultima domanda",
+  "ja": "最後の質問に答えてください"
+ },
+ "Anything on today or tomorrow?": {
+  "de": "Steht heute oder morgen etwas an?",
+  "es": "¿Tienes algo hoy o mañana?",
+  "fr": "Quelque chose de prévu aujourd’hui ou demain ?",
+  "pt-BR": "Tem algo hoje ou amanhã?",
+  "it": "C’è qualcosa oggi o domani?",
+  "ja": "今日か明日に予定はありますか？"
+ },
+ "At home": {
+  "de": "Zu Hause",
+  "es": "En casa",
+  "fr": "À la maison",
+  "pt-BR": "Em casa",
+  "it": "A casa",
+  "ja": "自宅"
+ },
+ "At the gym right now? %@ min": {
+  "de": "Gerade im Gym? %@ Min.",
+  "es": "¿Estás ahora en el gimnasio? %@ min",
+  "fr": "Tu es à la salle maintenant ? %@ min",
+  "pt-BR": "Está na academia agora? %@ min",
+  "it": "Sei in palestra adesso? %@ min",
+  "ja": "今ジムにいますか？ %@分"
+ },
+ "Built for your sport, with your equipment.": {
+  "de": "Für deinen Sport gebaut, mit deinen Geräten.",
+  "es": "Hecho para tu deporte, con tu equipamiento.",
+  "fr": "Conçu pour ton sport, avec ton matériel.",
+  "pt-BR": "Feito para o seu esporte, com seus equipamentos.",
+  "it": "Fatto per il tuo sport, con la tua attrezzatura.",
+  "ja": "あなたのスポーツと器具に合わせた内容です。"
+ },
+ "Competition day": {
+  "de": "Wettkampftag",
+  "es": "Día de competición",
+  "fr": "Jour de compétition",
+  "pt-BR": "Dia de competição",
+  "it": "Giorno di gara",
+  "ja": "大会の日"
+ },
+ "Competition today or tomorrow?": {
+  "de": "Wettkampf heute oder morgen?",
+  "es": "¿Compites hoy o mañana?",
+  "fr": "Une compétition aujourd’hui ou demain ?",
+  "pt-BR": "Competição hoje ou amanhã?",
+  "it": "Una competizione oggi o domani?",
+  "ja": "今日か明日に大会はありますか？"
+ },
+ "Competition tomorrow": {
+  "de": "Morgen ist Wettkampf",
+  "es": "Mañana compites",
+  "fr": "Compétition demain",
+  "pt-BR": "Competição amanhã",
+  "it": "Domani competizione",
+  "ja": "明日は大会"
+ },
+ "Contest today or tomorrow?": {
+  "de": "Contest heute oder morgen?",
+  "es": "¿Tienes concurso hoy o mañana?",
+  "fr": "Un concours aujourd’hui ou demain ?",
+  "pt-BR": "Campeonato hoje ou amanhã?",
+  "it": "Un contest oggi o domani?",
+  "ja": "今日か明日にコンテストはありますか？"
+ },
+ "Easy movement · %@ min": {
+  "de": "Leichte Bewegung · %@ Min.",
+  "es": "Movimiento suave · %@ min",
+  "fr": "Mouvement léger · %@ min",
+  "pt-BR": "Movimento leve · %@ min",
+  "it": "Movimento leggero · %@ min",
+  "ja": "軽い運動 · %@分"
+ },
+ "First workout: %@, %@.": {
+  "de": "Erstes Workout: %@, %@.",
+  "es": "Primer entrenamiento: %@, %@.",
+  "fr": "Première séance : %@, %@.",
+  "pt-BR": "Primeiro treino: %@, %@.",
+  "it": "Primo allenamento: %@, %@.",
+  "ja": "最初のワークアウト：%@、%@。"
+ },
+ "Fitbit and Pixel Watch aren't ready for everyone yet. You can type in your sleep until then.": {
+  "de": "Fitbit und Pixel Watch sind noch nicht für alle bereit. Bis dahin kannst du deinen Schlaf eintippen.",
+  "es": "Fitbit y Pixel Watch aún no están disponibles para todos. Mientras tanto, puedes escribir tus horas de sueño.",
+  "fr": "Fitbit et Pixel Watch ne sont pas encore prêts pour tout le monde. D’ici là, tu peux saisir ton sommeil.",
+  "pt-BR": "Fitbit e Pixel Watch ainda não estão disponíveis para todos. Até lá, você pode digitar seu sono.",
+  "it": "Fitbit e Pixel Watch non sono ancora pronti per tutti. Fino ad allora puoi inserire il sonno a mano.",
+  "ja": "FitbitとPixel Watchは、まだ全員が使えるわけではありません。それまでは睡眠時間を入力できます。"
+ },
+ "Game on Friday, legs rest": {
+  "de": "Spiel am Freitag, die Beine ruhen",
+  "es": "Partido el viernes, las piernas descansan",
+  "fr": "Match vendredi, les jambes se reposent",
+  "pt-BR": "Jogo na sexta, pernas descansam",
+  "it": "Partita venerdì, le gambe riposano",
+  "ja": "金曜に試合、脚は休み"
+ },
+ "Game today or tomorrow?": {
+  "de": "Spiel heute oder morgen?",
+  "es": "¿Partido hoy o mañana?",
+  "fr": "Un match aujourd’hui ou demain ?",
+  "pt-BR": "Jogo hoje ou amanhã?",
+  "it": "Partita oggi o domani?",
+  "ja": "今日か明日に試合はありますか？"
+ },
+ "Go to Home": {
+  "de": "Zur Startseite",
+  "es": "Ir a Inicio",
+  "fr": "Aller à l’accueil",
+  "pt-BR": "Ir para Início",
+  "it": "Vai alla Home",
+  "ja": "ホームへ"
+ },
+ "Got any of these?": {
+  "de": "Hast du etwas davon?",
+  "es": "¿Tienes algo de esto?",
+  "fr": "Tu as quelque chose de ça ?",
+  "pt-BR": "Tem algum destes?",
+  "it": "Hai qualcosa di questo?",
+  "ja": "この中に持っているものはありますか？"
+ },
+ "Got your equipment there? %@ min": {
+  "de": "Hast du deine Geräte da? %@ Min.",
+  "es": "¿Tienes ahí tu equipamiento? %@ min",
+  "fr": "Tu as ton matériel sur place ? %@ min",
+  "pt-BR": "Está com seus equipamentos? %@ min",
+  "it": "Hai lì la tua attrezzatura? %@ min",
+  "ja": "器具は手元にありますか？ %@分"
+ },
+ "I have a team code": {
+  "de": "Ich habe einen Teamcode",
+  "es": "Tengo un código de equipo",
+  "fr": "J’ai un code d’équipe",
+  "pt-BR": "Tenho um código de equipe",
+  "it": "Ho un codice squadra",
+  "ja": "チームコードを持っています"
+ },
+ "In a gym": {
+  "de": "Im Gym",
+  "es": "En un gimnasio",
+  "fr": "Dans une salle",
+  "pt-BR": "Na academia",
+  "it": "In palestra",
+  "ja": "ジム"
+ },
+ "Is your season on right now?": {
+  "de": "Läuft deine Saison gerade?",
+  "es": "¿Estás en temporada ahora?",
+  "fr": "Ta saison est-elle en cours ?",
+  "pt-BR": "Sua temporada está em andamento?",
+  "it": "La tua stagione è in corso?",
+  "ja": "今はシーズン中ですか？"
+ },
+ "Is your season on right now? Your workouts stay short until ATHLE knows.": {
+  "de": "Läuft deine Saison gerade? Deine Workouts bleiben kurz, bis ATHLE das weiß.",
+  "es": "¿Estás en temporada ahora? Tus entrenamientos serán cortos hasta que ATHLE lo sepa.",
+  "fr": "Ta saison est-elle en cours ? Tes séances restent courtes tant qu’ATHLE ne le sait pas.",
+  "pt-BR": "Sua temporada está em andamento? Seus treinos ficam curtos até o ATHLE saber.",
+  "it": "La tua stagione è in corso? Gli allenamenti restano brevi finché ATHLE non lo sa.",
+  "ja": "今はシーズン中ですか？ ATHLEに伝えるまで、ワークアウトは短めです。"
+ },
+ "Save your progress. A parent has to say yes first. Training works without it.": {
+  "de": "Sichere deinen Fortschritt. Ein Elternteil muss erst Ja sagen. Training geht auch ohne.",
+  "es": "Guarda tu progreso. Primero tu madre o tu padre tiene que decir que sí. Puedes entrenar sin eso.",
+  "fr": "Sauvegarde tes progrès. Un parent doit d’abord dire oui. Tu peux t’entraîner sans ça.",
+  "pt-BR": "Salve seu progresso. Um dos pais precisa dizer sim antes. O treino funciona sem isso.",
+  "it": "Salva i tuoi progressi. Prima un genitore deve dire di sì. Puoi allenarti anche senza.",
+  "ja": "進み具合を保存しましょう。先に保護者の同意が必要です。保存しなくてもトレーニングはできます。"
+ },
+ "Save your progress. New phone? Your plan and workouts come back.": {
+  "de": "Sichere deinen Fortschritt. Neues Handy? Dein Plan und deine Workouts kommen zurück.",
+  "es": "Guarda tu progreso. ¿Teléfono nuevo? Tu plan y tus entrenamientos vuelven.",
+  "fr": "Sauvegarde tes progrès. Nouveau téléphone ? Ton plan et tes séances reviennent.",
+  "pt-BR": "Salve seu progresso. Celular novo? Seu plano e seus treinos voltam.",
+  "it": "Salva i tuoi progressi. Telefono nuovo? Il piano e gli allenamenti tornano.",
+  "ja": "進み具合を保存しましょう。機種変更しても、プランとワークアウトが戻ります。"
+ },
+ "It can take 10 minutes. You can start now.": {
+  "de": "Das kann 10 Minuten dauern. Du kannst jetzt schon anfangen.",
+  "es": "Puede tardar 10 minutos. Ya puedes empezar.",
+  "fr": "Ça peut prendre 10 minutes. Tu peux commencer maintenant.",
+  "pt-BR": "Pode levar 10 minutos. Você já pode começar.",
+  "it": "Possono volerci 10 minuti. Puoi già iniziare.",
+  "ja": "10分ほどかかることがあります。今すぐ始められます。"
+ },
+ "Join your team": {
+  "de": "Deinem Team beitreten",
+  "es": "Únete a tu equipo",
+  "fr": "Rejoins ton équipe",
+  "pt-BR": "Entre na sua equipe",
+  "it": "Unisciti alla tua squadra",
+  "ja": "チームに参加"
+ },
+ "Join your team.": {
+  "de": "Tritt deinem Team bei.",
+  "es": "Únete a tu equipo.",
+  "fr": "Rejoins ton équipe.",
+  "pt-BR": "Entre na sua equipe.",
+  "it": "Unisciti alla tua squadra.",
+  "ja": "チームに参加しましょう。"
+ },
+ "Just a little today.": {
+  "de": "Heute nur ein bisschen.",
+  "es": "Hoy solo un poco.",
+  "fr": "Juste un peu aujourd’hui.",
+  "pt-BR": "Hoje só um pouco.",
+  "it": "Oggi solo un po’.",
+  "ja": "今日は少しだけ。"
+ },
+ "Just a little today. First workout: %@.": {
+  "de": "Heute nur ein bisschen. Erstes Workout: %@.",
+  "es": "Hoy solo un poco. Primer entrenamiento: %@.",
+  "fr": "Juste un peu aujourd’hui. Première séance : %@.",
+  "pt-BR": "Hoje só um pouco. Primeiro treino: %@.",
+  "it": "Oggi solo un po’. Primo allenamento: %@.",
+  "ja": "今日は少しだけ。最初のワークアウト：%@。"
+ },
+ "Just my body": {
+  "de": "Nur mein Körper",
+  "es": "Solo mi cuerpo",
+  "fr": "Juste mon corps",
+  "pt-BR": "Só meu corpo",
+  "it": "Solo il mio corpo",
+  "ja": "自分の体だけ"
+ },
+ "Know what to train today.": {
+  "de": "Wissen, was du heute trainierst.",
+  "es": "Sabe qué entrenar hoy.",
+  "fr": "Sache quoi travailler aujourd’hui.",
+  "pt-BR": "Saiba o que treinar hoje.",
+  "it": "Sai cosa allenare oggi.",
+  "ja": "今日のトレーニングがわかる。"
+ },
+ "Less time? %@ min": {
+  "de": "Weniger Zeit? %@ Min.",
+  "es": "¿Menos tiempo? %@ min",
+  "fr": "Moins de temps ? %@ min",
+  "pt-BR": "Menos tempo? %@ min",
+  "it": "Meno tempo? %@ min",
+  "ja": "時間がない？ %@分"
+ },
+ "Look around first": {
+  "de": "Erst mal umsehen",
+  "es": "Primero quiero mirar",
+  "fr": "D’abord faire un tour",
+  "pt-BR": "Dar uma olhada antes",
+  "it": "Prima do un’occhiata",
+  "ja": "まずは見てみる"
+ },
+ "Made for your sport and your next game.": {
+  "de": "Gemacht für deinen Sport und dein nächstes Spiel.",
+  "es": "Hecho para tu deporte y tu próximo partido.",
+  "fr": "Fait pour ton sport et ton prochain match.",
+  "pt-BR": "Feito para o seu esporte e o seu próximo jogo.",
+  "it": "Fatto per il tuo sport e la tua prossima partita.",
+  "ja": "あなたのスポーツと次の試合に合わせて。"
+ },
+ "Match day": {
+  "de": "Spieltag",
+  "es": "Día de partido",
+  "fr": "Jour de match",
+  "pt-BR": "Dia de partida",
+  "it": "Giorno di partita",
+  "ja": "試合の日"
+ },
+ "Match today or tomorrow?": {
+  "de": "Match heute oder morgen?",
+  "es": "¿Partido hoy o mañana?",
+  "fr": "Un match aujourd’hui ou demain ?",
+  "pt-BR": "Partida hoje ou amanhã?",
+  "it": "Partita oggi o domani?",
+  "ja": "今日か明日に試合はありますか？"
+ },
+ "Match tomorrow": {
+  "de": "Morgen ist Match",
+  "es": "Partido mañana",
+  "fr": "Match demain",
+  "pt-BR": "Partida amanhã",
+  "it": "Partita domani",
+  "ja": "明日は試合"
+ },
+ "Meet day": {
+  "de": "Wettkampftag",
+  "es": "Día de competición",
+  "fr": "Jour de compétition",
+  "pt-BR": "Dia de competição",
+  "it": "Giorno di gara",
+  "ja": "大会の日"
+ },
+ "Meet today or tomorrow?": {
+  "de": "Wettkampf heute oder morgen?",
+  "es": "¿Compites hoy o mañana?",
+  "fr": "Une compétition aujourd’hui ou demain ?",
+  "pt-BR": "Competição hoje ou amanhã?",
+  "it": "Una gara oggi o domani?",
+  "ja": "今日か明日に大会はありますか？"
+ },
+ "Meet tomorrow": {
+  "de": "Morgen ist Wettkampf",
+  "es": "Mañana compites",
+  "fr": "Compétition demain",
+  "pt-BR": "Competição amanhã",
+  "it": "Gara domani",
+  "ja": "明日は大会"
+ },
+ "More time? %@ min": {
+  "de": "Mehr Zeit? %@ Min.",
+  "es": "¿Más tiempo? %@ min",
+  "fr": "Plus de temps ? %@ min",
+  "pt-BR": "Mais tempo? %@ min",
+  "it": "Più tempo? %@ min",
+  "ja": "時間がある？ %@分"
+ },
+ "Never what you write. Pain only if you turn it on later.": {
+  "de": "Nie, was du schreibst. Schmerzen nur, wenn du es später einschaltest.",
+  "es": "Nunca lo que escribes. El dolor, solo si lo activas después.",
+  "fr": "Jamais ce que tu écris. La douleur, seulement si tu l’actives plus tard.",
+  "pt-BR": "Nunca o que você escreve. Dor, só se você ativar depois.",
+  "it": "Mai quello che scrivi. Il dolore solo se lo attivi dopo.",
+  "ja": "書いた内容は見えません。痛みは、あとでオンにした場合だけ見えます。"
+ },
+ "No ATHLE account with this sign-in.": {
+  "de": "Zu dieser Anmeldung gibt es kein ATHLE-Konto.",
+  "es": "No hay ninguna cuenta de ATHLE con este inicio de sesión.",
+  "fr": "Aucun compte ATHLE avec cette connexion.",
+  "pt-BR": "Não há conta ATHLE com este login.",
+  "it": "Nessun account ATHLE con questo accesso.",
+  "ja": "このサインインのATHLEアカウントはありません。"
+ },
+ "No connection. We'll keep your code and try again.": {
+  "de": "Keine Verbindung. Wir merken uns deinen Code und versuchen es noch mal.",
+  "es": "Sin conexión. Guardamos tu código y lo intentamos de nuevo.",
+  "fr": "Pas de connexion. On garde ton code et on réessaie.",
+  "pt-BR": "Sem conexão. Vamos guardar seu código e tentar de novo.",
+  "it": "Nessuna connessione. Teniamo il codice e riproviamo.",
+  "ja": "接続がありません。コードを保存して、もう一度試します。"
+ },
+ "No fixed days": {
+  "de": "Keine festen Tage",
+  "es": "Sin días fijos",
+  "fr": "Pas de jours fixes",
+  "pt-BR": "Sem dias fixos",
+  "it": "Nessun giorno fisso",
+  "ja": "決まった曜日はない"
+ },
+ "No team has that code. Check it with your coach.": {
+  "de": "Kein Team hat diesen Code. Frag deinen Coach.",
+  "es": "Ningún equipo tiene ese código. Compruébalo con tu entrenador.",
+  "fr": "Aucune équipe n’a ce code. Vérifie-le avec ton coach.",
+  "pt-BR": "Nenhuma equipe tem esse código. Confira com seu treinador.",
+  "it": "Nessuna squadra ha questo codice. Controllalo con il tuo coach.",
+  "ja": "このコードのチームはありません。コーチに確認してください。"
+ },
+ "Not there right now? %@ min, no equipment": {
+  "de": "Gerade nicht dort? %@ Min., ohne Geräte",
+  "es": "¿No estás allí ahora? %@ min, sin equipamiento",
+  "fr": "Tu n’y es pas maintenant ? %@ min, sans matériel",
+  "pt-BR": "Não está lá agora? %@ min, sem equipamentos",
+  "it": "Non sei lì adesso? %@ min, senza attrezzi",
+  "ja": "今そこにいない？ %@分、器具なし"
+ },
+ "Pick from the full list": {
+  "de": "Aus der ganzen Liste wählen",
+  "es": "Elegir de la lista completa",
+  "fr": "Choisir dans la liste complète",
+  "pt-BR": "Escolher na lista completa",
+  "it": "Scegli dall’elenco completo",
+  "ja": "全リストから選ぶ"
+ },
+ "Pick your days": {
+  "de": "Wähle deine Tage",
+  "es": "Elige tus días",
+  "fr": "Choisis tes jours",
+  "pt-BR": "Escolha seus dias",
+  "it": "Scegli i tuoi giorni",
+  "ja": "曜日を選んでください"
+ },
+ "Pick your sport": {
+  "de": "Wähle deinen Sport",
+  "es": "Elige tu deporte",
+  "fr": "Choisis ton sport",
+  "pt-BR": "Escolha seu esporte",
+  "it": "Scegli il tuo sport",
+  "ja": "スポーツを選んでください"
+ },
+ "Practice is your training today.": {
+  "de": "Dein Teamtraining ist heute dein Training.",
+  "es": "La práctica es tu entrenamiento de hoy.",
+  "fr": "L’entraînement d’équipe est ta séance du jour.",
+  "pt-BR": "O treino da equipe é o seu treino de hoje.",
+  "it": "L’allenamento di squadra è il tuo allenamento di oggi.",
+  "ja": "今日はチーム練習がトレーニングです。"
+ },
+ "Practice is your training today. First workout: %@.": {
+  "de": "Dein Teamtraining ist heute dein Training. Erstes Workout: %@.",
+  "es": "La práctica es tu entrenamiento de hoy. Primer entrenamiento: %@.",
+  "fr": "L’entraînement d’équipe est ta séance du jour. Première séance : %@.",
+  "pt-BR": "O treino da equipe é o seu treino de hoje. Primeiro treino: %@.",
+  "it": "L’allenamento di squadra è il tuo allenamento di oggi. Primo allenamento: %@.",
+  "ja": "今日はチーム練習がトレーニングです。最初のワークアウト：%@。"
+ },
+ "Question %@ of %@": {
+  "de": "Frage %@ von %@",
+  "es": "Pregunta %@ de %@",
+  "fr": "Question %@ sur %@",
+  "pt-BR": "Pergunta %@ de %@",
+  "it": "Domanda %@ di %@",
+  "ja": "質問 %@／%@"
+ },
+ "Race day": {
+  "de": "Renntag",
+  "es": "Día de carrera",
+  "fr": "Jour de course",
+  "pt-BR": "Dia de prova",
+  "it": "Giorno di gara",
+  "ja": "レースの日"
+ },
+ "Race today or tomorrow?": {
+  "de": "Rennen heute oder morgen?",
+  "es": "¿Carrera hoy o mañana?",
+  "fr": "Une course aujourd’hui ou demain ?",
+  "pt-BR": "Prova hoje ou amanhã?",
+  "it": "Una gara oggi o domani?",
+  "ja": "今日か明日にレースはありますか？"
+ },
+ "Race tomorrow": {
+  "de": "Morgen ist Rennen",
+  "es": "Carrera mañana",
+  "fr": "Course demain",
+  "pt-BR": "Prova amanhã",
+  "it": "Gara domani",
+  "ja": "明日はレース"
+ },
+ "Regatta day": {
+  "de": "Regattatag",
+  "es": "Día de regata",
+  "fr": "Jour de régate",
+  "pt-BR": "Dia de regata",
+  "it": "Giorno di regata",
+  "ja": "レガッタの日"
+ },
+ "Regatta today or tomorrow?": {
+  "de": "Regatta heute oder morgen?",
+  "es": "¿Regata hoy o mañana?",
+  "fr": "Une régate aujourd’hui ou demain ?",
+  "pt-BR": "Regata hoje ou amanhã?",
+  "it": "Regata oggi o domani?",
+  "ja": "今日か明日にレガッタはありますか？"
+ },
+ "Regatta tomorrow": {
+  "de": "Morgen ist Regatta",
+  "es": "Regata mañana",
+  "fr": "Régate demain",
+  "pt-BR": "Regata amanhã",
+  "it": "Regata domani",
+  "ja": "明日はレガッタ"
+ },
+ "Right here, no equipment. A bit of everything.": {
+  "de": "Genau hier, ohne Geräte. Von allem etwas.",
+  "es": "Aquí mismo, sin equipamiento. Un poco de todo.",
+  "fr": "Ici même, sans matériel. Un peu de tout.",
+  "pt-BR": "Aqui mesmo, sem equipamentos. Um pouco de tudo.",
+  "it": "Proprio qui, senza attrezzi. Un po’ di tutto.",
+  "ja": "今いる場所で、器具なし。全身を少しずつ。"
+ },
+ "Right here, no equipment. It starts light.": {
+  "de": "Genau hier, ohne Geräte. Es fängt leicht an.",
+  "es": "Aquí mismo, sin equipamiento. Empieza suave.",
+  "fr": "Ici même, sans matériel. Ça commence doucement.",
+  "pt-BR": "Aqui mesmo, sem equipamentos. Começa leve.",
+  "it": "Proprio qui, senza attrezzi. Si parte leggeri.",
+  "ja": "今いる場所で、器具なし。軽めに始めます。"
+ },
+ "Round today": {
+  "de": "Heute ist Runde",
+  "es": "Hoy juegas una vuelta",
+  "fr": "Un parcours aujourd’hui",
+  "pt-BR": "Rodada hoje",
+  "it": "Giro di gara oggi",
+  "ja": "今日はラウンド"
+ },
+ "Round today or tomorrow?": {
+  "de": "Runde heute oder morgen?",
+  "es": "¿Juegas una vuelta hoy o mañana?",
+  "fr": "Un parcours aujourd’hui ou demain ?",
+  "pt-BR": "Rodada hoje ou amanhã?",
+  "it": "Un giro di gara oggi o domani?",
+  "ja": "今日か明日にラウンドはありますか？"
+ },
+ "Round tomorrow": {
+  "de": "Morgen ist Runde",
+  "es": "Mañana juegas una vuelta",
+  "fr": "Un parcours demain",
+  "pt-BR": "Rodada amanhã",
+  "it": "Giro di gara domani",
+  "ja": "明日はラウンド"
+ },
+ "Save your energy. First workout: %@.": {
+  "de": "Spar dir deine Energie. Erstes Workout: %@.",
+  "es": "Guarda tu energía. Primer entrenamiento: %@.",
+  "fr": "Garde ton énergie. Première séance : %@.",
+  "pt-BR": "Guarde sua energia. Primeiro treino: %@.",
+  "it": "Risparmia le energie. Primo allenamento: %@.",
+  "ja": "力を温存しよう。最初のワークアウト：%@。"
+ },
+ "Save your energy.": {
+  "de": "Spar dir deine Energie.",
+  "es": "Guarda tu energía.",
+  "fr": "Garde ton énergie.",
+  "pt-BR": "Guarde sua energia.",
+  "it": "Risparmia le energie.",
+  "ja": "力を温存しよう。"
+ },
+ "Show day": {
+  "de": "Tag des Auftritts",
+  "es": "Día de actuación",
+  "fr": "Jour de spectacle",
+  "pt-BR": "Dia de apresentação",
+  "it": "Giorno di esibizione",
+  "ja": "発表の日"
+ },
+ "Show today or tomorrow?": {
+  "de": "Auftritt heute oder morgen?",
+  "es": "¿Actúas hoy o mañana?",
+  "fr": "Un spectacle aujourd’hui ou demain ?",
+  "pt-BR": "Apresentação hoje ou amanhã?",
+  "it": "Un’esibizione oggi o domani?",
+  "ja": "今日か明日に発表はありますか？"
+ },
+ "Show tomorrow": {
+  "de": "Morgen ist Auftritt",
+  "es": "Mañana actúas",
+  "fr": "Spectacle demain",
+  "pt-BR": "Apresentação amanhã",
+  "it": "Esibizione domani",
+  "ja": "明日は発表"
+ },
+ "Sign in the way you did before.": {
+  "de": "Melde dich so an wie beim letzten Mal.",
+  "es": "Inicia sesión como lo hiciste antes.",
+  "fr": "Connecte-toi comme avant.",
+  "pt-BR": "Entre do mesmo jeito que antes.",
+  "it": "Accedi come l’altra volta.",
+  "ja": "前回と同じ方法でサインインしてください。"
+ },
+ "Start new": {
+  "de": "Neu anfangen",
+  "es": "Empezar de cero",
+  "fr": "Commencer à zéro",
+  "pt-BR": "Começar do zero",
+  "it": "Inizia da capo",
+  "ja": "新しく始める"
+ },
+ "Start on this phone": {
+  "de": "Auf diesem Handy starten",
+  "es": "Empezar en este teléfono",
+  "fr": "Commencer sur ce téléphone",
+  "pt-BR": "Começar neste celular",
+  "it": "Inizia su questo telefono",
+  "ja": "このiPhoneで始める"
+ },
+ "Start with a little movement.": {
+  "de": "Fang mit etwas Bewegung an.",
+  "es": "Empieza con un poco de movimiento.",
+  "fr": "Commence par un peu de mouvement.",
+  "pt-BR": "Comece com um pouco de movimento.",
+  "it": "Inizia con un po’ di movimento.",
+  "ja": "軽く体を動かすことから始めよう。"
+ },
+ "That date doesn't exist. Check the day and month.": {
+  "de": "Dieses Datum gibt es nicht. Prüfe Tag und Monat.",
+  "es": "Esa fecha no existe. Revisa el día y el mes.",
+  "fr": "Cette date n’existe pas. Vérifie le jour et le mois.",
+  "pt-BR": "Essa data não existe. Confira o dia e o mês.",
+  "it": "Questa data non esiste. Controlla giorno e mese.",
+  "ja": "その日付は存在しません。月と日を確認してください。"
+ },
+ "Today · 30 min": {
+  "de": "Heute · 30 Min.",
+  "es": "Hoy · 30 min",
+  "fr": "Aujourd’hui · 30 min",
+  "pt-BR": "Hoje · 30 min",
+  "it": "Oggi · 30 min",
+  "ja": "今日 · 30分"
+ },
+ "Tournament day": {
+  "de": "Turniertag",
+  "es": "Día de torneo",
+  "fr": "Jour de tournoi",
+  "pt-BR": "Dia de torneio",
+  "it": "Giorno di torneo",
+  "ja": "大会の日"
+ },
+ "Tournament today or tomorrow?": {
+  "de": "Turnier heute oder morgen?",
+  "es": "¿Torneo hoy o mañana?",
+  "fr": "Un tournoi aujourd’hui ou demain ?",
+  "pt-BR": "Torneio hoje ou amanhã?",
+  "it": "Un torneo oggi o domani?",
+  "ja": "今日か明日にトーナメントはありますか？"
+ },
+ "Tournament tomorrow": {
+  "de": "Morgen ist Turnier",
+  "es": "Torneo mañana",
+  "fr": "Tournoi demain",
+  "pt-BR": "Torneio amanhã",
+  "it": "Torneo domani",
+  "ja": "明日はトーナメント"
+ },
+ "Try another way": {
+  "de": "Anders versuchen",
+  "es": "Probar de otra forma",
+  "fr": "Essayer autrement",
+  "pt-BR": "Tentar de outro jeito",
+  "it": "Prova in un altro modo",
+  "ja": "別の方法を試す"
+ },
+ "Until when?": {
+  "de": "Bis wann?",
+  "es": "¿Hasta cuándo?",
+  "fr": "Jusqu’à quand ?",
+  "pt-BR": "Até quando?",
+  "it": "Fino a quando?",
+  "ja": "いつまで？"
+ },
+ "Use another email": {
+  "de": "Andere E-Mail nehmen",
+  "es": "Usar otro correo",
+  "fr": "Utiliser un autre e-mail",
+  "pt-BR": "Usar outro e-mail",
+  "it": "Usa un’altra email",
+  "ja": "別のメールを使う"
+ },
+ "We don't ask for your name or email. Apple Health data stays on this phone.": {
+  "de": "Wir fragen nicht nach deinem Namen oder deiner E-Mail. Daten aus Apple Health bleiben auf diesem Handy.",
+  "es": "No te pedimos tu nombre ni tu correo. Los datos de Apple Health se quedan en este teléfono.",
+  "fr": "On ne demande ni ton nom ni ton e-mail. Les données d’Apple Santé restent sur ce téléphone.",
+  "pt-BR": "Não pedimos seu nome nem e-mail. Os dados do Apple Health ficam neste celular.",
+  "it": "Non chiediamo nome o email. I dati di Apple Salute restano su questo telefono.",
+  "ja": "名前やメールアドレスは聞きません。Appleヘルスケアのデータは、このiPhoneに残ります。"
+ },
+ "We use it to set safe training for your age.": {
+  "de": "Damit das Training zu deinem Alter passt.",
+  "es": "Lo usamos para que el entrenamiento sea adecuado a tu edad.",
+  "fr": "On l’utilise pour adapter l’entraînement à ton âge.",
+  "pt-BR": "Usamos para deixar o treino adequado à sua idade.",
+  "it": "Ci serve per un allenamento adatto alla tua età.",
+  "ja": "年齢に合ったトレーニングにするために使います。"
+ },
+ "Weights and machines": {
+  "de": "Gewichte und Maschinen",
+  "es": "Pesas y máquinas",
+  "fr": "Poids et machines",
+  "pt-BR": "Pesos e máquinas",
+  "it": "Pesi e macchine",
+  "ja": "ウエイトとマシン"
+ },
+ "What you do in your sport (optional)": {
+  "de": "Was du in deinem Sport machst (optional)",
+  "es": "Lo que haces en tu deporte (opcional)",
+  "fr": "Ce que tu fais dans ton sport (facultatif)",
+  "pt-BR": "O que você faz no seu esporte (opcional)",
+  "it": "Cosa fai nel tuo sport (facoltativo)",
+  "ja": "スポーツでの役割（任意）"
+ },
+ "When does it start?": {
+  "de": "Wann geht sie los?",
+  "es": "¿Cuándo empieza?",
+  "fr": "Quand commence-t-elle ?",
+  "pt-BR": "Quando começa?",
+  "it": "Quando inizia?",
+  "ja": "いつ始まりますか？"
+ },
+ "Where can you do strength training?": {
+  "de": "Wo kannst du Krafttraining machen?",
+  "es": "¿Dónde puedes hacer entrenamiento de fuerza?",
+  "fr": "Où peux-tu faire de la musculation ?",
+  "pt-BR": "Onde você pode fazer treino de força?",
+  "it": "Dove puoi fare allenamento di forza?",
+  "ja": "筋力トレーニングはどこでできますか？"
+ },
+ "Which days do you run or train?": {
+  "de": "An welchen Tagen läufst oder trainierst du?",
+  "es": "¿Qué días corres o entrenas?",
+  "fr": "Quels jours cours-tu ou t’entraînes-tu ?",
+  "pt-BR": "Em quais dias você corre ou treina?",
+  "it": "In quali giorni corri o ti alleni?",
+  "ja": "走ったり練習したりするのは何曜日ですか？"
+ },
+ "Which days do you train for your sport?": {
+  "de": "An welchen Tagen trainierst du für deinen Sport?",
+  "es": "¿Qué días entrenas tu deporte?",
+  "fr": "Quels jours t’entraînes-tu pour ton sport ?",
+  "pt-BR": "Em quais dias você treina o seu esporte?",
+  "it": "In quali giorni ti alleni per il tuo sport?",
+  "ja": "スポーツの練習は何曜日ですか？"
+ },
+ "With what I have there": {
+  "de": "Mit dem, was ich dort habe",
+  "es": "Con lo que tengo ahí",
+  "fr": "Avec ce que j’ai sur place",
+  "pt-BR": "Com o que tenho lá",
+  "it": "Con quello che ho lì",
+  "ja": "家にあるもので"
+ },
+ "You can start now. Your training stays on this phone unless a parent says yes.": {
+  "de": "Du kannst jetzt anfangen. Dein Training bleibt auf diesem Handy, außer ein Elternteil sagt Ja.",
+  "es": "Puedes empezar ahora. Tu entrenamiento se queda en este teléfono, a menos que tu madre o tu padre diga que sí.",
+  "fr": "Tu peux commencer maintenant. Tes entraînements restent sur ce téléphone, sauf si un parent dit oui.",
+  "pt-BR": "Você já pode começar. Seu treino fica neste celular, a menos que um dos pais diga sim.",
+  "it": "Puoi iniziare subito. I tuoi allenamenti restano su questo telefono, a meno che un genitore dica di sì.",
+  "ja": "今すぐ始められます。保護者が同意しない限り、トレーニングはこのiPhoneに残ります。"
+ },
+ "You're in %@.": {
+  "de": "Du bist bei %@ dabei.",
+  "es": "Ya estás en %@.",
+  "fr": "Tu fais partie de %@.",
+  "pt-BR": "Você está em %@.",
+  "it": "Sei in %@.",
+  "ja": "%@に参加しました。"
+ },
+ "You're offline. This one works anyway.": {
+  "de": "Du bist offline. Das hier geht trotzdem.",
+  "es": "Estás sin conexión. Este funciona igual.",
+  "fr": "Tu es hors ligne. Celle-ci marche quand même.",
+  "pt-BR": "Você está offline. Este funciona mesmo assim.",
+  "it": "Sei offline. Questo funziona lo stesso.",
+  "ja": "オフラインです。これはそのままできます。"
+ },
+ "Your coach has it. 6 letters and numbers.": {
+  "de": "Dein Coach hat ihn. 6 Buchstaben und Zahlen.",
+  "es": "Lo tiene tu entrenador. 6 letras y números.",
+  "fr": "Ton coach l’a. 6 lettres et chiffres.",
+  "pt-BR": "Seu treinador tem. 6 letras e números.",
+  "it": "Ce l’ha il tuo coach. 6 lettere e numeri.",
+  "ja": "コーチが知っています。英数字6文字です。"
+ },
+ "Your coach invited you.": {
+  "de": "Dein Coach hat dich eingeladen.",
+  "es": "Tu entrenador te ha invitado.",
+  "fr": "Ton coach t’a invité(e).",
+  "pt-BR": "Seu treinador convidou você.",
+  "it": "Il tuo coach ti ha invitato.",
+  "ja": "コーチから招待されています。"
+ },
+ "Your discipline (optional)": {
+  "de": "Deine Disziplin (optional)",
+  "es": "Tu disciplina (opcional)",
+  "fr": "Ta discipline (facultatif)",
+  "pt-BR": "Sua modalidade (opcional)",
+  "it": "La tua disciplina (facoltativo)",
+  "ja": "種目（任意）"
+ },
+ "Your events (optional)": {
+  "de": "Deine Disziplinen (optional)",
+  "es": "Tus pruebas (opcional)",
+  "fr": "Tes épreuves (facultatif)",
+  "pt-BR": "Suas provas (opcional)",
+  "it": "Le tue specialità (facoltativo)",
+  "ja": "出場種目（任意）"
+ },
+ "Your plan is ready.": {
+  "de": "Dein Plan ist fertig.",
+  "es": "Tu plan está listo.",
+  "fr": "Ton plan est prêt.",
+  "pt-BR": "Seu plano está pronto.",
+  "it": "Il tuo piano è pronto.",
+  "ja": "プランができました。"
+ },
+ "Your position (optional)": {
+  "de": "Deine Position (optional)",
+  "es": "Tu posición (opcional)",
+  "fr": "Ton poste (facultatif)",
+  "pt-BR": "Sua posição (opcional)",
+  "it": "Il tuo ruolo (facoltativo)",
+  "ja": "ポジション（任意）"
+ },
+ "Your seat (optional)": {
+  "de": "Dein Platz im Boot (optional)",
+  "es": "Tu puesto en el bote (opcional)",
+  "fr": "Ta place dans le bateau (facultatif)",
+  "pt-BR": "Seu lugar no barco (opcional)",
+  "it": "Il tuo posto in barca (facoltativo)",
+  "ja": "ボートの席（任意）"
+ },
+ "Your weapon (optional)": {
+  "de": "Deine Waffe (optional)",
+  "es": "Tu arma (opcional)",
+  "fr": "Ton arme (facultatif)",
+  "pt-BR": "Sua arma (opcional)",
+  "it": "La tua arma (facoltativo)",
+  "ja": "種目（剣）（任意）"
+ },
+ "Your weight class (optional)": {
+  "de": "Deine Gewichtsklasse (optional)",
+  "es": "Tu categoría de peso (opcional)",
+  "fr": "Ta catégorie de poids (facultatif)",
+  "pt-BR": "Sua categoria de peso (opcional)",
+  "it": "La tua categoria di peso (facoltativo)",
+  "ja": "階級（任意）"
+ },
+ "[Terms of Use](%@) · [Privacy Policy](%@)": {
+  "de": "[Nutzungsbedingungen](%@) · [Datenschutz](%@)",
+  "es": "[Términos de uso](%@) · [Política de privacidad](%@)",
+  "fr": "[Conditions d’utilisation](%@) · [Politique de confidentialité](%@)",
+  "pt-BR": "[Termos de Uso](%@) · [Política de Privacidade](%@)",
+  "it": "[Termini d’uso](%@) · [Informativa sulla privacy](%@)",
+  "ja": "[利用規約](%@) · [プライバシーポリシー](%@)"
+ },
+ "long runs, trails": {
+  "de": "lange Läufe, Gelände",
+  "es": "carreras largas, senderos",
+  "fr": "longues courses, sentiers",
+  "pt-BR": "corridas longas, trilhas",
+  "it": "corse lunghe, sentieri",
+  "ja": "長距離、トレイル"
+ },
+ "sprints, laps, jumps, throws": {
+  "de": "Sprints, Runden, Sprünge, Würfe",
+  "es": "velocidad, vueltas, saltos, lanzamientos",
+  "fr": "sprints, tours de piste, sauts, lancers",
+  "pt-BR": "tiros, voltas, saltos, arremessos",
+  "it": "sprint, giri, salti, lanci",
+  "ja": "短距離、トラック、跳躍、投てき"
+ },
+ "By continuing you agree to the [Terms of Use](%@) and the [Privacy Policy](%@).": {
+  "de": "Wenn du weitermachst, stimmst du den [Nutzungsbedingungen](%@) und der [Datenschutzerklärung](%@) zu.",
+  "es": "Al continuar, aceptas los [Términos de uso](%@) y la [Política de privacidad](%@).",
+  "fr": "En continuant, tu acceptes les [Conditions d’utilisation](%@) et la [Politique de confidentialité](%@).",
+  "pt-BR": "Ao continuar, você aceita os [Termos de Uso](%@) e a [Política de Privacidade](%@).",
+  "it": "Continuando accetti i [Termini d’uso](%@) e l’[Informativa sulla privacy](%@).",
+  "ja": "続けると、[利用規約](%@)と[プライバシーポリシー](%@)に同意したことになります。"
+ }
+}

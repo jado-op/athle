@@ -1,0 +1,3082 @@
+{
+ "%@ gets its turn on another day.": {
+  "de": "%@ ist an einem anderen Tag dran.",
+  "es": "%@ tiene su turno otro día.",
+  "fr": "%@ aura son tour un autre jour.",
+  "pt-BR": "%@ fica para outro dia.",
+  "it": "%@ avrà il suo turno un altro giorno.",
+  "ja": "%@は別の日にやろう。"
+ },
+ "%@ in two days, so only a few leg sets.": {
+  "de": "%@ in zwei Tagen, darum nur wenige Sätze für die Beine.",
+  "es": "%@ en dos días, así que solo unas pocas series de pierna.",
+  "fr": "%@ dans deux jours, donc seulement quelques séries pour les jambes.",
+  "pt-BR": "%@ em dois dias, então só algumas séries de pernas.",
+  "it": "%@ tra due giorni, quindi solo poche serie per le gambe.",
+  "ja": "%@まであと2日。脚は数セットだけにしよう。"
+ },
+ "%@ in two days, so your legs stay fresh.": {
+  "de": "%@ in zwei Tagen, darum bleiben deine Beine frisch.",
+  "es": "%@ en dos días, así que tus piernas se mantienen frescas.",
+  "fr": "%@ dans deux jours, donc tes jambes restent fraîches.",
+  "pt-BR": "%@ em dois dias, então suas pernas ficam descansadas.",
+  "it": "%@ tra due giorni, quindi le tue gambe restano fresche.",
+  "ja": "%@まであと2日。脚はフレッシュなままにしておこう。"
+ },
+ "%@ minutes are exercise, %@ are rest, %@ are warming up and changing exercises.": {
+  "de": "%@ Minuten sind Übungen, %@ Pause, %@ Aufwärmen und Wechsel zwischen Übungen.",
+  "es": "%@ minutos son ejercicio, %@ descanso y %@ calentar y cambiar de ejercicio.",
+  "fr": "%@ minutes d'exercices, %@ de repos, %@ pour t'échauffer et changer d'exercice.",
+  "pt-BR": "%@ minutos são exercício, %@ são descanso, %@ são aquecer e trocar de exercício.",
+  "it": "%@ minuti sono esercizio, %@ riposo, %@ riscaldamento e cambi di esercizio.",
+  "ja": "運動が%@分、休憩が%@分、ウォームアップと種目の入れ替えが%@分。"
+ },
+ "%@ minutes easy. You can talk the whole time.": {
+  "de": "%@ Minuten locker. Du kannst dabei die ganze Zeit reden.",
+  "es": "%@ minutos suaves. Puedes hablar todo el rato.",
+  "fr": "%@ minutes faciles. Tu peux parler tout le temps.",
+  "pt-BR": "%@ minutos leves. Dá para conversar o tempo todo.",
+  "it": "%@ minuti facili. Riesci a parlare per tutto il tempo.",
+  "ja": "%@分、楽なペースで。ずっと話せるくらいの強さ。"
+ },
+ "%@ minutes very easy. You should feel better after.": {
+  "de": "%@ Minuten ganz locker. Danach solltest du dich besser fühlen.",
+  "es": "%@ minutos muy suaves. Después deberías sentirte mejor.",
+  "fr": "%@ minutes très faciles. Tu devrais te sentir mieux après.",
+  "pt-BR": "%@ minutos bem leves. Você deve se sentir melhor depois.",
+  "it": "%@ minuti molto facili. Dopo dovresti sentirti meglio.",
+  "ja": "%@分、とても楽に。終わったら体が軽くなるくらいで。"
+ },
+ "%@ push-ups %@ days ago. Rest your arms": {
+  "de": "%@ Liegestütze vor %@ Tagen. Ruh deine Arme aus",
+  "es": "%@ flexiones hace %@ días. Descansa los brazos",
+  "fr": "%@ pompes il y a %@ jours. Repose tes bras",
+  "pt-BR": "%@ flexões há %@ dias. Descanse os braços",
+  "it": "%@ flessioni %@ giorni fa. Fai riposare le braccia",
+  "ja": "%@回の腕立てを%@日前に。腕を休めよう"
+ },
+ "%@ push-ups today. Rest your arms": {
+  "de": "%@ Liegestütze heute. Ruh deine Arme aus",
+  "es": "%@ flexiones hoy. Descansa los brazos",
+  "fr": "%@ pompes aujourd'hui. Repose tes bras",
+  "pt-BR": "%@ flexões hoje. Descanse os braços",
+  "it": "%@ flessioni oggi. Fai riposare le braccia",
+  "ja": "今日は腕立て%@回。腕を休めよう"
+ },
+ "%@ push-ups yesterday. Rest your arms": {
+  "de": "%@ Liegestütze gestern. Ruh deine Arme aus",
+  "es": "%@ flexiones ayer. Descansa los brazos",
+  "fr": "%@ pompes hier. Repose tes bras",
+  "pt-BR": "%@ flexões ontem. Descanse os braços",
+  "it": "%@ flessioni ieri. Fai riposare le braccia",
+  "ja": "昨日は腕立て%@回。腕を休めよう"
+ },
+ "%@ rounds, %@ minutes rest between. Each round %@ times: %@ seconds fast, %@ seconds easy.": {
+  "de": "%@ Runden, dazwischen %@ Minuten Pause. Jede Runde %@-mal: %@ Sekunden schnell, %@ Sekunden locker.",
+  "es": "%@ rondas, con %@ minutos de descanso entre ellas. En cada ronda, %@ veces: %@ segundos rápido, %@ segundos suave.",
+  "fr": "%@ tours, %@ minutes de repos entre chaque. À chaque tour, %@ fois : %@ secondes vite, %@ secondes facile.",
+  "pt-BR": "%@ rodadas, com %@ minutos de descanso entre elas. Em cada rodada, %@ vezes: %@ segundos rápido, %@ segundos leve.",
+  "it": "%@ giri, %@ minuti di riposo tra uno e l'altro. In ogni giro, %@ volte: %@ secondi veloce, %@ secondi facile.",
+  "ja": "%@ラウンド、間に%@分休憩。各ラウンド%@回：%@秒速く、%@秒ゆっくり。"
+ },
+ "%@ rounds, %@ minutes rest between. Each round %@ times: %@ seconds hard, %@ seconds easy.": {
+  "de": "%@ Runden, dazwischen %@ Minuten Pause. Jede Runde %@-mal: %@ Sekunden hart, %@ Sekunden locker.",
+  "es": "%@ rondas, con %@ minutos de descanso entre ellas. En cada ronda, %@ veces: %@ segundos fuerte, %@ segundos suave.",
+  "fr": "%@ tours, %@ minutes de repos entre chaque. À chaque tour, %@ fois : %@ secondes fort, %@ secondes facile.",
+  "pt-BR": "%@ rodadas, com %@ minutos de descanso entre elas. Em cada rodada, %@ vezes: %@ segundos forte, %@ segundos leve.",
+  "it": "%@ giri, %@ minuti di riposo tra uno e l'altro. In ogni giro, %@ volte: %@ secondi forte, %@ secondi facile.",
+  "ja": "%@ラウンド、間に%@分休憩。各ラウンド%@回：%@秒強く、%@秒ゆっくり。"
+ },
+ "%@ rounds, %@ minutes rest between. Each round %@ times: %@ seconds smooth, %@ seconds easy.": {
+  "de": "%@ Runden, dazwischen %@ Minuten Pause. Jede Runde %@-mal: %@ Sekunden flüssig, %@ Sekunden locker.",
+  "es": "%@ rondas, con %@ minutos de descanso entre ellas. En cada ronda, %@ veces: %@ segundos fluido, %@ segundos suave.",
+  "fr": "%@ tours, %@ minutes de repos entre chaque. À chaque tour, %@ fois : %@ secondes en souplesse, %@ secondes facile.",
+  "pt-BR": "%@ rodadas, com %@ minutos de descanso entre elas. Em cada rodada, %@ vezes: %@ segundos solto, %@ segundos leve.",
+  "it": "%@ giri, %@ minuti di riposo tra uno e l'altro. In ogni giro, %@ volte: %@ secondi fluido, %@ secondi facile.",
+  "ja": "%@ラウンド、間に%@分休憩。各ラウンド%@回：%@秒なめらかに、%@秒ゆっくり。"
+ },
+ "%@ times: %@ seconds hard, %@ seconds easy. The last one as fast as the first.": {
+  "de": "%@-mal: %@ Sekunden hart, %@ Sekunden locker. Die letzte so schnell wie die erste.",
+  "es": "%@ veces: %@ segundos fuerte, %@ segundos suave. La última tan rápida como la primera.",
+  "fr": "%@ fois : %@ secondes fort, %@ secondes facile. La dernière aussi vite que la première.",
+  "pt-BR": "%@ vezes: %@ segundos forte, %@ segundos leve. A última tão rápida quanto a primeira.",
+  "it": "%@ volte: %@ secondi forte, %@ secondi facile. L'ultima veloce come la prima.",
+  "ja": "%@回：%@秒強く、%@秒ゆっくり。最後も最初と同じ速さで。"
+ },
+ "%@ times: %@ seconds smooth, %@ seconds easy.": {
+  "de": "%@-mal: %@ Sekunden flüssig, %@ Sekunden locker.",
+  "es": "%@ veces: %@ segundos fluido, %@ segundos suave.",
+  "fr": "%@ fois : %@ secondes en souplesse, %@ secondes facile.",
+  "pt-BR": "%@ vezes: %@ segundos solto, %@ segundos leve.",
+  "it": "%@ volte: %@ secondi fluido, %@ secondi facile.",
+  "ja": "%@回：%@秒なめらかに、%@秒ゆっくり。"
+ },
+ "%@ times: %@ seconds very hard, then go easy until your breathing is calm.": {
+  "de": "%@-mal: %@ Sekunden sehr hart, dann locker, bis dein Atem ruhig ist.",
+  "es": "%@ veces: %@ segundos muy fuerte y luego suave hasta que respires tranquilo.",
+  "fr": "%@ fois : %@ secondes très fort, puis facile jusqu'à ce que ta respiration soit calme.",
+  "pt-BR": "%@ vezes: %@ segundos muito forte, depois leve até a respiração acalmar.",
+  "it": "%@ volte: %@ secondi molto forte, poi facile finché il respiro è tranquillo.",
+  "ja": "%@回：%@秒とても強く、そのあと呼吸が落ち着くまでゆっくり。"
+ },
+ "%@ times: 1 minute hard, 1 minute easy. Hard is about 8 of 10.": {
+  "de": "%@-mal: 1 Minute hart, 1 Minute locker. Hart heißt etwa 8 von 10.",
+  "es": "%@ veces: 1 minuto fuerte, 1 minuto suave. Fuerte es más o menos 8 de 10.",
+  "fr": "%@ fois : 1 minute fort, 1 minute facile. Fort, c'est environ 8 sur 10.",
+  "pt-BR": "%@ vezes: 1 minuto forte, 1 minuto leve. Forte é mais ou menos 8 de 10.",
+  "it": "%@ volte: 1 minuto forte, 1 minuto facile. Forte vuol dire circa 8 su 10.",
+  "ja": "%@回：1分強く、1分ゆっくり。強くは10のうち8くらい。"
+ },
+ "%@ tomorrow, so your legs stay fresh.": {
+  "de": "%@ morgen, darum bleiben deine Beine frisch.",
+  "es": "%@ mañana, así que tus piernas se mantienen frescas.",
+  "fr": "%@ demain, donc tes jambes restent fraîches.",
+  "pt-BR": "%@ amanhã, então suas pernas ficam descansadas.",
+  "it": "%@ domani, quindi le tue gambe restano fresche.",
+  "ja": "明日は%@。脚はフレッシュなままにしておこう。"
+ },
+ "%@: %@ hard sets this week.": {
+  "de": "%@: %@ harte Sätze diese Woche.",
+  "es": "%@: %@ series duras esta semana.",
+  "fr": "%@ : %@ séries dures cette semaine.",
+  "pt-BR": "%@: %@ séries pesadas nesta semana.",
+  "it": "%@: %@ serie dure questa settimana.",
+  "ja": "%@：今週はきついセットが%@。"
+ },
+ "%@: day %@ of %@ back. Light work only.": {
+  "de": "%@: Tag %@ von %@ zurück. Nur leichte Arbeit.",
+  "es": "%@: día %@ de %@ de vuelta. Solo trabajo ligero.",
+  "fr": "%@ : jour %@ sur %@ de reprise. Seulement du travail léger.",
+  "pt-BR": "%@: dia %@ de %@ de volta. Só trabalho leve.",
+  "it": "%@: giorno %@ di %@ del rientro. Solo lavoro leggero.",
+  "ja": "%@：復帰%@日目（全%@日）。軽い運動だけ。"
+ },
+ "%@: day %@ of %@ back. Light work only: nothing heavy, no jumps, no sprints. If it hurts again, stop and say so in the check-in.": {
+  "de": "%@: Tag %@ von %@ zurück. Nur leichte Arbeit: nichts Schweres, keine Sprünge, keine Sprints. Wenn es wieder wehtut, hör auf und sag es im Check-in.",
+  "es": "%@: día %@ de %@ de vuelta. Solo trabajo ligero: nada pesado, sin saltos, sin sprints. Si vuelve a doler, para y dilo en el check-in.",
+  "fr": "%@ : jour %@ sur %@ de reprise. Seulement du travail léger : rien de lourd, pas de sauts, pas de sprints. Si ça refait mal, arrête et dis-le dans le check-in.",
+  "pt-BR": "%@: dia %@ de %@ de volta. Só trabalho leve: nada pesado, sem saltos, sem sprints. Se doer de novo, pare e diga no check-in.",
+  "it": "%@: giorno %@ di %@ del rientro. Solo lavoro leggero: niente di pesante, niente salti, niente sprint. Se fa di nuovo male, fermati e dillo nel check-in.",
+  "ja": "%@：復帰%@日目（全%@日）。軽い運動だけ：重いもの、ジャンプ、スプリントはなし。また痛んだらやめて、チェックインで伝えよう。"
+ },
+ "%@: day %@ of %@ back. Normal work, but no more weight yet. If it hurts again, stop and say so in the check-in.": {
+  "de": "%@: Tag %@ von %@ zurück. Normale Arbeit, aber noch nicht mehr Gewicht. Wenn es wieder wehtut, hör auf und sag es im Check-in.",
+  "es": "%@: día %@ de %@ de vuelta. Trabajo normal, pero todavía sin más peso. Si vuelve a doler, para y dilo en el check-in.",
+  "fr": "%@ : jour %@ sur %@ de reprise. Travail normal, mais pas encore plus de poids. Si ça refait mal, arrête et dis-le dans le check-in.",
+  "pt-BR": "%@: dia %@ de %@ de volta. Trabalho normal, mas ainda sem mais peso. Se doer de novo, pare e diga no check-in.",
+  "it": "%@: giorno %@ di %@ del rientro. Lavoro normale, ma ancora senza più peso. Se fa di nuovo male, fermati e dillo nel check-in.",
+  "ja": "%@：復帰%@日目（全%@日）。普段どおりの運動、ただし重さはまだ増やさない。また痛んだらやめて、チェックインで伝えよう。"
+ },
+ "%@: day %@ of %@ back. Normal work, no more weight yet.": {
+  "de": "%@: Tag %@ von %@ zurück. Normale Arbeit, noch nicht mehr Gewicht.",
+  "es": "%@: día %@ de %@ de vuelta. Trabajo normal, todavía sin más peso.",
+  "fr": "%@ : jour %@ sur %@ de reprise. Travail normal, pas encore plus de poids.",
+  "pt-BR": "%@: dia %@ de %@ de volta. Trabalho normal, ainda sem mais peso.",
+  "it": "%@: giorno %@ di %@ del rientro. Lavoro normale, ancora senza più peso.",
+  "ja": "%@：復帰%@日目（全%@日）。普段どおり、重さはまだ増やさない。"
+ },
+ "%@: day %@ of %@ back. One set fewer, nothing at full effort.": {
+  "de": "%@: Tag %@ von %@ zurück. Ein Satz weniger, nichts mit voller Kraft.",
+  "es": "%@: día %@ de %@ de vuelta. Una serie menos, nada al máximo.",
+  "fr": "%@ : jour %@ sur %@ de reprise. Une série de moins, rien à fond.",
+  "pt-BR": "%@: dia %@ de %@ de volta. Uma série a menos, nada no máximo.",
+  "it": "%@: giorno %@ di %@ del rientro. Una serie in meno, niente al massimo.",
+  "ja": "%@：復帰%@日目（全%@日）。1セット少なく、全力はなし。"
+ },
+ "%@: day %@ of %@ back. Your usual exercises with one set fewer, nothing at full effort. If it hurts again, stop and say so in the check-in.": {
+  "de": "%@: Tag %@ von %@ zurück. Deine normalen Übungen mit einem Satz weniger, nichts mit voller Kraft. Wenn es wieder wehtut, hör auf und sag es im Check-in.",
+  "es": "%@: día %@ de %@ de vuelta. Tus ejercicios de siempre con una serie menos, nada al máximo. Si vuelve a doler, para y dilo en el check-in.",
+  "fr": "%@ : jour %@ sur %@ de reprise. Tes exercices habituels avec une série de moins, rien à fond. Si ça refait mal, arrête et dis-le dans le check-in.",
+  "pt-BR": "%@: dia %@ de %@ de volta. Seus exercícios de sempre com uma série a menos, nada no máximo. Se doer de novo, pare e diga no check-in.",
+  "it": "%@: giorno %@ di %@ del rientro. I tuoi esercizi di sempre con una serie in meno, niente al massimo. Se fa di nuovo male, fermati e dillo nel check-in.",
+  "ja": "%@：復帰%@日目（全%@日）。いつもの種目を1セット少なく、全力はなし。また痛んだらやめて、チェックインで伝えよう。"
+ },
+ "A bike comes before a run after leg work, because running tires your legs more.": {
+  "de": "Nach Beintraining kommt das Rad vor dem Laufen, weil Laufen deine Beine mehr ermüdet.",
+  "es": "Después de trabajar las piernas, la bici va antes que correr, porque correr las cansa más.",
+  "fr": "Après le travail des jambes, le vélo passe avant la course, car courir fatigue plus tes jambes.",
+  "pt-BR": "Depois do treino de pernas, a bike vem antes da corrida, porque correr cansa mais as pernas.",
+  "it": "Dopo il lavoro sulle gambe la bici viene prima della corsa, perché correre le stanca di più.",
+  "ja": "脚のトレーニングのあとは、走るより先にバイク。走るほうが脚が疲れるから。"
+ },
+ "A bit more pulling than pushing, to balance your shoulders.": {
+  "de": "Etwas mehr Ziehen als Drücken, damit deine Schultern im Gleichgewicht sind.",
+  "es": "Un poco más de tirar que de empujar, para equilibrar tus hombros.",
+  "fr": "Un peu plus de tirage que de poussée, pour équilibrer tes épaules.",
+  "pt-BR": "Um pouco mais de puxar do que empurrar, para equilibrar os ombros.",
+  "it": "Un po' più di trazione che di spinta, per equilibrare le spalle.",
+  "ja": "押すより引くを少し多めに。肩のバランスのため。"
+ },
+ "A drill for your position.": {
+  "de": "Eine Übung für deine Position.",
+  "es": "Un ejercicio para tu posición.",
+  "fr": "Un exercice pour ton poste.",
+  "pt-BR": "Um exercício para a sua posição.",
+  "it": "Un esercizio per il tuo ruolo.",
+  "ja": "あなたのポジションのためのドリル。"
+ },
+ "A drill of your sport while you're fresh.": {
+  "de": "Eine Übung aus deinem Sport, solange du frisch bist.",
+  "es": "Un ejercicio de tu deporte mientras estás fresco.",
+  "fr": "Un exercice de ton sport pendant que tu es frais.",
+  "pt-BR": "Um exercício do seu esporte enquanto você está descansado.",
+  "it": "Un esercizio del tuo sport finché sei fresco.",
+  "ja": "元気なうちに、あなたの競技のドリルを。"
+ },
+ "A few calm minutes before bed.": {
+  "de": "Ein paar ruhige Minuten vor dem Schlafen.",
+  "es": "Unos minutos de calma antes de dormir.",
+  "fr": "Quelques minutes de calme avant de dormir.",
+  "pt-BR": "Alguns minutos de calma antes de dormir.",
+  "it": "Qualche minuto di calma prima di dormire.",
+  "ja": "寝る前に、静かな数分を。"
+ },
+ "A few easy minutes to finish.": {
+  "de": "Ein paar lockere Minuten zum Schluss.",
+  "es": "Unos minutos suaves para terminar.",
+  "fr": "Quelques minutes faciles pour finir.",
+  "pt-BR": "Alguns minutos leves para terminar.",
+  "it": "Qualche minuto facile per finire.",
+  "ja": "最後に数分、楽に。"
+ },
+ "A few fast runs for top speed. Rest fully in between.": {
+  "de": "Ein paar schnelle Läufe für dein Spitzentempo. Mach dazwischen ganz Pause.",
+  "es": "Unas carreras rápidas para tu velocidad máxima. Descansa del todo entre ellas.",
+  "fr": "Quelques courses rapides pour ta vitesse maximale. Repos complet entre chaque.",
+  "pt-BR": "Alguns tiros rápidos para a velocidade máxima. Descanse por completo entre eles.",
+  "it": "Qualche corsa veloce per la velocità massima. Riposo completo tra una e l'altra.",
+  "ja": "最高速度のために速いランを数本。間はしっかり休もう。"
+ },
+ "A few fast throws wake you up and spare your legs.": {
+  "de": "Ein paar schnelle Würfe machen dich wach und schonen deine Beine.",
+  "es": "Unos lanzamientos rápidos te activan y cuidan tus piernas.",
+  "fr": "Quelques lancers rapides te réveillent et ménagent tes jambes.",
+  "pt-BR": "Alguns arremessos rápidos ativam você e poupam as pernas.",
+  "it": "Qualche lancio veloce ti sveglia e risparmia le gambe.",
+  "ja": "速いスローを数回。体が目覚めて、脚は休める。"
+ },
+ "A few sets that help protect your thighs and ankles.": {
+  "de": "Ein paar Sätze, die helfen, deine Oberschenkel und Knöchel zu schützen.",
+  "es": "Unas series que ayudan a proteger tus muslos y tobillos.",
+  "fr": "Quelques séries qui aident à protéger tes cuisses et tes chevilles.",
+  "pt-BR": "Algumas séries que ajudam a proteger coxas e tornozelos.",
+  "it": "Qualche serie che aiuta a proteggere cosce e caviglie.",
+  "ja": "太ももと足首を守るのに役立つ数セット。"
+ },
+ "A good first gym workout: a bit of everything.": {
+  "de": "Ein gutes erstes Gym-Workout: von allem etwas.",
+  "es": "Un buen primer workout de gimnasio: un poco de todo.",
+  "fr": "Un bon premier workout en salle : un peu de tout.",
+  "pt-BR": "Um bom primeiro treino de academia: um pouco de tudo.",
+  "it": "Un buon primo workout in palestra: un po' di tutto.",
+  "ja": "最初のジムワークアウトにぴったり：全部を少しずつ。"
+ },
+ "A lighter week, on purpose. Next week builds up again.": {
+  "de": "Eine leichtere Woche, mit Absicht. Nächste Woche geht es wieder hoch.",
+  "es": "Una semana más ligera, a propósito. La próxima vuelve a subir.",
+  "fr": "Une semaine plus légère, exprès. La semaine prochaine, ça remonte.",
+  "pt-BR": "Uma semana mais leve, de propósito. Na próxima volta a subir.",
+  "it": "Una settimana più leggera, apposta. La prossima si risale.",
+  "ja": "わざと軽くした週。来週からまた上げていこう。"
+ },
+ "A little extra to help prevent injuries, while there's time.": {
+  "de": "Etwas extra, das hilft, Verletzungen vorzubeugen, solange Zeit ist.",
+  "es": "Un extra que ayuda a prevenir lesiones, mientras hay tiempo.",
+  "fr": "Un petit plus qui aide à prévenir les blessures, tant qu'il reste du temps.",
+  "pt-BR": "Um extra que ajuda a prevenir lesões, enquanto há tempo.",
+  "it": "Un piccolo extra che aiuta a prevenire infortuni, finché c'è tempo.",
+  "ja": "時間があるうちに、けがの予防に役立つ種目を少し。"
+ },
+ "A little one-leg strength. Only a few sets, because practice already used your legs.": {
+  "de": "Etwas Kraft auf einem Bein. Nur wenige Sätze, weil das Teamtraining deine Beine schon gefordert hat.",
+  "es": "Un poco de fuerza a una pierna. Solo unas series, porque el entrenamiento ya usó tus piernas.",
+  "fr": "Un peu de force sur une jambe. Seulement quelques séries, car l'entraînement a déjà fait travailler tes jambes.",
+  "pt-BR": "Um pouco de força em uma perna. Só algumas séries, porque o treino já usou suas pernas.",
+  "it": "Un po' di forza su una gamba. Solo poche serie, perché l'allenamento ha già usato le gambe.",
+  "ja": "片脚の筋力を少し。練習で脚を使ったので、数セットだけ。"
+ },
+ "A new main lift, because the last one stopped going up.": {
+  "de": "Eine neue Hauptübung, weil es bei der letzten nicht mehr weiterging.",
+  "es": "Un nuevo ejercicio principal, porque el anterior dejó de mejorar.",
+  "fr": "Un nouvel exercice principal, car le dernier ne progressait plus.",
+  "pt-BR": "Um novo exercício principal, porque o último parou de evoluir.",
+  "it": "Un nuovo esercizio principale, perché l'ultimo non saliva più.",
+  "ja": "新しいメイン種目。前の種目は伸びが止まったから。"
+ },
+ "A second core exercise, from another direction.": {
+  "de": "Eine zweite Übung für die Körpermitte, aus einer anderen Richtung.",
+  "es": "Un segundo ejercicio de core, desde otra dirección.",
+  "fr": "Un deuxième exercice de gainage, dans une autre direction.",
+  "pt-BR": "Um segundo exercício de core, em outra direção.",
+  "it": "Un secondo esercizio per il core, da un'altra direzione.",
+  "ja": "体幹をもう1種目、別の方向から。"
+ },
+ "A short warm-up before you train.": {
+  "de": "Ein kurzes Aufwärmen, bevor du trainierst.",
+  "es": "Un calentamiento corto antes de entrenar.",
+  "fr": "Un petit échauffement avant de t'entraîner.",
+  "pt-BR": "Um aquecimento curto antes de treinar.",
+  "it": "Un breve riscaldamento prima di allenarti.",
+  "ja": "トレーニング前の短いウォームアップ。"
+ },
+ "A short warm-up. Then save your energy.": {
+  "de": "Ein kurzes Aufwärmen. Dann spar deine Kraft.",
+  "es": "Un calentamiento corto. Luego guarda energía.",
+  "fr": "Un petit échauffement. Ensuite, garde ton énergie.",
+  "pt-BR": "Um aquecimento curto. Depois guarde energia.",
+  "it": "Un breve riscaldamento. Poi risparmia energia.",
+  "ja": "短いウォームアップ。あとは力を温存しよう。"
+ },
+ "A strong core carries the power of your legs into your arms.": {
+  "de": "Eine starke Körpermitte bringt die Kraft deiner Beine in deine Arme.",
+  "es": "Un core fuerte lleva la fuerza de tus piernas a tus brazos.",
+  "fr": "Un centre du corps solide transmet la force de tes jambes à tes bras.",
+  "pt-BR": "Um core forte leva a força das pernas para os braços.",
+  "it": "Un core forte porta la forza delle gambe alle braccia.",
+  "ja": "強い体幹は、脚の力を腕に伝える。"
+ },
+ "A strong core keeps your back steady.": {
+  "de": "Eine starke Körpermitte hält deinen Rücken ruhig.",
+  "es": "Un core fuerte mantiene firme tu espalda.",
+  "fr": "Un centre du corps solide garde ton dos stable.",
+  "pt-BR": "Um core forte mantém suas costas firmes.",
+  "it": "Un core forte tiene ferma la schiena.",
+  "ja": "強い体幹は、背中を安定させる。"
+ },
+ "ATHLE's pick": {
+  "de": "ATHLEs Vorschlag",
+  "es": "La elección de ATHLE",
+  "fr": "Le choix d'ATHLE",
+  "pt-BR": "Sugestão do ATHLE",
+  "it": "La scelta di ATHLE",
+  "ja": "ATHLEのおすすめ"
+ },
+ "About %@ minutes.": {
+  "de": "Etwa %@ Minuten.",
+  "es": "Unos %@ minutos.",
+  "fr": "Environ %@ minutes.",
+  "pt-BR": "Cerca de %@ minutos.",
+  "it": "Circa %@ minuti.",
+  "ja": "約%@分。"
+ },
+ "About 8 out of 10. Breathe hard, but stay in control.": {
+  "de": "Etwa 8 von 10. Atme stark, aber behalte die Kontrolle.",
+  "es": "Unos 8 de 10. Respira fuerte, pero con control.",
+  "fr": "Environ 8 sur 10. Respire fort, mais garde le contrôle.",
+  "pt-BR": "Cerca de 8 de 10. Respire forte, mas com controle.",
+  "it": "Circa 8 su 10. Respira forte, ma resta in controllo.",
+  "ja": "10のうち8くらい。息は上がるけど、コントロールできる強さで。"
+ },
+ "After two steady workouts in a row the weight goes up a little.": {
+  "de": "Nach zwei gleichmäßigen Workouts hintereinander steigt das Gewicht ein wenig.",
+  "es": "Tras dos workouts seguidos firmes, el peso sube un poco.",
+  "fr": "Après deux workouts réguliers de suite, le poids monte un peu.",
+  "pt-BR": "Depois de dois treinos firmes seguidos, o peso sobe um pouco.",
+  "it": "Dopo due workout regolari di fila il peso sale un po'.",
+  "ja": "安定したワークアウトが2回続いたら、重さが少し上がる。"
+ },
+ "At the start, less is more.": {
+  "de": "Am Anfang ist weniger mehr.",
+  "es": "Al principio, menos es más.",
+  "fr": "Au début, moins, c'est mieux.",
+  "pt-BR": "No começo, menos é mais.",
+  "it": "All'inizio, meno è meglio.",
+  "ja": "はじめは少なめがちょうどいい。"
+ },
+ "Builds your endurance": {
+  "de": "Baut deine Ausdauer auf",
+  "es": "Mejora tu resistencia",
+  "fr": "Développe ton endurance",
+  "pt-BR": "Melhora sua resistência",
+  "it": "Aumenta la tua resistenza",
+  "ja": "持久力をつける"
+ },
+ "Chest pain needs checking. Tell an adult now. No training today.": {
+  "de": "Schmerzen in der Brust müssen untersucht werden. Sag jetzt einem Erwachsenen Bescheid. Heute kein Training.",
+  "es": "El dolor de pecho hay que revisarlo. Avisa ahora a un adulto. Hoy no entrenes.",
+  "fr": "Une douleur à la poitrine doit être examinée. Préviens un adulte maintenant. Pas d'entraînement aujourd'hui.",
+  "pt-BR": "Dor no peito precisa ser examinada. Avise um adulto agora. Sem treino hoje.",
+  "it": "Il dolore al petto va controllato. Avvisa subito un adulto. Oggi niente allenamento.",
+  "ja": "胸の痛みは診てもらう必要がある。今すぐ大人に伝えよう。今日はトレーニングなし。"
+ },
+ "Core and injury prevention": {
+  "de": "Körpermitte und Schutz vor Verletzungen",
+  "es": "Core y prevención de lesiones",
+  "fr": "Gainage et prévention des blessures",
+  "pt-BR": "Core e prevenção de lesões",
+  "it": "Core e prevenzione degli infortuni",
+  "ja": "体幹とけがの予防"
+ },
+ "Core strength on any floor.": {
+  "de": "Kraft für die Körpermitte auf jedem Boden.",
+  "es": "Fuerza de core en cualquier suelo.",
+  "fr": "Du gainage sur n'importe quel sol.",
+  "pt-BR": "Força de core em qualquer chão.",
+  "it": "Forza per il core su qualsiasi pavimento.",
+  "ja": "どんな床でもできる体幹トレーニング。"
+ },
+ "Cycling": {
+  "de": "Radfahren",
+  "es": "Ciclismo",
+  "fr": "Vélo",
+  "pt-BR": "Ciclismo",
+  "it": "Ciclismo",
+  "ja": "サイクリング"
+ },
+ "Do every one as fast as you can. Stop when they get slower.": {
+  "de": "Mach jede so schnell, wie du kannst. Hör auf, wenn sie langsamer werden.",
+  "es": "Haz cada una lo más rápido que puedas. Para cuando se vuelvan más lentas.",
+  "fr": "Fais chacune aussi vite que possible. Arrête quand ça ralentit.",
+  "pt-BR": "Faça cada uma o mais rápido que puder. Pare quando ficarem mais lentas.",
+  "it": "Fai ognuna più veloce che puoi. Fermati quando rallenti.",
+  "ja": "1回ずつ、できるだけ速く。遅くなったらやめよう。"
+ },
+ "Easier today, yesterday was very hard.": {
+  "de": "Heute leichter, gestern war sehr hart.",
+  "es": "Hoy más suave, ayer fue muy duro.",
+  "fr": "Plus léger aujourd'hui, hier était très dur.",
+  "pt-BR": "Mais leve hoje, ontem foi muito pesado.",
+  "it": "Oggi più leggero, ieri è stato molto duro.",
+  "ja": "今日は軽めに。昨日はとてもきつかったから。"
+ },
+ "Easier today, your week was much bigger than usual.": {
+  "de": "Heute leichter, deine Woche war viel größer als sonst.",
+  "es": "Hoy más suave, tu semana fue mucho más grande de lo normal.",
+  "fr": "Plus léger aujourd'hui, ta semaine a été bien plus grosse que d'habitude.",
+  "pt-BR": "Mais leve hoje, sua semana foi bem maior que o normal.",
+  "it": "Oggi più leggero, la tua settimana è stata molto più piena del solito.",
+  "ja": "今日は軽めに。今週はいつもよりずっと多かったから。"
+ },
+ "Easier, you competed yesterday.": {
+  "de": "Leichter, du hattest gestern Wettkampf.",
+  "es": "Más suave, ayer competiste.",
+  "fr": "Plus léger, tu as eu une compétition hier.",
+  "pt-BR": "Mais leve, você competiu ontem.",
+  "it": "Più leggero, ieri hai gareggiato.",
+  "ja": "軽めに。昨日は試合だったから。"
+ },
+ "Easing back in": {
+  "de": "Langsamer Wiedereinstieg",
+  "es": "Volver poco a poco",
+  "fr": "Reprise en douceur",
+  "pt-BR": "Voltando aos poucos",
+  "it": "Rientro graduale",
+  "ja": "少しずつ復帰"
+ },
+ "Easing back in: %@": {
+  "de": "Langsamer Wiedereinstieg: %@",
+  "es": "Volver poco a poco: %@",
+  "fr": "Reprise en douceur : %@",
+  "pt-BR": "Voltando aos poucos: %@",
+  "it": "Rientro graduale: %@",
+  "ja": "少しずつ復帰：%@"
+ },
+ "Easing back in: %@. Last time's weight at most. Not sure? Take less.": {
+  "de": "Langsamer Wiedereinstieg: %@. Höchstens das Gewicht vom letzten Mal. Nicht sicher? Nimm weniger.",
+  "es": "Volver poco a poco: %@. Como mucho, el peso de la última vez. ¿No lo tienes claro? Usa menos.",
+  "fr": "Reprise en douceur : %@. Au maximum, le poids de la dernière fois. Pas sûr ? Prends moins.",
+  "pt-BR": "Voltando aos poucos: %@. No máximo o peso da última vez. Na dúvida, use menos.",
+  "it": "Rientro graduale: %@. Al massimo il peso dell'ultima volta. Non sei sicuro? Prendine meno.",
+  "ja": "少しずつ復帰：%@。重さは前回まで。迷ったら軽くしよう。"
+ },
+ "Easing back in: %@. Nothing more than last time. Stop if it hurts.": {
+  "de": "Langsamer Wiedereinstieg: %@. Nicht mehr als letztes Mal. Hör auf, wenn es wehtut.",
+  "es": "Volver poco a poco: %@. No más que la última vez. Para si duele.",
+  "fr": "Reprise en douceur : %@. Pas plus que la dernière fois. Arrête si ça fait mal.",
+  "pt-BR": "Voltando aos poucos: %@. Não mais que da última vez. Pare se doer.",
+  "it": "Rientro graduale: %@. Non più dell'ultima volta. Fermati se fa male.",
+  "ja": "少しずつ復帰：%@。前回より増やさない。痛んだらやめよう。"
+ },
+ "Easy cardio": {
+  "de": "Lockere Ausdauer",
+  "es": "Cardio suave",
+  "fr": "Cardio facile",
+  "pt-BR": "Cardio leve",
+  "it": "Cardio facile",
+  "ja": "楽な有酸素運動"
+ },
+ "Easy core work.": {
+  "de": "Leichte Übungen für die Körpermitte.",
+  "es": "Trabajo suave de core.",
+  "fr": "Gainage facile.",
+  "pt-BR": "Trabalho leve de core.",
+  "it": "Lavoro facile per il core.",
+  "ja": "軽い体幹トレーニング。"
+ },
+ "Easy endurance": {
+  "de": "Lockere Ausdauer",
+  "es": "Resistencia suave",
+  "fr": "Endurance facile",
+  "pt-BR": "Resistência leve",
+  "it": "Resistenza facile",
+  "ja": "楽な持久運動"
+ },
+ "Easy movement": {
+  "de": "Leichte Bewegung",
+  "es": "Movimiento suave",
+  "fr": "Mouvement léger",
+  "pt-BR": "Movimento leve",
+  "it": "Movimento leggero",
+  "ja": "軽い運動"
+ },
+ "Easy movement helps you feel fresher. It isn't training.": {
+  "de": "Leichte Bewegung hilft dir, dich frischer zu fühlen. Es ist kein Training.",
+  "es": "El movimiento suave te ayuda a sentirte más fresco. No es entrenamiento.",
+  "fr": "Bouger doucement t'aide à te sentir plus frais. Ce n'est pas de l'entraînement.",
+  "pt-BR": "Movimento leve ajuda você a se sentir mais descansado. Não é treino.",
+  "it": "Il movimento leggero ti aiuta a sentirti più fresco. Non è allenamento.",
+  "ja": "軽く動くと体がすっきりする。トレーニングではないよ。"
+ },
+ "Easy movement instead of endurance": {
+  "de": "Leichte Bewegung statt Ausdauer",
+  "es": "Movimiento suave en vez de resistencia",
+  "fr": "Mouvement facile au lieu de l'endurance",
+  "pt-BR": "Movimento leve em vez de resistência",
+  "it": "Movimento leggero invece della resistenza",
+  "ja": "持久運動の代わりに軽い運動"
+ },
+ "Easy movement, so you feel fresher tomorrow.": {
+  "de": "Leichte Bewegung, damit du dich morgen frischer fühlst.",
+  "es": "Movimiento suave, para que mañana te sientas más fresco.",
+  "fr": "Mouvement facile, pour te sentir plus frais demain.",
+  "pt-BR": "Movimento leve, para você se sentir mais descansado amanhã.",
+  "it": "Movimento leggero, così domani ti senti più fresco.",
+  "ja": "軽く動いて、明日はもっとすっきり。"
+ },
+ "Easy start after your break.": {
+  "de": "Lockerer Start nach deiner Pause.",
+  "es": "Inicio suave después de tu pausa.",
+  "fr": "Reprise facile après ta pause.",
+  "pt-BR": "Começo leve depois da sua pausa.",
+  "it": "Ripresa facile dopo la tua pausa.",
+  "ja": "お休みのあとは、楽なスタートで。"
+ },
+ "Easy start after your break. Stop when you could still do 3 or 4 more.": {
+  "de": "Lockerer Start nach deiner Pause. Hör auf, wenn du noch 3 oder 4 schaffen würdest.",
+  "es": "Inicio suave después de tu pausa. Para cuando aún podrías hacer 3 o 4 más.",
+  "fr": "Reprise facile après ta pause. Arrête quand tu pourrais encore en faire 3 ou 4.",
+  "pt-BR": "Começo leve depois da sua pausa. Pare quando ainda conseguiria fazer mais 3 ou 4.",
+  "it": "Ripresa facile dopo la tua pausa. Fermati quando potresti farne ancora 3 o 4.",
+  "ja": "お休みのあとは、楽なスタートで。あと3〜4回できそうなところでやめよう。"
+ },
+ "Easy stretching after your endurance work.": {
+  "de": "Lockeres Dehnen nach der Ausdauer.",
+  "es": "Estiramientos suaves después de la resistencia.",
+  "fr": "Étirements faciles après l'endurance.",
+  "pt-BR": "Alongamento leve depois da resistência.",
+  "it": "Stretching facile dopo la resistenza.",
+  "ja": "持久運動のあとの軽いストレッチ。"
+ },
+ "Easy stretching and slow breathing to finish.": {
+  "de": "Lockeres Dehnen und ruhiges Atmen zum Schluss.",
+  "es": "Estiramientos suaves y respiración lenta para terminar.",
+  "fr": "Étirements faciles et respiration lente pour finir.",
+  "pt-BR": "Alongamento leve e respiração lenta para terminar.",
+  "it": "Stretching facile e respiro lento per finire.",
+  "ja": "最後に軽いストレッチとゆっくりした呼吸。"
+ },
+ "Easy stretching for your sport, then slow breathing.": {
+  "de": "Lockeres Dehnen für deinen Sport, dann ruhiges Atmen.",
+  "es": "Estiramientos suaves para tu deporte y luego respiración lenta.",
+  "fr": "Étirements faciles pour ton sport, puis respiration lente.",
+  "pt-BR": "Alongamento leve para o seu esporte, depois respiração lenta.",
+  "it": "Stretching facile per il tuo sport, poi respiro lento.",
+  "ja": "競技に合わせた軽いストレッチ、そのあとゆっくり呼吸。"
+ },
+ "Easy stretching to finish. Nothing tiring.": {
+  "de": "Lockeres Dehnen zum Schluss. Nichts Anstrengendes.",
+  "es": "Estiramientos suaves para terminar. Nada que canse.",
+  "fr": "Étirements faciles pour finir. Rien de fatigant.",
+  "pt-BR": "Alongamento leve para terminar. Nada cansativo.",
+  "it": "Stretching facile per finire. Niente di faticoso.",
+  "ja": "最後に軽いストレッチ。疲れることはなし。"
+ },
+ "Easy, practice was your strength work today.": {
+  "de": "Locker, das Teamtraining war heute dein Krafttraining.",
+  "es": "Suave, el entrenamiento de hoy ya fue tu trabajo de fuerza.",
+  "fr": "Facile, l'entraînement était ton travail de force aujourd'hui.",
+  "pt-BR": "Leve, o treino de hoje já foi seu trabalho de força.",
+  "it": "Facile, l'allenamento di oggi è stato il tuo lavoro di forza.",
+  "ja": "軽めに。今日の練習が筋力トレーニングだったから。"
+ },
+ "Easy. You can talk in full sentences.": {
+  "de": "Locker. Du kannst in ganzen Sätzen reden.",
+  "es": "Suave. Puedes hablar con frases completas.",
+  "fr": "Facile. Tu peux parler avec des phrases entières.",
+  "pt-BR": "Leve. Você consegue falar frases inteiras.",
+  "it": "Facile. Riesci a parlare con frasi intere.",
+  "ja": "楽に。ふつうに会話できるくらいで。"
+ },
+ "Endurance comes last, so it doesn't tire you for the lifts.": {
+  "de": "Ausdauer kommt zuletzt, damit sie dich nicht vor den Kraftübungen müde macht.",
+  "es": "La resistencia va al final, para no cansarte antes de los ejercicios de fuerza.",
+  "fr": "L'endurance vient en dernier, pour ne pas te fatiguer avant les exercices de force.",
+  "pt-BR": "A resistência vem por último, para não cansar você antes dos exercícios de força.",
+  "it": "La resistenza viene per ultima, così non ti stanca prima degli esercizi di forza.",
+  "ja": "持久運動は最後。筋トレの前に疲れないように。"
+ },
+ "Evening stretch": {
+  "de": "Dehnen am Abend",
+  "es": "Estiramiento de noche",
+  "fr": "Étirements du soir",
+  "pt-BR": "Alongamento da noite",
+  "it": "Stretching della sera",
+  "ja": "夜のストレッチ"
+ },
+ "Every option would load what hurts, or needs equipment you don't have.": {
+  "de": "Alles würde belasten, was wehtut, oder braucht Geräte, die du nicht hast.",
+  "es": "Todas las opciones cargarían lo que duele o necesitan equipo que no tienes.",
+  "fr": "Toutes les options solliciteraient ce qui fait mal ou demandent du matériel que tu n'as pas.",
+  "pt-BR": "Todas as opções forçariam o que dói ou precisam de equipamento que você não tem.",
+  "it": "Ogni opzione caricherebbe ciò che fa male o richiede attrezzi che non hai.",
+  "ja": "どの種目も痛むところに負担がかかるか、持っていない器具が必要だから。"
+ },
+ "Everything is rested, so a bit of everything.": {
+  "de": "Alles ist erholt, darum von allem etwas.",
+  "es": "Todo está descansado, así que un poco de todo.",
+  "fr": "Tout est reposé, donc un peu de tout.",
+  "pt-BR": "Tudo está descansado, então um pouco de tudo.",
+  "it": "Tutto è riposato, quindi un po' di tutto.",
+  "ja": "全身が回復しているから、全部を少しずつ。"
+ },
+ "Everything, with endurance at the end": {
+  "de": "Alles, mit Ausdauer am Ende",
+  "es": "Todo, con resistencia al final",
+  "fr": "Tout, avec de l'endurance à la fin",
+  "pt-BR": "Tudo, com resistência no final",
+  "it": "Tutto, con la resistenza alla fine",
+  "ja": "全部入り、最後に持久運動"
+ },
+ "Extra workouts are paused, so today stays free.": {
+  "de": "Extra-Workouts sind pausiert, darum bleibt heute frei.",
+  "es": "Los workouts extra están en pausa, así que hoy queda libre.",
+  "fr": "Les workouts en plus sont en pause, donc aujourd'hui reste libre.",
+  "pt-BR": "Os treinos extras estão pausados, então hoje fica livre.",
+  "it": "I workout extra sono in pausa, quindi oggi resta libero.",
+  "ja": "追加のワークアウトはお休み中。今日はフリー。"
+ },
+ "Extra workouts paused": {
+  "de": "Extra-Workouts pausiert",
+  "es": "Workouts extra en pausa",
+  "fr": "Workouts en plus en pause",
+  "pt-BR": "Treinos extras pausados",
+  "it": "Workout extra in pausa",
+  "ja": "追加ワークアウトはお休み中"
+ },
+ "Fast strength": {
+  "de": "Schnellkraft",
+  "es": "Fuerza rápida",
+  "fr": "Force rapide",
+  "pt-BR": "Força rápida",
+  "it": "Forza veloce",
+  "ja": "速い筋力"
+ },
+ "Fast upper-body work first, while you're fresh.": {
+  "de": "Zuerst schnelle Übungen für den Oberkörper, solange du frisch bist.",
+  "es": "Primero trabajo rápido de tren superior, mientras estás fresco.",
+  "fr": "D'abord du travail rapide du haut du corps, pendant que tu es frais.",
+  "pt-BR": "Primeiro trabalho rápido de parte superior, enquanto você está descansado.",
+  "it": "Prima il lavoro veloce per la parte alta, finché sei fresco.",
+  "ja": "元気なうちに、まず上半身の速い動きを。"
+ },
+ "Fast work and your sport come first, while you're fresh.": {
+  "de": "Schnelle Übungen und dein Sport kommen zuerst, solange du frisch bist.",
+  "es": "El trabajo rápido y tu deporte van primero, mientras estás fresco.",
+  "fr": "Le travail rapide et ton sport passent en premier, pendant que tu es frais.",
+  "pt-BR": "O trabalho rápido e o seu esporte vêm primeiro, enquanto você está descansado.",
+  "it": "Il lavoro veloce e il tuo sport vengono prima, finché sei fresco.",
+  "ja": "元気なうちに、速い動きと競技の練習から。"
+ },
+ "Fast work first, because your strength grows faster than your speed.": {
+  "de": "Schnelle Übungen zuerst, weil deine Kraft schneller wächst als dein Tempo.",
+  "es": "Primero trabajo rápido, porque tu fuerza crece más que tu velocidad.",
+  "fr": "Le travail rapide d'abord, car ta force progresse plus vite que ta vitesse.",
+  "pt-BR": "Trabalho rápido primeiro, porque sua força cresce mais que sua velocidade.",
+  "it": "Prima il lavoro veloce, perché la tua forza cresce più della tua velocità.",
+  "ja": "まず速い動きから。筋力のほうがスピードより伸びているから。"
+ },
+ "Fast work goes first, while you're fresh.": {
+  "de": "Schnelle Übungen kommen zuerst, solange du frisch bist.",
+  "es": "El trabajo rápido va primero, mientras estás fresco.",
+  "fr": "Le travail rapide passe en premier, pendant que tu es frais.",
+  "pt-BR": "O trabalho rápido vem primeiro, enquanto você está descansado.",
+  "it": "Il lavoro veloce viene prima, finché sei fresco.",
+  "ja": "速い動きは元気なうちに最初に。"
+ },
+ "Few leg sets": {
+  "de": "Wenige Sätze für die Beine",
+  "es": "Pocas series de pierna",
+  "fr": "Peu de séries pour les jambes",
+  "pt-BR": "Poucas séries de pernas",
+  "it": "Poche serie per le gambe",
+  "ja": "脚は数セットだけ"
+ },
+ "Few leg sets, you compete in two days.": {
+  "de": "Wenige Sätze für die Beine, du hast in zwei Tagen Wettkampf.",
+  "es": "Pocas series de pierna, compites en dos días.",
+  "fr": "Peu de séries pour les jambes, tu as une compétition dans deux jours.",
+  "pt-BR": "Poucas séries de pernas, você compete em dois dias.",
+  "it": "Poche serie per le gambe, gareggi tra due giorni.",
+  "ja": "脚は数セットだけ。2日後に試合だから。"
+ },
+ "Fewer jumps for now, so your body can get used to them.": {
+  "de": "Vorerst weniger Sprünge, damit sich dein Körper daran gewöhnt.",
+  "es": "Menos saltos por ahora, para que tu cuerpo se acostumbre.",
+  "fr": "Moins de sauts pour l'instant, pour que ton corps s'y habitue.",
+  "pt-BR": "Menos saltos por enquanto, para seu corpo se acostumar.",
+  "it": "Meno salti per ora, così il corpo si abitua.",
+  "ja": "今はジャンプを少なめに。体を慣らしていこう。"
+ },
+ "Fewer leg sets, no extra jumps. Legs feel fine? Say so in the check-in.": {
+  "de": "Weniger Sätze für die Beine, keine zusätzlichen Sprünge. Fühlen sich deine Beine gut an? Sag es im Check-in.",
+  "es": "Menos series de pierna y sin saltos extra. ¿Sientes bien las piernas? Dilo en el check-in.",
+  "fr": "Moins de séries pour les jambes, pas de sauts en plus. Tes jambes vont bien ? Dis-le dans le check-in.",
+  "pt-BR": "Menos séries de pernas, sem saltos extras. As pernas estão bem? Diga no check-in.",
+  "it": "Meno serie per le gambe, niente salti in più. Le gambe stanno bene? Dillo nel check-in.",
+  "ja": "脚のセットは少なめ、追加のジャンプはなし。脚の調子がいい？チェックインで伝えよう。"
+ },
+ "Fewer leg sets, you compete in two days.": {
+  "de": "Weniger Sätze für die Beine, du hast in zwei Tagen Wettkampf.",
+  "es": "Menos series de pierna, compites en dos días.",
+  "fr": "Moins de séries pour les jambes, tu as une compétition dans deux jours.",
+  "pt-BR": "Menos séries de pernas, você compete em dois dias.",
+  "it": "Meno serie per le gambe, gareggi tra due giorni.",
+  "ja": "脚のセットは少なめ。2日後に試合だから。"
+ },
+ "Fewer sets, your big day is close.": {
+  "de": "Weniger Sätze, dein großer Tag ist nah.",
+  "es": "Menos series, tu gran día está cerca.",
+  "fr": "Moins de séries, ton grand jour approche.",
+  "pt-BR": "Menos séries, seu grande dia está perto.",
+  "it": "Meno serie, il tuo grande giorno è vicino.",
+  "ja": "セットは少なめ。大事な日が近いから。"
+ },
+ "For a hotel room or at home. It needs nothing.": {
+  "de": "Fürs Hotelzimmer oder zu Hause. Du brauchst nichts dafür.",
+  "es": "Para una habitación de hotel o en casa. No necesita nada.",
+  "fr": "Pour une chambre d'hôtel ou à la maison. Il ne faut rien.",
+  "pt-BR": "Para o quarto do hotel ou em casa. Não precisa de nada.",
+  "it": "Per una camera d'albergo o a casa. Non serve niente.",
+  "ja": "ホテルの部屋や家で。何もいらないよ。"
+ },
+ "For the parts your sport uses most.": {
+  "de": "Für die Stellen, die dein Sport am meisten braucht.",
+  "es": "Para las partes que más usa tu deporte.",
+  "fr": "Pour les parties que ton sport utilise le plus.",
+  "pt-BR": "Para as partes que seu esporte mais usa.",
+  "it": "Per le parti che il tuo sport usa di più.",
+  "ja": "あなたの競技でよく使う部分のために。"
+ },
+ "For your belly muscles, the other half of a strong core.": {
+  "de": "Für deine Bauchmuskeln, die andere Hälfte einer starken Körpermitte.",
+  "es": "Para tus abdominales, la otra mitad de un core fuerte.",
+  "fr": "Pour tes abdos, l'autre moitié d'un centre du corps solide.",
+  "pt-BR": "Para os abdominais, a outra metade de um core forte.",
+  "it": "Per gli addominali, l'altra metà di un core forte.",
+  "ja": "腹筋のために。強い体幹のもう半分。"
+ },
+ "Gentle strength for knees and ankles. It hardly tires you.": {
+  "de": "Sanfte Kraft für Knie und Knöchel. Es macht dich kaum müde.",
+  "es": "Fuerza suave para rodillas y tobillos. Casi no te cansa.",
+  "fr": "Force en douceur pour les genoux et les chevilles. Ça ne te fatigue presque pas.",
+  "pt-BR": "Força suave para joelhos e tornozelos. Quase não cansa.",
+  "it": "Forza dolce per ginocchia e caviglie. Non ti stanca quasi per niente.",
+  "ja": "ひざと足首のやさしい筋トレ。ほとんど疲れない。"
+ },
+ "Gets your joints moving.": {
+  "de": "Bringt deine Gelenke in Bewegung.",
+  "es": "Pone en movimiento tus articulaciones.",
+  "fr": "Met tes articulations en mouvement.",
+  "pt-BR": "Coloca suas articulações em movimento.",
+  "it": "Mette in moto le articolazioni.",
+  "ja": "関節を動かしてほぐす。"
+ },
+ "Half the sets with the same weights, so you arrive fresh.": {
+  "de": "Halb so viele Sätze mit dem gleichen Gewicht, damit du frisch ankommst.",
+  "es": "La mitad de las series con el mismo peso, para que llegues fresco.",
+  "fr": "Deux fois moins de séries avec le même poids, pour arriver frais.",
+  "pt-BR": "Metade das séries com o mesmo peso, para você chegar descansado.",
+  "it": "Metà delle serie con gli stessi pesi, così arrivi fresco.",
+  "ja": "同じ重さでセットは半分。元気な状態で本番へ。"
+ },
+ "Hard but steady. The last one as fast as the first.": {
+  "de": "Hart, aber gleichmäßig. Die letzte so schnell wie die erste.",
+  "es": "Fuerte pero constante. La última tan rápida como la primera.",
+  "fr": "Fort mais régulier. La dernière aussi vite que la première.",
+  "pt-BR": "Forte, mas constante. A última tão rápida quanto a primeira.",
+  "it": "Forte ma costante. L'ultima veloce come la prima.",
+  "ja": "強く、でも一定に。最後も最初と同じ速さで。"
+ },
+ "In season workouts are shorter.": {
+  "de": "In der Saison sind Workouts kürzer.",
+  "es": "En temporada los workouts son más cortos.",
+  "fr": "Pendant la saison, les workouts sont plus courts.",
+  "pt-BR": "Na temporada os treinos são mais curtos.",
+  "it": "In stagione i workout sono più brevi.",
+  "ja": "シーズン中のワークアウトは短め。"
+ },
+ "In season you do fewer sets with the same weight. That keeps your strength.": {
+  "de": "In der Saison machst du weniger Sätze mit dem gleichen Gewicht. So bleibt deine Kraft.",
+  "es": "En temporada haces menos series con el mismo peso. Así mantienes tu fuerza.",
+  "fr": "Pendant la saison, tu fais moins de séries avec le même poids. Tu gardes ta force.",
+  "pt-BR": "Na temporada você faz menos séries com o mesmo peso. Assim mantém a força.",
+  "it": "In stagione fai meno serie con lo stesso peso. Così mantieni la forza.",
+  "ja": "シーズン中は同じ重さでセットを減らす。それで筋力を保てる。"
+ },
+ "In what order?": {
+  "de": "In welcher Reihenfolge?",
+  "es": "¿En qué orden?",
+  "fr": "Dans quel ordre ?",
+  "pt-BR": "Em que ordem?",
+  "it": "In che ordine?",
+  "ja": "どんな順番？"
+ },
+ "It ends with %@ minutes of endurance.": {
+  "de": "Am Ende stehen %@ Minuten Ausdauer.",
+  "es": "Termina con %@ minutos de resistencia.",
+  "fr": "Il se termine par %@ minutes d'endurance.",
+  "pt-BR": "Termina com %@ minutos de resistência.",
+  "it": "Finisce con %@ minuti di resistenza.",
+  "ja": "最後に%@分の持久運動。"
+ },
+ "It only uses the equipment you said you have.": {
+  "de": "Es nutzt nur die Geräte, die du genannt hast.",
+  "es": "Solo usa el equipo que dijiste que tienes.",
+  "fr": "Il n'utilise que le matériel que tu as indiqué.",
+  "pt-BR": "Usa só o equipamento que você disse ter.",
+  "it": "Usa solo gli attrezzi che hai detto di avere.",
+  "ja": "持っていると言った器具だけを使う。"
+ },
+ "It starts light": {
+  "de": "Es startet leicht",
+  "es": "Empieza suave",
+  "fr": "Ça commence léger",
+  "pt-BR": "Começa leve",
+  "it": "Inizia leggero",
+  "ja": "軽くスタート"
+ },
+ "It's time for your core again.": {
+  "de": "Deine Körpermitte ist wieder dran.",
+  "es": "Toca otra vez tu core.",
+  "fr": "C'est de nouveau le tour de ton gainage.",
+  "pt-BR": "É a vez do seu core de novo.",
+  "it": "È di nuovo il turno del core.",
+  "ja": "また体幹の番。"
+ },
+ "It's time for your legs again.": {
+  "de": "Deine Beine sind wieder dran.",
+  "es": "Tocan otra vez las piernas.",
+  "fr": "C'est de nouveau le tour de tes jambes.",
+  "pt-BR": "É a vez das pernas de novo.",
+  "it": "È di nuovo il turno delle gambe.",
+  "ja": "また脚の番。"
+ },
+ "It's time for your upper body again.": {
+  "de": "Dein Oberkörper ist wieder dran.",
+  "es": "Toca otra vez el tren superior.",
+  "fr": "C'est de nouveau le tour du haut de ton corps.",
+  "pt-BR": "É a vez da parte superior de novo.",
+  "it": "È di nuovo il turno della parte alta.",
+  "ja": "また上半身の番。"
+ },
+ "It's today's workout in your week.": {
+  "de": "Es ist das Workout für heute in deiner Woche.",
+  "es": "Es el workout de hoy en tu semana.",
+  "fr": "C'est le workout du jour dans ta semaine.",
+  "pt-BR": "É o treino de hoje na sua semana.",
+  "it": "È il workout di oggi nella tua settimana.",
+  "ja": "今週の予定の、今日のワークアウト。"
+ },
+ "Kept short until you say when your season is.": {
+  "de": "Bleibt kurz, bis du sagst, wann deine Saison ist.",
+  "es": "Se queda corto hasta que digas cuándo es tu temporada.",
+  "fr": "Reste court jusqu'à ce que tu dises quand est ta saison.",
+  "pt-BR": "Fica curto até você dizer quando é sua temporada.",
+  "it": "Resta breve finché non dici quando è la tua stagione.",
+  "ja": "シーズンの時期を教えてくれるまでは短めに。"
+ },
+ "Landing and stopping first: soft, quiet, knees over toes. Every jump is built on it.": {
+  "de": "Zuerst Landen und Stoppen: weich, leise, Knie über den Zehen. Jeder Sprung baut darauf auf.",
+  "es": "Primero caer y frenar: suave, sin ruido, rodillas sobre los dedos de los pies. Todo salto se construye sobre eso.",
+  "fr": "D'abord atterrir et s'arrêter : en souplesse, sans bruit, genoux au-dessus des orteils. Tous les sauts reposent là-dessus.",
+  "pt-BR": "Primeiro aterrissar e parar: suave, sem barulho, joelhos sobre os dedos dos pés. Todo salto se apoia nisso.",
+  "it": "Prima atterrare e fermarsi: morbido, silenzioso, ginocchia sopra le punte. Ogni salto parte da qui.",
+  "ja": "まず着地と停止から：やわらかく、静かに、ひざはつま先の上。すべてのジャンプの土台。"
+ },
+ "Leaves out what hurts": {
+  "de": "Lässt aus, was wehtut",
+  "es": "Evita lo que duele",
+  "fr": "Évite ce qui fait mal",
+  "pt-BR": "Deixa de fora o que dói",
+  "it": "Lascia fuori ciò che fa male",
+  "ja": "痛むところは使わない"
+ },
+ "Left out today: %@. Train around it, not through it — if it's sharp, swelling or getting worse, stop and get it checked.": {
+  "de": "Heute ausgelassen: %@. Trainiere drum herum, nicht hindurch. Wenn es sticht, anschwillt oder schlimmer wird, hör auf und lass es untersuchen.",
+  "es": "Hoy se deja fuera: %@. Entrena alrededor, no a través del dolor. Si es punzante, se hincha o empeora, para y que te lo revisen.",
+  "fr": "Laissé de côté aujourd'hui : %@. Entraîne-toi autour, pas malgré la douleur. Si c'est vif, si ça gonfle ou empire, arrête et fais-le examiner.",
+  "pt-BR": "Fora do treino hoje: %@. Treine em volta, não por cima da dor. Se for aguda, inchar ou piorar, pare e procure avaliação.",
+  "it": "Lasciato fuori oggi: %@. Allenati intorno, non sopra il dolore. Se è acuto, si gonfia o peggiora, fermati e fallo controllare.",
+  "ja": "今日は使わない：%@。痛みを我慢せず、ほかの部分を鍛えよう。鋭い痛み、腫れ、悪化があれば、やめて診てもらおう。"
+ },
+ "Leg strength for fast starts, jumps and landings.": {
+  "de": "Beinkraft für schnelle Starts, Sprünge und Landungen.",
+  "es": "Fuerza de piernas para salidas rápidas, saltos y caídas.",
+  "fr": "De la force dans les jambes pour les départs rapides, les sauts et les réceptions.",
+  "pt-BR": "Força nas pernas para arrancadas, saltos e aterrissagens.",
+  "it": "Forza nelle gambe per partenze veloci, salti e atterraggi.",
+  "ja": "速いスタート、ジャンプ、着地のための脚の力。"
+ },
+ "Leg strength, for running, jumping and landing.": {
+  "de": "Beinkraft zum Laufen, Springen und Landen.",
+  "es": "Fuerza de piernas para correr, saltar y caer.",
+  "fr": "De la force dans les jambes pour courir, sauter et atterrir.",
+  "pt-BR": "Força nas pernas para correr, saltar e aterrissar.",
+  "it": "Forza nelle gambe per correre, saltare e atterrare.",
+  "ja": "走る、跳ぶ、着地するための脚の力。"
+ },
+ "Legs, but light: practice already works them.": {
+  "de": "Beine, aber leicht: Das Teamtraining fordert sie schon.",
+  "es": "Piernas, pero ligero: el entrenamiento ya las trabaja.",
+  "fr": "Jambes, mais léger : l'entraînement les fait déjà travailler.",
+  "pt-BR": "Pernas, mas leve: o treino já trabalha com elas.",
+  "it": "Gambe, ma leggero: l'allenamento le fa già lavorare.",
+  "ja": "脚、ただし軽めに：練習ですでに使っているから。"
+ },
+ "Legs, but light: they need to stay fresh.": {
+  "de": "Beine, aber leicht: Sie sollen frisch bleiben.",
+  "es": "Piernas, pero ligero: tienen que seguir frescas.",
+  "fr": "Jambes, mais léger : elles doivent rester fraîches.",
+  "pt-BR": "Pernas, mas leve: elas precisam ficar descansadas.",
+  "it": "Gambe, ma leggero: devono restare fresche.",
+  "ja": "脚、ただし軽めに：フレッシュに保ちたいから。"
+ },
+ "Legs, light": {
+  "de": "Beine, leicht",
+  "es": "Piernas, ligero",
+  "fr": "Jambes, léger",
+  "pt-BR": "Pernas, leve",
+  "it": "Gambe, leggero",
+  "ja": "脚、軽め"
+ },
+ "Light upper-body strength. It shouldn't tire you.": {
+  "de": "Leichte Kraft für den Oberkörper. Sie soll dich nicht müde machen.",
+  "es": "Fuerza ligera de tren superior. No debería cansarte.",
+  "fr": "Force légère du haut du corps. Ça ne doit pas te fatiguer.",
+  "pt-BR": "Força leve de parte superior. Não deve cansar você.",
+  "it": "Forza leggera per la parte alta. Non deve stancarti.",
+  "ja": "軽い上半身の筋トレ。疲れない程度に。"
+ },
+ "Light, you compete tomorrow.": {
+  "de": "Leicht, du hast morgen Wettkampf.",
+  "es": "Suave, mañana compites.",
+  "fr": "Léger, tu as une compétition demain.",
+  "pt-BR": "Leve, você compete amanhã.",
+  "it": "Leggero, domani gareggi.",
+  "ja": "軽めに。明日は試合だから。"
+ },
+ "Loosens hips and ankles before the harder work.": {
+  "de": "Lockert Hüfte und Knöchel vor der härteren Arbeit.",
+  "es": "Suelta caderas y tobillos antes del trabajo más duro.",
+  "fr": "Assouplit les hanches et les chevilles avant le travail plus dur.",
+  "pt-BR": "Solta quadris e tornozelos antes do trabalho mais pesado.",
+  "it": "Scioglie anche e caviglie prima del lavoro più duro.",
+  "ja": "きつい運動の前に、股関節と足首をほぐす。"
+ },
+ "Main lift: a core that carries power from your legs to your arms.": {
+  "de": "Hauptübung: eine Körpermitte, die Kraft von den Beinen in die Arme bringt.",
+  "es": "Ejercicio principal: un core que lleva la fuerza de las piernas a los brazos.",
+  "fr": "Exercice principal : un centre du corps qui transmet la force des jambes aux bras.",
+  "pt-BR": "Exercício principal: um core que leva a força das pernas para os braços.",
+  "it": "Esercizio principale: un core che porta la forza dalle gambe alle braccia.",
+  "ja": "メイン種目：脚の力を腕に伝える体幹。"
+ },
+ "Main lift: a core that keeps your back steady.": {
+  "de": "Hauptübung: eine Körpermitte, die deinen Rücken ruhig hält.",
+  "es": "Ejercicio principal: un core que mantiene firme tu espalda.",
+  "fr": "Exercice principal : un centre du corps qui garde ton dos stable.",
+  "pt-BR": "Exercício principal: um core que mantém suas costas firmes.",
+  "it": "Esercizio principale: un core che tiene ferma la schiena.",
+  "ja": "メイン種目：背中を安定させる体幹。"
+ },
+ "Main lift: one leg at a time, the way you run, turn and land.": {
+  "de": "Hauptübung: ein Bein nach dem anderen, so wie du läufst, drehst und landest.",
+  "es": "Ejercicio principal: una pierna cada vez, como corres, giras y caes.",
+  "fr": "Exercice principal : une jambe à la fois, comme quand tu cours, tournes et atterris.",
+  "pt-BR": "Exercício principal: uma perna de cada vez, do jeito que você corre, vira e aterrissa.",
+  "it": "Esercizio principale: una gamba alla volta, come quando corri, giri e atterri.",
+  "ja": "メイン種目：片脚ずつ。走る、曲がる、着地するときと同じ。"
+ },
+ "Main lift: pulling down, for your back and shoulders.": {
+  "de": "Hauptübung: nach unten ziehen, für Rücken und Schultern.",
+  "es": "Ejercicio principal: tirar hacia abajo, para espalda y hombros.",
+  "fr": "Exercice principal : tirer vers le bas, pour le dos et les épaules.",
+  "pt-BR": "Exercício principal: puxar para baixo, para costas e ombros.",
+  "it": "Esercizio principale: tirare verso il basso, per schiena e spalle.",
+  "ja": "メイン種目：下に引く動き。背中と肩のために。"
+ },
+ "Main lift: pulling strength. It balances the pushing and throwing in sport.": {
+  "de": "Hauptübung: Zugkraft. Sie gleicht das Drücken und Werfen im Sport aus.",
+  "es": "Ejercicio principal: fuerza de tirón. Equilibra los empujes y lanzamientos del deporte.",
+  "fr": "Exercice principal : force de tirage. Elle équilibre les poussées et les lancers du sport.",
+  "pt-BR": "Exercício principal: força de puxar. Equilibra os empurrões e arremessos do esporte.",
+  "it": "Esercizio principale: forza di trazione. Bilancia le spinte e i lanci dello sport.",
+  "ja": "メイン種目：引く力。競技での押す、投げる動きとバランスを取る。"
+ },
+ "Main lift: pushing overhead, for throwing and reaching.": {
+  "de": "Hauptübung: über den Kopf drücken, zum Werfen und Greifen nach oben.",
+  "es": "Ejercicio principal: empujar por encima de la cabeza, para lanzar y alcanzar.",
+  "fr": "Exercice principal : pousser au-dessus de la tête, pour lancer et aller chercher haut.",
+  "pt-BR": "Exercício principal: empurrar acima da cabeça, para arremessar e alcançar.",
+  "it": "Esercizio principale: spingere sopra la testa, per lanciare e arrivare in alto.",
+  "ja": "メイン種目：頭の上に押す動き。投げる、手を伸ばすために。"
+ },
+ "Main lift: pushing strength for your chest, shoulders and arms.": {
+  "de": "Hauptübung: Druckkraft für Brust, Schultern und Arme.",
+  "es": "Ejercicio principal: fuerza de empuje para pecho, hombros y brazos.",
+  "fr": "Exercice principal : force de poussée pour la poitrine, les épaules et les bras.",
+  "pt-BR": "Exercício principal: força de empurrar para peito, ombros e braços.",
+  "it": "Esercizio principale: forza di spinta per petto, spalle e braccia.",
+  "ja": "メイン種目：胸、肩、腕の押す力。"
+ },
+ "Main lift: strong legs for fast starts, jumps and landings.": {
+  "de": "Hauptübung: starke Beine für schnelle Starts, Sprünge und Landungen.",
+  "es": "Ejercicio principal: piernas fuertes para salidas rápidas, saltos y caídas.",
+  "fr": "Exercice principal : des jambes fortes pour les départs rapides, les sauts et les réceptions.",
+  "pt-BR": "Exercício principal: pernas fortes para arrancadas, saltos e aterrissagens.",
+  "it": "Esercizio principale: gambe forti per partenze veloci, salti e atterraggi.",
+  "ja": "メイン種目：速いスタート、ジャンプ、着地のための強い脚。"
+ },
+ "Main lift: strong sides for turning, contact and balance.": {
+  "de": "Hauptübung: starke Seiten zum Drehen, für Körperkontakt und Gleichgewicht.",
+  "es": "Ejercicio principal: costados fuertes para girar, chocar y mantener el equilibrio.",
+  "fr": "Exercice principal : des flancs solides pour tourner, encaisser les contacts et garder l'équilibre.",
+  "pt-BR": "Exercício principal: laterais fortes para virar, para o contato e o equilíbrio.",
+  "it": "Esercizio principale: fianchi forti per girare, per i contrasti e l'equilibrio.",
+  "ja": "メイン種目：曲がる、ぶつかる、バランスを取るための強いわき腹。"
+ },
+ "Main lift: the back of your legs. It drives sprints and jumps.": {
+  "de": "Hauptübung: die Rückseite deiner Beine. Sie treibt Sprints und Sprünge an.",
+  "es": "Ejercicio principal: la parte de atrás de las piernas. Impulsa sprints y saltos.",
+  "fr": "Exercice principal : l'arrière de tes jambes. Il propulse les sprints et les sauts.",
+  "pt-BR": "Exercício principal: a parte de trás das pernas. Ela impulsiona sprints e saltos.",
+  "it": "Esercizio principale: il retro delle gambe. Spinge sprint e salti.",
+  "ja": "メイン種目：脚の裏側。スプリントとジャンプの原動力。"
+ },
+ "Main lifts": {
+  "de": "Hauptübungen",
+  "es": "Ejercicios principales",
+  "fr": "Exercices principaux",
+  "pt-BR": "Exercícios principais",
+  "it": "Esercizi principali",
+  "ja": "メイン種目"
+ },
+ "Main lifts, fast strength, extra exercises": {
+  "de": "Hauptübungen, Schnellkraft, Zusatzübungen",
+  "es": "Ejercicios principales, fuerza rápida y extras",
+  "fr": "Exercices principaux, force rapide, exercices en plus",
+  "pt-BR": "Exercícios principais, força rápida e extras",
+  "it": "Esercizi principali, forza veloce, esercizi extra",
+  "ja": "メイン種目、速い筋力、追加種目"
+ },
+ "Makes the back of your thighs strong. The best-proven way to prevent strains there.": {
+  "de": "Macht die Rückseite deiner Oberschenkel stark. Am besten belegter Schutz vor Zerrungen dort.",
+  "es": "Fortalece la parte de atrás de los muslos. La forma mejor demostrada de prevenir tirones ahí.",
+  "fr": "Renforce l'arrière de tes cuisses. Le moyen le mieux prouvé d'y prévenir les claquages.",
+  "pt-BR": "Fortalece a parte de trás das coxas. A forma mais comprovada de prevenir estiramentos ali.",
+  "it": "Rinforza il retro delle cosce. Il modo più dimostrato per prevenire gli stiramenti lì.",
+  "ja": "太ももの裏を強くする。そこの肉離れ予防として最もよく確かめられた方法。"
+ },
+ "More easy stretching for the parts your sport uses most.": {
+  "de": "Mehr lockeres Dehnen für die Stellen, die dein Sport am meisten braucht.",
+  "es": "Más estiramientos suaves para las partes que más usa tu deporte.",
+  "fr": "Encore des étirements faciles pour les parties que ton sport utilise le plus.",
+  "pt-BR": "Mais alongamento leve para as partes que seu esporte mais usa.",
+  "it": "Altro stretching facile per le parti che il tuo sport usa di più.",
+  "ja": "競技でよく使う部分の軽いストレッチをもう少し。"
+ },
+ "More pulling today": {
+  "de": "Heute mehr Ziehen",
+  "es": "Hoy más tirar",
+  "fr": "Plus de tirage aujourd'hui",
+  "pt-BR": "Mais puxar hoje",
+  "it": "Oggi più trazione",
+  "ja": "今日は引く動きを多めに"
+ },
+ "More pulling, for a strong upper back.": {
+  "de": "Mehr Ziehen, für einen starken oberen Rücken.",
+  "es": "Más tirar, para una espalda alta fuerte.",
+  "fr": "Plus de tirage, pour un haut du dos solide.",
+  "pt-BR": "Mais puxar, para uma parte superior das costas forte.",
+  "it": "Più trazione, per una parte alta della schiena forte.",
+  "ja": "引く動きを増やして、背中の上部を強く。"
+ },
+ "More strength": {
+  "de": "Mehr Kraft",
+  "es": "Más fuerza",
+  "fr": "Encore de la force",
+  "pt-BR": "Mais força",
+  "it": "Altra forza",
+  "ja": "筋力をもう少し"
+ },
+ "Muscles get sorest after the first workout.": {
+  "de": "Nach dem ersten Workout ist der Muskelkater am stärksten.",
+  "es": "Las agujetas son más fuertes después del primer workout.",
+  "fr": "C'est après le premier workout que les courbatures sont les plus fortes.",
+  "pt-BR": "A dor muscular é maior depois do primeiro treino.",
+  "it": "I muscoli sono più indolenziti dopo il primo workout.",
+  "ja": "筋肉痛は最初のワークアウトのあとがいちばん強い。"
+ },
+ "Muscles get sorest after the first workout. The third one is a normal one again.": {
+  "de": "Nach dem ersten Workout ist der Muskelkater am stärksten. Das dritte ist wieder ein normales.",
+  "es": "Las agujetas son más fuertes después del primer workout. El tercero ya es uno normal.",
+  "fr": "C'est après le premier workout que les courbatures sont les plus fortes. Le troisième redevient normal.",
+  "pt-BR": "A dor muscular é maior depois do primeiro treino. O terceiro já volta ao normal.",
+  "it": "I muscoli sono più indolenziti dopo il primo workout. Il terzo torna normale.",
+  "ja": "筋肉痛は最初のワークアウトのあとがいちばん強い。3回目からはふつうに戻る。"
+ },
+ "No endurance work fits today, so this is easy movement.": {
+  "de": "Heute passt keine Ausdauer, darum leichte Bewegung.",
+  "es": "Hoy no encaja trabajo de resistencia, así que es movimiento suave.",
+  "fr": "Aucun travail d'endurance ne convient aujourd'hui, donc c'est du mouvement facile.",
+  "pt-BR": "Nenhum trabalho de resistência serve hoje, então é movimento leve.",
+  "it": "Oggi non va bene nessun lavoro di resistenza, quindi movimento leggero.",
+  "ja": "今日は合う持久運動がないので、軽い運動にしよう。"
+ },
+ "No equipment": {
+  "de": "Ohne Geräte",
+  "es": "Sin material",
+  "fr": "Sans matériel",
+  "pt-BR": "Sem equipamento",
+  "it": "Senza attrezzi",
+  "ja": "器具なし"
+ },
+ "No free day this week, so strength comes after practice.": {
+  "de": "Kein freier Tag diese Woche, darum kommt Kraft nach dem Teamtraining.",
+  "es": "No hay día libre esta semana, así que la fuerza va después del entrenamiento.",
+  "fr": "Pas de jour libre cette semaine, donc la force vient après l'entraînement.",
+  "pt-BR": "Sem dia livre nesta semana, então a força vem depois do treino.",
+  "it": "Nessun giorno libero questa settimana, quindi la forza viene dopo l'allenamento.",
+  "ja": "今週は空いている日がないので、筋トレは練習のあとに。"
+ },
+ "No free day this week, so your strength workout comes after %@.": {
+  "de": "Kein freier Tag diese Woche, darum kommt dein Kraft-Workout danach: %@.",
+  "es": "No hay día libre esta semana, así que tu workout de fuerza va después de: %@.",
+  "fr": "Pas de jour libre cette semaine, donc ton workout de force vient après : %@.",
+  "pt-BR": "Sem dia livre nesta semana, então seu treino de força vem depois de: %@.",
+  "it": "Nessun giorno libero questa settimana, quindi il tuo workout di forza viene dopo: %@.",
+  "ja": "今週は空いている日がないので、筋力ワークアウトは%@のあとに。"
+ },
+ "No practice today, so there's time for the gym.": {
+  "de": "Heute kein Teamtraining, darum ist Zeit fürs Gym.",
+  "es": "Hoy no hay entrenamiento, así que hay tiempo para el gimnasio.",
+  "fr": "Pas d'entraînement aujourd'hui, donc il y a du temps pour la salle.",
+  "pt-BR": "Sem treino do time hoje, então dá tempo de ir à academia.",
+  "it": "Oggi niente allenamento, quindi c'è tempo per la palestra.",
+  "ja": "今日は練習がないから、ジムの時間がある。"
+ },
+ "No practice today, so there's time for this.": {
+  "de": "Heute kein Teamtraining, darum ist Zeit dafür.",
+  "es": "Hoy no hay entrenamiento, así que hay tiempo para esto.",
+  "fr": "Pas d'entraînement aujourd'hui, donc il y a du temps pour ça.",
+  "pt-BR": "Sem treino do time hoje, então dá tempo para isto.",
+  "it": "Oggi niente allenamento, quindi c'è tempo per questo.",
+  "ja": "今日は練習がないから、この時間がある。"
+ },
+ "No practice today, so there's time for your main workout.": {
+  "de": "Heute kein Teamtraining, darum ist Zeit für dein Haupt-Workout.",
+  "es": "Hoy no hay entrenamiento, así que hay tiempo para tu workout principal.",
+  "fr": "Pas d'entraînement aujourd'hui, donc il y a du temps pour ton workout principal.",
+  "pt-BR": "Sem treino do time hoje, então dá tempo para seu treino principal.",
+  "it": "Oggi niente allenamento, quindi c'è tempo per il tuo workout principale.",
+  "ja": "今日は練習がないから、メインのワークアウトの時間がある。"
+ },
+ "No workout today.": {
+  "de": "Heute kein Workout.",
+  "es": "Hoy no hay workout.",
+  "fr": "Pas de workout aujourd'hui.",
+  "pt-BR": "Sem treino hoje.",
+  "it": "Oggi niente workout.",
+  "ja": "今日はワークアウトなし。"
+ },
+ "Not today: %@.": {
+  "de": "Heute nicht: %@.",
+  "es": "Hoy no: %@.",
+  "fr": "Pas aujourd'hui : %@.",
+  "pt-BR": "Hoje não: %@.",
+  "it": "Oggi no: %@.",
+  "ja": "今日はなし：%@。"
+ },
+ "Not trained in four weeks: %@, %@ and %@ more.": {
+  "de": "Seit vier Wochen nicht trainiert: %@, %@ und %@ weitere.",
+  "es": "Sin entrenar en cuatro semanas: %@, %@ y %@ más.",
+  "fr": "Pas travaillés depuis quatre semaines : %@, %@ et %@ autres.",
+  "pt-BR": "Sem treinar há quatro semanas: %@, %@ e mais %@.",
+  "it": "Non allenati da quattro settimane: %@, %@ e altri %@.",
+  "ja": "4週間鍛えていない部分：%@、%@、ほか%@か所。"
+ },
+ "Not trained in four weeks: %@.": {
+  "de": "Seit vier Wochen nicht trainiert: %@.",
+  "es": "Sin entrenar en cuatro semanas: %@.",
+  "fr": "Pas travaillés depuis quatre semaines : %@.",
+  "pt-BR": "Sem treinar há quatro semanas: %@.",
+  "it": "Non allenati da quattro settimane: %@.",
+  "ja": "4週間鍛えていない部分：%@。"
+ },
+ "Nothing left to train today. Rest is the plan.": {
+  "de": "Heute gibt es nichts mehr zu trainieren. Ruhe ist der Plan.",
+  "es": "Hoy no queda nada por entrenar. El plan es descansar.",
+  "fr": "Plus rien à travailler aujourd'hui. Le plan, c'est le repos.",
+  "pt-BR": "Não há mais nada para treinar hoje. O plano é descansar.",
+  "it": "Oggi non c'è altro da allenare. Il piano è riposare.",
+  "ja": "今日はもう鍛えるところがない。休むのが予定。"
+ },
+ "Nothing to do today. Rest is part of training.": {
+  "de": "Heute steht nichts an. Ruhe gehört zum Training.",
+  "es": "Hoy no hay nada que hacer. Descansar es parte del entrenamiento.",
+  "fr": "Rien à faire aujourd'hui. Le repos fait partie de l'entraînement.",
+  "pt-BR": "Nada para fazer hoje. Descansar faz parte do treino.",
+  "it": "Oggi niente da fare. Il riposo fa parte dell'allenamento.",
+  "ja": "今日はやることなし。休むこともトレーニングの一部。"
+ },
+ "One drill of your sport. A few clean ones are enough.": {
+  "de": "Eine Übung aus deinem Sport. Ein paar saubere reichen.",
+  "es": "Un ejercicio de tu deporte. Unas pocas repeticiones limpias bastan.",
+  "fr": "Un exercice de ton sport. Quelques répétitions propres suffisent.",
+  "pt-BR": "Um exercício do seu esporte. Algumas repetições bem feitas bastam.",
+  "it": "Un esercizio del tuo sport. Bastano poche ripetizioni pulite.",
+  "ja": "競技のドリルをひとつ。きれいに数回できれば十分。"
+ },
+ "One easy landing or start drill. Every jump and sprint is built on it.": {
+  "de": "Eine leichte Lande- oder Startübung. Jeder Sprung und Sprint baut darauf auf.",
+  "es": "Un ejercicio fácil de caída o salida. Todo salto y sprint se construye sobre eso.",
+  "fr": "Un exercice facile de réception ou de départ. Tous les sauts et sprints reposent là-dessus.",
+  "pt-BR": "Um exercício fácil de aterrissagem ou arrancada. Todo salto e sprint se apoia nisso.",
+  "it": "Un esercizio facile di atterraggio o partenza. Ogni salto e sprint parte da qui.",
+  "ja": "着地かスタートの簡単なドリルをひとつ。すべてのジャンプとスプリントの土台。"
+ },
+ "One exercise is there because it helps prevent an injury that is common in your sport.": {
+  "de": "Eine Übung ist dabei, weil sie hilft, einer Verletzung vorzubeugen, die in deinem Sport häufig ist.",
+  "es": "Hay un ejercicio porque ayuda a prevenir una lesión común en tu deporte.",
+  "fr": "Un exercice est là parce qu'il aide à prévenir une blessure fréquente dans ton sport.",
+  "pt-BR": "Um exercício está ali porque ajuda a prevenir uma lesão comum no seu esporte.",
+  "it": "Un esercizio c'è perché aiuta a prevenire un infortunio comune nel tuo sport.",
+  "ja": "競技で多いけがの予防に役立つ種目がひとつ入っている。"
+ },
+ "One leg at a time, the way you run, turn and land.": {
+  "de": "Ein Bein nach dem anderen, so wie du läufst, drehst und landest.",
+  "es": "Una pierna cada vez, como corres, giras y caes.",
+  "fr": "Une jambe à la fois, comme quand tu cours, tournes et atterris.",
+  "pt-BR": "Uma perna de cada vez, do jeito que você corre, vira e aterrissa.",
+  "it": "Una gamba alla volta, come quando corri, giri e atterri.",
+  "ja": "片脚ずつ。走る、曲がる、着地するときと同じ。"
+ },
+ "One set less on the main lifts, a bit less weight.": {
+  "de": "Ein Satz weniger bei den Hauptübungen, etwas weniger Gewicht.",
+  "es": "Una serie menos en los ejercicios principales y un poco menos de peso.",
+  "fr": "Une série de moins aux exercices principaux, un peu moins de poids.",
+  "pt-BR": "Uma série a menos nos exercícios principais, um pouco menos de peso.",
+  "it": "Una serie in meno negli esercizi principali, un po' meno peso.",
+  "ja": "メイン種目は1セット少なく、重さも少し軽く。"
+ },
+ "Past a point, more sets make you tired, not stronger.": {
+  "de": "Ab einem Punkt machen mehr Sätze dich müde, nicht stärker.",
+  "es": "A partir de cierto punto, más series te cansan, no te hacen más fuerte.",
+  "fr": "Passé un certain point, plus de séries te fatiguent sans te rendre plus fort.",
+  "pt-BR": "Passando de certo ponto, mais séries cansam, não fortalecem.",
+  "it": "Oltre un certo punto, più serie ti stancano, non ti rendono più forte.",
+  "ja": "ある量を超えると、セットを増やしても強くならず、疲れるだけ。"
+ },
+ "Practice trained your endurance today.": {
+  "de": "Das Teamtraining hat heute deine Ausdauer trainiert.",
+  "es": "El entrenamiento de hoy trabajó tu resistencia.",
+  "fr": "L'entraînement a fait travailler ton endurance aujourd'hui.",
+  "pt-BR": "O treino de hoje trabalhou sua resistência.",
+  "it": "L'allenamento di oggi ha allenato la tua resistenza.",
+  "ja": "今日の練習で持久力を鍛えた。"
+ },
+ "Practice trained your legs and your endurance today.": {
+  "de": "Das Teamtraining hat heute deine Beine und deine Ausdauer trainiert.",
+  "es": "El entrenamiento de hoy trabajó tus piernas y tu resistencia.",
+  "fr": "L'entraînement a fait travailler tes jambes et ton endurance aujourd'hui.",
+  "pt-BR": "O treino de hoje trabalhou suas pernas e sua resistência.",
+  "it": "L'allenamento di oggi ha allenato gambe e resistenza.",
+  "ja": "今日の練習で脚と持久力を鍛えた。"
+ },
+ "Practice trained your legs today.": {
+  "de": "Das Teamtraining hat heute deine Beine trainiert.",
+  "es": "El entrenamiento de hoy trabajó tus piernas.",
+  "fr": "L'entraînement a fait travailler tes jambes aujourd'hui.",
+  "pt-BR": "O treino de hoje trabalhou suas pernas.",
+  "it": "L'allenamento di oggi ha allenato le gambe.",
+  "ja": "今日の練習で脚を鍛えた。"
+ },
+ "Practice trained your sport today.": {
+  "de": "Das Teamtraining hat heute deinen Sport trainiert.",
+  "es": "El entrenamiento de hoy trabajó tu deporte.",
+  "fr": "L'entraînement a fait travailler ton sport aujourd'hui.",
+  "pt-BR": "O treino de hoje trabalhou seu esporte.",
+  "it": "L'allenamento di oggi ha allenato il tuo sport.",
+  "ja": "今日の練習で競技の動きを鍛えた。"
+ },
+ "Practice trained your sport. This adds a little strength. Short, so you still recover.": {
+  "de": "Das Teamtraining hat deinen Sport trainiert. Das hier bringt etwas Kraft dazu. Kurz, damit du dich trotzdem erholst.",
+  "es": "El entrenamiento trabajó tu deporte. Esto añade un poco de fuerza. Es corto, para que igual te recuperes.",
+  "fr": "L'entraînement a fait travailler ton sport. Ceci ajoute un peu de force. C'est court, pour que tu récupères quand même.",
+  "pt-BR": "O treino trabalhou seu esporte. Isto acrescenta um pouco de força. É curto, para você ainda se recuperar.",
+  "it": "L'allenamento ha allenato il tuo sport. Questo aggiunge un po' di forza. È breve, così recuperi lo stesso.",
+  "ja": "競技は練習で鍛えた。ここでは筋力を少し足す。短いので、しっかり回復できる。"
+ },
+ "Practice trained your sport. This adds strength and spares your legs.": {
+  "de": "Das Teamtraining hat deinen Sport trainiert. Das hier bringt Kraft dazu und schont deine Beine.",
+  "es": "El entrenamiento trabajó tu deporte. Esto añade fuerza y cuida tus piernas.",
+  "fr": "L'entraînement a fait travailler ton sport. Ceci ajoute de la force et ménage tes jambes.",
+  "pt-BR": "O treino trabalhou seu esporte. Isto acrescenta força e poupa suas pernas.",
+  "it": "L'allenamento ha allenato il tuo sport. Questo aggiunge forza e risparmia le gambe.",
+  "ja": "競技は練習で鍛えた。ここでは脚を休ませながら筋力を足す。"
+ },
+ "Practice trained your sport. This adds strength, with only a little for your legs.": {
+  "de": "Das Teamtraining hat deinen Sport trainiert. Das hier bringt Kraft dazu, mit nur wenig für die Beine.",
+  "es": "El entrenamiento trabajó tu deporte. Esto añade fuerza, con solo un poco para las piernas.",
+  "fr": "L'entraînement a fait travailler ton sport. Ceci ajoute de la force, avec peu de travail pour les jambes.",
+  "pt-BR": "O treino trabalhou seu esporte. Isto acrescenta força, com só um pouco para as pernas.",
+  "it": "L'allenamento ha allenato il tuo sport. Questo aggiunge forza, con poco per le gambe.",
+  "ja": "競技は練習で鍛えた。ここでは筋力を足す。脚は少しだけ。"
+ },
+ "Practice trained your sport. This adds strength.": {
+  "de": "Das Teamtraining hat deinen Sport trainiert. Das hier bringt Kraft dazu.",
+  "es": "El entrenamiento trabajó tu deporte. Esto añade fuerza.",
+  "fr": "L'entraînement a fait travailler ton sport. Ceci ajoute de la force.",
+  "pt-BR": "O treino trabalhou seu esporte. Isto acrescenta força.",
+  "it": "L'allenamento ha allenato il tuo sport. Questo aggiunge forza.",
+  "ja": "競技は練習で鍛えた。ここでは筋力を足す。"
+ },
+ "Practice usually has enough endurance, so none is added.": {
+  "de": "Das Teamtraining hat meist genug Ausdauer, darum kommt keine dazu.",
+  "es": "El entrenamiento suele tener bastante resistencia, así que no se añade más.",
+  "fr": "L'entraînement contient en général assez d'endurance, donc on n'en ajoute pas.",
+  "pt-BR": "O treino costuma ter resistência suficiente, então não há extra.",
+  "it": "L'allenamento ha di solito abbastanza resistenza, quindi non se ne aggiunge.",
+  "ja": "持久力は普段の練習で足りているので、追加はなし。"
+ },
+ "Practice usually trains your endurance.": {
+  "de": "Das Teamtraining trainiert meist deine Ausdauer.",
+  "es": "El entrenamiento suele trabajar tu resistencia.",
+  "fr": "L'entraînement fait en général travailler ton endurance.",
+  "pt-BR": "O treino costuma trabalhar sua resistência.",
+  "it": "L'allenamento di solito allena la resistenza.",
+  "ja": "普段の練習で持久力が鍛えられる。"
+ },
+ "Practice usually trains your legs and your endurance.": {
+  "de": "Das Teamtraining trainiert meist deine Beine und deine Ausdauer.",
+  "es": "El entrenamiento suele trabajar tus piernas y tu resistencia.",
+  "fr": "L'entraînement fait en général travailler tes jambes et ton endurance.",
+  "pt-BR": "O treino costuma trabalhar suas pernas e sua resistência.",
+  "it": "L'allenamento di solito allena gambe e resistenza.",
+  "ja": "普段の練習で脚と持久力が鍛えられる。"
+ },
+ "Practice usually trains your legs.": {
+  "de": "Das Teamtraining trainiert meist deine Beine.",
+  "es": "El entrenamiento suele trabajar tus piernas.",
+  "fr": "L'entraînement fait en général travailler tes jambes.",
+  "pt-BR": "O treino costuma trabalhar suas pernas.",
+  "it": "L'allenamento di solito allena le gambe.",
+  "ja": "普段の練習で脚が鍛えられる。"
+ },
+ "Practice usually trains your sport.": {
+  "de": "Das Teamtraining trainiert meist deinen Sport.",
+  "es": "El entrenamiento suele trabajar tu deporte.",
+  "fr": "L'entraînement fait en général travailler ton sport.",
+  "pt-BR": "O treino costuma trabalhar seu esporte.",
+  "it": "L'allenamento di solito allena il tuo sport.",
+  "ja": "普段の練習で競技の動きが鍛えられる。"
+ },
+ "Practice was enough endurance": {
+  "de": "Das Teamtraining war genug Ausdauer",
+  "es": "El entrenamiento fue suficiente resistencia",
+  "fr": "L'entraînement suffisait pour l'endurance",
+  "pt-BR": "O treino já deu resistência suficiente",
+  "it": "L'allenamento è bastato per la resistenza",
+  "ja": "持久力は練習で十分"
+ },
+ "Practice was enough endurance, so none is added.": {
+  "de": "Das Teamtraining war genug Ausdauer, darum kommt keine dazu.",
+  "es": "El entrenamiento fue suficiente resistencia, así que no se añade más.",
+  "fr": "L'entraînement suffisait pour l'endurance, donc on n'en ajoute pas.",
+  "pt-BR": "O treino já deu resistência suficiente, então não há extra.",
+  "it": "L'allenamento è bastato per la resistenza, quindi non se ne aggiunge.",
+  "ja": "持久力は練習で十分なので、追加はなし。"
+ },
+ "Practice was enough for your legs": {
+  "de": "Das Teamtraining war genug für deine Beine",
+  "es": "El entrenamiento fue suficiente para tus piernas",
+  "fr": "L'entraînement suffisait pour tes jambes",
+  "pt-BR": "O treino já foi suficiente para suas pernas",
+  "it": "L'allenamento è bastato per le gambe",
+  "ja": "脚は練習で十分"
+ },
+ "Practice was enough for your legs.": {
+  "de": "Das Teamtraining war genug für deine Beine.",
+  "es": "El entrenamiento fue suficiente para tus piernas.",
+  "fr": "L'entraînement suffisait pour tes jambes.",
+  "pt-BR": "O treino já foi suficiente para suas pernas.",
+  "it": "L'allenamento è bastato per le gambe.",
+  "ja": "脚は練習で十分。"
+ },
+ "Practice was hard yesterday, so your legs get less today.": {
+  "de": "Das Teamtraining gestern war hart, also bekommen deine Beine heute weniger.",
+  "es": "El entrenamiento de ayer fue duro, así que hoy tus piernas trabajan menos.",
+  "fr": "L'entraînement d'hier était dur, donc tes jambes en font moins aujourd'hui.",
+  "pt-BR": "O treino de ontem foi pesado, então suas pernas trabalham menos hoje.",
+  "it": "L'allenamento di ieri è stato duro, quindi oggi le gambe lavorano meno.",
+  "ja": "昨日の練習がきつかったので、今日は脚を少なめに。"
+ },
+ "Practice was light, so there's room for the gym.": {
+  "de": "Das Teamtraining war leicht, darum ist Platz fürs Gym.",
+  "es": "El entrenamiento fue ligero, así que hay sitio para el gimnasio.",
+  "fr": "L'entraînement était léger, donc il y a de la place pour la salle.",
+  "pt-BR": "O treino foi leve, então sobra espaço para a academia.",
+  "it": "L'allenamento è stato leggero, quindi c'è spazio per la palestra.",
+  "ja": "練習が軽かったから、ジムをする余裕がある。"
+ },
+ "Protects a part your sport uses a lot.": {
+  "de": "Schützt eine Stelle, die dein Sport viel braucht.",
+  "es": "Protege una parte que tu deporte usa mucho.",
+  "fr": "Protège une partie que ton sport utilise beaucoup.",
+  "pt-BR": "Protege uma parte que seu esporte usa muito.",
+  "it": "Protegge una parte che il tuo sport usa molto.",
+  "ja": "競技でよく使う部分を守る。"
+ },
+ "Pushing from another angle, so your shoulders get strong all round.": {
+  "de": "Drücken aus einem anderen Winkel, damit deine Schultern rundum stark werden.",
+  "es": "Empujar desde otro ángulo, para que tus hombros sean fuertes en todas direcciones.",
+  "fr": "Pousser sous un autre angle, pour des épaules fortes dans toutes les directions.",
+  "pt-BR": "Empurrar de outro ângulo, para ombros fortes em todas as direções.",
+  "it": "Spingere da un'altra angolazione, per spalle forti in ogni direzione.",
+  "ja": "別の角度から押して、肩を全方向に強く。"
+ },
+ "Quick warm-up for tomorrow": {
+  "de": "Kurzes Aufwärmen für morgen",
+  "es": "Calentamiento corto para mañana",
+  "fr": "Petit échauffement pour demain",
+  "pt-BR": "Aquecimento rápido para amanhã",
+  "it": "Breve riscaldamento per domani",
+  "ja": "明日のための短いウォームアップ"
+ },
+ "Rest %@ more days": {
+  "de": "Noch %@ Tage ausruhen",
+  "es": "Descansa %@ días más",
+  "fr": "Repose-les encore %@ jours",
+  "pt-BR": "Descanse mais %@ dias",
+  "it": "Riposa ancora %@ giorni",
+  "ja": "あと%@日休もう"
+ },
+ "Rest is when your body gets stronger.": {
+  "de": "In der Pause wird dein Körper stärker.",
+  "es": "Al descansar es cuando tu cuerpo se hace más fuerte.",
+  "fr": "C'est au repos que ton corps devient plus fort.",
+  "pt-BR": "É no descanso que seu corpo fica mais forte.",
+  "it": "È con il riposo che il corpo diventa più forte.",
+  "ja": "体は休んでいるときに強くなる。"
+ },
+ "Rest one more day": {
+  "de": "Noch einen Tag ausruhen",
+  "es": "Descansa un día más",
+  "fr": "Repose-les encore un jour",
+  "pt-BR": "Descanse mais um dia",
+  "it": "Riposa ancora un giorno",
+  "ja": "あと1日休もう"
+ },
+ "Rhythm and posture, so your body is ready for fast work.": {
+  "de": "Rhythmus und Haltung, damit dein Körper für schnelle Arbeit bereit ist.",
+  "es": "Ritmo y postura, para que tu cuerpo esté listo para el trabajo rápido.",
+  "fr": "Rythme et posture, pour préparer ton corps au travail rapide.",
+  "pt-BR": "Ritmo e postura, para seu corpo ficar pronto para o trabalho rápido.",
+  "it": "Ritmo e postura, così il corpo è pronto per il lavoro veloce.",
+  "ja": "リズムと姿勢。速い動きに体を備える。"
+ },
+ "Safety comes first, so it's lighter than a full gym workout.": {
+  "de": "Sicherheit geht vor, darum ist es leichter als ein volles Gym-Workout.",
+  "es": "La seguridad va primero, así que es más suave que un workout de gimnasio completo.",
+  "fr": "La sécurité d'abord : c'est donc plus léger qu'un workout complet en salle.",
+  "pt-BR": "Segurança em primeiro lugar, então é mais leve que um treino completo de academia.",
+  "it": "La sicurezza viene prima, quindi è più leggero di un workout completo in palestra.",
+  "ja": "安全が第一。だからフルのジムワークアウトより軽め。"
+ },
+ "Short sprints while you're fresh. Speed only grows from fast runs.": {
+  "de": "Kurze Sprints, solange du frisch bist. Tempo wächst nur mit schnellen Läufen.",
+  "es": "Sprints cortos mientras estás fresco. La velocidad solo crece con carreras rápidas.",
+  "fr": "Des sprints courts pendant que tu es frais. La vitesse ne progresse qu'avec des courses rapides.",
+  "pt-BR": "Sprints curtos enquanto você está descansado. A velocidade só cresce com corridas rápidas.",
+  "it": "Sprint brevi finché sei fresco. La velocità cresce solo correndo veloce.",
+  "ja": "元気なうちに短いスプリント。スピードは速く走ってこそ伸びる。"
+ },
+ "Shorter today, you slept %@.": {
+  "de": "Heute kürzer, du hast %@ geschlafen.",
+  "es": "Hoy más corto, dormiste %@.",
+  "fr": "Plus court aujourd'hui, tu as dormi %@.",
+  "pt-BR": "Mais curto hoje, você dormiu %@.",
+  "it": "Oggi più breve, hai dormito %@.",
+  "ja": "今日は短めに。睡眠は%@だったから。"
+ },
+ "Shorter today, you've slept about %@ a night lately.": {
+  "de": "Heute kürzer, du hast zuletzt etwa %@ pro Nacht geschlafen.",
+  "es": "Hoy más corto, últimamente duermes unas %@ por noche.",
+  "fr": "Plus court aujourd'hui, tu dors environ %@ par nuit ces derniers temps.",
+  "pt-BR": "Mais curto hoje, você tem dormido cerca de %@ por noite.",
+  "it": "Oggi più breve, ultimamente dormi circa %@ a notte.",
+  "ja": "今日は短めに。最近の睡眠は一晩約%@だから。"
+ },
+ "Shorter, because school is busy.": {
+  "de": "Kürzer, weil in der Schule viel los ist.",
+  "es": "Más corto, porque hay mucho en el cole.",
+  "fr": "Plus court, car l'école est chargée.",
+  "pt-BR": "Mais curto, porque a escola está puxada.",
+  "it": "Più breve, perché la scuola è impegnativa.",
+  "ja": "学校が忙しいので短めに。"
+ },
+ "Shorter, because you compete soon.": {
+  "de": "Kürzer, weil du bald Wettkampf hast.",
+  "es": "Más corto, porque compites pronto.",
+  "fr": "Plus court, car tu as bientôt une compétition.",
+  "pt-BR": "Mais curto, porque você compete em breve.",
+  "it": "Più breve, perché gareggi presto.",
+  "ja": "もうすぐ試合なので短めに。"
+ },
+ "Slow breathing helps your body calm down.": {
+  "de": "Langsames Atmen hilft deinem Körper, zur Ruhe zu kommen.",
+  "es": "Respirar despacio ayuda a tu cuerpo a calmarse.",
+  "fr": "Respirer lentement aide ton corps à se calmer.",
+  "pt-BR": "Respirar devagar ajuda seu corpo a se acalmar.",
+  "it": "Respirare lentamente aiuta il corpo a calmarsi.",
+  "ja": "ゆっくり呼吸すると体が落ち着く。"
+ },
+ "Small exercises that help prevent common injuries.": {
+  "de": "Kleine Übungen, die helfen, häufigen Verletzungen vorzubeugen.",
+  "es": "Ejercicios pequeños que ayudan a prevenir lesiones comunes.",
+  "fr": "De petits exercices qui aident à prévenir les blessures fréquentes.",
+  "pt-BR": "Exercícios pequenos que ajudam a prevenir lesões comuns.",
+  "it": "Piccoli esercizi che aiutano a prevenire gli infortuni comuni.",
+  "ja": "よくあるけがの予防に役立つ小さな種目。"
+ },
+ "Small shoulder work for throwing, tackling and falling.": {
+  "de": "Kleine Schulterübungen fürs Werfen, Tackeln und Fallen.",
+  "es": "Trabajo pequeño de hombros para lanzar, placar y caer.",
+  "fr": "Petit travail des épaules pour lancer, plaquer et tomber.",
+  "pt-BR": "Trabalho leve de ombros para arremessar, derrubar e cair.",
+  "it": "Piccolo lavoro per le spalle, per lanciare, placcare e cadere.",
+  "ja": "投げる、タックルする、倒れるための肩の小さな運動。"
+ },
+ "Smooth, about 70% of your top speed.": {
+  "de": "Flüssig, etwa 70 % deines Spitzentempos.",
+  "es": "Fluido, más o menos al 70 % de tu velocidad máxima.",
+  "fr": "En souplesse, environ 70 % de ta vitesse maximale.",
+  "pt-BR": "Solto, cerca de 70% da sua velocidade máxima.",
+  "it": "Fluido, circa il 70% della tua velocità massima.",
+  "ja": "なめらかに、最高速度の70%くらいで。"
+ },
+ "Something hurt last night, so today is gentle.": {
+  "de": "Gestern Abend tat etwas weh, darum ist heute sanft.",
+  "es": "Anoche te dolía algo, así que hoy es suave.",
+  "fr": "Quelque chose te faisait mal hier soir, donc aujourd'hui c'est en douceur.",
+  "pt-BR": "Algo doeu ontem à noite, então hoje é leve.",
+  "it": "Ieri sera qualcosa faceva male, quindi oggi si va piano.",
+  "ja": "昨夜どこかが痛んだので、今日はやさしく。"
+ },
+ "Steady efforts": {
+  "de": "Gleichmäßige Läufe",
+  "es": "Esfuerzos constantes",
+  "fr": "Efforts réguliers",
+  "pt-BR": "Esforços constantes",
+  "it": "Sforzi costanti",
+  "ja": "一定ペースの運動"
+ },
+ "Strength for the back of your hips. It helps you sprint.": {
+  "de": "Kraft für die Rückseite deiner Hüfte. Sie hilft dir beim Sprinten.",
+  "es": "Fuerza para la parte de atrás de la cadera. Te ayuda a esprintar.",
+  "fr": "De la force pour l'arrière de tes hanches. Ça t'aide à sprinter.",
+  "pt-BR": "Força para a parte de trás do quadril. Ajuda você a correr rápido.",
+  "it": "Forza per il retro delle anche. Ti aiuta nello sprint.",
+  "ja": "お尻まわりの力。スプリントに役立つ。"
+ },
+ "Strength for the back of your legs. It drives sprints and jumps.": {
+  "de": "Kraft für die Rückseite deiner Beine. Sie treibt Sprints und Sprünge an.",
+  "es": "Fuerza para la parte de atrás de las piernas. Impulsa sprints y saltos.",
+  "fr": "De la force pour l'arrière de tes jambes. Elle propulse les sprints et les sauts.",
+  "pt-BR": "Força para a parte de trás das pernas. Ela impulsiona sprints e saltos.",
+  "it": "Forza per il retro delle gambe. Spinge sprint e salti.",
+  "ja": "脚の裏側の力。スプリントとジャンプの原動力。"
+ },
+ "Strength for your back, to balance the push-ups.": {
+  "de": "Kraft für deinen Rücken, als Ausgleich zu den Liegestützen.",
+  "es": "Fuerza para tu espalda, para equilibrar las flexiones.",
+  "fr": "De la force pour ton dos, pour équilibrer les pompes.",
+  "pt-BR": "Força para as costas, para equilibrar as flexões.",
+  "it": "Forza per la schiena, per bilanciare le flessioni.",
+  "ja": "背中の力。腕立てとのバランスのために。"
+ },
+ "Strength for your chest, shoulders and arms.": {
+  "de": "Kraft für Brust, Schultern und Arme.",
+  "es": "Fuerza para pecho, hombros y brazos.",
+  "fr": "De la force pour la poitrine, les épaules et les bras.",
+  "pt-BR": "Força para peito, ombros e braços.",
+  "it": "Forza per petto, spalle e braccia.",
+  "ja": "胸、肩、腕の力。"
+ },
+ "Strength without equipment, right where you are.": {
+  "de": "Kraft ohne Geräte, genau da, wo du bist.",
+  "es": "Fuerza sin equipo, justo donde estás.",
+  "fr": "De la force sans matériel, là où tu es.",
+  "pt-BR": "Força sem equipamento, bem onde você está.",
+  "it": "Forza senza attrezzi, proprio dove sei.",
+  "ja": "器具なしの筋トレ。今いる場所で。"
+ },
+ "Strength without equipment, so your week goes on.": {
+  "de": "Kraft ohne Geräte, damit deine Woche weitergeht.",
+  "es": "Fuerza sin equipo, para que tu semana siga.",
+  "fr": "De la force sans matériel, pour que ta semaine continue.",
+  "pt-BR": "Força sem equipamento, para sua semana continuar.",
+  "it": "Forza senza attrezzi, così la settimana va avanti.",
+  "ja": "器具なしの筋トレ。今週の流れを続けよう。"
+ },
+ "Strength without equipment. A good first one.": {
+  "de": "Kraft ohne Geräte. Ein gutes erstes Workout.",
+  "es": "Fuerza sin equipo. Buena para empezar.",
+  "fr": "De la force sans matériel. Un bon premier workout.",
+  "pt-BR": "Força sem equipamento. Um bom primeiro treino.",
+  "it": "Forza senza attrezzi. Un buon primo workout.",
+  "ja": "器具なしの筋トレ。最初の1回にぴったり。"
+ },
+ "Stretching": {
+  "de": "Dehnen",
+  "es": "Estiramientos",
+  "fr": "Étirements",
+  "pt-BR": "Alongamento",
+  "it": "Stretching",
+  "ja": "ストレッチ"
+ },
+ "Strong calves and ankles for every landing.": {
+  "de": "Starke Waden und Knöchel für jede Landung.",
+  "es": "Gemelos y tobillos fuertes para cada caída.",
+  "fr": "Des mollets et des chevilles solides pour chaque réception.",
+  "pt-BR": "Panturrilhas e tornozelos fortes para cada aterrissagem.",
+  "it": "Polpacci e caviglie forti per ogni atterraggio.",
+  "ja": "着地のたびに支える、強いふくらはぎと足首。"
+ },
+ "That's the time you have today.": {
+  "de": "So viel Zeit hast du heute.",
+  "es": "Es el tiempo que tienes hoy.",
+  "fr": "C'est le temps que tu as aujourd'hui.",
+  "pt-BR": "É o tempo que você tem hoje.",
+  "it": "È il tempo che hai oggi.",
+  "ja": "今日使える時間に合わせた。"
+ },
+ "That's the time you set for a workout.": {
+  "de": "So viel Zeit hast du für ein Workout eingestellt.",
+  "es": "Es el tiempo que fijaste para un workout.",
+  "fr": "C'est le temps que tu as fixé pour un workout.",
+  "pt-BR": "É o tempo que você definiu para um treino.",
+  "it": "È il tempo che hai impostato per un workout.",
+  "ja": "ワークアウトに設定した時間に合わせた。"
+ },
+ "The endurance part": {
+  "de": "Der Ausdauerteil",
+  "es": "La parte de resistencia",
+  "fr": "La partie endurance",
+  "pt-BR": "A parte de resistência",
+  "it": "La parte di resistenza",
+  "ja": "持久運動のパート"
+ },
+ "The main lifts stay for four weeks. The rest changes. That way you can see progress.": {
+  "de": "Die Hauptübungen bleiben vier Wochen. Der Rest wechselt. So siehst du Fortschritte.",
+  "es": "Los ejercicios principales se quedan cuatro semanas. El resto cambia. Así puedes ver tu progreso.",
+  "fr": "Les exercices principaux restent quatre semaines. Le reste change. Comme ça, tu vois tes progrès.",
+  "pt-BR": "Os exercícios principais ficam por quatro semanas. O resto muda. Assim você vê o progresso.",
+  "it": "Gli esercizi principali restano per quattro settimane. Il resto cambia. Così vedi i progressi.",
+  "ja": "メイン種目は4週間そのまま。ほかは変わる。だから伸びが見える。"
+ },
+ "The main lifts, nothing extra": {
+  "de": "Die Hauptübungen, sonst nichts",
+  "es": "Los ejercicios principales, nada más",
+  "fr": "Les exercices principaux, rien de plus",
+  "pt-BR": "Os exercícios principais, nada mais",
+  "it": "Gli esercizi principali, nient'altro",
+  "ja": "メイン種目だけ、追加なし"
+ },
+ "The other direction keeps your shoulders balanced.": {
+  "de": "Die andere Richtung hält deine Schultern im Gleichgewicht.",
+  "es": "La otra dirección mantiene equilibrados tus hombros.",
+  "fr": "L'autre direction garde tes épaules équilibrées.",
+  "pt-BR": "A outra direção mantém os ombros equilibrados.",
+  "it": "L'altra direzione tiene equilibrate le spalle.",
+  "ja": "反対方向の動きで肩のバランスを保つ。"
+ },
+ "The other direction, so front and back stay balanced.": {
+  "de": "Die andere Richtung, damit vorn und hinten im Gleichgewicht bleiben.",
+  "es": "La otra dirección, para que delante y detrás sigan equilibrados.",
+  "fr": "L'autre direction, pour garder l'équilibre entre l'avant et l'arrière.",
+  "pt-BR": "A outra direção, para frente e costas ficarem equilibradas.",
+  "it": "L'altra direzione, così davanti e dietro restano equilibrati.",
+  "ja": "反対方向の動きで、体の前と後ろのバランスを保つ。"
+ },
+ "Then the main lifts, then the smaller exercises.": {
+  "de": "Dann die Hauptübungen, dann die kleineren Übungen.",
+  "es": "Luego los ejercicios principales y después los más pequeños.",
+  "fr": "Ensuite les exercices principaux, puis les plus petits.",
+  "pt-BR": "Depois os exercícios principais e então os menores.",
+  "it": "Poi gli esercizi principali, poi quelli più piccoli.",
+  "ja": "次にメイン種目、そのあと小さな種目。"
+ },
+ "This builds your endurance. Your other training has too little of it right now.": {
+  "de": "Das baut deine Ausdauer auf. Davon steckt in deinem übrigen Training gerade zu wenig.",
+  "es": "Esto mejora tu resistencia. El resto de tu entrenamiento tiene muy poca ahora mismo.",
+  "fr": "Ça développe ton endurance. Le reste de ton entraînement en contient trop peu en ce moment.",
+  "pt-BR": "Isto melhora sua resistência. O resto do seu treino tem pouco disso agora.",
+  "it": "Questo aumenta la tua resistenza. Nel resto del tuo allenamento ora ce n'è troppo poca.",
+  "ja": "持久力をつけるための運動。今のほかのトレーニングでは足りていないから。"
+ },
+ "This week's main leg lift. Only a few sets, because practice already used your legs.": {
+  "de": "Die Haupt-Beinübung dieser Woche. Nur wenige Sätze, weil das Teamtraining deine Beine schon gefordert hat.",
+  "es": "El ejercicio principal de pierna de esta semana. Solo unas series, porque el entrenamiento ya usó tus piernas.",
+  "fr": "L'exercice principal des jambes cette semaine. Seulement quelques séries, car l'entraînement a déjà fait travailler tes jambes.",
+  "pt-BR": "O exercício principal de pernas da semana. Só algumas séries, porque o treino já usou suas pernas.",
+  "it": "L'esercizio principale per le gambe di questa settimana. Solo poche serie, perché l'allenamento ha già usato le gambe.",
+  "ja": "今週のメインの脚種目。練習で脚を使ったので、数セットだけ。"
+ },
+ "This week's strength workout": {
+  "de": "Das Kraft-Workout dieser Woche",
+  "es": "El workout de fuerza de esta semana",
+  "fr": "Le workout de force de la semaine",
+  "pt-BR": "O treino de força desta semana",
+  "it": "Il workout di forza di questa settimana",
+  "ja": "今週の筋力ワークアウト"
+ },
+ "This week: %@ pushing sets, %@ pulling.": {
+  "de": "Diese Woche: %@ Sätze Drücken, %@ Ziehen.",
+  "es": "Esta semana: %@ series de empuje, %@ de tirón.",
+  "fr": "Cette semaine : %@ séries de poussée, %@ de tirage.",
+  "pt-BR": "Nesta semana: %@ séries de empurrar, %@ de puxar.",
+  "it": "Questa settimana: %@ serie di spinta, %@ di trazione.",
+  "ja": "今週：押す%@セット、引く%@セット。"
+ },
+ "Throws make you powerful and spare your legs.": {
+  "de": "Würfe machen dich explosiv und schonen deine Beine.",
+  "es": "Los lanzamientos te dan potencia y cuidan tus piernas.",
+  "fr": "Les lancers te rendent explosif et ménagent tes jambes.",
+  "pt-BR": "Arremessos dão potência e poupam suas pernas.",
+  "it": "I lanci ti rendono esplosivo e risparmiano le gambe.",
+  "ja": "スローで瞬発力をつけ、脚は休ませる。"
+ },
+ "Today is easy movement.": {
+  "de": "Heute ist leichte Bewegung dran.",
+  "es": "Hoy toca movimiento suave.",
+  "fr": "Aujourd'hui, c'est du mouvement facile.",
+  "pt-BR": "Hoje é movimento leve.",
+  "it": "Oggi movimento leggero.",
+  "ja": "今日は軽い運動。"
+ },
+ "Too little sleep for heavy legs": {
+  "de": "Zu wenig Schlaf für schwere Beinarbeit",
+  "es": "Muy poco sueño para piernas pesadas",
+  "fr": "Pas assez de sommeil pour du lourd aux jambes",
+  "pt-BR": "Pouco sono para pernas pesadas",
+  "it": "Troppo poco sonno per gambe pesanti",
+  "ja": "きつい脚トレには睡眠が足りない"
+ },
+ "Two or three short, fast starts, so you feel quick tomorrow.": {
+  "de": "Zwei oder drei kurze, schnelle Starts, damit du dich morgen schnell fühlst.",
+  "es": "Dos o tres salidas cortas y rápidas, para que mañana te sientas veloz.",
+  "fr": "Deux ou trois départs courts et rapides, pour te sentir vif demain.",
+  "pt-BR": "Duas ou três arrancadas curtas e rápidas, para você se sentir veloz amanhã.",
+  "it": "Due o tre partenze brevi e veloci, così domani ti senti scattante.",
+  "ja": "短く速いスタートを2〜3本。明日、体が軽く動くように。"
+ },
+ "Upper-body strength anywhere.": {
+  "de": "Kraft für den Oberkörper, überall.",
+  "es": "Fuerza de tren superior en cualquier sitio.",
+  "fr": "De la force pour le haut du corps, partout.",
+  "pt-BR": "Força de parte superior em qualquer lugar.",
+  "it": "Forza per la parte alta, ovunque.",
+  "ja": "どこでもできる上半身の筋トレ。"
+ },
+ "Very easy. You should feel better after.": {
+  "de": "Ganz locker. Danach solltest du dich besser fühlen.",
+  "es": "Muy suave. Después deberías sentirte mejor.",
+  "fr": "Très facile. Tu devrais te sentir mieux après.",
+  "pt-BR": "Bem leve. Você deve se sentir melhor depois.",
+  "it": "Molto facile. Dopo dovresti sentirti meglio.",
+  "ja": "とても楽に。終わったら体が軽くなるくらいで。"
+ },
+ "Very hard for 15 seconds, then easy until your breathing is calm.": {
+  "de": "15 Sekunden sehr hart, dann locker, bis dein Atem ruhig ist.",
+  "es": "15 segundos muy fuerte y luego suave hasta que respires tranquilo.",
+  "fr": "Très fort pendant 15 secondes, puis facile jusqu'à ce que ta respiration soit calme.",
+  "pt-BR": "Muito forte por 15 segundos, depois leve até a respiração acalmar.",
+  "it": "Molto forte per 15 secondi, poi facile finché il respiro è tranquillo.",
+  "ja": "15秒とても強く、そのあと呼吸が落ち着くまでゆっくり。"
+ },
+ "What about your goal?": {
+  "de": "Und dein Ziel?",
+  "es": "¿Y tu meta?",
+  "fr": "Et ton objectif ?",
+  "pt-BR": "E a sua meta?",
+  "it": "E il tuo obiettivo?",
+  "ja": "目標はどうなる？"
+ },
+ "What does it train?": {
+  "de": "Was trainiert es?",
+  "es": "¿Qué entrena?",
+  "fr": "Qu'est-ce que ça travaille ?",
+  "pt-BR": "O que ele treina?",
+  "it": "Che cosa allena?",
+  "ja": "どこを鍛える？"
+ },
+ "What does practice already train?": {
+  "de": "Was trainiert das Teamtraining schon?",
+  "es": "¿Qué trabaja ya el entrenamiento?",
+  "fr": "Que fait déjà travailler l'entraînement ?",
+  "pt-BR": "O que o treino do time já trabalha?",
+  "it": "Che cosa allena già l'allenamento?",
+  "ja": "練習ですでに鍛えているのは？"
+ },
+ "What is behind it?": {
+  "de": "Was steckt dahinter?",
+  "es": "¿Qué hay detrás?",
+  "fr": "Qu'y a-t-il derrière ?",
+  "pt-BR": "O que está por trás?",
+  "it": "Che cosa c'è dietro?",
+  "ja": "その理由は？"
+ },
+ "What is left out today?": {
+  "de": "Was fehlt heute?",
+  "es": "¿Qué se deja fuera hoy?",
+  "fr": "Qu'est-ce qui est laissé de côté aujourd'hui ?",
+  "pt-BR": "O que fica de fora hoje?",
+  "it": "Che cosa resta fuori oggi?",
+  "ja": "今日やらないことは？"
+ },
+ "What stays the same?": {
+  "de": "Was bleibt gleich?",
+  "es": "¿Qué se mantiene igual?",
+  "fr": "Qu'est-ce qui reste pareil ?",
+  "pt-BR": "O que continua igual?",
+  "it": "Che cosa resta uguale?",
+  "ja": "変わらないのは？"
+ },
+ "When does it get harder?": {
+  "de": "Wann wird es schwerer?",
+  "es": "¿Cuándo se vuelve más difícil?",
+  "fr": "Quand est-ce que ça devient plus dur ?",
+  "pt-BR": "Quando fica mais difícil?",
+  "it": "Quando diventa più difficile?",
+  "ja": "いつきつくなる？"
+ },
+ "Why today?": {
+  "de": "Warum heute?",
+  "es": "¿Por qué hoy?",
+  "fr": "Pourquoi aujourd'hui ?",
+  "pt-BR": "Por que hoje?",
+  "it": "Perché oggi?",
+  "ja": "なぜ今日？"
+ },
+ "You chose a rest day.": {
+  "de": "Du hast einen Ruhetag gewählt.",
+  "es": "Elegiste un día de descanso.",
+  "fr": "Tu as choisi un jour de repos.",
+  "pt-BR": "Você escolheu um dia de descanso.",
+  "it": "Hai scelto un giorno di riposo.",
+  "ja": "休む日を選んだ。"
+ },
+ "You chose a rest day. It never costs you anything.": {
+  "de": "Du hast einen Ruhetag gewählt. Das kostet dich nie etwas.",
+  "es": "Elegiste un día de descanso. Nunca te cuesta nada.",
+  "fr": "Tu as choisi un jour de repos. Ça ne te coûte jamais rien.",
+  "pt-BR": "Você escolheu um dia de descanso. Isso nunca custa nada.",
+  "it": "Hai scelto un giorno di riposo. Non ti costa mai niente.",
+  "ja": "休む日を選んだ。休んで損することは何もない。"
+ },
+ "You compete today, so save your energy.": {
+  "de": "Du hast heute Wettkampf, also spar deine Kraft.",
+  "es": "Hoy compites, así que guarda energía.",
+  "fr": "Tu as une compétition aujourd'hui, alors garde ton énergie.",
+  "pt-BR": "Você compete hoje, então guarde energia.",
+  "it": "Oggi gareggi, quindi risparmia energia.",
+  "ja": "今日は試合。力を温存しよう。"
+ },
+ "You compete tomorrow. Rest is the best you can do today.": {
+  "de": "Du hast morgen Wettkampf. Ruhe ist heute das Beste.",
+  "es": "Mañana compites. Descansar es lo mejor que puedes hacer hoy.",
+  "fr": "Tu as une compétition demain. Le mieux aujourd'hui, c'est le repos.",
+  "pt-BR": "Você compete amanhã. Descansar é o melhor que pode fazer hoje.",
+  "it": "Domani gareggi. Oggi la cosa migliore è riposare.",
+  "ja": "明日は試合。今日は休むのがいちばん。"
+ },
+ "You compete tomorrow. This is short, so you feel quick and not tired.": {
+  "de": "Du hast morgen Wettkampf. Das hier ist kurz, damit du dich schnell fühlst und nicht müde.",
+  "es": "Mañana compites. Esto es corto, para que te sientas veloz y no cansado.",
+  "fr": "Tu as une compétition demain. C'est court, pour te sentir vif et pas fatigué.",
+  "pt-BR": "Você compete amanhã. Isto é curto, para você se sentir veloz e não cansado.",
+  "it": "Domani gareggi. È breve, così ti senti scattante e non stanco.",
+  "ja": "明日は試合。短めにして、疲れを残さず軽く動ける体に。"
+ },
+ "You competed lately, so your legs rest.": {
+  "de": "Du hattest gerade Wettkampf, darum ruhen deine Beine.",
+  "es": "Has competido hace poco, así que tus piernas descansan.",
+  "fr": "Tu as eu une compétition récemment, donc tes jambes se reposent.",
+  "pt-BR": "Você competiu há pouco, então suas pernas descansam.",
+  "it": "Hai gareggiato da poco, quindi le gambe riposano.",
+  "ja": "試合をしたばかりなので、脚は休み。"
+ },
+ "You competed yesterday, so today is easy movement.": {
+  "de": "Du hattest gestern Wettkampf, darum ist heute leichte Bewegung dran.",
+  "es": "Ayer competiste, así que hoy toca movimiento suave.",
+  "fr": "Tu as eu une compétition hier, donc aujourd'hui c'est du mouvement facile.",
+  "pt-BR": "Você competiu ontem, então hoje é movimento leve.",
+  "it": "Ieri hai gareggiato, quindi oggi movimento leggero.",
+  "ja": "昨日は試合だったので、今日は軽い運動。"
+ },
+ "You did %@ push-ups, so your arms rest.": {
+  "de": "Du hast %@ Liegestütze gemacht, darum ruhen deine Arme.",
+  "es": "Hiciste %@ flexiones, así que tus brazos descansan.",
+  "fr": "Tu as fait %@ pompes, donc tes bras se reposent.",
+  "pt-BR": "Você fez %@ flexões, então seus braços descansam.",
+  "it": "Hai fatto %@ flessioni, quindi le braccia riposano.",
+  "ja": "腕立てを%@回したので、腕は休み。"
+ },
+ "You feel a lot lower than usual, so today is easy movement.": {
+  "de": "Du fühlst dich viel schlechter als sonst, darum ist heute leichte Bewegung dran.",
+  "es": "Te sientes mucho peor de lo normal, así que hoy toca movimiento suave.",
+  "fr": "Tu te sens bien moins en forme que d'habitude, donc aujourd'hui c'est du mouvement facile.",
+  "pt-BR": "Você se sente bem pior que o normal, então hoje é movimento leve.",
+  "it": "Ti senti molto peggio del solito, quindi oggi movimento leggero.",
+  "ja": "いつもよりずっと調子が低いので、今日は軽い運動。"
+ },
+ "You feel a lot lower than usual, so today is easy.": {
+  "de": "Du fühlst dich viel schlechter als sonst, darum ist heute locker.",
+  "es": "Te sientes mucho peor de lo normal, así que hoy es suave.",
+  "fr": "Tu te sens bien moins en forme que d'habitude, donc aujourd'hui c'est facile.",
+  "pt-BR": "Você se sente bem pior que o normal, então hoje é leve.",
+  "it": "Ti senti molto peggio del solito, quindi oggi si va piano.",
+  "ja": "いつもよりずっと調子が低いので、今日は楽に。"
+ },
+ "You have %@ minutes, so the most important exercises come first.": {
+  "de": "Du hast %@ Minuten, darum kommen die wichtigsten Übungen zuerst.",
+  "es": "Tienes %@ minutos, así que los ejercicios más importantes van primero.",
+  "fr": "Tu as %@ minutes, donc les exercices les plus importants passent en premier.",
+  "pt-BR": "Você tem %@ minutos, então os exercícios mais importantes vêm primeiro.",
+  "it": "Hai %@ minuti, quindi gli esercizi più importanti vengono prima.",
+  "ja": "使える時間は%@分。大事な種目から先に。"
+ },
+ "You jumped yesterday, so no jumps today.": {
+  "de": "Du bist gestern gesprungen, darum heute keine Sprünge.",
+  "es": "Ayer saltaste, así que hoy no hay saltos.",
+  "fr": "Tu as sauté hier, donc pas de sauts aujourd'hui.",
+  "pt-BR": "Você saltou ontem, então hoje sem saltos.",
+  "it": "Ieri hai saltato, quindi oggi niente salti.",
+  "ja": "昨日ジャンプをしたので、今日はジャンプなし。"
+ },
+ "You picked this.": {
+  "de": "Das hast du ausgesucht.",
+  "es": "Lo elegiste tú.",
+  "fr": "C'est toi qui as choisi.",
+  "pt-BR": "Você escolheu isto.",
+  "it": "L'hai scelto tu.",
+  "ja": "自分で選んだメニュー。"
+ },
+ "You said gym too. After practice, this is the gym part.": {
+  "de": "Du wolltest auch ins Gym. Das ist der Gym-Teil nach dem Teamtraining.",
+  "es": "También dijiste gimnasio. Esta es la parte de gimnasio, después del entrenamiento.",
+  "fr": "Tu as aussi dit salle. Voici la partie salle, après l'entraînement.",
+  "pt-BR": "Você também disse academia. Esta é a parte de academia, depois do treino.",
+  "it": "Hai detto anche palestra. Questa è la parte in palestra, dopo l'allenamento.",
+  "ja": "ジムもと言っていたね。これは練習のあとのジムパート。"
+ },
+ "You said gym, but the %@ is today's training.": {
+  "de": "Du wolltest ins Gym, aber das Training heute ist: %@.",
+  "es": "Dijiste gimnasio, pero el entrenamiento de hoy es: %@.",
+  "fr": "Tu as dit salle, mais l'entraînement du jour, c'est : %@.",
+  "pt-BR": "Você disse academia, mas o treino de hoje é: %@.",
+  "it": "Hai detto palestra, ma l'allenamento di oggi è: %@.",
+  "ja": "ジムと言っていたけど、今日のトレーニングは%@。"
+ },
+ "You said gym, but you compete tomorrow. So it's short.": {
+  "de": "Du wolltest ins Gym, hast aber morgen Wettkampf. Darum ist es kurz.",
+  "es": "Dijiste gimnasio, pero mañana compites. Por eso es corto.",
+  "fr": "Tu as dit salle, mais tu as une compétition demain. Alors c'est court.",
+  "pt-BR": "Você disse academia, mas compete amanhã. Por isso é curto.",
+  "it": "Hai detto palestra, ma domani gareggi. Quindi è breve.",
+  "ja": "ジムと言っていたけど、明日は試合。だから短めに。"
+ },
+ "You said gym, but your body needs an easy day first.": {
+  "de": "Du wolltest ins Gym, aber dein Körper braucht zuerst einen leichten Tag.",
+  "es": "Dijiste gimnasio, pero tu cuerpo necesita antes un día suave.",
+  "fr": "Tu as dit salle, mais ton corps a d'abord besoin d'un jour facile.",
+  "pt-BR": "Você disse academia, mas seu corpo precisa antes de um dia leve.",
+  "it": "Hai detto palestra, ma il corpo ha prima bisogno di un giorno leggero.",
+  "ja": "ジムと言っていたけど、まずは体に軽い日が必要。"
+ },
+ "You said something light today.": {
+  "de": "Du wolltest heute etwas Leichtes.",
+  "es": "Dijiste algo suave para hoy.",
+  "fr": "Tu as dit quelque chose de léger aujourd'hui.",
+  "pt-BR": "Você disse algo leve para hoje.",
+  "it": "Hai detto qualcosa di leggero per oggi.",
+  "ja": "今日は軽めがいいと言っていたね。"
+ },
+ "You said your legs are tired": {
+  "de": "Du hast gesagt, deine Beine sind müde",
+  "es": "Dijiste que tienes las piernas cansadas",
+  "fr": "Tu as dit que tes jambes sont fatiguées",
+  "pt-BR": "Você disse que suas pernas estão cansadas",
+  "it": "Hai detto che hai le gambe stanche",
+  "ja": "脚が疲れていると言っていたね"
+ },
+ "You said your legs are tired, so they get less today.": {
+  "de": "Du hast gesagt, deine Beine sind müde, darum bekommen sie heute weniger.",
+  "es": "Dijiste que tienes las piernas cansadas, así que hoy trabajan menos.",
+  "fr": "Tu as dit que tes jambes sont fatiguées, donc elles en font moins aujourd'hui.",
+  "pt-BR": "Você disse que suas pernas estão cansadas, então hoje elas trabalham menos.",
+  "it": "Hai detto che hai le gambe stanche, quindi oggi lavorano meno.",
+  "ja": "脚が疲れていると言っていたので、今日は少なめに。"
+ },
+ "You said your legs are very tired, so no hard leg work, jumps or sprints today.": {
+  "de": "Du hast gesagt, deine Beine sind sehr müde, darum heute keine harte Beinarbeit, keine Sprünge und keine Sprints.",
+  "es": "Dijiste que tienes las piernas muy cansadas, así que hoy nada de trabajo duro de pierna, saltos ni sprints.",
+  "fr": "Tu as dit que tes jambes sont très fatiguées, donc pas de gros travail des jambes, de sauts ni de sprints aujourd'hui.",
+  "pt-BR": "Você disse que suas pernas estão muito cansadas, então hoje nada de trabalho pesado de pernas, saltos ou sprints.",
+  "it": "Hai detto che hai le gambe molto stanche, quindi oggi niente lavoro duro per le gambe, salti o sprint.",
+  "ja": "脚がとても疲れていると言っていたので、今日はきつい脚トレ、ジャンプ、スプリントはなし。"
+ },
+ "You said your upper body is tired": {
+  "de": "Du hast gesagt, dein Oberkörper ist müde",
+  "es": "Dijiste que tienes el tren superior cansado",
+  "fr": "Tu as dit que le haut de ton corps est fatigué",
+  "pt-BR": "Você disse que sua parte superior está cansada",
+  "it": "Hai detto che la parte alta è stanca",
+  "ja": "上半身が疲れていると言っていたね"
+ },
+ "You said your upper body is tired, so no heavy pushing or pulling today.": {
+  "de": "Du hast gesagt, dein Oberkörper ist müde, darum heute kein schweres Drücken oder Ziehen.",
+  "es": "Dijiste que tienes el tren superior cansado, así que hoy nada de empujar o tirar pesado.",
+  "fr": "Tu as dit que le haut de ton corps est fatigué, donc rien de lourd en poussée ou en tirage aujourd'hui.",
+  "pt-BR": "Você disse que sua parte superior está cansada, então hoje nada de empurrar ou puxar pesado.",
+  "it": "Hai detto che la parte alta è stanca, quindi oggi niente spinte o trazioni pesanti.",
+  "ja": "上半身が疲れていると言っていたので、今日は重い押す・引くはなし。"
+ },
+ "You said: %@. That counts more than the schedule.": {
+  "de": "Du hast gesagt: %@. Das zählt mehr als der Zeitplan.",
+  "es": "Dijiste: %@. Eso cuenta más que el horario.",
+  "fr": "Tu as dit : %@. Ça compte plus que le planning.",
+  "pt-BR": "Você disse: %@. Isso vale mais que a agenda.",
+  "it": "Hai detto: %@. Conta più del programma.",
+  "ja": "言っていたこと：%@。予定表よりそちらを優先。"
+ },
+ "You slept less than usual": {
+  "de": "Du hast weniger geschlafen als sonst",
+  "es": "Dormiste menos de lo normal",
+  "fr": "Tu as dormi moins que d'habitude",
+  "pt-BR": "Você dormiu menos que o normal",
+  "it": "Hai dormito meno del solito",
+  "ja": "いつもより睡眠が短い"
+ },
+ "You sprinted a lot at practice, so no sprints today.": {
+  "de": "Du bist im Teamtraining viel gesprintet, darum heute keine Sprints.",
+  "es": "Esprintaste mucho en el entrenamiento, así que hoy no hay sprints.",
+  "fr": "Tu as beaucoup sprinté à l'entraînement, donc pas de sprints aujourd'hui.",
+  "pt-BR": "Você deu muitos sprints no treino, então hoje sem sprints.",
+  "it": "Hai fatto tanti sprint in allenamento, quindi oggi niente sprint.",
+  "ja": "練習でたくさんスプリントしたので、今日はスプリントなし。"
+ },
+ "You're away, so it needs no equipment.": {
+  "de": "Du bist unterwegs, darum braucht es keine Geräte.",
+  "es": "Estás fuera, así que no necesita equipo.",
+  "fr": "Tu es en déplacement, donc il ne faut pas de matériel.",
+  "pt-BR": "Você está fora, então não precisa de equipamento.",
+  "it": "Sei fuori casa, quindi non servono attrezzi.",
+  "ja": "外出中なので、器具はいらない。"
+ },
+ "You're just back from being sick, so today is easy movement.": {
+  "de": "Du warst gerade krank, darum ist heute leichte Bewegung dran.",
+  "es": "Acabas de estar enfermo, así que hoy toca movimiento suave.",
+  "fr": "Tu sors de maladie, donc aujourd'hui c'est du mouvement facile.",
+  "pt-BR": "Você acabou de voltar de uma doença, então hoje é movimento leve.",
+  "it": "Sei appena guarito, quindi oggi movimento leggero.",
+  "ja": "病み上がりなので、今日は軽い運動。"
+ },
+ "You're not at the gym, so it needs nothing.": {
+  "de": "Du bist nicht im Gym, darum brauchst du nichts dafür.",
+  "es": "No estás en el gimnasio, así que no necesita nada.",
+  "fr": "Tu n'es pas à la salle, donc il ne faut rien.",
+  "pt-BR": "Você não está na academia, então não precisa de nada.",
+  "it": "Non sei in palestra, quindi non serve niente.",
+  "ja": "ジムにいないので、何もいらないメニュー。"
+ },
+ "You've done a lot this week, so today has fewer sets.": {
+  "de": "Du hast diese Woche viel gemacht, darum sind es heute weniger Sätze.",
+  "es": "Has hecho mucho esta semana, así que hoy hay menos series.",
+  "fr": "Tu en as beaucoup fait cette semaine, donc moins de séries aujourd'hui.",
+  "pt-BR": "Você já fez muito nesta semana, então hoje tem menos séries.",
+  "it": "Hai fatto tanto questa settimana, quindi oggi meno serie.",
+  "ja": "今週はたくさんやったので、今日はセットを少なめに。"
+ },
+ "You've trained many days in a row, so today is easy movement.": {
+  "de": "Du hast viele Tage hintereinander trainiert, darum ist heute leichte Bewegung dran.",
+  "es": "Has entrenado muchos días seguidos, así que hoy toca movimiento suave.",
+  "fr": "Tu t'es entraîné de nombreux jours de suite, donc aujourd'hui c'est du mouvement facile.",
+  "pt-BR": "Você treinou muitos dias seguidos, então hoje é movimento leve.",
+  "it": "Ti sei allenato molti giorni di fila, quindi oggi movimento leggero.",
+  "ja": "何日も続けてトレーニングしたので、今日は軽い運動。"
+ },
+ "You've trained many days in a row.": {
+  "de": "Du hast viele Tage hintereinander trainiert.",
+  "es": "Has entrenado muchos días seguidos.",
+  "fr": "Tu t'es entraîné de nombreux jours de suite.",
+  "pt-BR": "Você treinou muitos dias seguidos.",
+  "it": "Ti sei allenato molti giorni di fila.",
+  "ja": "何日も続けてトレーニングしている。"
+ },
+ "You've trained many days in a row. Rest today.": {
+  "de": "Du hast viele Tage hintereinander trainiert. Ruh dich heute aus.",
+  "es": "Has entrenado muchos días seguidos. Descansa hoy.",
+  "fr": "Tu t'es entraîné de nombreux jours de suite. Repose-toi aujourd'hui.",
+  "pt-BR": "Você treinou muitos dias seguidos. Descanse hoje.",
+  "it": "Ti sei allenato molti giorni di fila. Oggi riposa.",
+  "ja": "何日も続けてトレーニングしている。今日は休もう。"
+ },
+ "Your body did enough": {
+  "de": "Dein Körper hat genug getan",
+  "es": "Tu cuerpo ya hizo suficiente",
+  "fr": "Ton corps en a fait assez",
+  "pt-BR": "Seu corpo já fez o suficiente",
+  "it": "Il corpo ha fatto abbastanza",
+  "ja": "体はもう十分がんばった"
+ },
+ "Your body did enough for now, so today is a rest day.": {
+  "de": "Dein Körper hat erst mal genug getan, darum ist heute ein Ruhetag.",
+  "es": "Tu cuerpo ya hizo suficiente por ahora, así que hoy es día de descanso.",
+  "fr": "Ton corps en a fait assez pour l'instant, donc aujourd'hui est un jour de repos.",
+  "pt-BR": "Seu corpo já fez o suficiente por agora, então hoje é dia de descanso.",
+  "it": "Il corpo ha fatto abbastanza per ora, quindi oggi è un giorno di riposo.",
+  "ja": "体は今のところ十分がんばったので、今日は休む日。"
+ },
+ "Your body did enough for now.": {
+  "de": "Dein Körper hat erst mal genug getan.",
+  "es": "Tu cuerpo ya hizo suficiente por ahora.",
+  "fr": "Ton corps en a fait assez pour l'instant.",
+  "pt-BR": "Seu corpo já fez o suficiente por agora.",
+  "it": "Il corpo ha fatto abbastanza per ora.",
+  "ja": "体は今のところ十分がんばった。"
+ },
+ "Your body signs say the same.": {
+  "de": "Deine Körperwerte sagen dasselbe.",
+  "es": "Las señales de tu cuerpo dicen lo mismo.",
+  "fr": "Les signaux de ton corps disent la même chose.",
+  "pt-BR": "Os sinais do seu corpo dizem o mesmo.",
+  "it": "I segnali del corpo dicono lo stesso.",
+  "ja": "体のサインも同じことを示している。"
+ },
+ "Your core from another direction.": {
+  "de": "Deine Körpermitte aus einer anderen Richtung.",
+  "es": "Tu core desde otra dirección.",
+  "fr": "Ton centre du corps dans une autre direction.",
+  "pt-BR": "Seu core em outra direção.",
+  "it": "Il core da un'altra direzione.",
+  "ja": "体幹を別の方向から。"
+ },
+ "Your equipment": {
+  "de": "Deine Geräte",
+  "es": "Tu equipo",
+  "fr": "Ton matériel",
+  "pt-BR": "Seu equipamento",
+  "it": "I tuoi attrezzi",
+  "ja": "持っている器具"
+ },
+ "Your first gym workout: core.": {
+  "de": "Dein erstes Gym-Workout: Körpermitte.",
+  "es": "Tu primer workout de gimnasio: core.",
+  "fr": "Ton premier workout en salle : gainage.",
+  "pt-BR": "Seu primeiro treino de academia: core.",
+  "it": "Il tuo primo workout in palestra: core.",
+  "ja": "はじめてのジムワークアウト：体幹。"
+ },
+ "Your first gym workout: legs.": {
+  "de": "Dein erstes Gym-Workout: Beine.",
+  "es": "Tu primer workout de gimnasio: piernas.",
+  "fr": "Ton premier workout en salle : jambes.",
+  "pt-BR": "Seu primeiro treino de academia: pernas.",
+  "it": "Il tuo primo workout in palestra: gambe.",
+  "ja": "はじめてのジムワークアウト：脚。"
+ },
+ "Your first gym workout: upper body.": {
+  "de": "Dein erstes Gym-Workout: Oberkörper.",
+  "es": "Tu primer workout de gimnasio: tren superior.",
+  "fr": "Ton premier workout en salle : haut du corps.",
+  "pt-BR": "Seu primeiro treino de academia: parte superior.",
+  "it": "Il tuo primo workout in palestra: parte alta.",
+  "ja": "はじめてのジムワークアウト：上半身。"
+ },
+ "Your first two workouts take half an hour at most.": {
+  "de": "Deine ersten zwei Workouts dauern höchstens eine halbe Stunde.",
+  "es": "Tus dos primeros workouts duran como mucho media hora.",
+  "fr": "Tes deux premiers workouts durent une demi-heure au maximum.",
+  "pt-BR": "Seus dois primeiros treinos duram no máximo meia hora.",
+  "it": "I tuoi primi due workout durano al massimo mezz'ora.",
+  "ja": "最初の2回のワークアウトは長くても30分。"
+ },
+ "Your goal gets trained today: %@.": {
+  "de": "Dein Ziel wird heute trainiert: %@.",
+  "es": "Hoy se entrena tu meta: %@.",
+  "fr": "Ton objectif est travaillé aujourd'hui : %@.",
+  "pt-BR": "Sua meta é treinada hoje: %@.",
+  "it": "Oggi alleni il tuo obiettivo: %@.",
+  "ja": "今日は目標を鍛える：%@。"
+ },
+ "Your legs did enough this week": {
+  "de": "Deine Beine haben diese Woche genug getan",
+  "es": "Tus piernas ya hicieron suficiente esta semana",
+  "fr": "Tes jambes en ont fait assez cette semaine",
+  "pt-BR": "Suas pernas já fizeram o suficiente nesta semana",
+  "it": "Le gambe hanno fatto abbastanza questa settimana",
+  "ja": "脚は今週もう十分"
+ },
+ "Your legs haven't lifted for a week, so today has one heavy leg lift. A few sets are enough.": {
+  "de": "Deine Beine hatten seit einer Woche keine Kraftübung, darum gibt es heute eine schwere Beinübung. Ein paar Sätze reichen.",
+  "es": "Tus piernas llevan una semana sin pesas, así que hoy hay un ejercicio pesado de pierna. Bastan unas pocas series.",
+  "fr": "Tes jambes n'ont pas fait de musculation depuis une semaine, donc il y a un exercice lourd aujourd'hui. Quelques séries suffisent.",
+  "pt-BR": "Suas pernas estão há uma semana sem carga, então hoje tem um exercício pesado de pernas. Algumas séries bastam.",
+  "it": "Le gambe non fanno pesi da una settimana, quindi oggi c'è un esercizio pesante. Bastano poche serie.",
+  "ja": "脚の筋トレが1週間空いたので、今日は重めの脚種目をひとつ。数セットで十分。"
+ },
+ "Your legs haven't lifted for a week.": {
+  "de": "Deine Beine hatten seit einer Woche keine Kraftübung.",
+  "es": "Tus piernas llevan una semana sin pesas.",
+  "fr": "Tes jambes n'ont pas fait de musculation depuis une semaine.",
+  "pt-BR": "Suas pernas estão há uma semana sem carga.",
+  "it": "Le gambe non fanno pesi da una settimana.",
+  "ja": "脚の筋トレが1週間空いている。"
+ },
+ "Your legs need %@ more days.": {
+  "de": "Deine Beine brauchen noch %@ Tage.",
+  "es": "Tus piernas necesitan %@ días más.",
+  "fr": "Tes jambes ont encore besoin de %@ jours.",
+  "pt-BR": "Suas pernas precisam de mais %@ dias.",
+  "it": "Le gambe hanno bisogno di altri %@ giorni.",
+  "ja": "脚はあと%@日休みが必要。"
+ },
+ "Your legs need one more day.": {
+  "de": "Deine Beine brauchen noch einen Tag.",
+  "es": "Tus piernas necesitan un día más.",
+  "fr": "Tes jambes ont encore besoin d'un jour.",
+  "pt-BR": "Suas pernas precisam de mais um dia.",
+  "it": "Le gambe hanno bisogno di un altro giorno.",
+  "ja": "脚はあと1日休みが必要。"
+ },
+ "Your legs rest after yesterday's ride.": {
+  "de": "Deine Beine ruhen nach der Radfahrt gestern.",
+  "es": "Tus piernas descansan tras la salida en bici de ayer.",
+  "fr": "Tes jambes se reposent après la sortie à vélo d'hier.",
+  "pt-BR": "Suas pernas descansam depois do pedal de ontem.",
+  "it": "Le gambe riposano dopo l'uscita in bici di ieri.",
+  "ja": "昨日のライドのあとなので、脚は休み。"
+ },
+ "Your legs rest after yesterday's workout.": {
+  "de": "Deine Beine ruhen nach dem Workout gestern.",
+  "es": "Tus piernas descansan tras el workout de ayer.",
+  "fr": "Tes jambes se reposent après le workout d'hier.",
+  "pt-BR": "Suas pernas descansam depois do treino de ontem.",
+  "it": "Le gambe riposano dopo il workout di ieri.",
+  "ja": "昨日のワークアウトのあとなので、脚は休み。"
+ },
+ "Your legs rest after your ride.": {
+  "de": "Deine Beine ruhen nach deiner Radfahrt.",
+  "es": "Tus piernas descansan tras tu salida en bici.",
+  "fr": "Tes jambes se reposent après ta sortie à vélo.",
+  "pt-BR": "Suas pernas descansam depois do seu pedal.",
+  "it": "Le gambe riposano dopo la tua uscita in bici.",
+  "ja": "ライドのあとなので、脚は休み。"
+ },
+ "Your legs rest after your run.": {
+  "de": "Deine Beine ruhen nach deinem Lauf.",
+  "es": "Tus piernas descansan tras tu carrera.",
+  "fr": "Tes jambes se reposent après ta course.",
+  "pt-BR": "Suas pernas descansam depois da sua corrida.",
+  "it": "Le gambe riposano dopo la tua corsa.",
+  "ja": "ランのあとなので、脚は休み。"
+ },
+ "Your legs rest after your workout.": {
+  "de": "Deine Beine ruhen nach deinem Workout.",
+  "es": "Tus piernas descansan tras tu workout.",
+  "fr": "Tes jambes se reposent après ton workout.",
+  "pt-BR": "Suas pernas descansam depois do seu treino.",
+  "it": "Le gambe riposano dopo il tuo workout.",
+  "ja": "ワークアウトのあとなので、脚は休み。"
+ },
+ "Your legs rest. You usually still feel it two days after you compete.": {
+  "de": "Deine Beine ruhen. Du spürst einen Wettkampf meist noch zwei Tage danach.",
+  "es": "Tus piernas descansan. Sueles notarlo aún dos días después de competir.",
+  "fr": "Tes jambes se reposent. Tu sens en général encore une compétition deux jours après.",
+  "pt-BR": "Suas pernas descansam. Você costuma sentir ainda dois dias depois de competir.",
+  "it": "Le gambe riposano. Di solito lo senti ancora due giorni dopo una gara.",
+  "ja": "脚は休み。試合の疲れがたいてい2日後まで残るから。"
+ },
+ "Your legs usually need %@ days after a hard workout.": {
+  "de": "Deine Beine brauchen nach einem harten Workout meist %@ Tage.",
+  "es": "Tus piernas suelen necesitar %@ días tras un workout duro.",
+  "fr": "Tes jambes ont en général besoin de %@ jours après un workout dur.",
+  "pt-BR": "Suas pernas costumam precisar de %@ dias depois de um treino pesado.",
+  "it": "Le gambe hanno di solito bisogno di %@ giorni dopo un workout duro.",
+  "ja": "きついワークアウトのあと、脚の回復にはたいてい%@日かかる。"
+ },
+ "Your ride %@ days ago was hard on your legs.": {
+  "de": "Deine Radfahrt vor %@ Tagen war hart für deine Beine.",
+  "es": "Tu salida en bici de hace %@ días fue dura para tus piernas.",
+  "fr": "Ta sortie à vélo d'il y a %@ jours a été dure pour tes jambes.",
+  "pt-BR": "Seu pedal de %@ dias atrás foi pesado para as pernas.",
+  "it": "La tua uscita in bici di %@ giorni fa è stata dura per le gambe.",
+  "ja": "%@日前のライドは脚にきつかった。"
+ },
+ "Your ride today was hard on your legs.": {
+  "de": "Deine Radfahrt heute war hart für deine Beine.",
+  "es": "Tu salida en bici de hoy fue dura para tus piernas.",
+  "fr": "Ta sortie à vélo d'aujourd'hui a été dure pour tes jambes.",
+  "pt-BR": "Seu pedal de hoje foi pesado para as pernas.",
+  "it": "La tua uscita in bici di oggi è stata dura per le gambe.",
+  "ja": "今日のライドは脚にきつかった。"
+ },
+ "Your ride yesterday was hard on your legs.": {
+  "de": "Deine Radfahrt gestern war hart für deine Beine.",
+  "es": "Tu salida en bici de ayer fue dura para tus piernas.",
+  "fr": "Ta sortie à vélo d'hier a été dure pour tes jambes.",
+  "pt-BR": "Seu pedal de ontem foi pesado para as pernas.",
+  "it": "La tua uscita in bici di ieri è stata dura per le gambe.",
+  "ja": "昨日のライドは脚にきつかった。"
+ },
+ "Your run %@ days ago was hard on your legs.": {
+  "de": "Dein Lauf vor %@ Tagen war hart für deine Beine.",
+  "es": "Tu carrera de hace %@ días fue dura para tus piernas.",
+  "fr": "Ta course d'il y a %@ jours a été dure pour tes jambes.",
+  "pt-BR": "Sua corrida de %@ dias atrás foi pesada para as pernas.",
+  "it": "La tua corsa di %@ giorni fa è stata dura per le gambe.",
+  "ja": "%@日前のランは脚にきつかった。"
+ },
+ "Your run today was hard on your legs.": {
+  "de": "Dein Lauf heute war hart für deine Beine.",
+  "es": "Tu carrera de hoy fue dura para tus piernas.",
+  "fr": "Ta course d'aujourd'hui a été dure pour tes jambes.",
+  "pt-BR": "Sua corrida de hoje foi pesada para as pernas.",
+  "it": "La tua corsa di oggi è stata dura per le gambe.",
+  "ja": "今日のランは脚にきつかった。"
+ },
+ "Your run yesterday was hard on your legs.": {
+  "de": "Dein Lauf gestern war hart für deine Beine.",
+  "es": "Tu carrera de ayer fue dura para tus piernas.",
+  "fr": "Ta course d'hier a été dure pour tes jambes.",
+  "pt-BR": "Sua corrida de ontem foi pesada para as pernas.",
+  "it": "La tua corsa di ieri è stata dura per le gambe.",
+  "ja": "昨日のランは脚にきつかった。"
+ },
+ "Your upper body did enough this week": {
+  "de": "Dein Oberkörper hat diese Woche genug getan",
+  "es": "Tu tren superior ya hizo suficiente esta semana",
+  "fr": "Le haut de ton corps en a fait assez cette semaine",
+  "pt-BR": "Sua parte superior já fez o suficiente nesta semana",
+  "it": "La parte alta ha fatto abbastanza questa settimana",
+  "ja": "上半身は今週もう十分"
+ },
+ "Your upper body needs %@ more days.": {
+  "de": "Dein Oberkörper braucht noch %@ Tage.",
+  "es": "Tu tren superior necesita %@ días más.",
+  "fr": "Le haut de ton corps a encore besoin de %@ jours.",
+  "pt-BR": "Sua parte superior precisa de mais %@ dias.",
+  "it": "La parte alta ha bisogno di altri %@ giorni.",
+  "ja": "上半身はあと%@日休みが必要。"
+ },
+ "Your upper body needs one more day.": {
+  "de": "Dein Oberkörper braucht noch einen Tag.",
+  "es": "Tu tren superior necesita un día más.",
+  "fr": "Le haut de ton corps a encore besoin d'un jour.",
+  "pt-BR": "Sua parte superior precisa de mais um dia.",
+  "it": "La parte alta ha bisogno di un altro giorno.",
+  "ja": "上半身はあと1日休みが必要。"
+ },
+ "Your week was big": {
+  "de": "Deine Woche war groß",
+  "es": "Tu semana fue intensa",
+  "fr": "Ta semaine a été chargée",
+  "pt-BR": "Sua semana foi cheia",
+  "it": "La tua settimana è stata piena",
+  "ja": "今週はたくさんやった"
+ },
+ "Your whole core works while you walk.": {
+  "de": "Deine ganze Körpermitte arbeitet, während du gehst.",
+  "es": "Todo tu core trabaja mientras caminas.",
+  "fr": "Tout ton centre du corps travaille pendant que tu marches.",
+  "pt-BR": "Todo o seu core trabalha enquanto você anda.",
+  "it": "Tutto il core lavora mentre cammini.",
+  "ja": "歩いている間、体幹全体が働く。"
+ },
+ "Your workout %@ days ago was hard on your legs.": {
+  "de": "Dein Workout vor %@ Tagen war hart für deine Beine.",
+  "es": "Tu workout de hace %@ días fue duro para tus piernas.",
+  "fr": "Ton workout d'il y a %@ jours a été dur pour tes jambes.",
+  "pt-BR": "Seu treino de %@ dias atrás foi pesado para as pernas.",
+  "it": "Il tuo workout di %@ giorni fa è stato duro per le gambe.",
+  "ja": "%@日前のワークアウトは脚にきつかった。"
+ },
+ "Your workout today was hard on your legs.": {
+  "de": "Dein Workout heute war hart für deine Beine.",
+  "es": "Tu workout de hoy fue duro para tus piernas.",
+  "fr": "Ton workout d'aujourd'hui a été dur pour tes jambes.",
+  "pt-BR": "Seu treino de hoje foi pesado para as pernas.",
+  "it": "Il tuo workout di oggi è stato duro per le gambe.",
+  "ja": "今日のワークアウトは脚にきつかった。"
+ },
+ "Your workout yesterday was hard on your legs.": {
+  "de": "Dein Workout gestern war hart für deine Beine.",
+  "es": "Tu workout de ayer fue duro para tus piernas.",
+  "fr": "Ton workout d'hier a été dur pour tes jambes.",
+  "pt-BR": "Seu treino de ontem foi pesado para as pernas.",
+  "it": "Il tuo workout di ieri è stato duro per le gambe.",
+  "ja": "昨日のワークアウトは脚にきつかった。"
+ },
+ "a lot of leg sets": {
+  "de": "viele Sätze für die Beine",
+  "es": "muchas series de pierna",
+  "fr": "beaucoup de séries pour les jambes",
+  "pt-BR": "muitas séries de pernas",
+  "it": "tante serie per le gambe",
+  "ja": "脚のセットを多く"
+ },
+ "core strength": {
+  "de": "Rumpfkraft",
+  "es": "fuerza del core",
+  "fr": "force du tronc",
+  "pt-BR": "força do core",
+  "it": "forza del core",
+  "ja": "体幹の強さ"
+ },
+ "endurance for many sprints": {
+  "de": "Ausdauer für viele Sprints",
+  "es": "resistencia para muchos sprints",
+  "fr": "endurance pour enchaîner les sprints",
+  "pt-BR": "resistência para muitos sprints",
+  "it": "resistenza per tanti sprint",
+  "ja": "何度もスプリントできる持久力"
+ },
+ "full-speed sprints": {
+  "de": "Sprints mit vollem Tempo",
+  "es": "sprints a máxima velocidad",
+  "fr": "sprints à pleine vitesse",
+  "pt-BR": "sprints em velocidade máxima",
+  "it": "sprint a tutta velocità",
+  "ja": "全速力のスプリント"
+ },
+ "hard intervals": {
+  "de": "harte Intervalle",
+  "es": "intervalos duros",
+  "fr": "intervalles durs",
+  "pt-BR": "intervalos fortes",
+  "it": "intervalli duri",
+  "ja": "きついインターバル"
+ },
+ "heavy leg lifts": {
+  "de": "schwere Beinübungen",
+  "es": "ejercicios pesados de pierna",
+  "fr": "exercices lourds pour les jambes",
+  "pt-BR": "exercícios pesados de pernas",
+  "it": "esercizi pesanti per le gambe",
+  "ja": "重い脚種目"
+ },
+ "heavy pushing and pulling": {
+  "de": "schweres Drücken und Ziehen",
+  "es": "empujar y tirar pesado",
+  "fr": "poussées et tirages lourds",
+  "pt-BR": "empurrar e puxar pesado",
+  "it": "spinte e trazioni pesanti",
+  "ja": "重い押す・引く動き"
+ },
+ "jumps and hard landings": {
+  "de": "Sprünge und harte Landungen",
+  "es": "saltos y caídas duras",
+  "fr": "sauts et réceptions dures",
+  "pt-BR": "saltos e aterrissagens fortes",
+  "it": "salti e atterraggi duri",
+  "ja": "ジャンプと強い着地"
+ },
+ "protection from injuries": {
+  "de": "Schutz vor Verletzungen",
+  "es": "protección contra lesiones",
+  "fr": "protection contre les blessures",
+  "pt-BR": "proteção contra lesões",
+  "it": "protezione dagli infortuni",
+  "ja": "けがの予防"
+ },
+ "stopping and landing": {
+  "de": "Stoppen und Landen",
+  "es": "frenar y caer",
+  "fr": "s'arrêter et atterrir",
+  "pt-BR": "parar e aterrissar",
+  "it": "fermarsi e atterrare",
+  "ja": "止まる・着地する力"
+ },
+ "Band Chest Press": {
+  "de": "Brustdrücken mit Band",
+  "es": "Press de pecho con banda",
+  "fr": "Développé poitrine à l'élastique",
+  "pt-BR": "Supino com elástico",
+  "it": "Spinta petto con elastico",
+  "ja": "バンドチェストプレス"
+ },
+ "Band Curl": {
+  "de": "Bizepscurl mit Band",
+  "es": "Curl de bíceps con banda",
+  "fr": "Curl à l'élastique",
+  "pt-BR": "Rosca direta com elástico",
+  "it": "Curl con elastico",
+  "ja": "バンドカール"
+ },
+ "Band Deadlift": {
+  "de": "Kreuzheben mit Band",
+  "es": "Peso muerto con banda",
+  "fr": "Soulevé de terre à l'élastique",
+  "pt-BR": "Levantamento terra com elástico",
+  "it": "Stacco con elastico",
+  "ja": "バンドデッドリフト"
+ },
+ "Band Face Pull": {
+  "de": "Face Pull mit Band",
+  "es": "Face pull con banda",
+  "fr": "Face pull à l'élastique",
+  "pt-BR": "Face pull com elástico",
+  "it": "Face pull con elastico",
+  "ja": "バンドフェイスプル"
+ },
+ "Band Hip Thrust": {
+  "de": "Hip Thrust mit Band",
+  "es": "Hip thrust con banda",
+  "fr": "Hip thrust à l'élastique",
+  "pt-BR": "Elevação pélvica com elástico",
+  "it": "Hip thrust con elastico",
+  "ja": "バンドヒップスラスト"
+ },
+ "Band Overhead Press": {
+  "de": "Schulterdrücken mit Band",
+  "es": "Press por encima de la cabeza con banda",
+  "fr": "Développé épaules à l'élastique",
+  "pt-BR": "Desenvolvimento com elástico",
+  "it": "Spinta sopra la testa con elastico",
+  "ja": "バンドオーバーヘッドプレス"
+ },
+ "Band Pulldown": {
+  "de": "Latzug mit Band",
+  "es": "Jalón con banda",
+  "fr": "Tirage vertical à l'élastique",
+  "pt-BR": "Puxada com elástico",
+  "it": "Lat pulldown con elastico",
+  "ja": "バンドプルダウン"
+ },
+ "Band Romanian Deadlift": {
+  "de": "Rumänisches Kreuzheben mit Band",
+  "es": "Peso muerto rumano con banda",
+  "fr": "Soulevé de terre roumain à l'élastique",
+  "pt-BR": "Levantamento terra romeno com elástico",
+  "it": "Stacco rumeno con elastico",
+  "ja": "バンドルーマニアンデッドリフト"
+ },
+ "Band Squat": {
+  "de": "Kniebeuge mit Band",
+  "es": "Sentadilla con banda",
+  "fr": "Squat à l'élastique",
+  "pt-BR": "Agachamento com elástico",
+  "it": "Squat con elastico",
+  "ja": "バンドスクワット"
+ },
+ "Band Triceps Pressdown": {
+  "de": "Trizepsdrücken mit Band",
+  "es": "Extensión de tríceps con banda",
+  "fr": "Extension triceps à l'élastique",
+  "pt-BR": "Tríceps com elástico",
+  "it": "Pushdown tricipiti con elastico",
+  "ja": "バンドトライセプスプレスダウン"
+ },
+ "Bodyweight Bulgarian Split Squat": {
+  "de": "Bulgarische Kniebeuge ohne Gewicht",
+  "es": "Sentadilla búlgara sin peso",
+  "fr": "Squat bulgare sans charge",
+  "pt-BR": "Agachamento búlgaro sem peso",
+  "it": "Squat bulgaro a corpo libero",
+  "ja": "自重ブルガリアンスクワット"
+ },
+ "Bodyweight Reverse Lunge": {
+  "de": "Ausfallschritt nach hinten ohne Gewicht",
+  "es": "Zancada atrás sin peso",
+  "fr": "Fente arrière sans charge",
+  "pt-BR": "Afundo para trás sem peso",
+  "it": "Affondo indietro a corpo libero",
+  "ja": "自重リバースランジ"
+ },
+ "Bodyweight Single-Leg Romanian Deadlift": {
+  "de": "Einbeiniges rumänisches Kreuzheben ohne Gewicht",
+  "es": "Peso muerto rumano a una pierna sin peso",
+  "fr": "Soulevé de terre roumain sur une jambe sans charge",
+  "pt-BR": "Levantamento terra romeno em uma perna sem peso",
+  "it": "Stacco rumeno su una gamba a corpo libero",
+  "ja": "自重シングルレッグ・ルーマニアンデッドリフト"
+ },
+ "Bodyweight Step-Up": {
+  "de": "Step-up ohne Gewicht",
+  "es": "Subida al cajón sin peso",
+  "fr": "Montée sur box sans charge",
+  "pt-BR": "Subida no caixote sem peso",
+  "it": "Step-up a corpo libero",
+  "ja": "自重ステップアップ"
+ },
+ "Dumbbell Deadlift": {
+  "de": "Kreuzheben mit Kurzhanteln",
+  "es": "Peso muerto con mancuernas",
+  "fr": "Soulevé de terre avec haltères",
+  "pt-BR": "Levantamento terra com halteres",
+  "it": "Stacco con manubri",
+  "ja": "ダンベルデッドリフト"
+ },
+ "Dumbbell Front Squat": {
+  "de": "Frontkniebeuge mit Kurzhanteln",
+  "es": "Sentadilla frontal con mancuernas",
+  "fr": "Squat avant avec haltères",
+  "pt-BR": "Agachamento frontal com halteres",
+  "it": "Front squat con manubri",
+  "ja": "ダンベルフロントスクワット"
+ },
+ "Dumbbell Push Press": {
+  "de": "Push Press mit Kurzhanteln",
+  "es": "Push press con mancuernas",
+  "fr": "Push press avec haltères",
+  "pt-BR": "Push press com halteres",
+  "it": "Push press con manubri",
+  "ja": "ダンベルプッシュプレス"
+ },
+ "Dumbbell Romanian Deadlift": {
+  "de": "Rumänisches Kreuzheben mit Kurzhanteln",
+  "es": "Peso muerto rumano con mancuernas",
+  "fr": "Soulevé de terre roumain avec haltères",
+  "pt-BR": "Levantamento terra romeno com halteres",
+  "it": "Stacco rumeno con manubri",
+  "ja": "ダンベルルーマニアンデッドリフト"
+ },
+ "Dumbbell Suitcase Carry": {
+  "de": "Koffertragen mit Kurzhantel",
+  "es": "Paseo de maleta con mancuerna",
+  "fr": "Marche valise avec haltère",
+  "pt-BR": "Caminhada da mala com halter",
+  "it": "Suitcase carry con manubrio",
+  "ja": "ダンベルスーツケースキャリー"
+ },
+ "Glute Bridge": {
+  "de": "Hüftheben am Boden",
+  "es": "Puente de glúteos",
+  "fr": "Pont fessier",
+  "pt-BR": "Ponte de glúteos",
+  "it": "Ponte per i glutei",
+  "ja": "グルートブリッジ"
+ },
+ "Half-Kneeling Band Lift": {
+  "de": "Diagonales Ziehen nach oben mit Band, halb kniend",
+  "es": "Elevación diagonal con banda, media rodilla",
+  "fr": "Tirage diagonal vers le haut à l'élastique, à demi-genou",
+  "pt-BR": "Elevação diagonal com elástico, semiajoelhado",
+  "it": "Lift con elastico in mezzo ginocchio",
+  "ja": "ハーフニーリング・バンドリフト"
+ },
+ "Seated Band Row": {
+  "de": "Rudern mit Band im Sitzen",
+  "es": "Remo sentado con banda",
+  "fr": "Rowing assis à l'élastique",
+  "pt-BR": "Remada sentada com elástico",
+  "it": "Rematore seduto con elastico",
+  "ja": "シーテッドバンドロウ"
+ },
+ "Single-Arm Band Row": {
+  "de": "Einarmiges Rudern mit Band",
+  "es": "Remo a un brazo con banda",
+  "fr": "Rowing à un bras à l'élastique",
+  "pt-BR": "Remada unilateral com elástico",
+  "it": "Rematore a un braccio con elastico",
+  "ja": "シングルアーム・バンドロウ"
+ },
+ "Squat, Arms at Your Sides": {
+  "de": "Kniebeuge, Arme an der Seite",
+  "es": "Sentadilla, brazos a los lados",
+  "fr": "Squat, bras le long du corps",
+  "pt-BR": "Agachamento, braços ao lado do corpo",
+  "it": "Squat, braccia lungo i fianchi",
+  "ja": "スクワット（腕は体の横）"
+ },
+ "Squat, Arms in Front": {
+  "de": "Kniebeuge, Arme nach vorn",
+  "es": "Sentadilla, brazos al frente",
+  "fr": "Squat, bras devant",
+  "pt-BR": "Agachamento, braços à frente",
+  "it": "Squat, braccia in avanti",
+  "ja": "スクワット（腕は前へ）"
+ },
+ "Squat, Hands at Your Chest": {
+  "de": "Kniebeuge, Hände vor der Brust",
+  "es": "Sentadilla, manos en el pecho",
+  "fr": "Squat, mains devant la poitrine",
+  "pt-BR": "Agachamento, mãos no peito",
+  "it": "Squat, mani al petto",
+  "ja": "スクワット（手は胸の前）"
+ },
+ "Training is paused until a doctor clears you.": {
+  "de": "Dein Training ist pausiert, bis ein Arzt dir das OK gibt.",
+  "es": "El entrenamiento está en pausa hasta que un médico te dé el alta.",
+  "fr": "L'entraînement est en pause jusqu'à ce qu'un médecin te donne le feu vert.",
+  "pt-BR": "O treino está pausado até um médico liberar você.",
+  "it": "L'allenamento è in pausa finché un medico non ti dà il via libera.",
+  "ja": "医師の許可が出るまで、トレーニングは休止。"
+ },
+ "You're resting while you're sick.": {
+  "de": "Du bist krank und ruhst dich aus.",
+  "es": "Estás enfermo y descansas.",
+  "fr": "Tu es malade, alors tu te reposes.",
+  "pt-BR": "Você está doente e descansando.",
+  "it": "Sei malato e stai riposando.",
+  "ja": "体調不良のため休養中です。"
+ },
+ "You reported a lot of pain. Tell a coach, athletic trainer or parent. No training today.": {
+  "de": "Du hast starke Schmerzen gemeldet. Sag es einem Coach, Athletiktrainer oder Elternteil. Heute kein Training.",
+  "es": "Dijiste que te duele mucho. Díselo a un entrenador, preparador o a tus padres. Hoy no entrenes.",
+  "fr": "Tu as signalé une forte douleur. Parles-en à un coach, un préparateur ou un parent. Pas d'entraînement aujourd'hui.",
+  "pt-BR": "Você disse que está com muita dor. Fale com um treinador, preparador ou com seus pais. Sem treino hoje.",
+  "it": "Hai segnalato un dolore forte. Dillo a un allenatore, a un preparatore o a un genitore. Oggi niente allenamento.",
+  "ja": "強い痛みがあると教えてくれたね。コーチ、アスレティックトレーナー、保護者に伝えよう。今日はトレーニングなし。"
+ },
+ "Take it slow. Light movement only. Fever or feeling worse? Stop and rest.": {
+  "de": "Mach langsam. Nur leichte Bewegung. Fieber oder geht es dir schlechter? Hör auf und ruh dich aus.",
+  "es": "Ve despacio. Solo movimiento suave. ¿Fiebre o te sientes peor? Para y descansa.",
+  "fr": "Vas-y doucement. Seulement du mouvement facile. De la fièvre ou ça empire ? Arrête et repose-toi.",
+  "pt-BR": "Vá com calma. Só movimento leve. Febre ou piorou? Pare e descanse.",
+  "it": "Vai piano. Solo movimento leggero. Febbre o stai peggio? Fermati e riposa.",
+  "ja": "ゆっくりいこう。軽い運動だけ。熱がある、または悪化したら、やめて休もう。"
+ },
+ "Short and sharp, you compete in two days": {
+  "de": "Kurz und schnell, du hast in zwei Tagen Wettkampf",
+  "es": "Corto y rápido, compites en dos días",
+  "fr": "Court et vif, tu as une compétition dans deux jours",
+  "pt-BR": "Curto e rápido, você compete em dois dias",
+  "it": "Breve e veloce, gareggi tra due giorni",
+  "ja": "短く鋭く。2日後に試合"
+ },
+ "Easy and quick, two games this week": {
+  "de": "Leicht und schnell, zwei Spiele diese Woche",
+  "es": "Suave y rápido, dos partidos esta semana",
+  "fr": "Facile et vif, deux matchs cette semaine",
+  "pt-BR": "Leve e rápido, dois jogos nesta semana",
+  "it": "Facile e veloce, due partite questa settimana",
+  "ja": "軽くすばやく。今週は2試合"
+ },
+ "Fast push-ups train power without tiring your legs.": {
+  "de": "Schnelle Liegestütze machen dich explosiv, ohne deine Beine zu ermüden.",
+  "es": "Las flexiones rápidas te dan potencia sin cansar tus piernas.",
+  "fr": "Des pompes rapides te rendent explosif sans fatiguer tes jambes.",
+  "pt-BR": "Flexões rápidas dão potência sem cansar suas pernas.",
+  "it": "I piegamenti veloci ti rendono esplosivo senza stancare le gambe.",
+  "ja": "速い腕立て伏せは、脚を疲れさせずに瞬発力をつける。"
+ },
+ "Stop when you could still do 2 or 3 more.": {
+  "de": "Hör auf, wenn du noch 2 oder 3 schaffen würdest.",
+  "es": "Para cuando aún podrías hacer 2 o 3 más.",
+  "fr": "Arrête quand tu pourrais encore en faire 2 ou 3.",
+  "pt-BR": "Pare quando ainda conseguiria fazer mais 2 ou 3.",
+  "it": "Fermati quando potresti farne ancora 2 o 3.",
+  "ja": "あと2〜3回できそうなところでやめよう。"
+ },
+ "It starts light.": {
+  "de": "Es fängt leicht an.",
+  "es": "Empieza suave.",
+  "fr": "Ça commence doucement.",
+  "pt-BR": "Começa leve.",
+  "it": "Inizia leggero.",
+  "ja": "軽めに始まります。"
+ },
+ "Slow and controlled.": {
+  "de": "Langsam und kontrolliert.",
+  "es": "Lento y controlado.",
+  "fr": "Lentement et contrôlé.",
+  "pt-BR": "Devagar e com controle.",
+  "it": "Lento e controllato.",
+  "ja": "ゆっくり、コントロールして。"
+ },
+ "Fits your equipment.": {
+  "de": "Passt zu deinen Geräten.",
+  "es": "Se ajusta a tu material.",
+  "fr": "Adaptée à ton matériel.",
+  "pt-BR": "Combina com seu equipamento.",
+  "it": "Adatto ai tuoi attrezzi.",
+  "ja": "手持ちの器具に合わせました。"
+ },
+ "Easier today, you slept less than usual.": {
+  "de": "Heute leichter, du hast weniger geschlafen als sonst.",
+  "es": "Hoy más fácil, dormiste menos que de costumbre.",
+  "fr": "Plus facile aujourd'hui, tu as moins dormi que d'habitude.",
+  "pt-BR": "Mais leve hoje, você dormiu menos que o normal.",
+  "it": "Oggi più facile, hai dormito meno del solito.",
+  "ja": "今日は軽め。いつもより睡眠が短かったです。"
+ },
+ "More pulling today, to balance your week.": {
+  "de": "Heute mehr Ziehen, als Ausgleich für deine Woche.",
+  "es": "Hoy más tirón, para equilibrar tu semana.",
+  "fr": "Plus de tirage aujourd'hui, pour équilibrer ta semaine.",
+  "pt-BR": "Mais puxada hoje, para equilibrar sua semana.",
+  "it": "Oggi più trazione, per bilanciare la settimana.",
+  "ja": "今週のバランスをとるため、今日は引く動きを多めに。"
+ },
+ "Move well. Stop when you could still do 3 or 4 more.": {
+  "de": "Beweg dich sauber. Hör auf, wenn du noch 3 oder 4 schaffen würdest.",
+  "es": "Muévete bien. Para cuando aún podrías hacer 3 o 4 más.",
+  "fr": "Bouge bien. Arrête quand tu pourrais encore en faire 3 ou 4.",
+  "pt-BR": "Mova-se bem. Pare quando ainda conseguiria fazer mais 3 ou 4.",
+  "it": "Muoviti bene. Fermati quando potresti farne ancora 3 o 4.",
+  "ja": "きれいに動く。あと3〜4回できそうなところでやめよう。"
+ },
+ "Off the ground fast.": {
+  "de": "Schnell weg vom Boden.",
+  "es": "Despega rápido del suelo.",
+  "fr": "Quitte vite le sol.",
+  "pt-BR": "Saia rápido do chão.",
+  "it": "Stacca veloce da terra.",
+  "ja": "すばやく地面を離れる。"
+ },
+ "Easing back in: %@. Stop when you could still do 4 or more.": {
+  "de": "Langsam zurück: %@. Hör auf, wenn du noch 4 oder mehr schaffen würdest.",
+  "es": "Volviendo poco a poco: %@. Para cuando aún podrías hacer 4 o más.",
+  "fr": "Reprise en douceur : %@. Arrête quand tu pourrais encore en faire 4 ou plus.",
+  "pt-BR": "Voltando aos poucos: %@. Pare quando ainda conseguiria fazer 4 ou mais.",
+  "it": "Ripresa graduale: %@. Fermati quando potresti farne ancora 4 o più.",
+  "ja": "少しずつ再開中：%@。あと4回以上できそうなところでやめよう。"
+ },
+ "Easing back in: %@. Stop when you could still do 3 or 4 more.": {
+  "de": "Langsam zurück: %@. Hör auf, wenn du noch 3 oder 4 schaffen würdest.",
+  "es": "Volviendo poco a poco: %@. Para cuando aún podrías hacer 3 o 4 más.",
+  "fr": "Reprise en douceur : %@. Arrête quand tu pourrais encore en faire 3 ou 4.",
+  "pt-BR": "Voltando aos poucos: %@. Pare quando ainda conseguiria fazer mais 3 ou 4.",
+  "it": "Ripresa graduale: %@. Fermati quando potresti farne ancora 3 o 4.",
+  "ja": "少しずつ再開中：%@。あと3〜4回できそうなところでやめよう。"
+ },
+ "Stop when you could still do 2 more.": {
+  "de": "Hör auf, wenn du noch 2 schaffen würdest.",
+  "es": "Para cuando aún podrías hacer 2 más.",
+  "fr": "Arrête quand tu pourrais encore en faire 2.",
+  "pt-BR": "Pare quando ainda conseguiria fazer mais 2.",
+  "it": "Fermati quando potresti farne ancora 2.",
+  "ja": "あと2回できそうなところでやめよう。"
+ },
+ "Shorter, school is busy.": {
+  "de": "Kürzer, in der Schule ist viel los.",
+  "es": "Más corto, hay mucho en clase.",
+  "fr": "Plus court, c'est chargé à l'école.",
+  "pt-BR": "Mais curto, a escola está puxada.",
+  "it": "Più breve, a scuola c'è tanto da fare.",
+  "ja": "短め。学校が忙しい時期です。"
+ },
+ "Easing back in: %@. Weights you know, nothing heavier yet.": {
+  "de": "Langsam zurück: %@. Bekannte Gewichte, noch nichts Schwereres.",
+  "es": "Volviendo poco a poco: %@. Pesos conocidos, nada más pesado aún.",
+  "fr": "Reprise en douceur : %@. Des poids connus, rien de plus lourd.",
+  "pt-BR": "Voltando aos poucos: %@. Pesos conhecidos, nada mais pesado ainda.",
+  "it": "Ripresa graduale: %@. Pesi che conosci, ancora niente di più.",
+  "ja": "少しずつ再開中：%@。慣れた重さで、まだ重くしない。"
+ },
+ "Stop when you start to shake or sag.": {
+  "de": "Hör auf, wenn du zitterst oder durchhängst.",
+  "es": "Para cuando empieces a temblar o a ceder.",
+  "fr": "Arrête quand tu trembles ou t'affaisses.",
+  "pt-BR": "Pare quando começar a tremer ou ceder.",
+  "it": "Fermati quando inizi a tremare o a cedere.",
+  "ja": "ふるえたり腰が落ちたりしたらやめよう。"
+ },
+ "Go light and move well. Stop when you could still do 3 or 4 more.": {
+  "de": "Nimm wenig und beweg dich sauber. Hör auf, wenn du noch 3 oder 4 schaffen würdest.",
+  "es": "Usa poco peso y muévete bien. Para cuando aún podrías hacer 3 o 4 más.",
+  "fr": "Prends léger et bouge bien. Arrête quand tu pourrais encore en faire 3 ou 4.",
+  "pt-BR": "Pegue leve e mova-se bem. Pare quando ainda conseguiria fazer mais 3 ou 4.",
+  "it": "Usa poco peso e muoviti bene. Fermati quando potresti farne ancora 3 o 4.",
+  "ja": "軽めで、きれいに動く。あと3〜4回できそうなところでやめよう。"
+ },
+ "Go down slowly. Falling the last bit is fine.": {
+  "de": "Geh langsam runter. Das letzte Stück darfst du fallen.",
+  "es": "Baja despacio. Puedes dejarte caer al final.",
+  "fr": "Descends lentement. Tu peux tomber à la fin.",
+  "pt-BR": "Desça devagar. No final pode cair.",
+  "it": "Scendi lentamente. Alla fine puoi lasciarti cadere.",
+  "ja": "ゆっくり下りる。最後は落ちても大丈夫。"
+ },
+ "Stop when you could still do 1 or 2 more.": {
+  "de": "Hör auf, wenn du noch 1 oder 2 schaffen würdest.",
+  "es": "Para cuando aún podrías hacer 1 o 2 más.",
+  "fr": "Arrête quand tu pourrais encore en faire 1 ou 2.",
+  "pt-BR": "Pare quando ainda conseguiria fazer mais 1 ou 2.",
+  "it": "Fermati quando potresti farne ancora 1 o 2.",
+  "ja": "あと1〜2回できそうなところでやめよう。"
+ },
+ "Land softly. Stand still for 2 seconds.": {
+  "de": "Lande weich. Steh 2 Sekunden still.",
+  "es": "Cae suave. Quédate quieto 2 segundos.",
+  "fr": "Atterris en douceur. Reste immobile 2 secondes.",
+  "pt-BR": "Caia suave. Fique parado 2 segundos.",
+  "it": "Atterra morbido. Resta fermo 2 secondi.",
+  "ja": "やわらかく着地して2秒止まる。"
+ },
+ "Fewer sets, your week was big.": {
+  "de": "Weniger Sätze, deine Woche war groß.",
+  "es": "Menos series, tu semana fue intensa.",
+  "fr": "Moins de séries, ta semaine a été chargée.",
+  "pt-BR": "Menos séries, sua semana foi cheia.",
+  "it": "Meno serie, la settimana è stata intensa.",
+  "ja": "セットは少なめ。今週はたくさんやりました。"
+ },
+ "Your arms and shoulders are tired, so they rest.": {
+  "de": "Arme und Schultern sind müde, darum haben sie Pause.",
+  "es": "Tus brazos y hombros están cansados, así que descansan.",
+  "fr": "Tes bras et tes épaules sont fatigués, alors ils se reposent.",
+  "pt-BR": "Seus braços e ombros estão cansados, então descansam.",
+  "it": "Braccia e spalle sono stanche, quindi riposano.",
+  "ja": "腕と肩が疲れているので休ませます。"
+ },
+ "Fits the time you have.": {
+  "de": "Passt in deine Zeit.",
+  "es": "Se ajusta al tiempo que tienes.",
+  "fr": "Tient dans le temps que tu as.",
+  "pt-BR": "Cabe no tempo que você tem.",
+  "it": "Sta nel tempo che hai.",
+  "ja": "使える時間に合わせました。"
+ },
+ "Lift fast. Stop when it gets slow.": {
+  "de": "Heb schnell. Hör auf, wenn es langsam wird.",
+  "es": "Levanta rápido. Para cuando se vuelva lento.",
+  "fr": "Soulève vite. Arrête quand ça ralentit.",
+  "pt-BR": "Levante rápido. Pare quando ficar lento.",
+  "it": "Solleva veloce. Fermati quando rallenta.",
+  "ja": "速く上げる。遅くなったらやめよう。"
+ },
+ "Easy start for the sore spot.": {
+  "de": "Leichter Start für die Stelle, die wehtat.",
+  "es": "Inicio suave para la zona que dolía.",
+  "fr": "Reprise en douceur pour la zone douloureuse.",
+  "pt-BR": "Início leve para o ponto que doía.",
+  "it": "Ripresa leggera per il punto dolorante.",
+  "ja": "痛かった場所は軽めに始めます。"
+ },
+ "Easier today, you feel lower than usual.": {
+  "de": "Heute leichter, du fühlst dich schwächer als sonst.",
+  "es": "Hoy más fácil, te sientes peor que de costumbre.",
+  "fr": "Plus facile aujourd'hui, tu te sens moins bien que d'habitude.",
+  "pt-BR": "Mais leve hoje, você está pior que o normal.",
+  "it": "Oggi più facile, ti senti peggio del solito.",
+  "ja": "今日は軽め。いつもより調子が低めです。"
+ },
+ "Run fast. Stop when you get slower.": {
+  "de": "Lauf schnell. Hör auf, wenn du langsamer wirst.",
+  "es": "Corre rápido. Para cuando vayas más lento.",
+  "fr": "Cours vite. Arrête quand tu ralentis.",
+  "pt-BR": "Corra rápido. Pare quando ficar mais lento.",
+  "it": "Corri veloce. Fermati quando rallenti.",
+  "ja": "速く走る。遅くなったらやめよう。"
+ },
+ "Your legs rest after yesterday's run.": {
+  "de": "Deine Beine haben nach dem Lauf von gestern Pause.",
+  "es": "Tus piernas descansan tras la carrera de ayer.",
+  "fr": "Tes jambes se reposent après la course d'hier.",
+  "pt-BR": "Suas pernas descansam depois da corrida de ontem.",
+  "it": "Le gambe riposano dopo la corsa di ieri.",
+  "ja": "昨日のランのあとなので、脚は休みです。"
+ },
+ "Your legs are tired, so they rest.": {
+  "de": "Deine Beine sind müde, darum haben sie Pause.",
+  "es": "Tus piernas están cansadas, así que descansan.",
+  "fr": "Tes jambes sont fatiguées, alors elles se reposent.",
+  "pt-BR": "Suas pernas estão cansadas, então descansam.",
+  "it": "Le gambe sono stanche, quindi riposano.",
+  "ja": "脚が疲れているので休ませます。"
+ },
+ "%@ in two days. Stop when you could still do 3 more.": {
+  "de": "%@ in zwei Tagen. Hör auf, wenn du noch 3 schaffen würdest.",
+  "es": "%@ en dos días. Para cuando aún podrías hacer 3 más.",
+  "fr": "%@ dans deux jours. Arrête quand tu pourrais encore en faire 3.",
+  "pt-BR": "%@ em dois dias. Pare quando ainda conseguiria fazer mais 3.",
+  "it": "%@ tra due giorni. Fermati quando potresti farne ancora 3.",
+  "ja": "%@まであと2日。あと3回できそうなところでやめよう。"
+ },
+ "Stop when you could still do 3 or 4 more.": {
+  "de": "Hör auf, wenn du noch 3 oder 4 schaffen würdest.",
+  "es": "Para cuando aún podrías hacer 3 o 4 más.",
+  "fr": "Arrête quand tu pourrais encore en faire 3 ou 4.",
+  "pt-BR": "Pare quando ainda conseguiria fazer mais 3 ou 4.",
+  "it": "Fermati quando potresti farne ancora 3 o 4.",
+  "ja": "あと3〜4回できそうなところでやめよう。"
+ },
+ "It leaves out what hurts.": {
+  "de": "Es lässt aus, was wehtut.",
+  "es": "Deja fuera lo que duele.",
+  "fr": "Elle évite ce qui fait mal.",
+  "pt-BR": "Deixa de fora o que dói.",
+  "it": "Lascia fuori quello che fa male.",
+  "ja": "痛む場所は使いません。"
+ },
+ "Easy start after being sick.": {
+  "de": "Leichter Start nach dem Kranksein.",
+  "es": "Inicio suave después de estar enfermo.",
+  "fr": "Reprise en douceur après la maladie.",
+  "pt-BR": "Início leve depois de ficar doente.",
+  "it": "Ripresa leggera dopo la malattia.",
+  "ja": "体調が戻ったので、軽めに始めます。"
+ },
+ "Easier today. You've felt flat for a few days.": {
+  "de": "Heute leichter. Du warst ein paar Tage schlapp.",
+  "es": "Hoy más fácil. Llevas unos días sin fuerzas.",
+  "fr": "Plus facile aujourd'hui. Tu te sens à plat depuis quelques jours.",
+  "pt-BR": "Mais leve hoje. Você está sem energia há alguns dias.",
+  "it": "Oggi più facile. Da qualche giorno ti senti fiacco.",
+  "ja": "今日は軽め。数日間、元気が出ていません。"
+ },
+ "balance": {
+  "de": "Gleichgewicht",
+  "es": "equilibrio",
+  "fr": "équilibre",
+  "pt-BR": "equilíbrio",
+  "it": "equilibrio",
+  "ja": "バランス"
+ },
+ "power": {
+  "de": "Schnellkraft",
+  "es": "potencia",
+  "fr": "puissance",
+  "pt-BR": "potência",
+  "it": "potenza",
+  "ja": "パワー"
+ },
+ "acceleration": {
+  "de": "Antritt",
+  "es": "aceleración",
+  "fr": "accélération",
+  "pt-BR": "aceleração",
+  "it": "accelerazione",
+  "ja": "加速"
+ },
+ "endurance": {
+  "de": "Ausdauer",
+  "es": "resistencia",
+  "fr": "endurance",
+  "pt-BR": "resistência",
+  "it": "resistenza",
+  "ja": "持久力"
+ },
+ "mobility": {
+  "de": "Beweglichkeit",
+  "es": "movilidad",
+  "fr": "mobilité",
+  "pt-BR": "mobilidade",
+  "it": "mobilità",
+  "ja": "可動性"
+ }
+}

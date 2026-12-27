@@ -58,6 +58,9 @@ public enum DayStatus: String, CaseIterable, Codable, Sendable, Identifiable {
 /// device; an expired status falls back to `.active` on its own.
 public enum DayStatusStore {
     private static let key = "dayStatus.v1"
+    /// Paused, cleared, sick, away or back, from any door (Me, the Watch, Tell): every page that shows the day reads it again
+    /// (B016). Whoever answers it may be off the main thread.
+    public static let changed = Notification.Name("ATHLE.dayStatusChanged")
 
     private struct Stored: Codable {
         var status: DayStatus
@@ -73,6 +76,7 @@ public enum DayStatusStore {
         }
         set {
             UserDefaults.standard.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: key)
+            NotificationCenter.default.post(name: changed, object: nil)
         }
     }
 
@@ -135,6 +139,7 @@ public enum DayStatusStore {
         var all = planned.filter { calendar.startOfDay(for: $0.until) >= today }
         all.append(Planned(status: status, from: start, until: lastDay))
         planned = Array(all.suffix(20))
+        NotificationCenter.default.post(name: changed, object: nil)
     }
 
     /// Days ahead with a told status, in order (for "coming up" lists).

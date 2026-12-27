@@ -1,8 +1,9 @@
 import SwiftData
 import SwiftUI
 
-/// "Your schedule": connected team and school calendars, practice days and
-/// exam weeks — everything the week is built around, on one screen.
+/// "Practice days" (F209, canon 3.6): the seven days at the top (tap = practice, each with its time), everything else one closed list with
+/// its value on the right. Changes save at once. Connected calendars, one-time practices, exams, school hours and the
+/// usual game time stay on this page, one tap down.
 struct ScheduleSheet: View {
     let athlete: Athlete
     let onChanged: () -> Void
@@ -16,12 +17,22 @@ struct ScheduleSheet: View {
     @State private var examNextWeek = ScheduleStore.isManualExamWeek(Calendar.current.date(byAdding: .day, value: 7, to: .now) ?? .now)
     @State private var addingCalendar = false
     @State private var showingPaywall = false
-    @State private var editingPracticeDays = false
     @State private var feedPendingRemoval: CalendarFeed?
     @State private var refreshing = false
     @State private var extras = ExtraPractices.all
     @State private var addingTraining = false
     @AppStorage(GameTime.usualStartKey) private var gameStartMinutes = GameTime.defaultUsualMinutes
+    @State private var practiceTimes = PracticeTimes.all
+    /// The practice days were told (or a calendar has them): "no team practice" counts too.
+    @State private var answered = PracticeSchedule.isSet
+    @State private var editingDay: Int?
+    @State private var subpage: Subpage?
+
+    /// A row of the closed list, opened in place of the page (the sheets stay on this one view).
+    enum Subpage: String, Identifiable {
+        case calendars, oneTime, exams, school, gameTime, coming
+        var id: String { rawValue }
+    }
 
     private var calendar: Calendar { .current }
     private var nextWeek: Date { calendar.date(byAdding: .day, value: 7, to: .now) ?? .now }
@@ -36,15 +47,21 @@ struct ScheduleSheet: View {
             ScrollView {
                 // Page rhythm: title block → first section 24, sections 32 apart.
                 VStack(alignment: .leading, spacing: Space.xl) {
-                    header
-                    VStack(alignment: .leading, spacing: Layout.section) {
-                        calendarsSection
-                        practiceSection
-                        extraTrainingSection
-                        gameTimeSection
-                        examsSection
-                        SchoolHoursSection(onChanged: onChanged)
-                        if !upcoming.isEmpty { upcomingSection }
+                    if let subpage {
+                        Button { self.subpage = nil } label: {
+                            Label("Practice days", systemImage: "chevron.left")
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(AppTheme.secondaryText)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.pressable)
+                        subpageContent(subpage)
+                    } else {
+                        header
+                        daysStrip
+                        dayRows
+                        closedList
                     }
                 }
                 .pageMargins()
@@ -55,7 +72,7 @@ struct ScheduleSheet: View {
             .scrollIndicators(.hidden)
             .appScreen()
             .sheetBar(onClose: { dismiss() })
-            .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .moreCalendars)
+            .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .moreCalendars, onUnlocked: { addingCalendar = true })
             .sheet(isPresented: $addingCalendar) {
                 AddCalendarSheet(sportName: AthleteStats.sportName(athlete)) { feed, events in
                     feeds.append(feed)
@@ -71,11 +88,15 @@ struct ScheduleSheet: View {
             .sheet(isPresented: $addingTraining, onDismiss: { extras = ExtraPractices.all }) {
                 ExtraPracticeSheet { onChanged() }
             }
-            .sheet(isPresented: $editingPracticeDays) {
-                PracticeDaysSheet(selection: practiceDays) { days in
-                    PracticeSchedule.weekdays = days
-                    practiceDays = days
-                    editingPracticeDays = false
+            .sheet(item: Binding(get: { editingDay.map { DayID(weekday: $0) } }, set: { editingDay = $0?.weekday })) { day in
+                PracticeDaySheet(weekday: day.weekday, time: practiceTimes[day.weekday], kind: practiceKinds[day.weekday],
+                                 words: words, otherDays: practiceDays.subtracting([day.weekday])) { time, kind, forAll in
+                    var times = practiceTimes
+                    if let time { times[day.weekday] = time } else { times[day.weekday] = nil }
+                    if forAll, let time { for other in practiceDays { times[other] = time } }
+                    practiceTimes = times
+                    PracticeTimes.all = times
+                    if let kind { practiceKinds[day.weekday] = kind; PracticeSchedule.kinds = practiceKinds }
                     onChanged()
                 }
             }
@@ -97,48 +118,162 @@ struct ScheduleSheet: View {
 
     // MARK: - Header
 
-    /// V8: the week this screen sets up, in one sentence; how it's used, small.
+    struct DayID: Identifiable { let weekday: Int; var id: Int { weekday } }
+
+    /// "When do you practice?" — the sport's own word for it.
     private var header: some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            Text("Your schedule")
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(AppTheme.secondaryText)
-            Headline(headlineParts, size: 30)
-            Text("Short workouts after practice, gym on free days, nothing heavy before games, lighter weeks during exams.")
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
+        let sport = AthleteStats.sportName(athlete)
+        let question = !words.team && !sport.isEmpty ? tr("When do you train for \(sport.inSentence)?")
+            : words.practice == "practice" ? "When do you practice?" : tr("When is your \(words.practice)?")
+        return ScreenTitle(question, subtitle: "Your workouts fit around it.")
+    }
+
+    /// M T W T F S S: a tap switches a day on or off, saved at once.
+    private var daysStrip: some View {
+        let symbols = calendar.veryShortWeekdaySymbols
+        return HStack(spacing: Space.xs) {
+            ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) { weekday in
+                let on = practiceDays.contains(weekday)
+                Button {
+                    var days = practiceDays
+                    if on { days.remove(weekday) } else { days.insert(weekday) }
+                    PracticeSchedule.weekdays = days
+                    practiceDays = days
+                    answered = true
+                    onChanged()
+                } label: {
+                    Text(symbols[weekday - 1])
+                        .font(.subheadline.weight(on ? .semibold : .regular))
+                        .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(on ? AppTheme.accent : AppTheme.glass, in: Capsule())
+                        .overlay { Capsule().strokeBorder(on ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.pressable)
+                .accessibilityLabel(calendar.weekdaySymbols[weekday - 1])
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
         }
     }
 
-    private var headlineParts: [Headline.Part] {
-        var parts: [Headline.Part] = [.soft("Built around ")]
-        parts.append(.strong(practiceDays.isEmpty ? "no set practice days" : tr("practice \(practiceDayNames)")))
-        let games = upcoming.filter { $0.kind == .game }.count
-        if games > 0 {
-            parts += [.soft(", "), .strong(games == 1 ? "1 game ahead" : tr("\(games) games ahead"))]
+    /// Each picked day: its time (or "Add time"); a tap opens the day. Practice kinds live there.
+    @ViewBuilder private var dayRows: some View {
+        let picked = [2, 3, 4, 5, 6, 7, 1].filter(practiceDays.contains)
+        if !picked.isEmpty {
+            VStack(spacing: 0) {
+                ForEach(Array(picked.enumerated()), id: \.element) { index, weekday in
+                    if index > 0 { Divider().overlay(AppTheme.hairline) }
+                    Button { editingDay = weekday } label: {
+                        HStack(spacing: Space.s) {
+                            Text(calendar.shortWeekdaySymbols[weekday - 1])
+                                .font(.body.weight(.medium))
+                                .foregroundStyle(AppTheme.ink)
+                                .frame(width: 56, alignment: .leading)
+                            Text(practiceTimes[weekday]?.label ?? tr("Add time"))
+                                .font(.body)
+                                .foregroundStyle(practiceTimes[weekday] == nil ? AppTheme.secondaryText : AppTheme.ink)
+                            if words.hasKinds, let kind = words.kind(named: practiceKinds[weekday]) ?? words.kinds.first {
+                                Text(verbatim: "· \(AppLanguage.t(kind.name))").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+                        }
+                        .frame(minHeight: 52)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.pressable)
+                }
+            }
+            .scheduleRowCard()
         }
-        if examThisWeek {
-            parts += [.soft(" and "), .strong("exams this week")]
-        } else if examNextWeek {
-            parts += [.soft(" and "), .strong("exams next week")]
+        // Also before the first day is picked: "none" is an answer, and it is asked only until it is given.
+        if !picked.isEmpty || !answered {
+            Button("I have no team practice") {
+                PracticeSchedule.weekdays = []
+                practiceDays = []
+                answered = true
+                onChanged()
+            }
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(AppTheme.secondaryText)
+            .frame(minHeight: 44)
         }
-        parts.append(.soft("."))
-        return parts
+    }
+
+    // MARK: Closed list
+
+    private var needsUsualGameTime: Bool {
+        let today = calendar.startOfDay(for: .now)
+        func unknown(_ date: Date) -> Bool {
+            let parts = calendar.dateComponents([.hour, .minute], from: date)
+            return (parts.hour ?? 0) == 0 && (parts.minute ?? 0) == 0
+        }
+        return athlete.competitions.contains { $0.date >= today && unknown($0.date) }
+            || imported.events.contains { $0.kind == .game && !$0.cancelled && $0.start >= today && $0.allDay }
+    }
+
+    private var closedList: some View {
+        let comingExtras = extras.filter { $0.day >= DayKey.of(.now, calendar: calendar) }.count
+        let examsText: String = examThisWeek ? tr("This week") : (examNextWeek ? tr("Next week") : tr("None"))
+        let schoolSet = !SchoolHours.ends.isEmpty
+        var rows: [(Subpage, String, String)] = [
+            (.calendars, "Team calendar", feeds.isEmpty ? tr("Connect") : tr("\(feeds.count) connected")),
+            (.oneTime, "One-time practice", comingExtras == 0 ? tr("Add") : "\(comingExtras)"),
+            (.exams, "Exams", examsText),
+            (.school, "School ends", schoolSet ? tr("Set") : tr("Add")),
+        ]
+        if needsUsualGameTime { rows.append((.gameTime, "Usual game time", gameStartLabel)) }
+        if !upcoming.isEmpty { rows.append((.coming, "Coming from your calendar", "\(upcoming.count)")) }
+        return VStack(spacing: 0) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                if index > 0 { Divider().overlay(AppTheme.hairline) }
+                Button { subpage = row.0 } label: {
+                    HStack(spacing: Space.s) {
+                        Text(row.1).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
+                        Spacer(minLength: Space.xs)
+                        Text(row.2).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+                    }
+                    .frame(minHeight: 52)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.pressable)
+            }
+        }
+        .scheduleRowCard()
+    }
+
+    private var gameStartLabel: String {
+        (calendar.date(bySettingHour: gameStartMinutes / 60, minute: gameStartMinutes % 60, second: 0, of: .now) ?? .now)
+            .formatted(date: .omitted, time: .shortened)
+    }
+
+    @ViewBuilder private func subpageContent(_ page: Subpage) -> some View {
+        switch page {
+        case .calendars: calendarsSection
+        case .oneTime: extraTrainingSection
+        case .exams: examsSection
+        case .school: SchoolHoursSection(onChanged: onChanged)
+        case .gameTime: gameTimeSection
+        case .coming: upcomingSection
+        }
     }
 
     // MARK: - Calendars
 
     private var calendarsSection: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("Team & school calendars", subtitle: "Connect a calendar link once. Games with their times, away trips, practices (and cancelled ones) and exams come in by themselves and stay up to date.")
+            SectionHeader("Team & school calendars", subtitle: "Games, practices and exams come in by themselves and stay up to date.")
             ForEach(feeds) { feed in
                 feedRow(feed)
             }
             // One calendar is free; school + club + more is Pro.
             let canAdd = ProGate.canAddCalendar(isPro: ProAccess.isPro, calendarCount: feeds.count)
             Button { if canAdd { addingCalendar = true } else { showingPaywall = true } } label: {
-                Label(feeds.isEmpty ? "Connect a calendar" : "Connect another calendar", systemImage: "link.badge.plus")
+                // "Pro" stands there before the tap (K16).
+                Label(feeds.isEmpty ? "Connect a calendar" : (canAdd ? "Connect another calendar" : "Connect another calendar · Pro"),
+                      systemImage: "link.badge.plus")
             }
             .buttonStyle(.primary)
             if !feeds.isEmpty {
@@ -161,12 +296,7 @@ struct ScheduleSheet: View {
 
     private func feedRow(_ feed: CalendarFeed) -> some View {
         let events = (imported.byFeed[feed.id] ?? []).filter { !$0.cancelled }
-        let games = events.filter { $0.kind == .game }
-        let parts = [
-            games.isEmpty ? nil : tr("\(games.count) games (\(games.filter(\.isAway).count) away)"),
-            events.contains { $0.kind == .practice } ? tr("\(events.filter { $0.kind == .practice }.count) practices") : nil,
-            events.contains { $0.kind == .exam } ? tr("\(events.filter { $0.kind == .exam }.count) exams") : nil,
-        ].compactMap { $0 }
+        let parts = ScheduleCounts.lines(events, short: true)
         return HStack(spacing: Self.rowGap) {
             // V9: the glyph stands on its own, no tinted tile (ListRow's glyph column).
             Image(systemName: feed.role == .team ? "sportscourt" : "graduationcap")
@@ -216,74 +346,9 @@ struct ScheduleSheet: View {
 
     // MARK: - Practice
 
-    private var practiceSection: some View {
-        let fromCalendar = imported.events.contains { $0.kind == .practice }
-        return VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("Practice days", subtitle: fromCalendar
-                ? "Your team calendar sets practice days and times — a cancelled practice turns that day into a gym day. These days are used for weeks the calendar has no practices in."
-                : "Days with team practice get a short after-practice workout; gym sessions go on the other days.")
-            Button { editingPracticeDays = true } label: {
-                ListRow(systemImage: "calendar", color: AppTheme.secondaryText,
-                        title: practiceDays.isEmpty ? "Set my practice days" : practiceDayNames, detail: "Tap to change")
-                    .scheduleRowCard()
-            }
-            .buttonStyle(.pressable)
-            practiceKindsRows
-        }
-    }
-
     /// The sport's own words (`SportLanguage`).
     private var words: SportLanguage { SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug) }
     @State private var practiceKinds = PracticeSchedule.kinds
-
-    /// "Mon · On snow | Dry land": what each practice day usually is, for sports with more than one kind
-    /// (owner, 2026-12-01). Dry land already trains strength and fitness, so the plan around it changes.
-    @ViewBuilder
-    private var practiceKindsRows: some View {
-        if words.hasKinds, !practiceDays.isEmpty {
-            let symbols = calendar.shortWeekdaySymbols
-            VStack(spacing: 0) {
-                ForEach(Array([2, 3, 4, 5, 6, 7, 1].filter(practiceDays.contains).enumerated()), id: \.element) { index, weekday in
-                    if index > 0 { Divider().overlay(AppTheme.hairline) }
-                    HStack(spacing: Space.s) {
-                        Text(symbols[weekday - 1])
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.ink)
-                            .frame(width: 44, alignment: .leading)
-                        ScrollView(.horizontal) {
-                            HStack(spacing: Space.xs) {
-                                ForEach(words.kinds, id: \.name) { kind in
-                                    let on = (words.kind(named: practiceKinds[weekday]) ?? words.kinds.first) == kind
-                                    Button {
-                                        practiceKinds[weekday] = kind.name
-                                        PracticeSchedule.kinds = practiceKinds
-                                        onChanged()
-                                    } label: {
-                                        Text(kind.name)
-                                            .font(.subheadline.weight(on ? .semibold : .regular))
-                                            .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
-                                            .padding(.horizontal, Space.s)
-                                            .frame(minHeight: 36)
-                                            // V9: a compact choice — charcoal for the pick, glass for the rest.
-                                            .background(on ? AppTheme.accent : AppTheme.glass, in: Capsule())
-                                            .overlay { Capsule().strokeBorder(on ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
-                                            .frame(minHeight: 44)
-                                            .contentShape(Capsule())
-                                    }
-                                    .buttonStyle(.pressable)
-                                    .accessibilityLabel("\(symbols[weekday - 1]): \(kind.name)")
-                                    .accessibilityAddTraits(on ? .isSelected : [])
-                                }
-                            }
-                        }
-                        .scrollIndicators(.hidden)
-                    }
-                    .frame(minHeight: 56)
-                }
-            }
-            .scheduleRowCard()
-        }
-    }
 
     // MARK: - Extra trainings
 
@@ -293,7 +358,7 @@ struct ScheduleSheet: View {
         let today = DayKey.of(.now, calendar: calendar)
         let coming = extras.filter { $0.day >= today }
         return VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("Extra trainings", subtitle: "A one-off team session counts as a practice day.")
+            SectionHeader("One-time practice", subtitle: "It counts as a practice day.")
             if !coming.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(coming.enumerated()), id: \.element.id) { index, extra in
@@ -325,7 +390,7 @@ struct ScheduleSheet: View {
                 }
                 .scheduleRowCard()
             }
-            Button { addingTraining = true } label: { Label("Add a training", systemImage: "plus") }
+            Button { addingTraining = true } label: { Label("Add a practice", systemImage: "plus") }
                 .buttonStyle(.secondary)
         }
     }
@@ -364,12 +429,6 @@ struct ScheduleSheet: View {
                 gameStartMinutes = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
             }
         )
-    }
-
-    private var practiceDayNames: String {
-        let symbols = calendar.shortWeekdaySymbols
-        // Monday first.
-        return practiceDays.sorted { ($0 + 5) % 7 < ($1 + 5) % 7 }.map { symbols[($0 - 1) % 7] }.joined(separator: ", ")
     }
 
     // MARK: - Exams
@@ -496,15 +555,31 @@ extension View {
     }
 }
 
-/// Connect a calendar by link, with plain steps for where to find it.
+/// Counts as short lines, from `ScheduleCountWords` (B168).
+enum ScheduleCounts {
+    static func lines(_ events: [ScheduleEvent], short: Bool = false) -> [String] {
+        let live = events.filter { !$0.cancelled }
+        let games = live.filter { $0.kind == .game }
+        return ScheduleCountWords.lines(games: games.count, away: games.filter(\.isAway).count,
+                                        practices: live.filter { $0.kind == .practice }.count,
+                                        exams: live.filter { $0.kind == .exam }.count, short: short)
+    }
+}
+
+/// Connect a calendar: the phone first, a link second (F213). Page 1 asks one question; page 2 lists the calendars on
+/// the phone; the result shows what was found with the next three events. "I have a link" opens the app-by-app steps.
 struct AddCalendarSheet: View {
     let sportName: String
     let onAdd: (CalendarFeed, [ScheduleEvent]) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    enum Mode { case ask, phone, link }
+    @State private var mode = Mode.ask
     @State private var role: CalendarFeed.Role = .team
     @State private var link = ""
     @State private var checking = false
+    /// The read that is running: an older one never overwrites what came after it, or after "back".
+    @State private var reading: UUID?
     @State private var found: [ScheduleEvent]?
     /// The calendar that was checked: its events carry its id.
     @State private var checkedFeed: CalendarFeed?
@@ -569,88 +644,128 @@ struct AddCalendarSheet: View {
         }
     }
 
-    private var feedName: String { role == .team ? (sportName.isEmpty ? "Team calendar" : tr("\(sportName) team")) : "School calendar" }
+    private func feedName(_ role: CalendarFeed.Role) -> String { role == .team ? (sportName.isEmpty ? "Team calendar" : tr("\(sportName) team")) : "School calendar" }
+
+    /// More games and practices than exams: a team's calendar.
+    private static func looksLikeTeam(_ events: [ScheduleEvent]) -> Bool {
+        let live = events.filter { !$0.cancelled }
+        let team = live.filter { $0.kind == .game || $0.kind == .practice }.count
+        return team > 0 && team >= live.filter { $0.kind == .exam }.count
+    }
+
+    private var title: String {
+        if found != nil { return "Is this your calendar?" }
+        switch mode {
+        case .ask: return "Is your schedule on this phone?"
+        case .phone: return "Calendars on this phone"
+        case .link: return "Which app is it in?"
+        }
+    }
+
+    private var subtitle: String? {
+        if found != nil { return nil }
+        switch mode {
+        case .ask: return "TeamSnap, school and Google often are. We only read it."
+        case .phone: return "Pick your team's or school's. We only read it — nothing is ever changed or shared."
+        case .link: return "Pick the app, follow its steps, then paste the link. We only read it — nothing is ever changed or shared."
+        }
+    }
+
+    private var buttonTitle: String {
+        if found != nil, checking { return "Checking…" }
+        if found != nil { return (found ?? []).isEmpty ? "Try another" : "Use this calendar" }
+        switch mode {
+        case .ask: return "Look on this phone"
+        case .phone: return "Pick a calendar above"
+        case .link: return checking ? "Checking…" : "Check the link"
+        }
+    }
+
+    private var buttonEnabled: Bool {
+        if found != nil { return !checking }
+        switch mode {
+        case .ask: return true
+        case .phone: return false
+        case .link: return !checking && CalendarFeed.normalizedURL(link) != nil
+        }
+    }
 
     var body: some View {
         StepScaffold(
-            title: "Connect a calendar",
-            subtitle: "Paste the link to your team's or school's calendar. We only read it — nothing is ever changed or shared.",
-            buttonTitle: found == nil ? (checking ? "Checking…" : "Check the link") : "Connect",
-            buttonEnabled: !checking && (CalendarFeed.normalizedURL(link) != nil || (found != nil && checkedFeed.map(PhoneCalendars.isPhone) == true)),
+            title: title,
+            subtitle: subtitle,
+            buttonTitle: buttonTitle,
+            buttonEnabled: buttonEnabled,
+            onBack: mode == .ask && found == nil ? nil : { back() },
             onClose: { dismiss() },
-            onContinue: {
-                if let found, let checkedFeed, checkedFeed.url == link || PhoneCalendars.isPhone(checkedFeed), checkedFeed.role == role {
-                    onAdd(checkedFeed, found)
-                } else {
-                    check()
-                }
-            }
+            onContinue: { primary() }
         ) {
-            VStack(spacing: Space.s) {
-                Button { role = .team; found = nil } label: {
-                    OptionRow(title: "Team calendar", subtitle: "Games, away trips and practices", systemImage: "sportscourt.fill", isSelected: role == .team)
+            if let found {
+                foundSummary(found)
+            } else {
+                switch mode {
+                case .ask: askPage
+                case .phone: phonePage
+                case .link: linkPage
                 }
-                .buttonStyle(.pressable)
-                Button { role = .school; found = nil } label: {
-                    OptionRow(title: "School calendar", subtitle: "Exams and tests", systemImage: "graduationcap.fill", isSelected: role == .school)
-                }
-                .buttonStyle(.pressable)
             }
-
-            phoneSection
-
-            VStack(alignment: .leading, spacing: Space.s) {
-                Text(phoneChoices?.isEmpty == false ? "Or paste a calendar link" : "Calendar link")
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.ink)
-                TextField("webcal://… or https://…", text: $link)
-                    #if os(iOS)
-                    .keyboardType(.URL)
-                    .textInputAutocapitalization(.never)
-                    #endif
-                    .autocorrectionDisabled()
-                    .font(.body)
-                    .fieldSurface()
-                    .onChange(of: link) { found = nil; errorMessage = nil }
-            }
-
             if let errorMessage {
                 Label(errorMessage, systemImage: "exclamationmark.circle")
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.danger)
             }
-            if let found {
-                foundSummary(found)
-            }
+        }
+    }
 
-            VStack(alignment: .leading, spacing: Space.s) {
-                Text("Where do I find the link?")
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.ink)
-                // One list card of guides; each opens in place.
-                VStack(spacing: 0) {
-                    ForEach(Array(Guide.allCases.enumerated()), id: \.element) { index, guide in
-                        if index > 0 { Divider().overlay(AppTheme.hairline) }
-                        guideCard(guide)
-                    }
-                }
-                .scheduleRowCard()
-            }
+    private func back() {
+        reading = nil
+        checking = false
+        if found != nil {
+            found = nil
+            checkedFeed = nil
+        } else {
+            mode = .ask
+        }
+        errorMessage = nil
+    }
+
+    private func primary() {
+        if let found {
+            if let checkedFeed, !found.isEmpty { onAdd(checkedFeed, found) } else { back() }
+            return
+        }
+        switch mode {
+        case .ask: mode = .phone; lookOnPhone()
+        case .phone: break
+        case .link: check()
+        }
+    }
+
+    // MARK: Pages
+
+    private var askPage: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Image(systemName: "iphone.gen3")
+                .font(.system(size: 44, weight: .ultraLight))
+                .foregroundStyle(AppTheme.ink)
+                .accessibilityHidden(true)
+            Button("I have a link") { mode = .link }
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(minHeight: 44)
         }
     }
 
     /// The quickest way in: a team or school calendar that already syncs to this phone.
     @ViewBuilder
-    private var phoneSection: some View {
+    private var phonePage: some View {
         #if os(iOS)
         VStack(alignment: .leading, spacing: Space.s) {
+            if checking { ProgressView().frame(maxWidth: .infinity) }
             if let choices = phoneChoices {
-                Text("Calendars on this phone")
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.ink)
                 if choices.isEmpty {
-                    Text(phoneDenied ? "ATHLE can't read your calendars. Allow it in Settings → ATHLE → Calendars, or paste a link below."
-                                     : "No calendars on this phone yet. Paste a link below.")
+                    Text(phoneDenied ? "ATHLE can't read your calendars. Allow it in Settings → ATHLE → Calendars, or use a link."
+                                     : "No calendars on this phone yet. Use a link instead.")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -663,16 +778,47 @@ struct AddCalendarSheet: View {
                     .buttonStyle(.pressable)
                 }
             } else {
-                Button { lookOnPhone() } label: {
-                    OptionRow(title: "Pick a calendar on this phone",
-                              subtitle: "TeamSnap, GameChanger, your school or Google often sync here already — no link needed",
-                              systemImage: "iphone", isSelected: false)
-                }
-                .buttonStyle(.pressable)
+                ProgressView().frame(maxWidth: .infinity)
             }
+            Button("I have a link") { mode = .link }
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(minHeight: 44)
         }
         #endif
     }
+
+    private var linkPage: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            // One list card of apps; each opens its steps in place.
+            VStack(spacing: 0) {
+                ForEach(Array(Guide.allCases.enumerated()), id: \.element) { index, guide in
+                    if index > 0 { Divider().overlay(AppTheme.hairline) }
+                    guideCard(guide)
+                }
+            }
+            .scheduleRowCard()
+            Text("Paste the link")
+                .font(.headline)
+                .foregroundStyle(AppTheme.ink)
+                .padding(.top, Space.xs)
+            TextField("Calendar link", text: $link)
+                #if os(iOS)
+                .keyboardType(.URL)
+                .textInputAutocapitalization(.never)
+                #endif
+                .autocorrectionDisabled()
+                .font(.body)
+                .fieldSurface()
+                .onChange(of: link) { found = nil; errorMessage = nil }
+            Button("Look on this phone instead") { mode = .phone; if phoneChoices == nil { lookOnPhone() } }
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(minHeight: 44)
+        }
+    }
+
+    // MARK: Phone
 
     private func lookOnPhone() {
         Task {
@@ -683,44 +829,103 @@ struct AddCalendarSheet: View {
     }
 
     private func pickPhone(_ choice: PhoneCalendars.Choice) {
-        let feed = CalendarFeed(url: PhoneCalendars.prefix + choice.id, name: choice.title, role: role)
+        link = ""
+        read(CalendarFeed(url: PhoneCalendars.prefix + choice.id, name: choice.title, role: .team), guesses: true,
+             failure: "That calendar couldn't be read. Try another one, or use a link.")
+    }
+
+    /// Reads a calendar. Its role decides what the events mean (a "test" is an exam only on a school calendar, and a
+    /// school's calendar brings no games), so a guessed or changed role reads the same calendar again with it (B162).
+    private func read(_ feed: CalendarFeed, guesses: Bool, failure: String) {
+        let run = UUID()
+        reading = run
         checking = true
         errorMessage = nil
-        link = ""
         Task {
             do {
-                found = try await feed.fetchEvents()
-                checkedFeed = feed
+                var picked = feed
+                var events = try await picked.fetchEvents()
+                if guesses, !Self.looksLikeTeam(events) {
+                    var school = feed
+                    school.role = .school
+                    let schoolEvents = try await school.fetchEvents()
+                    if schoolEvents.contains(where: { $0.kind == .exam && !$0.cancelled }) {
+                        picked = school
+                        events = schoolEvents
+                    }
+                }
+                if !PhoneCalendars.isPhone(picked) { picked.name = feedName(picked.role) }
+                guard reading == run else { return }
+                role = picked.role
+                found = events
+                checkedFeed = picked
             } catch {
-                errorMessage = "That calendar couldn't be read. Try another one, or paste its link."
+                guard reading == run else { return }
+                errorMessage = failure
             }
             checking = false
         }
     }
 
+    // MARK: Result
+
     private func foundSummary(_ events: [ScheduleEvent]) -> some View {
-        let live = events.filter { !$0.cancelled }
-        let games = live.filter { $0.kind == .game }
-        let lines = [
-            games.isEmpty ? nil : tr("\(games.count) games — \(games.filter(\.isAway).count) away"),
-            live.contains { $0.kind == .practice } ? tr("\(live.filter { $0.kind == .practice }.count) practices") : nil,
-            live.contains { $0.kind == .exam } ? tr("\(live.filter { $0.kind == .exam }.count) exams") : nil,
-        ].compactMap { $0 }
-        return VStack(alignment: .leading, spacing: Space.xs) {
-            Label(lines.isEmpty ? "The link works, but nothing is on it for the next months." : "Found in the next months:", systemImage: "checkmark.circle.fill")
-                .font(.headline)
-                .foregroundStyle(AppTheme.green)
-            ForEach(lines, id: \.self) { line in
-                Text("• \(line)")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.ink)
+        let lines = ScheduleCounts.lines(events)
+        let today = Calendar.current.startOfDay(for: .now)
+        let next = events.filter { !$0.cancelled && $0.start >= today && $0.kind != .other }.sorted { $0.start < $1.start }.prefix(3)
+        return VStack(alignment: .leading, spacing: Space.s) {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Label(lines.isEmpty ? "Nothing coming up in this calendar." : "Found in the next months:", systemImage: lines.isEmpty ? "tray" : "checkmark.circle.fill")
+                    .font(.headline)
+                    .foregroundStyle(lines.isEmpty ? AppTheme.ink : AppTheme.green)
+                ForEach(lines, id: \.self) { line in
+                    Text("• \(line)")
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.ink)
+                }
             }
-            Text("Tap Connect to build your plan around it.")
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.secondaryText)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardStyle()
+            if !next.isEmpty {
+                Text("Next up").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+                VStack(spacing: 0) {
+                    ForEach(Array(next.enumerated()), id: \.element.id) { index, event in
+                        ScheduleEventRow(event: event)
+                        if index < next.count - 1 { Divider().overlay(AppTheme.hairline).padding(.leading, 28 + Space.s) }
+                    }
+                }
+                .scheduleRowCard()
+            }
+            if !events.isEmpty {
+                // Guessed from what is in it; one tap changes it and reads it again.
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text("This is my").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+                    HStack(spacing: Space.xs) {
+                        roleButton("Team calendar", .team)
+                        roleButton("School calendar", .school)
+                    }
+                }
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle()
+    }
+
+    private func roleButton(_ title: String, _ value: CalendarFeed.Role) -> some View {
+        Button {
+            guard value != role, var feed = checkedFeed else { return }
+            feed.role = value
+            read(feed, guesses: false, failure: "That calendar couldn't be read. Try another one, or use a link.")
+        } label: {
+            Text(title)
+                .font(.subheadline.weight(role == value ? .semibold : .regular))
+                .foregroundStyle(role == value ? AppTheme.onAccent : AppTheme.ink)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(role == value ? AppTheme.accent : AppTheme.glass, in: Capsule())
+                .overlay { Capsule().strokeBorder(role == value ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.pressable)
+        .disabled(checking)
+        .accessibilityAddTraits(role == value ? .isSelected : [])
     }
 
     private func guideCard(_ guide: Guide) -> some View {
@@ -762,19 +967,95 @@ struct AddCalendarSheet: View {
     }
 
     private func check() {
-        let feed = CalendarFeed(url: link, name: feedName, role: role)
-        checking = true
-        errorMessage = nil
-        Task {
-            do {
-                let events = try await feed.fetchEvents()
-                found = events
-                checkedFeed = feed
-            } catch {
-                errorMessage = "That link didn't open a calendar. Check it's the full calendar link (webcal://, or https://… ending in .ics) and that you're online."
+        read(CalendarFeed(url: link, name: feedName(.team), role: .team), guesses: true,
+             failure: "That link didn't open a calendar. Check it's the full calendar link (webcal://, or https://… ending in .ics) and that you're online.")
+    }
+}
+
+/// One practice day: its time, the kind of practice for sports with more than one, and "Use for all days".
+struct PracticeDaySheet: View {
+    let weekday: Int
+    let words: SportLanguage
+    let otherDays: Set<Int>
+    /// time (nil = none), kind (nil = unchanged), use for all days.
+    let onSave: (PracticeTime?, String?, Bool) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var start: Date
+    @State private var end: Date
+    @State private var kind: String?
+    @State private var forAll = false
+
+    init(weekday: Int, time: PracticeTime?, kind: String?, words: SportLanguage, otherDays: Set<Int>,
+         onSave: @escaping (PracticeTime?, String?, Bool) -> Void) {
+        self.weekday = weekday
+        self.words = words
+        self.otherDays = otherDays
+        self.onSave = onSave
+        let calendar = Calendar.current
+        func date(_ minutes: Int) -> Date { calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) ?? .now }
+        _start = State(initialValue: date(time?.start ?? 16 * 60))
+        _end = State(initialValue: date(time?.end ?? 18 * 60))
+        _kind = State(initialValue: kind)
+    }
+
+    var body: some View {
+        StepScaffold(title: Calendar.current.weekdaySymbols[weekday - 1], subtitle: "When does it start and end?",
+                     onClose: { dismiss() }, onConfirm: { save(clear: false) }) {
+            VStack(spacing: 0) {
+                DatePicker("From", selection: $start, displayedComponents: .hourAndMinute)
+                    .frame(minHeight: 56)
+                Divider().overlay(AppTheme.hairline)
+                DatePicker("To", selection: $end, displayedComponents: .hourAndMinute)
+                    .frame(minHeight: 56)
             }
-            checking = false
+            .scaledFont(size: 17, weight: .medium, relativeTo: .body)
+            .foregroundStyle(AppTheme.ink)
+            .tint(AppTheme.accent)
+            .scheduleRowCard()
+            if !otherDays.isEmpty {
+                Toggle("Use for all days", isOn: $forAll)
+                    .scaledFont(size: 17, weight: .medium, relativeTo: .body)
+                    .foregroundStyle(AppTheme.ink)
+                    .tint(AppTheme.accent)
+                    .frame(minHeight: 44)
+            }
+            if words.hasKinds {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text("What kind of practice?").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+                    HStack(spacing: Space.xs) {
+                        ForEach(words.kinds, id: \.name) { option in
+                            let on = (words.kind(named: kind) ?? words.kinds.first) == option
+                            Button { kind = option.name } label: {
+                                Text(option.name)
+                                    .font(.subheadline.weight(on ? .semibold : .regular))
+                                    .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
+                                    .padding(.horizontal, Space.s)
+                                    .frame(minHeight: 44)
+                                    .background(on ? AppTheme.accent : AppTheme.glass, in: Capsule())
+                                    .overlay { Capsule().strokeBorder(on ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
+                                    .contentShape(Capsule())
+                            }
+                            .buttonStyle(.pressable)
+                            .accessibilityAddTraits(on ? .isSelected : [])
+                        }
+                    }
+                }
+            }
+            Button("No set time") { save(clear: true) }
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(minHeight: 44)
         }
+    }
+
+    private func save(clear: Bool) {
+        let calendar = Calendar.current
+        func minutes(_ date: Date) -> Int { calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date) }
+        let time = clear ? nil : PracticeTime(start: minutes(start), end: max(minutes(end), minutes(start) + 15))
+        // The kind only when the athlete said it: never the sport's first one as a guess.
+        onSave(time, words.hasKinds ? kind : nil, forAll && !clear)
+        dismiss()
     }
 }
 
@@ -791,7 +1072,7 @@ struct ExtraPracticeSheet: View {
     @State private var end = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: .now) ?? .now
 
     var body: some View {
-        StepScaffold(title: "Add a training", subtitle: "An extra team session. It counts as a practice day, so your gym workout moves off it.",
+        StepScaffold(title: "One-time practice", subtitle: "It counts as a practice day, so your gym workout moves off it.",
                      onClose: { dismiss() }, onConfirm: save) {
             TextField("What is it?", text: $title)
                 .font(.title3)

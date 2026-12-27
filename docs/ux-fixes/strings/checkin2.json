@@ -1,0 +1,562 @@
+{
+ "%@ min, from your schedule": {
+  "de": "%@ Min., aus deinem Plan",
+  "es": "%@ min, según tu horario",
+  "fr": "%@ min, d'après ton planning",
+  "pt-BR": "%@ min, da sua agenda",
+  "it": "%@ min, dal tuo programma",
+  "ja": "%@分（予定より）"
+ },
+ "%@ min, from your watch": {
+  "de": "%@ Min., von deiner Uhr",
+  "es": "%@ min, de tu reloj",
+  "fr": "%@ min, d'après ta montre",
+  "pt-BR": "%@ min, do seu relógio",
+  "it": "%@ min, dal tuo orologio",
+  "ja": "%@分（ウォッチより）"
+ },
+ "%@ sees: %@": {
+  "de": "%@ sieht: %@",
+  "es": "%@ ve: %@",
+  "fr": "%@ voit : %@",
+  "pt-BR": "%@ vê: %@",
+  "it": "%@ vede: %@",
+  "ja": "%@に見えるのは：%@"
+ },
+ "%@, from Apple Health": {
+  "de": "%@, aus Apple Health",
+  "es": "%@, de Apple Health",
+  "fr": "%@, d'après Apple Health",
+  "pt-BR": "%@, do Apple Health",
+  "it": "%@, da Apple Health",
+  "ja": "%@（Appleヘルスケアより）"
+ },
+ "%@, your usual": {
+  "de": "%@, wie sonst",
+  "es": "%@, lo normal para ti",
+  "fr": "%@, comme d'habitude",
+  "pt-BR": "%@, o seu normal",
+  "it": "%@, come al solito",
+  "ja": "%@、いつも通り"
+ },
+ "%@: go easy until %@": {
+  "de": "%@: bis %@ ruhig angehen",
+  "es": "%@: con calma hasta el %@",
+  "fr": "%@ : vas-y doucement jusqu'à %@",
+  "pt-BR": "%@: pegue leve até %@",
+  "it": "%@: vacci piano fino a %@",
+  "ja": "%@：%@まで軽めに"
+ },
+ "%@: go easy until tomorrow": {
+  "de": "%@: bis morgen ruhig angehen",
+  "es": "%@: con calma hasta mañana",
+  "fr": "%@ : vas-y doucement jusqu'à demain",
+  "pt-BR": "%@: pegue leve até amanhã",
+  "it": "%@: vacci piano fino a domani",
+  "ja": "%@：明日まで軽めに"
+ },
+ "%@: on your list %@ times this week. Try one small thing next time.": {
+  "de": "%@: diese Woche %@-mal auf deiner Liste. Probier nächstes Mal eine kleine Sache.",
+  "es": "%@: %@ veces en tu lista esta semana. Prueba una cosa pequeña la próxima vez.",
+  "fr": "%@ : %@ fois sur ta liste cette semaine. Essaie une petite chose la prochaine fois.",
+  "pt-BR": "%@: %@ vezes na sua lista esta semana. Tente uma coisa pequena da próxima vez.",
+  "it": "%@: %@ volte nella tua lista questa settimana. Prova una piccola cosa la prossima volta.",
+  "ja": "%@：今週%@回リストに入りました。次は小さなことを一つ試そう。"
+ },
+ "%@: went well %@ times this week.": {
+  "de": "%@: lief diese Woche %@-mal gut.",
+  "es": "%@: salió bien %@ veces esta semana.",
+  "fr": "%@ : bien passé %@ fois cette semaine.",
+  "pt-BR": "%@: foi bem %@ vezes esta semana.",
+  "it": "%@: è andato bene %@ volte questa settimana.",
+  "ja": "%@：今週%@回うまくいきました。"
+ },
+ "9 h +": {
+  "de": "Über 9 Std.",
+  "es": "9 h +",
+  "fr": "9 h +",
+  "pt-BR": "9 h +",
+  "it": "9 h +",
+  "ja": "9時間以上"
+ },
+ "A lot of stress": {
+  "de": "Viel Stress",
+  "es": "Mucho estrés",
+  "fr": "Beaucoup de stress",
+  "pt-BR": "Muito estresse",
+  "it": "Molto stress",
+  "ja": "強いストレス"
+ },
+ "Add a note for next time": {
+  "de": "Notiz fürs nächste Mal",
+  "es": "Añade una nota para la próxima vez",
+  "fr": "Ajouter une note pour la prochaine fois",
+  "pt-BR": "Adicionar uma nota para a próxima vez",
+  "it": "Aggiungi una nota per la prossima volta",
+  "ja": "次回へのメモを追加"
+ },
+ "Add what went well": {
+  "de": "Was gut lief, dazuschreiben",
+  "es": "Añade lo que salió bien",
+  "fr": "Ajouter ce qui s'est bien passé",
+  "pt-BR": "Adicionar o que foi bem",
+  "it": "Aggiungi cosa è andato bene",
+  "ja": "うまくいったことを追加"
+ },
+ "Already told": {
+  "de": "Schon gesagt",
+  "es": "Ya lo dijiste",
+  "fr": "Déjà dit",
+  "pt-BR": "Já informado",
+  "it": "Già detto",
+  "ja": "回答済み"
+ },
+ "Bad sleep": {
+  "de": "Schlecht geschlafen",
+  "es": "Mal sueño",
+  "fr": "Mauvais sommeil",
+  "pt-BR": "Sono ruim",
+  "it": "Sonno cattivo",
+  "ja": "眠りが浅い"
+ },
+ "Busy at school": {
+  "de": "Viel Schule",
+  "es": "Mucho en el instituto",
+  "fr": "Chargée à l'école",
+  "pt-BR": "Escola puxada",
+  "it": "Piena di scuola",
+  "ja": "学校が忙しい"
+ },
+ "Busy at school: two shorter gym workouts at most.": {
+  "de": "Viel Schule: höchstens zwei kürzere Gym-Workouts.",
+  "es": "Mucho en el instituto: como máximo dos entrenos de gimnasio más cortos.",
+  "fr": "Chargée à l'école : deux séances de salle plus courtes au maximum.",
+  "pt-BR": "Escola puxada: no máximo dois treinos de academia mais curtos.",
+  "it": "Piena di scuola: al massimo due allenamenti in palestra più corti.",
+  "ja": "学校が忙しい週：ジムは短めを最大2回まで。"
+ },
+ "Counts as your %@, not as an extra workout.": {
+  "de": "Zählt als dein %@, nicht als Extra-Workout.",
+  "es": "Cuenta como tu %@, no como un entreno extra.",
+  "fr": "Compte comme ton %@, pas comme une séance en plus.",
+  "pt-BR": "Conta como seu %@, não como um treino extra.",
+  "it": "Conta come il tuo %@, non come allenamento in più.",
+  "ja": "%@として記録します。追加のワークアウトにはなりません。"
+ },
+ "Does it hurt, or is it tired? If it hurts, tap Yes below.": {
+  "de": "Tut es weh oder ist es müde? Wenn es wehtut, tippe unten auf Ja.",
+  "es": "¿Duele o está cansado? Si duele, toca Sí abajo.",
+  "fr": "Ça fait mal, ou c'est fatigué ? Si ça fait mal, touche Oui en dessous.",
+  "pt-BR": "Dói ou está cansado? Se dói, toque em Sim abaixo.",
+  "it": "Fa male o è stanco? Se fa male, tocca Sì qui sotto.",
+  "ja": "痛い？それとも疲れ？痛いなら下の「はい」をタップ。"
+ },
+ "Done for today.": {
+  "de": "Fertig für heute.",
+  "es": "Listo por hoy.",
+  "fr": "C'est fini pour aujourd'hui.",
+  "pt-BR": "Pronto por hoje.",
+  "it": "Finito per oggi.",
+  "ja": "今日はここまで。"
+ },
+ "Go lighter today": {
+  "de": "Heute etwas leichter",
+  "es": "Hoy, más suave",
+  "fr": "Plus léger aujourd'hui",
+  "pt-BR": "Hoje, mais leve",
+  "it": "Oggi più leggero",
+  "ja": "今日は軽めに"
+ },
+ "Good choices": {
+  "de": "Gute Entscheidungen",
+  "es": "Buenas decisiones",
+  "fr": "Bons choix",
+  "pt-BR": "Boas escolhas",
+  "it": "Buone scelte",
+  "ja": "よい判断"
+ },
+ "Hard day. We'll keep tomorrow in mind.": {
+  "de": "Harter Tag. Wir denken morgen daran.",
+  "es": "Día duro. Lo tendremos en cuenta mañana.",
+  "fr": "Dure journée. On y pensera demain.",
+  "pt-BR": "Dia difícil. Vamos lembrar disso amanhã.",
+  "it": "Giornata dura. Ne terremo conto domani.",
+  "ja": "きつい一日でした。明日に活かします。"
+ },
+ "Harder than your usual. Tomorrow is planned with that in mind.": {
+  "de": "Härter als sonst bei dir. Morgen ist darauf abgestimmt.",
+  "es": "Más duro de lo normal para ti. Mañana está planificado teniéndolo en cuenta.",
+  "fr": "Plus dur que d'habitude. Demain est prévu en conséquence.",
+  "pt-BR": "Mais difícil que o seu normal. Amanhã está planejado com isso em mente.",
+  "it": "Più duro del solito. Domani è pianificato tenendone conto.",
+  "ja": "いつもよりきつめ。明日はそれを考えた予定です。"
+ },
+ "How does next week look?": {
+  "de": "Wie sieht nächste Woche aus?",
+  "es": "¿Cómo se ve la próxima semana?",
+  "fr": "Comment s'annonce la semaine prochaine ?",
+  "pt-BR": "Como será a próxima semana?",
+  "it": "Come sarà la prossima settimana?",
+  "ja": "来週はどんな感じ？"
+ },
+ "How hard was your workout?": {
+  "de": "Wie anstrengend war dein Workout?",
+  "es": "¿Qué tan duro fue tu entreno?",
+  "fr": "Ta séance était dure ?",
+  "pt-BR": "Quão difícil foi seu treino?",
+  "it": "Quanto è stato duro il tuo allenamento?",
+  "ja": "ワークアウトはどのくらいきつかった？"
+ },
+ "How well?": {
+  "de": "Wie gut?",
+  "es": "¿Qué tal?",
+  "fr": "Bien ou mal ?",
+  "pt-BR": "Como foi?",
+  "it": "Quanto bene?",
+  "ja": "よく眠れた？"
+ },
+ "I didn't go": {
+  "de": "Ich war nicht da",
+  "es": "No fui",
+  "fr": "Je n'y étais pas",
+  "pt-BR": "Não fui",
+  "it": "Non c'ero",
+  "ja": "行かなかった"
+ },
+ "In your own words": {
+  "de": "In deinen Worten",
+  "es": "Con tus palabras",
+  "fr": "Avec tes mots",
+  "pt-BR": "Com suas palavras",
+  "it": "Con parole tue",
+  "ja": "自分の言葉で"
+ },
+ "Light today": {
+  "de": "Heute leicht",
+  "es": "Hoy, suave",
+  "fr": "Léger aujourd'hui",
+  "pt-BR": "Hoje, leve",
+  "it": "Oggi leggero",
+  "ja": "今日は軽く"
+ },
+ "Low energy": {
+  "de": "Wenig Energie",
+  "es": "Poca energía",
+  "fr": "Peu d'énergie",
+  "pt-BR": "Pouca energia",
+  "it": "Poca energia",
+  "ja": "元気が少ない"
+ },
+ "My own workout": {
+  "de": "Eigenes Workout",
+  "es": "Mi propio entreno",
+  "fr": "Ma propre séance",
+  "pt-BR": "Meu próprio treino",
+  "it": "Il mio allenamento",
+  "ja": "自分のワークアウト"
+ },
+ "Need ideas?": {
+  "de": "Brauchst du Ideen?",
+  "es": "¿Necesitas ideas?",
+  "fr": "Besoin d'idées ?",
+  "pt-BR": "Precisa de ideias?",
+  "it": "Ti servono idee?",
+  "ja": "ヒントがほしい？"
+ },
+ "Not sick.": {
+  "de": "Nicht krank.",
+  "es": "Sin enfermedad.",
+  "fr": "Pas malade.",
+  "pt-BR": "Sem doença.",
+  "it": "Nessuna malattia.",
+  "ja": "病気ではない。"
+ },
+ "Not sure if you're sick.": {
+  "de": "Nicht sicher, ob du krank bist.",
+  "es": "No sabes si estás mal.",
+  "fr": "Tu ne sais pas si tu es malade.",
+  "pt-BR": "Sem certeza se está doente.",
+  "it": "Non sai se stai male.",
+  "ja": "病気かどうかわからない。"
+ },
+ "Nothing hurts.": {
+  "de": "Nichts tut weh.",
+  "es": "Nada duele.",
+  "fr": "Rien ne fait mal.",
+  "pt-BR": "Nada dói.",
+  "it": "Niente fa male.",
+  "ja": "痛いところはない。"
+ },
+ "Nothing, rest day": {
+  "de": "Nichts, Ruhetag",
+  "es": "Nada, día de descanso",
+  "fr": "Rien, jour de repos",
+  "pt-BR": "Nada, dia de descanso",
+  "it": "Niente, giorno di riposo",
+  "ja": "何もなし、休養日"
+ },
+ "One small thing to try": {
+  "de": "Eine kleine Sache zum Ausprobieren",
+  "es": "Una cosa pequeña para probar",
+  "fr": "Une petite chose à essayer",
+  "pt-BR": "Uma coisa pequena para tentar",
+  "it": "Una piccola cosa da provare",
+  "ja": "試したい小さなこと"
+ },
+ "One thing for next time?": {
+  "de": "Eine Sache fürs nächste Mal?",
+  "es": "¿Una cosa para la próxima vez?",
+  "fr": "Une chose pour la prochaine fois ?",
+  "pt-BR": "Uma coisa para a próxima vez?",
+  "it": "Una cosa per la prossima volta?",
+  "ja": "次回に向けて一つ？"
+ },
+ "Only if you want.": {
+  "de": "Nur wenn du magst.",
+  "es": "Solo si quieres.",
+  "fr": "Seulement si tu veux.",
+  "pt-BR": "Só se você quiser.",
+  "it": "Solo se vuoi.",
+  "ja": "書きたいときだけ。"
+ },
+ "Save this first?": {
+  "de": "Erst speichern?",
+  "es": "¿Guardar esto antes?",
+  "fr": "Enregistrer d'abord ?",
+  "pt-BR": "Salvar isto primeiro?",
+  "it": "Salvare prima?",
+  "ja": "先に保存する？"
+ },
+ "Short sleep": {
+  "de": "Wenig Schlaf",
+  "es": "Poco sueño",
+  "fr": "Sommeil court",
+  "pt-BR": "Pouco sono",
+  "it": "Poco sonno",
+  "ja": "睡眠不足"
+ },
+ "Sick, or told to rest.": {
+  "de": "Krank oder sollst dich ausruhen.",
+  "es": "Mal, o te dijeron que descanses.",
+  "fr": "Malade, ou on t'a dit de te reposer.",
+  "pt-BR": "Doente, ou disseram para descansar.",
+  "it": "Stai male, o ti hanno detto di riposare.",
+  "ja": "病気、または休むように言われている。"
+ },
+ "Stop anything that hurts.": {
+  "de": "Hör mit allem auf, was wehtut.",
+  "es": "Para todo lo que duela.",
+  "fr": "Arrête tout ce qui fait mal.",
+  "pt-BR": "Pare tudo o que doer.",
+  "it": "Ferma tutto ciò che fa male.",
+  "ja": "痛む動きはすぐやめる。"
+ },
+ "Take it easy today": {
+  "de": "Mach heute langsam",
+  "es": "Tómatelo con calma hoy",
+  "fr": "Vas-y doucement aujourd'hui",
+  "pt-BR": "Vá com calma hoje",
+  "it": "Vacci piano oggi",
+  "ja": "今日は無理せずに"
+ },
+ "Talking to teammates": {
+  "de": "Mit dem Team reden",
+  "es": "Hablar con el equipo",
+  "fr": "Parler avec l'équipe",
+  "pt-BR": "Falar com o time",
+  "it": "Parlare con la squadra",
+  "ja": "チームメイトとの声かけ"
+ },
+ "Tap what isn't like usual.": {
+  "de": "Tippe an, was nicht wie sonst ist.",
+  "es": "Toca lo que no está como siempre.",
+  "fr": "Touche ce qui n'est pas comme d'habitude.",
+  "pt-BR": "Toque no que não está como sempre.",
+  "it": "Tocca ciò che non è come al solito.",
+  "ja": "いつもと違うものをタップ。"
+ },
+ "Tell a coach, athletic trainer or parent how you feel.": {
+  "de": "Sag einem Coach, Athletiktrainer oder deinen Eltern, wie es dir geht.",
+  "es": "Dile a un entrenador, preparador físico o a tus padres cómo te sientes.",
+  "fr": "Dis à un coach, un préparateur physique ou un parent comment tu te sens.",
+  "pt-BR": "Conte a um treinador, preparador físico ou responsável como você se sente.",
+  "it": "Di' a un allenatore, un preparatore atletico o un genitore come ti senti.",
+  "ja": "コーチ、アスレティックトレーナー、保護者に体調を伝えて。"
+ },
+ "The rest is saved as your usual.": {
+  "de": "Der Rest wird wie sonst gespeichert.",
+  "es": "El resto se guarda como siempre.",
+  "fr": "Le reste est enregistré comme d'habitude.",
+  "pt-BR": "O resto é salvo como o seu normal.",
+  "it": "Il resto viene salvato come al solito.",
+  "ja": "残りはいつも通りとして保存されます。"
+ },
+ "Today: %@ at %@": {
+  "de": "Heute: %@ um %@",
+  "es": "Hoy: %@ a las %@",
+  "fr": "Aujourd'hui : %@ à %@",
+  "pt-BR": "Hoje: %@ às %@",
+  "it": "Oggi: %@ alle %@",
+  "ja": "今日：%@ %@"
+ },
+ "Tomorrow is lighter now: %@, %@ min.": {
+  "de": "Morgen ist jetzt leichter: %@, %@ Min.",
+  "es": "Mañana ahora es más suave: %@, %@ min.",
+  "fr": "Demain est plus léger maintenant : %@, %@ min.",
+  "pt-BR": "Amanhã agora está mais leve: %@, %@ min.",
+  "it": "Domani ora è più leggero: %@, %@ min.",
+  "ja": "明日は軽くなりました：%@、%@分。"
+ },
+ "Tomorrow: %@, %@ min.": {
+  "de": "Morgen: %@, %@ Min.",
+  "es": "Mañana: %@, %@ min.",
+  "fr": "Demain : %@, %@ min.",
+  "pt-BR": "Amanhã: %@, %@ min.",
+  "it": "Domani: %@, %@ min.",
+  "ja": "明日：%@、%@分。"
+ },
+ "Train as planned": {
+  "de": "Trainiere wie geplant",
+  "es": "Entrena como estaba previsto",
+  "fr": "Entraîne-toi comme prévu",
+  "pt-BR": "Treine como planejado",
+  "it": "Allenati come previsto",
+  "ja": "予定通りトレーニング"
+ },
+ "Very sore": {
+  "de": "Sehr stark",
+  "es": "Muy doloridos",
+  "fr": "Grosses courbatures",
+  "pt-BR": "Muito doloridos",
+  "it": "Molto indolenziti",
+  "ja": "とても強い"
+ },
+ "Very sore muscles": {
+  "de": "Starker Muskelkater",
+  "es": "Muchas agujetas",
+  "fr": "Grosses courbatures",
+  "pt-BR": "Músculos muito doloridos",
+  "it": "Muscoli molto indolenziti",
+  "ja": "強い筋肉痛"
+ },
+ "What did you do today?": {
+  "de": "Was hast du heute gemacht?",
+  "es": "¿Qué hiciste hoy?",
+  "fr": "Qu'est-ce que tu as fait aujourd'hui ?",
+  "pt-BR": "O que você fez hoje?",
+  "it": "Cosa hai fatto oggi?",
+  "ja": "今日は何をした？"
+ },
+ "What went well?": {
+  "de": "Was lief gut?",
+  "es": "¿Qué salió bien?",
+  "fr": "Qu'est-ce qui s'est bien passé ?",
+  "pt-BR": "O que foi bem?",
+  "it": "Cosa è andato bene?",
+  "ja": "うまくいったことは？"
+ },
+ "What's different?": {
+  "de": "Was ist anders?",
+  "es": "¿Qué es diferente?",
+  "fr": "Qu'est-ce qui change ?",
+  "pt-BR": "O que está diferente?",
+  "it": "Cosa c'è di diverso?",
+  "ja": "いつもと違うのは？"
+ },
+ "You feel lower than your usual.": {
+  "de": "Dir geht es weniger gut als sonst.",
+  "es": "Te sientes peor de lo normal.",
+  "fr": "Tu te sens moins bien que d'habitude.",
+  "pt-BR": "Você se sente pior que o normal.",
+  "it": "Ti senti peggio del solito.",
+  "ja": "いつもより調子が低めです。"
+ },
+ "You said you didn't go.": {
+  "de": "Du hast gesagt, du warst nicht da.",
+  "es": "Dijiste que no fuiste.",
+  "fr": "Tu as dit que tu n'y étais pas.",
+  "pt-BR": "Você disse que não foi.",
+  "it": "Hai detto che non c'eri.",
+  "ja": "「行かなかった」と回答しました。"
+ },
+ "You said you feel low.": {
+  "de": "Du hast gesagt, dass es dir nicht so gut geht.",
+  "es": "Dijiste que tienes poca energía.",
+  "fr": "Tu as dit que tu n'as pas la forme.",
+  "pt-BR": "Você disse que está com pouca energia.",
+  "it": "Hai detto che hai poca energia.",
+  "ja": "元気が出ないと答えました。"
+ },
+ "You said you slept badly.": {
+  "de": "Du hast gesagt, dass du schlecht geschlafen hast.",
+  "es": "Dijiste que dormiste mal.",
+  "fr": "Tu as dit que tu as mal dormi.",
+  "pt-BR": "Você disse que dormiu mal.",
+  "it": "Hai detto che hai dormito male.",
+  "ja": "よく眠れなかったと答えました。"
+ },
+ "You said you're very sore.": {
+  "de": "Du hast gesagt, dass du starken Muskelkater hast.",
+  "es": "Dijiste que tienes muchas agujetas.",
+  "fr": "Tu as dit que tu as de grosses courbatures.",
+  "pt-BR": "Você disse que está com muita dor muscular.",
+  "it": "Hai detto che hai i muscoli molto indolenziti.",
+  "ja": "筋肉痛が強いと答えました。"
+ },
+ "You said you're very stressed.": {
+  "de": "Du hast gesagt, dass du sehr gestresst bist.",
+  "es": "Dijiste que tienes mucho estrés.",
+  "fr": "Tu as dit que tu as beaucoup de stress.",
+  "pt-BR": "Você disse que está com muito estresse.",
+  "it": "Hai detto che hai molto stress.",
+  "ja": "ストレスがとても強いと答えました。"
+ },
+ "You slept less than 6 hours.": {
+  "de": "Du hast weniger als 6 Stunden geschlafen.",
+  "es": "Dormiste menos de 6 horas.",
+  "fr": "Tu as dormi moins de 6 heures.",
+  "pt-BR": "Você dormiu menos de 6 horas.",
+  "it": "Hai dormito meno di 6 ore.",
+  "ja": "睡眠が6時間未満でした。"
+ },
+ "You've been very tired for days. Tomorrow is lighter.": {
+  "de": "Du bist seit Tagen sehr müde. Morgen wird leichter.",
+  "es": "Llevas días con mucho cansancio. Mañana es más suave.",
+  "fr": "Grosse fatigue depuis des jours. Demain est plus léger.",
+  "pt-BR": "Você está com muito cansaço há dias. Amanhã é mais leve.",
+  "it": "Hai molta stanchezza da giorni. Domani è più leggero.",
+  "ja": "何日もとても疲れています。明日は軽めです。"
+ },
+ "Your answers fit the plan.": {
+  "de": "Deine Antworten passen zum Plan.",
+  "es": "Tus respuestas encajan con el plan.",
+  "fr": "Tes réponses vont avec le plan.",
+  "pt-BR": "Suas respostas combinam com o plano.",
+  "it": "Le tue risposte vanno bene con il piano.",
+  "ja": "回答は予定に合っています。"
+ },
+ "Your heart was a little off its usual. How is your energy?": {
+  "de": "Dein Herz war etwas anders als sonst. Wie ist deine Energie?",
+  "es": "Tu corazón estuvo un poco distinto a lo normal. ¿Cómo está tu energía?",
+  "fr": "Ton cœur était un peu différent de d'habitude. Comment est ton énergie ?",
+  "pt-BR": "Seu coração esteve um pouco fora do normal. Como está sua energia?",
+  "it": "Il tuo cuore era un po' diverso dal solito. Come va la tua energia?",
+  "ja": "心拍がいつもと少し違いました。元気はどう？"
+ },
+ "Your workout leaves out what hurts": {
+  "de": "Dein Workout lässt aus, was wehtut",
+  "es": "Tu entreno deja fuera lo que duele",
+  "fr": "Ta séance évite ce qui fait mal",
+  "pt-BR": "Seu treino deixa de fora o que dói",
+  "it": "Il tuo allenamento esclude ciò che fa male",
+  "ja": "ワークアウトは痛む部分を外しています"
+ },
+ "was %@ min": {
+  "de": "vorher %@ Min.",
+  "es": "antes %@ min",
+  "fr": "avant : %@ min",
+  "pt-BR": "antes: %@ min",
+  "it": "prima: %@ min",
+  "ja": "変更前：%@分"
+ }
+}

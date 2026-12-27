@@ -221,6 +221,11 @@ public enum MyWorkoutsStore {
         var all = load(defaults).filter { $0.id != workout.id }
         var updated = workout
         updated.updatedAt = .now
+        // A code stands for the exercises it was made from: changed ones need a new code (B099).
+        if let old = load(defaults).first(where: { $0.id == workout.id }), updated.shareCode == old.shareCode,
+           old.title != updated.title || old.items != updated.items {
+            updated.shareCode = nil
+        }
         all.insert(updated, at: 0)
         save(all, defaults)
     }

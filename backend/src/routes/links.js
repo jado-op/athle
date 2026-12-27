@@ -4,6 +4,7 @@ import path from 'node:path';
 import express from 'express';
 
 import { CODE } from '../lib/codes.js';
+import { inviteLanguage, invitePage } from '../lib/inviteWords.js';
 import { shell } from '../lib/webPage.js';
 
 function escape(value) {
@@ -116,25 +117,28 @@ export function linksRouter({
         return;
       }
       const appLink = `aos://${found.kind}/${code}`;
-      const heading = {
-        team: `Join the team “${escape(found.name)}”`,
-        workout: `Workout: “${escape(found.name)}”`,
-      }[found.kind];
-      const how = {
-        team: 'In the app: Me → My team → enter the code.',
-        workout: 'In the app: Workout → My workouts → Add with a code.',
-      }[found.kind];
-      const exercises = found.kind === 'workout'
-        ? `<section><h2>${found.workout.items.length} exercises</h2><ol>${found.workout.items
-          .map((item) => `<li><b>${escape(nameOf(item.itemSlug))}</b> — ${escape(doseText(item.dose))}</li>`).join('')}</ol></section>`
-        : '';
+      const appArgument = `https://api.lejacob.dev/athle/${found.kind}/${code}`;
+      if (found.kind === 'team') {
+        // Whoever reads this in a browser usually has no app yet: getting it comes first (F258).
+        const lang = inviteLanguage(req.get('accept-language'));
+        res.vary('Accept-Language');
+        res.type('html').send(page({
+          ...invitePage({
+            language: lang, team: escape(found.name), code, appLink, storeLink: `https://apps.apple.com/app/id${escape(appStoreId)}`,
+          }),
+          appStoreId, appArgument, lang,
+        }));
+        return;
+      }
+      const exercises = `<section><h2>${found.workout.items.length} exercises</h2><ol>${found.workout.items
+        .map((item) => `<li><b>${escape(nameOf(item.itemSlug))}</b> — ${escape(doseText(item.dose))}</li>`).join('')}</ol></section>`;
       res.type('html').send(page({
-        title: heading,
+        title: `Workout: “${escape(found.name)}”`,
         appStoreId,
-        appArgument: `https://api.lejacob.dev/athle/${found.kind}/${code}`,
+        appArgument,
         body: `<section class="code"><div class="big">${code}</div>
 <a class="button" href="${appLink}">Open in ATHLE</a>
-<p>${how}</p></section>
+<p>In the app: Workout → My workouts → Add with a code.</p></section>
 ${exercises}
 <section><p>Don't have ATHLE yet? <a href="https://apps.apple.com/app/id${escape(appStoreId)}">Get it on the App Store</a>, then open this link again or enter the code.</p></section>`,
       }));
@@ -144,9 +148,9 @@ ${exercises}
   return router;
 }
 
-function page({ title, body, appStoreId, appArgument }) {
+function page({ title, body, appStoreId, appArgument, lang }) {
   const banner = appStoreId
     ? `<meta name="apple-itunes-app" content="app-id=${escape(appStoreId)}${appArgument ? `, app-argument=${escape(appArgument)}` : ''}">`
     : '';
-  return shell({ title, body, head: `<meta name="robots" content="noindex, nofollow">\n${banner}` });
+  return shell({ title, body, lang, head: `<meta name="robots" content="noindex, nofollow">\n${banner}` });
 }

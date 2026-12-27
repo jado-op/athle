@@ -81,17 +81,17 @@ public enum TrainingExperience: String, CaseIterable, Codable, Sendable {
 
     public var title: String {
         switch self {
-        case .beginner: "New to lifting"
-        case .intermediate: "Some experience"
-        case .experienced: "Experienced"
+        case .beginner: "I'm new to it"
+        case .intermediate: "I know the basics"
+        case .experienced: "I train regularly"
         }
     }
 
     public var detail: String {
         switch self {
-        case .beginner: "Less than 6 months in the gym"
+        case .beginner: "Less than 6 months"
         case .intermediate: "6 months to 2 years"
-        case .experienced: "More than 2 years, good technique"
+        case .experienced: "More than 2 years"
         }
     }
 

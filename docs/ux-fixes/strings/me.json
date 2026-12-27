@@ -1,0 +1,858 @@
+{
+  "Fall season": {
+    "de": "Herbstsaison",
+    "es": "Temporada de otoño",
+    "fr": "Saison d'automne",
+    "pt-BR": "Temporada de outono",
+    "it": "Stagione autunnale",
+    "ja": "秋のシーズン"
+  },
+  "Winter season": {
+    "de": "Wintersaison",
+    "es": "Temporada de invierno",
+    "fr": "Saison d'hiver",
+    "pt-BR": "Temporada de inverno",
+    "it": "Stagione invernale",
+    "ja": "冬のシーズン"
+  },
+  "Spring season": {
+    "de": "Frühjahrssaison",
+    "es": "Temporada de primavera",
+    "fr": "Saison de printemps",
+    "pt-BR": "Temporada de primavera",
+    "it": "Stagione primaverile",
+    "ja": "春のシーズン"
+  },
+  "Summer season": {
+    "de": "Sommersaison",
+    "es": "Temporada de verano",
+    "fr": "Saison d'été",
+    "pt-BR": "Temporada de verão",
+    "it": "Stagione estiva",
+    "ja": "夏のシーズン"
+  },
+  "All year": {
+    "de": "Ganzjährig",
+    "es": "Todo el año",
+    "fr": "Toute l'année",
+    "pt-BR": "O ano todo",
+    "it": "Tutto l'anno",
+    "ja": "通年"
+  },
+  "Safety & help": {
+    "de": "Sicherheit & Hilfe",
+    "es": "Seguridad y ayuda",
+    "fr": "Sécurité et aide",
+    "pt-BR": "Segurança e ajuda",
+    "it": "Sicurezza e aiuto",
+    "ja": "安全とヘルプ"
+  },
+  "Your plan uses this": {
+    "de": "Dein Plan nutzt das",
+    "es": "Tu plan usa esto",
+    "fr": "Ton plan utilise ceci",
+    "pt-BR": "Seu plano usa isto",
+    "it": "Il tuo piano usa questo",
+    "ja": "プランが使う情報"
+  },
+  "Goals": {
+    "de": "Ziele",
+    "es": "Objetivos",
+    "fr": "Objectifs",
+    "pt-BR": "Metas",
+    "it": "Obiettivi",
+    "ja": "目標"
+  },
+  "Sport": {
+    "de": "Sport",
+    "es": "Deporte",
+    "fr": "Sport",
+    "pt-BR": "Esporte",
+    "it": "Sport",
+    "ja": "競技"
+  },
+  "Pick up to 3": {
+    "de": "Wähle bis zu 3",
+    "es": "Elige hasta 3",
+    "fr": "Choisis jusqu'à 3",
+    "pt-BR": "Escolha até 3",
+    "it": "Scegli fino a 3",
+    "ja": "3つまで選ぶ"
+  },
+  "Add days": {
+    "de": "Tage hinzufügen",
+    "es": "Añade días",
+    "fr": "Ajoute des jours",
+    "pt-BR": "Adicione dias",
+    "it": "Aggiungi giorni",
+    "ja": "曜日を追加"
+  },
+  "Pick one": {
+    "de": "Wähle eins",
+    "es": "Elige una",
+    "fr": "Choisis-en une",
+    "pt-BR": "Escolha uma",
+    "it": "Scegline una",
+    "ja": "1つ選ぶ"
+  },
+  "Gym experience": {
+    "de": "Krafttraining-Erfahrung",
+    "es": "Experiencia en el gimnasio",
+    "fr": "Expérience en salle",
+    "pt-BR": "Experiência na academia",
+    "it": "Esperienza in palestra",
+    "ja": "ジムの経験"
+  },
+  "Weekly update for family": {
+    "de": "Wochenüberblick für die Familie",
+    "es": "Resumen semanal para la familia",
+    "fr": "Point hebdo pour la famille",
+    "pt-BR": "Resumo semanal para a família",
+    "it": "Riepilogo settimanale per la famiglia",
+    "ja": "家族への週間レポート"
+  },
+  "For parents": {
+    "de": "Für Eltern",
+    "es": "Para padres",
+    "fr": "Pour les parents",
+    "pt-BR": "Para os pais",
+    "it": "Per i genitori",
+    "ja": "保護者向け"
+  },
+  "%@ days in a row. Rest days don't break it.": {
+    "de": "%@ Tage in Folge. Ruhetage unterbrechen das nicht.",
+    "es": "%@ días seguidos. Los días de descanso no la rompen.",
+    "fr": "%@ jours de suite. Les jours de repos ne la cassent pas.",
+    "pt-BR": "%@ dias seguidos. Dias de descanso não quebram a sequência.",
+    "it": "%@ giorni di fila. I giorni di riposo non la interrompono.",
+    "ja": "%@日連続。休息日で途切れません。"
+  },
+  "My data": {
+    "de": "Meine Daten",
+    "es": "Mis datos",
+    "fr": "Mes données",
+    "pt-BR": "Meus dados",
+    "it": "I miei dati",
+    "ja": "自分のデータ"
+  },
+  "Coaches": {
+    "de": "Trainer",
+    "es": "Entrenadores",
+    "fr": "Entraîneurs",
+    "pt-BR": "Treinadores",
+    "it": "Allenatori",
+    "ja": "コーチ"
+  },
+  "About ATHLE": {
+    "de": "Über ATHLE",
+    "es": "Acerca de ATHLE",
+    "fr": "À propos d'ATHLE",
+    "pt-BR": "Sobre o ATHLE",
+    "it": "Informazioni su ATHLE",
+    "ja": "ATHLEについて"
+  },
+  "Units": {
+    "de": "Einheiten",
+    "es": "Unidades",
+    "fr": "Unités",
+    "pt-BR": "Unidades",
+    "it": "Unità",
+    "ja": "単位"
+  },
+  "Detail": {
+    "de": "Detail",
+    "es": "Detalle",
+    "fr": "Détail",
+    "pt-BR": "Detalhe",
+    "it": "Dettaglio",
+    "ja": "詳細度"
+  },
+  "Short": {
+    "de": "Kurz",
+    "es": "Breve",
+    "fr": "Court",
+    "pt-BR": "Curto",
+    "it": "Breve",
+    "ja": "短く"
+  },
+  "Winter icon": {
+    "de": "Wintersymbol",
+    "es": "Icono de invierno",
+    "fr": "Icône d'hiver",
+    "pt-BR": "Ícone de inverno",
+    "it": "Icona invernale",
+    "ja": "冬のアイコン"
+  },
+  "Backup": {
+    "de": "Sicherung",
+    "es": "Copia de seguridad",
+    "fr": "Sauvegarde",
+    "pt-BR": "Backup",
+    "it": "Backup",
+    "ja": "バックアップ"
+  },
+  "Start Campus over": {
+    "de": "Campus neu beginnen",
+    "es": "Empezar Campus de nuevo",
+    "fr": "Recommencer Campus",
+    "pt-BR": "Recomeçar o Campus",
+    "it": "Ricomincia Campus",
+    "ja": "Campusを最初からやり直す"
+  },
+  "Start Campus over?": {
+    "de": "Campus neu beginnen?",
+    "es": "¿Empezar Campus de nuevo?",
+    "fr": "Recommencer Campus ?",
+    "pt-BR": "Recomeçar o Campus?",
+    "it": "Ricominciare Campus?",
+    "ja": "Campusを最初からやり直しますか？"
+  },
+  "Contact us": {
+    "de": "Kontakt",
+    "es": "Contáctanos",
+    "fr": "Nous contacter",
+    "pt-BR": "Fale conosco",
+    "it": "Contattaci",
+    "ja": "お問い合わせ"
+  },
+  "I'm a coach": {
+    "de": "Ich bin Trainer",
+    "es": "Soy entrenador",
+    "fr": "Je suis entraîneur",
+    "pt-BR": "Sou treinador",
+    "it": "Sono un allenatore",
+    "ja": "コーチです"
+  },
+  "Only on this phone": {
+    "de": "Nur auf diesem Handy",
+    "es": "Solo en este teléfono",
+    "fr": "Seulement sur ce téléphone",
+    "pt-BR": "Somente neste celular",
+    "it": "Solo su questo telefono",
+    "ja": "このスマホにのみ"
+  },
+  "%@ items": {
+    "de": "%@ Geräte",
+    "es": "%@ elementos",
+    "fr": "%@ éléments",
+    "pt-BR": "%@ itens",
+    "it": "%@ elementi",
+    "ja": "%@点"
+  },
+  "Like your iPhone": {
+    "de": "Wie dein iPhone",
+    "es": "Como tu iPhone",
+    "fr": "Comme ton iPhone",
+    "pt-BR": "Como seu iPhone",
+    "it": "Come il tuo iPhone",
+    "ja": "iPhoneと同じ"
+  },
+  "This permanently deletes your account, everything backed up on our server and everything on this phone. If you coach a team, the team is deleted too, for everyone in it. It can't be undone.": {
+    "de": "Das löscht dein Konto, alles auf unserem Server Gesicherte und alles auf diesem Handy für immer. Wenn du ein Team trainierst, wird das Team für alle darin ebenfalls gelöscht. Das lässt sich nicht rückgängig machen.",
+    "es": "Esto elimina para siempre tu cuenta, todo lo guardado en nuestro servidor y todo lo de este teléfono. Si entrenas un equipo, el equipo también se elimina para todos. No se puede deshacer.",
+    "fr": "Cela supprime définitivement ton compte, tout ce qui est sauvegardé sur notre serveur et tout ce qui est sur ce téléphone. Si tu entraînes une équipe, elle est aussi supprimée pour tous ses membres. C'est irréversible.",
+    "pt-BR": "Isso exclui para sempre sua conta, tudo o que está salvo em nosso servidor e tudo neste celular. Se você treina uma equipe, a equipe também é excluída para todos. Não dá para desfazer.",
+    "it": "Questo elimina per sempre il tuo account, tutto ciò che è salvato sul nostro server e tutto su questo telefono. Se alleni una squadra, anche la squadra viene eliminata per tutti. Non si può annullare.",
+    "ja": "アカウント、サーバーにバックアップされたすべて、このスマホのすべてが完全に削除されます。チームのコーチの場合は、チームも全員分削除されます。元に戻せません。"
+  },
+  "Log out, sign in with Google again, then delete your account.": {
+    "de": "Melde dich ab, mit Google wieder an und lösche dann dein Konto.",
+    "es": "Cierra sesión, vuelve a entrar con Google y luego elimina tu cuenta.",
+    "fr": "Déconnecte-toi, reconnecte-toi avec Google, puis supprime ton compte.",
+    "pt-BR": "Saia, entre de novo com o Google e depois exclua sua conta.",
+    "it": "Esci, accedi di nuovo con Google e poi elimina il tuo account.",
+    "ja": "ログアウトし、もう一度Googleでログインしてから、アカウントを削除してください。"
+  },
+  "We back everything up first, then remove it from this phone. Sign in with Google again — on this or any phone — to get it back.": {
+    "de": "Wir sichern zuerst alles und entfernen es dann von diesem Handy. Melde dich auf diesem oder jedem anderen Handy wieder mit Google an, dann ist alles zurück.",
+    "es": "Primero guardamos todo y luego lo quitamos de este teléfono. Vuelve a entrar con Google, en este o en cualquier teléfono, para recuperarlo.",
+    "fr": "Nous sauvegardons tout d'abord, puis nous l'effaçons de ce téléphone. Reconnecte-toi avec Google, sur celui-ci ou un autre, pour tout retrouver.",
+    "pt-BR": "Primeiro salvamos tudo, depois removemos deste celular. Entre de novo com o Google, neste ou em outro celular, para recuperar.",
+    "it": "Prima salviamo tutto, poi lo rimuoviamo da questo telefono. Accedi di nuovo con Google, su questo o su un altro telefono, per recuperarlo.",
+    "ja": "まずすべてをバックアップし、その後このスマホから削除します。このスマホでも別のスマホでも、もう一度Googleでログインすれば元に戻ります。"
+  },
+  "We back everything up first, then remove it from this phone. Sign in with Apple again — on this or any phone — to get it back.": {
+    "de": "Wir sichern zuerst alles und entfernen es dann von diesem Handy. Melde dich auf diesem oder jedem anderen Handy wieder mit Apple an, dann ist alles zurück.",
+    "es": "Primero guardamos todo y luego lo quitamos de este teléfono. Vuelve a entrar con Apple, en este o en cualquier teléfono, para recuperarlo.",
+    "fr": "Nous sauvegardons tout d'abord, puis nous l'effaçons de ce téléphone. Reconnecte-toi avec Apple, sur celui-ci ou un autre, pour tout retrouver.",
+    "pt-BR": "Primeiro salvamos tudo, depois removemos deste celular. Entre de novo com a Apple, neste ou em outro celular, para recuperar.",
+    "it": "Prima salviamo tutto, poi lo rimuoviamo da questo telefono. Accedi di nuovo con Apple, su questo o su un altro telefono, per recuperarlo.",
+    "ja": "まずすべてをバックアップし、その後このスマホから削除します。このスマホでも別のスマホでも、もう一度Appleでログインすれば元に戻ります。"
+  },
+  "One workout from Apple Health or told to ATHLE is not backed up and will be removed from this phone.": {
+    "de": "Ein Workout aus Apple Health oder von dir an ATHLE gemeldet ist nicht gesichert und wird von diesem Handy entfernt.",
+    "es": "Un entrenamiento de Apple Health o contado a ATHLE no está guardado y se quitará de este teléfono.",
+    "fr": "Une séance d'Apple Santé ou racontée à ATHLE n'est pas sauvegardée et sera supprimée de ce téléphone.",
+    "pt-BR": "Um treino do Apple Saúde ou contado ao ATHLE não está salvo e será removido deste celular.",
+    "it": "Un allenamento da Apple Salute o raccontato ad ATHLE non è salvato e verrà rimosso da questo telefono.",
+    "ja": "Apple ヘルスケアから取り込んだ、またはATHLEに伝えたワークアウト1件はバックアップされておらず、このスマホから削除されます。"
+  },
+  "%@ workouts from Apple Health or told to ATHLE are not backed up and will be removed from this phone.": {
+    "de": "%@ Workouts aus Apple Health oder von dir an ATHLE gemeldet sind nicht gesichert und werden von diesem Handy entfernt.",
+    "es": "%@ entrenamientos de Apple Health o contados a ATHLE no están guardados y se quitarán de este teléfono.",
+    "fr": "%@ séances d'Apple Santé ou racontées à ATHLE ne sont pas sauvegardées et seront supprimées de ce téléphone.",
+    "pt-BR": "%@ treinos do Apple Saúde ou contados ao ATHLE não estão salvos e serão removidos deste celular.",
+    "it": "%@ allenamenti da Apple Salute o raccontati ad ATHLE non sono salvati e verranno rimossi da questo telefono.",
+    "ja": "Apple ヘルスケアから取り込んだ、またはATHLEに伝えたワークアウト%@件はバックアップされておらず、このスマホから削除されます。"
+  },
+  "Notifications are off for ATHLE. Turn them on in iPhone Settings.": {
+    "de": "Mitteilungen sind für ATHLE aus. Schalte sie in den iPhone-Einstellungen ein.",
+    "es": "Las notificaciones de ATHLE están desactivadas. Actívalas en los Ajustes del iPhone.",
+    "fr": "Les notifications sont désactivées pour ATHLE. Active-les dans les Réglages de l'iPhone.",
+    "pt-BR": "As notificações do ATHLE estão desativadas. Ative-as nos Ajustes do iPhone.",
+    "it": "Le notifiche di ATHLE sono disattivate. Attivale nelle Impostazioni di iPhone.",
+    "ja": "ATHLEの通知はオフです。iPhoneの設定でオンにしてください。"
+  },
+  "Save your progress": {
+    "de": "Sichere deinen Fortschritt",
+    "es": "Guarda tu progreso",
+    "fr": "Sauvegarde ta progression",
+    "pt-BR": "Salve seu progresso",
+    "it": "Salva i tuoi progressi",
+    "ja": "進捗を保存"
+  },
+  "New phone? You get everything back.": {
+    "de": "Neues Handy? Du bekommst alles zurück.",
+    "es": "¿Teléfono nuevo? Recuperas todo.",
+    "fr": "Nouveau téléphone ? Tu retrouves tout.",
+    "pt-BR": "Celular novo? Você recupera tudo.",
+    "it": "Telefono nuovo? Ritrovi tutto.",
+    "ja": "新しいスマホでも、すべて元に戻せます。"
+  },
+  "A coach watches me lift": {
+    "de": "Ein Trainer schaut mir beim Heben zu",
+    "es": "Un entrenador me observa levantar",
+    "fr": "Un coach me surveille quand je soulève",
+    "pt-BR": "Um treinador me observa levantar",
+    "it": "Un allenatore mi guarda mentre sollevo",
+    "ja": "コーチが見ていてくれる"
+  },
+  "Adds lifts that need a coach next to you.": {
+    "de": "Fügt Übungen hinzu, bei denen ein Trainer neben dir stehen sollte.",
+    "es": "Añade ejercicios que necesitan un entrenador a tu lado.",
+    "fr": "Ajoute des exercices qui demandent un coach à côté de toi.",
+    "pt-BR": "Adiciona exercícios que precisam de um treinador ao seu lado.",
+    "it": "Aggiunge esercizi che richiedono un allenatore accanto a te.",
+    "ja": "コーチが隣にいる必要があるリフトが加わります。"
+  },
+  "How long have you done strength training?": {
+    "de": "Wie lange machst du schon Krafttraining?",
+    "es": "¿Cuánto tiempo llevas haciendo entrenamiento de fuerza?",
+    "fr": "Depuis combien de temps fais-tu de la musculation ?",
+    "pt-BR": "Há quanto tempo você faz treino de força?",
+    "it": "Da quanto tempo fai allenamento di forza?",
+    "ja": "筋力トレーニングはどのくらいやっていますか？"
+  },
+  "Which one do you wear?": {
+    "de": "Welches trägst du?",
+    "es": "¿Cuál usas?",
+    "fr": "Lequel portes-tu ?",
+    "pt-BR": "Qual você usa?",
+    "it": "Quale indossi?",
+    "ja": "どれを使っていますか？"
+  },
+  "Another one": {
+    "de": "Ein anderes",
+    "es": "Otro",
+    "fr": "Un autre",
+    "pt-BR": "Outro",
+    "it": "Un altro",
+    "ja": "その他"
+  },
+  "Watch & Health": {
+    "de": "Uhr & Health",
+    "es": "Reloj y Salud",
+    "fr": "Montre et Santé",
+    "pt-BR": "Relógio e Saúde",
+    "it": "Orologio e Salute",
+    "ja": "ウォッチとヘルスケア"
+  },
+  "Sleep, heart and workouts": {
+    "de": "Schlaf, Herz und Workouts",
+    "es": "Sueño, corazón y entrenamientos",
+    "fr": "Sommeil, cœur et séances",
+    "pt-BR": "Sono, coração e treinos",
+    "it": "Sonno, cuore e allenamenti",
+    "ja": "睡眠、心拍、ワークアウト"
+  },
+  "Sleep, heart and workouts from %@": {
+    "de": "Schlaf, Herz und Workouts von %@",
+    "es": "Sueño, corazón y entrenamientos de %@",
+    "fr": "Sommeil, cœur et séances de %@",
+    "pt-BR": "Sono, coração e treinos de %@",
+    "it": "Sonno, cuore e allenamenti da %@",
+    "ja": "%@の睡眠、心拍、ワークアウト"
+  },
+  "Let ATHLE read Health": {
+    "de": "ATHLE Health lesen lassen",
+    "es": "Permite que ATHLE lea Salud",
+    "fr": "Laisser ATHLE lire Santé",
+    "pt-BR": "Deixe o ATHLE ler o Saúde",
+    "it": "Lascia che ATHLE legga Salute",
+    "ja": "ATHLEにヘルスケアの読み取りを許可"
+  },
+  "Sleep, heart, activity, workouts and body measurements. Only on this phone.": {
+    "de": "Schlaf, Herz, Aktivität, Workouts und Körpermaße. Nur auf diesem Handy.",
+    "es": "Sueño, corazón, actividad, entrenamientos y medidas corporales. Solo en este teléfono.",
+    "fr": "Sommeil, cœur, activité, séances et mesures corporelles. Seulement sur ce téléphone.",
+    "pt-BR": "Sono, coração, atividade, treinos e medidas corporais. Somente neste celular.",
+    "it": "Sonno, cuore, attività, allenamenti e misure corporee. Solo su questo telefono.",
+    "ja": "睡眠、心拍、アクティビティ、ワークアウト、体の測定値。このスマホの中だけで使います。"
+  },
+  "No watch? Your iPhone still counts your steps.": {
+    "de": "Keine Uhr? Dein iPhone zählt trotzdem deine Schritte.",
+    "es": "¿Sin reloj? Tu iPhone igualmente cuenta tus pasos.",
+    "fr": "Pas de montre ? Ton iPhone compte quand même tes pas.",
+    "pt-BR": "Sem relógio? Seu iPhone ainda conta seus passos.",
+    "it": "Niente orologio? Il tuo iPhone conta comunque i tuoi passi.",
+    "ja": "ウォッチがなくても、iPhoneが歩数を数えます。"
+  },
+  "The question was answered before, so this button can't ask again. To change it, open Settings, tap Health, then Data Access & Devices, then ATHLE.": {
+    "de": "Die Frage wurde schon beantwortet, deshalb kann dieser Knopf nicht noch einmal fragen. Zum Ändern öffne Einstellungen, tippe auf Health, dann auf Datenzugriff & Geräte und dann auf ATHLE.",
+    "es": "La pregunta ya se respondió, así que este botón no puede volver a preguntar. Para cambiarlo, abre Ajustes, toca Salud, luego Acceso a datos y dispositivos y luego ATHLE.",
+    "fr": "La question a déjà reçu une réponse, ce bouton ne peut donc plus la poser. Pour changer, ouvre Réglages, touche Santé, puis Accès aux données et appareils, puis ATHLE.",
+    "pt-BR": "A pergunta já foi respondida, então este botão não pode perguntar de novo. Para mudar, abra Ajustes, toque em Saúde, depois em Acesso a dados e dispositivos e em ATHLE.",
+    "it": "La domanda ha già avuto risposta, quindi questo pulsante non può chiedere di nuovo. Per cambiare, apri Impostazioni, tocca Salute, poi Accesso ai dati e dispositivi e poi ATHLE.",
+    "ja": "この質問にはすでに答えているため、このボタンからはもう一度尋ねられません。変更するには、設定を開き、ヘルスケア、データアクセスとデバイス、ATHLEの順にタップしてください。"
+  },
+  "Open the Health app": {
+    "de": "Health-App öffnen",
+    "es": "Abrir la app Salud",
+    "fr": "Ouvrir l'app Santé",
+    "pt-BR": "Abrir o app Saúde",
+    "it": "Apri l'app Salute",
+    "ja": "ヘルスケアアプリを開く"
+  },
+  "No data can also mean nothing was recorded yet.": {
+    "de": "Keine Daten kann auch heißen, dass noch nichts aufgezeichnet wurde.",
+    "es": "Sin datos también puede significar que aún no se registró nada.",
+    "fr": "Pas de données peut aussi vouloir dire que rien n'a encore été enregistré.",
+    "pt-BR": "Sem dados também pode significar que nada foi registrado ainda.",
+    "it": "Nessun dato può anche significare che non è stato ancora registrato nulla.",
+    "ja": "データがないのは、まだ何も記録されていないだけかもしれません。"
+  },
+  "Apple Watch writes to Health by itself. Allow ATHLE to read it above.": {
+    "de": "Die Apple Watch schreibt von selbst in Health. Erlaube ATHLE oben, es zu lesen.",
+    "es": "El Apple Watch escribe en Salud por sí solo. Permite arriba que ATHLE lo lea.",
+    "fr": "L'Apple Watch écrit toute seule dans Santé. Autorise ATHLE à le lire ci-dessus.",
+    "pt-BR": "O Apple Watch grava no Saúde sozinho. Permita acima que o ATHLE leia.",
+    "it": "Apple Watch scrive da sola in Salute. Consenti ad ATHLE di leggerlo qui sopra.",
+    "ja": "Apple Watchは自動でヘルスケアに書き込みます。上でATHLEに読み取りを許可してください。"
+  },
+  "Open your device's own app and turn on Apple Health there, then allow it to write.": {
+    "de": "Öffne die App deines Geräts, schalte dort Apple Health ein und erlaube ihr zu schreiben.",
+    "es": "Abre la app de tu dispositivo, activa allí Apple Salud y permite que escriba.",
+    "fr": "Ouvre l'app de ton appareil, active Apple Santé et autorise-la à écrire.",
+    "pt-BR": "Abra o app do seu dispositivo, ative o Apple Saúde lá e permita que ele grave.",
+    "it": "Apri l'app del tuo dispositivo, attiva lì Apple Salute e consentile di scrivere.",
+    "ja": "お使いの機器の専用アプリを開き、Appleヘルスケアをオンにして書き込みを許可してください。"
+  },
+  "What I have": {
+    "de": "Was ich habe",
+    "es": "Lo que tengo",
+    "fr": "Ce que j'ai",
+    "pt-BR": "O que eu tenho",
+    "it": "Quello che ho",
+    "ja": "持っているもの"
+  },
+  "%@ exercises and drills": {
+    "de": "%@ Übungen und Drills",
+    "es": "%@ ejercicios y ejercicios de deporte",
+    "fr": "%@ exercices et drills",
+    "pt-BR": "%@ exercícios e treinos técnicos",
+    "it": "%@ esercizi ed esercitazioni",
+    "ja": "%@個のエクササイズとドリル"
+  },
+  "In your workouts": {
+    "de": "In deinen Workouts",
+    "es": "En tus entrenamientos",
+    "fr": "Dans tes séances",
+    "pt-BR": "Nos seus treinos",
+    "it": "Nei tuoi allenamenti",
+    "ja": "あなたのワークアウトの中"
+  },
+  "Pick a muscle": {
+    "de": "Wähle einen Muskel",
+    "es": "Elige un músculo",
+    "fr": "Choisis un muscle",
+    "pt-BR": "Escolha um músculo",
+    "it": "Scegli un muscolo",
+    "ja": "筋肉を選ぶ"
+  },
+  "Pick an area below": {
+    "de": "Wähle unten einen Bereich",
+    "es": "Elige una zona abajo",
+    "fr": "Choisis une zone ci-dessous",
+    "pt-BR": "Escolha uma área abaixo",
+    "it": "Scegli una zona qui sotto",
+    "ja": "下から部位を選んでください"
+  },
+  "More about this exercise": {
+    "de": "Mehr zu dieser Übung",
+    "es": "Más sobre este ejercicio",
+    "fr": "Plus sur cet exercice",
+    "pt-BR": "Mais sobre este exercício",
+    "it": "Altro su questo esercizio",
+    "ja": "このエクササイズの詳細"
+  },
+  "Watch out": {
+    "de": "Darauf achten",
+    "es": "Ojo con esto",
+    "fr": "Attention à",
+    "pt-BR": "Atenção",
+    "it": "Attenzione a",
+    "ja": "注意点"
+  },
+  "Other sports": {
+    "de": "Andere Sportarten",
+    "es": "Otros deportes",
+    "fr": "Autres sports",
+    "pt-BR": "Outros esportes",
+    "it": "Altri sport",
+    "ja": "他の競技"
+  },
+  "Small kit and extras": {
+    "de": "Kleingeräte und Extras",
+    "es": "Material pequeño y extras",
+    "fr": "Petit matériel et extras",
+    "pt-BR": "Material pequeno e extras",
+    "it": "Piccoli attrezzi ed extra",
+    "ja": "小物と追加の器具"
+  },
+  "Some things at home": {
+    "de": "Einiges zu Hause",
+    "es": "Algunas cosas en casa",
+    "fr": "Quelques affaires à la maison",
+    "pt-BR": "Algumas coisas em casa",
+    "it": "Qualcosa a casa",
+    "ja": "自宅にいくつか"
+  },
+  "Racks, barbells, benches, machines": {
+    "de": "Racks, Langhanteln, Bänke, Geräte",
+    "es": "Racks, barras, bancos, máquinas",
+    "fr": "Racks, barres, bancs, machines",
+    "pt-BR": "Racks, barras, bancos, máquinas",
+    "it": "Rack, bilancieri, panche, macchine",
+    "ja": "ラック、バーベル、ベンチ、マシン"
+  },
+  "Dumbbells, bands, a bar": {
+    "de": "Kurzhanteln, Bänder, eine Stange",
+    "es": "Mancuernas, bandas, una barra",
+    "fr": "Haltères, bandes, une barre",
+    "pt-BR": "Halteres, faixas elásticas, uma barra",
+    "it": "Manubri, elastici, una sbarra",
+    "ja": "ダンベル、バンド、バー"
+  },
+  "Bodyweight only is a real answer": {
+    "de": "Nur Körpergewicht ist eine echte Antwort",
+    "es": "Solo peso corporal es una respuesta válida",
+    "fr": "Le poids du corps seul est une vraie réponse",
+    "pt-BR": "Só o peso do corpo é uma resposta válida",
+    "it": "Solo corpo libero è una risposta valida",
+    "ja": "自重のみも立派な答えです"
+  },
+  "1 thing picked": {
+    "de": "1 Sache gewählt",
+    "es": "1 cosa elegida",
+    "fr": "1 élément choisi",
+    "pt-BR": "1 item escolhido",
+    "it": "1 elemento scelto",
+    "ja": "1つ選択中"
+  },
+  "%@ things picked": {
+    "de": "%@ Dinge gewählt",
+    "es": "%@ cosas elegidas",
+    "fr": "%@ éléments choisis",
+    "pt-BR": "%@ itens escolhidos",
+    "it": "%@ elementi scelti",
+    "ja": "%@つ選択中"
+  },
+  "Hide the list": {
+    "de": "Liste ausblenden",
+    "es": "Ocultar la lista",
+    "fr": "Masquer la liste",
+    "pt-BR": "Ocultar a lista",
+    "it": "Nascondi l'elenco",
+    "ja": "リストを閉じる"
+  },
+  "Change the list": {
+    "de": "Liste ändern",
+    "es": "Cambiar la lista",
+    "fr": "Modifier la liste",
+    "pt-BR": "Mudar a lista",
+    "it": "Cambia l'elenco",
+    "ja": "リストを変更"
+  },
+  "Say where, and see what to do": {
+    "de": "Sag, wo, und sieh, was zu tun ist",
+    "es": "Di dónde y mira qué hacer",
+    "fr": "Dis où, et vois quoi faire",
+    "pt-BR": "Diga onde e veja o que fazer",
+    "it": "Di dove e guarda cosa fare",
+    "ja": "場所を伝えて、すべきことを確認"
+  },
+  "Pain, head injury, illness, who to call": {
+    "de": "Schmerz, Kopfverletzung, Krankheit, wen du anrufen kannst",
+    "es": "Dolor, golpe en la cabeza, enfermedad, a quién llamar",
+    "fr": "Douleur, blessure à la tête, maladie, qui appeler",
+    "pt-BR": "Dor, pancada na cabeça, doença, para quem ligar",
+    "it": "Dolore, colpo alla testa, malattia, chi chiamare",
+    "ja": "痛み、頭のけが、病気、連絡先"
+  },
+  "Your profile and what your plan uses": {
+    "de": "Dein Profil und was dein Plan nutzt",
+    "es": "Tu perfil y lo que usa tu plan",
+    "fr": "Ton profil et ce que ton plan utilise",
+    "pt-BR": "Seu perfil e o que seu plano usa",
+    "it": "Il tuo profilo e ciò che usa il tuo piano",
+    "ja": "プロフィールとプランが使う情報"
+  },
+  "Your data as a file you own": {
+    "de": "Deine Daten als Datei, die dir gehört",
+    "es": "Tus datos en un archivo que es tuyo",
+    "fr": "Tes données dans un fichier qui t'appartient",
+    "pt-BR": "Seus dados em um arquivo que é seu",
+    "it": "I tuoi dati in un file tuo",
+    "ja": "あなたのデータを、あなたのファイルとして"
+  },
+  "Teams, athletes, assignments": {
+    "de": "Teams, Athleten, Aufgaben",
+    "es": "Equipos, atletas, asignaciones",
+    "fr": "Équipes, athlètes, séances assignées",
+    "pt-BR": "Equipes, atletas, atribuições",
+    "it": "Squadre, atleti, assegnazioni",
+    "ja": "チーム、選手、割り当て"
+  },
+  "The language of the app": {
+    "de": "Die Sprache der App",
+    "es": "El idioma de la app",
+    "fr": "La langue de l'app",
+    "pt-BR": "O idioma do app",
+    "it": "La lingua dell'app",
+    "ja": "アプリの言語"
+  },
+  "Light or dark": {
+    "de": "Hell oder dunkel",
+    "es": "Claro u oscuro",
+    "fr": "Clair ou sombre",
+    "pt-BR": "Claro ou escuro",
+    "it": "Chiaro o scuro",
+    "ja": "ライトまたはダーク"
+  },
+  "Short or Full: how many numbers you see": {
+    "de": "Kurz oder Voll: wie viele Zahlen du siehst",
+    "es": "Corto o Completo: cuántos números ves",
+    "fr": "Court ou Complet : combien de chiffres tu vois",
+    "pt-BR": "Curto ou Completo: quantos números você vê",
+    "it": "Breve o Completo: quanti numeri vedi",
+    "ja": "簡易か詳細か：表示される数字の量"
+  },
+  "The snow icon from December to February": {
+    "de": "Das Schneesymbol von Dezember bis Februar",
+    "es": "El icono de nieve de diciembre a febrero",
+    "fr": "L'icône de neige de décembre à février",
+    "pt-BR": "O ícone de neve de dezembro a fevereiro",
+    "it": "L'icona con la neve da dicembre a febbraio",
+    "ja": "12月から2月までの雪のアイコン"
+  },
+  "Whether your data is saved online": {
+    "de": "Ob deine Daten online gesichert sind",
+    "es": "Si tus datos están guardados en línea",
+    "fr": "Si tes données sont sauvegardées en ligne",
+    "pt-BR": "Se seus dados estão salvos on-line",
+    "it": "Se i tuoi dati sono salvati online",
+    "ja": "データがオンラインに保存されているか"
+  },
+  "Stop sharing a workout code": {
+    "de": "Einen Workout-Code nicht mehr teilen",
+    "es": "Dejar de compartir un código de entrenamiento",
+    "fr": "Arrêter de partager un code de séance",
+    "pt-BR": "Parar de compartilhar um código de treino",
+    "it": "Smetti di condividere un codice allenamento",
+    "ja": "ワークアウトコードの共有を止める"
+  },
+  "Forget the lessons you have learned": {
+    "de": "Gelernte Lektionen vergessen",
+    "es": "Olvidar las lecciones aprendidas",
+    "fr": "Oublier les leçons apprises",
+    "pt-BR": "Esquecer as lições aprendidas",
+    "it": "Dimentica le lezioni imparate",
+    "ja": "学んだレッスンを消す"
+  },
+  "Reminders, units, language, your data and account": {
+    "de": "Erinnerungen, Einheiten, Sprache, deine Daten und Konto",
+    "es": "Recordatorios, unidades, idioma, tus datos y cuenta",
+    "fr": "Rappels, unités, langue, tes données et compte",
+    "pt-BR": "Lembretes, unidades, idioma, seus dados e conta",
+    "it": "Promemoria, unità, lingua, i tuoi dati e account",
+    "ja": "リマインダー、単位、言語、データ、アカウント"
+  },
+  "Your check-ins, workouts and sets, practice logs, games, sports, pain reports and why each day's plan looked as it did, in a file you own. Not in the file: reflections, results, push-ups and your twin.": {
+    "de": "Deine Check-ins, Workouts und Sätze, Trainingsprotokolle, Spiele, Sportarten, Schmerzmeldungen und warum jeder Tagesplan so aussah, in einer Datei, die dir gehört. Nicht in der Datei: Rückblicke, Ergebnisse, Liegestütze und dein Twin.",
+    "es": "Tus chequeos, entrenamientos y series, registros de práctica, partidos, deportes, avisos de dolor y por qué cada plan diario fue así, en un archivo que es tuyo. No incluye: reflexiones, resultados, flexiones ni tu gemelo.",
+    "fr": "Tes bilans, séances et séries, journaux d'entraînement, matchs, sports, signalements de douleur et pourquoi chaque plan du jour était ainsi, dans un fichier qui t'appartient. Pas dans le fichier : bilans du soir, résultats, pompes et ton jumeau.",
+    "pt-BR": "Seus check-ins, treinos e séries, registros de prática, jogos, esportes, relatos de dor e por que cada plano do dia foi assim, em um arquivo que é seu. Não inclui: reflexões, resultados, flexões e seu gêmeo.",
+    "it": "I tuoi check-in, allenamenti e serie, registri degli allenamenti di squadra, partite, sport, segnalazioni di dolore e perché ogni piano giornaliero era così, in un file tuo. Non nel file: riflessioni, risultati, flessioni e il tuo gemello.",
+    "ja": "チェックイン、ワークアウトとセット、練習記録、試合、競技、痛みの報告、各日のプランがそうなった理由を、あなたのファイルとして。含まれないもの：振り返り、結果、腕立て伏せ、ツイン。"
+  },
+  "Delete your account?": {
+    "de": "Konto löschen?",
+    "es": "¿Eliminar tu cuenta?",
+    "fr": "Supprimer ton compte ?",
+    "pt-BR": "Excluir sua conta?",
+    "it": "Eliminare il tuo account?",
+    "ja": "アカウントを削除しますか？"
+  },
+  "Log out?": {
+    "de": "Abmelden?",
+    "es": "¿Cerrar sesión?",
+    "fr": "Se déconnecter ?",
+    "pt-BR": "Sair?",
+    "it": "Uscire?",
+    "ja": "ログアウトしますか？"
+  },
+  "Not everything is backed up": {
+    "de": "Nicht alles ist gesichert",
+    "es": "No todo está guardado",
+    "fr": "Tout n'est pas sauvegardé",
+    "pt-BR": "Nem tudo está salvo",
+    "it": "Non tutto è salvato",
+    "ja": "すべてがバックアップされているわけではありません"
+  },
+  "Search words: Reminders": {
+    "de": "Erinnerungen, Benachrichtigungen, Mitteilungen, Wecker, Uhrzeit",
+    "es": "recordatorios, notificaciones, avisos, alarma, hora",
+    "fr": "rappels, notifications, alertes, heure",
+    "pt-BR": "lembretes, notificações, avisos, alarme, horário",
+    "it": "promemoria, notifiche, avvisi, sveglia, orario",
+    "ja": "リマインダー, 通知, アラート, 時間"
+  },
+  "Search words: Log out": {
+    "de": "Abmelden, Ausloggen, Konto wechseln",
+    "es": "cerrar sesión, salir, desconectar",
+    "fr": "déconnexion, se déconnecter, quitter",
+    "pt-BR": "sair, deslogar, desconectar",
+    "it": "esci, disconnetti, logout",
+    "ja": "ログアウト, サインアウト"
+  },
+  "Search words: Delete account": {
+    "de": "Konto löschen, Account entfernen, Daten löschen",
+    "es": "eliminar cuenta, borrar cuenta, borrar datos",
+    "fr": "supprimer le compte, effacer, supprimer mes données",
+    "pt-BR": "excluir conta, apagar conta, apagar dados",
+    "it": "elimina account, cancella account, cancella dati",
+    "ja": "アカウント削除, 退会, データ削除"
+  },
+  "Search words: Past workouts": {
+    "de": "Verlauf, vergangene Workouts, Trainingshistorie, Kalender",
+    "es": "historial, entrenamientos pasados, calendario",
+    "fr": "historique, séances passées, calendrier",
+    "pt-BR": "histórico, treinos passados, calendário",
+    "it": "cronologia, allenamenti passati, calendario",
+    "ja": "履歴, 過去のワークアウト, カレンダー"
+  },
+  "Search words: Something hurts": {
+    "de": "Schmerz, tut weh, Knie, Knöchel, Rücken, Kopf, Schulter, Verletzung",
+    "es": "dolor, duele, rodilla, tobillo, espalda, cabeza, hombro, lesión",
+    "fr": "douleur, mal, genou, cheville, dos, tête, épaule, blessure",
+    "pt-BR": "dor, dói, joelho, tornozelo, costas, cabeça, ombro, lesão",
+    "it": "dolore, fa male, ginocchio, caviglia, schiena, testa, spalla, infortunio",
+    "ja": "痛み, 痛い, 膝, 足首, 背中, 頭, 肩, けが"
+  },
+  "Search words: Units": {
+    "de": "Einheiten, Gewicht, Kilogramm, Pfund, kg, lb",
+    "es": "unidades, peso, kilos, libras, kg, lb",
+    "fr": "unités, poids, kilos, livres, kg, lb",
+    "pt-BR": "unidades, peso, quilos, libras, kg, lb",
+    "it": "unità, peso, chili, libbre, kg, lb",
+    "ja": "単位, 重さ, キロ, ポンド, kg, lb"
+  },
+  "Search words: Language": {
+    "de": "Sprache, Deutsch, Englisch, Spanisch",
+    "es": "idioma, lengua, español, inglés",
+    "fr": "langue, français, anglais",
+    "pt-BR": "idioma, língua, português, inglês",
+    "it": "lingua, italiano, inglese",
+    "ja": "言語, 日本語, 英語"
+  },
+  "Search words: Safety & help": {
+    "de": "Sicherheit, Hilfe, Notfall, Arzt, Kopfverletzung, Gehirnerschütterung",
+    "es": "seguridad, ayuda, emergencia, médico, conmoción, golpe en la cabeza",
+    "fr": "sécurité, aide, urgence, médecin, commotion, tête",
+    "pt-BR": "segurança, ajuda, emergência, médico, concussão, cabeça",
+    "it": "sicurezza, aiuto, emergenza, medico, commozione, testa",
+    "ja": "安全, ヘルプ, 緊急, 医師, 脳しんとう"
+  },
+  "Full": {
+    "de": "Ausführlich",
+    "es": "Completo",
+    "fr": "Complet",
+    "pt-BR": "Completo",
+    "it": "Completo",
+    "ja": "詳しく"
+  },
+  "Full shows numbers and explanations right away.": {
+    "de": "Ausführlich zeigt Zahlen und Erklärungen sofort.",
+    "es": "Completo muestra números y explicaciones al momento.",
+    "fr": "Complet montre tout de suite les chiffres et les explications.",
+    "pt-BR": "Completo mostra números e explicações na hora.",
+    "it": "Completo mostra subito numeri e spiegazioni.",
+    "ja": "「詳しく」は数字と説明をすぐに表示します。"
+  },
+  "Show all": {
+    "de": "Alle anzeigen",
+    "es": "Mostrar todo",
+    "fr": "Tout afficher",
+    "pt-BR": "Mostrar tudo",
+    "it": "Mostra tutto",
+    "ja": "すべて表示"
+  },
+  "Delete everything on this phone?": {
+    "de": "Alles auf diesem Telefon löschen?",
+    "es": "¿Eliminar todo lo de este teléfono?",
+    "fr": "Tout supprimer sur ce téléphone ?",
+    "pt-BR": "Excluir tudo neste telefone?",
+    "it": "Eliminare tutto su questo telefono?",
+    "ja": "この電話のすべてを削除しますか？"
+  },
+  "How long you have done strength training": {
+    "de": "Wie lange du schon Krafttraining machst",
+    "es": "Cuánto tiempo llevas entrenando fuerza",
+    "fr": "Depuis combien de temps tu fais de la musculation",
+    "pt-BR": "Há quanto tempo você faz treino de força",
+    "it": "Da quanto tempo fai allenamento di forza",
+    "ja": "筋トレを続けている期間"
+  },
+  "Couldn't write the file.": {
+    "de": "Die Datei konnte nicht erstellt werden.",
+    "es": "No se pudo crear el archivo.",
+    "fr": "Impossible de créer le fichier.",
+    "pt-BR": "Não foi possível criar o arquivo.",
+    "it": "Impossibile creare il file.",
+    "ja": "ファイルを作成できませんでした。"
+  },
+  "Add a device": {
+    "de": "Gerät hinzufügen",
+    "es": "Añadir un dispositivo",
+    "fr": "Ajouter un appareil",
+    "pt-BR": "Adicionar um dispositivo",
+    "it": "Aggiungi un dispositivo",
+    "ja": "デバイスを追加"
+  },
+  "Search words: Practice days": {
+    "de": "Woche, Trainingstage, Training, Kalender, Termine",
+    "es": "semana, días de práctica, entrenamiento, calendario",
+    "fr": "semaine, jours d'entraînement, calendrier",
+    "pt-BR": "semana, dias de treino, calendário",
+    "it": "settimana, giorni di allenamento, calendario",
+    "ja": "週, 練習日, スケジュール"
+  },
+  "What are you looking for?": {
+    "de": "Was suchst du?",
+    "es": "¿Qué buscas?",
+    "fr": "Que cherches-tu ?",
+    "pt-BR": "O que você procura?",
+    "it": "Cosa cerchi?",
+    "ja": "何を探していますか？"
+  }
+}

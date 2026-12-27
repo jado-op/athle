@@ -1,0 +1,330 @@
+{
+ "Snow on your ATHLE icon?": {
+  "de": "Schnee auf deinem ATHLE-Symbol?",
+  "es": "¿Nieve en el icono de ATHLE?",
+  "fr": "De la neige sur l'icône ATHLE ?",
+  "pt-BR": "Neve no ícone do ATHLE?",
+  "it": "Neve sull'icona di ATHLE?",
+  "ja": "ATHLEのアイコンに雪を降らせますか？"
+ },
+ "Use it": {
+  "de": "Verwenden",
+  "es": "Usarlo",
+  "fr": "L'utiliser",
+  "pt-BR": "Usar",
+  "it": "Usalo",
+  "ja": "使う"
+ },
+ "No thanks": {
+  "de": "Nein danke",
+  "es": "No, gracias",
+  "fr": "Non merci",
+  "pt-BR": "Não, obrigado",
+  "it": "No, grazie",
+  "ja": "結構です"
+ },
+ "Two a day at most.": {
+  "de": "Höchstens zwei am Tag.",
+  "es": "Como mucho dos al día.",
+  "fr": "Deux par jour au maximum.",
+  "pt-BR": "No máximo duas por dia.",
+  "it": "Al massimo due al giorno.",
+  "ja": "1日に最大2回までです。"
+ },
+ "Morning": {
+  "de": "Morgens",
+  "es": "Mañana",
+  "fr": "Matin",
+  "pt-BR": "Manhã",
+  "it": "Mattina",
+  "ja": "朝"
+ },
+ "Today's plan": {
+  "de": "Der Plan für heute",
+  "es": "El plan de hoy",
+  "fr": "Le plan du jour",
+  "pt-BR": "O plano de hoje",
+  "it": "Il piano di oggi",
+  "ja": "今日のプラン"
+ },
+ "Evening": {
+  "de": "Abends",
+  "es": "Noche",
+  "fr": "Soir",
+  "pt-BR": "Noite",
+  "it": "Sera",
+  "ja": "夜"
+ },
+ "Tomorrow's plan and how today was": {
+  "de": "Der Plan für morgen und wie der Tag war",
+  "es": "El plan de mañana y cómo fue hoy",
+  "fr": "Le plan de demain et comment s'est passée la journée",
+  "pt-BR": "O plano de amanhã e como foi o dia",
+  "it": "Il piano di domani e com'è andata oggi",
+  "ja": "明日のプランと今日の振り返り"
+ },
+ "The evening before %@ day": {
+  "de": "Am Abend vor dem %@-Tag",
+  "es": "La tarde-noche antes del día de %@",
+  "fr": "La veille au soir du jour de %@",
+  "pt-BR": "A noite antes do dia de %@",
+  "it": "La sera prima del giorno di %@",
+  "ja": "%@の日の前の晩"
+ },
+ "A short note the night before": {
+  "de": "Eine kurze Nachricht am Abend davor",
+  "es": "Una nota breve la noche anterior",
+  "fr": "Un court message la veille au soir",
+  "pt-BR": "Uma nota curta na noite anterior",
+  "it": "Una breve nota la sera prima",
+  "ja": "前の晩に短いお知らせ"
+ },
+ "Bedtime": {
+  "de": "Schlafenszeit",
+  "es": "Hora de dormir",
+  "fr": "Heure du coucher",
+  "pt-BR": "Hora de dormir",
+  "it": "Ora di andare a letto",
+  "ja": "就寝時間"
+ },
+ "30 minutes before, no sound": {
+  "de": "30 Minuten vorher, ohne Ton",
+  "es": "30 minutos antes, sin sonido",
+  "fr": "30 minutes avant, sans son",
+  "pt-BR": "30 minutos antes, sem som",
+  "it": "30 minuti prima, senza suono",
+  "ja": "30分前、音なし"
+ },
+ "Fit my day": {
+  "de": "An meinen Tag anpassen",
+  "es": "Adaptar a mi día",
+  "fr": "Adapter à ma journée",
+  "pt-BR": "Ajustar ao meu dia",
+  "it": "Adatta alla mia giornata",
+  "ja": "1日に合わせる"
+ },
+ "Later at weekends, after %@": {
+  "de": "Am Wochenende später, nach dem %@",
+  "es": "Más tarde en fin de semana, después del %@",
+  "fr": "Plus tard le week-end, après le %@",
+  "pt-BR": "Mais tarde nos fins de semana, depois do %@",
+  "it": "Più tardi nel fine settimana, dopo l'%@",
+  "ja": "週末は遅めに、%@の後"
+ },
+ "Example: Today, strength, 40 min. Tap to check in.": {
+  "de": "Beispiel: Heute Kraft, 40 Min. Tippe zum Einchecken.",
+  "es": "Ejemplo: Hoy, fuerza, 40 min. Toca para hacer el check-in.",
+  "fr": "Exemple : Aujourd'hui, force, 40 min. Touche pour faire ton check-in.",
+  "pt-BR": "Exemplo: Hoje, força, 40 min. Toque para fazer o check-in.",
+  "it": "Esempio: Oggi, forza, 40 min. Tocca per fare il check-in.",
+  "ja": "例：今日は筋力、40分。タップしてチェックイン。"
+ },
+ "Example: Tomorrow, strength, 40 min. Sleep well.": {
+  "de": "Beispiel: Morgen Kraft, 40 Min. Schlaf gut.",
+  "es": "Ejemplo: Mañana, fuerza, 40 min. Que duermas bien.",
+  "fr": "Exemple : Demain, force, 40 min. Dors bien.",
+  "pt-BR": "Exemplo: Amanhã, força, 40 min. Durma bem.",
+  "it": "Esempio: Domani, forza, 40 min. Dormi bene.",
+  "ja": "例：明日は筋力、40分。おやすみなさい。"
+ },
+ "What do you want to get better at?": {
+  "de": "Worin willst du besser werden?",
+  "es": "¿En qué quieres mejorar?",
+  "fr": "Dans quoi veux-tu progresser ?",
+  "pt-BR": "No que você quer melhorar?",
+  "it": "In cosa vuoi migliorare?",
+  "ja": "何を上達させたいですか？"
+ },
+ "Pick up to %lld.": {
+  "de": "Wähle bis zu %lld.",
+  "es": "Elige hasta %lld.",
+  "fr": "Choisis-en jusqu'à %lld.",
+  "pt-BR": "Escolha até %lld.",
+  "it": "Scegline fino a %lld.",
+  "ja": "最大%lld個まで選べます。"
+ },
+ "Faster": {
+  "de": "Schneller",
+  "es": "Más rápido",
+  "fr": "Plus vite",
+  "pt-BR": "Mais rápido",
+  "it": "Più veloce",
+  "ja": "もっと速く"
+ },
+ "Stronger": {
+  "de": "Stärker",
+  "es": "Más fuerte",
+  "fr": "Plus fort",
+  "pt-BR": "Mais forte",
+  "it": "Più forte",
+  "ja": "もっと強く"
+ },
+ "Jump higher": {
+  "de": "Höher springen",
+  "es": "Saltar más alto",
+  "fr": "Sauter plus haut",
+  "pt-BR": "Pular mais alto",
+  "it": "Saltare più in alto",
+  "ja": "もっと高く跳ぶ"
+ },
+ "Last longer": {
+  "de": "Länger durchhalten",
+  "es": "Aguantar más",
+  "fr": "Tenir plus longtemps",
+  "pt-BR": "Aguentar mais",
+  "it": "Resistere più a lungo",
+  "ja": "もっと長く持たせる"
+ },
+ "Move better": {
+  "de": "Besser bewegen",
+  "es": "Moverme mejor",
+  "fr": "Mieux bouger",
+  "pt-BR": "Me mover melhor",
+  "it": "Muovermi meglio",
+  "ja": "動きを良くする"
+ },
+ "My sport's skills": {
+  "de": "Fähigkeiten in meinem Sport",
+  "es": "Habilidades de mi deporte",
+  "fr": "Techniques de mon sport",
+  "pt-BR": "Habilidades do meu esporte",
+  "it": "Abilità del mio sport",
+  "ja": "自分の競技のスキル"
+ },
+ "Top speed": {
+  "de": "Höchstgeschwindigkeit",
+  "es": "Velocidad máxima",
+  "fr": "Vitesse de pointe",
+  "pt-BR": "Velocidade máxima",
+  "it": "Velocità massima",
+  "ja": "最高速度"
+ },
+ "Quick turns": {
+  "de": "Schnelle Richtungswechsel",
+  "es": "Giros rápidos",
+  "fr": "Virages rapides",
+  "pt-BR": "Giros rápidos",
+  "it": "Cambi di direzione rapidi",
+  "ja": "素早い方向転換"
+ },
+ "Strong for my size": {
+  "de": "Stark für mein Gewicht",
+  "es": "Fuerte para mi tamaño",
+  "fr": "Fort pour mon gabarit",
+  "pt-BR": "Forte para o meu tamanho",
+  "it": "Forte per la mia taglia",
+  "ja": "体格のわりに強く"
+ },
+ "Power": {
+  "de": "Explosivkraft",
+  "es": "Potencia",
+  "fr": "Puissance",
+  "pt-BR": "Potência",
+  "it": "Potenza",
+  "ja": "パワー"
+ },
+ "Easy endurance": {
+  "de": "Leichte Ausdauer",
+  "es": "Resistencia fácil",
+  "fr": "Endurance facile",
+  "pt-BR": "Resistência leve",
+  "it": "Resistenza facile",
+  "ja": "楽な持久力"
+ },
+ "Better movement": {
+  "de": "Bessere Beweglichkeit",
+  "es": "Mejor movilidad",
+  "fr": "Meilleure mobilité",
+  "pt-BR": "Melhor mobilidade",
+  "it": "Mobilità migliore",
+  "ja": "より良い可動性"
+ },
+ "Recovery": {
+  "de": "Erholung",
+  "es": "Recuperación",
+  "fr": "Récupération",
+  "pt-BR": "Recuperação",
+  "it": "Recupero",
+  "ja": "リカバリー"
+ },
+ "More goals": {
+  "de": "Mehr Ziele",
+  "es": "Más objetivos",
+  "fr": "Plus d'objectifs",
+  "pt-BR": "Mais objetivos",
+  "it": "Altri obiettivi",
+  "ja": "他の目標"
+ },
+ "Get better at a skill": {
+  "de": "Besser in einer Fähigkeit werden",
+  "es": "Mejora una habilidad",
+  "fr": "Progresse dans une technique",
+  "pt-BR": "Melhore uma habilidade",
+  "it": "Migliora un'abilità",
+  "ja": "スキルを上達させる"
+ },
+ "Your skills": {
+  "de": "Deine Fähigkeiten",
+  "es": "Tus habilidades",
+  "fr": "Tes techniques",
+  "pt-BR": "Suas habilidades",
+  "it": "Le tue abilità",
+  "ja": "あなたのスキル"
+ },
+ "Ready by %@": {
+  "de": "Bereit bis %@",
+  "es": "Listo para el %@",
+  "fr": "Prêt pour le %@",
+  "pt-BR": "Pronto até %@",
+  "it": "Pronto entro %@",
+  "ja": "%@までに仕上げる"
+ },
+ "Day %lld %@": {
+  "de": "Tag %lld %@",
+  "es": "Día %lld %@",
+  "fr": "Jour %lld %@",
+  "pt-BR": "Dia %lld %@",
+  "it": "Giorno %lld %@",
+  "ja": "%lld日目 %@"
+ },
+ "Start": {
+  "de": "Starten",
+  "es": "Empezar",
+  "fr": "Commencer",
+  "pt-BR": "Começar",
+  "it": "Inizia",
+  "ja": "開始"
+ },
+ "Why these exercises?": {
+  "de": "Warum diese Übungen?",
+  "es": "¿Por qué estos ejercicios?",
+  "fr": "Pourquoi ces exercices ?",
+  "pt-BR": "Por que estes exercícios?",
+  "it": "Perché questi esercizi?",
+  "ja": "なぜこのエクササイズ？"
+ },
+ "Added. Today's drills are on Home.": {
+  "de": "Hinzugefügt. Die Übungen für heute sind auf Home.",
+  "es": "Añadido. Los ejercicios de hoy están en Inicio.",
+  "fr": "Ajouté. Les exercices du jour sont sur Accueil.",
+  "pt-BR": "Adicionado. Os exercícios de hoje estão na Home.",
+  "it": "Aggiunto. Gli esercizi di oggi sono nella Home.",
+  "ja": "追加しました。今日のドリルはホームにあります。"
+ },
+ "Add to my days": {
+  "de": "Zu meinen Tagen hinzufügen",
+  "es": "Añadir a mis días",
+  "fr": "Ajouter à mes jours",
+  "pt-BR": "Adicionar aos meus dias",
+  "it": "Aggiungi ai miei giorni",
+  "ja": "自分の日に追加"
+ },
+ "%lld of %lld free plans left this month.": {
+  "de": "Noch %lld von %lld kostenlosen Plänen in diesem Monat.",
+  "es": "Quedan %lld de %lld planes gratis este mes.",
+  "fr": "Il reste %lld plans gratuits sur %lld ce mois-ci.",
+  "pt-BR": "Restam %lld de %lld planos grátis neste mês.",
+  "it": "Restano %lld piani gratuiti su %lld questo mese.",
+  "ja": "今月の無料プランはあと%lld個（全%lld個）です。"
+ }
+}

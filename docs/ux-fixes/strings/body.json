@@ -1,0 +1,1682 @@
+{
+ "%@ check-ins this week.": {
+  "de": "%@ Check-ins diese Woche.",
+  "es": "%@ check-ins esta semana.",
+  "fr": "%@ check-ins cette semaine.",
+  "pt-BR": "%@ check-ins nesta semana.",
+  "it": "%@ check-in questa settimana.",
+  "ja": "今週のチェックインは%@回。"
+ },
+ "%@ min, %@": {
+  "de": "%@ Min., %@",
+  "es": "%@ min, %@",
+  "fr": "%@ min, %@",
+  "pt-BR": "%@ min, %@",
+  "it": "%@ min, %@",
+  "ja": "%@分、%@"
+ },
+ "%@ min, not rated": {
+  "de": "%@ Min., nicht bewertet",
+  "es": "%@ min, sin valorar",
+  "fr": "%@ min, pas noté",
+  "pt-BR": "%@ min, sem avaliação",
+  "it": "%@ min, non valutato",
+  "ja": "%@分、未評価"
+ },
+ "%@ min. How hard was it?": {
+  "de": "%@ Min. Wie hart war es?",
+  "es": "%@ min. ¿Qué tan duro fue?",
+  "fr": "%@ min. C'était dur comment ?",
+  "pt-BR": "%@ min. Foi muito puxado?",
+  "it": "%@ min. Quanto è stato duro?",
+  "ja": "%@分。どれくらいきつかった？"
+ },
+ "%@ ms, usually %@": {
+  "de": "%@ ms, sonst %@",
+  "es": "%@ ms, normalmente %@",
+  "fr": "%@ ms, d'habitude %@",
+  "pt-BR": "%@ ms, normalmente %@",
+  "it": "%@ ms, di solito %@",
+  "ja": "%@ ms、普段は%@"
+ },
+ "%@ new": {
+  "de": "%@ neu",
+  "es": "%@ nuevas",
+  "fr": "%@ nouveautés",
+  "pt-BR": "%@ novas",
+  "it": "%@ novità",
+  "ja": "新着%@"
+ },
+ "%@ of %@": {
+  "de": "%@ von %@",
+  "es": "%@ de %@",
+  "fr": "%@ sur %@",
+  "pt-BR": "%@ de %@",
+  "it": "%@ su %@",
+  "ja": "%@/%@"
+ },
+ "%@ of %@ answered. Your answers are kept.": {
+  "de": "%@ von %@ beantwortet. Deine Antworten bleiben gespeichert.",
+  "es": "%@ de %@ respondidas. Tus respuestas se guardan.",
+  "fr": "%@ réponses sur %@. Tes réponses sont gardées.",
+  "pt-BR": "%@ de %@ respondidas. Suas respostas ficam salvas.",
+  "it": "%@ risposte su %@. Le tue risposte restano salvate.",
+  "ja": "%2$@問中%1$@問に回答済み。回答は保存されています。"
+ },
+ "%@ of %@ full check-ins": {
+  "de": "%@ von %@ vollständigen Check-ins",
+  "es": "%@ de %@ check-ins completos",
+  "fr": "%@ check-ins complets sur %@",
+  "pt-BR": "%@ de %@ check-ins completos",
+  "it": "%@ check-in completi su %@",
+  "ja": "完全なチェックイン %@/%@回"
+ },
+ "%@ of %@ full check-ins. One tap doesn't count here.": {
+  "de": "%@ von %@ vollständigen Check-ins. Ein einzelner Tipp zählt hier nicht.",
+  "es": "%@ de %@ check-ins completos. Un solo toque no cuenta aquí.",
+  "fr": "%@ check-ins complets sur %@. Un simple appui ne compte pas ici.",
+  "pt-BR": "%@ de %@ check-ins completos. Um toque só não conta aqui.",
+  "it": "%@ check-in completi su %@. Un solo tocco qui non conta.",
+  "ja": "完全なチェックイン %@/%@回。ワンタップの回答はここでは数えません。"
+ },
+ "%@ of %@ full check-ins. You see it tomorrow morning.": {
+  "de": "%@ von %@ vollständigen Check-ins. Morgen früh siehst du es.",
+  "es": "%@ de %@ check-ins completos. Lo verás mañana por la mañana.",
+  "fr": "%@ check-ins complets sur %@. Tu le verras demain matin.",
+  "pt-BR": "%@ de %@ check-ins completos. Você vê amanhã de manhã.",
+  "it": "%@ check-in completi su %@. Lo vedi domani mattina.",
+  "ja": "完全なチェックイン %@/%@回。明日の朝に表示されます。"
+ },
+ "%@ of 10": {
+  "de": "%@ von 10",
+  "es": "%@ de 10",
+  "fr": "%@ sur 10",
+  "pt-BR": "%@ de 10",
+  "it": "%@ su 10",
+  "ja": "%@/10"
+ },
+ "%@ of 14 nights. Then you see what's normal for you.": {
+  "de": "%@ von 14 Nächten. Dann siehst du, was für dich normal ist.",
+  "es": "%@ de 14 noches. Luego verás qué es normal para ti.",
+  "fr": "%@ nuits sur 14. Ensuite tu verras ce qui est normal pour toi.",
+  "pt-BR": "%@ de 14 noites. Depois você vê o que é normal para você.",
+  "it": "%@ notti su 14. Poi vedi cosa è normale per te.",
+  "ja": "%@/14夜。そのあと、あなたの普段がわかります。"
+ },
+ "%@ questions about you": {
+  "de": "%@ Fragen über dich",
+  "es": "%@ preguntas sobre ti",
+  "fr": "%@ questions sur toi",
+  "pt-BR": "%@ perguntas sobre você",
+  "it": "%@ domande su di te",
+  "ja": "あなたについての質問 %@問"
+ },
+ "%@ questions left": {
+  "de": "Noch %@ Fragen",
+  "es": "Quedan %@ preguntas",
+  "fr": "Encore %@ questions",
+  "pt-BR": "Faltam %@ perguntas",
+  "it": "Mancano %@ domande",
+  "ja": "残り%@問"
+ },
+ "%@ this week": {
+  "de": "%@ diese Woche",
+  "es": "%@ esta semana",
+  "fr": "%@ cette semaine",
+  "pt-BR": "%@ nesta semana",
+  "it": "%@ questa settimana",
+  "ja": "今週は%@"
+ },
+ "%@ weeks of your data.": {
+  "de": "%@ Wochen deiner Daten.",
+  "es": "%@ semanas de tus datos.",
+  "fr": "%@ semaines de tes données.",
+  "pt-BR": "%@ semanas dos seus dados.",
+  "it": "%@ settimane dei tuoi dati.",
+  "ja": "%@週間分のデータ。"
+ },
+ "%@, usually %@": {
+  "de": "%@, sonst %@",
+  "es": "%@, normalmente %@",
+  "fr": "%@, d'habitude %@",
+  "pt-BR": "%@, normalmente %@",
+  "it": "%@, di solito %@",
+  "ja": "%@、普段は%@"
+ },
+ "%@: day %@ of 10 back. Light work only.": {
+  "de": "%@: Tag %@ von 10 nach den Schmerzen. Nur leicht.",
+  "es": "%@: día %@ de 10 de vuelta. Solo trabajo ligero.",
+  "fr": "%@ : jour %@ sur 10 de reprise. Travail léger seulement.",
+  "pt-BR": "%@: dia %@ de 10 de volta. Só treino leve.",
+  "it": "%@: giorno %@ di 10 dal rientro. Solo lavoro leggero.",
+  "ja": "%@：復帰%@日目（全10日）。軽い運動だけ。"
+ },
+ "%@: day %@ of 10 back. No new bests yet.": {
+  "de": "%@: Tag %@ von 10 nach den Schmerzen. Noch keine neuen Bestwerte.",
+  "es": "%@: día %@ de 10 de vuelta. Aún sin nuevas marcas.",
+  "fr": "%@ : jour %@ sur 10 de reprise. Pas encore de nouveaux records.",
+  "pt-BR": "%@: dia %@ de 10 de volta. Ainda sem novos recordes.",
+  "it": "%@: giorno %@ di 10 dal rientro. Ancora niente nuovi record.",
+  "ja": "%@：復帰%@日目（全10日）。自己ベストはまだ狙わない。"
+ },
+ "%@: day %@ of 10 back. One set fewer.": {
+  "de": "%@: Tag %@ von 10 nach den Schmerzen. Ein Satz weniger.",
+  "es": "%@: día %@ de 10 de vuelta. Una serie menos.",
+  "fr": "%@ : jour %@ sur 10 de reprise. Une série de moins.",
+  "pt-BR": "%@: dia %@ de 10 de volta. Uma série a menos.",
+  "it": "%@: giorno %@ di 10 dal rientro. Una serie in meno.",
+  "ja": "%@：復帰%@日目（全10日）。1セット少なめ。"
+ },
+ "%@: ready on %@": {
+  "de": "%@: bereit am %@",
+  "es": "%@: listo el %@",
+  "fr": "%@ : prêt %@",
+  "pt-BR": "%@: pronto na %@",
+  "it": "%@: pronto %@",
+  "ja": "%@：%@に回復"
+ },
+ "%@: ready tomorrow": {
+  "de": "%@: morgen bereit",
+  "es": "%@: listo mañana",
+  "fr": "%@ : prêt demain",
+  "pt-BR": "%@: pronto amanhã",
+  "it": "%@: pronto domani",
+  "ja": "%@：明日回復"
+ },
+ "1 check-in this week.": {
+  "de": "1 Check-in diese Woche.",
+  "es": "1 check-in esta semana.",
+  "fr": "1 check-in cette semaine.",
+  "pt-BR": "1 check-in nesta semana.",
+  "it": "1 check-in questa settimana.",
+  "ja": "今週のチェックインは1回。"
+ },
+ "1 is ready, 4 is very tired.": {
+  "de": "1 heißt erholt, 4 sehr müde.",
+  "es": "1 es listo, 4 es muy cansado.",
+  "fr": "1 = prêt, 4 = très fatigué.",
+  "pt-BR": "1 é pronto, 4 é muito cansado.",
+  "it": "1 è pronto, 4 è molto stanco.",
+  "ja": "1は回復済み、4はとても疲れている状態です。"
+ },
+ "1 question about you": {
+  "de": "1 Frage über dich",
+  "es": "1 pregunta sobre ti",
+  "fr": "1 question sur toi",
+  "pt-BR": "1 pergunta sobre você",
+  "it": "1 domanda su di te",
+  "ja": "あなたについての質問 1問"
+ },
+ "1 question left": {
+  "de": "Noch 1 Frage",
+  "es": "Queda 1 pregunta",
+  "fr": "Encore 1 question",
+  "pt-BR": "Falta 1 pergunta",
+  "it": "Manca 1 domanda",
+  "ja": "残り1問"
+ },
+ "1 week": {
+  "de": "1 Woche",
+  "es": "1 semana",
+  "fr": "1 semaine",
+  "pt-BR": "1 semana",
+  "it": "1 settimana",
+  "ja": "1週間"
+ },
+ "1 week of your data.": {
+  "de": "1 Woche deiner Daten.",
+  "es": "1 semana de tus datos.",
+  "fr": "1 semaine de tes données.",
+  "pt-BR": "1 semana dos seus dados.",
+  "it": "1 settimana dei tuoi dati.",
+  "ja": "1週間分のデータ。"
+ },
+ "3 months": {
+  "de": "3 Monate",
+  "es": "3 meses",
+  "fr": "3 mois",
+  "pt-BR": "3 meses",
+  "it": "3 mesi",
+  "ja": "3か月"
+ },
+ "4 weeks": {
+  "de": "4 Wochen",
+  "es": "4 semanas",
+  "fr": "4 semaines",
+  "pt-BR": "4 semanas",
+  "it": "4 settimane",
+  "ja": "4週間"
+ },
+ "7 days": {
+  "de": "7 Tage",
+  "es": "7 días",
+  "fr": "7 jours",
+  "pt-BR": "7 dias",
+  "it": "7 giorni",
+  "ja": "7日間"
+ },
+ "A few more check-ins, and ATHLE sees how your head is doing.": {
+  "de": "Noch ein paar Check-ins, dann sieht ATHLE, wie es deinem Kopf geht.",
+  "es": "Unos check-ins más y ATHLE verá cómo está tu cabeza.",
+  "fr": "Encore quelques check-ins et ATHLE verra comment va ta tête.",
+  "pt-BR": "Mais alguns check-ins e o ATHLE vê como está sua cabeça.",
+  "it": "Ancora qualche check-in e ATHLE vede come sta la tua testa.",
+  "ja": "あと数回のチェックインで、ATHLEに心の調子が見えてきます。"
+ },
+ "A line shows up once there is enough behind it. Something that stops being true goes away.": {
+  "de": "Eine Zeile erscheint, wenn genug dahintersteht. Was nicht mehr stimmt, verschwindet.",
+  "es": "Una línea aparece cuando hay suficiente detrás. Lo que deja de ser cierto desaparece.",
+  "fr": "Une ligne apparaît quand il y a assez de données. Ce qui n'est plus vrai disparaît.",
+  "pt-BR": "Uma linha aparece quando há dados suficientes. O que deixa de ser verdade some.",
+  "it": "Una riga compare quando ci sono abbastanza dati. Ciò che non è più vero sparisce.",
+  "ja": "十分な記録がそろうと行が表示されます。当てはまらなくなったものは消えます。"
+ },
+ "ATHLE is getting to know you.": {
+  "de": "ATHLE lernt dich gerade kennen.",
+  "es": "ATHLE te está conociendo.",
+  "fr": "ATHLE apprend à te connaître.",
+  "pt-BR": "O ATHLE está conhecendo você.",
+  "it": "ATHLE ti sta conoscendo.",
+  "ja": "ATHLEはあなたのことを学んでいます。"
+ },
+ "ATHLE learned something about you:": {
+  "de": "ATHLE hat etwas über dich gelernt:",
+  "es": "ATHLE aprendió algo sobre ti:",
+  "fr": "ATHLE a appris quelque chose sur toi :",
+  "pt-BR": "O ATHLE aprendeu algo sobre você:",
+  "it": "ATHLE ha imparato qualcosa su di te:",
+  "ja": "ATHLEがあなたについて学んだこと："
+ },
+ "After a week of full check-ins": {
+  "de": "Nach einer Woche mit vollständigen Check-ins",
+  "es": "Tras una semana de check-ins completos",
+  "fr": "Après une semaine de check-ins complets",
+  "pt-BR": "Depois de uma semana de check-ins completos",
+  "it": "Dopo una settimana di check-in completi",
+  "ja": "完全なチェックイン1週間分のあと"
+ },
+ "After hard work, legs rest about three days, upper body two, core one. After easy work it's less. If yours need longer, ATHLE adds time.": {
+  "de": "Nach harter Arbeit ruhen die Beine etwa drei Tage, der Oberkörper zwei, der Rumpf einen. Nach leichter Arbeit weniger. Brauchen deine länger, gibt ATHLE mehr Zeit.",
+  "es": "Tras un trabajo duro, las piernas descansan unos tres días, el tren superior dos y el core uno. Tras uno ligero, menos. Si las tuyas necesitan más, ATHLE añade tiempo.",
+  "fr": "Après un gros effort, les jambes se reposent environ trois jours, le haut du corps deux, le tronc un. Après un effort léger, c'est moins. Si les tiennes ont besoin de plus, ATHLE ajoute du temps.",
+  "pt-BR": "Depois de treino pesado, as pernas descansam uns três dias, a parte superior dois, o core um. Depois de treino leve, menos. Se as suas precisam de mais, o ATHLE dá mais tempo.",
+  "it": "Dopo un lavoro duro le gambe riposano circa tre giorni, la parte alta due, il core uno. Dopo un lavoro leggero meno. Se le tue ne vogliono di più, ATHLE aggiunge tempo.",
+  "ja": "きつい運動のあと、脚は約3日、上半身は2日、体幹は1日休ませます。軽い運動ならもっと短くなります。あなたの脚にもっと必要なら、ATHLEが時間を足します。"
+ },
+ "After your first check-in": {
+  "de": "Nach deinem ersten Check-in",
+  "es": "Tras tu primer check-in",
+  "fr": "Après ton premier check-in",
+  "pt-BR": "Depois do seu primeiro check-in",
+  "it": "Dopo il tuo primo check-in",
+  "ja": "最初のチェックインのあと"
+ },
+ "After your first workout": {
+  "de": "Nach deinem ersten Workout",
+  "es": "Tras tu primer entreno",
+  "fr": "Après ta première séance",
+  "pt-BR": "Depois do seu primeiro treino",
+  "it": "Dopo il tuo primo workout",
+  "ja": "最初のワークアウトのあと"
+ },
+ "All health data": {
+  "de": "Alle Gesundheitsdaten",
+  "es": "Todos los datos de salud",
+  "fr": "Toutes les données de santé",
+  "pt-BR": "Todos os dados de saúde",
+  "it": "Tutti i dati di salute",
+  "ja": "すべてのヘルスデータ"
+ },
+ "All ready": {
+  "de": "Alles erholt",
+  "es": "Todo listo",
+  "fr": "Tout est prêt",
+  "pt-BR": "Tudo pronto",
+  "it": "Tutto pronto",
+  "ja": "すべて回復済み"
+ },
+ "All results": {
+  "de": "Alle Ergebnisse",
+  "es": "Todos los resultados",
+  "fr": "Tous les résultats",
+  "pt-BR": "Todos os resultados",
+  "it": "Tutti i risultati",
+  "ja": "すべての記録"
+ },
+ "All values": {
+  "de": "Alle Werte",
+  "es": "Todos los valores",
+  "fr": "Toutes les valeurs",
+  "pt-BR": "Todos os valores",
+  "it": "Tutti i valori",
+  "ja": "すべての値"
+ },
+ "Almost there": {
+  "de": "Fast geschafft",
+  "es": "Ya casi",
+  "fr": "Presque",
+  "pt-BR": "Quase lá",
+  "it": "Ci siamo quasi",
+  "ja": "あと少し"
+ },
+ "Almost there. %@: %@.": {
+  "de": "Fast geschafft. %@: %@.",
+  "es": "Ya casi. %@: %@.",
+  "fr": "Presque. %@ : %@.",
+  "pt-BR": "Quase lá. %@: %@.",
+  "it": "Ci siamo quasi. %@: %@.",
+  "ja": "あと少し。%@：%@。"
+ },
+ "Already allowed?": {
+  "de": "Schon erlaubt?",
+  "es": "¿Ya lo permitiste?",
+  "fr": "Déjà autorisé ?",
+  "pt-BR": "Já permitiu?",
+  "it": "Già consentito?",
+  "ja": "すでに許可しましたか？"
+ },
+ "As usual for you.": {
+  "de": "Für dich wie sonst.",
+  "es": "Como siempre para ti.",
+  "fr": "Comme d'habitude pour toi.",
+  "pt-BR": "Como sempre para você.",
+  "it": "Come al solito per te.",
+  "ja": "いつもどおりです。"
+ },
+ "Bigger dots = trained more": {
+  "de": "Größere Punkte = mehr trainiert",
+  "es": "Puntos más grandes = más entrenado",
+  "fr": "Plus gros points = plus travaillé",
+  "pt-BR": "Pontos maiores = treinou mais",
+  "it": "Punti più grandi = più allenato",
+  "ja": "点が大きいほど多く鍛えた部位"
+ },
+ "Breathing at night": {
+  "de": "Atmung in der Nacht",
+  "es": "Respiración nocturna",
+  "fr": "Respiration la nuit",
+  "pt-BR": "Respiração à noite",
+  "it": "Respiro di notte",
+  "ja": "夜の呼吸"
+ },
+ "Check Settings, Health, Data Access & Devices, ATHLE.": {
+  "de": "Schau unter Einstellungen, Health, Datenzugriff & Geräte, ATHLE.",
+  "es": "Mira en Ajustes, Salud, Acceso a datos y dispositivos, ATHLE.",
+  "fr": "Regarde dans Réglages, Santé, Accès aux données et appareils, ATHLE.",
+  "pt-BR": "Veja em Ajustes, Saúde, Acesso a Dados e Dispositivos, ATHLE.",
+  "it": "Controlla Impostazioni, Salute, Accesso ai dati e dispositivi, ATHLE.",
+  "ja": "「設定」→「ヘルスケア」→「データアクセスとデバイス」→「ATHLE」を確認してください。"
+ },
+ "Check in to see how rested you are.": {
+  "de": "Mach den Check-in, dann siehst du, wie erholt du bist.",
+  "es": "Haz el check-in para ver cuánto descansaste.",
+  "fr": "Fais le check-in pour voir si tu as bien récupéré.",
+  "pt-BR": "Faça o check-in para ver o quanto você descansou.",
+  "it": "Fai il check-in per vedere quanto sei riposato.",
+  "ja": "チェックインすると、どれくらい休めたかがわかります。"
+ },
+ "Coaches, parents and teammates never see this page. Your backup of it is encrypted.": {
+  "de": "Coaches, Eltern und Mitspieler sehen diese Seite nie. Dein Backup davon ist verschlüsselt.",
+  "es": "Entrenadores, padres y compañeros nunca ven esta página. Tu copia de seguridad está cifrada.",
+  "fr": "Les coachs, les parents et les coéquipiers ne voient jamais cette page. Ta sauvegarde est chiffrée.",
+  "pt-BR": "Treinadores, pais e colegas de time nunca veem esta página. Seu backup dela é criptografado.",
+  "it": "Coach, genitori e compagni non vedono mai questa pagina. Il tuo backup è cifrato.",
+  "ja": "コーチ、保護者、チームメイトがこのページを見ることはありません。バックアップは暗号化されています。"
+ },
+ "Connect a watch": {
+  "de": "Uhr verbinden",
+  "es": "Conectar un reloj",
+  "fr": "Connecter une montre",
+  "pt-BR": "Conectar um relógio",
+  "it": "Collega un orologio",
+  "ja": "ウォッチをつなぐ"
+ },
+ "Connect a watch or phone": {
+  "de": "Uhr oder Handy verbinden",
+  "es": "Conectar reloj o teléfono",
+  "fr": "Connecter montre ou téléphone",
+  "pt-BR": "Conectar relógio ou celular",
+  "it": "Collega orologio o telefono",
+  "ja": "ウォッチかスマホをつなぐ"
+ },
+ "Connect your watch or phone": {
+  "de": "Verbinde deine Uhr oder dein Handy",
+  "es": "Conecta tu reloj o teléfono",
+  "fr": "Connecte ta montre ou ton téléphone",
+  "pt-BR": "Conecte seu relógio ou celular",
+  "it": "Collega il tuo orologio o telefono",
+  "ja": "ウォッチかスマホをつなごう"
+ },
+ "Core almost ready": {
+  "de": "Rumpf fast erholt",
+  "es": "Core casi listo",
+  "fr": "Tronc presque prêt",
+  "pt-BR": "Core quase pronto",
+  "it": "Core quasi pronto",
+  "ja": "体幹はほぼ回復"
+ },
+ "Core ready": {
+  "de": "Rumpf erholt",
+  "es": "Core listo",
+  "fr": "Tronc prêt",
+  "pt-BR": "Core pronto",
+  "it": "Core pronto",
+  "ja": "体幹は回復済み"
+ },
+ "Core tired": {
+  "de": "Rumpf müde",
+  "es": "Core cansado",
+  "fr": "Tronc fatigué",
+  "pt-BR": "Core cansado",
+  "it": "Core stanco",
+  "ja": "体幹が疲れている"
+ },
+ "Core very tired": {
+  "de": "Rumpf sehr müde",
+  "es": "Core muy cansado",
+  "fr": "Tronc très fatigué",
+  "pt-BR": "Core muito cansado",
+  "it": "Core molto stanco",
+  "ja": "体幹がとても疲れている"
+ },
+ "Delete my answers and added records": {
+  "de": "Meine Antworten und eigenen Rekorde löschen",
+  "es": "Borrar mis respuestas y marcas añadidas",
+  "fr": "Supprimer mes réponses et les records ajoutés",
+  "pt-BR": "Apagar minhas respostas e recordes adicionados",
+  "it": "Elimina le mie risposte e i record aggiunti",
+  "ja": "回答と追加した記録を削除"
+ },
+ "Delete your answers and added records?": {
+  "de": "Deine Antworten und eigenen Rekorde löschen?",
+  "es": "¿Borrar tus respuestas y marcas añadidas?",
+  "fr": "Supprimer tes réponses et les records ajoutés ?",
+  "pt-BR": "Apagar suas respostas e recordes adicionados?",
+  "it": "Eliminare le tue risposte e i record aggiunti?",
+  "ja": "回答と追加した記録を削除しますか？"
+ },
+ "Do a full check-in": {
+  "de": "Vollständigen Check-in machen",
+  "es": "Hacer un check-in completo",
+  "fr": "Faire un check-in complet",
+  "pt-BR": "Fazer um check-in completo",
+  "it": "Fai un check-in completo",
+  "ja": "完全なチェックインをする"
+ },
+ "Endurance (VO2 max)": {
+  "de": "Ausdauer (VO2max)",
+  "es": "Resistencia (VO2 máx.)",
+  "fr": "Endurance (VO2 max)",
+  "pt-BR": "Resistência (VO2 máx.)",
+  "it": "Resistenza (VO2 max)",
+  "ja": "持久力（VO2 max）"
+ },
+ "Enough this week": {
+  "de": "Genug für diese Woche",
+  "es": "Suficiente esta semana",
+  "fr": "Assez pour cette semaine",
+  "pt-BR": "Suficiente nesta semana",
+  "it": "Abbastanza per questa settimana",
+  "ja": "今週はもう十分"
+ },
+ "Every exercise": {
+  "de": "Jede Übung",
+  "es": "Todos los ejercicios",
+  "fr": "Tous les exercices",
+  "pt-BR": "Todos os exercícios",
+  "it": "Ogni esercizio",
+  "ja": "すべての種目"
+ },
+ "Everything is about as usual.": {
+  "de": "Alles ist etwa wie sonst.",
+  "es": "Todo está más o menos como siempre.",
+  "fr": "Tout est à peu près comme d'habitude.",
+  "pt-BR": "Tudo está mais ou menos como sempre.",
+  "it": "È tutto più o meno come al solito.",
+  "ja": "すべてほぼいつもどおりです。"
+ },
+ "Fix what it read": {
+  "de": "Daten korrigieren",
+  "es": "Corregir lo que leyó",
+  "fr": "Corriger ce qui a été lu",
+  "pt-BR": "Corrigir o que foi lido",
+  "it": "Correggi i dati letti",
+  "ja": "読み取った内容を直す"
+ },
+ "From 67 % it says Good, from 34 % OK, below that Low. An ordinary morning is about 66 %.": {
+  "de": "Ab 67 % steht da Gut, ab 34 % OK, darunter Niedrig. Ein gewöhnlicher Morgen liegt bei etwa 66 %.",
+  "es": "Desde el 67 % dice Bien, desde el 34 % OK, por debajo Baja. Una mañana normal ronda el 66 %.",
+  "fr": "À partir de 67 %, c'est Bon, à partir de 34 % OK, en dessous Bas. Un matin ordinaire est autour de 66 %.",
+  "pt-BR": "A partir de 67 % aparece Bom, a partir de 34 % OK, abaixo disso Baixo. Uma manhã comum fica perto de 66 %.",
+  "it": "Dal 67 % dice Buono, dal 34 % OK, sotto Basso. Una mattina normale è intorno al 66 %.",
+  "ja": "67 %以上は「良い」、34 %以上は「OK」、それより下は「低い」。普段の朝は約66 %です。"
+ },
+ "From your tests.": {
+  "de": "Aus deinen Tests.",
+  "es": "De tus pruebas.",
+  "fr": "De tes tests.",
+  "pt-BR": "Dos seus testes.",
+  "it": "Dai tuoi test.",
+  "ja": "テストの記録から。"
+ },
+ "HRV counts most, then your check-in, then resting heart rate and sleep.": {
+  "de": "HRV zählt am meisten, dann dein Check-in, dann Ruhepuls und Schlaf.",
+  "es": "La HRV es lo que más cuenta, luego tu check-in, después el pulso en reposo y el sueño.",
+  "fr": "La HRV compte le plus, puis ton check-in, puis la fréquence cardiaque au repos et le sommeil.",
+  "pt-BR": "A HRV conta mais, depois seu check-in, depois a frequência de repouso e o sono.",
+  "it": "L'HRV conta di più, poi il tuo check-in, poi battito a riposo e sonno.",
+  "ja": "いちばん重視するのはHRV、次にチェックイン、その次に安静時心拍数と睡眠です。"
+ },
+ "HRV is short for heart rate variability.": {
+  "de": "HRV steht für Herzfrequenzvariabilität.",
+  "es": "HRV es la variabilidad de la frecuencia cardíaca.",
+  "fr": "HRV veut dire variabilité de la fréquence cardiaque.",
+  "pt-BR": "HRV é a variabilidade da frequência cardíaca.",
+  "it": "HRV sta per variabilità della frequenza cardiaca.",
+  "ja": "HRVは心拍変動の略です。"
+ },
+ "Hard training, short sleep, stress or a cold starting can push it up for a few days.": {
+  "de": "Hartes Training, wenig Schlaf, Stress oder eine beginnende Erkältung können ihn ein paar Tage erhöhen.",
+  "es": "Entrenar duro, dormir poco, el estrés o un resfriado que empieza pueden subirla unos días.",
+  "fr": "Un entraînement dur, peu de sommeil, du stress ou un rhume qui commence peuvent la faire monter quelques jours.",
+  "pt-BR": "Treino pesado, pouco sono, estresse ou um resfriado começando podem aumentá-la por alguns dias.",
+  "it": "Allenamento duro, poco sonno, stress o un raffreddore in arrivo possono alzarla per qualche giorno.",
+  "ja": "きつい練習、睡眠不足、ストレス、風邪のひき始めで数日上がることがあります。"
+ },
+ "Heart rate recovery": {
+  "de": "Herzfrequenz-Erholung",
+  "es": "Recuperación de la frecuencia cardíaca",
+  "fr": "Récupération de la fréquence cardiaque",
+  "pt-BR": "Recuperação da frequência cardíaca",
+  "it": "Recupero della frequenza cardiaca",
+  "ja": "心拍回復"
+ },
+ "Heart rate variability, last 3 nights: %@ milliseconds": {
+  "de": "Herzfrequenzvariabilität, letzte 3 Nächte: %@ Millisekunden",
+  "es": "Variabilidad del pulso, últimas 3 noches: %@ milisegundos",
+  "fr": "Variabilité de la fréquence cardiaque, 3 dernières nuits : %@ millisecondes",
+  "pt-BR": "Variabilidade da frequência cardíaca, últimas 3 noites: %@ milissegundos",
+  "it": "Variabilità della frequenza cardiaca, ultime 3 notti: %@ millisecondi",
+  "ja": "心拍変動、直近3夜：%@ミリ秒"
+ },
+ "Hidden.": {
+  "de": "Ausgeblendet.",
+  "es": "Oculta.",
+  "fr": "Masquée.",
+  "pt-BR": "Oculta.",
+  "it": "Nascosta.",
+  "ja": "非表示にしました。"
+ },
+ "Hidden. Your plan stops using it.": {
+  "de": "Ausgeblendet. Dein Plan nutzt es nicht mehr.",
+  "es": "Oculta. Tu plan deja de usarla.",
+  "fr": "Masquée. Ton plan ne l'utilise plus.",
+  "pt-BR": "Oculta. Seu plano deixa de usar.",
+  "it": "Nascosta. Il tuo piano non la usa più.",
+  "ja": "非表示にしました。プランでも使いません。"
+ },
+ "Hide this line": {
+  "de": "Zeile ausblenden",
+  "es": "Ocultar esta línea",
+  "fr": "Masquer cette ligne",
+  "pt-BR": "Ocultar esta linha",
+  "it": "Nascondi questa riga",
+  "ja": "この行を隠す"
+ },
+ "How ATHLE knows this": {
+  "de": "Woher ATHLE das weiß",
+  "es": "Cómo lo sabe ATHLE",
+  "fr": "Comment ATHLE le sait",
+  "pt-BR": "Como o ATHLE sabe disso",
+  "it": "Come lo sa ATHLE",
+  "ja": "ATHLEがこれを知っている理由"
+ },
+ "How much you've trained today. There is no target.": {
+  "de": "Wie viel du heute trainiert hast. Es gibt kein Ziel.",
+  "es": "Cuánto has entrenado hoy. No hay objetivo.",
+  "fr": "Combien tu t'es entraîné aujourd'hui. Il n'y a pas d'objectif.",
+  "pt-BR": "Quanto você treinou hoje. Não há meta.",
+  "it": "Quanto ti sei allenato oggi. Non c'è un obiettivo.",
+  "ja": "今日どれだけ練習したか。目標値はありません。"
+ },
+ "How often your heart beats in a minute while you rest. Only compare it with yourself.": {
+  "de": "Wie oft dein Herz in Ruhe pro Minute schlägt. Vergleiche es nur mit dir selbst.",
+  "es": "Cuántas veces late tu corazón por minuto en reposo. Compárala solo contigo.",
+  "fr": "Combien de fois ton cœur bat par minute au repos. Ne compare qu'avec toi-même.",
+  "pt-BR": "Quantas vezes seu coração bate por minuto em repouso. Compare só com você.",
+  "it": "Quante volte batte il cuore al minuto a riposo. Confrontala solo con te stesso.",
+  "ja": "安静時に心臓が1分間に打つ回数。比べるのは自分自身とだけ。"
+ },
+ "If ATHLE picks your gym workout, one night under 7 hours makes it shorter, and under 6 hours there is no heavy leg work.": {
+  "de": "Wählt ATHLE dein Gym-Workout, macht eine Nacht unter 7 Stunden es kürzer, unter 6 Stunden gibt es keine schwere Beinarbeit.",
+  "es": "Si ATHLE elige tu entreno de gimnasio, una noche de menos de 7 horas lo acorta, y con menos de 6 no hay trabajo pesado de piernas.",
+  "fr": "Si ATHLE choisit ta séance de salle, une nuit de moins de 7 heures la raccourcit, et sous 6 heures il n'y a pas de travail lourd des jambes.",
+  "pt-BR": "Se o ATHLE escolhe seu treino de academia, uma noite com menos de 7 horas o encurta, e com menos de 6 não há treino pesado de pernas.",
+  "it": "Se ATHLE sceglie il tuo workout in palestra, una notte sotto le 7 ore lo accorcia, e sotto le 6 niente lavoro pesante per le gambe.",
+  "ja": "ATHLEがジムのメニューを選ぶ場合、睡眠が7時間未満なら短くし、6時間未満なら重い脚トレはなしにします。"
+ },
+ "In danger, or thinking about hurting yourself?": {
+  "de": "In Gefahr, oder denkst du daran, dir etwas anzutun?",
+  "es": "¿Estás en peligro o piensas en hacerte daño?",
+  "fr": "En danger, ou tu penses à te faire du mal ?",
+  "pt-BR": "Em perigo ou pensando em se machucar?",
+  "it": "Sei in pericolo o pensi di farti del male?",
+  "ja": "危険な状況ですか？自分を傷つけたいと考えていますか？"
+ },
+ "It counts as higher after two mornings in a row, at least 3 beats over your normal.": {
+  "de": "Er zählt als erhöht nach zwei Morgen hintereinander, mindestens 3 Schläge über deinem Normalwert.",
+  "es": "Cuenta como más alta tras dos mañanas seguidas, al menos 3 latidos por encima de lo normal en ti.",
+  "fr": "Elle compte comme plus haute après deux matins de suite, au moins 3 battements au-dessus de ta normale.",
+  "pt-BR": "Conta como mais alta depois de duas manhãs seguidas, pelo menos 3 batimentos acima do seu normal.",
+  "it": "Conta come più alta dopo due mattine di fila, almeno 3 battiti sopra il tuo normale.",
+  "ja": "2日続けて朝の値が普段より3拍以上高いと「高い」と数えます。"
+ },
+ "Keep it": {
+  "de": "So lassen",
+  "es": "Dejarlo así",
+  "fr": "Garder",
+  "pt-BR": "Manter",
+  "it": "Lascia così",
+  "ja": "このままにする"
+ },
+ "Last 30 days": {
+  "de": "Letzte 30 Tage",
+  "es": "Últimos 30 días",
+  "fr": "30 derniers jours",
+  "pt-BR": "Últimos 30 dias",
+  "it": "Ultimi 30 giorni",
+  "ja": "直近30日"
+ },
+ "Last night by stage: deep %@, light %@, REM %@, awake %@": {
+  "de": "Letzte Nacht nach Phasen: tief %@, leicht %@, REM %@, wach %@",
+  "es": "Anoche por fases: profundo %@, ligero %@, REM %@, despierto %@",
+  "fr": "La nuit dernière par phase : profond %@, léger %@, REM %@, éveillé %@",
+  "pt-BR": "Última noite por fase: profundo %@, leve %@, REM %@, acordado %@",
+  "it": "Ultima notte per fasi: profondo %@, leggero %@, REM %@, sveglio %@",
+  "ja": "昨夜の睡眠段階：深い%@、浅い%@、レム%@、目覚め%@"
+ },
+ "Last night. ATHLE is still learning your normal.": {
+  "de": "Letzte Nacht. ATHLE lernt noch, was für dich normal ist.",
+  "es": "Anoche. ATHLE aún está aprendiendo qué es normal para ti.",
+  "fr": "La nuit dernière. ATHLE apprend encore ta normale.",
+  "pt-BR": "Última noite. O ATHLE ainda está aprendendo o seu normal.",
+  "it": "Ultima notte. ATHLE sta ancora imparando il tuo normale.",
+  "ja": "昨夜。ATHLEはまだあなたの普段を学習中です。"
+ },
+ "Last night. Usually %@.": {
+  "de": "Letzte Nacht. Sonst %@.",
+  "es": "Anoche. Normalmente %@.",
+  "fr": "La nuit dernière. D'habitude %@.",
+  "pt-BR": "Última noite. Normalmente %@.",
+  "it": "Ultima notte. Di solito %@.",
+  "ja": "昨夜。普段は%@。"
+ },
+ "Legs almost ready": {
+  "de": "Beine fast erholt",
+  "es": "Piernas casi listas",
+  "fr": "Jambes presque prêtes",
+  "pt-BR": "Pernas quase prontas",
+  "it": "Gambe quasi pronte",
+  "ja": "脚はほぼ回復"
+ },
+ "Legs ready": {
+  "de": "Beine erholt",
+  "es": "Piernas listas",
+  "fr": "Jambes prêtes",
+  "pt-BR": "Pernas prontas",
+  "it": "Gambe pronte",
+  "ja": "脚は回復済み"
+ },
+ "Log a workout or practice, and ATHLE shows which muscles need rest.": {
+  "de": "Trag ein Workout oder Training ein, dann zeigt ATHLE, welche Muskeln Pause brauchen.",
+  "es": "Registra un entreno o una práctica y ATHLE te muestra qué músculos necesitan descanso.",
+  "fr": "Note une séance ou un entraînement, et ATHLE montre quels muscles ont besoin de repos.",
+  "pt-BR": "Registre um treino, e o ATHLE mostra quais músculos precisam de descanso.",
+  "it": "Registra un workout o un allenamento e ATHLE mostra quali muscoli hanno bisogno di riposo.",
+  "ja": "ワークアウトか練習を記録すると、休ませたい筋肉がわかります。"
+ },
+ "Longer than usual for you.": {
+  "de": "Für dich länger als sonst.",
+  "es": "Más de lo habitual para ti.",
+  "fr": "Plus long que d'habitude pour toi.",
+  "pt-BR": "Mais do que o normal para você.",
+  "it": "Più del solito per te.",
+  "ja": "いつもより長めです。"
+ },
+ "Medium": {
+  "de": "Mittel",
+  "es": "Medio",
+  "fr": "Moyen",
+  "pt-BR": "Médio",
+  "it": "Medio",
+  "ja": "中くらい"
+ },
+ "Minutes times how hard it felt, added up on a scale from 0 to 10. Each extra hour counts a little less.": {
+  "de": "Minuten mal wie hart es sich angefühlt hat, zusammengezählt auf einer Skala von 0 bis 10. Jede weitere Stunde zählt etwas weniger.",
+  "es": "Minutos por lo duro que se sintió, sumados en una escala de 0 a 10. Cada hora extra cuenta un poco menos.",
+  "fr": "Les minutes multipliées par l'effort ressenti, additionnées sur une échelle de 0 à 10. Chaque heure en plus compte un peu moins.",
+  "pt-BR": "Minutos vezes o quanto foi puxado, somados numa escala de 0 a 10. Cada hora extra conta um pouco menos.",
+  "it": "Minuti per quanto è stato duro, sommati su una scala da 0 a 10. Ogni ora in più conta un po' meno.",
+  "ja": "時間×きつさを合計し、0〜10で表します。時間が長くなるほど、増え方は少しずつ小さくなります。"
+ },
+ "Minutes you didn't rate count as medium. If that's half of the day or more, you only see the minutes.": {
+  "de": "Minuten ohne Bewertung zählen als mittel. Ist das die Hälfte oder mehr, siehst du nur die Minuten.",
+  "es": "Los minutos sin valorar cuentan como medios. Si son la mitad o más, solo ves los minutos.",
+  "fr": "Les minutes sans note comptent comme moyennes. Si c'est la moitié ou plus, tu ne vois que les minutes.",
+  "pt-BR": "Minutos sem avaliação contam como médios. Se forem metade ou mais, você vê só os minutos.",
+  "it": "I minuti non valutati contano come medi. Se sono la metà o più, vedi solo i minuti.",
+  "ja": "評価していない時間は「中くらい」として数えます。それが半分以上のときは、時間だけを表示します。"
+ },
+ "More heart": {
+  "de": "Mehr zum Herz",
+  "es": "Más del corazón",
+  "fr": "Plus sur le cœur",
+  "pt-BR": "Mais do coração",
+  "it": "Altro sul cuore",
+  "ja": "心臓をもっと見る"
+ },
+ "More sleep": {
+  "de": "Mehr zum Schlaf",
+  "es": "Más del sueño",
+  "fr": "Plus sur le sommeil",
+  "pt-BR": "Mais do sono",
+  "it": "Altro sul sonno",
+  "ja": "睡眠をもっと見る"
+ },
+ "Needs %@ full check-ins, or a watch you've worn for two weeks.": {
+  "de": "Braucht %@ vollständige Check-ins oder eine Uhr, die du zwei Wochen getragen hast.",
+  "es": "Necesita %@ check-ins completos o un reloj que hayas llevado dos semanas.",
+  "fr": "Il faut %@ check-ins complets, ou une montre portée depuis deux semaines.",
+  "pt-BR": "Precisa de %@ check-ins completos ou de um relógio usado por duas semanas.",
+  "it": "Servono %@ check-in completi o un orologio indossato per due settimane.",
+  "ja": "完全なチェックイン%@回、または2週間着けたウォッチが必要です。"
+ },
+ "No night yet today": {
+  "de": "Heute noch keine Nacht",
+  "es": "Aún sin noche hoy",
+  "fr": "Pas encore de nuit aujourd'hui",
+  "pt-BR": "Ainda sem noite hoje",
+  "it": "Ancora nessuna notte oggi",
+  "ja": "今日の睡眠はまだありません"
+ },
+ "No reading": {
+  "de": "Kein Wert",
+  "es": "Sin dato",
+  "fr": "Pas de mesure",
+  "pt-BR": "Sem leitura",
+  "it": "Nessun valore",
+  "ja": "データなし"
+ },
+ "No reading in the last days.": {
+  "de": "Kein Wert aus den letzten Tagen.",
+  "es": "Sin datos de los últimos días.",
+  "fr": "Pas de mesure ces derniers jours.",
+  "pt-BR": "Sem leitura nos últimos dias.",
+  "it": "Nessun valore negli ultimi giorni.",
+  "ja": "ここ数日のデータがありません。"
+ },
+ "No training today. You reported a lot of pain. Tell a coach, athletic trainer or parent.": {
+  "de": "Heute kein Training. Du hast starke Schmerzen gemeldet. Sag es Coach, Physio oder Eltern.",
+  "es": "Hoy no entrenes. Dijiste que tienes mucho dolor. Díselo a un entrenador, fisio o a tus padres.",
+  "fr": "Pas d'entraînement aujourd'hui. Tu as signalé une forte douleur. Dis-le à un coach, un kiné ou un parent.",
+  "pt-BR": "Sem treino hoje. Você relatou muita dor. Conte a um treinador, fisioterapeuta ou aos seus pais.",
+  "it": "Niente allenamento oggi. Hai segnalato molto dolore. Dillo a un coach, a un fisioterapista o a un genitore.",
+  "ja": "今日は練習なし。強い痛みの報告がありました。コーチ、トレーナー、保護者に伝えてください。"
+ },
+ "No watch? Your phone still counts steps.": {
+  "de": "Keine Uhr? Dein Handy zählt trotzdem Schritte.",
+  "es": "¿Sin reloj? Tu teléfono también cuenta pasos.",
+  "fr": "Pas de montre ? Ton téléphone compte quand même les pas.",
+  "pt-BR": "Sem relógio? Seu celular também conta passos.",
+  "it": "Niente orologio? Il telefono conta comunque i passi.",
+  "ja": "ウォッチがなくても、スマホが歩数を数えます。"
+ },
+ "Not known yet": {
+  "de": "Noch nicht bekannt",
+  "es": "Aún no se sabe",
+  "fr": "Pas encore connu",
+  "pt-BR": "Ainda não se sabe",
+  "it": "Non ancora noto",
+  "ja": "まだわかりません"
+ },
+ "Nothing logged lately": {
+  "de": "Zuletzt nichts eingetragen",
+  "es": "Nada registrado últimamente",
+  "fr": "Rien de noté récemment",
+  "pt-BR": "Nada registrado ultimamente",
+  "it": "Niente di registrato di recente",
+  "ja": "最近の記録なし"
+ },
+ "Nothing logged today": {
+  "de": "Heute nichts eingetragen",
+  "es": "Nada registrado hoy",
+  "fr": "Rien de noté aujourd'hui",
+  "pt-BR": "Nada registrado hoje",
+  "it": "Niente di registrato oggi",
+  "ja": "今日の記録なし"
+ },
+ "One low morning means little. ATHLE looks at several.": {
+  "de": "Ein niedriger Morgen sagt wenig. ATHLE schaut sich mehrere an.",
+  "es": "Una mañana baja dice poco. ATHLE mira varias.",
+  "fr": "Un seul matin bas ne veut pas dire grand-chose. ATHLE en regarde plusieurs.",
+  "pt-BR": "Uma manhã baixa diz pouco. O ATHLE olha várias.",
+  "it": "Una mattina bassa dice poco. ATHLE ne guarda diverse.",
+  "ja": "1回低いだけではあまり意味がありません。ATHLEは数日分を見ます。"
+ },
+ "Only what your watch, band, phone or apps write to Apple Health, compared with your own usual. Never a diagnosis. Health data stays on your phone.": {
+  "de": "Nur, was Uhr, Band, Handy oder Apps in Apple Health schreiben, verglichen mit deinem eigenen Normalwert. Nie eine Diagnose. Gesundheitsdaten bleiben auf deinem Handy.",
+  "es": "Solo lo que tu reloj, pulsera, teléfono o apps guardan en Salud de Apple, comparado con lo normal en ti. Nunca un diagnóstico. Los datos de salud se quedan en tu teléfono.",
+  "fr": "Seulement ce que ta montre, ton bracelet, ton téléphone ou tes apps écrivent dans Santé, comparé à ta propre normale. Jamais un diagnostic. Les données de santé restent sur ton téléphone.",
+  "pt-BR": "Só o que seu relógio, pulseira, celular ou apps gravam no Apple Saúde, comparado com o seu normal. Nunca um diagnóstico. Os dados de saúde ficam no seu celular.",
+  "it": "Solo ciò che orologio, band, telefono o app scrivono in Salute, confrontato con il tuo normale. Mai una diagnosi. I dati di salute restano sul telefono.",
+  "ja": "ウォッチ、バンド、スマホ、アプリが「ヘルスケア」に書き込んだデータだけを、あなたの普段と比べます。診断ではありません。ヘルスデータはスマホの中に残ります。"
+ },
+ "Only you see this page.": {
+  "de": "Nur du siehst diese Seite.",
+  "es": "Solo tú ves esta página.",
+  "fr": "Toi seul vois cette page.",
+  "pt-BR": "Só você vê esta página.",
+  "it": "Solo tu vedi questa pagina.",
+  "ja": "このページを見られるのはあなただけです。"
+ },
+ "Opens the page behind it": {
+  "de": "Öffnet die Seite dazu",
+  "es": "Abre su página",
+  "fr": "Ouvre la page correspondante",
+  "pt-BR": "Abre a página correspondente",
+  "it": "Apre la pagina corrispondente",
+  "ja": "詳しいページを開きます"
+ },
+ "Opens which muscles are ready": {
+  "de": "Öffnet, welche Muskeln erholt sind",
+  "es": "Abre qué músculos están listos",
+  "fr": "Ouvre les muscles prêts",
+  "pt-BR": "Abre quais músculos estão prontos",
+  "it": "Apre quali muscoli sono pronti",
+  "ja": "回復した筋肉のページを開きます"
+ },
+ "Other readings are off too.": {
+  "de": "Andere Werte weichen auch ab.",
+  "es": "Otros datos también se desvían.",
+  "fr": "D'autres mesures s'écartent aussi.",
+  "pt-BR": "Outras leituras também estão fora do normal.",
+  "it": "Anche altri valori sono fuori dal normale.",
+  "ja": "ほかの値もいつもと違います。"
+ },
+ "Pro": {
+  "de": "Pro",
+  "es": "Pro",
+  "fr": "Pro",
+  "pt-BR": "Pro",
+  "it": "Pro",
+  "ja": "Pro"
+ },
+ "Rate one": {
+  "de": "Eins bewerten",
+  "es": "Valorar uno",
+  "fr": "En noter un",
+  "pt-BR": "Avaliar um",
+  "it": "Valutane una",
+  "ja": "1つ評価する"
+ },
+ "Ready on %@": {
+  "de": "Bereit am %@",
+  "es": "Listo el %@",
+  "fr": "Prêt %@",
+  "pt-BR": "Pronto na %@",
+  "it": "Pronto %@",
+  "ja": "%@に回復"
+ },
+ "Records and tests": {
+  "de": "Rekorde und Tests",
+  "es": "Marcas y pruebas",
+  "fr": "Records et tests",
+  "pt-BR": "Recordes e testes",
+  "it": "Record e test",
+  "ja": "記録とテスト"
+ },
+ "Recovery alone never decides your workout.": {
+  "de": "Erholung allein entscheidet nie über dein Workout.",
+  "es": "La recuperación sola nunca decide tu entreno.",
+  "fr": "La récupération seule ne décide jamais de ta séance.",
+  "pt-BR": "A recuperação sozinha nunca decide seu treino.",
+  "it": "Il recupero da solo non decide mai il tuo workout.",
+  "ja": "リカバリーだけでワークアウトが決まることはありません。"
+ },
+ "Remind me at bedtime": {
+  "de": "Zur Schlafenszeit erinnern",
+  "es": "Recuérdame la hora de dormir",
+  "fr": "Me rappeler l'heure du coucher",
+  "pt-BR": "Lembrar na hora de dormir",
+  "it": "Ricordamelo all'ora di dormire",
+  "ja": "就寝時刻に知らせる"
+ },
+ "Remove %@ and all its results?": {
+  "de": "%@ und alle Ergebnisse entfernen?",
+  "es": "¿Quitar %@ y todos sus resultados?",
+  "fr": "Retirer %@ et tous ses résultats ?",
+  "pt-BR": "Remover %@ e todos os resultados?",
+  "it": "Rimuovere %@ e tutti i risultati?",
+  "ja": "%@とすべての記録を削除しますか？"
+ },
+ "Remove this record": {
+  "de": "Diesen Rekord entfernen",
+  "es": "Quitar esta marca",
+  "fr": "Retirer ce record",
+  "pt-BR": "Remover este recorde",
+  "it": "Rimuovi questo record",
+  "ja": "この記録を削除"
+ },
+ "Running distance a week": {
+  "de": "Laufstrecke pro Woche",
+  "es": "Distancia corrida por semana",
+  "fr": "Distance de course par semaine",
+  "pt-BR": "Distância de corrida por semana",
+  "it": "Distanza di corsa a settimana",
+  "ja": "1週間のランニング距離"
+ },
+ "See your week on the body": {
+  "de": "Deine Woche am Körper ansehen",
+  "es": "Ver tu semana en el cuerpo",
+  "fr": "Voir ta semaine sur le corps",
+  "pt-BR": "Ver sua semana no corpo",
+  "it": "Vedi la tua settimana sul corpo",
+  "ja": "1週間を体の図で見る"
+ },
+ "Seen in older and newer weeks.": {
+  "de": "In älteren und neueren Wochen gesehen.",
+  "es": "Visto en semanas anteriores y recientes.",
+  "fr": "Vu dans les semaines anciennes et récentes.",
+  "pt-BR": "Visto em semanas antigas e recentes.",
+  "it": "Visto in settimane vecchie e nuove.",
+  "ja": "以前の週にも最近の週にも見られました。"
+ },
+ "Short for you. You usually sleep %@.": {
+  "de": "Weniger als sonst. Meist schläfst du %@.",
+  "es": "Poco para ti. Normalmente duermes %@.",
+  "fr": "Court pour toi. D'habitude tu dors %@.",
+  "pt-BR": "Pouco para você. Normalmente você dorme %@.",
+  "it": "Poco per te. Di solito dormi %@.",
+  "ja": "あなたには短めです。普段の睡眠は%@。"
+ },
+ "Show %@ hidden lines": {
+  "de": "%@ ausgeblendete Zeilen zeigen",
+  "es": "Mostrar %@ líneas ocultas",
+  "fr": "Afficher %@ lignes masquées",
+  "pt-BR": "Mostrar %@ linhas ocultas",
+  "it": "Mostra %@ righe nascoste",
+  "ja": "隠した%@行を表示"
+ },
+ "Show 1 hidden line": {
+  "de": "1 ausgeblendete Zeile zeigen",
+  "es": "Mostrar 1 línea oculta",
+  "fr": "Afficher 1 ligne masquée",
+  "pt-BR": "Mostrar 1 linha oculta",
+  "it": "Mostra 1 riga nascosta",
+  "ja": "隠した1行を表示"
+ },
+ "Show all %@": {
+  "de": "Alle %@ zeigen",
+  "es": "Ver los %@",
+  "fr": "Tout afficher (%@)",
+  "pt-BR": "Mostrar todos (%@)",
+  "it": "Mostra tutti (%@)",
+  "ja": "すべて表示（%@）"
+ },
+ "Sleep & heart": {
+  "de": "Schlaf & Herz",
+  "es": "Sueño y corazón",
+  "fr": "Sommeil et cœur",
+  "pt-BR": "Sono e coração",
+  "it": "Sonno e cuore",
+  "ja": "睡眠と心臓"
+ },
+ "Sleep, %@ nights": {
+  "de": "Schlaf, %@ Nächte",
+  "es": "Sueño, %@ noches",
+  "fr": "Sommeil, %@ nuits",
+  "pt-BR": "Sono, %@ noites",
+  "it": "Sonno, %@ notti",
+  "ja": "睡眠、%@夜"
+ },
+ "Sleep, 1 night": {
+  "de": "Schlaf, 1 Nacht",
+  "es": "Sueño, 1 noche",
+  "fr": "Sommeil, 1 nuit",
+  "pt-BR": "Sono, 1 noite",
+  "it": "Sonno, 1 notte",
+  "ja": "睡眠、1夜"
+ },
+ "Solid": {
+  "de": "Solide",
+  "es": "Sólido",
+  "fr": "Solide",
+  "pt-BR": "Sólido",
+  "it": "Solido",
+  "ja": "しっかり"
+ },
+ "Start your first workout": {
+  "de": "Starte dein erstes Workout",
+  "es": "Empieza tu primer entreno",
+  "fr": "Commence ta première séance",
+  "pt-BR": "Comece seu primeiro treino",
+  "it": "Inizia il tuo primo workout",
+  "ja": "最初のワークアウトを始める"
+ },
+ "Still hurts: %@. If it doesn't go away, get it checked.": {
+  "de": "Tut noch weh: %@. Wenn es nicht weggeht, lass es untersuchen.",
+  "es": "Todavía duele: %@. Si no se va, haz que lo revisen.",
+  "fr": "Ça fait encore mal : %@. Si ça ne passe pas, fais-toi examiner.",
+  "pt-BR": "Ainda dói: %@. Se não passar, procure uma avaliação.",
+  "it": "Fa ancora male: %@. Se non passa, fatti controllare.",
+  "ja": "まだ痛い：%@。治まらなければ診てもらいましょう。"
+ },
+ "Stretching": {
+  "de": "Dehnen",
+  "es": "Estiramientos",
+  "fr": "Étirements",
+  "pt-BR": "Alongamento",
+  "it": "Stretching",
+  "ja": "ストレッチ"
+ },
+ "Tap a muscle.": {
+  "de": "Tippe auf einen Muskel.",
+  "es": "Toca un músculo.",
+  "fr": "Touche un muscle.",
+  "pt-BR": "Toque em um músculo.",
+  "it": "Tocca un muscolo.",
+  "ja": "筋肉をタップ。"
+ },
+ "Tell ATHLE how you slept in your check-in, or connect a watch.": {
+  "de": "Sag ATHLE im Check-in, wie du geschlafen hast, oder verbinde eine Uhr.",
+  "es": "Dile a ATHLE cómo dormiste en tu check-in o conecta un reloj.",
+  "fr": "Dis à ATHLE comment tu as dormi dans ton check-in, ou connecte une montre.",
+  "pt-BR": "Conte ao ATHLE como você dormiu no check-in ou conecte um relógio.",
+  "it": "Di' ad ATHLE come hai dormito nel check-in, o collega un orologio.",
+  "ja": "チェックインで睡眠を伝えるか、ウォッチをつないでください。"
+ },
+ "Temperature and weight": {
+  "de": "Temperatur und Gewicht",
+  "es": "Temperatura y peso",
+  "fr": "Température et poids",
+  "pt-BR": "Temperatura e peso",
+  "it": "Temperatura e peso",
+  "ja": "体温と体重"
+ },
+ "The last 3 nights. ATHLE is still learning your normal.": {
+  "de": "Die letzten 3 Nächte. ATHLE lernt noch, was für dich normal ist.",
+  "es": "Las últimas 3 noches. ATHLE aún está aprendiendo qué es normal para ti.",
+  "fr": "Les 3 dernières nuits. ATHLE apprend encore ta normale.",
+  "pt-BR": "As últimas 3 noites. O ATHLE ainda está aprendendo o seu normal.",
+  "it": "Le ultime 3 notti. ATHLE sta ancora imparando il tuo normale.",
+  "ja": "直近3夜。ATHLEはまだあなたの普段を学習中です。"
+ },
+ "The last 3 nights. Usually %@ ms.": {
+  "de": "Die letzten 3 Nächte. Sonst %@ ms.",
+  "es": "Las últimas 3 noches. Normalmente %@ ms.",
+  "fr": "Les 3 dernières nuits. D'habitude %@ ms.",
+  "pt-BR": "As últimas 3 noites. Normalmente %@ ms.",
+  "it": "Le ultime 3 notti. Di solito %@ ms.",
+  "ja": "直近3夜。普段は%@ ms。"
+ },
+ "The long reads about the mind teach skills for sport. They are not therapy.": {
+  "de": "Die langen Texte zum Kopf zeigen Fähigkeiten für den Sport. Sie sind keine Therapie.",
+  "es": "Las lecturas largas sobre la mente enseñan habilidades para el deporte. No son terapia.",
+  "fr": "Les longs textes sur le mental apprennent des techniques pour le sport. Ce n'est pas une thérapie.",
+  "pt-BR": "Os textos longos sobre a mente ensinam habilidades para o esporte. Não são terapia.",
+  "it": "Le letture lunghe sulla mente insegnano abilità per lo sport. Non sono una terapia.",
+  "ja": "メンタルの長い読みものは、スポーツのためのスキルを教えるもので、治療ではありません。"
+ },
+ "There are no right answers. Only you see this.": {
+  "de": "Es gibt keine richtigen Antworten. Nur du siehst das.",
+  "es": "No hay respuestas correctas. Solo tú ves esto.",
+  "fr": "Il n'y a pas de bonne réponse. Toi seul vois ça.",
+  "pt-BR": "Não há respostas certas. Só você vê isto.",
+  "it": "Non ci sono risposte giuste. Lo vedi solo tu.",
+  "ja": "正解はありません。見られるのはあなただけです。"
+ },
+ "They happen together. That doesn't prove one causes the other.": {
+  "de": "Beides kommt zusammen vor. Das beweist nicht, dass eins das andere auslöst.",
+  "es": "Ocurren juntas. Eso no prueba que una cause la otra.",
+  "fr": "Les deux arrivent ensemble. Ça ne prouve pas que l'un cause l'autre.",
+  "pt-BR": "Acontecem juntas. Isso não prova que uma causa a outra.",
+  "it": "Succedono insieme. Questo non prova che una causi l'altra.",
+  "ja": "一緒に起きていますが、一方がもう一方の原因だとは言えません。"
+ },
+ "This isn't right for me.": {
+  "de": "Stimmt für mich nicht.",
+  "es": "Esto no es así para mí.",
+  "fr": "Ce n'est pas vrai pour moi.",
+  "pt-BR": "Isso não vale para mim.",
+  "it": "Per me non è così.",
+  "ja": "自分には当てはまらない。"
+ },
+ "This week %@. A usual week for you is about %@.": {
+  "de": "Diese Woche %@. Eine normale Woche sind bei dir etwa %@.",
+  "es": "Esta semana %@. Una semana normal para ti es de unas %@.",
+  "fr": "Cette semaine %@. Une semaine normale pour toi, c'est environ %@.",
+  "pt-BR": "Nesta semana %@. Uma semana normal para você é cerca de %@.",
+  "it": "Questa settimana %@. Una settimana normale per te è circa %@.",
+  "ja": "今週は%@。普段の週は約%@です。"
+ },
+ "Time a week": {
+  "de": "Zeit pro Woche",
+  "es": "Tiempo por semana",
+  "fr": "Temps par semaine",
+  "pt-BR": "Tempo por semana",
+  "it": "Tempo a settimana",
+  "ja": "1週間の時間"
+ },
+ "Two short nights out of three make your workout a bit shorter.": {
+  "de": "Zwei kurze Nächte von dreien machen dein Workout etwas kürzer.",
+  "es": "Dos noches cortas de tres acortan un poco tu entreno.",
+  "fr": "Deux nuits courtes sur trois raccourcissent un peu ta séance.",
+  "pt-BR": "Duas noites curtas em três encurtam um pouco seu treino.",
+  "it": "Due notti corte su tre accorciano un po' il tuo workout.",
+  "ja": "3夜のうち2夜が短いと、ワークアウトが少し短くなります。"
+ },
+ "Updated %@.": {
+  "de": "Stand %@.",
+  "es": "Actualizado: %@.",
+  "fr": "Mis à jour : %@.",
+  "pt-BR": "Atualizado: %@.",
+  "it": "Aggiornato: %@.",
+  "ja": "更新：%@。"
+ },
+ "Upper body almost ready": {
+  "de": "Oberkörper fast erholt",
+  "es": "Tren superior casi listo",
+  "fr": "Haut du corps presque prêt",
+  "pt-BR": "Parte superior quase pronta",
+  "it": "Parte alta quasi pronta",
+  "ja": "上半身はほぼ回復"
+ },
+ "Upper body ready": {
+  "de": "Oberkörper erholt",
+  "es": "Tren superior listo",
+  "fr": "Haut du corps prêt",
+  "pt-BR": "Parte superior pronta",
+  "it": "Parte alta pronta",
+  "ja": "上半身は回復済み"
+ },
+ "Upper body very tired": {
+  "de": "Oberkörper sehr müde",
+  "es": "Tren superior muy cansado",
+  "fr": "Haut du corps très fatigué",
+  "pt-BR": "Parte superior muito cansada",
+  "it": "Parte alta molto stanca",
+  "ja": "上半身がとても疲れている"
+ },
+ "Usually %@": {
+  "de": "Sonst %@",
+  "es": "Normalmente %@",
+  "fr": "D'habitude %@",
+  "pt-BR": "Normalmente %@",
+  "it": "Di solito %@",
+  "ja": "普段は%@"
+ },
+ "Very much": {
+  "de": "Sehr viel",
+  "es": "Muchísimo",
+  "fr": "Énormément",
+  "pt-BR": "Muitíssimo",
+  "it": "Moltissimo",
+  "ja": "とてもたくさん"
+ },
+ "Watch: %@ of 14 nights": {
+  "de": "Uhr: %@ von 14 Nächten",
+  "es": "Reloj: %@ de 14 noches",
+  "fr": "Montre : %@ nuits sur 14",
+  "pt-BR": "Relógio: %@ de 14 noites",
+  "it": "Orologio: %@ notti su 14",
+  "ja": "ウォッチ：%@/14夜"
+ },
+ "What ATHLE knows about you": {
+  "de": "Was ATHLE über dich weiß",
+  "es": "Lo que ATHLE sabe de ti",
+  "fr": "Ce qu'ATHLE sait de toi",
+  "pt-BR": "O que o ATHLE sabe sobre você",
+  "it": "Cosa sa ATHLE di te",
+  "ja": "ATHLEが知っているあなたのこと"
+ },
+ "What ATHLE knows from this": {
+  "de": "Was ATHLE daraus weiß",
+  "es": "Lo que ATHLE sabe por esto",
+  "fr": "Ce qu'ATHLE en retient",
+  "pt-BR": "O que o ATHLE sabe a partir disto",
+  "it": "Cosa ne ricava ATHLE",
+  "ja": "ここからATHLEが知っていること"
+ },
+ "Which devices work?": {
+  "de": "Welche Geräte gehen?",
+  "es": "¿Qué dispositivos funcionan?",
+  "fr": "Quels appareils marchent ?",
+  "pt-BR": "Quais aparelhos funcionam?",
+  "it": "Quali dispositivi funzionano?",
+  "ja": "対応するデバイスは？"
+ },
+ "Which muscles are ready for hard work, and which need rest.": {
+  "de": "Welche Muskeln bereit für harte Arbeit sind und welche Pause brauchen.",
+  "es": "Qué músculos están listos para trabajar duro y cuáles necesitan descanso.",
+  "fr": "Quels muscles sont prêts pour un gros effort, et lesquels ont besoin de repos.",
+  "pt-BR": "Quais músculos estão prontos para treino pesado e quais precisam de descanso.",
+  "it": "Quali muscoli sono pronti per lavorare duro e quali hanno bisogno di riposo.",
+  "ja": "きつい運動ができる筋肉と、休ませたい筋肉。"
+ },
+ "Worked out on your phone, from your own data, compared only with you. It says what goes together, never what causes what.": {
+  "de": "Auf deinem Handy berechnet, aus deinen eigenen Daten, nur mit dir verglichen. Es sagt, was zusammen vorkommt, nie, was was auslöst.",
+  "es": "Calculado en tu teléfono, con tus propios datos, comparado solo contigo. Dice qué va junto, nunca qué causa qué.",
+  "fr": "Calculé sur ton téléphone, à partir de tes données, comparé seulement à toi. Ça dit ce qui va ensemble, jamais ce qui cause quoi.",
+  "pt-BR": "Calculado no seu celular, com seus próprios dados, comparado só com você. Diz o que anda junto, nunca o que causa o quê.",
+  "it": "Calcolato sul tuo telefono, dai tuoi dati, confrontato solo con te. Dice cosa va insieme, mai cosa causa cosa.",
+  "ja": "あなたのスマホの中で、あなたのデータだけから計算し、あなた自身とだけ比べます。一緒に起きることを示すだけで、原因は示しません。"
+ },
+ "Yes, go back": {
+  "de": "Ja, zurück zu 3 Tagen",
+  "es": "Sí, volver",
+  "fr": "Oui, revenir",
+  "pt-BR": "Sim, voltar",
+  "it": "Sì, torna indietro",
+  "ja": "はい、戻す"
+ },
+ "Yes, stop using it": {
+  "de": "Ja, nicht mehr nutzen",
+  "es": "Sí, dejar de usarla",
+  "fr": "Oui, ne plus l'utiliser",
+  "pt-BR": "Sim, parar de usar",
+  "it": "Sì, non usarla più",
+  "ja": "はい、使わない"
+ },
+ "You breathed faster than usual last night.": {
+  "de": "Du hast letzte Nacht schneller geatmet als sonst.",
+  "es": "Anoche respiraste más rápido que de costumbre.",
+  "fr": "Tu as respiré plus vite que d'habitude la nuit dernière.",
+  "pt-BR": "Você respirou mais rápido que o normal ontem à noite.",
+  "it": "Stanotte hai respirato più in fretta del solito.",
+  "ja": "昨夜はいつもより呼吸が速めでした。"
+ },
+ "You feel lower than usual.": {
+  "de": "Du fühlst dich schlechter als sonst.",
+  "es": "Te sientes peor que de costumbre.",
+  "fr": "Tu te sens moins bien que d'habitude.",
+  "pt-BR": "Você se sente pior que o normal.",
+  "it": "Ti senti peggio del solito.",
+  "ja": "いつもより調子が低いようです。"
+ },
+ "You said so": {
+  "de": "Du hast es gesagt",
+  "es": "Tú lo dijiste",
+  "fr": "C'est toi qui l'as dit",
+  "pt-BR": "Você disse",
+  "it": "L'hai detto tu",
+  "ja": "あなたの回答"
+ },
+ "You slept less than usual.": {
+  "de": "Du hast weniger geschlafen als sonst.",
+  "es": "Dormiste menos que de costumbre.",
+  "fr": "Tu as moins dormi que d'habitude.",
+  "pt-BR": "Você dormiu menos que o normal.",
+  "it": "Hai dormito meno del solito.",
+  "ja": "いつもより睡眠が短めでした。"
+ },
+ "You're resting while you're sick.": {
+  "de": "Du bist krank und ruhst dich aus.",
+  "es": "Estás enfermo y descansas.",
+  "fr": "Tu es malade, alors tu te reposes.",
+  "pt-BR": "Você está doente e descansando.",
+  "it": "Sei malato e stai riposando.",
+  "ja": "体調不良のため休養中です。"
+ },
+ "You're sick, so rest comes first.": {
+  "de": "Du bist krank, also geht Ruhe vor.",
+  "es": "Estás enfermo: primero, descansar.",
+  "fr": "Tu es malade, le repos passe d'abord.",
+  "pt-BR": "Você está doente: descanso em primeiro lugar.",
+  "it": "Sei malato: prima viene il riposo.",
+  "ja": "体調不良なので、休養が最優先です。"
+ },
+ "You've felt flat for a few days, and your body signs agree. If it keeps going, talk to your athletic trainer or a doctor.": {
+  "de": "Du fühlst dich seit ein paar Tagen schlapp, und deine Körperwerte passen dazu. Wenn es so bleibt, sprich mit Physio, Arzt oder Ärztin.",
+  "es": "Llevas unos días sin energía, y tus señales corporales coinciden. Si sigue así, habla con tu fisio o un médico.",
+  "fr": "Tu te sens à plat depuis quelques jours, et tes signes corporels vont dans le même sens. Si ça continue, parles-en à ton kiné ou à un médecin.",
+  "pt-BR": "Você está sem energia há alguns dias, e os sinais do seu corpo concordam. Se continuar, fale com seu fisioterapeuta ou um médico.",
+  "it": "Ti senti scarico da qualche giorno, e i segnali del corpo concordano. Se continua, parlane con il fisioterapista o un medico.",
+  "ja": "ここ数日だるさが続き、体のサインも一致しています。続くようなら、トレーナーか医師に相談してください。"
+ },
+ "Your HRV is lower than usual.": {
+  "de": "Deine HRV ist niedriger als sonst.",
+  "es": "Tu HRV está más baja que de costumbre.",
+  "fr": "Ta HRV est plus basse que d'habitude.",
+  "pt-BR": "Sua HRV está mais baixa que o normal.",
+  "it": "La tua HRV è più bassa del solito.",
+  "ja": "HRVがいつもより低めです。"
+ },
+ "Your answers about you, long reads you finished and records you added are deleted on this phone and from your backup. Your training data stays.": {
+  "de": "Deine Antworten über dich, gelesene lange Texte und eigene Rekorde werden auf diesem Handy und aus deinem Backup gelöscht. Deine Trainingsdaten bleiben.",
+  "es": "Tus respuestas sobre ti, las lecturas largas terminadas y las marcas añadidas se borran de este teléfono y de tu copia de seguridad. Tus datos de entreno se quedan.",
+  "fr": "Tes réponses sur toi, les longs textes lus et les records ajoutés sont supprimés de ce téléphone et de ta sauvegarde. Tes données d'entraînement restent.",
+  "pt-BR": "Suas respostas sobre você, os textos longos lidos e os recordes adicionados são apagados deste celular e do backup. Seus dados de treino ficam.",
+  "it": "Le tue risposte su di te, le letture lunghe finite e i record aggiunti vengono eliminati da questo telefono e dal backup. I dati di allenamento restano.",
+  "ja": "あなたについての回答、読み終えた長い読みもの、追加した記録を、このスマホとバックアップから削除します。トレーニングデータは残ります。"
+ },
+ "Your best lifts show up here by themselves.": {
+  "de": "Deine besten Lifts erscheinen hier von selbst.",
+  "es": "Tus mejores levantamientos aparecen aquí solos.",
+  "fr": "Tes meilleures charges s'affichent ici toutes seules.",
+  "pt-BR": "Seus melhores levantamentos aparecem aqui sozinhos.",
+  "it": "I tuoi migliori sollevamenti compaiono qui da soli.",
+  "ja": "自己ベストの重量は自動でここに表示されます。"
+ },
+ "Your body from behind.": {
+  "de": "Dein Körper von hinten.",
+  "es": "Tu cuerpo por detrás.",
+  "fr": "Ton corps de dos.",
+  "pt-BR": "Seu corpo de costas.",
+  "it": "Il tuo corpo da dietro.",
+  "ja": "後ろから見た体。"
+ },
+ "Your body from the front.": {
+  "de": "Dein Körper von vorn.",
+  "es": "Tu cuerpo por delante.",
+  "fr": "Ton corps de face.",
+  "pt-BR": "Seu corpo de frente.",
+  "it": "Il tuo corpo da davanti.",
+  "ja": "前から見た体。"
+ },
+ "Your first change shows about two weeks after your first weight, once you lift more.": {
+  "de": "Deine erste Veränderung siehst du etwa zwei Wochen nach deinem ersten Gewicht, sobald du mehr hebst.",
+  "es": "Tu primer cambio aparece unas dos semanas después de tu primer peso, cuando levantes más.",
+  "fr": "Ton premier changement apparaît environ deux semaines après ta première charge, quand tu soulèves plus.",
+  "pt-BR": "Sua primeira mudança aparece umas duas semanas depois do primeiro peso, quando você levantar mais.",
+  "it": "Il primo cambiamento compare circa due settimane dopo il primo peso, quando sollevi di più.",
+  "ja": "最初の重量から約2週間後、より重く持ち上げると最初の変化が表示されます。"
+ },
+ "Your first change shows after about four weeks of check-ins.": {
+  "de": "Deine erste Veränderung siehst du nach etwa vier Wochen Check-ins.",
+  "es": "Tu primer cambio aparece tras unas cuatro semanas de check-ins.",
+  "fr": "Ton premier changement apparaît après environ quatre semaines de check-ins.",
+  "pt-BR": "Sua primeira mudança aparece depois de umas quatro semanas de check-ins.",
+  "it": "Il primo cambiamento compare dopo circa quattro settimane di check-in.",
+  "ja": "約4週間チェックインすると最初の変化が表示されます。"
+ },
+ "Your first change shows after about four weeks of nights.": {
+  "de": "Deine erste Veränderung siehst du nach etwa vier Wochen Nächten.",
+  "es": "Tu primer cambio aparece tras unas cuatro semanas de noches.",
+  "fr": "Ton premier changement apparaît après environ quatre semaines de nuits.",
+  "pt-BR": "Sua primeira mudança aparece depois de umas quatro semanas de noites.",
+  "it": "Il primo cambiamento compare dopo circa quattro settimane di notti.",
+  "ja": "約4週間分の睡眠がたまると最初の変化が表示されます。"
+ },
+ "Your health data": {
+  "de": "Deine Gesundheitsdaten",
+  "es": "Tus datos de salud",
+  "fr": "Tes données de santé",
+  "pt-BR": "Seus dados de saúde",
+  "it": "I tuoi dati di salute",
+  "ja": "あなたのヘルスデータ"
+ },
+ "Your health data needs an iPhone with the Health app. Everything else works as usual.": {
+  "de": "Für Gesundheitsdaten brauchst du ein iPhone mit der App Health. Alles andere geht wie gewohnt.",
+  "es": "Tus datos de salud necesitan un iPhone con la app Salud. Todo lo demás funciona igual.",
+  "fr": "Tes données de santé demandent un iPhone avec l'app Santé. Tout le reste marche comme d'habitude.",
+  "pt-BR": "Seus dados de saúde precisam de um iPhone com o app Saúde. O resto funciona normalmente.",
+  "it": "I dati di salute richiedono un iPhone con l'app Salute. Tutto il resto funziona come sempre.",
+  "ja": "ヘルスデータには「ヘルスケア」アプリのあるiPhoneが必要です。ほかの機能はいつもどおり使えます。"
+ },
+ "Your normal is the middle of your last 28 nights. Short means at least an hour less.": {
+  "de": "Normal ist für dich die Mitte deiner letzten 28 Nächte. Kurz heißt mindestens eine Stunde weniger.",
+  "es": "Lo normal para ti es la mitad de tus últimas 28 noches. Corta significa al menos una hora menos.",
+  "fr": "Ta normale est le milieu de tes 28 dernières nuits. Court veut dire au moins une heure de moins.",
+  "pt-BR": "Seu normal é o meio das suas últimas 28 noites. Curta significa pelo menos uma hora a menos.",
+  "it": "Il tuo normale è il valore centrale delle ultime 28 notti. Corta vuol dire almeno un'ora in meno.",
+  "ja": "あなたの普段は、直近28夜の真ん中の値です。「短い」は1時間以上少ないことを指します。"
+ },
+ "Your normal is the middle of your last 4 weeks, on one watch. It needs 14 nights.": {
+  "de": "Normal ist für dich die Mitte deiner letzten 4 Wochen, mit einer Uhr gemessen. Es braucht 14 Nächte.",
+  "es": "Lo normal para ti es la mitad de tus últimas 4 semanas, con un mismo reloj. Hacen falta 14 noches.",
+  "fr": "Ta normale est le milieu de tes 4 dernières semaines, sur une même montre. Il faut 14 nuits.",
+  "pt-BR": "Seu normal é o meio das suas últimas 4 semanas, no mesmo relógio. São necessárias 14 noites.",
+  "it": "Il tuo normale è il valore centrale delle ultime 4 settimane, con un solo orologio. Servono 14 notti.",
+  "ja": "あなたの普段は、同じウォッチで測った直近4週間の真ん中の値です。14夜分が必要です。"
+ },
+ "Your plan goes back to the usual 3 days of rest for your legs.": {
+  "de": "Dein Plan gibt deinen Beinen wieder die üblichen 3 Tage Pause.",
+  "es": "Tu plan vuelve a los 3 días habituales de descanso para tus piernas.",
+  "fr": "Ton plan revient aux 3 jours de repos habituels pour tes jambes.",
+  "pt-BR": "Seu plano volta aos 3 dias normais de descanso para as pernas.",
+  "it": "Il tuo piano torna ai soliti 3 giorni di riposo per le gambe.",
+  "ja": "プランは脚の休養を通常の3日に戻します。"
+ },
+ "Your plan stops using it.": {
+  "de": "Dein Plan nutzt es dann nicht mehr.",
+  "es": "Tu plan deja de usarla.",
+  "fr": "Ton plan ne l'utilise plus.",
+  "pt-BR": "Seu plano deixa de usar.",
+  "it": "Il tuo piano non la usa più.",
+  "ja": "プランでは使わなくなります。"
+ },
+ "Your plan takes your check-in into account.": {
+  "de": "Dein Plan berücksichtigt deinen Check-in.",
+  "es": "Tu plan tiene en cuenta tu check-in.",
+  "fr": "Ton plan tient compte de ton check-in.",
+  "pt-BR": "Seu plano leva em conta seu check-in.",
+  "it": "Il tuo piano tiene conto del tuo check-in.",
+  "ja": "プランはチェックインの回答を考慮しています。"
+ },
+ "Your recovery is low, but you said you feel normal. Today stays as planned.": {
+  "de": "Deine Erholung ist niedrig, aber du fühlst dich normal. Heute bleibt alles wie geplant.",
+  "es": "Tu recuperación es baja, pero dijiste que te sientes normal. Hoy sigue como estaba previsto.",
+  "fr": "Ta récupération est basse, mais tu as dit te sentir normal. Aujourd'hui reste comme prévu.",
+  "pt-BR": "Sua recuperação está baixa, mas você disse que se sente normal. Hoje segue como planejado.",
+  "it": "Il tuo recupero è basso, ma hai detto di sentirti normale. Oggi resta come previsto.",
+  "ja": "リカバリーは低めですが、いつもどおりとの回答でした。今日は予定どおりです。"
+ },
+ "Your resting heart rate is higher than usual.": {
+  "de": "Dein Ruhepuls ist höher als sonst.",
+  "es": "Tu frecuencia cardíaca en reposo está más alta que de costumbre.",
+  "fr": "Ta fréquence cardiaque au repos est plus haute que d'habitude.",
+  "pt-BR": "Sua frequência cardíaca de repouso está mais alta que o normal.",
+  "it": "La tua frequenza cardiaca a riposo è più alta del solito.",
+  "ja": "安静時心拍数がいつもより高めです。"
+ },
+ "Your usual %@.": {
+  "de": "Normal für dich: %@.",
+  "es": "Lo normal para ti: %@.",
+  "fr": "Ta normale : %@.",
+  "pt-BR": "Seu normal: %@.",
+  "it": "Il tuo normale: %@.",
+  "ja": "あなたの普段は%@。"
+ },
+ "Your watch counts in.": {
+  "de": "Deine Uhr zählt mit.",
+  "es": "Tu reloj cuenta.",
+  "fr": "Ta montre est prise en compte.",
+  "pt-BR": "Seu relógio conta.",
+  "it": "Il tuo orologio conta.",
+  "ja": "ウォッチのデータも使っています。"
+ },
+ "Your watch: %@ of 14 nights.": {
+  "de": "Deine Uhr: %@ von 14 Nächten.",
+  "es": "Tu reloj: %@ de 14 noches.",
+  "fr": "Ta montre : %@ nuits sur 14.",
+  "pt-BR": "Seu relógio: %@ de 14 noites.",
+  "it": "Il tuo orologio: %@ notti su 14.",
+  "ja": "ウォッチ：%@/14夜。"
+ },
+ "Your weeks": {
+  "de": "Deine Wochen",
+  "es": "Tus semanas",
+  "fr": "Tes semaines",
+  "pt-BR": "Suas semanas",
+  "it": "Le tue settimane",
+  "ja": "週ごとの記録"
+ },
+ "Your weeks show here after four weeks of training.": {
+  "de": "Deine Wochen erscheinen hier nach vier Wochen Training.",
+  "es": "Tus semanas aparecen aquí tras cuatro semanas de entreno.",
+  "fr": "Tes semaines s'affichent ici après quatre semaines d'entraînement.",
+  "pt-BR": "Suas semanas aparecem aqui depois de quatro semanas de treino.",
+  "it": "Le tue settimane compaiono qui dopo quattro settimane di allenamento.",
+  "ja": "4週間練習すると、ここに週ごとの記録が表示されます。"
+ },
+ "Your wrist was warmer than usual last night.": {
+  "de": "Dein Handgelenk war letzte Nacht wärmer als sonst.",
+  "es": "Anoche tu muñeca estuvo más caliente que de costumbre.",
+  "fr": "Ton poignet était plus chaud que d'habitude la nuit dernière.",
+  "pt-BR": "Seu pulso estava mais quente que o normal ontem à noite.",
+  "it": "Stanotte il tuo polso era più caldo del solito.",
+  "ja": "昨夜は手首の温度がいつもより高めでした。"
+ },
+ "as hard as you can": {
+  "de": "so hart es ging",
+  "es": "al máximo",
+  "fr": "à fond",
+  "pt-BR": "no máximo",
+  "it": "al massimo",
+  "ja": "全力"
+ },
+ "best %@": {
+  "de": "Bestwert %@",
+  "es": "mejor %@",
+  "fr": "meilleur %@",
+  "pt-BR": "melhor %@",
+  "it": "migliore %@",
+  "ja": "ベスト%@"
+ },
+ "best %@, was %@": {
+  "de": "Bestwert %@, vorher %@",
+  "es": "mejor %@, antes %@",
+  "fr": "meilleur %@, avant %@",
+  "pt-BR": "melhor %@, antes %@",
+  "it": "migliore %@, prima %@",
+  "ja": "ベスト%@、以前は%@"
+ },
+ "higher than usual": {
+  "de": "höher als sonst",
+  "es": "más alta que de costumbre",
+  "fr": "plus haute que d'habitude",
+  "pt-BR": "mais alta que o normal",
+  "it": "più alta del solito",
+  "ja": "いつもより高い"
+ },
+ "last 3 nights": {
+  "de": "letzte 3 Nächte",
+  "es": "últimas 3 noches",
+  "fr": "3 dernières nuits",
+  "pt-BR": "últimas 3 noites",
+  "it": "ultime 3 notti",
+  "ja": "直近3夜"
+ },
+ "level": {
+  "de": "Level",
+  "es": "nivel",
+  "fr": "niveau",
+  "pt-BR": "nível",
+  "it": "livello",
+  "ja": "レベル"
+ },
+ "longer than usual": {
+  "de": "länger als sonst",
+  "es": "más que de costumbre",
+  "fr": "plus que d'habitude",
+  "pt-BR": "mais que o normal",
+  "it": "più del solito",
+  "ja": "いつもより長い"
+ },
+ "lower than usual": {
+  "de": "schlechter als sonst",
+  "es": "peor que de costumbre",
+  "fr": "moins bien que d'habitude",
+  "pt-BR": "pior que o normal",
+  "it": "peggio del solito",
+  "ja": "いつもより低い"
+ },
+ "medium": {
+  "de": "mittel",
+  "es": "medio",
+  "fr": "moyen",
+  "pt-BR": "médio",
+  "it": "medio",
+  "ja": "中くらい"
+ },
+ "normal for you": {
+  "de": "normal für dich",
+  "es": "normal para ti",
+  "fr": "normal pour toi",
+  "pt-BR": "normal para você",
+  "it": "normale per te",
+  "ja": "いつもどおり"
+ },
+ "now %@": {
+  "de": "jetzt %@",
+  "es": "ahora %@",
+  "fr": "maintenant %@",
+  "pt-BR": "agora %@",
+  "it": "ora %@",
+  "ja": "今は%@"
+ },
+ "now %@, was %@": {
+  "de": "jetzt %@, vorher %@",
+  "es": "ahora %@, antes %@",
+  "fr": "maintenant %@, avant %@",
+  "pt-BR": "agora %@, antes %@",
+  "it": "ora %@, prima %@",
+  "ja": "今は%@、以前は%@"
+ },
+ "reps": {
+  "de": "Wdh.",
+  "es": "reps",
+  "fr": "reps",
+  "pt-BR": "reps",
+  "it": "reps",
+  "ja": "回"
+ },
+ "start": {
+  "de": "Start",
+  "es": "inicio",
+  "fr": "début",
+  "pt-BR": "início",
+  "it": "inizio",
+  "ja": "開始"
+ },
+ "usual %@": {
+  "de": "sonst %@",
+  "es": "normal %@",
+  "fr": "habituel %@",
+  "pt-BR": "normal %@",
+  "it": "solito %@",
+  "ja": "普段%@"
+ },
+ "very easy": {
+  "de": "sehr leicht",
+  "es": "muy fácil",
+  "fr": "très facile",
+  "pt-BR": "muito fácil",
+  "it": "molto facile",
+  "ja": "とても楽"
+ },
+ "“I have practice on Tuesdays”": {
+  "de": "„Ich habe dienstags Training“",
+  "es": "“Entreno los martes”",
+  "fr": "« J'ai entraînement le mardi »",
+  "pt-BR": "“Tenho treino às terças”",
+  "it": "“Ho allenamento il martedì”",
+  "ja": "「火曜日に練習があります」"
+ },
+ "“Practice was hard, my legs are heavy”": {
+  "de": "„Training war hart, meine Beine sind schwer“",
+  "es": "“El entrenamiento fue duro, tengo las piernas pesadas”",
+  "fr": "« L'entraînement était dur, j'ai les jambes lourdes »",
+  "pt-BR": "“O treino foi pesado, minhas pernas estão pesadas”",
+  "it": "“L'allenamento è stato duro, ho le gambe pesanti”",
+  "ja": "「練習がきつかった。脚が重い」"
+ },
+ "“Usually” means the middle of your last 4 weeks. It needs 14 nights.": {
+  "de": "„Sonst“ ist die Mitte deiner letzten 4 Wochen. Es braucht 14 Nächte.",
+  "es": "“Normalmente” es la mitad de tus últimas 4 semanas. Hacen falta 14 noches.",
+  "fr": "« D'habitude » est le milieu de tes 4 dernières semaines. Il faut 14 nuits.",
+  "pt-BR": "“Normalmente” é o meio das suas últimas 4 semanas. São necessárias 14 noites.",
+  "it": "“Di solito” è il valore centrale delle ultime 4 settimane. Servono 14 notti.",
+  "ja": "「普段」は直近4週間の真ん中の値です。14夜分が必要です。"
+ }
+}

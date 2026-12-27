@@ -1,0 +1,1866 @@
+{
+ "Delete your twin?": {
+  "de": "Deinen Twin löschen?",
+  "es": "¿Eliminar tu gemelo?",
+  "fr": "Supprimer ton jumeau ?",
+  "pt-BR": "Excluir seu gêmeo?",
+  "it": "Eliminare il tuo gemello?",
+  "ja": "ツインを削除しますか？"
+ },
+ "until %@": {
+  "de": "bis %@",
+  "es": "hasta %@",
+  "fr": "jusqu'au %@",
+  "pt-BR": "até %@",
+  "it": "fino a %@",
+  "ja": "%@まで"
+ },
+ "line": {
+  "de": "Zeile",
+  "es": "línea",
+  "fr": "ligne",
+  "pt-BR": "linha",
+  "it": "riga",
+  "ja": "行"
+ },
+ "lines": {
+  "de": "Zeilen",
+  "es": "líneas",
+  "fr": "lignes",
+  "pt-BR": "linhas",
+  "it": "righe",
+  "ja": "行"
+ },
+ "Add": {
+  "de": "Hinzufügen",
+  "es": "Añadir",
+  "fr": "Ajouter",
+  "pt-BR": "Adicionar",
+  "it": "Aggiungi",
+  "ja": "追加"
+ },
+ "were": {
+  "de": "waren",
+  "es": "fueron",
+  "fr": "ont été",
+  "pt-BR": "foram",
+  "it": "sono stati",
+  "ja": "でした"
+ },
+ "was": {
+  "de": "war",
+  "es": "fue",
+  "fr": "a été",
+  "pt-BR": "foi",
+  "it": "è stato",
+  "ja": "でした"
+ },
+ "are": {
+  "de": "sind",
+  "es": "están",
+  "fr": "sont",
+  "pt-BR": "estão",
+  "it": "sono",
+  "ja": "です"
+ },
+ "is": {
+  "de": "ist",
+  "es": "está",
+  "fr": "est",
+  "pt-BR": "está",
+  "it": "è",
+  "ja": "です"
+ },
+ "yesterday": {
+  "de": "gestern",
+  "es": "ayer",
+  "fr": "hier",
+  "pt-BR": "ontem",
+  "it": "ieri",
+  "ja": "昨日"
+ },
+ "then": {
+  "de": "dann",
+  "es": "luego",
+  "fr": "puis",
+  "pt-BR": "depois",
+  "it": "poi",
+  "ja": "その後"
+ },
+ "Delete this result?": {
+  "de": "Dieses Ergebnis löschen?",
+  "es": "¿Eliminar este resultado?",
+  "fr": "Supprimer ce résultat ?",
+  "pt-BR": "Excluir este resultado?",
+  "it": "Eliminare questo risultato?",
+  "ja": "この結果を削除しますか？"
+ },
+ "tomorrow": {
+  "de": "morgen",
+  "es": "mañana",
+  "fr": "demain",
+  "pt-BR": "amanhã",
+  "it": "domani",
+  "ja": "明日"
+ },
+ "%@ min": {
+  "de": "%@ Min.",
+  "es": "%@ min",
+  "fr": "%@ min",
+  "pt-BR": "%@ min",
+  "it": "%@ min",
+  "ja": "%@分"
+ },
+ "%@ of %@": {
+  "de": "%@ von %@",
+  "es": "%@ de %@",
+  "fr": "%@ sur %@",
+  "pt-BR": "%@ de %@",
+  "it": "%@ su %@",
+  "ja": "%@ / %@"
+ },
+ "none": {
+  "de": "keine",
+  "es": "ninguno",
+  "fr": "aucun",
+  "pt-BR": "nenhum",
+  "it": "nessuno",
+  "ja": "なし"
+ },
+ "no data": {
+  "de": "keine Daten",
+  "es": "sin datos",
+  "fr": "pas de données",
+  "pt-BR": "sem dados",
+  "it": "nessun dato",
+  "ja": "データなし"
+ },
+ "Close this lesson?": {
+  "de": "Diese Lektion schließen?",
+  "es": "¿Cerrar esta lección?",
+  "fr": "Fermer cette leçon ?",
+  "pt-BR": "Fechar esta lição?",
+  "it": "Chiudere questa lezione?",
+  "ja": "このレッスンを閉じますか？"
+ },
+ "%@ lessons": {
+  "de": "%@ Lektionen",
+  "es": "%@ lecciones",
+  "fr": "%@ leçons",
+  "pt-BR": "%@ lições",
+  "it": "%@ lezioni",
+  "ja": "%@件のレッスン"
+ },
+ "Quit this lesson?": {
+  "de": "Diese Lektion verlassen?",
+  "es": "¿Salir de esta lección?",
+  "fr": "Quitter cette leçon ?",
+  "pt-BR": "Sair desta lição?",
+  "it": "Uscire da questa lezione?",
+  "ja": "このレッスンを終了しますか？"
+ },
+ "Open ATHLE": {
+  "de": "ATHLE öffnen",
+  "es": "Abrir ATHLE",
+  "fr": "Ouvrir ATHLE",
+  "pt-BR": "Abrir o ATHLE",
+  "it": "Apri ATHLE",
+  "ja": "ATHLEを開く"
+ },
+ "Your training for today is one tap away.": {
+  "de": "Dein Training für heute ist einen Tipp entfernt.",
+  "es": "Tu entrenamiento de hoy está a un toque.",
+  "fr": "Ton entraînement du jour est à un toucher.",
+  "pt-BR": "Seu treino de hoje está a um toque.",
+  "it": "Il tuo allenamento di oggi è a un tocco.",
+  "ja": "今日のトレーニングはワンタップです。"
+ },
+ "Open ATHLE once today and I'll know your plan.": {
+  "de": "Öffne ATHLE heute einmal, dann kenne ich deinen Plan.",
+  "es": "Abre ATHLE una vez hoy y sabré tu plan.",
+  "fr": "Ouvre ATHLE une fois aujourd'hui et je connaîtrai ton plan.",
+  "pt-BR": "Abra o ATHLE uma vez hoje e eu saberei seu plano.",
+  "it": "Apri ATHLE una volta oggi e conoscerò il tuo piano.",
+  "ja": "今日一度ATHLEを開くと、プランがわかります。"
+ },
+ "%@ tomorrow": {
+  "de": "%@ morgen",
+  "es": "%@ mañana",
+  "fr": "%@ demain",
+  "pt-BR": "%@ amanhã",
+  "it": "%@ domani",
+  "ja": "明日は%@"
+ },
+ "No workout planned today. Rest is part of the plan.": {
+  "de": "Heute ist kein Training geplant. Erholung gehört zum Plan.",
+  "es": "Hoy no hay entrenamiento planeado. El descanso es parte del plan.",
+  "fr": "Pas d'entraînement prévu aujourd'hui. Le repos fait partie du plan.",
+  "pt-BR": "Nenhum treino planejado hoje. O descanso faz parte do plano.",
+  "it": "Oggi nessun allenamento in programma. Il riposo fa parte del piano.",
+  "ja": "今日はトレーニングの予定がありません。休むこともプランの一部です。"
+ },
+ "Just warm up.": {
+  "de": "Nur aufwärmen.",
+  "es": "Solo calienta.",
+  "fr": "Échauffe-toi seulement.",
+  "pt-BR": "Só aqueça.",
+  "it": "Solo riscaldamento.",
+  "ja": "ウォームアップだけ。"
+ },
+ "It's game day. No workout — save your energy.": {
+  "de": "Heute ist Spieltag. Kein Training – spar dir die Kraft.",
+  "es": "Hoy es día de partido. Sin entrenamiento: guarda energía.",
+  "fr": "C'est jour de match. Pas d'entraînement : garde ton énergie.",
+  "pt-BR": "Hoje é dia de jogo. Sem treino: poupe energia.",
+  "it": "Oggi è giorno di partita. Nessun allenamento: risparmia energie.",
+  "ja": "今日は試合の日です。トレーニングはなし。体力を温存しましょう。"
+ },
+ "%@. Just warm up.": {
+  "de": "%@. Nur aufwärmen.",
+  "es": "%@. Solo calienta.",
+  "fr": "%@. Échauffe-toi seulement.",
+  "pt-BR": "%@. Só aqueça.",
+  "it": "%@. Solo riscaldamento.",
+  "ja": "%@。ウォームアップだけ。"
+ },
+ "%@ at %@. Just warm up.": {
+  "de": "%@ um %@. Nur aufwärmen.",
+  "es": "%@ a las %@. Solo calienta.",
+  "fr": "%@ à %@. Échauffe-toi seulement.",
+  "pt-BR": "%@ às %@. Só aqueça.",
+  "it": "%@ alle %@. Solo riscaldamento.",
+  "ja": "%@ %@。ウォームアップだけ。"
+ },
+ "%@ day": {
+  "de": "%@-Tag",
+  "es": "Día de %@",
+  "fr": "Jour de %@",
+  "pt-BR": "Dia de %@",
+  "it": "Giorno di %@",
+  "ja": "%@の日"
+ },
+ "That's today's training.": {
+  "de": "Das ist das heutige Training.",
+  "es": "Ese es el entrenamiento de hoy.",
+  "fr": "C'est l'entraînement du jour.",
+  "pt-BR": "Esse é o treino de hoje.",
+  "it": "Questo è l'allenamento di oggi.",
+  "ja": "これが今日のトレーニングです。"
+ },
+ "%@ at %@. That's today's training.": {
+  "de": "%@ um %@. Das ist das heutige Training.",
+  "es": "%@ a las %@. Ese es el entrenamiento de hoy.",
+  "fr": "%@ à %@. C'est l'entraînement du jour.",
+  "pt-BR": "%@ às %@. Esse é o treino de hoje.",
+  "it": "%@ alle %@. Questo è l'allenamento di oggi.",
+  "ja": "%@ %@。これが今日のトレーニングです。"
+ },
+ "%@ today. That's today's training.": {
+  "de": "%@ heute. Das ist das heutige Training.",
+  "es": "%@ hoy. Ese es el entrenamiento de hoy.",
+  "fr": "%@ aujourd'hui. C'est l'entraînement du jour.",
+  "pt-BR": "%@ hoje. Esse é o treino de hoje.",
+  "it": "%@ oggi. Questo è l'allenamento di oggi.",
+  "ja": "今日は%@。これが今日のトレーニングです。"
+ },
+ "Nothing to do today.": {
+  "de": "Heute gibt es nichts zu tun.",
+  "es": "Hoy no hay nada que hacer.",
+  "fr": "Rien à faire aujourd'hui.",
+  "pt-BR": "Nada para fazer hoje.",
+  "it": "Oggi non c'è niente da fare.",
+  "ja": "今日はやることがありません。"
+ },
+ "%@ percent": {
+  "de": "%@ Prozent",
+  "es": "%@ por ciento",
+  "fr": "%@ pour cent",
+  "pt-BR": "%@ por cento",
+  "it": "%@ percento",
+  "ja": "%@パーセント"
+ },
+ "%@ of %@ each side": {
+  "de": "%@ von %@ pro Seite",
+  "es": "%@ de %@ por lado",
+  "fr": "%@ sur %@ de chaque côté",
+  "pt-BR": "%@ de %@ de cada lado",
+  "it": "%@ su %@ per lato",
+  "ja": "片側%@/%@"
+ },
+ "%@ seconds": {
+  "de": "%@ Sekunden",
+  "es": "%@ segundos",
+  "fr": "%@ secondes",
+  "pt-BR": "%@ segundos",
+  "it": "%@ secondi",
+  "ja": "%@秒"
+ },
+ "%@ minutes": {
+  "de": "%@ Minuten",
+  "es": "%@ minutos",
+  "fr": "%@ minutes",
+  "pt-BR": "%@ minutos",
+  "it": "%@ minuti",
+  "ja": "%@分"
+ },
+ "%@ in": {
+  "de": "%@ Zoll",
+  "es": "%@ pulg.",
+  "fr": "%@ po",
+  "pt-BR": "%@ pol",
+  "it": "%@ in",
+  "ja": "%@インチ"
+ },
+ "%@ cm": {
+  "de": "%@ cm",
+  "es": "%@ cm",
+  "fr": "%@ cm",
+  "pt-BR": "%@ cm",
+  "it": "%@ cm",
+  "ja": "%@ cm"
+ },
+ "%@ yd": {
+  "de": "%@ yd",
+  "es": "%@ yd",
+  "fr": "%@ yd",
+  "pt-BR": "%@ jd",
+  "it": "%@ yd",
+  "ja": "%@ヤード"
+ },
+ "Save your changes?": {
+  "de": "Änderungen speichern?",
+  "es": "¿Guardar los cambios?",
+  "fr": "Enregistrer les modifications ?",
+  "pt-BR": "Salvar as alterações?",
+  "it": "Salvare le modifiche?",
+  "ja": "変更を保存しますか？"
+ },
+ "Save": {
+  "de": "Speichern",
+  "es": "Guardar",
+  "fr": "Enregistrer",
+  "pt-BR": "Salvar",
+  "it": "Salva",
+  "ja": "保存"
+ },
+ "Discard": {
+  "de": "Verwerfen",
+  "es": "Descartar",
+  "fr": "Abandonner",
+  "pt-BR": "Descartar",
+  "it": "Scarta",
+  "ja": "破棄"
+ },
+ "Keep editing": {
+  "de": "Weiter bearbeiten",
+  "es": "Seguir editando",
+  "fr": "Continuer à modifier",
+  "pt-BR": "Continuar editando",
+  "it": "Continua a modificare",
+  "ja": "編集を続ける"
+ },
+ "Repeat sprints": {
+  "de": "Wiederholte Sprints",
+  "es": "Sprints repetidos",
+  "fr": "Sprints répétés",
+  "pt-BR": "Sprints repetidos",
+  "it": "Sprint ripetuti",
+  "ja": "リピートスプリント"
+ },
+ "repeat-sprint fitness": {
+  "de": "Fitness für wiederholte Sprints",
+  "es": "condición para sprints repetidos",
+  "fr": "endurance de sprints répétés",
+  "pt-BR": "condicionamento para sprints repetidos",
+  "it": "capacità di sprint ripetuti",
+  "ja": "リピートスプリント能力"
+ },
+ "Repeated short sprints with short rests: like the hardest minutes of a game.": {
+  "de": "Wiederholte kurze Sprints mit kurzen Pausen: wie die härtesten Minuten eines Spiels.",
+  "es": "Sprints cortos repetidos con descansos breves: como los minutos más duros de un partido.",
+  "fr": "Sprints courts répétés avec de courtes pauses : comme les minutes les plus dures d'un match.",
+  "pt-BR": "Sprints curtos repetidos com pausas curtas: como os minutos mais duros de um jogo.",
+  "it": "Sprint brevi ripetuti con pause brevi: come i minuti più duri di una partita.",
+  "ja": "短い休憩をはさんだ短いスプリントの繰り返し。試合の一番きつい時間のようなものです。"
+ },
+ "%@ today": {
+  "de": "%@ heute",
+  "es": "%@ hoy",
+  "fr": "%@ aujourd'hui",
+  "pt-BR": "%@ hoje",
+  "it": "%@ oggi",
+  "ja": "今日は%@"
+ },
+ "two": {
+  "de": "zwei",
+  "es": "dos",
+  "fr": "deux",
+  "pt-BR": "dois",
+  "it": "due",
+  "ja": "2"
+ },
+ "one more day": {
+  "de": "noch ein Tag",
+  "es": "un día más",
+  "fr": "encore un jour",
+  "pt-BR": "mais um dia",
+  "it": "ancora un giorno",
+  "ja": "あと1日"
+ },
+ "%@ last %@": {
+  "de": "%@ zuletzt %@",
+  "es": "%@ por última vez %@",
+  "fr": "%@ pour la dernière fois %@",
+  "pt-BR": "%@ pela última vez %@",
+  "it": "%@ l'ultima volta %@",
+  "ja": "%@ 前回 %@"
+ },
+ "Disconnect Fitbit?": {
+  "de": "Fitbit trennen?",
+  "es": "¿Desconectar Fitbit?",
+  "fr": "Déconnecter Fitbit ?",
+  "pt-BR": "Desconectar o Fitbit?",
+  "it": "Disconnettere Fitbit?",
+  "ja": "Fitbitの接続を解除しますか？"
+ },
+ "more": {
+  "de": "mehr",
+  "es": "más",
+  "fr": "plus",
+  "pt-BR": "mais",
+  "it": "più",
+  "ja": "多い"
+ },
+ "less": {
+  "de": "weniger",
+  "es": "menos",
+  "fr": "moins",
+  "pt-BR": "menos",
+  "it": "meno",
+  "ja": "少ない"
+ },
+ "above": {
+  "de": "über",
+  "es": "por encima",
+  "fr": "au-dessus",
+  "pt-BR": "acima",
+  "it": "sopra",
+  "ja": "上"
+ },
+ "below": {
+  "de": "unter",
+  "es": "por debajo",
+  "fr": "en dessous",
+  "pt-BR": "abaixo",
+  "it": "sotto",
+  "ja": "下"
+ },
+ "day": {
+  "de": "Tag",
+  "es": "día",
+  "fr": "jour",
+  "pt-BR": "dia",
+  "it": "giorno",
+  "ja": "日"
+ },
+ "days": {
+  "de": "Tage",
+  "es": "días",
+  "fr": "jours",
+  "pt-BR": "dias",
+  "it": "giorni",
+  "ja": "日"
+ },
+ "%@ %@ usual": {
+  "de": "%@ %@ als sonst",
+  "es": "%@ %@ de lo habitual",
+  "fr": "%@ %@ que d'habitude",
+  "pt-BR": "%@ %@ do que o normal",
+  "it": "%@ %@ del solito",
+  "ja": "いつもより%@ %@"
+ },
+ "%@ nights": {
+  "de": "%@ Nächte",
+  "es": "%@ noches",
+  "fr": "%@ nuits",
+  "pt-BR": "%@ noites",
+  "it": "%@ notti",
+  "ja": "%@晩"
+ },
+ "REM": {
+  "de": "REM",
+  "es": "REM",
+  "fr": "REM",
+  "pt-BR": "REM",
+  "it": "REM",
+  "ja": "レム睡眠"
+ },
+ "%@ bpm": {
+  "de": "%@ Schläge/min",
+  "es": "%@ lpm",
+  "fr": "%@ bpm",
+  "pt-BR": "%@ bpm",
+  "it": "%@ bpm",
+  "ja": "%@ bpm"
+ },
+ "Easy": {
+  "de": "Leicht",
+  "es": "Fácil",
+  "fr": "Facile",
+  "pt-BR": "Fácil",
+  "it": "Facile",
+  "ja": "楽"
+ },
+ "Health": {
+  "de": "Gesundheit",
+  "es": "Salud",
+  "fr": "Santé",
+  "pt-BR": "Saúde",
+  "it": "Salute",
+  "ja": "ヘルスケア"
+ },
+ "%@ and %@": {
+  "de": "%@ und %@",
+  "es": "%@ y %@",
+  "fr": "%@ et %@",
+  "pt-BR": "%@ e %@",
+  "it": "%@ e %@",
+  "ja": "%@と%@"
+ },
+ "%@ days": {
+  "de": "%@ Tage",
+  "es": "%@ días",
+  "fr": "%@ jours",
+  "pt-BR": "%@ dias",
+  "it": "%@ giorni",
+  "ja": "%@日"
+ },
+ "%@ exercises": {
+  "de": "%@ Übungen",
+  "es": "%@ ejercicios",
+  "fr": "%@ exercices",
+  "pt-BR": "%@ exercícios",
+  "it": "%@ esercizi",
+  "ja": "%@種目"
+ },
+ "%@ drills": {
+  "de": "%@ Drills",
+  "es": "%@ ejercicios técnicos",
+  "fr": "%@ exercices techniques",
+  "pt-BR": "%@ exercícios técnicos",
+  "it": "%@ esercizi tecnici",
+  "ja": "%@ドリル"
+ },
+ "Delete this skill plan?": {
+  "de": "Diesen Skill-Plan löschen?",
+  "es": "¿Eliminar este plan de habilidad?",
+  "fr": "Supprimer ce plan de compétence ?",
+  "pt-BR": "Excluir este plano de habilidade?",
+  "it": "Eliminare questo piano di abilità?",
+  "ja": "このスキルプランを削除しますか？"
+ },
+ "%@ left": {
+  "de": "%@ übrig",
+  "es": "%@ restantes",
+  "fr": "%@ restant",
+  "pt-BR": "%@ restantes",
+  "it": "%@ rimasti",
+  "ja": "残り%@"
+ },
+ "%@ fps": {
+  "de": "%@ B/s",
+  "es": "%@ fps",
+  "fr": "%@ ips",
+  "pt-BR": "%@ fps",
+  "it": "%@ fps",
+  "ja": "%@ fps"
+ },
+ "%@ on": {
+  "de": "%@ an",
+  "es": "%@ activado",
+  "fr": "%@ activé",
+  "pt-BR": "%@ ativado",
+  "it": "%@ attivo",
+  "ja": "%@ オン"
+ },
+ "End this session?": {
+  "de": "Diese Einheit beenden?",
+  "es": "¿Terminar esta sesión?",
+  "fr": "Terminer cette séance ?",
+  "pt-BR": "Encerrar este treino?",
+  "it": "Terminare questa sessione?",
+  "ja": "このセッションを終了しますか？"
+ },
+ "%@ reps": {
+  "de": "%@ Wdh.",
+  "es": "%@ rep.",
+  "fr": "%@ répétitions",
+  "pt-BR": "%@ repetições",
+  "it": "%@ ripetizioni",
+  "ja": "%@回"
+ },
+ "%@ sports": {
+  "de": "%@ Sportarten",
+  "es": "%@ deportes",
+  "fr": "%@ sports",
+  "pt-BR": "%@ esportes",
+  "it": "%@ sport",
+  "ja": "%@種目のスポーツ"
+ },
+ "Delete your account?": {
+  "de": "Dein Konto löschen?",
+  "es": "¿Eliminar tu cuenta?",
+  "fr": "Supprimer ton compte ?",
+  "pt-BR": "Excluir sua conta?",
+  "it": "Eliminare il tuo account?",
+  "ja": "アカウントを削除しますか？"
+ },
+ "Reset Campus progress?": {
+  "de": "Campus-Fortschritt zurücksetzen?",
+  "es": "¿Restablecer el progreso de Campus?",
+  "fr": "Réinitialiser la progression de Campus ?",
+  "pt-BR": "Redefinir o progresso do Campus?",
+  "it": "Reimpostare i progressi di Campus?",
+  "ja": "Campusの進捗をリセットしますか？"
+ },
+ "Log out?": {
+  "de": "Abmelden?",
+  "es": "¿Cerrar sesión?",
+  "fr": "Se déconnecter ?",
+  "pt-BR": "Sair da conta?",
+  "it": "Uscire?",
+  "ja": "ログアウトしますか？"
+ },
+ "%@ items": {
+  "de": "%@ Einträge",
+  "es": "%@ elementos",
+  "fr": "%@ éléments",
+  "pt-BR": "%@ itens",
+  "it": "%@ elementi",
+  "ja": "%@件"
+ },
+ "Delete everything on this phone?": {
+  "de": "Alles auf diesem Telefon löschen?",
+  "es": "¿Eliminar todo lo de este teléfono?",
+  "fr": "Tout supprimer sur ce téléphone ?",
+  "pt-BR": "Excluir tudo neste telefone?",
+  "it": "Eliminare tutto su questo telefono?",
+  "ja": "この電話のすべてを削除しますか？"
+ },
+ "%@ logged": {
+  "de": "%@ erfasst",
+  "es": "%@ registrados",
+  "fr": "%@ enregistrés",
+  "pt-BR": "%@ registrados",
+  "it": "%@ registrati",
+  "ja": "%@件記録"
+ },
+ "haven't": {
+  "de": "haben nicht",
+  "es": "no han",
+  "fr": "n'ont pas",
+  "pt-BR": "não",
+  "it": "non sono",
+  "ja": "していません"
+ },
+ "hasn't": {
+  "de": "hat nicht",
+  "es": "no ha",
+  "fr": "n'a pas",
+  "pt-BR": "não",
+  "it": "non è",
+  "ja": "していません"
+ },
+ "get": {
+  "de": "bekommen",
+  "es": "reciben",
+  "fr": "reçoivent",
+  "pt-BR": "recebem",
+  "it": "ricevono",
+  "ja": "受ける"
+ },
+ "gets": {
+  "de": "bekommt",
+  "es": "recibe",
+  "fr": "reçoit",
+  "pt-BR": "recebe",
+  "it": "riceve",
+  "ja": "受ける"
+ },
+ "only get": {
+  "de": "bekommen nur",
+  "es": "solo reciben",
+  "fr": "ne reçoivent que",
+  "pt-BR": "só recebem",
+  "it": "ricevono solo",
+  "ja": "しか受けていません"
+ },
+ "only gets": {
+  "de": "bekommt nur",
+  "es": "solo recibe",
+  "fr": "ne reçoit que",
+  "pt-BR": "só recebe",
+  "it": "riceve solo",
+  "ja": "しか受けていません"
+ },
+ "your parent": {
+  "de": "dein Elternteil",
+  "es": "tu padre o madre",
+  "fr": "ton parent",
+  "pt-BR": "seu responsável",
+  "it": "il tuo genitore",
+  "ja": "保護者"
+ },
+ "month": {
+  "de": "Monat",
+  "es": "mes",
+  "fr": "mois",
+  "pt-BR": "mês",
+  "it": "mese",
+  "ja": "月"
+ },
+ "%@ added": {
+  "de": "%@ hinzugefügt",
+  "es": "%@ añadidos",
+  "fr": "%@ ajoutés",
+  "pt-BR": "%@ adicionados",
+  "it": "%@ aggiunti",
+  "ja": "%@件追加"
+ },
+ "%@ removed": {
+  "de": "%@ entfernt",
+  "es": "%@ eliminados",
+  "fr": "%@ supprimés",
+  "pt-BR": "%@ removidos",
+  "it": "%@ rimossi",
+  "ja": "%@件削除"
+ },
+ "today": {
+  "de": "heute",
+  "es": "hoy",
+  "fr": "aujourd'hui",
+  "pt-BR": "hoje",
+  "it": "oggi",
+  "ja": "今日"
+ },
+ "%@ session": {
+  "de": "%@ Einheit",
+  "es": "%@ sesión",
+  "fr": "%@ séance",
+  "pt-BR": "%@ treino",
+  "it": "%@ sessione",
+  "ja": "%@回のセッション"
+ },
+ "energy %@": {
+  "de": "Energie %@",
+  "es": "energía %@",
+  "fr": "énergie %@",
+  "pt-BR": "energia %@",
+  "it": "energia %@",
+  "ja": "エネルギー %@"
+ },
+ "soreness %@": {
+  "de": "Muskelkater %@",
+  "es": "agujetas %@",
+  "fr": "courbatures %@",
+  "pt-BR": "dor muscular %@",
+  "it": "indolenzimento %@",
+  "ja": "筋肉痛 %@"
+ },
+ "%@ since %@": {
+  "de": "%@ seit %@",
+  "es": "%@ desde %@",
+  "fr": "%@ depuis %@",
+  "pt-BR": "%@ desde %@",
+  "it": "%@ da %@",
+  "ja": "%@ %@以降"
+ },
+ "per week": {
+  "de": "pro Woche",
+  "es": "por semana",
+  "fr": "par semaine",
+  "pt-BR": "por semana",
+  "it": "a settimana",
+  "ja": "週あたり"
+ },
+ "per day": {
+  "de": "pro Tag",
+  "es": "por día",
+  "fr": "par jour",
+  "pt-BR": "por dia",
+  "it": "al giorno",
+  "ja": "1日あたり"
+ },
+ "week": {
+  "de": "Woche",
+  "es": "semana",
+  "fr": "semaine",
+  "pt-BR": "semana",
+  "it": "settimana",
+  "ja": "週"
+ },
+ "How are you today? A few taps, then your training fits.": {
+  "de": "Wie geht es dir heute? Ein paar Tipps, dann passt dein Training.",
+  "es": "¿Cómo estás hoy? Unos toques y tu entrenamiento se ajusta.",
+  "fr": "Comment vas-tu aujourd'hui ? Quelques touches et ton entraînement s'adapte.",
+  "pt-BR": "Como você está hoje? Alguns toques e seu treino se ajusta.",
+  "it": "Come stai oggi? Pochi tocchi e il tuo allenamento si adatta.",
+  "ja": "今日の調子はどう？ 数回タップするだけで、トレーニングがあなたに合います。"
+ },
+ "How was today? A few quick questions.": {
+  "de": "Wie war heute? Ein paar kurze Fragen.",
+  "es": "¿Cómo fue hoy? Unas preguntas rápidas.",
+  "fr": "Comment s'est passée la journée ? Quelques questions rapides.",
+  "pt-BR": "Como foi hoje? Algumas perguntas rápidas.",
+  "it": "Com'è andata oggi? Poche domande veloci.",
+  "ja": "今日はどうだった？ 簡単な質問がいくつかあります。"
+ },
+ "Time to wind down": {
+  "de": "Zeit zum Runterkommen",
+  "es": "Hora de relajarse",
+  "fr": "C'est l'heure de se détendre",
+  "pt-BR": "Hora de relaxar",
+  "it": "È ora di rilassarsi",
+  "ja": "そろそろ落ち着く時間です"
+ },
+ "Bed at %@. Put your phone away.": {
+  "de": "Schlafenszeit um %@. Leg dein Handy weg.",
+  "es": "A la cama a las %@. Guarda el teléfono.",
+  "fr": "Au lit à %@. Range ton téléphone.",
+  "pt-BR": "Cama às %@. Guarde o celular.",
+  "it": "A letto alle %@. Metti via il telefono.",
+  "ja": "%@に就寝。スマホを置きましょう。"
+ },
+ "%@ tomorrow · %@": {
+  "de": "%@ morgen · %@",
+  "es": "%@ mañana · %@",
+  "fr": "%@ demain · %@",
+  "pt-BR": "%@ amanhã · %@",
+  "it": "%@ domani · %@",
+  "ja": "明日は%@ · %@"
+ },
+ "Pack your bag tonight and get to bed early.": {
+  "de": "Pack heute Abend deine Tasche und geh früh ins Bett.",
+  "es": "Prepara tu bolsa esta noche y acuéstate temprano.",
+  "fr": "Prépare ton sac ce soir et couche-toi tôt.",
+  "pt-BR": "Arrume sua mochila hoje à noite e vá cedo para a cama.",
+  "it": "Prepara la borsa stasera e vai a letto presto.",
+  "ja": "今夜のうちに荷物をまとめて、早めに寝ましょう。"
+ },
+ "Disconnect this calendar?": {
+  "de": "Diesen Kalender trennen?",
+  "es": "¿Desconectar este calendario?",
+  "fr": "Déconnecter ce calendrier ?",
+  "pt-BR": "Desconectar este calendário?",
+  "it": "Disconnettere questo calendario?",
+  "ja": "このカレンダーの接続を解除しますか？"
+ },
+ "practice %@": {
+  "de": "Training %@",
+  "es": "entrenamiento %@",
+  "fr": "entraînement %@",
+  "pt-BR": "treino %@",
+  "it": "allenamento %@",
+  "ja": "練習 %@"
+ },
+ "%@ practices": {
+  "de": "%@ Trainings",
+  "es": "%@ entrenamientos",
+  "fr": "%@ entraînements",
+  "pt-BR": "%@ treinos",
+  "it": "%@ allenamenti",
+  "ja": "%@回の練習"
+ },
+ "%@ exams": {
+  "de": "%@ Prüfungen",
+  "es": "%@ exámenes",
+  "fr": "%@ examens",
+  "pt-BR": "%@ provas",
+  "it": "%@ esami",
+  "ja": "%@件の試験"
+ },
+ "%@ team": {
+  "de": "%@ Team",
+  "es": "%@ equipo",
+  "fr": "%@ équipe",
+  "pt-BR": "%@ equipe",
+  "it": "%@ squadra",
+  "ja": "%@のチーム"
+ },
+ "since %@": {
+  "de": "seit %@",
+  "es": "desde %@",
+  "fr": "depuis %@",
+  "pt-BR": "desde %@",
+  "it": "da %@",
+  "ja": "%@から"
+ },
+ "practices": {
+  "de": "Trainings",
+  "es": "entrenamientos",
+  "fr": "entraînements",
+  "pt-BR": "treinos",
+  "it": "allenamenti",
+  "ja": "練習"
+ },
+ "saved %@": {
+  "de": "%@ gespeichert",
+  "es": "%@ guardados",
+  "fr": "%@ enregistrés",
+  "pt-BR": "%@ salvos",
+  "it": "%@ salvati",
+  "ja": "%@件保存"
+ },
+ "%@ contacts": {
+  "de": "%@ Kontakte",
+  "es": "%@ contactos",
+  "fr": "%@ contacts",
+  "pt-BR": "%@ contatos",
+  "it": "%@ contatti",
+  "ja": "%@件の連絡先"
+ },
+ "not rated": {
+  "de": "nicht bewertet",
+  "es": "sin valorar",
+  "fr": "non noté",
+  "pt-BR": "sem avaliação",
+  "it": "non valutato",
+  "ja": "未評価"
+ },
+ "Delete this workout?": {
+  "de": "Dieses Training löschen?",
+  "es": "¿Eliminar este entrenamiento?",
+  "fr": "Supprimer cet entraînement ?",
+  "pt-BR": "Excluir este treino?",
+  "it": "Eliminare questo allenamento?",
+  "ja": "このワークアウトを削除しますか？"
+ },
+ "your sport": {
+  "de": "deine Sportart",
+  "es": "tu deporte",
+  "fr": "ton sport",
+  "pt-BR": "seu esporte",
+  "it": "il tuo sport",
+  "ja": "あなたのスポーツ"
+ },
+ "sport": {
+  "de": "Sportart",
+  "es": "deporte",
+  "fr": "sport",
+  "pt-BR": "esporte",
+  "it": "sport",
+  "ja": "スポーツ"
+ },
+ "%@h %@m": {
+  "de": "%@ Std. %@ Min.",
+  "es": "%@ h %@ min",
+  "fr": "%@ h %@ min",
+  "pt-BR": "%@ h %@ min",
+  "it": "%@ h %@ min",
+  "ja": "%@時間%@分"
+ },
+ "Did you play?": {
+  "de": "Hast du gespielt?",
+  "es": "¿Jugaste?",
+  "fr": "As-tu joué ?",
+  "pt-BR": "Você jogou?",
+  "it": "Hai giocato?",
+  "ja": "プレーしましたか？"
+ },
+ "Did you race?": {
+  "de": "Bist du ein Rennen gefahren?",
+  "es": "¿Corriste una carrera?",
+  "fr": "As-tu couru ?",
+  "pt-BR": "Você correu?",
+  "it": "Hai gareggiato?",
+  "ja": "レースに出ましたか？"
+ },
+ "Did you compete?": {
+  "de": "Hast du am Wettkampf teilgenommen?",
+  "es": "¿Competiste?",
+  "fr": "As-tu participé à la compétition ?",
+  "pt-BR": "Você competiu?",
+  "it": "Hai gareggiato?",
+  "ja": "試合に出ましたか？"
+ },
+ "Did you perform?": {
+  "de": "Bist du aufgetreten?",
+  "es": "¿Actuaste?",
+  "fr": "As-tu performé ?",
+  "pt-BR": "Você se apresentou?",
+  "it": "Ti sei esibito?",
+  "ja": "演技しましたか？"
+ },
+ "Did you wrestle?": {
+  "de": "Hast du gerungen?",
+  "es": "¿Luchaste?",
+  "fr": "As-tu lutté ?",
+  "pt-BR": "Você lutou?",
+  "it": "Hai lottato?",
+  "ja": "試合をしましたか？"
+ },
+ "Did you fence?": {
+  "de": "Hast du gefochten?",
+  "es": "¿Practicaste esgrima?",
+  "fr": "As-tu fait de l'escrime ?",
+  "pt-BR": "Você esgrimiu?",
+  "it": "Hai tirato di scherma?",
+  "ja": "フェンシングをしましたか？"
+ },
+ "Did you ride?": {
+  "de": "Bist du geritten oder gefahren?",
+  "es": "¿Montaste?",
+  "fr": "As-tu roulé ?",
+  "pt-BR": "Você pedalou?",
+  "it": "Hai pedalato?",
+  "ja": "乗りましたか？"
+ },
+ "Did you bowl?": {
+  "de": "Hast du gebowlt?",
+  "es": "¿Jugaste a los bolos?",
+  "fr": "As-tu joué au bowling ?",
+  "pt-BR": "Você jogou boliche?",
+  "it": "Hai giocato a bowling?",
+  "ja": "ボウリングをしましたか？"
+ },
+ "Did you shoot?": {
+  "de": "Hast du geschossen?",
+  "es": "¿Disparaste?",
+  "fr": "As-tu tiré ?",
+  "pt-BR": "Você atirou?",
+  "it": "Hai sparato?",
+  "ja": "射撃をしましたか？"
+ },
+ "Did you lift?": {
+  "de": "Hast du gehoben?",
+  "es": "¿Levantaste?",
+  "fr": "As-tu soulevé ?",
+  "pt-BR": "Você levantou peso?",
+  "it": "Hai sollevato?",
+  "ja": "挙げましたか？"
+ },
+ "Did you surf?": {
+  "de": "Bist du gesurft?",
+  "es": "¿Surfeaste?",
+  "fr": "As-tu surfé ?",
+  "pt-BR": "Você surfou?",
+  "it": "Hai fatto surf?",
+  "ja": "サーフィンをしましたか？"
+ },
+ "Did you skate?": {
+  "de": "Bist du gefahren?",
+  "es": "¿Patinaste?",
+  "fr": "As-tu patiné ?",
+  "pt-BR": "Você patinou?",
+  "it": "Hai pattinato?",
+  "ja": "滑りましたか？"
+ },
+ "Did you climb?": {
+  "de": "Bist du geklettert?",
+  "es": "¿Escalaste?",
+  "fr": "As-tu grimpé ?",
+  "pt-BR": "Você escalou?",
+  "it": "Hai arrampicato?",
+  "ja": "登りましたか？"
+ },
+ "Did you cheer?": {
+  "de": "Hast du angefeuert?",
+  "es": "¿Animaste?",
+  "fr": "As-tu encouragé ?",
+  "pt-BR": "Você torceu?",
+  "it": "Hai fatto il tifo?",
+  "ja": "応援しましたか？"
+ },
+ "Remove this sport?": {
+  "de": "Diese Sportart entfernen?",
+  "es": "¿Quitar este deporte?",
+  "fr": "Retirer ce sport ?",
+  "pt-BR": "Remover este esporte?",
+  "it": "Rimuovere questo sport?",
+  "ja": "このスポーツを削除しますか？"
+ },
+ "Leave this team?": {
+  "de": "Dieses Team verlassen?",
+  "es": "¿Salir de este equipo?",
+  "fr": "Quitter cette équipe ?",
+  "pt-BR": "Sair desta equipe?",
+  "it": "Lasciare questa squadra?",
+  "ja": "このチームを退出しますか？"
+ },
+ "%@ h": {
+  "de": "%@ Std.",
+  "es": "%@ h",
+  "fr": "%@ h",
+  "pt-BR": "%@ h",
+  "it": "%@ h",
+  "ja": "%@時間"
+ },
+ "%@ at %@": {
+  "de": "%@ um %@",
+  "es": "%@ a las %@",
+  "fr": "%@ à %@",
+  "pt-BR": "%@ às %@",
+  "it": "%@ alle %@",
+  "ja": "%@ %@"
+ },
+ "%@ done": {
+  "de": "%@ erledigt",
+  "es": "%@ hecho",
+  "fr": "%@ fait",
+  "pt-BR": "%@ feito",
+  "it": "%@ fatto",
+  "ja": "%@完了"
+ },
+ "%@ points": {
+  "de": "%@ Punkte",
+  "es": "%@ puntos",
+  "fr": "%@ points",
+  "pt-BR": "%@ pontos",
+  "it": "%@ punti",
+  "ja": "%@ポイント"
+ },
+ "%@ sessions": {
+  "de": "%@ Einheiten",
+  "es": "%@ sesiones",
+  "fr": "%@ séances",
+  "pt-BR": "%@ treinos",
+  "it": "%@ sessioni",
+  "ja": "%@回のセッション"
+ },
+ "%@ reflections": {
+  "de": "%@ Rückblicke",
+  "es": "%@ reflexiones",
+  "fr": "%@ bilans",
+  "pt-BR": "%@ reflexões",
+  "it": "%@ riflessioni",
+  "ja": "%@回の振り返り"
+ },
+ "about %@": {
+  "de": "etwa %@",
+  "es": "aproximadamente %@",
+  "fr": "environ %@",
+  "pt-BR": "cerca de %@",
+  "it": "circa %@",
+  "ja": "約%@"
+ },
+ "%@ min %@": {
+  "de": "%@ Min. %@",
+  "es": "%@ min %@",
+  "fr": "%@ min %@",
+  "pt-BR": "%@ min %@",
+  "it": "%@ min %@",
+  "ja": "%@分 %@"
+ },
+ "time": {
+  "de": "Mal",
+  "es": "vez",
+  "fr": "fois",
+  "pt-BR": "vez",
+  "it": "volta",
+  "ja": "回"
+ },
+ "times": {
+  "de": "Mal",
+  "es": "veces",
+  "fr": "fois",
+  "pt-BR": "vezes",
+  "it": "volte",
+  "ja": "回"
+ },
+ "usual %@": {
+  "de": "üblich %@",
+  "es": "habitual %@",
+  "fr": "habituel %@",
+  "pt-BR": "normal %@",
+  "it": "solito %@",
+  "ja": "いつも %@"
+ },
+ "%@ ms": {
+  "de": "%@ ms",
+  "es": "%@ ms",
+  "fr": "%@ ms",
+  "pt-BR": "%@ ms",
+  "it": "%@ ms",
+  "ja": "%@ ms"
+ },
+ "%@ wk": {
+  "de": "%@ Wo.",
+  "es": "%@ sem.",
+  "fr": "%@ sem.",
+  "pt-BR": "%@ sem.",
+  "it": "%@ sett.",
+  "ja": "%@週"
+ },
+ "night": {
+  "de": "Nacht",
+  "es": "noche",
+  "fr": "nuit",
+  "pt-BR": "noite",
+  "it": "notte",
+  "ja": "晩"
+ },
+ "nights": {
+  "de": "Nächte",
+  "es": "noches",
+  "fr": "nuits",
+  "pt-BR": "noites",
+  "it": "notti",
+  "ja": "晩"
+ },
+ "%@ %@ off": {
+  "de": "%@ %@ frei",
+  "es": "%@ %@ libres",
+  "fr": "%@ %@ de repos",
+  "pt-BR": "%@ %@ de folga",
+  "it": "%@ %@ di riposo",
+  "ja": "%@ %@ 休み"
+ },
+ "Not a training session?": {
+  "de": "Keine Trainingseinheit?",
+  "es": "¿No es una sesión de entrenamiento?",
+  "fr": "Pas une séance d'entraînement ?",
+  "pt-BR": "Não é um treino?",
+  "it": "Non è una sessione di allenamento?",
+  "ja": "トレーニングではありませんか？"
+ },
+ "a workout": {
+  "de": "ein Training",
+  "es": "un entrenamiento",
+  "fr": "un entraînement",
+  "pt-BR": "um treino",
+  "it": "un allenamento",
+  "ja": "ワークアウト"
+ },
+ "%@ on %@": {
+  "de": "%@ am %@",
+  "es": "%@ el %@",
+  "fr": "%@ le %@",
+  "pt-BR": "%@ em %@",
+  "it": "%@ il %@",
+  "ja": "%@ %@"
+ },
+ "Undo your changes to this workout?": {
+  "de": "Deine Änderungen an diesem Training rückgängig machen?",
+  "es": "¿Deshacer tus cambios en este entrenamiento?",
+  "fr": "Annuler tes modifications de cet entraînement ?",
+  "pt-BR": "Desfazer suas alterações neste treino?",
+  "it": "Annullare le tue modifiche a questo allenamento?",
+  "ja": "このワークアウトの変更を元に戻しますか？"
+ },
+ "Report this workout?": {
+  "de": "Dieses Training melden?",
+  "es": "¿Denunciar este entrenamiento?",
+  "fr": "Signaler cet entraînement ?",
+  "pt-BR": "Denunciar este treino?",
+  "it": "Segnalare questo allenamento?",
+  "ja": "このワークアウトを報告しますか？"
+ },
+ "Solid": {
+  "de": "Solide",
+  "es": "Sólido",
+  "fr": "Solide",
+  "pt-BR": "Sólido",
+  "it": "Solido",
+  "ja": "しっかり"
+ },
+ "%@ practice": {
+  "de": "%@ Training",
+  "es": "%@ entrenamiento",
+  "fr": "%@ entraînement",
+  "pt-BR": "%@ treino",
+  "it": "%@ allenamento",
+  "ja": "%@の練習"
+ },
+ "%@ saved": {
+  "de": "%@ gespeichert",
+  "es": "%@ guardado",
+  "fr": "%@ enregistré",
+  "pt-BR": "%@ salvo",
+  "it": "%@ salvato",
+  "ja": "%@を保存しました"
+ },
+ "%@ kcal": {
+  "de": "%@ kcal",
+  "es": "%@ kcal",
+  "fr": "%@ kcal",
+  "pt-BR": "%@ kcal",
+  "it": "%@ kcal",
+  "ja": "%@ kcal"
+ },
+ "What's on today, and why.": {
+  "de": "Was heute ansteht, und warum.",
+  "es": "Qué hay hoy, y por qué.",
+  "fr": "Ce qui est prévu aujourd'hui, et pourquoi.",
+  "pt-BR": "O que tem hoje, e por quê.",
+  "it": "Cosa c'è oggi, e perché.",
+  "ja": "今日の予定と、その理由。"
+ },
+ "What's on today, and why — on your Lock Screen.": {
+  "de": "Was heute ansteht, und warum – auf deinem Sperrbildschirm.",
+  "es": "Qué hay hoy, y por qué, en tu pantalla de bloqueo.",
+  "fr": "Ce qui est prévu aujourd'hui, et pourquoi, sur ton écran verrouillé.",
+  "pt-BR": "O que tem hoje, e por quê, na sua tela de bloqueio.",
+  "it": "Cosa c'è oggi, e perché, nella schermata di blocco.",
+  "ja": "今日の予定とその理由を、ロック画面に。"
+ },
+ "How are you?": {
+  "de": "Wie geht's dir?",
+  "es": "¿Cómo estás?",
+  "fr": "Comment vas-tu ?",
+  "pt-BR": "Como você está?",
+  "it": "Come stai?",
+  "ja": "調子はどう？"
+ },
+ "More": {
+  "de": "Mehr",
+  "es": "Más",
+  "fr": "Plus",
+  "pt-BR": "Mais",
+  "it": "Altro",
+  "ja": "もっと見る"
+ },
+ "Open ATHLE on your iPhone to start it here.": {
+  "de": "Öffne ATHLE auf deinem iPhone, um hier zu starten.",
+  "es": "Abre ATHLE en tu iPhone para empezar aquí.",
+  "fr": "Ouvre ATHLE sur ton iPhone pour commencer ici.",
+  "pt-BR": "Abra o ATHLE no seu iPhone para começar aqui.",
+  "it": "Apri ATHLE sul tuo iPhone per iniziare qui.",
+  "ja": "iPhoneでATHLEを開くと、ここから始められます。"
+ },
+ "Open ATHLE on your iPhone for today's numbers.": {
+  "de": "Öffne ATHLE auf deinem iPhone für die heutigen Werte.",
+  "es": "Abre ATHLE en tu iPhone para ver los números de hoy.",
+  "fr": "Ouvre ATHLE sur ton iPhone pour les chiffres du jour.",
+  "pt-BR": "Abra o ATHLE no seu iPhone para ver os números de hoje.",
+  "it": "Apri ATHLE sul tuo iPhone per i numeri di oggi.",
+  "ja": "iPhoneでATHLEを開くと、今日の数値が見られます。"
+ },
+ "No sleep data yet. Wear your watch at night.": {
+  "de": "Noch keine Schlafdaten. Trag deine Uhr nachts.",
+  "es": "Aún no hay datos de sueño. Lleva el reloj por la noche.",
+  "fr": "Pas encore de données de sommeil. Porte ta montre la nuit.",
+  "pt-BR": "Ainda sem dados de sono. Use o relógio à noite.",
+  "it": "Ancora nessun dato sul sonno. Porta l'orologio di notte.",
+  "ja": "睡眠データはまだありません。夜は時計をつけましょう。"
+ },
+ "Then your plan shows up here.": {
+  "de": "Dann erscheint dein Plan hier.",
+  "es": "Luego tu plan aparecerá aquí.",
+  "fr": "Ensuite ton plan s'affichera ici.",
+  "pt-BR": "Depois seu plano aparece aqui.",
+  "it": "Poi il tuo piano comparirà qui.",
+  "ja": "そうすると、プランがここに表示されます。"
+ },
+ "Today's load": {
+  "de": "Heutige Belastung",
+  "es": "Carga de hoy",
+  "fr": "Charge du jour",
+  "pt-BR": "Carga de hoje",
+  "it": "Carico di oggi",
+  "ja": "今日の負荷"
+ },
+ "Are you sick, or told to rest?": {
+  "de": "Bist du krank oder sollst du dich schonen?",
+  "es": "¿Estás enfermo o te dijeron que descanses?",
+  "fr": "Es-tu malade ou on t'a dit de te reposer ?",
+  "pt-BR": "Você está doente ou mandaram você descansar?",
+  "it": "Sei malato o ti hanno detto di riposare?",
+  "ja": "体調が悪い、または休むように言われていますか？"
+ },
+ "Not sure": {
+  "de": "Nicht sicher",
+  "es": "No estoy seguro",
+  "fr": "Pas sûr",
+  "pt-BR": "Não tenho certeza",
+  "it": "Non so",
+  "ja": "わからない"
+ },
+ "Back": {
+  "de": "Rücken",
+  "es": "Espalda",
+  "fr": "Dos",
+  "pt-BR": "Costas",
+  "it": "Schiena",
+  "ja": "背中"
+ },
+ "Go back": {
+  "de": "Zurück",
+  "es": "Volver",
+  "fr": "Retour",
+  "pt-BR": "Voltar",
+  "it": "Indietro",
+  "ja": "戻る"
+ },
+ "From behind": {
+  "de": "Von hinten",
+  "es": "Por detrás",
+  "fr": "De dos",
+  "pt-BR": "Por trás",
+  "it": "Da dietro",
+  "ja": "後ろから"
+ },
+ "Chest": {
+  "de": "Brust",
+  "es": "Pecho",
+  "fr": "Pectoraux",
+  "pt-BR": "Peito",
+  "it": "Petto",
+  "ja": "胸"
+ },
+ "Shoulders": {
+  "de": "Schultern",
+  "es": "Hombros",
+  "fr": "Épaules",
+  "pt-BR": "Ombros",
+  "it": "Spalle",
+  "ja": "肩"
+ },
+ "Upper back": {
+  "de": "Oberer Rücken",
+  "es": "Espalda alta",
+  "fr": "Haut du dos",
+  "pt-BR": "Parte alta das costas",
+  "it": "Parte alta della schiena",
+  "ja": "上背部"
+ },
+ "Lower back": {
+  "de": "Unterer Rücken",
+  "es": "Espalda baja",
+  "fr": "Bas du dos",
+  "pt-BR": "Lombar",
+  "it": "Parte bassa della schiena",
+  "ja": "腰"
+ },
+ "Arms": {
+  "de": "Arme",
+  "es": "Brazos",
+  "fr": "Bras",
+  "pt-BR": "Braços",
+  "it": "Braccia",
+  "ja": "腕"
+ },
+ "Core": {
+  "de": "Rumpf",
+  "es": "Core",
+  "fr": "Tronc",
+  "pt-BR": "Core",
+  "it": "Core",
+  "ja": "体幹"
+ },
+ "Glutes and hips": {
+  "de": "Gesäß und Hüfte",
+  "es": "Glúteos y caderas",
+  "fr": "Fessiers et hanches",
+  "pt-BR": "Glúteos e quadris",
+  "it": "Glutei e anche",
+  "ja": "お尻と股関節"
+ },
+ "Quads": {
+  "de": "Oberschenkelvorderseite",
+  "es": "Cuádriceps",
+  "fr": "Quadriceps",
+  "pt-BR": "Quadríceps",
+  "it": "Quadricipiti",
+  "ja": "太もも前"
+ },
+ "Hamstrings": {
+  "de": "Oberschenkelrückseite",
+  "es": "Isquiotibiales",
+  "fr": "Ischio-jambiers",
+  "pt-BR": "Posteriores da coxa",
+  "it": "Ischiocrurali",
+  "ja": "太もも裏"
+ },
+ "Calves": {
+  "de": "Waden",
+  "es": "Pantorrillas",
+  "fr": "Mollets",
+  "pt-BR": "Panturrilhas",
+  "it": "Polpacci",
+  "ja": "ふくらはぎ"
+ },
+ "chest": {
+  "de": "Brust",
+  "es": "pecho",
+  "fr": "pectoraux",
+  "pt-BR": "peito",
+  "it": "petto",
+  "ja": "胸"
+ },
+ "shoulders": {
+  "de": "Schultern",
+  "es": "hombros",
+  "fr": "épaules",
+  "pt-BR": "ombros",
+  "it": "spalle",
+  "ja": "肩"
+ },
+ "upper back": {
+  "de": "oberer Rücken",
+  "es": "espalda alta",
+  "fr": "haut du dos",
+  "pt-BR": "parte alta das costas",
+  "it": "parte alta della schiena",
+  "ja": "上背部"
+ },
+ "lower back": {
+  "de": "unterer Rücken",
+  "es": "espalda baja",
+  "fr": "bas du dos",
+  "pt-BR": "lombar",
+  "it": "parte bassa della schiena",
+  "ja": "腰"
+ },
+ "arms": {
+  "de": "Arme",
+  "es": "brazos",
+  "fr": "bras",
+  "pt-BR": "braços",
+  "it": "braccia",
+  "ja": "腕"
+ },
+ "core": {
+  "de": "Rumpf",
+  "es": "core",
+  "fr": "tronc",
+  "pt-BR": "core",
+  "it": "core",
+  "ja": "体幹"
+ },
+ "glutes": {
+  "de": "Gesäß",
+  "es": "glúteos",
+  "fr": "fessiers",
+  "pt-BR": "glúteos",
+  "it": "glutei",
+  "ja": "お尻"
+ },
+ "quads": {
+  "de": "Oberschenkelvorderseite",
+  "es": "cuádriceps",
+  "fr": "quadriceps",
+  "pt-BR": "quadríceps",
+  "it": "quadricipiti",
+  "ja": "太もも前"
+ },
+ "hamstrings": {
+  "de": "Oberschenkelrückseite",
+  "es": "isquiotibiales",
+  "fr": "ischio-jambiers",
+  "pt-BR": "posteriores da coxa",
+  "it": "ischiocrurali",
+  "ja": "太もも裏"
+ },
+ "calves": {
+  "de": "Waden",
+  "es": "pantorrillas",
+  "fr": "mollets",
+  "pt-BR": "panturrilhas",
+  "it": "polpacci",
+  "ja": "ふくらはぎ"
+ },
+ "Needs %@": {
+  "de": "Braucht %@",
+  "es": "Necesita %@",
+  "fr": "Demande %@",
+  "pt-BR": "Precisa de %@",
+  "it": "Richiede %@",
+  "ja": "必要なもの：%@"
+ },
+ "Needs %@ and %@": {
+  "de": "Braucht %@ und %@",
+  "es": "Necesita %@ y %@",
+  "fr": "Demande %@ et %@",
+  "pt-BR": "Precisa de %@ e %@",
+  "it": "Richiede %@ e %@",
+  "ja": "必要なもの：%@、%@"
+ },
+ "Needs %@, %@ and %@": {
+  "de": "Braucht %@, %@ und %@",
+  "es": "Necesita %@, %@ y %@",
+  "fr": "Demande %@, %@ et %@",
+  "pt-BR": "Precisa de %@, %@ e %@",
+  "it": "Richiede %@, %@ e %@",
+  "ja": "必要なもの：%@、%@、%@"
+ },
+ "Real physical change needs a longer block in the off-season.": {
+  "de": "Echte körperliche Veränderung braucht in der Nebensaison einen längeren Block.",
+  "es": "El cambio físico real necesita un bloque más largo en la temporada baja.",
+  "fr": "Un vrai changement physique demande un bloc plus long hors saison.",
+  "pt-BR": "Mudança física real precisa de um bloco mais longo na entressafra.",
+  "it": "Un vero cambiamento fisico richiede un blocco più lungo fuori stagione.",
+  "ja": "本当の体の変化には、オフシーズンの長めの期間が必要です。"
+ },
+ "%@, %@ and %@": {
+  "de": "%@, %@ und %@",
+  "es": "%@, %@ y %@",
+  "fr": "%@, %@ et %@",
+  "pt-BR": "%@, %@ e %@",
+  "it": "%@, %@ e %@",
+  "ja": "%@、%@、%@"
+ },
+ "Updated %@": {
+  "de": "Stand %@",
+  "es": "Actualizado %@",
+  "fr": "Mis à jour %@",
+  "pt-BR": "Atualizado %@",
+  "it": "Aggiornato %@",
+  "ja": "%@に更新"
+ },
+ "Home game": {
+  "de": "Heimspiel",
+  "es": "Partido en casa",
+  "fr": "Match à domicile",
+  "pt-BR": "Jogo em casa",
+  "it": "Partita in casa",
+  "ja": "ホームゲーム"
+ },
+ "Away game": {
+  "de": "Auswärtsspiel",
+  "es": "Partido fuera",
+  "fr": "Match à l'extérieur",
+  "pt-BR": "Jogo fora",
+  "it": "Partita in trasferta",
+  "ja": "アウェイゲーム"
+ },
+ "Sore muscles": {
+  "de": "Muskelkater",
+  "es": "Agujetas",
+  "fr": "Courbatures",
+  "pt-BR": "Dor muscular",
+  "it": "Indolenzimento",
+  "ja": "筋肉痛"
+ },
+ "A little": {
+  "de": "Ein bisschen",
+  "es": "Un poco",
+  "fr": "Un peu",
+  "pt-BR": "Um pouco",
+  "it": "Un po'",
+  "ja": "少し"
+ },
+ "Sore": {
+  "de": "Wund",
+  "es": "Dolorido",
+  "fr": "Douloureux",
+  "pt-BR": "Dolorido",
+  "it": "Dolorante",
+  "ja": "痛い"
+ },
+ "Very": {
+  "de": "Sehr",
+  "es": "Mucho",
+  "fr": "Très",
+  "pt-BR": "Muito",
+  "it": "Molto",
+  "ja": "とても"
+ },
+ "None": {
+  "de": "Keine",
+  "es": "Ninguno",
+  "fr": "Aucun",
+  "pt-BR": "Nenhum",
+  "it": "Nessuno",
+  "ja": "なし"
+ },
+ "A lot": {
+  "de": "Viel",
+  "es": "Mucho",
+  "fr": "Beaucoup",
+  "pt-BR": "Muito",
+  "it": "Molto",
+  "ja": "たくさん"
+ },
+ "Too much": {
+  "de": "Zu viel",
+  "es": "Demasiado",
+  "fr": "Trop",
+  "pt-BR": "Demais",
+  "it": "Troppo",
+  "ja": "多すぎる"
+ },
+ "Stress": {
+  "de": "Stress",
+  "es": "Estrés",
+  "fr": "Stress",
+  "pt-BR": "Estresse",
+  "it": "Stress",
+  "ja": "ストレス"
+ },
+ "Does it still hurt?": {
+  "de": "Tut es noch weh?",
+  "es": "¿Todavía te duele?",
+  "fr": "Est-ce que ça fait encore mal ?",
+  "pt-BR": "Ainda dói?",
+  "it": "Fa ancora male?",
+  "ja": "まだ痛みますか？"
+ },
+ "Gone means no pain at all, not just better.": {
+  "de": "Weg heißt: gar kein Schmerz mehr, nicht nur besser.",
+  "es": "Desaparecido significa nada de dolor, no solo mejor.",
+  "fr": "Disparu veut dire plus aucune douleur, pas seulement mieux.",
+  "pt-BR": "Sumiu significa nenhuma dor, não apenas melhor.",
+  "it": "Passato significa nessun dolore, non solo meglio.",
+  "ja": "「なくなった」は痛みがまったくないこと。よくなっただけではありません。"
+ },
+ "Sick, or told to rest?": {
+  "de": "Krank oder zur Schonung geraten?",
+  "es": "¿Enfermo o con orden de descansar?",
+  "fr": "Malade ou repos conseillé ?",
+  "pt-BR": "Doente ou mandado descansar?",
+  "it": "Malato o a riposo?",
+  "ja": "体調不良、または休むよう言われた？"
+ },
+ "Your pain": {
+  "de": "Dein Schmerz",
+  "es": "Tu dolor",
+  "fr": "Ta douleur",
+  "pt-BR": "Sua dor",
+  "it": "Il tuo dolore",
+  "ja": "あなたの痛み"
+ },
+ "You said something hurts, so today is lighter.": {
+  "de": "Du hast gesagt, dass etwas wehtut, deshalb ist heute leichter.",
+  "es": "Dijiste que algo duele, así que hoy es más ligero.",
+  "fr": "Tu as dit que quelque chose te fait mal, donc aujourd'hui c'est plus léger.",
+  "pt-BR": "Você disse que algo dói, então hoje é mais leve.",
+  "it": "Hai detto che qualcosa fa male, quindi oggi è più leggero.",
+  "ja": "どこかが痛いと答えたので、今日は軽めです。"
+ },
+ "You said something hurts, so work that loads that area is left out today.": {
+  "de": "Du hast gesagt, dass etwas wehtut, deshalb entfällt heute alles, was diese Stelle belastet.",
+  "es": "Dijiste que algo duele, así que hoy se omite lo que carga esa zona.",
+  "fr": "Tu as dit que quelque chose te fait mal, donc ce qui sollicite cette zone est laissé de côté aujourd'hui.",
+  "pt-BR": "Você disse que algo dói, então hoje o que sobrecarrega essa área fica de fora.",
+  "it": "Hai detto che qualcosa fa male, quindi oggi si salta ciò che carica quella zona.",
+  "ja": "どこかが痛いと答えたので、今日はその部分に負荷がかかるメニューは外します。"
+ },
+ "You feel lower than your usual, so today is lighter.": {
+  "de": "Du fühlst dich schlechter als sonst, deshalb ist heute leichter.",
+  "es": "Te sientes por debajo de lo habitual, así que hoy es más ligero.",
+  "fr": "Tu te sens moins bien que d'habitude, donc aujourd'hui c'est plus léger.",
+  "pt-BR": "Você está abaixo do seu normal, então hoje é mais leve.",
+  "it": "Ti senti sotto il tuo solito, quindi oggi è più leggero.",
+  "ja": "いつもより調子が低めなので、今日は軽めです。"
+ },
+ "Your muscles are very sore, so today is lighter.": {
+  "de": "Deine Muskeln sind stark verkatert, deshalb ist heute leichter.",
+  "es": "Tus músculos están muy doloridos, así que hoy es más ligero.",
+  "fr": "Tes muscles sont très courbaturés, donc aujourd'hui c'est plus léger.",
+  "pt-BR": "Seus músculos estão muito doloridos, então hoje é mais leve.",
+  "it": "I tuoi muscoli sono molto indolenziti, quindi oggi è più leggero.",
+  "ja": "筋肉の痛みが強いので、今日は軽めです。"
+ },
+ "Your resting heart rate is up: %@, usually %@. How do you feel?": {
+  "de": "Dein Ruhepuls ist höher: %@, sonst %@. Wie fühlst du dich?",
+  "es": "Tu pulso en reposo está más alto: %@, normalmente %@. ¿Cómo te sientes?",
+  "fr": "Ta fréquence cardiaque au repos est plus haute : %@, d'habitude %@. Comment te sens-tu ?",
+  "pt-BR": "Sua frequência cardíaca em repouso está mais alta: %@, normalmente %@. Como você se sente?",
+  "it": "La tua frequenza cardiaca a riposo è più alta: %@, di solito %@. Come ti senti?",
+  "ja": "安静時心拍数が上がっています：%@（いつもは%@）。気分はどう？"
+ },
+ "Why?": {
+  "de": "Warum?",
+  "es": "¿Por qué?",
+  "fr": "Pourquoi ?",
+  "pt-BR": "Por quê?",
+  "it": "Perché?",
+  "ja": "なぜ？"
+ },
+ "Often after hard training, short sleep, stress or a cold starting.": {
+  "de": "Oft nach hartem Training, kurzem Schlaf, Stress oder einer beginnenden Erkältung.",
+  "es": "A menudo tras un entrenamiento duro, poco sueño, estrés o un resfriado que empieza.",
+  "fr": "Souvent après un entraînement dur, un sommeil court, du stress ou un début de rhume.",
+  "pt-BR": "Muitas vezes depois de treino pesado, pouco sono, estresse ou um resfriado começando.",
+  "it": "Spesso dopo un allenamento duro, poco sonno, stress o un raffreddore in arrivo.",
+  "ja": "きついトレーニングの後、睡眠不足、ストレス、風邪のひき始めによく起こります。"
+ },
+ "See your day without opening ATHLE.": {
+  "de": "Sieh deinen Tag, ohne ATHLE zu öffnen.",
+  "es": "Mira tu día sin abrir ATHLE.",
+  "fr": "Vois ta journée sans ouvrir ATHLE.",
+  "pt-BR": "Veja seu dia sem abrir o ATHLE.",
+  "it": "Guarda la tua giornata senza aprire ATHLE.",
+  "ja": "ATHLEを開かなくても、今日の予定が見られます。"
+ },
+ "Show me how": {
+  "de": "Zeig mir wie",
+  "es": "Muéstrame cómo",
+  "fr": "Montre-moi comment",
+  "pt-BR": "Mostre como",
+  "it": "Mostrami come",
+  "ja": "やり方を見る"
+ },
+ "No thanks": {
+  "de": "Nein danke",
+  "es": "No, gracias",
+  "fr": "Non merci",
+  "pt-BR": "Não, obrigado",
+  "it": "No grazie",
+  "ja": "いいえ"
+ },
+ "Hold your Lock Screen": {
+  "de": "Halte den Sperrbildschirm gedrückt",
+  "es": "Mantén pulsada la pantalla de bloqueo",
+  "fr": "Maintiens ton écran verrouillé",
+  "pt-BR": "Mantenha a tela de bloqueio pressionada",
+  "it": "Tieni premuta la schermata di blocco",
+  "ja": "ロック画面を長押しする"
+ },
+ "Tap Customize": {
+  "de": "Tippe auf „Anpassen“",
+  "es": "Toca Personalizar",
+  "fr": "Touche Personnaliser",
+  "pt-BR": "Toque em Personalizar",
+  "it": "Tocca Personalizza",
+  "ja": "「カスタマイズ」をタップする"
+ },
+ "Pick ATHLE": {
+  "de": "Wähle ATHLE",
+  "es": "Elige ATHLE",
+  "fr": "Choisis ATHLE",
+  "pt-BR": "Escolha o ATHLE",
+  "it": "Scegli ATHLE",
+  "ja": "ATHLEを選ぶ"
+ },
+ "Say to Siri": {
+  "de": "Sag zu Siri",
+  "es": "Dile a Siri",
+  "fr": "Dis à Siri",
+  "pt-BR": "Diga à Siri",
+  "it": "Di' a Siri",
+  "ja": "Siriに話しかける"
+ },
+ "What's my plan today in ATHLE": {
+  "de": "Was ist heute mein Plan in ATHLE",
+  "es": "Cuál es mi plan de hoy en ATHLE",
+  "fr": "Quel est mon plan aujourd’hui dans ATHLE",
+  "pt-BR": "Qual é meu plano hoje no ATHLE",
+  "it": "Qual è il mio piano oggi in ATHLE",
+  "ja": "ATHLEで今日のプランは"
+ },
+ "Check in with ATHLE": {
+  "de": "Check-in mit ATHLE",
+  "es": "Haz el check-in con ATHLE",
+  "fr": "Fais mon check-in avec ATHLE",
+  "pt-BR": "Fazer check-in com o ATHLE",
+  "it": "Fai il check-in con ATHLE",
+  "ja": "ATHLEでチェックイン"
+ },
+ "%@ push-ups": {
+  "de": "%@ Liegestütze",
+  "es": "%@ flexiones",
+  "fr": "%@ pompes",
+  "pt-BR": "%@ flexões",
+  "it": "%@ piegamenti",
+  "ja": "腕立て伏せ %@回"
+ },
+ "Your check-in, today's workout, or the countdown to your next game.": {
+  "de": "Dein Check-in, das heutige Workout oder der Countdown bis zum nächsten Spiel.",
+  "es": "Tu check-in, el entrenamiento de hoy o la cuenta atrás para tu próximo partido.",
+  "fr": "Ton check-in, l’entraînement du jour ou le compte à rebours avant ton prochain match.",
+  "pt-BR": "Seu check-in, o treino de hoje ou a contagem regressiva para o próximo jogo.",
+  "it": "Il tuo check-in, l'allenamento di oggi o il conto alla rovescia per la prossima partita.",
+  "ja": "チェックイン、今日のワークアウト、または次の試合までのカウントダウン。"
+ }
+}

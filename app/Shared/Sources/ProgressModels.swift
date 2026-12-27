@@ -427,6 +427,32 @@ public enum Struggle: String, Codable, Sendable, CaseIterable, Identifiable {
         }
     }
 
+    /// The six goals shown first, the same six as the setup proposal (F235). Stored values stay the raw ones.
+    public static let firstSix: [Struggle] = [.acceleration, .strength, .verticalJump, .conditioning, .movementQuality, .sportSkill]
+    /// The other nine, behind "More goals".
+    public static let moreGoals: [Struggle] = allCases.filter { !firstSix.contains($0) }
+
+    /// The goal in the words somebody new uses. `title` keeps the exact name (Tell ATHLE, the Twin).
+    public var plainTitle: String {
+        switch self {
+        case .acceleration: "Faster"
+        case .strength: "Stronger"
+        case .verticalJump: "Jump higher"
+        case .conditioning: "Last longer"
+        case .movementQuality: "Move better"
+        case .sportSkill: "My sport's skills"
+        case .maxSpeed: "Top speed"
+        case .agility: "Quick turns"
+        case .relativeStrength: "Strong for my size"
+        case .power: "Power"
+        case .aerobicFitness: "Easy endurance"
+        case .mobility: "Better movement"
+        case .recovery: "Recovery"
+        case .confidence: "Confidence"
+        case .focus: "Focus"
+        }
+    }
+
     /// What changes in the plan, in a few words.
     public var whatChanges: String {
         switch self {

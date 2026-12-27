@@ -63,13 +63,24 @@ struct DayChoicePicker: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    /// What the schedule already says, so a day that didn't change is one tap.
+    /// What the schedule already says, so a day that didn't change is one tap. Without practice or a game it still names the
+    /// workout ATHLE planned (N084); a game without a time never says "12:00 AM" (B019).
+    @MainActor
     static func scheduleHint(practiceToday: Bool, practiceTime: PracticeTime?, game: Date?, gameWord: String) -> String {
         var parts: [String] = []
-        if let game { parts.append(tr("\(gameWord.lowercased()) at \(game.formatted(date: .omitted, time: .shortened))")) }
-        if practiceToday { parts.append(practiceTime.map { tr("practice · \($0.label)") } ?? "practice") }
-        guard !parts.isEmpty else { return "Nothing on your schedule today. Your choice shapes today's plan." }
-        return tr("Your schedule says \(parts.joined(separator: " and ")). One tap if nothing changed.")
+        if let game {
+            let word = AppLanguage.t(gameWord)
+            let clock = Calendar.current.dateComponents([.hour, .minute], from: game)
+            let minute = (clock.hour ?? 0) * 60 + (clock.minute ?? 0)
+            parts.append(minute == 0 ? word : tr("\(word) at \(NowCard.time(minute))"))
+        }
+        if practiceToday {
+            parts.append([AppLanguage.t("Practice"), practiceTime?.label].compactMap { $0 }.joined(separator: " "))
+        }
+        guard parts.isEmpty else { return tr("On your schedule: \(parts.joined(separator: ", ")). One tap if nothing changed.") }
+        let workout = PlanStore.shared.day(on: .now)?.items.first { $0.kind == .workout && $0.state == .planned }
+        guard let workout else { return tr("No practice or game today. What you pick shapes your plan.") }
+        return tr("No practice or game today. ATHLE planned: \(AppLanguage.t(workout.title)).")
     }
 
     /// The athlete's answer for today, or what the schedule suggests.

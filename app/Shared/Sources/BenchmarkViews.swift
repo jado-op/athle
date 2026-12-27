@@ -476,7 +476,7 @@ struct BenchmarkRunView: View {
                 .foregroundStyle(AppTheme.ink)
             TextField(unitLabel, text: $typed)
                 #if os(iOS)
-                .keyboardType(.decimalPad)
+                .keyboardType(test.unit == .seconds ? .numbersAndPunctuation : .decimalPad)   // B235: 6:12 needs a colon
                 #endif
                 .scaledFont(size: 34, weight: .light, relativeTo: .largeTitle, monospacedDigit: true)
                 .fieldSurface()

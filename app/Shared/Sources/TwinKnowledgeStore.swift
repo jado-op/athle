@@ -244,7 +244,7 @@ enum TwinKnowledgeStore {
         if let joined, let thisMonth = calendar.dateInterval(of: .month, for: now),
            let last = calendar.dateInterval(of: .month, for: thisMonth.start.addingTimeInterval(-1)),
            JoinDay.daysHere(from: last.start, to: last.end, joined: joined, now: now, calendar: calendar) < JoinDay.letterDays { return nil }
-        TwinLetters.monthly(lines: visible(knowledge, state: state), firstSeen: state.knowledgeFirstSeen ?? [:], learning: knowledge.learning,
+        return TwinLetters.monthly(lines: visible(knowledge, state: state), firstSeen: state.knowledgeFirstSeen ?? [:], learning: knowledge.learning,
                             closed: state.letterClosed, now: now, calendar: calendar)
     }
 

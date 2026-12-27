@@ -45,12 +45,26 @@ enum EquipmentCatalog {
     }
 }
 
+/// Search, the eight tiles for the phone's region, then every sport from A to Z (F332). No line claims whose season it is.
 struct SportChooser: View {
     @Binding var selection: String?
     @State private var searchText = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var sports: [SportInfo] {
-        FuzzySearch.rank(allSports.sorted { $0.name < $1.name }, query: searchText, fields: CatalogueSearch.fields)
+    private var sorted: [SportInfo] {
+        allSports.sorted { AppLanguage.t($0.name).localizedCaseInsensitiveCompare(AppLanguage.t($1.name)) == .orderedAscending }
+    }
+
+    private var tiles: [SportInfo] { SetupSports.tiles(region: Locale.current.region?.identifier).compactMap { allSportsBySlug[$0] } }
+
+    private var isRunning: Bool { SetupSports.meansRunning(searchText) }
+
+    /// "Running" is two sports here: both come first, each with what it means.
+    private var found: [SportInfo] {
+        let ranked = FuzzySearch.rank(sorted, query: searchText, fields: CatalogueSearch.fields)
+        guard isRunning else { return ranked }
+        let running = ["cross-country", "track-and-field"].compactMap { allSportsBySlug[$0] }
+        return running + ranked.filter { sport in !running.contains { $0.slug == sport.slug } }
     }
 
     var body: some View {
@@ -61,72 +75,136 @@ struct SportChooser: View {
                     .accessibilityHidden(true)
                 TextField(tr("Search \(allSports.count) sports"), text: $searchText)
                     .foregroundStyle(AppTheme.ink)
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("sport.search")
             }
             .fieldSurface()
 
-            // The featured sports first; everything else under "More sports".
-            // While searching, one ranked list.
             if searchText.trimmingCharacters(in: .whitespaces).isEmpty {
-                sportTiles(sports.filter { $0.featured == true })
-                Text("More sports")
+                sportTiles(tiles)
+                Text("All sports")
                     .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
                     .padding(.top, Space.xs)
-                sportList(sports.filter { $0.featured != true })
-            } else {
-                sportList(sports)
-            }
-            if sports.isEmpty {
+                sportList(sorted)
+            } else if found.isEmpty {
                 EmptyNote(systemImage: "magnifyingglass", title: tr("No sport matches \"\(searchText)\"."))
+            } else {
+                sportList(found)
             }
         }
     }
 
-    /// Two columns of tiles for the common sports (F054): quicker to scan than seven tall rows.
+    /// Two columns, one at very large text, where a name needs the whole width (BT06).
     private func sportTiles(_ list: [SportInfo]) -> some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s), GridItem(.flexible(), spacing: Space.s)], spacing: Space.s) {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: Space.s), count: typeSize.isAccessibilitySize ? 1 : 2)
+        return LazyVGrid(columns: columns, spacing: Space.s) {
             ForEach(list, id: \.slug) { sport in
                 Button { selection = sport.slug } label: {
-                    VStack(alignment: .leading, spacing: Space.xs) {
+                    HStack(spacing: Space.s) {
                         Image(systemName: SportIcon.name(for: sport.slug))
-                            .font(.system(size: 22))
+                            .font(.system(size: 20))
                             .foregroundStyle(AppTheme.ink)
+                            .frame(width: 26)
                             .accessibilityHidden(true)
                         Text(sport.name)
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.ink)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
-                    .padding(Layout.tile)
-                    .glassSurface(cornerRadius: Radius.tile)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
-                            .strokeBorder(selection == sport.slug ? AppTheme.ink : Color.clear, lineWidth: 2)
-                    }
+                    .padding(.horizontal, Layout.tile)
+                    .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                    .selectableSurface(selection == sport.slug, shape: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressable)
                 .accessibilityAddTraits(selection == sport.slug ? .isSelected : [])
-                .accessibilityHint(SeasonLine.text(sport.season))
+                .accessibilityIdentifier("sport.\(sport.slug)")
             }
         }
     }
 
     private func sportList(_ list: [SportInfo]) -> some View {
-        LazyVStack(spacing: Space.s) {
+        LazyVStack(spacing: 0) {
             ForEach(list, id: \.slug) { sport in
-                Button {
-                    selection = sport.slug
-                } label: {
-                    OptionRow(
-                        title: sport.name,
-                        systemImage: SportIcon.name(for: sport.slug), isSelected: selection == sport.slug
-                    )
+                let selected = selection == sport.slug
+                Button { selection = sport.slug } label: {
+                    HStack(spacing: Space.s) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(sport.name)
+                                .font(.body)
+                                .foregroundStyle(AppTheme.ink)
+                            if isRunning, let hint = SetupSports.runningHint(sport.slug) {
+                                Text(hint)
+                                    .font(.subheadline)
+                                    .foregroundStyle(AppTheme.secondaryText)
+                            }
+                        }
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: Space.xs)
+                        if selected { CheckPuck(on: true) }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressable)
-                .accessibilityHint(SeasonLine.text(sport.season))
+                .accessibilityAddTraits(selected ? .isSelected : [])
+                Divider().overlay(AppTheme.hairline)
             }
+        }
+    }
+}
+
+/// The setup's position and format under the picked sport: names only, nothing has to be picked.
+struct PositionChips: View {
+    let sport: SportInfo
+    @Binding var position: String?
+    @Binding var format: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.l) {
+            if !sport.formatList.isEmpty {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    QuestionLabel("How you play")
+                    WrapLayout(spacing: Space.xs) {
+                        ForEach(Array(sport.formatList.enumerated()), id: \.element.slug) { index, option in
+                            // The first one is the sport's usual form: the only thing the setup preselects.
+                            let on = format == option.slug || (format == nil && index == 0)
+                            Button { format = index == 0 ? nil : option.slug } label: { Chip(option.name, isSelected: on) }
+                                .buttonStyle(.pressable)
+                        }
+                    }
+                }
+            }
+            if !sport.positions.isEmpty {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    QuestionLabel(Self.question(SportLanguage.of(sport.slug).positionLabel))
+                    WrapLayout(spacing: Space.xs) {
+                        ForEach(sport.positions, id: \.slug) { option in
+                            let on = position == option.slug
+                            Button { position = on ? nil : option.slug } label: { Chip(option.name, isSelected: on) }
+                                .buttonStyle(.pressable)
+                        }
+                    }
+                }
+            }
+        }
+        .sensoryFeedback(Haptics.pick, trigger: position)
+    }
+
+    /// Whole sentences: "Your event group", never a noun glued into one.
+    private static func question(_ label: String) -> String {
+        switch label {
+        case "Position": "Your position (optional)"
+        case "Event", "Event group": "Your events (optional)"
+        case "Discipline": "Your discipline (optional)"
+        case "Weight class": "Your weight class (optional)"
+        case "Weapon": "Your weapon (optional)"
+        case "Seat": "Your seat (optional)"
+        default: "What you do in your sport (optional)"
         }
     }
 }
@@ -225,6 +303,10 @@ struct SeasonEditor: View {
             }
             .tint(AppTheme.accent)
             .cardStyle()
+            // A start after the end takes the end along: a season is never saved as over before it begins (B046).
+            .onChange(of: start) { _, new in if end < new { end = new } }
+            SeasonPlanChart(start: start, end: end)
+                .cardStyle()
             HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 Image(systemName: "calendar")
                     .font(.footnote)
@@ -394,6 +476,20 @@ enum ExperienceAnswer: Hashable {
     case level(TrainingExperience)
     case unsure
 
+    /// `SetupDraft.experience`: the level's raw value, or "unsure".
+    init?(draft: String?) {
+        if draft == "unsure" { self = .unsure; return }
+        guard let level = draft.flatMap(TrainingExperience.init(rawValue:)) else { return nil }
+        self = .level(level)
+    }
+
+    var draft: String {
+        switch self {
+        case .level(let level): level.rawValue
+        case .unsure: "unsure"
+        }
+    }
+
     static var saved: ExperienceAnswer? {
         TrainingExperience.saved.map { .level($0) } ?? (TrainingExperience.isUnsure ? .unsure : nil)
     }
@@ -418,23 +514,20 @@ struct ExperienceChooser: View {
                 }
                 .buttonStyle(.pressable)
             }
+            // A small way out, not a fourth level: the plan then starts as if it was all new.
             Button { selection = .unsure } label: {
-                OptionRow(title: "Not sure", subtitle: "We start easy and careful", isSelected: selection == .unsure)
+                HStack(spacing: Space.xs) {
+                    if selection == .unsure { Image(systemName: "checkmark").accessibilityHidden(true) }
+                    Text("Not sure")
+                }
+                .font(.body.weight(selection == .unsure ? .medium : .regular))
+                .foregroundStyle(selection == .unsure ? AppTheme.ink : AppTheme.secondaryText)
+                .frame(minWidth: 88, minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.pressable)
+            .accessibilityAddTraits(selection == .unsure ? .isSelected : [])
         }
-    }
-}
-
-/// The season line under a sport (B054): whole translated sentences, never "Year Round season".
-enum SeasonLine {
-    static func text(_ season: String) -> String {
-        switch season.uppercased().replacingOccurrences(of: " ", with: "_") {
-        case "FALL": return tr("Fall season")
-        case "WINTER": return tr("Winter season")
-        case "SPRING": return tr("Spring season")
-        case "SUMMER": return tr("Summer season")
-        default: return tr("All year")
-        }
+        .sensoryFeedback(Haptics.pick, trigger: selection)
     }
 }

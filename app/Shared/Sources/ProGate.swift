@@ -33,6 +33,8 @@ public enum ProFeature: String, CaseIterable, Sendable {
     /// Coaches: free sends one private note per athlete a week; Pro has no limit.
     case coachNotes
     case visualization
+    /// The recruiting page for college coaches.
+    case recruitingProfile
 
     /// Available to every athlete regardless of subscription.
     public var isFreeForever: Bool {
@@ -62,6 +64,7 @@ public enum ProFeature: String, CaseIterable, Sendable {
         case .coachWorkouts: "Coaches: send workouts to your whole team"
         case .coachNotes: "Coaches: as many private notes to each athlete as you like"
         case .visualization: "Guided game-day visualization"
+        case .recruitingProfile: "A recruiting profile with your tests and training"
         default: ""
         }
     }
@@ -72,7 +75,7 @@ public extension ProFeature {
     /// on entry, never a wall of locks).
     var proTitle: String {
         switch self {
-        case .fullSeasonCalendar: "Season trends"
+        case .fullSeasonCalendar: "See your whole season"
         case .detailedTracking: "Detailed Log"
         case .fullHistory: "Full history"
         case .workoutEditor: "Your own plan"
@@ -88,6 +91,7 @@ public extension ProFeature {
         case .multipleSports: "Several sports"
         case .exerciseProgress: "Exercise progress"
         case .dataExport: "Data export"
+        case .recruitingProfile: "Make a recruiting profile"
         default: "ATHLE Pro"
         }
     }
@@ -95,7 +99,7 @@ public extension ProFeature {
     /// The benefit, in one sentence.
     var proBenefit: String {
         switch self {
-        case .fullSeasonCalendar: "See your whole season and year as colored dots, to spot your patterns."
+        case .fullSeasonCalendar: "Every game, practice and workout on one page."
         case .detailedTracking: "Log each part of practice and see which areas get the least work."
         case .fullHistory: "Your stats and history beyond the last 30 days."
         case .workoutEditor: "Change any exercise, set and rep in your plan."
@@ -108,6 +112,7 @@ public extension ProFeature {
         case .coachWorkouts: "Send workouts to your whole team."
         case .coachNotes: "Send each athlete as many private notes as you like. Free includes one a week per athlete."
         case .multipleSports: "Add every sport you play and switch between them any time. Free covers one sport."
+        case .recruitingProfile: "One page with your tests and training for college coaches."
         default: proDescription
         }
     }

@@ -70,6 +70,13 @@ public enum PracticeSchedule {
     /// When practice is on that day, if the athlete told us.
     public static func time(on date: Date, calendar: Calendar = .current) -> PracticeTime? {
         if let extra = ExtraPractices.on(DayKey.of(date, calendar: calendar)).first?.time { return extra }
+        // B167: the team calendar's own practice time, as Home already shows it.
+        if let event = ScheduleStore.imported.practices(on: date, calendar: calendar).first(where: { !$0.cancelled && !$0.allDay }) {
+            let day = calendar.startOfDay(for: event.start)
+            let start = Int(event.start.timeIntervalSince(day) / 60)
+            let finish = event.end.flatMap { calendar.isDate($0, inSameDayAs: event.start) ? Int($0.timeIntervalSince(day) / 60) : nil }
+            return PracticeTime(start: start, end: finish.map { max($0, start + 1) } ?? start + 90)
+        }
         return PracticeTimes.all[calendar.component(.weekday, from: date)]
     }
 }
@@ -163,6 +170,8 @@ public struct WorkoutModeContext {
     public var experience: TrainingExperience
     /// Nil: worked out from the practice schedule and the time of day.
     public var prepMoment: PrepMoment?
+    /// Places that hurt now, read once per context: `usable` asks for every exercise (N074).
+    let painAreas: Set<PainArea> = Set(PainStore.report()?.areas ?? []).union(PainFollowUp.pending()?.areas ?? [])
 
     public init(catalogue: Catalogue, sport: SportInfo?, positionSlug: String?, formatSlug: String?,
                 equipment: Set<String>, trainsUnderCoach: Bool, age: Int, date: Date = .now, struggles: [Struggle] = [],
@@ -370,5 +379,7 @@ public enum WorkoutModeBuilder {
             && item.minAge <= context.age
             && item.defaultDose.kind != "contacts"
             && context.experience.allows(item)
+            // N074: the open-pain promise holds for stretching, after-practice and travel workouts too.
+            && !PainFilter.loads(item, areas: context.painAreas)
     }
 }

@@ -18,10 +18,12 @@ for f in CatalogueModels ExerciseProfile ExerciseEligibility TrainingGate Traini
          CheckInPrefill PainAnswer PlanGenerator SeasonPhase TrainingExperience SeededGenerator Mindset ReflectionInsight TodayPlan MeLogic \
          CampusContent CampusQuiz CampusLibrary CampusLessonsSupplements CampusLessonsDigital CampusLessonsPsychology \
          CampusLessonsTraining CampusLessonsAnatomy CampusLessonsNutrition CampusLessonsSleep CampusLessonsSelfCoaching CampusLessonsBody CampusGrowth CampusLessonsResearch CampusPack CampusAnswers CampusShort CampusCard LongReads CampusCatalog CampusGraph \
-         AcademyModels TwinAnalysis Performances AcademyStore SupportResources UsageCounts TellParser TellGuard TellSafety TellSpelling TellLexicon TellModelReader CompetitionCoach MuscleTraining SleepMath GameTime ProgressionEngine OpenWorkout WearableSignals HealthMetric HealthWidgetRegistry WorkoutTagging TwinWeek AthleteContext WorkoutVoice WeekBend TrainingCalendar PlanRecord PlanChanges TwinKnowledge PracticeRoutine HeartSignals TwinPage TwinAgent GoogleHealthModel TwinBand TwinChanges TwinReadings BodyScores LiveSet PushUps FoodLog Localization ContentLocalization WeekBalance SportLanguage ParentConsent PainReturn DistanceUnits ReminderTiming WeekReview WeekPlacement WeekDevelopment OptionalSessions ExerciseIntelligence TaperCalculator TaperApplier KnowledgeSystem ReadinessRule WhatsNew AppWords DayFacts NowCard PainDraft DetailLevel Hints ChangeToday FirstOpen HealthOutbox Adaptation GuestMerge BackupDictionaries LogOutNotice SetupDraft WorkoutClock ExportFormat TwinDeletionKept StarterRules StrengthEffort LiveQueue WorkoutPage LiveWords WeightHelp ExerciseSteps BodyPage WidgetSnapshotModel DayCard TimeText TellPage SafetyHelper TwinLetter IntakeRounds WorkoutNote \
+         AcademyModels TwinAnalysis Performances AcademyStore SupportResources UsageCounts TellParser TellGuard TellSafety TellSpelling TellLexicon TellModelReader CompetitionCoach MuscleTraining SleepMath GameTime ProgressionEngine OpenWorkout WearableSignals HealthMetric HealthWidgetRegistry WorkoutTagging TwinWeek AthleteContext WorkoutVoice WeekBend TrainingCalendar PlanRecord PlanChanges TwinKnowledge PracticeRoutine HeartSignals TwinPage TwinAgent GoogleHealthModel TwinBand TwinChanges TwinReadings BodyScores LiveSet PushUps FoodLog Localization ContentLocalization WeekBalance SportLanguage ParentConsent PainReturn DistanceUnits ReminderTiming WeekReview WeekPlacement WeekDevelopment OptionalSessions ExerciseIntelligence TaperCalculator TaperApplier KnowledgeSystem ReadinessRule WhatsNew AppWords DayFacts NowCard PainDraft DetailLevel Hints ChangeToday FirstOpen HealthOutbox Adaptation GuestMerge BackupDictionaries LogOutNotice SetupDraft WorkoutClock ExportFormat TwinDeletionKept StarterRules StrengthEffort LiveQueue WorkoutPage LiveWords WeightHelp ExerciseSteps BodyPage WidgetSnapshotModel DayCard TimeText TellPage SafetyHelper TwinLetter IntakeRounds WorkoutNote GameLine SetupPlan BuiltInPack HomeList GameClock PracticeLogDraft WinterIconOffer LoadCalculator \
          Generated/Qualities Generated/Equipment Generated/AllSports Generated/AcademyContent Generated/Muscles Generated/TellLexiconBundled Generated/CampusPackContent; do
   put "$SRC/$f.swift" "$DEST/$(basename "$f").swift"
 done
+# Team group (#40): schedule counts, phone numbers on the emergency card.
+put "$SRC/TeamWords.swift" "$DEST/TeamWords.swift"
 # App-only lines stripped.
 grep -v "KnowledgeReleaseStore" "$SRC/CatalogueStore.swift" > "$DEST/CatalogueStore.swift"
 awk '/^\/\/\/ Today.s workouts with today.s pain/{exit} {print}' "$SRC/PainFilter.swift" > "$DEST/PainFilter.swift"
@@ -32,6 +34,7 @@ awk '/^\/\/\/ Today.s workouts with today.s pain/{exit} {print}' "$SRC/PainFilte
   awk '/^public enum PainLevel/,/^}/' "$SRC/DailyLoop.swift"
   awk '/^public struct PainReport: Codable/,/^}/' "$SRC/DailyLoop.swift"
   awk '/^public enum DayKey/,/^}/' "$SRC/ProgressModels.swift"
+  awk '/^public struct PracticeLog: Codable/,/^}/' "$SRC/ProgressModels.swift"
   awk '/^public struct EveningSignal/,/^}/' "$SRC/DailyLoop.swift"
   awk '/^public enum ReadinessBand/,/^}/' "$SRC/AthleteModels.swift"
   awk '/^public struct Dose: Codable/,/^}/' "$SRC/AthleteModels.swift"

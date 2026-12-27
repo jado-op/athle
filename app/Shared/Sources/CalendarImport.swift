@@ -105,7 +105,11 @@ public enum ScheduleClassifier {
 
     /// "@" anywhere, or the word "at" (as in "Game at Lions").
     private static func hasAt(_ title: String) -> Bool {
-        title.contains("@") || contains(title, any: ["at"])
+        // B166: "Game at 5 PM", "at 17:30", "at noon", "at home" name a time or place, not an away game.
+        let stripped = title.replacingOccurrences(
+            of: #"(?:\bat|@)\s*(?:\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)?\b|noon\b|midnight\b|home\b)"#,
+            with: " ", options: [.regularExpression, .caseInsensitive])
+        return stripped.contains("@") || contains(stripped, any: ["at"])
     }
 
     /// Whole-word (or whole-phrase) match, case-insensitive; punctuation
@@ -555,10 +559,41 @@ public enum ScheduleStore {
         set { UserDefaults.standard.set(newValue.sorted(), forKey: editedGamesKey) }
     }
 
-    /// Week starts (seconds since 1970) the athlete marked as exam weeks.
+    static let venueUnsaidKey = "schedule.venueUnsaid"
+
+    /// F212: games added without saying home or away. The stored game says home, as every version reads it; these ids keep
+    /// the hub from showing it as if the athlete had said so.
+    public static var venueUnsaid: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: venueUnsaidKey) ?? []) }
+        set { UserDefaults.standard.set(newValue.sorted(), forKey: venueUnsaidKey) }
+    }
+
+    /// Week starts (seconds since 1970) the athlete marked as exam weeks. Kept as before, so the previous app version
+    /// still reads it; this version reads `manualExamWeekKeys` (B159).
     public static var manualExamWeeks: Set<Double> {
         get { Set(UserDefaults.standard.array(forKey: examWeeksKey) as? [Double] ?? []) }
         set { UserDefaults.standard.set(newValue.sorted(), forKey: examWeeksKey) }
+    }
+
+    static let examWeekKeysKey = "schedule.examWeekKeys"
+
+    /// B159: the Monday of each exam week as a day key (YYYY-MM-DD), which no time zone change moves. Made once from the
+    /// old list when this key doesn't exist yet.
+    public static func manualExamWeekKeys(calendar: Calendar = .current) -> Set<String> {
+        if let stored = UserDefaults.standard.stringArray(forKey: examWeekKeysKey) { return Set(stored) }
+        let migrated = Set(manualExamWeeks.map { mondayKey(weekStarting: Date(timeIntervalSince1970: $0), calendar: calendar) })
+        if !migrated.isEmpty { UserDefaults.standard.set(migrated.sorted(), forKey: examWeekKeysKey) }
+        return migrated
+    }
+
+    /// The Monday inside the week that starts on `start`. Every week holds exactly one, wherever it starts (Sunday in the
+    /// US), and an old start saved in another time zone (some hours off) still finds it.
+    static func mondayKey(weekStarting start: Date, calendar: Calendar = .current) -> String {
+        for offset in 0..<7 {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: start) else { continue }
+            if calendar.component(.weekday, from: day) == 2 { return DayKey.of(day, calendar: calendar) }
+        }
+        return DayKey.of(start, calendar: calendar)
     }
 
     public static func weekStart(of date: Date, calendar: Calendar = .current) -> Date {
@@ -566,13 +601,20 @@ public enum ScheduleStore {
     }
 
     public static func isManualExamWeek(_ date: Date, calendar: Calendar = .current) -> Bool {
-        manualExamWeeks.contains(weekStart(of: date, calendar: calendar).timeIntervalSince1970)
+        manualExamWeekKeys(calendar: calendar).contains(mondayKey(weekStarting: weekStart(of: date, calendar: calendar), calendar: calendar))
     }
 
     public static func setManualExamWeek(_ date: Date, _ on: Bool, calendar: Calendar = .current) {
-        let key = weekStart(of: date, calendar: calendar).timeIntervalSince1970
-        var weeks = manualExamWeeks.filter { $0 >= Date.now.addingTimeInterval(-60 * 86_400).timeIntervalSince1970 }
-        if on { weeks.insert(key) } else { weeks.remove(key) }
+        let start = weekStart(of: date, calendar: calendar)
+        let key = mondayKey(weekStarting: start, calendar: calendar)
+        let cutoff = Date.now.addingTimeInterval(-60 * 86_400)
+        var keys = manualExamWeekKeys(calendar: calendar).filter { ($0 >= DayKey.of(cutoff, calendar: calendar)) }
+        if on { keys.insert(key) } else { keys.remove(key) }
+        UserDefaults.standard.set(keys.sorted(), forKey: examWeekKeysKey)
+        // The old list, for the previous version.
+        let seconds = start.timeIntervalSince1970
+        var weeks = manualExamWeeks.filter { $0 >= cutoff.timeIntervalSince1970 }
+        if on { weeks.insert(seconds) } else { weeks.remove(seconds) }
         manualExamWeeks = weeks
     }
 

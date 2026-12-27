@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 
 import express from 'express';
 
+import { langOf, parentWords } from '../lib/parentWords.js';
 import { requireAuth } from '../lib/requireAuth.js';
 import { shell } from '../lib/webPage.js';
 
@@ -102,14 +103,17 @@ export function parentRouter({ prisma, sessionSecret, publicBaseURL = process.en
 
   router.get('/parent-email/confirm/:token', async (req, res) => {
     res.set('Cache-Control', 'no-store');
+    const lang = langOf(req.get('accept-language'));
+    const w = parentWords(lang);
+    res.vary('Accept-Language');
     const token = req.params.token;
     const row = TOKEN.test(token) ? await prisma.parentEmail.findUnique({ where: { token } }) : null;
     if (!row) {
-      res.status(404).type('html').send(page('Link not found', '<section><p>This link has expired or was switched off.</p></section>'));
+      res.status(404).type('html').send(page(w.notFound, `<section><p>${escape(w.mailGone)}</p></section>`, lang));
       return;
     }
     await prisma.parentEmail.update({ where: { token }, data: { confirmed: true } });
-    res.type('html').send(page('Confirmed', `<section><p>Thanks — you'll get your athlete's weekly summary every Sunday. Every email has a link to stop it.</p><p><a href="${escape(stopURL(token))}">Stop the emails</a></p></section>`));
+    res.type('html').send(page(w.confirmed, `<section><p>${escape(w.confirmedText)}</p><p><a href="${escape(stopURL(token))}">${escape(w.stop)}</a></p></section>`, lang));
   });
 
   // Mail apps' one-click unsubscribe (RFC 8058) posts to the same address.
@@ -120,22 +124,28 @@ export function parentRouter({ prisma, sessionSecret, publicBaseURL = process.en
 
   router.get('/parent-email/stop/:token', async (req, res) => {
     res.set('Cache-Control', 'no-store');
+    const lang = langOf(req.get('accept-language'));
+    const w = parentWords(lang);
+    res.vary('Accept-Language');
     const token = req.params.token;
     if (TOKEN.test(token)) await prisma.parentEmail.deleteMany({ where: { token } });
-    res.type('html').send(page('Stopped', '<section><p>Done — no more emails. Your athlete can add your address again in the app if you change your mind.</p></section>'));
+    res.type('html').send(page(w.stopped, `<section><p>${escape(w.stoppedText)}</p></section>`, lang));
   });
 
   router.get('/parent/:token', async (req, res) => {
     res.set('Cache-Control', 'no-store');
     res.set('X-Robots-Tag', 'noindex, nofollow');
+    const lang = langOf(req.get('accept-language'));
+    const w = parentWords(lang);
+    res.vary('Accept-Language');
     const token = req.params.token;
     const link = TOKEN.test(token) ? await prisma.parentLink.findUnique({ where: { token } }) : null;
     if (!link) {
-      res.status(404).type('html').send(page('Link not found', '<section><p>This summary link was switched off or never existed. Ask your athlete to send a new one from the ATHLE app (Me → Parent summary).</p></section>'));
+      res.status(404).type('html').send(page(w.notFound, `<section><p>${escape(w.linkGone)}</p></section>`, lang));
       return;
     }
     const summary = await weeklySummary(prisma, link.athleteId, now());
-    res.type('html').send(page('This week', renderSummary(summary)));
+    res.type('html').send(page(w.thisWeek, renderSummary(summary, lang), lang));
   });
 
   return router;
@@ -177,36 +187,41 @@ export async function weeklySummary(prisma, athleteId, today) {
   };
 }
 
-export function renderSummary(s) {
-  const fmt = (d) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+export function renderSummary(s, lang = 'en') {
+  const w = parentWords(lang);
+  const fmt = (d) => d.toLocaleDateString(w.locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
   const stat = (value, label) => `<div class="stat"><b>${escape(value)}</b><span>${escape(label)}</span></div>`;
   const hours = s.averageSleepHours == null ? '—' : `${Math.floor(s.averageSleepHours)} h ${Math.round((s.averageSleepHours % 1) * 60)} m`;
   const parts = [];
   parts.push(`<p class="updated">${escape(fmt(s.from))} – ${escape(fmt(s.to))}</p>`);
-  parts.push(`<section><h2>Training</h2><div class="stats">${stat(s.sessions, 'workouts')}${stat(s.minutes, 'minutes')}${stat(`${s.checkIns}/7`, 'morning check-ins')}</div></section>`);
-  parts.push(`<section><h2>Sleep &amp; recovery</h2><div class="stats">${stat(hours, 'average sleep')}${stat(s.readiness.green, 'ready days')}${stat(s.readiness.amber + s.readiness.red, 'tired days')}</div>
-    <p>The American Academy of Sleep Medicine recommends 8–10 hours of sleep for teenagers. On tired days the app makes training lighter by itself.</p></section>`);
+  parts.push(`<section><h2>${escape(w.training)}</h2><div class="stats">${stat(s.sessions, w.workouts)}${stat(s.minutes, w.minutes)}${stat(`${s.checkIns}/7`, w.checkIns)}</div></section>`);
+  parts.push(`<section><h2>${escape(w.sleepTitle)}</h2><div class="stats">${stat(hours, w.averageSleep)}${stat(s.readiness.green, w.readyDays)}${stat(s.readiness.amber + s.readiness.red, w.tiredDays)}</div>
+    <p>${escape(w.sleepNote)}</p></section>`);
   if (s.lowEnergyDays >= 4) {
-    parts.push(`<section class="warn"><h2>Low energy on ${escape(s.lowEnergyDays)} of 7 days</h2>
-      <p>Feeling drained most days while training hard can mean not eating enough for the training, too little sleep, or illness. Worth a relaxed conversation — and a doctor or sports dietitian if it keeps going.</p></section>`);
+    parts.push(`<section class="warn"><h2>${escape(w.lowTitle(s.lowEnergyDays))}</h2>
+      <p>${escape(w.lowNote)}</p></section>`);
   }
   if (s.games.length) {
-    const rows = s.games.map((g) => `<li>${escape(fmt(g.date))} · ${escape(String(g.kind ?? 'GAME').toLowerCase())} · ${g.isHome ? 'home' : 'away'}</li>`).join('');
-    parts.push(`<section><h2>Coming up</h2><ul>${rows}</ul></section>`);
+    const rows = s.games.map((g) => {
+      const kind = String(g.kind ?? 'GAME');
+      const word = Object.hasOwn(w.kinds, kind) ? w.kinds[kind] : kind.toLowerCase();
+      return `<li>${escape(fmt(g.date))} · ${escape(word)} · ${escape(g.isHome ? w.home : w.away)}</li>`;
+    }).join('');
+    parts.push(`<section><h2>${escape(w.comingUp)}</h2><ul>${rows}</ul></section>`);
   }
   if (s.app) {
     const a = s.app;
     const items = [];
-    if (Number.isFinite(a.campusLessons)) items.push(stat(a.campusLessons, 'Campus lessons'));
-    if (Number.isFinite(a.reflections)) items.push(stat(a.reflections, 'evening reflections'));
-    if (Number.isFinite(a.focusDone) && Number.isFinite(a.focusTotal)) items.push(stat(`${a.focusDone}/${a.focusTotal}`, 'weekly goals done'));
-    if (items.length) parts.push(`<section><h2>Learning &amp; mindset</h2><div class="stats">${items.join('')}</div></section>`);
-    if (typeof a.testHeadline === 'string' && a.testHeadline) parts.push(`<section><h2>Latest tests</h2><p>${escape(a.testHeadline)}</p></section>`);
+    if (Number.isFinite(a.campusLessons)) items.push(stat(a.campusLessons, w.lessons));
+    if (Number.isFinite(a.reflections)) items.push(stat(a.reflections, w.reflections));
+    if (Number.isFinite(a.focusDone) && Number.isFinite(a.focusTotal)) items.push(stat(`${a.focusDone}/${a.focusTotal}`, w.goals));
+    if (items.length) parts.push(`<section><h2>${escape(w.learning)}</h2><div class="stats">${items.join('')}</div></section>`);
+    if (typeof a.testHeadline === 'string' && a.testHeadline) parts.push(`<section><h2>${escape(w.tests)}</h2><p>${escape(a.testHeadline)}</p></section>`);
   }
-  parts.push('<p class="foot">Shared from the ATHLE app. Only numbers are shown — never anything your athlete wrote. They can switch this link off at any time.</p>');
+  parts.push(`<p class="foot">${escape(w.foot)}</p>`);
   return parts.join('\n');
 }
 
-export function page(title, body) {
-  return shell({ title: escape(title), body, head: '<meta name="robots" content="noindex, nofollow">' });
+export function page(title, body, lang = 'en') {
+  return shell({ title: escape(title), body, lang, head: '<meta name="robots" content="noindex, nofollow">' });
 }

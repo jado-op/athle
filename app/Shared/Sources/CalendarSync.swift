@@ -32,14 +32,22 @@ enum CalendarSync {
         }
 
         var downloaded = false
+        var fetched: [String: [ScheduleEvent]] = [:]
         for feed in feeds {
             // A calendar that can't be reached keeps its last download.
             if let events = try? await feed.fetchEvents(session: session, now: now) {
-                schedule.byFeed[feed.id] = events
+                fetched[feed.id] = events
                 downloaded = true
             }
         }
         guard !athlete.isDeleted else { return false }
+        // B161: the awaits above can take long; a calendar connected or disconnected meanwhile must win, so
+        // start again from what is stored now and only add downloads for feeds that are still connected.
+        let currentFeeds = ScheduleStore.feeds
+        let stillConnected = Set(currentFeeds.map(\.id))
+        schedule = ScheduleStore.imported
+        schedule.byFeed = schedule.byFeed.filter { stillConnected.contains($0.key) }
+        for (id, events) in fetched where stillConnected.contains(id) { schedule.byFeed[id] = events }
         if downloaded { schedule.fetchedAt = now }
         ScheduleStore.imported = schedule
         applyGames(schedule, athlete: athlete, context: context, now: now)
@@ -52,6 +60,9 @@ enum CalendarSync {
     /// removed; past games are left alone.
     static func applyGames(_ schedule: ImportedSchedule, athlete: Athlete, context: ModelContext, now: Date = .now,
                            calendar: Calendar = .current) {
+        // B151: a connected calendar with no download yet (new phone, failed first fetch) must not delete its games,
+        // whoever calls this (a refresh, or a calendar connected on the schedule page).
+        let removeMissing = !ScheduleStore.feeds.contains { schedule.byFeed[$0.id] == nil }
         let today = calendar.startOfDay(for: now)
         let sportSlug = athlete.activeSport?.sportSlug ?? athlete.sports.first?.sportSlug ?? ""
         let hidden = ScheduleStore.hiddenGameIDs, edited = ScheduleStore.editedGameIDs
@@ -60,16 +71,36 @@ enum CalendarSync {
             let id = competitionID(for: game)
             if !hidden.contains(id) { wanted[id] = game }
         }
-        for competition in athlete.competitions where competition.id.hasPrefix(idPrefix) && competition.date >= today && wanted[competition.id] == nil {
-            let stays = athlete.competitions.contains {
-                (wanted[$0.id] != nil || !$0.id.hasPrefix(idPrefix)) && calendar.isDate($0.date, inSameDayAs: competition.date)
+        // B158: the same game from two calendars (same start and kind) is one game. The one already in the app stays;
+        // a second copy hands over its answers and goes.
+        let known = Set(athlete.competitions.map(\.id))
+        var firstByStart: [String: String] = [:]
+        // Hidden in one calendar = hidden: its copy in another one doesn't bring it back.
+        let hiddenStarts = Set(schedule.events.filter { $0.kind == .game && hidden.contains(competitionID(for: $0)) }
+            .map { "\($0.start.timeIntervalSinceReferenceDate)|\($0.competitionKind)" })
+        for (id, game) in wanted.sorted(by: { (known.contains($0.key) ? 0 : 1, $0.key) < (known.contains($1.key) ? 0 : 1, $1.key) }) {
+            let key = "\(game.start.timeIntervalSinceReferenceDate)|\(game.competitionKind)"
+            if hiddenStarts.contains(key) { wanted[id] = nil; continue }
+            guard let kept = firstByStart[key] else { firstByStart[key] = id; continue }
+            wanted[id] = nil
+            if let copy = athlete.competitions.first(where: { $0.id == id }) {
+                CompetitionMerge.moveAnswers(from: id, to: kept)
+                context.delete(copy)
             }
-            if !stays, !wanted.values.contains(where: { calendar.isDate($0.start, inSameDayAs: competition.date) }) {
-                DayChoiceStore.gameRemoved(on: competition.date, calendar: calendar)
-            }
-            context.delete(competition)
         }
-        for (id, game) in wanted {
+        if removeMissing {
+            for competition in athlete.competitions where !competition.isDeleted && competition.id.hasPrefix(idPrefix) && competition.date >= today && wanted[competition.id] == nil {
+                let stays = athlete.competitions.contains {
+                    (wanted[$0.id] != nil || !$0.id.hasPrefix(idPrefix)) && calendar.isDate($0.date, inSameDayAs: competition.date)
+                }
+                if !stays, !wanted.values.contains(where: { calendar.isDate($0.start, inSameDayAs: competition.date) }) {
+                    DayChoiceStore.gameRemoved(on: competition.date, calendar: calendar)
+                }
+                context.delete(competition)
+            }
+        }
+        // Earliest first, so a game added by hand joins the day's first calendar game.
+        for (id, game) in wanted.sorted(by: { ($0.value.start, $0.key) < ($1.value.start, $1.key) }) {
             let kind = CompetitionKind(rawValue: game.competitionKind) ?? .game
             let notes = [game.title, game.location].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
             if let existing = athlete.competitions.first(where: { $0.id == id }) {
@@ -89,9 +120,17 @@ enum CalendarSync {
                 if existing.isHome == game.isAway { existing.isHome = !game.isAway }
                 if existing.notes != notes { existing.notes = notes }
             } else {
+                // B158: a game added by hand on that day is this one: the calendar's replaces it and keeps its answers. A meet
+                // added by hand is saved as the sport's usual event, the calendar says "meet": the same thing.
+                let manual = athlete.competitions.first {
+                    !$0.isDeleted && !$0.id.hasPrefix(idPrefix) && calendar.isDate($0.date, inSameDayAs: game.start)
+                        && ($0.kind == kind || ($0.kind != .tournament && kind != .tournament))
+                }
+                if let manual { CompetitionMerge.moveAnswers(from: manual.id, to: id) }
                 context.insert(Competition(id: id, sportSlug: sportSlug, date: game.start, kind: kind,
                                            isHome: !game.isAway, notes: notes, athlete: athlete))
-                DayChoiceStore.gameAdded(on: game.start, calendar: calendar)
+                if let manual { context.delete(manual) }
+                else { DayChoiceStore.gameAdded(on: game.start, calendar: calendar) }
             }
         }
         try? context.save()
@@ -110,6 +149,14 @@ enum CalendarSync {
         let sameDay = game.athlete?.competitions.filter { $0.id != game.id && calendar.isDate($0.date, inSameDayAs: game.date) } ?? []
         if sameDay.isEmpty { DayChoiceStore.gameRemoved(on: game.date, calendar: calendar) }
         context.delete(game)
+    }
+
+    /// F214: how many calendar games the athlete hid, and bringing them all back (the next refresh, or `refresh(force:)`,
+    /// puts them in the plan again). The row "Hidden games · Show again" in My week calls these.
+    static var hiddenGameCount: Int { ScheduleStore.hiddenGameIDs.count }
+
+    static func showHiddenGames() {
+        ScheduleStore.hiddenGameIDs = []
     }
 
     /// The athlete changed an imported game (its kind, home or away, notes): their version stays through every download. An

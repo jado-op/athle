@@ -46,4 +46,26 @@ final class TrainingCalendarTests: XCTestCase {
         let marks = TrainingCalendar.marks(TrainingCalendar.items(facts))
         XCTAssertEqual(marks.map(\.kind), [.game, .workout, .practice])
     }
+
+    /// B102, N055: a game with a result (or an evening answer) is done today already, and its row carries both.
+    func testAPlayedGameIsDoneAndShowsItsResult() {
+        var facts = TrainingCalendar.Facts(when: .today)
+        facts.games = [("Match", "Home"), ("Match", "Away")]
+        facts.gameInfo = [.init(id: "a", played: true, result: "Won 3–1"), .init(id: "b")]
+        let items = TrainingCalendar.items(facts)
+        XCTAssertEqual(items.map(\.state), [.done, .planned])
+        XCTAssertEqual(items[0].detail, "Home · Won 3–1")
+        XCTAssertNil(items[0].resultMissing)
+        XCTAssertNil(items[1].resultMissing, "nothing to add before it was played")
+        facts.gameInfo[1].played = true
+        XCTAssertEqual(TrainingCalendar.items(facts)[1].resultMissing, true)
+    }
+
+    /// A plan record saved by an older version has no game id: it must still decode.
+    func testAnItemFromAnOlderVersionDecodes() throws {
+        let old = Data(#"{"kind":"game","state":"planned","title":"Match","detail":"4:00 PM · home"}"#.utf8)
+        let item = try JSONDecoder().decode(TrainingCalendar.Item.self, from: old)
+        XCTAssertNil(item.gameID)
+        XCTAssertEqual(item.title, "Match")
+    }
 }

@@ -146,4 +146,27 @@ final class CalendarImportTests: XCTestCase {
         XCTAssertEqual(lighter.sessions.map(\.title), ["S0", "S2"])
         XCTAssertTrue(lighter.sessions.allSatisfy { $0.estimatedMinutes == 35 && $0.items[0].dose.sets == 2 })
     }
+
+    func testAwayCheckIgnoresTimesAndHome() {
+        XCTAssertFalse(ScheduleClassifier.isAway(title: "Game at 5 PM vs Tigers"))
+        XCTAssertFalse(ScheduleClassifier.isAway(title: "Game at home"))
+        XCTAssertFalse(ScheduleClassifier.isAway(title: "Game @ 17:30"))
+        XCTAssertTrue(ScheduleClassifier.isAway(title: "Game at Lions 5 PM"))
+        XCTAssertTrue(ScheduleClassifier.isAway(title: "Game @ Lions"))
+    }
+
+    func testExamWeekSurvivesTimeZoneAndWeekStart() {
+        var berlin = Calendar(identifier: .gregorian)
+        berlin.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        berlin.firstWeekday = 2
+        var newYork = Calendar(identifier: .gregorian)
+        newYork.timeZone = TimeZone(identifier: "America/New_York")!
+        newYork.firstWeekday = 1
+        // Monday 14 December 2026, 00:00 in Berlin = Sunday evening in New York.
+        let monday = berlin.date(from: DateComponents(year: 2026, month: 12, day: 14))!
+        XCTAssertEqual(ScheduleStore.mondayKey(weekStarting: monday, calendar: berlin), "2026-12-14")
+        XCTAssertEqual(ScheduleStore.mondayKey(weekStarting: monday, calendar: newYork), "2026-12-14")
+        let sunday = newYork.date(from: DateComponents(year: 2026, month: 12, day: 13))!
+        XCTAssertEqual(ScheduleStore.mondayKey(weekStarting: sunday, calendar: newYork), "2026-12-14")
+    }
 }

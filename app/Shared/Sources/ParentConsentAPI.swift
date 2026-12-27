@@ -14,7 +14,7 @@ extension APIClient {
     }
 
     public func askParent(email: String, firstName: String?) async throws -> ConsentRequestCreated {
-        var body: [String: String] = ["parentEmail": email]
+        var body: [String: String] = ["parentEmail": email, "language": AppLanguage.current]
         if let firstName, !firstName.isEmpty { body["athleteFirstName"] = firstName }
         var request = URLRequest(url: baseURL.appending(path: "consent/requests"))
         request.httpMethod = "POST"

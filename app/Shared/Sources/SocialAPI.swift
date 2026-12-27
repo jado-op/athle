@@ -117,6 +117,8 @@ public extension APIClient {
             public let missedThisWeek: Int?
             public let sharesHealth: Bool?
             public let health: HealthStatus?
+            /// When they joined the team (ISO); an older server doesn't say.
+            public let joinedAt: String?
         }
         public let members: [Member]
     }

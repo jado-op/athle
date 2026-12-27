@@ -12,23 +12,34 @@ public enum MentalSkill: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .focusCue: "One focus cue"
-        case .selfTalk: "Self-talk cues"
-        case .mistakeReset: "Reset after a mistake"
-        case .pressureLadder: "Pressure ladder"
-        case .preparation: "Preparation evidence"
-        case .valuesToAction: "What matters this week"
+        case .focusCue: "One word to focus"
+        case .selfTalk: "What to say to yourself"
+        case .mistakeReset: "Shake off a mistake"
+        case .pressureLadder: "Practise under pressure"
+        case .preparation: "Proof you're ready"
+        case .valuesToAction: "One small goal this week"
+        }
+    }
+
+    public var systemImage: String {
+        switch self {
+        case .focusCue: "scope"
+        case .selfTalk: "quote.bubble"
+        case .mistakeReset: "arrow.counterclockwise"
+        case .pressureLadder: "chart.bar"
+        case .preparation: "checklist"
+        case .valuesToAction: "flag"
         }
     }
 
     public var oneLine: String {
         switch self {
-        case .focusCue: "One short cue for the task — not five instructions."
-        case .selfTalk: "Your own words for doing, effort, resetting and preparing."
-        case .mistakeReset: "Notice it, a neutral cue, the next useful action."
-        case .pressureLadder: "Practise a routine under a little more pressure, step by step."
-        case .preparation: "Before an event: what you practised, what you can do, your plan B."
-        case .valuesToAction: "One small action this week that's in your control."
+        case .focusCue: "One short word for the task, not five instructions."
+        case .selfTalk: "Your own words, before, during and after."
+        case .mistakeReset: "Notice it, say one calm word, do the next thing."
+        case .pressureLadder: "A little more pressure each time."
+        case .preparation: "Three things to remember before you compete."
+        case .valuesToAction: "One small thing you can do yourself."
         }
     }
 
@@ -105,7 +116,7 @@ public enum MentalSkillFeedback {
 
     /// "No thanks": hidden for two weeks, no penalty, nothing else changes.
     public static func decline(_ skill: MentalSkill, now: Date = .now) {
-        entries.append(tr("\(skill.rawValue)=declined:\(DayKey.of(now))"))
+        entries.append("\(skill.rawValue)=declined:\(DayKey.of(now))")
     }
 
     public static func isDeclined(_ skill: MentalSkill, now: Date = .now) -> Bool {
@@ -113,6 +124,11 @@ public enum MentalSkillFeedback {
               let day = last.split(separator: ":").last else { return false }
         let since = DayKey.of(Calendar.current.date(byAdding: .day, value: -14, to: now) ?? now)
         return String(day) > since
+    }
+
+    /// Back in the list before the two weeks are over; what was said about it stays.
+    public static func show(_ skill: MentalSkill) {
+        entries.removeAll { $0.hasPrefix(skill.rawValue + "=declined:") }
     }
 
     /// Set aside once it has clearly not helped more often than it helped.
@@ -128,7 +144,7 @@ public enum MentalSkillFeedback {
     }
 }
 
-/// Academy → Mental skills: practice options, quiet about anything declined,
+/// Campus → More → Mind exercises: practice options, quiet about anything declined,
 /// and "Talking it through" drafts. (Reflection lives on Home; breathing and
 /// visualization in the Competitions hub's game prep.)
 struct MentalSkillsView: View {
@@ -136,24 +152,26 @@ struct MentalSkillsView: View {
     @State private var open: MentalSkill?
     @State private var revision = 0
     @State private var drafting = false
+    @State private var showsHidden = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
-                    ScreenTitle("Mental skills", subtitle: "Optional practice. Say no thanks any time.")
+                    ScreenTitle("Mind exercises", subtitle: "Try one. Skip what doesn't help.")
                     let _ = revision
+                    let hidden = MentalSkill.allCases.filter { MentalSkillFeedback.isDeclined($0) }
                     VStack(spacing: 0) {
-                        ForEach(MentalSkill.allCases.filter { !MentalSkillFeedback.isDeclined($0) }) { skill in
+                        ForEach(MentalSkill.allCases.filter { showsHidden || !hidden.contains($0) }) { skill in
                             Button { open = skill } label: {
-                                ListRow(systemImage: "brain.head.profile", color: AppTheme.secondaryText, title: skill.title,
-                                        detail: MentalSkillFeedback.isRetired(skill) ? "You said it didn't help — set aside" : skill.oneLine)
+                                ListRow(systemImage: skill.systemImage, color: AppTheme.secondaryText, title: skill.title,
+                                        detail: hidden.contains(skill) ? "Hidden for 2 weeks" : MentalSkillFeedback.isRetired(skill) ? "You said it didn't help." : skill.oneLine)
                             }
                             .buttonStyle(.pressable)
                             Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 28 + Space.m)
                         }
                         Button { drafting = true } label: {
-                            ListRow(systemImage: "text.bubble", color: AppTheme.secondaryText, title: "Talking to your coach or a parent",
+                            ListRow(systemImage: "text.bubble", color: AppTheme.secondaryText, title: "Talk to your coach or a parent",
                                     detail: "A draft you can change and send yourself")
                         }
                         .buttonStyle(.pressable)
@@ -162,6 +180,9 @@ struct MentalSkillsView: View {
                     .padding(.horizontal, Layout.tile)
                     .padding(.vertical, Space.xs)
                     .cardStyle(padding: 0)
+                    if !hidden.isEmpty, !showsHidden {
+                        QuietLink(verbatim: tr("Show hidden (\(hidden.count))")) { showsHidden = true }
+                    }
                 }
                 .padding(.horizontal, Layout.page)
                 .padding(.top, Space.xs)
@@ -185,6 +206,7 @@ struct MentalSkillSheet: View {
     let skill: MentalSkill
     @Environment(\.dismiss) private var dismiss
     @State private var answered = false
+    @State private var showsSource = false
 
     var body: some View {
         NavigationStack {
@@ -212,16 +234,16 @@ struct MentalSkillSheet: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .cardStyle()
-                    Text(tr("A practice option, not a promise: results vary by person and task. \(skill.label.rawValue) · \(skill.basis.joined(separator: ", ")) (Me → How ATHLE decides)."))
-                        .font(.caption)
+                    Text("Results vary from person to person.")
+                        .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                     if answered {
-                        Label("Thanks — noted.", systemImage: "checkmark.circle.fill")
+                        Label("Thanks. Noted.", systemImage: "checkmark.circle.fill")
                             .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                             .foregroundStyle(AppTheme.green)
                     } else {
-                        Text("Tried it? Did it help?")
+                        Text("Did it help?")
                             .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                             .foregroundStyle(AppTheme.ink)
                             .padding(.top, Space.xs)
@@ -232,12 +254,28 @@ struct MentalSkillSheet: View {
                                 .buttonStyle(.secondary)
                         }
                     }
-                    Button("No thanks — hide it for now") {
-                        MentalSkillFeedback.decline(skill)
-                        dismiss()
+                    if showsSource {
+                        VStack(alignment: .leading, spacing: Space.xs) {
+                            Text(skill.label.meaning)
+                                .font(.footnote.weight(.medium))
+                                .foregroundStyle(AppTheme.ink)
+                            ForEach(skill.basis, id: \.self) { id in
+                                if let source = EvidenceRegistry.source(id) {
+                                    Text(verbatim: source.citation)
+                                        .font(.footnote)
+                                        .foregroundStyle(AppTheme.secondaryText)
+                                }
+                            }
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        QuietLink("Where this comes from") { showsSource = true }
                     }
-                    .buttonStyle(.quiet)
-                    .frame(maxWidth: .infinity)
+                    if MentalSkillFeedback.isDeclined(skill) {
+                        QuietLink("Show it again") { MentalSkillFeedback.show(skill); dismiss() }
+                    } else {
+                        QuietLink("Hide for 2 weeks") { MentalSkillFeedback.decline(skill); dismiss() }
+                    }
                     if MentalSkillFeedback.isRetired(skill) {
                         Button("Give it another try") { MentalSkillFeedback.clear(skill); dismiss() }
                             .buttonStyle(.quiet)
@@ -296,7 +334,7 @@ struct ConversationDraftsView: View {
                     }
                     .buttonStyle(.primary)
                     #endif
-                    Text("If someone is hurting, pressuring or scaring you, don't sort it out alone: tell a different adult you trust (Me → Safety Center → Talk to an adult).")
+                    Text("If someone is hurting, pressuring or scaring you, don't sort it out alone: tell a different adult you trust (Me → Safety & help → Need to talk?).")
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)

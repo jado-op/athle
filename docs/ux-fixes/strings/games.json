@@ -1,0 +1,442 @@
+{
+ "%@ · Home": {
+  "de": "%@ · Heimspiel",
+  "es": "%@ · En casa",
+  "fr": "%@ · À domicile",
+  "pt-BR": "%@ · Em casa",
+  "it": "%@ · In casa",
+  "ja": "%@ · ホーム"
+ },
+ "%@ · Away": {
+  "de": "%@ · Auswärts",
+  "es": "%@ · Fuera",
+  "fr": "%@ · À l'extérieur",
+  "pt-BR": "%@ · Fora",
+  "it": "%@ · In trasferta",
+  "ja": "%@ · アウェイ"
+ },
+ "Coming up: %@": {
+  "de": "Als Nächstes: %@",
+  "es": "Próximo: %@",
+  "fr": "À venir : %@",
+  "pt-BR": "Em breve: %@",
+  "it": "Prossimo: %@",
+  "ja": "次の予定: %@"
+ },
+ "1 tip": {
+  "de": "1 Tipp",
+  "es": "1 consejo",
+  "fr": "1 conseil",
+  "pt-BR": "1 dica",
+  "it": "1 consiglio",
+  "ja": "ヒント1件"
+ },
+ "%@ tips": {
+  "de": "%@ Tipps",
+  "es": "%@ consejos",
+  "fr": "%@ conseils",
+  "pt-BR": "%@ dicas",
+  "it": "%@ consigli",
+  "ja": "ヒント%@件"
+ },
+ "1 win": {
+  "de": "1 Sieg",
+  "es": "1 victoria",
+  "fr": "1 victoire",
+  "pt-BR": "1 vitória",
+  "it": "1 vittoria",
+  "ja": "1勝"
+ },
+ "%@ wins": {
+  "de": "%@ Siege",
+  "es": "%@ victorias",
+  "fr": "%@ victoires",
+  "pt-BR": "%@ vitórias",
+  "it": "%@ vittorie",
+  "ja": "%@勝"
+ },
+ "1 draw": {
+  "de": "1 Unentschieden",
+  "es": "1 empate",
+  "fr": "1 match nul",
+  "pt-BR": "1 empate",
+  "it": "1 pareggio",
+  "ja": "1分け"
+ },
+ "%@ draws": {
+  "de": "%@ Unentschieden",
+  "es": "%@ empates",
+  "fr": "%@ matchs nuls",
+  "pt-BR": "%@ empates",
+  "it": "%@ pareggi",
+  "ja": "%@分け"
+ },
+ "1 loss": {
+  "de": "1 Niederlage",
+  "es": "1 derrota",
+  "fr": "1 défaite",
+  "pt-BR": "1 derrota",
+  "it": "1 sconfitta",
+  "ja": "1敗"
+ },
+ "%@ losses": {
+  "de": "%@ Niederlagen",
+  "es": "%@ derrotas",
+  "fr": "%@ défaites",
+  "pt-BR": "%@ derrotas",
+  "it": "%@ sconfitte",
+  "ja": "%@敗"
+ },
+ "Energy on {event} days": {
+  "de": "Energie an {event}-Tagen",
+  "es": "Energía en días de {event}",
+  "fr": "Énergie les jours de {event}",
+  "pt-BR": "Energia nos dias de {event}",
+  "it": "Energia nei giorni di {event}",
+  "ja": "{event}の日のエネルギー"
+ },
+ "Protect the three nights before the next {event}.": {
+  "de": "Schütze die drei Nächte vor dem nächsten {event}.",
+  "es": "Protege las tres noches antes del próximo {event}.",
+  "fr": "Protège les trois nuits avant le prochain {event}.",
+  "pt-BR": "Proteja as três noites antes do próximo {event}.",
+  "it": "Proteggi le tre notti prima del prossimo {event}.",
+  "ja": "次の{event}の前の3晩を大切にしましょう。"
+ },
+ "Same sleep, same meal, same warm-up as your best {events}. Consistency is a skill.": {
+  "de": "Gleicher Schlaf, gleiche Mahlzeit, gleiches Aufwärmen wie bei deinen besten {events}. Beständigkeit ist eine Fähigkeit.",
+  "es": "Mismo sueño, misma comida y mismo calentamiento que en tus mejores {events}. La constancia es una habilidad.",
+  "fr": "Même sommeil, même repas, même échauffement que pour tes meilleurs {events}. La régularité est une compétence.",
+  "pt-BR": "Mesmo sono, mesma refeição e mesmo aquecimento dos seus melhores {events}. Constância é uma habilidade.",
+  "it": "Stesso sonno, stesso pasto, stesso riscaldamento dei tuoi migliori {events}. La costanza è un'abilità.",
+  "ja": "最高の{events}と同じ睡眠、食事、ウォームアップを。継続も技術です。"
+ },
+ "Which day?": {
+  "de": "Welcher Tag?",
+  "es": "¿Qué día?",
+  "fr": "Quel jour ?",
+  "pt-BR": "Qual dia?",
+  "it": "Quale giorno?",
+  "ja": "どの日?"
+ },
+ "Other day": {
+  "de": "Anderer Tag",
+  "es": "Otro día",
+  "fr": "Autre jour",
+  "pt-BR": "Outro dia",
+  "it": "Altro giorno",
+  "ja": "別の日"
+ },
+ "What time?": {
+  "de": "Wann genau?",
+  "es": "¿A qué hora?",
+  "fr": "À quelle heure ?",
+  "pt-BR": "Que horas?",
+  "it": "A che ora?",
+  "ja": "何時?"
+ },
+ "Not sure yet": {
+  "de": "Noch nicht sicher",
+  "es": "Aún no lo sé",
+  "fr": "Pas encore sûr",
+  "pt-BR": "Ainda não sei",
+  "it": "Non ancora sicuro",
+  "ja": "まだ未定"
+ },
+ "Who against? (optional)": {
+  "de": "Gegen wen? (optional)",
+  "es": "¿Contra quién? (opcional)",
+  "fr": "Contre qui ? (facultatif)",
+  "pt-BR": "Contra quem? (opcional)",
+  "it": "Contro chi? (facoltativo)",
+  "ja": "対戦相手は?(任意)"
+ },
+ "More": {
+  "de": "Mehr",
+  "es": "Más",
+  "fr": "Plus",
+  "pt-BR": "Mais",
+  "it": "Altro",
+  "ja": "詳細"
+ },
+ "Pick a day": {
+  "de": "Tag wählen",
+  "es": "Elige un día",
+  "fr": "Choisis un jour",
+  "pt-BR": "Escolha um dia",
+  "it": "Scegli un giorno",
+  "ja": "日を選ぶ"
+ },
+ "Add %@ · %@": {
+  "de": "%@ hinzufügen · %@",
+  "es": "Añadir %@ · %@",
+  "fr": "Ajouter %@ · %@",
+  "pt-BR": "Adicionar %@ · %@",
+  "it": "Aggiungi %@ · %@",
+  "ja": "%@を追加 · %@"
+ },
+ "This comes from your team calendar. Changes there show up here by themselves.": {
+  "de": "Das kommt aus deinem Teamkalender. Änderungen dort erscheinen hier von selbst.",
+  "es": "Esto viene del calendario de tu equipo. Los cambios allí aparecen aquí solos.",
+  "fr": "Ceci vient du calendrier de ton équipe. Les changements là-bas apparaissent ici tout seuls.",
+  "pt-BR": "Isto vem do calendário da sua equipe. Mudanças lá aparecem aqui sozinhas.",
+  "it": "Questo arriva dal calendario della tua squadra. Le modifiche lì compaiono qui da sole.",
+  "ja": "これはチームのカレンダーからのものです。カレンダーでの変更は自動的に反映されます。"
+ },
+ "Hide this game": {
+  "de": "Dieses Spiel ausblenden",
+  "es": "Ocultar este partido",
+  "fr": "Masquer ce match",
+  "pt-BR": "Ocultar este jogo",
+  "it": "Nascondi questa partita",
+  "ja": "この試合を非表示にする"
+ },
+ "Hide this game?": {
+  "de": "Dieses Spiel ausblenden?",
+  "es": "¿Ocultar este partido?",
+  "fr": "Masquer ce match ?",
+  "pt-BR": "Ocultar este jogo?",
+  "it": "Nascondere questa partita?",
+  "ja": "この試合を非表示にしますか?"
+ },
+ "It stays hidden until you show it again under Schedule.": {
+  "de": "Es bleibt ausgeblendet, bis du es unter Zeitplan wieder einblendest.",
+  "es": "Seguirá oculto hasta que lo muestres de nuevo en Horario.",
+  "fr": "Il reste masqué jusqu'à ce que tu l'affiches de nouveau dans Planning.",
+  "pt-BR": "Fica oculto até você mostrá-lo de novo em Agenda.",
+  "it": "Resta nascosto finché non lo mostri di nuovo in Programma.",
+  "ja": "スケジュールで再表示するまで非表示のままです。"
+ },
+ "Add result": {
+  "de": "Ergebnis eintragen",
+  "es": "Añadir resultado",
+  "fr": "Ajouter le résultat",
+  "pt-BR": "Adicionar resultado",
+  "it": "Aggiungi risultato",
+  "ja": "結果を追加"
+ },
+ "Pick Won, Draw or Lost": {
+  "de": "Wähle Gewonnen, Unentschieden oder Verloren",
+  "es": "Elige Ganado, Empate o Perdido",
+  "fr": "Choisis Gagné, Nul ou Perdu",
+  "pt-BR": "Escolha Vitória, Empate ou Derrota",
+  "it": "Scegli Vinta, Pareggio o Persa",
+  "ja": "勝ち・引き分け・負けを選んでください"
+ },
+ "Add more": {
+  "de": "Mehr angeben",
+  "es": "Añadir más",
+  "fr": "Ajouter des détails",
+  "pt-BR": "Adicionar mais",
+  "it": "Aggiungi altro",
+  "ja": "詳しく追加"
+ },
+ "today": {
+  "de": "heute",
+  "es": "hoy",
+  "fr": "aujourd'hui",
+  "pt-BR": "hoje",
+  "it": "oggi",
+  "ja": "今日"
+ },
+ "tomorrow": {
+  "de": "morgen",
+  "es": "mañana",
+  "fr": "demain",
+  "pt-BR": "amanhã",
+  "it": "domani",
+  "ja": "明日"
+ },
+ "in %@ days": {
+  "de": "in %@ Tagen",
+  "es": "en %@ días",
+  "fr": "dans %@ jours",
+  "pt-BR": "em %@ dias",
+  "it": "tra %@ giorni",
+  "ja": "%@日後"
+ },
+ "Nothing planned yet. Add one and the plan works around it.": {
+  "de": "Noch nichts geplant. Trag eins ein, dann richtet sich der Plan danach.",
+  "es": "Aún no hay nada planificado. Añade uno y el plan se adapta.",
+  "fr": "Rien de prévu pour l'instant. Ajoutes-en un et le plan s'adapte.",
+  "pt-BR": "Nada planejado ainda. Adicione um e o plano se ajusta.",
+  "it": "Ancora niente in programma. Aggiungine uno e il piano si adatta.",
+  "ja": "まだ予定がありません。追加すると、プランがそれに合わせて変わります。"
+ },
+ "Fewer tips": {
+  "de": "Weniger Tipps",
+  "es": "Menos consejos",
+  "fr": "Moins de conseils",
+  "pt-BR": "Menos dicas",
+  "it": "Meno consigli",
+  "ja": "ヒントを減らす"
+ },
+ "1 more tip": {
+  "de": "1 weiterer Tipp",
+  "es": "1 consejo más",
+  "fr": "1 conseil de plus",
+  "pt-BR": "mais 1 dica",
+  "it": "1 consiglio in più",
+  "ja": "ほかに1件のヒント"
+ },
+ "%@ more tips": {
+  "de": "%@ weitere Tipps",
+  "es": "%@ consejos más",
+  "fr": "%@ conseils de plus",
+  "pt-BR": "mais %@ dicas",
+  "it": "%@ consigli in più",
+  "ja": "ほかに%@件のヒント"
+ },
+ "Coming up %@": {
+  "de": "Bevorstehend %@",
+  "es": "Próximos %@",
+  "fr": "À venir %@",
+  "pt-BR": "Próximos %@",
+  "it": "In arrivo %@",
+  "ja": "今後 %@"
+ },
+ "Results %@": {
+  "de": "Ergebnisse %@",
+  "es": "Resultados %@",
+  "fr": "Résultats %@",
+  "pt-BR": "Resultados %@",
+  "it": "Risultati %@",
+  "ja": "結果 %@"
+ },
+ "Nothing else planned.": {
+  "de": "Sonst ist nichts geplant.",
+  "es": "No hay nada más planificado.",
+  "fr": "Rien d'autre de prévu.",
+  "pt-BR": "Nada mais planejado.",
+  "it": "Nient'altro in programma.",
+  "ja": "ほかに予定はありません。"
+ },
+ "Get ready": {
+  "de": "Mach dich bereit",
+  "es": "Prepárate",
+  "fr": "Prépare-toi",
+  "pt-BR": "Prepare-se",
+  "it": "Preparati",
+  "ja": "準備する"
+ },
+ "How do you see it?": {
+  "de": "Wie schätzt du es ein?",
+  "es": "¿Cómo lo ves?",
+  "fr": "Comment le vois-tu ?",
+  "pt-BR": "Como você vê isso?",
+  "it": "Come la vedi?",
+  "ja": "どう見ていますか？"
+ },
+ "Sleep more before the {event}": {
+  "de": "Mehr Schlaf vor {event}",
+  "es": "Más sueño antes de: {event}",
+  "fr": "Plus de sommeil avant : {event}",
+  "pt-BR": "Mais sono antes de: {event}",
+  "it": "Più sonno prima di: {event}",
+  "ja": "{event}の前はもっと眠る"
+ },
+ "Your nights before {events} are short. Go to bed 30 minutes earlier on the three nights before.": {
+  "de": "Deine Nächte vor {events} sind kurz. Geh an den drei Abenden davor 30 Minuten früher ins Bett.",
+  "es": "Duermes poco antes de {events}. Acuéstate 30 minutos antes las tres noches previas.",
+  "fr": "Tes nuits avant les {events} sont courtes. Couche-toi 30 minutes plus tôt les trois soirs d'avant.",
+  "pt-BR": "Suas noites antes de {events} são curtas. Vá dormir 30 minutos mais cedo nas três noites anteriores.",
+  "it": "Le tue notti prima di {events} sono corte. Vai a letto 30 minuti prima nelle tre sere precedenti.",
+  "ja": "{events}の前は睡眠が短めです。前の3晩は30分早く寝ましょう。"
+ },
+ "Show me how": {
+  "de": "Zeig mir, wie",
+  "es": "Muéstrame cómo",
+  "fr": "Montre-moi comment",
+  "pt-BR": "Mostre como",
+  "it": "Mostrami come",
+  "ja": "やり方を見る"
+ },
+ "Train for this": {
+  "de": "Dafür trainieren",
+  "es": "Entrenar para esto",
+  "fr": "S'entraîner pour ça",
+  "pt-BR": "Treinar para isso",
+  "it": "Allenati per questo",
+  "ja": "これに向けて鍛える"
+ },
+ "How did %@'s %@ go?": {
+  "de": "%1$@ (%2$@): Wie lief es?",
+  "es": "%1$@ (%2$@): ¿cómo fue?",
+  "fr": "%1$@ (%2$@) : comment ça s'est passé ?",
+  "pt-BR": "%1$@ (%2$@): como foi?",
+  "it": "%1$@ (%2$@): com'è andata?",
+  "ja": "%1$@の%2$@はどうでしたか？"
+ },
+ "Added.": {
+  "de": "Hinzugefügt.",
+  "es": "Añadido.",
+  "fr": "Ajouté.",
+  "pt-BR": "Adicionado.",
+  "it": "Aggiunto.",
+  "ja": "追加しました。"
+ },
+ "Your plan already fits.": {
+  "de": "Dein Plan passt schon.",
+  "es": "Tu plan ya encaja.",
+  "fr": "Ton plan convient déjà.",
+  "pt-BR": "Seu plano já se encaixa.",
+  "it": "Il tuo piano va già bene.",
+  "ja": "プランはそのままで大丈夫です。"
+ },
+ "You said: %@": {
+  "de": "Du hast gesagt: %@",
+  "es": "Dijiste: %@",
+  "fr": "Tu as dit : %@",
+  "pt-BR": "Você disse: %@",
+  "it": "Hai detto: %@",
+  "ja": "あなたの答え: %@"
+ },
+ "Add details": {
+  "de": "Details hinzufügen",
+  "es": "Añadir detalles",
+  "fr": "Ajouter des détails",
+  "pt-BR": "Adicionar detalhes",
+  "it": "Aggiungi dettagli",
+  "ja": "詳細を追加"
+ },
+ "Pick Won or Lost": {
+  "de": "Wähle Gewonnen oder Verloren",
+  "es": "Elige Ganado o Perdido",
+  "fr": "Choisis Gagné ou Perdu",
+  "pt-BR": "Escolha Vitória ou Derrota",
+  "it": "Scegli Vinta o Persa",
+  "ja": "勝ちか負けを選んでください"
+ },
+ "At home": {
+  "de": "Zu Hause",
+  "es": "En casa",
+  "fr": "À domicile",
+  "pt-BR": "Em casa",
+  "it": "In casa",
+  "ja": "ホーム"
+ },
+ "What your best %@ share": {
+  "de": "Was deine besten %@ gemeinsam haben",
+  "es": "Lo que tienen en común tus mejores %@",
+  "fr": "Ce que tes meilleurs %@ ont en commun",
+  "pt-BR": "O que seus melhores %@ têm em comum",
+  "it": "Cosa hanno in comune i tuoi migliori %@",
+  "ja": "最高の%@に共通すること"
+ },
+ "Add %@": {
+  "de": "%@ hinzufügen",
+  "es": "Añadir %@",
+  "fr": "Ajouter %@",
+  "pt-BR": "Adicionar %@",
+  "it": "Aggiungi %@",
+  "ja": "%@を追加"
+ },
+ "Delete this %@?": {
+  "de": "%@ löschen?",
+  "es": "¿Eliminar %@?",
+  "fr": "Supprimer %@ ?",
+  "pt-BR": "Excluir %@?",
+  "it": "Eliminare %@?",
+  "ja": "%@を削除しますか？"
+ }
+}

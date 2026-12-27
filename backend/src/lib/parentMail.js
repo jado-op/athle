@@ -24,7 +24,7 @@ export async function dueParentEmails(prisma, now = new Date()) {
         'Hi,',
         '',
         'Your athlete added this address in the ATHLE training app, to send you a short weekly summary every Sunday:',
-        'workouts, sleep, morning check-ins and upcoming games. Only numbers — never anything they wrote.',
+        'workouts, sleep, ready and tired days, upcoming games, lessons and test results. If they are low on energy most days, you see that too. Never anything they wrote.',
         '',
         `Yes, send it to me: ${BASE}/parent-email/confirm/${row.token}`,
         '',

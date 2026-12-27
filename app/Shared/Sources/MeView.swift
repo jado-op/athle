@@ -55,7 +55,7 @@ struct MeView: View {
 
     // MARK: Values
 
-    private var goalTitles: [String] { Struggles.selected.map { AppLanguage.t($0.title) } }
+    private var goalTitles: [String] { Struggles.selected.map { AppLanguage.t($0.plainTitle) } }
     private var weekSet: Bool { PracticeSchedule.isSet }
     private var experienceAnswered: Bool { TrainingExperience.saved != nil || TrainingExperience.isUnsure }
     private var pickedEquipment: Int { athlete.equipmentAvailable.filter { !TrainingSpace.tags.contains($0) }.count }

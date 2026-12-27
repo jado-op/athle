@@ -12,7 +12,7 @@ const source = (name) => readFileSync(new URL(name, SOURCES), 'utf8');
 /** Names in readable groups, and why the server may see them. "later": private, sealed by the next step (CloudSeal.laterGroups). */
 const READABLE = {
   'schedule.busyDays': 'days without training', 'schedule.dayChoices': 'the plan for a day', 'schedule.dayOverrides': 'practice moved',
-  'schedule.examWeeks': 'exam weeks', 'schedule.extraPractices': 'extra practices', 'schedule.isSet': 'a switch', 'schedule.noGymDays': 'days without a gym',
+  'schedule.examWeeks': 'exam weeks', 'schedule.examWeekKeys': 'exam weeks', 'schedule.venueUnsaid': 'games where home or away was not said', 'schedule.extraPractices': 'extra practices', 'schedule.isSet': 'a switch', 'schedule.noGymDays': 'days without a gym',
   'schedule.optionalAnswers': 'answers to an offered session', 'schedule.optionalOffers': 'offered sessions', 'schedule.practiceAsked': 'a question already asked',
   'schedule.practiceKindOnDay': 'kind of practice', 'schedule.practiceKinds': 'kind of practice', 'schedule.practiceTimes': 'practice times',
   'schedule.practiceWeekdays': 'practice days', 'schedule.routineDeclinedUntil': 'a question put off', 'schedule.schoolEnds': 'a date',

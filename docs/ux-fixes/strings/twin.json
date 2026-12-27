@@ -1,0 +1,1362 @@
+{
+ " · told ATHLE": {
+  "de": " · ATHLE erzählt",
+  "es": " · se lo dijiste a ATHLE",
+  "fr": " · dit à ATHLE",
+  "pt-BR": " · contado ao ATHLE",
+  "it": " · detto ad ATHLE",
+  "ja": " · ATHLEに伝えた内容"
+ },
+ "%@ and %@": {
+  "de": "%@ und %@",
+  "es": "%@ y %@",
+  "fr": "%@ et %@",
+  "pt-BR": "%@ e %@",
+  "it": "%@ e %@",
+  "ja": "%@と%@"
+ },
+ "%@ check-ins": {
+  "de": "%@ Check-ins",
+  "es": "%@ check-ins",
+  "fr": "%@ check-ins",
+  "pt-BR": "%@ check-ins",
+  "it": "%@ check-in",
+  "ja": "チェックイン%@回"
+ },
+ "%@ days of steps and the night after, from Apple Health.": {
+  "de": "%@ Tage mit Schritten und der Nacht danach, aus Apple Health.",
+  "es": "%@ días de pasos y la noche siguiente, de Apple Health.",
+  "fr": "%@ jours de pas et la nuit suivante, depuis Apple Health.",
+  "pt-BR": "%@ dias de passos e a noite seguinte, do Apple Health.",
+  "it": "%@ giorni di passi e la notte dopo, da Apple Health.",
+  "ja": "Apple Healthの歩数%@日分と、その夜の睡眠。"
+ },
+ "%@ is usually the hardest.": {
+  "de": "%@ ist meistens am härtesten.",
+  "es": "%@ suele ser el día más duro.",
+  "fr": "%@ est en général le plus dur.",
+  "pt-BR": "%@ costuma ser o dia mais pesado.",
+  "it": "%@ di solito è il giorno più duro.",
+  "ja": "たいてい%@がいちばんきつい。"
+ },
+ "%@ more hard leg days and ATHLE knows how long your legs need.": {
+  "de": "Noch %@ harte Beintage und ATHLE weiß, wie lange deine Beine brauchen.",
+  "es": "%@ días duros de piernas más y ATHLE sabrá cuánto necesitan tus piernas.",
+  "fr": "Encore %@ grosses séances de jambes et ATHLE saura combien de temps il faut à tes jambes.",
+  "pt-BR": "Mais %@ dias pesados de pernas e o ATHLE sabe de quanto tempo suas pernas precisam.",
+  "it": "Ancora %@ giorni duri per le gambe e ATHLE sa quanto serve alle tue gambe.",
+  "ja": "あと%@回きつい脚の日があれば、脚に必要な日数がわかります。"
+ },
+ "%@ more nights and ATHLE knows your usual sleep.": {
+  "de": "Noch %@ Nächte und ATHLE kennt deinen üblichen Schlaf.",
+  "es": "%@ noches más y ATHLE sabrá cuánto duermes normalmente.",
+  "fr": "Encore %@ nuits et ATHLE connaîtra ton sommeil habituel.",
+  "pt-BR": "Mais %@ noites e o ATHLE sabe quanto você costuma dormir.",
+  "it": "Ancora %@ notti e ATHLE sa quanto dormi di solito.",
+  "ja": "あと%@晩で、いつもの睡眠時間がわかります。"
+ },
+ "%@ more rated games and ATHLE looks for what your best games share.": {
+  "de": "Noch %@ bewertete Spiele und ATHLE sucht, was deine besten Spiele gemeinsam haben.",
+  "es": "%@ partidos valorados más y ATHLE busca qué tienen en común los mejores.",
+  "fr": "Encore %@ matchs notés et ATHLE cherche ce que tes meilleurs matchs ont en commun.",
+  "pt-BR": "Mais %@ jogos avaliados e o ATHLE procura o que os seus melhores têm em comum.",
+  "it": "Ancora %@ partite valutate e ATHLE cerca cosa hanno in comune le migliori.",
+  "ja": "あと%@試合を評価すると、よかった試合の共通点を探します。"
+ },
+ "%@ more rated practices and ATHLE knows how hard yours usually are.": {
+  "de": "Noch %@ bewertete Trainings und ATHLE weiß, wie hart deine meistens sind.",
+  "es": "%@ entrenamientos valorados más y ATHLE sabrá lo duros que suelen ser.",
+  "fr": "Encore %@ entraînements notés et ATHLE saura s'ils sont durs d'habitude.",
+  "pt-BR": "Mais %@ treinos avaliados e o ATHLE sabe como os seus costumam ser.",
+  "it": "Ancora %@ allenamenti valutati e ATHLE sa quanto sono duri di solito.",
+  "ja": "あと%@回練習を評価すると、いつものきつさがわかります。"
+ },
+ "%@ of %@ times it took that long.": {
+  "de": "%@ von %@ Mal hat es so lange gedauert.",
+  "es": "%@ de %@ veces tardaron eso.",
+  "fr": "%@ fois sur %@, il a fallu ce temps.",
+  "pt-BR": "Em %@ de %@ vezes levou esse tempo.",
+  "it": "%@ volte su %@ ci è voluto così tanto.",
+  "ja": "%2$@回中%1$@回、それだけかかりました。"
+ },
+ "%@ of %@ times they felt normal again by then.": {
+  "de": "%@ von %@ Mal waren sie bis dahin wieder normal.",
+  "es": "%@ de %@ veces ya estaban normales para entonces.",
+  "fr": "%@ fois sur %@, elles étaient redevenues normales à ce moment-là.",
+  "pt-BR": "Em %@ de %@ vezes já estavam normais até lá.",
+  "it": "%@ volte su %@ erano tornate normali per allora.",
+  "ja": "%2$@回中%1$@回、その日までに普段どおりに戻りました。"
+ },
+ "%@ of your last %@ nights were close to your usual.": {
+  "de": "%@ deiner letzten %@ Nächte lagen nah an deinem Üblichen.",
+  "es": "%@ de tus últimas %@ noches estuvieron cerca de lo habitual.",
+  "fr": "%@ de tes %@ dernières nuits étaient proches de ton habitude.",
+  "pt-BR": "%@ das suas últimas %@ noites ficaram perto do seu normal.",
+  "it": "%@ delle tue ultime %@ notti erano vicine al tuo solito.",
+  "ja": "直近%2$@晩のうち%1$@晩が、いつもに近い睡眠でした。"
+ },
+ "%@ practices": {
+  "de": "%@ Trainings",
+  "es": "%@ entrenamientos",
+  "fr": "%@ entraînements",
+  "pt-BR": "%@ treinos",
+  "it": "%@ allenamenti",
+  "ja": "練習%@回"
+ },
+ "%@ runs at about your usual pace, from Apple Health.": {
+  "de": "%@ Läufe in etwa deinem üblichen Tempo, aus Apple Health.",
+  "es": "%@ carreras a tu ritmo habitual más o menos, de Apple Health.",
+  "fr": "%@ courses à peu près à ton allure habituelle, depuis Apple Health.",
+  "pt-BR": "%@ corridas perto do seu ritmo normal, do Apple Health.",
+  "it": "%@ corse più o meno al tuo ritmo solito, da Apple Health.",
+  "ja": "Apple Healthの、いつものペースに近いラン%@回分。"
+ },
+ "%@ workouts": {
+  "de": "%@ Workouts",
+  "es": "%@ workouts",
+  "fr": "%@ séances",
+  "pt-BR": "%@ workouts",
+  "it": "%@ workout",
+  "ja": "ワークアウト%@回"
+ },
+ "1 check-in": {
+  "de": "1 Check-in",
+  "es": "1 check-in",
+  "fr": "1 check-in",
+  "pt-BR": "1 check-in",
+  "it": "1 check-in",
+  "ja": "チェックイン1回"
+ },
+ "1 practice": {
+  "de": "1 Training",
+  "es": "1 entrenamiento",
+  "fr": "1 entraînement",
+  "pt-BR": "1 treino",
+  "it": "1 allenamento",
+  "ja": "練習1回"
+ },
+ "1 workout": {
+  "de": "1 Workout",
+  "es": "1 workout",
+  "fr": "1 séance",
+  "pt-BR": "1 workout",
+  "it": "1 workout",
+  "ja": "ワークアウト1回"
+ },
+ "A hard leg day in the two days before each game": {
+  "de": "Ein harter Beintag in den zwei Tagen vor jedem Spiel",
+  "es": "Un día duro de piernas en los dos días antes de cada partido",
+  "fr": "Une grosse séance de jambes dans les deux jours avant chaque match",
+  "pt-BR": "Um dia pesado de pernas nos dois dias antes de cada jogo",
+  "it": "Un giorno duro per le gambe nei due giorni prima di ogni partita",
+  "ja": "各試合の前2日間にきつい脚の日があったか"
+ },
+ "A little lower, %@ of %@ times.": {
+  "de": "Etwas niedriger, %@ von %@ Mal.",
+  "es": "Un poco más bajo, %@ de %@ veces.",
+  "fr": "Un peu plus bas, %@ fois sur %@.",
+  "pt-BR": "Um pouco mais baixo, %@ de %@ vezes.",
+  "it": "Un po' più in basso, %@ volte su %@.",
+  "ja": "少し低め。%2$@回中%1$@回。"
+ },
+ "About %@ of 10 in effort.": {
+  "de": "Anstrengung etwa %@ von 10.",
+  "es": "Esfuerzo de unos %@ de 10.",
+  "fr": "Effort d'environ %@ sur 10.",
+  "pt-BR": "Esforço de cerca de %@ de 10.",
+  "it": "Sforzo di circa %@ su 10.",
+  "ja": "きつさは10段階で約%@。"
+ },
+ "About one step of five lower, %@ of %@ times.": {
+  "de": "Etwa eine von fünf Stufen niedriger, %@ von %@ Mal.",
+  "es": "Más o menos un punto de cinco más bajo, %@ de %@ veces.",
+  "fr": "Environ un cran sur cinq plus bas, %@ fois sur %@.",
+  "pt-BR": "Cerca de um ponto de cinco mais baixo, %@ de %@ vezes.",
+  "it": "Circa un punto su cinque in meno, %@ volte su %@.",
+  "ja": "5段階で約1段低め。%2$@回中%1$@回。"
+ },
+ "After a mistake you get angry.": {
+  "de": "Nach einem Fehler wirst du wütend.",
+  "es": "Después de un error te enfadas.",
+  "fr": "Après une erreur, tu t'énerves.",
+  "pt-BR": "Depois de um erro você fica com raiva.",
+  "it": "Dopo un errore ti arrabbi.",
+  "ja": "ミスのあと、怒ってしまう。"
+ },
+ "After a mistake you go quiet.": {
+  "de": "Nach einem Fehler wirst du still.",
+  "es": "Después de un error te quedas callado.",
+  "fr": "Après une erreur, tu te renfermes.",
+  "pt-BR": "Depois de um erro você fica quieto.",
+  "it": "Dopo un errore ti chiudi in silenzio.",
+  "ja": "ミスのあと、静かになってしまう。"
+ },
+ "After a mistake you replay it in your head.": {
+  "de": "Nach einem Fehler spielst du ihn im Kopf immer wieder durch.",
+  "es": "Después de un error lo repites en tu cabeza.",
+  "fr": "Après une erreur, tu te la repasses en boucle.",
+  "pt-BR": "Depois de um erro você fica repassando ele na cabeça.",
+  "it": "Dopo un errore lo rivivi nella testa.",
+  "ja": "ミスのあと、頭の中で何度も思い返してしまう。"
+ },
+ "After short nights you rate your practice lower.": {
+  "de": "Nach kurzen Nächten bewertest du dein Training schlechter.",
+  "es": "Después de noches cortas valoras peor el entrenamiento.",
+  "fr": "Après des nuits courtes, tu notes ton entraînement moins bien.",
+  "pt-BR": "Depois de noites curtas você avalia pior o treino.",
+  "it": "Dopo notti corte valuti peggio l'allenamento.",
+  "ja": "短い睡眠のあとは、練習の評価が低めです。"
+ },
+ "Beats a minute, the middle of your last %@ nights from Apple Health.": {
+  "de": "Schläge pro Minute, die Mitte deiner letzten %@ Nächte aus Apple Health.",
+  "es": "Latidos por minuto, el valor central de tus últimas %@ noches en Apple Health.",
+  "fr": "Battements par minute, la valeur du milieu de tes %@ dernières nuits dans Apple Health.",
+  "pt-BR": "Batimentos por minuto, o valor do meio das suas últimas %@ noites no Apple Health.",
+  "it": "Battiti al minuto, il valore centrale delle ultime %@ notti da Apple Health.",
+  "ja": "1分あたりの拍数。Apple Healthの直近%@晩の真ん中の値。"
+ },
+ "Before your other games it was %@ on average.": {
+  "de": "Vor deinen anderen Spielen waren es im Schnitt %@.",
+  "es": "Antes de tus otros partidos fueron %@ de media.",
+  "fr": "Avant tes autres matchs, c'était %@ en moyenne.",
+  "pt-BR": "Antes dos outros jogos foram %@ em média.",
+  "it": "Prima delle altre partite erano in media %@.",
+  "ja": "ほかの試合の前は平均%@でした。"
+ },
+ "Checking it against your next practices": {
+  "de": "Wird mit deinen nächsten Trainings geprüft",
+  "es": "Se comprueba con tus próximos entrenamientos",
+  "fr": "À vérifier avec tes prochains entraînements",
+  "pt-BR": "Conferindo com os seus próximos treinos",
+  "it": "Da verificare con i prossimi allenamenti",
+  "ja": "次の練習で確かめています"
+ },
+ "Checking it against your next rated games": {
+  "de": "Wird mit deinen nächsten bewerteten Spielen geprüft",
+  "es": "Se comprueba con tus próximos partidos valorados",
+  "fr": "À vérifier avec tes prochains matchs notés",
+  "pt-BR": "Conferindo com os seus próximos jogos avaliados",
+  "it": "Da verificare con le prossime partite valutate",
+  "ja": "次に評価する試合で確かめています"
+ },
+ "Close. Your answers so far are kept.": {
+  "de": "Schließen. Deine bisherigen Antworten bleiben gespeichert.",
+  "es": "Cerrar. Tus respuestas hasta ahora se guardan.",
+  "fr": "Fermer. Tes réponses sont gardées.",
+  "pt-BR": "Fechar. Suas respostas até aqui ficam salvas.",
+  "it": "Chiudi. Le risposte date finora restano salvate.",
+  "ja": "閉じる。ここまでの回答は保存されます。"
+ },
+ "Compared only with you.": {
+  "de": "Nur mit dir selbst verglichen.",
+  "es": "Comparado solo contigo.",
+  "fr": "Comparé seulement à toi.",
+  "pt-BR": "Comparado só com você.",
+  "it": "Confrontato solo con te.",
+  "ja": "比べる相手は自分だけです。"
+ },
+ "Days until your legs felt normal again after each hard leg day": {
+  "de": "Tage, bis sich deine Beine nach jedem harten Beintag wieder normal anfühlten",
+  "es": "Días hasta que tus piernas volvieron a estar normales tras cada día duro",
+  "fr": "Jours avant que tes jambes redeviennent normales après chaque grosse séance",
+  "pt-BR": "Dias até suas pernas voltarem ao normal depois de cada dia pesado",
+  "it": "Giorni finché le gambe sono tornate normali dopo ogni giorno duro",
+  "ja": "きつい脚の日ごとに、脚が普段どおりに戻るまでの日数"
+ },
+ "Each workout with a distance, last 4 weeks": {
+  "de": "Jedes Workout mit Strecke, letzte 4 Wochen",
+  "es": "Cada workout con distancia, últimas 4 semanas",
+  "fr": "Chaque séance avec une distance, 4 dernières semaines",
+  "pt-BR": "Cada workout com distância, últimas 4 semanas",
+  "it": "Ogni workout con una distanza, ultime 4 settimane",
+  "ja": "距離のあるワークアウト、直近4週間"
+ },
+ "Early sign": {
+  "de": "Erstes Anzeichen",
+  "es": "Primera señal",
+  "fr": "Premier signe",
+  "pt-BR": "Primeiro sinal",
+  "it": "Primo segnale",
+  "ja": "きざし"
+ },
+ "Exam, travel and sick days are left out.": {
+  "de": "Prüfungs-, Reise- und Krankheitstage zählen nicht mit.",
+  "es": "Los días de exámenes, viaje y enfermedad no cuentan.",
+  "fr": "Les jours d'examens, de voyage et de maladie ne comptent pas.",
+  "pt-BR": "Dias de prova, viagem e doença ficam de fora.",
+  "it": "I giorni di esami, viaggio e malattia sono esclusi.",
+  "ja": "試験・移動・体調不良の日は除いています。"
+ },
+ "From %@ hard leg days and your soreness answers on the days after.": {
+  "de": "Aus %@ harten Beintagen und deinen Antworten zum Muskelkater danach.",
+  "es": "De %@ días duros de piernas y tus respuestas sobre agujetas en los días siguientes.",
+  "fr": "D'après %@ grosses séances de jambes et tes réponses sur les courbatures ensuite.",
+  "pt-BR": "De %@ dias pesados de pernas e das suas respostas sobre dor muscular nos dias seguintes.",
+  "it": "Da %@ giorni duri per le gambe e dalle tue risposte sui dolori nei giorni dopo.",
+  "ja": "きつい脚の日%@回と、その後の筋肉痛の回答から。"
+ },
+ "From %@ practices. Short means an hour under your usual %@.": {
+  "de": "Aus %@ Trainings. Kurz heißt eine Stunde unter deinen üblichen %@.",
+  "es": "De %@ entrenamientos. Corta significa una hora menos que tus %@ habituales.",
+  "fr": "D'après %@ entraînements. Courte veut dire une heure de moins que tes %@ habituelles.",
+  "pt-BR": "De %@ treinos. Curta quer dizer uma hora a menos que as suas %@ normais.",
+  "it": "Da %@ allenamenti. Corta vuol dire un'ora meno delle tue solite %@.",
+  "ja": "練習%@回分から。短いとは、いつもの%@より1時間以上少ないことです。"
+ },
+ "Going well": {
+  "de": "Läuft gut",
+  "es": "Va bien",
+  "fr": "Ça marche bien",
+  "pt-BR": "Indo bem",
+  "it": "Va bene",
+  "ja": "うまくいっている"
+ },
+ "Got it.": {
+  "de": "Alles klar.",
+  "es": "Listo.",
+  "fr": "C'est noté.",
+  "pt-BR": "Certo.",
+  "it": "Ricevuto.",
+  "ja": "わかりました。"
+ },
+ "If it keeps going, talk to a doctor.": {
+  "de": "Wenn es so weitergeht, sprich mit einer Ärztin oder einem Arzt.",
+  "es": "Si sigue así, habla con un médico.",
+  "fr": "Si ça continue, parles-en à un médecin.",
+  "pt-BR": "Se continuar, fale com um médico.",
+  "it": "Se continua, parlane con un medico.",
+  "ja": "続くようなら、医師に相談しよう。"
+ },
+ "If it keeps going, talk to your athletic trainer or a doctor.": {
+  "de": "Wenn es so weitergeht, sprich mit eurem Athletic Trainer oder einem Arzt.",
+  "es": "Si sigue así, habla con tu preparador médico (athletic trainer) o un médico.",
+  "fr": "Si ça continue, parles-en à ton athletic trainer ou à un médecin.",
+  "pt-BR": "Se continuar, fale com o seu athletic trainer ou um médico.",
+  "it": "Se continua, parlane con il tuo athletic trainer o un medico.",
+  "ja": "続くようなら、アスレティックトレーナーか医師に相談しよう。"
+ },
+ "If it keeps going, tell a parent and talk to a doctor.": {
+  "de": "Wenn es so weitergeht, sag es deinen Eltern und sprich mit einer Ärztin oder einem Arzt.",
+  "es": "Si sigue así, díselo a tu padre o tu madre y habla con un médico.",
+  "fr": "Si ça continue, dis-le à un parent et parles-en à un médecin.",
+  "pt-BR": "Se continuar, conte para o seu pai ou a sua mãe e fale com um médico.",
+  "it": "Se continua, dillo a un genitore e parlane con un medico.",
+  "ja": "続くようなら、保護者に伝えて医師に相談しよう。"
+ },
+ "If it keeps going, tell a parent and talk to your athletic trainer or a doctor.": {
+  "de": "Wenn es so weitergeht, sag es deinen Eltern und sprich mit eurem Athletic Trainer oder einem Arzt.",
+  "es": "Si sigue así, díselo a tu padre o tu madre y habla con tu preparador médico (athletic trainer) o un médico.",
+  "fr": "Si ça continue, dis-le à un parent et parles-en à ton athletic trainer ou à un médecin.",
+  "pt-BR": "Se continuar, conte para o seu pai ou a sua mãe e fale com o seu athletic trainer ou um médico.",
+  "it": "Se continua, dillo a un genitore e parlane con il tuo athletic trainer o un medico.",
+  "ja": "続くようなら、保護者に伝えて、アスレティックトレーナーか医師に相談しよう。"
+ },
+ "It goes with playing well. It doesn't decide it.": {
+  "de": "Es geht mit guten Spielen einher. Es entscheidet sie nicht.",
+  "es": "Va junto con jugar bien. No lo decide.",
+  "fr": "Ça va avec de bons matchs. Ça ne les décide pas.",
+  "pt-BR": "Anda junto com jogar bem. Não decide.",
+  "it": "Va insieme al giocare bene. Non lo decide.",
+  "ja": "よいプレーと一緒に見られるだけで、それで決まるわけではありません。"
+ },
+ "Last %@ weeks. Days with a workout: %@. Practices logged: %@.": {
+  "de": "Letzte %@ Wochen. Tage mit Workout: %@. Eingetragene Trainings: %@.",
+  "es": "Últimas %@ semanas. Días con workout: %@. Entrenamientos registrados: %@.",
+  "fr": "%@ dernières semaines. Jours avec séance : %@. Entraînements notés : %@.",
+  "pt-BR": "Últimas %@ semanas. Dias com workout: %@. Treinos registrados: %@.",
+  "it": "Ultime %@ settimane. Giorni con workout: %@. Allenamenti registrati: %@.",
+  "ja": "直近%@週間。ワークアウトした日：%@。記録した練習：%@。"
+ },
+ "Long read · %@ min": {
+  "de": "Langer Text · %@ Min.",
+  "es": "Lectura larga · %@ min",
+  "fr": "Lecture longue · %@ min",
+  "pt-BR": "Leitura longa · %@ min",
+  "it": "Lettura lunga · %@ min",
+  "ja": "じっくり読む · %@分"
+ },
+ "Long read · you read it": {
+  "de": "Langer Text · schon gelesen",
+  "es": "Lectura larga · ya la leíste",
+  "fr": "Lecture longue · déjà lue",
+  "pt-BR": "Leitura longa · você já leu",
+  "it": "Lettura lunga · già letta",
+  "ja": "じっくり読む · 読了"
+ },
+ "Most nights within half an hour of that.": {
+  "de": "An den meisten Nächten höchstens eine halbe Stunde früher oder später.",
+  "es": "La mayoría de noches, con media hora de diferencia como mucho.",
+  "fr": "La plupart des nuits à une demi-heure près.",
+  "pt-BR": "Na maioria das noites, com no máximo meia hora de diferença.",
+  "it": "Quasi tutte le notti entro mezz'ora da lì.",
+  "ja": "ほとんどの夜は、その前後30分以内です。"
+ },
+ "Nerves can go with playing well.": {
+  "de": "Nervosität und gutes Spielen passen zusammen.",
+  "es": "Los nervios pueden ir junto con jugar bien.",
+  "fr": "Le trac peut aller avec de bons matchs.",
+  "pt-BR": "Nervosismo pode andar junto com jogar bem.",
+  "it": "Il nervosismo può andare insieme al giocare bene.",
+  "ja": "緊張していても、よいプレーはできます。"
+ },
+ "New in %@": {
+  "de": "Neu im %@",
+  "es": "Nuevo en %@",
+  "fr": "Nouveau en %@",
+  "pt-BR": "Novo em %@",
+  "it": "Nuovo a %@",
+  "ja": "%@に新しくわかったこと"
+ },
+ "No right or wrong. Only you see this.": {
+  "de": "Kein Richtig oder Falsch. Nur du siehst das.",
+  "es": "No hay respuestas buenas ni malas. Solo lo ves tú.",
+  "fr": "Pas de bonne ou mauvaise réponse. Toi seul le vois.",
+  "pt-BR": "Não tem certo nem errado. Só você vê isto.",
+  "it": "Niente giusto o sbagliato. Lo vedi solo tu.",
+  "ja": "正解も不正解もありません。見えるのは自分だけです。"
+ },
+ "No workouts logged in the last few weeks.": {
+  "de": "Keine Workouts in den letzten Wochen eingetragen.",
+  "es": "Ningún workout registrado en las últimas semanas.",
+  "fr": "Aucune séance notée ces dernières semaines.",
+  "pt-BR": "Nenhum workout registrado nas últimas semanas.",
+  "it": "Nessun workout registrato nelle ultime settimane.",
+  "ja": "ここ数週間、記録されたワークアウトはありません。"
+ },
+ "On a usual night it is about %@ minutes earlier or later.": {
+  "de": "An einem üblichen Abend etwa %@ Minuten früher oder später.",
+  "es": "En una noche normal, unos %@ minutos antes o después.",
+  "fr": "Une nuit habituelle, c'est environ %@ minutes plus tôt ou plus tard.",
+  "pt-BR": "Numa noite normal, uns %@ minutos antes ou depois.",
+  "it": "In una notte normale circa %@ minuti prima o dopo.",
+  "ja": "ふだんの夜は、その前後約%@分です。"
+ },
+ "On more active days you fall asleep about %@ minutes earlier.": {
+  "de": "An aktiveren Tagen schläfst du etwa %@ Minuten früher ein.",
+  "es": "Los días más activos te duermes unos %@ minutos antes.",
+  "fr": "Les jours plus actifs, tu t'endors environ %@ minutes plus tôt.",
+  "pt-BR": "Nos dias mais ativos você dorme uns %@ minutos mais cedo.",
+  "it": "Nei giorni più attivi ti addormenti circa %@ minuti prima.",
+  "ja": "よく動いた日は、約%@分早く寝ついています。"
+ },
+ "On more active days you fall asleep about %@ minutes later.": {
+  "de": "An aktiveren Tagen schläfst du etwa %@ Minuten später ein.",
+  "es": "Los días más activos te duermes unos %@ minutos después.",
+  "fr": "Les jours plus actifs, tu t'endors environ %@ minutes plus tard.",
+  "pt-BR": "Nos dias mais ativos você dorme uns %@ minutos mais tarde.",
+  "it": "Nei giorni più attivi ti addormenti circa %@ minuti dopo.",
+  "ja": "よく動いた日は、約%@分遅く寝ついています。"
+ },
+ "On stressful days you sleep %@ less.": {
+  "de": "An stressigen Tagen schläfst du %@ weniger.",
+  "es": "Los días con estrés duermes %@ menos.",
+  "fr": "Les jours stressants, tu dors %@ de moins.",
+  "pt-BR": "Nos dias estressantes você dorme %@ a menos.",
+  "it": "Nei giorni stressanti dormi %@ in meno.",
+  "ja": "ストレスの多い日は、睡眠が%@短くなっています。"
+ },
+ "One more hard leg day and ATHLE knows how long your legs need.": {
+  "de": "Noch ein harter Beintag und ATHLE weiß, wie lange deine Beine brauchen.",
+  "es": "Un día duro de piernas más y ATHLE sabrá cuánto necesitan tus piernas.",
+  "fr": "Encore une grosse séance de jambes et ATHLE saura combien de temps il faut à tes jambes.",
+  "pt-BR": "Mais um dia pesado de pernas e o ATHLE sabe de quanto tempo suas pernas precisam.",
+  "it": "Ancora un giorno duro per le gambe e ATHLE sa quanto serve alle tue gambe.",
+  "ja": "あと1回きつい脚の日があれば、脚に必要な日数がわかります。"
+ },
+ "One more night and ATHLE knows your usual sleep.": {
+  "de": "Noch eine Nacht und ATHLE kennt deinen üblichen Schlaf.",
+  "es": "Una noche más y ATHLE sabrá cuánto duermes normalmente.",
+  "fr": "Encore une nuit et ATHLE connaîtra ton sommeil habituel.",
+  "pt-BR": "Mais uma noite e o ATHLE sabe quanto você costuma dormir.",
+  "it": "Ancora una notte e ATHLE sa quanto dormi di solito.",
+  "ja": "あと1晩で、いつもの睡眠時間がわかります。"
+ },
+ "One more rated game and ATHLE looks for what your best games share.": {
+  "de": "Noch ein bewertetes Spiel und ATHLE sucht, was deine besten Spiele gemeinsam haben.",
+  "es": "Un partido valorado más y ATHLE busca qué tienen en común los mejores.",
+  "fr": "Encore un match noté et ATHLE cherche ce que tes meilleurs matchs ont en commun.",
+  "pt-BR": "Mais um jogo avaliado e o ATHLE procura o que os seus melhores têm em comum.",
+  "it": "Ancora una partita valutata e ATHLE cerca cosa hanno in comune le migliori.",
+  "ja": "あと1試合を評価すると、よかった試合の共通点を探します。"
+ },
+ "One more rated practice and ATHLE knows how hard yours usually are.": {
+  "de": "Noch ein bewertetes Training und ATHLE weiß, wie hart deine meistens sind.",
+  "es": "Un entrenamiento valorado más y ATHLE sabrá lo duros que suelen ser.",
+  "fr": "Encore un entraînement noté et ATHLE saura s'ils sont durs d'habitude.",
+  "pt-BR": "Mais um treino avaliado e o ATHLE sabe como os seus costumam ser.",
+  "it": "Ancora un allenamento valutato e ATHLE sa quanto sono duri di solito.",
+  "ja": "あと1回練習を評価すると、いつものきつさがわかります。"
+ },
+ "Pain that comes back is worth showing to a physio or doctor.": {
+  "de": "Schmerz, der zurückkommt, solltest du Physio oder Arzt zeigen.",
+  "es": "Un dolor que vuelve merece que lo vea un fisio o un médico.",
+  "fr": "Une douleur qui revient mérite d'être montrée à un kiné ou à un médecin.",
+  "pt-BR": "Vale mostrar uma dor que volta a um fisioterapeuta ou médico.",
+  "it": "Un dolore che torna va fatto vedere a un fisioterapista o a un medico.",
+  "ja": "くり返す痛みは、理学療法士か医師にみてもらおう。"
+ },
+ "Pain that comes back is worth showing to an athletic trainer or doctor.": {
+  "de": "Schmerz, der zurückkommt, solltest du dem Athletic Trainer oder einem Arzt zeigen.",
+  "es": "Un dolor que vuelve merece que lo vea un athletic trainer o un médico.",
+  "fr": "Une douleur qui revient mérite d'être montrée à un athletic trainer ou à un médecin.",
+  "pt-BR": "Vale mostrar uma dor que volta a um athletic trainer ou médico.",
+  "it": "Un dolore che torna va fatto vedere a un athletic trainer o a un medico.",
+  "ja": "くり返す痛みは、アスレティックトレーナーか医師にみてもらおう。"
+ },
+ "Pain that lasts is worth showing to a physio or doctor.": {
+  "de": "Schmerz, der bleibt, solltest du Physio oder Arzt zeigen.",
+  "es": "Un dolor que no se va merece que lo vea un fisio o un médico.",
+  "fr": "Une douleur qui dure mérite d'être montrée à un kiné ou à un médecin.",
+  "pt-BR": "Vale mostrar uma dor que não passa a um fisioterapeuta ou médico.",
+  "it": "Un dolore che dura va fatto vedere a un fisioterapista o a un medico.",
+  "ja": "長引く痛みは、理学療法士か医師にみてもらおう。"
+ },
+ "Pain that lasts is worth showing to an athletic trainer or doctor.": {
+  "de": "Schmerz, der bleibt, solltest du dem Athletic Trainer oder einem Arzt zeigen.",
+  "es": "Un dolor que no se va merece que lo vea un athletic trainer o un médico.",
+  "fr": "Une douleur qui dure mérite d'être montrée à un athletic trainer ou à un médecin.",
+  "pt-BR": "Vale mostrar uma dor que não passa a um athletic trainer ou médico.",
+  "it": "Un dolore che dura va fatto vedere a un athletic trainer o a un medico.",
+  "ja": "長引く痛みは、アスレティックトレーナーか医師にみてもらおう。"
+ },
+ "Save your change?": {
+  "de": "Änderung speichern?",
+  "es": "¿Guardar el cambio?",
+  "fr": "Enregistrer ta modification ?",
+  "pt-BR": "Salvar a mudança?",
+  "it": "Salvare la modifica?",
+  "ja": "変更を保存しますか？"
+ },
+ "See more": {
+  "de": "Mehr ansehen",
+  "es": "Ver más",
+  "fr": "Voir plus",
+  "pt-BR": "Ver mais",
+  "it": "Vedi altro",
+  "ja": "もっと見る"
+ },
+ "Seen often": {
+  "de": "Oft gesehen",
+  "es": "Se ve a menudo",
+  "fr": "Vu souvent",
+  "pt-BR": "Visto com frequência",
+  "it": "Visto spesso",
+  "ja": "よく見られる"
+ },
+ "Short nights: %@ of 5. Longer nights: %@ of 5. Short means an hour or more under your usual.": {
+  "de": "Kurze Nächte: %@ von 5. Längere Nächte: %@ von 5. Kurz heißt eine Stunde oder mehr unter deinem Üblichen.",
+  "es": "Noches cortas: %@ de 5. Noches más largas: %@ de 5. Corta significa una hora o más por debajo de lo habitual.",
+  "fr": "Nuits courtes : %@ sur 5. Nuits plus longues : %@ sur 5. Courte veut dire au moins une heure de moins que d'habitude.",
+  "pt-BR": "Noites curtas: %@ de 5. Noites mais longas: %@ de 5. Curta quer dizer uma hora ou mais abaixo do seu normal.",
+  "it": "Notti corte: %@ su 5. Notti più lunghe: %@ su 5. Corta vuol dire almeno un'ora meno del tuo solito.",
+  "ja": "短い夜：5段階で%@。長めの夜：%@。短いとは、いつもより1時間以上少ないことです。"
+ },
+ "Some soreness doesn't decide your game.": {
+  "de": "Etwas Muskelkater entscheidet dein Spiel nicht.",
+  "es": "Unas agujetas no deciden tu partido.",
+  "fr": "Quelques courbatures ne décident pas de ton match.",
+  "pt-BR": "Um pouco de dor muscular não decide o seu jogo.",
+  "it": "Un po' di dolori muscolari non decide la tua partita.",
+  "ja": "少しの筋肉痛で試合が決まるわけではありません。"
+ },
+ "Strength helps in every part of your sport.": {
+  "de": "Kraft hilft in jedem Teil deines Sports.",
+  "es": "La fuerza ayuda en todas las partes de tu deporte.",
+  "fr": "La force aide dans tous les aspects de ton sport.",
+  "pt-BR": "Força ajuda em todas as partes do seu esporte.",
+  "it": "La forza aiuta in ogni parte del tuo sport.",
+  "ja": "筋力は、競技のあらゆる場面で役立ちます。"
+ },
+ "Team practice is about %@ times a week.": {
+  "de": "Mannschaftstraining ist etwa %@-mal pro Woche.",
+  "es": "El entrenamiento de equipo es unas %@ veces por semana.",
+  "fr": "L'entraînement d'équipe a lieu environ %@ fois par semaine.",
+  "pt-BR": "O treino da equipe é umas %@ vezes por semana.",
+  "it": "L'allenamento di squadra è circa %@ volte a settimana.",
+  "ja": "チーム練習は週に約%@回です。"
+ },
+ "Team practice is about once a week.": {
+  "de": "Mannschaftstraining ist etwa einmal pro Woche.",
+  "es": "El entrenamiento de equipo es más o menos una vez por semana.",
+  "fr": "L'entraînement d'équipe a lieu environ une fois par semaine.",
+  "pt-BR": "O treino da equipe é mais ou menos uma vez por semana.",
+  "it": "L'allenamento di squadra è circa una volta a settimana.",
+  "ja": "チーム練習は週に約1回です。"
+ },
+ "Tell a parent and show it to a physio or doctor.": {
+  "de": "Sag es deinen Eltern und zeig es Physio oder Arzt.",
+  "es": "Díselo a tu padre o tu madre y enséñaselo a un fisio o un médico.",
+  "fr": "Dis-le à un parent et montre-la à un kiné ou à un médecin.",
+  "pt-BR": "Conte para o seu pai ou a sua mãe e mostre a um fisioterapeuta ou médico.",
+  "it": "Dillo a un genitore e fallo vedere a un fisioterapista o a un medico.",
+  "ja": "保護者に伝えて、理学療法士か医師にみてもらおう。"
+ },
+ "Tell a parent and show it to an athletic trainer or doctor.": {
+  "de": "Sag es deinen Eltern und zeig es dem Athletic Trainer oder einem Arzt.",
+  "es": "Díselo a tu padre o tu madre y enséñaselo a un athletic trainer o un médico.",
+  "fr": "Dis-le à un parent et montre-la à un athletic trainer ou à un médecin.",
+  "pt-BR": "Conte para o seu pai ou a sua mãe e mostre a um athletic trainer ou médico.",
+  "it": "Dillo a un genitore e fallo vedere a un athletic trainer o a un medico.",
+  "ja": "保護者に伝えて、アスレティックトレーナーか医師にみてもらおう。"
+ },
+ "Test your sprint (What changed, Test yourself) and ATHLE can see whether you got faster too.": {
+  "de": "Teste deinen Sprint (Was sich verändert hat, Teste dich), dann sieht ATHLE, ob du auch schneller geworden bist.",
+  "es": "Mide tu esprint (Qué ha cambiado, Ponte a prueba) y ATHLE verá si también eres más rápido.",
+  "fr": "Teste ton sprint (Ce qui a changé, Teste-toi) et ATHLE verra si tu es aussi plus rapide.",
+  "pt-BR": "Teste seu sprint (O que mudou, Teste-se) e o ATHLE vê se você também ficou mais rápido.",
+  "it": "Prova il tuo sprint (Cosa è cambiato, Mettiti alla prova) e ATHLE vede se sei anche più veloce.",
+  "ja": "スプリントを測ると（変わったこと → 自分をテスト）、速くなったかもわかります。"
+ },
+ "That can go with hard training, heat, short sleep or being run down.": {
+  "de": "Das kann mit hartem Training, Hitze, wenig Schlaf oder Erschöpfung zusammenhängen.",
+  "es": "Puede ir junto con entrenamiento duro, calor, poco sueño o estar agotado.",
+  "fr": "Ça peut aller avec un entraînement dur, la chaleur, peu de sommeil ou un coup de fatigue.",
+  "pt-BR": "Pode andar junto com treino pesado, calor, pouco sono ou cansaço.",
+  "it": "Può andare insieme ad allenamenti duri, caldo, poco sonno o stanchezza.",
+  "ja": "きつい練習、暑さ、睡眠不足、疲れと一緒に見られることがあります。"
+ },
+ "That is what your plan gives them.": {
+  "de": "So viel gibt ihnen dein Plan.",
+  "es": "Es lo que les da tu plan.",
+  "fr": "C'est ce que ton plan leur donne.",
+  "pt-BR": "É o que o seu plano dá a elas.",
+  "it": "È quello che il tuo piano dà loro.",
+  "ja": "プランもそれだけの日数を空けています。"
+ },
+ "That is your own answer. A practised reset gets you to the next action.": {
+  "de": "Das hast du selbst geantwortet. Ein geübter Neustart bringt dich zur nächsten Aktion.",
+  "es": "Es tu propia respuesta. Un reinicio practicado te lleva a la siguiente acción.",
+  "fr": "C'est ta propre réponse. Un retour à zéro bien entraîné t'amène à l'action suivante.",
+  "pt-BR": "É a sua própria resposta. Um recomeço treinado leva você à próxima ação.",
+  "it": "È la tua risposta. Un reset allenato ti porta all'azione successiva.",
+  "ja": "自分で答えたことです。切り替えを練習しておくと、次のプレーに移れます。"
+ },
+ "That often goes with getting fitter.": {
+  "de": "Das geht oft damit einher, dass man fitter wird.",
+  "es": "Suele ir junto con estar más en forma.",
+  "fr": "Ça va souvent avec une meilleure forme.",
+  "pt-BR": "Isso costuma andar junto com ficar mais em forma.",
+  "it": "Spesso va insieme a una forma migliore.",
+  "ja": "体力がついてきたときによく見られます。"
+ },
+ "The last few days you've felt flatter than usual, and your body signs agree. An easier few days may help.": {
+  "de": "In den letzten Tagen fühlst du dich schlapper als sonst, und deine Körperzeichen passen dazu. Ein paar leichtere Tage können helfen.",
+  "es": "Los últimos días te sientes más apagado de lo normal, y las señales de tu cuerpo coinciden. Unos días más suaves pueden ayudar.",
+  "fr": "Ces derniers jours, tu te sens plus à plat que d'habitude, et les signes de ton corps le confirment. Quelques jours plus légers peuvent aider.",
+  "pt-BR": "Nos últimos dias você se sente mais sem energia que o normal, e os sinais do corpo concordam. Uns dias mais leves podem ajudar.",
+  "it": "Negli ultimi giorni ti senti più scarico del solito, e i segnali del corpo concordano. Qualche giorno più leggero può aiutare.",
+  "ja": "ここ数日、いつもより元気がなく、体のサインも同じです。数日軽めにするとよいかもしれません。"
+ },
+ "The middle of %@ practices you rated in the last 8 weeks.": {
+  "de": "Die Mitte aus %@ Trainings, die du in den letzten 8 Wochen bewertet hast.",
+  "es": "El valor central de %@ entrenamientos que valoraste en las últimas 8 semanas.",
+  "fr": "La valeur du milieu de %@ entraînements notés ces 8 dernières semaines.",
+  "pt-BR": "O valor do meio de %@ treinos que você avaliou nas últimas 8 semanas.",
+  "it": "Il valore centrale di %@ allenamenti valutati nelle ultime 8 settimane.",
+  "ja": "直近8週間に評価した練習%@回の真ん中の値。"
+ },
+ "The middle of your last %@ days from Apple Health, one watch.": {
+  "de": "Die Mitte deiner letzten %@ Tage aus Apple Health, eine Uhr.",
+  "es": "El valor central de tus últimos %@ días en Apple Health, un solo reloj.",
+  "fr": "La valeur du milieu de tes %@ derniers jours dans Apple Health, une seule montre.",
+  "pt-BR": "O valor do meio dos seus últimos %@ dias no Apple Health, um só relógio.",
+  "it": "Il valore centrale degli ultimi %@ giorni da Apple Health, un solo orologio.",
+  "ja": "Apple Healthの直近%@日の真ん中の値。1台のウォッチで比較。"
+ },
+ "The middle of your last %@ nights.": {
+  "de": "Die Mitte deiner letzten %@ Nächte.",
+  "es": "El valor central de tus últimas %@ noches.",
+  "fr": "La valeur du milieu de tes %@ dernières nuits.",
+  "pt-BR": "O valor do meio das suas últimas %@ noites.",
+  "it": "Il valore centrale delle ultime %@ notti.",
+  "ja": "直近%@晩の真ん中の値。"
+ },
+ "The spot you marked “Somewhere else” has hurt on and off since %@.": {
+  "de": "Die Stelle, die du als „Woanders“ markiert hast, tut seit %@ immer wieder weh.",
+  "es": "La zona que marcaste como «Otro sitio» duele a ratos desde el %@.",
+  "fr": "L'endroit que tu as noté « Ailleurs » fait mal par moments depuis le %@.",
+  "pt-BR": "O lugar que você marcou como “Outro lugar” dói de vez em quando desde %@.",
+  "it": "Il punto che hai segnato come \"Altrove\" fa male a tratti dal %@.",
+  "ja": "「そのほか」にした場所が、%@からときどき痛んでいます。"
+ },
+ "The spot you marked “Somewhere else” hurt again: %@.": {
+  "de": "Die Stelle, die du als „Woanders“ markiert hast, hat wieder wehgetan: %@.",
+  "es": "La zona que marcaste como «Otro sitio» volvió a doler: %@.",
+  "fr": "L'endroit que tu as noté « Ailleurs » a refait mal : %@.",
+  "pt-BR": "O lugar que você marcou como “Outro lugar” doeu de novo: %@.",
+  "it": "Il punto che hai segnato come \"Altrove\" ha fatto di nuovo male: %@.",
+  "ja": "「そのほか」にした場所がまた痛みました：%@。"
+ },
+ "They last about %@ min, %@ of 10 in effort.": {
+  "de": "Sie dauern etwa %@ Min., Anstrengung %@ von 10.",
+  "es": "Duran unos %@ min, esfuerzo %@ de 10.",
+  "fr": "Ils durent environ %@ min, effort %@ sur 10.",
+  "pt-BR": "Duram uns %@ min, esforço %@ de 10.",
+  "it": "Durano circa %@ min, sforzo %@ su 10.",
+  "ja": "長さは約%@分、きつさは10段階で%@。"
+ },
+ "They last about %@, %@ of 10 in effort.": {
+  "de": "Sie dauern etwa %@, Anstrengung %@ von 10.",
+  "es": "Duran unos %@, esfuerzo %@ de 10.",
+  "fr": "Ils durent environ %@, effort %@ sur 10.",
+  "pt-BR": "Duram cerca de %@, esforço %@ de 10.",
+  "it": "Durano circa %@, sforzo %@ su 10.",
+  "ja": "長さは約%@、きつさは10段階で%@。"
+ },
+ "This is a note for you. If something hurts now, tell us in the check-in.": {
+  "de": "Das ist eine Notiz für dich. Wenn jetzt etwas wehtut, sag es im Check-in.",
+  "es": "Es una nota para ti. Si algo te duele ahora, dilo en el check-in.",
+  "fr": "C'est une note pour toi. Si quelque chose fait mal maintenant, dis-le dans le check-in.",
+  "pt-BR": "É uma anotação para você. Se algo dói agora, conte no check-in.",
+  "it": "È una nota per te. Se adesso ti fa male qualcosa, dillo nel check-in.",
+  "ja": "これは自分用のメモです。今どこか痛いときは、チェックインで教えてください。"
+ },
+ "Two months ago it was about %@ ms. Higher often goes with getting fitter or sleeping better.": {
+  "de": "Vor zwei Monaten waren es etwa %@ ms. Höher geht oft mit besserer Fitness oder besserem Schlaf einher.",
+  "es": "Hace dos meses eran unos %@ ms. Más alto suele ir junto con estar más en forma o dormir mejor.",
+  "fr": "Il y a deux mois, c'était environ %@ ms. Plus haut va souvent avec une meilleure forme ou un meilleur sommeil.",
+  "pt-BR": "Há dois meses eram uns %@ ms. Mais alto costuma andar junto com mais condicionamento ou sono melhor.",
+  "it": "Due mesi fa era circa %@ ms. Più alto spesso va insieme a più forma o a un sonno migliore.",
+  "ja": "2か月前は約%@msでした。高くなるのは、体力がついたときやよく眠れているときに多いです。"
+ },
+ "Two months ago it was about %@ ms. Lower can go with hard training, short sleep, stress or being run down.": {
+  "de": "Vor zwei Monaten waren es etwa %@ ms. Niedriger kann mit hartem Training, wenig Schlaf, Stress oder Erschöpfung zusammenhängen.",
+  "es": "Hace dos meses eran unos %@ ms. Más bajo puede ir junto con entrenamiento duro, poco sueño, estrés o agotamiento.",
+  "fr": "Il y a deux mois, c'était environ %@ ms. Plus bas peut aller avec un entraînement dur, peu de sommeil, du stress ou un coup de fatigue.",
+  "pt-BR": "Há dois meses eram uns %@ ms. Mais baixo pode andar junto com treino pesado, pouco sono, estresse ou cansaço.",
+  "it": "Due mesi fa era circa %@ ms. Più basso può andare insieme ad allenamenti duri, poco sonno, stress o stanchezza.",
+  "ja": "2か月前は約%@msでした。低くなるのは、きつい練習、睡眠不足、ストレス、疲れと一緒に見られることがあります。"
+ },
+ "Two months ago it was about %@. Higher can go with hard training, short sleep, stress or being run down.": {
+  "de": "Vor zwei Monaten waren es etwa %@. Höher kann mit hartem Training, wenig Schlaf, Stress oder Erschöpfung zusammenhängen.",
+  "es": "Hace dos meses era de unos %@. Más alto puede ir junto con entrenamiento duro, poco sueño, estrés o agotamiento.",
+  "fr": "Il y a deux mois, c'était environ %@. Plus haut peut aller avec un entraînement dur, peu de sommeil, du stress ou un coup de fatigue.",
+  "pt-BR": "Há dois meses era de uns %@. Mais alto pode andar junto com treino pesado, pouco sono, estresse ou cansaço.",
+  "it": "Due mesi fa era circa %@. Più alto può andare insieme ad allenamenti duri, poco sonno, stress o stanchezza.",
+  "ja": "2か月前は約%@でした。高くなるのは、きつい練習、睡眠不足、ストレス、疲れと一緒に見られることがあります。"
+ },
+ "Two months ago it was about %@. Lower often goes with getting fitter.": {
+  "de": "Vor zwei Monaten waren es etwa %@. Niedriger geht oft mit besserer Fitness einher.",
+  "es": "Hace dos meses era de unos %@. Más bajo suele ir junto con estar más en forma.",
+  "fr": "Il y a deux mois, c'était environ %@. Plus bas va souvent avec une meilleure forme.",
+  "pt-BR": "Há dois meses era de uns %@. Mais baixo costuma andar junto com mais condicionamento.",
+  "it": "Due mesi fa era circa %@. Più basso spesso va insieme a più forma.",
+  "ja": "2か月前は約%@でした。低くなるのは、体力がついてきたときに多いです。"
+ },
+ "What your best games have in common (your ratings are very alike so far)": {
+  "de": "Was deine besten Spiele gemeinsam haben (deine Bewertungen sind bisher sehr ähnlich)",
+  "es": "Qué tienen en común tus mejores partidos (tus valoraciones son muy parecidas por ahora)",
+  "fr": "Ce que tes meilleurs matchs ont en commun (tes notes se ressemblent beaucoup pour l'instant)",
+  "pt-BR": "O que os seus melhores jogos têm em comum (suas avaliações são muito parecidas até agora)",
+  "it": "Cosa hanno in comune le tue partite migliori (i tuoi voti finora sono molto simili)",
+  "ja": "よかった試合の共通点（今のところ評価がほぼ同じです）"
+ },
+ "Workouts with a distance, from Apple Health: %@.": {
+  "de": "Workouts mit Strecke, aus Apple Health: %@.",
+  "es": "Workouts con distancia, de Apple Health: %@.",
+  "fr": "Séances avec une distance, depuis Apple Health : %@.",
+  "pt-BR": "Workouts com distância, do Apple Health: %@.",
+  "it": "Workout con una distanza, da Apple Health: %@.",
+  "ja": "Apple Healthの距離つきワークアウト：%@回。"
+ },
+ "You hiked %@ in the last four weeks.": {
+  "de": "Du bist in den letzten vier Wochen %@ gewandert.",
+  "es": "Has caminado %@ de senderismo en las últimas cuatro semanas.",
+  "fr": "Tu as randonné %@ ces quatre dernières semaines.",
+  "pt-BR": "Você fez %@ de trilha nas últimas quatro semanas.",
+  "it": "Hai fatto %@ di escursioni nelle ultime quattro settimane.",
+  "ja": "直近4週間で%@ハイキングしました。"
+ },
+ "You ran %@ in the last four weeks.": {
+  "de": "Du bist in den letzten vier Wochen %@ gelaufen.",
+  "es": "Has corrido %@ en las últimas cuatro semanas.",
+  "fr": "Tu as couru %@ ces quatre dernières semaines.",
+  "pt-BR": "Você correu %@ nas últimas quatro semanas.",
+  "it": "Hai corso %@ nelle ultime quattro settimane.",
+  "ja": "直近4週間で%@走りました。"
+ },
+ "You rate practice lower after short nights.": {
+  "de": "Nach kurzen Nächten bewertest du Trainings schlechter.",
+  "es": "Valoras peor el entrenamiento tras noches cortas.",
+  "fr": "Tu notes moins bien l'entraînement après des nuits courtes.",
+  "pt-BR": "Você avalia pior o treino depois de noites curtas.",
+  "it": "Valuti peggio l'allenamento dopo notti corte.",
+  "ja": "短い睡眠のあとは、練習の評価が低めです。"
+ },
+ "You rate those %@ lower too.": {
+  "de": "Diese %@ bewertest du auch schlechter.",
+  "es": "También valoras peor esos %@.",
+  "fr": "Tu notes aussi moins bien ces %@.",
+  "pt-BR": "Você também avalia pior esses %@.",
+  "it": "Valuti peggio anche quei %@.",
+  "ja": "その%@は自己評価も低めです。"
+ },
+ "You rode %@ in the last four weeks.": {
+  "de": "Du bist in den letzten vier Wochen %@ Rad gefahren.",
+  "es": "Has recorrido %@ en bici en las últimas cuatro semanas.",
+  "fr": "Tu as roulé %@ ces quatre dernières semaines.",
+  "pt-BR": "Você pedalou %@ nas últimas quatro semanas.",
+  "it": "Hai pedalato %@ nelle ultime quattro settimane.",
+  "ja": "直近4週間で%@自転車に乗りました。"
+ },
+ "You rowed %@ in the last four weeks.": {
+  "de": "Du bist in den letzten vier Wochen %@ gerudert.",
+  "es": "Has remado %@ en las últimas cuatro semanas.",
+  "fr": "Tu as ramé %@ ces quatre dernières semaines.",
+  "pt-BR": "Você remou %@ nas últimas quatro semanas.",
+  "it": "Hai remato %@ nelle ultime quattro settimane.",
+  "ja": "直近4週間で%@漕ぎました。"
+ },
+ "You said how big moments feel for you.": {
+  "de": "Du hast gesagt, wie sich große Momente für dich anfühlen.",
+  "es": "Dijiste cómo vives los grandes momentos.",
+  "fr": "Tu as dit comment tu vis les grands moments.",
+  "pt-BR": "Você contou como se sente nos grandes momentos.",
+  "it": "Hai detto come vivi i grandi momenti.",
+  "ja": "大事な場面でどう感じるか、答えてくれました。"
+ },
+ "You sleep %@ less before %@.": {
+  "de": "Vor %2$@ schläfst du %1$@ weniger.",
+  "es": "Duermes %@ menos antes de los %@.",
+  "fr": "Tu dors %@ de moins avant les %@.",
+  "pt-BR": "Você dorme %@ a menos antes dos %@.",
+  "it": "Dormi %@ in meno prima di: %@.",
+  "ja": "%2$@の前は、睡眠が%1$@短くなっています。"
+ },
+ "You sleep less on stressful days.": {
+  "de": "An stressigen Tagen schläfst du weniger.",
+  "es": "Duermes menos los días con estrés.",
+  "fr": "Tu dors moins les jours stressants.",
+  "pt-BR": "Você dorme menos nos dias estressantes.",
+  "it": "Dormi meno nei giorni stressanti.",
+  "ja": "ストレスの多い日は睡眠が短めです。"
+ },
+ "You swam %@ in the last four weeks.": {
+  "de": "Du bist in den letzten vier Wochen %@ geschwommen.",
+  "es": "Has nadado %@ en las últimas cuatro semanas.",
+  "fr": "Tu as nagé %@ ces quatre dernières semaines.",
+  "pt-BR": "Você nadou %@ nas últimas quatro semanas.",
+  "it": "Hai nuotato %@ nelle ultime quattro settimane.",
+  "ja": "直近4週間で%@泳ぎました。"
+ },
+ "You train about %@ times a week.": {
+  "de": "Du trainierst etwa %@-mal pro Woche.",
+  "es": "Entrenas unas %@ veces por semana.",
+  "fr": "Tu t'entraînes environ %@ fois par semaine.",
+  "pt-BR": "Você treina umas %@ vezes por semana.",
+  "it": "Ti alleni circa %@ volte a settimana.",
+  "ja": "週に約%@回トレーニングしています。"
+ },
+ "You train about once a week.": {
+  "de": "Du trainierst etwa einmal pro Woche.",
+  "es": "Entrenas más o menos una vez por semana.",
+  "fr": "Tu t'entraînes environ une fois par semaine.",
+  "pt-BR": "Você treina mais ou menos uma vez por semana.",
+  "it": "Ti alleni circa una volta a settimana.",
+  "ja": "週に約1回トレーニングしています。"
+ },
+ "You train less than once a week.": {
+  "de": "Du trainierst seltener als einmal pro Woche.",
+  "es": "Entrenas menos de una vez por semana.",
+  "fr": "Tu t'entraînes moins d'une fois par semaine.",
+  "pt-BR": "Você treina menos de uma vez por semana.",
+  "it": "Ti alleni meno di una volta a settimana.",
+  "ja": "トレーニングは週1回未満です。"
+ },
+ "You usually fall asleep around %@.": {
+  "de": "Du schläfst meistens gegen %@ ein.",
+  "es": "Sueles dormirte sobre las %@.",
+  "fr": "Tu t'endors en général vers %@.",
+  "pt-BR": "Você costuma dormir por volta de %@.",
+  "it": "Di solito ti addormenti verso le %@.",
+  "ja": "だいたい%@ごろに寝ついています。"
+ },
+ "You're sore for two days after your %@.": {
+  "de": "Nach deinen %@ hast du zwei Tage Muskelkater.",
+  "es": "Tienes agujetas dos días después de tus %@.",
+  "fr": "Tu as des courbatures pendant deux jours après tes %@.",
+  "pt-BR": "Você fica dolorido por dois dias depois dos seus %@.",
+  "it": "Hai dolori muscolari per due giorni dopo: %@.",
+  "ja": "%@のあと、2日間は筋肉痛があります。"
+ },
+ "You're sore the day after your %@.": {
+  "de": "Am Tag nach deinen %@ hast du Muskelkater.",
+  "es": "Tienes agujetas el día después de tus %@.",
+  "fr": "Tu as des courbatures le lendemain de tes %@.",
+  "pt-BR": "Você fica dolorido no dia seguinte aos seus %@.",
+  "it": "Hai dolori muscolari il giorno dopo: %@.",
+  "ja": "%@の翌日は筋肉痛があります。"
+ },
+ "You've trained at least twice a week for a month.": {
+  "de": "Du hast einen Monat lang mindestens zweimal pro Woche trainiert.",
+  "es": "Llevas un mes entrenando al menos dos veces por semana.",
+  "fr": "Depuis un mois, tu t'entraînes au moins deux fois par semaine.",
+  "pt-BR": "Há um mês você treina pelo menos duas vezes por semana.",
+  "it": "Da un mese ti alleni almeno due volte a settimana.",
+  "ja": "この1か月、週2回以上トレーニングしています。"
+ },
+ "Your %@ best of %@ rated games. It held again in your newest ones.": {
+  "de": "Deine %@ besten von %@ bewerteten Spielen. In deinen neuesten war es wieder so.",
+  "es": "Tus %@ mejores de %@ partidos valorados. En los más recientes se repitió.",
+  "fr": "Tes %@ meilleurs sur %@ matchs notés. C'était encore vrai dans les plus récents.",
+  "pt-BR": "Seus %@ melhores de %@ jogos avaliados. Nos mais recentes foi assim de novo.",
+  "it": "Le tue %@ migliori su %@ partite valutate. Nelle più recenti è successo di nuovo.",
+  "ja": "評価した%2$@試合のうち、よかった%1$@試合。最近の試合でも同じでした。"
+ },
+ "Your %@ is up %@, your %@ hasn't moved yet.": {
+  "de": "%1$@: plus %2$@. %3$@: noch unverändert.",
+  "es": "%1$@: %2$@ más. %3$@: aún sin cambios.",
+  "fr": "%1$@ : +%2$@. %3$@ : pas encore de changement.",
+  "pt-BR": "%1$@: +%2$@. %3$@: ainda sem mudança.",
+  "it": "%1$@: +%2$@. %3$@: ancora nessun cambiamento.",
+  "ja": "%1$@は%2$@アップ。%3$@はまだ変わっていません。"
+ },
+ "Your HRV is usually about %@ ms.": {
+  "de": "Deine HRV liegt meistens bei etwa %@ ms.",
+  "es": "Tu HRV suele ser de unos %@ ms.",
+  "fr": "Ta HRV est en général d'environ %@ ms.",
+  "pt-BR": "Sua HRV costuma ser de uns %@ ms.",
+  "it": "La tua HRV di solito è circa %@ ms.",
+  "ja": "HRVはふだん約%@msです。"
+ },
+ "Your HRV, one watch, last 8 weeks": {
+  "de": "Deine HRV, eine Uhr, letzte 8 Wochen",
+  "es": "Tu HRV, un solo reloj, últimas 8 semanas",
+  "fr": "Ta HRV, une seule montre, 8 dernières semaines",
+  "pt-BR": "Sua HRV, um só relógio, últimas 8 semanas",
+  "it": "La tua HRV, un solo orologio, ultime 8 settimane",
+  "ja": "HRV、1台のウォッチ、直近8週間"
+ },
+ "Your ankle or foot has hurt on and off since %@.": {
+  "de": "Dein Knöchel oder Fuß tut seit %@ immer wieder weh.",
+  "es": "El tobillo o el pie te duele a ratos desde el %@.",
+  "fr": "Ta cheville ou ton pied fait mal par moments depuis le %@.",
+  "pt-BR": "Seu tornozelo ou pé dói de vez em quando desde %@.",
+  "it": "La caviglia o il piede ti fa male a tratti dal %@.",
+  "ja": "足首か足が%@からときどき痛んでいます。"
+ },
+ "Your ankle or foot hurt again: %@.": {
+  "de": "Dein Knöchel oder Fuß hat wieder wehgetan: %@.",
+  "es": "El tobillo o el pie te volvió a doler: %@.",
+  "fr": "Ta cheville ou ton pied a refait mal : %@.",
+  "pt-BR": "Seu tornozelo ou pé doeu de novo: %@.",
+  "it": "La caviglia o il piede ti ha fatto di nuovo male: %@.",
+  "ja": "足首か足がまた痛みました：%@。"
+ },
+ "Your answers are saved. You can change them any time in Campus.": {
+  "de": "Deine Antworten sind gespeichert. Du kannst sie jederzeit im Campus ändern.",
+  "es": "Tus respuestas están guardadas. Puedes cambiarlas cuando quieras en Campus.",
+  "fr": "Tes réponses sont enregistrées. Tu peux les changer à tout moment dans Campus.",
+  "pt-BR": "Suas respostas estão salvas. Você pode mudar quando quiser no Campus.",
+  "it": "Le tue risposte sono salvate. Puoi cambiarle quando vuoi in Campus.",
+  "ja": "回答を保存しました。Campusでいつでも変更できます。"
+ },
+ "Your arm or wrist has hurt on and off since %@.": {
+  "de": "Dein Arm oder Handgelenk tut seit %@ immer wieder weh.",
+  "es": "El brazo o la muñeca te duele a ratos desde el %@.",
+  "fr": "Ton bras ou ton poignet fait mal par moments depuis le %@.",
+  "pt-BR": "Seu braço ou punho dói de vez em quando desde %@.",
+  "it": "Il braccio o il polso ti fa male a tratti dal %@.",
+  "ja": "腕か手首が%@からときどき痛んでいます。"
+ },
+ "Your arm or wrist hurt again: %@.": {
+  "de": "Dein Arm oder Handgelenk hat wieder wehgetan: %@.",
+  "es": "El brazo o la muñeca te volvió a doler: %@.",
+  "fr": "Ton bras ou ton poignet a refait mal : %@.",
+  "pt-BR": "Seu braço ou punho doeu de novo: %@.",
+  "it": "Il braccio o il polso ti ha fatto di nuovo male: %@.",
+  "ja": "腕か手首がまた痛みました：%@。"
+ },
+ "Your back has hurt on and off since %@.": {
+  "de": "Dein Rücken tut seit %@ immer wieder weh.",
+  "es": "La espalda te duele a ratos desde el %@.",
+  "fr": "Ton dos fait mal par moments depuis le %@.",
+  "pt-BR": "Suas costas doem de vez em quando desde %@.",
+  "it": "La schiena ti fa male a tratti dal %@.",
+  "ja": "腰・背中が%@からときどき痛んでいます。"
+ },
+ "Your back hurt again: %@.": {
+  "de": "Dein Rücken hat wieder wehgetan: %@.",
+  "es": "La espalda te volvió a doler: %@.",
+  "fr": "Ton dos a refait mal : %@.",
+  "pt-BR": "Suas costas doeram de novo: %@.",
+  "it": "La schiena ti ha fatto di nuovo male: %@.",
+  "ja": "腰・背中がまた痛みました：%@。"
+ },
+ "Your best games came after two days of easier practice.": {
+  "de": "Deine besten Spiele kamen nach zwei Tagen mit leichterem Training.",
+  "es": "Tus mejores partidos llegaron tras dos días de entrenamiento más suave.",
+  "fr": "Tes meilleurs matchs sont venus après deux jours d'entraînement plus léger.",
+  "pt-BR": "Seus melhores jogos vieram depois de dois dias de treino mais leve.",
+  "it": "Le tue partite migliori sono arrivate dopo due giorni di allenamento più leggero.",
+  "ja": "よかった試合は、練習が軽めの2日間のあとでした。"
+ },
+ "Your best games came after two nights of %@ or more.": {
+  "de": "Deine besten Spiele kamen nach zwei Nächten mit %@ oder mehr.",
+  "es": "Tus mejores partidos llegaron tras dos noches de %@ o más.",
+  "fr": "Tes meilleurs matchs sont venus après deux nuits de %@ ou plus.",
+  "pt-BR": "Seus melhores jogos vieram depois de duas noites de %@ ou mais.",
+  "it": "Le tue partite migliori sono arrivate dopo due notti di %@ o più.",
+  "ja": "よかった試合は、%@以上眠った2晩のあとでした。"
+ },
+ "Your best games came on mornings you felt a bit sorer.": {
+  "de": "Deine besten Spiele kamen an Tagen, an denen du morgens etwas mehr Muskelkater hattest.",
+  "es": "Tus mejores partidos llegaron en días en que amaneciste con algo más de agujetas.",
+  "fr": "Tes meilleurs matchs sont venus les jours où tu avais un peu plus de courbatures le matin.",
+  "pt-BR": "Seus melhores jogos vieram em dias em que você acordou um pouco mais dolorido.",
+  "it": "Le tue partite migliori sono arrivate nei giorni in cui al mattino avevi un po' più di dolori muscolari.",
+  "ja": "よかった試合の日は、朝の筋肉痛が少し強めでした。"
+ },
+ "Your best games came on mornings you felt more nervous.": {
+  "de": "Deine besten Spiele kamen an Tagen, an denen du morgens nervöser warst.",
+  "es": "Tus mejores partidos llegaron en días en que amaneciste más nervioso.",
+  "fr": "Tes meilleurs matchs sont venus les jours où tu étais plus nerveux le matin.",
+  "pt-BR": "Seus melhores jogos vieram em dias em que você acordou mais nervoso.",
+  "it": "Le tue partite migliori sono arrivate nei giorni in cui al mattino eri più nervoso.",
+  "ja": "よかった試合の日は、朝いつもより緊張していました。"
+ },
+ "Your best games came with no hard leg day in the two days before.": {
+  "de": "Deine besten Spiele kamen ohne harten Beintag in den zwei Tagen davor.",
+  "es": "Tus mejores partidos llegaron sin un día duro de piernas en los dos días anteriores.",
+  "fr": "Tes meilleurs matchs sont venus sans grosse séance de jambes les deux jours avant.",
+  "pt-BR": "Seus melhores jogos vieram sem dia pesado de pernas nos dois dias antes.",
+  "it": "Le tue partite migliori sono arrivate senza un giorno duro per le gambe nei due giorni prima.",
+  "ja": "よかった試合の前2日間には、きつい脚の日がありませんでした。"
+ },
+ "Your check-ins in the last 8 weeks.": {
+  "de": "Deine Check-ins der letzten 8 Wochen.",
+  "es": "Tus check-ins de las últimas 8 semanas.",
+  "fr": "Tes check-ins des 8 dernières semaines.",
+  "pt-BR": "Seus check-ins das últimas 8 semanas.",
+  "it": "I tuoi check-in delle ultime 8 settimane.",
+  "ja": "直近8週間のチェックインから。"
+ },
+ "Your chest has hurt on and off since %@.": {
+  "de": "Deine Brust tut seit %@ immer wieder weh.",
+  "es": "El pecho te duele a ratos desde el %@.",
+  "fr": "Ta poitrine fait mal par moments depuis le %@.",
+  "pt-BR": "Seu peito dói de vez em quando desde %@.",
+  "it": "Il petto ti fa male a tratti dal %@.",
+  "ja": "胸が%@からときどき痛んでいます。"
+ },
+ "Your chest hurt again: %@.": {
+  "de": "Deine Brust hat wieder wehgetan: %@.",
+  "es": "El pecho te volvió a doler: %@.",
+  "fr": "Ta poitrine a refait mal : %@.",
+  "pt-BR": "Seu peito doeu de novo: %@.",
+  "it": "Il petto ti ha fatto di nuovo male: %@.",
+  "ja": "胸がまた痛みました：%@。"
+ },
+ "Your energy answers and your watch's readings, compared only with you.": {
+  "de": "Deine Antworten zur Energie und die Werte deiner Uhr, nur mit dir verglichen.",
+  "es": "Tus respuestas de energía y los datos de tu reloj, comparados solo contigo.",
+  "fr": "Tes réponses sur ton énergie et les mesures de ta montre, comparées seulement à toi.",
+  "pt-BR": "Suas respostas de energia e os dados do relógio, comparados só com você.",
+  "it": "Le tue risposte sull'energia e i dati dell'orologio, confrontati solo con te.",
+  "ja": "元気度の回答とウォッチの記録を、自分自身とだけ比べています。"
+ },
+ "Your energy is lowest on %@ days.": {
+  "de": "Am niedrigsten ist deine Energie an Tagen mit: %@.",
+  "es": "Tu energía es más baja los días de %@.",
+  "fr": "Ton énergie est au plus bas les jours de %@.",
+  "pt-BR": "Sua energia é mais baixa nos dias de %@.",
+  "it": "La tua energia è più bassa nei giorni di %@.",
+  "ja": "元気度は%@の日がいちばん低めです。"
+ },
+ "Your first read": {
+  "de": "Dein erster Text",
+  "es": "Tu primera lectura",
+  "fr": "Ta première lecture",
+  "pt-BR": "Sua primeira leitura",
+  "it": "La tua prima lettura",
+  "ja": "最初に読むもの"
+ },
+ "Your head has hurt on and off since %@.": {
+  "de": "Dein Kopf tut seit %@ immer wieder weh.",
+  "es": "La cabeza te duele a ratos desde el %@.",
+  "fr": "Ta tête fait mal par moments depuis le %@.",
+  "pt-BR": "Sua cabeça dói de vez em quando desde %@.",
+  "it": "La testa ti fa male a tratti dal %@.",
+  "ja": "頭が%@からときどき痛んでいます。"
+ },
+ "Your head hurt again: %@.": {
+  "de": "Dein Kopf hat wieder wehgetan: %@.",
+  "es": "La cabeza te volvió a doler: %@.",
+  "fr": "Ta tête a refait mal : %@.",
+  "pt-BR": "Sua cabeça doeu de novo: %@.",
+  "it": "La testa ti ha fatto di nuovo male: %@.",
+  "ja": "頭がまた痛みました：%@。"
+ },
+ "Your hip or groin has hurt on and off since %@.": {
+  "de": "Deine Hüfte oder Leiste tut seit %@ immer wieder weh.",
+  "es": "La cadera o la ingle te duele a ratos desde el %@.",
+  "fr": "Ta hanche ou ton aine fait mal par moments depuis le %@.",
+  "pt-BR": "Seu quadril ou virilha dói de vez em quando desde %@.",
+  "it": "L'anca o l'inguine ti fa male a tratti dal %@.",
+  "ja": "股関節か脚の付け根が%@からときどき痛んでいます。"
+ },
+ "Your hip or groin hurt again: %@.": {
+  "de": "Deine Hüfte oder Leiste hat wieder wehgetan: %@.",
+  "es": "La cadera o la ingle te volvió a doler: %@.",
+  "fr": "Ta hanche ou ton aine a refait mal : %@.",
+  "pt-BR": "Seu quadril ou virilha doeu de novo: %@.",
+  "it": "L'anca o l'inguine ti ha fatto di nuovo male: %@.",
+  "ja": "股関節か脚の付け根がまた痛みました：%@。"
+ },
+ "Your knee has hurt on and off since %@.": {
+  "de": "Dein Knie tut seit %@ immer wieder weh.",
+  "es": "La rodilla te duele a ratos desde el %@.",
+  "fr": "Ton genou fait mal par moments depuis le %@.",
+  "pt-BR": "Seu joelho dói de vez em quando desde %@.",
+  "it": "Il ginocchio ti fa male a tratti dal %@.",
+  "ja": "ひざが%@からときどき痛んでいます。"
+ },
+ "Your knee hurt again: %@.": {
+  "de": "Dein Knie hat wieder wehgetan: %@.",
+  "es": "La rodilla te volvió a doler: %@.",
+  "fr": "Ton genou a refait mal : %@.",
+  "pt-BR": "Seu joelho doeu de novo: %@.",
+  "it": "Il ginocchio ti ha fatto di nuovo male: %@.",
+  "ja": "ひざがまた痛みました：%@。"
+ },
+ "Your last %@ nights from Apple Health.": {
+  "de": "Deine letzten %@ Nächte aus Apple Health.",
+  "es": "Tus últimas %@ noches en Apple Health.",
+  "fr": "Tes %@ dernières nuits dans Apple Health.",
+  "pt-BR": "Suas últimas %@ noites no Apple Health.",
+  "it": "Le tue ultime %@ notti da Apple Health.",
+  "ja": "Apple Healthの直近%@晩から。"
+ },
+ "Your legs need %@ days after a hard leg day.": {
+  "de": "Deine Beine brauchen nach einem harten Beintag %@ Tage.",
+  "es": "Tus piernas necesitan %@ días tras un día duro de piernas.",
+  "fr": "Tes jambes ont besoin de %@ jours après une grosse séance de jambes.",
+  "pt-BR": "Suas pernas precisam de %@ dias depois de um dia pesado de pernas.",
+  "it": "Le tue gambe hanno bisogno di %@ giorni dopo un giorno duro.",
+  "ja": "きつい脚の日のあと、脚には%@日必要です。"
+ },
+ "Your legs need 5 days or more after a hard leg day.": {
+  "de": "Deine Beine brauchen nach einem harten Beintag 5 Tage oder mehr.",
+  "es": "Tus piernas necesitan 5 días o más tras un día duro de piernas.",
+  "fr": "Tes jambes ont besoin de 5 jours ou plus après une grosse séance de jambes.",
+  "pt-BR": "Suas pernas precisam de 5 dias ou mais depois de um dia pesado de pernas.",
+  "it": "Le tue gambe hanno bisogno di 5 giorni o più dopo un giorno duro.",
+  "ja": "きつい脚の日のあと、脚には5日以上必要です。"
+ },
+ "Your legs need about %@ days after a hard leg day.": {
+  "de": "Deine Beine brauchen nach einem harten Beintag etwa %@ Tage.",
+  "es": "Tus piernas necesitan unos %@ días tras un día duro de piernas.",
+  "fr": "Tes jambes ont besoin d'environ %@ jours après une grosse séance de jambes.",
+  "pt-BR": "Suas pernas precisam de uns %@ dias depois de um dia pesado de pernas.",
+  "it": "Le tue gambe hanno bisogno di circa %@ giorni dopo un giorno duro.",
+  "ja": "きつい脚の日のあと、脚には約%@日必要です。"
+ },
+ "Your legs often feel normal %@ days after a hard leg day.": {
+  "de": "Deine Beine sind %@ Tage nach einem harten Beintag oft wieder normal.",
+  "es": "Tus piernas suelen estar normales %@ días después de un día duro.",
+  "fr": "Tes jambes sont souvent normales %@ jours après une grosse séance.",
+  "pt-BR": "Suas pernas costumam estar normais %@ dias depois de um dia pesado.",
+  "it": "Le tue gambe spesso sono normali %@ giorni dopo un giorno duro.",
+  "ja": "きつい脚の日の%@日後には、脚が普段どおりのことが多いです。"
+ },
+ "Your legs often feel normal the day after a hard leg day.": {
+  "de": "Deine Beine sind am Tag nach einem harten Beintag oft schon wieder normal.",
+  "es": "Tus piernas suelen estar normales al día siguiente de un día duro.",
+  "fr": "Tes jambes sont souvent normales dès le lendemain d'une grosse séance.",
+  "pt-BR": "Suas pernas costumam estar normais já no dia seguinte a um dia pesado.",
+  "it": "Le tue gambe spesso sono normali già il giorno dopo un giorno duro.",
+  "ja": "きつい脚の日の翌日には、脚が普段どおりのことが多いです。"
+ },
+ "Your neck has hurt on and off since %@.": {
+  "de": "Dein Nacken tut seit %@ immer wieder weh.",
+  "es": "El cuello te duele a ratos desde el %@.",
+  "fr": "Ton cou fait mal par moments depuis le %@.",
+  "pt-BR": "Seu pescoço dói de vez em quando desde %@.",
+  "it": "Il collo ti fa male a tratti dal %@.",
+  "ja": "首が%@からときどき痛んでいます。"
+ },
+ "Your neck hurt again: %@.": {
+  "de": "Dein Nacken hat wieder wehgetan: %@.",
+  "es": "El cuello te volvió a doler: %@.",
+  "fr": "Ton cou a refait mal : %@.",
+  "pt-BR": "Seu pescoço doeu de novo: %@.",
+  "it": "Il collo ti ha fatto di nuovo male: %@.",
+  "ja": "首がまた痛みました：%@。"
+ },
+ "Your plan gives them that, not the usual %@ days.": {
+  "de": "Dein Plan gibt ihnen diese Zeit, nicht die üblichen %@ Tage.",
+  "es": "Tu plan les da ese tiempo, no los %@ días habituales.",
+  "fr": "Ton plan leur donne ce temps, pas les %@ jours habituels.",
+  "pt-BR": "Seu plano dá esse tempo a elas, não os %@ dias de costume.",
+  "it": "Il tuo piano dà loro questo tempo, non i soliti %@ giorni.",
+  "ja": "プランはふつうの%@日ではなく、その日数を空けています。"
+ },
+ "Your plan still keeps %@ days between hard leg days.": {
+  "de": "Dein Plan lässt trotzdem %@ Tage zwischen harten Beintagen.",
+  "es": "Tu plan mantiene igualmente %@ días entre días duros de piernas.",
+  "fr": "Ton plan garde quand même %@ jours entre deux grosses séances de jambes.",
+  "pt-BR": "Seu plano ainda mantém %@ dias entre dias pesados de pernas.",
+  "it": "Il tuo piano lascia comunque %@ giorni tra i giorni duri per le gambe.",
+  "ja": "それでもプランは、きつい脚の日の間を%@日空けます。"
+ },
+ "Your practices usually feel as hard as you can go.": {
+  "de": "Deine Trainings fühlen sich meistens so hart an, wie es nur geht.",
+  "es": "Tus entrenamientos suelen ser lo más duro que puedes dar.",
+  "fr": "Tes entraînements sont en général aussi durs que possible.",
+  "pt-BR": "Seus treinos costumam ser o mais pesado que você aguenta.",
+  "it": "I tuoi allenamenti di solito sono al massimo che puoi dare.",
+  "ja": "練習はたいてい、全力を出しきるきつさです。"
+ },
+ "Your practices usually feel easy.": {
+  "de": "Deine Trainings fühlen sich meistens leicht an.",
+  "es": "Tus entrenamientos suelen ser fáciles.",
+  "fr": "Tes entraînements sont en général faciles.",
+  "pt-BR": "Seus treinos costumam ser leves.",
+  "it": "I tuoi allenamenti di solito sono facili.",
+  "ja": "練習はたいてい楽に感じています。"
+ },
+ "Your practices usually feel hard.": {
+  "de": "Deine Trainings fühlen sich meistens hart an.",
+  "es": "Tus entrenamientos suelen ser duros.",
+  "fr": "Tes entraînements sont en général durs.",
+  "pt-BR": "Seus treinos costumam ser pesados.",
+  "it": "I tuoi allenamenti di solito sono duri.",
+  "ja": "練習はたいていきつく感じています。"
+ },
+ "Your practices usually feel medium.": {
+  "de": "Deine Trainings fühlen sich meistens mittel an.",
+  "es": "Tus entrenamientos suelen ser de esfuerzo medio.",
+  "fr": "Tes entraînements sont en général moyens.",
+  "pt-BR": "Seus treinos costumam ser médios.",
+  "it": "I tuoi allenamenti di solito sono medi.",
+  "ja": "練習はたいてい中くらいのきつさです。"
+ },
+ "Your practices usually feel very easy.": {
+  "de": "Deine Trainings fühlen sich meistens sehr leicht an.",
+  "es": "Tus entrenamientos suelen ser muy fáciles.",
+  "fr": "Tes entraînements sont en général très faciles.",
+  "pt-BR": "Seus treinos costumam ser muito leves.",
+  "it": "I tuoi allenamenti di solito sono molto facili.",
+  "ja": "練習はたいていとても楽に感じています。"
+ },
+ "Your resting heart rate is usually about %@.": {
+  "de": "Dein Ruhepuls liegt meistens bei etwa %@.",
+  "es": "Tu pulso en reposo suele ser de unos %@.",
+  "fr": "Ta fréquence cardiaque au repos est en général d'environ %@.",
+  "pt-BR": "Sua frequência cardíaca em repouso costuma ser de uns %@.",
+  "it": "Il tuo battito a riposo di solito è circa %@.",
+  "ja": "安静時心拍数はふだん約%@です。"
+ },
+ "Your shoulder has hurt on and off since %@.": {
+  "de": "Deine Schulter tut seit %@ immer wieder weh.",
+  "es": "El hombro te duele a ratos desde el %@.",
+  "fr": "Ton épaule fait mal par moments depuis le %@.",
+  "pt-BR": "Seu ombro dói de vez em quando desde %@.",
+  "it": "La spalla ti fa male a tratti dal %@.",
+  "ja": "肩が%@からときどき痛んでいます。"
+ },
+ "Your shoulder hurt again: %@.": {
+  "de": "Deine Schulter hat wieder wehgetan: %@.",
+  "es": "El hombro te volvió a doler: %@.",
+  "fr": "Ton épaule a refait mal : %@.",
+  "pt-BR": "Seu ombro doeu de novo: %@.",
+  "it": "La spalla ti ha fatto di nuovo male: %@.",
+  "ja": "肩がまた痛みました：%@。"
+ },
+ "Your sleep is steady.": {
+  "de": "Dein Schlaf ist gleichmäßig.",
+  "es": "Tu sueño es regular.",
+  "fr": "Ton sommeil est régulier.",
+  "pt-BR": "Seu sono é regular.",
+  "it": "Il tuo sonno è regolare.",
+  "ja": "睡眠は安定しています。"
+ },
+ "Your stomach or side has hurt on and off since %@.": {
+  "de": "Dein Bauch oder deine Seite tut seit %@ immer wieder weh.",
+  "es": "La barriga o el costado te duele a ratos desde el %@.",
+  "fr": "Ton ventre ou ton côté fait mal par moments depuis le %@.",
+  "pt-BR": "Sua barriga ou lateral dói de vez em quando desde %@.",
+  "it": "La pancia o il fianco ti fa male a tratti dal %@.",
+  "ja": "お腹か脇腹が%@からときどき痛んでいます。"
+ },
+ "Your stomach or side hurt again: %@.": {
+  "de": "Dein Bauch oder deine Seite hat wieder wehgetan: %@.",
+  "es": "La barriga o el costado te volvió a doler: %@.",
+  "fr": "Ton ventre ou ton côté a refait mal : %@.",
+  "pt-BR": "Sua barriga ou lateral doeu de novo: %@.",
+  "it": "La pancia o il fianco ti ha fatto di nuovo male: %@.",
+  "ja": "お腹か脇腹がまた痛みました：%@。"
+ },
+ "Your thigh or calf has hurt on and off since %@.": {
+  "de": "Dein Oberschenkel oder deine Wade tut seit %@ immer wieder weh.",
+  "es": "El muslo o la pantorrilla te duele a ratos desde el %@.",
+  "fr": "Ta cuisse ou ton mollet fait mal par moments depuis le %@.",
+  "pt-BR": "Sua coxa ou panturrilha dói de vez em quando desde %@.",
+  "it": "La coscia o il polpaccio ti fa male a tratti dal %@.",
+  "ja": "太ももかふくらはぎが%@からときどき痛んでいます。"
+ },
+ "Your thigh or calf hurt again: %@.": {
+  "de": "Dein Oberschenkel oder deine Wade hat wieder wehgetan: %@.",
+  "es": "El muslo o la pantorrilla te volvió a doler: %@.",
+  "fr": "Ta cuisse ou ton mollet a refait mal : %@.",
+  "pt-BR": "Sua coxa ou panturrilha doeu de novo: %@.",
+  "it": "La coscia o il polpaccio ti ha fatto di nuovo male: %@.",
+  "ja": "太ももかふくらはぎがまた痛みました：%@。"
+ },
+ "Your usual HRV": {
+  "de": "Deine übliche HRV",
+  "es": "Tu HRV habitual",
+  "fr": "Ta HRV habituelle",
+  "pt-BR": "Sua HRV normal",
+  "it": "La tua HRV abituale",
+  "ja": "いつものHRV"
+ },
+ "Your usual runs take about %@ fewer beats a minute than two months ago.": {
+  "de": "Deine üblichen Läufe brauchen etwa %@ Schläge pro Minute weniger als vor zwei Monaten.",
+  "es": "Tus carreras habituales piden unos %@ latidos por minuto menos que hace dos meses.",
+  "fr": "Tes courses habituelles demandent environ %@ battements par minute de moins qu'il y a deux mois.",
+  "pt-BR": "Suas corridas normais pedem uns %@ batimentos por minuto a menos que há dois meses.",
+  "it": "Le tue corse abituali richiedono circa %@ battiti al minuto in meno di due mesi fa.",
+  "ja": "いつものランの心拍数は、2か月前より1分あたり約%@拍少なくなっています。"
+ },
+ "Your usual runs take about %@ more beats a minute than two months ago.": {
+  "de": "Deine üblichen Läufe brauchen etwa %@ Schläge pro Minute mehr als vor zwei Monaten.",
+  "es": "Tus carreras habituales piden unos %@ latidos por minuto más que hace dos meses.",
+  "fr": "Tes courses habituelles demandent environ %@ battements par minute de plus qu'il y a deux mois.",
+  "pt-BR": "Suas corridas normais pedem uns %@ batimentos por minuto a mais que há dois meses.",
+  "it": "Le tue corse abituali richiedono circa %@ battiti al minuto in più di due mesi fa.",
+  "ja": "いつものランの心拍数は、2か月前より1分あたり約%@拍多くなっています。"
+ },
+ "hard leg days": {
+  "de": "harte Beintage",
+  "es": "días duros de piernas",
+  "fr": "grosses séances de jambes",
+  "pt-BR": "dias pesados de pernas",
+  "it": "giorni duri per le gambe",
+  "ja": "きつい脚の日"
+ },
+ "hard leg days with check-ins after": {
+  "de": "harte Beintage mit Check-ins danach",
+  "es": "días duros de piernas con check-ins después",
+  "fr": "grosses séances de jambes suivies de check-ins",
+  "pt-BR": "dias pesados de pernas com check-ins depois",
+  "it": "giorni duri per le gambe con check-in dopo",
+  "ja": "その後チェックインのあるきつい脚の日"
+ },
+ "your answers": {
+  "de": "deinen Antworten",
+  "es": "tus respuestas",
+  "fr": "tes réponses",
+  "pt-BR": "suas respostas",
+  "it": "le tue risposte",
+  "ja": "自分の回答"
+ },
+ "your answers and reflections": {
+  "de": "deinen Antworten und Rückblicken",
+  "es": "tus respuestas y reflexiones",
+  "fr": "tes réponses et tes bilans",
+  "pt-BR": "suas respostas e reflexões",
+  "it": "le tue risposte e riflessioni",
+  "ja": "自分の回答と振り返り"
+ }
+}

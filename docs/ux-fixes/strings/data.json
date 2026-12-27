@@ -1,0 +1,170 @@
+{
+ "What's saved in your account comes back when you sign in with Apple.": {
+  "de": "Was in deinem Konto gespeichert ist, kommt zurück, wenn du dich mit Apple anmeldest.",
+  "es": "Lo que está guardado en tu cuenta vuelve cuando inicias sesión con Apple.",
+  "fr": "Ce qui est enregistré dans ton compte revient quand tu te connectes avec Apple.",
+  "pt-BR": "O que está salvo na sua conta volta quando você entra com a Apple.",
+  "it": "Quello che è salvato nel tuo account torna quando accedi con Apple.",
+  "ja": "アカウントに保存されているものは、Appleでサインインすると戻ります。"
+ },
+ "What's saved in your account comes back when you sign in with Google.": {
+  "de": "Was in deinem Konto gespeichert ist, kommt zurück, wenn du dich mit Google anmeldest.",
+  "es": "Lo que está guardado en tu cuenta vuelve cuando inicias sesión con Google.",
+  "fr": "Ce qui est enregistré dans ton compte revient quand tu te connectes avec Google.",
+  "pt-BR": "O que está salvo na sua conta volta quando você entra com o Google.",
+  "it": "Quello che è salvato nel tuo account torna quando accedi con Google.",
+  "ja": "アカウントに保存されているものは、Googleでサインインすると戻ります。"
+ },
+ "1 workout from Apple Health is only on this phone. It will be deleted here. Apple Health keeps its own copy, but ATHLE only reads back the last 3 days.": {
+  "de": "1 Workout aus Apple Health ist nur auf diesem iPhone. Es wird hier gelöscht. Apple Health behält seine eigene Kopie, aber ATHLE liest nur die letzten 3 Tage wieder ein.",
+  "es": "1 entrenamiento de Salud de Apple está solo en este iPhone. Aquí se borrará. Salud conserva su propia copia, pero ATHLE solo vuelve a leer los últimos 3 días.",
+  "fr": "1 séance de l'app Santé est seulement sur cet iPhone. Elle sera supprimée ici. Santé garde sa propre copie, mais ATHLE ne relit que les 3 derniers jours.",
+  "pt-BR": "1 treino do Apple Saúde está só neste iPhone. Ele será apagado aqui. O Saúde mantém a própria cópia, mas o ATHLE só lê de volta os últimos 3 dias.",
+  "it": "1 allenamento di Salute è solo su questo iPhone. Qui verrà eliminato. Salute conserva la sua copia, ma ATHLE rilegge solo gli ultimi 3 giorni.",
+  "ja": "Appleヘルスケアのワークアウト1件は、このiPhoneにしかありません。ここからは削除されます。ヘルスケアには残りますが、ATHLEが読み戻すのは直近3日分だけです。"
+ },
+ "%@ workouts from Apple Health are only on this phone. They will be deleted here. Apple Health keeps its own copies, but ATHLE only reads back the last 3 days.": {
+  "de": "%@ Workouts aus Apple Health sind nur auf diesem iPhone. Sie werden hier gelöscht. Apple Health behält seine eigenen Kopien, aber ATHLE liest nur die letzten 3 Tage wieder ein.",
+  "es": "%@ entrenamientos de Salud de Apple están solo en este iPhone. Aquí se borrarán. Salud conserva sus propias copias, pero ATHLE solo vuelve a leer los últimos 3 días.",
+  "fr": "%@ séances de l'app Santé sont seulement sur cet iPhone. Elles seront supprimées ici. Santé garde ses propres copies, mais ATHLE ne relit que les 3 derniers jours.",
+  "pt-BR": "%@ treinos do Apple Saúde estão só neste iPhone. Eles serão apagados aqui. O Saúde mantém as próprias cópias, mas o ATHLE só lê de volta os últimos 3 dias.",
+  "it": "%@ allenamenti di Salute sono solo su questo iPhone. Qui verranno eliminati. Salute conserva le sue copie, ma ATHLE rilegge solo gli ultimi 3 giorni.",
+  "ja": "Appleヘルスケアのワークアウト%@件は、このiPhoneにしかありません。ここからは削除されます。ヘルスケアには残りますが、ATHLEが読み戻すのは直近3日分だけです。"
+ },
+ "1 workout you told ATHLE about is only on this phone. It will be deleted for good.": {
+  "de": "1 Workout, von dem du ATHLE erzählt hast, ist nur auf diesem iPhone. Es wird endgültig gelöscht.",
+  "es": "1 entrenamiento que le contaste a ATHLE está solo en este iPhone. Se borrará para siempre.",
+  "fr": "1 séance que tu as racontée à ATHLE est seulement sur cet iPhone. Elle sera supprimée définitivement.",
+  "pt-BR": "1 treino que você contou ao ATHLE está só neste iPhone. Ele será apagado para sempre.",
+  "it": "1 allenamento che hai raccontato ad ATHLE è solo su questo iPhone. Verrà eliminato per sempre.",
+  "ja": "ATHLEに伝えたワークアウト1件は、このiPhoneにしかありません。完全に削除されます。"
+ },
+ "%@ workouts you told ATHLE about are only on this phone. They will be deleted for good.": {
+  "de": "%@ Workouts, von denen du ATHLE erzählt hast, sind nur auf diesem iPhone. Sie werden endgültig gelöscht.",
+  "es": "%@ entrenamientos que le contaste a ATHLE están solo en este iPhone. Se borrarán para siempre.",
+  "fr": "%@ séances que tu as racontées à ATHLE sont seulement sur cet iPhone. Elles seront supprimées définitivement.",
+  "pt-BR": "%@ treinos que você contou ao ATHLE estão só neste iPhone. Eles serão apagados para sempre.",
+  "it": "%@ allenamenti che hai raccontato ad ATHLE sono solo su questo iPhone. Verranno eliminati per sempre.",
+  "ja": "ATHLEに伝えたワークアウト%@件は、このiPhoneにしかありません。完全に削除されます。"
+ },
+ "Your emergency card is only on this phone and will be deleted.": {
+  "de": "Deine Notfallkarte ist nur auf diesem iPhone und wird gelöscht.",
+  "es": "Tu tarjeta de emergencia está solo en este iPhone y se borrará.",
+  "fr": "Ta fiche d'urgence est seulement sur cet iPhone et sera supprimée.",
+  "pt-BR": "Seu cartão de emergência está só neste iPhone e será apagado.",
+  "it": "La tua scheda di emergenza è solo su questo iPhone e verrà eliminata.",
+  "ja": "緊急カードはこのiPhoneにしかなく、削除されます。"
+ },
+ "Your first name is only on this phone too. You can type it in again.": {
+  "de": "Auch dein Vorname ist nur auf diesem iPhone. Du kannst ihn wieder eintippen.",
+  "es": "Tu nombre también está solo en este iPhone. Puedes volver a escribirlo.",
+  "fr": "Ton prénom aussi est seulement sur cet iPhone. Tu pourras le retaper.",
+  "pt-BR": "Seu primeiro nome também está só neste iPhone. Você pode digitar de novo.",
+  "it": "Anche il tuo nome è solo su questo iPhone. Puoi riscriverlo.",
+  "ja": "名前もこのiPhoneにしかありません。もう一度入力できます。"
+ },
+ "Log out and delete these": {
+  "de": "Abmelden und das löschen",
+  "es": "Cerrar sesión y borrar esto",
+  "fr": "Se déconnecter et supprimer",
+  "pt-BR": "Sair e apagar isso",
+  "it": "Esci ed elimina questi dati",
+  "ja": "ログアウトして削除"
+ },
+ "%@ only on this phone": {
+  "de": "%@ nur auf diesem iPhone",
+  "es": "%@ solo en este iPhone",
+  "fr": "%@ seulement sur cet iPhone",
+  "pt-BR": "%@ só neste iPhone",
+  "it": "%@ solo su questo iPhone",
+  "ja": "このiPhoneのみ：%@件"
+ },
+ "This permanently deletes your account, everything backed up on our server and everything on this phone. If you coach a team, the team is deleted too, for everyone in it. It can't be undone.": {
+  "de": "Das löscht dein Konto, alles auf unserem Server Gesicherte und alles auf diesem iPhone endgültig. Wenn du ein Team trainierst, wird auch das Team für alle gelöscht. Das lässt sich nicht rückgängig machen.",
+  "es": "Esto borra para siempre tu cuenta, todo lo guardado en nuestro servidor y todo lo que hay en este iPhone. Si entrenas a un equipo, también se borra el equipo para todos. No se puede deshacer.",
+  "fr": "Cela supprime définitivement ton compte, tout ce qui est sauvegardé sur notre serveur et tout ce qui est sur cet iPhone. Si tu entraînes une équipe, elle est aussi supprimée pour tout le monde. C'est irréversible.",
+  "pt-BR": "Isso apaga para sempre sua conta, tudo o que está salvo no nosso servidor e tudo neste iPhone. Se você treina uma equipe, ela também é apagada para todos. Não dá para desfazer.",
+  "it": "Questo elimina per sempre il tuo account, tutto ciò che è salvato sul nostro server e tutto su questo iPhone. Se alleni una squadra, viene eliminata anche la squadra, per tutti. Non si può annullare.",
+  "ja": "アカウント、サーバーのバックアップ、このiPhoneにあるすべてが完全に削除されます。チームのコーチの場合、チームも全員分削除されます。元に戻せません。"
+ },
+ "Log out, then sign in with Apple again.": {
+  "de": "Melde dich ab und dann mit Apple wieder an.",
+  "es": "Cierra sesión y vuelve a iniciarla con Apple.",
+  "fr": "Déconnecte-toi, puis reconnecte-toi avec Apple.",
+  "pt-BR": "Saia e entre de novo com a Apple.",
+  "it": "Esci, poi accedi di nuovo con Apple.",
+  "ja": "ログアウトしてから、もう一度Appleでサインインしてください。"
+ },
+ "Log out, then sign in with Google again.": {
+  "de": "Melde dich ab und dann mit Google wieder an.",
+  "es": "Cierra sesión y vuelve a iniciarla con Google.",
+  "fr": "Déconnecte-toi, puis reconnecte-toi avec Google.",
+  "pt-BR": "Saia e entre de novo com o Google.",
+  "it": "Esci, poi accedi di nuovo con Google.",
+  "ja": "ログアウトしてから、もう一度Googleでサインインしてください。"
+ },
+ "Saved in Apple Health. It's too short to count as training.": {
+  "de": "In Apple Health gespeichert. Es ist zu kurz, um als Training zu zählen.",
+  "es": "Guardado en Salud. Es demasiado corto para contar como entrenamiento.",
+  "fr": "Enregistré dans Santé. C'est trop court pour compter comme entraînement.",
+  "pt-BR": "Salvo no Saúde. É curto demais para contar como treino.",
+  "it": "Salvato in Salute. È troppo breve per contare come allenamento.",
+  "ja": "ヘルスケアに保存しました。短いため、トレーニングには数えません。"
+ },
+ "They get an email and decide there.": {
+  "de": "Sie bekommen eine E-Mail und entscheiden dort.",
+  "es": "Recibe un correo y decide allí.",
+  "fr": "Il ou elle reçoit un e-mail et décide là-bas.",
+  "pt-BR": "A pessoa recebe um e-mail e decide por lá.",
+  "it": "Riceve un'email e decide lì.",
+  "ja": "メールが届き、そこで決めてもらいます。"
+ },
+ "What are they agreeing to?": {
+  "de": "Wozu sagen sie Ja?",
+  "es": "¿A qué dan permiso?",
+  "fr": "À quoi disent-ils oui ?",
+  "pt-BR": "Com o que eles concordam?",
+  "it": "A cosa danno il consenso?",
+  "ja": "何に同意するの？"
+ },
+ "Sign-in and a backup on our server": {
+  "de": "Anmeldung und eine Sicherung auf unserem Server",
+  "es": "Inicio de sesión y una copia de seguridad en nuestro servidor",
+  "fr": "Connexion et sauvegarde sur notre serveur",
+  "pt-BR": "Login e um backup no nosso servidor",
+  "it": "Accesso e un backup sul nostro server",
+  "ja": "サインインと、サーバーへのバックアップ"
+ },
+ "Apple Health records stay on this phone. What you save in the app, like hours of sleep, is backed up.": {
+  "de": "Daten aus Apple Health bleiben auf diesem iPhone. Was du in der App speicherst, zum Beispiel Schlafstunden, wird gesichert.",
+  "es": "Los registros de Apple Salud se quedan en este iPhone. Lo que guardas en la app, como las horas de sueño, se incluye en la copia de seguridad.",
+  "fr": "Les données d'Apple Santé restent sur cet iPhone. Ce que tu enregistres dans l'app, comme tes heures de sommeil, est sauvegardé.",
+  "pt-BR": "Os registros do Apple Saúde ficam neste iPhone. O que você salva no app, como as horas de sono, entra no backup.",
+  "it": "I dati di Apple Salute restano su questo iPhone. Quello che salvi nell'app, come le ore di sonno, finisce nel backup.",
+  "ja": "Appleヘルスケアの記録はこのiPhoneに残ります。睡眠時間など、アプリに保存した内容はバックアップされます。"
+ },
+ "Your reflections, pain notes and interview answers are locked before they're backed up, so we can't read them. Notes on practices and games aren't locked yet.": {
+  "de": "Deine Reflexionen, Schmerznotizen und Interview-Antworten werden vor der Sicherung verschlüsselt, wir können sie nicht lesen. Notizen zu Trainings und Spielen sind noch nicht verschlüsselt.",
+  "es": "Tus reflexiones, notas de dolor y respuestas de la entrevista se cifran antes de la copia de seguridad, así que no podemos leerlas. Las notas de entrenamientos y partidos aún no se cifran.",
+  "fr": "Tes réflexions, notes de douleur et réponses à l'entretien sont chiffrées avant la sauvegarde : nous ne pouvons pas les lire. Les notes sur les entraînements et les matchs ne le sont pas encore.",
+  "pt-BR": "Suas reflexões, notas de dor e respostas da entrevista são criptografadas antes do backup, então não conseguimos ler. As notas de treinos e jogos ainda não são.",
+  "it": "Le tue riflessioni, le note sul dolore e le risposte all'intervista vengono cifrate prima del backup, quindi non possiamo leggerle. Le note su allenamenti e partite non sono ancora cifrate.",
+  "ja": "振り返り、痛みのメモ、インタビューの回答は、バックアップ前に暗号化されるので、私たちには読めません。練習や試合のメモはまだ暗号化されていません。"
+ },
+ "Email sent to %@.": {
+  "de": "E-Mail an %@ gesendet.",
+  "es": "Correo enviado a %@.",
+  "fr": "E-mail envoyé à %@.",
+  "pt-BR": "E-mail enviado para %@.",
+  "it": "Email inviata a %@.",
+  "ja": "%@ にメールを送りました。"
+ },
+ "It can take 10 minutes.": {
+  "de": "Es kann 10 Minuten dauern.",
+  "es": "Puede tardar 10 minutos.",
+  "fr": "Cela peut prendre 10 minutes.",
+  "pt-BR": "Pode levar 10 minutos.",
+  "it": "Possono volerci 10 minuti.",
+  "ja": "届くまで10分ほどかかることがあります。"
+ }
+}

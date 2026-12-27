@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// Workouts a coach assigned, kept on this phone so Home can show today's
@@ -41,18 +42,12 @@ enum CoachAssignments {
 
 /// Pain and training pauses, sent to the server — which keeps them only
 /// while the athlete shares health with a team (My team → Share health).
-/// Silently does nothing offline, signed out or in demo mode.
+/// Offline, a note waits with its day and goes out once there is a connection (`HealthOutboxSender`, in order, at most
+/// a week; XS01). Signed out or in demo mode nothing is kept.
 enum HealthShare {
     @MainActor
     static func send(kind: String, areas: [PainArea] = [], level: PainLevel? = nil, day: Date = .now) {
-        guard !DemoData.isEnabled, let token = try? KeychainTokenStore().read() else { return }
-        let key = DayKey.of(day)
-        let areaNames = areas.map(\.rawValue)
-        let levelName = level?.rawValue
-        Task {
-            try? await APIClient(baseURL: AppConfig.backendBaseURL)
-                .postHealthNote(day: key, kind: kind, areas: areaNames, level: levelName, sessionToken: token)
-        }
+        HealthOutboxSender.add(kind: kind, areas: areas, level: level, day: day)
     }
 }
 
@@ -98,118 +93,123 @@ enum TeamAnnouncements {
 
 // MARK: - Athlete: my team
 
-/// Join your coach's team with the code they give you.
+/// A team code and name that wait for a parent's yes (under 16 in the EU, F255): kept on this phone, so the athlete
+/// doesn't type them again. Not backed up, nothing else reads it.
+enum PendingTeamJoin {
+    struct Entry: Codable, Equatable {
+        var code: String
+        var name: String
+        var teamName: String?
+    }
+
+    static let key = "teamsCache.pendingJoin"
+
+    static var current: Entry? {
+        get { UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(Entry.self, from: $0) } }
+        set {
+            if let newValue { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: key) }
+            else { UserDefaults.standard.removeObject(forKey: key) }
+        }
+    }
+}
+
+/// "Teams need an account." with Apple and Google right under it (N023, F255): Me's own sign-in card, so signing in here
+/// keeps and joins this phone's data exactly like there.
+struct TeamSignInCard: View {
+    let title: String
+    let athlete: Athlete
+    var onSignedIn: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text(title)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            AccountLinkCard(athlete: athlete, onSignedIn: onSignedIn)
+        }
+    }
+}
+
+/// My team. Without a team: three small pages — the code, the name with a picture of what the coach sees, "You're in".
+/// With a team: the team's page (F241, F254, F255, F256).
 struct MyTeamView: View {
     /// From a team link or QR code: already filled in.
     var initialCode: String? = nil
     @Environment(\.dismiss) private var dismiss
+    @Query private var athletes: [Athlete]
     @State private var teams: APIClient.Teams?
     @State private var code = ""
     @State private var nickname = ""
+    @State private var step = JoinStep.code
+    @State private var teamName: String?
     @State private var working = false
+    /// What went wrong with the last thing the athlete did (joining, leaving, reporting).
     @State private var message: String?
+    /// A report went out.
+    @State private var thanks: String?
+    /// Only "can't reach the server" while reading the teams; gone when they load (B190).
+    @State private var loadError: String?
+    @State private var signedOut = false
     @State private var teamToLeave: APIClient.Teams.Joined?
+    @State private var joiningAnother = false
+    @State private var showsTrainerForm = false
     @State private var trainerCode = ""
     @State private var trainerTeam: APIClient.Teams.Staffed?
+    /// The team just joined: its own id, so the pain switch on the last page is never another team's.
+    @State private var joinedID: String?
+    /// The link's code (or the waiting one) is taken once, not again when a sheet above this page closes.
+    @State private var started = false
     /// Joining shares daily data with an adult: the athlete agrees to exactly what, first.
     @State private var agreed = false
     /// Under 16 in the EU: joining waits for a parent's OK.
     var consent = ParentConsentGate()
 
+    enum JoinStep { case code, details, done }
+
     private let apiClient = APIClient(baseURL: AppConfig.backendBaseURL)
+
+    private var members: [APIClient.Teams.Joined] { teams?.member ?? [] }
+    private var showsTeamPage: Bool { !members.isEmpty && !joiningAnother && step != .done }
 
     var body: some View {
         VStack(spacing: 0) {
             SheetTopBar(onLeading: { dismiss() })
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    ScreenTitle("My team", subtitle: "Join with your coach's code. They see your readiness and training, never what you write.")
-                        .padding(.bottom, Space.s)
-                    if consent.isNeeded {
-                        ParentConsentCard()
+                    header
+                    if let loadError {
+                        Text(loadError).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.danger)
                     }
                     if let message {
                         Text(message).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.danger)
-                    }
-                    ForEach(teams?.member ?? []) { team in
-                        HStack(spacing: Space.s) {
-                            Image(systemName: "person.3")
-                                .font(.system(size: 17, weight: .regular))
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .frame(width: 28)
-                                .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: Space.xxs) {
-                                Text(team.name).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
-                                Text(tr("You're \(team.nickname)")).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
-                            }
-                            Spacer(minLength: Space.xs)
-                            Button("Report") {
-                                Task {
-                                    try? await apiClient.report(kind: "team", target: team.id, sessionToken: try? KeychainTokenStore().read())
-                                    message = tr("Thanks — we'll look at \(team.name) within 24 hours. You can also leave the team.")
-                                }
-                            }
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .frame(minHeight: 44)
-                            Button("Leave") { teamToLeave = team }
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(AppTheme.danger)
-                                .frame(minHeight: 44)
-                        }
-                        .cardStyle(padding: Layout.tile)
-                        ShareHealthToggle(team: team)
-                    }
-                    VStack(alignment: .leading, spacing: Space.s) {
-                        Text("Join a team").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
-                        CodeField(placeholder: "Team code from your coach", text: $code)
-                        TextField("Your name on the team", text: $nickname)
-                            .font(.title3)
-                            .fieldSurface()
-                        VStack(alignment: .leading, spacing: Space.xs) {
-                            Text("Your coach will see, every day:")
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(AppTheme.ink)
-                            ForEach(["Your team name (not your real name)", "Whether you checked in, and your readiness band — ready, steady or go easy — for the last 14 days",
-                                     "How many workouts and minutes you logged this week"], id: \.self) { line in
-                                Label(line, systemImage: "eye")
-                                    .font(.footnote)
-                                    .foregroundStyle(AppTheme.secondaryText)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            Text("Never your reflections, notes, twin or anything you wrote. Pain reports only if you turn on health sharing. Leave the team any time.")
-                                .font(.footnote)
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Toggle("I'm OK with that", isOn: $agreed)
-                                .font(.subheadline.weight(.medium))
-                                .tint(AppTheme.accent)
-                                .padding(.top, Space.xxs)
-                        }
-                        Button(working ? "Joining…" : "Join") { Task { await join() } }
-                            .buttonStyle(.primary)
-                            .disabled(working || !agreed || consent.isNeeded || code.count < 6 || nickname.trimmingCharacters(in: .whitespaces).count < 2)
-                    }
-                    .cardStyle()
-                    ForEach(teams?.trainer ?? []) { team in
-                        Button { trainerTeam = team } label: {
-                            ListRow(systemImage: "cross.case.fill", color: AppTheme.danger, title: team.name, detail: "You're the athletic trainer")
-                                .cardStyle(padding: Layout.tile)
-                        }
-                        .buttonStyle(.pressable)
-                    }
-                    VStack(alignment: .leading, spacing: Space.s) {
-                        Text("Athletic trainer").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
-                        Text("Enter the trainer code the coach gave you. You'll see the pain reports and training pauses athletes choose to share.")
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
-                        CodeField(placeholder: "Trainer code", text: $trainerCode)
-                        Button("Join as athletic trainer") { Task { await joinAsTrainer() } }
-                            .buttonStyle(.secondary)
-                            .disabled(working || consent.isNeeded || trainerCode.count < 6)
                     }
-                    .cardStyle()
+                    if let thanks {
+                        Text(thanks).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    // An athletic trainer's health board comes first, also for someone who is in no team as an athlete.
+                    if showsTeamPage || step == .code {
+                        ForEach(teams?.trainer ?? []) { team in
+                            Button { trainerTeam = team } label: {
+                                ListRow(systemImage: "cross.case.fill", color: AppTheme.danger, title: team.name, detail: "You're the athletic trainer")
+                                    .cardStyle(padding: Layout.tile)
+                            }
+                            .buttonStyle(.pressable)
+                        }
+                    }
+                    if showsTeamPage {
+                        ForEach(members) { team in teamSection(team, showsName: members.count > 1) }
+                        bottomLinks
+                    } else {
+                        switch step {
+                        case .code: codePage; trainerLink
+                        case .details: detailsPage
+                        case .done: donePage
+                        }
+                    }
+                    if showsTrainerForm, showsTeamPage || step == .code { trainerForm }
                 }
                 .padding(.horizontal, Layout.page)
                 .padding(.top, Layout.titleTop)
@@ -217,7 +217,7 @@ struct MyTeamView: View {
                 .containerRelativeFrame(.horizontal)
             }
             .liveReload { await load() }
-            .onAppear { if let initialCode, code.isEmpty { code = initialCode } }
+            .onAppear { start() }
             .sheet(item: $trainerTeam) { team in
                 TrainerHealthView(teamID: team.id, teamName: team.name)
             }
@@ -225,12 +225,7 @@ struct MyTeamView: View {
                 get: { teamToLeave != nil }, set: { if !$0 { teamToLeave = nil } }
             ), titleVisibility: .visible) {
                 Button("Leave", role: .destructive) {
-                    if let team = teamToLeave {
-                        Task {
-                            if let token = try? KeychainTokenStore().read() { try? await apiClient.leaveTeam(id: team.id, sessionToken: token) }
-                            await load()
-                        }
-                    }
+                    if let team = teamToLeave { Task { await leave(team) } }
                     teamToLeave = nil
                 }
                 Button("Cancel", role: .cancel) { teamToLeave = nil }
@@ -241,13 +236,363 @@ struct MyTeamView: View {
         .appScreen()
     }
 
+    // MARK: Pages
+
+    @ViewBuilder private var header: some View {
+        if showsTeamPage {
+            if let only = members.first, members.count == 1 {
+                ScreenTitle(only.name, subtitle: tr("You're \(only.nickname) here."))
+                    .padding(.bottom, Space.s)
+            } else {
+                ScreenTitle("My teams").padding(.bottom, Space.s)
+            }
+        } else {
+            switch step {
+            case .code: ScreenTitle("What's your team code?", subtitle: "Your coach gives it to you. It's 6 letters and numbers.")
+                    .padding(.bottom, Space.s)
+            case .details: ScreenTitle(teamName.map { tr("Join \($0)") } ?? tr("Join this team"))
+                    .padding(.bottom, Space.s)
+            case .done: ScreenTitle("You're in.").padding(.bottom, Space.s)
+            }
+        }
+    }
+
+    /// Page 1: one big code field, the scan button is in it.
+    private var codePage: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            CodeField(placeholder: "Team code, like K7MP3Q", text: $code)
+            Button(working ? "Looking…" : "Next") { Task { await next() } }
+                .buttonStyle(.primary)
+                .disabled(working || code.trimmingCharacters(in: .whitespaces).count < 6)
+            if joiningAnother, !members.isEmpty {
+                Button(BackWord.button) { reset() }
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .frame(minHeight: 44)
+            }
+        }
+    }
+
+    /// Page 2: the team's name, what to call the athlete, a sample of the coach's row.
+    private var detailsPage: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("What should your coach call you?")
+                .scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
+            TextField("Name your coach will see", text: $nickname)
+                .font(.title3)
+                .fieldSurface()
+            Text("Your coach sees only the name you type here.")
+                .font(.footnote).foregroundStyle(AppTheme.secondaryText)
+            coachSees(joining: true)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text("Example").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+                Text(tr("\(sampleName) · Ready · 3 workouts, 140 min"))
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AppTheme.ink)
+                Text("Last 14 days: 9 check-ins, 7 ready, 2 steady")
+                    .font(.footnote).foregroundStyle(AppTheme.secondaryText)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(Layout.tile)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius))
+            if consent.isNeeded {
+                Text("You're under 16, so a parent has to say yes first. We'll keep the code.")
+                    .font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                ParentConsentCard()
+            } else if signedOut, let athlete = athletes.first {
+                TeamSignInCard(title: "Teams need an account.", athlete: athlete) {
+                    signedOut = false
+                    Task { await load() }
+                }
+            } else {
+                Toggle("I'm OK with that", isOn: $agreed)
+                    .font(.subheadline.weight(.medium))
+                    .tint(AppTheme.accent)
+                Button(working ? "Joining…" : "Join") { Task { await join() } }
+                    .buttonStyle(.primary)
+                    .disabled(working || !agreed || nickname.trimmingCharacters(in: .whitespaces).count < 2)
+            }
+            Button("Not this team") {
+                PendingTeamJoin.current = nil
+                reset()
+            }
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(minHeight: 44)
+        }
+        .onAppear { savePending() }
+        .onChange(of: nickname) { savePending() }
+    }
+
+    /// Everything the coach gets, always the whole list (canon 3.6: every fact stays).
+    private func coachSees(joining: Bool) -> some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            if joining {
+                Text("Your coach sees:").font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.ink)
+            }
+            ForEach(["Your team name, not your real name",
+                     "Every day, for the last 14 days: if you checked in, and if you're ready, steady or should go easy",
+                     "This week: how many workouts and minutes"], id: \.self) { line in
+                Label(line, systemImage: "eye")
+                    .font(.footnote).foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text("Never what you write. Never your page What ATHLE knows about you.")
+                .font(.footnote).foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            if joining {
+                Text("Pain only if you turn it on later.")
+                    .font(.footnote).foregroundStyle(AppTheme.secondaryText)
+            }
+            Text("Leave any time.")
+                .font(.footnote).foregroundStyle(AppTheme.secondaryText)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var sampleName: String { nickname.trimmingCharacters(in: .whitespaces).count >= 2 ? nickname : "Maya" }
+
+    /// Page 3: confirmed, and the one switch for pain — off.
+    private var donePage: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("Workouts and messages from your coach show up on Home.")
+                .font(.body).foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            if let team = members.first(where: { $0.id == joinedID }) {
+                ShareHealthToggle(team: team)
+            }
+            Button("Done") {
+                // Notifications are asked only now, after the athlete has seen what joining does.
+                Task { await PushSettings.enable() }
+                reset()
+            }
+            .buttonStyle(.primary)
+        }
+    }
+
+    /// One team: what the coach sees, the pain switch, what the coach sent.
+    private func teamSection(_ team: APIClient.Teams.Joined, showsName: Bool) -> some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            HStack(alignment: .center) {
+                if showsName {
+                    VStack(alignment: .leading, spacing: Space.xxs) {
+                        Text(team.name).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
+                        Text(tr("You're \(team.nickname) here.")).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                    }
+                }
+                Spacer(minLength: 0)
+                teamMenu(team)
+            }
+            FoldGroup("What your coach sees") { coachSees(joining: false) }
+            .cardStyle(padding: Layout.tile)
+            ShareHealthToggle(team: team)
+            fromCoach(team)
+        }
+    }
+
+    @ViewBuilder private func fromCoach(_ team: APIClient.Teams.Joined) -> some View {
+        let workouts = CoachAssignments.cached.filter { $0.teamId == team.id && $0.date >= DayKey.of(.now) }.sorted { $0.date < $1.date }.prefix(3)
+        let notes = TeamAnnouncements.cached.filter { $0.teamId == team.id }.prefix(3)
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Text("From your coach").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
+            if workouts.isEmpty && notes.isEmpty {
+                Text("Nothing from your coach yet.").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+            }
+            ForEach(Array(workouts), id: \.id) { workout in
+                Text(verbatim: "\(Self.weekday(workout.date)) · \(workout.title) · \(Self.exercises(workout.items.count))")
+                    .font(.subheadline).foregroundStyle(AppTheme.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            ForEach(Array(notes), id: \.id) { note in
+                Text(note.text).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .cardStyle(padding: Layout.tile)
+    }
+
+    private static func weekday(_ key: String) -> String {
+        let reader = DateFormatter()
+        reader.calendar = Calendar(identifier: .gregorian)
+        reader.locale = Locale(identifier: "en_US_POSIX")
+        reader.dateFormat = "yyyy-MM-dd"
+        guard let date = reader.date(from: key) else { return key }
+        let writer = DateFormatter()
+        writer.setLocalizedDateFormatFromTemplate("EEE")
+        return writer.string(from: date)
+    }
+
+    private static func exercises(_ n: Int) -> String {
+        n == 1 ? tr("1 exercise") : tr("\(n) exercises")
+    }
+
+    @ViewBuilder private func teamMenu(_ team: APIClient.Teams.Joined) -> some View {
+        #if os(iOS)
+        Menu {
+            Button("Report this team") { Task { await report(team) } }
+            Button("Leave this team", role: .destructive) { teamToLeave = team }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("More")
+        #else
+        EmptyView()
+        #endif
+    }
+
+    private var bottomLinks: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button("Join another team") { startAnother() }
+                .font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+                .frame(minHeight: 44)
+            trainerLink
+        }
+    }
+
+    private var trainerLink: some View {
+        Button("I'm the athletic trainer") { showsTrainerForm.toggle() }
+            .font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+            .frame(minHeight: 44)
+    }
+
+    private var trainerForm: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("Athletic trainer").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
+            Text("The person who looks after injuries. Enter the trainer code the coach gave you. You'll see the pain reports and training pauses athletes choose to share.")
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            CodeField(placeholder: "Trainer code", text: $trainerCode)
+            if consent.isNeeded {
+                ParentConsentCard()
+            } else if signedOut, let athlete = athletes.first {
+                TeamSignInCard(title: "Teams need an account.", athlete: athlete) {
+                    signedOut = false
+                    Task { await load() }
+                }
+            } else {
+                Button("Join as athletic trainer") { Task { await joinAsTrainer() } }
+                    .buttonStyle(.secondary)
+                    .disabled(working || trainerCode.count < 6)
+            }
+        }
+        .cardStyle()
+    }
+
+    // MARK: Actions
+
+    /// A link or QR code brings the code: page 1 is skipped. A code that waited for a parent's yes comes back by itself.
+    private func start() {
+        guard !started else { return }
+        started = true
+        if let initialCode, code.isEmpty {
+            code = initialCode
+            // Someone who is in a team already gets the new team's page, not the old one's.
+            joiningAnother = true
+            Task { await next() }
+        } else if code.isEmpty, let pending = PendingTeamJoin.current {
+            code = pending.code
+            nickname = pending.name
+            teamName = pending.teamName
+            joiningAnother = true
+            step = .details
+        }
+    }
+
+    private func savePending() {
+        guard consent.isNeeded, code.count >= 6 else { return }
+        PendingTeamJoin.current = PendingTeamJoin.Entry(code: code.trimmingCharacters(in: .whitespaces).uppercased(),
+                                                       name: nickname, teamName: teamName)
+    }
+
+    private func reset() {
+        step = .code
+        code = ""
+        nickname = ""
+        teamName = nil
+        agreed = false
+        joiningAnother = false
+        message = nil
+        thanks = nil
+        joinedID = nil
+    }
+
+    private func startAnother() {
+        reset()
+        joiningAnother = true
+    }
+
+    /// Page 1 → 2: ask the server whose code this is. Works signed out too.
+    private func next() async {
+        let entered = code.trimmingCharacters(in: .whitespaces).uppercased()
+        guard entered.count >= 6 else { return }
+        working = true
+        message = nil
+        if DemoTeams.isOn {
+            teamName = "Varsity Soccer"
+            step = .details
+            working = false
+            return
+        }
+        do {
+            let info = try await apiClient.lookUpCode(entered)
+            guard info.kind == "team" else {
+                message = Self.joinMessage(for: APIClient.APIError.http(status: 404, code: "no_such_team"))
+                working = false
+                return
+            }
+            code = entered
+            teamName = info.name
+            step = .details
+        } catch {
+            message = Self.joinMessage(for: error)
+        }
+        working = false
+    }
+
+    private func join() async {
+        guard let token = try? KeychainTokenStore().read() else {
+            signedOut = true
+            return
+        }
+        working = true
+        do {
+            // A failed read of the teams doesn't stop the join: then the switch waits for the team page.
+            let before = Set(((try? await apiClient.teams(sessionToken: token))?.member ?? members).map(\.id))
+            try await apiClient.joinTeam(code: code.trimmingCharacters(in: .whitespaces).uppercased(), nickname: nickname, sessionToken: token)
+            PendingTeamJoin.current = nil
+            message = nil
+            step = .done
+            await load()
+            let added = members.filter { !before.contains($0.id) }
+            // Joined a second time (a new name in the same team): found by its name, only when that is one team.
+            let named = members.filter { $0.name == teamName }
+            joinedID = added.count == 1 ? added[0].id : (added.isEmpty && named.count == 1 ? named[0].id : nil)
+            await CoachAssignments.refresh(apiClient: apiClient)
+        } catch {
+            message = Self.joinMessage(for: error)
+        }
+        working = false
+    }
+
     private func joinAsTrainer() async {
-        guard let token = try? KeychainTokenStore().read() else { return }
+        guard let token = try? KeychainTokenStore().read() else {
+            signedOut = true
+            return
+        }
         working = true
         do {
             try await apiClient.joinAsTrainer(code: trainerCode.uppercased(), sessionToken: token)
             Task { await PushSettings.enable() }
             trainerCode = ""
+            showsTrainerForm = false
             message = nil
             await load()
         } catch {
@@ -256,17 +601,52 @@ struct MyTeamView: View {
         working = false
     }
 
+    /// A report says thanks only when it was sent (B183).
+    private func report(_ team: APIClient.Teams.Joined) async {
+        thanks = nil
+        do {
+            try await apiClient.report(kind: "team", target: team.id, sessionToken: try? KeychainTokenStore().read())
+            message = nil
+            thanks = tr("Thanks — we'll look at \(team.name) within 24 hours. You can also leave the team.")
+        } catch {
+            message = "Couldn't send the report — check your connection and try again."
+        }
+    }
+
+    /// Leaving closes the question only when the server did it (B183): otherwise the coach still sees the athlete.
+    private func leave(_ team: APIClient.Teams.Joined) async {
+        thanks = nil
+        guard let token = try? KeychainTokenStore().read() else {
+            message = "You're signed out on this phone, so the team couldn't be left. Sign in and try again."
+            return
+        }
+        do {
+            try await apiClient.leaveTeam(id: team.id, sessionToken: token)
+            message = nil
+            await load()
+            // The team's workouts leave Home with it.
+            await CoachAssignments.refresh(apiClient: apiClient)
+        } catch {
+            message = "Couldn't leave the team — check your connection and try again. Until then your coach still sees you."
+        }
+    }
+
     private func load() async {
         if DemoTeams.isOn { teams = DemoTeams.joined; return }
         guard let token = try? KeychainTokenStore().read() else {
-            message = "Teams need an account — sign in with Apple in Me → Account."
+            signedOut = true
+            if step == .code, members.isEmpty { loadError = nil }
             return
         }
-        if let fresh = try? await apiClient.teams(sessionToken: token) {
+        signedOut = false
+        do {
+            let fresh = try await apiClient.teams(sessionToken: token)
             teams = fresh
+            loadError = nil
+            TeamSharing.save(fresh.member)
             PushSettings.noteTeams(fresh)
-        } else if teams == nil {
-            message = "Couldn't reach the server — check your connection."
+        } catch {
+            if teams == nil { loadError = "Couldn't reach the server — check your connection." }
         }
     }
 
@@ -281,25 +661,9 @@ struct MyTeamView: View {
         case (_, "invalid_nickname"?): return "Use 2–20 letters or numbers for your name on the team."
         case (_, "team_full"?): return "That team is full (80 athletes). Ask your coach."
         case (_, "you_coach_this_team"?): return "You're this team's coach on this account. Update the app to also join it as an athlete."
-        case (401, _): return "You're signed out on this phone. Log out and sign in with Apple again, then join."
+        case (401, _): return "You're signed out on this phone. Log out and sign in again, then join."
         default: return tr("Something went wrong on our side (error \(status)). Try again in a minute.")
         }
-    }
-
-    private func join() async {
-        guard let token = try? KeychainTokenStore().read() else { return }
-        working = true
-        do {
-            try await apiClient.joinTeam(code: code.trimmingCharacters(in: .whitespaces).uppercased(), nickname: nickname, sessionToken: token)
-            code = ""
-            message = nil
-            Task { await PushSettings.enable() }
-            await load()
-            await CoachAssignments.refresh(apiClient: apiClient)
-        } catch {
-            message = Self.joinMessage(for: error)
-        }
-        working = false
     }
 }
 
@@ -313,6 +677,12 @@ struct CoachView: View {
     @State private var newTeamName = ""
     @State private var working = false
     @State private var message: String?
+    /// "Couldn't reach the server" while reading the teams: gone as soon as they load (B190).
+    @State private var loadError: String?
+    @State private var justMade = false
+    /// No account on this phone: the sign-in stands where the team's name would (F260).
+    @State private var signedOut = false
+    @Query private var athletes: [Athlete]
     @State private var openTeam: APIClient.Teams.Coached?
 
     private let apiClient = APIClient(baseURL: AppConfig.backendBaseURL)
@@ -322,8 +692,12 @@ struct CoachView: View {
             SheetTopBar(onLeading: { dismiss() })
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    ScreenTitle("Coach mode", subtitle: "Create a team and share the code. See check-ins and training, and send workouts.")
+                    ScreenTitle(teams?.coaching.isEmpty == false ? "Your teams" : "Name your team",
+                                subtitle: teams?.coaching.isEmpty == false ? nil : "Then invite your athletes. You see who checked in and how they are, and you can send workouts.")
                         .padding(.bottom, Space.s)
+                    if let loadError {
+                        Text(loadError).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.danger)
+                    }
                     if let message {
                         Text(message).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.danger)
                     }
@@ -349,6 +723,12 @@ struct CoachView: View {
                     if !(teams?.coaching ?? []).isEmpty || !(teams?.trainer ?? []).isEmpty {
                         CoachDashboardCard()
                     }
+                    if signedOut, let athlete = athletes.first {
+                        TeamSignInCard(title: "Teams need an account.", athlete: athlete) {
+                            signedOut = false
+                            Task { await load() }
+                        }
+                    } else {
                     VStack(alignment: .leading, spacing: Space.s) {
                         Text("New team").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
                         TextField("Team name, e.g. Varsity Soccer", text: $newTeamName)
@@ -356,13 +736,21 @@ struct CoachView: View {
                             .fieldSurface()
                         Button(working ? "Creating…" : "Create team") {
                             Task {
-                                guard let token = try? KeychainTokenStore().read() else { return }
+                                guard let token = try? KeychainTokenStore().read() else { signedOut = true; return }
                                 working = true
                                 do {
-                                    try await apiClient.createTeam(name: newTeamName, sessionToken: token)
+                                    let before = Set((teams?.coaching ?? []).map(\.id))
+                                    let name = newTeamName.trimmingCharacters(in: .whitespaces)
+                                    try await apiClient.createTeam(name: name, sessionToken: token)
                                     newTeamName = ""
+                                    message = nil
                                     Task { await PushSettings.enable() }
                                     await load()
+                                    // The new team opens by itself, and its invite with it.
+                                    if let made = teams?.coaching.first(where: { !before.contains($0.id) }) {
+                                        justMade = true
+                                        openTeam = made
+                                    }
                                 } catch {
                                     message = "Couldn't create the team — check your connection."
                                 }
@@ -373,6 +761,7 @@ struct CoachView: View {
                         .disabled(working || newTeamName.trimmingCharacters(in: .whitespaces).count < 2)
                     }
                     .cardStyle()
+                    }
                 }
                 .padding(.horizontal, Layout.page)
                 .padding(.top, Layout.titleTop)
@@ -380,8 +769,8 @@ struct CoachView: View {
                 .containerRelativeFrame(.horizontal)
             }
             .liveReload { await load() }
-            .sheet(item: $openTeam, onDismiss: { Task { await load() } }) { team in
-                TeamBoardView(team: team)
+            .sheet(item: $openTeam, onDismiss: { justMade = false; Task { await load() } }) { team in
+                TeamBoardView(team: team, opensInvite: justMade)
             }
         }
         .appScreen()
@@ -390,14 +779,17 @@ struct CoachView: View {
     private func load() async {
         if DemoTeams.isOn { teams = DemoTeams.teams; return }
         guard let token = try? KeychainTokenStore().read() else {
-            message = "Sign in to use coach mode."
+            signedOut = true
             return
         }
-        if let fresh = try? await apiClient.teams(sessionToken: token) {
+        signedOut = false
+        do {
+            let fresh = try await apiClient.teams(sessionToken: token)
             teams = fresh
+            loadError = nil
             PushSettings.noteTeams(fresh)
-        } else if teams == nil {
-            message = "Couldn't reach the server — check your connection."
+        } catch {
+            if teams == nil { loadError = "Couldn't reach the server — check your connection." }
         }
     }
 }
@@ -405,6 +797,8 @@ struct CoachView: View {
 /// One team, for the coach: readiness today, training this week, workouts sent.
 struct TeamBoardView: View {
     let team: APIClient.Teams.Coached
+    /// A team just made: its invite opens by itself once, when the board is empty (F260).
+    var opensInvite = false
 
     @Environment(\.dismiss) private var dismiss
     @State private var board: APIClient.TeamReadiness?
@@ -417,9 +811,15 @@ struct TeamBoardView: View {
     @State private var announcements: [APIClient.Announcement] = []
     @State private var newAnnouncement = ""
     @State private var posting = false
+    @State private var postFailed = false
     @State private var trainerCode: String?
     @State private var noteFor: NoteTarget?
     @State private var sideline = false
+    @State private var messaging = false
+    @State private var showsTrainer = false
+    @State private var showsDashboard = false
+    @State private var openMember: String?
+    @State private var autoInvited = false
     @Environment(\.workoutContext) private var context
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -443,28 +843,25 @@ struct TeamBoardView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Layout.section) {
                     VStack(alignment: .leading, spacing: Space.s) {
-                        ScreenTitle(team.name, subtitle: tr("Code \(team.code) — give it to your athletes to join."))
+                        ScreenTitle(team.name, subtitle: summaryLine)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .overlay(alignment: .topTrailing) { teamMenu }
                             .padding(.bottom, Space.s)
-                        Button { inviting = true } label: {
-                            Label("Invite athletes: code, link or QR code", systemImage: "qrcode")
-                        }
-                        .buttonStyle(.secondary)
                         if failed {
                             Text("Couldn't load the team — check your connection.")
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.danger)
                         }
                     }
-                    readinessSection
-                    announcementsSection
-                    assignmentsSection
-                    trainerSection
-                    // A footer: 40 above (32 + 8), centred, 44 pt tall.
-                    Button("Delete this team", role: .destructive) { confirmDelete = true }
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(AppTheme.danger)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .padding(.top, Space.xs)
+                    if let members = board?.members, !members.isEmpty {
+                        readinessSection(members)
+                        actionButtons
+                        if !assignments.isEmpty { assignmentsSection }
+                    } else if board != nil {
+                        invitePage
+                    } else if !failed {
+                        ProgressView().frame(maxWidth: .infinity)
+                    }
                 }
                 .padding(.horizontal, Layout.page)
                 .padding(.top, Layout.titleTop)
@@ -472,13 +869,51 @@ struct TeamBoardView: View {
                 .containerRelativeFrame(.horizontal)
             }
             .liveReload { await load() }
-            .proFeature(isPresented: $showingPaywall, athlete: context?.athlete, feature: .coachWorkouts)
+            .proFeature(isPresented: $showingPaywall, athlete: context?.athlete, feature: .coachWorkouts, onUnlocked: { assigning = true })
             .sheet(isPresented: $inviting) {
                 CodeShareSheet(title: "Invite athletes", subtitle: "They scan the QR code, open the link, or enter the code in Me → My team.",
                                link: .team(team.code), message: tr("Join our team “\(team.name)” in ATHLE"))
             }
             .sheet(isPresented: $assigning, onDismiss: { Task { await load() } }) {
                 AssignWorkoutSheet(teamID: team.id)
+            }
+            .sheet(isPresented: $messaging, onDismiss: { Task { await load() } }) {
+                VStack(spacing: 0) {
+                    SheetTopBar(onLeading: { messaging = false })
+                    ScrollView {
+                        announcementsSection
+                            .padding(.horizontal, Layout.page)
+                            .padding(.top, Layout.titleTop)
+                            .padding(.bottom, Space.xl)
+                            .containerRelativeFrame(.horizontal)
+                    }
+                }
+                .appScreen()
+            }
+            .sheet(isPresented: $showsTrainer) {
+                VStack(spacing: 0) {
+                    SheetTopBar(onLeading: { showsTrainer = false })
+                    ScrollView {
+                        trainerSection
+                            .padding(.horizontal, Layout.page)
+                            .padding(.top, Layout.titleTop)
+                            .padding(.bottom, Space.xl)
+                            .containerRelativeFrame(.horizontal)
+                    }
+                }
+                .appScreen()
+            }
+            .sheet(isPresented: $showsDashboard) {
+                VStack(spacing: 0) {
+                    SheetTopBar(onLeading: { showsDashboard = false })
+                    ScrollView {
+                        CoachDashboardCard()
+                            .padding(.horizontal, Layout.page)
+                            .padding(.top, Layout.titleTop)
+                            .containerRelativeFrame(.horizontal)
+                    }
+                }
+                .appScreen()
             }
             .sheet(item: $noteFor) { target in
                 ShoutoutSheet(teamID: team.id, memberId: target.memberId, nickname: target.nickname, athlete: context?.athlete)
@@ -503,66 +938,131 @@ struct TeamBoardView: View {
         .appScreen()
     }
 
-    private var readinessSection: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("Today", subtitle: "From morning check-ins. Green: ready. Amber: a bit tired. Red: go easy.")
-            #if os(iOS) && !APP_EXTENSION
-            Button { sideline = true } label: {
-                Label("Sideline mode — full screen, refreshes itself", systemImage: "rectangle.grid.2x2.fill")
-            }
-            .buttonStyle(.secondary)
+    /// "5 checked in · 1 to look at": who needs the coach first is told before the list.
+    private var summaryLine: String? {
+        guard let members = board?.members, !members.isEmpty else { return nil }
+        let checked = members.filter(\.checkedInToday).count
+        let look = members.filter { BoardBand.needsALook($0) }.count
+        return look == 0 ? tr("\(checked) checked in") : tr("\(checked) checked in · \(look) to look at")
+    }
+
+    @ViewBuilder private var teamMenu: some View {
+        #if os(iOS)
+        Menu {
+            Button("Invite athletes") { inviting = true }
+            Button("Athletic trainer code") { showsTrainer = true }
+            #if !APP_EXTENSION
+            if !isWide { Button("Sideline mode") { sideline = true } }
             #endif
-            if isWide, let members = board?.members, !members.isEmpty {
+            Button("On a computer") { showsDashboard = true }
+            Button("Delete this team", role: .destructive) { confirmDelete = true }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("More")
+        #else
+        EmptyView()
+        #endif
+    }
+
+    /// An empty team shows only its invite.
+    private var invitePage: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("Invite your athletes").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
+            Text(tr("Code \(team.code) — give it to your athletes to join."))
+                .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+            Button { inviting = true } label: { Label("Send the link", systemImage: "qrcode") }
+                .buttonStyle(.primary)
+        }
+        .cardStyle()
+    }
+
+    private var actionButtons: some View {
+        HStack(spacing: Space.s) {
+            Button { messaging = true } label: { Label("Message", systemImage: "text.bubble") }
+                .buttonStyle(.secondary)
+            // The readiness board is free for coaches; sending workouts is Pro.
+            Button { if ProAccess.isPro { assigning = true } else { showingPaywall = true } } label: {
+                // "Pro" stands there before the tap (K16).
+                Label(ProAccess.isPro ? "Workout" : "Workout · Pro", systemImage: "paperplane.fill")
+            }
+            .buttonStyle(.primary)
+        }
+    }
+
+    private func readinessSection(_ members: [APIClient.TeamReadiness.Member]) -> some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            #if os(iOS) && !APP_EXTENSION
+            if isWide {
+                Button { sideline = true } label: {
+                    Label("Sideline mode — full screen, refreshes itself", systemImage: "rectangle.grid.2x2.fill")
+                }
+                .buttonStyle(.secondary)
+            }
+            #endif
+            if isWide {
                 ReadinessGrid(members: members)
-            } else if let members = board?.members, !members.isEmpty {
+            } else {
+                let ordered = BoardBand.sorted(members)
                 VStack(spacing: 0) {
-                    ForEach(Array(members.enumerated()), id: \.offset) { index, member in
-                        HStack(spacing: Space.s) {
-                            Circle()
-                                .fill(color(member.readiness))
-                                .frame(width: 16, height: 16)
-                            VStack(alignment: .leading, spacing: Space.xxs) {
-                                Text(member.nickname).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
-                                Text(member.checkedInToday ? label(member.readiness) : "Not checked in yet")
-                                    .font(.caption)
-                                    .foregroundStyle(AppTheme.secondaryText)
-                                if let trend = member.trend {
-                                    TrendDots(trend: trend, color: color)
-                                }
-                                if let missed = member.missedThisWeek, missed > 0 {
-                                    Text((missed == 1 ? tr("\(missed) check-in missed this week") : tr("\(missed) check-ins missed this week")))
-                                        .font(.caption)
-                                        .foregroundStyle(AppTheme.secondaryText)
-                                }
-                                if let health = member.health {
-                                    HealthLine(health: health)
-                                }
-                                if let memberId = member.memberId {
-                                    Button("Send a note") { noteFor = NoteTarget(memberId, member.nickname) }
-                                        .font(.caption.weight(.medium))
-                                        .foregroundStyle(AppTheme.ink)
-                                        .frame(minHeight: 44)
-                                }
-                            }
-                            Spacer()
-                            VStack(alignment: .trailing, spacing: Space.xxs) {
-                                Text(tr("\(member.sessionsThisWeek) workouts · \(member.minutesThisWeek) min"))
-                                    .font(.subheadline.weight(.medium).monospacedDigit())
-                                    .foregroundStyle(AppTheme.ink)
-                                Text(tr("\(member.checkInsThisWeek) check-ins this week"))
-                                    .font(.caption)
-                                    .foregroundStyle(AppTheme.secondaryText)
-                            }
-                        }
-                        .padding(.vertical, Space.s)
-                        if index < members.count - 1 { Divider().overlay(AppTheme.hairline) }
+                    ForEach(Array(ordered.enumerated()), id: \.offset) { index, member in
+                        memberRow(member)
+                        if index < ordered.count - 1 { Divider().overlay(AppTheme.hairline) }
                     }
                 }
                 .cardStyle(padding: Layout.tile)
-            } else if board != nil {
-                EmptyNote(systemImage: "person.3", title: "No athletes yet.", detail: "Send them the code.")
-            } else {
-                ProgressView().frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    /// One line per athlete; a tap opens the 14 days, the week and a note.
+    private func memberRow(_ member: APIClient.TeamReadiness.Member) -> some View {
+        let id = member.memberId ?? member.nickname
+        let open = openMember == id
+        let paused = member.health?.paused == true
+        return VStack(alignment: .leading, spacing: Space.xs) {
+            Button { openMember = open ? nil : id } label: {
+                HStack(spacing: Space.s) {
+                    Circle().fill(paused ? AppTheme.danger : color(member.checkedInToday ? member.readiness : nil)).frame(width: 14, height: 14)
+                    Text(member.nickname).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
+                    Spacer(minLength: Space.xs)
+                    Text(paused ? "Paused" : (member.checkedInToday ? label(member.readiness) : (BoardBand.joinedToday(member) ? "Joined today" : "Not checked in yet")))
+                        .font(.subheadline)
+                        .foregroundStyle(member.checkedInToday || paused ? AppTheme.ink : AppTheme.secondaryText)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.pressable)
+            // Pain and a pause are never behind a tap.
+            if let health = member.health, health.paused || health.pain != nil {
+                HealthLine(health: health).padding(.leading, 14 + Space.s)
+            }
+            if open {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text(tr("\(member.sessionsThisWeek) workouts · \(member.minutesThisWeek) min · \(member.checkInsThisWeek) check-ins this week"))
+                        .font(.caption)
+                        .foregroundStyle(AppTheme.secondaryText)
+                    if let trend = member.trend {
+                        TrendDots(trend: trend, color: color)
+                    }
+                    if let missed = member.missedThisWeek, missed > 0 {
+                        Text((missed == 1 ? tr("\(missed) check-in missed this week") : tr("\(missed) check-ins missed this week")))
+                            .font(.caption)
+                            .foregroundStyle(AppTheme.secondaryText)
+                    }
+                    if let memberId = member.memberId {
+                        Button("Send a note") { noteFor = NoteTarget(memberId, member.nickname) }
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(AppTheme.ink)
+                            .frame(minHeight: 44)
+                    }
+                }
+                .padding(.leading, 14 + Space.s)
             }
         }
     }
@@ -592,11 +1092,6 @@ struct TeamBoardView: View {
                 }
                 .cardStyle(padding: Layout.tile)
             }
-            // The readiness board is free for coaches; sending workouts is Pro.
-            Button { if ProAccess.isPro { assigning = true } else { showingPaywall = true } } label: {
-                Label("Send a workout", systemImage: "paperplane.fill")
-            }
-            .buttonStyle(.primary)
         }
     }
 
@@ -609,14 +1104,7 @@ struct TeamBoardView: View {
         }
     }
 
-    private func label(_ band: String?) -> String {
-        switch band {
-        case "GREEN": "Ready"
-        case "AMBER": "A bit tired"
-        case "RED": "Tired — go easy"
-        default: "Checked in"
-        }
-    }
+    private func label(_ band: String?) -> String { BoardBand.label(band) }
 
     /// One-way messages to the team: they show on every athlete's Home.
     private var announcementsSection: some View {
@@ -629,6 +1117,9 @@ struct TeamBoardView: View {
                 Button(posting ? "…" : "Send") { Task { await postAnnouncement() } }
                     .buttonStyle(.secondaryCompact)
                     .disabled(posting || newAnnouncement.trimmingCharacters(in: .whitespaces).count < 2 || newAnnouncement.count > 300)
+            }
+            if postFailed {
+                Text("Couldn't send it — check your connection.").font(.subheadline).foregroundStyle(AppTheme.danger)
             }
             ForEach(announcements) { announcement in
                 HStack(alignment: .top, spacing: Space.s) {
@@ -666,7 +1157,7 @@ struct TeamBoardView: View {
                     #if os(iOS)
                     .textSelection(.enabled)
                     #endif
-                Text("They enter it in Me → My team → Athletic trainer.")
+                Text("They enter it in Me → My team → I'm the athletic trainer.")
                     .font(.caption)
                     .foregroundStyle(AppTheme.secondaryText)
                 Button("Switch it off and remove trainers", role: .destructive) {
@@ -699,11 +1190,10 @@ struct TeamBoardView: View {
         do {
             try await apiClient.postAnnouncement(teamID: team.id, text: newAnnouncement, sessionToken: token)
             newAnnouncement = ""
+            postFailed = false
             await load()
-        } catch APIClient.APIError.http(status: 400, _) {
-            failed = true
         } catch {
-            failed = true
+            postFailed = true
         }
         posting = false
     }
@@ -720,6 +1210,7 @@ struct TeamBoardView: View {
             assignments = try await apiClient.teamAssignments(teamID: team.id, from: today, sessionToken: token)
             announcements = (try? await apiClient.teamAnnouncements(teamID: team.id, sessionToken: token)) ?? []
             failed = false
+            if opensInvite, !autoInvited, board?.members.isEmpty == true { autoInvited = true; inviting = true }
         } catch {
             failed = true
         }
@@ -788,10 +1279,10 @@ struct AssignWorkoutSheet: View {
                             Label(item.name, systemImage: "plus.circle")
                                 .font(.body)
                                 .foregroundStyle(AppTheme.ink)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.pressable)
-                        .padding(.vertical, Space.xxs)
                     }
                     if failed {
                         Text("Couldn't send it — check your connection.").foregroundStyle(AppTheme.danger)
@@ -834,16 +1325,25 @@ struct AssignWorkoutSheet: View {
 
 // MARK: - Parent summary
 
-/// A private link to this week's summary, for a parent. Only numbers —
-/// never anything the athlete wrote. Can be replaced or switched off.
+/// A private link to this week's summary, for a parent — or the same by email every Sunday. Only numbers, never
+/// anything the athlete wrote. The page says what the parent really sees (F259), one choice first (F241).
 struct ParentSummaryView: View {
     @Environment(\.dismiss) private var dismiss
+    @Query private var athletes: [Athlete]
     @State private var link: URL?
+    /// A link made on this visit hasn't been sent yet: "Send a link", later "Send again".
+    @State private var justMade = false
     @State private var loading = true
-    @State private var failed = false
+    /// Either request threw: the page doesn't know whether a link or an address exists, so it offers nothing to
+    /// change (B180). Reset at the start of `load()`.
+    @State private var loadFailed = false
+    /// A change (new link, switch off) didn't go through.
+    @State private var actionFailed = false
     @State private var email: APIClient.ParentEmail?
     @State private var emailDraft = ""
     @State private var emailMessage: String?
+    @State private var choosingEmail = false
+    @State private var confirmsNewLink = false
     /// No account on this phone: the page lives on the server, so it needs one.
     @State private var signedOut = false
     /// Under 16 in the EU: the parent page waits for a parent's OK.
@@ -856,50 +1356,39 @@ struct ParentSummaryView: View {
             SheetTopBar(onLeading: { dismiss() })
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    ScreenTitle("Parent summary", subtitle: "A private page for a parent: training, sleep, upcoming games and lessons learned. Never what you write.")
+                    ScreenTitle("Weekly update for a parent",
+                                subtitle: "They see your workouts, sleep, ready and tired days, games, lessons and test results. If you're low on energy most days, they see that too.")
                         .padding(.bottom, Space.s)
                     if consent.isNeeded {
                         ParentConsentCard()
                     } else if loading {
                         ProgressView().frame(maxWidth: .infinity)
                     } else if signedOut {
-                        Text("The parent page needs an account — sign in with Apple in Me → Account.")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(AppTheme.danger)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else if let link {
-                        VStack(alignment: .leading, spacing: Space.s) {
-                            Label("Your link is on", systemImage: "checkmark.circle")
-                                .font(.body.weight(.medium))
-                                .foregroundStyle(AppTheme.green)
-                            Text(link.absoluteString)
-                                .font(.footnote.monospaced())
-                                .foregroundStyle(AppTheme.secondaryText)
-                                #if os(iOS)
-                                .textSelection(.enabled)
-                                #endif
-                            #if os(iOS) && !APP_EXTENSION
-                            ShareLink(item: link, message: Text("My training week in ATHLE — this page updates every day.")) {
-                                Label("Send to a parent", systemImage: "square.and.arrow.up")
+                        if let athlete = athletes.first {
+                            TeamSignInCard(title: "The parent update needs an account.", athlete: athlete) {
+                                signedOut = false
+                                loading = true
+                                Task { await load() }
                             }
-                            .buttonStyle(.primary)
-                            #endif
-                            Button("Make a new link (the old one stops working)") { Task { await make() } }
-                                .buttonStyle(.secondary)
-                            Button("Switch it off", role: .destructive) { Task { await switchOff() } }
-                                .font(.body.weight(.medium))
-                                .frame(minHeight: 44)
-                                .foregroundStyle(AppTheme.danger)
-                                .frame(maxWidth: .infinity)
                         }
-                        .cardStyle()
+                    } else if loadFailed {
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            Text("Couldn't reach the server — check your connection.").foregroundStyle(AppTheme.danger)
+                            Button("Try again") { Task { await load() } }.buttonStyle(.secondary)
+                        }
                     } else {
-                        Button { Task { await make() } } label: { Label("Create the link", systemImage: "link") }
-                            .buttonStyle(.primary)
-                    }
-                    if !loading && !signedOut && !consent.isNeeded { emailSection }
-                    if failed && !signedOut && !consent.isNeeded {
-                        Text("Couldn't reach the server — check your connection.").foregroundStyle(AppTheme.danger)
+                        sample
+                        if link == nil && email == nil {
+                            choice
+                        } else {
+                            if link != nil { linkStatus }
+                            if email != nil || choosingEmail { emailSection }
+                            if link == nil && email != nil { addLinkRow }
+                            if link != nil && email == nil && !choosingEmail { addEmailRow }
+                        }
+                        if actionFailed {
+                            Text("Couldn't reach the server — check your connection.").foregroundStyle(AppTheme.danger)
+                        }
                     }
                 }
                 .padding(.horizontal, Layout.page)
@@ -912,25 +1401,129 @@ struct ParentSummaryView: View {
         .appScreen()
     }
 
+    /// A small picture of what the parent's page holds.
+    private var sample: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Text("Example").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+            HStack(spacing: Space.m) {
+                sampleStat("3", tr("workouts"))
+                sampleStat("140", tr("minutes"))
+                sampleStat("6/7", tr("check-ins"))
+            }
+            Text("They also see how many check-ins, evening reflections and weekly goals you did.")
+                .font(.footnote).foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("Never what you write.")
+                .font(.footnote.weight(.medium)).foregroundStyle(AppTheme.ink)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle()
+    }
+
+    private func sampleStat(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            Text(value).scaledFont(size: 28, weight: .light, relativeTo: .title).foregroundStyle(AppTheme.ink)
+            Text(label).font(.caption).foregroundStyle(AppTheme.secondaryText)
+        }
+    }
+
+    /// Nothing is on yet: link or email.
+    private var choice: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Button { Task { await make() } } label: { Label("Send a link", systemImage: "link") }
+                .buttonStyle(.primary)
+            if !choosingEmail {
+                Button { choosingEmail = true } label: { Label("Email every Sunday", systemImage: "envelope") }
+                    .buttonStyle(.secondary)
+            }
+            if choosingEmail { emailSection }
+        }
+    }
+
+    private var addEmailRow: some View {
+        Button("Email every Sunday") { choosingEmail = true }
+            .font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+            .frame(minHeight: 44)
+    }
+
+    private var addLinkRow: some View {
+        Button("Send a link") { Task { await make() } }
+            .font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+            .frame(minHeight: 44)
+    }
+
+    /// "Link is on", Send again, and the rest behind the dots. The web address is never shown.
+    private var linkStatus: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            HStack {
+                Label("Link is on", systemImage: "checkmark.circle")
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(AppTheme.green)
+                Spacer(minLength: 0)
+                #if os(iOS)
+                Menu {
+                    Button("Make a new link") { confirmsNewLink = true }
+                    Button("Turn off", role: .destructive) { Task { await switchOff() } }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("More")
+                #endif
+            }
+            #if os(iOS) && !APP_EXTENSION
+            if let link {
+                ShareLink(item: link, message: Text("My training week in ATHLE — this page updates every day.")) {
+                    Label(justMade ? "Send a link" : "Send again", systemImage: "square.and.arrow.up")
+                }
+                .buttonStyle(.primary)
+            }
+            #endif
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle()
+        .confirmationDialog("Make a new link?", isPresented: $confirmsNewLink, titleVisibility: .visible) {
+            Button("Make a new link") { Task { await make() } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The old link stops working.")
+        }
+    }
+
     /// The same summary by email every Sunday, once the parent confirms.
     private var emailSection: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Text("Every Sunday by email").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
             if let email {
-                Label(email.confirmed ? tr("Sent to \(email.email) every Sunday") : tr("Waiting for \(email.email) to confirm"),
-                      systemImage: email.confirmed ? "checkmark.circle.fill" : "envelope.badge")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(email.confirmed ? AppTheme.green : AppTheme.ink)
+                HStack {
+                    Label(email.confirmed ? tr("Sent to \(email.email) every Sunday") : tr("Waiting for \(email.email) to confirm"),
+                          systemImage: email.confirmed ? "checkmark.circle.fill" : "envelope.badge")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(email.confirmed ? AppTheme.green : AppTheme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    #if os(iOS)
+                    Menu {
+                        Button("Stop the emails", role: .destructive) { Task { await removeEmail() } }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 18, weight: .medium))
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("More")
+                    #endif
+                }
                 if !email.confirmed {
                     Text("We sent them an email. Nothing else goes out until they confirm.")
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
                 }
-                Button("Stop the emails", role: .destructive) { Task { await removeEmail() } }
-                    .font(.subheadline.weight(.medium))
-                    .frame(minHeight: 44)
-                    .foregroundStyle(AppTheme.danger)
             } else {
+                Text("Every Sunday by email").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
                 Text("A parent gets this week's numbers every Sunday. They confirm first, and every email has a stop link.")
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
@@ -950,6 +1543,8 @@ struct ParentSummaryView: View {
                 Text(emailMessage).font(.caption).foregroundStyle(AppTheme.danger)
             }
         }
+        // Full width, left-aligned, like the card above (N071) — before the card style.
+        .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle()
     }
 
@@ -972,27 +1567,36 @@ struct ParentSummaryView: View {
         do {
             try await apiClient.deleteParentEmail(sessionToken: token)
             email = nil
+            choosingEmail = false
         } catch {
             emailMessage = "Couldn't reach the server — check your connection."
         }
     }
 
+    /// Reads the link and the address. A failure of either is a failed load, never "no link" (B180).
     private func load() async {
+        // "Try again" waits like the first load: nothing to tap while it isn't known whether a link exists.
+        loadFailed = false
+        loading = true
         defer { loading = false }
         if DemoTeams.isOn { link = DemoTeams.parentLink; email = DemoTeams.parentEmail; return }
         guard let token = try? KeychainTokenStore().read() else { signedOut = true; return }
-        do { link = try await apiClient.parentLink(sessionToken: token) } catch { failed = true }
-        email = try? await apiClient.parentEmail(sessionToken: token)
+        do {
+            link = try await apiClient.parentLink(sessionToken: token)
+            email = try await apiClient.parentEmail(sessionToken: token)
+        } catch {
+            loadFailed = true
+        }
     }
 
     private func make() async {
         guard let token = try? KeychainTokenStore().read() else { return }
-        do { link = try await apiClient.makeParentLink(sessionToken: token); failed = false } catch { failed = true }
+        do { link = try await apiClient.makeParentLink(sessionToken: token); justMade = true; actionFailed = false } catch { actionFailed = true }
     }
 
     private func switchOff() async {
         guard let token = try? KeychainTokenStore().read() else { return }
-        do { try await apiClient.deleteParentLink(sessionToken: token); link = nil } catch { failed = true }
+        do { try await apiClient.deleteParentLink(sessionToken: token); link = nil; actionFailed = false } catch { actionFailed = true }
     }
 }
 
@@ -1150,12 +1754,12 @@ struct ShareHealthToggle: View {
                 isOn = newValue
                 Task { await save(newValue) }
             })) {
-                Text("Share pain and training pauses")
+                Text("Share pain with the team")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
             }
             .tint(AppTheme.accent)
-            Text(failed ? "Couldn't save — check your connection." : tr("With \(team.name)'s coach and athletic trainer: where it hurts and when training was paused after a head injury. Never what you write."))
+            Text(failed ? "Couldn't save — check your connection." : tr("\(team.name)'s coach and athletic trainer see where it hurts, how much, and if a head injury stopped your training. Never what you write."))
                 .font(.caption)
                 .foregroundStyle(failed ? AppTheme.danger : AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1165,10 +1769,16 @@ struct ShareHealthToggle: View {
     }
 
     private func save(_ share: Bool) async {
-        guard let token = try? KeychainTokenStore().read() else { return }
+        guard let token = try? KeychainTokenStore().read() else {
+            // Signed out nothing is shared: the switch never says otherwise.
+            if !DemoTeams.isOn { failed = true; isOn = !share }
+            return
+        }
         do {
             try await apiClient.setShareHealth(teamID: team.id, share: share, sessionToken: token)
             failed = false
+            // The pain page names who sees it, right from now.
+            await TeamSharing.refresh(apiClient: apiClient)
             // Today's pain or pause, so the coach doesn't wait for the next one.
             if share {
                 if let pain = PainStore.report() { HealthShare.send(kind: "pain", areas: pain.areas, level: pain.level) }

@@ -18,6 +18,8 @@ final class WorkoutVoiceListener: ObservableObject {
 
     @Published private(set) var status: Status = .off
     var onCommand: ((WorkoutVoiceCommand) -> Void)?
+    /// B087: called on every failed start (the status alone can't repeat the same message).
+    var onUnavailable: ((String) -> Void)?
 
     private let engine = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
@@ -46,6 +48,11 @@ final class WorkoutVoiceListener: ObservableObject {
         return app == "de" ? Locale(identifier: "de-DE") : Locale(identifier: "en-US")
     }
 
+    private func fail(_ message: String) {
+        status = .unavailable(message)
+        onUnavailable?(message)
+    }
+
     func toggle() {
         if isListening { stop() } else { Task { await start() } }
     }
@@ -56,12 +63,12 @@ final class WorkoutVoiceListener: ObservableObject {
         }
         let micAllowed = await AVAudioApplication.requestRecordPermission()
         guard speechAllowed, micAllowed else {
-            status = .unavailable("Allow the microphone and speech recognition in Settings.")
+            fail("Allow the microphone and speech recognition in Settings.")
             return
         }
         guard let recognizer = SFSpeechRecognizer(locale: Self.spokenLocale) ?? SFSpeechRecognizer(locale: Locale(identifier: "en-US")),
               recognizer.supportsOnDeviceRecognition else {
-            status = .unavailable("Your phone can't understand speech without internet yet.")
+            fail("Your phone can't understand speech without internet yet.")
             return
         }
         self.recognizer = recognizer
@@ -73,7 +80,7 @@ final class WorkoutVoiceListener: ObservableObject {
             try begin()
             status = .listening
         } catch {
-            status = .unavailable("The microphone couldn't start.")
+            fail("The microphone couldn't start.")
             end()
         }
     }
@@ -137,7 +144,7 @@ final class WorkoutVoiceListener: ObservableObject {
             restarts += 1
             guard restarts < 60 else { stop(); return }
             end()
-            do { try begin() } catch { status = .unavailable("The microphone stopped."); end() }
+            do { try begin() } catch { fail("The microphone stopped."); end() }
             return
         }
         // A short pause after the last word: then read what's new.
