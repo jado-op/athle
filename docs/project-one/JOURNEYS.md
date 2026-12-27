@@ -45,6 +45,11 @@ On the first attempt `LessonOpeningUITests.testALessonFromALearningAreaOpensTheL
 The walk through this page failed once on `5376da6` (the page didn't open after the tap) and passed before and after. The cause was never proven: treat a second failure as a fault in the app.
 Both failures look alike (a tap soon after the start, the page doesn't open), so they may share a cause: the work the app does right after launch is the first place to look. Not shown yet.
 
+**Measured since** (run 52076821365): the same two taps made as early as possible after a start, 60 times on a quiet simulator and 60 times
+with every processor kept busy, fresh installs and returns from the background included. All 120 opened their page (slowest 3.9 s). In
+the samples of the first seconds the app's own longest piece of work on the main thread is about a quarter of a second. So no lost tap could be shown,
+and none is ruled out: both rounds had the exercise library, the two failing runs had none. That round is being repeated without it.
+
 **A third failure had a proven cause in the app** (run 52082259461, "told two things"). A page that is open when the exercise library
 arrives never noticed it, and Tell ATHLE then offered "Apply 2 changes" without showing the plan first. An athlete meets this on a new
 phone whose first download comes late. Now open pages hear that the library arrived, Tell always opens the comparison, and without a
