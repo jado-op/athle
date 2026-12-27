@@ -31,6 +31,19 @@ public struct LoadSummary: Sendable, Equatable {
     /// Acute vs. chronic weekly, e.g. 0.4 = "up 40%". nil until there are
     /// 21+ days of history — too little to have a meaningful "normal".
     public let change: Double?
+    /// Minutes trained in the last 7 days and in an average week of the last 28 (XD02: the words say minutes, never a ratio).
+    public let weekMinutes: Int
+    public let usualWeekMinutes: Double
+
+    public init(daily: [(date: Date, load: Int)], acute: Int, chronicWeekly: Double, change: Double?,
+                weekMinutes: Int = 0, usualWeekMinutes: Double = 0) {
+        self.daily = daily
+        self.acute = acute
+        self.chronicWeekly = chronicWeekly
+        self.change = change
+        self.weekMinutes = weekMinutes
+        self.usualWeekMinutes = usualWeekMinutes
+    }
 
     public static func == (lhs: LoadSummary, rhs: LoadSummary) -> Bool {
         lhs.acute == rhs.acute && lhs.chronicWeekly == rhs.chronicWeekly && lhs.change == rhs.change
@@ -40,17 +53,11 @@ public struct LoadSummary: Sendable, Equatable {
     /// §11: flag "when the week jumps sharply."
     public var isSharpJump: Bool { (change ?? 0) >= LoadCalculator.sharpJumpThreshold }
 
-    /// The exact framing §11 prescribes — about load, never about injury.
+    /// "This week 4 h 10 min. A usual week for you is about 3 h." Only once a usual week is known (21+ days of history).
+    /// Never a percent of a four-week average and never a jump warning (rule A28, decision 4, XD02).
     public var message: String? {
-        guard let change else { return nil }
-        let percent = Int((abs(change) * 100).rounded())
-        if isSharpJump {
-            return tr("Your training load is up \(percent)% on your four-week average — that's a big jump. Consider easing the next couple of days.")
-        }
-        if change <= -0.3 {
-            return tr("Your training load is down \(percent)% on your four-week average — a lighter week.")
-        }
-        return "Your training load is in line with your four-week average."
+        guard change != nil else { return nil }
+        return tr("This week \(TwinReadings.minutes(Double(weekMinutes))). A usual week for you is about \(TwinReadings.minutes(usualWeekMinutes)).")
     }
 }
 
@@ -71,10 +78,17 @@ public enum LoadCalculator {
         let acute = daily.suffix(7).reduce(0) { $0 + $1.load }
         let chronicWeekly = Double(daily.reduce(0) { $0 + $1.load }) / 4
 
+        var minutesByDay: [Date: Int] = [:]
+        for sample in samples { minutesByDay[calendar.startOfDay(for: sample.date), default: 0] += sample.minutes }
+        let dayMinutes: [Int] = daily.map { minutesByDay[$0.date] ?? 0 }
+        let weekMinutes = dayMinutes.suffix(7).reduce(0, +)
+        let usualWeekMinutes = Double(dayMinutes.reduce(0, +)) / 4
+
         let earliest = samples.map { calendar.startOfDay(for: $0.date) }.min()
         let historyDays = earliest.map { calendar.dateComponents([.day], from: $0, to: today).day ?? 0 } ?? 0
         let change: Double? = (historyDays >= 21 && chronicWeekly > 0) ? Double(acute) / chronicWeekly - 1 : nil
 
-        return LoadSummary(daily: daily, acute: acute, chronicWeekly: chronicWeekly, change: change)
+        return LoadSummary(daily: daily, acute: acute, chronicWeekly: chronicWeekly, change: change,
+                           weekMinutes: weekMinutes, usualWeekMinutes: usualWeekMinutes)
     }
 }

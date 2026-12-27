@@ -6,6 +6,7 @@ import { createApp } from '../src/app.js';
 import { dueParentEmails, markParentEmailSent, sweepConsentRequests } from '../src/lib/parentMail.js';
 import { linkConsent } from '../src/routes/auth.js';
 import { PRIVACY_BODY } from '../src/routes/legal.js';
+import { consentEmail } from '../src/routes/consent.js';
 
 const DAY_MS = 86_400_000;
 
@@ -221,6 +222,32 @@ test('a withdrawn yes deletes the account it was linked to; a plain no deletes n
     const before = deleted.length;
     assert.equal((await decide(url, plain.token, 'decline')).status, 200);
     assert.equal(deleted.length, before);
+  } finally {
+    await close();
+  }
+});
+
+test('the email and page follow the language the app sent, English when it sent none (F012)', async () => {
+  const prisma = fakePrisma();
+  const { url, close } = await serve(prisma);
+  try {
+    const post = (body) => fetch(`${url}/consent/requests`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    assert.equal((await post({ parentEmail: 'mama@example.com', athleteFirstName: 'Lena', language: 'pt-BR' })).status, 201);
+    assert.equal((await post({ parentEmail: 'papa@example.com', language: 'klingon' })).status, 201);
+    assert.equal(prisma.rows[0].language, 'pt');
+    assert.equal(prisma.rows[1].language, null);
+    const page = await (await fetch(`${url}/consent/${prisma.rows[0].token}`)).text();
+    assert.match(page, /lang="pt"/);
+    assert.match(page, /Permissão dos pais/);
+    const english = await (await fetch(`${url}/consent/${prisma.rows[1].token}`)).text();
+    assert.match(english, /Parent permission/);
+    const mail = consentEmail(prisma.rows[0], 'https://x/consent/t');
+    assert.match(mail.subject, /Lena/);
+    assert.match(mail.text, /Apple ou Google/);
+    assert.match(consentEmail(prisma.rows[1], 'https://x/consent/t').text, /Sign in with Apple or Google/);
+    // The parent's browser decides when the app sent nothing.
+    const german = await (await fetch(`${url}/consent/${prisma.rows[1].token}`, { headers: { 'accept-language': 'de-DE,de;q=0.9' } })).text();
+    assert.match(german, /Erlaubnis der Eltern/);
   } finally {
     await close();
   }

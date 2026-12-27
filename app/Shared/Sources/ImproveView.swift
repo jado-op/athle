@@ -87,7 +87,7 @@ struct ImproveView: View {
                 // Rhythm: the title block → the first section 24, sections 32 apart, a section's parts 12 apart.
                 VStack(alignment: .leading, spacing: Space.xl) {
                     VStack(alignment: .leading, spacing: Space.s) {
-                        Headline([.strong("Improve."), .soft(" Extra training for the one thing you want to get better at.")], size: 32)
+                        ScreenTitle("Get better at a skill")
                         HStack(spacing: Space.xs) {
                             Text("Training for")
                                 .font(.subheadline)
@@ -100,9 +100,8 @@ struct ImproveView: View {
                             savedSection
                         }
                         VStack(alignment: .leading, spacing: Space.s) {
-                            SectionHeader("What do you want to improve?", subtitle: "Choose one skill.")
-                            howItWorks
-                            searchField
+                            // Only skill tiles: a tap opens the finished plan at once (F338, N082).
+                            if (sportInfo?.skills.count ?? 0) > 8 { searchField }
                             skillGrid
                         }
                     }
@@ -118,58 +117,15 @@ struct ImproveView: View {
                 switch route {
                 case .setup(let skillSlug):
                     if let skill = sportInfo?.skills.first(where: { $0.slug == skillSlug }) {
-                        SkillSetupView(athlete: athlete, skill: skill) { gameDate in
-                            let seed = "\(athlete.id)-\(skill.slug)-\(Int(gameDate.timeIntervalSince1970))"
-                            path.append(.block(skillSlug: skill.slug, gameDate: gameDate, seed: seed, isSaved: false))
-                        }
+                        SkillPlanView(athlete: athlete, skill: skill, saved: nil) { path.removeAll() }
                     }
                 case .block(let skillSlug, let gameDate, let seed, let isSaved):
                     if let skill = sportInfo?.skills.first(where: { $0.slug == skillSlug }) {
-                        SkillBlockView(athlete: athlete, skill: skill, gameDate: gameDate, seed: seed, alreadySaved: isSaved) {
-                            path.removeAll()
-                        }
+                        SkillPlanView(athlete: athlete, skill: skill, saved: isSaved ? (gameDate, seed) : nil) { path.removeAll() }
                     }
                 }
             }
         }
-    }
-
-    private var howItWorks: some View {
-        HStack(spacing: 0) {
-            step(1, "Choose a skill", "target")
-            connector
-            step(2, "Set your game", "calendar")
-            connector
-            step(3, "Get the plan", "list.bullet.clipboard")
-        }
-        .cardStyle()
-    }
-
-    private func step(_ number: Int, _ title: String, _ icon: String) -> some View {
-        VStack(spacing: Space.xs) {
-            // V9: a thin glyph in a glass circle (these explain; they aren't buttons).
-            Image(systemName: icon)
-                .font(.system(size: 18, weight: .regular))
-                .foregroundStyle(AppTheme.secondaryText)
-                .frame(width: 44, height: 44)
-                .background(AppTheme.glass, in: Circle())
-                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-            Text(title)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(AppTheme.ink)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(tr("Step \(number): \(title)"))
-    }
-
-    private var connector: some View {
-        Rectangle()
-            .fill(AppTheme.hairline)
-            .frame(width: 18, height: 2)
-            // Optical: lifts the line to the glyphs' centre (above the one-line step title).
-            .padding(.bottom, 22)
     }
 
     private var searchField: some View {
@@ -201,51 +157,21 @@ struct ImproveView: View {
         }
     }
 
-    /// DE05: one whole sentence per count (never "Needs " glued to a joined list); the qualities are keys, translated in it.
-    private func needsLine(_ names: [String]) -> String {
-        // English reads in lower case inside a sentence; other languages keep their own capitals.
-        let shown = AppLanguage.current == "en" ? names.map { $0.lowercased() } : names
-        switch shown.count {
-        case 0: return ""
-        case 1: return tr("Needs \(shown[0])")
-        case 2: return tr("Needs \(shown[0]) and \(shown[1])")
-        default: return tr("Needs \(shown[0]), \(shown[1]) and \(shown[2])")
-        }
-    }
-
+    /// A tile is the skill's name alone (N082: the quality icons said "rabbit" for shooting power).
     private func skillCard(_ skill: SportSkill) -> some View {
-        let top = skill.rankedQualities.prefix(2)
-        let group = top.first?.quality.group ?? .power
-        return VStack(alignment: .leading, spacing: Space.xxs) {
-            // V9: a quiet glyph in a glass circle — no tinted tile.
-            Image(systemName: group.systemImage)
-                .font(.system(size: 17, weight: .regular))
-                .foregroundStyle(AppTheme.secondaryText)
-                .frame(width: 44, height: 44)
-                .background(AppTheme.glass, in: Circle())
-                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-                .accessibilityHidden(true)
-                .padding(.bottom, Space.xs)
-            Text(skill.name)
-                .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
-                .foregroundStyle(AppTheme.ink)
-                .multilineTextAlignment(.leading)
-                .lineLimit(2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Text(needsLine(top.map { $0.quality.shortName }))
-                .font(.caption)
-                .foregroundStyle(AppTheme.secondaryText)
-                .lineLimit(2)
-        }
-        // A grid tile: 16 inside, the tile radius, as tall as the other tile in its row.
-        .frame(maxWidth: .infinity, minHeight: 130, maxHeight: .infinity, alignment: .topLeading)
-        .padding(Layout.tile)
-        .glassSurface(cornerRadius: Radius.tile)
+        Text(skill.name)
+            .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
+            .foregroundStyle(AppTheme.ink)
+            .multilineTextAlignment(.leading)
+            .lineLimit(3)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .padding(Layout.tile)
+            .glassSurface(cornerRadius: Radius.tile)
     }
 
     private var savedSection: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("Your skill plans", subtitle: "Today's drills from these also show on Home.")
+            SectionHeader("Your skills")
             ForEach(savedBlocks) { saved in
                 HStack(spacing: Space.s) {
                     NavigationLink(value: ImproveRoute.block(skillSlug: saved.skillSlug, gameDate: saved.targetDate, seed: saved.seed, isSaved: true)) {
@@ -261,7 +187,7 @@ struct ImproveView: View {
                                 Text(sportInfo?.skills.first { $0.slug == saved.skillSlug }?.name ?? displayName(forSlug: saved.skillSlug))
                                     .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                                     .foregroundStyle(AppTheme.ink)
-                                Text(tr("Game on \(saved.targetDate.formatted(.dateTime.weekday(.abbreviated).month().day()))"))
+                                Text(tr("Ready by \(saved.targetDate.formatted(.dateTime.weekday(.abbreviated).month().day()))"))
                                     .font(.caption)
                                     .foregroundStyle(AppTheme.secondaryText)
                             }
@@ -308,31 +234,51 @@ struct ImproveView: View {
     }
 }
 
-/// Step two: "My next game is…" plus what the skill actually depends on.
-struct SkillSetupView: View {
+/// The finished plan, dated to the next game or 7 days ahead (F338): day 1 open, the other days one line each, one
+/// fixed button. How the skill is built and the best exercises sit behind "Why these exercises?".
+struct SkillPlanView: View {
     let athlete: Athlete
     let skill: SportSkill
-    let onBuild: (Date) -> Void
+    /// A saved plan keeps its date and seed, so its days don't shift each time it's opened.
+    let saved: (date: Date, seed: String)?
+    let onFinished: () -> Void
 
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @State private var gameDate: Date
+    @State private var block: GeneratedSkillBlock?
     @State private var catalogue = Catalogue()
+    @State private var isSaved: Bool
     @State private var detailItem: CatalogueItem?
+    @State private var showingPaywall = false
+    @State private var openDays: Set<Int> = [0]
 
-    init(athlete: Athlete, skill: SportSkill, onBuild: @escaping (Date) -> Void) {
+    init(athlete: Athlete, skill: SportSkill, saved: (date: Date, seed: String)?, onFinished: @escaping () -> Void) {
         self.athlete = athlete
         self.skill = skill
-        self.onBuild = onBuild
+        self.saved = saved
+        self.onFinished = onFinished
         let nextGame = AthleteStats.upcomingCompetitions(athlete).first?.date
-        _gameDate = State(initialValue: nextGame ?? Calendar.current.date(byAdding: .day, value: 7, to: .now) ?? .now)
+        _gameDate = State(initialValue: saved?.date ?? nextGame ?? Calendar.current.date(byAdding: .day, value: 7, to: .now) ?? .now)
+        _isSaved = State(initialValue: saved != nil)
     }
 
-    private var upcomingGames: [Competition] {
-        Array(AthleteStats.upcomingCompetitions(athlete).prefix(3))
+    private var seed: String { saved?.seed ?? "\(athlete.id)-\(skill.slug)-\(Int(gameDate.timeIntervalSince1970))" }
+
+    private var upcomingGames: [Competition] { Array(AthleteStats.upcomingCompetitions(athlete).prefix(3)) }
+
+    /// "2 of 3 free plans left this month": only when one or none is left.
+    private var limitLine: String? {
+        #if os(iOS) && !APP_EXTENSION
+        let remaining = ProGate.remainingSkillBlocks(isPro: ProAccess.isPro, savedBlockDates: SkillBlockStore.quotaDates(for: athlete))
+        guard let remaining, remaining <= 1 else { return nil }
+        return tr("\(remaining) of \(ProLimits.freeSkillBlocksPerMonth) free plans left this month.")
+        #else
+        return nil
+        #endif
     }
 
-    /// Drills written for exactly this skill, then the library items that
-    /// best match its qualities — "what are the best exercises for this?"
+    /// Drills written for exactly this skill, then the library items that best match its qualities.
     private var bestDrills: [CatalogueItem] {
         let sport = athlete.activeSport?.sportSlug
         let tagged = catalogue.itemsBySlug.values
@@ -349,40 +295,151 @@ struct SkillSetupView: View {
     }
 
     var body: some View {
-        StepScaffold(
-            progress: 0.66, title: skill.name, subtitle: "When is your next game?",
-            buttonTitle: "Build my plan", onClose: { dismiss() }, onContinue: { onBuild(gameDate) }
-        ) {
-            VStack(alignment: .leading, spacing: Space.s) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Space.xs) {
-                        ForEach(upcomingGames) { game in
-                            quickChip(tr("Game · \(game.date.formatted(.dateTime.month(.abbreviated).day()))"), date: game.date)
+        VStack(spacing: 0) {
+            SheetTopBar(leading: .back, onLeading: { dismiss() })
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.l) {
+                    ScreenTitle(skill.name)
+                    dateMenu
+                    if let block {
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            ForEach(Array(block.days.enumerated()), id: \.offset) { index, day in
+                                dayCard(day, index: index, isLast: index == block.days.count - 1)
+                            }
                         }
-                        quickChip("In 3 days", date: Calendar.current.date(byAdding: .day, value: 3, to: .now) ?? .now)
-                        quickChip("In 1 week", date: Calendar.current.date(byAdding: .day, value: 7, to: .now) ?? .now)
-                        quickChip("In 2 weeks", date: Calendar.current.date(byAdding: .day, value: 14, to: .now) ?? .now)
+                        why(block)
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity, minHeight: 200)
                     }
                 }
-                DatePicker("Game date", selection: $gameDate, in: Calendar.current.startOfDay(for: .now)..., displayedComponents: .date)
-                    .labelsHidden()
-                    .calendarDatePickerStyle()
-                    .tint(AppTheme.accent)
-                    .cardStyle(padding: Layout.tile)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
             }
+            .scrollIndicators(.hidden)
+            bottomButton
+        }
+        .appScreen()
+        .toolbar(.hidden, for: .navigationBar)
+        .sheet(item: $detailItem) { item in
+            NavigationStack { ItemDetailView(item: item, closes: true) }
+        }
+        .skillPlanPaywall(isPresented: $showingPaywall, athlete: athlete)
+        .task { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
+        .task(id: gameDate) { generate() }
+    }
 
+    private func generate() {
+        guard let sportSlug = athlete.activeSport?.sportSlug else { return }
+        let seed = seed
+        block = SkillMenuEngine.generate(SkillMenuInput(
+            sportSlug: sportSlug, skillSlug: skill.slug, skillName: skill.name,
+            qualityWeights: skill.qualityWeights,
+            today: athlete.skillBlocks.first { $0.seed == seed }?.generatedAt ?? .now, gameDate: gameDate,
+            birthDate: athlete.birthDate, trainsUnderCoach: athlete.trainsUnderCoach,
+            equipmentAvailable: Set(athlete.equipmentAvailable), catalogue: catalogue, seed: seed,
+            positionSlug: athlete.activeSport?.positionSlug, formatSlug: athlete.activeSport?.formatSlug
+        ))
+        openDays = [0]
+    }
+
+    /// "Ready by Sat, Dec 26" with a small menu: the next games, then a few days ahead. A saved plan keeps its date.
+    @ViewBuilder
+    private var dateMenu: some View {
+        let label = HStack(spacing: Space.xxs) {
+            Text(tr("Ready by \(gameDate.formatted(.dateTime.weekday(.abbreviated).month().day()))"))
+                .font(.subheadline.weight(.medium))
+            if saved == nil { Image(systemName: "chevron.down").font(.caption.weight(.semibold)).accessibilityHidden(true) }
+        }
+        .foregroundStyle(AppTheme.ink)
+        if saved == nil {
+            Menu {
+                ForEach(upcomingGames) { game in
+                    Button(tr("Game · \(game.date.formatted(.dateTime.month(.abbreviated).day()))")) { gameDate = game.date }
+                }
+                Button("In 3 days") { gameDate = Calendar.current.date(byAdding: .day, value: 3, to: .now) ?? .now }
+                Button("In 1 week") { gameDate = Calendar.current.date(byAdding: .day, value: 7, to: .now) ?? .now }
+                Button("In 2 weeks") { gameDate = Calendar.current.date(byAdding: .day, value: 14, to: .now) ?? .now }
+            } label: { label }
+        } else {
+            label
+        }
+    }
+
+    private func dayCard(_ day: GeneratedSession, index: Int, isLast: Bool) -> some View {
+        let isOpen = openDays.contains(index)
+        let isToday = Calendar.current.isDateInToday(day.date)
+        let when = isToday ? tr("today") : day.date.formatted(.dateTime.weekday(.abbreviated))
+        return VStack(alignment: .leading, spacing: Space.m) {
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) {
+                    if isOpen { openDays.remove(index) } else { openDays.insert(index) }
+                }
+            } label: {
+                HStack(spacing: Space.s) {
+                    Text(tr("Day \(index + 1) \(when)"))
+                        .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
+                        .foregroundStyle(AppTheme.ink)
+                    if day.estimatedMinutes > 0 {
+                        Text(tr("\(day.estimatedMinutes) min"))
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(AppTheme.secondaryText)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: isOpen ? "chevron.up" : "chevron.down")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(isOpen ? "Open" : "Closed")
+            if isOpen {
+                Text(day.title)
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+                ForEach(day.items, id: \.order) { item in
+                    let catalogueItem = catalogue.item(item.itemSlug)
+                    Button {
+                        detailItem = catalogueItem
+                    } label: {
+                        HStack(alignment: .top, spacing: Space.s) {
+                            ItemThumbnail(item: catalogueItem, size: 48)
+                            VStack(alignment: .leading, spacing: Space.xxs) {
+                                Text(catalogueItem?.name ?? displayName(forSlug: item.itemSlug))
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(AppTheme.ink)
+                                    .multilineTextAlignment(.leading)
+                                Text(DoseFormatter.text(item.dose))
+                                    .font(.caption.weight(.medium))
+                                    .foregroundStyle(AuraTone.training.mark)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                    }
+                    .buttonStyle(.pressable)
+                    .disabled(catalogueItem == nil)
+                }
+                if !day.items.isEmpty {
+                    StartWorkoutButton(isToday ? "Start" : tr("Do day \(index + 1) now"), session: day, prominent: isToday)
+                        .padding(.top, Space.xxs)
+                }
+            }
+        }
+        .cardStyle()
+    }
+
+    /// What the skill depends on, what to expect and the best exercises: for whoever wants the reasons.
+    private func why(_ block: GeneratedSkillBlock) -> some View {
+        DisclosureGroup {
             VStack(alignment: .leading, spacing: Space.m) {
-                // A card's title: 20 medium.
-                Text(tr("What \(skill.name.inSentence) depends on"))
-                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
-                    .foregroundStyle(AppTheme.ink)
+                Text(block.realisticExpectation)
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
                 ForEach(skill.rankedQualities.prefix(5)) { entry in
                     VStack(alignment: .leading, spacing: Space.xs) {
                         HStack(spacing: Space.xs) {
-                            Image(systemName: entry.quality.group.systemImage)
-                                .font(.caption)
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .accessibilityHidden(true)
                             Text(entry.quality.name)
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
@@ -402,265 +459,49 @@ struct SkillSetupView: View {
                             .foregroundStyle(AppTheme.secondaryText)
                     }
                 }
-            }
-            .cardStyle()
-
-            if !bestDrills.isEmpty {
-                VStack(alignment: .leading, spacing: Space.s) {
-                    Text("Best exercises and drills for it")
-                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
-                        .foregroundStyle(AppTheme.ink)
-                    ForEach(bestDrills) { item in
-                        Button {
-                            detailItem = item
-                        } label: {
-                            HStack(spacing: Space.s) {
-                                ItemThumbnail(item: item, size: 48)
-                                VStack(alignment: .leading, spacing: Space.xxs) {
-                                    Text(item.name)
-                                        .font(.subheadline.weight(.medium))
-                                        .foregroundStyle(AppTheme.ink)
-                                        .multilineTextAlignment(.leading)
-                                    Text(item.kind == "drill" ? tr("\(skill.name) drill · \(DoseFormatter.text(item.defaultDose))") : tr("Builds what \(skill.name.inSentence) needs · \(DoseFormatter.text(item.defaultDose))"))
-                                        .font(.caption)
-                                        .foregroundStyle(AppTheme.secondaryText)
-                                }
-                                Spacer(minLength: 0)
-                                Image(systemName: "chevron.right")
-                                    .font(.footnote.weight(.medium))
-                                    .foregroundStyle(AppTheme.secondaryText)
-                                    .accessibilityHidden(true)
-                            }
-                        }
-                        .buttonStyle(.pressable)
-                    }
-                }
-                .cardStyle()
-            }
-        }
-        .toolbar(.hidden, for: .navigationBar)
-        .task { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
-        .sheet(item: $detailItem) { item in
-            NavigationStack { ItemDetailView(item: item, closes: true) }
-        }
-    }
-
-    private func quickChip(_ title: String, date: Date) -> some View {
-        Button {
-            gameDate = date
-        } label: {
-            Chip(title, isSelected: Calendar.current.isDate(date, inSameDayAs: gameDate))
-        }
-        .buttonStyle(.pressable)
-    }
-}
-
-/// Step three: the dated block, day by day, each item explaining itself.
-struct SkillBlockView: View {
-    let athlete: Athlete
-    let skill: SportSkill
-    let gameDate: Date
-    let seed: String
-    let alreadySaved: Bool
-    let onFinished: () -> Void
-
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
-    @State private var block: GeneratedSkillBlock?
-    @State private var catalogue = Catalogue()
-    @State private var isSaved = false
-    @State private var detailItem: CatalogueItem?
-    @State private var showingPaywall = false
-
-    private var saveHint: String {
-        let remaining = ProGate.remainingSkillBlocks(isPro: ProAccess.isPro, savedBlockDates: SkillBlockStore.quotaDates(for: athlete))
-        let base = "Saving puts each day's drills on Home."
-        guard let remaining else { return base }
-        return base + tr(" \(remaining) of \(ProLimits.freeSkillBlocksPerMonth) free plans left this month.")
-    }
-
-    private var trainingDays: Int {
-        block?.days.filter { !$0.items.isEmpty }.count ?? 0
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            // The app's flow bar: ‹ back to the game date, in the same place as every other popup's button.
-            SheetTopBar(leading: .back, onLeading: { dismiss() })
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.xl) {
-                    if let block {
-                        hero(block)
-                        VStack(alignment: .leading, spacing: Space.s) {
-                            expectationCard(block)
-                            ForEach(Array(block.days.enumerated()), id: \.offset) { index, day in
-                                dayCard(day, dayNumber: index + 1, isLast: index == block.days.count - 1)
-                            }
-                        }
-                        if isSaved {
-                            Label("Saved. Today's drills show on Home.", systemImage: "checkmark.circle.fill")
-                                .multilineTextAlignment(.center)
-                                .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
-                                .foregroundStyle(AppTheme.green)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, Space.s)
-                            Button("Back to your skills", action: onFinished)
-                                .buttonStyle(.secondary)
-                        } else {
-                            VStack(spacing: Space.xs) {
-                                Button("Save this plan", action: save)
-                                    .buttonStyle(.primary)
-                                Text(saveHint)
-                                    .font(.caption)
-                                    .foregroundStyle(AppTheme.secondaryText)
-                                    .multilineTextAlignment(.center)
-                            }
-                        }
-                    } else {
-                        ProgressView()
-                            .frame(maxWidth: .infinity, minHeight: 200)
-                    }
-                }
-                .padding(.horizontal, Layout.page)
-                .padding(.top, Layout.titleTop)
-                .padding(.bottom, Space.xl)
-            }
-            .scrollIndicators(.hidden)
-        }
-        .appScreen()
-        .toolbar(.hidden, for: .navigationBar)
-        .sheet(item: $detailItem) { item in
-            NavigationStack { ItemDetailView(item: item, closes: true) }
-        }
-        .skillPlanPaywall(isPresented: $showingPaywall, athlete: athlete)
-        .task {
-            isSaved = alreadySaved
-            catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
-            guard let sportSlug = athlete.activeSport?.sportSlug else { return }
-            block = SkillMenuEngine.generate(SkillMenuInput(
-                sportSlug: sportSlug, skillSlug: skill.slug, skillName: skill.name,
-                qualityWeights: skill.qualityWeights,
-                // A saved plan keeps the dates it was made with, so its days
-                // don't shift each time it's opened.
-                today: athlete.skillBlocks.first { $0.seed == seed }?.generatedAt ?? .now, gameDate: gameDate,
-                birthDate: athlete.birthDate, trainsUnderCoach: athlete.trainsUnderCoach,
-                equipmentAvailable: Set(athlete.equipmentAvailable), catalogue: catalogue, seed: seed,
-                positionSlug: athlete.activeSport?.positionSlug, formatSlug: athlete.activeSport?.formatSlug
-            ))
-        }
-    }
-
-    /// V8: the skill and the game in one sentence; the days to it big on the training card.
-    private func hero(_ block: GeneratedSkillBlock) -> some View {
-        VStack(alignment: .leading, spacing: Space.xl) {
-            Headline([.strong(skill.name), .soft(" for your game on "),
-                      .strong(gameDate.formatted(.dateTime.weekday(.wide).month().day())), .soft(".")], size: 32)
-            AuraCard(.training, focus: UnitPoint(x: 0.22, y: 0.5), radius: 200) {
-                VStack(alignment: .leading, spacing: Space.s) {
-                    BigFigure("\(block.days.count)", unit: block.days.count == 1 ? "day" : "days", size: 72)
-                    HStack(spacing: Space.xs) {
-                        ForEach(skill.rankedQualities.prefix(2)) { entry in
-                            Text(entry.quality.shortName)
-                                .font(.caption.weight(.medium))
-                                .foregroundStyle(AppTheme.ink)
-                                .padding(.horizontal, Space.s)
-                                .padding(.vertical, Space.xxs)
-                                .background(AppTheme.ink.opacity(0.16), in: Capsule())
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
-    private func expectationCard(_ block: GeneratedSkillBlock) -> some View {
-        HStack(alignment: .top, spacing: Space.s) {
-            Image(systemName: "lightbulb")
-                .foregroundStyle(AppTheme.secondaryText)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Space.xxs) {
-                Text("What to expect")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(AppTheme.ink)
-                Text(block.realisticExpectation)
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.secondaryText)
-                Text(tr("\(trainingDays) training days, the heavy work early, sharp and fresh for the game."))
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.secondaryText)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle()
-    }
-
-    private func dayCard(_ day: GeneratedSession, dayNumber: Int, isLast: Bool) -> some View {
-        VStack(alignment: .leading, spacing: Space.m) {
-            HStack(spacing: Space.s) {
-                Group {
-                    if isLast {
-                        Image(systemName: "flag.checkered")
-                    } else {
-                        Text("\(dayNumber)")
-                    }
-                }
-                // A quiet numbered disc: charcoal stays for the one action.
-                .font(.subheadline.weight(.medium).monospacedDigit())
-                .foregroundStyle(AppTheme.ink)
-                .frame(width: 28, height: 28)
-                .background(AppTheme.fill, in: Circle())
-                VStack(alignment: .leading, spacing: Space.xxs) {
-                    Text(day.date.formatted(.dateTime.weekday(.wide).month().day()))
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(AppTheme.secondaryText)
-                    Text(day.title)
-                        .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
-                        .foregroundStyle(AppTheme.ink)
-                }
-                Spacer(minLength: 0)
-                if day.estimatedMinutes > 0 {
-                    Text(tr("\(day.estimatedMinutes) min"))
-                        .font(.caption.weight(.medium).monospacedDigit())
-                        .foregroundStyle(AppTheme.ink)
-                        .padding(.horizontal, Space.s)
-                        .padding(.vertical, Space.xxs)
-                        .background(AppTheme.fill, in: Capsule())
-                }
-            }
-            ForEach(day.items, id: \.order) { item in
-                let catalogueItem = catalogue.item(item.itemSlug)
-                Button {
-                    detailItem = catalogueItem
-                } label: {
-                    HStack(alignment: .top, spacing: Space.s) {
-                        ItemThumbnail(item: catalogueItem, size: 48)
-                        VStack(alignment: .leading, spacing: Space.xxs) {
-                            Text(catalogueItem?.name ?? displayName(forSlug: item.itemSlug))
+                ForEach(bestDrills) { item in
+                    Button { detailItem = item } label: {
+                        HStack(spacing: Space.s) {
+                            ItemThumbnail(item: item, size: 40)
+                            Text(item.name)
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
                                 .multilineTextAlignment(.leading)
-                            Text(DoseFormatter.text(item.dose))
-                                .font(.caption.weight(.medium))
-                                .foregroundStyle(AuraTone.training.mark)
-                            Text(item.rationale)
-                                .font(.caption)
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
                         }
-                        Spacer(minLength: 0)
                     }
+                    .buttonStyle(.pressable)
                 }
-                .buttonStyle(.pressable)
-                .disabled(catalogueItem == nil)
             }
-            if !day.items.isEmpty {
-                let isToday = Calendar.current.isDateInToday(day.date)
-                StartWorkoutButton(isToday ? "Start today's drills" : tr("Do day \(dayNumber) now"), session: day, prominent: isToday)
-                    .padding(.top, Space.xxs)
-            }
+            .padding(.top, Space.s)
+        } label: {
+            Text("Why these exercises?")
+                .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
+                .foregroundStyle(AppTheme.ink)
         }
         .cardStyle()
+    }
+
+    /// One fixed button: add the plan to the days, then say it is on Home.
+    private var bottomButton: some View {
+        VStack(spacing: Space.xs) {
+            if isSaved {
+                Text("Added. Today's drills are on Home.")
+                    .scaledFont(size: 15, weight: .medium, relativeTo: .subheadline)
+                    .foregroundStyle(AppTheme.green)
+                    .multilineTextAlignment(.center)
+                Button("Done", action: onFinished).buttonStyle(.secondary)
+            } else {
+                if let limitLine {
+                    Text(limitLine).font(.caption).foregroundStyle(AppTheme.secondaryText)
+                }
+                Button("Add to my days", action: save)
+                    .buttonStyle(.primary)
+                    .disabled(block == nil)
+            }
+        }
+        .padding(.horizontal, Layout.page)
+        .padding(.vertical, Space.s)
     }
 
     private func save() {

@@ -1,0 +1,139 @@
+{
+ "app/Shared/Sources/AgeGateView.swift": {
+  "text": 1
+ },
+ "app/Shared/Sources/BenchmarkViews.swift": {
+  "button": 1
+ },
+ "app/Shared/Sources/CampusContent.swift": {
+  "subtitle": 1
+ },
+ "app/Shared/Sources/CampusLibrary.swift": {
+  "subtitle": 2
+ },
+ "app/Shared/Sources/CampusPage.swift": {
+  "button": 1
+ },
+ "app/Shared/Sources/CampusReader.swift": {
+  "button": 2
+ },
+ "app/Shared/Sources/CompetitionCoach.swift": {
+  "subtitle": 9
+ },
+ "app/Shared/Sources/DecisionsView.swift": {
+  "text": 1
+ },
+ "app/Shared/Sources/ExerciseProgressViews.swift": {
+  "subtitle": 1
+ },
+ "app/Shared/Sources/GymSetupView.swift": {
+  "title": 1
+ },
+ "app/Shared/Sources/HealthConnectionView.swift": {
+  "button": 1,
+  "subtitle": 1
+ },
+ "app/Shared/Sources/HomeView.swift": {
+  "title": 1,
+  "button": 4,
+  "subtitle": 1
+ },
+ "app/Shared/Sources/ImproveView.swift": {
+  "button": 1
+ },
+ "app/Shared/Sources/JumpVideoTest.swift": {
+  "text": 1
+ },
+ "app/Shared/Sources/LiveSessionView.swift": {
+  "button": 1
+ },
+ "app/Shared/Sources/LogOutNotice.swift": {
+  "text": 4
+ },
+ "app/Shared/Sources/MeSettingsView.swift": {
+  "subtitle": 1,
+  "text": 3
+ },
+ "app/Shared/Sources/MeView.swift": {
+  "title": 1,
+  "subtitle": 3
+ },
+ "app/Shared/Sources/MentalSkills.swift": {
+  "button": 2,
+  "subtitle": 1,
+  "text": 1
+ },
+ "app/Shared/Sources/MindsetViews.swift": {
+  "subtitle": 1
+ },
+ "app/Shared/Sources/MoreHealthInsightsView.swift": {
+  "text": 1
+ },
+ "app/Shared/Sources/MuscleTrainingViews.swift": {
+  "text": 1
+ },
+ "app/Shared/Sources/OnboardingView.swift": {
+  "button": 1
+ },
+ "app/Shared/Sources/PainReturn.swift": {
+  "text": 2
+ },
+ "app/Shared/Sources/SafetyViews.swift": {
+  "button": 1,
+  "text": 1
+ },
+ "app/Shared/Sources/ScheduleViews.swift": {
+  "button": 2,
+  "subtitle": 1
+ },
+ "app/Shared/Sources/SeasonPrograms.swift": {
+  "text": 2
+ },
+ "app/Shared/Sources/SeasonReview.swift": {
+  "text": 1
+ },
+ "app/Shared/Sources/SessionEditView.swift": {
+  "button": 1
+ },
+ "app/Shared/Sources/SharedByMeView.swift": {
+  "subtitle": 1
+ },
+ "app/Shared/Sources/SportGuideView.swift": {
+  "button": 1,
+  "subtitle": 2
+ },
+ "app/Shared/Sources/StrugglesView.swift": {
+  "title": 1
+ },
+ "app/Shared/Sources/SupportResources.swift": {
+  "subtitle": 1
+ },
+ "app/Shared/Sources/TeamViews.swift": {
+  "button": 5,
+  "subtitle": 8,
+  "text": 1
+ },
+ "app/Shared/Sources/TellView.swift": {
+  "button": 2
+ },
+ "app/Shared/Sources/TodayChoiceViews.swift": {
+  "spelling": 1
+ },
+ "app/Shared/Sources/TwinAnalysis.swift": {
+  "subtitle": 8,
+  "text": 1
+ },
+ "app/Shared/Sources/WeekBendView.swift": {
+  "subtitle": 1
+ },
+ "app/Shared/Sources/WorkoutCustomizeViews.swift": {
+  "button": 1,
+  "text": 1
+ },
+ "app/ATHLEWatch/Sources/WatchHomePages.swift": {
+  "subtitle": 3
+ },
+ "app/ATHLEWatch/Sources/WatchSessionView.swift": {
+  "button": 1
+ }
+}

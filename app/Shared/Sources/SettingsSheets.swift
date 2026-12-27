@@ -17,38 +17,52 @@ struct RemindersSheet: View {
     @State private var denied = false
     @State private var teamUpdates = PushSettings.teamUpdatesOn
     @State private var healthNotes = PushSettings.healthNotesOn
+    /// What is saved right now: a refused iPhone permission springs the switches back to it (F284).
+    @State private var saved = Snapshot.current
+    @State private var applying = false
+
+    private var words: SportLanguage { SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug) }
+
+    private struct Snapshot: Equatable {
+        var settings: ReminderScheduler.Settings
+        var teamUpdates: Bool
+        var healthNotes: Bool
+        static var current: Snapshot { Snapshot(settings: ReminderScheduler.settings, teamUpdates: PushSettings.teamUpdatesOn, healthNotes: PushSettings.healthNotesOn) }
+    }
+
+    private var snapshot: Snapshot { Snapshot(settings: timed(settings), teamUpdates: teamUpdates, healthNotes: healthNotes) }
 
     var body: some View {
         VStack(spacing: 0) {
-            SheetTopBar(onLeading: { dismiss() }) {
-                ConfirmCircleButton(action: save)
-            }
+            SheetTopBar(onLeading: { dismiss() }) { EmptyView() }
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
-                    ScreenTitle("Reminders", subtitle: "A nudge at the right moment — never spam.")
+                    ScreenTitle("Reminders", subtitle: "Two a day at most.")
 
                     VStack(alignment: .leading, spacing: Space.s) {
                     listCard {
-                        toggleRow($settings.checkInEnabled, "Morning check-in", "Four taps to start the day", "sun.max.fill", AuraTone.body.mark)
+                        toggleRow($settings.checkInEnabled, "Morning", "Today's plan", "sun.max.fill", AuraTone.body.mark)
                         if settings.checkInEnabled {
                             divider
                             timeRow($time)
+                            sample(tr("Example: Today, strength, 40 min. Tap to check in."))
                         }
                         divider
-                        toggleRow($settings.reflectionEnabled, "Evening reflection", "Tomorrow's plan and 45 seconds on today", "moon.stars.fill", AuraTone.mind.mark)
+                        toggleRow($settings.reflectionEnabled, "Evening", "Tomorrow's plan and how today was", "moon.stars.fill", AuraTone.mind.mark)
                         if settings.reflectionEnabled {
                             divider
                             timeRow($reflectionTime)
+                            if !settings.checkInEnabled { sample(tr("Example: Tomorrow, strength, 40 min. Sleep well.")) }
                         }
-                        // It only moves these two, so it isn't there without them.
+                        divider
+                        toggleRow($settings.gameRemindersEnabled, tr("The evening before \(words.event) day"), "A short note the night before", "sportscourt.fill", AuraTone.game.mark)
+                        divider
+                        toggleRow($settings.bedtimeEnabled, "Bedtime", "30 minutes before, no sound", "bed.double.fill", AuraTone.body.mark)
+                        // It only moves the morning and evening, so it isn't there without them.
                         if settings.checkInEnabled || settings.reflectionEnabled {
                             divider
-                            toggleRow($settings.smartTiming, "Smart timing", "Check-in near when you usually do it, reflection after practice", "clock.arrow.circlepath", AppTheme.ink)
+                            toggleRow($settings.smartTiming, "Fit my day", tr("Later at weekends, after \(words.practice)"), "clock.arrow.circlepath", AppTheme.ink)
                         }
-                        divider
-                        toggleRow($settings.gameRemindersEnabled, "Game eve", "The evening before each game", "sportscourt.fill", AuraTone.game.mark)
-                        divider
-                        toggleRow($settings.bedtimeEnabled, "Bedtime", "In the evening message, or a silent nudge before bed", "bed.double.fill", AuraTone.body.mark)
                     }
 
                     if PushSettings.hasTeam {
@@ -93,6 +107,14 @@ struct RemindersSheet: View {
             }
         }
         .appScreen()
+        .onChange(of: snapshot) { _, new in
+            guard !applying, new != saved else { return }
+            Task {
+                await commit(new)
+                // A change that came in while this one was saved (a time picker keeps moving).
+                if snapshot != saved { await commit(snapshot) }
+            }
+        }
         .onAppear {
             time = Calendar.current.date(bySettingHour: settings.checkInHour, minute: settings.checkInMinute, second: 0, of: .now) ?? .now
             reflectionTime = Calendar.current.date(bySettingHour: settings.reflectionHour, minute: settings.reflectionMinute, second: 0, of: .now) ?? .now
@@ -152,31 +174,53 @@ struct RemindersSheet: View {
             .frame(minHeight: 56)
     }
 
-    private func save() {
+    /// One example message under the first switch that is on, so the athlete knows what will arrive.
+    private func sample(_ text: String) -> some View {
+        Text(text)
+            .font(.footnote)
+            .foregroundStyle(AppTheme.quietText)
+            .padding(.leading, Self.textInset)
+            .padding(.bottom, Space.s)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The settings with the picked times in them.
+    private func timed(_ base: ReminderScheduler.Settings) -> ReminderScheduler.Settings {
+        var out = base
         let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
-        settings.checkInHour = parts.hour ?? 7
-        settings.checkInMinute = parts.minute ?? 15
+        out.checkInHour = parts.hour ?? 7
+        out.checkInMinute = parts.minute ?? 15
         let evening = Calendar.current.dateComponents([.hour, .minute], from: reflectionTime)
-        settings.reflectionHour = evening.hour ?? 20
-        settings.reflectionMinute = evening.minute ?? 30
-        ReminderScheduler.settings = settings
-        PushSettings.teamUpdatesOn = teamUpdates
-        PushSettings.healthNotesOn = healthNotes
-        let games = AthleteStats.upcomingCompetitions(athlete).map { (date: $0.date, kind: $0.kind.rawValue.capitalized) }
-        let wantsPush = PushSettings.hasTeam && (teamUpdates || (PushSettings.isStaff && healthNotes))
-        let wantsAny = settings.anyEnabled || wantsPush
-        let tomorrow = PlanStore.shared.eveningLines()
-        Task {
-            if wantsAny {
-                let granted = await ReminderScheduler.requestAuthorization()
-                if !granted {
-                    denied = true
-                    return
-                }
+        out.reflectionHour = evening.hour ?? 20
+        out.reflectionMinute = evening.minute ?? 30
+        return out
+    }
+
+    /// Saves at once (F284). If iPhone refuses to show messages, the switches spring back to what was saved and the
+    /// button to iPhone Settings shows.
+    @MainActor private func commit(_ new: Snapshot) async {
+        applying = true
+        defer { applying = false }
+        let wantsPush = PushSettings.hasTeam && (new.teamUpdates || (PushSettings.isStaff && new.healthNotes))
+        if new.settings.anyEnabled || wantsPush {
+            let granted = await ReminderScheduler.requestAuthorization()
+            if !granted {
+                denied = true
+                settings = saved.settings
+                teamUpdates = saved.teamUpdates
+                healthNotes = saved.healthNotes
+                time = Calendar.current.date(bySettingHour: saved.settings.checkInHour, minute: saved.settings.checkInMinute, second: 0, of: .now) ?? .now
+                reflectionTime = Calendar.current.date(bySettingHour: saved.settings.reflectionHour, minute: saved.settings.reflectionMinute, second: 0, of: .now) ?? .now
+                return
             }
-            await ReminderScheduler.reschedule(games: games, tomorrow: tomorrow)
-            if wantsPush { await PushSettings.enable() } else { await PushSettings.syncIfNeeded() }
-            dismiss()
         }
+        ReminderScheduler.settings = new.settings
+        PushSettings.teamUpdatesOn = new.teamUpdates
+        PushSettings.healthNotesOn = new.healthNotes
+        saved = new
+        let games = AthleteStats.upcomingCompetitions(athlete).map { (date: $0.date, kind: $0.kind.rawValue.capitalized) }
+        let tomorrow = PlanStore.shared.eveningLines()
+        await ReminderScheduler.reschedule(games: games, tomorrow: tomorrow)
+        if wantsPush { await PushSettings.enable() } else { await PushSettings.syncIfNeeded() }
     }
 }
