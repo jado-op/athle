@@ -68,7 +68,7 @@ struct ReadinessTile: View {
                 .font(large ? .subheadline : .caption)
                 .foregroundStyle(AppTheme.secondaryText)
             if let pain = member.health?.pain, !pain.areas.isEmpty {
-                Text(tr("Pain: \(pain.areas.joined(separator: ", "))"))
+                Text(tr("Pain: \(pain.areas.said(", "))"))
                     .font((large ? Font.subheadline : Font.caption).weight(.medium))
                     .foregroundStyle(AppTheme.amber)
                     .lineLimit(2)

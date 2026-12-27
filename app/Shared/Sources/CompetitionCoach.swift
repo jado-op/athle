@@ -46,7 +46,7 @@ public struct CompetitionResult: Codable, Equatable, Sendable, Identifiable {
     /// "Won 2–1", "Placed 3rd · 11.84 s", "1:02.45" (a time without a place).
     public var summary: String {
         let value = score.flatMap { $0.isEmpty ? nil : $0 }
-        guard outcome == .placed else { return [outcome.title, value].compactMap { $0 }.joined(separator: " ") }
+        guard outcome == .placed else { return [outcome.title, value].compactMap { $0 }.said(" ") }
         let place = placement.map { tr("Placed \(CompetitionCoach.ordinal($0))") }
         let text = [place, value].compactMap { $0 }.joined(separator: " · ")
         // Saved for how it went, without a place or a time.

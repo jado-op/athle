@@ -459,11 +459,11 @@ struct CompetitionHubView: View {
                             Text("how it went").font(.caption).foregroundStyle(AppTheme.secondaryText)
                         } }
                         if !result.wentWell.isEmpty {
-                            Text(tr("Went well: \(result.wentWell.joined(separator: ", "))"))
+                            Text(tr("Went well: \(result.wentWell.said(", "))"))
                                 .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                         }
                         if !result.toImprove.isEmpty {
-                            Text(tr("To improve: \(result.toImprove.joined(separator: ", "))"))
+                            Text(tr("To improve: \(result.toImprove.said(", "))"))
                                 .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                         }
                         Button("Edit") { editingResult = true }

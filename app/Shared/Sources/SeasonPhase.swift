@@ -105,7 +105,14 @@ public enum SeasonDefaults {
         return (year - 1...year + 1).lazy.compactMap(season).first { $0.end >= today } ?? season(year) ?? (now, now)
     }
 
+    /// "Winter season", "All year".
     static func label(_ season: String) -> String {
-        season.replacingOccurrences(of: "_", with: " ").capitalized
+        switch season.uppercased() {
+        case "WINTER": "Winter season"
+        case "SPRING": "Spring season"
+        case "SUMMER": "Summer season"
+        case "FALL": "Fall season"
+        default: "All year"
+        }
     }
 }

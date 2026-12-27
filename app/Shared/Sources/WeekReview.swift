@@ -69,7 +69,7 @@ public enum WeekReview {
 
     /// "3 workouts · 2 practices · 1 match · 5 check-ins" (only what happened).
     public static func doneLine(_ done: Done, practice: String = "practice", event: String = "game", events: String = "games") -> String {
-        func counted(_ n: Int, _ one: String, _ many: String) -> String? { n > 0 ? "\(n) \(n == 1 ? one : many)" : nil }
+        func counted(_ n: Int, _ one: String, _ many: String) -> String? { n > 0 ? tr("\(n) \(n == 1 ? one : many)") : nil }
         let parts = [counted(done.workouts, "workout", "workouts"), counted(done.practices, practice, plural(practice)),
                      counted(done.games, event, events), counted(done.mobility, "mobility session", "mobility sessions"),
                      counted(done.checkIns, "check-in", "check-ins")].compactMap { $0 }

@@ -361,7 +361,7 @@ public enum WorkoutModeBuilder {
         guard let session = standard(.mobility, prep) else { return [] }
         return session.items.prefix(5).map { item in
             GeneratedPlannedItem(itemSlug: item.itemSlug, order: item.order, dose: item.dose, restSec: 10,
-                                 rationale: "Warm-up: " + item.rationale, quality: item.quality)
+                                 rationale: tr("Warm-up: \(item.rationale)"), quality: item.quality)
         }
     }
 

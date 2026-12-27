@@ -36,14 +36,14 @@ public enum LiveSet {
     /// "20 m", "10 jumps". `weight` is already formatted (nil = no weight shown).
     public static func values(kind: String, reps: Int, weight: String?, seconds: Int, distance: String,
                               contacts: Int, perSide: Bool) -> String {
-        let side = perSide ? " each side" : ""
+        let side = perSide ? tr(" each side") : ""
         switch kind {
         case "reps":
-            let base = "\(reps) \(reps == 1 ? "rep" : "reps")\(side)"
+            let base = (reps == 1 ? tr("1 rep") : tr("\(reps) reps")) + side
             return weight.map { "\(base) · \($0)" } ?? base
         case "time": return clock(seconds) + side
         case "distance": return distance
-        case "contacts": return "\(contacts) \(contacts == 1 ? "jump" : "jumps")"
+        case "contacts": return contacts == 1 ? tr("1 jump") : tr("\(contacts) jumps")
         default: return ""
         }
     }

@@ -309,7 +309,7 @@ struct CheckInSheet: View {
             let chosen = contextAnswers[question.id]
             let backAction: (() -> Void)? = hasSummary || index > 0 ? { back() } : nil
             QuestionPage(progress: progress, question: question.question,
-                         hint: [question.eyebrow, question.context].compactMap { $0 }.joined(separator: " · "),
+                         hint: [question.eyebrow, question.context].compactMap { $0 }.said(" · "),
                          buttonTitle: chosen == nil ? nil : "Next", onClose: { dismiss() },
                          onBack: backAction, onButton: { next(from: current) }, tone: .body) {
                 AnswerList(question.options.map(\.answer), title: { (answer: ContextQuestion.Answer) -> String in

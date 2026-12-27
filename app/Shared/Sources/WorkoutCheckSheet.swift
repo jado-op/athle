@@ -878,7 +878,7 @@ struct EffortScale: View {
                 .animation(.easeOut(duration: 0.15), value: selected)
         }
         .buttonStyle(.pressable)
-        .accessibilityLabel("\(value), \(WorkoutTagging.word(value))")
+        .accessibilityLabel("\(value), \(AppLanguage.t(WorkoutTagging.word(value)))")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

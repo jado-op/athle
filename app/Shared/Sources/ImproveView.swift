@@ -220,7 +220,7 @@ struct ImproveView: View {
                 .multilineTextAlignment(.leading)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text("Needs " + top.map { $0.quality.shortName.lowercased() }.joined(separator: " and "))
+            Text(tr("Needs \(PlanExplanation.list(top.map { $0.quality.shortName.lowercased() }))"))
                 .font(.caption)
                 .foregroundStyle(AppTheme.secondaryText)
                 .lineLimit(2)

@@ -95,6 +95,32 @@ final class MixedLanguageTests: XCTestCase {
         }
     }
 
+    /// "Thursday: Legs → Match · match added": the days' titles and the cause are separate words. The weekday comes from the phone.
+    func testThePlanChangeLineIsOneLanguage() throws {
+        let calendar = Calendar(identifier: .gregorian)
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 7, hour: 9)))
+        func day(_ build: (inout TrainingCalendar.Facts) -> Void, minutes: Int? = nil) -> PlannedDay {
+            var facts = TrainingCalendar.Facts(when: .future)
+            build(&facts)
+            let date = calendar.date(byAdding: .day, value: 3, to: calendar.startOfDay(for: now)) ?? now
+            return PlannedDay(date: date, items: TrainingCalendar.items(facts), minutes: minutes)
+        }
+        AppLanguage.$probe.withValue(Self.standIn) {
+            let legs = day({ $0.plannedWorkout = ("Legs", 45) }, minutes: 45)
+            let off = day { $0.off = "Away" }
+            let practice = day({ $0.plannedWorkout = ("Upper body", 40); $0.practiceScheduled = "16:00" }, minutes: 40)
+            for (before, after) in [(legs, off), (off, legs), (legs, practice), (practice, legs)] {
+                let change = PlanChange(date: before.date, before: before, after: after)
+                let name = PlanChanges.dayName(change.date, calendar: calendar, now: now)
+                XCTAssertEqual(english(in: PlanChanges.line(change, calendar: calendar, now: now), names: [name]), [])
+            }
+        }
+        // The helper itself: every piece on its own, the athlete's own words untouched.
+        AppLanguage.$probe.withValue({ $0 == "Legs" ? "Beine" : nil }) {
+            XCTAssertEqual(["Legs", "Coach Ali"].said(" · "), "Beine · Coach Ali")
+        }
+    }
+
     func testThePlansReasonsAreOneLanguage() {
         XCTAssertGreaterThan(Self.known.count, 3000, "the word list was not found")
         var left: [String: String] = [:]

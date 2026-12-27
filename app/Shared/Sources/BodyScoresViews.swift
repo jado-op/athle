@@ -289,7 +289,7 @@ struct BodyScoreDetail: View {
                 HStack(spacing: Space.s) {
                     MuscleScoreBox(score: muscle.score)
                     VStack(alignment: .leading, spacing: Space.xxs) {
-                        Text("\(muscle.label) · \(muscle.word)").font(.body).foregroundStyle(AppTheme.ink)
+                        Text([muscle.label, muscle.word].said(" · ")).font(.body).foregroundStyle(AppTheme.ink)
                         Text(muscle.reason).font(.footnote).foregroundStyle(AppTheme.secondaryText)
                     }
                     Spacer(minLength: 0)

@@ -434,10 +434,10 @@ struct PlanStepRow: View {
         parts.append(title)
         if let detail { parts.append(detail) }
         switch row.state {
-        case .done: parts.append("done")
-        case .now: parts.append("next")
+        case .done: parts.append(tr("done"))
+        case .now: parts.append(tr("next"))
         case .open, .info: break
         }
-        return parts.joined(separator: ", ")
+        return parts.said(", ")
     }
 }

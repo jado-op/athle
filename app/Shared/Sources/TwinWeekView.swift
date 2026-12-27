@@ -438,7 +438,7 @@ struct TwinWeekView: View {
     private func readyText(_ days: Int) -> String {
         if days <= 1 { return "Ready tomorrow" }
         let day = Calendar.current.date(byAdding: .day, value: days, to: Calendar.current.startOfDay(for: .now)) ?? .now
-        return "Ready " + day.formatted(.dateTime.weekday(.wide))
+        return tr("Ready \(day.formatted(.dateTime.weekday(.wide)))")
     }
 
     private func chart(_ stat: TwinWeek.Stat) -> some View {

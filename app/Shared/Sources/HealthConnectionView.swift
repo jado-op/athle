@@ -73,11 +73,11 @@ struct HealthConnectionView: View {
                 switch model.phase {
                 case .ready:
                     BigFigure("\(model.widgets.count)", unit: model.widgets.count == 1 ? "insight" : "insights", size: 52)
-                    Text(model.sections.map(\.category.title).joined(separator: " · "))
+                    Text(model.sections.map(\.category.title).said(" · "))
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                     if !sources.isEmpty {
-                        Text("From " + sources.prefix(4).joined(separator: ", ") + ".")
+                        Text(tr("From \(sources.prefix(4).joined(separator: ", "))."))
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
@@ -140,7 +140,7 @@ struct HealthConnectionView: View {
                 Text(tr("\(workout.activity) · \(workout.minutes) min"))
                     .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                     .foregroundStyle(AppTheme.ink)
-                Text("\(workout.start.formatted(.dateTime.weekday(.abbreviated).hour().minute())) · \(workout.source ?? "Health")")
+                Text("\(workout.start.formatted(.dateTime.weekday(.abbreviated).hour().minute())) · \(workout.source ?? tr("Health"))")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
                     .lineLimit(1)

@@ -438,7 +438,7 @@ struct WorkoutTabView: View {
             if showingReason {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     Text(recommendedSession?.explanation?.summary ?? reason)
-                    if !focusTags.isEmpty { Text(focusTags.joined(separator: " · ")).font(.footnote) }
+                    if !focusTags.isEmpty { Text(focusTags.said(" · ")).font(.footnote) }
                 }
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.ink.opacity(0.8))

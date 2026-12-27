@@ -112,7 +112,7 @@ struct MeView: View {
                         menuRow(athlete.sports.count > 1 ? "Sports" : "Sport & position", icon: sportInfo.map { SportIcon.name(for: $0.slug) } ?? "sportscourt.fill", tint: AppTheme.brand,
                                 detail: athlete.sports.count > 1
                                     ? tr("\(athlete.sports.count) sports")
-                                    : [sportInfo?.name, positionName].compactMap { $0 }.joined(separator: " · ")) { activeSheet = .sports }
+                                    : [sportInfo?.name, positionName].compactMap { $0 }.said(" · ")) { activeSheet = .sports }
                         menuDivider
                         menuRow("Practice schedule", icon: "calendar.badge.clock", tint: AppTheme.orange,
                                 detail: practiceDetail) { activeSheet = .schedule }
@@ -980,7 +980,7 @@ struct CheckInHistoryView: View {
         let sore = checkIn.soreness >= 4 ? "very sore" : (checkIn.soreness == 3 ? "sore" : (checkIn.soreness == 2 ? "a little sore" : "not sore"))
         let energy = checkIn.energy >= 4 ? "good energy" : (checkIn.energy <= 2 ? "low energy" : "okay energy")
         let stress = checkIn.stress >= 4 ? "stressed" : (checkIn.stress == 1 ? "calm" : "okay mood")
-        return [sleep, sore, energy, stress].joined(separator: " · ")
+        return [sleep, sore, energy, stress].said(" · ")
     }
 }
 

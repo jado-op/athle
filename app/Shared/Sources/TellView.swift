@@ -667,7 +667,7 @@ struct TellView: View {
         case .competition(let date, let kind, let note, let time):
             return tr("Add a \(kindWord(kind)) · \(day(date, time: time))\(note.map { " · \($0)" } ?? "")")
         case .pain(let areas, let level):
-            let names = areas.compactMap { PainArea(rawValue: $0)?.title.lowercased() }.joined(separator: ", ")
+            let names = areas.compactMap { PainArea(rawValue: $0)?.title.lowercased() }.said(", ")
             return tr("Report pain: \(names) (\((PainLevel(rawValue: level) ?? .some).title.lowercased()))")
         case .headKnock:
             return tr("Pause training — possible head injury")

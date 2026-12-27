@@ -245,7 +245,7 @@ struct LibraryRow: View {
                     .foregroundStyle(AppTheme.ink)
                     .multilineTextAlignment(.leading)
                     .lineLimit(2)
-                Text("\(item.kind == "drill" ? "Drill" : "Exercise") · \(DoseFormatter.text(item.defaultDose))")
+                Text("\(item.kind == "drill" ? tr("Drill") : tr("Exercise")) · \(DoseFormatter.text(item.defaultDose))")
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
                 if item.profile != nil {
@@ -517,13 +517,13 @@ struct ItemDetailView: View {
                             .frame(height: 190)
                     }
                     .frame(maxWidth: .infinity)
-                    Text(muscleNames.joined(separator: ", "))
+                    Text(muscleNames.said(", "))
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
                 }
                 .cardStyle()
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(tr("Muscles worked: \(muscleNames.joined(separator: ", "))"))
+                .accessibilityLabel(tr("Muscles worked: \(muscleNames.said(", "))"))
 
                 if !item.equipment.isEmpty {
                     listCard("Equipment", item.equipment.map(displayName(forSlug:)), icon: "bag")
@@ -572,7 +572,7 @@ struct ItemDetailView: View {
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.ink.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
-                let helpLine: String? = helps.isEmpty ? nil : tr("Helps: \(helps.joined(separator: ", "))")
+                let helpLine: String? = helps.isEmpty ? nil : tr("Helps: \(helps.said(", "))")
                 let energyLine: String? = profile.energySystem.map { tr("Energy: \($0.title.lowercased())") }
                 let extras: [String] = [helpLine, energyLine].compactMap { $0 }
                 if !extras.isEmpty {

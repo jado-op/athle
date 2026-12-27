@@ -975,7 +975,7 @@ struct CampusLessonPlayer: View {
         guard let step, case .question(let q) = step else { return "" }
         switch q {
         case .choice(_, let options, let answer, let explain): return "\(options[answer])\n\(explain)"
-        case .trueFalse(_, let answer, let explain): return "\(answer ? "True" : "False")\n\(explain)"
+        case .trueFalse(_, let answer, let explain): return "\(answer ? tr("True") : tr("False"))\n\(explain)"
         case .fill(_, _, _, let answer, let explain): return "\(answer)\n\(explain)"
         case .match: return ""
         }

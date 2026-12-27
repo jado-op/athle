@@ -249,7 +249,7 @@ enum TwinKnowledgeStore {
         var parts = [countedNoun(checkIns, "check-in"), countedNoun(workouts, "workout")]
         if practices > 0 { parts.append(countedNoun(practices, "practice")) }
         if games > 0 { parts.append(countedNoun(games, "competition")) }
-        let summary = "Your first week: " + PlanExplanation.list(parts) + "."
+        let summary = tr("Your first week: \(PlanExplanation.list(parts)).")
         let learned = visible(knowledge, state: state)
         return TwinLetter(month: "week1", monthName: "Your first week", learned: Array(learned.prefix(3)),
                           unsure: Array(TwinPage.stillLearning(knowledge.learning, limit: 3)), summary: summary)

@@ -204,6 +204,7 @@
 "%@ is off" = "%@: cancelado";
 "%@ is up %@." = "%@ subiu %@.";
 "%@ items" = "%@ itens";
+"%@ jumps" = "%@ saltos";
 "%@ kcal" = "%@ kcal";
 "%@ last %@" = "%@ pela última vez %@";
 "%@ leave you sore for %@ — far more than training does." = "%@ deixam você dolorido por %@, muito mais do que o treino.";
@@ -212,6 +213,7 @@
 "%@ lessons" = "%@ lições";
 "%@ lessons to refresh" = "%@ lições para revisar";
 "%@ light on the legs" = "%@ leve para as pernas";
+"%@ load" = "Carga: %@";
 "%@ logged" = "%@ registradas";
 "%@ longer" = "%@ a mais";
 "%@ lower" = "%@ mais baixo";
@@ -447,6 +449,7 @@
 "1 exercise left out: %@" = "1 exercício deixado de fora: %@";
 "1 game ahead" = "1 jogo pela frente";
 "1 is ready for hard work, 4 is just trained hard." = "1 é pronto para trabalho pesado, 4 é acabou de treinar forte.";
+"1 jump" = "1 salto";
 "1 minute" = "1 minuto";
 "1 mobility session" = "1 sessão de mobilidade";
 "1 more exercise left out for your %@" = "Mais 1 exercício deixado de fora pela sua região: %@";
@@ -1005,6 +1008,7 @@
 "All saved" = "Tudo salvo";
 "All time" = "Todo o período";
 "All workouts" = "Todos os treinos";
+"All year" = "O ano todo";
 "All your health insights" = "Todos os seus insights de saúde";
 "All your main lifts are going up." = "Todos os seus levantamentos principais estão subindo.";
 "All-out with full rest — stop when you start to slow down." = "Máximo com descanso completo: pare quando começar a desacelerar.";
@@ -1346,7 +1350,7 @@
 "Body" = "Corpo";
 "Body map" = "Mapa do corpo";
 "Body map and weekly training updated" = "Mapa do corpo e treino semanal atualizados";
-"Body map. Most trained: " = "Mapa do corpo. Mais treinados: ";
+"Body map. Most trained: %@" = "Mapa do corpo. Mais treinados: %@";
 "Body map: nothing trained yet" = "Mapa do corpo: nada treinado ainda";
 "Body temperature" = "Temperatura corporal";
 "Body very tired in the evening" = "Corpo muito cansado à noite";
@@ -2106,7 +2110,7 @@
 "English, German, Spanish, French, Portuguese, Italian and Japanese. Change it in Me → Settings → Language." = "Inglês, alemão, espanhol, francês, português, italiano e japonês. Mude em Perfil → Ajustes → Idioma.";
 "Enjoy my sport more" = "Aproveitar mais meu esporte";
 "Enjoyed it? (optional)" = "Gostou? (opcional)";
-"Enjoyed: " = "Gostou: ";
+"Enjoyed: %@" = "Gostou: %@";
 "Enjoyment" = "Prazer";
 "Enjoyment and belonging keep athletes in sport." = "Prazer e pertencimento mantêm os atletas no esporte.";
 "Enjoyment and getting better make motivation last." = "Prazer e evolução fazem a motivação durar.";
@@ -2225,6 +2229,7 @@
 "Eyes" = "Olhos";
 "Faigenbaum et al. / NSCA (2009). Youth Resistance Training: Updated Position Statement. JSCR 23(S5)." = "Faigenbaum et al. / NSCA (2009). Youth Resistance Training: Updated Position Statement. JSCR 23(S5).";
 "Fainting, chest pain or trouble breathing: stop now and tell an adult. If it doesn't pass quickly, call the emergency number." = "Desmaio, dor no peito ou dificuldade para respirar: pare agora e avise um adulto. Se não passar rápido, ligue para a emergência.";
+"Fall season" = "Temporada de outono";
 "Falling asleep" = "Adormecer";
 "Falling asleep faster after drinking means you sleep better." = "Adormecer mais rápido depois de beber significa que você dorme melhor.";
 "False" = "Falso";
@@ -2409,7 +2414,7 @@
 "Frequent injuries and illness" = "Lesões e doenças frequentes";
 "Fresh" = "Descansado";
 "Fresh, with full rest" = "Descansado, com descanso completo";
-"Fresh: " = "Descansado: ";
+"Fresh: %@" = "Descansado: %@";
 "Freya, 16, a dancer, was very flexible but kept rolling her ankle. Adding strength in her end ranges — controlled balance and calf work — made her landings much more stable." = "Freya, 16, dançarina, era muito flexível, mas torcia o tornozelo toda hora. Somar força nas extremidades da amplitude (equilíbrio controlado e trabalho de panturrilha) deixou as aterrissagens dela muito mais estáveis.";
 "Friday" = "Sexta-feira";
 "Friends" = "Amigos";
@@ -2418,9 +2423,9 @@
 "Friends, family, hobbies and rest make you a healthier person and, over time, a better athlete. Your identity is more than your sport." = "Amigos, família, hobbies e descanso deixam você uma pessoa mais saudável e, com o tempo, um atleta melhor. Sua identidade é mais que o seu esporte.";
 "Friends, school and interests make you more resilient." = "Amigos, escola e interesses deixam você mais resiliente.";
 "From" = "De";
-"From " = "De ";
 "From %@" = "De %@";
-"From Apple Health · " = "Do Apple Health · ";
+"From %@." = "De %@.";
+"From Apple Health" = "Do Apple Health";
 "From Apple Health · stays on this phone" = "Do Apple Health · fica neste celular";
 "From Apple Health, compared only with your own usual, never a diagnosis." = "Do Apple Health, comparado só com o seu próprio habitual, nunca um diagnóstico.";
 "From a teammate or coach" = "De um colega ou treinador";
@@ -3023,7 +3028,7 @@
 "In the water" = "Na água";
 "In their twenties" = "Aos vinte e poucos anos";
 "In your plan" = "No seu plano";
-"In your plan: " = "No seu plano: ";
+"In your plan: %@" = "No seu plano: %@";
 "In your training" = "No seu treino";
 "In your training calendar" = "No seu calendário de treino";
 "In your twin" = "No seu Twin";
@@ -3282,7 +3287,7 @@
 "Learn the rules deeply" = "Aprenda as regras a fundo";
 "Learn why it works" = "Entenda por que funciona";
 "Learn why it works." = "Entenda por que funciona.";
-"Learned: " = "Aprendido: ";
+"Learned: %@" = "Aprendido: %@";
 "Learning" = "Aprendendo";
 "Learning next" = "Aprendendo a seguir";
 "Learning paths in Campus" = "Trilhas de aprendizado no Campus";
@@ -3724,7 +3729,7 @@
 "Muscle readiness" = "Prontidão muscular";
 "Muscle readiness 1–4" = "Prontidão muscular 1–4";
 "Muscle readiness 4" = "Prontidão muscular 4";
-"Muscle readiness, 1 ready to 4 most tired: " = "Prontidão muscular, 1 pronto a 4 mais cansado: ";
+"Muscle readiness, 1 ready to 4 most tired: %@" = "Prontidão muscular, 1 pronto a 4 mais cansado: %@";
 "Muscle readiness: 1 is ready, 4 is most tired." = "Prontidão muscular: 1 é pronto, 4 é mais cansado.";
 "Muscle soreness a day or two after a hard session is normal: dull, spread out, and it eases as you warm up. Pain that is sharp, in one spot, in a joint or bone, or getting worse as you move is a warning." = "A dor muscular um ou dois dias depois de uma sessão pesada é normal: surda, espalhada, e diminui conforme você aquece. Dor aguda, em um ponto, em uma articulação ou osso, ou que piora ao se mexer é um alerta.";
 "Muscle soreness a day or two after hard training is normal and fades." = "A dor muscular um ou dois dias depois de um treino pesado é normal e passa.";
@@ -3778,7 +3783,7 @@
 "Needed an answer first" = "Precisava de uma resposta primeiro";
 "Needing caffeine to get through practice usually means…" = "Precisar de cafeína para aguentar o treino da equipe geralmente significa…";
 "Needing it to train is a sign to fix sleep and food." = "Precisar dela para treinar é sinal para corrigir sono e comida.";
-"Needs " = "Precisa de ";
+"Needs %@" = "Precisa de %@";
 "Needs a coach with you" = "Precisa de um treinador com você";
 "Needs a watch" = "Precisa de um relógio";
 "Needs equipment you don't have" = "Precisa de equipamento que você não tem";
@@ -4706,9 +4711,9 @@
 "Reading…" = "Lendo…";
 "Reads how long you actually slept, so your morning check-in fills itself in instead of you guessing." = "Lê quanto tempo você realmente dormiu, para o check-in matinal se preencher sozinho em vez de você chutar.";
 "Ready" = "Pronto";
-"Ready " = "Pronto ";
+"Ready %@" = "Pronto %@";
 "Ready for hard work again" = "Pronto para treino pesado de novo";
-"Ready for hard work again: " = "Pronto para treino pesado de novo: ";
+"Ready for hard work again: %@." = "Pronto para treino pesado de novo: %@.";
 "Ready for your team" = "Pronto para o seu time";
 "Ready in %@ days" = "Pronto em %@ dias";
 "Ready now" = "Pronto agora";
@@ -4722,7 +4727,7 @@
 "Reasonable too" = "Também razoável";
 "Rebounding" = "Rebote";
 "Recent decisions" = "Decisões recentes";
-"Recently trained: " = "Treinado recentemente: ";
+"Recently trained: %@." = "Treinado recentemente: %@.";
 "Recognise, release," = "Reconheça, solte,";
 "Recognise, release, refocus" = "Reconheça, solte, refoque";
 "Recognise, release, refocus." = "Reconheça, solte, refoque.";
@@ -5521,6 +5526,7 @@
 "Spread protein across the day — about" = "Distribua a proteína ao longo do dia — cerca de";
 "Spread protein over 3–5 meals." = "Distribua a proteína em 3–5 refeições.";
 "Spreading meals and snacks through the day helps you eat enough." = "Distribuir refeições e lanches ao longo do dia ajuda a comer o suficiente.";
+"Spring season" = "Temporada de primavera";
 "Sprint 5 m to one side and touch the line, 10 m to the other and touch it, then 5 m back through the middle." = "Corra 5 m para um lado e toque a linha, 10 m para o outro e toque, depois 5 m de volta pelo meio.";
 "Sprint drills (A-skips, B-skips), short sprints with good form, and strength training all improve running — and help prevent hamstring and calf injuries." = "Exercícios de sprint (A-skips, B-skips), sprints curtos com boa técnica e treino de força melhoram a corrida — e ajudam a prevenir lesões nos posteriores e na panturrilha.";
 "Sprint fresh, short and with full rest." = "Corra descansado, curto e com descanso completo.";
@@ -5626,7 +5632,7 @@
 "Still learning: %@." = "Ainda aprendendo: %@.";
 "Still there at bedtime" = "Ainda lá na hora de dormir";
 "Still to come" = "Ainda por vir";
-"Still unsure: " = "Ainda sem certeza: ";
+"Still unsure: %@." = "Ainda sem certeza: %@.";
 "Still very tired" = "Ainda muito cansado";
 "Stimulating content and time that disappears" = "Conteúdo estimulante e tempo que desaparece";
 "Stimulation, not just light" = "Estímulo, não só luz";
@@ -5737,6 +5743,7 @@
 "Subscription" = "Assinatura";
 "Sudden spikes are linked to injuries." = "Picos repentinos estão ligados a lesões.";
 "Suggested start" = "Início sugerido";
+"Summer season" = "Temporada de verão";
 "Sunday" = "Domingo";
 "Sundgot-Borgen & Torstveit, Clinical Journal of Sport Medicine, 2004" = "Sundgot-Borgen & Torstveit, Clinical Journal of Sport Medicine, 2004";
 "Supervised strength training with good technique is safe for teenagers." = "Treino de força supervisionado e com boa técnica é seguro para adolescentes.";
@@ -6636,7 +6643,7 @@
 "Warm-up only" = "Só aquecimento";
 "Warm-up only today. Play well." = "Só aquecimento hoje. Jogue bem.";
 "Warm-up sequence only — game day" = "Só a sequência de aquecimento — dia de jogo";
-"Warm-up: " = "Aquecimento: ";
+"Warm-up: %@" = "Aquecimento: %@";
 "Warming up the right way" = "Aquecer do jeito certo";
 "Warning signs" = "Sinais de alerta";
 "Was this your %@?" = "Foi o seu %@?";
@@ -7014,6 +7021,7 @@
 "Wind down" = "Desacelerar";
 "Winning depends on opponents, referees and luck. Goals that work focus on what you can control." = "Vencer depende dos adversários, dos árbitros e da sorte. Metas que funcionam focam no que você pode controlar.";
 "Winter icon in winter" = "Ícone de inverno no inverno";
+"Winter season" = "Temporada de inverno";
 "With %@'s coach and athletic trainer: where it hurts and when training was paused after a head injury. Never what you write." = "Com o treinador e o fisioterapeuta esportivo de %@: onde dói e quando o treino foi pausado após um traumatismo craniano. Nunca o que você escreve.";
 "With Pro you can also add, remove and reorder exercises and set your own sets, reps and rest." = "Com o Pro você também pode adicionar, remover e reordenar exercícios e definir suas próprias séries, repetições e descanso.";
 "With equipment" = "Com equipamento";
@@ -7045,7 +7053,7 @@
 "Workouts" = "Treinos";
 "Workouts from Apple Health with a distance" = "Treinos do Apple Health com distância";
 "Workouts from the last %@ days" = "Treinos dos últimos %@ dias";
-"Workouts lean towards " = "Os treinos se inclinam para ";
+"Workouts lean towards %@." = "Os treinos se inclinam para %@.";
 "Workouts on those days use only this. Your usual setup comes back by itself afterwards." = "Os treinos nesses dias usam só isto. Sua configuração habitual volta sozinha depois.";
 "Workouts you changed" = "Treinos que você alterou";
 "Workouts you sent" = "Treinos que você enviou";
@@ -7362,7 +7370,7 @@
 "Your first tests" = "Seus primeiros testes";
 "Your first three plays" = "Suas três primeiras jogadas";
 "Your first week" = "Sua primeira semana";
-"Your first week: " = "Sua primeira semana: ";
+"Your first week: %@." = "Sua primeira semana: %@.";
 "Your first workouts follow this. Change it anytime in Me." = "Seus primeiros treinos seguem isso. Mude quando quiser em Eu.";
 "Your four-week comparison starts after three weeks of logging." = "Sua comparação de quatro semanas começa depois de três semanas de registro.";
 "Your game is %@ days out — here's a focused %@-day run-in. " = "Seu jogo é daqui a %@ dias — aqui está uma preparação focada de %@ dias. ";
@@ -7443,7 +7451,7 @@
 "Your plan arrives here once, then everything works without your phone." = "Seu plano chega aqui uma vez, depois tudo funciona sem o iPhone.";
 "Your plan as it is" = "Seu plano como está";
 "Your plan as usual." = "Seu plano como de costume.";
-"Your plan changed for " = "Seu plano mudou para ";
+"Your plan changed for %@" = "Seu plano mudou para %@";
 "Your plan changed on %@ days" = "Seu plano mudou em %@ dias";
 "Your plan changes through the season — getting stronger before it, staying fresh during it, recovering after — based on these dates." = "Seu plano muda ao longo da temporada — mais forte antes dela, descansado durante, recuperando depois — com base nestas datas.";
 "Your plan changes with the season — this is why." = "Seu plano muda com a temporada — é por isso.";
@@ -7712,6 +7720,7 @@
 "different joints" = "articulações diferentes";
 "digital twin" = "Twin digital";
 "doctor or sports dietitian" = "médico ou nutricionista esportivo";
+"done" = "feito";
 "dry land" = "treino em terra";
 "dryland" = "treino em terra";
 "e.g. Call for the ball earlier" = "ex.: Peça a bola mais cedo";
@@ -7900,6 +7909,7 @@
 "neck into the shoulder blade" = "do pescoço até a escápula";
 "needs a few weeks" = "precisa de algumas semanas";
 "new workout" = "novo treino";
+"next" = "a seguir";
 "night" = "noite";
 "nights" = "noites";
 "nights from your watch" = "noites do seu relógio";

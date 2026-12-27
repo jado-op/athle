@@ -14,7 +14,7 @@ struct PlanEffectNote: View {
             Image(systemName: "calendar")
                 .font(.footnote)
                 .accessibilityHidden(true)
-            Text("In your plan: " + text)
+            Text(tr("In your plan: \(text)"))
                 .font(.subheadline.weight(.medium))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -373,7 +373,7 @@ struct TwinLetterCard: View {
                     }
                 }
                 if !letter.unsure.isEmpty {
-                    Text("Still unsure: " + letter.unsure.map { $0.question.lowercased() }.joined(separator: "; ") + ".")
+                    Text(tr("Still unsure: \(letter.unsure.map { AppLanguage.t($0.question).inSentence }.joined(separator: "; "))."))
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)

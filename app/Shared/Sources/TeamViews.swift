@@ -1026,7 +1026,7 @@ struct HealthLine: View {
                     .foregroundStyle(AppTheme.danger)
             }
             if let pain = health.pain {
-                Label(tr("Pain: \(pain.areas.joined(separator: ", "))\(pain.level.map { " (\(HealthLine.level($0)))" } ?? "") · \(HealthLine.day(pain.day))"), systemImage: "bandage.fill")
+                Label(tr("Pain: \(pain.areas.said(", "))\(pain.level.map { " (\(HealthLine.level($0)))" } ?? "") · \(HealthLine.day(pain.day))"), systemImage: "bandage.fill")
                     .foregroundStyle(AppTheme.danger)
             }
         }

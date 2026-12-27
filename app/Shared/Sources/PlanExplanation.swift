@@ -147,7 +147,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         add("Why train today?", whyToday)
         // 2. Why this session type?
         if !day.painAreas.isEmpty {
-            let areas = day.painAreas.map { $0.title.lowercased() }.sorted().joined(separator: ", ")
+            let areas = day.painAreas.map { AppLanguage.t($0.title.lowercased()) }.sorted().joined(separator: ", ")
             add("What about the pain?", tr("Nothing today loads your \(areas). Train around it, not through it — if it's sharp, swelling or getting worse, stop and get it checked."))
         }
         add("Why this kind of session?", sessionTypeReason(decision, r))

@@ -144,7 +144,7 @@ struct AcademyHomeView: View {
         }
         parts.append(AthleteStats.sportName(athlete))
         parts.append(AthleteStats.phaseLabel(PhaseCalculator.phase(today: .now, seasonStart: sport.seasonStart, seasonEnd: sport.seasonEnd)))
-        return parts.joined(separator: " · ")
+        return parts.said(" · ")
     }
 
     private var visibleLines: [KnowledgeLine] { TwinKnowledgeStore.visible(knowledge, state: state) }
@@ -452,7 +452,7 @@ struct AcademyHomeView: View {
         return VStack(alignment: .leading, spacing: Space.xs) {
             // Whose twin, then one quiet line: the sport, the season, how much it has seen.
             Headline([.strong(name.isEmpty ? "Your twin" : name)], size: 36)
-            Text(headerFacts.joined(separator: " · "))
+            Text(headerFacts.said(" · "))
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -657,7 +657,7 @@ struct AcademyHomeView: View {
                 Text("Your goals")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
-                Text("Workouts lean towards " + goals.joined(separator: ", ").lowercased() + ".")
+                Text(tr("Workouts lean towards \(goals.map { AppLanguage.t($0).inSentence }.joined(separator: ", "))."))
                     .font(.body)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)

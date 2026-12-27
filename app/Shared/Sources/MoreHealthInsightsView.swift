@@ -116,7 +116,7 @@ struct MoreHealthInsightsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Headline([.soft("More insights into "), .strong("your health.")], size: 34)
                 if let measured = HealthTime.updated(model.snapshot.lastMeasured, prefix: "last measured") {
-                    Text("From Apple Health · " + measured)
+                    Text(["From Apple Health", measured].said(" · "))
                         .font(.footnote)
                         .foregroundStyle(AppTheme.quietText)
                         .padding(.top, Space.xs)

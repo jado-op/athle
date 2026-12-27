@@ -122,7 +122,7 @@ public struct ExerciseProfile: Codable, Sendable, Hashable {
     /// "Power · glutes, quads" — what an exercise row says it trains.
     public var trainsLabel: String {
         let names = primaryMuscles.prefix(2).map(FocusMuscle.title)
-        return names.isEmpty ? trains.title : "\(trains.title) · \(names.joined(separator: ", "))"
+        return names.isEmpty ? trains.title : "\(AppLanguage.t(trains.title)) · \(names.said(", "))"
     }
 
     /// Whether it trains a muscle group (the body map's), as a main or helping mover.

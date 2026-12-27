@@ -89,7 +89,7 @@ struct SportChooser: View {
                     selection = sport.slug
                 } label: {
                     OptionRow(
-                        title: sport.name, subtitle: SeasonDefaults.label(sport.season) + " season",
+                        title: sport.name, subtitle: SeasonDefaults.label(sport.season),
                         systemImage: SportIcon.name(for: sport.slug), isSelected: selection == sport.slug
                     )
                 }
@@ -149,7 +149,7 @@ struct PositionChooser: View {
                     OptionRow(
                         title: position.name,
                         subtitle: position.qualityProfile.sorted { $0.value > $1.value }.prefix(2)
-                            .compactMap { qualitiesBySlug[$0.key]?.shortName }.joined(separator: " · "),
+                            .compactMap { qualitiesBySlug[$0.key]?.shortName }.said(" · "),
                         systemImage: "person.fill.checkmark", isSelected: selection == position.slug
                     )
                 }

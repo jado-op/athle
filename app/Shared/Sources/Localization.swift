@@ -271,6 +271,14 @@ public extension View {
 }
 #endif
 
+public extension Sequence where Element == String {
+    /// Several short texts in one line ("Legs · Power"), each said in the athlete's language. A joined line is never
+    /// found as a whole again, so its pieces have to be looked up before they are joined.
+    func said(_ separator: String) -> String {
+        map { AppLanguage.t($0) }.joined(separator: separator)
+    }
+}
+
 public extension String {
     /// A name inside a sentence ("your soccer season"): lowercased, except in German, where nouns keep their capital.
     var inSentence: String { AppLanguage.current == "de" ? self : lowercased() }

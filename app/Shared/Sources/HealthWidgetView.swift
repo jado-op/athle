@@ -34,11 +34,11 @@ enum HealthTime {
     static func updated(_ date: Date?, prefix: String = "Updated", now: Date = .now) -> String? {
         guard let date else { return nil }
         let calendar = Calendar.current
-        if calendar.isDate(date, inSameDayAs: now) { return prefix + " " + date.formatted(date: .omitted, time: .shortened) }
+        if calendar.isDate(date, inSameDayAs: now) { return AppLanguage.t(prefix) + " " + date.formatted(date: .omitted, time: .shortened) }
         if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: yesterday) {
-            return prefix + " yesterday"
+            return AppLanguage.t(prefix) + " " + AppLanguage.t("yesterday")
         }
-        return prefix + " " + date.formatted(.dateTime.month(.abbreviated).day())
+        return AppLanguage.t(prefix) + " " + date.formatted(.dateTime.month(.abbreviated).day())
     }
 }
 
@@ -765,7 +765,7 @@ struct HealthMetricDetail: View {
                     }
                     .cardStyle()
                     Text(([series.latestSource.map { tr("Recorded by \($0)") }, HealthTime.updated(summary.currentDate)].compactMap { $0 }
-                           + ["From Apple Health, compared only with your own usual, never a diagnosis."]).joined(separator: " · "))
+                           + ["From Apple Health, compared only with your own usual, never a diagnosis."]).said(" · "))
                         .font(.footnote)
                         .foregroundStyle(AppTheme.quietText)
                         .fixedSize(horizontal: false, vertical: true)

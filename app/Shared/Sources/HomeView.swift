@@ -1805,10 +1805,10 @@ struct HomeView: View {
     /// "Normal load · 12 exercises": the hero's one data line.
     private func loadLine(_ session: GeneratedSession) -> String {
         var parts: [String] = []
-        parts.append(loadWord == "Optional" ? "Optional" : loadWord + " load")
+        parts.append(loadWord == "Optional" ? "Optional" : tr("\(loadWord) load"))
         if session.decision == nil { parts.append(tr("\(session.items.count) exercises")) }
         if let tag = focusTag, tag != "Lighter today" { parts.append(tag) }
-        return parts.joined(separator: " · ")
+        return parts.said(" · ")
     }
 
     private var loadWord: String {
@@ -1870,12 +1870,12 @@ struct HomeView: View {
     private func qualityLine(_ session: GeneratedSession) -> String? {
         if session.decision != nil {
             // What the finished workout trains, not only what the day was planned for.
-            let line = session.focusQualities.compactMap(Capacity.init(rawValue:)).prefix(3).map(\.title).joined(separator: " · ")
+            let line = session.focusQualities.compactMap(Capacity.init(rawValue:)).prefix(3).map(\.title).said(" · ")
             return line.isEmpty ? nil : line.prefix(1).uppercased() + line.dropFirst()
         }
         var seen: Set<String> = []
         let names = session.focusQualities.compactMap { qualitiesBySlug[$0]?.shortName }.filter { seen.insert($0).inserted }
-        return names.count > 1 ? names.prefix(3).joined(separator: " · ") : nil
+        return names.count > 1 ? names.prefix(3).said(" · ") : nil
     }
 
     private var focusTag: String? {
