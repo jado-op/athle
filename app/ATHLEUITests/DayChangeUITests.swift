@@ -40,9 +40,14 @@ final class DayChangeUITests: XCTestCase {
     func testTryItKeepTheOldPlanThenTheNewOneAndTakeItBack() {
         var app = launch()
         let row = app.buttons["day-change-open"].firstMatch
-        for _ in 0..<8 where !(row.exists && row.isHittable) { app.swipeUp() }
-        XCTAssertTrue(row.waitForExistence(timeout: 10), "the Workout tab has no way in")
-        row.tap()
+        XCTAssertTrue(row.waitForExistence(timeout: 30), "the Workout tab has no way in")
+        // What an earlier test kept would stand over the workout: this one starts from the plan as it was.
+        let leftover = app.buttons["day-change-undo"].firstMatch
+        if leftover.exists {
+            tapAboveTabBar(leftover, app)
+            XCTAssertTrue(leftover.waitForNonExistence(timeout: 20))
+        }
+        tapAboveTabBar(row, app)
 
         let keep = app.buttons["day-change-keep"].firstMatch
         XCTAssertTrue(keep.waitForExistence(timeout: 15), "the page did not open; on screen: \(onScreen(app))")
@@ -62,14 +67,14 @@ final class DayChangeUITests: XCTestCase {
         let undo = app.buttons["day-change-undo"].firstMatch
         XCTAssertFalse(undo.exists, "nothing was kept, so there is nothing to take back")
 
-        row.tap()
+        tapAboveTabBar(row, app)
         tap(app, "No gym", "the page opens again")
         tap(app, "25 minutes", "the times are listed")
         waitUntilEnabled(keep, "the plan for both, again")
         keep.tap()
         XCTAssertTrue(undo.waitForExistence(timeout: 30), "a kept change is named over the workout and can be taken back")
-        for _ in 0..<10 where !undo.isHittable { Thread.sleep(forTimeInterval: 0.5) }
-        XCTAssertTrue(undo.isHittable, "the page goes to what changed, without scrolling and not behind the tab bar")
+        for _ in 0..<10 where !(undo.isHittable && isClearOfTabBar(undo, app)) { Thread.sleep(forTimeInterval: 0.5) }
+        XCTAssertTrue(undo.isHittable && isClearOfTabBar(undo, app), "the page goes to what changed, without scrolling and not behind the tab bar")
         let words = app.buttons["day-change-edit"].firstMatch
         XCTAssertTrue(words.exists && words.label.contains("No gym · 25 minutes"), "what was kept is said in the athlete's words; it says \(words.label)")
         XCTAssertFalse(keep.exists, "the page closes by itself")
@@ -79,8 +84,7 @@ final class DayChangeUITests: XCTestCase {
         let again = app.buttons["day-change-undo"].firstMatch
         XCTAssertTrue(again.waitForExistence(timeout: 30), "after a restart the change can no longer be taken back")
         screenshot(app, "after-restart")
-        for _ in 0..<6 where !again.isHittable { app.swipeUp() }
-        again.tap()
+        tapAboveTabBar(again, app)
         XCTAssertTrue(app.staticTexts["Taken back. Your plan is as it was."].waitForExistence(timeout: 20))
         XCTAssertFalse(again.exists)
     }
@@ -103,8 +107,7 @@ final class DayChangeUITests: XCTestCase {
         let words = app.buttons["day-change-edit"].firstMatch
         XCTAssertTrue(words.waitForExistence(timeout: 30), "what was told doesn't stand over the workout")
         XCTAssertTrue(words.label.contains("No gym") && words.label.contains("25 minutes"), "it says \(words.label)")
-        for _ in 0..<6 where !words.isHittable { app.swipeUp() }
-        words.tap()
+        tapAboveTabBar(words, app)
         let again = app.buttons["day-change-keep"].firstMatch
         XCTAssertTrue(again.waitForExistence(timeout: 15), "the change did not open again")
         tap(app, "No gym", "one answer can be taken back")

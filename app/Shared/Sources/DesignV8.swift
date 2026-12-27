@@ -547,6 +547,7 @@ struct PillTabBar: View {
                 }
                 .buttonStyle(.pressable)
                 .accessibilityLabel(item.title)
+                .accessibilityIdentifier("tab-\(item.title.lowercased())")
                 .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
             }
         }

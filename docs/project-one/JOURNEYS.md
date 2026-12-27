@@ -46,9 +46,14 @@ The walk through this page failed once on `5376da6` (the page didn't open after 
 Both failures look alike (a tap soon after the start, the page doesn't open), so they may share a cause: the work the app does right after launch is the first place to look. Not shown yet.
 
 **Measured since** (run 52076821365): the same two taps made as early as possible after a start, 60 times on a quiet simulator and 60 times
-with every processor kept busy, fresh installs and returns from the background included. All 120 opened their page (slowest 3.9 s). In
-the samples of the first seconds the app's own longest piece of work on the main thread is about a quarter of a second. So no lost tap could be shown,
-and none is ruled out: both rounds had the exercise library, the two failing runs had none. That round is being repeated without it.
+with every processor kept busy, fresh installs and returns from the background included. All 120 opened their page (slowest 3.9 s), and in the samples of
+the first seconds the app's own longest piece of work on the main thread is about a quarter of a second.
+
+**Then it happened again, with the screen written down** (run 52087242263, `testTryItKeep…`): after the tap the app stood on **Campus**. The test before it
+had left a kept change over the workout, which pushes the row "Something different today?" down behind the floating tab bar. XCTest calls such a row tappable and taps
+its middle, and there the bar is. A person sees the bar and scrolls first, so this is a fault of the test, not of the app. "Training"
+on Campus also stands right at the bar's edge, so the two older failures fit the same cause; they kept no record of the screen, so for them it stays likely, not proven.
+The tests now scroll a button clear of the bar before they tap it, and `LaunchTapsUITests.testATapBehindTheTabBar` shows where such a tap goes.
 
 **A third failure had a proven cause in the app** (run 52082259461, "told two things"). A page that is open when the exercise library
 arrives never noticed it, and Tell ATHLE then offered "Apply 2 changes" without showing the plan first. An athlete meets this on a new

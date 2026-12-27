@@ -17,6 +17,39 @@ final class LaunchTapsUITests: XCTestCase {
         for round in 0..<rounds { for journey in journeys { for warm in [false, true] { run(journey, round: round, warm: warm) } } }
     }
 
+    /// Where the two buttons stand at launch, then a row put behind the tab bar on purpose: does XCTest still call it
+    /// hittable, and where does the tap go?
+    func testATapBehindTheTabBar() throws {
+        guard ProcessInfo.processInfo.environment["AOS_TAPS"] != nil else { throw XCTSkip("only in launch-taps.yml") }
+        func open(_ tab: String) -> XCUIApplication {
+            let app = XCUIApplication()
+            app.terminate()
+            app.launchArguments = ["-demoData", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", tab]
+            app.launch()
+            return app
+        }
+        for j in journeys {
+            let app = open(j.tab)
+            let button = app.buttons[j.button].firstMatch
+            guard button.waitForExistence(timeout: 30), let top = tabBarTop(app) else { note("stands \(j.name) result=no-button", app); continue }
+            note("stands \(j.name) y=\(Int(button.frame.minY)) middle=\(Int(button.frame.midY)) end=\(Int(button.frame.maxY)) bar=\(Int(top))", app)
+        }
+        let app = open("workout")
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Training calendar")).firstMatch
+        guard row.waitForExistence(timeout: 30), let top = tabBarTop(app) else { return note("behind result=no-row", app) }
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        for _ in 0..<40 where abs(row.frame.midY - (top + 32)) > 12 {
+            let by = max(-200, min(200, top + 32 - row.frame.midY))
+            from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: by)))
+        }
+        let middle = Int(row.frame.midY), hittable = row.isHittable
+        picture(app, "behind-before")
+        row.tap()
+        Thread.sleep(forTimeInterval: 3)
+        let tab = ["home", "twin", "campus", "workout"].first { app.buttons["tab-\($0)"].firstMatch.isSelected } ?? "covered"
+        note("behind middle=\(middle) bar=\(Int(top)) hittable=\(hittable) tab-after=\(tab)", app)
+    }
+
     private func run(_ j: Journey, round: Int, warm: Bool) {
         let app = XCUIApplication()
         app.terminate()
@@ -34,7 +67,7 @@ final class LaunchTapsUITests: XCTestCase {
         let button = app.buttons[j.button].firstMatch
         guard button.waitForExistence(timeout: 30) else { return note("\(j.name) round=\(round) warm=\(warm) result=no-button", app) }
         let seen = at()
-        for _ in 0..<8 where !button.isHittable { app.swipeUp() }
+        bringAboveTabBar(button, app)
         let before = button.frame
         let tapAt = Date()
         button.tap()
