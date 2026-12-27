@@ -64,9 +64,9 @@ Read against `master` (`5ac4cbc`) and Jacob's `claude/ux-fixes` (`4971bba`) on 2
 | **C** | Real-app tests: ill athlete, head injury | `c78dd52` | Ours only, tests only. Applies cleanly to both |
 | **D** | Why were reps missing · next season · no more "stalled" | `3ca5e95`, `08096c6` | Ours only. Waits for B |
 | **E** | Large text wraps, pictures without a release | `3e47e3c`, `8ae640c` | Ours only. Independent |
-| **F** | Something different today? | `fb3930a` and what follows | Ours only. **Jacob's `ChangeTodaySheet` asks the same question without preview or undo; there should be one.** Proposal: his sheet stays the door and opens this preview. **Only after Jacob's `1bc1c5a` (N074)**, see below |
-| **G** | The minutes an athlete says are a limit | `415406b` | Ours only. [Before and after](time/README.md). Training behaviour: Jacob's OK before master |
-| **H** | No English left in the other six languages, with a check | the commit after `415406b` | Ours only. Fixes the tool that collects the words; joins well with Jacob's translations because it only adds |
+| **F** | Something different today? | `fb3930a`, strip `c737388`, why panel `efc0208`, "was 46 min" `5d5dc2d` | Ours only. **Jacob's `ChangeTodaySheet` asks the same question without preview or undo; there should be one.** Proposal: his sheet stays the door and opens this preview. **Only after Jacob's `1bc1c5a` (N074)**, see below |
+| **G** | The minutes an athlete says are a limit; very short workouts say their real minutes | `415406b`, `a5a05b4` | Ours only. [Before and after](time/README.md). Training behaviour: Jacob's OK before master |
+| **H** | No English left in the other six languages, with a check | localization part of `b791db7`, `95a412f`, `e2884c2` | Ours only. Fixes the tool that collects the words; joins well with Jacob's translations because it only adds |
 | – | Studies, prototypes, pictures | `docs/project-zero`, `docs/project-one` | Never together with app code |
 
 Joining this whole branch with Jacob's touches the same lines in nine files (`TellView`, `WorkoutTabView`, `LiveSessionView`, `GymStore`, `GymFocus`, `PlanStore`, the simulator, two test lists). Hours of work, not a rebuild.
