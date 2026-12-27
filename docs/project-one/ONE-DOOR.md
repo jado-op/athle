@@ -5,7 +5,7 @@ For Jacob. Your `ChangeTodaySheet` and our live page (`DayChangeView`) ask the s
 
 | Row in your sheet | Then |
 |---|---|
-| Less time today | Opens our page. It takes 5 to 90 minutes and shows the workout before anything is saved |
+| Less time today | Opens our page. It offers 15 to 60 minutes, takes any number said to Tell ATHLE, and shows the workout before anything is saved |
 | Practice or game is different | "Practice is off" or "Game moved" opens our page. "Today is a game / gym / light day" stays your page |
 | *New:* No gym today | Opens our page |
 | Can't train, sick, travel, back to normal, already trained, another day | Yours, unchanged. Sick, paused and head injury never pass through our page |
