@@ -87,8 +87,11 @@ public struct PracticeLogDraft: Equatable, Sendable {
         openedNote = note
     }
 
-    /// Saving needs an answer to "How hard?" (the log always carries one), or a saved log whose effort stays.
-    public func canSave(over existing: PracticeLog?) -> Bool { hard > 0 || existing != nil }
+    /// Saving needs an answer to "How hard?" (the log always carries one), or a saved log whose effort stays. Saying how a
+    /// watch's practice went asks for it too: with "went" said, the log's `hard` reads as the athlete's word, and a guess isn't.
+    public func canSave(over existing: PracticeLog?) -> Bool {
+        hard > 0 || (existing.map { went == 0 || went == $0.saidWent } ?? false)
+    }
 
     /// The log to save: the existing one with the visible fields changed, or a new one.
     public func log(over existing: PracticeLog?, id: String = UUID().uuidString, day: String, sportSlug: String,
@@ -97,7 +100,7 @@ public struct PracticeLogDraft: Equatable, Sendable {
         log.types = typeOrder.filter { types.contains($0) } + types.subtracting(typeOrder).sorted()
         // The evening's exact 0 to 10 answer stays while the word is the same. A new answer is saved on that scale too:
         // `hard` alone doesn't tell the plan and the twin that the athlete said it.
-        if hard > 0, log.hard != hard || (log.rpe == nil && log.saidHard == nil) { log.rpe = PracticeEffort.rpe[min(max(hard, 1), 5) - 1] }
+        let newAnswer = log.hard != hard || (log.rpe == nil && log.saidHard == nil)
         if hard > 0 { log.hard = hard }
         log.went = went
         log.mood = mood
@@ -109,6 +112,8 @@ public struct PracticeLogDraft: Equatable, Sendable {
             let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
             log.note = trimmed.isEmpty ? nil : trimmed
         }
+        // Also when "went" was taken back or the note changed: those were what said the effort was the athlete's own.
+        if hard > 0, newAnswer || (log.rpe == nil && log.saidHard == nil) { log.rpe = PracticeEffort.rpe[min(max(hard, 1), 5) - 1] }
         return log
     }
 }

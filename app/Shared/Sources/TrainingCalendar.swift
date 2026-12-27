@@ -41,7 +41,7 @@ public enum TrainingCalendar {
             self.resultMissing = resultMissing
         }
 
-        public var id: String { "\(kind.rawValue)-\(state.rawValue)-\(title)-\(detail ?? "")" }
+        public var id: String { "\(kind.rawValue)-\(state.rawValue)-\(title)-\(detail ?? "")-\(gameID ?? "")" }
     }
 
     /// A game on a day: its id, whether it was played (a result or the evening's rating exists) and the result in words.

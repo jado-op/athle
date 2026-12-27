@@ -239,9 +239,13 @@ public struct LiveSessionView: View {
             stopListening()
         }
         #if os(iOS) && !APP_EXTENSION
-        .onAppear { voice.onCommand = { applyVoice($0) } }
+        .onAppear {
+            voice.onCommand = { applyVoice($0) }
+            // Every failed start says why, also the second one in a row (B087).
+            voice.onUnavailable = { show(AppLanguage.t($0)) }
+        }
         .onChange(of: voice.status) { _, status in
-            if case .unavailable(let reason) = status { show(AppLanguage.t(reason)) }
+            if status == .listening { show(tr("Say: that was heavy, two more, skip, done.")) }
         }
         #endif
         .overlay(alignment: .top) { noteBanner }
@@ -463,9 +467,7 @@ public struct LiveSessionView: View {
             #if !APP_EXTENSION
             if WorkoutVoiceListener.isOffered {
                 Button {
-                    let wasListening = voice.isListening
                     voice.toggle()
-                    if !wasListening { show(tr("Say: that was heavy, two more, skip, done.")) }
                 } label: {
                     Label(voice.isListening ? "Stop listening" : "Use your voice", systemImage: voice.isListening ? "mic.slash" : "mic")
                 }

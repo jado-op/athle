@@ -149,9 +149,17 @@ final class PlanCustomizationTests: XCTestCase {
         renamed.title = "Leg day 2"
         MyWorkoutsStore.upsert(renamed, defaults)
         XCTAssertEqual(MyWorkoutsStore.load(defaults).map(\.title), ["Leg day 2", "Upper body"], "an edit replaces, not duplicates")
+        // A share code stands for the exercises it was made from (B099).
+        var shared = renamed
+        shared.shareCode = "ABC123"
+        MyWorkoutsStore.upsert(shared, defaults)
+        XCTAssertEqual(MyWorkoutsStore.load(defaults).first?.shareCode, "ABC123", "a new code stays")
+        shared.title = "Leg day 3"
+        MyWorkoutsStore.upsert(shared, defaults)
+        XCTAssertNil(MyWorkoutsStore.load(defaults).first?.shareCode, "changed after sharing")
 
         MyWorkoutsStore.delete(second.id, defaults)
-        XCTAssertEqual(MyWorkoutsStore.load(defaults).map(\.title), ["Leg day 2"])
+        XCTAssertEqual(MyWorkoutsStore.load(defaults).map(\.title), ["Leg day 3"])
     }
 
     func testSharingWorkoutsIsPro() {

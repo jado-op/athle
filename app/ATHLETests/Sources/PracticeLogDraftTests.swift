@@ -53,6 +53,30 @@ final class PracticeLogDraftTests: XCTestCase {
         XCTAssertEqual(draft.log(over: guess, day: guess.day, sportSlug: "soccer", typeOrder: []).rpe, 5)
     }
 
+    /// "Went well" never turns a watch's guess into the athlete's effort.
+    func testWentNeedsTheEffortToo() {
+        let guess = PracticeLog(id: "g", day: "2026-12-05", sportSlug: "soccer", types: [], hard: 4, went: 0, mood: 0, minutes: 60)
+        var draft = PracticeLogDraft(log: guess, scheduledMinutes: nil)
+        draft.went = 4
+        XCTAssertFalse(draft.canSave(over: guess))
+        draft.hard = 2
+        XCTAssertTrue(draft.canSave(over: guess))
+        XCTAssertEqual(draft.log(over: guess, day: guess.day, sportSlug: "soccer", typeOrder: []).rpe, 3)
+    }
+
+    /// The effort stays the athlete's own when "went" is taken back or the one-tap note is rewritten.
+    func testASaidEffortIsNeverLost() {
+        let old = PracticeLog(id: "o", day: "2026-12-05", sportSlug: "soccer", types: [], hard: 4, went: 4, mood: 3)
+        var draft = PracticeLogDraft(log: old, scheduledMinutes: nil)
+        draft.went = 0
+        XCTAssertEqual(draft.log(over: old, day: old.day, sportSlug: "soccer", typeOrder: []).rpe, 7)
+        let tapped = PracticeLog(id: "t", day: "2026-12-05", sportSlug: "soccer", types: [], hard: 4, went: 0, mood: 0,
+                                 note: PracticeLog.confirmedNote)
+        var edited = PracticeLogDraft(log: tapped, scheduledMinutes: nil)
+        edited.note = "Long session"
+        XCTAssertEqual(edited.log(over: tapped, day: tapped.day, sportSlug: "soccer", typeOrder: []).rpe, 7)
+    }
+
     func testANewEffortReplacesTheEveningsNumber() {
         let log = saved()
         var draft = PracticeLogDraft(log: log, scheduledMinutes: nil)

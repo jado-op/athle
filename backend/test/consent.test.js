@@ -248,6 +248,13 @@ test('the email and page follow the language the app sent, English when it sent 
     // The parent's browser decides when the app sent nothing.
     const german = await (await fetch(`${url}/consent/${prisma.rows[1].token}`, { headers: { 'accept-language': 'de-DE,de;q=0.9' } })).text();
     assert.match(german, /Erlaubnis der Eltern/);
+    // Without a name the sentences still read right.
+    const { consentWords } = await import('../src/lib/consentWords.js');
+    const de = consentWords('de');
+    assert.match(de.approved(de.child, de.childPoss), /Die App von deinem Kind kann/);
+    assert.match(de.declined(de.childPoss), /von deinem Kind/);
+    assert.match(consentWords('es').approved('Tu hijo o hija', consentWords('es').childPoss), /de tu hijo o hija/);
+    assert.match(consentWords('en').approved('Lena'), /Lena's app/);
   } finally {
     await close();
   }

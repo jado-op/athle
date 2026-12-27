@@ -27,7 +27,7 @@ struct RemindersSheet: View {
         var settings: ReminderScheduler.Settings
         var teamUpdates: Bool
         var healthNotes: Bool
-        static var current: Snapshot { Snapshot(settings: ReminderScheduler.settings, teamUpdates: PushSettings.teamUpdatesOn, healthNotes: PushSettings.healthNotesOn) }
+        @MainActor static var current: Snapshot { Snapshot(settings: ReminderScheduler.settings, teamUpdates: PushSettings.teamUpdatesOn, healthNotes: PushSettings.healthNotesOn) }
     }
 
     private var snapshot: Snapshot { Snapshot(settings: timed(settings), teamUpdates: teamUpdates, healthNotes: healthNotes) }
@@ -45,14 +45,14 @@ struct RemindersSheet: View {
                         if settings.checkInEnabled {
                             divider
                             timeRow($time)
-                            sample(tr("Example: Today, strength, 40 min. Tap to check in."))
+                            sample(tr("Example: Today: Strength · 40 min"))
                         }
                         divider
                         toggleRow($settings.reflectionEnabled, "Evening", "Tomorrow's plan and how today was", "moon.stars.fill", AuraTone.mind.mark)
                         if settings.reflectionEnabled {
                             divider
                             timeRow($reflectionTime)
-                            if !settings.checkInEnabled { sample(tr("Example: Tomorrow, strength, 40 min. Sleep well.")) }
+                            if !settings.checkInEnabled { sample(tr("Example: Tomorrow: Strength · 40 min")) }
                         }
                         divider
                         toggleRow($settings.gameRemindersEnabled, tr("The evening before \(words.event) day"), "A short note the night before", "sportscourt.fill", AuraTone.game.mark)
@@ -111,8 +111,9 @@ struct RemindersSheet: View {
             guard !applying, new != saved else { return }
             Task {
                 await commit(new)
-                // A change that came in while this one was saved (a time picker keeps moving).
-                if snapshot != saved { await commit(snapshot) }
+                // Changes that came in while this one was saved (a time picker keeps moving). A refusal springs back to
+                // `saved`, so this ends.
+                while snapshot != saved { await commit(snapshot) }
             }
         }
         .onAppear {
@@ -196,16 +197,26 @@ struct RemindersSheet: View {
         return out
     }
 
-    /// Saves at once (F284). If iPhone refuses to show messages, the switches spring back to what was saved and the
-    /// button to iPhone Settings shows.
+    /// Whether a switch went from off to on: only that needs iPhone's permission. Turning one off or changing a time
+    /// always saves, also while messages are blocked.
+    private func turnsOn(_ new: Snapshot) -> Bool {
+        (new.settings.checkInEnabled && !saved.settings.checkInEnabled)
+            || (new.settings.reflectionEnabled && !saved.settings.reflectionEnabled)
+            || (new.settings.gameRemindersEnabled && !saved.settings.gameRemindersEnabled)
+            || (new.settings.bedtimeEnabled && !saved.settings.bedtimeEnabled)
+            || (new.teamUpdates && !saved.teamUpdates) || (new.healthNotes && !saved.healthNotes)
+    }
+
+    /// Saves at once (F284). If iPhone refuses to show messages, a switch just turned on springs back and the button to
+    /// iPhone Settings shows.
     @MainActor private func commit(_ new: Snapshot) async {
         applying = true
         defer { applying = false }
         let wantsPush = PushSettings.hasTeam && (new.teamUpdates || (PushSettings.isStaff && new.healthNotes))
         if new.settings.anyEnabled || wantsPush {
             let granted = await ReminderScheduler.requestAuthorization()
-            if !granted {
-                denied = true
+            if !granted { denied = true }
+            if !granted, turnsOn(new) {
                 settings = saved.settings
                 teamUpdates = saved.teamUpdates
                 healthNotes = saved.healthNotes

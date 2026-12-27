@@ -209,7 +209,7 @@ function renderConsentPage(row, status, lang = 'en') {
     decide = `<section><p>${w.pending(who)}</p>
 ${button('approve', w.yes, true)}${button('decline', w.no, false)}</section>`;
   } else if (status === 'approved') {
-    decide = `<section><p>${w.approved(who)}</p>
+    decide = `<section><p>${w.approved(who, whose)}</p>
 ${button('decline', w.withdraw, false)}</section>`;
   } else if (status === 'declined') {
     decide = `<section><p>${w.declined(whose)}</p></section>`;

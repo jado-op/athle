@@ -1,5 +1,7 @@
 import XCTest
+#if canImport(Engine)
 @testable import Engine
+#endif
 
 final class LoadCalculatorTests: XCTestCase {
     private let cal: Calendar = { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c }()

@@ -628,6 +628,13 @@ struct HomeView: View {
             #else
             EmptyView()
             #endif
+        case .winterIcon:
+            #if os(iOS) && !APP_EXTENSION
+            WinterIconNotice { refreshMessages() }
+                .onAppear { HomeMessage.noteOffer(.winterIcon) }
+            #else
+            EmptyView()
+            #endif
         }
     }
 
@@ -1102,6 +1109,10 @@ struct HomeView: View {
             }
             #if !os(watchOS) && !APP_EXTENSION
             if WidgetHelp.shouldOffer(checkIns: checkIns) { found.insert(.widget) }
+            #endif
+            #if os(iOS) && !APP_EXTENSION
+            // The first look only remembers the day (F320).
+            if WinterIconOffer.decide() == .offer { found.insert(.winterIcon) }
             #endif
         }
         found = found.filter { !HomeMessage.isOver($0) }

@@ -344,6 +344,8 @@ struct SessionEditSheet: View {
             let index = (session.sets.map(\.setIndex).max() ?? -1) + 1
             let set = SetLog(itemSlug: row.slug, setIndex: index, reps: reps, weightKg: kg, seconds: row.timed ? seconds : nil, session: session)
             modelContext.insert(set)
+            // A push-up set added here counts like one logged in the workout (B101).
+            PushUpStore.addWorkoutSet(id: set.clientId, slug: row.slug, reps: reps, setIndex: index, date: session.startedAt)
         }
         for row in rows where !row.isNew {
             guard let set = session.sets.first(where: { $0.id == row.id }) else { continue }

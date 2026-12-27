@@ -304,7 +304,7 @@ struct SkillPlanView: View {
                     if let block {
                         VStack(alignment: .leading, spacing: Space.s) {
                             ForEach(Array(block.days.enumerated()), id: \.offset) { index, day in
-                                dayCard(day, index: index, isLast: index == block.days.count - 1)
+                                dayCard(day, index: index)
                             }
                         }
                         why(block)
@@ -325,8 +325,11 @@ struct SkillPlanView: View {
             NavigationStack { ItemDetailView(item: item, closes: true) }
         }
         .skillPlanPaywall(isPresented: $showingPaywall, athlete: athlete)
-        .task { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
-        .task(id: gameDate) { generate() }
+        // One task, in this order: a plan made before the exercises are read would stay empty.
+        .task(id: gameDate) {
+            if catalogue.itemsBySlug.isEmpty { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
+            generate()
+        }
     }
 
     private func generate() {
@@ -340,7 +343,8 @@ struct SkillPlanView: View {
             equipmentAvailable: Set(athlete.equipmentAvailable), catalogue: catalogue, seed: seed,
             positionSlug: athlete.activeSport?.positionSlug, formatSlug: athlete.activeSport?.formatSlug
         ))
-        openDays = [0]
+        // Today's day is the open one; before the plan starts it is day 1.
+        openDays = [block?.days.firstIndex { Calendar.current.isDateInToday($0.date) } ?? 0]
     }
 
     /// "Ready by Sat, Dec 26" with a small menu: the next games, then a few days ahead. A saved plan keeps its date.
@@ -349,10 +353,10 @@ struct SkillPlanView: View {
         let label = HStack(spacing: Space.xxs) {
             Text(tr("Ready by \(gameDate.formatted(.dateTime.weekday(.abbreviated).month().day()))"))
                 .font(.subheadline.weight(.medium))
-            if saved == nil { Image(systemName: "chevron.down").font(.caption.weight(.semibold)).accessibilityHidden(true) }
+            if !isSaved { Image(systemName: "chevron.down").font(.caption.weight(.semibold)).accessibilityHidden(true) }
         }
         .foregroundStyle(AppTheme.ink)
-        if saved == nil {
+        if !isSaved {
             Menu {
                 ForEach(upcomingGames) { game in
                     Button(tr("Game · \(game.date.formatted(.dateTime.month(.abbreviated).day()))")) { gameDate = game.date }
@@ -366,10 +370,10 @@ struct SkillPlanView: View {
         }
     }
 
-    private func dayCard(_ day: GeneratedSession, index: Int, isLast: Bool) -> some View {
+    private func dayCard(_ day: GeneratedSession, index: Int) -> some View {
         let isOpen = openDays.contains(index)
         let isToday = Calendar.current.isDateInToday(day.date)
-        let when = isToday ? tr("today") : day.date.formatted(.dateTime.weekday(.abbreviated))
+        let when = isToday ? tr("today") : day.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
         return VStack(alignment: .leading, spacing: Space.m) {
             Button {
                 withAnimation(.easeOut(duration: 0.2)) {
@@ -459,6 +463,17 @@ struct SkillPlanView: View {
                             .foregroundStyle(AppTheme.secondaryText)
                     }
                 }
+                ForEach(reasons(block), id: \.slug) { reason in
+                    VStack(alignment: .leading, spacing: Space.xxs) {
+                        Text(catalogue.item(reason.slug)?.name ?? displayName(forSlug: reason.slug))
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(AppTheme.ink)
+                        Text(reason.text)
+                            .font(.caption)
+                            .foregroundStyle(AppTheme.secondaryText)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
                 ForEach(bestDrills) { item in
                     Button { detailItem = item } label: {
                         HStack(spacing: Space.s) {
@@ -482,11 +497,19 @@ struct SkillPlanView: View {
         .cardStyle()
     }
 
+    private var hasToday: Bool { block?.days.contains { Calendar.current.isDateInToday($0.date) } ?? false }
+
+    /// The plan's own exercises, each once, with the reason it was picked.
+    private func reasons(_ block: GeneratedSkillBlock) -> [(slug: String, text: String)] {
+        var seen = Set<String>()
+        return block.days.flatMap(\.items).filter { !$0.rationale.isEmpty && seen.insert($0.itemSlug).inserted }.map { ($0.itemSlug, $0.rationale) }
+    }
+
     /// One fixed button: add the plan to the days, then say it is on Home.
     private var bottomButton: some View {
         VStack(spacing: Space.xs) {
             if isSaved {
-                Text("Added. Today's drills are on Home.")
+                Text(hasToday ? "Added. Today's drills are on Home." : "Added. Each day's drills show on Home.")
                     .scaledFont(size: 15, weight: .medium, relativeTo: .subheadline)
                     .foregroundStyle(AppTheme.green)
                     .multilineTextAlignment(.center)

@@ -55,7 +55,7 @@ struct CalendarMark: View {
 struct CalendarSource {
     let calendar: Calendar
     let sessionsByDay: [String: [Session]]
-    let practiceLogs: [String: PracticeLog]
+    let practiceLogs: [String: [PracticeLog]]
     let games: [String: [Competition]]
     let planned: [String: GeneratedSession]
     let todayPlan: GeneratedSession?
@@ -73,7 +73,7 @@ struct CalendarSource {
          ahead: [GeneratedSession]? = nil) {
         self.calendar = calendar
         sessionsByDay = Dictionary(grouping: sessions.filter { $0.endedAt != nil || !$0.sets.isEmpty }) { DayKey.of($0.startedAt, calendar: calendar) }
-        practiceLogs = Dictionary(PracticeLogStore.logs.map { ($0.day, $0) }, uniquingKeysWith: { first, _ in first })
+        practiceLogs = Dictionary(grouping: PracticeLogStore.logs, by: \.day)
         games = Dictionary(grouping: athlete.competitions) { DayKey.of($0.date, calendar: calendar) }
         // This week's plan (the calendar's rule), plus tomorrow from next week
         // so Sunday's "tomorrow" isn't empty; the rest of next week can still move.
@@ -109,8 +109,9 @@ struct CalendarSource {
             facts.workoutsDone.append((title: Self.title(kind, session), detail: HealthWorkoutInbox.historyLine(session, effort: false),
                                        mobility: kind == .mobility))
         }
-        if let log = practiceLogs[key] {
-            facts.practiceLogged = Self.practiceSummary(log)
+        if let logs = practiceLogs[key], !logs.isEmpty {
+            // Two sports on one day: both are said (B091).
+            facts.practiceLogged = logs.map(Self.practiceSummary).filter { !$0.isEmpty }.joined(separator: " + ")
         } else if PracticeSchedule.hasPractice(on: date, calendar: calendar), date >= practiceFrom || isDatedPractice(date, key) {
             facts.practiceScheduled = PracticeSchedule.time(on: date, calendar: calendar)?.label ?? ""
         }
@@ -187,7 +188,6 @@ struct ProgressTabView: View {
     @State private var sheet: ProgressSheet?
     @State private var statsPeriod: StatsPeriod = ProAccess.isPro ? .season : .month
     @State private var revision = 0
-    @State private var tracking = ProAccess.isPro ? TrackingLevel.current : .easy
     @State private var paywall: ProFeature?
     @State private var catalogue = Catalogue()
     @Environment(\.dismiss) private var dismiss
@@ -259,7 +259,7 @@ struct ProgressTabView: View {
             }
             .task { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
             .sheet(item: $selectedDay, onDismiss: { revision += 1 }) { box in
-                DayDetailSheet(athlete: athlete, date: box.date, items: source.items(on: box.date)) {
+                DayDetailSheet(athlete: athlete, date: box.date, items: source.items(on: box.date), onResult: { revision += 1 }) {
                     let date = box.date
                     selectedDay = nil
                     Task { @MainActor in
@@ -268,7 +268,7 @@ struct ProgressTabView: View {
                     }
                 }
             }
-            .sheet(item: $loggingPractice, onDismiss: { revision += 1; tracking = ProAccess.isPro ? TrackingLevel.current : .easy }) { box in
+            .sheet(item: $loggingPractice, onDismiss: { revision += 1 }) { box in
                 PracticeLogSheet(athlete: athlete, date: box.date)
             }
             .sheet(item: $sheet, onDismiss: { revision += 1 }) { sheet in
@@ -469,13 +469,6 @@ struct ProgressTabView: View {
         let practiceToday = PracticeSchedule.hasPractice(on: .now, calendar: calendar)
         return VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Practice log")
-            // The app's one segmented switch and one line, not two boxes.
-            VStack(alignment: .leading, spacing: Space.xs) {
-                SegmentSwitch(options: TrackingLevel.allCases, selection: trackingSelection) { $0 == .exact ? proTagged($0.title) : $0.title }
-                Text(tracking == .easy ? "Time, effort, mood and result." : "Plus each part of your sport.")
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.secondaryText)
-            }
             if loggedToday {
                 Label("Today's practice is logged", systemImage: "checkmark.circle.fill")
                     .font(.headline)
@@ -486,18 +479,6 @@ struct ProgressTabView: View {
             }
             .buttonStyle(.primary)
         }
-    }
-
-    /// Quick Log is free; Detailed Log is Pro (a locked pick opens the paywall and keeps the switch where it was).
-    private var trackingSelection: Binding<TrackingLevel> {
-        Binding(get: { tracking }, set: { level in
-            if level == .exact && !ProAccess.isPro {
-                paywall = .detailedTracking
-            } else {
-                tracking = level
-                TrackingLevel.current = level
-            }
-        })
     }
 
     private var statsSince: String? {
@@ -661,6 +642,8 @@ struct DayDetailSheet: View {
     let athlete: Athlete
     let date: Date
     let items: [TrainingCalendar.Item]
+    /// A result was saved or changed: the rows are read again.
+    let onResult: () -> Void
     let onLogPractice: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -708,7 +691,7 @@ struct DayDetailSheet: View {
             }
             .appScreen()
             .sheetBar(onClose: { dismiss() })
-            .sheet(item: $gameToOpen) { game in
+            .sheet(item: $gameToOpen, onDismiss: onResult) { game in
                 CompetitionResultForm(competition: game, existing: CompetitionStore.results()[game.id],
                                       family: AcademyContent.family(forSport: game.sportSlug), athlete: athlete)
             }
@@ -733,7 +716,8 @@ struct DayDetailSheet: View {
 
     @ViewBuilder
     private func row(_ item: TrainingCalendar.Item, mark: Bool) -> some View {
-        if let game = game(for: item) {
+        // A game still ahead has no result to give.
+        if let game = game(for: item), item.state == .done || calendar.isDateInToday(date) {
             Button { gameToOpen = game } label: { rowBody(item, mark: mark, openable: true) }
                 .buttonStyle(.pressable)
         } else {

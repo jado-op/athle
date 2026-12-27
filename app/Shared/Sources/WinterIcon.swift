@@ -1,4 +1,5 @@
 #if os(iOS) && !APP_EXTENSION
+import SwiftUI
 import UIKit
 
 /// The winter edition of the app icon (owner, 2026-12-07: "use the new logo usually, the winter
@@ -28,6 +29,39 @@ enum WinterIcon {
         // Winter icon worn, season over, switch still on: only the athlete's own action takes it off.
         if wearing, enabled, !userInitiated { return }
         try? await app.setAlternateIconName(wanted)
+    }
+}
+
+/// Home's notice, once (F320): the snow edition of the icon is offered, never put on by itself.
+struct WinterIconNotice: View {
+    let onAnswer: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Image(systemName: "snowflake")
+                .font(.system(size: 20, weight: .light))
+                .foregroundStyle(AppTheme.secondaryText)
+                .accessibilityHidden(true)
+            Text(AppLanguage.t(WinterIconOffer.title))
+                .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
+                .foregroundStyle(AppTheme.ink)
+            ButtonRow {
+                Button(AppLanguage.t(WinterIconOffer.useIt)) {
+                    WinterIconOffer.answer(use: true)
+                    Task { @MainActor in await WinterIcon.apply(userInitiated: true) }
+                    onAnswer()
+                }
+                .buttonStyle(.primaryCompact)
+                Button(AppLanguage.t(WinterIconOffer.noThanks)) {
+                    WinterIconOffer.answer(use: false)
+                    onAnswer()
+                }
+                .buttonStyle(.secondaryCompact)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Layout.card)
+        .appSurface(.info, cornerRadius: Radius.tile)
     }
 }
 #endif

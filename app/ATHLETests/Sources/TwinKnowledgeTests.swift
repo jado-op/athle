@@ -225,7 +225,7 @@ final class TwinKnowledgeTests: XCTestCase {
         var input = KnowledgeInput(base: TwinInput(now: now))
         for back in 0..<12 { input.bedtimes[morningKey(back)] = -70 + Double(back % 3) * 10 }  // 22:50 … 23:10
         let line = build(input).lines.first { $0.id == "habits.bedtime" }
-        XCTAssertEqual(line?.text, "You usually fall asleep around 23:00.")
+        XCTAssertEqual(line?.text, "You usually fall asleep around \(SleepSchedule.clock(-60)).")
         XCTAssertTrue(line?.basis.hasPrefix("Most nights within half an hour of that.") ?? false)
         var few = KnowledgeInput(base: TwinInput(now: now))
         for back in 0..<5 { few.bedtimes[morningKey(back)] = -60 }

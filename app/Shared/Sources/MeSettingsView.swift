@@ -265,7 +265,7 @@ struct MeSettingsView: View {
                 set: { on in
                     winterIcon = on
                     UserDefaults.standard.set(on, forKey: WinterIcon.storageKey)
-                    Task { @MainActor in await WinterIcon.apply() }
+                    Task { @MainActor in await WinterIcon.apply(userInitiated: true) }
                 }
             ))
             .labelsHidden()
