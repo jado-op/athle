@@ -61,10 +61,10 @@ Read against `master` (`5ac4cbc`) and Jacob's `claude/ux-fixes` (`4971bba`) on 2
 |---|---|---|---|
 | **A** | All corrections up to stage 1C | up to `0f4eecb` | In Jacob's branch. Merges into master without a conflict if it should go first. Needs his recorded OK (safety) |
 | **B** | A heavier weight needs two workouts at that weight (T13) | `6455435`, `ec3dc3e` | Ours only. Approved by Dominik. Waits for A |
-| **C** | Real-app tests: ill athlete, head injury | `c78dd52` | Ours only, tests only. Applies cleanly to both |
+| **C** | Real-app tests: ill athlete, head injury; the tapped tests get the exercise library | `c78dd52`, `check.yml` part of `43dbe76` | Ours only, tests only. Applies cleanly to both |
 | **D** | Why were reps missing · next season · no more "stalled" | `3ca5e95`, `08096c6` | Ours only. Waits for B |
 | **E** | Large text wraps, pictures without a release | `3e47e3c`, `8ae640c` | Ours only. Independent |
-| **F** | Something different today? | `fb3930a`, strip `c737388`, why panel `efc0208`, "was 46 min" `5d5dc2d`, safety rules see a tried game `1b05de6` | Ours only. **Jacob's `ChangeTodaySheet` asks the same question without preview or undo; there should be one.** Proposal: [his sheet stays the door and opens this preview](ONE-DOOR.md). **Only after Jacob's `1bc1c5a` (N074)**, see below |
+| **F** | Something different today? | `fb3930a`, strip `c737388`, why panel `efc0208`, "was 46 min" `5d5dc2d`, safety rules see a tried game `1b05de6`, open pages hear that the exercises arrived `225bb8a` | Ours only. **Jacob's `ChangeTodaySheet` asks the same question without preview or undo; there should be one.** Proposal: [his sheet stays the door and opens this preview](ONE-DOOR.md). **Only after Jacob's `1bc1c5a` (N074)**, see below |
 | **G** | The minutes an athlete says are a limit; very short workouts say their real minutes; the plan names only what the workout contains | `415406b`, `a5a05b4`, `06c5507` (words only) | Ours only. [Before and after](time/README.md). Training behaviour: Jacob's OK before master |
 | **H** | No English left in the other six languages, with a check | localization part of `b791db7`, `95a412f`, `e2884c2` | Ours only. Fixes the tool that collects the words; joins well with Jacob's translations because it only adds |
 | – | Studies, prototypes, pictures | `docs/project-zero`, `docs/project-one` | Never together with app code |
