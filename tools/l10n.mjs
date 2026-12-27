@@ -41,9 +41,10 @@ function swiftFiles(dir) {
 }
 
 // A small Swift lexer: yields every string literal with its parts (text and interpolations), skipping comments.
-function* literals(src) {
-  let i = 0;
-  const n = src.length;
+// A literal inside another one's \(…) comes with `inside` = the literal around it.
+function* literals(src, from = 0, to = src.length, inside = null) {
+  let i = from;
+  const n = to;
   while (i < n) {
     const c = src[i];
     if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
@@ -53,7 +54,9 @@ function* literals(src) {
       const multi = src.startsWith('"""', i);
       const res = readString(src, i, multi);
       i = res.end;
-      yield { start, parts: res.parts, multi };
+      const lit = { start, parts: res.parts, multi, inside };
+      yield lit;
+      for (const p of res.parts) if (p.expr !== undefined) yield* literals(src, p.at, p.at + p.expr.length, lit);
       continue;
     }
     i++;
@@ -81,7 +84,7 @@ function readString(src, i, multi) {
           j++;
         }
         parts.push({ text }); text = '';
-        parts.push({ expr: src.slice(i + 2, j - 1) });
+        parts.push({ expr: src.slice(i + 2, j - 1), at: i + 2 });
         i = j;
         continue;
       }
@@ -132,21 +135,40 @@ const SHOWN = /(\bText\(|\bButton\(|\bChip\(|\bunit:|\blabel:|\bcaption:|\btrail
 const SAID_WORDS = new Set(['power', 'strength', 'balance', 'acceleration', 'mobility', 'gym', 'rest', 'legs', 'core', 'chest', 'back',
   'shoulders', 'arms', 'glutes', 'quads', 'hamstrings', 'calves', 'today', 'yesterday', 'tomorrow', 'reps', 'seconds', 'contacts',
   'steps', 'floors', 'knee', 'ankle', 'hip', 'shoulder', 'elbow', 'wrist', 'neck', 'sprinting', 'conditioning', 'jumping',
-  'games', 'sleep', 'recovery', 'workout', 'workouts', 'min', 'sec', 'day', 'days', 'week', 'weeks', 'night', 'nights', 'practice', 'practices']);
+  'games', 'sleep', 'recovery', 'workout', 'workouts', 'min', 'sec', 'day', 'days', 'week', 'weeks', 'month', 'months', 'year', 'years', 'night', 'nights', 'practice', 'practices']);
 
-// Every text the app shows, with where it first stands. `needsTr` collects sentences not written as tr("…") yet.
-export function uiKeys(needsTr = new Map()) {
+// Every text the app shows, with where it first stands. `needsTr` collects sentences not written as tr("…") yet,
+// `pieces` words put into a sentence from inside its \(…) that no translator ever sees (a whole sentence each way is right).
+export function uiKeys(needsTr = new Map(), pieces = new Map()) {
   const keys = new Map();      // key -> first file:line
   for (const dir of SOURCES) {
     for (const file of swiftFiles(dir)) {
       if (SKIP_EXTRACT.test(file)) continue;
       const src = fs.readFileSync(file, 'utf8');
       const rel = path.relative(ROOT, file);
+      // A sport's competition words are said four ways: "race", "races", "Race day", "Races" (`SportLanguage.events`, `Event`).
+      if (file.endsWith('SportLanguage.swift')) {
+        for (const m of src.matchAll(/\bevent: "([a-z]+)"(?:, events: "([a-z]+)")?/g)) {
+          for (const word of [m[1], m[2] ?? `${m[1]}s`]) {
+            for (const said of [word, word[0].toUpperCase() + word.slice(1)]) {
+              if (!keys.has(said)) keys.set(said, `${rel}:${src.slice(0, m.index).split('\n').length}`);
+            }
+          }
+        }
+      }
       for (const lit of literals(src)) {
         const before = src.slice(Math.max(0, lit.start - 90), lit.start);
         const lineNo = src.slice(0, lit.start).split('\n').length;
         const isTr = /\btr\(\s*$/.test(before);
         const hasExpr = lit.parts.some((p) => p.expr !== undefined);
+        if (lit.inside && !isTr && !/AppLanguage\.t\([^)]*$/.test(before)) {
+          const words = lit.parts.map((p) => (p.expr !== undefined ? '%@' : p.text)).join('');
+          const around = src.slice(Math.max(0, lit.inside.start - 90), lit.inside.start);
+          // "…\(done ? " · done" : "")" or "\(name ?? "your sport")", in a sentence that is shown.
+          if (/\p{L}{2}/u.test(words.replace(/%@/g, '')) && /(\?|:|\{)\s*$/.test(before) && (/\btr\(\s*$/.test(around) || SHOWN.test(around))
+            && !/(of|with|separator|key|forKey|format):\s*$/.test(before)) pieces.set(words, `${rel}:${lineNo}`);
+          continue;
+        }
         if (isTr || hasExpr) {
           const key = lit.parts.map((p) => (p.expr !== undefined ? '%@' : p.text.replace(/%/g, '%%'))).join('');
           const english = lit.parts.map((p) => p.text ?? '').join('');
@@ -158,7 +180,7 @@ export function uiKeys(needsTr = new Map()) {
           continue;
         }
         const text = lit.parts.map((p) => p.text).join('');
-        const asked = /AppLanguage\.t\([^)]*$/.test(before);   // looked up on purpose: always a key
+        const asked = /AppLanguage\.t\([^)]*$/.test(before) && !/[=!]=\s*$/.test(before);   // looked up on purpose: always a key
         // A sport's own words ("race", "raced", "training") go into sentences as values: they need keys too.
         const sportWord = file.endsWith('SportLanguage.swift') && /^[A-Za-z][A-Za-z &'’]*$/.test(text)
           && !/^\s*:/.test(src.slice(readString(src, lit.start, false).end, readString(src, lit.start, false).end + 3));

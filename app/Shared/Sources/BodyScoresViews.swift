@@ -394,7 +394,7 @@ struct TwinBodyWidgets: View {
                 .lineLimit(1).minimumScaleFactor(0.8)
             if week.count > 1 { TwinSparkline(points: week, tone: AppTheme.ink).frame(height: 22) }
         }
-        .accessibilityLabel(tr("Sleep, last 7 nights: \(average.map(BodyScores.hours) ?? "none") a night"))
+        .accessibilityLabel(average.map { tr("Sleep, last 7 nights: \(BodyScores.hours($0)) a night") } ?? tr("Sleep, last 7 nights: no data"))
     }
 
     private var hrvWidget: some View {
@@ -408,7 +408,7 @@ struct TwinBodyWidgets: View {
                 .lineLimit(1).minimumScaleFactor(0.8)
             if recent.count > 1 { TwinSparkline(points: recent, tone: AppTheme.ink).frame(height: 22) }
         }
-        .accessibilityLabel(tr("Heart rate variability: \(recent.last.map { "\(Int($0.value.rounded())) milliseconds" } ?? "no data")"))
+        .accessibilityLabel(recent.last.map { tr("Heart rate variability: \(Int($0.value.rounded())) milliseconds") } ?? tr("Heart rate variability: no data"))
     }
 
     private var strengthWidget: some View {

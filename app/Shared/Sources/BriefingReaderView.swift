@@ -54,7 +54,7 @@ struct BriefingReaderView: View {
                 .foregroundStyle(AppTheme.ink.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
             if let insight { whyBlock(insight) }
-            Text(tr("ATHLE Coach\(briefing.sources.isEmpty ? "" : " · with sources")"))
+            Text(briefing.sources.isEmpty ? "ATHLE Coach" : tr("ATHLE Coach · with sources"))
                 .font(.footnote)
                 .foregroundStyle(AppTheme.quietText)
         }

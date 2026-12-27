@@ -313,7 +313,8 @@ public enum DailyLoop {
         if gameToday { return tr("\(eventWord) day: no workout — save your energy for the \(eventWord.lowercased()).") }
         if let readiness, readiness.level > .normal { return readiness.reason }
         if let days = daysToNextGame, days <= 2, mode == .gymDay || mode == .afterPractice {
-            return tr("\(eventWord) in \(days == 1 ? "1 day" : "\(days) days"), so today stays short and sharp.")
+            return days == 1 ? tr("\(eventWord) in 1 day, so today stays short and sharp.")
+                : tr("\(eventWord) in \(days) days, so today stays short and sharp.")
         }
         switch mode {
         case .afterPractice?: return "You have practice today, so the gym work is short and complements it."

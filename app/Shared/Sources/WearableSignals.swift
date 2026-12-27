@@ -62,7 +62,7 @@ public enum WearableRead {
         guard let diff = reading.difference else { return "\(name) \(value)." }
         let beats = Int(abs(diff).rounded())
         if beats <= 1 { return tr("\(name) \(value), your usual.") }
-        return tr("\(name) \(value), \(beats) \(diff > 0 ? "above" : "below") your usual.")
+        return diff > 0 ? tr("\(name) \(value), \(beats) above your usual.") : tr("\(name) \(value), \(beats) below your usual.")
     }
 
     public static func variabilityLine(_ reading: SignalReading) -> String {
@@ -70,7 +70,7 @@ public enum WearableRead {
         guard let usual = reading.usual, usual > 0 else { return tr("Variability \(value) ms.") }
         let change = (reading.today - usual) / usual
         if abs(change) < 0.1 { return tr("Variability \(value) ms, your usual.") }
-        return tr("Variability \(value) ms, \(change > 0 ? "above" : "below") your usual \(Int(usual.rounded())).")
+        return change > 0 ? tr("Variability \(value) ms, above your usual \(Int(usual.rounded())).") : tr("Variability \(value) ms, below your usual \(Int(usual.rounded())).")
     }
 
     /// One sentence about the last two weeks of nights, against the athlete's own nights only (no population

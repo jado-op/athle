@@ -273,16 +273,19 @@ public enum GymAdvisor {
         else if day.practice == .hard { legsBlocked = "Hard practice today already loads your legs" }
         else if let left = history.legsHeldByTwin, let days = history.legsTwinDays {
             // The twin's own finding, said as such (one analyst, every why traceable).
-            legsBlocked = tr("Your legs usually need \(days) days after a hard session — ready \(left == 1 ? "tomorrow" : tr("in \(left) days"))")
+            legsBlocked = left == 1 ? tr("Your legs usually need \(days) days after a hard session — ready tomorrow")
+                : tr("Your legs usually need \(days) days after a hard session — ready in \(left) days")
         }
         else if let since = history.daysSince[.lower], since < history.recoveryDays(.lower) {
             let left = history.recoveryDays(.lower) - since
             legsBlocked = since == 0 ? "Legs trained today" : since == 1 ? "Legs trained yesterday"
-                : tr("Legs trained \(since == 2 ? "two" : "\(since)") days ago — \(left == 1 ? "one more day" : "\(left) more days") to recover")
+                : left == 1 ? tr("Legs trained \(since) days ago — one more day to recover")
+                : tr("Legs trained \(since) days ago — \(left) more days to recover")
         }
         else if let cardio = history.legsHeldByCardio {
             let left = cardio.daysLeft
-            legsBlocked = tr("Your \(cardio.noun) \(ago(cardio.daysAgo)) was hard on the legs — ready \(left == 1 ? "tomorrow" : tr("in \(left) days"))")
+            legsBlocked = left == 1 ? tr("Your \(cardio.noun) \(ago(cardio.daysAgo)) was hard on the legs — ready tomorrow")
+                : tr("Your \(cardio.noun) \(ago(cardio.daysAgo)) was hard on the legs — ready in \(left) days")
         }
         else if let hours = history.measuredSleepHours, hours < 6 { legsBlocked = "Under 6 h of sleep — no heavy legs today" }
         else if let heavy = day.recent.daysSinceHeavyLower, heavy <= 1 { legsBlocked = "Legs trained yesterday" }

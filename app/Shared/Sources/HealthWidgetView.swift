@@ -181,7 +181,7 @@ enum HealthNotes {
         case .average:
             guard let current = summary.current, let usual = summary.usual, usual != 0 else { return nil }
             if abs(current - usual) / abs(usual) < 0.03 { return "Your usual" }
-            return tr("\(metric.format(abs(current - usual))) \(current > usual ? "above" : "below") usual")
+            return current > usual ? tr("\(metric.format(abs(current - usual))) above usual") : tr("\(metric.format(abs(current - usual))) below usual")
         }
     }
 }

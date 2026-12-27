@@ -281,7 +281,7 @@ public enum TwinKnowledgeEngine {
         let practiceDays = Set(input.base.practices.filter { $0.date >= since }.map { dayKey($0.date, calendar) }).count
         let perWeek = Int((Double(sessionDays) / weeks).rounded())
         let practices = Int((Double(practiceDays) / weeks).rounded())
-        var text = perWeek == 0 ? "No workouts logged in the last few weeks" : tr("You train about \(perWeek) \(perWeek == 1 ? "time" : "times") a week")
+        var text = perWeek == 0 ? "No workouts logged in the last few weeks" : perWeek == 1 ? tr("You train about once a week") : tr("You train about \(perWeek) times a week")
         if practices > 0 { text += tr(", plus \(practices) team \(practices == 1 ? "practice" : "practices")") }
         return .line(KnowledgeLine(id: "training.rhythm", area: .training, text: text + ".",
                                    basis: tr("\(sessionDays) workout days and \(practiceDays) logged practices in the last \(Int(weeks.rounded())) weeks")))
@@ -537,7 +537,9 @@ public enum TwinKnowledgeEngine {
                                         basis: tr("\(episodes.count) hard leg sessions with check-ins after"), evidence: legEvidence)), defaultLegRecoveryDays)
         }
         let text = longer
-            ? tr("After your hardest leg days your legs usually feel normal again on day \(min(days, 5))\(days >= 5 ? " or later" : ""), not day \(defaultLegRecoveryDays) (\(agree) of \(episodes.count) times). Your plan gives them that extra day.")
+            ? (days >= 5
+                ? tr("After your hardest leg days your legs usually feel normal again on day 5 or later, not day \(defaultLegRecoveryDays) (\(agree) of \(episodes.count) times). Your plan gives them that extra day.")
+                : tr("After your hardest leg days your legs usually feel normal again on day \(days), not day \(defaultLegRecoveryDays) (\(agree) of \(episodes.count) times). Your plan gives them that extra day."))
             : tr("After your hardest leg days your legs usually feel normal again by day \(days) (\(agree) of \(episodes.count) times). Your plan still keeps \(defaultLegRecoveryDays) days between heavy leg sessions.")
         return (.line(KnowledgeLine(id: "body.legs", area: .body, text: text,
                                     basis: tr("\(episodes.count) hard leg sessions and your soreness answers on the days after"),
@@ -666,14 +668,14 @@ public enum TwinKnowledgeEngine {
                                                           groups: groups, halvesAgree: true)))
     }
 
-    static func cardioWord(_ activity: String, _ count: Int) -> (doing: String, noun: String) {
+    /// "24 km running in 4 runs", three sessions or more. A whole sentence each: "ride" is also what a rider does.
+    static func distanceLine(_ activity: String, amount: String, count: Int) -> String {
         switch activity {
-        case "Run", "Track": ("running", count == 1 ? "run" : "runs")
-        case "Ride": ("riding", count == 1 ? "ride" : "rides")
-        case "Swim": ("swimming", count == 1 ? "swim" : "swims")
-        case "Row": ("rowing", count == 1 ? "row" : "rows")
-        case "Hike": ("hiking", count == 1 ? "hike" : "hikes")
-        default: (activity.lowercased(), count == 1 ? "session" : "sessions")
+        case "Ride": tr("\(amount) cycling in \(count) rides")
+        case "Swim": tr("\(amount) swimming in \(count) swims")
+        case "Row": tr("\(amount) rowing in \(count) sessions")
+        case "Hike": tr("\(amount) hiking in \(count) hikes")
+        default: tr("\(amount) running in \(count) runs")
         }
     }
 
@@ -685,9 +687,7 @@ public enum TwinKnowledgeEngine {
             let these = recent.filter { $0.activity == activity || (activity == "Run" && $0.activity == "Track") }
             guard these.count >= 3 else { return nil }
             let km = these.compactMap(\.km).reduce(0, +)
-            let words = cardioWord(activity, these.count)
-            let amount = DistanceUnits.amount(km: km, imperial: input.imperial)
-            return tr("\(amount) \(words.doing) in \(these.count) \(words.noun)")
+            return distanceLine(activity, amount: DistanceUnits.amount(km: km, imperial: input.imperial), count: these.count)
         }
         guard !parts.isEmpty else { return .none }
         let joined = PlanExplanation.list(parts)

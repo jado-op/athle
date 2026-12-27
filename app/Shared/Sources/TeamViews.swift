@@ -1022,7 +1022,7 @@ struct HealthLine: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xxs) {
             if health.paused {
-                Label(tr("Training paused\(health.pausedSince.map { " since \(HealthLine.day($0))" } ?? "") — head injury"), systemImage: "pause.circle.fill")
+                Label(health.pausedSince.map { tr("Training paused since \(HealthLine.day($0)) — head injury") } ?? tr("Training paused — head injury"), systemImage: "pause.circle.fill")
                     .foregroundStyle(AppTheme.danger)
             }
             if let pain = health.pain {

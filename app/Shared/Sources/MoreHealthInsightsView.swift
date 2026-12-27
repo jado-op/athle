@@ -277,7 +277,7 @@ struct HealthInsightsSection: View {
         let names = model.sections.map { $0.category.title.lowercased() }.filter { $0 != "this morning" }
         let list = PlanExplanation.list(names)
         let count = model.widgets.count
-        let cards = "\(count) \(count == 1 ? "card" : "cards")"
+        let cards = count == 1 ? tr("1 card") : tr("\(count) cards")
         guard let first = list.first else { return cards }
         let capitalised = String(first).uppercased() + String(list.dropFirst())
         return capitalised + " · " + cards

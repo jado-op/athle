@@ -89,7 +89,27 @@ public struct SportLanguage: Sendable, Equatable {
     /// "Practice", "Training".
     public var Practice: String { practice.prefix(1).uppercased() + practice.dropFirst() }
     /// "Did you race?"
-    public var didYou: String { tr("Did you \(verb)?") }
+    /// B244: one whole sentence per verb. The verb used to be a value inside one sentence and went through the same
+    /// key as the noun ("race" = "Rennen"), so German read "ein Rennen gefahren" as a noun.
+    public var didYou: String {
+        switch verb {
+        case "play": tr("Did you play?")
+        case "race": tr("Did you race?")
+        case "compete": tr("Did you compete?")
+        case "perform": tr("Did you perform?")
+        case "wrestle": tr("Did you wrestle?")
+        case "fence": tr("Did you fence?")
+        case "ride": tr("Did you ride?")
+        case "bowl": tr("Did you bowl?")
+        case "shoot": tr("Did you shoot?")
+        case "lift": tr("Did you lift?")
+        case "surf": tr("Did you surf?")
+        case "skate": tr("Did you skate?")
+        case "climb": tr("Did you climb?")
+        case "cheer": tr("Did you cheer?")
+        default: tr("Did you \(verb)?")
+        }
+    }
     /// "How did you race?" reads oddly; "How did the race go?" works for every sport.
     public var howDidItGo: String { tr("How did the \(event) go?") }
     /// More than one kind of practice to choose from.

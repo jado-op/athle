@@ -67,7 +67,7 @@ struct PerformanceTile: View {
         .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         .overlay { RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(tr("\(record.name): best \(record.best.map { record.formatted($0.value) } ?? "none")"))
+        .accessibilityLabel(record.best.map { tr("\(record.name): best \(record.formatted($0.value))") } ?? tr("\(record.name): no best yet"))
     }
 }
 

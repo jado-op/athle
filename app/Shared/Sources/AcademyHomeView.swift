@@ -618,7 +618,7 @@ struct AcademyHomeView: View {
                     correctedNote = nil
                     reload()
                 } label: {
-                    Text(tr("Show \(hiddenCount) hidden \(hiddenCount == 1 ? "line" : "lines") again"))
+                    Text(hiddenCount == 1 ? tr("Show 1 hidden line again") : tr("Show \(hiddenCount) hidden lines again"))
                         .font(.subheadline.weight(.medium))
                         .frame(maxWidth: .infinity, minHeight: Layout.barButton)
                 }

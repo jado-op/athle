@@ -25,6 +25,13 @@ test('a sentence with a value in it goes through tr("…"), or it stays English'
   assert.deepEqual([...open].filter(([key, where]) => !where.includes('AppShortcuts.swift') && !key.startsWith('Bearer ')), []);
 });
 
+test('a word put into a sentence is itself translated, or it stays English in the middle of it', () => {
+  const pieces = new Map();
+  const keys = uiKeys(new Map(), pieces);
+  // "en" is the code of a language.
+  assert.deepEqual([...pieces].filter(([word]) => word !== 'en' && !keys.has(word)), [], 'write the whole sentence out each way');
+});
+
 for (const language of languages) {
   const words = read(`${language}.json`);
   test(`${language}: nothing is left in English`, () => {

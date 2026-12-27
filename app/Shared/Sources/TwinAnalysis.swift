@@ -384,7 +384,8 @@ public enum TwinAnalysis {
         let ratesLower = gameFeel.count >= 2 && otherFeel.count >= 3 && mean(otherFeel) - mean(gameFeel) >= 0.5
         return TwinInsight(
             kind: .sleepBeforeGames,
-            headline: tr("You sleep \(gapText) less before \(c.events)\(ratesLower ? " — and rate those \(c.events) lower." : ".")"),
+            headline: ratesLower ? tr("You sleep \(gapText) less before \(c.events) — and rate those \(c.events) lower.")
+                : tr("You sleep \(gapText) less before \(c.events)."),
             detail: tr("Before your last \(eves.count) \(c.events) you slept \(one(before)) h on average; on other nights \(one(usual)) h."),
             strength: eves.count >= 3 && gap >= 0.6 ? .strong : .emerging,
             basis: "\(eves.count) \(c.events)",

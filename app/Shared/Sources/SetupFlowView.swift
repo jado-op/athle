@@ -69,7 +69,7 @@ public struct SetupFlowView: View {
                 }
             case .sportFit:
                 QuestionStep(
-                    progress: progress, question: tr("Built for \(sport?.name ?? "your sport")"),
+                    progress: progress, question: sport.map { tr("Built for \($0.name)") } ?? tr("Built for your sport"),
                     onBack: { go(sport?.hasRoleChoice == true ? .position : .sport) }, tone: .game, onContinue: { go(.goal) }
                 ) {
                     if let sport {
@@ -101,7 +101,8 @@ public struct SetupFlowView: View {
                 }
             case .season:
                 QuestionStep(
-                    progress: progress, question: "When's your season?", hint: tr("We filled in the usual dates for \(sport?.name ?? "your sport"). Adjust them to your team's."),
+                    progress: progress, question: "When's your season?", hint: sport.map { tr("We filled in the usual dates for \($0.name). Adjust them to your team's.") }
+                         ?? tr("We filled in the usual dates for your sport. Adjust them to your team's."),
                     onBack: { go(goal == nil ? .goal : .motivation) }, tone: .game, onContinue: { go(.seasonPlan) }
                 ) {
                     SeasonEditor(start: $seasonStart, end: $seasonEnd)
@@ -276,7 +277,7 @@ public struct SetupFlowView: View {
             }
             .accessibilityElement(children: .combine)
             VStack(alignment: .leading, spacing: Space.m) {
-                buildRow(tr("Your \(sport?.name ?? "sport") profile"), done: built >= 0.25)
+                buildRow(sport.map { tr("Your \($0.name) profile") } ?? tr("Your sport profile"), done: built >= 0.25)
                 buildRow("Season phases and game days", done: built >= 0.5)
                 buildRow("This week's workouts", done: built >= 0.75)
                 buildRow("Your exercise library", done: built >= 1)

@@ -1398,7 +1398,8 @@ struct PairedDots: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(groups.map { group in
-            tr("\(group.label): middle value \(TwinKnowledgeEngine.median(group.values).map { TwinFormat.value($0, unit) } ?? "none"), \(countedNoun(group.values.count, "time"))")
+            TwinKnowledgeEngine.median(group.values).map { tr("\(group.label): middle value \(TwinFormat.value($0, unit)), \(countedNoun(group.values.count, "time"))") }
+                ?? tr("\(group.label): no values yet")
         }.joined(separator: ". "))
     }
 }
