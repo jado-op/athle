@@ -34,7 +34,7 @@ CI run named in the [README](README.md), not here.**
 | Calendar, Home's days ahead | Yes: the plan of record |
 | Watch | Yes: what the phone sends. **Not** a paired Watch receiving it |
 | Widget | Yes: what is written for it. **Not** the drawn widget |
-| Explanation | Partly: reasons come from the same decision; no test compares the shown sentences |
+| Explanation | Yes in the engine: the focus it names is in the workout and its minutes are the workout's (`testThePlanOnlyNamesWhatTheWorkoutContains`). Until 2026-12-27 a ten-minute plan could say "power" without one fast exercise: 600 of 5,922 named focuses had nothing behind them |
 | Tell ATHLE | Yes for practice, time, gym, equipment and "can't train": the words open the same comparison and give the same plan (English and German). Everything else it understands still shows its own short "before / now" line |
 | Twin | Yes for what it says about today's session: on a day without one it no longer calls it "shorter" or "easier". **Not** compared: its own readings, which describe the athlete, not the plan |
 

@@ -275,7 +275,7 @@ struct HomeView: View {
             energy: todaysCheckIn?.energy, daysToGame: daysToNextGame, pain: PainStore.report() != nil, examWeek: examWeek,
             gameYesterday: LessonSignals.gameYesterday(athlete), hardDayYesterday: LessonSignals.hardDayYesterday(),
             shortNights: LessonSignals.shortNights(athlete), lowConfidence: LessonSignals.lowConfidence(),
-            trainingToday: todaysWorkout?.session.decision?.primaryTargets.map(\.rawValue) ?? [],
+            trainingToday: todaysWorkout.flatMap { $0.session.decision == nil ? nil : $0.session.focusQualities } ?? [],
             inSeason: LessonSignals.inSeason(athlete), learned: learned,
             planReasons: todaysWorkout?.session.decision?.reasons.map(\.rawValue) ?? []
         )
@@ -1864,8 +1864,9 @@ struct HomeView: View {
     }
 
     private func qualityLine(_ session: GeneratedSession) -> String? {
-        if let decision = session.decision {
-            let line = decision.primaryTargets.prefix(3).map(\.title).joined(separator: " · ")
+        if session.decision != nil {
+            // What the finished workout trains, not only what the day was planned for.
+            let line = session.focusQualities.compactMap(Capacity.init(rawValue:)).prefix(3).map(\.title).joined(separator: " · ")
             return line.isEmpty ? nil : line.prefix(1).uppercased() + line.dropFirst()
         }
         var seen: Set<String> = []

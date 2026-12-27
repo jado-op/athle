@@ -286,6 +286,27 @@ public enum SessionTrains {
         return Array(out.prefix(limit))
     }
 
+    /// Which of these the finished workout really trains (Project 1B): the day's focus is chosen before the exercises are, and
+    /// a short time or little equipment can leave one of them without any. Only what's there is named to the athlete.
+    public static func trained(_ capacities: [Capacity], by items: [GeneratedPlannedItem], catalogue: Catalogue) -> [Capacity] {
+        let main = items.filter { item in item.block.map { ![.prep, .cooldown].contains($0) } ?? true }.compactMap { catalogue.item($0.itemSlug) }
+        let conditioning = items.contains { $0.block == .conditioning }
+        return capacities.filter { capacity in
+            if [.aerobic, .repeatedEffort].contains(capacity), conditioning { return true }
+            return main.contains { item in
+                let profile = item.planProfile
+                switch capacity {
+                case .strength where profile.regions.contains("lower") && ["primary", "secondary"].contains(profile.role): return true
+                case .upperStrength where profile.regions.contains("upper") && ["primary", "secondary"].contains(profile.role): return true
+                case .power where profile.role == "power": return true
+                case .trunk where profile.role == "trunk" || profile.regions.contains("trunk"): return true
+                case .mobility where profile.role == "mobility": return true
+                default: return item.qualities.contains { $0.value >= 0.5 && Capacity.fromQuality[$0.key] == capacity }
+                }
+            }
+        }
+    }
+
     /// Weighted sets per body-map group in a session (main mover 1, helper 0.5).
     public static func sets(_ items: [GeneratedPlannedItem], catalogue: Catalogue) -> [MuscleGroup: Double] {
         var out: [MuscleGroup: Double] = [:]

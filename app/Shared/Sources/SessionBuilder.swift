@@ -1227,6 +1227,7 @@ private struct BuildState {
 
     func session() -> GeneratedSession {
         let items = planned()
+        let trained = SessionTrains.trained(decision.primaryTargets, by: items, catalogue: kit.catalogue)
         let title: String
         switch decision.sessionType {
         case .mobility: title = decision.mobilityPurpose?.title ?? "Mobility"
@@ -1235,11 +1236,11 @@ private struct BuildState {
             let focus = decision.gymFocus ?? .full
             title = focus == .lower && decision.legBudget < 2 ? "Legs, kept light" : focus.title
         case .gymDevelopment:
-            let focus = decision.primaryTargets.first.map { $0 == .strength ? "Strength" : $0 == .upperStrength ? "Upper-body strength" : $0.title.capitalized } ?? "Development"
+            let focus = trained.first.map { $0 == .strength ? "Strength" : $0 == .upperStrength ? "Upper-body strength" : $0.title.capitalized } ?? "Development"
             title = tr("\(focus) day")
         default: title = decision.sessionType.title
         }
-        var session = GeneratedSession(date: day.date, title: title, focusQualities: decision.primaryTargets.map(\.rawValue),
+        var session = GeneratedSession(date: day.date, title: title, focusQualities: trained.map(\.rawValue),
                                        estimatedMinutes: decision.sessionType == .rest ? 0 : max(1, minutes(items)), items: items)
         session.duration = decision.sessionType == .rest ? nil : duration(items)
         // What the builder itself decided joins the decision's reasons.

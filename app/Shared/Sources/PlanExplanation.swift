@@ -20,7 +20,10 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
     public static func make(decision: SessionDecision, day: TrainingDay, items: [GeneratedPlannedItem], catalogue: Catalogue,
                             conditioning: ConditioningPrescription?) -> PlanExplanation {
         let r = Set(decision.reasons)
-        let targets = list(decision.primaryTargets.map(\.title))
+        // Only what the finished workout trains: a short time or no equipment can leave a planned focus without an exercise.
+        let trains = SessionTrains.trained(decision.primaryTargets, by: items, catalogue: catalogue)
+        let keeps = SessionTrains.trained(decision.maintain, by: items, catalogue: catalogue)
+        let targets = trains.isEmpty ? list(SessionTrains.builds(items, catalogue: catalogue)) : list(trains.map(\.title))
         var parts: [Part] = []
         func add(_ q: String, _ a: String?) { if let a, !a.isEmpty { parts.append(Part(question: q, answer: a)) } }
 
@@ -152,9 +155,9 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         add("Why this long?", durationReason(decision, day, r, needed: items.isEmpty ? nil : needed)
             + (timeBreakdown(items, catalogue: catalogue, conditioning: conditioning).map { " " + $0 } ?? ""))
         // 4. Why these qualities?
-        if !decision.primaryTargets.isEmpty {
+        if !trains.isEmpty {
             var answer = tr("Main focus: \(targets).")
-            if !decision.maintain.isEmpty { answer += tr(" Kept up with less volume: \(list(decision.maintain.map(\.title))).") }
+            if !keeps.isEmpty { answer += tr(" Kept up with less volume: \(list(keeps.map(\.title))).") }
             add("Why these qualities?", answer)
         }
         // What it builds: qualities and the muscles that do the work.
@@ -192,7 +195,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         }
         // 9. How does it fit your goals?
         if !day.goals.isEmpty {
-            let hits = day.goals.filter { decision.primaryTargets.contains($0) || decision.maintain.contains($0) }
+            let hits = day.goals.filter { trains.contains($0) || keeps.contains($0) }
             add("How does it fit your goals?", hits.isEmpty
                 ? tr("Your goal of \(day.goals[0].title) gets its turn on another day this week — today's job is different.")
                 : tr("It trains \(list(hits.map(\.title))), which you chose as a development goal."))
