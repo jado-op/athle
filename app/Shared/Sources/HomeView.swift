@@ -1302,9 +1302,9 @@ struct HomeView: View {
         case .workout:
             if let workout = todaysWorkout {
                 let after = workout.mode == .afterPractice
-                    ? " after \(SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug).practice)" : ""
+                    ? tr(" after \(SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug).practice)") : ""
                 return [hello, .soft("Today: "), .icon("flame.fill"), .strong(tr(" \(workout.session.estimatedMinutes) min of training")),
-                        .soft(after + (readinessBand != nil ? ", lighter than usual." : ".")), progress]
+                        .soft(after), .soft(readinessBand != nil ? ", lighter than usual." : "."), progress]
             }
             return [hello, .strong("Training is next."), progress]
         case .lesson:

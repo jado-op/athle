@@ -442,7 +442,7 @@ struct SleepReadinessWidget: View {
                         }
                         .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(day.date.formatted(.dateTime.weekday(.wide))): \(day.band.map(TwinTrends.readinessWord) ?? "no check-in")")
+                        .accessibilityLabel("\(day.date.formatted(.dateTime.weekday(.wide))): \(AppLanguage.t(day.band.map(TwinTrends.readinessWord) ?? "No check-in"))")
                     }
                 }
                 .padding(.top, Space.xxs)

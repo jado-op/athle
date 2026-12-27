@@ -260,7 +260,7 @@ struct CompetitionHubView: View {
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.ink)
                         Spacer()
-                        Text("\(Int(chance))% · \(CompetitionCoach.chanceWord(Int(chance)))")
+                        Text("\(Int(chance))% · \(AppLanguage.t(CompetitionCoach.chanceWord(Int(chance))))")
                             .font(.subheadline.weight(.medium).monospacedDigit())
                             .foregroundStyle(AuraTone.game.mark)
                     }
@@ -609,7 +609,7 @@ struct AddGameForm: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.pressable)
-                .confirmationDialog("Delete this \(family.event)?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+                .confirmationDialog(tr("Delete this \(family.event)?"), isPresented: $confirmingDelete, titleVisibility: .visible) {
                     Button("Delete", role: .destructive, action: delete)
                     Button("Cancel", role: .cancel) {}
                 } message: {

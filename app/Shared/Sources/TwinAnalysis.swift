@@ -712,7 +712,7 @@ public enum TwinAnalysis {
             headline: tr("Stressful days cost you \(duration(gap)) of sleep."),
             detail: tr("On \(tense.count) stressful days in three weeks you slept less. A short wind-down — phone away, write tomorrow's list, slow breathing — protects the night. If stress stays heavy, talk to someone you trust."),
             strength: tense.count >= 5 ? .strong : .emerging,
-            basis: "\(recent.count) check-ins",
+            basis: tr("\(recent.count) check-ins"),
             evidence: TwinEvidence(style: .bars,
                                    points: recent.map { TwinPoint(date: $0.date, value: $0.sleepHours ?? 0, marked: $0.stress >= 4) },
                                    unit: "h", caption: "Sleep each night · highlighted: stressful days"),

@@ -123,7 +123,7 @@ struct HealthMetricCard: View {
         .contentShape(Rectangle())
         .onTapGesture(perform: open)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(metric.title): \(summary.shownValue.map { "\(metric.format($0)) \(metric.unit())" } ?? "no reading"). \(summary.line())")
+        .accessibilityLabel("\(AppLanguage.t(metric.title)): \(summary.shownValue.map { "\(metric.format($0)) \(metric.unit())" } ?? tr("no reading")). \(summary.line())")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: "More") { open() }
     }
@@ -163,7 +163,7 @@ struct HealthMetricTile: View {
             }
         }
         .buttonStyle(.pressable)
-        .accessibilityLabel("\(metric.title): \(summary.shownValue.map { "\(metric.format($0)) \(metric.unit())" } ?? "no reading"). \(summary.line())")
+        .accessibilityLabel("\(AppLanguage.t(metric.title)): \(summary.shownValue.map { "\(metric.format($0)) \(metric.unit())" } ?? tr("no reading")). \(summary.line())")
     }
 }
 
@@ -350,7 +350,7 @@ struct HealthRecoveryWidget: View {
                                 }
                                 .frame(maxWidth: .infinity)
                                 .accessibilityElement(children: .ignore)
-                                .accessibilityLabel("\(day.date.formatted(.dateTime.weekday(.wide))): \(day.band.map(TwinTrends.readinessWord) ?? "no check-in")")
+                                .accessibilityLabel("\(day.date.formatted(.dateTime.weekday(.wide))): \(AppLanguage.t(day.band.map(TwinTrends.readinessWord) ?? "No check-in"))")
                             }
                         }
                     }

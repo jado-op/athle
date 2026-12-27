@@ -698,7 +698,7 @@ struct TellView: View {
             var facts: [String] = []
             if level >= 3 { facts.append("hard") } else if level <= 1 { facts.append("easy") }
             if let minutes { facts.append(minutes % 60 == 0 ? "\(minutes / 60) h" : tr("\(minutes) min")) }
-            let what = names.isEmpty ? "Your workout" : tr("Your workout: \(PlanExplanation.list(names))")
+            let what = names.isEmpty ? tr("Your workout") : tr("Your workout: \(PlanExplanation.list(names))")
             return ([what] + facts + [relative(date)]).joined(separator: " · ")
         case .equipment(let from, let days, let tags):
             let names = DayChange.names(of: tags)

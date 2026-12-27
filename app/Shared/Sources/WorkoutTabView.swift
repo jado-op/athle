@@ -727,7 +727,7 @@ struct WorkoutTabView: View {
             }
         }
         .buttonStyle(.pressable)
-        .accessibilityLabel("\(isToday ? "Today" : day.formatted(.dateTime.weekday(.wide))): \(TrainingCalendar.line(items))")
+        .accessibilityLabel("\(isToday ? tr("Today") : day.formatted(.dateTime.weekday(.wide))): \(TrainingCalendar.line(items))")
         .accessibilityAddTraits(isToday ? .isSelected : [])
     }
 

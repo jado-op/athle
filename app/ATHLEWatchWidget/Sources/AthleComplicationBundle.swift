@@ -172,12 +172,12 @@ struct PushUpComplicationView: View {
     var body: some View {
         switch family {
         case .accessoryInline:
-            Label("\(count) push-ups", systemImage: "figure.strengthtraining.functional")
+            Label(tr("\(count) push-ups"), systemImage: "figure.strengthtraining.functional")
         case .accessoryCorner:
             Image(systemName: "figure.strengthtraining.functional")
                 .font(.title3)
                 .widgetAccentable()
-                .widgetLabel("\(count) push-ups")
+                .widgetLabel(tr("\(count) push-ups"))
         default:
             ZStack {
                 AccessoryWidgetBackground()

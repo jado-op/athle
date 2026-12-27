@@ -65,6 +65,7 @@
 " a short lesson" = " una lezione breve";
 " about %@" = " circa %@";
 " about %@ min" = " circa %@ min";
+" after %@" = " dopo: %@";
 " after a hard %@" = " dopo un %@ duro";
 " after a sprint-heavy %@" = " dopo un %@ con molti sprint";
 " and your recovery is " = " e il tuo recupero è ";
@@ -136,6 +137,7 @@
 "%@ bpm" = "%@ bpm";
 "%@ bpm · usual %@" = "%@ bpm · abituale %@";
 "%@ check-in missed this week" = "%@ check-in saltato questa settimana";
+"%@ check-ins" = "%@ check-in";
 "%@ check-ins in the last 14 days" = "%@ check-in negli ultimi 14 giorni";
 "%@ check-ins missed this week" = "%@ check-in saltati questa settimana";
 "%@ check-ins this week" = "%@ check-in questa settimana";
@@ -159,6 +161,8 @@
 "%@ exercises and drills, all offline." = "%@ esercizi e drill, tutto offline.";
 "%@ exercises left out: %@" = "%@ esercizi esclusi: %@";
 "%@ exercises · about %@ min%@" = "%@ esercizi · circa %@ min%@";
+"%@ faster" = "%@ più veloce";
+"%@ fewer" = "%@ in meno";
 "%@ for your first %@, then %@" = "%@ per i primi %@, poi %@";
 "%@ fps" = "%@ fps";
 "%@ from %@ for %@ days" = "%@ da %@ per %@ giorni";
@@ -182,6 +186,7 @@
 "%@ has hurt on and off since %@. Pain that lasts is worth showing to an athletic trainer, physio or doctor." = "%@ fa male a tratti da %@. Un dolore che dura va mostrato a un fisioterapista sportivo o a un medico.";
 "%@ has keyframes for another rig" = "%@ ha keyframe per un altro rig";
 "%@ has no keyframes" = "%@ non ha keyframe";
+"%@ higher" = "%@ più in alto";
 "%@ hour %@. A few days before you leave, go to bed and get up about an hour %@ each day. When you arrive, get outside in daylight in the morning and eat at local times." = "%@ ora %@. Qualche giorno prima di partire, vai a letto e svegliati circa un’ora %@ ogni giorno. Quando arrivi, esci alla luce del giorno al mattino e mangia agli orari locali.";
 "%@ hours %@. A few days before you leave, go to bed and get up about an hour %@ each day. When you arrive, get outside in daylight in the morning and eat at local times." = "%@ ore %@. Qualche giorno prima di partire, vai a letto e svegliati circa un’ora %@ ogni giorno. Quando arrivi, esci alla luce del giorno al mattino e mangia agli orari locali.";
 "%@ hurt again: %@. Pain that comes back is worth showing to an athletic trainer, physio or doctor." = "%@ fa di nuovo male: %@. Un dolore che torna va mostrato a un fisioterapista sportivo o a un medico.";
@@ -205,6 +210,8 @@
 "%@ lessons to refresh" = "%@ lezioni da ripassare";
 "%@ light on the legs" = "%@ gambe leggere";
 "%@ logged" = "%@ registrati";
+"%@ longer" = "%@ in più";
+"%@ lower" = "%@ più in basso";
 "%@ m" = "%@ m";
 "%@ min" = "%@ min";
 "%@ min %@" = "%@ min %@";
@@ -230,6 +237,7 @@
 "%@ min · your job in the %@" = "%@ min · il tuo compito in %@";
 "%@ min, easy and steady" = "%@ min, facile e costante";
 "%@ minutes" = "%@ minuti";
+"%@ more" = "%@ in più";
 "%@ more exercises left out for your %@" = "Altri %@ esercizi lasciati fuori per la tua zona: %@";
 "%@ ms" = "%@ ms";
 "%@ ms · usual %@" = "%@ ms · abituale %@";
@@ -263,9 +271,12 @@
 "%@ per year%@" = "%@ all’anno%@";
 "%@ percent" = "%@ per cento";
 "%@ points" = "%@ punti";
+"%@ points higher" = "%@ punti in più";
+"%@ points lower" = "%@ punti in meno";
 "%@ practice" = "Allenamento di %@";
 "%@ practices" = "%@ allenamenti";
 "%@ practices; short = an hour under your usual %@. Exam, travel and sick days left out." = "%@ allenamenti; corto = un’ora sotto il tuo %@ abituale. Giorni di esami, viaggi e malattia esclusi.";
+"%@ push-ups" = "%@ flessioni";
 "%@ push-ups %@" = "%@ flessioni %@";
 "%@ push-ups %@ — upper body gets its rest" = "%@ flessioni %@ — la parte alta del corpo ha il suo riposo";
 "%@ push-ups today" = "%@ flessioni oggi";
@@ -286,7 +297,9 @@
 "%@ sessions, %@ tests" = "%@ sessioni, %@ test";
 "%@ sets logged" = "%@ serie registrate";
 "%@ sets × %@ × %@" = "%@ serie × %@ × %@";
+"%@ shorter" = "%@ in meno";
 "%@ since %@" = "%@ dal %@";
+"%@ slower" = "%@ più lento";
 "%@ so far this week. Your twin learns your usual week from 3 weeks of training." = "%@ finora questa settimana. Il tuo Twin impara la tua settimana abituale da 3 settimane di allenamento.";
 "%@ so far this week. Your usual week is %@." = "%@ finora questa settimana. La tua settimana abituale è %@.";
 "%@ so far." = "%@ finora.";
@@ -419,6 +432,8 @@
 "1 is ready for hard work, 4 is just trained hard." = "1 = pronto per un lavoro duro, 4 = appena allenato duro.";
 "1 minute" = "1 minuto";
 "1 more exercise left out for your %@" = "Un altro esercizio lasciato fuori per la tua zona: %@";
+"1 point higher" = "1 punto in più";
+"1 point lower" = "1 punto in meno";
 "1 poorly · 5 your best" = "1 male · 5 il tuo meglio";
 "1 serving" = "1 porzione";
 "1 still ahead" = "1 ancora da fare";
@@ -1794,6 +1809,7 @@
 "Delayed soreness usually peaks one to three days after a new or unusual workout. It comes mostly from doing something your muscles aren't used to — especially lowering a weight slowly or running downhill." = "Il dolore muscolare a insorgenza ritardata di solito raggiunge il picco da uno a tre giorni dopo un workout nuovo o insolito. Viene soprattutto dal fare qualcosa a cui i muscoli non sono abituati, in particolare abbassare lentamente un peso o correre in discesa.";
 "Delete" = "Elimina";
 "Delete %@" = "Elimina %@";
+"Delete %@?" = "Eliminare %@?";
 "Delete account" = "Elimina account";
 "Delete all my data" = "Elimina tutti i miei dati";
 "Delete everything" = "Elimina tutto";
@@ -1802,6 +1818,7 @@
 "Delete team" = "Elimina squadra";
 "Delete the announcement" = "Elimina l’annuncio";
 "Delete this %@" = "Elimina questo %@";
+"Delete this %@?" = "Eliminare: %@?";
 "Delete this log" = "Elimina questo registro";
 "Delete this result" = "Elimina questo risultato";
 "Delete this result?" = "Eliminare questo risultato?";
@@ -4752,6 +4769,7 @@
 "Removal, medical assessment, emergency response." = "Allontanamento, valutazione medica, intervento di emergenza.";
 "Remove" = "Rimuovi";
 "Remove %@" = "Rimuovi %@";
+"Remove %@ and all its results?" = "Rimuovere %@ e tutti i suoi risultati?";
 "Remove everything for good" = "Rimuovi tutto definitivamente";
 "Remove it" = "Rimuovilo";
 "Remove set %@" = "Rimuovi la serie %@";

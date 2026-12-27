@@ -151,7 +151,7 @@ struct PerformanceDetailSheet: View {
                         Button("Remove this performance", role: .destructive) { confirmDelete = true }
                             .font(.subheadline)
                             .frame(maxWidth: .infinity)
-                            .confirmationDialog("Remove \(record.name) and all its results?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                            .confirmationDialog(tr("Remove \(record.name) and all its results?"), isPresented: $confirmDelete, titleVisibility: .visible) {
                                 Button("Remove", role: .destructive) {
                                     AcademyStore.save(AcademyStore.removingPerformance(id, in: AcademyStore.load()))
                                     dismiss()

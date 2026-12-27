@@ -488,7 +488,7 @@ struct TeamBoardView: View {
                 SidelineView(team: team)
             }
             #endif
-            .confirmationDialog("Delete \(team.name)?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            .confirmationDialog(tr("Delete \(team.name)?"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete team", role: .destructive) {
                     Task {
                         if let token = try? KeychainTokenStore().read() { try? await apiClient.deleteOrLeaveTeam(id: team.id, sessionToken: token) }

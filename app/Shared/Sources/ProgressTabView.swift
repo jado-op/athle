@@ -541,7 +541,7 @@ struct ProgressTabView: View {
                         HStack {
                             Text(entry.item).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.ink)
                             Spacer()
-                            Text("\(SportPractice.ratingWords[max(0, min(3, Int(entry.average.rounded()) - 1))]) · \(entry.times)×")
+                            Text("\(AppLanguage.t(SportPractice.ratingWords[max(0, min(3, Int(entry.average.rounded()) - 1))])) · \(entry.times)×")
                                 .font(.subheadline)
                                 .foregroundStyle(entry.average >= 3 ? AppTheme.green : (entry.average < 2 ? AppTheme.amber : AppTheme.secondaryText))
                         }

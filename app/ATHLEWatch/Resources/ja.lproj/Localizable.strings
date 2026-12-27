@@ -65,6 +65,7 @@
 " a short lesson" = " 短いレッスン";
 " about %@" = "約%@";
 " about %@ min" = " 約%@分";
+" after %@" = "（%@の後）";
 " after a hard %@" = " きつい%@のあと";
 " after a sprint-heavy %@" = " スプリントの多い%@のあと";
 " and your recovery is " = " そしてあなたのリカバリーは ";
@@ -136,6 +137,7 @@
 "%@ bpm" = "%@ bpm";
 "%@ bpm · usual %@" = "%@ bpm · 普段は%@";
 "%@ check-in missed this week" = "今週のチェックイン未実施：%@";
+"%@ check-ins" = "チェックイン%@回";
 "%@ check-ins in the last 14 days" = "過去14日間のチェックイン：%@";
 "%@ check-ins missed this week" = "今週のチェックイン未実施：%@";
 "%@ check-ins this week" = "今週のチェックイン：%@";
@@ -159,6 +161,8 @@
 "%@ exercises and drills, all offline." = "%@種目とドリル、すべてオフラインで使えます。";
 "%@ exercises left out: %@" = "%@種目を外しました：%@";
 "%@ exercises · about %@ min%@" = "%@種目 · 約%@分%@";
+"%@ faster" = "%@速い";
+"%@ fewer" = "%@回少ない";
 "%@ for your first %@, then %@" = "最初の%@は%@、その後は%@";
 "%@ fps" = "%@ fps";
 "%@ from %@ for %@ days" = "%@から%@日間 %@";
@@ -182,6 +186,7 @@
 "%@ has hurt on and off since %@. Pain that lasts is worth showing to an athletic trainer, physio or doctor." = "%@は%@から痛んだり治まったりを繰り返しています。続く痛みは、アスレティックトレーナーか理学療法士、医師に診てもらう価値があります。";
 "%@ has keyframes for another rig" = "%@には別のリグのキーフレームがあります";
 "%@ has no keyframes" = "%@にはキーフレームがありません";
+"%@ higher" = "%@高い";
 "%@ hour %@. A few days before you leave, go to bed and get up about an hour %@ each day. When you arrive, get outside in daylight in the morning and eat at local times." = "%@時間%@。出発の数日前から、毎日1時間ほど%@寝て起きるようにしましょう。到着したら、朝は屋外で日光を浴び、現地の時間に食事をとります。";
 "%@ hours %@. A few days before you leave, go to bed and get up about an hour %@ each day. When you arrive, get outside in daylight in the morning and eat at local times." = "%@時間%@。出発の数日前から、毎日1時間ほど%@寝て起きるようにしましょう。到着したら、朝は屋外で日光を浴び、現地の時間に食事をとります。";
 "%@ hurt again: %@. Pain that comes back is worth showing to an athletic trainer, physio or doctor." = "%@がまた痛みました：%@。再発する痛みは、アスレティックトレーナーか理学療法士、医師に診てもらう価値があります。";
@@ -205,6 +210,8 @@
 "%@ lessons to refresh" = "復習するレッスン%@件";
 "%@ light on the legs" = "%@ 脚は軽め";
 "%@ logged" = "%@記録済み";
+"%@ longer" = "%@長い";
+"%@ lower" = "%@低い";
 "%@ m" = "%@ m";
 "%@ min" = "%@分";
 "%@ min %@" = "%@分%@";
@@ -230,6 +237,7 @@
 "%@ min · your job in the %@" = "%@分 · %@でのあなたの役割";
 "%@ min, easy and steady" = "%@分、楽に一定のペースで";
 "%@ minutes" = "%@分";
+"%@ more" = "%@回多い";
 "%@ more exercises left out for your %@" = "%@ 種目をさらに外しました（%@ のため）";
 "%@ ms" = "%@ ms";
 "%@ ms · usual %@" = "%@ ms · 普段は%@";
@@ -263,9 +271,12 @@
 "%@ per year%@" = "年あたり%@%@";
 "%@ percent" = "%@パーセント";
 "%@ points" = "%@ポイント";
+"%@ points higher" = "%@ポイント高い";
+"%@ points lower" = "%@ポイント低い";
 "%@ practice" = "%@の練習";
 "%@ practices" = "練習%@回";
 "%@ practices; short = an hour under your usual %@. Exam, travel and sick days left out." = "%@回の練習。短い = 普段の%@より1時間少ない。試験、移動、体調不良の日は除きます。";
+"%@ push-ups" = "腕立て伏せ%@回";
 "%@ push-ups %@" = "%2$@ 腕立て伏せ%1$@回";
 "%@ push-ups %@ — upper body gets its rest" = "%@回の腕立て伏せ %@ — 上半身は休ませます";
 "%@ push-ups today" = "今日の腕立て伏せ%@回";
@@ -286,7 +297,9 @@
 "%@ sessions, %@ tests" = "%@セッション、%@テスト";
 "%@ sets logged" = "記録したセット%@";
 "%@ sets × %@ × %@" = "%@セット × %@ × %@";
+"%@ shorter" = "%@短い";
 "%@ since %@" = "%2$@から%1$@";
+"%@ slower" = "%@遅い";
 "%@ so far this week. Your twin learns your usual week from 3 weeks of training." = "今週ここまで%@。ツインは3週間のトレーニングからあなたの普段の週を学びます。";
 "%@ so far this week. Your usual week is %@." = "今週ここまで%@。あなたの普段の週は%@です。";
 "%@ so far." = "ここまで%@。";
@@ -419,6 +432,8 @@
 "1 is ready for hard work, 4 is just trained hard." = "1はハードな運動ができる状態、4はきついトレーニングをしたばかり。";
 "1 minute" = "1分";
 "1 more exercise left out for your %@" = "1 種目をさらに外しました（%@ のため）";
+"1 point higher" = "1ポイント高い";
+"1 point lower" = "1ポイント低い";
 "1 poorly · 5 your best" = "1 まったくだめ · 5 最高";
 "1 serving" = "1食分";
 "1 still ahead" = "1件がこの先に控えています";
@@ -1794,6 +1809,7 @@
 "Delayed soreness usually peaks one to three days after a new or unusual workout. It comes mostly from doing something your muscles aren't used to — especially lowering a weight slowly or running downhill." = "遅発性の筋肉痛は、新しい、または慣れない運動の1〜3日後にピークを迎えるのが普通です。多くは、筋肉が慣れていないこと、とくに重りをゆっくり下ろしたり、下り坂を走ったりすることから起こります。";
 "Delete" = "削除";
 "Delete %@" = "%@を削除";
+"Delete %@?" = "%@を削除しますか？";
 "Delete account" = "アカウントを削除";
 "Delete all my data" = "すべてのデータを削除";
 "Delete everything" = "すべてを削除";
@@ -1802,6 +1818,7 @@
 "Delete team" = "チームを削除";
 "Delete the announcement" = "お知らせを削除";
 "Delete this %@" = "この%@を削除";
+"Delete this %@?" = "%@を削除しますか？";
 "Delete this log" = "このログを削除";
 "Delete this result" = "この結果を削除";
 "Delete this result?" = "この結果を削除しますか？";
@@ -4752,6 +4769,7 @@
 "Removal, medical assessment, emergency response." = "退場、医療的な評価、緊急対応。";
 "Remove" = "削除";
 "Remove %@" = "%@を削除";
+"Remove %@ and all its results?" = "%@とすべての結果を削除しますか？";
 "Remove everything for good" = "すべて完全に削除";
 "Remove it" = "削除する";
 "Remove set %@" = "セット%@を削除";

@@ -18,6 +18,13 @@ test('the word list is up to date with the app (node tools/l10n.mjs extract)', (
   if (generated) assert.deepEqual(Object.keys(english).filter(key => !now.has(key)), [], 'no longer in the app');
 });
 
+test('a sentence with a value in it goes through tr("…"), or it stays English', () => {
+  const open = new Map();
+  uiKeys(open);
+  // Siri's phrases are translated in l10n/system.json; "Bearer" is for the server.
+  assert.deepEqual([...open].filter(([key, where]) => !where.includes('AppShortcuts.swift') && !key.startsWith('Bearer ')), []);
+});
+
 for (const language of languages) {
   const words = read(`${language}.json`);
   test(`${language}: nothing is left in English`, () => {
