@@ -61,6 +61,13 @@ final class ReviewPicturesUITests: XCTestCase {
             let keep = app.buttons["day-change-keep"].firstMatch
             XCTAssertTrue(keep.waitForExistence(timeout: 40), "\(look.name): no comparison")
             pages("\(look.name)-2-live", 4)
+            // Still at the end of the page, where the closer look is.
+            let why = app.buttons[look.name == "de" ? "Warum dieser Plan?" : look.name == "ja" ? "なぜこのプラン？" : "Why this plan?"].firstMatch
+            if why.exists, why.isHittable {
+                why.tap()
+                Thread.sleep(forTimeInterval: 1)
+                pages("\(look.name)-2-why", 4)
+            }
             keep.tap()
             Thread.sleep(forTimeInterval: 4)
             pages("\(look.name)-3-kept", 2)

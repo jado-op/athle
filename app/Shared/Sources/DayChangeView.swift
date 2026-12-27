@@ -380,6 +380,18 @@ struct DayChangeView: View {
             }
             if moved, let now { exercises(now, before: was) }
         }
+        if let preview, todayNote(preview) == nil, let explanation = now?.explanation { WhyThisPlanPanel(explanation: honest(explanation)) }
+    }
+
+    /// The planner's own reasons, and what it can't know. For whoever wants to look closer; closed until then.
+    private func honest(_ explanation: PlanExplanation) -> PlanExplanation {
+        var open = [tr("The minutes are an estimate for sets, rest and moving between exercises. You may need more or less.")]
+        if calendar.isDateInToday(day), AthleteStats.todaysCheckIn(athlete) == nil {
+            open.insert(tr("You haven't checked in today, so this plan doesn't know how you feel."), at: 0)
+        }
+        var out = explanation
+        out.parts.append(.init(question: "What isn't certain?", answer: open.joined(separator: " ")))
+        return out
     }
 
     private struct Effect {

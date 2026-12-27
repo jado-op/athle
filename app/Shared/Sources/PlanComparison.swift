@@ -138,6 +138,8 @@ public struct PlanSnapshot: Equatable, Sendable {
         public var reasons: [PlanReason]
         /// The minutes the athlete said they have, when even the shortest useful version takes longer.
         public var timeSaid: Int?
+        /// The planner's own "Why this plan?" for this workout.
+        public var explanation: PlanExplanation?
 
         public init(title: String, minutes: Int, exercises: [Exercise], needsEquipment: Bool = false, lightOnLegs: Bool = false, reasons: [PlanReason] = []) {
             self.title = title
@@ -166,6 +168,7 @@ public struct PlanSnapshot: Equatable, Sendable {
             if let decision = session.decision, decision.reasons.contains(.availableTimeToday), session.estimatedMinutes > decision.durationTarget {
                 timeSaid = decision.durationTarget
             }
+            explanation = session.explanation
         }
 
         /// Where the minutes go: each exercise's part of the workout as start and length in minutes, end to end.

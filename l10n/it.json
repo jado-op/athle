@@ -8265,5 +8265,8 @@
  "1 point lower": "1 punto in meno",
  "Delete %@?": "Eliminare %@?",
  "Delete this %@?": "Eliminare: %@?",
- "Remove %@ and all its results?": "Rimuovere %@ e tutti i suoi risultati?"
+ "Remove %@ and all its results?": "Rimuovere %@ e tutti i suoi risultati?",
+ "The minutes are an estimate for sets, rest and moving between exercises. You may need more or less.": "I minuti sono una stima di serie, recuperi e passaggi tra gli esercizi. Potresti metterci di più o di meno.",
+ "What isn't certain?": "Che cosa non è certo?",
+ "You haven't checked in today, so this plan doesn't know how you feel.": "Oggi non hai fatto il check-in, quindi questo piano non sa come ti senti."
 }

@@ -6013,6 +6013,7 @@
 "The meal before" = "Die Mahlzeit davor";
 "The microphone couldn't start." = "Das Mikrofon konnte nicht starten.";
 "The microphone stopped." = "Das Mikrofon hat aufgehört.";
+"The minutes are an estimate for sets, rest and moving between exercises. You may need more or less." = "Die Minuten sind geschätzt, für Sätze, Pausen und Wechsel zwischen den Übungen. Du brauchst vielleicht mehr oder weniger.";
 "The missed shots, the bad days, the injuries, the editing, the lighting, and sometimes the filters or the products being sold. Many 'fitness' posts are advertising." = "Die verfehlten Schüsse, die schlechten Tage, die Verletzungen, die Bearbeitung, das Licht und manchmal die Filter oder die Produkte, die verkauft werden. Viele „Fitness“-Posts sind Werbung.";
 "The more you check in, the more it knows. It only ever compares you with yourself." = "Je öfter du eincheckst, desto mehr weiß er. Er vergleicht dich immer nur mit dir selbst.";
 "The morning after a %@ your soreness is %@ of 5; on other mornings %@. If it's sharp or in one spot, get it checked." = "Am Morgen nach einem %1$@ liegt dein Muskelkater bei %2$@ von 5; an anderen Morgen bei %3$@. Wenn er stechend ist oder an einer Stelle sitzt, lass es abklären.";
@@ -6727,6 +6728,7 @@
 "What is it?" = "Was ist das?";
 "What is power?" = "Was ist Schnellkraft?";
 "What is your gender?" = "Welches Geschlecht hast du?";
+"What isn't certain?" = "Was ist nicht sicher?";
 "What it does" = "Was es bewirkt";
 "What it has learned about you is under Extra information" = "Was er über dich gelernt hat, steht unter Weitere Informationen";
 "What it is" = "Was es ist";
@@ -7090,6 +7092,7 @@
 "You have practice today, so the gym work is short and complements it." = "Du hast heute Teamtraining, deshalb ist die Gym-Arbeit kurz und ergänzt es.";
 "You have practice today, so the gym work is short." = "Du hast heute Teamtraining, deshalb ist die Gym-Arbeit kurz.";
 "You have the training age for more specific power and speed work. Fast work at full intent with full rest; strength sets stop 1–2 reps short — never to failure, and no max testing." = "Dein Trainingsalter reicht für gezieltere Schnellkraft- und Schnelligkeitsarbeit. Schnelle Arbeit mit voller Absicht und voller Pause; Kraftsätze enden 1–2 Wiederholungen vorher – nie bis zum Versagen und keine Maximaltests.";
+"You haven't checked in today, so this plan doesn't know how you feel." = "Du hast heute noch nicht eingecheckt, deshalb weiß dieser Plan nicht, wie es dir geht.";
 "You haven't logged any %@ yet — %@ %@ times. If %@ feels weak, that may be why." = "Du hast noch kein %@ eingetragen – %@ %@ Mal. Wenn sich %@ schwach anfühlt, könnte das der Grund sein.";
 "You haven't shared a workout." = "Du hast kein Workout geteilt.";
 "You improve during recovery." = "Du wirst in der Erholung besser.";

@@ -6013,6 +6013,7 @@
 "The meal before" = "食事の前";
 "The microphone couldn't start." = "マイクを起動できませんでした。";
 "The microphone stopped." = "マイクが停止しました。";
+"The minutes are an estimate for sets, rest and moving between exercises. You may need more or less." = "時間はセット、休憩、種目の移動を見積もったものです。実際は前後することがあります。";
 "The missed shots, the bad days, the injuries, the editing, the lighting, and sometimes the filters or the products being sold. Many 'fitness' posts are advertising." = "外したシュート、悪い日、ケガ、編集、照明、ときにはフィルターや売られている商品。多くの「フィットネス」投稿は広告です。";
 "The more you check in, the more it knows. It only ever compares you with yourself." = "チェックインするほど、ツインは詳しくなります。比べる相手は、いつもあなた自身です。";
 "The morning after a %@ your soreness is %@ of 5; on other mornings %@. If it's sharp or in one spot, get it checked." = "%@の翌朝、筋肉痛は5段階中%@で、ほかの朝は%@でした。鋭い、または1か所なら、チェックを受けてください。";
@@ -6727,6 +6728,7 @@
 "What is it?" = "それは何？";
 "What is power?" = "パワーとは？";
 "What is your gender?" = "あなたの性別は？";
+"What isn't certain?" = "確かでないことは？";
 "What it does" = "その働き";
 "What it has learned about you is under Extra information" = "あなたについて学んだことは「追加情報」に";
 "What it is" = "それは何か";
@@ -7090,6 +7092,7 @@
 "You have practice today, so the gym work is short and complements it." = "今日は練習があるので、ジムは短く、練習を補います。";
 "You have practice today, so the gym work is short." = "今日は練習があるので、ジムは短めです。";
 "You have the training age for more specific power and speed work. Fast work at full intent with full rest; strength sets stop 1–2 reps short — never to failure, and no max testing." = "より専門的なパワーとスピードのトレーニングに必要なトレーニング年数があります。速い動きは全力で、十分に休んで。筋力のセットは1〜2レップ余して止めます。限界までは追い込まず、最大測定もしません。";
+"You haven't checked in today, so this plan doesn't know how you feel." = "今日はまだチェックインしていないので、このプランはあなたの体調を知りません。";
 "You haven't logged any %@ yet — %@ %@ times. If %@ feels weak, that may be why." = "%@をまだ記録していません。%@ %@回です。%@が弱く感じるなら、それが理由かもしれません。";
 "You haven't shared a workout." = "ワークアウトをまだ共有していません。";
 "You improve during recovery." = "上達は、回復している間に起こります。";

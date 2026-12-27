@@ -6013,6 +6013,7 @@
 "The meal before" = "A refeição antes";
 "The microphone couldn't start." = "Não foi possível iniciar o microfone.";
 "The microphone stopped." = "O microfone parou.";
+"The minutes are an estimate for sets, rest and moving between exercises. You may need more or less." = "Os minutos são uma estimativa de séries, descanso e trocas de exercício. Você pode precisar de mais ou de menos.";
 "The missed shots, the bad days, the injuries, the editing, the lighting, and sometimes the filters or the products being sold. Many 'fitness' posts are advertising." = "Os arremessos errados, os dias ruins, as lesões, a edição, a iluminação e, às vezes, os filtros ou os produtos à venda. Muitos posts de \"fitness\" são publicidade.";
 "The more you check in, the more it knows. It only ever compares you with yourself." = "Quanto mais você faz check-in, mais ele sabe. Ele só compara você com você mesmo.";
 "The morning after a %@ your soreness is %@ of 5; on other mornings %@. If it's sharp or in one spot, get it checked." = "Na manhã depois de um %@, sua dor muscular é %@ de 5; nas outras manhãs, %@. Se for aguda ou em um ponto só, procure avaliação.";
@@ -6727,6 +6728,7 @@
 "What is it?" = "O que é?";
 "What is power?" = "O que é potência?";
 "What is your gender?" = "Qual é o seu gênero?";
+"What isn't certain?" = "O que não é certo?";
 "What it does" = "O que faz";
 "What it has learned about you is under Extra information" = "O que ele aprendeu sobre você está em Informações extras";
 "What it is" = "O que é";
@@ -7090,6 +7092,7 @@
 "You have practice today, so the gym work is short and complements it." = "Você tem treino hoje, então o trabalho de academia é curto e o complementa.";
 "You have practice today, so the gym work is short." = "Você tem treino hoje, então o trabalho de academia é curto.";
 "You have the training age for more specific power and speed work. Fast work at full intent with full rest; strength sets stop 1–2 reps short — never to failure, and no max testing." = "Você tem tempo de treino para um trabalho de potência e velocidade mais específico. Trabalho rápido com intenção total e descanso completo; séries de força param 1–2 repetições antes — nunca até a falha, e sem teste de carga máxima.";
+"You haven't checked in today, so this plan doesn't know how you feel." = "Você ainda não fez o check-in hoje, então este plano não sabe como você está.";
 "You haven't logged any %@ yet — %@ %@ times. If %@ feels weak, that may be why." = "Você ainda não registrou nenhum %@ — %@ %@ vezes. Se %@ parece fraco, pode ser por isso.";
 "You haven't shared a workout." = "Você não compartilhou nenhum treino.";
 "You improve during recovery." = "Você melhora durante a recuperação.";
