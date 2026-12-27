@@ -70,7 +70,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
             if let focus = decision.gymFocus {
                 let note = decision.gymNote.map { AppLanguage.t($0) } ?? tr("\(focus.title) today, your choice.")
                 summary = note + tr(" The anchor lifts stay the same for four weeks so you can see them go up; the rest changes every session.")
-                    + (decision.conditioning != nil && decision.conditioningMinutes > 0 ? tr(" It ends with \(decision.conditioningMinutes) minutes of conditioning.") : "")
+                    + (items.contains { $0.block == .conditioning } ? conditioning.map { tr(" It ends with \($0.minutes) minutes of conditioning.") } ?? "" : "")
             }
         case .primer:
             summary = r.contains(.choseGym)

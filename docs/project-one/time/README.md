@@ -20,6 +20,8 @@
 - **A time the athlete says is a limit.** The usual free time in the settings stays a preference.
 - Extras go first, then sets, then the number of main exercises. **The warm-up is never shortened.** What is left when nothing more can go is the shortest useful version, and the app names its minutes
   instead of showing a plan that can't work.
+- **A more careful estimate is longer.** The simulation has its own second estimate (slower repetitions, a full minute to change exercise). It says the same gym workouts take about 16 % longer than the
+  app says, one in ten 23 % or more. So 40 minutes in the app could be 46 to 49 in a real gym. A few workouts done with a stopwatch would settle which is right; until then the app says "about".
 - Run it again: `sh docs/project-one/time/run.sh <repo> <empty folder>`.
 
 ## Needs Jacob before master

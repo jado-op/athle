@@ -23,7 +23,7 @@ def facts(run):
         weeks = Counter(d // 7 for d in gym)
         full = len(days) // 7
         out["Monday-to-Sunday weeks without a gym workout"] += sum(1 for w in range(full) if weeks[w] == 0)
-    for severity, words in {"fail": "safety problems found", "warn": "warnings from the simulation"}.items():
+    for severity, words in {"fail": "lighter week with the wrong number of sets", "warn": "other warnings from the simulation"}.items():
         out[words] = sum(f["severity"] == severity for r in run.values() for f in r["findings"])
     return out
 

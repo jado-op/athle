@@ -89,6 +89,16 @@ jobs:
               -destination "id=$UDID" -derivedDataPath build -resultBundlePath "../$size.xcresult" \
               -only-testing:ATHLEUITests/ReviewPicturesUITests/${{ inputs.walk || 'testDayChange' }} CODE_SIGNING_ALLOWED=NO | tail -25) || FAILED=1
             xcrun xcresulttool export attachments --path "$size.xcresult" --output-path "out/$size" || FAILED=1
+            # The same page in motion, then with Reduce Motion on.
+            if [ "$size" = usual ]; then
+              for film in motion reduced; do
+                if [ "$film" = reduced ]; then xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true; fi
+                xcrun simctl io "$UDID" recordVideo --codec h264 --force "out/film-$film.mp4" & REC=$!
+                (cd app && TEST_RUNNER_AOS_REVIEW=$size TEST_RUNNER_AOS_TZ=$ZONE xcodebuild test-without-building -project ATHLE.xcodeproj -scheme ATHLE \
+                  -destination "id=$UDID" -derivedDataPath build -only-testing:ATHLEUITests/ReviewPicturesUITests/testDayChangeFilm CODE_SIGNING_ALLOWED=NO | tail -8) || FAILED=1
+                kill -INT $REC; wait $REC || true
+              done
+            fi
             xcrun simctl shutdown "$UDID" || true
           done
           exit $FAILED

@@ -1253,7 +1253,8 @@ final class Simulator {
             seconds += dose.sets * work + max(0, dose.sets - 1) * item.restSec + (light ? 20 : 60)
             if item.block == .primaryStrength, let info = catalogue.item(item.itemSlug), isLoaded(info) { seconds += 150 }
         }
-        return Int((Double(seconds) / 60).rounded()) + conditioningMinutes
+        // Conditioning the decision wanted but the session doesn't have (no bike, no time left) takes no time.
+        return Int((Double(seconds) / 60).rounded()) + (items.contains { $0.block == .conditioning } ? conditioningMinutes : 0)
     }
 
     // MARK: Checker self-test

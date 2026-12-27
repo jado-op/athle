@@ -112,6 +112,8 @@ public struct PlanSnapshot: Equatable, Sendable {
         public var dose: Dose
         /// The working part of the session, not the warm-up or cool-down.
         public var counts: Bool
+        /// Its share of the workout's time, rest included (an estimate, like the minutes).
+        public var seconds = 0
         public var id: String { slug }
 
         /// "3 × 8", "3 × 30 s", "3 × 20 m".
@@ -148,10 +150,13 @@ public struct PlanSnapshot: Equatable, Sendable {
 
         public init(_ session: GeneratedSession, catalogue: Catalogue) {
             let items = session.items.map { ($0, catalogue.item($0.itemSlug)) }
+            let times = SessionDuration.parts(session.items, loaded: { slug in catalogue.item(slug).map(SessionDuration.isLoaded) ?? false },
+                                              conditioningMinutes: session.duration.map { $0.conditioningSeconds / 60 })
             self.init(title: session.title, minutes: session.estimatedMinutes,
-                      exercises: items.map { item, known in
-                          Exercise(slug: item.itemSlug, name: known?.name ?? item.itemSlug, dose: item.dose,
-                                   counts: ![.prep, .mobility, .cooldown].contains(item.block))
+                      exercises: zip(items, times).map { entry, seconds in
+                          let (item, known) = entry
+                          return Exercise(slug: item.itemSlug, name: known?.name ?? item.itemSlug, dose: item.dose,
+                                          counts: ![.prep, .mobility, .cooldown].contains(item.block), seconds: seconds)
                       },
                       needsEquipment: items.contains { _, known in
                           (known?.equipment ?? []).contains { equipmentLevelByTag[$0, default: .full] != EquipmentLevel.none }
@@ -160,6 +165,18 @@ public struct PlanSnapshot: Equatable, Sendable {
                       reasons: session.decision?.reasons ?? [])
             if let decision = session.decision, decision.reasons.contains(.availableTimeToday), session.estimatedMinutes > decision.durationTarget {
                 timeSaid = decision.durationTarget
+            }
+        }
+
+        /// Where the minutes go: each exercise's part of the workout as start and length in minutes, end to end.
+        public var timeline: [(exercise: Exercise, start: Double, minutes: Double)] {
+            let total = exercises.reduce(0) { $0 + $1.seconds }
+            guard total > 0 else { return [] }
+            var start = 0.0
+            return exercises.filter { $0.seconds > 0 }.map { exercise in
+                let length = Double(exercise.seconds) / Double(total) * Double(minutes)
+                defer { start += length }
+                return (exercise, start, length)
             }
         }
 

@@ -87,6 +87,16 @@ public struct SessionDuration: Sendable, Equatable, Codable {
         return d
     }
 
+    /// What each item takes inside its session, ramp-up included: together exactly the session's time.
+    public static func parts(_ items: [GeneratedPlannedItem], loaded: (String) -> Bool, conditioningMinutes: Int?) -> [Int] {
+        var before = 0
+        return items.indices.map { index in
+            let until = of(Array(items[...index]), loaded: loaded, conditioningMinutes: conditioningMinutes).totalSeconds
+            defer { before = until }
+            return until - before
+        }
+    }
+
     /// Seconds one item takes on its own (no ramp-up): for lists that time a single exercise.
     public static func seconds(_ item: GeneratedPlannedItem) -> Int {
         SessionDuration.of([item], loaded: { _ in false }, conditioningMinutes: nil).totalSeconds

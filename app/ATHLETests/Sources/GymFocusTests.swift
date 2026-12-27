@@ -80,6 +80,30 @@ final class GymFocusTests: XCTestCase {
         XCTAssertFalse(quickSession.items.contains { $0.block == .conditioning })
     }
 
+    /// The page promised "It ends with 15 minutes of conditioning" on a workout without any (no bike, no rope, no time left).
+    func testTheFinisherIsOnlyPromisedWhenItIsThere() {
+        for minutes in [nil, 20, 45, 60, 90] as [Int?] {
+            for focus in [GymFocus.upper, .lower, .full] {
+                for equipment in [fullGym, ["wall"], ["dumbbell", "band"]] as [Set<String>] {
+                    var day = day(gym: request(focus, .full))
+                    day.context.minutes = minutes
+                    let decision = SessionPlanner.decide(day, requested: .gymDevelopment)
+                    let session = SessionBuilder.build(decision, day: day, kit: AthleteKit(catalogue: Self.catalogue, sport: Self.catalogue.sportsBySlug["soccer"],
+                                                                                           equipment: equipment, seed: "test"))
+                    let promised = session.explanation?.summary.contains("minutes of conditioning") ?? false
+                    // The strip on "What's different?" draws the whole workout: every exercise has its time, together the minutes said.
+                    let workout = PlanSnapshot.Workout(session, catalogue: Self.catalogue), end = workout.timeline.last.map { $0.start + $0.minutes } ?? 0
+                    XCTAssertEqual(workout.timeline.count, session.items.count)
+                    XCTAssertEqual(end, Double(session.estimatedMinutes), accuracy: 0.01)
+                    if session.estimatedMinutes > 5 {
+                        XCTAssertEqual(Double(workout.exercises.reduce(0) { $0 + $1.seconds }) / 60, Double(session.estimatedMinutes), accuracy: 1)
+                    }
+                    XCTAssertEqual(promised, session.items.contains { $0.block == .conditioning }, "\(focus) \(minutes ?? 0) \(equipment.count)")
+                }
+            }
+        }
+    }
+
     func testAnchorsStayAcrossSessionsAndAccessoriesRotate() {
         let first = build(day(gym: request(.upper, .standard)), seed: "monday").1
         let later = Calendar.current.date(byAdding: .day, value: 3, to: date)!

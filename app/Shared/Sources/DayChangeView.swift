@@ -158,6 +158,9 @@ struct DayChangeView: View {
                             if let now { BigFigure("\(now.minutes)", unit: "min", size: 56).fixedSize() }
                         }
                     }
+                    if todayNote(preview) == nil, now != nil || was != nil {
+                        PlanStrip(workout: now, before: was?.minutes, limit: minutesSaid).padding(.top, Space.xxs)
+                    }
                     // What it was, or that it stays. There before anything is said too, so the card doesn't jump.
                     if let earlier = earlierLine(preview) {
                         Text(earlier)
@@ -191,6 +194,14 @@ struct DayChangeView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("day-change-plan")
+    }
+
+    /// The time the athlete has on the day shown.
+    private var minutesSaid: Int? {
+        for change in said where calendar.isDate(change.day, inSameDayAs: day) {
+            if case .minutes(let count) = change.what { return count }
+        }
+        return nil
     }
 
     private func dayTitle(_ preview: DayChanges.Preview) -> String { AppLanguage.t(preview.after.day(day)?.title ?? "Rest day") }
@@ -518,6 +529,65 @@ struct DayChangeView: View {
             show(new, for: ask, explained: true)
             AccessibilityNotification.Announcement(tr("Your day changed while you were looking. This is the new comparison.")).post()
         }
+    }
+}
+
+/// The workout as time: one block per exercise as long as it takes, the plan before it as a pale bar behind, and a mark at the
+/// time the athlete has. On a change the blocks that stay glide, the others leave and arrive.
+/// Chosen from three versions: docs/project-one/signature.
+private struct PlanStrip: View {
+    let workout: PlanSnapshot.Workout?
+    var before: Int?
+    var limit: Int?
+
+    var body: some View {
+        let parts = workout?.timeline ?? []
+        let longest = Double(max(workout?.minutes ?? 0, before ?? 0, limit ?? 0, 1))
+        VStack(spacing: Space.xxs) {
+            // The place is kept, so the card doesn't jump when a time is picked.
+            Text(verbatim: " ")
+                .font(.caption.weight(.semibold))
+                .frame(maxWidth: .infinity)
+                .overlay { GeometryReader { space in
+                    if let limit {
+                        let x = space.size.width * Double(limit) / longest, end = x > space.size.width / 2
+                        Text(tr("\(limit) min"))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(AppTheme.ink)
+                            .fixedSize()
+                            .frame(width: end ? x : nil, alignment: .trailing)
+                            .offset(x: end ? 0 : x)
+                            .transition(.opacity)
+                    }
+                } }
+            GeometryReader { space in
+                let minute = space.size.width / longest
+                ZStack(alignment: .topLeading) {
+                    if let before {
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .fill(AppTheme.ink.opacity(0.14))
+                            .frame(width: Double(before) * minute, height: 14)
+                            .offset(y: 3)
+                    }
+                    ForEach(parts, id: \.exercise.slug) { part in
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .fill(AppTheme.ink.opacity(part.exercise.counts ? 1 : 0.5))
+                            .frame(width: max(2, part.minutes * minute - 2), height: 14)
+                            .offset(x: part.start * minute, y: 3)
+                            .transition(.opacity)
+                    }
+                    if let limit {
+                        Capsule().fill(AppTheme.ink)
+                            .frame(width: 2, height: 20)
+                            .offset(x: max(0, min(space.size.width - 2, Double(limit) * minute - 1)))
+                            .transition(.opacity)
+                    }
+                }
+            }
+            .frame(height: 20)
+        }
+        // The title, the minutes and the line under it say the same in words.
+        .accessibilityHidden(true)
     }
 }
 
