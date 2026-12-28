@@ -35,8 +35,13 @@ final class PainFilterTests: XCTestCase {
     /// N074: with a sore knee the Mobility page still offered a Deep Squat Hold, because its muscles are hip muscles and
     /// its pattern is "mobility". Every real stretch in a loaded, bent-leg position stays out; the ones lying down stay in.
     func testAStretchOnABentLegLoadsASoreKnee() throws {
-        guard let dist = ProcessInfo.processInfo.environment["AOS_CONTENT_DIST"] else { throw XCTSkip("needs the content packs") }
-        let catalogue = CatalogueLoader.load(from: URL(fileURLWithPath: dist))
+        // Beside the tests on a Mac, handed in by the engine harness: a safety rule must not skip its check there.
+        let beside = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("content/dist")
+        let dist = FileManager.default.fileExists(atPath: beside.path) ? beside
+            : URL(fileURLWithPath: ProcessInfo.processInfo.environment["AOS_CONTENT_DIST"] ?? "/root/fitness/content/dist")
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: dist.path), "needs the content packs")
+        let catalogue = CatalogueLoader.load(from: dist)
         for slug in ["deep-squat-hold", "cossack-squat", "worlds-greatest-stretch", "mobility-flow-series", "ankle-knee-to-wall",
                      "pigeon-stretch", "couch-stretch", "barbell-overhead-squat-pvc"] {
             let item = try XCTUnwrap(catalogue.item(slug))
