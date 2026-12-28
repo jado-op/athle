@@ -929,7 +929,13 @@ final class Simulator {
         let tapered = TaperApplier.apply(to: base, competitions: gameDays.filter { $0 >= dayDate(d) }, contactLevel: info.contactLevel, calendar: simCalendar)
         let cancelled = (weekStartDay..<(weekStartDay + 7)).filter { $0 >= d && has("practiceCancelled", on: $0) && practiceWeek($0).days.contains(weekday($0)) }.map(dayDate)
         let index = { (date: Date) in simCalendar.dateComponents([.day], from: simStart, to: simCalendar.startOfDay(for: date)).day ?? 0 }
-        let placement = WeekPlacement.placed(tapered, isPracticeDay: { self.scheduledPractice(index($0)) != nil },
+        // Mirrors the app: a freed day that went by without real training didn't hold the gym session.
+        let gamesKnown = games(knownOn: d)
+        let unused = Set((weekStartDay..<(weekStartDay + 7)).filter { p in
+            p < d && p >= 0 && has("practiceCancelled", on: p) && practiceWeek(p).days.contains(weekday(p))
+                && !gamesKnown.contains(p) && !sessions.contains { $0.day == p && countsAsTraining($0) }
+        })
+        let placement = WeekPlacement.placed(tapered, isPracticeDay: { self.scheduledPractice(index($0)) != nil || unused.contains(index($0)) },
                                              preferredDays: cancelled, gameDays: gameDays,
                                              isHardPracticeDay: { self.scheduledPractice(index($0)) == .hard }, calendar: simCalendar)
         var week = placement.week ?? tapered

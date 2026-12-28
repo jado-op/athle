@@ -542,6 +542,21 @@ final class DayChangesTests: XCTestCase {
         XCTAssertEqual(loads(plan(athlete, library)), [])
     }
 
+    /// A freed day that can only hold easy movement (here: pain in many places and no gym) doesn't use up a gym day of the week.
+    func testAFreedDayThatCannotHoldTheGymSessionLeavesTheOtherGymDays() async throws {
+        let library = try library(), athlete = try athlete()
+        PainStore.set(PainReport(day: DayKey.of(.now), areas: [.knee, .hip, .back, .shoulder], level: .little), on: .now)
+        let later = { (week: GeneratedWeek) in week.sessions.map(\.date).filter { $0 >= self.day(1) }.map { DayKey.of($0) } }
+        let usual = try XCTUnwrap(WeeklyPlan.generate(for: athlete, catalogue: library))
+        let shown = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
+        _ = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
+        let week = try XCTUnwrap(WeeklyPlan.generate(for: athlete, catalogue: library))
+        if let today = week.sessions.first(where: { calendar.isDateInToday($0.date) }) {
+            XCTAssertTrue(WeekPlacement.isEasy(today), "\"\(today.title)\" with everything hurting")
+        }
+        XCTAssertEqual(later(week), later(usual))
+    }
+
     // MARK: 2, 7, 17 · the day moves while the athlete looks
 
     private func assertStale(_ shown: DayChanges.Preview, _ athlete: Athlete, _ library: Catalogue, _ what: String, line: UInt = #line) async {

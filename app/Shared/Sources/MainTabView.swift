@@ -555,30 +555,37 @@ enum WeeklyPlan {
         let tapered = TaperApplier.apply(to: generated, competitions: competitions, contactLevel: sportInfo.contactLevel)
         // A practice cancelled today or later pulls a gym day onto that day.
         let startOfToday = calendar.startOfDay(for: .now)
-        let cancelled = calendar.dateInterval(of: .weekOfYear, for: weekStart).map {
-            PracticeSchedule.cancelledDays(in: $0, calendar: calendar).filter { $0 >= startOfToday }
-        } ?? []
-        // Days the athlete picked win over the automatic placement.
-        let placed = custom.settings.weekdays.isEmpty
-            ? alignToSchedule(tapered, isPracticeDay: { PracticeSchedule.hasPractice(on: $0, calendar: calendar) },
-                              preferredDays: cancelled, gameDays: PlannedGame.of(athlete).map(\.date),
-                              // Dry land already is a strength session: no gym day on top of it.
-                              isDryLandDay: { day in
-                                  PracticeSchedule.hasPractice(on: day, calendar: calendar)
-                                      && PracticeSchedule.kind(on: day, sport: SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug),
-                                                               calendar: calendar)?.covers == .dryLand
-                              },
-                              // A gym session moved to keep a day off never goes after a hard practice.
-                              isHardPracticeDay: { TodayEngine.practiceIntensity(on: $0, calendar: calendar) == .hard },
-                              calendar: calendar)
-            : PlanCustomizer.place(tapered, weekdays: custom.settings.weekdays, calendar: calendar)
-        // Days the athlete can't train: the workout moves to the nearest free day.
-        let aligned = BusyDays.moveOff(placed, isPracticeDay: { PracticeSchedule.hasPractice(on: $0, calendar: calendar) },
-                                       gameDays: PlannedGame.of(athlete).map(\.date), calendar: calendar)
+        let freed = calendar.dateInterval(of: .weekOfYear, for: weekStart).map { PracticeSchedule.cancelledDays(in: $0, calendar: calendar) } ?? []
+        let cancelled = freed.filter { $0 >= startOfToday }
+        // A freed day that went by without real training didn't hold the gym session: it isn't spent on that day.
+        let unused = freed.filter {
+            $0 < startOfToday && !TodayEngine.demandingDay($0, athlete: athlete, sessions: athlete.sessions, catalogue: catalogue, calendar: calendar)
+        }
+        // `notHere`: freed days that can't hold a gym session. The week is placed as if practice were still on there.
+        func place(_ notHere: [Date]) -> GeneratedWeek? {
+            // Days the athlete picked win over the automatic placement.
+            let placed = custom.settings.weekdays.isEmpty
+                ? alignToSchedule(tapered, isPracticeDay: { PracticeSchedule.hasPractice(on: $0, calendar: calendar) || notHere.contains($0) },
+                                  preferredDays: cancelled.filter { !notHere.contains($0) }, gameDays: PlannedGame.of(athlete).map(\.date),
+                                  // Dry land already is a strength session: no gym day on top of it.
+                                  isDryLandDay: { day in
+                                      PracticeSchedule.hasPractice(on: day, calendar: calendar)
+                                          && PracticeSchedule.kind(on: day, sport: SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug),
+                                                                   calendar: calendar)?.covers == .dryLand
+                                  },
+                                  // A gym session moved to keep a day off never goes after a hard practice.
+                                  isHardPracticeDay: { TodayEngine.practiceIntensity(on: $0, calendar: calendar) == .hard },
+                                  calendar: calendar)
+                : PlanCustomizer.place(tapered, weekdays: custom.settings.weekdays, calendar: calendar)
+            // Days the athlete can't train: the workout moves to the nearest free day.
+            return BusyDays.moveOff(placed, isPracticeDay: { PracticeSchedule.hasPractice(on: $0, calendar: calendar) },
+                                    gameDays: PlannedGame.of(athlete).map(\.date), calendar: calendar)
+        }
+        let aligned = place(unused)
         // V6: each gym day of the week is built by the engine for that day
         // (its games, school and season); the athlete's own versions stay theirs.
         if let aligned, TodayEngine.isAvailable(catalogue) {
-            let rebuilt = aligned.sessions.map { planned -> GeneratedSession in
+            func build(_ planned: GeneratedSession) -> GeneratedSession {
                 if let slot = planned.slot, TodayEngine.ownVersion(.gym(slot), on: planned.date, catalogue: catalogue) != nil { return planned }
                 // On a practice day the strength session follows practice (the same one Today shows).
                 let practiceDay = PracticeSchedule.hasPractice(on: planned.date, calendar: calendar)
@@ -594,9 +601,15 @@ enum WeeklyPlan {
                 built.slot = planned.slot
                 return TodayEngine.insteadOfOwn(built, planned.slot.map { .gym($0) }, on: planned.date, catalogue: catalogue) ?? built
             }
-            var week = GeneratedWeek(phase: aligned.phase, weekStart: aligned.weekStart, sessions: rebuilt)
+            var week = GeneratedWeek(phase: aligned.phase, weekStart: aligned.weekStart, sessions: aligned.sessions.map(build))
+            let easy = custom.settings.weekdays.isEmpty
+                ? week.sessions.filter { session in cancelled.contains { calendar.isDate($0, inSameDayAs: session.date) } && WeekPlacement.isEasy(session) } : []
+            if !easy.isEmpty, let usual = place(unused + easy.map { calendar.startOfDay(for: $0.date) }) {
+                week = GeneratedWeek(phase: usual.phase, weekStart: usual.weekStart, sessions: usual.sessions.map(build))
+            }
             // Exam weeks: two sessions at most (each already shorter from the engine).
             if ScheduleStore.isExamWeek(weekStart, calendar: calendar) { week = ExamWeek.fewer(week) }
+            if !easy.isEmpty { week = WeekPlacement.giveBack(week, easy: easy, calendar: calendar) }
             return isDeload ? Deload.apply(to: week) : week
         }
         // Exam weeks: fewer, shorter sessions — already lighter, so the deload isn't stacked on them.
