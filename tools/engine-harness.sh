@@ -31,5 +31,8 @@ let package = Package(name: "Engine", targets: [
 ])
 EOF
 
-docker run --rm -v "$H:/w" -v "$REPO:$REPO:ro" -e AOS_CONTENT_DIST="$REPO/content/dist" -w /w swift:6.0 swift test 2>&1 \
-  | grep -E "error:|failed|Executed .* tests" | sort -u
+# The exit code is the tests' own: a pipe would hide a failed build, or a run that never started.
+status=0
+docker run --rm -v "$H:/w" -v "$REPO:$REPO:ro" -e AOS_CONTENT_DIST="$REPO/content/dist" -w /w swift:6.0 swift test > "$H/log" 2>&1 || status=$?
+grep -E "error:|failed|Executed .* tests" "$H/log" | sort -u || true
+[ "$status" -eq 0 ] || { echo "FAILED (exit $status), full log: $H/log"; exit "$status"; }
