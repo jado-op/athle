@@ -364,6 +364,50 @@ final class TrainingGateTests: XCTestCase {
         XCTAssertEqual(PainArea.allCases.filter { WatchGate.endsWorkout($0) }.sorted { $0.rawValue < $1.rawValue }, [.chest, .head])
     }
 
+    /// The effort page's "Keep training" and the next start read the same answer.
+    func testAHeadSaidOnTheWatchHoldsTheRunningWorkoutBeforeThePhoneAnswers() {
+        for area in PainArea.allCases {
+            let start = WatchGate.start(loads: [[]], hold: nil, reported: [area], reportedAt: 10, acknowledged: nil)
+            XCTAssertEqual(WatchGate.stopReason([area]), [.head, .chest].contains(area) ? start.blocked : nil, "\(area.rawValue)")
+        }
+        XCTAssertNotNil(WatchGate.stopReason([.knee, .head]))
+        XCTAssertNil(WatchGate.stopReason([]))
+    }
+
+    /// Everything said stays: "Somewhere else" can't be placed, so it keeps holding every exercise.
+    func testASecondAreaFromTheWatchNeverDropsSomewhereElse() throws {
+        let library = try library()
+        let said = PainReport.joining(PainReport(day: "2026-12-28", areas: [.other], level: .lot), day: "2026-12-28", areas: [.knee], level: .some)
+        XCTAssertEqual(Set(said.areas), [.knee, .other])
+        XCTAssertEqual(said.level, .lot)
+        let press = try XCTUnwrap(library.item(try presses(library)[0]))
+        XCTAssertTrue(PainFilter.loads(press, areas: Set(said.areas)), "the press opened again")
+    }
+
+    func testAHeadInjuryNeverEndsBeingSick() {
+        let monday = Date(timeIntervalSince1970: 1_000_000), friday = monday.addingTimeInterval(4 * 86_400), sunday = monday.addingTimeInterval(6 * 86_400)
+        let sick = IllnessDuringPause(from: monday, until: friday), open = IllnessDuringPause(from: friday, until: nil)
+        XCTAssertNil(IllnessDuringPause.joined(nil, nil))
+        XCTAssertEqual(IllnessDuringPause.joined(sick, nil), sick, "the pause was set again: the note stays")
+        XCTAssertEqual(IllnessDuringPause.joined(nil, sick), sick)
+        XCTAssertEqual(IllnessDuringPause.joined(sick, IllnessDuringPause(from: friday, until: sunday)), IllnessDuringPause(from: monday, until: sunday))
+        XCTAssertEqual(IllnessDuringPause.joined(IllnessDuringPause(from: monday, until: sunday), sick)?.until, sunday)
+        XCTAssertEqual(IllnessDuringPause.joined(sick, open), IllnessDuringPause(from: monday, until: nil), "until they say they are well")
+        XCTAssertEqual(IllnessDuringPause.joined(open, sick)?.until, nil)
+    }
+
+    /// Log out on the phone: the Watch forgets the athlete, but not pain the phone never got.
+    func testLogOutKeepsUnsentPainForTheSameAthleteOnly() throws {
+        let kept = try XCTUnwrap(WatchGate.afterLogOut(.init(areas: [.head], at: 1_000, athlete: nil), athlete: "a"))
+        XCTAssertEqual(kept, .init(areas: [.head], at: 1_000, athlete: "a"))
+        XCTAssertEqual(WatchGate.standing(kept, athletes: ["a"], acknowledged: nil), .open)
+        XCTAssertEqual(WatchGate.standing(kept, athletes: ["b"], acknowledged: nil), .someoneElse)
+        XCTAssertNil(WatchGate.afterLogOut(.init(areas: [.knee], at: 1_000, athlete: nil), athlete: nil), "nobody knows whose it was")
+        XCTAssertTrue(WatchGate.isNewAthlete(last: "a", athletes: ["b"]), "\"I'm sick\" of the last athlete held the next one")
+        XCTAssertFalse(WatchGate.isNewAthlete(last: "a", athletes: ["a", "account"]), "a guest who signed in is still sick")
+        XCTAssertFalse(WatchGate.isNewAthlete(last: nil, athletes: ["a"]))
+    }
+
     func testPainFromTheWatchStaysWithTheAthleteWhoSaidIt() {
         let head = WatchGate.Report(areas: [.head], at: 1_000, athlete: "a")
         XCTAssertEqual(WatchGate.standing(head, athletes: ["a"], acknowledged: nil), .open)

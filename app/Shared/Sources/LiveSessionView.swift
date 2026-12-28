@@ -191,7 +191,7 @@ public struct LiveSessionView: View {
             case .training: training
             case .effort:
                 LiveEffortPage(rpe: $rpe, estimate: effortHint, breath: planned?.decision?.sessionType == .conditioning,
-                               onBack: { stage = .training }, onSave: { save(rating: rpe) }, onSkip: { save(rating: nil) })
+                               onBack: { stage = .training; checkAgain() }, onSave: { save(rating: rpe) }, onSkip: { save(rating: nil) })
                     .task { await readHeart() }
             case .result(let result):
                 LiveResultPage(result: result, heartRate: heartRate, onAnswer: { question, level in

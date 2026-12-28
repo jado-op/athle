@@ -33,7 +33,7 @@ final class WatchSessionModel {
     var held: Set<Int> = []
     /// Everything said to hurt since this workout began, on the wrist or on the phone.
     private var hurting: Set<PainArea> = []
-    /// The phone said meanwhile that training is held: the reason; the workout can only be ended.
+    /// Training is held, said by the phone meanwhile or by a head or chest here: the reason; the workout can only be ended.
     var holdReason: String?
     var restRemaining = 0
     var restTotal = 0
@@ -167,7 +167,7 @@ final class WatchSessionModel {
     // MARK: Sets
 
     func logSet(context: ModelContext) {
-        guard let current, let session else { return }
+        guard let current, let session, holdReason == nil else { return }
         if reps.isCounting {
             reps.stop()
             if reps.count > 0 { value = Double(reps.count) }
@@ -266,7 +266,10 @@ final class WatchSessionModel {
         painPrompt = area
         stopHold()
         skipRest()
-        if !WatchGate.endsWorkout(area) {
+        if let reason = WatchGate.stopReason([area]) {
+            // Held here at once: the phone may not answer before the workout is closed.
+            holdReason = reason
+        } else {
             hurting.insert(area)
             // Everything still open that loads it, not only this exercise.
             held.formUnion(WatchGate.leftOut(loads: items.map(\.loads), areas: [area]).filter { setsLogged[$0] < items[$0].sets })
@@ -768,8 +771,8 @@ struct WatchRPEView: View {
                 .foregroundStyle(WatchInk.secondary)
             Button(model.loggedSets == 0 ? "Close" : model.rated ? "Save" : "Save without a rating") { onSave() }
                 .buttonStyle(.spark)
-            // Ended by mistake: back to the session.
-            if !model.allDone {
+            // Ended by mistake: back to the session. Never while training is held.
+            if !model.allDone, model.holdReason == nil {
                 Button("Keep training") { model.isFinishing = false }
                     .font(.system(size: 13))
                     .buttonStyle(.plain)

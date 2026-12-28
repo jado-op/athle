@@ -270,7 +270,8 @@ struct TrainingPauseControl: View {
                 Button("A doctor has cleared me") {
                     DayStatusStore.clearHeadInjury()
                     HealthShare.send(kind: "cleared")
-                    status = .active
+                    // Still sick from before the pause: that goes on.
+                    status = DayStatusStore.status()
                 }
                 .buttonStyle(.secondary)
             } else {

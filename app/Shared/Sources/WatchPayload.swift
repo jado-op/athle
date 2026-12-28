@@ -333,6 +333,8 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
 public enum WatchPain {
     static let areasKey = "watch.pain.areas", atKey = "watch.pain.at", acknowledgedKey = "watch.pain.acknowledged"
     static let athleteKey = "watch.pain.athlete", athletesKey = "watch.athletes"
+    /// On the Watch: whose plan was here last.
+    static let planAthleteKey = "watch.plan.athlete"
 
     /// On the Watch: another area said now. Returns when, to send along.
     public static func report(_ area: PainArea, at now: Date = .now, plan: WatchTodayPayload? = nil, _ defaults: UserDefaults = .standard) -> Double {
@@ -360,10 +362,27 @@ public enum WatchPain {
         WatchGate.standing(report, athletes: plan.map { ($0.athleteIds ?? []) + [$0.athleteId] }, acknowledged: plan?.painAcknowledgedAt)
     }
 
-    /// On the Watch, when a plan arrives: a report it includes, or one from an earlier athlete, is deleted for good.
-    public static func settle(_ plan: WatchTodayPayload, _ defaults: UserDefaults = .standard) {
+    /// On the Watch, when a plan arrives: a report it includes, or one from an earlier athlete, is deleted for good. So is the
+    /// earlier athlete's "I'm sick". `before`: whose plan it replaces.
+    public static func settle(_ plan: WatchTodayPayload, before: String? = nil, _ defaults: UserDefaults = .standard) {
+        if WatchGate.isNewAthlete(last: defaults.string(forKey: planAthleteKey) ?? before, athletes: (plan.athleteIds ?? []) + [plan.athleteId]) {
+            for key in [IllnessStore.key, StartQuestions.key] { defaults.removeObject(forKey: key) }
+        }
+        defaults.set(plan.athleteId, forKey: planAthleteKey)
         guard let kept = stored(defaults), standing(kept, plan) != .open else { return }
         for key in [areasKey, atKey, athleteKey] { defaults.removeObject(forKey: key) }
+    }
+
+    /// On the Watch, around forgetting everything after a log out (`WatchClear`): pain the phone doesn't have yet.
+    static func unsent(_ defaults: UserDefaults = .standard) -> WatchGate.Report? {
+        let plan = WatchTodayPayload.loadFromDevice()
+        return pending(plan, defaults).flatMap { WatchGate.afterLogOut($0, athlete: plan?.athleteId ?? defaults.string(forKey: planAthleteKey)) }
+    }
+
+    static func keep(_ report: WatchGate.Report, _ defaults: UserDefaults = .standard) {
+        defaults.set(report.areas.map(\.rawValue).sorted(), forKey: areasKey)
+        defaults.set(report.at, forKey: atKey)
+        defaults.set(report.athlete, forKey: athleteKey)
     }
 
     // MARK: Whose Watch (on the phone)

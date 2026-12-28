@@ -68,6 +68,7 @@ enum PainIntake {
     static func endIllness(now: Date = .now) {
         IllnessStore.set(.no, on: now)
         if DayStatusStore.status() == .sick { DayStatusStore.set(.active, days: nil) }
+        DayStatusStore.endIllnessDuringPause()
         IllnessReturn.markRecovered(on: now)
         changed()
     }

@@ -96,9 +96,43 @@ final class SafetyGateTests: XCTestCase {
         XCTAssertTrue(check(items, athlete, library).isBlocked, "\"Sick / rest\" today")
         DayStatusStore.set(.concussion, days: nil)
         XCTAssertEqual(check(items, athlete, library).hold?.reason, .headInjury)
-        // The sick day ended when the pause began: cleared by a doctor, the first days back after illness still count.
+        // Only the head is cleared: the sick day goes on, then the first days back count.
         DayStatusStore.clearHeadInjury()
-        XCTAssertEqual(check(items, athlete, library).hold?.reason, .backFromIllness, "the sick day was forgotten")
+        XCTAssertEqual(check(items, athlete, library).hold?.reason, .sick, "the sick day was forgotten")
+        DayStatusStore.set(.active, days: nil)
+        XCTAssertEqual(check(items, athlete, library).hold?.reason, .backFromIllness)
+    }
+
+    /// Sick for five days, a head knock on the first, cleared on the third: two sick days are left, then the easier days begin.
+    func testAHeadKnockWhileSickKeepsTheRestOfTheSickDays() {
+        DayStatusStore.set(.sick, days: 5, now: day(-2))
+        DayStatusStore.set(.concussion, days: nil, now: day(-2))
+        XCTAssertNil(IllnessReturn.day(on: day(-1)), "a head knock counted as being well again")
+        DayStatusStore.set(.concussion, days: nil)
+        DayStatusStore.clearHeadInjury()
+        XCTAssertEqual(DayStatusStore.status(), .sick)
+        XCTAssertEqual(DayStatusStore.status(on: day(2)), .sick)
+        XCTAssertEqual(DayStatusStore.status(on: day(3)), .active)
+        XCTAssertEqual(IllnessReturn.day(on: day(3)), 1)
+    }
+
+    func testFeelingBetterDuringThePauseEndsTheIllnessToo() {
+        DayStatusStore.set(.sick, days: nil)
+        DayStatusStore.set(.concussion, days: nil)
+        PainIntake.endIllness()
+        XCTAssertEqual(DayStatusStore.status(), .concussion, "feeling better lifted the head-injury pause")
+        DayStatusStore.clearHeadInjury()
+        XCTAssertEqual(DayStatusStore.status(), .active)
+        XCTAssertEqual(IllnessReturn.day(), 1)
+    }
+
+    func testAnOpenEndedIllnessOutlastsTheHeadInjuryUntilTheAthleteIsWell() {
+        DayStatusStore.set(.sick, days: nil, now: day(-9))
+        XCTAssertTrue(DayStatusStore.pauseForHead([.head], now: day(-8)))
+        DayStatusStore.clearHeadInjury()
+        XCTAssertEqual(DayStatusStore.status(), .sick)
+        DayStatusStore.set(.active, days: nil)
+        XCTAssertEqual(IllnessReturn.day(), 1, "the easier days start when they are well, not at the head knock")
     }
 
     func testAHeadInjuryHoldsUntilItIsLiftedAndThenLetsGo() throws {
@@ -114,6 +148,10 @@ final class SafetyGateTests: XCTestCase {
             XCTAssertEqual(DayStatusStore.status(), .concussion, "choosing \"\(status.title)\" lifted the head-injury pause without a doctor")
         }
         XCTAssertEqual(check(items, athlete, library).hold?.reason, .headInjury)
+        DayStatusStore.clearHeadInjury()
+        XCTAssertEqual(DayStatusStore.status(), .sick, "\"Sick\" told during the pause was forgotten")
+        UserDefaults.standard.removeObject(forKey: "dayStatus.v1")
+        DayStatusStore.set(.concussion, days: nil)
         DayStatusStore.clearHeadInjury()
         XCTAssertFalse(check(items, athlete, library).isBlocked, "cleared, but training stayed paused")
     }
@@ -176,7 +214,7 @@ final class SafetyGateTests: XCTestCase {
     // MARK: The Watch
 
     private func forgetTheWatch() {
-        for key in [WatchPain.acknowledgedKey, WatchPain.areasKey, WatchPain.atKey, WatchPain.athleteKey, WatchPain.athletesKey] {
+        for key in [WatchPain.acknowledgedKey, WatchPain.areasKey, WatchPain.atKey, WatchPain.athleteKey, WatchPain.athletesKey, WatchPain.planAthleteKey] {
             UserDefaults.standard.removeObject(forKey: key)
         }
     }
@@ -204,6 +242,13 @@ final class SafetyGateTests: XCTestCase {
         XCTAssertNil(WatchPain.pending(plan), "the Watch still held the next athlete for it")
         WatchPain.settle(plan)
         XCTAssertNil(WatchPain.pending(nil), "kept on the Watch although it was somebody else's")
+        // "Sick" said on this Watch is the first athlete's too.
+        WatchPain.settle(before)
+        IllnessStore.set(.yes)
+        WatchPain.settle(before)
+        XCTAssertEqual(IllnessStore.answer(), .yes)
+        WatchPain.settle(plan)
+        XCTAssertNil(IllnessStore.answer(), "the next athlete couldn't start because the last one was sick")
     }
 
     func testPainFromTheWatchIsFiledOnceAndAcknowledged() throws {

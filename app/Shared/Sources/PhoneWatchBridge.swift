@@ -51,7 +51,8 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
         guard WCSession.isSupported(), session.activationState == .activated,
               session.isPaired, session.isWatchAppInstalled else { return }
         guard let data = try? JSONEncoder().encode(WatchTodayPayload.make(athlete: athlete, week: week)) else { return }
-        try? session.updateApplicationContext(["today": data])
+        // With the last log out on this phone, so the Watch hears of it even when it was off then (B172).
+        try? session.updateApplicationContext(WatchClear.context.merging(["today": data]) { _, new in new })
     }
 
     /// B227: the last plan sent, kept so a push-up tap on the phone can send the payload again.
@@ -109,9 +110,8 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
             let existing = PainStore.report(on: date, calendar: calendar)
             let said = areas.isEmpty ? [PainArea.other] : areas
             if existing == nil || !areas.isEmpty {
-                // The higher level wins: "a lot" said on the phone holds training, and the Watch never lowers it.
-                let before = existing.map { PainReport(day: $0.day, areas: $0.areas.filter { $0 != .other }, level: $0.level) }
-                PainStore.set(PainReport.joining(before, day: day, areas: Set(said), level: level ?? existing?.level ?? .some), on: date, calendar: calendar)
+                // Everything said before stays, "Somewhere else" too, and the higher level wins: the Watch never takes pain back.
+                PainStore.set(PainReport.joining(existing, day: day, areas: Set(said), level: level ?? existing?.level ?? .some), on: date, calendar: calendar)
             }
             // A head said on the Watch pauses training like everywhere else (phase 2 §1: every input surface the same).
             if DayStatusStore.pauseForHead(areas) { HealthShare.send(kind: "paused") }
@@ -153,11 +153,14 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
     }
 
     private func receive(_ context: [String: Any]) {
+        // Logged out on the phone since: what the last athlete left here goes first (B172).
+        WatchClear.receive(context)
         guard let data = context["today"] as? Data,
               let payload = try? JSONDecoder().decode(WatchTodayPayload.self, from: data)
         else { return }
+        let before = WatchTodayPayload.loadFromDevice()?.athleteId
         payload.saveOnDevice()
-        WatchPain.settle(payload)
+        WatchPain.settle(payload, before: before)
         AppLanguage.adopt(payload.language)
         NotificationCenter.default.post(name: Self.payloadDidChange, object: nil)
     }
