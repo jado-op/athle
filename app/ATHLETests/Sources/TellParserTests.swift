@@ -719,4 +719,47 @@ final class TellParserTests: XCTestCase {
         XCTAssertEqual(off("Practice is on today but tomorrow it's cancelled"), [tomorrow])
         XCTAssertEqual(off("Practice today and tomorrow is off"), [today, tomorrow])
     }
+
+    // MARK: A workout told with its lengths
+
+    private func toldWorkout(_ text: String) -> (day: Date, names: [String], minutes: Int?)? {
+        parse(text).proposals.lazy.compactMap { if case .workout(let day, _, _, let names, _, let minutes) = $0 { (day, names, minutes) } else { nil } }.first
+    }
+
+    /// "30 min bike and 30 min weights" was saved as 30 minutes of bike; the weights were gone without a word.
+    func testTheLengthsOfAWorkoutsPartsAddUpAndNothingIsDropped() {
+        for (text, names, minutes) in [
+            ("I did 30 min bike and 30 min weights", ["bike", "weights"], 60),
+            ("I trained for an hour, 30 min bike and 30 min weights", ["bike", "weights"], 60),
+            ("I trained for an hour, 30 min bike and then weights", ["bike", "weights"], 60),
+            ("I trained for an hour, 40 min weights and 20 min bike", ["bike", "weights"], 60),
+            ("I did 30 min bike. Then 20 min weights", ["bike", "weights"], 50),
+            ("Ich habe eine Stunde trainiert, 30 min Rad und 30 min Krafttraining", ["rad", "krafttraining"], 60),
+            ("Did 30 min bike, actually 40 min", ["bike"], 40),
+            ("I biked an hour and 15 minutes", ["biked"], 75),
+            ("I did 45 min legs and ran 20 min", ["legs", "run"], 65),
+        ] {
+            let told = toldWorkout(text)
+            XCTAssertEqual(told?.names, names, text)
+            XCTAssertEqual(told?.minutes, minutes, text)
+            XCTAssertEqual(parse(text).unread, [], text)
+        }
+    }
+
+    func testAWorkoutWithItsLengthIsUnderstoodInPlainWords() throws {
+        let today = Calendar.current.startOfDay(for: try XCTUnwrap(toldWorkout("I trained for an hour")).day)
+        let yesterday = try XCTUnwrap(toldWorkout("I trained for an hour yesterday"))
+        XCTAssertEqual(yesterday.minutes, 60)
+        XCTAssertLessThan(yesterday.day, today)
+        XCTAssertEqual(toldWorkout("Yesterday I ran 20 min")?.names, ["run"])
+        XCTAssertEqual(toldWorkout("Ich habe gestern 45 min Beine gemacht")?.minutes, 45)
+        // Time that is left is not the workout's length, and none of these is a workout.
+        XCTAssertNil(try XCTUnwrap(toldWorkout("Trained my legs, now I have 20 minutes")).minutes)
+        for text in ["I haven't trained for 3 hours", "We ran out of time", "Practice ran 20 min long", "My coach trained us for an hour",
+                     "If I train for an hour I miss dinner", "Can I do 45 min legs", "I did my homework for an hour"] {
+            XCTAssertNil(toldWorkout(text), text)
+        }
+        // Pain in the same breath keeps its own path.
+        XCTAssertTrue(parse("I trained for 20 min and my knee hurts").proposals.contains { if case .pain = $0 { true } else { false } })
+    }
 }

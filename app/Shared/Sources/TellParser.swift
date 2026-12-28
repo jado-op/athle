@@ -425,12 +425,17 @@ public enum TellParser {
             if startsWorkout || session != nil {
                 let parts = workoutParts(sentence)
                 let effort = workoutEffort(words, sentence)
-                let minutes = TellGuard.saysTimeLeft(sentence) ? nil : sessionMinutes(sentence, words)
-                if startsWorkout || !parts.names.isEmpty || effort != nil || minutes != nil {
+                let lengths = TellGuard.saysTimeLeft(sentence) || minutesAvailable(sentence, words) != nil
+                    ? (whole: nil, parts: nil) : sessionLengths(sentence, words)
+                if startsWorkout || !parts.names.isEmpty || effort != nil || lengths.whole != nil || lengths.parts != nil {
                     var draft = session ?? WorkoutDraft(day: past ?? today)
                     draft.add(parts)
+                    draft.add(lifting: sentence)
                     if let effort { draft.level = max(draft.level ?? effort, effort) }
-                    if let minutes { draft.minutes = minutes }
+                    // "30 min bike and 30 min weights" is an hour; "actually 40 min" replaces what was said.
+                    if corrects, lengths.whole != nil || lengths.parts != nil { (draft.whole, draft.parts) = (nil, nil) }
+                    if let whole = lengths.whole { draft.whole = whole }
+                    if let part = lengths.parts { draft.parts = min(240, (draft.parts ?? 0) + part) }
                     session = draft
                     understood = true
                 }
@@ -1058,6 +1063,8 @@ public enum TellParser {
         return (patterns, qualities, names, level)
     }
 
+    static let liftingWords = ["weights", "lifting", "krafttraining", "gewichte"]
+
     /// A workout being told over one or more sentences.
     struct WorkoutDraft {
         var day: Date
@@ -1065,7 +1072,22 @@ public enum TellParser {
         var qualities: [String] = []
         var names: [String] = []
         var level: Int?
-        var minutes: Int?
+        /// The length of the whole workout ("I trained for an hour") and of its named parts together ("30 min bike").
+        var whole: Int?
+        var parts: Int?
+        var minutes: Int? { [whole, parts].compactMap { $0 }.max() }
+
+        /// "Weights" names no body part ATHLE could know, but it was part of the workout: named beside the rest, so the
+        /// athlete sees that nothing was dropped.
+        var lifting: String?
+        mutating func add(lifting sentence: String) {
+            let words = tokens(sentence)
+            lifting = lifting ?? liftingWords.first(where: words.contains)
+        }
+        var allNames: [String] {
+            guard let lifting, !names.isEmpty, !qualities.contains(where: { ["upperStrength", "lowerStrength"].contains($0) }) else { return names }
+            return names + [lifting]
+        }
 
         mutating func add(_ parts: (patterns: [String], qualities: [String], names: [String])) {
             for p in parts.patterns where !patterns.contains(p) { patterns.append(p) }
@@ -1074,7 +1096,7 @@ public enum TellParser {
         }
 
         var proposal: Proposal {
-            .workout(day: day, patterns: patterns, qualities: qualities, names: names, level: level ?? 2, minutes: minutes)
+            .workout(day: day, patterns: patterns, qualities: qualities, names: allNames, level: level ?? 2, minutes: minutes)
         }
     }
 
@@ -1097,8 +1119,13 @@ public enum TellParser {
                                                                                            "heute", "gestern"])) { return true }
         // "Did 30 minutes on the bike", "went for a run": the athlete's own cardio.
         let did = ["did", "went", "had", "trained", "rode", "ran", "swam", "rowed", "biked", "cycled", "gemacht", "war", "bin"]
-        return containsAny(words, sentence, did) && !workoutParts(sentence).names.isEmpty
-            && workoutParts(sentence).qualities.contains("conditioning")
+        let parts = workoutParts(sentence)
+        if containsAny(words, sentence, did), !parts.names.isEmpty, parts.qualities.contains("conditioning") { return true }
+        // With its length it is a workout whatever it trained: "I trained for an hour yesterday", "I did 45 min legs".
+        guard !TellGuard.saysTimeLeft(sentence), !TellGuard.isCondition(sentence), sessionMinutes(sentence, words) != nil,
+              !TellGuard.hasNegation(words, sentence), !containsAny(words, sentence, ["since", "seit", "us"]) else { return false }
+        return containsAny(words, sentence, ["trained", "trainiert"])
+            || (!parts.names.isEmpty && containsAny(words, sentence, ["did", "ran", "gemacht"]))
     }
 
     /// Body parts and exercises a workout trained, from the clauses that aren't
@@ -1106,6 +1133,8 @@ public enum TellParser {
     static func workoutParts(_ sentence: String) -> (patterns: [String], qualities: [String], names: [String]) {
         let clauses = sentence
             .replacingOccurrences(of: #"\b(but|aber)\b|,"#, with: "|", options: .regularExpression)
+            // "I ran 20 min" is a run; "we ran out of time" isn't.
+            .replacingOccurrences(of: #"\bran (for )?(?=\d|an hour|half an hour)"#, with: "run ", options: .regularExpression)
             .split(separator: "|").map { String($0) }
         let builtIn: [([String], String?, String)] = [
             (["chest", "pecs", "brust", "bench", "bench press", "bankdrücken", "push-ups", "pushups", "push ups", "liegestütze", "incline", "dips", "flys"], "push", "upperStrength"),
@@ -1128,7 +1157,7 @@ public enum TellParser {
             (["bike", "cycling", "cycled", "biked", "spinning", "run", "running", "jog", "jogging", "swim", "swam", "swimming",
               "rower", "rowing", "rowed", "elliptical", "treadmill", "stairmaster", "stair climber", "cardio", "intervals", "hiit",
               "radfahren", "laufen", "joggen", "schwimmen", "ergometer", "assault bike", "airdyne", "skierg", "jump rope", "seilspringen",
-              "laufband", "fahrrad", "rudergerät", "rennrad", "gelaufen", "geschwommen", "geradelt", "hill sprints", "tempo run", "sprints",
+              "laufband", "fahrrad", "rad", "rudergerät", "rennrad", "gelaufen", "geschwommen", "geradelt", "hill sprints", "tempo run", "sprints",
               "erg", "ergo", "peloton", "zone 2", "long run", "easy run", "mile", "miles", "5k", "10k"], nil, "conditioning"),
         ]
         let server: [([String], String?, String)] = TellLexiconStore.shared.lexicon.workout.sorted { $0.key < $1.key }.compactMap { key, words in
@@ -1168,6 +1197,30 @@ public enum TellParser {
     }
 
     /// How long a session was: "1 hour long", "45 minutes", "an hour and a half".
+    /// The length of the whole workout, or of the parts it names, in one sentence.
+    static func sessionLengths(_ sentence: String, _ words: [String]) -> (whole: Int?, parts: Int?) {
+        let said = sentence.replacingOccurrences(of: #",|\b(and|then|plus|und|dann)\b"#, with: "|", options: .regularExpression)
+            .split(separator: "|").map(String.init)
+        var named: [Int] = [], unnamed: [Int] = []
+        var opensWithTheWhole = false
+        for (index, piece) in said.enumerated() {
+            let own = tokens(piece)
+            guard let minutes = sessionMinutes(piece, own) else { continue }
+            if !workoutParts(piece).names.isEmpty || containsAny(own, piece, liftingWords) {
+                named.append(minutes)
+            } else {
+                unnamed.append(minutes)
+                // "I trained for an hour, 30 min bike": the hour is the whole. "1 hour, 30 min bike" stays an hour and a half.
+                if index == 0, sentence.contains(","), containsAny(own, piece, ["trained", "worked", "workout", "session", "trainiert", "training"]) {
+                    opensWithTheWhole = true
+                }
+            }
+        }
+        if named.count > 1 || (opensWithTheWhole && !named.isEmpty) { return (unnamed.max(), min(240, named.reduce(0, +))) }
+        guard let minutes = sessionMinutes(sentence, words) else { return (nil, nil) }
+        return named.isEmpty ? (minutes, nil) : (nil, minutes)
+    }
+
     static func sessionMinutes(_ sentence: String, _ words: [String]) -> Int? {
         if let both = TellGuard.hoursAndMinutes(sentence), both <= 240 { return both }
         if containsAny(words, sentence, ["an hour and a half", "one and a half hours", "1.5 hours", "eineinhalb stunden", "anderthalb stunden"]) { return 90 }

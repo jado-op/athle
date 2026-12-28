@@ -46,8 +46,8 @@ public enum TellSpelling {
     /// something a typo is turned into.
     static let guardWords = Set(guardWordList.split(whereSeparator: { $0 == " " || $0 == "\n" }).map(String.init))
     static let guardWordList = """
-    abbekommen about actually alla allenamento amiga amigo anstatt aplazado around asking atemnot attend aufgehört bedeutet \
-    been beim bekomme bekommen bereits bewusstlos blacked blow boyfriend breath breathe breathing brother brought bruder \
+    abbekommen about alla allenamento amiga amigo anstatt aplazado around asking atemnot attend aufgehört bedeutet been \
+    beim bekomme bekommen bereits bewusstlos blacked blow boyfriend breath breathe breathing brother brought bruder \
     brustschmerz cabe cabeza cambiado cancelad cancelado carrera case changed collided collision colpo come commotion \
     commozione concuss conmoci consciousness correction coup cousin crowded dafür dahin daily dauert delete desmaiei desmay \
     didnt dije dizzy does doing dolor dolore done duele each eher einen either elbowed ended endete entra entschuldigung \
@@ -90,23 +90,23 @@ public enum TellSpelling {
     /// reads. Regenerate when the parser gains words: python3 tools/tell-words.py (prints this list).
     static let parserWords = """
     abend aber abgesagt abi abiprüfung abitur able abs absolutely accelerate acceleration accelerations access ache aches \
-    achilles achillessehne aching achy acl act add adductor adductors adduktoren aerobicfitness after afternoon again \
-    against agile agility airdyne all alles already alright also always amazing and anderthalb anfang angeschlagen ankle \
-    ankles anstrengend antritt anxiety anxious any anymore apr april arch are aren arm arme arms arnold assault assist \
-    assists athle athletiktraining auch auf aufregung aug august aus ausdauer ausfallschritte ausflug ausgefallen \
+    achilles achillessehne aching achy acl act actually add adductor adductors adduktoren aerobicfitness after afternoon \
+    again against agile agility airdyne all alles already alright also always amazing and anderthalb anfang angeschlagen \
+    ankle ankles anstrengend antritt anxiety anxious any anymore apr april arch are aren arm arme arms arnold assault \
+    assist assists athle athletiktraining auch auf aufregung aug august aus ausdauer ausfallschritte ausflug ausgefallen \
     ausgelaugt auswärtsspiel away awful back bad badly ball band bands bandscheibe banged bank bankdrücken bar barbell \
     barbells barely bat bauch bauchübungen bayern beat beaten become beerdigung before begin beginning beginnt begins bein \
     beinarbeit beinbeuger beine beinpresse beintraining bench beschleunigung beschäftigt besser best bet better beweglich \
     beweglichkeit bicep biceps big bike biked bin bio biology bis bisschen bit bitte bizeps bkann body bodyweight booty \
-    bout box break bronchitis bruise bruised brust brustbein brutal bug bugs bulgarian bulgarians bum bumped bunch burned \
-    burnt busy but bye bänder bänderriss cable cables calf called calves came camp can cancel canceled cancelled cannot \
-    cant cardio career carries carry caught central challenge championship championships change checked chem chemistry \
-    chest chill chills chin chinups choke christmas ciao class classes cleans clicking climber closed coach cold collarbone \
-    combine competition completely concentrate concentration concussed concussion conditioning conference confidence \
-    confident contest cooked cool copenhagen core corona could court covid cramp cramping cramps crazy crunches crushed \
-    cuff cup curl curls cutting cycled cycling danke darm das daumen day days dbs dead deadlift deadlifts dec december \
-    decent defeated dehnen delts dem den der derby des destroyed dez dezember dicht did didn die dienstag diese dieses dips \
-    direction dislocated districts doch doesn doms don donnerstag dont door doppeleinheit doppelspieltag double \
+    bout box bran break bronchitis bruise bruised brust brustbein brutal bug bugs bulgarian bulgarians bum bumped bunch \
+    burned burnt busy but bye bänder bänderriss cable cables calf called calves came camp can cancel canceled cancelled \
+    cannot cant cardio career carries carry caught central challenge championship championships change checked chem \
+    chemistry chest chill chills chin chinups choke christmas ciao class classes cleans clicking climber closed coach cold \
+    collarbone combine competition completely concentrate concentration concussed concussion conditioning conference \
+    confidence confident contest cooked cool copenhagen core corona could court covid cramp cramping cramps crazy crunches \
+    crushed cuff cup curl curls cutting cycled cycling danke dann darm das daumen day days dbs dead deadlift deadlifts dec \
+    december decent defeated dehnen delts dem den der derby des destroyed dez dezember dicht did didn die dienstag diese \
+    dieses dips direction dislocated districts doch doesn doms don donnerstag dont door doppeleinheit doppelspieltag double \
     doubleheader down dragging drained draw dribbling drills dritte dritten druck dry dryland dual duals due dull dumbbell \
     dumbbells dumbell dumbells dunk durch earlier early easy effort eigengewicht ein eine eineinhalb einer einheit \
     einheiten einschließlich elbow elbows ellbogen ellenbogen elliptical end ende endet endgeschwindigkeit endless ends \
@@ -120,10 +120,10 @@ public enum TellSpelling {
     früh full functions funeral fuß fußsohle fällt fühle für füße game games ganze ganzer gas gassed gecancelt gegen \
     gehirnerschütterung geht gehts gelaufen gelenkig gemacht genug geprellt geradelt geräte geschlagen geschlossen \
     geschossen geschwollen geschwommen gespielt gesprintet gestern gestoßen gestrichen gesund gesäß get gets gewicht \
-    gewonnen gezerrt geöffnet gibt glute glutes goal goals goblet going gone gonna good got great grippaler grippe groggy \
-    groin gut guten gym hab habe haben had haha hahaha halbe halbfinale half hallo hals halsschmerzen halswirbel hammies \
-    hamstring hamstrings hand handgelenk hands hang hantel hantelbank hanteln happen happening hard hardly hart has hat \
-    hatte hatten hattrick hauptsächlich have hawks head header health healthy heats heavy heel heels heftig heimspiel \
+    gewichte gewonnen gezerrt geöffnet gibt glute glutes goal goals goblet going gone gonna good got great grippaler grippe \
+    groggy groin gut guten gym hab habe haben had haha hahaha halbe halbfinale half hallo hals halsschmerzen halswirbel \
+    hammies hamstring hamstrings hand handgelenk hands hang hantel hantelbank hanteln happen happening hard hardly hart has \
+    hat hatte hatten hattrick hauptsächlich have hawks head header health healthy heats heavy heel heels heftig heimspiel \
     heimtraining hell hello herbstferien heute hex hey high higher hiit hill hinge hip hips history hit hiya hochzeit hold \
     holiday holidays hollow home homework hope horse hotel hour hours how hrs humple hurt hurting hurts hände \
     höchstgeschwindigkeit höher höllisch hüftbeuger hüfte hüften ice ich ill immer important improve incline including \
@@ -147,18 +147,18 @@ public enum TellSpelling {
     now nur nächste nächsten nächstes oberarm oberkörper oberschenkel oblique obliques oct october oder off offen offseason \
     oft often ohne ohp okay okt oktober one only open ordentlich osterferien out over overhead own pain painful pallof part \
     passen passing patella patellar pause pausentag pec pecs peloton pfingstferien phone physics place placed plan plank \
-    planks plantar plate plates platt platz play played playoff playoffs please plenty plyo plyometrics plyos points \
+    planks plantar plate plates platt platz play played playoff playoffs please plenty plus plyo plyometrics plyos points \
     poisoning pokal pokalspiel poorly popped postponed pounds power powerful prac practice practiceoff practiceon pre \
     prellung preseason press pressure probetraining project proper prüfung prüfungen prüfungsphase prüfungswoche puking \
     pull pulldown pulldowns pulled pulls pullup pullups pump punktspiel push pushups put quad quads qualifier qualifiers \
-    quarterfinal quarterfinals questionmark quicker quiz quizzes race rack radfahren rained raise raises ran rdl rdls real \
-    really recital recover recovered recovery regatta regeneration regionals reise reisen relaxed remind remis rennen \
+    quarterfinal quarterfinals questionmark quicker quiz quizzes race rack rad radfahren rained raise raises ran rdl rdls \
+    real really recital recover recovered recovery regatta regeneration regionals reise reisen relaxed remind remis rennen \
     rennrad repeat reps resistance rest rib ribs richtig richtiges right ring rippe rippen road rode rolled romanian room \
     rope rotator rough row rowed rower rowing rows rubbery rudergerät rudern ruhetag ruhetage rumpf run running runny \
     russian rücken saison saisonbeginn saisonende saisonstart saisonvorbereitung samstag sat saturday schienbein schlafen \
     schlapp schlecht schlüsselbein schmerz schmerzen schmerzfrei schmerzhaft schmerzt schneetraining schneller schnellkraft \
     school schularbeit schularbeiten schule schullandheim schulter schulterdrücken schultern schuss schwer schwimmen \
-    schädel science scored scrimmage scrimmaging season seated second sectionals sehr seilspringen selbstbewusst \
+    schädel science scored scrimmage scrimmaging season seated second sectionals sehr seilspringen seit selbstbewusst \
     selbstvertrauen semifinal semifinals semis sep sept september servus session sets shall shape sharp shattered shin \
     shins shoes shooting short shot should shoulder shoulders show showcase shut shuttles sick side siegten silvester since \
     sind sit situps ski skierg skill skills skip skipping skull sled sleep slight slightly sluggish smalltalk smith smoked \
