@@ -404,3 +404,12 @@ public enum TellGuard {
                    options: .regularExpression) != nil
     }
 }
+
+extension TellParser {
+    /// The athlete's own words as they wrote them. The parser reads in small letters; a quote shows "I already trained
+    /// today", not "i already trained today". Words that aren't there like that (joined or corrected) stay as they were read.
+    public static func asWritten(_ line: String, in text: String) -> String {
+        let written = text.replacingOccurrences(of: "\u{2019}", with: "'")
+        return written.range(of: line.replacingOccurrences(of: "\u{2019}", with: "'"), options: .caseInsensitive).map { String(written[$0]) } ?? line
+    }
+}

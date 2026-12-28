@@ -348,7 +348,9 @@ public struct BigFigure: View {
                 .minimumScaleFactor(0.5)
             if !unit.isEmpty {
                 Text(unit)
-                    .font(.system(size: max(15, size * 0.24), weight: .regular))
+                    // The unit grows with the athlete's text size, like the number beside it.
+                    .scaledFont(size: max(15, size * 0.24), relativeTo: .body)
+                    .lineLimit(1)
                     .foregroundStyle(AppTheme.ink.opacity(0.7))
             }
         }

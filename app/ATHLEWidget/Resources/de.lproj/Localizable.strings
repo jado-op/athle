@@ -233,12 +233,12 @@
 "%@ min continuous — %@" = "%@ min durchgehend — %@";
 "%@ min each" = "je %@ min";
 "%@ min lesson" = "%@-min-Lektion";
-"%@ min moving between exercises" = "%@ Min. Wechsel zwischen den Übungen";
+"%@ min moving between exercises" = "%@ min Wechsel zwischen den Übungen";
 "%@ min of %@%@, counted as today's training." = "%@ min %@%@, zählt als heutiges Training.";
 "%@ min of %@, counted as your %@, not as an extra workout." = "%@ min %@, zählt als dein %@, nicht als zusätzliches Workout.";
 "%@ min of calm" = "%@ min Ruhe";
-"%@ min of conditioning" = "%@ Min. Kondition";
-"%@ min of rest between sets" = "%@ Min. Pause zwischen den Sätzen";
+"%@ min of conditioning" = "%@ min Kondition";
+"%@ min of rest between sets" = "%@ min Pause zwischen den Sätzen";
 "%@ min planned" = "%@ min geplant";
 "%@ min read" = "%@ min Lesezeit";
 "%@ min read · %@" = "%@ min Lesezeit · %@";
@@ -7710,7 +7710,7 @@
 "a week without heavy legs is when strength starts to fade in season" = "eine Woche ohne schwere Beinarbeit ist in der Saison der Punkt, an dem Kraft nachzulassen beginnt";
 "about %@" = "etwa %@";
 "about %@ min of easy movement" = "etwa %@ min lockere Bewegung";
-"about %@ min of work" = "etwa %@ Min. Arbeit";
+"about %@ min of work" = "etwa %@ min Arbeit";
 "about %@ times a week" = "etwa %@-mal pro Woche";
 "about a step" = "etwa eine Stufe";
 "about once a week" = "etwa einmal pro Woche";

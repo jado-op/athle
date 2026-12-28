@@ -458,7 +458,7 @@ struct TellView: View {
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                 ForEach(unread, id: \.self) { line in
-                    Text("“\(line)”")
+                    Text(verbatim: "“\(TellParser.asWritten(line, in: text))”")
                         .font(.footnote)
                         .foregroundStyle(AppTheme.quietText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -510,7 +510,7 @@ struct TellView: View {
     @ViewBuilder
     private func ask(_ need: TellParser.Need) -> some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Text(verbatim: "“\(need.sentence)”")
+            Text(verbatim: "“\(TellParser.asWritten(need.sentence, in: text))”")
                 .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -573,7 +573,7 @@ struct TellView: View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text(title).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
             ForEach(lines, id: \.self) { line in
-                Text(verbatim: "“\(line)”").font(.footnote).foregroundStyle(AppTheme.secondaryText).fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: "“\(TellParser.asWritten(line, in: text))”").font(.footnote).foregroundStyle(AppTheme.secondaryText).fixedSize(horizontal: false, vertical: true)
             }
             hint(after)
         }

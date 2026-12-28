@@ -762,4 +762,15 @@ final class TellParserTests: XCTestCase {
         // Pain in the same breath keeps its own path.
         XCTAssertTrue(parse("I trained for 20 min and my knee hurts").proposals.contains { if case .pain = $0 { true } else { false } })
     }
+
+    /// A quote is what the athlete wrote, capitals included.
+    func testQuotesKeepTheAthletesOwnSpelling() {
+        for (text, quote) in [("I already trained today.", "I already trained today"),
+                              ("Practice finished early and tomorrow\u{2019}s game was moved.", "Practice finished early"),
+                              ("Das Gym ist zu. Ich habe Mathe.", "Ich habe Mathe")] {
+            XCTAssertEqual(TellParser.asWritten(quote.lowercased(), in: text), quote)
+        }
+        XCTAssertEqual(TellParser.asWritten("tomorrow's game was moved", in: "Tomorrow\u{2019}s game was moved"), "Tomorrow's game was moved")
+        XCTAssertEqual(TellParser.asWritten("the coach was weird", in: "something else"), "the coach was weird")
+    }
 }
