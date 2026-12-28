@@ -8,16 +8,23 @@ import XCTest
 final class DayChangesTests: XCTestCase {
     private var saved: [String: Any] = [:]
     private var packs: URL?
+    /// The days whose reminders were taken off the phone.
+    private var cancelled: [Date] = []
+    private var cancelReminders: (([Date]) -> Void)?
     private let calendar = Calendar.current
 
     override func setUp() async throws {
         saved = UserDefaults.standard.dictionaryRepresentation().filter { Self.mine($0.key) }
         for key in saved.keys { UserDefaults.standard.removeObject(forKey: key) }
+        cancelled = []
+        cancelReminders = DayChanges.cancelReminders
+        DayChanges.cancelReminders = { [weak self] in self?.cancelled += $0 }
     }
 
     override func tearDown() async throws {
         for key in UserDefaults.standard.dictionaryRepresentation().keys where Self.mine(key) { UserDefaults.standard.removeObject(forKey: key) }
         for (key, value) in saved { UserDefaults.standard.set(value, forKey: key) }
+        if let cancelReminders { DayChanges.cancelReminders = cancelReminders }
         if let packs { try? FileManager.default.removeItem(at: packs) }
         packs = nil
     }
@@ -267,7 +274,9 @@ final class DayChangesTests: XCTestCase {
         let shown = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
         _ = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
         XCTAssertNotEqual(plan(athlete, library), original)
+        XCTAssertEqual(cancelled, [], "the day is without a gym: its reminders stay")
         XCTAssertTrue(DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete))
+        XCTAssertEqual(cancelled, [day(0)], "the gym is back, a reminder still says it isn't")
         XCTAssertEqual(plan(athlete, library), original)
         XCTAssertNil(DayChanges.last, "it could be taken back twice")
         XCTAssertNil(PracticeOverride.hasPractice(on: DayKey.of(.now)))
@@ -511,6 +520,7 @@ final class DayChangesTests: XCTestCase {
         _ = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
         XCTAssertFalse(NoGymDays.contains(.now))
         XCTAssertTrue(NoGymDays.contains(day(1)))
+        XCTAssertEqual(cancelled, [day(0)], "only today's reminder goes")
         XCTAssertEqual(PracticeOverride.hasPractice(on: DayKey.of(day(1))), false)
     }
 

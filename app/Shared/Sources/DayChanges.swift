@@ -361,10 +361,17 @@ enum DayChanges {
         record.changes.filter { $0.what == .noGym && !NoGymDays.contains($0.day) && DayStatusStore.status(on: $0.day).trainsAsPlanned }.map(\.day)
     }
 
-    private static func forgetReminders(_ record: Record) {
+    /// Takes the reminders of those days off the phone. The unit tests run without an app and so without a notification
+    /// centre: they listen here instead.
+    static var cancelReminders: ([Date]) -> Void = { days in
         #if canImport(UserNotifications)
-        AwayReminders.cancel(days: daysWithGymAgain(record))
+        AwayReminders.cancel(days: days)
         #endif
+    }
+
+    private static func forgetReminders(_ record: Record) {
+        let days = daysWithGymAgain(record)
+        if !days.isEmpty { cancelReminders(days) }
     }
 
     @discardableResult
