@@ -906,6 +906,8 @@ public struct ListRow<Trailing: View>: View {
                 .font(.system(size: 19, weight: .regular))
                 .foregroundStyle(color)
                 .frame(width: 28)
+                // The title says it; a row that isn't a button would read the symbol out as well.
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Space.xxs / 2) {
                 Text(title)
                     .scaledFont(size: 17, weight: .medium, relativeTo: .body)

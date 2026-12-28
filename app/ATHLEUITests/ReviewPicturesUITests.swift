@@ -123,9 +123,9 @@ final class ReviewPicturesUITests: XCTestCase {
                 found.append("NOT CHECKED: \(error)")
             }
             // A symbol inside a sentence is read aloud by its file name ("waveform.path.ecg") unless the words alone are given.
-            let spoken = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", #"(?s).*\b[a-z]{3,}\.[a-z]{3,}.*"#))
-            for index in 0..<min(spoken.count, 10) {
-                let label = spoken.element(boundBy: index).label
+            let heard = spoken()
+            XCTAssertFalse(heard.isEmpty, "\(name), \(look.name): nothing on the screen could be read, so nothing was checked")
+            for label in heard where label.range(of: #"\b[a-z]{3,}\.[a-z]{3,}"#, options: .regularExpression) != nil {
                 found.append("Symbol name read aloud | “\(label)”")
                 XCTFail("\(name), \(look.name): a symbol's file name would be read aloud: \(label)")
             }
@@ -134,6 +134,20 @@ final class ReviewPicturesUITests: XCTestCase {
             list.lifetime = .keepAlways
             add(list)
         }
+    }
+
+    /// What VoiceOver stops at: a button is one stop with its own words, so the picture inside a named button is not read by
+    /// itself. (The Workout tab's rows showed "books.vertical" inside a button that only says "Exercise library".)
+    private func spoken() -> [String] {
+        guard let root = try? app.snapshot() else { return [] }
+        var out: [String] = []
+        func walk(_ element: XCUIElementSnapshot) {
+            if !element.label.isEmpty { out.append(element.label) }
+            if element.elementType == .button, !element.label.isEmpty { return }
+            for child in element.children { walk(child) }
+        }
+        walk(root)
+        return out
     }
 
     /// Filmed by the workflow: every answer tapped, one taken back, two in quick succession. Only what a film can show.
