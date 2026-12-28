@@ -7,6 +7,7 @@ Also read [hooks/workouttab.md](../hooks/workouttab.md).
 
 - **Status:** in Dominik's corrections, already in this branch, confirm only (`dominik:57a6b65`)
 - **Package:** 0c, pain, head, illness · **Kind:** bugfix
+- **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `615db55`, `4e1820c`, `4abf669`
 - **Files:** `app/Shared/Sources/WorkoutTabView.swift`
 - **Same finding:** F075, N5 (closed with this one)
 - **Note:** Dominik's N5; easy mobility stays open for "I'm ill" until decision 7

@@ -1,12 +1,12 @@
 {
  "title": "ATHLE",
- "percent": 62,
- "done": 417,
- "inProgress": 55,
- "open": 194,
+ "percent": 65,
+ "done": 435,
+ "inProgress": 43,
+ "open": 188,
  "total": 666,
  "now": "Sicherheitsstand",
- "updated": "2026-12-27T20:49+01:00",
+ "updated": "2026-12-28T22:35+01:00",
  "packages": [
   {
    "name": "0. Sicherheit und tote Knöpfe",
@@ -60,7 +60,7 @@
   },
   {
    "name": "10. Campus und Abend",
-   "done": 24,
+   "done": 42,
    "total": 60
   },
   {

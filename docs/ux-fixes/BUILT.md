@@ -239,8 +239,10 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | N057 | 'Nothing on this day.' directly above a check-in from that day | N064 |
 | N059 | Coming game repeats 'Away' | N089, KL19 |
 | N061 | Home rows cut or break their short values |  |
+| N063 | Briefing talks about bars, but the picture is a line without any numbers |  |
 | N065 | Practice shows 'effort 3/5 · went 4/5' without explanation | KL17 |
 | N067 | Nutrition page repeats itself and sounds contradictory about the review |  |
+| N068 | Soccer guide speaks of 'a game or race' and 'each role' above one role |  |
 | N069 | HRV is 60 on the tile and 52 one tap deeper | KL23 |
 | N070 | Shared workouts gives two contradicting messages |  |
 | N071 | Parent summary: the email card is narrower than the card above |  |
@@ -334,10 +336,25 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | F196 | Closing the sheet loses text, even a pain report |  |
 | F197 | Done page says what changed today, and mistakes can be taken back |  |
 | F198 | Privacy line promises more than is true |  |
+| F200 | Research: one plain sentence first, statistics behind 'How do we know?' |  |
+| F201 | A clear ending: takeaway, one next step, Done, and a true close message |  |
+| F204 | Lesson depth follows age, and the athlete can change it |  |
+| F205 | Say the real time, and make the first lesson the easiest |  |
+| F206 | Split the Recovery and Strain lesson: how to read it, then the formula |  |
+| F207 | Plain labels and one 'Example' tag instead of repeated disclaimers |  |
+| F208 | Review questions should have three answers, not two |  |
 | F209 | Rebuild the schedule page as "My week", with days and times in one place | F234 |
 | F211 | Games hub: show only what is due |  |
 | F213 | Connect a calendar: phone first, link second |  |
 | F215 | Every past game can get a result, and the record says what it means |  |
+| F217 | One lesson, four tiles, one More list |  |
+| F220 | Lessons: two minutes first, the rest behind Read more | F199 |
+| F221 | Lesson titles a 13-year-old understands |  |
+| F222 | First lessons should cover different topics |  |
+| F223 | Say in plain words why a lesson was picked |  |
+| F224 | Area page lists lessons directly |  |
+| F225 | One sport guide, with your position first |  |
+| F228 | Show the daily limit only when it matters |  |
 | F229 | Rebuild Me: 11 rows and 2 safety tiles instead of 26 rows |  |
 | F230 | One Settings page that holds everything rarely needed |  |
 | F231 | Day 1: show what is missing instead of 'Not set' and a zero streak |  |
@@ -390,6 +407,7 @@ Built and read by a second agent, now in `claude/ux-fixes`. Not on master, not t
 | CH17 | Änderung 17: Hilfe beim ersten Gewicht |  |
 | CH18 | Änderung 18: Tauschen oder auslassen mit zwei Tipps |  |
 | CH19 | Änderung 19: "Change today" statt "Normal day" |  |
+| CH21 | Änderung 21: Campus: eine Lektion zuerst, Antwort im ersten Satz |  |
 | DEC03 | Entscheidung 3: Home als eine Seite mit einer Karte |  |
 | DEC12 | Entscheidung 12: Das Workout vom Coach steht an seinem Tag vorn |  |
 | K2 | K2: Liegestütze unter der Woche, sieben kleine Tage |  |

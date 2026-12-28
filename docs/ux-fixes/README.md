@@ -8,10 +8,10 @@
 
 | Status | Count | Meaning |
 |---|---|---|
-| Built | 417 | In this branch, read by a second agent. List: [BUILT.md](BUILT.md) |
+| Built | 435 | In this branch, read by a second agent. List: [BUILT.md](BUILT.md) |
 | In Dominik's corrections | 21 | Already in this branch through his commits; confirm only |
-| Started | 29 | **Code exists, don't write it again.** Continue on the `fix/…` branch named in the finding (below) |
-| Open | 182 | Not finished. 104 of them say **Partly built**: a merged commit names them, so read the code first |
+| Started | 17 | **Code exists, don't write it again.** Continue on the `fix/…` branch named in the finding (below) |
+| Open | 176 | Not finished. 104 of them say **Partly built**: a merged commit names them, so read the code first |
 | Needs a person | 17 | Name test, clinician, coach, translators: [open/people.md](open/people.md) |
 
 "Built" does not mean tried: no Mac build of the merged state has been fully green, and nothing ran on a real iPhone or Watch. The seven-language pass is also open.
@@ -42,7 +42,6 @@ Ids: B = bug, F = redesign finding, N = seen in screenshots, CH and K = larger c
 |---|---|---|---|
 | [Watch, widgets, languages, shared design](open/outside.md) | 25 | 0 | 2 |
 | [Me and data](open/me.md) | 25 | 0 | 0 |
-| [Campus](open/campus2.md) | 13 | 12 | 0 |
 | [Body (Twin) and health](open/body.md) | 18 | 0 | 3 |
 | [Single items](open/misc.md) | 16 | 0 | 3 |
 | [Check-in and evening](open/checkin2.md) | 1 | 13 | 1 |
@@ -55,6 +54,7 @@ Ids: B = bug, F = redesign finding, N = seen in screenshots, CH and K = larger c
 | [Home](open/home.md) | 4 | 0 | 4 |
 | [Training engine](open/engine.md) | 8 | 0 | 0 |
 | [Live workout](open/live.md) | 4 | 0 | 3 |
+| [Campus](open/campus2.md) | 7 | 0 | 0 |
 | [Talk to ATHLE](open/tell.md) | 4 | 0 | 2 |
 | [Team, parents, Pro](open/team.md) | 6 | 0 | 0 |
 | [Stored data](open/data.md) | 2 | 0 | 0 |
@@ -77,7 +77,7 @@ Full texts: [part 1](https://github.com/jado-op/athle/issues/39#issuecomment-797
 | Points | State |
 |---|---|
 | Tell T1 to T15, engine majors | Fixed on this branch |
-| Safety N5, N6, N23, S1 to S5, S7, S9, S10 | Merged from [`fix/safetyrel`](https://github.com/jado-op/athle/tree/fix/safetyrel) with `fix/safety-in-ux`; one gate for every start. Mac tests (`SafetyGateTests`) and a phone with Watch still to be run |
+| Safety N5, N6, N23, S1 to S5, S7, S9, S10 | Built and approved as a small separate release on [`fix/safetyrel`](https://github.com/jado-op/athle/tree/fix/safetyrel). Not in this branch yet. Take its commits, don't rebuild them |
 | S6 (how long "I'm ill" counts), S11 (same-day clearance) | Decision for Jacob or a physician |
 | Privacy PD1 to PD11 | Open |
 | Tests, translations and build order of his corrections | Never reviewed |
@@ -101,7 +101,7 @@ Five branches were uploaded on 2026-12-26 with Jacob's OK. **If a finding says "
 | [`fix/checkin2`](https://github.com/jado-op/athle/tree/fix/checkin2) | Check-in and evening rebuilt, stopped in the middle (last commit is WIP) | Read the WIP commit, finish, review, merge. Then the Watch lines in `hooks/checkin2.md` |
 | [`fix/campus2`](https://github.com/jado-op/athle/tree/fix/campus2) | Lessons and reader rebuilt, stopped in the middle (last commit is WIP) | Read the WIP commit, finish, review, merge |
 | [`fix/misc`](https://github.com/jado-op/athle/tree/fix/misc) | **Merged 2026-12-27**, reviewed, corrections and hooks built | Nothing |
-| [`fix/safetyrel`](https://github.com/jado-op/athle/tree/fix/safetyrel) | Safety N5, N6, N23, S1 to S5, S7, S9, S10. Reviewed and approved. Separate small release from `a17ef04` | Its rules are in this branch now (`fix/safety-in-ux`): don't merge it again. As a release of its own it goes to master only when Jacob says so. Mac and device test missing |
+| [`fix/safetyrel`](https://github.com/jado-op/athle/tree/fix/safetyrel) | Safety N5, N6, N23, S1 to S5, S7, S9, S10. Reviewed and approved. Separate small release from `a17ef04` | Take its commits into this branch. It goes to master only when Jacob says so. Mac and device test missing |
 
 The first four start from an older state of `claude/ux-fixes`, so expect conflicts with the new Home. In `PracticeCards.swift` keep the version of this branch. Their Mac checks were cancelled on purpose; run the check after the merge. These branches are never deleted either.
 

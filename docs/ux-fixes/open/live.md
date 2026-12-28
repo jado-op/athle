@@ -7,6 +7,7 @@ Also read [hooks/live.md](../hooks/live.md).
 
 - **Status:** in Dominik's corrections, already in this branch, confirm only (`dominik:57a6b65`)
 - **Package:** 0c, pain, head, illness · **Kind:** bugfix
+- **Partly built:** a commit on this branch names it, but it was not confirmed as finished. Look first: `4abf669`
 - **Files:** `app/Shared/Sources/ProgressionEngine.swift`, `app/Shared/Sources/LiveSessionView.swift`, `app/Shared/Sources/TodayEngine.swift`
 - **Note:** Not N006. Plain lines for days 1 to 10 are DEC09
 

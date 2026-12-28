@@ -2537,6 +2537,11 @@
    "N5"
   ],
   "note": "Dominik's N5; easy mobility stays open for \"I'm ill\" until decision 7",
+  "alreadyTouchedIn": [
+   "615db55",
+   "4e1820c",
+   "4abf669"
+  ],
   "commit": "dominik:57a6b65",
   "bug": {
    "B090": {
@@ -8423,7 +8428,7 @@
  {
   "id": "N063",
   "title": "Briefing talks about bars, but the picture is a line without any numbers",
-  "status": "open",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "bugfix",
@@ -8493,7 +8498,7 @@
  {
   "id": "N068",
   "title": "Soccer guide speaks of 'a game or race' and 'each role' above one role",
-  "status": "open",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "copy",
@@ -13762,7 +13767,7 @@
  {
   "id": "F200",
   "title": "Research: one plain sentence first, statistics behind 'How do we know?'",
-  "status": "started",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "redesign",
@@ -13774,9 +13779,6 @@
   ],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/campus2"
-  ],
   "redesign": {
    "F200": {
     "screen": "Lesson reader, research block",
@@ -13797,7 +13799,7 @@
  {
   "id": "F201",
   "title": "A clear ending: takeaway, one next step, Done, and a true close message",
-  "status": "started",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "redesign",
@@ -13809,9 +13811,6 @@
   ],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/campus2"
-  ],
   "redesign": {
    "F201": {
     "screen": "Lesson reader, end and close button",
@@ -13899,7 +13898,7 @@
  {
   "id": "F204",
   "title": "Lesson depth follows age, and the athlete can change it",
-  "status": "started",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "redesign",
@@ -13911,9 +13910,6 @@
   ],
   "alsoReportedAs": [],
   "note": "canon: depth follows Detail Short / Full, not age",
-  "branch": [
-   "fix/campus2"
-  ],
   "redesign": {
    "F204": {
     "screen": "Lesson reader",
@@ -13933,7 +13929,7 @@
  {
   "id": "F205",
   "title": "Say the real time, and make the first lesson the easiest",
-  "status": "started",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "redesign",
@@ -13946,9 +13942,6 @@
   ],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/campus2"
-  ],
   "redesign": {
    "F205": {
     "screen": "Lesson header, Campus 'Start here' card",
@@ -13968,7 +13961,7 @@
  {
   "id": "F206",
   "title": "Split the Recovery and Strain lesson: how to read it, then the formula",
-  "status": "started",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "copy",
@@ -13978,9 +13971,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/campus2"
-  ],
   "redesign": {
    "F206": {
     "screen": "Lesson 'Recovery and Strain: what the numbers are, and aren't'",
@@ -14001,7 +13991,7 @@
  {
   "id": "F207",
   "title": "Plain labels and one 'Example' tag instead of repeated disclaimers",
-  "status": "started",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "copy",
@@ -14012,9 +14002,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/campus2"
-  ],
   "redesign": {
    "F207": {
     "screen": "Lesson reader, all blocks",
@@ -14035,7 +14022,7 @@
  {
   "id": "F208",
   "title": "Review questions should have three answers, not two",
-  "status": "started",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "redesign",
@@ -14048,9 +14035,6 @@
   ],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/campus2"
-  ],
   "redesign": {
    "F208": {
     "screen": "Campus review",
@@ -14374,7 +14358,7 @@
  {
   "id": "F217",
   "title": "One lesson, four tiles, one More list",
-  "status": "open",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "redesign",
@@ -14475,7 +14459,7 @@
  {
   "id": "F220",
   "title": "Lessons: two minutes first, the rest behind Read more",
-  "status": "started",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "redesign",
@@ -14490,9 +14474,6 @@
    "F199"
   ],
   "note": "part of CH21",
-  "branch": [
-   "fix/campus2"
-  ],
   "redesign": {
    "F220": {
     "screen": "Lesson reader",
@@ -14527,7 +14508,7 @@
  {
   "id": "F221",
   "title": "Lesson titles a 13-year-old understands",
-  "status": "started",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "copy",
@@ -14540,9 +14521,6 @@
   ],
   "alsoReportedAs": [],
   "note": "first sentences need NP07; part of CH21",
-  "branch": [
-   "fix/campus2"
-  ],
   "redesign": {
    "F221": {
     "screen": "Campus card, area lists, Read next, search, Watch",
@@ -14562,7 +14540,7 @@
  {
   "id": "F222",
   "title": "First lessons should cover different topics",
-  "status": "started",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "redesign",
@@ -14575,9 +14553,6 @@
   ],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/campus2"
-  ],
   "redesign": {
    "F222": {
     "screen": "Campus card, Home lesson step",
@@ -14598,7 +14573,7 @@
  {
   "id": "F223",
   "title": "Say in plain words why a lesson was picked",
-  "status": "started",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "copy",
@@ -14609,9 +14584,6 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "",
-  "branch": [
-   "fix/campus2"
-  ],
   "redesign": {
    "F223": {
     "screen": "Campus card",
@@ -14631,7 +14603,7 @@
  {
   "id": "F224",
   "title": "Area page lists lessons directly",
-  "status": "open",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "redesign",
@@ -14663,7 +14635,7 @@
  {
   "id": "F225",
   "title": "One sport guide, with your position first",
-  "status": "open",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "redesign",
@@ -14764,7 +14736,7 @@
  {
   "id": "F228",
   "title": "Show the daily limit only when it matters",
-  "status": "open",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "redesign",
@@ -18485,6 +18457,9 @@
   "dependsOn": [],
   "alsoReportedAs": [],
   "note": "Not N006. Plain lines for days 1 to 10 are DEC09",
+  "alreadyTouchedIn": [
+   "4abf669"
+  ],
   "commit": "dominik:57a6b65"
  },
  {
@@ -19188,7 +19163,7 @@
  {
   "id": "CH21",
   "title": "Änderung 21: Campus: eine Lektion zuerst, Antwort im ersten Satz",
-  "status": "started",
+  "status": "built",
   "area": "campus2",
   "package": "10",
   "kind": "redesign",
@@ -19209,10 +19184,7 @@
    "N011"
   ],
   "alsoReportedAs": [],
-  "note": "Page first, 91 lessons after NP07; nothing deleted, safety text always open",
-  "branch": [
-   "fix/campus2"
-  ]
+  "note": "Page first, 91 lessons after NP07; nothing deleted, safety text always open"
  },
  {
   "id": "CH22",

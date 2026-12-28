@@ -3078,29 +3078,5 @@
   "pt-BR": "mobilidade",
   "it": "mobilità",
   "ja": "可動性"
- },
- "No new best lately on a main lift (%@), so a related one may take its place.": {
-  "de": "In letzter Zeit kein neuer Bestwert bei einer Hauptübung (%@), darum kann eine verwandte Übung ihren Platz nehmen.",
-  "es": "Últimamente no hay récord nuevo en un ejercicio principal (%@), así que uno parecido puede ocupar su lugar.",
-  "fr": "Pas de nouveau record ces derniers temps sur un exercice principal (%@), donc un exercice proche peut prendre sa place.",
-  "pt-BR": "Sem recorde novo ultimamente em um exercício principal (%@), então um parecido pode entrar no lugar.",
-  "it": "Ultimamente nessun nuovo record in un esercizio principale (%@), quindi uno simile può prenderne il posto.",
-  "ja": "最近、メイン種目（%@）で自己ベストが出ていないので、似た種目に入れ替わることがあるよ。"
- },
- "%@ min of endurance": {
-  "de": "%@ min Ausdauer",
-  "es": "%@ min de resistencia",
-  "fr": "%@ min d'endurance",
-  "pt-BR": "%@ min de resistência",
-  "it": "%@ min di resistenza",
-  "ja": "持久力%@分"
- },
- "Easier today.": {
-  "de": "Heute leichter.",
-  "es": "Hoy más suave.",
-  "fr": "Plus léger aujourd'hui.",
-  "pt-BR": "Mais leve hoje.",
-  "it": "Oggi più leggero.",
-  "ja": "今日は軽めに。"
  }
 }

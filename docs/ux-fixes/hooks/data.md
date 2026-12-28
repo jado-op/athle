@@ -41,7 +41,7 @@ Apply after the merge with `git apply -3 hooks/data.patch`. Per file, if a page 
 
 ## MainTabView.swift (foundation), PhoneWatchBridge.swift, WatchSessionView.swift, AthleWatchApp.swift (outside)
 - The Watch sends a finished workout (`WatchSessionSender.send`), the bridge takes it (`WatchFinishedSession.read` → `WatchSessionInbox.add`), the main screen files it (`WatchSessionInbox.file` in `fileWatchCheckIn`) (B217).
-- **Done on fix/safety-in-ux** (unsent pain of the same athlete survives the log out): `sendToday` carries `WatchClear.context`, the Watch's `receive` starts with `WatchClear.receive(context)`, `reload()` settles it first, and a plan without a token removes the Watch's token (B172, PD4).
+- `sendToday` carries `WatchClear.context`, the Watch's `receive` starts with `WatchClear.receive(context)`, `reload()` settles it first, and a plan without a token removes the Watch's token (B172, PD4).
 
 ## LiveSessionView.swift (live): NOT in the patch
 - Minutes on screen and in the recap: use `WorkoutClockStore.away(sessionID: session.clientId, closed: awaySeconds)` instead of `awaySeconds` in `activeMinutes`, `elapsedText` and the recap (B080, F107, F154). `finishSession` already does it by itself, so without the hook only the shown number differs from the saved one.
