@@ -105,7 +105,7 @@ public enum TellSpelling {
     hurts hände höchstgeschwindigkeit höher höllisch hüftbeuger hüfte hüften ice ich ill immer important improve incline \
     including infection infekt injured injury insane intense intervals inverted invitational isn isnt ist jamboree jammed \
     jan januar january jello jelly jog joggen jogging jul juli july jump jumping jumps jun june juni just jänner kabelzug \
-    kann kannst kaputt kaum kein keine kettlebell kettlebells keys killer killin killing kills kilos kind kinda \
+    kann kannst kaputt kaum kein keine keinen kettlebell kettlebells keys killer killin killing kills kilos kind kinda \
     klassenarbeit klassenarbeiten klassenfahrt klausur klausuren klausurenphase klimmzugstange klimmzüge knackered knee \
     kneecap knees knie kniebeuge kniebeugen kniescheibe knock known knöchel kommende kommenden kommendes komplett kondition \
     konzentration konzentrieren kopf kopfverletzung kraft krafteinheit kraftraum krafttraining krampf krank kreuz kreuzband \
@@ -119,9 +119,9 @@ public enum TellSpelling {
     migräne mild mile miles military min mindset mini minor mins minute minuten minutes mir mit mitte mittwoch mobility \
     moderate moin mon monday mono montag month more morgen morning mornings mostly move moved much muskelfaserriss \
     muskelkater muss mvp märz möchte müde nach nachmittag nacken name nationals neck need nehmen nein nerves nervous nervös \
-    neujahr new next nice nicht night noch nogym non nonstop noodles nope nordic nordics normal nose not nov november now \
-    nur nächste nächsten nächstes oberarm oberkörper oberschenkel oblique obliques oct october off offen offseason oft \
-    often ohne ohp okay okt oktober one only open ordentlich osterferien out over overhead own pain painful pallof part \
+    neujahr new next nice nicht night noch nogym non nonstop noodles nope nor nordic nordics normal nose not nov november \
+    now nur nächste nächsten nächstes oberarm oberkörper oberschenkel oblique obliques oct october oder off offen offseason \
+    oft often ohne ohp okay okt oktober one only open ordentlich osterferien out over overhead own pain painful pallof part \
     passen passing patella patellar pause pausentag pec pecs peloton pfingstferien phone physics place placed plan plank \
     planks plantar plate plates platt platz played playoff playoffs please plenty plyo plyometrics plyos points poisoning \
     pokal pokalspiel poorly popped postponed pounds power powerful prac practice practiceoff practiceon pre prellung \

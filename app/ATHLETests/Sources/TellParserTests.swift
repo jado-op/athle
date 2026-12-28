@@ -512,4 +512,95 @@ final class TellParserTests: XCTestCase {
         XCTAssertEqual(parse("If practice is cancelled I will lift").proposals, [])
         XCTAssertFalse(parse("Practice was brutal. 90 minutes.").proposals.contains { if case .time = $0 { true } else { false } })
     }
+
+    private func minutes(_ text: String) -> [Int] { parse(text).proposals.compactMap { if case .time(_, let m) = $0 { m } else { nil } } }
+
+    /// A time said beside something else is never lost (review, 2026-12-28).
+    func testTheTimeIsKeptBesideAnotherChange() {
+        for (text, m) in [("Practice is off, 25 min, no gym", 25), ("practice is off, half an hour, no gym", 30), ("practice off 25 min no gym", 25)] {
+            XCTAssertEqual(Set(parse(text).proposals.map { "\($0)" }),
+                           Set([.practice(from: here, days: 1, happening: false), .time(day: here, minutes: m), .noGym(from: here, days: 1)]
+                               .map { (p: TellParser.Proposal) in "\(p)" }), text)
+        }
+        for (text, m) in [("practice is off and I have 25 min", 25), ("practice cancelled, only an hour", 60), ("Training fällt aus, nur 25 min", 25),
+                          ("Training fällt aus und ich habe eine halbe Stunde", 30), ("Practice is off so I have 1 hour and 15 min", 75)] {
+            XCTAssertEqual(parse(text).proposals, [.practice(from: here, days: 1, happening: false), .time(day: here, minutes: m)], text)
+        }
+        XCTAssertEqual(minutes("No gym and 20 min today"), [20])
+        // Practice's own length or start is not the athlete's free time.
+        for text in ["Practice will be only an hour", "Practice in 2 hours", "Practice is cancelled in 30 minutes", "Practice today, 90 minutes",
+                     "Practice ended 20 min early"] {
+            XCTAssertEqual(minutes(text), [], text)
+        }
+    }
+
+    func testHoursAndMinutesAddUp() {
+        for (text, m) in [("I have an hour and 15 minutes", 75), ("I have 1 hour and 15 min", 75), ("an hour and 15 minutes", 75), ("1h 10min", 70),
+                          ("Ich habe eine Stunde und 15 Minuten", 75), ("I have an hour and a half", 90), ("I have 2 hours", 120), ("only 45 minutes", 45)] {
+            XCTAssertEqual(minutes(text), [m], text)
+        }
+    }
+
+    func testATimeOverSeveralDays() {
+        let days = [here, next, day(20)]
+        XCTAssertEqual(parse("only 25 minutes until Friday").proposals, days.map { .time(day: $0, minutes: 25) })
+        XCTAssertEqual(parse("Bis Freitag nur 25 Minuten").proposals, days.map { .time(day: $0, minutes: 25) })
+        XCTAssertEqual(parse("I only have 25 minutes this weekend").proposals, [.time(day: day(21), minutes: 25), .time(day: day(22), minutes: 25)])
+        XCTAssertGreaterThan(minutes("25 minutes every day this week").count, 2)
+        XCTAssertEqual(minutes("I have 25 minutes every day").count, 7)
+        XCTAssertEqual(minutes("I have 30 minutes until practice"), [30])
+        XCTAssertEqual(parse("no gym today and tomorrow, 25 minutes").proposals.filter { if case .time = $0 { true } else { false } },
+                       [.time(day: here, minutes: 25), .time(day: next, minutes: 25)])
+    }
+
+    func testAGameThatIsNowOnAnotherDay() {
+        for text in ["The game Saturday is now on Sunday", "The game is on Sunday instead of Saturday", "The game is now Sunday instead of Saturday",
+                     "Das Spiel am Samstag ist jetzt am Sonntag", "Das Spiel ist am Sonntag statt Samstag"] {
+            let r = parse(text)
+            XCTAssertEqual(r.moves.map(\.from), [day(21)], text)
+            XCTAssertEqual(r.moves.map(\.to), [day(22)], text)
+            XCTAssertEqual(r.proposals, [], text)
+        }
+        XCTAssertEqual(parse("The game Saturday is now cancelled").proposals, [.competitionOff(date: day(21))])
+    }
+
+    /// What is there wins over "no gym", in any order.
+    func testNoGymAndWhatIsThere() {
+        for text in ["The gym is closed today. I only have dumbbells.", "I only have dumbbells today. The gym is closed.",
+                     "The gym is closed, but I have dumbbells at home."] {
+            XCTAssertEqual(parse(text).proposals, [.equipment(from: here, days: 1, tags: ["dumbbell"])], text)
+        }
+        XCTAssertEqual(parse("No gym today but I have a pull-up bar").proposals, [.equipment(from: here, days: 1, tags: ["pull-up-bar"])])
+        XCTAssertEqual(parse("Today I have dumbbells. No gym until Friday.").proposals,
+                       [.noGym(from: here, days: 3), .equipment(from: here, days: 1, tags: ["dumbbell"])])
+    }
+
+    /// Two days in one breath, and what was done is never taken for the time that is left.
+    func testEachDayKeepsItsOwnTime() {
+        for text in ["Today 30 min, tomorrow an hour", "Heute nur 30 min, morgen eine Stunde"] {
+            XCTAssertEqual(parse(text).proposals, [.time(day: here, minutes: 30), .time(day: next, minutes: 60)], text)
+        }
+        XCTAssertEqual(parse("Keine Zeit heute, morgen eine Stunde").proposals, [.busy(from: here, days: 1), .time(day: next, minutes: 60)])
+        for text in ["I can't train today, tomorrow or Friday", "No time today, tomorrow or Friday"] {
+            XCTAssertEqual(parse(text).proposals, [here, next, day(20)].map { .busy(from: $0, days: 1) }, text)
+        }
+        XCTAssertEqual(minutes("No practice Monday and Tuesday, 30 minutes each day"), [30, 30])
+        XCTAssertEqual(minutes("My legs are tired and I have 20 minutes"), [20])
+        XCTAssertEqual(minutes("Dry land was brutal and I have 20 min left"), [20])
+        for text in ["I ran for an hour yesterday", "Ich habe Kniebeugen gemacht und ich habe 20 Minuten trainiert"] { XCTAssertEqual(minutes(text), [], text) }
+    }
+
+    func testCanTrainAfterAll() {
+        for text in ["I can train today after all", "I can train today", "Ich kann heute doch trainieren"] {
+            XCTAssertEqual(parse(text).needs.map(\.kind), [.minutesNow], text)
+            XCTAssertEqual(parse(text).proposals, [], text)
+        }
+        XCTAssertEqual(parse("I can train tomorrow after all").needs.first?.day, next)
+        XCTAssertEqual(parse("I can't train today").proposals, [.busy(from: here, days: 1)])
+        XCTAssertEqual(parse("I can't train long today, only 20 minutes").proposals, [.time(day: here, minutes: 20)])
+        XCTAssertEqual(parse("I can't train today. Actually I have 30 minutes.").proposals, [.time(day: here, minutes: 30)])
+        let both = parse("I can't train today. I have 30 minutes today.")
+        XCTAssertEqual(both.proposals, [])
+        XCTAssertEqual(both.conflicts.count, 2)
+    }
 }

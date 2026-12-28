@@ -169,8 +169,10 @@ public enum TellParser {
         // Which sentence each day change came from, and the ones said to correct an earlier one.
         var origin: [(proposal: Proposal, sentence: String, corrects: Bool)] = []
         var gymOpen: [(day: Date, sentence: String, corrects: Bool)] = []
-        // The day the clause before was about, inside one sentence.
-        var lastDay: (sentence: Int, day: Date)?
+        // The days the clause before was about, inside one sentence.
+        var lastDays: (sentence: Int, days: [Date])?
+        // The sentence that said practice is on: a bare length beside it is practice's own.
+        var practiceOnIn: Int?
         var reported = false
 
         for (index, sentence) in sentences.enumerated() {
@@ -227,16 +229,19 @@ public enum TellParser {
                 continue
             }
             // The day this clause is about: its own, else the one the clause before named in the same sentence.
-            let carried = lastDay.flatMap { $0.sentence == sameSentence[index] ? $0.day : nil }
+            let carriedDays = lastDays.flatMap { $0.sentence == sameSentence[index] && date == nil && range == nil ? $0.days : nil } ?? []
+            let carried = carriedDays.first
             let dayHere = date?.day ?? carried
             // "No gym today and tomorrow": every day named, not only the first.
-            let more = range == nil ? moreDays(sentence, now: now, calendar: calendar, monthFirst: monthFirst(locale)) : []
+            let named = range == nil ? moreDays(sentence, now: now, calendar: calendar, monthFirst: monthFirst(locale)) : []
+            let more = named.isEmpty && carriedDays.count > 1 ? carriedDays : named
             let corrects = TellGuard.isCorrection(sentence)
             defer { if isReport(words, sentence) { reported = true } }
 
             // "The game got moved to Sunday", "practice moved to 7pm": the target is what comes after "to".
-            let target = TellGuard.moveTarget(sentence)
-            if TellGuard.isMove(sentence), namesPlan, target != nil || !isReport(words, sentence) || competitionWord(words, sentence) != nil {
+            let nowOn = TellGuard.isMove(sentence) ? nil : TellGuard.nowOn(sentence)
+            let target = TellGuard.moveTarget(sentence) ?? nowOn
+            if TellGuard.isMove(sentence) || nowOn != nil, namesPlan, target != nil || !isReport(words, sentence) || competitionWord(words, sentence) != nil {
                 let targetDay = target.flatMap { findDate($0, words: tokens($0), now: now, calendar: calendar, monthFirst: monthFirst(locale))?.day }
                 let source = target.map { sentence.replacingOccurrences(of: $0, with: "") } ?? sentence
                 let sourceDay = findDate(source, words: tokens(source), now: now, calendar: calendar, monthFirst: monthFirst(locale))?.day
@@ -246,6 +251,9 @@ public enum TellParser {
                     moves.append(Move(from: targetDay == nil ? day : sourceDay, to: timed ?? day, hasTime: timed != nil, kind: kind, sentence: sentence))
                 } else if competitionWord(words, sentence) == nil, let day = targetDay, let sourceDay, sourceDay != day {
                     proposals.append(.practice(from: sourceDay, days: 1, happening: false))
+                    proposals.append(.practice(from: day, days: 1, happening: true))
+                } else if competitionWord(words, sentence) == nil, nowOn != nil, let day = targetDay {
+                    // "Practice is now on Thursday" without the old day only says that Thursday is on.
                     proposals.append(.practice(from: day, days: 1, happening: true))
                 } else if competitionWord(words, sentence) != nil {
                     // A game that moves without a new day: only the athlete knows it.
@@ -385,7 +393,7 @@ public enum TellParser {
             if startsWorkout || session != nil {
                 let parts = workoutParts(sentence)
                 let effort = workoutEffort(words, sentence)
-                let minutes = sessionMinutes(sentence, words)
+                let minutes = TellGuard.saysTimeLeft(sentence) ? nil : sessionMinutes(sentence, words)
                 if startsWorkout || !parts.names.isEmpty || effort != nil || minutes != nil {
                     var draft = session ?? WorkoutDraft(day: past ?? today)
                     draft.add(parts)
@@ -401,13 +409,31 @@ public enum TellParser {
                 proposals += more.dropFirst().map { .equipment(from: $0, days: 1, tags: tags) }
             }
             // "Practice will be only an hour" is practice's length, not the time for the athlete's own workout.
-            if !report, practiceChange(words, sentence) == nil, !containsAny(words, sentence, ["practice"]), 
-               let minutes = minutesAvailable(sentence, words)
-                ?? (session == nil && !reported ? TellGuard.bareDuration(sentence, corrects: corrects).flatMap { minutesAvailable("only " + $0, ["only"] + tokens($0)) } : nil) {
+            // "Practice off 25 min no gym": practice is off, so the length can only be theirs.
+            let practiceHere = practiceChange(words, sentence)
+            let bare = session == nil && !reported && practiceOnIn != sameSentence[index]
+                ? TellGuard.bareDuration(sentence, corrects: corrects).flatMap { minutesAvailable("only " + $0, ["only"] + tokens($0)) } : nil
+            let free: Int? = if practiceHere == false {
+                TellGuard.lengthSaysWhen(sentence) || pastPractice(words, sentence) || TellGuard.isCondition(sentence) ? nil : length(sentence, words)
+            } else if !report, practiceHere == nil, !containsAny(words, sentence, ["practice"]) || TellGuard.isUntilPractice(sentence) {
+                minutesAvailable(sentence, words) ?? bare
+            } else { nil }
+            if let minutes = free {
                 // "I have 20 minutes, no 40 minutes": about the day of the time said before.
                 let earlier: Date? = corrects ? proposals.reversed().lazy.compactMap { if case .time(let day, _) = $0 { day } else { nil } }.first : nil
-                proposals.append(.time(day: date?.day ?? earlier ?? carried ?? today, minutes: minutes))
-                proposals += more.dropFirst().map { .time(day: $0, minutes: minutes) }
+                let first = range?.from ?? date?.day ?? earlier ?? carried ?? today
+                let span = range?.days ?? forDays(sentence) ?? (date == nil && more.count < 2 && TellGuard.isEveryDay(sentence) ? 7 : 1)
+                if span > 14 {
+                    // A limit for weeks is a setting, not a change of a few days: said honestly instead of cut short.
+                    unread.append(sentence)
+                    unsure.append(sentence)
+                    understood = true
+                } else if span > 1 {
+                    proposals += (0..<span).compactMap { calendar.date(byAdding: .day, value: $0, to: first) }.map { .time(day: $0, minutes: minutes) }
+                } else {
+                    proposals.append(.time(day: first, minutes: minutes))
+                    if earlier == nil { proposals += more.dropFirst().map { .time(day: $0, minutes: minutes) } }
+                }
             }
 
             // Exams.
@@ -463,10 +489,13 @@ public enum TellParser {
                 proposals += more.dropFirst().map { .busy(from: $0, days: 1) }
             }
 
-            for proposal in proposals.dropFirst(before) where dayKind(proposal, calendar: calendar) != nil {
-                origin.append((proposal, sentence, corrects))
-                if let day = dayKind(proposal, calendar: calendar)?.day { lastDay = (sameSentence[index], day) }
+            var about: [Date] = []
+            for proposal in proposals.dropFirst(before) {
+                if dayKind(proposal, calendar: calendar) != nil { origin.append((proposal, sentence, corrects)) }
+                for day in planDays(proposal, calendar: calendar) where !about.contains(day) { about.append(day) }
+                if case .practice(_, _, true) = proposal { practiceOnIn = sameSentence[index] }
             }
+            if !about.isEmpty { lastDays = (sameSentence[index], about.sorted()) }
             // Understood, but one thing is missing: asked for, not guessed.
             if proposals.count == before, session == nil {
                 if TellGuard.trainedAlready(sentence) {
@@ -475,6 +504,11 @@ public enum TellParser {
                 }
                 if TellGuard.practiceEndedEarly(sentence) {
                     needs.append(Need(kind: .minutesNow, sentence: sentence, day: today))
+                    continue
+                }
+                // "I can train today after all": how long isn't said.
+                if TellGuard.canTrain(sentence), dayHere != nil || corrects, !TellGuard.isCondition(sentence) {
+                    needs.append(Need(kind: .minutesNow, sentence: sentence, day: dayHere ?? today))
                     continue
                 }
             }
@@ -523,6 +557,29 @@ public enum TellParser {
             unread.removeAll { $0 == open.sentence.trimmingCharacters(in: .whitespaces) }
             if !open.corrects { for line in [closed.sentence, open.sentence] where !conflicts.contains(line) { conflicts.append(line) } }
         }
+        // "Can't train" and a time for the same day: in one sentence the time counts ("can't train long, only 20 minutes"),
+        // a correction counts, and two plain statements that disagree are asked about.
+        let sentenceOf = Dictionary(zip(sentences, sameSentence), uniquingKeysWith: { $1 })
+        for busy in settled {
+            guard case .busy(let from, 1) = busy.proposal, proposals.contains(busy.proposal),
+                  let time = settled.first(where: { dayKind($0.proposal, calendar: calendar) == DaySlot(kind: "time", day: calendar.startOfDay(for: from)) }),
+                  proposals.contains(time.proposal) else { continue }
+            if sentenceOf[busy.sentence] == sentenceOf[time.sentence] || time.corrects {
+                proposals.removeAll { $0 == busy.proposal }
+            } else if busy.corrects {
+                proposals.removeAll { $0 == time.proposal }
+            } else {
+                proposals.removeAll { $0 == busy.proposal || $0 == time.proposal }
+                for line in [busy.sentence, time.sentence] where !conflicts.contains(line) { conflicts.append(line) }
+            }
+        }
+        // "No gym" and what there is instead: on the days both name, what there is counts, whichever was said first.
+        let equipped = Set(proposals.flatMap { if case .equipment = $0 { planDays($0, calendar: calendar) } else { [Date]() } })
+        if !equipped.isEmpty {
+            let noGym = proposals.filter { if case .noGym = $0 { true } else { false } }
+            let left = noGym.filter { !Set(planDays($0, calendar: calendar)).isSubset(of: equipped) }
+            if !noGym.isEmpty { proposals = left + proposals.filter { !noGym.contains($0) } }
+        }
         for line in conflicts { unread.append(line); unsure.append(line) }
         // The time is known after all: nothing left to ask.
         if proposals.contains(where: { if case .time = $0 { true } else { false } }) { needs.removeAll { $0.kind == .minutesNow } }
@@ -552,6 +609,18 @@ public enum TellParser {
     }
     struct DaySlot: Equatable { var kind: String; var day: Date }
 
+    /// Every day a day change is about, one or several (empty: not a day change).
+    static func planDays(_ proposal: Proposal, calendar: Calendar) -> [Date] {
+        let (from, days): (Date, Int) = switch proposal {
+        case .practice(let from, let days, _), .noGym(let from, let days), .busy(let from, let days), .equipment(let from, let days, _): (from, days)
+        case .dayStatus(_, let from, let days): (from, days)
+        case .time(let day, _): (day, 1)
+        default: (.distantPast, 0)
+        }
+        let first = calendar.startOfDay(for: from)
+        return (0..<max(0, days)).compactMap { calendar.date(byAdding: .day, value: $0, to: first) }
+    }
+
     /// The same change on the day that was meant. `from`: only changes on that day move.
     static func onDay(_ proposal: Proposal, to: Date, from: Date?, calendar: Calendar) -> Proposal {
         guard let slot = dayKind(proposal, calendar: calendar), from.map({ calendar.isDate($0, inSameDayAs: slot.day) }) ?? true else { return proposal }
@@ -569,7 +638,10 @@ public enum TellParser {
     static func moreDays(_ sentence: String, now: Date, calendar: Calendar, monthFirst: Bool) -> [Date] {
         let day = "(?:today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tue|tues|wed|thu|thurs|fri|sat|sun"
             + "|heute|morgen|übermorgen|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)"
-        let list = #"\b"# + day + #"(?:\s*(?:,|&|\+)\s*(?:and |und )?(?:on |am )?"# + day + #"|\s+(?:and|und)\s+(?:also |auch )?(?:on |am )?"# + day + #")+\b(?!\s+(?:off|free|frei|no|kein|i|we|ich|wir)\b)"#
+        // "Can't train today, tomorrow or Friday": after a no, "or" means every one of them.
+        let denied = sentence.range(of: #"\b(no|not|can't|cannot|won't|nor|kein|keine|keinen|nicht)\b"#, options: .regularExpression) != nil
+        let joins = denied ? "and|und|or|nor|oder" : "and|und"
+        let list = #"\b"# + day + #"(?:\s*(?:,|&|\+)\s*(?:and |und )?(?:on |am )?"# + day + #"|\s*,?\s+(?:"# + joins + #")\s+(?:also |auch )?(?:on |am )?"# + day + #")+\b(?!\s+(?:off|free|frei|no|kein|i|we|ich|wir)\b)"#
         guard let found = sentence.range(of: list, options: .regularExpression) else { return [] }
         var out: [Date] = []
         for name in tokens(String(sentence[found])) {
@@ -686,6 +758,8 @@ public enum TellParser {
                                             (" to ", true), (" bis einschließlich ", false), (" bis zum ", false), (" bis ", false),
                                             (" - ", true), (" – ", true), ("-", true)]
         let skip: Set<String> = ["the", "next", "on", "am", "zum", "zur", "einschließlich", "including", "and", "this", "dem", "den", "kommenden"]
+        // "Until Friday no gym": the word that joins may come first.
+        let sentence = " " + sentence
         for (connector, needsStart) in connectors {
             guard let hit = sentence.range(of: connector) else { continue }
             let left = String(sentence[..<hit.lowerBound])
@@ -1015,6 +1089,7 @@ public enum TellParser {
 
     /// How long a session was: "1 hour long", "45 minutes", "an hour and a half".
     static func sessionMinutes(_ sentence: String, _ words: [String]) -> Int? {
+        if let both = TellGuard.hoursAndMinutes(sentence), both <= 240 { return both }
         if containsAny(words, sentence, ["an hour and a half", "one and a half hours", "1.5 hours", "eineinhalb stunden", "anderthalb stunden"]) { return 90 }
         if containsAny(words, sentence, ["half an hour", "half hour", "halbe stunde"]) { return 30 }
         if let match = sentence.range(of: #"(\d{1,3})\s*(minutes|minute|mins|min|minuten)\b"#, options: .regularExpression),
@@ -1046,7 +1121,7 @@ public enum TellParser {
             (["band", "bands", "resistance band", "resistance bands", "mini band", "mini bands", "loop band", "theraband", "bänder", "widerstandsband",
               "widerstandsbänder", "fitnessband"], ["band", "mini-band"]),
             (["kettlebell", "kettlebells", "kb"], ["kettlebell"]),
-            (["pull-up bar", "pullup bar", "pull up bar", "chin-up bar", "door bar", "klimmzugstange"], ["pull-up-bar"]),
+            (["pull-up bar", "pull-ups bar", "pullup bar", "pull up bar", "chin-up bar", "door bar", "klimmzugstange"], ["pull-up-bar"]),
             (["box", "plyo box"], ["box"]),
             (["med ball", "medicine ball", "medizinball"], ["med-ball"]),
         ]
@@ -1062,10 +1137,17 @@ public enum TellParser {
     /// "Only 30 minutes today", "I have an hour", "nur eine halbe Stunde", "plenty of time Saturday".
     static func minutesAvailable(_ sentence: String, _ words: [String]) -> Int? {
         guard containsAny(words, sentence, ["only", "just", "have", "got", "i've", "nur", "habe", "hab", "zeit", "time", "max", "maximum"]) else { return nil }
+        if TellGuard.isTimeSpent(sentence) { return nil }
         // "Practice in 2 hours", "practice for 2 hours": when, or how long practice is — not free time.
         if sentence.range(of: #"\bin\s+\d"#, options: .regularExpression) != nil
             || ["practice for", "training for", "game for", "match for", "practice is", "training ist"].contains(where: sentence.contains) { return nil }
         if containsAny(words, sentence, ["plenty of time", "lots of time", "all the time", "viel zeit", "genug zeit"]) { return 90 }
+        return length(sentence, words)
+    }
+
+    /// A length named in the sentence, in minutes (5 minutes to 3 hours).
+    static func length(_ sentence: String, _ words: [String]) -> Int? {
+        if let both = TellGuard.hoursAndMinutes(sentence), both <= 180 { return both }
         if containsAny(words, sentence, ["half an hour", "halbe stunde", "half hour"]) { return 30 }
         if containsAny(words, sentence, ["an hour and a half", "eineinhalb stunden", "anderthalb stunden", "1.5 hours"]) { return 90 }
         if let match = sentence.range(of: #"(\d{1,3})\s*(minutes|minute|mins|min|minuten)\b"#, options: .regularExpression),
@@ -1166,7 +1248,7 @@ public enum TellParser {
     static var busyWords: [String] { list("busy", busyWordsBuiltIn) }
     static let busyWordsBuiltIn = ["can't train", "cannot train", "can not train", "won't be able to train", "not able to train", "unable to train",
         "can't work out", "can't make it to the gym", "no time to train", "no time for training", "no time for the gym", "no time for a workout",
-        "no time at all", "too busy", "i'm busy", "i am busy", "busy all day", "busy day", "rest day", "day off", "off day", "take the day off",
+        "no time at all", "no time today", "no time tomorrow", "have no time", "too busy", "i'm busy", "i am busy", "busy all day", "busy day", "rest day", "day off", "off day", "take the day off",
         "taking the day off", "need a break", "full rest", "want to rest", "rest today", "rest tomorrow", "family day", "family event", "wedding", "funeral", "no training for me",
         "kann nicht trainieren", "keine zeit", "keine zeit zum trainieren", "ruhetag", "pausentag", "pause machen", "frei nehmen",
         "freien tag", "bin beschäftigt", "viel zu tun", "familienfeier", "hochzeit", "beerdigung"]

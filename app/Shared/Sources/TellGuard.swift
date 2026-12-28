@@ -127,6 +127,19 @@ public enum TellGuard {
         return nil
     }
 
+    /// "The game Saturday is now on Sunday", "on Sunday instead of Saturday": moved, without the word. The new day comes back.
+    static func nowOn(_ sentence: String) -> String? {
+        let day = #"(?:today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|heute|morgen|übermorgen|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)"#
+        let shapes = [#"\b("# + day + #")(?: at \d{1,2}(?::\d{2})?(?: ?[ap]m)?)? (?:instead of|rather than|statt|anstatt)(?: on| am)? "# + day + #"\b"#,
+                      #"\b(?:is|ist|are|will be) (?:now|jetzt|nun)(?: on| am)? ("# + day + #"\b.*)$"#]
+        for shape in shapes {
+            guard let regex = try? NSRegularExpression(pattern: shape), let hit = regex.firstMatch(in: sentence, range: NSRange(sentence.startIndex..., in: sentence)),
+                  let found = Range(hit.range(at: 1), in: sentence) else { continue }
+            return String(sentence[found])
+        }
+        return nil
+    }
+
     /// "Trip got cancelled", "I'm not travelling anymore", "I'm not sick", "exam cancelled": the thing named does not happen.
     static func statusIsDenied(_ sentence: String) -> Bool {
         sentence.range(of: #"\b(not|no|isn't|aren't|won't|wont|don't|dont|doesn't|no longer|nicht|kein|keine|keinen)\b[^,;]{0,22}\b(sick|ill|travell?ing|away|on holiday|on vacation|trip|exam|exams|test|krank|verreist|unterwegs|urlaub|klausur|prüfung)\b"#,
@@ -172,16 +185,49 @@ public enum TellGuard {
     static func bareDuration(_ sentence: String, corrects: Bool) -> String? {
         let text = sentence.trimmingCharacters(in: CharacterSet.whitespaces.union(.punctuationCharacters))
         let lead = corrects ? #"(?:but |no|nope|sorry|wait|actually|oh|i mean|i meant|make (?:that|it)|or rather|rather|nein|doch|quatsch|ich meine|ich meinte|eher|[, ])*"# : ""
-        let shape = "^" + lead + #"((?:about |around |maybe |like |etwa |ungefähr )?(?:\d{1,3} ?(?:minutes|minute|mins|min|minuten|hours|hour|h|stunden|stunde)|half an hour|half hour|an hour|one hour|an hour and a half|(?:eine )?halbe stunde|eine stunde|eineinhalb stunden)(?: (?:today|tomorrow|now|heute|morgen|jetzt))?)$"#
+        let day = #"(?:today|tomorrow|tonight|(?:on )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|heute|morgen|übermorgen|(?:am )?(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag))"#
+        let shape = "^" + lead + "((?:" + day + #",? )?(?:about |around |maybe |like |etwa |ungefähr )?(?:\d{1,3} ?(?:minutes|minute|mins|min|minuten|hours|hour|h|stunden|stunde)|half an hour|half hour|an hour|one hour|an hour and a half|(?:eine )?halbe stunde|eine stunde|eineinhalb stunden"#
+            + #"|(?:\d|an|one|eine) ?(?:hours?|h|stunden?) ?(?:and |und )?\d{1,2} ?(?:minutes|mins|min|minuten))"#
+            + #"(?: of (?:gym|training|lifting)| for (?:gym|training|lifting))?(?: (?:every ?day|each day|a day|per day|jeden tag|pro tag|am tag))?(?: (?:today|tomorrow|now|this week|this weekend|next week|heute|morgen|jetzt|diese woche|nächste woche|(?:until|till|bis) [\p{L}]+))?)$"#
         guard let regex = try? NSRegularExpression(pattern: shape), let hit = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
               let found = Range(hit.range(at: 1), in: text) else { return nil }
         return String(text[found])
     }
 
+    /// "An hour and 15 minutes", "1h 10min": both parts together.
+    static func hoursAndMinutes(_ sentence: String) -> Int? {
+        let shape = #"\b(\d|an|one|eine|1) ?(?:hours?|hrs?|h|stunden?),? ?(?:and |und )?(\d{1,2}) ?(?:minutes|minute|mins|min|minuten)\b"#
+        guard let regex = try? NSRegularExpression(pattern: shape), let hit = regex.firstMatch(in: sentence, range: NSRange(sentence.startIndex..., in: sentence)),
+              let hours = Range(hit.range(at: 1), in: sentence), let minutes = Range(hit.range(at: 2), in: sentence).flatMap({ Int(sentence[$0]) }),
+              minutes < 60 else { return nil }
+        return (Int(sentence[hours]) ?? 1) * 60 + minutes
+    }
+
+    /// "Cancelled in 30 minutes", "20 min early", "off for 2 hours": the length says when or by how much, not how much time there is.
+    static func lengthSaysWhen(_ sentence: String) -> Bool {
+        sentence.range(of: #"\b(in|by|after|for|before|nach|für|um|vor) (about |around |etwa )?(\d|half|an?\b|eine|the next|den nächsten)|\b(early|earlier|late|later|sooner|ago|shorter|longer|früher|später|kürzer|länger)\b"#,
+                       options: .regularExpression) != nil
+    }
+
+    /// "30 minutes until practice": time of the athlete's own, although practice is named.
+    static func isUntilPractice(_ sentence: String) -> Bool {
+        sentence.range(of: #"\b(until|till|before|bis zum|vor dem) (team )?(practice|training)\b"#, options: .regularExpression) != nil
+    }
+
+    /// "Every day", "jeden Tag": without an end the next seven days are meant.
+    static func isEveryDay(_ sentence: String) -> Bool {
+        sentence.range(of: #"\b(every ?day|each day|a day|per day|daily|jeden tag|pro tag|am tag|täglich)\b"#, options: .regularExpression) != nil
+    }
+
+    /// "I can train today after all", "ich kann heute doch trainieren": there is time, but how much isn't said.
+    static func canTrain(_ sentence: String) -> Bool {
+        sentence.range(of: #"\bi can (still |actually |also )?(train|work ?out)\b|\bich kann (?!.*\b(nicht|kein|keine)\b)(\w+ ){0,3}trainieren\b"#, options: .regularExpression) != nil
+    }
+
     /// The sentence without the things the athlete says they don't have: "20 minutes and no machines" → "20 minutes and ".
     static func withoutMissingThings(_ sentence: String) -> String {
         let word = #"(?!(?:gym|practice|training|time|studio)\b)[\p{L}-]+"#
-        let things = #"(?:dumbbells?|barbells?|weights?|plates|rack|bench|cables?|machines?|equipment|bands?|kettlebells?|box|pull-?up bar|med ball|hanteln?|kurzhanteln?|langhantel|hantelbank|bank|kabelzug|geräte|bänder|klimmzugstange|medizinball)"#
+        let things = #"(?:dumbbells?|barbells?|weights?|plates|rack|bench|cables?|machines?|equipment|bands?|kettlebells?|box|pull-?ups? bar|med ball|hanteln?|kurzhanteln?|langhantel|hantelbank|bank|kabelzug|geräte|bänder|klimmzugstange|medizinball)"#
         let no = #"(?:no|without|without any|don't have (?:a|an|any|my|the)|dont have (?:a|an|any|my|the)|do not have (?:a|an|any|my|the)|kein|keine|keinen|ohne)"#
         let article = #"(?:(?:a|an|any|eine?|einen|keine?|keinen)\s+)?"#
         return sentence.replacingOccurrences(of: #"\b"# + no + #"\s+(?:"# + word + #"\s+)?"# + things + #"\b(?:(?:\s*,\s*"# + article + things
@@ -226,7 +272,8 @@ public enum TellGuard {
         for match in regex.matches(in: sentence, range: NSRange(location: 0, length: text.length)) {
             let left = text.substring(with: NSRange(location: from, length: match.range.location - from))
             let right = text.substring(from: match.range.location + match.range.length)
-            guard namesOwnThing(left), namesOwnThing(firstClause(right)) else { continue }
+            // "Dry land was brutal and I have 20 minutes left": what somebody has left is always its own thing.
+            guard (namesOwnThing(left) && namesOwnThing(firstClause(right))) || saysTimeLeft(firstClause(right)), !isOneLength(left, right) else { continue }
             parts.append(left)
             from = match.range.location + match.range.length
         }
@@ -234,12 +281,28 @@ public enum TellGuard {
         return parts.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 
+    /// "An hour and 15 minutes" is one length, not two.
+    private static func isOneLength(_ left: String, _ right: String) -> Bool {
+        left.range(of: #"\b(hours?|h|stunden?)$"#, options: .regularExpression) != nil
+            && right.range(of: #"^\d{1,2} ?(minutes|minute|mins|min|minuten)\b"#, options: .regularExpression) != nil
+    }
+
+    /// "20 minutes trained", said the German way: over, not free time.
+    static func isTimeSpent(_ sentence: String) -> Bool {
+        sentence.range(of: #"\b(min\w*|h|stunden?)\b.*\b(trainiert|gemacht|gelaufen|gefahren|geschwommen|gespielt|geschlafen|gehoben)\b"#, options: .regularExpression) != nil
+    }
+
+    static func saysTimeLeft(_ text: String) -> Bool {
+        text.range(of: #"^(i|ich) (actually |still |now |only |just )?(have|got|hab|habe) (only |just |nur |noch |nur noch )?(about |etwa )?(\d{1,3} ?(min|h\b|hour|stunde)|half an hour|an hour|(eine )?halbe stunde|eine stunde)"#,
+                   options: .regularExpression) != nil && !isTimeSpent(text)
+    }
+
     private static func firstClause(_ text: String) -> String {
         text.range(of: #",\s+|\s+(and|but|und|aber|pero|y)\s+"#, options: .regularExpression).map { String(text[..<$0.lowerBound]) } ?? text
     }
 
     private static func namesOwnThing(_ text: String) -> Bool {
-        text.range(of: #"\b(practice|training|game|match|race|meet|tournament|exam|exams|test|gym|sick|ill|krank|only have|minutes|mins|trip|travel(l)?ing|spiel|turnier|rennen|wettkampf|klausur|prüfung|minuten|entrenamiento|partido|carrera|torneo|examen|minutos|gimnasio)\b"#,
+        text.range(of: #"\b(practice|training|game|match|race|meet|tournament|exam|exams|test|gym|sick|ill|krank|only have|no time|keine zeit|can't train|cannot train|minutes|mins|min|\d{1,3}(?:min|mins|h)|\d h|hours?|half an hour|stunden?|trip|travel(l)?ing|spiel|turnier|rennen|wettkampf|klausur|prüfung|minuten|entrenamiento|partido|carrera|torneo|examen|minutos|gimnasio)\b"#,
                    options: .regularExpression) != nil
     }
 }
