@@ -1190,21 +1190,18 @@ struct TellView: View {
                 if future { statusLines.append(words.title(proposal)) }
                 continue
             case .noGym(let from, let days):
+                // "No gym, only dumbbells": what they have was said in the same message, so it stays.
+                let toldKit = chosen.contains { if case .equipment = $0 { true } else { false } }
                 NoGymDays.add(from: from, days: days)
                 for offset in 0..<max(1, min(days, 31)) {
-                    if let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)) { awayDays.append((day: day, kind: "noGym")) }
+                    guard let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)) else { continue }
+                    if !toldKit { DayChanges.apply(DayChange(.noGym, day: day, source: .tellATHLE), calendar: calendar) }
+                    awayDays.append((day: day, kind: "noGym"))
                 }
             case .practice(let from, let days, let happening):
                 for offset in 0..<max(1, min(days, 31)) {
                     if let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)) {
-                        // The evening's question follows too, as in `DayChanges.apply`: off is never asked about, on again is.
-                        if happening {
-                            PracticeSkip.undo(on: day)
-                            PracticeOverride.set(true, on: DayKey.of(day, calendar: calendar))
-                        } else {
-                            PracticeSkip.set(on: day)
-                        }
-                        DayChoiceStore.told(day, practice: happening)
+                        DayChanges.apply(DayChange(.practice(on: happening), day: day, source: .tellATHLE), calendar: calendar)
                     }
                 }
             case .goals(let goals):
@@ -1276,9 +1273,7 @@ struct TellView: View {
                 done(words.title(proposal), .games)
                 continue
             case .time(let date, let minutes):
-                let start = calendar.startOfDay(for: date)
-                AthleteContextStore.add(AthleteContextEvent(from: start, until: start, kind: .time, source: .tellATHLE,
-                                                            reported: [words.fact(proposal)], minutes: minutes))
+                DayChanges.apply(DayChange(.minutes(minutes), day: date, source: .tellATHLE), calendar: calendar)
             case .busy(let from, let days):
                 for offset in 0..<max(1, min(days, 31)) {
                     if let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)),

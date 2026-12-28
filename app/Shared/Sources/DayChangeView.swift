@@ -688,7 +688,7 @@ struct DayChangedLine: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .onReceive(NotificationCenter.default.publisher(for: WeeklyPlan.inputsChanged)) { _ in
                 let last = DayChanges.last
-                guard last?.id != record?.id else { return }
+                guard last != record else { return }
                 withAnimation(Motion.reduced ? nil : .easeOut(duration: 0.25)) {
                     if last != nil { undone = nil }
                     record = last

@@ -627,6 +627,17 @@ final class DayChangesTests: XCTestCase {
     }
 
     /// "Back to normal" on Change today ends what was kept on the live page too: no line says "Can't train" any more.
+    /// A time told again elsewhere is the later word: the line stops naming the kept one, everything else stays.
+    func testATimeSaidElsewhereLeavesTheKeptLine() throws {
+        _ = try athlete()
+        DayChanges.keep([DayChange(.minutes(25), day: day(0)), DayChange(.noGym, day: day(0))])
+        DayChanges.timeSaidElsewhere()
+        XCTAssertEqual(DayChanges.last?.changes.map(\.what), [.noGym])
+        DayChanges.keep([DayChange(.minutes(30), day: day(0))])
+        DayChanges.timeSaidElsewhere()
+        XCTAssertEqual(DayChanges.records.count, 1, "a record that only said the time is gone")
+    }
+
     func testBackToNormalClearsAKeptCantTrain() throws {
         _ = try athlete()
         DayChanges.keep([DayChange(.cantTrain, day: day(0)), DayChange(.practice(on: false), day: day(0))])

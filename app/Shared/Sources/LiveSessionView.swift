@@ -2070,7 +2070,7 @@ public struct LiveSessionView: View {
         // Home says what it means for the legs ("ready again Sunday").
         TwinPulse.afterWorkout(athlete, session: session, catalogue: catalogue)
         // The reps it asked for: only so that reps missing twice in a row can be asked about (`LiftQuestion`).
-        LiftQuestionStore.finished(session: session.clientId, items: queue, decision: planned?.decision, loggedSlugs: Set(session.sets.map(\.itemSlug)))
+        LiftQuestionStore.finished(session: session.clientId, items: queue.items, decision: planned?.decision, loggedSlugs: Set(session.sets.map(\.itemSlug)))
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
         let sessionRef = session
         let sportSlug = athlete.activeSport?.sportSlug

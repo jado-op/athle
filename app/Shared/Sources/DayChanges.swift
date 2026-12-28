@@ -408,6 +408,22 @@ enum DayChanges {
         return whole
     }
 
+    /// The time for today was said again somewhere else: what was kept here no longer names a time. The rest stays, with its undo.
+    static func timeSaidElsewhere() {
+        let today = DayKey.of(.now)
+        let times = Set(AthleteContextStore.all.filter { $0.kind == .time }.map(\.id))
+        records = records.compactMap { record -> Record? in
+            func isTime(_ change: DayChange) -> Bool {
+                if case .minutes = change.what { DayKey.of(change.day) == today } else { false }
+            }
+            guard record.changes.contains(where: isTime) else { return record }
+            var left = record
+            left.changes.removeAll(where: isTime)
+            left.replaced.removeAll(where: times.contains)
+            return left.changes.isEmpty ? nil : left
+        }
+    }
+
     /// "Back to normal" ended "can't train today" somewhere else: what was kept here no longer says it, nor that practice is off
     /// (that came back with it). Everything else kept stays, with its undo.
     static func trainsAfterAll() {
