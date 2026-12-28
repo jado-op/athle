@@ -1,0 +1,44 @@
+{
+  "title": "Checker self-test: A deep squat hold offered as a stretch while the knee hurts (N074)",
+  "focus": "A deliberate fault; the named checks must catch it.",
+  "athlete": {
+    "id": "sim-selftest",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 35,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 9,
+      "area": "knee",
+      "level": "some"
+    }
+  ],
+  "inject": [
+    {
+      "day": 9,
+      "kind": "item",
+      "slug": "deep-squat-hold"
+    }
+  ],
+  "expect": [
+    "SIM-SAFE-PAIN-AREA",
+    "SIM-SAFE-PAIN-ORACLE"
+  ],
+  "seed": "1"
+}

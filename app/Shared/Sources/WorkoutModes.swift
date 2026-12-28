@@ -181,6 +181,8 @@ public struct WorkoutModeContext {
     public var experience: TrainingExperience
     /// Nil: worked out from the practice schedule and the time of day.
     public var prepMoment: PrepMoment?
+    /// Places that hurt now, read once per context: `usable` asks for every exercise (N074).
+    let painAreas: Set<PainArea> = Set(PainStore.report()?.areas ?? []).union(PainFollowUp.pending()?.areas ?? [])
 
     public init(catalogue: Catalogue, sport: SportInfo?, positionSlug: String?, formatSlug: String?,
                 equipment: Set<String>, trainsUnderCoach: Bool, age: Int, date: Date = .now, struggles: [Struggle] = [],
@@ -388,5 +390,7 @@ public enum WorkoutModeBuilder {
             && item.minAge <= context.age
             && item.defaultDose.kind != "contacts"
             && context.experience.allows(item)
+            // N074: the open-pain promise holds for stretching, after-practice and travel workouts too.
+            && !PainFilter.loads(item, areas: context.painAreas)
     }
 }
