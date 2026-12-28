@@ -177,7 +177,7 @@ public struct CampusShort: Sendable {
         return ([shown] + [last].compactMap { $0 }, chained)
     }
 
-    /// The block with this build's words: reworded Recovery texts, a plain line for research that had none, no "A made-up
+    /// The block with this build's words: reworded Recovery and Trained today texts, a plain line for research that had none, no "A made-up
     /// example." under a tag that says Example.
     private static func cleaned(_ block: CampusBlock, at index: Int, lesson: CampusRichLesson, known: Bool,
                                 _ t: (String) -> String) -> CampusBlock {
@@ -185,9 +185,9 @@ public struct CampusShort: Sendable {
         let words = lesson.shownInEnglish ? [:] : CampusAnswers.reworded[lesson.id] ?? [:]
         switch block {
         case .explanation(let heading, let text, let rule):
-            return .explanation(heading: heading, text: words["\(index)"].map(t) ?? text, productRule: rule)
+            return .explanation(heading: words["\(index).heading"].map(t) ?? heading, text: words["\(index)"].map(t) ?? text, productRule: rule)
         case .evidence(let heading, let text, let simple, let claims, let guidance):
-            return .evidence(heading: heading, text: text, simple: simple ?? CampusAnswers.plainLines["\(lesson.id)#\(index)"].map(t),
+            return .evidence(heading: heading, text: text, simple: words["\(index).simple"].map(t) ?? simple ?? CampusAnswers.plainLines["\(lesson.id)#\(index)"].map(t),
                              claimIDs: claims, guidance: guidance)
         case .example(let heading, let text):
             var body = words["\(index)"].map(t) ?? text
@@ -277,5 +277,17 @@ public struct CampusReviewQuestion: Sendable, Hashable {
                                              answer: answer, explain: node.choices[best].why)
         return CampusReviewQuestion(item: CampusReviewItem(id: "\(lesson.id)#\(node.id)", lessonID: lesson.id, revision: lesson.revision,
                                                            responseType: .singleChoice, question: question), acceptable: fine)
+    }
+}
+
+extension CampusReviewQuestion {
+    /// The questions of a review: for a full lesson the one of its short part, for an older card lesson its own. A full lesson
+    /// whose short question has no single best answer asks its other scored ones, so a due lesson never holds its place unasked.
+    static func forLessons(_ ids: [String]) -> [CampusReviewQuestion] {
+        ids.flatMap { id -> [CampusReviewQuestion] in
+            guard CampusCatalog.isVisible(id) else { return [] }
+            let short = CampusPackStore.lesson(id).map { lesson in lesson.short.nodes.compactMap { make($0, lesson: lesson) } } ?? []
+            return short.isEmpty ? CampusReview.items(for: [id]).map { CampusReviewQuestion(item: $0, acceptable: [:]) } : short
+        }
     }
 }

@@ -313,11 +313,11 @@ struct CampusView: View {
         }
     }
 
-    /// Plays a lesson: replays are always free; new lessons have a daily allowance on free.
+    /// Plays a lesson: replays and the one lesson already begun are always free; new ones have a daily allowance on free.
     private func start(_ lesson: CampusLesson) {
         // Only lessons the library shows can open (Project 3 §6); help lessons never use the free allowance (§8).
         guard CampusCatalog.isVisible(lesson.id) else { unavailableLesson = true; return }
-        if learned.contains(lesson.id) || CampusCatalog.isHelpLesson(lesson.id) || CampusProgress.lessonsLeftToday() != 0 {
+        if CampusPlace.opens(lesson.id, learned: learned, left: CampusProgress.lessonsLeftToday(), begun: CampusPlace.lesson()) {
             playing = lesson
         } else {
             wanted = lesson
@@ -366,7 +366,8 @@ struct CampusView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .zoomSource("campus.card", in: lessonZoom)
-        } else {
+        } else if CampusCatalog.allRead(learned) {
+            // Only when it is true: while something hurts there may be no neutral lesson left, and then no card stands here.
             EmptyNote(systemImage: "checkmark", title: "You've read every lesson.",
                       detail: "Open any of them again below.")
                 .glassSurface()
@@ -517,20 +518,6 @@ struct CampusView: View {
         learnedRaw = set.sorted().joined(separator: ",")
         UserDefaults.standard.set(lesson.id, forKey: CampusProgress.lastLessonKey)
         if firstTime { CampusReview.schedule(lesson.id) }
-    }
-}
-
-extension CampusReviewQuestion {
-    /// The questions of a review: for a full lesson the one of its short part (nothing from the folded part), for an older
-    /// card lesson its own.
-    static func forLessons(_ ids: [String]) -> [CampusReviewQuestion] {
-        ids.flatMap { id -> [CampusReviewQuestion] in
-            guard CampusCatalog.isVisible(id) else { return [] }
-            guard let lesson = CampusPackStore.lesson(id) else {
-                return CampusReview.items(for: [id]).map { CampusReviewQuestion(item: $0, acceptable: [:]) }
-            }
-            return lesson.short.nodes.compactMap { make($0, lesson: lesson) }
-        }
     }
 }
 

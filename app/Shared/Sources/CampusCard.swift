@@ -49,7 +49,7 @@ public struct CampusCard: Sendable, Equatable {
     /// The only coloured card on the page; plain glass while something hurts, sick or paused.
     public let coloured: Bool
 
-    /// nil: every lesson is read.
+    /// nil: no lesson fits now (all read, or only ones that wait while something hurts).
     public static func decide(_ f: Facts) -> CampusCard? {
         let t = AppLanguage.t
         if f.unwell || f.paused {
@@ -124,6 +124,12 @@ public enum CampusPlace {
 
     public static func block(in lesson: String, _ defaults: UserDefaults = .standard) -> String? {
         defaults.string(forKey: lessonKey) == lesson ? defaults.string(forKey: blockKey) : nil
+    }
+
+    /// May this lesson open? Read ones and help lessons always, new ones while the day's allowance lasts (`left`, nil = Pro),
+    /// and the one that was begun and not finished (`begun`): there is only ever one, so nothing else gets around the limit.
+    public static func opens(_ id: String, learned: Set<String>, left: Int?, begun: String?) -> Bool {
+        learned.contains(id) || CampusCatalog.isHelpLesson(id) || left != 0 || begun == id
     }
 
     public static func keep(_ lesson: String, block: String?, _ defaults: UserDefaults = .standard) {

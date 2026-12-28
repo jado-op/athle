@@ -11,13 +11,13 @@ export const COURT = [
     ],
     succeed: [
       { title: 'Land as well as you jump', body: 'Soft, stable landings with the knee over the toes protect your knees and ankles and get you into the next move faster.' },
-      { title: 'Get strong in the legs', body: 'Squats, split squats and hinges build the base for jumping higher and changing direction.' },
+      { title: 'Get strong in the legs', body: 'Squats, split squats and lifts from the hips build the base for jumping higher and changing direction.' },
       { title: 'Shoot a lot of shots, the right way', body: 'Game-speed shots from game spots, tracked. Make-counts matter more than time in the gym.' },
-      { title: 'Defend with your feet', body: 'Lateral quickness and a low stance keep you in front. Train shuffles and closeouts.' },
+      { title: 'Defend with your feet', body: 'Quick steps to the side and a low stance keep you in front. Train shuffles and closeouts.' },
       { title: 'Ankle insurance', body: 'Balance training roughly halved ankle sprains in high school basketball and soccer players.' },
     ],
     season: {
-      off: 'Strength and jump training, skill work (shooting, handles), aerobic base.',
+      off: 'Strength and jump training, skill work (shooting, handles), endurance.',
       pre: 'Repeated sprints, agility, game-speed skill work.',
       in: 'Two short strength sessions, landing and balance drills in the warm-up, recovery after back-to-back games.',
     },
@@ -27,7 +27,7 @@ export const COURT = [
     },
     injuries: [
       { area: 'Ankles', body: 'The most common basketball injury, often landing on someone\'s foot. Balance training and good landings halve the risk.', exercises: ['single-leg-balance-reach', 'single-leg-balance-eyes-closed', 'single-leg-ankle-hop'] },
-      { area: 'Knees (ACL and patellar tendon)', body: 'Landing and cutting drills cut ACL injuries. Jumper\'s knee comes from too much jumping too soon — build up gradually.', exercises: ['drop-landing-stick', 'spanish-squat', 'eccentric-step-down'] },
+      { area: 'Knees (ACL and the tendon below the kneecap)', body: 'Landing and cutting drills cut ACL injuries. Jumper\'s knee comes from too much jumping too soon — build up gradually.', exercises: ['drop-landing-stick', 'spanish-squat', 'eccentric-step-down'] },
     ],
     positions: {
       guard: 'Handles, first-step quickness and on-ball defence for 30+ minutes.',
@@ -55,8 +55,8 @@ export const COURT = [
     ],
     succeed: [
       { title: 'Jump higher, land safer', body: 'An approach jump is a skill. Train power (jumps, squats) and landing on two feet when you can.' },
-      { title: 'Arm swing from the ground up', body: 'Hitting power comes from the legs and trunk, not just the arm. Rotational and overhead power exercises help.' },
-      { title: 'Look after the shoulder', body: 'Hundreds of swings a week load the rotator cuff. Strengthen it and the upper back every week.' },
+      { title: 'Arm swing from the ground up', body: 'Hitting power comes from the legs and trunk, not just the arm. Power exercises that turn your body or go overhead help.' },
+      { title: 'Look after the shoulder', body: 'Hundreds of swings a week work the small muscles around the shoulder hard. Strengthen them and the upper back every week.' },
       { title: 'Read the hitter', body: 'Blocking and digging are about anticipation: watch the setter, then the hitter\'s shoulder and arm.' },
     ],
     season: {
@@ -70,14 +70,14 @@ export const COURT = [
     },
     injuries: [
       { area: 'Ankles', body: 'Usually from landing on a player\'s foot under the net. Landing technique plus balance training halved ankle sprains in a volleyball study.', exercises: ['single-leg-balance-reach', 'drop-landing-stick', 'single-leg-ankle-hop'] },
-      { area: 'Knees (jumper\'s knee)', body: 'Patellar tendon pain from lots of jumping. Build jump volume gradually and keep the tendon strong.', exercises: ['spanish-squat', 'eccentric-step-down', 'wall-sit'] },
-      { area: 'Shoulder', body: 'Strengthen the cuff and shoulder blade muscles; cut swing volume if it starts to hurt.', exercises: ['band-external-rotation', 'prone-y-t-w-raise', 'scapular-wall-slide'] },
+      { area: 'Knees (jumper\'s knee)', body: 'Pain in the tendon below the kneecap from lots of jumping. Build up jumps gradually and keep the tendon strong.', exercises: ['spanish-squat', 'eccentric-step-down', 'wall-sit'] },
+      { area: 'Shoulder', body: 'Strengthen the small muscles around the shoulder and the shoulder blade; cut the number of swings if it starts to hurt.', exercises: ['band-external-rotation', 'prone-y-t-w-raise', 'scapular-wall-slide'] },
     ],
     positions: {
       'outside-hitter': 'All-round: passing, attacking from the left and a big arm swing.',
       setter: 'Hands, footwork to the ball and decision-making — the quarterback.',
       libero: 'Reaction, reading hitters and passing — no jumping, lots of diving.',
-      'middle-blocker': 'The most jumps: quick lateral block moves and fast attacks.',
+      'middle-blocker': 'The most jumps: quick block moves to the side and fast attacks.',
     },
     mindset: ['Point by point: reset after every rally with the team huddle.', 'Serving: one breath, one cue, same routine.'],
     fuel: 'Tournaments are long: small, regular snacks (fruit, sandwiches) and water between matches.',
@@ -105,7 +105,7 @@ export const COURT = [
       { title: 'Between-point routines', body: 'Top players use the 20 seconds to recover, reset and plan. It\'s a trainable skill.' },
     ],
     season: {
-      off: 'Strength (legs, trunk, shoulder), aerobic base, technique changes.',
+      off: 'Strength (legs, trunk, shoulder), endurance, technique changes.',
       pre: 'Match play, agility, interval fitness.',
       in: 'Short strength and shoulder sessions between tournaments.',
     },
@@ -114,9 +114,9 @@ export const COURT = [
       exercises: ['lateral-bound', 'med-ball-rotational-throw', 'band-external-rotation', 'band-wrist-extension', 'split-squat', 'pallof-press'],
     },
     injuries: [
-      { area: 'Shoulder', body: 'Serving is an overhead throw: strengthen the external rotators and shoulder blade.', exercises: ['band-external-rotation', 'sleeper-stretch', 'prone-y-t-w-raise'] },
+      { area: 'Shoulder', body: 'Serving is an overhead throw: strengthen the back of the shoulder and the shoulder blade.', exercises: ['band-external-rotation', 'sleeper-stretch', 'prone-y-t-w-raise'] },
       { area: 'Elbow (tennis elbow)', body: 'Often grip and technique. Strengthen the wrist extensors and get a coach to check your backhand.', exercises: ['band-wrist-extension', 'wrist-roller'] },
-      { area: 'Ankles and knees', body: 'Lateral movement on hard courts; balance and landing drills.', exercises: ['single-leg-balance-reach', 'lateral-hop-to-stick'] },
+      { area: 'Ankles and knees', body: 'Moving sideways on hard courts; balance and landing drills.', exercises: ['single-leg-balance-reach', 'lateral-hop-to-stick'] },
     ],
     positions: {},
     mindset: ['Play one point at a time — the score is out of your control, the next ball isn\'t.', 'Use a between-point routine: turn away, breathe, plan, go.'],
@@ -145,7 +145,7 @@ export const COURT = [
       { title: 'Deception', body: 'Holding the shot until the last moment keeps opponents guessing; wrist and finger strength help.' },
     ],
     season: {
-      off: 'Leg strength, jump training, aerobic base.',
+      off: 'Leg strength, jump training, endurance.',
       pre: 'Footwork speed, intervals and match play.',
       in: 'Short strength sessions; shoulder and knee care.',
     },
@@ -155,8 +155,8 @@ export const COURT = [
     },
     injuries: [
       { area: 'Knees and Achilles', body: 'Repeated lunges and jumps. Build load slowly and keep calves and quads strong.', exercises: ['standing-calf-raise', 'spanish-squat', 'eccentric-step-down'] },
-      { area: 'Ankles', body: 'Quick lateral steps; balance training helps.', exercises: ['single-leg-balance-reach', 'single-leg-ankle-hop'] },
-      { area: 'Shoulder', body: 'Overhead smashes and clears; strengthen the cuff.', exercises: ['band-external-rotation', 'face-pull'] },
+      { area: 'Ankles', body: 'Quick steps to the side; balance training helps.', exercises: ['single-leg-balance-reach', 'single-leg-ankle-hop'] },
+      { area: 'Shoulder', body: 'Overhead smashes and clears; strengthen the small muscles around the shoulder.', exercises: ['band-external-rotation', 'face-pull'] },
     ],
     positions: {},
     mindset: ['Reset after every rally: one breath, eyes on the shuttle.', 'Play your pattern, not the scoreboard.'],

@@ -10,31 +10,31 @@ export const RUNNING = [
       { label: 'Throws', value: 'Power from turning and from the whole body' },
     ],
     succeed: [
-      { title: 'Technique is speed', body: 'Sprint drills (A-skips, B-skips, wickets) teach an efficient stride. Good mechanics are free speed.' },
+      { title: 'Technique is speed', body: 'Sprint drills (A-skips, B-skips, wickets) teach an efficient stride. Good technique is free speed.' },
       { title: 'Strength makes you faster', body: 'Sprinters, jumpers and throwers all benefit from heavy lifting and jumps; distance runners from strength work for durability.' },
       { title: 'Rest to sprint fast', body: 'Speed training needs full recovery between reps. Tired sprinting teaches slow sprinting.' },
       { title: 'Build gradually', body: 'Most running injuries come from doing too much too soon. Increase mileage, spikes and jumps step by step.' },
       { title: 'Eat enough', body: 'Under-fuelling (REDs) harms bones, hormones and performance — a real risk in distance and jump events.' },
     ],
     season: {
-      off: 'Aerobic base (all events), general strength, technique drills.',
+      off: 'Endurance (all events), general strength, technique drills.',
       pre: 'Event-specific speed and power, spikes introduced gradually.',
-      in: 'Quality over quantity: short, fast sessions; strength maintained; taper before big meets.',
+      in: 'Quality over quantity: short, fast sessions; strength maintained; less training before big meets.',
     },
     gym: {
       focus: ['Sprint technique', 'Lower-body power', 'Hamstring and calf strength', 'Event-specific power'],
       exercises: ['a-skip', 'wicket-runs', 'barbell-back-squat', 'nordic-hamstring-curl', 'standing-calf-raise', 'box-jump'],
     },
     injuries: [
-      { area: 'Hamstrings', body: 'The top sprint injury. Eccentric strength (Nordics) and good warm-ups.', exercises: ['nordic-hamstring-curl', 'single-leg-rdl'] },
+      { area: 'Hamstrings', body: 'The top sprint injury. Keep the back of the thigh strong and warm up well.', exercises: ['nordic-hamstring-curl', 'single-leg-rdl'] },
       { area: 'Shins and feet (bone stress)', body: 'From too much running too soon and not eating enough. Build slowly, eat enough, and get pain that gets worse checked.', exercises: ['tibialis-raise', 'standing-calf-raise', 'short-foot-drill'] },
       { area: 'Achilles and calves', body: 'Spikes and jumping load the Achilles. Strong calves protect it.', exercises: ['standing-calf-raise', 'bent-knee-calf-raise'] },
     ],
     positions: {
       sprints: 'Acceleration, top speed and speed endurance; lift heavy and rest fully between sprints.',
-      distance: 'A big aerobic base, tempo runs and intervals; strength for durability; eat enough.',
+      distance: 'A lot of endurance, tempo runs and intervals; strength for durability; eat enough.',
       jumps: 'Approach speed, take-off power and landing; jump volume builds gradually.',
-      throws: 'Full-body strength and rotational power; technique reps with the implement.',
+      throws: 'Full-body strength and power from turning; technique reps with the implement.',
     },
     mindset: ['Race your plan, not the person next to you.', 'Nerves are energy: use a pre-race routine and breathe out slowly.'],
     fuel: 'Carbohydrate before and after hard sessions, protein daily, and enough total food — especially for distance runners.',
@@ -62,7 +62,7 @@ export const RUNNING = [
       { title: 'Plan the whole year', body: 'Indoor leads straight into outdoor. Rest a week between seasons so you don\'t start outdoor already tired.' },
     ],
     season: {
-      off: 'Autumn: aerobic base, strength and technique.',
+      off: 'Autumn: endurance, strength and technique.',
       pre: 'Starts, acceleration and bend running.',
       in: 'Short, sharp sessions; keep strength up; recover between meets.',
     },
@@ -72,14 +72,14 @@ export const RUNNING = [
     },
     injuries: [
       { area: 'Shins, calves and feet', body: 'Tight bends and hard floors. Build volume slowly and strengthen the lower leg.', exercises: ['tibialis-raise', 'standing-calf-raise', 'short-foot-drill'] },
-      { area: 'Hamstrings', body: 'Explosive starts in the cold: warm up well and keep Nordics in the programme.', exercises: ['nordic-hamstring-curl', 'hamstring-slider-curl'] },
+      { area: 'Hamstrings', body: 'Explosive starts in the cold: warm up well and keep training the back of the thigh.', exercises: ['nordic-hamstring-curl', 'hamstring-slider-curl'] },
     ],
     positions: {
       sprints: 'Starts and the first 30 m decide the 55/60 m; bend running decides the 200 and 400.',
       hurdles: 'Rhythm between hurdles, hip mobility and aggressive attack of each barrier.',
       distance: 'Pacing on a 200 m track — more laps and tighter bends than outdoors.',
       jumps: 'Approach consistency on shorter runways and a powerful take-off.',
-      throws: 'Shot put and weight throw: full-body power and rotational technique.',
+      throws: 'Shot put and weight throw: full-body power and turning technique.',
     },
     mindset: ['Indoor races are short and crowded — commit to your plan from the gun.', 'Treat indoor as preparation for outdoor, not the end of your year.'],
     fuel: 'Eat enough through the winter; vitamin D matters when you train indoors — ask your doctor if you should test.',
@@ -93,7 +93,7 @@ export const RUNNING = [
   },
   {
     slug: 'cross-country',
-    headline: 'Cross-country rewards the runner with the biggest aerobic engine who stays healthy all season — consistency beats heroics.',
+    headline: 'Cross-country rewards the runner with the most endurance who stays healthy all season — consistency beats heroics.',
     demands: [
       { label: 'Race', value: '5 km (high school) to 8–10 km (college)' },
       { label: 'Terrain', value: 'Grass, dirt, hills, mud' },
@@ -110,7 +110,7 @@ export const RUNNING = [
     season: {
       off: 'Summer base mileage, strides and strength.',
       pre: 'Add tempo runs and hills; mileage peaks here.',
-      in: 'Workouts and races; keep easy days easy; taper for championships.',
+      in: 'Workouts and races; keep easy days easy; less training before championships.',
     },
     gym: {
       focus: ['Calf and foot strength', 'Hip stability', 'Single-leg strength', 'Easier running: strides and hills'],

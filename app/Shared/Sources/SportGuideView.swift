@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The sport's guide, to look things up (#40, F225): where the athlete is in the season and their own position stand
-/// open; what the best do, what the sport takes, the year, the gym, injuries, mind and fuel, the other positions and the
-/// sources are rows (closed in Detail Short, open in Full), then the quiz.
+/// The sport's guide, to look things up (#40, F225): where the athlete is in the season, their own position, three
+/// things that win and the quiz stand open; what else the best do, what the sport takes, the year, the gym, injuries, mind
+/// and fuel, the other positions and the sources are rows (closed in Detail Short, open in Full).
 struct SportGuideView: View {
     let athlete: Athlete
     @Environment(\.dismiss) private var dismiss
@@ -41,6 +41,8 @@ struct SportGuideView: View {
                         if Self.guideSlugs(athlete).count > 1 { sportPicker }
                         if let phase { nowCard(guide, phase: phase) }
                         myPosition(guide)
+                        whatWins(guide)
+                        if !guide.quiz.isEmpty { quizButton(guide) }
                         RowGroup {
                             // Two groups: a view builder takes ten parts at most.
                             Group {
@@ -60,10 +62,6 @@ struct SportGuideView: View {
                                 if !otherPositions(guide).isEmpty {
                                     line
                                     HowRow(title: position(in: guide) == nil ? "By position" : "Other positions") { positions(guide) }
-                                }
-                                if !guide.quiz.isEmpty {
-                                    line
-                                    PlainRow(title: "Quiz", value: passed.contains(guide.slug) ? "Passed" : tr("\(guide.quiz.count) questions")) { quizzing = guide }
                                 }
                                 line
                                 HowRow(title: "Sources") { sources(guide) }
@@ -149,6 +147,32 @@ struct SportGuideView: View {
         }
     }
 
+    /// The first three of what the best do; the others stay in their row.
+    private func whatWins(_ guide: SportGuide) -> some View {
+        VStack(alignment: .leading, spacing: Space.m) {
+            Text("3 things that win")
+                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                .foregroundStyle(AppTheme.ink)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(Array(guide.succeed.prefix(3).enumerated()), id: \.offset) { _, tip in entry(title: tip.title, body: tip.body) }
+        }
+    }
+
+    private func quizButton(_ guide: SportGuide) -> some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Button { quizzing = guide } label: {
+                Text(verbatim: tr("Take the quiz · \(guide.quiz.count) questions")).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.secondary)
+            .accessibilityIdentifier("guide.quiz")
+            if passed.contains(guide.slug) {
+                Text("Passed")
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+            }
+        }
+    }
+
     private func positions(_ guide: SportGuide) -> some View {
         VStack(alignment: .leading, spacing: Space.m) {
             ForEach(otherPositions(guide), id: \.slug) { entry(title: $0.name, body: $0.tip) }
@@ -229,7 +253,7 @@ struct SportGuideView: View {
                 .font(.body)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            ForEach(Array(guide.succeed.enumerated()), id: \.offset) { _, tip in entry(title: tip.title, body: tip.body) }
+            ForEach(Array(guide.succeed.dropFirst(3).enumerated()), id: \.offset) { _, tip in entry(title: tip.title, body: tip.body) }
         }
         .padding(.bottom, Space.s)
     }

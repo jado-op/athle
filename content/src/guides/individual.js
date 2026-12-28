@@ -27,7 +27,7 @@ export const INDIVIDUAL = [
     },
     injuries: [
       { area: 'Neck and head', body: 'Strong neck muscles and good technique protect you. Concussion: out the same day.', exercises: ['neck-isometrics', 'band-neck-extension', 'chin-tuck'] },
-      { area: 'Shoulders and knees', body: 'Takedowns and scrambles; strengthen the cuff and legs.', exercises: ['band-external-rotation', 'push-up-plus', 'split-squat'] },
+      { area: 'Shoulders and knees', body: 'Takedowns and scrambles; strengthen the legs and the small muscles around the shoulder.', exercises: ['band-external-rotation', 'push-up-plus', 'split-squat'] },
       { area: 'Dehydration and weight cutting', body: 'Saunas, sweat suits and skipping meals are dangerous. Plan your weight with your coach.', exercises: [] },
     ],
     positions: {},
@@ -220,7 +220,7 @@ export const INDIVIDUAL = [
     season: {
       off: 'Volume and strength phase, technique fixes.',
       pre: 'Heavier singles and doubles, competition practice.',
-      in: 'Taper before meets; practise attempt selection.',
+      in: 'Less training before meets; practise attempt selection.',
     },
     gym: {
       focus: ['Olympic lift technique', 'Squat strength', 'Pulling power', 'Overhead stability', 'Mobility'],
@@ -244,7 +244,7 @@ export const INDIVIDUAL = [
   },
   {
     slug: 'mountain-biking',
-    headline: 'Mountain biking needs a strong aerobic engine, powerful legs and the skills and confidence to ride technical trails.',
+    headline: 'Mountain biking needs a lot of endurance, powerful legs and the skills and confidence to ride technical trails.',
     demands: [
       { label: 'Race', value: 'Cross-country: 1–2 hours; downhill: a few minutes' },
       { label: 'Energy', value: 'Mostly endurance, with hard climbs and sprints' },
@@ -252,9 +252,9 @@ export const INDIVIDUAL = [
       { label: 'Risk', value: 'Falls on rough terrain' },
     ],
     succeed: [
-      { title: 'Aerobic engine', body: 'Long, steady rides build endurance; intervals build climbing power.' },
+      { title: 'Endurance', body: 'Long, steady rides build endurance; intervals build climbing power.' },
       { title: 'Skills on the bike', body: 'Cornering, braking and line choice save more time than fitness alone. Practise technical sections.' },
-      { title: 'Strength off the bike', body: 'Squats, hinges and single-leg work add power and help you absorb rough terrain.' },
+      { title: 'Strength off the bike', body: 'Squats, lifts from the hips and single-leg work add power and help you absorb rough terrain.' },
       { title: 'Protect your head', body: 'Always wear a helmet; add gloves and pads for technical riding.' },
     ],
     season: {
@@ -293,7 +293,7 @@ export const INDIVIDUAL = [
     ],
     succeed: [
       { title: 'Everyone plays a real role', body: 'Great Unified teams make sure every player touches the ball and contributes — that is the rule and the spirit.' },
-      { title: 'Build all-round fitness', body: 'Strength, balance and aerobic fitness help every athlete play longer and safer.' },
+      { title: 'Build all-round fitness', body: 'Strength, balance and endurance help every athlete play longer and safer.' },
       { title: 'Clear communication', body: 'Simple, positive cues and demonstrations help the whole team learn skills.' },
       { title: 'Celebrate progress', body: 'Personal bests and team goals keep everyone motivated.' },
     ],

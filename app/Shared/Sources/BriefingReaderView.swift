@@ -34,10 +34,12 @@ struct BriefingReaderView: View {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     header(short)
                     thisWeek(short)
-                    Text(verbatim: short.help)
-                        .font(.body)
-                        .foregroundStyle(AppTheme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        if let help = short.help { Text(verbatim: help).fixedSize(horizontal: false, vertical: true) }
+                        Text(verbatim: short.helpAlways).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .font(.body)
+                    .foregroundStyle(AppTheme.ink)
                     whole
                     if let insight { why(insight) }
                     Text("This page teaches. It can't tell you what's wrong.")

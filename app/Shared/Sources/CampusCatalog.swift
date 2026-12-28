@@ -177,6 +177,9 @@ public enum CampusCatalog {
     }
 
     /// The learned lessons that still count (held or retired lessons are kept in history, not in the count).
+    /// Every lesson the library shows is learned.
+    public static func allRead(_ learned: Set<String>) -> Bool { !visibleIDs.isEmpty && visibleIDs.isSubset(of: learned) }
+
     public static func countedLearned(_ learned: Set<String>) -> Set<String> { learned.intersection(visibleIDs) }
 
     // MARK: Review

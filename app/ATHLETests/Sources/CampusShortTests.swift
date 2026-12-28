@@ -117,6 +117,8 @@ final class CampusShortTests: XCTestCase {
         let all = ((recovery?.open ?? []) + (recovery?.rest ?? [])).map(text).joined(separator: " ")
         XCTAssertFalse(all.contains("34–66 Moderate") || all.contains("Moderate is normal"))
         XCTAssertFalse(all.contains("Recovered"))
+        XCTAssertTrue(all.contains("How ATHLE works out Trained today"))
+        for old in ["works out Strain", "Strain adds up", "Strain uses", "Strain describes", "Strain is not"] { XCTAssertFalse(all.contains(old), old) }
     }
 
     func testReviewQuestionsHaveThreeAnswersAndNeverPunishAReasonableOne() throws {
@@ -171,12 +173,43 @@ final class CampusShortTests: XCTestCase {
         f.left = 0
         XCTAssertEqual(CampusCard.decide(f)?.opensPro, true)
         f.opened = lesson
-        XCTAssertEqual(CampusCard.decide(f)?.label, "Keep reading")
+        card = try XCTUnwrap(CampusCard.decide(f))
+        XCTAssertEqual(card.label, "Keep reading")
+        XCTAssertFalse(card.opensPro)
+        XCTAssertEqual(card.lessonID, "a")
         f.unwell = true
         card = try XCTUnwrap(CampusCard.decide(f))
         XCTAssertFalse(card.coloured)
         XCTAssertNil(card.button)
         XCTAssertEqual(card.lessonID, "a", "nothing a reading picked")
+    }
+
+    func testOnlyTheBegunLessonOpensAfterTheLimit() {
+        XCTAssertTrue(CampusPlace.opens("adaptation", learned: [], left: 0, begun: "adaptation"))
+        XCTAssertFalse(CampusPlace.opens("ts-soreness", learned: [], left: 0, begun: "adaptation"))
+        XCTAssertFalse(CampusPlace.opens("ts-soreness", learned: [], left: 0, begun: nil))
+        XCTAssertTrue(CampusPlace.opens("ts-soreness", learned: ["ts-soreness"], left: 0, begun: nil))
+        XCTAssertTrue(CampusPlace.opens("ts-soreness", learned: [], left: 1, begun: nil))
+        XCTAssertTrue(CampusPlace.opens("ts-soreness", learned: [], left: nil, begun: nil))
+    }
+
+    func testEveryLessonDueForReviewAsksSomething() {
+        XCTAssertTrue(CampusCatalog.isReviewable("iq-decide-first"))
+        for id in CampusCatalog.visibleIDs where CampusCatalog.isReviewable(id) {
+            let questions = CampusReviewQuestion.forLessons([id])
+            XCTAssertFalse(questions.isEmpty, id)
+            XCTAssertTrue(questions.allSatisfy { $0.item.lessonID == id }, id)
+        }
+    }
+
+    func testAllReadMeansEveryVisibleLesson() {
+        let all = CampusCatalog.visibleIDs
+        XCTAssertTrue(CampusCatalog.allRead(all.union(["gone"])))
+        XCTAssertFalse(CampusCatalog.allRead(all.subtracting(["ts-soreness"])))
+        // Hurt, only body lessons left: no neutral lesson, but not everything is read.
+        let body = Set(campusTopics.filter { ["injury-anatomy", "body-signals", "training-science"].contains($0.id) }.flatMap(\.lessons).map(\.id))
+        XCTAssertNil(CampusStart.next(learned: all.subtracting(body), regular: false, watch: true, careful: true))
+        XCTAssertFalse(CampusCatalog.allRead(all.subtracting(body)))
     }
 
     func testTheFirstFiveCoverDifferentTopics() {
@@ -225,7 +258,7 @@ final class LongReadsTests: XCTestCase {
             XCTAssertNotNil(LongReads.byID[briefing.id], briefing.id)
             let short = LongReads.words(for: briefing, family: .general)
             XCTAssertEqual(short.steps.count, 3, briefing.id)
-            for text in [short.title, short.line, short.help, short.emptyChart, short.withoutChart ?? ""] + short.steps {
+            for text in [short.title, short.line, short.help ?? "", short.helpAlways, short.emptyChart, short.withoutChart ?? ""] + short.steps {
                 XCTAssertFalse(text.contains("{"), text)
             }
             XCTAssertLessThanOrEqual(short.title.split(separator: " ").count, 8)
@@ -245,7 +278,11 @@ final class LongReadsTests: XCTestCase {
         XCTAssertTrue(LongReads.steps(try words("strength-into-speed"), held: true).isEmpty)
         XCTAssertEqual(LongReads.steps(try words("strength-into-speed"), held: false).count, 3)
         XCTAssertEqual(LongReads.steps(try words("sleep-before-games"), held: true).count, 3)
-        XCTAssertFalse(try words("strength-into-speed").help.isEmpty, "the help line always stays")
+        for briefing in AcademyContent.briefings {
+            let short = LongReads.words(for: briefing, family: .general)
+            XCTAssertEqual(short.helpAlways, "If something hurts, or something feels heavy for a while, talk to a parent, your coach or a doctor.", briefing.id)
+            XCTAssertNotNil(short.help, "its own line stays too: \(briefing.id)")
+        }
     }
 
     func testReadOnesMoveToTheEnd() {

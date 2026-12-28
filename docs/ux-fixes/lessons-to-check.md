@@ -15,6 +15,11 @@ The drafts stand in `app/Shared/Sources/CampusAnswers.swift`. Each was compared 
 
 To switch one off again: `checked: false` in its row; the app then shows the lesson's own title and opening.
 
+## Changed on purpose in the app's wording (bs-recovery-strain)
+
+- The made-up example says "Recovery 31 %, Low"; the pack's text says 41 %. Deliberate: Low is 33 % and under, so 41 % would read OK. The pack itself is unchanged.
+- "Strain" as ATHLE's own number is called Trained today (block 5 with its heading, 7, 8). Where the lesson talks about other apps' scores the word Strain stays.
+
 ## On, but worth a second pair of eyes first (health, pain or feelings)
 
 | Lesson | Title · first sentence |

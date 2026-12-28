@@ -23,14 +23,6 @@
   "it": "%@ di %@ con risposta",
   "ja": "%@/%@ 回答済み"
  },
- "%@ questions": {
-  "de": "%@ Fragen",
-  "es": "%@ preguntas",
-  "fr": "%@ questions",
-  "pt-BR": "%@ perguntas",
-  "it": "%@ domande",
-  "ja": "%@問"
- },
  "%@ read": {
   "de": "%@ gelesen",
   "es": "%@ leídas",
@@ -46,6 +38,14 @@
   "pt-BR": "Hoje resta 1 lição nova.",
   "it": "Oggi resta 1 lezione nuova.",
   "ja": "今日の新しいレッスンは残り1つです。"
+ },
+ "3 things that win": {
+  "de": "3 Dinge, die gewinnen",
+  "es": "3 cosas que ganan",
+  "fr": "3 choses qui font gagner",
+  "pt-BR": "3 coisas que vencem",
+  "it": "3 cose che fanno vincere",
+  "ja": "勝つための3つのこと"
  },
  "800 m–3200 m: speed and a lot of endurance": {
   "de": "800 m–3200 m: Tempo und viel Ausdauer",
@@ -63,6 +63,22 @@
   "it": "Un modo migliore di studiare",
   "ja": "もっとよい勉強のしかた"
  },
+ "A lot of endurance, pacing and an efficient stroke.": {
+  "de": "Viel Ausdauer, Tempoeinteilung und ein effizienter Zug.",
+  "es": "Mucha resistencia, control del ritmo y una brazada eficiente.",
+  "fr": "Beaucoup d'endurance, gestion de l'allure et nage efficace.",
+  "pt-BR": "Muita resistência, controle do ritmo e uma braçada eficiente.",
+  "it": "Molta resistenza, gestione del ritmo e una bracciata efficiente.",
+  "ja": "高い持久力、ペース配分、効率のよいストローク。"
+ },
+ "A lot of endurance, tempo runs and intervals; strength for durability; eat enough.": {
+  "de": "Viel Ausdauer, Tempoläufe und Intervalle; Kraft für Belastbarkeit; genug essen.",
+  "es": "Mucha resistencia, rodajes a ritmo e intervalos; fuerza para aguantar; comer lo suficiente.",
+  "fr": "Beaucoup d'endurance, courses au tempo et intervalles ; force pour durer ; manger assez.",
+  "pt-BR": "Muita resistência, corridas em ritmo e intervalados; força para aguentar; comer o suficiente.",
+  "it": "Molta resistenza, corse a ritmo e intervalli; forza per reggere; mangiare abbastanza.",
+  "ja": "高い持久力、テンポ走とインターバル、丈夫さのための筋力、十分な食事。"
+ },
  "A perfect clip leaves out the failed tries. Compare yourself with your own last season.": {
   "de": "Ein perfekter Clip lässt die Fehlversuche weg. Vergleiche dich mit deiner eigenen letzten Saison.",
   "es": "Un vídeo perfecto deja fuera los intentos fallidos. Compárate con tu propia temporada pasada.",
@@ -78,6 +94,14 @@
   "pt-BR": "Um resultado fala de um dia. Não decide o seu valor.",
   "it": "Un risultato parla di un giorno. Non decide quanto vali.",
   "ja": "結果が伝えるのは、その一日のことだけです。あなたの価値を決めるものではありません。"
+ },
+ "A strong back of the thigh is the key protector.": {
+  "de": "Eine kräftige Oberschenkelrückseite schützt am meisten.",
+  "es": "Una parte trasera del muslo fuerte es la mejor protección.",
+  "fr": "Un arrière de cuisse solide est la meilleure protection.",
+  "pt-BR": "Uma parte de trás da coxa forte é a principal proteção.",
+  "it": "Una parte posteriore della coscia forte è la protezione principale.",
+  "ja": "太もも裏の強さがいちばんの守りです。"
  },
  "A workout tells your body: that was hard. While you recover, the body answers a little. One workout does little. Many, with rest between them, add up.": {
   "de": "Ein Training sagt deinem Körper: Das war schwer. In der Erholung antwortet er ein wenig. Ein Training bewirkt wenig. Viele, mit Pausen dazwischen, summieren sich.",
@@ -183,6 +207,38 @@
   "it": "Al ritmo che hai pianificato, non a quello di chi parte più forte.",
   "ja": "いちばん速く飛び出す人のペースではなく、自分で決めたペースで。"
  },
+ "Autumn: endurance, strength and technique.": {
+  "de": "Herbst: Ausdauer, Kraft und Technik.",
+  "es": "Otoño: resistencia, fuerza y técnica.",
+  "fr": "Automne : endurance, force et technique.",
+  "pt-BR": "Outono: resistência, força e técnica.",
+  "it": "Autunno: resistenza, forza e tecnica.",
+  "ja": "秋：持久力、筋力、技術。"
+ },
+ "Autumn: training off the snow gets harder, first on-snow camps.": {
+  "de": "Herbst: Das Training ohne Schnee wird härter, erste Schneelager.",
+  "es": "Otoño: el entrenamiento fuera de la nieve se endurece, primeras concentraciones en nieve.",
+  "fr": "Automne : l'entraînement hors neige durcit, premiers stages sur neige.",
+  "pt-BR": "Outono: o treino fora da neve fica mais forte, primeiros treinos na neve.",
+  "it": "Autunno: l'allenamento fuori dalla neve si fa più duro, primi raduni sulla neve.",
+  "ja": "秋：雪の外でのトレーニングを強め、最初の雪上合宿へ。"
+ },
+ "Baseball is short, explosive actions — throwing, swinging and sprinting — built on power from turning your body and a healthy arm.": {
+  "de": "Baseball besteht aus kurzen, explosiven Aktionen – Werfen, Schlagen, Sprinten – mit Kraft aus der Körperdrehung und einem gesunden Arm.",
+  "es": "El béisbol son acciones cortas y explosivas (lanzar, batear, esprintar) basadas en la potencia al girar el cuerpo y un brazo sano.",
+  "fr": "Le baseball, ce sont des actions courtes et explosives — lancer, frapper, sprinter — fondées sur la puissance de la rotation du corps et un bras en bonne santé.",
+  "pt-BR": "O beisebol são ações curtas e explosivas — arremessar, rebater e correr — baseadas na potência ao girar o corpo e em um braço saudável.",
+  "it": "Il baseball è fatto di azioni brevi ed esplosive — lanciare, battere, scattare — basate sulla potenza della rotazione del corpo e su un braccio sano.",
+  "ja": "野球は、投げる、打つ、走るという短く爆発的な動きのスポーツです。体のひねりから生まれるパワーと健康な腕が土台です。"
+ },
+ "Bat speed and throwing velocity start with the legs and hips turning. Train throws that turn your body, and leg power.": {
+  "de": "Schlag- und Wurfgeschwindigkeit beginnen mit der Drehung von Beinen und Hüfte. Trainiere Würfe mit Körperdrehung und Beinkraft.",
+  "es": "La velocidad del bate y del lanzamiento empieza al girar piernas y caderas. Entrena lanzamientos que giren el cuerpo y la potencia de piernas.",
+  "fr": "La vitesse de batte et de lancer part de la rotation des jambes et des hanches. Travaille des lancers qui tournent le corps, et la puissance des jambes.",
+  "pt-BR": "A velocidade do taco e do arremesso começa com o giro das pernas e do quadril. Treine arremessos que giram o corpo e potência de pernas.",
+  "it": "La velocità di mazza e di lancio parte dalla rotazione di gambe e anche. Allena lanci che ruotano il corpo e la potenza delle gambe.",
+  "ja": "バットと投球のスピードは、脚と腰の回転から始まります。体をひねる投げと脚のパワーを鍛えましょう。"
+ },
  "Be ready for the big moment": {
   "de": "Bereit sein für den großen Moment",
   "es": "Llegar listo al gran momento",
@@ -198,6 +254,14 @@
   "pt-BR": "Seja alguém com quem os outros podem contar. Não precisa da braçadeira nem de voz alta.",
   "it": "Sii qualcuno su cui gli altri possono contare. Non servono la fascia o una voce forte.",
   "ja": "頼りにされる人になりましょう。キャプテンマークも大きな声もいりません。"
+ },
+ "Beating a defender is about stopping fast and a sharp first step. Train cutting and braking.": {
+  "de": "Einen Verteidiger schlägst du mit schnellem Abbremsen und einem scharfen ersten Schritt. Trainiere Richtungswechsel und Bremsen.",
+  "es": "Superar a un defensor es frenar rápido y dar un primer paso explosivo. Entrena cambios de dirección y frenadas.",
+  "fr": "Battre un défenseur, c'est freiner vite et faire un premier pas tranchant. Travaille les changements de direction et le freinage.",
+  "pt-BR": "Passar por um defensor é parar rápido e dar um primeiro passo afiado. Treine mudanças de direção e freadas.",
+  "it": "Battere un difensore vuol dire frenare in fretta e fare un primo passo deciso. Allena cambi di direzione e frenate.",
+  "ja": "守備を抜くには、素早く止まることと鋭い一歩目です。切り返しとブレーキを練習しましょう。"
  },
  "Because in most sports you run, cut and land on one leg at a time.": {
   "de": "Weil du in den meisten Sportarten immer auf einem Bein läufst, abbiegst und landest.",
@@ -287,6 +351,14 @@
   "it": "Meglio di no. Duro su stanco costa di più e non costruisce di più.",
   "ja": "やめておきましょう。疲れの上にきつい練習を重ねても、負担が増えるだけで効果は増えません。"
  },
+ "Boards and falls: strengthen the upper back and the small muscles around the shoulder.": {
+  "de": "Bande und Stürze: Kräftige den oberen Rücken und die kleinen Muskeln um die Schulter.",
+  "es": "Vallas y caídas: fortalece la espalda alta y los músculos pequeños del hombro.",
+  "fr": "Bandes et chutes : renforce le haut du dos et les petits muscles autour de l'épaule.",
+  "pt-BR": "Bordas e quedas: fortaleça a parte alta das costas e os pequenos músculos ao redor do ombro.",
+  "it": "Balaustre e cadute: rinforza la parte alta della schiena e i piccoli muscoli intorno alla spalla.",
+  "ja": "ボードへの衝突と転倒：背中上部と肩まわりの小さな筋肉を鍛えましょう。"
+ },
  "Bring what helps you sleep, and ask early about rooms and lights-out.": {
   "de": "Nimm mit, was dir beim Schlafen hilft, und frag früh nach Zimmern und Nachtruhe.",
   "es": "Lleva lo que te ayuda a dormir y pregunta pronto por las habitaciones y la hora de apagar la luz.",
@@ -318,6 +390,14 @@
   "pt-BR": "Crie uma rotina curta e use sempre no treino.",
   "it": "Costruisci una routine breve e usala ogni volta in allenamento.",
   "ja": "短いルーティンを1つ作り、練習で毎回使いましょう。"
+ },
+ "Build strength (two to three gym days), endurance and sprint technique. This is when you get faster.": {
+  "de": "Baue Kraft (zwei bis drei Krafttage), Ausdauer und Sprinttechnik auf. Jetzt wirst du schneller.",
+  "es": "Construye fuerza (dos o tres días de gimnasio), resistencia y técnica de sprint. Es cuando te vuelves más rápido.",
+  "fr": "Développe la force (deux à trois jours de salle), l'endurance et la technique de sprint. C'est là que tu deviens plus rapide.",
+  "pt-BR": "Construa força (dois a três dias de academia), resistência e técnica de sprint. É quando você fica mais rápido.",
+  "it": "Costruisci forza (due o tre giorni di palestra), resistenza e tecnica di sprint. È ora che diventi più veloce.",
+  "ja": "筋力（ジム週2〜3日）、持久力、スプリント技術を作ります。速くなるのはこの時期です。"
  },
  "Calmly, and best in private. If something hurts, stop first and ask later.": {
   "de": "Ruhig, und am besten unter vier Augen. Wenn etwas wehtut: erst aufhören, später fragen.",
@@ -462,6 +542,14 @@
   "pt-BR": "Controle ao girar",
   "it": "Controllo quando giri",
   "ja": "回転するときのコントロール"
+ },
+ "Cross-country rewards the runner with the most endurance who stays healthy all season — consistency beats heroics.": {
+  "de": "Crosslauf belohnt, wer am meisten Ausdauer hat und die ganze Saison gesund bleibt – Beständigkeit schlägt Heldentaten.",
+  "es": "El campo a través premia a quien tiene más resistencia y se mantiene sano toda la temporada: la constancia gana a las heroicidades.",
+  "fr": "Le cross récompense le coureur le plus endurant qui reste en bonne santé toute la saison — la régularité bat les exploits.",
+  "pt-BR": "O cross-country premia quem tem mais resistência e fica saudável a temporada toda — constância vence heroísmo.",
+  "it": "La corsa campestre premia chi ha più resistenza e resta sano tutta la stagione — la costanza batte gli eroismi.",
+  "ja": "クロスカントリーで勝つのは、持久力がいちばん高く、シーズンを通して健康な選手です。無茶より継続です。"
  },
  "Day two: train normally if the soreness gets less. If not, tell your coach first.": {
   "de": "Tag zwei: Trainiere normal, wenn der Muskelkater nachlässt. Wenn nicht, sag es zuerst deinem Coach.",
@@ -647,6 +735,14 @@
   "it": "Correre con meno fatica: allunghi e salite",
   "ja": "楽に走る：流しと坂道"
  },
+ "Endurance (all events), general strength, technique drills.": {
+  "de": "Ausdauer (alle Disziplinen), allgemeine Kraft, Technikübungen.",
+  "es": "Resistencia (todas las pruebas), fuerza general, ejercicios de técnica.",
+  "fr": "Endurance (toutes les épreuves), force générale, exercices techniques.",
+  "pt-BR": "Resistência (todas as provas), força geral, exercícios de técnica.",
+  "it": "Resistenza (tutte le specialità), forza generale, esercizi di tecnica.",
+  "ja": "持久力（全種目）、全身の筋力、技術ドリル。"
+ },
  "Endurance work": {
   "de": "Ausdauertraining",
   "es": "Trabajo de resistencia",
@@ -686,6 +782,30 @@
   "pt-BR": "Números de exemplo",
   "it": "Numeri di esempio",
   "ja": "例の数値"
+ },
+ "Explosive jumps and pushes to the side, strong shoulders for landing on your side, and fast reactions.": {
+  "de": "Explosive Sprünge und Abdruck zur Seite, kräftige Schultern für die Landung auf der Seite und schnelle Reaktionen.",
+  "es": "Saltos explosivos e impulsos de lado, hombros fuertes para caer de costado y reacciones rápidas.",
+  "fr": "Sauts explosifs et poussées sur le côté, épaules solides pour retomber sur le flanc, et réactions rapides.",
+  "pt-BR": "Saltos explosivos e impulsos para o lado, ombros fortes para cair de lado e reações rápidas.",
+  "it": "Salti esplosivi e spinte di lato, spalle forti per atterrare sul fianco e reazioni rapide.",
+  "ja": "爆発的なジャンプと横への踏み切り、体の横で着地できる強い肩、素早い反応。"
+ },
+ "Explosive pushes to the side and fast feet while wearing heavy kit — and courage on penalty corners.": {
+  "de": "Explosiver Abdruck zur Seite und schnelle Füße in schwerer Ausrüstung – und Mut bei Strafecken.",
+  "es": "Impulsos explosivos de lado y pies rápidos con equipo pesado, y valor en los penaltis córner.",
+  "fr": "Poussées explosives sur le côté et pieds rapides avec un équipement lourd — et du courage sur les petits corners.",
+  "pt-BR": "Impulsos explosivos para o lado e pés rápidos com equipamento pesado — e coragem nos penalty corners.",
+  "it": "Spinte esplosive di lato e piedi veloci con un'attrezzatura pesante — e coraggio sui corner corti.",
+  "ja": "重い防具を着けて横へ爆発的に動き、素早い足さばき。ペナルティーコーナーでの勇気も。"
+ },
+ "Explosive starts in the cold: warm up well and keep training the back of the thigh.": {
+  "de": "Explosive Starts in der Kälte: Wärm dich gut auf und trainiere weiter die Oberschenkelrückseite.",
+  "es": "Salidas explosivas con frío: calienta bien y sigue entrenando la parte trasera del muslo.",
+  "fr": "Départs explosifs dans le froid : échauffe-toi bien et continue à travailler l'arrière de la cuisse.",
+  "pt-BR": "Largadas explosivas no frio: aqueça bem e continue treinando a parte de trás da coxa.",
+  "it": "Partenze esplosive al freddo: scaldati bene e continua ad allenare la parte posteriore della coscia.",
+  "ja": "寒い中での爆発的なスタート。よくウォームアップし、太もも裏のトレーニングを続けましょう。"
  },
  "Fast start or top speed?": {
   "de": "Schneller Start oder Höchsttempo?",
@@ -767,6 +887,14 @@
   "it": "Da ricerche pubblicate. Non ancora controllato da un esperto esterno.",
   "ja": "発表された研究にもとづきます。外部の専門家による確認はまだです。"
  },
+ "Full-body strength and power from turning; technique reps with the implement.": {
+  "de": "Ganzkörperkraft und Kraft aus der Drehung; Technikwiederholungen mit dem Gerät.",
+  "es": "Fuerza de todo el cuerpo y potencia del giro; repeticiones técnicas con el artefacto.",
+  "fr": "Force de tout le corps et puissance de la rotation ; répétitions techniques avec l'engin.",
+  "pt-BR": "Força do corpo inteiro e potência do giro; repetições técnicas com o implemento.",
+  "it": "Forza di tutto il corpo e potenza dalla rotazione; ripetizioni tecniche con l'attrezzo.",
+  "ja": "全身の筋力とひねりのパワー。投てき物を使った技術練習。"
+ },
  "Go to bed at about the same time every night.": {
   "de": "Jeden Abend etwa zur gleichen Zeit ins Bett gehen.",
   "es": "Acostarme cada noche más o menos a la misma hora.",
@@ -791,6 +919,14 @@
   "it": "In «Allenato oggi», passare da 8 a 9 richiede lo stesso lavoro che da 1 a 2.",
   "ja": "「今日鍛えた」で8から9に上げる運動量は、1から2と同じである。"
  },
+ "Good endurance lets you recover between sprints, so your 30th burst looks like your first. Games with small teams and intervals build it best.": {
+  "de": "Gute Ausdauer lässt dich zwischen Sprints erholen, damit dein 30. Antritt wie der erste aussieht. Spiele in kleinen Teams und Intervalle bauen sie am besten auf.",
+  "es": "Una buena resistencia te deja recuperar entre sprints, para que tu arrancada número 30 sea como la primera. Los partidos con equipos pequeños y los intervalos la construyen mejor.",
+  "fr": "Une bonne endurance te laisse récupérer entre les sprints, pour que ta 30e accélération ressemble à la première. Les jeux à effectif réduit et les intervalles la développent le mieux.",
+  "pt-BR": "Boa resistência deixa você se recuperar entre sprints, para que a 30ª arrancada pareça a primeira. Jogos com times pequenos e intervalados são o melhor jeito de construí-la.",
+  "it": "Una buona resistenza ti fa recuperare tra gli sprint, così il 30º scatto somiglia al primo. Partite a squadre ridotte e intervalli la costruiscono meglio.",
+  "ja": "持久力があるとスプリントの間に回復でき、30回目のダッシュも1回目のようになります。少人数のゲームとインターバルがいちばん効果的です。"
+ },
  "Good habit. Your plan can ease today. It still doesn't prove the workout worked.": {
   "de": "Gute Gewohnheit. Dein Plan kann heute leichter werden. Es beweist trotzdem nicht, dass das Training gewirkt hat.",
   "es": "Buen hábito. Tu plan puede aflojar hoy. Aun así, no prueba que el entrenamiento funcionara.",
@@ -806,6 +942,14 @@
   "pt-BR": "Um bom esporte juvenil deixa espaço para saúde, escola e amigos.",
   "it": "Un buono sport giovanile lascia spazio a salute, scuola e amici.",
   "ja": "よいユーススポーツには、健康、学校、友だちのための余裕もあります。"
+ },
+ "Groin strains are common in hockey. Training the inner thigh before the season cut them from 3.2 to 0.7 per 1000 game exposures in pro players.": {
+  "de": "Leistenzerrungen sind im Eishockey häufig. Training der Oberschenkelinnenseite vor der Saison senkte sie bei Profis von 3,2 auf 0,7 pro 1000 Spieleinsätze.",
+  "es": "Las distensiones de ingle son frecuentes en el hockey. Entrenar la cara interna del muslo antes de la temporada las redujo de 3,2 a 0,7 por 1000 exposiciones en partido en profesionales.",
+  "fr": "Les élongations à l'aine sont fréquentes au hockey. Travailler l'intérieur de la cuisse avant la saison les a réduites de 3,2 à 0,7 pour 1000 expositions en match chez des pros.",
+  "pt-BR": "Estiramentos na virilha são comuns no hóquei. Treinar a parte interna da coxa antes da temporada os reduziu de 3,2 para 0,7 por 1000 exposições em jogo em profissionais.",
+  "it": "Gli stiramenti all'inguine sono comuni nell'hockey. Allenare l'interno coscia prima della stagione li ha ridotti da 3,2 a 0,7 ogni 1000 esposizioni in partita nei professionisti.",
+  "ja": "ホッケーでは鼠径部の肉離れがよく起こります。プロ選手では、シーズン前に内ももを鍛えると、試合出場1000回あたり3.2件から0.7件に減りました。"
  },
  "HRV, resting heart rate, Recovery and Trained today: what they mean for you.": {
   "de": "HRV, Ruhepuls, Erholung und „Heute trainiert“: was sie für dich bedeuten.",
@@ -838,6 +982,22 @@
   "pt-BR": "Exigência alta sem medo",
   "it": "Standard alti senza paura",
   "ja": "恐れのない高い基準"
+ },
+ "Hitting power comes from the legs and trunk, not just the arm. Power exercises that turn your body or go overhead help.": {
+  "de": "Schlagkraft kommt aus Beinen und Rumpf, nicht nur aus dem Arm. Schnellkraftübungen mit Körperdrehung oder über Kopf helfen.",
+  "es": "La potencia del remate viene de las piernas y el tronco, no solo del brazo. Ayudan los ejercicios de potencia que giran el cuerpo o van por encima de la cabeza.",
+  "fr": "La puissance d'attaque vient des jambes et du tronc, pas seulement du bras. Les exercices de puissance qui tournent le corps ou passent au-dessus de la tête aident.",
+  "pt-BR": "A potência do ataque vem das pernas e do tronco, não só do braço. Exercícios de potência que giram o corpo ou vão acima da cabeça ajudam.",
+  "it": "La potenza della schiacciata viene da gambe e tronco, non solo dal braccio. Aiutano gli esercizi di potenza che ruotano il corpo o sopra la testa.",
+  "ja": "打つ力は腕だけでなく脚と胴体から生まれます。体をひねる種目や頭上で行うパワー種目が役立ちます。"
+ },
+ "How ATHLE works out Trained today": {
+  "de": "So berechnet ATHLE „Heute trainiert“",
+  "es": "Cómo calcula ATHLE «Entrenado hoy»",
+  "fr": "Comment ATHLE calcule « Travaillé aujourd'hui »",
+  "pt-BR": "Como o ATHLE calcula “Treinado hoje”",
+  "it": "Come ATHLE calcola «Allenato oggi»",
+  "ja": "ATHLEによる「今日鍛えた」の計算方法"
  },
  "How do we know?": {
   "de": "Woher wissen wir das?",
@@ -1031,6 +1191,14 @@
   "it": "Come si muove il tuo corpo",
   "ja": "体の動き方"
  },
+ "Hundreds of swings a week work the small muscles around the shoulder hard. Strengthen them and the upper back every week.": {
+  "de": "Hunderte Schläge pro Woche beanspruchen die kleinen Muskeln um die Schulter stark. Kräftige sie und den oberen Rücken jede Woche.",
+  "es": "Cientos de golpes a la semana exigen mucho a los músculos pequeños del hombro. Fortalécelos, junto con la espalda alta, cada semana.",
+  "fr": "Des centaines de frappes par semaine sollicitent beaucoup les petits muscles autour de l'épaule. Renforce-les, avec le haut du dos, chaque semaine.",
+  "pt-BR": "Centenas de golpes por semana exigem muito dos pequenos músculos ao redor do ombro. Fortaleça-os, junto com a parte alta das costas, toda semana.",
+  "it": "Centinaia di colpi a settimana impegnano molto i piccoli muscoli intorno alla spalla. Rinforzali, con la parte alta della schiena, ogni settimana.",
+  "ja": "週に何百回もの打球は、肩まわりの小さな筋肉に大きな負担をかけます。毎週、その筋肉と背中上部を鍛えましょう。"
+ },
  "I need new exercises, so I get sore again.": {
   "de": "Ich brauche neue Übungen, damit ich wieder Muskelkater bekomme.",
   "es": "Necesito ejercicios nuevos para volver a tener agujetas.",
@@ -1183,6 +1351,14 @@
   "it": "Ti rende più forte. Tempismo, lettura e decisioni li impari solo nel tuo sport.",
   "ja": "体は強くなります。タイミング、読み、判断は競技の中でしか学べません。"
  },
+ "It strengthens the inner thigh, which cutting and kicking work hard.": {
+  "de": "Sie kräftigt die Oberschenkelinnenseite, die beim Schießen und Richtungswechsel stark arbeitet.",
+  "es": "Fortalece la cara interna del muslo, muy exigida al golpear y cambiar de dirección.",
+  "fr": "Elle renforce l'intérieur de la cuisse, très sollicité par les frappes et les changements de direction.",
+  "pt-BR": "Fortalece a parte interna da coxa, muito exigida em chutes e mudanças de direção.",
+  "it": "Rinforza l'interno coscia, molto impegnato da calci e cambi di direzione.",
+  "ja": "切り返しとキックでよく使う内ももを鍛えます。"
+ },
  "It takes time, keeps your head busy and is bright. Change one of them.": {
   "de": "Es kostet Zeit, hält den Kopf wach und ist hell. Ändere eines davon.",
   "es": "Quita tiempo, mantiene la cabeza ocupada y es brillante. Cambia una de esas cosas.",
@@ -1247,6 +1423,22 @@
   "it": "Tieni il grande obiettivo. In partita, pensa a una o due parole che ti dicano cosa fare.",
   "ja": "大きな目標はそのままに。試合中は、やることを示す言葉を1つか2つ思い浮かべましょう。"
  },
+ "Kicking and cutting work the inner thigh hard. One exercise done three times a week in pre-season and once a week in season cut groin problems by 41%.": {
+  "de": "Schießen und Richtungswechsel beanspruchen die Oberschenkelinnenseite stark. Eine Übung, dreimal pro Woche in der Vorbereitung und einmal pro Woche in der Saison, senkte Leistenprobleme um 41 %.",
+  "es": "Golpear el balón y cambiar de dirección exigen mucho a la cara interna del muslo. Un ejercicio, tres veces por semana en pretemporada y una en temporada, redujo los problemas de ingle un 41 %.",
+  "fr": "Frapper et changer de direction sollicitent beaucoup l'intérieur de la cuisse. Un exercice, trois fois par semaine en présaison et une fois en saison, a réduit les problèmes d'aine de 41 %.",
+  "pt-BR": "Chutar e mudar de direção exigem muito da parte interna da coxa. Um exercício, três vezes por semana na pré-temporada e uma vez na temporada, reduziu os problemas na virilha em 41 %.",
+  "it": "Calciare e cambiare direzione impegnano molto l'interno coscia. Un esercizio, tre volte a settimana in preparazione e una in stagione, ha ridotto i problemi all'inguine del 41 %.",
+  "ja": "キックと切り返しは内ももに大きな負担をかけます。1つの種目をプレシーズンに週3回、シーズン中に週1回行うと、鼠径部の問題が41 %減りました。"
+ },
+ "Knees (ACL and the tendon below the kneecap)": {
+  "de": "Knie (Kreuzband und die Sehne unter der Kniescheibe)",
+  "es": "Rodillas (LCA y el tendón debajo de la rótula)",
+  "fr": "Genoux (LCA et tendon sous la rotule)",
+  "pt-BR": "Joelhos (LCA e o tendão abaixo da patela)",
+  "it": "Ginocchia (LCA e il tendine sotto la rotula)",
+  "ja": "ひざ（ACLとひざ下の腱）"
+ },
  "Land with control first. Then jump more.": {
   "de": "Lande zuerst kontrolliert. Dann spring mehr.",
   "es": "Primero aterriza con control. Luego salta más.",
@@ -1302,6 +1494,38 @@
   "pt-BR": "Força de pernas (agachamento, afundo, sustentações)",
   "it": "Forza delle gambe (squat, split squat, tenute)",
   "ja": "脚の筋力（スクワット、スプリットスクワット、静止）"
+ },
+ "Leg strength (squats and lifts from the hips)": {
+  "de": "Beinkraft (Kniebeugen und Heben aus der Hüfte)",
+  "es": "Fuerza de piernas (sentadillas y levantamientos desde la cadera)",
+  "fr": "Force des jambes (squats et soulevés à partir des hanches)",
+  "pt-BR": "Força de pernas (agachamentos e levantamentos a partir do quadril)",
+  "it": "Forza delle gambe (squat e sollevamenti dalle anche)",
+  "ja": "脚の筋力（スクワットと股関節から持ち上げる種目）"
+ },
+ "Leg strength, jump training, endurance.": {
+  "de": "Beinkraft, Sprungtraining, Ausdauer.",
+  "es": "Fuerza de piernas, saltos, resistencia.",
+  "fr": "Force des jambes, sauts, endurance.",
+  "pt-BR": "Força de pernas, saltos, resistência.",
+  "it": "Forza delle gambe, salti, resistenza.",
+  "ja": "脚の筋力、ジャンプ、持久力。"
+ },
+ "Legs strong enough to hold the position carry you through the turn.": {
+  "de": "Beine, die die Position halten können, tragen dich durch den Schwung.",
+  "es": "Unas piernas capaces de mantener la posición te llevan por el giro.",
+  "fr": "Des jambes assez fortes pour tenir la position te portent dans le virage.",
+  "pt-BR": "Pernas fortes para manter a posição levam você pela curva.",
+  "it": "Gambe abbastanza forti da tenere la posizione ti portano nella curva.",
+  "ja": "姿勢を保てる強い脚が、ターンを支えます。"
+ },
+ "Less training before meets; practise attempt selection.": {
+  "de": "Weniger Training vor Wettkämpfen; übe die Wahl der Versuche.",
+  "es": "Menos entrenamiento antes de las competiciones; practica la elección de intentos.",
+  "fr": "Moins d'entraînement avant les compétitions ; travaille le choix des essais.",
+  "pt-BR": "Menos treino antes das competições; pratique a escolha das tentativas.",
+  "it": "Meno allenamento prima delle gare; esercitati a scegliere le prove.",
+  "ja": "大会前は練習を減らす。試技の重さ選びを練習。"
  },
  "Less work lets the tiredness go. A little hard work keeps the strength you built.": {
   "de": "Weniger Training lässt die Müdigkeit verschwinden. Ein bisschen Hartes erhält die Kraft, die du aufgebaut hast.",
@@ -1423,6 +1647,14 @@
   "it": "La salute mentale merita un aiuto vero. Questa lezione non può dirti se è burnout, depressione o altro.",
   "ja": "心の健康には、きちんとした助けが必要です。それがバーンアウトなのか、うつなのか、別のものなのかは、このレッスンでは分かりません。"
  },
+ "Mobile hips, power to push to the side and reaction speed; protect the hips from overuse.": {
+  "de": "Bewegliche Hüfte, Kraft zum Abdruck zur Seite und Reaktion; schütze die Hüfte vor Überlastung.",
+  "es": "Caderas móviles, potencia para empujar de lado y reacción; protege las caderas del sobreuso.",
+  "fr": "Hanches mobiles, puissance de poussée sur le côté et réaction ; protège les hanches de la surutilisation.",
+  "pt-BR": "Quadril móvel, potência para empurrar para o lado e reação; proteja o quadril do uso excessivo.",
+  "it": "Anche mobili, potenza nella spinta di lato e reazione; proteggi le anche dal sovraccarico.",
+  "ja": "動きやすい股関節、横へ押す力、反応の速さ。股関節の使いすぎに注意。"
+ },
  "More tomorrow. Read ones stay open.": {
   "de": "Morgen mehr. Gelesene bleiben offen.",
   "es": "Más mañana. Las leídas siguen abiertas.",
@@ -1455,6 +1687,14 @@
   "it": "Soprattutto resistenza, con salite dure e sprint",
   "ja": "主に持久力、きつい登りとスプリントも"
  },
+ "Mountain biking needs a lot of endurance, powerful legs and the skills and confidence to ride technical trails.": {
+  "de": "Mountainbiken braucht viel Ausdauer, kräftige Beine sowie Können und Selbstvertrauen für technische Trails.",
+  "es": "El ciclismo de montaña necesita mucha resistencia, piernas potentes y la técnica y confianza para rodar por senderos técnicos.",
+  "fr": "Le VTT demande beaucoup d'endurance, des jambes puissantes, et la technique et la confiance pour rouler sur des sentiers techniques.",
+  "pt-BR": "O mountain bike exige muita resistência, pernas potentes e técnica e confiança para andar em trilhas técnicas.",
+  "it": "La mountain bike richiede molta resistenza, gambe potenti e la tecnica e la fiducia per i sentieri tecnici.",
+  "ja": "マウンテンバイクには、高い持久力、力強い脚、難しいコースを走る技術と自信が必要です。"
+ },
  "Moving sideways": {
   "de": "Seitlich bewegen",
   "es": "Moverse de lado",
@@ -1462,6 +1702,14 @@
   "pt-BR": "Mover-se de lado",
   "it": "Muoversi di lato",
   "ja": "横への動き"
+ },
+ "Moving sideways on hard courts; balance and landing drills.": {
+  "de": "Seitliche Bewegung auf Hartplätzen; Balance- und Landeübungen.",
+  "es": "Moverse de lado en pistas duras; ejercicios de equilibrio y aterrizaje.",
+  "fr": "Déplacements latéraux sur surface dure ; exercices d'équilibre et de réception.",
+  "pt-BR": "Mover-se de lado em quadras duras; exercícios de equilíbrio e aterrissagem.",
+  "it": "Muoversi di lato sui campi duri; esercizi di equilibrio e atterraggio.",
+  "ja": "ハードコートでの横の動き。バランスと着地のドリルを。"
  },
  "Muscles 4": {
   "de": "Muskeln 4",
@@ -1679,6 +1927,14 @@
   "it": "Altri ruoli",
   "ja": "他のポジション"
  },
+ "Overhead smashes and clears; strengthen the small muscles around the shoulder.": {
+  "de": "Schmetterbälle und Clears über Kopf; kräftige die kleinen Muskeln um die Schulter.",
+  "es": "Remates y clears por encima de la cabeza; fortalece los músculos pequeños del hombro.",
+  "fr": "Smashs et dégagés au-dessus de la tête ; renforce les petits muscles autour de l'épaule.",
+  "pt-BR": "Smashes e clears acima da cabeça; fortaleça os pequenos músculos ao redor do ombro.",
+  "it": "Smash e clear sopra la testa; rinforza i piccoli muscoli intorno alla spalla.",
+  "ja": "頭上からのスマッシュとクリア。肩まわりの小さな筋肉を鍛えましょう。"
+ },
  "Pack your bag, or do the warm-up and then decide. Sick? Rest. Something hurts? Stop and get it checked.": {
   "de": "Pack deine Tasche, oder wärm dich auf und entscheide dann. Krank? Ruh dich aus. Tut etwas weh? Hör auf und lass es untersuchen.",
   "es": "Prepara la bolsa, o calienta y luego decide. ¿Enfermo? Descansa. ¿Algo duele? Para y haz que lo revisen.",
@@ -1686,6 +1942,14 @@
   "pt-BR": "Arrume a mochila, ou faça o aquecimento e depois decida. Doente? Descanse. Algo dói? Pare e procure avaliação.",
   "it": "Prepara la borsa, o fai il riscaldamento e poi decidi. Malato? Riposa. Qualcosa fa male? Fermati e fatti controllare.",
   "ja": "荷物を準備するか、ウォームアップをしてから決めましょう。病気なら休む。どこか痛むなら、やめて診てもらいましょう。"
+ },
+ "Pain in the tendon below the kneecap from lots of jumping. Build up jumps gradually and keep the tendon strong.": {
+  "de": "Schmerz in der Sehne unter der Kniescheibe durch viele Sprünge. Steigere Sprünge langsam und halte die Sehne kräftig.",
+  "es": "Dolor en el tendón debajo de la rótula por muchos saltos. Aumenta los saltos poco a poco y mantén fuerte el tendón.",
+  "fr": "Douleur au tendon sous la rotule due aux nombreux sauts. Augmente les sauts peu à peu et garde le tendon solide.",
+  "pt-BR": "Dor no tendão abaixo da patela por muitos saltos. Aumente os saltos aos poucos e mantenha o tendão forte.",
+  "it": "Dolore al tendine sotto la rotula per i tanti salti. Aumenta i salti gradualmente e tieni forte il tendine.",
+  "ja": "たくさんのジャンプで起こる、ひざ下の腱の痛みです。ジャンプは少しずつ増やし、腱を強く保ちましょう。"
  },
  "Passed": {
   "de": "Bestanden",
@@ -1759,6 +2023,14 @@
   "it": "Potenza dalla rotazione del corpo",
   "ja": "体のひねりから生まれるパワー"
  },
+ "Power from turning your body, shoulder care and quick feet in the pocket.": {
+  "de": "Kraft aus der Körperdrehung, Schulterpflege und schnelle Füße in der Pocket.",
+  "es": "Potencia al girar el cuerpo, cuidado del hombro y pies rápidos en el pocket.",
+  "fr": "Puissance par la rotation du corps, soin de l'épaule et pieds rapides dans la poche.",
+  "pt-BR": "Potência ao girar o corpo, cuidado com o ombro e pés rápidos no pocket.",
+  "it": "Potenza dalla rotazione del corpo, cura della spalla e piedi rapidi nella tasca.",
+  "ja": "体のひねりから生まれるパワー、肩のケア、ポケット内での素早い足さばき。"
+ },
  "Power from turning, a healthy arm, a fast first step": {
   "de": "Kraft aus der Drehung, ein gesunder Arm, ein schneller erster Schritt",
   "es": "Potencia del giro, un brazo sano, un primer paso rápido",
@@ -1807,6 +2079,14 @@
   "it": "Spingersi di lato",
   "ja": "横への踏み切り"
  },
+ "Pushing off to the side from bent hips and knees": {
+  "de": "Abdruck zur Seite aus gebeugter Hüfte und gebeugten Knien",
+  "es": "Impulso de lado con caderas y rodillas flexionadas",
+  "fr": "Poussée sur le côté, hanches et genoux fléchis",
+  "pt-BR": "Impulso para o lado com quadril e joelhos dobrados",
+  "it": "Spinta di lato con anche e ginocchia piegate",
+  "ja": "股関節とひざを曲げた姿勢から横へ押し出す"
+ },
  "Put the eight in order and keep them all.": {
   "de": "Die acht ordnen und alle behalten.",
   "es": "Ordenar las ocho y quedármelas todas.",
@@ -1822,6 +2102,14 @@
   "pt-BR": "Guardar o celular antes de um jogo?",
   "it": "Via il telefono prima di una partita?",
   "ja": "試合前にスマホをしまう？"
+ },
+ "Quality over quantity: short, fast sessions; strength maintained; less training before big meets.": {
+  "de": "Qualität vor Menge: kurze, schnelle Einheiten; Kraft halten; weniger Training vor großen Wettkämpfen.",
+  "es": "Calidad antes que cantidad: sesiones cortas y rápidas; mantener la fuerza; menos entrenamiento antes de las grandes competiciones.",
+  "fr": "La qualité avant la quantité : séances courtes et rapides ; force maintenue ; moins d'entraînement avant les grandes compétitions.",
+  "pt-BR": "Qualidade acima de quantidade: sessões curtas e rápidas; força mantida; menos treino antes das grandes competições.",
+  "it": "Qualità più che quantità: sedute brevi e veloci; forza mantenuta; meno allenamento prima delle gare importanti.",
+  "ja": "量より質：短く速い練習。筋力は維持。大きな大会の前は練習を減らす。"
  },
  "Quick check": {
   "de": "Kurz geprüft",
@@ -1839,13 +2127,37 @@
   "it": "Passi rapidi di lato",
   "ja": "横への素早いステップ"
  },
- "Quiz": {
-  "de": "Quiz",
-  "es": "Cuestionario",
-  "fr": "Quiz",
-  "pt-BR": "Quiz",
-  "it": "Quiz",
-  "ja": "クイズ"
+ "Quick steps to the side and a low stance keep you in front. Train shuffles and closeouts.": {
+  "de": "Schnelle Schritte zur Seite und eine tiefe Haltung halten dich vor dem Gegner. Trainiere Sidesteps und Closeouts.",
+  "es": "Los pasos rápidos de lado y una postura baja te mantienen delante. Entrena desplazamientos y closeouts.",
+  "fr": "Des pas rapides sur le côté et une position basse te gardent devant. Travaille les pas chassés et les closeouts.",
+  "pt-BR": "Passos rápidos para o lado e uma postura baixa mantêm você na frente. Treine deslocamentos e closeouts.",
+  "it": "Passi rapidi di lato e una posizione bassa ti tengono davanti. Allena scivolamenti e closeout.",
+  "ja": "横への素早いステップと低い姿勢で相手の前に立ち続けます。スライドとクローズアウトを練習しましょう。"
+ },
+ "Quick steps to the side; balance training helps.": {
+  "de": "Schnelle Schritte zur Seite; Balancetraining hilft.",
+  "es": "Pasos rápidos de lado; el equilibrio ayuda.",
+  "fr": "Pas rapides sur le côté ; le travail d'équilibre aide.",
+  "pt-BR": "Passos rápidos para o lado; o treino de equilíbrio ajuda.",
+  "it": "Passi rapidi di lato; l'allenamento dell'equilibrio aiuta.",
+  "ja": "横への素早いステップ。バランス練習が役立ちます。"
+ },
+ "Race preparation, strength maintained, less training before regattas.": {
+  "de": "Rennvorbereitung, Kraft halten, weniger Training vor Regatten.",
+  "es": "Preparación de la carrera, fuerza mantenida, menos entrenamiento antes de las regatas.",
+  "fr": "Préparation des courses, force maintenue, moins d'entraînement avant les régates.",
+  "pt-BR": "Preparação para provas, força mantida, menos treino antes das regatas.",
+  "it": "Preparazione alle gare, forza mantenuta, meno allenamento prima delle regate.",
+  "ja": "レースの準備、筋力の維持、レガッタ前は練習を減らす。"
+ },
+ "Race-pace sets, strength on land maintained, less training before championships.": {
+  "de": "Serien im Renntempo, Kraft an Land halten, weniger Training vor Meisterschaften.",
+  "es": "Series a ritmo de competición, fuerza en tierra mantenida, menos entrenamiento antes de los campeonatos.",
+  "fr": "Séries à l'allure de course, force à terre maintenue, moins d'entraînement avant les championnats.",
+  "pt-BR": "Séries em ritmo de prova, força em terra mantida, menos treino antes dos campeonatos.",
+  "it": "Serie a ritmo gara, forza a terra mantenuta, meno allenamento prima dei campionati.",
+  "ja": "レースペースのセット、陸上の筋力は維持、選手権の前は練習を減らす。"
  },
  "Read it all · %@ min": {
   "de": "Alles lesen · %@ min",
@@ -1887,6 +2199,14 @@
   "it": "Leggi, %@ min",
   "ja": "読む、%@分"
  },
+ "Reading and reacting, speed to the side and tackling power.": {
+  "de": "Lesen und reagieren, Tempo zur Seite und Kraft im Tackling.",
+  "es": "Leer y reaccionar, velocidad de lado y potencia al placar.",
+  "fr": "Lire et réagir, vitesse sur le côté et puissance de plaquage.",
+  "pt-BR": "Ler e reagir, velocidade para o lado e potência no tackle.",
+  "it": "Leggere e reagire, velocità di lato e potenza nel placcaggio.",
+  "ja": "読みと反応、横へのスピード、タックルのパワー。"
+ },
  "Reading it again feels like learning. Saying it without looking is the real test.": {
   "de": "Noch mal lesen fühlt sich wie Lernen an. Es ohne Hinsehen zu sagen, ist der echte Test.",
   "es": "Releerlo parece aprender. Decirlo sin mirar es la prueba de verdad.",
@@ -1910,6 +2230,14 @@
   "pt-BR": "A recuperação compara esta manhã com o seu normal das últimas quatro semanas: a HRV conta mais (35 %), depois o check-in (25 %), a frequência cardíaca em repouso (20 %) e o sono da última noite (20 %). A partir de 67 % aparece Bom, 34–66 % OK, 33 % ou menos Baixo. Só o sono não basta para uma pontuação.",
   "it": "Il recupero confronta questa mattina con il tuo normale delle ultime quattro settimane: l'HRV conta di più (35 %), poi il check-in (25 %), il battito a riposo (20 %) e il sonno di stanotte (20 %). Da 67 % in su Bene, 34–66 % OK, 33 % o meno Basso. Il sonno da solo non basta per un punteggio.",
   "ja": "回復は、今朝をここ4週間の自分の普段と比べます。いちばん重いのはHRV（35 %）、次にチェックイン（25 %）、安静時心拍数（20 %）、昨夜の睡眠（20 %）。67 %以上は「良い」、34–66 %は「OK」、33 %以下は「低い」。睡眠だけではスコアは出ません。"
+ },
+ "Recovery is a description of how this morning compares with your usual, not a medical test: it can’t tell you whether you are ill, injured or ready for a particular drill, and it doesn’t decide your workout on its own. Your plan still uses everything ATHLE knows, and pain always goes its own way: stop and get checked. Trained today describes how much today asked, not how good the day was. A missing reading is missing, never a bad result.": {
+  "de": "Erholung beschreibt, wie dieser Morgen im Vergleich zu deinem Normalwert ist, und ist kein medizinischer Test: Sie kann dir nicht sagen, ob du krank, verletzt oder für eine bestimmte Übung bereit bist, und sie entscheidet nicht allein über dein Training. Dein Plan nutzt weiter alles, was ATHLE weiß, und Schmerz geht immer seinen eigenen Weg: aufhören und untersuchen lassen. „Heute trainiert“ beschreibt, wie viel der Tag verlangt hat, nicht wie gut er war. Ein fehlender Messwert fehlt nur, er ist nie ein schlechtes Ergebnis.",
+  "es": "La recuperación describe cómo está esta mañana frente a lo normal en ti; no es una prueba médica: no puede decirte si estás enfermo, lesionado o listo para un ejercicio concreto, y no decide sola tu entrenamiento. Tu plan sigue usando todo lo que ATHLE sabe, y el dolor siempre va por su propio camino: para y haz que lo revisen. «Entrenado hoy» describe cuánto te pidió el día, no lo bueno que fue. Si falta un dato, falta; nunca es un mal resultado.",
+  "fr": "La récupération décrit ce matin par rapport à ta normale, ce n'est pas un test médical : elle ne peut pas te dire si tu es malade, blessé ou prêt pour un exercice précis, et elle ne décide pas seule de ta séance. Ton plan utilise toujours tout ce qu'ATHLE sait, et la douleur suit toujours sa propre voie : arrête et fais-toi examiner. « Travaillé aujourd'hui » décrit ce que la journée a demandé, pas si elle était bonne. Une mesure absente est absente, jamais un mauvais résultat.",
+  "pt-BR": "A recuperação descreve como esta manhã se compara ao seu normal; não é um exame médico: não pode dizer se você está doente, lesionado ou pronto para um exercício específico, e não decide o seu treino sozinha. O plano continua usando tudo o que o ATHLE sabe, e a dor sempre segue o próprio caminho: pare e procure avaliação. “Treinado hoje” descreve o quanto o dia exigiu, não o quanto foi bom. Uma medição que falta apenas falta, nunca é um resultado ruim.",
+  "it": "Il recupero descrive com'è questa mattina rispetto al tuo normale; non è un test medico: non può dirti se sei malato, infortunato o pronto per un certo esercizio, e non decide da solo il tuo allenamento. Il piano usa comunque tutto ciò che ATHLE sa, e il dolore segue sempre la sua strada: fermati e fatti controllare. «Allenato oggi» descrive quanto ha chiesto la giornata, non quanto è stata buona. Un dato che manca manca e basta, non è mai un cattivo risultato.",
+  "ja": "回復は、今朝を自分の普段と比べて表したもので、医学的な検査ではありません。病気かどうか、けがをしているか、特定のドリルをしてよいかは分からず、それだけで練習を決めることもありません。プランはATHLEが知っていることをすべて使い、痛みは常に別扱いです。やめて診てもらいましょう。「今日鍛えた」は今日どれだけ体に負荷がかかったかを示し、よい日だったかどうかではありません。測定値がないのは、ただないだけで、悪い結果ではありません。"
  },
  "Recovery says how ready your body looks this morning. Trained today says how much today asked of it. Here's exactly how ATHLE works them out.": {
   "de": "Erholung sagt, wie bereit dein Körper heute Morgen aussieht. „Heute trainiert“ sagt, wie viel der Tag von ihm verlangt hat. So berechnet ATHLE beides genau.",
@@ -2039,6 +2367,14 @@
   "it": "Visto ovunque. È vero?",
   "ja": "どこでも見かける話。本当？"
  },
+ "Serving is an overhead throw: strengthen the back of the shoulder and the shoulder blade.": {
+  "de": "Der Aufschlag ist ein Überkopfwurf: Kräftige die Rückseite der Schulter und das Schulterblatt.",
+  "es": "El saque es un lanzamiento por encima de la cabeza: fortalece la parte trasera del hombro y el omóplato.",
+  "fr": "Servir, c'est lancer au-dessus de la tête : renforce l'arrière de l'épaule et l'omoplate.",
+  "pt-BR": "O saque é um arremesso acima da cabeça: fortaleça a parte de trás do ombro e a escápula.",
+  "it": "Il servizio è un lancio sopra la testa: rinforza la parte posteriore della spalla e la scapola.",
+  "ja": "サーブは頭上から投げる動きです。肩の後ろ側と肩甲骨まわりを鍛えましょう。"
+ },
  "Sets Detail to Full in the whole app: numbers and explanations right away.": {
   "de": "Stellt Details in der ganzen App auf „Ausführlich“: Zahlen und Erklärungen sofort.",
   "es": "Pone Detalle en Completo en toda la app: números y explicaciones desde el principio.",
@@ -2063,6 +2399,14 @@
   "it": "Dolore acuto, gonfiore o un punto preciso che fa male non sono dolori muscolari. Fermati e fatti controllare. Dopo un colpo alla testa: fermati e dillo a un adulto.",
   "ja": "鋭い痛み、腫れ、1か所だけの痛みは筋肉痛ではありません。やめて診てもらいましょう。頭を打ったら、やめて大人に伝えてください。"
  },
+ "Short break, then endurance, technique and strength on land.": {
+  "de": "Kurze Pause, dann Ausdauer, Technik und Kraft an Land.",
+  "es": "Pausa corta y luego resistencia, técnica y fuerza en tierra.",
+  "fr": "Courte pause, puis endurance, technique et force à terre.",
+  "pt-BR": "Pausa curta, depois resistência, técnica e força em terra.",
+  "it": "Breve pausa, poi resistenza, tecnica e forza a terra.",
+  "ja": "短い休みの後、持久力、技術、陸上での筋力。"
+ },
  "Short things to try in practice": {
   "de": "Kurzes zum Ausprobieren im Training",
   "es": "Cosas cortas para probar en el entrenamiento",
@@ -2079,6 +2423,22 @@
   "it": "Sforzi brevi e intensi",
   "ja": "短くきつい運動"
  },
+ "Shot put and weight throw: full-body power and turning technique.": {
+  "de": "Kugelstoßen und Gewichtwurf: Kraft aus dem ganzen Körper und Drehtechnik.",
+  "es": "Peso y lanzamiento de martillo corto: potencia de todo el cuerpo y técnica de giro.",
+  "fr": "Lancer du poids et du marteau lourd : puissance de tout le corps et technique de rotation.",
+  "pt-BR": "Arremesso de peso e weight throw: potência do corpo inteiro e técnica de giro.",
+  "it": "Getto del peso e weight throw: potenza di tutto il corpo e tecnica di rotazione.",
+  "ja": "砲丸投げと重量投げ：全身のパワーと回転の技術。"
+ },
+ "Shot speed comes from the hips and trunk turning, like a throw. Training power from turning your body helps.": {
+  "de": "Schusstempo kommt aus der Drehung von Hüfte und Rumpf, wie beim Wurf. Training für Kraft aus der Körperdrehung hilft.",
+  "es": "La velocidad del tiro viene de girar caderas y tronco, como en un lanzamiento. Entrenar la potencia al girar el cuerpo ayuda.",
+  "fr": "La vitesse de tir vient de la rotation des hanches et du tronc, comme un lancer. Travailler la puissance de rotation du corps aide.",
+  "pt-BR": "A velocidade do arremesso vem do giro do quadril e do tronco. Treinar potência ao girar o corpo ajuda.",
+  "it": "La velocità di tiro viene dalla rotazione di anche e tronco, come in un lancio. Allenare la potenza nella rotazione del corpo aiuta.",
+  "ja": "シュートの速さは、投げる動きのように腰と胴体の回転から生まれます。体をひねるパワーのトレーニングが役立ちます。"
+ },
  "Shoulders and shoulder blades": {
   "de": "Schultern und Schulterblätter",
   "es": "Hombros y omóplatos",
@@ -2094,6 +2454,30 @@
   "pt-BR": "Mostrar resposta",
   "it": "Mostra la risposta",
   "ja": "答えを見る"
+ },
+ "Skating power, efforts as long as a shift, inner thigh training.": {
+  "de": "Kraft beim Laufen, Belastungen so lang wie ein Wechsel, Training der Oberschenkelinnenseite.",
+  "es": "Potencia al patinar, esfuerzos tan largos como un turno, trabajo de la cara interna del muslo.",
+  "fr": "Puissance de patinage, efforts de la durée d'une présence, travail de l'intérieur de la cuisse.",
+  "pt-BR": "Potência na patinação, esforços do tamanho de um turno, treino da parte interna da coxa.",
+  "it": "Potenza nella pattinata, sforzi lunghi come un cambio, allenamento dell'interno coscia.",
+  "ja": "滑りのパワー、シフトと同じ長さの運動、内もものトレーニング。"
+ },
+ "Skating speed comes from pushing sideways and back from a deep knee bend. Strength on one leg and to the side builds it.": {
+  "de": "Tempo auf dem Eis entsteht, wenn du aus tiefer Kniebeuge seitlich nach hinten drückst. Kraft auf einem Bein und zur Seite baut es auf.",
+  "es": "La velocidad al patinar viene de empujar de lado y atrás con las rodillas muy flexionadas. La fuerza a una pierna y de lado la construye.",
+  "fr": "La vitesse de patinage vient d'une poussée sur le côté et vers l'arrière, genoux bien fléchis. La force sur une jambe et sur le côté la développe.",
+  "pt-BR": "A velocidade na patinação vem de empurrar para o lado e para trás com os joelhos bem dobrados. Força em uma perna e para o lado a constrói.",
+  "it": "La velocità sui pattini viene dalla spinta di lato e indietro con le ginocchia molto piegate. La costruisce la forza su una gamba e di lato.",
+  "ja": "滑る速さは、ひざを深く曲げて横後ろへ押すことで生まれます。片脚と横方向の強さがそれを作ります。"
+ },
+ "Skating works the inner thigh hard. Strengthen it before and during the season.": {
+  "de": "Eislaufen beansprucht die Oberschenkelinnenseite stark. Kräftige sie vor und während der Saison.",
+  "es": "Patinar exige mucho a la cara interna del muslo. Fortalécela antes y durante la temporada.",
+  "fr": "Patiner sollicite beaucoup l'intérieur de la cuisse. Renforce-le avant et pendant la saison.",
+  "pt-BR": "Patinar exige muito da parte interna da coxa. Fortaleça-a antes e durante a temporada.",
+  "it": "Pattinare impegna molto l'interno coscia. Rinforzalo prima e durante la stagione.",
+  "ja": "スケートは内ももに大きな負担をかけます。シーズン前と期間中に鍛えましょう。"
  },
  "Sleep before a big {event}": {
   "de": "Schlaf vor einem großen {event}",
@@ -2167,6 +2551,14 @@
   "it": "Sport, scuola e tutto il resto",
   "ja": "スポーツ、学校、その他すべて"
  },
+ "Sprint drills (A-skips, B-skips, wickets) teach an efficient stride. Good technique is free speed.": {
+  "de": "Sprintübungen (A-Skips, B-Skips, Wickets) lehren einen effizienten Schritt. Gute Technik ist geschenktes Tempo.",
+  "es": "Los ejercicios de sprint (A-skips, B-skips, wickets) enseñan una zancada eficiente. La buena técnica es velocidad gratis.",
+  "fr": "Les exercices de sprint (A-skips, B-skips, wickets) apprennent une foulée efficace. Une bonne technique, c'est de la vitesse gratuite.",
+  "pt-BR": "Os exercícios de sprint (A-skips, B-skips, wickets) ensinam uma passada eficiente. Boa técnica é velocidade de graça.",
+  "it": "Gli esercizi di sprint (A-skip, B-skip, wicket) insegnano una falcata efficiente. Una buona tecnica è velocità gratis.",
+  "ja": "スプリントドリル（Aスキップ、Bスキップ、ウィケット）で効率のよい走りを学びます。よい技術は、それだけでスピードになります。"
+ },
  "Sprint technique": {
   "de": "Sprinttechnik",
   "es": "Técnica de sprint",
@@ -2182,6 +2574,46 @@
   "pt-BR": "Dar sprints várias vezes",
   "it": "Fare sprint più volte",
   "ja": "繰り返しスプリントする力"
+ },
+ "Sprinting injuries — keep the back of the thigh strong all season.": {
+  "de": "Sprintverletzungen – halte die Oberschenkelrückseite die ganze Saison kräftig.",
+  "es": "Lesiones de sprint: mantén fuerte la parte trasera del muslo toda la temporada.",
+  "fr": "Blessures de sprint — garde l'arrière de la cuisse solide toute la saison.",
+  "pt-BR": "Lesões de sprint — mantenha forte a parte de trás da coxa a temporada toda.",
+  "it": "Infortuni da sprint — tieni forte la parte posteriore della coscia tutta la stagione.",
+  "ja": "スプリントのけが。シーズンを通して太もも裏を強く保ちましょう。"
+ },
+ "Sprinting out of the box; keep the back of the thigh strong.": {
+  "de": "Sprint aus der Batter's Box; halte die Oberschenkelrückseite kräftig.",
+  "es": "El sprint al salir de la caja; mantén fuerte la parte trasera del muslo.",
+  "fr": "Le sprint en sortie de boîte ; garde l'arrière de la cuisse solide.",
+  "pt-BR": "O sprint ao sair da caixa; mantenha forte a parte de trás da coxa.",
+  "it": "Lo sprint fuori dal box; tieni forte la parte posteriore della coscia.",
+  "ja": "バッターボックスからのスプリント。太もも裏の強さを保ちましょう。"
+ },
+ "Squats, lifts from the hips and single-leg work add power and help you absorb rough terrain.": {
+  "de": "Kniebeugen, Heben aus der Hüfte und einbeinige Übungen geben Kraft und helfen dir in rauem Gelände.",
+  "es": "Las sentadillas, los levantamientos desde la cadera y el trabajo a una pierna dan potencia y ayudan a absorber el terreno.",
+  "fr": "Squats, soulevés à partir des hanches et travail sur une jambe donnent de la puissance et aident à absorber le terrain.",
+  "pt-BR": "Agachamentos, levantamentos a partir do quadril e exercícios em uma perna dão potência e ajudam a absorver o terreno.",
+  "it": "Squat, sollevamenti dalle anche e lavoro su una gamba danno potenza e aiutano ad assorbire il terreno.",
+  "ja": "スクワット、股関節から持ち上げる種目、片脚の種目はパワーを増し、荒れた路面の衝撃を吸収する助けになります。"
+ },
+ "Squats, split squats and lifts from the hips build the base for jumping higher and changing direction.": {
+  "de": "Kniebeugen, Split Squats und Heben aus der Hüfte sind die Grundlage, um höher zu springen und die Richtung zu wechseln.",
+  "es": "Las sentadillas, las zancadas estáticas y los levantamientos desde la cadera son la base para saltar más y cambiar de dirección.",
+  "fr": "Squats, fentes statiques et soulevés à partir des hanches posent la base pour sauter plus haut et changer de direction.",
+  "pt-BR": "Agachamentos, afundos e levantamentos a partir do quadril são a base para saltar mais alto e mudar de direção.",
+  "it": "Squat, split squat e sollevamenti dalle anche sono la base per saltare più in alto e cambiare direzione.",
+  "ja": "スクワット、スプリットスクワット、股関節から持ち上げる種目が、高く跳び、方向を変える土台になります。"
+ },
+ "Steady rowing builds endurance.": {
+  "de": "Gleichmäßiges Rudern baut Ausdauer auf.",
+  "es": "Remar a ritmo constante crea resistencia.",
+  "fr": "Ramer à allure régulière développe l'endurance.",
+  "pt-BR": "Remar em ritmo constante constrói resistência.",
+  "it": "Remare a ritmo costante costruisce resistenza.",
+  "ja": "一定のペースでこぐと持久力がつきます。"
  },
  "Step by step": {
   "de": "Schritt für Schritt",
@@ -2223,6 +2655,62 @@
   "it": "Fermarsi, girare e reagire sono tre abilità. Puoi allenarle una a una.",
   "ja": "止まる、曲がる、反応するは3つの別の技術です。それぞれ練習できます。"
  },
+ "Strength (legs, trunk, shoulder), endurance, technique changes.": {
+  "de": "Kraft (Beine, Rumpf, Schulter), Ausdauer, Technikumstellungen.",
+  "es": "Fuerza (piernas, tronco, hombro), resistencia, cambios de técnica.",
+  "fr": "Force (jambes, tronc, épaule), endurance, changements techniques.",
+  "pt-BR": "Força (pernas, tronco, ombro), resistência, mudanças de técnica.",
+  "it": "Forza (gambe, tronco, spalla), resistenza, modifiche tecniche.",
+  "ja": "筋力（脚、胴体、肩）、持久力、技術の修正。"
+ },
+ "Strength (lifts from the hips, on one leg), a back that lasts, endurance.": {
+  "de": "Kraft (Heben aus der Hüfte, auf einem Bein), ein ausdauernder Rücken, Ausdauer.",
+  "es": "Fuerza (levantamientos desde la cadera, a una pierna), una espalda que aguanta, resistencia.",
+  "fr": "Force (soulevés à partir des hanches, sur une jambe), un dos endurant, endurance.",
+  "pt-BR": "Força (levantamentos a partir do quadril, em uma perna), costas que aguentam, resistência.",
+  "it": "Forza (sollevamenti dalle anche, su una gamba), una schiena che resiste, resistenza.",
+  "ja": "筋力（股関節から持ち上げる種目、片脚）、疲れにくい背中、持久力。"
+ },
+ "Strength (on one leg, lifts from the hips), sprint technique, lots of catching.": {
+  "de": "Kraft (auf einem Bein, Heben aus der Hüfte), Sprinttechnik, viel Fangen.",
+  "es": "Fuerza (a una pierna, levantamientos desde la cadera), técnica de sprint, muchas recepciones.",
+  "fr": "Force (sur une jambe, soulevés à partir des hanches), technique de sprint, beaucoup de réceptions.",
+  "pt-BR": "Força (em uma perna, levantamentos a partir do quadril), técnica de sprint, muitas recepções.",
+  "it": "Forza (su una gamba, sollevamenti dalle anche), tecnica di sprint, tante ricezioni.",
+  "ja": "筋力（片脚、股関節から持ち上げる種目）、スプリント技術、たくさんのキャッチ。"
+ },
+ "Strength (on one leg, to the side), power, endurance; rest from skating for a few weeks.": {
+  "de": "Kraft (auf einem Bein, zur Seite), Schnellkraft, Ausdauer; ein paar Wochen Pause vom Eis.",
+  "es": "Fuerza (a una pierna, de lado), potencia, resistencia; unas semanas sin patinar.",
+  "fr": "Force (sur une jambe, sur le côté), puissance, endurance ; quelques semaines sans patiner.",
+  "pt-BR": "Força (em uma perna, para o lado), potência, resistência; algumas semanas sem patinar.",
+  "it": "Forza (su una gamba, di lato), potenza, resistenza; qualche settimana senza pattinare.",
+  "ja": "筋力（片脚、横方向）、パワー、持久力。数週間は氷から離れて休む。"
+ },
+ "Strength and jump training, skill work (shooting, handles), endurance.": {
+  "de": "Kraft- und Sprungtraining, Technik (Wurf, Ballhandling), Ausdauer.",
+  "es": "Fuerza y saltos, técnica (tiro, manejo de balón), resistencia.",
+  "fr": "Force et sauts, technique (tir, maniement), endurance.",
+  "pt-BR": "Treino de força e saltos, técnica (arremesso, controle de bola), resistência.",
+  "it": "Forza e salti, tecnica (tiro, palleggio), resistenza.",
+  "ja": "筋力とジャンプのトレーニング、技術練習（シュート、ハンドリング）、持久力。"
+ },
+ "Strength and power, arm care, endurance.": {
+  "de": "Kraft und Schnellkraft, Armpflege, Ausdauer.",
+  "es": "Fuerza y potencia, cuidado del brazo, resistencia.",
+  "fr": "Force et puissance, soin du bras, endurance.",
+  "pt-BR": "Força e potência, cuidado com o braço, resistência.",
+  "it": "Forza e potenza, cura del braccio, resistenza.",
+  "ja": "筋力とパワー、腕のケア、持久力。"
+ },
+ "Strength and size (if needed), speed, endurance.": {
+  "de": "Kraft und Masse (falls nötig), Tempo, Ausdauer.",
+  "es": "Fuerza y tamaño (si hace falta), velocidad, resistencia.",
+  "fr": "Force et gabarit (si besoin), vitesse, endurance.",
+  "pt-BR": "Força e tamanho (se preciso), velocidade, resistência.",
+  "it": "Forza e massa (se serve), velocità, resistenza.",
+  "ja": "筋力と体の大きさ（必要なら）、スピード、持久力。"
+ },
  "Strength for bending at the hips": {
   "de": "Kraft beim Beugen aus der Hüfte",
   "es": "Fuerza para inclinarte desde la cadera",
@@ -2247,6 +2735,14 @@
   "it": "Forza rispetto al peso, potenza, flessibilità, controllo del corpo",
   "ja": "体重に見合う筋力、パワー、柔軟性、体のコントロール"
  },
+ "Strength on land": {
+  "de": "Kraft an Land",
+  "es": "Fuerza en tierra",
+  "fr": "Force à terre",
+  "pt-BR": "Força em terra",
+  "it": "Forza a terra",
+  "ja": "陸上での筋力"
+ },
  "Strength on one leg for sprints, turns and shots": {
   "de": "Kraft auf einem Bein für Sprints, Wendungen und Schüsse",
   "es": "Fuerza a una pierna para sprints, giros y tiros",
@@ -2254,6 +2750,46 @@
   "pt-BR": "Força em uma perna para sprints, viradas e chutes",
   "it": "Forza su una gamba per sprint, cambi di direzione e tiri",
   "ja": "スプリント、ターン、シュートのための片脚の強さ"
+ },
+ "Strength to the side builds stride power.": {
+  "de": "Kraft zur Seite bringt Kraft in den Schritt.",
+  "es": "La fuerza de lado da potencia a la zancada.",
+  "fr": "La force sur le côté donne de la puissance à la poussée.",
+  "pt-BR": "A força para o lado dá potência à passada.",
+  "it": "La forza di lato dà potenza alla spinta.",
+  "ja": "横方向の強さがストライドのパワーになります。"
+ },
+ "Strength training on land is useless for swimmers.": {
+  "de": "Krafttraining an Land bringt Schwimmern nichts.",
+  "es": "El entrenamiento de fuerza en tierra no sirve a los nadadores.",
+  "fr": "La musculation à terre est inutile pour les nageurs.",
+  "pt-BR": "Treino de força em terra é inútil para nadadores.",
+  "it": "L'allenamento di forza a terra è inutile per i nuotatori.",
+  "ja": "陸上での筋力トレーニングは水泳選手には役立たない。"
+ },
+ "Strength, balance and endurance help every athlete play longer and safer.": {
+  "de": "Kraft, Balance und Ausdauer helfen allen, länger und sicherer zu spielen.",
+  "es": "La fuerza, el equilibrio y la resistencia ayudan a todos a jugar más tiempo y con más seguridad.",
+  "fr": "Force, équilibre et endurance aident chacun à jouer plus longtemps et plus sûrement.",
+  "pt-BR": "Força, equilíbrio e resistência ajudam todo atleta a jogar por mais tempo e com mais segurança.",
+  "it": "Forza, equilibrio e resistenza aiutano ogni atleta a giocare più a lungo e in sicurezza.",
+  "ja": "筋力、バランス、持久力は、どの選手もより長く安全にプレーする助けになります。"
+ },
+ "Strength, power from turning your body, wall ball and endurance.": {
+  "de": "Kraft, Kraft aus der Körperdrehung, Wall Ball und Ausdauer.",
+  "es": "Fuerza, potencia al girar el cuerpo, wall ball y resistencia.",
+  "fr": "Force, puissance par la rotation du corps, wall ball et endurance.",
+  "pt-BR": "Força, potência ao girar o corpo, wall ball e resistência.",
+  "it": "Forza, potenza dalla rotazione del corpo, wall ball e resistenza.",
+  "ja": "筋力、体のひねりのパワー、壁打ち、持久力。"
+ },
+ "Strengthen the small muscles around the shoulder and the shoulder blade; cut the number of swings if it starts to hurt.": {
+  "de": "Kräftige die kleinen Muskeln um Schulter und Schulterblatt; schlag weniger, wenn es anfängt wehzutun.",
+  "es": "Fortalece los músculos pequeños del hombro y del omóplato; reduce los golpes si empieza a doler.",
+  "fr": "Renforce les petits muscles autour de l'épaule et de l'omoplate ; réduis le nombre de frappes si ça commence à faire mal.",
+  "pt-BR": "Fortaleça os pequenos músculos ao redor do ombro e da escápula; reduza os golpes se começar a doer.",
+  "it": "Rinforza i piccoli muscoli intorno a spalla e scapola; riduci i colpi se inizia a fare male.",
+  "ja": "肩と肩甲骨まわりの小さな筋肉を鍛えましょう。痛み始めたら打つ回数を減らします。"
  },
  "Stretching can give more range. It still doesn't say who plays better.": {
   "de": "Dehnen kann mehr Bewegungsumfang bringen. Es sagt trotzdem nicht, wer besser spielt.",
@@ -2294,6 +2830,46 @@
   "pt-BR": "Ombros fortes",
   "it": "Spalle forti",
   "ja": "肩の強さ"
+ },
+ "Summer: strength, power and endurance; mountain biking and agility work.": {
+  "de": "Sommer: Kraft, Schnellkraft und Ausdauer; Mountainbiken und Wendigkeit.",
+  "es": "Verano: fuerza, potencia y resistencia; bici de montaña y agilidad.",
+  "fr": "Été : force, puissance et endurance ; VTT et agilité.",
+  "pt-BR": "Verão: força, potência e resistência; mountain bike e agilidade.",
+  "it": "Estate: forza, potenza e resistenza; mountain bike e agilità.",
+  "ja": "夏：筋力、パワー、持久力。マウンテンバイクと敏しょう性の練習。"
+ },
+ "Swimmer's shoulder is mostly a tendon overuse problem linked to how much you swim. Strengthen the small muscles around the shoulder and the shoulder blade, and manage the distance.": {
+  "de": "Die Schwimmerschulter ist meist eine Überlastung der Sehnen und hängt damit zusammen, wie viel du schwimmst. Kräftige die kleinen Muskeln um Schulter und Schulterblatt und achte auf die Strecke.",
+  "es": "El hombro del nadador es sobre todo un sobreuso del tendón ligado a cuánto nadas. Fortalece los músculos pequeños del hombro y del omóplato y controla la distancia.",
+  "fr": "L'épaule du nageur est surtout une surutilisation des tendons liée à la quantité de nage. Renforce les petits muscles autour de l'épaule et de l'omoplate, et gère la distance.",
+  "pt-BR": "O ombro do nadador é principalmente uso excessivo do tendão, ligado a quanto você nada. Fortaleça os pequenos músculos ao redor do ombro e da escápula e controle a distância.",
+  "it": "La spalla del nuotatore è soprattutto un sovraccarico dei tendini legato a quanto nuoti. Rinforza i piccoli muscoli intorno a spalla e scapola e gestisci la distanza.",
+  "ja": "水泳肩の多くは腱の使いすぎで、泳ぐ量と関係しています。肩と肩甲骨まわりの小さな筋肉を鍛え、泳ぐ距離を管理しましょう。"
+ },
+ "Tackling works the shoulder hard; strengthen the upper back and the small muscles around the shoulder.": {
+  "de": "Tackling beansprucht die Schulter stark; kräftige den oberen Rücken und die kleinen Muskeln um die Schulter.",
+  "es": "Placar exige mucho al hombro; fortalece la espalda alta y los músculos pequeños del hombro.",
+  "fr": "Plaquer sollicite beaucoup l'épaule ; renforce le haut du dos et les petits muscles autour de l'épaule.",
+  "pt-BR": "O tackle exige muito do ombro; fortaleça a parte alta das costas e os pequenos músculos ao redor do ombro.",
+  "it": "Il placcaggio impegna molto la spalla; rinforza la parte alta della schiena e i piccoli muscoli intorno alla spalla.",
+  "ja": "タックルは肩に大きな負担をかけます。背中上部と肩まわりの小さな筋肉を鍛えましょう。"
+ },
+ "Take the quiz · %@ questions": {
+  "de": "Quiz starten · %@ Fragen",
+  "es": "Hacer el cuestionario · %@ preguntas",
+  "fr": "Faire le quiz · %@ questions",
+  "pt-BR": "Fazer o quiz · %@ perguntas",
+  "it": "Fai il quiz · %@ domande",
+  "ja": "クイズに挑戦 · %@問"
+ },
+ "Takedowns and scrambles; strengthen the legs and the small muscles around the shoulder.": {
+  "de": "Takedowns und Scrambles; kräftige die Beine und die kleinen Muskeln um die Schulter.",
+  "es": "Derribos y forcejeos; fortalece las piernas y los músculos pequeños del hombro.",
+  "fr": "Amenées au sol et mêlées ; renforce les jambes et les petits muscles autour de l'épaule.",
+  "pt-BR": "Quedas e disputas; fortaleça as pernas e os pequenos músculos ao redor do ombro.",
+  "it": "Atterramenti e scramble; rinforza le gambe e i piccoli muscoli intorno alla spalla.",
+  "ja": "テイクダウンともみ合い。脚と肩まわりの小さな筋肉を鍛えましょう。"
  },
  "Tell ATHLE how practice was.": {
   "de": "ATHLE sagen, wie das Training war.",
@@ -2375,6 +2951,14 @@
   "it": "L'errore è già successo. Il tuo prossimo compito no.",
   "ja": "ミスはもう終わったこと。次の仕事はこれからです。"
  },
+ "The most jumps: quick block moves to the side and fast attacks.": {
+  "de": "Die meisten Sprünge: schnelle Blockschritte zur Seite und schnelle Angriffe.",
+  "es": "Los que más saltan: bloqueos rápidos de lado y ataques rápidos.",
+  "fr": "Le plus de sauts : déplacements de contre rapides sur le côté et attaques rapides.",
+  "pt-BR": "Os que mais saltam: bloqueios rápidos para o lado e ataques rápidos.",
+  "it": "Il maggior numero di salti: spostamenti rapidi a muro di lato e attacchi veloci.",
+  "ja": "いちばん多く跳びます。横への素早いブロック移動と速い攻撃。"
+ },
  "The number says Good, so train as planned.": {
   "de": "Die Zahl sagt Gut, also trainiere ich wie geplant.",
   "es": "El número dice Bien, así que entreno como estaba previsto.",
@@ -2406,6 +2990,14 @@
   "pt-BR": "O mesmo trabalho duas vezes só cansa mais.",
   "it": "Lo stesso lavoro due volte ti stanca solo di più.",
   "ja": "同じことを二度やっても、疲れが増えるだけです。"
+ },
+ "The top sprint injury. Keep the back of the thigh strong and warm up well.": {
+  "de": "Die häufigste Sprintverletzung. Halte die Oberschenkelrückseite kräftig und wärm dich gut auf.",
+  "es": "La lesión más frecuente del sprint. Mantén fuerte la parte trasera del muslo y calienta bien.",
+  "fr": "La blessure la plus fréquente en sprint. Garde l'arrière de la cuisse solide et échauffe-toi bien.",
+  "pt-BR": "A lesão mais comum do sprint. Mantenha forte a parte de trás da coxa e aqueça bem.",
+  "it": "L'infortunio più comune nello sprint. Tieni forte la parte posteriore della coscia e scaldati bene.",
+  "ja": "スプリントでいちばん多いけがです。太もも裏を強く保ち、しっかりウォームアップしましょう。"
  },
  "The two days after a {event}": {
   "de": "Die zwei Tage nach einem {event}",
@@ -2543,6 +3135,22 @@
   "it": "Tre notti prima, vai a letto 30 minuti prima.",
   "ja": "3日前の夜から、30分早く寝ましょう。"
  },
+ "Throwing and windmill pitching work the shoulder hard. Strengthen the small muscles around the shoulder and the shoulder blade.": {
+  "de": "Werfen und Windmill-Pitching beanspruchen die Schulter stark. Kräftige die kleinen Muskeln um Schulter und Schulterblatt.",
+  "es": "Lanzar y el lanzamiento de molinete exigen mucho al hombro. Fortalece los músculos pequeños del hombro y del omóplato.",
+  "fr": "Le lancer et le lancer moulinet sollicitent beaucoup l'épaule. Renforce les petits muscles autour de l'épaule et de l'omoplate.",
+  "pt-BR": "Arremessar e o arremesso windmill exigem muito do ombro. Fortaleça os pequenos músculos ao redor do ombro e da escápula.",
+  "it": "Lanciare e il lancio a mulinello impegnano molto la spalla. Rinforza i piccoli muscoli intorno a spalla e scapola.",
+  "ja": "送球とウインドミル投法は肩に大きな負担をかけます。肩と肩甲骨まわりの小さな筋肉を鍛えましょう。"
+ },
+ "Throwing plus swimming is a lot of work for the shoulder. Train the shoulder blade and the small muscles around the shoulder every week.": {
+  "de": "Werfen und Schwimmen sind viel Arbeit für die Schulter. Trainiere jede Woche das Schulterblatt und die kleinen Muskeln um die Schulter.",
+  "es": "Lanzar y nadar es mucho trabajo para el hombro. Entrena cada semana el omóplato y los músculos pequeños del hombro.",
+  "fr": "Lancer et nager, c'est beaucoup de travail pour l'épaule. Travaille chaque semaine l'omoplate et les petits muscles autour de l'épaule.",
+  "pt-BR": "Arremessar e nadar é muito trabalho para o ombro. Treine toda semana a escápula e os pequenos músculos ao redor do ombro.",
+  "it": "Lanciare e nuotare è tanto lavoro per la spalla. Allena ogni settimana la scapola e i piccoli muscoli intorno alla spalla.",
+  "ja": "投げることと泳ぐことは、肩に多くの負担をかけます。肩甲骨と肩まわりの小さな筋肉を毎週鍛えましょう。"
+ },
  "Tie it to a moment you'll notice: \"After school, I pack my bag.\"": {
   "de": "Häng es an einen Moment, den du bemerkst: „Nach der Schule packe ich meine Tasche.“",
   "es": "Únelo a un momento que notes: «Después de clase, preparo la bolsa».",
@@ -2599,6 +3207,14 @@
   "it": "«Allenato oggi» è minuti × sforzo su una scala curva.",
   "ja": "「今日鍛えた」は、曲がった目盛りで見た「分数 × きつさ」です。"
  },
+ "Trained today uses a well-tested effort method, and your own check-in counts because feelings track training well.": {
+  "de": "„Heute trainiert“ nutzt eine gut geprüfte Methode für Anstrengung, und dein Check-in zählt, weil Gefühle das Training gut abbilden.",
+  "es": "«Entrenado hoy» usa un método de esfuerzo bien probado, y tu check-in cuenta porque las sensaciones reflejan bien el entrenamiento.",
+  "fr": "« Travaillé aujourd'hui » utilise une méthode d'effort bien testée, et ton check-in compte car les sensations suivent bien l'entraînement.",
+  "pt-BR": "“Treinado hoje” usa um método de esforço bem testado, e o seu check-in conta porque as sensações acompanham bem o treino.",
+  "it": "«Allenato oggi» usa un metodo di sforzo ben testato, e il tuo check-in conta perché le sensazioni seguono bene l'allenamento.",
+  "ja": "「今日鍛えた」は、よく検証されたきつさの測り方を使います。感覚はトレーニングをよく反映するので、チェックインも数えます。"
+ },
  "Trained today, 0–10": {
   "de": "Heute trainiert, 0–10",
   "es": "Entrenado hoy, 0–10",
@@ -2614,6 +3230,14 @@
   "pt-BR": "O treino está pausado. O que fazer agora",
   "it": "L'allenamento è in pausa. Che cosa fare adesso",
   "ja": "トレーニングは休止中です。今すること"
+ },
+ "Training the inner thigh before the season cut groin strains in hockey players.": {
+  "de": "Training der Oberschenkelinnenseite vor der Saison senkte Leistenzerrungen bei Eishockeyspielern.",
+  "es": "Entrenar la cara interna del muslo antes de la temporada redujo las distensiones de ingle en jugadores de hockey.",
+  "fr": "Travailler l'intérieur de la cuisse avant la saison a réduit les élongations à l'aine chez des hockeyeurs.",
+  "pt-BR": "Treinar a parte interna da coxa antes da temporada reduziu estiramentos na virilha em jogadores de hóquei.",
+  "it": "Allenare l'interno coscia prima della stagione ha ridotto gli stiramenti all'inguine nei giocatori di hockey.",
+  "ja": "シーズン前に内ももを鍛えると、ホッケー選手の鼠径部の肉離れが減った。"
  },
  "Training while you're growing": {
   "de": "Trainieren, während du wächst",
@@ -2654,6 +3278,14 @@
   "pt-BR": "Dois sinais do corpo estão diferentes do seu normal hoje.",
   "it": "Due segnali del corpo sono diversi dal tuo solito oggi.",
   "ja": "今日は体のサインが2つ、普段と違います。"
+ },
+ "Two short strength sessions a week, never the day before a game. Exercises for the back and the inside of the thigh all season long.": {
+  "de": "Zwei kurze Krafteinheiten pro Woche, nie am Tag vor einem Spiel. Übungen für Rück- und Innenseite des Oberschenkels die ganze Saison.",
+  "es": "Dos sesiones cortas de fuerza por semana, nunca el día antes de un partido. Ejercicios para la parte trasera y la cara interna del muslo toda la temporada.",
+  "fr": "Deux courtes séances de force par semaine, jamais la veille d'un match. Des exercices pour l'arrière et l'intérieur de la cuisse toute la saison.",
+  "pt-BR": "Duas sessões curtas de força por semana, nunca na véspera de um jogo. Exercícios para a parte de trás e a parte interna da coxa a temporada toda.",
+  "it": "Due brevi sedute di forza a settimana, mai il giorno prima di una partita. Esercizi per la parte posteriore e interna della coscia tutta la stagione.",
+  "ja": "短い筋力トレーニングを週2回、試合前日は避ける。太もも裏と内ももの種目をシーズン中ずっと。"
  },
  "Updated. Read the new version.": {
   "de": "Aktualisiert. Lies die neue Version.",
@@ -2959,6 +3591,14 @@
   "it": "Se fanno stretching ogni giorno.",
   "ja": "毎日ストレッチしているかどうか。"
  },
+ "Which exercise builds the strength to bend at the hips and stay low?": {
+  "de": "Welche Übung gibt dir die Kraft, dich aus der Hüfte zu beugen und tief zu bleiben?",
+  "es": "¿Qué ejercicio da la fuerza para inclinarte desde la cadera y mantenerte bajo?",
+  "fr": "Quel exercice donne la force de se pencher à partir des hanches et de rester bas ?",
+  "pt-BR": "Qual exercício dá força para dobrar o quadril e ficar baixo?",
+  "it": "Quale esercizio dà la forza per piegarsi dalle anche e restare bassi?",
+  "ja": "股関節から曲げて低い姿勢を保つ力をつける種目は？"
+ },
  "Which notifications do you need?": {
   "de": "Welche Mitteilungen brauchst du?",
   "es": "¿Qué notificaciones necesitas?",
@@ -3054,6 +3694,14 @@
   "pt-BR": "Com a bola: onde está o espaço? Sem ela: onde está o perigo?",
   "it": "Con la palla: dov'è lo spazio? Senza: dov'è il pericolo?",
   "ja": "ボールがあるとき：スペースはどこ？ ないとき：危険はどこ？"
+ },
+ "Workouts and races; keep easy days easy; less training before championships.": {
+  "de": "Einheiten und Rennen; lockere Tage locker lassen; weniger Training vor Meisterschaften.",
+  "es": "Entrenamientos y carreras; los días suaves, suaves; menos entrenamiento antes de los campeonatos.",
+  "fr": "Séances et courses ; garde les jours faciles faciles ; moins d'entraînement avant les championnats.",
+  "pt-BR": "Treinos e provas; dias leves continuam leves; menos treino antes dos campeonatos.",
+  "it": "Allenamenti e gare; i giorni facili restano facili; meno allenamento prima dei campionati.",
+  "ja": "練習とレース。軽い日は軽く。選手権の前は練習を減らす。"
  },
  "Worry that follows you into school or sleep? Talk to someone you trust.": {
   "de": "Sorgen, die dich bis in die Schule oder den Schlaf verfolgen? Sprich mit jemandem, dem du vertraust.",
