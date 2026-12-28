@@ -10,8 +10,8 @@ on:
         description: 'Branch to photograph (empty = this one)'
         default: ''
       walk:
-        description: 'testPictures (every tab) or testDayChange (Project 1)'
-        default: 'testPictures'
+        description: 'testDayChange (Project 1, as on a push) or testPictures (every tab)'
+        default: 'testDayChange'
   push:
     branches: ['claude/**', 'codex/**']
     paths:
@@ -91,6 +91,14 @@ jobs:
               -destination "id=$UDID" -derivedDataPath build -resultBundlePath "../$size.xcresult" \
               -only-testing:ATHLEUITests/ReviewPicturesUITests/${{ inputs.walk || 'testDayChange' }} -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditDayChange -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditWorkout -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditTell -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditHome CODE_SIGNING_ALLOWED=NO | grep -E 'error:|passed|failed|Executed|Restarting|crash|exceeded' | tail -40) || FAILED=1
             xcrun xcresulttool export attachments --path "$size.xcresult" --output-path "out/$size" || FAILED=1
+            # A test program that stopped by itself: which program it was and why, instead of a guess.
+            if [ "$FAILED" = 1 ]; then
+              mkdir -p "out/why-$size"
+              xcrun xcresulttool get test-results tests --path "$size.xcresult" > "out/why-$size/tests.json" || true
+              find ~/Library/Logs/DiagnosticReports -name '*.ips' -mmin -90 -exec cp {} "out/why-$size/" \; 2>/dev/null || true
+              ls "out/why-$size"
+              grep -hE '"(procName|termination|asi|exception)"' "out/why-$size"/*.ips 2>/dev/null | cut -c1-400 || true
+            fi
             # The same page in motion, then with Reduce Motion on.
             if [ "$size" = usual ]; then
               for film in motion reduced; do
