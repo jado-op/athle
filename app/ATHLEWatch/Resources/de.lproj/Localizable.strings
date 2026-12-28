@@ -2690,6 +2690,7 @@
 "Hard practice today already loads your legs" = "Hartes Teamtraining heute belastet deine Beine schon";
 "Hard practice yesterday" = "Hartes Training gestern";
 "Hard training, late games, stress and screens can keep you in 'go' mode at night — wired but tired." = "Hartes Training, späte Spiele, Stress und Bildschirme können dich nachts im 'Los'-Modus halten — aufgedreht, aber müde.";
+"Hard workout since last night" = "Hartes Training seit gestern Abend";
 "Hard: stop with 1–2 reps left." = "Hart: Hör mit 1–2 Wiederholungen Reserve auf.";
 "Harder efforts of a minute or a few minutes, with recovery between. They raise how much work your aerobic system can handle." = "Härtere Belastungen von einer bis ein paar Minuten, mit Erholung dazwischen. Sie erhöhen, wie viel Arbeit dein aerobes System bewältigen kann.";
 "Harder to learn than the exercise it would replace" = "Schwerer zu lernen als die Übung, die sie ersetzen würde";
@@ -4052,6 +4053,7 @@
 "Not seen yet" = "Noch nicht gesehen";
 "Not set" = "Nicht festgelegt";
 "Not sure" = "Nicht sicher";
+"Not sure if you're ill" = "Unsicher, ob du krank bist";
 "Not sure if you're ill? Tell an adult how you feel; until then today stays light." = "Nicht sicher, ob du krank bist? Sag einem Erwachsenen, wie du dich fühlst; bis dahin bleibt heute leicht.";
 "Not sure yet" = "Weiß ich noch nicht";
 "Not tested yet" = "Noch nicht getestet";
@@ -5274,6 +5276,7 @@
 "Short lessons on focus and pre-performance routines." = "Kurze Lektionen zu Fokus und Routinen vor der Leistung.";
 "Short lessons on training, recovery, food and the mental game." = "Kurze Lektionen zu Training, Erholung, Ernährung und Mentaltraining.";
 "Short lessons on training, recovery, nutrition and the mental game, in four areas. The first ones are picked from your own readings, so you learn what matters for you right now." = "Kurze Lektionen zu Training, Erholung, Ernährung und Mentaltraining in vier Bereichen. Die ersten sind nach deinen eigenen Werten ausgesucht, damit du lernst, was gerade für dich zählt.";
+"Short night" = "Kurze Nacht";
 "Short nights for you" = "Kurze Nächte für dich";
 "Short nights: %@ of 5. Longer nights: %@ of 5. Sleep is where practice turns into progress — and it shows the next day." = "Kurze Nächte: %@ von 5. Längere Nächte: %@ von 5. Im Schlaf wird aus Training Fortschritt — und das zeigt sich am nächsten Tag.";
 "Short on time: keep the main exercises." = "Wenig Zeit: Behalte die Hauptübungen.";
@@ -7165,6 +7168,7 @@
 "Yes, something hurts" = "Ja, etwas tut weh";
 "Yes. Every exercise, drill and plan is on your phone. Internet is only used to back up your history." = "Ja. Jede Übung, jeder Drill und jeder Plan ist auf deinem Handy. Internet wird nur genutzt, um deinen Verlauf zu sichern.";
 "Yesterday" = "Gestern";
+"Yesterday took a lot out of you" = "Gestern hat dich viel Kraft gekostet";
 "Yesterday was very hard, so today is a bit lighter." = "Gestern war sehr hart, deshalb ist heute etwas leichter.";
 "Yesterday's %@" = "%@ von gestern";
 "Yesterday's %@ was harder than usual." = "Dein %@ gestern war härter als sonst.";
@@ -7204,6 +7208,7 @@
 "You compete tomorrow. Resting today is the best preparation." = "Morgen ist dein Wettkampf. Heute zu ruhen ist die beste Vorbereitung.";
 "You could chat the whole time." = "Du könntest die ganze Zeit plaudern.";
 "You decide how much. Not sure? Ask your coach. You can still change it during the workout." = "Du entscheidest, wie viel. Unsicher? Frag deinen Coach. Im Training kannst du es noch ändern.";
+"You did a hard workout since last night, so today is a bit lighter." = "Seit gestern Abend hast du hart trainiert, deshalb ist heute etwas leichter.";
 "You don't get fitter during a workout. You get fitter after it." = "Du wirst nicht während eines Workouts fitter. Du wirst danach fitter.";
 "You don't have to sort it out alone. Talking helps — to a parent, a coach, a teacher, or someone at a helpline." = "Damit musst du nicht allein klarkommen. Reden hilft – mit einem Elternteil, einem Coach, einer Lehrkraft oder bei einer Beratungsstelle.";
 "You don't need a C on your jersey" = "Du brauchst kein C auf dem Trikot";
@@ -7308,6 +7313,7 @@
 "You're just back from being sick. Easy movement first; training builds back up over the next days." = "Du bist gerade erst wieder gesund. Zuerst lockere Bewegung; das Training baut sich in den nächsten Tagen wieder auf.";
 "You're more than your sport" = "Du bist mehr als dein Sport";
 "You're not signed in on this phone" = "Du bist auf diesem Handy nicht angemeldet";
+"You're not sure if you're ill, so today stays light." = "Du bist nicht sicher, ob du krank bist, deshalb bleibt heute leicht.";
 "You're not the only one" = "Du bist nicht der Einzige";
 "You're not working hard" = "Du strengst dich nicht genug an";
 "You're overtrained" = "Du bist übertrainiert";
@@ -7954,6 +7960,7 @@
 "last 4 weeks" = "letzte 4 Wochen";
 "last measured" = "zuletzt gemessen";
 "last night" = "letzte Nacht";
+"last night was short" = "die letzte Nacht war kurz";
 "later" = "später";
 "lb" = "lb";
 "lb · tap for kg" = "lb · tippen für kg";
@@ -8286,10 +8293,14 @@
 "year" = "Jahr";
 "years" = "Jahre";
 "yesterday" = "gestern";
+"yesterday was very hard" = "gestern war sehr hart";
+"you did a hard workout since last night" = "du hast seit gestern Abend hart trainiert";
 "you have limited time" = "du hast wenig Zeit";
+"you reported pain" = "du hast Schmerzen gemeldet";
 "you slept %@ — shorter today" = "du hast %@ geschlafen — heute kürzer";
 "you usually still feel a %@ two days later, so today stays light on the legs" = "meist spürst du zwei Tage später noch %@, deshalb bleibt heute für die Beine leicht";
 "you're new to lifting, so less is more" = "du bist neu im Krafttraining, also ist weniger mehr";
+"you're not sure if you're ill" = "du bist nicht sicher, ob du krank bist";
 "you've felt flatter than usual and your body signs agree, so it's an easier day" = "du hast dich flacher als üblich gefühlt und deine Körperzeichen stimmen zu, deshalb ist heute ein leichterer Tag";
 "young soccer players were already under-hydrated before a summer-camp practice" = "junge Fußballspieler hatten schon vor einem Teamtraining im Sommercamp zu wenig getrunken";
 "your arms" = "deine Arme";

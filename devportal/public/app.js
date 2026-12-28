@@ -32,6 +32,7 @@ const REASON = {
   NO_SAFE_CONDITIONING: ['body', 'Keine passende Ausdauer – leichte Bewegung'],
   GAME_TODAY: ['games', 'Spiel heute'], GAME_TOMORROW: ['games', 'Spiel morgen'], GAME_WITHIN_48H: ['games', 'Spiel in 48 h'], GAME_YESTERDAY: ['games', 'Spiel gestern'],
   TAPER: ['season', 'Turnier naht: weniger Volumen'],
+  LIGHTER_DAY: ['body', 'Leichter Tag (ohne Check-in)'], HARD_WORKOUT_LATELY: ['body', 'Hartes Workout seit gestern Abend'], SHORT_NIGHT: ['body', 'Kurze Nacht'], MAYBE_ILL: ['body', 'Vielleicht krank'],
   LOW_READINESS: ['body', 'Bereitschaft niedrig'], BELOW_NORMAL_READINESS: ['body', 'Bereitschaft unter normal'], SORE_LEGS: ['body', 'Muskelkater Beine'],
   PAIN_REPORTED: ['body', 'Schmerz gemeldet'], RETURN_AFTER_ILLNESS: ['body', 'Zurück nach Krankheit'], REFLECTION_VERY_HARD: ['body', 'Gestern sehr hart'],
   REFLECTION_SOMETHING_HURT: ['body', 'Gestern tat etwas weh'], HIGH_LOWER_BODY_FATIGUE: ['body', 'Beine sehr müde'], LOWER_BODY_FATIGUE: ['body', 'Beine müde'],

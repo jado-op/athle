@@ -2690,6 +2690,7 @@
 "Hard practice today already loads your legs" = "今日のきつい練習で、すでに脚に負荷がかかっています";
 "Hard practice yesterday" = "昨日はハードな練習";
 "Hard training, late games, stress and screens can keep you in 'go' mode at night — wired but tired." = "きついトレーニング、遅い試合、ストレス、画面は、夜になっても「オン」モードにしてしまうことがあります。興奮しているのに疲れている状態です。";
+"Hard workout since last night" = "昨夜以降にきついトレーニング";
 "Hard: stop with 1–2 reps left." = "きつい：あと1〜2レップ余して終える。";
 "Harder efforts of a minute or a few minutes, with recovery between. They raise how much work your aerobic system can handle." = "1分から数分のよりきつい運動と、間の回復。有酸素系が扱える仕事量を高めます。";
 "Harder to learn than the exercise it would replace" = "置き換える種目より習得が難しい";
@@ -4052,6 +4053,7 @@
 "Not seen yet" = "まだ見ていません";
 "Not set" = "未設定";
 "Not sure" = "わからない";
+"Not sure if you're ill" = "体調がはっきりしない";
 "Not sure if you're ill? Tell an adult how you feel; until then today stays light." = "体調が悪いかわからないときは、大人に今の調子を伝えてください。それまで、今日は軽めにします。";
 "Not sure yet" = "まだわからない";
 "Not tested yet" = "まだテストしていません";
@@ -5274,6 +5276,7 @@
 "Short lessons on focus and pre-performance routines." = "集中とプレー前のルーティンについての短いレッスン。";
 "Short lessons on training, recovery, food and the mental game." = "トレーニング、リカバリー、食事、メンタルの短いレッスン。";
 "Short lessons on training, recovery, nutrition and the mental game, in four areas. The first ones are picked from your own readings, so you learn what matters for you right now." = "トレーニング、リカバリー、栄養、メンタルの短いレッスン（4分野）。最初のレッスンはあなた自身のデータから選ばれ、今のあなたに大切なことを学べます。";
+"Short night" = "短い睡眠";
 "Short nights for you" = "あなたにとって短い夜";
 "Short nights: %@ of 5. Longer nights: %@ of 5. Sleep is where practice turns into progress — and it shows the next day." = "短い夜：5段階中%@。長めの夜：5段階中%@。睡眠は練習が進歩に変わる場所であり、それは翌日に表れます。";
 "Short on time: keep the main exercises." = "時間がないとき：主要種目を残す。";
@@ -7165,6 +7168,7 @@
 "Yes, something hurts" = "はい、痛むところがあります";
 "Yes. Every exercise, drill and plan is on your phone. Internet is only used to back up your history." = "はい。すべての種目、ドリル、プランはiPhoneの中にあります。インターネットは、履歴のバックアップにだけ使います。";
 "Yesterday" = "昨日";
+"Yesterday took a lot out of you" = "昨日はかなり消耗しました";
 "Yesterday was very hard, so today is a bit lighter." = "昨日はとてもきつかったので、今日は少し軽めです。";
 "Yesterday's %@" = "昨日の%@";
 "Yesterday's %@ was harder than usual." = "昨日の%@はいつもよりきつかった。";
@@ -7204,6 +7208,7 @@
 "You compete tomorrow. Resting today is the best preparation." = "明日は試合です。今日休むことが最高の準備です。";
 "You could chat the whole time." = "ずっとおしゃべりできる。";
 "You decide how much. Not sure? Ask your coach. You can still change it during the workout." = "どのくらいにするかは自分で決めてください。迷ったらコーチに相談を。ワークアウト中でも変更できます。";
+"You did a hard workout since last night, so today is a bit lighter." = "昨夜以降にきついトレーニングをしたので、今日は少し軽めです。";
 "You don't get fitter during a workout. You get fitter after it." = "体力はワークアウトの最中にはつきません。そのあとにつきます。";
 "You don't have to sort it out alone. Talking helps — to a parent, a coach, a teacher, or someone at a helpline." = "1人で解決する必要はありません。話すことは助けになります。保護者、コーチ、先生、相談窓口の人に。";
 "You don't need a C on your jersey" = "ユニフォームにCマークは要らない";
@@ -7308,6 +7313,7 @@
 "You're just back from being sick. Easy movement first; training builds back up over the next days." = "体調不良から戻ったばかりです。まず楽な動きから。トレーニングはこの先の数日で積み上げます。";
 "You're more than your sport" = "あなたは、競技だけの存在ではない";
 "You're not signed in on this phone" = "このiPhoneではサインインしていません";
+"You're not sure if you're ill, so today stays light." = "体調が悪いかどうかはっきりしないので、今日は軽めのままです。";
 "You're not the only one" = "悩んでいるのはあなただけではない";
 "You're not working hard" = "頑張っていない";
 "You're overtrained" = "オーバートレーニングです";
@@ -7954,6 +7960,7 @@
 "last 4 weeks" = "直近4週間";
 "last measured" = "最後の測定";
 "last night" = "昨夜";
+"last night was short" = "昨夜は睡眠が短めでした";
 "later" = "あとで";
 "lb" = "lb";
 "lb · tap for kg" = "lb · タップでkg";
@@ -8286,10 +8293,14 @@
 "year" = "年";
 "years" = "年";
 "yesterday" = "昨日";
+"yesterday was very hard" = "昨日はとてもきつい日でした";
+"you did a hard workout since last night" = "昨夜以降にきついトレーニングをしました";
 "you have limited time" = "時間が限られています";
+"you reported pain" = "痛みを報告しました";
 "you slept %@ — shorter today" = "睡眠は%@でした。今日は短めです";
 "you usually still feel a %@ two days later, so today stays light on the legs" = "%@の2日後にもまだ疲れが残ることが多いので、今日は脚を軽めにします";
 "you're new to lifting, so less is more" = "リフトは初めてなので、少ないほうが良い";
+"you're not sure if you're ill" = "体調が悪いかどうかはっきりしません";
 "you've felt flatter than usual and your body signs agree, so it's an easier day" = "いつもより平坦に感じていて、体のサインも同じなので、楽な日にします";
 "young soccer players were already under-hydrated before a summer-camp practice" = "夏合宿の練習前から、すでに水分が不足していた若いサッカー選手";
 "your arms" = "腕";

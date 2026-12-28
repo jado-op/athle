@@ -335,6 +335,7 @@ public enum PlanComparison {
                                    calendar: Calendar = .current) -> [String] {
         let rules: [PlanReason] = [.painReturn, .reflectionSomethingHurt, .returnAfterIllness, .gameTomorrow, .gameWithin48h, .gameYesterday, .taper,
                                    .highLowerBodyFatigue, .lowerBodyFatigue, .highUpperBodyFatigue, .lowReadiness, .belowNormalReadiness,
+                                   .maybeIll, .hardWorkoutLately, .shortNight, .reflectionVeryHard,
                                    .hardLegCardio, .deloadWeek, .firstSessionsBack]
         var out: [String] = []
         for date in about {

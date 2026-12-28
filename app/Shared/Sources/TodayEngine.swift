@@ -223,6 +223,7 @@ enum TodayEngine {
         let last = games.filter { $0 < day }.max().flatMap { calendar.dateComponents([.day], from: $0, to: day).day }
 
         var readiness: ReadinessLevel = .normal
+        var causes: Set<ReadinessCause> = [.checkIn]
         var soreLegs = false
         // What the athlete told ATHLE (tired legs, sprint-heavy practice, temporary equipment or time).
         let context = AthleteContextStore.signals(on: date)
@@ -232,11 +233,16 @@ enum TodayEngine {
             // "Train as planned instead" chosen today: full readiness (pain
             // and illness are still handled on their own).
             if !ReadinessOverride.isOn(date, calendar: calendar) {
-                readiness = ReadinessLevel(DailyLoop.today(athlete)?.level)
+                let decided = DailyLoop.decided(athlete)
+                readiness = ReadinessLevel(decided?.level)
+                causes = decided?.causes ?? causes
             }
             // "Not sure if you're ill? … until then today stays light" (DATA-UNKNOWN-04): the rule said so, the plan didn't
             // hear it (stage 1C). The usual lighter day, also over "Train as planned instead".
-            if IllnessStore.answer(on: date, calendar: calendar) == .unsure { readiness = min(readiness, .belowNormal) }
+            if IllnessStore.answer(on: date, calendar: calendar) == .unsure {
+                if readiness > .belowNormal { causes = [.maybeIll] } else if readiness == .belowNormal { causes.insert(.maybeIll) }
+                readiness = min(readiness, .belowNormal)
+            }
             if let checkIn = AthleteStats.todaysCheckIn(athlete) { soreLegs = checkIn.soreness >= 5 }
             if context.lowerFatigue >= 2 { soreLegs = true }
             pain = TodaysPain.areas(now: date)
@@ -289,6 +295,7 @@ enum TodayEngine {
             .min()
             .flatMap { calendar.dateComponents([.day], from: day, to: $0).day }
         built.context = context
+        built.readinessCauses = causes
         // Optional extra sessions paused after a few weren't done, or for as long as the athlete's answer says.
         built.optionalPaused = !plannedGymDay && OptionalSessionStore.paused(on: date, sessions: sessions, calendar: calendar)
         // An area whose pain the athlete said is gone comes back over ten days (`PainReturn`).

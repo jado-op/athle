@@ -2690,6 +2690,7 @@
 "Hard practice today already loads your legs" = "L’allenamento di squadra duro di oggi carica già le tue gambe";
 "Hard practice yesterday" = "Allenamento duro ieri";
 "Hard training, late games, stress and screens can keep you in 'go' mode at night — wired but tired." = "Allenamenti duri, partite tarde, stress e schermi possono tenerti in modalità «vai» di notte: carico ma stanco.";
+"Hard workout since last night" = "Allenamento duro da ieri sera";
 "Hard: stop with 1–2 reps left." = "Duro: fermati con 1–2 ripetizioni in riserva.";
 "Harder efforts of a minute or a few minutes, with recovery between. They raise how much work your aerobic system can handle." = "Sforzi più duri di un minuto o di qualche minuto, con recupero tra uno e l’altro. Aumentano quanto lavoro riesce a gestire il tuo sistema aerobico.";
 "Harder to learn than the exercise it would replace" = "Più difficile da imparare dell'esercizio che sostituirebbe";
@@ -4052,6 +4053,7 @@
 "Not seen yet" = "Non ancora visto";
 "Not set" = "Non impostato";
 "Not sure" = "Non so";
+"Not sure if you're ill" = "Non sai se stai male";
 "Not sure if you're ill? Tell an adult how you feel; until then today stays light." = "Non sei sicuro di essere malato? Dì a un adulto come ti senti; fino ad allora oggi resta leggero.";
 "Not sure yet" = "Non lo so ancora";
 "Not tested yet" = "Non ancora testato";
@@ -5274,6 +5276,7 @@
 "Short lessons on focus and pre-performance routines." = "Brevi lezioni su concentrazione e routine pre-prestazione.";
 "Short lessons on training, recovery, food and the mental game." = "Lezioni brevi su allenamento, recupero, alimentazione e mentalità.";
 "Short lessons on training, recovery, nutrition and the mental game, in four areas. The first ones are picked from your own readings, so you learn what matters for you right now." = "Lezioni brevi su allenamento, recupero, alimentazione e mentalità, in quattro aree. Le prime sono scelte in base ai tuoi dati, così impari ciò che conta per te adesso.";
+"Short night" = "Notte corta";
 "Short nights for you" = "Notti corte per te";
 "Short nights: %@ of 5. Longer nights: %@ of 5. Sleep is where practice turns into progress — and it shows the next day." = "Notti corte: %@ su 5. Notti più lunghe: %@ su 5. Il sonno è dove l'allenamento diventa progresso, e si vede il giorno dopo.";
 "Short on time: keep the main exercises." = "Poco tempo: tieni gli esercizi principali.";
@@ -7165,6 +7168,7 @@
 "Yes, something hurts" = "Sì, qualcosa fa male";
 "Yes. Every exercise, drill and plan is on your phone. Internet is only used to back up your history." = "Sì. Ogni esercizio, drill e piano è sul tuo telefono. Internet serve solo per fare il backup del tuo storico.";
 "Yesterday" = "Ieri";
+"Yesterday took a lot out of you" = "Ieri ti è costato molto";
 "Yesterday was very hard, so today is a bit lighter." = "Ieri è stato molto duro, quindi oggi è un po' più leggero.";
 "Yesterday's %@" = "%@ di ieri";
 "Yesterday's %@ was harder than usual." = "Il tuo %@ di ieri è stato più duro del solito.";
@@ -7204,6 +7208,7 @@
 "You compete tomorrow. Resting today is the best preparation." = "Domani hai una competizione. Riposare oggi è la migliore preparazione.";
 "You could chat the whole time." = "Potresti chiacchierare per tutto il tempo.";
 "You decide how much. Not sure? Ask your coach. You can still change it during the workout." = "Decidi tu quanto. Hai dubbi? Chiedi al tuo coach. Puoi ancora cambiarlo durante l'allenamento.";
+"You did a hard workout since last night, so today is a bit lighter." = "Da ieri sera hai fatto un allenamento duro, quindi oggi è un po' più leggero.";
 "You don't get fitter during a workout. You get fitter after it." = "Non diventi più in forma durante un workout. Lo diventi dopo.";
 "You don't have to sort it out alone. Talking helps — to a parent, a coach, a teacher, or someone at a helpline." = "Non devi risolverlo da solo. Parlare aiuta: con un genitore, un allenatore, un insegnante o qualcuno di un servizio di assistenza.";
 "You don't need a C on your jersey" = "Non ti serve una C sulla maglia";
@@ -7308,6 +7313,7 @@
 "You're just back from being sick. Easy movement first; training builds back up over the next days." = "Sei appena tornato dopo una malattia. Prima movimento leggero; l'allenamento risale nei prossimi giorni.";
 "You're more than your sport" = "Sei più del tuo sport";
 "You're not signed in on this phone" = "Non hai effettuato l'accesso su questo telefono";
+"You're not sure if you're ill, so today stays light." = "Non sai se stai male, quindi oggi resta leggero.";
 "You're not the only one" = "Non sei il solo";
 "You're not working hard" = "Non ti stai impegnando abbastanza";
 "You're overtrained" = "Sei in sovrallenamento";
@@ -7954,6 +7960,7 @@
 "last 4 weeks" = "ultime 4 settimane";
 "last measured" = "ultima misurazione";
 "last night" = "la scorsa notte";
+"last night was short" = "l'ultima notte è stata corta";
 "later" = "più tardi";
 "lb" = "lb";
 "lb · tap for kg" = "lb · tocca per kg";
@@ -8286,10 +8293,14 @@
 "year" = "anno";
 "years" = "anni";
 "yesterday" = "ieri";
+"yesterday was very hard" = "ieri è stato molto duro";
+"you did a hard workout since last night" = "da ieri sera hai fatto un allenamento duro";
 "you have limited time" = "hai poco tempo";
+"you reported pain" = "hai segnalato dolore";
 "you slept %@ — shorter today" = "hai dormito %@: oggi più corto";
 "you usually still feel a %@ two days later, so today stays light on the legs" = "di solito senti ancora %@ due giorni dopo, quindi oggi resta leggero sulle gambe";
 "you're new to lifting, so less is more" = "sei nuovo nel sollevamento, quindi meno è meglio";
+"you're not sure if you're ill" = "non sai se stai male";
 "you've felt flatter than usual and your body signs agree, so it's an easier day" = "ti sei sentito più giù del solito e i segnali del tuo corpo concordano, quindi è un giorno più facile";
 "young soccer players were already under-hydrated before a summer-camp practice" = "giovani calciatori erano già poco idratati prima di un allenamento in un campo estivo";
 "your arms" = "le tue braccia";

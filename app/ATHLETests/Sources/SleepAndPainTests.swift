@@ -37,6 +37,21 @@ final class SleepAndPainTests: XCTestCase {
         XCTAssertEqual(level(nil, night: nil, average: nil), .normal, "no watch: nothing is known, nothing is made up")
     }
 
+    /// Everything that asked for the level is kept, so the plan can name it.
+    func testTheRuleSaysWhatAskedForTheLevel() {
+        let knee = PainReport(day: "", areas: [.knee], level: .little)
+        func causes(_ answers: MorningAnswers?, pain: PainReport? = nil, night: Double? = nil) -> Set<ReadinessCause>? {
+            ReadinessRule.decided(answers: answers, personalBand: nil, pain: pain, yesterday: nil,
+                                  measuredSleep: night.map { MeasuredSleep(lastNight: $0, average: nil) })?.causes
+        }
+        XCTAssertEqual(causes(nil, pain: knee), [.pain])
+        XCTAssertEqual(causes(fine, pain: knee), [.pain], "a good check-in didn't make the day lighter")
+        XCTAssertEqual(causes(nil, night: 4.5), [.shortNight])
+        XCTAssertEqual(causes(MorningAnswers(sleepQuality: 4, sleepHours: 8, energy: 2, soreness: 2, stress: 2), pain: knee), [.pain, .checkIn])
+        XCTAssertEqual(causes(fine), [.checkIn])
+        XCTAssertNil(causes(nil))
+    }
+
     // MARK: N25
 
     func testARecoveryLevelPutsASessionOnADayWithoutOne() {

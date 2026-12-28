@@ -89,6 +89,11 @@ public enum PlanReason: String, Codable, Sendable, CaseIterable {
     case gameYesterday = "GAME_YESTERDAY"
     case lowReadiness = "LOW_READINESS"
     case belowNormalReadiness = "BELOW_NORMAL_READINESS"
+    /// Lighter for something other than a check-in (`TrainingDay.readinessCauses`): the plan names that instead.
+    case lighterDay = "LIGHTER_DAY"
+    case hardWorkoutLately = "HARD_WORKOUT_LATELY"
+    case shortNight = "SHORT_NIGHT"
+    case maybeIll = "MAYBE_ILL"
     case soreLegs = "SORE_LEGS"
     case painReported = "PAIN_REPORTED"
     case returnAfterIllness = "RETURN_AFTER_ILLNESS"
@@ -424,6 +429,8 @@ public struct TrainingDay: Sendable {
     /// 1 = a game yesterday.
     public var daysSinceLastGame: Int?
     public var readiness: ReadinessLevel
+    /// What asked for that readiness; only words read it, never the plan.
+    public var readinessCauses: Set<ReadinessCause> = [.checkIn]
     public var soreLegs: Bool
     public var painAreas: Set<PainArea>
     /// 1…5 after being sick (nil: not returning).
@@ -569,7 +576,10 @@ public enum SessionPlanner {
     public static func decide(_ day: TrainingDay, requested: SessionType? = nil) -> SessionDecision {
         // Last night felt very hard: today counts as below normal (§18–19).
         var day = day
-        if day.reflection?.veryHard == true, day.readiness > .belowNormal { day.readiness = .belowNormal }
+        if day.reflection?.veryHard == true, day.readiness > .belowNormal {
+            day.readiness = .belowNormal
+            day.readinessCauses = [.hardYesterday]
+        }
         var reasons: [PlanReason] = []
         var avoid: Set<AvoidToday> = []
         func add(_ reason: PlanReason) { if !reasons.contains(reason) { reasons.append(reason) } }
@@ -589,8 +599,13 @@ public enum SessionPlanner {
         }
 
         // Signals that make the day easier.
-        if day.readiness == .low { add(.lowReadiness) }
-        if day.readiness == .belowNormal { add(.belowNormalReadiness) }
+        if day.readiness < .normal {
+            let causes = day.readinessCauses
+            if causes.contains(.checkIn) { add(day.readiness == .low ? .lowReadiness : .belowNormalReadiness) } else { add(.lighterDay) }
+            if causes.contains(.hardWorkout) { add(.hardWorkoutLately) }
+            if causes.contains(.shortNight) { add(.shortNight) }
+            if causes.contains(.maybeIll) { add(.maybeIll) }
+        }
         if day.soreLegs { add(.soreLegs); avoid.formUnion([.heavyLowerBody, .highImpact]) }
         if !day.painAreas.isEmpty { add(.painReported) }
         if let reflection = day.reflection {

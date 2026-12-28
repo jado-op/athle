@@ -715,8 +715,11 @@ final class Simulator {
         // "a little"), an open pain follow-up, a watch night under 5 h. Check-in answers stay the events above
         // (the sim invents none); the more careful of the two wins.
         let measured = history.measuredSleepHours.map { MeasuredSleep(lastNight: $0, average: history.measuredSleepAverage) }
-        let daily = ReadinessLevel(ReadinessRule.readiness(answers: nil, personalBand: nil, pain: painToday(d), yesterday: nil,
-                                                           painFollowUp: painFollowUp(d), measuredSleep: measured)?.level)
+        let decided = ReadinessRule.decided(answers: nil, personalBand: nil, pain: painToday(d), yesterday: nil,
+                                            painFollowUp: painFollowUp(d), measuredSleep: measured)
+        let daily = ReadinessLevel(decided?.level)
+        var causes: Set<ReadinessCause> = readiness <= daily ? [.checkIn] : []
+        if daily <= readiness { causes.formUnion(decided?.causes ?? []) }
         readiness = min(readiness, daily)
         var context = ContextSignals()
         if let e = active("legFatigue", on: d).first { context.fatigue[.lower] = Int(e.level ?? "") ?? 2 }
@@ -759,6 +762,7 @@ final class Simulator {
         day.strengthAfterPractice = plannedGymDay && day.practice != nil
         day.daysToKeyEvent = keyEvents(knownOn: d).filter { $0 > d }.min().map { $0 - d }
         day.context = context
+        day.readinessCauses = causes
         // Mirrors `TodayEngine.trainingDay`: optional extra sessions paused after a few in a row weren't done.
         if !plannedGymDay, let through = OptionalSessions.pausedThrough(optionalOffers.filter { $0.offer.day < date },
                                                                          answers: optionalAnswers, today: date, calendar: simCalendar) {

@@ -82,6 +82,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
             else if r.contains(.gameWithin48h) { summary += tr(" Leg volume is lower because you compete in two days.") }
             else if r.contains(.lowerBodyTrainedRecently) { summary += tr(" Your legs worked hard recently, so lower-body lifting is lighter.") }
             else if r.contains(.belowNormalReadiness) { summary += tr(" Your check-in was below your normal, so there's less volume today.") }
+            else if r.contains(.lighterDay), let why = lighterBecause(r) { summary += " " + why }
             else if r.contains(.returnAfterIllness) { summary += tr(" You're coming back from being sick, so it's lighter than usual.") }
             else if r.contains(.inSeason) { summary += tr(" In season the aim is to keep strength, so sets are lower.") }
             // The athlete's own gym session: its focus and why, first.
@@ -100,6 +101,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
             if r.contains(.gameYesterday) { summary = tr("You played yesterday. Today is easy movement — recovery is part of the plan.") }
             else if r.contains(.reflectionSomethingHurt) { summary = tr("You said something hurt last night, so today is gentle movement only. If it still hurts, tell a coach or athletic trainer.") }
             else if r.contains(.lowReadiness) { summary = tr("Your check-in says you're well below your normal. Easy movement today is the right call.") }
+            else if r.contains(.lighterDay), day.readiness == .low, let why = lighterBecause(r) { summary = why }
             else if r.contains(.manyDaysInARow) { summary = tr("You've trained many days in a row. Today is easy, so the hard days keep working.") }
             else if r.contains(.returnAfterIllness) { summary = tr("You're just back from being sick. Easy movement first; training builds back up over the next days.") }
             else { summary = tr("Today is easy movement. Recovery is part of the plan.") }
@@ -326,10 +328,26 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         case .performance:
             text = tr("You have the training age for more specific power and speed work. Fast work at full intent with full rest; strength sets stop 1–2 reps short — never to failure, and no max testing.")
         }
-        if r.contains(.belowNormalReadiness) || r.contains(.returnAfterIllness) {
+        if r.contains(.belowNormalReadiness) || r.contains(.lighterDay) || r.contains(.returnAfterIllness) {
             text += tr(" Today one notch easier: leave an extra rep or two in the tank.")
         }
         return text
+    }
+
+    /// The one cause to name when the day is lighter and no check-in asked for it: the most careful first.
+    static func lighterCause(_ r: Set<PlanReason>) -> PlanReason? {
+        [.painReported, .maybeIll, .hardWorkoutLately, .shortNight, .reflectionVeryHard].first { r.contains($0) }
+    }
+
+    static func lighterBecause(_ r: Set<PlanReason>) -> String? {
+        switch lighterCause(r) {
+        case .painReported?: return tr("Because you reported pain, your training is reduced today.")
+        case .maybeIll?: return tr("You're not sure if you're ill, so today stays light.")
+        case .hardWorkoutLately?: return tr("You did a hard workout since last night, so today is a bit lighter.")
+        case .shortNight?: return tr("Short sleep, so today is a bit lighter.")
+        case .reflectionVeryHard?: return tr("Yesterday was very hard, so today is a bit lighter.")
+        default: return nil
+        }
     }
 
     static func sessionTypeReason(_ d: SessionDecision, _ r: Set<PlanReason>) -> String {
@@ -366,6 +384,16 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         if r.contains(.beginner) { why.append(tr("you're new to lifting, so less is more")) }
         if r.contains(.gameWithin48h) || r.contains(.gameTomorrow) { why.append(tr("competition is close")) }
         if r.contains(.belowNormalReadiness) { why.append(tr("your check-in was below normal")) }
+        else if r.contains(.lighterDay) {
+            switch lighterCause(r) {
+            case .painReported?: why.append(tr("you reported pain"))
+            case .maybeIll?: why.append(tr("you're not sure if you're ill"))
+            case .hardWorkoutLately?: why.append(tr("you did a hard workout since last night"))
+            case .shortNight?: why.append(tr("last night was short"))
+            case .reflectionVeryHard?: why.append(tr("yesterday was very hard"))
+            default: break
+            }
+        }
         if r.contains(.examOrLongDay) { why.append(tr("it's a long school day")) }
         if r.contains(.limitedTime) { why.append(tr("you have limited time")) }
         if r.contains(.availableTimeToday) { why.append(tr("that's the time you said you have today")) }
@@ -433,7 +461,7 @@ public extension PlanExplanation {
     /// Screen anyone nearby can read (docs/PLAN-CHANGES-RESEARCH.md P13).
     static let privateReasons: Set<PlanReason> = [
         .reflectionSomethingHurt, .returnAfterIllness, .highLowerBodyFatigue, .lowerBodyFatigue,
-        .highUpperBodyFatigue, .lowReadiness, .belowNormalReadiness, .painReturn, .twinShortSleep, .twinFlatDays,
+        .highUpperBodyFatigue, .lowReadiness, .belowNormalReadiness, .lighterDay, .hardWorkoutLately, .shortNight, .maybeIll, .reflectionVeryHard, .painReturn, .twinShortSleep, .twinFlatDays,
         .noSafeConditioning, .nothingToTrain
     ]
 
@@ -461,6 +489,10 @@ public extension PlanExplanation {
             (.twinFlatDays, tr("Flatter than usual lately")),
             (.lowReadiness, tr("Well below your normal")),
             (.belowNormalReadiness, tr("A bit below your normal")),
+            (.maybeIll, tr("Not sure if you're ill")),
+            (.hardWorkoutLately, tr("Hard workout since last night")),
+            (.shortNight, tr("Short night")),
+            (.reflectionVeryHard, tr("Yesterday took a lot out of you")),
             (.hardTeamPractice, tr("Hard practice")),
             (.recentHighSprintExposure, tr("Lots of sprinting lately")),
             (.lowerBodyTrainedRecently, tr("Legs trained recently")),
