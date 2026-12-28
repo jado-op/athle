@@ -42,6 +42,29 @@ public enum TellSpelling {
         common.contains(word) || TellLexiconStore.shared.lexicon.keep.contains(word)
     }
 
+    /// Words `TellGuard` reads: real words that are never "corrected" ("verlegt" is moved, not "verletzt", injured), and never
+    /// something a typo is turned into.
+    static let guardWords = Set(guardWordList.split(whereSeparator: { $0 == " " || $0 == "\n" }).map(String.init))
+    static let guardWordList = """
+    abbekommen about actually alla allenamento amiga amigo anstatt aplazado around asking atemnot attend aufgehört bedeutet \
+    been beim bekomme bekommen bereits bewusstlos blacked blow boyfriend breath breathe breathing brother brought bruder \
+    brustschmerz cabe cabeza cambiado cancelad cancelado carrera case changed collided collision colpo come commotion \
+    commozione concuss conmoci consciousness correction coup cousin crowded dafür dahin daily delete desmaiei desmay didnt \
+    dije dizzy does doing dolor dolore done duele each eher einen either elbowed ended endete entra entschuldigung entweder \
+    etwa eventuell every examen fainted fainting falls father fell forward freund freundin friend friends früher gefahren \
+    gefallen gefragt gehen gehoben geknallt gesagt geschlafen getroffen gimnasio girlfriend golpe grandma grandpa halt \
+    headache headaches heißt hermana hermano ignore instead jeden jetzt keep kick kicked knocked know kopfschmerzen \
+    kopfstoß kopfweh kriege kürzer kürzeres landed luft mach mache machs madre mama manage mareada mareado maybe mean \
+    meaning meinte message might mind minutos miss missing mitspieler mitspielerin mother moves movido mutter nauseous \
+    nement never niente nimm nuestra nuestro nunca ohnmächtig packed padre pancada papa para partido pass passed pecho \
+    peito perhaps pero petto playing poitrine possibly probably puedo pushed quatsch quick rather raus remove reschedule \
+    rescheduled respirar revert roommate rückgängig said schaffe schluss schmerze schon schwester schwindelig schwindlig \
+    scratch shifted shorter significa sister smashed something sondern sooner sorry spend spielen später squeeze \
+    stattdessen stopped svenut tackle tackled teammate teammates tengo tenho testa than thing torneo treino trouble täglich \
+    umgekippt unconscious ungefähr unless unser unsere uten utes vanoui vater vergiss verlegt verpasse viaje vielleicht \
+    voll vomited vorverlegt wait wasn weiß weniger wissen wollte zurück änderung übel überfüllt
+    """
+
     /// Words used inside the parser's functions rather than its lists.
     static let extra = """
     practice practices training trainings session workout workouts game games match matches tournament tournaments meet meets race races \
@@ -74,38 +97,39 @@ public enum TellSpelling {
     ausgelaugt auswärtsspiel away awful back bad badly ball band bands bandscheibe banged bank bankdrücken bar barbell \
     barbells barely bat bauch bauchübungen bayern beat beaten become beerdigung before begin beginning beginnt begins bein \
     beinarbeit beinbeuger beine beinpresse beintraining bench beschleunigung beschäftigt besser best bet better beweglich \
-    beweglichkeit bicep biceps big bike biked bin bio biology bis bisschen bit bitte bizeps body bodyweight booty bout box \
-    break bronchitis bruise bruised brust brustbein brutal bug bugs bulgarian bulgarians bum bumped bunch burned burnt busy \
-    but bye bänder bänderriss cable cables calf called calves came camp can cancel canceled cancelled cannot cant cardio \
-    career carries carry caught central challenge championship championships change checked chem chemistry chest chill \
-    chills chin chinups choke christmas ciao class classes cleans clicking climber closed coach cold collarbone combine \
-    competition completely concentrate concentration concussed concussion conditioning conference confidence confident \
-    contest cooked cool copenhagen core corona could court covid cramp cramping cramps crazy crunches crushed cuff cup curl \
-    curls cutting cycled cycling danke darm das daumen day days dbs dead deadlift deadlifts dec december decent defeated \
-    dehnen delts dem den der derby des destroyed dez dezember dicht did didn die dienstag diese dieses dips direction \
-    dislocated districts doch doesn doms don donnerstag dont door doppeleinheit double down dragging drained draw dribbling \
-    drills dritte dritten druck dry dryland dual duals due dull dumbbell dumbbells dumbell dumbells dunk durch earlier \
-    early easy effort eigengewicht ein eine eineinhalb einer einheit einheiten einschließlich elbow elbows ellbogen \
-    ellenbogen elliptical end ende endet endgeschwindigkeit endless ends endurance english entrenamiento entspannt \
-    entzündet entzündung equipment erg ergo ergometer erholung erkältet erkältung erledigt erschöpft erste ersten essay \
-    etwas evening event everything exam exams exhausted explosiv explosive extensions extra extrem extremely face fahrrad \
-    fall familienfeier family farmer faschingsferien faster fatigue fatigued feb februar february feel feeling feels feet \
-    ferien ferse fertig fever fieber field film final finale finals findet fine finger fingers finished finishes first fit \
-    fitness fitnessband fitnessstudio fitter flat flexibility flexible flexor flexors fliege flight flu flug flying flys \
-    focus focused fokus food foot footwork for forearm forearms forget form forty fourth free frei freien freitag french \
-    fresh freundschaftsspiel fri friday fried friendly frisch from front früh full functions funeral fuß fußsohle fällt \
-    fühle für füße game ganze ganzer gas gassed gegen gehirnerschütterung geht gehts gelaufen gelenkig gemacht genug \
-    geprellt geradelt geräte geschlagen geschlossen geschossen geschwollen geschwommen gespielt gesprintet gestern gestoßen \
-    gesund gesäß get gets gewicht gewonnen gezerrt geöffnet gibt glute glutes goal goals goblet going gone gonna good got \
-    great grippaler grippe groggy groin gut guten gym hab habe haben had haha hahaha halbe halbfinale half hallo hals \
-    halsschmerzen halswirbel hammies hamstring hamstrings hand handgelenk hands hang hantel hantelbank hanteln happen \
-    happening hard hardly hart has hat hatte hatten hattrick hauptsächlich have hawks head health healthy heats heavy heel \
-    heels heftig heimspiel heimtraining hell hello herbstferien heute hex hey high higher hiit hill hinge hip hips history \
-    hit hiya hochzeit hold holiday holidays hollow home homework hope horse hotel hour hours how hrs humple hurt hurting \
-    hurts hände höchstgeschwindigkeit höher höllisch hüftbeuger hüfte hüften ice ich ill immer important improve incline \
-    including infection infekt injured injury insane intense intervals inverted invitational isn isnt ist jamboree jammed \
-    jan januar january jello jelly jog joggen jogging jul juli july jump jumping jumps jun june juni just jänner kabelzug \
-    kann kannst kaputt kaum kein keine keinen kettlebell kettlebells keys killer killin killing kills kilos kind kinda \
+    beweglichkeit bicep biceps big bike biked bin bio biology bis bisschen bit bitte bizeps bkann body bodyweight booty \
+    bout box break bronchitis bruise bruised brust brustbein brutal bug bugs bulgarian bulgarians bum bumped bunch burned \
+    burnt busy but bye bänder bänderriss cable cables calf called calves came camp can cancel canceled cancelled cannot \
+    cant cardio career carries carry caught central challenge championship championships change checked chem chemistry \
+    chest chill chills chin chinups choke christmas ciao class classes cleans clicking climber closed coach cold collarbone \
+    combine competition completely concentrate concentration concussed concussion conditioning conference confidence \
+    confident contest cooked cool copenhagen core corona could court covid cramp cramping cramps crazy crunches crushed \
+    cuff cup curl curls cutting cycled cycling danke darm das daumen day days dbs dead deadlift deadlifts dec december \
+    decent defeated dehnen delts dem den der derby des destroyed dez dezember dicht did didn die dienstag diese dieses dips \
+    direction dislocated districts doch doesn doms don donnerstag dont door doppeleinheit doppelspieltag double \
+    doubleheader down dragging drained draw dribbling drills dritte dritten druck dry dryland dual duals due dull dumbbell \
+    dumbbells dumbell dumbells dunk durch earlier early easy effort eigengewicht ein eine eineinhalb einer einheit \
+    einheiten einschließlich elbow elbows ellbogen ellenbogen elliptical end ende endet endgeschwindigkeit endless ends \
+    endurance english entfällt entrenamiento entspannt entzündet entzündung equipment erg ergo ergometer erholung erkältet \
+    erkältung erledigt erschöpft erste ersten essay etwas evening event everything exam exams exhausted explosiv explosive \
+    extensions extra extrem extremely face fahrrad fall familienfeier family farmer faschingsferien faster fatigue fatigued \
+    feb februar february feel feeling feels feet ferien ferse fertig fever fieber field film final finale finals findet \
+    fine finger fingers finished finishes first fit fitness fitnessband fitnessstudio fitter flat flexibility flexible \
+    flexor flexors fliege flight flu flug flying flys focus focused fokus food foot footwork for forearm forearms forget \
+    form forty fourth free frei freien freitag french fresh freundschaftsspiel fri friday fried friendly frisch from front \
+    früh full functions funeral fuß fußsohle fällt fühle für füße game games ganze ganzer gas gassed gecancelt gegen \
+    gehirnerschütterung geht gehts gelaufen gelenkig gemacht genug geprellt geradelt geräte geschlagen geschlossen \
+    geschossen geschwollen geschwommen gespielt gesprintet gestern gestoßen gestrichen gesund gesäß get gets gewicht \
+    gewonnen gezerrt geöffnet gibt glute glutes goal goals goblet going gone gonna good got great grippaler grippe groggy \
+    groin gut guten gym hab habe haben had haha hahaha halbe halbfinale half hallo hals halsschmerzen halswirbel hammies \
+    hamstring hamstrings hand handgelenk hands hang hantel hantelbank hanteln happen happening hard hardly hart has hat \
+    hatte hatten hattrick hauptsächlich have hawks head header health healthy heats heavy heel heels heftig heimspiel \
+    heimtraining hell hello herbstferien heute hex hey high higher hiit hill hinge hip hips history hit hiya hochzeit hold \
+    holiday holidays hollow home homework hope horse hotel hour hours how hrs humple hurt hurting hurts hände \
+    höchstgeschwindigkeit höher höllisch hüftbeuger hüfte hüften ice ich ill immer important improve incline including \
+    infection infekt injured injury ins insane intense intervals inverted invitational isn isnt ist jamboree jammed jan \
+    januar january jello jelly jog joggen jogging jul juli july jump jumping jumps jun june juni just jänner kabelzug kann \
+    kannst kaputt kaum kein keine keinen kettlebell kettlebells keys killer killin killing kills kilos kind kinda \
     klassenarbeit klassenarbeiten klassenfahrt klausur klausuren klausurenphase klimmzugstange klimmzüge knackered knee \
     kneecap knees knie kniebeuge kniebeugen kniescheibe knock known knöchel kommende kommenden kommendes komplett kondition \
     konzentration konzentrieren kopf kopfverletzung kraft krafteinheit kraftraum krafttraining krampf krank kreuz kreuzband \
@@ -123,10 +147,10 @@ public enum TellSpelling {
     now nur nächste nächsten nächstes oberarm oberkörper oberschenkel oblique obliques oct october oder off offen offseason \
     oft often ohne ohp okay okt oktober one only open ordentlich osterferien out over overhead own pain painful pallof part \
     passen passing patella patellar pause pausentag pec pecs peloton pfingstferien phone physics place placed plan plank \
-    planks plantar plate plates platt platz played playoff playoffs please plenty plyo plyometrics plyos points poisoning \
-    pokal pokalspiel poorly popped postponed pounds power powerful prac practice practiceoff practiceon pre prellung \
-    preseason press pressure probetraining project proper prüfung prüfungen prüfungsphase prüfungswoche puking pull \
-    pulldown pulldowns pulled pulls pullup pullups pump punktspiel push pushups put quad quads qualifier qualifiers \
+    planks plantar plate plates platt platz play played playoff playoffs please plenty plyo plyometrics plyos points \
+    poisoning pokal pokalspiel poorly popped postponed pounds power powerful prac practice practiceoff practiceon pre \
+    prellung preseason press pressure probetraining project proper prüfung prüfungen prüfungsphase prüfungswoche puking \
+    pull pulldown pulldowns pulled pulls pullup pullups pump punktspiel push pushups put quad quads qualifier qualifiers \
     quarterfinal quarterfinals questionmark quicker quiz quizzes race rack radfahren rained raise raises ran rdl rdls real \
     really recital recover recovered recovery regatta regeneration regionals reise reisen relaxed remind remis rennen \
     rennrad repeat reps resistance rest rib ribs richtig richtiges right ring rippe rippen road rode rolled romanian room \
@@ -138,35 +162,35 @@ public enum TellSpelling {
     selbstvertrauen semifinal semifinals semis sep sept september servus session sets shall shape sharp shattered shin \
     shins shoes shooting short shot should shoulder shoulders show showcase shut shuttles sick side siegten silvester since \
     sind sit situps ski skierg skill skills skip skipping skull sled sleep slight slightly sluggish smalltalk smith smoked \
-    snow snowed solid sollte sollten some sometimes sommerferien sonnabend sonntag sore spanish speed spent spiel spine \
-    spinning splints split sportskill sprain sprained spring springen sprint sprinted sprinten sprinting sprints spritzig \
-    spritzigkeit sprunggelenk sprungkraft sprungtraining sprünge squat squats stair stairmaster stamina standardized stark \
-    start startet starting starts state statt stechen stechend steif steißbein step sternum sticht stiff still stinging \
-    stomach stop strain strained strength strep stressige strong stronger studio study studying stunde stunden stärker \
-    suicides summer sun sunday sup super sure swam swelling swim swimming swings swollen sätze tactics tag tage tagen \
-    tailbone take taking taktik tank team technik technique tell tempo tendinitis tendonitis terrible test tests testspiel \
-    thank thanks thanksgiving that the theraband there they thigh third this threw throat throbbing through throwing thru \
-    thrust thrusts thu thumb thurs thursday thx tie tied tight til till time tiny tired toast today toe toes tomorrow ton \
-    tonight tons too took top tor tore torn tot total totally touch tough tournament tourney town track train trained \
-    trainer trainieren trainiert training trainingsfrei trainingslager trap traps travel traveling travelling treadmill \
-    trial triathlon tricep triceps trick trip trizeps trockentraining tryout tryouts tschüss tue tues tuesday tun turnier \
-    tut tweak tweaked twisted twists two uhr umgeknickt unable unbearable und under undo unentschieden unterarm unterarme \
-    unterwegs until upper upperbody upperstrength ups urlaub vacation verbessern verdreht vereinstraining verletzt \
-    verletzung verloren verreisen verreist verschoben verstaucht versus vertical verticaljump very viel viele viertelfinale \
-    visiting vocabulary vomiting vor vorbei vorbereitung vorbereitungsphase vorgestern wade waden walk walkthrough wall \
-    wanna want war waren warum was water way weather wed wedding wednesday week weekend weeks weh weight weightroom weights \
-    weihnachten weihnachtsferien welche welcher welches well wellagain wendig wendigkeit wenig wenn went werde werden were \
-    weshalb weswegen wettbewerb wettkampf what whats when whereas which while who whole wholebody why wichtig \
-    widerstandsband widerstandsbänder wieder wieso will win winter winterferien wir wirbelsäule with without woche wochen \
-    wochenende wollen won wont work worked workout worn worse worst would wrecked wrist wrists wurde wurden während yard \
-    yeah year yep yes yesterday you zeh zehen zeit zerrung ziel ziele zone zonked zuhause zum zur zusatztraining zwei \
-    zweite zweiten zwickt äöüß übelkeit über übermorgen übers
+    snow snowed solid sollte sollten some sometimes sommerferien sonnabend sonntag sore spanish speed spent spiel spiele \
+    spine spinning splints split sportskill sprain sprained spring springen sprint sprinted sprinten sprinting sprints \
+    spritzig spritzigkeit sprunggelenk sprungkraft sprungtraining sprünge squat squats stair stairmaster stamina \
+    standardized stark start startet starting starts state statt stechen stechend steif steißbein step sternum sticht stiff \
+    still stinging stomach stop strain strained strength strep stressige strong stronger studio study studying stunde \
+    stunden stärker suicides summer sun sunday sup super sure swam swelling swim swimming swings swollen sätze tactics tag \
+    tage tagen tailbone take taking taktik tank team technik technique tell tempo tendinitis tendonitis terrible test tests \
+    testspiel thank thanks thanksgiving that the then theraband there they thigh third this three threw throat throbbing \
+    through throwing thru thrust thrusts thu thumb thurs thursday thx tie tied tight til till time tiny tired toast today \
+    toe toes tomorrow ton tonight tons too took top tor tore torn tot total totally touch tough tournament tourney town \
+    track train trained trainer trainieren trainiert training trainingsfrei trainingslager trap traps travel traveling \
+    travelling treadmill trial triathlon tricep triceps trick trip trizeps trockentraining tryout tryouts tschüss tue tues \
+    tuesday tun turnier tut tweak tweaked twisted twists two uhr umgeknickt unable unbearable und under undo unentschieden \
+    unterarm unterarme unterwegs until upper upperbody upperstrength ups urlaub use vacation verbessern verdreht \
+    vereinstraining verletzt verletzung verloren verreisen verreist verschoben verstaucht versus vertical verticaljump very \
+    viel viele viertelfinale visiting vocabulary vomiting vor vorbei vorbereitung vorbereitungsphase vorgestern wade waden \
+    walk walkthrough wall wanna want war waren warum was water way weather wed wedding wednesday week weekend weeks weh \
+    weight weightroom weights weihnachten weihnachtsferien welche welcher welches well wellagain wendig wendigkeit wenig \
+    wenn went werde werden were weshalb weswegen wettbewerb wettkampf what whats when whereas which while who whole \
+    wholebody why wichtig widerstandsband widerstandsbänder wieder wieso will win winter winterferien wir wirbelsäule with \
+    without woche wochen wochenende wollen won wont work worked workout worn worse worst would wrecked wrist wrists wurde \
+    wurden während yard yeah year yep yes yesterday you zeh zehen zeit zerrung ziel ziele zone zonked zuhause zum zur \
+    zusatztraining zwei zweite zweiten zwickt äöüß übelkeit über übermorgen übers
     """
 
     /// Real words that look like a typo of a known one ("tried" ~ "tired", "heat" ~ "head", "gave" ~ "game"):
     /// never corrected. Common English and German words; the parser's own words are safe anyway.
     static let common: Set<String> = Set("""
-    the a an and or but if then than that this these those there their they them we us our you your yours he she him her his \
+    small sided the a an and or but if then than that this these those there their they them we us our you your yours he she him her his \
     it its i me my mine was were is are am be been being have has had having do does did doing done will would shall should can \
     could may might must not no yes yeah yep nope ok okay so too very really just only also still even ever never always often \
     about above after again against all almost alone along already although among another any anyone anything anyway around as \
@@ -376,7 +400,7 @@ public enum TellSpelling {
     static func fix(_ word: String) -> String {
         if let alias = aliases[word] ?? TellLexiconStore.shared.lexicon.aliases[word] { return alias }
         if word.contains("/") { return word }
-        if vocabulary.contains(word) || isCommon(word) { return word }
+        if vocabulary.contains(word) || isCommon(word) || guardWords.contains(word) { return word }
         // "soooo", "tiiired": a run of three or more becomes two, then one.
         let two = collapse(word, keep: 2)
         if two != word, vocabulary.contains(two) || isCommon(two) { return two }

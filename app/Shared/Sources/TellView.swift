@@ -250,7 +250,21 @@ struct TellView: View {
         }
         return changes(moves(parsed).flatMap { move in
             TellParser.moved(move, known: [movedCompetition(move)].compactMap { $0?.date })
-        } + parsed.proposals + times)
+        } + takenOff(parsed).compactMap(\.proposal) + parsed.proposals + times)
+    }
+
+    /// "The game got cancelled" without a day: the next one in the athlete's list, or none to take off.
+    private func takenOff(_ parsed: TellParser.Result) -> [(proposal: TellParser.Proposal?, sentence: String)] {
+        let known = athlete.competitions.map { (date: $0.date, kind: Self.word($0.kind)) }
+        return parsed.off.map { (TellParser.calledOff($0, known: known), $0.sentence) }
+    }
+
+    private static func word(_ kind: CompetitionKind) -> TellParser.CompetitionWord {
+        switch kind {
+        case .tournament: .tournament
+        case .meet: .meet
+        default: .game
+        }
     }
 
     /// Competitions that change their day, with the days the athlete added when asked.
@@ -437,7 +451,7 @@ struct TellView: View {
     /// The words the app did nothing with. Read before the decision: nothing the athlete said goes missing quietly.
     @ViewBuilder
     private func notUsed(_ parsed: TellParser.Result, nothing: Bool) -> some View {
-        let unread = parsed.unread.filter { !parsed.conflicts.contains($0) }
+        let unread = parsed.unread.filter { !parsed.conflicts.contains($0) } + takenOff(parsed).filter { $0.proposal == nil }.map(\.sentence)
         if !unread.isEmpty && !reading {
             VStack(alignment: .leading, spacing: Space.xs) {
                 Text(nothing ? "Nothing the app can change from that yet" : "Not used")

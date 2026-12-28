@@ -154,7 +154,7 @@ enum TellModelReader {
         }
         // A sentence the rules left out on purpose could mean the reverse, and a moved game is handled on its own: the
         // model's reading of the plan is then used only where the rules read the same.
-        if !rules.unsure.isEmpty || !rules.moves.isEmpty {
+        if !rules.unsure.isEmpty || !rules.moves.isEmpty || !rules.off.isEmpty {
             out.removeAll { proposal in
                 switch proposal {
                 case .practice, .competition, .competitionOff, .dayStatus, .examWeek, .busy: !rules.proposals.contains(proposal)
@@ -202,7 +202,7 @@ enum TellModelReader {
             unread: unread.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty },
             questions: rules.questions, statements: rules.statements,
             // What only the rules read. A moved game used to be lost here whenever the model answered.
-            moves: rules.moves, unsure: rules.unsure, undo: rules.undo, redirect: rules.redirect, needs: rules.needs, conflicts: rules.conflicts)
+            moves: rules.moves, unsure: rules.unsure, undo: rules.undo, redirect: rules.redirect, needs: rules.needs, conflicts: rules.conflicts, off: rules.off)
     }
 
     /// Today and the next three weeks written out, so the model never has to count days.

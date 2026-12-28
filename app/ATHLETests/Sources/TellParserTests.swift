@@ -590,6 +590,90 @@ final class TellParserTests: XCTestCase {
         for text in ["I ran for an hour yesterday", "Ich habe Kniebeugen gemacht und ich habe 20 Minuten trainiert"] { XCTAssertEqual(minutes(text), [], text) }
     }
 
+    /// Said without the usual verbs: moved by "not … it's …", a day range up to an event, a full gym, German for "off".
+    func testSaidTheWayPeopleSayIt() {
+        for text in ["The game isn't on Saturday, it's on Sunday", "Das Spiel ist nicht am Samstag sondern am Sonntag"] {
+            let r = parse(text)
+            XCTAssertEqual(r.moves.map(\.from), [day(21)], text)
+            XCTAssertEqual(r.moves.map(\.to), [day(22)], text)
+            XCTAssertEqual(r.proposals, [], text)
+        }
+        XCTAssertEqual(parse("Practice isn't on Thursday, it's on Friday").proposals,
+                       [.practice(from: next, days: 1, happening: false), .practice(from: day(20), days: 1, happening: true)])
+        XCTAssertEqual(parse("The game isn't on Saturday").proposals, [.competitionOff(date: day(21))])
+        // Up to the day just named, never on it; without such a day it is shown as not used.
+        XCTAssertEqual(parse("We have a double header Saturday and no gym until then").proposals,
+                       [.competition(date: day(21), kind: .game, note: nil, hasTime: false), .noGym(from: here, days: 3)])
+        XCTAssertEqual(parse("Turnier am Samstag und bis dahin kein Gym").proposals.last, .noGym(from: here, days: 3))
+        XCTAssertEqual(parse("No practice until then").proposals, [])
+        XCTAssertEqual(parse("No practice until then").unread.count, 1)
+        // How the gym is, not a workout done there.
+        XCTAssertEqual(parse("Gym's packed, only dumbbells free, 35 min").proposals,
+                       [.equipment(from: here, days: 1, tags: ["dumbbell"]), .time(day: here, minutes: 35)])
+        XCTAssertEqual(minutes("Gym is full today, 40 minutes"), [40])
+        for text in ["Training ist ausgefallen", "Training entfällt heute"] {
+            XCTAssertEqual(parse(text).proposals, [.practice(from: here, days: 1, happening: false)], text)
+        }
+        XCTAssertEqual(parse("Training morgen gestrichen").proposals, [.practice(from: next, days: 1, happening: false)])
+        for text in ["Morgen kein Training, dafür 1 Stunde Gym", "No practice tomorrow, 1 hour gym instead"] {
+            XCTAssertEqual(parse(text).proposals, [.practice(from: next, days: 1, happening: false), .time(day: next, minutes: 60)], text)
+        }
+        // A "no" that answers what was said before.
+        XCTAssertEqual(parse("Actually no, practice is on").proposals, [.practice(from: here, days: 1, happening: true)])
+        XCTAssertEqual(parse("No, no practice today").proposals, [.practice(from: here, days: 1, happening: false)])
+        XCTAssertEqual(parse("Wir haben früher aufgehört und das Spiel morgen wurde verschoben").needs.map(\.kind), [.minutesNow, .newGameDay])
+    }
+
+    /// Read as the opposite, or as something nobody said: each of these went wrong once.
+    func testNeverTheOppositeOfWhatWasSaid() {
+        // The typo correction turned "verlegt" (moved) into "verletzt" (injured).
+        for text in ["Spiel von Samstag auf Sonntag verlegt", "Game moved from Saturday to Sunday", "We play Sunday instead of Saturday"] {
+            XCTAssertEqual(parse(text).moves.map(\.from), [day(21)], text)
+            XCTAssertEqual(parse(text).moves.map(\.to), [day(22)], text)
+            XCTAssertEqual(parse(text).proposals, [], text)
+        }
+        XCTAssertEqual(parse("The match on Friday is off, we play Sunday instead").moves.map(\.from), [day(20)])
+        XCTAssertEqual(parse("Practice moved from Thursday to Friday").proposals,
+                       [.practice(from: next, days: 1, happening: false), .practice(from: day(20), days: 1, happening: true)])
+        // Not "no … game".
+        let runOn = parse("20 min no weights game tomorrow").proposals
+        XCTAssertEqual(runOn, [.time(day: here, minutes: 20), .noGym(from: here, days: 1), .competition(date: next, kind: .game, note: nil, hasTime: false)])
+        // Not a workout that was done.
+        XCTAssertEqual(parse("Can't do gym today, got no ride").proposals, [.noGym(from: here, days: 1)])
+        XCTAssertEqual(parse("Got the day off from practice, can lift for an hour").proposals,
+                       [.practice(from: here, days: 1, happening: false), .time(day: here, minutes: 60)])
+        XCTAssertEqual(minutes("I can do 30 minutes before school"), [30])
+        // "Nicht viel Zeit" was once 90 minutes.
+        XCTAssertEqual(parse("Ich hab nicht viel Zeit").needs.map(\.kind), [.minutesNow])
+        XCTAssertEqual(minutes("Ich hab nicht viel Zeit"), [])
+        for text in ["We play Friday at 7 and Saturday at 2", "Spiel am Freitag um 19 Uhr und Samstag um 14 Uhr"] {
+            XCTAssertEqual(parse(text).proposals, [.competition(date: day(20, hour: 19), kind: .game, note: nil, hasTime: true),
+                                                   .competition(date: day(21, hour: 14), kind: .game, note: nil, hasTime: true)], text)
+        }
+        XCTAssertNotNil(parse("I got injured").safety)
+        for text in ["Practice got cut short", "Less time today", "Make it shorter", "Heute weniger Zeit"] {
+            XCTAssertEqual(parse(text).needs.map(\.kind), [.minutesNow], text)
+        }
+        XCTAssertEqual(parse("Morgen doch Training").proposals, [.practice(from: next, days: 1, happening: true)])
+        XCTAssertEqual(parse("I'm sick and practice is cancelled").proposals.last, .practice(from: here, days: 1, happening: false))
+    }
+
+    /// "The game got cancelled" without a day is about the next one in the athlete's own list, and nothing when there is none.
+    func testACancelledGameWithoutADay() {
+        for text in ["The game got cancelled", "Spiel wurde abgesagt"] {
+            let r = parse(text)
+            XCTAssertEqual(r.proposals, [], text)
+            XCTAssertEqual(r.unread, [], text)
+            XCTAssertEqual(r.off.map(\.kind), [.game], text)
+            let list: [(date: Date, kind: TellParser.CompetitionWord)] = [(day(28), .game), (day(20), .tournament), (day(24, hour: 19), .game), (day(10), .game)]
+            XCTAssertEqual(TellParser.calledOff(r.off[0], known: list, now: now, calendar: calendar), .competitionOff(date: day(24)), text)
+            XCTAssertNil(TellParser.calledOff(r.off[0], known: [(day(10), .game)], now: now, calendar: calendar), text)
+        }
+        for text in ["The game yesterday got cancelled", "If the game is cancelled", "The game got moved to Sunday", "The game was brutal"] {
+            XCTAssertEqual(parse(text).off, [], text)
+        }
+    }
+
     func testCanTrainAfterAll() {
         for text in ["I can train today after all", "I can train today", "Ich kann heute doch trainieren"] {
             XCTAssertEqual(parse(text).needs.map(\.kind), [.minutesNow], text)

@@ -1,5 +1,15 @@
 import Foundation
 
+extension String {
+    /// "20 min no weights game tomorrow": typed without commas. A "no weights" ends where the next thing starts, else it reads "no … game".
+    var replacingRunOns: String {
+        let thing = "(?:gym|weights|equipment|time|geräte|hanteln|zeit)"
+        let next = "(?:game|match|meet|race|tournament|practice|spiel|training|turnier|rennen)"
+        return replacingOccurrences(of: #"\b(\d{1,3} ?min(?:s|utes|uten)?) (?=(?:no|kein|keine) "# + thing + #"\b)"#, with: "$1, ", options: .regularExpression)
+            .replacingOccurrences(of: #"\b((?:no|kein|keine) "# + thing + ") (?=" + next + #"\b)"#, with: "$1, ", options: .regularExpression)
+    }
+}
+
 /// What has to be settled about a sentence before any word of it may become a change (Project Zero A5): is it an emergency,
 /// is it about the athlete, does it say "not", does it move something. The word lists of `TellParser` see "practice" and
 /// "today" and propose a practice; "I can't make practice today" needs this first. When it can't be sure, nothing is
@@ -43,8 +53,11 @@ public enum TellGuard {
     }
 
     /// A "no" somewhere in the sentence. When the rules can't say what it denies, a change that adds something isn't offered.
-    static func hasNegation(_ words: [String], _ sentence: String) -> Bool {
-        !Set(words).isDisjoint(with: ["no", "not", "never", "without", "instead", "cannot", "cant", "dont", "wont", "isnt", "nicht", "kein", "keine", "keinen", "nie", "ohne", "non", "não", "pas", "nunca", "sin"])
+    static func hasNegation(_ said: [String], _ whole: String) -> Bool {
+        // "Actually no, practice is on": that "no" answers what was said before, it denies nothing in this sentence.
+        let sentence = whole.replacingOccurrences(of: #"^(?:(?:actually|sorry|wait|oh|ok|okay|ach|doch)[, ]+)*(?:no|nope|nein),\s*"#, with: "", options: .regularExpression)
+        let words = sentence == whole ? said : TellParser.tokens(sentence)
+        return !Set(words).isDisjoint(with: ["no", "not", "never", "without", "instead", "cannot", "cant", "dont", "wont", "isnt", "nicht", "kein", "keine", "keinen", "nie", "ohne", "non", "não", "pas", "nunca", "sin"])
             || sentence.contains("n't")
     }
     static func mentionsEmergency(_ sentence: String) -> Bool { emergencyPhrases.contains(where: sentence.contains) }
@@ -118,7 +131,7 @@ public enum TellGuard {
         guard let found = sentence.range(of: #"\b(moved|moves|rescheduled|pushed|pushed back|bumped|shifted|postponed|brought forward|changed|verschoben|verlegt|vorverlegt|aplazado|movido|cambiado)\b"#,
                                          options: .regularExpression) else { return nil }
         let after = String(sentence[found.upperBound...])
-        if let to = after.range(of: #"^\s*(back\s+|forward\s+)?(to|until|till|for|auf|al|para el)\s+"#, options: .regularExpression) { return String(after[to.upperBound...]) }
+        if let to = after.range(of: #"^\s*(from\s+(on\s+)?[^\s]+\s+)?(back\s+|forward\s+)?(to|until|till|for|auf|al|para el)\s+"#, options: .regularExpression) { return String(after[to.upperBound...]) }
         // German: "ist auf Sonntag verschoben".
         let before = String(sentence[..<found.lowerBound])
         if let auf = before.range(of: #"\b(auf|al)\s+(den\s+)?[^\s]+(\s+\d{1,2}(:\d{2})?)?\s*$"#, options: .regularExpression) {
@@ -131,6 +144,10 @@ public enum TellGuard {
     static func nowOn(_ sentence: String) -> String? {
         let day = #"(?:today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|heute|morgen|übermorgen|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)"#
         let shapes = [#"\b("# + day + #")(?: at \d{1,2}(?::\d{2})?(?: ?[ap]m)?)? (?:instead of|rather than|statt|anstatt)(?: on| am)? "# + day + #"\b"#,
+                      // "The match on Friday is off, we play Sunday instead", "wir spielen stattdessen am Sonntag".
+                      #"\b"# + day + #"\b.*\b(?:we play|we're playing|playing|wir spielen|it's)(?: stattdessen)?(?: on| am)? ("# + day + #"\b.*?)(?: instead| stattdessen)?$"#,
+                      // "The game isn't on Saturday, it's on Sunday", "nicht am Samstag, sondern am Sonntag".
+                      #"\b(?:isn't|isnt|is not|aren't|not|ist nicht|nicht)(?: on| am)? "# + day + #",? (?:(?:but|it's|its|it is|and|sondern|es ist|er ist|ist) )+(?:on |am )?("# + day + #"\b.*)$"#,
                       #"\b(?:is|ist|are|will be) (?:now|jetzt|nun)(?: on| am)? ("# + day + #"\b.*)$"#]
         for shape in shapes {
             guard let regex = try? NSRegularExpression(pattern: shape), let hit = regex.firstMatch(in: sentence, range: NSRange(sentence.startIndex..., in: sentence)),
@@ -184,11 +201,12 @@ public enum TellGuard {
     /// "15 min", "half an hour today", "no, 40 minutes": a length and nothing else. Only the length and its day come back.
     static func bareDuration(_ sentence: String, corrects: Bool) -> String? {
         let text = sentence.trimmingCharacters(in: CharacterSet.whitespaces.union(.punctuationCharacters))
-        let lead = corrects ? #"(?:but |no|nope|sorry|wait|actually|oh|i mean|i meant|make (?:that|it)|or rather|rather|nein|doch|quatsch|ich meine|ich meinte|eher|[, ])*"# : ""
+        let lead = corrects ? #"(?:but |no|nope|sorry|wait|actually|oh|i mean|i meant|make (?:that|it)|or rather|rather|nein|doch|quatsch|ich meine|ich meinte|eher|[, ])*"# : #"(?:instead |dafür |stattdessen )?"#
         let day = #"(?:today|tomorrow|tonight|(?:on )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|heute|morgen|übermorgen|(?:am )?(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag))"#
         let shape = "^" + lead + "((?:" + day + #",? )?(?:about |around |maybe |like |etwa |ungefähr )?(?:\d{1,3} ?(?:minutes|minute|mins|min|minuten|hours|hour|h|stunden|stunde)|half an hour|half hour|an hour|one hour|an hour and a half|(?:eine )?halbe stunde|eine stunde|eineinhalb stunden"#
             + #"|(?:\d|an|one|eine) ?(?:hours?|h|stunden?) ?(?:and |und )?\d{1,2} ?(?:minutes|mins|min|minuten))"#
-            + #"(?: of (?:gym|training|lifting)| for (?:gym|training|lifting))?(?: (?:every ?day|each day|a day|per day|jeden tag|pro tag|am tag))?(?: (?:today|tomorrow|now|this week|this weekend|next week|heute|morgen|jetzt|diese woche|nächste woche|(?:until|till|bis) [\p{L}]+))?)$"#
+            + #"(?: of (?:gym|training|lifting)| for (?:gym|training|lifting))?"#
+            + (sentence.range(of: #"^(instead|dafür|stattdessen) |\binstead$"#, options: .regularExpression) != nil ? "(?: gym| krafttraining| lifting)?(?: instead)?" : "") + #"(?: (?:every ?day|each day|a day|per day|jeden tag|pro tag|am tag))?(?: (?:today|tomorrow|now|this week|this weekend|next week|heute|morgen|jetzt|diese woche|nächste woche|(?:until|till|bis) [\p{L}]+))?)$"#
         guard let regex = try? NSRegularExpression(pattern: shape), let hit = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
               let found = Range(hit.range(at: 1), in: text) else { return nil }
         return String(text[found])
@@ -212,6 +230,39 @@ public enum TellGuard {
     /// "30 minutes until practice": time of the athlete's own, although practice is named.
     static func isUntilPractice(_ sentence: String) -> Bool {
         sentence.range(of: #"\b(until|till|before|bis zum|vor dem) (team )?(practice|training)\b"#, options: .regularExpression) != nil
+    }
+
+    /// "I can lift for an hour", "kann 30 Minuten trainieren", "can't do gym": what is possible, not what was done.
+    static func saysWhatIsPossible(_ sentence: String) -> Bool {
+        sentence.range(of: #"\b(can|can't|cant|cannot|kann)( \w+){0,3} (lift|train|do|go|work ?out|get|use|make|trainieren|machen|gehen)\b"#, options: .regularExpression) != nil
+    }
+
+    /// "I can do 30 minutes before school", "can lift for an hour", "less time today, like 20 min": a limit without "only" or "have".
+    static func saysTimeLimit(_ sentence: String) -> Bool {
+        sentence.range(of: #"\bcan (only |still |just )?(do|train|lift|work ?out|squeeze in|fit in|manage|spend)\b|\bkann (nur |heute |morgen |noch )*(\d|eine|ne|halbe)|\b(less|not much|weniger|wenig) (time|zeit)\b"#,
+                       options: .regularExpression) != nil
+    }
+
+    /// "Less time today", "make it shorter", "bin knapp dran": there is a limit, but how much isn't said.
+    static func wantsShorter(_ sentence: String) -> Bool {
+        sentence.range(of: #"\b(less|not much|not a lot of|weniger|wenig|kaum|nicht viel|nicht so viel) (time|zeit)\b|\b(don't|dont|do not) have (much|a lot of|lots of) time\b|\b(make|keep|do) (it|this|today|today's workout|the workout) (a bit |a little |much )?short(er)?\b|\b(short|low|tight) on time\b|\b(something|etwas|bitte|mach es|machs) (kürzer|kürzeres|shorter|short|quick)\b"#,
+                       options: .regularExpression) != nil
+    }
+
+    /// "No gym until then": until the day just named.
+    static func isUntilThen(_ sentence: String) -> Bool {
+        sentence.range(of: #"\b(until|till|til|before) (then|that)\b|\bbis dahin\b"#, options: .regularExpression) != nil
+    }
+
+    /// "Gym's packed", "gym is open again", "Gym ist voll": how the gym is, not a workout done there.
+    static func saysHowTheGymIs(_ sentence: String) -> Bool {
+        sentence.range(of: #"\bgym('s| is| ist| war| was)? (\w+ ){0,2}(packed|full|busy|crowded|open|closed|shut|voll|überfüllt|offen|geschlossen|zu)\b"#, options: .regularExpression) != nil
+    }
+
+    /// "We play Sunday", "wir spielen am Samstag": a game, without the word.
+    static func saysWePlay(_ sentence: String) -> Bool {
+        sentence.range(of: #"\b(we play|we're playing|we are playing|wir spielen)( at home| away| again)?( stattdessen)?( on| am)? (tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|morgen|übermorgen|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b"#,
+                       options: .regularExpression) != nil
     }
 
     /// "Every day", "jeden Tag": without an end the next seven days are meant.
@@ -252,7 +303,10 @@ public enum TellGuard {
 
     /// "Practice finished early", "Training war früher aus": there is time, but how much isn't said.
     static func practiceEndedEarly(_ sentence: String) -> Bool {
-        sentence.range(of: #"\b(practice|training)\b[^,;]{0,24}\b(finished|ended|over|done|stopped|war|ist|endete)\b[^,;]{0,12}\b(early|earlier|sooner|früher|eher)\b"#, options: .regularExpression) != nil
+        sentence.range(of: #"\b(practice|training)\b[^,;]{0,24}\b(finished|ended|over|done|stopped|war|ist|endete|cut|got cut|was cut)\b[^,;]{0,12}\b(early|earlier|sooner|short|früher|eher)\b"#, options: .regularExpression) != nil
+            // "We stopped early", "wir haben früher aufgehört": only practice is something "we" stop.
+            || sentence.range(of: #"\bwe (just )?(finished|stopped|ended|got out|got done|were done|got let out) (practice |training )?(early|earlier)\b|\bwir (haben|hatten|waren|sind) (heute )?(früher|eher) (aufgehört|schluss|fertig|raus)\b"#,
+                              options: .regularExpression) != nil
     }
 
     /// "Maybe", "might", "Tuesday or Wednesday": not a fact yet.
@@ -302,7 +356,7 @@ public enum TellGuard {
     }
 
     private static func namesOwnThing(_ text: String) -> Bool {
-        text.range(of: #"\b(practice|training|game|match|race|meet|tournament|exam|exams|test|gym|sick|ill|krank|only have|no time|keine zeit|can't train|cannot train|minutes|mins|min|\d{1,3}(?:min|mins|h)|\d h|hours?|half an hour|stunden?|trip|travel(l)?ing|spiel|turnier|rennen|wettkampf|klausur|prüfung|minuten|entrenamiento|partido|carrera|torneo|examen|minutos|gimnasio)\b"#,
+        practiceEndedEarly(text) || text.range(of: #"\b(practice|training|double[ -]?header|game|match|race|meet|tournament|exam|exams|test|gym|no weights|no equipment|keine geräte|keine hanteln|sick|ill|krank|only have|no time|keine zeit|can't train|cannot train|minutes|mins|min|\d{1,3}(?:min|mins|h)|\d h|hours?|half an hour|stunden?|trip|travel(l)?ing|spiel|turnier|rennen|wettkampf|klausur|prüfung|minuten|entrenamiento|partido|carrera|torneo|examen|minutos|gimnasio)\b"#,
                    options: .regularExpression) != nil
     }
 }
