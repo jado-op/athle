@@ -509,6 +509,10 @@ struct CheckInSheet: View {
     /// Reported pain is saved as soon as its page is confirmed: closing the check-in early doesn't lose it.
     private func savePain() {
         guard hasPain == true, !painAreas.isEmpty, let painLevel else { return }
+        // A head pauses training at once, like in the workout, on the Watch and in Tell ATHLE; only a doctor's word ends it,
+        // also when this answer is taken back (S4).
+        if DayStatusStore.pauseForHead(Array(painAreas)) { HealthShare.send(kind: "paused") }
+        dayStatus = DayStatusStore.status()
         let sent = painAnswer.saved
         let stored = PainStore.report()
         let report = painAnswer.report(day: DayKey.of(.now), areas: painAreas, level: painLevel, stored: stored)
@@ -829,11 +833,7 @@ struct CheckInSheet: View {
                 }
             }
             if let pain = PainStore.report() {
-                PainNote(report: pain, paused: dayStatus == .concussion, onPause: {
-                    DayStatusStore.set(.concussion, days: nil)
-                    HealthShare.send(kind: "paused")
-                    dayStatus = .concussion
-                }, onSafety: { showingSafety = true })
+                PainNote(report: pain, paused: dayStatus == .concussion, onSafety: { showingSafety = true })
             }
         }
     }

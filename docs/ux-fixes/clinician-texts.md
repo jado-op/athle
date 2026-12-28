@@ -170,3 +170,9 @@ Who to go to now follows the phone's region and the age; when (same place on 2 s
 | Hard day. We'll keep tomorrow in mind. · Harder than your usual. Tomorrow is planned with that in mind. · You've been very tired for days. Tomorrow is lighter. | Evening, last page |
 | %@: go easy until %@ (Legs: go easy until Saturday) | After a watch workout |
 | Pain is saved, and tomorrow stays lighter around it until you say it's gone. Tell a coach or parent. (existing) | Evening, last page |
+
+# From the safety merge (fix/safety-in-ux): for a doctor's reading before release
+| Key (English) | Where |
+|---|---|
+| Stop training now / Chest pain needs checking. Tell an adult now. No training today. (existing words) | Watch, chest pain, also in a workout. New: the workout ends |
+| Training is paused. (existing words) | Check-in result, head. New: paused as soon as the pain page is confirmed, no second tap |

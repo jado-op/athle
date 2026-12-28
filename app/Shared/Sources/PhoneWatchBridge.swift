@@ -31,9 +31,11 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
         }
         // Said while the connection wasn't up: sent now. The phone files each report once.
         if activationState == .activated, session.outstandingUserInfoTransfers.isEmpty,
-           let open = WatchPain.pending(WatchTodayPayload.loadFromDevice()) {
-            session.transferUserInfo(["day": DayKey.of(Date(timeIntervalSince1970: open.at)), "pain": true, "painAt": open.at,
-                                      "painAreas": open.areas.map(\.rawValue).sorted(), "painLevel": PainLevel.some.rawValue])
+           let open = WatchPain.pending(WatchTodayPayload.loadFromDevice()), WatchGate.resends(open, now: Date.now.timeIntervalSince1970) {
+            var info: [String: Any] = ["day": DayKey.of(Date(timeIntervalSince1970: open.at)), "pain": true, "painAt": open.at,
+                                       "painAreas": open.areas.map(\.rawValue).sorted(), "painLevel": PainLevel.some.rawValue]
+            if let athlete = open.athlete { info["athleteId"] = athlete }
+            session.transferUserInfo(info)
         }
         #endif
     }
@@ -44,6 +46,7 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
     @MainActor
     public func sendToday(athlete: Athlete, week: GeneratedWeek?) {
         lastSent = (athlete, week)
+        WatchPain.setAthlete(athlete.id)
         let session = WCSession.default
         guard WCSession.isSupported(), session.activationState == .activated,
               session.isPaired, session.isWatchAppInstalled else { return }
@@ -78,10 +81,13 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
         let pushUps = userInfo["pushUpsTotal"] as? Int
         let checkIn = WatchCheckInInbox.Entry(day: day, userInfo: userInfo)
         let painAt = userInfo["painAt"] as? Double
+        let athleteId = userInfo["athleteId"] as? String
         Task { @MainActor in
+            // Said by the athlete who was here before: never this one's (S3).
+            guard WatchGate.accepts(from: athleteId, athletes: WatchPain.athletes()) else { return }
             if let pushUps { PushUpStore.applyWatch(total: pushUps, on: day); self.pushUpsChanged() }
             if let checkIn { WatchCheckInInbox.add(checkIn) }
-            Self.apply(day: day, hardness: hardness, body: body, pain: pain, areas: areas, level: level, painAt: painAt)
+            Self.apply(day: day, hardness: hardness, body: body, pain: pain, areas: areas, level: level, painAt: painAt, athleteId: athleteId)
         }
     }
 
@@ -89,7 +95,8 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
     /// one for that day yet; pain only when none is reported.
     @MainActor
     static func apply(day: String, hardness: Int?, body: Int?, pain: Bool, areas: [PainArea] = [], level: PainLevel? = nil,
-                      painAt: Double? = nil, calendar: Calendar = .current) {
+                      painAt: Double? = nil, athleteId: String? = nil, calendar: Calendar = .current) {
+        guard WatchGate.accepts(from: athleteId, athletes: WatchPain.athletes()) else { return }
         let parts = day.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3, let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return }
         if hardness != nil || body != nil, MindsetStore.reflection(on: date, calendar: calendar) == nil {
@@ -102,14 +109,12 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
             let existing = PainStore.report(on: date, calendar: calendar)
             let said = areas.isEmpty ? [PainArea.other] : areas
             if existing == nil || !areas.isEmpty {
-                let merged = Array(Set((existing?.areas ?? []).filter { $0 != .other } + said)).sorted { $0.rawValue < $1.rawValue }
-                PainStore.set(PainReport(day: day, areas: merged, level: level ?? existing?.level ?? .some), on: date, calendar: calendar)
+                // The higher level wins: "a lot" said on the phone holds training, and the Watch never lowers it.
+                let before = existing.map { PainReport(day: $0.day, areas: $0.areas.filter { $0 != .other }, level: $0.level) }
+                PainStore.set(PainReport.joining(before, day: day, areas: Set(said), level: level ?? existing?.level ?? .some), on: date, calendar: calendar)
             }
             // A head said on the Watch pauses training like everywhere else (phase 2 §1: every input surface the same).
-            if areas.contains(.head), DayStatusStore.status() != .concussion {
-                DayStatusStore.set(.concussion, days: nil)
-                HealthShare.send(kind: "paused")
-            }
+            if DayStatusStore.pauseForHead(areas) { HealthShare.send(kind: "paused") }
         }
     }
 
@@ -138,6 +143,7 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
         if !painAreas.isEmpty { info["painAreas"] = painAreas.map(\.rawValue) }
         if let painLevel { info["painLevel"] = painLevel.rawValue }
         if let painAt { info["painAt"] = painAt }
+        if let athlete = plan?.athleteId { info["athleteId"] = athlete }
         if let pushUpsTotal { info["pushUpsTotal"] = pushUpsTotal }
         WCSession.default.transferUserInfo(info)
     }
@@ -151,6 +157,7 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
               let payload = try? JSONDecoder().decode(WatchTodayPayload.self, from: data)
         else { return }
         payload.saveOnDevice()
+        WatchPain.settle(payload)
         AppLanguage.adopt(payload.language)
         NotificationCenter.default.post(name: Self.payloadDidChange, object: nil)
     }

@@ -31,6 +31,8 @@ final class WatchSessionModel {
     var skipped: Set<Int> = []
     /// Left out because they load what hurts: they stay left out, also from the list (stage 1C).
     var held: Set<Int> = []
+    /// Everything said to hurt since this workout began, on the wrist or on the phone.
+    private var hurting: Set<PainArea> = []
     /// The phone said meanwhile that training is held: the reason; the workout can only be ended.
     var holdReason: String?
     var restRemaining = 0
@@ -211,7 +213,15 @@ final class WatchSessionModel {
         let item = undo.item
         try? SessionLogger(modelContext: context).removeSet(undo.set, from: session)
         setsLogged[item] = max(0, setsLogged[item] - 1)
-        if !held.contains(item) { index = item; skipped.remove(item) }
+        // Pain told since: the set is taken back, but an exercise that loads it stays left out, also one that was finished (S9).
+        if held.contains(item) || WatchGate.leftOut(loads: items.map(\.loads), areas: hurting).contains(item) {
+            held.insert(item)
+            skipped.insert(item)
+            if index == item { moveToNextOpen() }
+        } else {
+            index = item
+            skipped.remove(item)
+        }
         undoable = nil
         skipRest()
         WKInterfaceDevice.current().play(.retry)
@@ -250,13 +260,14 @@ final class WatchSessionModel {
 
     // MARK: Pain
 
-    /// "Something hurts": the exercise stops (never "train through it"); the head ends the whole workout.
+    /// "Something hurts": the exercise stops (never "train through it"); the head or the chest ends the whole workout.
     func reportPain(_ area: PainArea) {
         askingPain = false
         painPrompt = area
         stopHold()
         skipRest()
-        if area != .head {
+        if !WatchGate.endsWorkout(area) {
+            hurting.insert(area)
             // Everything still open that loads it, not only this exercise.
             held.formUnion(WatchGate.leftOut(loads: items.map(\.loads), areas: [area]).filter { setsLogged[$0] < items[$0].sets })
             skipped.formUnion(held)
@@ -264,6 +275,21 @@ final class WatchSessionModel {
             moveToNextOpen()
         }
         PhoneWatchBridge.shared.sendToPhone(day: DayKey.of(.now), pain: true, painAreas: [area], painLevel: .some)
+        WKInterfaceDevice.current().play(.notification)
+    }
+
+    /// Pain told on the phone meanwhile: everything still open that loads it is left out here too.
+    func leaveOut(_ areas: Set<PainArea>) {
+        guard !areas.isEmpty else { return }
+        hurting.formUnion(areas)
+        let new = WatchGate.leftOut(loads: items.map(\.loads), areas: areas).filter { setsLogged[$0] < items[$0].sets && !held.contains($0) }
+        guard !new.isEmpty else { return }
+        held.formUnion(new)
+        skipped.formUnion(new)
+        guard new.contains(index) else { return }
+        stopHold()
+        skipRest()
+        moveToNextOpen()
         WKInterfaceDevice.current().play(.notification)
     }
 
@@ -331,9 +357,9 @@ struct WatchSessionView: View {
             if let summary = model.summary, saved {
                 WatchSummaryView(title: title, summary: summary, onDone: onClose)
             } else if let area = model.painPrompt {
-                WatchStopPrompt(area: area, headEnds: area == .head) {
+                WatchStopPrompt(area: area) {
                     model.painPrompt = nil
-                    if area == .head || model.allDone { model.isFinishing = true }
+                    if WatchGate.endsWorkout(area) || model.allDone { model.isFinishing = true }
                 }
             } else if model.askingPain {
                 WatchPainAreaPicker(onPick: { model.reportPain($0) }, onCancel: { model.askingPain = false })
@@ -367,10 +393,14 @@ struct WatchSessionView: View {
             model.pendingContext = modelContext
             model.start(athlete: athlete, sportSlug: sportSlug, context: modelContext)
         }
-        // A new plan from the phone while training here: a hold stops this workout too.
+        // A new plan from the phone while training here: a hold stops this workout too, pain leaves out what loads it.
         .onReceive(NotificationCenter.default.publisher(for: PhoneWatchBridge.payloadDidChange).receive(on: RunLoop.main)) { _ in
-            guard let plan = WatchTodayPayload.loadFromDevice(), plan.isForToday, let hold = plan.hold, !hold.allowsGentle else { return }
-            model.stopFor(hold.explanation)
+            guard let plan = WatchTodayPayload.loadFromDevice(), plan.isForToday else { return }
+            if let hold = plan.hold, WatchGate.stopsRunning(hold: hold, plan: plan.items.map(\.itemSlug), running: items.map(\.itemSlug)) {
+                model.stopFor(hold.explanation)
+            } else {
+                model.leaveOut(Set((plan.painAreas ?? []).compactMap(PainArea.init(rawValue:))))
+            }
         }
     }
 }
@@ -815,7 +845,6 @@ struct WatchPainAreaPicker: View {
     }
 }
 
-/// Pain = stop and get checked, never a diagnosis (under-18 safety).
 /// Training was held on the phone meanwhile: the reason, and the way out.
 struct WatchHoldView: View {
     let reason: String
@@ -838,10 +867,19 @@ struct WatchHoldView: View {
     }
 }
 
+/// Pain = stop and get checked, never a diagnosis (under-18 safety).
 struct WatchStopPrompt: View {
     let area: PainArea
-    let headEnds: Bool
     let onContinue: () -> Void
+
+    private var ends: Bool { WatchGate.endsWorkout(area) }
+    private var message: String {
+        switch area {
+        case .head: "A knock to the head or a headache after one: no more training today. Tell a coach, your trainer or a parent, and get it checked."
+        case .chest: "Chest pain needs checking. Tell an adult now. No training today."
+        default: "Nothing that hurts. If it's sharp or getting worse, stop and get it checked — tell your coach, trainer or a parent. Your iPhone will ask more."
+        }
+    }
 
     var body: some View {
         ScrollView {
@@ -849,16 +887,14 @@ struct WatchStopPrompt: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 26))
                     .foregroundStyle(Color(rgb: 0xFF6B6B))
-                Text(headEnds ? "Stop training now" : "Stop this exercise")
+                Text(ends ? "Stop training now" : "Stop this exercise")
                     .font(.system(size: 17, weight: .semibold))
                     .multilineTextAlignment(.center)
-                Text(headEnds
-                     ? "A knock to the head or a headache after one: no more training today. Tell a coach, your trainer or a parent, and get it checked."
-                     : "Nothing that hurts. If it's sharp or getting worse, stop and get it checked — tell your coach, trainer or a parent. Your iPhone will ask more.")
+                Text(message)
                     .font(.system(size: 13))
                     .foregroundStyle(WatchInk.secondary)
                     .multilineTextAlignment(.center)
-                Button(headEnds ? "End workout" : "Continue", action: onContinue)
+                Button(ends ? "End workout" : "Continue", action: onContinue)
                     .buttonStyle(.spark)
             }
         }

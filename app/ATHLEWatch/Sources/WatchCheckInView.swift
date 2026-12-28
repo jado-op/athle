@@ -35,7 +35,7 @@ struct WatchCheckInView: View {
         NavigationStack {
             Group {
                 if let painArea {
-                    WatchStopPrompt(area: painArea, headEnds: painArea == .head) {
+                    WatchStopPrompt(area: painArea) {
                         // A head ends it (training is paused); after any other pain "sick or told to rest" is still asked.
                         if painArea == .head { save() } else { self.painArea = nil; advance() }
                     }
@@ -177,7 +177,7 @@ struct WatchReflectionView: View {
         NavigationStack {
             Group {
                 if let painArea {
-                    WatchStopPrompt(area: painArea, headEnds: painArea == .head) { finish(pain: painArea) }
+                    WatchStopPrompt(area: painArea) { finish(pain: painArea) }
                 } else if askingPain {
                     WatchPainAreaPicker(onPick: { painArea = $0 }, onCancel: { askingPain = false })
                 } else {

@@ -75,6 +75,13 @@ public enum TrainingGate {
         return holds.first { !$0.allowsGentle } ?? holds.first
     }
 
+    /// "Train as planned instead" / the full version of an easier day: offered only when choosing it would change something
+    /// and nothing about health speaks against it. "Not sure if you're ill" keeps the day light whatever is tapped (S10).
+    public static func offersFullVersion(illness: IllnessAnswer?, hurting: Set<PainArea>, easing: [PainArea: Int], backFromIllness: Bool,
+                                         hold: TrainingHold?) -> Bool {
+        (illness == nil || illness == .no) && hurting.isEmpty && easing.isEmpty && !backFromIllness && hold == nil
+    }
+
     /// Easy movement: mobility, breathing and warm-up work with no landing and next to no effort. Unknown is never gentle.
     public static func isGentle(_ item: CatalogueItem?) -> Bool {
         guard let profile = item?.profile else { return false }
@@ -124,6 +131,12 @@ public enum TrainingGate {
         if item.minAge > age { return .tooYoung }
         if age < 13, item.planProfile.impact >= 3 { return .highImpactUnderThirteen }
         return nil
+    }
+
+    /// Whether a held day keeps `item` out of a workout that may go on (easy mobility while ill): only easy movement goes in (S2).
+    public static func pickRefusal(_ item: CatalogueItem, hold: TrainingHold?) -> IneligibleReason? {
+        guard let hold else { return nil }
+        return hold.allowsGentle && isGentle(item) ? nil : .resting
     }
 
     /// The dose for an area easing back in, for work the engine didn't build (a swap, an addition, the athlete's own
@@ -181,6 +194,31 @@ public struct PainProgression: Sendable, Equatable {
     }
 }
 
+/// Performance tests are all-out work ATHLE runs the clock for, so they ask the same gate (S5). Typing in a result that
+/// already happened is never blocked.
+public enum TestGate {
+    /// The areas a test loads. One that isn't listed (most sports' own tests) counts as loading everything: with pain,
+    /// unknown never means safe. "Somewhere else" can't be placed, so it holds every test, as it does every exercise.
+    public static func areas(_ testID: String) -> Set<PainArea> {
+        let legs: Set<PainArea> = [.back, .hip, .leg, .knee, .ankle, .other]
+        switch testID {
+        case "jump", "sprint10", "sprint30": return legs
+        case "pushups", "plank": return [.neck, .shoulder, .chest, .arm, .back, .core, .other]
+        default: return Set(PainArea.allCases).subtracting([.head])
+        }
+    }
+
+    /// Nil: the test may be done. Otherwise why not, in the rule's own words. An area easing back in holds it for all ten
+    /// days ("no max sprints, no new bests").
+    public static func refusal(_ testID: String, hold: TrainingHold?, hurting: Set<PainArea>, easing: [PainArea: Int]) -> StartCheck? {
+        if let hold { return StartCheck(items: [], hold: hold) }
+        let loads = areas(testID)
+        if !loads.isDisjoint(with: hurting) { return StartCheck(items: [], nothingLeft: .pain) }
+        if easing.contains(where: { loads.contains($0.key) && PainReturn.stage($0.value) != nil }) { return StartCheck(items: [], nothingLeft: .painReturn) }
+        return nil
+    }
+}
+
 /// The Watch on its own: pain said on the wrist counts there at once, before the phone has answered.
 public enum WatchGate {
     public struct Start: Equatable, Sendable {
@@ -188,6 +226,41 @@ public enum WatchGate {
         public var leftOut: Set<Int>
         /// Set when nothing may be started here.
         public var blocked: String?
+    }
+
+    /// Pain said on this Watch: where, when, and whose Watch it was then (nil: no plan had arrived yet).
+    public struct Report: Equatable, Sendable {
+        public var areas: Set<PainArea>
+        public var at: Double
+        public var athlete: String?
+
+        public init(areas: Set<PainArea>, at: Double, athlete: String?) {
+            self.areas = areas
+            self.at = at
+            self.athlete = athlete
+        }
+    }
+
+    public enum Standing: Sendable { case open, filed, someoneElse }
+
+    /// What a kept report still means under the plan that's here now (S3). `athletes`: every id the plan's athlete has had on
+    /// this phone (signing in gives a guest a new one); nil: no plan. Only `open` counts, the other two are deleted.
+    public static func standing(_ report: Report, athletes: [String]?, acknowledged: Double?) -> Standing {
+        if let athlete = report.athlete, let athletes, !athletes.contains(athlete) { return .someoneElse }
+        return (acknowledged ?? 0) >= report.at ? .filed : .open
+    }
+
+    /// Whether an open report is sent to the phone again. One without a name only for two days: later nobody can say whose it was.
+    public static func resends(_ report: Report, now: Double) -> Bool {
+        report.athlete != nil || now - report.at < 2 * 86_400
+    }
+
+    /// On the phone: whether a message from the Watch belongs to the athlete who is here now. `athletes` nil: this phone hasn't
+    /// sent a plan since the update; empty: logged out, nobody is here.
+    public static func accepts(from athlete: String?, athletes: [String]?) -> Bool {
+        guard let athletes else { return true }
+        guard !athletes.isEmpty else { return false }
+        return athlete.map { athletes.contains($0) } ?? true
     }
 
     /// `loads`: per exercise the areas it loads, worked out on the phone (nil from an older phone build: unknown).
@@ -204,6 +277,16 @@ public enum WatchGate {
         }
         let out = leftOut(loads: loads, areas: reported)
         return Start(leftOut: out, blocked: out.count == loads.count ? "Everything in this workout loads the area that hurts. Leave it for today." : nil)
+    }
+
+    /// Said during a workout on the Watch, the head or the chest ends it at once, as on the phone (`LiveGuide`).
+    public static func endsWorkout(_ area: PainArea) -> Bool { area == .head || area == .chest }
+
+    /// Whether a workout running on the Watch stops for a plan that just arrived (S7): held without easy movement, or held and
+    /// not (any more) the workout the phone has for today — the same question as before a start.
+    public static func stopsRunning(hold: TrainingHold?, plan: [String], running: [String]) -> Bool {
+        guard let hold else { return false }
+        return !hold.allowsGentle || plan.isEmpty || !Set(running).isSubset(of: plan)
     }
 
     public static func leftOut(loads: [[String]?], areas: Set<PainArea>) -> Set<Int> {

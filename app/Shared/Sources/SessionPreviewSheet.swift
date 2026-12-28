@@ -468,8 +468,10 @@ struct SessionPreviewSheet: View {
     private func readFullVersion(_ athlete: Athlete) {
         full = nil
         switchable = false
-        guard isTodaysPick, TodaysPain.areas().isEmpty, PainFollowUp.returning().isEmpty, IllnessReturn.day() == nil,
-              IllnessStore.answer().map({ $0 == .no }) ?? true, TodayEngine.trainingHold() == nil, let type = session.decision?.sessionType else { return }
+        guard isTodaysPick,
+              TrainingGate.offersFullVersion(illness: IllnessStore.answer(), hurting: TodaysPain.areas(), easing: PainFollowUp.returning(),
+                                             backFromIllness: IllnessReturn.day() != nil, hold: TodayEngine.trainingHold()),
+              let type = session.decision?.sessionType else { return }
         let on = ReadinessOverride.isOn()
         guard on || DailyLoop.todayBand(athlete) != nil else { return }
         guard let other = Self.build(athlete: athlete, catalogue: catalogue, full: !on), other.decision?.sessionType == type else { return }

@@ -471,7 +471,7 @@ struct WatchMoreView: View {
         .sheet(isPresented: $askingPain) {
             NavigationStack {
                 if let painArea {
-                    WatchStopPrompt(area: painArea, headEnds: painArea == .head) {
+                    WatchStopPrompt(area: painArea) {
                         askingPain = false
                         self.painArea = nil
                     }

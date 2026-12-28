@@ -102,6 +102,8 @@ public enum LocalWipe {
             for key in defaults.dictionaryRepresentation().keys { defaults.removeObject(forKey: key) }
         }
         for (key, value) in kept { defaults.set(value, forKey: key) }
+        // Pain the Watch still holds from this athlete is never filed for the next one (S3).
+        WatchPain.forgetAthletes(defaults)
         // iOS's own texts and dates follow the language chosen in the app (`AppLanguage.set` keeps both), never one
         // nobody chose.
         if let language = defaults.string(forKey: AppLanguage.storageKey) { defaults.set([language], forKey: "AppleLanguages") }
