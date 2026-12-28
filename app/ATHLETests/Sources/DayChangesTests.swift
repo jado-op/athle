@@ -684,6 +684,24 @@ final class DayChangesTests: XCTestCase {
             + "decision \(decided.map { "\($0.0.sessionType) \($0.0.reasons.map(\.rawValue))" } ?? "none")"
     }
 
+    /// "Didn't go", then practice after all: the later word counts, trying it saves nothing, and Undo brings "Didn't go" back.
+    func testPracticeAfterAllCountsAfterDidntGo() async throws {
+        let library = try library(), athlete = try athlete(), key = DayKey.of(.now)
+        PracticeOverride.set(false, on: key)
+        EveningPractice.setSkipped(true, on: key)
+        XCTAssertNil(TodayEngine.practiceRead(on: .now))
+        let change = [DayChange(.practice(on: true), day: day(0))]
+        let shown = await DayChanges.preview(change, athlete: athlete, catalogue: library)
+        XCTAssertTrue(EveningPractice.skipped(on: key), "only looking took \"Didn't go\" away")
+        XCTAssertEqual(PracticeOverride.hasPractice(on: key), false)
+        XCTAssertTrue(shown.after.day(.now)?.items.contains { $0.kind == .practice } ?? false)
+        DayChanges.keep(change)
+        XCTAssertNotNil(TodayEngine.practiceRead(on: .now), "the plan still reads the day without practice")
+        XCTAssertTrue(DayChanges.takeBack(try XCTUnwrap(DayChanges.last)))
+        XCTAssertTrue(EveningPractice.skipped(on: key))
+        XCTAssertNil(TodayEngine.practiceRead(on: .now))
+    }
+
     /// Practice is off: the plan is the same whether the team calendar or the athlete says it.
     func testACancelledPracticeCountsTheSameWhoeverSaysIt() throws {
         let library = try library(), athlete = try athlete()
