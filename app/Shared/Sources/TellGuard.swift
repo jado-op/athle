@@ -249,6 +249,35 @@ public enum TellGuard {
                        options: .regularExpression) != nil
     }
 
+    private static let lengthPattern = #"(?:only |just |about |nur |etwa |noch )*(?:\d{1,3} ?(?:minutes|minute|mins|min|minuten|hours|hour|h|stunden|stunde)\b|half an hour|an hour|(?:eine )?halbe stunde|eine stunde)"#
+
+    /// "Practice is only 45 minutes today", "Training dauert nur 45 Minuten": how long practice is. The app doesn't plan with
+    /// that, and it is never the athlete's own time, so the words are shown as not used.
+    static func practiceLength(_ sentence: String, takesPlace: Bool) -> String? {
+        guard !lengthSaysWhen(sentence), !isUntilPractice(sentence), !isCondition(sentence),
+              takesPlace || sentence.range(of: #"\b(practice|dry ?land)( \w+){0,2}? (is|lasts|takes|goes|runs|will be|will only be|got cut|is cut)\b|\btraining( \w+)? (dauert|geht|lasts)\b"#,
+                             options: .regularExpression) != nil,
+              let found = sentence.range(of: lengthPattern, options: .regularExpression) else { return nil }
+        return String(sentence[found])
+    }
+
+    /// "Practice is done": the time after it is the athlete's own.
+    static func practiceIsOver(_ sentence: String) -> Bool {
+        practiceEndedEarly(sentence) || sentence.range(of: #"\b(done|over|finished|vorbei|fertig|zu ende)\b"#, options: .regularExpression) != nil
+    }
+
+    /// "…, only 45 minutes": nothing but a length, so it belongs to what was named just before it.
+    static func isOnlyALength(_ sentence: String) -> Bool {
+        sentence.range(of: "^" + lengthPattern + "( long| lang)?( today| heute)?$", options: .regularExpression) != nil
+    }
+
+    /// "No gym tomorrow but I can run", "…, aber es gibt einen Pool": what the athlete can do instead.
+    static func insteadPart(_ sentence: String) -> String? {
+        guard let found = sentence.range(of: #"\b(but|aber)\s+(?=(i|we|ich|wir|there|es|da)\b)(?=.*\b(can|could|have|got|is|are|kann|könnte|habe|hab|haben|gibt|ist)\b)"#,
+                                         options: .regularExpression) else { return nil }
+        return String(sentence[found.upperBound...])
+    }
+
     /// "No gym until then": until the day just named.
     static func isUntilThen(_ sentence: String) -> Bool {
         sentence.range(of: #"\b(until|till|til|before) (then|that)\b|\bbis dahin\b"#, options: .regularExpression) != nil
@@ -327,12 +356,27 @@ public enum TellGuard {
             let left = text.substring(with: NSRange(location: from, length: match.range.location - from))
             let right = text.substring(from: match.range.location + match.range.length)
             // "Dry land was brutal and I have 20 minutes left": what somebody has left is always its own thing.
+            // "Practice today is 2 hours and tomorrow is off": the second half is still about practice, on its own day.
+            // "Practice today and tomorrow is off" stays whole: both days are off.
+            if let day = anotherDayOff(right), left.range(of: #"\b(practice|training)\b.*\b(is|ist|on|normal|as usual|wie immer|findet)\b"#, options: .regularExpression) != nil {
+                parts.append(left)
+                parts.append("practice " + day)
+                return parts.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            }
             guard (namesOwnThing(left) && namesOwnThing(firstClause(right))) || saysTimeLeft(firstClause(right)), !isOneLength(left, right) else { continue }
             parts.append(left)
             from = match.range.location + match.range.length
         }
         parts.append(text.substring(from: from))
         return parts.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
+
+    /// "tomorrow is off", "on Friday it's cancelled", "morgen fällt aus": a day and that it's off, nothing else.
+    private static func anotherDayOff(_ text: String) -> String? {
+        let day = #"(on |am )?(today|tomorrow|heute|morgen|monday|tuesday|wednesday|thursday|friday|saturday|sunday|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)"#
+        guard text.range(of: "^" + day + #"( it)?('s| is| ist| fällt)( it)? (off|cancelled|canceled|aus|abgesagt|frei)$"#, options: .regularExpression) != nil,
+              let found = text.range(of: "^" + day, options: .regularExpression) else { return nil }
+        return String(text[found]) + " is cancelled"
     }
 
     /// "An hour and 15 minutes" is one length, not two.

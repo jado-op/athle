@@ -183,6 +183,8 @@ public enum TellParser {
         var lastDays: (sentence: Int, days: [Date])?
         // The sentence that said practice is on: a bare length beside it is practice's own.
         var practiceOnIn: Int?
+        /// The sentence whose last clause was about a practice that takes place.
+        var practiceSaidIn: Int?
         var reported = false
 
         for (index, sentence) in sentences.enumerated() {
@@ -443,7 +445,19 @@ public enum TellParser {
             let practiceHere = practiceChange(words, sentence)
             let bare = session == nil && !reported && practiceOnIn != sameSentence[index]
                 ? TellGuard.bareDuration(sentence, corrects: corrects).flatMap { minutesAvailable("only " + $0, ["only"] + tokens($0)) } : nil
-            let free: Int? = if practiceHere == false {
+            // Practice's own length, said with it or right after it ("practice is at 5 today, only 45 minutes").
+            let practiceLength = report || practiceHere == false ? nil : TellGuard.practiceLength(sentence, takesPlace: practiceHere == true)
+                ?? (practiceSaidIn == sameSentence[index] && TellGuard.isOnlyALength(sentence) ? sentence : nil)
+            if let practiceLength {
+                // The whole sentence when nothing else in it counts, so the words make sense on their own.
+                let line = practiceHere == true ? practiceLength : sentence
+                unread.append(line)
+                unsure.append(line)
+                understood = true
+            }
+            practiceSaidIn = !report && practiceHere != false && !pastPractice(words, sentence) && !TellGuard.practiceIsOver(sentence)
+                && containsAny(words, sentence, ["practice"]) && !TellGuard.isUntilPractice(sentence) ? sameSentence[index] : nil
+            let free: Int? = if practiceLength != nil { nil } else if practiceHere == false {
                 TellGuard.lengthSaysWhen(sentence) || pastPractice(words, sentence) || TellGuard.isCondition(sentence) ? nil : length(sentence, words)
             } else if !report, practiceHere == nil, !containsAny(words, sentence, ["practice"]) || TellGuard.isUntilPractice(sentence) {
                 minutesAvailable(sentence, words) ?? bare
@@ -557,6 +571,13 @@ public enum TellParser {
                 for (keys, goal) in goalWords where containsAny(words, sentence, keys) && !goals.contains(goal) {
                     goals.append(goal)
                 }
+            }
+
+            // "No gym tomorrow but I can run": the first half counts, the second is shown as not used.
+            if proposals.count > before, let instead = TellGuard.insteadPart(sentence), !TellGuard.canTrain(instead),
+               !proposals.dropFirst(before).contains(where: { if case .equipment = $0 { true } else { false } }) {
+                let alone = parse(instead, now: now, calendar: calendar, locale: locale)
+                if alone.proposals.isEmpty, alone.moves.isEmpty, alone.needs.isEmpty, alone.safety == nil { unread.append(instead) }
             }
 
             if proposals.count == before && goals.count == goalsBefore && !understood && !isSmallTalk(words) {

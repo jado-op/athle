@@ -687,4 +687,36 @@ final class TellParserTests: XCTestCase {
         XCTAssertEqual(both.proposals, [])
         XCTAssertEqual(both.conflicts.count, 2)
     }
+
+    /// Practice's own length is never the athlete's free time, and what isn't used is said.
+    func testHowLongPracticeIsIsNotFreeTime() {
+        for (said, left) in [("Practice is only 45 minutes today", "only 45 minutes"), ("Practice is 45 minutes today", "practice is 45 minutes today"),
+                             ("Practice is at 5 today and only 45 minutes", "only 45 minutes"),
+                             ("Training dauert heute nur 45 Minuten", "training dauert heute nur 45 minuten")] {
+            let result = TellParser.parse(said, now: now, calendar: calendar)
+            XCTAssertFalse(result.proposals.contains { if case .time = $0 { true } else { false } }, said)
+            XCTAssertTrue(result.unread.contains(left), "\(said): \(result.unread)")
+        }
+        for said in ["Practice is done, only 45 minutes today", "Practice was hard, only 45 minutes today", "Practice is 1 hour, I have 45 minutes"] {
+            XCTAssertTrue(TellParser.parse(said, now: now, calendar: calendar).proposals.contains { if case .time(_, 45) = $0 { true } else { false } }, said)
+        }
+    }
+
+    func testWhatTheyCanDoInsteadIsNotDropped() {
+        let run = TellParser.parse("No gym tomorrow but I can run", now: now, calendar: calendar)
+        XCTAssertEqual(run.proposals.count, 1)
+        XCTAssertEqual(run.unread, ["i can run"])
+        XCTAssertEqual(TellParser.parse("Kein Gym morgen, aber ich kann laufen", now: now, calendar: calendar).unread, ["ich kann laufen"])
+        XCTAssertEqual(TellParser.parse("No gym today but I have dumbbells", now: now, calendar: calendar).unread, [], "the dumbbells are used")
+    }
+
+    func testTheSecondDayThatIsOffIsTheOneNamed() {
+        func off(_ text: String) -> [Date] {
+            TellParser.parse(text, now: now, calendar: calendar).proposals.compactMap { if case .practice(let day, _, false) = $0 { calendar.startOfDay(for: day) } else { nil } }
+        }
+        let today = calendar.startOfDay(for: now), tomorrow = calendar.date(byAdding: .day, value: 1, to: today)!
+        XCTAssertEqual(off("Practice today is 2 hours and tomorrow is off"), [tomorrow])
+        XCTAssertEqual(off("Practice is on today but tomorrow it's cancelled"), [tomorrow])
+        XCTAssertEqual(off("Practice today and tomorrow is off"), [today, tomorrow])
+    }
 }

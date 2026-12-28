@@ -49,20 +49,20 @@ public enum TellSpelling {
     abbekommen about actually alla allenamento amiga amigo anstatt aplazado around asking atemnot attend aufgehört bedeutet \
     been beim bekomme bekommen bereits bewusstlos blacked blow boyfriend breath breathe breathing brother brought bruder \
     brustschmerz cabe cabeza cambiado cancelad cancelado carrera case changed collided collision colpo come commotion \
-    commozione concuss conmoci consciousness correction coup cousin crowded dafür dahin daily delete desmaiei desmay didnt \
-    dije dizzy does doing dolor dolore done duele each eher einen either elbowed ended endete entra entschuldigung entweder \
-    etwa eventuell every examen fainted fainting falls father fell forward freund freundin friend friends früher gefahren \
-    gefallen gefragt gehen gehoben geknallt gesagt geschlafen getroffen gimnasio girlfriend golpe grandma grandpa halt \
-    headache headaches heißt hermana hermano ignore instead jeden jetzt keep kick kicked knocked know kopfschmerzen \
-    kopfstoß kopfweh kriege kürzer kürzeres landed luft mach mache machs madre mama manage mareada mareado maybe mean \
-    meaning meinte message might mind minutos miss missing mitspieler mitspielerin mother moves movido mutter nauseous \
-    nement never niente nimm nuestra nuestro nunca ohnmächtig packed padre pancada papa para partido pass passed pecho \
-    peito perhaps pero petto playing poitrine possibly probably puedo pushed quatsch quick rather raus remove reschedule \
-    rescheduled respirar revert roommate rückgängig said schaffe schluss schmerze schon schwester schwindelig schwindlig \
-    scratch shifted shorter significa sister smashed something sondern sooner sorry spend spielen später squeeze \
-    stattdessen stopped svenut tackle tackled teammate teammates tengo tenho testa than thing torneo treino trouble täglich \
-    umgekippt unconscious ungefähr unless unser unsere uten utes vanoui vater vergiss verlegt verpasse viaje vielleicht \
-    voll vomited vorverlegt wait wasn weiß weniger wissen wollte zurück änderung übel überfüllt
+    commozione concuss conmoci consciousness correction coup cousin crowded dafür dahin daily dauert delete desmaiei desmay \
+    didnt dije dizzy does doing dolor dolore done duele each eher einen either elbowed ended endete entra entschuldigung \
+    entweder etwa eventuell every examen fainted fainting falls father fell forward freund freundin friend friends früher \
+    gefahren gefallen gefragt gehen gehoben geknallt gesagt geschlafen getroffen gimnasio girlfriend goes golpe grandma \
+    grandpa halt headache headaches heißt hermana hermano ignore instead jeden jetzt keep kick kicked knocked know \
+    kopfschmerzen kopfstoß kopfweh kriege kürzer kürzeres landed lang lasts luft mach mache machs madre mama manage mareada \
+    mareado maybe mean meaning meinte message might mind minutos miss missing mitspieler mitspielerin mother moves movido \
+    mutter nauseous nement never niente nimm nuestra nuestro nunca ohnmächtig packed padre pancada papa para partido pass \
+    passed pecho peito perhaps pero petto playing poitrine possibly probably puedo pushed quatsch quick rather raus remove \
+    reschedule rescheduled respirar revert roommate runs rückgängig said schaffe schluss schmerze schon schwester \
+    schwindelig schwindlig scratch shifted shorter significa sister smashed something sondern sooner sorry spend spielen \
+    später squeeze stattdessen stopped svenut tackle tackled takes teammate teammates tengo tenho testa than thing torneo \
+    treino trouble täglich umgekippt unconscious ungefähr unless unser unsere usual uten utes vanoui vater vergiss verlegt \
+    verpasse viaje vielleicht voll vomited vorverlegt wait wasn weiß weniger wissen wollte zurück änderung übel überfüllt
     """
 
     /// Words used inside the parser's functions rather than its lists.
