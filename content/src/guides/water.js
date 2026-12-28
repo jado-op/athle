@@ -12,26 +12,26 @@ export const WATER = [
     succeed: [
       { title: 'Technique beats effort', body: 'A long, efficient stroke with good body position saves energy. Drills matter as much as distance.' },
       { title: 'Starts, turns and underwaters', body: 'In short-course races, a big part of the time is off the walls. Train starts, turns and streamlines.' },
-      { title: 'Dryland strength', body: 'Strength and power out of the water improve starts and turns and protect the shoulder.' },
+      { title: 'Strength on land', body: 'Strength and power out of the water improve starts and turns and protect the shoulder.' },
       { title: 'Watch the volume', body: 'Shoulder pain in swimmers tracks how much you swim. Build up gradually and cut back when it hurts.' },
     ],
     season: {
-      off: 'Short break, then aerobic base, technique and dryland strength.',
+      off: 'Short break, then endurance, technique and strength on land.',
       pre: 'Volume builds; race-pace work begins.',
-      in: 'Race-pace sets, dryland maintained, taper before championships.',
+      in: 'Race-pace sets, strength on land maintained, less training before championships.',
     },
     gym: {
-      focus: ['Shoulder (rotator cuff and shoulder blade)', 'Core and streamline', 'Leg power for starts and turns', 'Thoracic mobility'],
+      focus: ['Shoulders and shoulder blades', 'Core and streamline', 'Leg power for starts and turns', 'Upper-back mobility'],
       exercises: ['band-external-rotation', 'prone-y-t-w-raise', 'serratus-wall-slide', 'hollow-hold', 'box-jump', 'thoracic-open-book'],
     },
     injuries: [
-      { area: 'Shoulder', body: 'Swimmer\'s shoulder is mostly a tendon overuse problem linked to volume. Strengthen the cuff and shoulder blade, and manage yardage.', exercises: ['band-external-rotation', 'prone-y-t-w-raise', 'scapular-wall-slide', 'serratus-wall-slide'] },
+      { area: 'Shoulder', body: 'Swimmer\'s shoulder is mostly a tendon overuse problem linked to how much you swim. Strengthen the small muscles around the shoulder and the shoulder blade, and manage the distance.', exercises: ['band-external-rotation', 'prone-y-t-w-raise', 'scapular-wall-slide', 'serratus-wall-slide'] },
       { area: 'Knees (breaststroke)', body: 'The whip kick stresses the inside of the knee. Hip strength and a gradual build-up of breaststroke kick help.', exercises: ['lateral-band-walk', 'adductor-squeeze'] },
       { area: 'Lower back (butterfly and diving)', body: 'Arching and landing load the back; core control protects it.', exercises: ['dead-bug', 'bird-dog', 'hollow-hold'] },
     ],
     positions: {
       sprinter: 'Power, starts and turns, and race-pace speed.',
-      distance: 'A big aerobic base, pacing and an efficient stroke.',
+      distance: 'A lot of endurance, pacing and an efficient stroke.',
       diver: 'Take-off power, body control in the air and a tight entry.',
     },
     mindset: ['Break long sets into pieces: one length at a time.', 'Race day: stick to your warm-up routine and focus on your lane.'],
@@ -41,7 +41,7 @@ export const WATER = [
       { type: 'trueFalse', statement: 'Shoulder pain in swimmers is linked to how much they swim.', answer: true, explain: 'It tracked hours and distance swum.' },
       { type: 'choice', prompt: 'What matters as much as distance swum?', options: ['Technique drills', 'Swimsuit colour', 'Pool temperature'], answer: 0, explain: 'Efficient technique saves energy.' },
       { type: 'choice', prompt: 'Which kick can stress the inside of the knee?', options: ['Breaststroke', 'Flutter', 'Dolphin'], answer: 0, explain: 'The whip kick loads the knee ligament.' },
-      { type: 'trueFalse', statement: 'Dryland training is useless for swimmers.', answer: false, explain: 'It improves starts, turns and shoulder health.' },
+      { type: 'trueFalse', statement: 'Strength training on land is useless for swimmers.', answer: false, explain: 'It improves starts, turns and shoulder health.' },
     ],
   },
   {
@@ -56,7 +56,7 @@ export const WATER = [
     succeed: [
       { title: 'Eggbeater legs', body: 'A strong eggbeater keeps you high in the water for shots, blocks and passes. Hip and leg strength help.' },
       { title: 'Sprint swimming', body: 'Counterattacks are won by the fastest swimmers — head-up freestyle speed.' },
-      { title: 'Shoulder care', body: 'Throwing plus swimming means a lot of shoulder load. Cuff and shoulder blade training every week.' },
+      { title: 'Shoulder care', body: 'Throwing plus swimming is a lot of work for the shoulder. Train the shoulder blade and the small muscles around the shoulder every week.' },
       { title: 'Strength for position', body: 'Holding position against a defender needs full-body strength.' },
     ],
     season: {
@@ -65,7 +65,7 @@ export const WATER = [
       in: 'Short strength sessions and shoulder care.',
     },
     gym: {
-      focus: ['Shoulder care', 'Hip and leg strength (eggbeater)', 'Rotational power', 'Upper-body pull'],
+      focus: ['Shoulder care', 'Hip and leg strength (eggbeater)', 'Power from turning your body', 'Upper-body pull'],
       exercises: ['band-external-rotation', 'face-pull', 'goblet-squat', 'adductor-squeeze', 'med-ball-rotational-throw', 'pull-up'],
     },
     injuries: [
@@ -89,20 +89,20 @@ export const WATER = [
     headline: 'Rowing is a full-body endurance sport where power comes from the legs — and the back needs to be looked after.',
     demands: [
       { label: 'Race', value: '2000 m (about 6–8 minutes)' },
-      { label: 'Energy', value: 'Mostly aerobic, with a big power demand' },
+      { label: 'Energy', value: 'Mostly endurance, with a lot of power' },
       { label: 'Stroke', value: 'Legs, then back, then arms' },
       { label: 'Training', value: 'High volume on water and ergometer' },
     ],
     succeed: [
       { title: 'Legs, back, arms', body: 'Most power comes from the leg drive. Squats and deadlifts build it; good sequencing uses it.' },
-      { title: 'Aerobic base', body: 'Lots of steady rowing builds the engine for 2000 m. Hard pieces are a small part of the week.' },
+      { title: 'Endurance', body: 'Lots of steady rowing builds the engine for 2000 m. Hard pieces are a small part of the week.' },
       { title: 'Protect the back', body: 'Low back pain is the most common rowing problem. Learn good technique, manage volume, and keep hips mobile.' },
       { title: 'Crew rhythm', body: 'Boat speed comes from rowing together. Timing matters as much as power.' },
     ],
     season: {
       off: 'Erg and cross-training base; strength phase.',
       pre: 'Water volume, technique and pieces.',
-      in: 'Race preparation, strength maintained, taper for regattas.',
+      in: 'Race preparation, strength maintained, less training before regattas.',
     },
     gym: {
       focus: ['Leg drive (squat, deadlift)', 'Back endurance', 'Hip mobility', 'Upper-back pull'],
@@ -121,7 +121,7 @@ export const WATER = [
       { type: 'choice', prompt: 'Where does most rowing power come from?', options: ['Legs', 'Arms', 'Wrists'], answer: 0, explain: 'Legs, then back, then arms.' },
       { type: 'trueFalse', statement: 'Low back pain is the most common rowing problem.', answer: true, explain: 'Technique and load management help prevent it.' },
       { type: 'choice', prompt: 'What causes rib stress injuries?', options: ['Big jumps in training volume', 'Too much sleep', 'Warm-ups'], answer: 0, explain: 'Build up gradually.' },
-      { type: 'trueFalse', statement: 'Most rowing training should be all-out pieces.', answer: false, explain: 'Steady rowing builds the aerobic base.' },
+      { type: 'trueFalse', statement: 'Most rowing training should be all-out pieces.', answer: false, explain: 'Steady rowing builds endurance.' },
     ],
   },
 ];

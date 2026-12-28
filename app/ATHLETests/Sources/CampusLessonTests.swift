@@ -34,8 +34,8 @@ final class CampusListAndPlayerTests: XCTestCase {
         for lesson in campusTopics.flatMap(\.lessons) {
             guard let rich = CampusPackStore.lesson(lesson.id) else { continue }
             rebuilt += 1
-            XCTAssertEqual(lesson.title, rich.title, lesson.id)
-            XCTAssertEqual(lesson.minutes, rich.minutes, lesson.id)
+            XCTAssertEqual(lesson.title, rich.shownTitle, lesson.id)
+            XCTAssertEqual(lesson.minutes, rich.short.minutes, lesson.id)
         }
         XCTAssertGreaterThan(rebuilt, 50)
         XCTAssertEqual(CampusCatalog.visibleIDs, Set(campusTopics.flatMap(\.lessons).map(\.id)))
@@ -104,7 +104,7 @@ final class CampusListAndPlayerTests: XCTestCase {
 
     func testAShortNightIsSaidWithItsTwoNumbers() {
         let pick = CampusRecommend.pick(body: .init(lastNight: 5, usualNight: 8), day: .init())
-        XCTAssertEqual(pick?.reason, "You slept \(BodyScores.hours(5)). Your usual is \(BodyScores.hours(8)).")
+        XCTAssertEqual(pick?.reason, "You slept \(BodyScores.hours(5)). You usually sleep \(BodyScores.hours(8)).")
     }
 }
 

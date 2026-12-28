@@ -881,7 +881,9 @@ public extension CampusRichLesson {
         }
         if let example { sections.append(example) }
         let keep = Array(([closing] + reveals.map(Optional.some) + [bestWhy]).compactMap { $0 }.prefix(3))
-        return CampusLesson(id: id, title: title, minutes: minutes, sections: sections, takeaways: keep)
+        // The title and the length of the page that opens (B131, F205); the title it was written with stays the first heading,
+        // so search and Tell still find it.
+        return CampusLesson(id: id, title: shownTitle, minutes: short.minutes, sections: sections, takeaways: keep)
     }
 
     /// Short text a screen reader or search can use.

@@ -6,32 +6,32 @@ export const SNOW_ICE = [
     demands: [
       { label: 'Shift length', value: '30–60 seconds, then 2–4 minutes rest' },
       { label: 'Key qualities', value: 'Skating power, repeated sprints, body contact' },
-      { label: 'Movement', value: 'Lateral push-off from bent hips and knees' },
+      { label: 'Movement', value: 'Pushing off to the side from bent hips and knees' },
       { label: 'Contact', value: 'Checking (age-dependent), boards, sticks, puck' },
     ],
     succeed: [
-      { title: 'Stride power', body: 'Skating speed comes from pushing sideways and back from a deep knee bend. Single-leg and lateral strength build it.' },
+      { title: 'Stride power', body: 'Skating speed comes from pushing sideways and back from a deep knee bend. Strength on one leg and to the side builds it.' },
       { title: 'Short, hard shifts', body: 'Conditioning should match shifts: 30–60 second efforts with rest, not long jogs.' },
-      { title: 'Strong groins', body: 'Adductor strains are common in hockey. A pre-season adductor programme cut them from 3.2 to 0.7 per 1000 game exposures in pro players.' },
+      { title: 'Strong groins', body: 'Groin strains are common in hockey. Training the inner thigh before the season cut them from 3.2 to 0.7 per 1000 game exposures in pro players.' },
       { title: 'Puck skills', body: 'Stickhandling and shooting at home (off-ice) add thousands of reps.' },
       { title: 'Head up', body: 'Keep your head up along the boards; checking from behind is the most dangerous hit.' },
     ],
     season: {
-      off: 'Strength (single-leg, lateral), power, aerobic base; rest from skating for a few weeks.',
-      pre: 'Skating power, shift conditioning, adductor programme.',
+      off: 'Strength (on one leg, to the side), power, endurance; rest from skating for a few weeks.',
+      pre: 'Skating power, efforts as long as a shift, inner thigh training.',
       in: 'Two short strength sessions; groin and hip care.',
     },
     gym: {
-      focus: ['Lateral power', 'Single-leg strength', 'Adductor strength', 'Hip mobility', 'Neck strength'],
+      focus: ['Pushing off to the side', 'Single-leg strength', 'Strong inner thigh', 'Hip mobility', 'Neck strength'],
       exercises: ['lateral-bound', 'skater-hops', 'bulgarian-split-squat', 'copenhagen-plank', 'adductor-squeeze', 'neck-isometrics'],
     },
     injuries: [
-      { area: 'Groin and hips', body: 'Skating loads the adductors. Strengthen them before and during the season.', exercises: ['copenhagen-plank', 'adductor-squeeze', 'lateral-lunge', '90-90-hip-switch'] },
+      { area: 'Groin and hips', body: 'Skating works the inner thigh hard. Strengthen it before and during the season.', exercises: ['copenhagen-plank', 'adductor-squeeze', 'lateral-lunge', '90-90-hip-switch'] },
       { area: 'Head (concussion)', body: 'Head up, no hits from behind, and out the same day if in doubt.', exercises: ['neck-isometrics', 'band-neck-extension'] },
-      { area: 'Shoulders', body: 'Boards and falls: strengthen the cuff and upper back.', exercises: ['band-external-rotation', 'face-pull'] },
+      { area: 'Shoulders', body: 'Boards and falls: strengthen the upper back and the small muscles around the shoulder.', exercises: ['band-external-rotation', 'face-pull'] },
     ],
     positions: {
-      goaltender: 'Hip mobility, lateral push power and reaction speed; protect the hips from overuse.',
+      goaltender: 'Mobile hips, power to push to the side and reaction speed; protect the hips from overuse.',
       defence: 'Backwards skating, pivots, strong in front of the net and a hard first pass.',
       forward: 'Explosive first strides, puck protection and quick release.',
     },
@@ -39,9 +39,9 @@ export const SNOW_ICE = [
     fuel: 'A carb-rich meal before games, fluids during intermissions — you sweat a lot under the gear.',
     sources: ['hockeyAdductor', 'concussion', 'copenhagen'],
     quiz: [
-      { type: 'trueFalse', statement: 'A pre-season adductor programme cut groin strains in hockey players.', answer: true, explain: 'From 3.2 to 0.7 per 1000 game exposures.' },
+      { type: 'trueFalse', statement: 'Training the inner thigh before the season cut groin strains in hockey players.', answer: true, explain: 'From 3.2 to 0.7 per 1000 game exposures.' },
       { type: 'choice', prompt: 'How long is a typical hockey shift?', options: ['30–60 seconds', '5 minutes', '15 minutes'], answer: 0, explain: 'Short, hard efforts with rest.' },
-      { type: 'choice', prompt: 'Which direction does a skating stride push?', options: ['Sideways and back', 'Straight down', 'Forward'], answer: 0, explain: 'Lateral strength builds stride power.' },
+      { type: 'choice', prompt: 'Which direction does a skating stride push?', options: ['Sideways and back', 'Straight down', 'Forward'], answer: 0, explain: 'Strength to the side builds stride power.' },
       { type: 'trueFalse', statement: 'Long slow jogs are the best hockey conditioning.', answer: false, explain: 'Match the shift: short, hard efforts.' },
     ],
   },
@@ -61,12 +61,12 @@ export const SNOW_ICE = [
       { title: 'Wear a helmet', body: 'Helmets lowered head injuries by about a third in skiers and snowboarders, without raising neck injuries.' },
     ],
     season: {
-      off: 'Summer: strength, power and aerobic base; mountain biking and agility work.',
-      pre: 'Autumn: dryland intensity rises, first on-snow camps.',
+      off: 'Summer: strength, power and endurance; mountain biking and agility work.',
+      pre: 'Autumn: training off the snow gets harder, first on-snow camps.',
       in: 'Short strength sessions to keep leg strength through a long season.',
     },
     gym: {
-      focus: ['Leg strength (squat, split squat, isometrics)', 'Hamstrings (ACL protection)', 'Balance', 'Core'],
+      focus: ['Leg strength (squat, split squat, holds)', 'Strong back of the thigh, to protect your knees', 'Balance', 'Core'],
       exercises: ['barbell-back-squat', 'wall-sit', 'bulgarian-split-squat', 'nordic-hamstring-curl', 'single-leg-balance-reach', 'lateral-bound'],
     },
     injuries: [
@@ -81,7 +81,7 @@ export const SNOW_ICE = [
     quiz: [
       { type: 'trueFalse', statement: 'Helmets lower head injuries in skiers without raising neck injuries.', answer: true, explain: 'A meta-analysis found about a third fewer head injuries.' },
       { type: 'choice', prompt: 'Which is the most serious common skiing knee injury?', options: ['ACL tear', 'Bruised shin', 'Blister'], answer: 0, explain: 'Strong hamstrings and correct bindings help.' },
-      { type: 'choice', prompt: 'Which exercise builds strength for holding a low position?', options: ['Wall-sit', 'Bicep curl', 'Neck roll'], answer: 0, explain: 'Isometric leg strength holds the turn.' },
+      { type: 'choice', prompt: 'Which exercise builds strength for holding a low position?', options: ['Wall-sit', 'Bicep curl', 'Neck roll'], answer: 0, explain: 'Legs strong enough to hold the position carry you through the turn.' },
       { type: 'trueFalse', statement: 'You should hold onto your pole when you fall.', answer: false, explain: 'Let go to protect your thumb.' },
     ],
   },
@@ -106,7 +106,7 @@ export const SNOW_ICE = [
       in: 'Short strength sessions; keep up wrist and knee protection.',
     },
     gym: {
-      focus: ['Leg strength and endurance', 'Balance', 'Rotational control', 'Landing mechanics'],
+      focus: ['Leg strength and endurance', 'Balance', 'Control when you turn', 'Landing well'],
       exercises: ['goblet-squat', 'wall-sit', 'single-leg-balance-reach', 'drop-landing-stick', 'landmine-rotation', 'box-jump'],
     },
     injuries: [

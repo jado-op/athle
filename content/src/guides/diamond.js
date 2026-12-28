@@ -2,15 +2,15 @@
 export const DIAMOND = [
   {
     slug: 'baseball',
-    headline: 'Baseball is short, explosive actions — throwing, swinging and sprinting — built on rotational power and a healthy arm.',
+    headline: 'Baseball is short, explosive actions — throwing, swinging and sprinting — built on power from turning your body and a healthy arm.',
     demands: [
       { label: 'Action', value: 'Bursts of 1–5 seconds' },
-      { label: 'Key qualities', value: 'Rotational power, arm health, first-step speed' },
+      { label: 'Key qualities', value: 'Power from turning, a healthy arm, a fast first step' },
       { label: 'Throwing', value: 'Pitchers: 70–100+ pitches per start' },
       { label: 'Contact', value: 'Minimal (collisions at bases)' },
     ],
     succeed: [
-      { title: 'Power comes from the hips', body: 'Bat speed and throwing velocity start with the legs and hips rotating. Train rotational throws and lower-body power.' },
+      { title: 'Power comes from the hips', body: 'Bat speed and throwing velocity start with the legs and hips turning. Train throws that turn your body, and leg power.' },
       { title: 'Protect the arm', body: 'Respect pitch counts and rest days. Pitching more than 100 innings in a year made serious injury 3.5 times more likely in a 10-year study.' },
       { title: 'Don\'t pitch year-round', body: 'Take at least 2–3 months a year off from competitive throwing, and never pitch with arm fatigue.' },
       { title: 'Short-sprint speed', body: 'Home to first is under 5 seconds. Acceleration training helps on the bases and in the field.' },
@@ -22,12 +22,12 @@ export const DIAMOND = [
       in: 'Short strength and arm-care sessions; follow pitch count rules.',
     },
     gym: {
-      focus: ['Rotational power', 'Shoulder and elbow care', 'Lower-body strength', 'First-step speed'],
+      focus: ['Power from turning your body', 'Shoulder and elbow care', 'Lower-body strength', 'First-step speed'],
       exercises: ['med-ball-rotational-throw', 'band-external-rotation', 'trap-bar-deadlift', 'split-squat', 'prone-y-t-w-raise', 'acceleration-wall-drill'],
     },
     injuries: [
       { area: 'Elbow and shoulder', body: 'Overuse from throwing too much. Follow pitch counts, rest days and no pitching on consecutive days.', exercises: ['band-external-rotation', 'sleeper-stretch', 'prone-y-t-w-raise', 'serratus-wall-slide'] },
-      { area: 'Hamstrings', body: 'Sprinting out of the box; keep eccentric hamstring strength up.', exercises: ['nordic-hamstring-curl', 'single-leg-rdl'] },
+      { area: 'Hamstrings', body: 'Sprinting out of the box; keep the back of the thigh strong.', exercises: ['nordic-hamstring-curl', 'single-leg-rdl'] },
     ],
     positions: {
       pitcher: 'Arm care every day, pitch counts, and leg drive into a stable front side.',
@@ -50,27 +50,27 @@ export const DIAMOND = [
     headline: 'Softball is explosive and fast — a shorter field means quicker reactions, and power comes from the hips.',
     demands: [
       { label: 'Action', value: 'Bursts of 1–5 seconds' },
-      { label: 'Key qualities', value: 'Rotational power, reaction, first-step speed' },
+      { label: 'Key qualities', value: 'Power from turning, reaction, a fast first step' },
       { label: 'Pitching', value: 'Windmill — many pitches, several games a weekend' },
       { label: 'Contact', value: 'Minimal' },
     ],
     succeed: [
-      { title: 'Rotational power', body: 'Hitting and throwing speed come from legs and hips. Med ball throws and strong legs pay off.' },
+      { title: 'Power from turning your body', body: 'Hitting and throwing speed come from legs and hips. Med ball throws and strong legs pay off.' },
       { title: 'Pitchers need care too', body: 'Windmill pitching is less stressful on the elbow than overhand, but shoulder and back overuse is common. Track your pitches and rest.' },
       { title: 'React faster', body: 'The pitch arrives very fast from a short distance. Tracking drills and seeing lots of live pitching help.' },
       { title: 'Short sprint speed', body: 'Bases are 60 ft apart: acceleration wins infield hits and steals.' },
     ],
     season: {
-      off: 'Strength and power, arm care, aerobic base.',
+      off: 'Strength and power, arm care, endurance.',
       pre: 'Build throwing and pitching volume gradually.',
       in: 'Short strength sessions and arm care between tournaments.',
     },
     gym: {
-      focus: ['Rotational power', 'Shoulder care', 'Lower-body strength', 'Acceleration'],
+      focus: ['Power from turning your body', 'Shoulder care', 'Lower-body strength', 'Acceleration'],
       exercises: ['med-ball-rotational-throw', 'landmine-rotation', 'band-external-rotation', 'goblet-squat', 'hip-thrust', 'acceleration-wall-drill'],
     },
     injuries: [
-      { area: 'Shoulder', body: 'Throwing and windmill pitching load the shoulder. Strengthen the cuff and shoulder blade.', exercises: ['band-external-rotation', 'prone-y-t-w-raise', 'face-pull'] },
+      { area: 'Shoulder', body: 'Throwing and windmill pitching work the shoulder hard. Strengthen the small muscles around the shoulder and the shoulder blade.', exercises: ['band-external-rotation', 'prone-y-t-w-raise', 'face-pull'] },
       { area: 'Knees (ACL)', body: 'Girls\' sports carry higher ACL risk; landing and cutting training help.', exercises: ['drop-landing-stick', 'lateral-hop-to-stick', 'nordic-hamstring-curl'] },
     ],
     positions: {

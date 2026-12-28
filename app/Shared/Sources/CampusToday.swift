@@ -111,22 +111,6 @@ public enum LessonPicker {
     }
 }
 
-public extension SportGuide {
-    /// "Know your position": the guide's advice for the athlete's position
-    /// as a short lesson (no quiz).
-    func positionLesson(positionSlug: String, positionName: String) -> CampusLesson? {
-        guard let tip = positions[positionSlug] else { return nil }
-        return CampusLesson(
-            id: "position-\(slug)-\(positionSlug)", title: "Know your position", minutes: 2,
-            sections: [
-                CampusSection(heading: tr("The \(positionName.lowercased())"), body: "What the best at your position do, in your sport."),
-                CampusSection(heading: "Your job", body: tip),
-            ],
-            takeaways: succeed.prefix(2).map(\.title)
-        )
-    }
-}
-
 /// Reads a lesson aloud, for the bus: every teaching card in order.
 @MainActor
 final class LessonSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
@@ -138,18 +122,24 @@ final class LessonSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         synthesizer.delegate = self
     }
 
-    func toggle(_ lesson: CampusLesson) {
+    func toggle(_ lesson: CampusLesson) { toggle(text: lesson.spokenText) }
+
+    func toggle(text: String) {
         if isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
             isSpeaking = false
             return
         }
-        let utterance = AVSpeechUtterance(string: lesson.spokenText)
-        utterance.voice = AVSpeechSynthesisVoice(language: CampusLesson.voiceCode(for: AppLanguage.current,
-                                                                                  phone: AVSpeechSynthesisVoice.currentLanguageCode()))
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = Self.voice()
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.95
         synthesizer.speak(utterance)
         isSpeaking = true
+    }
+
+    /// The phone's voice for the app's language; nil when it has none (then there is nothing to listen to).
+    static func voice() -> AVSpeechSynthesisVoice? {
+        AVSpeechSynthesisVoice(language: CampusLesson.voiceCode(for: AppLanguage.current, phone: AVSpeechSynthesisVoice.currentLanguageCode()))
     }
 
     func stop() {

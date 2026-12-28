@@ -5,8 +5,8 @@ export const INDIVIDUAL = [
     headline: 'Wrestling is strength, conditioning and technique in six minutes of all-out effort — and making weight the healthy way.',
     demands: [
       { label: 'Match', value: '3 periods, 6–7 minutes total' },
-      { label: 'Energy', value: 'Very high intensity, both aerobic and anaerobic' },
-      { label: 'Key qualities', value: 'Relative strength, grip, hip power, neck strength' },
+      { label: 'Energy', value: 'Very hard the whole match' },
+      { label: 'Key qualities', value: 'Strength for your bodyweight, grip, hips, neck' },
       { label: 'Contact', value: 'Full contact the whole match' },
     ],
     succeed: [
@@ -22,12 +22,12 @@ export const INDIVIDUAL = [
       in: 'Short strength sessions; stay at your weight by eating well, not cutting.',
     },
     gym: {
-      focus: ['Relative strength', 'Grip', 'Neck', 'Hip power', 'Anaerobic conditioning'],
+      focus: ['Strength for your bodyweight', 'Grip', 'Neck', 'Hip power', 'Short, hard efforts'],
       exercises: ['pull-up', 'trap-bar-deadlift', 'farmers-carry', 'towel-row', 'neck-isometrics', 'sled-push'],
     },
     injuries: [
       { area: 'Neck and head', body: 'Strong neck muscles and good technique protect you. Concussion: out the same day.', exercises: ['neck-isometrics', 'band-neck-extension', 'chin-tuck'] },
-      { area: 'Shoulders and knees', body: 'Takedowns and scrambles; strengthen the cuff and legs.', exercises: ['band-external-rotation', 'push-up-plus', 'split-squat'] },
+      { area: 'Shoulders and knees', body: 'Takedowns and scrambles; strengthen the legs and the small muscles around the shoulder.', exercises: ['band-external-rotation', 'push-up-plus', 'split-squat'] },
       { area: 'Dehydration and weight cutting', body: 'Saunas, sweat suits and skipping meals are dangerous. Plan your weight with your coach.', exercises: [] },
     ],
     positions: {},
@@ -46,7 +46,7 @@ export const INDIVIDUAL = [
     headline: 'Gymnastics needs huge strength for your size, flexibility, air awareness — and smart training to protect a growing body.',
     demands: [
       { label: 'Routines', value: 'About 30–90 seconds' },
-      { label: 'Key qualities', value: 'Relative strength, power, flexibility, body control' },
+      { label: 'Key qualities', value: 'Strength for your bodyweight, power, flexibility, body control' },
       { label: 'Loads', value: 'Landing forces many times bodyweight; wrists bear weight' },
       { label: 'Training', value: 'Many hours a week, often from a young age' },
     ],
@@ -63,7 +63,7 @@ export const INDIVIDUAL = [
       in: 'Maintain strength, reduce volume before meets.',
     },
     gym: {
-      focus: ['Core (hollow and arch)', 'Upper-body pull and push', 'Wrist strength', 'Landing', 'Active flexibility'],
+      focus: ['Core (hollow and arch)', 'Upper-body pull and push', 'Wrist strength', 'Landing', 'Flexibility you can control'],
       exercises: ['hollow-hold', 'pull-up', 'dips-parallel', 'pike-push-up', 'band-wrist-extension', 'drop-landing-stick'],
     },
     injuries: [
@@ -128,7 +128,7 @@ export const INDIVIDUAL = [
     demands: [
       { label: 'Round', value: '4–5 hours, 6–10 km of walking' },
       { label: 'Swing', value: 'About 1 second; club speed from rotation' },
-      { label: 'Key qualities', value: 'Rotational power, mobility, focus' },
+      { label: 'Key qualities', value: 'Power from turning, mobility, focus' },
       { label: 'Practice', value: 'Hundreds of swings on the range' },
     ],
     succeed: [
@@ -144,7 +144,7 @@ export const INDIVIDUAL = [
       in: 'Short strength and mobility sessions; manage range volume.',
     },
     gym: {
-      focus: ['Rotational power', 'Hip and upper-back mobility', 'Core stability', 'Leg strength'],
+      focus: ['Power from turning your body', 'Hip and upper-back mobility', 'Core stability', 'Leg strength'],
       exercises: ['med-ball-rotational-throw', 'thoracic-open-book', '90-90-hip-switch', 'pallof-press', 'goblet-squat', 'countermovement-jump'],
     },
     injuries: [
@@ -220,7 +220,7 @@ export const INDIVIDUAL = [
     season: {
       off: 'Volume and strength phase, technique fixes.',
       pre: 'Heavier singles and doubles, competition practice.',
-      in: 'Taper before meets; practise attempt selection.',
+      in: 'Less training before meets; practise attempt selection.',
     },
     gym: {
       focus: ['Olympic lift technique', 'Squat strength', 'Pulling power', 'Overhead stability', 'Mobility'],
@@ -244,17 +244,17 @@ export const INDIVIDUAL = [
   },
   {
     slug: 'mountain-biking',
-    headline: 'Mountain biking needs a strong aerobic engine, powerful legs and the skills and confidence to ride technical trails.',
+    headline: 'Mountain biking needs a lot of endurance, powerful legs and the skills and confidence to ride technical trails.',
     demands: [
       { label: 'Race', value: 'Cross-country: 1–2 hours; downhill: a few minutes' },
-      { label: 'Energy', value: 'Mostly aerobic, with hard climbs and sprints' },
+      { label: 'Energy', value: 'Mostly endurance, with hard climbs and sprints' },
       { label: 'Key qualities', value: 'Leg power, endurance, bike handling' },
       { label: 'Risk', value: 'Falls on rough terrain' },
     ],
     succeed: [
-      { title: 'Aerobic engine', body: 'Long, steady rides build endurance; intervals build climbing power.' },
+      { title: 'Endurance', body: 'Long, steady rides build endurance; intervals build climbing power.' },
       { title: 'Skills on the bike', body: 'Cornering, braking and line choice save more time than fitness alone. Practise technical sections.' },
-      { title: 'Strength off the bike', body: 'Squats, hinges and single-leg work add power and help you absorb rough terrain.' },
+      { title: 'Strength off the bike', body: 'Squats, lifts from the hips and single-leg work add power and help you absorb rough terrain.' },
       { title: 'Protect your head', body: 'Always wear a helmet; add gloves and pads for technical riding.' },
     ],
     season: {
@@ -263,7 +263,7 @@ export const INDIVIDUAL = [
       in: 'Races and recovery; short strength sessions.',
     },
     gym: {
-      focus: ['Leg strength', 'Hip hinge', 'Core and upper body for handling', 'Aerobic intervals'],
+      focus: ['Leg strength', 'Bending at the hips', 'Core and upper body for handling', 'Intervals for endurance'],
       exercises: ['goblet-squat', 'romanian-deadlift', 'bulgarian-split-squat', 'plank-shoulder-tap', 'push-up', 'bike-intervals'],
     },
     injuries: [
@@ -293,7 +293,7 @@ export const INDIVIDUAL = [
     ],
     succeed: [
       { title: 'Everyone plays a real role', body: 'Great Unified teams make sure every player touches the ball and contributes — that is the rule and the spirit.' },
-      { title: 'Build all-round fitness', body: 'Strength, balance and aerobic fitness help every athlete play longer and safer.' },
+      { title: 'Build all-round fitness', body: 'Strength, balance and endurance help every athlete play longer and safer.' },
       { title: 'Clear communication', body: 'Simple, positive cues and demonstrations help the whole team learn skills.' },
       { title: 'Celebrate progress', body: 'Personal bests and team goals keep everyone motivated.' },
     ],
@@ -303,7 +303,7 @@ export const INDIVIDUAL = [
       in: 'Games, recovery and keeping fitness up.',
     },
     gym: {
-      focus: ['Balance', 'General strength', 'Aerobic fitness', 'Coordination'],
+      focus: ['Balance', 'General strength', 'Endurance', 'Coordination'],
       exercises: ['bodyweight-squat', 'push-up', 'single-leg-balance-reach', 'step-up', 'farmers-carry', 'jump-rope-intervals'],
     },
     injuries: [

@@ -1,9 +1,8 @@
 import SwiftUI
 
-/// "Know your sport": the sport's guide as one page — what wins, where the
-/// athlete is in the season, what the sport asks of the body, what the best
-/// do, their position, the gym work and injury prevention that matter,
-/// mindset and fuel, the studies behind it, and a short quiz.
+/// The sport's guide, to look things up (#40, F225): where the athlete is in the season, their own position, three
+/// things that win and the quiz stand open; what else the best do, what the sport takes, the year, the gym, injuries, mind
+/// and fuel, the other positions and the sources are rows (closed in Detail Short, open in Full).
 struct SportGuideView: View {
     let athlete: Athlete
     @Environment(\.dismiss) private var dismiss
@@ -12,7 +11,6 @@ struct SportGuideView: View {
     @State private var detailItem: CatalogueItem?
     @State private var quizzing: SportGuide?
     @State private var passed = SportGuideProgress.passed()
-    @State private var showingOtherPositions = false
 
     init(athlete: Athlete, sportSlug: String? = nil) {
         self.athlete = athlete
@@ -38,24 +36,46 @@ struct SportGuideView: View {
         NavigationStack {
             ScrollView {
                 if let guide {
-                    // Rhythm: the title block (and the sport picker) → the first section 24, sections 32 apart.
                     VStack(alignment: .leading, spacing: Space.xl) {
-                        header(guide)
+                        ScreenTitle(sportName)
                         if Self.guideSlugs(athlete).count > 1 { sportPicker }
-                        VStack(alignment: .leading, spacing: Layout.section) {
-                            if let phase { nowCard(guide, phase: phase) }
-                            demands(guide)
-                            succeed(guide)
-                            positions(guide)
-                            season(guide)
-                            gym(guide)
-                            injuries(guide)
-                            mindsetAndFuel(guide)
-                            quizCard(guide)
-                            sources(guide)
-                            ReviewNote(reviewed: KnowledgeReleaseStore.current.isReviewed(sport: guide.slug), subject: "guide")
+                        if let phase { nowCard(guide, phase: phase) }
+                        myPosition(guide)
+                        whatWins(guide)
+                        if !guide.quiz.isEmpty { quizButton(guide) }
+                        RowGroup {
+                            // Two groups: a view builder takes ten parts at most.
+                            Group {
+                                HowRow(title: "What the best do") { succeed(guide) }
+                                line
+                                HowRow(title: "What the sport takes") { demands(guide) }
+                                line
+                                HowRow(title: "Through the year") { season(guide) }
+                                line
+                                HowRow(title: "In the gym") { gym(guide) }
+                                line
+                            }
+                            Group {
+                                HowRow(title: "Common injuries") { injuries(guide) }
+                                line
+                                HowRow(title: "The mind and fuel") { mindsetAndFuel(guide) }
+                                if !otherPositions(guide).isEmpty {
+                                    line
+                                    HowRow(title: position(in: guide) == nil ? "By position" : "Other positions") { positions(guide) }
+                                }
+                                line
+                                HowRow(title: "Sources") { sources(guide) }
+                            }
                         }
+                        // The row about injuries is closed: this stays open.
+                        Text("Sharp pain or swelling: stop and get it checked.")
+                            .font(.body)
+                            .foregroundStyle(AppTheme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        ReviewNote(reviewed: KnowledgeReleaseStore.current.isReviewed(sport: guide.slug), subject: "guide")
                     }
+                    // Another sport starts with its own rows closed.
+                    .id(guide.slug)
                     .padding(.horizontal, Layout.page)
                     .padding(.top, Space.xs)
                     .padding(.bottom, Space.xxxl)
@@ -77,7 +97,7 @@ struct SportGuideView: View {
             }
             .fullScreenCover(item: $quizzing) { guide in
                 CampusLessonPlayer(
-                    lesson: CampusLesson(id: "guide-\(guide.slug)", title: "Know your sport", minutes: 3, sections: [], takeaways: []),
+                    lesson: CampusLesson(id: "guide-\(guide.slug)", title: sportName, minutes: 3, sections: [], takeaways: []),
                     customSteps: guide.quizSteps
                 ) {
                     SportGuideProgress.markPassed(guide.slug)
@@ -87,19 +107,92 @@ struct SportGuideView: View {
         }
     }
 
-    // MARK: Sections
+    // MARK: Parts
 
-    private func header(_ guide: SportGuide) -> some View {
+    private var line: some View { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
+
+    /// The athlete's own position, when the guide has a sentence for it.
+    private func position(in guide: SportGuide) -> (slug: String, name: String, tip: String)? {
+        guard let own = athleteSport?.positionSlug, let tip = guide.positions[own],
+              let position = sport?.positions.first(where: { $0.slug == own }) else { return nil }
+        return (own, position.name, tip)
+    }
+
+    private func otherPositions(_ guide: SportGuide) -> [(slug: String, name: String, tip: String)] {
+        let own = position(in: guide)?.slug
+        return (sport?.positions ?? []).compactMap { p in
+            guard p.slug != own, let tip = guide.positions[p.slug] else { return nil }
+            return (p.slug, p.name, tip)
+        }
+    }
+
+    /// "Position · Midfielder", in the sport's own word (event group, seat, weapon).
+    @ViewBuilder
+    private func myPosition(_ guide: SportGuide) -> some View {
+        if let mine = position(in: guide) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                Text(SportLanguage.of(guide.slug).positionLabel)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
+                Text(mine.name)
+                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                    .foregroundStyle(AppTheme.ink)
+                Text(mine.tip)
+                    .font(.body)
+                    .foregroundStyle(AppTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// The first three of what the best do; the others stay in their row.
+    private func whatWins(_ guide: SportGuide) -> some View {
+        VStack(alignment: .leading, spacing: Space.m) {
+            Text("3 things that win")
+                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                .foregroundStyle(AppTheme.ink)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(Array(guide.succeed.prefix(3).enumerated()), id: \.offset) { _, tip in entry(title: tip.title, body: tip.body) }
+        }
+    }
+
+    private func quizButton(_ guide: SportGuide) -> some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            Text("Know your sport")
-                .font(.footnote.weight(.medium))
+            Button { quizzing = guide } label: {
+                Text(verbatim: tr("Take the quiz · \(guide.quiz.count) questions")).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.secondary)
+            .accessibilityIdentifier("guide.quiz")
+            if passed.contains(guide.slug) {
+                Text("Passed")
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+            }
+        }
+    }
+
+    private func positions(_ guide: SportGuide) -> some View {
+        VStack(alignment: .leading, spacing: Space.m) {
+            ForEach(otherPositions(guide), id: \.slug) { entry(title: $0.name, body: $0.tip) }
+        }
+        .padding(.bottom, Space.s)
+    }
+
+    /// A name and what it means, inside an open row.
+    private func entry(title: String, body: String) -> some View {
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            Text(title)
+                .font(.body.weight(.medium))
+                .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(body)
+                .font(.subheadline)
                 .foregroundStyle(AppTheme.secondaryText)
-            // V8: the sport and what wins it, in one big sentence.
-            Headline([.strong(sportName + "."), .soft(" " + guide.headline)], size: 32)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
     }
 
     private var sportPicker: some View {
@@ -148,112 +241,28 @@ struct SportGuideView: View {
     }
 
     private func demands(_ guide: SportGuide) -> some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("What the sport asks", subtitle: "What your body has to do in a game or race.")
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s), GridItem(.flexible(), spacing: Space.s)], spacing: Space.s) {
-                ForEach(guide.demands, id: \.self) { d in
-                    VStack(alignment: .leading, spacing: Space.xxs) {
-                        Text(d.label)
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(AppTheme.secondaryText)
-                        Text(d.value)
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(AppTheme.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 0)
-                    }
-                    // Both tiles of a row as tall as the taller one.
-                    .frame(maxWidth: .infinity, minHeight: 90, maxHeight: .infinity, alignment: .topLeading)
-                    .padding(Layout.tile)
-                    .glassSurface(cornerRadius: Radius.tile)
-                }
-            }
+        VStack(alignment: .leading, spacing: Space.m) {
+            ForEach(guide.demands, id: \.self) { entry(title: $0.label, body: $0.value) }
         }
+        .padding(.bottom, Space.s)
     }
 
     private func succeed(_ guide: SportGuide) -> some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("What the best do", subtitle: "The habits that separate good from great.")
-            ForEach(Array(guide.succeed.enumerated()), id: \.offset) { i, tip in
-                HStack(alignment: .top, spacing: Space.s) {
-                    // A quiet numbered disc: charcoal stays for the one action.
-                    Text("\(i + 1)")
-                        .font(.subheadline.weight(.medium).monospacedDigit())
-                        .foregroundStyle(AppTheme.ink)
-                        .frame(width: 28, height: 28) // the glyph column
-                        .background(AppTheme.fill, in: Circle())
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: Space.xxs) {
-                        Text(tip.title)
-                            .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
-                            .foregroundStyle(AppTheme.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(tip.body)
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func positions(_ guide: SportGuide) -> some View {
-        let all = sport?.positions ?? []
-        let mine = athleteSport?.positionSlug.flatMap { p in all.first { $0.slug == p } }
-        if !all.isEmpty, !guide.positions.isEmpty {
-            VStack(alignment: .leading, spacing: Space.s) {
-                SectionHeader(mine == nil ? "By position" : "Your position", subtitle: "What matters most in each role.")
-                if let mine, let tip = guide.positions[mine.slug] {
-                    positionRow(mine.name, tip, highlighted: true)
-                }
-                let others = all.filter { $0.slug != mine?.slug && guide.positions[$0.slug] != nil }
-                if mine == nil || showingOtherPositions {
-                    ForEach(others, id: \.slug) { p in positionRow(p.name, guide.positions[p.slug] ?? "", highlighted: false) }
-                } else if !others.isEmpty {
-                    Button("Show the other positions") { showingOtherPositions = true }
-                        .buttonStyle(.quiet)
-                }
-            }
-        }
-    }
-
-    private func positionRow(_ name: String, _ tip: String, highlighted: Bool) -> some View {
-        VStack(alignment: .leading, spacing: Space.xxs) {
-            Text(name)
-                .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
+        VStack(alignment: .leading, spacing: Space.m) {
+            Text(guide.headline)
+                .font(.body)
                 .foregroundStyle(AppTheme.ink)
-            Text(tip)
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
+            ForEach(Array(guide.succeed.dropFirst(3).enumerated()), id: \.offset) { _, tip in entry(title: tip.title, body: tip.body) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle()
-        .overlay {
-            if highlighted {
-                // The athlete's own position: the selected edge (ink), never a heavy charcoal frame.
-                RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
-                    .strokeBorder(AppTheme.ink.opacity(0.85), lineWidth: 1.5)
-            }
-        }
+        .padding(.bottom, Space.s)
     }
 
     private func season(_ guide: SportGuide) -> some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("Through the year", subtitle: "Your plan changes with the season — this is why.")
-            VStack(spacing: 0) {
-                seasonRow("Off-season", guide.season.off, current: phase == .offSeason || phase == .postSeason)
-                Rectangle().fill(AppTheme.hairline).frame(height: 1)
-                seasonRow("Pre-season", guide.season.pre, current: phase == .preSeason)
-                Rectangle().fill(AppTheme.hairline).frame(height: 1)
-                seasonRow("In-season", guide.season.inSeason, current: phase == .inSeason)
-            }
-            // A list card: rows 16 in from the edge, 16 to the first and last row's text.
-            .padding(.horizontal, Layout.tile)
-            .padding(.vertical, Space.xxs)
-            .cardStyle(padding: 0)
+        VStack(spacing: 0) {
+            seasonRow("Off-season", guide.season.off, current: phase == .offSeason || phase == .postSeason)
+            seasonRow("Pre-season", guide.season.pre, current: phase == .preSeason)
+            seasonRow("In-season", guide.season.inSeason, current: phase == .inSeason)
         }
     }
 
@@ -276,7 +285,6 @@ struct SportGuideView: View {
 
     private func gym(_ guide: SportGuide) -> some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("In the gym", subtitle: "What to build. Your plan already includes these — tap one to see how it's done.")
             VStack(alignment: .leading, spacing: Space.xs) {
                 ForEach(guide.gym.focus, id: \.self) { f in
                     Label {
@@ -289,29 +297,19 @@ struct SportGuideView: View {
             }
             exerciseChips(guide.gym.exercises)
         }
+        .padding(.bottom, Space.s)
     }
 
     private func injuries(_ guide: SportGuide) -> some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("Stay healthy", subtitle: "Common injuries and what prevents them.")
+        VStack(alignment: .leading, spacing: Space.l) {
             ForEach(guide.injuries, id: \.self) { injury in
                 VStack(alignment: .leading, spacing: Space.s) {
-                    Label {
-                        Text(injury.area).foregroundStyle(AppTheme.ink)
-                    } icon: {
-                        Image(systemName: "cross.case").foregroundStyle(AppTheme.secondaryText)
-                    }
-                    .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
-                    Text(injury.body)
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
+                    entry(title: injury.area, body: injury.body)
                     if !injury.exercises.isEmpty { exerciseChips(injury.exercises) }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .cardStyle()
             }
         }
+        .padding(.bottom, Space.s)
     }
 
     /// Exercises by name; the ones in the downloaded library open their page.
@@ -344,73 +342,22 @@ struct SportGuideView: View {
     }
 
     private func mindsetAndFuel(_ guide: SportGuide) -> some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("Mind and fuel", subtitle: "The parts of performance you can't see.")
-            VStack(alignment: .leading, spacing: Space.s) {
-                Label {
-                    Text("Mindset").foregroundStyle(AppTheme.ink)
-                } icon: {
-                    Image(systemName: "brain.head.profile").foregroundStyle(AppTheme.secondaryText)
-                }
-                .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
-                ForEach(guide.mindset, id: \.self) { m in
-                    Text("• \(m)")
+        VStack(alignment: .leading, spacing: Space.m) {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                ForEach(guide.mindset, id: \.self) { text in
+                    Text(text)
                         .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cardStyle()
-            VStack(alignment: .leading, spacing: Space.s) {
-                Label {
-                    Text("Fuel").foregroundStyle(AppTheme.ink)
-                } icon: {
-                    Image(systemName: "fork.knife").foregroundStyle(AppTheme.secondaryText)
-                }
-                .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
-                Text(guide.fuel)
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cardStyle()
-        }
-    }
-
-    private func quizCard(_ guide: SportGuide) -> some View {
-        let done = passed.contains(guide.slug)
-        return VStack(alignment: .leading, spacing: Space.m) {
-            HStack(spacing: Space.s) {
-                // V9: a thin glyph in a glass circle, no tinted tile.
-                Image(systemName: done ? "checkmark.seal" : "questionmark.bubble")
-                    .font(.system(size: 20, weight: .light))
-                    .foregroundStyle(done ? AppTheme.green : AppTheme.secondaryText)
-                    .frame(width: 44, height: 44)
-                    .background(AppTheme.glass, in: Circle())
-                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: Space.xxs) {
-                    Text(done ? "Quiz passed" : "Test yourself")
-                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
-                    Text(done ? "Passed. Take it again any time." : tr("\(guide.quiz.count) questions about \(sportName)."))
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Button(done ? "Take the quiz again" : "Start the quiz") { quizzing = guide }
-                .buttonStyle(.primary)
+            entry(title: AppLanguage.t("Fuel"), body: guide.fuel)
         }
-        .padding(Layout.card)
-        .glassSurface()
+        .padding(.bottom, Space.s)
     }
 
     private func sources(_ guide: SportGuide) -> some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("The science", subtitle: "Everything above comes from these studies and guidelines.")
             ForEach(guide.sources, id: \.self) { source in
                 VStack(alignment: .leading, spacing: Space.xxs) {
                     if let url = URL(string: source.url) {
@@ -429,32 +376,6 @@ struct SportGuideView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-        }
-    }
-}
-
-/// The entry to a sport guide (Campus and Workout): a big tappable card.
-struct SportGuideCard: View {
-    let athlete: Athlete
-    let action: () -> Void
-
-    private var slug: String? { SportGuideView.guideSlugs(athlete).first }
-
-    /// Whether the athlete's sport has a guide (the card draws nothing otherwise).
-    static func hasGuide(_ athlete: Athlete) -> Bool {
-        SportGuideView.guideSlugs(athlete).first.map { sportGuidesBySlug[$0] != nil } ?? false
-    }
-
-    var body: some View {
-        if let slug, let guide = sportGuidesBySlug[slug] {
-            let passed = SportGuideProgress.passed().contains(slug)
-            Button(action: action) {
-                // A row of Campus's list card: the same glyph column, title and detail as the rows beside it.
-                ListRow(systemImage: "book.closed", color: AppTheme.secondaryText,
-                        title: tr("Know your sport: \(allSportsBySlug[slug]?.name ?? displayName(forSlug: slug))"),
-                        detail: passed ? "Quiz passed · what wins, the season, staying healthy" : tr("What wins, the season, staying healthy — and a quiz (\(guide.quiz.count) questions)"))
-            }
-            .buttonStyle(.pressable)
         }
     }
 }

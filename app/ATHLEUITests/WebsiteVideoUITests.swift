@@ -126,15 +126,12 @@ final class WebsiteVideoUITests: XCTestCase {
             pause(1.4)
             scroll(app, up: true, times: 1)
             pause(1.0)
-            if tapFirst(app.buttons["Recovery"].firstMatch) {
+            if tapFirst(app.buttons["campus.recovery"].firstMatch) {
                 pause(1.4)
-                if tapFirst(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Sleep")).firstMatch) { pause(1.4) }
                 close(app)
                 pause(0.8)
             }
-            let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@",
-                                                         "Continue", "Start here", "Read recommended")).firstMatch
-            if tapFirst(start) {
+            if tapFirst(app.buttons["campus.read"].firstMatch) {
                 pause(2.0)
                 scroll(app, up: true, times: 3)
                 pause(1.6)

@@ -7,31 +7,31 @@ export const TEAM_FIELD = [
       { label: 'Distance per game', value: '7–11 km (high school to college)' },
       { label: 'Sprints', value: '20–40 short sprints, most under 20 m' },
       { label: 'Changes of direction', value: '600+ turns, cuts and stops' },
-      { label: 'Energy', value: 'Aerobic base with repeated bursts' },
+      { label: 'Energy', value: 'Long running with many sprints' },
     ],
     succeed: [
       { title: 'Win the first three steps', body: 'Most decisive sprints are 5–15 m. Acceleration and braking decide who gets to the ball first, far more than top speed.' },
-      { title: 'Build the engine to repeat it', body: 'A strong aerobic base lets you recover between sprints, so your 30th burst looks like your first. Small-sided games and intervals build it best.' },
+      { title: 'Build the engine to repeat it', body: 'Good endurance lets you recover between sprints, so your 30th burst looks like your first. Games with small teams and intervals build it best.' },
       { title: 'Touch count matters', body: 'Players who get thousands of touches outside team practice — wall passes, juggling, both feet — are calmer on the ball under pressure.' },
       { title: 'Scan before you receive', body: 'Top midfielders check over their shoulder several times before the ball arrives. It turns a first touch into a decision.' },
       { title: 'Strong hamstrings and groins keep you playing', body: 'Hamstring and groin strains are the most common time-loss injuries. Two simple exercises prevent many of them (below).' },
     ],
     season: {
-      off: 'Build strength (two to three gym days), aerobic base and sprint mechanics. This is when you get faster.',
+      off: 'Build strength (two to three gym days), endurance and sprint technique. This is when you get faster.',
       pre: 'Shift to speed, repeated sprints and game-like conditioning. Keep one or two short strength sessions. Build up running volume gradually.',
-      in: 'Two short strength sessions a week, never the day before a game. Nordic curls and Copenhagen planks all season long.',
+      in: 'Two short strength sessions a week, never the day before a game. Exercises for the back and the inside of the thigh all season long.',
     },
     gym: {
-      focus: ['Single-leg strength for sprinting, cutting and shooting', 'Eccentric hamstring strength', 'Adductor (groin) strength', 'Acceleration and deceleration drills', 'Hip mobility'],
+      focus: ['Strength on one leg for sprints, turns and shots', 'Strong back of the thigh', 'Strong inner thigh', 'Fast starts and quick stops', 'Hip mobility'],
       exercises: ['bulgarian-split-squat', 'nordic-hamstring-curl', 'copenhagen-plank', 'trap-bar-deadlift', 'acceleration-wall-drill', 'deceleration-drop-stick'],
     },
     injuries: [
       { area: 'Hamstrings', body: 'Strains happen while sprinting, often late in games. The Nordic curl cut hamstring injuries to about a third in amateur players.', exercises: ['nordic-hamstring-curl', 'single-leg-rdl'] },
-      { area: 'Groin', body: 'Kicking and cutting load the adductors. One exercise done three times a week in pre-season and once a week in season cut groin problems by 41%.', exercises: ['copenhagen-plank', 'adductor-squeeze'] },
+      { area: 'Groin', body: 'Kicking and cutting work the inner thigh hard. One exercise done three times a week in pre-season and once a week in season cut groin problems by 41%.', exercises: ['copenhagen-plank', 'adductor-squeeze'] },
       { area: 'Knees and ankles', body: 'Landing, cutting and balance training — the FIFA 11+ warm-up — lowers severe and overuse injuries. Do it before every practice.', exercises: ['single-leg-balance-reach', 'drop-landing-stick', 'lateral-hop-to-stick'] },
     ],
     positions: {
-      goalkeeper: 'Explosive jumps and lateral pushes, strong shoulders for landing on your side, and fast reactions.',
+      goalkeeper: 'Explosive jumps and pushes to the side, strong shoulders for landing on your side, and fast reactions.',
       defender: 'Braking and turning, heading duels, and staying compact while backpedalling.',
       midfielder: 'The biggest engine on the team: repeated sprints and constant scanning.',
       forward: 'Acceleration off the shoulder of the last defender and a powerful, repeatable strike.',
@@ -42,7 +42,7 @@ export const TEAM_FIELD = [
     quiz: [
       { type: 'choice', prompt: 'How long are most sprints in a soccer game?', options: ['Under 20 m', '40–60 m', 'Over 80 m'], answer: 0, explain: 'Most decisive sprints are short — acceleration wins them.' },
       { type: 'trueFalse', statement: 'The Nordic hamstring curl lowered hamstring injuries in amateur soccer players.', answer: true, explain: 'To about a third, in a randomised trial.' },
-      { type: 'choice', prompt: 'Which exercise protects the groin?', options: ['Copenhagen plank', 'Bicep curl', 'Calf raise'], answer: 0, explain: 'It strengthens the adductors that cutting and kicking load.' },
+      { type: 'choice', prompt: 'Which exercise protects the groin?', options: ['Copenhagen plank', 'Bicep curl', 'Calf raise'], answer: 0, explain: 'It strengthens the inner thigh, which cutting and kicking work hard.' },
       { type: 'trueFalse', statement: 'In season you should stop strength training so your legs stay fresh.', answer: false, explain: 'Two short sessions a week keep you strong; skip only the day before a game.' },
     ],
   },
@@ -68,7 +68,7 @@ export const TEAM_FIELD = [
       in: 'Two lifting days to keep strength. Recover from contact: sleep, food, mobility.',
     },
     gym: {
-      focus: ['Lower-body strength (squat, hinge)', 'Upper-body push and pull', 'Explosive power', 'Neck strength', 'Acceleration over 10 yards'],
+      focus: ['Leg strength (squats and lifts from the hips)', 'Upper-body push and pull', 'Explosive power', 'Neck strength', 'Acceleration over 10 yards'],
       exercises: ['barbell-back-squat', 'trap-bar-deadlift', 'bench-press', 'hang-power-clean', 'neck-isometrics', 'sled-push'],
     },
     injuries: [
@@ -77,10 +77,10 @@ export const TEAM_FIELD = [
       { area: 'Heat illness', body: 'Most dangerous in the first days of pre-season. Acclimatise over two weeks, drink, and tell someone if you feel dizzy or confused.', exercises: [] },
     ],
     positions: {
-      quarterback: 'Rotational power, shoulder care and quick feet in the pocket.',
+      quarterback: 'Power from turning your body, shoulder care and quick feet in the pocket.',
       lineman: 'Maximal strength, a powerful first step and strong hands — both sides of the ball.',
       skill: 'Receivers, backs and DBs: acceleration, top speed, sharp cuts and a backpedal that turns into a sprint.',
-      linebacker: 'Reading and reacting, lateral speed and tackling power.',
+      linebacker: 'Reading and reacting, speed to the side and tackling power.',
     },
     mindset: ['Next play: reset between snaps in the 30 seconds you have.', 'Preparation builds confidence — know your job before you get to the field.'],
     fuel: 'Big days need big fuel: carbohydrate and protein at every meal, plus a snack after lifting. Hydrate across the day, not just at practice.',
@@ -108,7 +108,7 @@ export const TEAM_FIELD = [
       { title: 'Repeat the sprint', body: 'Conditioning with 5–10 second efforts and short rest keeps you sharp in the second half.' },
     ],
     season: {
-      off: 'Strength (single-leg and hinge), sprint technique, lots of catching.',
+      off: 'Strength (on one leg, lifts from the hips), sprint technique, lots of catching.',
       pre: 'Agility and route running, repeated sprints.',
       in: 'Short strength sessions twice a week; keep hamstrings and ankles strong.',
     },
@@ -117,7 +117,7 @@ export const TEAM_FIELD = [
       exercises: ['5-10-5-shuttle', 'lateral-bound', 'nordic-hamstring-curl', 'single-leg-rdl', 'single-leg-balance-reach', 'acceleration-wall-drill'],
     },
     injuries: [
-      { area: 'Hamstrings', body: 'Sprinting injuries — keep eccentric hamstring strength up all season.', exercises: ['nordic-hamstring-curl', 'hamstring-slider-curl'] },
+      { area: 'Hamstrings', body: 'Sprinting injuries — keep the back of the thigh strong all season.', exercises: ['nordic-hamstring-curl', 'hamstring-slider-curl'] },
       { area: 'Ankles and knees', body: 'Cutting on grass or turf; balance and landing training lower the risk.', exercises: ['single-leg-balance-eyes-closed', 'lateral-hop-to-stick', 'drop-landing-stick'] },
     ],
     positions: {},
@@ -126,7 +126,7 @@ export const TEAM_FIELD = [
     sources: ['nordic', 'balance', 'acl'],
     quiz: [
       { type: 'trueFalse', statement: 'Straight-line speed matters more than cutting in flag football.', answer: false, explain: 'Evasion and route breaks decide most plays.' },
-      { type: 'choice', prompt: 'Which exercise best protects against hamstring strains?', options: ['Nordic hamstring curl', 'Leg extension', 'Crunch'], answer: 0, explain: 'Eccentric hamstring strength is the key protector.' },
+      { type: 'choice', prompt: 'Which exercise best protects against hamstring strains?', options: ['Nordic hamstring curl', 'Leg extension', 'Crunch'], answer: 0, explain: 'A strong back of the thigh is the key protector.' },
       { type: 'choice', prompt: 'How long is a typical flag football play?', options: ['4–8 seconds', '1 minute', '3 minutes'], answer: 0, explain: 'Short bursts with rest in between.' },
       { type: 'trueFalse', statement: 'Balance training can lower ankle sprains.', answer: true, explain: 'It roughly halved them in high school athletes.' },
     ],
@@ -148,17 +148,17 @@ export const TEAM_FIELD = [
       { title: 'Warm up with purpose', body: 'The Activate warm-up — balance, strength, jumps and landing — cut match injuries and concussions when teams did it three times a week.' },
     ],
     season: {
-      off: 'Strength and size (if needed), speed, aerobic base.',
+      off: 'Strength and size (if needed), speed, endurance.',
       pre: 'Contact conditioning, repeated efforts, tackle technique.',
       in: 'Two strength sessions, Activate before every practice, recovery after games.',
     },
     gym: {
-      focus: ['Full-body strength', 'Neck strength', 'Power (jumps, throws, cleans)', 'Repeated sprint ability'],
+      focus: ['Full-body strength', 'Neck strength', 'Power (jumps, throws, cleans)', 'Sprinting again and again'],
       exercises: ['barbell-back-squat', 'trap-bar-deadlift', 'bench-press', 'neck-isometrics', 'hang-power-clean', 'sled-push'],
     },
     injuries: [
       { area: 'Head and neck', body: 'Tackle technique and neck strength matter. The Activate programme reduced concussions in schoolboy rugby.', exercises: ['neck-isometrics', 'band-neck-extension'] },
-      { area: 'Shoulders', body: 'Tackling loads the shoulder; strengthen the cuff and upper back.', exercises: ['band-external-rotation', 'face-pull', 'push-up-plus'] },
+      { area: 'Shoulders', body: 'Tackling works the shoulder hard; strengthen the upper back and the small muscles around the shoulder.', exercises: ['band-external-rotation', 'face-pull', 'push-up-plus'] },
       { area: 'Knees and ankles', body: 'Balance, landing and cutting drills from the Activate warm-up.', exercises: ['single-leg-balance-reach', 'drop-landing-stick'] },
     ],
     positions: {},
@@ -183,17 +183,17 @@ export const TEAM_FIELD = [
     ],
     succeed: [
       { title: 'Wall ball every day', body: 'The best players throw and catch thousands of balls against a wall, both hands. Stick skills are built alone, not just at practice.' },
-      { title: 'Dodge and change direction', body: 'Beating a defender is about deceleration and a sharp first step. Train cutting and braking.' },
-      { title: 'Shoot with the whole body', body: 'Shot speed comes from the hips and trunk turning, like a throw. Rotational power training helps.' },
+      { title: 'Dodge and change direction', body: 'Beating a defender is about stopping fast and a sharp first step. Train cutting and braking.' },
+      { title: 'Shoot with the whole body', body: 'Shot speed comes from the hips and trunk turning, like a throw. Training power from turning your body helps.' },
       { title: 'Transition fitness', body: 'Midfielders run end to end; repeated sprint training keeps you fast in the fourth quarter.' },
     ],
     season: {
-      off: 'Strength, rotational power, wall ball and aerobic base.',
+      off: 'Strength, power from turning your body, wall ball and endurance.',
       pre: 'Agility, repeated sprints, shooting volume.',
       in: 'Two short strength sessions; keep up knee and ankle prevention.',
     },
     gym: {
-      focus: ['Rotational power', 'Single-leg strength and braking', 'Shoulder health', 'Knee injury prevention'],
+      focus: ['Power from turning your body', 'Single-leg strength and braking', 'Shoulder health', 'Knee injury prevention'],
       exercises: ['med-ball-rotational-throw', 'landmine-rotation', 'bulgarian-split-squat', 'lateral-bound', 'band-external-rotation', 'drop-landing-stick'],
     },
     injuries: [
@@ -223,7 +223,7 @@ export const TEAM_FIELD = [
     demands: [
       { label: 'Distance', value: '6–9 km per game' },
       { label: 'Posture', value: 'Long periods in a crouched position' },
-      { label: 'Key qualities', value: 'Repeated sprints, agility, trunk endurance' },
+      { label: 'Key qualities', value: 'Many sprints, quick turns, a core that lasts' },
       { label: 'Contact', value: 'Limited' },
     ],
     succeed: [
@@ -233,12 +233,12 @@ export const TEAM_FIELD = [
       { title: 'Read the game', body: 'Scanning before receiving lets you pass forward quickly instead of turning back.' },
     ],
     season: {
-      off: 'Strength (hinge, single-leg), back endurance, aerobic base.',
+      off: 'Strength (lifts from the hips, on one leg), a back that lasts, endurance.',
       pre: 'Speed, agility and repeated sprints; build up turf running slowly.',
       in: 'Two short strength sessions; back and hamstring care.',
     },
     gym: {
-      focus: ['Hip hinge strength', 'Back endurance', 'Single-leg strength', 'Agility'],
+      focus: ['Strength for bending at the hips', 'Back endurance', 'Single-leg strength', 'Agility'],
       exercises: ['romanian-deadlift', 'back-extension', 'side-plank', 'bulgarian-split-squat', 't-drill', 'nordic-hamstring-curl'],
     },
     injuries: [
@@ -246,7 +246,7 @@ export const TEAM_FIELD = [
       { area: 'Knees and ankles', body: 'Cutting on turf: landing and balance training lower the risk.', exercises: ['drop-landing-stick', 'single-leg-balance-reach'] },
     ],
     positions: {
-      goalkeeper: 'Explosive lateral pushes and fast feet while wearing heavy kit — and courage on penalty corners.',
+      goalkeeper: 'Explosive pushes to the side and fast feet while wearing heavy kit — and courage on penalty corners.',
       defender: 'Tackling timing, jab tackles and long, accurate hits out of defence.',
       midfielder: 'The biggest engine: repeated sprints both ways and receiving under pressure.',
       forward: 'Quick first step in the circle, deflections and finishing from reverse stick.',
@@ -256,7 +256,7 @@ export const TEAM_FIELD = [
     sources: ['acl', 'balance'],
     quiz: [
       { type: 'trueFalse', statement: 'Back endurance training helps field hockey players stay low for longer.', answer: true, explain: 'The crouched posture tires the back and hips.' },
-      { type: 'choice', prompt: 'Which exercise builds the hip hinge for staying low?', options: ['Romanian deadlift', 'Bicep curl', 'Chest fly'], answer: 0, explain: 'It strengthens hamstrings, glutes and back.' },
+      { type: 'choice', prompt: 'Which exercise builds the strength to bend at the hips and stay low?', options: ['Romanian deadlift', 'Bicep curl', 'Chest fly'], answer: 0, explain: 'It strengthens hamstrings, glutes and back.' },
       { type: 'choice', prompt: 'What helps you pass forward quickly?', options: ['Scanning before receiving', 'Looking at the ball only', 'Standing still'], answer: 0, explain: 'Knowing what is around you before the ball arrives.' },
       { type: 'trueFalse', statement: 'Field hockey players never sprint.', answer: false, explain: 'They sprint many times per game.' },
     ],

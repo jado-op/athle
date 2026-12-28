@@ -23,11 +23,11 @@ let selfCoachingLessons: [CampusLesson] = [
 
     campusLesson("sc-own-session", "Building your own session", 5,
                  hook: ("The order is the secret", "Most good sessions follow the same shape. Once you know it, you can build your own."), [
-        ("The shape", "Movement prep → fast and explosive work → the main strength exercises → secondary strength → trunk and small injury-prevention work → conditioning if needed."),
-        ("Pick by pattern", "One lower-body main lift (squat or hinge), one upper push and one upper pull, a single-leg exercise, a trunk exercise. That's a complete session."),
+        ("The shape", "Warm-up → fast and explosive work → the main strength exercises → secondary strength → core and small injury-prevention work → endurance work if needed."),
+        ("Pick by pattern", "One lower-body main lift (squat or hinge), one upper push and one upper pull, a single-leg exercise, a core exercise. That's a complete session."),
         ("Few, done well", "Five or six exercises done with quality beat twelve done tired. Add sets or weight over the weeks, not more exercises."),
     ], example: "Leo, 17, had to train on his own during a holiday. Using the session shape, he built a 45-minute workout with six exercises and kept his strength through the break.",
-                 ["Prep, fast, strong, secondary, trunk, conditioning.", "Choose by movement pattern.", "Few exercises, done well, progressed over weeks."]),
+                 ["Warm-up, fast, strong, secondary, core, endurance.", "Choose by movement pattern.", "Few exercises, done well, progressed over weeks."]),
 
     campusLesson("sc-season-plan", "Planning your own season", 5,
                  hook: ("A year has seasons", "Athletes who plan the whole year peak when it matters and get hurt less."), [
@@ -48,7 +48,7 @@ let selfCoachingQuestions: [String: [CampusQuestion]] = [
                 explain: "Keep the main thing."),
     ],
     "sc-own-session": [
-        .choice(prompt: "What comes right after movement prep?", options: ["Conditioning", "Fast and explosive work", "Small accessory exercises"], answer: 1, explain: "Fast work while you're fresh."),
+        .choice(prompt: "What comes right after the warm-up?", options: ["Endurance work", "Fast and explosive work", "Small accessory exercises"], answer: 1, explain: "Fast work while you're fresh."),
     ],
     "sc-season-plan": [
         .trueFalse(statement: "Games and exams should go into your calendar before training.", answer: true, explain: "Training fits around the big things."),

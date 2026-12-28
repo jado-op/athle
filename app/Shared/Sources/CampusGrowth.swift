@@ -2,7 +2,7 @@ import Foundation
 
 // V10 Campus "Keep growing" (owner's notebook, 2026-12-08): four sections — Nutrition, Recovery, Mental,
 // Training — over the lesson topics; facts with numbers and their source on the lesson cards; lessons that
-// link to each other across sections; and "Read recommended", picked from what the twin reads this morning.
+// link to each other across sections; and today's pick, chosen from what the twin reads this morning.
 
 /// One of the four sections. Every Campus topic belongs to exactly one.
 public enum GrowArea: String, CaseIterable, Sendable, Hashable, Identifiable {
@@ -13,8 +13,8 @@ public enum GrowArea: String, CaseIterable, Sendable, Hashable, Identifiable {
     public var title: String {
         switch self {
         case .nutrition: "Nutrition"
-        case .recovery: "Recovery"
-        case .mental: "Mental"
+        case .recovery: "Sleep & recovery"
+        case .mental: "Mind"
         case .training: "Training"
         }
     }
@@ -22,7 +22,7 @@ public enum GrowArea: String, CaseIterable, Sendable, Hashable, Identifiable {
     public var line: String {
         switch self {
         case .nutrition: "Fuel, supplements, alcohol and nicotine"
-        case .recovery: "Sleep, HRV and your body's signals"
+        case .recovery: "Sleep, rest and what your watch tells you"
         case .mental: "Confidence, focus and pressure"
         case .training: "Strength, speed and your sport"
         }
@@ -254,7 +254,7 @@ public enum CampusLinks {
     }
 }
 
-/// "Read recommended": the twin's own readings first (a short night for you, HRV under your usual, a raised
+/// "Picked for you": the twin's own readings first (a short night for you, HRV under your usual, a raised
 /// resting heart, low Recovery, a very hard day), then the day's situation (`LessonPicker`). A body reading
 /// only picks a lesson not learned yet; on a pain day nothing is recommended (the safety path answers it).
 public enum CampusRecommend {
@@ -283,26 +283,26 @@ public enum CampusRecommend {
             ids.first { !day.learned.contains($0) && LessonPicker.lesson($0) != nil }.map { ($0, reason) }
         }
         if body.hrvLow, body.restingRaised,
-           let pick = fresh(["bs-resting-hr", "bs-hrv", "ps-burnout"], "Your HRV is under your usual and your resting heart is up.") {
+           let pick = fresh(["bs-resting-hr", "bs-hrv", "ps-burnout"], "Two body signs differ from your usual today.") {
             return pick
         }
-        if body.hrvLow, let pick = fresh(["bs-hrv", "bs-trends"], "Your HRV has been under your usual.") { return pick }
-        if body.restingRaised, let pick = fresh(["bs-resting-hr"], "Your resting heart is higher than your usual.") { return pick }
+        if body.hrvLow, let pick = fresh(["bs-hrv", "bs-trends"], "Your HRV is lower than usual.") { return pick }
+        if body.restingRaised, let pick = fresh(["bs-resting-hr"], "Your resting heart rate is higher than usual.") { return pick }
         if let last = body.lastNight, let usual = body.usualNight, last <= usual - 1,
            let pick = fresh(["sleep-power", "sr-how-much", "sr-routine", "sr-consistency"],
-                            tr("You slept \(BodyScores.hours(last)). Your usual is \(BodyScores.hours(usual)).")) {
+                            tr("You slept \(BodyScores.hours(last)). You usually sleep \(BodyScores.hours(usual)).")) {
             return pick
         }
         if let percent = body.recoveryPercent, percent <= 33,
-           let pick = fresh(["bs-recovery-strain", "rest-days"], tr("Your Recovery is \(percent) % this morning.")) {
+           let pick = fresh(["bs-recovery-strain", "rest-days"], "Your recovery is low this morning.") {
             return pick
         }
         if let strain = body.strain, strain >= 8,
-           let pick = fresh(["sr-downshift", "ts-fatigue"], tr("A very hard day: Strain \(String(format: "%.1f", strain)).")) {
+           let pick = fresh(["sr-downshift", "ts-fatigue"], "Today was a very hard day.") {
             return pick
         }
         if let situation = LessonPicker.forToday(day) { return situation }
-        if body.recoveryPercent != nil, let pick = fresh(["bs-recovery-strain"], "You have a Recovery score now: what's in it.") {
+        if body.recoveryPercent != nil, let pick = fresh(["bs-recovery-strain"], "You have a Recovery number now. Here is what it means.") {
             return pick
         }
         return nil
