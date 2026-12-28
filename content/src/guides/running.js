@@ -5,9 +5,9 @@ export const RUNNING = [
     headline: 'Track and field is many sports in one — but every event rewards the same things: good technique, power and smart, gradual training.',
     demands: [
       { label: 'Sprints', value: '100–400 m: under a minute of all-out effort' },
-      { label: 'Distance', value: '800 m–3200 m: speed and a big aerobic engine' },
+      { label: 'Distance', value: '800 m–3200 m: speed and a lot of endurance' },
       { label: 'Jumps', value: 'Fast approach, powerful take-off' },
-      { label: 'Throws', value: 'Rotational and full-body power' },
+      { label: 'Throws', value: 'Power from turning and from the whole body' },
     ],
     succeed: [
       { title: 'Technique is speed', body: 'Sprint drills (A-skips, B-skips, wickets) teach an efficient stride. Good mechanics are free speed.' },
@@ -22,7 +22,7 @@ export const RUNNING = [
       in: 'Quality over quantity: short, fast sessions; strength maintained; taper before big meets.',
     },
     gym: {
-      focus: ['Sprint mechanics', 'Lower-body power', 'Hamstring and calf strength', 'Event-specific power'],
+      focus: ['Sprint technique', 'Lower-body power', 'Hamstring and calf strength', 'Event-specific power'],
       exercises: ['a-skip', 'wicket-runs', 'barbell-back-squat', 'nordic-hamstring-curl', 'standing-calf-raise', 'box-jump'],
     },
     injuries: [
@@ -97,8 +97,8 @@ export const RUNNING = [
     demands: [
       { label: 'Race', value: '5 km (high school) to 8–10 km (college)' },
       { label: 'Terrain', value: 'Grass, dirt, hills, mud' },
-      { label: 'Energy', value: 'Almost all aerobic' },
-      { label: 'Key qualities', value: 'Aerobic base, hill strength, pacing' },
+      { label: 'Energy', value: 'Almost all endurance' },
+      { label: 'Key qualities', value: 'Endurance, strength for hills, pacing' },
     ],
     succeed: [
       { title: 'Mostly easy running', body: 'Most miles should be easy — conversational pace. Easy days make the hard days possible.' },
@@ -113,7 +113,7 @@ export const RUNNING = [
       in: 'Workouts and races; keep easy days easy; taper for championships.',
     },
     gym: {
-      focus: ['Calf and foot strength', 'Hip stability', 'Single-leg strength', 'Running economy (strides, hills)'],
+      focus: ['Calf and foot strength', 'Hip stability', 'Single-leg strength', 'Easier running: strides and hills'],
       exercises: ['standing-calf-raise', 'single-leg-glute-bridge', 'lateral-band-walk', 'step-up', 'build-up-strides', 'hill-sprint-repeats'],
     },
     injuries: [

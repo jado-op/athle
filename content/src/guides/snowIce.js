@@ -22,7 +22,7 @@ export const SNOW_ICE = [
       in: 'Two short strength sessions; groin and hip care.',
     },
     gym: {
-      focus: ['Lateral power', 'Single-leg strength', 'Adductor strength', 'Hip mobility', 'Neck strength'],
+      focus: ['Pushing off to the side', 'Single-leg strength', 'Strong inner thigh', 'Hip mobility', 'Neck strength'],
       exercises: ['lateral-bound', 'skater-hops', 'bulgarian-split-squat', 'copenhagen-plank', 'adductor-squeeze', 'neck-isometrics'],
     },
     injuries: [
@@ -66,7 +66,7 @@ export const SNOW_ICE = [
       in: 'Short strength sessions to keep leg strength through a long season.',
     },
     gym: {
-      focus: ['Leg strength (squat, split squat, isometrics)', 'Hamstrings (ACL protection)', 'Balance', 'Core'],
+      focus: ['Leg strength (squat, split squat, holds)', 'Strong back of the thigh, to protect your knees', 'Balance', 'Core'],
       exercises: ['barbell-back-squat', 'wall-sit', 'bulgarian-split-squat', 'nordic-hamstring-curl', 'single-leg-balance-reach', 'lateral-bound'],
     },
     injuries: [
@@ -106,7 +106,7 @@ export const SNOW_ICE = [
       in: 'Short strength sessions; keep up wrist and knee protection.',
     },
     gym: {
-      focus: ['Leg strength and endurance', 'Balance', 'Rotational control', 'Landing mechanics'],
+      focus: ['Leg strength and endurance', 'Balance', 'Control when you turn', 'Landing well'],
       exercises: ['goblet-squat', 'wall-sit', 'single-leg-balance-reach', 'drop-landing-stick', 'landmine-rotation', 'box-jump'],
     },
     injuries: [

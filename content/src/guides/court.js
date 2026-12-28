@@ -6,7 +6,7 @@ export const COURT = [
     demands: [
       { label: 'Jumps', value: '40–70 per game (more for bigs)' },
       { label: 'Changes of direction', value: 'Every 2–3 seconds' },
-      { label: 'Key qualities', value: 'Vertical power, agility, repeated sprints' },
+      { label: 'Key qualities', value: 'Jumping, quick turns, many sprints' },
       { label: 'Contact', value: 'Constant body contact' },
     ],
     succeed: [
@@ -22,7 +22,7 @@ export const COURT = [
       in: 'Two short strength sessions, landing and balance drills in the warm-up, recovery after back-to-back games.',
     },
     gym: {
-      focus: ['Vertical jump and landing', 'Single-leg strength', 'Lateral quickness', 'Ankle and knee injury prevention'],
+      focus: ['Vertical jump and landing', 'Single-leg strength', 'Quick steps to the side', 'Ankle and knee injury prevention'],
       exercises: ['countermovement-jump', 'barbell-back-squat', 'bulgarian-split-squat', 'lateral-bound', 'drop-landing-stick', 'single-leg-balance-reach'],
     },
     injuries: [
@@ -50,7 +50,7 @@ export const COURT = [
     demands: [
       { label: 'Jumps', value: '50–100+ per match (hitters and middles)' },
       { label: 'Rally length', value: 'About 5–10 seconds' },
-      { label: 'Key qualities', value: 'Vertical power, shoulder strength, reaction' },
+      { label: 'Key qualities', value: 'Jumping, strong shoulders, reaction' },
       { label: 'Contact', value: 'None with opponents; landing under the net' },
     ],
     succeed: [
@@ -65,7 +65,7 @@ export const COURT = [
       in: 'Two short sessions: power, shoulder, knee care.',
     },
     gym: {
-      focus: ['Vertical jump', 'Shoulder (rotator cuff) strength', 'Landing mechanics', 'Trunk rotation'],
+      focus: ['Vertical jump', 'Strong shoulders', 'Landing well', 'Turning your upper body'],
       exercises: ['countermovement-jump', 'barbell-back-squat', 'band-external-rotation', 'face-pull', 'med-ball-overhead-throw', 'drop-landing-stick'],
     },
     injuries: [
@@ -96,7 +96,7 @@ export const COURT = [
       { label: 'Point length', value: 'About 5–10 seconds, with 20–25 s between' },
       { label: 'Direction changes', value: '4 or more per point' },
       { label: 'Match length', value: '1–3+ hours' },
-      { label: 'Key qualities', value: 'Footwork, rotational power, shoulder health' },
+      { label: 'Key qualities', value: 'Footwork, power from turning, healthy shoulders' },
     ],
     succeed: [
       { title: 'Footwork first', body: 'Being on balance at the ball is what makes strokes consistent. Split-step, first step, recovery step.' },
@@ -110,7 +110,7 @@ export const COURT = [
       in: 'Short strength and shoulder sessions between tournaments.',
     },
     gym: {
-      focus: ['Lateral movement', 'Rotational power', 'Shoulder and elbow care', 'Single-leg strength'],
+      focus: ['Moving sideways', 'Power from turning your body', 'Shoulder and elbow care', 'Single-leg strength'],
       exercises: ['lateral-bound', 'med-ball-rotational-throw', 'band-external-rotation', 'band-wrist-extension', 'split-squat', 'pallof-press'],
     },
     injuries: [
@@ -136,7 +136,7 @@ export const COURT = [
       { label: 'Rally length', value: 'About 5–10 seconds' },
       { label: 'Movement', value: 'Lunges, jumps and split steps' },
       { label: 'Key qualities', value: 'Speed, agility, wrist and shoulder power' },
-      { label: 'Energy', value: 'Repeated high-intensity rallies' },
+      { label: 'Energy', value: 'Hard rallies, again and again' },
     ],
     succeed: [
       { title: 'The lunge', body: 'Deep, controlled lunges to the net and a fast push back to the base. Train lunges and single-leg strength.' },

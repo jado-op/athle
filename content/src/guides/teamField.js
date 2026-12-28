@@ -7,7 +7,7 @@ export const TEAM_FIELD = [
       { label: 'Distance per game', value: '7–11 km (high school to college)' },
       { label: 'Sprints', value: '20–40 short sprints, most under 20 m' },
       { label: 'Changes of direction', value: '600+ turns, cuts and stops' },
-      { label: 'Energy', value: 'Aerobic base with repeated bursts' },
+      { label: 'Energy', value: 'Long running with many sprints' },
     ],
     succeed: [
       { title: 'Win the first three steps', body: 'Most decisive sprints are 5–15 m. Acceleration and braking decide who gets to the ball first, far more than top speed.' },
@@ -22,7 +22,7 @@ export const TEAM_FIELD = [
       in: 'Two short strength sessions a week, never the day before a game. Nordic curls and Copenhagen planks all season long.',
     },
     gym: {
-      focus: ['Single-leg strength for sprinting, cutting and shooting', 'Eccentric hamstring strength', 'Adductor (groin) strength', 'Acceleration and deceleration drills', 'Hip mobility'],
+      focus: ['Strength on one leg for sprints, turns and shots', 'Strong back of the thigh', 'Strong inner thigh', 'Fast starts and quick stops', 'Hip mobility'],
       exercises: ['bulgarian-split-squat', 'nordic-hamstring-curl', 'copenhagen-plank', 'trap-bar-deadlift', 'acceleration-wall-drill', 'deceleration-drop-stick'],
     },
     injuries: [
@@ -153,7 +153,7 @@ export const TEAM_FIELD = [
       in: 'Two strength sessions, Activate before every practice, recovery after games.',
     },
     gym: {
-      focus: ['Full-body strength', 'Neck strength', 'Power (jumps, throws, cleans)', 'Repeated sprint ability'],
+      focus: ['Full-body strength', 'Neck strength', 'Power (jumps, throws, cleans)', 'Sprinting again and again'],
       exercises: ['barbell-back-squat', 'trap-bar-deadlift', 'bench-press', 'neck-isometrics', 'hang-power-clean', 'sled-push'],
     },
     injuries: [
@@ -193,7 +193,7 @@ export const TEAM_FIELD = [
       in: 'Two short strength sessions; keep up knee and ankle prevention.',
     },
     gym: {
-      focus: ['Rotational power', 'Single-leg strength and braking', 'Shoulder health', 'Knee injury prevention'],
+      focus: ['Power from turning your body', 'Single-leg strength and braking', 'Shoulder health', 'Knee injury prevention'],
       exercises: ['med-ball-rotational-throw', 'landmine-rotation', 'bulgarian-split-squat', 'lateral-bound', 'band-external-rotation', 'drop-landing-stick'],
     },
     injuries: [
@@ -223,7 +223,7 @@ export const TEAM_FIELD = [
     demands: [
       { label: 'Distance', value: '6–9 km per game' },
       { label: 'Posture', value: 'Long periods in a crouched position' },
-      { label: 'Key qualities', value: 'Repeated sprints, agility, trunk endurance' },
+      { label: 'Key qualities', value: 'Many sprints, quick turns, a core that lasts' },
       { label: 'Contact', value: 'Limited' },
     ],
     succeed: [
@@ -238,7 +238,7 @@ export const TEAM_FIELD = [
       in: 'Two short strength sessions; back and hamstring care.',
     },
     gym: {
-      focus: ['Hip hinge strength', 'Back endurance', 'Single-leg strength', 'Agility'],
+      focus: ['Strength for bending at the hips', 'Back endurance', 'Single-leg strength', 'Agility'],
       exercises: ['romanian-deadlift', 'back-extension', 'side-plank', 'bulgarian-split-squat', 't-drill', 'nordic-hamstring-curl'],
     },
     injuries: [

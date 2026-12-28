@@ -21,7 +21,7 @@ export const WATER = [
       in: 'Race-pace sets, dryland maintained, taper before championships.',
     },
     gym: {
-      focus: ['Shoulder (rotator cuff and shoulder blade)', 'Core and streamline', 'Leg power for starts and turns', 'Thoracic mobility'],
+      focus: ['Shoulders and shoulder blades', 'Core and streamline', 'Leg power for starts and turns', 'Upper-back mobility'],
       exercises: ['band-external-rotation', 'prone-y-t-w-raise', 'serratus-wall-slide', 'hollow-hold', 'box-jump', 'thoracic-open-book'],
     },
     injuries: [
@@ -65,7 +65,7 @@ export const WATER = [
       in: 'Short strength sessions and shoulder care.',
     },
     gym: {
-      focus: ['Shoulder care', 'Hip and leg strength (eggbeater)', 'Rotational power', 'Upper-body pull'],
+      focus: ['Shoulder care', 'Hip and leg strength (eggbeater)', 'Power from turning your body', 'Upper-body pull'],
       exercises: ['band-external-rotation', 'face-pull', 'goblet-squat', 'adductor-squeeze', 'med-ball-rotational-throw', 'pull-up'],
     },
     injuries: [
@@ -89,7 +89,7 @@ export const WATER = [
     headline: 'Rowing is a full-body endurance sport where power comes from the legs — and the back needs to be looked after.',
     demands: [
       { label: 'Race', value: '2000 m (about 6–8 minutes)' },
-      { label: 'Energy', value: 'Mostly aerobic, with a big power demand' },
+      { label: 'Energy', value: 'Mostly endurance, with a lot of power' },
       { label: 'Stroke', value: 'Legs, then back, then arms' },
       { label: 'Training', value: 'High volume on water and ergometer' },
     ],

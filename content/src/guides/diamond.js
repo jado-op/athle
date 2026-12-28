@@ -5,7 +5,7 @@ export const DIAMOND = [
     headline: 'Baseball is short, explosive actions — throwing, swinging and sprinting — built on rotational power and a healthy arm.',
     demands: [
       { label: 'Action', value: 'Bursts of 1–5 seconds' },
-      { label: 'Key qualities', value: 'Rotational power, arm health, first-step speed' },
+      { label: 'Key qualities', value: 'Power from turning, a healthy arm, a fast first step' },
       { label: 'Throwing', value: 'Pitchers: 70–100+ pitches per start' },
       { label: 'Contact', value: 'Minimal (collisions at bases)' },
     ],
@@ -22,7 +22,7 @@ export const DIAMOND = [
       in: 'Short strength and arm-care sessions; follow pitch count rules.',
     },
     gym: {
-      focus: ['Rotational power', 'Shoulder and elbow care', 'Lower-body strength', 'First-step speed'],
+      focus: ['Power from turning your body', 'Shoulder and elbow care', 'Lower-body strength', 'First-step speed'],
       exercises: ['med-ball-rotational-throw', 'band-external-rotation', 'trap-bar-deadlift', 'split-squat', 'prone-y-t-w-raise', 'acceleration-wall-drill'],
     },
     injuries: [
@@ -50,7 +50,7 @@ export const DIAMOND = [
     headline: 'Softball is explosive and fast — a shorter field means quicker reactions, and power comes from the hips.',
     demands: [
       { label: 'Action', value: 'Bursts of 1–5 seconds' },
-      { label: 'Key qualities', value: 'Rotational power, reaction, first-step speed' },
+      { label: 'Key qualities', value: 'Power from turning, reaction, a fast first step' },
       { label: 'Pitching', value: 'Windmill — many pitches, several games a weekend' },
       { label: 'Contact', value: 'Minimal' },
     ],
@@ -66,7 +66,7 @@ export const DIAMOND = [
       in: 'Short strength sessions and arm care between tournaments.',
     },
     gym: {
-      focus: ['Rotational power', 'Shoulder care', 'Lower-body strength', 'Acceleration'],
+      focus: ['Power from turning your body', 'Shoulder care', 'Lower-body strength', 'Acceleration'],
       exercises: ['med-ball-rotational-throw', 'landmine-rotation', 'band-external-rotation', 'goblet-squat', 'hip-thrust', 'acceleration-wall-drill'],
     },
     injuries: [

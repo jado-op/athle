@@ -147,7 +147,7 @@ private let allTopicsStore = PerLanguage { withPackLessons([
                 subtitle: "Sleep, rest days, stress and switching off.", systemImage: "moon.zzz.fill",
                 lessons: ordered(["sleep-power", "rest-days", "overtraining"], extra: sleepLessons + recoveryResearchLessons)),
     CampusTopic(id: "body-signals", title: "What your watch tells you",
-                subtitle: "HRV, resting heart rate, Recovery and Strain: what they mean for you.", systemImage: "waveform.path.ecg",
+                subtitle: "HRV, resting heart rate, Recovery and Trained today: what they mean for you.", systemImage: "waveform.path.ecg",
                 lessons: ordered([], extra: bodySignalLessons)),
     CampusTopic(id: "psychology", title: "Head",
                 subtitle: "Confidence, focus, pressure, mistakes — skills you can train.", systemImage: "brain.head.profile",

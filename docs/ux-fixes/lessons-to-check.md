@@ -2,18 +2,18 @@
 
 The drafts stand in `app/Shared/Sources/CampusAnswers.swift`. Each was compared with its lesson text by Claude on 2026-12-23 (all 91 read: opening, paragraphs, plain research lines, closing; not the full research blocks). That is not a review by a person or an expert.
 
-- 87 match and are on. 4 do not match and are off: the app shows their old title and opening.
+- All 91 are on. 87 matched the first time; 4 did not, were rewritten on 2026-12-28 and compared again by Claude (below).
 
-## Off until somebody rewrites or approves them
+## Rewritten on 2026-12-28
 
-| Lesson | Draft | Why it is off |
-|---|---|---|
-| iq-attack-defend | What to do when the ball changes hands · Look right away: where is the space, and who is free? | Lesson asks for space and free players only when your team has the ball. After losing it, it asks where the danger is and who is unmarked. |
-| sr-naps | Do naps help? · Often, after a short night or on a long day. Late naps can cost you the next night. | "Often" is stronger than the lesson: a nap "can" help, and the study was in adult men. |
-| sc-beginner | Being a beginner again · Ask. One question saves you the most common mistake. | The lesson never says that one question saves you the most common mistake. It says that beginners who ask early tend to get the most useful corrections. |
-| sc-transitions | When something ends · What you learned comes with you: fitness, friends, how you handle nerves. | The lesson names fitness, coordination, knowing how to train, being a good teammate and handling nerves. It does not name friends. |
+| Lesson | Before (did not match) | Now | In the lesson |
+|---|---|---|---|
+| iq-attack-defend | Look right away: where is the space, and who is free? | With the ball: where is the space? Without it: where is the danger? | "In attack … space and support … In defence it turns around: where is the danger" |
+| sr-naps | Often, after a short night or on a long day. Late naps can cost you the next night. | They can, after a short night or on a long day. A late nap can cost you the next night. | "A nap can help after a short night or on a long tournament day … a late or long nap takes away some of the sleepiness" |
+| sc-beginner | Ask. One question saves you the most common mistake. | Ask early. Your coach can see what you can't see yet. | "Beginners who ask early tend to get the most useful corrections, because a coach can see what they can't." |
+| sc-transitions | What you learned comes with you: fitness, friends, how you handle nerves. | What you learned comes with you: fitness, coordination, how you handle nerves. | "Fitness, coordination, knowing how to train, being a good teammate, handling nerves: these travel with you" |
 
-To switch one on: correct the sentence, compare it again, delete `checked: false` in its row.
+To switch one off again: `checked: false` in its row; the app then shows the lesson's own title and opening.
 
 ## On, but worth a second pair of eyes first (health, pain or feelings)
 

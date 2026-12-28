@@ -5,7 +5,7 @@ import Foundation
 //
 // A title and an answer are drafts until somebody has compared them with their lesson. Only a row that says `checked` (the
 // default here, `checked: false` for the others) is ever shown, and only over the revision it was compared with. The first
-// comparison was made by Claude on 2026-12-23; what is still open stands in the audit's lessons-to-check.md.
+// comparison was made by Claude on 2026-12-23; four sentences were rewritten and compared again on 2026-12-28 (lessons-to-check.md).
 
 /// One lesson's new title, the sentence that answers it, and which of its own paragraphs belong to the short part.
 public struct CampusAnswer: Sendable, Hashable {
@@ -93,7 +93,7 @@ public enum CampusAnswers {
         CampusAnswer("iq-decide-first", 1, "Was it a good decision or good luck?",
                      "Judge a decision by what you could know before it, not by how it ended.", short: 1),
         CampusAnswer("iq-attack-defend", 1, "What to do when the ball changes hands",
-                     "Look right away: where is the space, and who is free?", short: 1, checked: false),
+                     "With the ball: where is the space? Without it: where is the danger?", short: 1),
         CampusAnswer("iq-pacing", 1, "How fast should you start?",
                      "At the pace you planned, not the pace of whoever starts fastest.", short: 1),
         CampusAnswer("iq-practice-transfer", 1, "How drills help in a real game",
@@ -115,7 +115,7 @@ public enum CampusAnswers {
         CampusAnswer("sr-consistency", 2, "Does it matter when you go to bed?",
                      "Yes, about the same time on most nights helps. One late night doesn't undo it.", short: 1),
         CampusAnswer("sr-naps", 2, "Do naps help?",
-                     "Often, after a short night or on a long day. Late naps can cost you the next night.", short: 1, checked: false),
+                     "They can, after a short night or on a long day. A late nap can cost you the next night.", short: 1),
         CampusAnswer("sr-travel", 2, "How to sleep away from home",
                      "Bring what helps you sleep, and ask early about rooms and lights-out.", short: 4),
         CampusAnswer("sr-school-stress", 2, "Early school, late practice: what can you change?",
@@ -209,9 +209,9 @@ public enum CampusAnswers {
         CampusAnswer("sc-responsibility", 1, "What is your part, and what isn't?",
                      "Your warm-up is yours. The referee's calls aren't. Some things you share.", short: 1, open: [5]),
         CampusAnswer("sc-beginner", 1, "Being a beginner again",
-                     "Ask. One question saves you the most common mistake.", short: 2, checked: false),
+                     "Ask early. Your coach can see what you can't see yet.", short: 2),
         CampusAnswer("sc-transitions", 1, "When something ends",
-                     "What you learned comes with you: fitness, friends, how you handle nerves.", short: 2, checked: false),
+                     "What you learned comes with you: fitness, coordination, how you handle nerves.", short: 2),
         CampusAnswer("sc-success", 1, "What does success mean to you?",
                      "Ask yourself: would this still matter if nobody saw it?", short: 1),
         CampusAnswer("years", 2, "How long does progress take?",
@@ -306,10 +306,11 @@ public enum CampusAnswers {
         "balance#5": "Doctors warn that only one sport too early can have downsides for body and mind.",
     ]
 
-    /// Texts that still used the old words for Recovery (now Good, OK, Low), by block, node and choice.
+    /// Texts that still used the old words for Recovery (now Good, OK, Low) and Strain (now Trained today), by block, node and choice.
     static let reworded: [String: [String: String]] = [
         "bs-recovery-strain": [
             "4": "ATHLE never takes a recovery score from another app; it reads the raw readings your phone’s Health app shares and compares each with your own usual, never with other people. Four parts: heart rate variability (35 %), your morning check-in (25 %), resting heart rate (20 %) and last night’s sleep (20 %). Each becomes a step up or down from your usual: HRV 10 % under your usual is one step down, resting heart 3 beats (or 5 %, whichever is more) over is one step down, an hour less sleep than usual is one step down. A missing part is left out and the others share its weight. Breathing in your sleep or wrist temperature above your usual each pull it down a little. The result is a percentage from 1 to 99: 67 and up reads Good, 34–66 OK, 33 and under Low. A perfectly usual day reads about 66 %, so OK is normal, not bad. Sleep alone isn’t enough for a score: without a watch reading or your check-in there is none. When you’ve said you’re ill or have a head injury, it shows Low whatever the watch says.",
+            "5": "In ATHLE this number is called Trained today. It adds up minutes × how hard each session felt on a 0–10 scale, for everything you did today: workouts, practice, games. Minutes nobody rated count as a moderate 4. The total goes on a curve that bends, so each extra hour counts a bit less: 30 easy minutes is about 2, a 90-minute practice at 5 of 10 about 6, two long, hard sessions in a day around 9. Going from 8 to 9 takes about six times the work of going from 1 to 2. Words: under 3 Light, under 6 Moderate, under 8 Hard, above that Very hard. It is not a target, and a rest day at 0 is part of training.",
             "9": "Tom, 17, plays a late game and sleeps an hour less than usual. Next morning his HRV is under his usual and his check-in says legs heavy: Recovery 31 %, Low. His plan keeps the gym short with no heavy legs, and the number and his answer agree. A week later his Recovery reads 66 %, OK. He worries until he opens the detail: every part says “as usual”. A perfectly normal day reads about there. His friend’s app shows 88 % the same morning; Tom doesn’t compare, because it is a different recipe on a different body.",
             "10.c": "This morning Recovery reads 72 %, Good, but your knee hurts when you jog. What decides?",
             "10.c.1": "The number says Good, so train as planned.",

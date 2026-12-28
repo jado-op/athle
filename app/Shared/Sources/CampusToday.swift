@@ -111,22 +111,6 @@ public enum LessonPicker {
     }
 }
 
-public extension SportGuide {
-    /// "Know your position": the guide's advice for the athlete's position
-    /// as a short lesson (no quiz).
-    func positionLesson(positionSlug: String, positionName: String) -> CampusLesson? {
-        guard let tip = positions[positionSlug] else { return nil }
-        return CampusLesson(
-            id: "position-\(slug)-\(positionSlug)", title: "Know your position", minutes: 2,
-            sections: [
-                CampusSection(heading: tr("The \(positionName.lowercased())"), body: "What the best at your position do, in your sport."),
-                CampusSection(heading: "Your job", body: tip),
-            ],
-            takeaways: succeed.prefix(2).map(\.title)
-        )
-    }
-}
-
 /// Reads a lesson aloud, for the bus: every teaching card in order.
 @MainActor
 final class LessonSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {

@@ -122,6 +122,8 @@ struct CampusView: View {
     @State private var showingGuide = false
     @State private var showingExercises = false
     @State private var showingPaywall = false
+    /// The lesson the free limit held back: it opens once Pro is there.
+    @State private var wanted: CampusLesson?
     /// Bumped after a review so the due list redraws.
     @State private var revision = 0
     @State private var card: CampusCard?
@@ -249,7 +251,10 @@ struct CampusView: View {
                 }
             ) { revision += 1 }
         }
-        .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .unlimitedLessons)
+        .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .unlimitedLessons, onUnlocked: {
+            refreshCard()
+            if let lesson = wanted { start(lesson) }
+        })
         .alert("This lesson is being reviewed", isPresented: $unavailableLesson) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -315,6 +320,7 @@ struct CampusView: View {
         if learned.contains(lesson.id) || CampusCatalog.isHelpLesson(lesson.id) || CampusProgress.lessonsLeftToday() != 0 {
             playing = lesson
         } else {
+            wanted = lesson
             showingPaywall = true
         }
     }
@@ -368,7 +374,7 @@ struct CampusView: View {
     }
 
     private func open(_ card: CampusCard) {
-        if card.opensPro { showingPaywall = true; return }
+        if card.opensPro { wanted = nil; showingPaywall = true; return }
         guard let id = card.lessonID, let lesson = LessonPicker.lesson(id)?.lesson else { return }
         playingFromCard = true
         start(lesson)
@@ -662,6 +668,7 @@ struct CampusLessonRow: View {
         .buttonStyle(.pressable)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("campus.lesson")
     }
 }
 

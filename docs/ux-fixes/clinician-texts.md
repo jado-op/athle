@@ -170,3 +170,14 @@ Who to go to now follows the phone's region and the age; when (same place on 2 s
 | Hard day. We'll keep tomorrow in mind. · Harder than your usual. Tomorrow is planned with that in mind. · You've been very tired for days. Tomorrow is lighter. | Evening, last page |
 | %@: go easy until %@ (Legs: go easy until Saturday) | After a watch workout |
 | Pain is saved, and tomorrow stays lighter around it until you say it's gone. Tell a coach or parent. (existing) | Evening, last page |
+
+# From campus2 (fix/campus2): for a doctor's reading before release
+| Key (English) | Where |
+|---|---|
+| Sharp pain or swelling: stop and get it checked. | Sport guide, always open under the closed rows; long read "Confidence" |
+| Sharp pain, swelling or one sore spot isn't soreness. Stop and get it checked. After a knock to the head: stop and tell an adult. | Long read "The two days after a game", always open |
+| Steps with training wait until you feel well and nothing hurts. | Long reads, instead of training steps while pain, illness or a pause is open |
+| Sleeping badly most nights? Talk to someone you trust, your coach or a doctor. · Worry that follows you into school or sleep? Talk to someone you trust. · If something hurts, or something feels heavy for a while, talk to a parent, your coach or a doctor. | Long reads, help line, always open |
+| This page teaches. It can't tell you what's wrong. | Lessons and long reads |
+| Something hurts? Stop. That comes first. | First lesson "Why practice counts as training" |
+| Worry that keeps going and gets in the way of your days needs more than a lesson. Get help from someone trained for it. · Mental health deserves proper help. This lesson can't tell you whether it's burnout, depression or something else. | Plain line above the research, Confidence and Burnout lessons |

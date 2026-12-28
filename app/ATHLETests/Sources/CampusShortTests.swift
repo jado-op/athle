@@ -19,7 +19,7 @@ final class CampusShortTests: XCTestCase {
             XCTAssertLessThanOrEqual(row.title.split(separator: " ").count, 9, row.title)
             for index in row.open { XCTAssertTrue(lesson.blocks.indices.contains(index), row.id) }
         }
-        XCTAssertEqual(Set(CampusAnswers.all.filter { !$0.checked }.map(\.id)), ["iq-attack-defend", "sr-naps", "sc-beginner", "sc-transitions"])
+        XCTAssertEqual(CampusAnswers.all.filter { !$0.checked }.map(\.id), [], "a sentence that doesn't match its lesson is switched off here on purpose")
         for id in CampusStart.newcomer + CampusStart.trained { XCTAssertTrue(CampusCatalog.isVisible(id), id) }
     }
 
@@ -28,12 +28,6 @@ final class CampusShortTests: XCTestCase {
         XCTAssertEqual(checked.short.title, "When do you actually get fitter?")
         XCTAssertEqual(checked.short.firstSentence, "Not while you train.")
         XCTAssertEqual(checked.earlierTitle, checked.title)
-        let open = try XCTUnwrap(CampusPackStore.lesson("sr-naps"))
-        XCTAssertEqual(open.shownTitle, open.title)
-        XCTAssertNil(open.earlierTitle)
-        XCTAssertFalse(open.short.hasAnswer)
-        guard case .opening(let own) = open.blocks[0] else { return XCTFail("opening") }
-        XCTAssertEqual(open.short.answer, own)
     }
 
     func testNoSafetyTextIsFolded() {
@@ -103,6 +97,10 @@ final class CampusShortTests: XCTestCase {
         let pack = try JSONDecoder().decode(CampusPackContent.self, from: JSONSerialization.data(withJSONObject: wire))
         let changed = try XCTUnwrap(pack.lessons.first { $0.id == "coach" })
         XCTAssertEqual(changed.shownTitle, old.title, "a title was compared with one revision only")
+        XCTAssertNil(changed.earlierTitle)
+        XCTAssertFalse(changed.short.hasAnswer)
+        guard case .opening(let own) = changed.blocks[0] else { return XCTFail("opening") }
+        XCTAssertEqual(changed.short.answer, own)
         XCTAssertFalse(changed.short.rest.contains { if case .block(.explanation) = $0 { true } else { false } })
     }
 
