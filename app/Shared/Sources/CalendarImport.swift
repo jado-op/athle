@@ -519,10 +519,10 @@ public enum ScheduleStore {
     /// Decoded once per change: the planner asks about every day of the week.
     public static var imported: ImportedSchedule {
         get {
-            let data = UserDefaults.standard.data(forKey: cacheKey)
+            let data = UserDefaults.day.data(forKey: cacheKey)
             return memo.value(for: data) { decode(ImportedSchedule.self, data) ?? ImportedSchedule() }
         }
-        set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: cacheKey) }
+        set { UserDefaults.day.set(try? JSONEncoder().encode(newValue), forKey: cacheKey) }
     }
 
     private static let memo = Memo()
@@ -547,16 +547,16 @@ public enum ScheduleStore {
 
     /// Imported games the athlete removed: they stay removed.
     public static var hiddenGameIDs: Set<String> {
-        get { Set(UserDefaults.standard.stringArray(forKey: hiddenGamesKey) ?? []) }
-        set { UserDefaults.standard.set(newValue.sorted(), forKey: hiddenGamesKey) }
+        get { Set(UserDefaults.day.stringArray(forKey: hiddenGamesKey) ?? []) }
+        set { UserDefaults.day.set(newValue.sorted(), forKey: hiddenGamesKey) }
     }
 
     static let editedGamesKey = "calendar.editedGames"
 
     /// Imported games the athlete changed: a download never overwrites them.
     public static var editedGameIDs: Set<String> {
-        get { Set(UserDefaults.standard.stringArray(forKey: editedGamesKey) ?? []) }
-        set { UserDefaults.standard.set(newValue.sorted(), forKey: editedGamesKey) }
+        get { Set(UserDefaults.day.stringArray(forKey: editedGamesKey) ?? []) }
+        set { UserDefaults.day.set(newValue.sorted(), forKey: editedGamesKey) }
     }
 
     static let venueUnsaidKey = "schedule.venueUnsaid"
@@ -564,15 +564,15 @@ public enum ScheduleStore {
     /// F212: games added without saying home or away. The stored game says home, as every version reads it; these ids keep
     /// the hub from showing it as if the athlete had said so.
     public static var venueUnsaid: Set<String> {
-        get { Set(UserDefaults.standard.stringArray(forKey: venueUnsaidKey) ?? []) }
-        set { UserDefaults.standard.set(newValue.sorted(), forKey: venueUnsaidKey) }
+        get { Set(UserDefaults.day.stringArray(forKey: venueUnsaidKey) ?? []) }
+        set { UserDefaults.day.set(newValue.sorted(), forKey: venueUnsaidKey) }
     }
 
     /// Week starts (seconds since 1970) the athlete marked as exam weeks. Kept as before, so the previous app version
     /// still reads it; this version reads `manualExamWeekKeys` (B159).
     public static var manualExamWeeks: Set<Double> {
-        get { Set(UserDefaults.standard.array(forKey: examWeeksKey) as? [Double] ?? []) }
-        set { UserDefaults.standard.set(newValue.sorted(), forKey: examWeeksKey) }
+        get { Set(UserDefaults.day.array(forKey: examWeeksKey) as? [Double] ?? []) }
+        set { UserDefaults.day.set(newValue.sorted(), forKey: examWeeksKey) }
     }
 
     static let examWeekKeysKey = "schedule.examWeekKeys"
@@ -580,9 +580,9 @@ public enum ScheduleStore {
     /// B159: the Monday of each exam week as a day key (YYYY-MM-DD), which no time zone change moves. Made once from the
     /// old list when this key doesn't exist yet.
     public static func manualExamWeekKeys(calendar: Calendar = .current) -> Set<String> {
-        if let stored = UserDefaults.standard.stringArray(forKey: examWeekKeysKey) { return Set(stored) }
+        if let stored = UserDefaults.day.stringArray(forKey: examWeekKeysKey) { return Set(stored) }
         let migrated = Set(manualExamWeeks.map { mondayKey(weekStarting: Date(timeIntervalSince1970: $0), calendar: calendar) })
-        if !migrated.isEmpty { UserDefaults.standard.set(migrated.sorted(), forKey: examWeekKeysKey) }
+        if !migrated.isEmpty { UserDefaults.day.set(migrated.sorted(), forKey: examWeekKeysKey) }
         return migrated
     }
 
@@ -610,7 +610,7 @@ public enum ScheduleStore {
         let cutoff = Date.now.addingTimeInterval(-60 * 86_400)
         var keys = manualExamWeekKeys(calendar: calendar).filter { ($0 >= DayKey.of(cutoff, calendar: calendar)) }
         if on { keys.insert(key) } else { keys.remove(key) }
-        UserDefaults.standard.set(keys.sorted(), forKey: examWeekKeysKey)
+        UserDefaults.day.set(keys.sorted(), forKey: examWeekKeysKey)
         // The old list, for the previous version.
         let seconds = start.timeIntervalSince1970
         var weeks = manualExamWeeks.filter { $0 >= cutoff.timeIntervalSince1970 }

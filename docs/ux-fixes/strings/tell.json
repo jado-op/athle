@@ -1270,5 +1270,29 @@
   "pt-BR": "O ATHLE está usando isto",
   "it": "ATHLE sta usando questo",
   "ja": "ATHLEが今使っている情報"
+ },
+ "Pain (%@): stop this exercise": {
+  "de": "Schmerz (%@): Hör mit dieser Übung auf",
+  "es": "Dolor (%@): deja este ejercicio",
+  "fr": "Douleur (%@) : arrête cet exercice",
+  "pt-BR": "Dor (%@): pare este exercício",
+  "it": "Dolore (%@): ferma questo esercizio",
+  "ja": "痛み（%@）：この種目をやめましょう"
+ },
+ "%@ more sets": {
+  "de": "%@ Sätze mehr",
+  "es": "%@ series más",
+  "fr": "%@ séries de plus",
+  "pt-BR": "Mais %@ séries",
+  "it": "Altre %@ serie",
+  "ja": "あと%@セット"
+ },
+ "Pain: stop this exercise": {
+  "de": "Schmerz: Hör mit dieser Übung auf",
+  "es": "Dolor: deja este ejercicio",
+  "fr": "Douleur : arrête cet exercice",
+  "pt-BR": "Dor: pare este exercício",
+  "it": "Dolore: ferma questo esercizio",
+  "ja": "痛み：この種目をやめましょう"
  }
 }

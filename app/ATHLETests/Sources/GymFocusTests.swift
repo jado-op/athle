@@ -80,6 +80,30 @@ final class GymFocusTests: XCTestCase {
         XCTAssertFalse(quickSession.items.contains { $0.block == .conditioning })
     }
 
+    /// The page promised "It ends with 15 minutes of conditioning" on a workout without any (no bike, no rope, no time left).
+    func testTheFinisherIsOnlyPromisedWhenItIsThere() {
+        for minutes in [nil, 20, 45, 60, 90] as [Int?] {
+            for focus in [GymFocus.upper, .lower, .full] {
+                for equipment in [fullGym, ["wall"], ["dumbbell", "band"]] as [Set<String>] {
+                    var day = day(gym: request(focus, .full))
+                    day.context.minutes = minutes
+                    let decision = SessionPlanner.decide(day, requested: .gymDevelopment)
+                    let session = SessionBuilder.build(decision, day: day, kit: AthleteKit(catalogue: Self.catalogue, sport: Self.catalogue.sportsBySlug["soccer"],
+                                                                                           equipment: equipment, seed: "test"))
+                    let promised = session.explanation?.summary.contains("minutes of endurance") ?? false
+                    // The strip on "What's different?" draws the whole workout: every exercise has its time, together the minutes said.
+                    let workout = PlanSnapshot.Workout(session, catalogue: Self.catalogue), end = workout.timeline.last.map { $0.start + $0.minutes } ?? 0
+                    XCTAssertEqual(workout.timeline.count, session.items.count)
+                    XCTAssertEqual(end, Double(session.estimatedMinutes), accuracy: 0.01)
+                    if session.estimatedMinutes > 5 {
+                        XCTAssertEqual(Double(workout.exercises.reduce(0) { $0 + $1.seconds }) / 60, Double(session.estimatedMinutes), accuracy: 1)
+                    }
+                    XCTAssertEqual(promised, session.items.contains { $0.block == .conditioning }, "\(focus) \(minutes ?? 0) \(equipment.count)")
+                }
+            }
+        }
+    }
+
     func testAnchorsStayAcrossSessionsAndAccessoriesRotate() {
         let first = build(day(gym: request(.upper, .standard)), seed: "monday").1
         let later = Calendar.current.date(byAdding: .day, value: 3, to: date)!
@@ -226,6 +250,69 @@ final class GymFocusTests: XCTestCase {
                 XCTAssertFalse(session.items.contains { $0.block == .conditioning })
             }
         }
+    }
+
+    /// A gym session always trains something, or says it can't (found in Project 1: pulling was behind, there was no gym,
+    /// and "Upper body · 5 min" was two warm-up drills).
+    func testAGymSessionWithNothingToTrainBecomesEasyMovement() {
+        var empty: [String] = [], untrue: [String] = [], built = 0, easy = 0, pulling = 0
+        for sport in ["soccer"] {
+            for equipment in [fullGym, Set(["none"])] {
+                for focus in GymFocus.allCases where focus != .auto {
+                    for length in [GymLength.quick, .standard] {
+                        for behind in [false, true] {
+                            for morning in [ReadinessLevel.belowNormal, .normal] {
+                                for experience in [TrainingExperience.beginner, .experienced] {
+                                    for areas in [Set<PainArea>(), [.knee], [.knee, .shoulder, .back]] {
+                                        var d = day(phase: .inSeason, gym: request(focus, length))
+                                        d.pullBehind = behind
+                                        d.painAreas = areas
+                                        d.readiness = morning
+                                        d.experience = experience
+                                        let decision = SessionPlanner.decide(d)
+                                        guard decision.sessionType == .gymDevelopment else { continue }
+                                        let kit = AthleteKit(catalogue: Self.catalogue, sport: Self.catalogue.sportsBySlug[sport], equipment: equipment, seed: "e")
+                                        let session = SessionBuilder.build(decision, day: d, kit: kit)
+                                        built += 1
+                                        let trains = session.items.contains { ![.prep, .mobility, .cooldown].contains($0.block) }
+                                        untrue += claimsWithoutWork(session).map { "\(focus) \(length) \(equipment.count > 1) \(areas.map(\.rawValue).sorted()): \($0)" }
+                                        if behind, session.explanation?.parts.contains(where: { $0.answer.contains("pulling comes first") }) == true { pulling += 1 }
+                                        if session.decision?.sessionType == .gymDevelopment {
+                                            if !trains { empty.append("\(sport) \(focus) \(length) behind \(behind) gym \(equipment.count > 1) \(morning) \(experience) pain \(areas.map(\.rawValue).sorted())") }
+                                        } else {
+                                            easy += 1
+                                            XCTAssertFalse(trains)
+                                            XCTAssertFalse(session.items.isEmpty)
+                                            XCTAssertTrue(session.decision?.reasons.contains(.nothingToTrain) ?? false)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(built, 200)
+        XCTAssertEqual(empty.count, 0, "of \(built) gym sessions train nothing: \(empty.prefix(8))")
+        XCTAssertGreaterThan(easy, 0, "the case this is about never came up")
+        XCTAssertEqual(untrue.count, 0, "explanations that say more than the workout holds: \(untrue.prefix(6))")
+        XCTAssertGreaterThan(pulling, 0, "a workout that does pull still says why")
+    }
+
+    /// What an explanation says that the finished workout doesn't contain (Project 1B: only what was really decided is told).
+    private func claimsWithoutWork(_ session: GeneratedSession) -> [String] {
+        guard let explanation = session.explanation else { return [] }
+        let text = ([explanation.summary] + explanation.parts.map { $0.question + " " + $0.answer }).joined(separator: "\n")
+        let lifts = session.items.filter { [.primaryStrength, .secondaryStrength, .accessory].contains($0.block) }
+        var wrong: [String] = []
+        if text.contains("pulling comes first"), !lifts.contains(where: { Self.catalogue.item($0.itemSlug)?.planProfile.pattern == "pull" }) { wrong.append("pulling first, nothing pulls") }
+        if lifts.isEmpty {
+            for claim in ["the weight stays honest", "Main focus: trunk", "strength session a week", "best day for development work", "hard sets this week", "first strength sessions back"]
+            where text.contains(claim) { wrong.append(claim) }
+        }
+        if text.contains("about 0 min") { wrong.append("0 minutes of work") }
+        return wrong
     }
 
     func testGymSessionsStayInTheGym() {

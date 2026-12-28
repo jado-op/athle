@@ -923,6 +923,8 @@ public struct ListRow<Trailing: View>: View {
                 .font(.system(size: 19, weight: .regular))
                 .foregroundStyle(color)
                 .frame(width: 28)
+                // The title says it; a row that isn't a button would read the symbol out as well.
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Space.xxs / 2) {
                 Text(title)
                     .scaledFont(size: 17, weight: .medium, relativeTo: .body)
@@ -1219,7 +1221,9 @@ public struct Chip: View {
     public var body: some View {
         Text(title)
             .font(.headline)
-            .lineLimit(1)
+            // One line as long as it fits; `FlowLayout` narrows it only when the text is wider than the row.
+            .lineLimit(3)
+            .multilineTextAlignment(.leading)
             .foregroundStyle(AppTheme.ink)
             .padding(.horizontal, Space.m)
             .padding(.vertical, Space.s)
@@ -1472,10 +1476,31 @@ public struct ItemThumbnail: View {
     }
 }
 
-/// "1 set", "3 sets".
-/// B246: the noun is looked up in the athlete's language (both forms are keys: "set" and "sets"), the number stays first.
+/// "1 set", "3 sets", in the athlete's language: every noun is written out here, so each number has its own
+/// translated sentence ("3 sets" → "3 Sätze") and never an English word inside a German line.
 public func countedNoun(_ n: Int, _ singular: String, plural: String? = nil) -> String {
-    "\(n) \(AppLanguage.t(n == 1 ? singular : (plural ?? singular + "s")))"
+    switch singular {
+    case "set": return n == 1 ? AppLanguage.t("1 set") : tr("\(n) sets")
+    case "rep": return n == 1 ? AppLanguage.t("1 rep") : tr("\(n) reps")
+    case "exercise": return n == 1 ? AppLanguage.t("1 exercise") : tr("\(n) exercises")
+    case "workout": return n == 1 ? AppLanguage.t("1 workout") : tr("\(n) workouts")
+    case "session": return n == 1 ? AppLanguage.t("1 session") : tr("\(n) sessions")
+    case "practice": return n == 1 ? AppLanguage.t("1 practice") : tr("\(n) practices")
+    case "competition": return n == 1 ? AppLanguage.t("1 competition") : tr("\(n) competitions")
+    case "check-in": return n == 1 ? AppLanguage.t("1 check-in") : tr("\(n) check-ins")
+    case "week": return n == 1 ? AppLanguage.t("1 week") : tr("\(n) weeks")
+    case "training day": return n == 1 ? AppLanguage.t("1 training day") : tr("\(n) training days")
+    case "mobility session": return n == 1 ? AppLanguage.t("1 mobility session") : tr("\(n) mobility sessions")
+    case "question": return n == 1 ? AppLanguage.t("1 question") : tr("\(n) questions")
+    case "chapter": return n == 1 ? AppLanguage.t("1 chapter") : tr("\(n) chapters")
+    case "result": return n == 1 ? AppLanguage.t("1 result") : tr("\(n) results")
+    case "thing": return n == 1 ? AppLanguage.t("1 thing") : tr("\(n) things")
+    case "morning": return n == 1 ? AppLanguage.t("1 morning") : tr("\(n) mornings")
+    case "athlete": return n == 1 ? AppLanguage.t("1 athlete") : tr("\(n) athletes")
+    case "time": return n == 1 ? AppLanguage.t("1 time") : tr("\(n) times")
+    // A noun without its own sentence is at least looked up by itself (B246).
+    default: return "\(n) \(AppLanguage.t(n == 1 ? singular : (plural ?? singular + "s")))"
+    }
 }
 
 /// Human-readable dose, e.g. "3 × 8", "3 × 20s", "2 × 10 contacts".

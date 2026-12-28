@@ -10,7 +10,7 @@ public enum IllnessReturn {
     public static let days = 5
 
     public static func markRecovered(on date: Date = .now, calendar: Calendar = .current) {
-        UserDefaults.standard.set(DayKey.of(date, calendar: calendar), forKey: key)
+        UserDefaults.day.set(DayKey.of(date, calendar: calendar), forKey: key)
     }
 
     /// Day 1… of the return, nil when not returning.
@@ -19,10 +19,10 @@ public enum IllnessReturn {
         if DayStatusStore.storedStatus == .sick, let until = DayStatusStore.until,
            calendar.startOfDay(for: until) < calendar.startOfDay(for: date),
            let after = calendar.date(byAdding: .day, value: 1, to: until) {
-            let stored = UserDefaults.standard.string(forKey: key) ?? ""
+            let stored = UserDefaults.day.string(forKey: key) ?? ""
             if stored < DayKey.of(after, calendar: calendar) { markRecovered(on: after, calendar: calendar) }
         }
-        guard let key = UserDefaults.standard.string(forKey: key) else { return nil }
+        guard let key = UserDefaults.day.string(forKey: key) else { return nil }
         let parts = key.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3, let end = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return nil }
         let days = (calendar.dateComponents([.day], from: end, to: calendar.startOfDay(for: date)).day ?? 0) + 1

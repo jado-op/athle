@@ -222,13 +222,13 @@ struct SeasonReviewSheet: View {
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                     if !review.learned.isEmpty {
-                        Text("Learned: " + review.learned).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                        Text(tr("Learned: \(review.learned)")).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                     }
                     if !review.enjoyed.isEmpty {
-                        Text("Enjoyed: " + review.enjoyed.joined(separator: ", ")).font(.footnote).foregroundStyle(AppTheme.secondaryText)
+                        Text(tr("Enjoyed: \(review.enjoyed.said(", "))")).font(.footnote).foregroundStyle(AppTheme.secondaryText)
                     }
                     if !review.next.isEmpty {
-                        Text("Next: " + review.next).font(.footnote).foregroundStyle(AppTheme.secondaryText)
+                        Text(tr("Next: \(review.next)")).font(.footnote).foregroundStyle(AppTheme.secondaryText)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

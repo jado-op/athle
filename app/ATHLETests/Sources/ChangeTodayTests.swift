@@ -6,7 +6,7 @@ import XCTest
 final class ChangeTodayTests: XCTestCase {
     func testTheCanonsRowsInTheirOrder() {
         XCTAssertEqual(ChangeToday.rows(status: .normal).map(\.title),
-                       ["Can't train today", "Less time today", "Practice or game is different", "I already trained", "I'm sick",
+                       ["Can't train today", "Less time today", "No gym today", "Practice or game is different", "I already trained", "I'm sick",
                         "Travel or holiday", "Something else", "Another day"])
     }
 
@@ -18,7 +18,7 @@ final class ChangeTodayTests: XCTestCase {
     func testSickLeadsWithBackToNormalAndOffersNoTraining() {
         for rows in [ChangeToday.rows(status: .sick), ChangeToday.rows(status: .normal, ill: true)] {
             XCTAssertEqual(rows.first, .backToNormal)
-            XCTAssertFalse(rows.contains(.lessTime) || rows.contains(.trained))
+            XCTAssertFalse(rows.contains(.lessTime) || rows.contains(.noGym) || rows.contains(.trained))
         }
     }
 
@@ -26,6 +26,14 @@ final class ChangeTodayTests: XCTestCase {
         let rows = ChangeToday.rows(status: .normal, cantTrain: true)
         XCTAssertEqual(rows.first, .backToNormal)
         XCTAssertFalse(rows.contains(.cantTrain))
+    }
+
+    /// Pain that stops training: nothing that changes a workout is offered.
+    func testHeldOffersNoOtherWorkout() {
+        let rows = ChangeToday.rows(status: .normal, held: true)
+        XCTAssertFalse(rows.contains(.lessTime) || rows.contains(.noGym))
+        XCTAssertTrue(rows.contains(.sick))
+        XCTAssertTrue(ChangeToday.rows(status: .normal, workoutPending: false).contains(.noGym), "practice days and tomorrow need it too")
     }
 
     func testTwentyMinutesWaitForTheSimulation() {

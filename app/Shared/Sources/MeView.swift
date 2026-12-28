@@ -565,7 +565,7 @@ struct CheckInHistoryView: View {
         let sore = checkIn.soreness >= 4 ? "very sore" : (checkIn.soreness == 3 ? "sore" : (checkIn.soreness == 2 ? "a little sore" : "not sore"))
         let energy = checkIn.energy >= 4 ? "good energy" : (checkIn.energy <= 2 ? "low energy" : "okay energy")
         let stress = checkIn.stress >= 4 ? "stressed" : (checkIn.stress == 1 ? "calm" : "okay mood")
-        return [sleep, sore, energy, stress].joined(separator: " · ")
+        return [sleep, sore, energy, stress].said(" · ")
     }
 }
 

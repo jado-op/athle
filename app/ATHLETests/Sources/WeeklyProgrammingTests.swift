@@ -40,6 +40,28 @@ final class WeeklyProgrammingTests: XCTestCase {
         XCTAssertFalse(days.contains(6), "Sunday, the latest free day, is the one kept free")
     }
 
+    /// Practice is off on Tuesday, but the day holds only easy movement (pain, no gym): the week's gym days go back to
+    /// where they were, and the easy movement stays as an extra that isn't one of them.
+    func testAFreedDayWithOnlyEasyMovementGivesTheGymDayBack() {
+        func session(_ offset: Int, _ type: SessionType, slot: Int) -> GeneratedSession {
+            var session = GeneratedSession(date: day(offset), title: "\(type)", focusQualities: [], estimatedMinutes: 20, items: [])
+            session.decision = SessionDecision(sessionType: type, durationTarget: 20, primaryTargets: [], maintain: [], avoidToday: [],
+                                               reasons: [], conditioningMinutes: 0, legBudget: 0)
+            session.slot = slot
+            return session
+        }
+        for type in [SessionType.mobility, .recovery, .rest] { XCTAssertTrue(WeekPlacement.isEasy(session(1, type, slot: 0))) }
+        for type in [SessionType.gymDevelopment, .afterPractice, .primer, .conditioning, .travel] {
+            XCTAssertFalse(WeekPlacement.isEasy(session(1, type, slot: 0)), "\(type) is training")
+        }
+        let usual = GeneratedWeek(phase: .inSeason, weekStart: monday, sessions: [session(2, .afterPractice, slot: 0), session(5, .gymDevelopment, slot: 1)])
+        let easy = session(1, .mobility, slot: 0)
+        let week = WeekPlacement.giveBack(usual, easy: [easy], calendar: calendar)
+        XCTAssertEqual(week.sessions.map { weekday($0.date) }, [1, 2, 5])
+        XCTAssertEqual(week.sessions.map(\.slot), [nil, 0, 1])
+        XCTAssertEqual(WeekPlacement.giveBack(week, easy: [easy], calendar: calendar).sessions.count, 3, "never two on one day")
+    }
+
     /// Practice Monday to Friday and a game Saturday: the one gym session goes
     /// after a practice away from the game, never onto Sunday as the seventh day.
     func testAGameWeekNeverPutsTheGymOnTheSeventhDay() {

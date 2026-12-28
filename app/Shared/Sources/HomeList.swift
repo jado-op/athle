@@ -167,7 +167,7 @@ public struct HomeList: Sendable, Equatable {
 
 /// Everything Home may want to say below "Next", most important first (home-final 2.6). One at a time; health always shows.
 public enum HomeMessage: String, Sendable, CaseIterable {
-    case watchWorkout, lowEnergy, coachNote, parentAnswer, planChanged, yesterdayPractice, firstWeek, weekReview, learned
+    case watchWorkout, lowEnergy, coachNote, parentAnswer, planChanged, liftWeight, nextSeason, yesterdayPractice, firstWeek, weekReview, learned
     case practicePattern, optionalSessions, reminder, season, watch, account, moveWorkout, widget, winterIcon
 
     public var isHealth: Bool { self == .watchWorkout || self == .lowEnergy }

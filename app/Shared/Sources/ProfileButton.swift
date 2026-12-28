@@ -117,6 +117,7 @@ struct TabTopBar: View {
     var line: String? = nil
     @Environment(\.topBarAction) private var action
     @Environment(\.dayDoors) private var doors
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ObservedObject private var route = TopBarRoute.shared
     @State private var appeared = 0
 
@@ -136,18 +137,34 @@ struct TabTopBar: View {
         line ?? (title == AreaNames.body ? AreaNames.bodyLine : title == AreaNames.campus ? AreaNames.campusLine : nil)
     }
 
+    /// The day that isn't normal. At the accessibility sizes there is room for one letter at most: the symbol stands for it
+    /// (VoiceOver reads the word, and the sheet behind it says it in full).
+    private var chipLabel: some View {
+        HStack(spacing: Space.xs) {
+            Image(systemName: status.systemImage).accessibilityHidden(true)
+            if !typeSize.isAccessibilitySize {
+                Text(chipTitle)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .minimumScaleFactor(0.85)
+            }
+        }
+    }
+
     var body: some View {
         HStack(spacing: Space.xs) {
             ProfileButton(name: name)
             TabTitle(title: title, line: ownLine)
+                // Gets its room first; at the largest text it shrinks a little instead of pushing the page off the screen.
+                .minimumScaleFactor(0.6)
+                .layoutPriority(1)
                 .padding(.horizontal, Space.xxs)
             Spacer(minLength: Space.xxs)
             if status != .active, let doors {
                 Button { if status == .concussion { doors.paused() } else { doors.change() } } label: {
-                    Label(chipTitle, systemImage: status.systemImage)
+                    chipLabel
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
-                        .lineLimit(1)
                         .padding(.horizontal, Space.s)
                         .frame(minHeight: 40)
                         .glassCapsule()
@@ -155,7 +172,7 @@ struct TabTopBar: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressable)
-                .layoutPriority(1)
+                .accessibilityLabel(AppLanguage.t(chipTitle))
                 .accessibilityIdentifier("day.status")
             }
             if let action {

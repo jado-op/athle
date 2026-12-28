@@ -120,6 +120,9 @@ struct WatchTodayPage: View {
                     }
                 }
             }
+        } else if today, let title = payload.sessionTitle {
+            // Planned, but its exercises aren't on the phone yet: not a rest day.
+            big(title, detail: "Its exercises come with your iPhone's next connection.", icon: "arrow.down.circle")
         } else if today {
             big("Rest", detail: payload.because ?? "Recovery is part of the plan.", icon: "moon.zzz.fill")
         } else if let entry = todayEntry, let main = entry.main {

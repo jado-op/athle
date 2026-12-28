@@ -297,8 +297,9 @@ public enum MuscleTraining {
         guard let top = trained.first else {
             let recent = report.groups.filter { $0.daysSince != nil }.min { ($0.daysSince ?? 0) < ($1.daysSince ?? 0) }
             if let recent, let days = recent.daysSince {
-                let verb = recent.group.plural ? "were" : "was"
-                return tr("No workouts in the last four weeks. Your \(recent.group.name) \(verb) trained last, \(ago(days)).")
+                return recent.group.plural
+                    ? tr("No workouts in the last four weeks. Your \(recent.group.name) were trained last, \(ago(days)).")
+                    : tr("No workouts in the last four weeks. Your \(recent.group.name) was trained last, \(ago(days)).")
             }
             return "No workouts in the last four weeks."
         }
@@ -321,7 +322,7 @@ public enum MuscleTraining {
                 : tr("Not trained in four weeks: \(names.joined(separator: ", ")).")
         } else if let least = report.groups.last, least.group != top.group {
             let when = least.daysSince.map { tr(", last \(ago($0))") } ?? ""
-            second = tr("\(capitalized(least.group.name)) \(least.group.plural ? "get" : "gets") the least\(when).")
+            second = least.group.plural ? tr("\(capitalized(least.group.name)) get the least\(when).") : tr("\(capitalized(least.group.name)) gets the least\(when).")
         } else {
             second = ""
         }
@@ -347,13 +348,8 @@ public enum MuscleTraining {
         }
     }
 
-    static func list(_ rawNames: [String]) -> String {
-        let names = rawNames.map { AppLanguage.t($0) }
-        switch names.count {
-        case 0: return ""
-        case 1: return names[0]
-        default: return tr("\(names.dropLast().joined(separator: ", ")) and \(names[names.count - 1])")
-        }
+    static func list(_ names: [String]) -> String {
+        PlanExplanation.list(names)
     }
 
     static func capitalized(_ text: String) -> String {

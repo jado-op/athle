@@ -398,7 +398,7 @@ final class TellSentenceTests: XCTestCase {
             ("Tournament on Saturday at 9am, my knee hurts a bit. Exams next week. I want to get faster and stronger.", "tournament 12-19 09:00 | pain knee little | exams 12-21 | goals acceleration+strength"),
             ("Did legs today, brutal, 1 hour", "workout legs 3 12-16 60 min"),
             ("Practice today was hard, my legs feel heavy", "practice was 3 12-16 | tired legs 2 12-16"),
-            ("Game was postponed", "off next game"),
+            ("Game was postponed", "ask new day game"),
             ("Only dumbbells until Sunday", "only dumbbell 12-16 x5"),
             ("Mein Rücken tut nach dem Kreuzheben weh", "pain back some"),
             ("Knie tut seit gestern weh", "pain knee some"),
@@ -627,7 +627,8 @@ final class TellSentenceTests: XCTestCase {
             return (c.year == 2026 ? "" : "\(c.year ?? 0)-") + two(c.month) + "-" + two(c.day) + (time ? " " + two(c.hour) + ":" + two(c.minute) : "")
         }
         func n(_ days: Int) -> String { days == 1 ? "" : " x\(days)" }
-        var out = r.moves.map { ($0.days == 0 ? "off next \($0.kind.rawValue)" : "move \($0.kind.rawValue) \($0.from.map { d($0) } ?? "next")\($0.fromDays > 1 ? n($0.fromDays) : "") to \(d($0.to, $0.hasTime))\(n($0.days))") }
+        var out = r.moves.map { ("move \($0.kind.rawValue) \($0.from.map { d($0) } ?? "next")\($0.fromDays > 1 ? n($0.fromDays) : "") to \(d($0.to, $0.hasTime))\(n($0.days))") }
+        out += r.off.map { "off next \($0.kind.rawValue)" }
         out += r.proposals.map { proposal in
             switch proposal {
             case .competition(let date, let kind, let note, let time): return "\(kind.rawValue) \(d(date, time))" + (note.map { " " + $0 } ?? "")
@@ -659,12 +660,19 @@ final class TellSentenceTests: XCTestCase {
             case .painPlace(let level): return "ask where it hurts \(level)"
             case .tiredPlace(_, let level): return "ask what is tired \(level)"
             case .gameDay(let kind, let note, let hour, _): return "ask which day \(kind.rawValue)" + (note.map { " " + $0 } ?? "") + (hour.map { " \($0)h" } ?? "")
-            case .gameMoved(let kind, let from): return "ask new day \(kind.rawValue)" + (from.map { " from " + d($0) } ?? "")
-            case .workoutParts(let day, let level, let minutes): return "ask what was trained \(d(day))" + (level.map { " level \($0)" } ?? "") + (minutes.map { " \($0) min" } ?? "")
             case .seasonDay(let part): return "ask when season \(part)"
             case .headHit: return "ask head hit"
             }
         }
+        out += r.needs.map { need in
+            switch need.kind {
+            case .newGameDay: return "ask new day \(need.competition.rawValue)" + (need.day.map { " from " + d($0) } ?? "")
+            case .whatWasTrained: return "ask what was trained \(need.day.map { d($0) } ?? "")" + (need.level.map { " level \($0)" } ?? "")
+            case .minutesNow: return "ask minutes \(need.day.map { d($0) } ?? "")"
+            }
+        }
+        if r.undo { out.append("undo") }
+        if let to = r.redirect?.to { out.append("meant \(d(to))") }
         out += r.notes.map { "note \($0)" }
         if r.support { out.append("TALK") }
         if r.emergency { out.append("EMERGENCY") } else if r.safety == TellSafety.head { out.append("head line") } else if r.safety != nil { out.append("pain line") }

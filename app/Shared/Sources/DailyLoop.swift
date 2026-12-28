@@ -72,17 +72,17 @@ public struct PainReport: Codable, Sendable, Equatable {
 public enum PainStore {
     static let key = "safety.pain"
 
-    public static func all(_ defaults: UserDefaults = .standard) -> [PainReport] {
+    public static func all(_ defaults: UserDefaults = .day) -> [PainReport] {
         defaults.data(forKey: key).flatMap { try? JSONDecoder().decode([PainReport].self, from: $0) } ?? []
     }
 
-    public static func report(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> PainReport? {
+    public static func report(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .day) -> PainReport? {
         let day = DayKey.of(date, calendar: calendar)
         return all(defaults).first { $0.day == day }
     }
 
     /// Records (or replaces) the day's report; nil clears it. Keeps 60 days.
-    public static func set(_ report: PainReport?, on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
+    public static func set(_ report: PainReport?, on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .day) {
         let day = DayKey.of(date, calendar: calendar)
         var reports = all(defaults).filter { $0.day != day }
         if let report { reports.append(report) }
@@ -93,7 +93,7 @@ public enum PainStore {
     static let clearedKey = "safety.painCleared"
 
     /// Pain said gone the same day it was reported: kept so the area still eases back in (`PainReturn`).
-    public static func cleared(_ defaults: UserDefaults = .standard) -> [PainReport] {
+    public static func cleared(_ defaults: UserDefaults = .day) -> [PainReport] {
         defaults.data(forKey: clearedKey).flatMap { try? JSONDecoder().decode([PainReport].self, from: $0) } ?? []
     }
 
@@ -101,7 +101,7 @@ public enum PainStore {
     /// ten-day ramp from today (day 1). Only today's areas: pain from an earlier day stays open until the athlete
     /// says that area is gone too (a better shoulder never closes the knee). Never from time, readiness or a good
     /// feeling: only this answer.
-    public static func clearToday(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
+    public static func clearToday(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .day) {
         guard let today = report(on: date, calendar: calendar, defaults) else { return }
         let kept = (cleared(defaults).filter { $0.day != today.day } + [today]).sorted { $0.day < $1.day }.suffix(60)
         defaults.set(try? JSONEncoder().encode(Array(kept)), forKey: clearedKey)
@@ -129,32 +129,32 @@ public enum PainFollowUp {
     }
 
     /// The open pain from the stores (before today), every area said gone on its own counted.
-    public static func pending(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> PainReport? {
+    public static func pending(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .day) -> PainReport? {
         pending(reports: PainStore.all(defaults), resolvedDays: resolvedDays(defaults), today: date, calendar: calendar,
                 resolvedAreas: resolvedAreas(defaults))
     }
 
-    public static func resolvedDays(_ defaults: UserDefaults = .standard) -> [String] {
+    public static func resolvedDays(_ defaults: UserDefaults = .day) -> [String] {
         defaults.stringArray(forKey: resolvedKey) ?? []
     }
 
     static let resolvedAreasKey = "safety.painResolvedAreas"
 
     /// Areas the athlete said are gone, one by one, with the day.
-    public static func resolvedAreas(_ defaults: UserDefaults = .standard) -> [PainReturn.Report] {
+    public static func resolvedAreas(_ defaults: UserDefaults = .day) -> [PainReturn.Report] {
         defaults.data(forKey: resolvedAreasKey).flatMap { try? JSONDecoder().decode([PainReturn.Report].self, from: $0) } ?? []
     }
 
     /// "No pain" in today's check-in with nothing open from before: every area is gone. With open pain the
     /// check-in asks about each open area on its own and calls `markResolved(areas:)` instead.
-    public static func markResolved(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
+    public static func markResolved(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .day) {
         let day = DayKey.of(date, calendar: calendar)
         let days = (resolvedDays(defaults).filter { $0 != day } + [day]).sorted().suffix(30)
         defaults.set(Array(days), forKey: resolvedKey)
     }
 
     /// These areas are gone (said one by one); every other open area stays open.
-    public static func markResolved(areas: Set<PainArea>, on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
+    public static func markResolved(areas: Set<PainArea>, on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .day) {
         guard !areas.isEmpty else { return }
         let day = DayKey.of(date, calendar: calendar)
         var all = resolvedAreas(defaults)
@@ -165,7 +165,7 @@ public enum PainFollowUp {
 
     /// Areas easing back in on `date` after the athlete said their pain is gone
     /// (`PainReturn`: ten days, lighter first), with their ramp day.
-    public static func returning(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> [PainArea: Int] {
+    public static func returning(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .day) -> [PainArea: Int] {
         PainReturn.days(reports: PainStore.all(defaults).map { PainReturn.Report(day: $0.day, areas: Set($0.areas)) },
                         resolvedDays: resolvedDays(defaults), today: date, calendar: calendar,
                         clearedSameDay: PainStore.cleared(defaults).map { PainReturn.Report(day: $0.day, areas: Set($0.areas)) },
@@ -222,13 +222,13 @@ public enum PracticeOverride {
     static let key = "schedule.dayOverrides"
 
     /// nil: no override, the schedule decides.
-    public static func hasPractice(on day: String, _ defaults: UserDefaults = .standard) -> Bool? {
+    public static func hasPractice(on day: String, _ defaults: UserDefaults = .day) -> Bool? {
         let entries = defaults.stringArray(forKey: key) ?? []
         guard let entry = entries.last(where: { $0.hasPrefix(day + "=") }) else { return nil }
         return entry.hasSuffix("=1")
     }
 
-    public static func set(_ hasPractice: Bool?, on day: String, _ defaults: UserDefaults = .standard) {
+    public static func set(_ hasPractice: Bool?, on day: String, _ defaults: UserDefaults = .day) {
         var entries = (defaults.stringArray(forKey: key) ?? []).filter { !$0.hasPrefix(day + "=") }
         if let hasPractice { entries.append("\(day)=\(hasPractice ? 1 : 0)") }
         defaults.set(Array(entries.sorted().suffix(60)), forKey: key)
@@ -313,7 +313,8 @@ public enum DailyLoop {
         if gameToday { return tr("\(eventWord) day: no workout — save your energy for the \(eventWord.lowercased()).") }
         if let readiness, readiness.level > .normal { return readiness.reason }
         if let days = daysToNextGame, days <= 2, mode == .gymDay || mode == .afterPractice {
-            return tr("\(eventWord) in \(days == 1 ? "1 day" : "\(days) days"), so today stays short and sharp.")
+            return days == 1 ? tr("\(eventWord) in 1 day, so today stays short and sharp.")
+                : tr("\(eventWord) in \(days) days, so today stays short and sharp.")
         }
         switch mode {
         case .afterPractice?: return "You have practice today, so the gym work is short and complements it."
@@ -333,7 +334,7 @@ public enum OneTapCheckIns {
     /// context, so a restored phone still knows which days were one tap.
     static let key = "safety.oneTapDays"
 
-    public static var days: [String] { UserDefaults.standard.stringArray(forKey: key) ?? [] }
+    public static var days: [String] { UserDefaults.day.stringArray(forKey: key) ?? [] }
 
     /// "Something's different" saves the questions the athlete didn't open as
     /// their usual — per item (sleepQuality, energy, soreness, mood).
@@ -341,17 +342,17 @@ public enum OneTapCheckIns {
     public static let itemNames = ["sleepQuality", "energy", "soreness", "mood"]
 
     /// The whole check-in was one tap ("Feeling normal").
-    public static func isWholeDay(_ date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> Bool {
+    public static func isWholeDay(_ date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .day) -> Bool {
         (defaults.stringArray(forKey: key) ?? []).contains(DayKey.of(date, calendar: calendar))
     }
 
     /// The items saved as the usual on that day (empty: all answered, or a whole one-tap day).
-    public static func items(on date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> Set<String> {
+    public static func items(on date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .day) -> Set<String> {
         let all = defaults.dictionary(forKey: itemsKey) as? [String: [String]] ?? [:]
         return Set(all[DayKey.of(date, calendar: calendar)] ?? [])
     }
 
-    public static func setItems(_ items: Set<String>, on date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
+    public static func setItems(_ items: Set<String>, on date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .day) {
         var all = defaults.dictionary(forKey: itemsKey) as? [String: [String]] ?? [:]
         let day = DayKey.of(date, calendar: calendar)
         all[day] = items.isEmpty ? nil : items.sorted()
@@ -362,11 +363,11 @@ public enum OneTapCheckIns {
     /// Anything on that day assumed (a one-tap day or any item): the
     /// conservative test — readiness history, the usual, low energy and the mind
     /// trend leave the whole day out.
-    public static func contains(_ date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> Bool {
+    public static func contains(_ date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .day) -> Bool {
         isWholeDay(date, calendar: calendar, defaults) || !items(on: date, calendar: calendar, defaults).isEmpty
     }
 
-    public static func set(_ oneTap: Bool, on date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
+    public static func set(_ oneTap: Bool, on date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .day) {
         let day = DayKey.of(date, calendar: calendar)
         var days = (defaults.stringArray(forKey: key) ?? []).filter { $0 != day }
         if oneTap { days.append(day) }

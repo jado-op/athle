@@ -31,6 +31,8 @@ struct HomeView: View {
     @State private var skillSessions: [String: GeneratedSession] = [:]
     /// What the last answer changed, once, under the card.
     @State private var note: String?
+    /// The change kept last: its own line under the card says what it did (`DayChangedLine`), so the note doesn't say it again.
+    @State private var keptChange: UUID?
     /// After the one-tap morning, for a few seconds.
     @State private var undo: OneTapUndo?
     /// The first time the one-tap morning is offered, one line says so.
@@ -49,6 +51,11 @@ struct HomeView: View {
     @State private var practiceToAsk: Date?
     @State private var routineOffer: Set<Int> = []
     @State private var weekReviewDue: Date?
+    #if os(iOS) && !APP_EXTENSION
+    /// Reps missing twice in a row at one weight: "What was it?", once and skippable (`LiftQuestion`).
+    @State private var liftAsk: LiftQuestion.Ask?
+    @State private var seasonOffer: NextSeason.Offer?
+    #endif
     @State private var showsAllMessages = false
     @State private var showsAllRows = false
     @State private var practiceOpen = false
@@ -85,11 +92,11 @@ struct HomeView: View {
 
     /// Everything that opens over Home.
     private enum Page: Identifiable {
-        case checkIn, evening, pain, feelBetter, help, schedule, reminders, health, account, history, season, travelTips, search, tell, widgetSteps
+        case checkIn, evening, pain, feelBetter, help, schedule, reminders, health, account, history, season, travelTips, search, tell, widgetSteps, nextSeason
         case hub(CompetitionHubFocus)
         case week(Date?), day(Date), practice(Date)
         case preview(PreviewBox)
-        case finished(Session), check(Session, WorkoutCheckSheet.Step)
+        case finished(Session), check(Session, WorkoutCheckSheet.Step), editLog(Session)
         case weekReview(WeekReviewContent)
         /// A page search leads to (`searchView`).
         case found(AppSearchTarget)
@@ -111,6 +118,7 @@ struct HomeView: View {
             case .search: "search"
             case .tell: "tell"
             case .widgetSteps: "widgetSteps"
+            case .nextSeason: "nextSeason"
             case .hub: "hub"
             case .week: "week"
             case .day(let date): "day.\(DayKey.of(date))"
@@ -118,6 +126,7 @@ struct HomeView: View {
             case .preview(let box): "preview.\(box.id)"
             case .finished(let session): "finished.\(session.clientId)"
             case .check(let session, _): "check.\(session.clientId)"
+            case .editLog(let session): "edit.\(session.clientId)"
             case .weekReview: "weekReview"
             case .found: "found"
             }
@@ -218,6 +227,7 @@ struct HomeView: View {
             // Only somebody with two or more sports needs it here; everybody has it in Me.
             if athlete.sports.count > 1 { SportSwitcher(athlete: athlete, onChanged: onPlanInputsChanged) }
             NowCardView(card: NowCard.decide(facts), meta: meta, perform: perform)
+            DayChangedLine(athlete: athlete, facts: facts)
             if undo != nil { SavedUndoLine(onUndo: takeBack).transition(.opacity) }
             if let note = note ?? (oneTapIsNew ? tr("New: a normal day is one tap now.") : nil) {
                 Text(verbatim: note)
@@ -252,7 +262,7 @@ struct HomeView: View {
         // Offered a moment ago, but pain or an illness was told in between: the questions, never a dead button.
         case .checkIn, .somethingDifferent, .normalDay: open(.checkIn)
         case .start:
-            if let pick { launch(LiveSessionLaunch(planned: pick.session, kind: Self.kind(pick.mode))) }
+            if let pick, !pick.session.items.isEmpty { launch(LiveSessionLaunch(planned: pick.session, kind: Self.kind(pick.mode))) }
         case .seeExercises:
             if let pick { open(.preview(box(pick.session, mode: pick.mode))) }
         case .startCoach:
@@ -537,6 +547,8 @@ struct HomeView: View {
                 HomeAskCard(text: "Your parent said no. Everything stays on this phone, and training works the same.", yes: "Got it",
                             onYes: { settle(.parentAnswer) })
             }
+        case .liftWeight: liftCard
+        case .nextSeason: nextSeasonCard
         case .season:
             HomeAskCard(text: "Is your season on right now? Your workouts stay short until ATHLE knows.", yes: "Answer", no: "Not now",
                         onYes: { open(.found(.season)) }, onNo: { settle(.season) })
@@ -636,6 +648,54 @@ struct HomeView: View {
             EmptyView()
             #endif
         }
+    }
+
+    @ViewBuilder
+    private var liftCard: some View {
+        #if os(iOS) && !APP_EXTENSION
+        if let ask = liftAsk {
+            LiftQuestionCard(ask: ask, name: catalogue.item(ask.slug)?.name ?? displayName(forSlug: ask.slug)) { answer in
+                LiftQuestionStore.markAsked(ask.slug)
+                refreshMessages(letters: true)
+                switch answer {
+                // The one pain page, as everywhere.
+                case .hurt?: doors?.hurts()
+                case .wrongLog?:
+                    let logged = athlete.sessions.filter { $0.sets.contains { $0.itemSlug == ask.slug } }
+                    if let latest = logged.max(by: { $0.startedAt < $1.startedAt }) { open(.editLog(latest)) }
+                default: break
+                }
+            } onWeight: { kg in
+                LiftQuestionStore.setOwnWeight(kg, for: ask.slug)
+                LiftQuestionStore.markAsked(ask.slug)
+                refreshMessages(letters: true)
+            }
+        }
+        #endif
+    }
+
+    /// The season and its recovery weeks are over: the next one is offered, never assumed.
+    @ViewBuilder
+    private var nextSeasonCard: some View {
+        #if os(iOS) && !APP_EXTENSION
+        if let offer = seasonOffer, let sport = athlete.activeSport {
+            NextSeasonCard(offer: offer) { dates in
+                sport.seasonStart = dates.start
+                sport.seasonEnd = dates.end
+                try? modelContext.save()
+                SeasonAnswer.markAnswered()
+                onPlanInputsChanged()
+                refresh()
+            } onEdit: {
+                open(.nextSeason)
+            } onOtherSport: {
+                open(.found(.sports))
+            } onLater: {
+                NextSeasonStore.quiet(sport.sportSlug)
+                refreshMessages(letters: true)
+            }
+        }
+        #endif
     }
 
     private func settle(_ message: HomeMessage, then next: Page? = nil) {
@@ -776,6 +836,8 @@ struct HomeView: View {
                      plannedGymDay: week?.sessions.contains { calendar.isDateInToday($0.date) } ?? false,
                      onChanged: onPlanInputsChanged)
         case .widgetSteps: widgetSteps
+        case .nextSeason: nextSeasonPage
+        case .editLog(let session): SessionEditSheet(session: session, catalogue: catalogue).onDisappear { onPlanInputsChanged() }
         case .hub(let focus): CompetitionHubView(athlete: athlete, onChanged: onPlanInputsChanged, opening: focus)
         case .week(let day): WeekBendView(athlete: athlete, opening: day)
         case .day(let date): daySheet(date)
@@ -798,6 +860,18 @@ struct HomeView: View {
         case .weekReview(let content): WeekReviewSheet(content: content)
         case .found(let target): searchView(target)
         }
+    }
+
+    @ViewBuilder
+    private var nextSeasonPage: some View {
+        #if os(iOS) && !APP_EXTENSION
+        if let sport = athlete.activeSport {
+            NextSeasonSheet(sport: sport, offer: seasonOffer) {
+                SeasonAnswer.markAnswered()
+                onPlanInputsChanged()
+            }
+        }
+        #endif
     }
 
     /// A workout from the watch whose effort and muscles nobody said yet.
@@ -857,7 +931,8 @@ struct HomeView: View {
         if calendar.isDateInToday(date) { return pick.map { box($0.session, mode: $0.mode) } }
         guard let planned = PlanStore.shared.planned(on: date, calendar: calendar) ?? week?.sessions.first(where: { calendar.isDate($0.date, inSameDayAs: date) })
         else { return nil }
-        return PreviewBox(session: planned, kind: .gym, slot: planned.slot.map { PlanSlot.gym($0) })
+        // Built in place of their own version for that day: an edit here changes this workout, not the saved one.
+        return PreviewBox(session: planned, kind: .gym, slot: planned.explanation?.ownIsSetAside == true ? nil : planned.slot.map { PlanSlot.gym($0) })
     }
 
     // MARK: The evening
@@ -920,7 +995,10 @@ struct HomeView: View {
     }
 
     private func box(_ session: GeneratedSession, mode: WorkoutMode) -> PreviewBox {
-        let slot: PlanSlot? = if mode == .gymDay {
+        let slot: PlanSlot? = if session.explanation?.ownIsSetAside == true {
+            // Built in place of their own version: an edit here never overwrites the saved one.
+            nil
+        } else if mode == .gymDay {
             (session.slot ?? week?.sessions.first { calendar.isDateInToday($0.date) }?.slot).map { PlanSlot.gym($0) }
         } else {
             .mode(mode)
@@ -957,12 +1035,15 @@ struct HomeView: View {
         let today = ready ? TodayEngine.todaysPick(athlete: athlete, week: week, catalogue: catalogue) : nil
         if !byClock { history = ready ? GymHistoryBuilder.history(athlete, catalogue: catalogue) : nil }
         let now = DayFactsBuilder.build(athlete: athlete, week: week, catalogue: catalogue, pick: today, history: history)
+        let kept = DayChanges.last?.id
+        let saidBelow = kept != keptChange
+        keptChange = kept
         if day != factsDay {
             note = nil
             practiceOpen = false
             showsAllRows = false
             showsAllMessages = false
-        } else if !byClock, readWithPlan, let before = facts, let line = HomeNote.line(before: before, after: now) {
+        } else if !byClock, readWithPlan, !saidBelow, let before = facts, let line = HomeNote.line(before: before, after: now) {
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { note = line }
             AccessibilityNotification.Announcement(line).post()
         } else if note != nil, now.isHeld || now.workoutDone {
@@ -1011,7 +1092,7 @@ struct HomeView: View {
         if !catalogue.itemsBySlug.isEmpty, !facts.isHeld {
             for day in SavedSkillPlans.days(on: .now, athlete: athlete, catalogue: catalogue) {
                 sessions[day.id] = day.session
-                e.skills.append(HomeExtras.Item(id: day.id, title: tr("\(day.skillName) drills"), minutes: day.session.estimatedMinutes))
+                e.skills.append(HomeExtras.Item(id: day.id, title: tr("\(day.skillName) drills"), minutes: day.session.knownMinutes))
             }
         }
         skillSessions = sessions
@@ -1078,6 +1159,15 @@ struct HomeView: View {
         if letters {
             letter = extras.daysHere < 6 || UserDefaults.standard.bool(forKey: Self.firstWeekClosedKey) ? nil : TwinKnowledgeStore.homeWeekOneLetter(athlete)
         }
+        #if os(iOS) && !APP_EXTENSION
+        if letters {
+            liftAsk = normal && !facts.pain.any ? LiftQuestionStore.due(athlete, catalogue: catalogue) : nil
+            // Never while ATHLE doesn't know the season yet: that is its own question.
+            seasonOffer = normal && (demo || !SeasonAnswer.isUnknown()) ? NextSeasonStore.offer(athlete) : nil
+        }
+        if liftAsk != nil { found.insert(.liftWeight) }
+        if seasonOffer != nil { found.insert(.nextSeason) }
+        #endif
         if letter != nil, !UserDefaults.standard.bool(forKey: Self.firstWeekClosedKey) { found.insert(.firstWeek) }
 
         weekReviewDue = facts.isPaused || facts.isResting || demo ? nil : WeekReviewStore.due(athlete: athlete, sessions: athlete.countedSessions, now: .now)
@@ -1327,6 +1417,8 @@ private struct HomeSignals: ViewModifier {
             // Last night, the heart and workouts have been read (B226).
             .onReceive(NotificationCenter.default.publisher(for: MainTabView.healthRefreshed).receive(on: RunLoop.main)) { _ in refresh() }
             .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in refresh() }
+            // The exercises arrived while this page was open (a new phone, an update).
+            .onReceive(NotificationCenter.default.publisher(for: CatalogueLoader.changed).receive(on: RunLoop.main)) { _ in refresh() }
             // Paused or cleared in Me, in Tell or on the Watch (B016): the bar's chip, the plan and the Workout tab hear it too.
             .onReceive(NotificationCenter.default.publisher(for: DayStatusStore.changed).receive(on: RunLoop.main)) { _ in
                 TopBarRoute.shared.revision += 1

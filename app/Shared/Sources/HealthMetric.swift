@@ -514,9 +514,10 @@ public struct HealthSummary: Sendable, Equatable {
             if let previousWeek, previousWeek > 0 {
                 let change = (week - previousWeek) / previousWeek
                 if abs(change) < 0.05 {
-                    text += ", about the same as last week"
+                    text += tr(", about the same as last week")
                 } else {
-                    text += tr(", \(Int((abs(change) * 100).rounded())) % \(change > 0 ? "more" : "less") than last week")
+                    let percent = Int((abs(change) * 100).rounded())
+                    text += change > 0 ? tr(", \(percent) % more than last week") : tr(", \(percent) % less than last week")
                 }
             }
             return text + "."
@@ -532,7 +533,8 @@ public struct HealthSummary: Sendable, Equatable {
             let change = (current - usual) / abs(usual)
             if abs(change) < 0.03 { return tr("Right at your usual \(metric.format(usual, metric: system)) \(unit).") }
             let difference = metric.format(abs(current - usual), metric: system)
-            return tr("\(difference) \(unit) \(current > usual ? "above" : "below") your usual \(metric.format(usual, metric: system)).")
+            return current > usual ? tr("\(difference) \(unit) above your usual \(metric.format(usual, metric: system)).")
+                : tr("\(difference) \(unit) below your usual \(metric.format(usual, metric: system)).")
         }
     }
 

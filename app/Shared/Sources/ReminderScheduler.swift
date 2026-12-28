@@ -380,6 +380,13 @@ public enum AwayReminders {
     }
 
     #if canImport(UserNotifications)
+    /// Those days are as usual again: neither the evening before nor the morning says otherwise.
+    public static func cancel(days: [Date], calendar: Calendar = .current) {
+        guard !days.isEmpty else { return }
+        let keys = days.map { DayKey.of($0, calendar: calendar) }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: keys.flatMap { [prefix + $0, prefix + "eve." + $0] })
+    }
+
     public static func schedule(days: [(day: Date, kind: String)], now: Date = .now, calendar: Calendar = .current) async {
         let sorted = days.filter { ["holiday", "travel", "noGym"].contains($0.kind) }.sorted { $0.day < $1.day }
         guard let first = sorted.first, await ReminderScheduler.requestAuthorization() else { return }

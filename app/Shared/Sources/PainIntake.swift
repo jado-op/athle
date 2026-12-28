@@ -55,7 +55,7 @@ enum PainIntake {
         let before = all.first { $0.day == day }
         all.removeAll { $0.day == day }
         all.append(PainReport.joining(before, day: day, areas: Set(areas), level: level))
-        UserDefaults.standard.set(try? JSONEncoder().encode(Array(all.sorted { $0.day < $1.day }.suffix(60))), forKey: PainStore.clearedKey)
+        UserDefaults.day.set(try? JSONEncoder().encode(Array(all.sorted { $0.day < $1.day }.suffix(60))), forKey: PainStore.clearedKey)
     }
 
     /// The two questions before a workout.

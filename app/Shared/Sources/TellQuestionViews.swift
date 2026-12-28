@@ -7,6 +7,7 @@ enum TellQuestion: Hashable, Identifiable {
     case tired(day: Date)
     case game(kind: TellParser.CompetitionWord, note: String?, hour: Int?, minute: Int?)
     case gameMoved(kind: TellParser.CompetitionWord, from: Date?)
+    case minutes(day: Date)
     case pain(level: String?)
     case headHit
     case cannotTrain
@@ -23,10 +24,18 @@ enum TellQuestion: Hashable, Identifiable {
         case .painPlace(let level): self = .pain(level: level == "some" ? nil : level)
         case .tiredPlace(let day, _): self = .tired(day: day)
         case .gameDay(let kind, let note, let hour, let minute): self = .game(kind: kind, note: note, hour: hour, minute: minute)
-        case .gameMoved(let kind, let from): self = .gameMoved(kind: kind, from: from)
-        case .workoutParts(let day, let level, let minutes): self = .workout(day: day, level: level, minutes: minutes)
         case .seasonDay(let part): self = .season(part)
         case .headHit: self = .headHit
+        }
+    }
+
+    /// Understood, one thing missing: nothing is assumed when it stays open.
+    init(_ need: TellParser.Need) {
+        let day = need.day ?? Calendar.current.startOfDay(for: .now)
+        switch need.kind {
+        case .newGameDay: self = .gameMoved(kind: need.competition, from: need.day)
+        case .minutesNow: self = .minutes(day: day)
+        case .whatWasTrained: self = .workout(day: day, level: need.level, minutes: nil)
         }
     }
 }
@@ -73,7 +82,10 @@ struct TellQuestionView: View {
             case .practice(let day): practice(day)
             case .tired(let day): tired(day)
             case .game: game
-            case .gameMoved(let kind, _): QuestionTitle(tr("When is the \(words.kindWord(kind)) now?")); whenPicker
+            case .gameMoved: QuestionTitle("Which day is it now?"); whenPicker
+            case .minutes(let day):
+                QuestionTitle("How many minutes do you have?", hint: words.When(day))
+                chips([15, 25, 35, 45, 60].map { ($0, tr("\($0) min")) }, selection: $minutes)
             case .pain: pain
             case .headHit: headHit
             case .cannotTrain: QuestionTitle("Which days can't you train?"); dayChips(count: 7)
@@ -148,7 +160,9 @@ struct TellQuestionView: View {
     @ViewBuilder private var whenPicker: some View {
         let saturday = TellParser.nextWeekday(7, after: today, skipThisWeek: false, calendar: calendar)
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? today
-        let near = [today, tomorrow] + (saturday > tomorrow ? [saturday] : [])
+        // The day it was on is no answer to "which day is it now?".
+        let was: Date? = if case .gameMoved(_, let from) = question { from.map { calendar.startOfDay(for: $0) } } else { nil }
+        let near = ([today, tomorrow] + (saturday > tomorrow ? [saturday] : [])).filter { $0 != was }
         FlowLayout(spacing: Space.xs) {
             ForEach(near, id: \.self) { day in
                 chip(words.When(day), on: !picking && days == [day]) { days = [day]; picking = false }
@@ -287,6 +301,7 @@ struct TellQuestionView: View {
         case .practice: level != nil
         case .tired: !regions.isEmpty && level != nil
         case .game, .gameMoved, .cannotTrain, .noGym, .extraPractice: !days.isEmpty
+        case .minutes: minutes != nil
         case .pain: head || chest || (!areas.isEmpty && painLevel != nil)
         case .sick: length != nil
         case .exams: week != nil
@@ -312,6 +327,7 @@ struct TellQuestionView: View {
                 let at = hasTime ? calendar.date(bySettingHour: clock.hour ?? 0, minute: clock.minute ?? 0, second: 0, of: day) ?? day : day
                 answer.moves = [TellParser.Move(from: from, to: at, hasTime: hasTime, kind: kind, sentence: "")]
             }
+        case .minutes(let day): answer.proposals = minutes.map { [.time(day: day, minutes: $0)] } ?? []
         case .pain:
             if head { answer.proposals.append(.headKnock) }
             if chest { answer.emergency = true }

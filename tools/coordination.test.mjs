@@ -13,6 +13,8 @@ const state={originOK:true,branch:'master',local:'a',remote:'a',lock:'- status: 
   {number:7,agent:'Codex',human:'Dominik',status:'In progress',blockers:'None'}]};
 for(const [label,patch,expected] of [
   ['clean',{},/Candidate #7/],['stale',{remote:'b'},/compare/],
+  ['task branch while master is locked',{branch:'claude/x',dirty:true,lock:'- status: in-use'},/continue your assignment/],
+  ['task branch, wrong origin',{branch:'claude/x',originOK:false},/STOP/],['other branch',{branch:'x'},/STOP/],
   ['interrupted',{dirty:true},/preserve/],['another holder',{lock:'- status: in-use'},/occupied/],
   ['no assignment',{tasks:[]},/no unique/],['approval pending',{tasks:[{...state.tasks[0],blockers:'Approval required'}]},/blockers/],
   ['incompatible assignments',{tasks:state.tasks.concat(state.tasks)},/no unique/],

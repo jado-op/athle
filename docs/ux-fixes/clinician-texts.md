@@ -170,3 +170,11 @@ Who to go to now follows the phone's region and the age; when (same place on 2 s
 | Hard day. We'll keep tomorrow in mind. · Harder than your usual. Tomorrow is planned with that in mind. · You've been very tired for days. Tomorrow is lighter. | Evening, last page |
 | %@: go easy until %@ (Legs: go easy until Saturday) | After a watch workout |
 | Pain is saved, and tomorrow stays lighter around it until you say it's gone. Tell a coach or parent. (existing) | Evening, last page |
+
+## Joined from Dominik's branch (2026-12-28), not read by a clinician yet
+
+`PlanExplanation.swift`, why a day is lighter or only easy movement:
+
+- "Because you reported pain, your training is reduced today."
+- "You're not sure if you're ill, so today stays light."
+- "What this session would train either loads what hurts or needs kit you don't have today, so this is easy movement instead."

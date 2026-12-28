@@ -303,22 +303,24 @@ public struct Headline: View {
     }
 
     public var body: some View {
-        text
+        text(symbols: true)
             .scaledFont(size: size, weight: .regular, relativeTo: .largeTitle)
             .tracking(-0.7)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
+            // Read aloud, a symbol inside the sentence is its file name ("waveform.path.ecg"): VoiceOver gets the words alone.
+            .accessibilityLabel(text(symbols: false))
             .accessibilityAddTraits(.isHeader)
     }
 
-    private var text: Text {
+    private func text(symbols: Bool) -> Text {
         var result = Text("")
         for part in parts {
             switch part {
             case .strong(let words): result = result + Text(words).foregroundColor(AppTheme.ink)
             case .soft(let words): result = result + Text(words).foregroundColor(AppTheme.quietText)
-            case .icon(let name): result = result + Text(Image(systemName: name)).foregroundColor(AppTheme.ink.opacity(0.85))
+            case .icon(let name): if symbols { result = result + Text(Image(systemName: name)).foregroundColor(AppTheme.ink.opacity(0.85)) }
             }
         }
         return result
@@ -330,6 +332,7 @@ public struct BigFigure: View {
     let value: String
     let unit: String
     let size: CGFloat
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(_ value: String, unit: String = "", size: CGFloat = 72) {
         self.value = value
@@ -338,22 +341,39 @@ public struct BigFigure: View {
     }
 
     public var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(value)
-                // Hero numbers follow Dynamic Type too, capped at twice the size and shrinking to fit the width.
-                .scaledFont(size: size, weight: size >= 48 ? .thin : .light, relativeTo: .largeTitle, monospacedDigit: true)
-                .tracking(-1.5)
-                .foregroundStyle(AppTheme.ink)
-                .contentTransition(.numericText())
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-            if !unit.isEmpty {
-                Text(unit)
-                    .font(.system(size: max(15, size * 0.24), weight: .regular))
-                    .foregroundStyle(AppTheme.ink.opacity(0.7))
+        Group {
+            if typeSize.isAccessibilitySize, !unit.isEmpty {
+                // Very large text: a unit that doesn't fit beside its number goes under it, never cut ("tod…").
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) { number; unitText.lineLimit(1) }
+                    VStack(alignment: .leading, spacing: 0) { number; unitText.fixedSize(horizontal: false, vertical: true) }
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    number
+                    if !unit.isEmpty { unitText.lineLimit(1) }
+                }
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var number: some View {
+        Text(value)
+            // Hero numbers follow Dynamic Type too, capped at twice the size and shrinking to fit the width.
+            .scaledFont(size: size, weight: size >= 48 ? .thin : .light, relativeTo: .largeTitle, monospacedDigit: true)
+            .tracking(-1.5)
+            .foregroundStyle(AppTheme.ink)
+            .contentTransition(.numericText())
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+    }
+
+    private var unitText: some View {
+        Text(unit)
+            // The unit grows with the athlete's text size, like the number beside it.
+            .scaledFont(size: max(15, size * 0.24), relativeTo: .body)
+            .foregroundStyle(AppTheme.ink.opacity(0.7))
     }
 }
 

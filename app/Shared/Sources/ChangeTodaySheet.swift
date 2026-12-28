@@ -1,8 +1,10 @@
 import SwiftData
 import SwiftUI
 
-/// "Change today" (#40, canon 3.1): what's different today, in one place, for Home, Workout and the status chip. It
-/// writes into the stores that exist and has the week built again; Tell ATHLE is its row "Something else". While
+/// "Change today" (#40, canon 3.1): what's different today, in one place, for Home, Workout and the status chip: the one door
+/// (docs/project-one/ONE-DOOR.md). Less time, no gym, practice off and a moved game open the live page (`DayChangeView`),
+/// which shows the plan before it is kept; the other rows write into the stores that exist. Tell ATHLE is its row
+/// "Something else". Being sick, paused or a head injury never passes through the live page. While
 /// training is paused it shows only the head injury page (B150). Present it with `.changeToday(isPresented:athlete:)`.
 struct ChangeTodaySheet: View {
     let athlete: Athlete
@@ -11,21 +13,24 @@ struct ChangeTodaySheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var catalogue = Catalogue()
     @State private var next: Next?
+    /// What the live page opens with.
+    @State private var starting: [DayChange] = []
     @State private var asking: Asking?
     @State private var done: String?
     @State private var revision = 0
 
     private enum Next: String, Identifiable {
-        case todayPlan, tell, away, week, better
+        case todayPlan, today, move, tell, away, week, better
         var id: String { rawValue }
     }
 
-    private enum Asking { case sick, practiceToo, today }
+    private enum Asking { case sick, practiceToo, practiceOrGame }
 
     private var status: DayFacts.Status { _ = revision; return DayFactsBuilder.status(DayStatusStore.status()) }
     private var ill: Bool { _ = revision; return IllnessStore.answer() == .yes }
     private var cantTrain: Bool { _ = revision; return BusyDays.contains(.now) }
-    private var rows: [ChangeToday.Row] { ChangeToday.rows(status: status, ill: ill, cantTrain: cantTrain, workoutPending: workoutPending) }
+    private var rows: [ChangeToday.Row] { ChangeToday.rows(status: status, ill: ill, cantTrain: cantTrain, workoutPending: workoutPending, held: held) }
+    private var held: Bool { _ = revision; return DayChanges.staysClosed }
     private var workoutPending: Bool {
         PlanStore.shared.record?.day(on: .now)?.items.contains { $0.kind == .workout && $0.state == .planned } ?? true
     }
@@ -48,6 +53,14 @@ struct ChangeTodaySheet: View {
         .sheet(item: $next, onDismiss: { revision += 1 }) { page in
             switch page {
             case .todayPlan: todayPlan
+            case .today: DayChangeView(athlete: athlete, starting: starting, onKept: { changed(); dismiss() })
+            case .move:
+                if let game = gameToday {
+                    MovedGamePage(game: game, word: gameWord) { changes in
+                        starting = changes
+                        next = .today
+                    }
+                }
             case .tell:
                 TellView(athlete: athlete, catalogue: catalogue,
                          plannedGymDay: PlanStore.shared.thisWeek?.sessions.contains { Calendar.current.isDateInToday($0.date) } ?? false,
@@ -91,17 +104,9 @@ struct ChangeTodaySheet: View {
     @ViewBuilder
     private func rowView(_ row: ChangeToday.Row) -> some View {
         switch row {
-        case .lessTime:
-            // The lengths stand in the row itself: one tap and it is told.
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text(row.title).font(.body).foregroundStyle(AppTheme.ink)
-                FitRow(spacing: Space.xs) {
-                    ForEach(ChangeToday.lengths, id: \.self) { minutes in
-                        ChoicePill(title: tr("\(minutes) min"), isSelected: told == minutes) { lessTime(minutes) }
-                    }
-                }
-            }
-            .padding(.vertical, Space.s)
+        case .lessTime, .noGym:
+            PlainRow(title: row.title) { look([]) }
+                .accessibilityIdentifier("change.\(row.rawValue)")
         case .sick:
             VStack(alignment: .leading, spacing: Space.xs) {
                 PlainRow(title: row.title, opens: asking != .sick) { asking = asking == .sick ? nil : .sick }
@@ -131,7 +136,26 @@ struct ChangeTodaySheet: View {
         case .backToNormal:
             PlainRow(title: row.title, opens: status == .sick || ill) { backToNormal() }
         case .practiceOrGame:
-            PlainRow(title: row.title) { next = .todayPlan }
+            VStack(alignment: .leading, spacing: Space.xs) {
+                let choices = !held && (practiceToday || gameToday != nil)
+                PlainRow(title: row.title, opens: asking != .practiceOrGame) {
+                    if choices { asking = asking == .practiceOrGame ? nil : .practiceOrGame } else { next = .todayPlan }
+                }
+                if choices, asking == .practiceOrGame {
+                    VStack(spacing: Space.xs) {
+                        if practiceToday {
+                            ChoicePill(title: DayChange(.practice(on: false), day: .now).title, isSelected: false) { look([DayChange(.practice(on: false), day: .now)]) }
+                        }
+                        if let game = gameToday {
+                            ChoicePill(title: tr("\(AppLanguage.t(gameWord)): new day or time"), isSelected: false) { next = .move }
+                            let off = DayChange(.noGame(gameWord, id: game.id), day: .now)
+                            ChoicePill(title: off.title, isSelected: false) { look([off]) }
+                        }
+                        ChoicePill(title: "Something else is on today", isSelected: false) { next = .todayPlan }
+                    }
+                    .padding(.bottom, Space.s)
+                }
+            }
         case .trained:
             PlainRow(title: row.title) {
                 IntentRoute.prefillTell(tr("I did a workout: "))
@@ -148,9 +172,7 @@ struct ChangeTodaySheet: View {
 
     /// Today's page "What's on today?", unchanged.
     private var todayPlan: some View {
-        let practice = PracticeSchedule.hasPractice(on: .now)
-        let game = athlete.competitions.first { Calendar.current.isDateInToday($0.date) }
-        let word = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game"
+        let practice = practiceToday, game = gameToday, word = gameWord
         return TodayChoiceSheet(initial: DayChoicePicker.startingAnswer(practiceToday: practice, gameToday: game != nil), gameWord: word,
                                 hint: DayChoicePicker.scheduleHint(practiceToday: practice, practiceTime: PracticeSchedule.time(on: .now), game: game?.date, gameWord: word),
                                 onSave: { answer in
@@ -163,15 +185,15 @@ struct ChangeTodaySheet: View {
 
     // MARK: What each row does
 
-    /// Time already told for today.
-    private var told: Int? { _ = revision; return AthleteContextStore.signals(on: .now).minutes }
+    private var practiceToday: Bool { _ = revision; return PracticeSchedule.hasPractice(on: .now) }
+    private var gameToday: Competition? { athlete.competitions.first { Calendar.current.isDateInToday($0.date) } }
+    private var gameWord: String { AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game" }
 
-    private func lessTime(_ minutes: Int) {
-        let start = Calendar.current.startOfDay(for: .now)
-        AthleteContextStore.add(AthleteContextEvent(from: start, until: start, kind: .time, source: .tellATHLE,
-                                                    reported: [tr("Only \(minutes) min today")], minutes: minutes))
-        changed()
-        dismiss()
+    /// The live page, already filled in. Asked again at the tap: pain or an illness told in between keeps it closed.
+    private func look(_ changes: [DayChange]) {
+        guard !DayChanges.staysClosed else { revision += 1; asking = nil; return }
+        starting = changes
+        next = .today
     }
 
     private func sick(_ days: Int?) {
@@ -220,7 +242,70 @@ enum DayReset {
             BusyDays.toggle(.now)
             MovedWorkoutStore.save(nil)
             PracticeSkip.undo()
+            DayChanges.trainsAfterAll()
         }
+    }
+}
+
+/// "Game moved": its new day and time, then the live page shows what that does to the plan. Nothing is saved here.
+private struct MovedGamePage: View {
+    let word: String
+    let onLook: ([DayChange]) -> Void
+    private let id: String, kind: String, notes: String?, isHome: Bool, sport: String, from: Date
+    @Environment(\.dismiss) private var dismiss
+    @State private var date: Date
+
+    init(game: Competition, word: String, onLook: @escaping ([DayChange]) -> Void) {
+        self.word = word
+        self.onLook = onLook
+        id = game.id
+        kind = game.kind.rawValue
+        notes = game.notes
+        isHome = game.isHome
+        sport = game.sportSlug
+        from = game.date
+        let usual = UserDefaults.standard.object(forKey: GameTime.usualStartKey) as? Int ?? GameTime.defaultUsualMinutes
+        _date = State(initialValue: GameTime.start(game.date, usualMinutes: usual))
+    }
+
+    /// The days the plan covers (`DayChanges.covers`).
+    private var days: ClosedRange<Date> {
+        let start = Calendar.current.startOfDay(for: .now)
+        return start...(Calendar.current.date(byAdding: DateComponents(day: 8, second: -1), to: start) ?? start)
+    }
+
+    private var changes: [DayChange] {
+        // The same day only gets the new time; another day takes the competition along, home or away and with its note.
+        if Calendar.current.isDate(date, inSameDayAs: from) {
+            return [DayChange(.game(.init(kind: kind, word: word, at: date, hasTime: true)), day: date)]
+        }
+        return [DayChange(.noGame(word, id: id), day: from),
+                DayChange(.game(.init(kind: kind, word: word, at: date, hasTime: true, note: notes,
+                                      moved: .init(id: id, isHome: isHome, sport: sport))), day: date)]
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() }) { EmptyView() }
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    ScreenTitle("When is it now?")
+                    #if os(watchOS)
+                    DatePicker("Day and time", selection: $date, in: days)
+                    #else
+                    DatePicker("Day and time", selection: $date, in: days)
+                        .datePickerStyle(.graphical)
+                        .labelsHidden()
+                    #endif
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
+            }
+            QuestionFlowButton(title: "See what changes", enabled: true) { onLook(changes) }
+        }
+        .appScreen()
     }
 }
 

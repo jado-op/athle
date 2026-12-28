@@ -35,7 +35,7 @@ final class LessonOpeningUITests: XCTestCase {
                                                      "Continue", "Start here", "Read recommended")).firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 20), "Campus shows a lesson to start")
         screenshot(app, "campus")
-        start.tap()
+        tapAboveTabBar(start, app)
         let opened = lessonOpened(app)
         screenshot(app, "after-tap")
         XCTAssertTrue(opened, "the lesson player opened")
@@ -47,7 +47,7 @@ final class LessonOpeningUITests: XCTestCase {
         // V10: the Training section of the 2×2 grid, then its area row.
         let section = app.buttons["Training"].firstMatch
         XCTAssertTrue(section.waitForExistence(timeout: 20), "Campus shows its four sections")
-        section.tap()
+        tapAboveTabBar(section, app)
         let area = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Training science")).firstMatch
         XCTAssertTrue(area.waitForExistence(timeout: 20))
         area.tap()

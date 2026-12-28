@@ -33,7 +33,24 @@ public struct ProgressionTarget: Sendable, Equatable {
 /// neither session was maximal (RPE 9–10). One steady session consolidates;
 /// missed reps hold; reported pain pauses progression. Bodyweight moves add
 /// a rep, holds add five seconds. A deload week takes a little off.
+/// A heavier weight is earned at one weight (T13): both sessions at the same working weight, on two days.
 public enum ProgressionEngine {
+    /// Weights this close are the same weight: a kg/lb switch and its rounding move one by up to about 0.2 kg, the
+    /// smallest real step is 0.5 kg.
+    static let sameWeightKg = 0.25
+
+    /// The working weight of a workout: its heaviest set. Lighter sets around it are warm-ups or back-offs.
+    static func workingWeight(_ sets: [LoggedSet]) -> Double { sets.compactMap(\.weightKg).max() ?? 0 }
+
+    static func isSameWeight(_ a: Double, _ b: Double) -> Bool { abs(a - b) <= sameWeightKg }
+
+    /// Whether the work was done at the working weight: all but one of the planned sets at least (as `steady` asks of the
+    /// whole workout), so one heavy set after warm-ups doesn't count. No weight at all is bodyweight work.
+    static func isDoneAtWorkingWeight(_ sets: [LoggedSet], planned: Int) -> Bool {
+        let weight = workingWeight(sets)
+        return weight <= 0 || sets.filter { isSameWeight($0.weightKg ?? 0, weight) }.count >= max(1, planned - 1)
+    }
+
     /// Watch-measured short sleep holds the weight (Part 2, A27): the last three nights under 7 h on average, or last
     /// night under 6 h. Read by the live workout and the simulator alike.
     public static func shortSleep(lastNight: Double?, average: Double?) -> Bool {
@@ -65,13 +82,20 @@ public enum ProgressionEngine {
         // A new lifter (phase 2.4): the app can't see technique, so reps alone never add load — two steady
         // sessions still need the athlete's own effort answer for both, and the APRE jump below is off.
         let rated = !learning || (sessionRPE != nil && previousRPE != nil)
-        let twoSteady = steadyNow && rated && previous.map { steady($0, previousRPE) } == true
+        // Both at the same working weight (T13): the first good session at a new weight was counted together with the last one
+        // at the old weight, so every good session added a step. An unknown weight is never the same weight.
+        let sameWeight = dose.kind != "reps" || previous.map {
+            isSameWeight(workingWeight(sets), workingWeight($0)) && isDoneAtWorkingWeight(sets, planned: dose.sets)
+                && isDoneAtWorkingWeight($0, planned: dose.sets)
+        } == true
+        let twoSteady = steadyNow && rated && sameWeight && previous.map { steady($0, previousRPE) } == true
         // APRE (Mann 2010, college athletes): two or more reps past the target on
         // the last set means the weight is clearly light — step up now. Only for
         // sets of 12 or fewer reps, where effort is judged well (Halperin 2022).
         let target0 = dose.reps ?? 8
         let clearlyLight = !learning && dose.kind == "reps" && steadyNow && target0 <= 12
             && (sets.last?.reps ?? 0) >= target0 + 2 && (sets.last?.weightKg ?? 0) > 0
+            && isSameWeight(sets.last?.weightKg ?? 0, workingWeight(sets))
         // Short sleep this week: hold, don't add (Part 2, A27).
         // An area easing back in after pain (`PainReturn`: ten days, "weights you know, no new bests"): the lifts that load
         // it hold too, however many good sessions there were before the pain (stage 1C, N6).
@@ -100,7 +124,8 @@ public enum ProgressionEngine {
                 return ProgressionTarget(reps: reps, weightKg: kg, seconds: secs,
                                          note: "Short sleep lately: same as last time, clean reps. The step up waits.", state: .hold)
             }
-            if steadyNow {
+            // Mostly warm-ups around one heavy set: not a session at that weight, so no promise of a step (T13).
+            if steadyNow, dose.kind != "reps" || isDoneAtWorkingWeight(sets, planned: dose.sets) {
                 return ProgressionTarget(reps: reps, weightKg: kg, seconds: secs,
                                          note: "Steady last time. One more steady session, then a step up.",
                                          state: previous == nil ? .introduce : .consolidate)
@@ -227,8 +252,22 @@ public struct ProgressionReference: Sendable, Equatable {
         return zip(days, days.dropFirst()).contains { (calendar.dateComponents([.day], from: $0, to: $1).day ?? 0) >= 14 }
     }
 
-    public static func from(_ sessions: [ProgressionSession]) -> ProgressionReference? {
-        let newestFirst = sessions.filter { !$0.sets.isEmpty }.sorted { $0.start > $1.start }
+    /// One day is one workout (T13): a copy of it, or one closed and started again, never earns a step by itself, and one
+    /// carried on later counts as a whole. An exercise only named in a Health workout (no reps, no time) adds nothing to
+    /// the day's real sets; alone it stays: done, but unknown.
+    static func byDay(_ sessions: [ProgressionSession], calendar: Calendar) -> [ProgressionSession] {
+        Dictionary(grouping: sessions.filter { !$0.sets.isEmpty }) { calendar.startOfDay(for: $0.start) }.values.compactMap { day in
+            let inOrder = day.sorted { $0.start < $1.start }
+            guard var whole = inOrder.last else { return nil }
+            let sets = inOrder.flatMap(\.sets), measured = sets.filter { $0.reps != nil || $0.seconds != nil }
+            whole.sets = measured.isEmpty ? sets : measured
+            whole.rpe = inOrder.compactMap(\.rpe).max()
+            return whole
+        }
+    }
+
+    public static func from(_ sessions: [ProgressionSession], calendar: Calendar = .current) -> ProgressionReference? {
+        let newestFirst = byDay(sessions, calendar: calendar).sorted { $0.start > $1.start }
         let normal = newestFirst.filter { !$0.deload }
         guard let last = normal.first ?? newestFirst.first else { return nil }
         let previous = normal.count > 1 ? normal[1] : nil

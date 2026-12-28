@@ -24,4 +24,4 @@ Run commands from the root in an authorized isolated checkout. Builds and depend
 
 Verify device-only behavior on actual hardware, including paired Watch, Health permissions, accessibility, offline
 restore and two-device deletion. Record unavailable checks as pending. Simulation and AI review are separate from
-professional review. The branch workflow proposal does not authorize PRs, uploads or new CI triggers.
+professional review. Working on task branches does not authorize uploads or new CI triggers.

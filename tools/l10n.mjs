@@ -43,9 +43,10 @@ function swiftFiles(dir) {
 }
 
 // A small Swift lexer: yields every string literal with its parts (text and interpolations), skipping comments.
-function* literals(src) {
-  let i = 0;
-  const n = src.length;
+// A literal inside another one's \(…) comes with `inside` = the literal around it.
+function* literals(src, from = 0, to = src.length, inside = null) {
+  let i = from;
+  const n = to;
   while (i < n) {
     const c = src[i];
     if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
@@ -55,7 +56,9 @@ function* literals(src) {
       const multi = src.startsWith('"""', i);
       const res = readString(src, i, multi);
       i = res.end;
-      yield { start, parts: res.parts, multi };
+      const lit = { start, parts: res.parts, multi, inside };
+      yield lit;
+      for (const p of res.parts) if (p.expr !== undefined) yield* literals(src, p.at, p.at + p.expr.length, lit);
       continue;
     }
     i++;
@@ -83,7 +86,7 @@ function readString(src, i, multi) {
           j++;
         }
         parts.push({ text }); text = '';
-        parts.push({ expr: src.slice(i + 2, j - 1) });
+        parts.push({ expr: src.slice(i + 2, j - 1), at: i + 2 });
         i = j;
         continue;
       }
@@ -106,8 +109,24 @@ function readString(src, i, multi) {
 }
 
 // What the code around a literal says it is for.
-// B249: the word alternatives are anchored (a variable called "isTitle" must not read as "id"); the symbol ones are not.
-const CODE_CONTEXT = /((?<![A-Za-z])(?:forKey|forResource|named|systemName|systemImageName|systemImage|imageName|identifier|kind|key|id|slug|suiteName|withExtension|ofType|keyPath|entityName|accessibilityIdentifier|scheme|path|url|URL|route|host|queryItem|Logger|subsystem|category|print|fatalError|precondition|assert|assertionFailure|NSLog|debugPrint|os_log|log|Notification\.Name|UTType|forHTTPHeaderField|httpMethod|format|dateFormat|regex|Regex|pattern|range\(of|hasPrefix|hasSuffix|contains|replacingOccurrences|components|split|case )|lowercased\(\) ==|== |!= )\s*[:(]?\s*$/;
+const CODE_CONTEXT = /(forKey|forResource|named|systemName|systemImageName|systemImage|imageName|identifier|\bkind|\bkey|\bid|\bslug|suiteName|withExtension|ofType|keyPath|entityName|accessibilityIdentifier|scheme|\bpath|\burl|URL|\broute|\bhost|queryItem|Logger|subsystem|category|\bprint|fatalError|precondition|assert|assertionFailure|NSLog|debugPrint|os_log|\blog|Notification\.Name|UTType|forHTTPHeaderField|httpMethod|\bformat|dateFormat|regex|Regex|\bpattern|range\(of|hasPrefix|hasSuffix|contains|replacingOccurrences|components|split|lowercased\(\) ==|== |!= |case )\s*[:(]?\s*$/;
+
+// Never on screen: words the app only searches or compares with, and names of settings.
+const NOT_SHOWN = new Set(['.backupDictionaries', 'ATHLE', 'AppleLanguages', 'MdY', 'ui.laterAsk.', 'Search words: ', 'coach mode', 'dark mode',
+  'development goals', 'did a workout today:', 'exercise library', 'fit my day', 'lifting experience', 'my data', 'parent summary',
+  'practice days', 'practice schedule', 'safety center', 'smart timing', 'start over', 'stop sharing', 'training experience',
+  'weight units', 'winter icon', 'your week', 'course à pied', 'ランニング', '走る',
+  'From your ', 'Aus deinem ', 'De tu ', 'De ton ', 'Do seu ', 'Dal tuo ']);
+
+/** Line of a position, without counting from the top for every text. */
+function lineCounter(src) {
+  let at = 0; let line = 1;
+  return (pos) => {
+    if (pos < at) { at = 0; line = 1; }
+    for (let e = src.indexOf('\n', at); e >= 0 && e < pos; e = src.indexOf('\n', at)) { line++; at = e + 1; }
+    return line;
+  };
+}
 
 function looksHuman(s) {
   const t = s.trim();
@@ -145,19 +164,47 @@ function branchWords(expr) {
   return out;
 }
 
-function extract(dry = false) {
+// Where a literal is always shown, however short it is (also as one side of `x ? "a" : "b"`).
+const SHOWN = /(\bText\(|\bButton\(|\bChip\(|\bunit:|\blabel:|\bcaption:|\btrailing:|\.soft\(|\.strong\(|\baccessibilityLabel\(|\baccessibilityHint\()\s*([^"\n]{0,30}\?\s*("[^"\n]*"\s*:\s*)?)?$/;
+// Words the engine hands into sentences as values: qualities, body parts, days, units.
+const SAID_WORDS = new Set(['power', 'strength', 'balance', 'acceleration', 'mobility', 'gym', 'rest', 'legs', 'core', 'chest', 'back',
+  'shoulders', 'arms', 'glutes', 'quads', 'hamstrings', 'calves', 'today', 'yesterday', 'tomorrow', 'reps', 'seconds', 'contacts',
+  'steps', 'floors', 'knee', 'ankle', 'hip', 'shoulder', 'elbow', 'wrist', 'neck', 'sprinting', 'conditioning', 'jumping',
+  'games', 'sleep', 'recovery', 'workout', 'workouts', 'min', 'sec', 'day', 'days', 'week', 'weeks', 'month', 'months', 'year', 'years', 'night', 'nights', 'practice', 'practices']);
+
+// Every text the app shows, with where it first stands. `needsTr` collects sentences not written as tr("…") yet,
+// `pieces` words put into a sentence from inside its \(…) that no translator ever sees (a whole sentence each way is right).
+export function uiKeys(needsTr = new Map(), pieces = new Map()) {
   const keys = new Map();      // key -> first file:line
-  const needsTr = new Map();
   for (const dir of SOURCES) {
     for (const file of swiftFiles(dir)) {
       if (SKIP_EXTRACT.test(file)) continue;
       const src = fs.readFileSync(file, 'utf8');
       const rel = path.relative(ROOT, file);
+      const lineOf = lineCounter(src);
+      // A sport's competition words are said four ways: "race", "races", "Race day", "Races" (`SportLanguage.events`, `Event`).
+      if (file.endsWith('SportLanguage.swift')) {
+        for (const m of src.matchAll(/\bevent: "([a-z]+)"(?:, events: "([a-z]+)")?/g)) {
+          for (const word of [m[1], m[2] ?? `${m[1]}s`]) {
+            for (const said of [word, word[0].toUpperCase() + word.slice(1)]) {
+              if (!keys.has(said)) keys.set(said, `${rel}:${src.slice(0, m.index).split('\n').length}`);
+            }
+          }
+        }
+      }
       for (const lit of literals(src)) {
-        const before = src.slice(Math.max(0, lit.start - 40), lit.start);
-        const lineNo = src.slice(0, lit.start).split('\n').length;
+        const before = src.slice(Math.max(0, lit.start - 90), lit.start);
+        const lineNo = lineOf(lit.start);
         const isTr = /\btr\(\s*$/.test(before);
         const hasExpr = lit.parts.some((p) => p.expr !== undefined);
+        if (lit.inside && !isTr && !/AppLanguage\.t\([^)]*$/.test(before)) {
+          const words = lit.parts.map((p) => (p.expr !== undefined ? '%@' : p.text)).join('');
+          const around = src.slice(Math.max(0, lit.inside.start - 90), lit.inside.start);
+          // "…\(done ? " · done" : "")" or "\(name ?? "your sport")", in a sentence that is shown.
+          if (/\p{L}{2}/u.test(words.replace(/%@/g, '')) && /(\?|:|\{)\s*$/.test(before) && (/\btr\(\s*$/.test(around) || SHOWN.test(around))
+            && !/(of|with|separator|key|forKey|format):\s*$/.test(before)) pieces.set(words, `${rel}:${lineNo}`);
+          continue;
+        }
         if (isTr || hasExpr) {
           const key = lit.parts.map((p) => (p.expr !== undefined ? '%@' : p.text.replace(/%/g, '%%'))).join('');
           const english = lit.parts.map((p) => p.text ?? '').join('');
@@ -171,18 +218,26 @@ function extract(dry = false) {
           continue;
         }
         const text = lit.parts.map((p) => p.text).join('');
-        const asked = /AppLanguage\.t\([^)]*$/.test(before);   // looked up on purpose: always a key
+        if (NOT_SHOWN.has(text)) continue;
+        const asked = /AppLanguage\.t\([^)]*$/.test(before) && !/[=!]=\s*$/.test(before);   // looked up on purpose: always a key
         // A sport's own words ("race", "raced", "training") go into sentences as values: they need keys too.
         const sportWord = /(SportLanguage|MuscleTraining)\.swift$/.test(file) && /^[A-Za-z][A-Za-z &'’]*$/.test(text)
           && !/^\s*:/.test(src.slice(readString(src, lit.start, false).end, readString(src, lit.start, false).end + 3));
+        // One lowercase word ("load", "min", "knee") looks like code, unless it stands where the app shows it.
+        const shownWord = /^[a-z][a-z' -]*$/.test(text) && (SHOWN.test(before) || SAID_WORDS.has(text));
         // B255: a literal handed straight to Text(, Button(, Label(, title:, label: or unit: is on screen ("Add", "Easy").
         const direct = /\b(?:Text|Button|Label|Toggle|navigationTitle|accessibilityLabel)\(\s*$|\b(?:title|label|unit)\s*:\s*$/.test(before) && /\p{L}/u.test(text) && !/^[a-z0-9_.\-\/:+#]+$/.test(text.trim());
-        if (!asked && !sportWord && !direct && (!looksHuman(text) || CODE_CONTEXT.test(before))) continue;
+        if (!asked && !sportWord && !shownWord && !direct && (!looksHuman(text) || CODE_CONTEXT.test(before))) continue;
         if (!keys.has(text)) keys.set(text, `${rel}:${lineNo}`);
       }
     }
   }
-  if (dry === true) return keys;
+  return keys;
+}
+
+function extract() {
+  const needsTr = new Map();
+  const keys = uiKeys(needsTr);
   fs.mkdirSync(DIR, { recursive: true });
   const sorted = Object.fromEntries([...keys.keys()].sort().map((k) => [k, keys.get(k)]));
   fs.writeFileSync(path.join(DIR, 'en.json'), JSON.stringify(sorted, null, 1) + '\n');
@@ -274,7 +329,7 @@ function wrap() {
       const edits = [];
       for (const lit of literals(src)) {
         if (lit.multi) continue;
-        const before = src.slice(Math.max(0, lit.start - 40), lit.start);
+        const before = src.slice(Math.max(0, lit.start - 90), lit.start);
         if (/\btr\(\s*$/.test(before) || CODE_CONTEXT.test(before)) continue;
         if (/(#Preview|@available|\.init\(|Image\(\s*$)/.test(before)) continue;
         const exprs = lit.parts.filter((p) => p.expr !== undefined).map((p) => p.expr);
@@ -426,7 +481,7 @@ function todo(lang, n = 300) {
 // instead" }, baseline: [keys that already use one, to be cleaned up], exempt: [regex for key text that may keep a word] }.
 // Lessons, sources and exercise names live in the content JSON, not in en.json, so they are never checked.
 function check() {
-  const keys = extract(true);
+  const keys = uiKeys();
   const en = load('en');
   let bad = 0;
   const missing = [...keys.keys()].filter((k) => !(k in en));

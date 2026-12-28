@@ -32,7 +32,7 @@ public enum IllnessStore {
 
     public static func answer(on date: Date = .now, calendar: Calendar = .current) -> IllnessAnswer? {
         let day = DayKey.of(date, calendar: calendar)
-        let entries = UserDefaults.standard.stringArray(forKey: key) ?? []
+        let entries = UserDefaults.day.stringArray(forKey: key) ?? []
         return entries.last { $0.hasPrefix(day + "=") }.flatMap { IllnessAnswer(rawValue: String($0.dropFirst(day.count + 1))) }
     }
 
@@ -42,9 +42,9 @@ public enum IllnessStore {
         }
         if IllnessCheckIn.endsIllness(today: answer, earlier: earlier) { IllnessReturn.markRecovered(on: date, calendar: calendar) }
         let day = DayKey.of(date, calendar: calendar)
-        var entries = (UserDefaults.standard.stringArray(forKey: key) ?? []).filter { !$0.hasPrefix(day + "=") }
+        var entries = (UserDefaults.day.stringArray(forKey: key) ?? []).filter { !$0.hasPrefix(day + "=") }
         if let answer { entries.append("\(day)=\(answer.rawValue)") }
-        UserDefaults.standard.set(Array(entries.sorted().suffix(60)), forKey: key)
+        UserDefaults.day.set(Array(entries.sorted().suffix(60)), forKey: key)
     }
 }
 
@@ -78,7 +78,9 @@ extension PlanningRules {
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) ?? now
         // The same question, the same answer as the engine ("no game today" in the check-in counts here too).
         context.competitionToday = TodayEngine.gameOn(athlete, date: now, calendar: calendar)
-        context.competitionTomorrow = athlete.competitions.contains { calendar.isDate($0.date, inSameDayAs: tomorrow) }
+        // The planner's own games: while a moved game is only being tried out, the gate has to read the day it moves to
+        // (it read the stored one, so the plan shown and the plan kept could differ).
+        context.competitionTomorrow = PlannedGame.of(athlete).contains { calendar.isDate($0.date, inSameDayAs: tomorrow) }
         // Missing data is shown as missing, never counted as rest (§9, §23).
         let checkInDays = Set(athlete.checkIns.map { DayKey.of($0.date, calendar: calendar) })
         let sessionDays = Set(sessions.map { DayKey.of($0.startedAt, calendar: calendar) })

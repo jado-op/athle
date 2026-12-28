@@ -55,19 +55,21 @@ enum NowCardActions {
     }
 }
 
-/// "No practice today", from the card or "Change today": off the schedule, and also when the athlete had said "practice"
-/// for the day before (their own later word wins, else the card would ask again at once).
+/// "No practice today", from the card, "Change today" or a kept change: off the schedule, and also when the athlete had said
+/// "practice" for the day before (their own later word wins, else the card would ask again at once). Also only tried out
+/// (`DaySandbox`): both write to the copy then.
 @MainActor
 enum PracticeSkip {
     static func set(on now: Date = .now) {
         PracticeOverride.set(false, on: DayKey.of(now))
-        EveningPractice.setSkipped(true, on: DayKey.of(now))
+        // Only today's evening asks about practice; a later day is only off the schedule, as in "Change your week".
+        if Calendar.current.isDateInToday(now) { EveningPractice.setSkipped(true, on: DayKey.of(now), .day) }
     }
 
     /// Training after all: the schedule counts again.
     static func undo(on now: Date = .now) {
         let day = DayKey.of(now)
         if PracticeOverride.hasPractice(on: day) == false { PracticeOverride.set(nil, on: day) }
-        EveningPractice.setSkipped(false, on: day)
+        EveningPractice.setSkipped(false, on: day, .day)
     }
 }

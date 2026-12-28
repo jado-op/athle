@@ -63,7 +63,7 @@ struct TrainingBodyView: View {
         let lit = brightness.filter { $0.value > 0 }
         guard !lit.isEmpty else { return "Body map: nothing trained yet" }
         let groups = MuscleGroup.allCases.filter { group in group.drawableMuscles.contains { (lit[$0] ?? 0) >= 0.5 } }
-        return groups.isEmpty ? "Body map" : "Body map. Most trained: " + groups.map(\.name).joined(separator: ", ")
+        return groups.isEmpty ? "Body map" : tr("Body map. Most trained: \(groups.map(\.name).said(", "))")
     }
 }
 

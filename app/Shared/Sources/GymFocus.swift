@@ -122,6 +122,8 @@ public struct GymHistory: Sendable, Equatable {
     public var stalledAnchors: Set<String>
     /// Regions with a stalled anchor.
     public var stalledRegions: Set<GymRegion>
+    /// Regions with a lift that may be on a plateau (`LiftStanding`): only then is a related lift explained by it.
+    public var plateauRegions: Set<GymRegion> = []
     /// The accessories of the last session per focus, so the next one rotates.
     public var lastAccessories: [GymFocus: Set<String>]
     /// Hours slept last night when a watch or Health measured it (nil: not measured).
@@ -448,7 +450,8 @@ public enum GymAdvisor {
         if day.daysToNextGame == 2, legs == nil { add(trainsLegs ? .fewLegSets(day.Event) : .legsFreshInTwo(day.Event)) }
         if full.contains(where: focus.regions.contains) { add(.weekFull) }
         if trainsUpper, history.sides.pullBehind { add(.pullFirst) }
-        if focus.regionsInOrder.contains(where: history.stalledRegions.contains) { add(.stalled) }
+        // Said only when the logs show it (`LiftStanding`): a weight held on purpose is no plateau.
+        if let region = focus.regionsInOrder.first(where: history.plateauRegions.contains) { add(.plateau(region)) }
         if history.everTrained { add(.turn(focus)) }
         return out
     }
@@ -479,7 +482,7 @@ public enum GymReason: Sendable, Equatable {
     case legsFreshTomorrow(String), legsAfterGame, legsTired, legsPractice, legsNeedDays(Int), legsAfterCardio(LegCardio)
     case upperTired, upperNeedsDays(Int), pushUps(PushUpLoad.Exposure)
     case fewLegSets(String), legsFreshInTwo(String)
-    case weekFull, pullFirst, stalled
+    case weekFull, pullFirst, plateau(GymRegion)
     case first(GymFocus), turn(GymFocus)
 
     public var sentence: String {
@@ -501,7 +504,7 @@ public enum GymReason: Sendable, Equatable {
         case .legsFreshInTwo(let event): tr("\(event) in two days, so your legs stay fresh.")
         case .weekFull: "Fewer sets, your week was big."
         case .pullFirst: "More pulling today, to balance your week."
-        case .stalled: "A new main lift, because the last one stopped going up."
+        case .plateau(let region): tr("No new best lately on a main lift (\(region.title)), so a related one may take its place.")
         case .first(.full), .first(.auto): "A good first gym workout: a bit of everything."
         case .first(.upper): "Your first gym workout: upper body."
         case .first(.lower): "Your first gym workout: legs."

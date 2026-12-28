@@ -74,7 +74,7 @@ public enum TrainingCalendar {
         /// What the screen knows about each game above, by position (B102, N055). Empty = nothing known.
         public var gameInfo: [GameInfo] = []
         /// The workout planned for the day (today: the one every screen shows).
-        public var plannedWorkout: (title: String, minutes: Int)?
+        public var plannedWorkout: (title: String, minutes: Int?)?
         /// Why nothing can happen: "Can't train", "Sick", "Away".
         public var off: String?
 
@@ -99,14 +99,14 @@ public enum TrainingCalendar {
         }
         // A plan never shows on a past day, nor once a workout is done that day.
         if !past, workouts.isEmpty, facts.off == nil, let planned = facts.plannedWorkout {
-            items.append(Item(kind: .workout, state: .planned, title: planned.title, detail: tr("About \(planned.minutes) min")))
+            items.append(Item(kind: .workout, state: .planned, title: planned.title, detail: planned.minutes.map { tr("About \($0) min") }))
         }
         if let logged = facts.practiceLogged {
             items.append(Item(kind: .practice, state: .done, title: "Team practice", detail: logged.isEmpty ? nil : logged))
         } else if let scheduled = facts.practiceScheduled {
             let time = scheduled.isEmpty ? nil : scheduled
             items.append(past
-                ? Item(kind: .practice, state: .fromSchedule, title: "Team practice", detail: [time, "from your schedule"].compactMap { $0 }.joined(separator: " · "))
+                ? Item(kind: .practice, state: .fromSchedule, title: "Team practice", detail: [time, AppLanguage.t("from your schedule")].compactMap { $0 }.joined(separator: " · "))
                 : Item(kind: .practice, state: .planned, title: "Team practice", detail: time))
         }
         for mobility in facts.workoutsDone.filter(\.mobility) {
@@ -132,13 +132,15 @@ public enum TrainingCalendar {
 
     /// One line for the agenda: "Match · 3:00 pm, then 20 min after practice".
     public static func line(_ items: [Item]) -> String {
-        guard !items.isEmpty else { return "Rest" }
+        guard !items.isEmpty else { return AppLanguage.t("Rest") }
         return items.map { item in
+            // Joined pieces are never looked up again as a whole: each one is said in the athlete's language here.
+            let title = AppLanguage.t(item.title)
             switch item.kind {
-            case .practice: return item.state == .fromSchedule ? "Practice" : (item.detail.map { tr("Practice \($0)") } ?? "Practice")
-            case .workout where item.state == .planned: return item.detail.map { "\(item.title) · \($0.replacingOccurrences(of: "About ", with: ""))" } ?? item.title
-            case .game: return item.detail.map { "\(item.title) · \($0)" } ?? item.title
-            default: return item.title
+            case .practice: return item.state == .fromSchedule ? AppLanguage.t("Practice") : (item.detail.map { tr("Practice \($0)") } ?? AppLanguage.t("Practice"))
+            case .workout where item.state == .planned: return item.detail.map { "\(title) · \($0.replacingOccurrences(of: "About ", with: ""))" } ?? title
+            case .game: return item.detail.map { "\(title) · \($0)" } ?? title
+            default: return title
             }
         }.joined(separator: " + ")
     }

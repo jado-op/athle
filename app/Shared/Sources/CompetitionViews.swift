@@ -857,7 +857,7 @@ struct CompetitionResultForm: View {
                             }
                         }
                         if let label = shape.valueLabel {
-                            TextField("\(label)\(shape.placeholder.map { ", e.g. \($0)" } ?? "")\(shape.outcomes.isEmpty ? "" : " (optional)")", text: $score)
+                            TextField(AppLanguage.t(label) + (shape.placeholder.map { tr(", e.g. \($0)") } ?? "") + (shape.outcomes.isEmpty ? "" : tr(" (optional)")), text: $score)
                                 .fieldSurface()
                         }
                         if placeAllowed {

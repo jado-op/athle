@@ -40,6 +40,16 @@ struct TellView: View {
     @State private var undo: TellUndo?
     /// Remind the evening before and each morning of days away (on by default: the athlete asked).
     @State private var remind = true
+    /// What the message says about a day, shown as "what would change" before it is kept.
+    @State private var trying: Trying?
+    @State private var keptDay = false
+    private struct Trying: Identifiable {
+        let id = UUID()
+        let changes: [DayChange]
+        var replacing: DayChanges.Record?
+        /// Days away were said: reminders are asked for.
+        var away = false
+    }
     /// What ATHLE is using from earlier.
     @State private var remembered: [AthleteContextEvent] = []
     @State private var showingPrivacy = false
@@ -70,7 +80,8 @@ struct TellView: View {
                 .padding(.bottom, Space.xl)
             }
             .scrollIndicators(.hidden)
-            .scrollDismissesKeyboard(.interactively)
+            // What was understood stands under the field: a scroll puts the keyboard away.
+            .scrollDismissesKeyboard(.immediately)
             .background(AppBackground(.subtle).ignoresSafeArea())
             .safeAreaInset(edge: .bottom) { if page == .confirm { saveBar } }
             .navigationTitle("Tell ATHLE")
@@ -91,6 +102,29 @@ struct TellView: View {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text(unsavedHead ? "No training until a doctor clears you. Tell a parent or coach today." : "Your workout will leave it alone.")
+            }
+            .sheet(item: $trying, onDismiss: {
+                guard keptDay else { return }
+                keptDay = false
+                text = ""
+                TellPage.keepDraft("")
+                rows = []
+                result = TellParser.Result(proposals: [])
+                reasons = []
+                answered = false
+                // Back to the field: the kept change stands there, with the way back.
+                page = .write
+                remembered = AthleteContextStore.remembered()
+            }) { asked in
+                DayChangeView(athlete: athlete, starting: asked.changes, replacing: asked.replacing) {
+                    #if canImport(UserNotifications)
+                    // What was kept, not what was said: a day can be changed or taken out on the page.
+                    let away = DayChanges.last?.changes.filter { $0.what == .noGym }.map { (day: $0.day, kind: "noGym") } ?? []
+                    if remind, asked.away, !away.isEmpty { Task { await AwayReminders.schedule(days: away) } }
+                    #endif
+                    keptDay = true
+                    onChanged()
+                }
             }
         }
     }
@@ -138,7 +172,8 @@ struct TellView: View {
         case nil:
             // On the confirm page or a question the open message comes back first, so nothing of it is lost.
             if page != .write { page = .write }
-            text = text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? said : text + "\n" + said
+            // Nothing written yet: the words are already here, so they are read at once. Nothing is saved by that.
+            if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { text = said; send() } else { text += "\n" + said }
         }
     }
 
@@ -220,7 +255,7 @@ struct TellView: View {
             messages += 1
             result = read
             off = []
-            questions = read.support ? [] : read.asks.map(TellQuestion.init)
+            questions = read.support ? [] : read.asks.map { TellQuestion($0) } + read.needs.map { TellQuestion($0) }
             next()
         }
     }
@@ -306,6 +341,8 @@ struct TellView: View {
         let shown = answered ? result : typed
         return VStack(alignment: .leading, spacing: Space.l) {
             QuestionTitle("What's up?")
+            // Kept from here a moment ago: what it was, and the way back.
+            if text.isEmpty { DayChangedLine(athlete: athlete) }
             if text.isEmpty == false || answered { safety(shown) }
             HStack(alignment: .bottom, spacing: Space.xs) {
                 TextField(tr("\(family.tokens["Event"] ?? "Game") on Saturday at 4"), text: $text, axis: .vertical)
@@ -464,6 +501,8 @@ struct TellView: View {
 
     /// The answer to a message with nothing to confirm: why nothing changes, a lesson for a question, or three to try.
     @ViewBuilder private var reply: some View {
+        contradictions
+        corrections
         ForEach(reasons, id: \.self) { line in
             Text(line)
                 .font(.subheadline)
@@ -471,7 +510,10 @@ struct TellView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         if !result.questions.isEmpty { lessons }
-        if !result.unread.isEmpty, !result.support, reasons.isEmpty {
+        // Something else in the message was understood: the rest is named, not the whole message.
+        if !reasons.isEmpty || !result.conflicts.isEmpty || result.undo || result.redirect != nil {
+            notUsed
+        } else if !unused.isEmpty, !result.support {
             VStack(alignment: .leading, spacing: Space.s) {
                 Text("ATHLE didn't get that. Nothing was saved. Try one of these:")
                     .font(.subheadline.weight(.medium))
@@ -484,7 +526,7 @@ struct TellView: View {
                     }
                 }
             }
-        } else if result.unread.isEmpty, reasons.isEmpty, result.questions.isEmpty, !result.support, result.safety == nil {
+        } else if result.questions.isEmpty, !result.support, result.safety == nil {
             Text("Got it. Nothing in your plan changes.")
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.ink)
@@ -605,31 +647,16 @@ struct TellView: View {
                     }
                 }
             }
+            contradictions
+            corrections
             if chosen.contains(where: { awayKind($0) != nil }) {
                 Toggle("Remind me on those days", isOn: $remind)
                     .font(.body)
                     .foregroundStyle(AppTheme.ink)
                     .tint(AppTheme.accent)
             }
-            ForEach(reasons, id: \.self) { line in
-                Text(line)
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if !result.unread.isEmpty, !result.support {
-                VStack(alignment: .leading, spacing: Space.xxs) {
-                    Text("Not used")
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(AppTheme.secondaryText)
-                    ForEach(result.unread, id: \.self) { line in
-                        Text(verbatim: "“\(line)”")
-                            .font(.footnote)
-                            .foregroundStyle(AppTheme.quietText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
+            ForEach(reasons, id: \.self) { hint($0) }
+            notUsed
             if !result.questions.isEmpty { lessons }
             if !text.isEmpty {
                 Button("Change what I wrote") { page = .write; writing = true }
@@ -638,9 +665,98 @@ struct TellView: View {
         }
     }
 
+    // MARK: Corrections and contradictions
+
+    /// Two statements that can't both be true: neither is used, and that stands before the button, not after it.
+    @ViewBuilder private var contradictions: some View {
+        if !result.conflicts.isEmpty {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text("You said two different things").font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
+                quoted(result.conflicts)
+                hint("Leave out the one that's wrong. Until then neither is used.")
+            }
+        }
+    }
+
+    private var unused: [String] { result.unread.filter { !result.conflicts.contains($0) } }
+
+    /// The words the app did nothing with. Read before the decision: nothing the athlete said goes missing quietly.
+    @ViewBuilder private var notUsed: some View {
+        if !unused.isEmpty, !result.support {
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                Text("Not used")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
+                quoted(unused)
+            }
+        }
+    }
+
+    private func quoted(_ lines: [String]) -> some View {
+        ForEach(lines, id: \.self) { line in
+            Text(verbatim: "“\(TellParser.asWritten(line, in: text))”")
+                .font(.footnote)
+                .foregroundStyle(AppTheme.quietText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// "Forget the last change" and "I meant tomorrow": about what was kept before this message.
+    @ViewBuilder private var corrections: some View {
+        if result.undo {
+            if DayChanges.last == nil { hint("Nothing was changed today, so there is nothing to take back.") }
+            else if DayChanges.staysClosed { hint("Got it. Nothing in your plan changes.") }
+            else { DayChangedLine(athlete: athlete) }
+        }
+        if let meant = result.redirect { redirected(meant) }
+    }
+
+    /// The last change on the day that was meant, shown before it is kept. Never while the day's page stays closed.
+    @ViewBuilder private func redirected(_ meant: TellParser.Redirect) -> some View {
+        let last = DayChanges.last
+        let from = meant.from ?? last?.changes.map(\.day).first
+        let moved = (last?.changes ?? []).map { change in
+            guard !change.what.isGame, let from, Calendar.current.isDate(change.day, inSameDayAs: from) else { return change }
+            return DayChange(change.what, day: meant.to, source: .tellATHLE)
+        }
+        if DayChanges.staysClosed {
+            hint("Got it. Nothing in your plan changes.")
+        } else if let last, moved != last.changes, moved.allSatisfy({ DayChanges.covers($0.day) }) {
+            VStack(alignment: .leading, spacing: Space.m) {
+                Headline([.strong(DayChanges.facts(moved)), .soft(" "), .soft(tr("Your last change, moved."))], size: 28)
+                Button { look(moved, replacing: last) } label: { HeroCTALabel("See what changes") }
+                    .buttonStyle(.primary)
+                    .accessibilityIdentifier("tell-look")
+            }
+        } else {
+            hint("There is no change from today to move. Say what is different and on which day.")
+        }
+    }
+
+    /// Opens the real before and after. The one place that does: it never opens while the athlete is sick, paused or has
+    /// pain that stops training, also when that was said while this page was open.
+    private func look(_ changes: [DayChange], replacing: DayChanges.Record? = nil, away: Bool = false) {
+        guard !DayChanges.staysClosed else { return }
+        writing = false
+        trying = Trying(changes: changes, replacing: replacing, away: away)
+    }
+
+    private func hint(_ words: String) -> some View {
+        Text(words)
+            .font(.subheadline)
+            .foregroundStyle(AppTheme.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     private var saveBar: some View {
-        Button { save() } label: { HeroCTALabel("Save") }
+        // Only about the day (practice, time, gym, a game): the real before and after first, then the athlete decides.
+        let day = dayChanges(chosen)
+        return Button {
+            // Asked again at the tap: what was just told elsewhere (sick, strong pain) counts.
+            if let changes = dayChanges(chosen) { look(changes, away: chosen.contains { awayKind($0) != nil }) } else { save() }
+        } label: { HeroCTALabel(day == nil ? "Save" : "See what changes") }
             .buttonStyle(.primary)
+            .accessibilityIdentifier(day == nil ? "tell-save" : "tell-look")
             .disabled(chosen.isEmpty)
             .padding(.horizontal, Layout.page)
             .padding(.top, Space.s)
@@ -656,7 +772,7 @@ struct TellView: View {
         } label: {
             HStack(alignment: .center, spacing: Space.s) {
                 VStack(alignment: .leading, spacing: Space.xxs) {
-                    Text(verbatim: words.title(row))
+                    Text(verbatim: rowTitle(row))
                         .font(.body.weight(.medium))
                         .foregroundStyle(on ? AppTheme.ink : AppTheme.mutedText)
                     Text(words.line(row))
@@ -674,6 +790,13 @@ struct TellView: View {
         }
         .buttonStyle(.pressable)
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// Several competitions on the day one is called off: the row says which one goes, by its time.
+    private func rowTitle(_ row: TellParser.Proposal) -> String {
+        guard case .competitionOff(let day) = row, let gone = calledOff(day),
+              athlete.competitions.filter({ Calendar.current.isDate($0.date, inSameDayAs: day) }).count > 1 else { return words.title(row) }
+        return words.title(row) + " · " + gone.date.formatted(Date.FormatStyle(locale: AppLanguage.locale).hour().minute())
     }
 
     /// "Practice was good" is saved as normal, and says so: one tap makes it easy or hard.
@@ -868,24 +991,6 @@ struct TellView: View {
         PracticeLogStore.save(log)
     }
 
-    /// The check-in's "What's on today?" answer for that day, kept in step with what
-    /// was told after it (the engine reads that answer first): practice on or off,
-    /// how hard it was, a game. Nothing when the day has no answer.
-    private func markSaidDay(_ date: Date, practice: Bool? = nil, intensity: PracticeIntensity? = nil, game: Bool = false) {
-        guard let said = DayChoiceStore.answer(on: date), !said.isAuto else { return }
-        var choices = said.choices
-        if let practice { if practice { choices.insert(.practice) } else { choices.remove(.practice) } }
-        if game { choices.insert(.game) }
-        if practice == true || game { choices.subtract(DayChoice.allCases.filter(\.standsAlone)) }
-        guard !choices.isEmpty else {
-            // The practice override just told stays; only the emptied answer goes.
-            DayChoiceStore.forget(on: date)
-            return
-        }
-        let level = choices.contains(.practice) ? (intensity ?? said.practice ?? .normal) : nil
-        DayChoiceStore.set(DayAnswer(choices: choices, practice: level), on: date)
-    }
-
     /// "We won 3-1": onto that day's competition (or the one just before, told the
     /// morning after), or a new one for the day; what the athlete already wrote stays.
     private func saveResult(day date: Date, outcome: String, score: String?, placement: Int?, rating: Int?) {
@@ -916,6 +1021,100 @@ struct TellView: View {
         try? modelContext.save()
     }
 
+    private static func word(_ kind: CompetitionKind) -> TellParser.CompetitionWord {
+        switch kind {
+        case .tournament: .tournament
+        case .meet: .meet
+        default: .game
+        }
+    }
+
+    /// The competition that was meant: on the day that was said, else the next one; of the kind that was said when there is one.
+    private func movedCompetition(_ move: TellParser.Move) -> Competition? {
+        let calendar = Calendar.current, today = calendar.startOfDay(for: .now)
+        let upcoming = athlete.competitions.filter { $0.date >= today }.sorted { $0.date < $1.date }
+        let there = move.from.map { day in upcoming.filter { calendar.isDate($0.date, inSameDayAs: day) } } ?? upcoming
+        return there.first { $0.kind == Self.stored(move.kind) } ?? there.first
+    }
+
+    private static func stored(_ word: TellParser.CompetitionWord) -> CompetitionKind {
+        switch word {
+        case .game: .game
+        case .tournament: .tournament
+        case .meet: .meet
+        }
+    }
+
+    /// Which competitions stay the same one on another day: only when both halves of the move are still ticked.
+    private func carried(_ proposals: [TellParser.Proposal]) -> [(old: Competition, to: Date)] {
+        let calendar = Calendar.current
+        return result.moves.compactMap { move in
+            guard let old = movedCompetition(move),
+                  proposals.contains(where: { if case .competitionOff(let day) = $0 { calendar.isDate(day, inSameDayAs: old.date) } else { false } }),
+                  proposals.contains(where: { if case .competition(let day, _, _, _) = $0 { day == move.to } else { false } }) else { return nil }
+            return (old, move.to)
+        }
+    }
+
+    /// The competition a "called off" is about when several are on that day: the one that moves, else the first, which the
+    /// row names. The others stay.
+    private func calledOff(_ day: Date) -> Competition? {
+        let that = athlete.competitions.filter { Calendar.current.isDate($0.date, inSameDayAs: day) }.sorted { $0.date < $1.date }
+        return result.moves.lazy.compactMap { movedCompetition($0) }.first { old in that.contains { $0.id == old.id } } ?? that.first
+    }
+
+    /// The message as day changes, when that is all it says and the days are ones the plan already covers (nil: apply as before).
+    private func dayChanges(_ proposals: [TellParser.Proposal]) -> [DayChange]? {
+        // Sick, paused, a head injury, strong or chest pain: nothing is tried out, the message is saved the ordinary way.
+        guard TellPage.opensDayPage(proposals, reading: result, held: DayChanges.staysClosed) else { return nil }
+        var out: [DayChange] = []
+        for proposal in proposals {
+            guard let changes = Self.dayChanges(proposal, sport: athlete.activeSport?.sportSlug), changes.allSatisfy({ DayChanges.covers($0.day) }) else { return nil }
+            out += changes
+        }
+        let calendar = Calendar.current
+        for index in out.indices {
+            guard case .noGame(let word, _) = out[index].what, let gone = calledOff(out[index].day) else { continue }
+            out[index].what = .noGame(word, id: gone.id)
+        }
+        for move in carried(proposals) {
+            for index in out.indices {
+                guard case .game(var game) = out[index].what, calendar.isDate(out[index].day, inSameDayAs: move.to) else { continue }
+                game.kind = move.old.kind.rawValue
+                game.note = game.note ?? move.old.notes
+                game.moved = .init(id: move.old.id, isHome: move.old.isHome, sport: move.old.sportSlug)
+                out[index].what = .game(game)
+            }
+        }
+        // Two competitions on one day are two facts: the page holds one per day, so both are applied as they were said.
+        let games = out.filter(\.what.isGame)
+        guard Set(games.map(\.id)).count == games.count else { return nil }
+        return out
+    }
+
+    /// One proposal as day changes, one per day (nil: it is about something else).
+    static func dayChanges(_ proposal: TellParser.Proposal, sport: String? = nil, calendar: Calendar = .current) -> [DayChange]? {
+        let event = AcademyContent.family(forSport: sport).tokens["Event"] ?? "Game"
+        func each(_ from: Date, _ days: Int, _ what: DayChange.What) -> [DayChange] {
+            (0..<max(1, min(days, 31))).compactMap { offset in
+                calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)).map { DayChange(what, day: $0, source: .tellATHLE) }
+            }
+        }
+        return switch proposal {
+        case .practice(let from, let days, let happening): each(from, days, .practice(on: happening))
+        case .time(let date, let minutes): each(date, 1, .minutes(minutes))
+        case .noGym(let from, let days): each(from, days, .noGym)
+        case .busy(let from, let days): each(from, days, .cantTrain)
+        case .equipment(let from, let days, let tags) where days == 1: each(from, 1, .equipment(tags))
+        case .competition(let date, let kind, let note, let hasTime):
+            each(date, 1, .game(.init(kind: (kind == .game ? CompetitionKind.game : kind == .tournament ? .tournament : .meet).rawValue,
+                                      word: kind == .tournament ? "Tournament" : kind == .meet && event == "Game" ? "Meet" : event,
+                                      at: date, hasTime: hasTime, note: note)))
+        case .competitionOff(let date): each(date, 1, .noGame(event))
+        default: nil
+        }
+    }
+
     private func apply(_ proposals: [TellParser.Proposal], undo: TellUndo? = nil) {
         let words = self.words
         func done(_ text: String, _ opens: Sheet? = nil) { if !lines.contains(where: { $0.text == text }) { lines.append(Line(text: text, opens: opens)) } }
@@ -937,26 +1136,26 @@ struct TellView: View {
         // Day statuses are confirmed only when they are really saved (not past, not replaced by a head knock).
         var statusLines: [String] = []
         var pastStatus = false
+        // Read before anything is taken out: a moved competition keeps what the athlete had on it.
+        let moving = carried(ordered).map { move in
+            DayChange.Game(kind: move.old.kind.rawValue, word: "", at: move.to, hasTime: true, note: move.old.notes,
+                           moved: .init(id: move.old.id, isHome: move.old.isHome, sport: move.old.sportSlug))
+        }
+        let off = Dictionary(ordered.compactMap { proposal -> (Date, String)? in
+            guard case .competitionOff(let day) = proposal, let gone = calledOff(day) else { return nil }
+            return (day, gone.id)
+        }, uniquingKeysWith: { first, _ in first })
         for proposal in ordered {
             switch proposal {
-            case .competition(let date, let kind, let note, _):
-                let stored: CompetitionKind = switch kind {
-                case .game: .game
-                case .tournament: .tournament
-                case .meet: .meet
-                }
-                markSaidDay(date, game: true)
-                // Told again ("match Saturday 4pm"): the one already there gets the time and note.
-                if let same = athlete.competitions.first(where: { calendar.isDate($0.date, inSameDayAs: date) && $0.kind == stored }) {
-                    if case .competition(_, _, _, true) = proposal { CalendarSync.keepAthleteVersion(of: same); same.date = date }
-                    if let note, !note.isEmpty { same.notes = note }
-                    try? modelContext.save()
+            case .competition(let date, let kind, let note, let hasTime):
+                DayChoiceStore.told(date, game: true)
+                if let game = moving.first(where: { $0.at == date }) {
+                    PlannedGame.add(game, for: athlete)
                     done(words.title(proposal), .games)
                     continue
                 }
-                modelContext.insert(Competition(sportSlug: athlete.activeSport?.sportSlug ?? "general", date: date, kind: stored,
-                                                isHome: true, notes: note, athlete: athlete))
-                try? modelContext.save()
+                // Told again ("match Saturday 4pm"): the one already there gets the time and note.
+                PlannedGame.add(.init(kind: Self.stored(kind).rawValue, word: "", at: date, hasTime: hasTime, note: note), for: athlete)
                 done(words.title(proposal), .games)
                 continue
             case .pain(let areas, let level):
@@ -998,8 +1197,14 @@ struct TellView: View {
             case .practice(let from, let days, let happening):
                 for offset in 0..<max(1, min(days, 31)) {
                     if let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)) {
-                        PracticeOverride.set(happening, on: DayKey.of(day, calendar: calendar))
-                        markSaidDay(day, practice: happening)
+                        // The evening's question follows too, as in `DayChanges.apply`: off is never asked about, on again is.
+                        if happening {
+                            PracticeSkip.undo(on: day)
+                            PracticeOverride.set(true, on: DayKey.of(day, calendar: calendar))
+                        } else {
+                            PracticeSkip.set(on: day)
+                        }
+                        DayChoiceStore.told(day, practice: happening)
                     }
                 }
             case .goals(let goals):
@@ -1043,7 +1248,7 @@ struct TellView: View {
                                                 level: level, practice: true)
                 AthleteContextStore.add(event)
                 exposures[calendar.startOfDay(for: date)] = event.id
-                markSaidDay(date, intensity: level >= 3 ? .hard : level <= 1 ? .light : .normal)
+                DayChoiceStore.told(date, intensity: level >= 3 ? .hard : level <= 1 ? .light : .normal)
                 // Saved as a practice too, so the training calendar and the twin see it (owner, 2026-11-26).
                 logToldPractice(on: date, level: level)
             case .workout(let date, let patterns, let qualities, let names, let level, let minutes):
@@ -1086,10 +1291,9 @@ struct TellView: View {
                 log.add(count, on: PushUpStore.today(date, calendar: calendar))
                 PushUpStore.save(log)
             case .competitionOff(let date):
-                let gone = athlete.competitions.filter { calendar.isDate($0.date, inSameDayAs: date) }
-                for competition in gone { CalendarSync.removeForAthlete(competition, context: modelContext) }
-                // The check-in's "game" goes too, even when no game was ever saved.
-                DayChoiceStore.gameRemoved(on: date)
+                if let gone = athlete.competitions.first(where: { $0.id == off[date] }) { CalendarSync.removeForAthlete(gone, context: modelContext) }
+                // The check-in's "game" goes too, even when no game was ever saved; another game that day keeps it.
+                else { DayChoiceStore.gameRemoved(on: date) }
                 try? modelContext.save()
                 done(tr("Removed: \(family.tokens["Event"] ?? "Game") · \(words.when(date))"))
                 continue

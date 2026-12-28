@@ -55,7 +55,7 @@ public enum TellPage {
         var draft = TellParser.WorkoutDraft(day: day)
         for part in Part.allCases where parts.contains(part) { draft.add(part.reading) }
         draft.level = level
-        draft.minutes = minutes
+        draft.whole = minutes
         return draft.proposal
     }
 
@@ -128,6 +128,11 @@ public enum TellPage {
             if moved.isEmpty { say(tr("You have no \(words.event) saved, so there is nothing to change.")) }
             all += moved
         }
+        // "The game is cancelled" without a day: the next one in their list, which the row names.
+        let known = world.games.map { (date: $0.date, kind: $0.kind ?? .game) }
+        for off in result.off {
+            if let gone = TellParser.calledOff(off, known: known, now: world.now, calendar: calendar) { all.append(gone) } else { say(tr("You have no \(words.event) saved, so there is nothing to change.")) }
+        }
         all += result.proposals
         for proposal in all {
             switch proposal {
@@ -171,6 +176,28 @@ public enum TellPage {
 
     /// Pain and a head knock are never lost by closing the page.
     public static func mustNotBeLost(_ proposals: [TellParser.Proposal]) -> Bool { proposals.contains { $0 == .headKnock || isPain($0) } }
+
+    // MARK: The day's own page
+
+    /// Whether the message opens "See what changes" (`DayChangeView`): only when all of it is about the day (practice, time,
+    /// gym, equipment, a day off, a game). Never while `held` (`DayChanges.staysClosed`: sick, paused, a head injury, strong
+    /// or chest pain), and never when the message itself says something like that: it is then saved the ordinary way.
+    public static func opensDayPage(_ rows: [TellParser.Proposal], reading: TellParser.Result, held: Bool) -> Bool {
+        func unwell(_ proposal: TellParser.Proposal) -> Bool {
+            switch proposal {
+            case .pain, .headKnock, .dayStatus: true
+            default: false
+            }
+        }
+        guard !held, !rows.isEmpty, !reading.emergency, !reading.support, reading.safety == nil, !reading.proposals.contains(where: unwell) else { return false }
+        return rows.allSatisfy { row in
+            switch row {
+            case .practice, .time, .noGym, .busy, .competition, .competitionOff: true
+            case .equipment(_, let days, _): days == 1
+            default: false
+            }
+        }
+    }
 
     // MARK: Words
 

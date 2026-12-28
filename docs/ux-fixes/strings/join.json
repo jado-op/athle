@@ -1,0 +1,106 @@
+{
+ "A rough guess is fine.": {
+  "de": "Eine grobe Schätzung reicht.",
+  "es": "Una estimación basta.",
+  "fr": "Une estimation suffit.",
+  "pt-BR": "Uma estimativa já serve.",
+  "it": "Basta una stima.",
+  "ja": "だいたいで大丈夫です。"
+ },
+ "This week had a lot more pushing than pulling, push-ups included, so pulling comes first until it catches up.": {
+  "de": "Diese Woche gab es viel mehr Drücken als Ziehen, Liegestütze eingerechnet, deshalb kommt Ziehen zuerst, bis es aufgeholt hat.",
+  "es": "Esta semana hubo mucho más empuje que tirón, flexiones incluidas, así que el tirón va primero hasta que se ponga al día.",
+  "fr": "Cette semaine, il y a eu bien plus de poussée que de tirage, pompes comprises, donc le tirage passe en premier jusqu'à ce qu'il rattrape.",
+  "pt-BR": "Esta semana teve bem mais empurrar que puxar, contando as flexões, então puxar vem primeiro até equilibrar.",
+  "it": "Questa settimana c'è stata molta più spinta che trazione, flessioni comprese, quindi la trazione viene prima finché non recupera.",
+  "ja": "今週は腕立て伏せも含めて、引くよりも押すほうがずっと多かったので、追いつくまで引くトレーニングを先にします。"
+ },
+ "This week had a lot more pushing than pulling, so pulling comes first until it catches up.": {
+  "de": "Diese Woche gab es viel mehr Drücken als Ziehen, deshalb kommt Ziehen zuerst, bis es aufgeholt hat.",
+  "es": "Esta semana hubo mucho más empuje que tirón, así que el tirón va primero hasta que se ponga al día.",
+  "fr": "Cette semaine, il y a eu bien plus de poussée que de tirage, donc le tirage passe en premier jusqu'à ce qu'il rattrape.",
+  "pt-BR": "Esta semana teve bem mais empurrar que puxar, então puxar vem primeiro até equilibrar.",
+  "it": "Questa settimana c'è stata molta più spinta che trazione, quindi la trazione viene prima finché non recupera.",
+  "ja": "今週は引くよりも押すほうがずっと多かったので、追いつくまで引くトレーニングを先にします。"
+ },
+ "%@ workouts and %@ in four weeks.": {
+  "de": "%@ Einheiten und %@ in vier Wochen.",
+  "es": "%@ sesiones y %@ en cuatro semanas.",
+  "fr": "%@ séances et %@ en quatre semaines.",
+  "pt-BR": "%@ sessões e %@ em quatro semanas.",
+  "it": "%@ sessioni e %@ in quattro settimane.",
+  "ja": "4週間で%@セッションと%@。"
+ },
+ "%@ of %@ free plans left this month.": {
+  "de": "Diesen Monat noch %@ von %@ kostenlosen Plänen.",
+  "es": "Te quedan %@ de %@ planes gratis este mes.",
+  "fr": "Il te reste %@ plans gratuits sur %@ ce mois-ci.",
+  "pt-BR": "Restam %@ de %@ planos grátis neste mês.",
+  "it": "Ti restano %@ piani gratuiti su %@ questo mese.",
+  "ja": "今月の無料プランは残り%1$@／%2$@です。"
+ },
+ "Added. Each day's drills show on Home.": {
+  "de": "Hinzugefügt. Die Übungen stehen an jedem Tag auf Home.",
+  "es": "Añadido. Los ejercicios de cada día aparecen en Inicio.",
+  "fr": "Ajouté. Les exercices de chaque jour s'affichent sur l'accueil.",
+  "pt-BR": "Adicionado. Os exercícios de cada dia aparecem no Início.",
+  "it": "Aggiunto. Gli esercizi di ogni giorno compaiono nella Home.",
+  "ja": "追加しました。その日のドリルはホームに表示されます。"
+ },
+ "Day %@ %@": {
+  "de": "Tag %@ %@",
+  "es": "Día %@ %@",
+  "fr": "Jour %@ %@",
+  "pt-BR": "Dia %@ %@",
+  "it": "Giorno %@ %@",
+  "ja": "%@日目 %@"
+ },
+ "Example: Today: Strength · 40 min": {
+  "de": "Beispiel: Heute: Kraft · 40 Min.",
+  "es": "Ejemplo: Hoy: fuerza · 40 min",
+  "fr": "Exemple : Aujourd'hui : force · 40 min",
+  "pt-BR": "Exemplo: Hoje: força · 40 min",
+  "it": "Esempio: Oggi: forza · 40 min",
+  "ja": "例：今日：筋力・40分"
+ },
+ "Example: Tomorrow: Strength · 40 min": {
+  "de": "Beispiel: Morgen: Kraft · 40 Min.",
+  "es": "Ejemplo: Mañana: fuerza · 40 min",
+  "fr": "Exemple : Demain : force · 40 min",
+  "pt-BR": "Exemplo: Amanhã: força · 40 min",
+  "it": "Esempio: Domani: forza · 40 min",
+  "ja": "例：明日：筋力・40分"
+ },
+ "Fast. Stop the round if you get a lot slower.": {
+  "de": "Schnell. Beende die Runde, wenn du deutlich langsamer wirst.",
+  "es": "Rápido. Para la ronda si vas mucho más lento.",
+  "fr": "Vite. Arrête la série si tu ralentis beaucoup.",
+  "pt-BR": "Rápido. Pare a rodada se ficar bem mais lento.",
+  "it": "Veloce. Ferma il giro se rallenti molto.",
+  "ja": "速く。かなり遅くなったら、そのラウンドをやめましょう。"
+ },
+ "Pick up to %@.": {
+  "de": "Wähle bis zu %@.",
+  "es": "Elige hasta %@.",
+  "fr": "Choisis-en %@ maximum.",
+  "pt-BR": "Escolha até %@.",
+  "it": "Scegline fino a %@.",
+  "ja": "%@つまで選べます。"
+ },
+ "kg or lb": {
+  "de": "kg oder lb",
+  "es": "kg o lb",
+  "fr": "kg ou lb",
+  "pt-BR": "kg ou lb",
+  "it": "kg o lb",
+  "ja": "kgまたはlb"
+ },
+ "Say: %@": {
+  "de": "Sag: %@",
+  "es": "Di: %@",
+  "fr": "Dis : %@",
+  "pt-BR": "Diga: %@",
+  "it": "Di': %@",
+  "ja": "言ってみよう：%@"
+ }
+}

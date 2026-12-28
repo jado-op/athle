@@ -71,11 +71,11 @@ public enum DayStatusStore {
 
     private static var stored: Stored? {
         get {
-            guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
+            guard let data = UserDefaults.day.data(forKey: key) else { return nil }
             return try? JSONDecoder().decode(Stored.self, from: data)
         }
         set {
-            UserDefaults.standard.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: key)
+            UserDefaults.day.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: key)
             NotificationCenter.default.post(name: changed, object: nil)
         }
     }
@@ -112,11 +112,11 @@ public enum DayStatusStore {
 
     private static var planned: [Planned] {
         get {
-            guard let data = UserDefaults.standard.data(forKey: plannedKey) else { return [] }
+            guard let data = UserDefaults.day.data(forKey: plannedKey) else { return [] }
             return (try? JSONDecoder().decode([Planned].self, from: data)) ?? []
         }
         set {
-            UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: plannedKey)
+            UserDefaults.day.set(try? JSONEncoder().encode(newValue), forKey: plannedKey)
         }
     }
 
@@ -220,7 +220,7 @@ public enum StreakFreeze {
 public enum ReadinessOverride {
     public static let key = "progress.readinessOverrideDay"
 
-    public static func isOn(_ date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> Bool {
+    public static func isOn(_ date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .day) -> Bool {
         defaults.string(forKey: key) == DayKey.of(date, calendar: calendar)
     }
 }
@@ -230,11 +230,11 @@ public enum ReadinessOverride {
 public enum NoGymDays {
     static let key = "schedule.noGymDays"
 
-    public static func contains(_ date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> Bool {
+    public static func contains(_ date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .day) -> Bool {
         (defaults.stringArray(forKey: key) ?? []).contains(DayKey.of(date, calendar: calendar))
     }
 
-    public static func add(from: Date, days: Int, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
+    public static func add(from: Date, days: Int, calendar: Calendar = .current, _ defaults: UserDefaults = .day) {
         var all = Set(defaults.stringArray(forKey: key) ?? [])
         let start = calendar.startOfDay(for: from)
         for offset in 0..<max(0, min(days, 31)) {
@@ -245,7 +245,7 @@ public enum NoGymDays {
         defaults.set(all.filter { $0 >= oldest }.sorted(), forKey: key)
     }
 
-    public static func remove(_ date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
+    public static func remove(_ date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .day) {
         let day = DayKey.of(date, calendar: calendar)
         defaults.set((defaults.stringArray(forKey: key) ?? []).filter { $0 != day }, forKey: key)
     }
@@ -257,11 +257,11 @@ public enum NoGymDays {
 public enum BusyDays {
     static let key = "schedule.busyDays"
 
-    public static func contains(_ date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> Bool {
+    public static func contains(_ date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .day) -> Bool {
         (defaults.stringArray(forKey: key) ?? []).contains(DayKey.of(date, calendar: calendar))
     }
 
-    public static func toggle(_ date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
+    public static func toggle(_ date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .day) {
         let day = DayKey.of(date, calendar: calendar)
         var all = Set(defaults.stringArray(forKey: key) ?? [])
         if all.contains(day) { all.remove(day) } else { all.insert(day) }

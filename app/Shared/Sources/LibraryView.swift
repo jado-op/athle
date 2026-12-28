@@ -376,7 +376,7 @@ struct LibraryRow: View {
                     .foregroundStyle(AppTheme.ink)
                     .multilineTextAlignment(.leading)
                     .lineLimit(2)
-                Text("\(item.kind == "drill" ? "Drill" : "Exercise") · \(DoseFormatter.text(item.defaultDose))")
+                Text("\(item.kind == "drill" ? tr("Drill") : tr("Exercise")) · \(DoseFormatter.text(item.defaultDose))")
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
                 if item.profile != nil {
@@ -534,13 +534,19 @@ struct LibraryFilterSheet: View {
 struct FlowLayout: SwiftUI.Layout {
     var spacing: CGFloat = 8
 
+    /// A chip wider than the row (large text, long words) gets the row's width and wraps, instead of running off the screen.
+    static func size(_ subview: LayoutSubview, within width: CGFloat) -> CGSize {
+        let ideal = subview.sizeThatFits(.unspecified)
+        return ideal.width > width ? subview.sizeThatFits(ProposedViewSize(width: width, height: nil)) : ideal
+    }
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? .infinity
         var x: CGFloat = 0
         var y: CGFloat = 0
         var rowHeight: CGFloat = 0
         for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
+            let size = Self.size(subview, within: width)
             if x + size.width > width, x > 0 {
                 x = 0
                 y += rowHeight + spacing
@@ -557,7 +563,7 @@ struct FlowLayout: SwiftUI.Layout {
         var y = bounds.minY
         var rowHeight: CGFloat = 0
         for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
+            let size = Self.size(subview, within: bounds.width)
             if x + size.width > bounds.maxX, x > bounds.minX {
                 x = bounds.minX
                 y += rowHeight + spacing
@@ -605,7 +611,7 @@ struct ItemDetailView: View {
                     .frame(height: 300)
                     .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
                     .overlay { RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-                    CircleIconButton(systemImage: closes ? "xmark" : "chevron.left", accessibilityLabel: closes ? "Close" : "Back") { dismiss() }
+                    CircleIconButton(systemImage: closes ? "xmark" : "chevron.left", accessibilityLabel: closes ? "Close" : "Go back") { dismiss() }
                         .padding(Space.s)
                 }
 
@@ -817,7 +823,7 @@ struct ItemDetailView: View {
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.ink.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
-                let helpLine: String? = helps.isEmpty ? nil : tr("Helps: \(helps.joined(separator: ", "))")
+                let helpLine: String? = helps.isEmpty ? nil : tr("Helps: \(helps.said(", "))")
                 let energyLine: String? = profile.energySystem.map { tr("Energy: \($0.title.lowercased())") }
                 let extras: [String] = [helpLine, energyLine].compactMap { $0 }
                 if !extras.isEmpty {

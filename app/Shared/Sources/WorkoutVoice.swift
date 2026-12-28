@@ -6,6 +6,11 @@ import Foundation
 /// anywhere) and read here into one of a few commands. Pain always wins: a
 /// sentence that mentions pain is read as pain, whatever else it says.
 public enum WorkoutVoiceCommand: Equatable, Sendable {
+    /// What can be said, in the words the app understands (English and German only, whatever the app's language).
+    public static var example: String {
+        AppLanguage.current == "de" ? "das war schwer, noch zwei, überspringen, fertig." : "that was heavy, two more, skip, done."
+    }
+
     /// "That was heavy", "too hard", "lighter".
     case lighter
     /// "Too easy", "heavier", "more weight".
@@ -27,7 +32,7 @@ public enum WorkoutVoiceCommand: Equatable, Sendable {
         case .moreSets(let n): n == 1 ? "One more set" : tr("\(n) more sets")
         case .skip: "Skipped"
         case .logSet: "Set logged"
-        case .pain(let area): area == .other ? "Stop this exercise" : tr("\(area.title): stop this exercise")
+        case .pain(let area): area == .other ? "Pain: stop this exercise" : tr("Pain (\(AppLanguage.t(area.title))): stop this exercise")
         }
     }
 

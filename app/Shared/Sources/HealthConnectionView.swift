@@ -186,7 +186,7 @@ struct HealthConnectionView: View {
                 Text(tr("\(workout.activity) · \(workout.minutes) min"))
                     .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                     .foregroundStyle(AppTheme.ink)
-                Text("\(workout.start.formatted(.dateTime.weekday(.abbreviated).hour().minute())) · \(workout.source ?? "Health")")
+                Text("\(workout.start.formatted(.dateTime.weekday(.abbreviated).hour().minute())) · \(workout.source ?? tr("Health"))")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
                     .lineLimit(1)

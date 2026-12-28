@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Campus questions to try</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<!-- The browser itself blocks every request this page could make. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:#ECEBF1;--ink:#1A1820;--two:#5A5764;--line:#CFCDD8;--edge:#7C7889;--tile:#fff;--on:#fff;--focus:#5746A8}
+@media(prefers-color-scheme:dark){:root{--bg:#15141A;--ink:#F3F2F7;--two:#B9B6C4;--line:#3B3846;--edge:#8E8A9C;--tile:#211F29;--on:#15141A;--focus:#B9ADF5}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
+h1,h2,h3,h4,p,ul,ol,fieldset,legend,dl,dd{margin:0;padding:0;border:0}
+h1,h2,h3,h4{font-weight:500;letter-spacing:-.01em;text-wrap:balance}
+.wrap{max-width:40rem;margin:0 auto;padding:24px 20px 40px}
+.top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
+.top p{font-weight:500}
+.modes{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:28px;background:var(--tile)}
+.modes button{min-height:44px;padding:8px 16px;border:0;border-radius:24px;background:none;color:inherit;font:inherit;font-size:.9375rem;cursor:pointer}
+.modes [aria-pressed=true]{background:var(--ink);color:var(--on)}
+.note{margin-top:16px;font-size:.9375rem;line-height:1.45;color:var(--two)}.note b{font-weight:500;color:var(--ink)}
+main{margin-top:32px}
+h1{font-size:2rem;line-height:1.15}h2{font-size:1.375rem;line-height:1.3}h3{font-size:1.25rem;line-height:1.3}h4{font-size:1.0625rem;line-height:1.4}
+.lead{margin-top:12px;color:var(--two)}
+.day{font-size:.9375rem;color:var(--two);margin-bottom:12px}
+.q{display:block;font-size:1.375rem;line-height:1.36;font-weight:400;letter-spacing:-.005em}
+.two{color:var(--two)}.small{font-size:.9375rem;line-height:1.45}
+.list{list-style:none;margin-top:24px;display:grid;gap:12px}
+.go{display:block;width:100%;min-height:56px;padding:16px 20px;text-align:left;border:1px solid var(--line);border-radius:20px;background:var(--tile);color:inherit;font:inherit;cursor:pointer}
+.go span{display:block}.go span+span{margin-top:4px}
+.opts{display:grid;gap:12px;margin-top:24px}
+.opt{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;min-height:56px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--tile);cursor:pointer}
+.opt input{width:1.25rem;height:1.25rem;margin:.125rem 0 0;accent-color:var(--ink)}
+.opt:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt.un{background:none}
+.res{list-style:none;display:grid;gap:12px;margin-top:24px}
+.res li{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--tile)}
+.res .best{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.res p+p{margin-top:4px}.res .tag:empty+p{margin-top:0}.tag{font-size:.9375rem;font-weight:500;margin-bottom:4px}.tag:empty{display:none}
+.act{display:grid;gap:8px;margin-top:32px}
+.btn{min-height:52px;padding:12px 20px;border:0;border-radius:26px;background:var(--ink);color:var(--on);font:inherit;font-weight:500;cursor:pointer}
+.lnk{min-height:44px;padding:8px 12px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--edge)}
+textarea{display:block;width:100%;min-height:8rem;margin-top:8px;padding:12px 16px;border:1px solid var(--edge);border-radius:14px;background:var(--tile);color:inherit;font:inherit;resize:vertical}
+label.t{display:block;margin-top:24px}
+.dots{margin-top:12px;padding-left:20px}.dots li+li{margin-top:8px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}h1:focus,h2:focus,.q:focus{outline:none}
+.opt:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px}.opt :focus-visible{outline:none}
+.tell{margin-top:20px;color:var(--two)}.tell.big{color:inherit}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:.9375rem;line-height:1.45;color:var(--two)}
+/* Reviewer */
+.toc{margin-top:16px;padding-left:28px}.toc li+li{margin-top:4px}a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--edge)}.toc a{display:block;padding:8px 0}
+.idea{margin-top:40px;padding-top:24px;border-top:1px solid var(--edge)}.idea h2{font-size:1.625rem}
+.facts{margin-top:12px;display:grid;gap:8px}.facts dt{font-size:.9375rem;color:var(--two)}.facts dd{margin:0}
+.one{margin-top:32px}.one>p{margin-top:8px}.one .res{margin-top:12px}code{font:.875em/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media print{
+ :root{color-scheme:light;--bg:#fff;--ink:#000;--two:#333;--line:#999;--edge:#666;--tile:#fff}
+ @page{margin:16mm}body{font-size:10.5pt;line-height:1.4}.wrap{max-width:none;padding:0}.modes,.act,.no-print{display:none!important}
+ main{margin-top:16pt}h1{font-size:20pt}h2,.idea h2{font-size:15pt}h3{font-size:12pt}.small,.note,.tag,.facts dt,footer{font-size:9.5pt}
+ .idea{margin-top:20pt;padding-top:14pt}.idea h2{break-after:avoid}.facts{break-inside:avoid;break-after:avoid}.one{break-inside:avoid;margin-top:14pt}.res{display:block}.res li{padding:6pt 8pt;margin-top:4pt;border-radius:4pt;break-inside:avoid}
+ h1,h2,h3{break-after:avoid}a{text-decoration:none}
+}
+</style></head><body><div class="wrap">
+<header><div class="top"><p>Campus questions to try</p>
+<div class="modes" role="group" aria-label="Who is this for?"><button data-mode="athlete">Athlete</button><button data-mode="reviewer">Reviewer</button></div></div>
+<p class="note"><b>Draft.</b> No teacher has reviewed this yet. All people in it are invented. This page saves and sends nothing: close it, and everything is gone.</p></header>
+<main id="m"></main>
+<noscript><p>This page needs JavaScript. The same questions are in activities.md, next to it.</p></noscript>
+</div>
+<script>{
+const D=/*DATA*/;
+const present=/*PRESENT*/;
+const DAYS=['First day','A few days later','Another day, later on'],JOB={recognize:'Recognize',apply:'Apply',limits:'Limits'};
+const m=document.getElementById('m'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const modes=[...document.querySelectorAll('[data-mode]')];
+// A new start each time the page opens, then one further for every question shown, so the order keeps changing.
+let shown=Math.floor(Math.random()*1e9),S={mode:location.hash==='#reviewer'?'reviewer':'athlete',at:'list'};
+const terms=q=>Object.entries(q.terms||{}).map(([t,d])=>`<p class="small two" style="margin-top:8px">${esc(t[0].toUpperCase()+t.slice(1))}: ${esc(d)}</p>`).join('');
+const show=(html,focus)=>{m.innerHTML=html;modes.forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));scrollTo(0,0);if(focus)m.querySelector('[data-focus]')?.focus({preventScroll:true})};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+function list(focus){S.at='list';show(`<h1 tabindex="-1" data-focus>Pick an idea</h1><p class="lead">Each one has three short questions and one thing to explain, if you like. There are no points, and you can stop at any time.</p>
+<ol class="list">${D.ideas.map((c,i)=>`<li><button class="go" data-idea="${i}"><span>Idea ${i+1}</span><span class="small two">${esc(cap(c.questions.map(q=>q.sport).join(', ')))}</span></button></li>`).join('')}</ol>`,focus)}
+function ask(i,n){const c=D.ideas[i],q=c.questions[n];S={mode:'athlete',at:'ask',i,n,order:present(c.options,`${c.id}#${q.job}`,++shown)};
+ show(`<form autocomplete="off"><p class="day" id="d">Idea ${i+1} · ${DAYS[n]}</p><fieldset aria-describedby="d"><legend class="q" tabindex="-1" data-focus>${esc(q.prompt)}</legend>${terms(q)}
+<div class="opts">${S.order.map(o=>`<label class="opt"><input type="radio" name="a" value="${o}" required><span>${esc(c.options[o])}</span></label>`).join('')}<label class="opt un"><input type="radio" name="a" value="unsure" required><span>${esc(D.unsureLabel)}</span></label></div></fieldset>
+<p class="tell" id="need" role="status"></p><div class="act"><button class="btn">Answer</button><button class="lnk" type="button" data-list>Back to all ideas</button></div></form>`,true)}
+function told(pick){const c=D.ideas[S.i],q=c.questions[S.n],best=q.right,un=pick==='unsure';S.at='told';
+ const head=un?'Let’s look at it together.':+pick===best?'Yes, that fits best here.':'Another answer fits better here.';
+ show(`<p class="day">Idea ${S.i+1} · ${DAYS[S.n]}</p><h2 tabindex="-1" data-focus>${head}</h2>${un?`<p style="margin-top:12px">${esc(c.unsure)}</p>`:''}
+<p class="tell">${esc(q.prompt)}</p>${terms(q)}
+<ul class="res">${S.order.map(o=>`<li class="${o===best?'best':''}" data-o="${o}"><p class="tag">${[o===best?'Fits best here':'',!un&&+pick===o?'Your answer':''].filter(Boolean).join(' · ')}</p><p>${esc(c.options[o])}</p><p class="two">${esc(q.why[o])}</p></li>`).join('')}</ul>
+<div class="act">${S.n<2?'<button class="btn" data-next>Go to another day</button>':'<button class="btn" data-explain>Go on</button>'}<button class="lnk" data-list>Back to all ideas</button></div>`,true)}
+function explain(){const c=D.ideas[S.i];S.at='explain';show(`<p class="day">Idea ${S.i+1} · Only if you like</p><h2 class="q" tabindex="-1" data-focus>${esc(c.explain.prompt)}</h2>
+<label class="t" for="x">In your own words. You can also just say it out loud. <span class="two">Nobody marks this, and what you type isn’t saved.</span></label><textarea id="x" autocomplete="off" spellcheck="false"></textarea>
+<div id="cmp" tabindex="-1" hidden><h3 style="margin-top:24px">Compare it yourself</h3><ul class="dots">${c.explain.compare.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${c.explain.note?`<p style="margin-top:12px">${esc(c.explain.note)}</p>`:''}</div>
+<div class="act"><button class="btn" data-compare>Compare</button><button class="lnk" data-end>Leave this out</button></div>`,true)}
+function end(){const c=D.ideas[S.i];S.at='end';show(`<p class="day">Idea ${S.i+1}</p><h1 tabindex="-1" data-focus>${esc(c.title)}</h1><p class="lead">${esc(D.closing)}</p><div class="act"><button class="btn" data-list>Choose another idea</button></div>`,true)}
+
+function reviewer(focus){show(`<h1 tabindex="-1" data-focus>Everything, with our answers</h1>
+<p class="lead">Ten ideas with four activities each. If you’re doing the outside review, answer Part 1 of the review document first. After this page you can’t unsee our answers.</p>
+<p class="lead">The three questions of an idea share the same three answers, and each answer fits best once. Athletes see them in a changing order, always with “${esc(D.unsureLabel)}” at the end. They aren’t told about the pattern.</p>
+<div class="act"><button class="btn" data-print>Print or save as PDF</button></div>
+<nav aria-label="Ideas" class="no-print"><ol class="toc">${D.ideas.map((c,i)=>`<li><a href="#idea-${i+1}">${esc(c.title)}</a></li>`).join('')}</ol></nav>
+${D.ideas.map((c,i)=>`<section class="idea" id="idea-${i+1}" tabindex="-1" aria-labelledby="h${i}"><h2 id="h${i}">${i+1}. ${esc(c.title)}</h2>
+<dl class="facts"><div><dt>What many believe</dt><dd>${esc(c.belief)}</dd></div><div><dt>Lesson in the app</dt><dd><a href="https://github.com/jado-op/athle/blob/master/${esc(c.lesson.file)}" target="_blank" rel="noopener noreferrer">${esc(c.lesson.title)}</a> <code>${esc(c.lesson.id)}</code></dd></div><div><dt>After “${esc(D.unsureLabel)}”</dt><dd>${esc(c.unsure)}</dd></div></dl>
+${c.questions.map(q=>`<article class="one" data-act="${esc(c.id)}#${q.job}"><h3>${JOB[q.job]} <span class="two">· ${esc(q.sport)}</span></h3><p>${esc(q.prompt)}</p>${terms(q)}<ul class="res">${c.options.map((o,k)=>`<li class="${k===q.right?'best':''}"><p class="tag">${k===q.right?'Our answer':''}</p><p>${esc(o)}</p><p class="two">${esc(q.why[k])}</p></li>`).join('')}</ul></article>`).join('')}
+<article class="one" data-act="${esc(c.id)}#explain"><h3>Explain <span class="two">· voluntary, never scored</span></h3><p>${esc(c.explain.prompt)}</p><p class="two">Shown to compare: ${c.explain.compare.map(esc).join(' ')}${c.explain.note?' '+esc(c.explain.note):''}</p></article></section>`).join('')}
+<footer>At the end of an idea, athletes read: ${esc(D.closing)}</footer>`,focus)}
+
+modes.forEach(b=>b.onclick=()=>{S={mode:b.dataset.mode};S.mode==='reviewer'?reviewer(true):list(true)});
+m.addEventListener('submit',e=>{e.preventDefault();const v=new FormData(e.target).get('a');if(v!==null)told(v)});
+// The browser's own hint disappears quickly and isn't read everywhere, so the page says it, too.
+m.addEventListener('invalid',e=>{e.preventDefault();const n=document.getElementById('need');if(!n.textContent){n.textContent=`Pick one first. “${D.unsureLabel}” is fine, too.`;m.querySelector('input').focus()}},true);
+m.addEventListener('change',()=>{const n=document.getElementById('need');if(n)n.textContent=''});
+m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('idea' in d)ask(+d.idea,0);else if('list' in d)list(true);else if('next' in d)ask(S.i,S.n+1);else if('explain' in d)explain();else if('end' in d)end();else if('print' in d)print();
+ else if('compare' in d){const c=document.getElementById('cmp');c.hidden=false;c.focus();delete d.compare;d.end='';b.textContent='Done';m.querySelector('.lnk').hidden=true}});
+S.mode==='reviewer'?reviewer():list();
+}</script></body></html>

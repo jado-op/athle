@@ -4,13 +4,14 @@ import Foundation
 /// `ChangeTodayTests`); `ChangeTodaySheet` shows it and writes into the stores that exist.
 public enum ChangeToday {
     public enum Row: String, Sendable, CaseIterable, Identifiable {
-        case backToNormal, cantTrain, lessTime, practiceOrGame, trained, sick, away, somethingElse, anotherDay
+        case backToNormal, cantTrain, lessTime, noGym, practiceOrGame, trained, sick, away, somethingElse, anotherDay
         public var id: String { rawValue }
         public var title: String {
             switch self {
             case .backToNormal: "Back to normal"
             case .cantTrain: "Can't train today"
             case .lessTime: "Less time today"
+            case .noGym: "No gym today"
             case .practiceOrGame: "Practice or game is different"
             case .trained: "I already trained"
             case .sick: "I'm sick"
@@ -21,12 +22,14 @@ public enum ChangeToday {
         }
     }
 
-    /// "20 min" waits for a clean simulation (canon 3.1); until then the row starts at 30.
+    /// The lengths offered on a workout's own page. "20 min" waits for a clean simulation there (canon 3.1); "Less time
+    /// today" opens the live page (`DayChangeView`), which shows the workout before anything is saved.
     public static let twentyMinutesReady = false
     public static var lengths: [Int] { twentyMinutesReady ? [20, 30] : [30] }
 
-    /// The rows that make sense now. Paused: none, only the head injury page.
-    public static func rows(status: DayFacts.Status, ill: Bool = false, cantTrain: Bool = false, workoutPending: Bool = true) -> [Row] {
+    /// The rows that make sense now. Paused: none, only the head injury page. `held`: nothing may lead into training
+    /// (`DayFacts.isHeld`), so nothing that changes a workout is offered either.
+    public static func rows(status: DayFacts.Status, ill: Bool = false, cantTrain: Bool = false, workoutPending: Bool = true, held: Bool = false) -> [Row] {
         switch status {
         case .paused: return []
         case .sick: return [.backToNormal, .practiceOrGame, .somethingElse, .anotherDay]
@@ -38,7 +41,8 @@ public enum ChangeToday {
                 switch row {
                 case .backToNormal: cantTrain
                 case .cantTrain: !cantTrain
-                case .lessTime: !cantTrain && workoutPending
+                case .lessTime: !cantTrain && workoutPending && !held
+                case .noGym: !cantTrain && !held
                 default: true
                 }
             }

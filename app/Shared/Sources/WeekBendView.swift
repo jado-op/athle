@@ -364,9 +364,9 @@ struct WeekBendView: View {
             if game(on: date) != nil { return WeekBend.Day(date: date, kind: .game) }
             if BusyDays.contains(date) { return WeekBend.Day(date: date, kind: .blocked) }
             if PracticeSchedule.hasPractice(on: date, calendar: calendar) {
-                return WeekBend.Day(date: date, kind: .practice, workout: session?.title, minutes: session?.estimatedMinutes)
+                return WeekBend.Day(date: date, kind: .practice, workout: session?.title, minutes: session?.knownMinutes)
             }
-            if let session { return WeekBend.Day(date: date, kind: .gym, workout: session.title, minutes: session.estimatedMinutes) }
+            if let session { return WeekBend.Day(date: date, kind: .gym, workout: session.title, minutes: session.knownMinutes) }
             return WeekBend.Day(date: date, kind: .rest)
         }
     }

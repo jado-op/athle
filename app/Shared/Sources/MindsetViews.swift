@@ -973,7 +973,7 @@ struct VisualizationView: View {
                 Spacer()
                 ButtonRow {
                     if step > 0 {
-                        Button("Back") { self.step = step - 1 }
+                        Button("Go back") { self.step = step - 1 }
                             .buttonStyle(.secondary)
                     }
                     Button(step == steps.count - 1 ? "Finish" : "Next") { advance() }

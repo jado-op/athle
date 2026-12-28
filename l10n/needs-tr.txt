@@ -1,14 +1,14 @@
-app/ATHLE/Sources/AppShortcuts.swift:101	Log practice in %@
-app/ATHLE/Sources/AppShortcuts.swift:101	Log my practice with %@
-app/ATHLE/Sources/AppShortcuts.swift:103	Evening reflection in %@
-app/ATHLE/Sources/AppShortcuts.swift:103	Reflect on my day with %@
-app/ATHLE/Sources/AppShortcuts.swift:105	Tell %@
-app/ATHLE/Sources/AppShortcuts.swift:105	Tell %@ something
-app/ATHLE/Sources/AppShortcuts.swift:105	Update %@
-app/ATHLE/Sources/AppShortcuts.swift:107	What's my plan today in %@
-app/ATHLE/Sources/AppShortcuts.swift:107	What's my training today in %@
-app/ATHLE/Sources/AppShortcuts.swift:97	Start my workout in %@
-app/ATHLE/Sources/AppShortcuts.swift:97	Start training with %@
-app/ATHLE/Sources/AppShortcuts.swift:99	Check in with %@
-app/ATHLE/Sources/AppShortcuts.swift:99	Morning check-in in %@
-app/Shared/Sources/SocialAPI.swift:425	Bearer %@
+app/ATHLE/Sources/AppShortcuts.swift:103	Start my workout in %@
+app/ATHLE/Sources/AppShortcuts.swift:103	Start training with %@
+app/ATHLE/Sources/AppShortcuts.swift:105	Check in with %@
+app/ATHLE/Sources/AppShortcuts.swift:105	Morning check-in in %@
+app/ATHLE/Sources/AppShortcuts.swift:107	Log practice in %@
+app/ATHLE/Sources/AppShortcuts.swift:107	Log my practice with %@
+app/ATHLE/Sources/AppShortcuts.swift:109	Evening reflection in %@
+app/ATHLE/Sources/AppShortcuts.swift:109	Reflect on my day with %@
+app/ATHLE/Sources/AppShortcuts.swift:111	Tell %@
+app/ATHLE/Sources/AppShortcuts.swift:111	Tell %@ something
+app/ATHLE/Sources/AppShortcuts.swift:111	Update %@
+app/ATHLE/Sources/AppShortcuts.swift:113	What's my plan today in %@
+app/ATHLE/Sources/AppShortcuts.swift:113	What's my training today in %@
+app/Shared/Sources/SocialAPI.swift:427	Bearer %@

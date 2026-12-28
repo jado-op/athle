@@ -84,6 +84,12 @@ public struct DayCard: Equatable, Sendable {
             return DayCard(kind: .done, title: "Done for today", line: line,
                            spoken: "\(tr("Done for today")). \(tr("Recovery is training too."))", link: todayLink)
         }
+        if let title = s.sessionTitle, s.sessionMinutes == nil {
+            // Planned, but the exercises aren't on this phone yet: the name, never "Rest day" or "0 min".
+            let name = AppLanguage.t(title)
+            return DayCard(kind: .workout, title: name, line: eventCountdown(s, at: date, calendar: calendar) ?? s.why, spoken: name,
+                           link: s.checkedIn ? workoutLink : checkInLink)
+        }
         if let title = s.sessionTitle, let minutes = s.sessionMinutes {
             let spoken = s.checkedIn
                 ? tr("\(AppLanguage.t(title)), about \(minutes) minutes, \(s.exerciseCount) exercises.")

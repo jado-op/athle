@@ -38,7 +38,7 @@ enum DayFactsBuilder {
         // The day.
         f.games = games(athlete, on: now, calendar: calendar)
         f.practice = practice(athlete, on: now, calendar: calendar)
-        f.exercisesLoaded = !catalogue.itemsBySlug.isEmpty
+        f.exercisesLoaded = TodayEngine.isAvailable(catalogue)
         f.workoutDone = TodayEngine.workoutDone(athlete, calendar: calendar)
         f.enoughForToday = PutOff.isSet(.workout, on: now, calendar: calendar)
         f.cantTrain = BusyDays.contains(now, calendar: calendar)
@@ -47,15 +47,16 @@ enum DayFactsBuilder {
         f.somethingHappened = today.contains { $0.endedAt != nil } || TodayEngine.practiceConfirmed(on: now, calendar: calendar)
             || f.games.contains { $0.rated }
 
-        if f.exercisesLoaded {
+        if !catalogue.itemsBySlug.isEmpty {
             let decided = pick ?? TodayEngine.todaysPick(athlete: athlete, sessions: sessions, week: week, catalogue: catalogue, calendar: calendar)
-            f.workout = decided.map { workout($0.mode, $0.session, catalogue: catalogue, history: history) }
+            // A plan without exercises (a new phone, still loading) isn't a workout anybody could start: never "0 min".
+            f.workout = decided.flatMap { $0.session.items.isEmpty ? nil : workout($0.mode, $0.session, catalogue: catalogue, history: history) }
             let plannedToday = week?.sessions.contains { calendar.isDate($0.date, inSameDayAs: now) } ?? false
             f.noWorkoutBecauseOfPain = decided == nil && plannedToday && f.pain.any && f.games.isEmpty && !f.cantTrain
             if !f.isHeld {
                 f.easyMinutes = TodayEngine.workout(.mobility, athlete: athlete, sessions: sessions, catalogue: catalogue,
                                                     context: TodayEngine.modeContext(athlete, catalogue: catalogue, calendar: calendar),
-                                                    plannedGymDay: false)?.estimatedMinutes
+                                                    plannedGymDay: false)?.knownMinutes
             }
             f.coach = coach(athlete, today: today, catalogue: catalogue)
             f.open = open(today, athlete: athlete, catalogue: catalogue)

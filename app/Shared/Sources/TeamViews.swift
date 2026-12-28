@@ -85,7 +85,7 @@ enum TeamAnnouncements {
         if let announcements = try? await apiClient.myAnnouncements(sessionToken: token) {
             // A coach's private shout-out shows the same way, marked as just for you.
             let shoutouts = ((try? await apiClient.myShoutouts(sessionToken: token)) ?? [])
-                .map { APIClient.Announcement(id: "s-" + $0.id, teamId: "", teamName: ($0.teamName.map { $0 + " · " } ?? "") + "Just for you", text: $0.text, createdAt: $0.createdAt) }
+                .map { APIClient.Announcement(id: "s-" + $0.id, teamId: "", teamName: ($0.teamName.map { $0 + " · " } ?? "") + tr("Just for you"), text: $0.text, createdAt: $0.createdAt) }
             cached = (shoutouts + announcements).sorted { $0.createdAt > $1.createdAt }
         }
     }
@@ -923,7 +923,7 @@ struct TeamBoardView: View {
                 SidelineView(team: team)
             }
             #endif
-            .confirmationDialog("Delete \(team.name)?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            .confirmationDialog(tr("Delete \(team.name)?"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete team", role: .destructive) {
                     Task {
                         if let token = try? KeychainTokenStore().read() { try? await apiClient.deleteOrLeaveTeam(id: team.id, sessionToken: token) }
@@ -1626,11 +1626,11 @@ struct HealthLine: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xxs) {
             if health.paused {
-                Label(tr("Training paused\(health.pausedSince.map { " since \(HealthLine.day($0))" } ?? "") — head injury"), systemImage: "pause.circle.fill")
+                Label(health.pausedSince.map { tr("Training paused since \(HealthLine.day($0)) — head injury") } ?? tr("Training paused — head injury"), systemImage: "pause.circle.fill")
                     .foregroundStyle(AppTheme.danger)
             }
             if let pain = health.pain {
-                Label(tr("Pain: \(pain.areas.joined(separator: ", "))\(pain.level.map { " (\(HealthLine.level($0)))" } ?? "") · \(HealthLine.day(pain.day))"), systemImage: "bandage.fill")
+                Label(tr("Pain: \(pain.areas.said(", "))\(pain.level.map { " (\(HealthLine.level($0)))" } ?? "") · \(HealthLine.day(pain.day))"), systemImage: "bandage.fill")
                     .foregroundStyle(AppTheme.danger)
             }
         }

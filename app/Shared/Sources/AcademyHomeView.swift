@@ -142,6 +142,11 @@ struct AcademyHomeView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { reload(); Task { await health.load() } }
         }
+        // The exercises arrived while the twin was open (a new phone, an update).
+        .onReceive(NotificationCenter.default.publisher(for: CatalogueLoader.changed)) { _ in
+            catalogue = Catalogue()
+            reload()
+        }
         // A workout from Health imported or answered while the page is open, and every other input: a night read in the
         // morning, a check-in, a rating (B106). Reading posts nothing itself, so there is no loop.
         .onChange(of: athlete.sessions.count) { reload() }
@@ -600,6 +605,8 @@ struct AcademyHomeView: View {
         switch name {
         case "intake": showingInterview = true
         case "week": showingWeek = true
+        // The words come in `-intent.tellText "…"`.
+        case "tell": sheet = .tell
         case "know", "learning":
             knowsTarget = name
             path = [.knows]

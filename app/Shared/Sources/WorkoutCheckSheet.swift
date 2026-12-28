@@ -239,7 +239,8 @@ struct WorkoutCheckSheet: View {
         case .what:
             QuestionPage(progress: progress, question: "What did you do?",
                          hint: editing ? "Pick what it really was. Everything after this follows it."
-                             : tr("Your \(device) saved it as \(healthActivity == "Workout" ? "a workout" : healthActivity.lowercased()) without more detail."),
+                             : healthActivity == "Workout" ? tr("Your \(device) saved it as a workout without more detail.")
+                             : tr("Your \(device) saved it as \(healthActivity.lowercased()) without more detail."),
                          buttonTitle: nil, onClose: later, onBack: back, tone: .training) {
                 if isFirst { workoutCard }
                 VStack(spacing: Space.s) {
@@ -261,7 +262,7 @@ struct WorkoutCheckSheet: View {
                 if isFirst { firstPageButtons }
             }
         case .distance:
-            QuestionPage(progress: progress, question: tr("How far did you \(Self.distanceVerb(activity))?"),
+            QuestionPage(progress: progress, question: Self.howFar(activity),
                          hint: "Your watch didn't save a distance. Leave it empty if you're not sure.",
                          buttonTitle: typedKm == nil ? "Skip" : "Next", onClose: later, onBack: back, onButton: goNext, tone: .training) {
                 if isFirst { workoutCard }
@@ -648,13 +649,14 @@ struct WorkoutCheckSheet: View {
         goNext()
     }
 
-    static func distanceVerb(_ activity: String) -> String {
+    /// One whole sentence per activity: "run" is a verb here and a noun elsewhere, and most languages need two words.
+    static func howFar(_ activity: String) -> String {
         switch activity {
-        case "Ride": "ride"
-        case "Swim": "swim"
-        case "Row": "row"
-        case "Walk", "Hike": "go"
-        default: "run"
+        case "Ride": AppLanguage.t("How far did you ride?")
+        case "Swim": AppLanguage.t("How far did you swim?")
+        case "Row": AppLanguage.t("How far did you row?")
+        case "Walk", "Hike": AppLanguage.t("How far did you go?")
+        default: AppLanguage.t("How far did you run?")
         }
     }
 
@@ -908,7 +910,7 @@ struct EffortScale: View {
                 .animation(.easeOut(duration: 0.15), value: selected)
         }
         .buttonStyle(.pressable)
-        .accessibilityLabel("\(value), \(WorkoutTagging.word(value))")
+        .accessibilityLabel("\(value), \(AppLanguage.t(WorkoutTagging.word(value)))")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

@@ -35,6 +35,11 @@ public enum TodayReadiness: Int, Comparable, Sendable {
     }
 }
 
+/// What made today lighter, so the plan's words never name a check-in that wasn't made.
+public enum ReadinessCause: String, Codable, Sendable, CaseIterable {
+    case checkIn, pain, hardYesterday, hardWorkout, shortNight, maybeIll
+}
+
 /// The morning answers in plain terms (the check-in stores 1–5 scales).
 public struct MorningAnswers: Sendable, Equatable {
     /// 1 poor … 5 great.
@@ -77,22 +82,31 @@ public enum ReadinessRule {
         answers: MorningAnswers?, personalBand: ReadinessBand?, pain: PainReport?, yesterday: EveningSignal?,
         painFollowUp: PainReport? = nil, wearable: String? = nil, measuredSleep: MeasuredSleep? = nil
     ) -> (level: TodayReadiness, reason: String)? {
-        var candidates: [(TodayReadiness, String)] = []
+        decided(answers: answers, personalBand: personalBand, pain: pain, yesterday: yesterday, painFollowUp: painFollowUp,
+                wearable: wearable, measuredSleep: measuredSleep).map { ($0.level, $0.reason) }
+    }
+
+    /// The same, with everything that asked for this level (not only the first).
+    public static func decided(
+        answers: MorningAnswers?, personalBand: ReadinessBand?, pain: PainReport?, yesterday: EveningSignal?,
+        painFollowUp: PainReport? = nil, wearable: String? = nil, measuredSleep: MeasuredSleep? = nil
+    ) -> (level: TodayReadiness, reason: String, causes: Set<ReadinessCause>)? {
+        var candidates: [(level: TodayReadiness, reason: String, cause: ReadinessCause)] = []
         if let pain {
             let level: TodayReadiness = pain.involvesHead || pain.level != .little ? .recovery : .reduced
-            candidates.append((level, "Because you reported pain, your training is reduced today."))
+            candidates.append((level, "Because you reported pain, your training is reduced today.", .pain))
         }
         if let painFollowUp {
-            candidates.append((.reduced, painFollowUpReason(painFollowUp)))
+            candidates.append((.reduced, painFollowUpReason(painFollowUp), .pain))
         }
         if let wearable {
-            candidates.append((.reduced, wearable))
+            candidates.append((.reduced, wearable, .hardWorkout))
         }
         // Sleep a watch measured counts for more than a guess (owner, 2026-11-19):
         // a really short night lightens the day on its own, and several short
         // nights in a row count as one more signal.
         if let measuredSleep, let hours = measuredSleep.lastNight, hours < 5 {
-            candidates.append((.reduced, tr("Your watch measured \(SleepMath.label(hours)) of sleep, so today is a bit lighter.")))
+            candidates.append((.reduced, tr("Your watch measured \(SleepMath.label(hours)) of sleep, so today is a bit lighter."), .shortNight))
         }
         if let answers {
             var named: [String] = []
@@ -106,39 +120,39 @@ public enum ReadinessRule {
             let flags = named.count
             if flags >= 2 {
                 // Named by what actually showed up today.
-                let list = named.count == 2 ? named.joined(separator: " and ")
-                    : named.dropLast().joined(separator: ", ") + " and " + (named.last ?? "")
-                candidates.append((.recovery, list.prefix(1).uppercased() + list.dropFirst() + " together: a recovery day helps you bounce back."))
+                let list = PlanExplanation.list(named)
+                candidates.append((.recovery, tr("\(list.prefix(1).uppercased() + list.dropFirst()) together: a recovery day helps you bounce back."), .checkIn))
             } else if flags == 1 || answers.soreness >= 4 || answers.energy <= 2 || shortNights {
                 let reason = answers.soreness >= 4 ? "You're quite sore, so today is a bit lighter."
                     : (answers.energy <= 2 ? "Your energy is low, so today is a bit lighter."
                        : ((hours ?? 8) < 6 ? "Short sleep, so today is a bit lighter."
                           : shortNights ? "Your watch shows several short nights, so today is a bit lighter."
                           : "You're feeling the load, so today is a bit lighter."))
-                candidates.append((.reduced, reason))
+                candidates.append((.reduced, reason, .checkIn))
             } else {
                 // Said back only what was answered: moderate soreness or stress changes nothing here, but it isn't "good".
                 let good = answers.energy >= 4 && answers.sleepQuality >= 3 && answers.soreness <= 2 && answers.stress <= 3
                 candidates.append((.normal, good ? "You're feeling good — train as planned."
-                                                 : "Nothing in your check-in changes today's plan."))
+                                                 : "Nothing in your check-in changes today's plan.", .checkIn))
             }
         }
         if let personalBand {
             let level = TodayReadiness(personalBand)
             if level > .normal {
-                candidates.append((level, "Below your usual for this time of the season, so today is lighter."))
+                candidates.append((level, "Below your usual for this time of the season, so today is lighter.", .checkIn))
             }
         }
         if let yesterday, (yesterday.hardness ?? 0) >= 4 || (yesterday.body ?? 0) >= 3 {
-            candidates.append((.reduced, "Yesterday was very hard, so today is a bit lighter."))
+            candidates.append((.reduced, "Yesterday was very hard, so today is a bit lighter.", .hardYesterday))
         }
         guard !candidates.isEmpty else { return nil }
         // The most careful wins; among equals, the first reason (pain first).
-        let top = candidates.map(\.0).max() ?? .normal
-        return candidates.first { $0.0 == top }.map { ($0.0, $0.1) }
+        let top = candidates.map(\.level).max() ?? .normal
+        let deciding = candidates.filter { $0.level == top }
+        return deciding.first.map { ($0.level, $0.reason, Set(deciding.map(\.cause))) }
     }
 
     public static func painFollowUpReason(_ report: PainReport) -> String {
-        tr("You reported pain recently (\(report.areas.map(\.title).joined(separator: ", ").lowercased())), so today stays lighter until you tell us in the check-in that it's gone. If it comes back, stop and tell an adult.")
+        tr("You reported pain recently (\(report.areas.map { AppLanguage.t($0.title.lowercased()) }.joined(separator: ", "))), so today stays lighter until you tell us in the check-in that it's gone. If it comes back, stop and tell an adult.")
     }
 }

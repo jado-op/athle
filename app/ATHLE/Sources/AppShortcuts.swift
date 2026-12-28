@@ -88,7 +88,13 @@ struct TodaysPlanIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         // Said in the app's language (tr); "\(…)" keeps the dialog from being looked up a second time.
-        return .result(dialog: "\(DayCard.make(WidgetSnapshot.load(), at: .now).spoken)")
+        let snapshot = WidgetSnapshot.load()
+        // Planned, but its exercises aren't on this phone yet.
+        if let snapshot, snapshot.isCurrent, !snapshot.isGameDay, snapshot.todayIsOff != true, snapshot.doneToday != true,
+           snapshot.sessionTitle != nil, snapshot.sessionMinutes == nil {
+            return .result(dialog: "\(AppLanguage.t(CatalogueLoader.missingNote))")
+        }
+        return .result(dialog: "\(DayCard.make(snapshot, at: .now).spoken)")
     }
 }
 

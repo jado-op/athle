@@ -281,12 +281,20 @@ jobs:
         working-directory: app
         run: |
           set -o pipefail
-          xcodebuild test \
-            -project ATHLE.xcodeproj \
-            -scheme ATHLE \
-            -destination "id=${{ steps.sim.outputs.udid }}" \
-            -only-testing:ATHLEUITests \
-            CODE_SIGNING_ALLOWED=NO
+          xcodebuild build-for-testing -project ATHLE.xcodeproj -scheme ATHLE -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath uitests CODE_SIGNING_ALLOWED=NO
+          # The exercise library comes from the server, and the made-up athlete never asks for it: without this the walks
+          # see an app without exercises. A copy without the Watch app installs; the test run puts the real one over it.
+          UDID="${{ steps.sim.outputs.udid }}"
+          cp -R "$(find uitests/Build/Products -maxdepth 2 -name 'ATHLE.app' -path '*iphonesimulator*' | head -1)" "$RUNNER_TEMP/ATHLE.app"
+          rm -rf "$RUNNER_TEMP/ATHLE.app/PlugIns" "$RUNNER_TEMP/ATHLE.app/Watch"
+          xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/ATHLE.app"
+          DATA=$(xcrun simctl get_app_container "$UDID" com.studentathlete.app data)
+          mkdir -p "$DATA/Library/Application Support/packs"
+          cp ../content/dist/*.json "$DATA/Library/Application Support/packs/"
+          xcodebuild test-without-building -project ATHLE.xcodeproj -scheme ATHLE -destination "id=$UDID" \
+            -derivedDataPath uitests -only-testing:ATHLEUITests CODE_SIGNING_ALLOWED=NO
 
   watch-build:
     name: Watch app build

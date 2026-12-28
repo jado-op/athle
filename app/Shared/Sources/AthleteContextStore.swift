@@ -11,18 +11,19 @@ enum AthleteContextStore {
 
     static var all: [AthleteContextEvent] {
         get {
-            let events = UserDefaults.standard.data(forKey: key)
+            let events = UserDefaults.day.data(forKey: key)
                 .flatMap { try? JSONDecoder().decode([AthleteContextEvent].self, from: $0) } ?? []
             return AthleteContext.expire(events, now: .now)
         }
         set {
-            UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: key)
-            UserDefaults.standard.set(revision + 1, forKey: revisionKey)
+            UserDefaults.day.set(try? JSONEncoder().encode(newValue), forKey: key)
+            UserDefaults.day.set(stored + 1, forKey: revisionKey)
         }
     }
 
     /// Changes whenever an event is added or answered (plans cache by it).
-    static var revision: Int { UserDefaults.standard.integer(forKey: revisionKey) }
+    static var revision: Int { DaySandbox.revision(stored) }
+    private static var stored: Int { UserDefaults.day.integer(forKey: revisionKey) }
 
     static func add(_ event: AthleteContextEvent) {
         all = AthleteContext.adding(event, to: all)
@@ -106,7 +107,7 @@ enum AthleteContextStore {
 
     /// Forgets every context event on this phone.
     static func clear() {
-        UserDefaults.standard.removeObject(forKey: key)
-        UserDefaults.standard.set(revision + 1, forKey: revisionKey)
+        UserDefaults.day.removeObject(forKey: key)
+        UserDefaults.day.set(stored + 1, forKey: revisionKey)
     }
 }

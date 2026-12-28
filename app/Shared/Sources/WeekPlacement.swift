@@ -5,6 +5,25 @@ import Foundation
 // the app's `WeeklyPlan`).
 
 public enum WeekPlacement {
+    /// A cancelled practice pulls the week's gym session onto its day, but only a day that can really hold it: when pain,
+    /// no gym or the game next door leave just easy movement there, the easy movement stays and the gym days go back to
+    /// where they were. Otherwise eight minutes of mobility used up the week's strength session.
+    /// `easy`: what was built on the pulled days that couldn't hold it. `usual`: the week without those pulls.
+    public static func giveBack(_ usual: GeneratedWeek, easy: [GeneratedSession], calendar: Calendar = .current) -> GeneratedWeek {
+        let added = easy.filter { extra in !usual.sessions.contains { calendar.isDate($0.date, inSameDayAs: extra.date) } }.map { extra in
+            // Not one of the week's gym sessions any more.
+            var extra = extra
+            extra.slot = nil
+            return extra
+        }
+        return GeneratedWeek(phase: usual.phase, weekStart: usual.weekStart, sessions: (usual.sessions + added).sorted { $0.date < $1.date })
+    }
+
+    /// Nothing but easy movement (or nothing): not the gym session the week had in mind.
+    public static func isEasy(_ session: GeneratedSession) -> Bool {
+        session.decision.map { [.mobility, .recovery, .rest].contains($0.sessionType) } ?? false
+    }
+
     /// The same, for a schedule that changes week to week (a team calendar).
     /// `preferredDays` — days a practice was cancelled — get a gym session
     /// first: the gym day moves there.

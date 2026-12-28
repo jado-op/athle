@@ -46,7 +46,7 @@ public struct CompetitionResult: Codable, Equatable, Sendable, Identifiable {
     /// "Won 2–1", "Placed 3rd · 11.84 s", "1:02.45" (a time without a place).
     public var summary: String {
         let value = score.flatMap { $0.isEmpty ? nil : $0 }
-        guard outcome == .placed else { return [AppLanguage.t(outcome.title), value].compactMap { $0 }.joined(separator: " ") }
+        guard outcome == .placed else { return [outcome.title, value].compactMap { $0 }.said(" ") }
         let place = placement.map { tr("Placed \(CompetitionCoach.ordinal($0))") }
         let text = [place, value].compactMap { $0 }.joined(separator: " · ")
         // Saved for how it went, without a place or a time.
@@ -151,6 +151,13 @@ public enum CompetitionStore {
         var all = outlooks(defaults)
         all[outlook.id] = outlook
         defaults.set(try? JSONEncoder().encode(all), forKey: outlooksKey)
+    }
+
+    /// The same competition under another id (moved to another day): what the athlete thinks of it stays with it.
+    static func carry(from old: String, to new: String, _ defaults: UserDefaults = .standard) {
+        if var outlook = outlooks(defaults)[old] { outlook.id = new; save(outlook, defaults) }
+        if var evening = evenings(defaults)[old] { evening.id = new; save(evening, defaults) }
+        if var result = results(defaults)[old] { result.id = new; save(result, defaults) }
     }
 
     // The evening after a game (its own answers until a result exists).

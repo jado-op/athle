@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Something different today?</title>
+<meta name="claude:search" content="Clickable phone prototype comparing three ways to tell the training app ATHLE that a day is different: separate pages, one live page, or one sentence. Change practice, time and gym for an invented basketball player and see the workout change, the reasons, and the taps it took.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#ECEBF1;--ink:#1A1820;--two:#55525f;--line:#cfccd9;--lemon:#F2EC6B;--spark:#7A6200}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}h1{font-size:clamp(30px,5vw,44px);line-height:1.08;font-weight:500;letter-spacing:-.02em}h3{font-size:19px;font-weight:500}
+.wrap{max-width:1040px;margin:0 auto;padding:36px 20px 72px}.lead{max-width:60ch;margin-top:12px;color:var(--two)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 26px;align-items:center}.tabs button{min-height:44px;padding:8px 18px;border-radius:22px;border:1px solid var(--line);background:#fff;color:inherit;font:inherit;cursor:pointer}.tabs [aria-selected=true]{background:var(--ink);color:#fff}.tabs label{display:flex;gap:8px;align-items:center;min-height:44px;margin-left:8px}.tabs input{width:20px;height:20px}
+.cols{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:52px;align-items:start}
+.phone{--s:1;height:760px;background:linear-gradient(#f8f7fb,#e6e4ef);border:1px solid var(--line);border-radius:46px;overflow:hidden;display:flex;flex-direction:column;font-size:calc(17px*var(--s))}.phone.big{--s:1.45}
+.bar{display:flex;align-items:center;padding:16px 16px 6px;min-height:66px}.x{width:44px;height:44px;border-radius:22px;border:1px solid #fff;background:#fffb;font-size:20px;color:inherit;cursor:pointer}
+.body{flex:1;overflow-y:auto;padding:10px 20px 20px;display:flex;flex-direction:column;gap:20px}.foot{padding:10px 20px 20px;background:#e8e6f0;display:grid;gap:4px}
+.t{font-size:1.75em;line-height:1.14;letter-spacing:-.02em;font-weight:400}.sm{font-size:.84em;line-height:1.4}.two{color:var(--two)}
+.lemon{border-radius:28px;padding:20px;background:linear-gradient(#e6e2a4,#F5F08C 40%,#f7f2c6 80%,#efe0e2);display:grid;gap:4px}.lemon .two{color:#45430f}
+.num{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.num b{font-size:3.5em;font-weight:300;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chip{min-height:44px;padding:8px 16px;border-radius:26px;border:1px solid #fff;background:#fffa;color:var(--ink);font:inherit;font-weight:500;cursor:pointer}.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn{min-height:54px;border:0;border-radius:27px;background:var(--ink);color:#fff;font:inherit;font-weight:600;cursor:pointer}.btn:disabled{background:#bdbac8;color:#33303b}.quiet{min-height:44px;border:0;background:none;font:inherit;font-size:.9em;font-weight:600;color:inherit;cursor:pointer}
+.why{list-style:none;padding:0;display:grid;gap:12px}.why span{display:block}.ex{list-style:none;padding:0}.ex li{display:flex;justify-content:space-between;gap:14px;padding:11px 0}.ex li+li{border-top:1px solid #1a182014}.ex em{font-style:normal;color:var(--two);white-space:nowrap;flex:none}
+.w{border:0;border-bottom:2px solid var(--ink);background:none;color:inherit;font:inherit;letter-spacing:inherit;padding:0 0 2px;min-height:44px;cursor:pointer;text-align:left}.w[aria-expanded=true]{background:var(--ink);color:#fff;border-radius:8px;padding:0 8px}
+.row{background:#fffa;border-radius:20px;padding:14px 16px}.roll{animation:r .28s ease-out}@keyframes r{from{opacity:0;transform:translateY(8px)}}
+button:focus-visible,input:focus-visible{outline:3px solid #5746A8;outline-offset:2px}.side section+section{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}.side p{margin-top:6px;max-width:52ch}.side .n{font-size:52px;font-weight:300;line-height:1.1}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr);gap:28px}.phone{width:100%;max-width:390px;margin:0 auto}}@media(prefers-reduced-motion:reduce){.roll{animation:none}}
+</style></head><body><div class="wrap">
+<h1>Something different today?</h1>
+<p class="lead">Practice is cancelled, you have 25 minutes, and there’s no gym. Tell ATHLE in each of the three ways. The athlete is invented; every workout is real output of ATHLE’s planner.</p>
+<div class="tabs"><span role="tablist" aria-label="Version" style="display:contents"><button role="tab" data-t="A">Page by page</button><button role="tab" data-t="B">One live page</button><button role="tab" data-t="C">One sentence</button></span><label><input type="checkbox" id="big">Larger text</label></div>
+<div class="cols"><main class="phone" id="ph"></main><div class="side" id="sd"></div></div></div>
+<script>{
+const P=/*PLANS*/;
+const fresh=t=>({t,p:1,m:0,g:1,at:'home',taps:0,open:null,saved:null,done:{}});let S=fresh('B'),last='';
+const $=i=>document.getElementById(i),key=s=>`${s.p}-${s.m}-${s.g}`,plan=s=>P[key(s)],BASE=P['1-0-1'],same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const said=s=>[!s.p&&'Practice is off',s.m&&`${s.m} minutes`,!s.g&&'No gym'].filter(Boolean);
+const list=w=>`<ul class="ex">${w[2].map(([n,d])=>`<li><span>${n}</span><em>${d.split(' · ')[0]}</em></li>`).join('')}</ul>`;
+// The planner's own answer with one thing left out: what differs is that thing's doing.
+const causes=()=>[['p',1,'Practice is off'],['m',0,`You have ${S.m} minutes`],['g',1,'No gym today']].filter(([k,b])=>S[k]!==b).map(([k,b,why])=>{
+ const now=plan(S),w=plan({...S,[k]:b}),d=[];if(w[0]!==now[0])d.push(`${now[0]} instead of ${w[0].toLowerCase()}`);if(w[1]!==now[1])d.push(`${now[1]} min instead of ${w[1]}`);
+ const add=now[2].filter(x=>!w[2].some(y=>y[0]===x[0]));if(!d.length||k==='g'){if(add.length)d.push(k==='g'?'Exercises you can do anywhere':'Other exercises')}
+ return[why,d.length?d.join(' · '):'Your plan already fits that']});
+const chip=(k,v,l)=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${l}</button>`;
+const chips=()=>`<div><div class="chips">${chip('p',0,'Practice is off')}${chip('g',0,'No gym')}</div></div><div><p class="two sm">Time you have</p><div class="chips">${[15,25,35,45,60].map(m=>chip('m',m,m+' min')).join('')}</div></div>`;
+const roll=(v,id)=>`<span class="${last&&last!==key(S)?'roll':''}" id="${id}">${v}</span>`;
+const card=(w,was,top)=>`<section class="lemon"><p class="two sm">${top}</p><p class="t">${roll(w[0],'ti')}</p><p class="num"><b>${roll(w[1],'mi')}</b><span>min</span></p><p class="two sm">${was&&!same(w,was)?`Was: ${was[0].toLowerCase()}, ${was[1]} min`:was&&said(S).length?'Your plan already fits that.':'&nbsp;'}</p></section>`;
+const why=()=>said(S).length?`<div><p class="two sm" style="margin-bottom:10px">Why</p><ul class="why">${causes().map(([a,b])=>`<li><span>${a}</span><span class="two sm">${b}</span></li>`).join('')}</ul></div>`:'';
+const foot=(...b)=>`<div class="foot">${b.join('')}</div>`,btn=(a,l,o)=>`<button class="btn" data-a="${a}" ${o?'':'disabled'}>${l}</button>`,quiet=(a,l)=>`<button class="quiet" data-a="${a}">${l}</button>`;
+const bar='<div class="bar"><button class="x" data-a="close" aria-label="Close">✕</button></div>';
+function screen(){const w=plan(S),n=said(S).length;
+ if(S.at==='home'){const h=S.saved?P[key(S.saved)]:BASE;return `<div class="body" style="padding-top:34px"><p class="t">Workout</p>${card(h,null,'Today’s training')}${S.saved?`<div class="row"><p class="sm two">Changed today</p><p>${said(S.saved).join(' · ')}</p><div style="display:flex;gap:18px">${quiet('open','Change')}${quiet('undo','Undo')}</div></div>`:`<button class="row" data-a="open" style="border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:64px">Something different today?<br><span class="two sm">See what changes before you decide</span></button>`}${list(h)}</div>`}
+ if(S.t==='A'){
+  if(S.at==='ask')return bar+`<div class="body"><p class="t">What’s different?</p>${chips()}</div>`+foot(btn('look','See what changes',n));
+  if(S.at==='look')return bar+`<div class="body"><p class="t">${w[0]}, ${w[1]} min. <span class="two">Nothing is saved yet.</span></p><div><p class="two sm">You said</p><p>${said(S).join(' · ')}</p></div>${causes().map(([a,b])=>`<div class="row"><p>${b}</p><p class="two sm">${a}</p></div>`).join('')}${list(w)}</div>`+foot(btn('keep','Use this plan',1),quiet('ask','Keep my plan'));
+  return bar+`<div class="body"><p class="t">Your plan is changed. <span class="two">Every screen shows the new one.</span></p></div>`+foot(btn('close','Done',1),quiet('undo','Undo'))}
+ if(S.t==='B')return bar+`<div class="body">${card(w,BASE,n?'Today would be · not saved yet':'Today')}${chips()}${why()}${n?list(w):''}</div>`+foot(btn('keep',n&&same(w,BASE)?'Remember it':'Use this plan',n));
+ const word=(k,l)=>`<button class="w" data-o="${k}" aria-expanded="${S.open===k}">${l}</button>`,O={p:[[1,'Practice is on'],[0,'Practice is off']],m:[[0,'The usual time'],...[15,25,35,45,60].map(m=>[m,m+' min'])],g:[[1,'I have a gym'],[0,'No gym']]};
+ return bar+`<div class="body"><p class="t" style="line-height:1.7">Today ${word('p',S.p?'practice is on':'practice is off')}, I have ${word('m',S.m?S.m+' minutes':'the usual time')} and ${word('g',S.g?'a gym':'no gym')}.</p>${S.open?`<div class="chips">${O[S.open].map(([v,l])=>chip(S.open,v,l)).join('')}</div>`:''}${card(w,BASE,n?'Today would be · not saved yet':'Today')}${why()}${n?list(w):''}</div>`+foot(btn('keep','Use this plan',n))}
+const TXT={A:['Page by page','What was built first. You answer, press a button, read a result, confirm, and then read that it worked. The workout is only visible after you’ve finished answering, so correcting an answer means going back.'],B:['One live page','The plan stays on top and changes with every tap. Tapping an answer again takes it back. After “Use this plan” you’re back on your workout, and Undo waits there.'],C:['One sentence','Pleasant to read, but every answer takes two taps and the choices stay hidden until you open them. Words also change place in other languages.']};
+function draw(){const p=$('ph'),y=p.querySelector('.body')?.scrollTop||0,at=p.dataset.at;p.innerHTML=screen();p.dataset.at=S.t+S.at;p.className='phone'+($('big').checked?' big':'');if(at===p.dataset.at)p.querySelector('.body').scrollTop=y;last=key(S);
+ $('sd').innerHTML=`<section><h3>${TXT[S.t][0]}</h3><p>${TXT[S.t][1]}</p></section><section><p class="n">${S.taps}</p><p style="margin:0">${S.taps===1?'tap':'taps'} so far${S.saved&&S.at==='home'?', and the plan is changed':''}</p></section><section><h3>What to look for</h3><p>Do you see what your answer did, without searching? Is it clear that nothing is saved yet? Can you change your mind? Try it with larger text as well.</p></section>`;
+ document.querySelectorAll('[data-t]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.t===S.t);b.tabIndex=b.dataset.t===S.t?0:-1})}
+const tabs=[...document.querySelectorAll('[data-t]')];tabs.forEach((b,i)=>{b.onclick=()=>{S=fresh(b.dataset.t);last='';draw()};b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=tabs[(i+d+3)%3];n.click();n.focus()}}});$('big').onchange=draw;
+$('ph').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const{k,v,a,o}=b.dataset;S.taps++;
+ if(k){const n=+v,off={p:1,m:0,g:1}[k];S[k]=S[k]===n&&S.t!=='C'?off:n;S.open=null}
+ else if(o)S.open=S.open===o?null:o;
+ else if(a==='open'){S.at=S.t==='A'?'ask':'edit';last=''}
+ else if(a==='look'||a==='ask')S.at=a;
+ else if(a==='keep'){S.saved={p:S.p,m:S.m,g:S.g};S.at=S.t==='A'?'done':'home'}
+ else if(a==='undo'){S.saved=null;Object.assign(S,{p:1,m:0,g:1,at:'home'})}
+ else if(a==='close'){Object.assign(S,S.saved||{p:1,m:0,g:1});S.at='home';S.open=null}
+ draw();const f=k?`[data-k="${k}"][data-v="${v}"]`:o?`[data-o="${o}"]`:null;(f&&$('ph').querySelector(f)||$('ph').querySelector('button'))?.focus({preventScroll:true})};
+draw()}
+</script></body></html>

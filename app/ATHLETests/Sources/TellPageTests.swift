@@ -105,8 +105,8 @@ final class TellPageTests: XCTestCase {
     func testAnEmptyWorkoutIsAskedAboutNotSaved() {
         let read = model("I trained today", [item("ownWorkout", "2026-12-16")])
         XCTAssertEqual(read.proposals, [])
-        XCTAssertEqual(read.asks.count, 1)
-        XCTAssertEqual(model("I trained today", [item("ownWorkout", "2026-12-16", parts: ["legs"])]).asks, [])
+        XCTAssertEqual(read.needs.map(\.kind), [.whatWasTrained])
+        XCTAssertEqual(model("I trained today", [item("ownWorkout", "2026-12-16", parts: ["legs"])]).needs, [])
     }
 
     // MARK: Tiles, words, draft
@@ -154,6 +154,41 @@ final class TellPageTests: XCTestCase {
         XCTAssertTrue(TellPage.sameWorkout(toldRegions: ["lower"], toldCardio: false, savedRegions: ["lower", "core"], savedCardio: false))
         XCTAssertFalse(TellPage.sameWorkout(toldRegions: ["upper"], toldCardio: false, savedRegions: [], savedCardio: true))
         XCTAssertTrue(TellPage.sameWorkout(toldRegions: [], toldCardio: false, savedRegions: ["upper"], savedCardio: false))
+    }
+
+    /// Sick, paused, a head injury, strong or chest pain never lead to "See what changes"; the message is saved the ordinary way.
+    func testTheDaysPageStaysClosedWhileTrainingIsHeld() {
+        func opens(_ text: String, held: Bool = false) -> Bool { TellPage.opensDayPage(changes(text) { $0.games = [.init(date: self.day(19, 15))] }.rows, reading: parse(text), held: held) }
+        let aboutTheDay = ["No practice today", "Practice is cancelled and I only have 25 minutes", "No gym tomorrow", "Can't train tomorrow", "Game on Friday at 5", "The game is cancelled"]
+        for text in aboutTheDay {
+            XCTAssertTrue(opens(text), text)
+            XCTAssertFalse(opens(text, held: true), "held: \(text)")
+        }
+        // Said in the message itself, also when its row is taken out again.
+        for text in ["I'm sick and practice is cancelled", "My knee hurts and no practice today", "I hit my head, no practice today", "No gym today, my chest hurts and I can't breathe"] {
+            XCTAssertFalse(opens(text), text)
+            XCTAssertFalse(TellPage.opensDayPage([.noGym(from: day(16), days: 1)], reading: parse(text), held: false), text)
+        }
+        // More than the day: one ordinary save.
+        XCTAssertFalse(opens("Practice was hard and no gym tomorrow"))
+        XCTAssertFalse(TellPage.opensDayPage([], reading: parse("ok"), held: false))
+        // What closes it (`DayChanges.staysClosed` reads the same rule).
+        var facts = DayFacts(minute: 0)
+        XCTAssertFalse(facts.isHeld)
+        facts.pain = .init(today: [.knee], level: .lot)
+        XCTAssertTrue(facts.isHeld)
+        facts.pain = .init(today: [.chest], level: .little)
+        XCTAssertTrue(facts.isHeld)
+        for status in [DayFacts.Status.sick, .paused] {
+            facts.pain = .init()
+            facts.status = status
+            XCTAssertTrue(facts.isHeld, "\(status)")
+        }
+    }
+
+    /// "The game is cancelled" without a day takes the next one off, and names it.
+    func testACalledOffGameWithoutADayIsTheNextOne() {
+        XCTAssertEqual(changes("The game is cancelled") { $0.games = [.init(date: self.day(26, 15), kind: .game), .init(date: self.day(19, 15), kind: .game)] }.rows, [.competitionOff(date: day(19))])
     }
 
     func testHalfASentenceFromSearchOpensItsQuestion() {

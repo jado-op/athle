@@ -285,6 +285,20 @@ public enum AthleteContext {
         return Array(out.suffix(120))
     }
 
+    /// Takes notes back that were `added` and opens the ones they `replaced`. Nil when one of the added ones was changed or
+    /// answered since: then the athlete's later word stays. One that only ran out counts as untouched: a day inside a
+    /// longer note leaves an early part behind it, and that part can already be over.
+    public static func takingBack(added: [UUID], replaced: [UUID], in events: [AthleteContextEvent]) -> [AthleteContextEvent]? {
+        let mine = events.filter { added.contains($0.id) }
+        guard mine.count == added.count, mine.allSatisfy({ [.open, .expired].contains($0.status) }) else { return nil }
+        return events.filter { !added.contains($0.id) }.map { event in
+            guard replaced.contains(event.id), event.status == .superseded else { return event }
+            var open = event
+            open.status = .open
+            return open
+        }
+    }
+
     /// The athlete answered a follow-up: back to normal resolves it.
     public static func answering(_ answer: ContextQuestion.Answer, to id: UUID, in events: [AthleteContextEvent], now: Date,
                                  calendar: Calendar = .current) -> [AthleteContextEvent] {
@@ -455,7 +469,7 @@ public enum AthleteContext {
                 let detail = hard.qualities.filter { [.sprinting, .conditioning, .jumping].contains($0) }.map(\.title).first
                 out.append(ContextQuestion(
                     id: hard.id, eyebrow: "Yesterday",
-                    context: tr("You said \(what) was hard\(detail.map { ", with a lot of \($0)" } ?? "")."),
+                    context: detail.map { tr("You said \(what) was hard, with a lot of \($0).") } ?? tr("You said \(what) was hard."),
                     question: "How do your legs feel this morning?",
                     options: [.init(.backToNormal, "Fresh"), .init(.aLittleTired, "A little tired"), .init(.veryTired, "Very tired"),
                               .init(.worse, "Sore and heavy")],
@@ -489,10 +503,17 @@ public enum AthleteContext {
             // Asked before: compare with yesterday's answer.
             let lastWord = last.level >= 3 ? "very tired" : last.level == 2 ? "tired" : "a little tired"
             let ago = calendar.dateComponents([.day], from: calendar.startOfDay(for: last.day), to: today).day ?? 1
+            // Whole sentences: other languages change more than one word between one part and two.
+            // The part in the athlete's language first, then its capital: "Your legs" is no key of its own.
+            let said = AppLanguage.t(name)
+            let start = said.prefix(1).uppercased() + said.dropFirst()
+            let question = region.plural
+                ? (ago <= 1 ? tr("How are \(name) compared with yesterday?") : tr("How are \(name) compared with then?"))
+                : (ago <= 1 ? tr("How is \(name) compared with yesterday?") : tr("How is \(name) compared with then?"))
             return ContextQuestion(
                 id: e.id, eyebrow: ago <= 1 ? "Yesterday" : "Earlier this week",
-                context: tr("\(name.prefix(1).uppercased() + name.dropFirst()) \(region.plural ? "were" : "was") still \(lastWord)."),
-                question: tr("How \(region.plural ? "are" : "is") \(name) compared with \(ago <= 1 ? "yesterday" : "then")?"),
+                context: region.plural ? tr("\(start) were still \(lastWord).") : tr("\(start) was still \(lastWord)."),
+                question: question,
                 options: [.init(.backToNormal, "Back to normal"), .init(.aLittleTired, "Better, a little tired"),
                           .init(.same, "About the same"), .init(.worse, "Worse")],
                 covers: covers, region: region)
@@ -507,7 +528,7 @@ public enum AthleteContext {
         }
         return ContextQuestion(
             id: e.id, eyebrow: ago <= 1 ? "Yesterday" : ago == 2 ? "Two days ago" : "Earlier this week",
-            context: tr("You said \(name) \(region.plural ? "were" : "was") \(word)\(why)."),
+            context: region.plural ? tr("You said \(name) were \(word)\(why).") : tr("You said \(name) was \(word)\(why)."),
             question: region.plural ? "How do they feel this morning?" : "How does it feel this morning?",
             options: firstOptions, covers: covers, region: region)
     }

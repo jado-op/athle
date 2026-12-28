@@ -47,6 +47,8 @@ struct WorkoutTabView: View {
         case day(Date), practice(Date)
         case editor(CustomWorkout, heading: String), share(CustomWorkout)
         case code, practiceDays, games, feelBetter, help, travelTips
+        /// Screenshots only: the athlete's way there is Change today.
+        case dayChange
 
         var id: String {
             switch self {
@@ -68,6 +70,7 @@ struct WorkoutTabView: View {
             case .feelBetter: "feelBetter"
             case .help: "help"
             case .travelTips: "travelTips"
+            case .dayChange: "dayChange"
             }
         }
     }
@@ -80,6 +83,8 @@ struct WorkoutTabView: View {
                     if let facts {
                         VStack(alignment: .leading, spacing: Space.s) {
                             PainLine(facts: facts, onUpdate: { doors?.hurts() }, onHead: { doors?.paused() })
+                            // What the athlete kept stands over the workout it changed, with the way back (Project 1).
+                            DayChangedLine(athlete: athlete, facts: facts)
                             card(facts)
                             DayPills(paused: facts.isPaused, onHurts: { doors?.hurts() }, onChange: { doors?.change() })
                         }
@@ -104,6 +109,11 @@ struct WorkoutTabView: View {
             .onAppear { if !catalogue.itemsBySlug.isEmpty { refresh() } }
             .onChange(of: week) { _, _ in refresh() }
             .onReceive(NotificationCenter.default.publisher(for: WeeklyPlan.inputsChanged)) { _ in refresh() }
+            // The exercises arrived while this page was open (a new phone, an update).
+            .onReceive(NotificationCenter.default.publisher(for: CatalogueLoader.changed).receive(on: RunLoop.main)) { _ in
+                catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
+                refresh()
+            }
             // Back after a night in the background, or open past midnight: today is another day (B009, B103).
             .onChange(of: scenePhase) { _, phase in if phase == .active { refresh() } }
             .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in refresh() }
@@ -172,7 +182,7 @@ struct WorkoutTabView: View {
         }
         switch action {
         case .start:
-            if let pick { liveLaunch = LiveSessionLaunch(planned: pick.session, kind: Self.kind(pick.mode)) }
+            if let pick, !pick.session.items.isEmpty { liveLaunch = LiveSessionLaunch(planned: pick.session, kind: Self.kind(pick.mode)) }
         case .seeExercises:
             if let pick { open(.preview(box(pick.session, mode: pick.mode))) }
         case .startCoach:
@@ -280,7 +290,8 @@ struct WorkoutTabView: View {
         if calendar.isDateInToday(date) { return pick.map { box($0.session, mode: $0.mode) } }
         guard let planned = PlanStore.shared.planned(on: date, calendar: calendar) ?? week?.sessions.first(where: { calendar.isDate($0.date, inSameDayAs: date) })
         else { return nil }
-        return PreviewBox(session: planned, kind: .gym, slot: planned.slot.map { PlanSlot.gym($0) })
+        // Built in place of their own version for that day: an edit here changes this workout, not the saved one.
+        return PreviewBox(session: planned, kind: .gym, slot: planned.explanation?.ownIsSetAside == true ? nil : planned.slot.map { PlanSlot.gym($0) })
     }
 
     // MARK: - The rows
@@ -393,6 +404,7 @@ struct WorkoutTabView: View {
         case .games: CompetitionHubView(athlete: athlete, onChanged: onPlanInputsChanged)
         case .feelBetter: FeelBetterSheet(onDone: { _ in refresh() })
         case .help: SafetyCenterView()
+        case .dayChange: DayChangeView(athlete: athlete)
         case .travelTips: TournamentModeView(onHotelWorkout: { preview(.travel) })
         }
     }
@@ -416,7 +428,7 @@ struct WorkoutTabView: View {
             switch kind {
             case .afterPractice, .stretching, .noEquipment:
                 let session = Self.mode(kind).flatMap { build($0) }
-                return .init(kind: kind, minutes: session?.estimatedMinutes, closed: session == nil)
+                return .init(kind: kind, minutes: session?.knownMinutes, closed: session?.knownMinutes == nil)
             default: return .init(kind: kind)
             }
         }
@@ -462,7 +474,10 @@ struct WorkoutTabView: View {
     }
 
     private func box(_ session: GeneratedSession, mode: WorkoutMode) -> PreviewBox {
-        let slot: PlanSlot? = if mode == .gymDay {
+        let slot: PlanSlot? = if session.explanation?.ownIsSetAside == true {
+            // Built in place of their own version: an edit here never overwrites the saved one.
+            nil
+        } else if mode == .gymDay {
             (session.slot ?? week?.sessions.first { calendar.isDateInToday($0.date) }?.slot).map { PlanSlot.gym($0) }
         } else {
             .mode(mode)
@@ -541,6 +556,8 @@ struct WorkoutTabView: View {
         case "other": open(.other)
         case "mine": open(.mine)
         case "day": open(.day(.now))
+        case "changeToday": doors?.change()
+        case "dayChange", "dayPreview": open(.dayChange)
         case "preview": if let pick { open(.preview(box(pick.session, mode: pick.mode))) }
         case "live":
             if let session = TodayEngine.session(.gymDevelopment, athlete: athlete, sessions: athlete.sessions, catalogue: catalogue, plannedGymDay: true) {

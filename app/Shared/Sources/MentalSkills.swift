@@ -116,7 +116,7 @@ public enum MentalSkillFeedback {
 
     /// "No thanks": hidden for two weeks, no penalty, nothing else changes.
     public static func decline(_ skill: MentalSkill, now: Date = .now) {
-        entries.append("\(skill.rawValue)=declined:\(DayKey.of(now))")
+        entries.append(skill.rawValue + "=declined:" + DayKey.of(now))
     }
 
     public static func isDeclined(_ skill: MentalSkill, now: Date = .now) -> Bool {

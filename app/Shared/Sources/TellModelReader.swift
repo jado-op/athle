@@ -139,7 +139,7 @@ enum TellModelReader {
                 guard !tags.isEmpty else { unread.append(item.words); continue }
                 out.append(.equipment(from: when ?? today, days: (1...30).contains(item.days) ? item.days : 1, tags: tags))
             case "timeAvailable":
-                guard (10...180).contains(item.minutes) else { unread.append(item.words); continue }
+                guard (5...180).contains(item.minutes) else { unread.append(item.words); continue }
                 out.append(.time(day: when ?? today, minutes: item.minutes))
             default:
                 if !item.words.isEmpty { unread.append(item.words) }
@@ -154,7 +154,7 @@ enum TellModelReader {
         out = mergingPain(out, rules: rules)
         // A sentence the rules left out on purpose could mean the reverse, and a moved game is handled on its own: the
         // model's reading of the plan is then used only where the rules read the same thing on the same day.
-        if !rules.unsure.isEmpty || !rules.moves.isEmpty || rules.emergency || rules.support {
+        if !rules.unsure.isEmpty || !rules.moves.isEmpty || !rules.off.isEmpty || rules.emergency || rules.support {
             out.removeAll { proposal in planned(proposal) && !rules.proposals.contains { sameThing($0, proposal, calendar) } }
             for proposal in rules.proposals where planned(proposal) && !out.contains(where: { sameThing($0, proposal, calendar) }) { out.append(proposal) }
         }
@@ -224,13 +224,19 @@ enum TellModelReader {
             case .painPlace: !seen.contains { if case .pain = $0 { true } else { false } }
             case .tiredPlace: !seen.contains { if case .fatigue = $0 { true } else { false } }
             case .gameDay: !seen.contains { if case .competition = $0 { true } else { false } }
-            case .workoutParts: !seen.contains { if case .workout(_, _, _, let names, _, _) = $0 { !names.isEmpty } else { false } }
             case .seasonDay: !seen.contains { if case .season = $0 { true } else { false } }
-            case .gameMoved, .headHit: true
+            case .headHit: true
+            }
+        }
+        result.needs = rules.needs.filter { need in
+            switch need.kind {
+            case .whatWasTrained: !seen.contains { if case .workout(_, _, _, let names, _, _) = $0 { !names.isEmpty } else { false } }
+            case .minutesNow: !seen.contains { if case .time = $0 { true } else { false } }
+            case .newGameDay: true
             }
         }
         // An empty workout is asked about, never saved as nothing.
-        result.proposals.removeAll { if case .workout(_, let patterns, let qualities, let names, _, _) = $0 { patterns.isEmpty && qualities.isEmpty && names.isEmpty } else { false } }
+        result.proposals.removeAll { if case .workout(_, let patterns, let qualities, let names, _, let minutes) = $0 { patterns.isEmpty && qualities.isEmpty && names.isEmpty && minutes == nil } else { false } }
         return result
     }
 

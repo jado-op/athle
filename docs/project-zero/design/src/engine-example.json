@@ -1,0 +1,281 @@
+{
+ "note": "Output of the app's own engine (devportal lab build, commit 861a151). Same day twice; only what the athlete said about yesterday's practice differs.",
+ "scenario": {
+  "sport": "soccer",
+  "position": "midfielder",
+  "age": 17,
+  "experience": "intermediate",
+  "phase": "inSeason",
+  "goals": [
+   "strength",
+   "speed"
+  ],
+  "daysToNextGame": 3,
+  "daysSinceLastGame": 4,
+  "readiness": "normal",
+  "plannedGymDay": true,
+  "equipment": "fullGym",
+  "lowerDaysAgo": 6,
+  "upperDaysAgo": 6,
+  "coreDaysAgo": 6,
+  "seed": "mia",
+  "gymFocus": "auto",
+  "gymLength": 60,
+  "recent": [
+   {
+    "daysAgo": 1,
+    "practice": "hard"
+   },
+   {
+    "daysAgo": 2,
+    "practice": "normal"
+   },
+   {
+    "daysAgo": 4,
+    "game": true
+   },
+   {
+    "daysAgo": 6,
+    "sessionType": "gymDevelopment",
+    "lowerPattern": "squat",
+    "upperPattern": "pull",
+    "heavyLower": true
+   }
+  ]
+ },
+ "said_normal": {
+  "title": "Full body",
+  "minutes": 37,
+  "reasons": [
+   "IN_SEASON",
+   "NO_PRACTICE_TODAY",
+   "DEVELOPMENT_GOAL",
+   "IN_SEASON_KEEP_INTENSITY"
+  ],
+  "items": [
+   [
+    "Lower-Body Mobility Flow",
+    "30 s · bodyweight"
+   ],
+   [
+    "Standing Hip Circles",
+    "6 reps · bodyweight"
+   ],
+   [
+    "Lateral Band Walk",
+    "2 × 10 m · bodyweight"
+   ],
+   [
+    "First-Touch Wall Rebounds",
+    "2 × 45 s"
+   ],
+   [
+    "Goblet Squat",
+    "2 × 6 reps · moderate"
+   ],
+   [
+    "Push-Up",
+    "2 × 12 reps · bodyweight"
+   ],
+   [
+    "Inverted Row",
+    "2 × 10 reps · bodyweight"
+   ],
+   [
+    "Prone Y-T-W Raise",
+    "2 × 8 reps · bodyweight"
+   ],
+   [
+    "Farmer's March",
+    "2 × 30 s · moderate"
+   ],
+   [
+    "Eccentric Step-Down",
+    "2 × 8 reps · bodyweight"
+   ],
+   [
+    "Plank Shoulder Tap",
+    "2 × 15 reps · bodyweight"
+   ],
+   [
+    "Single-side Hamstring Slider Curl",
+    "2 × 6 reps each side · bodyweight"
+   ],
+   [
+    "Adductor Ball Squeeze",
+    "2 × 8 reps · bodyweight"
+   ],
+   [
+    "Couch Stretch",
+    "45 s · bodyweight"
+   ]
+  ]
+ },
+ "said_hard": {
+  "title": "Full body",
+  "minutes": 31,
+  "reasons": [
+   "IN_SEASON",
+   "NO_PRACTICE_TODAY",
+   "HARD_PRACTICE_YESTERDAY",
+   "DEVELOPMENT_GOAL",
+   "IN_SEASON_KEEP_INTENSITY"
+  ],
+  "items": [
+   [
+    "Lower-Body Mobility Flow",
+    "30 s · bodyweight"
+   ],
+   [
+    "Standing Hip Circles",
+    "6 reps · bodyweight"
+   ],
+   [
+    "Lateral Band Walk",
+    "2 × 10 m · bodyweight"
+   ],
+   [
+    "First-Touch Wall Rebounds",
+    "2 × 45 s"
+   ],
+   [
+    "Goblet Squat",
+    "2 × 6 reps · moderate"
+   ],
+   [
+    "Push-Up",
+    "2 × 12 reps · bodyweight"
+   ],
+   [
+    "Inverted Row",
+    "2 × 10 reps · bodyweight"
+   ],
+   [
+    "Prone Y-T-W Raise",
+    "2 × 8 reps · bodyweight"
+   ],
+   [
+    "Plank Shoulder Tap",
+    "2 × 15 reps · bodyweight"
+   ],
+   [
+    "Hamstring Slider Curl",
+    "2 × 6 reps · bodyweight"
+   ],
+   [
+    "Copenhagen Plank",
+    "2 × 20 s · bodyweight"
+   ],
+   [
+    "Pigeon Stretch",
+    "45 s · bodyweight"
+   ]
+  ]
+ },
+ "short_session_said_normal": {
+  "title": "Full body",
+  "minutes": 25,
+  "reasons": [
+   "IN_SEASON",
+   "NO_PRACTICE_TODAY",
+   "DEVELOPMENT_GOAL",
+   "IN_SEASON_KEEP_INTENSITY"
+  ],
+  "items": [
+   [
+    "Lower-Body Mobility Flow",
+    "30 s · bodyweight"
+   ],
+   [
+    "Standing Hip Circles",
+    "6 reps · bodyweight"
+   ],
+   [
+    "Lateral Band Walk",
+    "2 × 10 m · bodyweight"
+   ],
+   [
+    "First-Touch Wall Rebounds",
+    "2 × 45 s"
+   ],
+   [
+    "Goblet Squat",
+    "2 × 6 reps · moderate"
+   ],
+   [
+    "Push-Up",
+    "2 × 12 reps · bodyweight"
+   ],
+   [
+    "Split-Stance Pallof Hold",
+    "2 × 20 s · bodyweight"
+   ],
+   [
+    "Single-side Hamstring Slider Curl",
+    "2 × 6 reps each side · bodyweight"
+   ],
+   [
+    "Prone Y-T-W Raise",
+    "2 × 8 reps · bodyweight"
+   ],
+   [
+    "Pigeon Stretch",
+    "45 s · bodyweight"
+   ]
+  ]
+ },
+ "short_session_said_hard": {
+  "title": "Full body",
+  "minutes": 25,
+  "reasons": [
+   "IN_SEASON",
+   "NO_PRACTICE_TODAY",
+   "HARD_PRACTICE_YESTERDAY",
+   "DEVELOPMENT_GOAL",
+   "IN_SEASON_KEEP_INTENSITY"
+  ],
+  "items": [
+   [
+    "Lower-Body Mobility Flow",
+    "30 s · bodyweight"
+   ],
+   [
+    "Standing Hip Circles",
+    "6 reps · bodyweight"
+   ],
+   [
+    "Lateral Band Walk",
+    "2 × 10 m · bodyweight"
+   ],
+   [
+    "First-Touch Wall Rebounds",
+    "2 × 45 s"
+   ],
+   [
+    "Goblet Squat",
+    "2 × 6 reps · moderate"
+   ],
+   [
+    "Push-Up",
+    "2 × 12 reps · bodyweight"
+   ],
+   [
+    "Split-Stance Pallof Hold",
+    "2 × 20 s · bodyweight"
+   ],
+   [
+    "Single-side Hamstring Slider Curl",
+    "2 × 6 reps each side · bodyweight"
+   ],
+   [
+    "Prone Y-T-W Raise",
+    "2 × 8 reps · bodyweight"
+   ],
+   [
+    "Pigeon Stretch",
+    "45 s · bodyweight"
+   ]
+  ]
+ },
+ "finding": "With a 30-minute session the reason fires but the exercises are identical. So a reason code alone must never open the card: compare the two plans."
+}

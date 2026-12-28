@@ -17,6 +17,8 @@ enum WinterIcon {
     /// itself in spring: iOS shows its alert on every change, so the way back waits for the athlete's own touch of the
     /// switch or a yes to the spring notice (`userInitiated`, F320).
     @MainActor static func apply(date: Date = .now, userInitiated: Bool = false) async {
+        // iOS's "You have changed the icon" note covers the screen of a demo launch (screenshots, UI tests).
+        guard !DemoData.isEnabled else { return }
         let app = UIApplication.shared
         guard app.supportsAlternateIcons else { return }
         // Worn from before the switch became a yes: that counts as one.

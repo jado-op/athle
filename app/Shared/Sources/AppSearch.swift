@@ -185,7 +185,8 @@ enum AppSearch {
     static func gymDays(_ week: GeneratedWeek?) -> [AppSearchEntry] {
         (week?.sessions ?? []).enumerated().map { index, session in
             AppSearchEntry(id: "gym.\(index)", section: .workouts, title: tr("Gym day \(index + 1): \(session.title)"),
-                           detail: tr("\(session.date.formatted(.dateTime.weekday(.wide))) · \(session.estimatedMinutes) min"),
+                           detail: session.knownMinutes.map { tr("\(session.date.formatted(.dateTime.weekday(.wide))) · \($0) min") }
+                               ?? session.date.formatted(.dateTime.weekday(.wide)),
                            systemImage: "dumbbell.fill", keywords: ["gym", "plan", "week", "session"], target: .gymDay(index))
         }
     }

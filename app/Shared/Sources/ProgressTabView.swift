@@ -56,10 +56,12 @@ struct CalendarSource {
     let calendar: Calendar
     let sessionsByDay: [String: [Session]]
     let practiceLogs: [String: [PracticeLog]]
-    let games: [String: [Competition]]
+    let games: [String: [PlannedGame]]
     let planned: [String: GeneratedSession]
     let todayPlan: GeneratedSession?
     let workoutDone: Bool
+    /// Past practices from the schedule are only shown since the season began. From today on every practice the planner
+    /// counts is shown: before the season, a day was planned around a practice the athlete couldn't see.
     let practiceFrom: Date
     let event: String
     /// Results by game id, read once per draw (N055, B102).
@@ -74,7 +76,7 @@ struct CalendarSource {
         self.calendar = calendar
         sessionsByDay = Dictionary(grouping: sessions.filter { $0.endedAt != nil || !$0.sets.isEmpty }) { DayKey.of($0.startedAt, calendar: calendar) }
         practiceLogs = Dictionary(grouping: PracticeLogStore.logs, by: \.day)
-        games = Dictionary(grouping: athlete.competitions) { DayKey.of($0.date, calendar: calendar) }
+        games = Dictionary(grouping: PlannedGame.of(athlete)) { DayKey.of($0.date, calendar: calendar) }
         // This week's plan (the calendar's rule), plus tomorrow from next week
         // so Sunday's "tomorrow" isn't empty; the rest of next week can still move.
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: .now) ?? .now
@@ -82,7 +84,7 @@ struct CalendarSource {
         planned = Dictionary(((week?.sessions ?? []) + extra).map { (DayKey.of($0.date, calendar: calendar), $0) },
                              uniquingKeysWith: { first, _ in first })
         // Today: the one workout Home, Workout, the Watch and the widgets show.
-        todayPlan = catalogue.itemsBySlug.isEmpty ? nil : TodayEngine.todaysPick(athlete: athlete, week: week, catalogue: catalogue)?.session
+        todayPlan = TodayEngine.todaysPick(athlete: athlete, week: week, catalogue: catalogue)?.session
         workoutDone = TodayEngine.workoutDone(athlete, calendar: calendar)
         // B096: only the past is limited to the season (a practice before it never happened as far as the app knows);
         // today and ahead always show the schedule, even before the season starts.
@@ -127,9 +129,9 @@ struct CalendarSource {
         }
         if facts.when == .today {
             // The one answer to "is today's workout done": an easy run leaves the planned one open.
-            facts.plannedWorkout = workoutDone ? nil : todayPlan.map { (title: $0.title, minutes: $0.estimatedMinutes) }
+            facts.plannedWorkout = workoutDone ? nil : todayPlan.map { (title: $0.title, minutes: $0.knownMinutes) }
         } else if facts.when == .future, let session = planned[key] {
-            facts.plannedWorkout = (title: session.title, minutes: session.estimatedMinutes)
+            facts.plannedWorkout = (title: session.title, minutes: session.knownMinutes)
         }
         if BusyDays.contains(date, calendar: calendar) {
             facts.off = PlanRecord.cantTrain
@@ -163,7 +165,7 @@ struct CalendarSource {
     /// "Passing & first touch · 120 min · medium effort, went well": words, never bare scores (N065).
     static func practiceSummary(_ log: PracticeLog) -> String {
         var parts: [String] = []
-        if !log.types.isEmpty { parts.append(log.types.joined(separator: ", ")) }
+        if !log.types.isEmpty { parts.append(log.types.map(AppLanguage.t).joined(separator: ", ")) }
         if let minutes = log.minutes { parts.append(tr("\(minutes) min")) }
         let words = PracticeEffort.summary(hard: log.hard, hardSaid: log.rpe != nil || log.saidHard != nil, went: log.saidWent)
         if !words.isEmpty { parts.append(words) }
@@ -552,7 +554,7 @@ struct ProgressTabView: View {
                         HStack {
                             Text(entry.item).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.ink)
                             Spacer()
-                            Text("\(SportPractice.ratingWords[max(0, min(3, Int(entry.average.rounded()) - 1))]) · \(entry.times)×")
+                            Text("\(AppLanguage.t(SportPractice.ratingWords[max(0, min(3, Int(entry.average.rounded()) - 1))])) · \(entry.times)×")
                                 .font(.subheadline)
                                 .foregroundStyle(entry.average >= 3 ? AppTheme.green : (entry.average < 2 ? AppTheme.amber : AppTheme.secondaryText))
                         }

@@ -245,7 +245,7 @@ public struct LiveSessionView: View {
             voice.onUnavailable = { show(AppLanguage.t($0)) }
         }
         .onChange(of: voice.status) { _, status in
-            if status == .listening { show(tr("Say: that was heavy, two more, skip, done.")) }
+            if status == .listening { show(tr("Say: \(WorkoutVoiceCommand.example)")) }
         }
         #endif
         .overlay(alignment: .top) { noteBanner }
@@ -1593,10 +1593,16 @@ public struct LiveSessionView: View {
         if let value = target?.reps { reps = pain.holdsLoad ? (pain.capped(value, plan: current.dose.reps) ?? value) : value }
         if let value = target?.weightKg { weightKg = value }
         if let value = target?.seconds { seconds = pain.holdsLoad ? (pain.capped(value, plan: current.dose.seconds) ?? value) : value }
+        // The weight the athlete picked after "Too heavy" (`LiftQuestion`): the last word, and only ever lighter than the target.
+        let own = lastSession == nil ? nil : LiftQuestionStore.ownWeight(slug)
+        let usesOwn = own.map { $0 < weightKg } ?? false
+        if usesOwn, let own { weightKg = own }
         let step = lastWeight.flatMap { last in weightKg > last + 0.01 ? unit.format(kg: weightKg - last) : nil }
         reason = LiveWords.reason(.init(note: target?.note, pain: pain, lastWeight: lastWeight.map { unit.format(kg: $0) }, step: step,
                                         lastTime: previous.flatMap { Self.setText($0, unit: unit, weight: lastWeight) }),
                                   unrated: lastSession != nil && lastSession?.sessionRPE == nil && isStartingLevel)
+        // What pain asks for stays the reason that is said.
+        if usesOwn, !pain.open, pain.easing == nil, !pain.earnedBefore { reason = AppLanguage.t("The weight you picked. Change it any time.") }
         // Days 1 to 3 after pain the field stays empty: a filled one reads like a recommendation.
         if pain.stage == .light, !pain.open { weightKg = 0 }
 
@@ -1630,18 +1636,7 @@ public struct LiveSessionView: View {
         let reduced = planned?.decision?.intent == .reduced
         // What progression reads: the last two normal sessions. A deload week's lighter sets are never the base for the
         // next deload (0.9 × 0.9) or for the week after.
-        var bySession: [String: (start: Date, rpe: Int?, sets: [SetLog])] = [:]
-        for set in earlier {
-            guard let owner = set.session else { continue }
-            bySession[owner.id, default: (owner.startedAt, owner.sessionRPE, [])].sets.append(set)
-        }
-        let history = bySession.values.map { entry in
-            ProgressionSession(start: entry.start,
-                               sets: entry.sets.sorted { $0.setIndex < $1.setIndex }
-                                   .map { LoggedSet(reps: $0.reps, weightKg: $0.weightKg, seconds: $0.seconds) },
-                               rpe: isStartingLevel ? EffortProvenance.ownAnswer(entry.rpe, sessionStart: entry.start) : entry.rpe,
-                               deload: isDeload(entry.start))
-        }
+        let history = Self.progressionHistory(earlier, learning: isStartingLevel, isDeload: isDeload)
         let read = ProgressionReference.from(history)
         var comeback = planned?.decision?.intent == .returning
         var firstAfterDeload = false
@@ -1664,6 +1659,23 @@ public struct LiveSessionView: View {
                                       maintain: planned?.decision?.intent == .maintain,
                                       learning: isStartingLevel,
                                       firstAfterDeload: firstAfterDeload, reduced: reduced, comeback: comeback, pain: pain)
+    }
+
+    /// One exercise's logged sets as the workouts progression reads. Straight from the store, so an edited or removed set
+    /// counts as it is now. `learning`: only the athlete's own ratings.
+    static func progressionHistory(_ sets: [SetLog], learning: Bool, isDeload: (Date) -> Bool) -> [ProgressionSession] {
+        var bySession: [String: (start: Date, rpe: Int?, sets: [SetLog])] = [:]
+        for set in sets {
+            guard let owner = set.session else { continue }
+            bySession[owner.id, default: (owner.startedAt, owner.sessionRPE, [])].sets.append(set)
+        }
+        return bySession.values.map { entry in
+            ProgressionSession(start: entry.start,
+                               sets: entry.sets.sorted { $0.setIndex < $1.setIndex }
+                                   .map { LoggedSet(reps: $0.reps, weightKg: $0.weightKg, seconds: $0.seconds) },
+                               rpe: learning ? EffortProvenance.ownAnswer(entry.rpe, sessionStart: entry.start) : entry.rpe,
+                               deload: isDeload(entry.start))
+        }
     }
 
     /// "60 kg × 8", "8 reps", "30 seconds", "20 m": one saved set.
@@ -2029,6 +2041,8 @@ public struct LiveSessionView: View {
         OpenWorkoutStore.clear()
         // Home says what it means for the legs ("ready again Sunday").
         TwinPulse.afterWorkout(athlete, session: session, catalogue: catalogue)
+        // The reps it asked for: only so that reps missing twice in a row can be asked about (`LiftQuestion`).
+        LiftQuestionStore.finished(session: session.clientId, items: queue, decision: planned?.decision, loggedSlugs: Set(session.sets.map(\.itemSlug)))
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
         let sessionRef = session
         let sportSlug = athlete.activeSport?.sportSlug

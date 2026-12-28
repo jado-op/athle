@@ -55,9 +55,7 @@ public enum PracticeRoutine {
         // Monday first, Sunday last.
         let order = weekdays.sorted { ($0 + 5) % 7 < ($1 + 5) % 7 }
         let english = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-        let names = order.map { english[($0 - 1) % 7] }
-        guard names.count > 1 else { return names.first ?? "" }
-        return names.dropLast().joined(separator: ", ") + " and " + (names.last ?? "")
+        return PlanExplanation.list(order.map { english[($0 - 1) % 7] })
     }
 
     /// The day before `now`, if its scheduled practice should be asked about:

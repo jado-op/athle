@@ -191,10 +191,10 @@ public enum PracticeLogStore {
     static let key = "progress.practiceLogs"
 
     public static var logs: [PracticeLog] {
-        get { UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([PracticeLog].self, from: $0) } ?? [] }
+        get { UserDefaults.day.data(forKey: key).flatMap { try? JSONDecoder().decode([PracticeLog].self, from: $0) } ?? [] }
         set {
             let kept = Array(newValue.sorted { $0.day > $1.day }.prefix(600))
-            UserDefaults.standard.set(try? JSONEncoder().encode(kept), forKey: key)
+            UserDefaults.day.set(try? JSONEncoder().encode(kept), forKey: key)
         }
     }
 
@@ -332,12 +332,12 @@ public enum PracticeTimes {
     /// Weekday (1 = Sunday) → time.
     public static var all: [Int: PracticeTime] {
         get {
-            let raw = UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([String: PracticeTime].self, from: $0) } ?? [:]
+            let raw = UserDefaults.day.data(forKey: key).flatMap { try? JSONDecoder().decode([String: PracticeTime].self, from: $0) } ?? [:]
             return Dictionary(uniqueKeysWithValues: raw.compactMap { key, value in Int(key).map { ($0, value) } })
         }
         set {
             let raw = Dictionary(uniqueKeysWithValues: newValue.map { (String($0.key), $0.value) })
-            UserDefaults.standard.set(try? JSONEncoder().encode(raw), forKey: key)
+            UserDefaults.day.set(try? JSONEncoder().encode(raw), forKey: key)
         }
     }
 }
@@ -362,8 +362,8 @@ public enum ExtraPractices {
     static let key = "schedule.extraPractices"
 
     public static var all: [ExtraPractice] {
-        get { UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([ExtraPractice].self, from: $0) } ?? [] }
-        set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue.sorted { $0.day < $1.day }), forKey: key) }
+        get { UserDefaults.day.data(forKey: key).flatMap { try? JSONDecoder().decode([ExtraPractice].self, from: $0) } ?? [] }
+        set { UserDefaults.day.set(try? JSONEncoder().encode(newValue.sorted { $0.day < $1.day }), forKey: key) }
     }
 
     public static func on(_ day: String) -> [ExtraPractice] { all.filter { $0.day == day } }

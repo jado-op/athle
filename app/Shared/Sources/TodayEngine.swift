@@ -48,7 +48,7 @@ enum TodayEngine {
         } else {
             guard logged != nil || PracticeSchedule.hasPractice(on: date, calendar: calendar) else { return nil }
         }
-        if logged == nil, EveningPractice.skipped(on: key) { return nil }
+        if logged == nil, EveningPractice.skipped(on: key, .day) { return nil }
         // That evening's reflection says how hard it was, when there is one;
         // before it, how hard the athlete said it would be.
         switch MindsetStore.reflection(on: date, calendar: calendar)?.hardness {
@@ -81,7 +81,7 @@ enum TodayEngine {
     /// A game that day: the athlete's word first, then the competitions.
     static func gameOn(_ athlete: Athlete, date: Date, calendar: Calendar = .current) -> Bool {
         if let answer = Self.said(on: date, calendar: calendar) { return answer.choices.contains(.game) }
-        return athlete.competitions.contains { calendar.isDate($0.date, inSameDayAs: date) }
+        return PlannedGame.of(athlete).contains { calendar.isDate($0.date, inSameDayAs: date) }
     }
 
     /// Opened and left again without a set: no training, no streak, nothing the plan rests from (N010, N017, N078). Workouts from
@@ -119,7 +119,7 @@ enum TodayEngine {
     static func rightHere(_ athlete: Athlete, sessions: [Session], date: Date, experience: TrainingExperience, daysToNextGame: Int?,
                           calendar: Calendar = .current) -> Bool {
         guard calendar.isDateInToday(date) else { return false }
-        switch RightHereStore.place(on: DayKey.of(date, calendar: calendar)) {
+        switch RightHereStore.place(on: DayKey.of(date, calendar: calendar), .day) {
         case .here?: return true
         case .gym?: return false
         case nil:
@@ -144,12 +144,12 @@ enum TodayEngine {
     static func demandingDay(_ date: Date, athlete: Athlete, sessions: [Session], catalogue: Catalogue,
                              calendar: Calendar = .current) -> Bool {
         let key = DayKey.of(date, calendar: calendar)
-        if athlete.competitions.contains(where: { calendar.isDate($0.date, inSameDayAs: date) }) { return true }
+        if PlannedGame.of(athlete).contains(where: { calendar.isDate($0.date, inSameDayAs: date) }) { return true }
         if sessions.contains(where: { calendar.isDate($0.startedAt, inSameDayAs: date) && countsAsTraining($0, catalogue: catalogue) }) {
             return true
         }
         if PracticeLogStore.log(on: key) != nil { return true }
-        guard PracticeSchedule.hasPractice(on: date, calendar: calendar), !EveningPractice.skipped(on: key) else { return false }
+        guard PracticeSchedule.hasPractice(on: date, calendar: calendar), !EveningPractice.skipped(on: key, .day) else { return false }
         let status = DayStatusStore.status(on: date, calendar: calendar)
         return status != .sick && status != .concussion
     }
@@ -264,11 +264,13 @@ enum TodayEngine {
         let sport = catalogue.sportsBySlug[active.sportSlug] ?? allSportsBySlug[active.sportSlug]
         let isToday = calendar.isDateInToday(date)
         let day = calendar.startOfDay(for: date)
-        let games = athlete.competitions.map { calendar.startOfDay(for: $0.date) }
+        let planned = PlannedGame.of(athlete)
+        let games = planned.map { calendar.startOfDay(for: $0.date) }
         let next = games.filter { $0 > day }.min().flatMap { calendar.dateComponents([.day], from: day, to: $0).day }
         let last = games.filter { $0 < day }.max().flatMap { calendar.dateComponents([.day], from: $0, to: day).day }
 
         var readiness: ReadinessLevel = .normal
+        var causes: Set<ReadinessCause> = [.checkIn]
         var soreLegs = false
         // What the athlete told ATHLE (tired legs, sprint-heavy practice, temporary equipment or time).
         let context = AthleteContextStore.signals(on: date)
@@ -278,11 +280,16 @@ enum TodayEngine {
             // "Train as planned instead" chosen today: full readiness (pain
             // and illness are still handled on their own).
             if !ReadinessOverride.isOn(date, calendar: calendar) {
-                readiness = ReadinessLevel(DailyLoop.today(athlete)?.level)
+                let decided = DailyLoop.decided(athlete)
+                readiness = ReadinessLevel(decided?.level)
+                causes = decided?.causes ?? causes
             }
             // "Not sure if you're ill? … until then today stays light" (DATA-UNKNOWN-04): the rule said so, the plan didn't
             // hear it (stage 1C). The usual lighter day, also over "Train as planned instead".
-            if IllnessStore.answer(on: date, calendar: calendar) == .unsure { readiness = min(readiness, .belowNormal) }
+            if IllnessStore.answer(on: date, calendar: calendar) == .unsure {
+                if readiness > .belowNormal { causes = [.maybeIll] } else if readiness == .belowNormal { causes.insert(.maybeIll) }
+                readiness = min(readiness, .belowNormal)
+            }
             if let checkIn = AthleteStats.todaysCheckIn(athlete) { soreLegs = checkIn.soreness >= 5 }
             if context.lowerFatigue >= 2 { soreLegs = true }
             pain = TodaysPain.areas(now: date)
@@ -329,13 +336,14 @@ enum TodayEngine {
         // The week put its strength session on a practice day: after practice it's the real thing.
         built.strengthAfterPractice = plannedGymDay && built.practice != nil
         // Taper: the next tournament or meet (not a weekly game) within ten days.
-        built.daysToKeyEvent = athlete.competitions
+        built.daysToKeyEvent = planned
             .filter { $0.kind != .game }
             .map { calendar.startOfDay(for: $0.date) }
             .filter { $0 > day }
             .min()
             .flatMap { calendar.dateComponents([.day], from: day, to: $0).day }
         built.context = context
+        built.readinessCauses = causes
         // Optional extra sessions paused after a few weren't done, or for as long as the athlete's answer says.
         built.optionalPaused = !plannedGymDay && OptionalSessionStore.paused(on: date, sessions: sessions, calendar: calendar)
         // An area whose pain the athlete said is gone comes back over ten days (`PainReturn`).
@@ -408,7 +416,7 @@ enum TodayEngine {
         let todayStart = calendar.startOfDay(for: now)
         // Sessions before today only: today's own workout doesn't reshape itself.
         let earlier = athlete.sessions.filter { $0.startedAt < todayStart }.count
-        let games = athlete.competitions.map { DayKey.of($0.date, calendar: calendar) }.sorted().joined(separator: ",")
+        let games = PlannedGame.of(athlete).map { DayKey.of($0.date, calendar: calendar) }.sorted().joined(separator: ",")
         let key = [DayKey.of(now, calendar: calendar), "\(earlier)", "\(athlete.checkIns.count)", games,
                    "\(MindsetStore.reflections.count)", "\(PracticeLogStore.logs.count)", "\(BenchmarkStore.results.count)",
                    "\(HealthWorkoutInbox.revision)", "\(MeasuredSleepStore.all().count)", "\(AcademyStore.load().knowledgeHidden?["body.flat"] == nil)",
@@ -480,7 +488,7 @@ enum TodayEngine {
         (0...7).compactMap { back -> String? in
             guard let day = calendar.date(byAdding: .day, value: -back, to: date) else { return nil }
             let key = DayKey.of(day, calendar: calendar)
-            if EveningPractice.skipped(on: key) { return "\(back)x" }
+            if EveningPractice.skipped(on: key, .day) { return "\(back)x" }
             return PracticeLogStore.log(on: key).map { "\(back):\($0.rpe ?? -1),\($0.saidHard ?? -1)" }
         }.joined(separator: ";")
     }
@@ -490,13 +498,13 @@ enum TodayEngine {
         let checkIn = AthleteStats.todaysCheckIn(athlete)
         let answers = checkIn.map { "\($0.sleepQuality),\($0.sleepHours ?? -1),\($0.soreness),\($0.energy),\($0.stress)" } ?? "none"
         return [requested?.rawValue ?? "auto", "\(plannedGymDay)", DayKey.of(date, calendar: calendar),
-                "\(catalogue.itemsBySlug.count)", answers, "\(sessions.count)", athlete.competitions.map { "\(Int($0.date.timeIntervalSince1970))\($0.kind.rawValue)" }.sorted().joined(separator: ","),
+                "\(catalogue.itemsBySlug.count)", answers, "\(sessions.count)", PlannedGame.of(athlete).map { "\(Int($0.date.timeIntervalSince1970))\($0.kind.rawValue)" }.sorted().joined(separator: ","),
                 (IllnessStore.answer(on: date, calendar: calendar)?.rawValue ?? "") + (IllnessReturn.day(on: date, calendar: calendar).map(String.init) ?? ""),
                 "\(ScheduleStore.isExamWeek(date, calendar: calendar))\(PainStore.report()?.level.rawValue ?? "")",
                 DayStatusStore.status(on: date, calendar: calendar).rawValue + "\(NoGymDays.contains(date, calendar: calendar))", "\(ReadinessOverride.isOn(date, calendar: calendar))", TodaysPain.areas().map(\.rawValue).sorted().joined(),
                 PainFollowUp.returning(on: date, calendar: calendar).map { "\($0.key.rawValue)\($0.value)" }.sorted().joined(),
                 Struggles.selected.map(\.rawValue).joined(), experience(of: athlete, on: date, calendar: calendar).rawValue,
-                "\(finishedWorkouts(sessions, before: date, calendar: calendar))\(SeasonAnswer.isUnknown())\(RightHereStore.place(on: DayKey.of(date, calendar: calendar))?.rawValue ?? "")",
+                "\(finishedWorkouts(sessions, before: date, calendar: calendar))\(SeasonAnswer.isUnknown())\(RightHereStore.place(on: DayKey.of(date, calendar: calendar), .day)?.rawValue ?? "")",
                 "\(PracticeSchedule.hasPractice(on: date, calendar: calendar))",
                 // Practices logged or skipped: one tap ("Hard", "Didn't go") changes today's plan at once, not after two minutes.
                 practiceFingerprint(before: date, calendar: calendar),
@@ -596,10 +604,28 @@ enum TodayEngine {
         return (SessionPlanner.decide(day), day)
     }
 
+    /// The athlete's own version of a workout, for that day: theirs, exactly as they made it, unless they said they have less
+    /// time or other equipment than it needs. Then that day gets one that fits, and theirs stays saved.
+    static func ownVersion(_ slot: PlanSlot, on date: Date, catalogue: Catalogue) -> CustomWorkout? {
+        guard let mine = PlanCustomizationStore.load().workout(for: slot) else { return nil }
+        // Without the exercises nothing else could be built.
+        guard isAvailable(catalogue) else { return mine }
+        let told = AthleteContextStore.signals(on: date)
+        return mine.fits(minutes: told.minutes, equipment: told.equipment ?? (NoGymDays.contains(date) ? ["none"] : nil), catalogue: catalogue) ? mine : nil
+    }
+
+    /// The workout built in place of their own version says so.
+    static func insteadOfOwn(_ session: GeneratedSession?, _ slot: PlanSlot?, on date: Date, catalogue: Catalogue) -> GeneratedSession? {
+        guard var session, let slot, PlanCustomizationStore.load().workout(for: slot) != nil,
+              ownVersion(slot, on: date, catalogue: catalogue) == nil else { return session }
+        session.explanation?.setOwnAside()
+        return session
+    }
+
     /// The athlete's own version of a workout wins; then the engine; then the old builder.
     static func workout(_ mode: WorkoutMode, athlete: Athlete, sessions: [Session], catalogue: Catalogue,
                         context: WorkoutModeContext, plannedGymDay: Bool) -> GeneratedSession? {
-        if let mine = PlanCustomizationStore.load().workout(for: .mode(mode)), !mine.items.isEmpty {
+        if let mine = ownVersion(.mode(mode), on: .now, catalogue: catalogue), !mine.items.isEmpty {
             return allowedToday(mine.session(date: .now, catalogue: catalogue), athlete: athlete, catalogue: catalogue)
         }
         let type: SessionType
@@ -610,7 +636,7 @@ enum TodayEngine {
         case .travel: type = .travel
         }
         if let built = session(type, athlete: athlete, sessions: sessions, catalogue: catalogue, plannedGymDay: plannedGymDay) {
-            return built
+            return insteadOfOwn(built, .mode(mode), on: .now, catalogue: catalogue)
         }
         return isAvailable(catalogue) ? nil
             : WorkoutModeBuilder.build(mode, context).flatMap { allowedToday($0, athlete: athlete, catalogue: catalogue) }
@@ -675,8 +701,8 @@ enum TodayEngine {
             }
             return built(.afterPractice)
         }
-        // The athlete's own version of this gym day stays exactly theirs.
-        if let planned, let slot = planned.slot, PlanCustomizationStore.load().workout(for: .gym(slot)) != nil {
+        // The athlete's own version of this gym day stays exactly theirs, as long as it fits what they said about today.
+        if let planned, let slot = planned.slot, ownVersion(.gym(slot), on: .now, catalogue: catalogue) != nil {
             return (mode: WorkoutMode.gymDay, session: old(planned))
         }
         // The engine decides: a development day, a primer before a game, recovery, conditioning, or rest.
@@ -686,7 +712,7 @@ enum TodayEngine {
             if planned == nil, let type = pick?.decision?.sessionType, type == .conditioning {
                 OptionalSessionStore.recordOffer(type, calendar: calendar)
             }
-            return pick.map { (mode: WorkoutMode.gymDay, session: $0) }
+            return insteadOfOwn(pick, planned?.slot.map { .gym($0) }, on: .now, catalogue: catalogue).map { (mode: WorkoutMode.gymDay, session: $0) }
         }
         return planned.map { (mode: WorkoutMode.gymDay, session: old($0)) }
     }
@@ -709,7 +735,7 @@ enum TodayEngine {
 
     /// What the older workout builders need to know about the athlete today.
     static func modeContext(_ athlete: Athlete, catalogue: Catalogue, calendar: Calendar = .current) -> WorkoutModeContext {
-        let gameToday = athlete.competitions.contains { calendar.isDateInToday($0.date) }
+        let gameToday = PlannedGame.of(athlete).contains { calendar.isDateInToday($0.date) }
         return WorkoutModeContext(
             catalogue: catalogue, sport: athlete.activeSport.flatMap { allSportsBySlug[$0.sportSlug] },
             positionSlug: athlete.activeSport?.positionSlug, formatSlug: athlete.activeSport?.formatSlug,

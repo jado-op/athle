@@ -125,7 +125,7 @@ enum GymChoiceStore {
     }
 
     static func choice(on date: Date, calendar: Calendar = .current) -> Choice? {
-        guard let raw = UserDefaults.standard.string(forKey: key) else { return nil }
+        guard let raw = UserDefaults.day.string(forKey: key) else { return nil }
         let parts = raw.split(separator: "|").map(String.init)
         guard parts.count >= 2, parts[0] == DayKey.of(date, calendar: calendar), let focus = GymFocus(rawValue: parts[1]) else { return nil }
         let length = parts.count >= 3 ? Int(parts[2]).flatMap(GymLength.init(rawValue:)) : nil
@@ -138,15 +138,15 @@ enum GymChoiceStore {
         var raw = "\(DayKey.of(date, calendar: calendar))|\(choice.focus.rawValue)"
         if let length = choice.length {
             raw += "|\(length.rawValue)"
-            if lengthTapped { UserDefaults.standard.set(length.rawValue, forKey: lengthKey) }
+            if lengthTapped { UserDefaults.day.set(length.rawValue, forKey: lengthKey) }
         }
-        UserDefaults.standard.set(raw, forKey: key)
+        UserDefaults.day.set(raw, forKey: key)
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
     }
 
     /// The length the athlete picked last time (nil: never picked).
     static var lastLength: GymLength? {
-        let raw = UserDefaults.standard.integer(forKey: lengthKey)
+        let raw = UserDefaults.day.integer(forKey: lengthKey)
         return raw == 0 ? nil : GymLength(rawValue: raw)
     }
 
@@ -268,6 +268,13 @@ enum GymHistoryBuilder {
                                  measuredSleepHours: sleep?.lastNight, measuredSleepAverage: sleep?.average,
                                  recoveryOverride: recoveryOverride.compactMapValues { $0 })
         history.everTrained = !TodayEngine.strengthDays(athlete.sessions, catalogue: catalogue).isEmpty || !daysSince.isEmpty
+        if !stalled.isEmpty {
+            let lifts = LiftQuestionStore.lifts(athlete.sessions, now: now, calendar: calendar)
+            let learning = TrainingExperience.current == .beginner
+            history.plateauRegions = Set(stalled.filter {
+                LiftStanding.of(lifts[$0] ?? [], learning: learning, today: now, calendar: calendar) == .possiblePlateau
+            }.compactMap { regionOf[$0] })
+        }
         history.legsUsualDays = legsUsual
         history.legsTwinDays = legsTwin
         history.legCardio = legCardio

@@ -121,11 +121,13 @@ enum CalendarSync {
                 if existing.notes != notes { existing.notes = notes }
             } else {
                 // B158: a game added by hand on that day is this one: the calendar's replaces it and keeps its answers. A meet
-                // added by hand is saved as the sport's usual event, the calendar says "meet": the same thing.
-                let manual = athlete.competitions.first {
+                // added by hand is saved as the sport's usual event, the calendar says "meet": the same thing. A calendar's game
+                // the athlete had moved first ("moved-") is the same one too, and goes before one added by hand.
+                let copies = athlete.competitions.filter {
                     !$0.isDeleted && !$0.id.hasPrefix(idPrefix) && calendar.isDate($0.date, inSameDayAs: game.start)
                         && ($0.kind == kind || ($0.kind != .tournament && kind != .tournament))
                 }
+                let manual = copies.first { $0.id.hasPrefix(movedPrefix) } ?? copies.first
                 if let manual { CompetitionMerge.moveAnswers(from: manual.id, to: id) }
                 context.insert(Competition(id: id, sportSlug: sportSlug, date: game.start, kind: kind,
                                            isHome: !game.isAway, notes: notes, athlete: athlete))
@@ -137,6 +139,11 @@ enum CalendarSync {
     }
 
     static let idPrefix = "cal-"
+    /// A calendar's competition the athlete moved to another day before the calendar did.
+    static let movedPrefix = "moved-"
+
+    /// From a calendar, or moved from one.
+    static func isFromCalendar(_ id: String) -> Bool { id.hasPrefix(idPrefix) || id.hasPrefix(movedPrefix) }
 
     static func competitionID(for event: ScheduleEvent) -> String {
         idPrefix + SHA256.hash(data: Data(event.id.utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()

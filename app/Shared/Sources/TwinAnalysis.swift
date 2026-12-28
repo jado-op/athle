@@ -386,9 +386,9 @@ public enum TwinAnalysis {
         let ratesLower = gameFeel.count >= 2 && otherFeel.count >= 3 && mean(otherFeel) - mean(gameFeel) >= 0.5
         return TwinInsight(
             kind: .sleepBeforeGames,
-            headline: tr("You sleep \(gapText) less before \(c.events)."),
-            detail: NowCard.joined(tr("Before your last \(eves.count) \(c.events) you slept \(one(before)) h on average; on other nights \(one(usual)) h."),
-                                   ratesLower ? tr("You rate those \(c.events) lower too.") : ""),
+            headline: ratesLower ? tr("You sleep \(gapText) less before \(c.events) — and rate those \(c.events) lower.")
+                : tr("You sleep \(gapText) less before \(c.events)."),
+            detail: tr("Before your last \(eves.count) \(c.events) you slept \(one(before)) h on average; on other nights \(one(usual)) h."),
             strength: eves.count >= 3 && gap >= 0.6 ? .strong : .emerging,
             basis: "\(eves.count) \(c.events)",
             evidence: TwinEvidence(style: .bars,
@@ -633,7 +633,7 @@ public enum TwinAnalysis {
             headline: harder ? "This week was a lot harder than your usual." : tr("This week was a big one: about \(now) of training."),
             detail: (harder ? tr("About \(now) of training, like a usual week, but much harder sessions. ")
                             : tr("Your usual week is about \(was). "))
-                + "A bigger week builds you when the next few days stay steady. Sleep a little more, and tell your coach if anything starts to hurt.",
+                + tr("A bigger week builds you when the next few days stay steady. Sleep a little more, and tell your coach if anything starts to hurt."),
             strength: ratio >= 1.8 ? .strong : .emerging,
             basis: "4 weeks of sessions",
             evidence: TwinEvidence(style: .bars, points: points, unit: "min",
@@ -716,7 +716,7 @@ public enum TwinAnalysis {
             headline: tr("On stressful days you sleep \(duration(gap)) less."),
             detail: tr("On \(tense.count) stressful days in three weeks you slept less. A short wind-down — phone away, write tomorrow's list, slow breathing — protects the night. If stress stays heavy, talk to someone you trust."),
             strength: tense.count >= 5 ? .strong : .emerging,
-            basis: "\(recent.count) check-ins",
+            basis: tr("\(recent.count) check-ins"),
             evidence: TwinEvidence(style: .bars,
                                    points: recent.map { TwinPoint(date: $0.date, value: $0.sleepHours ?? 0, marked: $0.stress >= 4) },
                                    unit: "h", caption: "Sleep each night · highlighted: stressful days"),
@@ -737,7 +737,7 @@ public enum TwinAnalysis {
             total += count
         }
         return TwinInsight(kind: .consistentTraining, headline: "You've trained at least twice a week for a month.",
-                           detail: tr("\(total) sessions and \(c.events) in four weeks. Consistency is what turns training into progress."),
+                           detail: tr("\(total) workouts and \(c.events) in four weeks."),
                            strength: .strong, basis: tr("\(total) sessions"), evidence: nil, values: [:], reason: "", positive: true)
     }
 

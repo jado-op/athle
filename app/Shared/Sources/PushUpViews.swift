@@ -270,7 +270,8 @@ struct PushUpCard: View {
 
     private func chartSummary(_ bars: [PushUpLog.Bar], weekly: Bool) -> String {
         let best = bars.map(\.count).max() ?? 0
-        return tr("Push-ups \(weekly ? "per week" : "per day") since you started. Most in one \(weekly ? "week" : "day"): \(best).")
+        return weekly ? tr("Push-ups per week since you started. Most in one week: \(best).")
+            : tr("Push-ups per day since you started. Most in one day: \(best).")
     }
 }
 

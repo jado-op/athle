@@ -160,7 +160,8 @@ struct SessionDetailView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(tr("Minutes: \(session.minutes). Sets: \(session.sets.count). Effort: \(session.sessionRPE.map { "\($0) of 10" } ?? "not rated")"))
+        .accessibilityLabel(session.sessionRPE.map { tr("Minutes: \(session.minutes). Sets: \(session.sets.count). Effort: \($0) of 10") }
+            ?? tr("Minutes: \(session.minutes). Sets: \(session.sets.count). Effort: not rated"))
     }
 
     private func summaryLine(_ value: String, _ label: String) -> some View {

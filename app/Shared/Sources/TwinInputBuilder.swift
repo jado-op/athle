@@ -65,7 +65,7 @@ enum TwinInputBuilder {
             guard let watch, let watchEffort else { return nil }
             return TwinInput.Load(date: game.date, minutes: watch.minutes, rpe: watchEffort)
         }
-        var built = TwinInput(mornings: mornings, games: athlete.competitions.map(\.date), sessions: athlete.countedSessions.map(\.startedAt),
+        var built = TwinInput(mornings: mornings, games: PlannedGame.of(athlete).map(\.date), sessions: athlete.countedSessions.map(\.startedAt),
                          lifts: lifts, tests: results, reflections: reflections, practices: practices, loads: loads, intake: IntakeRounds.answers(state),
                          sportSlug: athlete.activeSport?.sportSlug, now: now)
         built.gameLoads = gameLoads
