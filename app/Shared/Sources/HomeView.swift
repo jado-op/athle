@@ -928,6 +928,7 @@ struct HomeView: View {
                             Text("Tomorrow").foregroundStyle(AppTheme.ink)
                             Spacer(minLength: Space.s)
                             tomorrowText(tomorrow)
+                                .accessibilityLabel(tomorrowText(tomorrow, symbol: false))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.85)
                             Image(systemName: "chevron.right").font(.caption).foregroundStyle(AppTheme.quietText).accessibilityHidden(true)
@@ -2198,6 +2199,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: Space.s) {
                     SectionLabel("Tomorrow")
                     tomorrowText(tomorrow)
+                        .accessibilityLabel(tomorrowText(tomorrow, symbol: false))
                         .scaledFont(size: 28, weight: .regular, relativeTo: .largeTitle)
                         .tracking(-0.5)
                         .fixedSize(horizontal: false, vertical: true)
@@ -2240,9 +2242,10 @@ struct HomeView: View {
     }
 
     /// Tomorrow in one line: the activity's symbol in its colour, the words, the time dimmed.
-    private func tomorrowText(_ tomorrow: (title: String, detail: String?, kind: TrainingCalendar.Item.Kind?)) -> Text {
+    /// Without the symbol it is what VoiceOver reads: inside a sentence a symbol is spoken by its file name.
+    private func tomorrowText(_ tomorrow: (title: String, detail: String?, kind: TrainingCalendar.Item.Kind?), symbol: Bool = true) -> Text {
         let style = tomorrowStyle(tomorrow.kind)
-        var text = Text(Image(systemName: style.icon)).foregroundColor(style.color)
+        var text = (symbol ? Text(Image(systemName: style.icon)).foregroundColor(style.color) : Text(""))
             + Text(" \(AppLanguage.t(tomorrow.title))").foregroundColor(AppTheme.ink)
         if let detail = tomorrow.detail {
             text = text + Text(" · \(detail)").foregroundColor(AppTheme.quietText)

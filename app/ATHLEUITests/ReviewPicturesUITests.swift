@@ -122,6 +122,13 @@ final class ReviewPicturesUITests: XCTestCase {
             } catch {
                 found.append("NOT CHECKED: \(error)")
             }
+            // A symbol inside a sentence is read aloud by its file name ("waveform.path.ecg") unless the words alone are given.
+            let spoken = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", #"(?s).*\b[a-z]{3,}\.[a-z]{3,}.*"#))
+            for index in 0..<min(spoken.count, 10) {
+                let label = spoken.element(boundBy: index).label
+                found.append("Symbol name read aloud | “\(label)”")
+                XCTFail("\(name), \(look.name): a symbol's file name would be read aloud: \(label)")
+            }
             let list = XCTAttachment(string: found.isEmpty ? "nothing found" : found.joined(separator: "\n"))
             list.name = "audit-\(look.name)-\(name)-text"
             list.lifetime = .keepAlways

@@ -302,22 +302,24 @@ public struct Headline: View {
     }
 
     public var body: some View {
-        text
+        text(symbols: true)
             .scaledFont(size: size, weight: .regular, relativeTo: .largeTitle)
             .tracking(-0.7)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
+            // Read aloud, a symbol inside the sentence is its file name ("waveform.path.ecg"): VoiceOver gets the words alone.
+            .accessibilityLabel(text(symbols: false))
             .accessibilityAddTraits(.isHeader)
     }
 
-    private var text: Text {
+    private func text(symbols: Bool) -> Text {
         var result = Text("")
         for part in parts {
             switch part {
             case .strong(let words): result = result + Text(words).foregroundColor(AppTheme.ink)
             case .soft(let words): result = result + Text(words).foregroundColor(AppTheme.quietText)
-            case .icon(let name): result = result + Text(Image(systemName: name)).foregroundColor(AppTheme.ink.opacity(0.85))
+            case .icon(let name): if symbols { result = result + Text(Image(systemName: name)).foregroundColor(AppTheme.ink.opacity(0.85)) }
             }
         }
         return result
