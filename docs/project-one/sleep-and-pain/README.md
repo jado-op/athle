@@ -48,8 +48,8 @@ The middle answer is the only one that adds something. The same happens without 
 it asks whether the day had anything planned. "A lot" and head pain are stopped earlier by `PlanningRules`. Every screen shows it, since all read the same plan.
 
 **One part was a real safety gap, and is already fixed elsewhere.** With knee pain, 99 of the 134 added sessions held a **deep squat hold**, because the exercise counts as a
-"stretch for the adductors". Jacob's branch `claude/ux-fixes` has the fix (N074: `1bc1c5a`, a stretch on a bent leg counts as load on a sore knee; `024e431`, stretching, after-practice and travel workouts leave it out). It is not in master, so
-today's app still does this. Those commits should come first; nothing is duplicated here.
+"stretch for the adductors". Jacob's branch `claude/ux-fixes` has the fix (N074: `1bc1c5a`, a stretch on a bent leg counts as load on a sore knee; `024e431`, stretching, after-practice and travel workouts leave it out). Both are now on `claude/vigilant-hypatia-r1rwtg` as well, unchanged. They are not in master, so
+today's app still does this. Those commits should come first.
 
 **What is already written down.** "Pain = stop and get checked" and "nothing that loads a sore area". Nothing says pain should *start* a session, and nothing says it must not.
 
