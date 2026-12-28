@@ -188,7 +188,10 @@ enum DayChanges {
         let day = calendar.startOfDay(for: change.day)
         switch change.what {
         case .practice(let on):
-            PracticeOverride.set(on, on: DayKey.of(day, calendar: calendar))
+            let key = DayKey.of(day, calendar: calendar)
+            PracticeOverride.set(on, on: key)
+            // Practice after all is the later word on "Didn't go". On the day's own store, so trying it out saves nothing.
+            if on { EveningPractice.setSkipped(false, on: key, .day) }
             DayChoiceStore.told(day, practice: on)
         case .minutes(let minutes):
             // Time to train is the later word on "can't train" and on a rest day chosen in the check-in.
@@ -272,11 +275,14 @@ enum DayChanges {
         var answer: String?
         var noGym: Bool
         var busy: Bool
+        /// The evening said "Didn't go" (nil: no).
+        var skipped: Bool?
 
         @MainActor static func now(_ day: String) -> DayState {
             let date = DayChanges.date(day)
             return DayState(day: day, practice: PracticeOverride.hasPractice(on: day), answer: DayChoiceStore.answer(on: date)?.encoded,
-                            noGym: NoGymDays.contains(date), busy: BusyDays.contains(date))
+                            noGym: NoGymDays.contains(date), busy: BusyDays.contains(date),
+                            skipped: EveningPractice.skipped(on: day, .day) ? true : nil)
         }
     }
 
@@ -391,6 +397,7 @@ enum DayChanges {
             if old.practice != new.practice { if now.practice == new.practice { PracticeOverride.set(old.practice, on: old.day) } else { whole = false } }
             if old.answer != new.answer { if now.answer == new.answer { DayChoiceStore.restore(old.answer, forDay: old.day) } else { whole = false } }
             if old.noGym != new.noGym { if now.noGym == new.noGym { NoGymDays.remove(date) } else { whole = false } }
+            if old.skipped != new.skipped { if now.skipped == new.skipped { EveningPractice.setSkipped(old.skipped == true, on: old.day, .day) } else { whole = false } }
             if old.busy != new.busy { if now.busy == new.busy { BusyDays.toggle(date) } else { whole = false } }
         }
         let events = AthleteContextStore.all

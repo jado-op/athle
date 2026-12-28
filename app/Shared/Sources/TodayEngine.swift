@@ -48,7 +48,7 @@ enum TodayEngine {
         } else {
             guard logged != nil || PracticeSchedule.hasPractice(on: date, calendar: calendar) else { return nil }
         }
-        if logged == nil, EveningPractice.skipped(on: key) { return nil }
+        if logged == nil, EveningPractice.skipped(on: key, .day) { return nil }
         // That evening's reflection says how hard it was, when there is one;
         // before it, how hard the athlete said it would be.
         switch MindsetStore.reflection(on: date, calendar: calendar)?.hardness {
@@ -102,7 +102,7 @@ enum TodayEngine {
             return true
         }
         if PracticeLogStore.log(on: key) != nil { return true }
-        guard PracticeSchedule.hasPractice(on: date, calendar: calendar), !EveningPractice.skipped(on: key) else { return false }
+        guard PracticeSchedule.hasPractice(on: date, calendar: calendar), !EveningPractice.skipped(on: key, .day) else { return false }
         let status = DayStatusStore.status(on: date, calendar: calendar)
         return status != .sick && status != .concussion
     }
