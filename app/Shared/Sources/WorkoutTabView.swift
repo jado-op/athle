@@ -10,6 +10,7 @@ struct WorkoutTabView: View {
     /// Counts Start taps, for the haptic as the workout begins.
     @State private var started = 0
     @State private var overrideTaps = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let apiClient: APIClient
     let week: GeneratedWeek?
@@ -420,7 +421,10 @@ struct WorkoutTabView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             // What's in it and why: two quiet taps on one line, not two paragraphs.
-            HStack(spacing: Space.l) {
+            // (Under each other at very large text, so "Why this?" never breaks in two.)
+            let taps = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                : AnyLayout(HStackLayout(spacing: Space.l))
+            taps {
                 if let session = recommendedSession, !session.items.isEmpty {
                     disclosure(tr("\(session.items.count) exercises"), open: showingContents) {
                         showingContents.toggle()
@@ -431,7 +435,7 @@ struct WorkoutTabView: View {
                     showingReason.toggle()
                     if showingReason { showingContents = false }
                 }
-                Spacer(minLength: 0)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             }
             if showingContents, let session = recommendedSession {
                 sessionContents(session)

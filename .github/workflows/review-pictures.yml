@@ -2,7 +2,7 @@ name: review-pictures
 
 # Pictures of the app for a person to look at. A simulator, a made-up athlete, the pictures as a download on this run.
 # It can't publish anything: read-only token, no secrets, no App Store Connect, no signing, no server. It gates nothing.
-# On a task branch it runs when this file or the walk changes. Once it is on master it can also be started by hand.
+# On a task branch it runs when this file, the walk or a view it photographs changes. Once it is on master it can also be started by hand.
 on:
   workflow_dispatch:
     inputs:
@@ -18,6 +18,9 @@ on:
       - '.github/workflows/review-pictures.yml'
       - 'app/ATHLEUITests/ReviewPicturesUITests.swift'
       - 'app/Shared/Sources/DayChangeView.swift'
+      - 'app/Shared/Sources/DesignV8.swift'
+      - 'app/Shared/Sources/PushUpViews.swift'
+      - 'app/Shared/Sources/WorkoutTabView.swift'
 
 permissions:
   contents: read
