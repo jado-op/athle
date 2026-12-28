@@ -89,7 +89,7 @@ jobs:
             cp content/dist/*.json "$DATA/Library/Application Support/packs/"
             (cd app && TEST_RUNNER_AOS_REVIEW=$size TEST_RUNNER_AOS_TZ=$ZONE xcodebuild test-without-building -project ATHLE.xcodeproj -scheme ATHLE \
               -destination "id=$UDID" -derivedDataPath build -resultBundlePath "../$size.xcresult" \
-              -only-testing:ATHLEUITests/ReviewPicturesUITests/${{ inputs.walk || 'testDayChange' }} -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditDayChange -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditWorkout -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditTell -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditHome CODE_SIGNING_ALLOWED=NO | grep -E 'error:|passed|failed|Executed|Restarting|crash|exceeded' | tail -40) || FAILED=1
+              -only-testing:ATHLEUITests/ReviewPicturesUITests/${{ inputs.walk || 'testDayChange' }} -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditDayChange -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditWorkout -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditTell CODE_SIGNING_ALLOWED=NO | grep -E 'error:|passed|failed|Executed|Restarting|crash|exceeded' | tail -40) || FAILED=1
             xcrun xcresulttool export attachments --path "$size.xcresult" --output-path "out/$size" || FAILED=1
             # A test program that stopped by itself: which program it was and why, instead of a guess.
             if [ "$FAILED" = 1 ]; then
@@ -99,6 +99,26 @@ jobs:
               ls "out/why-$size"
               grep -hE '"(procName|termination|asi|exception)"' "out/why-$size"/*.ips 2>/dev/null | cut -c1-400 || true
             fi
+            # Apple's check of Home, one question at a time. Its own test service can crash on it: that question then says
+            # "NOT CHECKED" (never "passed"). Any other failure is a failure.
+            for ask in contrast dynamicType textClipped hitRegion elementDetection description trait; do
+              touch started; sleep 1
+              if (cd app && TEST_RUNNER_AOS_AUDIT=$ask TEST_RUNNER_AOS_REVIEW=$size TEST_RUNNER_AOS_TZ=$ZONE xcodebuild test-without-building -project ATHLE.xcodeproj -scheme ATHLE \
+                -destination "id=$UDID" -derivedDataPath build -resultBundlePath "../$size-home-$ask.xcresult" \
+                -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditHome CODE_SIGNING_ALLOWED=NO | grep -E 'error:|passed|failed|crash' | tail -6); then
+                echo "$ask: checked" >> "out/home-audit-$size.txt"
+              else
+                sleep 15
+                if find ~/Library/Logs/DiagnosticReports -name 'testmanagerd*.ips' -newer started 2>/dev/null | grep -q . \
+                  && ! find ~/Library/Logs/DiagnosticReports -name 'ATHLE*.ips' -newer started 2>/dev/null | grep -q .; then
+                  echo "$ask: NOT CHECKED, Apple's test service crashed" | tee -a "out/home-audit-$size.txt"
+                  echo "::warning::Home, $ask ($size): not checked, Apple's test service crashed"
+                else
+                  echo "$ask: FAILED" >> "out/home-audit-$size.txt"; FAILED=1
+                fi
+              fi
+              xcrun xcresulttool export attachments --path "$size-home-$ask.xcresult" --output-path "out/home-$size-$ask" || true
+            done
             # The same page in motion, then with Reduce Motion on.
             if [ "$size" = usual ]; then
               for film in motion reduced; do

@@ -92,13 +92,21 @@ final class ReviewPicturesUITests: XCTestCase {
 
     /// Apple's own check (contrast, touch size, names, text that is cut off or doesn't grow), written down for a person to
     /// judge. It is not VoiceOver used by a person, and says nothing about the reading order.
-    /// One test per screen: on Home the check took the whole test process down, and the screens after it were never looked at.
+    /// One test per screen. On Home, Apple's own test service crashes while it writes down a finding (seen on 27 and 28 December
+    /// 2026, the same place in Apple's code on both phones), so Home is asked one question at a time and only that one is lost.
     func testAuditDayChange() { audit("day-change", ["-tab", "workout", "-sheet", "dayPreview"]) }
     func testAuditWorkout() { audit("workout", ["-tab", "workout"]) }
     func testAuditTell() { audit("tell", ["-tab", "academy", "-sheet", "tell", "-intent.tellText", "I have 20 minutes and no equipment."]) }
-    func testAuditHome() { audit("home", ["-tab", "today"]) }
+    func testAuditHome() throws {
+        let questions: [String: XCUIAccessibilityAuditType] = [
+            "contrast": .contrast, "dynamicType": .dynamicType, "textClipped": .textClipped, "hitRegion": .hitRegion,
+            "elementDetection": .elementDetection, "description": .sufficientElementDescription, "trait": .trait,
+        ]
+        let asked = try XCTUnwrap(ProcessInfo.processInfo.environment["AOS_AUDIT"].flatMap { questions[$0] }, "say which question: AOS_AUDIT")
+        audit("home", ["-tab", "today"], asked)
+    }
 
-    private func audit(_ name: String, _ arguments: [String]) {
+    private func audit(_ name: String, _ arguments: [String], _ questions: XCUIAccessibilityAuditType = .all) {
         for look in [Look(name: "en", arguments: Self.english), Look(name: "en-dark", arguments: Self.english + ["-ui.darkMode", "YES"]),
                      Look(name: "en-large", arguments: Self.english + Self.largest)] {
             launch(look, arguments)
@@ -106,7 +114,7 @@ final class ReviewPicturesUITests: XCTestCase {
             var found: [String] = []
             // Apple's check can give up on a screen by itself; that is written down as "not checked", never as "nothing found".
             do {
-                try app.performAccessibilityAudit { issue in
+                try app.performAccessibilityAudit(for: questions) { issue in
                     let element = issue.element.map { "\($0.elementType.rawValue) “\($0.label)” \($0.frame)" } ?? "no element"
                     found.append("\(issue.compactDescription) | \(element)")
                     return true
