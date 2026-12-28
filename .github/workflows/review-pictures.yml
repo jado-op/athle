@@ -30,7 +30,7 @@ jobs:
   pictures:
     name: ${{ matrix.name }}
     runs-on: macos-26
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -99,26 +99,6 @@ jobs:
               ls "out/why-$size"
               grep -hE '"(procName|termination|asi|exception)"' "out/why-$size"/*.ips 2>/dev/null | cut -c1-400 || true
             fi
-            # Apple's check of Home, one question at a time. Its own test service can crash on it: that question then says
-            # "NOT CHECKED" (never "passed"). Any other failure is a failure.
-            for ask in contrast dynamicType textClipped hitRegion elementDetection description trait; do
-              touch started; sleep 1
-              if (cd app && TEST_RUNNER_AOS_AUDIT=$ask TEST_RUNNER_AOS_REVIEW=$size TEST_RUNNER_AOS_TZ=$ZONE xcodebuild test-without-building -project ATHLE.xcodeproj -scheme ATHLE \
-                -destination "id=$UDID" -derivedDataPath build -resultBundlePath "../$size-home-$ask.xcresult" \
-                -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditHome CODE_SIGNING_ALLOWED=NO | grep -E 'error:|passed|failed|crash' | tail -6); then
-                echo "$ask: checked" >> "out/home-audit-$size.txt"
-              else
-                sleep 15
-                if find ~/Library/Logs/DiagnosticReports -name 'testmanagerd*.ips' -newer started 2>/dev/null | grep -q . \
-                  && ! find ~/Library/Logs/DiagnosticReports -name 'ATHLE*.ips' -newer started 2>/dev/null | grep -q .; then
-                  echo "$ask: NOT CHECKED, Apple's test service crashed" | tee -a "out/home-audit-$size.txt"
-                  echo "::warning::Home, $ask ($size): not checked, Apple's test service crashed"
-                else
-                  echo "$ask: FAILED" >> "out/home-audit-$size.txt"; FAILED=1
-                fi
-              fi
-              xcrun xcresulttool export attachments --path "$size-home-$ask.xcresult" --output-path "out/home-$size-$ask" || true
-            done
             # The same page in motion, then with Reduce Motion on.
             if [ "$size" = usual ]; then
               for film in motion reduced; do
@@ -129,7 +109,7 @@ jobs:
                 kill -INT $REC; wait $REC || true
               done
             fi
-            xcrun simctl shutdown "$UDID" || true
+            { echo "UDID=$UDID"; echo "ZONE=$ZONE"; } >> "$GITHUB_ENV"
           done
           exit $FAILED
       - uses: actions/upload-artifact@v4
@@ -137,4 +117,42 @@ jobs:
         with:
           name: review-pictures-${{ matrix.name }}
           path: out/
+          retention-days: 14
+      # After the pictures are safe: a slow or crashing test service can't cost them.
+      - name: Apple's accessibility check of Home
+        if: ${{ !cancelled() && env.UDID != '' }}
+        timeout-minutes: 35
+        run: |
+          set -uo pipefail
+          size=${{ matrix.name }}; mkdir -p audit; FAILED=0
+          # The film may have left Reduce Motion on; the check looks at the usual Home.
+          xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ReduceMotionEnabled -bool false || true
+          # Apple's check of Home, one question at a time. Its own test service can crash on it: that question then says
+          # "NOT CHECKED" (never "passed"). Any other failure is a failure.
+          for ask in contrast dynamicType textClipped hitRegion elementDetection description trait; do
+            touch started; sleep 1
+            if (cd app && TEST_RUNNER_AOS_AUDIT=$ask TEST_RUNNER_AOS_REVIEW=$size TEST_RUNNER_AOS_TZ=$ZONE xcodebuild test-without-building -project ATHLE.xcodeproj -scheme ATHLE \
+              -destination "id=$UDID" -derivedDataPath build -resultBundlePath "../$size-home-$ask.xcresult" \
+              -only-testing:ATHLEUITests/ReviewPicturesUITests/testAuditHome -test-timeouts-enabled YES -maximum-test-execution-time-allowance 240 CODE_SIGNING_ALLOWED=NO | grep -E 'error:|passed|failed|crash' | tail -6); then
+              echo "$ask: checked" >> "audit/home-audit-$size.txt"
+            else
+              sleep 15
+              if find ~/Library/Logs/DiagnosticReports -name 'testmanagerd*.ips' -newer started 2>/dev/null | grep -q . \
+                && ! find ~/Library/Logs/DiagnosticReports -name 'ATHLE*.ips' -newer started 2>/dev/null | grep -q .; then
+                echo "$ask: NOT CHECKED, Apple's test service crashed" | tee -a "audit/home-audit-$size.txt"
+                echo "::warning::Home, $ask ($size): not checked, Apple's test service crashed"
+              else
+                echo "$ask: FAILED" >> "audit/home-audit-$size.txt"; FAILED=1
+              fi
+            fi
+            xcrun xcresulttool export attachments --path "$size-home-$ask.xcresult" --output-path "audit/home-$size-$ask" || true
+          done
+          xcrun simctl shutdown "$UDID" || true
+          exit $FAILED
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: home-audit-${{ matrix.name }}
+          path: audit/
+          if-no-files-found: ignore
           retention-days: 14
