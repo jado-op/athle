@@ -191,7 +191,7 @@ public struct LiveSessionView: View {
             case .training: training
             case .effort:
                 LiveEffortPage(rpe: $rpe, estimate: effortHint, breath: planned?.decision?.sessionType == .conditioning,
-                               onBack: { stage = .training }, onSave: { save(rating: rpe) }, onSkip: { save(rating: nil) })
+                               onBack: { stage = .training; checkAgain() }, onSave: { save(rating: rpe) }, onSkip: { save(rating: nil) })
                     .task { await readHeart() }
             case .result(let result):
                 LiveResultPage(result: result, heartRate: heartRate, onAnswer: { question, level in
@@ -1109,9 +1109,11 @@ public struct LiveSessionView: View {
         let check = TodayEngine.substitutionCheck(athlete: athlete, catalogue: catalogue, requested: planned?.decision?.sessionType)
         let slugs = Set(queue.items.map(\.itemSlug))
         let old = purpose.swaps.flatMap { queue.entry($0) }?.item.itemSlug
+        let dayHold = TodayEngine.trainingHold()
         return ExercisePickerSheet(catalogue: catalogue, sports: SportVisibility.sports(for: athlete),
-                                   swapOptions: old.flatMap { check?.options(for: $0, in: slugs) },
-                                   isBlocked: { check?.additionBlocked($0) != nil },
+                                   swapOptions: old.flatMap { check?.options(for: $0, in: slugs) }?
+                                       .filter { TrainingGate.pickRefusal($0, hold: dayHold) == nil },
+                                   isBlocked: { TrainingGate.pickRefusal($0, hold: dayHold) != nil || check?.additionBlocked($0) != nil },
                                    refusal: { pickRefusal($0, replacing: old) }) { item in
             if case .swap(let id) = purpose { swap(id, to: item) } else { add(item) }
         }
@@ -1425,14 +1427,33 @@ public struct LiveSessionView: View {
         // Left out for safety stays left out, also from the list.
         guard let target = queue.entry(id) else { return }
         if let area = target.hurt, !target.setsDone { show(tr("Left out: \(AppLanguage.t(area.title))")); return }
-        if !target.setsDone, let position = queue.index(of: id),
-           let refused = TodayEngine.startCheck(queue.items, decision: planned?.decision, coach: kind == .coach, done: queue.donePositions,
-                                                athlete: athlete, catalogue: catalogue).leftOut[position] {
+        if let refused = refusedNow(id) {
             show(AppLanguage.t(refused.sentence))
             return
         }
         lastLoggedID = nil
         move(to: id)
+    }
+
+    /// Why the gate keeps this exercise out right now (nil: it may be done, or all its sets are).
+    private func refusedNow(_ id: Int) -> IneligibleReason? {
+        guard let target = queue.entry(id), !target.setsDone, let position = queue.index(of: id) else { return nil }
+        return TodayEngine.startCheck(queue.items, decision: planned?.decision, coach: kind == .coach, done: queue.donePositions,
+                                      athlete: athlete, catalogue: catalogue).leftOut[position]
+    }
+
+    /// A finished exercise is open again (Undo, "two more") although something it loads was told to hurt since: it stays
+    /// left out, like every other one (S9). True when it does.
+    private func staysOut(_ id: Int) -> Bool {
+        guard queue.entry(id)?.hurt != nil || refusedNow(id) != nil else { return false }
+        if queue.currentID == id {
+            cancelHold()
+            endRest()
+        }
+        recheck()
+        if safety?.isBlocked != true, queue.currentID == id { leaveCurrent() }
+        updateActivity()
+        return true
     }
 
     private func move(to id: Int, keepsRest: Bool = false) {
@@ -1519,6 +1540,7 @@ public struct LiveSessionView: View {
         // An area easing back in keeps its lighter dose, also when only the new exercise loads it.
         let new = TrainingGate.eased(Substitution.replacement(for: old.item, with: item), item: item, ramp: PainFollowUp.returning())
         guard queue.swap(id, with: new) != nil else { return }
+        recheck()
         prefill()
         updateActivity()
     }
@@ -1526,10 +1548,11 @@ public struct LiveSessionView: View {
     /// Why `item` can't go in right now (nil = it can): a swap must do the same job and pass every rule, an addition only
     /// today's safety rules. Worked out fresh on every tap.
     private func pickRefusal(_ item: CatalogueItem, replacing old: String?) -> String? {
+        // Ill or just back: the plan's own rules don't know it, the gate does (S2).
+        if let held = TrainingGate.pickRefusal(item, hold: TodayEngine.trainingHold()) { return held.sentence }
         guard let check = TodayEngine.substitutionCheck(athlete: athlete, catalogue: catalogue, requested: planned?.decision?.sessionType)
         else {
-            // No profiles or no sport yet: what hurts and a hold still count.
-            if TodayEngine.trainingHold() != nil { return IneligibleReason.resting.sentence }
+            // No profiles or no sport yet: what hurts still counts.
             return PainFilter.loads(item, areas: TodaysPain.areas()) ? IneligibleReason.pain.sentence : nil
         }
         if let old { return check.refusal(replacing: old, with: item, in: Set(queue.items.map(\.itemSlug)))?.sentence }
@@ -1548,6 +1571,7 @@ public struct LiveSessionView: View {
         lastLoggedID = nil
         let id = queue.add(TrainingGate.eased(added, item: item, ramp: PainFollowUp.returning()))
         move(to: id)
+        recheck()
     }
 
     // MARK: - What the next set asks
@@ -1885,6 +1909,8 @@ public struct LiveSessionView: View {
             lastLoggedID = nil
             if wasBest { bestCount = max(0, bestCount - 1) }
             bestNote = nil
+            // Pain told since: the set is taken back, but the exercise stays left out (S9).
+            if staysOut(id) { return }
             move(to: id)
             // The values the set was saved with, ready to save again. A timed set keeps its target time.
             if let value = values.reps { reps = value }
@@ -1925,6 +1951,7 @@ public struct LiveSessionView: View {
                 }
                 let left = restRemaining
                 queue.addSets(last, n)
+                if staysOut(last) { return }
                 move(to: last)
                 startRest(left)
                 show(command.heard)
@@ -1937,6 +1964,7 @@ public struct LiveSessionView: View {
     private func adjust(_ command: WorkoutVoiceCommand, _ entry: LiveQueue.Entry) {
         if case .moreSets(let n) = command {
             queue.addSets(entry.id, n)
+            if staysOut(entry.id) { return }
             updateActivity()
             show(command.heard)
             return

@@ -51,11 +51,14 @@ enum WatchClear {
         let defaults = UserDefaults.standard
         guard let stamp = message[stampKey] as? Double, stamp > defaults.double(forKey: handledKey) else { return }
         let keepsUnsent = message[keepsUnsentKey] as? Bool ?? false
+        // Read before the plan goes. After Delete account nothing is kept.
+        let pain = keepsUnsent ? WatchPain.unsent(defaults) : nil
         try? FileManager.default.removeItem(at: WatchTodayPayload.deviceURL)
         if let url = WidgetSnapshot.fileURL { try? FileManager.default.removeItem(at: url) }
         let language = defaults.string(forKey: AppLanguage.storageKey)
         if let domain = Bundle.main.bundleIdentifier { defaults.removePersistentDomain(forName: domain) }
         if let language { defaults.set(language, forKey: AppLanguage.storageKey) }
+        if let pain { WatchPain.keep(pain, defaults) }
         defaults.set(stamp, forKey: handledKey)
         defaults.set(keepsUnsent ? "upload" : "drop", forKey: modeKey)
         WidgetCenter.shared.reloadAllTimelines()

@@ -75,6 +75,13 @@ public enum TrainingGate {
         return holds.first { !$0.allowsGentle } ?? holds.first
     }
 
+    /// "Train as planned instead" / the full version of an easier day: offered only when choosing it would change something
+    /// and nothing about health speaks against it. "Not sure if you're ill" keeps the day light whatever is tapped (S10).
+    public static func offersFullVersion(illness: IllnessAnswer?, hurting: Set<PainArea>, easing: [PainArea: Int], backFromIllness: Bool,
+                                         hold: TrainingHold?) -> Bool {
+        (illness == nil || illness == .no) && hurting.isEmpty && easing.isEmpty && !backFromIllness && hold == nil
+    }
+
     /// Easy movement: mobility, breathing and warm-up work with no landing and next to no effort. Unknown is never gentle.
     public static func isGentle(_ item: CatalogueItem?) -> Bool {
         guard let profile = item?.profile else { return false }
@@ -124,6 +131,12 @@ public enum TrainingGate {
         if item.minAge > age { return .tooYoung }
         if age < 13, item.planProfile.impact >= 3 { return .highImpactUnderThirteen }
         return nil
+    }
+
+    /// Whether a held day keeps `item` out of a workout that may go on (easy mobility while ill): only easy movement goes in (S2).
+    public static func pickRefusal(_ item: CatalogueItem, hold: TrainingHold?) -> IneligibleReason? {
+        guard let hold else { return nil }
+        return hold.allowsGentle && isGentle(item) ? nil : .resting
     }
 
     /// The dose for an area easing back in, for work the engine didn't build (a swap, an addition, the athlete's own
@@ -181,6 +194,51 @@ public struct PainProgression: Sendable, Equatable {
     }
 }
 
+/// Performance tests are all-out work ATHLE runs the clock for, so they ask the same gate (S5). Typing in a result that
+/// already happened is never blocked.
+public enum TestGate {
+    /// The areas a test loads. One that isn't listed (most sports' own tests) counts as loading everything: with pain,
+    /// unknown never means safe. "Somewhere else" can't be placed, so it holds every test, as it does every exercise.
+    public static func areas(_ testID: String) -> Set<PainArea> {
+        let legs: Set<PainArea> = [.back, .hip, .leg, .knee, .ankle, .other]
+        switch testID {
+        case "jump", "sprint10", "sprint30": return legs
+        case "pushups", "plank": return [.neck, .shoulder, .chest, .arm, .back, .core, .other]
+        default: return Set(PainArea.allCases).subtracting([.head])
+        }
+    }
+
+    /// Nil: the test may be done. Otherwise why not, in the rule's own words. An area easing back in holds it for all ten
+    /// days ("no max sprints, no new bests").
+    public static func refusal(_ testID: String, hold: TrainingHold?, hurting: Set<PainArea>, easing: [PainArea: Int]) -> StartCheck? {
+        if let hold { return StartCheck(items: [], hold: hold) }
+        let loads = areas(testID)
+        if !loads.isDisjoint(with: hurting) { return StartCheck(items: [], nothingLeft: .pain) }
+        if easing.contains(where: { loads.contains($0.key) && PainReturn.stage($0.value) != nil }) { return StartCheck(items: [], nothingLeft: .painReturn) }
+        return nil
+    }
+}
+
+/// Being sick when a head injury pauses all training. The pause never ends the illness: it is noted and in force again once a
+/// doctor has cleared the athlete, until its own last day (nil: until the athlete says they are well).
+public struct IllnessDuringPause: Codable, Equatable, Sendable {
+    public var from: Date
+    /// Last day, inclusive.
+    public var until: Date?
+
+    public init(from: Date, until: Date?) {
+        self.from = from
+        self.until = until
+    }
+
+    /// Said twice (before the pause and during it): the longer one counts, an open end is the longest.
+    public static func joined(_ one: IllnessDuringPause?, _ other: IllnessDuringPause?) -> IllnessDuringPause? {
+        guard let one, let other else { return one ?? other }
+        let until: Date? = if let a = one.until, let b = other.until { max(a, b) } else { nil }
+        return IllnessDuringPause(from: min(one.from, other.from), until: until)
+    }
+}
+
 /// The Watch on its own: pain said on the wrist counts there at once, before the phone has answered.
 public enum WatchGate {
     public struct Start: Equatable, Sendable {
@@ -190,20 +248,80 @@ public enum WatchGate {
         public var blocked: String?
     }
 
+    /// Pain said on this Watch: where, when, and whose Watch it was then (nil: no plan had arrived yet).
+    public struct Report: Equatable, Sendable {
+        public var areas: Set<PainArea>
+        public var at: Double
+        public var athlete: String?
+
+        public init(areas: Set<PainArea>, at: Double, athlete: String?) {
+            self.areas = areas
+            self.at = at
+            self.athlete = athlete
+        }
+    }
+
+    public enum Standing: Sendable { case open, filed, someoneElse }
+
+    /// What a kept report still means under the plan that's here now (S3). `athletes`: every id the plan's athlete has had on
+    /// this phone (signing in gives a guest a new one); nil: no plan. Only `open` counts, the other two are deleted.
+    public static func standing(_ report: Report, athletes: [String]?, acknowledged: Double?) -> Standing {
+        if let athlete = report.athlete, let athletes, !athletes.contains(athlete) { return .someoneElse }
+        return (acknowledged ?? 0) >= report.at ? .filed : .open
+    }
+
+    /// What stays of a kept report when the phone logged out and this Watch forgets everything else: pain the phone doesn't have
+    /// yet, with the name of the athlete who said it, so that only they get it back (`standing`). `athlete`: whose plan was here.
+    public static func afterLogOut(_ report: Report, athlete: String?) -> Report? {
+        guard let owner = report.athlete ?? athlete else { return nil }
+        return Report(areas: report.areas, at: report.at, athlete: owner)
+    }
+
+    /// Whether the plan that just arrived belongs to somebody else than the last one here: their "I'm sick" isn't this athlete's.
+    public static func isNewAthlete(last: String?, athletes: [String]) -> Bool {
+        last.map { !athletes.contains($0) } ?? false
+    }
+
+    /// Whether an open report is sent to the phone again. One without a name only for two days: later nobody can say whose it was.
+    public static func resends(_ report: Report, now: Double) -> Bool {
+        report.athlete != nil || now - report.at < 2 * 86_400
+    }
+
+    /// On the phone: whether a message from the Watch belongs to the athlete who is here now. `athletes` nil: this phone hasn't
+    /// sent a plan since the update; empty: logged out, nobody is here.
+    public static func accepts(from athlete: String?, athletes: [String]?) -> Bool {
+        guard let athletes else { return true }
+        guard !athletes.isEmpty else { return false }
+        return athlete.map { athletes.contains($0) } ?? true
+    }
+
     /// `loads`: per exercise the areas it loads, worked out on the phone (nil from an older phone build: unknown).
     /// `reported` / `reportedAt`: pain said on this Watch; `acknowledged`: the newest such report the phone's plan includes.
     public static func start(loads: [[String]?], hold: TrainingHold?, reported: Set<PainArea>, reportedAt: Double?, acknowledged: Double?) -> Start {
         if let hold, !hold.allowsGentle || loads.isEmpty { return Start(leftOut: [], blocked: hold.explanation) }
         guard let reportedAt, !reported.isEmpty, (acknowledged ?? 0) < reportedAt else { return Start(leftOut: [], blocked: nil) }
-        if reported.contains(.head) {
-            return Start(leftOut: [], blocked: "Training is paused until a doctor clears you.")
-        }
-        // Chest pain holds at any level here too, before the phone has answered (SAFE-CHEST-03).
-        if reported.contains(.chest) {
-            return Start(leftOut: [], blocked: "Chest pain needs checking. Tell an adult now. No training today.")
-        }
+        if let reason = stopReason(reported) { return Start(leftOut: [], blocked: reason) }
         let out = leftOut(loads: loads, areas: reported)
         return Start(leftOut: out, blocked: out.count == loads.count ? "Everything in this workout loads the area that hurts. Leave it for today." : nil)
+    }
+
+    /// Said during a workout on the Watch, the head or the chest ends it at once, as on the phone (`LiveGuide`).
+    public static func endsWorkout(_ area: PainArea) -> Bool { stopReason([area]) != nil }
+
+    /// Whether a workout running on the Watch stops for a plan that just arrived (S7): held without easy movement, or held and
+    /// not (any more) the workout the phone has for today — the same question as before a start.
+    public static func stopsRunning(hold: TrainingHold?, plan: [String], running: [String]) -> Bool {
+        guard let hold else { return false }
+        return !hold.allowsGentle || plan.isEmpty || !Set(running).isSubset(of: plan)
+    }
+
+    /// Why nothing more is trained here after pain said on this Watch, before the phone has answered: at the next start and in
+    /// the workout that is running (nil: only what loads it is left out).
+    public static func stopReason(_ reported: Set<PainArea>) -> String? {
+        if reported.contains(.head) { return "Training is paused until a doctor clears you." }
+        // Chest pain holds at any level here too (SAFE-CHEST-03).
+        if reported.contains(.chest) { return "Chest pain needs checking. Tell an adult now. No training today." }
+        return nil
     }
 
     public static func leftOut(loads: [[String]?], areas: Set<PainArea>) -> Set<Int> {

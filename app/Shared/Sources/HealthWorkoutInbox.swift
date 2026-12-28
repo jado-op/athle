@@ -542,10 +542,7 @@ enum HealthWorkoutInbox {
         let rank = { (level: PainLevel) in PainLevel.allCases.firstIndex(of: level) ?? 0 }
         let level = existing.map { rank($0.level) > rank(painLevel) ? $0.level : painLevel } ?? painLevel
         PainStore.set(PainReport(day: DayKey.of(.now), areas: areas, level: level))
-        if painAreas.contains(.head), DayStatusStore.status() != .concussion {
-            DayStatusStore.set(.concussion, days: nil)
-            HealthShare.send(kind: "paused")
-        }
+        if DayStatusStore.pauseForHead(painAreas) { HealthShare.send(kind: "paused") }
     }
 
     // MARK: Was it practice?

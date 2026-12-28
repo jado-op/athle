@@ -270,7 +270,8 @@ struct TrainingPauseControl: View {
                 Button("A doctor has cleared me") {
                     DayStatusStore.clearHeadInjury()
                     HealthShare.send(kind: "cleared")
-                    status = .active
+                    // Still sick from before the pause: that goes on.
+                    status = DayStatusStore.status()
                 }
                 .buttonStyle(.secondary)
             } else {
@@ -306,7 +307,6 @@ struct HeadKnockNote: View {
 struct PainNote: View {
     let report: PainReport
     var paused = false
-    var onPause: (() -> Void)?
     let onSafety: () -> Void
 
     /// Translate first, then change the case (B254).
@@ -326,9 +326,10 @@ struct PainNote: View {
                 .fixedSize(horizontal: false, vertical: true)
             if report.involvesHead {
                 HeadKnockNote()
-                if !paused, let onPause {
-                    Button("Pause training", action: onPause)
-                        .buttonStyle(.secondary)
+                if paused {
+                    Text("Training is paused.")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(AppTheme.ink)
                 }
             }
             Button("When to get help", action: onSafety)

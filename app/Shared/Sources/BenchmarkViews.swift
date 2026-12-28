@@ -380,6 +380,8 @@ struct BenchmarkRunView: View {
     /// The test the saved result belongs to (the sprint saves 10 m and 30 m).
     @State private var savedTest: BenchmarkTest?
     @State private var newBest = false
+    /// Asked again when something is told while this is open.
+    @State private var revision = 0
     @Environment(\.modelContext) private var modelContext
     #if os(iOS)
     @Environment(\.requestReview) private var requestReview
@@ -398,21 +400,38 @@ struct BenchmarkRunView: View {
         return RatingMoment.roughDay(gameRatings: ratings, bands: checkIns.map(\.readinessBand))
     }
 
+    /// Why ATHLE doesn't run this test today (ill, a head injury, pain in what it loads).
+    private var refusal: StartCheck? {
+        _ = revision
+        return TodayEngine.testRefusal(test)
+    }
+
+    /// The title, with "Do your best" only when the test may be done.
+    private var title: [Headline.Part] {
+        guard refusal == nil else { return [.strong(test.name)] }
+        return [.strong(test.name), .soft(test.higherIsBetter ? ". Do your best — higher is better." : ". Do your best — faster is better.")]
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 // Title block → 24 → the steps and the tool, 12 apart.
                 VStack(alignment: .leading, spacing: Space.s) {
-                    Headline([.strong(test.name), .soft(test.higherIsBetter ? ". Do your best — higher is better." : ". Do your best — faster is better.")], size: 32)
+                    Headline(title, size: 32)
                         .padding(.bottom, Space.s)
                     if let saved {
                         savedCard(saved, test: savedTest ?? test)
                     } else {
-                        HowToSteps(steps: test.howTo)
+                        if let refusal {
+                            TrainingHoldMessage(check: refusal)
+                                .cardStyle(padding: Layout.tile)
+                        } else {
+                            HowToSteps(steps: test.howTo)
+                        }
                         if typing || test.runner == .entry {
                             entry
                         } else {
-                            tool
+                            if refusal == nil { tool }
                             Button("I measured it another way — type it in") { typing = true }
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
@@ -427,6 +446,7 @@ struct BenchmarkRunView: View {
             }
             .appScreen()
             .sheetBar(onClose: { dismiss() })
+            .onReceive(NotificationCenter.default.publisher(for: WeeklyPlan.inputsChanged)) { _ in revision += 1 }
         }
     }
 

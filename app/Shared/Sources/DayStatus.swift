@@ -67,6 +67,8 @@ public enum DayStatusStore {
         /// Last day (inclusive) the status applies; nil = until changed.
         var until: Date?
         var from: Date
+        /// Being sick while a head injury pauses training (`IllnessDuringPause`): back in force once a doctor has cleared it.
+        var illness: IllnessDuringPause?
     }
 
     private static var stored: Stored? {
@@ -166,9 +168,18 @@ public enum DayStatusStore {
 
     /// A head-injury pause is never lifted from here, whoever asks (search, a sheet, Tell): only `clearHeadInjury`.
     public static func set(_ status: DayStatus, days: Int?, now: Date = .now, calendar: Calendar = .current) {
-        guard status == .concussion || self.status(on: now, calendar: calendar) != .concussion else { return }
-        // Leaving "sick" starts the return after illness (IllnessReturn).
-        if stored?.status == .sick, status != .sick, self.status(on: now, calendar: calendar) == .sick {
+        guard status == .concussion || self.status(on: now, calendar: calendar) != .concussion else {
+            // Sick as well: noted, so it counts when the pause ends.
+            if status == .sick {
+                let today = calendar.startOfDay(for: now)
+                let told = IllnessDuringPause(from: today, until: days.flatMap { calendar.date(byAdding: .day, value: max(0, $0 - 1), to: today) })
+                stored?.illness = IllnessDuringPause.joined(stored?.illness, told)
+            }
+            return
+        }
+        let noted = status == .concussion ? IllnessDuringPause.joined(stored?.illness, illness(on: now, calendar: calendar)) : nil
+        // Leaving "sick" starts the return after illness (IllnessReturn). A head injury doesn't end being sick.
+        if stored?.status == .sick, status != .sick, status != .concussion, self.status(on: now, calendar: calendar) == .sick {
             IllnessReturn.markRecovered(on: now, calendar: calendar)
         }
         // Today's own choice wins over anything told ahead for today.
@@ -183,14 +194,42 @@ public enum DayStatusStore {
         guard status != .active else { stored = nil; return }
         let today = calendar.startOfDay(for: now)
         let until = days.flatMap { calendar.date(byAdding: .day, value: max(0, $0 - 1), to: today) }
-        stored = Stored(status: status, until: until, from: today)
+        stored = Stored(status: status, until: until, from: today, illness: noted)
         StreakFreeze.protect(today, calendar: calendar)
+    }
+
+    /// Being sick today, chosen or told ahead: since when and until when.
+    private static func illness(on now: Date, calendar: Calendar) -> IllnessDuringPause? {
+        guard status(on: now, calendar: calendar) == .sick else { return nil }
+        let today = calendar.startOfDay(for: now)
+        if let stored, stored.status == .sick, today >= calendar.startOfDay(for: stored.from),
+           stored.until.map({ today <= calendar.startOfDay(for: $0) }) ?? true {
+            return IllnessDuringPause(from: stored.from, until: stored.until)
+        }
+        return planned.last { $0.status == .sick && today >= calendar.startOfDay(for: $0.from) && today <= calendar.startOfDay(for: $0.until) }
+            .map { IllnessDuringPause(from: $0.from, until: $0.until) }
+    }
+
+    /// Pain in the head, said anywhere: training pauses at once, never only after a second tap (S4). True when the pause is new.
+    @discardableResult
+    public static func pauseForHead(_ areas: [PainArea], now: Date = .now, calendar: Calendar = .current) -> Bool {
+        guard areas.contains(.head), status(on: now, calendar: calendar) != .concussion else { return false }
+        set(.concussion, days: nil, now: now, calendar: calendar)
+        return true
+    }
+
+    /// "I feel better" while the head still pauses training: nothing is left to come back to after the pause.
+    static func endIllnessDuringPause() {
+        guard stored?.status == .concussion, stored?.illness != nil else { return }
+        stored?.illness = nil
     }
 
     /// The athlete says a doctor has cleared them (the Safety Center's button): the one way out of a head-injury pause.
     public static func clearHeadInjury() {
-        guard stored?.status == .concussion else { return }
-        stored = nil
+        guard let pause = stored, pause.status == .concussion else { return }
+        // Only the head is cleared. Being sick goes on until its last day, or until the athlete says they are well; an illness
+        // that ended during the pause counts from its own end (`IllnessReturn`).
+        stored = pause.illness.map { Stored(status: .sick, until: $0.until, from: $0.from) }
     }
 }
 

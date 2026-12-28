@@ -189,3 +189,9 @@ Who to go to now follows the phone's region and the age; when (same place on 2 s
 | This page teaches. It can't tell you what's wrong. | Lessons and long reads |
 | Something hurts? Stop. That comes first. | First lesson "Why practice counts as training" |
 | Worry that keeps going and gets in the way of your days needs more than a lesson. Get help from someone trained for it. · Mental health deserves proper help. This lesson can't tell you whether it's burnout, depression or something else. | Plain line above the research, Confidence and Burnout lessons |
+
+# From the safety merge (fix/safety-in-ux): for a doctor's reading before release
+| Key (English) | Where |
+|---|---|
+| Stop training now / Chest pain needs checking. Tell an adult now. No training today. (existing words) | Watch, chest pain, also in a workout. New: the workout ends |
+| Training is paused. (existing words) | Check-in result, head. New: paused as soon as the pain page is confirmed, no second tap |

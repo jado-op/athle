@@ -96,9 +96,43 @@ final class SafetyGateTests: XCTestCase {
         XCTAssertTrue(check(items, athlete, library).isBlocked, "\"Sick / rest\" today")
         DayStatusStore.set(.concussion, days: nil)
         XCTAssertEqual(check(items, athlete, library).hold?.reason, .headInjury)
-        // The sick day ended when the pause began: cleared by a doctor, the first days back after illness still count.
+        // Only the head is cleared: the sick day goes on, then the first days back count.
         DayStatusStore.clearHeadInjury()
-        XCTAssertEqual(check(items, athlete, library).hold?.reason, .backFromIllness, "the sick day was forgotten")
+        XCTAssertEqual(check(items, athlete, library).hold?.reason, .sick, "the sick day was forgotten")
+        DayStatusStore.set(.active, days: nil)
+        XCTAssertEqual(check(items, athlete, library).hold?.reason, .backFromIllness)
+    }
+
+    /// Sick for five days, a head knock on the first, cleared on the third: two sick days are left, then the easier days begin.
+    func testAHeadKnockWhileSickKeepsTheRestOfTheSickDays() {
+        DayStatusStore.set(.sick, days: 5, now: day(-2))
+        DayStatusStore.set(.concussion, days: nil, now: day(-2))
+        XCTAssertNil(IllnessReturn.day(on: day(-1)), "a head knock counted as being well again")
+        DayStatusStore.set(.concussion, days: nil)
+        DayStatusStore.clearHeadInjury()
+        XCTAssertEqual(DayStatusStore.status(), .sick)
+        XCTAssertEqual(DayStatusStore.status(on: day(2)), .sick)
+        XCTAssertEqual(DayStatusStore.status(on: day(3)), .active)
+        XCTAssertEqual(IllnessReturn.day(on: day(3)), 1)
+    }
+
+    func testFeelingBetterDuringThePauseEndsTheIllnessToo() {
+        DayStatusStore.set(.sick, days: nil)
+        DayStatusStore.set(.concussion, days: nil)
+        PainIntake.endIllness()
+        XCTAssertEqual(DayStatusStore.status(), .concussion, "feeling better lifted the head-injury pause")
+        DayStatusStore.clearHeadInjury()
+        XCTAssertEqual(DayStatusStore.status(), .active)
+        XCTAssertEqual(IllnessReturn.day(), 1)
+    }
+
+    func testAnOpenEndedIllnessOutlastsTheHeadInjuryUntilTheAthleteIsWell() {
+        DayStatusStore.set(.sick, days: nil, now: day(-9))
+        XCTAssertTrue(DayStatusStore.pauseForHead([.head], now: day(-8)))
+        DayStatusStore.clearHeadInjury()
+        XCTAssertEqual(DayStatusStore.status(), .sick)
+        DayStatusStore.set(.active, days: nil)
+        XCTAssertEqual(IllnessReturn.day(), 1, "the easier days start when they are well, not at the head knock")
     }
 
     func testAHeadInjuryHoldsUntilItIsLiftedAndThenLetsGo() throws {
@@ -115,7 +149,28 @@ final class SafetyGateTests: XCTestCase {
         }
         XCTAssertEqual(check(items, athlete, library).hold?.reason, .headInjury)
         DayStatusStore.clearHeadInjury()
+        XCTAssertEqual(DayStatusStore.status(), .sick, "\"Sick\" told during the pause was forgotten")
+        UserDefaults.standard.removeObject(forKey: "dayStatus.v1")
+        DayStatusStore.set(.concussion, days: nil)
+        DayStatusStore.clearHeadInjury()
         XCTAssertFalse(check(items, athlete, library).isBlocked, "cleared, but training stayed paused")
+    }
+
+    /// What the check-in saves when the head hurts: the pause starts there and outlives the day and a later "no pain".
+    func testAHeadSaidInTheCheckInPausesUntilADoctorClears() throws {
+        let library = try library(), athlete = try athlete()
+        let items = workout([try slug(library) { $0.planProfile.role == "primary" }])
+        XCTAssertFalse(DayStatusStore.pauseForHead([.knee]), "a knee never pauses everything")
+        XCTAssertEqual(DayStatusStore.status(), .active)
+        PainStore.set(PainReport(day: DayKey.of(day(-1)), areas: [.head], level: .little), on: day(-1))
+        XCTAssertTrue(DayStatusStore.pauseForHead([.head, .neck], now: day(-1)))
+        XCTAssertFalse(DayStatusStore.pauseForHead([.head]), "told to the team once, not twice")
+        XCTAssertEqual(check(items, athlete, library).hold?.reason, .headInjury, "reported yesterday, open again today")
+        PainStore.clearToday()
+        PainFollowUp.markResolved()
+        XCTAssertEqual(check(items, athlete, library).hold?.reason, .headInjury, "\"no pain\" ended a head-injury pause without a doctor")
+        DayStatusStore.clearHeadInjury()
+        XCTAssertFalse(check(items, athlete, library).isBlocked)
     }
 
     /// The answers live on the phone: nothing here needs a network, and a restart reads the same place.
@@ -158,9 +213,47 @@ final class SafetyGateTests: XCTestCase {
 
     // MARK: The Watch
 
+    private func forgetTheWatch() {
+        for key in [WatchPain.acknowledgedKey, WatchPain.areasKey, WatchPain.atKey, WatchPain.athleteKey, WatchPain.athletesKey, WatchPain.planAthleteKey] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+    }
+
+    /// Log out on the phone, another athlete signs in, the Watch still holds the first one's pain.
+    func testPainOfTheAthleteBeforeIsNeverFiledForTheNextOne() throws {
+        forgetTheWatch()
+        defer { forgetTheWatch() }
+        let first = try athlete("soccer"), second = try athlete("tennis")
+        WatchPain.setAthlete(first.id)
+        let before = WatchTodayPayload.make(athlete: first, week: nil)
+        let at = WatchPain.report(.head, plan: before)
+        XCTAssertEqual(WatchPain.pending(before)?.athlete, first.id)
+        // Logged out: the phone forgets what it had filed.
+        UserDefaults.standard.removeObject(forKey: WatchPain.acknowledgedKey)
+        WatchPain.forgetAthletes()
+        PhoneWatchBridge.apply(day: DayKey.of(.now), hardness: 3, body: 3, pain: true, areas: [.head], level: .some, painAt: at, athleteId: first.id)
+        XCTAssertNil(PainStore.report())
+        WatchPain.setAthlete(second.id)
+        PhoneWatchBridge.apply(day: DayKey.of(.now), hardness: 3, body: 3, pain: true, areas: [.head], level: .some, painAt: at, athleteId: first.id)
+        XCTAssertNil(PainStore.report(), "another athlete's pain was filed")
+        XCTAssertNotEqual(DayStatusStore.status(), .concussion, "another athlete's head injury paused this one")
+        XCTAssertNil(MindsetStore.reflection(on: .now))
+        let plan = WatchTodayPayload.make(athlete: second, week: nil)
+        XCTAssertNil(WatchPain.pending(plan), "the Watch still held the next athlete for it")
+        WatchPain.settle(plan)
+        XCTAssertNil(WatchPain.pending(nil), "kept on the Watch although it was somebody else's")
+        // "Sick" said on this Watch is the first athlete's too.
+        WatchPain.settle(before)
+        IllnessStore.set(.yes)
+        WatchPain.settle(before)
+        XCTAssertEqual(IllnessStore.answer(), .yes)
+        WatchPain.settle(plan)
+        XCTAssertNil(IllnessStore.answer(), "the next athlete couldn't start because the last one was sick")
+    }
+
     func testPainFromTheWatchIsFiledOnceAndAcknowledged() throws {
-        for key in [WatchPain.acknowledgedKey, WatchPain.areasKey, WatchPain.atKey] { UserDefaults.standard.removeObject(forKey: key) }
-        defer { for key in [WatchPain.acknowledgedKey, WatchPain.areasKey, WatchPain.atKey] { UserDefaults.standard.removeObject(forKey: key) } }
+        forgetTheWatch()
+        defer { forgetTheWatch() }
         let library = try library(), athlete = try athlete()
         let at = WatchPain.report(.knee)
         XCTAssertNotNil(WatchPain.pending(nil))
@@ -174,6 +267,8 @@ final class SafetyGateTests: XCTestCase {
         // An older phone build sends none of the new fields: still readable, and what's said on the wrist counts.
         plan.hold = nil; plan.painAcknowledgedAt = nil
         XCTAssertNotNil(WatchPain.pending(try JSONDecoder().decode(WatchTodayPayload.self, from: JSONEncoder().encode(plan))))
+        PainStore.set(PainReport(day: DayKey.of(.now), areas: [.knee], level: .some))
+        XCTAssertEqual(WatchTodayPayload.make(athlete: athlete, week: nil).painAreas, ["knee"], "a workout running on the Watch doesn't hear of it")
         IllnessStore.set(.yes)
         XCTAssertEqual(WatchTodayPayload.make(athlete: athlete, week: nil).hold?.reason, .illness)
         _ = library

@@ -83,6 +83,20 @@ final class TrainingGateTests: XCTestCase {
         XCTAssertNotNil(hold({ $0.illness = .yes }, disabled: ["SAFE-ILLNESS-02"]))
     }
 
+    func testTheFullVersionIsOnlyOfferedWhenItWouldChangeSomething() {
+        func offers(_ illness: IllnessAnswer?, hurting: Set<PainArea> = [], easing: [PainArea: Int] = [:], back: Bool = false, hold: TrainingHold? = nil) -> Bool {
+            TrainingGate.offersFullVersion(illness: illness, hurting: hurting, easing: easing, backFromIllness: back, hold: hold)
+        }
+        XCTAssertFalse(offers(.unsure), "not sure about being ill: the day stays light whatever is tapped")
+        XCTAssertFalse(offers(.yes))
+        XCTAssertTrue(offers(.no))
+        XCTAssertTrue(offers(nil), "no answer isn't doubt")
+        XCTAssertFalse(offers(.no, hurting: [.knee]))
+        XCTAssertFalse(offers(.no, easing: [.knee: 4]))
+        XCTAssertFalse(offers(.no, back: true))
+        XCTAssertFalse(offers(.no, hold: hold(sick: true)))
+    }
+
     // MARK: Workouts
 
     func testIllnessStopsEverySourceButLeavesEasyMobility() throws {
@@ -170,6 +184,89 @@ final class TrainingGateTests: XCTestCase {
         XCTAssertNil(check(items, library, source: .coach).leftOut[0], "the coach who set it answers for it")
     }
 
+    // MARK: Pain in the middle of a workout
+
+    /// The live workout's list after the gate answered, as `LiveSessionView.recheck` does it.
+    private func ask(_ queue: inout LiveQueue, _ library: Catalogue, hurting: Set<PainArea>) -> [Int] {
+        let answer = check(queue.items, library, hurting: hurting, done: queue.donePositions)
+        return queue.apply(items: answer.items, leftOut: answer.leftOut)
+    }
+
+    func testSkippingThePainfulExerciseLeavesTheNextOneAlone() throws {
+        let library = try library()
+        var queue = LiveQueue(items: plan(try squats(library) + presses(library)))
+        // "Skip this exercise" with a painful knee: the squat is out for the whole workout, the press is next and open.
+        queue.stop(0, hurt: .knee)
+        _ = ask(&queue, library, hurting: [.knee])
+        XCTAssertEqual(queue.entry(0)?.isClosed, true)
+        XCTAssertEqual(queue.next(after: 0)?.id, 1, "the harmless press was skipped too")
+        XCTAssertEqual(queue.entry(1)?.isClosed, false)
+        XCTAssertFalse(queue.select(0), "the painful squat opens again from the list")
+    }
+
+    func testUndoNeverReopensAnExerciseThatLoadsWhatHurts() throws {
+        let library = try library()
+        var queue = LiveQueue(items: plan(try squats(library) + presses(library)))
+        let sets = try XCTUnwrap(queue.entry(0)).sets
+        for _ in 0..<sets { queue.log(0) }
+        // Finished, then the knee: history, so it isn't left out. Undo takes the set back: it's open again and must be.
+        XCTAssertEqual(ask(&queue, library, hurting: [.knee]), [])
+        queue.unlog(0)
+        XCTAssertEqual(ask(&queue, library, hurting: [.knee]), [0], "Undo brought the squat back with a painful knee")
+        XCTAssertFalse(queue.select(0))
+        XCTAssertEqual(queue.entry(1)?.isClosed, false)
+        // Without pain Undo reopens it as before.
+        XCTAssertEqual(ask(&queue, library, hurting: []), [])
+        XCTAssertTrue(queue.select(0))
+    }
+
+    func testOneMoreSetNeverReopensAnExerciseThatLoadsWhatHurts() throws {
+        let library = try library()
+        var queue = LiveQueue(items: plan(try squats(library) + presses(library)))
+        let sets = try XCTUnwrap(queue.entry(0)).sets
+        for _ in 0..<sets { queue.log(0) }
+        queue.addSets(0, 2)
+        XCTAssertEqual(ask(&queue, library, hurting: [.knee]), [0], "\"two more\" brought the squat back with a painful knee")
+    }
+
+    func testWhileIllOnlyEasyMovementCanBeAddedOrSwappedIn() throws {
+        let library = try library(), ill = hold { $0.illness = .yes }, back = hold { $0.returningFromIllnessDay = 1 }
+        for slug in ["goblet-squat", "box-jump", "burpee"] {
+            guard let item = library.item(slug) else { continue }
+            XCTAssertEqual(TrainingGate.pickRefusal(item, hold: ill), .resting, "ill, and \(slug) could be added to an easy workout")
+            XCTAssertEqual(TrainingGate.pickRefusal(item, hold: back), .resting)
+            XCTAssertNil(TrainingGate.pickRefusal(item, hold: nil), "a healthy athlete adds what they like")
+        }
+        let squat = try XCTUnwrap(library.item(try squats(library)[0])), easy = try XCTUnwrap(library.item(try gentle(library)[0]))
+        XCTAssertEqual(TrainingGate.pickRefusal(squat, hold: ill), .resting)
+        XCTAssertNil(TrainingGate.pickRefusal(easy, hold: ill), "easy mobility stays open")
+        XCTAssertEqual(TrainingGate.pickRefusal(easy, hold: hold(sick: true)), .resting, "a sick day: nothing goes in")
+    }
+
+    // MARK: Performance tests
+
+    func testNoAllOutTestDuringAHoldOrWithPainInWhatItLoads() {
+        let ids = ["jump", "sprint10", "sprint30", "plank", "pushups", "sport.soccer", "sport.ice-hockey"]
+        for id in ids {
+            XCTAssertNil(TestGate.refusal(id, hold: nil, hurting: [], easing: [:]), "\(id): a healthy athlete was stopped")
+            for reason in [hold { $0.headPainToday = true }, hold { $0.illness = .yes }, hold(sick: true), hold { $0.returningFromIllnessDay = 1 }] {
+                XCTAssertNotNil(reason)
+                XCTAssertEqual(TestGate.refusal(id, hold: reason, hurting: [], easing: [:])?.hold, reason, "\(id) ran during \(reason!.reason.rawValue)")
+            }
+            XCTAssertEqual(TestGate.refusal(id, hold: nil, hurting: [.other], easing: [:])?.nothingLeft, .pain)
+        }
+        for id in ["jump", "sprint10", "sprint30"] {
+            for area in [PainArea.hip, .leg, .knee, .ankle] {
+                XCTAssertEqual(TestGate.refusal(id, hold: nil, hurting: [area], easing: [:])?.nothingLeft, .pain, "\(id) with a painful \(area.rawValue)")
+                XCTAssertEqual(TestGate.refusal(id, hold: nil, hurting: [], easing: [area: 9])?.nothingLeft, .painReturn, "\(id): no max effort on day nine")
+            }
+            XCTAssertNil(TestGate.refusal(id, hold: nil, hurting: [.shoulder], easing: [:]))
+        }
+        for area in [PainArea.shoulder, .arm, .chest] { XCTAssertEqual(TestGate.refusal("pushups", hold: nil, hurting: [area], easing: [:])?.nothingLeft, .pain) }
+        XCTAssertNil(TestGate.refusal("pushups", hold: nil, hurting: [.knee], easing: [:]))
+        XCTAssertNotNil(TestGate.refusal("sport.ice-hockey", hold: nil, hurting: [.knee], easing: [:]), "skater hops")
+    }
+
     // MARK: The next weight
 
     private func steadySessions(_ start: Date, days: [Int], kg: Double = 60) -> [ProgressionSession] {
@@ -252,5 +349,83 @@ final class TrainingGateTests: XCTestCase {
                        .init(leftOut: [], blocked: "Chest pain needs checking. Tell an adult now. No training today."))
         XCTAssertEqual(WatchGate.start(loads: [nil], hold: nil, reported: [.knee], reportedAt: 10, acknowledged: nil).leftOut, [0], "an older plan doesn't say what it loads")
         XCTAssertNotNil(WatchGate.start(loads: loads, hold: hold(sick: true), reported: [], reportedAt: nil, acknowledged: nil).blocked)
+    }
+
+    func testARunningWatchWorkoutStopsWhenIllnessIsSaidOnThePhone() {
+        let ill = hold { $0.illness = .yes }, back = hold { $0.returningFromIllnessDay = 1 }
+        XCTAssertFalse(WatchGate.stopsRunning(hold: nil, plan: [], running: ["goblet-squat"]))
+        XCTAssertTrue(WatchGate.stopsRunning(hold: ill, plan: [], running: ["goblet-squat"]), "\"I'm ill\" on the phone, and the full workout went on")
+        XCTAssertTrue(WatchGate.stopsRunning(hold: back, plan: ["easy-bike-ride"], running: ["goblet-squat"]), "a recovery plan doesn't cover the old workout")
+        XCTAssertFalse(WatchGate.stopsRunning(hold: back, plan: ["easy-bike-ride"], running: ["easy-bike-ride"]))
+        XCTAssertTrue(WatchGate.stopsRunning(hold: hold(sick: true), plan: ["easy-bike-ride"], running: ["easy-bike-ride"]))
+    }
+
+    func testOnlyTheHeadAndTheChestEndAWorkoutOnTheWatch() {
+        XCTAssertEqual(PainArea.allCases.filter { WatchGate.endsWorkout($0) }.sorted { $0.rawValue < $1.rawValue }, [.chest, .head])
+    }
+
+    /// The effort page's "Keep training" and the next start read the same answer.
+    func testAHeadSaidOnTheWatchHoldsTheRunningWorkoutBeforeThePhoneAnswers() {
+        for area in PainArea.allCases {
+            let start = WatchGate.start(loads: [[]], hold: nil, reported: [area], reportedAt: 10, acknowledged: nil)
+            XCTAssertEqual(WatchGate.stopReason([area]), [.head, .chest].contains(area) ? start.blocked : nil, "\(area.rawValue)")
+        }
+        XCTAssertNotNil(WatchGate.stopReason([.knee, .head]))
+        XCTAssertNil(WatchGate.stopReason([]))
+    }
+
+    /// Everything said stays: "Somewhere else" can't be placed, so it keeps holding every exercise.
+    func testASecondAreaFromTheWatchNeverDropsSomewhereElse() throws {
+        let library = try library()
+        let said = PainReport.joining(PainReport(day: "2026-12-28", areas: [.other], level: .lot), day: "2026-12-28", areas: [.knee], level: .some)
+        XCTAssertEqual(Set(said.areas), [.knee, .other])
+        XCTAssertEqual(said.level, .lot)
+        let press = try XCTUnwrap(library.item(try presses(library)[0]))
+        XCTAssertTrue(PainFilter.loads(press, areas: Set(said.areas)), "the press opened again")
+    }
+
+    func testAHeadInjuryNeverEndsBeingSick() {
+        let monday = Date(timeIntervalSince1970: 1_000_000), friday = monday.addingTimeInterval(4 * 86_400), sunday = monday.addingTimeInterval(6 * 86_400)
+        let sick = IllnessDuringPause(from: monday, until: friday), open = IllnessDuringPause(from: friday, until: nil)
+        XCTAssertNil(IllnessDuringPause.joined(nil, nil))
+        XCTAssertEqual(IllnessDuringPause.joined(sick, nil), sick, "the pause was set again: the note stays")
+        XCTAssertEqual(IllnessDuringPause.joined(nil, sick), sick)
+        XCTAssertEqual(IllnessDuringPause.joined(sick, IllnessDuringPause(from: friday, until: sunday)), IllnessDuringPause(from: monday, until: sunday))
+        XCTAssertEqual(IllnessDuringPause.joined(IllnessDuringPause(from: monday, until: sunday), sick)?.until, sunday)
+        XCTAssertEqual(IllnessDuringPause.joined(sick, open), IllnessDuringPause(from: monday, until: nil), "until they say they are well")
+        XCTAssertEqual(IllnessDuringPause.joined(open, sick)?.until, nil)
+    }
+
+    /// Log out on the phone: the Watch forgets the athlete, but not pain the phone never got.
+    func testLogOutKeepsUnsentPainForTheSameAthleteOnly() throws {
+        let kept = try XCTUnwrap(WatchGate.afterLogOut(.init(areas: [.head], at: 1_000, athlete: nil), athlete: "a"))
+        XCTAssertEqual(kept, .init(areas: [.head], at: 1_000, athlete: "a"))
+        XCTAssertEqual(WatchGate.standing(kept, athletes: ["a"], acknowledged: nil), .open)
+        XCTAssertEqual(WatchGate.standing(kept, athletes: ["b"], acknowledged: nil), .someoneElse)
+        XCTAssertNil(WatchGate.afterLogOut(.init(areas: [.knee], at: 1_000, athlete: nil), athlete: nil), "nobody knows whose it was")
+        XCTAssertTrue(WatchGate.isNewAthlete(last: "a", athletes: ["b"]), "\"I'm sick\" of the last athlete held the next one")
+        XCTAssertFalse(WatchGate.isNewAthlete(last: "a", athletes: ["a", "account"]), "a guest who signed in is still sick")
+        XCTAssertFalse(WatchGate.isNewAthlete(last: nil, athletes: ["a"]))
+    }
+
+    func testPainFromTheWatchStaysWithTheAthleteWhoSaidIt() {
+        let head = WatchGate.Report(areas: [.head], at: 1_000, athlete: "a")
+        XCTAssertEqual(WatchGate.standing(head, athletes: ["a"], acknowledged: nil), .open)
+        XCTAssertEqual(WatchGate.standing(head, athletes: nil, acknowledged: nil), .open, "no plan yet: it still counts on the wrist")
+        XCTAssertEqual(WatchGate.standing(head, athletes: ["a"], acknowledged: 1_000), .filed)
+        XCTAssertEqual(WatchGate.standing(head, athletes: ["b"], acknowledged: nil), .someoneElse, "another athlete's head injury paused this one")
+        XCTAssertEqual(WatchGate.standing(head, athletes: ["a", "account"], acknowledged: nil), .open, "signing in gives a guest a new id: still their pain")
+        // The phone.
+        XCTAssertTrue(WatchGate.accepts(from: "a", athletes: ["a"]))
+        XCTAssertFalse(WatchGate.accepts(from: "a", athletes: ["b"]))
+        XCTAssertFalse(WatchGate.accepts(from: "a", athletes: []), "logged out: nobody to file it for")
+        XCTAssertFalse(WatchGate.accepts(from: nil, athletes: []))
+        XCTAssertTrue(WatchGate.accepts(from: "a", athletes: nil), "just updated: pain is never dropped for that")
+        XCTAssertTrue(WatchGate.accepts(from: nil, athletes: ["b"]), "an older Watch build sends no name")
+        // Sent again.
+        XCTAssertTrue(WatchGate.resends(head, now: 1_000 + 5 * 86_400), "a head injury the phone never got must still arrive")
+        let nobody = WatchGate.Report(areas: [.knee], at: 1_000, athlete: nil)
+        XCTAssertTrue(WatchGate.resends(nobody, now: 1_000 + 86_400))
+        XCTAssertFalse(WatchGate.resends(nobody, now: 1_000 + 2 * 86_400))
     }
 }

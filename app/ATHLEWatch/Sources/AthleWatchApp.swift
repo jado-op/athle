@@ -283,7 +283,7 @@ struct WatchRootView: View {
             WatchSessionView(items: payload.items, leftOut: WatchPain.start(payload).leftOut, title: payload.sessionTitle ?? "Session", athlete: athlete,
                              sportSlug: payload.sportSlug, usesPounds: payload.usesPounds == true) {
                 showingSession = false
-                WatchSnapshotWriter.write(payload: payload, athlete: athlete)
+                if WatchClear.isClearing { reload() } else { WatchSnapshotWriter.write(payload: payload, athlete: athlete) }
             }
         }
         .fullScreenCover(item: $activity) { chosen in
@@ -307,9 +307,19 @@ struct WatchRootView: View {
         }
     }
 
+    /// The phone logged out: the last athlete's pages close, their workouts go up, then their rows and sign-in are deleted
+    /// (`WatchClear`). A workout on the wrist right now is finished first.
+    private func letGo() {
+        if !showingSession { payload = nil }
+        Task {
+            if await WatchClear.settle(context: modelContext, upload: { await WatchSync.drain(context: modelContext) }) { reload() }
+        }
+    }
+
     /// Adopts whatever the phone last sent: the athlete row the Watch's own
     /// sessions and check-ins attach to, and the token for direct syncing.
     private func reload() {
+        guard !WatchClear.isClearing else { letGo(); return }
         payload = WatchTodayPayload.loadFromDevice()
         pushUps = WatchPushUps.shown(payload)
         // B063: a Watch app left in memory must forget yesterday's reflection.
@@ -325,6 +335,9 @@ struct WatchRootView: View {
         try? modelContext.save()
         if let token = payload.sessionToken {
             try? KeychainTokenStore().save(token)
+        } else {
+            // Signed out on the phone, or a parent hasn't said yes: nothing goes up from here either (PD4).
+            try? KeychainTokenStore().delete()
         }
         WatchSnapshotWriter.write(payload: payload, athlete: athlete)
     }

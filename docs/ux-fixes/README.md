@@ -77,7 +77,7 @@ Full texts: [part 1](https://github.com/jado-op/athle/issues/39#issuecomment-797
 | Points | State |
 |---|---|
 | Tell T1 to T15, engine majors | Fixed on this branch |
-| Safety N5, N6, N23, S1 to S5, S7, S9, S10 | Built and approved as a small separate release on [`fix/safetyrel`](https://github.com/jado-op/athle/tree/fix/safetyrel). Not in this branch yet. Take its commits, don't rebuild them |
+| Safety N5, N6, N23, S1 to S5, S7, S9, S10 | Merged from [`fix/safetyrel`](https://github.com/jado-op/athle/tree/fix/safetyrel) with `fix/safety-in-ux`; one gate for every start. Mac tests (`SafetyGateTests`) and a phone with Watch still to be run |
 | S6 (how long "I'm ill" counts), S11 (same-day clearance) | Decision for Jacob or a physician |
 | Privacy PD1 to PD11 | Open |
 | Tests, translations and build order of his corrections | Never reviewed |
@@ -101,7 +101,7 @@ Five branches were uploaded on 2026-12-26 with Jacob's OK. **If a finding says "
 | [`fix/checkin2`](https://github.com/jado-op/athle/tree/fix/checkin2) | Check-in and evening rebuilt, stopped in the middle (last commit is WIP) | Read the WIP commit, finish, review, merge. Then the Watch lines in `hooks/checkin2.md` |
 | [`fix/campus2`](https://github.com/jado-op/athle/tree/fix/campus2) | Lessons and reader rebuilt, stopped in the middle (last commit is WIP) | Read the WIP commit, finish, review, merge |
 | [`fix/misc`](https://github.com/jado-op/athle/tree/fix/misc) | **Merged 2026-12-27**, reviewed, corrections and hooks built | Nothing |
-| [`fix/safetyrel`](https://github.com/jado-op/athle/tree/fix/safetyrel) | Safety N5, N6, N23, S1 to S5, S7, S9, S10. Reviewed and approved. Separate small release from `a17ef04` | Take its commits into this branch. It goes to master only when Jacob says so. Mac and device test missing |
+| [`fix/safetyrel`](https://github.com/jado-op/athle/tree/fix/safetyrel) | Safety N5, N6, N23, S1 to S5, S7, S9, S10. Reviewed and approved. Separate small release from `a17ef04` | Its rules are in this branch now (`fix/safety-in-ux`): don't merge it again. As a release of its own it goes to master only when Jacob says so. Mac and device test missing |
 
 The first four start from an older state of `claude/ux-fixes`, so expect conflicts with the new Home. In `PracticeCards.swift` keep the version of this branch. Their Mac checks were cancelled on purpose; run the check after the merge. These branches are never deleted either.
 

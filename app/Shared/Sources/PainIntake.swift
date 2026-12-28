@@ -20,10 +20,7 @@ enum PainIntake {
     /// "Pause my training" after a knock to the head: paused until a doctor clears the athlete (Safety Center only).
     static func pauseForHead(also draft: PainDraft? = nil, now: Date = .now) {
         PainStore.set(PainDraft.head(day: DayKey.of(now), existing: PainStore.report(on: now), also: draft?.unsaved ?? [], level: draft?.level), on: now)
-        if DayStatusStore.status() != .concussion {
-            DayStatusStore.set(.concussion, days: nil)
-            HealthShare.send(kind: "paused")
-        }
+        if DayStatusStore.pauseForHead([.head]) { HealthShare.send(kind: "paused") }
         changed()
     }
 
@@ -71,6 +68,7 @@ enum PainIntake {
     static func endIllness(now: Date = .now) {
         IllnessStore.set(.no, on: now)
         if DayStatusStore.status() == .sick { DayStatusStore.set(.active, days: nil) }
+        DayStatusStore.endIllnessDuringPause()
         IllnessReturn.markRecovered(on: now)
         changed()
     }
