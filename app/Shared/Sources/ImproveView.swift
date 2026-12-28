@@ -356,6 +356,7 @@ struct SkillPlanView: View {
             if !isSaved { Image(systemName: "chevron.down").font(.caption.weight(.semibold)).accessibilityHidden(true) }
         }
         .foregroundStyle(AppTheme.ink)
+        #if os(iOS)
         if !isSaved {
             Menu {
                 ForEach(upcomingGames) { game in
@@ -368,6 +369,10 @@ struct SkillPlanView: View {
         } else {
             label
         }
+        #else
+        // The Watch compiles this file too and has no `Menu`.
+        label
+        #endif
     }
 
     private func dayCard(_ day: GeneratedSession, index: Int) -> some View {
@@ -436,7 +441,7 @@ struct SkillPlanView: View {
 
     /// What the skill depends on, what to expect and the best exercises: for whoever wants the reasons.
     private func why(_ block: GeneratedSkillBlock) -> some View {
-        DisclosureGroup {
+        FoldGroup("Why these exercises?") {
             VStack(alignment: .leading, spacing: Space.m) {
                 Text(block.realisticExpectation)
                     .font(.footnote)
@@ -489,10 +494,6 @@ struct SkillPlanView: View {
                 }
             }
             .padding(.top, Space.s)
-        } label: {
-            Text("Why these exercises?")
-                .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
-                .foregroundStyle(AppTheme.ink)
         }
         .cardStyle()
     }
