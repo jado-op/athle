@@ -339,9 +339,12 @@ public enum PlanComparison {
                                    .hardLegCardio, .deloadWeek, .firstSessionsBack]
         var out: [String] = []
         for date in about {
-            let after = Set(after.day(date, calendar: calendar)?.workout?.reasons ?? [])
-            // Open pain leads: a comparison that doesn't name it reads as if the change had settled it.
-            if after.contains(.painReported), let pain, !out.contains(pain) { out.insert(pain, at: 0) }
+            let shown = after.day(date, calendar: calendar)
+            let after = Set(shown?.workout?.reasons ?? [])
+            // Open pain leads: a comparison that doesn't name it reads as if the change had settled it. Practice and games have
+            // no workout of ours whose reasons could name it, but the athlete goes there with it.
+            let goesWithIt = shown.map { day in day.workout == nil && day.items.contains { $0.kind == .practice || $0.kind == .game } } ?? false
+            if after.contains(.painReported) || goesWithIt, let pain, !out.contains(pain) { out.insert(pain, at: 0) }
             for rule in rules where after.contains(rule) {
                 if let words = PlanExplanation.because([rule], event: event), !out.contains(words) { out.append(words) }
             }

@@ -120,6 +120,17 @@ final class PlanComparisonTests: XCTestCase {
         XCTAssertEqual(PlanComparison.stillCounts(a, plan(workout()), about: [today], pain: "Pain: Knee"), [])
     }
 
+    /// Seen in the film of the page: "Pain: Knee" went away as soon as the preview was the team practice, with the knee still sore.
+    func testOpenPainStaysNamedOnAPracticeOrGameDay() {
+        for kind in [TrainingCalendar.Item.Kind.practice, .game] {
+            let day = PlanSnapshot(days: [.init(date: today, items: [.init(kind: kind, state: .planned, title: "Team practice")])])
+            XCTAssertEqual(PlanComparison.stillCounts(day, day, about: [today], pain: "Pain: Knee"), ["Pain: Knee"])
+            XCTAssertEqual(PlanComparison.stillCounts(day, day, about: [today]), [])
+        }
+        let rest = plan(nil)
+        XCTAssertEqual(PlanComparison.stillCounts(rest, rest, about: [today], pain: "Pain: Knee"), [])
+    }
+
     func testALaterAnswerReplacesTheEarlierOne() {
         XCTAssertEqual(said(.minutes(25)).id, said(.minutes(40)).id)
         XCTAssertEqual(said(.noGym).id, said(.equipment(["band"])).id)
