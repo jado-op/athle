@@ -70,6 +70,8 @@ Read against `master` (`5ac4cbc`) and Jacob's `claude/ux-fixes` (`4971bba`) on 2
 | **I** | A new phone without a connection: the planned day keeps its name, nothing says "0 min" or offers to start an empty workout, and the exercises are asked for again when the app comes back | `a5d41ef` without its `DayChangesTests` part, listeners from `225bb8a` | Ours only. After H (three translated lines) |
 | **J** | An explanation only names what the finished workout holds: no "pulling comes first" over ten easy minutes, no "0 min of work" | `8f0bad2` | Ours only. After H (two translated lines) |
 | **K** | Tell: "the gym is open" against "the gym is closed" is asked, not decided; unused words stand before the button; "Das Gym ist zu" is understood | `9abca42` | With F (same screen) |
+| **L** | Tell loses nothing in a longer message: a time beside another change, "an hour and 15 minutes", a limit until Friday, a game "now on Sunday", dumbbells although the gym is closed | `30f048d` | After K |
+| **M** | Undo is whole inside a longer note; an own workout that needs more time or equipment than was said steps aside for that day; a moved game stays the same game and never appears twice next to the calendar's | `1eb602a` | With F, after L. Three translated lines |
 | – | Studies, prototypes, pictures | `docs/project-zero`, `docs/project-one` | Never together with app code |
 
 Joining this whole branch with Jacob's touches the same lines in nine files (`TellView`, `WorkoutTabView`, `LiveSessionView`, `GymStore`, `GymFocus`, `PlanStore`, the simulator, two test lists). Hours of work, not a rebuild.
