@@ -3163,6 +3163,7 @@
 "It's gone" = "Se ha ido";
 "It's information, not a verdict. ATHLE asks how you feel when your heart and your other signs agree, and only your answer changes the plan. Feeling ill, dizzy or short of breath is always a reason to stop and see a doctor." = "Es información, no un veredicto. ATHLE pregunta cómo te sientes cuando tu pulso y tus otras señales coinciden, y solo tu respuesta cambia el plan. Sentirte enfermo, mareado o con falta de aire siempre es motivo para parar y ver a un médico.";
 "It's late" = "Es tarde";
+"It's late in the day, so this is slow, easy movement, not training." = "Ya es tarde, así que esto es movimiento lento y suave, no entrenamiento.";
 "It's not true for me — delete it" = "No es verdad para mí: elimínalo";
 "It's on WADA's in-competition list." = "Está en la lista de WADA de sustancias prohibidas en competición.";
 "It's one of burnout's three signs, with exhaustion and feeling you achieve nothing." = "Es una de las tres señales del agotamiento, junto con el cansancio extremo y sentir que no logras nada.";
@@ -3684,7 +3685,6 @@
 "Mobility is controlled, usable range." = "La movilidad es rango controlado y utilizable.";
 "Mobility isn't flexibility" = "La movilidad no es flexibilidad";
 "Mobility is…" = "La movilidad es…";
-"Mobility with a purpose: %@." = "Movilidad con un propósito: %@.";
 "Mobility work for the joints that need range; strength and control work for the joints that need stability. Most good programmes include both." = "Trabajo de movilidad para las articulaciones que necesitan rango; trabajo de fuerza y control para las que necesitan estabilidad. La mayoría de los buenos programas incluyen ambos.";
 "Mobility, stretching and breathing" = "Movilidad, estiramientos y respiración";
 "Moderate" = "Moderado";
@@ -4732,6 +4732,7 @@
 "Range change does not establish injury prevention." = "Un cambio de rango no demuestra la prevención de lesiones.";
 "Range for the areas your sport loads most." = "Rango en las zonas que más carga tu deporte.";
 "Range for your %@, which your sport loads." = "Movilidad para las zonas que tu deporte carga: %@.";
+"Range of motion only: nothing here is meant to tire you." = "Solo movilidad: nada de esto está pensado para cansarte.";
 "Range session" = "Sesión de rango";
 "Range without strength is hard to use and may not protect you. That's why good mobility work often looks like slow, controlled movements and strength at the end of your range." = "El rango sin fuerza es difícil de usar y puede no protegerte. Por eso el buen trabajo de movilidad suele ser movimientos lentos y controlados y fuerza al final de tu rango.";
 "Range you can control yourself" = "Rango que puedes controlar tú";
@@ -6271,6 +6272,7 @@
 "Thirst shows up late" = "La sed aparece tarde";
 "This briefing teaches; it doesn't diagnose. If something hurts, or something feels heavy for a while, talk to a parent, your coach or a doctor." = "Este informe enseña; no diagnostica. Si algo duele, o algo se siente pesado durante un tiempo, habla con un familiar, tu entrenador o un médico.";
 "This code has expired" = "Este código ha caducado";
+"This comes before your main session today, so it only gets you ready." = "Esto va antes de tu sesión principal de hoy, así que solo te prepara.";
 "This goes with it, it doesn't cause it. Read only against your own usual, on this phone." = "Esto va junto con ello, no lo causa. Se lee solo frente a tu propio valor habitual, en este teléfono.";
 "This is a job for your athletic trainer, doctor or a sports dietitian, not guesswork. Regular meals and snacks around training are the usual starting point. Ask a grown-up you trust to help you book the visit." = "Esto es trabajo de tu fisioterapeuta deportivo, tu médico o un dietista deportivo, no de adivinar. Las comidas y snacks regulares en torno al entrenamiento son el punto de partida habitual. Pide a un adulto de confianza que te ayude a pedir la cita.";
 "This is happening to me: open my check-in" = "Esto me está pasando: abrir mi check-in";

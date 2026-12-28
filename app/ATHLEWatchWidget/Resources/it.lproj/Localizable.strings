@@ -3163,6 +3163,7 @@
 "It's gone" = "È sparito";
 "It's information, not a verdict. ATHLE asks how you feel when your heart and your other signs agree, and only your answer changes the plan. Feeling ill, dizzy or short of breath is always a reason to stop and see a doctor." = "È un’informazione, non un verdetto. ATHLE ti chiede come ti senti quando il tuo battito e gli altri segnali concordano, e solo la tua risposta cambia il piano. Sentirsi male, con vertigini o senza fiato è sempre un motivo per fermarsi e andare dal medico.";
 "It's late" = "È tardi";
+"It's late in the day, so this is slow, easy movement, not training." = "È tardi, quindi questo è movimento lento e leggero, non allenamento.";
 "It's not true for me — delete it" = "Non è vero per me: eliminalo";
 "It's on WADA's in-competition list." = "È nella lista WADA delle sostanze vietate in gara.";
 "It's one of burnout's three signs, with exhaustion and feeling you achieve nothing." = "È uno dei tre segni del burnout, insieme a esaurimento e sensazione di non ottenere nulla.";
@@ -3684,7 +3685,6 @@
 "Mobility is controlled, usable range." = "La mobilità è un’escursione controllata e utilizzabile.";
 "Mobility isn't flexibility" = "La mobilità non è flessibilità";
 "Mobility is…" = "La mobilità è…";
-"Mobility with a purpose: %@." = "Mobilità con uno scopo: %@.";
 "Mobility work for the joints that need range; strength and control work for the joints that need stability. Most good programmes include both." = "Lavoro di mobilità per le articolazioni che hanno bisogno di escursione; lavoro di forza e controllo per quelle che hanno bisogno di stabilità. La maggior parte dei buoni programmi include entrambi.";
 "Mobility, stretching and breathing" = "Mobilità, stretching e respirazione";
 "Moderate" = "Moderato";
@@ -4732,6 +4732,7 @@
 "Range change does not establish injury prevention." = "Un cambiamento di ampiezza non stabilisce la prevenzione degli infortuni.";
 "Range for the areas your sport loads most." = "Ampiezza per le zone che il tuo sport sollecita di più.";
 "Range for your %@, which your sport loads." = "Mobilità per le zone che il tuo sport sollecita: %@.";
+"Range of motion only: nothing here is meant to tire you." = "Solo mobilità: niente qui è pensato per stancarti.";
 "Range session" = "Sessione di ampiezza";
 "Range without strength is hard to use and may not protect you. That's why good mobility work often looks like slow, controlled movements and strength at the end of your range." = "Un'ampiezza senza forza è difficile da usare e può non proteggerti. Per questo un buon lavoro di mobilità spesso consiste in movimenti lenti e controllati e in forza a fine escursione.";
 "Range you can control yourself" = "Un'ampiezza che sai controllare";
@@ -6271,6 +6272,7 @@
 "Thirst shows up late" = "La sete arriva tardi";
 "This briefing teaches; it doesn't diagnose. If something hurts, or something feels heavy for a while, talk to a parent, your coach or a doctor." = "Questo briefing insegna; non diagnostica. Se qualcosa fa male, o qualcosa sembra pesante per un po', parlane con un genitore, il tuo allenatore o un medico.";
 "This code has expired" = "Questo codice è scaduto";
+"This comes before your main session today, so it only gets you ready." = "Questo viene prima della tua sessione principale di oggi, quindi serve solo a prepararti.";
 "This goes with it, it doesn't cause it. Read only against your own usual, on this phone." = "Va insieme, non lo causa. Letto solo rispetto al tuo valore abituale, su questo telefono.";
 "This is a job for your athletic trainer, doctor or a sports dietitian, not guesswork. Regular meals and snacks around training are the usual starting point. Ask a grown-up you trust to help you book the visit." = "È un compito per il tuo fisioterapista sportivo, il medico o un dietista sportivo, non per tirare a indovinare. Pasti e spuntini regolari intorno all'allenamento sono di solito il punto di partenza. Chiedi a un adulto di cui ti fidi di aiutarti a prenotare la visita.";
 "This is happening to me: open my check-in" = "Mi sta succedendo: apri il mio check-in";

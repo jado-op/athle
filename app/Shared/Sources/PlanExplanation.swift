@@ -188,9 +188,14 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         // 5. Why these exercises?
         let byBlock = Dictionary(grouping: items.filter { $0.block != nil }, by: { $0.block! })
         let exercises = SessionBlock.allCases.compactMap { block -> String? in
-            guard let picked = byBlock[block], let first = picked.first else { return nil }
-            let names = picked.compactMap { catalogue.item($0.itemSlug)?.name }
-            return "\(AppLanguage.t(block.title)) — \(list(names)): \(AppLanguage.t(first.rationale))"
+            guard let picked = byBlock[block], !picked.isEmpty else { return nil }
+            // Each exercise with the reason it was picked for: the first one's reason isn't everyone's.
+            var whys: [String] = []
+            for item in picked where !whys.contains(item.rationale) { whys.append(item.rationale) }
+            let told = whys.map { why in
+                "\(list(picked.filter { $0.rationale == why }.compactMap { catalogue.item($0.itemSlug)?.name })): \(AppLanguage.t(why))"
+            }
+            return "\(AppLanguage.t(block.title)) — \(told.joined(separator: " "))"
         }
         add("Why these exercises?", exercises.joined(separator: "\n"))
         // 6. Why this order?
@@ -250,8 +255,6 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         if easing.count > 1 { behind.append(contentsOf: easing.dropFirst()) }
         if strength, r.contains(.firstSessionsBack) { behind.append(tr("Your first strength sessions back are a bit lighter: muscles get sorest after the first one, and they adapt fast — by the third session you're back to full.")) }
         if strength, r.contains(.taper) { behind.append(tr("A tournament or meet is coming: half the sets at the same weights, so you arrive strong and fresh.")) }
-        if r.contains(.noSafeConditioning) { behind.append(tr("Every conditioning option today would load what hurts or needs kit you don't have, so this is easy movement instead. Conditioning comes back when it fits again.")) }
-        if r.contains(.nothingToTrain) { behind.append(tr("What this session would train either loads what hurts or needs kit you don't have today, so this is easy movement instead.")) }
         if r.contains(.jumpsYesterday) { behind.append(tr("You jumped yesterday. Today's fast work is throws, because legs need about 48 hours between jump sessions.")) }
         if r.contains(.landingsCapped) { behind.append(tr("Jumps are capped at what you're ready to land in one session; more come as your training age grows.")) }
         if !behind.isEmpty { add("What's behind it?", behind.joined(separator: " ")) }
@@ -357,7 +360,16 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         case .primer: return tr("The day before competition: short, fast and light, so you feel sharp — not tired.")
         case .conditioning: return r.contains(.sportProvidesConditioning) ? tr("Practice gives some conditioning, but not the kind your sport needs most.") : tr("Your sport's practice doesn't build the fitness you need, so it's programmed here.")
         case .recovery: return tr("Hard days only work if easy days are really easy.")
-        case .mobility: return tr("Mobility with a purpose: \((d.mobilityPurpose ?? .targeted).title.lowercased()).")
+        case .mobility:
+            // The planned session couldn't be trained: that is the reason, before anything about mobility.
+            if r.contains(.nothingToTrain) { return tr("What this session would train either loads what hurts or needs kit you don't have today, so this is easy movement instead.") }
+            if r.contains(.noSafeConditioning) { return tr("Every conditioning option today would load what hurts or needs kit you don't have, so this is easy movement instead. Conditioning comes back when it fits again.") }
+            switch d.mobilityPurpose ?? .targeted {
+            case .preTraining: return tr("This comes before your main session today, so it only gets you ready.")
+            case .targeted: return tr("Range of motion only: nothing here is meant to tire you.")
+            case .recovery: return tr("Hard days only work if easy days are really easy.")
+            case .eveningDownshift: return tr("It's late in the day, so this is slow, easy movement, not training.")
+            }
         case .travel: return tr("No gym on the road, so bodyweight strength keeps the habit.")
         case .rest: return tr("Rest is when the body adapts to the training.")
         }

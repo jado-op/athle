@@ -210,6 +210,25 @@ final class WorkoutEngineTests: XCTestCase {
         XCTAssertEqual(build(low, sport: "tennis").1.explanation?.summary, "Because you reported pain, your training is reduced today.")
     }
 
+    /// "Range for your hip flexors" stood behind seven exercises, an ankle one and a shoulder one among them.
+    func testEveryExerciseIsNamedWithTheReasonItWasPickedFor() throws {
+        for sport in ["tennis", "soccer", "swimming-diving"] {
+            for readiness in [ReadinessLevel.normal, .low] {
+                let today = day(sport, phase: .offSeason, readiness: readiness)
+                let session = build(today, sport: sport).1
+                let answer = try XCTUnwrap(session.explanation?.parts.first { $0.question == "Why these exercises?" }?.answer)
+                for item in session.items where item.block != nil {
+                    let name = try XCTUnwrap(Self.catalogue.item(item.itemSlug)?.name)
+                    // What follows the names this one stands with is its own reason.
+                    let told = answer.components(separatedBy: name).dropFirst().contains { rest in
+                        rest.range(of: ": ").map { rest[$0.upperBound...].hasPrefix(item.rationale) } ?? false
+                    }
+                    XCTAssertTrue(told, "\(name) (\(item.rationale)): \(answer)")
+                }
+            }
+        }
+    }
+
     // Lower-body patterns alternate through the week.
     func testMainLowerPatternAlternates() {
         let afterSquat = RecentLoad(days: [DayLoad(daysAgo: 2, lowerPattern: "squat", upperPattern: "push", sessionType: .gymDevelopment)])

@@ -3163,6 +3163,7 @@
 "It's gone" = "Sumiu";
 "It's information, not a verdict. ATHLE asks how you feel when your heart and your other signs agree, and only your answer changes the plan. Feeling ill, dizzy or short of breath is always a reason to stop and see a doctor." = "É informação, não um veredito. O ATHLE pergunta como você se sente quando o seu coração e seus outros sinais concordam, e só a sua resposta muda o plano. Sentir-se doente, tonto ou sem ar é sempre motivo para parar e procurar um médico.";
 "It's late" = "Está tarde";
+"It's late in the day, so this is slow, easy movement, not training." = "Já é tarde, então isto é movimento lento e leve, não treino.";
 "It's not true for me — delete it" = "Isso não é verdade para mim: excluir";
 "It's on WADA's in-competition list." = "Está na lista da WADA para uso em competição.";
 "It's one of burnout's three signs, with exhaustion and feeling you achieve nothing." = "É um dos três sinais do burnout, junto com exaustão e a sensação de não realizar nada.";
@@ -3684,7 +3685,6 @@
 "Mobility is controlled, usable range." = "Mobilidade é amplitude controlada e utilizável.";
 "Mobility isn't flexibility" = "Mobilidade não é flexibilidade";
 "Mobility is…" = "Mobilidade é…";
-"Mobility with a purpose: %@." = "Mobilidade com um propósito: %@.";
 "Mobility work for the joints that need range; strength and control work for the joints that need stability. Most good programmes include both." = "Trabalho de mobilidade para as articulações que precisam de amplitude; trabalho de força e controle para as que precisam de estabilidade. A maioria dos bons programas inclui os dois.";
 "Mobility, stretching and breathing" = "Mobilidade, alongamento e respiração";
 "Moderate" = "Moderado";
@@ -4732,6 +4732,7 @@
 "Range change does not establish injury prevention." = "Mudança de amplitude não comprova prevenção de lesões.";
 "Range for the areas your sport loads most." = "Amplitude para as áreas que seu esporte mais exige.";
 "Range for your %@, which your sport loads." = "Amplitude para as regiões que seu esporte exige: %@.";
+"Range of motion only: nothing here is meant to tire you." = "Só mobilidade: nada aqui é para cansar você.";
 "Range session" = "Sessão de amplitude";
 "Range without strength is hard to use and may not protect you. That's why good mobility work often looks like slow, controlled movements and strength at the end of your range." = "Amplitude sem força é difícil de usar e pode não proteger você. Por isso um bom trabalho de mobilidade costuma ser movimentos lentos e controlados e força no fim da sua amplitude.";
 "Range you can control yourself" = "Amplitude que você controla sozinho";
@@ -6271,6 +6272,7 @@
 "Thirst shows up late" = "A sede aparece tarde";
 "This briefing teaches; it doesn't diagnose. If something hurts, or something feels heavy for a while, talk to a parent, your coach or a doctor." = "Este briefing ensina; não diagnostica. Se algo dói, ou algo pesa por um tempo, converse com um responsável, seu treinador ou um médico.";
 "This code has expired" = "Este código expirou";
+"This comes before your main session today, so it only gets you ready." = "Isto vem antes da sua sessão principal de hoje, então só prepara você.";
 "This goes with it, it doesn't cause it. Read only against your own usual, on this phone." = "Isso anda junto, não causa. Lido só em relação ao seu próprio normal, neste iPhone.";
 "This is a job for your athletic trainer, doctor or a sports dietitian, not guesswork. Regular meals and snacks around training are the usual starting point. Ask a grown-up you trust to help you book the visit." = "Isso é trabalho para o seu fisioterapeuta esportivo, um médico ou um nutricionista esportivo, não para adivinhação. Refeições e lanches regulares em torno do treino são o ponto de partida habitual. Peça a um adulto de confiança que ajude você a marcar a consulta.";
 "This is happening to me: open my check-in" = "Isso está acontecendo comigo: abrir meu check-in";
