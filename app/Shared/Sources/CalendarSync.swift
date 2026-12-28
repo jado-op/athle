@@ -73,6 +73,13 @@ enum CalendarSync {
                 if existing.isHome == game.isAway { existing.isHome = !game.isAway }
                 if existing.notes != notes { existing.notes = notes }
             } else {
+                // The calendar has caught up with a move the athlete told first: one competition, with the calendar's time and place.
+                if let copy = athlete.competitions.first(where: { !$0.isDeleted && $0.id.hasPrefix(movedPrefix) && $0.kind == kind
+                    && calendar.isDate($0.date, inSameDayAs: game.start) }) {
+                    CompetitionStore.carry(from: copy.id, to: id)
+                    CompetitionStore.forget(copy.id)
+                    context.delete(copy)
+                }
                 context.insert(Competition(id: id, sportSlug: sportSlug, date: game.start, kind: kind,
                                            isHome: !game.isAway, notes: notes, athlete: athlete))
             }
@@ -81,6 +88,11 @@ enum CalendarSync {
     }
 
     static let idPrefix = "cal-"
+    /// A calendar's competition the athlete moved to another day before the calendar did.
+    static let movedPrefix = "moved-"
+
+    /// From a calendar, or moved from one.
+    static func isFromCalendar(_ id: String) -> Bool { id.hasPrefix(idPrefix) || id.hasPrefix(movedPrefix) }
 
     static func competitionID(for event: ScheduleEvent) -> String {
         idPrefix + SHA256.hash(data: Data(event.id.utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()

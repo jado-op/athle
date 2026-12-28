@@ -529,10 +529,28 @@ enum TodayEngine {
         return (SessionPlanner.decide(day), day)
     }
 
+    /// The athlete's own version of a workout, for that day: theirs, exactly as they made it, unless they said they have less
+    /// time or other equipment than it needs. Then that day gets one that fits, and theirs stays saved.
+    static func ownVersion(_ slot: PlanSlot, on date: Date, catalogue: Catalogue) -> CustomWorkout? {
+        guard let mine = PlanCustomizationStore.load().workout(for: slot) else { return nil }
+        // Without the exercises nothing else could be built.
+        guard isAvailable(catalogue) else { return mine }
+        let told = AthleteContextStore.signals(on: date)
+        return mine.fits(minutes: told.minutes, equipment: told.equipment ?? (NoGymDays.contains(date) ? ["none"] : nil), catalogue: catalogue) ? mine : nil
+    }
+
+    /// The workout built in place of their own version says so.
+    static func insteadOfOwn(_ session: GeneratedSession?, _ slot: PlanSlot?, on date: Date, catalogue: Catalogue) -> GeneratedSession? {
+        guard var session, let slot, PlanCustomizationStore.load().workout(for: slot) != nil,
+              ownVersion(slot, on: date, catalogue: catalogue) == nil else { return session }
+        session.explanation?.setOwnAside()
+        return session
+    }
+
     /// The athlete's own version of a workout wins; then the engine; then the old builder.
     static func workout(_ mode: WorkoutMode, athlete: Athlete, sessions: [Session], catalogue: Catalogue,
                         context: WorkoutModeContext, plannedGymDay: Bool) -> GeneratedSession? {
-        if let mine = PlanCustomizationStore.load().workout(for: .mode(mode)), !mine.items.isEmpty {
+        if let mine = ownVersion(.mode(mode), on: .now, catalogue: catalogue), !mine.items.isEmpty {
             return allowedToday(mine.session(date: .now, catalogue: catalogue), athlete: athlete, catalogue: catalogue)
         }
         let type: SessionType
@@ -543,7 +561,7 @@ enum TodayEngine {
         case .travel: type = .travel
         }
         if let built = session(type, athlete: athlete, sessions: sessions, catalogue: catalogue, plannedGymDay: plannedGymDay) {
-            return built
+            return insteadOfOwn(built, .mode(mode), on: .now, catalogue: catalogue)
         }
         return isAvailable(catalogue) ? nil
             : WorkoutModeBuilder.build(mode, context).flatMap { allowedToday($0, athlete: athlete, catalogue: catalogue) }
@@ -598,8 +616,8 @@ enum TodayEngine {
             }
             return built(.afterPractice)
         }
-        // The athlete's own version of this gym day stays exactly theirs.
-        if let planned, let slot = planned.slot, PlanCustomizationStore.load().workout(for: .gym(slot)) != nil {
+        // The athlete's own version of this gym day stays exactly theirs, as long as it fits what they said about today.
+        if let planned, let slot = planned.slot, ownVersion(.gym(slot), on: .now, catalogue: catalogue) != nil {
             return (mode: WorkoutMode.gymDay, session: old(planned))
         }
         // The engine decides: a development day, a primer before a game, recovery, conditioning, or rest.
@@ -609,7 +627,7 @@ enum TodayEngine {
             if planned == nil, let type = pick?.decision?.sessionType, type == .conditioning {
                 OptionalSessionStore.recordOffer(type, calendar: calendar)
             }
-            return pick.map { (mode: WorkoutMode.gymDay, session: $0) }
+            return insteadOfOwn(pick, planned?.slot.map { .gym($0) }, on: .now, catalogue: catalogue).map { (mode: WorkoutMode.gymDay, session: $0) }
         }
         return planned.map { (mode: WorkoutMode.gymDay, session: old($0)) }
     }

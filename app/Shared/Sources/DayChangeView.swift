@@ -186,6 +186,12 @@ struct DayChangeView: View {
                             .foregroundStyle(AppTheme.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    if todayNote(preview) == nil, now?.explanation?.ownIsSetAside == true {
+                        Text("Your own version stays saved. This one is built to fit.")
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if offersMovement(preview) {
                         Text("Easy movement stays there if you feel like it.")
                             .font(.subheadline)
@@ -248,7 +254,11 @@ struct DayChangeView: View {
         if todayNote(preview) != nil { return preview.differences.isEmpty ? nil : tr("Only the days ahead change.") }
         guard isNew else { return tr("Your plan as it is") }
         if said.isEmpty, preview.changesNothing { return tr("The plan stays the same without it.") }
-        if preview.changesNothing { return tooShort(preview) == nil ? tr("It already fits what you said.") : nil }
+        if preview.changesNothing {
+            // Never "it fits" about a workout that is longer than the time there is.
+            if let minutesSaid, let now, now.minutes > minutesSaid { return tooShort(preview) == nil ? tr("Your plan as it is") : nil }
+            return tr("It already fits what you said.")
+        }
         guard moved else { return tr("Only the days ahead change.") }
         guard let was else { return tr("Before: no workout") }
         return tr("Before: \(AppLanguage.t(was.title)), \(was.minutes) min")

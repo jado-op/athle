@@ -285,6 +285,20 @@ public enum AthleteContext {
         return Array(out.suffix(120))
     }
 
+    /// Takes notes back that were `added` and opens the ones they `replaced`. Nil when one of the added ones was changed or
+    /// answered since: then the athlete's later word stays. One that only ran out counts as untouched: a day inside a
+    /// longer note leaves an early part behind it, and that part can already be over.
+    public static func takingBack(added: [UUID], replaced: [UUID], in events: [AthleteContextEvent]) -> [AthleteContextEvent]? {
+        let mine = events.filter { added.contains($0.id) }
+        guard mine.count == added.count, mine.allSatisfy({ [.open, .expired].contains($0.status) }) else { return nil }
+        return events.filter { !added.contains($0.id) }.map { event in
+            guard replaced.contains(event.id), event.status == .superseded else { return event }
+            var open = event
+            open.status = .open
+            return open
+        }
+    }
+
     /// The athlete answered a follow-up: back to normal resolves it.
     public static func answering(_ answer: ContextQuestion.Answer, to id: UUID, in events: [AthleteContextEvent], now: Date,
                                  calendar: Calendar = .current) -> [AthleteContextEvent] {

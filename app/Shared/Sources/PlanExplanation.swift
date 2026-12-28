@@ -12,6 +12,15 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
     /// The answer that comes from the twin (it links to the Twin page).
     public static let twinQuestion = "What does your twin change?"
 
+    /// The athlete made their own version of this workout and it doesn't fit what they said about the day.
+    public static let ownQuestion = "Where is your own version?"
+    public var ownIsSetAside: Bool { parts.contains { $0.question == Self.ownQuestion } }
+    mutating func setOwnAside() {
+        guard !ownIsSetAside else { return }
+        parts.insert(Part(question: Self.ownQuestion,
+                          answer: tr("It needs more time or other equipment than you have that day, so this one is built to fit. Yours stays saved.")), at: 0)
+    }
+
     /// One or two sentences shown on the workout.
     public var summary: String
     /// The ten questions, answered (§9), for "More about this plan".

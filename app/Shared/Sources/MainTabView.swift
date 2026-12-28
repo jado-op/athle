@@ -579,7 +579,7 @@ enum WeeklyPlan {
         // (its games, school and season); the athlete's own versions stay theirs.
         if let aligned, TodayEngine.isAvailable(catalogue) {
             let rebuilt = aligned.sessions.map { planned -> GeneratedSession in
-                if let slot = planned.slot, custom.workout(for: .gym(slot)) != nil { return planned }
+                if let slot = planned.slot, TodayEngine.ownVersion(.gym(slot), on: planned.date, catalogue: catalogue) != nil { return planned }
                 // On a practice day the strength session follows practice (the same one Today shows).
                 let practiceDay = PracticeSchedule.hasPractice(on: planned.date, calendar: calendar)
                 // The day before a game and the day after it the engine decides, as it will on the day: asking for a gym
@@ -592,7 +592,7 @@ enum WeeklyPlan {
                                                       sessions: athlete.sessions, catalogue: catalogue,
                                                       date: planned.date, plannedGymDay: true, offered: false) else { return planned }
                 built.slot = planned.slot
-                return built
+                return TodayEngine.insteadOfOwn(built, planned.slot.map { .gym($0) }, on: planned.date, catalogue: catalogue) ?? built
             }
             var week = GeneratedWeek(phase: aligned.phase, weekStart: aligned.weekStart, sessions: rebuilt)
             // Exam weeks: two sessions at most (each already shorter from the engine).

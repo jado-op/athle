@@ -26,31 +26,35 @@ struct PlannedGame: Codable, Equatable {
         let kind = CompetitionKind(rawValue: game.kind) ?? .game
         if DaySandbox.isOpen {
             var games = of(athlete)
-            if let same = games.firstIndex(where: { calendar.isDate($0.date, inSameDayAs: game.at) && $0.kind == kind }) {
+            if game.moved == nil, let same = games.firstIndex(where: { calendar.isDate($0.date, inSameDayAs: game.at) && $0.kind == kind }) {
                 if game.hasTime { games[same].date = game.at }
             } else {
-                games.append(PlannedGame(id: "tried-\(game.at.timeIntervalSince1970)", date: game.at, kind: kind, isHome: true))
+                games.append(PlannedGame(id: "tried-\(game.at.timeIntervalSince1970)", date: game.at, kind: kind, isHome: game.moved?.isHome ?? true))
             }
             tryOut(games)
             return
         }
-        if let same = athlete.competitions.first(where: { calendar.isDate($0.date, inSameDayAs: game.at) && $0.kind == kind }) {
+        if game.moved == nil, let same = athlete.competitions.first(where: { calendar.isDate($0.date, inSameDayAs: game.at) && $0.kind == kind }) {
             if game.hasTime { CalendarSync.keepAthleteVersion(of: same); same.date = game.at }
             if let note = game.note, !note.isEmpty { same.notes = note }
         } else {
-            athlete.modelContext?.insert(Competition(sportSlug: athlete.activeSport?.sportSlug ?? "general", date: game.at, kind: kind,
-                                                     isHome: true, notes: game.note, athlete: athlete))
+            // Moved by the athlete before their calendar shows it: marked, so the calendar's own copy takes its place later.
+            let id = game.moved.map { CalendarSync.isFromCalendar($0.id) } == true ? CalendarSync.movedPrefix + UUID().uuidString : UUID().uuidString
+            athlete.modelContext?.insert(Competition(id: id, sportSlug: game.moved?.sport ?? athlete.activeSport?.sportSlug ?? "general", date: game.at,
+                                                     kind: kind, isHome: game.moved?.isHome ?? true, notes: game.note, athlete: athlete))
+            if let moved = game.moved { CompetitionStore.carry(from: moved.id, to: id) }
         }
         try? athlete.modelContext?.save()
     }
 
-    @MainActor static func remove(on day: Date, for athlete: Athlete, calendar: Calendar = .current) {
+    /// All competitions of that day, or the one with `id`.
+    @MainActor static func remove(on day: Date, id: String? = nil, for athlete: Athlete, calendar: Calendar = .current) {
         if DaySandbox.isOpen {
-            tryOut(of(athlete).filter { !calendar.isDate($0.date, inSameDayAs: day) })
+            tryOut(of(athlete).filter { !calendar.isDate($0.date, inSameDayAs: day) || (id != nil && $0.id != id) })
             return
         }
         guard let context = athlete.modelContext else { return }
-        for game in athlete.competitions.filter({ calendar.isDate($0.date, inSameDayAs: day) }) {
+        for game in athlete.competitions.filter({ calendar.isDate($0.date, inSameDayAs: day) && (id == nil || $0.id == id) }) {
             CalendarSync.removeForAthlete(game, context: context, calendar: calendar)
         }
         try? context.save()

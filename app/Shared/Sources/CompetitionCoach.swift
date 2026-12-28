@@ -153,6 +153,13 @@ public enum CompetitionStore {
         defaults.set(try? JSONEncoder().encode(all), forKey: outlooksKey)
     }
 
+    /// The same competition under another id (moved to another day): what the athlete thinks of it stays with it.
+    static func carry(from old: String, to new: String, _ defaults: UserDefaults = .standard) {
+        if var outlook = outlooks(defaults)[old] { outlook.id = new; save(outlook, defaults) }
+        if var evening = evenings(defaults)[old] { evening.id = new; save(evening, defaults) }
+        if var result = results(defaults)[old] { result.id = new; save(result, defaults) }
+    }
+
     // The evening after a game (its own answers until a result exists).
 
     static let eveningsKey = "mindset.gameEvenings"

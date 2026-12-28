@@ -3141,6 +3141,7 @@
 "It lowers contamination risk — nothing more." = "Il réduit le risque de contamination — rien de plus.";
 "It lowers heart rate" = "Il abaisse la fréquence cardiaque";
 "It makes muscles bigger" = "Il grossit les muscles";
+"It needs more time or other equipment than you have that day, so this one is built to fit. Yours stays saved." = "Elle demande plus de temps ou un autre matériel que ce que tu as ce jour-là, alors celle-ci est faite pour convenir. La tienne reste enregistrée.";
 "It read a %@ wrong — fix it" = "Il a mal lu un %@ — corrige-le";
 "It read a workout wrong — fix it" = "Il a mal lu un entraînement — corrige-le";
 "It tells us how to plan your next days. Not sure? Save without a rating." = "Cela nous aide à planifier tes prochains jours. Pas sûr ? Enregistre sans note.";
@@ -6995,6 +6996,7 @@
 "Where do I find the link?" = "Où trouver le lien ?";
 "Where does it hurt?" = "Où as-tu mal ?";
 "Where is most creatine research done?" = "Où se fait la plupart de la recherche sur la créatine ?";
+"Where is your own version?" = "Où est ta propre version ?";
 "Where the symptoms are" = "Où sont les symptômes";
 "Where the time goes: %@." = "Où va le temps : %@.";
 "Where to get them" = "Où les trouver";
@@ -7531,6 +7533,7 @@
 "Your own plan" = "Ton propre plan";
 "Your own progress is the fair comparison." = "Ta propre progression est la comparaison juste.";
 "Your own read — how you rate it, not a prediction." = "Ton propre avis — comment tu le notes, pas une prédiction.";
+"Your own version stays saved. This one is built to fit." = "Ta propre version reste enregistrée. Celle-ci est faite pour convenir.";
 "Your own words for doing, effort, resetting and preparing." = "Tes propres mots pour agir, l'effort, se remettre à zéro et se préparer.";
 "Your parent said no, so everything stays on this phone. Your training works the same." = "Ton parent a dit non, donc tout reste sur ce téléphone. Ton entraînement fonctionne pareil.";
 "Your phone and your attention" = "Ton téléphone et ton attention";

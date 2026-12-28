@@ -159,6 +159,7 @@ enum DayChanges {
             keep(shown.changes, athlete: athlete, minutesBefore: shown.instead.map(\.minutesBefore) ?? shown.before.day(.now)?.workout?.minutes,
                  minutesAfter: shown.after.day(.now)?.workout?.minutes)
         }
+        if let record = shown.instead { forgetReminders(record) }
         PlanStore.shared.rebuild(for: athlete, announce: false)
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
         return .kept
@@ -190,6 +191,9 @@ enum DayChanges {
             PracticeOverride.set(on, on: DayKey.of(day, calendar: calendar))
             DayChoiceStore.told(day, practice: on)
         case .minutes(let minutes):
+            // Time to train is the later word on "can't train" and on a rest day chosen in the check-in.
+            if BusyDays.contains(day, calendar: calendar) { BusyDays.toggle(day, calendar: calendar) }
+            if DayChoiceStore.answer(on: day, calendar: calendar)?.choices.contains(.rest) == true { DayChoiceStore.forget(on: day, calendar: calendar) }
             told(AthleteContextEvent(createdAt: change.saidAt, from: day, until: day, kind: .time, source: .tellATHLE,
                                      reported: [change.title], minutes: minutes), calendar: calendar)
         case .noGym:
@@ -204,10 +208,12 @@ enum DayChanges {
             guard let athlete else { return }
             DayChoiceStore.told(day, game: true)
             PlannedGame.add(game, for: athlete, calendar: calendar)
-        case .noGame:
+        case .noGame(_, let id):
             guard let athlete else { return }
-            DayChoiceStore.gameRemoved(on: day, calendar: calendar)
-            PlannedGame.remove(on: day, for: athlete, calendar: calendar)
+            // Another one that day stays, and the day stays a game day.
+            let others = PlannedGame.of(athlete).contains { calendar.isDate($0.date, inSameDayAs: day) && id != nil && $0.id != id }
+            if !others { DayChoiceStore.gameRemoved(on: day, calendar: calendar) }
+            PlannedGame.remove(on: day, id: id, for: athlete, calendar: calendar)
         }
     }
 
@@ -344,9 +350,21 @@ enum DayChanges {
     @discardableResult
     static func undo(_ record: Record, athlete: Athlete) -> Bool {
         let whole = takeBack(record, athlete: athlete)
+        forgetReminders(record)
         PlanStore.shared.rebuild(for: athlete, announce: false)
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
         return whole
+    }
+
+    /// The days without a gym this record told and that have one again: their reminders go too.
+    static func daysWithGymAgain(_ record: Record) -> [Date] {
+        record.changes.filter { $0.what == .noGym && !NoGymDays.contains($0.day) && DayStatusStore.status(on: $0.day).trainsAsPlanned }.map(\.day)
+    }
+
+    private static func forgetReminders(_ record: Record) {
+        #if canImport(UserNotifications)
+        AwayReminders.cancel(days: daysWithGymAgain(record))
+        #endif
     }
 
     @discardableResult
@@ -370,14 +388,8 @@ enum DayChanges {
         }
         let events = AthleteContextStore.all
         if !record.added.isEmpty {
-            let mine = events.filter { record.added.contains($0.id) }
-            if mine.count == record.added.count, mine.allSatisfy({ $0.status == .open }) {
-                AthleteContextStore.all = events.filter { !record.added.contains($0.id) }.map { event in
-                    guard record.replaced.contains(event.id), event.status == .superseded else { return event }
-                    var open = event
-                    open.status = .open
-                    return open
-                }
+            if let back = AthleteContext.takingBack(added: record.added, replaced: record.replaced, in: events) {
+                AthleteContextStore.all = back
             } else {
                 whole = false
             }

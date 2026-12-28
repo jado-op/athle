@@ -31,7 +31,8 @@ struct TellView: View {
         let id = UUID()
         let changes: [DayChange]
         var replacing: DayChanges.Record?
-        let away: [(day: Date, kind: String)]
+        /// Days away were said: reminders are asked for.
+        var away = false
     }
     /// A told workout was saved as training (shown on the done screen).
     @State private var savedWorkout = false
@@ -83,7 +84,9 @@ struct TellView: View {
             }) { asked in
                 DayChangeView(athlete: athlete, starting: asked.changes, replacing: asked.replacing) {
                     #if canImport(UserNotifications)
-                    if remind, !asked.away.isEmpty { Task { await AwayReminders.schedule(days: asked.away) } }
+                    // What was kept, not what was said: a day can be changed or taken out on the page.
+                    let away = DayChanges.last?.changes.filter { $0.what == .noGym }.map { (day: $0.day, kind: "noGym") } ?? []
+                    if remind, asked.away, !away.isEmpty { Task { await AwayReminders.schedule(days: away) } }
                     #endif
                     keptDay = true
                     onChanged()
@@ -242,14 +245,54 @@ struct TellView: View {
 
     /// Everything this message changes, a moved competition looked up in the athlete's own list.
     private func allChanges(_ parsed: TellParser.Result) -> [TellParser.Proposal] {
-        let moves = parsed.moves + parsed.needs.compactMap { need in
-            guard need.kind == .newGameDay, let to = answeredDay[need.sentence] else { return nil }
-            return TellParser.Move(from: need.day, to: to, hasTime: false, kind: need.competition, sentence: need.sentence)
-        }
         let times = parsed.needs.compactMap { need in
             answeredMinutes[need.sentence].map { TellParser.Proposal.time(day: need.day ?? .now, minutes: $0) }
         }
-        return changes(moves.flatMap { TellParser.moved($0, known: athlete.competitions.map(\.date)) } + parsed.proposals + times)
+        return changes(moves(parsed).flatMap { move in
+            TellParser.moved(move, known: [movedCompetition(move)].compactMap { $0?.date })
+        } + parsed.proposals + times)
+    }
+
+    /// Competitions that change their day, with the days the athlete added when asked.
+    private func moves(_ parsed: TellParser.Result) -> [TellParser.Move] {
+        parsed.moves + parsed.needs.compactMap { need in
+            guard need.kind == .newGameDay, let to = answeredDay[need.sentence] else { return nil }
+            return TellParser.Move(from: need.day, to: to, hasTime: false, kind: need.competition, sentence: need.sentence)
+        }
+    }
+
+    /// The competition that was meant: on the day that was said, else the next one; of the kind that was said when there is one.
+    private func movedCompetition(_ move: TellParser.Move) -> Competition? {
+        let calendar = Calendar.current, today = calendar.startOfDay(for: .now)
+        let upcoming = athlete.competitions.filter { $0.date >= today }.sorted { $0.date < $1.date }
+        let there = move.from.map { day in upcoming.filter { calendar.isDate($0.date, inSameDayAs: day) } } ?? upcoming
+        return there.first { $0.kind == Self.stored(move.kind) } ?? there.first
+    }
+
+    private static func stored(_ word: TellParser.CompetitionWord) -> CompetitionKind {
+        switch word {
+        case .game: .game
+        case .tournament: .tournament
+        case .meet: .meet
+        }
+    }
+
+    /// Which competitions stay the same one on another day: only when both halves of the move are still ticked.
+    private func carried(_ proposals: [TellParser.Proposal]) -> [(old: Competition, to: Date)] {
+        let calendar = Calendar.current
+        return moves(result).compactMap { move in
+            guard let old = movedCompetition(move),
+                  proposals.contains(where: { if case .competitionOff(let day) = $0 { calendar.isDate(day, inSameDayAs: old.date) } else { false } }),
+                  proposals.contains(where: { if case .competition(let day, _, _, _) = $0 { day == move.to } else { false } }) else { return nil }
+            return (old, move.to)
+        }
+    }
+
+    /// The competition a "called off" is about when several are on that day: the one that moves, else the first, which the
+    /// row names. The others stay.
+    private func calledOff(_ day: Date) -> Competition? {
+        let that = athlete.competitions.filter { Calendar.current.isDate($0.date, inSameDayAs: day) }.sorted { $0.date < $1.date }
+        return moves(result).lazy.compactMap { movedCompetition($0) }.first { old in that.contains { $0.id == old.id } } ?? that.first
     }
 
     /// The proposals, a span ("holiday Friday until Monday") as one row per
@@ -327,7 +370,7 @@ struct TellView: View {
                     // Only about the day (practice, time, gym): the real before and after first, then the athlete decides.
                     Button {
                         writing = false
-                        trying = Trying(changes: day, away: chosen.compactMap { if case .noGym(let from, _) = $0 { (day: from, kind: "noGym") } else { nil } })
+                        trying = Trying(changes: day, away: chosen.contains { awayKind($0) != nil })
                     } label: { HeroCTALabel("See what changes") }
                         .buttonStyle(.primary)
                         .accessibilityIdentifier("tell-look")
@@ -439,7 +482,7 @@ struct TellView: View {
                 Headline([.strong(DayChanges.facts(moved)), .soft(" "), .soft(tr("Your last change, moved."))], size: 28)
                 Button {
                     writing = false
-                    trying = Trying(changes: moved, replacing: last, away: [])
+                    trying = Trying(changes: moved, replacing: last)
                 } label: { HeroCTALabel("See what changes") }
                     .buttonStyle(.primary)
                     .accessibilityIdentifier("tell-look")
@@ -740,9 +783,11 @@ struct TellView: View {
         case .pushUps(let date, let count):
             return tr("\(count) push-ups · \(relative(date))")
         case .competitionOff(let date):
-            let stored = athlete.competitions.first { Calendar.current.isDate($0.date, inSameDayAs: date) }?.kind
+            let several = athlete.competitions.filter { Calendar.current.isDate($0.date, inSameDayAs: date) }.count > 1
+            let gone = calledOff(date), stored = gone?.kind
             let kind = stored == .tournament ? "tournament" : stored == .meet ? kindWord(.meet) : kindWord(.game)
-            return tr("Remove the \(kind) · \(day(date, time: false))")
+            // Several that day: the time says which one.
+            return tr("Remove the \(kind) · \(several ? day(gone?.date ?? date, time: true) : day(date, time: false))")
         case .wellAgain:
             return tr("Back to training — not sick anymore")
         }
@@ -858,6 +903,20 @@ struct TellView: View {
             guard let changes = Self.dayChanges(proposal, sport: athlete.activeSport?.sportSlug), changes.allSatisfy({ DayChanges.covers($0.day) }) else { return nil }
             out += changes
         }
+        let calendar = Calendar.current
+        for index in out.indices {
+            guard case .noGame(let word, _) = out[index].what, let gone = calledOff(out[index].day) else { continue }
+            out[index].what = .noGame(word, id: gone.id)
+        }
+        for move in carried(proposals) {
+            for index in out.indices {
+                guard case .game(var game) = out[index].what, calendar.isDate(out[index].day, inSameDayAs: move.to) else { continue }
+                game.kind = move.old.kind.rawValue
+                game.note = game.note ?? move.old.notes
+                game.moved = .init(id: move.old.id, isHome: move.old.isHome, sport: move.old.sportSlug)
+                out[index].what = .game(game)
+            }
+        }
         // Two competitions on one day are two facts: the page holds one per day, so both are applied as they were said.
         let games = out.filter(\.what.isGame)
         guard Set(games.map(\.id)).count == games.count else { return nil }
@@ -908,15 +967,25 @@ struct TellView: View {
         var statusLines: [String] = []
         var pastStatus = false
         let before = planLine()
+        // Read before anything is taken out: a moved competition keeps what the athlete had on it.
+        let moving = carried(ordered).map { move in
+            DayChange.Game(kind: move.old.kind.rawValue, word: "", at: move.to, hasTime: true, note: move.old.notes,
+                           moved: .init(id: move.old.id, isHome: move.old.isHome, sport: move.old.sportSlug))
+        }
+        let off = Dictionary(ordered.compactMap { proposal -> (Date, String)? in
+            guard case .competitionOff(let day) = proposal, let gone = calledOff(day) else { return nil }
+            return (day, gone.id)
+        }, uniquingKeysWith: { first, _ in first })
         for proposal in ordered {
             switch proposal {
             case .competition(let date, let kind, let note, _):
-                let stored: CompetitionKind = switch kind {
-                case .game: .game
-                case .tournament: .tournament
-                case .meet: .meet
-                }
+                let stored = Self.stored(kind)
                 DayChoiceStore.told(date, game: true)
+                if let game = moving.first(where: { $0.at == date }) {
+                    PlannedGame.add(game, for: athlete)
+                    lines.append(title(proposal))
+                    continue
+                }
                 // Told again ("match Saturday 4pm"): the one already there gets the time and note.
                 if let same = athlete.competitions.first(where: { calendar.isDate($0.date, inSameDayAs: date) && $0.kind == stored }) {
                     if case .competition(_, _, _, true) = proposal { CalendarSync.keepAthleteVersion(of: same); same.date = date }
@@ -1037,9 +1106,8 @@ struct TellView: View {
                 PushUpStore.save(log)
             case .competitionOff(let date):
                 let line = title(proposal)
-                let gone = athlete.competitions.filter { calendar.isDate($0.date, inSameDayAs: date) }
-                guard !gone.isEmpty else { continue }
-                for competition in gone { CalendarSync.removeForAthlete(competition, context: modelContext) }
+                guard let gone = athlete.competitions.first(where: { $0.id == off[date] }) else { continue }
+                CalendarSync.removeForAthlete(gone, context: modelContext)
                 try? modelContext.save()
                 lines.append(line.replacingOccurrences(of: "Remove the", with: "Removed the"))
                 continue

@@ -15,7 +15,8 @@ public struct DayChange: Codable, Equatable, Sendable, Identifiable {
         /// A competition that day.
         case game(Game)
         /// The competition that day is off. The word is the sport's own ("Match").
-        case noGame(String)
+        /// With the competition's id when one of several is meant.
+        case noGame(String, id: String? = nil)
 
         /// A game is about the calendar; the other answers are about the time and place to train.
         public var isGame: Bool {
@@ -35,8 +36,16 @@ public struct DayChange: Codable, Equatable, Sendable, Identifiable {
         public var at: Date
         public var hasTime: Bool
         public var note: String?
-        public init(kind: String, word: String, at: Date, hasTime: Bool, note: String? = nil) {
-            self.kind = kind; self.word = word; self.at = at; self.hasTime = hasTime; self.note = note
+        /// The competition that moves here: it stays the same one, home or away and in the athlete's own words.
+        public var moved: Moved?
+        public struct Moved: Codable, Equatable, Hashable, Sendable {
+            public var id: String
+            public var isHome: Bool
+            public var sport: String?
+            public init(id: String, isHome: Bool, sport: String? = nil) { self.id = id; self.isHome = isHome; self.sport = sport }
+        }
+        public init(kind: String, word: String, at: Date, hasTime: Bool, note: String? = nil, moved: Moved? = nil) {
+            self.kind = kind; self.word = word; self.at = at; self.hasTime = hasTime; self.note = note; self.moved = moved
         }
     }
     public enum Source: String, Codable, Sendable { case tapped, tellATHLE }
@@ -76,7 +85,7 @@ public struct DayChange: Codable, Equatable, Sendable, Identifiable {
         case .cantTrain: tr("Can't train")
         case .game(let game):
             game.hasTime ? tr("\(AppLanguage.t(game.word)) at \(game.at.formatted(date: .omitted, time: .shortened))") : AppLanguage.t(game.word)
-        case .noGame(let word): tr("\(AppLanguage.t(word)) is off")
+        case .noGame(let word, _): tr("\(AppLanguage.t(word)) is off")
         }
     }
 
@@ -99,7 +108,7 @@ public struct DayChange: Codable, Equatable, Sendable, Identifiable {
         case .equipment: tr("Because of the equipment you have.")
         case .cantTrain: tr("Because you can't train.")
         case .game(let game): tr("Because of the new day: \(AppLanguage.t(game.word)).")
-        case .noGame(let word): tr("Because it is off: \(AppLanguage.t(word)).")
+        case .noGame(let word, _): tr("Because it is off: \(AppLanguage.t(word)).")
         }
     }
 }

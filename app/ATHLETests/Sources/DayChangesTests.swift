@@ -307,6 +307,64 @@ final class DayChangesTests: XCTestCase {
         for offset in 0...4 { XCTAssertEqual(told(.equipment, on: day(offset)).map(\.equipment), [["dumbbell"]], "after undo, day +\(offset)") }
     }
 
+    func testUndoWorksInsideANoteThatBeganBeforeToday() throws {
+        _ = try athlete()
+        AthleteContextStore.add(AthleteContextEvent(createdAt: day(-2), from: day(-2), until: day(4), kind: .equipment, source: .tellATHLE,
+                                                    reported: ["Only dumbbells"], equipment: ["dumbbell"]))
+        DayChanges.keep([DayChange(.equipment(["none"]), day: day(0))])
+        XCTAssertEqual(told(.equipment, on: day(0)).map(\.equipment), [["none"]])
+        XCTAssertTrue(DayChanges.takeBack(try XCTUnwrap(DayChanges.last)), "the part that is over is not a newer answer")
+        for offset in [0, 1, 4] { XCTAssertEqual(told(.equipment, on: day(offset)).map(\.equipment), [["dumbbell"]], "after undo, day +\(offset)") }
+    }
+
+    /// "I can't train today. … Actually I have 30 minutes."
+    func testTimeToTrainIsTheLaterWordOnADayOff() async throws {
+        let library = try library(), athlete = try athlete()
+        BusyDays.toggle(day(0))
+        DayChoiceStore.set(DayAnswer(choices: [.rest]))
+        let shown = await DayChanges.preview([DayChange(.minutes(30), day: day(0))], athlete: athlete, catalogue: library)
+        XCTAssertTrue(BusyDays.contains(day(0)), "looking changed the day")
+        guard case .kept = await DayChanges.confirm(shown, athlete: athlete, catalogue: library) else { return XCTFail("not kept") }
+        XCTAssertFalse(BusyDays.contains(day(0)))
+        XCTAssertNil(DayChoiceStore.answer())
+        XCTAssertEqual(plan(athlete, library), shown.after)
+        XCTAssertTrue(DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete))
+        XCTAssertTrue(BusyDays.contains(day(0)))
+        XCTAssertEqual(DayChoiceStore.answer()?.choices, [.rest])
+    }
+
+    func testRemindersGoOnlyForDaysThatHaveAGymAgain() throws {
+        _ = try athlete()
+        DayChanges.keep([DayChange(.noGym, day: day(1)), DayChange(.noGym, day: day(2)), DayChange(.minutes(20), day: day(3))])
+        let record = try XCTUnwrap(DayChanges.last)
+        XCTAssertEqual(DayChanges.daysWithGymAgain(record), [], "still without a gym: the reminders stay")
+        XCTAssertTrue(DayChanges.takeBack(record))
+        XCTAssertEqual(DayChanges.daysWithGymAgain(record), [day(1), day(2)])
+    }
+
+    // MARK: The athlete's own version of a workout
+
+    /// Theirs as long as it fits what they said about the day; saved either way.
+    func testTheirOwnVersionFollowsTheTimeAndTheGym() throws {
+        let library = try library()
+        PlanCustomizationStore.setWorkout(nil, for: .gym(0))
+        defer { PlanCustomizationStore.setWorkout(nil, for: .gym(0)) }
+        _ = try athlete()
+        let squat = try XCTUnwrap(library.itemsBySlug.values.filter { $0.equipment.contains("barbell") }.min { $0.slug < $1.slug })
+        let mine = CustomWorkout(title: "My leg day", items: [CustomItem(itemSlug: squat.slug, dose: Dose(kind: "reps", sets: 5, reps: 5), restSec: 180)])
+        PlanCustomizationStore.setWorkout(mine, for: .gym(0))
+        func now() -> CustomWorkout? { TodayEngine.ownVersion(.gym(0), on: day(0), catalogue: library) }
+        XCTAssertEqual(now()?.title, "My leg day", "nothing was said")
+        DayChanges.keep([DayChange(.minutes(5), day: day(0))])
+        XCTAssertNil(now(), "it takes longer than the time there is")
+        XCTAssertNotNil(TodayEngine.ownVersion(.gym(0), on: day(1), catalogue: library), "only that day")
+        DayChanges.takeBack(try XCTUnwrap(DayChanges.last))
+        XCTAssertNotNil(now())
+        DayChanges.keep([DayChange(.noGym, day: day(0))])
+        XCTAssertNil(now(), "a barbell without a gym")
+        XCTAssertNotNil(PlanCustomizationStore.load().workout(for: .gym(0)), "it stays saved")
+    }
+
     // MARK: A competition moved, one answer taken back, meant for another day
 
     private func compete(_ athlete: Athlete, on offset: Int, id: String = "game-1") throws {
@@ -347,6 +405,52 @@ final class DayChangesTests: XCTestCase {
         XCTAssertTrue(DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete))
         XCTAssertEqual(games(athlete), before, "the game lost its day, its note or its id (its results hang on it)")
         XCTAssertEqual(plan(athlete, library), original)
+    }
+
+    /// The one that moves keeps what the athlete had on it, and another competition that day stays where it is.
+    func testAMovedCompetitionStaysTheSameOne() async throws {
+        let library = try library(), athlete = try athlete()
+        try compete(athlete, on: 1)
+        athlete.modelContext?.insert(Competition(id: "cup", sportSlug: "soccer", date: day(1).addingTimeInterval(10 * 3600), kind: .tournament, athlete: athlete))
+        try athlete.modelContext?.save()
+        CompetitionStore.save(CompetitionOutlook(id: "game-1", chance: 70))
+        defer { CompetitionStore.forget("game-1") }
+        let before = games(athlete)
+        let move = [DayChange(.noGame("Match", id: "game-1"), day: day(1)),
+                    DayChange(.game(.init(kind: "GAME", word: "Match", at: day(4).addingTimeInterval(12 * 3600), hasTime: false, note: "vs North",
+                                          moved: .init(id: "game-1", isHome: false, sport: "soccer"))), day: day(4))]
+        let shown = await DayChanges.preview(move, athlete: athlete, catalogue: library)
+        guard case .kept = await DayChanges.confirm(shown, athlete: athlete, catalogue: library) else { return XCTFail("not kept") }
+        XCTAssertEqual(plan(athlete, library), shown.after)
+        XCTAssertTrue(athlete.competitions.contains { $0.id == "cup" }, "the tournament went with the match")
+        let new = try XCTUnwrap(athlete.competitions.first { $0.kind == .game })
+        XCTAssertEqual([new.notes, DayKey.of(new.date)], ["vs North", DayKey.of(day(4))])
+        XCTAssertFalse(new.isHome, "an away match became a home match")
+        XCTAssertEqual(CompetitionStore.outlooks()[new.id]?.chance, 70)
+        CompetitionStore.forget(new.id)
+        XCTAssertTrue(DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete))
+        XCTAssertEqual(games(athlete), before)
+    }
+
+    /// The athlete says it first, the calendar follows: one match, not two.
+    func testTheCalendarCatchesUpWithAMoveTheAthleteTold() throws {
+        let athlete = try athlete(), context = try XCTUnwrap(athlete.modelContext)
+        func feed(_ offset: Int) -> ScheduleEvent {
+            ScheduleEvent(id: "feed-\(offset)", title: "Game vs. Tigers", start: day(offset).addingTimeInterval(15 * 3600), kind: .game)
+        }
+        let old = CalendarSync.competitionID(for: feed(2)), new = CalendarSync.competitionID(for: feed(3))
+        defer { ScheduleStore.hiddenGameIDs.remove(old); CompetitionStore.forget(new) }
+        CalendarSync.applyGames(ImportedSchedule(byFeed: ["feed": [feed(2)]]), athlete: athlete, context: context)
+        CompetitionStore.save(CompetitionOutlook(id: old, chance: 60))
+        DayChanges.keep([DayChange(.noGame("Match", id: old), day: day(2)),
+                         DayChange(.game(.init(kind: "GAME", word: "Match", at: day(3).addingTimeInterval(12 * 3600), hasTime: false,
+                                               moved: .init(id: old, isHome: true, sport: "soccer"))), day: day(3))], athlete: athlete)
+        CalendarSync.applyGames(ImportedSchedule(byFeed: ["feed": [feed(2)]]), athlete: athlete, context: context)
+        XCTAssertEqual(athlete.competitions.map { DayKey.of($0.date) }, [DayKey.of(day(3))], "the calendar's old day came back")
+        CalendarSync.applyGames(ImportedSchedule(byFeed: ["feed": [feed(3)]]), athlete: athlete, context: context)
+        XCTAssertEqual(athlete.competitions.map(\.id), [new], "the same match is there twice")
+        XCTAssertEqual(CompetitionStore.outlooks()[new]?.chance, 60)
+        CompetitionStore.forget(old)
     }
 
     /// The safety rules see the game where it would be, not where it is stored: a practice today and a game tomorrow leave no

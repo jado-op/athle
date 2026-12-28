@@ -3141,6 +3141,7 @@
 "It lowers contamination risk — nothing more." = "汚染のリスクを下げるだけで、それ以上ではありません。";
 "It lowers heart rate" = "心拍数を下げる";
 "It makes muscles bigger" = "筋肉を大きくする";
+"It needs more time or other equipment than you have that day, so this one is built to fit. Yours stays saved." = "その日の時間や器具では足りないため、これは条件に合わせて組まれています。自分のバージョンは保存されたままです。";
 "It read a %@ wrong — fix it" = "%@を間違って読み取りました — 修正する";
 "It read a workout wrong — fix it" = "ワークアウトを間違って読み取りました — 修正する";
 "It tells us how to plan your next days. Not sure? Save without a rating." = "この先の計画に使います。わからなければ、評価なしで保存できます。";
@@ -6995,6 +6996,7 @@
 "Where do I find the link?" = "リンクはどこにありますか？";
 "Where does it hurt?" = "どこが痛みますか？";
 "Where is most creatine research done?" = "クレアチンの研究は、主にどこで行われていますか？";
+"Where is your own version?" = "自分で作ったバージョンはどこ？";
 "Where the symptoms are" = "症状のある場所";
 "Where the time goes: %@." = "時間の内訳：%@。";
 "Where to get them" = "どこで手に入るか";
@@ -7531,6 +7533,7 @@
 "Your own plan" = "あなた自身のプラン";
 "Your own progress is the fair comparison." = "公平な比較は、自分自身の進歩です。";
 "Your own read — how you rate it, not a prediction." = "あなた自身の読み。どう評価するかであって、予測ではありません。";
+"Your own version stays saved. This one is built to fit." = "自分で作ったバージョンは保存されたままです。これは条件に合わせて組まれています。";
 "Your own words for doing, effort, resetting and preparing." = "する、強度、リセット、準備についての、あなた自身の言葉。";
 "Your parent said no, so everything stays on this phone. Your training works the same." = "保護者が同意しなかったので、すべてこのiPhoneにとどまります。トレーニングは同じように使えます。";
 "Your phone and your attention" = "あなたのスマホと注意力";

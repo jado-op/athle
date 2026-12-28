@@ -78,9 +78,9 @@ struct WorkoutTabView: View {
     private var gymSession: (session: GeneratedSession, isToday: Bool)? {
         let sessions = week?.sessions ?? []
         if let today = sessions.first(where: { calendar.isDateInToday($0.date) }) {
-            let own = today.slot.map { PlanCustomizationStore.load().workout(for: .gym($0)) != nil } ?? false
+            let own = today.slot.map { TodayEngine.ownVersion(.gym($0), on: .now, catalogue: catalogue) != nil } ?? false
             if !own, let built = TodayEngine.session(nil, athlete: athlete, sessions: athlete.sessions, catalogue: catalogue, plannedGymDay: true) {
-                return (built, true)
+                return (TodayEngine.insteadOfOwn(built, today.slot.map { .gym($0) }, on: .now, catalogue: catalogue) ?? built, true)
             }
             return (adjusted(today), true)
         }
@@ -768,6 +768,8 @@ struct WorkoutTabView: View {
             return (session, kind(mode), slot(for: mode, session: session), false)
         }
         guard let planned = week?.sessions.first(where: { calendar.isDate($0.date, inSameDayAs: day) }) else { return nil }
+        // Built in place of their own version for that day: an edit here changes this workout, not the saved one.
+        if planned.explanation?.ownIsSetAside == true { return (planned, .gym, nil, false) }
         let yours = planned.slot.map { custom.workout(for: .gym($0)) != nil } ?? false
         return (adjusted(planned), .gym, planned.slot.map { PlanSlot.gym($0) }, yours)
     }
@@ -916,7 +918,7 @@ struct WorkoutTabView: View {
     }
 
     private func slot(for mode: WorkoutMode, session: GeneratedSession) -> PlanSlot? {
-        mode == .gymDay ? session.slot.map { PlanSlot.gym($0) } : PlanSlot.mode(mode)
+        session.explanation?.ownIsSetAside == true ? nil : mode == .gymDay ? session.slot.map { PlanSlot.gym($0) } : PlanSlot.mode(mode)
     }
 
     private func editAction(for box: PreviewBox) -> (() -> Void)? {

@@ -3141,6 +3141,7 @@
 "It lowers contamination risk — nothing more." = "Riduce il rischio di contaminazione, niente di più.";
 "It lowers heart rate" = "Abbassa la frequenza cardiaca";
 "It makes muscles bigger" = "Rende i muscoli più grandi";
+"It needs more time or other equipment than you have that day, so this one is built to fit. Yours stays saved." = "Richiede più tempo o altri attrezzi di quelli che hai quel giorno, quindi questa è fatta su misura. La tua resta salvata.";
 "It read a %@ wrong — fix it" = "Ha letto male un %@: correggilo";
 "It read a workout wrong — fix it" = "Ha letto male un workout: correggilo";
 "It tells us how to plan your next days. Not sure? Save without a rating." = "Ci aiuta a pianificare i tuoi prossimi giorni. Non sei sicuro? Salva senza valutazione.";
@@ -6995,6 +6996,7 @@
 "Where do I find the link?" = "Dove trovo il link?";
 "Where does it hurt?" = "Dove fa male?";
 "Where is most creatine research done?" = "Dove si fa la maggior parte della ricerca sulla creatina?";
+"Where is your own version?" = "Dov'è la tua versione?";
 "Where the symptoms are" = "Dove sono i sintomi";
 "Where the time goes: %@." = "Dove va il tempo: %@.";
 "Where to get them" = "Dove trovarli";
@@ -7531,6 +7533,7 @@
 "Your own plan" = "Il tuo piano personale";
 "Your own progress is the fair comparison." = "Il tuo progresso è il confronto giusto.";
 "Your own read — how you rate it, not a prediction." = "La tua lettura: come la valuti, non una previsione.";
+"Your own version stays saved. This one is built to fit." = "La tua versione resta salvata. Questa è fatta su misura per ciò che hai detto.";
 "Your own words for doing, effort, resetting and preparing." = "Le tue parole per fare, impegno, reset e preparazione.";
 "Your parent said no, so everything stays on this phone. Your training works the same." = "Il tuo genitore ha detto no, quindi tutto resta su questo telefono. Il tuo allenamento funziona uguale.";
 "Your phone and your attention" = "Il tuo telefono e la tua attenzione";

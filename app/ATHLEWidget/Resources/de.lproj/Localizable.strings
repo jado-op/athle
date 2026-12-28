@@ -3141,6 +3141,7 @@
 "It lowers contamination risk — nothing more." = "Es senkt das Risiko von Verunreinigung — mehr nicht.";
 "It lowers heart rate" = "Es senkt die Herzfrequenz";
 "It makes muscles bigger" = "Es macht Muskeln größer";
+"It needs more time or other equipment than you have that day, so this one is built to fit. Yours stays saved." = "Sie braucht mehr Zeit oder andere Geräte, als du an dem Tag hast. Deshalb ist diese hier passend gebaut. Deine bleibt gespeichert.";
 "It read a %@ wrong — fix it" = "Es hat ein %@ falsch gelesen — korrigieren";
 "It read a workout wrong — fix it" = "Es hat ein Workout falsch gelesen — korrigieren";
 "It tells us how to plan your next days. Not sure? Save without a rating." = "Damit planen wir deine nächsten Tage. Nicht sicher? Speichere ohne Bewertung.";
@@ -6995,6 +6996,7 @@
 "Where do I find the link?" = "Wo finde ich den Link?";
 "Where does it hurt?" = "Wo tut es weh?";
 "Where is most creatine research done?" = "Wo wird am meisten zu Kreatin geforscht?";
+"Where is your own version?" = "Wo ist deine eigene Version?";
 "Where the symptoms are" = "Wo die Symptome sind";
 "Where the time goes: %@." = "Wohin die Zeit geht: %@.";
 "Where to get them" = "Wo du sie bekommst";
@@ -7531,6 +7533,7 @@
 "Your own plan" = "Dein eigener Plan";
 "Your own progress is the fair comparison." = "Dein eigener Fortschritt ist der faire Vergleich.";
 "Your own read — how you rate it, not a prediction." = "Deine eigene Einschätzung – wie du es bewertest, keine Vorhersage.";
+"Your own version stays saved. This one is built to fit." = "Deine eigene Version bleibt gespeichert. Diese hier passt zu dem, was du gesagt hast.";
 "Your own words for doing, effort, resetting and preparing." = "Deine eigenen Worte fürs Machen, Anstrengen, Zurücksetzen und Vorbereiten.";
 "Your parent said no, so everything stays on this phone. Your training works the same." = "Dein Elternteil hat Nein gesagt, deshalb bleibt alles auf diesem Handy. Dein Training funktioniert genauso.";
 "Your phone and your attention" = "Dein Handy und deine Aufmerksamkeit";
