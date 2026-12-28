@@ -192,6 +192,12 @@ struct DayChangeView: View {
                             .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    if offersStrength(preview) {
+                        Text("Strength afterwards stays optional and follows what you say here.")
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if offersMovement(preview) {
                         Text("Easy movement stays there if you feel like it.")
                             .font(.subheadline)
@@ -235,6 +241,15 @@ struct DayChangeView: View {
     private func offersMovement(_ preview: DayChanges.Preview) -> Bool {
         calendar.isDateInToday(day) && todayNote(preview) == nil && preview.after.day(day)?.isRest == true
             && TodayEngine.said(on: .now)?.choices.contains(.rest) != true
+    }
+
+    /// On a practice day the Workout tab offers strength afterwards, "only if you feel like it". It is no part of the plan, but
+    /// it takes the same answers: without this line "No gym" would look as if it had no effect.
+    private func offersStrength(_ preview: DayChanges.Preview) -> Bool {
+        guard calendar.isDateInToday(day), todayNote(preview) == nil, let today = preview.after.day(day), today.workout == nil,
+              today.items.contains(where: { $0.kind == .practice }), today.items.allSatisfy({ $0.kind == .practice || $0.kind == .mobility }),
+              TodayEngine.said(on: .now)?.choices.contains(.rest) != true, DayStatusStore.status() == .active else { return false }
+        return PlanningRules.today(athlete, sessions: athlete.sessions).decision.allowsAddedTraining
     }
 
     /// Something here isn't kept yet.
