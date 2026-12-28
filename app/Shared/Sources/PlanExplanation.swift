@@ -417,15 +417,27 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         guard !items.isEmpty else { return nil }
         let d = SessionDuration.of(items, loaded: { slug in catalogue.item(slug).map(SessionDuration.isLoaded) ?? false },
                                    conditioningMinutes: conditioning?.minutes)
-        func m(_ seconds: Int) -> Int { Int((Double(seconds) / 60).rounded()) }
         // Easy movement is the session itself, never "0 min of work" after a long warm-up.
-        let moving = d.workSeconds + d.prepSeconds + d.rampSeconds
-        var parts = easy ? [tr("about \(m(moving)) min of easy movement")] : m(d.workSeconds) > 0 ? [tr("about \(m(d.workSeconds)) min of work")] : []
-        if !easy || m(d.restSeconds) > 0 { parts.append(tr("\(m(d.restSeconds)) min of rest between sets")) }
-        if !easy, d.prepSeconds + d.rampSeconds >= 60 { parts.append(tr("\(m(d.prepSeconds + d.rampSeconds)) min warming up")) }
-        if d.conditioningSeconds > 0 { parts.append(tr("\(m(d.conditioningSeconds)) min of conditioning")) }
-        parts.append(tr("\(m(d.transitionSeconds)) min moving between exercises"))
+        let warming = d.prepSeconds + d.rampSeconds
+        let m = wholeMinutes([easy ? d.workSeconds + warming : d.workSeconds, d.restSeconds, easy ? 0 : warming, d.conditioningSeconds, d.transitionSeconds])
+        var parts: [String] = []
+        if m[0] > 0 { parts.append(easy ? tr("about \(m[0]) min of easy movement") : tr("about \(m[0]) min of work")) }
+        if m[1] > 0 { parts.append(tr("\(m[1]) min of rest between sets")) }
+        if m[2] > 0 { parts.append(tr("\(m[2]) min warming up")) }
+        if m[3] > 0 { parts.append(tr("\(m[3]) min of conditioning")) }
+        if m[4] > 0 { parts.append(tr("\(m[4]) min moving between exercises")) }
+        guard !parts.isEmpty else { return nil }
         return tr("Where the time goes: \(list(parts)).")
+    }
+
+    /// Whole minutes that add up to the session's own minutes: rounding each part by itself made 8 minutes read as 5 + 2 + 2.
+    static func wholeMinutes(_ seconds: [Int]) -> [Int] {
+        var minutes = seconds.map { $0 / 60 }
+        let total = Int((Double(seconds.reduce(0, +)) / 60).rounded())
+        // The minutes left over go to the parts that were cut the most.
+        let order = seconds.indices.sorted { (seconds[$0] % 60, $1) > (seconds[$1] % 60, $0) }
+        for index in order.prefix(max(0, total - minutes.reduce(0, +))) { minutes[index] += 1 }
+        return minutes
     }
 
     static func progression(_ d: SessionDecision, _ day: TrainingDay) -> String? {

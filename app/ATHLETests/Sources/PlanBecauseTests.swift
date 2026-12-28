@@ -30,4 +30,17 @@ final class PlanBecauseTests: XCTestCase {
         XCTAssertNil(changes[1])
         XCTAssertNil(changes[6])
     }
+
+    /// "About 8 minutes … 5 min of easy movement, 2 min of rest and 2 min moving" is nine: the parts add up to what the card says.
+    func testTheMinutesOfAWorkoutAddUp() {
+        XCTAssertEqual(PlanExplanation.wholeMinutes([290, 100, 0, 0, 90]), [5, 2, 0, 0, 1])
+        for a in stride(from: 0, through: 600, by: 35) {
+            for b in stride(from: 0, through: 400, by: 45) {
+                let seconds = [a, b, 75, 20, 130]
+                let minutes = PlanExplanation.wholeMinutes(seconds)
+                XCTAssertEqual(minutes.reduce(0, +), Int((Double(seconds.reduce(0, +)) / 60).rounded()))
+                XCTAssertTrue(zip(minutes, seconds).allSatisfy { abs(Double($0 * 60 - $1)) < 60 }, "\(seconds) → \(minutes)")
+            }
+        }
+    }
 }
