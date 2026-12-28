@@ -28,7 +28,7 @@ PlainRow(title: row.title) { starting = []; next = .today }
 - **"20 min" waits for its simulation** (`twentyMinutesReady`). It exists: [17,010 workouts from 5 to 90 minutes](time/README.md). With our package G the workout stays inside the time said, or says that nothing useful fits.
 - **1. A practice that is off** needs your `PracticeSkip.set()` in `DayChanges.apply`, and `PracticeSkip.undo()` in its undo. Ours sets only `PracticeOverride`, so your evening page would still ask how practice went.
 - **2. Every new place the planner reads a day's answer from** must read `UserDefaults.day` instead of `.standard`. Otherwise trying something out would show the wrong plan.
-- **3. The sore-knee correction (`1bc1c5a`) comes first.** Our page makes "No gym" easier to reach.
+- **3. The sore-knee corrections (`1bc1c5a`, then `024e431` with `c310a7e`) come first.** Our page makes "No gym" easier to reach.
 
 ## Order
 
