@@ -35,7 +35,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: this-branch, ref: ''}
+          # One Mac each: one after the other, the small phone ran out of time.
+          - {name: usual, ref: ''}
+          - {name: small, ref: ''}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,7 +63,7 @@ jobs:
       - name: Build for testing
         working-directory: app
         run: set -o pipefail; xcodebuild build-for-testing -project ATHLE.xcodeproj -scheme ATHLE -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO | grep -E "error:|BUILD|TEST" | tail -40
-      - name: Walk on a usual and on a small iPhone
+      - name: Walk on a ${{ matrix.name }} iPhone
         run: |
           set -uo pipefail
           APP=$(find app/build/Build/Products -maxdepth 2 -name 'ATHLE.app' -path '*iphonesimulator*' | head -1)
@@ -71,7 +73,7 @@ jobs:
           H=$(date -u +%H); OFF=$(( (9 - 10#$H + 24) % 24 )); if [ "$OFF" -gt 12 ]; then OFF=$((OFF - 24)); fi
           if [ "$OFF" -ge 0 ]; then ZONE="Etc/GMT-$OFF"; else ZONE="Etc/GMT+$((-OFF))"; fi
           mkdir -p out; FAILED=0
-          for size in usual small; do
+          for size in ${{ matrix.name }}; do
             if [ "$size" = usual ]; then TYPES="iPhone-17-Pro iPhone-16-Pro"; else TYPES="iPhone-SE-3rd-generation iPhone-13-mini iPhone-17e"; fi
             UDID=""
             for T in $TYPES; do
