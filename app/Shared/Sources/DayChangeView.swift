@@ -260,7 +260,8 @@ struct DayChangeView: View {
             return tr("It already fits what you said.")
         }
         guard moved else { return tr("Only the days ahead change.") }
-        guard let was else { return tr("Before: no workout") }
+        // The same words the card showed before the tap: "Team practice", never "no workout" over a practice.
+        guard let was else { return tr("Before: \(AppLanguage.t(preview.before.day(day)?.title ?? "Rest day"))") }
         return tr("Before: \(AppLanguage.t(was.title)), \(was.minutes) min")
     }
 

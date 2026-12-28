@@ -8003,7 +8003,7 @@
  "チャイルドライン": "チャイルドライン",
  "%@ · not saved yet": "%@・まだ保存されていません",
  "Before: %@, %@ min": "変更前：%@、%@分",
- "Before: no workout": "変更前：ワークアウトなし",
+ "Before: %@": "変更前：%@",
  "Changed today": "今日の変更",
  "How many minutes do you have?": "使える時間は何分ですか？",
  "Only %@": "%@のみ",

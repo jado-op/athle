@@ -8012,7 +8012,7 @@
  "チャイルドライン": "チャイルドライン",
  "%@ · not saved yet": "%@ · noch nicht gespeichert",
  "Before: %@, %@ min": "Vorher: %@, %@ min",
- "Before: no workout": "Vorher: kein Workout",
+ "Before: %@": "Vorher: %@",
  "Changed today": "Heute geändert",
  "How many minutes do you have?": "Wie viele Minuten hast du?",
  "Only %@": "Nur %@",
