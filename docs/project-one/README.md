@@ -82,7 +82,7 @@ Joining this whole branch with Jacob's touches the same lines in nine files (`Te
 ## Open questions this project found
 
 - **"No gym" can put a deep squat hold in front of a sore knee.** The review pictures of `a5fa524` show it: knee pain open, no gym, and the new easy workout holds a deep squat (an athlete can reach it without
-  this page too). Jacob's `1bc1c5a` treats that hold as load on the knee, and his `024e431` (tidied in `c310a7e`) keeps such movements out of stretching, after-practice and travel workouts. Neither is in master, so package F must not go in before both. Until then the comparison names the open pain first ("Pain: Knee").
+  this page too). Jacob's `1bc1c5a` treats that hold as load on the knee, and his `024e431` (tidied in `c310a7e`) keeps such movements out of stretching, after-practice and travel workouts. Since 2026-12-28 both are on this branch (package S): the hold no longer appears with an open sore knee. Neither is in master, so package F must not go in before both.
 - [A short night nobody answered, and a workout that pain adds](sleep-and-pain/README.md) (N24, N25): reproduced, nothing changed, decision needed.
 - **A gym workout with nothing to train.** The review pictures showed "Upper body, 5 min" made of two warm-up drills. In a sweep of 1,152 made-up gym days it came up 114 times; the ones listed first
   all had pain in knee, shoulder and back at once. On this branch such a day is called what it is, easy movement, with the reason. Not solved: offering another part of the body instead is a training decision.
