@@ -29,7 +29,7 @@ PlainRow(title: row.title) { starting = []; next = .today }
 - **1. Corrected 28 December: do not call `PracticeSkip.set()` in `DayChanges.apply`.** An earlier version of this page asked for it, wrongly. The preview runs `apply` too, so only looking at "Practice is off" would save "Didn't go"
   for real. It isn't needed either: with practice off, the evening doesn't ask about it. What was missing is the way back: "practice is on" after "Didn't go" was ignored. `DayChanges` does that now, with undo.
 - **2. Every place the planner reads a day's answer from** must read the copy while something is tried out, or the preview shows the wrong plan. In your `TodayEngine` that means `EveningPractice.skipped(on:, .day)` (three places) and
-  `PlannedGame.of(athlete)` instead of `athlete.competitions` (seven places, and five in `WeeklyPlan.generate`). `testAPreviewSavesNothingAndGivesTheSameAnswerTwice` compares everything the app has stored; the three tests with "Moved" and "Game" in their name catch the games.
+  `PlannedGame.of(athlete)` instead of `athlete.competitions` (seven places, and five in `WeeklyPlan.generate`). `testAPreviewSavesNothingAndGivesTheSameAnswerTwice` compares everything the app has stored; the tests with "AMovedGame" in their name catch the games.
 - **3. The sore-knee corrections (`1bc1c5a`, then `024e431` with `c310a7e`) come first.** Our page makes "No gym" easier to reach. All three are on our branch too, taken over unchanged; they still need to reach master before or together with this page.
 
 ## Order
