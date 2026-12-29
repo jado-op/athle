@@ -77,3 +77,9 @@ Object.assign(window, { athle: { state, set, show, restart, side, dress, D, H, c
 const only = /^#test-([a-dr])$/.exec(location.hash)?.[1]?.toUpperCase();
 if (only) test(only); else show(['try', 'home', 'compare', 'journey', 'decide'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'try');
 if (!only && state.view === 'try' && !location.hash && resume()) { state.concept = D.concept ?? state.concept; side(); }
+// On a computer the birthday can be typed, too: a digit presses the matching key on the phone.
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select')) return;
+  const key = /^\d$/.test(e.key) ? `key${e.key}` : e.key === 'Backspace' ? 'keydel' : null, button = key && device.querySelector(`.page:not(.leaving) .keys [data-k="${key}"]`);
+  if (button) { e.preventDefault(); button.click(); }
+});
