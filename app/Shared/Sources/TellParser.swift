@@ -369,9 +369,12 @@ public enum TellParser {
             }
 
             // "Games on Friday and Saturday": the plural only beside a day ("I love my games" is none).
-            let several = TellGuard.matches(sentence, #"\b(games|matches|races|meets|bouts|spiele)\b"#) && TellGuard.saysADay(sentence)
-            let kindNamed = competitionWord(words, sentence) ?? (several ? (TellGuard.matches(sentence, #"\b(races|meets)\b"#) ? .meet : .game) : nil)
             let practiceNamed = containsAny(words, sentence, ["practice", "training", "teamtraining", "mannschaftstraining", "entrenamiento"])
+            // "Ich spiele Tennis, Training Dienstag und Freitag": here "spiele" is what they do, not two games.
+            let iPlay = TellGuard.matches(sentence, #"\bich( (auch|aber|immer|meistens|normalerweise|gerne?))? spiele\b|\bspiele ich\b"#)
+                && (practiceNamed || !TellGuard.matches(sentence, #"\bspiele( ich)? (am|gegen|um|heute|morgen|übermorgen|(mon|diens|donners|frei|sams|sonn)tag|mittwoch)\b"#))
+            let several = !iPlay && TellGuard.matches(sentence, #"\b(games|matches|races|meets|bouts|spiele)\b"#) && TellGuard.saysADay(sentence)
+            let kindNamed = competitionWord(words, sentence) ?? (several ? (TellGuard.matches(sentence, #"\b(races|meets)\b"#) ? .meet : .game) : nil)
             // "We play Central on Saturday", "kickoff is at 5 on Saturday", "scrimmage against varsity tomorrow": a game without the word.
             let playsSomething = TellGuard.matches(sentence, #"\b(we|wir) (\w+ )?(play|race|compete|spielen)\b|\bwe('re| are) (playing|racing)\b|^(play|playing|vs|against|gegen) |\b(kick-?off|kick off|tip-?off|anpfiff|anstoß|double ?-?header|doubleheader)\b|\bscrimmage\b.*\b(against|vs)\b"#)
                 && TellGuard.saysADay(sentence) && !TellGuard.matches(sentence, #"\b(cards|video|fortnite|minecraft|karten|was|were|yesterday|gestern)\b|n't\b|\bnot\b|\bnicht\b"#)

@@ -35,6 +35,22 @@ final class TellParserTests: XCTestCase {
         XCTAssertTrue(result.unread.isEmpty)
     }
 
+    /// "Ich spiele Tennis" is the sport, not "Spiele": training days never become competitions (Project 2B, finding 7).
+    func testIchSpieleIsNotAGame() {
+        func games(_ text: String) -> [TellParser.Proposal] {
+            parse(text).proposals.filter { if case .competition = $0 { true } else { false } }
+        }
+        for text in ["Ich spiele Tennis, Training Dienstag und Freitag.", "Ich spiele Tennis, Training Dienstag und Freitag. In zwei Wochen habe ich ein Turnier und ich will stärker werden.",
+                     "Ich spiele Fußball und habe Dienstag und Donnerstag Training.", "Dienstags und freitags Training, sonst spiele ich Tennis."] {
+            XCTAssertTrue(games(text).allSatisfy { if case .competition(_, let kind, _, _) = $0 { kind == .tournament } else { true } }, "\(text): \(games(text))")
+        }
+        // Still games: the noun, and "ich spiele" with a day and no training beside it.
+        XCTAssertEqual(games("Spiele Freitag und Samstag").count, 2)
+        XCTAssertEqual(games("Ich spiele am Samstag gegen Kassel").count, 1)
+        XCTAssertEqual(games("Am Samstag spiele ich um 15 Uhr").count, 1)
+        XCTAssertEqual(games("Zwei Spiele am Samstag, Training am Freitag").count, 1)
+    }
+
     func testSeasonWords() {
         XCTAssertEqual(parse("Season starts mid January").proposals, [.season("in", from: calendar.date(from: DateComponents(year: 2027, month: 1, day: 15))!)])
         XCTAssertEqual(parse("Die Saison endet Ende März").proposals, [.season("end", from: calendar.date(from: DateComponents(year: 2027, month: 3, day: 22))!)])
