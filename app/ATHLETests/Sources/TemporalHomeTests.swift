@@ -123,6 +123,19 @@ final class TemporalHomeTests: XCTestCase {
         XCTAssertTrue(card(17 * 60 + 35, answered: true).buttons.contains { $0.action == .start })
     }
 
+    /// Practice ended early: the athlete can say so and start. With pain, or with nothing planned, nothing is offered.
+    func testPracticeThatEndsEarlyDoesntHoldTheWorkout() {
+        func card(_ change: (inout DayFacts) -> Void = { _ in }) -> NowCard {
+            NowCard.decide(facts(17 * 60 + 5) { $0.practice = .init(start: 16 * 60, end: 18 * 60); $0.workout = self.upper; change(&$0) })
+        }
+        XCTAssertEqual(card().state, .practiceSoon)
+        XCTAssertTrue(card().buttons.isEmpty)
+        XCTAssertEqual(card().link?.action, .start)
+        XCTAssertTrue(card().line.contains("30"))
+        XCTAssertNil(card { $0.workoutDone = true }.link)
+        XCTAssertEqual(card { $0.pain.today = [.knee] }.link?.action, .whenToGetHelp)
+    }
+
     /// The setup's last page says "Do it after practice": its big button can't be Start.
     func testTheFirstPlanDoesntStartBeforePractice() {
         var f = FirstWorkoutPage.Facts(hour: 10, experience: .intermediate, place: .gym)

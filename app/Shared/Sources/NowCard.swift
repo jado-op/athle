@@ -147,7 +147,10 @@ public struct NowCard: Sendable, Equatable {
         case .practiceSoon:
             guard let practice = f.practice, !practice.answered, let start = practice.start, now >= start - lead, now < end(practice) else { return nil }
             if now >= start {
-                return withCare(f, state, .calm, f.words.Practice, tr("Have a good one."), [], nil)
+                // It can end early: the athlete says so, never the clock.
+                let next = pending(f)
+                return withCare(f, state, .calm, f.words.Practice, joined(tr("Have a good one."), next.map { tr("Your \($0.minutes)-min workout comes after.") } ?? ""), [],
+                                next == nil ? nil : Choice(tr("Practice is over? Start now"), .start))
             }
             return practiceCard(f, state, start: start)
 
