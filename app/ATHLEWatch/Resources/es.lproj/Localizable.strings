@@ -819,7 +819,6 @@
 "A web browser" = "Un navegador web";
 "A week" = "Una semana";
 "A week or two off costs little, especially strength." = "Una semana o dos de pausa cuestan poco, sobre todo en fuerza.";
-"A week without heavy legs" = "Una semana sin piernas pesadas";
 "A weekly summary for parents" = "Un resumen semanal para padres";
 "A wider base helps with injuries, bad seasons and pressure." = "Una base más amplia ayuda con las lesiones, las malas temporadas y la presión.";
 "A winning record" = "Un historial ganador";
@@ -4676,6 +4675,8 @@
 "One huge session a month" = "Una sesión enorme al mes";
 "One knee and one hand on the bench." = "Una rodilla y una mano en el banco.";
 "One leg at a time, the way you run, turn and land." = "Una pierna cada vez, como corres, giras y caes.";
+"One leg lift for strength this week." = "Un ejercicio de fuerza para las piernas esta semana.";
+"One leg lift this week" = "Un ejercicio de pierna esta semana";
 "One less" = "Uno menos";
 "One look a second earlier, and your first touch already has a plan." = "Una mirada un segundo antes, y tu primer toque ya tiene un plan.";
 "One low HRV night after a late film means…" = "Una noche de VFC baja después de una peli tarde significa…";
@@ -7058,6 +7059,7 @@
 "Today" = "Hoy";
 "Today at a glance" = "Hoy de un vistazo";
 "Today felt very hard. Tomorrow's session is lighter, so the hard work turns into fitness." = "Hoy fue muy duro. La sesión de mañana es más ligera, para que el trabajo duro se convierta en condición física.";
+"Today has one leg lift for strength. A few sets are enough." = "Hoy hay un ejercicio de fuerza para las piernas. Bastan unas pocas series.";
 "Today is easy movement." = "Hoy toca movimiento suave.";
 "Today so far" = "Hoy hasta ahora";
 "Today trains speed: how acceleration and top speed work." = "Hoy se entrena la velocidad: cómo funcionan la aceleración y la velocidad máxima.";

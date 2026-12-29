@@ -29,6 +29,20 @@ final class PlanExplanationTests: XCTestCase {
         return (session, session.explanation!)
     }
 
+    /// Somebody new may have lifted yesterday, somewhere else: ATHLE says what it plans, never what they didn't do.
+    func testNobodyNewIsToldThatTheirLegsNeverLifted() {
+        func said(_ trained: Bool) -> String {
+            var decision = SessionPlanner.decide(day { $0.hasTrainedBefore = trained }, requested: .afterPractice)
+            decision.reasons = [.weeklyHeavyLegs]
+            let one = day { $0.hasTrainedBefore = trained }
+            return PlanExplanation.summary(decision, day: one, conditioning: nil, easing: []) + " "
+                + PlanExplanation.reasonLines(decision, day: one).map(\.line).joined(separator: " ")
+        }
+        XCTAssertTrue(said(true).contains("for a week"), said(true))
+        XCTAssertFalse(said(false).contains("for a week"), said(false))
+        XCTAssertTrue(said(false).contains("One leg lift for strength this week."), said(false))
+    }
+
     private var days: [TrainingDay] {
         [day(), day { $0.practice = .normal }, day { $0.practice = .hard }, day { $0.daysToNextGame = 1 }, day { $0.daysToNextGame = 2 },
          day { $0.said = [.gym] }, day { $0.said = [.light] }, day { $0.said = [.rest] }, day { $0.painAreas = [.knee] },

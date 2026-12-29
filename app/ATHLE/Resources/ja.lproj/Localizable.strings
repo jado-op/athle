@@ -819,7 +819,6 @@
 "A web browser" = "ウェブブラウザ";
 "A week" = "1週間";
 "A week or two off costs little, especially strength." = "1〜2週間休んでも失うものは少なく、とくに筋力はほとんど落ちません。";
-"A week without heavy legs" = "脚を追い込まない1週間";
 "A weekly summary for parents" = "保護者向けの週間サマリー";
 "A wider base helps with injuries, bad seasons and pressure." = "土台が広いと、けが、不調なシーズン、プレッシャーに強くなります。";
 "A winning record" = "勝ち越しの記録";
@@ -4676,6 +4675,8 @@
 "One huge session a month" = "月に1回だけの超ハードなセッション";
 "One knee and one hand on the bench." = "片膝と片手をベンチに置く。";
 "One leg at a time, the way you run, turn and land." = "片脚ずつ。走る、曲がる、着地するときと同じ。";
+"One leg lift for strength this week." = "今週は筋力のための脚の種目をひとつ。";
+"One leg lift this week" = "今週は脚の種目をひとつ";
 "One less" = "1つ少なく";
 "One look a second earlier, and your first touch already has a plan." = "1秒早く見るだけで、最初のタッチにはもう狙いがあります。";
 "One low HRV night after a late film means…" = "遅い時間に映像を見たあとのHRVが低い夜が1回あったら…";
@@ -7058,6 +7059,7 @@
 "Today" = "今日";
 "Today at a glance" = "今日の概要";
 "Today felt very hard. Tomorrow's session is lighter, so the hard work turns into fitness." = "今日はとてもきつく感じました。明日のセッションは軽めにして、きつい努力が体力に変わるようにします。";
+"Today has one leg lift for strength. A few sets are enough." = "今日は筋力のための脚の種目がひとつ。数セットで十分。";
 "Today is easy movement." = "今日は軽い運動。";
 "Today so far" = "今日これまで";
 "Today trains speed: how acceleration and top speed work." = "今日はスピードを鍛えます：加速と最高速度のしくみ。";

@@ -153,7 +153,11 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         case .afterPractice:
             if r.contains(.choseGym) { text.append("You said gym too. After practice, this is the gym part.") }
             else if r.contains(.strengthAfterPractice) { text.append(tr("No free day this week, so your strength workout comes after \(day.practiceWord).")) }
-            else if r.contains(.weeklyHeavyLegs) { text.append("Your legs haven't lifted for a week, so today has one heavy leg lift. A few sets are enough.") }
+            else if r.contains(.weeklyHeavyLegs) {
+                // Somebody new may well have lifted yesterday: say what is planned, never what they didn't do.
+                text.append(day.hasTrainedBefore ? "Your legs haven't lifted for a week, so today has one heavy leg lift. A few sets are enough."
+                                                 : "Today has one leg lift for strength. A few sets are enough.")
+            }
             else { text.append(decision.legBudget >= 2 ? "Practice trained your sport. This adds strength, with only a little for your legs."
                                                        : "Practice trained your sport. This adds strength and spares your legs.") }
             if !targets.isEmpty { text.append(tr("Main focus: \(targets).")) }
@@ -587,7 +591,7 @@ public extension PlanReason {
         case .limitedEquipment: return other("Fits your equipment.")
         // The week.
         case .strengthAfterPractice: return other("No free day this week, so strength comes after practice.")
-        case .weeklyHeavyLegs: return other("Your legs haven't lifted for a week.")
+        case .weeklyHeavyLegs: return other(day.hasTrainedBefore ? "Your legs haven't lifted for a week." : "One leg lift for strength this week.")
         case .deloadWeek: return other("A lighter week, on purpose. Next week builds up again.", more: "One set less on the main lifts, a bit less weight.")
         case .weekSetsFull: return other("You've done a lot this week, so today has fewer sets.", more: "Past a point, more sets make you tired, not stronger.")
         case .weekPullBehind: return other("More pulling today, to balance your week.", more: day.pushUpsThisWeek
@@ -681,7 +685,7 @@ public extension PlanExplanation {
             (.dryLandToday, tr("Strength and fitness at practice")),
             (.practiceToday, tr("Practice today")),
             (.strengthAfterPractice, tr("This week's strength workout")),
-            (.weeklyHeavyLegs, tr("A week without heavy legs")),
+            (.weeklyHeavyLegs, tr("One leg lift this week")),
             (.conditioningGap, tr("Builds your endurance")),
             (.noPracticeToday, tr("No practice today")),
         ]
