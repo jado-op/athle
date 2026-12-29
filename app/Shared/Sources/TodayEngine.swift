@@ -528,6 +528,9 @@ enum TodayEngine {
                         date: Date = .now, plannedGymDay: Bool, offered: Bool = true) -> GeneratedSession? {
         let built = composed(requested, athlete: athlete, sessions: sessions, catalogue: catalogue, date: date, plannedGymDay: plannedGymDay)
         guard offered, Calendar.current.isDateInToday(date), let built else { return built }
+        // Asked for training while ill: nothing takes its place. Easy mobility is there for whoever asks for it.
+        if let requested, requested != .recovery, requested != .mobility, let hold = trainingHold(),
+           hold.reason == .illness || hold.reason == .sick { return nil }
         return allowedToday(built, athlete: athlete, catalogue: catalogue)
     }
 

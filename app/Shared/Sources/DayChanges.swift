@@ -135,7 +135,13 @@ enum DayChanges {
         return PlanSnapshot(days: plan.days.map { day in
             // A workout done or under way is no longer a plan: what's said now can't change it.
             let over = Calendar.current.isDateInToday(day.date) && (training == .done || training == .underWay)
-            return .init(date: day.date, items: day.items,
+            // A game that is only tried has an id of its own until it is kept: never a difference in the plan.
+            let items = day.items.map { item in
+                var item = item
+                item.gameID = nil
+                return item
+            }
+            return .init(date: day.date, items: items,
                          workout: over ? nil : plan.sessions[DayKey.of(day.date)].map { .init($0, catalogue: catalogue) })
         })
     }

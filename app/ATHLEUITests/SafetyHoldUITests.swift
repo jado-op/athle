@@ -66,16 +66,16 @@ final class SafetyHoldUITests: XCTestCase {
 
     func testOnlyTheSafetyCenterEndsAHeadInjuryPause() {
         var app = launch(tab: "today", sheet: "safety")
-        let topic = app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "Head injury")).firstMatch
+        let topic = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "I hit my head")).firstMatch
         XCTAssertTrue(topic.waitForExistence(timeout: 30))
         topic.tap()
         let pause = app.buttons["Pause training"].firstMatch
-        XCTAssertTrue(app.staticTexts["The rules"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Hit your head?"].waitForExistence(timeout: 15))
         scrollTo(pause, in: app)
         pause.tap()
         XCTAssertTrue(app.buttons["A doctor has cleared me"].waitForExistence(timeout: 10), "the pause began")
 
-        // Restarted: the search's way to "Kind of day" leads to the Safety Center, not to "Normal day".
+        // Restarted: the search's way to "Kind of day" leads to the pause, not to "Normal day".
         app = launch(tab: "today")
         let search = app.buttons["Search"]
         XCTAssertTrue(search.waitForExistence(timeout: 30))
@@ -87,11 +87,11 @@ final class SafetyHoldUITests: XCTestCase {
         let result = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Kind of day")).firstMatch
         XCTAssertTrue(result.waitForExistence(timeout: 10))
         result.tap()
-        let safety = app.staticTexts["When something doesn't feel right."].waitForExistence(timeout: 30)
+        let paused = app.staticTexts["Until a doctor clears you."].waitForExistence(timeout: 30)
         screenshot(app, "paused-kind-of-day")
-        XCTAssertTrue(safety, "paused after a head injury, but the search offers another kind of day")
+        XCTAssertTrue(paused, "paused after a head injury, but the search offers another kind of day")
         XCTAssertFalse(app.staticTexts["What kind of day is it?"].exists)
-        XCTAssertTrue(app.staticTexts["Training is paused."].exists, "the pause was forgotten by the restart")
+        XCTAssertFalse(app.staticTexts["What's different today?"].exists)
 
         app = launch(tab: "workout", sheet: "gym")
         XCTAssertTrue(hold(app).waitForExistence(timeout: 30), "paused after a head injury, but the gym setup is open")

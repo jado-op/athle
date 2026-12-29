@@ -44,6 +44,8 @@ final class DayChangesTests: XCTestCase {
         let context = ModelContext(try AthleteStore.makeContainer(inMemory: true))
         let athlete = Athlete(appleUserId: "changes-\(sport)", birthDate: calendar.date(byAdding: .year, value: -17, to: .now)!)
         athlete.equipmentAvailable = ["barbell", "dumbbell", "bench", "band", "kettlebell", "pull-up-bar"]
+        // Two months here: the first days after joining have their own, gentler rules (`StarterRules`), tested elsewhere.
+        athlete.createdAt = day(-60)
         context.insert(athlete)
         let season = SeasonDefaults.dates(for: allSportsBySlug[sport]!, now: .now)
         context.insert(AthleteSport(sportSlug: sport, seasonStart: season.start, seasonEnd: season.end, isPrimary: true, athlete: athlete))
@@ -595,13 +597,15 @@ final class DayChangesTests: XCTestCase {
 
     // MARK: 5, 9 · calendars and time zones
 
-    /// One door (docs/project-one/ONE-DOOR.md): a practice that is off is never asked about in the evening, and Undo asks again.
+    /// One door (docs/project-one/ONE-DOOR.md, corrected 28 December): a practice that is off is never asked about in the evening,
+    /// because there is none. "Didn't go" is the athlete's own answer and is never written for them, looked at or kept.
     func testPracticeOffAlsoSettlesTheEveningAndUndoBringsItBack() async throws {
         let library = try library(), athlete = try athlete(), today = DayKey.of(.now)
         let shown = await DayChanges.preview([DayChange(.practice(on: false), day: day(0))], athlete: athlete, catalogue: library)
         XCTAssertFalse(EveningPractice.skipped(on: today), "trying it out saved the evening's answer")
         guard case .kept = await DayChanges.confirm(shown, athlete: athlete, catalogue: library) else { return XCTFail("not kept") }
-        XCTAssertTrue(EveningPractice.skipped(on: today))
+        XCTAssertFalse(PracticeSchedule.hasPractice(on: .now), "practice is off, the evening would still ask about it")
+        XCTAssertFalse(EveningPractice.skipped(on: today), "\"Didn't go\" was answered for the athlete")
         XCTAssertTrue(DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete))
         XCTAssertFalse(EveningPractice.skipped(on: today))
         XCTAssertTrue(PracticeSchedule.hasPractice(on: .now))

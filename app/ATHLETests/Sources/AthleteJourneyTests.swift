@@ -126,6 +126,8 @@ final class AthleteJourneyTests: XCTestCase {
         let session = Session(startedAt: noon, source: .phone, athlete: athlete)
         context.insert(session)
         try logger.logSet(session: session, itemSlug: "push-up", setIndex: 0, reps: 8)
+        // `logSet` stamps the real clock. Run in the evening, the hours since noon would count as one long break.
+        WorkoutClockStore.save(.logging(nil, sessionID: session.clientId, start: noon, at: noon.addingTimeInterval(600), seconds: nil, distanceM: nil))
         try logger.finishSession(session, sessionRPE: nil, now: end)
         XCTAssertEqual(session.minutes, 30)
         XCTAssertNil(session.sessionRPE, "the athlete gave no rating, the app made one up")

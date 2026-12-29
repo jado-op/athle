@@ -150,8 +150,8 @@ final class CampusSyncBaselineTests: XCTestCase {
     }
 
     /// "Which updated lessons were reopened" is a dictionary, which the backup format can't carry: it is never
-    /// uploaded, and taking the server's copy deletes it here, so "Updated" marks come back.
-    func testKnownGapReopenedLessonMarksAreNotBackedUpAndAreErased() {
+    /// uploaded, so on a new phone the "Updated" marks come back.
+    func testKnownGapReopenedLessonMarksAreNotBackedUp() {
         let name = "CampusSyncBaselineTests.revision"
         let suite = UserDefaults(suiteName: name)!
         suite.removePersistentDomain(forName: name)
@@ -166,8 +166,7 @@ final class CampusSyncBaselineTests: XCTestCase {
             XCTAssertNotNil(backup[CampusRevisionSeen.key], "backed up")
         }
         CloudSync.applySettings(backup, group: "campus", to: suite)
-        XCTExpectFailure("a key missing from the backup is removed") {
-            XCTAssertEqual(CampusRevisionSeen.seen("adaptation", defaults: suite), 3, "kept on this phone")
-        }
+        // Half of this gap is closed (#40): a dictionary the backup doesn't carry is no longer deleted on this phone.
+        XCTAssertEqual(CampusRevisionSeen.seen("adaptation", defaults: suite), 3, "kept on this phone")
     }
 }

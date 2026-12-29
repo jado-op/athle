@@ -40,14 +40,14 @@ final class CloudSyncGuestTests: XCTestCase {
         return data
     }
 
-    /// The account: soccer, and one game on the day of the guest's own game.
+    /// The account: soccer, and one game on the day of the guest's own game. The kind as the app writes it (`CompetitionKind`).
     nonisolated private static let account = Data("""
         {"states": {
           "sports": {"updatedAt": "2026-09-20T10:00:00.000Z", "value": [
             {"id": "a-soccer", "sportSlug": "soccer", "positionSlug": "midfielder", "formatSlug": null,
              "seasonStart": 1788220800, "seasonEnd": 1798761600, "isPrimary": true}]},
           "competitions": {"updatedAt": "2026-09-20T10:00:00.000Z", "value": [
-            {"id": "a-game", "sportSlug": "soccer", "date": 1798027200, "kind": "game", "isHome": false, "notes": null}]}
+            {"id": "a-game", "sportSlug": "soccer", "date": 1798027200, "kind": "GAME", "isHome": false, "notes": null}]}
         }}
         """.utf8)
 
