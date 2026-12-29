@@ -1,26 +1,4 @@
 {
- "A.eli.de": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 10,
-   "firstAnswerWords": 210,
-   "taps": 15,
-   "digits": 8,
-   "typed": 0,
-   "page": 7,
-   "words": 224,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 15,
-   "keys": 8,
-   "pages": 7,
-   "words": 328,
-   "answers": 5
-  },
-  "firstSet": 20,
-  "log": "a.welcome>a.birthday>a.sport>a.lifting>a.place>a.week>plan>safe>set>home"
- },
  "A.eli.en": {
   "value": {
    "what": "plan",
@@ -29,8 +7,974 @@
    "taps": 15,
    "digits": 8,
    "typed": 0,
-   "page": 7,
+   "page": 6,
    "words": 225,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 15,
+   "keys": 8,
+   "pages": 7,
+   "words": 327,
+   "answers": 5
+  },
+  "firstSet": 20,
+  "log": "a.welcome>a.birthday>a.sport>a.lifting>a.place>a.week>plan>safe>set>home"
+ },
+ "A.ines.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 9,
+   "firstAnswerWords": 209,
+   "taps": 10,
+   "digits": 8,
+   "typed": 0,
+   "page": 6,
+   "words": 221,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 10,
+   "keys": 8,
+   "pages": 7,
+   "words": 319,
+   "answers": 5
+  },
+  "firstSet": 15,
+  "log": "a.welcome>a.birthday>a.sport>a.lifting>a.place>a.week>plan>safe>set>home"
+ },
+ "A.nora.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 10,
+   "firstAnswerWords": 212,
+   "taps": 11,
+   "digits": 8,
+   "typed": 0,
+   "page": 6,
+   "words": 217,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 11,
+   "keys": 8,
+   "pages": 7,
+   "words": 315,
+   "answers": 5
+  },
+  "firstSet": 16,
+  "log": "a.welcome>a.birthday>a.sport>a.lifting>a.place>a.week>plan>safe>set>home"
+ },
+ "A.sam.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 10,
+   "firstAnswerWords": 211,
+   "taps": 11,
+   "digits": 8,
+   "typed": 0,
+   "page": 6,
+   "words": 215,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 11,
+   "keys": 8,
+   "pages": 7,
+   "words": 297,
+   "answers": 5
+  },
+  "firstSet": null,
+  "log": "a.welcome>a.birthday>a.sport>a.lifting>a.place>a.week>plan>home"
+ },
+ "A.tom.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 8,
+   "firstAnswerWords": 184,
+   "taps": 9,
+   "digits": 8,
+   "typed": 0,
+   "page": 5,
+   "words": 188,
+   "answers": 4
+  },
+  "plan": {
+   "taps": 9,
+   "keys": 8,
+   "pages": 6,
+   "words": 270,
+   "answers": 4
+  },
+  "firstSet": null,
+  "log": "a.welcome>a.birthday>a.sport>a.lifting>a.week>plan>home"
+ },
+ "A.zoe.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 11,
+   "firstAnswerWords": 222,
+   "taps": 14,
+   "digits": 8,
+   "typed": 0,
+   "page": 6,
+   "words": 235,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 14,
+   "keys": 8,
+   "pages": 7,
+   "words": 327,
+   "answers": 5
+  },
+  "firstSet": 19,
+  "log": "a.welcome>a.birthday>a.sport>a.lifting>a.place>a.week>plan>safe>set>home"
+ },
+ "B.compete.nora.en": {
+  "value": {
+   "what": "countdown",
+   "firstAnswer": 10,
+   "firstAnswerWords": 231,
+   "taps": 10,
+   "digits": 8,
+   "typed": 0,
+   "page": 6,
+   "words": 231,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 11,
+   "keys": 8,
+   "pages": 7,
+   "words": 395,
+   "answers": 5
+  },
+  "firstSet": 16,
+  "log": "b.doors>b.sport>b.event>b.birthday>b.lifting>b.count>plan>safe>set>home"
+ },
+ "B.compete.tom.en": {
+  "value": {
+   "what": "countdown",
+   "firstAnswer": 10,
+   "firstAnswerWords": 230,
+   "taps": 10,
+   "digits": 8,
+   "typed": 0,
+   "page": 6,
+   "words": 230,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 11,
+   "keys": 8,
+   "pages": 7,
+   "words": 388,
+   "answers": 5
+  },
+  "firstSet": 16,
+  "log": "b.doors>b.sport>b.event>b.birthday>b.lifting>b.count>plan>safe>set>home"
+ },
+ "B.eli.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 10,
+   "firstAnswerWords": 198,
+   "taps": 10,
+   "digits": 8,
+   "typed": 0,
+   "page": 6,
+   "words": 198,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 10,
+   "keys": 8,
+   "pages": 6,
+   "words": 287,
+   "answers": 5
+  },
+  "firstSet": null,
+  "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>home"
+ },
+ "B.fit.nora.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 9,
+   "firstAnswerWords": 195,
+   "taps": 10,
+   "digits": 8,
+   "typed": 0,
+   "page": 5,
+   "words": 200,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 10,
+   "keys": 8,
+   "pages": 6,
+   "words": 289,
+   "answers": 5
+  },
+  "firstSet": 15,
+  "log": "b.doors>b.sport>b.birthday>b.lifting>b.week>plan>safe>set>home"
+ },
+ "B.fit.tom.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 9,
+   "firstAnswerWords": 194,
+   "taps": 10,
+   "digits": 8,
+   "typed": 0,
+   "page": 5,
+   "words": 197,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 10,
+   "keys": 8,
+   "pages": 6,
+   "words": 279,
+   "answers": 5
+  },
+  "firstSet": null,
+  "log": "b.doors>b.sport>b.birthday>b.lifting>b.week>plan>home"
+ },
+ "B.ines.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 10,
+   "firstAnswerWords": 198,
+   "taps": 10,
+   "digits": 8,
+   "typed": 0,
+   "page": 6,
+   "words": 198,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 10,
+   "keys": 8,
+   "pages": 6,
+   "words": 285,
+   "answers": 5
+  },
+  "firstSet": 15,
+  "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>safe>set>home"
+ },
+ "B.learn.nora.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 11,
+   "firstAnswerWords": 249,
+   "taps": 12,
+   "digits": 8,
+   "typed": 0,
+   "page": 6,
+   "words": 254,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 12,
+   "keys": 8,
+   "pages": 7,
+   "words": 343,
+   "answers": 5
+  },
+  "firstSet": 17,
+  "log": "b.doors>b.learn>b.sport>b.birthday>b.lifting>b.week>plan>safe>set>home"
+ },
+ "B.learn.tom.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 11,
+   "firstAnswerWords": 248,
+   "taps": 12,
+   "digits": 8,
+   "typed": 0,
+   "page": 6,
+   "words": 252,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 12,
+   "keys": 8,
+   "pages": 7,
+   "words": 334,
+   "answers": 5
+  },
+  "firstSet": null,
+  "log": "b.doors>b.learn>b.sport>b.birthday>b.lifting>b.week>plan>home"
+ },
+ "B.nora.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 10,
+   "firstAnswerWords": 198,
+   "taps": 10,
+   "digits": 8,
+   "typed": 0,
+   "page": 6,
+   "words": 198,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 10,
+   "keys": 8,
+   "pages": 6,
+   "words": 285,
+   "answers": 5
+  },
+  "firstSet": 15,
+  "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>safe>set>home"
+ },
+ "B.sam.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 10,
+   "firstAnswerWords": 197,
+   "taps": 10,
+   "digits": 8,
+   "typed": 0,
+   "page": 6,
+   "words": 197,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 10,
+   "keys": 8,
+   "pages": 6,
+   "words": 277,
+   "answers": 5
+  },
+  "firstSet": null,
+  "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>home"
+ },
+ "B.tom.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 10,
+   "firstAnswerWords": 197,
+   "taps": 10,
+   "digits": 8,
+   "typed": 0,
+   "page": 6,
+   "words": 197,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 10,
+   "keys": 8,
+   "pages": 6,
+   "words": 277,
+   "answers": 5
+  },
+  "firstSet": null,
+  "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>home"
+ },
+ "B.zoe.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 10,
+   "firstAnswerWords": 198,
+   "taps": 10,
+   "digits": 8,
+   "typed": 0,
+   "page": 6,
+   "words": 198,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 10,
+   "keys": 8,
+   "pages": 6,
+   "words": 284,
+   "answers": 5
+  },
+  "firstSet": 15,
+  "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>safe>set>home"
+ },
+ "C.eli.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 6,
+   "firstAnswerWords": 237,
+   "taps": 7,
+   "digits": 8,
+   "typed": 100,
+   "page": 2,
+   "words": 238,
+   "answers": 4
+  },
+  "plan": {
+   "taps": 7,
+   "keys": 8,
+   "pages": 3,
+   "words": 340,
+   "answers": 4
+  },
+  "firstSet": 12,
+  "read": {
+   "sport": true,
+   "experience": null,
+   "practice": true,
+   "games": true,
+   "extras": true
+  },
+  "log": "c.say>d.lines>plan>safe>set>home"
+ },
+ "C.ines.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 7,
+   "firstAnswerWords": 237,
+   "taps": 8,
+   "digits": 8,
+   "typed": 93,
+   "page": 2,
+   "words": 248,
+   "answers": 4
+  },
+  "plan": {
+   "taps": 8,
+   "keys": 8,
+   "pages": 3,
+   "words": 346,
+   "answers": 4
+  },
+  "firstSet": 13,
+  "read": {
+   "sport": true,
+   "experience": null,
+   "practice": true,
+   "games": true,
+   "extras": true
+  },
+  "log": "c.say>d.lines>plan>safe>set>home"
+ },
+ "C.nora.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 6,
+   "firstAnswerWords": 243,
+   "taps": 8,
+   "digits": 8,
+   "typed": 91,
+   "page": 2,
+   "words": 253,
+   "answers": 4
+  },
+  "plan": {
+   "taps": 8,
+   "keys": 8,
+   "pages": 3,
+   "words": 351,
+   "answers": 4
+  },
+  "firstSet": 13,
+  "read": {
+   "sport": true,
+   "experience": null,
+   "practice": true,
+   "games": true,
+   "extras": true
+  },
+  "log": "c.say>d.lines>plan>safe>set>home"
+ },
+ "C.sam.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 6,
+   "firstAnswerWords": 255,
+   "taps": 8,
+   "digits": 8,
+   "typed": 104,
+   "page": 2,
+   "words": 264,
+   "answers": 4
+  },
+  "plan": {
+   "taps": 8,
+   "keys": 8,
+   "pages": 3,
+   "words": 346,
+   "answers": 4
+  },
+  "firstSet": null,
+  "read": {
+   "sport": true,
+   "experience": null,
+   "practice": true,
+   "games": true,
+   "extras": true
+  },
+  "log": "c.say>d.lines>plan>home"
+ },
+ "C.tom.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 4,
+   "firstAnswerWords": 208,
+   "taps": 6,
+   "digits": 8,
+   "typed": 99,
+   "page": 2,
+   "words": 214,
+   "answers": 3
+  },
+  "plan": {
+   "taps": 6,
+   "keys": 8,
+   "pages": 3,
+   "words": 296,
+   "answers": 3
+  },
+  "firstSet": null,
+  "read": {
+   "sport": true,
+   "experience": null,
+   "practice": true,
+   "games": true,
+   "extras": true
+  },
+  "log": "c.say>d.lines>plan>home"
+ },
+ "C.zoe.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 4,
+   "firstAnswerWords": 218,
+   "taps": 6,
+   "digits": 8,
+   "typed": 123,
+   "page": 3,
+   "words": 233,
+   "answers": 3
+  },
+  "plan": {
+   "taps": 6,
+   "keys": 8,
+   "pages": 3,
+   "words": 323,
+   "answers": 3
+  },
+  "firstSet": 11,
+  "read": {
+   "sport": true,
+   "experience": null,
+   "practice": true,
+   "games": true,
+   "extras": true
+  },
+  "log": "c.say>d.lines>plan>safe>set>home"
+ },
+ "D.eli.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 10,
+   "firstAnswerWords": 231,
+   "taps": 15,
+   "digits": 8,
+   "typed": 0,
+   "page": 2,
+   "words": 259,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 15,
+   "keys": 8,
+   "pages": 3,
+   "words": 361,
+   "answers": 5
+  },
+  "firstSet": 20,
+  "log": "d.welcome>d.lines>plan>safe>set>home"
+ },
+ "D.ines.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 9,
+   "firstAnswerWords": 224,
+   "taps": 10,
+   "digits": 8,
+   "typed": 0,
+   "page": 2,
+   "words": 236,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 10,
+   "keys": 8,
+   "pages": 3,
+   "words": 334,
+   "answers": 5
+  },
+  "firstSet": 15,
+  "log": "d.welcome>d.lines>plan>safe>set>home"
+ },
+ "D.nora.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 10,
+   "firstAnswerWords": 228,
+   "taps": 11,
+   "digits": 8,
+   "typed": 0,
+   "page": 2,
+   "words": 233,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 11,
+   "keys": 8,
+   "pages": 3,
+   "words": 331,
+   "answers": 5
+  },
+  "firstSet": 16,
+  "log": "d.welcome>d.lines>plan>safe>set>home"
+ },
+ "D.sam.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 10,
+   "firstAnswerWords": 230,
+   "taps": 11,
+   "digits": 8,
+   "typed": 0,
+   "page": 2,
+   "words": 234,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 11,
+   "keys": 8,
+   "pages": 3,
+   "words": 316,
+   "answers": 5
+  },
+  "firstSet": null,
+  "log": "d.welcome>d.lines>plan>home"
+ },
+ "D.tom.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 8,
+   "firstAnswerWords": 199,
+   "taps": 9,
+   "digits": 8,
+   "typed": 0,
+   "page": 2,
+   "words": 202,
+   "answers": 4
+  },
+  "plan": {
+   "taps": 9,
+   "keys": 8,
+   "pages": 3,
+   "words": 284,
+   "answers": 4
+  },
+  "firstSet": null,
+  "log": "d.welcome>d.lines>plan>home"
+ },
+ "D.zoe.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 11,
+   "firstAnswerWords": 239,
+   "taps": 14,
+   "digits": 8,
+   "typed": 0,
+   "page": 2,
+   "words": 259,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 14,
+   "keys": 8,
+   "pages": 3,
+   "words": 351,
+   "answers": 5
+  },
+  "firstSet": 19,
+  "log": "d.welcome>d.lines>plan>safe>set>home"
+ },
+ "E.eli.en": {
+  "value": {
+   "what": "first workouts in the own week",
+   "firstAnswer": 15,
+   "firstAnswerWords": 233,
+   "taps": 15,
+   "digits": 8,
+   "typed": 0,
+   "page": 5,
+   "words": 233,
+   "answers": 3
+  },
+  "plan": {
+   "taps": 16,
+   "keys": 8,
+   "pages": 6,
+   "words": 331,
+   "answers": 5
+  },
+  "firstSet": null,
+  "log": "e.open>e.sport>e.birthday>e.week>e.around>e.plan"
+ },
+ "E.ines.en": {
+  "value": {
+   "what": "first workouts in the own week",
+   "firstAnswer": 8,
+   "firstAnswerWords": 204,
+   "taps": 8,
+   "digits": 8,
+   "typed": 0,
+   "page": 5,
+   "words": 204,
+   "answers": 3
+  },
+  "plan": {
+   "taps": 9,
+   "keys": 8,
+   "pages": 6,
+   "words": 290,
+   "answers": 5
+  },
+  "firstSet": 14,
+  "log": "e.open>e.sport>e.birthday>e.week>e.around>e.plan>safe>set>home"
+ },
+ "E.nora.en": {
+  "value": {
+   "what": "first workouts in the own week",
+   "firstAnswer": 12,
+   "firstAnswerWords": 290,
+   "taps": 12,
+   "digits": 8,
+   "typed": 0,
+   "page": 5,
+   "words": 290,
+   "answers": 3
+  },
+  "plan": {
+   "taps": 13,
+   "keys": 8,
+   "pages": 6,
+   "words": 373,
+   "answers": 5
+  },
+  "firstSet": 18,
+  "log": "e.open>e.sport>e.birthday>e.week>e.around>e.plan>safe>set>home"
+ },
+ "E.sam.en": {
+  "value": {
+   "what": "first workouts in the own week",
+   "firstAnswer": 12,
+   "firstAnswerWords": 289,
+   "taps": 12,
+   "digits": 8,
+   "typed": 0,
+   "page": 5,
+   "words": 289,
+   "answers": 3
+  },
+  "plan": {
+   "taps": 13,
+   "keys": 8,
+   "pages": 6,
+   "words": 374,
+   "answers": 5
+  },
+  "firstSet": null,
+  "log": "e.open>e.sport>e.birthday>e.week>e.around>e.plan"
+ },
+ "E.tom.en": {
+  "value": {
+   "what": "first workouts in the own week",
+   "firstAnswer": 9,
+   "firstAnswerWords": 210,
+   "taps": 9,
+   "digits": 8,
+   "typed": 0,
+   "page": 5,
+   "words": 210,
+   "answers": 3
+  },
+  "plan": {
+   "taps": 10,
+   "keys": 8,
+   "pages": 6,
+   "words": 301,
+   "answers": 5
+  },
+  "firstSet": null,
+  "log": "e.open>e.sport>e.birthday>e.week>e.around>e.plan"
+ },
+ "E.zoe.en": {
+  "value": {
+   "what": "first workouts in the own week",
+   "firstAnswer": 13,
+   "firstAnswerWords": 224,
+   "taps": 13,
+   "digits": 8,
+   "typed": 0,
+   "page": 5,
+   "words": 224,
+   "answers": 3
+  },
+  "plan": {
+   "taps": 14,
+   "keys": 8,
+   "pages": 6,
+   "words": 306,
+   "answers": 5
+  },
+  "firstSet": 19,
+  "log": "e.open>e.sport>e.birthday>e.week>e.around>e.plan>safe>set>home"
+ },
+ "R.eli.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 13,
+   "firstAnswerWords": 212,
+   "taps": 13,
+   "digits": 8,
+   "typed": 0,
+   "page": 7,
+   "words": 212,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 13,
+   "keys": 8,
+   "pages": 7,
+   "words": 246,
+   "answers": 5
+  },
+  "firstSet": null,
+  "log": "r.welcome>r.birthday>r.sport>r.lifting>r.place>r.days>plan>home"
+ },
+ "R.ines.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 10,
+   "firstAnswerWords": 212,
+   "taps": 10,
+   "digits": 8,
+   "typed": 0,
+   "page": 7,
+   "words": 212,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 10,
+   "keys": 8,
+   "pages": 7,
+   "words": 258,
+   "answers": 5
+  },
+  "firstSet": 15,
+  "log": "r.welcome>r.birthday>r.sport>r.lifting>r.place>r.days>plan>safe>set>home"
+ },
+ "R.nora.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 11,
+   "firstAnswerWords": 212,
+   "taps": 11,
+   "digits": 8,
+   "typed": 0,
+   "page": 7,
+   "words": 212,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 11,
+   "keys": 8,
+   "pages": 7,
+   "words": 258,
+   "answers": 5
+  },
+  "firstSet": 16,
+  "log": "r.welcome>r.birthday>r.sport>r.lifting>r.place>r.days>plan>safe>set>home"
+ },
+ "R.sam.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 11,
+   "firstAnswerWords": 211,
+   "taps": 11,
+   "digits": 8,
+   "typed": 0,
+   "page": 7,
+   "words": 211,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 11,
+   "keys": 8,
+   "pages": 7,
+   "words": 245,
+   "answers": 5
+  },
+  "firstSet": null,
+  "log": "r.welcome>r.birthday>r.sport>r.lifting>r.place>r.days>plan>home"
+ },
+ "R.tom.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 11,
+   "firstAnswerWords": 211,
+   "taps": 11,
+   "digits": 8,
+   "typed": 0,
+   "page": 7,
+   "words": 211,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 11,
+   "keys": 8,
+   "pages": 7,
+   "words": 245,
+   "answers": 5
+  },
+  "firstSet": null,
+  "log": "r.welcome>r.birthday>r.sport>r.lifting>r.place>r.days>plan>home"
+ },
+ "R.zoe.en": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 13,
+   "firstAnswerWords": 222,
+   "taps": 13,
+   "digits": 8,
+   "typed": 0,
+   "page": 7,
+   "words": 222,
+   "answers": 5
+  },
+  "plan": {
+   "taps": 13,
+   "keys": 8,
+   "pages": 7,
+   "words": 268,
+   "answers": 5
+  },
+  "firstSet": 18,
+  "log": "r.welcome>r.birthday>r.sport>r.lifting>r.place>r.days>plan>safe>set>home"
+ },
+ "A.eli.de": {
+  "value": {
+   "what": "plan",
+   "firstAnswer": 10,
+   "firstAnswerWords": 210,
+   "taps": 15,
+   "digits": 8,
+   "typed": 0,
+   "page": 6,
+   "words": 226,
    "answers": 5
   },
   "plan": {
@@ -51,7 +995,7 @@
    "taps": 10,
    "digits": 8,
    "typed": 0,
-   "page": 7,
+   "page": 6,
    "words": 220,
    "answers": 5
   },
@@ -65,28 +1009,6 @@
   "firstSet": 15,
   "log": "a.welcome>a.birthday>a.sport>a.lifting>a.place>a.week>plan>safe>set>home"
  },
- "A.ines.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 9,
-   "firstAnswerWords": 209,
-   "taps": 10,
-   "digits": 8,
-   "typed": 0,
-   "page": 7,
-   "words": 221,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 10,
-   "keys": 8,
-   "pages": 7,
-   "words": 320,
-   "answers": 5
-  },
-  "firstSet": 15,
-  "log": "a.welcome>a.birthday>a.sport>a.lifting>a.place>a.week>plan>safe>set>home"
- },
  "A.nora.de": {
   "value": {
    "what": "plan",
@@ -95,7 +1017,7 @@
    "taps": 11,
    "digits": 8,
    "typed": 0,
-   "page": 7,
+   "page": 6,
    "words": 215,
    "answers": 5
   },
@@ -109,28 +1031,6 @@
   "firstSet": 16,
   "log": "a.welcome>a.birthday>a.sport>a.lifting>a.place>a.week>plan>safe>set>home"
  },
- "A.nora.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 10,
-   "firstAnswerWords": 212,
-   "taps": 11,
-   "digits": 8,
-   "typed": 0,
-   "page": 7,
-   "words": 217,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 11,
-   "keys": 8,
-   "pages": 7,
-   "words": 316,
-   "answers": 5
-  },
-  "firstSet": 16,
-  "log": "a.welcome>a.birthday>a.sport>a.lifting>a.place>a.week>plan>safe>set>home"
- },
  "A.sam.de": {
   "value": {
    "what": "plan",
@@ -139,7 +1039,7 @@
    "taps": 11,
    "digits": 8,
    "typed": 0,
-   "page": 7,
+   "page": 6,
    "words": 213,
    "answers": 5
   },
@@ -153,28 +1053,6 @@
   "firstSet": null,
   "log": "a.welcome>a.birthday>a.sport>a.lifting>a.place>a.week>plan>home"
  },
- "A.sam.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 10,
-   "firstAnswerWords": 211,
-   "taps": 11,
-   "digits": 8,
-   "typed": 0,
-   "page": 7,
-   "words": 215,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 11,
-   "keys": 8,
-   "pages": 7,
-   "words": 298,
-   "answers": 5
-  },
-  "firstSet": null,
-  "log": "a.welcome>a.birthday>a.sport>a.lifting>a.place>a.week>plan>home"
- },
  "A.tom.de": {
   "value": {
    "what": "plan",
@@ -183,7 +1061,7 @@
    "taps": 9,
    "digits": 8,
    "typed": 0,
-   "page": 6,
+   "page": 5,
    "words": 188,
    "answers": 4
   },
@@ -197,28 +1075,6 @@
   "firstSet": null,
   "log": "a.welcome>a.birthday>a.sport>a.lifting>a.week>plan>home"
  },
- "A.tom.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 8,
-   "firstAnswerWords": 184,
-   "taps": 9,
-   "digits": 8,
-   "typed": 0,
-   "page": 6,
-   "words": 188,
-   "answers": 4
-  },
-  "plan": {
-   "taps": 9,
-   "keys": 8,
-   "pages": 6,
-   "words": 271,
-   "answers": 4
-  },
-  "firstSet": null,
-  "log": "a.welcome>a.birthday>a.sport>a.lifting>a.week>plan>home"
- },
  "A.zoe.de": {
   "value": {
    "what": "plan",
@@ -227,30 +1083,8 @@
    "taps": 14,
    "digits": 8,
    "typed": 0,
-   "page": 7,
+   "page": 6,
    "words": 236,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 14,
-   "keys": 8,
-   "pages": 7,
-   "words": 327,
-   "answers": 5
-  },
-  "firstSet": 19,
-  "log": "a.welcome>a.birthday>a.sport>a.lifting>a.place>a.week>plan>safe>set>home"
- },
- "A.zoe.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 11,
-   "firstAnswerWords": 222,
-   "taps": 14,
-   "digits": 8,
-   "typed": 0,
-   "page": 7,
-   "words": 235,
    "answers": 5
   },
   "plan": {
@@ -285,28 +1119,6 @@
   "firstSet": 16,
   "log": "b.doors>b.sport>b.event>b.birthday>b.lifting>b.count>plan>safe>set>home"
  },
- "B.compete.nora.en": {
-  "value": {
-   "what": "countdown",
-   "firstAnswer": 10,
-   "firstAnswerWords": 231,
-   "taps": 10,
-   "digits": 8,
-   "typed": 0,
-   "page": 6,
-   "words": 231,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 11,
-   "keys": 8,
-   "pages": 7,
-   "words": 396,
-   "answers": 5
-  },
-  "firstSet": 16,
-  "log": "b.doors>b.sport>b.event>b.birthday>b.lifting>b.count>plan>safe>set>home"
- },
  "B.compete.tom.de": {
   "value": {
    "what": "countdown",
@@ -324,28 +1136,6 @@
    "keys": 8,
    "pages": 7,
    "words": 382,
-   "answers": 5
-  },
-  "firstSet": 16,
-  "log": "b.doors>b.sport>b.event>b.birthday>b.lifting>b.count>plan>safe>set>home"
- },
- "B.compete.tom.en": {
-  "value": {
-   "what": "countdown",
-   "firstAnswer": 10,
-   "firstAnswerWords": 230,
-   "taps": 10,
-   "digits": 8,
-   "typed": 0,
-   "page": 6,
-   "words": 230,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 11,
-   "keys": 8,
-   "pages": 7,
-   "words": 388,
    "answers": 5
   },
   "firstSet": 16,
@@ -373,28 +1163,6 @@
   "firstSet": null,
   "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>home"
  },
- "B.eli.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 10,
-   "firstAnswerWords": 198,
-   "taps": 10,
-   "digits": 8,
-   "typed": 0,
-   "page": 6,
-   "words": 198,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 10,
-   "keys": 8,
-   "pages": 6,
-   "words": 288,
-   "answers": 5
-  },
-  "firstSet": null,
-  "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>home"
- },
  "B.fit.nora.de": {
   "value": {
    "what": "plan",
@@ -403,7 +1171,7 @@
    "taps": 10,
    "digits": 8,
    "typed": 0,
-   "page": 6,
+   "page": 5,
    "words": 199,
    "answers": 5
   },
@@ -417,28 +1185,6 @@
   "firstSet": 15,
   "log": "b.doors>b.sport>b.birthday>b.lifting>b.week>plan>safe>set>home"
  },
- "B.fit.nora.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 9,
-   "firstAnswerWords": 195,
-   "taps": 10,
-   "digits": 8,
-   "typed": 0,
-   "page": 6,
-   "words": 200,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 10,
-   "keys": 8,
-   "pages": 6,
-   "words": 290,
-   "answers": 5
-  },
-  "firstSet": 15,
-  "log": "b.doors>b.sport>b.birthday>b.lifting>b.week>plan>safe>set>home"
- },
  "B.fit.tom.de": {
   "value": {
    "what": "plan",
@@ -447,7 +1193,7 @@
    "taps": 10,
    "digits": 8,
    "typed": 0,
-   "page": 6,
+   "page": 5,
    "words": 199,
    "answers": 5
   },
@@ -456,28 +1202,6 @@
    "keys": 8,
    "pages": 6,
    "words": 277,
-   "answers": 5
-  },
-  "firstSet": null,
-  "log": "b.doors>b.sport>b.birthday>b.lifting>b.week>plan>home"
- },
- "B.fit.tom.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 9,
-   "firstAnswerWords": 194,
-   "taps": 10,
-   "digits": 8,
-   "typed": 0,
-   "page": 6,
-   "words": 197,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 10,
-   "keys": 8,
-   "pages": 6,
-   "words": 280,
    "answers": 5
   },
   "firstSet": null,
@@ -505,28 +1229,6 @@
   "firstSet": 15,
   "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>safe>set>home"
  },
- "B.ines.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 10,
-   "firstAnswerWords": 198,
-   "taps": 10,
-   "digits": 8,
-   "typed": 0,
-   "page": 6,
-   "words": 198,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 10,
-   "keys": 8,
-   "pages": 6,
-   "words": 286,
-   "answers": 5
-  },
-  "firstSet": 15,
-  "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>safe>set>home"
- },
  "B.learn.nora.de": {
   "value": {
    "what": "plan",
@@ -535,7 +1237,7 @@
    "taps": 12,
    "digits": 8,
    "typed": 0,
-   "page": 7,
+   "page": 6,
    "words": 248,
    "answers": 5
   },
@@ -549,28 +1251,6 @@
   "firstSet": 17,
   "log": "b.doors>b.learn>b.sport>b.birthday>b.lifting>b.week>plan>safe>set>home"
  },
- "B.learn.nora.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 11,
-   "firstAnswerWords": 249,
-   "taps": 12,
-   "digits": 8,
-   "typed": 0,
-   "page": 7,
-   "words": 254,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 12,
-   "keys": 8,
-   "pages": 7,
-   "words": 344,
-   "answers": 5
-  },
-  "firstSet": 17,
-  "log": "b.doors>b.learn>b.sport>b.birthday>b.lifting>b.week>plan>safe>set>home"
- },
  "B.learn.tom.de": {
   "value": {
    "what": "plan",
@@ -579,37 +1259,15 @@
    "taps": 12,
    "digits": 8,
    "typed": 0,
-   "page": 7,
-   "words": 249,
+   "page": 6,
+   "words": 248,
    "answers": 5
   },
   "plan": {
    "taps": 12,
    "keys": 8,
    "pages": 7,
-   "words": 327,
-   "answers": 5
-  },
-  "firstSet": null,
-  "log": "b.doors>b.learn>b.sport>b.birthday>b.lifting>b.week>plan>home"
- },
- "B.learn.tom.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 11,
-   "firstAnswerWords": 248,
-   "taps": 12,
-   "digits": 8,
-   "typed": 0,
-   "page": 7,
-   "words": 252,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 12,
-   "keys": 8,
-   "pages": 7,
-   "words": 335,
+   "words": 326,
    "answers": 5
   },
   "firstSet": null,
@@ -637,28 +1295,6 @@
   "firstSet": 15,
   "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>safe>set>home"
  },
- "B.nora.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 10,
-   "firstAnswerWords": 198,
-   "taps": 10,
-   "digits": 8,
-   "typed": 0,
-   "page": 6,
-   "words": 198,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 10,
-   "keys": 8,
-   "pages": 6,
-   "words": 286,
-   "answers": 5
-  },
-  "firstSet": 15,
-  "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>safe>set>home"
- },
  "B.sam.de": {
   "value": {
    "what": "plan",
@@ -676,28 +1312,6 @@
    "keys": 8,
    "pages": 6,
    "words": 273,
-   "answers": 5
-  },
-  "firstSet": null,
-  "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>home"
- },
- "B.sam.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 10,
-   "firstAnswerWords": 197,
-   "taps": 10,
-   "digits": 8,
-   "typed": 0,
-   "page": 6,
-   "words": 197,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 10,
-   "keys": 8,
-   "pages": 6,
-   "words": 278,
    "answers": 5
   },
   "firstSet": null,
@@ -725,28 +1339,6 @@
   "firstSet": null,
   "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>home"
  },
- "B.tom.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 10,
-   "firstAnswerWords": 197,
-   "taps": 10,
-   "digits": 8,
-   "typed": 0,
-   "page": 6,
-   "words": 197,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 10,
-   "keys": 8,
-   "pages": 6,
-   "words": 278,
-   "answers": 5
-  },
-  "firstSet": null,
-  "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>home"
- },
  "B.zoe.de": {
   "value": {
    "what": "plan",
@@ -769,28 +1361,6 @@
   "firstSet": 15,
   "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>safe>set>home"
  },
- "B.zoe.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 10,
-   "firstAnswerWords": 198,
-   "taps": 10,
-   "digits": 8,
-   "typed": 0,
-   "page": 6,
-   "words": 198,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 10,
-   "keys": 8,
-   "pages": 6,
-   "words": 284,
-   "answers": 5
-  },
-  "firstSet": 15,
-  "log": "b.doors>b.sport>b.birthday>b.lifting>b.around>plan>safe>set>home"
- },
  "C.eli.de": {
   "value": {
    "what": "plan",
@@ -799,7 +1369,7 @@
    "taps": 7,
    "digits": 8,
    "typed": 132,
-   "page": 3,
+   "page": 2,
    "words": 230,
    "answers": 4
   },
@@ -807,36 +1377,7 @@
    "taps": 7,
    "keys": 8,
    "pages": 3,
-   "words": 334,
-   "answers": 4
-  },
-  "firstSet": 12,
-  "read": {
-   "sport": true,
-   "experience": null,
-   "practice": true,
-   "games": true,
-   "extras": true
-  },
-  "log": "c.say>d.lines>plan>safe>set>home"
- },
- "C.eli.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 6,
-   "firstAnswerWords": 237,
-   "taps": 7,
-   "digits": 8,
-   "typed": 100,
-   "page": 3,
-   "words": 238,
-   "answers": 4
-  },
-  "plan": {
-   "taps": 7,
-   "keys": 8,
-   "pages": 3,
-   "words": 342,
+   "words": 333,
    "answers": 4
   },
   "firstSet": 12,
@@ -857,7 +1398,7 @@
    "taps": 8,
    "digits": 8,
    "typed": 109,
-   "page": 3,
+   "page": 2,
    "words": 241,
    "answers": 4
   },
@@ -866,35 +1407,6 @@
    "keys": 8,
    "pages": 3,
    "words": 335,
-   "answers": 4
-  },
-  "firstSet": 13,
-  "read": {
-   "sport": true,
-   "experience": null,
-   "practice": true,
-   "games": true,
-   "extras": true
-  },
-  "log": "c.say>d.lines>plan>safe>set>home"
- },
- "C.ines.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 7,
-   "firstAnswerWords": 237,
-   "taps": 8,
-   "digits": 8,
-   "typed": 93,
-   "page": 3,
-   "words": 248,
-   "answers": 4
-  },
-  "plan": {
-   "taps": 8,
-   "keys": 8,
-   "pages": 3,
-   "words": 347,
    "answers": 4
   },
   "firstSet": 13,
@@ -915,7 +1427,7 @@
    "taps": 8,
    "digits": 8,
    "typed": 121,
-   "page": 3,
+   "page": 2,
    "words": 241,
    "answers": 4
   },
@@ -936,81 +1448,23 @@
   },
   "log": "c.say>d.lines>plan>safe>set>home"
  },
- "C.nora.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 6,
-   "firstAnswerWords": 243,
-   "taps": 8,
-   "digits": 8,
-   "typed": 91,
-   "page": 3,
-   "words": 253,
-   "answers": 4
-  },
-  "plan": {
-   "taps": 8,
-   "keys": 8,
-   "pages": 3,
-   "words": 352,
-   "answers": 4
-  },
-  "firstSet": 13,
-  "read": {
-   "sport": true,
-   "experience": null,
-   "practice": true,
-   "games": true,
-   "extras": true
-  },
-  "log": "c.say>d.lines>plan>safe>set>home"
- },
  "C.sam.de": {
   "value": {
    "what": "plan",
-   "firstAnswer": 3,
-   "firstAnswerWords": 115,
-   "taps": 13,
+   "firstAnswer": 6,
+   "firstAnswerWords": 242,
+   "taps": 8,
    "digits": 8,
    "typed": 114,
-   "page": 3,
-   "words": 256,
-   "answers": 4
-  },
-  "plan": {
-   "taps": 13,
-   "keys": 8,
-   "pages": 3,
-   "words": 334,
-   "answers": 4
-  },
-  "firstSet": null,
-  "read": {
-   "sport": true,
-   "experience": null,
-   "practice": null,
-   "games": false,
-   "extras": true
-  },
-  "log": "c.say>d.lines>plan>home"
- },
- "C.sam.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 6,
-   "firstAnswerWords": 255,
-   "taps": 8,
-   "digits": 8,
-   "typed": 104,
-   "page": 3,
-   "words": 264,
+   "page": 2,
+   "words": 250,
    "answers": 4
   },
   "plan": {
    "taps": 8,
    "keys": 8,
    "pages": 3,
-   "words": 347,
+   "words": 328,
    "answers": 4
   },
   "firstSet": null,
@@ -1031,7 +1485,7 @@
    "taps": 5,
    "digits": 8,
    "typed": 104,
-   "page": 3,
+   "page": 2,
    "words": 198,
    "answers": 3
   },
@@ -1040,35 +1494,6 @@
    "keys": 8,
    "pages": 3,
    "words": 276,
-   "answers": 3
-  },
-  "firstSet": null,
-  "read": {
-   "sport": true,
-   "experience": null,
-   "practice": true,
-   "games": true,
-   "extras": true
-  },
-  "log": "c.say>d.lines>plan>home"
- },
- "C.tom.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 4,
-   "firstAnswerWords": 208,
-   "taps": 6,
-   "digits": 8,
-   "typed": 99,
-   "page": 3,
-   "words": 214,
-   "answers": 3
-  },
-  "plan": {
-   "taps": 6,
-   "keys": 8,
-   "pages": 3,
-   "words": 297,
    "answers": 3
   },
   "firstSet": null,
@@ -1110,35 +1535,6 @@
   },
   "log": "c.say>d.lines>plan>safe>set>home"
  },
- "C.zoe.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 4,
-   "firstAnswerWords": 218,
-   "taps": 6,
-   "digits": 8,
-   "typed": 123,
-   "page": 3,
-   "words": 233,
-   "answers": 3
-  },
-  "plan": {
-   "taps": 6,
-   "keys": 8,
-   "pages": 3,
-   "words": 323,
-   "answers": 3
-  },
-  "firstSet": 11,
-  "read": {
-   "sport": true,
-   "experience": null,
-   "practice": true,
-   "games": true,
-   "extras": true
-  },
-  "log": "c.say>d.lines>plan>safe>set>home"
- },
  "D.eli.de": {
   "value": {
    "what": "plan",
@@ -1147,37 +1543,15 @@
    "taps": 15,
    "digits": 8,
    "typed": 0,
-   "page": 3,
-   "words": 255,
+   "page": 2,
+   "words": 253,
    "answers": 5
   },
   "plan": {
    "taps": 15,
    "keys": 8,
    "pages": 3,
-   "words": 359,
-   "answers": 5
-  },
-  "firstSet": 20,
-  "log": "d.welcome>d.lines>plan>safe>set>home"
- },
- "D.eli.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 10,
-   "firstAnswerWords": 231,
-   "taps": 15,
-   "digits": 8,
-   "typed": 0,
-   "page": 3,
-   "words": 257,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 15,
-   "keys": 8,
-   "pages": 3,
-   "words": 361,
+   "words": 356,
    "answers": 5
   },
   "firstSet": 20,
@@ -1191,7 +1565,7 @@
    "taps": 10,
    "digits": 8,
    "typed": 0,
-   "page": 3,
+   "page": 2,
    "words": 232,
    "answers": 5
   },
@@ -1205,28 +1579,6 @@
   "firstSet": 15,
   "log": "d.welcome>d.lines>plan>safe>set>home"
  },
- "D.ines.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 9,
-   "firstAnswerWords": 224,
-   "taps": 10,
-   "digits": 8,
-   "typed": 0,
-   "page": 3,
-   "words": 236,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 10,
-   "keys": 8,
-   "pages": 3,
-   "words": 335,
-   "answers": 5
-  },
-  "firstSet": 15,
-  "log": "d.welcome>d.lines>plan>safe>set>home"
- },
  "D.nora.de": {
   "value": {
    "what": "plan",
@@ -1235,37 +1587,15 @@
    "taps": 11,
    "digits": 8,
    "typed": 0,
-   "page": 3,
-   "words": 228,
+   "page": 2,
+   "words": 226,
    "answers": 5
   },
   "plan": {
    "taps": 11,
    "keys": 8,
    "pages": 3,
-   "words": 322,
-   "answers": 5
-  },
-  "firstSet": 16,
-  "log": "d.welcome>d.lines>plan>safe>set>home"
- },
- "D.nora.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 10,
-   "firstAnswerWords": 228,
-   "taps": 11,
-   "digits": 8,
-   "typed": 0,
-   "page": 3,
-   "words": 231,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 11,
-   "keys": 8,
-   "pages": 3,
-   "words": 330,
+   "words": 320,
    "answers": 5
   },
   "firstSet": 16,
@@ -1279,7 +1609,7 @@
    "taps": 11,
    "digits": 8,
    "typed": 0,
-   "page": 3,
+   "page": 2,
    "words": 229,
    "answers": 5
   },
@@ -1293,28 +1623,6 @@
   "firstSet": null,
   "log": "d.welcome>d.lines>plan>home"
  },
- "D.sam.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 10,
-   "firstAnswerWords": 230,
-   "taps": 11,
-   "digits": 8,
-   "typed": 0,
-   "page": 3,
-   "words": 234,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 11,
-   "keys": 8,
-   "pages": 3,
-   "words": 317,
-   "answers": 5
-  },
-  "firstSet": null,
-  "log": "d.welcome>d.lines>plan>home"
- },
  "D.tom.de": {
   "value": {
    "what": "plan",
@@ -1323,7 +1631,7 @@
    "taps": 9,
    "digits": 8,
    "typed": 0,
-   "page": 3,
+   "page": 2,
    "words": 201,
    "answers": 4
   },
@@ -1337,28 +1645,6 @@
   "firstSet": null,
   "log": "d.welcome>d.lines>plan>home"
  },
- "D.tom.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 8,
-   "firstAnswerWords": 199,
-   "taps": 9,
-   "digits": 8,
-   "typed": 0,
-   "page": 3,
-   "words": 202,
-   "answers": 4
-  },
-  "plan": {
-   "taps": 9,
-   "keys": 8,
-   "pages": 3,
-   "words": 285,
-   "answers": 4
-  },
-  "firstSet": null,
-  "log": "d.welcome>d.lines>plan>home"
- },
  "D.zoe.de": {
   "value": {
    "what": "plan",
@@ -1367,7 +1653,7 @@
    "taps": 14,
    "digits": 8,
    "typed": 0,
-   "page": 3,
+   "page": 2,
    "words": 258,
    "answers": 5
   },
@@ -1381,27 +1667,137 @@
   "firstSet": 19,
   "log": "d.welcome>d.lines>plan>safe>set>home"
  },
- "D.zoe.en": {
+ "E.eli.de": {
   "value": {
-   "what": "plan",
-   "firstAnswer": 11,
-   "firstAnswerWords": 239,
-   "taps": 14,
+   "what": "first workouts in the own week",
+   "firstAnswer": 15,
+   "firstAnswerWords": 231,
+   "taps": 15,
    "digits": 8,
    "typed": 0,
-   "page": 3,
-   "words": 259,
+   "page": 5,
+   "words": 231,
+   "answers": 3
+  },
+  "plan": {
+   "taps": 16,
+   "keys": 8,
+   "pages": 6,
+   "words": 325,
    "answers": 5
+  },
+  "firstSet": null,
+  "log": "e.open>e.sport>e.birthday>e.week>e.around>e.plan"
+ },
+ "E.ines.de": {
+  "value": {
+   "what": "first workouts in the own week",
+   "firstAnswer": 8,
+   "firstAnswerWords": 199,
+   "taps": 8,
+   "digits": 8,
+   "typed": 0,
+   "page": 5,
+   "words": 199,
+   "answers": 3
+  },
+  "plan": {
+   "taps": 9,
+   "keys": 8,
+   "pages": 6,
+   "words": 275,
+   "answers": 5
+  },
+  "firstSet": 14,
+  "log": "e.open>e.sport>e.birthday>e.week>e.around>e.plan>safe>set>home"
+ },
+ "E.nora.de": {
+  "value": {
+   "what": "first workouts in the own week",
+   "firstAnswer": 12,
+   "firstAnswerWords": 256,
+   "taps": 12,
+   "digits": 8,
+   "typed": 0,
+   "page": 5,
+   "words": 256,
+   "answers": 3
+  },
+  "plan": {
+   "taps": 13,
+   "keys": 8,
+   "pages": 6,
+   "words": 329,
+   "answers": 5
+  },
+  "firstSet": 18,
+  "log": "e.open>e.sport>e.birthday>e.week>e.around>e.plan>safe>set>home"
+ },
+ "E.sam.de": {
+  "value": {
+   "what": "first workouts in the own week",
+   "firstAnswer": 12,
+   "firstAnswerWords": 255,
+   "taps": 12,
+   "digits": 8,
+   "typed": 0,
+   "page": 5,
+   "words": 255,
+   "answers": 3
+  },
+  "plan": {
+   "taps": 13,
+   "keys": 8,
+   "pages": 6,
+   "words": 328,
+   "answers": 5
+  },
+  "firstSet": null,
+  "log": "e.open>e.sport>e.birthday>e.week>e.around>e.plan"
+ },
+ "E.tom.de": {
+  "value": {
+   "what": "first workouts in the own week",
+   "firstAnswer": 9,
+   "firstAnswerWords": 209,
+   "taps": 9,
+   "digits": 8,
+   "typed": 0,
+   "page": 5,
+   "words": 209,
+   "answers": 3
+  },
+  "plan": {
+   "taps": 10,
+   "keys": 8,
+   "pages": 6,
+   "words": 289,
+   "answers": 5
+  },
+  "firstSet": null,
+  "log": "e.open>e.sport>e.birthday>e.week>e.around>e.plan"
+ },
+ "E.zoe.de": {
+  "value": {
+   "what": "first workouts in the own week",
+   "firstAnswer": 13,
+   "firstAnswerWords": 222,
+   "taps": 13,
+   "digits": 8,
+   "typed": 0,
+   "page": 5,
+   "words": 222,
+   "answers": 3
   },
   "plan": {
    "taps": 14,
    "keys": 8,
-   "pages": 3,
-   "words": 351,
+   "pages": 6,
+   "words": 295,
    "answers": 5
   },
   "firstSet": 19,
-  "log": "d.welcome>d.lines>plan>safe>set>home"
+  "log": "e.open>e.sport>e.birthday>e.week>e.around>e.plan>safe>set>home"
  },
  "R.eli.de": {
   "value": {
@@ -1420,28 +1816,6 @@
    "keys": 8,
    "pages": 7,
    "words": 242,
-   "answers": 5
-  },
-  "firstSet": null,
-  "log": "r.welcome>r.birthday>r.sport>r.lifting>r.place>r.days>plan>home"
- },
- "R.eli.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 13,
-   "firstAnswerWords": 212,
-   "taps": 13,
-   "digits": 8,
-   "typed": 0,
-   "page": 7,
-   "words": 212,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 13,
-   "keys": 8,
-   "pages": 7,
-   "words": 247,
    "answers": 5
   },
   "firstSet": null,
@@ -1469,28 +1843,6 @@
   "firstSet": 15,
   "log": "r.welcome>r.birthday>r.sport>r.lifting>r.place>r.days>plan>safe>set>home"
  },
- "R.ines.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 10,
-   "firstAnswerWords": 212,
-   "taps": 10,
-   "digits": 8,
-   "typed": 0,
-   "page": 7,
-   "words": 212,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 10,
-   "keys": 8,
-   "pages": 7,
-   "words": 259,
-   "answers": 5
-  },
-  "firstSet": 15,
-  "log": "r.welcome>r.birthday>r.sport>r.lifting>r.place>r.days>plan>safe>set>home"
- },
  "R.nora.de": {
   "value": {
    "what": "plan",
@@ -1508,28 +1860,6 @@
    "keys": 8,
    "pages": 7,
    "words": 256,
-   "answers": 5
-  },
-  "firstSet": 16,
-  "log": "r.welcome>r.birthday>r.sport>r.lifting>r.place>r.days>plan>safe>set>home"
- },
- "R.nora.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 11,
-   "firstAnswerWords": 212,
-   "taps": 11,
-   "digits": 8,
-   "typed": 0,
-   "page": 7,
-   "words": 212,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 11,
-   "keys": 8,
-   "pages": 7,
-   "words": 259,
    "answers": 5
   },
   "firstSet": 16,
@@ -1557,28 +1887,6 @@
   "firstSet": null,
   "log": "r.welcome>r.birthday>r.sport>r.lifting>r.place>r.days>plan>home"
  },
- "R.sam.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 11,
-   "firstAnswerWords": 211,
-   "taps": 11,
-   "digits": 8,
-   "typed": 0,
-   "page": 7,
-   "words": 211,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 11,
-   "keys": 8,
-   "pages": 7,
-   "words": 246,
-   "answers": 5
-  },
-  "firstSet": null,
-  "log": "r.welcome>r.birthday>r.sport>r.lifting>r.place>r.days>plan>home"
- },
  "R.tom.de": {
   "value": {
    "what": "plan",
@@ -1601,28 +1909,6 @@
   "firstSet": null,
   "log": "r.welcome>r.birthday>r.sport>r.lifting>r.place>r.days>plan>home"
  },
- "R.tom.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 11,
-   "firstAnswerWords": 211,
-   "taps": 11,
-   "digits": 8,
-   "typed": 0,
-   "page": 7,
-   "words": 211,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 11,
-   "keys": 8,
-   "pages": 7,
-   "words": 246,
-   "answers": 5
-  },
-  "firstSet": null,
-  "log": "r.welcome>r.birthday>r.sport>r.lifting>r.place>r.days>plan>home"
- },
  "R.zoe.de": {
   "value": {
    "what": "plan",
@@ -1640,28 +1926,6 @@
    "keys": 8,
    "pages": 7,
    "words": 271,
-   "answers": 5
-  },
-  "firstSet": 18,
-  "log": "r.welcome>r.birthday>r.sport>r.lifting>r.place>r.days>plan>safe>set>home"
- },
- "R.zoe.en": {
-  "value": {
-   "what": "plan",
-   "firstAnswer": 13,
-   "firstAnswerWords": 222,
-   "taps": 13,
-   "digits": 8,
-   "typed": 0,
-   "page": 7,
-   "words": 222,
-   "answers": 5
-  },
-  "plan": {
-   "taps": 13,
-   "keys": 8,
-   "pages": 7,
-   "words": 268,
    "answers": 5
   },
   "firstSet": 18,

@@ -50,9 +50,9 @@ routes['b.doors'] = () => ({ cls: 'q', top: [h('span', { class: 'round none' }),
   foot: btn(D.door ? t('Next') : t('Pick one'), () => { answer('door'); const d = door(); go(d[2].length ? 'b.' + d[2][0] : d[3]); }, { off: !D.door, k: 'next' }) });
 const bNext = (f) => () => { const [, , s, end] = door(), i = s.indexOf(f); return i < 0 || i === s.length - 1 ? end : 'b.' + s[i + 1]; };
 for (const f of ['birthday', 'sport', 'lifting', 'week']) routes['b.' + f] = question(f, () => Math.max(0, door()[2].indexOf(f)), () => door()[2].length || 4, bNext(f));
-F.around = { title: () => t("What's around today?"), hint: () => t('Practice counts as training.'), ok: () => D.today.has != null && D.soon != null, missing: () => t('Answer both'),
-  view: () => { const set1 = (v) => { D.today.has = v; D.today.addPracticeOn = v ? [0] : []; store(); draw(); }, set2 = (v) => { D.soon = v; D.games = v ? [v === 'today' ? 0 : v === 'tomorrow' ? 1 : +v] : []; store(); draw(); };
-    return [h('p', { class: 'lead' }, t('Practice with your team today?')), h('div', { class: 'chips' }, chip(t('Yes'), () => set1(true), { on: D.today.has === true, k: 'py' }), chip(t('No'), () => set1(false), { on: D.today.has === false, k: 'pn' })),
+F.around = { title: () => t("What's around today?"), hint: () => t('Practice counts as training.'), ok: () => D.practiceToday != null && D.soon != null, missing: () => t('Answer both'),
+  view: () => { const set1 = (v) => { D.practiceToday = v; D.today.addPracticeOn = v ? [0] : []; store(); draw(); }, set2 = (v) => { D.soon = v; D.games = v ? [v === 'today' ? 0 : v === 'tomorrow' ? 1 : +v] : []; store(); draw(); };
+    return [h('p', { class: 'lead' }, t('Practice with your team today?')), h('div', { class: 'chips' }, chip(t('Yes'), () => set1(true), { on: D.practiceToday === true, k: 'py' }), chip(t('No'), () => set1(false), { on: D.practiceToday === false, k: 'pn' })),
       h('p', { class: 'lead gap' }, t('Next game or competition?')), h('div', { class: 'chips' }, [['today', 'Today'], ['tomorrow', 'Tomorrow'], ['2', 'In 2 days'], ['3', 'In 3 days'], ['', 'Later or none']].map(([k, n]) => chip(t(n), () => set2(k), { on: D.soon === k, k: 's' + k })))]; } };
 routes['b.around'] = question('around', () => 3, () => 4, bNext('around'));
 F.event = { title: () => t('When is it?'), ok: () => D.games.length > 0 && !!D.games[0].kind, missing: () => (D.games.length ? t('How much does it matter?') : t('Pick the day')),

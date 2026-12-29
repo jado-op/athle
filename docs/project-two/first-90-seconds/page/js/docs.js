@@ -67,9 +67,9 @@ export const journey = () => [
   p('No existing source can answer these for a new athlete. A team calendar could fill in practice and games later.'),
   h('h2', {}, 'What can wait'),
   table('Questions that can wait', ['Question', 'What I found', 'Better moment'], [
-    ['Part of the season', 'First workout changed for 6 of 48, but the week for 38 of 48', 'Day 2. This is the first thing worth asking after setup'],
-    ['Position', 'First workout 3 of 26, week 10 of 26', 'Under the sport, optional'],
-    ['Goals', 'First workout 4 of 48, week 9 of 48', 'After the first workout'],
+    ['Part of the season', 'First workout changed for 4 of 48, but the week for 38 of 48', 'Day 2. This is the first thing worth asking after setup'],
+    ['Position', 'First workout 3 of 26, week 11 of 26', 'Under the sport, optional'],
+    ['Goals', 'First workout 4 of 48, week 8 of 48', 'After the first workout'],
     ['Watch and Apple Health', 'Nothing to read on day one', 'When someone opens Sleep or Recovery'],
     ['Reminder', 'Doesn’t touch the plan', 'When they tap “Remind me on Wednesday”'],
     ['Account', 'Doesn’t touch the plan', 'Once there is something to save'],

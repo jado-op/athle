@@ -51,14 +51,14 @@ Of 96 groups we retain 60, adapt 32 and reject 4. The four:
 | Keeps what works | Loses 60 useful groups until each is picked | Everything | Everything |
 | Safety | 19 corrections missing until picked | Loses one test | 27 of 27 |
 | One architecture | Two Home pages, 28-page setup stay | One | One |
-| Tests | Green today | 25 fail | Same 25 to repair, each looked at once |
+| Tests | Green today | 25 fail | The same 25, each looked at once. Their causes are repaired on this branch; the Mac run decides |
 | Effort | Highest: only 55 of 203 commits apply without conflict | Lowest | Low, plus the decisions |
 | Our direction | Yes, but slow | No: undecided product choices are simply in | Yes: they are reopened one by one |
 
 **Recommended and set up: C.** It isn't "the redesign with our name on it". The code is the ground; no screen in it counts as decided.
 A clean start from today's master was ruled out: master has no safety gate, so N5, N6, N23 and N074 would all be missing on the first day.
 
-Already done on this branch: the two missing pieces of ours joined, six of the eight Home and planning findings corrected, the easy-run rule switched off, one contradicting switch removed.
+Already done on this branch: the two missing pieces of ours joined, seven of the eight Home and planning findings corrected (the eighth is a correct decision of the planner), the easy-run rule switched off, one contradicting switch removed.
 
 ## 4 · What still holds things up
 
@@ -66,7 +66,7 @@ Already done on this branch: the two missing pieces of ours joined, six of the e
 |---|---|---|
 | Recorded OK for safety content | Jacob | Any safety correction to reach master. The small safety release is the shortest way |
 | Independent review | A session that didn't write it | Every package before master |
-| Mac test result | GitHub's Mac machines (were not available today) | iPhone and Watch build of this branch |
+| Mac test result | GitHub's Mac machines (hours of waiting on 29 December) | iPhone and Watch build of this branch |
 | Reading by a doctor | A professional whom Dominik finds | Chest-pain rule, new health texts, stretching while ill |
 | Server redeploy | Jacob | Consent pages in the reader's language |
 | Head-pain dead end (F248), silent blocked buttons (F334), Apple Intelligence dropping a pain report (B208) | Us | Open in every version |
@@ -74,6 +74,6 @@ Already done on this branch: the two missing pieces of ours joined, six of the e
 ## 5 · The way forward
 
 1. **Safety first, alone.** `fix/safetyrel` plus the sore-knee correction as its own small package, without any redesign. That needs Jacob's OK and one review.
-2. **Repair the 25 failing tests** on the foundation. A test of a screen that is gone is rewritten for the new journey, never deleted.
+2. **Get the foundation green on the Macs.** The causes of the 25 failing tests are repaired. A test of a screen that is gone was rewritten for the new journey, never deleted.
 3. **Rebuild screen by screen**, in the order of [the living week](../living-week/README.md): first setup, then Home, then check-in and Tell. Each screen replaces its old one only after athletes tried it.
 4. **One branch per screen**, from this foundation. Nobody continues `claude/ux-fixes`; it stays as it is.

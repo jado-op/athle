@@ -76,7 +76,7 @@ If `adjust.mjs` stops with "expected text not found", look at what changed in th
 node tools/browser-planner/parity/parity.mjs engines <page folder> <work folder>/pkg/.linux/release/athle .
 ```
 
-Asks both builds the same questions: several sports, experience levels, places, time limits, games, training days, pain, illness, travel, days off, one withdrawn exercise, and five questions that must be refused. Every decision, exercise, set, repetition, minute and sentence has to match.
+Asks both builds the same 277 questions for 68 invented athletes: eleven sports, a known and an unknown season, experience levels, places, time limits, games, training days, pain, illness, travel, days off, one withdrawn exercise, and five questions that must be refused. Every decision, exercise, set, repetition, minute and sentence has to match.
 
 This proves the *browser* computes like a native build. It does not prove that `Bridge.swift` calls the rules like the *app* does. That is the job of `.github/workflows/parity-app.yml`: the iPhone app answers the same questions in a simulator (`parity/PlannerParityTests.swift`) and `parity.mjs app` compares. Current results are in `docs/project-two/living-week/README.md`.
 
