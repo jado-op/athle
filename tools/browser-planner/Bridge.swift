@@ -234,9 +234,23 @@ final class Engine: @unchecked Sendable {
             if n == 0 { context.minutes = t.minutes }
             if let told = t.minutesOn?["\(n)"] { context.minutes = told }
             var readiness: ReadinessLevel = .normal
+            var causes: Set<ReadinessCause> = [.checkIn]
             if n == 0 {
                 readiness = switch t.readiness { case "low": .low; case "belowNormal": .belowNormal; case "good": .good; default: .normal }
-                if t.illness == "unsure" { readiness = min(readiness, .belowNormal) }
+                // Pain makes the day lighter by the app's own rule (`DailyLoop.decided` → `ReadinessRule`), before any check-in.
+                func report(_ said: [String]?, _ day: Int) -> PainReport? {
+                    let named = areas(said)
+                    return named.isEmpty ? nil : PainReport(day: DayKey.of(date(day), calendar: cal), areas: named, level: PainLevel(rawValue: t.painLevel ?? "some") ?? .some)
+                }
+                if let decided = ReadinessRule.decided(answers: nil, personalBand: nil, pain: report(t.pain, 0), yesterday: nil, painFollowUp: report(t.painOpen, -1)) {
+                    let level = ReadinessLevel(decided.level)
+                    if level < readiness { causes = decided.causes } else if level == readiness { causes.formUnion(decided.causes) }
+                    readiness = min(readiness, level)
+                }
+                if t.illness == "unsure" {
+                    if readiness > .belowNormal { causes = [.maybeIll] } else if readiness == .belowNormal { causes.insert(.maybeIll) }
+                    readiness = min(readiness, .belowNormal)
+                }
             }
             // `PrepMoment.at`: days ahead are asked at their midnight, as the app does.
             let minute = n == 0 ? r.now.h * 60 + r.now.min : 0, busy = practiceOn(n) || gameOn(n)
@@ -249,12 +263,12 @@ final class Engine: @unchecked Sendable {
                 daysToNextGame: next, daysSinceLastGame: last, readiness: readiness, soreLegs: n == 0 && t.soreLegs == true,
                 painAreas: n == 0 ? hurting : [], illnessReturnDay: n == 0 ? t.illnessReturnDay : nil, examOrLongDay: false,
                 daysTrainedInARow: inARow(before: n), availableMinutes: nil, recent: recent(before: n), reflection: nil, plannedGymDay: gymDay,
-                travelling: n == 0 && travelling, beforeSession: before, evening: busy ? !before : minute >= 18 * 60, twin: [], said: [])
+                travelling: n >= 0 && travelling, beforeSession: before, evening: busy ? !before : minute >= 18 * 60, twin: [], said: [])
             day.strengthAfterPractice = gymDay && day.practice != nil
             day.daysToKeyEvent = g.filter { $0.key && $0.n > n }.first.map { $0.n - n }
             day.context = context
             if n == 0 { day.painReturn = easing }
-            if t.illness == "unsure", n == 0 { day.readinessCauses = [.maybeIll] }
+            day.readinessCauses = causes
             day.finishedWorkouts = a.finished
             day.hasTrainedBefore = (a.finished ?? 9) > 0
             // The first two strength sessions are lighter, asked for today only (`TrainingDay.isComeback`); breaks of 14+ days aren't simulated.
@@ -294,7 +308,7 @@ final class Engine: @unchecked Sendable {
             let day = trainingDay(n, gymDay: gymDay, placeNow: placeNow ?? t.placeNow)
             let decision = SessionPlanner.decide(day, requested: ask)
             guard decision.sessionType != .rest else { return nil }
-            let equipment: Set<String> = day.context.equipment ?? (n == 0 && (travelling || t.noGym == true) || t.noGymOn?.contains(n) == true ? ["none"] : kitTags)
+            let equipment: Set<String> = day.context.equipment ?? (n >= 0 && travelling || n == 0 && t.noGym == true || t.noGymOn?.contains(n) == true ? ["none"] : kitTags)
             let kit = AthleteKit(catalogue: e.catalogue, sport: sport, positionSlug: a.position, formatSlug: a.format, equipment: equipment,
                                  trainsUnderCoach: a.coach ?? false, contactsLeft: experience.contactCap(PlanGenerator.weeklyContactCap(age: a.age)),
                                  seed: "\(a.id ?? "demo")-\(DayKey.of(date(n), calendar: cal))")

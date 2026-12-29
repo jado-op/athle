@@ -76,8 +76,10 @@ If `adjust.mjs` stops with "expected text not found", look at what changed in th
 node tools/browser-planner/parity/parity.mjs engines <page folder> <work folder>/pkg/.linux/release/athle .
 ```
 
-Asks both builds the same 277 questions for 68 invented athletes: eleven sports, a known and an unknown season, experience levels, places, time limits, games, training days, pain, illness, travel, days off, one withdrawn exercise, and five questions that must be refused. Every decision, exercise, set, repetition, minute and sentence has to match.
+Asks both builds the same 313 questions for 77 invented athletes: eleven sports, a known and an unknown season, experience levels, places, time limits, games, training days, pain, illness, travel, days off, one withdrawn exercise, and five questions that must be refused. Every decision, exercise, set, repetition, minute and sentence has to match.
 
 This proves the *browser* computes like a native build. It does not prove that `Bridge.swift` calls the rules like the *app* does. That is the job of `.github/workflows/parity-app.yml`: the iPhone app answers the same questions in a simulator (`parity/PlannerParityTests.swift`) and `parity.mjs app` compares. Current results are in `docs/project-two/living-week/README.md`.
 
 The first app run (29 December) found one real gap and one false alarm. The gap: `Bridge.swift` never told the engine that a new athlete's first two strength sessions are lighter, so the browser planned them heavier than the app; the bridge now says so (breaks of 14 days or more are not simulated). The false alarm: the app keeps a built workout for two minutes without the athlete's id, so one invented athlete was handed the previous one's plan; the test now starts clean for each. On a phone with one athlete that cannot happen.
+
+The second app run found that 62 of 68 athletes matched. The six others were again our bridge, not the app: it didn't pass on that reported pain makes the whole day lighter (five athletes got stretching or intervals where the app gives easy movement, or nothing until the check-in), and it counted travel for today only. In every pain case the app was the more careful one. The bridge now asks the app's own rule (`ReadinessRule`), all 68 match, and nine harder cases on pain and travel were added so it can't slip back.

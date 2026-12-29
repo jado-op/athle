@@ -35,6 +35,11 @@ S({ practiceDays: [1, 2, 3, 4, 5, 6, 7] }, {}, 'practice every day, a week behin
 S({ practiceDays: [] }, { busyOn: [0] }, "can't train today"); S({ practiceDays: [] }, { status: 'travel' }, 'travelling');
 for (const area of ['knee', 'back', 'shoulder', 'ankle', 'head']) S({ practiceDays: [] }, { pain: [area], painLevel: 'some' }, `safety: ${area} hurts`);
 S({ practiceDays: [] }, { pain: ['knee'], painLevel: 'lot' }, 'safety: knee hurts a lot'); S({ practiceDays: [] }, { painOpen: ['knee'] }, 'safety: knee from yesterday, not cleared');
+// The first comparison with the real app found pain and travel read too lightly here (62 of 68 the same): these keep it that way.
+S({ practiceDays: [] }, { pain: ['knee'], painLevel: 'little' }, 'safety: knee hurts a little'); S({ practiceDays: [] }, { pain: ['knee', 'shoulder'], painLevel: 'some' }, 'safety: knee and shoulder hurt');
+S({ practiceDays: [] }, { pain: ['knee'], painLevel: 'some', painOpen: ['back'] }, 'safety: knee today, back from yesterday'); S({ practiceDays: [] }, { painOpen: ['shoulder'] }, 'safety: shoulder from yesterday, not cleared');
+S({ practiceDays: [1, 2, 3, 4, 5, 6, 7] }, { pain: ['ankle'], painLevel: 'some' }, 'safety: ankle hurts on a practice day'); S({ practiceDays: [1, 2, 3, 4, 5, 6, 7] }, { painOpen: ['knee'] }, 'safety: knee from yesterday on a practice day');
+S({ practiceDays: [] }, { pain: ['knee'], painLevel: 'little', illness: 'unsure' }, 'safety: knee hurts, maybe ill'); S(g(3), { status: 'travel' }, 'travelling with practice and a game ahead'); S({ practiceDays: [] }, { status: 'holiday' }, 'on holiday');
 S({ practiceDays: [] }, { status: 'sick' }, 'safety: sick'); S({ practiceDays: [] }, { illness: 'yes' }, 'safety: ill in the check-in'); S({ practiceDays: [] }, { illness: 'unsure' }, 'safety: maybe ill');
 S({ practiceDays: [] }, { status: 'paused' }, 'safety: paused after a head knock'); S({ practiceDays: [], age: 13 }, {}, 'age 13 says intermediate');
 S({ practiceDays: [], joinedDaysAgo: 40 }, {}, 'joined 40 days ago');

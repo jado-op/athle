@@ -62,6 +62,7 @@ final class PlannerParityTests: XCTestCase {
         case "sick": DayStatusStore.set(.sick, days: nil)
         case "paused": DayStatusStore.set(.concussion, days: nil)
         case "travel": DayStatusStore.set(.travel, days: nil)
+        case "holiday": DayStatusStore.set(.holiday, days: nil)
         default: break
         }
         return athlete

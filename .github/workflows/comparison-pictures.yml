@@ -25,10 +25,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: master, ref: 5ac4cbc}
+          # Done on 29 December 2026 (run 52572753987): master 5ac4cbc and combined 1a1c628. Put a line back to walk through it again.
           - {name: ours, ref: 930e734}
           - {name: redesign, ref: bc70566}
-          - {name: combined, ref: 1a1c628}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0, persist-credentials: false}
@@ -42,6 +41,11 @@ jobs:
         with: {node-version: '20'}
       - run: brew install xcodegen
       - run: cd content && npm ci && npm run build
+      # The redesign alone doesn't compile for the Watch (ImproveView.swift uses menus the Watch doesn't have). These are iPhone pictures.
+      - if: matrix.name == 'redesign'
+        run: |
+          perl -0pi -e 's/      - target: ATHLEWatch\n        embed: true\n//' app/project.yml
+          git diff --stat
       - run: cd app && xcodegen generate --spec project.yml
       - name: Build for testing
         working-directory: app
