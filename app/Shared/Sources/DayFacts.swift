@@ -239,6 +239,8 @@ public struct DayFacts: Sendable, Equatable {
     public var firstWorkoutFinished = false
     public var nextWorkout: Ahead?
     public var tomorrow: Ahead?
+    /// A game, race or meet is tomorrow.
+    public var eventTomorrow = false
 
     // MARK: The body line
     /// Last night in hours, measured or tapped.
@@ -267,6 +269,14 @@ public struct DayFacts: Sendable, Equatable {
         let names = pain.places.map { AppLanguage.t($0.title) }.joined(separator: ", ")
         // An earlier pain still open says so, also when something new came today.
         return pain.open.isEmpty ? tr("Hurts: \(names)") : tr("Still hurts: \(names)")
+    }
+
+    /// The small line at the top of Home's card: the day, and the one thing coming that changes it. "Next" stands further
+    /// down and is easy to miss on the evening before a game.
+    public func cardMeta(date: String, name: String?) -> String {
+        if eventTomorrow, games.isEmpty, !isPaused { return date + " · " + AppLanguage.t(SetupWeek.eventTomorrow(words)) }
+        guard let name, !name.isEmpty else { return date }
+        return date + " · " + tr("Hi \(name)")
     }
 
     /// The body line on Home: only real values, no line without one.

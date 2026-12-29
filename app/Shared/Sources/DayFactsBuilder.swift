@@ -66,6 +66,7 @@ enum DayFactsBuilder {
         f.isFirstDay = isFirstDay(athlete, sessions: sessions, now: now, calendar: calendar)
         f.firstWorkoutFinished = f.isFirstDay && today.contains { $0.endedAt != nil && !HealthWorkoutInbox.isImported($0) }
         ahead(&f, now: now, calendar: calendar)
+        f.eventTomorrow = calendar.date(byAdding: .day, value: 1, to: now).map { TodayEngine.gameOn(athlete, date: $0, calendar: calendar) } ?? false
 
         // The body line.
         if let measured = MeasuredSleepStore.all()[day] {

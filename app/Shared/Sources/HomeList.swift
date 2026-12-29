@@ -18,6 +18,15 @@ public struct HomeRow: Sendable, Equatable, Identifiable {
 
     public var id: Kind { kind }
 
+    /// Part of the day itself. Only these stand there with an open circle; a check-in, a lesson or the evening questions
+    /// are offers and never look like something left undone.
+    public var isPlanned: Bool {
+        switch kind {
+        case .practice, .game, .coach, .workout: true
+        default: false
+        }
+    }
+
     init(_ kind: Kind, done: Bool = false, _ title: String, _ value: String? = nil) {
         self.kind = kind
         self.done = done

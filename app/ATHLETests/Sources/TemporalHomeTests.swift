@@ -153,6 +153,35 @@ final class TemporalHomeTests: XCTestCase {
         XCTAssertEqual(FirstWorkoutPage.decide(f).linkAction, .home)
     }
 
+    // MARK: Tomorrow's game, and what is only an offer
+
+    /// "Next" stands below the fold: the evening before a game the card's first line says it, whatever the card is about.
+    func testTomorrowsGameStandsOnTheCard() {
+        var f = facts(14 * 60) { $0.practice = .init(start: 16 * 60); $0.eventTomorrow = true }
+        XCTAssertEqual(f.cardMeta(date: "Thu, Oct 8", name: "Eli"), "Thu, Oct 8 · Game tomorrow")
+        f.words = SportLanguage.of("swimming-diving")
+        XCTAssertEqual(f.cardMeta(date: "Thu, Oct 8", name: "Eli"), "Thu, Oct 8 · Race tomorrow")
+        f.eventTomorrow = false
+        XCTAssertEqual(f.cardMeta(date: "Thu, Oct 8", name: "Eli"), "Thu, Oct 8 · Hi Eli")
+        XCTAssertEqual(f.cardMeta(date: "Thu, Oct 8", name: nil), "Thu, Oct 8")
+        // Two days in a row: today's game comes first. Paused: nothing leads into it.
+        f.eventTomorrow = true
+        f.games = [.init(id: "g")]
+        XCTAssertEqual(f.cardMeta(date: "Thu, Oct 8", name: "Eli"), "Thu, Oct 8 · Hi Eli")
+        f.games = []
+        f.status = .paused
+        XCTAssertEqual(f.cardMeta(date: "Thu, Oct 8", name: "Eli"), "Thu, Oct 8 · Hi Eli")
+    }
+
+    /// An open circle means "part of today". Offers have none, so they never look like something left undone.
+    func testOnlyThePlanHasAnOpenCircle() {
+        let f = facts(10 * 60) { $0.practice = .init(); $0.workout = self.upper; $0.easyMinutes = 8 }
+        let rows = list(f).rows(open: true).filter { !$0.done }
+        XCTAssertTrue(rows.contains { $0.kind == .practice && $0.isPlanned })
+        for row in rows where [.easyMovement, .evening, .checkIn].contains(row.kind) { XCTAssertFalse(row.isPlanned, "\(row.kind)") }
+        XCTAssertTrue(rows.contains { $0.kind == .evening })
+    }
+
     // MARK: The gym only for who has one
 
     func testTheFirstWorkoutNamesNoGym() {

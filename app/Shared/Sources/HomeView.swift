@@ -226,7 +226,7 @@ struct HomeView: View {
             PainLine(facts: facts, onUpdate: { open(.pain) }, onHead: { undo = nil; doors?.paused() })
             // Only somebody with two or more sports needs it here; everybody has it in Me.
             if athlete.sports.count > 1 { SportSwitcher(athlete: athlete, onChanged: onPlanInputsChanged) }
-            NowCardView(card: NowCard.decide(facts), meta: meta, perform: perform)
+            NowCardView(card: NowCard.decide(facts), meta: meta(facts), perform: perform)
             DayChangedLine(athlete: athlete, facts: facts)
             if undo != nil { SavedUndoLine(onUndo: takeBack).transition(.opacity) }
             if let note = note ?? (oneTapIsNew ? tr("New: a normal day is one tap now.") : nil) {
@@ -243,11 +243,10 @@ struct HomeView: View {
         }
     }
 
-    /// "Mon, Dec 21 · Hi Maya".
-    private var meta: String {
+    /// "Mon, Dec 21 · Hi Maya", or "Mon, Dec 21 · Game tomorrow".
+    private func meta(_ facts: DayFacts) -> String {
         let date = TimeText.formatted(.now, template: "EEEdMMM", calendar: calendar)
-        guard let name = athlete.displayName?.split(separator: " ").first, !name.isEmpty else { return date }
-        return date + " · " + tr("Hi \(String(name))")
+        return facts.cardMeta(date: date, name: athlete.displayName?.split(separator: " ").first.map(String.init))
     }
 
     private func perform(_ action: NowCard.Action) {
@@ -380,7 +379,7 @@ struct HomeView: View {
                     RowGroup {
                         ForEach(rows) { row in
                             if row.kind != rows.first?.kind { HomeRule() }
-                            rowView(row, facts)
+                            rowView(row, facts, marks: rows.contains { $0.done || $0.isPlanned })
                         }
                         if list.hidden > 0 {
                             HomeRule()
@@ -402,11 +401,11 @@ struct HomeView: View {
     }
 
     @ViewBuilder
-    private func rowView(_ row: HomeRow, _ facts: DayFacts) -> some View {
+    private func rowView(_ row: HomeRow, _ facts: DayFacts, marks: Bool) -> some View {
         if row.kind == .practice, !row.done {
             HomePracticeRow(row: row, facts: facts, isOpen: $practiceOpen, onTime: { open(.schedule) }, perform: perform)
         } else {
-            PlainRow(title: row.title, value: row.value, mark: row.done ? .done : .open) { openRow(row.kind) }
+            PlainRow(title: row.title, value: row.value, mark: row.done ? .done : row.isPlanned ? .open : marks ? .blank : .none) { openRow(row.kind) }
                 .accessibilityIdentifier("home.row")
         }
     }
@@ -1161,7 +1160,8 @@ struct HomeView: View {
         }
         #if os(iOS) && !APP_EXTENSION
         if letters {
-            liftAsk = normal && !facts.pain.any ? LiftQuestionStore.due(athlete, catalogue: catalogue) : nil
+            // Pain has its say inside: today's pain holds the question, an area still sore holds it for the lifts that load it.
+            liftAsk = normal ? LiftQuestionStore.due(athlete, catalogue: catalogue) : nil
             // Never while ATHLE doesn't know the season yet: that is its own question.
             seasonOffer = normal && (demo || !SeasonAnswer.isUnknown()) ? NextSeasonStore.offer(athlete) : nil
         }

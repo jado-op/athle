@@ -228,7 +228,8 @@ struct PainLine: View {
 /// A plain row: a name on the left, its value on the right, an arrow when it opens something. At the accessibility text
 /// sizes the value stands under its name. Put several in one `RowGroup`.
 struct PlainRow: View {
-    enum Mark { case none, open, done, rest }
+    /// `blank` keeps the column free, so the title lines up with the rows that have a mark.
+    enum Mark { case none, blank, open, done, rest }
     let title: String
     var value: String? = nil
     var mark: Mark = .none
@@ -242,6 +243,7 @@ struct PlainRow: View {
                 if mark != .none {
                     Image(systemName: mark == .done ? "checkmark.circle" : mark == .rest ? "leaf" : "circle")
                         .foregroundStyle(AppTheme.secondaryText)
+                        .opacity(mark == .blank ? 0 : 1)
                         .frame(width: 24)
                         .accessibilityHidden(true)
                 }
