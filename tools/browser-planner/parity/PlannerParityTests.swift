@@ -91,6 +91,9 @@ final class PlannerParityTests: XCTestCase {
         for (index, entry) in raw.enumerated() {
             let c = try JSONDecoder().decode(Case.self, from: JSONSerialization.data(withJSONObject: entry))
             forget()
+            // The app keeps a built workout for two minutes, under everything it depends on except whose it is: every athlete here
+            // starts with a new count, or the second one would be handed the first one's workout.
+            UserDefaults.standard.set(index + 1, forKey: "health.workoutRevision")
             let athlete = try athlete(c), now = Date.now
             let week = WeeklyPlan.generate(for: athlete, catalogue: library), next = WeeklyPlan.generate(for: athlete, weekOf: day(7), catalogue: library)
             let pick = TodayEngine.todaysPick(athlete: athlete, week: week, catalogue: library)?.session

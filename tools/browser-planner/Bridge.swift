@@ -93,9 +93,9 @@ struct DayOut: Codable { var inDays: Int; var weekday: Int; var date, name, shor
 struct PageOut: Codable { var title, line: String; var card: String?; var button, action: String; var link: String?; var linkAction: String?; var otherRow: String? }
 struct CardOut: Codable {
     struct B: Codable { var label, action: String }
-    var state, tone, title, line: String; var buttons: [B]; var link: B?; var painLine: String?; var bodyLine: String?
+    var state, tone, title, line: String; var buttons: [B]; var link: B?; var painLine: String?; var bodyLine, coming: String?
 }
-struct RowOut: Codable { var kind, title: String; var value: String?; var done: Bool }
+struct RowOut: Codable { var kind, title: String; var value: String?; var done, planned: Bool }
 struct ChangeOut: Codable { var id, title: String }
 struct WordsOut: Codable { var event, Event, events, practice, Practice, question, gameQuestion, eventDay, eventTomorrow: String; var team: Bool }
 struct PlanOut: Codable {
@@ -257,6 +257,8 @@ final class Engine: @unchecked Sendable {
             if t.illness == "unsure", n == 0 { day.readinessCauses = [.maybeIll] }
             day.finishedWorkouts = a.finished
             day.hasTrainedBefore = (a.finished ?? 9) > 0
+            // The first two strength sessions are lighter, asked for today only (`TrainingDay.isComeback`); breaks of 14+ days aren't simulated.
+            day.gymComeback = n == 0 && (a.finished ?? 9) < 2
             day.joinedToday = a.joinedDaysAgo == 0
             day.seasonUnknown = seasonUnknown
             if n == 0, a.finished != nil {
@@ -485,18 +487,19 @@ final class Engine: @unchecked Sendable {
             if f.cantTrain { f.movedTo = f.nextWorkout }
             f.sleepHours = t.sleepHours
             f.recovery = t.recovery.map { .of(percent: $0, checkInZ: nil) }
-            let c = NowCard.decide(f)
+            f.eventTomorrow = gameOn(1)
+            let c = NowCard.decide(f), meta = f.cardMeta(date: "", name: nil)
             var x = HomeExtras()
             x.daysHere = a.joinedDaysAgo ?? 60
             if f.workoutDone, let p { x.finished = [.init(id: "w", title: p.0.title, minutes: p.0.estimatedMinutes)] }
             if let l = t.lesson { x.lesson = .init(id: "l", title: l, minutes: t.lessonMinutes ?? 2) }
             x.practiceDaysUnknown = t.practiceDaysUnknown ?? false; x.seasonDue = t.seasonDue ?? false; x.questionsOpen = t.questionsOpen ?? 0
             let made = HomeList.make(f, card: c, extras: x)
-            let list = made.rows(open: false).map { RowOut(kind: "\($0.kind)", title: AppLanguage.t($0.title), value: $0.value, done: $0.done) }
+            let list = made.rows(open: false).map { RowOut(kind: "\($0.kind)", title: AppLanguage.t($0.title), value: $0.value, done: $0.done, planned: $0.isPlanned) }
             let change = ChangeToday.rows(status: status, ill: f.illness == .yes, cantTrain: f.cantTrain, workoutPending: NowCard.pending(f) != nil, held: f.isHeld)
                 .map { ChangeOut(id: $0.rawValue, title: AppLanguage.t($0.title)) }
             let card = CardOut(state: c.state.rawValue, tone: c.tone.rawValue, title: c.title, line: c.line, buttons: c.buttons.map { .init(label: $0.label, action: $0.action.rawValue) },
-                           link: c.link.map { .init(label: $0.label, action: $0.action.rawValue) }, painLine: f.painLine, bodyLine: f.bodyLine)
+                           link: c.link.map { .init(label: $0.label, action: $0.action.rawValue) }, painLine: f.painLine, bodyLine: f.bodyLine, coming: meta.isEmpty ? nil : String(meta.dropFirst(3)))
             return (card, list, made.hidden, change)
         }
     }
