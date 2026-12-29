@@ -30,7 +30,10 @@ const ABOUT = {
   C: 'One message in their own words. ATHLE shows what it understood and asks for what is missing.',
   D: 'One page of plain sentences. Tap any of them to change it. The answer stays within reach of the thumb.',
 };
+/** On a narrow screen the list of concepts or moments sits below the phone, so this menu stands above it. */
+const quick = h('select', { class: 'quick', 'aria-label': 'Choose what the phone shows', on: { change: () => { if (state.view === 'home') { H.key = quick.value; H.idea = true; } else state.concept = quick.value; restart(); } } });
 function side() {
+  const home = state.view === 'home'; quick.replaceChildren(...(home ? MOMENTS.map((x) => [x[0], x[1]]) : ['D', 'A', 'B', 'C', 'R'].map((k) => [k, `${k} · ${CONCEPTS[k].name}`])).map(([v, n]) => h('option', { value: v }, n))); quick.value = home ? H.key : state.concept;
   const settings = [group('Phone', [['normal', 'iPhone'], ['small', 'Small iPhone']], () => set.size, (v) => (set.size = v)), group('Text', [['normal', 'Standard'], ['big', 'Large']], () => set.text, (v) => (set.text = v)),
     group('Look', [['light', 'Light'], ['dark', 'Dark']], () => set.theme, (v) => (set.theme = v)), group('Language', [['en', 'English'], ['de', 'Deutsch'], ['long', 'Longer words (test)']], () => set.lang, (v) => { set.lang = v; if (D.birth) prefillBirth(); }),
     group('Motion', [['full', 'Full'], ['reduced', 'Reduced']], () => set.motion, (v) => (set.motion = v))];
@@ -67,7 +70,7 @@ phone.hooks.add(() => requestAnimationFrame(facts)); engine.watchers.add(facts);
 
 function show(v) {
   state.view = v; document.querySelector('.nav').replaceChildren(...Object.entries(VIEWS).map(([k, n]) => h('button', { type: 'button', 'aria-current': k === v ? 'page' : null, 'data-view': k, on: { click: () => { show(k); scrollTo(0, 0); } } }, n)));
-  if (v === 'try' || v === 'home') { main.replaceChildren(h('div', { class: 'stage' }, left, device, right)); dress(); restart(); wake().catch(() => {}); }
+  if (v === 'try' || v === 'home') { main.replaceChildren(h('div', { class: 'stage' }, left, quick, device, right)); dress(); restart(); wake().catch(() => {}); }
   else main.replaceChildren(h('article', { class: 'doc' }, { compare, journey, decide }[v]((k) => { show(k); scrollTo(0, 0); })));
 }
 Object.assign(window, { athle: { state, set, show, restart, side, dress, D, H, count, engine, missing, phone, draw } });
