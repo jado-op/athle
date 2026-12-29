@@ -1,0 +1,80 @@
+// Home in sixteen moments. The card, the list and the change rows are the rebuilt app's own rules answering (NowCard, HomeList,
+// ChangeToday). Where a moment has a proposal, the switch beside the phone shows the rule of today or the proposal.
+import { h, t, icon, figure, ask, set, dayName, NOW } from './core.js';
+import { D, routes, go, back, draw, btn, link, h1, round, chip, choice, phone } from './phone.js';
+import { MOMENTS, PEOPLE } from './moments.js';
+import { compare, main, amount } from './flows.js';
+import { request, plans } from './fields.js';
+
+export const H = { key: 'ordinary', idea: true, extra: null };
+export const moment = () => (H.key === 'mine' ? H.mine : MOMENTS.find((m) => m[0] === H.key));
+/** The way in ends here: Home with the athlete's own answers, and nothing left to do. */
+phone.finish = () => {
+  const { now, athlete, today } = request();
+  Object.assign(H, { key: 'mine', extra: null, try: null, away: false, mine: ['mine', '', null, { now, athlete: { ...athlete, finished: D.setDone ? 1 : 0 }, days: 8, today: { ...today, isFirstDay: true, checkInSkipped: true, usualDayKnown: false, ...(D.setDone ? { workoutDone: true, firstWorkoutFinished: true } : {}), ...held() } }, [], D.remind ? { note: D.remind === 'after' ? 'ATHLE reminds you when practice is over.' : ['ATHLE reminds you on %@.', D.remind] } : {}] });
+  const w = D.setDone && !D.easy ? plans.now?.today ?? plans.last?.today : null; H.done = w ? { title: w.title, minutes: w.minutes } : null; // what was really done, not what would be planned now
+  phone.trail = ['home']; draw('on');
+};
+const held = () => (D.safe?.pain || (D.safe?.ill && D.safe.ill !== 'no') ? { checkedIn: true, illness: D.safe.ill ?? 'no', ...(D.safe.pain && D.safe.area ? { pain: [D.safe.area], painLevel: 'some' } : {}) } : {});
+const got = {};
+function answerFor(body) {
+  const k = set.lang + JSON.stringify(body);
+  if (!got[k]) { got[k] = { wait: true }; ask('plan', body).then((p) => { got[k] = p; draw(); }).catch(() => { delete got[k]; got[k] = { wait: true, failed: true }; draw(); }); }
+  return got[k];
+}
+const base = () => moment()[3], now = () => ({ ...base(), today: { ...base().today, ...(H.extra ?? {}) } });
+const CLOCK = () => { const n = base().now; return new Intl.DateTimeFormat(set.lang === 'de' ? 'de-DE' : 'en-US', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(Date.UTC(n.y, n.m - 1, n.d))); };
+const tone = { training: 'training', game: 'game', body: 'bodily', mind: 'mind', calm: 'calm' };
+const press = (action) => () => ({ start: () => go('h.pre'), seeExercises: () => go('h.look'), continueWorkout: () => go('h.look'), checkIn: () => go('h.differs'), somethingDifferent: () => go('h.differs'), normalDay: () => { H.extra = { ...H.extra, checkedIn: true }; draw(); }, skipCheckIn: () => { H.extra = { ...H.extra, checkInSkipped: true }; draw(); }, noPracticeToday: () => { H.try = { practice: 'off' }; go('h.try'); }, evening: () => go('h.evening'), eveningLater: () => { H.extra = { ...H.extra, eveningSkipped: true }; draw(); } }[action] ?? (() => { H.away = true; draw(); }))();
+
+export const TABS = [['home', 'Home'], ['body', 'Twin'], ['campus', 'Campus'], ['gym', 'Workout']];
+const tabs = () => h('nav', { class: 'tabs', 'aria-label': t('Main pages') }, TABS.map(([i, n], k) => h('button', { type: 'button', 'aria-current': k ? null : 'page', 'data-k': 'tab' + k, on: { click: () => { if (k) { H.away = true; draw(); } } } }, icon(i), h('span', {}, t(n)))));
+
+/** What the proposal does differently, from the same planner answer. */
+function proposal(p, key) {
+  const hm = p.home;
+  // the rebuilt card still says "Your first workout is Sunday" after the first one is done, when practice comes later that day
+  if (key === 'mine') return base().today.workoutDone && /^practice/.test(hm.state) ? { home: { ...hm, tone: 'calm', title: t('First workout done'), line: t('Next: %@.', hm.title), buttons: [] } } : null;
+  if (key === 'before') return { home: { state: 'workout', tone: 'training', title: p.today.title, line: `${p.today.minutes} min. ${p.today.reasons[0]?.line ?? ''}`, buttons: [{ label: t('Start'), action: 'start' }], link: { label: t('See exercises'), action: 'seeExercises' } }, row: t('Anything different this morning?') };
+  if (key === 'tomorrow') return { home: { ...hm, title: p.words.eventTomorrow, line: t('Practice is your training today. Nothing heavy, so your legs stay fresh.'), tone: 'game' } };
+  if (key === 'rest') { const d = p.days.slice(1).find((x) => x.workout && x.workout.type !== 'mobility'); return { home: { state: 'restDay', tone: 'calm', title: t('Rest day'), line: t('You played yesterday.') + (d ? ' ' + t('Next workout: %@.', d.name) : ''), buttons: [], link: null } }; }
+}
+routes.home = () => {
+  const m = moment(), p = answerFor(now()), who = PEOPLE[m[2]]?.name;
+  if (p.wait) return { cls: 'home', body: [h('p', { class: 'hint', role: 'status' }, p.failed ? t("The planner didn't load. Check your connection.") : t('Working it out.'))] };
+  const pr = (m[5]?.proposal || H.key === 'mine') && H.idea && !H.extra ? proposal(p, m[0]) : null, hm = pr?.home ?? p.home, paused = hm.state === 'paused', w = p.today;
+  const fig = ['workout', 'workoutOpen', 'notTraining'].includes(hm.state) && w ? figure(main(w)?.slug) : null;
+  const rows = p.list.filter((r) => !(pr && r.kind === 'workout') && !(m[0] === 'rest' && pr && r.kind === 'evening'));
+  const row = (r) => (H.key === 'mine' && H.done && r.kind.startsWith('finished') && r.done ? { ...r, title: H.done.title, value: `${H.done.minutes} min` } : r);
+  return { cls: 'home', body: [
+    h('header', { class: 'h-top' }, h('span', { class: 'avatar', 'aria-hidden': 'true' }, who ? who[0] : icon('person', 20)), h('span', { class: 'h-name' }, 'Home'), round('search', 'Search', () => { H.away = true; draw(); })),
+    hm.painLine && h('div', { class: 'pain' }, icon('hurt', 20), h('span', {}, hm.painLine), link(t('Update'), () => go('h.differs'))),
+    h('section', { class: 'aura ' + tone[hm.tone] + (paused ? ' paused' : '') }, h('p', { class: 'a-small' }, CLOCK() + (who ? ` · ${t('Hi %@', who)}` : '')), h('div', { class: 'a-main' }, h('div', {}, h('h1', { class: 'a-head', tabindex: '-1' }, hm.title), hm.line && h('p', { class: 'a-line' }, hm.line)), fig),
+      hm.buttons.map((b) => btn(b.label, press(b.action), { k: 'act-' + b.action })), hm.link && link(hm.link.label, press(hm.link.action))),
+    H.extra && h('p', { class: 'kept', role: 'status' }, icon('check', 18), t('Changed for today.'), link(t('Undo'), () => { H.extra = null; draw(); })),
+    !H.extra && m[5]?.note && h('p', { class: 'kept', role: 'status' }, icon(H.key === 'mine' ? 'bell' : 'edit', 18), t(...[m[5].note].flat()), link(t('Undo'), () => { if (H.key === 'mine') { m[5] = {}; } else H.away = true; draw(); })),
+    pr?.row && h('button', { type: 'button', class: 'row-btn', 'data-k': 'diff', on: { click: () => go('h.differs') } }, pr.row, icon('next', 18)),
+    !paused && h('div', { class: 'two-btn' }, h('button', { type: 'button', class: 'btn glass', 'data-k': 'hurts', on: { click: () => go('h.pain') } }, h('span', {}, t('Something hurts'))), h('button', { type: 'button', class: 'btn glass', 'data-k': 'change', on: { click: () => go('h.change') } }, h('span', {}, t('Change today')))),
+    rows.length > 0 && [h('h2', {}, t('Today')), h('ul', { class: 'today' }, rows.map(row).map((r) => h('li', { class: r.done ? 'done' : '' }, h('i', {}, r.done && icon('check', 14)), h('span', {}, r.title), h('span', { class: 'push' }, r.value))))],
+    H.away && h('p', { class: 'note', role: 'status' }, t('This page is not part of the prototype.'))],
+    foot: tabs() };
+};
+const top = (title) => [round('back', 'Back', back), h('span', { class: 'top-t' }, title), h('span', { class: 'round none' })];
+routes['h.look'] = () => { const p = answerFor(now()), w = p.today; return { top: top(w?.title ?? ''), body: [h1(w ? `${w.title}, ${w.minutes} min` : ''), h('ul', { class: 'why' }, w?.reasons.map((r) => h('li', {}, r.line))), h('ol', { class: 'exercises' }, w?.items.map((i) => h('li', {}, figure(i.slug, 'still'), h('span', {}, h('b', {}, i.name), h('small', {}, `${i.sets} × ${i.amount}`)))))], foot: btn(t('Start'), () => go('h.pre')) }; };
+routes['h.pre'] = () => { const s = (H.safe ??= {}), done = s.pain === false && s.ill === false, seg = (q, k) => h('div', { class: 'ask', role: 'radiogroup', 'aria-label': q }, h('p', { class: 'ask-q' }, q), h('div', { class: 'seg' }, [[false, t('No')], [true, t('Yes')]].map(([v, n]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(s[k] === v), 'data-k': k + v, on: { click: () => { if (v) { H.safe = {}; go(k === 'pain' ? 'h.pain' : 'h.sick', { replace: true }); } else { s[k] = v; draw(); } } } }, n))));
+  return { top: top(t('Before you start')), body: [h1(t('Anything wrong today?')), seg(t('Does anything hurt?'), 'pain'), seg(t('Are you sick, or told to rest?'), 'ill')], foot: btn(done ? t('Start') : t('Answer both questions first.'), () => { H.safe = {}; go('h.started'); }, { off: !done, k: 'next' }) }; };
+routes['h.started'] = () => { const w = answerFor(now()).today, i = w?.items[0] ?? {}; return { cls: 'set', top: [round('close', 'Stop', () => { phone.trail = ['home']; draw('back'); }), h('span', { class: 'top-t' }, w?.title ?? ''), h('span', { class: 'round none' })], body: [h('div', { class: 'set-fig' }, figure(i.slug)), h1(i.name ?? ''), h('p', { class: 'big' }, ...amount(i.amount)), h('p', { class: 'hint' }, i.effort ?? '')], foot: btn(t('Finish (skips ahead in this prototype)'), () => { H.extra = { ...H.extra, workoutDone: true }; phone.trail = ['home']; draw('back'); }) }; };
+const areas = [['head', 'Head'], ['chest', 'Chest'], ['shoulder', 'Shoulder'], ['lower back', 'Lower back'], ['hip', 'Hip'], ['knee', 'Knee'], ['ankle', 'Ankle or foot']];
+routes['h.pain'] = () => ({ top: top(t('Something hurts')), body: [h1(t('Where does it hurt?')), h('p', { class: 'hint' }, t('Not normal sore muscles.')), h('div', { class: 'options' }, areas.map(([k, n]) => choice(t(n), null, () => { H.try = { pain: [k], painLevel: 'some', checkedIn: true }; go('h.try'); }, false, k)))] });
+routes['h.sick'] = () => ({ top: top(''), body: [h1(t('Are you sick, or told to rest?')), h('p', { class: 'hint' }, t('By a doctor, athletic trainer or coach.'))], foot: btn(t('Yes'), () => { H.try = { illness: 'yes', checkedIn: true }; go('h.try'); }) });
+routes['h.differs'] = () => ({ top: top(t('This morning')), body: [h1(t("What's different this morning?")), h('p', { class: 'hint' }, t('Say only what is not as usual.')), h('div', { class: 'options' }, [['Something hurts', () => go('h.pain')], ["I'm sick", () => go('h.sick')], ['My legs are sore', () => { H.try = { soreLegs: true, checkedIn: true, readiness: 'belowNormal' }; go('h.try'); }], ['I slept badly', () => { H.try = { sleepHours: 5.2, checkedIn: true, readiness: 'belowNormal' }; go('h.try'); }], ['I have less time', () => { H.try = { minutes: 20, checkedIn: true }; go('h.try'); }]].map(([n, f]) => choice(t(n), null, f, false)))] });
+const CHANGE = { cantTrain: { cantTrain: true }, lessTime: { minutes: 20 }, noGym: { noGym: true }, practiceOrGame: { practice: 'off' }, sick: { illness: 'yes' }, away: { status: 'travel' }, backToNormal: 'normal', trained: null };
+routes['h.change'] = () => { const p = answerFor(now()); return { top: top(t('Change today')), body: [h1(t("What's different?")), h('div', { class: 'options' }, (p.change ?? []).filter((c) => CHANGE[c.id]).map((c) => choice(c.title, null, () => { H.try = CHANGE[c.id] === 'normal' ? { status: 'normal', minutes: null, noGym: false, practice: null } : CHANGE[c.id]; go('h.try'); }, false, c.id)))] }; };
+routes['h.try'] = () => {
+  const a = answerFor(now()), body = { ...base(), today: { ...now().today, ...H.try } }, b = answerFor(body);
+  if (a.wait || b.wait) return { top: top(t('Not saved yet')), body: [h('p', { class: 'hint', role: 'status' }, t('Working it out.'))] };
+  const w = b.today;
+  return { top: top(t('Not saved yet')), body: [h1(w && b.home.state !== 'paused' ? `${w.title}, ${w.minutes} min` : b.home.title), h('p', { class: 'hint' }, b.home.line ?? ''), h('h2', {}, t('What changes')), compare(a, b), b.home.painLine && h('p', { class: 'note' }, t("Your team can't see this. Tell your coach yourself."))],
+    foot: [btn(t('Use this plan'), () => { H.extra = { ...H.extra, ...H.try }; H.try = null; phone.trail = ['home']; draw('back'); }), link(t('Put it back'), () => { H.try = null; phone.trail = ['home']; draw('back'); })] };
+};
+routes['h.evening'] = () => ({ top: top(t('Today')), body: [h1(t('How hard was practice?')), h('div', { class: 'options', role: 'radiogroup' }, ['Easy', 'Normal', 'Hard', 'Very hard', "It didn't happen"].map((x) => choice(t(x), null, () => { H.eve = x; draw(); }, H.eve === x)))], foot: [btn(H.eve ? t('Save') : t('Pick one'), () => { H.extra = { ...H.extra, eveningAnswered: true }; H.eve = null; phone.trail = ['home']; draw('back'); }, { off: !H.eve, k: 'next' }), link(t('Not tonight'), () => { H.extra = { ...H.extra, eveningSkipped: true }; phone.trail = ['home']; draw('back'); })] });

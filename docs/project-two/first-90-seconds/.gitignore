@@ -1,0 +1,5 @@
+# Built from the app; see README, "Build it again"
+page/engine/
+page/data/
+page/media/*.mp4
+page/media/*.jpg
