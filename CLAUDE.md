@@ -14,6 +14,7 @@ assigned work, recording checkpoints continuously. Reviews are read-only. Keep d
 the workstream index. Who decides what: docs/WORKING-AGREEMENT.md (2026-12-25). Dominik directs product, features and
 UI/UX, Jacob the technical side, infrastructure, prices and releases. Routine work needs no yes from the other founder.
 Safety content, sensitive data, shared infrastructure and releases need Jacob's recorded OK first.
+Since 2026-12-29 Jacob's redesign is stopped (`docs/DECISIONS.md` P12, E5): its canon and `docs/ux-fixes/design/` are proposals, not rules.
 "Owner" in older rules below marks a decision already recorded: follow it without asking again. Changing or reversing one needs
 the founder who made it, prices always Jacob. Dominik uses English.
 Respond to Jacob in German unless directed otherwise. Use $HOME in commands.
@@ -22,6 +23,8 @@ Respond to Jacob in German unless directed otherwise. Use $HOME in commands.
 **Zero to one: a personal intelligence system that understands your athletic life, develops alongside you and helps you become
 the athlete you want to be.** Start from athletes' real problems, not competitors' features. Every significant feature passes the
 eleven tests in `docs/VISION.md`; not every idea becomes a task. The rules below stay.
+**Understand me. Adapt with me. Develop me.** Signature: *Tell ATHLE once. See what changes. Try it before you decide.* Seven projects lead
+the work (`docs/ROADMAP.md`). Athlete value over engagement; every decision explainable; intelligence and interface built together.
 
 ## What this is
 - iOS + watchOS training companion for athletes 13 and up, no upper age limit (owner, 2026-12-08), mostly high-school and college,

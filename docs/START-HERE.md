@@ -3,6 +3,7 @@
 ATHLE helps athletes aged 13+ prepare, perform, reflect and adapt. Sport comes first.
 **Track performance. Teach nutrition. Develop independence.** The [vision](VISION.md) says where this is going
 and what every significant feature must pass. The app and the Watch exist.
+**Now:** Project 2, one clean foundation after the stopped redesign: read [the realignment](project-two/realignment/README.md) before touching a screen.
 Workout Intelligence 2.7 is in validation. Campus 3.1B is authored. 3.2 remains proposed.
 
 ## Start every session here

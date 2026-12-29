@@ -9,8 +9,8 @@ Not dates, and not a joint decision with Jacob where his areas are touched. "Don
 
 | Project | Athletes get | Done when | Waits for | Issues |
 |---|---|---|---|---|
-| **1 Athlete Intelligence Foundation** (now) | Say it once, see what would change, then decide | The twenty journeys hold on every screen; changes can be tried, kept and taken back | Jacob's safety fixes first in master; his OK where stored data is shared | [#39](https://github.com/jado-op/athle/issues/39), [#24](https://github.com/jado-op/athle/issues/24) |
-| **2 Adaptive Athlete Experience** | A Home and a check-in that ask only what matters today | Athletes say without help what changed and why; a shorter check-in loses no unusual day | Project 1; [N24](project-one/sleep-and-pain/README.md) decided; five to eight athletes | [#40](https://github.com/jado-op/athle/issues/40), [#36](https://github.com/jado-op/athle/issues/36) |
+| **1 Athlete Intelligence Foundation** | Say it once, see what would change, then decide | The twenty journeys hold on every screen; changes can be tried, kept and taken back | Jacob's safety fixes first in master; his OK where stored data is shared | [#39](https://github.com/jado-op/athle/issues/39), [#24](https://github.com/jado-op/athle/issues/24) |
+| **2 Adaptive Athlete Experience** (now) | A Home and a check-in that ask only what matters today | Athletes say without help what changed and why; a shorter check-in loses no unusual day | Project 1; [N24](project-one/sleep-and-pain/README.md) decided; five to eight athletes | [#40](https://github.com/jado-op/athle/issues/40), [#36](https://github.com/jado-op/athle/issues/36) |
 | **3 Training Intelligence** | Workouts a coach would sign | A coach and a clinician have answered the [open questions](project-zero/stage-3b/README.md) and the rules follow | Professionals; Jacob (J0 to J6) | [#32](https://github.com/jado-op/athle/issues/32), [#9](https://github.com/jado-op/athle/issues/9) |
 | **4 Competition and Season Intelligence** | Tournaments, camps, trips and moved games planned right | 13 invented calendars without a contradiction; amounts signed by a coach | Shared event format with Jacob ([prototype](project-zero/experiments/events/README.md)) | – |
 | **5 Digital Twin Evolution** | An honest picture of how they develop | Every statement shows its count and still holds weeks later | Projects 1 and 4; a statistician | – |
@@ -21,6 +21,14 @@ Safety, privacy, design quality and testing belong to every project, not to the 
 measured and what ATHLE concluded stay apart ([what we already keep](project-one/README.md#for-the-twin-later)).
 
 State of Project 1: [docs/project-one](project-one/README.md).
+
+State of Project 2 (29 December 2026): 2A finished as a prototype, [2B, the living week](project-two/living-week/README.md), under way on one
+[clean foundation](project-two/realignment/README.md). What comes next, in order:
+
+1. The safety corrections alone, as a small package (Jacob's OK, one review)
+2. The failing tests on the foundation repaired
+3. First setup, then Home, then check-in and Tell, one screen at a time, each tried by athletes before it replaces the old one
+4. Project 3 starts from [what goals change today](project-two/goal-intelligence/README.md)
 
 ## Earlier working map · 2026-12-16 UTC (history)
 

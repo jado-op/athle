@@ -9,8 +9,12 @@ Nobody waits for the other's yes on routine work.
 | Area | Decides |
 |---|---|
 | Product direction, athlete experience, features, UI/UX, Campus, research, prototypes, corrections to these | Dominik |
-| Backend, server, infrastructure, technical foundations, security, sign-in, privacy and consent boundaries, database migrations, and his own product assignments. His OK is needed for safety content | Jacob |
+| Backend, server, infrastructure, technical foundations, security, data storage, sign-in, privacy and consent boundaries, database migrations. His OK is needed for safety content | Jacob |
 | Prices, distribution, TestFlight, App Store, deployment, signing, credentials | Jacob |
+
+Since 2026-12-29 Jacob works on the technical side only and his redesign is stopped: communicated by Dominik, and
+[posted by Jacob's session](https://github.com/jado-op/athle/issues/40#issuecomment-8193578027) from his account ([E5](DECISIONS.md)). `claude/ux-fixes`
+stays as it is; what we reuse from it is decided [change by change](project-two/realignment/README.md).
 
 ## Tell or ask
 
@@ -58,4 +62,4 @@ Also talk first when a change overlaps the other's current task or reverses a de
   [allowed one branch as an exception](https://github.com/jado-op/athle/issues/40#issuecomment-7974418589) and said that it
   activated nothing else. None of the three conditions is met on master yet.
 - Using task branches before that rests on what **Dominik communicated on 2026-12-25**: Jacob has explicitly agreed to this
-  independent workflow. Jacob hasn't confirmed that on GitHub. If he corrects anything here, his correction counts.
+  independent workflow. Jacob hasn't confirmed branches on GitHub; the split of areas was posted from his account on 2026-12-29. If he corrects anything here, his correction counts.

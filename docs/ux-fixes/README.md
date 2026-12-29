@@ -1,5 +1,9 @@
 # UX and bug audit: handover for the next session (#40)
 
+> **Status since 2026-12-29:** the redesign described here is stopped ([Jacob's session](https://github.com/jado-op/athle/issues/40#issuecomment-8193578027)). The findings stay useful.
+> The designs are proposals; which parts we keep stands in [the realignment](../project-two/realignment/README.md). Where this folder and [DECISIONS](../DECISIONS.md) disagree, DECISIONS wins.
+> The rest of this page is unchanged history.
+
 **Start here.** Everything found in the audit of 2026-12-22 is in this folder, so a session without the earlier conversation can finish the work. Written 2026-12-26 by Jacob's Claude session.
 
 ## The numbers

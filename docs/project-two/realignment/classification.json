@@ -1,0 +1,2714 @@
+[
+ {
+  "id": "S01",
+  "title": "One gate before every workout start (N5)",
+  "area": "Workout tab",
+  "class": "A",
+  "what": "Illness, a head injury or strong pain now closes every start door: Home, Workout tab, Gym, own workouts, tests and the Watch.",
+  "why": "Before, a paused athlete could still start most other workouts on the Workout tab.",
+  "realProblem": "yes: a sick or head-injured athlete could start training.",
+  "roadmapConflict": "none",
+  "regressions": "Not a regression: easy stretching stays open while ill (sickClosesStretching = false) until a physician decides.",
+  "verdict": "retain",
+  "reason": "This is the strongest safety change in the app and it is wired through one shared rule. Never weaken it in a redesign.",
+  "evidence": [
+   "app/Shared/Sources/TrainingGate.swift:51",
+   "app/Shared/Sources/TrainingGate.swift:54",
+   "4abf669",
+   "82a6a6e",
+   "951f9af"
+  ],
+  "findings": [
+   "B090",
+   "F121",
+   "DEC07"
+  ],
+  "findingStatus": {
+   "built": 2,
+   "open": 1
+  },
+  "alsoReadAs": [
+   "H2-01"
+  ]
+ },
+ {
+  "id": "S02",
+  "title": "No heavier weights on an area easing back after pain (N6)",
+  "area": "Live workout",
+  "class": "A",
+  "what": "After pain, the weight for that area holds until the athlete has logged clean sets again.",
+  "why": "Weights could go up on a body part still coming back.",
+  "realProblem": "yes: the number moved the wrong way for a recovering athlete.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Approved by Dominik, built and present in the combined branch.",
+  "evidence": [
+   "4abf669"
+  ],
+  "findings": [
+   "N6",
+   "DEC09"
+  ],
+  "findingStatus": {
+   "built": 1,
+   "open": 1
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "S03",
+  "title": "A head-injury pause can only be ended in the Safety Center (N23)",
+  "area": "Home",
+  "class": "A",
+  "what": "The day chip and search can no longer lift a head-injury pause with one Save.",
+  "why": "One tap on \"Normal day\" could end the pause.",
+  "realProblem": "yes: a serious safety hole.",
+  "roadmapConflict": "none",
+  "regressions": "The UI test that proves the whole journey is outdated and fails, so the journey is unproven on the combined screens.",
+  "verdict": "retain",
+  "reason": "Keep the rule; repair the test before anything is integrated.",
+  "evidence": [
+   "17c953e",
+   "86f3d56"
+  ],
+  "findings": [
+   "B150"
+  ],
+  "findingStatus": {
+   "built": 1
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "S04",
+  "title": "Pain and chest-pain words are never lost",
+  "area": "Tell, check-in, live",
+  "class": "A",
+  "what": "Pain without a body part, pain typed before closing the sheet, a corrected pain answer and chest pain are kept. Chest pain is saved at the strictest level.",
+  "why": "Several doors dropped a pain report without saying so.",
+  "realProblem": "yes: a pain report disappeared.",
+  "roadmapConflict": "none",
+  "regressions": "B208 is partly open: with Apple Intelligence, removed ticks can come back.",
+  "verdict": "retain",
+  "reason": "A lost pain report is the worst thing this app can do. The new wording still needs a physician to read it.",
+  "evidence": [
+   "app/Shared/Sources/TellGuard.swift:17",
+   "4181a81",
+   "docs/ux-fixes/clinician-texts.md"
+  ],
+  "findings": [
+   "B058",
+   "B065",
+   "B203",
+   "B208",
+   "F189",
+   "F196",
+   "F244",
+   "F246",
+   "DEC08"
+  ],
+  "findingStatus": {
+   "built": 6,
+   "open": 3
+  },
+  "alsoReadAs": [
+   "H2-06"
+  ]
+ },
+ {
+  "id": "S05",
+  "title": "\"Something hurts\" always one tap away: Home, Workout, live",
+  "area": "Home, Workout tab, Live workout",
+  "class": "A",
+  "what": "A visible button on Home and the Workout tab opens the same pain page as every other door. In the live workout it stays until the end, \"It's fine, keep going\" is gone, and a head knock no longer leads back into the workout.",
+  "why": "Reporting pain was hidden inside other flows and used different words.",
+  "realProblem": "yes: the fastest way to report pain was hard to find.",
+  "roadmapConflict": "none",
+  "regressions": "While pain is open, Home also hides the unrelated \"which lift\" question.",
+  "verdict": "retain",
+  "reason": "Direct help for a 13-year-old, always one tap away.",
+  "evidence": [
+   "app/Shared/Sources/CanonViews.swift:196",
+   "3be245b",
+   "app/Shared/Sources/LiveSessionView.swift:548",
+   "8304453"
+  ],
+  "findings": [
+   "CH10",
+   "F037",
+   "B084",
+   "N039",
+   "F251"
+  ],
+  "findingStatus": {
+   "open": 1,
+   "started": 1,
+   "built": 3
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "S06",
+  "title": "Two safety questions before a workout without a check-in",
+  "area": "Workout start",
+  "class": "A",
+  "what": "\"Does anything hurt?\" and \"Are you sick, or told to rest?\" before the first start of a day with no check-in. Nothing preselected; an answer rebuilds the workout.",
+  "why": "Athletes who skip the check-in had no safety question at all.",
+  "realProblem": "yes: skipping the check-in skipped safety.",
+  "roadmapConflict": "Adds two questions to a start; justified by safety, but it must never repeat what was already told.",
+  "regressions": "none found in code; not verified on a device.",
+  "verdict": "adapt",
+  "reason": "It lets us make the check-in optional and shorter without losing safety. Keep the rule and the once-a-day limit; add the Watch part from fix/checkin2 (a6d5763) after review.",
+  "evidence": [
+   "app/Shared/Sources/StartQuestionsPage.swift:5",
+   "app/Shared/Sources/StartQuestionsPage.swift:89"
+  ],
+  "findings": [
+   "DEC06"
+  ],
+  "findingStatus": {
+   "started": 1
+  },
+  "alsoReadAs": [
+   "H2-07"
+  ]
+ },
+ {
+  "id": "S08",
+  "title": "The Watch asks about pain and illness and follows the phone",
+  "area": "Watch",
+  "class": "A",
+  "what": "The Watch check-in asks pain, then sick or told to rest; pain told on one device changes the other.",
+  "why": "The Watch skipped illness, invented a stress answer and ignored pain in its own workout.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "The Watch build in the combined checks is unknown; no real Watch was used.",
+  "verdict": "retain",
+  "reason": "Right rules. It needs a green Watch build and one real device check.",
+  "evidence": [
+   "e00fe12",
+   "951f9af",
+   "9488488"
+  ],
+  "findings": [
+   "B072",
+   "B218",
+   "F063",
+   "F283"
+  ],
+  "findingStatus": {
+   "built": 4
+  },
+  "alsoReadAs": [
+   "H2-46"
+  ]
+ },
+ {
+  "id": "S09",
+  "title": "Sore-knee protection in stretching, travel and after-practice workouts (N074)",
+  "area": "Training",
+  "class": "A",
+  "what": "Exercises that load an open pain area are left out of the smaller workouts too.",
+  "why": "The app said it left the knee out, then stretched it hard.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "Our follow-up test commit 930e734 is not in the combined branch yet.",
+  "verdict": "retain",
+  "reason": "Mandatory. Bring 930e734 along at integration.",
+  "evidence": [
+   "024e431",
+   "1bc1c5a",
+   "d1dd2fc"
+  ],
+  "findings": [
+   "N074"
+  ],
+  "findingStatus": {
+   "built": 1
+  },
+  "alsoReadAs": [
+   "H2-04"
+  ]
+ },
+ {
+  "id": "S10",
+  "title": "No barbell over the body for a new lifter training alone",
+  "area": "Training",
+  "class": "A",
+  "what": "A rule is built that swaps bench press and bar squats for dumbbells, machines or push-ups. It is switched off.",
+  "why": "A beginner alone under a bar has nobody to help.",
+  "realProblem": "yes, but the exact list needs a strength coach.",
+  "roadmapConflict": "none",
+  "regressions": "None: it is off (noBarOverBodyAlone = false).",
+  "verdict": "retain",
+  "reason": "Keep the prepared rule and get a coach's answer soon. Do not describe it as active.",
+  "evidence": [
+   "app/Shared/Sources/StarterRules.swift:39",
+   "docs/ux-fixes/coach-review.md"
+  ],
+  "findings": [
+   "XR01"
+  ],
+  "findingStatus": {
+   "open": 1
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "U01",
+  "title": "Setup in seven pages that ends in the first workout",
+  "area": "Setup",
+  "class": "H",
+  "what": "Sport, experience, place, week, joining and first workout. Every page changes the plan. Season, account and reminder are asked later.",
+  "why": "Our setup had 28 pages by Jacob's count; many changed nothing.",
+  "realProblem": "yes: too long, and it ended on a tour instead of training.",
+  "roadmapConflict": "Partly: it asks only \"game today or tomorrow\", never the next real competition, and the plan stays hidden until the last page.",
+  "regressions": "BUILT.md lists it as open although the flow is in the code; no test with athletes.",
+  "verdict": "adapt",
+  "reason": "A much better base than ours. Add the next competition and let the week build visibly while the athlete answers (The Living Week).",
+  "evidence": [
+   "app/Shared/Sources/SetupFlowView.swift:10",
+   "app/Shared/Sources/SetupPlan.swift:301",
+   "c0f553b"
+  ],
+  "findings": [
+   "F045",
+   "F047",
+   "F051",
+   "CH02",
+   "DEC02"
+  ],
+  "findingStatus": {
+   "built": 1,
+   "open": 4
+  },
+  "alsoReadAs": [
+   "H2-35"
+  ]
+ },
+ {
+  "id": "U02",
+  "title": "Setup survives closing the app, offline and Back",
+  "area": "Setup",
+  "class": "C",
+  "what": "Answers are saved as a draft, the sport library loads in the background, and a built-in set of exercises works offline.",
+  "why": "Closing the app lost every answer; Back could end in an endless spinner.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Pure quality. Any new setup should sit on this base.",
+  "evidence": [
+   "655e778",
+   "81aeb53"
+  ],
+  "findings": [
+   "B041",
+   "B042",
+   "B047",
+   "B048",
+   "F008"
+  ],
+  "findingStatus": {
+   "built": 5
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "U03",
+  "title": "Setup pages that explained instead of asking are gone",
+  "area": "Setup",
+  "class": "J",
+  "what": "Removed: the gender question, three picture pages, goal and motivation pages, the 0 to 100 % count and the six-page tour.",
+  "why": "They cost attention and changed nothing in the plan. The count pretended to work.",
+  "realProblem": "yes: this was our own weak design.",
+  "roadmapConflict": "none; it supports the attention principle.",
+  "regressions": "The code still promises little about how ATHLE differs. That now has to show in the product itself.",
+  "verdict": "retain",
+  "reason": "Removing them is right. Do not bring them back as decoration.",
+  "evidence": [
+   "app/Shared/Sources/SetupFirstWorkoutPage.swift:10",
+   "655e778"
+  ],
+  "findings": [
+   "F001",
+   "F050",
+   "N008",
+   "XD07"
+  ],
+  "findingStatus": {
+   "built": 4
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "U04",
+  "title": "Easier entry: birthday, sports list, still welcome page, team code",
+  "area": "Setup",
+  "class": "G",
+  "what": "Typed birthday, common sports first, one still page with a labelled example card, terms after the age, and \"I have a team code\".",
+  "why": "Self-turning pictures and long wheels slowed people down.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Small, clear, faster. The example card must stay labelled as an example.",
+  "evidence": [
+   "ece8fbb",
+   "ecc49dc",
+   "e7599ff"
+  ],
+  "findings": [
+   "F002",
+   "F003",
+   "F332",
+   "B013",
+   "K10",
+   "F258"
+  ],
+  "findingStatus": {
+   "built": 6
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "U05",
+  "title": "Experience question, and a careful start for new and under-14 athletes",
+  "area": "Training",
+  "class": "I",
+  "what": "Setup asks how long someone has done strength training. The first two workouts last at most 30 minutes, a new lifter gets three small ones, and under 14 always starts light.",
+  "why": "The app used age to guess gym experience.",
+  "realProblem": "yes: age is not training experience.",
+  "roadmapConflict": "Partly: a 13-year-old who trains regularly still gets very small workouts, which is not \"understand me\".",
+  "regressions": "In the simulation the first workouts shrank to about 8 to 9 minutes for a 13-year-old, and one example jumps from 15 to 72 minutes at the third workout.",
+  "verdict": "adapt",
+  "reason": "Keep the question and the caution. Smooth the jump and let a coach set the numbers.",
+  "evidence": [
+   "app/Shared/Sources/StarterRules.swift:35",
+   "docs/ux-fixes/coach-review.md",
+   "docs/ux-fixes/simulation-report.md"
+  ],
+  "findings": [
+   "CH07",
+   "DEC05",
+   "F300"
+  ],
+  "findingStatus": {
+   "built": 2,
+   "open": 1
+  },
+  "alsoReadAs": [
+   "H2-10"
+  ]
+ },
+ {
+  "id": "U06",
+  "title": "First workout page with a real workout",
+  "area": "Setup",
+  "class": "H",
+  "what": "The last page shows the plan's own first workout with exercises, minutes and Start, and a second option for the other place. Late evening, a game or practice changes it.",
+  "why": "Setup used to end without anything to do.",
+  "realProblem": "yes.",
+  "roadmapConflict": "Partly: it names \"built for your sport\" but not which answers shaped it.",
+  "regressions": "\"More time? 15 min\" can appear beside a 14-minute workout; the after-practice workout can be started before practice.",
+  "verdict": "adapt",
+  "reason": "Strong idea. Add one line on which answers shaped it, and fix the two rough edges.",
+  "evidence": [
+   "app/Shared/Sources/SetupPlan.swift:301",
+   "app/Shared/Sources/SetupFirstWorkoutPage.swift:10"
+  ],
+  "findings": [
+   "F130",
+   "F311"
+  ],
+  "findingStatus": {
+   "built": 1,
+   "open": 1
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "U07",
+  "title": "Returning athletes, sign-in and season dates",
+  "area": "Setup",
+  "class": "B",
+  "what": "A failed restore says so and offers a retry, Google sign-in shows progress, and the season is asked later instead of guessed wrongly.",
+  "why": "A returning athlete could be sent through setup as if new, and a winter athlete could be shown as off-season in January.",
+  "realProblem": "yes: people thought their data was gone.",
+  "roadmapConflict": "none",
+  "regressions": "Google sign-in remains limited to test accounts until Google's review. Until the season is known the plan uses two short gym days: safe but generic.",
+  "verdict": "retain",
+  "reason": "Trust in your own data comes first.",
+  "evidence": [
+   "0736481",
+   "app/Shared/Sources/StarterRules.swift:35"
+  ],
+  "findings": [
+   "B043",
+   "B044",
+   "F009",
+   "F295",
+   "XD16",
+   "B045",
+   "B046"
+  ],
+  "findingStatus": {
+   "built": 6,
+   "open": 1
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "U08",
+  "title": "Under 16: one clear page for asking a parent",
+  "area": "Setup",
+  "class": "E",
+  "what": "Name, email, one button and a real confirmation; a parent's yes stays valid on a new phone; mails and the consent page follow the family's language.",
+  "why": "Nothing changed after sending the email, and a parent had to agree twice.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "The backend parts are not live: they need a server update.",
+  "verdict": "retain",
+  "reason": "Privacy and minors come first. Legal wording still needs a human review.",
+  "evidence": [
+   "e174bfe",
+   "dc5a509",
+   "e72ddb9"
+  ],
+  "findings": [
+   "B049",
+   "B050",
+   "F005",
+   "F012"
+  ],
+  "findingStatus": {
+   "built": 4
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "U11",
+  "title": "Small phones and large text: setup, Home, live workout",
+  "area": "Setup, Home, Live workout",
+  "class": "D",
+  "what": "Cut words, hidden buttons and too-wide pages on setup and Home are repaired; weight steppers and set rows fit small screens.",
+  "why": "With large text some answers were not reachable.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "Campus and Workout headers with large text stay open (see O05).",
+  "verdict": "retain",
+  "reason": "Accessibility is not optional for a 13+ product.",
+  "evidence": [
+   "655e778",
+   "8304453"
+  ],
+  "findings": [
+   "N048",
+   "B055",
+   "BT02",
+   "BT03",
+   "BT04",
+   "BT05",
+   "BT06",
+   "BT08",
+   "BT10",
+   "B234",
+   "B239",
+   "N040"
+  ],
+  "findingStatus": {
+   "built": 12
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "H01",
+  "title": "Home is one scrolling page",
+  "area": "Home",
+  "class": "G",
+  "what": "The two swiped screens and three doors became one page: a card, today's list, what comes next.",
+  "why": "The main \"Check in\" button did nothing because the pager was on another page.",
+  "realProblem": "yes: the most important button was dead.",
+  "roadmapConflict": "none; one primary action fits the direction.",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Better than our two-screen Home. The Living Week should build on one page, not on a pager.",
+  "evidence": [
+   "app/Shared/Sources/HomeView.swift:550"
+  ],
+  "findings": [
+   "B001",
+   "B004",
+   "F014",
+   "F329",
+   "F257",
+   "CH01",
+   "CH04",
+   "DEC03",
+   "DEC12"
+  ],
+  "findingStatus": {
+   "built": 9
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "H02",
+  "title": "The Now card decides one thing to do",
+  "area": "Home",
+  "class": "H",
+  "what": "One rule picks the card for each moment: safety first, then check-in, game, practice, workout, evening, done.",
+  "why": "Home told the athlete several things at once.",
+  "realProblem": "yes.",
+  "roadmapConflict": "Yes, in one point: a game tomorrow is only a small row under \"Next\", never on the card.",
+  "regressions": "It uses fixed hours (17:30 and 21:00); the evening card replaces the note that a workout was finished; \"Easy movement\" can appear on the card and in the list.",
+  "verdict": "adapt",
+  "reason": "Keep the one-decision model. Put tomorrow's competition on the card and let the athlete's own day set the hours.",
+  "evidence": [
+   "app/Shared/Sources/NowCard.swift:73",
+   "app/Shared/Sources/NowCard.swift:60",
+   "app/Shared/Sources/HomeList.swift:63"
+  ],
+  "findings": [
+   "F016",
+   "F017",
+   "F019",
+   "F023",
+   "K7"
+  ],
+  "findingStatus": {
+   "built": 5
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "H03",
+  "title": "Today as a tick list",
+  "area": "Home",
+  "class": "H",
+  "what": "\"Today\" lists check-in, workout, practice and evening with ticks.",
+  "why": "\"1 of 4 done\" never said which four.",
+  "realProblem": "partly: clearer, but not a need by itself.",
+  "roadmapConflict": "Risk: ticks can make optional things look like duties.",
+  "regressions": "The practice row \"How was it?\" asks the same as the evening question; optional rows sit in the same list.",
+  "verdict": "adapt",
+  "reason": "Keep only what is really planned today. Optional things belong outside the ticks, and nothing is asked twice.",
+  "evidence": [
+   "app/Shared/Sources/HomeList.swift:63"
+  ],
+  "findings": [
+   "F020",
+   "N031"
+  ],
+  "findingStatus": {
+   "built": 2
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "H04",
+  "title": "One message at a time, one offer a day, late questions asked later",
+  "area": "Home",
+  "class": "H",
+  "what": "Notices queue instead of stacking. Season, account, goal and reminder are asked one at a time after real use; an offer ignored on two days counts as no.",
+  "why": "New athletes saw several cards competing for attention.",
+  "realProblem": "yes.",
+  "roadmapConflict": "A competition date should not wait in this queue; it belongs in setup.",
+  "regressions": "There are 20 message kinds; the order was judged, not tested.",
+  "verdict": "retain",
+  "reason": "This is the attention principle in code. Prune the list of kinds over time.",
+  "evidence": [
+   "app/Shared/Sources/HomeList.swift:169",
+   "892b576"
+  ],
+  "findings": [
+   "F021",
+   "F315",
+   "F004",
+   "F028",
+   "F052"
+  ],
+  "findingStatus": {
+   "built": 2,
+   "open": 3
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "H05",
+  "title": "\"Change today\" with a look before you decide",
+  "area": "Home",
+  "class": "G",
+  "what": "One button for less time, no gym, sick, can't train or away; four of them open our live preview that shows the new day before saving.",
+  "why": "The old \"Normal day\" chip was unclear and changed things unseen.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none; this is our signature \"Try it before you decide\".",
+  "regressions": "Undo can leave the equipment changed after a time change; \"Back to normal\" can bring back a practice that was cancelled separately.",
+  "verdict": "adapt",
+  "reason": "The best joint result of both sides. Extend the preview to every row and fix the two Undo cases.",
+  "evidence": [
+   "app/Shared/Sources/ChangeTodaySheet.swift:9",
+   "app/Shared/Sources/DayChangeView.swift:10",
+   "app/Shared/Sources/ChangeToday.swift:27"
+  ],
+  "findings": [
+   "CH19",
+   "F022",
+   "F064",
+   "N084"
+  ],
+  "findingStatus": {
+   "built": 4
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "H06",
+  "title": "Wrong facts, stale facts and dead ends on Home",
+  "area": "Home",
+  "class": "B",
+  "what": "Midnight times, the wrong game of two, old day status, \"Tomorrow\" opening today and stale recovery are corrected. Sick, travel and holiday days show a working next step.",
+  "why": "Home sometimes said things that were not true, and the check-in button led nowhere on sick or travel days.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "\"OK. Moved to Thursday\" can stay visible after it is out of date.",
+  "verdict": "retain",
+  "reason": "A coach that gets the day wrong is not believed.",
+  "evidence": [
+   "app/Shared/Sources/DayFacts.swift:134",
+   "app/Shared/Sources/NowCard.swift:73"
+  ],
+  "findings": [
+   "B016",
+   "B017",
+   "B018",
+   "B019",
+   "B020",
+   "B023",
+   "B025",
+   "B026",
+   "B029",
+   "B064",
+   "B069",
+   "B224",
+   "B225",
+   "B226",
+   "N030",
+   "N053",
+   "N054",
+   "B002"
+  ],
+  "findingStatus": {
+   "built": 18
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "H07",
+  "title": "Sleep and Recovery left Home",
+  "area": "Home",
+  "class": "J",
+  "what": "The second Home screen with sleep, recovery and the three doors is gone; one body line links to the Body page.",
+  "why": "The numbers appeared empty for new athletes and competed with today's plan.",
+  "realProblem": "partly: they were noise on day one, but valued later by athletes with a watch.",
+  "roadmapConflict": "Partly: \"Understand me\" becomes less visible on Home.",
+  "regressions": "none found",
+  "verdict": "adapt",
+  "reason": "Do not restore the screen. Show the one body fact that changed today's plan, in words, when there is one.",
+  "evidence": [
+   "app/Shared/Sources/HomeView.swift:550"
+  ],
+  "findings": [],
+  "findingStatus": {},
+  "alsoReadAs": []
+ },
+ {
+  "id": "C01",
+  "title": "Check-in and evening bugs",
+  "area": "Check-in",
+  "class": "B",
+  "what": "No more pre-answered pages from yesterday, no jumping progress bar, no dead end after Health, no \"train as planned\" after a bad answer, and no wrong day after midnight.",
+  "why": "Answers were lost, invented or contradicted.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "These fixes stand whatever the final check-in looks like.",
+  "evidence": [
+   "e829e4d"
+  ],
+  "findings": [
+   "B011",
+   "B056",
+   "B057",
+   "B059",
+   "B060",
+   "B061",
+   "B066",
+   "B067",
+   "B068",
+   "B070",
+   "B071",
+   "N001",
+   "N027",
+   "N033"
+  ],
+  "findingStatus": {
+   "built": 14
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "C02",
+  "title": "Check-in in three pages, evening as one page per training",
+  "area": "Check-in",
+  "class": "H",
+  "what": "A shorter check-in and an evening that starts with \"What did you do today?\". Not in the combined branch, only started on fix/checkin2.",
+  "why": "Eight questions each morning is a lot, and the evening asked in the wrong order.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none, if fewer questions still teach the app enough. Learning quality must be checked.",
+  "regressions": "Home still promises \"8 short questions\" because the switch is off (shortCheckInShips = false).",
+  "verdict": "adapt",
+  "reason": "Right direction, unfinished. Finish it with our rule: ask only what can change something, never the same thing twice.",
+  "evidence": [
+   "app/Shared/Sources/NowCard.swift:58",
+   "app/Shared/Sources/CheckInCard.swift:52",
+   "app/Shared/Sources/MindsetViews.swift:60"
+  ],
+  "findings": [
+   "F032",
+   "F033",
+   "F035",
+   "F036",
+   "F040",
+   "F041",
+   "F043",
+   "F044",
+   "F055",
+   "F060",
+   "CH09",
+   "CH24",
+   "K6",
+   "K14"
+  ],
+  "findingStatus": {
+   "started": 12,
+   "open": 2
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "C03",
+  "title": "First evening and \"I don't know this yet\"",
+  "area": "Check-in",
+  "class": "H",
+  "what": "The first evening no longer asks about a day the app never saw, and nothing looks back before the athlete joined.",
+  "why": "A new athlete was asked to reflect on nothing.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Honest about what the app knows.",
+  "evidence": [
+   "app/Shared/Sources/WeekPlacement.swift:97"
+  ],
+  "findings": [
+   "F018",
+   "F312"
+  ],
+  "findingStatus": {
+   "built": 1,
+   "open": 1
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "V01",
+  "title": "Tab bar with words",
+  "area": "Navigation",
+  "class": "G",
+  "what": "Icons have words underneath, the bar has a solid ground, and a second tap goes back to the top.",
+  "why": "Four unexplained icons had to be learned.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "Listed as open in the findings although MainTabView uses it.",
+  "verdict": "adapt",
+  "reason": "Better than our icon-only bar. Take tab names; judge surfaces with our own design direction.",
+  "evidence": [
+   "app/Shared/Sources/TabBar.swift:8",
+   "app/Shared/Sources/MainTabView.swift:88"
+  ],
+  "findings": [
+   "F321",
+   "K1",
+   "CH08",
+   "B040"
+  ],
+  "findingStatus": {
+   "open": 4
+  },
+  "alsoReadAs": [
+   "H2-43"
+  ]
+ },
+ {
+  "id": "V02",
+  "title": "Renaming tabs to Home, Body, Learn, Workout",
+  "area": "Navigation",
+  "class": "G",
+  "what": "A proposal to rename Twin to \"Body\" and Campus to \"Learn\". The rename is not built; only a tab bar with today's names is.",
+  "why": "\"Twin\" and \"Campus\" need explaining.",
+  "realProblem": "partly: a real question, no evidence from athletes yet.",
+  "roadmapConflict": "Yes: Digital Twin and Campus are roadmap projects and product names.",
+  "regressions": "none, not built.",
+  "verdict": "reject",
+  "reason": "Not built: the app says \"Twin\", and the code only prepares \"Body\" for after a name test. Nothing to undo. The rename stays a question for athletes, not a decision.",
+  "evidence": [
+   "app/Shared/Sources/TabBar.swift:8"
+  ],
+  "findings": [
+   "F285",
+   "DEC10"
+  ],
+  "findingStatus": {
+   "open": 2
+  },
+  "alsoReadAs": [
+   "H2-19"
+  ]
+ },
+ {
+  "id": "V03",
+  "title": "Nothing opens by itself on first launch",
+  "area": "Navigation",
+  "class": "H",
+  "what": "No update sheet, Health sheet or question on top of the first Home; one short Health ask at a fitting moment. \"What's new\" waits its turn and new people don't see it.",
+  "why": "New athletes met a stack of sheets.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "BUILT.md still lists parts as open; not verified on a device.",
+  "verdict": "retain",
+  "reason": "Respectful first minute.",
+  "evidence": [
+   "02cb9dc",
+   "app/Shared/Sources/WhatsNewView.swift:5",
+   "app/Shared/Sources/WhatsNew.swift:24"
+  ],
+  "findings": [
+   "B053",
+   "F026",
+   "F027",
+   "F272",
+   "F317",
+   "F320",
+   "CH06",
+   "DEC16",
+   "B037"
+  ],
+  "findingStatus": {
+   "built": 5,
+   "open": 3,
+   "started": 1
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "V04",
+  "title": "Small hints instead of a tour",
+  "area": "Navigation",
+  "class": "H",
+  "what": "Seven hints appear when they are needed, at most three times each and one new one a day.",
+  "why": "A six-page tour is forgotten before it is needed.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "Only four of seven hints were found in use; three (first weight, swap equipment, tell faster) are defined but not found on a screen.",
+  "verdict": "adapt",
+  "reason": "Keep the idea, connect or delete the three missing hints.",
+  "evidence": [
+   "app/Shared/Sources/Hints.swift:7",
+   "app/Shared/Sources/Hints.swift:38"
+  ],
+  "findings": [
+   "F024",
+   "F031",
+   "N007",
+   "F029",
+   "F298",
+   "F305",
+   "N022"
+  ],
+  "findingStatus": {
+   "open": 3,
+   "built": 4
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "V05",
+  "title": "Links, reminders and Siri do what they say",
+  "area": "Navigation",
+  "class": "B",
+  "what": "Taps on reminders, widgets and coach messages reach the right page; a reminder really switches on or off; a late Siri request is not opened days later.",
+  "why": "A tap did nothing while a sheet was open, and \"Yes, at 7:15\" did nothing when notifications were blocked.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "Several cases remain open or partly built.",
+  "verdict": "retain",
+  "reason": "Finish the open ones; launch-tap checks passed.",
+  "evidence": [
+   "app/Shared/Sources/ReminderScheduler.swift:246"
+  ],
+  "findings": [
+   "B031",
+   "B034",
+   "B035",
+   "B038",
+   "B039",
+   "B210",
+   "B027",
+   "B051",
+   "B052",
+   "F284"
+  ],
+  "findingStatus": {
+   "open": 6,
+   "built": 4
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "W01",
+  "title": "One card for today on the Workout tab",
+  "area": "Workout tab",
+  "class": "H",
+  "what": "The same decision as Home, shown once, with \"Continue\" for a workout left open.",
+  "why": "The tab said \"Training done\" above another workout's Start button.",
+  "realProblem": "yes.",
+  "roadmapConflict": "Risk of repetition: Home and Workout show nearly the same card.",
+  "regressions": "none found",
+  "verdict": "adapt",
+  "reason": "One decision is right. Workout should go deeper on the session, not repeat Home.",
+  "evidence": [
+   "app/Shared/Sources/WorkoutTabView.swift",
+   "app/Shared/Sources/NowCard.swift:73"
+  ],
+  "findings": [
+   "F076",
+   "F085",
+   "B103",
+   "B104",
+   "F038",
+   "F079"
+  ],
+  "findingStatus": {
+   "built": 5,
+   "open": 1
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "W02",
+  "title": "The whole week on one line",
+  "area": "Workout tab",
+  "class": "F",
+  "what": "Seven days with symbols under today's card, as a list at large text; push-ups become one row.",
+  "why": "The week was split over several blocks.",
+  "realProblem": "yes.",
+  "roadmapConflict": "Partly: it shows the week but not why it looks like this or what moved.",
+  "regressions": "none found",
+  "verdict": "adapt",
+  "reason": "Good first step towards The Living Week. Add reasons, competitions and visible adaptation.",
+  "evidence": [
+   "app/Shared/Sources/WorkoutWeekViews.swift:5",
+   "app/Shared/Sources/WorkoutPage.swift:25"
+  ],
+  "findings": [
+   "F077",
+   "K2",
+   "CH22"
+  ],
+  "findingStatus": {
+   "built": 2,
+   "open": 1
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "W03",
+  "title": "Change the next seven days",
+  "area": "Workout tab",
+  "class": "G",
+  "what": "Practice, game, \"can't train\" and \"no gym\" per day on one page, changed days marked, Undo always visible.",
+  "why": "The old edit page was split and undid the wrong things.",
+  "realProblem": "yes.",
+  "roadmapConflict": "Partly: changes apply at once, without the look-first step we promise.",
+  "regressions": "none found",
+  "verdict": "adapt",
+  "reason": "Give it the same preview as \"Change today\". Ask clearly \"just this week or every week?\".",
+  "evidence": [
+   "app/Shared/Sources/WeekBendView.swift:8"
+  ],
+  "findings": [
+   "F078",
+   "F088"
+  ],
+  "findingStatus": {
+   "built": 1,
+   "open": 1
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "W04",
+  "title": "One preview you can start from, gym setup on one screen",
+  "area": "Workout tab",
+  "class": "G",
+  "what": "The workout first, one reason, what you need, exercises, and Start fixed at the bottom. Gym focus and length sit on one page, and opening it no longer changes the plan.",
+  "why": "Start was below a long page, and the reasons were scattered.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "With a sport workout and no gym, sentences can still say \"A good first gym session\".",
+  "verdict": "retain",
+  "reason": "Clear and complete. \"Why this one?\" gives short answers with details behind a tap.",
+  "evidence": [
+   "app/Shared/Sources/SessionPreviewSheet.swift:21",
+   "app/Shared/Sources/GymSetupView.swift:5"
+  ],
+  "findings": [
+   "F086",
+   "F089",
+   "F095",
+   "F097",
+   "K4",
+   "CH15",
+   "N009",
+   "F090",
+   "B093"
+  ],
+  "findingStatus": {
+   "built": 9
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "W06",
+  "title": "Workout tab, plan and guided-exercise bugs",
+  "area": "Workout tab",
+  "class": "B",
+  "what": "The strip follows the day, team-calendar games removed by the athlete stay removed, \"Edit exercises\" opens the right workout, and \"Lighter\" no longer offers the same workout.",
+  "why": "The plan showed yesterday or undid the athlete's choices.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "N076 is built and hides the switch when both versions are equal, although the list says open.",
+  "verdict": "retain",
+  "reason": "Every one of these broke trust in the plan.",
+  "evidence": [
+   "app/Shared/Sources/WorkoutPage.swift:118",
+   "984df15"
+  ],
+  "findings": [
+   "B009",
+   "B036",
+   "B092",
+   "B094",
+   "B097",
+   "B105",
+   "B160",
+   "N076",
+   "N091",
+   "B156",
+   "B008",
+   "N082",
+   "F338"
+  ],
+  "findingStatus": {
+   "built": 11,
+   "open": 2
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "L01",
+  "title": "Skip, swap, rest and undo act on the right exercise",
+  "area": "Live workout",
+  "class": "B",
+  "what": "The workout now tracks exercises by identity: a skipped one can be done later, a swap hits the right one, and double taps log one set.",
+  "why": "Sets could be lost, doubled or put on the wrong exercise.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "LiveSessionView is still one file of about 2,476 lines; future changes there are risky.",
+  "verdict": "retain",
+  "reason": "High value. Keep the logic even if we redesign the screen.",
+  "evidence": [
+   "app/Shared/Sources/LiveQueue.swift:5",
+   "app/Shared/Sources/LiveSessionView.swift:825"
+  ],
+  "findings": [
+   "B073",
+   "B074",
+   "B075",
+   "B076",
+   "B077",
+   "B078",
+   "B079",
+   "B081",
+   "B082",
+   "B083",
+   "B088",
+   "B089"
+  ],
+  "findingStatus": {
+   "built": 11,
+   "open": 1
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "L02",
+  "title": "The live screen says what to do next",
+  "area": "Live workout",
+  "class": "H",
+  "what": "Plain first sentence, \"Done\" everywhere, sets as dots, real steps under \"How to do it\", swap or skip in two taps.",
+  "why": "Learners saw words like \"Anaerobic\" and \"Hold\" on a bike.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "More words on the first exercise on purpose (22 to 45 by Jacob's count).",
+  "verdict": "retain",
+  "reason": "Stronger than ours for a 13-year-old. Show fewer words once an exercise is known.",
+  "evidence": [
+   "app/Shared/Sources/LiveWords.swift:6"
+  ],
+  "findings": [
+   "F030",
+   "F100",
+   "F101",
+   "F150",
+   "N035",
+   "N036",
+   "N037",
+   "N038",
+   "CH05",
+   "CH18",
+   "DEC13",
+   "F301",
+   "F282"
+  ],
+  "findingStatus": {
+   "built": 10,
+   "open": 3
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "L03",
+  "title": "Effort in five words, then a calm result page",
+  "area": "Live workout",
+  "class": "H",
+  "what": "\"Very easy\" to \"As hard as I can\", nothing preselected, the 0 to 10 number on request, and a result page without points.",
+  "why": "A preselected number became a false answer.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none; a word still maps to a number for the plan.",
+  "regressions": "Five words are coarser than 0 to 10. The effect on load tracking is not measured.",
+  "verdict": "retain",
+  "reason": "Honest input beats precise-looking input. Keep the number option for experienced athletes.",
+  "evidence": [
+   "app/Shared/Sources/LiveWords.swift:6"
+  ],
+  "findings": [
+   "F103",
+   "CH16",
+   "K5",
+   "K9",
+   "DEC04",
+   "F034"
+  ],
+  "findingStatus": {
+   "built": 4,
+   "open": 1,
+   "started": 1
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "L04",
+  "title": "Help with the first weight",
+  "area": "Live workout",
+  "class": "I",
+  "what": "\"Take the lightest one\", then \"Too light, Just right, Too heavy\", which can raise the weight once. It is built but switched off.",
+  "why": "Nobody told a beginner where to start.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "The findings list says \"built\", yet athletes don't see it (isApprovedByCoach = false).",
+  "verdict": "adapt",
+  "reason": "A real gap in our product. Get a strength coach to approve the steps, then switch it on.",
+  "evidence": [
+   "app/Shared/Sources/WeightHelp.swift:11",
+   "app/Shared/Sources/LiveSessionView.swift:827",
+   "docs/ux-fixes/coach-review.md"
+  ],
+  "findings": [
+   "F102",
+   "CH17",
+   "DEC14"
+  ],
+  "findingStatus": {
+   "built": 2,
+   "open": 1
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "L05",
+  "title": "Timed exercises and intervals",
+  "area": "Live workout",
+  "class": "G",
+  "what": "Three-second start before a timed set.",
+  "why": "The clock ran before the athlete was in position.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "After each rest an interval waits for a tap, which breaks interval training on a bike or run.",
+  "verdict": "adapt",
+  "reason": "Keep the countdown. Intervals must run on by themselves.",
+  "evidence": [
+   "app/Shared/Sources/LiveSessionView.swift:548",
+   "app/Shared/Sources/LiveSessionView.swift:850"
+  ],
+  "findings": [
+   "F108"
+  ],
+  "findingStatus": {
+   "built": 1
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "T01",
+  "title": "An easy run or ride keeps the planned strength workout",
+  "area": "Training",
+  "class": "I",
+  "what": "Easy cardio under 75 minutes no longer ends the training day.",
+  "why": "A relaxed bike ride cancelled strength work.",
+  "realProblem": "partly: sensible for many, but it adds training.",
+  "roadmapConflict": "Yes: it was meant to wait for a decision, and more load is a training decision, not a screen change.",
+  "regressions": "Two switches share one name: the Home one is off and never read, the engine one is on. The findings list says \"open\"; the coach list files it under rules that only make training shorter or lighter, but this one keeps a workout in.",
+  "verdict": "reject",
+  "reason": "Rejected as a default. It raises training load and the coach question (Jacob's decision 11) is open. Two switches with the same name said opposite things; the one that counted was on. On the foundation branch there is one switch now, and it is off.",
+  "evidence": [
+   "app/Shared/Sources/StarterRules.swift:139",
+   "app/Shared/Sources/NowCard.swift:60",
+   "app/Shared/Sources/DayFacts.swift:134",
+   "docs/ux-fixes/coach-review.md"
+  ],
+  "findings": [
+   "DEC11"
+  ],
+  "findingStatus": {
+   "open": 1
+  },
+  "alsoReadAs": [
+   "H2-11"
+  ]
+ },
+ {
+  "id": "T02",
+  "title": "No run or rower on a low-impact day",
+  "area": "Training",
+  "class": "I",
+  "what": "On days that should spare the legs, only a bike counts as easy endurance; without one the day becomes easy movement.",
+  "why": "The app called a run \"easy on the legs\".",
+  "realProblem": "yes, the old claim was wrong.",
+  "roadmapConflict": "Yes: an endurance athlete without a bike gets stretching instead of training.",
+  "regressions": "In an earlier simulation comparison, days without a safe endurance option rose from 2 to 101.",
+  "verdict": "adapt",
+  "reason": "Keep the honest wording. Find a real alternative (walk, pool, step-ups) with a coach instead of stretching.",
+  "evidence": [
+   "app/Shared/Sources/ConditioningEngine.swift:75",
+   "75da800"
+  ],
+  "findings": [
+   "N018"
+  ],
+  "findingStatus": {
+   "built": 1
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "T03",
+  "title": "Own and shared workouts respect age and \"needs a coach\"",
+  "area": "Training",
+  "class": "I",
+  "what": "Self-made and shared workouts follow the same age rules as the plan; the load line uses plain hours instead of a percentage.",
+  "why": "A shared workout could skip the age rules.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Consistent rules, no scary percentages.",
+  "evidence": [
+   "app/Shared/Sources/ExerciseEligibility.swift:62"
+  ],
+  "findings": [
+   "K20",
+   "XD02"
+  ],
+  "findingStatus": {
+   "built": 2
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "A01",
+  "title": "Tell ATHLE understands more and invents less",
+  "area": "Tell ATHLE",
+  "class": "B",
+  "what": "Negation, dates, times, \"next\", other people's bodies and cancelled games are read correctly; unsure sentences save nothing.",
+  "why": "\"No game on Saturday\" added a game.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "Still misread: German \"Training\" with \"ich spiele Fußball\", \"Abfahrt 8:00, Anpfiff 10:30\", a moved date, \"Monday through Thursday\".",
+  "verdict": "retain",
+  "reason": "Essential for \"Tell ATHLE once\". Next step is a fixed set of real sentences to test against.",
+  "evidence": [
+   "app/Shared/Sources/TellGuard.swift:17",
+   "35be824"
+  ],
+  "findings": [
+   "B191",
+   "B192",
+   "B193",
+   "B194",
+   "B195",
+   "B196",
+   "B197",
+   "B198",
+   "B199",
+   "B200",
+   "B201",
+   "B202",
+   "B206",
+   "B207",
+   "B211",
+   "B212",
+   "B213",
+   "B214"
+  ],
+  "findingStatus": {
+   "built": 18
+  },
+  "alsoReadAs": [
+   "H2-38"
+  ]
+ },
+ {
+  "id": "A02",
+  "title": "Tell, one question, confirm, take it back",
+  "area": "Tell ATHLE",
+  "class": "G",
+  "what": "One text box, at most one question back, one confirm page with \"See what changes\", then undo. Pain is never undone.",
+  "why": "The old page said the same thing three times and dead-ended on \"can't\".",
+  "realProblem": "yes.",
+  "roadmapConflict": "none; this is the signature flow.",
+  "regressions": "Undo does not cover every combination (see H05).",
+  "verdict": "retain",
+  "reason": "Our preview and Jacob's flow fit well together. Make this the centre of the product.",
+  "evidence": [
+   "app/Shared/Sources/DayChangeView.swift:10",
+   "app/Shared/Sources/TellGuard.swift:17"
+  ],
+  "findings": [
+   "F190",
+   "F192",
+   "F193",
+   "F194",
+   "F197"
+  ],
+  "findingStatus": {
+   "built": 5
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "A03",
+  "title": "What ATHLE remembers, and forgetting it",
+  "area": "Tell ATHLE",
+  "class": "E",
+  "what": "A list of what is in use, \"Forget\" that really removes it, and a privacy line that promises only what is true.",
+  "why": "\"Forget\" left the told workout behind.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Athlete ownership made visible.",
+  "evidence": [
+   "0fbe125"
+  ],
+  "findings": [
+   "B204",
+   "B205",
+   "F198"
+  ],
+  "findingStatus": {
+   "built": 3
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "O01",
+  "title": "One text for widget, Lock Screen, Siri and Watch",
+  "area": "Outside the app",
+  "class": "B",
+  "what": "All of them read the same day card; sick, paused or away only ever says \"Rest day\".",
+  "why": "On a practice day the widget said \"Rest day\".",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "Push-up counts can still differ between phone and Watch (B227).",
+  "verdict": "retain",
+  "reason": "One brain, one sentence, and private things stay private.",
+  "evidence": [
+   "app/Shared/Sources/DayCard.swift:6",
+   "6ea5951"
+  ],
+  "findings": [
+   "B062",
+   "B063",
+   "B177",
+   "B219",
+   "B227",
+   "B228",
+   "B229",
+   "B230",
+   "B231",
+   "B233",
+   "B242",
+   "F277",
+   "F279",
+   "F280",
+   "F281"
+  ],
+  "findingStatus": {
+   "built": 13,
+   "open": 2
+  },
+  "alsoReadAs": [
+   "H2-45"
+  ]
+ },
+ {
+  "id": "O02",
+  "title": "Reminders that carry the plan",
+  "area": "Outside the app",
+  "class": "H",
+  "what": "Morning: \"Today: Legs, 30 min\". Evening: tomorrow's plan.",
+  "why": "\"Time to check in\" gave no value.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none; useful value for little attention.",
+  "regressions": "Team messages from the server are not translated yet.",
+  "verdict": "retain",
+  "reason": "A notification that helps even if it is never opened.",
+  "evidence": [
+   "app/Shared/Sources/ReminderScheduler.swift:246"
+  ],
+  "findings": [
+   "F276",
+   "F278"
+  ],
+  "findingStatus": {
+   "open": 2
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "O03",
+  "title": "Seven languages without English leftovers",
+  "area": "Outside the app",
+  "class": "D",
+  "what": "Whole sentences, counts, dates and body words are translated properly; \"Back\" the body part no longer means \"go back\".",
+  "why": "German athletes saw mixed English, even on the pain card.",
+  "realProblem": "yes.",
+  "roadmapConflict": "none",
+  "regressions": "New sentences still wait for one translation pass, and language checks fail until it is done.",
+  "verdict": "retain",
+  "reason": "Must be finished before any release; pain texts first.",
+  "evidence": [
+   "2447fe5",
+   "a56b03b",
+   "983c3ba",
+   "docs/ux-fixes/README.md"
+  ],
+  "findings": [
+   "B022",
+   "B032",
+   "B175",
+   "B215",
+   "B243",
+   "B244",
+   "B246",
+   "B247",
+   "B248",
+   "B249",
+   "B250",
+   "B255",
+   "N041",
+   "N042",
+   "N049",
+   "N050",
+   "N060",
+   "F304",
+   "CH11",
+   "DE01",
+   "DE04",
+   "DE05"
+  ],
+  "findingStatus": {
+   "built": 15,
+   "open": 7
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "O04",
+  "title": "Shorter, plainer words",
+  "area": "Design",
+  "class": "H",
+  "what": "A checked word list, shorter texts and plain names for workouts and goals.",
+  "why": "Coach jargon on nearly every screen.",
+  "realProblem": "yes.",
+  "roadmapConflict": "Watch out: plainer must not hide the science that experienced athletes want.",
+  "regressions": "The 25 longest texts are still open.",
+  "verdict": "adapt",
+  "reason": "Good for 13-year-olds. Keep the depth one tap away. Keep the check as a warning; reasons must stay complete.",
+  "evidence": [
+   "2447fe5"
+  ],
+  "findings": [
+   "F061",
+   "F293",
+   "F306",
+   "F309",
+   "F128",
+   "F235",
+   "F210"
+  ],
+  "findingStatus": {
+   "open": 5,
+   "built": 2
+  },
+  "alsoReadAs": [
+   "H2-44"
+  ]
+ },
+ {
+  "id": "O05",
+  "title": "Shared visual parts: one kind of card, row and link",
+  "area": "Design",
+  "class": "F",
+  "what": "One set of building blocks replaces many card, row and button styles.",
+  "why": "Pressable things looked like labels, and glowing cards competed.",
+  "realProblem": "partly: consistency is real, the look itself is taste.",
+  "roadmapConflict": "none",
+  "regressions": "Several rules (surfaces, grey buttons, large text on Workout and Campus) are still open.",
+  "verdict": "retain",
+  "reason": "Consistency and accessibility are worth keeping whatever the final look. They also make our own redesign cheaper.",
+  "evidence": [
+   "app/Shared/Sources/CanonViews.swift:196"
+  ],
+  "findings": [
+   "F319",
+   "F322",
+   "F323",
+   "F326",
+   "F327",
+   "F330",
+   "BT07",
+   "BT11",
+   "B237",
+   "N004",
+   "N061"
+  ],
+  "findingStatus": {
+   "open": 8,
+   "built": 3
+  },
+  "alsoReadAs": []
+ },
+ {
+  "id": "O09",
+  "title": "Jacob's visual canon as the fixed design baseline",
+  "area": "Design",
+  "class": "F",
+  "what": "The canon fixes the look: colour on one card per screen, dark action pill, wording and layout rules for each screen.",
+  "why": "It wanted calm and consistency after many separate styles.",
+  "realProblem": "partly: too many competing cards was real, but the chosen look is taste and was judged on designs, not with athletes.",
+  "roadmapConflict": "Yes: Dominik decided on 2026-12-29 that it is no longer our assumed baseline.",
+  "regressions": "none in function.",
+  "verdict": "reject",
+  "reason": "Rejected as a rulebook, not screen by screen. Single good ideas earn their place in our own prototype.",
+  "evidence": [
+   "docs/ux-fixes/design/canon.md"
+  ],
+  "findings": [],
+  "findingStatus": {},
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-02",
+  "title": "Safety release fixes S1-S5, S7, S9, S10 and the Watch start check",
+  "area": "Safety",
+  "class": "A",
+  "what": "Skip after pain drops only the painful exercise, illness limits what can be added, the check-in pauses at once for the head, all-out tests ask the gate, a running Watch workout stops, Undo cannot reopen a painful exercise.",
+  "why": "A review of the live build found these ways around the gate.",
+  "realProblem": "yes: each has a named code path that is open on master and on our branch.",
+  "roadmapConflict": "none",
+  "regressions": "S6 and S11 stay open",
+  "verdict": "retain",
+  "reason": "fix/safetyrel (17 commits) is the smallest reviewed safety set and starts from master.",
+  "evidence": [
+   "app/Shared/Sources/TrainingGate.swift:199",
+   "app/Shared/Sources/LiveSessionView.swift:1552",
+   "app/Shared/Sources/DayStatus.swift:215",
+   "app/ATHLEWatch/Sources/WatchSessionView.swift:402",
+   "origin/fix/safetyrel baaf2f1"
+  ],
+  "findings": [],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-03",
+  "title": "Illness survives a head-injury pause; head or chest on the Watch ends the workout",
+  "area": "Safety",
+  "class": "A",
+  "what": "Clearing the head pause no longer ends an illness; saying head or chest pain on the wrist stops the running workout there.",
+  "why": "One status slot overwrote the other.",
+  "realProblem": "yes: a sick athlete could become \"normal\" by being cleared for the head.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Exists only on the combined branch and is tested.",
+  "evidence": [
+   "app/Shared/Sources/DayStatus.swift:175",
+   "app/ATHLEWatch/Sources/WatchSessionView.swift:365",
+   "commit 615db55"
+  ],
+  "findings": [],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-05",
+  "title": "Chest pain at any level holds training",
+  "area": "Safety",
+  "class": "A",
+  "what": "New rule SAFE-CHEST-03 stops all training, stretching too, when chest pain is reported at any level.",
+  "why": "\"A little\" chest pain should not be trained around.",
+  "realProblem": "yes: today a little chest pain only removes chest exercises.",
+  "roadmapConflict": "none",
+  "regressions": "Chest pain said yesterday and not marked gone only leaves out chest work",
+  "verdict": "retain",
+  "reason": "Only ever stricter. It is a new medical rule and no doctor has read it (NP02): keep, mark as unreviewed.",
+  "evidence": [
+   "app/Shared/Sources/KnowledgeSystem.swift:224",
+   "clinician-texts.md"
+  ],
+  "findings": [],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-08",
+  "title": "Safety Center: actions first, one pain page, helper by country",
+  "area": "Safety",
+  "class": "A",
+  "what": "Pain opens one page from every door, head injury shows what to do now, emergency number and helper follow the country.",
+  "why": "Long reading stood before the action.",
+  "realProblem": "yes: urgent actions came after text.",
+  "roadmapConflict": "none",
+  "regressions": "F248 (honest way out of a wrong tap on head) and F334 (no reason shown at some buttons) stay open",
+  "verdict": "adapt",
+  "reason": "Right structure, but the new health texts wait for a doctor and native readers.",
+  "evidence": [
+   "app/Shared/Sources/SafetyHelper.swift:6",
+   "app/Shared/Sources/PainPage.swift:139",
+   "clinician-texts.md"
+  ],
+  "findings": [
+   "F243",
+   "F245",
+   "F247",
+   "F248",
+   "F249",
+   "F294",
+   "F334"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-09",
+  "title": "A heavier weight has to be earned twice (T13)",
+  "area": "Training engine",
+  "class": "I",
+  "what": "The step up needs two workouts at the same weight.",
+  "why": "One good day raised the weight.",
+  "realProblem": "yes: one lucky set was enough.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Ours. Missing on master, on Jacob's branch before the join and on fix/safetyrel.",
+  "evidence": [
+   "app/Shared/Sources/ProgressionEngine.swift:37",
+   "app/ATHLETests/Sources/ProgressionQualifyingTests.swift"
+  ],
+  "findings": [
+   "N018"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-12",
+  "title": "Conditioning only promises what fits the athlete",
+  "area": "Training engine",
+  "class": "I",
+  "what": "No run on a low-impact day, no rower sold as easy work, no finisher that is not there.",
+  "why": "The plan named work that was not in it.",
+  "realProblem": "yes: the text and the workout disagreed.",
+  "roadmapConflict": "none",
+  "regressions": "Endurance athletes without a bike get stretching: days without safe conditioning rose from 2 to 101 in the simulation",
+  "verdict": "adapt",
+  "reason": "Keep the honesty, find a real low-impact option first.",
+  "evidence": [
+   "app/Shared/Sources/WorkoutEngine.swift:187",
+   "commit 75da800",
+   "simulation-report.md"
+  ],
+  "findings": [],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-13",
+  "title": "Twenty minutes means twenty minutes",
+  "area": "Training engine",
+  "class": "B",
+  "what": "Short workouts keep to the time chosen, also with long rests.",
+  "why": "A 20-minute choice ran longer.",
+  "realProblem": "yes: minutes are a promise.",
+  "roadmapConflict": "none",
+  "regressions": "none found; the \"ready in twenty\" switch is off",
+  "verdict": "retain",
+  "reason": "Matches our own rule that minutes are a limit.",
+  "evidence": [
+   "app/Shared/Sources/SessionBuilder.swift",
+   "commits 9a392bf (Jacob), 415406b, d2d3034 (ours)"
+  ],
+  "findings": [],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-14",
+  "title": "Exercise names say what the exercise is",
+  "area": "Training engine",
+  "class": "B",
+  "what": "A plain push-up is \"Push-Up\", one tool per name; a fast push-up is not called a throw; workout names in plain words.",
+  "why": "Names mixed two tools or were wrong.",
+  "realProblem": "yes: athletes could not tell what to do.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Pure clarity, tested in content.",
+  "evidence": [
+   "content/src/variantNames.js",
+   "commits 11747c5, ef36073"
+  ],
+  "findings": [
+   "N019",
+   "N020",
+   "N021",
+   "N075",
+   "N080",
+   "F084",
+   "F096",
+   "F105"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-15",
+  "title": "Push-ups count as chest work",
+  "area": "Training engine",
+  "class": "B",
+  "what": "The body map and the \"not trained\" sentence count tapped push-ups.",
+  "why": "The app said chest was untrained after 770 push-ups.",
+  "realProblem": "yes: a visibly false statement.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Built in 616a074 although findings.json still says open.",
+  "evidence": [
+   "app/Shared/Sources/PushUps.swift:191",
+   "app/ATHLETests/Sources/MuscleTrainingTests.swift:33",
+   "commit 616a074"
+  ],
+  "findings": [
+   "N056",
+   "N083"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-16",
+  "title": "More fictional athletes in the simulation",
+  "area": "CI and tools",
+  "class": "C",
+  "what": "129 scenarios (113 on ours) and 45 self-check files (39 on ours): first days, under 14, runs before the workout, chest pain.",
+  "why": "The engine changes needed proof.",
+  "realProblem": "yes: without them the new rules are untested.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Useful whatever the interface becomes. Simulated, never tried with athletes.",
+  "evidence": [
+   "devportal/engine/Sources/aos-engine/Simulation.swift:1176",
+   "commits 270e52e, 65f5234"
+  ],
+  "findings": [],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-17",
+  "title": "Twin says only what the data supports",
+  "area": "Digital Twin",
+  "class": "B",
+  "what": "Correct units, one minimum of nights, honest dates, no loop between readings and text.",
+  "why": "Several lines showed wrong units or claimed too much.",
+  "realProblem": "yes: this is the trust base of the Twin.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Directly supports explainable, honest insight.",
+  "evidence": [
+   "app/Shared/Sources/TwinKnowledge.swift",
+   "commits fdbc00f, 428ae39"
+  ],
+  "findings": [
+   "B107",
+   "B109",
+   "B111",
+   "B112",
+   "B113",
+   "B116",
+   "B122",
+   "B123",
+   "B124",
+   "B125",
+   "B126",
+   "B129",
+   "B222",
+   "F065",
+   "F072",
+   "F120",
+   "N069",
+   "N079",
+   "N081",
+   "N086"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-18",
+  "title": "Body page: words first, one page per reading",
+  "area": "Digital Twin",
+  "class": "F",
+  "what": "The Twin stage, its pinned readings and the rotating boxes are replaced by a line on top, readings in words and a page for each.",
+  "why": "The stage was hard to read and moved by itself.",
+  "realProblem": "partly: words help, but the change is mainly a new look.",
+  "roadmapConflict": "Project 5 wants the Twin to grow; this turns it into a report.",
+  "regressions": "Strength trend card is gone; the six TwinLookTests were deleted",
+  "verdict": "adapt",
+  "reason": "Keep the reading pages and words; decide the picture of the Twin ourselves.",
+  "evidence": [
+   "app/Shared/Sources/BodyReadingPages.swift:65",
+   "app/Shared/Sources/BodyReadingPages.swift:139",
+   "commits fd2797f, 33b997d, e2509d9"
+  ],
+  "findings": [
+   "F066",
+   "F067",
+   "F068",
+   "F069",
+   "F070",
+   "F071",
+   "F074",
+   "F110",
+   "F114",
+   "F115",
+   "F118",
+   "F175",
+   "CH12",
+   "CH13",
+   "K13",
+   "K19",
+   "F287"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-20",
+  "title": "What ATHLE knows, with the proof one tap away",
+  "area": "Digital Twin",
+  "class": "G",
+  "what": "Short knowledge lines, one \"What changed\" page, three interview questions first.",
+  "why": "Nine questions and long lines came before value.",
+  "realProblem": "yes: value came late.",
+  "roadmapConflict": "none",
+  "regressions": "F112, F113 and F310 are only partly there",
+  "verdict": "retain",
+  "reason": "Closest thing to \"Understand me\" on either side; evidence view stays.",
+  "evidence": [
+   "app/Shared/Sources/AcademyHomeView.swift:406",
+   "commit 33372f4"
+  ],
+  "findings": [
+   "F112",
+   "F113",
+   "F116",
+   "F117",
+   "F310",
+   "K8",
+   "K11",
+   "F109"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-21",
+  "title": "Practice and history data are kept correctly",
+  "area": "Progress",
+  "class": "B",
+  "what": "The practice form starts from the saved log, effort starts empty, scheduled practice shows before the season.",
+  "why": "Editing lost or invented answers.",
+  "realProblem": "yes: wrong history makes wrong insight.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Functional and tested.",
+  "evidence": [
+   "app/Shared/Sources/PracticeRoutine.swift",
+   "commits 23d060f, 2f0d0c0"
+  ],
+  "findings": [
+   "F082",
+   "B091",
+   "B096",
+   "B098",
+   "B154",
+   "B167",
+   "XD09",
+   "N065"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-22",
+  "title": "Charts show the right day",
+  "area": "Progress",
+  "class": "B",
+  "what": "Selection per day, daily averages for heart data, bedtimes in the phone clock, real sign for sprint times.",
+  "why": "Tapping a chart showed other values.",
+  "realProblem": "yes: measurable errors.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Independent of any design.",
+  "evidence": [
+   "app/Shared/Sources/BodyReadingPages.swift:86",
+   "commits 428ae39, 29e9291"
+  ],
+  "findings": [
+   "B010",
+   "B130",
+   "B115"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-23",
+  "title": "Push-up card refreshes and forgets deleted workouts",
+  "area": "Progress",
+  "class": "B",
+  "what": "The count re-reads on change; deleting a workout takes its push-ups back.",
+  "why": "Totals stayed wrong.",
+  "realProblem": "yes: small but visible.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Contained fix.",
+  "evidence": [
+   "app/Shared/Sources/PushUpViews.swift",
+   "commits 3307f45, 888a6bf"
+  ],
+  "findings": [
+   "B100",
+   "B101",
+   "N025",
+   "B227"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-24",
+  "title": "Progress pages are still scattered",
+  "area": "Progress",
+  "class": "G",
+  "what": "Month, past workouts, tests and strength lists were planned as simpler pages and are mostly not built.",
+  "why": "Three lists answer one question.",
+  "realProblem": "yes: progress has no single place.",
+  "roadmapConflict": "Project 5 and 7 need one progress story.",
+  "regressions": "The strength trend card was removed before its replacement (F340) exists",
+  "verdict": "adapt",
+  "reason": "Keep the plan, not the current half state.",
+  "evidence": [
+   "app/Shared/Sources/AcademyHomeView.swift:555",
+   "findings F340 open"
+  ],
+  "findings": [
+   "F080",
+   "F081",
+   "F094",
+   "F098",
+   "F262",
+   "F289",
+   "F339",
+   "F342",
+   "K3"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-25",
+  "title": "Campus and lesson reader fixes",
+  "area": "Campus",
+  "class": "B",
+  "what": "Follow-up lessons open, answers appear at once, long results scroll, right score and time, own top bar.",
+  "why": "Lessons got stuck or closed.",
+  "realProblem": "yes: broken reading flow.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Clear defects.",
+  "evidence": [
+   "app/Shared/Sources/CampusReader.swift:11",
+   "commits b2f6834, 1d63b20, b53bbd5"
+  ],
+  "findings": [
+   "B131",
+   "B134",
+   "B135",
+   "B136",
+   "B138",
+   "B139",
+   "B140",
+   "B143",
+   "B144",
+   "B145",
+   "B146",
+   "B147",
+   "B148",
+   "B149",
+   "B240",
+   "N011",
+   "N014"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-26",
+  "title": "One-page lessons and the new Campus page",
+  "area": "Campus",
+  "class": "G",
+  "what": "A lesson is one page to scroll instead of cards; Campus leads with one lesson.",
+  "why": "Cards were slow to get through.",
+  "realProblem": "partly: faster, but recall questions carry the learning.",
+  "roadmapConflict": "Project 6 wants learning tied to the athlete, not only shorter reading.",
+  "regressions": "LearningAreaView and Campus asks sections were removed",
+  "verdict": "adapt",
+  "reason": "Try the page with athletes before replacing the cards. Not tested with anyone.",
+  "evidence": [
+   "app/Shared/Sources/CampusPage.swift",
+   "commit f3e4870 (fix/campus2)"
+  ],
+  "findings": [
+   "F200",
+   "F201",
+   "F204",
+   "F205",
+   "F206",
+   "F207",
+   "F208",
+   "F217",
+   "F220",
+   "F221",
+   "F222",
+   "F223",
+   "F224",
+   "F225",
+   "F228",
+   "CH21"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-27",
+  "title": "91 rewritten lesson titles and answers",
+  "area": "Campus",
+  "class": "H",
+  "what": "Each full lesson gets a new title and a one-sentence answer on top; the lesson text and its history stay as they were.",
+  "why": "Old titles were vague.",
+  "realProblem": "partly: some titles were unclear.",
+  "roadmapConflict": "none",
+  "regressions": "Lessons about pain and recovery are among them; the only comparison with the lessons was made by an AI session, no person is recorded",
+  "verdict": "adapt",
+  "reason": "Safe mechanism (one switch per lesson, original kept). Show health answers only after a person has read them.",
+  "evidence": [
+   "app/Shared/Sources/CampusAnswers.swift:6",
+   "commits d7361d8, 9063aa6 (fix/campus2)",
+   "whether held health lessons keep their held status: not verified"
+  ],
+  "findings": [
+   "F202",
+   "F203",
+   "F218",
+   "F219",
+   "F227",
+   "DEC15"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-28",
+  "title": "Calendar games stay, merge and count correctly",
+  "area": "Competitions",
+  "class": "B",
+  "what": "Deleted calendar games stay hidden, one game in two calendars is one, time zones and clock change are safe.",
+  "why": "Games came back, doubled or moved a day.",
+  "realProblem": "yes: the plan depends on correct games.",
+  "roadmapConflict": "none",
+  "regressions": "A few findings still say open although commits claim them",
+  "verdict": "retain",
+  "reason": "Base for Project 4.",
+  "evidence": [
+   "app/Shared/Sources/CalendarSync.swift",
+   "commits f8101f4, da7a8e7, 2142f52"
+  ],
+  "findings": [
+   "B151",
+   "B152",
+   "B158",
+   "B159",
+   "B161",
+   "B163",
+   "B165",
+   "B166",
+   "B169",
+   "F214",
+   "N059",
+   "N087"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-29",
+  "title": "Games hub shows only what is due",
+  "area": "Competitions",
+  "class": "G",
+  "what": "The hub asks for a due result, shows the next game, one tip, then coming up and results.",
+  "why": "The hub was one long page.",
+  "realProblem": "yes: the due action was hidden.",
+  "roadmapConflict": "Project 4 needs a season view; this is a list.",
+  "regressions": "none found",
+  "verdict": "adapt",
+  "reason": "Good order; add season meaning and tournaments with an end date (XD08 open).",
+  "evidence": [
+   "app/Shared/Sources/GameLine.swift:5",
+   "app/Shared/Sources/CompetitionCoach.swift:60",
+   "commits 3cf35d7, 6391912, 68d3213"
+  ],
+  "findings": [
+   "F042",
+   "F211",
+   "F212",
+   "F215",
+   "F216",
+   "K15",
+   "XD08"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-30",
+  "title": "Me and one Settings page",
+  "area": "Settings",
+  "class": "G",
+  "what": "Me has a header, plan card, safety and rows; settings are on one page; season in few words.",
+  "why": "Settings were spread over sheets.",
+  "realProblem": "yes: things were hard to find.",
+  "roadmapConflict": "none",
+  "regressions": "\"Sign in\" and equipment parts partly open",
+  "verdict": "retain",
+  "reason": "Calm, findable, little product opinion.",
+  "evidence": [
+   "app/Shared/Sources/MeSettingsView.swift:16",
+   "commit 3d55b8c"
+  ],
+  "findings": [
+   "F229",
+   "F230",
+   "F231",
+   "F232",
+   "F236",
+   "F237",
+   "F238",
+   "F239",
+   "B054",
+   "B141",
+   "B178",
+   "B182",
+   "B185",
+   "B188",
+   "B254",
+   "F048",
+   "F049",
+   "F270",
+   "F333",
+   "F335",
+   "F336",
+   "F337"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-31",
+  "title": "Guest data survives sign-in, delete really deletes",
+  "area": "Account and data",
+  "class": "E",
+  "what": "Signing in keeps both sides' data, a server copy never deletes what is only on the phone, Delete twin holds during a sync.",
+  "why": "A guest could lose their history at sign-in.",
+  "realProblem": "yes: data loss.",
+  "roadmapConflict": "none",
+  "regressions": "findings.json still says B181 open; it is built",
+  "verdict": "retain",
+  "reason": "Best technical work on Jacob's side.",
+  "evidence": [
+   "app/Shared/Sources/GuestMerge.swift:10",
+   "app/ATHLETests/Sources/CloudSyncGuestTests.swift:63",
+   "commits 4d5dc6e, d15145b, c5fa388"
+  ],
+  "findings": [
+   "B080",
+   "B172",
+   "B181",
+   "B189",
+   "B217",
+   "N010"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-32",
+  "title": "Log out, delete and export say the truth",
+  "area": "Account and data",
+  "class": "E",
+  "what": "Log out names what is only on this phone and clears the Watch and Google first; export is a readable file.",
+  "why": "Warnings and export were unclear.",
+  "realProblem": "yes: athletes must know what they lose.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Supports athlete ownership.",
+  "evidence": [
+   "app/Shared/Sources/MeView.swift",
+   "commits 9ac04f4, 00d3f55"
+  ],
+  "findings": [
+   "B170",
+   "B173",
+   "B186",
+   "B187"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-33",
+  "title": "Sealing more private notes before upload",
+  "area": "Account and data",
+  "class": "E",
+  "what": "This build can read more sealed groups; writing them sealed waits behind a switch.",
+  "why": "Practice notes and game reflections go up unsealed.",
+  "realProblem": "yes: private text is readable on the server.",
+  "roadmapConflict": "none",
+  "regressions": "The switch is off, so today nothing more is protected",
+  "verdict": "adapt",
+  "reason": "Keep, then plan the switch: older builds must be able to read first.",
+  "evidence": [
+   "app/Shared/Sources/CloudSeal.swift:16",
+   "app/Shared/Sources/CloudSeal.swift:28",
+   "commit f46cf79"
+  ],
+  "findings": [
+   "XS02",
+   "DEC17"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-34",
+  "title": "Consent, parent and invite pages in the reader's language",
+  "area": "Backend",
+  "class": "E",
+  "what": "Emails and pages for parents follow the app language; a stored parent yes returns at sign-in.",
+  "why": "A parent got English text about their child.",
+  "realProblem": "yes: consent must be understood.",
+  "roadmapConflict": "none",
+  "regressions": "Needs a server redeploy with a database migration (NP14); wording not read by a lawyer or native readers",
+  "verdict": "retain",
+  "reason": "Important for families, self-contained on the server.",
+  "evidence": [
+   "backend/src/routes/consent.js:103",
+   "backend/src/lib/consentWords.js:222",
+   "commits dc5a509, 5afe1e5, e7599ff"
+  ],
+  "findings": [
+   "B050",
+   "F006",
+   "F012",
+   "F258"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-36",
+  "title": "Team and coach pages",
+  "area": "Team",
+  "class": "G",
+  "what": "My team in three pages, the coach page begins with people, leave and report fail loudly.",
+  "why": "Errors were silent and people came last.",
+  "realProblem": "yes: lost joins and silent failures.",
+  "roadmapConflict": "none",
+  "regressions": "F260 (own start for coaches) stays open",
+  "verdict": "adapt",
+  "reason": "Keep the fixes; the page redesign is outside the seven projects for now.",
+  "evidence": [
+   "app/Shared/Sources/TeamViews.swift:136",
+   "commits 5ced3c1, 1dd3dde, bbeba49"
+  ],
+  "findings": [
+   "F209",
+   "F241",
+   "F254",
+   "F256",
+   "F259",
+   "F260",
+   "F261",
+   "B168",
+   "B171",
+   "B179",
+   "B180",
+   "B183",
+   "B184",
+   "B190",
+   "B238"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-37",
+  "title": "Paywall with a short table and honest trial button",
+  "area": "Settings",
+  "class": "H",
+  "what": "Five lines Free and Pro, one terms line, clear trial.",
+  "why": "The page was crowded.",
+  "realProblem": "partly: clearer, no evidence of confusion.",
+  "roadmapConflict": "none",
+  "regressions": "none found; prices unchanged as far as read",
+  "verdict": "retain",
+  "reason": "Honest and small. Price stays Jacob's decision.",
+  "evidence": [
+   "app/Shared/Sources/PaywallView.swift",
+   "commit 9858abb"
+  ],
+  "findings": [
+   "B236",
+   "F266",
+   "F267",
+   "F275",
+   "K16"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-39",
+  "title": "Exercises load off the main thread; Campus language cache",
+  "area": "Performance",
+  "class": "C",
+  "what": "Large files are decoded away from the main thread and open pages are told when they arrive.",
+  "why": "Taps after launch were lost.",
+  "realProblem": "yes: measured, 120 taps after launch all opened after the fix.",
+  "roadmapConflict": "none",
+  "regressions": "none found; not measured on a real phone",
+  "verdict": "retain",
+  "reason": "Ours. PR 42 describes only the Campus part but carries our whole branch.",
+  "evidence": [
+   "commits 0159b30, 225bb8a, 2da8305 (ours)",
+   "PR 42"
+  ],
+  "findings": [],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-40",
+  "title": "Actions survive closing pages and offline moments",
+  "area": "Performance",
+  "class": "C",
+  "what": "Siri requests reach an open app, share codes and practice changes hold, sheets close before a new one opens.",
+  "why": "Actions were silently dropped.",
+  "realProblem": "yes: lost input.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Reliability without a design opinion.",
+  "evidence": [
+   "app/Shared/Sources/HealthOutbox.swift:23",
+   "commits 861cad2, 960975a, b305cba"
+  ],
+  "findings": [
+   "B031",
+   "B035",
+   "B036",
+   "B053",
+   "N007"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-41",
+  "title": "Every sentence in the athlete's language",
+  "area": "Localization",
+  "class": "D",
+  "what": "Joined sentences became whole keys; \"Back\" (body) and \"Back\" (button) are separate; dialogs and reminders are translated.",
+  "why": "English and wrong words stood on translated screens.",
+  "realProblem": "yes: \"Back\" pain was shown as \"Zurück\".",
+  "roadmapConflict": "none",
+  "regressions": "7 tests in back-words.test.mjs fail until the language pass; no native reader (NP03, NP17)",
+  "verdict": "retain",
+  "reason": "Both sides did this; ours adds a build check, Jacob's a word list.",
+  "evidence": [
+   "app/Shared/Sources/Localization.swift",
+   "tools/l10n.mjs",
+   "commits c52304c, 2447fe5, a56b03b, e2884c2 (ours)"
+  ],
+  "findings": [
+   "N042",
+   "N060",
+   "B246",
+   "B247",
+   "B248",
+   "B249",
+   "CH11",
+   "F276",
+   "F306"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-42",
+  "title": "Large text, VoiceOver and bigger targets",
+  "area": "Accessibility",
+  "class": "D",
+  "what": "Buttons wrap, units move under numbers, symbols are hidden from VoiceOver, small targets grew.",
+  "why": "Large text cut buttons and pages.",
+  "realProblem": "yes: seen in our pictures of large text.",
+  "roadmapConflict": "none",
+  "regressions": "F327 and BT07 are marked open; no test on a real device",
+  "verdict": "retain",
+  "reason": "Needed whatever the look.",
+  "evidence": [
+   "commits 4f547be, b85fac6 (Jacob), 849f1eb, 47569e6, 8ae640c (ours)"
+  ],
+  "findings": [
+   "F320",
+   "F326",
+   "F327",
+   "BT07",
+   "BT11",
+   "B055"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-47",
+  "title": "Watch activities and reflections reach the phone",
+  "area": "Widgets and Watch",
+  "class": "B",
+  "what": "Activities are filed by the phone, a practice is recognised in every language, muscles reach the Watch.",
+  "why": "Watch entries got lost.",
+  "realProblem": "yes: lost training data.",
+  "roadmapConflict": "none",
+  "regressions": "none found; no device test",
+  "verdict": "retain",
+  "reason": "Data correctness.",
+  "evidence": [
+   "app/Shared/Sources/PhoneWatchBridge.swift:88",
+   "commits d1ddf18, d4a13ef, 1b903e9"
+  ],
+  "findings": [
+   "B062",
+   "B063",
+   "B216",
+   "B218",
+   "B221",
+   "B233",
+   "B242",
+   "B252"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-48",
+  "title": "Removed: strength trend card",
+  "area": "Digital Twin",
+  "class": "J",
+  "what": "LiftTrend and its widget are gone; a Strength tile and \"What changed\" remain.",
+  "why": "Part of the words-first Body page.",
+  "realProblem": "no: nobody reported the trend as a problem in the findings read.",
+  "roadmapConflict": "Project 3 and 5 need strength over time.",
+  "regressions": "The athlete can no longer see one strength line; the design file says no function is lost",
+  "verdict": "adapt",
+  "reason": "Smaller than it first looked. Every lift that changed still opens its own chart under \"What changed\", Strength. What is missing is the line of a lift that held steady, which shows only its best. Add that line to the same page; the old card does not need to return.",
+  "evidence": [
+   "no occurrence of LiftTrend in 1a1c628",
+   "app/Shared/Sources/BodyPage.swift:266",
+   "design/twin-campus-me-final.md section 4"
+  ],
+  "findings": [
+   "F340"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-49",
+  "title": "Removed: \"why\" panels in Home and the preview",
+  "area": "Safety and explanations",
+  "class": "J",
+  "what": "WhyThisPlanPanel, TwinShapedNote and PlanEffectNote are gone; a short \"Why this one\" page replaces them.",
+  "why": "Several explanations said the same thing.",
+  "realProblem": "yes: they repeated each other.",
+  "roadmapConflict": "Explainable decisions are a principle; the replacement must name the athlete's own facts.",
+  "regressions": "Whether each old reason is still reachable is not verified",
+  "verdict": "adapt",
+  "reason": "Keep one page, with our reason per exercise (eabd0f1).",
+  "evidence": [
+   "commits 1513dec (Jacob), eabd0f1, efc0208 (ours)"
+  ],
+  "findings": [
+   "F166",
+   "F252"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-50",
+  "title": "Removed: rotating Twin boxes and \"up 40 %\"",
+  "area": "Digital Twin",
+  "class": "J",
+  "what": "TwinDoors with its rotation and the percent load line are gone.",
+  "why": "Movement distracted and the percent hinted at a risk ratio.",
+  "realProblem": "yes: the ratio breaks our own evidence rule A28.",
+  "roadmapConflict": "none",
+  "regressions": "none found",
+  "verdict": "retain",
+  "reason": "Both removals are right.",
+  "evidence": [
+   "app/Shared/Sources/AcademyHomeView.swift:402",
+   "commit 8c06d00"
+  ],
+  "findings": [
+   "XD02",
+   "XD03"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-51",
+  "title": "Removed: skill setup, Campus questions, setup pictures, day-one demo",
+  "area": "Campus",
+  "class": "J",
+  "what": "SkillSetupView, CampusAsksSection, six setup graphics and FirstDayDemo are deleted; skills open as a dated plan.",
+  "why": "They delayed the first useful step.",
+  "realProblem": "partly: true for setup, unclear for skills and Campus questions.",
+  "roadmapConflict": "Campus questions feed Project 1 and 6.",
+  "regressions": "Where every old interview question now opens is not verified",
+  "verdict": "adapt",
+  "reason": "Fine for setup. Give the questions a clear home.",
+  "evidence": [
+   "commits c0f553b, ddf249d",
+   "app/Shared/Sources/FirstDayDemo.swift deleted"
+  ],
+  "findings": [
+   "N082",
+   "F338"
+  ],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-52",
+  "title": "Removed: ten tests of old screens",
+  "area": "CI and tools",
+  "class": "J",
+  "what": "TwinLookTests (6) and WeekPlanProgressTests (4) were deleted with their screens.",
+  "why": "The screens no longer exist.",
+  "realProblem": "no: a clean-up, not a problem solved.",
+  "roadmapConflict": "none",
+  "regressions": "If we keep the Twin stage or the week progress, those tests must come back",
+  "verdict": "adapt",
+  "reason": "Depends on the Twin decision (H2-18).",
+  "evidence": [
+   "commits fd2797f, 941add3"
+  ],
+  "findings": [],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-53",
+  "title": "PR 42 carries our whole branch",
+  "area": "CI and tools",
+  "class": "C",
+  "what": "Title and text describe a Campus cache change; the head is our full branch (169 commits, 537 files).",
+  "why": "The branch grew after the request was opened.",
+  "realProblem": "yes: a merge would put unreviewed work on master.",
+  "roadmapConflict": "none",
+  "regressions": "Would bypass the \"no unapproved master integration\" rule",
+  "verdict": "reject",
+  "reason": "Our mistake. Do not merge; replace it with small, honest requests.",
+  "evidence": [
+   "https://github.com/jado-op/athleteos/pull/42"
+  ],
+  "findings": [],
+  "alsoReadAs": []
+ },
+ {
+  "id": "H2-54",
+  "title": "Unfinished check-in rebuild (fix/checkin2)",
+  "area": "Safety",
+  "class": "G",
+  "what": "Five commits, marked paused and not reviewed: three-page check-in, one evening page per practice or game, Watch safety questions.",
+  "why": "The check-in is long.",
+  "realProblem": "partly: shorter is good, the page itself is untested.",
+  "roadmapConflict": "Overlaps Project 2.",
+  "regressions": "Deletes PainAnswer.swift and CheckInFlowTests; conflicts with combined in CheckInCard, MindsetViews and the test script",
+  "verdict": "adapt",
+  "reason": "Take only the Watch questions (a6d5763) after review; keep the rest as reference.",
+  "evidence": [
+   "origin/fix/checkin2 d8bd292",
+   "commits d3130a9, 9549d95, e8c273f, a6d5763"
+  ],
+  "findings": [],
+  "alsoReadAs": []
+ }
+]

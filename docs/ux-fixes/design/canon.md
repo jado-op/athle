@@ -1,5 +1,7 @@
 # Canon: the one version the report uses
 
+> **A proposal since 2026-12-29 ([P12](../../DECISIONS.md)).** "This file wins" below applies only inside this design folder, never over CLAUDE.md, DECISIONS or the realignment.
+
 Editor's decisions of 2026-12-22 over the six final designs (home, navigation, onboarding, adaptation, workout, twin-campus-me), `verify.json`, `bugs.json`, `findings-index.md` and `dominik-overlap.md`.
 **Where a design file says something else, this file wins.** The design files stay the source for detail (all card texts, all lesson sentences, German).
 Compared code: master `a17ef04`; Dominik's branch `claude/vigilant-hypatia-r1rwtg` at `91f6a47` (its newest commit on 2026-12-22, checked on GitHub).

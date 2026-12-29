@@ -42,7 +42,7 @@ Reduce Motion · light · dark · the longest translation. A screen that is only
 controls stay where they are. Never pretend to know the athlete better than the data does.
 
 **One foundation:** the tokens and pieces of `DesignSystem`, `DesignV8` and `DesignV9`. Reuse first; a new shared piece only when it is needed a second time.
-Wording and places follow the newest agreed interface rules (Jacob's canon, once it is on master).
+Jacob's canon (`docs/ux-fixes/design/canon.md`) is a proposal to learn from, not a rule: each of its decisions is judged on its own ([P12](DECISIONS.md)).
 
 **Look at the real render** before calling it done: alignment, spacing, clipping, wrapping, contrast, touch targets, scrolling, keyboard, timing,
 languages, small screen. Go through it as an athlete with one hand between sets, as a first-time user, and as someone with five seconds. Then ask
