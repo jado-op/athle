@@ -10,7 +10,7 @@ final class PlannerParityTests: XCTestCase {
         struct Game: Decodable { var inDays: Int }
         struct Ath: Decodable {
             var sport: String; var position: String?; var age: Int; var experience, place: String; var extras: [String]?; var practiceDays: [Int]
-            var games: [Game]?; var seasonStartsIn, seasonEndsIn, joinedDaysAgo: Int?
+            var games: [Game]?; var phase: String?; var seasonStartsIn, seasonEndsIn, joinedDaysAgo: Int?
         }
         struct Today: Decodable { var minutes: Int?; var noGym: Bool?; var practice: String?; var pain, painOpen: [String]?; var painLevel, illness, status: String?; var busyOn: [Int]? }
         var name: String; var athlete: Ath; var today: Today
@@ -44,6 +44,7 @@ final class PlannerParityTests: XCTestCase {
         Self.kept.append(context)
         TrainingExperience.saved = TrainingExperience(rawValue: a.experience)
         PracticeSchedule.weekdays = Set(a.practiceDays)
+        if a.phase == nil { SeasonAnswer.markUnknown() }
         let t = c.today
         if t.practice == "off" { PracticeOverride.set(false, on: DayKey.of(.now)) }
         if t.noGym == true { NoGymDays.add(from: day(0), days: 1) }
@@ -104,7 +105,7 @@ final class PlannerParityTests: XCTestCase {
             }
             let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: now)
             var asked = entry["athlete"] as! [String: Any]
-            asked["id"] = athlete.id; asked["finished"] = 0; asked["phase"] = "given"; asked["pro"] = false
+            asked["id"] = athlete.id; asked["finished"] = 0; asked["pro"] = false
             if asked["joinedDaysAgo"] == nil { asked["joinedDaysAgo"] = 0 }
             let request: [String: Any] = ["now": ["y": parts.year!, "m": parts.month!, "d": parts.day!, "h": parts.hour!, "min": parts.minute!],
                                           "week": ["first": calendar.firstWeekday, "minDays": calendar.minimumDaysInFirstWeek], "days": 8, "athlete": asked, "today": entry["today"]!]

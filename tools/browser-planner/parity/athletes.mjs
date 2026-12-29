@@ -2,7 +2,8 @@
 // every safety restriction. `now` is given by the caller; the app always plans for the real "now".
 const base = { gym: { place: 'gym' }, home: { place: 'home', extras: ['dumbbell'] }, none: { place: 'none' } };
 const A = (id, sport, age, experience, kit, practiceDays, more = {}) => ({ id, sport, age, experience, ...base[kit], practiceDays, ...more });
-const lifter = { finished: 5, joinedDaysAgo: 70 }, fresh = { finished: 0, joinedDaysAgo: 0 };
+// `phase: 'given'` = the athlete said when the season is. Without it the season is unknown, as for everyone straight after setup.
+const lifter = { finished: 5, joinedDaysAgo: 70, phase: 'given' }, fresh = { finished: 0, joinedDaysAgo: 0 };
 export const season = { in: { seasonStartsIn: -40, seasonEndsIn: 60 }, pre: { seasonStartsIn: 25, seasonEndsIn: 120 }, off: { seasonStartsIn: 150, seasonEndsIn: 240 } };
 const g = (...days) => ({ games: days.map((inDays) => ({ inDays })) });
 export const CASES = [];
@@ -28,6 +29,7 @@ for (const [sport, age, exp, kit, days, more] of every) {
 }
 const [soccer, ski] = every, S = (more, today, name) => add(name, A('soccer', 'soccer', 16, 'intermediate', 'gym', soccer[4], { ...season.in, position: 'midfielder', ...lifter, ...more }), today);
 S(g(1), {}, 'game tomorrow'); S(g(0), {}, 'game today'); S(g(-1), {}, 'game yesterday'); S(g(2, 5), {}, 'two games ahead');
+for (const [n, games] of [['one game', g(4)], ['the same game every week', g(4, 11)]]) add(`beginner, four practices, ${n}`, A('soccer-new', 'soccer', 16, 'beginner', 'none', [2, 3, 4, 5], { ...fresh, ...games }));
 S({ practiceDays: [1, 2, 3, 4, 5, 6, 7] }, { practice: 'off' }, 'practice off today'); S({ practiceDays: [] }, {}, 'no fixed days');
 S({ practiceDays: [1, 2, 3, 4, 5, 6, 7] }, {}, 'practice every day, a week behind them');
 S({ practiceDays: [] }, { busyOn: [0] }, "can't train today"); S({ practiceDays: [] }, { status: 'travel' }, 'travelling');
