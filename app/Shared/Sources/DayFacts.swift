@@ -134,7 +134,7 @@ public struct DayFacts: Sendable, Equatable {
     }
 
     /// A run, swim or ride from the watch that leaves (or ends) the day's strength work. Set only once
-    /// `NowCard.easyCardioKeepsWorkout` is on.
+    /// `DayDone.easyCardioKeepsWorkout` is on.
     public enum Cardio: Sendable, Equatable {
         /// Easy: "Your run is saved. Strength is still open."
         case easy(PlainActivity)

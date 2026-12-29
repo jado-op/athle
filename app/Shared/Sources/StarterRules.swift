@@ -135,8 +135,9 @@ public enum DayDone {
     public static let easyEffort = 4
     public static let easyMinutes = 75
 
-    /// Decision 11's switch. On: the simulation of 2026-12-23 was clean with it (simulation-report.md).
-    public static let easyCardioKeepsWorkout = true
+    /// Decision 11's switch, the only one. Off until the training question is decided (docs/DECISIONS.md, open): on, an easy run
+    /// no longer counts as the day's training and the strength workout stays, which is more training than before.
+    public static let easyCardioKeepsWorkout = false
 
     public static func isEasyCardio(_ done: Finished) -> Bool {
         done.kind == .cardio && done.minutes < easyMinutes && (done.effort.map { $0 <= easyEffort } ?? false)
