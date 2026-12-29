@@ -82,6 +82,9 @@ struct ReflectionSheet: View {
     @State private var practice: Int?
     /// Practice effort 0–10 (CR-10) and minutes: practice's load, like a workout's.
     @State private var practiceRPE: Int?
+    /// Already said today ("Normal" on Home, a rated watch practice): shown with the question, not asked again.
+    private let effortSaid: Int?
+    @State private var changingEffort = false
     @State private var practiceMinutes = 90
     /// Where the minutes came from ("from your watch", "from your schedule").
     @State private var minutesSource: String?
@@ -128,6 +131,7 @@ struct ReflectionSheet: View {
         // tonight's earlier answer.
         let log = PracticeLogStore.log(on: DayKey.of(day), sportSlug: sportSlug)
         _practiceRPE = State(initialValue: log?.rpe)
+        effortSaid = log?.rpe
         let fromWatch = log?.note?.hasPrefix("From your ") == true
         // Effort already said (Tell, the morning card) or measured (watch): the dot, never picked.
         if log?.rpe == nil, let hard = log?.hard { _practiceEstimate = State(initialValue: min(10, hard * 2)) }
@@ -210,7 +214,7 @@ struct ReflectionSheet: View {
         }
         if practiceToday {
             steps.append(.practice)
-            if practiceWent { steps.append(.practiceEffort) }
+            if practiceWent, EveningOptions.asksPracticeEffort(said: effortSaid, changing: changingEffort) { steps.append(.practiceEffort) }
         }
         if asksHardness { steps.append(.hardness) }
         steps.append(.body)
@@ -297,6 +301,16 @@ struct ReflectionSheet: View {
             scale(tr("How did \(practiceKind?.noun ?? words.practice) go?"), EveningOptions.practice + [EveningOptions.skippedPractice],
                   unscaled: EveningOptions.skippedPractice, selection: $practice) {
                 kindSwitch
+                if practiceWent, let effortSaid, !changingEffort {
+                    // The minutes live on the same page.
+                    RowGroup {
+                        PlainRow(title: "Effort", value: AppLanguage.t(EveningOptions.effortWord(effortSaid))) {
+                            changingEffort = true
+                            next(from: .practice)
+                        }
+                    }
+                    .accessibilityHint("Change")
+                }
                 skipFooter(.practice)
             }
         case .practiceEffort:

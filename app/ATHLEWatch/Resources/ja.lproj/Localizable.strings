@@ -648,7 +648,7 @@
 "A goal, a break, another sport — anything." = "ゴール、休憩、別のスポーツ、なんでも。";
 "A goblet squat" = "ゴブレットスクワット";
 "A good decision that failed is still a good decision." = "うまくいかなかった良い判断も、良い判断のままです。";
-"A good first gym workout: a bit of everything." = "最初のジムワークアウトにぴったり：全部を少しずつ。";
+"A good first workout: a bit of everything." = "最初のワークアウトにぴったり：全身を少しずつ。";
 "A good nap can sharpen you. A bad one can wreck the night." = "よい昼寝は頭を冴えさせます。悪い昼寝は夜を台なしにします。";
 "A good night's sleep" = "ぐっすり眠った夜";
 "A good post-game reflection:" = "試合後のよい振り返り：";
@@ -5047,6 +5047,7 @@
 "Practice is a big part" = "練習は大きな部分";
 "Practice is conditioning too. Cross-country runners get huge aerobic work from their sport; basketball practice is full of repeated sprints. Extra conditioning should fill a real gap, not just add more." = "練習もコンディショニングです。クロスカントリーの選手は競技自体で大量の有酸素運動をこなします。バスケットボールの練習は繰り返しのスプリントだらけです。追加のコンディショニングは、実際の不足を埋めるもので、ただ増やすものではありません。";
 "Practice is off" = "練習なし";
+"Practice is over? Start now" = "練習は終わりましたか？今すぐ始める";
 "Practice is still on" = "練習はある";
 "Practice is today's training" = "今日は練習がトレーニング";
 "Practice is today's training." = "練習が今日のトレーニングです。";
@@ -7938,6 +7939,7 @@
 "Workout" = "ワークアウト";
 "Workout added" = "ワークアウトを追加しました";
 "Workout done." = "ワークアウト完了。";
+"Workout done. Save your energy." = "ワークアウト完了。体力をとっておこう。";
 "Workout from your coach" = "コーチからのワークアウト";
 "Workout holds today's workout and your week. Press Start: do the set, tap Done, rest. The next set comes up by itself. Every exercise can be swapped or skipped." = "ワークアウトには今日の内容と週の予定があります。「スタート」を押して、セットをやり、「完了」をタップ、休憩。次のセットは自動で出ます。どの種目も入れ替えやスキップができます。";
 "Workout minutes, last 7 days" = "ワークアウト時間、直近7日間";
@@ -8330,9 +8332,6 @@
 "Your first change shows about two weeks after your first weight, once you lift more." = "最初の重量から約2週間後、より重く持ち上げると最初の変化が表示されます。";
 "Your first change shows after about four weeks of check-ins." = "約4週間チェックインすると最初の変化が表示されます。";
 "Your first change shows after about four weeks of nights." = "約4週間分の睡眠がたまると最初の変化が表示されます。";
-"Your first gym workout: core." = "はじめてのジムワークアウト：体幹。";
-"Your first gym workout: legs." = "はじめてのジムワークアウト：脚。";
-"Your first gym workout: upper body." = "はじめてのジムワークアウト：上半身。";
 "Your first name" = "名";
 "Your first name (optional)" = "名（任意）";
 "Your first name is only on this phone too. You can type it in again." = "名前もこのiPhoneにしかありません。もう一度入力できます。";
@@ -8347,6 +8346,9 @@
 "Your first workout is %@: %@, %@ min." = "最初のワークアウトは%1$@：%2$@、%3$@分。";
 "Your first workout is tomorrow." = "最初のワークアウトは明日です。";
 "Your first workout is tomorrow: %@, %@ min." = "最初のワークアウトは明日：%1$@、%2$@分。";
+"Your first workout: core." = "最初のワークアウト：体幹。";
+"Your first workout: legs." = "最初のワークアウト：脚。";
+"Your first workout: upper body." = "最初のワークアウト：上半身。";
 "Your four-week comparison starts after three weeks of logging." = "4週間の比較は、3週間記録したあとに始まります。";
 "Your game is %@ days out — here's a focused %@-day run-in. " = "試合は%@日後です。ここに、%@日間の集中的な仕上げがあります。 ";
 "Your games" = "あなたの試合";
@@ -8590,6 +8592,8 @@
 "Your workout %@ days ago was hard on your legs." = "%@日前のワークアウトは脚にきつかった。";
 "Your workout fits that time." = "その時間に合わせたワークアウトになります。";
 "Your workout gets shorter that day." = "その日のワークアウトは短くなります。";
+"Your workout is done. A few questions for tomorrow's plan." = "ワークアウトは完了です。明日のプランのために、少しだけ質問します。";
+"Your workout is done. Only this is left today." = "ワークアウトは完了です。今日残っているのはこれだけです。";
 "Your workout today was hard on your legs." = "今日のワークアウトは脚にきつかった。";
 "Your workout will leave it alone." = "ワークアウトではその部分を使いません。";
 "Your workout yesterday was hard on your legs." = "昨日のワークアウトは脚にきつかった。";

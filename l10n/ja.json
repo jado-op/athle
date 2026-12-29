@@ -8730,7 +8730,6 @@
  "A few fast runs for top speed. Rest fully in between.": "最高速度のために速いランを数本。間はしっかり休もう。",
  "A few fast throws wake you up and spare your legs.": "速いスローを数回。体が目覚めて、脚は休める。",
  "A few sets that help protect your thighs and ankles.": "太ももと足首を守るのに役立つ数セット。",
- "A good first gym workout: a bit of everything.": "最初のジムワークアウトにぴったり：全部を少しずつ。",
  "A lighter week, on purpose. Next week builds up again.": "わざと軽くした週。来週からまた上げていこう。",
  "A little extra to help prevent injuries, while there's time.": "時間があるうちに、けがの予防に役立つ種目を少し。",
  "A little one-leg strength. Only a few sets, because practice already used your legs.": "片脚の筋力を少し。練習で脚を使ったので、数セットだけ。",
@@ -8961,9 +8960,6 @@
  "Your body signs say the same.": "体のサインも同じことを示している。",
  "Your core from another direction.": "体幹を別の方向から。",
  "Your equipment": "持っている器具",
- "Your first gym workout: core.": "はじめてのジムワークアウト：体幹。",
- "Your first gym workout: legs.": "はじめてのジムワークアウト：脚。",
- "Your first gym workout: upper body.": "はじめてのジムワークアウト：上半身。",
  "Your first two workouts take half an hour at most.": "最初の2回のワークアウトは長くても30分。",
  "Your goal gets trained today: %@.": "今日は目標を鍛える：%@。",
  "Your legs did enough this week": "脚は今週もう十分",
@@ -11025,5 +11021,13 @@
  "Your sport already trains you. ATHLE adds what's missing.": "競技そのものがトレーニングになっています。ATHLEは足りない部分を加えます。",
  "Your strength and your sprint tests will show here once you have both.": "筋力とスプリントのテストが両方そろうと、ここに表示されます。",
  "Your warm-up is yours. The referee's calls aren't. Some things you share.": "ウォームアップは自分次第。審判の判定はそうではありません。一緒に担うものもあります。",
- "earlier: %@": "以前：%@"
+ "earlier: %@": "以前：%@",
+ "Your workout is done. A few questions for tomorrow's plan.": "ワークアウトは完了です。明日のプランのために、少しだけ質問します。",
+ "Your workout is done. Only this is left today.": "ワークアウトは完了です。今日残っているのはこれだけです。",
+ "Workout done. Save your energy.": "ワークアウト完了。体力をとっておこう。",
+ "Practice is over? Start now": "練習は終わりましたか？今すぐ始める",
+ "A good first workout: a bit of everything.": "最初のワークアウトにぴったり：全身を少しずつ。",
+ "Your first workout: upper body.": "最初のワークアウト：上半身。",
+ "Your first workout: legs.": "最初のワークアウト：脚。",
+ "Your first workout: core.": "最初のワークアウト：体幹。"
 }

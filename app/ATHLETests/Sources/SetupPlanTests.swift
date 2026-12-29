@@ -199,7 +199,9 @@ final class SetupPlanTests: XCTestCase {
         page = FirstWorkoutPage.decide(f)
         XCTAssertEqual(page.title, "Upper body")
         XCTAssertEqual(page.line, "16 min. Do it after practice.")
-        XCTAssertEqual(page.action, .start)
+        // Practice is still ahead: the workout waits behind the quiet link.
+        XCTAssertEqual(page.action, .home)
+        XCTAssertEqual(page.linkAction, .start)
         f.gameTomorrow = true
         XCTAssertEqual(FirstWorkoutPage.decide(f).line, "Just a little today. First workout: Thursday.")
         f.gameToday = true

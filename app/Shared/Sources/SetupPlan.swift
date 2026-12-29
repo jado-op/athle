@@ -356,6 +356,8 @@ public struct FirstWorkoutPage: Equatable, Sendable {
     public var button: String
     public var action: Action
     public var link: String?
+    /// Where the quiet link leads: Home, except on a practice day, where the workout waits behind it.
+    public var linkAction: Action = .home
     /// "At the gym right now? 30 min".
     public var otherRow: String?
 
@@ -374,7 +376,7 @@ public struct FirstWorkoutPage: Equatable, Sendable {
             // A new lifter never gets a workout on top of practice.
             if let workout = f.workout, f.experience != .beginner {
                 return FirstWorkoutPage(title: AppLanguage.t(workout.title), line: tr("\(workout.minutes) min. Do it after practice."), card: nil,
-                                        button: tr("Start"), action: .start, link: tr("Look around first"), otherRow: nil)
+                                        button: tr("Go to Home"), action: .home, link: tr("Practice is over? Start now"), linkAction: .start, otherRow: nil)
             }
             return easy(f, title: tr("Practice today"),
                         line: f.next.map { tr("Practice is your training today. First workout: \($0.day).") } ?? tr("Practice is your training today."))

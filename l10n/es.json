@@ -8730,7 +8730,6 @@
  "A few fast runs for top speed. Rest fully in between.": "Unas carreras rápidas para tu velocidad máxima. Descansa del todo entre ellas.",
  "A few fast throws wake you up and spare your legs.": "Unos lanzamientos rápidos te activan y cuidan tus piernas.",
  "A few sets that help protect your thighs and ankles.": "Unas series que ayudan a proteger tus muslos y tobillos.",
- "A good first gym workout: a bit of everything.": "Un buen primer workout de gimnasio: un poco de todo.",
  "A lighter week, on purpose. Next week builds up again.": "Una semana más ligera, a propósito. La próxima vuelve a subir.",
  "A little extra to help prevent injuries, while there's time.": "Un extra que ayuda a prevenir lesiones, mientras hay tiempo.",
  "A little one-leg strength. Only a few sets, because practice already used your legs.": "Un poco de fuerza a una pierna. Solo unas series, porque el entrenamiento ya usó tus piernas.",
@@ -8961,9 +8960,6 @@
  "Your body signs say the same.": "Las señales de tu cuerpo dicen lo mismo.",
  "Your core from another direction.": "Tu core desde otra dirección.",
  "Your equipment": "Tu equipo",
- "Your first gym workout: core.": "Tu primer workout de gimnasio: core.",
- "Your first gym workout: legs.": "Tu primer workout de gimnasio: piernas.",
- "Your first gym workout: upper body.": "Tu primer workout de gimnasio: tren superior.",
  "Your first two workouts take half an hour at most.": "Tus dos primeros workouts duran como mucho media hora.",
  "Your goal gets trained today: %@.": "Hoy se entrena tu meta: %@.",
  "Your legs did enough this week": "Tus piernas ya hicieron suficiente esta semana",
@@ -11025,5 +11021,13 @@
  "Your sport already trains you. ATHLE adds what's missing.": "Tu deporte ya te entrena. ATHLE añade lo que falta.",
  "Your strength and your sprint tests will show here once you have both.": "Tu fuerza y tus pruebas de sprint aparecerán aquí cuando tengas ambas.",
  "Your warm-up is yours. The referee's calls aren't. Some things you share.": "Tu calentamiento es tuyo. Las decisiones del árbitro, no. Algunas cosas se comparten.",
- "earlier: %@": "antes: %@"
+ "earlier: %@": "antes: %@",
+ "Your workout is done. A few questions for tomorrow's plan.": "Tu entrenamiento está hecho. Unas preguntas para el plan de mañana.",
+ "Your workout is done. Only this is left today.": "Tu entrenamiento está hecho. Hoy solo queda esto.",
+ "Workout done. Save your energy.": "Entreno hecho. Guarda energía.",
+ "Practice is over? Start now": "¿Terminó la práctica? Empieza ahora",
+ "A good first workout: a bit of everything.": "Un buen primer entrenamiento: un poco de todo.",
+ "Your first workout: upper body.": "Tu primer entrenamiento: tren superior.",
+ "Your first workout: legs.": "Tu primer entrenamiento: piernas.",
+ "Your first workout: core.": "Tu primer entrenamiento: core."
 }

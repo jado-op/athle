@@ -79,13 +79,16 @@ public struct DayFacts: Sendable, Equatable {
         public var travel: Bool
         /// The legs rest because of a run done yesterday (else the sentence stays general).
         public var legsRestAfterRun = false
+        /// Easy movement or stretching (the engine's recovery and mobility types): Home never offers a second one beside it.
+        public var isEasy: Bool
 
-        public init(title: String, minutes: Int, reasons: [PlanReason] = [], noEquipment: Bool = false, travel: Bool = false) {
+        public init(title: String, minutes: Int, reasons: [PlanReason] = [], noEquipment: Bool = false, travel: Bool = false, isEasy: Bool = false) {
             self.title = title
             self.minutes = minutes
             self.reasons = reasons
             self.noEquipment = noEquipment
             self.travel = travel
+            self.isEasy = isEasy
         }
     }
 

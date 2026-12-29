@@ -203,7 +203,9 @@ public struct NowCard: Sendable, Equatable {
         case .evening:
             guard now >= evening, !f.eveningAnswered, !f.eveningSkipped, !f.isFirstDay, happened(f) || f.isSunday else { return nil }
             return happened(f)
-                ? NowCard(state, .mind, tr("How was today?"), tr("A few quick questions. Tomorrow's plan uses them."),
+                // What they finished stays said when the evening's question takes over the card.
+                ? NowCard(state, .mind, tr("How was today?"), f.workoutDone ? tr("Your workout is done. A few questions for tomorrow's plan.")
+                              : tr("A few quick questions. Tomorrow's plan uses them."),
                           [Choice(tr("Answer"), .evening)], Choice(tr("Not tonight"), .eveningLater))
                 : NowCard(state, .mind, tr("How was your week?"), tr("One question about next week."),
                           [Choice(tr("Answer"), .evening)], Choice(tr("Not tonight"), .eveningLater))
@@ -241,7 +243,7 @@ public struct NowCard: Sendable, Equatable {
 
     private static func gameCard(_ f: DayFacts, _ game: DayFacts.Game, _ state: State) -> NowCard {
         let title = game.start.map { tr("\(f.words.Event) at \(time($0))") } ?? tr("\(f.words.Event) day")
-        let line = f.isFirstDay && f.nextWorkout != nil ? joined(tr("Save your energy."), firstWorkoutLine(f)) : tr("No workout today. Save your energy.")
+        let line = f.workoutDone ? tr("Workout done. Save your energy.") : f.isFirstDay && f.nextWorkout != nil ? joined(tr("Save your energy."), firstWorkoutLine(f)) : tr("No workout today. Save your energy.")
         return withCare(f, state, .game, title, line, [Choice(tr("Get ready, 2 min"), .getReady)],
                         game.start == nil ? Choice(tr("Add the time"), .addGameTime) : nil)
     }
@@ -252,6 +254,7 @@ public struct NowCard: Sendable, Equatable {
         if let workout = pending(f), start != nil {
             return withCare(f, state, .calm, title, tr("Your \(workout.minutes)-min workout comes after."), [], Choice(tr("See exercises"), .seeExercises))
         }
+        if f.workoutDone { return withCare(f, state, .calm, title, tr("Your workout is done. Only this is left today."), [], notToday) }
         if f.isFirstDay, f.nextWorkout != nil {
             return withCare(f, state, .calm, title, joined(tr("That's your training."), firstWorkoutLine(f)), [], notToday)
         }

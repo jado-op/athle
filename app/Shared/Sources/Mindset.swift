@@ -50,6 +50,12 @@ public enum EveningOptions {
         !restDay && ((trained && trainedEffort == nil) || game)
     }
 
+    /// "Normal" or "Hard" tapped on Home is the practice's effort: the evening shows it with a way to change it and
+    /// asks only what is missing (home-final 2.4).
+    public static func asksPracticeEffort(said: Int?, changing: Bool) -> Bool { changing || said == nil }
+    /// The effort in the evening's own words.
+    public static func effortWord(_ rpe: Int) -> String { hardness[hardness(fromRPE: rpe) - 1] }
+
     /// A session's CR-10 effort → the evening's "how hard did today feel"
     /// (1 easy 0–3 · 2 normal 4–5 · 3 hard 6–7 · 4 very hard 8–10).
     public static func hardness(fromRPE rpe: Int) -> Int {

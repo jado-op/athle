@@ -648,7 +648,7 @@
 "A goal, a break, another sport — anything." = "Um gol, uma pausa, outro esporte: qualquer coisa.";
 "A goblet squat" = "Um agachamento goblet";
 "A good decision that failed is still a good decision." = "Uma boa decisão que deu errado continua sendo uma boa decisão.";
-"A good first gym workout: a bit of everything." = "Um bom primeiro treino de academia: um pouco de tudo.";
+"A good first workout: a bit of everything." = "Um bom primeiro treino: um pouco de tudo.";
 "A good nap can sharpen you. A bad one can wreck the night." = "Um bom cochilo pode deixar você mais afiado. Um ruim pode arruinar a noite.";
 "A good night's sleep" = "Uma boa noite de sono";
 "A good post-game reflection:" = "Uma boa reflexão pós-jogo:";
@@ -5047,6 +5047,7 @@
 "Practice is a big part" = "O treino é uma grande parte";
 "Practice is conditioning too. Cross-country runners get huge aerobic work from their sport; basketball practice is full of repeated sprints. Extra conditioning should fill a real gap, not just add more." = "O treino também é condicionamento. Corredores de cross-country têm muito trabalho aeróbico no próprio esporte; o treino de basquete é cheio de sprints repetidos. O condicionamento extra deve preencher uma lacuna real, não só somar mais.";
 "Practice is off" = "Sem treino da equipe";
+"Practice is over? Start now" = "O treino acabou? Comece agora";
 "Practice is still on" = "O treino do time continua";
 "Practice is today's training" = "O treino de hoje já basta";
 "Practice is today's training." = "O treino é o treino de hoje.";
@@ -7938,6 +7939,7 @@
 "Workout" = "Treino";
 "Workout added" = "Treino adicionado";
 "Workout done." = "Treino feito.";
+"Workout done. Save your energy." = "Treino feito. Guarde sua energia.";
 "Workout from your coach" = "Treino do seu treinador";
 "Workout holds today's workout and your week. Press Start: do the set, tap Done, rest. The next set comes up by itself. Every exercise can be swapped or skipped." = "Treino tem o treino de hoje e sua semana. Toque em Iniciar: faça a série, toque em Concluído, descanse. A próxima aparece sozinha. Dá para trocar ou pular qualquer exercício.";
 "Workout minutes, last 7 days" = "Minutos de treino, últimos 7 dias";
@@ -8330,9 +8332,6 @@
 "Your first change shows about two weeks after your first weight, once you lift more." = "Sua primeira mudança aparece umas duas semanas depois do primeiro peso, quando você levantar mais.";
 "Your first change shows after about four weeks of check-ins." = "Sua primeira mudança aparece depois de umas quatro semanas de check-ins.";
 "Your first change shows after about four weeks of nights." = "Sua primeira mudança aparece depois de umas quatro semanas de noites.";
-"Your first gym workout: core." = "Seu primeiro treino de academia: core.";
-"Your first gym workout: legs." = "Seu primeiro treino de academia: pernas.";
-"Your first gym workout: upper body." = "Seu primeiro treino de academia: parte superior.";
 "Your first name" = "Seu primeiro nome";
 "Your first name (optional)" = "Seu primeiro nome (opcional)";
 "Your first name is only on this phone too. You can type it in again." = "Seu primeiro nome também está só neste iPhone. Você pode digitar de novo.";
@@ -8347,6 +8346,9 @@
 "Your first workout is %@: %@, %@ min." = "Seu primeiro treino é %1$@: %2$@, %3$@ min.";
 "Your first workout is tomorrow." = "Seu primeiro treino é amanhã.";
 "Your first workout is tomorrow: %@, %@ min." = "Seu primeiro treino é amanhã: %1$@, %2$@ min.";
+"Your first workout: core." = "Seu primeiro treino: core.";
+"Your first workout: legs." = "Seu primeiro treino: pernas.";
+"Your first workout: upper body." = "Seu primeiro treino: parte superior.";
 "Your four-week comparison starts after three weeks of logging." = "Sua comparação de quatro semanas começa depois de três semanas de registro.";
 "Your game is %@ days out — here's a focused %@-day run-in. " = "Seu jogo é daqui a %@ dias — aqui está uma preparação focada de %@ dias. ";
 "Your games" = "Seus jogos";
@@ -8590,6 +8592,8 @@
 "Your workout %@ days ago was hard on your legs." = "Seu treino de %@ dias atrás foi pesado para as pernas.";
 "Your workout fits that time." = "Seu treino cabe nesse tempo.";
 "Your workout gets shorter that day." = "Seu treino fica mais curto nesse dia.";
+"Your workout is done. A few questions for tomorrow's plan." = "Seu treino está feito. Algumas perguntas para o plano de amanhã.";
+"Your workout is done. Only this is left today." = "Seu treino está feito. Hoje só falta isto.";
 "Your workout today was hard on your legs." = "Seu treino de hoje foi pesado para as pernas.";
 "Your workout will leave it alone." = "Seu treino não vai mexer aí.";
 "Your workout yesterday was hard on your legs." = "Seu treino de ontem foi pesado para as pernas.";

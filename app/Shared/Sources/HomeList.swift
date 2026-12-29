@@ -117,10 +117,12 @@ public struct HomeList: Sendable, Equatable {
     /// Practice and games, by their time.
     private static func fixed(_ f: DayFacts, card: NowCard, extras: HomeExtras) -> [HomeRow] {
         var rows: [(start: Int, row: HomeRow)] = []
+        // The evening's card asks about the whole day: the rows below it don't ask the same again.
+        let asks = card.state != .evening
         let onPractice: Set<NowCard.State> = [.practiceSoon, .practiceAhead, .practiceOver]
         if let practice = f.practice, !(onPractice.contains(card.state) && practice.start != nil), card.state != .practiceOver {
             let value: String? = practice.answered ? extras.practiceWord.map { AppLanguage.t($0) }
-                : practiceIsOver(f) ? AppLanguage.t("How was it?")
+                : practiceIsOver(f) && asks ? AppLanguage.t("How was it?")
                 : practice.start.map(NowCard.time) ?? AppLanguage.t("Add time")
             rows.append((practice.start ?? NowCard.evening, HomeRow(.practice, done: practice.answered, AppLanguage.t(f.words.Practice), value)))
         }
@@ -128,7 +130,7 @@ public struct HomeList: Sendable, Equatable {
         for game in f.games where !(onGame.contains(card.state) && f.games.count == 1) {
             let over = NowCard.isOver(game, at: f.minute)
             let value: String? = extras.results[game.id]
-                ?? (over && !game.rated ? AppLanguage.t("How was it?") : over ? nil : game.start.map(NowCard.time) ?? AppLanguage.t("Add time"))
+                ?? (over && !game.rated && asks ? AppLanguage.t("How was it?") : over ? nil : game.start.map(NowCard.time) ?? AppLanguage.t("Add time"))
             rows.append((game.start ?? NowCard.evening, HomeRow(.game(game.id), done: over && game.rated, AppLanguage.t(f.words.Event), value)))
         }
         return rows.sorted { $0.start < $1.start }.map(\.row)
@@ -158,7 +160,8 @@ public struct HomeList: Sendable, Equatable {
         } else if let read = extras.read {
             rows.append(HomeRow(.read(read.id), read.title, read.minutes.map { tr("\($0) min") }))
         }
-        if mayMove, let minutes = f.easyMinutes, !offered.contains(.easyMovement) {
+        // Today's own workout can be easy movement already: not a second one with other minutes.
+        if mayMove, f.workout?.isEasy != true, let minutes = f.easyMinutes, !offered.contains(.easyMovement) {
             rows.append(HomeRow(.easyMovement, "Easy movement", tr("\(minutes) min")))
         }
         return rows

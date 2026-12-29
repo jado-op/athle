@@ -183,7 +183,7 @@ struct SetupFirstWorkoutPage: View {
             .padding(.top, Layout.barTop)
             PageWithButton(button: page.button, underBar: true, action: { act(page.action) }) {
                 VStack(alignment: .leading, spacing: Space.l) {
-                    if page.action == .start, let workout {
+                    if page.action == .start || page.linkAction == .start, let workout {
                         QuestionTitle(page.title, hint: page.card == nil ? page.line : nil)
                         card(page, workout.session)
                         if let row = page.otherRow {
@@ -195,7 +195,7 @@ struct SetupFirstWorkoutPage: View {
                     }
                 }
             } link: {
-                if let link = page.link { QuietLink(link) { onFinish() } }
+                if let link = page.link { QuietLink(link) { act(page.linkAction) } }
             }
         }
         .appScreen()
