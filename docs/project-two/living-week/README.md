@@ -104,7 +104,7 @@ Seen along the way, not changed: a beginner with four practices and a game gets 
 
 **Browser against native build:** 313 questions, 77 invented athletes, 11 sports, and all 313 answers are the same. Five of them must be refused and were. "Single-side Goblet Squat", withdrawn as a trial, was in 66 plans before and in none after.
 
-**Browser against the real iPhone app:** 68 invented athletes, asked inside the real app on an iPhone simulator at GitHub: all 68 plans are the same. These are athletes without a training history; the app test doesn't fill one in, so plans after weeks of training are **not** compared. Nine more athletes, for the pain, travel and withdrawal cases, are being run.
+**Browser against the real iPhone app:** 77 invented athletes, asked inside the real app on an iPhone simulator at GitHub: all 77 plans are the same. These are athletes without a training history; the app test doesn't fill one in, so plans after weeks of training are **not** compared.
 
 How it is built, what is simulated and what must never be done with it: [browser planner](../../../tools/browser-planner/README.md).
 

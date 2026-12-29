@@ -118,10 +118,10 @@ export const decide = (show) => [
   h('h2', {}, 'Home'),
   p('Six flaws from the first round are corrected in the app’s code and wait for a review. Three things are still proposals:'),
   h('div', { class: 'shots' }, shot('home-tomorrow-now', 'Rule today', 'The day before a game.'), shot('home-tomorrow', 'Proposal', 'The game is the headline.'), shot('home-rest-now', 'Rule today', 'The day after a game.'), shot('home-rest', 'Proposal', 'Rest is the plan.')),
-  p('The third is the check-in. Today it stands in front of the workout. The proposal shows the workout first and asks “Anything different this morning?” below it. The cost: on a silent day the planner doesn’t hear about a bad night. That needs both founders.'),
+  p('The third is the check-in. Today it stands in front of the workout. The proposal shows the workout first and asks “Anything different this morning?” below it. The cost: on a silent day the planner doesn’t hear about a bad night. That needs both founders. New since then: while something hurts, later workouts say “Workout?” instead of a length, because each morning’s answer decides.'),
   h('h2', {}, 'What nobody has checked yet'),
   ul('No athlete has used any of this. “90 seconds” is still a guess.', 'It ran in a browser at iPhone size, not on an iPhone. VoiceOver, one-handed use and haptics are untested.', 'German was checked by me, not by a native reader. The other five languages aren’t in the prototype.'),
   h('h2', {}, 'What is real in here'),
-  ul('Real: every workout, length, reason and week, and what was understood from a message. It is the app’s own Swift code, running in this page.', 'Rebuilt by hand: the look of the screens, and how sport and experience are found in a message.', 'Proposal: concepts A to E and three of the Home moments. They are marked there.', 'Invented: all six athletes.'),
+  ul('Real: every workout, length, reason and week, and what was understood from a message. It is the app’s own Swift code, running in this page.', 'Rebuilt by hand: the look of the screens, and how sport and experience are found in a message.', 'Proposal: concepts A to E and three of the Home moments. They are marked there.', 'Invented: all seven athletes.'),
   h('button', { type: 'button', class: 'link', on: { click: () => show('try') } }, 'Back to the prototypes'),
 ];

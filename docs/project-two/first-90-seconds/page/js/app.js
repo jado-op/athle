@@ -40,7 +40,7 @@ function side() {
     group('Look', [['light', 'Light'], ['dark', 'Dark']], () => set.theme, (v) => (set.theme = v)), group('Language', [['en', 'English'], ['de', 'Deutsch'], ['long', 'Longer words (test)']], () => set.lang, (v) => { set.lang = v; if (D.birth) prefillBirth(); }),
     group('Motion', [['full', 'Full'], ['reduced', 'Reduced']], () => set.motion, (v) => (set.motion = v))];
   if (state.view === 'try') {
-    left.replaceChildren(...[h('h1', {}, 'Five ways into ATHLE'), h('p', { class: 'quiet' }, 'Every workout, week and reason comes from the app’s own planner, running in this page. The athletes are invented.'),
+    left.replaceChildren(...[h('h1', {}, 'Six ways into ATHLE'), h('p', { class: 'quiet' }, 'Every workout, week and reason comes from the app’s own planner, running in this page. The athletes are invented.'),
       h('div', { class: 'pick' }, ['E', 'D', 'A', 'B', 'C', 'R'].map((k) => h('button', { type: 'button', 'aria-pressed': String(state.concept === k), 'data-concept': k, on: { click: () => { state.concept = k; restart(); } } }, `${k} · ${CONCEPTS[k].name}`, h('small', {}, ABOUT[k])))),
       h('h2', {}, 'Start with'), h('div', { class: 'set-row' }, [[false, 'Empty, answer it yourself'], [true, 'An example athlete']].map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(state.fill === v), 'data-fill': String(v), on: { click: () => { state.fill = v; restart(); } } }, n))),
       state.fill && h('div', { class: 'pick' }, Object.entries(PEOPLE).filter(([, p]) => p.tell).map(([k, p]) => h('button', { type: 'button', 'aria-pressed': String(state.who === k), 'data-who': k, on: { click: () => { state.who = k; restart(); } } }, p.name, h('small', {}, p.about))))].flat().filter(Boolean));
