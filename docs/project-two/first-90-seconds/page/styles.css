@@ -168,3 +168,5 @@ span.cell:not(.on) i { width: 5px; height: 5px; background: var(--muted); }
 .doc .shots figure img { border-radius: 14% / 6.5%; }
 .doc .two table { min-width: 0; } @media (max-width: 440px) { .doc .two th:first-child { width: 34%; } }
 .quick { display: none; } @media (max-width: 1080px) { .quick { display: block; order: -2; width: min(393px, 100% - 32px); min-height: 48px; padding: 0 16px; border: 0; border-radius: 24px; background: #fff; color: #1b1a1f; font-family: inherit; font-size: 16px; font-weight: 500; } .stage { gap: 14px; } }
+.next li { justify-content: space-between; } .next .push { text-align: right; }
+.today .offer i { box-shadow: none; }

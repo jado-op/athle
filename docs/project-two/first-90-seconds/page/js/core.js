@@ -82,7 +82,7 @@ const tell = () => engine.watchers.forEach((f) => f());
 let saved, live, loadedPacks = new Set(), spoken = 'en';
 const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().filter((k) => v[k] !== undefined).map((k) => [k, sorted(v[k])])) : v);
 const keyOf = (name, body) => `${engineLang()}|${name}|${JSON.stringify(sorted(body))}`;
-export const ready = Promise.all([json('data/answers.json'), json('engine/about.json')]).then(([a, b]) => { engine.build = b.build; return a.build === b.build ? a.answers : {}; }).catch(() => ({})).then((a) => (saved = a));
+export const ready = Promise.all([json('data/answers.json'), json('engine/about.json')]).then(([a, b]) => { engine.build = b.build; engine.release = b.release; engine.releaseReadAt = b.releaseReadAt; return a.build === b.build ? a.answers : {}; }).catch(() => ({})).then((a) => (saved = a));
 
 export function wake() { // loads the planner: about 26 MB, once
   return (live ??= (async () => {
@@ -100,6 +100,7 @@ export function wake() { // loads the planner: about 26 MB, once
     const stream = new Blob(bufs).stream().pipeThrough(new DecompressionStream('gzip'));
     const mod = await WebAssembly.compile(await new Response(stream).arrayBuffer());
     const e = await start(mod, () => {});
+    await ready; if (engine.release) e.call('release', engine.release); // what is withdrawn; without it the page says that nobody checked
     await pack(e, 'core');
     engine.state = 'ready'; tell();
     return e;

@@ -226,6 +226,7 @@ Campus|Campus
 See exercises|Übungen ansehen
 Anything different this morning?|Ist heute Morgen etwas anders?
 Practice is your training today. Nothing heavy, so your legs stay fresh.|Heute reicht dein Training. Nichts Schweres, damit die Beine frisch bleiben.
+Next %@|Als Nächstes: %@
 Rest day|Ruhetag
 You played yesterday.|Gestern war dein Spiel.
 Next workout: %@.|Nächstes Workout: %@.

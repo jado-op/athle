@@ -59,7 +59,7 @@ Conditioning and mobility are workouts with their own type. Mobility never count
 | Workout finished before practice | "Your workout is done. Only this is left today." In the evening the finished workout is still named | Fixed here (findings 3 and 5) |
 | Workout planned after practice | No Start before practice is over. The setup's last page now says the same | Fixed here (finding 6) |
 | Practice without a time | The card offers Start with "Do it after practice." The app can't know when that is, and "Add time" stands in the list | Honest. Keep |
-| Game tomorrow | The workout gets lighter and says why. On a practice day the card itself doesn't name the game; "Next" below it does | Keep in the app. The prototype had no "Next" (finding 1); it now has one |
+| Game tomorrow | The workout gets lighter and says why. On a practice day only "Next", far down the page, named the game. **Corrected:** the card's first line says "Game tomorrow" | Fixed here (finding 1) |
 | Game over | "How was the game?" once; "Later" puts it off for the day | Good |
 | Opened after midnight | Until 5:00 it is still last night: "Sleep well", and the evening questions belong to yesterday. No check-in, no training | Good |
 | The day changes while the app is open | Home, Workout, Learn and push-ups all refresh at midnight | Good |

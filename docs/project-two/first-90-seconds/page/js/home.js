@@ -1,6 +1,6 @@
 // Home in sixteen moments. The card, the list and the change rows are the rebuilt app's own rules answering (NowCard, HomeList,
 // ChangeToday). Where a moment has a proposal, the switch beside the phone shows the rule of today or the proposal.
-import { h, t, icon, figure, ask, set, dayName, NOW } from './core.js';
+import { h, t, icon, figure, ask, set, dayName, dayDate, clock, NOW } from './core.js';
 import { D, routes, go, back, draw, btn, link, h1, round, chip, choice, phone } from './phone.js';
 import { MOMENTS, PEOPLE } from './moments.js';
 import { compare, main, amount } from './flows.js';
@@ -50,17 +50,26 @@ routes.home = () => {
   return { cls: 'home', body: [
     h('header', { class: 'h-top' }, h('span', { class: 'avatar', 'aria-hidden': 'true' }, who ? who[0] : icon('person', 20)), h('span', { class: 'h-name' }, 'Home'), round('search', 'Search', () => { H.away = true; draw(); })),
     hm.painLine && h('div', { class: 'pain' }, icon('hurt', 20), h('span', {}, hm.painLine), link(t('Update'), () => go('h.differs'))),
-    h('section', { class: 'aura ' + tone[hm.tone] + (paused ? ' paused' : '') }, h('p', { class: 'a-small' }, CLOCK() + (who ? ` · ${t('Hi %@', who)}` : '')), h('div', { class: 'a-main' }, h('div', {}, h('h1', { class: 'a-head', tabindex: '-1' }, hm.title), hm.line && h('p', { class: 'a-line' }, hm.line)), fig),
+    h('section', { class: 'aura ' + tone[hm.tone] + (paused ? ' paused' : '') }, h('p', { class: 'a-small' }, CLOCK() + (hm.coming ? ` · ${hm.coming}` : who ? ` · ${t('Hi %@', who)}` : '')), h('div', { class: 'a-main' }, h('div', {}, h('h1', { class: 'a-head', tabindex: '-1' }, hm.title), hm.line && h('p', { class: 'a-line' }, hm.line)), fig),
       hm.buttons.map((b) => btn(b.label, press(b.action), { k: 'act-' + b.action })), hm.link && link(hm.link.label, press(hm.link.action))),
     H.key === 'mine' && homeWeek(),
     H.extra && h('p', { class: 'kept', role: 'status' }, icon('check', 18), t('Changed for today.'), link(t('Undo'), () => { H.extra = null; draw(); })),
     !H.extra && m[5]?.note && h('p', { class: 'kept', role: 'status' }, icon(H.key === 'mine' ? 'bell' : 'edit', 18), t(...[m[5].note].flat()), link(t('Undo'), () => { if (H.key === 'mine') { m[5] = {}; } else H.away = true; draw(); })),
     pr?.row && h('button', { type: 'button', class: 'row-btn', 'data-k': 'diff', on: { click: () => go('h.differs') } }, pr.row, icon('next', 18)),
     !paused && h('div', { class: 'two-btn' }, h('button', { type: 'button', class: 'btn glass', 'data-k': 'hurts', on: { click: () => go('h.pain') } }, h('span', {}, t('Something hurts'))), h('button', { type: 'button', class: 'btn glass', 'data-k': 'change', on: { click: () => go('h.change') } }, h('span', {}, t('Change today')))),
-    rows.length > 0 && [h('h2', {}, t('Today')), h('ul', { class: 'today' }, rows.map(row).map((r) => h('li', { class: r.done ? 'done' : '' }, h('i', {}, r.done && icon('check', 14)), h('span', {}, r.title), h('span', { class: 'push' }, r.value))))],
+    rows.length > 0 && [h('h2', {}, t('Today')), h('ul', { class: 'today' }, rows.map(row).map((r) => h('li', { class: r.done ? 'done' : r.planned === false ? 'offer' : '' }, h('i', {}, r.done && icon('check', 14)), h('span', {}, r.title), h('span', { class: 'push' }, r.value))))],
+    !paused && H.key !== 'mine' && next(p),
     H.away && h('p', { class: 'note', role: 'status' }, t('This page is not part of the prototype.'))],
     foot: tabs() };
 };
+/** Tomorrow and the next competition, as on the app's Home. While training is paused nothing here leads into it. */
+function next(p) {
+  const d = p.days[1], a = base().athlete, w = d?.workout, at = (m) => (m == null ? '' : ' · ' + clock(m));
+  const tomorrow = !d ? null : d.game ? p.words.Event + at(d.gameStart) : d.off ? t('Rest day') : w ? `${w.title}, ${w.minutes} min` : d.practice ? p.words.Practice + at(d.practiceStart) : t('Rest day');
+  const days = [...p.days.filter((x) => x.inDays > 0 && x.game).map((x) => x.inDays), ...(a.games ?? []).map((g) => g.inDays).filter((n) => n > 0)], g = days.length ? Math.min(...days) : null;
+  const rows = [tomorrow && [t('Tomorrow'), tomorrow], g != null && [t('Next %@', p.words.event), g === 1 ? t('Tomorrow') : g < 7 ? dayName(g, base().now) : dayDate(g, base().now)]].filter(Boolean);
+  return [h('h2', {}, t('Next')), h('ul', { class: 'today next' }, rows.map(([k, v]) => h('li', {}, h('span', {}, k), h('span', { class: 'push' }, v))))];
+}
 const top = (title) => [round('back', 'Back', back), h('span', { class: 'top-t' }, title), h('span', { class: 'round none' })];
 routes['h.look'] = () => { const p = answerFor(now()), w = p.today; return { top: top(w?.title ?? ''), body: [h1(w ? `${w.title}, ${w.minutes} min` : ''), h('ul', { class: 'why' }, w?.reasons.map((r) => h('li', {}, r.line))), h('ol', { class: 'exercises' }, w?.items.map((i) => h('li', {}, figure(i.slug, 'still'), h('span', {}, h('b', {}, i.name), h('small', {}, `${i.sets} × ${i.amount}`)))))], foot: btn(t('Start'), () => go('h.pre')) }; };
 routes['h.pre'] = () => { const s = (H.safe ??= {}), done = s.pain === false && s.ill === false, seg = (q, k) => h('div', { class: 'ask', role: 'radiogroup', 'aria-label': q }, h('p', { class: 'ask-q' }, q), h('div', { class: 'seg' }, [[false, t('No')], [true, t('Yes')]].map(([v, n]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(s[k] === v), 'data-k': k + v, on: { click: () => { if (v) { H.safe = {}; go(k === 'pain' ? 'h.pain' : 'h.sick', { replace: true }); } else { s[k] = v; draw(); } } } }, n))));

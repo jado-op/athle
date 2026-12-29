@@ -55,7 +55,7 @@ function side() {
   }
 }
 const prefillBirth = () => { D.birth = D.birth.slice(2, 4) + D.birth.slice(0, 2) + D.birth.slice(4); };
-const WHY = { before: 'Today the check-in card stands in front of the workout. Here the workout stays, and only a difference is asked for. Pain and illness are still asked before Start. The cost: on a silent day the planner does not know about a bad night. That trade is Jacob’s decision (N24).', tomorrow: 'On a practice day the rebuilt Home says “Practice today” and does not mention that the game is tomorrow. Here it does.', rest: 'The day after a game the rebuilt Home offers “Easy movement” twice: as the main card with a Start button and in the list. Here rest is the plan, and easy movement stays one tap away.' };
+const WHY = { before: 'Today the check-in card stands in front of the workout. Here the workout stays, and only a difference is asked for. Pain and illness are still asked before Start. The cost: on a silent day the planner does not know about a bad night. That trade is an open decision (N24).', tomorrow: 'On a practice day the rebuilt Home’s card says “Practice today”; the game stands further down under “Next”. Here the card says it, because it is the reason why today is easy.', rest: 'The day after a game the rebuilt Home offered “Easy movement” twice, with different lengths. That is corrected in the app. The proposal goes one step further: rest is the plan, and easy movement stays one tap away.' };
 /** The phone alone, for trying it with athletes: no names of concepts, no numbers in sight. Opened with #test-a … #test-r. */
 function test(c) {
   document.body.classList.add('testing'); state.concept = c; state.fill = false;
@@ -66,7 +66,7 @@ function test(c) {
 function facts() {
   const el = document.getElementById('facts'), e = document.getElementById('engine'), sec = (a) => (a == null ? '–' : `${Math.round((a - count.startedAt) / 1000)} s`);
   if (el) el.replaceChildren(...[['First real result', count.valueAt != null ? `${sec(count.valueAt)}, page ${count.valuePage}` : 'not yet'], ['Pages', count.pages], ['Taps', count.taps], ['Digits typed', count.keys], ['Answers given', count.answers], ['Words shown', count.words], ['First set', count.setAt != null ? sec(count.setAt) : 'not yet']].flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, String(b))]));
-  if (e) e.textContent = engine.state === 'loading' ? `Planner loading: ${(engine.got / 1e6).toFixed(1)} of ${(engine.size / 1e6).toFixed(1)} MB. Recorded answers already work.` : engine.state === 'ready' ? 'Planner running in this page. Any answer works.' : engine.state === 'failed' ? `Planner not loaded (${engine.error}). Recorded answers still work.` : '';
+  if (e) e.textContent = 'Experimental, invented athletes only. ' + (engine.release ? `Withdrawals checked ${engine.releaseReadAt?.slice(0, 10)}: ${engine.release.quarantinedItems.length || 'none'}. ` : 'Withdrawals not checked. ') + (engine.state === 'loading' ? `Planner loading: ${(engine.got / 1e6).toFixed(1)} of ${(engine.size / 1e6).toFixed(1)} MB. Recorded answers already work.` : engine.state === 'ready' ? 'Planner running in this page. Any answer works.' : engine.state === 'failed' ? `Planner not loaded (${engine.error}). Recorded answers still work, only for exactly the same answers.` : '');
 }
 phone.hooks.add(() => requestAnimationFrame(facts)); engine.watchers.add(facts); setInterval(() => count.startedAt && !count.setAt && facts(), 1000);
 
