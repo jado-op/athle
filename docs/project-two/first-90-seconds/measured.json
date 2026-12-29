@@ -52,14 +52,14 @@
    "digits": 8,
    "typed": 0,
    "page": 6,
-   "words": 217,
+   "words": 215,
    "answers": 5
   },
   "plan": {
    "taps": 11,
    "keys": 8,
    "pages": 7,
-   "words": 315,
+   "words": 313,
    "answers": 5
   },
   "firstSet": 16,
@@ -294,14 +294,14 @@
    "digits": 8,
    "typed": 0,
    "page": 6,
-   "words": 252,
+   "words": 251,
    "answers": 5
   },
   "plan": {
    "taps": 12,
    "keys": 8,
    "pages": 7,
-   "words": 334,
+   "words": 333,
    "answers": 5
   },
   "firstSet": null,
@@ -520,14 +520,14 @@
    "digits": 8,
    "typed": 99,
    "page": 2,
-   "words": 214,
+   "words": 213,
    "answers": 3
   },
   "plan": {
    "taps": 6,
    "keys": 8,
    "pages": 3,
-   "words": 296,
+   "words": 295,
    "answers": 3
   },
   "firstSet": null,
@@ -549,14 +549,14 @@
    "digits": 8,
    "typed": 123,
    "page": 3,
-   "words": 233,
+   "words": 230,
    "answers": 3
   },
   "plan": {
    "taps": 6,
    "keys": 8,
    "pages": 3,
-   "words": 323,
+   "words": 320,
    "answers": 3
   },
   "firstSet": 11,
@@ -578,14 +578,14 @@
    "digits": 8,
    "typed": 0,
    "page": 2,
-   "words": 259,
+   "words": 257,
    "answers": 5
   },
   "plan": {
    "taps": 15,
    "keys": 8,
    "pages": 3,
-   "words": 361,
+   "words": 359,
    "answers": 5
   },
   "firstSet": 20,
@@ -974,14 +974,14 @@
    "digits": 8,
    "typed": 0,
    "page": 6,
-   "words": 226,
+   "words": 224,
    "answers": 5
   },
   "plan": {
    "taps": 15,
    "keys": 8,
    "pages": 7,
-   "words": 329,
+   "words": 327,
    "answers": 5
   },
   "firstSet": 20,
@@ -1260,14 +1260,14 @@
    "digits": 8,
    "typed": 0,
    "page": 6,
-   "words": 248,
+   "words": 249,
    "answers": 5
   },
   "plan": {
    "taps": 12,
    "keys": 8,
    "pages": 7,
-   "words": 326,
+   "words": 327,
    "answers": 5
   },
   "firstSet": null,
@@ -1370,14 +1370,14 @@
    "digits": 8,
    "typed": 132,
    "page": 2,
-   "words": 230,
+   "words": 234,
    "answers": 4
   },
   "plan": {
    "taps": 7,
    "keys": 8,
    "pages": 3,
-   "words": 333,
+   "words": 337,
    "answers": 4
   },
   "firstSet": 12,
@@ -1399,14 +1399,14 @@
    "digits": 8,
    "typed": 109,
    "page": 2,
-   "words": 241,
+   "words": 242,
    "answers": 4
   },
   "plan": {
    "taps": 8,
    "keys": 8,
    "pages": 3,
-   "words": 335,
+   "words": 336,
    "answers": 4
   },
   "firstSet": 13,
@@ -1428,14 +1428,14 @@
    "digits": 8,
    "typed": 121,
    "page": 2,
-   "words": 241,
+   "words": 240,
    "answers": 4
   },
   "plan": {
    "taps": 8,
    "keys": 8,
    "pages": 3,
-   "words": 335,
+   "words": 334,
    "answers": 4
   },
   "firstSet": 13,
@@ -1486,14 +1486,14 @@
    "digits": 8,
    "typed": 104,
    "page": 2,
-   "words": 198,
+   "words": 199,
    "answers": 3
   },
   "plan": {
    "taps": 5,
    "keys": 8,
    "pages": 3,
-   "words": 276,
+   "words": 277,
    "answers": 3
   },
   "firstSet": null,
@@ -1515,14 +1515,14 @@
    "digits": 8,
    "typed": 132,
    "page": 3,
-   "words": 225,
+   "words": 226,
    "answers": 3
   },
   "plan": {
    "taps": 6,
    "keys": 8,
    "pages": 3,
-   "words": 314,
+   "words": 315,
    "answers": 3
   },
   "firstSet": 11,
@@ -1544,14 +1544,14 @@
    "digits": 8,
    "typed": 0,
    "page": 2,
-   "words": 253,
+   "words": 255,
    "answers": 5
   },
   "plan": {
    "taps": 15,
    "keys": 8,
    "pages": 3,
-   "words": 356,
+   "words": 358,
    "answers": 5
   },
   "firstSet": 20,
@@ -1588,14 +1588,14 @@
    "digits": 8,
    "typed": 0,
    "page": 2,
-   "words": 226,
+   "words": 228,
    "answers": 5
   },
   "plan": {
    "taps": 11,
    "keys": 8,
    "pages": 3,
-   "words": 320,
+   "words": 322,
    "answers": 5
   },
   "firstSet": 16,

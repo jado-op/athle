@@ -9,8 +9,8 @@ await p.evaluate(() => addEventListener('pointerdown', (e) => { const f = docume
 let cut = 0; const ready = () => { cut ||= (Date.now() - t0) / 1000; };
 const hold = (ms) => p.waitForTimeout(ms);
 if (name === 'home') { const N = '.device .page:not(.leaving) ', go = async (k, idea = true) => { await p.evaluate(([k, idea]) => { athle.H.key = k; athle.H.idea = idea; athle.restart(); }, [k, idea]); await p.waitForSelector('.device .a-head'); await hold(cut ? 1500 : 300); if (!cut) { ready(); await hold(1500); } }, tap = async (s) => { await p.locator(N + s).first().click(); await hold(1100); };
-  await go('ordinary'); await tap('[data-k=change]'); await tap('[data-k=lessTime]'); await hold(700); await p.locator(N + '.foot .btn').first().click(); await hold(1500); await p.locator(N + '.kept .link').click(); await hold(1200);
-  for (const k of ['tomorrow', 'today', 'rest', 'open', 'done', 'evening', 'knee', 'head']) await go(k); }
+  await go('ordinary'); await tap('[data-k=change]'); await tap('[data-k=lessTime]'); await hold(1200); await tap('[data-k=keep]'); await hold(1500); await p.locator(N + '.kept .link').click(); await hold(1200);
+  for (const k of ['tomorrow', 'today', 'rest', 'open', 'done', 'evening', 'knee']) await go(k); await tap('.week-btn'); await hold(1200); await go('head'); }
 else await walk(p, { ...FILMS[name], slow: 380, shot: async (n) => { if (!cut) { await hold(300); ready(); } return hold(/plan|countdown|whatif|read|home/.test(n) ? 1700 : 500); } });
 const v = p.video(); await c.close(); await b.close(); const f = await v.path(), mp4 = path.join(out, name + '.mp4'); // MP4 plays everywhere, Safari included
 execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(cut), '-i', f, '-vf', 'fps=30,scale=590:-2', '-c:v', 'libx264', '-crf', '23', '-preset', 'medium', '-threads', '1', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', mp4]);

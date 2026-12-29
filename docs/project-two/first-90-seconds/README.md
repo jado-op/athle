@@ -1,7 +1,7 @@
 # The first 90 seconds
 
 Project 2A, asked for by Dominik on 2026-12-29. A prototype beside the app. Nothing here changes the app, and nothing here is approved.
-The review page lets you use everything: four ways to start, Jacob's rebuilt setup for comparison, and Home in 17 moments.
+The review page lets you use everything: four ways to start, Jacob's rebuilt setup for comparison, and Home in 18 moments.
 
 **Result after round two (Project 2B):** a fifth concept, [E · the living week](../living-week/README.md), is the candidate to test against the rebuilt setup. It isn't faster; it explains more. Until athletes have tried it, the rebuilt setup stays.
 Round one had ended with "keep the rebuilt setup and make it answer while people fill it in". E is that idea, worked out. This page keeps all numbers and tools; the reasoning for E is in its own document.
@@ -12,7 +12,7 @@ Round one had ended with "keep the rebuilt setup and make it answer while people
   they come from the same code.
 - **Rebuilt by hand:** the look of the screens, and how C finds sport and experience in a message.
 - **Proposal:** concepts A to E and three Home moments (day before a game, day after a game, before the optional check-in).
-- **Invented:** all six athletes.
+- **Invented:** all seven athletes. Six go through the setups; Maya, with a sore knee from before, only appears on Home.
 
 ## The concepts
 | | Idea | What speaks for it | What speaks against it |

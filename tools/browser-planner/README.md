@@ -38,7 +38,7 @@ Everything that decides: session planner, week plan, gym focus and advisor, cond
 
 | Not in the browser | What the page does instead |
 |---|---|
-| Saved workouts, check-ins, games | The question carries them ("last leg day: two days ago"). The exact sets are not known |
+| Saved workouts, check-ins, games | The question carries them ("last leg day: two days ago"). The exact sets are not known. Unless told otherwise, the trunk counts as trained whenever legs or upper body were, as in the app |
 | Weight progression from logged sets | None. A new athlete has none either |
 | Apple Health, watch, heart and sleep history | Only a typed or given sleep value |
 | The glue in `TodayEngine`, `WeeklyPlan`, `DayFactsBuilder` | Repeated in `Bridge.swift` in the same order. **This is the part that can drift**, and why the check against the real app exists |

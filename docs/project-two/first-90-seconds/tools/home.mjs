@@ -1,4 +1,4 @@
-// Opens all 17 Home moments: records what the planner answers and, with a folder, takes the pictures.
+// Opens all 18 Home moments: records what the planner answers and, with a folder, takes the pictures.
 // Usage: node home.mjs <answers.json|-> <en|de|long> [folder] [size] [text] [theme] [motion]
 import fs from 'node:fs'; import { browser, open } from './walk.mjs';
 const [file, lang, folder, size = 'normal', text = 'normal', theme = 'light', motion = 'full'] = process.argv.slice(2), b = await browser(), p = await open(b, { view: 'home', dpr: +(process.env.DPR ?? 1) });

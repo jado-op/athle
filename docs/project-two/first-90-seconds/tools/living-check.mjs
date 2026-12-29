@@ -2,9 +2,9 @@
 import { createRequire } from 'node:module'; const { chromium } = createRequire('/usr/lib/node_modules/')('playwright');
 const url = process.argv[2] ?? 'http://127.0.0.1:8130/index.html', b = await chromium.launch(), N = '.device .page:not(.leaving) '; let bad = 0;
 const check = (n, ok, more = '') => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${n}${ok ? '' : ' ' + more}`); };
-async function open(set = {}) {
+async function open(set = {}, view = 'try') {
   const p = await (await b.newContext({ viewport: { width: 1440, height: 950 } })).newPage(); p.setDefaultTimeout(8000); p.on('pageerror', (e) => check('no page error', false, e.message));
-  await p.goto(url); await p.waitForFunction(() => window.athle);
+  await p.goto(`${url}#${view}`); await p.waitForFunction(() => window.athle);
   await p.evaluate((s) => { Object.assign(athle.set, s); athle.state.concept = 'E'; athle.dress(); athle.restart(); }, set);
   const k = async (x) => { await p.locator(`${N}[data-k="${x}"]`).first().click(); await p.waitForTimeout(70); }, text = () => p.locator(N).innerText(), D = () => p.evaluate(() => JSON.parse(JSON.stringify(athle.D))), h1 = () => p.locator(N + 'h1').innerText();
   const who = async (sport, birth) => { await k('next'); await k(sport); await k('next'); await p.waitForTimeout(320); for (const d of birth) await k('key' + d); await k('next'); await p.waitForTimeout(400); };
@@ -44,6 +44,11 @@ const jobs = {
   async 'closed halfway'() {
     const { p, k, D, h1, who } = await open(); await who('soccer', '06032010'); await k('day1'); const a = JSON.stringify((await D()).days); await p.evaluate(() => { location.hash = ''; location.reload(); }); await p.waitForTimeout(300); await p.waitForFunction(() => window.athle); await p.waitForTimeout(300);
     check('closing halfway loses nothing', JSON.stringify((await D()).days) === a && /week look/.test(await h1()), await h1());
+  },
+  async 'something hurts'() {
+    const { p } = await open({}, 'home'), at = async (key) => { await p.evaluate((x) => { athle.H.key = x; athle.H.idea = true; athle.restart(); }, key); await p.waitForSelector(N + '.week-btn .lw-row'); await p.waitForTimeout(400); return { sure: await p.locator(N + '.week-btn .lw-pill.workout').count(), open: await p.locator(N + '.week-btn .lw-pill.held').count() }; };
+    for (const key of ['knee', 'sore']) { const n = await at(key); check(`${key}: no workout after today is shown as certain`, n.sure <= 1 && n.open > 0, JSON.stringify(n)); }
+    const n = await at('ordinary'); check('without pain the workouts are certain', n.sure > 1 && !n.open, JSON.stringify(n));
   },
   async 'under 13'() { const { p, k } = await open(); await k('next'); await k('soccer'); await k('next'); await p.waitForTimeout(320); for (const d of '06032015') await k('key' + d); check('stops under 13', (await p.locator(N + '[data-k="next"]').count()) === 0 || (await p.locator(N + '[data-k="next"]').getAttribute('aria-disabled')) === 'true', await p.locator(N).innerText()); },
   async 'reduced motion, large text, keyboard'() {

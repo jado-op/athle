@@ -26,7 +26,7 @@ State of Project 2 (29 December 2026): 2A finished as a prototype, [2B, the livi
 [clean foundation](project-two/realignment/README.md). What comes next, in order:
 
 1. The safety corrections alone, as a small package (Jacob's OK, one review)
-2. The failing tests on the foundation repaired
+2. ~~The failing tests on the foundation repaired~~ Done: all green on GitHub's Macs
 3. First setup, then Home, then check-in and Tell, one screen at a time, each tried by athletes before it replaces the old one
 4. Project 3 starts from [what goals change today](project-two/goal-intelligence/README.md)
 

@@ -33,7 +33,7 @@ The branch `ux-audit` no longer exists on GitHub. When and by whom it was remove
 
 ## 2 · What the redesign changed
 
-[Every change, grouped and judged](classification.md) · [safety, line by line, in five versions](safety.md)
+[Thirteen parts of the app, side by side](compare/index.html) (open the folder in a browser) · [every change, grouped and judged](classification.md) · [safety, line by line, in five versions](safety.md)
 
 Of 96 groups we retain 60, adapt 32 and reject 4. The four:
 
@@ -50,8 +50,8 @@ Of 96 groups we retain 60, adapt 32 and reject 4. The four:
 |---|---|---|---|
 | Keeps what works | Loses 60 useful groups until each is picked | Everything | Everything |
 | Safety | 19 corrections missing until picked | Loses one test | 27 of 27 |
-| One architecture | Two Home pages, 28-page setup stay | One | One |
-| Tests | Green today | 25 fail | The same 25, each looked at once. Their causes are repaired on this branch; the Mac run decides |
+| One architecture | Two Home pages, 26-page setup stay | One | One |
+| Tests | Green today | 25 fail | All green: the causes of the 25 are repaired. 1,598 unit and 38 screen tests, 0 failures (4 and 25 are skipped on purpose), iPhone and Watch build |
 | Effort | Highest: only 55 of 203 commits apply without conflict | Lowest | Low, plus the decisions |
 | Our direction | Yes, but slow | No: undecided product choices are simply in | Yes: they are reopened one by one |
 
@@ -66,7 +66,6 @@ Already done on this branch: the two missing pieces of ours joined, seven of the
 |---|---|---|
 | Recorded OK for safety content | Jacob | Any safety correction to reach master. The small safety release is the shortest way |
 | Independent review | A session that didn't write it | Every package before master |
-| Mac test result | GitHub's Mac machines (hours of waiting on 29 December) | iPhone and Watch build of this branch |
 | Reading by a doctor | A professional whom Dominik finds | Chest-pain rule, new health texts, stretching while ill |
 | Server redeploy | Jacob | Consent pages in the reader's language |
 | Head-pain dead end (F248), silent blocked buttons (F334), Apple Intelligence dropping a pain report (B208) | Us | Open in every version |
@@ -74,6 +73,6 @@ Already done on this branch: the two missing pieces of ours joined, seven of the
 ## 5 · The way forward
 
 1. **Safety first, alone.** `fix/safetyrel` plus the sore-knee correction as its own small package, without any redesign. That needs Jacob's OK and one review.
-2. **Get the foundation green on the Macs.** The causes of the 25 failing tests are repaired. A test of a screen that is gone was rewritten for the new journey, never deleted.
+2. **Foundation green on the Macs.** Done. A test of a screen that is gone was rewritten for the new journey, never deleted.
 3. **Rebuild screen by screen**, in the order of [the living week](../living-week/README.md): first setup, then Home, then check-in and Tell. Each screen replaces its old one only after athletes tried it.
 4. **One branch per screen**, from this foundation. Nobody continues `claude/ux-fixes`; it stays as it is.

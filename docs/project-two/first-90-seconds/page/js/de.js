@@ -205,6 +205,10 @@ I train **…**|Ich trainiere **…**
 Practice|Training
 Game|Spiel
 Workout|Workout
+Workout?|Workout?
+Workout, still open|Workout, noch offen
+It depends on how it feels then.|Es hängt davon ab, wie es sich dann anfühlt.
+Workouts after today are open.|Die Workouts nach heute sind offen.
 The planner didn't load. Check your connection.|Der Planer wurde nicht geladen. Prüfe deine Verbindung.
 One workout fits: **%@**.|Ein Workout passt rein: **%@**.
 %@ workouts fit: **%@**.|%@ Workouts passen rein: **%@**.
@@ -320,6 +324,18 @@ One workout changes.|Ein Workout ändert sich.
 Your workouts stay as they are.|Deine Workouts bleiben, wie sie sind.
 Next week|Nächste Woche
 no workout|kein Workout
+One workout this week.|Ein Workout diese Woche.
+%@ workouts this week.|%@ Workouts diese Woche.
+No workouts this week.|Keine Workouts diese Woche.
+done|erledigt
+Your week stays as it is.|Deine Woche bleibt, wie sie ist.
+It already fits that.|Sie passt schon dazu.
+Main lifts|Hauptübungen
+Nothing planned.|Nichts geplant.
+%@ stays in your week until you say it is off.|%@ bleibt in deiner Woche, bis du sagst, dass es ausfällt.
+%@ days change.|%@ Tage ändern sich.
+The rest of your week stays.|Der Rest deiner Woche bleibt.
+Everything before it is planned toward this day.|Alles davor ist auf diesen Tag geplant.
 20 min today|Heute 20 min
 Later|Später
 ATHLE leaves this out until you know.|ATHLE plant das erst ein, wenn du es weißt.

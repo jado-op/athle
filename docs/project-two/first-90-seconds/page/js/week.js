@@ -23,8 +23,8 @@ function target(row, x, line, lines) {
   for (const b of row.bands) {
     if (x < b.from - 4) continue;
     const at = (x - b.from) / Math.max(1, b.to - b.from), edge = Math.abs(line - (lines - 1) / 2) / (lines / 2);
-    const r = b.kind === 'maybe' ? ((Math.round(x / PITCH) + line) % 2 ? 0 : 2.1 * (1 - smooth(at * 1.05))) : 4.7 * (1 - smooth(at)) * (1 - edge * 0.35 * smooth(at * 2));
-    if (r > out.r) out = { r, c: b.kind === 'maybe' ? 'practice' : b.kind };
+    const r = b.kind === 'maybe' || b.kind === 'held' ? ((Math.round(x / PITCH) + line) % 2 ? 0 : 2.1 * (1 - smooth(at * 1.05))) : 4.7 * (1 - smooth(at)) * (1 - edge * 0.35 * smooth(at * 2));
+    if (r > out.r) out = { r, c: b.kind === 'maybe' ? 'practice' : b.kind === 'held' ? 'workout' : b.kind };
   }
   return out;
 }
@@ -41,7 +41,7 @@ export function paint(root, { still = false } = {}) {
   const next = new Map();
   for (const el of box.querySelectorAll('.lw-row')) {
     const n = el.dataset.n, top = el.offsetTop, tall = el.offsetHeight, start = el.querySelector('.lw-day')?.offsetWidth ?? 0, compact = box.classList.contains('compact');
-    const bands = [...el.querySelectorAll('[data-band]')].map((b) => { const size = +b.dataset.size || 0.6, from = b.offsetLeft; return { kind: b.dataset.band, from, to: from + b.offsetWidth + (W - start) * size * (compact ? 0.4 : 0.55), y: b.offsetTop + b.offsetHeight / 2 }; });
+    const bands = [...el.querySelectorAll('[data-band]')].map((b) => { const size = +b.dataset.size || 0.6, from = b.offsetLeft; return { kind: b.dataset.band, from, to: from + b.offsetWidth + (W - start) * size * (compact ? 0.4 : 0.55), y: b.offsetTop + b.offsetHeight / 2 }; }).filter((b, _, all) => Math.abs(b.y - all[0].y) < 8); // a pill that wrapped to the next line has no room for dots
     const lines = compact ? 3 : 5, center = (bands.length ? bands[0].y - top : (el.querySelector('.lw-press')?.offsetHeight ?? tall) / 2), end = (el.querySelector('.lw-tail')?.offsetLeft ?? W + 6) - 6;
     for (let i = 0; i * PITCH < end - start; i++) for (let l = 0; l < lines; l++) {
       const x = start + i * PITCH + 3, y = top + center + (l - (lines - 1) / 2) * PITCH, g = target({ bands }, x, l, lines);
@@ -74,13 +74,14 @@ export function paint(root, { still = false } = {}) {
 export const touched = (e, root) => { const b = root.querySelector('.page:not(.leaving) .lw')?.getBoundingClientRect(); field.touch = b && e.clientX ? { x: e.clientX - b.left, y: e.clientY - b.top } : null; };
 
 const pill = (kind, text, { size, cls = '' } = {}) => h('span', { class: `lw-pill ${kind} ${cls}`, 'data-band': kind, 'data-size': size }, text);
-/** One day. `d`: { n, practice: yes|maybe|read, game: yes|read, workout: {title, minutes}, easy, was, note, tail, open } */
+/** One day. `d`: { n, practice: yes|maybe|read, game: yes|read, workout: {title, minutes}, held: still open because something hurts, easy, was, note, tail, open } */
 export function dayRow(d, { compact = false, press, tail, now, detail } = {}) {
   const parts = [], say = [];
-  const add = (kind, text, o) => { parts.push(pill(kind, text, o)); say.push(text); };
+  const add = (kind, text, o, spoken = text) => { parts.push(pill(kind, text, o)); say.push(spoken); };
   if (d.game) add(d.game === 'read' ? 'maybe' : 'game', d.game === 'read' ? `${d.words.Event}?` : d.words.Event, { size: 1, cls: d.game === 'read' ? 'for-game' : '' });
   if (d.practice) add(d.practice === 'yes' ? 'practice' : 'maybe', d.practice === 'yes' ? d.words.Practice : `${d.words.Practice}?`, { size: 0.8 });
-  if (d.workout) add('workout', `${d.workout.title} · ${d.workout.minutes} min`, { size: Math.min(1, d.workout.minutes / 60), cls: d.changed ? 'changed' : '' });
+  if (d.workout && d.held) add('held', t('Workout?'), { size: 0.6 }, t('Workout, still open'));
+  else if (d.workout) add('workout', d.done ? h('span', { class: 'lw-done' }, icon('check', 14), `${d.workout.title} · ${d.workout.minutes} min`) : `${d.workout.title} · ${d.workout.minutes} min`, { size: Math.min(1, d.workout.minutes / 60), cls: d.changed ? 'changed' : '' }, `${d.workout.title} · ${d.workout.minutes} min${d.done ? ', ' + t('done') : ''}`);
   if (d.away) add('away', d.away, { size: 0.3 });
   if (d.was) parts.push(h('span', { class: 'lw-was' }, h('s', {}, d.was)));
   const name = h('span', { class: 'lw-day' }, h('b', {}, d.n === 0 && !compact ? t('Today') : d.later ? dayDate(d.n, now).split(/, ?/).slice(1).join(' ') : dayShort(d.n, now)));
@@ -91,7 +92,7 @@ export function dayRow(d, { compact = false, press, tail, now, detail } = {}) {
     tail && d.tail && h('button', { type: 'button', class: 'lw-tail', 'data-k': 'tail' + d.n, 'aria-label': `${dayName(d.n, now)}: ${d.tail}, ${t('Edit')}`, on: { click: () => tail(d) } }, d.tail, icon('next', 14)),
     d.open && detail && h('div', { class: 'lw-detail' }, detail(d)));
 }
-export const week = (days, o = {}) => h('ol', { class: `lw${o.compact ? ' compact' : ''}${o.painting ? ' painting' : ''}`, 'aria-label': t('Your week'), 'aria-hidden': o.hidden ? 'true' : null }, days.map((d) => dayRow(d, o)));
+export const week = (days, o = {}) => h('ol', { class: `lw${o.compact ? ' compact' : ''}${o.painting ? ' painting' : ''}${days.some((d) => d.later) ? ' dated' : ''}`, 'aria-label': t('Your week'), 'aria-hidden': o.hidden ? 'true' : null }, days.map((d) => dayRow(d, o)));
 
 /** A finger drawn down the days fills them in one go. Taps, keyboard and VoiceOver use the same buttons one by one. */
 export function painting(el, { active, start, over, end }) {

@@ -7,7 +7,7 @@ import { H, moment } from './home.js';
 import { hookPainting } from './living.js';
 import { compare, journey, decide } from './docs.js';
 
-const VIEWS = { try: 'Try it', home: 'Home, 17 moments', compare: 'Compare', journey: 'Journey', decide: 'Decide' };
+const VIEWS = { try: 'Try it', home: 'Home, 18 moments', compare: 'Compare', journey: 'Journey', decide: 'Decide' };
 const state = { view: 'try', concept: 'E', who: 'tom', fill: false };
 const main = document.getElementById('main'), device = h('div', { class: 'device', role: 'group', 'aria-label': 'Phone' });
 phone.go = go; mount(device); hookPainting(); phone.restart = () => restart();
@@ -43,19 +43,19 @@ function side() {
     left.replaceChildren(...[h('h1', {}, 'Five ways into ATHLE'), h('p', { class: 'quiet' }, 'Every workout, week and reason comes from the app’s own planner, running in this page. The athletes are invented.'),
       h('div', { class: 'pick' }, ['E', 'D', 'A', 'B', 'C', 'R'].map((k) => h('button', { type: 'button', 'aria-pressed': String(state.concept === k), 'data-concept': k, on: { click: () => { state.concept = k; restart(); } } }, `${k} · ${CONCEPTS[k].name}`, h('small', {}, ABOUT[k])))),
       h('h2', {}, 'Start with'), h('div', { class: 'set-row' }, [[false, 'Empty, answer it yourself'], [true, 'An example athlete']].map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(state.fill === v), 'data-fill': String(v), on: { click: () => { state.fill = v; restart(); } } }, n))),
-      state.fill && h('div', { class: 'pick' }, Object.entries(PEOPLE).map(([k, p]) => h('button', { type: 'button', 'aria-pressed': String(state.who === k), 'data-who': k, on: { click: () => { state.who = k; restart(); } } }, p.name, h('small', {}, p.about))))].flat().filter(Boolean));
+      state.fill && h('div', { class: 'pick' }, Object.entries(PEOPLE).filter(([, p]) => p.tell).map(([k, p]) => h('button', { type: 'button', 'aria-pressed': String(state.who === k), 'data-who': k, on: { click: () => { state.who = k; restart(); } } }, p.name, h('small', {}, p.about))))].flat().filter(Boolean));
     right.replaceChildren(...[h('h2', {}, 'This run'), h('dl', { class: 'facts', id: 'facts' }), h('p', { class: 'quiet', id: 'engine', role: 'status' }), h('button', { type: 'button', class: 'link', on: { click: restart } }, 'Start over'), settings].flat(9)); facts();
   } else {
     const m = moment();
-    left.replaceChildren(h('h1', {}, 'Home in 17 moments'), h('p', { class: 'quiet' }, 'Card, list and change rows are what the rebuilt app’s rules answer. Proposals are marked.'), h('div', { class: 'pick moments' }, MOMENTS.map((x) => h('button', { type: 'button', 'aria-pressed': String(H.key === x[0]), 'data-moment': x[0], on: { click: () => { H.key = x[0]; H.idea = true; restart(); } } }, x[1], h('small', {}, PEOPLE[x[2]].name)))));
+    left.replaceChildren(h('h1', {}, 'Home in 18 moments'), h('p', { class: 'quiet' }, 'Card, list and change rows are what the rebuilt app’s rules answer. Proposals are marked.'), h('div', { class: 'pick moments' }, MOMENTS.map((x) => h('button', { type: 'button', 'aria-pressed': String(H.key === x[0]), 'data-moment': x[0], on: { click: () => { H.key = x[0]; H.day = null; H.idea = true; restart(); } } }, x[1], h('small', {}, PEOPLE[x[2]].name)))));
     const note = ['Most important', 'Main action', 'Visible at once', 'One tap away', 'Gone', 'New since last time'];
-    right.replaceChildren(...[h('h2', {}, m[1]), h('span', { class: 'tag ' + (m[5]?.proposal && H.idea ? 'idea' : 'real') }, m[5]?.proposal && H.idea ? 'Proposal' : 'Rebuilt app’s own rule'),
-      m[5]?.proposal && h('div', { class: 'set-row' }, [[true, 'Proposal'], [false, 'Rule today']].map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(H.idea === v), 'data-idea': String(v), on: { click: () => { H.idea = v; restart(); } } }, n))), m[5]?.proposal && h('p', { class: 'quiet' }, WHY[m[0]]),
+    right.replaceChildren(...[h('h2', {}, m[1]), h('span', { class: 'tag ' + (H.idea ? 'idea' : 'real') }, H.idea ? 'Proposal' : 'Rebuilt app’s own rule'),
+      h('div', { class: 'set-row' }, [[true, 'Proposal'], [false, 'Rule today']].map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(H.idea === v), 'data-idea': String(v), on: { click: () => { H.idea = v; restart(); } } }, n))), h('p', { class: 'quiet' }, WHY[m[0]] ?? WHY.week),
       h('dl', { class: 'facts' }, m[4].map((x, i) => [h('dt', {}, note[i]), h('dd', {}, x)])), h('p', { class: 'quiet', id: 'engine', role: 'status' }), settings].flat(9).filter(Boolean)); facts();
   }
 }
 const prefillBirth = () => { D.birth = D.birth.slice(2, 4) + D.birth.slice(0, 2) + D.birth.slice(4); };
-const WHY = { before: 'Today the check-in card stands in front of the workout. Here the workout stays, and only a difference is asked for. Pain and illness are still asked before Start. The cost: on a silent day the planner does not know about a bad night. That trade is an open decision (N24).', tomorrow: 'On a practice day the rebuilt Home’s card says “Practice today”; the game stands further down under “Next”. Here the card says it, because it is the reason why today is easy.', rest: 'The day after a game the rebuilt Home offered “Easy movement” twice, with different lengths. That is corrected in the app. The proposal goes one step further: rest is the plan, and easy movement stays one tap away.' };
+const WHY = { week: 'The card and the list are the rebuilt app’s rules. The proposal adds the week: it stands on Home every day, and a change is tried on it before it counts.', before: 'Today the check-in card stands in front of the workout. Here the workout stays, and only a difference is asked for. Pain and illness are still asked before Start. The cost: on a silent day the planner does not know about a bad night. That trade is an open decision (N24).', tomorrow: 'On a practice day the rebuilt Home’s card says “Practice today”; the game stands further down under “Next”. Here the card says it, because it is the reason why today is easy.', rest: 'The day after a game the rebuilt Home offered “Easy movement” twice, with different lengths. That is corrected in the app. The proposal goes one step further: rest is the plan, and easy movement stays one tap away.' };
 /** The phone alone, for trying it with athletes: no names of concepts, no numbers in sight. Opened with #test-a … #test-r. */
 function test(c) {
   document.body.classList.add('testing'); state.concept = c; state.fill = false;

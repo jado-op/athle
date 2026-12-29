@@ -94,11 +94,17 @@ None of these changed a training rule. The corrections are on the foundation bra
 
 Seen along the way, not changed: a beginner with four practices and a game gets no workout for ten days (planner's rule for full weeks); "Mon Wed Fri practice" isn't understood by Tell, "Monday through Thursday" is read as next week only.
 
+| New, also not changed | What happens | Where it belongs |
+|---|---|---|
+| Later days ignore pain | An open sore spot counts for today only. Thursday still says "Legs · 48 min". Nothing unsafe can be started, because the question comes again each morning, but the week promises something it can't know. The prototype shows "Workout?" instead | Display only: week strip and Tomorrow, with the living week |
+| Later days repeat themselves | The week ahead doesn't assume that the workouts in between happen. 22 of 68 invented athletes see the same title every day, mostly "Full body" | Project 3, [what goals change](../goal-intelligence/README.md) |
+| "Change today" after the workout is done | Still offers "Less time" and "No gym" for a finished workout | With the Home screen |
+
 ## Does the browser decide like the app?
 
-**Browser against native build:** 277 questions, 68 invented athletes, 11 sports, and all 277 answers are the same. Five of them must be refused and were. "Single-side Goblet Squat", withdrawn as a trial, was in 58 plans before and in none after.
+**Browser against native build:** 313 questions, 77 invented athletes, 11 sports, and all 313 answers are the same. Five of them must be refused and were. "Single-side Goblet Squat", withdrawn as a trial, was in 66 plans before and in none after.
 
-**Browser against the real iPhone app:** <!--APP-->
+**Browser against the real iPhone app:** 68 invented athletes, asked inside the real app on an iPhone simulator at GitHub: all 68 plans are the same. These are athletes without a training history; the app test doesn't fill one in, so plans after weeks of training are **not** compared. Nine more athletes, for the pain, travel and withdrawal cases, are being run.
 
 How it is built, what is simulated and what must never be done with it: [browser planner](../../../tools/browser-planner/README.md).
 
@@ -116,7 +122,7 @@ How it is built, what is simulated and what must never be done with it: [browser
 | | Logic | UI | Interaction tried | Automated tests | Looked at | Accessibility | Real device | Athletes |
 |---|---|---|---|---|---|---|---|---|
 | Concept E, prototype | yes | yes | yes | yes | yes, 6 athletes, 2 languages, small, dark, large text | labels, focus and reduced motion by script; no screen reader | no | no |
-| Home corrections, app | yes | yes | <!--APPUI--> | yes | <!--APPLOOK--> | no | no | no |
+| Home corrections, app | yes | yes | on a simulator, by script | yes | not yet: pictures exist of the combined app, not of these corrections | no | no | no |
 | Browser planner | yes | – | – | yes | – | – | – | – |
 
 ## Open decisions

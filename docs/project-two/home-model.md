@@ -1,6 +1,6 @@
 # What belongs on Home
 
-Project 2B, part 6. The order, the reasons and seventeen moments. The rules are the app's own (`NowCard`, `HomeList`, `HomeMessage`); proposals are marked.
+Project 2B, part 6. The order, the reasons and eighteen moments. The rules are the app's own (`NowCard`, `HomeList`, `HomeMessage`); proposals are marked.
 
 ## The model
 
@@ -13,7 +13,7 @@ Home has four places. Each has one job.
 | **Next** | Tomorrow, and the next competition | 2 lines |
 | **A message** | Something changed, or something is missing | 1 at a time, at most one offer a day. Health always shows |
 
-The question that went wrong before was: practice is today *and* the game is tomorrow. The app's Home had an answer in "Next", but the pictures of all seventeen moments show "Next" below the visible part of the screen almost every time. **Corrected:** the evening before a game the card's first line says it ("Thu, Oct 8 · Game tomorrow"), whatever the card is about. No extra row, no second card.
+The question that went wrong before was: practice is today *and* the game is tomorrow. The app's Home had an answer in "Next", but the pictures of all the moments show "Next" below the visible part of the screen almost every time. **Corrected:** the evening before a game the card's first line says it ("Thu, Oct 8 · Game tomorrow"), whatever the card is about. No extra row, no second card.
 
 ## What the card shows first
 
@@ -38,9 +38,9 @@ Safety always wins. After that the rule is: **what the athlete can act on now, b
 - **A new thing explains itself once.** Then it is quiet.
 - **Nothing is on Home because it wants attention.** No streaks, no unread counts, no "you haven't".
 
-## Seventeen moments
+## Eighteen moments
 
-Try them in the prototype ("Home, seventeen moments"). Each is answered by the real planner.
+Try them in the prototype ("Home, eighteen moments"). Each is answered by the real planner.
 
 | Moment | Main thing | Main button | One tap away | Left out on purpose | Why now |
 |---|---|---|---|---|---|
@@ -60,6 +60,7 @@ Try them in the prototype ("Home, seventeen moments"). Each is answered by the r
 | Travel | Training is optional | Start, if it suits | Back to normal | The usual week | Travel is on until they say otherwise |
 | No watch data | Today’s workout | Start | Sleep, if they want to type it | Empty sleep and recovery tiles | Nothing. Missing data is not an error |
 | Safety: knee still hurts | Protecting the knee | Start the workout that leaves it out | Who to show it to | Everything that loads the knee | What was left out, and why |
+| Safety: a sore spot from before | How the knee is now | Check in, knee first | Skip it, something new hurts, a change | Later workouts as if they were certain | Every plan hangs on that answer |
 | Safety: head injury | No training until a doctor says so | What to do now | Emergency signs | Every workout, every list item | It stays until a doctor clears it |
 
 ## What the app does today and what we propose
@@ -69,7 +70,8 @@ Try them in the prototype ("Home, seventeen moments"). Each is answered by the r
 | Before the check-in | The check-in takes the card, the workout waits | **Today's workout leads** with "Anything different this morning?" below. Pain and illness are still asked before Start. *Policy question: today the check-in leads by rule; needs both founders* |
 | Competition tomorrow | Practice or easy workout; the first line names the game (corrected) | The game becomes the headline, with why today is easy |
 | Rest day | "Rest day" | Says why (played yesterday) and when the next workout is |
-| First days | Home's cards | The Living Week stays on Home, small, as long as the week is being learned. Later it is one tap away |
+| First days | Home's cards | The Living Week stays under the card, small, on every day. Practice, games and workouts in one picture instead of three lists |
+| Something still hurts | Later days show normal workouts with minutes | Today's workout leaves the sore part out, as now. Later workouts are shown as **"Workout?"**: they are planned again each morning from the answer |
 
 ## What we don't know
 

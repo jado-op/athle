@@ -32,6 +32,7 @@ struct Req: Codable {
         var gymDays: Int?
         var lowerDaysAgo: Int?
         var upperDaysAgo: Int?
+        var coreDaysAgo: Int?
         var coach: Bool?
     }
     struct Today: Codable {
@@ -290,6 +291,9 @@ final class Engine: @unchecked Sendable {
             var since: [GymRegion: Int] = [:]
             if let v = a.lowerDaysAgo { since[.lower] = v + n }
             if let v = a.upperDaysAgo { since[.upper] = v + n }
+            // Trunk work rides along in every gym session ATHLE builds, and the app counts it from the logged sets:
+            // without a word about it, it is as old as the newest session. Leaving it out would claim two weeks without any.
+            if let v = a.coreDaysAgo ?? [a.lowerDaysAgo, a.upperDaysAgo].compactMap({ $0 }).min() { since[.core] = v + n }
             var history = GymHistory(daysSince: since)
             history.everTrained = day.hasTrainedBefore
             let advice = GymAdvisor.advise(day: day, history: history)
