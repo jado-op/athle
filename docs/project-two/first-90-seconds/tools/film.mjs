@@ -1,6 +1,6 @@
 // Short films of real runs, with a mark where the finger lands. Usage: node film.mjs <folder> <name>
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { browser, open, walk } from './walk.mjs';
-const [out, name] = process.argv.slice(2), FILMS = { A: { concept: 'A', who: 'nora' }, B: { concept: 'B', who: 'nora', door: 'compete' }, C: { concept: 'C', who: 'zoe' }, D: { concept: 'D', who: 'tom' }, D2: { concept: 'D', who: 'zoe' }, home: null }, size = { width: 786, height: 1704 };
+const [out, name] = process.argv.slice(2), FILMS = { A: { concept: 'A', who: 'nora' }, B: { concept: 'B', who: 'nora', door: 'compete' }, C: { concept: 'C', who: 'zoe' }, D: { concept: 'D', who: 'tom' }, D2: { concept: 'D', who: 'zoe' }, E: { concept: 'E', who: 'nora' }, E2: { concept: 'E', who: 'tom', lang: 'de', size: 'small' }, R: { concept: 'R', who: 'nora' }, home: null }, size = { width: 786, height: 1704 };
 const b = await browser(), t0 = Date.now(), c = await b.newContext({ viewport: size, recordVideo: { dir: out, size } }), p = await c.newPage(); p.setDefaultTimeout(9000);
 await p.goto(`${process.env.URL0 ?? 'http://127.0.0.1:8123/index.html'}#${name === 'home' ? 'home' : 'try'}`); await p.waitForFunction(() => window.athle);
 await p.addStyleTag({ content: `body{overflow:hidden!important}.device{position:fixed!important;inset:0 auto auto 0!important;margin:0!important;width:393px!important;height:852px!important;border-radius:0!important;box-shadow:none!important;zoom:2;z-index:50}

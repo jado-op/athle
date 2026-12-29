@@ -66,6 +66,19 @@ export const N = {
   "firstSec": "60–75",
   "planSec": "80–105"
  },
+ "E": {
+  "runs": 0,
+  "first": "–",
+  "firstWords": "–",
+  "typed": "–",
+  "plan": "–",
+  "planWords": "–",
+  "pages": "–",
+  "answers": "–",
+  "set": "–",
+  "firstSec": "–",
+  "planSec": "–"
+ },
  "B.fit": {
   "runs": 2,
   "first": "9",
@@ -104,5 +117,22 @@ export const N = {
   "set": "17",
   "firstSec": "75",
   "planSec": "100"
+ }
+};
+export const FIX = {
+ "R": {
+  "sport": 9,
+  "day": 3,
+  "returns": "same page, same answers"
+ },
+ "D": {
+  "sport": 5,
+  "day": 4,
+  "returns": "same page, same answers"
+ },
+ "E": {
+  "sport": 3,
+  "day": 3,
+  "returns": "same page, same answers"
  }
 };

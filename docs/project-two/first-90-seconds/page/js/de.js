@@ -35,6 +35,7 @@ Start now|Jetzt starten
 ATHLE reminds you when practice is over.|ATHLE erinnert dich, wenn das Teamtraining vorbei ist.
 First workout done|Erstes Workout geschafft
 Next: %@.|Als Nächstes: %@.
+Your days|Deine Tage
 Yes|Ja
 No|Nein
 Next game or competition?|Nächstes Spiel oder Wettkampf?

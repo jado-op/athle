@@ -1,8 +1,8 @@
-// Turns measured.json into the table on the Compare page. Usage: node numbers.mjs <measured.json> <out.js>
+// Turns measured.json into the table on the Compare page. Usage: node numbers.mjs <measured.json> <out.js> [corrections.json]
 // Counted: taps, digits, typed letters, words, pages. Estimated: seconds, from the four speeds below, never from a person.
-import fs from 'node:fs'; const [inp, out] = process.argv.slice(2), m = JSON.parse(fs.readFileSync(inp)), SPEED = { word: 0.24, tap: 1.1, digit: 0.5, letter: 0.3 };
+import fs from 'node:fs'; const [inp, out, fix] = process.argv.slice(2), m = JSON.parse(fs.readFileSync(inp)), SPEED = { word: 0.24, tap: 1.1, digit: 0.5, letter: 0.3 };
 const sec = (w, t, d, l) => Math.round((w * SPEED.word + t * SPEED.tap + d * SPEED.digit + l * SPEED.letter) / 5) * 5, span = (a) => { a = a.filter((x) => x != null); const lo = Math.min(...a), hi = Math.max(...a); return !a.length ? '–' : lo === hi ? `${lo}` : `${lo}–${hi}`; };
 const rows = {}; for (const c of ['R', 'A', 'B', 'C', 'D', 'E', 'B.fit', 'B.compete', 'B.learn']) { const r = Object.entries(m).filter(([k]) => k.endsWith('.en') && k.slice(0, -3).replace(/\.[^.]+$/, '') === c).map(([, v]) => v), v = (f) => span(r.map(f));
   rows[c] = { runs: r.length, first: v((x) => x.value.firstAnswer), firstWords: v((x) => x.value.firstAnswerWords), typed: v((x) => x.value.typed), plan: v((x) => x.plan.taps), planWords: v((x) => x.plan.words), pages: v((x) => x.plan.pages), answers: v((x) => x.plan.answers), set: v((x) => x.firstSet),
     firstSec: v((x) => sec(x.value.firstAnswerWords, x.value.firstAnswer, 8, x.value.typed)), planSec: v((x) => sec(x.plan.words, x.plan.taps, 8, x.value.typed)) }; }
-fs.writeFileSync(out, `// Written by tools/numbers.mjs from measured.json. Do not edit.\nexport const SPEED = ${JSON.stringify(SPEED)};\nexport const N = ${JSON.stringify(rows, null, 1)};\n`); console.table(rows);
+fs.writeFileSync(out, `// Written by tools/numbers.mjs from measured.json. Do not edit.\nexport const SPEED = ${JSON.stringify(SPEED)};\nexport const N = ${JSON.stringify(rows, null, 1)};\nexport const FIX = ${fix ? fs.readFileSync(fix, 'utf8').trim() : '{}'};\n`); console.table(rows);

@@ -33,12 +33,17 @@ const jobs = {
     await k('putback'); await p.waitForTimeout(400); check('put it back leaves the plan as it was', (await h1()) === h, await h1());
     await k('try'); await k('day2'); await p.waitForTimeout(700); await k('keep'); await p.waitForTimeout(700); const brush = (await D()).days[2]; check('keep saves it', !!brush, tried); await p.locator(N + '.kept .link').click(); await p.waitForTimeout(700); check('undo brings the plan back', JSON.stringify((await D()).days) === before && (await h1()) === h, await h1());
     await k('said-sport'); await p.waitForTimeout(300); await k('tennis'); await k('next'); await p.waitForTimeout(1500); check('a corrected sport keeps the week', JSON.stringify((await D()).days) === before && /Match|match/.test(await text()), await text());
+    await k('said-week'); await p.waitForTimeout(400); await k('day1'); await k('next'); await p.waitForTimeout(700); check('days can be corrected from the plan and lead back to it', !(await D()).days[1]?.practice && !(await D()).days[1]?.game && /Your week/.test(await text()), JSON.stringify((await D()).days));
     await p.locator(N + '.foot .link').first().click().catch(() => k('start')); await p.waitForTimeout(700); check('the week goes along to Home', (await p.locator(N + '.week-btn .lw-row').count()) >= 7);
     await k('week'); await p.waitForTimeout(500); check('and opens again from there', /fit|full/.test(await h1()));
   },
   async 'no fixed days, leaving, returning'() {
     const { p, k, D, h1, who, plan } = await open(); await who('volleyball', '01252004'); check('an empty week does not go on by itself', (await p.locator(N + '[data-k="next"]').getAttribute('aria-disabled')) === 'true'); await k('free'); await k('next'); await p.waitForTimeout(300); await k('experienced'); await k('none'); await plan(); const a = await h1();
     await p.locator(N + '.top .round').first().click(); await p.waitForTimeout(350); check('back keeps the answer', (await D()).free && /week look/.test(await h1())); await k('next'); await p.waitForTimeout(500); check('and forward has it all again', (await h1()) === a, await h1());
+  },
+  async 'closed halfway'() {
+    const { p, k, D, h1, who } = await open(); await who('soccer', '06032010'); await k('day1'); const a = JSON.stringify((await D()).days); await p.evaluate(() => { location.hash = ''; location.reload(); }); await p.waitForTimeout(300); await p.waitForFunction(() => window.athle); await p.waitForTimeout(300);
+    check('closing halfway loses nothing', JSON.stringify((await D()).days) === a && /week look/.test(await h1()), await h1());
   },
   async 'under 13'() { const { p, k } = await open(); await k('next'); await k('soccer'); await k('next'); await p.waitForTimeout(320); for (const d of '06032015') await k('key' + d); check('stops under 13', (await p.locator(N + '[data-k="next"]').count()) === 0 || (await p.locator(N + '[data-k="next"]').getAttribute('aria-disabled')) === 'true', await p.locator(N).innerText()); },
   async 'reduced motion, large text, keyboard'() {

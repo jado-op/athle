@@ -6,6 +6,8 @@ export const routes = {};     // name -> () => { top, body, foot, title, real, i
 export const phone = { el: null, trail: [], hooks: new Set() };
 export const count = {};
 const KEEP = 'athle-p2-draft';
+/** What was there when the page opened. Read before the first screen is drawn, because drawing it writes the new start. */
+const LEFT = (() => { try { return sessionStorage.getItem(KEEP); } catch { return null; } })();
 
 export function resetCount() { for (const k of Object.keys(count)) delete count[k]; Object.assign(count, { taps: 0, keys: 0, typed: 0, pages: 0, words: 0, answers: 0, startedAt: null, valueAt: null, valuePage: null, setAt: null, exampleTaps: null, log: [] }); seen = new Set(); }
 let seen = new Set(), gridRead = false;
@@ -24,7 +26,7 @@ export const back = () => (phone.trail.length > 1 ? go(null, { back: true }) : n
 export const here = () => phone.trail.at(-1);
 export function store() { try { sessionStorage.setItem(KEEP, JSON.stringify({ D, trail: phone.trail })); } catch { /* the page works without it */ } }
 export function resume() {
-  try { const s = JSON.parse(sessionStorage.getItem(KEEP)); if (!s?.trail?.length || !routes[s.trail.at(-1)]) return false; if (s.D.read?.wait) { delete s.D.read; s.trail.pop(); } Object.assign(D, s.D); phone.trail = s.trail; draw('none'); return true; } catch { return false; }
+  try { const s = JSON.parse(LEFT); if (!s?.trail?.length || !routes[s.trail.at(-1)]) return false; if (s.D.read?.wait) { delete s.D.read; s.trail.pop(); } Object.assign(D, s.D); phone.trail = s.trail; draw('none'); return true; } catch { return false; }
 }
 
 /** Words that are new to the reader: everything on a new page, and on the same page only the pieces of text that were not there before. */
