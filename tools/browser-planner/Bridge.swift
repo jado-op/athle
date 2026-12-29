@@ -1,6 +1,7 @@
 import Foundation
 
-// Project 2A prototype only. The page sends a made-up athlete and a day as JSON; the app's own planner, Home card and
+// EXPERIMENTAL, internal prototyping only (tools/browser-planner/README.md). Never training advice for a real athlete.
+// The page sends a made-up athlete and a day as JSON; the app's own planner, Home card and
 // "Tell ATHLE" reader answer. Nothing here decides training: every rule lives in the copied app files. What the app keeps in
 // SwiftData or on the phone (schedule, games, answers) comes in with the request, and the order of the calls mirrors
 // `TodayEngine.trainingDay` / `todaysPick` and `WeeklyPlan.generate`.
@@ -23,6 +24,9 @@ struct Req: Codable {
         var gameWeekday: Int?          // a match every week on this weekday (1 = Sunday)
         var goals: [String]?
         var phase: String?             // nil: the season isn't known (first days)
+        var pro: Bool?                 // Pro eases every game of the week, free the next one
+        var seasonStartsIn: Int?       // exact season, in days from today; wins over the example dates of `phase`
+        var seasonEndsIn: Int?
         var finished: Int?             // workouts finished with ATHLE; nil: long past the first days
         var joinedDaysAgo: Int?
         var gymDays: Int?
@@ -45,6 +49,9 @@ struct Req: Codable {
         var soreLegs: Bool?
         var status: String?            // normal | sick | paused | travel | holiday
         var cantTrain: Bool?
+        var busyOn: [Int]?             // days the athlete can't train (`BusyDays`), in days from today
+        var minutesOn: [String: Int]?  // told minutes for days ahead: {"3": 25}
+        var noGymOn: [Int]?            // days ahead without a gym
         var skipPracticeOn: [Int]?     // days from today
         var addPracticeOn: [Int]?
         var checkedIn: Bool?
@@ -67,7 +74,10 @@ struct Req: Codable {
         var questionsOpen: Int?
         var gameDone: Bool?
     }
+    /// How the phone counts weeks (US phones start on Sunday). Without it: Monday.
+    struct Week: Codable { var first: Int; var minDays: Int }
     var now: Now
+    var week: Week?
     var athlete: Ath
     var today: Today?
     var days: Int?
@@ -80,7 +90,7 @@ struct SessionOut: Codable {
     var items: [ItemOut]; var reasons: [ReasonOut]; var codes: [String]; var starter: [String]; var shortLine: String?
 }
 struct DayOut: Codable { var inDays: Int; var weekday: Int; var date, name, short: String; var practice: Bool; var practiceStart: Int?; var game: Bool; var gameStart: Int?; var workout: SessionOut?; var off: Bool }
-struct PageOut: Codable { var title, line: String; var card: String?; var button, action: String; var link: String?; var otherRow: String? }
+struct PageOut: Codable { var title, line: String; var card: String?; var button, action: String; var link: String?; var linkAction: String?; var otherRow: String? }
 struct CardOut: Codable {
     struct B: Codable { var label, action: String }
     var state, tone, title, line: String; var buttons: [B]; var link: B?; var painLine: String?; var bodyLine: String?
@@ -99,13 +109,17 @@ final class Engine: @unchecked Sendable {
     static let shared = Engine()
     var packs: [String: Data] = [:]
     var catalogue = Catalogue()
-    var calendar: Calendar = {
+    /// What the server has withdrawn or switched off (`KnowledgeRelease`, the format the app downloads). Nothing loaded means
+    /// "not known", never "nothing is withdrawn": `about` says so and the page shows it.
+    var release: KnowledgeRelease?
+    var calendar: Calendar = Engine.calendar(first: 2, minDays: 4)
+    static func calendar(first: Int, minDays: Int) -> Calendar {
         var c = Calendar(identifier: .gregorian)
         c.timeZone = TimeZone(identifier: "UTC") ?? .current
-        c.firstWeekday = 2
-        c.minimumDaysInFirstWeek = 4
+        c.firstWeekday = first
+        c.minimumDaysInFirstWeek = minDays
         return c
-    }()
+    }
 
     func rebuildCatalogue() {
         var items: [String: CatalogueItem] = [:], sports: [String: SportInfo] = [:]
@@ -115,7 +129,7 @@ final class Engine: @unchecked Sendable {
             for item in pack.items { items[item.slug] = item }
             if let sport = pack.sport { sports[sport.slug] = sport }
         }
-        for slug in KnowledgeRelease().quarantinedItems { items[slug] = nil }
+        for slug in release?.quarantinedItems ?? [] { items[slug] = nil }
         catalogue = Catalogue(itemsBySlug: items, sportsBySlug: sports)
     }
 
@@ -127,24 +141,27 @@ final class Engine: @unchecked Sendable {
         let place: SetupPlace
 
         init(_ e: Engine, _ r: Req) {
-            self.e = e; self.r = r; a = r.athlete; t = r.today ?? Req.Today(); cal = e.calendar
+            self.e = e; self.r = r; a = r.athlete; t = r.today ?? Req.Today(); cal = r.week.map { Engine.calendar(first: $0.first, minDays: $0.minDays) } ?? e.calendar
             now = cal.date(from: DateComponents(year: r.now.y, month: r.now.m, day: r.now.d, hour: r.now.h, minute: r.now.min))!
             today = cal.startOfDay(for: now)
+            BrowserClock.now = now
             sport = e.catalogue.sportsBySlug[r.athlete.sport] ?? allSportsBySlug[r.athlete.sport]
             words = SportLanguage.of(r.athlete.sport, format: r.athlete.format)
             // Under 14 always trains at beginner level (the app's `TodayEngine.experience`).
             let said = TrainingExperience(rawValue: r.athlete.experience) ?? .beginner
             experience = r.athlete.age < 14 ? .beginner : said
             birth = cal.date(byAdding: DateComponents(year: -r.athlete.age, day: -40), to: today)!
-            let day = today, c = cal
+            let day = today, c = cal, moment = now
             func at(_ n: Int) -> Date { c.date(byAdding: .day, value: n, to: day)! }
+            let phaseDates: (start: Date, end: Date)
             switch r.athlete.phase {
-            case "IN_SEASON": season = (at(-40), at(60))
-            case "PRE_SEASON": season = (at(25), at(120))
-            case "OFF_SEASON": season = (at(150), at(240))
-            case "POST_SEASON": season = (at(-120), at(-10))
-            default: season = sport.map { SeasonDefaults.dates(for: $0, calendar: c, now: day) } ?? (at(150), at(240))
+            case "IN_SEASON": phaseDates = (at(-40), at(60))
+            case "PRE_SEASON": phaseDates = (at(25), at(120))
+            case "OFF_SEASON": phaseDates = (at(150), at(240))
+            case "POST_SEASON": phaseDates = (at(-120), at(-10))
+            default: phaseDates = sport.map { SeasonDefaults.dates(for: $0, calendar: c, now: moment) } ?? (at(150), at(240))
             }
+            season = (r.athlete.seasonStartsIn.map(at) ?? phaseDates.start, r.athlete.seasonEndsIn.map(at) ?? phaseDates.end)
             place = SetupPlace(rawValue: r.athlete.place) ?? .none
         }
 
@@ -197,9 +214,16 @@ final class Engine: @unchecked Sendable {
             c.competitionToday = gameOn(0)
             c.competitionTomorrow = gameOn(1)
             c.returningFromIllnessDay = t.illnessReturnDay
-            return PlanningRules.evaluate(c)
+            c.daysTrainedInARow = inARow(before: 0)
+            return PlanningRules.evaluate(c, disabled: Set(e.release?.disabledRules ?? []))
         }
         var hold: TrainingHold? { TrainingGate.hold(evaluation, sickToday: status == .sick) }
+
+        /// The past week as the app reads it before anything is logged: scheduled practices and games count, workouts are unknown.
+        func recent(before n: Int) -> RecentLoad {
+            RecentLoad(days: (1...7).map { back in DayLoad(daysAgo: back, practice: practice(n - back), game: gameOn(n - back), practiceReported: practice(n - back).map { _ in n - back == 0 && t.practice != nil && t.practice != "normal" }) })
+        }
+        func inARow(before n: Int) -> Int { TrainingStreak.completedInARow { practiceOn(n - $0) || gameOn(n - $0) } }
 
         // MARK: A day for the planner (`TodayEngine.trainingDay`)
         func trainingDay(_ n: Int, gymDay: Bool, placeNow: String?) -> TrainingDay {
@@ -207,20 +231,25 @@ final class Engine: @unchecked Sendable {
             let next = g.filter { $0.n > n }.first.map { $0.n - n }
             let last = g.filter { $0.n < n }.last.map { n - $0.n }
             var context = ContextSignals()
-            if n == 0 { context.minutes = t.minutes; if t.noGym == true { context.equipment = ["none"] } }
+            if n == 0 { context.minutes = t.minutes }
+            if let told = t.minutesOn?["\(n)"] { context.minutes = told }
             var readiness: ReadinessLevel = .normal
             if n == 0 {
                 readiness = switch t.readiness { case "low": .low; case "belowNormal": .belowNormal; case "good": .good; default: .normal }
                 if t.illness == "unsure" { readiness = min(readiness, .belowNormal) }
             }
+            // `PrepMoment.at`: days ahead are asked at their midnight, as the app does.
+            let minute = n == 0 ? r.now.h * 60 + r.now.min : 0, busy = practiceOn(n) || gameOn(n)
+            let start = gameOn(n) ? g.first { $0.n == n }?.start : a.practiceStart
+            let before = busy && minute < (start ?? 15 * 60)
             var day = TrainingDay(
                 date: date(n), phase: PhaseCalculator.phase(today: date(n), seasonStart: season.start, seasonEnd: season.end),
                 age: a.age, experience: experience, demands: SportDemandsTable.demands(sport: sport, position: a.position),
                 goals: (a.goals ?? []).compactMap(Capacity.fromGoal), practice: practice(n), gameToday: gameOn(n),
                 daysToNextGame: next, daysSinceLastGame: last, readiness: readiness, soreLegs: n == 0 && t.soreLegs == true,
                 painAreas: n == 0 ? hurting : [], illnessReturnDay: n == 0 ? t.illnessReturnDay : nil, examOrLongDay: false,
-                daysTrainedInARow: 0, availableMinutes: nil, recent: RecentLoad(days: []), reflection: nil, plannedGymDay: gymDay,
-                travelling: n == 0 && travelling, beforeSession: false, evening: false, twin: [], said: [])
+                daysTrainedInARow: inARow(before: n), availableMinutes: nil, recent: recent(before: n), reflection: nil, plannedGymDay: gymDay,
+                travelling: n == 0 && travelling, beforeSession: before, evening: busy ? !before : minute >= 18 * 60, twin: [], said: [])
             day.strengthAfterPractice = gymDay && day.practice != nil
             day.daysToKeyEvent = g.filter { $0.key && $0.n > n }.first.map { $0.n - n }
             day.context = context
@@ -237,6 +266,10 @@ final class Engine: @unchecked Sendable {
                 default: StarterRules.startsRightHere(finishedWorkouts: a.finished, experience: experience, daysSinceJoining: a.joinedDaysAgo, daysToNextGame: next)
                 }
             }
+            if let start = cal.dateInterval(of: .weekOfYear, for: date(n))?.start {
+                day.deloadWeek = Deload.isDeloadWeek(weekStart: start, anchor: date(-(a.joinedDaysAgo ?? 0)), phase: day.phase, calendar: cal)
+            }
+            day.practiceConfirmed = n == 0 && day.practice != nil && (t.practice == "hard" || t.practice == "light")
             day.event = words.event; day.events = words.events; day.eventPast = words.past; day.practiceWord = words.practice
             var since: [GymRegion: Int] = [:]
             if let v = a.lowerDaysAgo { since[.lower] = v + n }
@@ -249,7 +282,7 @@ final class Engine: @unchecked Sendable {
             gym.noMeaningfulFocus = advice.noMeaningfulFocus
             if let told = context.minutes, gym.length.minutes > told {
                 gym.length = GymLength.allCases.filter { $0.minutes <= told }.max { $0.minutes < $1.minutes } ?? .quick
-            }
+            } else if let told = context.minutes, told >= GymLength.full.minutes { gym.length = .full }
             day.gym = gym
             return day
         }
@@ -259,7 +292,7 @@ final class Engine: @unchecked Sendable {
             let day = trainingDay(n, gymDay: gymDay, placeNow: placeNow ?? t.placeNow)
             let decision = SessionPlanner.decide(day, requested: ask)
             guard decision.sessionType != .rest else { return nil }
-            let equipment: Set<String> = day.context.equipment ?? (n == 0 && travelling ? ["none"] : kitTags)
+            let equipment: Set<String> = day.context.equipment ?? (n == 0 && (travelling || t.noGym == true) || t.noGymOn?.contains(n) == true ? ["none"] : kitTags)
             let kit = AthleteKit(catalogue: e.catalogue, sport: sport, positionSlug: a.position, formatSlug: a.format, equipment: equipment,
                                  trainsUnderCoach: a.coach ?? false, contactsLeft: experience.contactCap(PlanGenerator.weeklyContactCap(age: a.age)),
                                  seed: "\(a.id ?? "demo")-\(DayKey.of(date(n), calendar: cal))")
@@ -268,8 +301,8 @@ final class Engine: @unchecked Sendable {
         }
 
         // MARK: The week (`WeeklyPlan.generate`)
-        func gymDays(weekOf n: Int) -> Set<Int> {
-            guard let sport else { return [] }
+        func week(of n: Int) -> [Int: GeneratedSession] {
+            guard let sport else { return [:] }
             let start = cal.dateInterval(of: .weekOfYear, for: date(n))!.start
             let position = a.position.flatMap { slug in sport.positions.first { $0.slug == slug }?.qualityProfile }
             let input = PlanGeneratorInput(
@@ -279,28 +312,48 @@ final class Engine: @unchecked Sendable {
                 sportSlug: a.sport, positionSlug: a.position, formatSlug: a.format,
                 sessionsPerWeek: a.gymDays ?? (seasonUnknown ? StarterRules.unknownSeasonGymDays : nil), experience: experience)
             let gameDays = games.map { date($0.n) }
-            let isPractice: (Date) -> Bool = { practiceOn(offset($0)) }
-            let tapered = TaperApplier.apply(to: PlanGenerator.generate(input), competitions: gameDays.filter { $0 >= today }, contactLevel: sport.contactLevel, calendar: cal)
+            let tapered = TaperApplier.apply(to: PlanGenerator.generate(input), competitions: ProGate.competitionsForTaper(gameDays, isPro: a.pro ?? false, now: max(date(n), now), calendar: cal),
+                                             contactLevel: sport.contactLevel, calendar: cal)
             let freed = (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: start) }.filter { d in
                 let o = offset(d); return o >= 0 && a.practiceDays.contains(cal.component(.weekday, from: d)) && !practiceOn(o)
             }
-            guard var week = WeekPlacement.align(tapered, isPracticeDay: isPractice, preferredDays: freed, gameDays: gameDays,
-                                                 isDryLandDay: { _ in false }, isHardPracticeDay: { practice(offset($0)) == .hard }, calendar: cal) else { return [] }
-            if let joined = a.joinedDaysAgo, let at = cal.date(byAdding: .day, value: -joined, to: now), cal.isDate(at, equalTo: start, toGranularity: .weekOfYear) {
-                week = WeekPlacement.joinWeek(week, joined: at, isNew: experience == .beginner, isPracticeDay: isPractice, gameDays: gameDays, calendar: cal)
+            for day in t.busyOn ?? [] where !BusyDays.contains(date(day), calendar: cal) { BusyDays.toggle(date(day), calendar: cal) }
+            defer { for day in t.busyOn ?? [] where BusyDays.contains(date(day), calendar: cal) { BusyDays.toggle(date(day), calendar: cal) } }
+            // `notHere`: freed days that can't hold a gym session, placed as if practice were still on there.
+            func place(_ notHere: [Date]) -> GeneratedWeek? {
+                let isPractice: (Date) -> Bool = { practiceOn(offset($0)) || notHere.contains($0) }
+                var week = WeekPlacement.align(tapered, isPracticeDay: isPractice, preferredDays: freed.filter { !notHere.contains($0) }, gameDays: gameDays,
+                                               isDryLandDay: { _ in false }, isHardPracticeDay: { practice(offset($0)) == .hard }, calendar: cal)
+                if let joined = a.joinedDaysAgo, let at = cal.date(byAdding: .day, value: -joined, to: now), cal.isDate(at, equalTo: start, toGranularity: .weekOfYear) {
+                    week = week.map { WeekPlacement.joinWeek($0, joined: at, isNew: experience == .beginner, isPracticeDay: isPractice, gameDays: gameDays, calendar: cal) }
+                }
+                return BusyDays.moveOff(week, isPracticeDay: { practiceOn(offset($0)) }, gameDays: gameDays, calendar: cal)
             }
-            return Set(week.sessions.map { offset($0.date) })
+            func built(_ w: GeneratedWeek) -> GeneratedWeek {
+                GeneratedWeek(phase: w.phase, weekStart: w.weekStart, sessions: w.sessions.map { planned in
+                    guard var s = plannedSession(offset(planned.date))?.0 else { return planned }
+                    s.slot = planned.slot; return s
+                })
+            }
+            guard let aligned = place([]) else { return [:] }
+            var week = built(aligned)
+            let easy = week.sessions.filter { s in freed.contains { cal.isDate($0, inSameDayAs: s.date) } && WeekPlacement.isEasy(s) }
+            if !easy.isEmpty, let usual = place(easy.map { cal.startOfDay(for: $0.date) }) { week = WeekPlacement.giveBack(built(usual), easy: easy, calendar: cal) }
+            if Deload.isDeloadWeek(weekStart: start, anchor: date(-(a.joinedDaysAgo ?? 0)), phase: week.phase, calendar: cal) { week = Deload.apply(to: week) }
+            return Dictionary(week.sessions.map { (offset($0.date), $0) }) { first, _ in first }
         }
 
         func plannedSession(_ n: Int) -> (GeneratedSession, TrainingDay)? {
             let beside = gameOn(n - 1) || gameOn(n + 1)
-            let here = n == 0 && a.finished != nil && trainingDay(0, gymDay: true, placeNow: t.placeNow).rightHere
+            // `daysToNextGame` isn't asked here, as in the app's week.
+            let here = n == 0 && a.finished != nil && (t.placeNow == "here" || t.placeNow == nil && StarterRules.startsRightHere(
+                finishedWorkouts: a.finished, experience: experience, daysSinceJoining: a.joinedDaysAgo, daysToNextGame: nil))
             return build(practiceOn(n) ? .afterPractice : beside || here ? nil : .gymDevelopment, n, gymDay: true)
         }
 
         /// `TodayEngine.todaysPick`.
         func pick(gymDay: Bool, placeNow: String? = nil) -> (GeneratedSession, TrainingDay)? {
-            guard status != .sick, status != .paused, !gameOn(0), t.cantTrain != true, evaluation.decision.allowsAddedTraining else { return nil }
+            guard status != .sick, status != .paused, !gameOn(0), t.cantTrain != true, t.busyOn?.contains(0) != true, evaluation.decision.allowsAddedTraining else { return nil }
             let built: (GeneratedSession, TrainingDay)?
             if travelling { built = build(.travel, 0, gymDay: gymDay, placeNow: placeNow) }
             else if practiceOn(0) { built = build(gymDay ? .afterPractice : nil, 0, gymDay: gymDay, placeNow: placeNow) }
@@ -354,15 +407,14 @@ final class Engine: @unchecked Sendable {
 
         func run() -> PlanOut {
             let count = r.days ?? 7
-            var planned = gymDays(weekOf: 0)
-            planned.formUnion(gymDays(weekOf: 7).filter { $0 >= 0 })
-            if count > 8 { planned.formUnion(gymDays(weekOf: 14)) }
-            let todayGym = planned.contains(0)
+            var planned: [Int: GeneratedSession] = [:]
+            for ahead in stride(from: 0, through: max(7, count - 1 + 6), by: 7) { planned.merge(week(of: ahead)) { first, _ in first } }
+            let todayGym = planned[0] != nil
             let todayPick = pick(gymDay: todayGym)
             var days: [DayOut] = []
             for n in 0..<count {
                 let d = date(n)
-                let built = n == 0 ? todayPick : planned.contains(n) && !gameOn(n) ? plannedSession(n) : nil
+                let built = n == 0 ? todayPick : gameOn(n) ? nil : planned[n].map { ($0, trainingDay(n, gymDay: true, placeNow: nil)) }
                 let f = DateFormatter(); f.locale = AppLanguage.locale; f.timeZone = cal.timeZone
                 f.dateFormat = "EEEE"; let name = f.string(from: d); f.dateFormat = "EEE"; let short = f.string(from: d).replacingOccurrences(of: ".", with: "")
                 f.setLocalizedDateFormatFromTemplate("dMMM"); let label = f.string(from: d)
@@ -386,7 +438,7 @@ final class Engine: @unchecked Sendable {
 
             let homeParts = home(days, todayPick, easy?.0.estimatedMinutes, todayGym)
             return PlanOut(phase: PhaseCalculator.phase(today: today, seasonStart: season.start, seasonEnd: season.end).rawValue, today: out(todayPick), other: out(other), easy: out(easy), days: days,
-                           page: PageOut(title: page.title, line: page.line, card: page.card, button: page.button, action: "\(page.action)", link: page.link, otherRow: page.otherRow),
+                           page: PageOut(title: page.title, line: page.line, card: page.card, button: page.button, action: "\(page.action)", link: page.link, linkAction: page.link == nil ? nil : "\(page.linkAction)", otherRow: page.otherRow),
                            home: homeParts.card, list: homeParts.list, hidden: homeParts.hidden, change: homeParts.change, words: wordsOut(), held: hold.map { "\($0.reason)" }, gate: evaluation.decision.rawValue)
         }
 
@@ -413,9 +465,10 @@ final class Engine: @unchecked Sendable {
             if practiceOn(0) { f.practice = .init(start: a.practiceStart, answered: t.practiceAnswered ?? false) }
             f.games = (a.games ?? []).filter { $0.inDays == 0 }.map { .init(id: "g", start: $0.start, allDay: false, rated: $0.rated ?? false, putOff: $0.later ?? false) }
             if f.games.isEmpty, gameOn(0) { f.games = [.init(id: "g")] }
-            if let p, isTraining(p) || p.0.decision?.sessionType == .primer || p.0.decision?.sessionType == .recovery {
+            if let p, !p.0.items.isEmpty {
                 f.workout = .init(title: p.0.title, minutes: p.0.estimatedMinutes, reasons: p.0.decision?.reasons ?? [],
                                   noEquipment: p.0.items.allSatisfy { (e.catalogue.item($0.itemSlug)?.equipment ?? []).filter { $0 != "none" }.isEmpty }, travel: travelling)
+                f.workout?.isEasy = p.0.decision?.sessionType == .mobility || p.0.decision?.sessionType == .recovery
             }
             f.noWorkoutBecauseOfPain = gymDay && p == nil && !hurting.isEmpty
             f.workoutDone = t.workoutDone ?? false
@@ -493,6 +546,42 @@ final class Engine: @unchecked Sendable {
         }.sorted { $0.name < $1.name }
     }
 
+    struct Refusal: Codable { var error: String; var what: [String] }
+
+    /// Everything in the question the planner has no meaning for: unknown words, unknown fields, impossible values.
+    func notUnderstood(_ r: Req, _ data: Data) -> [String] {
+        let a = r.athlete, t = r.today ?? Req.Today()
+        var out: [String] = []
+        func check(_ field: String, _ value: String?, _ known: [String]) { if let value, !known.contains(value) { out.append("\(field): \(value)") } }
+        if !packs.keys.contains(a.sport) || catalogue.sportsBySlug[a.sport] == nil { out.append("sport: \(a.sport)") }
+        if a.age < 13 || a.age > 100 { out.append("age: \(a.age)") }
+        check("experience", a.experience, TrainingExperience.allCases.map(\.rawValue))
+        check("place", a.place, SetupPlace.allCases.map(\.rawValue))
+        for extra in a.extras ?? [] { check("extras", extra, SetupPlace.extras + Array(SetupPlace.gym.kit)) }
+        check("phase", a.phase, ["IN_SEASON", "PRE_SEASON", "OFF_SEASON", "POST_SEASON", "given"])
+        for day in a.practiceDays + (a.gameWeekday.map { [$0] } ?? []) where !(1...7).contains(day) { out.append("weekday: \(day)") }
+        for area in (t.pain ?? []) + (t.painOpen ?? []) + Array((t.painEasing ?? [:]).keys) { check("pain", area, PainArea.allCases.map(\.rawValue)) }
+        check("painLevel", t.painLevel, PainLevel.allCases.map(\.rawValue))
+        check("illness", t.illness, IllnessAnswer.allCases.map(\.rawValue))
+        check("status", t.status, ["normal", "sick", "paused", "travel", "holiday"])
+        check("practice", t.practice, ["off", "light", "normal", "hard"])
+        check("readiness", t.readiness, ["low", "belowNormal", "normal", "good"])
+        check("placeNow", t.placeNow, ["here", "gym"])
+        // A field with a typo would be dropped by the decoder without a word.
+        func lost(_ asked: Any, _ read: Any?, _ at: String) {
+            if let asked = asked as? [String: Any] {
+                for (key, value) in asked where !(value is NSNull) {
+                    guard let read = (read as? [String: Any])?[key] else { out.append("field: \(at)\(key)"); continue }
+                    lost(value, read, at + key + ".")
+                }
+            } else if let asked = asked as? [Any], let read = read as? [Any], asked.count == read.count {
+                for (one, other) in zip(asked, read) { lost(one, other, at) }
+            }
+        }
+        if let asked = try? JSONSerialization.jsonObject(with: data), let again = try? JSONEncoder().encode(r) { lost(asked, try? JSONSerialization.jsonObject(with: again), "") }
+        return out.sorted()
+    }
+
     func call(_ name: String, _ data: Data) throws -> Data {
         let enc = JSONEncoder(), dec = JSONDecoder()
         switch name {
@@ -510,8 +599,17 @@ final class Engine: @unchecked Sendable {
             let n = try dec.decode(N.self, from: data[data.startIndex..<split])
             packs[n.name] = Data(data[(split + 1)...])
             return Data("{}".utf8)
+        case "release": release = try dec.decode(KnowledgeRelease.self, from: data); rebuildCatalogue(); return Data("{}".utf8)
+        case "about":
+            struct A: Codable { var items: Int; var packs: [String]; var release: String?; var withdrawn: Int?; var rulesOff: Int? }
+            return try enc.encode(A(items: catalogue.itemsBySlug.count, packs: packs.keys.sorted(), release: release?.release,
+                                    withdrawn: release?.quarantinedItems.count, rulesOff: release?.disabledRules.count))
         case "ready": rebuildCatalogue(); return Data("{\"items\":\(catalogue.itemsBySlug.count)}".utf8)
-        case "plan": return try enc.encode(Run(self, dec.decode(Req.self, from: data)).run())
+        case "plan":
+            let asked = try dec.decode(Req.self, from: data), not = notUnderstood(asked, data)
+            // An answer this planner doesn't know must never turn into a plan that quietly leaves it out ("lower back" → no pain).
+            guard not.isEmpty else { return try enc.encode(Refusal(error: "not understood", what: not)) }
+            return try enc.encode(Run(self, asked).run())
         case "tell": return try enc.encode(tell(dec.decode(TellReq.self, from: data)))
         case "sports": return try enc.encode(sports())
         default: return Data("{\"error\":\"unknown\"}".utf8)
@@ -523,17 +621,29 @@ enum StarterReasonList { static func of(_ d: SessionDecision) -> [String] { Star
 
 private nonisolated(unsafe) var last = Data()
 
-@_expose(wasm, "athle_alloc") @_cdecl("athle_alloc")
+#if os(WASI)
+@_expose(wasm, "athle_alloc")
+#endif
+@_cdecl("athle_alloc")
 public func athleAlloc(_ n: Int32) -> UnsafeMutableRawPointer { UnsafeMutableRawPointer.allocate(byteCount: Int(max(n, 1)), alignment: 8) }
-@_expose(wasm, "athle_free") @_cdecl("athle_free")
+#if os(WASI)
+@_expose(wasm, "athle_free")
+#endif
+@_cdecl("athle_free")
 public func athleFree(_ p: UnsafeMutableRawPointer) { p.deallocate() }
 /// name and JSON in, length of the answer out; the answer is copied with `athle_read`.
-@_expose(wasm, "athle_call") @_cdecl("athle_call")
+#if os(WASI)
+@_expose(wasm, "athle_call")
+#endif
+@_cdecl("athle_call")
 public func athleCall(_ n: UnsafeRawPointer, _ nl: Int32, _ p: UnsafeRawPointer, _ pl: Int32) -> Int32 {
     let name = String(decoding: UnsafeRawBufferPointer(start: n, count: Int(nl)), as: UTF8.self)
     let data = Data(bytes: p, count: Int(pl))
     do { last = try Engine.shared.call(name, data) } catch { last = Data("{\"error\":\"bad request\"}".utf8); print("athle:", name, error) }
     return Int32(last.count)
 }
-@_expose(wasm, "athle_read") @_cdecl("athle_read")
+#if os(WASI)
+@_expose(wasm, "athle_read")
+#endif
+@_cdecl("athle_read")
 public func athleRead(_ p: UnsafeMutableRawPointer) { last.withUnsafeBytes { p.copyMemory(from: $0.baseAddress!, byteCount: $0.count) } }

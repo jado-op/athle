@@ -1,0 +1,54 @@
+name: parity-app
+
+# What the real iPhone app decides for the synthetic athletes of tools/browser-planner/parity, written down for the comparison
+# with the experimental browser planner. A simulator, made-up athletes, a read-only token: no secrets, no signing, no server.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-2b-**']
+    paths:
+      - '.github/workflows/parity-app.yml'
+      - 'tools/browser-planner/parity/PlannerParityTests.swift'
+      - 'tools/browser-planner/parity/athletes.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parity-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  answers:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env: {TZ: UTC}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Use the newest Xcode
+        run: |
+          newest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          if [ -n "$newest" ]; then sudo xcode-select -s "$newest/Contents/Developer"; fi
+          xcodebuild -version
+      - uses: actions/setup-node@v4
+        with: {node-version: '20'}
+      - run: brew install xcodegen
+      - run: cd content && npm ci && npm run build
+      - run: cp tools/browser-planner/parity/PlannerParityTests.swift app/ATHLETests/Sources/ && node tools/browser-planner/parity/athletes.mjs > tools/browser-planner/parity/cases.json
+      - run: cd app && xcodegen generate --spec project.yml
+      - name: Ask the app
+        working-directory: app
+        run: |
+          set -o pipefail
+          UDID=$(xcrun simctl list devices available | grep -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}' | head -1)
+          TEST_RUNNER_TZ=UTC xcodebuild test -project ATHLE.xcodeproj -scheme ATHLE -destination "id=$UDID" -only-testing:ATHLETests/PlannerParityTests CODE_SIGNING_ALLOWED=NO \
+            | grep -E 'error:|passed|failed|Executed|crash' | tail -40
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app-answers
+          path: |
+            tools/browser-planner/parity/answers
+            tools/browser-planner/parity/cases.json
+          retention-days: 30

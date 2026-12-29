@@ -131,7 +131,7 @@ Where does it hurt?|Wo tut es weh?
 Head|Kopf
 Chest|Brust
 Shoulder|Schulter
-Lower back|Unterer Rücken
+Upper or lower back|Oberer oder unterer Rücken
 Hip|Hüfte
 Knee|Knie
 Ankle or foot|Knöchel oder Fuß

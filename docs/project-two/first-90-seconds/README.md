@@ -65,8 +65,8 @@ What to say, what to ask and when each concept is dropped is on the page under "
 No athlete, no real iPhone, no VoiceOver, no one-handed use, no native German reader, five languages missing. The planner's branch still has failing tests.
 
 ## Build it again
-You need a checkout of the app with its content built.
-1. `bridge/`: put the files of `tools/engine-sources.sh` and the generated files next to `Bridge.swift` in `Sources/athle`, then `build.sh` in the `swift:6.2` image with the WebAssembly SDK.
-2. `node tools/pack-engine.mjs`, `node tools/data.mjs <checkout> page/data`.
+The planner and the page's data come from [tools/browser-planner](../../../tools/browser-planner/README.md).
+1. `sh tools/browser-planner/build.sh <work folder> docs/project-two/first-90-seconds/page`
+2. `node tools/browser-planner/parity/parity.mjs engines …` must say that both builds answer the same.
 3. Serve `page/` on port 8123. `node tools/measure.mjs <measured> <answers> en` (and `de`), then `merge.mjs` and `numbers.mjs`.
 4. `node tools/shots.mjs <folder>`, `node tools/film.mjs <folder> <A|B|C|D|D2|home>`, `node tools/home.mjs`.

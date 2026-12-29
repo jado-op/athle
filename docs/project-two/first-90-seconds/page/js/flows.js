@@ -196,7 +196,7 @@ export function compare(a, b) {
 }
 
 // ---- Before the workout: the two safety questions. Nothing is chosen in advance, nothing can be skipped.
-const AREAS = [['head', 'Head'], ['chest', 'Chest'], ['shoulder', 'Shoulder'], ['lower back', 'Lower back'], ['hip', 'Hip'], ['knee', 'Knee'], ['ankle', 'Ankle or foot']];
+const AREAS = [['head', 'Head'], ['chest', 'Chest'], ['shoulder', 'Shoulder'], ['back', 'Upper or lower back'], ['hip', 'Hip'], ['knee', 'Knee'], ['ankle', 'Ankle or foot']];
 routes.safe = () => {
   const s = (D.safe ??= {}), done = s.pain != null && s.ill != null && (!s.pain || s.area);
   const pick = (k, v) => { s[k] = v; if (k === 'pain' && !v) delete s.area; store(); draw(); };
