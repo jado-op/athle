@@ -1,0 +1,3 @@
+// Joins recorded planner answers into one file the page reads first. Usage: node merge.mjs <out.json> <in.json>...
+import fs from 'node:fs'; const [out, ...files] = process.argv.slice(2), all = Object.assign({}, ...files.map((f) => JSON.parse(fs.readFileSync(f))));
+fs.writeFileSync(out, JSON.stringify(all)); console.log(Object.keys(all).length, 'answers', fs.statSync(out).size);

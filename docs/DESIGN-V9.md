@@ -12,6 +12,10 @@ athlete touches are built together: a feature without an intended experience isn
 **ATHLE feels** intelligent, premium, athletic, calm, precise, personal, alive and effortless, and is recognizable without its logo.
 Not: a generic fitness dashboard, cards inside cards, gradients without a job, numbers nobody uses, an interface that looks generated.
 
+**Utility or discovery** ([vision](VISION.md#attention), P11): decide first which one it is. Utility ends as soon as the athlete has what they came for: count the
+taps, words and decisions, and let it end by itself. Discovery is the athlete's choice: it never stands in the way of utility and never asks for a return visit.
+Every experiment names the athlete outcome it should improve. Time in the app is not one.
+
 **Before the code**, answer in one line each: the athlete's problem · what they want · what they already understand · what must be clear at once ·
 which information is really needed · the most natural way to do it · what can go · whether something fundamentally better exists.
 Picture the ideal interaction first; then find the simplest way to build it. For a major new experience, make two or three *different*
