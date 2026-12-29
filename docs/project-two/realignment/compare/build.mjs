@@ -39,7 +39,7 @@ ${have.length ? `<section class="area"><h2>In motion</h2><p class="say">Recorded
 <section class="area plain"><h2>What these pictures can and can’t say</h2><ul>
 <li>The app pictures show one invented athlete: Maya, 16, soccer midfielder, a knee that still hurts. Most show a game in three days. The prototype’s Home and week use the same athlete, sport, practice days, knee and game.</li>
 <li>The other prototype pictures show other invented athletes, because those moments need a different day.</li>
-<li>Pictures of our branch and of Jacob’s own version are from 25 and 28 December. A new set is waiting for one of GitHub’s Mac computers. Where our branch “looks like the live version”, the code of that page is unchanged or only repaired inside.</li>
+<li>Pictures of our branch are from 25 and 28 December; a new set is waiting for one of GitHub’s Mac computers. Jacob’s own version was photographed on 29 December (the phone’s clock already said the 30th), except Workout and the bar (25 December), because the new set fell on a day whose training was already done. Where our branch “looks like the live version”, the code of that page is unchanged or only repaired inside.</li>
 <li>No athlete has used any of this yet. “Strongest” is our judgment, not a test result.</li>
 <li>Nothing here is on master, released or deployed.</li></ul></section></main>
 <dialog><button type="button" class="close" aria-label="Close">×</button><button type="button" class="prev" aria-label="Previous picture">←</button><figure><img alt=""><figcaption></figcaption></figure><button type="button" class="next" aria-label="Next picture">→</button></dialog>

@@ -201,6 +201,7 @@ Every meaningful difference between our branch (`930e734`) and the combined bran
 - Real problem: yes.
 - Against our roadmap: none
 - New problems it brings: Still misread: German "Training" with "ich spiele Fußball", "Abfahrt 8:00, Anpfiff 10:30", a moved date, "Monday through Thursday".
+- Who built it: both sessions, separately. Jacob's version alone already reads "practice was cancelled and I only have 25 minutes" as two changes; only ours shows the new workout before saving.
 - Decision: Essential for "Tell ATHLE once". Next step is a fixed set of real sentences to test against.
 
 **One text for widget, Lock Screen, Siri and Watch** · RETAIN · Outside the app · `O01 = H2-45`
@@ -539,7 +540,7 @@ Every meaningful difference between our branch (`930e734`) and the combined bran
 
 **One-page lessons and the new Campus page** · ADAPT · Campus · `H2-26`
 
-- What changed: A lesson is one page to scroll instead of cards; Campus leads with one lesson.
+- What changed: A lesson is one page to scroll instead of cards; Campus leads with one lesson. The calm Campus page is only in the combined app: Jacob's own version still has the old one.
 - Why: Cards were slow to get through.
 - Real problem: partly: faster, but recall questions carry the learning.
 - Against our roadmap: Project 6 wants learning tied to the athlete, not only shorter reading.

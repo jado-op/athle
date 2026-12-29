@@ -9,7 +9,7 @@ export const WHO = {
 };
 export const KIND = { app: 'Real app', proto: 'Prototype, real planner', drawn: 'Drawing, invented content', idea: 'Idea, not built', same: 'No difference' };
 const s = (like, note) => ({ kind: 'same', like, note });
-const redesign = s('both', 'Jacob’s own version of this screen. The combined app took it over unchanged.');
+const redesign = s('both', 'Photographed in both: the combined app shows Jacob’s page.');
 
 export const AREAS = [
   { id: 'home', name: 'Home', say: 'The redesign’s single card is the best start. The living week gives it a face of its own.',
@@ -41,7 +41,7 @@ export const AREAS = [
     keep: 'Title, minutes and one reason. “See exercises”.', remove: '“Lighter load” without a comparison. The push-up chart above today’s training.', improve: 'One reason in plain sight, the rest one tap away.', rebuild: 'The week: seven real rows instead of tiles cut off at the edge.' },
   { id: 'change', name: 'Changing a day', say: 'This one is ours, and it is the heart of ATHLE: see the change before deciding.',
     v: { live: { kind: 'idea', note: 'Not there. The live version changes the plan first and shows it afterwards.' },
-      ours: { kind: 'app', img: 'change-ours', note: 'Shows the new workout beside the old one, marked “not saved yet”. The page asks many things at once.' }, jacob: { kind: 'idea', note: 'Not there. The redesign had a list of changes without a preview.' },
+      ours: { kind: 'app', img: 'change-ours', note: 'Shows the new workout beside the old one, marked “not saved yet”. The page asks many things at once.' }, jacob: { kind: 'app', img: 'change-jacob', note: 'A clear list of the next seven days to change. The new workout isn’t shown beside the old one before deciding.' },
       both: { kind: 'app', img: 'change-both', note: 'Our preview in the redesign.' },
       next: { kind: 'proto', img: 'change-next', note: 'The change shows in the week itself. Here a knee starts to hurt: what was planned stays readable, and later workouts turn into open questions.' } },
     keep: '“Not saved yet”. “Use this plan”. Undo.', remove: 'Our row of eleven buttons on one page.', improve: 'Say in one sentence what stays the same.', rebuild: 'From a form to the living week.' },
@@ -55,9 +55,9 @@ export const AREAS = [
       both: { kind: 'app', img: 'twin-both', note: 'Words before numbers: “Low”, “Legs tired”. The knee comes up twice before the first reading.' },
       next: { kind: 'drawn', img: 'twin-next', note: 'One sentence from the athlete’s own training, then what it changes in the plan.' } },
     keep: 'Words first. Every number compared only with the athlete’s own usual.', remove: 'The “Short / Full” switch. The same warning said several times.', improve: 'Missing data is said once, calmly.', rebuild: 'The page starts with what ATHLE learned and what follows from it. That is Project 5.' },
-  { id: 'campus', name: 'Campus', say: 'The calm version wins. The lesson should come from the athlete’s day.',
-    v: { live: { kind: 'app', img: 'campus-live', note: '“5 of 116 lessons learned”, four loud tiles, several ways in.' }, ours: s('live', 'New lessons and corrected sources. The page looks the same.'), jacob: redesign,
-      both: { kind: 'app', img: 'campus-both', note: 'One lesson, one review, four quiet topics.' },
+  { id: 'campus', name: 'Campus', say: 'The calm page wins, and only the combined app has it. The lesson should come from the athlete’s day.',
+    v: { live: { kind: 'app', img: 'campus-live', note: '“5 of 116 lessons learned”, four loud tiles, several ways in.' }, ours: s('live', 'New lessons and corrected sources. The page looks the same.'), jacob: { kind: 'app', img: 'campus-jacob', note: 'Still the old loud page, now with words in the bar.' },
+      both: { kind: 'app', img: 'campus-both', note: 'One lesson, one review, four quiet topics. Begun in work of Jacob’s that was paused before the redesign was joined.' },
       next: { kind: 'drawn', img: 'campus-next', note: 'One idea at a time, tied to something that just happened.' } },
     keep: 'One lesson on top. Quiet topics. Lessons waiting for a professional stay closed.', remove: 'Counting lessons.', improve: 'Say why this lesson is here today.', rebuild: 'The link between a day and a lesson. That is Project 6.' },
   { id: 'progress', name: 'Progress', say: 'A calendar with dots is a record, not progress. Nobody has solved this yet.',
@@ -70,10 +70,10 @@ export const AREAS = [
       both: { kind: 'app', img: 'games-both', note: 'Adding a game takes less: likely days first, the opponent optional. We have no picture of the overview page in this version.' },
       next: { kind: 'proto', img: 'games-next', note: 'The day before a game, Home itself changes. No extra page needed.' } },
     keep: 'Likely days first when adding a game.', remove: 'The chance slider. It changes nothing in the plan.', improve: 'The list until the game must match what the plan really does.', rebuild: 'The way to a big day as part of the living week. That is Project 4.' },
-  { id: 'tell', name: 'Tell ATHLE', say: 'Our understanding in Jacob’s simpler page. Together they are better than either.',
+  { id: 'tell', name: 'Tell ATHLE', say: 'Both of us taught it to understand, separately. Jacob’s page is simpler, our preview comes before saving.',
     v: { live: { kind: 'app', img: 'tell-live', note: '“My practice was cancelled and I only have 25 minutes”: nothing understood.' },
-      ours: { kind: 'app', img: 'tell-ours', note: 'The same sentence: two changes understood, then the preview.' }, jacob: { kind: 'idea', note: 'We have no picture of the redesign alone. Its new page is the one in the combined app.' },
-      both: { kind: 'app', img: 'tell-both', note: 'Shorter page and a clear question: “Did we get this right?”' },
+      ours: { kind: 'app', img: 'tell-ours', note: 'The same sentence: two changes understood, then the preview.' }, jacob: { kind: 'app', img: 'tell-jacob', note: 'Understands both changes too, on a shorter page. Then it saves, without showing the new workout first.' },
+      both: { kind: 'app', img: 'tell-both', note: 'Jacob’s page and question, “Did we get this right?”. Then our preview: “See what changes”.' },
       next: { kind: 'proto', img: 'tell-next', note: 'The same reading can help in the first setup: what was understood is underlined, and each part can be changed. Tapping stays possible.' } },
     keep: 'Two changes in one sentence. The question before anything happens. Everything stays on the phone.', remove: 'Long instructions above the field.', improve: '“Mon Wed Fri practice” isn’t understood yet.', rebuild: null },
   { id: 'settings', name: 'Me and settings', say: 'Jacob sorted this well. One switch is too many.',
