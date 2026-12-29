@@ -41,10 +41,17 @@ function cut(name, from) {
   if (at < 0 || end < 0) throw new Error(`${name}: "${from.trim()}" not found`);
   return s.slice(at, end) + (from.startsWith(' ') ? '\n    }\n' : '\n}\n');
 }
-const busy = cut('DayStatus.swift', 'public enum BusyDays {').replaceAll('for: .now)', 'for: BrowserClock.now)').replaceAll('Date()', 'BrowserClock.now').replaceAll('UserDefaults = .day', 'UserDefaults = .standard');
+const busy = cut('DayStatus.swift', 'public enum BusyDays {').replaceAll('for: .now)', 'for: BrowserClock.now)').replaceAll('Date()', 'BrowserClock.now').replaceAll('UserDefaults = .day', 'MemoryDefaults = .shared');
 fs.writeFileSync(path.join(dir, 'CutFromApp.swift'), `import Foundation
 /// The page's "now": the prototype's day, not the computer's.
 public enum BrowserClock { public nonisolated(unsafe) static var now = Date() }
+/// Days off live in memory: the browser's UserDefaults crashes when a list is saved in it. Nothing is kept between questions anyway.
+public final class MemoryDefaults: @unchecked Sendable {
+    public static let shared = MemoryDefaults()
+    private var lists: [String: [String]] = [:]
+    public func stringArray(forKey key: String) -> [String]? { lists[key] }
+    public func set(_ value: [String], forKey key: String) { lists[key] = value }
+}
 ${busy}
 public enum ProGate {
 ${cut('ProGate.swift', '    public static func competitionsForTaper(')}}

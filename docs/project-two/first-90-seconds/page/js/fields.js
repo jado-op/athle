@@ -76,7 +76,7 @@ const place = {
 export function request(extra = {}, days = 14) {
   const b = birth(), wds = [...D.practice].sort();
   return { now: NOW, days, athlete: { id: 'p2-' + (D.who ?? 'you'), sport: D.sport ?? 'soccer', age: b?.age ?? 16, experience: D.experience ?? 'beginner', place: D.place ?? 'none', extras: D.extras, practiceDays: wds,
-    games: D.weekly ? [] : D.games.map((n) => (typeof n === 'number' ? { inDays: n } : n)), gameWeekday: D.weekly && D.games.length ? weekday(D.games[0].inDays ?? D.games[0]) : undefined, goals: D.goals, phase: D.phase, finished: 0, joinedDaysAgo: 0 }, today: { ...D.today, ...extra } };
+    games: D.weekly ? [] : D.games.map((n) => (typeof n === 'number' ? { inDays: n } : n)), gameWeekday: D.weekly && D.games.length ? weekday(D.games[0].inDays ?? D.games[0]) : D.gameWeekday, goals: D.goals, phase: D.phase, position: D.position, finished: 0, joinedDaysAgo: 0 }, today: { ...D.today, ...extra } };
 }
 export const plans = { now: null, key: '', words: null };
 /** Asks for the plan of what is known now and redraws once it is there. Older answers that arrive late are dropped. */

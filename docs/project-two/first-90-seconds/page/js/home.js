@@ -5,15 +5,16 @@ import { D, routes, go, back, draw, btn, link, h1, round, chip, choice, phone } 
 import { MOMENTS, PEOPLE } from './moments.js';
 import { compare, main, amount } from './flows.js';
 import { request, plans } from './fields.js';
+import { homeWeek } from './living.js';
 
 export const H = { key: 'ordinary', idea: true, extra: null };
 export const moment = () => (H.key === 'mine' ? H.mine : MOMENTS.find((m) => m[0] === H.key));
 /** The way in ends here: Home with the athlete's own answers, and nothing left to do. */
-phone.finish = () => {
+phone.finish = (how = 'on') => {
   const { now, athlete, today } = request();
   Object.assign(H, { key: 'mine', extra: null, try: null, away: false, mine: ['mine', '', null, { now, athlete: { ...athlete, finished: D.setDone ? 1 : 0 }, days: 8, today: { ...today, isFirstDay: true, checkInSkipped: true, usualDayKnown: false, ...(D.setDone ? { workoutDone: true, firstWorkoutFinished: true } : {}), ...held() } }, [], D.remind ? { note: D.remind === 'after' ? 'ATHLE reminds you when practice is over.' : ['ATHLE reminds you on %@.', D.remind] } : {}] });
   const w = D.setDone && !D.easy ? plans.now?.today ?? plans.last?.today : null; H.done = w ? { title: w.title, minutes: w.minutes } : null; // what was really done, not what would be planned now
-  phone.trail = ['home']; draw('on');
+  phone.trail = ['home']; draw(how);
 };
 const held = () => (D.safe?.pain || (D.safe?.ill && D.safe.ill !== 'no') ? { checkedIn: true, illness: D.safe.ill ?? 'no', ...(D.safe.pain && D.safe.area ? { pain: [D.safe.area], painLevel: 'some' } : {}) } : {});
 const got = {};
@@ -51,6 +52,7 @@ routes.home = () => {
     hm.painLine && h('div', { class: 'pain' }, icon('hurt', 20), h('span', {}, hm.painLine), link(t('Update'), () => go('h.differs'))),
     h('section', { class: 'aura ' + tone[hm.tone] + (paused ? ' paused' : '') }, h('p', { class: 'a-small' }, CLOCK() + (who ? ` · ${t('Hi %@', who)}` : '')), h('div', { class: 'a-main' }, h('div', {}, h('h1', { class: 'a-head', tabindex: '-1' }, hm.title), hm.line && h('p', { class: 'a-line' }, hm.line)), fig),
       hm.buttons.map((b) => btn(b.label, press(b.action), { k: 'act-' + b.action })), hm.link && link(hm.link.label, press(hm.link.action))),
+    H.key === 'mine' && homeWeek(),
     H.extra && h('p', { class: 'kept', role: 'status' }, icon('check', 18), t('Changed for today.'), link(t('Undo'), () => { H.extra = null; draw(); })),
     !H.extra && m[5]?.note && h('p', { class: 'kept', role: 'status' }, icon(H.key === 'mine' ? 'bell' : 'edit', 18), t(...[m[5].note].flat()), link(t('Undo'), () => { if (H.key === 'mine') { m[5] = {}; } else H.away = true; draw(); })),
     pr?.row && h('button', { type: 'button', class: 'row-btn', 'data-k': 'diff', on: { click: () => go('h.differs') } }, pr.row, icon('next', 18)),

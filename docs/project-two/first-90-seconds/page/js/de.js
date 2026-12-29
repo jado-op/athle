@@ -142,6 +142,7 @@ Answer both questions first.|Erst beide Fragen beantworten
 Your team can't see this. Tell your coach yourself.|Dein Team sieht das nicht. Sag deinem Trainer selbst Bescheid.
 We changed it. It leaves out what hurts.|Wir haben es geändert. Was wehtut, bleibt draußen.
 Start|Starten
+Go to Home|Zur Startseite
 OK|OK
 becomes|wird zu
 Not today|Heute nicht
@@ -258,5 +259,77 @@ Back|Zurück
 Search|Suchen
 Stop|Beenden
 Step %@ of %@|Schritt %@ von %@
+Your week comes first. Training fits around it.|Deine Woche kommt zuerst. Das Workout passt sich an.
+Start with your sport|Los geht's mit deinem Sport
+What you said|Was du gesagt hast
+%@ years|%@ Jahre
+%@ after this week|%@ nach dieser Woche
+Say it|Sagen
+Your week in your own words|Deine Woche in deinen Worten
+Practice Tuesday and Thursday, game on Saturday.|Training Dienstag und Donnerstag, Spiel am Samstag.
+What are you adding?|Was trägst du ein?
+weekly|jede Woche
+once|einmal
+not sure|unsicher
+off|fällt aus
+open|frei
+%@ on 1 day|%@ an 1 Tag
+%@ on %@ days|%@ an %@ Tagen
+No fixed days. The whole week is open.|Keine festen Tage. Die ganze Woche ist frei.
+Every %@|Jeden %@
+Only this one|Nur diesmal
+Not sure yet|Noch unsicher
+Off this week|Diese Woche nicht
+Remove|Entfernen
+You train at home with what you have.|Du trainierst zu Hause mit dem, was da ist.
+Not read: “%@”|Nicht gelesen: „%@“
+Not right|Stimmt nicht
+Tap the days|Tage antippen
+No days found in that. Try “Practice Tuesday, game Saturday”, or tap the days.|Darin sind keine Tage. Schreib zum Beispiel „Training Dienstag, Spiel Samstag“ oder tippe die Tage an.
+Yes, only this week|Ja, nur diese Woche
+Yes, add it|Ja, eintragen
+Two answers, then your workouts go in.|Zwei Antworten, dann kommen deine Workouts rein.
+New to it|Neu dabei
+under 6 months|unter 6 Monate
+The basics|Grundlagen
+up to 2 years|bis 2 Jahre
+Regularly|Regelmäßig
+over 2 years|über 2 Jahre
+Where can you train?|Wo kannst du trainieren?
+with weights|mit Gewichten
+with what I have|mit dem, was da ist
+Gym|Gym
+Anywhere|Überall
+just my body|nur mein Körper
+See my week|Meine Woche ansehen
+New to lifting|Neu im Krafttraining
+Knows the basics|Grundlagen sitzen
+Lifts regularly|Trainiert regelmäßig
+Change your answer|Antwort ändern
+Your position or discipline|Deine Position oder Disziplin
+You can leave this open.|Das kann offen bleiben.
+It changes some exercises.|Das ändert einige Übungen.
+Made from your answers|Aus deinen Antworten
+Try a change|Ausprobieren
+Trying it out|Nur ausprobiert
+Change anything. Nothing is saved yet.|Ändere, was du willst. Noch ist nichts gespeichert.
+One workout changes.|Ein Workout ändert sich.
+%@ workouts change.|%@ Workouts ändern sich.
+Your workouts stay as they are.|Deine Workouts bleiben, wie sie sind.
+Next week|Nächste Woche
+no workout|kein Workout
+20 min today|Heute 20 min
+Later|Später
+ATHLE leaves this out until you know.|ATHLE plant das erst ein, wenn du es weißt.
+If it happens:|Wenn es stattfindet:
+If it happens, your workouts stay as they are.|Wenn es stattfindet, bleiben deine Workouts, wie sie sind.
+It's on|Findet statt
+It's off|Fällt aus
+%@ comes first. No workout that day.|%@ geht vor. An dem Tag kein Workout.
+%@ is your training that day.|%@ ist an dem Tag dein Training.
+Nothing planned. Rest is part of the week.|Nichts geplant. Pause gehört zur Woche.
+One page of sentences|Eine Seite mit Sätzen
+The living week|Die lebende Woche
+One week from the first page into Home. Tap or draw your days, see where training fits, try a change before it counts.|Eine Woche, von der ersten Seite bis Home. Tage antippen oder ziehen, sehen, wo Training passt, und Änderungen erst ausprobieren.
 `;
 export const DE = Object.fromEntries(lines.trim().split('\n').map((x) => x.split('|')));

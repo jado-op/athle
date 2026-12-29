@@ -28,7 +28,16 @@ export async function walk(p, { concept, who, lang = 'en', size = 'normal', text
     return { sport: D.sport ? D.sport === s.sport : null, experience: D.experience ? D.experience === s.experience : null, practice: D.practice.length || !s.practice.length ? set(D.practice, s.practice) : null, games: g.length || !s.games.length ? set(g.filter((x) => x < 7), s.games.filter((x) => x < 7)) : null, extras: D.extras.length || !s.extras ? set(D.extras, s.extras ?? []) : null }; }, say);
   let read = null;
   await shot('open'); let r;
-  for (let i = 0; i < 16; i++) {
+  if (concept === 'E') {
+    const go = async (name) => { await shot(name); await k('next'); await wait(420); };
+    await go('open-week'); await A.sport(); await go('sport'); await A.birthday(); await go('birthday');
+    for (let n = 0; n < 7; n++) if (say.practice.includes(((2 + n) % 7) + 1)) await k('day' + n);
+    if (say.games.length) await k('b-game');
+    for (const g of say.games) if (g < 7) { await k('day' + g); if (say.weekly) { await tap(p.locator(`${NOW}[data-k="tail${g}"]`)); await k('o-game-weekly'); } } else { await k('later-game'); await k('ev' + g); }
+    if (!say.practice.length && !say.games.length) await k('free');
+    await wait(450); await go('week'); await A.lifting(); await A.place(); await p.waitForFunction((n) => /fit|full|pass|voll/i.test(document.querySelector(n + 'h1')?.textContent), NOW, { timeout: 45000 }); await wait(500); await go('around'); r = 'plan';
+  }
+  for (let i = 0; i < 16 && r !== 'plan'; i++) {
     r = await here(); if (r === 'plan') break; const f = r.split('.')[1];
     if (f === 'count') { await calm(); await shot('countdown'); await main(); await wait(300); continue; }
     if (f === 'lines' && concept === 'C' && !read) { await calm(); read = await check(); await shot('read'); if (read.practice === false || read.games === false) { await k('l-week'); await A.week(); await shot('corrected'); } }
@@ -38,7 +47,8 @@ export async function walk(p, { concept, who, lang = 'en', size = 'normal', text
   }
   if (r !== 'plan') throw new Error(`stopped at ${r}`);
   await calm(); await wait(250); await shot('plan'); const plan = await p.evaluate(() => ({ taps: athle.count.taps, keys: athle.count.keys, pages: athle.count.pages, words: athle.count.words, answers: athle.count.answers }));
-  if (tries) { const chips = p.locator(NOW + '.chip[data-k^="t"]'); for (let i = 0; i < await chips.count(); i++) { await tap(chips.nth(i)); await p.waitForSelector('.try .cmp, .try .say', { timeout: 12000 }); await wait(400); if (!i) await shot('whatif'); if (tries !== 'all') break; } if (await p.locator(NOW + '.try').count()) await tap(p.locator(NOW + '.try .btn').first()); }
+  if (tries && concept === 'E') { await k('try'); await wait(400); await k('b-game'); await k('day4'); await wait(700); await shot('whatif'); await k('putback'); await wait(400); }
+  else if (tries) { const chips = p.locator(NOW + '.chip[data-k^="t"]'); for (let i = 0; i < await chips.count(); i++) { await tap(chips.nth(i)); await p.waitForSelector('.try .cmp, .try .say', { timeout: 12000 }); await wait(400); if (!i) await shot('whatif'); if (tries !== 'all') break; } if (await p.locator(NOW + '.try').count()) await tap(p.locator(NOW + '.try .btn').first()); }
   const before = await p.evaluate(() => athle.count.taps), rest = await p.evaluate(() => { const l = document.querySelector('.device .page:not(.leaving) [data-k=later]'); return !!l; });
   if (rest && !later) await tap(p.locator(NOW + '.foot .link').first()); else await k(rest ? 'later' : 'start'); await wait(350);
   if ((await here()) === 'safe') { await k('painfalse'); await k('illno'); await shot('safe'); await main(); await wait(350); await shot('set'); await main(); await wait(350); await shot('set-done'); await main(); }

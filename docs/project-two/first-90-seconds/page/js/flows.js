@@ -5,7 +5,7 @@ import { F, plans, plan, weekGrid, weekLine, request, answer, sportName, sportMo
 
 export const CONCEPTS = {
   R: { name: 'Rebuilt setup', first: 'r.welcome' }, A: { name: 'Fast and personal', first: 'a.welcome' }, B: { name: 'Solve my problem first', first: 'b.doors' },
-  C: { name: 'Tell ATHLE', first: 'c.say' }, D: { name: 'One page of sentences', first: 'd.welcome' },
+  C: { name: 'Tell ATHLE', first: 'c.say' }, D: { name: 'One page of sentences', first: 'd.welcome' }, E: { name: 'The living week', first: 'e.open' },
 };
 const logo = () => h('span', { class: 'logo', role: 'img', 'aria-label': 'ATHLE' });
 const bar = (i, n) => [phone.trail.length > 1 ? round('back', 'Back', back) : h('span', { class: 'round none' }), n > 1 ? steps(i, n) : h('span'), h('span', { class: 'round none' })];
@@ -18,7 +18,7 @@ const question = (f, i, n, to, o = {}) => () => {
   return { top: bar(i(), n()), cls: 'q', body: [h1(q.title()), q.hint?.() && h('p', { class: 'hint' }, q.hint()), q.view(o), f === 'birthday' && ok && small()],
     foot: btn(ok ? t(o.label ?? 'Next') : q.missing(), () => { answer(f); go(to()); }, { off: !ok, k: 'next' }) };
 };
-const small = () => h('div', { class: 'small legal' }, h('p', {}, set.lang === 'de' && birth()?.age < 16 ? t('Terms of Use · Privacy Policy') : t('By continuing you agree to the Terms of Use and the Privacy Policy.')), h('p', {}, t('General training information, not medical advice. Talk to your coach or athletic trainer before changing how you train. Stop and tell an adult if something hurts.')));
+export const small = () => h('div', { class: 'small legal' }, h('p', {}, set.lang === 'de' && birth()?.age < 16 ? t('Terms of Use · Privacy Policy') : t('By continuing you agree to the Terms of Use and the Privacy Policy.')), h('p', {}, t('General training information, not medical advice. Talk to your coach or athletic trainer before changing how you train. Stop and tell an adult if something hurts.')));
 const lifter = () => D.experience && D.experience !== 'beginner';
 
 // ---- Welcome pages

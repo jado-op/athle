@@ -54,3 +54,7 @@ tools/rig-render-mac/Package.resolved
 # Local agent tooling (worktrees hold full repo copies)
 .claude/
 .impeccable/
+
+# The browser planner and its data are built (tools/browser-planner), never committed
+/docs/project-two/first-90-seconds/page/engine
+/docs/project-two/first-90-seconds/page/data

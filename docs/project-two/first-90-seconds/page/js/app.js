@@ -4,12 +4,13 @@ import { D, phone, count, begin, go, draw, mount, resume, here, resetCount } fro
 import { CONCEPTS } from './flows.js';
 import { MOMENTS, PEOPLE } from './moments.js';
 import { H, moment } from './home.js';
+import { hookPainting } from './living.js';
 import { compare, journey, decide } from './docs.js';
 
 const VIEWS = { try: 'Try it', home: 'Home, 17 moments', compare: 'Compare', journey: 'Journey', decide: 'Decide' };
-const state = { view: 'try', concept: 'D', who: 'tom', fill: false };
+const state = { view: 'try', concept: 'E', who: 'tom', fill: false };
 const main = document.getElementById('main'), device = h('div', { class: 'device', role: 'group', 'aria-label': 'Phone' });
-phone.go = go; mount(device); phone.restart = () => restart();
+phone.go = go; mount(device); hookPainting(); phone.restart = () => restart();
 const dress = () => { device.className = `device ${set.size === 'small' ? 'small' : ''} ${set.text === 'big' ? 'big' : ''} ${set.theme === 'dark' ? 'dark' : ''} ${set.motion === 'reduced' ? 'still-motion' : ''}`; device.lang = set.lang === 'de' ? 'de' : 'en'; };
 
 function restart() {
@@ -19,11 +20,12 @@ function restart() {
   side();
 }
 /** Fills in an example athlete's answers, so a page can be looked at without typing. */
-function prefill() { const { say, birth } = PEOPLE[state.who]; Object.assign(D, { practice: [], games: [], extras: [] }, structuredClone(say), { birth: set.lang === 'de' ? birth.slice(2, 4) + birth.slice(0, 2) + birth.slice(4) : birth }); D.weekSure = true; draw('none'); }
+function prefill() { const { say, birth } = PEOPLE[state.who]; Object.assign(D, { practice: [], games: [], extras: [] }, structuredClone(say), { birth: set.lang === 'de' ? birth.slice(2, 4) + birth.slice(0, 2) + birth.slice(4) : birth }); D.weekSure = true; if (state.concept === 'E') { D.days = {}; D.later = []; for (let n = 0; n < 7; n++) if (say.practice.includes(((2 + n) % 7) + 1)) D.days[n] = { practice: 'weekly' }; for (const g of say.games) if (g > 6) D.later.push(g); else D.days[g] = { ...D.days[g], game: say.weekly ? 'weekly' : 'once' }; } draw('none'); }
 
 const group = (name, options, get, put) => [h('h2', {}, name), h('div', { class: 'set-row', role: 'group', 'aria-label': name }, options.map(([k, n]) => h('button', { type: 'button', 'aria-pressed': String(get() === k), 'data-set': k, on: { click: () => { put(k); dress(); draw('none'); side(); } } }, n)))];
 const left = h('div', { class: 'side', id: 'left' }), right = h('div', { class: 'side', id: 'right' });
 const ABOUT = {
+  E: 'One week from the first page into Home. Tap or draw your days, see where training fits, try a change before it counts.',
   R: 'For comparison: the seven pages of the rebuilt setup, recreated here with its own wording.',
   A: 'One question a page, only what the first plan needs. The plan appears under the week while the week is being filled in.',
   B: 'Starts with the reason someone opened the app. Each of the five doors asks only what it needs.',
@@ -33,13 +35,13 @@ const ABOUT = {
 /** On a narrow screen the list of concepts or moments sits below the phone, so this menu stands above it. */
 const quick = h('select', { class: 'quick', 'aria-label': 'Choose what the phone shows', on: { change: () => { if (state.view === 'home') { H.key = quick.value; H.idea = true; } else state.concept = quick.value; restart(); } } });
 function side() {
-  const home = state.view === 'home'; quick.replaceChildren(...(home ? MOMENTS.map((x) => [x[0], x[1]]) : ['D', 'A', 'B', 'C', 'R'].map((k) => [k, `${k} · ${CONCEPTS[k].name}`])).map(([v, n]) => h('option', { value: v }, n))); quick.value = home ? H.key : state.concept;
+  const home = state.view === 'home'; quick.replaceChildren(...(home ? MOMENTS.map((x) => [x[0], x[1]]) : ['E', 'D', 'A', 'B', 'C', 'R'].map((k) => [k, `${k} · ${CONCEPTS[k].name}`])).map(([v, n]) => h('option', { value: v }, n))); quick.value = home ? H.key : state.concept;
   const settings = [group('Phone', [['normal', 'iPhone'], ['small', 'Small iPhone']], () => set.size, (v) => (set.size = v)), group('Text', [['normal', 'Standard'], ['big', 'Large']], () => set.text, (v) => (set.text = v)),
     group('Look', [['light', 'Light'], ['dark', 'Dark']], () => set.theme, (v) => (set.theme = v)), group('Language', [['en', 'English'], ['de', 'Deutsch'], ['long', 'Longer words (test)']], () => set.lang, (v) => { set.lang = v; if (D.birth) prefillBirth(); }),
     group('Motion', [['full', 'Full'], ['reduced', 'Reduced']], () => set.motion, (v) => (set.motion = v))];
   if (state.view === 'try') {
-    left.replaceChildren(...[h('h1', {}, 'Four ways into ATHLE'), h('p', { class: 'quiet' }, 'Every workout, week and reason comes from the app’s own planner, running in this page. The athletes are invented.'),
-      h('div', { class: 'pick' }, ['D', 'A', 'B', 'C', 'R'].map((k) => h('button', { type: 'button', 'aria-pressed': String(state.concept === k), 'data-concept': k, on: { click: () => { state.concept = k; restart(); } } }, `${k} · ${CONCEPTS[k].name}`, h('small', {}, ABOUT[k])))),
+    left.replaceChildren(...[h('h1', {}, 'Five ways into ATHLE'), h('p', { class: 'quiet' }, 'Every workout, week and reason comes from the app’s own planner, running in this page. The athletes are invented.'),
+      h('div', { class: 'pick' }, ['E', 'D', 'A', 'B', 'C', 'R'].map((k) => h('button', { type: 'button', 'aria-pressed': String(state.concept === k), 'data-concept': k, on: { click: () => { state.concept = k; restart(); } } }, `${k} · ${CONCEPTS[k].name}`, h('small', {}, ABOUT[k])))),
       h('h2', {}, 'Start with'), h('div', { class: 'set-row' }, [[false, 'Empty, answer it yourself'], [true, 'An example athlete']].map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(state.fill === v), 'data-fill': String(v), on: { click: () => { state.fill = v; restart(); } } }, n))),
       state.fill && h('div', { class: 'pick' }, Object.entries(PEOPLE).map(([k, p]) => h('button', { type: 'button', 'aria-pressed': String(state.who === k), 'data-who': k, on: { click: () => { state.who = k; restart(); } } }, p.name, h('small', {}, p.about))))].flat().filter(Boolean));
     right.replaceChildren(...[h('h2', {}, 'This run'), h('dl', { class: 'facts', id: 'facts' }), h('p', { class: 'quiet', id: 'engine', role: 'status' }), h('button', { type: 'button', class: 'link', on: { click: restart } }, 'Start over'), settings].flat(9)); facts();
@@ -74,7 +76,7 @@ function show(v) {
   else main.replaceChildren(h('article', { class: 'doc' }, { compare, journey, decide }[v]((k) => { show(k); scrollTo(0, 0); })));
 }
 Object.assign(window, { athle: { state, set, show, restart, side, dress, D, H, count, engine, missing, phone, draw } });
-const only = /^#test-([a-dr])$/.exec(location.hash)?.[1]?.toUpperCase();
+const only = /^#test-([a-er])$/.exec(location.hash)?.[1]?.toUpperCase();
 if (only) test(only); else show(['try', 'home', 'compare', 'journey', 'decide'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'try');
 if (!only && state.view === 'try' && !location.hash && resume()) { state.concept = D.concept ?? state.concept; side(); }
 // On a computer the birthday can be typed, too: a digit presses the matching key on the phone.

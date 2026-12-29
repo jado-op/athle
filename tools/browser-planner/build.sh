@@ -19,7 +19,7 @@ for f in "$SRC"/*.swift; do cmp -s "$f" "$WORK/pkg/Sources/athle/$(basename "$f"
 cp "$HERE/Package.swift" "$WORK/pkg/"
 run() { docker run --rm -v "$WORK/pkg":/w -v "$WORK/sdk":/sdk:ro -v athle-sdks:/root/.swiftpm -w /w swift:6.2 sh -c "$1"; }
 run 'swift sdk list 2>/dev/null | grep -q 6.2.4 || swift sdk install /sdk/swift-6.2.4-RELEASE_wasm.artifactbundle.tar.gz
-     swift build -c release --swift-sdk swift-6.2.4-RELEASE_wasm --scratch-path .wasm && swift build -c release --scratch-path .linux'
+     swift build -c release --swift-sdk swift-6.2.4-RELEASE_wasm --scratch-path .wasm && swift build -c release --scratch-path .linux && mkdir -p .linux/release/lib && cp -L /usr/lib/swift/linux/*.so .linux/release/lib/' # Swift's own libraries, so the Linux build also runs outside Docker
 WASM="$WORK/pkg/.wasm/release/athle.wasm"
 if [ -n "${WASM_OPT:-}" ]; then "$WASM_OPT" --all-features --disable-compact-imports -Oz "$WASM" -o "$WORK/small.wasm"; WASM="$WORK/small.wasm"; fi
 node "$HERE/pack-engine.mjs" "$WASM" "$PAGE/engine"

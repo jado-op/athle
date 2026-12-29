@@ -75,13 +75,14 @@ export function figure(slug, cls = '') {
   return box;
 }
 
-// ---- The planner. Recorded answers first (they are the planner's own), else the planner itself, running in this page.
+// ---- The planner, running in this page. A recorded answer is used only when it came from this very build and every single answer
+// in the question is the same; anything else is asked live. What the planner does not understand is an error, never a plan.
 export const engine = { state: 'idle', got: 0, size: 0, asked: {}, watchers: new Set(), error: '' };
 const tell = () => engine.watchers.forEach((f) => f());
 let saved, live, loadedPacks = new Set(), spoken = 'en';
 const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().filter((k) => v[k] !== undefined).map((k) => [k, sorted(v[k])])) : v);
 const keyOf = (name, body) => `${engineLang()}|${name}|${JSON.stringify(sorted(body))}`;
-export const ready = json('data/answers.json').catch(() => ({})).then((a) => (saved = a));
+export const ready = Promise.all([json('data/answers.json'), json('engine/about.json')]).then(([a, b]) => { engine.build = b.build; return a.build === b.build ? a.answers : {}; }).catch(() => ({})).then((a) => (saved = a));
 
 export function wake() { // loads the planner: about 26 MB, once
   return (live ??= (async () => {
@@ -126,6 +127,7 @@ export async function ask(name, body) {
     }
     if (body.athlete?.sport) await pack(e, body.athlete.sport);
     const out = e.call(name, body);
+    if (out.error) throw new Error(`The planner refused: ${[out.error, ...(out.what ?? [])].join(', ')}`);
     if (out.days) for (const d of out.days) if (d.workout && d.inDays > 0) { const i = d.workout.items; d.workout.items = [i.find((x) => x.main) ?? i.find((x) => !x.warmUp) ?? i[0]].filter(Boolean); d.workout.reasons = d.workout.reasons.slice(0, 3); }
     // a reason is a whole sentence the app looks up when it draws it; the page does the same
     if (lang === 'de') { const { ui } = await german(); for (const w of [out.today, out.other, out.easy, ...(out.days ?? []).map((d) => d.workout)]) for (const r of w?.reasons ?? []) r.line = ui[r.line] ?? r.line; }

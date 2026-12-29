@@ -62,3 +62,20 @@ export const SPORTS = [
   {"slug":"wrestling","name":"Wrestling","de":"Ringen"},
 ];
 export const FIRST = ['soccer', 'football', 'basketball', 'track-and-field', 'volleyball', 'tennis', 'swimming-diving', 'skiing'];
+
+// Positions, disciplines and events, for the sports where the app knows them.
+export const POSITIONS = {
+  "baseball": [["pitcher","Pitcher","Pitcher"],["infield","Infield","Infield"],["outfield","Outfield","Außenfeld"],["catcher","Catcher","Catcher"]],
+  "basketball": [["guard","Guard","Guard"],["forward","Forward","Vorwärts"],["center","Center","Center"]],
+  "field-hockey": [["goalkeeper","Goalkeeper","Torwart"],["defender","Defender","Verteidiger"],["midfielder","Midfielder","Mittelfeldspieler"],["forward","Forward","Vorwärts"]],
+  "football": [["lineman","Lineman","Lineman"],["skill","Skill position","Skill-Position"],["linebacker","Linebacker","Linebacker"],["quarterback","Quarterback","Quarterback"]],
+  "ice-hockey": [["goaltender","Goaltender","Torhüter"],["defence","Defence","Verteidigung"],["forward","Forward","Vorwärts"]],
+  "indoor-track-and-field": [["sprints","Sprints (55/60, 200, 400)","Sprints (55/60, 200, 400)"],["hurdles","Hurdles (55/60 H)","Hürden (55/60 H)"],["distance","Middle and distance (800 – 3200)","Mittel- und Langstrecke (800 – 3200)"],["jumps","Jumps","Sprünge"],["throws","Throws (shot put, weight throw)","Würfe (Kugelstoßen, Gewichtwurf)"]],
+  "lacrosse": [["attack","Attack","Angriff"],["midfield","Midfield","Mittelfeld"],["defense","Defense","Verteidigung"],["goalie","Goalie","Torwart"]],
+  "snowboarding": [["freestyle","Freestyle (slopestyle, halfpipe, big air)","Freestyle (Slopestyle, Halfpipe, Big Air)"],["alpine","Alpine racing","Alpiner Rennsport"],["boardercross","Snowboard cross","Snowboardcross"]],
+  "soccer": [["goalkeeper","Goalkeeper","Torwart"],["defender","Defender","Verteidiger"],["midfielder","Midfielder","Mittelfeldspieler"],["forward","Forward","Vorwärts"]],
+  "softball": [["pitcher","Pitcher (windmill)","Pitcher (Windmühle)"],["infield","Infield","Infield"],["outfield","Outfield","Außenfeld"]],
+  "swimming-diving": [["sprinter","Sprint swimmer","Sprintschwimmer"],["distance","Distance swimmer","Langstreckenschwimmer"],["diver","Diver","Taucher"]],
+  "track-and-field": [["sprints","Sprints","Sprints"],["distance","Distance","Distanz"],["jumps","Jumps","Sprünge"],["throws","Throws","Würfe"]],
+  "volleyball": [["outside-hitter","Outside hitter","Außenangreifer"],["setter","Setter","Zuspieler"],["libero","Libero","Libero"],["middle-blocker","Middle blocker","Mittelblocker"]],
+};
