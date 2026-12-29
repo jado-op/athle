@@ -1,0 +1,80 @@
+name: comparison-pictures
+
+# The same walk through several versions of the app, for people to compare side by side (docs/project-two/realignment).
+# A simulator and a made-up athlete: read-only token, no secrets, no signing, no App Store Connect, no server. It gates nothing.
+on:
+  push:
+    branches: ['claude/project-2b-**']
+    paths:
+      - '.github/workflows/comparison-pictures.yml'
+      - 'tools/comparison/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comparison-pictures-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pictures:
+    name: ${{ matrix.name }}
+    runs-on: macos-26
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: master, ref: 5ac4cbc}
+          - {name: ours, ref: 930e734}
+          - {name: redesign, ref: bc70566}
+          - {name: combined, ref: 1a1c628}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, persist-credentials: false}
+      - run: cp tools/comparison/ComparisonPicturesUITests.swift "$RUNNER_TEMP/" && git checkout --detach ${{ matrix.ref }} && cp "$RUNNER_TEMP/ComparisonPicturesUITests.swift" app/ATHLEUITests/ && git log -1 --format='%H %s'
+      - name: Use the newest Xcode
+        run: |
+          newest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          if [ -n "$newest" ]; then sudo xcode-select -s "$newest/Contents/Developer"; fi
+          xcodebuild -version
+      - uses: actions/setup-node@v4
+        with: {node-version: '20'}
+      - run: brew install xcodegen
+      - run: cd content && npm ci && npm run build
+      - run: cd app && xcodegen generate --spec project.yml
+      - name: Build for testing
+        working-directory: app
+        run: set -o pipefail; xcodebuild build-for-testing -project ATHLE.xcodeproj -scheme ATHLE -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO | grep -E "error:|BUILD|TEST" | tail -40
+      - name: Walk
+        run: |
+          set -uo pipefail
+          APP=$(find app/build/Build/Products -maxdepth 2 -name 'ATHLE.app' -path '*iphonesimulator*' | head -1)
+          rm -rf "$APP/PlugIns" "$APP/Watch"
+          RT=$(xcrun simctl list runtimes available | grep iOS | tail -1 | grep -oE 'com\.apple[^ ]+')
+          H=$(date -u +%H); OFF=$(( (9 - 10#$H + 24) % 24 )); if [ "$OFF" -gt 12 ]; then OFF=$((OFF - 24)); fi
+          if [ "$OFF" -ge 0 ]; then ZONE="Etc/GMT-$OFF"; else ZONE="Etc/GMT+$((-OFF))"; fi
+          mkdir -p out; UDID=""
+          for T in iPhone-17-Pro iPhone-16-Pro; do
+            UDID=$(xcrun simctl create compare com.apple.CoreSimulator.SimDeviceType.$T "$RT" 2>/dev/null || true); [ -n "$UDID" ] && break
+          done
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          xcrun simctl install "$UDID" "$APP"
+          DATA=$(xcrun simctl get_app_container "$UDID" com.studentathlete.app data)
+          mkdir -p "$DATA/Library/Application Support/packs"; cp content/dist/*.json "$DATA/Library/Application Support/packs/"
+          walk() { (cd app && TEST_RUNNER_AOS_REVIEW=1 TEST_RUNNER_AOS_TZ=$ZONE xcodebuild test-without-building -project ATHLE.xcodeproj -scheme ATHLE \
+            -destination "id=$UDID" -derivedDataPath build "$@" CODE_SIGNING_ALLOWED=NO | grep -E 'error:|passed|failed|Executed|crash' | tail -40); }
+          FAILED=0
+          walk -resultBundlePath ../walk.xcresult -only-testing:ATHLEUITests/ComparisonPicturesUITests -skip-testing:ATHLEUITests/ComparisonPicturesUITests/testFilm || FAILED=1
+          xcrun xcresulttool export attachments --path walk.xcresult --output-path out/pictures || FAILED=1
+          xcrun simctl io "$UDID" recordVideo --codec h264 --force out/film.mp4 & REC=$!
+          walk -only-testing:ATHLEUITests/ComparisonPicturesUITests/testFilm || FAILED=1
+          kill -INT $REC; wait $REC || true
+          exit $FAILED
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparison-${{ matrix.name }}
+          path: out/
+          retention-days: 30
