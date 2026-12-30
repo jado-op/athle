@@ -3,7 +3,12 @@
 Project 2C, asked for by Dominik on 30 December 2026. Branch `claude/project-2c-native-living-week`, from the approved [foundation](../../FOUNDATION.md).
 The behaviour was worked out in a browser ([2B](../living-week/README.md)); here it is rebuilt for a real iPhone, not copied.
 
-**State:** started. Nothing is on master, released or deployed.
+**State (30 December 2026):** the whole way from the first page to Home is written in SwiftUI, behind a switch that is **off**. The logic is tested on
+Linux. The first Mac build, the UI tests and the pictures are running; until they are in, nothing here counts as seen or verified on an iPhone.
+Nothing is on master, released or deployed.
+
+To see it: launch argument `-onboarding.livingWeek YES`, or `LIVING_WEEK_ENABLED: "YES"` in `app/project.yml` for one build. Off, the app shows the setup from
+before (`SetupFlowView`), which shares its sport, place and saving pieces with the new one.
 
 ## The idea
 
@@ -16,3 +21,38 @@ The athlete's week is on the screen from the first question to Home. It fills in
 - No workout is shown before ATHLE knows enough for one. What isn't known is said.
 - Trying a change never touches the confirmed week until the athlete keeps it.
 - Rest and "nothing extra" are real answers.
+
+## The way through it
+
+| Page | What the athlete does | What was decided, and why |
+| --- | --- | --- |
+| Opening | Reads one sentence, sees their real next seven days, empty | The dots of the logo settle into the seven days once, in 0.7 seconds. It shows what the app is about, so it stays; the buttons work from the first moment, and with Reduce Motion or large text the dots are simply there |
+| Birthday, sport | As before | Needed before anything can be recommended |
+| Your week | Taps days, draws over several, or says it in one sentence | Practice counts for every week and a competition for its date, because that is how they usually come. One stroke is one step to undo. "No fixed days" and "Not sure yet" are full answers |
+| One day differently | Every week, only this week, not this week, not sure yet | One menu per day. Later competitions with their dates |
+| Strength and place | Two questions on one page, with the week above them | The first folds away once it is answered |
+| The plan | The same week, now with ATHLE's suggestions | Solid = the athlete said it. Dashed = ATHLE suggests it. "?" = can still change. A tap on a day says what and why |
+| Try a change | The preview from Project 1 | Nothing is saved until the athlete keeps it |
+| Built from your answers | Goes back to any answer | Nothing else is asked again |
+| Home | The same week, smaller | It reads the saved plan, not the setup |
+
+## What it never does
+
+- Read a sentence and save it without asking "Is this right?".
+- Lose pain, a knock to the head or an emergency that was mentioned along the way: it comes first, with the words and rules the app always uses.
+- Show a workout as fixed on a day that depends on an unanswered question or on something that hurts.
+- Add a second competition or leave an old one behind when the athlete goes back and changes the week.
+- Send "not sure yet" days to the server: they stay on the phone (`week.unsureDays`).
+
+## Files
+
+`LivingWeek.swift` (rules, no screen), `TellWeekdays.swift` (weekday lists and spans in seven languages), `LivingOpening.swift`, `LivingSetupView.swift`,
+`LivingWeekView.swift`, `LivingPlanPage.swift`, `FirstWorkoutModel.swift` and `SetupAnswers.swift` (shared with the setup from before). Tests: `LivingWeekTests`,
+`LivingWeekUITests`. Pictures: `.github/workflows/living-week-pictures.yml`.
+
+## Known limits
+
+- Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page doesn't say so yet.
+- A competition has no time. Whether the app stores "time not known" is Jacob's open decision; until then midnight means "not set", as everywhere.
+- The season is assumed from the sport's usual months, and the last page says so.
+- Not tried by any athlete, on any real iPhone or with VoiceOver.
