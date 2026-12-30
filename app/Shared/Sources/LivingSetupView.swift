@@ -119,6 +119,7 @@ public struct LivingSetupView: View {
                       onBack: backFromSport, onContinue: { go(.week) }) {
             SportAnswer(sport: $sportSlug, position: $positionSlug, format: $formatSlug, folded: $sportFolded)
         }
+        .scrollDismissesKeyboard(.interactively)
     }
 
     // MARK: Experience and place, with the week above them
@@ -142,7 +143,6 @@ public struct LivingSetupView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: experienceFolded)
-        .scrollDismissesKeyboard(.interactively)
     }
 
     private var strengthAnswer: String {
@@ -421,12 +421,12 @@ struct LivingWeekPage: View {
         if practice != nil || games != nil {
             RowGroup {
                 if let practice {
-                    AnswerRow(title: language.Practice, value: practice) { editing = .practice }
+                    SetupAnswerRow(title: language.Practice, value: practice) { editing = .practice }
                         .accessibilityIdentifier("living.edit.practice")
                 }
                 if practice != nil, games != nil { HomeRule() }
                 if let games {
-                    AnswerRow(title: language.Events, value: games) { editing = .game }
+                    SetupAnswerRow(title: language.Events, value: games) { editing = .game }
                         .accessibilityIdentifier("living.edit.game")
                 }
             }
@@ -687,7 +687,7 @@ struct LivingDaysSheet: View {
 // MARK: - An answer and the way back to it
 
 /// What was said, one fact a line under its name, over the whole width: beside the name "Every week: Mon, Tue" broke in the middle.
-struct AnswerRow: View {
+struct SetupAnswerRow: View {
     let title: String
     let value: String
     let action: () -> Void

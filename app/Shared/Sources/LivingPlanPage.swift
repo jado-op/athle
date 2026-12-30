@@ -196,7 +196,7 @@ struct LivingPlanPage: View {
     }
 
     private var change: some View {
-        RowGroup { AnswerRow(title: "Try a change", value: AppLanguage.t("Nothing is saved until you say so")) { tries = true } }
+        RowGroup { SetupAnswerRow(title: "Try a change", value: AppLanguage.t("Nothing is saved until you say so")) { tries = true } }
             .accessibilityIdentifier("living.try")
     }
 
@@ -208,7 +208,7 @@ struct LivingPlanPage: View {
             RowGroup {
                 ForEach(Array(answers.enumerated()), id: \.offset) { index, answer in
                     if index > 0 { HomeRule() }
-                    AnswerRow(title: answer.title, value: answer.value, action: answer.change)
+                    SetupAnswerRow(title: answer.title, value: answer.value, action: answer.change)
                         .accessibilityIdentifier("living.answer.\(index)")
                 }
             }

@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/living-week-pictures.yml'
       - 'tools/comparison/LivingWeekPicturesUITests.swift'
+      - 'app/Shared/Sources/Living*.swift'
 
 permissions:
   contents: read
