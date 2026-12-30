@@ -2,6 +2,8 @@
 
 29 December 2026, for Dominik's assignment "Product ownership and redesign realignment". Branch `claude/project-2b-foundation`. Nothing is on master, released or deployed.
 
+> **30 December 2026:** Dominik approved this branch as the development baseline. What that covers and what it doesn't: [the foundation](../../FOUNDATION.md).
+
 ## In five sentences
 
 1. Jacob's redesign is stopped. Dominik asked for it, and Jacob's session [confirmed it on GitHub](https://github.com/jado-op/athle/issues/40#issuecomment-8193578027) the same day.

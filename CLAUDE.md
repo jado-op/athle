@@ -14,6 +14,7 @@ assigned work, recording checkpoints continuously. Reviews are read-only. Keep d
 the workstream index. Who decides what: docs/WORKING-AGREEMENT.md (2026-12-25). Dominik directs product, features and
 UI/UX, Jacob the technical side, infrastructure, prices and releases. Routine work needs no yes from the other founder.
 Safety content, sensitive data, shared infrastructure and releases need Jacob's recorded OK first.
+**Product work starts from `claude/project-2b-foundation`** (Dominik, 2026-12-30, P14; docs/FOUNDATION.md), on a task branch, never from master or the older branches.
 Since 2026-12-29 Jacob's redesign is stopped (`docs/DECISIONS.md` P12, E5): its canon and `docs/ux-fixes/design/` are proposals, not rules.
 "Owner" in older rules below marks a decision already recorded: follow it without asking again. Changing or reversing one needs
 the founder who made it, prices always Jacob. Dominik uses English.

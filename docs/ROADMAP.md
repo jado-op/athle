@@ -22,13 +22,13 @@ measured and what ATHLE concluded stay apart ([what we already keep](project-one
 
 State of Project 1: [docs/project-one](project-one/README.md).
 
-State of Project 2 (29 December 2026): 2A finished as a prototype, [2B, the living week](project-two/living-week/README.md), under way on one
-[clean foundation](project-two/realignment/README.md). What comes next, in order:
+State of Project 2 (30 December 2026): 2A and [2B](project-two/living-week/README.md) finished as prototypes, the [foundation](FOUNDATION.md) approved,
+**2C, [the living week in the app](project-two/native-living-week/README.md), under way.** After it, in order:
 
-1. The safety corrections alone, as a small package (Jacob's OK, one review)
-2. ~~The failing tests on the foundation repaired~~ Done: all green on GitHub's Macs
-3. First setup, then Home, then check-in and Tell, one screen at a time, each tried by athletes before it replaces the old one
-4. Project 3 starts from [what goals change today](project-two/goal-intelligence/README.md)
+1. Home, then check-in and Tell, one screen at a time, each tried by athletes before it replaces the old one
+2. Project 3 starts from [what goals change today](project-two/goal-intelligence/README.md)
+
+Beside it, on its own: the safety corrections as a small package for testers (Jacob's OK, one review).
 
 ## Earlier working map · 2026-12-16 UTC (history)
 
