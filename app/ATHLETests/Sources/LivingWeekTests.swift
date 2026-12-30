@@ -506,4 +506,10 @@ final class LivingWeekTests: XCTestCase {
         suite.set(false, forKey: LivingWeekFeature.key)
         XCTAssertFalse(LivingWeekFeature.isEnabled(suite, info: "YES"))
     }
+
+    /// A rest day's easy movement is an offer, not a workout: the week must be able to draw it differently.
+    func testEasyMovementIsNotDrawnAsAWorkout() {
+        for title in ["Easy movement", "Stretching", "Evening stretch"] { XCTAssertTrue(LivingDay.Workout(title: title, minutes: 5).isEasy, title) }
+        for title in ["Full body", "Legs", "Endurance", "After practice"] { XCTAssertFalse(LivingDay.Workout(title: title, minutes: 25).isEasy, title) }
+    }
 }

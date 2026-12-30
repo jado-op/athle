@@ -384,6 +384,10 @@ public struct LivingDay: Equatable, Identifiable, Sendable {
         /// Why this workout, in the planner's words.
         public var because: String?
 
+        /// Easy movement and stretching: something for a rest day, never drawn or counted like a workout.
+        public var isEasy: Bool { Self.easy.contains(title) }
+        private static let easy: Set<String> = Set([SessionType.recovery, .mobility].map(\.title) + [MobilityPurpose.targeted, .recovery, .eveningDownshift].map(\.title))
+
         public init(title: String, minutes: Int?, done: Bool = false, because: String? = nil) {
             self.title = title
             self.minutes = minutes

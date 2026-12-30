@@ -4,6 +4,7 @@ import SwiftUI
 /// Outline: it is coming. Today stands on a dark plate. A tap opens that day.
 struct WeekStrip: View {
     let days: [WeekStripDay]
+    let sport: String?
     let onOpen: (Date) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -38,9 +39,9 @@ struct WeekStrip: View {
                     .foregroundStyle(day.isToday ? AppTheme.onAccent : day.beforeJoining ? AppTheme.mutedText : AppTheme.ink)
                 VStack(spacing: Space.xxs) {
                     ForEach(day.marks) { mark in
-                        Image(systemName: Self.symbol(mark))
+                        Image(systemName: Self.symbol(mark, sport: sport))
                             .font(.system(size: 13, weight: .regular))
-                            .foregroundStyle(day.isToday ? AppTheme.onAccent : mark.state == .planned ? AppTheme.secondaryText : AppTheme.ink)
+                            .foregroundStyle(day.isToday ? AppTheme.onAccent.opacity(mark.state == .done ? 1 : 0.75) : mark.state == .planned ? AppTheme.secondaryText : AppTheme.ink)
                             .frame(height: 16)
                     }
                     if day.marks.isEmpty, !day.beforeJoining {
@@ -74,12 +75,12 @@ struct WeekStrip: View {
         date.formatted(Date.FormatStyle(locale: AppLanguage.locale).weekday(width))
     }
 
-    /// Filled for what happened, outline for what comes. A practice from the schedule that nobody logged stays an outline.
-    static func symbol(_ item: TrainingCalendar.Item) -> String {
+    /// Filled for what happened, outline for what comes; a practice wears its sport, quieter while it is still to come.
+    static func symbol(_ item: TrainingCalendar.Item, sport: String?) -> String {
         let done = item.state == .done
         switch item.kind {
         case .workout: return done ? "dumbbell.fill" : "dumbbell"
-        case .practice: return done ? "whistle.fill" : "whistle"
+        case .practice: return SportIcon.name(for: sport ?? "")
         case .game: return done ? "trophy.fill" : "trophy"
         case .mobility: return "figure.flexibility"
         case .off: return "minus"
@@ -148,7 +149,7 @@ struct WorkoutDaySheet: View {
 
     private func row(_ item: TrainingCalendar.Item) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-            Image(systemName: WeekStrip.symbol(item))
+            Image(systemName: WeekStrip.symbol(item, sport: athlete.activeSport?.sportSlug))
                 .foregroundStyle(AppTheme.secondaryText)
                 .frame(width: 24)
                 .accessibilityHidden(true)

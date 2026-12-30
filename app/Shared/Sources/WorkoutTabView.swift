@@ -265,7 +265,7 @@ struct WorkoutTabView: View {
                 .buttonStyle(.pressable)
                 .accessibilityIdentifier("workout.calendar")
             }
-            WeekStrip(days: strip) { open(.day($0)) }
+            WeekStrip(days: strip, sport: athlete.activeSport?.sportSlug) { open(.day($0)) }
             if let next = WeekStripDay.next(PlanStore.shared.record?.days ?? [], after: .now, calendar: calendar) {
                 PlainRow(title: tr("Next: \(WeekStrip.weekday(next.date, .wide)) · \(next.title)")) { open(.day(next.date)) }
             }

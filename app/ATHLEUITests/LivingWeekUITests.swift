@@ -77,7 +77,7 @@ final class LivingWeekUITests: XCTestCase {
         field.typeText("practice Monday and Thursday")
         app.buttons["living.read"].tap()
         XCTAssertTrue(app.staticTexts["Is this right?"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Answer the question first"].isEnabled)
+        XCTAssertFalse(app.buttons["Continue"].exists, "the question has its own answers")
         app.buttons["Yes, every week"].tap()
         XCTAssertTrue(app.buttons["living.edit.practice"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Continue"].isEnabled)

@@ -83,7 +83,7 @@ public struct LivingSetupView: View {
                 switch page {
                 case .sport: sportPage
                 case .week:
-                    LivingWeekPage(week: $week, said: $said, language: language, onBack: { go(.sport) }, onContinue: { go(.experience) })
+                    LivingWeekPage(week: $week, said: $said, language: language, sport: sportSlug, onBack: { go(.sport) }, onContinue: { go(.experience) })
                 case .experience, .place: aroundPage
                 case .join:
                     SetupJoinPage(athlete: athlete, apiClient: apiClient, onBack: { go(.experience) }) {
@@ -138,7 +138,7 @@ public struct LivingSetupView: View {
                       line: experienceFolded ? nil : "It sets how much you start with.", button: "Build my plan",
                       enabled: experience != nil && place != nil, missing: "Pick one",
                       onBack: { go(.week) }, onContinue: buildPlan) {
-            LivingWeekView(days: LivingDay.week(week), language: language, small: true)
+            LivingWeekView(days: LivingDay.week(week), language: language, sport: sportSlug, small: true)
             if experienceFolded, let experience {
                 RowGroup { PlainRow(title: experience.title, value: AppLanguage.t("Change"), opens: false) { experienceFolded = false } }
                     .accessibilityIdentifier("experience.change")
@@ -319,6 +319,7 @@ struct LivingWeekPage: View {
     @Binding var week: LivingWeek
     @Binding var said: String
     let language: SportLanguage
+    let sport: String?
     let onBack: () -> Void
     let onContinue: () -> Void
 
@@ -340,11 +341,13 @@ struct LivingWeekPage: View {
 
     var body: some View {
         SetupScaffold(question: 3, title: "What does your week look like?", line: typeSize.isAccessibilitySize ? "Tap your days." : "Tap your days, or draw across them.",
-                      enabled: (week.practiceAnswered || isUnread) && reading == nil, missing: reading == nil ? LivingExample.daysFirst(language) : "Answer the question first",
-                      hidesButton: typing || reading?.asks.isEmpty == false,
-                      onBack: onBack, onContinue: next) {
+                      button: reading == nil ? "Continue" : "OK",
+                      enabled: week.practiceAnswered || isUnread || reading != nil, missing: LivingExample.daysFirst(language),
+                      // A question has its own answers, and nothing at the foot competes with them.
+                      hidesButton: typing || reading.map { !isNotice($0) } ?? false,
+                      onBack: onBack, onContinue: { if reading == nil { next() } else { close() } }) {
             VStack(alignment: .leading, spacing: Space.m) {
-                LivingWeekView(days: LivingDay.week(week, reading: reading), language: language, brush: brush, onTap: tap, onDraw: draw)
+                LivingWeekView(days: LivingDay.week(week, reading: reading), language: language, sport: sport, brush: brush, onTap: tap, onDraw: draw)
                     .disabled(reading != nil)
                 if let reading {
                     question(reading)
@@ -355,7 +358,7 @@ struct LivingWeekPage: View {
             }
             if reading == nil { own }
         }
-        .scrollDismissesKeyboard(.interactively)
+        .scrollDismissesKeyboard(.immediately)
         .animation(.easeOut(duration: 0.2), value: reading)
         .sensoryFeedback(Haptics.pick, trigger: picks)
         .sheet(item: $editing) { brush in
@@ -372,11 +375,19 @@ struct LivingWeekPage: View {
         onContinue()
     }
 
+    /// Only something to read, nothing to choose: the one button at the foot is its "OK". Help and an emergency keep theirs beside
+    /// the way to get help.
+    private func isNotice(_ reading: LivingReading) -> Bool {
+        reading.isEmpty && reading.mustNotBeLost.isEmpty && reading.asks.isEmpty && !reading.support && reading.safety != TellSafety.emergency
+    }
+
     private var isUnread: Bool { !words.isEmpty && words != closedText }
 
     // MARK: Drawing
 
     private func change(_ new: LivingWeek) {
+        // Back to the week: the keyboard goes, and Continue is there again.
+        typing = false
         guard new != week else { return }
         before = week
         week = new
@@ -392,6 +403,7 @@ struct LivingWeekPage: View {
     private func draw(_ draw: LivingWeekView.Draw) {
         switch draw {
         case .began(let index):
+            typing = false
             stroke = LivingWeek.Stroke(brush, from: index, in: week, dates: dates)
             before = week
             paint(to: index)
@@ -441,7 +453,10 @@ struct LivingWeekPage: View {
     }
 
     private func chip(_ kind: LivingWeek.Brush, _ title: String) -> some View {
-        Button { brush = kind } label: {
+        Button {
+            typing = false
+            brush = kind
+        } label: {
             HStack(spacing: Space.xs) {
                 Circle().fill(kind == .practice ? AppTheme.orange : AppTheme.green).frame(width: 10, height: 10)
                 Text(title).font(.headline).foregroundStyle(AppTheme.ink)
@@ -526,7 +541,8 @@ struct LivingWeekPage: View {
 
     private func read() {
         typing = false
-        guard !words.isEmpty else { return }
+        // Only spaces or an empty line: the example in the field comes back.
+        guard !words.isEmpty else { return said = "" }
         readText = words
         reading = LivingReading.read(words, locale: AppLanguage.locale)
     }
@@ -571,7 +587,7 @@ struct LivingWeekPage: View {
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                ChoicePill(title: "OK", isSelected: false) { close() }
+                if !isNotice(reading) { ChoicePill(title: "OK", isSelected: false) { close() } }
             } else {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     QuestionLabel("Is this right?")

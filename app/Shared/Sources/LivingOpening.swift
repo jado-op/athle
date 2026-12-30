@@ -74,7 +74,7 @@ struct LivingOpening: View {
             brand.frame(maxWidth: .infinity).padding(.top, small ? Space.m : Space.xl)
             Spacer(minLength: 0)
             words
-            LivingWeekView(days: LivingDay.week(LivingWeek()), language: SportLanguage.of(nil), small: small, emptyDots: settled ? 1 : 0)
+            LivingWeekView(days: LivingDay.week(LivingWeek()), language: SportLanguage.of(nil), sport: nil, small: small, emptyDots: settled ? 1 : 0)
                 // Nothing to fill in here yet: a tap on the week means "let's go".
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onStart)

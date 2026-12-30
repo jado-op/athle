@@ -134,7 +134,11 @@ final class LivingWeekPicturesUITests: XCTestCase {
         next(); wait(1); tap("experience.intermediate"); wait(1); tap("place.gym"); wait(1); next()
         waitForPlan(); wait(3); tap("living.\(key(weekday: 1))"); wait(2)
         tryAChange(nil)
-        reach("living.answer.0"); wait(1); tap("living.answer.0"); wait(1.2); tap("living.\(key(weekday: 4))"); wait(1.2)
+        reach("living.answer.0"); wait(1); tap("living.answer.0"); wait(1.5)
+        let wednesday = "living.\(key(weekday: 4))"
+        tap(wednesday); wait(1.2)
+        // Tapped before the page stood still: once more, but never twice on a day that is already added.
+        if app.buttons[wednesday].exists, (app.buttons[wednesday].value as? String) == "Nothing yet" { tap(wednesday); wait(1.2) }
         next(); wait(1); next(); waitForPlan(); wait(3)
         home(nil); wait(3)
     }
@@ -237,8 +241,9 @@ final class LivingWeekPicturesUITests: XCTestCase {
         reach("living.try")
         guard tap("living.try") else { return }
         wait(2.5); if let shots { shot("\(shots)-1-open") }
-        // Another amount of time for the day that is shown.
-        if tapLabel("15 minutes") || tapLabel("25 minutes") { wait(3); if let shots { shot("\(shots)-2-changed") } else { wait(1.5) } }
+        // What happens most often: the coach calls practice for today. Then another amount of time on top.
+        if tapLabel("There is training") || tapLabel("There is practice") { wait(3); if let shots { shot("\(shots)-2-changed") } else { wait(1.5) } }
+        if let shots, tapLabel("25 minutes") { wait(3); shot("\(shots)-2-minutes") }
         closeSheet(); if let shots { shot("\(shots)-3-week-untouched") }
     }
 
@@ -305,6 +310,15 @@ final class LivingWeekPicturesUITests: XCTestCase {
         }
     }
 
+    /// How long the snapshots take beside the app's own steps: a slow walk is either a busy app or a busy Mac.
+    private func timed<T>(_ step: String, _ work: () -> T) -> T {
+        let start = Date.now
+        let result = work()
+        let took = Date.now.timeIntervalSince(start)
+        if took > 1.5 { print("SLOW-STEP \(name) \(step) \(String(format: "%.1f", took)) s") }
+        return result
+    }
+
     private func shot(_ name: String) {
         let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         picture.name = name; picture.lifetime = .keepAlways; add(picture)
@@ -317,6 +331,7 @@ final class LivingWeekPicturesUITests: XCTestCase {
     /// By its place, so a view that redraws can't fail the walk.
     private func tap(_ target: Tappable) {
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: target.frame.midX, dy: target.frame.midY)).tap()
+        print("STEP \(name) tap \(target.identifier.isEmpty ? target.label : target.identifier) at \(Date.now.formatted(date: .omitted, time: .standard))")
     }
 
     @discardableResult private func tap(_ id: String) -> Bool {
@@ -330,7 +345,7 @@ final class LivingWeekPicturesUITests: XCTestCase {
     }
 
     private func buttons(all: Bool = false) -> [Tappable] {
-        guard let root = try? app.snapshot() else { return [] }
+        guard let root = timed("snapshot", { try? app.snapshot() }) else { return [] }
         let screen = root.frame
         var out: [Tappable] = []
         func walk(_ element: XCUIElementSnapshot) {
@@ -347,7 +362,7 @@ final class LivingWeekPicturesUITests: XCTestCase {
 
     /// Every word and button with its place and size: small targets, missing names and cut text can be found without looking.
     private func texts() -> [String] {
-        guard let root = try? app.snapshot() else { return [] }
+        guard let root = timed("snapshot", { try? app.snapshot() }) else { return [] }
         var out: [String] = []
         func walk(_ element: XCUIElementSnapshot) {
             let kind: String? = switch element.elementType {

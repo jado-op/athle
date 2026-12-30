@@ -450,7 +450,7 @@ struct HomeView: View {
                 if LivingWeekFeature.isEnabled {
                     // The week from the setup, carried on: a day opens the same day sheet as everywhere.
                     HomeLabel("Your week")
-                    LivingWeekView(days: LivingHome.days(athlete), language: facts.words, small: true, isPlanned: true, onTap: { open(.day($0)) })
+                    LivingWeekView(days: LivingHome.days(athlete), language: facts.words, sport: athlete.activeSport?.sportSlug, small: true, isPlanned: true, onTap: { open(.day($0)) })
                 } else {
                     HomeLabel("Next")
                 }

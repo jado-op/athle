@@ -99,8 +99,9 @@ final class FirstWorkoutModel {
             let other = alternative(isRightHere(pick.session) ? .gym : .here, catalogue)
             facts.otherMinutes = other.flatMap { $0.estimatedMinutes == pick.session.estimatedMinutes ? nil : $0.estimatedMinutes }
         }
+        // The week may already show easy movement for today: then that one is offered, with the same minutes.
         easy = TodayEngine.trainingHold()?.allowsGentle == false ? nil
-            : TodayEngine.workout(.mobility, athlete: athlete, sessions: athlete.sessions, catalogue: catalogue,
+            : todaysEasyPick(catalogue) ?? TodayEngine.workout(.mobility, athlete: athlete, sessions: athlete.sessions, catalogue: catalogue,
                                   context: TodayEngine.modeContext(athlete, catalogue: catalogue), plannedGymDay: false)
         facts.easyMinutes = easy?.estimatedMinutes
         facts.next = nextWorkout(after: now, calendar)
@@ -116,6 +117,13 @@ final class FirstWorkoutModel {
         case .mobility?, .recovery?, .rest?, .primer?: return nil
         default: return pick
         }
+    }
+
+    /// Today's pick when it is easy movement or stretching.
+    private func todaysEasyPick(_ catalogue: Catalogue) -> GeneratedSession? {
+        guard let pick = TodayEngine.todaysPick(athlete: athlete, week: PlanStore.shared.thisWeek, catalogue: catalogue)?.session,
+              !pick.items.isEmpty, pick.decision?.sessionType == .mobility || pick.decision?.sessionType == .recovery else { return nil }
+        return pick
     }
 
     func isRightHere(_ session: GeneratedSession) -> Bool { session.decision?.starts(.rightHere) ?? false }

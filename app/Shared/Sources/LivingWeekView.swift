@@ -12,6 +12,8 @@ struct LivingWeekView: View {
 
     let days: [LivingDay]
     let language: SportLanguage
+    /// For the mark of a practice; nil: not picked yet.
+    let sport: String?
     /// Under a heading on Home and above the later questions: the same week, less tall.
     var small = false
     /// The plan is in it: a day with nothing is a rest day, not a day nobody has filled in yet.
@@ -95,7 +97,7 @@ struct LivingWeekView: View {
         let edge = selected == day.date ? AppTheme.ink : today ? AppTheme.ink.opacity(0.45) : AppTheme.hairline
         return VStack(spacing: Space.xxs) {
             ForEach(LivingMark.all(day)) { mark in
-                LivingMarkView(mark: mark, small: small)
+                LivingMarkView(mark: mark, sport: sport, small: small)
                     .transition(reduceMotion ? .opacity : .scale(scale: 0.6).combined(with: .opacity))
             }
         }
@@ -183,6 +185,7 @@ struct LivingMark: Identifiable, Equatable {
     let hand: Hand
     var title: String? = nil
     var minutes: Int? = nil
+    var isEasy = false
 
     var id: String { kind.rawValue }
 
@@ -193,7 +196,7 @@ struct LivingMark: Identifiable, Equatable {
         else if day.practice == .maybe || day.readsPractice { out.append(.init(kind: .practice, hand: .asked)) }
         if let off = day.off { out.append(.init(kind: .off, hand: .said, title: off)) }
         if let workout = day.workout {
-            out.append(.init(kind: .workout, hand: workout.done ? .done : .suggested(open: day.open != nil), title: workout.title, minutes: workout.minutes))
+            out.append(.init(kind: .workout, hand: workout.done ? .done : .suggested(open: day.open != nil), title: workout.title, minutes: workout.minutes, isEasy: workout.isEasy))
         }
         return out
     }
@@ -207,11 +210,12 @@ struct LivingMark: Identifiable, Equatable {
         }
     }
 
-    var symbol: String {
+    /// A practice wears its sport, so the kinds are told apart without their colours.
+    func symbol(_ sport: String?) -> String {
         switch kind {
-        case .practice: "whistle"
+        case .practice: SportIcon.name(for: sport ?? "")
         case .game: "trophy"
-        case .workout: hand == .done ? "checkmark" : "dumbbell"
+        case .workout: hand == .done ? "checkmark" : isEasy ? "figure.flexibility" : "dumbbell"
         case .off: "minus"
         }
     }
@@ -219,6 +223,7 @@ struct LivingMark: Identifiable, Equatable {
 
 struct LivingMarkView: View {
     let mark: LivingMark
+    let sport: String?
     var small = false
 
     var body: some View {
@@ -226,7 +231,7 @@ struct LivingMarkView: View {
         Group {
             switch mark.hand {
             case .said, .done:
-                icon(mark.symbol).foregroundStyle(mark.kind == .off ? AppTheme.secondaryText : AppTheme.onAccent)
+                icon(mark.symbol(sport)).foregroundStyle(mark.kind == .off ? AppTheme.secondaryText : AppTheme.onAccent)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(mark.kind == .off ? AppTheme.fill : mark.colour, in: shape)
             case .asked:
@@ -234,7 +239,7 @@ struct LivingMarkView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .overlay { shape.strokeBorder(mark.colour, lineWidth: 1.5) }
             case .suggested(let open):
-                icon(open ? "questionmark" : mark.symbol).foregroundStyle(mark.colour)
+                icon(open ? "questionmark" : mark.symbol(sport)).foregroundStyle(mark.colour)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .overlay { shape.strokeBorder(mark.colour, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])) }
             }

@@ -44,6 +44,8 @@ struct LivingPlanPage: View {
         _days = State(initialValue: LivingDay.week(week))
     }
 
+    private var sport: String? { athlete.activeSport?.sportSlug }
+
     var body: some View {
         VStack(spacing: 0) {
             HStack {
@@ -107,7 +109,7 @@ struct LivingPlanPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
                 QuestionTitle("Building your plan")
-                LivingWeekView(days: days, language: language)
+                LivingWeekView(days: days, language: language, sport: sport)
                 StepProgressBar(progress: model.progress).accessibilityHidden(true)
             }
             .padding(.horizontal, Layout.page)
@@ -119,7 +121,7 @@ struct LivingPlanPage: View {
 
     private var weekBlock: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            LivingWeekView(days: days, language: language, isPlanned: TodayEngine.trainingHold() == nil, selected: selected, onTap: { date in
+            LivingWeekView(days: days, language: language, sport: sport, isPlanned: TodayEngine.trainingHold() == nil, selected: selected, onTap: { date in
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { selected = selected == date ? nil : date }
             })
             if days.contains(where: { $0.workout != nil }) {
@@ -177,6 +179,10 @@ struct LivingPlanPage: View {
         if page.action == .start || page.linkAction == .start, let workout = model.workout {
             AuraCard(.training, focus: .topTrailing) {
                 VStack(alignment: .leading, spacing: Space.s) {
+                    // Another day is open above it: the card says which day it belongs to.
+                    if let selected, !Calendar.current.isDateInToday(selected) {
+                        Text("Today").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                    }
                     if let title = page.card {
                         Text(verbatim: title)
                             .scaledFont(size: 24, weight: .regular, relativeTo: .title2)

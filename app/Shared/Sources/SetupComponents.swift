@@ -5,27 +5,35 @@ import SwiftUI
 /// sheets are literally the same screens.
 
 enum SportIcon {
+    static let general = "sportscourt.fill"
+
+    /// The sport's own figure. A symbol this iPhone's iOS doesn't have would leave an empty mark: then the general one.
     static func name(for slug: String) -> String {
-        let exact: [String: String] = [
-            "soccer": "soccerball", "football": "football.fill", "flag-football": "football.fill",
-            "basketball": "basketball.fill", "unified-basketball": "basketball.fill", "wheelchair-basketball": "basketball.fill",
-            "baseball": "baseball.fill", "softball": "baseball.fill", "beep-baseball": "baseball.fill",
-            "volleyball": "volleyball.fill", "boys-volleyball": "volleyball.fill", "sand-volleyball": "volleyball.fill", "sitting-volleyball": "volleyball.fill",
-            "tennis": "tennis.racket", "ice-hockey": "hockey.puck.fill", "inline-hockey": "hockey.puck.fill", "adapted-floor-hockey": "hockey.puck.fill",
-            "swimming-diving": "figure.pool.swim", "adapted-swimming": "figure.pool.swim", "water-polo": "figure.pool.swim",
-            "cross-country": "figure.run", "track-and-field": "figure.run", "unified-track": "figure.run", "para-track": "figure.run", "orienteering": "figure.run",
-            "golf": "figure.golf", "disc-golf": "figure.golf", "wrestling": "figure.wrestling", "judo": "figure.wrestling",
-            "skiing": "figure.skiing.downhill", "rowing": "figure.rower", "fencing": "figure.fencing",
-            "snowboarding": "figure.snowboarding", "indoor-track-and-field": "figure.run", "unified-sports": "figure.2.arms.open",
-            "gymnastics": "figure.gymnastics", "bowling": "figure.bowling", "lacrosse": "figure.lacrosse", "lacrosse-box": "figure.lacrosse",
-            "badminton": "figure.badminton", "table-tennis": "figure.table.tennis", "cycling": "bicycle", "mountain-biking": "bicycle", "bmx": "bicycle",
-            "weightlifting": "dumbbell.fill", "powerlifting": "dumbbell.fill", "crossfit-style-conditioning": "dumbbell.fill",
-            "climbing": "figure.climbing", "surfing": "figure.surfing", "sailing": "sailboat.fill", "archery": "target", "rifle": "scope",
-            "competitive-dance": "figure.dance", "step-team": "figure.dance", "competitive-spirit": "megaphone.fill", "cheerleading-sideline": "megaphone.fill",
-            "equestrian": "figure.equestrian.sports", "skateboarding": "figure.skateboarding",
-        ]
-        return exact[slug] ?? "sportscourt.fill"
+        guard let name = exact[slug] else { return general }
+        #if os(iOS)
+        if UIImage(systemName: name) == nil { return general }
+        #endif
+        return name
     }
+
+    static let exact: [String: String] = [
+        "soccer": "soccerball", "football": "football.fill", "flag-football": "football.fill",
+        "basketball": "basketball.fill", "unified-basketball": "basketball.fill", "wheelchair-basketball": "basketball.fill",
+        "baseball": "baseball.fill", "softball": "baseball.fill", "beep-baseball": "baseball.fill",
+        "volleyball": "volleyball.fill", "boys-volleyball": "volleyball.fill", "sand-volleyball": "volleyball.fill", "sitting-volleyball": "volleyball.fill",
+        "tennis": "tennis.racket", "ice-hockey": "hockey.puck.fill", "inline-hockey": "hockey.puck.fill", "adapted-floor-hockey": "hockey.puck.fill",
+        "swimming-diving": "figure.pool.swim", "adapted-swimming": "figure.pool.swim", "water-polo": "figure.pool.swim",
+        "cross-country": "figure.run", "track-and-field": "figure.run", "unified-track": "figure.run", "para-track": "figure.run", "orienteering": "figure.run",
+        "golf": "figure.golf", "disc-golf": "figure.golf", "wrestling": "figure.wrestling", "judo": "figure.wrestling",
+        "skiing": "figure.skiing.downhill", "rowing": "figure.rower", "fencing": "figure.fencing",
+        "snowboarding": "figure.snowboarding", "indoor-track-and-field": "figure.run", "unified-sports": "figure.2.arms.open",
+        "gymnastics": "figure.gymnastics", "bowling": "figure.bowling", "lacrosse": "figure.lacrosse", "lacrosse-box": "figure.lacrosse",
+        "badminton": "figure.badminton", "table-tennis": "figure.table.tennis", "cycling": "bicycle", "mountain-biking": "bicycle", "bmx": "bicycle",
+        "weightlifting": "dumbbell.fill", "powerlifting": "dumbbell.fill", "crossfit-style-conditioning": "dumbbell.fill",
+        "climbing": "figure.climbing", "surfing": "figure.surfing", "sailing": "sailboat.fill", "archery": "target", "rifle": "scope",
+        "competitive-dance": "figure.dance", "step-team": "figure.dance", "competitive-spirit": "megaphone.fill", "cheerleading-sideline": "megaphone.fill",
+        "equestrian": "figure.equestrian.sports", "skateboarding": "figure.skateboarding",
+    ]
 }
 
 enum EquipmentCatalog {
