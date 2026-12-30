@@ -671,13 +671,13 @@ struct LivingDaysSheet: View {
 
 extension LivingWords {
     static func often(_ practice: LivingWeek.Practice?) -> String {
-        AppLanguage.t(switch practice {
-        case .weekly?: "Every week"
-        case .once?: "Only this week"
-        case .unsure?: "Not sure yet"
-        case .off?: "Not this week"
-        case nil: "No"
-        })
+        switch practice {
+        case .weekly?: AppLanguage.t("Every week")
+        case .once?: AppLanguage.t("Only this week")
+        case .unsure?: AppLanguage.t("Not sure yet")
+        case .off?: AppLanguage.t("Not this week")
+        case nil: AppLanguage.t("No")
+        }
     }
 
     private static func shortDays(_ dates: [Date]) -> String { list(dates.map { TimeText.weekdayShort($0) }) }

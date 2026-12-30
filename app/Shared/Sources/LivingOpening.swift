@@ -136,7 +136,7 @@ private struct LogoDots: View, Animatable {
     let logo: CGRect
     let days: [CGRect]
 
-    var animatableData: Double {
+    nonisolated var animatableData: Double {
         get { progress }
         set { progress = newValue }
     }
