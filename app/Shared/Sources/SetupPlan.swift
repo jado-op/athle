@@ -59,6 +59,13 @@ public struct SetupWeekDraft: Codable, Equatable, Sendable {
     public var joinAnswered: Bool?
     /// The game this setup put in, so going back and changing the day never leaves two.
     public var gameID: String?
+    /// The Living Week's own answers (`LivingWeek.swift`); nil in the setup from before.
+    public var living: LivingWeek?
+    /// The competitions it put in, by day, and the days it wrote a word of their own for.
+    public var livingGames: [String: String]?
+    public var livingDays: [String]?
+    /// Typed and not confirmed yet: an app closed in between doesn't lose it.
+    public var said: String?
 
     public init(athleteID: String) { self.athleteID = athleteID }
 

@@ -24,7 +24,6 @@ public struct SetupFlowView: View {
     @State private var place: SetupPlace?
     @State private var equipment: Set<String>
     @State private var usesFullList: Bool
-    @State private var showsFullList = false
     @State private var practiceDays: Set<Int>
     @State private var noFixedDays: Bool
     @State private var game: SetupGame?
@@ -105,37 +104,8 @@ public struct SetupFlowView: View {
     private var sportPage: some View {
         SetupScaffold(question: SetupPage.sport.question, title: "What's your sport?", enabled: sport != nil, missing: "Pick your sport",
                       onBack: backFromSport, onContinue: { go(.experience) }) {
-            if sportFolded, let sport {
-                HStack(spacing: Space.s) {
-                    Image(systemName: SportIcon.name(for: sport.slug))
-                        .font(.system(size: 22))
-                        .foregroundStyle(AppTheme.ink)
-                        .accessibilityHidden(true)
-                    Text(sport.name)
-                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
-                        .foregroundStyle(AppTheme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: Space.xs)
-                    QuietLink("Change") { sportFolded = false }
-                        .accessibilityIdentifier("sport.change")
-                }
-                if sport.hasRoleChoice {
-                    PositionChips(sport: sport, position: $positionSlug, format: $formatSlug)
-                }
-            } else {
-                SportChooser(selection: Binding(get: { sportSlug }, set: { pickSport($0) }))
-            }
+            SportAnswer(sport: $sportSlug, position: $positionSlug, format: $formatSlug, folded: $sportFolded)
         }
-    }
-
-    private func pickSport(_ slug: String?) {
-        // The same sport again keeps the position and the format (B047).
-        if !SetupSports.keepsRole(configured: sportSlug, picked: slug) {
-            positionSlug = nil
-            formatSlug = nil
-        }
-        sportSlug = slug
-        sportFolded = slug != nil
     }
 
     // MARK: Page 4, experience
@@ -153,55 +123,8 @@ public struct SetupFlowView: View {
     private var placePage: some View {
         SetupScaffold(question: SetupPage.place.question, title: "Where can you do strength training?", enabled: place != nil, missing: "Pick one",
                       onBack: { go(.experience) }, onContinue: { go(.week) }) {
-            VStack(alignment: .leading, spacing: Space.s) {
-                placeRow(.gym, "In a gym", "Weights and machines")
-                placeRow(.home, "At home", "With what I have there")
-                placeRow(.none, "No equipment", "Just my body")
-            }
-            .sensoryFeedback(Haptics.pick, trigger: place)
-            if let place {
-                if place != .gym, !usesFullList {
-                    VStack(alignment: .leading, spacing: Space.s) {
-                        QuestionLabel("Got any of these?")
-                        WrapLayout(spacing: Space.xs) {
-                            ForEach(SetupPlace.extras, id: \.self) { tag in
-                                let on = equipment.contains(tag)
-                                Button {
-                                    if on { equipment.remove(tag) } else { equipment.insert(tag) }
-                                } label: { Chip(displayName(forSlug: tag), isSelected: on) }
-                                    .buttonStyle(.pressable)
-                            }
-                        }
-                    }
-                }
-                if place != .none {
-                    QuietLink("Pick from the full list") {
-                        usesFullList = true
-                        showsFullList = true
-                    }
-                }
-            }
+            PlaceAnswer(place: $place, equipment: $equipment, usesFullList: $usesFullList, sportSlug: sportSlug)
         }
-        .sheet(isPresented: $showsFullList) {
-            StepScaffold(title: "What can you train with?", subtitle: "Your plan only ever uses what you pick here.", buttonTitle: "Done",
-                         onClose: { showsFullList = false }, onContinue: { showsFullList = false }) {
-                EquipmentChooser(selection: $equipment, sportSlug: sportSlug)
-            }
-        }
-    }
-
-    private func placeRow(_ option: SetupPlace, _ title: String, _ detail: String) -> some View {
-        Button {
-            guard place != option else { return }
-            place = option
-            // Another place, another set of things; the full list starts from it.
-            equipment = option.kit
-            usesFullList = false
-        } label: {
-            OptionRow(title: title, subtitle: detail, isSelected: place == option)
-        }
-        .buttonStyle(.pressable)
-        .accessibilityIdentifier("place.\(option.rawValue)")
     }
 
     // MARK: Page 6, week
@@ -247,27 +170,8 @@ public struct SetupFlowView: View {
     /// or a second game.
     private func savePlan() -> Bool {
         guard let sport, let place else { return false }
-        // First, so the root view stays on the setup while the sport appears (`SetupGate.shows`).
-        SetupGate.open(on: DayKey.of(.now))
-        athlete.equipmentAvailable = equipment.sorted()
-        UserDefaults.standard.set(true, forKey: "setup.equipmentAnswered")
-        experience?.save()
-        // Nobody was asked for the season: the sport's usual months stand in, and the plan knows that they are only that.
-        let usual = SeasonDefaults.dates(for: sport)
-        if let existing = athlete.activeSport {
-            if existing.sportSlug != sport.slug {
-                existing.sportSlug = sport.slug
-                existing.seasonStart = usual.start
-                existing.seasonEnd = max(usual.start, usual.end)
-                SeasonAnswer.markUnknown()
-            }
-            existing.positionSlug = positionSlug
-            existing.formatSlug = formatSlug
-        } else {
-            modelContext.insert(AthleteSport(sportSlug: sport.slug, positionSlug: positionSlug, formatSlug: formatSlug, seasonStart: usual.start,
-                                             seasonEnd: max(usual.start, usual.end), isPrimary: true, athlete: athlete))
-            SeasonAnswer.markUnknown()
-        }
+        SetupSave.basics(athlete, sport: sport, position: positionSlug, format: formatSlug, experience: experience, equipment: equipment,
+                         context: modelContext)
         PracticeSchedule.weekdays = noFixedDays ? [] : practiceDays
         saveGame(sport)
         try? modelContext.save()
@@ -293,12 +197,7 @@ public struct SetupFlowView: View {
             return
         }
         guard let date else { return }
-        let kind: CompetitionKind = switch language.event {
-        case "tournament": .tournament
-        case "meet": .meet
-        default: .game
-        }
-        let created = Competition(sportSlug: sport.slug, date: date, kind: kind, athlete: athlete)
+        let created = Competition(sportSlug: sport.slug, date: date, kind: SetupSave.kind(language), athlete: athlete)
         modelContext.insert(created)
         gameID = created.id
     }

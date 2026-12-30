@@ -136,7 +136,7 @@ struct RootView: View {
             if restorePending {
                 RestoreAccountView(athlete: athlete, apiClient: apiClient)
             } else if SetupGate.shows(sports: athlete.sports.count, restorePending: restorePending, open: setupOpen, today: DayKey.of(.now)) {
-                SetupFlowView(athlete: athlete)
+                if LivingWeekFeature.isEnabled { LivingSetupView(athlete: athlete) } else { SetupFlowView(athlete: athlete) }
             } else {
                 MainTabView(athlete: athlete, apiClient: apiClient)
             }

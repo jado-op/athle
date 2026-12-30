@@ -104,6 +104,53 @@ final class LivingWeekTests: XCTestCase {
         XCTAssertFalse(week.knowsPractice)
     }
 
+    /// "Not sure yet" is about practice, so a game tapped afterwards doesn't take it back.
+    func testAGameKeepsNotSure() {
+        var week = LivingWeek()
+        XCTAssertFalse(week.practiceAnswered)
+        week.toggle(.game, on: dates[3], calendar: calendar)
+        XCTAssertFalse(week.practiceAnswered)
+        week.answerNotSure()
+        week.toggle(.game, on: dates[4], calendar: calendar)
+        XCTAssertTrue(week.notSure)
+        XCTAssertTrue(week.practiceAnswered)
+    }
+
+    // MARK: Saving
+
+    func testSavingKeepsWhatIsOneDayApartFromTheWeek() {
+        var week = LivingWeek()
+        week.setPractice(.weekly, on: dates[0], calendar: calendar)
+        week.setPractice(.off, on: dates[1], calendar: calendar)
+        week.setPractice(.once, on: dates[2], calendar: calendar)
+        week.setPractice(.unsure, on: dates[4], calendar: calendar)
+        let save = LivingSave(week, now: now, calendar: calendar)
+        XCTAssertEqual(save.weekly, week.weekly)
+        XCTAssertEqual(save.overrides, [key(1): false, key(2): true])
+        XCTAssertEqual(save.unsure, [key(4)])
+    }
+
+    func testNotSureWritesNoSchedule() {
+        var week = LivingWeek()
+        week.answerNotSure()
+        XCTAssertNil(LivingSave(week, now: now, calendar: calendar).weekly)
+        week.answerNoFixedDays()
+        XCTAssertEqual(LivingSave(week, now: now, calendar: calendar).weekly, [])
+    }
+
+    func testSavingTwiceNeverLeavesASecondGame() {
+        var week = LivingWeek()
+        week.toggle(.game, on: dates[3], calendar: calendar)
+        week.toggle(.game, on: dates[5], calendar: calendar)
+        var save = LivingSave(week, now: now, calendar: calendar)
+        XCTAssertEqual(save.gameChanges(written: [:], there: [key(5)]).add, [key(3)], "a day that has one already gets no second")
+        week.toggle(.game, on: dates[3], calendar: calendar)
+        save = LivingSave(week, now: now, calendar: calendar)
+        let again = save.gameChanges(written: [key(3): "a", key(5): "b"], there: [])
+        XCTAssertEqual(again.add, [])
+        XCTAssertEqual(again.remove, ["a"])
+    }
+
     // MARK: Drawing
 
     func testDrawingFillsEveryDayOnTheWay() throws {
@@ -199,6 +246,31 @@ final class LivingWeekTests: XCTestCase {
         for text in ["Mon Wed Fri practice", "practice mon wed fri", "practice Mon, Wed and Fri", "Training Mo Mi Fr", "Training Montag, Mittwoch und Freitag"] {
             XCTAssertEqual(read(text).practice, [key(0), key(2), key(5)], text)
         }
+    }
+
+    /// The example in the empty field, as each language shows it: an example the page can't read would be a promise it breaks.
+    func testTheExampleIsReadInEveryLanguage() {
+        let examples = ["en": "Practice Mon and Wed", "de": "Training Mo und Mi", "es": "Entrenamiento lunes y miércoles", "fr": "Entraînement lundi et mercredi",
+                        "pt-BR": "Treino segunda e quarta", "it": "Allenamento lunedì e mercoledì", "ja": "月曜と水曜に練習"]
+        for (code, text) in examples {
+            let reading = LivingReading.read(text, now: now, calendar: calendar, locale: Locale(identifier: code))
+            XCTAssertEqual(reading.practice, [key(0), key(5)], "\(code): \(text)")
+            XCTAssertTrue(reading.asksHowOften || reading.saidWeekly, code)
+            XCTAssertFalse(reading.leftSomething, code)
+        }
+    }
+
+    func testSpansAndPainAreReadInOtherLanguages() {
+        let spans = ["es": "entrenamiento de lunes a jueves", "fr": "entraînement du lundi au jeudi", "it": "allenamento da lunedì a giovedì",
+                     "pt-BR": "treino de segunda a quinta", "ja": "月曜日から木曜日まで練習"]
+        for (code, text) in spans {
+            let reading = LivingReading.read(text, now: now, calendar: calendar, locale: Locale(identifier: code))
+            XCTAssertEqual(reading.practice, [key(5), key(6), key(0), key(1)], "\(code): \(text)")
+        }
+        let hurt = LivingReading.read("entrenamiento lunes y miércoles, me duele la rodilla", now: now, calendar: calendar, locale: Locale(identifier: "es"))
+        XCTAssertEqual(hurt.practice, [key(0), key(5)])
+        XCTAssertFalse(hurt.mustNotBeLost.isEmpty)
+        XCTAssertNotNil(hurt.safety)
     }
 
     /// The page asks for practice days: days alone are the answer.

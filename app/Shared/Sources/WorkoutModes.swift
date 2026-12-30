@@ -20,6 +20,12 @@ public enum PracticeSchedule {
     /// connected a calendar that has them).
     public static var isSet: Bool { UserDefaults.day.bool(forKey: setKey) || !ScheduleStore.feeds.isEmpty }
 
+    /// Unanswered again: the athlete went back in the setup and isn't sure of the days after all.
+    public static func forget() {
+        UserDefaults.day.removeObject(forKey: key)
+        UserDefaults.day.removeObject(forKey: setKey)
+    }
+
     /// A connected team calendar decides first (a cancelled practice is no
     /// practice); weeks it says nothing about use the practice days.
     public static func hasPractice(on date: Date, calendar: Calendar = .current) -> Bool {

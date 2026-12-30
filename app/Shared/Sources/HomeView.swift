@@ -446,7 +446,17 @@ struct HomeView: View {
         // While training is paused nothing here may lead into it.
         if !facts.isPaused {
             VStack(alignment: .leading, spacing: Space.s) {
+                #if os(iOS)
+                if LivingWeekFeature.isEnabled {
+                    // The week from the setup, carried on: a day opens the same day sheet as everywhere.
+                    HomeLabel("Your week")
+                    LivingWeekView(days: LivingHome.days(athlete), language: facts.words, small: true, onTap: { open(.day($0)) })
+                } else {
+                    HomeLabel("Next")
+                }
+                #else
                 HomeLabel("Next")
+                #endif
                 RowGroup {
                     PlainRow(title: "Tomorrow", value: tomorrow(facts)) {
                         open(.day(calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: .now)) ?? .now))

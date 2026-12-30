@@ -51,12 +51,24 @@ public struct OnboardingView: View {
         }
     }
 
+    @ViewBuilder
+    private var welcome: some View {
+        #if os(iOS)
+        if LivingWeekFeature.isEnabled {
+            LivingOpening(invite: invite, onStart: { step = .birthday }, onSignIn: { problem = nil; step = .signIn }, onTeamCode: { step = .teamCode })
+        } else {
+            OnboardingWelcome(invite: invite, onStart: { step = .birthday }, onSignIn: { problem = nil; step = .signIn }, onTeamCode: { step = .teamCode })
+        }
+        #else
+        OnboardingWelcome(invite: invite, onStart: { step = .birthday }, onSignIn: { problem = nil; step = .signIn }, onTeamCode: { step = .teamCode })
+        #endif
+    }
+
     public var body: some View {
         Group {
             switch step {
             case .welcome:
-                OnboardingWelcome(invite: invite, onStart: { step = .birthday }, onSignIn: { problem = nil; step = .signIn },
-                                  onTeamCode: { step = .teamCode })
+                welcome
             case .teamCode:
                 SetupTeamCodePage(apiClient: apiClient, onBack: { step = .welcome }, onDone: {
                     invite = SetupInvite.current

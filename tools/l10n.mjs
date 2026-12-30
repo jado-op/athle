@@ -25,10 +25,10 @@ const SOURCES = ['app/Shared/Sources', 'app/ATHLE/Sources', 'app/ATHLEWatch/Sour
 // Targets whose bundle gets the .strings (Shared/Sources is compiled into each).
 const TARGETS = ['app/ATHLE/Resources', 'app/ATHLEWatch/Resources', 'app/ATHLEWidget/Resources', 'app/ATHLEWatchWidget/Resources'];
 // Word lists the parsers read (never shown), and Siri phrases (App Intents localize those themselves).
-const SKIP_FILES = /(TellParser|TellGuard|TellSpelling|TellLexicon|TellLexiconBundled|TellModelReader|WorkoutVoice|ScheduleClassifier|AppShortcuts|Localization)\.swift$/;
+const SKIP_FILES = /(TellParser|TellGuard|TellSpelling|TellWeekdays|TellLexicon|TellLexiconBundled|TellModelReader|WorkoutVoice|ScheduleClassifier|AppShortcuts|Localization)\.swift$/;
 // Intent titles and descriptions are looked up by iOS in Localizable.strings: extract them, but never wrap the Siri
 // phrases ("\(.applicationName)" stays; their translations live in <lang>.lproj/AppShortcuts.strings, written by hand).
-const SKIP_EXTRACT = /(TellParser|TellGuard|TellSpelling|TellLexicon|TellLexiconBundled|TellModelReader|WorkoutVoice|ScheduleClassifier|Localization)\.swift$/;
+const SKIP_EXTRACT = /(TellParser|TellGuard|TellSpelling|TellWeekdays|TellLexicon|TellLexiconBundled|TellModelReader|WorkoutVoice|ScheduleClassifier|Localization)\.swift$/;
 
 function swiftFiles(dir) {
   const abs = path.join(ROOT, dir);
@@ -112,7 +112,7 @@ function readString(src, i, multi) {
 const CODE_CONTEXT = /(forKey|forResource|named|systemName|systemImageName|systemImage|imageName|identifier|\bkind|\bkey|\bid|\bslug|suiteName|withExtension|ofType|keyPath|entityName|accessibilityIdentifier|scheme|\bpath|\burl|URL|\broute|\bhost|queryItem|Logger|subsystem|category|\bprint|fatalError|precondition|assert|assertionFailure|NSLog|debugPrint|os_log|\blog|Notification\.Name|UTType|forHTTPHeaderField|httpMethod|\bformat|dateFormat|regex|Regex|\bpattern|range\(of|hasPrefix|hasSuffix|contains|replacingOccurrences|components|split|lowercased\(\) ==|== |!= |case )\s*[:(]?\s*$/;
 
 // Never on screen: words the app only searches or compares with, and names of settings.
-const NOT_SHOWN = new Set(['.backupDictionaries', 'ATHLE', 'AppleLanguages', 'MdY', 'ui.laterAsk.', 'Search words: ', 'coach mode', 'dark mode',
+const NOT_SHOWN = new Set(['.backupDictionaries', 'LivingWeekEnabled', 'ATHLE', 'AppleLanguages', 'MdY', 'ui.laterAsk.', 'Search words: ', 'coach mode', 'dark mode',
   'development goals', 'did a workout today:', 'exercise library', 'fit my day', 'lifting experience', 'my data', 'parent summary',
   'practice days', 'practice schedule', 'safety center', 'smart timing', 'start over', 'stop sharing', 'training experience',
   'weight units', 'winter icon', 'your week', 'course à pied', 'ランニング', '走る',

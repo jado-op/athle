@@ -14,6 +14,7 @@
 " Pick your gym days and how long each one is — or leave it to the app, which works around your practices, games and season." = " Elige tus días de gimnasio y cuánto dura cada uno, o deja que lo haga la app, que se adapta a tus entrenamientos, partidos y temporada.";
 " Rest day done." = " Día de descanso completado.";
 " The same few every 6–8 weeks show how far you've come." = " Repetir los mismos pocos cada 6–8 semanas muestra cuánto has avanzado.";
+" Training fits around it." = " El entrenamiento se adapta.";
 " Written rules, safety first. You can always stop or say no." = " Reglas escritas, la seguridad primero. Siempre puedes parar o decir que no.";
 " Your answers shape tomorrow's plan." = " Tus respuestas dan forma al plan de mañana.";
 " Your best sets, and how they've moved." = " Tus mejores series y cómo han evolucionado.";
@@ -380,6 +381,8 @@
 "%@, %@ of %@ exercises done." = "%1$@, %2$@ de %3$@ ejercicios hechos.";
 "%@, about %@ minutes, %@ exercises." = "%@, unos %@ minutos, %@ ejercicios.";
 "%@, about %@ minutes, %@ exercises. You haven't checked in yet." = "%@, unos %@ minutos, %@ ejercicios. Aún no has hecho el check-in.";
+"%@, can still change" = "%@, aún puede cambiar";
+"%@, every week: %@" = "%@, cada semana: %@";
 "%@, last time %@" = "%@, la última vez %@";
 "%@, light on the legs" = "%@, suave para las piernas";
 "%@, saved for next time" = "%@, guardado para la próxima vez";
@@ -855,6 +858,7 @@
 "ATHLE reads what your devices write to Apple Health, and Fitbit or Pixel Watch data from Google when you connect it, only on this phone. None of it goes to our server, to coaches or to parents." = "ATHLE lee lo que tus dispositivos escriben en Apple Health y, si lo conectas, los datos de Fitbit o Pixel Watch de Google, solo en este teléfono. Nada de esto va a nuestro servidor, a entrenadores ni a padres.";
 "ATHLE report.pdf" = "Informe de ATHLE.pdf";
 "ATHLE stops changing its exercises. What hurts still stays out." = "ATHLE deja de cambiar sus ejercicios. Lo que duele sigue fuera.";
+"ATHLE suggests it" = "Lo propone ATHLE";
 "ATHLE switches at once. Messages from iOS itself follow the next time you open the app." = "ATHLE cambia al instante. Los mensajes del propio iOS siguen el idioma la próxima vez que abras la app.";
 "ATHLE's pick" = "La elección de ATHLE";
 "About %@" = "Unas %@";
@@ -922,6 +926,7 @@
 "Add 10 push-ups" = "Añadir 10 flexiones";
 "Add a device" = "Añadir un dispositivo";
 "Add a game" = "Añadir un partido";
+"Add a later date" = "Añadir una fecha posterior";
 "Add a person to call" = "Añadir una persona a la que llamar";
 "Add a practice" = "Añadir un entrenamiento";
 "Add a result" = "Añadir un resultado";
@@ -965,6 +970,7 @@
 "Adding a lot more weight every session is the fastest safe way to improve." = "Añadir mucho más peso en cada sesión es la forma segura más rápida de mejorar.";
 "Adding weight to your sport movements is the best gym training." = "Añadir peso a los movimientos de tu deporte es el mejor entrenamiento de gimnasio.";
 "Adds lifts that need a coach next to you." = "Añade ejercicios que necesitan un entrenador a tu lado.";
+"Adds: %@" = "Añade: %@";
 "Adductor strength for the groin: a few sets a week lowered groin problems in football by about 40%." = "Fuerza de aductores para la ingle: unas pocas series a la semana redujeron los problemas de ingle en el fútbol americano en cerca de un 40 %.";
 "Adjust at every break." = "Ajusta en cada pausa.";
 "Adjust the plan" = "Ajustar el plan";
@@ -1115,6 +1121,7 @@
 "Answer about yesterday" = "Responder sobre ayer";
 "Answer both questions first." = "Responde primero las dos preguntas.";
 "Answer the last question" = "Responde la última pregunta";
+"Answer the question first" = "Responde primero a la pregunta";
 "Anterior deltoid" = "Deltoides anterior";
 "Any corner order. Count how many in 30 seconds." = "Cualquier orden de esquinas. Cuenta cuántas en 30 segundos.";
 "Any equipment" = "Cualquier equipamiento";
@@ -1479,6 +1486,7 @@
 "Builds %@, which %@ depends on." = "Construye %@, de lo que depende %@.";
 "Builds your endurance" = "Mejora tu resistencia";
 "Built for your sport, with your equipment." = "Hecho para tu deporte, con tu equipamiento.";
+"Built from your answers" = "Hecho con tus respuestas";
 "Built to make you want it" = "Hecho para que lo quieras";
 "Bulgarian split squat" = "Sentadilla búlgara";
 "Bunker" = "Búnker";
@@ -1538,6 +1546,7 @@
 "Campus · %@ min" = "Campus · %@ min";
 "Can breathing calm you down?" = "¿Respirar puede calmarte?";
 "Can exercises prevent injuries?" = "¿Pueden los ejercicios prevenir lesiones?";
+"Can still change" = "Aún puede cambiar";
 "Can you do two things at once?" = "¿Puedes hacer dos cosas a la vez?";
 "Can you trust that chart?" = "¿Puedes fiarte de ese gráfico?";
 "Can you trust that influencer?" = "¿Puedes fiarte de ese influencer?";
@@ -1577,6 +1586,7 @@
 "Cervical extensors" = "Extensores cervicales";
 "Challenges broad external-focus superiority." = "Cuestiona la superioridad general del foco externo.";
 "Change" = "Cambiar";
+"Change %@" = "Cambiar: %@";
 "Change a day. ATHLE moves your workouts." = "Cambia un día. ATHLE mueve tus entrenamientos.";
 "Change any exercise, set and rep in your plan." = "Cambia cualquier ejercicio, serie y repetición de tu plan.";
 "Change anything — your week rearranges around the new day." = "Cambia lo que quieras: tu semana se reorganiza en torno al nuevo día.";
@@ -2072,6 +2082,7 @@
 "Done for today" = "Hecho por hoy";
 "Done today" = "Hecho hoy";
 "Done. " = "Hecho. ";
+"Done: %@" = "Hecho: %@";
 "Dotted line: %@." = "Línea de puntos: %@.";
 "Double training to catch up" = "Doblar el entrenamiento para recuperar";
 "Double your age" = "El doble de tu edad";
@@ -2337,6 +2348,8 @@
 "Every step your phone, watch or band counted, each counted once even when several devices record." = "Cada paso que contó tu móvil, reloj o pulsera, contado una sola vez aunque lo registren varios dispositivos.";
 "Every time you check a notification in the middle of something, it takes time to get fully back into the task. Lots of small switches add up to a lot of half-attention." = "Cada vez que miras una notificación en mitad de algo, cuesta tiempo volver del todo a la tarea. Muchos cambios pequeños suman mucha atención a medias.";
 "Every watch, band and app, one way in." = "Todos los relojes, pulseras y apps, una sola entrada.";
+"Every week" = "Cada semana";
+"Every week: %@" = "Cada semana: %@";
 "Every yes costs time for something else. Choose it on purpose." = "Cada sí quita tiempo a otra cosa. Elígelo a propósito.";
 "Everyday activity that doesn't make symptoms worse" = "Actividad cotidiana que no empeora los síntomas";
 "Everyone develops at a different time." = "Cada uno se desarrolla en un momento distinto.";
@@ -3397,6 +3410,7 @@
 "Iron moves oxygen to your muscles." = "El hierro lleva el oxígeno a tus músculos.";
 "Iron: the oxygen carrier" = "Hierro: el transportador de oxígeno";
 "Irons" = "Hierros";
+"Is this right?" = "¿Es correcto?";
 "Is this your calendar?" = "¿Es este tu calendario?";
 "Is your schedule on this phone?" = "¿Tu horario está en este teléfono?";
 "Is your season on right now?" = "¿Estás en temporada ahora?";
@@ -3436,6 +3450,7 @@
 "It lowers heart rate" = "Baja el pulso";
 "It makes muscles bigger" = "Hace los músculos más grandes";
 "It makes you stronger. Timing, reading and deciding you only learn in your sport." = "Te hace más fuerte. El momento justo, leer y decidir solo se aprenden en tu deporte.";
+"It may get shorter or move if you have practice." = "Puede acortarse o cambiar de día si tienes entrenamiento de equipo.";
 "It needs more time or other equipment than you have that day, so this one is built to fit. Yours stays saved." = "Necesita más tiempo u otro material del que tienes ese día, así que esta está hecha para encajar. La tuya queda guardada.";
 "It only uses the equipment you said you have." = "Solo usa el equipo que dijiste que tienes.";
 "It saves itself at 0." = "Se guarda solo al llegar a 0.";
@@ -4040,6 +4055,7 @@
 "Maya, 17, saw an ad saying a product 'boosted power 20%'. She looked closer: one study, ten adult men, paid for by the brand, measured on a bike in a lab. Not much to build a decision on." = "Maya, de 17 años, vio un anuncio que decía que un producto \"aumentaba la potencia un 20 %\". Miró con más atención: un solo estudio, diez hombres adultos, pagado por la marca, medido en una bici en un laboratorio. No es mucho para basar una decisión.";
 "Maya, a 16-year-old midfielder, used to lift hard every day and felt flat by Friday. She switched to three gym days with rest in between, and her sprint times improved within a month." = "Maya, una centrocampista de 16 años, solía levantar fuerte cada día y se sentía apagada el viernes. Cambió a tres días de gimnasio con descanso entre ellos y sus tiempos de sprint mejoraron en un mes.";
 "Maybe a plateau" = "Quizá una meseta";
+"Maybe: %@" = "Quizá: %@";
 "McKay et al. (2024). Reporting bias, not external focus. Psych Bull 150:1347–1362." = "McKay et al. (2024). Reporting bias, not external focus. Psych Bull 150:1347–1362.";
 "Me" = "Perfil";
 "Me → Settings → Language." = "Perfil → Ajustes → Idioma.";
@@ -4319,6 +4335,7 @@
 "Next" = "Siguiente";
 "Next %@" = "Siguiente %@";
 "Next %@ at %@" = "Después: %1$@, %2$@";
+"Next 4 weeks too" = "También las próximas 4 semanas";
 "Next day: only an easy walk, ride or stretching." = "Al día siguiente: solo un paseo, bici suave o estiramientos.";
 "Next month" = "Próximo mes";
 "Next play — reset fast." = "Siguiente jugada: reiníciate rápido.";
@@ -4365,6 +4382,7 @@
 "No data can also mean nothing was recorded yet." = "Sin datos también puede significar que aún no se registró nada.";
 "No data on %@ of the last 14 days — counted as unknown, not as rest" = "Sin datos en %@ de los últimos 14 días: se cuentan como desconocidos, no como descanso";
 "No data on %@ of the last 14 days. Those days show as empty, but that means unknown, not rest." = "Sin datos en %@ de los últimos 14 días. Esos días aparecen vacíos, pero eso significa desconocido, no descanso.";
+"No days found in that. Tap them instead, or name the weekdays." = "No hay días en eso. Tócalos o nombra los días de la semana.";
 "No difference" = "Sin diferencia";
 "No difference later" = "Sin diferencia después";
 "No effort at all." = "Nada de esfuerzo.";
@@ -4402,6 +4420,7 @@
 "No practice today, so there's time for the gym." = "Hoy no hay entrenamiento, así que hay tiempo para el gimnasio.";
 "No practice today, so there's time for this." = "Hoy no hay entrenamiento, así que hay tiempo para esto.";
 "No practice today, so there's time for your main workout." = "Hoy no hay entrenamiento, así que hay tiempo para tu workout principal.";
+"No practice: %@" = "Sin entrenamiento: %@";
 "No product replaces the basics." = "Ningún producto sustituye lo básico.";
 "No questions, ever" = "Nunca hay preguntas";
 "No reading" = "Sin dato";
@@ -4503,6 +4522,7 @@
 "Not quite. The answer:" = "No exactamente. La respuesta:";
 "Not rated" = "Sin valorar";
 "Not really" = "La verdad es que no";
+"Not right" = "No es correcto";
 "Not right?" = "¿No es correcto?";
 "Not said yet" = "Aún sin decir";
 "Not seen yet" = "Aún no visto";
@@ -4518,6 +4538,8 @@
 "Not there right now? %@ min, no equipment" = "¿No estás allí ahora? %@ min, sin equipamiento";
 "Not this one" = "Este no";
 "Not this team" = "No es este equipo";
+"Not this week" = "Esta semana no";
+"Not this week: %@" = "Esta semana no: %@";
 "Not tired anymore: %@" = "Ya sin cansancio: %@";
 "Not today" = "Hoy no";
 "Not today: %@." = "Hoy no: %@.";
@@ -4551,6 +4573,7 @@
 "Nothing from your coach yet." = "Todavía nada de tu entrenador.";
 "Nothing hurt" = "Nada dolió";
 "Nothing in your check-in changes today's plan." = "Nada en tu registro cambia el plan de hoy.";
+"Nothing is saved yet" = "Aún no se guarda nada";
 "Nothing left at the end." = "Nada queda al final.";
 "Nothing left to train today. Rest is the plan." = "Hoy no queda nada por entrenar. El plan es descansar.";
 "Nothing logged" = "Nada registrado";
@@ -4576,6 +4599,7 @@
 "Nothing was changed today, so there is nothing to take back." = "Hoy no se cambió nada, así que no hay nada que deshacer.";
 "Nothing was too much" = "Nada fue demasiado";
 "Nothing worked your %@ in the last 7 days." = "Nada trabajó tu %@ en los últimos 7 días.";
+"Nothing yet" = "Nada todavía";
 "Nothing you can buy helps recovery as much as a full night of sleep." = "Nada que puedas comprar ayuda tanto a la recuperación como una noche completa de sueño.";
 "Nothing you type here is saved or sent anywhere." = "Nada de lo que escribas aquí se guarda ni se envía a ningún sitio.";
 "Nothing, ever" = "Nunca, jamás";
@@ -4753,6 +4777,8 @@
 "Only the best players" = "Solo los mejores jugadores";
 "Only the days ahead change." = "Solo cambian los próximos días.";
 "Only the score" = "Solo el marcador";
+"Only this week" = "Solo esta semana";
+"Only this week: %@" = "Solo esta semana: %@";
 "Only what your watch, band, phone or apps write to Apple Health, compared with your own usual. Never a diagnosis. Health data stays on your phone." = "Solo lo que tu reloj, pulsera, teléfono o apps guardan en Salud de Apple, comparado con lo normal en ti. Nunca un diagnóstico. Los datos de salud se quedan en tu teléfono.";
 "Only you see this page." = "Solo tú ves esta página.";
 "Open" = "Abrir";
@@ -4801,6 +4827,7 @@
 "Optional. Only used to greet you, and it stays on this phone." = "Opcional. Solo se usa para saludarte y se queda en este teléfono.";
 "Or did somebody or something hit it?" = "¿O alguien o algo te golpeó?";
 "Or just enjoy it." = "O simplemente disfruta.";
+"Or say it" = "O dilo";
 "Or tap one" = "O toca uno";
 "Or: %@" = "O bien: %@";
 "Other athletes grow, mature and develop at different times. Compare yourself with yourself from last season." = "Otros deportistas crecen, maduran y se desarrollan en momentos distintos. Compárate contigo mismo de la temporada pasada.";
@@ -4870,6 +4897,7 @@
 "Park" = "Parque";
 "Parks et al., Medicine & Science in Sports & Exercise, 2017" = "Parks et al., Medicine & Science in Sports & Exercise, 2017";
 "Parr et al., PLoS One, 2014" = "Parr et al., PLoS One, 2014";
+"Part of it isn't about these days, so it's left out." = "Una parte no trata de estos días, así que no está aquí.";
 "Pass" = "Superado";
 "Passed" = "Superado";
 "Passing" = "Pases";
@@ -5036,6 +5064,7 @@
 "Power, speed, strength." = "Potencia, velocidad, fuerza.";
 "Practice" = "Entrenamiento de equipo";
 "Practice %@" = "Entrenamiento de equipo %@";
+"Practice Mon and Wed" = "Entrenamiento lunes y miércoles";
 "Practice after a long school day with nothing since lunch is training with the fuel light on." = "Entrenar tras un largo día de colegio sin comer nada desde el almuerzo es entrenar con la luz de la reserva encendida.";
 "Practice builds the skill; the gym builds the athlete." = "El entrenamiento de equipo construye la habilidad; el gimnasio construye al deportista.";
 "Practice day" = "Día de entrenamiento de equipo";
@@ -5298,6 +5327,7 @@
 "Reactive strength" = "Fuerza reactiva";
 "Read" = "Leer";
 "Read against your own usual, never anyone else's." = "Se lee frente a tu propio valor habitual, nunca el de otra persona.";
+"Read it" = "Leer";
 "Read it all · %@ min" = "Leerlo todo · %@ min";
 "Read one more" = "Leer una más";
 "Read only, and only on this phone. The Google sign-in is kept in this phone's keychain." = "Solo lectura, y solo en este teléfono. El inicio de sesión de Google se guarda en el llavero de este teléfono.";
@@ -5633,6 +5663,7 @@
 "Save changes" = "Guardar cambios";
 "Save everything for it" = "Guárdalo todo para eso";
 "Save goal" = "Guardar objetivo";
+"Save it" = "Guardar";
 "Save my review" = "Guardar mi reseña";
 "Save the pain first?" = "¿Guardar primero el dolor?";
 "Save this first?" = "¿Guardar esto antes?";
@@ -6124,6 +6155,7 @@
 "Something hurt last night, so today is gentle." = "Anoche te dolía algo, así que hoy es suave.";
 "Something hurt yesterday" = "Ayer algo dolió";
 "Something hurts" = "Algo duele";
+"Something hurts, so this day is decided when it comes." = "Algo te duele, así que este día se decide cuando llegue.";
 "Something hurts?" = "¿Algo duele?";
 "Something hurts? One tap" = "¿Algo te duele? Un toque";
 "Something hurts? Stop and tap here." = "¿Algo te duele? Para y toca aquí.";
@@ -6565,6 +6597,7 @@
 "Takedowns" = "Derribos";
 "Taken back, except what you changed again since." = "Deshecho, salvo lo que cambiaste después.";
 "Taken back. Your plan is as it was." = "Deshecho. Tu plan está como antes.";
+"Takes out: %@" = "Quita: %@";
 "Taking breaks from your main sport during the year lowers overuse-injury risk." = "Hacer pausas de tu deporte principal durante el año reduce el riesgo de lesiones por sobreuso.";
 "Taking feedback, step by step" = "Aceptar el feedback, paso a paso";
 "Taking several supplements together" = "Tomar varios suplementos a la vez";
@@ -6609,6 +6642,7 @@
 "Tap to answer" = "Toca para responder";
 "Tap what changed. Everything else stays as your usual." = "Toca lo que cambió. Todo lo demás queda como lo habitual.";
 "Tap what's true this morning, then confirm." = "Toca lo que es cierto esta mañana y confirma.";
+"Tap your days, or draw across them." = "Toca tus días o desliza el dedo por ellos.";
 "Tapering and performance in endurance athletes (2023). PLOS ONE." = "Tapering and performance in endurance athletes (2023). PLOS ONE.";
 "Tapped by mistake" = "Lo toqué sin querer";
 "Target" = "Objetivo";
@@ -7227,6 +7261,7 @@
 "True or false?" = "¿Verdadero o falso?";
 "Trunk" = "Tronco";
 "Trunk and anti-rotation" = "Tronco y antirrotación";
+"Try a change" = "Probar un cambio";
 "Try again" = "Inténtalo de nuevo";
 "Try another" = "Probar otro";
 "Try another way" = "Probar de otra forma";
@@ -7587,6 +7622,7 @@
 "What does practice already train?" = "¿Qué trabaja ya el entrenamiento?";
 "What does success mean to you?" = "¿Qué significa el éxito para ti?";
 "What does your twin change?" = "¿Qué cambia tu twin?";
+"What does your week look like?" = "¿Cómo es tu semana?";
 "What each source supports — and what it doesn't. A source never makes a plan certain to work." = "Qué respalda cada fuente y qué no. Una fuente nunca hace que un plan funcione seguro.";
 "What electrolytes are" = "Qué son los electrolitos";
 "What energy availability means" = "Qué significa disponibilidad de energía";
@@ -7983,8 +8019,10 @@
 "Yes, a bit more" = "Sí, un poco más";
 "Yes, about the same time on most nights helps. One late night doesn't undo it." = "Sí, más o menos la misma hora casi todas las noches ayuda. Una noche tarde no lo deshace.";
 "Yes, and I'm cleared" = "Sí, y ya tengo permiso";
+"Yes, every week" = "Sí, cada semana";
 "Yes, go back" = "Sí, volver";
 "Yes, it was %@" = "Sí, fue %@";
+"Yes, only this week" = "Sí, solo esta semana";
 "Yes, or I'm not sure" = "Sí, o no estoy seguro";
 "Yes, something hurts" = "Sí, algo duele";
 "Yes, still resting" = "Sí, sigo descansando";
@@ -8108,6 +8146,7 @@
 "You said gym, but you compete tomorrow. So it's short." = "Dijiste gimnasio, pero mañana compites. Por eso es corto.";
 "You said gym, but your body needs an easy day first." = "Dijiste gimnasio, pero tu cuerpo necesita antes un día suave.";
 "You said how big moments feel for you." = "Dijiste cómo vives los grandes momentos.";
+"You said it" = "Lo dijiste tú";
 "You said it didn't help." = "Dijiste que no ayudó.";
 "You said it was your practice" = "Dijiste que fue tu entrenamiento de equipo";
 "You said it wasn't training" = "Dijiste que no era entrenamiento";
@@ -8170,6 +8209,7 @@
 "You're not marked as sick. Nothing to change." = "No estás marcado como enfermo. No hay nada que cambiar.";
 "You're not signed in on this phone" = "No tienes la sesión iniciada en este teléfono";
 "You're not sure if you're ill, so today stays light." = "No tienes claro si has enfermado, así que hoy se queda en algo ligero.";
+"You're not sure of your practice days yet. Workouts move once you add them." = "Aún no sabes tus días de entrenamiento. El plan se ajusta cuando los añadas.";
 "You're not the only one" = "No eres el único";
 "You're not working hard" = "No estás trabajando duro";
 "You're offline. This one works anyway." = "Estás sin conexión. Este funciona igual.";
@@ -8428,6 +8468,7 @@
 "Your next days" = "Tus próximos días";
 "Your next game, results and record" = "Tu próximo partido, resultados y marca";
 "Your next lesson shows here once your iPhone has picked one." = "Tu próxima lección aparece aquí cuando tu iPhone elija una.";
+"Your next seven days, still empty" = "Tus próximos siete días, aún vacíos";
 "Your next workout doesn't repeat it." = "Tu próximo entrenamiento no lo repite.";
 "Your night was a little short" = "Tu noche fue un poco corta";
 "Your nights before {events} are short. Go to bed 30 minutes earlier on the three nights before." = "Duermes poco antes de {events}. Acuéstate 30 minutos antes las tres noches previas.";
@@ -8481,6 +8522,7 @@
 "Your planned gym days stay as they are. Extra sessions are paused for a while either way." = "Tus días de gimnasio planificados siguen igual. Las sesiones extra quedan en pausa un tiempo de todos modos.";
 "Your position (optional)" = "Tu posición (opcional)";
 "Your practice days" = "Tus días de entrenamiento de equipo";
+"Your practice days first" = "Primero tus días de entrenamiento";
 "Your practices usually feel as hard as you can go." = "Tus entrenamientos suelen ser lo más duro que puedes dar.";
 "Your practices usually feel easy." = "Tus entrenamientos suelen ser fáciles.";
 "Your practices usually feel hard." = "Tus entrenamientos suelen ser duros.";
@@ -8514,6 +8556,7 @@
 "Your run yesterday was hard on your legs." = "Tu carrera de ayer fue dura para tus piernas.";
 "Your season" = "Tu temporada";
 "Your season dates are over, but your calendar still has a competition on %@. Is the season still on?" = "Las fechas de tu temporada ya pasaron, pero tu calendario aún tiene una competición el %@. ¿Sigue la temporada?";
+"Your season dates aren't known yet. Until then your sport's usual months count." = "Aún no se conocen las fechas de tu temporada. Hasta entonces cuentan los meses habituales de tu deporte.";
 "Your season, PDF, recruiting" = "Tu temporada, PDF, captación";
 "Your season, a PDF report, recruiting profile" = "Tu temporada, un informe en PDF, perfil de captación";
 "Your seat (optional)" = "Tu puesto en el bote (opcional)";
@@ -8583,6 +8626,7 @@
 "Your watch: %@ of 14 nights." = "Tu reloj: %@ de 14 noches.";
 "Your weapon (optional)" = "Tu arma (opcional)";
 "Your week" = "Tu semana";
+"Your week comes first." = "Primero, tu semana.";
 "Your week was big" = "Tu semana fue intensa";
 "Your week." = "Tu semana.";
 "Your weeks" = "Tus semanas";

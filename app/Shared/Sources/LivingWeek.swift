@@ -65,6 +65,9 @@ public struct LivingWeek: Codable, Equatable, Sendable {
     /// Something was said, even if it is "not sure yet".
     public var isAnswered: Bool { !isEmpty || noFixedDays || notSure }
 
+    /// Practice has an answer, "maybe" and "not sure yet" included. A competition alone says nothing about it.
+    public var practiceAnswered: Bool { noFixedDays || notSure || !weekly.isEmpty || !days.isEmpty }
+
     // MARK: Changing it
 
     public mutating func setPractice(_ practice: Practice?, on date: Date, calendar: Calendar = .current) {
@@ -89,7 +92,6 @@ public struct LivingWeek: Codable, Equatable, Sendable {
     public mutating func setGame(_ on: Bool, on date: Date, calendar: Calendar = .current) {
         let key = DayKey.of(date, calendar: calendar)
         if on { games.insert(key) } else { games.remove(key) }
-        if on { notSure = false }
     }
 
     /// Practice comes back every week and a game doesn't, until the athlete says otherwise.
@@ -183,6 +185,39 @@ public struct LivingWeek: Codable, Equatable, Sendable {
     }
 }
 
+// MARK: - Saving it
+
+/// What the week writes into the places the planner reads. Worked out here, so going back, changing a day and coming again
+/// can be tested: it never leaves a second competition, and never a day nobody said.
+public struct LivingSave: Equatable, Sendable {
+    /// Nil: the practice days aren't known, so the schedule stays unanswered and ATHLE asks again later.
+    public var weekly: Set<Int>?
+    /// One day's own word, by `DayKey`.
+    public var overrides: [String: Bool] = [:]
+    public var unsure: Set<String> = []
+    public var games: Set<String> = []
+
+    public init(_ week: LivingWeek, now: Date = .now, calendar: Calendar = .current) {
+        var week = week
+        week.forgetPast(now: now, calendar: calendar)
+        weekly = week.knowsPractice ? week.weekly : nil
+        for (day, practice) in week.days {
+            switch practice {
+            case .once: overrides[day] = true
+            case .off: overrides[day] = false
+            case .unsure: unsure.insert(day)
+            case .weekly: break
+            }
+        }
+        games = week.games
+    }
+
+    /// `written`: the competitions this setup put in (day → id). `there`: days that already have one from somewhere else.
+    public func gameChanges(written: [String: String], there: Set<String>) -> (add: [String], remove: [String]) {
+        (games.subtracting(written.keys).subtracting(there).sorted(), written.filter { !games.contains($0.key) }.map(\.value).sorted())
+    }
+}
+
 // MARK: - Said in the athlete's own words
 
 /// What Tell ATHLE's reader understood about the week, before the athlete said it is right. It is drawn hollow and counts
@@ -205,8 +240,22 @@ public struct LivingReading: Equatable, Sendable {
     public init() {}
 
     public static func read(_ text: String, now: Date = .now, calendar: Calendar = .current, locale: Locale = .current) -> LivingReading {
-        of(TellParser.parse(WeekdayList.written(text), now: now, calendar: calendar, locale: locale), now: now, calendar: calendar)
+        func reading(_ words: String) -> LivingReading {
+            of(TellParser.parse(words, now: now, calendar: calendar, locale: locale), now: now, calendar: calendar)
+        }
+        let written = WeekdayList.written(text)
+        let plain = reading(written)
+        guard written == text, let english = WeekdayList.inEnglish(text) else { return plain }
+        // Another language: its days become English first, or only the first of "lundi et mercredi" is found. What was read from
+        // the athlete's own words about pain, a head knock or an emergency always stays.
+        var out = reading(WeekdayList.written(english))
+        guard out.count >= plain.count else { return plain }
+        for item in plain.mustNotBeLost where !out.mustNotBeLost.contains(item) { out.mustNotBeLost.append(item) }
+        if out.safety != TellSafety.emergency { out.safety = plain.safety ?? out.safety }
+        return out
     }
+
+    private var count: Int { practice.count + off.count + games.count }
 
     static func of(_ result: TellParser.Result, now: Date, calendar: Calendar) -> LivingReading {
         var out = LivingReading()
@@ -250,77 +299,6 @@ public struct LivingReading: Equatable, Sendable {
         for key in off { if let date = LivingWeek.date(key, calendar: calendar) { out.setPractice(.off, on: date, calendar: calendar) } }
         for key in games { if let date = LivingWeek.date(key, calendar: calendar) { out.setGame(true, on: date, calendar: calendar) } }
         return out
-    }
-}
-
-/// The shortest way to say it: "Mon Wed Fri", "Mo Mi Fr", "Monday through Thursday". The reader wants whole names joined by
-/// "and", so a list or a span is written out for it. The page asks for practice days: days alone mean practice, and what was
-/// read is confirmed before it counts.
-enum WeekdayList {
-    /// Weekday (1 = Sunday) by the lowercase word, English and German.
-    private static let names: [String: Int] = [
-        "sunday": 1, "sundays": 1, "sun": 1, "sonntag": 1, "sonntags": 1, "monday": 2, "mondays": 2, "mon": 2, "montag": 2, "montags": 2,
-        "tuesday": 3, "tuesdays": 3, "tue": 3, "tues": 3, "dienstag": 3, "dienstags": 3, "wednesday": 4, "wednesdays": 4, "wed": 4, "weds": 4,
-        "mittwoch": 4, "mittwochs": 4, "thursday": 5, "thursdays": 5, "thu": 5, "thur": 5, "thurs": 5, "donnerstag": 5, "donnerstags": 5,
-        "friday": 6, "fridays": 6, "fri": 6, "freitag": 6, "freitags": 6, "saturday": 7, "saturdays": 7, "sat": 7, "samstag": 7, "samstags": 7,
-    ]
-    /// Two letters are words too ("do", "so"): only with a capital, and only beside another day.
-    private static let short = ["So": 1, "Mo": 2, "Di": 3, "Mi": 4, "Do": 5, "Fr": 6, "Sa": 7]
-    private static let german: Set<String> = ["sonntag", "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag"]
-    private static let english = ["", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-    private static let deutsch = ["", "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"]
-    private static let joins: Set<String> = ["and", "und", "&", "+", ","]
-    private static let spans: Set<String> = ["to", "through", "thru", "till", "until", "bis", "-", "–"]
-
-    private static func day(_ word: String) -> Int? { names[word.lowercased()] ?? short[word] }
-
-    static func written(_ text: String) -> String {
-        var spaced = text
-        for mark in [",", "&", "+", "–", "/"] { spaced = spaced.replacingOccurrences(of: mark, with: mark == "/" ? " , " : " \(mark) ") }
-        // "Mon-Thu", but not "off-season".
-        let words = spaced.split(whereSeparator: \.isWhitespace).flatMap { word -> [String] in
-            let parts = word.split(separator: "-").map(String.init)
-            return parts.count == 2 && parts.allSatisfy { day($0) != nil } ? [parts[0], "-", parts[1]] : [String(word)]
-        }
-        var out: [String] = [], index = 0, wroteList = false, onlyDays = true
-        while index < words.count {
-            guard let first = day(words[index]) else {
-                if !joins.contains(words[index].lowercased()) { onlyDays = false }
-                out.append(words[index]); index += 1
-                continue
-            }
-            var found = [first], end = index + 1, isGerman = short[words[index]] != nil || words[index].lowercased().hasSuffix("tag") || words[index].lowercased().hasPrefix("mittwoch")
-            while end < words.count {
-                var next = end
-                let word = words[next].lowercased()
-                let isSpan = spans.contains(word)
-                if isSpan || joins.contains(word) { next += 1 }
-                // ", and"
-                if !isSpan, next > end, next < words.count, joins.contains(words[next].lowercased()) { next += 1 }
-                guard next < words.count, let other = day(words[next]) else { break }
-                if isSpan, var step = found.last {
-                    for _ in 0..<7 where step != other { step = step % 7 + 1; found.append(step) }
-                } else { found.append(other) }
-                if german.contains(words[next].lowercased()) { isGerman = true }
-                end = next + 1
-            }
-            if found.count == 1 {
-                // A two-letter word alone is a word, not a day.
-                if names[words[index].lowercased()] == nil { onlyDays = false }
-                out.append(words[index])
-            } else {
-                var seen = Set<Int>()
-                let list = found.filter { seen.insert($0).inserted }.map { isGerman ? deutsch[$0] : english[$0] }
-                let practiceFollows = end < words.count && ["practice", "training", "practices", "trainings"].contains(words[end].lowercased())
-                if practiceFollows { out.append(words[end]); end += 1 }
-                out.append(isGerman ? "am" : "on")
-                out.append(list.joined(separator: isGerman ? " und " : " and "))
-                wroteList = true
-            }
-            index = end
-        }
-        guard onlyDays, !out.isEmpty else { return wroteList ? out.joined(separator: " ").replacingOccurrences(of: " ,", with: ",") : text }
-        return "practice " + (wroteList ? "" : "on ") + out.joined(separator: " ")
     }
 }
 
@@ -412,8 +390,9 @@ public struct LivingDay: Equatable, Identifiable, Sendable {
 
 /// Days the athlete wasn't sure about in the setup ("maybe Thursday"), kept on this phone so the question isn't forgotten
 /// and isn't asked twice. A day leaves by itself: once it is over, or once anything else says whether there is practice.
+/// Not in the "schedule." group on purpose: that one is backed up in a form the server can read, and a maybe is nobody's fact.
 public enum UnsurePractice {
-    static let key = "schedule.unsureDays"
+    static let key = "week.unsureDays"
 
     public static func save(_ days: Set<String>, _ defaults: UserDefaults = .standard) {
         if days.isEmpty { defaults.removeObject(forKey: key) } else { defaults.set(days.sorted(), forKey: key) }

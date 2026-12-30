@@ -14,6 +14,7 @@
 " Pick your gym days and how long each one is — or leave it to the app, which works around your practices, games and season." = " ジムの日とそれぞれの長さを選ぶか、練習・試合・シーズンに合わせてアプリにお任せください。";
 " Rest day done." = " 休養日は完了。";
 " The same few every 6–8 weeks show how far you've come." = " 6〜8週間ごとに同じ数種目を行うと、どれだけ成長したかがわかります。";
+" Training fits around it." = " トレーニングはそれに合わせます。";
 " Written rules, safety first. You can always stop or say no." = " 書かれたルールで、安全が第一。いつでもやめたり断ったりできます。";
 " Your answers shape tomorrow's plan." = " あなたの回答が明日のプランを形づくります。";
 " Your best sets, and how they've moved." = " あなたのベストセットと、その推移。";
@@ -380,6 +381,8 @@
 "%@, %@ of %@ exercises done." = "%1$@、%3$@種目中%2$@種目が完了。";
 "%@, about %@ minutes, %@ exercises." = "%@、約%@分、%@種目。";
 "%@, about %@ minutes, %@ exercises. You haven't checked in yet." = "%@、約%@分、%@種目。まだチェックインしていません。";
+"%@, can still change" = "%@(変わることがあります)";
+"%@, every week: %@" = "%@、毎週: %@";
 "%@, last time %@" = "%@、前回は%@";
 "%@, light on the legs" = "%@（脚は軽め）";
 "%@, saved for next time" = "%@、次回のために保存しました";
@@ -855,6 +858,7 @@
 "ATHLE reads what your devices write to Apple Health, and Fitbit or Pixel Watch data from Google when you connect it, only on this phone. None of it goes to our server, to coaches or to parents." = "ATHLEは、あなたの機器がApple Healthに書き込んだ内容と、接続した場合はGoogleのFitbitやPixel Watchのデータを、このスマホ上でのみ読み取ります。サーバー、コーチ、保護者には何も送られません。";
 "ATHLE report.pdf" = "ATHLE report.pdf";
 "ATHLE stops changing its exercises. What hurts still stays out." = "ATHLEはこの種目を変えなくなります。痛むところを使う種目は、これまでどおり外します。";
+"ATHLE suggests it" = "ATHLEの提案";
 "ATHLE switches at once. Messages from iOS itself follow the next time you open the app." = "ATHLEはすぐに切り替わります。iOS自体のメッセージは、次にアプリを開いたときに切り替わります。";
 "ATHLE's pick" = "ATHLEのおすすめ";
 "About %@" = "約%@";
@@ -922,6 +926,7 @@
 "Add 10 push-ups" = "腕立て伏せを10回追加";
 "Add a device" = "デバイスを追加";
 "Add a game" = "試合を追加";
+"Add a later date" = "先の日付を追加";
 "Add a person to call" = "連絡先を追加";
 "Add a practice" = "練習を追加";
 "Add a result" = "結果を追加";
@@ -965,6 +970,7 @@
 "Adding a lot more weight every session is the fastest safe way to improve." = "毎回大幅に重量を足すのが、いちばん速く安全に上達する方法です。";
 "Adding weight to your sport movements is the best gym training." = "競技の動きに重量を加えるのが、最高のジムトレーニングです。";
 "Adds lifts that need a coach next to you." = "コーチが隣にいる必要があるリフトが加わります。";
+"Adds: %@" = "追加: %@";
 "Adductor strength for the groin: a few sets a week lowered groin problems in football by about 40%." = "鼠径部のための内転筋の強化：週に数セット行うと、サッカーでの鼠径部の問題が約40 %減りました。";
 "Adjust at every break." = "休憩のたびに調整します。";
 "Adjust the plan" = "プランを調整";
@@ -1115,6 +1121,7 @@
 "Answer about yesterday" = "昨日について答える";
 "Answer both questions first." = "まず2つの質問に答えてください。";
 "Answer the last question" = "最後の質問に答えてください";
+"Answer the question first" = "先に質問に答えてください";
 "Anterior deltoid" = "三角筋前部";
 "Any corner order. Count how many in 30 seconds." = "コーナーの順番は自由。30秒で何本できるか数えます。";
 "Any equipment" = "どんな器具でも";
@@ -1479,6 +1486,7 @@
 "Builds %@, which %@ depends on." = "%@を鍛えます。%@はそれに支えられています。";
 "Builds your endurance" = "持久力をつける";
 "Built for your sport, with your equipment." = "あなたのスポーツと器具に合わせた内容です。";
+"Built from your answers" = "あなたの回答から作成";
 "Built to make you want it" = "ほしくなるように作られている";
 "Bulgarian split squat" = "ブルガリアンスクワット";
 "Bunker" = "バンカー";
@@ -1538,6 +1546,7 @@
 "Campus · %@ min" = "Campus · %@ 分";
 "Can breathing calm you down?" = "呼吸で落ち着けますか？";
 "Can exercises prevent injuries?" = "エクササイズでけがは防げますか？";
+"Can still change" = "変わることがあります";
 "Can you do two things at once?" = "2つのことを同時にできますか？";
 "Can you trust that chart?" = "そのグラフは信用できますか？";
 "Can you trust that influencer?" = "そのインフルエンサーは信用できますか？";
@@ -1577,6 +1586,7 @@
 "Cervical extensors" = "頸部伸筋群";
 "Challenges broad external-focus superiority." = "外的注意の優位性という広い見方に疑問を投げかけます。";
 "Change" = "変更";
+"Change %@" = "%@を変更";
 "Change a day. ATHLE moves your workouts." = "日を変えると、ATHLEがワークアウトを動かします。";
 "Change any exercise, set and rep in your plan." = "プランのどの種目、セット、レップも変更できます。";
 "Change anything — your week rearranges around the new day." = "何でも変更できます。新しい日に合わせて週が組み直されます。";
@@ -2072,6 +2082,7 @@
 "Done for today" = "今日は完了";
 "Done today" = "今日完了";
 "Done. " = "完了。 ";
+"Done: %@" = "完了: %@";
 "Dotted line: %@." = "点線：%@。";
 "Double training to catch up" = "トレーニングを倍にして取り戻す";
 "Double your age" = "年齢の2倍";
@@ -2337,6 +2348,8 @@
 "Every step your phone, watch or band counted, each counted once even when several devices record." = "スマホ、ウォッチ、バンドが数えたすべての歩数。複数のデバイスが記録しても、1回だけ数えます。";
 "Every time you check a notification in the middle of something, it takes time to get fully back into the task. Lots of small switches add up to a lot of half-attention." = "何かの最中に通知をチェックするたびに、課題に完全に戻るまで時間がかかります。小さな切り替えが積み重なって、中途半端な注意になります。";
 "Every watch, band and app, one way in." = "すべてのウォッチ、バンド、アプリを、ひとつの入り口で。";
+"Every week" = "毎週";
+"Every week: %@" = "毎週: %@";
 "Every yes costs time for something else. Choose it on purpose." = "「はい」と言うたびに、別のことの時間が減ります。考えて選びましょう。";
 "Everyday activity that doesn't make symptoms worse" = "症状を悪化させない日常の活動";
 "Everyone develops at a different time." = "発達する時期は人それぞれです。";
@@ -3397,6 +3410,7 @@
 "Iron moves oxygen to your muscles." = "鉄は、酸素を筋肉に運ぶ。";
 "Iron: the oxygen carrier" = "鉄：酸素の運び手";
 "Irons" = "アイアン";
+"Is this right?" = "これで合っていますか?";
 "Is this your calendar?" = "これがあなたのカレンダーですか？";
 "Is your schedule on this phone?" = "スケジュールはこのiPhoneにありますか？";
 "Is your season on right now?" = "今はシーズン中ですか？";
@@ -3436,6 +3450,7 @@
 "It lowers heart rate" = "心拍数を下げる";
 "It makes muscles bigger" = "筋肉を大きくする";
 "It makes you stronger. Timing, reading and deciding you only learn in your sport." = "体は強くなります。タイミング、読み、判断は競技の中でしか学べません。";
+"It may get shorter or move if you have practice." = "練習がある場合、短くなるか別の日に移ることがあります。";
 "It needs more time or other equipment than you have that day, so this one is built to fit. Yours stays saved." = "その日の時間や器具では足りないため、これは条件に合わせて組まれています。自分のバージョンは保存されたままです。";
 "It only uses the equipment you said you have." = "持っていると言った器具だけを使う。";
 "It saves itself at 0." = "0になると自動で保存されます。";
@@ -4040,6 +4055,7 @@
 "Maya, 17, saw an ad saying a product 'boosted power 20%'. She looked closer: one study, ten adult men, paid for by the brand, measured on a bike in a lab. Not much to build a decision on." = "17歳のMayaは、ある製品が「パワーを20 %アップ」という広告を見ました。よく見ると、研究は1件、成人男性10人、ブランドの資金提供、ラボの自転車での測定でした。判断の土台にするには足りません。";
 "Maya, a 16-year-old midfielder, used to lift hard every day and felt flat by Friday. She switched to three gym days with rest in between, and her sprint times improved within a month." = "16歳のミッドフィールダーMayaは、毎日重いトレーニングをして、金曜にはだるくなっていました。間に休養をはさむ週3回のジムの日に切り替えると、1か月以内にスプリントのタイムが伸びました。";
 "Maybe a plateau" = "停滞期かもしれません";
+"Maybe: %@" = "たぶん: %@";
 "McKay et al. (2024). Reporting bias, not external focus. Psych Bull 150:1347–1362." = "McKay et al. (2024). Reporting bias, not external focus. Psych Bull 150:1347–1362.";
 "Me" = "プロフィール";
 "Me → Settings → Language." = "プロフィール → 設定 → 言語。";
@@ -4319,6 +4335,7 @@
 "Next" = "次へ";
 "Next %@" = "次の%@";
 "Next %@ at %@" = "次の%1$@は%2$@";
+"Next 4 weeks too" = "次の4週間も";
 "Next day: only an easy walk, ride or stretching." = "翌日：軽い散歩、自転車、ストレッチだけ。";
 "Next month" = "来月";
 "Next play — reset fast." = "次のプレー — 素早く切り替える。";
@@ -4365,6 +4382,7 @@
 "No data can also mean nothing was recorded yet." = "データがないのは、まだ何も記録されていないだけかもしれません。";
 "No data on %@ of the last 14 days — counted as unknown, not as rest" = "直近14日のうち%@日はデータなし。休養ではなく不明として数えています";
 "No data on %@ of the last 14 days. Those days show as empty, but that means unknown, not rest." = "直近14日のうち%@日はデータがありません。その日は空欄で表示されますが、休養ではなく不明という意味です。";
+"No days found in that. Tap them instead, or name the weekdays." = "曜日が見つかりませんでした。日をタップするか、曜日を書いてください。";
 "No difference" = "違いなし";
 "No difference later" = "後でも違いなし";
 "No effort at all." = "まったく力を使わない。";
@@ -4402,6 +4420,7 @@
 "No practice today, so there's time for the gym." = "今日は練習がないから、ジムの時間がある。";
 "No practice today, so there's time for this." = "今日は練習がないから、この時間がある。";
 "No practice today, so there's time for your main workout." = "今日は練習がないから、メインのワークアウトの時間がある。";
+"No practice: %@" = "練習なし: %@";
 "No product replaces the basics." = "どんな商品も基本の代わりにはなりません。";
 "No questions, ever" = "質問はいっさいなし";
 "No reading" = "データなし";
@@ -4503,6 +4522,7 @@
 "Not quite. The answer:" = "惜しい。答えは次のとおりです。";
 "Not rated" = "評価なし";
 "Not really" = "そうでもない";
+"Not right" = "違います";
 "Not right?" = "違いますか？";
 "Not said yet" = "まだ答えていません";
 "Not seen yet" = "まだ見ていません";
@@ -4518,6 +4538,8 @@
 "Not there right now? %@ min, no equipment" = "今そこにいない？ %@分、器具なし";
 "Not this one" = "これは違う";
 "Not this team" = "このチームではない";
+"Not this week" = "今週はなし";
+"Not this week: %@" = "今週はなし: %@";
 "Not tired anymore: %@" = "もう疲れていない：%@";
 "Not today" = "今日はなし";
 "Not today: %@." = "今日はなし：%@。";
@@ -4551,6 +4573,7 @@
 "Nothing from your coach yet." = "コーチからはまだ何もありません。";
 "Nothing hurt" = "痛みなし";
 "Nothing in your check-in changes today's plan." = "チェックインの内容で今日の計画は変わりません。";
+"Nothing is saved yet" = "まだ保存されません";
 "Nothing left at the end." = "最後に余力は残らない。";
 "Nothing left to train today. Rest is the plan." = "今日はもう鍛えるところがない。休むのが予定。";
 "Nothing logged" = "記録なし";
@@ -4576,6 +4599,7 @@
 "Nothing was changed today, so there is nothing to take back." = "今日は何も変更していないので、取り消すものはありません。";
 "Nothing was too much" = "きつすぎることはなかった";
 "Nothing worked your %@ in the last 7 days." = "直近7日間で%@を使ったものはありませんでした。";
+"Nothing yet" = "まだ何もありません";
 "Nothing you can buy helps recovery as much as a full night of sleep." = "十分な夜の睡眠ほどリカバリーに役立つ市販品はありません。";
 "Nothing you type here is saved or sent anywhere." = "ここに入力した内容は保存も送信もされません。";
 "Nothing, ever" = "絶対にない";
@@ -4753,6 +4777,8 @@
 "Only the best players" = "一番うまい選手だけ";
 "Only the days ahead change." = "変わるのはこの先の日だけです。";
 "Only the score" = "スコアだけ";
+"Only this week" = "今週だけ";
+"Only this week: %@" = "今週だけ: %@";
 "Only what your watch, band, phone or apps write to Apple Health, compared with your own usual. Never a diagnosis. Health data stays on your phone." = "ウォッチ、バンド、スマホ、アプリが「ヘルスケア」に書き込んだデータだけを、あなたの普段と比べます。診断ではありません。ヘルスデータはスマホの中に残ります。";
 "Only you see this page." = "このページを見られるのはあなただけです。";
 "Open" = "開く";
@@ -4801,6 +4827,7 @@
 "Optional. Only used to greet you, and it stays on this phone." = "任意です。あいさつにだけ使われ、このiPhoneにとどまります。";
 "Or did somebody or something hit it?" = "または誰かや何かが当たりましたか？";
 "Or just enjoy it." = "ゆっくり楽しむのもあり。";
+"Or say it" = "または言葉で";
 "Or tap one" = "またはタップして選ぶ";
 "Or: %@" = "または：%@";
 "Other athletes grow, mature and develop at different times. Compare yourself with yourself from last season." = "ほかの選手は、成長し、成熟し、発達する時期がそれぞれ違います。比べる相手は、昨シーズンの自分です。";
@@ -4870,6 +4897,7 @@
 "Park" = "公園";
 "Parks et al., Medicine & Science in Sports & Exercise, 2017" = "Parks et al., Medicine & Science in Sports & Exercise, 2017";
 "Parr et al., PLoS One, 2014" = "Parr et al., PLoS One, 2014";
+"Part of it isn't about these days, so it's left out." = "この7日間に関係のない部分は含めていません。";
 "Pass" = "パス";
 "Passed" = "合格";
 "Passing" = "パス";
@@ -5036,6 +5064,7 @@
 "Power, speed, strength." = "パワー、スピード、筋力。";
 "Practice" = "練習";
 "Practice %@" = "練習%@";
+"Practice Mon and Wed" = "月曜と水曜に練習";
 "Practice after a long school day with nothing since lunch is training with the fuel light on." = "学校で長い一日を過ごし、昼食以来何も食べずに練習するのは、燃料ランプが点いたままのトレーニングです。";
 "Practice builds the skill; the gym builds the athlete." = "練習でスキルをつくり、ジムでアスリートをつくる。";
 "Practice day" = "練習日";
@@ -5298,6 +5327,7 @@
 "Reactive strength" = "リアクティブ筋力";
 "Read" = "読む";
 "Read against your own usual, never anyone else's." = "他人ではなく、あなた自身のふだんと比べて読み取ります。";
+"Read it" = "読み取る";
 "Read it all · %@ min" = "全部読む · %@分";
 "Read one more" = "もう1つ読む";
 "Read only, and only on this phone. The Google sign-in is kept in this phone's keychain." = "読み取り専用で、このiPhoneの中だけです。Googleのサインインは、このiPhoneのキーチェーンに保存されます。";
@@ -5633,6 +5663,7 @@
 "Save changes" = "変更を保存";
 "Save everything for it" = "そのためにすべて取っておく";
 "Save goal" = "目標を保存";
+"Save it" = "保存";
 "Save my review" = "レビューを保存";
 "Save the pain first?" = "先に痛みを保存しますか？";
 "Save this first?" = "先に保存する？";
@@ -6124,6 +6155,7 @@
 "Something hurt last night, so today is gentle." = "昨夜どこかが痛んだので、今日はやさしく。";
 "Something hurt yesterday" = "昨日、痛みがあった";
 "Something hurts" = "痛みがある";
+"Something hurts, so this day is decided when it comes." = "痛みがあるため、この日の内容は当日に決めます。";
 "Something hurts?" = "痛みがありますか？";
 "Something hurts? One tap" = "どこか痛い？1タップで";
 "Something hurts? Stop and tap here." = "どこか痛い？止まってここをタップ。";
@@ -6565,6 +6597,7 @@
 "Takedowns" = "テイクダウン";
 "Taken back, except what you changed again since." = "元に戻しました。その後に変えた内容はそのままです。";
 "Taken back. Your plan is as it was." = "元に戻しました。プランは前のとおりです。";
+"Takes out: %@" = "削除: %@";
 "Taking breaks from your main sport during the year lowers overuse-injury risk." = "年間を通してメインの競技から休みをとると、使いすぎのケガのリスクが下がります。";
 "Taking feedback, step by step" = "フィードバックを受け止める、ステップごとに";
 "Taking several supplements together" = "複数のサプリメントを同時にとる";
@@ -6609,6 +6642,7 @@
 "Tap to answer" = "タップして回答";
 "Tap what changed. Everything else stays as your usual." = "変わったところをタップしてください。ほかはすべて、普段どおりになります。";
 "Tap what's true this morning, then confirm." = "今朝当てはまるものをタップして、確定してください。";
+"Tap your days, or draw across them." = "日をタップするか、指でなぞってください。";
 "Tapering and performance in endurance athletes (2023). PLOS ONE." = "持久系アスリートにおけるテーパリングとパフォーマンス（2023）。PLOS ONE。";
 "Tapped by mistake" = "間違えてタップした";
 "Target" = "目標";
@@ -7227,6 +7261,7 @@
 "True or false?" = "正しい？間違い？";
 "Trunk" = "体幹";
 "Trunk and anti-rotation" = "体幹と回旋への抵抗";
+"Try a change" = "変更を試す";
 "Try again" = "もう一度試す";
 "Try another" = "別のものを試す";
 "Try another way" = "別の方法を試す";
@@ -7587,6 +7622,7 @@
 "What does practice already train?" = "練習ですでに鍛えているのは？";
 "What does success mean to you?" = "あなたにとって成功とは？";
 "What does your twin change?" = "ツインは何を変えますか？";
+"What does your week look like?" = "あなたの1週間は?";
 "What each source supports — and what it doesn't. A source never makes a plan certain to work." = "各出典が裏づけるもの、裏づけないもの。出典があっても、プランが必ず効くとは限りません。";
 "What electrolytes are" = "電解質とは";
 "What energy availability means" = "エネルギーアベイラビリティとは";
@@ -7983,8 +8019,10 @@
 "Yes, a bit more" = "はい、もう少し";
 "Yes, about the same time on most nights helps. One late night doesn't undo it." = "はい、ほとんどの夜にだいたい同じ時間に寝るのは役立ちます。一晩遅くなっても台なしにはなりません。";
 "Yes, and I'm cleared" = "はい、許可が出ています";
+"Yes, every week" = "はい、毎週";
 "Yes, go back" = "はい、戻す";
 "Yes, it was %@" = "はい、%@でした";
+"Yes, only this week" = "はい、今週だけ";
 "Yes, or I'm not sure" = "はい、またはわからない";
 "Yes, something hurts" = "はい、痛むところがあります";
 "Yes, still resting" = "はい、まだ休んでいます";
@@ -8108,6 +8146,7 @@
 "You said gym, but you compete tomorrow. So it's short." = "ジムと言っていたけど、明日は試合。だから短めに。";
 "You said gym, but your body needs an easy day first." = "ジムと言っていたけど、まずは体に軽い日が必要。";
 "You said how big moments feel for you." = "大事な場面でどう感じるか、答えてくれました。";
+"You said it" = "あなたの予定";
 "You said it didn't help." = "役に立たなかったと答えました。";
 "You said it was your practice" = "あなたの練習だったと答えました";
 "You said it wasn't training" = "トレーニングではなかったと答えました";
@@ -8170,6 +8209,7 @@
 "You're not marked as sick. Nothing to change." = "病気として記録されていません。変更はありません。";
 "You're not signed in on this phone" = "このiPhoneではサインインしていません";
 "You're not sure if you're ill, so today stays light." = "体調が悪いかどうかはっきりしないので、今日は軽めのままです。";
+"You're not sure of your practice days yet. Workouts move once you add them." = "練習日がまだ決まっていません。追加するとワークアウトの日が変わります。";
 "You're not the only one" = "悩んでいるのはあなただけではない";
 "You're not working hard" = "頑張っていない";
 "You're offline. This one works anyway." = "オフラインです。これはそのままできます。";
@@ -8428,6 +8468,7 @@
 "Your next days" = "これからの数日";
 "Your next game, results and record" = "次の試合、結果、記録";
 "Your next lesson shows here once your iPhone has picked one." = "iPhoneが選ぶと、次のレッスンがここに表示されます。";
+"Your next seven days, still empty" = "これからの7日間、まだ空です";
 "Your next workout doesn't repeat it." = "次のワークアウトでは同じことを繰り返しません。";
 "Your night was a little short" = "昨夜は少し短めでした";
 "Your nights before {events} are short. Go to bed 30 minutes earlier on the three nights before." = "{events}の前は睡眠が短めです。前の3晩は30分早く寝ましょう。";
@@ -8481,6 +8522,7 @@
 "Your planned gym days stay as they are. Extra sessions are paused for a while either way." = "予定しているジムの日はそのままです。どちらにしても、追加セッションはしばらくお休みになります。";
 "Your position (optional)" = "ポジション（任意）";
 "Your practice days" = "あなたの練習日";
+"Your practice days first" = "先に練習日を選んでください";
 "Your practices usually feel as hard as you can go." = "練習はたいてい、全力を出しきるきつさです。";
 "Your practices usually feel easy." = "練習はたいてい楽に感じています。";
 "Your practices usually feel hard." = "練習はたいていきつく感じています。";
@@ -8514,6 +8556,7 @@
 "Your run yesterday was hard on your legs." = "昨日のランは脚にきつかった。";
 "Your season" = "あなたのシーズン";
 "Your season dates are over, but your calendar still has a competition on %@. Is the season still on?" = "シーズンの日付は過ぎましたが、カレンダーには%@に試合があります。シーズンはまだ続いていますか？";
+"Your season dates aren't known yet. Until then your sport's usual months count." = "シーズンの日程がまだわかりません。それまでは競技の一般的な時期を使います。";
 "Your season, PDF, recruiting" = "あなたのシーズン、PDF、リクルーティング";
 "Your season, a PDF report, recruiting profile" = "あなたのシーズン、PDFレポート、リクルーティングプロフィール";
 "Your seat (optional)" = "ボートの席（任意）";
@@ -8583,6 +8626,7 @@
 "Your watch: %@ of 14 nights." = "ウォッチ：%@/14夜。";
 "Your weapon (optional)" = "種目（剣）（任意）";
 "Your week" = "あなたの週";
+"Your week comes first." = "まず、あなたの1週間。";
 "Your week was big" = "今週はたくさんやった";
 "Your week." = "あなたの週。";
 "Your weeks" = "週ごとの記録";

@@ -1159,18 +1159,9 @@ struct TellView: View {
                 done(words.title(proposal), .games)
                 continue
             case .pain(let areas, let level):
-                // Added to today's report, never replacing it; the higher level wins.
-                let new = areas.compactMap(PainArea.init(rawValue:))
-                let told = PainLevel(rawValue: level) ?? .some
-                let today = PainStore.report()
-                let merged = (today?.areas ?? []) + new.filter { !(today?.areas ?? []).contains($0) }
-                let order: [PainLevel] = [.little, .some, .lot]
-                let higher = max(order.firstIndex(of: told) ?? 1, today.flatMap { order.firstIndex(of: $0.level) } ?? 0)
-                PainStore.set(PainReport(day: DayKey.of(.now), areas: merged, level: order[higher]))
-                HealthShare.send(kind: "pain", areas: merged, level: order[higher])
+                ToldHealth.save(areas: areas, level: level)
             case .headKnock:
-                DayStatusStore.set(.concussion, days: nil)
-                HealthShare.send(kind: "paused")
+                ToldHealth.saveHeadKnock()
             case .examWeek(let date):
                 ScheduleStore.setManualExamWeek(date, true)
             case .dayStatus(let status, let from, let days):
@@ -1346,5 +1337,26 @@ struct TellView: View {
         if decision.gymFocus == nil, decision.legBudget <= 1, [.gymDevelopment, .afterPractice].contains(decision.sessionType) { title = tr("\(title), light on the legs") }
         title = decision.durationTarget > 0 ? tr("\(title) · \(decision.durationTarget) min") : title
         return (title, PlanExplanation.contextLines(Set(decision.reasons), day: day, decision: decision).first)
+    }
+}
+
+/// Pain and a knock to the head, said in words: saved in one way, whichever page they were said on.
+@MainActor
+enum ToldHealth {
+    /// Added to today's report, never replacing it; the higher level wins.
+    static func save(areas: [String], level: String) {
+        let new = areas.compactMap(PainArea.init(rawValue:))
+        let told = PainLevel(rawValue: level) ?? .some
+        let today = PainStore.report()
+        let merged = (today?.areas ?? []) + new.filter { !(today?.areas ?? []).contains($0) }
+        let order: [PainLevel] = [.little, .some, .lot]
+        let higher = max(order.firstIndex(of: told) ?? 1, today.flatMap { order.firstIndex(of: $0.level) } ?? 0)
+        PainStore.set(PainReport(day: DayKey.of(.now), areas: merged, level: order[higher]))
+        HealthShare.send(kind: "pain", areas: merged, level: order[higher])
+    }
+
+    static func saveHeadKnock() {
+        DayStatusStore.set(.concussion, days: nil)
+        HealthShare.send(kind: "paused")
     }
 }
