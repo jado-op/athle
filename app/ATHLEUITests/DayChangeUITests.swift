@@ -42,7 +42,8 @@ final class DayChangeUITests: XCTestCase {
         let alerts = app.alerts.allElementsBoundByIndex.map(\.label)
         let system = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.allElementsBoundByIndex.map(\.label)
         let buttons = app.buttons.allElementsBoundByIndex.prefix(30).map(\.label)
-        return "alerts \(alerts), system \(system), buttons \(buttons)"
+        let fields = (app.textViews.allElementsBoundByIndex + app.textFields.allElementsBoundByIndex).map { $0.value as? String ?? "" }
+        return "alerts \(alerts), system \(system), fields \(fields), buttons \(buttons)"
     }
 
     func testTryItKeepTheOldPlanThenTheNewOneAndTakeItBack() {
