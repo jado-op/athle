@@ -25,9 +25,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Done on 29 December 2026 (run 52572753987): master 5ac4cbc and combined 1a1c628. Put a line back to walk through it again.
-          - {name: ours, ref: 930e734}
-          - {name: redesign, ref: bc70566}
+          # Done on 29 December 2026: master 5ac4cbc, combined 1a1c628 (run 52572753987), redesign bc70566 (run 52622355930). Older versions
+          # aren't photographed again. Now: the approved foundation.
+          - {name: foundation, ref: 37e309b}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0, persist-credentials: false}
