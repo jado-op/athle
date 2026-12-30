@@ -85,7 +85,7 @@ public struct LivingSetupView: View {
                 switch page {
                 case .sport: sportPage
                 case .week:
-                    LivingWeekPage(week: $week, said: $said, language: language, sport: sportSlug, onBack: { go(.sport) }, onContinue: { go(.experience) })
+                    LivingWeekPage(week: $week, said: $said, writtenBusy: $writtenBusy, language: language, sport: sportSlug, onBack: { go(.sport) }, onContinue: { go(.experience) })
                 case .experience, .place: aroundPage
                 case .join:
                     SetupJoinPage(athlete: athlete, apiClient: apiClient, onBack: { go(.experience) }) {
@@ -200,6 +200,8 @@ public struct LivingSetupView: View {
         games = ours
         week.learn(practice: { PracticeOverride.hasPractice(on: $0) }, competitions: Set(all.map { $0.day }),
                    busy: { day in LivingWeek.date(day).map { BusyDays.contains($0) } ?? false })
+        // Taken back while trying, then said again there: that day off isn't this setup's any more.
+        writtenBusy = writtenBusy.filter(week.busy.contains)
         writtenDays = Set(writtenDays + kept.filter { PracticeOverride.hasPractice(on: $0) != nil }).sorted()
     }
 
@@ -325,6 +327,8 @@ extension ExperienceAnswer {
 struct LivingWeekPage: View {
     @Binding var week: LivingWeek
     @Binding var said: String
+    /// The days off this setup put in itself (`LivingSetupView`).
+    @Binding var writtenBusy: [String]
     let language: SportLanguage
     let sport: String?
     let onBack: () -> Void
@@ -685,7 +689,12 @@ struct LivingWeekPage: View {
         case .pain(let areas, let level): ToldHealth.save(areas: areas, level: level)
         case .headKnock: ToldHealth.saveHeadKnock()
         case .dayStatus(let status, let from, let days): if let status = DayStatus(rawValue: status) { DayStatusStore.schedule(status, from: from, days: days) }
-        case .busy(let from, _): if !BusyDays.contains(from) { BusyDays.toggle(from) }
+        case .busy(let from, _):
+            // After an emergency the day off belongs to the emergency: no answer here takes it out again.
+            if !BusyDays.contains(from) { BusyDays.toggle(from) }
+            let day = DayKey.of(from)
+            week.busy.remove(day)
+            writtenBusy.removeAll { $0 == day }
         default: break
         }
     }

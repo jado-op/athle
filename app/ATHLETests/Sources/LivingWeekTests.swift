@@ -548,4 +548,40 @@ final class LivingWeekTests: XCTestCase {
         week.forgetPast(now: dates[3], calendar: calendar)
         XCTAssertTrue(week.busy.isEmpty)
     }
+
+    /// Today belongs to the emergency. The days said with it are still asked about, not dropped.
+    func testAnEmergencyKeepsTheOtherDaysOff() {
+        var reading = read("I fainted, I can't train today and tomorrow")
+        XCTAssertEqual(reading.safety, TellSafety.emergency)
+        XCTAssertEqual(reading.mustNotBeLost, [.busy(from: dates[0], days: 1)])
+        XCTAssertEqual(reading.busy, [key(1)])
+        reading = read("I fainted, I can't train this week")
+        XCTAssertFalse(reading.busy.contains(key(0)))
+        XCTAssertTrue(reading.busy.contains(key(1)))
+        reading.settle()
+        XCTAssertTrue(reading.isOpen)
+    }
+
+    /// Taken back while trying a change and said again there: the setup doesn't own that day off any more.
+    func testADayOffSaidAgainWhileTryingIsNotTakenOut() {
+        var week = LivingWeek()
+        week.busy = [key(1)]
+        var written = [key(1)]
+        week.learn(practice: { _ in nil }, competitions: [], busy: { _ in false }, now: now, calendar: calendar)
+        written = written.filter(week.busy.contains)
+        let save = LivingSave(week, now: now, calendar: calendar)
+        XCTAssertEqual(save.busyChanges(written: written) { $0 == self.key(1) }.remove, [])
+    }
+
+    /// A setup left half finished by an older build has no days off in it. It still opens.
+    func testAnOlderDraftStillOpens() throws {
+        let old = Data(#"{"weekly":[2,4],"days":{},"games":["2027-01-09"],"noFixedDays":false,"notSure":false}"#.utf8)
+        let week = try JSONDecoder().decode(LivingWeek.self, from: old)
+        XCTAssertEqual(week.weekly, [2, 4])
+        XCTAssertEqual(week.games, ["2027-01-09"])
+        XCTAssertTrue(week.busy.isEmpty)
+        var new = week
+        new.busy = [key(2)]
+        XCTAssertEqual(try JSONDecoder().decode(LivingWeek.self, from: JSONEncoder().encode(new)), new)
+    }
 }

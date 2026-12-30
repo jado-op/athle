@@ -323,6 +323,8 @@ public struct FirstWorkoutPage: Equatable, Sendable {
         public var gameToday = false
         public var gameTomorrow = false
         public var practiceToday = false
+        /// "I can't train today", or a day off after an emergency: nothing is offered, easy movement included.
+        public var cantTrain = false
         /// Built for today: the workout, or the one after practice.
         public var workout: Workout?
         /// The other length ("At the gym right now?"), nil when it isn't there (offline).
@@ -347,7 +349,7 @@ public struct FirstWorkoutPage: Equatable, Sendable {
 
         public static func == (a: Facts, b: Facts) -> Bool {
             a.hour == b.hour && a.experience == b.experience && a.place == b.place && a.gameToday == b.gameToday
-                && a.gameTomorrow == b.gameTomorrow && a.practiceToday == b.practiceToday && a.workout == b.workout
+                && a.gameTomorrow == b.gameTomorrow && a.practiceToday == b.practiceToday && a.cantTrain == b.cantTrain && a.workout == b.workout
                 && a.otherMinutes == b.otherMinutes && a.easyMinutes == b.easyMinutes && a.next?.day == b.next?.day
                 && a.next?.title == b.next?.title && a.offline == b.offline && a.gameDayTitle == b.gameDayTitle
                 && a.gameTomorrowTitle == b.gameTomorrowTitle && a.saysTraining == b.saysTraining && a.hurts == b.hurts
@@ -385,6 +387,11 @@ public struct FirstWorkoutPage: Equatable, Sendable {
     public static func decide(_ f: Facts) -> FirstWorkoutPage {
         // Too late for a first workout: nobody starts at eleven at night because an app said so.
         if f.hour >= StarterRules.lastStartHour || f.hour < 5 { return allSet(f) }
+        if f.cantTrain {
+            var page = allSet(f)
+            page.title = tr("No workout today")
+            return page
+        }
         if f.gameToday {
             return easy(f, title: AppLanguage.t(f.gameDayTitle),
                         line: f.hurts ? tr("Tell your coach what hurts before you start.") : f.next.map { tr("Save your energy. First workout: \($0.day).") } ?? tr("Save your energy."))

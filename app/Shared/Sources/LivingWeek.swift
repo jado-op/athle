@@ -220,6 +220,20 @@ public struct LivingWeek: Codable, Equatable, Sendable {
     }
 }
 
+extension LivingWeek {
+    /// A half-finished setup from before an answer existed opens with the answers it has, instead of being lost.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        weekly = try c.decodeIfPresent(Set<Int>.self, forKey: .weekly) ?? []
+        days = try c.decodeIfPresent([String: Practice].self, forKey: .days) ?? [:]
+        games = try c.decodeIfPresent(Set<String>.self, forKey: .games) ?? []
+        busy = try c.decodeIfPresent(Set<String>.self, forKey: .busy) ?? []
+        noFixedDays = try c.decodeIfPresent(Bool.self, forKey: .noFixedDays) ?? false
+        notSure = try c.decodeIfPresent(Bool.self, forKey: .notSure) ?? false
+    }
+}
+
 // MARK: - Saving it
 
 /// What the week writes into the places the planner reads. Worked out here, so going back, changing a day and coming again
@@ -359,19 +373,27 @@ public struct LivingReading: Equatable, Sendable {
                 out.safety = out.safety ?? (proposal == .headKnock ? TellSafety.head : TellSafety.pain)
             case .dayStatus("sick", _, _):
                 out.mustNotBeLost.append(proposal)
-            case .busy(let from, _) where result.emergency && calendar.isDate(from, inSameDayAs: now):
+            case .busy(let from, let days) where result.emergency && calendar.isDate(from, inSameDayAs: now):
+                // Today is kept with the emergency; the days after it are asked about like any other.
                 out.mustNotBeLost.append(.busy(from: today, days: 1))
+                out.addBusy(from: from, days: days, after: today, calendar: calendar)
             case .busy(let from, let days):
-                for offset in 0..<max(1, min(days, 31)) {
-                    guard let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)), day >= today else { continue }
-                    out.busy.insert(DayKey.of(day, calendar: calendar))
-                }
+                out.addBusy(from: from, days: days, after: nil, calendar: calendar)
+                out.busy = out.busy.filter { $0 >= DayKey.of(today, calendar: calendar) }
             default:
                 // Goals, equipment: nothing this page asks for. Said so instead of dropped.
                 out.leftSomething = true
             }
         }
         return out
+    }
+
+    private mutating func addBusy(from: Date, days: Int, after: Date?, calendar: Calendar) {
+        for offset in 0..<max(1, min(days, 31)) {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)) else { continue }
+            if let after, day <= after { continue }
+            busy.insert(DayKey.of(day, calendar: calendar))
+        }
     }
 
     /// The practice days need one more word: every week, or only this once?

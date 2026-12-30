@@ -158,6 +158,22 @@ final class SetupPlanTests: XCTestCase {
 
     // MARK: The last page tells the truth about today
 
+    /// "I can't train today" and fainting: nothing is offered, whatever else is on that day.
+    func testADayOffOffersNothing() {
+        for change in [{ $0.practiceToday = true }, { $0.gameToday = true }, { $0.gameTomorrow = true }, { _ in }] as [(inout FirstWorkoutPage.Facts) -> Void] {
+            var f = facts()
+            f.easyMinutes = 8
+            f.workout = nil
+            f.cantTrain = true
+            change(&f)
+            let page = FirstWorkoutPage.decide(f)
+            XCTAssertEqual(page.title, "No workout today")
+            XCTAssertEqual(page.action, .home)
+            XCTAssertNil(page.link)
+            XCTAssertNil(page.otherRow)
+        }
+    }
+
     private func facts(_ experience: TrainingExperience = .beginner, place: SetupPlace = .gym, hour: Int = 16) -> FirstWorkoutPage.Facts {
         var f = FirstWorkoutPage.Facts(hour: hour, experience: experience, place: place)
         f.workout = .init(title: "Full body", minutes: 15, rightHere: experience != .experienced)

@@ -89,6 +89,7 @@ final class FirstWorkoutModel {
         facts.gameTomorrow = calendar.date(byAdding: .day, value: 1, to: now).map { TodayEngine.gameOn(athlete, date: $0) } ?? false
         facts.saysTraining = language.practice == "training"
         facts.hurts = !TodaysPain.areas(now: now).isEmpty
+        facts.cantTrain = BusyDays.contains(now)
         facts.practiceToday = PracticeSchedule.hasPractice(on: now)
 
         let pick = training(catalogue)
