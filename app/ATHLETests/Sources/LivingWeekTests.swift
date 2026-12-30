@@ -512,4 +512,40 @@ final class LivingWeekTests: XCTestCase {
         for title in ["Easy movement", "Stretching", "Evening stretch"] { XCTAssertTrue(LivingDay.Workout(title: title, minutes: 5).isEasy, title) }
         for title in ["Full body", "Legs", "Endurance", "After practice"] { XCTAssertFalse(LivingDay.Workout(title: title, minutes: 25).isEasy, title) }
     }
+
+    /// "I can't train Friday": a day off, not a word about practice, and not dropped.
+    func testADayTheAthleteCantTrain() {
+        let reading = read("practice Mon and Wed, I can't train Friday")
+        XCTAssertEqual(reading.practice, [key(0), key(5)])
+        XCTAssertEqual(reading.busy, [key(2)])
+        XCTAssertTrue(reading.off.isEmpty)
+        XCTAssertFalse(reading.leftSomething)
+        let week = reading.added(to: LivingWeek(), everyWeek: true, calendar: calendar)
+        XCTAssertEqual(week.busy, [key(2)])
+        XCTAssertEqual(LivingDay.week(week, now: now, calendar: calendar)[2].off, PlanRecord.cantTrain)
+        XCTAssertEqual(LivingSave(week, now: now, calendar: calendar).busy, [key(2)])
+
+        let alone = read("I can't train Friday")
+        XCTAssertFalse(alone.isEmpty, "never answered with: no days found")
+        XCTAssertFalse(alone.added(to: LivingWeek(), everyWeek: false, calendar: calendar).practiceAnswered, "a day off says nothing about practice")
+    }
+
+    /// Going back takes out only the days off this setup put in. One from an emergency, or from trying a change, stays.
+    func testOnlyItsOwnDaysOffAreTakenBack() {
+        var week = LivingWeek()
+        week.busy = [key(2)]
+        var save = LivingSave(week, now: now, calendar: calendar)
+        XCTAssertEqual(save.busyChanges(written: []) { $0 == self.key(0) }.add, [key(2)])
+        XCTAssertEqual(save.busyChanges(written: []) { _ in true }.add, [])
+        week.busy = []
+        save = LivingSave(week, now: now, calendar: calendar)
+        XCTAssertEqual(save.busyChanges(written: [key(2)]) { [self.key(0), self.key(2)].contains($0) }.remove, [key(2)])
+
+        week.busy = [key(2)]
+        week.learn(practice: { _ in nil }, competitions: [], busy: { $0 == self.key(0) }, now: now, calendar: calendar)
+        XCTAssertTrue(week.busy.isEmpty, "taken back while trying a change; today's isn't taken over")
+        week.busy = [key(2)]
+        week.forgetPast(now: dates[3], calendar: calendar)
+        XCTAssertTrue(week.busy.isEmpty)
+    }
 }

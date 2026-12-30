@@ -30,6 +30,7 @@ The athlete's week is on the screen from the first question to Home. It fills in
 | Birthday, sport | As before | Needed before anything can be recommended |
 | Your week | Taps days, draws over several, or says it in one sentence | Practice counts for every week and a competition for its date, because that is how they usually come. One stroke is one step to undo. "No fixed days" and "Not sure yet" are full answers |
 | One day differently | Every week, only this week, not this week, not sure yet | One menu per day. Later competitions with their dates |
+| "I can't train Friday" | Says it in the same field | It is read back, shown in the week and kept as a day off. Only days this setup put in can be taken out here |
 | Strength and place | Two questions on one page, with the week above them | The first folds away once it is answered |
 | The plan | The same week, now with ATHLE's suggestions | Solid = the athlete said it. Dashed = ATHLE suggests it. "?" = can still change. A tap on a day says what and why |
 | Try a change | The preview from Project 1 | Nothing is saved until the athlete keeps it |

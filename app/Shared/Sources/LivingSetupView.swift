@@ -29,6 +29,7 @@ public struct LivingSetupView: View {
     @State private var joinAnswered: Bool
     @State private var games: [String: String]
     @State private var writtenDays: [String]
+    @State private var writtenBusy: [String]
     @State private var lastPlace: SetupPlace?
     @State private var isOver = false
 
@@ -63,6 +64,7 @@ public struct LivingSetupView: View {
         _joinAnswered = State(initialValue: more?.joinAnswered ?? false)
         _games = State(initialValue: more?.livingGames ?? [:])
         _writtenDays = State(initialValue: more?.livingDays ?? [])
+        _writtenBusy = State(initialValue: more?.livingBusy ?? [])
         var start = SetupPage.resume(draft?.page)
         if saved != nil, draft == nil { start = .first }
         // Strength experience and place share one page here.
@@ -196,7 +198,8 @@ public struct LivingSetupView: View {
         var ours: [String: String] = [:]
         for game in all where games.values.contains(game.id) || kept.contains(game.day) && ours[game.day] == nil { ours[game.day] = game.id }
         games = ours
-        week.learn(practice: { PracticeOverride.hasPractice(on: $0) }, competitions: Set(all.map { $0.day }))
+        week.learn(practice: { PracticeOverride.hasPractice(on: $0) }, competitions: Set(all.map { $0.day }),
+                   busy: { day in LivingWeek.date(day).map { BusyDays.contains($0) } ?? false })
         writtenDays = Set(writtenDays + kept.filter { PracticeOverride.hasPractice(on: $0) != nil }).sorted()
     }
 
@@ -208,6 +211,9 @@ public struct LivingSetupView: View {
         for (day, practice) in save.overrides { PracticeOverride.set(practice, on: day) }
         writtenDays = save.overrides.keys.sorted()
         UnsurePractice.save(save.unsure)
+        let off = save.busyChanges(written: writtenBusy) { day in LivingWeek.date(day).map { BusyDays.contains($0) } ?? false }
+        for day in off.add + off.remove { if let date = LivingWeek.date(day) { BusyDays.toggle(date) } }
+        writtenBusy = Set(writtenBusy).union(off.add).intersection(save.busy).sorted()
 
         // A competition taken out somewhere else meanwhile isn't ours any more.
         games = games.filter { entry in athlete.competitions.contains { $0.id == entry.value } }
@@ -241,13 +247,13 @@ public struct LivingSetupView: View {
         var week: LivingWeek
         var said: String
         var games: [String: String]
-        var days: [String]
+        var days: [String], busy: [String]
         var fullList: Bool, joined: Bool
     }
 
     private var answers: Answers {
         Answers(page: page, sport: sportSlug, position: positionSlug, format: formatSlug, experience: experience?.draft, place: place?.rawValue,
-                equipment: equipment, week: week, said: said, games: games, days: writtenDays, fullList: usesFullList, joined: joinAnswered)
+                equipment: equipment, week: week, said: said, games: games, days: writtenDays, busy: writtenBusy, fullList: usesFullList, joined: joinAnswered)
     }
 
     private func keep() {
@@ -269,6 +275,7 @@ public struct LivingSetupView: View {
         more.living = week
         more.livingGames = games
         more.livingDays = writtenDays
+        more.livingBusy = writtenBusy
         more.said = said.isEmpty ? nil : said
         SetupWeekDraft.save(more)
     }
@@ -474,8 +481,8 @@ struct LivingWeekPage: View {
 
     @ViewBuilder
     private var sentences: some View {
-        let practice = LivingWords.practice(week), games = LivingWords.games(week)
-        if practice != nil || games != nil {
+        let practice = LivingWords.practice(week), games = LivingWords.games(week), busy = LivingWords.busy(week)
+        if practice != nil || games != nil || busy != nil {
             RowGroup {
                 if let practice {
                     SetupAnswerRow(title: language.Practice, value: practice) { editing = .practice }
@@ -485,6 +492,21 @@ struct LivingWeekPage: View {
                 if let games {
                     SetupAnswerRow(title: language.Events, value: games) { editing = .game }
                         .accessibilityIdentifier("living.edit.game")
+                }
+                if let busy {
+                    if practice != nil || games != nil { HomeRule() }
+                    Menu {
+                        Section {
+                            ForEach(week.busy.sorted().compactMap { LivingWeek.date($0) }, id: \.self) { date in
+                                Button(WeekBendView.title(date), role: .destructive) {
+                                    var new = week
+                                    new.busy.remove(DayKey.of(date))
+                                    change(new)
+                                }
+                            }
+                        } header: { Text("Remove") }
+                    } label: { SetupAnswerFace(title: PlanRecord.cantTrain, value: busy, symbol: "chevron.up.chevron.down") }
+                        .accessibilityIdentifier("living.edit.busy")
                 }
             }
         }
@@ -791,25 +813,33 @@ struct SetupAnswerRow: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: Space.s) {
-                VStack(alignment: .leading, spacing: Space.xxs) {
-                    Text(title).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
-                    Text(verbatim: value).font(.body).foregroundStyle(AppTheme.ink)
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(AppTheme.mutedText)
-                    .accessibilityHidden(true)
+        Button(action: action) { SetupAnswerFace(title: title, value: value) }
+            .buttonStyle(.pressable)
+    }
+}
+
+struct SetupAnswerFace: View {
+    let title: String
+    let value: String
+    var symbol = "chevron.right"
+
+    var body: some View {
+        HStack(spacing: Space.s) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                Text(title).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                Text(verbatim: value).font(.body).foregroundStyle(AppTheme.ink)
             }
-            .padding(.vertical, Space.s)
-            .frame(minHeight: 60)
-            .contentShape(Rectangle())
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: symbol)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(AppTheme.mutedText)
+                .accessibilityHidden(true)
         }
-        .buttonStyle(.pressable)
+        .padding(.vertical, Space.s)
+        .frame(minHeight: 60)
+        .contentShape(Rectangle())
     }
 }
 
@@ -850,8 +880,12 @@ extension LivingWords {
     }
 
     /// "Sat, Jan 2, Sat, Jan 9" would read as four things: each date stands on its own line.
-    static func games(_ week: LivingWeek) -> String? {
-        let dates = week.games.sorted().compactMap { LivingWeek.date($0) }
+    static func games(_ week: LivingWeek) -> String? { dated(week.games) }
+
+    static func busy(_ week: LivingWeek) -> String? { dated(week.busy) }
+
+    private static func dated(_ days: Set<String>) -> String? {
+        let dates = days.sorted().compactMap { LivingWeek.date($0) }
         guard !dates.isEmpty else { return nil }
         var lines = dates.prefix(3).map(date)
         if dates.count > 3 { lines.append("+\(dates.count - 3)") }
@@ -874,6 +908,7 @@ extension LivingWords {
             out.append(reading.saidWeekly ? tr("\(name), every week: \(text)") : "\(name): \(text)")
         }
         if !off.isEmpty { out.append(tr("No practice: \(list(off.map(date)))")) }
+        if !reading.busy.isEmpty { out.append("\(AppLanguage.t(PlanRecord.cantTrain)): \(list(days(reading.busy).map(date)))") }
         if !games.isEmpty { out.append("\(AppLanguage.t(language.Event)): \(list(games.map(date)))") }
         return out
     }
@@ -885,6 +920,7 @@ extension LivingWords {
         else if week.noFixedDays { lines.append(AppLanguage.t("No fixed days")) }
         else if week.notSure { lines.append(AppLanguage.t("Not sure yet")) }
         if let games = games(week) { lines.append(games) }
+        if let busy = busy(week) { lines.append("\(AppLanguage.t(PlanRecord.cantTrain)): \(busy.replacingOccurrences(of: "\n", with: ", "))") }
         return lines.joined(separator: "\n")
     }
 }

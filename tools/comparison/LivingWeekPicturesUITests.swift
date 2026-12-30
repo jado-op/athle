@@ -67,6 +67,7 @@ final class LivingWeekPicturesUITests: XCTestCase {
     func testNoFixedDays() {
         week("track-and-field", search: "track")
         tapLabel("No fixed days"); shot("nofixed-1-week")
+        say("I can't train Friday"); shot("nofixed-1-cant"); tapLabel("Yes"); wait(0.6); shot("nofixed-1-kept")
         finish(place: "place.home"); plan("nofixed-2-plan")
     }
 

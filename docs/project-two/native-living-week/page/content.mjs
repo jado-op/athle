@@ -65,7 +65,6 @@ export const OPEN = [
   ['No real iPhone, no VoiceOver.', 'One-handed use, the feel of drawing and the spoken version are built but unproven.'],
   ['Several sports.', 'All practice counts as the main sport’s, and the page doesn’t say so.'],
   ['Competitions have no time.', 'How the app stores “time not known” is a decision Jacob still has to make.'],
-  ['“I can’t train Friday”, typed in the setup,', 'is said to be left out. It isn’t saved yet.'],
   ['Languages.', 'The seven languages are machine translations. No native speaker has read these pages.'],
   ['Training history.', 'The plan was checked for new athletes. Long histories are still unverified.'],
 ];

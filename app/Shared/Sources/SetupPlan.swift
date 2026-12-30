@@ -72,6 +72,8 @@ public struct SetupWeekDraft: Codable, Equatable, Sendable {
     /// The competitions it put in, by day, and the days it wrote a word of their own for.
     public var livingGames: [String: String]?
     public var livingDays: [String]?
+    /// The days off it put in: only those are ever taken out again.
+    public var livingBusy: [String]?
     /// Typed and not confirmed yet: an app closed in between doesn't lose it.
     public var said: String?
 
