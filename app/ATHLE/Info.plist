@@ -76,6 +76,8 @@
 	<!-- Fitbit / Pixel Watch through the Google Health API: the iOS OAuth client ID (public). Empty = hidden. -->
 	<key>FoodLoggingEnabled</key>
 	<string>$(FOOD_LOGGING_ENABLED)</string>
+	<key>LivingWeekEnabled</key>
+	<string>$(LIVING_WEEK_ENABLED)</string>
 	<key>GoogleHealthClientID</key>
 	<string>$(GOOGLE_HEALTH_CLIENT_ID)</string>
 	<key>NSSupportsLiveActivities</key>

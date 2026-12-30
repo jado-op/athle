@@ -1,0 +1,312 @@
+import XCTest
+#if canImport(Engine)
+@testable import Engine
+#endif
+
+/// The week while it is being filled in: what a tap, a stroke and a sentence do to it, and what is never made up.
+final class LivingWeekTests: XCTestCase {
+    private var calendar: Calendar { BirthdayEntry.gregorian(TimeZone(identifier: "Europe/Berlin")!) }
+    /// Wednesday, 30 December 2026: the week goes over the end of the year.
+    private var now: Date { calendar.date(from: DateComponents(year: 2026, month: 12, day: 30, hour: 15))! }
+    private var dates: [Date] { LivingWeek.dates(from: now, calendar: calendar) }
+    private func key(_ index: Int) -> String { DayKey.of(dates[index], calendar: calendar) }
+
+    func testTheWeekStartsTodayAndHasEveryWeekdayOnce() {
+        XCTAssertEqual(dates.count, 7)
+        XCTAssertEqual(key(0), "2026-12-30")
+        XCTAssertEqual(key(6), "2027-01-05")
+        XCTAssertEqual(Set(dates.map { calendar.component(.weekday, from: $0) }).count, 7)
+    }
+
+    func testAnEmptyWeekIsNoAnswer() {
+        let week = LivingWeek()
+        XCTAssertFalse(week.isAnswered)
+        XCTAssertFalse(week.knowsPractice)
+        XCTAssertTrue(LivingDay.week(week, now: now, calendar: calendar).allSatisfy(\.isEmpty))
+    }
+
+    func testATapPutsPracticeInEveryWeekAndAGameOnlyOnce() {
+        var week = LivingWeek()
+        week.toggle(.practice, on: dates[1], calendar: calendar)
+        week.toggle(.game, on: dates[3], calendar: calendar)
+        XCTAssertEqual(week.weekly, [5], "Thursday")
+        XCTAssertEqual(week.games, ["2027-01-02"])
+        XCTAssertTrue(week.knowsPractice)
+        week.toggle(.practice, on: dates[1], calendar: calendar)
+        week.toggle(.game, on: dates[3], calendar: calendar)
+        XCTAssertTrue(week.isEmpty)
+        XCTAssertFalse(week.isAnswered)
+    }
+
+    func testPracticeAndAGameFitOnOneDay() {
+        var week = LivingWeek()
+        week.toggle(.practice, on: dates[2], calendar: calendar)
+        week.toggle(.game, on: dates[2], calendar: calendar)
+        let day = LivingDay.week(week, now: now, calendar: calendar)[2]
+        XCTAssertEqual(day.practice, .yes)
+        XCTAssertTrue(day.game)
+    }
+
+    // MARK: One day that is different
+
+    func testOnlyThisWeekIsNoWeeklyPractice() {
+        var week = LivingWeek()
+        week.setPractice(.weekly, on: dates[1], calendar: calendar)
+        week.setPractice(.once, on: dates[1], calendar: calendar)
+        XCTAssertTrue(week.weekly.isEmpty)
+        XCTAssertEqual(week.days, [key(1): .once])
+        XCTAssertTrue(week.has(.practice, on: dates[1], calendar: calendar))
+        XCTAssertTrue(week.knowsPractice)
+    }
+
+    func testOffThisWeekKeepsTheWeeklyDay() {
+        var week = LivingWeek()
+        week.setPractice(.off, on: dates[1], calendar: calendar)
+        XCTAssertEqual(week.weekly, [5])
+        XCTAssertFalse(week.has(.practice, on: dates[1], calendar: calendar))
+        XCTAssertNil(LivingDay.week(week, now: now, calendar: calendar)[1].practice)
+        // Tapped again: it is on, every week.
+        week.toggle(.practice, on: dates[1], calendar: calendar)
+        XCTAssertEqual(week.practice(on: dates[1], calendar: calendar), .weekly)
+    }
+
+    func testNotSureIsNeverAPractice() {
+        var week = LivingWeek()
+        week.setPractice(.unsure, on: dates[1], calendar: calendar)
+        XCTAssertFalse(week.has(.practice, on: dates[1], calendar: calendar))
+        XCTAssertFalse(week.knowsPractice, "a maybe says nothing about the week")
+        XCTAssertTrue(week.isAnswered)
+        XCTAssertEqual(LivingDay.week(week, now: now, calendar: calendar)[1].practice, .maybe)
+    }
+
+    func testNoFixedDaysAndNotSureKeepTheGame() {
+        var week = LivingWeek()
+        week.toggle(.practice, on: dates[1], calendar: calendar)
+        week.toggle(.game, on: dates[3], calendar: calendar)
+        week.answerNoFixedDays()
+        XCTAssertTrue(week.weekly.isEmpty)
+        XCTAssertTrue(week.knowsPractice)
+        XCTAssertEqual(week.games.count, 1)
+        week.answerNotSure()
+        XCTAssertFalse(week.knowsPractice)
+        XCTAssertTrue(week.isAnswered)
+        XCTAssertFalse(week.noFixedDays)
+        // Naming a day takes the answer back.
+        week.toggle(.practice, on: dates[0], calendar: calendar)
+        XCTAssertFalse(week.notSure)
+    }
+
+    /// A game says nothing about practice: the practice days stay a question.
+    func testAGameAloneLeavesPracticeOpen() {
+        var week = LivingWeek()
+        week.toggle(.game, on: dates[3], calendar: calendar)
+        XCTAssertTrue(week.isAnswered)
+        XCTAssertFalse(week.knowsPractice)
+    }
+
+    // MARK: Drawing
+
+    func testDrawingFillsEveryDayOnTheWay() throws {
+        let stroke = try XCTUnwrap(LivingWeek.Stroke(.practice, from: 1, in: LivingWeek(), dates: dates, calendar: calendar))
+        XCTAssertEqual(stroke.week(to: 3, calendar: calendar).weekly, [5, 6, 7])
+        // Skipped columns are filled too, and coming back takes the last ones out again.
+        XCTAssertEqual(stroke.week(to: 6, calendar: calendar).weekly.count, 6)
+        XCTAssertEqual(stroke.week(to: 1, calendar: calendar).weekly, [5])
+        // To the other side of the first day.
+        XCTAssertEqual(stroke.week(to: 0, calendar: calendar).weekly, [4, 5])
+        XCTAssertEqual(stroke.week(to: 40, calendar: calendar).weekly.count, 6)
+    }
+
+    func testDrawingFromAFilledDayClears() throws {
+        var week = LivingWeek()
+        for index in 0...4 { week.set(.practice, true, on: dates[index], calendar: calendar) }
+        let stroke = try XCTUnwrap(LivingWeek.Stroke(.practice, from: 3, in: week, dates: dates, calendar: calendar))
+        XCTAssertFalse(stroke.fills)
+        XCTAssertEqual(stroke.week(to: 4, calendar: calendar).weekly, [4, 5, 6])
+    }
+
+    func testDrawingOverADayKeepsWhatWasSaidAboutIt() throws {
+        var week = LivingWeek()
+        week.setPractice(.once, on: dates[2], calendar: calendar)
+        let stroke = try XCTUnwrap(LivingWeek.Stroke(.practice, from: 1, in: week, dates: dates, calendar: calendar))
+        XCTAssertEqual(stroke.week(to: 3, calendar: calendar).practice(on: dates[2], calendar: calendar), .once)
+    }
+
+    func testAStrokeOutsideTheWeekIsNone() {
+        XCTAssertNil(LivingWeek.Stroke(.practice, from: 7, in: LivingWeek(), dates: dates, calendar: calendar))
+        XCTAssertNil(LivingWeek.Stroke(.practice, from: -1, in: LivingWeek(), dates: dates, calendar: calendar))
+    }
+
+    // MARK: Kept and opened again
+
+    func testADayThatIsOverGoesAndTheWeeklyOnesStay() throws {
+        var week = LivingWeek()
+        week.setPractice(.weekly, on: dates[1], calendar: calendar)
+        week.setPractice(.once, on: dates[0], calendar: calendar)
+        week.setGame(true, on: dates[0], calendar: calendar)
+        week.setGame(true, on: dates[3], calendar: calendar)
+        var opened = try JSONDecoder().decode(LivingWeek.self, from: JSONEncoder().encode(week))
+        XCTAssertEqual(opened, week)
+        opened.forgetPast(now: dates[1], calendar: calendar)
+        XCTAssertEqual(opened.weekly, [5])
+        XCTAssertTrue(opened.days.isEmpty)
+        XCTAssertEqual(opened.games, [key(3)])
+    }
+
+    func testRepeatedGamesAreRealDates() {
+        let four = LivingWeek.repeats(of: dates[3], weeks: 4, calendar: calendar)
+        XCTAssertEqual(four.map { DayKey.of($0, calendar: calendar) }, ["2027-01-02", "2027-01-09", "2027-01-16", "2027-01-23"])
+        var week = LivingWeek()
+        for date in four { week.setGame(true, on: date, calendar: calendar) }
+        XCTAssertEqual(week.laterGames(after: now, calendar: calendar).count, 3)
+    }
+
+    /// The clocks change on 28 March 2027: the same weekday, still at the start of the day.
+    func testRepeatsSurviveTheClockChange() {
+        let saturday = calendar.date(from: DateComponents(year: 2027, month: 3, day: 27))!
+        let two = LivingWeek.repeats(of: saturday, weeks: 2, calendar: calendar)
+        XCTAssertEqual(calendar.component(.hour, from: two[1]), 0)
+        XCTAssertEqual(DayKey.of(two[1], calendar: calendar), "2027-04-03")
+    }
+
+    // MARK: Own words
+
+    private func read(_ text: String) -> LivingReading {
+        LivingReading.read(text, now: now, calendar: calendar, locale: Locale(identifier: "en_US"))
+    }
+
+    func testWeeklyWordsAreReadAsWeekly() {
+        let reading = read("I have practice every Tuesday and Thursday")
+        XCTAssertEqual(reading.practice, [key(1), key(6)])
+        XCTAssertTrue(reading.saidWeekly)
+        XCTAssertFalse(reading.asksHowOften)
+        XCTAssertEqual(reading.added(to: LivingWeek(), everyWeek: false, calendar: calendar).weekly, [3, 5])
+    }
+
+    func testNamedDaysAreAskedHowOften() {
+        let reading = read("practice on Monday and Friday, game on Saturday")
+        XCTAssertEqual(reading.practice, [key(2), key(5)])
+        XCTAssertEqual(reading.games, [key(3)])
+        XCTAssertTrue(reading.asksHowOften)
+        let once = reading.added(to: LivingWeek(), everyWeek: false, calendar: calendar)
+        XCTAssertTrue(once.weekly.isEmpty)
+        XCTAssertEqual(once.days.count, 2)
+        XCTAssertEqual(reading.added(to: LivingWeek(), everyWeek: true, calendar: calendar).weekly, [2, 6])
+    }
+
+    /// The shortest way to say it.
+    func testAListOfDaysIsRead() {
+        for text in ["Mon Wed Fri practice", "practice mon wed fri", "practice Mon, Wed and Fri", "Training Mo Mi Fr", "Training Montag, Mittwoch und Freitag"] {
+            XCTAssertEqual(read(text).practice, [key(0), key(2), key(5)], text)
+        }
+    }
+
+    /// The page asks for practice days: days alone are the answer.
+    func testDaysAloneMeanPractice() {
+        for text in ["Mon Wed Fri", "mon, wed, fri", "Mo/Mi/Fr", "Monday, Wednesday, and Friday"] {
+            XCTAssertEqual(read(text).practice, [key(0), key(2), key(5)], text)
+        }
+        XCTAssertEqual(read("Friday").practice, [key(2)])
+    }
+
+    func testASpanOfDaysIsRead() {
+        for text in ["practice Monday through Thursday", "Mon-Thu practice", "practice mon to thu", "Training Montag bis Donnerstag", "Training Mo-Do"] {
+            XCTAssertEqual(read(text).practice, [key(5), key(6), key(0), key(1)], text)
+        }
+    }
+
+    /// Words that only look like days, and lists that aren't about practice.
+    func testOtherWordsStayAsTheyAre() {
+        for text in ["I do push-ups so often", "game on Saturday", "no practice on Friday", "Do I need a gym?"] {
+            XCTAssertEqual(WeekdayList.written(text), text)
+        }
+        let games = read("games Saturday and Sunday")
+        XCTAssertTrue(games.practice.isEmpty)
+        XCTAssertEqual(games.games, [key(3), key(4)])
+        XCTAssertEqual(read("no practice Thursday and Friday").off, [key(1), key(2)])
+        XCTAssertTrue(read("no practice Thursday and Friday").practice.isEmpty)
+        let both = read("Mon Wed practice, game Sat")
+        XCTAssertEqual(both.practice, [key(0), key(5)])
+        XCTAssertEqual(both.games, [key(3)])
+    }
+
+    func testAReadingIsHollowUntilItIsConfirmed() {
+        let reading = read("game on Saturday")
+        let day = LivingDay.week(LivingWeek(), reading: reading, now: now, calendar: calendar)[3]
+        XCTAssertTrue(day.readsGame)
+        XCTAssertFalse(day.game)
+    }
+
+    func testPainIsNeverDropped() {
+        let reading = read("my knee hurts and practice on Friday")
+        XCTAssertFalse(reading.mustNotBeLost.isEmpty)
+        XCTAssertNotNil(reading.safety)
+        XCTAssertNotNil(read("I hit my head yesterday").safety)
+        XCTAssertEqual(read("I fainted at practice today").safety, TellSafety.emergency)
+    }
+
+    func testNonsenseReadsNothing() {
+        let reading = read("asdf qwer")
+        XCTAssertTrue(reading.isEmpty)
+        XCTAssertTrue(reading.leftSomething)
+    }
+
+    // MARK: The plan
+
+    private func planned(_ index: Int, _ items: [TrainingCalendar.Item], minutes: Int? = nil) -> PlannedDay {
+        PlannedDay(date: dates[index], items: items, minutes: minutes)
+    }
+
+    func testThePlansDaysAreDrawnAsTheyAre() {
+        let workout = TrainingCalendar.Item(kind: .workout, state: .planned, title: "Full body")
+        let days = LivingDay.week([
+            planned(0, [workout], minutes: 30),
+            planned(1, [.init(kind: .practice, state: .planned, title: "Practice")]),
+            planned(2, [.init(kind: .off, state: .planned, title: "Can't train"), .init(kind: .practice, state: .planned, title: "Practice")]),
+            planned(3, [.init(kind: .game, state: .planned, title: "Match")]),
+            planned(4, [workout], minutes: 25),
+        ], unsure: [key(4), key(1)], now: now, calendar: calendar)
+        XCTAssertEqual(days.count, 7)
+        XCTAssertEqual(days[0].workout, .init(title: "Full body", minutes: 30))
+        XCTAssertNil(days[0].open)
+        XCTAssertEqual(days[1].practice, .yes, "said by now: no longer a question")
+        XCTAssertEqual(days[2].off, "Can't train")
+        XCTAssertNil(days[2].practice)
+        XCTAssertTrue(days[3].game)
+        XCTAssertEqual(days[4].practice, .maybe)
+        XCTAssertEqual(days[4].open, .practice, "the workout may still move")
+        XCTAssertTrue(days[5].isEmpty)
+    }
+
+    /// Later days are planned as if the pain were gone (docs: N24): they are shown as open, never as a promise.
+    func testWhileSomethingHurtsLaterWorkoutsStayOpen() {
+        let workout = TrainingCalendar.Item(kind: .workout, state: .planned, title: "Legs")
+        let days = LivingDay.week([planned(0, [workout], minutes: 20), planned(2, [workout], minutes: 30)], hurts: true, now: now, calendar: calendar)
+        XCTAssertNil(days[0].open, "today is already built around it")
+        XCTAssertEqual(days[2].open, .pain)
+    }
+
+    func testAMaybeLeavesWhenItIsOverOrAnswered() throws {
+        let suite = try XCTUnwrap(UserDefaults(suiteName: "UnsurePracticeTests"))
+        suite.removePersistentDomain(forName: "UnsurePracticeTests")
+        UnsurePractice.save(["2026-12-29", "2026-12-31", "2027-01-01"], suite)
+        XCTAssertEqual(UnsurePractice.days(today: "2026-12-30", suite) { $0 == "2027-01-01" }, ["2026-12-31"])
+        UnsurePractice.save([], suite)
+        XCTAssertNil(suite.object(forKey: UnsurePractice.key))
+    }
+
+    // MARK: The setup from before stays the one everybody gets
+
+    func testTheLivingWeekIsOffUnlessABuildOrATestAsksForIt() throws {
+        let suite = try XCTUnwrap(UserDefaults(suiteName: "LivingWeekFeatureTests"))
+        suite.removePersistentDomain(forName: "LivingWeekFeatureTests")
+        XCTAssertFalse(LivingWeekFeature.isEnabled(suite, info: nil))
+        XCTAssertFalse(LivingWeekFeature.isEnabled(suite, info: "NO"))
+        XCTAssertFalse(LivingWeekFeature.isEnabled(suite, info: "$(LIVING_WEEK_ENABLED)"))
+        XCTAssertTrue(LivingWeekFeature.isEnabled(suite, info: "YES"))
+        suite.set(true, forKey: LivingWeekFeature.key)
+        XCTAssertTrue(LivingWeekFeature.isEnabled(suite, info: "NO"))
+        suite.set(false, forKey: LivingWeekFeature.key)
+        XCTAssertFalse(LivingWeekFeature.isEnabled(suite, info: "YES"))
+    }
+}
