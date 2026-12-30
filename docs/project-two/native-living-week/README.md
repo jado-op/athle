@@ -50,6 +50,26 @@ The athlete's week is on the screen from the first question to Home. It fills in
 `LivingWeekView.swift`, `LivingPlanPage.swift`, `FirstWorkoutModel.swift` and `SetupAnswers.swift` (shared with the setup from before). Tests: `LivingWeekTests`,
 `LivingWeekUITests`. Pictures: `.github/workflows/living-week-pictures.yml`.
 
+## Independent review (30 December 2026)
+
+A separate reviewer agent that had not written the code read the whole way (not an outside professional). Eleven findings, all confirmed in the code and corrected; the logic ones have tests in `LivingWeekTests`:
+
+| Found | Now |
+| --- | --- |
+| A typed sentence was lost when the athlete went straight to Continue | It is read first |
+| "It hurts" without a place, and a headache, were never asked about | The questions from Tell ATHLE come before the days |
+| An emergency's day off never reached the plan | It does |
+| "No practice Friday" made Friday a practice day | It takes Friday out |
+| "Only this week" removed the weekly practice | It changes one week |
+| A change kept under "Try a change" was undone by going back | It is this week's answer from then on |
+| After midnight the week question could be skipped | It is asked again |
+| Answers changed after the plan was made were lost overnight | Saved when the app is left |
+| Yesterday's competition was deleted | It stays |
+| Later workouts looked settled while practice days were unknown | They carry a "?" |
+| VoiceOver said "Nothing yet" on rest days of a finished plan | "Rest day" |
+
+Found while correcting them: words about not wanting to live were dropped without a word (now the app's offer of help), and so was "I'm sick" (now the day status).
+
 ## Known limits
 
 - Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page doesn't say so yet.
