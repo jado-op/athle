@@ -70,6 +70,18 @@ A separate reviewer agent that had not written the code read the whole way (not 
 
 Found while correcting them: words about not wanting to live were dropped without a word (now the app's offer of help), and so was "I'm sick" (now the day status).
 
+## What the first pictures showed (30 December 2026)
+
+All automatic tests were green when these were found; only looking at the pictures and the film showed them ([run 52750981561](https://github.com/jado-op/athle/actions/runs/52750981561)).
+
+| Found | Now |
+| --- | --- |
+| Practice days had colour but no symbol, and in the Workout tab's week nothing at all: the symbol named in the code doesn't exist. It was so before this project too | The sport's own symbol; a test checks that every mark exists |
+| After "Not right" and an emptied field the keyboard stayed, and Continue with it out of reach | Any touch of the week closes the keyboard |
+| A notice had an "OK" and, below it, a dead button "Answer the question first" | One button. Beside a question there is none |
+| "No workout today", with a dumbbell on today and 5 minutes in the week, 8 on the button | Easy movement has its own symbol, and both offer the same one |
+| Another day open above the first workout made it look like that day's | The card says "Today" |
+
 ## Known limits
 
 - Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page doesn't say so yet.
