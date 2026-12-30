@@ -12,7 +12,7 @@ Nothing is on master, released or deployed. Pictures and both films, old and new
 | Logic implemented | Yes |
 | UI implemented | Yes, in seven languages (machine translated) |
 | Interaction verified | In the simulator, by scripted taps |
-| Automated tests passed | On `3a647a6`: 1,222 engine tests, 1,658 app tests, the Watch build and all four Living Week screen tests ([run 52767706740](https://github.com/jado-op/athle/actions/runs/52767706740)). One other screen test failed, see below. On `ae69247` ([run 52777406768](https://github.com/jado-op/athle/actions/runs/52777406768)) the Linux checks and all screen tests pass, the corrected one included (18 ran, 25 skipped: 22 of those only make pictures or films). The iPhone build with its unit tests and the Watch build were dropped once because GitHub had no Mac, and are queued again |
+| Automated tests passed | On `ae69247`, everything ([run 52777406768](https://github.com/jado-op/athle/actions/runs/52777406768)): Linux checks, 1,658 app tests on the simulator (4 skipped, 0 failures), the Watch build, and the screen tests (18 ran, 25 skipped, 22 of those only make pictures or films). The iPhone build was dropped three times because GitHub had no Mac, then ran |
 | Visually inspected | Every picture and both films of `3a647a6`; of `ae69247` ([run 52777406652](https://github.com/jado-op/athle/actions/runs/52777406652)) both films and the pictures that changed, the two small corrections among them |
 | Accessibility checked | Large text, dark and the smallest iPhone in pictures. **VoiceOver: no** |
 | Device verified | No |
