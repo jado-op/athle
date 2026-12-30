@@ -152,6 +152,7 @@ struct SportChooser: View {
                 }
                 .buttonStyle(.pressable)
                 .accessibilityAddTraits(selected ? .isSelected : [])
+                .accessibilityIdentifier("sport.\(sport.slug)")
                 Divider().overlay(AppTheme.hairline)
             }
         }
@@ -513,6 +514,7 @@ struct ExperienceChooser: View {
                     OptionRow(title: level.title, subtitle: level.detail, isSelected: selection == .level(level))
                 }
                 .buttonStyle(.pressable)
+                .accessibilityIdentifier("experience.\(level.rawValue)")
             }
             // A small way out, not a fourth level: the plan then starts as if it was all new.
             Button { selection = .unsure } label: {
