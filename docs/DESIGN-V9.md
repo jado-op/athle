@@ -53,6 +53,33 @@ Review pictures come from `review-pictures.yml`; it sends nothing to App Store C
 automated tests passed · visually inspected · accessibility checked · verified on a device · validated with athletes.
 Passing tests are never proof that something looks right.
 
+### The thoughtfulness standard
+
+Dominik, 2026-12-30 ([P15](DECISIONS.md)). Permanent, for every part of ATHLE. The reaction we work for: *"Wow. Someone actually thought about that."*
+**Complexity is our responsibility. Clarity is the athlete's experience.**
+
+**Four levels.** Functional: it works. Good: easy to use. Excellent: intuitive, beautiful, reliable, understandable. Exceptional: it sees a real need coming,
+takes effort away or prevents an avoidable problem. Always look for the exceptional version; build it only when the athlete gains from it, never to show off.
+
+**The athlete never works for the software.** Before asking, check whether ATHLE already knows. Keep what was entered, remember sensible preferences, make correcting easy.
+A default is never recorded as something the athlete said. Use the sport's own words, the region's dates and units; explain a term where it matters.
+An important decision is never made silently.
+
+**Walk through it** in your head and in the running app: what are their hands doing, where are they, how tired, how much time? What do they expect, misread, hesitate at?
+What is annoying the hundredth time? What can be remembered, simplified, removed? What should happen right afterwards? The first use and the thousandth both count.
+
+**Real life interrupts.** Double tap, wrong answer, change of mind, leaving halfway, a call, music, no internet, a restart, late watch data, another time zone,
+a missed workout, back after months, a calendar that disagrees, half a sync, new safety information in the middle. Valid progress stays, nothing happens twice,
+nobody starts over without need, undo where it helps. Convenience never gets past safety.
+
+**When the system gets smarter, the screen gets simpler.** The most useful answer first, depth one tap away, uncertainty said once and briefly.
+Plan understood in 20 seconds and phone away: that can be the ideal visit.
+
+**Refine before calling it done.** Look as a first-timer, somebody returning, somebody tired, somebody new to technology, an experienced competitor, without a wearable,
+short of time, with accessibility features on. Name the most frustrating detail, the most unnecessary step, the most confusing sentence, the least polished element,
+the likeliest interruption and the best chance to be thoughtful. Fix what matters; don't invent problems to fill the list.
+Updates to the founders point out small details like these now and then, with the real render.
+
 ## What the reference does
 
 | Element | In the shots | What it does for the reader |

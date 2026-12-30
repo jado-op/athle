@@ -24,6 +24,14 @@ We don't optimize for unnecessary screen time. Every experiment names the athlet
 - **Utility.** The athlete wants to get something done: understand today's plan, change a schedule, start a workout, log an exercise, correct something, understand a recommendation. This has to be efficient, clear, predictable and effortless.
 - **Discovery.** The athlete chooses to understand something: the Digital Twin, their own development, biomechanics, sports science, Campus, a past season. This earns attention by being useful and interesting.
 
+## Thoughtfulness
+
+Dominik, 30 December 2026 ([P15](DECISIONS.md)).
+
+> **We want athletes to think, again and again: "Wow. Someone actually thought about that." Complexity is our responsibility. Clarity is the athlete's experience.**
+
+How we work towards it: [the thoughtfulness standard](DESIGN-V9.md#the-thoughtfulness-standard).
+
 ## What we want to connect
 
 1. A living Athlete Model that the athlete can correct

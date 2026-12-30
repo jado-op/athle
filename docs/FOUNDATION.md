@@ -65,4 +65,4 @@ Green checks don't replace looking at a screen, a real iPhone, a professional or
 
 Start from the athlete's problem. Athlete value before engagement. Every decision can be explained. Nothing invented, unknown stays unknown.
 Rest is a real answer. What the athlete said, what was measured and what ATHLE concluded stay apart. Private things belong to the athlete.
-Simple on the surface, capable underneath. How a screen is made and judged: [how we design](DESIGN-V9.md#how-we-design-standing-direction).
+Simple on the surface, capable underneath. How a screen is made and judged: [how we design](DESIGN-V9.md#how-we-design-standing-direction), with [the thoughtfulness standard](DESIGN-V9.md#the-thoughtfulness-standard).

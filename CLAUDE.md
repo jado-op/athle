@@ -427,6 +427,10 @@ the work (`docs/ROADMAP.md`). Athlete value over engagement; every decision expl
   `docs/DESIGN-V9.md` before designing or building one: questions before the code, checks for every button, every real state,
   motion with a reason, tappable alternatives for major new experiences, a look at the real render, and eight separate levels
   of "done". Passing tests never count as visually verified.
+- **The thoughtfulness standard** (Dominik, 2026-12-30, P15; permanent, for every part of the app): "Wow. Someone actually thought about that."
+  Look for the exceptional version and build it only when the athlete gains; never ask for what ATHLE knows; plan for interruptions,
+  double taps, changes of mind and recovery; the smarter the system, the simpler the screen; a refinement pass through eight kinds of
+  athlete before "done". Same file, "The thoughtfulness standard".
 
 ## Design (V9, owner 2026-12-07 — supersedes V8 where they differ; `docs/DESIGN-V9.md`)
 - From the owner's 14 reference shots ("redesign the whole app after these pictures"; the twin "in the exact same style"
