@@ -173,7 +173,7 @@ struct TellView: View {
             // On the confirm page or a question the open message comes back first, so nothing of it is lost.
             if page != .write { page = .write }
             // Nothing written yet: the words are already here, so they are read at once. Nothing is saved by that.
-            if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { text = said; send(said) } else { text += "\n" + said }
+            if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { text = said; send() } else { text += "\n" + said }
         }
     }
 
@@ -238,9 +238,8 @@ struct TellView: View {
 
     /// The arrow: read once, ask what is missing, then one page to confirm. Apple's on-device model helps where it is there
     /// (never in an emergency or when somebody needs to talk) and has a few seconds; the rules' reading always stands.
-    /// Words from Siri come along as `brought`: read back from the field while the page is still opening they could be missing.
-    private func send(_ brought: String? = nil) {
-        let said = (brought ?? text).trimmingCharacters(in: .whitespacesAndNewlines)
+    private func send() {
+        let said = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !said.isEmpty, !reading else { return }
         writing = false
         reading = true
@@ -353,7 +352,7 @@ struct TellView: View {
                     .foregroundStyle(AppTheme.ink)
                     .focused($writing)
                     .padding(.vertical, Space.xs)
-                Button { send() } label: {
+                Button(action: send) {
                     ZStack {
                         Circle().fill(text.isEmpty ? AppTheme.ink.opacity(0.12) : AppTheme.accent)
                         if reading {

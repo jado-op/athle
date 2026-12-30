@@ -84,7 +84,7 @@ final class ReviewPicturesUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 3)
             pages("\(look.name)-5-undone", 1)
             for (name, words) in told(look.name) {
-                launch(look, ["-tab", "academy", "-sheet", "tell", "-intent.tellText", words])
+                launch(look, ["-tab", "academy", "-sheet", "tell", "-demo.tellText", words])
                 pages("\(look.name)-6-tell-\(name)", 2)
             }
         }
@@ -96,7 +96,7 @@ final class ReviewPicturesUITests: XCTestCase {
     /// 2026, the same place in Apple's code on both phones), so Home is asked one question at a time and only that one is lost.
     func testAuditDayChange() { audit("day-change", ["-tab", "workout", "-sheet", "dayPreview"]) }
     func testAuditWorkout() { audit("workout", ["-tab", "workout"]) }
-    func testAuditTell() { audit("tell", ["-tab", "academy", "-sheet", "tell", "-intent.tellText", "I have 20 minutes and no equipment."]) }
+    func testAuditTell() { audit("tell", ["-tab", "academy", "-sheet", "tell", "-demo.tellText", "I have 20 minutes and no equipment."]) }
     func testAuditHome() throws {
         let questions: [String: XCUIAccessibilityAuditType] = [
             "contrast": .contrast, "dynamicType": .dynamicType, "textClipped": .textClipped, "hitRegion": .hitRegion,

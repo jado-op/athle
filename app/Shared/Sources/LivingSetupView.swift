@@ -351,6 +351,20 @@ struct LivingWeekPage: View {
     private var dates: [Date] { LivingWeek.dates(from: .now) }
 
     var body: some View {
+        ScrollViewReader { place in
+            page.onChange(of: typing) { _, now in
+                guard now else { return }
+                // On a small phone the keyboard leaves only the text in view: once it is up, the whole field stands above it.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(350))
+                    guard typing else { return }
+                    withAnimation(.easeOut(duration: 0.2)) { place.scrollTo("living.sayRow", anchor: .bottom) }
+                }
+            }
+        }
+    }
+
+    private var page: some View {
         SetupScaffold(question: 3, title: "What does your week look like?", line: typeSize.isAccessibilitySize ? "Tap your days." : "Tap your days, or draw across them.",
                       button: reading == nil ? "Continue" : "OK",
                       enabled: week.practiceAnswered || isUnread || reading != nil, missing: LivingExample.daysFirst(language),
@@ -554,6 +568,8 @@ struct LivingWeekPage: View {
                         .accessibilityIdentifier("living.read")
                 }
             }
+            .padding(.bottom, Space.xs)
+            .id("living.sayRow")
         }
         // Return on the keyboard of a growing field writes a new line; here it means "read it".
         .onChange(of: said) { _, text in

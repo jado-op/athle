@@ -101,7 +101,7 @@ final class DayChangeUITests: XCTestCase {
 
     /// Told in one sentence, kept, then one of the two answers taken back while the other stays.
     func testTellTwoThingsKeepThemThenTakeOneBack() {
-        var app = launch(["-tab", "academy", "-sheet", "tell", "-intent.tellText", "The gym is closed and I only have 25 minutes."])
+        var app = launch(["-tab", "academy", "-sheet", "tell", "-demo.tellText", "The gym is closed and I only have 25 minutes."])
         let look = app.buttons["tell-look"].firstMatch
         XCTAssertTrue(look.waitForExistence(timeout: 30), "both were not understood; on screen: \(onScreen(app))")
         for _ in 0..<6 where !look.isHittable { app.swipeUp() }

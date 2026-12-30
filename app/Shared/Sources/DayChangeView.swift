@@ -381,11 +381,17 @@ struct DayChangeView: View {
 
     /// The answer in the sport's own word: a ski racer has training, not practice.
     private func words(_ what: DayChange.What) -> String {
-        guard case .practice(let on) = what, SportLanguage.of(athlete.activeSport?.sportSlug).practice == "training" else {
-            return DayChange(what, day: day).title
-        }
+        guard case .practice(let on) = what, saysTraining else { return DayChange(what, day: day).title }
         return on ? tr("There is training") : tr("Training is off")
     }
+
+    /// The reason says the same word as the answer that was tapped.
+    private func because(_ what: DayChange.What) -> String {
+        guard case .practice(let on) = what, saysTraining else { return DayChange(what, day: day).because }
+        return on ? tr("Because there is training.") : tr("Because training is off.")
+    }
+
+    private var saysTraining: Bool { SportLanguage.of(athlete.activeSport?.sportSlug).practice == "training" }
 
     private func toggle(_ what: DayChange.What) {
         refreshed = false
@@ -535,7 +541,7 @@ struct DayChangeView: View {
 
     private func cause(_ difference: PlanDifference) -> String? {
         switch difference.cause {
-        case .because(let change): change.because
+        case .because(let change): because(change.what)
         case .together: tr("Because of these together.")
         case .takenBack: tr("Because the earlier change is gone.")
         case nil: nil

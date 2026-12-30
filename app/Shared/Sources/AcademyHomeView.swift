@@ -605,8 +605,12 @@ struct AcademyHomeView: View {
         switch name {
         case "intake": showingInterview = true
         case "week": showingWeek = true
-        // The words come in `-intent.tellText "…"`.
-        case "tell": sheet = .tell
+        // The words come in `-demo.tellText "…"` and wait like Siri's. Read straight from the launch arguments they could never
+        // be taken away, and a slow start brought them a second time.
+        case "tell":
+            guard sheet == nil else { return }
+            if let said = UserDefaults.standard.string(forKey: "demo.tellText") { IntentRoute.prefillTell(said) }
+            sheet = .tell
         case "know", "learning":
             knowsTarget = name
             path = [.knows]
