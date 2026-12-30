@@ -5917,6 +5917,7 @@
 "Shoulders" = "Ombros";
 "Show" = "Prova";
 "Show %@ hidden lines" = "Mostrar %@ linhas ocultas";
+"Show %@ more" = "Mostrar mais %@";
 "Show 1 hidden line" = "Mostrar 1 linha oculta";
 "Show all" = "Mostrar tudo";
 "Show all %@" = "Mostrar todos (%@)";

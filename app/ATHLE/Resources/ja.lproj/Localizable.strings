@@ -5917,6 +5917,7 @@
 "Shoulders" = "肩";
 "Show" = "競技会";
 "Show %@ hidden lines" = "隠した%@行を表示";
+"Show %@ more" = "ほか%@件を表示";
 "Show 1 hidden line" = "隠した1行を表示";
 "Show all" = "すべて表示";
 "Show all %@" = "すべて表示（%@）";

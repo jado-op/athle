@@ -5917,6 +5917,7 @@
 "Shoulders" = "Épaules";
 "Show" = "Concours";
 "Show %@ hidden lines" = "Afficher %@ lignes masquées";
+"Show %@ more" = "Afficher %@ de plus";
 "Show 1 hidden line" = "Afficher 1 ligne masquée";
 "Show all" = "Tout afficher";
 "Show all %@" = "Tout afficher (%@)";

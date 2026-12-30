@@ -5917,6 +5917,7 @@
 "Shoulders" = "Spalle";
 "Show" = "Concorso";
 "Show %@ hidden lines" = "Mostra %@ righe nascoste";
+"Show %@ more" = "Mostra altri %@";
 "Show 1 hidden line" = "Mostra 1 riga nascosta";
 "Show all" = "Mostra tutto";
 "Show all %@" = "Mostra tutti (%@)";

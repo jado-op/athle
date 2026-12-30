@@ -191,7 +191,7 @@ struct FirstExercises: View {
         }
         if items.count > shown.count {
             let hidden = items.count - shown.count
-            QuietLink(tr("\(hidden) more")) { showsAll = true }
+            QuietLink(tr("Show \(hidden) more")) { showsAll = true }
         }
     }
 

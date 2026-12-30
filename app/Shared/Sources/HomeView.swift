@@ -383,7 +383,7 @@ struct HomeView: View {
                         }
                         if list.hidden > 0 {
                             HomeRule()
-                            PlainRow(title: showsAllRows ? AppLanguage.t("Show less") : tr("\(list.hidden) more"), opens: false) {
+                            PlainRow(title: showsAllRows ? AppLanguage.t("Show less") : tr("Show \(list.hidden) more"), opens: false) {
                                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { showsAllRows.toggle() }
                             }
                             .accessibilityIdentifier("home.more")
@@ -515,7 +515,7 @@ struct HomeView: View {
                 ForEach(line.now, id: \.self) { message($0) }
                 if !line.more.isEmpty {
                     if showsAllMessages { ForEach(line.more, id: \.self) { message($0) } }
-                    QuietLink(verbatim: showsAllMessages ? AppLanguage.t("Show less") : tr("\(line.more.count) more")) {
+                    QuietLink(verbatim: showsAllMessages ? AppLanguage.t("Show less") : tr("Show \(line.more.count) more")) {
                         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { showsAllMessages.toggle() }
                     }
                 }
