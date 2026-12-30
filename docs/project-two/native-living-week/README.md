@@ -83,6 +83,18 @@ All automatic tests were green when these were found; only looking at the pictur
 | "No workout today", with a dumbbell on today and 5 minutes in the week, 8 on the button | Easy movement has its own symbol, and both offer the same one |
 | Another day open above the first workout made it look like that day's | The card says "Today" |
 
+## Second review (30 December 2026)
+
+Another separate reviewer agent read only the corrections and the new "I can't train Friday". Five findings, all corrected; none has run on a Mac yet:
+
+| Found | Now |
+| --- | --- |
+| The day off after fainting could be taken out by going back in the setup | It belongs to the emergency; the setup can't remove it |
+| A day off kept under "Try a change" could be removed later without a word | It stays |
+| "I can't train today" on a practice day still said "Practice is your training today" and offered easy movement; the same after fainting | "No workout today", nothing offered |
+| "I fainted, I can't train this week" kept today and dropped the other days silently | The other days are asked about |
+| A setup half finished in an older test build no longer opened | It opens with the answers it has |
+
 ## Known limits
 
 - Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page doesn't say so yet.

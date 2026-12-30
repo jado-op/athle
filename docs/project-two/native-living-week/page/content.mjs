@@ -32,11 +32,11 @@ export const ROWS = [
     ['big/new-15-plan-changed-1', 'The plan follows', ''],
   ] },
   { id: 'try', name: 'Trying a change', say: 'The preview from Project 1. The confirmed week stays as it is until the athlete keeps the change.', pics: [
-    ['big/new-12-try-1-open', 'What could change today', ''], ['big/new-12-try-2-changed', 'Before and after', ''], ['big/new-12-try-3-week-untouched', 'Closed without keeping it', 'The week is unchanged.'],
+    ['big/new-12-try-1-open', 'What could change today', ''], ['big/new-12-try-2-changed', 'Training today after all', ''], ['big/new-12-try-2-minutes', 'Only 25 minutes', ''], ['big/new-12-try-3-week-untouched', 'Closed without keeping it', 'The week is unchanged.'],
   ] },
   { id: 'unknown', name: 'When the week isn’t clear, or something hurts', say: 'A missing answer stays missing. ATHLE says what can still change and doesn’t fill it in.', pics: [
     ['big/unsure-1-week', '“Not sure yet”', 'A full answer, not a skipped question.'], ['big/unsure-2-plan-1', 'The plan without the days', ''],
-    ['big/nofixed-1-week', 'No fixed days', ''], ['big/unread-1', 'A sentence it can’t read', 'It says so and shows the way by hand.'],
+    ['big/nofixed-1-week', 'No fixed days', ''], ['big/nofixed-1-kept', '“I can’t train Friday”', 'Read back first, then kept as a day off.'], ['big/unread-1', 'A sentence it can’t read', 'It says so and shows the way by hand.'],
     ['big/hurts-1-asked', 'Pain said in passing', '“My knee hurts” comes before anything about the days.'], ['big/asked-1-where', '“It hurts”, without a place', 'ATHLE asks where, with the app’s own question.'], ['big/hurts-4-plan-1', 'The plan with open pain', 'No weekday is promised.'],
   ] },
   { id: 'everyone', name: 'Small phone, large text, dark, other languages', say: '', pics: [
