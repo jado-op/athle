@@ -36,7 +36,7 @@ jobs:
       - run: cd app && xcodegen generate --spec project.yml
       - name: Build for testing
         working-directory: app
-        run: set -o pipefail; xcodebuild build-for-testing -project ATHLE.xcodeproj -scheme ATHLE -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO | grep -E "error:|BUILD|TEST" | sort -u | tail -80
+        run: set -o pipefail; xcodebuild build-for-testing -project ATHLE.xcodeproj -scheme ATHLE -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | grep -E "error:|BUILD|TEST" | sort -u | tail -80
       - name: Walk
         run: |
           set -uo pipefail

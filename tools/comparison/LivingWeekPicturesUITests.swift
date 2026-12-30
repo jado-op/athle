@@ -171,7 +171,8 @@ final class LivingWeekPicturesUITests: XCTestCase {
         guard fields.firstMatch.waitForExistence(timeout: 6) else { return }
         // Every region writes the day in its own order; the year is the widest answer and always four digits.
         let german = app.launchArguments.contains("de_DE"), japanese = app.launchArguments.contains("ja_JP")
-        for (index, digits) in (german ? ["12", "04", "2009"] : japanese ? ["2009", "04", "12"] : ["04", "12", "2009"]).enumerated() {
+        let parts: [String] = german ? ["12", "04", "2009"] : japanese ? ["2009", "04", "12"] : ["04", "12", "2009"]
+        for (index, digits) in parts.enumerated() {
             let field = fields.element(boundBy: index)
             guard field.exists else { continue }
             field.tap(); field.typeText(digits)
