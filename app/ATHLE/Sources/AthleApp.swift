@@ -19,6 +19,10 @@ struct AthleApp: App {
     private let container: ModelContainer
 
     init() {
+        #if targetEnvironment(simulator)
+        // The answers are kept outside the store too: without this a test starts with the pain and the practice days of the one before.
+        if onboardingTestStore { LocalWipe.forTests() }
+        #endif
         // Tell ATHLE's server words from the last download, so they work offline from the first tap.
         TellLexiconStore.shared.loadCached()
         do {

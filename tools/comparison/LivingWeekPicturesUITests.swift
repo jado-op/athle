@@ -226,7 +226,7 @@ final class LivingWeekPicturesUITests: XCTestCase {
         guard tap("living.try") else { return }
         wait(2.5); if let shots { shot("\(shots)-1-open") }
         // Another amount of time for the day that is shown.
-        if tapLabel("25") || tapLabel("15") || tapLabel("20") { wait(3); if let shots { shot("\(shots)-2-changed") } else { wait(1.5) } }
+        if tapLabel("15 minutes") || tapLabel("25 minutes") { wait(3); if let shots { shot("\(shots)-2-changed") } else { wait(1.5) } }
         closeSheet(); if let shots { shot("\(shots)-3-week-untouched") }
     }
 

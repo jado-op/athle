@@ -51,7 +51,9 @@ struct LivingPlanPage: View {
             .padding(.horizontal, Layout.page)
             .padding(.top, Layout.barTop)
             if let page = model.page {
-                PageWithButton(button: page.button, underBar: true, action: { act(page.action) }) {
+                // Practice, a game or rest is the answer for today: a few easy minutes are only an offer beside it.
+                let offersEasy = page.action == .easy
+                PageWithButton(button: offersEasy ? tr("Go to Home") : page.button, underBar: true, action: { act(offersEasy ? .home : page.action) }) {
                     VStack(alignment: .leading, spacing: Space.xl) {
                         // Paused: no title may promise a workout, and the reason comes before the week.
                         if let hold = TodayEngine.trainingHold() {
@@ -67,7 +69,11 @@ struct LivingPlanPage: View {
                         corrections
                     }
                 } link: {
-                    if let link = page.link { QuietLink(link) { act(page.linkAction) } }
+                    if offersEasy {
+                        if (model.easy?.estimatedMinutes ?? 0) >= 5 { QuietLink(verbatim: page.button) { act(.easy) } }
+                    } else if let link = page.link {
+                        QuietLink(verbatim: link) { act(page.linkAction) }
+                    }
                 }
             } else {
                 building
@@ -190,7 +196,7 @@ struct LivingPlanPage: View {
     }
 
     private var change: some View {
-        RowGroup { PlainRow(title: "Try a change", value: AppLanguage.t("Nothing is saved yet")) { tries = true } }
+        RowGroup { AnswerRow(title: "Try a change", value: AppLanguage.t("Nothing is saved until you say so")) { tries = true } }
             .accessibilityIdentifier("living.try")
     }
 
@@ -202,7 +208,7 @@ struct LivingPlanPage: View {
             RowGroup {
                 ForEach(Array(answers.enumerated()), id: \.offset) { index, answer in
                     if index > 0 { HomeRule() }
-                    PlainRow(title: answer.title, value: answer.value, action: answer.change)
+                    AnswerRow(title: answer.title, value: answer.value, action: answer.change)
                         .accessibilityIdentifier("living.answer.\(index)")
                 }
             }

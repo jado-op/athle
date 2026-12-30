@@ -324,6 +324,10 @@ public struct FirstWorkoutPage: Equatable, Sendable {
         /// The sport's words for a game day and the day before.
         public var gameDayTitle = "Game day"
         public var gameTomorrowTitle = "Game tomorrow"
+        /// The sport says "training", not "practice".
+        public var saysTraining = false
+        /// Something hurts and isn't answered "gone": the page says what that does to the plan.
+        public var hurts = false
 
         public init(hour: Int, experience: TrainingExperience, place: SetupPlace) {
             self.hour = hour
@@ -336,7 +340,7 @@ public struct FirstWorkoutPage: Equatable, Sendable {
                 && a.gameTomorrow == b.gameTomorrow && a.practiceToday == b.practiceToday && a.workout == b.workout
                 && a.otherMinutes == b.otherMinutes && a.easyMinutes == b.easyMinutes && a.next?.day == b.next?.day
                 && a.next?.title == b.next?.title && a.offline == b.offline && a.gameDayTitle == b.gameDayTitle
-                && a.gameTomorrowTitle == b.gameTomorrowTitle
+                && a.gameTomorrowTitle == b.gameTomorrowTitle && a.saysTraining == b.saysTraining && a.hurts == b.hurts
         }
     }
 
@@ -373,21 +377,31 @@ public struct FirstWorkoutPage: Equatable, Sendable {
         if f.hour >= StarterRules.lastStartHour || f.hour < 5 { return allSet(f) }
         if f.gameToday {
             return easy(f, title: AppLanguage.t(f.gameDayTitle),
-                        line: f.next.map { tr("Save your energy. First workout: \($0.day).") } ?? tr("Save your energy."))
+                        line: f.hurts ? tr("Tell your coach what hurts before you start.") : f.next.map { tr("Save your energy. First workout: \($0.day).") } ?? tr("Save your energy."))
         }
         if f.gameTomorrow {
             return easy(f, title: AppLanguage.t(f.gameTomorrowTitle),
-                        line: f.next.map { tr("Just a little today. First workout: \($0.day).") } ?? tr("Just a little today."))
+                        line: f.hurts ? tr("Something hurts, so your next workouts can still change.")
+                            : f.next.map { tr("Just a little today. First workout: \($0.day).") } ?? tr("Just a little today."))
         }
         if f.practiceToday {
             // A new lifter never gets a workout on top of practice.
             if let workout = f.workout, f.experience != .beginner {
-                return FirstWorkoutPage(title: AppLanguage.t(workout.title), line: tr("\(workout.minutes) min. Do it after practice."), card: nil,
-                                        button: tr("Go to Home"), action: .home, link: tr("Practice is over? Start now"), linkAction: .start, otherRow: nil)
+                let after = f.saysTraining ? tr("\(workout.minutes) min. Do it after training.") : tr("\(workout.minutes) min. Do it after practice.")
+                return FirstWorkoutPage(title: AppLanguage.t(workout.title), line: f.hurts ? after + " " + tr("It leaves out what hurts.") : after, card: nil,
+                                        button: tr("Go to Home"), action: .home,
+                                        link: f.saysTraining ? tr("Training is over? Start now") : tr("Practice is over? Start now"), linkAction: .start, otherRow: nil)
             }
-            return easy(f, title: tr("Practice today"),
+            let title = f.saysTraining ? tr("Training today") : tr("Practice today")
+            if f.hurts { return easy(f, title: title, line: tr("Tell your coach what hurts before you start.")) }
+            if f.saysTraining {
+                return easy(f, title: title, line: f.next.map { tr("That's enough for today. First workout: \($0.day).") } ?? tr("That's enough for today."))
+            }
+            return easy(f, title: title,
                         line: f.next.map { tr("Practice is your training today. First workout: \($0.day).") } ?? tr("Practice is your training today."))
         }
+        // No weekday is promised while something hurts: the days after today are decided when they come.
+        if f.workout == nil, f.hurts { return easy(f, title: tr("No workout today"), line: tr("Something hurts, so your next workouts can still change.")) }
         guard let workout = f.workout else { return f.next == nil && f.easyMinutes != nil ? easy(f, title: tr("You're all set"), line: tr("Start with a little movement.")) : allSet(f) }
         let name = AppLanguage.t(workout.title), minutes = workout.minutes
         return FirstWorkoutPage(title: tr("Your first workout"), line: line(f, workout), card: tr("\(name) · \(minutes) min"),
@@ -396,6 +410,7 @@ public struct FirstWorkoutPage: Equatable, Sendable {
     }
 
     private static func line(_ f: Facts, _ workout: Workout) -> String {
+        if f.hurts { return tr("It leaves out what hurts.") }
         if f.offline { return tr("You're offline. This one works anyway.") }
         guard workout.rightHere else { return tr("Built for your sport, with your equipment.") }
         return f.experience == .beginner ? tr("Right here, no equipment. It starts light.") : tr("Right here, no equipment. A bit of everything.")
@@ -421,7 +436,7 @@ public struct FirstWorkoutPage: Equatable, Sendable {
     }
 
     private static func allSet(_ f: Facts) -> FirstWorkoutPage {
-        FirstWorkoutPage(title: tr("You're all set"), line: f.next.map { next in
+        FirstWorkoutPage(title: tr("You're all set"), line: f.hurts ? tr("Something hurts, so your next workouts can still change.") : f.next.map { next in
             let title = inSentence(next.title)
             return tr("First workout: \(next.day), \(title).")
         } ?? tr("Your plan is ready."),

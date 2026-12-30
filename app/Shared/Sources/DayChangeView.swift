@@ -372,11 +372,19 @@ struct DayChangeView: View {
     }
 
     private func option(_ what: DayChange.What, _ short: String? = nil) -> some View {
-        let title = DayChange(what, day: day).title
+        let title = words(what)
         return Button { toggle(what) } label: { Chip(short ?? title, isSelected: holds(what)) }
             .buttonStyle(.pressable)
             .disabled(keeping)
             .accessibilityLabel(title)
+    }
+
+    /// The answer in the sport's own word: a ski racer has training, not practice.
+    private func words(_ what: DayChange.What) -> String {
+        guard case .practice(let on) = what, SportLanguage.of(athlete.activeSport?.sportSlug).practice == "training" else {
+            return DayChange(what, day: day).title
+        }
+        return on ? tr("There is training") : tr("Training is off")
     }
 
     private func toggle(_ what: DayChange.What) {

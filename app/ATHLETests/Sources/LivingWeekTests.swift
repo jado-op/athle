@@ -260,6 +260,24 @@ final class LivingWeekTests: XCTestCase {
         }
     }
 
+    /// The same example in the other sport words, each through the sentence the page really shows.
+    func testTheExampleFollowsTheSportsWord() {
+        XCTAssertEqual(LivingExample.text(for: SportLanguage.of("soccer")), "Practice Mon and Wed")
+        XCTAssertEqual(LivingExample.text(for: SportLanguage.of("skiing")), "Training Mon and Wed")
+        XCTAssertEqual(LivingExample.text(for: SportLanguage.of("skateboarding")), "Mon and Wed")
+        let examples = ["en": ["Training Mon and Wed", "Mon and Wed"], "de": ["Training Mo und Mi", "Mo und Mi"],
+                        "es": ["Entrenamiento lunes y miércoles", "Lunes y miércoles"], "fr": ["Entraînement lundi et mercredi", "Lundi et mercredi"],
+                        "pt-BR": ["Treino segunda e quarta", "Segunda e quarta"], "it": ["Allenamento lunedì e mercoledì", "Lunedì e mercoledì"],
+                        "ja": ["月曜と水曜に練習", "月曜と水曜"]]
+        for (code, texts) in examples {
+            for text in texts {
+                let reading = LivingReading.read(text, now: now, calendar: calendar, locale: Locale(identifier: code))
+                XCTAssertEqual(reading.practice, [key(0), key(5)], "\(code): \(text)")
+                XCTAssertFalse(reading.leftSomething, "\(code): \(text)")
+            }
+        }
+    }
+
     func testSpansAndPainAreReadInOtherLanguages() {
         let spans = ["es": "entrenamiento de lunes a jueves", "fr": "entraînement du lundi au jeudi", "it": "allenamento da lunedì a giovedì",
                      "pt-BR": "treino de segunda a quinta", "ja": "月曜日から木曜日まで練習"]

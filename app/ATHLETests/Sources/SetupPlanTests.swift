@@ -210,6 +210,40 @@ final class SetupPlanTests: XCTestCase {
         XCTAssertEqual(page.action, .easy)
     }
 
+    func testTheSportsOwnWordForPractice() {
+        var f = facts()
+        f.practiceToday = true
+        f.saysTraining = true
+        XCTAssertEqual(FirstWorkoutPage.decide(f).title, "Training today")
+        XCTAssertEqual(FirstWorkoutPage.decide(f).line, "That's enough for today. First workout: Thursday.")
+        f.experience = .intermediate
+        XCTAssertEqual(FirstWorkoutPage.decide(f).line, "15 min. Do it after training.")
+        XCTAssertEqual(FirstWorkoutPage.decide(f).link, "Training is over? Start now")
+    }
+
+    /// Pain told in the setup is on the page, and no weekday is promised while it's open.
+    func testPainIsNamedAndPromisesNoDay() {
+        var f = facts()
+        f.hurts = true
+        XCTAssertEqual(FirstWorkoutPage.decide(f).line, "It leaves out what hurts.")
+        XCTAssertEqual(FirstWorkoutPage.decide(f).action, .start)
+        f.practiceToday = true
+        XCTAssertEqual(FirstWorkoutPage.decide(f).title, "Practice today")
+        XCTAssertEqual(FirstWorkoutPage.decide(f).line, "Tell your coach what hurts before you start.")
+        f.experience = .intermediate
+        XCTAssertEqual(FirstWorkoutPage.decide(f).line, "15 min. Do it after practice. It leaves out what hurts.")
+        f.workout = nil
+        f.practiceToday = false
+        XCTAssertEqual(FirstWorkoutPage.decide(f).title, "No workout today")
+        for (practice, today, tomorrow, hour) in [(false, false, false, 16), (true, false, false, 16), (false, true, false, 16), (false, false, true, 16), (false, false, false, 22)] {
+            f.practiceToday = practice
+            f.gameToday = today
+            f.gameTomorrow = tomorrow
+            f.hour = hour
+            XCTAssertFalse(FirstWorkoutPage.decide(f).line.contains("Thursday"))
+        }
+    }
+
     func testAfterNineAndBeforeFive() {
         for hour in [21, 23, 0, 4] {
             var f = facts(hour: hour)

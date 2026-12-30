@@ -11078,5 +11078,18 @@
  "Your practice days first": "先に練習日を選んでください",
  "Your season dates aren't known yet. Until then your sport's usual months count.": "シーズンの日程がまだわかりません。それまでは競技の一般的な時期を使います。",
  "Show %@ more": "ほか%@件を表示",
- "What you practiced": "練習したこと"
+ "What you practiced": "練習したこと",
+ "A tap adds": "タップで追加",
+ "Tap your days.": "日をタップしてください。",
+ "Nothing is saved until you say so": "保存を選ぶまで何も変わりません",
+ "Training Mon and Wed": "月曜と水曜に練習",
+ "Mon and Wed": "月曜と水曜",
+ "Your training days first": "まず練習日を選んでください",
+ "There is training": "練習あり",
+ "Training is off": "練習なし",
+ "Training is over? Start now": "練習は終わりましたか？今すぐ始める",
+ "Training today": "今日の練習",
+ "That's enough for today. First workout: %@.": "今日はそれで十分です。最初のワークアウト：%@。",
+ "That's enough for today.": "今日はそれで十分です。",
+ "Something hurts, so your next workouts can still change.": "痛む場所があるので、次のワークアウトは変わることがあります。"
 }

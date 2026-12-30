@@ -11078,5 +11078,18 @@
  "Your practice days first": "D'abord tes jours d'entraînement",
  "Your season dates aren't known yet. Until then your sport's usual months count.": "Les dates de ta saison ne sont pas encore connues. En attendant, les mois habituels de ton sport comptent.",
  "Show %@ more": "Afficher %@ de plus",
- "What you practiced": "Ce que tu as travaillé"
+ "What you practiced": "Ce que tu as travaillé",
+ "A tap adds": "Un appui ajoute",
+ "Tap your days.": "Touche tes jours.",
+ "Nothing is saved until you say so": "Rien n’est enregistré sans ton accord",
+ "Training Mon and Wed": "Entraînement lundi et mercredi",
+ "Mon and Wed": "Lundi et mercredi",
+ "Your training days first": "D’abord tes jours d’entraînement",
+ "There is training": "Il y a entraînement",
+ "Training is off": "Entraînement annulé",
+ "Training is over? Start now": "Entraînement terminé ? Commence maintenant",
+ "Training today": "Entraînement aujourd'hui",
+ "That's enough for today. First workout: %@.": "Ça suffit pour aujourd’hui. Première séance : %@.",
+ "That's enough for today.": "Ça suffit pour aujourd’hui.",
+ "Something hurts, so your next workouts can still change.": "Quelque chose te fait mal : tes prochaines séances peuvent encore changer."
 }

@@ -22,7 +22,7 @@ struct LivingOpening: View {
             if typeSize.isAccessibilitySize {
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.xl) {
-                        brand
+                        brand.frame(maxWidth: .infinity)
                         words
                         buttons
                     }
@@ -32,8 +32,9 @@ struct LivingOpening: View {
             } else {
                 VStack(spacing: 0) {
                     ViewThatFits(in: .vertical) {
-                        page
-                        ScrollView { page }.scrollIndicators(.hidden)
+                        page(small: false)
+                        page(small: true)
+                        ScrollView { page(small: true) }.scrollIndicators(.hidden)
                     }
                     buttons
                         .padding(.horizontal, Layout.page)
@@ -67,12 +68,13 @@ struct LivingOpening: View {
         withAnimation(.easeInOut(duration: 0.7)) { progress = 1 } completion: { settled = true }
     }
 
-    private var page: some View {
-        VStack(alignment: .leading, spacing: Space.xl) {
-            brand.frame(maxWidth: .infinity).padding(.top, Space.xl)
+    /// `small`: a short phone gets the shorter week, never one cut off by the button.
+    private func page(small: Bool) -> some View {
+        VStack(alignment: .leading, spacing: small ? Space.l : Space.xl) {
+            brand.frame(maxWidth: .infinity).padding(.top, small ? Space.m : Space.xl)
             Spacer(minLength: 0)
             words
-            LivingWeekView(days: LivingDay.week(LivingWeek()), language: SportLanguage.of(nil), emptyDots: settled ? 1 : 0)
+            LivingWeekView(days: LivingDay.week(LivingWeek()), language: SportLanguage.of(nil), small: small, emptyDots: settled ? 1 : 0)
                 // Nothing to fill in here yet: a tap on the week means "let's go".
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onStart)

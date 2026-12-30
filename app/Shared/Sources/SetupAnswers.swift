@@ -13,19 +13,28 @@ struct SportAnswer: View {
 
     var body: some View {
         if folded, let info = sport.flatMap({ allSportsBySlug[$0] }) {
-            HStack(spacing: Space.s) {
-                Image(systemName: SportIcon.name(for: info.slug))
-                    .font(.system(size: 22))
-                    .foregroundStyle(AppTheme.ink)
-                    .accessibilityHidden(true)
-                Text(info.name)
-                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
-                    .foregroundStyle(AppTheme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: Space.xs)
-                QuietLink("Change") { folded = false }
-                    .accessibilityIdentifier("sport.change")
+            Button { folded = false } label: {
+                HStack(spacing: Space.s) {
+                    Image(systemName: SportIcon.name(for: info.slug))
+                        .font(.system(size: 22))
+                        .foregroundStyle(AppTheme.ink)
+                        .accessibilityHidden(true)
+                    Text(info.name)
+                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                        .foregroundStyle(AppTheme.ink)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: Space.xs)
+                    Text("Change").font(.body).foregroundStyle(AppTheme.secondaryText)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Layout.tile)
+                .padding(.vertical, Space.s)
+                .frame(minHeight: 60)
+                .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.pressable)
+            .accessibilityIdentifier("sport.change")
             if info.hasRoleChoice {
                 PositionChips(sport: info, position: $position, format: $format)
             }

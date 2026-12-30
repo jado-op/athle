@@ -807,6 +807,7 @@
 "A stuffy nose and a fever are not the same thing — your body treats them very differently." = "Un nez bouché et une fièvre ne sont pas la même chose — ton corps les traite très différemment.";
 "A sudden big jump" = "Un gros saut soudain";
 "A supplement is a product taken on top of normal food: powders, pills, drinks, gummies. In many countries, including the US, supplements don't need to be proven safe or effective before they're sold. The maker is responsible, and problems are often found only after people have used them." = "Un supplément est un produit pris en plus de l'alimentation normale : poudres, pilules, boissons, gummies. Dans beaucoup de pays, dont les États-Unis, les suppléments n'ont pas à prouver leur sécurité ni leur efficacité avant d'être vendus. Le fabricant est responsable, et les problèmes ne sont souvent découverts qu'après usage.";
+"A tap adds" = "Un appui ajoute";
 "A team code is 6 letters and numbers, like QA5P5Y." = "Un code d'équipe fait 6 lettres et chiffres, comme QA5P5Y.";
 "A teammate made a mistake" = "Un coéquipier a fait une erreur";
 "A time to train smart" = "Un moment pour s'entraîner intelligemment";
@@ -4118,6 +4119,7 @@
 "Moderate weight, 8–15 controlled reps, close to — not at — failure." = "Charge modérée, 8 à 15 répétitions contrôlées, proche de l'échec — sans y aller.";
 "Moderate weight, as fast as you can — stop the set if the bar slows." = "Charge modérée, le plus vite possible — arrête la série si la barre ralentit.";
 "Mom" = "Maman";
+"Mon and Wed" = "Lundi et mercredi";
 "Monday" = "Lundi";
 "Month" = "Mois";
 "Monthly" = "Mensuel";
@@ -4573,7 +4575,7 @@
 "Nothing from your coach yet." = "Rien de ton coach pour l'instant.";
 "Nothing hurt" = "Rien ne faisait mal";
 "Nothing in your check-in changes today's plan." = "Rien dans ton check-in ne change le plan du jour.";
-"Nothing is saved yet" = "Rien n'est encore enregistré";
+"Nothing is saved until you say so" = "Rien n’est enregistré sans ton accord";
 "Nothing left at the end." = "Plus rien à la fin.";
 "Nothing left to train today. Rest is the plan." = "Plus rien à travailler aujourd'hui. Le plan, c'est le repos.";
 "Nothing logged" = "Rien d'enregistré";
@@ -6157,6 +6159,7 @@
 "Something hurt yesterday" = "Quelque chose a fait mal hier";
 "Something hurts" = "Quelque chose fait mal";
 "Something hurts, so this day is decided when it comes." = "Quelque chose te fait mal, ce jour se décidera donc le moment venu.";
+"Something hurts, so your next workouts can still change." = "Quelque chose te fait mal : tes prochaines séances peuvent encore changer.";
 "Something hurts?" = "Quelque chose fait mal ?";
 "Something hurts? One tap" = "Quelque chose fait mal ? Un toucher";
 "Something hurts? Stop and tap here." = "Quelque chose fait mal ? Stop, touche ici.";
@@ -6644,6 +6647,7 @@
 "Tap what changed. Everything else stays as your usual." = "Touche ce qui a changé. Tout le reste reste comme d'habitude.";
 "Tap what's true this morning, then confirm." = "Touche ce qui est vrai ce matin, puis confirme.";
 "Tap your days, or draw across them." = "Touche tes jours ou glisse le doigt dessus.";
+"Tap your days." = "Touche tes jours.";
 "Tapering and performance in endurance athletes (2023). PLOS ONE." = "Affûtage et performance chez les athlètes d'endurance (2023). PLOS ONE.";
 "Tapped by mistake" = "Touché par erreur";
 "Target" = "Cible";
@@ -6765,6 +6769,8 @@
 "That's a question. There is no lesson on it yet." = "C'est une question. Il n'y a pas encore de leçon là-dessus.";
 "That's a question. This can help:" = "C'est une question. Ceci peut t'aider :";
 "That's common. Write down tomorrow's plan, so your head has less to do in bed." = "C'est courant. Écris le plan de demain, ta tête aura moins à faire au lit.";
+"That's enough for today." = "Ça suffit pour aujourd’hui.";
+"That's enough for today. First workout: %@." = "Ça suffit pour aujourd’hui. Première séance : %@.";
 "That's not me" = "Ce n'est pas moi";
 "That's today's training." = "C'est l'entraînement du jour.";
 "That's why anti-rotation work matters." = "C'est pourquoi le travail anti-rotation compte.";
@@ -6966,6 +6972,7 @@
 "There is no %@ saved for %@." = "Rien d'enregistré : %@, %@.";
 "There is no change from today to move. Say what is different and on which day." = "Il n'y a pas de changement d'aujourd'hui à déplacer. Dis ce qui change et quel jour.";
 "There is practice" = "Il y a entraînement";
+"There is training" = "Il y a entraînement";
 "There's a point where extra training stops making you better and starts making you slower, tired and more likely to get hurt." = "Il y a un point où l'entraînement en plus cesse de te rendre meilleur et commence à te rendre plus lent, fatigué et plus susceptible de te blesser.";
 "These products aren't designed for teenagers, and paediatric guidance is to avoid them. Anyone with a heart condition, anxiety or sleep trouble, and anyone in drug-tested sport, should stay away." = "Ces produits ne sont pas conçus pour les ados, et les recommandations pédiatriques sont de les éviter. Toute personne avec une maladie cardiaque, de l'anxiété ou des troubles du sommeil, et toute personne dans un sport avec contrôles antidopage, doit s'en tenir à l'écart.";
 "These results are your starting point. In 6 weeks you test again and see what changed." = "Ces résultats sont ton point de départ. Dans 6 semaines, tu te testes à nouveau et tu vois ce qui a changé.";
@@ -7201,6 +7208,7 @@
 "Training" = "Entraînement";
 "Training & exercise science" = "Science de l'entraînement et de l'exercice";
 "Training History" = "Historique d'entraînement";
+"Training Mon and Wed" = "Entraînement lundi et mercredi";
 "Training builds muscle; creatine can only support certain kinds of work." = "L'entraînement construit le muscle ; la créatine ne peut soutenir que certains types de travail.";
 "Training calendar" = "Calendrier d'entraînement";
 "Training day" = "Jour d'entraînement";
@@ -7211,7 +7219,9 @@
 "Training harder usually helps, until it doesn't. Learn the signs before it costs you weeks." = "S'entraîner plus dur aide en général, jusqu'à ce que ça n'aide plus. Apprends les signes avant que ça te coûte des semaines.";
 "Training history" = "Historique d'entraînement";
 "Training in season" = "S'entraîner en saison";
+"Training is off" = "Entraînement annulé";
 "Training is optional" = "S'entraîner est facultatif";
+"Training is over? Start now" = "Entraînement terminé ? Commence maintenant";
 "Training is paused" = "L'entraînement est en pause";
 "Training is paused until a doctor clears you." = "L'entraînement est en pause jusqu'à ce qu'un médecin te donne le feu vert.";
 "Training is paused until a doctor clears you. Tell a parent or coach now." = "L'entraînement est en pause jusqu'au feu vert d'un médecin. Préviens tout de suite un parent ou ton coach.";
@@ -7235,6 +7245,7 @@
 "Training science" = "Science de l'entraînement";
 "Training session" = "Séance d'entraînement";
 "Training stays paused until a doctor clears you" = "L'entraînement reste suspendu jusqu'à ce qu'un médecin te donne son feu vert";
+"Training today" = "Entraînement aujourd'hui";
 "Training turns you on. Recovery needs you to turn off." = "L'entraînement t'allume. La récupération demande que tu t'éteignes.";
 "Training uses fuel your growing body also needs." = "L'entraînement utilise du carburant dont ton corps en croissance a aussi besoin.";
 "Training when you're sick, and coming back" = "S'entraîner malade, et revenir";
@@ -8592,6 +8603,7 @@
 "Your timing is yours" = "Ton timing t'appartient";
 "Your training" = "Ton entraînement";
 "Your training and your week" = "Ton entraînement et ta semaine";
+"Your training days first" = "D’abord tes jours d’entraînement";
 "Your training for today is one tap away." = "Ton entraînement du jour est à un toucher.";
 "Your training leans this way now" = "Ton entraînement penche maintenant de ce côté";
 "Your training load" = "Ta charge d'entraînement";

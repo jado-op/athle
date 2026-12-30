@@ -207,18 +207,21 @@ struct SetupScaffold<Content: View>: View {
     let button: String
     let enabled: Bool
     let missing: String?
+    /// The keyboard is up, or nothing can be said yet: the button would only cover what the athlete is reading.
+    let hidesButton: Bool
     let onBack: (() -> Void)?
     let onContinue: () -> Void
     let content: Content
 
     init(question: Int?, title: String, line: String? = nil, button: String = "Continue", enabled: Bool = true, missing: String? = nil,
-         onBack: (() -> Void)?, onContinue: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+         hidesButton: Bool = false, onBack: (() -> Void)?, onContinue: @escaping () -> Void, @ViewBuilder content: () -> Content) {
         self.question = question
         self.title = title
         self.line = line
         self.button = button
         self.enabled = enabled
         self.missing = missing
+        self.hidesButton = hidesButton
         self.onBack = onBack
         self.onContinue = onContinue
         self.content = content()
@@ -252,7 +255,7 @@ struct SetupScaffold<Content: View>: View {
                 .padding(.bottom, Space.xl)
             }
             .scrollBounceBehavior(.basedOnSize)
-            QuestionFlowButton(title: button, enabled: enabled, missing: missing, action: onContinue)
+            if !hidesButton { QuestionFlowButton(title: button, enabled: enabled, missing: missing, action: onContinue) }
         }
         .appScreen()
     }

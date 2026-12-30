@@ -115,7 +115,7 @@ public struct LivingSetupView: View {
     // MARK: Sport
 
     private var sportPage: some View {
-        SetupScaffold(question: 2, title: "What's your sport?", enabled: sport != nil, missing: "Pick your sport",
+        SetupScaffold(question: 2, title: "What's your sport?", enabled: sport != nil, hidesButton: sport == nil,
                       onBack: backFromSport, onContinue: { go(.week) }) {
             SportAnswer(sport: $sportSlug, position: $positionSlug, format: $formatSlug, folded: $sportFolded)
         }
@@ -142,6 +142,7 @@ public struct LivingSetupView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: experienceFolded)
+        .scrollDismissesKeyboard(.interactively)
     }
 
     private var strengthAnswer: String {
@@ -302,12 +303,14 @@ struct LivingWeekPage: View {
     @State private var editing: LivingWeek.Brush?
     @State private var picks = 0
     @FocusState private var typing: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var dates: [Date] { LivingWeek.dates(from: .now) }
 
     var body: some View {
-        SetupScaffold(question: 3, title: "What does your week look like?", line: "Tap your days, or draw across them.",
-                      enabled: week.practiceAnswered && reading == nil, missing: reading == nil ? "Your practice days first" : "Answer the question first",
+        SetupScaffold(question: 3, title: "What does your week look like?", line: typeSize.isAccessibilitySize ? "Tap your days." : "Tap your days, or draw across them.",
+                      enabled: week.practiceAnswered && reading == nil, missing: reading == nil ? LivingExample.daysFirst(language) : "Answer the question first",
+                      hidesButton: typing,
                       onBack: onBack, onContinue: { typing = false; onContinue() }) {
             VStack(alignment: .leading, spacing: Space.m) {
                 LivingWeekView(days: LivingDay.week(week, reading: reading), language: language, brush: brush, onTap: tap, onDraw: draw)
@@ -321,6 +324,7 @@ struct LivingWeekPage: View {
             }
             if reading == nil { own }
         }
+        .scrollDismissesKeyboard(.interactively)
         .animation(.easeOut(duration: 0.2), value: reading)
         .sensoryFeedback(Haptics.pick, trigger: picks)
         .sheet(item: $editing) { brush in
@@ -364,19 +368,32 @@ struct LivingWeekPage: View {
     }
 
     private var brushes: some View {
-        HStack(alignment: .top, spacing: Space.xs) {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: Space.xs) {
+                Text("A tap adds").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                Spacer(minLength: 0)
+                // Its place is kept from the start: nothing moves under the finger when it comes.
+                if let before, before != week {
+                    Button {
+                        week = before
+                        self.before = nil
+                        picks += 1
+                    } label: {
+                        Text("Undo")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(AppTheme.ink)
+                            .padding(.leading, Space.l)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.pressable)
+                    .accessibilityIdentifier("living.undo")
+                }
+            }
+            .frame(minHeight: 44)
             WrapLayout(spacing: Space.xs) {
                 chip(.practice, language.Practice)
                 chip(.game, language.Event)
-            }
-            Spacer(minLength: 0)
-            if let before, before != week {
-                QuietLink("Undo") {
-                    week = before
-                    self.before = nil
-                    picks += 1
-                }
-                .accessibilityIdentifier("living.undo")
             }
         }
     }
@@ -404,12 +421,12 @@ struct LivingWeekPage: View {
         if practice != nil || games != nil {
             RowGroup {
                 if let practice {
-                    PlainRow(title: language.Practice, value: practice) { editing = .practice }
+                    AnswerRow(title: language.Practice, value: practice) { editing = .practice }
                         .accessibilityIdentifier("living.edit.practice")
                 }
                 if practice != nil, games != nil { HomeRule() }
                 if let games {
-                    PlainRow(title: language.Events, value: games) { editing = .game }
+                    AnswerRow(title: language.Events, value: games) { editing = .game }
                         .accessibilityIdentifier("living.edit.game")
                 }
             }
@@ -435,18 +452,18 @@ struct LivingWeekPage: View {
 
     private var own: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            QuestionLabel("Or say it")
-            HStack(alignment: .bottom, spacing: Space.xs) {
-                TextField("Practice Mon and Wed", text: $said, axis: .vertical)
+            // Very large text would cut the example in the field: there it stands above it.
+            let example = AppLanguage.t(LivingExample.text(for: language)), large = typeSize.isAccessibilitySize
+            QuestionLabel("Or say it", detail: large ? example : nil)
+            HStack(spacing: Space.xs) {
+                TextField(large ? "" : example, text: $said, axis: .vertical)
                     .lineLimit(1...4)
                     .font(.body)
                     .foregroundStyle(AppTheme.ink)
                     .focused($typing)
                     .submitLabel(.done)
                     .onSubmit(read)
-                    .padding(.horizontal, Space.m)
-                    .padding(.vertical, Space.s)
-                    .frame(minHeight: 52)
+                    .accessibilityLabel("Or say it")
                     .fieldSurface(cornerRadius: Radius.control)
                     .accessibilityIdentifier("living.say")
                 if !words.isEmpty {
@@ -466,15 +483,15 @@ struct LivingWeekPage: View {
     private var words: String { said.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private func read() {
-        guard !words.isEmpty else { return }
         typing = false
+        guard !words.isEmpty else { return }
         readText = words
         reading = LivingReading.read(words, locale: AppLanguage.locale)
     }
 
     private func question(_ reading: LivingReading) -> some View {
         VStack(alignment: .leading, spacing: Space.m) {
-            Text(verbatim: "“\(readText)”")
+            Text(verbatim: LivingWords.quoted(readText))
                 .font(.body)
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -667,6 +684,37 @@ struct LivingDaysSheet: View {
     }
 }
 
+// MARK: - An answer and the way back to it
+
+/// What was said, one fact a line under its name, over the whole width: beside the name "Every week: Mon, Tue" broke in the middle.
+struct AnswerRow: View {
+    let title: String
+    let value: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: Space.s) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    Text(title).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                    Text(verbatim: value).font(.body).foregroundStyle(AppTheme.ink)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.mutedText)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, Space.s)
+            .frame(minHeight: 60)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressable)
+    }
+}
+
 // MARK: - Words
 
 extension LivingWords {
@@ -678,6 +726,13 @@ extension LivingWords {
         case .off?: AppLanguage.t("Not this week")
         case nil: AppLanguage.t("No")
         }
+    }
+
+    /// The athlete's own words in the quotation marks of the app's language: „…“, «…», 「…」.
+    static func quoted(_ text: String) -> String {
+        let language = AppLanguage.current, locale = Locale(identifier: language)
+        let space = language.hasPrefix("fr") ? "\u{202F}" : ""
+        return (locale.quotationBeginDelimiter ?? "“") + space + text + space + (locale.quotationEndDelimiter ?? "”")
     }
 
     private static func shortDays(_ dates: [Date]) -> String { list(dates.map { TimeText.weekdayShort($0) }) }

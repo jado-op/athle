@@ -416,3 +416,21 @@ public enum LivingWeekFeature {
         return ["YES", "1", "TRUE"].contains((info as? String)?.uppercased() ?? "")
     }
 }
+
+// MARK: - The sport's own word on the page
+
+/// The example in the empty field and the step that is missing. An example the page can't read would be a promise it breaks:
+/// `LivingWeekTests` reads every one of them in every language.
+public enum LivingExample {
+    public static func text(for language: SportLanguage) -> String {
+        switch language.practice {
+        case "practice": "Practice Mon and Wed"
+        case "training": "Training Mon and Wed"
+        default: "Mon and Wed"
+        }
+    }
+
+    public static func daysFirst(_ language: SportLanguage) -> String {
+        language.practice == "training" ? "Your training days first" : "Your practice days first"
+    }
+}

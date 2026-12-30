@@ -75,6 +75,16 @@ public enum LocalWipe {
         NotificationCenter.default.post(name: didWipe, object: nil)
     }
 
+    #if targetEnvironment(simulator)
+    /// A simulator test that begins as a new athlete: settings and the shared files of the run before go. The store itself is in memory.
+    static func forTests() {
+        if let domain = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: domain) }
+        for url in [WidgetSnapshot.fileURL, PlanStore.fileURL, EmergencyCard.fileURL] {
+            if let url { try? FileManager.default.removeItem(at: url) }
+        }
+    }
+    #endif
+
     /// The store, the token and the settings — everything that's data.
     static func wipeData(context: ModelContext, tokenStore: any TokenStore, defaults: UserDefaults) {
         // Children before parents, so no cascade ever touches a row that's
