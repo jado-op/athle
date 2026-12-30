@@ -121,6 +121,8 @@ struct CheckInSheet: View {
     /// Apple Health filled in sleep or energy (the summary shows where from).
     @State private var fromWatch = false
     @State private var canConnectHealth = false
+    /// Apple Health has said what it knows (or that it knows nothing).
+    @State private var healthAnswered = false
     @State private var dayStatus = DayStatusStore.status()
     @State private var showingSafety = false
     @State private var saveCount = 0
@@ -221,8 +223,15 @@ struct CheckInSheet: View {
         .questionFlowHost(step)
         .sensoryFeedback(trigger: saveCount) { _, _ in hasPain == true ? Haptics.attention : Haptics.done }
         .task {
-            canConnectHealth = await HealthKitManager.shared.needsAuthorization()
-            await loadHealth()
+            // Apple Health gets a moment, never the whole morning: what it says later still counts (a late heart sign adds the
+            // energy question), but it no longer picks an answer on the page the athlete is reading.
+            Task {
+                canConnectHealth = await HealthKitManager.shared.needsAuthorization()
+                await loadHealth()
+                healthAnswered = true
+            }
+            for _ in 0..<30 where !healthAnswered && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(50)) }
+            guard step == .loading else { return }
             // With a watch or band's data, or an earlier check-in to start
             // from: one screen to confirm or edit. The very first check-in
             // goes step by step (and the summary keeps that one tap away).
@@ -264,7 +273,7 @@ struct CheckInSheet: View {
                         Task {
                             _ = await HealthKitManager.shared.requestAuthorization()
                             canConnectHealth = false
-                            await loadHealth()
+                            await loadHealth(asked: true)
                         }
                     } label: {
                         Label("Fill in from Apple Health", systemImage: "heart")
@@ -497,6 +506,9 @@ struct CheckInSheet: View {
         guard step == current, let index = steps.firstIndex(of: current) else { return }
         if index + 1 < steps.count {
             forward = true; withAnimation(.easeInOut(duration: 0.25)) { step = steps[index + 1] }
+        } else if quickMode, heartSign, energy == nil {
+            // The heart's word came in after the energy page would have been: asked now, never assumed.
+            forward = true; withAnimation(.easeInOut(duration: 0.25)) { step = .energy }
         } else {
             save()
         }
@@ -541,14 +553,15 @@ struct CheckInSheet: View {
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
     }
 
-    private func loadHealth() async {
+    /// `asked`: the athlete tapped "Fill in from Apple Health" on the page itself.
+    private func loadHealth(asked: Bool = false) async {
         healthHours = await HealthKitManager.shared.sleepHours()
         if let healthHours { MeasuredSleepStore.save(healthHours) }
         // The heart, read one way everywhere (`HeartSignals`): one device, two
         // nights, the athlete's own 28-night usual.
         await HeartStore.refresh()
         heart = HeartStore.morning()
-        if sleepHours == nil, let healthHours {
+        if sleepHours == nil, asked || step != .sleepHours, let healthHours {
             sleepHours = CheckInOptions.nearest(healthHours, in: CheckInOptions.sleepHours)
         }
         // How well you slept isn't how long (research: separate signals): always asked,
@@ -559,7 +572,7 @@ struct CheckInSheet: View {
         if let heart, let level = HeartSignals.energyPrefill(heart) {
             energyFromWatch = true
             // Step by step only: with a usual, energy shows the usual as a marker, never a guess preselected.
-            if energy == nil, !quickMode { energy = CheckInOptions.nearest(Double(level), in: CheckInOptions.energy) }
+            if energy == nil, !quickMode, step != .energy { energy = CheckInOptions.nearest(Double(level), in: CheckInOptions.energy) }
         }
     }
 
