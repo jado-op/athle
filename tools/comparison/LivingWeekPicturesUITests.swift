@@ -138,6 +138,17 @@ final class LivingWeekPicturesUITests: XCTestCase {
 
     // MARK: Steps
 
+    /// The check-in must reach its first question soon, whatever Apple Health does; and the calendar's week starts like the others.
+    func testCheckInAndCalendar() {
+        app.terminate()
+        app = XCUIApplication()
+        app.launchArguments = ["-demoData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-tab", "today", "-sheet", "checkIn"]
+        app.launch(); wait(7); shot("checkin-first")
+        app.terminate()
+        app.launchArguments = ["-demoData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-tab", "progress"]
+        app.launch(); wait(6); shot("calendar")
+    }
+
     private func launch(living: Bool, words: Words = .en, extra: [String] = [], settle: TimeInterval = 3) {
         app.terminate()
         app = XCUIApplication()
