@@ -68,6 +68,6 @@ Setup, Home (light, dark, large text, German), the evening, the live workout, Te
 | "Build my plan" went straight to Home, the page with the first workout was never shown | Fixed on this branch |
 | The calendar's week starts on Monday, the week on the Workout page on Sunday, for the same US athlete | Fixed on this branch: both follow the athlete's region |
 | "What you practised" is British spelling | Fixed on this branch |
-| "How did your body feel?" gives "Something hurt" the fullest bar, as if it were the most of something | Open |
-| On the Twin, "Very much" (trained today) runs into the figure's legs | Open |
-| "Edit today's practice" is the strongest button on the calendar page although it is already logged | Open |
+| "How did your body feel?" gives "Something hurt" the fullest bar, as if it were the most of something | Fixed on this branch |
+| On the Twin, "Very much" (trained today) runs into the figure's legs | Fixed on this branch |
+| "Edit today's practice" is the strongest button on the calendar page although it is already logged | Fixed on this branch |

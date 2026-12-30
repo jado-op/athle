@@ -294,7 +294,8 @@ struct ReflectionSheet: View {
                 }
             }
         case .body:
-            scale("How did your body feel?", EveningOptions.body, selection: $bodyFeel) { skipFooter(.body) }
+            // "Something hurt" is no step on the way from good to very tired: it stands apart, without bars.
+            scale("How did your body feel?", EveningOptions.body, unscaled: "Something hurt", selection: $bodyFeel) { skipFooter(.body) }
         case .practice:
             // The day's kind of practice by name ("How did dry land go?"), switchable in one tap.
             // "Didn't go" is no step on the scale: no bars.

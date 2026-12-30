@@ -480,10 +480,16 @@ struct ProgressTabView: View {
                     .font(.headline)
                     .foregroundStyle(AppTheme.green)
             }
-            Button { loggingPractice = DayBox(date: .now) } label: {
-                Label(loggedToday ? "Edit today's practice" : (practiceToday ? "Log today's practice" : "Log a practice"), systemImage: "square.and.pencil")
+            // Logged already: changing it is possible, not the thing to do.
+            if loggedToday {
+                Button { loggingPractice = DayBox(date: .now) } label: { Label("Edit today's practice", systemImage: "square.and.pencil") }
+                    .buttonStyle(.quiet)
+            } else {
+                Button { loggingPractice = DayBox(date: .now) } label: {
+                    Label(practiceToday ? "Log today's practice" : "Log a practice", systemImage: "square.and.pencil")
+                }
+                .buttonStyle(.primary)
             }
-            .buttonStyle(.primary)
         }
     }
 

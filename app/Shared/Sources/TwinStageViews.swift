@@ -261,7 +261,7 @@ struct TwinStage: View {
                 bodyFigure(size).offset(x: origin.x, y: origin.y)
                 ForEach(Array(pins.enumerated()), id: \.element.slot.kind) { index, pin in
                     let end = CGPoint(x: origin.x + pin.anchor.x / 100 * size.width, y: origin.y + pin.anchor.y / 200 * size.height)
-                    let start = CGPoint(x: pin.leading ? slotInset + slotWidth : proxy.size.width - slotInset - slotWidth, y: end.y)
+                    let start = CGPoint(x: pin.leading ? slotInset + slotWidth + Space.xs : proxy.size.width - slotInset - slotWidth - Space.xs, y: end.y)
                     leader(lit: pin.slot.lit, from: start, to: end, order: index)
                     puckButton(pin.slot.kind, at: end)
                     slotButton(pin.slot, leading: pin.leading)
