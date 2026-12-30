@@ -14,6 +14,8 @@ struct LivingWeekView: View {
     let language: SportLanguage
     /// Under a heading on Home and above the later questions: the same week, less tall.
     var small = false
+    /// The plan is in it: a day with nothing is a rest day, not a day nobody has filled in yet.
+    var isPlanned = false
     var selected: Date? = nil
     /// While the week is drawn on: what a tap puts in, so VoiceOver can say it.
     var brush: LivingWeek.Brush? = nil
@@ -66,9 +68,9 @@ struct LivingWeekView: View {
                 onTap(day.date)
             } label: { face }
                 .buttonStyle(.pressable)
-                .modifier(DayWords(day: day, language: language, brush: brush, selected: selected == day.date))
+                .modifier(DayWords(day: day, language: language, isPlanned: isPlanned, brush: brush, selected: selected == day.date))
         } else {
-            face.accessibilityElement(children: .ignore).modifier(DayWords(day: day, language: language, brush: nil, selected: false))
+            face.accessibilityElement(children: .ignore).modifier(DayWords(day: day, language: language, isPlanned: isPlanned, brush: nil, selected: false))
         }
     }
 
@@ -146,10 +148,10 @@ struct LivingWeekView: View {
         RowGroup {
             ForEach(days) { day in
                 let marks = LivingMark.all(day)
-                PlainRow(title: LivingWords.day(day.date), value: marks.isEmpty ? "–" : LivingWords.list(marks.map { LivingWords.name($0, language) }),
+                PlainRow(title: LivingWords.day(day.date), value: marks.isEmpty ? (isPlanned ? AppLanguage.t("Rest day") : "–") : LivingWords.list(marks.map { LivingWords.name($0, language) }),
                          opens: false) { onTap?(day.date) }
                     .disabled(onTap == nil)
-                    .modifier(DayWords(day: day, language: language, brush: brush, selected: selected == day.date))
+                    .modifier(DayWords(day: day, language: language, isPlanned: isPlanned, brush: brush, selected: selected == day.date))
             }
         }
     }
@@ -293,9 +295,9 @@ enum LivingWords {
         }
     }
 
-    static func spoken(_ day: LivingDay, _ language: SportLanguage) -> String {
+    static func spoken(_ day: LivingDay, _ language: SportLanguage, isPlanned: Bool = false) -> String {
         let marks = LivingMark.all(day)
-        return marks.isEmpty ? AppLanguage.t("Nothing yet") : list(marks.map { name($0, language) })
+        return marks.isEmpty ? AppLanguage.t(isPlanned ? "Rest day" : "Nothing yet") : list(marks.map { name($0, language) })
     }
 }
 
@@ -303,13 +305,14 @@ enum LivingWords {
 private struct DayWords: ViewModifier {
     let day: LivingDay
     let language: SportLanguage
+    let isPlanned: Bool
     let brush: LivingWeek.Brush?
     let selected: Bool
 
     func body(content: Content) -> some View {
         content
             .accessibilityLabel(WeekBendView.title(day.date))
-            .accessibilityValue(LivingWords.spoken(day, language))
+            .accessibilityValue(LivingWords.spoken(day, language, isPlanned: isPlanned))
             .accessibilityHint(hint)
             .accessibilityAddTraits(selected ? .isSelected : [])
             .accessibilityIdentifier("living.\(DayKey.of(day.date))")

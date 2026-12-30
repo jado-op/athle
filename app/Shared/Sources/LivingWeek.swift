@@ -60,7 +60,8 @@ public struct LivingWeek: Codable, Equatable, Sendable {
     public var isEmpty: Bool { weekly.isEmpty && days.isEmpty && games.isEmpty }
 
     /// The practice days are known: some were named, or there are none.
-    public var knowsPractice: Bool { noFixedDays || !weekly.isEmpty || days.values.contains { $0 != .unsure } }
+    /// One day answered while trying a change doesn't answer the others: "not sure yet" stays until the week is filled in.
+    public var knowsPractice: Bool { noFixedDays || !notSure && (!weekly.isEmpty || days.values.contains { $0 != .unsure }) }
 
     /// Something was said, even if it is "not sure yet".
     public var isAnswered: Bool { !isEmpty || noFixedDays || notSure }
@@ -87,6 +88,34 @@ public struct LivingWeek: Codable, Equatable, Sendable {
             weekly.insert(weekday)
         }
         if practice != nil { said() }
+    }
+
+    /// "Practice on Friday", only this once. A practice that is there every week stays, and is on again if it was off.
+    public mutating func addOnce(on date: Date, calendar: Calendar = .current) {
+        let usual = weekly.contains(calendar.component(.weekday, from: date))
+        days[DayKey.of(date, calendar: calendar)] = usual ? nil : .once
+        said()
+    }
+
+    /// "No practice on Friday". It takes out what was there for that day, and never makes Friday a practice day.
+    public mutating func skip(on date: Date, calendar: Calendar = .current) {
+        let usual = weekly.contains(calendar.component(.weekday, from: date))
+        days[DayKey.of(date, calendar: calendar)] = usual ? .off : nil
+    }
+
+    /// A change that was tried on the plan and kept is an answer too: without this the next save would write the old one back.
+    /// `practice`: what is saved for that one day, nil when only the weekly days count. `competitions`: the days that have one.
+    public mutating func learn(practice: (String) -> Bool?, competitions: Set<String>, now: Date = .now, calendar: Calendar = .current) {
+        for date in Self.dates(from: now, calendar: calendar) {
+            let key = DayKey.of(date, calendar: calendar), usual = weekly.contains(calendar.component(.weekday, from: date))
+            switch practice(key) {
+            case true?: days[key] = usual ? nil : .once
+            case false?: days[key] = usual ? .off : nil
+            case nil: if days[key] != .unsure { days[key] = nil }
+            }
+            if competitions.contains(key) { games.insert(key) }
+        }
+        games.formIntersection(competitions)
     }
 
     public mutating func setGame(_ on: Bool, on date: Date, calendar: Calendar = .current) {
@@ -196,10 +225,12 @@ public struct LivingSave: Equatable, Sendable {
     public var overrides: [String: Bool] = [:]
     public var unsure: Set<String> = []
     public var games: Set<String> = []
+    private let today: String
 
     public init(_ week: LivingWeek, now: Date = .now, calendar: Calendar = .current) {
         var week = week
         week.forgetPast(now: now, calendar: calendar)
+        today = DayKey.of(now, calendar: calendar)
         weekly = week.knowsPractice ? week.weekly : nil
         for (day, practice) in week.days {
             switch practice {
@@ -213,9 +244,13 @@ public struct LivingSave: Equatable, Sendable {
     }
 
     /// `written`: the competitions this setup put in (day → id). `there`: days that already have one from somewhere else.
+    /// A day that is over is no answer any more: yesterday's competition stays, even when the setup goes on after midnight.
     public func gameChanges(written: [String: String], there: Set<String>) -> (add: [String], remove: [String]) {
-        (games.subtracting(written.keys).subtracting(there).sorted(), written.filter { !games.contains($0.key) }.map(\.value).sorted())
+        (games.subtracting(written.keys).subtracting(there).sorted(), written.filter { $0.key >= today && !games.contains($0.key) }.map(\.value).sorted())
     }
+
+    /// The one-day words this setup wrote before and nobody says any more. Days that are over keep theirs.
+    public func cleared(written: [String]) -> [String] { written.filter { $0 >= today && overrides[$0] == nil } }
 }
 
 // MARK: - Said in the athlete's own words
@@ -229,15 +264,35 @@ public struct LivingReading: Equatable, Sendable {
     public var games: Set<String> = []
     /// "Every Tuesday": the words said it, so it isn't asked.
     public var saidWeekly = false
-    /// Pain or a knock to the head: shown above everything, and never dropped.
+    /// Pain, a knock to the head, being ill, no training today after fainting: shown above everything, and never dropped.
     public var mustNotBeLost: [TellParser.Proposal] = []
+    /// "It hurts" without a place, a headache: asked before the days, in the questions Tell ATHLE asks.
+    public var asks: [TellParser.Ask] = []
+    /// Words about self-harm: help is offered, whatever else was said.
+    public var support = false
     public var safety: String?
     /// Some words weren't understood as part of the week.
     public var leftSomething = false
 
     public var isEmpty: Bool { practice.isEmpty && off.isEmpty && games.isEmpty }
 
+    /// Something is still to be answered or to be read.
+    public var isOpen: Bool { !isEmpty || !mustNotBeLost.isEmpty || !asks.isEmpty || safety != nil || support }
+
     public init() {}
+
+    /// Saved, or "not right". An emergency stays on the page until the athlete closes it.
+    public mutating func settle() {
+        mustNotBeLost = []
+        if safety != TellSafety.emergency, asks.isEmpty { safety = nil }
+    }
+
+    /// The first question was answered or skipped. What the answer needs to say now stays on the page.
+    public mutating func answered(headKnock: Bool = false, emergency: Bool = false) {
+        if !asks.isEmpty { asks.removeFirst() }
+        if emergency { safety = TellSafety.emergency }
+        else if safety != TellSafety.emergency { safety = headKnock ? TellSafety.head : asks.isEmpty ? nil : safety }
+    }
 
     public static func read(_ text: String, now: Date = .now, calendar: Calendar = .current, locale: Locale = .current) -> LivingReading {
         func reading(_ words: String) -> LivingReading {
@@ -251,6 +306,8 @@ public struct LivingReading: Equatable, Sendable {
         var out = reading(WeekdayList.written(english))
         guard out.count >= plain.count else { return plain }
         for item in plain.mustNotBeLost where !out.mustNotBeLost.contains(item) { out.mustNotBeLost.append(item) }
+        for ask in plain.asks where !out.asks.contains(ask) { out.asks.append(ask) }
+        out.support = out.support || plain.support
         if out.safety != TellSafety.emergency { out.safety = plain.safety ?? out.safety }
         return out
     }
@@ -261,7 +318,14 @@ public struct LivingReading: Equatable, Sendable {
         var out = LivingReading()
         let week = LivingWeek.dates(from: now, calendar: calendar), today = calendar.startOfDay(for: now)
         out.safety = result.emergency ? TellSafety.emergency : result.safety
-        out.leftSomething = !result.unread.isEmpty || !result.asks.isEmpty || !result.needs.isEmpty || !result.moves.isEmpty || !result.off.isEmpty
+        out.support = result.support
+        out.asks = result.asks.filter {
+            switch $0 {
+            case .painPlace, .headHit: true
+            case .tiredPlace, .gameDay, .seasonDay: false
+            }
+        }
+        out.leftSomething = !result.unread.isEmpty || out.asks.count < result.asks.count || !result.needs.isEmpty || !result.moves.isEmpty || !result.off.isEmpty
         for proposal in result.proposals {
             switch proposal {
             case .practiceDays(let weekdays):
@@ -278,6 +342,10 @@ public struct LivingReading: Equatable, Sendable {
             case .pain, .headKnock:
                 out.mustNotBeLost.append(proposal)
                 out.safety = out.safety ?? (proposal == .headKnock ? TellSafety.head : TellSafety.pain)
+            case .dayStatus("sick", _, _):
+                out.mustNotBeLost.append(proposal)
+            case .busy(let from, _) where result.emergency && calendar.isDate(from, inSameDayAs: now):
+                out.mustNotBeLost.append(.busy(from: today, days: 1))
             default:
                 // Goals, equipment, a busy day: nothing this page asks for. Said so instead of dropped.
                 out.leftSomething = true
@@ -294,9 +362,9 @@ public struct LivingReading: Equatable, Sendable {
         var out = week
         for key in practice.sorted() {
             guard let date = LivingWeek.date(key, calendar: calendar) else { continue }
-            out.setPractice(everyWeek || saidWeekly ? .weekly : .once, on: date, calendar: calendar)
+            if everyWeek || saidWeekly { out.setPractice(.weekly, on: date, calendar: calendar) } else { out.addOnce(on: date, calendar: calendar) }
         }
-        for key in off { if let date = LivingWeek.date(key, calendar: calendar) { out.setPractice(.off, on: date, calendar: calendar) } }
+        for key in off { if let date = LivingWeek.date(key, calendar: calendar) { out.skip(on: date, calendar: calendar) } }
         for key in games { if let date = LivingWeek.date(key, calendar: calendar) { out.setGame(true, on: date, calendar: calendar) } }
         return out
     }
@@ -326,7 +394,7 @@ public struct LivingDay: Equatable, Identifiable, Sendable {
 
     /// Why a later workout may still change.
     public enum Open: Equatable, Sendable {
-        /// The athlete doesn't know yet whether there is practice.
+        /// The athlete doesn't know yet whether there is practice: on that day, or on any day.
         case practice
         /// Something hurts: later days are planned as if it were gone, so they can't be promised.
         case pain
@@ -367,8 +435,9 @@ public struct LivingDay: Equatable, Identifiable, Sendable {
     }
 
     /// From the saved plan (`PlanStore`): nothing is worked out here.
-    /// `unsure`: days whose practice is still a question. `hurts`: something hurts that isn't answered "gone".
-    public static func week(_ planned: [PlannedDay], unsure: Set<String> = [], hurts: Bool = false, now: Date = .now, calendar: Calendar = .current) -> [LivingDay] {
+    /// `unsure`: days whose practice is still a question. `notSure`: the practice days aren't known at all, so no later workout is
+    /// settled. `hurts`: something hurts that isn't answered "gone".
+    public static func week(_ planned: [PlannedDay], unsure: Set<String> = [], notSure: Bool = false, hurts: Bool = false, now: Date = .now, calendar: Calendar = .current) -> [LivingDay] {
         let today = calendar.startOfDay(for: now)
         return LivingWeek.dates(from: now, calendar: calendar).map { date in
             var day = LivingDay(date: date)
@@ -381,7 +450,7 @@ public struct LivingDay: Equatable, Identifiable, Sendable {
                 day.workout = Workout(title: item.title, minutes: item.state == .done ? nil : plan.minutes, done: item.state == .done, because: plan.because)
             }
             if let workout = day.workout, !workout.done {
-                if date > today, hurts { day.open = .pain } else if day.practice == .maybe { day.open = .practice }
+                if date > today, hurts { day.open = .pain } else if day.practice == .maybe || notSure && date > today && day.practice == nil { day.open = .practice }
             }
             return day
         }

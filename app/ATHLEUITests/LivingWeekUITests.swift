@@ -83,6 +83,32 @@ final class LivingWeekUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Continue"].isEnabled)
     }
 
+    /// A headache is asked about before the days, a possible knock pauses training, and the plan never promises a workout then.
+    @MainActor
+    func testAHeadacheIsAskedAndPausesThePlan() {
+        let app = launch()
+        openWeek(app, sport: "soccer")
+        let field = app.textFields["living.say"].exists ? app.textFields["living.say"] : app.textViews["living.say"]
+        field.tap()
+        field.typeText("I have a headache")
+        app.buttons["living.read"].tap()
+        let yes = app.buttons["Yes, or I'm not sure"]
+        XCTAssertTrue(yes.waitForExistence(timeout: 5), "never answered with: no days found")
+        for _ in 0..<3 where !yes.isHittable { app.swipeUp() }
+        yes.tap()
+        XCTAssertTrue(app.buttons["OK"].waitForExistence(timeout: 5), "what to do now stays until it was read")
+        app.buttons["OK"].tap()
+        for _ in 0..<3 where !day(app, 2).isHittable { app.swipeDown() }
+        day(app, 2).tap()
+        app.buttons["Continue"].tap()
+        XCTAssertTrue(app.buttons["Not sure"].waitForExistence(timeout: 5))
+        app.buttons["Not sure"].tap()
+        XCTAssertTrue(app.buttons["place.none"].waitForExistence(timeout: 5))
+        app.buttons["place.none"].tap()
+        app.buttons["Build my plan"].tap()
+        XCTAssertTrue(app.staticTexts["Training is paused"].waitForExistence(timeout: 25))
+    }
+
     /// Setup, plan, a corrected answer, and the same week on Home.
     @MainActor
     func testTheWeekGoesFromTheSetupIntoHome() {

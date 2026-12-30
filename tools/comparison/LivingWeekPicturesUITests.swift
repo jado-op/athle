@@ -78,6 +78,18 @@ final class LivingWeekPicturesUITests: XCTestCase {
         finish(place: "place.gym"); plan("hurts-4-plan")
     }
 
+    /// "It hurts" without a place, and a headache: asked before anything about the days.
+    func testAskedBeforeTheDays() {
+        week("soccer", search: "socc")
+        say("practice Monday, it hurts"); shot("asked-1-where")
+        tapLabel("Knee"); wait(0.5); app.swipeUp(velocity: .slow); wait(0.5); shot("asked-2-how-much")
+        tapLabel("A little"); wait(0.4); tapLabel("Next"); wait(0.8); shot("asked-3-days")
+        week("soccer", search: "socc")
+        say("I have a headache"); shot("asked-4-head"); reach("Yes, or I'm not sure"); tapLabel("Yes, or I'm not sure"); wait(0.8); shot("asked-5-now")
+        tapLabel("OK"); wait(0.4); app.swipeDown(velocity: .fast); wait(0.5); tap("living.\(key(weekday: 3))"); wait(0.4)
+        finish(place: "place.gym"); plan("asked-6-paused")
+    }
+
     func testNotUnderstood() {
         week("soccer", search: "socc")
         say("it depends on my coach"); shot("unread-1")

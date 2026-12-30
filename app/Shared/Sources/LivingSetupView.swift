@@ -68,7 +68,8 @@ public struct LivingSetupView: View {
         // Strength experience and place share one page here.
         if start == .place { start = .experience }
         if saved == nil, start == .join || start == .first { start = .experience }
-        _page = State(initialValue: start)
+        // A new day can leave the week without an answer: then it is asked again, not skipped.
+        _page = State(initialValue: draft == nil ? start : start.resumed(weekAnswered: week.practiceAnswered))
     }
 
     private var sport: SportInfo? { sportSlug.flatMap { allSportsBySlug[$0] } }
@@ -93,7 +94,7 @@ public struct LivingSetupView: View {
                     LivingPlanPage(athlete: athlete, apiClient: apiClient, place: place ?? SetupPlace.none, language: language, week: week,
                                    answers: [("Your week", LivingWords.short(week, language), { go(.week) }),
                                              ("Strength training", strengthAnswer, { go(.experience) })],
-                                   onBack: { go(.experience) }, onFinish: finish)
+                                   onBack: { go(.experience) }, onKept: learnFromPlan, onFinish: finish)
                 }
             }
         }
@@ -107,7 +108,14 @@ public struct LivingSetupView: View {
         .task(id: DeepLinkCenter.shared.pending) { _ = await SetupInvite.lookUp(apiClient) }
         .onChange(of: answers) { _, _ in keep() }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { week.forgetPast(now: .now) } else { keep() }
+            if phase == .active {
+                week.forgetPast(now: .now)
+                if page != .first { page = page.resumed(weekAnswered: week.practiceAnswered) }
+            } else {
+                // Saved first: the draft then remembers what is already in the plan, and nothing is added twice.
+                saveChangedAnswers()
+                keep()
+            }
         }
         .onChange(of: athlete.id) { _, _ in keep() }
     }
@@ -173,11 +181,30 @@ public struct LivingSetupView: View {
         return true
     }
 
+    /// The plan is there and an answer was changed, then the app was left: tomorrow opens Home, and it has to know the new answer.
+    private func saveChangedAnswers() {
+        guard !isOver, !athlete.isDeleted, !LocalWipe.isWiping, page != .first, athlete.activeSport != nil,
+              week.practiceAnswered else { return }
+        _ = savePlan()
+    }
+
+    /// "Try a change" was kept: it is saved already, and from now on it is this week's answer too.
+    private func learnFromPlan() {
+        let kept = LivingWeek.dates(from: .now).map { DayKey.of($0) }
+        let all = athlete.competitions.map { (day: DayKey.of($0.date), id: $0.id) }
+        // A competition that moved is still ours, on its new day; one added while trying becomes ours.
+        var ours: [String: String] = [:]
+        for game in all where games.values.contains(game.id) || kept.contains(game.day) && ours[game.day] == nil { ours[game.day] = game.id }
+        games = ours
+        week.learn(practice: { PracticeOverride.hasPractice(on: $0) }, competitions: Set(all.map { $0.day }))
+        writtenDays = Set(writtenDays + kept.filter { PracticeOverride.hasPractice(on: $0) != nil }).sorted()
+    }
+
     /// The same places every other page writes to. Coming here again changes what this setup wrote and nothing else.
     private func saveWeek(_ sport: SportInfo) {
         let save = LivingSave(week)
         if let weekly = save.weekly { PracticeSchedule.weekdays = weekly } else { PracticeSchedule.forget() }
-        for day in writtenDays where save.overrides[day] == nil { PracticeOverride.set(nil, on: day) }
+        for day in save.cleared(written: writtenDays) { PracticeOverride.set(nil, on: day) }
         for (day, practice) in save.overrides { PracticeOverride.set(practice, on: day) }
         writtenDays = save.overrides.keys.sorted()
         UnsurePractice.save(save.unsure)
@@ -191,7 +218,8 @@ public struct LivingSetupView: View {
             if let game = athlete.competitions.first(where: { $0.id == id }) { modelContext.delete(game) }
             games = games.filter { $0.value != id }
         }
-        for game in athlete.competitions where own.contains(game.id) {
+        // Only another sport changes them: a tournament told while trying a change stays a tournament.
+        for game in athlete.competitions where own.contains(game.id) && game.sportSlug != sport.slug {
             game.sportSlug = sport.slug
             game.kind = SetupSave.kind(language)
         }
@@ -300,6 +328,9 @@ struct LivingWeekPage: View {
     @State private var before: LivingWeek?
     @State private var reading: LivingReading?
     @State private var readText = ""
+    /// Words whose question was answered with "Not right" or "OK": Continue doesn't ask about them a second time.
+    @State private var closedText = ""
+    @State private var showsHelp = false
     @State private var editing: LivingWeek.Brush?
     @State private var picks = 0
     @FocusState private var typing: Bool
@@ -309,9 +340,9 @@ struct LivingWeekPage: View {
 
     var body: some View {
         SetupScaffold(question: 3, title: "What does your week look like?", line: typeSize.isAccessibilitySize ? "Tap your days." : "Tap your days, or draw across them.",
-                      enabled: week.practiceAnswered && reading == nil, missing: reading == nil ? LivingExample.daysFirst(language) : "Answer the question first",
-                      hidesButton: typing,
-                      onBack: onBack, onContinue: { typing = false; onContinue() }) {
+                      enabled: (week.practiceAnswered || isUnread) && reading == nil, missing: reading == nil ? LivingExample.daysFirst(language) : "Answer the question first",
+                      hidesButton: typing || reading?.asks.isEmpty == false,
+                      onBack: onBack, onContinue: next) {
             VStack(alignment: .leading, spacing: Space.m) {
                 LivingWeekView(days: LivingDay.week(week, reading: reading), language: language, brush: brush, onTap: tap, onDraw: draw)
                     .disabled(reading != nil)
@@ -330,7 +361,18 @@ struct LivingWeekPage: View {
         .sheet(item: $editing) { brush in
             LivingDaysSheet(brush: brush, week: Binding(get: { week }, set: { change($0) }), language: language)
         }
+        .sheet(isPresented: $showsHelp) { SupportSheet() }
     }
+
+    /// What was typed is read before the page goes on, also without the arrow: it could be the one sentence that matters.
+    private func next() {
+        if isUnread { return read() }
+        typing = false
+        said = ""
+        onContinue()
+    }
+
+    private var isUnread: Bool { !words.isEmpty && words != closedText }
 
     // MARK: Drawing
 
@@ -496,7 +538,8 @@ struct LivingWeekPage: View {
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             // Before anything about the week: what to do now, in the words the app always uses.
-            if let safety = reading.safety {
+            if reading.support { helpOffer }
+            if let safety = reading.safety, !asksPlace(reading) || safety != TellSafety.pain {
                 Label { Text(AppLanguage.t(safety)).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "exclamationmark.triangle") }
                     .font(.body.weight(.medium))
                     .foregroundStyle(AppTheme.danger)
@@ -517,14 +560,18 @@ struct LivingWeekPage: View {
                     ChoicePill(title: "Save it", isSelected: false) { settle(save: true) }
                     ChoicePill(title: "Not right", isSelected: false) { settle(save: false) }
                 }
+            } else if let ask = reading.asks.first {
+                // Where it hurts, or whether the head was hit: the same questions as in Tell ATHLE, before the days.
+                TellQuestionView(question: TellQuestion(ask), words: TellPage.Words(event: language.event), onAnswer: answer) { answer(TellAnswer()) }
+                    .id(ask)
             } else if reading.isEmpty {
-                if reading.safety == nil {
+                if reading.safety == nil, !reading.support {
                     Text("No days found in that. Tap them instead, or name the weekdays.")
                         .font(.body)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                ChoicePill(title: "OK", isSelected: false) { self.reading = nil }
+                ChoicePill(title: "OK", isSelected: false) { close() }
             } else {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     QuestionLabel("Is this right?")
@@ -546,7 +593,7 @@ struct LivingWeekPage: View {
                         ChoicePill(title: "Yes", isSelected: false) { accept(everyWeek: false) }
                     }
                     ChoicePill(title: "Not right", isSelected: false) {
-                        self.reading = nil
+                        close()
                         typing = true
                     }
                 }
@@ -564,23 +611,58 @@ struct LivingWeekPage: View {
         self.reading = nil
     }
 
+    private func close() {
+        closedText = readText
+        reading = nil
+    }
+
+    private func asksPlace(_ reading: LivingReading) -> Bool {
+        guard reading.mustNotBeLost.isEmpty, case .painPlace? = reading.asks.first else { return false }
+        return true
+    }
+
     /// Pain and a knock to the head are answered on their own; the days that were read with them come right after.
     private func settle(save: Bool) {
         guard var now = reading else { return }
-        if save {
-            for item in now.mustNotBeLost {
-                switch item {
-                case .pain(let areas, let level): ToldHealth.save(areas: areas, level: level)
-                case .headKnock: ToldHealth.saveHeadKnock()
-                default: break
-                }
-            }
-        }
-        now.mustNotBeLost = []
-        // An emergency stays on the page until the athlete closes it.
-        if now.safety != TellSafety.emergency { now.safety = nil }
+        if save { for item in now.mustNotBeLost { keep(item) } }
+        now.settle()
+        show(now)
+    }
+
+    private func answer(_ answer: TellAnswer) {
+        guard var now = reading else { return }
+        for item in answer.proposals { keep(item) }
+        now.answered(headKnock: answer.proposals.contains(.headKnock), emergency: answer.emergency)
+        show(now)
+    }
+
+    private func show(_ now: LivingReading) {
         if now.isEmpty { said = "" }
-        reading = now.isEmpty && now.safety == nil ? nil : now
+        reading = now.isOpen ? now : nil
+    }
+
+    /// Saved where Tell ATHLE saves it, so the first plan already knows.
+    private func keep(_ item: TellParser.Proposal) {
+        switch item {
+        case .pain(let areas, let level): ToldHealth.save(areas: areas, level: level)
+        case .headKnock: ToldHealth.saveHeadKnock()
+        case .dayStatus(let status, let from, let days): if let status = DayStatus(rawValue: status) { DayStatusStore.schedule(status, from: from, days: days) }
+        case .busy(let from, _): if !BusyDays.contains(from) { BusyDays.toggle(from) }
+        default: break
+        }
+    }
+
+    private var helpOffer: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            QuestionLabel("Need to talk to someone?")
+            Text("You don't have to sort it out alone. Talking helps — to a parent, a coach, a teacher, or someone at a helpline.")
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            Button { showsHelp = true } label: { HeroCTALabel("Free, confidential help") }
+                .buttonStyle(.primary)
+        }
+        .accessibilityIdentifier("living.help")
     }
 }
 

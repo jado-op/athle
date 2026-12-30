@@ -16,6 +16,8 @@ struct LivingPlanPage: View {
     let week: LivingWeek
     let answers: [Answer]
     let onBack: () -> Void
+    /// A change tried on the plan was kept.
+    let onKept: () -> Void
     let onFinish: () -> Void
 
     @Environment(\.modelContext) private var modelContext
@@ -29,13 +31,14 @@ struct LivingPlanPage: View {
     @State private var tries = false
 
     init(athlete: Athlete, apiClient: APIClient, place: SetupPlace, language: SportLanguage, week: LivingWeek, answers: [Answer],
-         onBack: @escaping () -> Void, onFinish: @escaping () -> Void) {
+         onBack: @escaping () -> Void, onKept: @escaping () -> Void, onFinish: @escaping () -> Void) {
         self.athlete = athlete
         self.apiClient = apiClient
         self.language = language
         self.week = week
         self.answers = answers
         self.onBack = onBack
+        self.onKept = onKept
         self.onFinish = onFinish
         _model = State(initialValue: FirstWorkoutModel(athlete: athlete, place: place, language: language))
         _days = State(initialValue: LivingDay.week(week))
@@ -84,7 +87,7 @@ struct LivingPlanPage: View {
         // The plan enters the week the moment it exists, never on a timer.
         .onChange(of: model.page) { _, page in if page != nil { show() } }
         .sheet(item: $showing) { item in HowToSheet(item: item) { showing = nil } }
-        .sheet(isPresented: $tries) { DayChangeView(athlete: athlete, onKept: { model.read(); show() }) }
+        .sheet(isPresented: $tries) { DayChangeView(athlete: athlete, onKept: { onKept(); model.read(); show() }) }
         .fullScreenCover(item: $model.launch, onDismiss: { if model.isOverAfterWorkout() { onFinish() } else { show() } }) { launch in
             GuardedLiveSession(athlete: athlete, apiClient: apiClient, planned: launch.planned, kind: launch.kind)
         }
@@ -116,7 +119,7 @@ struct LivingPlanPage: View {
 
     private var weekBlock: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            LivingWeekView(days: days, language: language, selected: selected, onTap: { date in
+            LivingWeekView(days: days, language: language, isPlanned: TodayEngine.trainingHold() == nil, selected: selected, onTap: { date in
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { selected = selected == date ? nil : date }
             })
             if days.contains(where: { $0.workout != nil }) {
@@ -231,7 +234,8 @@ enum LivingHome {
             if PracticeOverride.hasPractice(on: key) != nil { return true }
             return LivingWeek.date(key, calendar: calendar).map { PracticeSchedule.hasPractice(on: $0) } ?? true
         }
-        return LivingDay.week(PlanStore.shared.record?.days ?? [], unsure: unsure, hurts: !TodaysPain.areas(now: now).isEmpty, now: now, calendar: calendar)
+        // No answer about practice at all: every later workout can still move.
+        return LivingDay.week(PlanStore.shared.record?.days ?? [], unsure: unsure, notSure: !PracticeSchedule.isSet, hurts: !TodaysPain.areas(now: now).isEmpty, now: now, calendar: calendar)
     }
 }
 #endif

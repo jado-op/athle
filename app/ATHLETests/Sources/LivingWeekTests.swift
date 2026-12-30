@@ -151,6 +151,113 @@ final class LivingWeekTests: XCTestCase {
         XCTAssertEqual(again.remove, ["a"])
     }
 
+    // MARK: Nothing said is lost, and nothing nobody said is written
+
+    func testPainWithoutAPlaceIsAskedAndNotLeftOut() {
+        let hurts = read("practice Monday, it hurts")
+        XCTAssertEqual(hurts.practice, [key(5)])
+        XCTAssertTrue(hurts.asks.contains { if case .painPlace = $0 { true } else { false } } || !hurts.mustNotBeLost.isEmpty)
+        let head = read("I have a headache")
+        XCTAssertEqual(head.asks, [.headHit])
+        XCTAssertTrue(head.isOpen, "a sentence without days still waits for its answer")
+    }
+
+    func testAnAnsweredHeadKnockSaysWhatToDoNow() {
+        var reading = read("I have a headache")
+        reading.answered(headKnock: true)
+        XCTAssertTrue(reading.asks.isEmpty)
+        XCTAssertEqual(reading.safety, TellSafety.head)
+        var no = read("I have a headache")
+        no.answered()
+        XCTAssertFalse(no.isOpen)
+    }
+
+    func testFaintingTakesTodaysTrainingOutAndStaysOnThePage() {
+        var reading = read("I fainted today")
+        XCTAssertEqual(reading.safety, TellSafety.emergency)
+        XCTAssertEqual(reading.mustNotBeLost, [.busy(from: dates[0], days: 1)])
+        reading.settle()
+        XCTAssertEqual(reading.safety, TellSafety.emergency)
+        XCTAssertTrue(reading.isOpen)
+    }
+
+    func testBeingIllIsKept() {
+        let reading = read("I'm sick today")
+        XCTAssertTrue(reading.mustNotBeLost.contains { if case .dayStatus("sick", _, _) = $0 { true } else { false } })
+    }
+
+    func testWordsAboutSelfHarmAlwaysOfferHelp() {
+        XCTAssertTrue(read("I want to hurt myself").support)
+    }
+
+    func testNoPracticeOnADayNeverMakesItAPracticeDay() {
+        let reading = read("no practice on Friday")
+        XCTAssertEqual(reading.off, [key(2)])
+        XCTAssertEqual(reading.added(to: LivingWeek(), everyWeek: false, calendar: calendar), LivingWeek())
+        var week = LivingWeek()
+        week.setPractice(.weekly, on: dates[2], calendar: calendar)
+        let off = reading.added(to: week, everyWeek: false, calendar: calendar)
+        XCTAssertEqual(off.weekly, [6])
+        XCTAssertEqual(off.practice(on: dates[2], calendar: calendar), .off)
+    }
+
+    func testOnlyThisWeekKeepsThePracticeThatIsThereEveryWeek() {
+        var week = LivingWeek()
+        week.setPractice(.weekly, on: dates[5], calendar: calendar)
+        let out = read("practice on Monday and Friday").added(to: week, everyWeek: false, calendar: calendar)
+        XCTAssertEqual(out.weekly, [2])
+        XCTAssertEqual(out.practice(on: dates[5], calendar: calendar), .weekly)
+        XCTAssertEqual(out.practice(on: dates[2], calendar: calendar), .once)
+    }
+
+    func testYesterdayIsNeverDeletedAfterMidnight() {
+        let save = LivingSave(LivingWeek(), now: now, calendar: calendar)
+        let changes = save.gameChanges(written: ["2026-12-29": "yesterday", key(1): "tomorrow"], there: [])
+        XCTAssertEqual(changes.remove, ["tomorrow"])
+        XCTAssertEqual(save.cleared(written: ["2026-12-29", key(1)]), [key(1)])
+    }
+
+    func testWhatWasTriedAndKeptIsNotWrittenBack() {
+        var week = LivingWeek()
+        week.setPractice(.weekly, on: dates[1], calendar: calendar)
+        week.setPractice(.once, on: dates[2], calendar: calendar)
+        week.setGame(true, on: dates[3], calendar: calendar)
+        // Tomorrow's practice is off, there is one on Sunday, and the competition moved to Monday.
+        week.learn(practice: { [key(1): false, key(2): true, key(4): true][$0] }, competitions: [key(5)], now: now, calendar: calendar)
+        XCTAssertEqual(week.practice(on: dates[1], calendar: calendar), .off)
+        XCTAssertEqual(week.practice(on: dates[2], calendar: calendar), .once)
+        XCTAssertEqual(week.practice(on: dates[4], calendar: calendar), .once)
+        XCTAssertEqual(week.weekly, [5])
+        XCTAssertEqual(week.games, [key(5)])
+    }
+
+    func testOneDayTriedLeavesNotSureAsItIs() {
+        var week = LivingWeek()
+        week.answerNotSure()
+        week.learn(practice: { [key(1): true][$0] }, competitions: [], now: now, calendar: calendar)
+        XCTAssertTrue(week.notSure)
+        let save = LivingSave(week, now: now, calendar: calendar)
+        XCTAssertNil(save.weekly, "the other days are still a question")
+        XCTAssertEqual(save.overrides, [key(1): true])
+    }
+
+    func testNoLaterWorkoutIsSettledWhileThePracticeDaysAreUnknown() {
+        func planned(_ index: Int) -> PlannedDay {
+            PlannedDay(date: dates[index], items: [.init(kind: .workout, state: .planned, title: "Legs")], minutes: 40)
+        }
+        let days = LivingDay.week([planned(0), planned(2)], notSure: true, now: now, calendar: calendar)
+        XCTAssertNil(days[0].open, "today can be decided")
+        XCTAssertEqual(days[2].open, .practice)
+        XCTAssertNil(LivingDay.week([planned(2)], now: now, calendar: calendar)[2].open)
+    }
+
+    func testAWeekThatIsOverIsAskedAgain() {
+        XCTAssertEqual(SetupPage.first.resumed(weekAnswered: false), .week)
+        XCTAssertEqual(SetupPage.experience.resumed(weekAnswered: false), .week)
+        XCTAssertEqual(SetupPage.first.resumed(weekAnswered: true), .first)
+        XCTAssertEqual(SetupPage.sport.resumed(weekAnswered: false), .sport)
+    }
+
     // MARK: Drawing
 
     func testDrawingFillsEveryDayOnTheWay() throws {

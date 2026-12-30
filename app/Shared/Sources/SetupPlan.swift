@@ -31,6 +31,14 @@ public enum SetupPage: String, CaseIterable, Sendable {
         raw.flatMap(SetupPage.init(rawValue:)) ?? .sport
     }
 
+    /// Opened again after midnight: a week with only yesterday in it has no answer any more, so it is asked before what comes after it.
+    public func resumed(weekAnswered: Bool) -> SetupPage {
+        switch self {
+        case .sport, .week: self
+        case .experience, .place, .join, .first: weekAnswered ? self : .week
+        }
+    }
+
     /// Which of the five questions this is (the birthday is the first); nil on a page that asks nothing about training.
     public var question: Int? {
         switch self {
