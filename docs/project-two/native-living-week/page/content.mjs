@@ -6,7 +6,7 @@ export const LEAD = {
 };
 export const FILMS = [
   { id: 'film-new', name: 'The Living Week.', note: 'From the first page to Home.', w: 603, h: 1311 },
-  { id: 'film-old', name: 'The setup from before.', note: 'The same athlete, the same answers.', w: 603, h: 1311 },
+  { id: 'film-old', name: 'The setup from before.', note: 'The same athlete. The race on Saturday can’t be entered here.', w: 603, h: 1311 },
 ];
 export const ROWS = [
   { id: 'way', name: 'From the first page to Home', say: 'The week stays in view the whole way. What the athlete said is solid, what ATHLE suggests is dashed.', pics: [
@@ -57,6 +57,8 @@ export const DETAILS = [
   ['A maybe looks like a maybe', 'While practice days aren’t known, suggested workouts carry a “?” instead of looking settled.', 'big/unsure-2-plan-1'],
   ['“Not right” gives your sentence back', 'Nobody types the whole thing again to fix one day.', 'big/new-07-not-right'],
   ['Trying is not changing', 'Close the preview and the week is exactly as it was.', 'big/new-12-try-3-week-untouched'],
+  ['A day off is respected everywhere', '“I can’t train Friday” is read back, marked and planned around. A day off that comes from an emergency can’t be edited away in the setup. A second reviewer found that gap.', 'big/nofixed-1-kept'],
+  ['The keyboard makes room', 'After “Not right” the keyboard stayed open and covered Continue. No test had noticed. The pictures did.', 'big/new-13-back-to-week'],
   ['Large text gets its own week', 'Seven narrow columns can’t hold large letters, so the days become a list.', 'big/large-2-week'],
   ['The check-in no longer waits for a sensor', 'It could show a spinner for more than ten seconds while Apple Health answered. Now it waits 1.5 seconds at most.', 'big/checkin-first'],
 ];

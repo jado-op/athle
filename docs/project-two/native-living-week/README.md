@@ -85,7 +85,7 @@ All automatic tests were green when these were found; only looking at the pictur
 
 ## Second review (30 December 2026)
 
-Another separate reviewer agent read only the corrections and the new "I can't train Friday". Five findings, all corrected; none has run on a Mac yet:
+Another separate reviewer agent read only the corrections and the new "I can't train Friday". Five findings, all corrected, compiled and covered by tests on a Mac; the day off is also seen in the pictures:
 
 | Found | Now |
 | --- | --- |
@@ -94,6 +94,18 @@ Another separate reviewer agent read only the corrections and the new "I can't t
 | "I can't train today" on a practice day still said "Practice is your training today" and offered easy movement; the same after fainting | "No workout today", nothing offered |
 | "I fainted, I can't train this week" kept today and dropped the other days silently | The other days are asked about |
 | A setup half finished in an older test build no longer opened | It opens with the answers it has |
+
+## What the second pictures showed (30 December 2026)
+
+Every correction above was looked at again ([run 52767706677](https://github.com/jado-op/athle/actions/runs/52767706677)): the symbols, the single button, "Today" on the card, the tried change, the day off.
+The slow steps after the plan came from the test Mac: the longest pause in the new film is about ten seconds, most of it the script's own waiting, and the old setup's film has the same kind of pause.
+
+| Found | Now |
+| --- | --- |
+| "There is training" was answered with "Because there is practice" | The reason says the athlete's word, in seven languages |
+| On the smallest iPhone the keyboard cut the lower edge of the typing field | The whole field comes into view |
+| `testTellTwoThingsKeepThemThenTakeOneBack` failed again, with the sentence twice in the field | The test's fault, not the app's: launch arguments can't be removed by an app, so a slow start took the words a second time. They now wait like Siri's words, which are removed. The earlier change for this treated a wrong cause and is taken back |
+| The German walk on the small phone stopped halfway | A banner of iOS itself came up during a tap; the walk is repeated |
 
 ## Known limits
 
@@ -109,7 +121,7 @@ Setup, Home (light, dark, large text, German), the evening, the live workout, Te
 
 | What | State |
 | --- | --- |
-| The morning check-in waited for Apple Health without a limit: a spinner for more than ten seconds on the test phone | Fixed on this branch: 1.5 seconds at most, a late heart sign still asks about energy. Not seen on an iPhone yet |
+| The morning check-in waited for Apple Health without a limit: a spinner for more than ten seconds on the test phone | Fixed on this branch: 1.5 seconds at most, a late heart sign still asks about energy. Seen in the pictures |
 | "Build my plan" went straight to Home, the page with the first workout was never shown | Fixed on this branch |
 | The calendar's week starts on Monday, the week on the Workout page on Sunday, for the same US athlete | Fixed on this branch: both follow the athlete's region |
 | "What you practised" is British spelling | Fixed on this branch |
