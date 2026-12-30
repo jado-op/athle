@@ -3,9 +3,20 @@
 Project 2C, asked for by Dominik on 30 December 2026. Branch `claude/project-2c-native-living-week`, from the approved [foundation](../../FOUNDATION.md).
 The behaviour was worked out in a browser ([2B](../living-week/README.md)); here it is rebuilt for a real iPhone, not copied.
 
-**State (30 December 2026):** the whole way from the first page to Home is written in SwiftUI, behind a switch that is **off**. The logic is tested on
-Linux. The first Mac build, the UI tests and the pictures are running; until they are in, nothing here counts as seen or verified on an iPhone.
-Nothing is on master, released or deployed.
+**State (30 December 2026):** the whole way from the first page to Home works in the iPhone simulator, behind a switch that is **off**.
+Nothing is on master, released or deployed. Pictures and both films, old and new for the same invented ski racer:
+[private page](https://claude.ai/artifact/V7kHuBod2zaE23KnvHshCU), its source is in [page/](page/).
+
+| Level | Where it stands |
+| --- | --- |
+| Logic implemented | Yes |
+| UI implemented | Yes, in seven languages (machine translated) |
+| Interaction verified | In the simulator, by scripted taps |
+| Automated tests passed | On `3a647a6`: 1,222 engine tests, 1,658 app tests, the Watch build and all four Living Week screen tests ([run 52767706740](https://github.com/jado-op/athle/actions/runs/52767706740)). One other screen test failed, see below. `ae69247` corrects it; [its run](https://github.com/jado-op/athle/actions/runs/52777406768) decides |
+| Visually inspected | Every picture and both films of `3a647a6`. The two small corrections in `ae69247` are not seen yet |
+| Accessibility checked | Large text, dark and the smallest iPhone in pictures. **VoiceOver: no** |
+| Device verified | No |
+| Athlete validated | No |
 
 To see it: launch argument `-onboarding.livingWeek YES`, or `LIVING_WEEK_ENABLED: "YES"` in `app/project.yml` for one build. Off, the app shows the setup from
 before (`SetupFlowView`), which shares its sport, place and saving pieces with the new one.
