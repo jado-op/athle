@@ -12,8 +12,8 @@ Nothing is on master, released or deployed. Pictures and both films, old and new
 | Logic implemented | Yes |
 | UI implemented | Yes, in seven languages (machine translated) |
 | Interaction verified | In the simulator, by scripted taps |
-| Automated tests passed | On `3a647a6`: 1,222 engine tests, 1,658 app tests, the Watch build and all four Living Week screen tests ([run 52767706740](https://github.com/jado-op/athle/actions/runs/52767706740)). One other screen test failed, see below. `ae69247` corrects it; [its run](https://github.com/jado-op/athle/actions/runs/52777406768) decides |
-| Visually inspected | Every picture and both films of `3a647a6`. The two small corrections in `ae69247` are not seen yet |
+| Automated tests passed | On `3a647a6`: 1,222 engine tests, 1,658 app tests, the Watch build and all four Living Week screen tests ([run 52767706740](https://github.com/jado-op/athle/actions/runs/52767706740)). One other screen test failed, see below. On `ae69247` ([run 52777406768](https://github.com/jado-op/athle/actions/runs/52777406768)) the Linux checks and all screen tests pass, the corrected one included (18 ran, 25 skipped: 22 of those only make pictures or films). The iPhone build with its unit tests and the Watch build were dropped once because GitHub had no Mac, and are queued again |
+| Visually inspected | Every picture and both films of `3a647a6`; of `ae69247` ([run 52777406652](https://github.com/jado-op/athle/actions/runs/52777406652)) both films and the pictures that changed, the two small corrections among them |
 | Accessibility checked | Large text, dark and the smallest iPhone in pictures. **VoiceOver: no** |
 | Device verified | No |
 | Athlete validated | No |
@@ -116,7 +116,7 @@ The slow steps after the plan came from the test Mac: the longest pause in the n
 | "There is training" was answered with "Because there is practice" | The reason says the athlete's word, in seven languages |
 | On the smallest iPhone the keyboard cut the lower edge of the typing field | The whole field comes into view |
 | `testTellTwoThingsKeepThemThenTakeOneBack` failed again, with the sentence twice in the field | The test's fault, not the app's: launch arguments can't be removed by an app, so a slow start took the words a second time. They now wait like Siri's words, which are removed. The earlier change for this treated a wrong cause and is taken back |
-| The German walk on the small phone stopped halfway | A banner of iOS itself came up during a tap; the walk is repeated |
+| The German walk on the small phone stopped halfway | A banner of iOS itself came up during a tap; the repeated walk went through to the plan |
 
 ## Known limits
 

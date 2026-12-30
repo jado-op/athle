@@ -10,7 +10,7 @@ export const FILMS = [
 ];
 export const ROWS = [
   { id: 'way', name: 'From the first page to Home', say: 'The week stays in view the whole way. What the athlete said is solid, what ATHLE suggests is dashed.', pics: [
-    ['big/new-01-opening', 'The first page', 'The two dots of the logo settle into the athlete’s real next seven days.'],
+    ['big/new-01-opening', 'The first page', 'The dots of the logo settle into the athlete’s real next seven days.'],
     ['big/new-02-sport', 'The sport', 'It uses the sport’s own words from here on: a ski racer trains and races.'],
     ['big/new-03-week-empty', 'An empty week', 'Tap a day, draw across several, or say it in a sentence.'],
     ['big/new-04-week', 'The week, answered', 'Three training days and a race.'],
