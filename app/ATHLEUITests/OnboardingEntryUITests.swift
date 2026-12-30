@@ -41,6 +41,47 @@ final class OnboardingEntryUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Pick your sport"].isEnabled)
     }
 
+    /// The page after "Build my plan" shows what today really is. It was skipped once: the root view took the saved sport for a
+    /// finished setup.
+    @MainActor
+    func testBuildingThePlanShowsTheFirstWorkoutBeforeHome() {
+        let app = launch()
+        app.buttons["Get started"].tap()
+        let month = app.textFields["Month"]
+        XCTAssertTrue(month.waitForExistence(timeout: 5))
+        for (field, digits) in [("Month", "04"), ("Day", "12"), ("Year", "2006")] {
+            app.textFields[field].tap()
+            app.textFields[field].typeText(digits)
+        }
+        app.buttons["Continue"].tap()
+        let sport = app.buttons["sport.soccer"].firstMatch
+        XCTAssertTrue(sport.waitForExistence(timeout: 10))
+        sport.tap()
+        app.buttons["Continue"].tap()
+        let unsure = app.buttons["Not sure"]
+        XCTAssertTrue(unsure.waitForExistence(timeout: 5))
+        unsure.tap()
+        app.buttons["Continue"].tap()
+        let place = app.buttons["place.none"]
+        XCTAssertTrue(place.waitForExistence(timeout: 5))
+        place.tap()
+        app.buttons["Continue"].tap()
+        let noDays = app.buttons["No fixed days"]
+        XCTAssertTrue(noDays.waitForExistence(timeout: 5))
+        noDays.tap()
+        let noGame = app.buttons["No"]
+        XCTAssertTrue(noGame.waitForExistence(timeout: 5))
+        noGame.tap()
+        app.buttons["Build my plan"].tap()
+        // By the clock of the machine: a workout in the day, "You're all set" late in the evening. Both lead to Home.
+        let look = app.buttons["Look around first"], home = app.buttons["Go to Home"]
+        let either = NSPredicate { _, _ in look.exists || home.exists }
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: either, object: nil)], timeout: 25), .completed)
+        XCTAssertFalse(app.buttons["Campus"].exists, "Home stays closed until the athlete goes there")
+        (look.exists ? look : home).tap()
+        XCTAssertTrue(app.buttons["Campus"].waitForExistence(timeout: 20), "then Home")
+    }
+
     @MainActor
     func testReturningAthleteGoesStraightToSignIn() {
         let app = launch()

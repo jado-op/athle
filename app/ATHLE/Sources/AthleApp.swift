@@ -83,6 +83,8 @@ struct RootView: View {
     @State private var restoring = false
     /// Set at a returning athlete's sign-in until the backup is on this phone, across launches.
     @AppStorage(AccountRestore.pendingKey) private var restorePending = false
+    /// The setup's last page ("Your first workout") is still open: the sport is saved by then, so the sport alone can't say it.
+    @AppStorage(SetupGate.openKey) private var setupOpen = ""
 
     private var apiClient: APIClient {
         APIClient(baseURL: AppConfig.backendBaseURL)
@@ -133,7 +135,7 @@ struct RootView: View {
         } else if let athlete = athletes.first {
             if restorePending {
                 RestoreAccountView(athlete: athlete, apiClient: apiClient)
-            } else if athlete.sports.isEmpty {
+            } else if SetupGate.shows(sports: athlete.sports.count, restorePending: restorePending, open: setupOpen, today: DayKey.of(.now)) {
                 SetupFlowView(athlete: athlete)
             } else {
                 MainTabView(athlete: athlete, apiClient: apiClient)

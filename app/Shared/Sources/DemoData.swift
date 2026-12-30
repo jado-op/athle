@@ -57,6 +57,8 @@ public enum DemoData {
         defer { practiceToday(now: now, calendar: calendar) }
         guard ((try? context.fetchCount(FetchDescriptor<Athlete>())) ?? 0) == 0 else { return }
 
+        // The demo athlete finished the setup, whatever a test left open on this phone.
+        SetupGate.close()
         let athlete = Athlete(
             appleUserId: "demo", displayName: "Maya", birthDate: calendar.date(byAdding: .year, value: -16, to: now) ?? now,
             trainsUnderCoach: true, equipmentAvailable: ["ball", "cones", "band", "med-ball", "box", "dumbbell", "goal"]
