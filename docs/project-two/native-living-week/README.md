@@ -56,3 +56,18 @@ The athlete's week is on the screen from the first question to Home. It fills in
 - A competition has no time. Whether the app stores "time not known" is Jacob's open decision; until then midnight means "not set", as everywhere.
 - The season is assumed from the sport's usual months, and the last page says so.
 - Not tried by any athlete, on any real iPhone or with VoiceOver.
+
+## What the foundation's own pictures showed (30 December 2026)
+
+80 screens and one film of `claude/project-2b-foundation` from the iPhone simulator ([run 52720748030](https://github.com/jado-op/athle/actions/runs/52720748030)), looked at one by one.
+Setup, Home (light, dark, large text, German), the evening, the live workout, Tell ATHLE, safety and settings are drawn as intended. Found:
+
+| What | State |
+| --- | --- |
+| The morning check-in waited for Apple Health without a limit: a spinner for more than ten seconds on the test phone | Fixed on this branch: 1.5 seconds at most, a late heart sign still asks about energy. Not seen on an iPhone yet |
+| "Build my plan" went straight to Home, the page with the first workout was never shown | Fixed on this branch |
+| The calendar's week starts on Monday, the week on the Workout page on Sunday, for the same US athlete | Fixed on this branch: both follow the athlete's region |
+| "What you practised" is British spelling | Fixed on this branch |
+| "How did your body feel?" gives "Something hurt" the fullest bar, as if it were the most of something | Open |
+| On the Twin, "Very much" (trained today) runs into the figure's legs | Open |
+| "Edit today's practice" is the strongest button on the calendar page although it is already logged | Open |

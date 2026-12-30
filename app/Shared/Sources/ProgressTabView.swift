@@ -215,6 +215,10 @@ struct ProgressTabView: View {
         var id: Double { date.timeIntervalSince1970 }
     }
 
+    /// The month starts on the weekday the athlete's own region starts with, like every other week they see. What counts as
+    /// "this week" stays Monday to Sunday (F231).
+    private static var firstColumn: Int { Calendar.current.firstWeekday }
+
     private var calendar: Calendar {
         var cal = Calendar.current
         cal.firstWeekday = 2
@@ -332,12 +336,12 @@ struct ProgressTabView: View {
 
     private var weekdaySymbols: [String] {
         let symbols = calendar.veryShortStandaloneWeekdaySymbols
-        return Array(symbols[1...]) + [symbols[0]]
+        return (0..<7).map { symbols[(Self.firstColumn - 1 + $0) % 7] }
     }
 
-    /// Leading blanks so the 1st lands on its weekday (Monday first).
+    /// Leading blanks so the 1st lands on its weekday.
     private func leadingBlanks(_ monthStart: Date) -> Int {
-        (calendar.component(.weekday, from: monthStart) + 5) % 7
+        (calendar.component(.weekday, from: monthStart) - Self.firstColumn + 7) % 7
     }
 
     private func days(in monthStart: Date) -> [Date] {
@@ -499,7 +503,7 @@ struct ProgressTabView: View {
         let top = counts.first?.count ?? 1
         let insight = PracticeStats.insight(counts, allTypes: SportPractice.types(for: sportSlug))
         return VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("What you practised")
+            SectionHeader("What you practiced")
             // The last 30 days are free; longer is Pro.
             SegmentSwitch(options: StatsPeriod.allCases, selection: Binding(get: { statsPeriod }, set: { period in
                 if period != .month && !ProAccess.isPro { paywall = .fullHistory } else { statsPeriod = period }
