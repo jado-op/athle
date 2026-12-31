@@ -144,6 +144,7 @@ enum DayFactsBuilder {
             noEquipment: !session.items.isEmpty && session.items.allSatisfy { planned in
                 catalogue.item(planned.itemSlug).map { $0.equipment.allSatisfy { $0 == "none" } } ?? false
             }, travel: mode == .travel)
+        workout.isPrimer = session.decision?.sessionType == .primer
         workout.isEasy = session.decision?.sessionType == .mobility || session.decision?.sessionType == .recovery
         workout.legsRestAfterRun = history?.legCardio.map { $0.daysAgo == 1 && $0.activity == "Run" } ?? false
         return workout

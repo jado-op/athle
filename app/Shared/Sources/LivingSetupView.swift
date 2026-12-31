@@ -648,7 +648,7 @@ struct LivingWeekPage: View {
         // Only spaces or an empty line: the example in the field comes back.
         guard !words.isEmpty else { return said = "" }
         readText = words
-        reading = LivingReading.read(words, locale: AppLanguage.locale)
+        reading = LivingReading.read(words, locale: AppLanguage.locale).beside(week)
     }
 
     private func question(_ reading: LivingReading) -> some View {
@@ -1020,6 +1020,8 @@ extension LivingWords {
             out.append(reading.saidWeekly ? tr("\(name), every week: \(text)") : "\(name): \(text)")
         }
         if !off.isEmpty { out.append(tr("No practice: \(list(off.map(date)))")) }
+        if !reading.maybe.isEmpty { out.append(tr("Maybe: \(list(days(reading.maybe).map(date)))")) }
+        if reading.notSure { out.append("\(name): " + AppLanguage.t("Not sure yet")) }
         if !reading.busy.isEmpty { out.append("\(AppLanguage.t(PlanRecord.cantTrain)): \(list(days(reading.busy).map(date)))") }
         if !games.isEmpty { out.append("\(AppLanguage.t(language.Event)): \(list(games.map(date)))") }
         return out

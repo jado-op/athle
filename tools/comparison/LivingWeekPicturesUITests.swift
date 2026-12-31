@@ -103,8 +103,15 @@ final class LivingWeekPicturesUITests: XCTestCase {
 
     func testNotUnderstood() {
         week("soccer", search: "socc")
-        say("it depends on my coach"); shot("unread-1")
+        say("my cousin likes pizza"); shot("unread-1")
         tapLabel("OK"); wait(0.4); shot("unread-2")
+    }
+
+    /// Not knowing the days yet, in the athlete's own words, and a maybe on one day.
+    func testOwnWordsNotSure() {
+        week("soccer", search: "socc")
+        say("it depends on my coach"); shot("notsure-1")
+        tapLabel("Yes"); wait(0.4); shot("notsure-2")
     }
 
     // MARK: Dark, large, other languages

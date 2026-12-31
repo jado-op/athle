@@ -473,6 +473,10 @@ public struct LivingReading: Equatable, Sendable {
     public var games: Set<String> = []
     /// "I can't train Friday".
     public var busy: Set<String> = []
+    /// "Maybe practice on Friday".
+    public var maybe: Set<String> = []
+    /// "It depends on my coach", "I don't know yet": the practice days stay a question.
+    public var notSure = false
     /// "Every Tuesday": the words said it, so it isn't asked.
     public var saidWeekly = false
     /// Pain, a knock to the head, being ill, no training today after fainting: shown above everything, and never dropped.
@@ -485,7 +489,15 @@ public struct LivingReading: Equatable, Sendable {
     /// Some words weren't understood as part of the week.
     public var leftSomething = false
 
-    public var isEmpty: Bool { practice.isEmpty && off.isEmpty && games.isEmpty && busy.isEmpty }
+    public var isEmpty: Bool { practice.isEmpty && off.isEmpty && games.isEmpty && busy.isEmpty && maybe.isEmpty && !notSure }
+
+    /// What the week already knows isn't asked back: a maybe never takes a day away that was said.
+    public func beside(_ week: LivingWeek, calendar: Calendar = .current) -> LivingReading {
+        var out = self
+        if week.practiceAnswered { out.notSure = false }
+        out.maybe = maybe.filter { key in LivingWeek.date(key, calendar: calendar).map { week.practice(on: $0, calendar: calendar) == nil } ?? false }
+        return out
+    }
 
     /// Something is still to be answered or to be read.
     public var isOpen: Bool { !isEmpty || !mustNotBeLost.isEmpty || !asks.isEmpty || safety != nil || support }
@@ -510,7 +522,8 @@ public struct LivingReading: Equatable, Sendable {
             of(TellParser.parse(words, now: now, calendar: calendar, locale: locale), now: now, calendar: calendar)
         }
         let written = WeekdayList.written(text)
-        let plain = reading(written)
+        var plain = reading(written)
+        if !plain.isOpen, saysNotSure(text) { (plain.notSure, plain.leftSomething) = (true, false) }
         guard written == text, let english = WeekdayList.inEnglish(text) else { return plain }
         // Another language: its days become English first, or only the first of "lundi et mercredi" is found. What was read from
         // the athlete's own words about pain, a head knock or an emergency always stays.
@@ -522,6 +535,24 @@ public struct LivingReading: Equatable, Sendable {
         if out.safety != TellSafety.emergency { out.safety = plain.safety ?? out.safety }
         return out
     }
+
+    /// The practice days aren't known, in the seven languages. With a day or a number in it the words mean something else.
+    private static func saysNotSure(_ text: String) -> Bool {
+        let words = " " + text.lowercased().replacingOccurrences(of: "’", with: "'") + " "
+        guard words.rangeOfCharacter(from: .decimalDigits) == nil, WeekdayList.inEnglish(text) == nil, !WeekdayList.namesADay(words) else { return false }
+        return words.range(of: notSureWords, options: .regularExpression) != nil
+    }
+
+    private static let notSureWords = [
+        #"\b(it |that |this )?(all )?(depends|varies)\b|\b(not|never) (really |quite )?sure\b|\bunsure\b|\bno idea\b|\bi?dk\b|\b(don't|dont|do not) (really )?know\b|\bno clue\b"#,
+        #"\b(changes|different|differs) (every|each|from) week\b|\b(every|each) week (is|looks|'s) different\b"#,
+        #"\bkommt (ganz )?(drauf|darauf) an\b|\bhängt (davon|vom|von)\b|\bweiß (ich )?(es )?(noch )?nicht\b|\bweiss (ich )?(es )?(noch )?nicht\b|\bnicht sicher\b|\bkeine ahnung\b|\bjede woche anders\b|\bunterschiedlich\b"#,
+        #"\bdepende\b|\bno (lo )?sé\b|\bno estoy segur[oa]\b|\bni idea\b|\bcada semana (es )?(distint[oa]|diferente)\b"#,
+        #"\bça dépend\b|\bcela dépend\b|\bsais pas\b|\bpas sûre?\b|\baucune idée\b"#,
+        #"\bnão sei\b|\bnão tenho certeza\b|\bsem ideia\b|\btoda semana (é )?diferente\b"#,
+        #"\bdipende\b|\bnon (lo )?so\b|\bnon sono sicur[oa]\b|\bogni settimana (è )?divers[oa]\b"#,
+        "わからない|分からない|わかりません|分かりません|未定|決まっていない|次第",
+    ].joined(separator: "|")
 
     private var count: Int { practice.count + off.count + games.count + busy.count }
 
@@ -536,7 +567,14 @@ public struct LivingReading: Equatable, Sendable {
             case .tiredPlace, .gameDay, .seasonDay: false
             }
         }
-        out.leftSomething = !result.unread.isEmpty || out.asks.count < result.asks.count || !result.needs.isEmpty || !result.moves.isEmpty || !result.off.isEmpty
+        let maybes = result.maybes.filter { if case .practice = $0 { true } else { false } }.count
+        out.leftSomething = result.unread.count > maybes || out.asks.count < result.asks.count || !result.needs.isEmpty || !result.moves.isEmpty || !result.off.isEmpty
+        for case .practice(let from, let days, _) in result.maybes {
+            for offset in 0..<max(1, min(days, 31)) {
+                guard let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)), day >= today else { continue }
+                out.maybe.insert(DayKey.of(day, calendar: calendar))
+            }
+        }
         for proposal in result.proposals {
             switch proposal {
             case .practiceDays(let weekdays):
@@ -590,6 +628,10 @@ public struct LivingReading: Equatable, Sendable {
         }
         for key in off { if let date = LivingWeek.date(key, calendar: calendar) { out.skip(on: date, calendar: calendar) } }
         for key in games { if let date = LivingWeek.date(key, calendar: calendar) { out.setGame(true, on: date, calendar: calendar) } }
+        for key in maybe where !practice.contains(key) && !off.contains(key) {
+            if let date = LivingWeek.date(key, calendar: calendar), out.practice(on: date, calendar: calendar) == nil { out.setPractice(.unsure, on: date, calendar: calendar) }
+        }
+        if notSure { out.answerNotSure() }
         out.busy.formUnion(busy)
         return out
     }

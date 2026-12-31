@@ -220,6 +220,15 @@ final class SetupPlanTests: XCTestCase {
         XCTAssertEqual(page.linkAction, .start)
         f.gameTomorrow = true
         XCTAssertEqual(FirstWorkoutPage.decide(f).line, "Just a little today. First workout: Thursday.")
+        // The same one Home shows next, with the same minutes; with pain the page stays with easy movement.
+        f.workout = .init(title: "Quick warm-up for tomorrow", minutes: 17, rightHere: false)
+        XCTAssertEqual(FirstWorkoutPage.decide(f).card, "Quick warm-up for tomorrow · 17 min")
+        XCTAssertEqual(FirstWorkoutPage.decide(f).action, .start)
+        f.hurts = true
+        XCTAssertNotEqual(FirstWorkoutPage.decide(f).action, .start)
+        f.hurts = false
+        f.workout = nil
+        XCTAssertNotEqual(FirstWorkoutPage.decide(f).action, .start)
         f.gameToday = true
         page = FirstWorkoutPage.decide(f)
         XCTAssertEqual(page.title, "Game day")

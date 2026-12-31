@@ -110,12 +110,12 @@ final class FirstWorkoutModel {
         page = FirstWorkoutPage.decide(facts)
     }
 
-    /// Today's pick when it is training. Easy movement and rest have their own words on this page.
+    /// Today's pick when it is training, the warm-up on the day before a game included: Home shows the same one. Easy movement and rest have their own words on this page.
     private func training(_ catalogue: Catalogue) -> (mode: WorkoutMode, session: GeneratedSession)? {
         guard let pick = TodayEngine.todaysPick(athlete: athlete, week: PlanStore.shared.thisWeek, catalogue: catalogue),
               !pick.session.items.isEmpty else { return nil }
         switch pick.session.decision?.sessionType {
-        case .mobility?, .recovery?, .rest?, .primer?: return nil
+        case .mobility?, .recovery?, .rest?: return nil
         default: return pick
         }
     }
@@ -142,7 +142,8 @@ final class FirstWorkoutModel {
         for offset in 1...7 {
             guard let date = calendar.date(byAdding: .day, value: offset, to: now) else { continue }
             if let session = PlanStore.shared.planned(on: date), !TodayEngine.gameOn(athlete, date: date) {
-                return (TimeText.weekday(date), session.title)
+                // In a week it is the same weekday as today: with its date, or it would read as today.
+                return (offset == 7 ? TimeText.formatted(date, template: "EEEEdMMM", calendar: calendar) : TimeText.weekday(date), session.title)
             }
         }
         return nil

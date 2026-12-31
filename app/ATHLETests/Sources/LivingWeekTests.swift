@@ -337,6 +337,39 @@ final class LivingWeekTests: XCTestCase {
         XCTAssertEqual(reading.added(to: LivingWeek(), everyWeek: false, calendar: calendar).weekly, [3, 5])
     }
 
+    func testNotKnowingIsAnAnswer() {
+        for text in ["it depends on my coach", "not sure yet", "I don't know yet", "it changes every week", "every week is different", "idk",
+                     "kommt drauf an", "hängt vom Trainer ab", "weiß ich noch nicht", "jede Woche anders", "depende del entrenador", "todavía no lo sé",
+                     "ça dépend", "je sais pas encore", "ainda não sei", "dipende dall'allenatore", "まだわからない"] {
+            let reading = read(text)
+            XCTAssertTrue(reading.notSure, text)
+            XCTAssertFalse(reading.leftSomething, text)
+            let week = reading.added(to: LivingWeek(), everyWeek: false, calendar: calendar)
+            XCTAssertTrue(week.notSure, text)
+            XCTAssertFalse(week.knowsPractice, text)
+        }
+        // A known week is never taken away, and days, pain and other words keep their own reading.
+        var known = LivingWeek()
+        known.setPractice(.weekly, on: dates[2], calendar: calendar)
+        XCTAssertTrue(read("not sure yet").beside(known, calendar: calendar).isEmpty)
+        for text in ["I'm not sure if my knee is ok, it hurts", "practice on Monday, not sure about the rest", "I like pizza", "I don't know about Friday", "3 times a week, it varies"] {
+            XCTAssertFalse(read(text).notSure, text)
+        }
+    }
+
+    func testAMaybeOnOneDayIsAMaybe() {
+        for text in ["maybe practice on Friday", "vielleicht Training am Freitag"] {
+            let reading = read(text)
+            XCTAssertEqual(reading.maybe, [key(2)], text)
+            XCTAssertFalse(reading.leftSomething, text)
+            let week = reading.added(to: LivingWeek(), everyWeek: false, calendar: calendar)
+            XCTAssertEqual(week.practice(on: dates[2], calendar: calendar), .unsure, text)
+            var known = LivingWeek()
+            known.setPractice(.weekly, on: dates[2], calendar: calendar)
+            XCTAssertTrue(reading.beside(known, calendar: calendar).isEmpty, text)
+        }
+    }
+
     func testNamedDaysAreAskedHowOften() {
         let reading = read("practice on Monday and Friday, game on Saturday")
         XCTAssertEqual(reading.practice, [key(2), key(5)])

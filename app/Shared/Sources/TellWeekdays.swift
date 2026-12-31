@@ -38,6 +38,13 @@ enum WeekdayList {
         return words.joined(separator: " ")
     }
 
+    /// "Friday", "morgen": a day is in these words (English and German; the others through `inEnglish`).
+    static func namesADay(_ text: String) -> Bool {
+        text.lowercased().split(whereSeparator: { !$0.isLetter }).contains { names[String($0)] != nil || relative.contains(String($0)) }
+    }
+
+    private static let relative: Set<String> = ["today", "tonight", "tomorrow", "weekend", "heute", "morgen", "übermorgen", "wochenende"]
+
     static func written(_ text: String) -> String {
         var spaced = text
         for mark in [",", "&", "+", "–", "/"] { spaced = spaced.replacingOccurrences(of: mark, with: mark == "/" ? " , " : " \(mark) ") }

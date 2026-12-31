@@ -281,9 +281,10 @@ public struct NowCard: Sendable, Equatable {
         if f.pain.any { return card(joined(minutes, tr("It leaves out what hurts."))) }
         if f.illness == .unsure { return card(joined(minutes, tr("Light today. Tell a coach, athletic trainer or parent how you feel."))) }
         if f.isFirstDay, !f.firstWorkoutFinished {
-            var line = tr("\(workout.title), \(workout.minutes) min.")
+            // The day before a game: the short warm-up keeps its own name, as on the setup's last page.
+            var line = workout.isPrimer ? minutes : tr("\(workout.title), \(workout.minutes) min.")
             if workout.noEquipment { line = joined(line, tr("No equipment.")) }
-            return card(joined(line, tr("It starts light.")), title: tr("Your first workout"))
+            return card(joined(line, tr("It starts light.")), title: workout.isPrimer ? nil : tr("Your first workout"))
         }
         if case .easy(let activity)? = f.cardio {
             return card(joined(minutes, saved(activity)), link: Choice(tr("Enough for today"), .enoughForToday))

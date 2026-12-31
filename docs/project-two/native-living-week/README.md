@@ -238,6 +238,11 @@ Two more on the page "What's different?":
   gym today", and the page asked "How many minutes do you have?" for a workout that can't change any more. Those are gone for today; what
   was already said stays there to be taken back, practice and games can still be changed, and tomorrow offers everything.
 
+- **The day before a game, setup and Home say the same.** The last setup page offered "Easy movement · 10 min" while Home called the
+  planner's "Quick warm-up for tomorrow, 17 min" the first workout. Now both show the planner's warm-up under its own name; with pain
+  the setup page stays with easy movement. A first workout a whole week away shows its date, because "Friday" on a Friday read as today.
+- **Not knowing is an answer.** "It depends on my coach" in the setup was answered with "No days found in that". It now reads as "Not sure
+  yet" (seven languages), "maybe practice on Friday" as a maybe on that day. Both are confirmed first and never replace days already said.
 - **Late, without equipment, or another day.** "Running late", "practice ran long" and "I'm stuck at school until 6" now ask how many minutes there are. "Move today's workout to tomorrow"
   and "I'll train tomorrow instead" open the day without a workout, with the days ahead that change: the planner picks the next day that fits,
   which may not be the one named, and nothing is kept before the athlete says so. "I'm at my grandparents without any equipment" is a day

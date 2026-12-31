@@ -397,6 +397,11 @@ public struct FirstWorkoutPage: Equatable, Sendable {
                         line: f.hurts ? tr("Tell your coach what hurts before you start.") : f.next.map { tr("Save your energy. First workout: \($0.day).") } ?? tr("Save your energy."))
         }
         if f.gameTomorrow {
+            // What the planner chose for today is what Home shows next: the same one here, never a second idea beside it.
+            if let workout = f.workout, !f.hurts {
+                return FirstWorkoutPage(title: AppLanguage.t(f.gameTomorrowTitle), line: f.next.map { tr("Just a little today. First workout: \($0.day).") } ?? tr("Just a little today."),
+                                        card: tr("\(AppLanguage.t(workout.title)) · \(workout.minutes) min"), button: tr("Start"), action: .start, link: tr("Look around first"), otherRow: nil)
+            }
             return easy(f, title: AppLanguage.t(f.gameTomorrowTitle),
                         line: f.hurts ? tr("Something hurts, so your next workouts can still change.")
                             : f.next.map { tr("Just a little today. First workout: \($0.day).") } ?? tr("Just a little today."))

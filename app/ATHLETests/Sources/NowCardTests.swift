@@ -135,6 +135,12 @@ final class NowCardTests: XCTestCase {
         let start = facts { $0.isFirstDay = true; $0.checkedIn = false; $0.workout = .init(title: "Full body", minutes: 15, noEquipment: true) }
         XCTAssertEqual(NowCard.decide(start).title, "Your first workout")
         XCTAssertEqual(NowCard.decide(start).line, "Full body, 15 min. No equipment. It starts light.")
+        // The day before a game: the warm-up keeps its name, the first workout is still ahead.
+        var before = start
+        before.workout = .init(title: "Quick warm-up for tomorrow", minutes: 17)
+        before.workout?.isPrimer = true
+        XCTAssertEqual(NowCard.decide(before).title, "Quick warm-up for tomorrow")
+        XCTAssertEqual(NowCard.decide(before).line, "17 min. It starts light.")
         var hurt = start
         hurt.pain = .init(today: [.knee], level: .some)
         XCTAssertEqual(NowCard.decide(hurt).line, "15 min. It leaves out what hurts.")
