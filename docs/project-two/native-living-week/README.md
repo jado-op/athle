@@ -211,6 +211,9 @@ Two more on the page "What's different?":
   A kept change with a competition in it is left alone: saving it again could write over what was done with the competition since.
 - **"No gym today" is one tap less.** The row opened a page where "No gym" had to be tapped again. It is now picked, and nothing is
   saved before "Use this plan".
+- **The answer always arrives.** The first run of the tap-through test failed here: the page stayed empty after the tap. The answer was
+  kept apart from the page, which could open before it arrived. "Practice is off", "Match is off" and a moved match took the same way.
+  Now it travels with the page. The sport settings (position or season) were built the same way and are changed too.
 
 ## Known limits
 

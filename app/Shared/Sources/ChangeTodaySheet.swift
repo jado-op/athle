@@ -13,15 +13,27 @@ struct ChangeTodaySheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var catalogue = Catalogue()
     @State private var next: Next?
-    /// What the live page opens with.
-    @State private var starting: [DayChange] = []
     @State private var asking: Asking?
     @State private var done: String?
     @State private var revision = 0
 
-    private enum Next: String, Identifiable {
-        case todayPlan, today, move, tell, away, week, better
-        var id: String { rawValue }
+    private enum Next: Identifiable {
+        /// The live page with what it opens with. The answers travel with the page: kept in a state of their own, the page could
+        /// open before they arrived and stand there empty.
+        case today([DayChange])
+        case todayPlan, move, tell, away, week, better
+
+        var id: String {
+            switch self {
+            case .today: "today"
+            case .todayPlan: "todayPlan"
+            case .move: "move"
+            case .tell: "tell"
+            case .away: "away"
+            case .week: "week"
+            case .better: "better"
+            }
+        }
     }
 
     private enum Asking { case sick, practiceToo, practiceOrGame }
@@ -53,13 +65,10 @@ struct ChangeTodaySheet: View {
         .sheet(item: $next, onDismiss: { revision += 1 }) { page in
             switch page {
             case .todayPlan: todayPlan
-            case .today: DayChangeView(athlete: athlete, starting: starting, onKept: { changed(); dismiss() })
+            case .today(let starting): DayChangeView(athlete: athlete, starting: starting, onKept: { changed(); dismiss() })
             case .move:
                 if let game = gameToday {
-                    MovedGamePage(game: game, word: gameWord) { changes in
-                        starting = changes
-                        next = .today
-                    }
+                    MovedGamePage(game: game, word: gameWord) { changes in next = .today(changes) }
                 }
             case .tell:
                 TellView(athlete: athlete, catalogue: catalogue,
@@ -194,8 +203,7 @@ struct ChangeTodaySheet: View {
     /// The live page, already filled in. Asked again at the tap: pain or an illness told in between keeps it closed.
     private func look(_ changes: [DayChange]) {
         guard !DayChanges.staysClosed else { revision += 1; asking = nil; return }
-        starting = changes
-        next = .today
+        next = .today(changes)
     }
 
     private func sick(_ days: Int?) {

@@ -162,8 +162,7 @@ struct SportsManagerSheet: View {
     /// Inactive cards sit on a quiet plate that follows the app's scheme; the active one is always the dark green card (B179).
     @Environment(\.colorScheme) private var scheme
     @State private var showingAdd = false
-    @State private var editing: AthleteSport?
-    @State private var editsPart = SportSettingsSheet.Part.position
+    @State private var editing: Editing?
     @State private var pendingRemoval: AthleteSport?
     @State private var showingPaywall = false
     @State private var showingChange = false
@@ -208,8 +207,7 @@ struct SportsManagerSheet: View {
                         VStack(spacing: 0) {
                             if allSportsBySlug[active.sportSlug]?.hasRoleChoice == true {
                                 row(SportLanguage.of(active.sportSlug).positionLabel, positionName(active) ?? "No specific position") {
-                                    editsPart = .position
-                                    editing = active
+                                    editing = Editing(sport: active, part: .position)
                                 }
                                 Divider().overlay(AppTheme.hairline)
                             }
@@ -281,8 +279,8 @@ struct SportsManagerSheet: View {
             } message: {
                 Text(SportSwitchLedger.limitText)
             }
-            .sheet(item: $editing) { sport in
-                SportSettingsSheet(sport: sport, part: editsPart, onSaved: onChanged)
+            .sheet(item: $editing) { edit in
+                SportSettingsSheet(sport: edit.sport, part: edit.part, onSaved: onChanged)
             }
             .confirmationDialog(
                 "Remove this sport?", isPresented: Binding(
@@ -313,14 +311,20 @@ struct SportsManagerSheet: View {
         .buttonStyle(.pressable)
     }
 
+    /// The sport and which of its settings, together: apart, the page could open with the settings tapped last time.
+    private struct Editing: Identifiable {
+        let sport: AthleteSport
+        let part: SportSettingsSheet.Part
+        var id: PersistentIdentifier { sport.persistentModelID }
+    }
+
     /// Season: a small bar with today marked, the two dates under it. Opens the season dates.
     private func seasonRow(_ sport: AthleteSport) -> some View {
         let day: (Date) -> String = { $0.formatted(.dateTime.month(.abbreviated).day()) }
         let span = max(1, sport.seasonEnd.timeIntervalSince(sport.seasonStart))
         let today = min(1, max(0, Date.now.timeIntervalSince(sport.seasonStart) / span))
         return Button {
-            editsPart = .season
-            editing = sport
+            editing = Editing(sport: sport, part: .season)
         } label: {
             VStack(alignment: .leading, spacing: Space.xs) {
                 HStack {
