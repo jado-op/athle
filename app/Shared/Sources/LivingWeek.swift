@@ -104,6 +104,7 @@ public struct LivingWeek: Codable, Equatable, Sendable {
 
     public mutating func setPractice(_ practice: Practice?, on date: Date, calendar: Calendar = .current) {
         let key = DayKey.of(date, calendar: calendar), weekday = calendar.component(.weekday, from: date)
+        linked?.before.days[key] = nil
         if let there = linked?.practice[key] {
             // The calendar speaks for this day: only what differs from it is written down.
             if practice == .weekly { weekly.insert(weekday) }
@@ -133,6 +134,7 @@ public struct LivingWeek: Codable, Equatable, Sendable {
     /// "Practice on Friday", only this once. A practice that is there every week stays, and is on again if it was off.
     public mutating func addOnce(on date: Date, calendar: Calendar = .current) {
         let usual = usually(on: date, calendar: calendar)
+        linked?.before.days[DayKey.of(date, calendar: calendar)] = nil
         days[DayKey.of(date, calendar: calendar)] = usual ? nil : .once
         said()
     }
@@ -140,6 +142,7 @@ public struct LivingWeek: Codable, Equatable, Sendable {
     /// "No practice on Friday". It takes out what was there for that day, and never makes Friday a practice day.
     public mutating func skip(on date: Date, calendar: Calendar = .current) {
         let usual = usually(on: date, calendar: calendar)
+        linked?.before.days[DayKey.of(date, calendar: calendar)] = nil
         days[DayKey.of(date, calendar: calendar)] = usual ? .off : nil
     }
 
@@ -150,6 +153,7 @@ public struct LivingWeek: Codable, Equatable, Sendable {
     public mutating func learn(practice: (String) -> Bool?, competitions: Set<String>, busy: (String) -> Bool = { _ in true }, now: Date = .now, calendar: Calendar = .current) {
         for date in Self.dates(from: now, calendar: calendar) {
             let key = DayKey.of(date, calendar: calendar), usual = usually(on: date, calendar: calendar)
+            if practice(key) != nil { linked?.before.days[key] = nil }
             switch practice(key) {
             case true?: days[key] = usual ? nil : .once
             case false?: days[key] = usual ? .off : nil
@@ -158,6 +162,7 @@ public struct LivingWeek: Codable, Equatable, Sendable {
             if competitions.contains(key), linked?.games.contains(key) != true { games.insert(key) }
         }
         games.formIntersection(competitions)
+        linked?.before.games.formIntersection(competitions)
         // One from the calendar that was taken out while trying stays out, one that was put back is back.
         if let there = linked?.games { linked?.skipped = there.subtracting(competitions) }
         self.busy = self.busy.filter(busy)
@@ -167,7 +172,10 @@ public struct LivingWeek: Codable, Equatable, Sendable {
         let key = DayKey.of(date, calendar: calendar)
         if linked?.games.contains(key) == true {
             // It is in the calendar already: never a second one, and taking it out leaves the calendar as it is.
-            if on { linked?.skipped.remove(key) } else { linked?.skipped.insert(key) }
+            if on { linked?.skipped.remove(key) } else {
+                linked?.skipped.insert(key)
+                linked?.before.games.remove(key)
+            }
             games.remove(key)
         } else if on { games.insert(key) } else { games.remove(key) }
     }
@@ -191,6 +199,7 @@ public struct LivingWeek: Codable, Equatable, Sendable {
     public mutating func answerNoFixedDays() {
         weekly = []
         days = [:]
+        linked?.before.days = [:]
         noFixedDays = true
         notSure = false
     }
@@ -198,6 +207,7 @@ public struct LivingWeek: Codable, Equatable, Sendable {
     public mutating func answerNotSure() {
         weekly = []
         days = [:]
+        linked?.before.days = [:]
         noFixedDays = false
         notSure = true
     }
@@ -219,25 +229,41 @@ public struct LivingWeek: Codable, Equatable, Sendable {
     // MARK: The calendar the athlete already has
 
     /// Its days are in the week from now on. What was drawn before and says the same is let go, so no competition is there
-    /// twice; a day off or an extra practice the athlete named for one day stays theirs.
-    public mutating func link(_ new: LivingCalendar) {
+    /// twice; a day off or an extra practice the athlete named for one day stays theirs. What is let go is remembered: taking
+    /// the calendar out again gives it back.
+    public mutating func link(_ new: LivingCalendar, calendar: Calendar = .current) {
         var new = new
         let isAgain = linked?.feedID == new.feedID
-        if isAgain, let old = linked { new.skipped = old.skipped.intersection(new.games) }
-        linked = new
+        if !isAgain { unlink(calendar: calendar) }
+        if let old = linked {
+            new.skipped = old.skipped.intersection(new.games)
+            new.before = old.before
+            // A day it doesn't speak for any more is the athlete's again. A competition or a practice that was cancelled in it
+            // stays cancelled: that is what it is connected for.
+            for (key, said) in new.before.days where new.practice[key] == nil {
+                if days[key] == nil { days[key] = said }
+                new.before.days[key] = nil
+            }
+        }
         for (key, there) in new.practice {
             switch days[key] {
-            case .once? where there, .off? where !there: days[key] = nil
             // "Not sure" from before is answered by the calendar; said beside it, it stays a question.
-            case .unsure? where there || !isAgain: days[key] = nil
+            case .once? where there, .off? where !there, .unsure? where there || !isAgain:
+                new.before.days[key] = days[key]
+                days[key] = nil
             default: break
             }
         }
+        new.before.games.formUnion(games.intersection(new.games))
         games.subtract(new.games)
-        if new.hasPractice { said() }
+        if new.hasPractice {
+            if noFixedDays || notSure { (new.before.noFixedDays, new.before.notSure) = (noFixedDays, notSure) }
+            said()
+        }
+        linked = new
     }
 
-    /// Without it again: its days go, what the athlete said themselves stays.
+    /// Without it again: its days go, what the athlete said themselves stays, and what they said before it came is back.
     public mutating func unlink(calendar: Calendar = .current) {
         guard let old = linked else { return }
         linked = nil
@@ -246,6 +272,10 @@ public struct LivingWeek: Codable, Equatable, Sendable {
             let usual = weekly.contains(calendar.component(.weekday, from: date))
             if said == .off && !usual || said == .once && usual { days[key] = nil }
         }
+        for (key, said) in old.before.days where days[key] == nil { days[key] = said }
+        games.formUnion(old.before.games)
+        // "No fixed days" or "not sure yet" from before, unless a day was named since.
+        if weekly.isEmpty, days.isEmpty, !noFixedDays, !notSure { (noFixedDays, notSure) = (old.before.noFixedDays, old.before.notSure) }
     }
 
     // MARK: Drawing
@@ -323,6 +353,15 @@ public struct LivingCalendar: Codable, Equatable, Sendable {
     public var games: Set<String>
     /// Competitions the athlete took out: they stay out, also after the next download.
     public var skipped: Set<String> = []
+    /// What the athlete had said themselves about the same days before the calendar came.
+    var before = Before()
+
+    struct Before: Codable, Equatable, Sendable {
+        var days: [String: LivingWeek.Practice] = [:]
+        var games: Set<String> = []
+        var noFixedDays = false
+        var notSure = false
+    }
 
     public init(feedID: String, name: String, games: [Date], now: Date = .now, calendar: Calendar = .current, practice: (Date) -> Bool?) {
         self.feedID = feedID
@@ -341,6 +380,21 @@ public struct LivingCalendar: Codable, Equatable, Sendable {
         practice = practice.filter { $0.key >= today }
         games = games.filter { $0 >= today }
         skipped = skipped.filter { $0 >= today }
+        before.days = before.days.filter { $0.key >= today }
+        before.games = before.games.filter { $0 >= today }
+    }
+}
+
+extension LivingCalendar {
+    /// Tolerant like the week it is in.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        feedID = try c.decode(String.self, forKey: .feedID)
+        name = try c.decode(String.self, forKey: .name)
+        practice = try c.decodeIfPresent([String: Bool].self, forKey: .practice) ?? [:]
+        games = try c.decodeIfPresent(Set<String>.self, forKey: .games) ?? []
+        skipped = try c.decodeIfPresent(Set<String>.self, forKey: .skipped) ?? []
+        before = try c.decodeIfPresent(Before.self, forKey: .before) ?? Before()
     }
 }
 

@@ -35,6 +35,27 @@ enum SetupCalendars {
         UserDefaults.standard.set(try? JSONEncoder().encode(kept), forKey: key)
     }
 
+    /// Signing in half way through the setup changes whose it is, not which calendar was picked.
+    static func move(from old: String, to new: String) {
+        let picked = all(athleteID: old)
+        guard old != new, !picked.isEmpty else { return }
+        UserDefaults.standard.set(try? JSONEncoder().encode(Kept(athleteID: new, picked: picked)), forKey: key)
+    }
+
+    /// The week as it is right now: days that are over are gone, a day that has come is read from the calendar, and an account
+    /// that has a calendar already shows it instead of asking for days ATHLE knows. For every way back to the page: a new start,
+    /// the app opened again after midnight, Undo.
+    static func renewed(_ week: LivingWeek, athleteID: String, now: Date = .now) -> LivingWeek {
+        var week = week
+        week.forgetPast(now: now)
+        if let id = week.linked?.feedID {
+            if let there = current(id, athleteID: athleteID, now: now) { week.link(there) } else { week.unlink() }
+        } else if all(athleteID: athleteID).isEmpty, let there = connected(now: now) {
+            week.link(there)
+        }
+        return week
+    }
+
     static func clear() { UserDefaults.standard.removeObject(forKey: key) }
 
     /// What a calendar says about the coming days, read by the planner's own rules.
@@ -49,14 +70,22 @@ enum SetupCalendars {
         return connected(id, now: now)
     }
 
-    /// An account that has a calendar already: the week shows it instead of asking for days ATHLE knows.
+    /// What is connected already, read together as the planner does when there is more than one.
     static func connected(_ id: String? = nil, now: Date = .now) -> LivingCalendar? {
-        guard let feed = ScheduleStore.feeds.first(where: { id == nil || $0.id == id }) else { return nil }
-        let events = ScheduleStore.imported.byFeed[feed.id] ?? []
+        let feeds = ScheduleStore.feeds
+        guard let feed = feeds.first(where: { id == nil || $0.id == id }) else { return nil }
+        let events = connectedEvents()
         var calendar = reading(feed, events, now: now)
+        let speaks = feeds.filter { feed in ScheduleStore.imported.byFeed[feed.id]?.contains { [.practice, .game].contains($0.kind) } == true }
+        if !speaks.isEmpty { calendar.name = speaks.map(\.name).joined(separator: ", ") }
         // What was taken out of it in the app stays out.
         calendar.skipped = Set(games(events).filter { day in day.value.allSatisfy(ScheduleStore.hiddenGameIDs.contains) }.keys).intersection(calendar.games)
         return calendar
+    }
+
+    private static func connectedEvents() -> [ScheduleEvent] {
+        let imported = ScheduleStore.imported
+        return ScheduleStore.feeds.flatMap { imported.byFeed[$0.id] ?? [] }
     }
 
     /// The competitions of each day, as the app names them.
@@ -98,7 +127,8 @@ enum SetupCalendars {
             var hidden = ScheduleStore.hiddenGameIDs
             // One the athlete moved to another day is hidden on its old one: it doesn't come back beside itself.
             let moved = athlete.competitions.contains { $0.id.hasPrefix(CalendarSync.movedPrefix) }
-            for (day, ids) in games(imported.byFeed[linked.feedID] ?? []) {
+            let events = picked.contains { $0.feed.id == linked.feedID } ? imported.byFeed[linked.feedID] ?? [] : connectedEvents()
+            for (day, ids) in games(events) {
                 if linked.skipped.contains(day) { hidden.formUnion(ids) } else if !moved, ids.isSubset(of: hidden) { hidden.subtract(ids) }
             }
             if hidden != ScheduleStore.hiddenGameIDs { ScheduleStore.hiddenGameIDs = hidden }

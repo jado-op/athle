@@ -107,6 +107,23 @@ Another separate reviewer agent read only the corrections and the new "I can't t
 | "I fainted, I can't train this week" kept today and dropped the other days silently | The other days are asked about |
 | A setup half finished in an older test build no longer opened | It opens with the answers it has |
 
+## Third review: the calendar (31 December 2026)
+
+A separate reviewer agent that had not written it (not an outside professional) read the calendar in the setup. Seven findings, all confirmed in the code and corrected. The week's own rules are tested in `LivingWeekTests`, the words in `CalendarImportTests`, connecting and disconnecting in `SetupCalendarsTests` (Mac only):
+
+| Found | Now |
+| --- | --- |
+| A calendar taken out after the plan was built stayed connected when the practice days were left open | It is disconnected at once, its competitions go with it |
+| A competition or practice the athlete had entered themselves was lost when the calendar had the same one and was taken out later | It is remembered and comes back, also "No fixed days" and "Not sure yet" |
+| App left open over night: the new day at the end of the week wasn't read from the calendar | Read again when the app is opened |
+| Undo brought back an old reading of the calendar, with a race cancelled since | Undo takes back the athlete's change only |
+| "Examen médico" was an exam and "Carrera continua" a race | Neither. "Carrera" alone still is a race |
+| Signing in half way left the picked calendar behind and locked its row | It moves along with the athlete |
+| An account with a calendar, but without a sport yet, was asked for its days; of several calendars only the first was shown | All connected calendars are shown together |
+
+A practice or competition **cancelled in the calendar stays cancelled**, also when the athlete had entered the same day themselves before: keeping up with such changes is what the calendar is for.
+Left as it is: after one competition was moved by hand, a different one taken out of the calendar can't be put back in the setup. No way through the setup leads there today.
+
 ## What the second pictures showed (30 December 2026)
 
 Every correction above was looked at again ([run 52767706677](https://github.com/jado-op/athle/actions/runs/52767706677)): the symbols, the single button, "Today" on the card, the tried change, the day off.

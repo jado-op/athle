@@ -7,6 +7,8 @@ public enum ScheduleClassifier {
     private static let exam = ["exam", "exams", "midterm", "midterms", "final exam", "final exams", "finals week",
                                "klausur", "klausuren", "prüfung", "prüfungen", "abitur", "abi", "sat test", "act test", "psat",
                                "examen", "exámenes", "examens", "exame", "exames", "esame", "esami", "試験"]
+    /// "Examen médico", "Esame del sangue": a doctor's appointment, never an exam week.
+    private static let medical = ["médico", "médica", "medico", "medica", "médical", "médicale", "sangre", "sangue", "sang", "clínico", "clinico", "dental"]
     /// Only counted on a school calendar: on a team one "test" is usually a fitness test.
     private static let schoolOnlyExam = ["test", "tests", "quiz", "finals", "assessment"]
     private static let game = ["game", "games", "match", "matches", "vs", "v", "meet", "tournament", "tourney",
@@ -19,6 +21,7 @@ public enum ScheduleClassifier {
                                    "lifting", "weights", "film", "walkthrough", "walk-through", "session", "drills",
                                    "trainingseinheit", "übungseinheit", "entrenamiento", "entreno", "entraînement", "entrainement",
                                    "treino", "allenamento", "練習", "トレーニング"]
+    private static let easyRun = ["continua", "contínua", "suave", "leve", "regenerativa", "ligera", "fácil", "intervalada", "matinal"]
     private static let cancelled = ["cancelled", "canceled", "cancel", "called off", "postponed", "abgesagt", "fällt aus", "ausfall",
                                     "cancelado", "cancelada", "suspendido", "suspendida", "aplazado", "aplazada", "annulé", "annulée", "reporté", "reportée",
                                     "adiado", "adiada", "annullato", "annullata", "rinviato", "rinviata", "中止", "延期"]
@@ -29,12 +32,12 @@ public enum ScheduleClassifier {
 
     public static func kind(title: String, categories: String? = nil, schoolCalendar: Bool) -> ScheduleEvent.Kind {
         let text = "\(title) \(categories ?? "")"
-        if contains(text, any: exam) || (schoolCalendar && contains(text, any: schoolOnlyExam)) { return .exam }
+        if contains(text, any: exam) && !contains(text, any: medical) || (schoolCalendar && contains(text, any: schoolOnlyExam)) { return .exam }
         if schoolCalendar { return .other }
         if contains(text, any: game) { return .game }
         if contains(text, any: practice) { return .practice }
-        // Spanish and Portuguese for both a race and running: "Entrenamiento de carrera" is practice.
-        if contains(text, any: ["carrera", "corrida"]) { return .game }
+        // Spanish and Portuguese for both a race and running: "Entrenamiento de carrera" is practice, "Carrera suave" a run.
+        if contains(title, any: ["carrera", "corrida"]), !contains(title, any: easyRun) { return .game }
         // "Tigers @ Lions"
         if title.contains("@") { return .game }
         return .other

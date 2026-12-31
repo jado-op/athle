@@ -52,12 +52,7 @@ public struct LivingSetupView: View {
             if week.weekly.isEmpty, more?.noFixedDays == true { week.answerNoFixedDays() }
         }
         // Opened again on another day: what was said about a day that is over goes, and the calendar is read for the new days.
-        week.forgetPast(now: .now)
-        if let id = week.linked?.feedID {
-            if let now = SetupCalendars.current(id, athleteID: athlete.id) { week.link(now) } else { week.unlink() }
-        } else if more?.living == nil, saved != nil, let there = SetupCalendars.connected() {
-            week.link(there)
-        }
+        week = SetupCalendars.renewed(week, athleteID: athlete.id)
         _week = State(initialValue: week)
         _said = State(initialValue: more?.said ?? "")
         let known = ExperienceAnswer(draft: draft?.experience) ?? ExperienceAnswer.saved
@@ -117,7 +112,7 @@ public struct LivingSetupView: View {
         .onChange(of: answers) { _, _ in keep() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
-                week.forgetPast(now: .now)
+                week = SetupCalendars.renewed(week, athleteID: athlete.id)
                 if page != .first { page = page.resumed(weekAnswered: week.practiceAnswered) }
             } else {
                 // Saved first: the draft then remembers what is already in the plan, and nothing is added twice.
@@ -125,7 +120,10 @@ public struct LivingSetupView: View {
                 keep()
             }
         }
-        .onChange(of: athlete.id) { _, _ in keep() }
+        .onChange(of: athlete.id) { old, new in
+            SetupCalendars.move(from: old, to: new)
+            keep()
+        }
     }
 
     // MARK: Sport
@@ -191,8 +189,13 @@ public struct LivingSetupView: View {
 
     /// The plan is there and an answer was changed, then the app was left: tomorrow opens Home, and it has to know the new answer.
     private func saveChangedAnswers() {
-        guard !isOver, !athlete.isDeleted, !LocalWipe.isWiping, page != .first, athlete.activeSport != nil,
-              week.practiceAnswered else { return }
+        guard !isOver, !athlete.isDeleted, !LocalWipe.isWiping, page != .first, athlete.activeSport != nil else { return }
+        guard week.practiceAnswered else {
+            // The practice days are open again, so nothing is written over them. A calendar that was taken out goes at once.
+            SetupCalendars.connect(week, athlete: athlete, context: modelContext)
+            try? modelContext.save()
+            return
+        }
         _ = savePlan()
     }
 
@@ -494,7 +497,8 @@ struct LivingWeekPage: View {
                 // Its place is kept from the start: nothing moves under the finger when it comes.
                 if let before, before != week {
                     Button {
-                        week = before
+                        // Only the change goes back, not the time: a calendar read again since stays as it is now.
+                        week = SetupCalendars.renewed(before, athleteID: athleteID)
                         self.before = nil
                         picks += 1
                     } label: {

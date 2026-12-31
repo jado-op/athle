@@ -23,6 +23,14 @@ export const ROWS = [
     ['big/old-01-opening', 'The first page', ''], ['big/old-02-sport', 'The sport', ''], ['big/old-03-experience', 'Strength training', ''],
     ['big/old-04-place', 'The place', ''], ['big/old-06-week', 'The week', 'A competition only today or tomorrow. The race on Saturday can’t be said here.'], ['big/old-07-plan-1', 'The first workout', ''], ['big/old-08-home-0', 'Home', ''],
   ] },
+  { id: 'calendar', name: 'The week you never type', say: 'Many teams already have a calendar on the athlete’s phone. ATHLE can read the week from there, so nobody has to enter it.', pics: [
+    ['big/calendar-1-offer', 'One quiet line', '“Already in your calendar?” Tapping the days works just as before.'],
+    ['big/calendar-2-which', 'The right one comes first', 'The calendar with training in it stands above family and holidays.'],
+    ['big/calendar-3-found', 'What ATHLE found', 'Shown before anything is used.'],
+    ['big/calendar-5-week', 'The week is there', 'Three training days and the race, without typing.'],
+    ['big/calendar-6-days', 'One day can still differ', 'The calendar answers. The athlete has the last word.'],
+    ['big/calendar-7-plan-1', 'The plan', 'Built around it, by the same planner.'],
+  ] },
   { id: 'correct', name: 'Changing an answer', say: 'Any answer can be changed from the last page. Nothing else is asked again.', pics: [
     ['big/new-05-days-menu', 'One day differently', 'Every week, only this week, not this week, or not sure yet.'],
     ['big/new-07-question', 'A sentence is read back', 'Nothing is written into the week before the athlete says it’s right.'],
@@ -53,6 +61,7 @@ export const TABLE = [
   ['What if I change my mind?', 'Back through the pages.', 'Straight to that answer. The rest stays.'],
 ];
 export const DETAILS = [
+  ['The best way to type a week is not to', 'We asked whether this question could be left out. For athletes with a team calendar, it can. Nothing is connected until the plan is built, and Undo takes it all back.', 'big/calendar-4-line'],
   ['The words you typed are never thrown away', 'If someone types “my head hurts” and goes straight to Continue, ATHLE reads it first. Before the review, that sentence was lost.', 'big/asked-4-head'],
   ['A maybe looks like a maybe', 'While practice days aren’t known, suggested workouts carry a “?” instead of looking settled.', 'big/unsure-2-plan-1'],
   ['“Not right” gives your sentence back', 'Nobody types the whole thing again to fix one day.', 'big/new-07-not-right'],
@@ -65,7 +74,8 @@ export const DETAILS = [
 export const OPEN = [
   ['No athlete has used it.', 'Whether the week is really understood faster is a guess until twelve people have tried both setups.'],
   ['No real iPhone, no VoiceOver.', 'One-handed use, the feel of drawing and the spoken version are built but unproven.'],
-  ['Several sports.', 'All practice counts as the main sport’s, and the page doesn’t say so.'],
+  ['The calendar was an invented one.', 'The iPhone’s own permission question and a real team calendar haven’t been tried.'],
+  ['Several sports.', 'All practice counts as the main sport’s. The page now says where the other days go, but the plan doesn’t tell them apart.'],
   ['Competitions have no time.', 'How the app stores “time not known” is a decision Jacob still has to make.'],
   ['Languages.', 'The seven languages are machine translations. No native speaker has read these pages.'],
   ['Training history.', 'The plan was checked for new athletes. Long histories are still unverified.'],

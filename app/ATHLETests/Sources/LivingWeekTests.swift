@@ -717,4 +717,79 @@ final class LivingWeekTests: XCTestCase {
         week.link(team())
         XCTAssertEqual(week.practice(on: dates[2], calendar: calendar), .unsure, "asked beside the calendar: still open after reading it again")
     }
+
+    /// The calendar and the athlete said the same: one of the two is shown, and neither is lost when the calendar goes.
+    func testTakingTheCalendarOutGivesBackWhatWasSaidBefore() throws {
+        var week = LivingWeek()
+        week.setPractice(.once, on: dates[1], calendar: calendar)
+        week.setPractice(.unsure, on: dates[2], calendar: calendar)
+        week.setGame(true, on: dates[3], calendar: calendar)
+        let own = week
+        week.link(team(), calendar: calendar)
+        XCTAssertTrue(week.days.isEmpty)
+        XCTAssertTrue(LivingSave(week, now: now, calendar: calendar).games.isEmpty)
+        week.link(team(), calendar: calendar)
+        week = try JSONDecoder().decode(LivingWeek.self, from: JSONEncoder().encode(week))
+        week.unlink(calendar: calendar)
+        XCTAssertEqual(week, own, "also after reading it again and closing the app")
+
+        week.link(team(), calendar: calendar)
+        week.link(team("Club", id: "b", practice: [4], games: []), calendar: calendar)
+        XCTAssertEqual(week.games, [key(3)], "the other calendar doesn't have it: the athlete's own is back")
+        XCTAssertEqual(week.linked?.name, "Club")
+        week.unlink(calendar: calendar)
+        XCTAssertEqual(week, own)
+    }
+
+    func testWhatWasTakenBackBesideTheCalendarStaysBack() {
+        var week = LivingWeek()
+        week.setPractice(.once, on: dates[1], calendar: calendar)
+        week.setGame(true, on: dates[3], calendar: calendar)
+        week.link(team(), calendar: calendar)
+        week.toggle(.practice, on: dates[1], calendar: calendar)
+        week.toggle(.game, on: dates[3], calendar: calendar)
+        week.unlink(calendar: calendar)
+        XCTAssertTrue(week.days.isEmpty)
+        XCTAssertTrue(week.games.isEmpty)
+    }
+
+    func testACompetitionCancelledInTheCalendarIsNotBroughtBackByIt() {
+        var week = LivingWeek()
+        week.setPractice(.once, on: dates[1], calendar: calendar)
+        week.setGame(true, on: dates[3], calendar: calendar)
+        week.link(team(), calendar: calendar)
+        week.link(team(practice: [5], games: []), calendar: calendar)
+        XCTAssertNil(week.practice(on: dates[1], calendar: calendar))
+        XCTAssertFalse(week.hasGame(on: dates[3], calendar: calendar))
+        week.link(team(practice: [], games: []), calendar: calendar)
+        XCTAssertEqual(week.practice(on: dates[1], calendar: calendar), .once, "it says nothing about this week any more")
+    }
+
+    func testNoFixedDaysIsAnAnswerAgainWithoutTheCalendar() {
+        for answer in [true, false] {
+            var week = LivingWeek()
+            if answer { week.answerNoFixedDays() } else { week.answerNotSure() }
+            week.link(team(), calendar: calendar)
+            week.unlink(calendar: calendar)
+            XCTAssertEqual(week.noFixedDays, answer)
+            XCTAssertEqual(week.notSure, !answer)
+            XCTAssertTrue(week.practiceAnswered)
+        }
+        var week = LivingWeek()
+        week.link(team(), calendar: calendar)
+        week.unlink(calendar: calendar)
+        XCTAssertFalse(week.practiceAnswered, "nothing was said: asked again")
+    }
+
+    /// The app stayed open over night: the day that is new at the end of the week is the calendar's too.
+    func testTheNewDayAfterMidnightIsReadFromTheCalendar() {
+        var week = LivingWeek()
+        week.link(team(), calendar: calendar)
+        let tomorrow = dates[1], last = calendar.date(byAdding: .day, value: 7, to: dates[0])!
+        week.forgetPast(now: tomorrow, calendar: calendar)
+        XCTAssertFalse(week.isCovered(last, calendar: calendar))
+        week.link(LivingCalendar(feedID: "a", name: "Ski team", games: [], now: tomorrow, calendar: calendar) { $0 == last }, calendar: calendar)
+        XCTAssertEqual(week.practice(on: last, calendar: calendar), .once)
+        XCTAssertEqual(LivingDay.week(week, now: tomorrow, calendar: calendar).last?.practice, .yes)
+    }
 }

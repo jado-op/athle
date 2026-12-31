@@ -182,7 +182,10 @@ final class CalendarImportTests: XCTestCase {
         for title in ["Entrenamiento cancelado", "Entraînement annulé", "Treino adiado", "Allenamento annullato", "練習中止"] {
             XCTAssertTrue(ScheduleClassifier.isCancelled(title: title, status: nil), title)
         }
-        XCTAssertEqual(kind("Cena de equipo"), .other)
+        for title in ["Examen médico", "Exame de sangue", "Esame del sangue", "Examen médical", "Carrera continua", "Corrida leve", "Cena de equipo"] {
+            XCTAssertEqual(kind(title), .other, title)
+        }
+        for title in ["Examen de matemáticas", "Esame di storia", "Exame final"] { XCTAssertEqual(kind(title), .exam, title) }
         XCTAssertFalse(ScheduleClassifier.isCancelled(title: "練習", status: nil))
     }
 }
