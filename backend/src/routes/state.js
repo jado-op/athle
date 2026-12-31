@@ -90,12 +90,14 @@ export function stateRouter({ prisma, sessionSecret, now = () => new Date() }) {
 
     const result = {};
     const at = now();
+    const latest = at.getTime() + CLOCK_SLACK_MS;
     for (const [key, doc] of entries) {
       const claimed = new Date(doc.updatedAt);
-      const updatedAt = claimed.getTime() > at.getTime() + CLOCK_SLACK_MS ? at : claimed;
+      const updatedAt = claimed.getTime() > latest ? at : claimed;
       const where = { athleteId_key: { athleteId: req.athleteId, key } };
       const existing = await prisma.syncedState.findUnique({ where });
-      if (!existing || existing.updatedAt < updatedAt) {
+      // A stored time in the future is from before the clamp: any write replaces it, or it would win until that day.
+      if (!existing || existing.updatedAt < updatedAt || existing.updatedAt.getTime() > latest) {
         const saved = await prisma.syncedState.upsert({
           where,
           create: { athleteId: req.athleteId, key, value: doc.value, updatedAt },

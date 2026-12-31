@@ -166,6 +166,13 @@ test('state: a phone clock in the future is stored as now and locks nobody out',
     assert.ok(Date.parse(first.states.campus.updatedAt) <= Date.now());
     const second = await put('right clock', Date.now() + 1000);
     assert.equal(second.states.campus.value, 'right clock');
+    // A row stored in the future before the clamp existed.
+    for (const at of [Date.now(), Date.now() + 86_460_000]) {
+      prisma._states.set('athlete-1|campus', { athleteId: 'athlete-1', key: 'campus', value: 'old', updatedAt: new Date(Date.now() + 86_400_000) });
+      const healed = await put('new edit', at);
+      assert.equal(healed.states.campus.value, 'new edit');
+      assert.ok(Date.parse(healed.states.campus.updatedAt) <= Date.now());
+    }
   } finally {
     await close();
   }
