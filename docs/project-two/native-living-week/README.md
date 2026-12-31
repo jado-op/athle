@@ -225,6 +225,10 @@ Two more on the page "What's different?":
 - **Tell's answer isn't covered.** Words that came from Siri or search were read at once, and then the keyboard opened over the answer
   (on the smallest phone with very large text it hid "Nothing was changed today, so there is nothing to take back."). It stays closed now.
 
+- **Tell never waits longer than it says.** Where the phone has Apple's language model, Tell gives it 8 seconds and otherwise uses its own
+  reading. The limit did not hold when the model didn't stop by itself: a test case with a limit of half a second took the full
+  3 seconds of the work. Now it does (`TimeLimit`, `TimeLimitTests`). Not tried with the real model on an iPhone.
+
 ## Known limits
 
 - Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page with the days now says where the other sport's days go.

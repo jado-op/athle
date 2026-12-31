@@ -3,6 +3,19 @@ import Foundation
 import FoundationModels
 #endif
 
+/// Waits for an answer, but never longer than the limit: then nil. Work that doesn't stop when asked goes on unseen and its
+/// late answer is dropped (a task group would wait for it, however long it takes).
+enum TimeLimit {
+    static func run<T: Sendable>(_ limit: Duration, _ work: @escaping @Sendable () async -> T?) async -> T? {
+        let (stream, answer) = AsyncStream.makeStream(of: T?.self)
+        let job = Task { answer.yield(await work()); answer.finish() }
+        let clock = Task { try? await Task.sleep(for: limit); answer.yield(nil); answer.finish() }
+        defer { job.cancel(); clock.cancel() }
+        for await first in stream { return first }
+        return nil
+    }
+}
+
 /// "Tell ATHLE" with real language understanding: Apple's on-device
 /// language model reads what the athlete wrote and lists the changes. The
 /// text never leaves the phone. On phones without Apple Intelligence (or with

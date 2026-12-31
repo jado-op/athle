@@ -262,13 +262,7 @@ struct TellView: View {
     }
 
     private static func modelReading(_ said: String) async -> TellParser.Result? {
-        await withTaskGroup(of: TellParser.Result?.self) { group in
-            group.addTask { await TellModelReader.read(said) }
-            group.addTask { try? await Task.sleep(for: .seconds(8)); return nil }
-            let first = await group.next() ?? nil
-            group.cancelAll()
-            return first
-        }
+        await TimeLimit.run(.seconds(8)) { await TellModelReader.read(said) }
     }
 
     private func ask(_ question: TellQuestion) {
