@@ -1873,7 +1873,9 @@ public enum TellParser {
         "stomach flu", "throwing up", "threw up", "vomiting", "puking", "food poisoning", "strep", "sore throat", "migraine", "under the weather",
         "not feeling well", "don't feel well", "feel sick", "feeling sick", "feel awful", "infection", "bronchitis", "puked", "vomited", "vomit", "gekotzt", "mono", "chills", "runny nose", "throat hurts", "caught something", "hals tut weh", "halsweh",
         "krank", "erkältet", "erkältung", "fieber", "grippe", "magen-darm", "magen darm", "übelkeit", "halsschmerzen", "infekt", "grippaler infekt",
-        "angeschlagen", "kränklich", "migräne", "mir ist schlecht", "don't feel good", "not feeling good", "feel horrible", "fühle mich krank", "mir geht es nicht gut", "mir gehts nicht gut", "fühle mich nicht gut"]
+        "angeschlagen", "kränklich", "migräne", "mir ist schlecht", "don't feel good", "not feeling good", "feel horrible", "fühle mich krank", "mir geht es nicht gut", "mir gehts nicht gut", "fühle mich nicht gut",
+        "fühl mich nicht gut", "fühle mich nicht wohl", "fühl mich nicht wohl", "fühle mich heute nicht gut", "fühl mich heute nicht gut", "fühle mich heute nicht wohl",
+        "fühl mich heute nicht wohl", "fühle mich gerade nicht gut", "fühle mich gar nicht gut", "mir geht es heute nicht gut", "mir gehts heute nicht gut", "mir geht's nicht gut", "mir geht's heute nicht gut"]
     static var wellAgainWords: [String] { list("wellAgain", wellAgainWordsBuiltIn) }
     static let wellAgainWordsBuiltIn = ["feeling better", "feel better now", "i feel better", "i'm better", "i am better", "not sick anymore",
         "not sick any more", "no longer sick", "healthy again", "recovered from", "over the flu", "over my cold", "over the cold", "cold is gone",
@@ -2110,6 +2112,8 @@ public enum TellParser {
             && !painAreas(words, sentence).isEmpty && !containsAny(words, sentence, fatigueWords)
             || TellGuard.matches(sentence, #"\b(couldn't|could barely|could hardly|can't even|can't really)\b[^,;]{0,16}\b(lift|bend|straighten|move|feel|turn|put weight on|step on) my\b|\b(kann|konnte)\b[^,;]{0,24}\b(kaum|nicht( mehr| richtig)?) (heben|beugen|bewegen|strecken|belasten|spüren)\b"#)
             && !painAreas(words, sentence).isEmpty && !containsAny(words, sentence, fatigueWords)
+            // "I'm not feeling my left foot" is numb like "I can't feel my hand". Not glutes or abs: that is about how an exercise feels.
+            || TellGuard.matches(sentence, #"\b(not feeling|don't feel|do not feel) my (left |right |whole )*(foot|feet|toes?|hands?|fingers?|arms?|legs?)\b|\b(spüre?|fühle?) (mein|meine|meinen) (\w+ )?(fuß|füße|zehen|hand|hände|finger|arme?|beine?)\b[^,;]{0,16}\bnicht\b"#)
             // "My knee is sore": a joint isn't a tired muscle, so it is asked about on the pain page. Sore legs and shoulders stay tired.
             || TellGuard.matches(sentence, #"\b(knees?|kneecap|ankles?|achilles|heels?|foot|feet|toes?|shins?|elbows?|wrists?|fingers?|thumb|ribs?)\b( \w+){0,3} (sore|tender)\b|\b(sore|tender) (\w+ )?(knees?|kneecap|ankles?|achilles|heels?|foot|feet|toes?|shins?|elbows?|wrists?|fingers?|thumb|ribs?)\b"#)
             // "My knee is bothering me", "my calf cramped up", "mein Oberschenkel zieht".

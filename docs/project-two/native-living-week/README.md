@@ -249,6 +249,8 @@ Two more on the page "What's different?":
   didn't get that". Now one calm question: *Only 15 min · Day off · Keep my plan* (the short version only where the plan is longer than
   20 minutes; on a day without a workout nothing is asked). Nothing is chosen for the athlete, nothing is argued with, and the usual
   page shows the day before anything is saved. "Not feeling up to the gym today" was even read as a workout already done.
+  "I'm not feeling it today" asks the same; "Bin heute nicht in Stimmung" was even read as a swim already done. "I'm not feeling my left
+  foot" goes to the pain page (numb, like "I can't feel my hand"), "Ich fühle mich heute nicht gut" to sick, as in English.
   **Words about life itself never get a workout answer**: "I have no motivation to live", "nothing matters anymore", "auf nichts mehr
   Lust" open "Need to talk to someone?" (they got "didn't get that" before). This widens what the existing safety path recognises, in
   English and German, not what it says; it belongs to the safety package Jacob has to approve before master.

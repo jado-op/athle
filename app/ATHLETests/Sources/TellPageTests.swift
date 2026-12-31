@@ -301,6 +301,7 @@ final class TellPageTests: XCTestCase {
         let today = Calendar.current.startOfDay(for: now), tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: today)!
         for text in ["I don't feel like training", "I don't feel like training today", "I really don't want to work out", "no motivation today", "I'm not in the mood", "can't be bothered",
                      "I'm so lazy today", "do I have to train today", "can I do less today", "something easy today please", "don't feel like it", "Not feeling up to the gym today",
+                     "I'm not feeling it today", "Just not feeling it", "Bin heute nicht in Stimmung", "Ich fühl's heute nicht",
                      "kein Bock heute", "Ich hab keine Lust auf Training", "keine Motivation", "Muss ich heute trainieren", "Heute bitte was leichtes"] {
             XCTAssertEqual(asks(text), [.lessToday(day: today)], text)
             XCTAssertEqual(parse(text).proposals, [], text)
@@ -309,7 +310,7 @@ final class TellPageTests: XCTestCase {
         XCTAssertEqual(asks("I don't feel like training tomorrow"), [.lessToday(day: tomorrow)])
         // Team practice, food, school and somebody else's mood aren't ATHLE's workout.
         for text in ["I don't feel like going to practice", "I don't feel like eating", "My brother has no motivation", "I didn't feel like training yesterday", "The game was easy",
-                     "I want to train more", "I'm not in the mood for school"] {
+                     "I want to train more", "I'm not in the mood for school", "My coach is not feeling it", "I'm not feeling it in my chest when I bench", "super Stimmung beim Training heute"] {
             XCTAssertFalse(asks(text).contains { if case .lessToday = $0 { true } else { false } }, text)
         }
         // The answer is already in the message, or something else comes first.
@@ -319,6 +320,15 @@ final class TellPageTests: XCTestCase {
         }
         // Pain is asked about first, and the wish for less still stands.
         XCTAssertEqual(asks("It hurts. I don't feel like training").count, 2)
+    }
+
+    /// "Not feeling it" is a mood; "not feeling my foot" is numb and "nicht gut" is ill. None of them is a workout already done.
+    func testNotFeelingItIsNotNotFeelingAFoot() {
+        func pain(_ text: String) -> Bool { parse(text).proposals.contains { if case .pain = $0 { true } else { false } } }
+        func sick(_ text: String) -> Bool { parse(text).proposals.contains { if case .dayStatus("sick", _, _) = $0 { true } else { false } } }
+        for text in ["I'm not feeling my left foot", "Not feeling my toes after skiing", "Ich spüre meinen Fuß nicht"] { XCTAssertTrue(pain(text), text) }
+        for text in ["I'm not feeling my glutes in squats", "Ich spüre meine Beine heute"] { XCTAssertFalse(pain(text), text) }
+        for text in ["Ich fühle mich heute nicht gut", "Mir geht's heute nicht gut", "I'm not feeling well today"] { XCTAssertTrue(sick(text), text) }
     }
 
     /// Words about life itself are never answered with a workout: the app shows who to talk to.

@@ -474,7 +474,10 @@ public enum TellGuard {
         let own = "(training|train|work ?out|working out|a workout|the gym|gym|lift|lifting|exercising|exercise|it|moving|doing (it|much|a lot))"
         let end = "( today| tonight| tomorrow| at all| right now| anymore| this morning| this evening)*$"
         let soft = "(really |just |honestly |kinda |so |totally |at all )*"
-        return matches(sentence, "\\b(don't|dont|do not|not) " + soft + "(feel|feeling) (like |up (to|for) )(going to |doing |hitting )?(the |a |my )?" + own + end)
+        // "Not feeling it today", but not "not feeling it in my chest", which is about an exercise.
+        return matches(sentence, "\\b(not|ain't) " + soft + "feeling it" + end)
+            || matches(sentence, #"\b(nicht|null) in (der )?stimmung\b|\bfühl('s|e? es) (heute |gerade |einfach |grad )*nicht( heute)?$"#)
+            || matches(sentence, "\\b(don't|dont|do not|not) " + soft + "(feel|feeling) (like |up (to|for) )(going to |doing |hitting )?(the |a |my )?" + own + end)
             || matches(sentence, "\\b(don't|dont|do not) " + soft + "want to (go to |do )?(the |a |my )?" + own + end)
             || matches(sentence, #"\b(no|zero|not much|lost my|lack of|not) (motivation|motivated|energy to train)\b|\bnot in the mood\b|\b(can't|cant|cannot) be (bothered|arsed)\b|\b(so|too|really|feeling|feel|just|am|i'm) lazy\b"#)
             || matches(sentence, #"\bdo i (really )?(have|need) to (train|work ?out|go to the gym|lift)\b|\b(can|could) i (please )?(do|train) (less|a bit less|a little less)\b|\bsomething (easy|easier|light|lighter)( today| tonight| tomorrow| please| instead| for today)*$|^(something|an|a) (easy|easier|light|lighter) (day|one|workout|session)( today| please| tomorrow)*$"#)
