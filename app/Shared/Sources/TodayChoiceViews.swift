@@ -7,6 +7,8 @@ import SwiftUI
 struct DayChoicePicker: View {
     @Binding var answer: DayAnswer
     var gameWord: String = "Game"
+    /// "Training" for the sports that say so.
+    var practiceWord: String = "Team practice"
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xl) {
@@ -36,7 +38,7 @@ struct DayChoicePicker: View {
     }
 
     private func title(_ choice: DayChoice) -> String {
-        choice == .game ? gameWord : choice.title
+        choice == .game ? gameWord : choice == .practice ? practiceWord : choice.title
     }
 
     private func tile(_ choice: DayChoice) -> some View {
@@ -93,14 +95,16 @@ struct DayChoicePicker: View {
 /// check-in. A different kind of day (sick, travel, holiday) is one tap away.
 struct TodayChoiceSheet: View {
     let gameWord: String
+    let practiceWord: String
     let hint: String
     let onSave: (DayAnswer) -> Void
     let onOtherKindOfDay: () -> Void
     @State private var answer: DayAnswer
     @Environment(\.dismiss) private var dismiss
 
-    init(initial: DayAnswer, gameWord: String, hint: String, onSave: @escaping (DayAnswer) -> Void, onOtherKindOfDay: @escaping () -> Void) {
+    init(initial: DayAnswer, gameWord: String, practiceWord: String, hint: String, onSave: @escaping (DayAnswer) -> Void, onOtherKindOfDay: @escaping () -> Void) {
         self.gameWord = gameWord
+        self.practiceWord = practiceWord
         self.hint = hint
         self.onSave = onSave
         self.onOtherKindOfDay = onOtherKindOfDay
@@ -110,7 +114,7 @@ struct TodayChoiceSheet: View {
     var body: some View {
         QuestionPage(progress: 1, question: "What's on today?", hint: hint, buttonTitle: "Save", buttonEnabled: !answer.choices.isEmpty,
                      onClose: { dismiss() }, onButton: { onSave(answer) }, tone: .training) {
-            DayChoicePicker(answer: $answer, gameWord: gameWord)
+            DayChoicePicker(answer: $answer, gameWord: gameWord, practiceWord: practiceWord)
             Button { onOtherKindOfDay() } label: {
                 HStack(spacing: Space.s) {
                     Image(systemName: "bed.double")

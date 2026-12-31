@@ -42,6 +42,7 @@ The athlete's week is on the screen from the first question to Home. It fills in
 | Your week | Taps days, draws over several, or says it in one sentence | Practice counts for every week and a competition for its date, because that is how they usually come. One stroke is one step to undo. "No fixed days" and "Not sure yet" are full answers |
 | One day differently | Every week, only this week, not this week, not sure yet | One menu per day. Later competitions with their dates |
 | "I can't train Friday" | Says it in the same field | It is read back, shown in the week and kept as a day off. Only days this setup put in can be taken out here |
+| "Already in your calendar?" | Picks the team's calendar on this iPhone, or a link | The better question was not how to type a week faster but why type it at all. The calendar with practice in it is offered first; its days fill the week, changes in it arrive by themselves, and one day can still be answered differently. Until the plan is built nothing is connected |
 | Strength and place | Two questions on one page, with the week above them | The first folds away once it is answered |
 | The plan | The same week, now with ATHLE's suggestions | Solid = the athlete said it. Dashed = ATHLE suggests it. "?" = can still change. A tap on a day says what and why |
 | Try a change | The preview from Project 1 | Nothing is saved until the athlete keeps it |
@@ -59,7 +60,7 @@ The athlete's week is on the screen from the first question to Home. It fills in
 ## Files
 
 `LivingWeek.swift` (rules, no screen), `TellWeekdays.swift` (weekday lists and spans in seven languages), `LivingOpening.swift`, `LivingSetupView.swift`,
-`LivingWeekView.swift`, `LivingPlanPage.swift`, `FirstWorkoutModel.swift` and `SetupAnswers.swift` (shared with the setup from before). Tests: `LivingWeekTests`,
+`LivingWeekView.swift`, `LivingPlanPage.swift`, `LivingCalendarLink.swift` (the picked calendar until the plan is built), `SampleCalendars.swift` (tests only), `FirstWorkoutModel.swift` and `SetupAnswers.swift` (shared with the setup from before). Tests: `LivingWeekTests`,
 `LivingWeekUITests`. Pictures: `.github/workflows/living-week-pictures.yml`.
 
 ## Independent review (30 December 2026)
@@ -120,7 +121,9 @@ The slow steps after the plan came from the test Mac: the longest pause in the n
 
 ## Known limits
 
-- Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page doesn't say so yet.
+- Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page with the days now says where the other sport's days go.
+- Calendar: words for practice, competitions and exams are read in all seven languages (German and English as before; the others not checked by native readers). French "course" isn't read as a race, because English calendars are full of courses.
+  In tests and pictures an invented phone's calendars are used (`-sampleCalendars`, only in the empty test store). The iPhone's own permission question and a real calendar have not been tried.
 - A competition has no time. Whether the app stores "time not known" is Jacob's open decision; until then midnight means "not set", as everywhere.
 - The season is assumed from the sport's usual months, and the last page says so.
 - Not tried by any athlete, on any real iPhone or with VoiceOver.

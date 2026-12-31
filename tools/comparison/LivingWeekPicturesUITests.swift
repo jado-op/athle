@@ -91,6 +91,16 @@ final class LivingWeekPicturesUITests: XCTestCase {
         finish(place: "place.gym"); plan("asked-6-paused")
     }
 
+    /// The ski racer types nothing: the team's calendar (an invented phone's, `SampleCalendars`) has the week.
+    func testFromTheCalendar() {
+        week("skiing", search: "ski", extra: ["-sampleCalendars"])
+        reach("living.calendar"); shot("calendar-1-offer"); tap("living.calendar"); wait(1.5); shot("calendar-2-which")
+        tapPart("Ski Team 2027"); wait(1.2); shot("calendar-3-found"); tapLabel("Use this calendar"); wait(1.2); shot("calendar-4-line")
+        app.swipeDown(velocity: .fast); wait(0.6); shot("calendar-5-week")
+        reach("living.edit.practice"); tap("living.edit.practice"); shot("calendar-6-days"); closeSheet()
+        finish(place: "place.gym"); plan("calendar-7-plan"); home("calendar-8-home")
+    }
+
     func testNotUnderstood() {
         week("soccer", search: "socc")
         say("it depends on my coach"); shot("unread-1")
@@ -325,6 +335,10 @@ final class LivingWeekPicturesUITests: XCTestCase {
         picture.name = name; picture.lifetime = .keepAlways; add(picture)
         let list = XCTAttachment(string: texts().joined(separator: "\n"))
         list.name = "\(name)-text"; list.lifetime = .keepAlways; add(list)
+    }
+
+    private func tapPart(_ part: String) {
+        if let hit = buttons().first(where: { $0.label.contains(part) }) { tap(hit) }
     }
 
     private struct Tappable { let label: String; let identifier: String; let frame: CGRect }

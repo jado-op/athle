@@ -174,6 +174,7 @@ struct ChangeTodaySheet: View {
     private var todayPlan: some View {
         let practice = practiceToday, game = gameToday, word = gameWord
         return TodayChoiceSheet(initial: DayChoicePicker.startingAnswer(practiceToday: practice, gameToday: game != nil), gameWord: word,
+                                practiceWord: SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug).practiceDay,
                                 hint: DayChoicePicker.scheduleHint(practiceToday: practice, practiceTime: PracticeSchedule.time(on: .now), game: game?.date, gameWord: word),
                                 onSave: { answer in
                                     DayChoiceStore.set(answer)

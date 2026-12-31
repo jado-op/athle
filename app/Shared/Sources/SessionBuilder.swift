@@ -1349,6 +1349,7 @@ private struct BuildState {
         case .gymDevelopment:
             title = decision.sessionType.title
         case .travel where decision.starts(.rightHere): title = "Full body"
+        case .afterPractice where day.practiceWord == "training": title = "After training"
         default: title = decision.sessionType.title
         }
         var session = GeneratedSession(date: day.date, title: title, focusQualities: trained.map(\.rawValue),

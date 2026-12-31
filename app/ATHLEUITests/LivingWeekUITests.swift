@@ -4,10 +4,10 @@ import XCTest
 /// before. Empty in-memory store; only an invented athlete.
 final class LivingWeekUITests: XCTestCase {
     @MainActor
-    private func launch() -> XCUIApplication {
+    private func launch(_ extra: [String] = []) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments += ["-onboardingTestStore", "-onboarding.livingWeek", "YES", "-ui.language", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments += ["-onboardingTestStore", "-onboarding.livingWeek", "YES", "-ui.language", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + extra
         app.launch()
         XCTAssertTrue(app.buttons["welcome.start"].waitForExistence(timeout: 20), "Expected first launch")
         return app
@@ -146,5 +146,34 @@ final class LivingWeekUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Campus"].waitForExistence(timeout: 20))
         for _ in 0..<4 where !day(app, 4).exists { app.swipeUp() }
         XCTAssertTrue(value(day(app, 4)).contains("Practice"), "the same week on Home")
+    }
+
+    /// The week an athlete never types: the calendar with training in it is the first one offered, its days are in the week, one
+    /// can be taken out, and all of it goes back with one tap. (An invented phone's calendars: `SampleCalendars`.)
+    @MainActor
+    func testTheWeekComesFromTheCalendar() {
+        let app = launch(["-sampleCalendars"])
+        openWeek(app, sport: "soccer")
+        for _ in 0..<3 where !app.buttons["living.calendar"].isHittable { app.swipeUp() }
+        app.buttons["living.calendar"].tap()
+        let team = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Ski Team 2027")).firstMatch
+        XCTAssertTrue(team.waitForExistence(timeout: 10))
+        let family = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Family")).firstMatch
+        XCTAssertLessThan(team.frame.minY, family.frame.minY, "the one with training in it comes first")
+        team.tap()
+        XCTAssertTrue(app.buttons["Use this calendar"].waitForExistence(timeout: 10))
+        app.buttons["Use this calendar"].tap()
+        let linked = app.descendants(matching: .any)["living.calendar.linked"].firstMatch
+        XCTAssertTrue(linked.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !day(app, 1).isHittable { app.swipeDown() }
+        XCTAssertEqual(value(day(app, 1)), "Practice")
+        XCTAssertEqual(value(day(app, 3)), "Game")
+        XCTAssertEqual(value(day(app, 2)), "Nothing yet")
+        XCTAssertTrue(app.buttons["Continue"].isEnabled)
+
+        day(app, 1).tap()
+        XCTAssertNotEqual(value(day(app, 1)), "Practice", "not this week")
+        app.buttons["living.undo"].tap()
+        XCTAssertEqual(value(day(app, 1)), "Practice")
     }
 }

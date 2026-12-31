@@ -68,4 +68,17 @@ final class TrainingCalendarTests: XCTestCase {
         XCTAssertNil(item.gameID)
         XCTAssertEqual(item.title, "Match")
     }
+
+    /// A skier trains; "Team practice" is said by nobody there.
+    func testPracticeIsCalledWhatTheSportCallsIt() {
+        var facts = TrainingCalendar.Facts(when: .future)
+        facts.practiceScheduled = "16:00"
+        XCTAssertEqual(TrainingCalendar.items(facts).map(\.title), ["Team practice"])
+        facts.practiceTitle = SportLanguage.of("skiing").practiceDay
+        XCTAssertEqual(TrainingCalendar.items(facts).map(\.title), ["Training"])
+        XCTAssertEqual(TrainingCalendar.line(TrainingCalendar.items(facts)), "Training 16:00")
+        XCTAssertEqual(SportLanguage.of("skiing").afterPractice, "After training")
+        XCTAssertEqual(SportLanguage.of("soccer").afterPractice, "After practice")
+        XCTAssertEqual(SportLanguage.of("marching-band-athletics").practiceDay, "Rehearsal")
+    }
 }

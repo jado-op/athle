@@ -427,6 +427,8 @@ the work (`docs/ROADMAP.md`). Athlete value over engagement; every decision expl
   `docs/DESIGN-V9.md` before designing or building one: questions before the code, checks for every button, every real state,
   motion with a reason, tappable alternatives for major new experiences, a look at the real render, and eight separate levels
   of "done". Passing tests never count as visually verified.
+- **Three questions** (Dominik, 2026-12-31, P16; permanent): before improving anything: can it be better, can it be left out entirely, is there
+  a fundamentally better way to solve the problem behind it (the most important one)? See `docs/DESIGN-V9.md`; ideas out of scope go to `docs/ROADMAP.md`.
 - **The thoughtfulness standard** (Dominik, 2026-12-30, P15; permanent, for every part of the app): "Wow. Someone actually thought about that."
   Look for the exceptional version and build it only when the athlete gains; never ask for what ATHLE knows; plan for interruptions,
   double taps, changes of mind and recovery; the smarter the system, the simpler the screen; a refinement pass through eight kinds of

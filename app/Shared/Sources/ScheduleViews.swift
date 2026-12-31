@@ -570,11 +570,13 @@ enum ScheduleCounts {
 /// the phone; the result shows what was found with the next three events. "I have a link" opens the app-by-app steps.
 struct AddCalendarSheet: View {
     let sportName: String
+    /// The question was asked where the sheet was opened (the setup's week): straight to the calendars on the phone.
+    var startsOnPhone = false
     let onAdd: (CalendarFeed, [ScheduleEvent]) -> Void
 
     @Environment(\.dismiss) private var dismiss
     enum Mode { case ask, phone, link }
-    @State private var mode = Mode.ask
+    @State private var mode: Mode
     @State private var role: CalendarFeed.Role = .team
     @State private var link = ""
     @State private var checking = false
@@ -588,6 +590,9 @@ struct AddCalendarSheet: View {
     /// Calendars on this phone (nil: not looked yet).
     @State private var phoneChoices: [PhoneCalendars.Choice]?
     @State private var phoneDenied = false
+    /// What is in each of them, so the team's is found without opening one after the other.
+    @State private var phoneHolds: [String: String] = [:]
+    @Environment(\.openURL) private var openURL
 
     enum Guide: String, CaseIterable, Identifiable {
         case teamSnap, gameChanger, sportsEngine, school, google, apple, hudl
@@ -644,6 +649,15 @@ struct AddCalendarSheet: View {
         }
     }
 
+    init(sportName: String, startsOnPhone: Bool = false, onAdd: @escaping (CalendarFeed, [ScheduleEvent]) -> Void) {
+        self.sportName = sportName
+        self.startsOnPhone = startsOnPhone
+        self.onAdd = onAdd
+        _mode = State(initialValue: startsOnPhone ? .phone : .ask)
+    }
+
+    private var firstMode: Mode { startsOnPhone ? .phone : .ask }
+
     private func feedName(_ role: CalendarFeed.Role) -> String { role == .team ? (sportName.isEmpty ? "Team calendar" : tr("\(sportName) team")) : "School calendar" }
 
     /// More games and practices than exams: a team's calendar.
@@ -696,7 +710,7 @@ struct AddCalendarSheet: View {
             subtitle: subtitle,
             buttonTitle: buttonTitle,
             buttonEnabled: buttonEnabled,
-            onBack: mode == .ask && found == nil ? nil : { back() },
+            onBack: mode == firstMode && found == nil ? nil : { back() },
             onClose: { dismiss() },
             onContinue: { primary() }
         ) {
@@ -715,6 +729,7 @@ struct AddCalendarSheet: View {
                     .foregroundStyle(AppTheme.danger)
             }
         }
+        .task { if mode == .phone, phoneChoices == nil { lookOnPhone() } }
     }
 
     private func back() {
@@ -724,7 +739,8 @@ struct AddCalendarSheet: View {
             found = nil
             checkedFeed = nil
         } else {
-            mode = .ask
+            mode = firstMode
+            if mode == .phone, phoneChoices == nil { lookOnPhone() }
         }
         errorMessage = nil
     }
@@ -769,10 +785,18 @@ struct AddCalendarSheet: View {
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
+                    if phoneDenied {
+                        Button("Open Settings") {
+                            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                        }
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(AppTheme.ink)
+                        .frame(minHeight: 44)
+                    }
                 }
                 ForEach(choices) { choice in
                     Button { pickPhone(choice) } label: {
-                        OptionRow(title: choice.title, subtitle: choice.account.isEmpty ? "On this phone" : choice.account,
+                        OptionRow(title: choice.title, subtitle: phoneHolds[choice.id] ?? (choice.account.isEmpty ? "On this phone" : choice.account),
                                   systemImage: "calendar", isSelected: checkedFeed?.url == PhoneCalendars.prefix + choice.id)
                     }
                     .buttonStyle(.pressable)
@@ -824,7 +848,21 @@ struct AddCalendarSheet: View {
         Task {
             let allowed = await PhoneCalendars.requestAccess()
             phoneDenied = !allowed
-            phoneChoices = allowed ? PhoneCalendars.choices() : []
+            guard allowed else { phoneChoices = []; return }
+            // The ones with games and practices first: a phone often has ten calendars, and only one is the team's.
+            var holds: [String: String] = [:], counts: [String: Int] = [:]
+            let choices = PhoneCalendars.choices(), today = Calendar.current.startOfDay(for: .now)
+            for choice in choices {
+                let feed = CalendarFeed(url: PhoneCalendars.prefix + choice.id, name: choice.title, role: .team)
+                let coming = ((try? PhoneCalendars.events(for: feed)) ?? []).filter { !$0.cancelled && $0.start >= today }
+                let sport = coming.filter { $0.kind == .game || $0.kind == .practice }
+                guard !sport.isEmpty else { continue }
+                counts[choice.id] = sport.count
+                holds[choice.id] = ScheduleCounts.lines(sport, short: true).joined(separator: " · ")
+                await Task.yield()
+            }
+            phoneHolds = holds
+            phoneChoices = choices.filter { counts[$0.id] != nil }.sorted { (counts[$0.id] ?? 0) > (counts[$1.id] ?? 0) } + choices.filter { counts[$0.id] == nil }
         }
     }
 

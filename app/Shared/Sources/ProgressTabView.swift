@@ -64,6 +64,7 @@ struct CalendarSource {
     /// counts is shown: before the season, a day was planned around a practice the athlete couldn't see.
     let practiceFrom: Date
     let event: String
+    let words: SportLanguage
     /// Results by game id, read once per draw (N055, B102).
     let results: [String: CompetitionResult]
     let evenings: [String: GameEvening]
@@ -91,6 +92,7 @@ struct CalendarSource {
         practiceFrom = min(athlete.activeSport?.seasonStart ?? calendar.date(byAdding: .year, value: -1, to: .now) ?? .now,
                            calendar.startOfDay(for: .now))
         event = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game"
+        words = SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug)
         results = CompetitionStore.results()
         evenings = CompetitionStore.evenings()
         venueUnsaid = ScheduleStore.venueUnsaid
@@ -104,11 +106,12 @@ struct CalendarSource {
         let day = calendar.startOfDay(for: date)
         let today = calendar.startOfDay(for: .now)
         var facts = TrainingCalendar.Facts(when: day < today ? .past : day == today ? .today : .future)
+        facts.practiceTitle = words.practiceDay
         let key = DayKey.of(date, calendar: calendar)
         let kinds = SessionKinds.all
         for session in sessionsByDay[key] ?? [] {
             let kind = kinds[session.clientId] ?? .gym
-            facts.workoutsDone.append((title: Self.title(kind, session), detail: HealthWorkoutInbox.historyLine(session, effort: false),
+            facts.workoutsDone.append((title: Self.title(kind, session, words), detail: HealthWorkoutInbox.historyLine(session, effort: false),
                                        mobility: kind == .mobility))
         }
         if let logs = practiceLogs[key], !logs.isEmpty {
@@ -152,9 +155,9 @@ struct CalendarSource {
         !ExtraPractices.on(key).isEmpty || ScheduleStore.imported.practices(on: date, calendar: calendar).contains { !$0.cancelled }
     }
 
-    static func title(_ kind: WorkoutKind, _ session: Session) -> String {
+    static func title(_ kind: WorkoutKind, _ session: Session, _ words: SportLanguage) -> String {
         switch kind {
-        case .afterPractice: "After practice"
+        case .afterPractice: words.afterPractice
         case .mobility: "Stretching & mobility"
         case .travel: "No equipment"
         case .coach: "Workout from your coach"
@@ -638,7 +641,7 @@ struct ProgressTabView: View {
     private func label(_ kind: WorkoutKind) -> String {
         switch kind {
         case .gym: "Gym workout"
-        case .afterPractice: "After practice"
+        case .afterPractice: words.afterPractice
         case .mobility: "Stretching & mobility"
         case .travel: "No equipment"
         case .coach: "From your coach"
@@ -816,7 +819,7 @@ struct PracticeLogSheet: View {
 
     var body: some View {
         StepScaffold(
-            title: "Team practice",
+            title: SportLanguage.of(sportSlug).practiceDay,
             subtitle: date.formatted(.dateTime.weekday(.wide).month().day()),
             buttonEnabled: draft.canSave(over: existing),
             onClose: { dismiss() },

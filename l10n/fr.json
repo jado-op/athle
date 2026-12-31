@@ -11093,5 +11093,14 @@
  "That's enough for today.": "Ça suffit pour aujourd’hui.",
  "Something hurts, so your next workouts can still change.": "Quelque chose te fait mal : tes prochaines séances peuvent encore changer.",
  "Because there is training.": "Parce qu’il y a entraînement.",
- "Because training is off.": "Parce que l’entraînement est annulé."
+ "Because training is off.": "Parce que l’entraînement est annulé.",
+ "Already in your calendar?": "Déjà dans ton calendrier ?",
+ "Another calendar": "Un autre calendrier",
+ "Changes in it arrive by themselves.": "Les changements arrivent tout seuls.",
+ "Don't use it": "Ne pas l'utiliser",
+ "In your calendar: %@": "Dans ton calendrier : %@",
+ "It has no practice in these seven days. Tap the days you practice.": "Il n'y a pas d'entraînement d'équipe ces sept jours. Touche tes jours d'entraînement.",
+ "It has no training in these seven days. Tap the days you train.": "Il n'y a pas d'entraînement ces sept jours. Touche tes jours d'entraînement.",
+ "You do another sport too? Set its training days here as well. Later you can add the sport in Me.": "Tu fais un autre sport ? Mets aussi ses jours d'entraînement ici. Tu pourras ajouter le sport plus tard dans Profil.",
+ "You play another sport too? Set its practice days here as well. Later you can add the sport in Me.": "Tu joues à un autre sport ? Mets aussi ses jours d'entraînement ici. Tu pourras ajouter le sport plus tard dans Profil."
 }

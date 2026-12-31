@@ -28,6 +28,14 @@ State of Project 2 (30 December 2026): 2A and [2B](project-two/living-week/READM
 1. Home, then check-in and Tell, one screen at a time, each tried by athletes before it replaces the old one
 2. Project 3 starts from [what goals change today](project-two/goal-intelligence/README.md)
 
+Kept for later, found while asking the three questions ([P16](DECISIONS.md)):
+
+- **A photo of the schedule becomes the week.** Many teams hand out a sheet, a PDF or a screenshot in the group chat. The iPhone can read text in a picture
+  by itself, so nothing would leave the phone. Not built yet: a schedule is a table, and a time read into the wrong day is worse than typing it. First step:
+  about twenty real, anonymous schedules from different sports, to see how often every day is right. The result is read back like a sentence, never just saved.
+- **A teammate's week.** One athlete sets the team's days, the others get them with a link or a code. Needs Jacob: it shares data between people.
+- **More than one sport in one week**, each with its own practice words and its own load. Today all practice counts as the main sport's.
+
 Beside it, on its own: the safety corrections as a small package for testers (Jacob's OK, one review).
 
 ## Earlier working map · 2026-12-16 UTC (history)

@@ -69,6 +69,8 @@ public enum TrainingCalendar {
         public var practiceLogged: String?
         /// Practice on the schedule ("4:00–6:00 pm", or "" with no time).
         public var practiceScheduled: String?
+        /// What practice is called in the athlete's sport (`SportLanguage.practiceDay`).
+        public var practiceTitle = "Team practice"
         /// Games that day: "Match · 3:00 pm", home or away.
         public var games: [(title: String, detail: String?)] = []
         /// What the screen knows about each game above, by position (B102, N055). Empty = nothing known.
@@ -102,12 +104,12 @@ public enum TrainingCalendar {
             items.append(Item(kind: .workout, state: .planned, title: planned.title, detail: planned.minutes.map { tr("About \($0) min") }))
         }
         if let logged = facts.practiceLogged {
-            items.append(Item(kind: .practice, state: .done, title: "Team practice", detail: logged.isEmpty ? nil : logged))
+            items.append(Item(kind: .practice, state: .done, title: facts.practiceTitle, detail: logged.isEmpty ? nil : logged))
         } else if let scheduled = facts.practiceScheduled {
             let time = scheduled.isEmpty ? nil : scheduled
             items.append(past
-                ? Item(kind: .practice, state: .fromSchedule, title: "Team practice", detail: [time, AppLanguage.t("from your schedule")].compactMap { $0 }.joined(separator: " · "))
-                : Item(kind: .practice, state: .planned, title: "Team practice", detail: time))
+                ? Item(kind: .practice, state: .fromSchedule, title: facts.practiceTitle, detail: [time, AppLanguage.t("from your schedule")].compactMap { $0 }.joined(separator: " · "))
+                : Item(kind: .practice, state: .planned, title: facts.practiceTitle, detail: time))
         }
         for mobility in facts.workoutsDone.filter(\.mobility) {
             items.append(Item(kind: .mobility, state: .done, title: mobility.title, detail: mobility.detail))
@@ -137,6 +139,7 @@ public enum TrainingCalendar {
             // Joined pieces are never looked up again as a whole: each one is said in the athlete's language here.
             let title = AppLanguage.t(item.title)
             switch item.kind {
+            case .practice where item.title != "Team practice": return item.state == .fromSchedule ? title : item.detail.map { "\(title) \($0)" } ?? title
             case .practice: return item.state == .fromSchedule ? AppLanguage.t("Practice") : (item.detail.map { tr("Practice \($0)") } ?? AppLanguage.t("Practice"))
             case .workout where item.state == .planned: return item.detail.map { "\(title) · \($0.replacingOccurrences(of: "About ", with: ""))" } ?? title
             case .game: return item.detail.map { "\(title) · \($0)" } ?? title

@@ -434,7 +434,8 @@ struct WorkoutTabView: View {
         }
         let easy = hold != nil || !(facts?.games.isEmpty ?? true) || facts?.isJustBack == true
         return OtherTrainingSheet(rows: rows, drills: hold == nil ? drills : [],
-                                  line: OtherTraining.line(pain: facts?.pain.any ?? false, trained: facts?.workoutDone ?? false), easyDay: easy) { choice in
+                                  line: OtherTraining.line(pain: facts?.pain.any ?? false, trained: facts?.workoutDone ?? false), easyDay: easy,
+                                  afterPractice: SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug).afterPractice) { choice in
             switch choice {
             case .gym: open(.gym)
             case .mode(let mode): preview(mode)

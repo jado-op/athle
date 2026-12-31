@@ -88,6 +88,16 @@ public struct SportLanguage: Sendable, Equatable {
     public var eventDay: String { tr("\(Event) day") }
     /// "Practice", "Training".
     public var Practice: String { practice.prefix(1).uppercased() + practice.dropFirst() }
+    /// What a day with it is called in the week: skiers and gymnasts train, they have no "team practice".
+    public var practiceDay: String {
+        switch practice {
+        case "training": "Training"
+        case "rehearsal": "Rehearsal"
+        default: "Team practice"
+        }
+    }
+    /// The workout for a day with it.
+    public var afterPractice: String { practice == "training" ? "After training" : "After practice" }
     /// "Did you race?"
     /// B244: one whole sentence per verb. The verb used to be a value inside one sentence and went through the same
     /// key as the noun ("race" = "Rennen"), so German read "ein Rennen gefahren" as a noun.

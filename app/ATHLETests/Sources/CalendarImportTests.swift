@@ -169,4 +169,20 @@ final class CalendarImportTests: XCTestCase {
         let sunday = newYork.date(from: DateComponents(year: 2026, month: 12, day: 13))!
         XCTAssertEqual(ScheduleStore.mondayKey(weekStarting: sunday, calendar: newYork), "2026-12-14")
     }
+
+    /// Every language the app speaks: a calendar whose words aren't known would look empty.
+    func testPracticesAndGamesAreReadInEveryLanguage() {
+        func kind(_ title: String) -> ScheduleEvent.Kind { ScheduleClassifier.kind(title: title, schoolCalendar: false) }
+        for title in ["Entrenamiento", "Entraînement U17", "Treino", "Allenamento", "チーム練習", "トレーニング", "Entrenamiento de carrera", "Treino de corrida"] {
+            XCTAssertEqual(kind(title), .practice, title)
+        }
+        for title in ["Partido vs. Lobos", "Compétition régionale", "Jogo", "Gara di sci", "Partita", "練習試合", "大会", "Carrera"] {
+            XCTAssertEqual(kind(title), .game, title)
+        }
+        for title in ["Entrenamiento cancelado", "Entraînement annulé", "Treino adiado", "Allenamento annullato", "練習中止"] {
+            XCTAssertTrue(ScheduleClassifier.isCancelled(title: title, status: nil), title)
+        }
+        XCTAssertEqual(kind("Cena de equipo"), .other)
+        XCTAssertFalse(ScheduleClassifier.isCancelled(title: "練習", status: nil))
+    }
 }

@@ -263,7 +263,8 @@ struct CheckInSheet: View {
             QuestionPage(progress: progress, question: "What's on today?", hint: todayHint,
                          buttonTitle: "Next", buttonEnabled: !dayAnswer.choices.isEmpty,
                          onClose: { dismiss() }, onBack: todayBack, onButton: { next(from: .today) }, tone: .body) {
-                DayChoicePicker(answer: $dayAnswer, gameWord: gameWord)
+                DayChoicePicker(answer: $dayAnswer, gameWord: gameWord,
+                                practiceWord: SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug).practiceDay)
             }
         case .sleepHours:
             question("How long did you sleep?", hint: healthHours.map { tr("Apple Health: \(SleepMath.label($0))") },

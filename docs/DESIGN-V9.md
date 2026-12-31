@@ -80,6 +80,18 @@ short of time, with accessibility features on. Name the most frustrating detail,
 the likeliest interruption and the best chance to be thoughtful. Fix what matters; don't invent problems to fill the list.
 Updates to the founders point out small details like these now and then, with the real render.
 
+### Three questions
+
+Dominik, 2026-12-31 ([P16](DECISIONS.md)). ATHLE is not meant to be a very polished version of an ordinary fitness app. So before improving anything:
+
+1. Can this interaction be better?
+2. Can it be left out entirely?
+3. **Is there a fundamentally better way to solve the problem behind it?** This one matters most.
+
+Think as an athlete who has never used a fitness app and expects nothing. Then as one who is tired, late for training, distracted, holding the phone in one hand,
+unsure of their week or new to training science. Intelligence shows by being useful, never by being complicated. Clarity and beauty are not traded against each other
+or against convenience. An exceptional idea outside the project goes to the [roadmap](ROADMAP.md), not into the build.
+
 ## What the reference does
 
 | Element | In the shots | What it does for the reader |

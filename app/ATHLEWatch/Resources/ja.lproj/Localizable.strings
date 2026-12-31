@@ -1073,6 +1073,7 @@
 "Almost there. %@: %@." = "あと少し。%@：%@。";
 "Already allowed?" = "すでに許可しましたか？";
 "Already in this workout" = "すでにこのワークアウトにあります";
+"Already in your calendar?" = "もうカレンダーに入っていますか？";
 "Already saved: %@" = "保存済み：%@";
 "Already training outside ATHLE" = "ATHLE以外ですでにトレーニングしている";
 "Also fill in Medical ID in Apple's Health app. Helpers can open it from a locked phone." = "AppleのヘルスケアアプリのメディカルIDも入力してください。ロック中でも助けてくれる人が開けます。";
@@ -1114,6 +1115,7 @@
 "Ankles, hips and upper back need range." = "足首、股関節、上背部には可動域が必要です。";
 "Ankles, hips and upper back need range; knees need control." = "足首、股関節、上背部には可動域が、膝にはコントロールが必要です。";
 "Announcements" = "お知らせ";
+"Another calendar" = "別のカレンダー";
 "Another day" = "別の日";
 "Another one" = "その他";
 "Another one that writes to Apple Health" = "Apple Healthに書き込むその他のデバイス";
@@ -1618,6 +1620,7 @@
 "Changed." = "変更しました。";
 "Changed: %@ min now." = "変更：いまは%@分。";
 "Changed: %@ → %@" = "変更：%@ → %@";
+"Changes in it arrive by themselves." = "カレンダーの変更は自動で反映されます。";
 "Changing" = "変化";
 "Changing your mind is a skill" = "考えを変えるのも技術";
 "Chapter %@" = "第%@章";
@@ -2078,6 +2081,7 @@
 "Don't stop lifting when games start" = "試合が始まっても、筋トレをやめない";
 "Don't think about it at all" = "それについて何も考えない";
 "Don't train on empty" = "空腹のままトレーニングしない";
+"Don't use it" = "使わない";
 "Don't wait for it" = "待たない";
 "Done" = "完了";
 "Done for now" = "ひとまず完了";
@@ -3376,6 +3380,7 @@
 "In their twenties" = "20代では";
 "In what order?" = "どんな順番？";
 "In your calendar" = "カレンダーに入りました";
+"In your calendar: %@" = "カレンダーの予定：%@";
 "In your plan" = "あなたのプランで";
 "In your training" = "あなたのトレーニングで";
 "In your week and your muscles" = "週の記録と筋肉に反映";
@@ -3441,6 +3446,8 @@
 "It fills what your sport doesn't give you. First the job, then how hard." = "自分の競技では足りない部分を補います。まず目的、それからきつさです。";
 "It goes with playing well. It doesn't decide it." = "よいプレーと一緒に見られるだけで、それで決まるわけではありません。";
 "It happens in sport" = "スポーツでは起こること";
+"It has no practice in these seven days. Tap the days you practice." = "この7日間に練習の予定はありません。練習する日をタップしてください。";
+"It has no training in these seven days. Tap the days you train." = "この7日間にトレーニングの予定はありません。トレーニングする日をタップしてください。";
 "It helped" = "役に立った";
 "It helps how you feel soon after — most useful when games are close together." = "すぐあとの感じ方を助けます。試合が近い間隔で続くときにとくに役立ちます。";
 "It is, if there's a new reason. If it's only pressure, that's giving in." = "新しい理由があるならそうです。ただの圧力なら、それは押し切られただけです。";
@@ -8092,6 +8099,7 @@
 "You decide how much. Not sure? Ask your coach. You can still change it during the workout." = "どのくらいにするかは自分で決めてください。迷ったらコーチに相談を。ワークアウト中でも変更できます。";
 "You did %@ push-ups, so your arms rest." = "腕立てを%@回したので、腕は休み。";
 "You did a hard workout since last night, so today is a bit lighter." = "昨夜以降にきついトレーニングをしたので、今日は少し軽めです。";
+"You do another sport too? Set its training days here as well. Later you can add the sport in Me." = "ほかのスポーツもしていますか？そのトレーニング日もここに入れてください。スポーツはあとで「プロフィール」から追加できます。";
 "You don't get fitter during a workout. You get fitter after it." = "体力はワークアウトの最中にはつきません。そのあとにつきます。";
 "You don't have to believe every thought" = "すべての考えを信じなくていい";
 "You don't have to know. One small step this week is enough." = "分からなくて大丈夫です。今週は小さな一歩で十分です。";
@@ -8137,6 +8145,7 @@
 "You opened it for a reason and can close it when you're done." = "理由があって開き、終わったら閉じられる。";
 "You picked this." = "自分で選んだメニュー。";
 "You picked up your phone. Why?" = "スマホを手に取りました。なぜ？";
+"You play another sport too? Set its practice days here as well. Later you can add the sport in Me." = "ほかのスポーツもしていますか？その練習日もここに入れてください。スポーツはあとで「プロフィール」から追加できます。";
 "You played yesterday: how recovery after games works." = "昨日プレーしました：試合後のリカバリーのしくみ。";
 "You ran %@ in the last four weeks." = "直近4週間で%@走りました。";
 "You rate practice lower after short nights." = "短い睡眠のあとは、練習の評価が低めです。";
@@ -8697,7 +8706,6 @@
 "abs" = "腹筋";
 "academyTwin." = "academyTwin.";
 "acceleration" = "加速";
-"act test" = "ACTテスト";
 "add game" = "試合を追加";
 "after" = "後に";
 "after a mistake." = "ミスのあと。";
@@ -8746,7 +8754,6 @@
 "barely faster" = "ほとんど速くならない";
 "battle rope" = "バトルロープ";
 "becken" = "becken";
-"beep test" = "ビープテスト";
 "before bed, caffeine still cut into sleep in a sleep-lab study" = "就寝前のカフェインでも、睡眠ラボの研究で睡眠が削られた";
 "before going heavy." = "重い負荷に進む前に。";
 "before the ball arrives." = "ボールが来る前に。";
@@ -8772,7 +8779,6 @@
 "cable machine" = "ケーブルマシン";
 "cables" = "ケーブル";
 "caffeine, creatine, buffers and nitrate: the few the IOC says have good evidence — in adult elite athletes" = "カフェイン、クレアチン、緩衝剤、硝酸塩：成人のトップ選手で、IOCが十分な根拠があるとする数少ないもの";
-"called off" = "中止";
 "calves" = "ふくらはぎ";
 "carbonated beverage" = "炭酸飲料";
 "cardio" = "有酸素運動";
@@ -8851,12 +8857,8 @@
 "fenced" = "フェンシングしました";
 "fewer" = "少ない";
 "fewer hamstring injuries, at best, in programmes with Nordics — 8,459 athletes" = "ハムストリングのケガの減少（最大、ノルディックを取り入れたプログラム、8,459人の選手）";
-"final exam" = "期末試験";
-"final exams" = "期末試験";
-"finals week" = "期末試験週間";
 "fingerboard" = "フィンガーボード";
 "fingers" = "指";
-"fitness test" = "体力テスト";
 "floors" = "階";
 "foam roller" = "フォームローラー";
 "forearms" = "前腕";
@@ -8878,7 +8880,6 @@
 "full-speed sprints" = "全速力のスプリント";
 "g" = "g";
 "game" = "試合";
-"game sim" = "試合シミュレーション";
 "games" = "試合";
 "get better" = "上達する";
 "glutes" = "お尻";
@@ -8906,7 +8907,6 @@
 "heavy leg lifts" = "重い脚種目";
 "heavy pushing and pulling" = "重い押す・引く動き";
 "heavy soreness" = "強い筋肉痛";
-"hell week" = "ヘルウィーク";
 "helps you lock in under pressure." = "プレッシャーの中で集中を保つのに役立ちます。";
 "high standards weren't linked to burnout; fear of mistakes and judgement was" = "高い基準は燃え尽きと関連せず、ミスや批判への恐れは関連した";
 "higher than usual" = "いつもより高い";
@@ -8961,7 +8961,6 @@
 "level" = "レベル";
 "lift" = "リフト";
 "lifted" = "リフトしました";
-"light practice" = "軽い練習";
 "like usual" = "普段どおり";
 "like yesterday — tap to change" = "昨日と同じ：タップで変更";
 "link energy drinks in young people with shorter, worse sleep — a link, not proof of cause" = "若い人のエナジードリンクと、短く質の悪い睡眠が関連：関連であり、原因の証明ではない";
@@ -9131,7 +9130,6 @@
 "run" = "ランニング";
 "runs at your usual pace" = "普段のペースでのラン";
 "s" = "秒";
-"sat test" = "SATテスト";
 "saved %@" = "%@に保存";
 "schneetraining" = "schneetraining";
 "schwimmhalle" = "schwimmhalle";
@@ -9148,7 +9146,6 @@
 "shins" = "すね";
 "shoe size" = "靴のサイズ";
 "shoot" = "シュート";
-"shoot around" = "シュート練習";
 "short for you" = "あなたにとって短い";
 "short nights before a practice" = "練習の前の短い夜";
 "short sleep" = "睡眠不足";
@@ -9229,7 +9226,6 @@
 "trophies" = "トロフィー";
 "trunk" = "体幹";
 "turbo trainer" = "ターボトレーナー";
-"two a days" = "1日2回練習";
 "two days" = "2日";
 "under the armpit" = "脇の下";
 "under the biceps" = "上腕二頭筋の下";
@@ -9244,10 +9240,8 @@
 "very hard for 15 seconds, then walk until your breathing settles" = "15秒間とてもきつく、その後は呼吸が落ち着くまで歩く";
 "very sore" = "とても筋肉痛";
 "very tired" = "とても疲れている";
-"video session" = "動画セッション";
 "vs your usual" = "普段との比較";
 "vs. Central" = "vs. Central";
-"walk through" = "ウォークスルー";
 "was %@ min" = "変更前%@分";
 "week" = "週";
 "week of %@" = "%@の週";

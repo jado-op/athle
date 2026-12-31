@@ -253,6 +253,7 @@ struct SetupScaffold<Content: View>: View {
                 .padding(.horizontal, Layout.page)
                 .padding(.top, Layout.titleTop)
                 .padding(.bottom, Space.xl)
+                .id("setup.top")
             }
             .scrollBounceBehavior(.basedOnSize)
             if !hidesButton { QuestionFlowButton(title: button, enabled: enabled, missing: missing, action: onContinue) }

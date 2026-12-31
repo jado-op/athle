@@ -74,7 +74,7 @@ jobs:
           xcrun xcresulttool export attachments --path big.xcresult --output-path out/big || FAILED=1
           xcrun simctl shutdown "$BIG" || true
           SMALL=$(phone small iPhone-SE-3rd-generation iPhone-13-mini iPhone-17e iPhone-16e)
-          walk "$SMALL" -resultBundlePath ../small.xcresult -only-testing:$ALL/testNewSkiRacer -only-testing:$ALL/testLargeText -only-testing:$ALL/testGerman || FAILED=1
+          walk "$SMALL" -resultBundlePath ../small.xcresult -only-testing:$ALL/testNewSkiRacer -only-testing:$ALL/testFromTheCalendar -only-testing:$ALL/testLargeText -only-testing:$ALL/testGerman || FAILED=1
           xcrun xcresulttool export attachments --path small.xcresult --output-path out/small || FAILED=1
           exit $FAILED
       - uses: actions/upload-artifact@v4

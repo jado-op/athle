@@ -28,7 +28,7 @@ const TARGETS = ['app/ATHLE/Resources', 'app/ATHLEWatch/Resources', 'app/ATHLEWi
 const SKIP_FILES = /(TellParser|TellGuard|TellSpelling|TellWeekdays|TellLexicon|TellLexiconBundled|TellModelReader|WorkoutVoice|ScheduleClassifier|AppShortcuts|Localization)\.swift$/;
 // Intent titles and descriptions are looked up by iOS in Localizable.strings: extract them, but never wrap the Siri
 // phrases ("\(.applicationName)" stays; their translations live in <lang>.lproj/AppShortcuts.strings, written by hand).
-const SKIP_EXTRACT = /(TellParser|TellGuard|TellSpelling|TellWeekdays|TellLexicon|TellLexiconBundled|TellModelReader|WorkoutVoice|ScheduleClassifier|Localization)\.swift$/;
+const SKIP_EXTRACT = /(TellParser|TellGuard|TellSpelling|TellWeekdays|TellLexicon|TellLexiconBundled|TellModelReader|WorkoutVoice|ScheduleClassifier|SampleCalendars|Localization)\.swift$/;
 
 function swiftFiles(dir) {
   const abs = path.join(ROOT, dir);

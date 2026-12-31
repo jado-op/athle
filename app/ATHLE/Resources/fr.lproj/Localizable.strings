@@ -1073,6 +1073,7 @@
 "Almost there. %@: %@." = "Presque. %@ : %@.";
 "Already allowed?" = "Déjà autorisé ?";
 "Already in this workout" = "Déjà dans cette séance";
+"Already in your calendar?" = "Déjà dans ton calendrier ?";
 "Already saved: %@" = "Déjà enregistré : %@";
 "Already training outside ATHLE" = "Je m’entraîne déjà en dehors d’ATHLE";
 "Also fill in Medical ID in Apple's Health app. Helpers can open it from a locked phone." = "Remplis aussi la fiche Santé dans l'app Santé d'Apple. Les secours peuvent l'ouvrir depuis un téléphone verrouillé.";
@@ -1114,6 +1115,7 @@
 "Ankles, hips and upper back need range." = "Chevilles, hanches et haut du dos ont besoin d'amplitude.";
 "Ankles, hips and upper back need range; knees need control." = "Chevilles, hanches et haut du dos ont besoin d'amplitude ; les genoux ont besoin de contrôle.";
 "Announcements" = "Annonces";
+"Another calendar" = "Un autre calendrier";
 "Another day" = "Un autre jour";
 "Another one" = "Un autre";
 "Another one that writes to Apple Health" = "Un autre qui écrit dans Apple Health";
@@ -1618,6 +1620,7 @@
 "Changed." = "Modifié.";
 "Changed: %@ min now." = "Modifié : %@ min maintenant.";
 "Changed: %@ → %@" = "Modifié : %@ → %@";
+"Changes in it arrive by themselves." = "Les changements arrivent tout seuls.";
 "Changing" = "En évolution";
 "Changing your mind is a skill" = "Changer d'avis est une compétence";
 "Chapter %@" = "Chapitre %@";
@@ -2078,6 +2081,7 @@
 "Don't stop lifting when games start" = "N'arrête pas de soulever quand les matchs commencent";
 "Don't think about it at all" = "N'y pense pas du tout";
 "Don't train on empty" = "Ne t'entraîne pas à jeun";
+"Don't use it" = "Ne pas l'utiliser";
 "Don't wait for it" = "Ne l'attends pas";
 "Done" = "Terminé";
 "Done for now" = "Fini pour l'instant";
@@ -3376,6 +3380,7 @@
 "In their twenties" = "Dans la vingtaine";
 "In what order?" = "Dans quel ordre ?";
 "In your calendar" = "Dans ton calendrier";
+"In your calendar: %@" = "Dans ton calendrier : %@";
 "In your plan" = "Dans ton plan";
 "In your training" = "Dans ton entraînement";
 "In your week and your muscles" = "Dans ta semaine et tes muscles";
@@ -3441,6 +3446,8 @@
 "It fills what your sport doesn't give you. First the job, then how hard." = "Il apporte ce que ton sport ne te donne pas. D'abord le but, ensuite l'intensité.";
 "It goes with playing well. It doesn't decide it." = "Ça va avec de bons matchs. Ça ne les décide pas.";
 "It happens in sport" = "Ça arrive dans le sport";
+"It has no practice in these seven days. Tap the days you practice." = "Il n'y a pas d'entraînement d'équipe ces sept jours. Touche tes jours d'entraînement.";
+"It has no training in these seven days. Tap the days you train." = "Il n'y a pas d'entraînement ces sept jours. Touche tes jours d'entraînement.";
 "It helped" = "Ça a aidé";
 "It helps how you feel soon after — most useful when games are close together." = "Ça aide à te sentir mieux peu après — surtout utile quand les matchs sont rapprochés.";
 "It is, if there's a new reason. If it's only pressure, that's giving in." = "Oui, s'il y a une nouvelle raison. Si c'est juste de la pression, c'est céder.";
@@ -8092,6 +8099,7 @@
 "You decide how much. Not sure? Ask your coach. You can still change it during the workout." = "C'est toi qui décides. Un doute ? Demande à ton coach. Tu peux encore le changer pendant la séance.";
 "You did %@ push-ups, so your arms rest." = "Tu as fait %@ pompes, donc tes bras se reposent.";
 "You did a hard workout since last night, so today is a bit lighter." = "Tu as fait une séance dure depuis hier soir, donc aujourd'hui est un peu plus léger.";
+"You do another sport too? Set its training days here as well. Later you can add the sport in Me." = "Tu fais un autre sport ? Mets aussi ses jours d'entraînement ici. Tu pourras ajouter le sport plus tard dans Profil.";
 "You don't get fitter during a workout. You get fitter after it." = "Tu ne deviens pas plus en forme pendant une séance. Tu le deviens après.";
 "You don't have to believe every thought" = "Tu n'as pas à croire chaque pensée";
 "You don't have to know. One small step this week is enough." = "Tu n'as pas à le savoir. Un petit pas cette semaine suffit.";
@@ -8137,6 +8145,7 @@
 "You opened it for a reason and can close it when you're done." = "Tu l'as ouvert pour une raison et tu peux le fermer quand tu as fini.";
 "You picked this." = "C'est toi qui as choisi.";
 "You picked up your phone. Why?" = "Tu as pris ton téléphone. Pourquoi ?";
+"You play another sport too? Set its practice days here as well. Later you can add the sport in Me." = "Tu joues à un autre sport ? Mets aussi ses jours d'entraînement ici. Tu pourras ajouter le sport plus tard dans Profil.";
 "You played yesterday: how recovery after games works." = "Tu as joué hier : comment fonctionne la récupération après les matchs.";
 "You ran %@ in the last four weeks." = "Tu as couru %@ ces quatre dernières semaines.";
 "You rate practice lower after short nights." = "Tu notes moins bien l'entraînement après des nuits courtes.";
@@ -8697,7 +8706,6 @@
 "abs" = "abdos";
 "academyTwin." = "academyTwin.";
 "acceleration" = "accélération";
-"act test" = "test ACT";
 "add game" = "ajouter un match";
 "after" = "après";
 "after a mistake." = "après une erreur.";
@@ -8746,7 +8754,6 @@
 "barely faster" = "à peine plus rapide";
 "battle rope" = "corde ondulatoire";
 "becken" = "becken";
-"beep test" = "test navette";
 "before bed, caffeine still cut into sleep in a sleep-lab study" = "avant le coucher, la caféine perturbait encore le sommeil dans une étude en laboratoire du sommeil";
 "before going heavy." = "avant de passer aux charges lourdes.";
 "before the ball arrives." = "avant l'arrivée du ballon.";
@@ -8772,7 +8779,6 @@
 "cable machine" = "poulie";
 "cables" = "poulies";
 "caffeine, creatine, buffers and nitrate: the few the IOC says have good evidence — in adult elite athletes" = "caféine, créatine, tampons et nitrate : les rares que le CIO dit bien étayés — chez des athlètes adultes d'élite";
-"called off" = "annulé";
 "calves" = "mollets";
 "carbonated beverage" = "boisson gazeuse";
 "cardio" = "cardio";
@@ -8851,12 +8857,8 @@
 "fenced" = "fait de l'escrime";
 "fewer" = "de moins";
 "fewer hamstring injuries, at best, in programmes with Nordics — 8,459 athletes" = "moins de blessures aux ischio-jambiers, au mieux, dans les programmes avec Nordics — 8 459 athlètes";
-"final exam" = "examen final";
-"final exams" = "examens finaux";
-"finals week" = "semaine des examens finaux";
 "fingerboard" = "poutre d'escalade";
 "fingers" = "doigts";
-"fitness test" = "test de condition physique";
 "floors" = "étages";
 "foam roller" = "rouleau de massage";
 "forearms" = "avant-bras";
@@ -8878,7 +8880,6 @@
 "full-speed sprints" = "sprints à pleine vitesse";
 "g" = "g";
 "game" = "match";
-"game sim" = "match simulé";
 "games" = "matchs";
 "get better" = "t'améliores";
 "glutes" = "fessiers";
@@ -8906,7 +8907,6 @@
 "heavy leg lifts" = "exercices lourds pour les jambes";
 "heavy pushing and pulling" = "poussées et tirages lourds";
 "heavy soreness" = "fortes courbatures";
-"hell week" = "semaine infernale";
 "helps you lock in under pressure." = "t'aide à rester concentré sous pression.";
 "high standards weren't linked to burnout; fear of mistakes and judgement was" = "des exigences élevées n'étaient pas liées à l'épuisement ; la peur des erreurs et du jugement, si";
 "higher than usual" = "plus haute que d'habitude";
@@ -8961,7 +8961,6 @@
 "level" = "niveau";
 "lift" = "soulevé";
 "lifted" = "soulevé";
-"light practice" = "entraînement léger";
 "like usual" = "comme d'habitude";
 "like yesterday — tap to change" = "comme hier — touche pour changer";
 "link energy drinks in young people with shorter, worse sleep — a link, not proof of cause" = "associent les boissons énergisantes chez les jeunes à un sommeil plus court et de moins bonne qualité — un lien, pas la preuve d'une cause";
@@ -9131,7 +9130,6 @@
 "run" = "course à pied";
 "runs at your usual pace" = "courses à ton allure habituelle";
 "s" = "s";
-"sat test" = "test SAT";
 "saved %@" = "enregistré le %@";
 "schneetraining" = "schneetraining";
 "schwimmhalle" = "schwimmhalle";
@@ -9148,7 +9146,6 @@
 "shins" = "tibias";
 "shoe size" = "pointure";
 "shoot" = "tiré";
-"shoot around" = "tirs libres";
 "short for you" = "court pour toi";
 "short nights before a practice" = "nuits courtes avant un entraînement";
 "short sleep" = "sommeil court";
@@ -9229,7 +9226,6 @@
 "trophies" = "les trophées";
 "trunk" = "tronc";
 "turbo trainer" = "home trainer";
-"two a days" = "deux séances par jour";
 "two days" = "deux jours";
 "under the armpit" = "sous l'aisselle";
 "under the biceps" = "sous le biceps";
@@ -9244,10 +9240,8 @@
 "very hard for 15 seconds, then walk until your breathing settles" = "très dur pendant 15 secondes, puis marche jusqu'à ce que ta respiration se calme";
 "very sore" = "très courbaturé";
 "very tired" = "beaucoup de fatigue";
-"video session" = "séance vidéo";
 "vs your usual" = "par rapport à ton habituel";
 "vs. Central" = "contre Centre";
-"walk through" = "parcourir";
 "was %@ min" = "avant %@ min";
 "week" = "semaine";
 "week of %@" = "semaine du %@";

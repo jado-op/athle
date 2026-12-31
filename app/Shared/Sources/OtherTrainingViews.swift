@@ -17,6 +17,8 @@ struct OtherTrainingSheet: View {
     let line: String?
     /// "Easy movement" instead of "Stretching" on game days and right after being sick.
     let easyDay: Bool
+    /// "After training" for the sports that say so.
+    var afterPractice = "After practice"
     let onPick: (Choice) -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -60,7 +62,7 @@ struct OtherTrainingSheet: View {
     private func view(_ row: Row) -> some View {
         switch row.kind {
         case .gym: PlainRow(title: "Gym", value: "You choose what and how long") { onPick(.gym) }
-        case .afterPractice: mode("After practice", .afterPractice, row)
+        case .afterPractice: mode(afterPractice, .afterPractice, row)
         case .stretching: mode(easyDay ? "Easy movement" : "Stretching", .mobility, row)
         case .noEquipment: mode("No equipment", .travel, row)
         case .skillPlans: PlainRow(title: "Skill plans", value: "Get better at one skill") { onPick(.skillPlans) }

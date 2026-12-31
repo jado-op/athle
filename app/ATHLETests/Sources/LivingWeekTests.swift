@@ -584,4 +584,137 @@ final class LivingWeekTests: XCTestCase {
         new.busy = [key(2)]
         XCTAssertEqual(try JSONDecoder().decode(LivingWeek.self, from: JSONEncoder().encode(new)), new)
     }
+
+    // MARK: The calendar the athlete already has
+
+    /// Practice Thursday, Monday and Tuesday in this calendar, a race on Saturday and one two weeks later.
+    private func team(_ name: String = "Ski team", id: String = "a", practice: Set<Int> = [1, 5, 6], games: [Int] = [3, 17]) -> LivingCalendar {
+        LivingCalendar(feedID: id, name: name, games: games.compactMap { calendar.date(byAdding: .day, value: $0, to: dates[0])?.addingTimeInterval(9 * 3600) },
+                       now: now, calendar: calendar) { date in
+            practice.isEmpty ? nil : practice.contains(self.dates.firstIndex(of: date) ?? -1)
+        }
+    }
+
+    func testACalendarFillsTheWeekAndInventsNoWeeklyDays() {
+        var week = LivingWeek()
+        week.answerNotSure()
+        week.link(team())
+        XCTAssertEqual(LivingDay.week(week, now: now, calendar: calendar).map { $0.practice == .yes }, [false, true, false, false, false, true, true])
+        XCTAssertEqual(LivingDay.week(week, now: now, calendar: calendar).map(\.game), [false, false, false, true, false, false, false])
+        XCTAssertTrue(week.weekly.isEmpty)
+        XCTAssertTrue(week.knowsPractice)
+        XCTAssertFalse(week.notSure, "the calendar answered it")
+        XCTAssertEqual(week.laterGames(after: now, calendar: calendar).count, 1)
+        let save = LivingSave(week, now: now, calendar: calendar)
+        XCTAssertNil(save.weekly, "no weekday was named: the calendar says it, week by week")
+        XCTAssertTrue(save.overrides.isEmpty)
+        XCTAssertTrue(save.games.isEmpty, "the calendar brings its own, so none is there twice")
+    }
+
+    func testACalendarWithOnlyCompetitionsLeavesPracticeAQuestion() {
+        var week = LivingWeek()
+        week.link(team(practice: []))
+        XCTAssertFalse(week.knowsPractice)
+        XCTAssertFalse(week.practiceAnswered)
+        week.toggle(.practice, on: dates[1], calendar: calendar)
+        XCTAssertEqual(week.weekly, [5], "a tap means every week, as without a calendar")
+        XCTAssertEqual(LivingSave(week, now: now, calendar: calendar).weekly, [5])
+    }
+
+    func testTheAthletesWordAboutOneDayCountsMoreThanTheCalendar() {
+        var week = LivingWeek()
+        week.link(team())
+        week.toggle(.practice, on: dates[1], calendar: calendar)
+        XCTAssertNil(week.practice(on: dates[1], calendar: calendar).flatMap { $0 == .off ? nil : $0 })
+        week.toggle(.practice, on: dates[2], calendar: calendar)
+        XCTAssertEqual(week.practice(on: dates[2], calendar: calendar), .once)
+        XCTAssertTrue(week.weekly.isEmpty, "a tap beside the calendar never means every week")
+        let save = LivingSave(week, now: now, calendar: calendar)
+        XCTAssertEqual(save.overrides, [key(1): false, key(2): true])
+        week.toggle(.practice, on: dates[1], calendar: calendar)
+        week.toggle(.practice, on: dates[2], calendar: calendar)
+        XCTAssertTrue(week.days.isEmpty, "put back as the calendar has it: nothing left to write down")
+    }
+
+    func testACompetitionTakenOutOfTheCalendarStaysOutAndComesBack() {
+        var week = LivingWeek()
+        week.setGame(true, on: dates[3], calendar: calendar)
+        week.link(team())
+        XCTAssertTrue(week.games.isEmpty, "drawn before and in the calendar: one competition")
+        week.toggle(.game, on: dates[3], calendar: calendar)
+        XCTAssertFalse(week.hasGame(on: dates[3], calendar: calendar))
+        XCTAssertEqual(week.linked?.skipped, [key(3)])
+        week.link(team())
+        XCTAssertEqual(week.linked?.skipped, [key(3)], "read again: still out")
+        week.toggle(.game, on: dates[3], calendar: calendar)
+        XCTAssertTrue(week.hasGame(on: dates[3], calendar: calendar))
+        XCTAssertTrue(week.games.isEmpty)
+        week.toggle(.game, on: dates[4], calendar: calendar)
+        XCTAssertEqual(LivingSave(week, now: now, calendar: calendar).games, [key(4)])
+    }
+
+    func testWithoutTheCalendarOnlyTheAthletesOwnWordsStay() {
+        var week = LivingWeek()
+        week.toggle(.practice, on: dates[2], calendar: calendar)
+        week.link(team())
+        XCTAssertNil(week.practice(on: dates[2], calendar: calendar), "the calendar has no practice on it")
+        week.toggle(.practice, on: dates[1], calendar: calendar)
+        week.toggle(.practice, on: dates[4], calendar: calendar)
+        week.unlink(calendar: calendar)
+        XCTAssertNil(week.linked)
+        XCTAssertEqual(week.weekly, [6])
+        XCTAssertEqual(week.days, [key(4): .once])
+        XCTAssertTrue(week.allGames.isEmpty)
+    }
+
+    func testASentenceBesideACalendar() {
+        var week = LivingWeek()
+        week.link(team())
+        var said = LivingReading()
+        said.practice = [key(0)]
+        said.off = [key(5)]
+        said.games = [key(3)]
+        week = said.added(to: week, everyWeek: false, calendar: calendar)
+        XCTAssertEqual(week.days, [key(0): .once, key(5): .off])
+        XCTAssertTrue(week.games.isEmpty, "that race is in the calendar already")
+        week = said.added(to: week, everyWeek: true, calendar: calendar)
+        XCTAssertEqual(week.weekly, [4])
+        XCTAssertEqual(week.practice(on: dates[0], calendar: calendar), .once, "said by the athlete, so it counts this week too")
+    }
+
+    func testAKeptTryTakesNothingOverFromTheCalendar() {
+        var week = LivingWeek()
+        week.link(team())
+        week.learn(practice: { $0 == self.key(1) ? false : nil }, competitions: [key(4)], now: now, calendar: calendar)
+        XCTAssertEqual(week.days, [key(1): .off])
+        XCTAssertEqual(week.games, [key(4)], "added while trying")
+        XCTAssertFalse(week.hasGame(on: dates[3], calendar: calendar), "taken out while trying")
+        week.learn(practice: { _ in nil }, competitions: [key(3), key(4)], now: now, calendar: calendar)
+        XCTAssertTrue(week.days.isEmpty)
+        XCTAssertTrue(week.hasGame(on: dates[3], calendar: calendar))
+    }
+
+    func testTheCalendarSurvivesClosingTheAppAndDaysThatAreOver() throws {
+        var week = LivingWeek()
+        week.link(team())
+        week.toggle(.game, on: dates[3], calendar: calendar)
+        week = try JSONDecoder().decode(LivingWeek.self, from: JSONEncoder().encode(week))
+        XCTAssertEqual(week.linked?.name, "Ski team")
+        week.forgetPast(now: dates[4], calendar: calendar)
+        XCTAssertEqual(week.linked?.practice.keys.sorted(), [key(4), key(5), key(6)])
+        XCTAssertEqual(week.linked?.skipped, [])
+        XCTAssertEqual(week.linked?.games.count, 1)
+    }
+
+    func testMaybeTakesNoPracticeOutOfTheCalendar() {
+        var week = LivingWeek()
+        week.setPractice(.unsure, on: dates[2], calendar: calendar)
+        week.link(team())
+        XCTAssertTrue(week.days.isEmpty, "the calendar answered it")
+        week.setPractice(.unsure, on: dates[1], calendar: calendar)
+        XCTAssertEqual(week.practice(on: dates[1], calendar: calendar), .once)
+        week.setPractice(.unsure, on: dates[2], calendar: calendar)
+        week.link(team())
+        XCTAssertEqual(week.practice(on: dates[2], calendar: calendar), .unsure, "asked beside the calendar: still open after reading it again")
+    }
 }

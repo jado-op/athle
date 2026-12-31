@@ -11093,5 +11093,14 @@
  "That's enough for today.": "今日はそれで十分です。",
  "Something hurts, so your next workouts can still change.": "痛む場所があるので、次のワークアウトは変わることがあります。",
  "Because there is training.": "練習があるためです。",
- "Because training is off.": "練習がないためです。"
+ "Because training is off.": "練習がないためです。",
+ "Already in your calendar?": "もうカレンダーに入っていますか？",
+ "Another calendar": "別のカレンダー",
+ "Changes in it arrive by themselves.": "カレンダーの変更は自動で反映されます。",
+ "Don't use it": "使わない",
+ "In your calendar: %@": "カレンダーの予定：%@",
+ "It has no practice in these seven days. Tap the days you practice.": "この7日間に練習の予定はありません。練習する日をタップしてください。",
+ "It has no training in these seven days. Tap the days you train.": "この7日間にトレーニングの予定はありません。トレーニングする日をタップしてください。",
+ "You do another sport too? Set its training days here as well. Later you can add the sport in Me.": "ほかのスポーツもしていますか？そのトレーニング日もここに入れてください。スポーツはあとで「プロフィール」から追加できます。",
+ "You play another sport too? Set its practice days here as well. Later you can add the sport in Me.": "ほかのスポーツもしていますか？その練習日もここに入れてください。スポーツはあとで「プロフィール」から追加できます。"
 }

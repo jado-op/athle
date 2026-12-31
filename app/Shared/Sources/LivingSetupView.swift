@@ -51,8 +51,13 @@ public struct LivingSetupView: View {
             if let days = draft?.practiceWeekdays { week.weekly = Set(days) } else if saved != nil, PracticeSchedule.isSet { week.weekly = PracticeSchedule.weekdays }
             if week.weekly.isEmpty, more?.noFixedDays == true { week.answerNoFixedDays() }
         }
-        // Opened again on another day: what was said about a day that is over goes.
+        // Opened again on another day: what was said about a day that is over goes, and the calendar is read for the new days.
         week.forgetPast(now: .now)
+        if let id = week.linked?.feedID {
+            if let now = SetupCalendars.current(id, athleteID: athlete.id) { week.link(now) } else { week.unlink() }
+        } else if more?.living == nil, saved != nil, let there = SetupCalendars.connected() {
+            week.link(there)
+        }
         _week = State(initialValue: week)
         _said = State(initialValue: more?.said ?? "")
         let known = ExperienceAnswer(draft: draft?.experience) ?? ExperienceAnswer.saved
@@ -85,7 +90,7 @@ public struct LivingSetupView: View {
                 switch page {
                 case .sport: sportPage
                 case .week:
-                    LivingWeekPage(week: $week, said: $said, writtenBusy: $writtenBusy, language: language, sport: sportSlug, onBack: { go(.sport) }, onContinue: { go(.experience) })
+                    LivingWeekPage(week: $week, said: $said, writtenBusy: $writtenBusy, athleteID: athlete.id, language: language, sport: sportSlug, onBack: { go(.sport) }, onContinue: { go(.experience) })
                 case .experience, .place: aroundPage
                 case .join:
                     SetupJoinPage(athlete: athlete, apiClient: apiClient, onBack: { go(.experience) }) {
@@ -108,6 +113,7 @@ public struct LivingSetupView: View {
         }
         .task(id: sportSlug) { await SportPackInstaller.install(slug: sportSlug ?? "core", context: modelContext) }
         .task(id: DeepLinkCenter.shared.pending) { _ = await SetupInvite.lookUp(apiClient) }
+        .task(id: scenePhase) { await readCalendarAgain() }
         .onChange(of: answers) { _, _ in keep() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -190,13 +196,22 @@ public struct LivingSetupView: View {
         _ = savePlan()
     }
 
+    /// The app was opened: what changed in the calendar since is in the week before the plan is built from it. With the plan
+    /// on the page nothing moves under the athlete's eyes; Home reads the calendar again by itself.
+    private func readCalendarAgain() async {
+        guard scenePhase == .active, page != .first, let id = week.linked?.feedID,
+              let new = await SetupCalendars.refresh(id, athleteID: athlete.id),
+              !isOver, page != .first, week.linked?.feedID == id else { return }
+        week.link(new)
+    }
+
     /// "Try a change" was kept: it is saved already, and from now on it is this week's answer too.
     private func learnFromPlan() {
         let kept = LivingWeek.dates(from: .now).map { DayKey.of($0) }
         let all = athlete.competitions.map { (day: DayKey.of($0.date), id: $0.id) }
         // A competition that moved is still ours, on its new day; one added while trying becomes ours.
         var ours: [String: String] = [:]
-        for game in all where games.values.contains(game.id) || kept.contains(game.day) && ours[game.day] == nil { ours[game.day] = game.id }
+        for game in all where games.values.contains(game.id) || kept.contains(game.day) && ours[game.day] == nil && !CalendarSync.isFromCalendar(game.id) { ours[game.day] = game.id }
         games = ours
         week.learn(practice: { PracticeOverride.hasPractice(on: $0) }, competitions: Set(all.map { $0.day }),
                    busy: { day in LivingWeek.date(day).map { BusyDays.contains($0) } ?? false })
@@ -238,6 +253,7 @@ public struct LivingSetupView: View {
             modelContext.insert(game)
             games[day] = game.id
         }
+        SetupCalendars.connect(week, athlete: athlete, context: modelContext)
     }
 
     // MARK: The draft
@@ -267,7 +283,7 @@ public struct LivingSetupView: View {
         draft.experience = experience?.draft
         draft.equipment = place == nil ? nil : equipment.sorted()
         // The setup from before opens with the same days should this one be switched off in between.
-        draft.practiceWeekdays = week.knowsPractice ? week.weekly.sorted() : nil
+        draft.practiceWeekdays = week.weeklyAnswer?.sorted()
         SetupDraftStore.save(draft)
         var more = SetupWeekDraft(athleteID: athlete.id)
         more.place = place?.rawValue
@@ -308,6 +324,7 @@ public struct LivingSetupView: View {
         isOver = true
         SetupDraftStore.clear()
         SetupWeekDraft.clear()
+        SetupCalendars.clear()
         SetupGate.close()
     }
 }
@@ -329,6 +346,7 @@ struct LivingWeekPage: View {
     @Binding var said: String
     /// The days off this setup put in itself (`LivingSetupView`).
     @Binding var writtenBusy: [String]
+    let athleteID: String
     let language: SportLanguage
     let sport: String?
     let onBack: () -> Void
@@ -343,10 +361,12 @@ struct LivingWeekPage: View {
     /// Words whose question was answered with "Not right" or "OK": Continue doesn't ask about them a second time.
     @State private var closedText = ""
     @State private var showsHelp = false
+    @State private var picksCalendar = false
     @State private var editing: LivingWeek.Brush?
     @State private var picks = 0
     @FocusState private var typing: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var dates: [Date] { LivingWeek.dates(from: .now) }
 
@@ -361,11 +381,20 @@ struct LivingWeekPage: View {
                     withAnimation(.easeOut(duration: 0.2)) { place.scrollTo("living.sayRow", anchor: .bottom) }
                 }
             }
+            .onChange(of: reading == nil) { _, isGone in
+                guard !isGone else { return }
+                // The keyboard goes, the question comes: the page starts at its title again, never half behind the bar.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(350))
+                    guard reading != nil else { return }
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { place.scrollTo("setup.top", anchor: .top) }
+                }
+            }
         }
     }
 
     private var page: some View {
-        SetupScaffold(question: 3, title: "What does your week look like?", line: typeSize.isAccessibilitySize ? "Tap your days." : "Tap your days, or draw across them.",
+        SetupScaffold(question: 3, title: "What does your week look like?", line: reading != nil ? nil : typeSize.isAccessibilitySize ? "Tap your days." : "Tap your days, or draw across them.",
                       button: reading == nil ? "Continue" : "OK",
                       enabled: week.practiceAnswered || isUnread || reading != nil, missing: LivingExample.daysFirst(language),
                       // A question has its own answers, and nothing at the foot competes with them.
@@ -379,6 +408,7 @@ struct LivingWeekPage: View {
                 } else {
                     brushes
                     sentences
+                    calendarRow
                 }
             }
             if reading == nil { own }
@@ -390,6 +420,16 @@ struct LivingWeekPage: View {
             LivingDaysSheet(brush: brush, week: Binding(get: { week }, set: { change($0) }), language: language)
         }
         .sheet(isPresented: $showsHelp) { SupportSheet() }
+        .sheet(isPresented: $picksCalendar) {
+            AddCalendarSheet(sportName: sport.flatMap { allSportsBySlug[$0]?.name } ?? "", startsOnPhone: true) { feed, events in
+                SetupCalendars.pick(feed, events, athleteID: athleteID)
+                var new = week
+                new.unlink()
+                new.link(SetupCalendars.reading(feed, events))
+                change(new)
+                picksCalendar = false
+            }
+        }
     }
 
     /// What was typed is read before the page goes on, also without the arrow: it could be the one sentence that matters.
@@ -529,7 +569,7 @@ struct LivingWeekPage: View {
             }
         }
         // Answers for a week without practice in it. They clear nothing the athlete drew: with days on the page they are gone.
-        if week.weekly.isEmpty, week.days.isEmpty {
+        if week.weekly.isEmpty, week.days.isEmpty, week.linked?.hasPractice != true {
             FitRow(spacing: Space.xs) {
                 ChoicePill(title: "No fixed days", isSelected: week.noFixedDays) {
                     var new = week
@@ -541,6 +581,40 @@ struct LivingWeekPage: View {
                     if new.notSure { new.notSure = false } else { new.answerNotSure() }
                     change(new)
                 }
+            }
+        }
+    }
+
+    // MARK: The calendar that has it already
+
+    /// The one way to fill the week that asks for no day at all, and keeps it right afterwards.
+    @ViewBuilder
+    private var calendarRow: some View {
+        if let linked = week.linked {
+            // One connected before this setup is changed in My week, where it was connected.
+            let isOurs = SetupCalendars.all(athleteID: athleteID).contains { $0.feed.id == linked.feedID }
+            RowGroup {
+                Menu {
+                    Button("Another calendar") { picksCalendar = true }
+                    Button("Don't use it", role: .destructive) {
+                        var new = week
+                        new.unlink()
+                        change(new)
+                    }
+                } label: {
+                    SetupAnswerFace(title: "From your calendar", value: linked.name + "\n" + LivingWords.calendar(linked, language),
+                                    symbol: isOurs ? "chevron.up.chevron.down" : "checkmark")
+                }
+                .disabled(!isOurs)
+                .accessibilityIdentifier("living.calendar.linked")
+            }
+        } else if ScheduleStore.feeds.isEmpty || !SetupCalendars.all(athleteID: athleteID).isEmpty {
+            RowGroup {
+                PlainRow(title: "Already in your calendar?", value: AppLanguage.t("Use it")) {
+                    typing = false
+                    picksCalendar = true
+                }
+                .accessibilityIdentifier("living.calendar")
             }
         }
     }
@@ -748,7 +822,17 @@ struct LivingDaysSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.l) {
-                    if brush == .practice { practice } else { competitions }
+                    if brush == .practice {
+                        practice
+                        // One week holds every sport's days; which sport they belong to is asked nowhere, so it is said here.
+                        Text(language.practice == "training" ? "You do another sport too? Set its training days here as well. Later you can add the sport in Me."
+                                                             : "You play another sport too? Set its practice days here as well. Later you can add the sport in Me.")
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        competitions
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Layout.page)
@@ -764,19 +848,21 @@ struct LivingDaysSheet: View {
         RowGroup {
             ForEach(Array(LivingWeek.dates(from: .now).enumerated()), id: \.element) { index, date in
                 if index > 0 { HomeRule() }
-                let now = week.practice(on: date)
+                let now = week.practice(on: date), covered = week.isCovered(date), planned = week.linked?.practice[DayKey.of(date)] == true
+                // The calendar answers for its days: there it is only "yes, as it says" or "not this time".
+                let options: [LivingWeek.Practice] = !covered ? [.weekly, .once, .unsure, .off] : planned ? [.once, .off] : [.once, .unsure]
                 Menu {
                     Picker(LivingWords.day(date), selection: Binding(get: { now }, set: { new in week.setPractice(new, on: date) })) {
-                        ForEach([LivingWeek.Practice.weekly, .once, .unsure, .off], id: \.self) { option in
-                            Text(LivingWords.often(option)).tag(LivingWeek.Practice?.some(option))
+                        ForEach(options, id: \.self) { option in
+                            Text(LivingWords.often(option, planned: planned)).tag(LivingWeek.Practice?.some(option))
                         }
-                        Text(LivingWords.often(nil)).tag(LivingWeek.Practice?.none)
+                        if !planned { Text(LivingWords.often(nil)).tag(LivingWeek.Practice?.none) }
                     }
                 } label: {
                     HStack(spacing: Space.s) {
                         Text(verbatim: WeekBendView.title(date)).foregroundStyle(AppTheme.ink)
                         Spacer(minLength: Space.xs)
-                        Text(LivingWords.often(now)).foregroundStyle(AppTheme.secondaryText)
+                        Text(LivingWords.often(now, planned: planned)).foregroundStyle(AppTheme.secondaryText)
                         Image(systemName: "chevron.up.chevron.down").font(.footnote).foregroundStyle(AppTheme.mutedText).accessibilityHidden(true)
                     }
                     .font(.body)
@@ -791,7 +877,7 @@ struct LivingDaysSheet: View {
 
     private var competitions: some View {
         VStack(alignment: .leading, spacing: Space.l) {
-            let dates = week.games.sorted().compactMap { LivingWeek.date($0) }
+            let dates = week.allGames.sorted().compactMap { LivingWeek.date($0) }
             if !dates.isEmpty {
                 RowGroup {
                     ForEach(Array(dates.enumerated()), id: \.element) { index, date in
@@ -800,10 +886,12 @@ struct LivingDaysSheet: View {
                             Text(verbatim: WeekBendView.title(date)).font(.body).foregroundStyle(AppTheme.ink)
                             Spacer(minLength: Space.xs)
                             Menu {
-                                Button("Next 4 weeks too") {
-                                    var new = week
-                                    for day in LivingWeek.repeats(of: date, weeks: 5) { new.setGame(true, on: day) }
-                                    week = new
+                                if week.games.contains(DayKey.of(date)) {
+                                    Button("Next 4 weeks too") {
+                                        var new = week
+                                        for day in LivingWeek.repeats(of: date, weeks: 5) { new.setGame(true, on: day) }
+                                        week = new
+                                    }
                                 }
                                 Button("Remove", role: .destructive) { week.setGame(false, on: date) }
                             } label: { CircleIconFace(systemImage: "ellipsis") }
@@ -871,14 +959,22 @@ struct SetupAnswerFace: View {
 // MARK: - Words
 
 extension LivingWords {
-    static func often(_ practice: LivingWeek.Practice?) -> String {
+    /// `planned`: the calendar has a practice that day.
+    static func often(_ practice: LivingWeek.Practice?, planned: Bool = false) -> String {
         switch practice {
+        case .once? where planned: AppLanguage.t("In your calendar")
         case .weekly?: AppLanguage.t("Every week")
         case .once?: AppLanguage.t("Only this week")
         case .unsure?: AppLanguage.t("Not sure yet")
         case .off?: AppLanguage.t("Not this week")
         case nil: AppLanguage.t("No")
         }
+    }
+
+    /// What to expect from the calendar in the week: it keeps the days right, or the practice days are still missing.
+    static func calendar(_ calendar: LivingCalendar, _ language: SportLanguage) -> String {
+        if calendar.hasPractice { return AppLanguage.t("Changes in it arrive by themselves.") }
+        return AppLanguage.t(language.practice == "training" ? "It has no training in these seven days. Tap the days you train." : "It has no practice in these seven days. Tap the days you practice.")
     }
 
     /// The athlete's own words in the quotation marks of the app's language: „…“, «…», 「…」.
@@ -895,9 +991,12 @@ extension LivingWords {
         let dates = LivingWeek.dates(from: .now)
         func days(_ kinds: Set<LivingWeek.Practice>) -> [Date] { dates.filter { week.practice(on: $0).map(kinds.contains) ?? false } }
         var lines: [String] = []
-        let weekly = dates.filter { week.weekly.contains(Calendar.current.component(.weekday, from: $0)) }
-        let once = days([.once]), maybe = days([.unsure]), off = days([.off])
+        // For its days the calendar is the answer, so a weekday it doesn't have isn't listed as one.
+        let weekly = dates.filter { week.weekly.contains(Calendar.current.component(.weekday, from: $0)) && (!week.isCovered($0) || week.days[DayKey.of($0)] == .once) }
+        let planned = dates.filter { week.isFromCalendar($0) }
+        let once = days([.once]).filter { !planned.contains($0) && !weekly.contains($0) }, maybe = days([.unsure]), off = days([.off])
         if weekly.count == 7 { lines.append(tr("Every day")) } else if !weekly.isEmpty { lines.append(tr("Every week: \(shortDays(weekly))")) }
+        if !planned.isEmpty { lines.append(tr("In your calendar: \(shortDays(planned))")) }
         if !once.isEmpty { lines.append(tr("Only this week: \(shortDays(once))")) }
         if !maybe.isEmpty { lines.append(tr("Maybe: \(shortDays(maybe))")) }
         if !off.isEmpty { lines.append(tr("Not this week: \(shortDays(off))")) }
@@ -905,7 +1004,7 @@ extension LivingWords {
     }
 
     /// "Sat, Jan 2, Sat, Jan 9" would read as four things: each date stands on its own line.
-    static func games(_ week: LivingWeek) -> String? { dated(week.games) }
+    static func games(_ week: LivingWeek) -> String? { dated(week.allGames) }
 
     static func busy(_ week: LivingWeek) -> String? { dated(week.busy) }
 

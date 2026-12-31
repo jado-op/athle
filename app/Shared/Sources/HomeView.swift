@@ -1082,7 +1082,7 @@ struct HomeView: View {
             .sorted { $0.startedAt < $1.startedAt }
             .map { session in
                 let title = HealthWorkoutInbox.isImported(session) ? HealthWorkoutInbox.activity(of: session)
-                    : CalendarSource.title(SessionKinds.kind(of: session.clientId) ?? .gym, session)
+                    : CalendarSource.title(SessionKinds.kind(of: session.clientId) ?? .gym, session, words)
                 return HomeExtras.Item(id: session.clientId, title: title, minutes: session.minutes > 0 ? session.minutes : nil)
             }
         if let log = PracticeLogStore.log(on: DayKey.of(.now), sportSlug: athlete.activeSport?.sportSlug) {

@@ -27,6 +27,7 @@ public enum PhoneCalendars {
     /// Asks once; true when the app may read the calendars.
     @MainActor
     public static func requestAccess() async -> Bool {
+        if SampleCalendars.isOn { return true }
         do {
             if #available(iOS 17.0, *) {
                 return try await store.requestFullAccessToEvents()
@@ -40,7 +41,8 @@ public enum PhoneCalendars {
     /// The phone's event calendars, by account, birthdays and holidays left out.
     @MainActor
     public static func choices() -> [Choice] {
-        store.calendars(for: .event)
+        if SampleCalendars.isOn { return SampleCalendars.choices }
+        return store.calendars(for: .event)
             .filter { $0.type != .birthday }
             .map { Choice(id: $0.calendarIdentifier, title: $0.title, account: $0.source?.title ?? "") }
             .sorted { $0.account == $1.account ? $0.title < $1.title : $0.account < $1.account }
@@ -50,6 +52,7 @@ public enum PhoneCalendars {
     @MainActor
     public static func events(for feed: CalendarFeed, now: Date = .now, calendar: Calendar = .current) throws -> [ScheduleEvent] {
         let id = String(feed.url.dropFirst(prefix.count))
+        if SampleCalendars.isOn { return SampleCalendars.events(id, feed: feed, now: now, calendar: calendar) }
         guard let source = store.calendar(withIdentifier: id) else { throw URLError(.fileDoesNotExist) }
         let start = now.addingTimeInterval(-7 * 86_400)
         let end = now.addingTimeInterval(183 * 86_400)

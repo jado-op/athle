@@ -30,6 +30,9 @@ Dominik, 30 December 2026 ([P15](DECISIONS.md)).
 
 > **We want athletes to think, again and again: "Wow. Someone actually thought about that." Complexity is our responsibility. Clarity is the athlete's experience.**
 
+Before we improve something we ask whether it is the right problem: can it be better, can it be left out, is there a fundamentally better way?
+([P16](DECISIONS.md), Dominik, 31 December 2026)
+
 How we work towards it: [the thoughtfulness standard](DESIGN-V9.md#the-thoughtfulness-standard).
 
 ## What we want to connect

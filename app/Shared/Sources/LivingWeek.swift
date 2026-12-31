@@ -35,6 +35,8 @@ public struct LivingWeek: Codable, Equatable, Sendable {
     public var noFixedDays = false
     /// "Not sure yet": the practice days stay a question.
     public var notSure = false
+    /// The calendar the athlete already keeps this in: its days are read, never typed.
+    public var linked: LivingCalendar?
 
     public init() {}
 
@@ -46,11 +48,38 @@ public struct LivingWeek: Codable, Equatable, Sendable {
         return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
     }
 
+    /// The athlete's own word about the day, then their calendar, then the weekly days: the order the planner reads them in
+    /// (`PracticeSchedule.hasPractice`). A practice from the calendar counts for its day and promises nothing about other weeks.
     public func practice(on date: Date, calendar: Calendar = .current) -> Practice? {
-        days[DayKey.of(date, calendar: calendar)] ?? (weekly.contains(calendar.component(.weekday, from: date)) ? .weekly : nil)
+        let key = DayKey.of(date, calendar: calendar)
+        if let said = days[key] { return said }
+        if let there = linked?.practice[key] { return there ? .once : nil }
+        return weekly.contains(calendar.component(.weekday, from: date)) ? .weekly : nil
     }
 
-    public func hasGame(on date: Date, calendar: Calendar = .current) -> Bool { games.contains(DayKey.of(date, calendar: calendar)) }
+    /// What the day is without the athlete's word about it.
+    private func usually(on date: Date, calendar: Calendar) -> Bool {
+        linked?.practice[DayKey.of(date, calendar: calendar)] ?? weekly.contains(calendar.component(.weekday, from: date))
+    }
+
+    /// The calendar speaks for this day, whether it has a practice on it or not.
+    public func isCovered(_ date: Date, calendar: Calendar = .current) -> Bool { linked?.practice[DayKey.of(date, calendar: calendar)] != nil }
+
+    /// This practice was read from the calendar, and nothing else was said about it.
+    public func isFromCalendar(_ date: Date, calendar: Calendar = .current) -> Bool {
+        let key = DayKey.of(date, calendar: calendar)
+        return days[key] == nil && linked?.practice[key] == true
+    }
+
+    public func hasGame(on date: Date, calendar: Calendar = .current) -> Bool { allGames.contains(DayKey.of(date, calendar: calendar)) }
+
+    /// The athlete's own competitions and the calendar's.
+    public var allGames: Set<String> { games.union(linked?.shownGames ?? []) }
+
+    /// The weekly days as an answer to save; nil when they aren't known, or when a calendar says it and no weekday was named.
+    public var weeklyAnswer: Set<Int>? {
+        !knowsPractice || weekly.isEmpty && !noFixedDays && linked?.hasPractice == true ? nil : weekly
+    }
 
     public func has(_ brush: Brush, on date: Date, calendar: Calendar = .current) -> Bool {
         switch brush {
@@ -59,22 +88,31 @@ public struct LivingWeek: Codable, Equatable, Sendable {
         }
     }
 
-    public var isEmpty: Bool { weekly.isEmpty && days.isEmpty && games.isEmpty && busy.isEmpty }
+    public var isEmpty: Bool { weekly.isEmpty && days.isEmpty && games.isEmpty && busy.isEmpty && linked == nil }
 
     /// The practice days are known: some were named, or there are none.
     /// One day answered while trying a change doesn't answer the others: "not sure yet" stays until the week is filled in.
-    public var knowsPractice: Bool { noFixedDays || !notSure && (!weekly.isEmpty || days.values.contains { $0 != .unsure }) }
+    public var knowsPractice: Bool { noFixedDays || linked?.hasPractice == true || !notSure && (!weekly.isEmpty || days.values.contains { $0 != .unsure }) }
 
     /// Something was said, even if it is "not sure yet".
     public var isAnswered: Bool { !isEmpty || noFixedDays || notSure }
 
     /// Practice has an answer, "maybe" and "not sure yet" included. A competition alone says nothing about it.
-    public var practiceAnswered: Bool { noFixedDays || notSure || !weekly.isEmpty || !days.isEmpty }
+    public var practiceAnswered: Bool { noFixedDays || notSure || linked?.hasPractice == true || !weekly.isEmpty || !days.isEmpty }
 
     // MARK: Changing it
 
     public mutating func setPractice(_ practice: Practice?, on date: Date, calendar: Calendar = .current) {
         let key = DayKey.of(date, calendar: calendar), weekday = calendar.component(.weekday, from: date)
+        if let there = linked?.practice[key] {
+            // The calendar speaks for this day: only what differs from it is written down.
+            if practice == .weekly { weekly.insert(weekday) }
+            let on = practice == .weekly || practice == .once
+            // "Maybe" about a practice the calendar has takes nothing away from it.
+            days[key] = practice == .unsure ? there ? nil : .unsure : on == there ? nil : on ? .once : .off
+            if practice != nil { said() }
+            return
+        }
         switch practice {
         case nil:
             days[key] = nil
@@ -94,14 +132,14 @@ public struct LivingWeek: Codable, Equatable, Sendable {
 
     /// "Practice on Friday", only this once. A practice that is there every week stays, and is on again if it was off.
     public mutating func addOnce(on date: Date, calendar: Calendar = .current) {
-        let usual = weekly.contains(calendar.component(.weekday, from: date))
+        let usual = usually(on: date, calendar: calendar)
         days[DayKey.of(date, calendar: calendar)] = usual ? nil : .once
         said()
     }
 
     /// "No practice on Friday". It takes out what was there for that day, and never makes Friday a practice day.
     public mutating func skip(on date: Date, calendar: Calendar = .current) {
-        let usual = weekly.contains(calendar.component(.weekday, from: date))
+        let usual = usually(on: date, calendar: calendar)
         days[DayKey.of(date, calendar: calendar)] = usual ? .off : nil
     }
 
@@ -111,21 +149,27 @@ public struct LivingWeek: Codable, Equatable, Sendable {
     /// then this page could take it out.
     public mutating func learn(practice: (String) -> Bool?, competitions: Set<String>, busy: (String) -> Bool = { _ in true }, now: Date = .now, calendar: Calendar = .current) {
         for date in Self.dates(from: now, calendar: calendar) {
-            let key = DayKey.of(date, calendar: calendar), usual = weekly.contains(calendar.component(.weekday, from: date))
+            let key = DayKey.of(date, calendar: calendar), usual = usually(on: date, calendar: calendar)
             switch practice(key) {
             case true?: days[key] = usual ? nil : .once
             case false?: days[key] = usual ? .off : nil
             case nil: if days[key] != .unsure { days[key] = nil }
             }
-            if competitions.contains(key) { games.insert(key) }
+            if competitions.contains(key), linked?.games.contains(key) != true { games.insert(key) }
         }
         games.formIntersection(competitions)
+        // One from the calendar that was taken out while trying stays out, one that was put back is back.
+        if let there = linked?.games { linked?.skipped = there.subtracting(competitions) }
         self.busy = self.busy.filter(busy)
     }
 
     public mutating func setGame(_ on: Bool, on date: Date, calendar: Calendar = .current) {
         let key = DayKey.of(date, calendar: calendar)
-        if on { games.insert(key) } else { games.remove(key) }
+        if linked?.games.contains(key) == true {
+            // It is in the calendar already: never a second one, and taking it out leaves the calendar as it is.
+            if on { linked?.skipped.remove(key) } else { linked?.skipped.insert(key) }
+            games.remove(key)
+        } else if on { games.insert(key) } else { games.remove(key) }
     }
 
     /// Practice comes back every week and a game doesn't, until the athlete says otherwise.
@@ -134,7 +178,7 @@ public struct LivingWeek: Codable, Equatable, Sendable {
         case .practice:
             // A day drawn over again keeps what was already said about it.
             if on, has(.practice, on: date, calendar: calendar) { return }
-            setPractice(on ? .weekly : nil, on: date, calendar: calendar)
+            setPractice(on ? isCovered(date, calendar: calendar) ? .once : .weekly : nil, on: date, calendar: calendar)
         case .game: setGame(on, on: date, calendar: calendar)
         }
     }
@@ -169,6 +213,39 @@ public struct LivingWeek: Codable, Equatable, Sendable {
         days = days.filter { $0.key >= today }
         games = games.filter { $0 >= today }
         busy = busy.filter { $0 >= today }
+        linked?.forgetPast(today: today)
+    }
+
+    // MARK: The calendar the athlete already has
+
+    /// Its days are in the week from now on. What was drawn before and says the same is let go, so no competition is there
+    /// twice; a day off or an extra practice the athlete named for one day stays theirs.
+    public mutating func link(_ new: LivingCalendar) {
+        var new = new
+        let isAgain = linked?.feedID == new.feedID
+        if isAgain, let old = linked { new.skipped = old.skipped.intersection(new.games) }
+        linked = new
+        for (key, there) in new.practice {
+            switch days[key] {
+            case .once? where there, .off? where !there: days[key] = nil
+            // "Not sure" from before is answered by the calendar; said beside it, it stays a question.
+            case .unsure? where there || !isAgain: days[key] = nil
+            default: break
+            }
+        }
+        games.subtract(new.games)
+        if new.hasPractice { said() }
+    }
+
+    /// Without it again: its days go, what the athlete said themselves stays.
+    public mutating func unlink(calendar: Calendar = .current) {
+        guard let old = linked else { return }
+        linked = nil
+        for key in old.practice.keys {
+            guard let said = days[key], let date = Self.date(key, calendar: calendar) else { continue }
+            let usual = weekly.contains(calendar.component(.weekday, from: date))
+            if said == .off && !usual || said == .once && usual { days[key] = nil }
+        }
     }
 
     // MARK: Drawing
@@ -210,7 +287,7 @@ public struct LivingWeek: Codable, Equatable, Sendable {
     public func laterGames(after now: Date, calendar: Calendar = .current) -> [Date] {
         guard let last = Self.dates(from: now, calendar: calendar).last else { return [] }
         let week = DayKey.of(last, calendar: calendar)
-        return games.filter { $0 > week }.sorted().compactMap { Self.date($0, calendar: calendar) }
+        return allGames.filter { $0 > week }.sorted().compactMap { Self.date($0, calendar: calendar) }
     }
 
     public static func date(_ key: String, calendar: Calendar = .current) -> Date? {
@@ -231,6 +308,39 @@ extension LivingWeek {
         busy = try c.decodeIfPresent(Set<String>.self, forKey: .busy) ?? []
         noFixedDays = try c.decodeIfPresent(Bool.self, forKey: .noFixedDays) ?? false
         notSure = try c.decodeIfPresent(Bool.self, forKey: .notSure) ?? false
+        linked = try c.decodeIfPresent(LivingCalendar.self, forKey: .linked)
+    }
+}
+
+/// What a calendar the athlete already keeps says about the next days. Only days and a name are here; the events themselves
+/// stay where every calendar's do (`ScheduleStore`), and nothing is connected before the plan is built.
+public struct LivingCalendar: Codable, Equatable, Sendable {
+    public var feedID: String
+    public var name: String
+    /// The days it speaks for: practice or none. A week without any practice in it isn't covered, as in the plan.
+    public var practice: [String: Bool]
+    /// Every coming day with a competition.
+    public var games: Set<String>
+    /// Competitions the athlete took out: they stay out, also after the next download.
+    public var skipped: Set<String> = []
+
+    public init(feedID: String, name: String, games: [Date], now: Date = .now, calendar: Calendar = .current, practice: (Date) -> Bool?) {
+        self.feedID = feedID
+        self.name = name
+        var covered: [String: Bool] = [:]
+        for date in LivingWeek.dates(from: now, calendar: calendar) { covered[DayKey.of(date, calendar: calendar)] = practice(date) }
+        self.practice = covered
+        let today = calendar.startOfDay(for: now)
+        self.games = Set(games.filter { $0 >= today }.map { DayKey.of($0, calendar: calendar) })
+    }
+
+    public var hasPractice: Bool { practice.values.contains(true) }
+    public var shownGames: Set<String> { games.subtracting(skipped) }
+
+    mutating func forgetPast(today: String) {
+        practice = practice.filter { $0.key >= today }
+        games = games.filter { $0 >= today }
+        skipped = skipped.filter { $0 >= today }
     }
 }
 
@@ -252,7 +362,7 @@ public struct LivingSave: Equatable, Sendable {
         var week = week
         week.forgetPast(now: now, calendar: calendar)
         today = DayKey.of(now, calendar: calendar)
-        weekly = week.knowsPractice ? week.weekly : nil
+        weekly = week.weeklyAnswer
         for (day, practice) in week.days {
             switch practice {
             case .once: overrides[day] = true
