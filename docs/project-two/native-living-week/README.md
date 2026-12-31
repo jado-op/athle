@@ -121,7 +121,12 @@ A separate reviewer agent that had not written it (not an outside professional) 
 | Signing in half way left the picked calendar behind and locked its row | It moves along with the athlete |
 | An account with a calendar, but without a sport yet, was asked for its days; of several calendars only the first was shown | All connected calendars are shown together |
 
+The reviewer read the corrections once more and found seven smaller faults, the first in the correction itself: the athlete's own competition was back in the week, but not in the plan. All corrected:
+the calendar is now saved before the athlete's own competitions, also when the app is left without a practice answer; a "no" that only answered the calendar goes with it; off and on again forgets nothing;
+one taken out by hand stays out; stored practice days are never erased by a calendar; a game hidden in one of two calendars is out of the week too.
+
 A practice or competition **cancelled in the calendar stays cancelled**, also when the athlete had entered the same day themselves before: keeping up with such changes is what the calendar is for.
+Only when the calendar has no practice left in a whole week does the athlete's own word count again, because it then says nothing about that week.
 Left as it is: after one competition was moved by hand, a different one taken out of the calendar can't be put back in the setup. No way through the setup leads there today.
 
 ## What the second pictures showed (30 December 2026)

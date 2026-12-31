@@ -79,7 +79,7 @@ enum SetupCalendars {
         let speaks = feeds.filter { feed in ScheduleStore.imported.byFeed[feed.id]?.contains { [.practice, .game].contains($0.kind) } == true }
         if !speaks.isEmpty { calendar.name = speaks.map(\.name).joined(separator: ", ") }
         // What was taken out of it in the app stays out.
-        calendar.skipped = Set(games(events).filter { day in day.value.allSatisfy(ScheduleStore.hiddenGameIDs.contains) }.keys).intersection(calendar.games)
+        calendar.skipped = hiddenDays(events, hidden: ScheduleStore.hiddenGameIDs).intersection(calendar.games)
         return calendar
     }
 
@@ -97,6 +97,15 @@ enum SetupCalendars {
         return days
     }
 
+    /// Days whose every competition was taken out. Hidden in one calendar = hidden: its copy in another one too, as the plan
+    /// reads it (`CalendarSync.applyGames`).
+    private static func hiddenDays(_ events: [ScheduleEvent], hidden: Set<String>) -> Set<String> {
+        func same(_ event: ScheduleEvent) -> String { "\(event.start.timeIntervalSinceReferenceDate)|\(event.competitionKind)" }
+        let there = events.filter { $0.kind == .game && !$0.cancelled }
+        let gone = Set(there.filter { hidden.contains(CalendarSync.competitionID(for: $0)) }.map(same))
+        return Set(there.map { DayKey.of($0.start) }).subtracting(there.filter { !gone.contains(same($0)) }.map { DayKey.of($0.start) })
+    }
+
     /// Read again when the app is opened: a practice cancelled since is cancelled here too. Out of reach, or no longer allowed:
     /// the last reading stays, as everywhere in the app.
     static func refresh(_ id: String, athleteID: String) async -> LivingCalendar? {
@@ -104,6 +113,34 @@ enum SetupCalendars {
               all(athleteID: athleteID).contains(where: { $0.feed.id == id }) else { return nil }
         pick(picked.feed, events, athleteID: athleteID)
         return reading(picked.feed, events)
+    }
+
+    /// The week's competitions, as competitions: the calendar's first, so one of the athlete's own that comes back when the calendar
+    /// goes finds its day free. `written`: what this setup put in before (day → id); what it has put in now comes back.
+    static func saveGames(_ week: LivingWeek, written: [String: String], sport: String, kind: CompetitionKind, athlete: Athlete, context: ModelContext) -> [String: String] {
+        connect(week, athlete: athlete, context: context)
+        // A competition taken out somewhere else meanwhile isn't ours any more.
+        var games = written.filter { entry in athlete.competitions.contains { $0.id == entry.value && !$0.isDeleted } }
+        let own = Set(games.values)
+        let there = Set(athlete.competitions.filter { !own.contains($0.id) && !$0.isDeleted }.map { DayKey.of($0.date) })
+        let changes = LivingSave(week).gameChanges(written: games, there: there)
+        for id in changes.remove {
+            if let game = athlete.competitions.first(where: { $0.id == id }) { context.delete(game) }
+            games = games.filter { $0.value != id }
+        }
+        // Only another sport changes them: a tournament told while trying a change stays a tournament.
+        for game in athlete.competitions where own.contains(game.id) && !game.isDeleted && game.sportSlug != sport {
+            game.sportSlug = sport
+            game.kind = kind
+        }
+        for day in changes.add {
+            // Midnight = "time not set" everywhere in the app (`GameTime`).
+            guard let date = LivingWeek.date(day) else { continue }
+            let game = Competition(sportSlug: sport, date: date, kind: kind, athlete: athlete)
+            context.insert(game)
+            games[day] = game.id
+        }
+        return games
     }
 
     /// The plan is being built: the calendar in the week is connected, one that was let go is disconnected, and a competition the
@@ -128,8 +165,9 @@ enum SetupCalendars {
             // One the athlete moved to another day is hidden on its old one: it doesn't come back beside itself.
             let moved = athlete.competitions.contains { $0.id.hasPrefix(CalendarSync.movedPrefix) }
             let events = picked.contains { $0.feed.id == linked.feedID } ? imported.byFeed[linked.feedID] ?? [] : connectedEvents()
+            let gone = hiddenDays(events, hidden: hidden)
             for (day, ids) in games(events) {
-                if linked.skipped.contains(day) { hidden.formUnion(ids) } else if !moved, ids.isSubset(of: hidden) { hidden.subtract(ids) }
+                if linked.skipped.contains(day) { hidden.formUnion(ids) } else if !moved, gone.contains(day) { hidden.subtract(ids) }
             }
             if hidden != ScheduleStore.hiddenGameIDs { ScheduleStore.hiddenGameIDs = hidden }
         }

@@ -792,4 +792,50 @@ final class LivingWeekTests: XCTestCase {
         XCTAssertEqual(week.practice(on: last, calendar: calendar), .once)
         XCTAssertEqual(LivingDay.week(week, now: tomorrow, calendar: calendar).last?.practice, .yes)
     }
+
+    func testANoToACalendarsPracticeSaysNothingWithoutIt() {
+        for rest in [[], [6]] as [Set<Int>] {
+            var week = LivingWeek()
+            week.link(team(), calendar: calendar)
+            week.toggle(.practice, on: dates[1], calendar: calendar)
+            XCTAssertEqual(week.days, [key(1): .off])
+            week.link(team(practice: rest), calendar: calendar)
+            week.unlink(calendar: calendar)
+            XCTAssertFalse(week.practiceAnswered, "\(rest): nobody said there are no practice days")
+        }
+    }
+
+    func testOffAndOnAgainForgetsNothingTheAthleteSaid() {
+        var week = LivingWeek()
+        week.setPractice(.once, on: dates[1], calendar: calendar)
+        week.setGame(true, on: dates[3], calendar: calendar)
+        let own = week
+        week.link(team(), calendar: calendar)
+        for _ in 0..<2 {
+            week.toggle(.practice, on: dates[1], calendar: calendar)
+            week.toggle(.game, on: dates[3], calendar: calendar)
+        }
+        week.unlink(calendar: calendar)
+        XCTAssertEqual(week, own)
+    }
+
+    func testWhatWasTakenOutAfterTheCalendarCancelledItStaysOut() {
+        var week = LivingWeek()
+        week.setPractice(.once, on: dates[1], calendar: calendar)
+        week.setGame(true, on: dates[3], calendar: calendar)
+        week.link(team(), calendar: calendar)
+        var skippedFirst = week
+        week.link(team(practice: [5], games: []), calendar: calendar)
+        for _ in 0..<2 {
+            week.toggle(.practice, on: dates[1], calendar: calendar)
+            week.toggle(.game, on: dates[3], calendar: calendar)
+        }
+        week.unlink(calendar: calendar)
+        XCTAssertTrue(week.days.isEmpty)
+        XCTAssertTrue(week.games.isEmpty)
+        skippedFirst.toggle(.game, on: dates[3], calendar: calendar)
+        skippedFirst.link(team(games: []), calendar: calendar)
+        skippedFirst.unlink(calendar: calendar)
+        XCTAssertTrue(skippedFirst.games.isEmpty)
+    }
 }

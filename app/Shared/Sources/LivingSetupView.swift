@@ -48,7 +48,7 @@ public struct LivingSetupView: View {
         var week = more?.living ?? LivingWeek()
         if more?.living == nil {
             // Half way through the setup from before, or an account that already has its practice days.
-            if let days = draft?.practiceWeekdays { week.weekly = Set(days) } else if saved != nil, PracticeSchedule.isSet { week.weekly = PracticeSchedule.weekdays }
+            if let days = draft?.practiceWeekdays { week.weekly = Set(days) } else if PracticeSchedule.isSet { week.weekly = PracticeSchedule.weekdays }
             if week.weekly.isEmpty, more?.noFixedDays == true { week.answerNoFixedDays() }
         }
         // Opened again on another day: what was said about a day that is over goes, and the calendar is read for the new days.
@@ -191,8 +191,9 @@ public struct LivingSetupView: View {
     private func saveChangedAnswers() {
         guard !isOver, !athlete.isDeleted, !LocalWipe.isWiping, page != .first, athlete.activeSport != nil else { return }
         guard week.practiceAnswered else {
-            // The practice days are open again, so nothing is written over them. A calendar that was taken out goes at once.
-            SetupCalendars.connect(week, athlete: athlete, context: modelContext)
+            // The practice days are open again, so nothing is written over them. The competitions are known, and a calendar that
+            // was taken out goes at once.
+            if let sport { saveGames(sport) } else { SetupCalendars.connect(week, athlete: athlete, context: modelContext) }
             try? modelContext.save()
             return
         }
@@ -235,28 +236,11 @@ public struct LivingSetupView: View {
         for day in off.add + off.remove { if let date = LivingWeek.date(day) { BusyDays.toggle(date) } }
         writtenBusy = Set(writtenBusy).union(off.add).intersection(save.busy).sorted()
 
-        // A competition taken out somewhere else meanwhile isn't ours any more.
-        games = games.filter { entry in athlete.competitions.contains { $0.id == entry.value } }
-        let own = Set(games.values)
-        let there = Set(athlete.competitions.filter { !own.contains($0.id) }.map { DayKey.of($0.date) })
-        let changes = save.gameChanges(written: games, there: there)
-        for id in changes.remove {
-            if let game = athlete.competitions.first(where: { $0.id == id }) { modelContext.delete(game) }
-            games = games.filter { $0.value != id }
-        }
-        // Only another sport changes them: a tournament told while trying a change stays a tournament.
-        for game in athlete.competitions where own.contains(game.id) && game.sportSlug != sport.slug {
-            game.sportSlug = sport.slug
-            game.kind = SetupSave.kind(language)
-        }
-        for day in changes.add {
-            // Midnight = "time not set" everywhere in the app (`GameTime`).
-            guard let date = LivingWeek.date(day) else { continue }
-            let game = Competition(sportSlug: sport.slug, date: date, kind: SetupSave.kind(language), athlete: athlete)
-            modelContext.insert(game)
-            games[day] = game.id
-        }
-        SetupCalendars.connect(week, athlete: athlete, context: modelContext)
+        saveGames(sport)
+    }
+
+    private func saveGames(_ sport: SportInfo) {
+        games = SetupCalendars.saveGames(week, written: games, sport: sport.slug, kind: SetupSave.kind(language), athlete: athlete, context: modelContext)
     }
 
     // MARK: The draft
