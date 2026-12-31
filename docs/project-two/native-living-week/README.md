@@ -215,6 +215,13 @@ Two more on the page "What's different?":
   kept apart from the page, which could open before it arrived. "Practice is off", "Match is off" and a moved match took the same way.
   Now it travels with the page. The sport settings (position or season) were built the same way and are changed too.
 
+- **The card is right the moment a change is kept.** The pictures showed it: the preview promised "Stretching, 8 min", and after "Use this
+  plan" the Workout page said "Rest day. Nothing to do." until the app was opened again. Read from the code: a page that closes runs the
+  code it was opened with, so Workout and Home worked today out with the week from before the change. The pictures opened the page in a way only
+  tests use; practice days, equipment and competitions opened from the Workout page close the same way, so they could show it too (not
+  tried one by one). Workout, Home and the calendar now read the one current plan and keep no copy. A new tap-through test compares the
+  card right after keeping with the card after a restart.
+
 ## Known limits
 
 - Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page with the days now says where the other sport's days go.

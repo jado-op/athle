@@ -97,6 +97,41 @@ final class DayChangeUITests: XCTestCase {
         XCTAssertFalse(again.exists)
     }
 
+    /// What stands on the Workout page the moment a change is kept is what stands there after a restart. The page once said
+    /// "Rest day" over the stretching that had just been accepted: closing the sheet read the week from before the change.
+    func testTheCardIsRightTheMomentAChangeIsKept() {
+        var app = launch(["-demoWell", "-tab", "workout", "-sheet", "dayPreview"])
+        let keep = app.buttons["day-change-keep"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: 40), "no comparison; on screen: \(onScreen(app))")
+        waitUntilEnabled(keep, "the plan without practice, with 25 minutes and no gym")
+        keep.tap()
+        XCTAssertTrue(keep.waitForNonExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["day-change-undo"].firstMatch.waitForExistence(timeout: 20), "nothing was kept")
+        // The sheet is gone and the card has faded over.
+        Thread.sleep(forTimeInterval: 2)
+        let kept = card(app)
+        screenshot(app, "card-kept")
+
+        app = launch(["-demoWell", "-tab", "workout"])
+        let undo = app.buttons["day-change-undo"].firstMatch
+        XCTAssertTrue(undo.waitForExistence(timeout: 30), "after a restart the change is gone")
+        let restarted = card(app)
+        screenshot(app, "card-after-restart")
+        XCTAssertFalse(restarted.isEmpty, "there is no card; on screen: \(onScreen(app))")
+        XCTAssertEqual(kept, restarted, "the card changed its mind after a restart")
+
+        // The next test starts from the plan as it was.
+        tapAboveTabBar(undo, app)
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 20))
+    }
+
+    /// The words on today's card, in order.
+    private func card(_ app: XCUIApplication) -> [String] {
+        let card = app.descendants(matching: .any)["now.card"].firstMatch
+        guard card.waitForExistence(timeout: 20) else { return [] }
+        return card.staticTexts.allElementsBoundByIndex.map(\.label)
+    }
+
     /// Told in one sentence, kept, then one of the two answers taken back while the other stays.
     func testTellTwoThingsKeepThemThenTakeOneBack() {
         var app = launch(["-tab", "academy", "-sheet", "tell", "-demo.tellText", "The gym is closed and I only have 25 minutes."])

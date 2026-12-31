@@ -57,7 +57,7 @@ public struct MainTabView: View {
     private var tabView: some View {
         TabView(selection: $selectedTab) {
             // Home has the tab bar again (owner, 2026-12-09; the notebook had taken it away on 2026-12-08).
-            HomeView(athlete: athlete, apiClient: apiClient, week: week, selectedTab: $selectedTab, onPlanInputsChanged: regenerate)
+            HomeView(athlete: athlete, apiClient: apiClient, selectedTab: $selectedTab, onPlanInputsChanged: regenerate)
                 .tabItem { Label(AreaNames.home, systemImage: "house.fill") }
                 .tint(AppTheme.accent)
                 .modifier(FloatingTabBarSpace())
@@ -76,7 +76,7 @@ public struct MainTabView: View {
                 .modifier(FloatingTabBarSpace())
                 .tag(AppTab.campus)
 
-            WorkoutTabView(athlete: athlete, apiClient: apiClient, week: week, onPlanInputsChanged: regenerate)
+            WorkoutTabView(athlete: athlete, apiClient: apiClient, onPlanInputsChanged: regenerate)
                 .tabItem { Label(AreaNames.workout, systemImage: "figure.strengthtraining.traditional") }
                 .tint(AppTheme.accent)
                 .modifier(FloatingTabBarSpace())

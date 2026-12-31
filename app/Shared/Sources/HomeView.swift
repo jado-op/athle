@@ -12,9 +12,11 @@ import UIKit
 struct HomeView: View {
     let athlete: Athlete
     let apiClient: APIClient
-    let week: GeneratedWeek?
     @Binding var selectedTab: AppTab
     let onPlanInputsChanged: () -> Void
+    /// This week's plan as it is now, never a copy handed over earlier: a page that closes runs the code it was opened with,
+    /// and read the week from before the change ("Rest day" over the stretching that was just accepted).
+    private var week: GeneratedWeek? { PlanStore.shared.thisWeek }
 
     @Query(sort: \Session.startedAt, order: .reverse) private var allSessions: [Session]
     @AppStorage(CampusProgress.learnedKey) private var campusLearnedRaw = ""

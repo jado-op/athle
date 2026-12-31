@@ -7,8 +7,10 @@ import SwiftUI
 struct WorkoutTabView: View {
     let athlete: Athlete
     let apiClient: APIClient
-    let week: GeneratedWeek?
     let onPlanInputsChanged: () -> Void
+    /// This week's plan as it is now, never a copy handed over earlier: a page that closes runs the code it was opened with,
+    /// and read the week from before the change ("Rest day" over the stretching that was just accepted).
+    private var week: GeneratedWeek? { PlanStore.shared.thisWeek }
 
     @State private var catalogue = Catalogue()
     /// The day as it stands, read once per change and never per redraw.
@@ -125,7 +127,7 @@ struct WorkoutTabView: View {
             }
             .sheet(item: $page, onDismiss: afterPage) { page in view(page) }
             .sheet(isPresented: $navigation.showingCalendar, onDismiss: refresh) {
-                ProgressTabView(athlete: athlete, week: week, onPlanInputsChanged: onPlanInputsChanged)
+                ProgressTabView(athlete: athlete, onPlanInputsChanged: onPlanInputsChanged)
             }
             .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .myWorkouts)
             .fullScreenCover(item: $liveLaunch, onDismiss: refresh) { launch in

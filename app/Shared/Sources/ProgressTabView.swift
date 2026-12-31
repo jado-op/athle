@@ -182,8 +182,9 @@ struct CalendarSource {
 /// ring — then the practice log, what you practised, and the history.
 struct ProgressTabView: View {
     let athlete: Athlete
-    let week: GeneratedWeek?
     let onPlanInputsChanged: () -> Void
+    /// This week's plan as it is now (`WorkoutTabView.week`).
+    private var week: GeneratedWeek? { PlanStore.shared.thisWeek }
 
     @Query(sort: \Session.startedAt, order: .reverse) private var sessions: [Session]
     @State private var zoom: Zoom = .month
