@@ -116,7 +116,10 @@ jobs:
           done
           exit $FAILED
       - uses: actions/upload-artifact@v4
+        id: pictures
         if: always()
+        # A lost connection here is tried once more at the end, which fails when it stays lost.
+        continue-on-error: true
         with:
           name: review-pictures-${{ matrix.name }}
           path: out/
@@ -158,4 +161,12 @@ jobs:
           name: home-audit-${{ matrix.name }}
           path: audit/
           if-no-files-found: ignore
+          retention-days: 14
+      - name: Upload the pictures again when the connection was lost
+        if: ${{ always() && steps.pictures.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: review-pictures-${{ matrix.name }}
+          path: out/
+          overwrite: true
           retention-days: 14
