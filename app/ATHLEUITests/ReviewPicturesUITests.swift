@@ -95,6 +95,14 @@ final class ReviewPicturesUITests: XCTestCase {
         if other.exists { other.tap() }
         Thread.sleep(forTimeInterval: 2)
         pages("en-dark-7-day", 1)
+        // Nothing is marked before a tap, and today can be tapped like any other day.
+        let today = Date.now.formatted(Date.FormatStyle(locale: Locale(identifier: "en_US")).weekday(.wide).month(.wide).day())
+        let cell = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", today)).firstMatch
+        XCTAssertTrue(cell.waitForExistence(timeout: 5), "today isn't in the calendar")
+        if cell.exists { cell.tap() }
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertFalse(app.buttons["Pick a day"].exists, "a tap on today picks nothing")
+        pages("en-dark-7-today", 1)
         let knows = app.switches["I know the start time"].firstMatch
         for _ in 0..<4 where !knows.isHittable { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(knows.isHittable, "no switch for the time")

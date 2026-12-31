@@ -501,6 +501,37 @@ struct AddGameForm: View {
     /// New games start today at the earliest; an existing one can be moved anywhere.
     private var earliestDay: Date { editing == nil ? Calendar.current.startOfDay(for: .now) : .distantPast }
 
+    /// A new game starts with no day marked. The usual calendar marks today by itself and then reports nothing when today is
+    /// tapped, so a game today could not be added.
+    @ViewBuilder private var dayGrid: some View {
+        let picked = Binding(get: { day }, set: { day = $0; dayChosen = true })
+        #if os(iOS)
+        if editing == nil {
+            MultiDatePicker("Day", selection: oneDay, in: earliestDay...)
+        } else {
+            DatePicker("Day", selection: picked, in: earliestDay..., displayedComponents: .date).calendarDatePickerStyle()
+        }
+        #else
+        DatePicker("Day", selection: picked, in: earliestDay..., displayedComponents: .date).calendarDatePickerStyle()
+        #endif
+    }
+
+    /// At most one day: a tap on another one replaces it, a second tap takes it back.
+    private var oneDay: Binding<Set<DateComponents>> {
+        let calendar = Calendar.current
+        return Binding {
+            dayChosen ? [calendar.dateComponents([.calendar, .era, .year, .month, .day], from: day)] : []
+        } set: { days in
+            let dates = days.compactMap { calendar.date(from: $0) }.map { calendar.startOfDay(for: $0) }
+            if let new = dates.first(where: { !dayChosen || !calendar.isDate($0, inSameDayAs: day) }) {
+                day = new
+                dayChosen = true
+            } else if dates.isEmpty {
+                dayChosen = false
+            }
+        }
+    }
+
     /// The next Saturday, Sunday and the Saturday after.
     private var dayOptions: [Date] {
         let calendar = Calendar.current
@@ -621,9 +652,8 @@ struct AddGameForm: View {
                             }
                         }
                         if showGrid || editing != nil {
-                            DatePicker("Day", selection: Binding(get: { day }, set: { day = $0; dayChosen = true }), in: earliestDay..., displayedComponents: .date)
+                            dayGrid
                                 .labelsHidden()
-                                .calendarDatePickerStyle()
                                 .tint(AppTheme.controlOn)
                                 .padding(Layout.tile)
                                 .glassSurface()
