@@ -42,7 +42,7 @@ enum DayFactsBuilder {
         f.workoutDone = TodayEngine.workoutDone(athlete, calendar: calendar)
         f.enoughForToday = PutOff.isSet(.workout, on: now, calendar: calendar)
         f.cantTrain = BusyDays.contains(now, calendar: calendar)
-        f.movedTo = f.cantTrain ? MovedWorkoutStore.today(now, calendar: calendar) : nil
+        f.movedTo = f.cantTrain ? MovedWorkoutStore.today(now, plan: { PlanStore.shared.day(on: $0, calendar: calendar) }, calendar: calendar) : nil
         let today = sessions.filter { calendar.isDate($0.startedAt, inSameDayAs: now) }
         f.somethingHappened = today.contains { $0.endedAt != nil } || TodayEngine.practiceConfirmed(on: now, calendar: calendar)
             || f.games.contains { $0.rated }
@@ -229,9 +229,12 @@ enum MovedWorkoutStore {
         UserDefaults.standard.set(["day": DayKey.of(now, calendar: calendar), "title": moved.title, "date": moved.date], forKey: key)
     }
 
-    static func today(_ now: Date = .now, calendar: Calendar = .current) -> DayFacts.Ahead? {
+    /// Only while the plan still has a workout that day, under the name it has there now: the week can change again after the
+    /// workout moved, and the card never promises a day that is free.
+    static func today(_ now: Date = .now, plan: (Date) -> PlannedDay?, calendar: Calendar = .current) -> DayFacts.Ahead? {
         guard let saved = UserDefaults.standard.dictionary(forKey: key), saved["day"] as? String == DayKey.of(now, calendar: calendar),
-              let date = saved["date"] as? Date, let title = saved["title"] as? String else { return nil }
-        return DayFacts.Ahead(date: date, title: title)
+              let date = saved["date"] as? Date,
+              let workout = plan(date)?.items.first(where: { $0.kind == .workout && $0.state == .planned }) else { return nil }
+        return DayFacts.Ahead(date: date, title: workout.title)
     }
 }

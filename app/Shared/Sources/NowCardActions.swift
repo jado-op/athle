@@ -66,10 +66,26 @@ enum PracticeSkip {
         if Calendar.current.isDateInToday(now) { EveningPractice.setSkipped(true, on: DayKey.of(now), .day) }
     }
 
-    /// Training after all: the schedule counts again.
-    static func undo(on now: Date = .now) {
+    static let withDayKey = "ui.practiceSkippedWithDay"
+
+    /// "Can't train today", with practice or without it. What practice was before is kept, so only this skip is taken back
+    /// with it: a practice the athlete called off on its own stays off.
+    static func cantTrain(skipPractice: Bool, on now: Date = .now) {
         let day = DayKey.of(now)
-        if PracticeOverride.hasPractice(on: day) == false { PracticeOverride.set(nil, on: day) }
+        guard skipPractice else { UserDefaults.standard.removeObject(forKey: withDayKey); return }
+        var before: [String: Any] = ["day": day]
+        if let practice = PracticeOverride.hasPractice(on: day) { before["practice"] = practice }
+        UserDefaults.standard.set(before, forKey: withDayKey)
+        set(on: now)
+    }
+
+    /// Training after all: practice is what it was before "Can't train today" skipped it.
+    static func trainsAfterAll(on now: Date = .now) {
+        defer { UserDefaults.standard.removeObject(forKey: withDayKey) }
+        let day = DayKey.of(now)
+        guard let before = UserDefaults.standard.dictionary(forKey: withDayKey), before["day"] as? String == day,
+              PracticeOverride.hasPractice(on: day) == false else { return }
+        PracticeOverride.set(before["practice"] as? Bool, on: day)
         EveningPractice.setSkipped(false, on: day, .day)
     }
 }

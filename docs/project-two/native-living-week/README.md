@@ -189,6 +189,21 @@ What the pictures showed ([first run](https://github.com/jado-op/athle/actions/r
 The first full UI test run failed on all four tests here: the safety tests before them leave the sample athlete ill for the day, and ATHLE rightly starts no
 workout for an ill athlete. The tests now ask for a healthy sample athlete (`-demoWell`, only together with `-demoData`); the safety rule is unchanged.
 
+## What the athlete said stays said (31 December 2026)
+
+Four places where the app forgot or undid something the athlete had told it. All were found by reading the code, not by an athlete.
+
+| Before | Now |
+|---|---|
+| "25 min, no gym" kept, then another time picked on the workout's page: Undo left the equipment on "none" | Time and equipment are taken back each on its own; the time said last stays |
+| Two days without equipment inside "only dumbbells this week": Undo could not bring the dumbbells back | The note comes back whole |
+| "I can train after all" brought back a practice the athlete had called off separately | Only a practice that "Can't train today" itself had skipped comes back, as it was before |
+| "OK. Moved to Thursday: Legs." stayed after Thursday had changed | Said only while Thursday still has a workout, with the name it has there now |
+
+The line "Changed today" used to be corrected by hand from each page that could contradict it, and pages were missing (the week,
+the list of remembered notes). It now reads the answers themselves, so whatever no longer counts leaves the line by itself. Two
+special cases in the code went with it. Still open: a competition in that line is only checked at the Undo.
+
 ## Known limits
 
 - Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page with the days now says where the other sport's days go.

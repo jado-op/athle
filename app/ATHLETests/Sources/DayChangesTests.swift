@@ -630,26 +630,102 @@ final class DayChangesTests: XCTestCase {
         XCTAssertNil(PainStore.report())
     }
 
-    /// "Back to normal" on Change today ends what was kept on the live page too: no line says "Can't train" any more.
+    /// The time as a workout's own page says it: the notes for today go, a new one comes.
+    private func timeOnTheWorkoutPage(_ minutes: Int?) {
+        for event in told(.time, on: .now) { AthleteContextStore.remove(event.id) }
+        guard let minutes else { return }
+        AthleteContextStore.add(AthleteContextEvent(from: day(0), until: day(0), kind: .time, source: .tellATHLE, reported: ["Time"], minutes: minutes))
+    }
+
     /// A time told again elsewhere is the later word: the line stops naming the kept one, everything else stays.
     func testATimeSaidElsewhereLeavesTheKeptLine() throws {
         _ = try athlete()
         DayChanges.keep([DayChange(.minutes(25), day: day(0)), DayChange(.noGym, day: day(0))])
-        DayChanges.timeSaidElsewhere()
+        timeOnTheWorkoutPage(40)
         XCTAssertEqual(DayChanges.last?.changes.map(\.what), [.noGym])
         DayChanges.keep([DayChange(.minutes(30), day: day(0))])
-        DayChanges.timeSaidElsewhere()
-        XCTAssertEqual(DayChanges.records.count, 1, "a record that only said the time is gone")
+        timeOnTheWorkoutPage(nil)
+        XCTAssertEqual(DayChanges.last?.changes.map(\.what), [.noGym], "a change that only said the time is gone")
     }
 
+    /// "Only dumbbells this week", then "25 min, no gym" today, then another time on the workout's page: Undo still brings the
+    /// dumbbells back, and the time said last stays.
+    func testUndoBringsTheEquipmentBackAfterTheTimeWasSaidAgain() throws {
+        _ = try athlete()
+        AthleteContextStore.add(AthleteContextEvent(createdAt: .now, from: day(0), until: day(4), kind: .equipment, source: .tellATHLE,
+                                                    reported: ["Only dumbbells"], equipment: ["dumbbell"]))
+        for minutes in [40, nil] {
+            DayChanges.keep([DayChange(.minutes(25), day: day(0)), DayChange(.noGym, day: day(0))])
+            XCTAssertEqual(told(.equipment, on: day(0)).map(\.equipment), [["none"]])
+            timeOnTheWorkoutPage(minutes)
+            DayChanges.takeBack(try XCTUnwrap(DayChanges.last))
+            for offset in 0...4 { XCTAssertEqual(told(.equipment, on: day(offset)).map(\.equipment), [["dumbbell"]], "after undo, day +\(offset)") }
+            XCTAssertEqual(told(.time, on: day(0)).map(\.minutes), minutes.map { [$0] } ?? [], "undo went over the later time")
+            XCTAssertFalse(NoGymDays.contains(.now))
+            XCTAssertNil(DayChanges.last)
+        }
+    }
+
+    /// Two days in a row inside a longer note: the second cuts what the first left over, and Undo still puts the note back whole.
+    func testUndoOfTwoDaysInsideALongerNote() throws {
+        _ = try athlete()
+        AthleteContextStore.add(AthleteContextEvent(createdAt: .now, from: day(0), until: day(4), kind: .equipment, source: .tellATHLE,
+                                                    reported: ["Only dumbbells"], equipment: ["dumbbell"]))
+        DayChanges.keep([DayChange(.equipment(["none"]), day: day(1)), DayChange(.equipment(["none"]), day: day(2))])
+        for offset in 0...4 {
+            XCTAssertEqual(told(.equipment, on: day(offset)).map(\.equipment), [(1...2).contains(offset) ? ["none"] : ["dumbbell"]], "day +\(offset)")
+        }
+        XCTAssertTrue(DayChanges.takeBack(try XCTUnwrap(DayChanges.last)))
+        for offset in 0...4 { XCTAssertEqual(told(.equipment, on: day(offset)).map(\.equipment), [["dumbbell"]], "after undo, day +\(offset)") }
+    }
+
+    /// "Back to normal" on Change today ends what was kept on the live page too: no line says "Can't train" any more. Practice
+    /// the athlete called off themselves stays off, and its line stays with its undo.
     func testBackToNormalClearsAKeptCantTrain() throws {
         _ = try athlete()
         DayChanges.keep([DayChange(.cantTrain, day: day(0)), DayChange(.practice(on: false), day: day(0))])
         DayReset.backToNormal()
-        XCTAssertNil(DayChanges.last)
         XCTAssertFalse(BusyDays.contains(.now))
-        XCTAssertFalse(EveningPractice.skipped(on: DayKey.of(.now)))
+        XCTAssertFalse(PracticeSchedule.hasPractice(on: .now), "a cancelled practice came back")
+        XCTAssertEqual(DayChanges.last?.changes.map(\.what), [.practice(on: false)])
+        XCTAssertTrue(DayChanges.takeBack(try XCTUnwrap(DayChanges.last)), "nothing was said again since")
         XCTAssertTrue(PracticeSchedule.hasPractice(on: .now))
+        XCTAssertFalse(BusyDays.contains(.now))
+    }
+
+    /// Practice comes back with "I can train after all" only when "Can't train today" had skipped it, and as it was before.
+    func testTrainingAfterAllBringsBackOnlyThePracticeItSkipped() throws {
+        _ = try athlete()
+        let key = DayKey.of(.now)
+        defer { UserDefaults.standard.removeObject(forKey: PracticeSkip.withDayKey) }
+        for before in [nil, true] as [Bool?] {
+            PracticeOverride.set(before, on: key)
+            PracticeSkip.cantTrain(skipPractice: true)
+            BusyDays.toggle(.now)
+            XCTAssertFalse(PracticeSchedule.hasPractice(on: .now))
+            DayReset.backToNormal()
+            XCTAssertEqual(PracticeOverride.hasPractice(on: key), before)
+            XCTAssertFalse(EveningPractice.skipped(on: key))
+        }
+        // Called off on its own, before "Can't train today".
+        PracticeSkip.set()
+        PracticeSkip.cantTrain(skipPractice: false)
+        BusyDays.toggle(.now)
+        DayReset.backToNormal()
+        XCTAssertFalse(PracticeSchedule.hasPractice(on: .now), "a cancelled practice came back")
+        XCTAssertTrue(EveningPractice.skipped(on: key), "the evening asks about a practice that was off")
+    }
+
+    /// "Moved to Thursday" is said only while Thursday still has a workout, under the name it has there now.
+    func testMovedToIsSaidOnlyWhileItIsTrue() {
+        defer { MovedWorkoutStore.save(nil) }
+        let there = day(2)
+        func planned(_ items: [TrainingCalendar.Item]) -> (Date) -> PlannedDay? { { PlannedDay(date: $0, items: items) } }
+        MovedWorkoutStore.save((date: there, title: "Legs"))
+        XCTAssertEqual(MovedWorkoutStore.today(plan: planned([.init(kind: .workout, state: .planned, title: "Legs")]))?.title, "Legs")
+        XCTAssertEqual(MovedWorkoutStore.today(plan: planned([.init(kind: .workout, state: .planned, title: "Upper body")]))?.title, "Upper body")
+        XCTAssertNil(MovedWorkoutStore.today(plan: planned([.init(kind: .off, state: .planned, title: "Day off")])))
+        XCTAssertNil(MovedWorkoutStore.today(plan: { _ in nil }))
     }
 
     /// Sick, paused, a head injury and pain that stops training never pass through the live page.

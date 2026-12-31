@@ -155,7 +155,7 @@ Every meaningful difference between our branch (`930e734`) and the combined bran
 - Why: Home sometimes said things that were not true, and the check-in button led nowhere on sick or travel days.
 - Real problem: yes.
 - Against our roadmap: none
-- New problems it brings: "OK. Moved to Thursday" can stay visible after it is out of date.
+- New problems it brings: "OK. Moved to Thursday" can stay visible after it is out of date. (Fixed on the task branch, 31 December.)
 - Decision: A coach that gets the day wrong is not believed.
 
 **Check-in and evening bugs** · RETAIN · Check-in · `C01`
@@ -501,6 +501,7 @@ Every meaningful difference between our branch (`930e734`) and the combined bran
 - Against our roadmap: none; this is our signature "Try it before you decide".
 - New problems it brings: Undo can leave the equipment changed after a time change; "Back to normal" can bring back a practice that was cancelled separately.
 - Decision: The best joint result of both sides. Extend the preview to every row and fix the two Undo cases.
+- Since 31 December (task branch): both Undo cases are fixed. Time and equipment are taken back each on its own, and "Back to normal" brings a practice back only when "Can't train today" had skipped it. "Moved to Thursday" is said only while Thursday still has a workout.
 
 **Tab bar with words** · ADAPT · Navigation · `V01 = H2-43`
 

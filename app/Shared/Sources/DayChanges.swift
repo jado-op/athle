@@ -199,10 +199,11 @@ enum DayChanges {
         let games = athlete.map { state(of: $0, on: keys) }
         for change in changes { apply(change, athlete: athlete) }
         let known = Set(events.map(\.id)), open = Set(events.filter { $0.status == .open }.map(\.id))
-        let all = AthleteContextStore.all
+        let all = AthleteContextStore.all, added = all.filter { !known.contains($0.id) && $0.status != .superseded }
         var records = Self.records
         records.append(Record(day: DayKey.of(.now), changes: changes, before: before, after: keys.map(DayState.now),
-                              added: all.filter { !known.contains($0.id) }.map(\.id),
+                              // A part another of these answers cut again (two days inside a longer note) is already gone.
+                              added: added.map(\.id), addedTimes: added.filter { $0.kind == .time }.map(\.id),
                               replaced: all.filter { open.contains($0.id) && $0.status == .superseded }.map(\.id),
                               gamesBefore: games, gamesAfter: athlete.map { state(of: $0, on: keys) },
                               minutesBefore: minutesBefore, minutesAfter: minutesAfter))
@@ -322,6 +323,8 @@ enum DayChanges {
         var after: [DayState]
         /// Time and equipment notes it added, and the earlier ones they replaced.
         var added: [UUID]
+        /// Those of `added` that are about time: time and equipment are taken back each on its own (nil: kept before this was noted).
+        var addedTimes: [UUID]?
         var replaced: [UUID]
         /// The competitions of those days before and after (nil: kept before games could be changed here).
         var gamesBefore: [GameState]?
@@ -353,8 +356,39 @@ enum DayChanges {
         set { UserDefaults.standard.set(try? JSONEncoder().encode(Array(newValue.suffix(10))), forKey: key) }
     }
 
-    /// The last thing confirmed today, while it can be taken back.
-    static var last: Record? { records.last }
+    /// The last thing confirmed today, while it can be taken back, with only the answers that still count.
+    static var last: Record? {
+        for record in records.reversed() { if let left = current(record) { return left } }
+        return nil
+    }
+
+    /// `record` without what the athlete said differently since, wherever they said it: read from the answers themselves, so no
+    /// page has to report it here. Nil when nothing of it is left.
+    private static func current(_ record: Record) -> Record? {
+        let left = record.changes.filter { holds($0, in: record) }
+        guard left.count < record.changes.count else { return record }
+        var now = record
+        now.changes = left
+        // How long the workout was is only known for all of it together.
+        now.minutesBefore = nil
+        now.minutesAfter = nil
+        return left.isEmpty ? nil : now
+    }
+
+    private static func holds(_ change: DayChange, in record: Record) -> Bool {
+        func told(_ matches: (AthleteContextEvent) -> Bool) -> Bool {
+            AthleteContextStore.all.contains { $0.status == .open && record.added.contains($0.id) && $0.covers(change.day, calendar: .current) && matches($0) }
+        }
+        return switch change.what {
+        case .practice(let on): PracticeOverride.hasPractice(on: DayKey.of(change.day)) == on
+        case .minutes(let minutes): told { $0.kind == .time && $0.minutes == minutes }
+        case .noGym: NoGymDays.contains(change.day)
+        case .equipment(let tags): told { $0.kind == .equipment && $0.equipment == tags }
+        case .cantTrain: BusyDays.contains(change.day)
+        // Competitions belong to the athlete, not to a day's answers: the undo itself sees whether they changed.
+        case .game, .noGame: true
+        }
+    }
 
     /// "Practice is off · 25 minutes · No gym", with the day when it isn't today.
     static func facts(_ changes: [DayChange], calendar: Calendar = .current) -> String {
@@ -414,44 +448,6 @@ enum DayChanges {
         return whole
     }
 
-    /// The time for today was said again somewhere else: what was kept here no longer names a time. The rest stays, with its undo.
-    static func timeSaidElsewhere() {
-        let today = DayKey.of(.now)
-        let times = Set(AthleteContextStore.all.filter { $0.kind == .time }.map(\.id))
-        records = records.compactMap { record -> Record? in
-            func isTime(_ change: DayChange) -> Bool {
-                if case .minutes = change.what { DayKey.of(change.day) == today } else { false }
-            }
-            guard record.changes.contains(where: isTime) else { return record }
-            var left = record
-            left.changes.removeAll(where: isTime)
-            left.replaced.removeAll(where: times.contains)
-            return left.changes.isEmpty ? nil : left
-        }
-    }
-
-    /// "Back to normal" ended "can't train today" somewhere else: what was kept here no longer says it, nor that practice is off
-    /// (that came back with it). Everything else kept stays, with its undo.
-    static func trainsAfterAll() {
-        let today = DayKey.of(.now)
-        records = records.compactMap { record -> Record? in
-            func over(_ change: DayChange) -> Bool { DayKey.of(change.day) == today && (change.what == .cantTrain || change.what == .practice(on: false)) }
-            guard record.changes.contains(where: { DayKey.of($0.day) == today && $0.what == .cantTrain }) else { return record }
-            var left = record
-            left.changes.removeAll(where: over)
-            if left.changes.isEmpty {
-                putBack(record, athlete: nil)
-                return nil
-            }
-            for index in left.after.indices where left.after[index].day == today && left.before.indices.contains(index) {
-                left.after[index].busy = left.before[index].busy
-                left.after[index].practice = left.before[index].practice
-                left.after[index].skipped = left.before[index].skipped
-            }
-            return left
-        }
-    }
-
     /// The day's answers as they were before `record`, on the copy or for real.
     @discardableResult
     private static func putBack(_ record: Record, athlete: Athlete?) -> Bool {
@@ -463,11 +459,15 @@ enum DayChanges {
             if old.answer != new.answer { if now.answer == new.answer { DayChoiceStore.restore(old.answer, forDay: old.day) } else { whole = false } }
             if old.noGym != new.noGym { if now.noGym == new.noGym { NoGymDays.remove(date) } else { whole = false } }
             if old.skipped != new.skipped { if now.skipped == new.skipped { EveningPractice.setSkipped(old.skipped == true, on: old.day, .day) } else { whole = false } }
-            if old.busy != new.busy { if now.busy == new.busy { BusyDays.toggle(date) } else { whole = false } }
+            if old.busy != new.busy { if now.busy == new.busy { BusyDays.toggle(date) } }
         }
-        let events = AthleteContextStore.all
-        if !record.added.isEmpty {
-            if let back = AthleteContext.takingBack(added: record.added, replaced: record.replaced, in: events) {
+        // Time and equipment each on its own: a time said again since doesn't keep "No gym" from being taken back.
+        let times = Set(record.addedTimes ?? [])
+        for added in [record.added.filter(times.contains), record.added.filter { !times.contains($0) }] where !added.isEmpty {
+            let events = AthleteContextStore.all, aboutTime = times.contains(added[0])
+            let replaced = record.addedTimes == nil ? record.replaced
+                : record.replaced.filter { id in events.contains { $0.id == id && ($0.kind == .time) == aboutTime } }
+            if let back = AthleteContext.takingBack(added: added, replaced: replaced, in: events) {
                 AthleteContextStore.all = back
             } else {
                 whole = false

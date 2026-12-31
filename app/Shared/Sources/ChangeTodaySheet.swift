@@ -204,7 +204,7 @@ struct ChangeTodaySheet: View {
     }
 
     private func cantTrainToday(skipPractice: Bool) {
-        if skipPractice { PracticeSkip.set() }
+        PracticeSkip.cantTrain(skipPractice: skipPractice)
         let before = PlanStore.shared.thisWeek?.sessions.map(\.date) ?? []
         if !BusyDays.contains(.now) { BusyDays.toggle(.now) }
         // The athlete sees where it went right here, so Home doesn't tell it again.
@@ -242,8 +242,7 @@ enum DayReset {
         if BusyDays.contains(.now) {
             BusyDays.toggle(.now)
             MovedWorkoutStore.save(nil)
-            PracticeSkip.undo()
-            DayChanges.trainsAfterAll()
+            PracticeSkip.trainsAfterAll()
         }
     }
 }

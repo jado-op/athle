@@ -275,8 +275,6 @@ struct SessionPreviewSheet: View {
             && Calendar.current.startOfDay(for: event.until ?? event.from) >= today && Calendar.current.startOfDay(for: event.from) <= today {
             AthleteContextStore.remove(event.id)
         }
-        // A time kept on "What's different?" is answered again here, so its line and undo stop naming it.
-        DayChanges.timeSaidElsewhere()
         if let minutes {
             AthleteContextStore.add(AthleteContextEvent(from: today, until: today, kind: .time, source: .tellATHLE,
                                                         reported: [tr("Only \(minutes) min today")], minutes: minutes))
