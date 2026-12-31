@@ -220,6 +220,27 @@ final class LiveQueueTests: XCTestCase {
         XCTAssertEqual(minutes(LiveQueue(items: [item("w", sets: 1, .prep), item("a", sets: 2)])), [])
     }
 
+    /// Practice at a known time is only said when the workout runs into it, with the most that ends before it.
+    func testPracticeIsOnlySaidWhenTheWorkoutRunsIntoIt() throws {
+        let q = long(), now = Date(timeIntervalSince1970: 1_800_000_000), full = Double(q.secondsLeft(.init(nil)) { _ in false })
+        func next(_ starts: [(isGame: Bool, start: Date)], rest: Int = 0) -> LiveQueue.NextUp? {
+            q.nextUp(starts, now: now, restSeconds: rest, .init(nil)) { _ in false }
+        }
+        let soon = now.addingTimeInterval(20 * 60), late = now.addingTimeInterval(full + 3 * 3600)
+        XCTAssertNil(next([]))
+        XCTAssertNil(next([(false, late)]))
+        XCTAssertNil(next([(false, now.addingTimeInterval(-60))]), "practice has begun or is over")
+        XCTAssertNil(next([(false, now.addingTimeInterval(full + 600))]))
+        XCTAssertNotNil(next([(false, now.addingTimeInterval(full + 540))]))
+        let found = try XCTUnwrap(next([(true, late), (false, soon)]))
+        XCTAssertFalse(found.isGame)
+        XCTAssertEqual(found.end, now.addingTimeInterval(full))
+        let fits = try XCTUnwrap(found.fits)
+        XCTAssertLessThanOrEqual(now.addingTimeInterval(Double(short(q, fits).seconds)), soon)
+        // Two minutes: even the shortest doesn't end before it, and nothing is claimed.
+        XCTAssertNil(try XCTUnwrap(next([(false, now.addingTimeInterval(120))])).fits)
+    }
+
     /// A long run is the workout itself on a running day, and the finisher on a strength day.
     func testEnduranceStaysWhereItIsTheWorkout() {
         var run = item("run", sets: 1, .conditioning)

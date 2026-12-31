@@ -11135,5 +11135,9 @@
  "Shorter now · Undo": "Più corto · Annulla",
  "The shortest version takes about %@ min. Done around %@.": "La versione più corta dura circa %@ min. Finisci verso le %@.",
  "What's left takes about %@ min.": "Quello che resta dura circa %@ min.",
- "only %@": "solo %@"
+ "only %@": "solo %@",
+ "%@. This takes until about %@.": "%@. Questo dura fino alle %@ circa.",
+ "Make it shorter": "Accorcialo",
+ "Keep the workout as it is": "Lascia l'allenamento com'è",
+ "How long do you have?": "Quanto tempo hai?"
 }

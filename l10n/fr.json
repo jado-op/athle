@@ -11135,5 +11135,9 @@
  "Shorter now · Undo": "Plus court · Annuler",
  "The shortest version takes about %@ min. Done around %@.": "La version la plus courte dure environ %@ min. Fini vers %@.",
  "What's left takes about %@ min.": "Il reste environ %@ min.",
- "only %@": "seulement %@"
+ "only %@": "seulement %@",
+ "%@. This takes until about %@.": "%@. Ceci dure jusqu'à %@ environ.",
+ "Make it shorter": "Raccourcir",
+ "Keep the workout as it is": "Garder la séance telle quelle",
+ "How long do you have?": "Combien de temps as-tu ?"
 }

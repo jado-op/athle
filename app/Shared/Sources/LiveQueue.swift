@@ -285,6 +285,30 @@ extension LiveQueue {
         return Array(choices.dropFirst(max(0, tooShort.count - 1)))
     }
 
+    /// What comes next today at a known time, when this workout would run into it.
+    public struct NextUp: Equatable, Sendable {
+        public let isGame: Bool
+        public let start: Date
+        /// About when the workout ends as it is now.
+        public let end: Date
+        /// The most that is over before it starts; nil when even the shortest isn't.
+        public let fits: Int?
+    }
+
+    /// The first practice or game still ahead today, only when the workout ends less than ten minutes before it or later.
+    /// Both times are said and the athlete decides: ATHLE doesn't know the way there.
+    public func nextUp(_ starts: [(isGame: Bool, start: Date)], now: Date, restSeconds: Int = 0, _ plan: Plan, loaded: (String) -> Bool) -> NextUp? {
+        guard let next = starts.filter({ $0.start > now }).min(by: { $0.start < $1.start }) else { return nil }
+        let choices = shorterMinutes(plan, loaded: loaded)
+        let end = now.addingTimeInterval(Double(secondsLeft(plan, loaded: loaded) + restSeconds))
+        guard !choices.isEmpty, end > next.start.addingTimeInterval(-600) else { return nil }
+        let fits = choices.last { minutes in
+            let shorter = shortened(to: minutes, plan, loaded: loaded)
+            return shorter.fits && now.addingTimeInterval(Double(shorter.seconds + restSeconds)) <= next.start
+        }
+        return NextUp(isGame: next.isGame, start: next.start, end: end, fits: fits)
+    }
+
     /// The best use of the minutes there are: the least important goes until it fits, then whatever still fits comes back, the
     /// most important first.
     public func shortened(to minutes: Int, _ plan: Plan, loaded: (String) -> Bool) -> Shorter {

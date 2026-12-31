@@ -136,6 +136,9 @@ public struct LiveSessionView: View {
     /// "I'm short on time": the minutes to choose from, worked out when a page that offers it opens.
     @State private var timeChoices: [Int] = []
     @State private var showingShort = false
+    /// Practice or a game today that this workout would run into, and whether the athlete has put that line away.
+    @State private var nextUp: LiveQueue.NextUp?
+    @State private var nextUpClosed = false
     @State private var painSheet: LivePainSheet.Start?
     /// Picked in the pain sheet; acted on once it has gone.
     @State private var painPicked: PainArea?
@@ -230,7 +233,7 @@ public struct LiveSessionView: View {
             saveOpenWorkout()
         }
         .onReceive(NotificationCenter.default.publisher(for: WeeklyPlan.inputsChanged)) { _ in checkAgain() }
-        .onChange(of: queue) { _, _ in saveOpenWorkout() }
+        .onChange(of: queue) { _, _ in saveOpenWorkout(); readNextUp() }
         // Pain stops the clock first; the prompt decides what happens next.
         .onChange(of: painHeard) { _, area in if area != nil { cancelHold() } }
         .onChange(of: session?.persistentModelID) { _, id in SessionLogger.openOnScreen = id }
@@ -364,6 +367,7 @@ public struct LiveSessionView: View {
     private func middle(_ entry: LiveQueue.Entry, picture: Bool) -> some View {
         VStack(alignment: .leading, spacing: Space.s) {
             itemHeader(entry)
+            if let nextUp, !nextUpClosed { nextUpLine(nextUp) }
             figurePanel(entry, picture: picture)
             statusCard(entry)
             if editingDose, !allDone, hold == nil, !findsWeight(entry) {
@@ -1285,6 +1289,7 @@ public struct LiveSessionView: View {
             if wasHeld { Task { await start() } }
         } else {
             recheck()
+            readNextUp()
             if wasHeld, safety?.isBlocked != true { prefill(); setIdleTimerDisabled(true); updateActivity() }
         }
     }
@@ -1425,6 +1430,7 @@ public struct LiveSessionView: View {
         guard safety?.isBlocked != true else { return }
         setIdleTimerDisabled(true)
         updateActivity()
+        readNextUp()
     }
 
     // MARK: - Moving through the list
@@ -1506,9 +1512,56 @@ public struct LiveSessionView: View {
     private var timePlan: LiveQueue.Plan { LiveQueue.Plan(planned?.decision) }
     private func isLoaded(_ slug: String) -> Bool { catalogue.item(slug).map(SessionDuration.isLoaded) ?? false }
 
+    /// The rest between two sets of the same exercise is already in the time that is left; one before the next exercise isn't.
+    private var restOnTop: Int { queue.entries.contains { !$0.isClosed && $0.logged > 0 } ? 0 : restRemaining }
+
     /// Never for a coach's workout: what matters most in it is the coach's call.
     private func readTimeChoices() {
         timeChoices = kind == .coach || safety?.isBlocked == true ? [] : queue.shorterMinutes(timePlan, loaded: isLoaded)
+    }
+
+    /// Read again with every set and when the app comes back: a workout that takes longer than planned runs into practice too.
+    private func readNextUp() {
+        guard isTraining, kind != .coach, safety?.isBlocked != true, !nextUpClosed else { nextUp = nil; return }
+        nextUp = queue.nextUp(DayFactsBuilder.starts(athlete), now: .now, restSeconds: restOnTop, timePlan, loaded: isLoaded)
+    }
+
+    private func nextUpWords(_ next: LiveQueue.NextUp) -> String {
+        let sport = athlete.activeSport ?? athlete.sports.first
+        let words = SportLanguage.of(sport?.sportSlug, format: sport?.formatSlug)
+        let practice = words.practice.prefix(1).uppercased() + words.practice.dropFirst()
+        return tr("\(AppLanguage.t(next.isGame ? words.Event : practice)) at \(DayCard.clock(next.start))")
+    }
+
+    /// One line, only when it matters: both times, and one tap to what fits. Put away with the x, it stays away.
+    private func nextUpLine(_ next: LiveQueue.NextUp) -> some View {
+        HStack(alignment: .center, spacing: Space.xs) {
+            Button { cancelHoldBeforeSwap(); readTimeChoices(); showingShort = true } label: {
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    Text(verbatim: tr("\(nextUpWords(next)). This takes until about \(DayCard.clock(next.end))."))
+                        .foregroundStyle(AppTheme.secondaryText)
+                    Text("Make it shorter")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(AppTheme.ink)
+                }
+                .font(.subheadline)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.pressable)
+            .accessibilityIdentifier("live.nextUp")
+            Button { nextUpClosed = true; nextUp = nil } label: {
+                Image(systemName: "xmark")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.pressable)
+            .accessibilityLabel("Keep the workout as it is")
+        }
     }
 
     /// The clock stops at once; the page comes after the dialog has gone, so it always shows.
@@ -1519,7 +1572,7 @@ public struct LiveSessionView: View {
 
     private var shortOnTimeSheet: some View {
         ShortOnTimeSheet(choices: timeChoices, minutesLeft: max(1, (queue.secondsLeft(timePlan, loaded: isLoaded) + 59) / 60),
-                         restSeconds: restRemaining, name: name,
+                         restSeconds: restOnTop, nextUp: nextUp.map { nextUpWords($0) }, suggested: nextUp?.fits, name: name,
                          shortened: { queue.shortened(to: $0, timePlan, loaded: isLoaded) },
                          onAccept: { showingShort = false; shorten(to: $0) },
                          onFinish: queue.totalLogged > 0 ? { showingShort = false; soon { finishWorkout() } } : nil,
@@ -1534,6 +1587,9 @@ public struct LiveSessionView: View {
         let before = queue
         queue = queue.shortened(to: minutes, timePlan, loaded: isLoaded).queue
         guard queue != before else { return }
+        // Answered: said once, not again a few sets later.
+        nextUpClosed = true
+        nextUp = nil
         if let entry, entry.isClosed, let next = queue.next(after: nil) { move(to: next.id, keepsRest: true) } else { updateActivity() }
         offer(.shorter(before))
     }
@@ -1946,6 +2002,7 @@ public struct LiveSessionView: View {
         clearUndo()
         switch step {
         case .skip(let before), .later(let before, _), .shorter(let before):
+            if case .shorter = step { nextUpClosed = false }
             queue = before
             if let id = before.currentID { move(to: id) }
             recheck()

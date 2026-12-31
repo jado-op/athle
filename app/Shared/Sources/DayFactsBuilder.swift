@@ -128,6 +128,15 @@ enum DayFactsBuilder {
         return practice
     }
 
+    /// Today's practice and games that have a known time and aren't answered yet.
+    static func starts(_ athlete: Athlete, on now: Date = .now, calendar: Calendar = .current) -> [(isGame: Bool, start: Date)] {
+        var minutes = games(athlete, on: now, calendar: calendar).filter { !$0.rated }.compactMap(\.start).map { (isGame: true, minute: $0) }
+        if let practice = practice(athlete, on: now, calendar: calendar), !practice.answered, let start = practice.start { minutes.append((isGame: false, minute: start)) }
+        return minutes.compactMap { entry in
+            calendar.date(bySettingHour: entry.minute / 60, minute: entry.minute % 60, second: 0, of: now).map { (isGame: entry.isGame, start: $0) }
+        }
+    }
+
     static func workout(_ mode: WorkoutMode, _ session: GeneratedSession, catalogue: Catalogue, history: GymHistory? = nil) -> DayFacts.Workout {
         let focus = session.decision?.gymFocus?.shownTitle
         var workout = DayFacts.Workout(

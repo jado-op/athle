@@ -400,6 +400,7 @@
 "%@, today" = "%@, oggi";
 "%@, usually %@" = "%@, di solito %@";
 "%@. Just warm up." = "%@. Solo riscaldamento.";
+"%@. This takes until about %@." = "%@. Questo dura fino alle %@ circa.";
 "%@/%@ · %@ kcal" = "%@/%@ · %@ kcal";
 "%@: %@ hard sets this week." = "%@: %@ serie dure questa settimana.";
 "%@: %@ in %@" = "%@: %@ in %@";
@@ -3144,6 +3145,7 @@
 "How long" = "Per quanto tempo";
 "How long did the Stanford players extend their sleep?" = "Per quanto tempo i giocatori di Stanford hanno allungato il sonno?";
 "How long did you sleep?" = "Quanto hai dormito?";
+"How long do you have?" = "Quanto tempo hai?";
 "How long does progress take?" = "Quanto ci vuole per migliorare?";
 "How long have you done strength training?" = "Da quanto tempo fai allenamento di forza?";
 "How long should a good warm-up take?" = "Quanto dovrebbe durare un buon riscaldamento?";
@@ -3615,6 +3617,7 @@
 "Keep the strength work" = "Mantieni il lavoro di forza";
 "Keep the week steady" = "Mantieni la settimana regolare";
 "Keep the whole workout like this?" = "Tenere tutto l'allenamento così?";
+"Keep the workout as it is" = "Lascia l'allenamento com'è";
 "Keep them going all season, not only in pre-season." = "Mantienili per tutta la stagione, non solo in pre-stagione.";
 "Keep this workout" = "Tieni questo allenamento";
 "Keep training" = "Continua ad allenarti";
@@ -4018,6 +4021,7 @@
 "Make it easier" = "Rendilo più facile";
 "Make it harder" = "Rendilo più difficile";
 "Make it realistic" = "Rendilo realistico";
+"Make it shorter" = "Accorcialo";
 "Make room when the evening winds down and the screen goes off. If your schedule makes that impossible, tell a coach or a parent. It isn't your fault." = "Fai spazio quando la sera si calma e lo schermo si spegne. Se i tuoi orari lo rendono impossibile, dillo a un coach o a un genitore. Non è colpa tua.";
 "Make the easy play." = "Fai la giocata facile.";
 "Make them specific" = "Rendili specifici";
