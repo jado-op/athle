@@ -407,7 +407,9 @@ function build() {
     const content = load('content-en');
     const tc = load(`${lang}.content`);
     const clines = [];
-    for (const key of Object.keys(content)) {
+    // Texts this content no longer has stay in: the server can still send an older pack, and an exercise it calls by its
+    // old name would turn English.
+    for (const key of [...new Set([...Object.keys(content), ...Object.keys(tc)])].sort()) {
       const value = tc[key] ?? t[key];
       if (typeof value !== 'string' || value === '' || value === key && !(key in tc)) continue;
       if (tokens(value) !== tokens(key) || placeholders(value) !== placeholders(key)) { console.error(`${lang} content: tokens differ: ${JSON.stringify(key).slice(0, 80)}`); bad++; continue; }

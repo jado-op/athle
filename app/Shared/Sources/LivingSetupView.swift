@@ -408,7 +408,7 @@ struct LivingWeekPage: View {
         }
         .sheet(isPresented: $showsHelp) { SupportSheet() }
         .sheet(isPresented: $picksCalendar) {
-            AddCalendarSheet(sportName: sport.flatMap { allSportsBySlug[$0]?.name } ?? "", startsOnPhone: true) { feed, events in
+            AddCalendarSheet(sportName: sport.flatMap { allSportsBySlug[$0]?.name } ?? "", sport: sport, words: language, startsOnPhone: true) { feed, events in
                 SetupCalendars.pick(feed, events, athleteID: athleteID)
                 var new = week
                 new.unlink()
@@ -527,7 +527,7 @@ struct LivingWeekPage: View {
 
     @ViewBuilder
     private var sentences: some View {
-        let practice = LivingWords.practice(week), games = LivingWords.games(week), busy = LivingWords.busy(week)
+        let practice = LivingWords.practice(week), games = LivingWords.games(week, language), busy = LivingWords.busy(week)
         if practice != nil || games != nil || busy != nil {
             RowGroup {
                 if let practice {
@@ -992,16 +992,16 @@ extension LivingWords {
     }
 
     /// "Sat, Jan 2, Sat, Jan 9" would read as four things: each date stands on its own line.
-    static func games(_ week: LivingWeek) -> String? { dated(week.allGames) }
+    static func games(_ week: LivingWeek, _ language: SportLanguage) -> String? { dated(week.allGames) { SportCount.events($0, language) } }
 
-    static func busy(_ week: LivingWeek) -> String? { dated(week.busy) }
+    static func busy(_ week: LivingWeek) -> String? { dated(week.busy) { tr("\($0) days") } }
 
-    private static func dated(_ days: Set<String>) -> String? {
+    /// A whole season from a calendar isn't read date by date: how many there are and the next one. A tap shows them all.
+    private static func dated(_ days: Set<String>, count: (Int) -> String) -> String? {
         let dates = days.sorted().compactMap { LivingWeek.date($0) }
-        guard !dates.isEmpty else { return nil }
-        var lines = dates.prefix(3).map(date)
-        if dates.count > 3 { lines.append("+\(dates.count - 3)") }
-        return lines.joined(separator: "\n")
+        guard let first = dates.first else { return nil }
+        if dates.count > 3 { return count(dates.count) + "\n" + tr("Next: \(date(first))") }
+        return dates.map(date).joined(separator: "\n")
     }
 
     static func date(_ date: Date) -> String {
@@ -1031,7 +1031,7 @@ extension LivingWords {
         if let practice = practice(week) { lines.append(practice) }
         else if week.noFixedDays { lines.append(AppLanguage.t("No fixed days")) }
         else if week.notSure { lines.append(AppLanguage.t("Not sure yet")) }
-        if let games = games(week) { lines.append(games) }
+        if let games = games(week, language) { lines.append(games) }
         if let busy = busy(week) { lines.append("\(AppLanguage.t(PlanRecord.cantTrain)): \(busy.replacingOccurrences(of: "\n", with: ", "))") }
         return lines.joined(separator: "\n")
     }

@@ -97,7 +97,7 @@ final class LivingWeekPicturesUITests: XCTestCase {
         reach("living.calendar"); shot("calendar-1-offer"); tap("living.calendar"); wait(1.5); shot("calendar-2-which")
         tapPart("Ski Team 2027"); wait(1.2); shot("calendar-3-found"); tapLabel("Use this calendar"); wait(1.2); shot("calendar-4-line")
         app.swipeDown(velocity: .fast); wait(0.6); shot("calendar-5-week")
-        reach("living.edit.practice"); tap("living.edit.practice"); shot("calendar-6-days"); closeSheet()
+        reach("living.edit.practice"); tap("living.edit.practice"); wait(1.2); shot("calendar-6-days"); closeSheet()
         finish(place: "place.gym"); plan("calendar-7-plan"); home("calendar-8-home")
     }
 

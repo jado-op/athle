@@ -27,6 +27,8 @@
 "20 seconds to 15+ minutes" = "20秒〜15分以上";
 "200 m oval, tight (often banked) bends" = "200mの楕円トラック、きついバンク付きカーブ";
 "2000 m (about 6–8 minutes)" = "2000m（約6〜8分）";
+"2026-12-09T17:32:55.160Z" = "2026-12-09T17:32:55.160Z";
+"2026-12-11T19:06:19.255Z" = "2026-12-11T19:06:19.255Z";
 "20–40 short sprints, most under 20 m" = "20〜40本の短いスプリント、ほとんどが20m未満";
 "20–40+ tackles, rucks and carries (forwards more)" = "20〜40回以上のタックル、ラック、キャリー（フォワードはさらに多い）";
 "21 physically active adult men." = "身体活動の多い成人男性21人。";
@@ -78,6 +80,7 @@
 "7–11 km (high school to college)" = "7〜11km（高校〜大学）";
 "8 hours" = "8時間";
 "8 hours or more" = "8時間以上";
+"800 m–3200 m: speed and a big aerobic engine" = "800m〜3200m：スピードと大きな有酸素エンジン";
 "800 m–3200 m: speed and a lot of endurance" = "800 m–3200 m：スピードと高い持久力";
 "9 hours" = "9時間";
 "9 m line with a goal and a supply of balls." = "9mのラインにゴールとボールの補充を用意。";
@@ -131,6 +134,8 @@
 "A beginner can’t yet see what matters. A question gets you the one cue that prevents a common mistake, before it turns into a habit or a strain." = "初心者には、何が大事なのかまだ見えません。質問をすれば、よくあるミスが癖やケガにつながる前に、それを防ぐための合図を1つ得られます。";
 "A berm on a BMX or pump track." = "BMXまたはパンプトラックのバンク。";
 "A better device doesn’t remove the worry; it gives it a new number." = "良いデバイスを使っても不安は消えません。不安に新しい数字が与えられるだけです。";
+"A big aerobic base, pacing and an efficient stroke." = "大きな有酸素の土台、ペース配分、効率の良いストローク。";
+"A big aerobic base, tempo runs and intervals; strength for durability; eat enough." = "大きな有酸素の土台、テンポ走とインターバル。耐久性のための筋力。しっかり食べること。";
 "A big backswing against a fast serve, which makes you late." = "大きなバックスイングは速いサーブに対して遅れを生みます。";
 "A big backswing, which is too slow for a hands battle." = "大きなバックスイングは、手の攻防には遅すぎます。";
 "A bigger rule than the problem needs; one check at the break may be enough." = "問題に対して大きすぎるルール。休憩時に1回確認するだけで十分かもしれません。";
@@ -281,6 +286,7 @@
 "A friend says they want to quit the team but feel they’d be letting everyone down. What’s the most helpful reply?" = "友だちが、チームをやめたいけれど、みんなをがっかりさせる気がすると言っています。いちばん助けになる返事は何ですか。";
 "A friend’s watch shows an HRV twice as high as yours. They say you should train less until yours catches up. What is true?" = "友だちの腕時計では、HRVがあなたの2倍も高く出ています。その友だちは、あなたの数値が追いつくまでトレーニングを減らすべきだと言います。正しいのはどれですか。";
 "A full field length marked with cones." = "コーンで区切った、フィールドの全長。";
+"A full tournament day can mean pools in the morning and elimination rounds late in the afternoon, with long, unpredictable gaps. Pack more than you think you need: sandwiches, fruit, crackers, rice cakes, yogurt, plenty to drink. Eat a little after each bout, have something more substantial if there is a long break, and keep sipping throughout. If you are knocked out early but still have a team event or a later bracket, keep fuelling as if you will compete again." = "大会の1日は、午前中に予選プール、夕方近くに決勝トーナメントがあり、長くて予測できない空き時間が入ることもあります。必要だと思うより多めに持っていきましょう。サンドイッチ、フルーツ、クラッカー、おにぎり、ヨーグルト、飲み物をたっぷり。各試合のあとに少し食べ、長い休憩があるときはもう少ししっかりしたものを食べ、ずっと少しずつ飲み続けます。早い段階で負けても、団体戦や後のトーナメントがあるなら、また試合に出るつもりで補給を続けましょう。";
 "A game, a test, a hard session" = "試合、テスト、ハードなセッション";
 "A general principle from another team doesn’t know your team’s plan or today’s opponent." = "ほかのチームの一般的な原則は、あなたのチームの戦術も、今日の相手も知りません。";
 "A gentle grassy downhill of 60–100 m." = "60〜100mのゆるやかな芝の下り坂。";
@@ -358,10 +364,12 @@
 "A line of cones down the middle of the rink, 10 feet apart." = "リンクの中央に、10フィート間隔で並べたコーンの列。";
 "A line on the floor, then a low beam as balance improves." = "床の上のライン、バランスが良くなったら低い平均台。";
 "A line on the floor." = "床の上のライン。";
+"A long competition day, two ways" = "大会の長い1日、2通りの過ごし方";
 "A long field-lacrosse wind-up that gets checked in the box." = "ボックスの中でチェックされてしまう、長いフィールドラクロスのワインドアップ。";
 "A long game" = "長い試合";
 "A long indoor-style approach that buries the feet in the sand." = "足が砂に埋まってしまう、長い屋内スタイルの助走。";
 "A long list in the moment tends to crowd the movement." = "長いリストは、その瞬間には動きを押しのけてしまいがちです。";
+"A long meet day, two ways" = "長い大会の1日、2通りの過ごし方";
 "A long nap ending right before you leave for the game." = "試合に向けて出発する直前に終わる長い昼寝。";
 "A long, efficient stroke with good body position saves energy. Drills matter as much as distance." = "体の位置が良い、長く効率的なストロークはエネルギーを節約します。距離と同じくらい、ドリルが大切です。";
 "A loop course after a warm-up." = "ウォームアップのあとの周回コース。";
@@ -449,6 +457,8 @@
 "A number can inform a conversation without becoming the final word on your body." = "数字は、会話の材料になりますが、あなたの体についての最終的な結論になるわけではありません。";
 "A number is worth keeping when it helps a decision you care about, you understand roughly what it measures, and looking at it leaves you calmer or clearer. If it never changes what you do, or you check it again and again and feel worse, it is costing more than it gives. Your coach’s eye, how you move and how you feel are information too." = "数字を取っておく価値があるのは、あなたが気にかけている判断の助けになり、何を測っているのかをおおよそ理解していて、見ると気持ちが落ち着く、またははっきりするときです。何をするかがまったく変わらない、あるいは何度も見て気分が悪くなるなら、得るものより失うもののほうが大きくなっています。コーチの目、動き方、感じ方も、情報です。";
 "A number you look at" = "見ている数字";
+"A one o’clock first pitch, two ways" = "午後1時の試合開始、2通りの過ごし方";
+"A one o’clock tee time, two ways" = "午後1時のティーオフ、2通りの過ごし方";
 "A pace clock and your goal 200 time." = "ペースクロックと、200mの目標タイム。";
 "A pace clock." = "ペースクロック。";
 "A pace you can hold steady beats one that fades over the last third." = "一定に保てるペースは、最後の3分の1で落ちていくペースに勝ります。";
@@ -529,6 +539,9 @@
 "A pre-performance routine" = "パフォーマンス前のルーティン";
 "A pre-performance routine is a short, consistent sequence you go through before a skill or before the {event} itself. Free throw shooters, kickers, servers, pitchers, putters, lifters at the chalk bowl and gymnasts before they salute the judges almost all have one. It works for a simple reason: it gives your attention a familiar track to run on, so the moment feels more like practice and less like a test." = "パフォーマンス前のルーティンとは、スキルの前や{event}そのものの前に行う、短くて一貫した一連の流れです。フリースローのシューター、キッカー、サーバー、ピッチャー、パター、チョークボウルのリフター、審判に礼をする前の体操選手は、ほとんど全員が持っています。理由は単純で、注意に馴染みのレールを与えてくれるので、その瞬間が試験というより練習に近く感じられるからです。";
 "A pre-pitch routine brings you back to the present." = "投球前のルーティンは、今この瞬間に戻してくれます。";
+"A pre-season adductor programme cut groin strains in hockey players." = "プレシーズンの内転筋プログラムで、ホッケー選手の鼠径部の肉離れが減りました。";
+"A proper meal" = "しっかりした食事";
+"A proper meal a few hours before" = "数時間前にしっかりした食事";
 "A proposed definition from a narrative review" = "ナラティブレビューで提案された定義";
 "A pull buoy between the legs (or a float for limb-difference swimmers)." = "脚の間にプルブイ（四肢に違いのあるスイマーの場合はフロート）。";
 "A pull-up bar and a band for assistance if needed." = "チンニングバーと、必要なら補助用のバンド。";
@@ -623,6 +636,7 @@
 "A setter (or coach standing on a box) delivers high sets to position 4." = "セッター（または箱の上に立つコーチ）が、ポジション4に高いトスを上げる。";
 "A setter at target; middle hitter starts at the 3 m line." = "セッターはターゲットに、ミドルヒッターは3mラインからスタート。";
 "A setter in the fifth set" = "第5セットのセッター";
+"A seven o’clock tip-off, two ways" = "午後7時のティップオフ、2通りの過ごし方";
 "A shared room" = "共有の部屋";
 "A shoe brand" = "シューズブランド";
 "A short break helps you start outdoor fresh." = "短い休憩は、屋外を新鮮な気持ちで始める助けになります。";
@@ -690,6 +704,7 @@
 "A straight 60–80 m section." = "まっすぐな60〜80mの区間。";
 "A stretch of soft, level sand at least 20 metres long." = "20メートル以上ある、柔らかくて平らな砂地。";
 "A strip or line; a timer set to three-minute periods." = "ストリップまたはライン。3分ごとに区切るタイマー。";
+"A strong aerobic base lets you recover between sprints, so your 30th burst looks like your first. Small-sided games and intervals build it best." = "しっかりした有酸素の土台があれば、スプリントの合間に回復でき、30本目のダッシュも1本目のように見えます。少人数のゲームとインターバルが、それをもっともよく築きます。";
 "A strong back of the thigh is the key protector." = "太もも裏の強さがいちばんの守りです。";
 "A strong eggbeater keeps you high in the water for shots, blocks and passes. Hip and leg strength help." = "強いエッグビーターは、シュート、ブロック、パスのために水中で高い位置を保ちます。股関節と脚の筋力が助けになります。";
 "A strong eggbeater supports shots and blocks." = "強いエッグビーターは、シュートとブロックを支えます。";
@@ -773,6 +788,7 @@
 "A teammate watches your squat video and says you have a hip problem. Which response fits?" = "チームメイトがあなたのスクワットの動画を見て、股関節に問題があると言います。どの返事が合っていますか。";
 "A teammate who does the prevention warm-up every week gets injured anyway and says it was pointless. What is the better reading?" = "毎週ケガ予防のウォームアップをしているチームメイトが、それでもケガをして、意味がなかったと言います。より良い読み方は何ですか。";
 "A teammate your age is already starting for the senior team. You’re not close. What do you take from it?" = "同じ年ごろのチームメイトが、もう上のチームでスタメンです。あなたは近くにもいません。そこから何を受け取りますか。";
+"A ten o’clock match, two ways" = "午前10時の試合、2通りの過ごし方";
 "A tennis player after a double fault" = "ダブルフォルトのあとのテニス選手";
 "A tennis player misses an easy return and starts replaying the swing. A basketball player loses the ball and stays angry while the other team attacks. In both cases a full technical analysis may help later, but right now it’s badly timed. The job now is picking the next useful action." = "テニス選手が簡単なリターンを外して、スイングを繰り返し思い返し始めます。バスケットボール選手がボールを奪われ、相手が攻めているあいだも怒ったままです。どちらの場合も、完全な技術分析はあとで役立つかもしれませんが、今はタイミングが悪すぎます。今の仕事は、次に役立つ行動を選ぶことです。";
 "A test on a Tuesday" = "火曜日のテスト";
@@ -796,6 +812,7 @@
 "A top-down scene. You have the ball near the middle. A teammate is open to your left. One opponent is closing in from the front. There is a little space ahead." = "真上から見た場面です。あなたは中央付近でボールを持っています。味方が左でフリーです。相手の1人が正面から詰めてきます。前に少しスペースがあります。";
 "A top-down still. A teammate is about to pass to you. Behind you, out of your view, an opponent is closing in from your left. A second teammate is free on your right. There is open space ahead on the right side." = "真上から見た静止画です。味方があなたにパスを出そうとしています。あなたの後ろ、見えないところで、相手が左から詰めてきます。2人目の味方が右でフリーです。右側の前にスペースがあります。";
 "A tournament day, two Sundays" = "大会の日、2回の日曜日";
+"A tournament day, two ways" = "大会の日、2通りの過ごし方";
 "A tournament week" = "大会の週";
 "A tournament weekend, two Mondays" = "大会の週末、2回の月曜日";
 "A towel draped over a low bar or sturdy table edge, holding one end in each hand." = "低いバーまたは頑丈なテーブルの端にタオルをかけ、両手に端を1つずつ持つ。";
@@ -873,6 +890,7 @@
 "About 5–10 seconds" = "約5〜10秒";
 "About 5–10 seconds, with 20–25 s between" = "約5〜10秒、間に20〜25秒";
 "About 7 hours" = "約7時間";
+"About one to two hours before you start, a small top-up of easy carbohydrate keeps you from going into the warm-up already hungry. Think light and simple: a banana, toast with honey or jam, a few crackers, a cereal bar, some dried fruit, a glass of milk. The closer you get to the start, the smaller and plainer it should be. This is not a second meal. It is a little fuel in the tank, and something to stop your stomach rumbling while you warm up and get your head right." = "始める1〜2時間ほど前に、消化のよい炭水化物を少し補給すると、空腹のままウォームアップに入るのを防げます。軽くシンプルなものを考えましょう。バナナ、はちみつやジャムのトースト、クラッカー数枚、シリアルバー、ドライフルーツ、牛乳1杯。スタートに近づくほど、小さく、あっさりしたものにします。これは2回目の食事ではありません。タンクに少し燃料を足し、ウォームアップして気持ちを整えるあいだにお腹が鳴らないようにするためのものです。";
 "About seven" = "約7";
 "About two-thirds" = "約3分の2";
 "Absorb the force" = "力を吸収する";
@@ -896,6 +914,7 @@
 "Acceleration (short sprints), bend running" = "加速（短いスプリント）、カーブ走";
 "Acceleration March" = "アクセラレーションマーチ";
 "Acceleration Wall Drill" = "アクセラレーションウォールドリル";
+"Acceleration and deceleration drills" = "加速と減速のドリル";
 "Acceleration is getting going: the body leans forward, each push sends the ground back, and the steps get longer. In many team sports most sprints never get past this part, so it matters a lot. It depends on strength, power, technique and reacting to what is happening." = "加速とは、動き出すことです。体は前に傾き、1回の蹴りで地面を後ろへ送り、歩幅が伸びていきます。多くのチームスポーツでは、ほとんどのスプリントがこの部分を越えないので、とても重要です。筋力、パワー、技術、そして状況への反応に左右されます。";
 "Acceleration off the shoulder of the last defender and a powerful, repeatable strike." = "最後のディフェンダーの肩口からの加速と、力強く繰り返せるキック。";
 "Acceleration over 10 yards" = "10ヤードの加速";
@@ -973,7 +992,10 @@
 "Adding load only makes sense once you know the body adapts to a stimulus during the recovery after it." = "負荷を増やすことに意味があるのは、体が刺激のあとの回復中に適応すると分かっていてこそです。";
 "Adding too much jumping too fast" = "ジャンプを急に増やしすぎる";
 "Adding weight is earned, not scheduled" = "重さを足すのは、スケジュールではなく、積み重ねで得るもの";
+"Adductor (groin) strength" = "内転筋（鼠径部）の筋力";
 "Adductor Ball Squeeze" = "アダクター・ボール・スクイーズ";
+"Adductor strains are common in hockey. A pre-season adductor programme cut them from 3.2 to 0.7 per 1000 game exposures in pro players." = "ホッケーでは内転筋の肉離れがよく起こります。プロ選手では、シーズン前の内転筋プログラムによって、1000試合出場あたり3.2件から0.7件に減りました。";
+"Adductor strength" = "内転筋の筋力";
 "Ade, 14, has practice on Tuesday and Thursday evenings and a biology test on Friday. On Monday he reads the chapter once. On the bus to practice he writes down the five things he remembers, then checks the book that night and marks two he got wrong. On Wednesday he does it again with the notes closed. It takes less time than rereading the chapter three times, and he knows which parts are still shaky." = "14歳のアデは、火曜と木曜の夜に練習があり、金曜に生物のテストがあります。月曜に章を1回読みます。練習へ向かうバスの中で、覚えていることを5つ書き出し、夜に本で確かめて、間違えた2つに印をつけます。水曜にはノートを閉じてもう一度やります。章を3回読み直すより時間がかからず、まだ怪しいところも分かります。";
 "Ade’s biology test (a made-up example)" = "アデの生物のテスト（作り話の例）";
 "Adjust" = "調整する";
@@ -1013,6 +1035,10 @@
 "Advance-retreat footwork speed" = "アドバンス・リトリートのフットワーク速度";
 "Adverse events rarely reported" = "有害事象はほとんど報告されていません";
 "Aerobic Swim Set" = "有酸素スイムセット";
+"Aerobic base (all events), general strength, technique drills." = "有酸素ベース（全種目）、全身の筋力、技術ドリル。";
+"Aerobic base with repeated bursts" = "繰り返しのバーストを伴う有酸素ベース";
+"Aerobic base, hill strength, pacing" = "有酸素ベース、坂での筋力、ペース配分";
+"Aerobic engine" = "有酸素エンジン";
 "Aerobic fitness and resting heart rate both touch how the heart delivers energy at rest and in effort." = "有酸素能力と安静時心拍数は、どちらも安静時と運動時に心臓がエネルギーを届ける仕組みに関わっています。";
 "Aerobic fitness helps concentration late in long sessions." = "有酸素の体力は、長いセッションの終盤での集中力を助けます。";
 "Aerobic pacing across three disciplines" = "3種目にわたる有酸素のペース配分";
@@ -1041,6 +1067,7 @@
 "After the bias check" = "バイアスのチェックのあと";
 "After the burpees, walk to the line, take one breath and serve aggressively to a target zone." = "バーピーのあと、ラインまで歩き、1回息を吸って、狙ったゾーンへ積極的にサーブを打ちます。";
 "After the game you want to improve. What do you take to your coach?" = "試合のあと、上達したいことがあります。コーチに何を持っていきますか。";
+"After you finish, start refilling. Within about an hour, have a meal or snack with carbohydrate to restock your muscles and some protein to help repair them: a sandwich and milk, yogurt with fruit, rice or pasta with meat, fish, eggs or beans. Keep drinking until your pee is pale again. If you compete again within a day or two, this matters even more, because the next {event} starts with whatever you managed to put back." = "終わったら、補給を始めましょう。1時間ほどのうちに、筋肉を補うための炭水化物と、修復を助けるタンパク質をとれる食事か軽食をとります。サンドイッチと牛乳、フルーツ入りヨーグルト、ご飯やパスタと肉・魚・卵・豆などです。おしっこがまた薄い色になるまで飲み続けます。1〜2日以内にまた競技するなら、これはさらに大切です。次の{event}は、あなたが戻せたものから始まるからです。";
 "After you make a mistake in a {event}, you…" = "{event}でミスをしたあと、あなたは…";
 "After your last {gameCount} {events} you stayed sore for about {sorenessDays}." = "直近の{gameCount}回の{events}のあと、{sorenessDays}ほど筋肉痛が残りました。";
 "Afterwards, note one moment you backed yourself and one thing you will practise next." = "終わったら、自分を信じられた場面を1つと、次に練習することを1つ書き留めます。";
@@ -1092,6 +1119,7 @@
 "All-Out 25s" = "全力25秒";
 "All-out sprint" = "全力スプリント";
 "All-round: passing, attacking from the left and a big arm swing." = "オールラウンド：パス、左からの攻め、大きな腕のスイング。";
+"Almost all aerobic" = "ほぼすべて有酸素";
 "Almost all endurance" = "ほぼすべて持久力";
 "Almost everyone has a side that feels stronger, steadier or more natural. A kicker’s plant leg and kicking leg do different jobs every day; a high jumper always takes off from the same foot. A small difference between the legs is common and isn’t a sign that something is wrong. Whether it matters depends on the task, the size of the difference, whether it shows up again on another day, and what your coach or physio thinks." = "ほとんどの人には、より強い、安定している、自然に感じる側があります。キッカーの軸足と蹴り足は毎日違う仕事をしますし、走り高跳びの選手はいつも同じ足で踏み切ります。左右の脚の小さな差はよくあることで、何かおかしいサインではありません。それが問題になるかどうかは、課題、差の大きさ、別の日にも出るか、そしてコーチやフィジオの見立てによります。";
 "Alpine racing" = "アルペンレース";
@@ -1135,6 +1163,8 @@
 "Amir’s state final (a made-up example)" = "アミールの州決勝（作り話の例）";
 "An 18-hole course or a 3-mile route, carrying your bag and water." = "18ホールのコース、または3マイルのルート。バッグと水を持って。";
 "An 80-metre stretch of grass or track." = "80メートルの芝生またはトラック。";
+"An afternoon session, two ways" = "午後のセッション、2つのやり方";
+"An afternoon start, two ways" = "午後のスタート、2つのやり方";
 "An approach jump is a skill. Train power (jumps, squats) and landing on two feet when you can." = "助走ジャンプは技術です。できるときは、パワー（ジャンプ、スクワット）と両足での着地を鍛えましょう。";
 "An attacker and defender at the wing." = "ウイングでのアタッカーとディフェンダー。";
 "An average across breaks of many lengths" = "さまざまな長さの休憩の平均";
@@ -1147,6 +1177,7 @@
 "An easy, uncrowded groomed run." = "人の少ない、整備された楽なコース。";
 "An effect that looked clear got much smaller when researchers checked for missing studies." = "研究の抜けを確かめると、はっきりして見えた効果がずっと小さくなりました。";
 "An effect that shrank when it was checked" = "確かめたら縮んだ効果";
+"An eleven o’clock race, two ways" = "11時のレース、2つのやり方";
 "An ending doesn’t erase what you built. Fitness, coordination, knowing how to train, being a good teammate, handling nerves: these travel with you into a new sport, a new team, or a life where sport takes a smaller place. Ask what you want to keep, not only what you’re leaving." = "終わりは、積み上げたものを消しません。フィットネス、協調性、トレーニングの仕方を知っていること、よいチームメイトであること、緊張への対処。これらは、新しい競技、新しいチーム、競技が小さくなる生活にも持っていけます。手放すものだけでなく、残したいものも考えましょう。";
 "An endorsement tells you about a deal or a preference, not about the outcome." = "推薦は、取引や好みについて教えてくれるのであって、結果については教えてくれません。";
 "An error is information" = "エラーは情報";
@@ -1183,6 +1214,7 @@
 "An opponent reacts; Teammates move; You choose when and where; Footwork fits what you see" = "相手が反応する、チームメイトが動く、いつどこへ行くかを自分で選ぶ、フットワークは見たものに合わせる";
 "An out-and-back route." = "行って戻ってくるルート。";
 "Ana, 15, went to bed around her usual time on school nights and very late at weekends, then slept until lunchtime. Mondays felt heavy. She didn’t try to match every night. She kept the late Saturday when it mattered to her, got up a little earlier on Sunday and walked the dog in the morning light. Over a few weeks, Mondays felt less like jet lag. Her pattern still wasn’t perfect; it was steadier." = "15歳のアナは、平日の夜はいつもの時間くらいに寝て、週末はとても遅く寝て、昼まで眠っていました。月曜は体が重く感じました。彼女は毎晩をそろえようとはしませんでした。大事な土曜の夜更かしは残し、日曜は少しだけ早く起きて、朝の光の中で犬の散歩をしました。数週間のうちに、月曜は時差ぼけのようには感じなくなりました。パターンはまだ完璧ではありません。でも、より安定しました。";
+"Anaerobic conditioning" = "無酸素のコンディショニング";
 "Anatomy & movement" = "解剖学と動き";
 "Ana’s Mondays (a made-up example)" = "アナの月曜日（作り話の例）";
 "Anchor a band at chest height and hold it with both hands like a sleeve and lapel grip." = "バンドを胸の高さに固定し、柔道の袖と襟の握りのように、両手で持ちます。";
@@ -1316,6 +1348,7 @@
 "Arrowhead Agility Run" = "アローヘッド・アジリティ・ラン";
 "Arrowhead pattern: start line, a centre cone 10 m ahead, a side cone 5 m left and right of it, and a nose cone 5 m beyond centre." = "アローヘッドのパターン：スタートライン、10m先の中央コーン、その左右5mのサイドコーン、中央コーンの5m先のノーズコーン。";
 "Artistic sports give you almost no window. If you fall from beam, stumble on a landing or lose a count, you have seconds before you must carry on, and the judges are still watching. Your in-routine reset is tiny: one breath out, the cue word, and the name of the next element. The full sequence belongs between rotations or before your next routine, where you have time to breathe, anchor and reset properly." = "芸術系の競技には、ほとんど余裕がありません。平均台から落ちる、着地でぐらつく、カウントを見失うなどしても、続けるまで数秒しかなく、ジャッジはまだ見ています。演技中のリセットはごく小さいものです。息を1回吐き、合図の言葉を使い、次の要素の名前を言う。完全な手順は、息を整えて、アンカーを置き、きちんとリセットできる時間のある、ローテーションの間や次の演技の前に行います。";
+"Artistic sports often mean short performances and long waits: rotations in gymnastics, a cheer or dance routine with hours between rounds, an equestrian test or round at a set time later in the day. You won’t eat during a routine, so use the waiting. Sip regularly, and if there is a long gap between rotations or performances, have a small, familiar snack — dried fruit, a few crackers, a banana — then stop about half an hour before you perform so you feel light but not empty." = "芸術系の競技では、演技が短く待ち時間が長いことがよくあります。体操のローテーション、ラウンドのあいだに何時間もあるチアやダンスの演技、あとの時間に決まって行われる馬術の試技など。演技中は食べられないので、待ち時間を使いましょう。こまめに水分をとり、ローテーションや演技のあいだが長いときは、ドライフルーツ、クラッカー数枚、バナナなどの小さくなじみのある軽食をとり、演技の約30分前にやめて、体が軽く、でも空っぽではない状態にします。";
 "As soon as the partner changes level, throw the legs back and drive the hips down to the mat." = "パートナーが姿勢を変えたらすぐに、脚を後ろに投げ出し、腰をマットへ落とします。";
 "As the coach moves the ball between spots, each defender slides to stay between their player and the basket." = "コーチがボールをスポット間で動かすのに合わせて、各ディフェンダーは自分のマークとバスケットの間に入るようスライドします。";
 "As the partner steps, pull them onto their toes in the direction they are moving." = "パートナーが踏み出したら、その動いている方向のつま先立ちになるよう引きます。";
@@ -1425,6 +1458,8 @@
 "Attacker starts with the ball and tries to beat the defender to dribble through the far goal." = "アタッカーはボールを持ってスタートし、ディフェンダーより先に、奥のゴールを抜けるようドリブルします。";
 "Attacker: change speed, not just direction" = "アタッカー：方向だけでなく、速さも変える";
 "Attention under pressure: one useful thing" = "プレッシャー下の注意：役に立つことを1つ";
+"Autumn: aerobic base, strength and technique." = "秋：有酸素ベース、筋力、技術。";
+"Autumn: dryland intensity rises, first on-snow camps." = "秋：陸トレの強度が上がり、最初の雪上合宿。";
 "Autumn: endurance, strength and technique." = "秋：持久力、筋力、技術。";
 "Autumn: training off the snow gets harder, first on-snow camps." = "秋：雪の外でのトレーニングを強め、最初の雪上合宿へ。";
 "Average athlete burnout symptoms, especially a reduced sense of accomplishment and devaluing the sport, rose in studies from 1997 to 2019." = "アスリートのバーンアウトの症状の平均は、特に達成感の低下と競技の軽視が、1997年から2019年の研究で増えていました。";
@@ -1432,6 +1467,7 @@
 "Average them for a fairer score." = "公平なスコアのために、平均する。";
 "Averaging two different recipes gives a number that measures nothing." = "2つの違うレシピを平均しても、何も測れない数字になります。";
 "Avoid overload" = "オーバーロードを避ける";
+"Avoiding the conversation leaves the pain unchecked and the coach guessing." = "話すのを避けると、痛みは確認されないままで、コーチは推測するしかありません。";
 "Away from sport, that is useful. In the middle of a {event} it is badly timed. Under threat, attention narrows. You notice less of what is around you and more of what is inside you: the memory of the error, the tight feeling in your chest, the voice saying “don’t do that again”. Your body joins in too. Muscles tighten, breathing gets shallow and quick, and fine movements get a little less fine — exactly the movements most skills depend on." = "競技を離れれば、それは役に立ちます。でも{event}の最中では、タイミングが悪いです。脅威の下では、注意が狭まります。周りのことをあまり感じず、自分の内側のことを多く感じます。ミスの記憶、胸の緊張、「もうやるな」という声。体も加わります。筋肉がこわばり、呼吸は浅く速くなり、細かい動きが少し雑になります。多くの技術が頼っている、まさにその動きです。";
 "Away trips and strange rooms" = "遠征と慣れない部屋";
 "B-Skip" = "Bスキップ";
@@ -1561,6 +1597,7 @@
 "Band Throw Rotations" = "バンド・スロー・ローテーション";
 "Band Triceps Pressdown" = "バンドトライセプスプレスダウン";
 "Band Woodchop" = "バンド・ウッドチョップ";
+"Band Woodchop (band)" = "バンド・ウッドチョップ（バンド）";
 "Band Wrist Extension" = "バンド・リストエクステンション";
 "Band at draw position; a quiet space." = "バンドをドロー位置に置いて、静かな場所で。";
 "Band-Assisted Nordic Curl" = "バンドアシスト・ノルディックカール";
@@ -1585,6 +1622,8 @@
 "Barbell Back Squat (slow eccentric)" = "バーベル・バックスクワット（ゆっくり下ろす）";
 "Barbell Bent-Over Row" = "バーベル・ベントオーバーロウ";
 "Barbell Front Squat" = "バーベル・フロントスクワット";
+"Barbell Front Squat (bodyweight)" = "バーベル・フロントスクワット（自重）";
+"Barbell Front Squat (double dumbbell)" = "バーベル・フロントスクワット（ダブルダンベル）";
 "Barbell Front Squat (explosive)" = "バーベル・フロントスクワット（爆発的）";
 "Barbell Front Squat (isometric hold)" = "バーベル・フロントスクワット（アイソメトリック保持）";
 "Barbell Front Squat (slow eccentric)" = "バーベル・フロントスクワット（ゆっくり下ろす）";
@@ -1597,7 +1636,9 @@
 "Base strength" = "基礎筋力";
 "Base-running speed" = "ベースランニングのスピード";
 "Baseball" = "野球";
+"Baseball and softball games are long and stop-start, often in the sun, and it is easy to forget to eat or drink because the work comes in bursts. Use the dugout. Take a few sips every half-inning whether or not you feel thirsty. Somewhere in the middle innings, a small snack — a banana, a few crackers, some dried fruit, half a sandwich if the game is long — keeps your concentration and your bat speed from drifting. Doubleheaders need a proper snack between games, not just the leftovers in your bag." = "野球とソフトボールの試合は長く、動いては止まる展開で、日差しの下のことも多く、動きが断続的なので、食べたり飲んだりするのを忘れがちです。ダグアウトを使いましょう。喉が渇いていてもいなくても、半イニングごとに数口飲みます。中盤のどこかで、バナナ、クラッカー数枚、ドライフルーツ、試合が長ければサンドイッチ半分といった小さな軽食をとると、集中力とバットスピードが落ちにくくなります。ダブルヘッダーでは、バッグに残ったものではなく、試合の間にきちんとした軽食が必要です。";
 "Baseball is short, explosive actions — throwing, swinging and sprinting — built on power from turning your body and a healthy arm." = "野球は、投げる、打つ、走るという短く爆発的な動きのスポーツです。体のひねりから生まれるパワーと健康な腕が土台です。";
+"Baseball is short, explosive actions — throwing, swinging and sprinting — built on rotational power and a healthy arm." = "野球は、投げる、振る、走るという短く爆発的な動きでできていて、回旋のパワーと健康な腕が土台です。";
 "Based on what companies publish" = "企業が公表していることに基づく";
 "Baseline with a ball in your lap." = "ボールをひざの上に置いて、ベースラインで。";
 "Baseline; a partner at the kitchen feeds deep returns." = "ベースラインで。パートナーがキッチンから深いリターンを出します。";
@@ -1606,6 +1647,7 @@
 "Basketball" = "バスケットボール";
 "Basketball is jumps, cuts and short sprints over and over — the player who stays explosive in the fourth quarter wins." = "バスケットボールは、ジャンプ、カット、短いスプリントの繰り返しです。第4クォーターでも爆発力を保てる選手が勝ちます。";
 "Bat speed" = "バットスピード";
+"Bat speed and throwing velocity start with the legs and hips rotating. Train rotational throws and lower-body power." = "バットスピードと投球速度は、脚と股関節の回旋から始まります。回旋スロー（投げ）と下半身のパワーを鍛えましょう。";
 "Bat speed and throwing velocity start with the legs and hips turning. Train throws that turn your body, and leg power." = "バットと投球のスピードは、脚と腰の回転から始まります。体をひねる投げと脚のパワーを鍛えましょう。";
 "Be in the air as the setter touches the ball; the setter delivers a quick set to your hand." = "セッターがボールに触れる瞬間に空中にいる。セッターが、あなたの手に素早いセットを出します。";
 "Be patient — wait for the loose touch" = "焦らず、こぼれたタッチを待つ";
@@ -1616,6 +1658,7 @@
 "Beam balance" = "平均台のバランス";
 "Bear Crawl" = "ベアクロール";
 "Bear Crawl Hold" = "ベアクロール・ホールド";
+"Beating a defender is about deceleration and a sharp first step. Train cutting and braking." = "ディフェンダーを抜けるかどうかは、減速と鋭い最初の一歩で決まります。カッティングとブレーキを鍛えましょう。";
 "Beating a defender is about stopping fast and a sharp first step. Train cutting and braking." = "守備を抜くには、素早く止まることと鋭い一歩目です。切り返しとブレーキを練習しましょう。";
 "Because the muscles work hard to stop the trunk from turning against a force, which is what it does in many throws, tackles and landings." = "多くの投げ、タックル、着地で体幹が力に逆らって回転しようとするのを、筋肉が強く働いて止めるからです。";
 "Because usefulness depends on timing: the same exercise can help in a normal week and cost you the day before a game or after a very hard practice." = "役に立つかどうかはタイミング次第だからです。同じエクササイズが、普通の週には助けになり、試合の前日や、とてもきつい練習のあとには、その日を台無しにすることもあります。";
@@ -1627,10 +1670,12 @@
 "Before a big {event} your heart beats faster, your breathing quickens and your hands may feel jittery. Sport psychologists call this arousal: your body revving up for action. It isn’t the enemy. Some arousal sharpens your reactions, lifts your energy and makes you more alert. Athletes who feel completely flat beforehand often perform flat too." = "大きな{event}の前には、心臓が速く打ち、呼吸が速まり、手が震えるように感じることがあります。スポーツ心理学者はこれをアラウザル（覚醒）と呼びます。体が行動に向けて回転数を上げているのです。これは敵ではありません。覚醒は、反応を鋭くし、エネルギーを高め、注意を研ぎ澄ませてくれます。事前にまったく気持ちが平らな選手は、パフォーマンスも平らになりがちです。";
 "Before a serve, a free throw or a start, a lot of athletes let one slow breath out. It isn’t magic, and it isn’t the only way to settle. It’s one option you can carry with you." = "サーブ、フリースロー、スタートの前に、ゆっくり息を1回吐く選手は多くいます。魔法ではないし、落ち着く唯一の方法でもありません。持ち歩ける選択肢の1つです。";
 "Before a tournament your gym sessions may get shorter. That isn’t the plan giving up on you. It’s the plan letting fatigue drain away while you keep what you built." = "大会の前には、ジムのセッションが短くなることがあります。それは計画があなたを見限ったのではありません。身につけたものを保ちながら、疲れを抜くための計画です。";
+"Before a {event}, you usually eat…" = "{event}の前、あなたはたいてい…を食べる";
 "Before adding load, three things should be true. The technique holds on every rep at the target effort, not only on a good day. You have recovered since last time: not still heavy-legged, not short of sleep, not straight after a brutal practice. And the week has room: no tournament, exam crunch or illness in the way. If any gate is closed, holding the load is a good decision, and sometimes stepping back is." = "負荷を足す前に、3つのことが成り立っている必要があります。狙いの強度で、調子のいい日だけでなく毎レップ、フォームが保たれていること。前回から回復していること。脚が重くなく、睡眠が足りていて、きつい練習の直後でもないこと。そしてその週に余裕があること。大会も、試験の追い込みも、病気もないこと。どれか1つでも閉じているなら、負荷を保つのはよい判断で、ときには一歩引くのもよい判断です。";
 "Before an away trip" = "遠征の前に";
 "Before big competitions, athletes did best by doing less while keeping the hard parts." = "大きな大会の前には、きつい部分は残しながら量を減らした選手が、いちばん結果を出しました。";
 "Before choosing how hard, ask what is missing. Your sport and your practices may already give plenty of repeated sprints; a long-distance athlete may already have the aerobic base. Conditioning should fill a real gap in your week, not repeat what practice already gave." = "どのくらいきつくするかを決める前に、足りていないものは何かを考えます。あなたの競技と練習が、すでに繰り返しのスプリントを十分に与えているかもしれません。長距離の選手は、すでに有酸素のベースがあるかもしれません。コンディショニングは、練習がすでに与えてくれたものを繰り返すのではなく、週の中にある本当のすき間を埋めるものであるべきです。";
+"Before competing" = "競技の前に";
 "Before most consumer wearables" = "ほとんどの市販ウェアラブルが出る前";
 "Before practice, say the cue and the reason for it from memory, then check." = "練習の前に、合図とその理由を覚えているとおりに言ってから、確かめます。";
 "Before the break" = "休憩の前";
@@ -1677,8 +1722,11 @@
 "Ben, 17, wrote: “Make the national team.” After an injury, it felt as if his whole definition had broken. His rewrite: “Keep getting faster, be someone teammates rely on, and still enjoy this in five years.” The national team can stay on the list. It just isn’t the whole list anymore." = "17歳のベンは「代表入りする」と書きました。ケガのあと、自分の定義がまるごと壊れたように感じました。書き直した目標は「速くなり続ける。チームメイトに頼られる人になる。5年後もこれを楽しんでいる」。代表入りはリストに残っていてかまいません。ただ、それがリストのすべてではなくなっただけです。";
 "Bench Dips" = "ベンチディップ";
 "Bench Press" = "ベンチプレス";
+"Bench Press (band)" = "ベンチプレス（バンド）";
+"Bench Press (dumbbell)" = "ベンチプレス（ダンベル）";
 "Bench Press (explosive)" = "ベンチプレス（爆発的）";
 "Bench Press (isometric hold)" = "ベンチプレス（アイソメトリック保持）";
+"Bench Press (push-up)" = "ベンチプレス（腕立て）";
 "Bench Press (slow eccentric)" = "ベンチプレス（ゆっくり下ろす）";
 "Bench Press Technique" = "ベンチプレスのテクニック";
 "Bench press and push-ups are popular for a reason: they’re easy to measure and you can see the work. Your shoulders need the opposite direction too." = "ベンチプレスと腕立て伏せが人気なのには理由があります。測りやすく、やった成果が見えるからです。肩には、反対方向の動きも必要です。";
@@ -1719,6 +1767,7 @@
 "Bending the knees to cheat the range." = "膝を曲げて、可動域をごまかしてしまう。";
 "Bending the knees to get the legs up." = "脚を上げようとして、膝を曲げてしまう。";
 "Bent-Over Reverse Fly" = "ベントオーバー・リバースフライ";
+"Bent-Over Reverse Fly (band)" = "ベントオーバー・リバースフライ（バンド）";
 "Ben’s arm (a made-up example)" = "ベンの腕（作り話の例）";
 "Ben’s pre-game (a made-up example)" = "ベンの試合前（作り話の例）";
 "Berm Cornering" = "バーム・コーナリング";
@@ -1790,7 +1839,9 @@
 "Blue-Line Stop-Start Sprints" = "ブルーライン・ストップスタート・スプリント";
 "Board Punch Drill" = "ボード・パンチ・ドリル";
 "Board and mountain sports often give you one big window: the time between runs or attempts. A fall in the first run of a two-run format, or a slip off a boulder problem, leaves you minutes to reset before you go again. Use the ride back up or the rest at the base for the full sequence, then rebuild the plan for the next attempt. During a run itself, keep it to one breath out and the next feature." = "ボードやマウンテン系の競技では、1つの大きな時間があることが多いです。ラン同士やトライの間の時間です。2本制の1本目で転んだり、ボルダー課題から滑り落ちたりしたら、もう一度行くまで数分でリセットすることになります。登り返す道中や、ベースでの休憩を、一連の流れ全体に使い、次のトライの計画を立て直します。ランの最中は、息を1回吐くことと、次のフィーチャーだけにとどめます。";
+"Board and mountain sports run on rounds, runs and heats: a slopestyle run, a surf heat, a climbing round, a BMX moto, with long waits in between. Use the waits. Sip regularly, even in the cold, because cold dulls thirst while you keep losing fluid through breath and sweat. Eat small, familiar snacks between runs or rounds — a sandwich, a banana, crackers, dried fruit — and keep them somewhere they won’t freeze or get squashed. Your last run deserves the same legs as your first." = "ボードやマウンテン系の競技は、ラウンド、ラン、ヒートで進みます。スロープスタイルのラン、サーフのヒート、クライミングのラウンド、BMXのモト。その間には長い待ち時間があります。待ち時間を使いましょう。寒くてもこまめに飲みます。寒さは喉の渇きを鈍らせるのに、息と汗で水分は失われ続けるからです。ランやラウンドの間には、サンドイッチ、バナナ、クラッカー、ドライフルーツのような、小さくなじみのある軽食をとり、凍らず、つぶれない場所に入れておきます。最後のランにも、最初のランと同じ脚を。";
 "Board-Battle Body Position" = "ボードバトルの体の位置";
+"Boards and falls: strengthen the cuff and upper back." = "ボードと転倒：ローテーターカフと背中の上部を強くしましょう。";
 "Boards and falls: strengthen the upper back and the small muscles around the shoulder." = "ボードへの衝突と転倒：背中上部と肩まわりの小さな筋肉を鍛えましょう。";
 "Boast-Drive Pattern" = "ボースト・ドライブ・パターン";
 "Boat feel and timing" = "ボートの感覚とタイミング";
@@ -1908,6 +1959,7 @@
 "Breath control" = "呼吸のコントロール";
 "Breath control failing on direction changes." = "方向転換で、呼吸のコントロールが失われる。";
 "Breath holds can make people dizzy or faint, and in or near water that can be dangerous. Race day is also the worst time to test something new." = "息止めでめまいがしたり気を失ったりすることがあり、水中や水辺では危険になりえます。また、レース当日は新しいことを試すのに最悪のタイミングです。";
+"Breath holds can make people dizzy or faint, and race day is the worst time to test something new." = "息を止めると、めまいや失神につながることがあります。レース当日は、新しいことを試すのにいちばん悪い日です。";
 "Breath support" = "呼吸のサポート";
 "Breathe between arrows" = "矢と矢の間に息をする";
 "Breathe every 3rd or less" = "3回に1回以下の呼吸で";
@@ -1996,6 +2048,7 @@
 "Build smoothly to about 90% speed over 100 m, holding good form." = "100mかけてなめらかに約90%のスピードまで上げ、よいフォームを保ちます。";
 "Build speed over the first 20 m, sprint flat out through the next 20 m, then ease down." = "最初の20mでスピードを上げ、次の20mを全力でスプリントし、それから落とします。";
 "Build speed, turn the back skate perpendicular and slide it out while bending the front knee." = "スピードを上げ、後ろのスケートを直角に向けて滑らせながら、前の膝を曲げます。";
+"Build strength (two to three gym days), aerobic base and sprint mechanics. This is when you get faster." = "筋力（ジムの日を週2〜3日）、有酸素ベース、スプリントの動作をつくります。これが速くなる時期です。";
 "Build strength (two to three gym days), endurance and sprint technique. This is when you get faster." = "筋力（ジム週2〜3日）、持久力、スプリント技術を作ります。速くなるのはこの時期です。";
 "Build strength and new skills with lower routine volume." = "ルーティンの量を減らしながら、筋力と新しいスキルをつくります。";
 "Build the eggbeater, then explode up to get the hips as high out of the water as possible, arm raised." = "エッグビーターをつくり、それから爆発的に上がって、腕を上げた状態で、腰をできるだけ水面の上に出します。";
@@ -2024,6 +2077,7 @@
 "Building the bridge" = "橋をつくる";
 "Builds the engine for recovery" = "回復のためのエンジンをつくる";
 "Bulgarian Split Squat" = "ブルガリアン・スプリットスクワット";
+"Bulgarian Split Squat (bodyweight)" = "ブルガリアン・スプリットスクワット（自重）";
 "Bulgarian Split Squat (explosive)" = "ブルガリアン・スプリットスクワット（爆発的）";
 "Bulgarian Split Squat (isometric hold)" = "ブルガリアン・スプリットスクワット（アイソメトリック保持）";
 "Bulgarian Split Squat (slow eccentric)" = "ブルガリアン・スプリットスクワット（ゆっくり下ろす）";
@@ -2366,6 +2420,8 @@
 "Compete for pucks: effort is a skill." = "パックを奪い合います。努力もスキルです。";
 "Competing" = "競技に出る";
 "Competition Squat Technique" = "競技用スクワットの技術";
+"Competition-day eating sits on top of everyday eating. You are growing, your body is building bone and muscle, and you are training hard. That combination needs a lot of fuel, every day, not just before {events}. Regular meals, a breakfast you actually eat, snacks between school and practice, and plenty of carbohydrate around training are the base everything else is built on. No single meal can make up for a week of running on empty." = "試合当日の食事は、日々の食事の上に成り立ちます。あなたは成長中で、骨と筋肉をつくり、きつい練習をしています。その組み合わせには、{events}の前だけでなく毎日たくさんのエネルギーが必要です。規則正しい食事、ちゃんと食べる朝食、学校と練習のあいだの軽食、練習前後の十分な炭水化物が土台です。空腹のまま過ごした一週間を、一食で取り戻すことはできません。";
+"Competition-day fuelling starts the day before. You do not need a giant pasta party that leaves you uncomfortably full. You need ordinary, regular meals with a little more of the carbohydrate-rich foods than usual: an extra serving of rice or potatoes at dinner, fruit and yogurt as a snack, toast or cereal before bed if you are hungry. Keep eating normally across the whole day, including lunch at school. Stores built gradually over the day are stores you will have when you start." = "試合当日の補給は前日から始まります。お腹が苦しくなるほどのパスタパーティーは必要ありません。普段どおりの規則正しい食事で、炭水化物の多い食べ物を少し多めにします。夕食でごはんやじゃがいもをもう一皿、おやつにフルーツとヨーグルト、お腹が空けば寝る前にトーストやシリアルなどです。学校の昼食も含めて、一日を通して普通に食べ続けましょう。一日かけて少しずつためた分が、スタートのときに力になります。";
 "Competitive" = "競技志向";
 "Competitive Cheer / Spirit" = "競技チアリーディング / スピリット";
 "Competitive Dance / Drill" = "競技ダンス / ドリル";
@@ -2519,6 +2575,7 @@
 "Court coverage endurance" = "コートをカバーする持久力";
 "Court endurance" = "コートでの持久力";
 "Court speed" = "コートでのスピード";
+"Court sports hand you lots of short breaks: timeouts, quarter or half breaks, the gap between sets in volleyball, substitutions. Use every one for a few sips. At the longer break, if you tend to fade late, a little quick carbohydrate is worth trying — a few pieces of banana or orange, some dried fruit, a few sips of sports drink. Keep it small; you are going straight back to jumping and cutting. In volleyball tournaments with several matches in a row, these small top-ups matter even more." = "コート競技には短い休憩がたくさんあります。タイムアウト、クォーターやハーフの休憩、バレーボールのセット間、交代などです。そのたびに数口ずつ飲みましょう。長めの休憩で、終盤に落ちやすい人は、少量の素早く吸収される炭水化物を試す価値があります。バナナやオレンジを数切れ、ドライフルーツ、スポーツドリンクを数口などです。量は少なめにします。すぐにジャンプやカットに戻るからです。バレーボールで試合が続く大会では、こうした少しずつの補給がさらに大切です。";
 "Cover 200 m at race pace, recover 2 minutes." = "200 mをレースペースで走り、2分休みます。";
 "Cover it and wrestle" = "覆いかぶさって組み合う";
 "Cover the rear brake" = "リアブレーキに指をかけておく";
@@ -2539,6 +2596,7 @@
 "Cross Country" = "クロスカントリー";
 "Cross the stirrups over the saddle and ride walk and sitting trot, keeping a long leg and a quiet seat." = "あぶみを鞍の上で交差させ、常歩と速歩の座りで、脚を長く保ち、静かな座り方で乗ります。";
 "Cross-Check Absorb and Drive" = "クロスチェックの吸収と押し返し";
+"Cross-country rewards the runner with the biggest aerobic engine who stays healthy all season — consistency beats heroics." = "クロスカントリーでは、最大の有酸素エンジンを持ち、シーズンを通して健康を保つ選手が報われます。派手さより継続です。";
 "Cross-country rewards the runner with the most endurance who stays healthy all season — consistency beats heroics." = "クロスカントリーで勝つのは、持久力がいちばん高く、シーズンを通して健康な選手です。無茶より継続です。";
 "Cross-country: 1–2 hours; downhill: a few minutes" = "クロスカントリー：1〜2時間、ダウンヒル：数分";
 "Cross-sectional only" = "横断的研究のみ";
@@ -2859,6 +2917,7 @@
 "Drifting wide off the line, which adds distance every lap." = "ラインから外へ膨らんで、1周ごとに距離が増える。";
 "Drink before you're thirsty" = "のどが渇く前に飲む";
 "Drink every rest" = "休むたびに飲む";
+"Drink too. You lose fluid through sweat even in cool weather and indoors, and more in the heat. Keep a bottle with you and sip steadily over the next couple of hours rather than downing it all at once. A rough guide is the colour of your pee: pale yellow means you are on track, dark means keep drinking." = "飲むことも忘れずに。涼しい天気でも室内でも汗で水分を失い、暑いときはもっと失います。ボトルを手元に置いて、一気に飲むのではなく、これから数時間かけて少しずつ飲みましょう。目安はおしっこの色です。薄い黄色なら順調、濃ければ飲み続けましょう。";
 "Drink water at every break and watch teammates on hot days." = "休憩のたびに水を飲み、暑い日はチームメイトの様子にも気を配ります。";
 "Drink water regularly and stop if you feel dizzy or sick — tell a director." = "こまめに水を飲み、めまいや吐き気があれば中止して、ディレクターに伝えます。";
 "Drinking water" = "水を飲む";
@@ -2964,14 +3023,19 @@
 "Dryland Hurdle and Take-Off" = "陸上でのハードルと踏み切り";
 "Dryland Shoulder Care" = "陸上での肩のケア";
 "Dryland Stickhandling With a Ball" = "陸上でボールを使ったスティックハンドリング";
+"Dryland strength" = "陸上の筋力トレーニング";
+"Dryland training is useless for swimmers." = "陸上トレーニングは、スイマーには役に立たない。";
 "Duathlon" = "デュアスロン";
 "Dull ache in the muscle" = "筋肉の鈍い痛み";
 "Dull ache in the muscle; Often on both sides; Eases as you warm up" = "筋肉の鈍い痛み、両側に出ることが多い、温まると和らぐ";
 "Dumbbell Bench Press" = "ダンベルベンチプレス";
+"Dumbbell Bench Press (band press)" = "ダンベルベンチプレス(バンドプレス)";
 "Dumbbell Bench Press (explosive)" = "ダンベルベンチプレス(爆発的)";
 "Dumbbell Bench Press (isometric hold)" = "ダンベルベンチプレス(アイソメトリックホールド)";
+"Dumbbell Bench Press (push-up)" = "ダンベルベンチプレス(プッシュアップ)";
 "Dumbbell Bench Press (slow eccentric)" = "ダンベルベンチプレス(ゆっくりしたエキセントリック)";
 "Dumbbell Curl" = "ダンベルカール";
+"Dumbbell Curl (band)" = "ダンベルカール(バンド)";
 "Dumbbell Curl (explosive)" = "ダンベルカール(爆発的)";
 "Dumbbell Curl (isometric hold)" = "ダンベルカール(アイソメトリックホールド)";
 "Dumbbell Curl (slow eccentric)" = "ダンベルカール(ゆっくりしたエキセントリック)";
@@ -2984,6 +3048,8 @@
 "Dumbbell Suitcase Carry" = "ダンベルスーツケースキャリー";
 "Dumbbells at mid-thigh, hinge position." = "ダンベルは太もも中ほどで、ヒンジの姿勢をとります。";
 "Dumbbells only" = "ダンベルだけ";
+"During and after the {event}" = "{event}の最中と終了後";
+"During and after: sip at every break your sport gives you, try a little quick carbohydrate in the longer breaks, and eat a real meal or snack within about an hour of finishing." = "最中と終了後：競技の休憩のたびに少しずつ飲み、長めの休憩では素早く吸収される炭水化物を少し試し、終わってから1時間ほどのうちに、きちんとした食事か軽食をとります。";
 "During injury" = "ケガの最中";
 "During play: short and specific" = "プレー中：短く、具体的に";
 "Développé to the front, side and back, holding each extension at its highest for three seconds." = "前、横、後ろへのデヴェロッペ。それぞれ、最も高いところで3秒間保ちます。";
@@ -3002,6 +3068,8 @@
 "Early school starts are a known problem" = "学校の始業が早いことは、よく知られた問題";
 "Early starts and long trips that begin at dawn are the exception to the normal-wake-up rule, because the alarm is simply earlier. Plan for it from a few days out: move lights-out earlier each night so the early start does not arrive as a shock, have breakfast ready the night before, and accept that you may feel slow for the first half hour. That feeling lifts with daylight, food and a good warm-up." = "夜明けに始まる早朝スタートや長い移動は、普段どおりに起きるというルールの例外です。アラームが単純に早くなるからです。数日前から備えましょう。毎晩、消灯を少しずつ早めて早起きに衝撃を受けないようにし、前の晩に朝食を用意して、最初の30分は動きが鈍く感じるかもしれないと受け入れておきます。その感覚は、日光、食事、良いウォームアップで消えていきます。";
 "Early starts are part of many board and mountain sports: course inspection for a ski race, the first session at a surf contest, a long drive to the crag or the park. Plan for it from a few days out: move lights-out and your alarm earlier each day, have breakfast and warm layers ready the night before, and accept that you may feel stiff and slow at first. In the cold especially, give your warm-up extra time. That heavy feeling lifts with light, food and movement." = "早起きは、ボードやマウンテン系の競技の多くについて回ります。スキーレースのコース下見、サーフコンテストの最初のセッション、岩場やパークまでの長いドライブなどです。数日前から備えましょう。毎日、消灯とアラームを少しずつ早め、前の晩に朝食と暖かい重ね着を用意して、最初は体が硬く動きが鈍く感じるかもしれないと受け入れておきます。特に寒いときは、ウォームアップに余分な時間をとりましょう。その重い感覚は、光、食事、動くことで消えていきます。";
+"Early starts make the three-to-four-hour rule hard. If you compete at eight, nobody expects you to eat at four. Instead, make your dinner the night before a proper carbohydrate-based meal, have a snack before bed if you are hungry, and then eat a lighter, familiar breakfast about two hours before you start: toast, cereal, a banana, a glass of milk. If you cannot face much solid food that early, a smoothie or milk with fruit is easier on the stomach and still counts." = "早朝スタートでは、3〜4時間前ルールは難しくなります。8時に競技があるなら、4時に食べることは誰も期待しません。その代わりに、前の晩の夕食は、炭水化物中心のきちんとした食事にします。お腹が空けば寝る前に軽食をとり、それからスタートの約2時間前に、軽くて慣れた朝食をとります。トースト、シリアル、バナナ、牛乳1杯などです。そんな時間に固形物があまり食べられなければ、スムージーや、牛乳とフルーツのほうが胃に優しく、それでも十分に意味があります。";
+"Early starts, nerves and the bigger picture" = "早朝スタート、緊張、そして全体像";
 "Early tee times and first-flight starts are the exception to the normal-wake-up rule, because the alarm is simply earlier. Plan for it from a few days out: move lights-out and your alarm earlier each day, have breakfast and snacks for the round ready the night before, and leave enough time to warm up without rushing. Expect your hands and timing to feel slow for the first half hour. That feeling lifts with daylight, food and your usual warm-up routine." = "早いティータイムや最初の組のスタートは、普段どおりに起きるというルールの例外です。アラームが単純に早くなるからです。数日前から備えましょう。毎日、消灯とアラームを少しずつ早め、前の晩にラウンド用の朝食と軽食を用意して、慌てずにウォームアップできる時間を残します。最初の30分は手とタイミングが鈍く感じるかもしれません。その感覚は、日光、食事、いつものウォームアップのルーティンで消えていきます。";
 "Earplugs and an eye mask and let it go." = "耳栓とアイマスクを使って、あとは気にしない。";
 "Ears" = "耳";
@@ -3030,7 +3098,10 @@
 "Eat every 45 minutes." = "45分ごとに食べます。";
 "Eat something every 30–45 minutes." = "30〜45分ごとに何か食べます。";
 "Eating breakfast" = "朝食をとる";
+"Eating enough, all week" = "一週間を通して、十分に食べる";
 "Eccentric Step-Down" = "エキセントリック・ステップダウン";
+"Eccentric hamstring strength" = "ハムストリングのエキセントリック筋力";
+"Eccentric hamstring strength is the key protector." = "ハムストリングのエキセントリック筋力が、最大の守りです。";
 "Edge control" = "エッジのコントロール";
 "Edge early" = "早めにエッジを立てる";
 "Edge hold and leg strength through carved gates at speed." = "高速でカービングしたゲートを抜けるための、エッジの保持と脚の筋力。";
@@ -3229,10 +3300,13 @@
 "Explosive Wall Reach Jump" = "爆発的ウォールリーチジャンプ";
 "Explosive first strides, puck protection and quick release." = "爆発的な最初の数歩、パックのキープ、素早いリリース。";
 "Explosive forward bounds off the back leg into a lunge landing, holding for one second." = "後ろ脚から爆発的に前へバウンドし、ランジの姿勢で着地して1秒保ちます。";
+"Explosive jumps and lateral pushes, strong shoulders for landing on your side, and fast reactions." = "爆発的なジャンプと横方向の押し、横向きに着地するための強い肩、素早い反応。";
 "Explosive jumps and pushes to the side, strong shoulders for landing on your side, and fast reactions." = "爆発的なジャンプと横への踏み切り、体の横で着地できる強い肩、素早い反応。";
+"Explosive lateral pushes and fast feet while wearing heavy kit — and courage on penalty corners." = "重い防具を着けた状態での爆発的な横への押しと素早い足運び、そしてペナルティコーナーでの勇気。";
 "Explosive power" = "爆発的パワー";
 "Explosive pushes to the side and fast feet while wearing heavy kit — and courage on penalty corners." = "重い防具を着けて横へ爆発的に動き、素早い足さばき。ペナルティーコーナーでの勇気も。";
 "Explosive starts in the cold risk hamstring strains." = "寒い中での爆発的なスタートは、ハムストリングの肉離れのリスクがあります。";
+"Explosive starts in the cold: warm up well and keep Nordics in the programme." = "寒い中での爆発的なスタート：しっかりウォームアップし、プログラムにノルディックを残しましょう。";
 "Explosive starts in the cold: warm up well and keep training the back of the thigh." = "寒い中での爆発的なスタート。よくウォームアップし、太もも裏のトレーニングを続けましょう。";
 "Explosively pull the bands down and back past the hips while driving the chest forward, like pushing out of the gate." = "ゲートから押し出すように、胸を前へ押し出しながら、バンドを爆発的に引き下ろして腰の後ろまで引きます。";
 "Extend the arm first, then drive the back leg to lunge and touch the target." = "まず腕を伸ばし、それから後ろ脚で踏み込んでランジし、ターゲットに触れます。";
@@ -3283,6 +3357,7 @@
 "FIFA 11+ (4 trials)" = "FIFA 11+(4件の試験)";
 "FIFA 11+ (4 trials): Rate ratio" = "FIFA 11+(4件の試験)：率比";
 "Face Pull" = "フェイスプル";
+"Face Pull (band)" = "フェイスプル(バンド)";
 "Face a band anchored high, an end in each hand, elbows pinned to the ribs." = "高い位置に固定したバンドに向かい、両手に端を持ち、肘は肋骨に固定します。";
 "Face a high cable or band anchor, elbows pinned to the ribs." = "高い位置のケーブルかバンドの固定点に向かい、肘は肋骨に固定します。";
 "Face a mirror or teammate, a count going." = "鏡かチームメイトに向き合い、カウントを続けます。";
@@ -3556,6 +3631,7 @@
 "Floor-Length Transition Sprints" = "フロア全長のトランジションスプリント";
 "Flow through a deep lunge with rotation, a lateral lunge, and a 90/90 hip switch on each side." = "回旋を加えたディープランジ、ラテラルランジ、90/90ヒップスイッチを、片側ずつ流れるように続けます。";
 "Flow through a turnover into a hold-down, then transition to a second hold-down as the partner resists lightly." = "ターンオーバーからホールドダウンへ流れるようにつなぎ、パートナーが軽く抵抗する中で、2つ目のホールドダウンへ移ります。";
+"Fluid matters as much as food. You sweat even in cool weather, and in heat you sweat a lot. Swimmers sweat in the pool and skiers under their layers, even when they don’t notice. Losing too much fluid makes the same effort feel harder, slows your thinking and raises your body temperature. Drink regularly through the day, have a drink with your top-up, and sip during the warm-up. A good everyday check is the colour of your pee: pale yellow is about right, dark yellow means you are behind." = "水分も食べ物と同じくらい大切です。涼しい天気でも汗をかき、暑ければたくさん汗をかきます。スイマーはプールの中で、スキーヤーは重ね着の下で、気づかなくても汗をかいています。水分を失いすぎると、同じ運動が余計にきつく感じられ、思考が鈍り、体温が上がります。一日を通してこまめに飲み、補給のときにも飲み物を添え、ウォームアップ中も少しずつ飲みましょう。毎日の簡単な目安は、おしっこの色です。薄い黄色ならほぼ適切、濃い黄色なら足りていません。";
 "Flutter" = "フラッター";
 "Flutter kick" = "フラッターキック";
 "Flutter kick 50 m with small, fast kicks from the hips." = "腰から、小さく速いキックで、フラッターキックを50 m行います。";
@@ -3615,6 +3691,7 @@
 "Footwork to all corners without the shuttle" = "シャトルなしで、すべてのコーナーへのフットワーク";
 "Footwork to stay in front, a patient stick and communication." = "前に出続けるフットワーク、辛抱強いスティック、コミュニケーション。";
 "Footwork, power from turning, healthy shoulders" = "フットワーク、ひねりのパワー、健康な肩";
+"Footwork, rotational power, shoulder health" = "フットワーク、回旋パワー、肩の健康";
 "For a disputed rule, look at the current official rulebook from your sport’s governing body, then your competition’s own rules for your league or age group. Ask your coach, or an official when there’s a proper moment. Social media and forums are a starting point for questions, not a source of answers." = "ルールに争いがあるときは、競技の統括団体の現行の公式ルールブックを見て、それからリーグや年齢区分ごとの大会独自のルールを確認します。コーチに聞くか、適切なタイミングで審判に聞きましょう。SNSやフォーラムは、疑問を見つける入口であって、答えの出どころではありません。";
 "For adults the recommendation is seven or more hours a night, regularly." = "成人には、毎晩7時間以上を規則的に、という推奨があります。";
 "For ages 6–12 the recommendation is 9–12 hours." = "6〜12歳には、9〜12時間という推奨があります。";
@@ -3640,6 +3717,7 @@
 "Forcing the aim back onto the mark with muscle." = "筋力で、狙いを無理に目印へ戻す。";
 "Forcing the number turns a strength set into a grind on a day you’re already down." = "数字を無理に追うと、すでに調子が落ちている日に、筋力セットがただの消耗戦になります。";
 "Forcing the position into line with muscle instead of adjusting the body." = "体を調整せず、筋力でポジションを無理に整える。";
+"Forearm plank on a stable ball or bench." = "安定したボールかベンチに前腕をのせてプランクします。";
 "Forearm plank on a stable bench." = "安定したベンチの上で前腕プランク。";
 "Forearm stays on the thigh" = "前腕は太ももにのせたまま";
 "Forehand Loop Multiball" = "フォアハンドループ・マルチボール";
@@ -3749,6 +3827,9 @@
 "Front-Wheel Lift Drill" = "フロントホイールリフト・ドリル";
 "Front-to-Back Court Sprints" = "前から後ろへのコートスプリント";
 "Fuel for growth" = "成長のための燃料";
+"Fuel that lasts to the finish" = "ゴールまで持つ燃料";
+"Fuelling during a race depends on how long it lasts. In efforts under about an hour — most cross-country races, a rowing race, most pool swims — you won’t eat during the race; your job is to start well fuelled and hydrated. In longer races, like a road or mountain-bike race or a longer triathlon, small amounts of carbohydrate taken regularly from early on help you hold the pace late: sips of sports drink and bites of bar or banana on the bike, little and often. Practise this in long training sessions; the gut can be trained too." = "レース中の補給は、レースの長さで変わります。約1時間未満の運動、たとえば多くのクロスカントリーレース、ボートレース、ほとんどのプールでの水泳では、レース中には食べません。しっかりエネルギーを補給し、水分をとった状態でスタートすることがあなたの仕事です。ロードやマウンテンバイクのレース、長めのトライアスロンのような長いレースでは、早いうちから少量の炭水化物を定期的にとると、終盤のペースを保ちやすくなります。バイクの上で、スポーツドリンクを少しずつ、バーやバナナを一口ずつ、少なめにこまめにとります。長い練習で試しておきましょう。胃腸も鍛えられます。";
+"Fuelling while you compete" = "競技中の補給";
 "Full Routine Run-Throughs" = "ルーティン全体の通し練習";
 "Full body extension" = "全身の伸展";
 "Full contact" = "フルコンタクト";
@@ -3783,6 +3864,7 @@
 "Full-Rink Sprints" = "リンク全長スプリント";
 "Full-body strength" = "全身の筋力";
 "Full-body strength and power from turning; technique reps with the implement." = "全身の筋力とひねりのパワー。投てき物を使った技術練習。";
+"Full-body strength and rotational power; technique reps with the implement." = "全身の筋力と回旋パワー。用具を使った技術のレップ。";
 "Full-out routines are intense. Run full routines to build fitness, not only sections." = "本番どおりの演技は強度が高いです。部分だけでなく、演技全体を通して体力をつけましょう。";
 "Functional threshold power" = "機能的閾値パワー";
 "Future-self experiments have looked at money decisions, like saving. They don’t show that imagining an older self makes you a better athlete. Research on pairing a wish with its obstacle and an if-then plan is a more direct basis for turning intentions into action. Neither can predict your future. The story in this lesson is our own writing, not a forecast." = "未来の自分についての実験は、貯蓄などのお金の判断を調べたものです。年を重ねた自分を想像すれば、より良いアスリートになれる、ということは示していません。願いとその障害を組み合わせることや、「もし〜なら〜する」計画についての研究のほうが、意図を行動に変える、より直接的な根拠になります。どちらも、あなたの将来を予測できません。このレッスンの物語は私たち自身の創作で、予測ではありません。";
@@ -3889,6 +3971,8 @@
 "Goaltender T-Pushes" = "ゴールテンダー・Tプッシュ";
 "Goblet Lateral Squat" = "ゴブレット・ラテラルスクワット";
 "Goblet Squat" = "ゴブレットスクワット";
+"Goblet Squat (band-resisted)" = "ゴブレットスクワット(バンド負荷)";
+"Goblet Squat (bodyweight)" = "ゴブレットスクワット(自重)";
 "Goblet Squat (explosive)" = "ゴブレットスクワット(爆発的)";
 "Goblet Squat (isometric hold)" = "ゴブレットスクワット(アイソメトリックホールド)";
 "Goblet Squat (slow eccentric)" = "ゴブレットスクワット(ゆっくりしたエキセントリック)";
@@ -3907,6 +3991,7 @@
 "Golden score" = "ゴールデンスコア";
 "Golf" = "ゴルフ";
 "Golf is a power and precision sport: a fast, repeatable swing comes from mobile hips and upper back and a stable core." = "ゴルフはパワーと正確さの競技です。速く再現性のあるスイングは、よく動く股関節と上背部、そして安定した体幹から生まれます。";
+"Golf rounds, archery days and bowling blocks run for hours, and you can eat while you compete. Use that. Have a drink every hole or every end, and eat something small at regular intervals — every few holes, at the turn, or between games: a banana, a sandwich in quarters, a cereal bar, some nuts and dried fruit. Steady little amounts keep your blood sugar, and your concentration, level. Waiting until you feel hungry is usually too late; by then your patience and your routine have already started to slip." = "ゴルフのラウンド、アーチェリーの一日、ボウリングのブロックは何時間も続き、競技中に食べることができます。それを生かしましょう。ホールごと、またはエンドごとに飲み物をとり、一定の間隔で少量を食べます。数ホールごと、折り返し、ゲームの合間に、バナナ、四つ切りのサンドイッチ、シリアルバー、ナッツとドライフルーツなどです。少量を安定してとると、血糖値と集中力が保たれます。お腹が空くまで待つのは、たいてい遅すぎます。そのときにはもう、忍耐力とルーティンが崩れ始めています。";
 "Good alternative: acceleration fits a short space, top speed doesn’t." = "良い代替：加速は短いスペースに合い、トップスピードは合いません。";
 "Good athletes often hate being bad at something. A new sport, a new position or a new lift puts you back at the start, where you can’t yet tell a good attempt from a poor one." = "優れた選手は、自分が下手であることを嫌うことがよくあります。新しい競技、新しいポジション、新しいリフトは、あなたをスタートに戻し、そこでは、良い試みと悪い試みの見分けがまだつきません。";
 "Good defence is mostly about hands, not feet." = "良いディフェンスは、足よりも手が中心です。";
@@ -3996,12 +4081,14 @@
 "Half slide, three-quarter slide, then full slide strokes, then 10 high strokes at race rate." = "ハーフスライド、4分の3スライド、フルスライドのストロークを行い、そのあとレースレートで10本、ハイストロークを行います。";
 "Half-Kneeling Band Lift" = "ハーフニーリング・バンドリフト";
 "Half-Kneeling Cable Lift" = "ハーフニーリング・ケーブルリフト";
+"Half-Kneeling Cable Lift (band)" = "ハーフニーリング・ケーブルリフト(バンド)";
 "Half-Kneeling Landmine Press" = "ハーフニーリング・ランドマインプレス";
 "Half-kneel facing a wall, front toes about a hand-width from it." = "壁に向かってハーフニーリングになり、前足のつま先を壁から手のひら1枚分ほど離します。";
 "Half-kneel facing the landmine, the bar end at your shoulder on the same side as the down knee." = "ランドマインに向かってハーフニーリングになり、バーの端を、膝をついているのと同じ側の肩に置きます。";
 "Half-kneel side-on to a band anchored low, inside knee down, both hands on the band." = "低い位置に固定したバンドに横向きでハーフニーリングになり、内側の膝をついて、両手でバンドを持ちます。";
 "Half-kneel side-on to a low cable, inside knee down." = "低いケーブルに横向きでハーフニーリングになり、内側の膝をつきます。";
 "Half-speed shadowing that trains nothing." = "何も鍛えない、ハーフスピードのシャドーイング。";
+"Half-time is short, and your stomach is not in the mood for much. Drink first. Then, if you are someone who feels flat late in games, a small amount of quick carbohydrate is worth trying: a few orange or banana pieces, a handful of dried fruit, a few jelly sweets. Take sips at every stoppage too — an injury break, a water break, a line change in hockey, the intermissions between periods. Practise all of this in training games first so you know your stomach is fine with it before a big game." = "ハーフタイムは短く、胃もあまり食べる気分ではありません。まず飲みます。それから、試合の終盤にキレがなくなる人は、素早く吸収される炭水化物を少し試す価値があります。オレンジやバナナを数切れ、ドライフルーツをひとつかみ、ゼリー菓子を数個などです。ケガの中断、給水タイム、ホッケーのライン交代、ピリオド間の休憩など、プレーが止まるたびにも少しずつ飲みます。大事な試合の前に、練習試合で試して、胃が問題ないか確かめておきましょう。";
 "Hamstring Slider Curl" = "ハムストリング・スライダーカール";
 "Hamstring Slider Curl (explosive)" = "ハムストリング・スライダーカール(爆発的)";
 "Hamstring Slider Curl (isometric hold)" = "ハムストリング・スライダーカール(アイソメトリックホールド)";
@@ -4013,6 +4100,7 @@
 "Hamstring strength" = "ハムストリングの筋力";
 "Hamstring, hip-flexor and adductor stretches, 30 seconds each side." = "ハムストリング、股関節屈筋、内転筋のストレッチを、片側30秒ずつ行います。";
 "Hamstrings" = "太もも裏";
+"Hamstrings (ACL protection)" = "ハムストリング(ACL保護)";
 "Hamstrings and knees" = "ハムストリングと膝";
 "Hand back, palm steady" = "手は後ろに、手のひらは安定させる";
 "Hand control and ties" = "手のコントロールとタイ";
@@ -4159,6 +4247,7 @@
 "Heat and hydration" = "暑さと水分補給";
 "Heat illness" = "熱中症";
 "Heat-tolerance conditioning" = "暑さへの耐性のコンディショニング";
+"Heats-and-finals days are the hardest to fuel. A swimmer might race in the morning heats, have several hours off, then race a final in the evening; a rower might have a heat, a repechage and a final across a weekend. Treat each race as the start of the next one. Refuel soon after each race with something easy, eat a proper, familiar meal in the long gap, then taper to small, plain snacks in the last hour or two. Keep sipping all day — pool decks are warm and humid." = "予選と決勝がある日は、いちばん補給が難しい日です。水泳選手が午前の予選に出て、数時間空き、夜に決勝を泳ぐこともありますし、ボート選手が週末に予選、敗者復活戦、決勝と続くこともあります。1つ1つのレースを、次のレースのスタートとして扱います。各レースのあとは、すぐに楽にとれるもので補給し、長い間隔では、きちんとした、なじみのある食事をとり、最後の1〜2時間は小さくシンプルな軽食に絞ります。1日中、少しずつ飲み続けましょう。プールサイドは暖かく湿気があります。";
 "Heavier singles and doubles, competition practice." = "より重いシングルスとダブルス、試合形式の練習。";
 "Heavy ball and many shots; build volume gradually and use the right ball weight and fit." = "重いボールとたくさんのショット。量を少しずつ増やし、適切なボールの重さとフィットを使います。";
 "Heavy band, sloppy form." = "重いバンド、雑なフォーム。";
@@ -4264,7 +4353,9 @@
 "Hinges load the back of the thigh, and hamstring strains are common in sprinting sports, so it is easy to assume a hinge prevents them. The strongest evidence is about a different exercise. In 15 studies of 8,459 athletes, prevention programmes that included the Nordic hamstring exercise had about half the rate of hamstring injuries (risk ratio 0.49, 95 % confidence interval 0.32 to 0.74). Those were whole programmes, mostly in adult male football, and the Nordic is a knee bend, not a hinge." = "ヒンジは太ももの裏に負荷をかけ、ハムストリングの肉離れはスプリントを使う競技でよく起こるので、ヒンジがそれを防ぐと考えがちです。最も強い証拠は、別のエクササイズについてです。8,459人の選手を対象にした15件の研究で、ノルディック・ハムストリング・エクササイズを含む予防プログラムでは、ハムストリング損傷の率がおよそ半分でした（リスク比0.49、95%信頼区間0.32〜0.74）。それらはプログラム全体であり、大半は成人男子のサッカーで、ノルディックは膝を曲げる動きで、ヒンジではありません。";
 "Hip Airplane" = "ヒップ・エアプレーン";
 "Hip Thrust" = "ヒップスラスト";
+"Hip Thrust (band)" = "ヒップスラスト（バンド）";
 "Hip Thrust (explosive)" = "ヒップスラスト（爆発的）";
+"Hip Thrust (glute bridge)" = "ヒップスラスト（グルートブリッジ）";
 "Hip Thrust (isometric hold)" = "ヒップスラスト（アイソメトリック保持）";
 "Hip Thrust (slow eccentric)" = "ヒップスラスト（ゆっくり下ろす）";
 "Hip and ankle mobility" = "股関節と足首の可動性";
@@ -4273,8 +4364,11 @@
 "Hip and upper-back mobility" = "股関節と背中の上部の可動性";
 "Hip dropping on the lifted side." = "持ち上げた側の腰が落ちてしまう。";
 "Hip explosiveness" = "股関節の爆発力";
+"Hip hinge" = "ヒップヒンジ";
+"Hip hinge strength" = "ヒップヒンジの筋力";
 "Hip level" = "腰の水平";
 "Hip mobility" = "股関節のモビリティ";
+"Hip mobility, lateral push power and reaction speed; protect the hips from overuse." = "股関節の可動性、横方向に押すパワー、反応速度。使いすぎから股関節を守ります。";
 "Hip power" = "股関節のパワー";
 "Hip shape" = "ヒップのかたち";
 "Hip stability" = "股関節の安定性";
@@ -4380,6 +4474,7 @@
 "Hitting flat into the ball, which drops backspin into the net." = "ボールにフラットに当てて、バックスピンがネットに落ちる。";
 "Hitting from the back of the court with no recovery step." = "リカバリーステップなしで、コートの後ろから打つ。";
 "Hitting power comes from the legs and trunk, not just the arm. Power exercises that turn your body or go overhead help." = "打つ力は腕だけでなく脚と胴体から生まれます。体をひねる種目や頭上で行うパワー種目が役立ちます。";
+"Hitting power comes from the legs and trunk, not just the arm. Rotational and overhead power exercises help." = "打つパワーは、腕だけでなく、脚と体幹から来ます。回旋とオーバーヘッドのパワーを鍛えるエクササイズが役立ちます。";
 "Hitting the centre flat so the ball pops straight up." = "真ん中をフラットに打って、ボールが真上に跳ね上がる。";
 "Hitting the drop flat and fast, which makes it attackable." = "ドロップをフラットで速く打ってしまい、攻められる。";
 "Hitting the puck clean without touching the ice first, which never loads the shaft." = "先に氷に触れずにパックをクリーンに打って、シャフトに負荷がかからない。";
@@ -4526,6 +4621,7 @@
 "Hope it passes me by" = "通り過ぎてくれることを願う";
 "Hopping the turn instead of rolling the edges round." = "エッジを回し込まず、ターンをホップしてしまう。";
 "Horn up (or arms in position) at set." = "セットで、ホーン（または腕）をポジションに。";
+"Hot days change everything. You lose more fluid and more salt, and your body has to work harder just to stay cool. Drink earlier and more often, use every break your sport gives you to take a few sips, and look for shade while you wait. Salty foods with your meals, like crackers or a sandwich with cheese, help replace what you sweat out. On long days in real heat, a sports drink can help with fluid, salt and carbohydrate together, but water and food cover most {events} well." = "暑い日は、すべてが変わります。水分も塩分も多く失い、体は冷やすだけでも余計に働かなければなりません。早めに、より頻繁に飲み、競技の休みはすべて使って数口飲み、待つ間は日陰を探しましょう。食事では、クラッカーやチーズサンドのような塩気のあるものが、汗で失ったものを補ってくれます。本物の暑さの中の長い日には、スポーツドリンクが水分、塩分、炭水化物を一緒にとるのに役立ちますが、水と食事で、たいていの{events}は十分まかなえます。";
 "How ATHLE hears about a busy week" = "ATHLEが忙しい週をどう知るか";
 "How ATHLE reads it" = "ATHLEの読み取り方";
 "How ATHLE reads your progress" = "ATHLEがあなたの進歩をどう読むか";
@@ -4598,6 +4694,7 @@
 "How your plan uses patterns" = "あなたの計画がパターンをどう使うか";
 "How your plan varies" = "あなたの計画がどう変化をつけるか";
 "Hug the inside line" = "インサイドのラインにぴったりつく";
+"Hundreds of swings a week load the rotator cuff. Strengthen it and the upper back every week." = "週に何百回ものスイングは、ローテーターカフに負荷をかけます。毎週、それと背中の上部を強くしましょう。";
 "Hundreds of swings a week work the small muscles around the shoulder hard. Strengthen them and the upper back every week." = "週に何百回もの打球は、肩まわりの小さな筋肉に大きな負担をかけます。毎週、その筋肉と背中上部を鍛えましょう。";
 "Hundreds of swings on the range" = "レンジでの何百回ものスイング";
 "Hurdle Walkovers" = "ハードル・ウォークオーバー";
@@ -4626,6 +4723,7 @@
 "If I’m not sore, the training didn’t work." = "筋肉痛がなければ、トレーニングは効いていない。";
 "If a change in sport comes with feeling hopeless, or something at home or with your body is weighing on you, talk to someone you trust or use the support route. That’s what it’s there for." = "競技の変化が絶望的な気持ちを伴ったり、家庭や体の何かが重くのしかかっていたりするなら、信頼できる人に話すか、サポートの窓口を使いましょう。そのためにあるものです。";
 "If a drill hurts, stop first and ask afterwards. In ATHLE, pain always means stop and get checked. You never need to win an argument to protect your body." = "ドリルが痛むなら、まず止まって、あとで聞きます。ATHLEでは、痛みは常に、やめて診てもらうことを意味します。体を守るのに、議論に勝つ必要はありません。";
+"If a hot spell arrives suddenly, or you travel somewhere much warmer, remember that your body needs time to get used to training in heat — usually around ten days to two weeks of gradually building up. Summer pre-season is when this matters most, so build up gradually and drink more than feels necessary. Feeling dizzy, confused, sick or unusually hot during a {event} or training is a reason to stop and tell an adult straight away. That is never weakness; heat illness can get serious quickly." = "急に暑さが来たり、ずっと暑い場所へ移動したりしたら、体が暑さの中でのトレーニングに慣れるには時間が必要だと覚えておきましょう。たいてい、少しずつ積み上げて10日から2週間ほどです。夏のシーズン前は、これがいちばん大事な時期なので、少しずつ積み上げ、必要と感じるより多く飲んでください。{event}やトレーニング中にめまい、混乱、気持ち悪さ、異常な暑さを感じたら、やめてすぐに大人に伝える理由になります。それは決して弱さではありません。熱中症は急に重くなることがあります。";
 "If a teammate seems unsafe or seriously distressed, involve an adult or professional support. Don’t rely on a lesson." = "チームメイトが危険な状態に見える、またはひどく苦しんでいるように見えるときは、大人や専門のサポートに関わってもらいましょう。レッスンに頼らないでください。";
 "If everyone is posting about it, it has been proven." = "みんなが投稿しているなら、証明されている。";
 "If it feels easy, I have learned it." = "楽に感じるなら、身についている。";
@@ -4668,6 +4766,7 @@
 "If you travel across time zones, daylight at the new place, meals at local times and a local bedtime help your body clock catch up. It takes a few days, and the plan your team follows may decide most of it." = "時差のある場所へ移動するときは、新しい場所の日光、現地の時間の食事、現地の就寝時刻が、体内時計が追いつくのを助けます。数日かかり、チームの計画がそのほとんどを決めるかもしれません。";
 "If you've drifted off the mark, move your whole body (feet or hips), not your arms, and check again." = "マークからずれたら、腕ではなく、体全体（足か腰）を動かして、もう一度確認します。";
 "If your body feels wrong" = "体の感じがおかしいとき";
+"If your energy check-ins on competition days come out lower than on other days, fuel is one of the first things worth looking at. It is not the only possible reason — nerves, sleep, travel and a busy week all play a part — but it is one of the easiest to change. And unlike fitness, which takes weeks to build, getting competition-day eating right can make a difference by your very next {event}." = "試合の日のエネルギーのチェックインが、ほかの日より低く出るなら、補給は最初に見る価値のあることの1つです。唯一の理由ではなく、緊張、睡眠、移動、忙しい週も関わりますが、変えやすいことの1つです。そして、数週間かかる体力と違って、試合日の食事を整えるのは、次の{event}からすぐに違いを生むことがあります。";
 "If your phone or watch shares sleep, the twin can tell you when you usually fall asleep and how steady that is, as a clock time in your own words. It isn’t a score, there is no bedtime streak, and a late night never counts against you." = "スマホやウォッチが睡眠を共有していれば、ツインは、あなたがふだんいつ眠りにつくか、それがどれだけ安定しているかを、時刻としてあなた自身の言葉で伝えられます。スコアではなく、就寝時刻の連続記録もなく、遅い夜が不利に数えられることもありません。";
 "If your sport changed or ended, what would you want to carry forward?" = "あなたの競技が変わったり終わったりしたら、何を持ち続けたいですか。";
 "If your team or coach plans a recovery session on day one, this is what it is for. Keep the effort genuinely easy, even if you feel good. The tiredness in your nervous system does not always show up as feeling tired; it shows up as being a bit slower and less sharp than you think. A hard session on day one stacks fresh damage on top of what the {event} caused and stretches recovery out further." = "チームやコーチが初日にリカバリーのセッションを計画しているなら、そのためのものです。調子がよく感じても、努力を本当に楽にしておきましょう。神経系の疲れは、いつも疲れたという感覚として現れるとは限りません。思うより少し遅く、鋭さが落ちた状態として現れます。初日にきついセッションをすると、{event}で生じた新しいダメージの上にさらに積み重なり、回復を長引かせます。";
@@ -4847,6 +4946,7 @@
 "In two lab experiments, students studied prose passages and then either practised recalling them or restudied them. On a test 5 minutes later, restudying did better. After 2 days or 1 week, practising recall did substantially better, even though restudying had made students more confident. Reviews of learning research rate practice testing as highly useful, and a review of 222 classroom studies with 48,478 students found quizzing raised achievement on average (g = 0.499, a standardised effect, not a percentage). These are school and university results; they don’t prove transfer to sport." = "2つのラボ実験で、学生は文章を学習し、そのあと思い出す練習をするか、もう一度読み返しました。5分後のテストでは、読み返したほうが良い結果でした。2日後や1週間後では、読み返したほうが自信は強かったにもかかわらず、思い出す練習のほうがかなり良い結果でした。学習研究のレビューは、練習テストを非常に有用と評価しており、生徒48,478人を対象にした222の授業研究のレビューでは、小テストが平均して成績を上げていました(g = 0.499。パーセントではなく標準化された効果量)。これらは学校や大学での結果であり、スポーツへの応用を証明するものではありません。";
 "In whom, compared with what" = "誰を対象に、何と比べたか";
 "In whom, compared with what; What changed: a feeling, a number or performance" = "誰を対象に、何と比べたか。何が変わったか:感覚、数値、またはパフォーマンス";
+"In wrestling, judo and fencing, the matches are short but the days are long, and you rarely know exactly when you are up next. Treat the gaps between bouts as refuelling windows. Sip after every contest, and if there is more than about half an hour before your next one, eat a little: a few pieces of banana, crackers, a rice cake, some dried fruit. Keep your bag stocked so you are never relying on a venue kiosk. Small and frequent keeps your grip, your footwork and your reactions sharp into the later rounds." = "レスリング、柔道、フェンシングでは、試合は短いのに1日は長く、自分の次の出番がいつになるか正確にはわからないことがよくあります。試合の合間は補給のタイミングと考えましょう。毎試合のあとに少しずつ水分をとり、次の試合まで30分ほどあるなら、バナナを数切れ、クラッカー、おにぎりやライスケーキ、ドライフルーツなどを少し食べます。会場の売店に頼らずにすむよう、バッグに入れておきましょう。少量をこまめにとれば、握力、フットワーク、反応が後半のラウンドまで冴えます。";
 "In young athletes, multimodal prevention programmes improved balance a little on average." = "若い選手では、複数の要素を組み合わせた予防プログラムが、平均してバランスをわずかに改善しました。";
 "In your plan" = "あなたのプランで";
 "In your sport, what is the one thing you most want to see before the next action?" = "あなたの競技で、次の動作の前に一番見ておきたいものは何ですか?";
@@ -4926,6 +5026,7 @@
 "Is this claim inside that?" = "この主張はその中に入っているか?";
 "Isabella (a made-up example)" = "イザベラ(作り話の例)";
 "Isabella, 16, a field hockey player, isn’t captain and doesn’t like speaking in front of the group. She is early to warm-up, knows the corner routines and quietly helps the two new players with them. When she snapped at a teammate during a close game, she found her afterwards and apologised. By mid-season the new players go to her first when they are unsure." = "フィールドホッケー選手の16歳のイザベラは、キャプテンではなく、みんなの前で話すのも得意ではありません。ウォームアップには早く来て、コーナーのルーティンを覚えていて、新しい2人の選手をそっと手伝っています。接戦の試合でチームメイトにきつく当たってしまったときは、あとで彼女を探して謝りました。シーズン中盤には、新しい選手たちは迷ったとき、まず彼女のところに行くようになりました。";
+"Isometric leg strength holds the turn." = "アイソメトリックの脚の筋力がターンを支える。";
 "It also helps to remember that training is where mistakes are supposed to happen. If you never make errors in practice, you are probably not stretching yourself: trying the harder skill, the faster pace, the bigger move. Athletes who are scared of mistakes in training tend to play safe, learn slowly and freeze when it counts. Treat practice mistakes as part of the price of getting better." = "練習はミスをして当然の場だということも覚えておくと役立ちます。練習で一度もミスをしないなら、おそらく自分を伸ばしていません。難しい技、速いペース、大きな動きに挑戦していないということです。練習でのミスを恐れる選手は、安全策を取り、学ぶのが遅く、本番で固まりがちです。練習でのミスは、上達するための代償の一部として扱いましょう。";
 "It brushes past how they feel." = "相手の気持ちを素通りしている。";
 "It brushes past their fear. Being scared to go home is worth taking seriously." = "相手の恐れを素通りしている。帰るのが怖いというのは、真剣に受けとめる価値があります。";
@@ -5001,6 +5102,7 @@
 "It spreads the annoyance without giving them a chance to fix it." = "相手に直す機会を与えずに、苛立ちを広げます。";
 "It states the fact and the need. Getting it checked is the safe step, and another adult can back you up." = "事実と必要なことを述べています。確認してもらうのが安全な一歩で、別の大人が味方になってくれます。";
 "It strengthens hamstrings, glutes and back." = "ハムストリングス、臀筋、背中を強くします。";
+"It strengthens the adductors that cutting and kicking load." = "カッティングやキックで負荷がかかる内転筋を強くします。";
 "It strengthens the inner thigh, which cutting and kicking work hard." = "切り返しとキックでよく使う内ももを鍛えます。";
 "It swaps one pressure for another." = "1つのプレッシャーを別のプレッシャーに取り換えるだけです。";
 "It takes their reasons seriously and leaves both doors open: staying with a change, or leaving well." = "相手の理由を真剣に受けとめ、どちらの扉も開けておきます。変化とともに続けることも、きれいにやめることもできます。";
@@ -5153,6 +5255,7 @@
 "Keep breathing" = "呼吸を続ける";
 "Keep building, and ask the coach what to work on next." = "積み上げ続けて、次に何に取り組むかをコーチに尋ねる。";
 "Keep cold water for game-dense weeks; after lifting, use easy movement, food and sleep." = "冷水は試合が密集した週のために取っておく。ウエイトのあとは、楽な動き、食事、睡眠にする。";
+"Keep every session exactly as planned to prove you’re committed." = "本気だと証明するために、すべてのセッションをきっちり予定どおりに行う。";
 "Keep every session exactly as planned, since you feel fine." = "調子がいいので、すべてのセッションを予定どおりそのまま行う。";
 "Keep every stroke technically clean." = "ひとかきごとに、技術的にきれいに保つ。";
 "Keep everything on in case something is important." = "大事な連絡があるかもしれないので、すべてオンにしておく。";
@@ -5168,6 +5271,7 @@
 "Keep it" = "このままにする";
 "Keep it and protect the ball." = "残して、ボールを守る。";
 "Keep it as one option" = "選択肢の1つとして残す";
+"Keep it familiar. The day before a {event} is not the time for a new restaurant, a spicy takeaway you have never tried, or a huge plate of something rich and fatty. If you are travelling, pack a few foods you know rather than relying on whatever the road offers. Drink regularly through the day too, so you arrive already well hydrated rather than trying to catch up in the final hour." = "慣れたものにしましょう。{event}の前日は、新しいレストランや、食べたことのない辛いテイクアウト、脂っこくて重い大盛りの皿を試す日ではありません。移動する場合は、道中にあるもので済ませるのではなく、知っている食べ物をいくつか持っていきましょう。水分も一日を通してこまめにとり、最後の1時間で取り戻そうとするのではなく、すでに十分に水分がとれた状態で到着しましょう。";
 "Keep it for now, and decide what you’d need to see before judging it." = "とりあえず残して、判断する前に何を見ればよいかを決める。";
 "Keep it going for the interval." = "インターバルの間、続ける。";
 "Keep landings loud but controlled." = "着地は大きく響いても、コントロールされたものにする。";
@@ -5310,6 +5414,7 @@
 "Kick through the ball, not at it" = "ボールに向かってではなく、ボールを突き抜けて蹴る";
 "Kicker Clearances" = "キッカーのクリアランス";
 "Kicking Approach and Strike" = "キックのアプローチとストライク";
+"Kicking and cutting load the adductors. One exercise done three times a week in pre-season and once a week in season cut groin problems by 41%." = "キックとカッティングは内転筋に負荷をかけます。プレシーズンに週3回、シーズン中に週1回、1つの種目を行うと、そけい部の問題が41%減りました。";
 "Kicking and cutting work the inner thigh hard. One exercise done three times a week in pre-season and once a week in season cut groin problems by 41%." = "キックと切り返しは内ももに大きな負担をかけます。1つの種目をプレシーズンに週3回、シーズン中に週1回行うと、鼠径部の問題が41 %減りました。";
 "Kicking power" = "キックのパワー";
 "Kicking the feet back instead of pulling the knees up." = "膝を引き上げるのではなく、足を後ろに蹴り出してしまう。";
@@ -5356,6 +5461,7 @@
 "Kneeling Side-Fall Progression" = "ニーリングのサイドフォール段階練習";
 "Kneeling roll or folded towel under the ankle; dowel in place of the rifle." = "足首の下に丸めたニーリングマットか折ったタオルを敷く。ライフルの代わりにダウエル(棒)を使う。";
 "Knees" = "膝";
+"Knees (ACL and patellar tendon)" = "膝(ACLと膝蓋腱)";
 "Knees (ACL and the tendon below the kneecap)" = "ひざ（ACLとひざ下の腱）";
 "Knees (ACL)" = "膝(ACL)";
 "Knees (breaststroke)" = "膝(平泳ぎ)";
@@ -5488,6 +5594,7 @@
 "Landing forces many times bodyweight; wrists bear weight" = "着地の力は体重の何倍にもなる。手首が体重を支える";
 "Landing is a skill you can practise" = "着地は練習できる技術です";
 "Landing jumps; strong legs and good landings help." = "着地のジャンプ。強い脚と良い着地が助けになる。";
+"Landing mechanics" = "着地のメカニクス";
 "Landing off balance so the first sprint step is slow." = "バランスを崩して着地し、最初のスプリントの一歩が遅くなる。";
 "Landing on a straight leg." = "脚をまっすぐ伸ばして着地する。";
 "Landing on one foot or with knees caving in after the final rebound." = "最後のリバウンドのあとに、片足で、または膝が内側に入って着地する。";
@@ -5530,6 +5637,7 @@
 "Last two steps of your approach, in bowling shoes on the approach." = "アプローチの最後の2歩。アプローチ上でボウリングシューズを履いて。";
 "Last week says the lift may be ready; this week says you may not be. Both matter." = "先週はリフトの準備ができているかもしれないと言い、今週はできていないかもしれないと言っています。どちらも大切です。";
 "Lat Pulldown" = "ラットプルダウン";
+"Lat Pulldown (band)" = "ラットプルダウン(バンド)";
 "Late in a long race, your legs are burning. What fits best?" = "長いレースの終盤、脚が燃えています。何が一番合っていますか?";
 "Late practice and homework clashing" = "遅い練習と宿題がぶつかる";
 "Late practice and homework clashing; A shared room; Family plans on school nights" = "遅い練習と宿題がぶつかる。共有の部屋。平日の夜の家族の予定";
@@ -5550,8 +5658,12 @@
 "Lateral coverage" = "横方向のカバー";
 "Lateral diving range" = "横へのダイビング範囲";
 "Lateral movement" = "横方向の動き";
+"Lateral movement on hard courts; balance and landing drills." = "ハードコートでの横方向の動き。バランスと着地のドリル。";
+"Lateral push-off from bent hips and knees" = "曲げた腰と膝から、横へ蹴り出す";
 "Lateral quickness" = "横方向の素早さ";
+"Lateral quickness and a low stance keep you in front. Train shuffles and closeouts." = "横方向の素早さと低い構えが、あなたを相手の前に保ちます。シャッフルとクローズアウトを練習しましょう。";
 "Lateral recovery" = "横方向の回復";
+"Lateral strength builds stride power." = "横方向の筋力が、ストライドのパワーを作る。";
 "Lay cones as a 10-rung ladder, half a metre apart." = "コーンを半メートルおきに10段のはしごとして並べる。";
 "Layout Progression From the Knees" = "膝からのレイアウト段階練習";
 "Layout explosiveness" = "レイアウトの爆発力";
@@ -5675,8 +5787,10 @@
 "Leg strength" = "脚の筋力";
 "Leg strength (holding positions), balance, reaction" = "脚の筋力(姿勢の保持)、バランス、反応";
 "Leg strength (squat, split squat, holds)" = "脚の筋力（スクワット、スプリットスクワット、静止）";
+"Leg strength (squat, split squat, isometrics)" = "脚の筋力(スクワット、スプリットスクワット、アイソメトリック)";
 "Leg strength (squats and lifts from the hips)" = "脚の筋力（スクワットと股関節から持ち上げる種目）";
 "Leg strength and endurance" = "脚の筋力と持久力";
+"Leg strength, jump training, aerobic base." = "脚の筋力、ジャンプトレーニング、有酸素のベース。";
 "Leg strength, jump training, endurance." = "脚の筋力、ジャンプ、持久力。";
 "Leg-drive power" = "脚の駆動によるパワー";
 "Legs" = "脚";
@@ -5835,6 +5949,7 @@
 "Lift the legs, don't swing" = "脚は振らずに持ち上げる";
 "Lift, don't swing" = "振らずに持ち上げる";
 "Lifter Mobility Complex" = "リフターのモビリティコンプレックス";
+"Lifting meets are a few seconds of maximal effort spread over many hours. Between attempts, sip water. Between lifts — after the snatch before the clean and jerk, or between squat, bench and deadlift — eat something small and easy: a banana, crackers, a few pieces of dried fruit, a sip of sports drink. Long meets can leave a gap of an hour or more, and arriving at your final attempts hungry and flat costs you speed under the bar. Plan your snacks around the flight order, not the clock." = "リフティングの大会は、数秒の最大努力が何時間にもわたって散らばったものです。試技の合間には水を少しずつ飲みましょう。リフトの合間(スナッチのあとクリーン&ジャークの前、またはスクワット、ベンチ、デッドリフトの間)には、バナナ、クラッカー、ドライフルーツ数切れ、スポーツドリンクを少しなど、小さくて軽いものを食べましょう。長い大会では1時間以上空くこともあり、最後の試技に空腹で気が抜けた状態で臨むと、バーの下でのスピードを失います。軽食は、時計ではなく、フライトの順番に合わせて計画しましょう。";
 "Lifting the ball high on the pushaway, which makes the swing too fast." = "プッシュアウェイでボールを高く上げて、スイングが速すぎてしまう。";
 "Lifting the buttocks off the floor, which is a fault in a match." = "お尻を床から浮かせてしまう。試合では反則になる。";
 "Lifting the head, which sinks the legs." = "頭を上げて、脚が沈んでしまう。";
@@ -5957,6 +6072,7 @@
 "Look at each foothold until the foot is on it." = "足が乗るまで、足がかり1つ1つを見る。";
 "Look at the current rules from the governing body and your league, or ask the coach." = "競技団体とリーグの最新のルールを確認するか、コーチに尋ねる。";
 "Look at the floor" = "床を見る";
+"Look at the pattern in your own nights above. If the bars dip on the evenings before {events}, you are in very common company. The useful conclusion is not that you need to try harder to sleep on one specific night. Trying harder is exactly what does not work. The useful conclusion is that the night before a {event} needs a plan, and the week around it needs one too." = "上にある自分の夜のパターンを見てみましょう。{events}の前の晩にバーが落ち込んでいるなら、あなたはとてもよくある仲間の中にいます。そこから得られる有益な結論は、特定の1晩に、もっと頑張って眠らなければならない、ということではありません。頑張ろうとするのは、まさに効かないことです。有益な結論は、{event}の前の晩にはプランが必要で、その前後の週にもプランが必要だということです。";
 "Look at the pattern in your own nights above. If the line dips on the evenings before {events}, you are in very common company. The useful conclusion is not that you need to try harder to sleep on one specific night. Trying harder is exactly what does not work. The useful conclusion is that the night before a {event} needs a plan, and the week around it needs one too." = "上にある自分の夜のパターンを見てみましょう。{events}の前の晩に線が落ち込んでいるなら、あなたはとてもよくある仲間の中にいます。そこから得られる有益な結論は、特定の1晩に、もっと頑張って眠らなければならない、ということではありません。頑張ろうとするのは、まさに効かないことです。有益な結論は、{event}の前の晩にはプランが必要で、その前後の週にもプランが必要だということです。";
 "Look at the scene. The pass is on its way. What would you most want to know before it arrives?" = "場面を見てください。パスが向かっています。届く前に、何が一番知りたいですか?";
 "Look before I receive" = "受ける前に見る";
@@ -6105,6 +6221,7 @@
 "Lower-body endurance in en-garde stance" = "アンギャルドの構えでの下半身の持久力";
 "Lower-body power" = "下半身のパワー";
 "Lower-body strength" = "下半身の筋力";
+"Lower-body strength (squat, hinge)" = "下半身の筋力(スクワット、ヒンジ)";
 "Lower-leg strength" = "下腿の筋力";
 "Lucia, 15, used to check her phone every few minutes during homework. She let calls and messages from her parents and her team app through, turned off notifications from two games and a shopping app, and put the phone face down across the room. After a week she noticed homework felt less broken up. She kept the setting for homework and turned it off for weekends, when it didn’t matter to her." = "15歳のルシアは、宿題の間、数分おきにスマホを確認していました。両親やチームアプリからの電話とメッセージは通すようにして、2つのゲームとショッピングアプリの通知を切り、スマホを部屋の向こうに伏せて置きました。1週間後、宿題が前より途切れずに感じられることに気づきました。彼女は宿題の間はその設定を続け、気にならない週末は切りました。";
 "Lucia’s homework hour (a made-up example)" = "ルシアの宿題の1時間(作り話の例)";
@@ -6175,6 +6292,7 @@
 "Many sprints, quick turns, a core that lasts" = "多くのスプリント、素早いターン、持久力のある体幹";
 "Many things move it at once, so one reading can’t tell you which one it was. Your symptoms, your week and, when needed, a doctor tell you more." = "多くのものが一度にそれを動かすので、1回の数値では、どれが原因だったかはわかりません。症状、その週の過ごし方、そして必要なら医師が、より多くを教えてくれます。";
 "Many top adults played other sports when young. That’s a pattern, not a promise." = "トップの成人の多くは、若い頃に他の競技をしていました。それはパターンであって、約束ではありません。";
+"Many track athletes compete in several events at one meet: a sprinter doing an individual race and a relay, a jumper who also runs, a multi-event athlete with a full day of events. Write your schedule down and plan food around each call time. After each event, refuel with something easy — fruit, a sandwich, yogurt, crackers — and keep sipping. Leave about an hour between eating and your next event, more if it is a sprint or a jump. Pack a cool bag; meet food rarely suits." = "多くの陸上選手は、1つの大会で複数の種目に出ます。個人種目とリレーに出るスプリンター、走りもする跳躍選手、1日びっしり種目がある混成競技の選手。スケジュールを書き出して、各コールの時間に合わせて食事を計画しましょう。各種目のあとは、果物、サンドイッチ、ヨーグルト、クラッカーなど、軽いもので補給し、水分を飲み続けましょう。食べてから次の種目まで約1時間あけます。スプリントやジャンプなら、もっと長くあけます。クーラーバッグを持っていきましょう。大会の食べ物は、合うことがまれです。";
 "Map-Reading Run Intervals" = "地図読みランのインターバル";
 "March a set while playing long tones, then move to your show music." = "ロングトーンを吹きながら1セット行進し、それから本番の曲に移る。";
 "March backward on the balls of the feet with heels off the ground, keeping the upper body still." = "かかとを地面から浮かせて、足の母指球で後ろ向きに行進し、上体は静止させておく。";
@@ -6360,12 +6478,15 @@
 "Most rowing training should be all-out pieces." = "ローイングのトレーニングの大半は、全力のピースであるべきだ。";
 "Most running injuries come from doing too much too soon. Increase mileage, spikes and jumps step by step." = "ランニングのけがの多くは、一度に早くやりすぎることから来ます。距離、スパイク、ジャンプは、少しずつ増やしましょう。";
 "Most sports are decided by short, sharp moments, not long ones. Almost nobody needs true top speed for long; what wins is the first few steps, the take-off, the swing or the burst. So it pays to understand what good explosive movement looks like, even if your coach handles the details. A few principles hold almost everywhere." = "ほとんどのスポーツは、長い瞬間ではなく、短く鋭い瞬間で決まります。真の最高速度が長く必要な人はほとんどいません。勝負を決めるのは、最初の数歩、踏み切り、スイング、またはバーストです。だから、たとえ詳細はコーチが担当するとしても、良い爆発的な動きがどんなものかを理解しておく価値があります。いくつかの原則は、ほとんどどこでも当てはまります。";
+"Most sports give you breaks, and the breaks are where fuel goes in. Drink first, every time. Then, if you tend to feel flat late on, a small amount of quick carbohydrate is worth trying: a few pieces of banana or orange, a handful of dried fruit, a few jelly sweets, a sip of sports drink. Small and easy is the rule, because your stomach is not in the mood for much while you are working hard. Practise it in training first so you know it sits well before you rely on it." = "ほとんどの競技には休憩があり、燃料を入れるのはその休憩です。毎回、まず水分をとりましょう。そのうえで、後半にばてやすいなら、速く効く炭水化物を少量試す価値があります。バナナやオレンジを数切れ、ドライフルーツをひとつかみ、ゼリー菓子を数個、スポーツドリンクを少し。少量で楽なものが原則です。きつく動いている間、胃はあまり受け付けないからです。頼る前に、まずトレーニングで練習して、体に合うか確かめておきましょう。";
 "Most studies of mental-skills programs for performance could not be pooled; there is no single effect for “mental skills”." = "パフォーマンスのためのメンタルスキルプログラムの研究の多くは統合できませんでした。「メンタルスキル」に単一の効果というものはありません。";
 "Most working sets" = "ほとんどのワーキングセット";
 "Most working sets; First sessions back" = "ほとんどのワーキングセット。復帰後の最初のセッション";
 "Mostly adult elite athletes" = "主に成人のエリート選手";
 "Mostly adult male football" = "主に成人男子のフットボール";
 "Mostly adults" = "主に成人";
+"Mostly aerobic, with a big power demand" = "ほとんどが有酸素で、大きなパワーの要求がある";
+"Mostly aerobic, with hard climbs and sprints" = "ほとんどが有酸素で、きつい登りとスプリントがある";
 "Mostly associations, not causes" = "主に関連であって、原因ではない";
 "Mostly cross-sectional" = "主に横断研究";
 "Mostly easy running" = "主に楽なランニング";
@@ -6392,6 +6513,7 @@
 "Mountain Biking" = "マウンテンバイク";
 "Mountain Climbers" = "マウンテンクライマー";
 "Mountain biking needs a lot of endurance, powerful legs and the skills and confidence to ride technical trails." = "マウンテンバイクには、高い持久力、力強い脚、難しいコースを走る技術と自信が必要です。";
+"Mountain biking needs a strong aerobic engine, powerful legs and the skills and confidence to ride technical trails." = "マウンテンバイクには、強い有酸素のエンジン、パワフルな脚、そしてテクニカルなトレイルを走る技術と自信が必要です。";
 "Mounting a little differently each time, which changes the point of impact." = "毎回少しずつ違う乗り方をして、インパクトの位置が変わってしまう。";
 "Move" = "動く";
 "Move across to the other side without standing up." = "立ち上がらずに、反対側へ移る。";
@@ -6511,6 +6633,7 @@
 "Negative-Split Run" = "ネガティブスプリットラン";
 "Negative-split the last rep" = "最後のレップをネガティブスプリットにする";
 "Nerves are energy: use a pre-race routine and breathe out slowly." = "緊張はエネルギー:レース前のルーティンを使い、ゆっくり息を吐く。";
+"Nerves are the other appetite killer. Before a big {event}, your stress system slows digestion and your stomach can feel tight or queasy. Forcing down a big meal will just make it worse. Instead, eat smaller amounts more often, choose plain foods you know well, and lean on drinks and soft foods — yogurt, smoothies, milk, bananas, toast — when solid meals feel impossible. Try a few slow breaths before eating. Getting something in is far better than getting nothing in." = "緊張は、食欲を奪うもう1つの原因です。大事な{event}の前は、ストレスシステムが消化を遅くし、胃が張ったりむかむかしたりすることがあります。無理に大きな食事を押し込んでも、悪化するだけです。代わりに、少量をより頻繁に食べ、よく知っている消化の良いものを選び、固形の食事が無理に感じるときは、飲み物ややわらかい食べ物(ヨーグルト、スムージー、牛乳、バナナ、トースト)に頼りましょう。食べる前にゆっくり数回呼吸してみましょう。何かを入れることは、何も入れないことよりはるかに良いです。";
 "Nerves before a routine are normal: breathe, smile, hit it." = "ルーティンの前の緊張は普通のこと:呼吸して、笑って、打つ。";
 "Net Kills and Spinning Net Shots" = "ネットキルとスピニングネットショット";
 "Net control" = "ネットコントロール";
@@ -6631,6 +6754,7 @@
 "Not corrected for publication bias" = "出版バイアスの補正なし";
 "Not eating enough and too much mileage too soon" = "十分に食べないことと、早すぎる走行距離の増加";
 "Not eating enough for your training" = "トレーニングに見合うだけ食べていない";
+"Not eating enough over weeks and months is common in young athletes, often without anyone meaning it to happen. Busy schedules, early buses, long training days and nerves all push meals aside, and sports where people talk a lot about how bodies look carry extra risk. A major international consensus on under-fuelling in sport describes how it harms both health and performance. Warning signs include feeling tired all the time, getting ill often, injuries that heal slowly or bones that break under stress, feeling cold or dizzy, mood dips, performance stalling despite hard training, and, for girls, periods that become irregular or stop. If several sound familiar, talk to a parent, your coach or a doctor. It is common, it is fixable, and catching it early matters." = "数週間、数か月にわたって十分に食べないことは、若い選手によくあり、誰もそうなるつもりがないことがしばしばです。忙しい予定、早いバス、長いトレーニングの日、緊張はすべて食事を後回しにさせ、体の見た目がよく話題になる競技には、さらなるリスクがあります。スポーツにおけるエネルギー不足についての主要な国際合意は、それが健康とパフォーマンスの両方をどう損なうかを説明しています。警告のサインには、いつも疲れている、よく病気になる、けがの治りが遅い、または負荷で骨が折れる、寒気やめまいがする、気分の落ち込み、きついトレーニングをしているのにパフォーマンスが停滞する、そして女子では月経が不規則になる、または止まる、などがあります。いくつか当てはまるなら、親、コーチ、または医師に話しましょう。よくあることで、直せるものです。早く気づくことが大切です。";
 "Not every creator follows the rules, and unpaid advice can still be wrong." = "すべてのクリエイターがルールに従うわけではなく、無償のアドバイスでも間違っていることはあります。";
 "Not every creator follows them" = "すべてのクリエイターが従うわけではない";
 "Not every interruption is a nuisance. A parent changing the pickup time, a coach moving practice, a health or safety app you rely on: those should still reach you. Group chats and most messages can usually wait for a break. Games, shopping and “you might like” alerts can often go entirely. Start by sorting, not by switching everything off." = "すべての割り込みが迷惑なわけではありません。親が迎えの時間を変える、コーチが練習を動かす、頼りにしている健康や安全のアプリ。そうしたものは、やはり届くべきです。グループチャットやほとんどのメッセージは、たいてい休憩まで待てます。ゲーム、ショッピング、「おすすめ」の通知は、たいてい完全になくせます。すべてを切ることから始めるのではなく、仕分けから始めましょう。";
@@ -6694,6 +6818,8 @@
 "Officials and weather" = "審判と天候";
 "Often from weak hips or too much downhill. Strengthen the hips and quads." = "多くは、弱い腰回り、または下りの多さから来ます。腰回りと大腿四頭筋を強くしましょう。";
 "Often grip and technique. Strengthen the wrist extensors and get a coach to check your backhand." = "多くは、グリップと技術です。手首の伸筋を強くして、コーチにバックハンドを見てもらいましょう。";
+"Often nothing" = "多くの場合は何もない";
+"Often nothing — nerves or no time" = "多くの場合は何もない。緊張か、時間がない";
 "Often on both sides" = "しばしば両側に";
 "Oil patterns" = "オイルパターン";
 "Oil patterns change during a session. Adjust your line early." = "オイルパターンはセッション中に変わります。ラインは早めに調整しましょう。";
@@ -6830,6 +6956,7 @@
 "One player hits only clears, the other alternates drops and clears; keep the rally going 2 minutes." = "1人はクリアだけを打ち、もう1人はドロップとクリアを交互に打つ。ラリーを2分間続ける。";
 "One poor night and one missed session are both single events, not a verdict on the whole plan." = "よく眠れなかった一晩も、休んだ一回のセッションも、単独の出来事であって、プラン全体への判定ではありません。";
 "One poor night and one odd reading both mean less than the pattern across many comparable days." = "よく眠れなかった一晩も、いつもと違う一つの測定値も、似た条件の多くの日にわたるパターンほどの意味はありません。";
+"One principle runs through everything that follows: nothing new on competition day. Your stomach is part of your preparation. The foods, timings and amounts that work for you are learned in training weeks, not discovered on the morning of a final. A friend’s favourite pre-{event} meal, a new trick someone swears by, or something you read online the night before can all wait. Try them on an ordinary training day, when an upset stomach costs you nothing." = "これから続くすべてを貫く原則が1つあります。大会の日に新しいことはしない。胃もあなたの準備の一部です。自分に合う食べ物、タイミング、量は、トレーニングの週に学ぶもので、決勝の朝に見つけるものではありません。友だちのお気に入りの{event}前の食事、誰かが絶賛する新しい工夫、前の晩にネットで読んだこと、どれも待てます。お腹を壊しても何も失わない、普通のトレーニングの日に試しましょう。";
 "One question for my coach" = "コーチへの質問を1つ";
 "One question to test" = "試す質問を1つ";
 "One quiet week won’t cost much, but keeping a short session usually holds strength and rhythm better." = "静かな1週間は、あまり代償になりませんが、短いセッションを続けるほうが、たいてい筋力とリズムをよく保てます。";
@@ -6856,6 +6983,7 @@
 "One test is a snapshot" = "1回のテストは、スナップショット";
 "One thing at a time" = "一度に1つのことを";
 "One thing for next time" = "次回のために1つ";
+"One to two hours before: a small, plain top-up such as a banana, toast with honey or a few crackers, plus a drink." = "1〜2時間前:バナナ、ハチミツをのせたトースト、クラッカー数枚のような、少量で消化の良い補給と、飲み物。";
 "One topic and one country" = "1つのテーマと1つの国";
 "One week" = "1週間";
 "One week shows what to adjust. You still keep the right to stop, but a small tweak may be enough." = "1週間で、何を調整すべきかがわかります。やめる権利は変わらず持っていますが、小さな調整で足りるかもしれません。";
@@ -6980,6 +7108,7 @@
 "Overhead lifts need mobile, stable shoulders and strong wrists." = "オーバーヘッドの挙上には、可動性と安定性のある肩と、強い手首が必要です。";
 "Overhead mechanics" = "オーバーヘッドの動き";
 "Overhead shots and passes" = "オーバーヘッドのシュートとパス";
+"Overhead smashes and clears; strengthen the cuff." = "オーバーヘッドのスマッシュとクリアのために。腱板を強化しましょう。";
 "Overhead smashes and clears; strengthen the small muscles around the shoulder." = "頭上からのスマッシュとクリア。肩まわりの小さな筋肉を鍛えましょう。";
 "Overhead stability" = "オーバーヘッドでの安定性";
 "Overloading so each step turns into a slow lunge." = "負荷が重すぎて、1歩ごとにゆっくりしたランジになってしまうこと。";
@@ -7056,6 +7185,7 @@
 "Pain takes a different path" = "痛みは別の道を通る";
 "Pain that changes how you move" = "動き方が変わる痛み";
 "Pain that gets worse with running and is sore to touch on the bone needs a doctor. Eat enough and build slowly." = "走ると悪化し、骨を押すと痛む痛みは、医師に診てもらう必要があります。十分に食べて、ゆっくり積み上げましょう。";
+"Pain where a tendon attaches to growing bone goes to stop and get checked, not training through." = "成長中の骨に腱がつく場所の痛みは、止めて診てもらいます。我慢して練習しないでください。";
 "Pain → Stop and get checked" = "痛み → 止めて診てもらう";
 "Pain: stop and get it checked" = "痛み:止めて診てもらう";
 "Pair up facing the basket with a partner behind, ball tossed off the rim or backboard." = "ゴールに向かって2人で組み、パートナーは後ろに立って、ボールをリングかバックボードに当てて投げます。";
@@ -7140,6 +7270,7 @@
 "Passing range" = "パスの飛距離";
 "Passing to where the player is instead of where they will be." = "選手が今いる場所にパスして、これから行く場所に出さないこと。";
 "Passing to where the receiver is, not where they'll be." = "レシーバーが今いる場所にパスして、行く先に出さないこと。";
+"Patellar tendon pain from lots of jumping. Build jump volume gradually and keep the tendon strong." = "ジャンプの多さによる膝蓋腱の痛み。ジャンプの量は少しずつ増やし、腱を強く保ちましょう。";
 "Patience means never questioning the plan." = "辛抱するとは、プランを一切疑わないことだ。";
 "Patience, testing and your plan" = "辛抱、テスト、あなたのプラン";
 "Patient on the way out" = "行きは辛抱強く";
@@ -7223,25 +7354,34 @@
 "Picking a bag off the floor, a sprinter’s drive, a volleyball ready position: many moves start at the hips. The hinge is how the gym trains that." = "床からバッグを持ち上げる、スプリンターの駆け出し、バレーボールの構え。多くの動きは股関節から始まります。ヒンジは、それをジムで鍛える方法です。";
 "Picking one action in a game and one commitment in a week both mean giving up the alternatives." = "試合で一つの行動を選ぶことも、1週間で一つの約束を選ぶことも、他の選択肢をあきらめることを意味します。";
 "Pickleball" = "ピックルボール";
+"Picture a 400-metre runner whose heat is at two in the afternoon, at a meet that started at nine. In one version she eats breakfast at seven, then spends the day in the stands with nothing but a sports drink, waiting for a schedule that keeps slipping. By the time she is called she feels flat and empty down the home straight. In the other version she has breakfast, a sandwich and fruit at about eleven, then small snacks from her cool bag — crackers, a banana — until an hour before her call. She runs her last hundred metres with form intact. Same athlete, different tank." = "午後2時に予選があり、大会は午前9時に始まっている、400mの選手を思い浮かべてください。あるバージョンの彼女は、7時に朝食をとり、そのあとは観客席で、スポーツドリンクだけを手に、ずれ込み続ける進行を待ちます。呼ばれるころには、ホームストレートで力が抜けて空っぽになっています。もう1つのバージョンでは、朝食をとり、11時ごろにサンドイッチと果物を食べ、そのあと呼ばれる1時間前まで、クーラーバッグからクラッカーやバナナなどの小さな軽食をとります。最後の100mもフォームを保って走ります。同じ選手で、タンクが違うのです。";
 "Picture a baseball catcher who catches both games of a Saturday doubleheader: hundreds of squats, throws to second and blocks in the dirt. One version of him lives on sunflower seeds and a hot dog, sits in the car for the long drive home and spends Sunday in bed. On Monday his quads and hips are stiff and his throwing arm feels dead. The other version eats a real meal between games and after, walks and stretches gently when he gets home, and on Sunday goes for a long walk with mobility for his hips and a light, easy throwing routine his coach has given him. He is sore too, but on Monday he feels like himself." = "土曜のダブルヘッダーを両試合ともキャッチャーで出る、野球の捕手を思い浮かべてください。何百回ものスクワット、二塁への送球、土の上でのブロック。あるバージョンの彼は、ひまわりの種とホットドッグだけで過ごし、長い帰りの道を車に座り、日曜はベッドで過ごします。月曜には、太ももと股関節が固く、投げる腕は重く感じます。もう1つのバージョンでは、試合の間と後にきちんと食事をとり、帰宅したら歩いて軽くストレッチをし、日曜は長く散歩して、股関節のモビリティと、コーチからもらった軽く楽な投球ルーティンを行います。彼もこわばりますが、月曜には自分らしい体に戻っています。";
+"Picture a central midfielder with a three o’clock soccer game. In one version he sleeps late, has a small bowl of cereal at eleven, nothing else, and grabs crisps from a vending machine at the ground. He starts brightly and is chasing shadows by the hour mark. In the other version he has a normal breakfast, a plate of pasta with chicken around half past eleven, a banana and some water at about half past one, and sips through the warm-up. He is still pressing in the eightieth minute. Same player, same fitness, different tank." = "午後3時にサッカーの試合があるセントラルミッドフィルダーを思い浮かべてください。あるバージョンの彼は遅くまで寝て、11時にシリアルを小さなボウル1杯だけ食べ、会場の自動販売機でポテトチップスをつかみます。立ち上がりは元気ですが、1時間もすると影を追いかけているような状態になります。もう1つのバージョンでは、普通の朝食をとり、11時半ごろにチキン入りのパスタを1皿食べ、1時半ごろにバナナと水をとり、ウォームアップの間も少しずつ飲みます。80分でもまだ前に出られています。同じ選手、同じ体力で、タンクが違うのです。";
 "Picture a centre-back who misjudges a bouncing ball and lets the striker in for a goal. As her team walks back for the restart, she breathes out long and slow, says “next” under her breath and wipes her palms on her shorts. Then she names the job: “win the first header”. When the long ball comes, she attacks it. She still thinks about the goal — but on the bus home, with her notebook, not with the next ball in the air." = "バウンドするボールを読み違えて、ストライカーにゴールを許したセンターバックを思い浮かべてください。チームが再開に向けて戻る間、彼女は長くゆっくり息を吐き、小さな声で「次」と言い、手のひらをショーツで拭います。そして役割に名前をつけます。「最初のヘディングに勝つ」。ロングボールが来ると、彼女はそれに向かっていきます。失点のことはまだ考えますが、それは帰りのバスの中で、ノートを開いたときです。空中の次のボールの前ではありません。";
 "Picture a climber after a Saturday bouldering competition with qualifiers and a final: dozens of attempts, hard falls onto the mats and skin worn thin on her fingertips. One version of her goes straight back to the wall on Sunday because her legs feel fine, pulls hard on small holds and splits a finger. The other version eats properly and sleeps well, then on Sunday takes a long walk, does gentle mobility for her shoulders and fingers and looks after her skin. On Monday her forearms are still heavy, so she climbs easy routes only. By midweek her fingers and shoulders feel ready for harder climbing again." = "予選と決勝のある土曜のボルダリング大会を終えたクライマーを思い浮かべてください。何十回もの挑戦、マットへの強い落下、指先の薄くなった皮膚。あるバージョンの彼女は、脚は元気だからと日曜にそのまま壁に戻り、小さなホールドを強く引いて指を裂いてしまいます。もう1つのバージョンでは、しっかり食べてよく眠り、日曜は長く散歩して、肩と指のやさしいモビリティを行い、皮膚のケアをします。月曜は前腕がまだ重いので、やさしいルートだけを登ります。週の半ばには、指も肩も、またきついクライミングに戻れそうだと感じます。";
+"Picture a climber at a bouldering competition who checks into isolation at nine and may not climb her final problem until mid-afternoon. In one version she has a quick breakfast and brings only water, assuming she will not be hungry. By her last problem her grip fades early and she rushes moves she would normally read calmly. In the other version she has a proper breakfast, packs sandwiches, fruit and crackers, eats a little every hour or so in isolation, and stops eating much about an hour before she is called. She still has power for the top moves. Same climber, different tank." = "ボルダリング大会で、9時にアイソレーションに入り、最後の課題を午後なかばまで登れないかもしれないクライマーを思い浮かべてください。あるバージョンの彼女は、さっと朝食をとり、お腹は空かないだろうと水だけを持っていきます。最後の課題までに握力が早く落ち、いつもなら落ち着いて読む動きを急いでしまいます。もう1つのバージョンでは、きちんと朝食をとり、サンドイッチ、果物、クラッカーを持ち込み、アイソレーションの間は1時間ごとくらいに少しずつ食べ、呼ばれる約1時間前にたくさん食べるのをやめます。核心のムーブに使うパワーがまだ残っています。同じクライマーで、タンクが違うのです。";
 "Picture a cross-country runner after a Saturday race on a course with long, steep descents. One version of him grabs a sweet drink, gets on the bus, sits for two hours and spends Sunday on the sofa. By Monday his quads are so sore that stairs are a problem, and he forces a hard run anyway. The other version jogs and walks for ten minutes after finishing, eats a proper meal on the way home, sleeps well and goes for an easy walk and a gentle swim on Sunday. His quads still ache on Monday, so he tells his coach and keeps the run easy. By midweek he is training normally." = "長く急な下りのあるコースで土曜のレースを走ったクロスカントリー選手を思い浮かべてください。あるバージョンの彼は、甘い飲み物を手にバスに乗り、2時間座り、日曜はソファで過ごします。月曜には太ももがひどく痛んで階段も大変なのに、それでもきついランを無理に行います。もう1つのバージョンでは、ゴール後に10分ジョグと歩きをして、帰り道にきちんと食事をとり、よく眠り、日曜は楽な散歩とやさしい水泳をします。月曜にも太ももの痛みは残るので、コーチに伝えて、ランは楽に抑えます。週の半ばには、いつもどおり練習しています。";
 "Picture a cross-country runner in a championship race with the last stretch ahead. The leader surges, and the familiar voice says, “let them go, you’ll hold your place.” She recognises it as an outcome thought. She breathes out hard, says “quick and tall” to herself and goes with the move, trusting the hard finishes she has practised at the end of training all season. She may not win. But she has chosen to race for the moment rather than protect herself from it, and that is the habit that builds belief." = "最後の区間を残した選手権のレースを走るクロスカントリー選手を思い浮かべてください。先頭がペースを上げると、いつもの声が言います。「行かせなさい、今の順位は守れるから」。彼女はそれが結果についての考えだと気づきます。強く息を吐き、「速く、背すじを高く」と自分に言い、シーズンを通して練習の最後に積んできた、きつい終盤の走りを信じて、その動きについていきます。勝てないかもしれません。でも彼女は、その場面から身を守るのではなく、その場面のために走ると選びました。それが自信を築く習慣です。";
+"Picture a cross-country runner with an eleven o’clock championship race. In one version he skips breakfast because he hates running on food, then eats a bag of sweets on the bus out of nerves. He goes out with the leaders and is passed by a dozen runners in the last mile. In the other version he has toast, a banana and milk at about half past seven — a breakfast he has tested before long training runs — sips water through the morning and has a few crackers around nine. He holds his place on the final hill and closes well. Same runner, same fitness, different tank." = "午前11時に選手権レースがあるクロスカントリー選手を思い浮かべてください。あるバージョンの彼は、食べて走るのが嫌いだからと朝食を抜き、緊張からバスの中でお菓子を1袋食べます。先頭集団と出ていきますが、最後の1マイルで十数人に抜かれます。もう1つのバージョンでは、7時半ごろにトースト、バナナ、牛乳をとり(長い練習の前に試した朝食です)、午前中は水を少しずつ飲み、9時ごろにクラッカーを少し食べます。最後の坂でも順位を保ち、きれいにまとめます。同じ選手、同じ体力で、タンクが違うのです。";
 "Picture a golfer on the eighteenth tee needing a par to win her event. Her mind wants to steer the ball safely, which is exactly what tightens a swing. She steps back, breathes out and goes through her usual routine: pick a small target, one practice swing, the cue “commit to the target”. She hits the shot she has hit thousands of times on the range. Then she walks after it, already thinking about the next one. She wanted this hole; she has prepared for it all season." = "自分の大会で勝つのにパーが必要な18番ホールのティーに立つゴルファーを思い浮かべてください。彼女の頭は、安全にボールを導きたがります。それこそがスイングを固くするものです。彼女は一歩下がり、息を吐いて、いつものルーティンに入ります。小さなターゲットを決め、素振りを1回、キューは「ターゲットにコミット」。練習場で何千回も打ってきたショットを打ちます。そして、もう次のショットのことを考えながらボールを追って歩きます。彼女はこのホールを望んでいて、シーズン中ずっと準備してきました。";
 "Picture a golfer who misses a short putt on the twelfth hole to drop a shot, just as the round was going well. Walking to the next tee, the replay starts. She notices it, breathes out long, tucks her putter cover away — her anchor — and says “next shot.” Then she names the job: “commit to the target, smooth tempo.” She stands behind the ball and goes through her normal routine. The tee shot finds the fairway. The putt gets one line in her notes after the round." = "ラウンドが良い調子のときに、12番ホールで短いパットを外してストロークを落としたゴルファーを思い浮かべてください。次のティーに向かって歩くうちに、リプレイが始まります。彼女はそれに気づき、長く息を吐き、パターのカバーをしまい(これがアンカーです)、「次のショット」と言います。そして役割に名前をつけます。「ターゲットにコミット、なめらかなテンポ」。ボールの後ろに立ち、いつものルーティンに入ります。ティーショットはフェアウェイをとらえます。あのパットは、ラウンドのあと、ノートに1行だけ書き留めます。";
 "Picture a golfer who plays two rounds on Saturday, walking the course and carrying his bag. One version of him eats a chocolate bar at the turn and nothing else until a late dinner, then spends Sunday slumped on the sofa. On Monday his lower back is stiff and his first swings feel tight and short. The other version eats steadily through the day, drinks enough, stretches his hips and back after the round and goes for an easy walk and mobility work on Sunday. On Monday he still feels the walking in his legs, but his swing turns freely. Same rounds, same body, very different week." = "土曜にコースを歩いてバッグを担ぎ、2ラウンド回るゴルファーを思い浮かべてください。あるバージョンの彼は、ハーフでチョコバーを食べたあとは遅い夕食まで何も食べず、日曜はソファにぐったりして過ごします。月曜には腰が固く、最初のスイングは詰まって短く感じます。もう1つのバージョンでは、1日を通してこまめに食べ、十分に飲み、ラウンドのあとに股関節と背中をストレッチして、日曜は楽な散歩とモビリティを行います。月曜も歩いた疲れは脚に感じますが、スイングは自由に回ります。同じラウンド、同じ体で、1週間はまるで違います。";
+"Picture a golfer with a one o’clock tee time, a round that will finish after five. In one version he has a late breakfast, nothing else, and plays the round on water. Around the fourteenth hole he starts rushing his routine, misses two short putts and makes a careless decision on the sixteenth. In the other version he has a proper lunch at about half past ten, a banana on the range, and eats something small every few holes — a sandwich at the turn, a cereal bar on the fifteenth. His routine on the last three holes looks like his routine on the first three. Same player, different tank." = "午後1時のティータイムで、ラウンドが5時過ぎまで続くゴルファーを思い浮かべてください。あるバージョンの彼は、遅い朝食のあとは何も食べず、水だけでラウンドします。14番ホールのあたりでルーティンを急ぎはじめ、短いパットを2つ外し、16番で不注意な判断をします。もう1つのバージョンでは、10時半ごろにきちんと昼食をとり、練習場でバナナを食べ、数ホールごとに少しずつ食べます。ハーフでサンドイッチ、15番でシリアルバー。最後の3ホールのルーティンが、最初の3ホールと同じに見えます。同じ選手で、タンクが違うのです。";
+"Picture a gymnast in an afternoon session starting at two, with beam in the final rotation, nearly three hours later. In one version she eats a small breakfast, skips lunch because she feels nervous and does not want to feel full in a leotard, and arrives at beam shaky and wobbling on her turns. In the other version she has a normal breakfast, a familiar lunch of rice and chicken around eleven, a banana at about half past twelve, and small sips and a few dried apricots between rotations. She steps onto beam still steady. Same gymnast, same routine, different tank." = "午後2時に始まるセッションで、最後のローテーションの平均台が3時間近く後になる体操選手を思い浮かべてください。あるバージョンの彼女は、少しの朝食をとり、緊張して、レオタードでお腹がいっぱいなのも嫌だからと昼食を抜き、平均台の前では震えてターンでぐらつきます。もう1つのバージョンでは、普通の朝食をとり、11時ごろにご飯とチキンの慣れた昼食を食べ、12時半ごろにバナナ、ローテーションの合間に水を少しずつ飲んで、ドライアプリコットをいくつか食べます。平均台の上でも安定したままです。同じ体操選手、同じ演技で、タンクが違うのです。";
 "Picture a gymnast up last on beam in a team final, the team score resting on her routine. Her mind jumps to the scoreboard. Then her routine takes over: chalk, a hand on the beam, one long breath out, a salute to the judges, and the cue “tall and tight.” Her attention narrows to the first element, then the next. She has hit this routine in mock competitions all month. She doesn’t want it to be over; she wants to show what she has built." = "団体決勝の平均台で最後に演技する体操選手を思い浮かべてください。チームの得点は、彼女の演技にかかっています。頭はスコアボードへ飛びます。そこで、ルーティンが引き受けます。チョーク、平均台に手を置く、長く息を吐く、審判に敬礼、そしてキューは「背すじを高く、引き締めて」。注意は最初の要素に、次に次の要素にと絞られます。この演技は、今月の模擬大会で何度も決めてきました。終わってほしいのではなく、積み上げてきたものを見せたいのです。";
 "Picture a gymnast who competes all four apparatus on Saturday and floor again in a final on Sunday, with dozens of landings across two days. One version of her eats little at the venue, stays up late with the team chat and goes straight back into full training on Monday. Her ankles and calves are stiff and her landings feel heavy and loud. The other version eats between rotations, has a proper dinner and early night after each day, and on Monday does an easy session of mobility and light drills that her coach agreed. She is sore too, but by Tuesday her landings feel springy again." = "土曜に4種目すべてに出て、日曜にゆかの決勝にも出る、2日間で何十回も着地する体操選手を思い浮かべてください。あるバージョンの彼女は、会場ではほとんど食べず、チームのチャットで夜更かしし、月曜にそのまま通常の練習に戻ります。足首とふくらはぎが固く、着地は重くて大きな音がします。もう1つのバージョンでは、ローテーションの合間に食べ、毎日きちんと夕食をとって早く寝て、月曜はコーチと決めたモビリティと軽いドリルの楽なセッションを行います。彼女も痛みますが、火曜には着地がまた弾むように感じられます。";
 "Picture a gymnast who falls on her acro series in the middle of her beam routine. She has only a short window to remount, with the judges and her team watching. She doesn’t replay the fall. She breathes out once as she stands, presses her palms together — the anchor she uses in every practice — and names the next element: “tall turn.” She finishes the routine with a clean dismount. The fall costs her a deduction. It doesn’t cost her the rest of the routine, or her next event." = "平均台の演技の途中で、アクロ連続技から落ちた体操選手を思い浮かべてください。審判とチームが見ている中、再び乗るまでの時間はわずかです。彼女は落下を何度も再生しません。立ち上がりながら一度息を吐き、手のひらを合わせ(どの練習でも使うアンカーです)、次の要素に名前をつけます。「背の高いターン」。そしてきれいな降り技で演技を終えます。落下は減点になります。でも、演技の残りも、次の種目も、失いません。";
+"Picture a judo player at a tournament where the first bouts start at ten and the final block could run late into the afternoon. In one version he has a small breakfast at seven, then nothing but water all day because he never knows when he is up next. By his fourth contest his grips are weak and his entries are slow. In the other version he has a normal breakfast, a sandwich around half past eight, and between contests eats small, plain snacks from his bag — banana, crackers, a rice cake — and keeps sipping. He still has snap in his throws in the last bout. Same athlete, different tank." = "最初の試合が10時に始まり、最後のブロックが午後遅くまでかかるかもしれない大会の柔道選手を思い浮かべてください。あるバージョンの彼は、7時に少しの朝食をとり、次がいつか分からないからと、1日中水だけで過ごします。4試合目には、組み手が弱くなり、入りも遅くなります。もう1つのバージョンでは、普通の朝食をとり、8時半ごろにサンドイッチを食べ、試合の合間にはバッグから小さくて素朴な軽食(バナナ、クラッカー、おにぎり風の米菓)を食べ、飲み続けます。最後の試合でも、投げにキレが残っています。同じ選手で、タンクが違うのです。";
 "Picture a judoka in golden score in the final of a tournament, both athletes tired, the next score wins. Her instinct is to defend and wait for a penalty. She recognises the hiding for what it is. Between exchanges she breathes out long, re-sets her stance and says “grips first.” She wins the grip she has drilled all season and attacks with the throw she trusts most. She has chosen to take the moment rather than let her opponent decide it, and she would make the same choice again." = "大会決勝のゴールデンスコアで、両者が疲れ、次のポイントで決まる場面の柔道家を思い浮かべてください。彼女の本能は、守って相手の反則を待つことです。彼女は、それが隠れることだと気づきます。攻防の合間に長く息を吐き、構えを整え直して、「まず組み手」と言います。シーズンを通して練習した組み手を取り、いちばん信頼している投げで攻めます。相手に決めさせるのではなく、その場面をつかむと選んだのです。彼女は同じ選択をまたするでしょう。";
 "Picture a judoka who fights five matches on a Saturday tournament: throws, falls, grip fights and one long golden score. One version of him goes home with only a packet of biscuits, plays video games until two and spends Sunday in bed. On Monday his grip, neck and back are stiff and a bruise on his hip is still sore. The other version eats a full meal, takes a warm shower and sleeps early, then walks and does gentle mobility for his neck, hips and shoulders on Sunday. He tells his coach about the hip so it can be checked. Same tournament, same body, very different start to the week." = "土曜の大会で5試合を戦った柔道家を思い浮かべてください。投げ、受け身、組み手争い、そして1回の長いゴールデンスコア。あるバージョンの彼は、ビスケット1袋だけで帰宅し、2時までゲームをして、日曜はベッドで過ごします。月曜には、握力、首、背中が固く、腰のあざはまだ痛みます。もう1つのバージョンでは、しっかり食事をとり、温かいシャワーを浴びて早く寝て、日曜は歩いて、首、股関節、肩のやさしいモビリティを行います。腰のことはコーチに伝えて、診てもらえるようにします。同じ大会、同じ体で、週の始まりはまるで違います。";
 "Picture a long jumper who competes in the long jump and triple jump across a weekend meet, with heats of the relay squeezed in between. One version of her sits on the cold stands between events, eats only sweets and goes straight to bed on Sunday without dinner. On Monday her hamstrings and calves are tight and her heels ache from the take-offs. The other version keeps warm layers on, eats real food between events, cools down properly at the end of each day and walks and does mobility on Monday morning. She is still sore, and she checks in with her coach about the heel. By Tuesday she is back to light jumping drills." = "週末の大会で、走幅跳と三段跳に出て、その合間にリレーの予選も入っている走幅跳の選手を思い浮かべてください。あるバージョンの彼女は、種目の合間に冷たい観客席に座り、お菓子だけを食べ、日曜は夕食をとらずにそのまま寝ます。月曜には、ハムストリングとふくらはぎが固く、踏み切りでかかとが痛みます。もう1つのバージョンでは、暖かい上着を着たまま、種目の合間にきちんとした食事をとり、毎日の最後にしっかりクールダウンをして、月曜の朝は歩いてモビリティを行います。彼女も痛みはありますが、かかとのことはコーチに伝えます。火曜には、軽いジャンプドリルに戻っています。";
 "Picture a pitcher in the last inning, bases loaded, one run ahead, full count. The crowd is up and her catcher is calling for the pitch she trusts most. She steps off the rubber, breathes out slowly and rubs the ball — her routine. Her cue: “hit the glove.” She isn’t thinking about the scoreboard or the batter’s average. She is thinking about one target, sixty feet away, that she has hit in practice more times than she can count. She steps back on, wanting the pitch." = "最終回、満塁、1点リード、フルカウントの場面のピッチャーを思い浮かべてください。観客は総立ちで、キャッチャーは彼女がいちばん信頼している球を要求しています。彼女はプレートを外し、ゆっくり息を吐いて、ボールをこすります。これが彼女のルーティンです。キューは「ミットに当てる」。スコアボードも、打者の打率も考えていません。考えているのは、約18m(60フィート)先の1つのターゲットだけで、練習で数えきれないほど当ててきた場所です。彼女はプレートに戻り、その1球を望みます。";
 "Picture a point guard who throws a lazy cross-court pass that gets picked off for an easy layup the other way. The old version of him would sulk down the court and force a drive on the next possession to make up for it. This time he sprints back, breathes out long while the opponents celebrate, taps his jersey twice and says “next” to himself. His job: “get the ball to the middle”. On the next trip down he runs the set calmly, and the team settles with him." = "コートの反対側へ投げた気の抜けたパスを奪われ、簡単なレイアップを決められたポイントガードを思い浮かべてください。以前の彼なら、すねた様子でコートを歩き、取り返そうと次のポゼッションで無理にドライブしていたでしょう。今回は、走って戻り、相手が喜んでいる間に長く息を吐き、ユニフォームを2回たたいて、自分に「次」と言います。役割は「ボールを真ん中へ」。次の攻めでは落ち着いてセットを回し、チームも彼と一緒に落ち着きます。";
+"Picture a point guard with a seven o’clock home game after a full school day. In one version she skips most of lunch because she is talking with friends, has nothing after school, and eats a bag of sweets at six. By the fourth quarter her first step is gone and her jump shots fall short. In the other version she eats her whole lunch, has a sandwich and fruit at about four, a banana and water around half past five, and sips through warm-ups. She is still pushing the pace and defending the ball handler in the final two minutes. Same player, same fitness, different tank." = "学校の1日を終えたあとの、午後7時のホームゲームに出るポイントガードを思い浮かべてください。あるバージョンの彼女は、友だちと話していて昼食の大半を抜き、放課後も何も食べず、6時にお菓子を1袋食べます。第4クォーターには最初の一歩が出なくなり、ジャンプシュートも届きません。もう1つのバージョンでは、昼食を全部食べ、4時ごろにサンドイッチと果物、5時半ごろにバナナと水をとり、ウォームアップの間も少しずつ飲みます。最後の2分でも、ペースを上げ、ボールを持った相手を守り続けています。同じ選手、同じ体力で、タンクが違うのです。";
 "Picture a powerlifter after a long meet day with her heaviest squats, bench presses and deadlifts of the season. One version of her celebrates with a big night out, sleeps late into Sunday afternoon and goes back to heavy training on Monday because she feels only a little sore. Her bar speed is slow and her back feels tight. The other version eats a proper meal, sleeps well, goes for a walk and does easy mobility on Sunday, and follows the light first week her coach planned. She feels flat for a few days, as lifters often do, and by the end of the week the bar is moving well again." = "長い大会の1日で、シーズン最重量のスクワット、ベンチプレス、デッドリフトを終えたパワーリフターを思い浮かべてください。あるバージョンの彼女は、夜遅くまで盛大に祝い、日曜の午後遅くまで寝て、少し痛いだけだからと月曜に重いトレーニングへ戻ります。バーのスピードは遅く、背中は張っています。もう1つのバージョンでは、きちんと食事をとってよく眠り、日曜は散歩して楽なモビリティを行い、コーチが組んだ軽い最初の1週間に従います。リフターにはよくあることですが、数日は気が抜けたように感じます。そして週の終わりには、バーがまたよく動くようになります。";
 "Picture a powerlifter going out for her final deadlift, with the meet decided by whether it goes up. Backstage, her mind races through what happens if she misses. Her coach keeps it simple: one cue, “push the floor away.” She chalks up exactly as she always does, walks out, sets her feet and breathes out once. The bar is the same bar she has trained with all cycle, and the setup is the one she has rehearsed in every session. She doesn’t hope for it; she goes and takes it." = "最後のデッドリフトに向かうパワーリフターを思い浮かべてください。大会の勝敗は、それが上がるかどうかにかかっています。舞台裏で、彼女の頭は、失敗したらどうなるかを駆け巡ります。コーチはシンプルにします。キューは1つ、「床を押し離す」。彼女はいつもどおりにチョークをつけ、歩いて出て、足を置き、一度息を吐きます。バーは、このサイクルずっと使ってきたのと同じバーで、セットアップはどのセッションでもリハーサルしてきたものです。上がるよう願うのではなく、行って取りにいきます。";
 "Picture a shortstop who boots a routine ground ball with a runner on, putting two on with one out. She feels her face go hot. Before the next pitch she steps off the dirt, turns to the outfield, breathes out slowly and smooths the dirt with her cleat — her anchor. “Next ball,” she says, then names the job: “glove down early, feet through it.” When the next ground ball comes her way, she fields it cleanly and turns the double play. The error goes in her notebook that evening." = "走者がいる場面で、普通のゴロをはじいて、1アウトで2人を出したショートを思い浮かべてください。彼女は顔が熱くなるのを感じます。次の1球の前に、土から一歩下がり、外野の方を向いて、ゆっくり息を吐き、スパイクで土をならします。これが彼女のアンカーです。「次のボール」と言い、役割に名前をつけます。「グラブを早く下げて、足を通す」。次のゴロが来たとき、彼女はきれいにさばいてダブルプレーを取ります。そのエラーは、その夜にノートに書きます。";
+"Picture a shortstop with a one o’clock Saturday game that will run close to three hours in the sun. In one version he rolls out of bed at eleven, eats a cereal bar in the car and nothing else. By the seventh inning his feet are slow to the ball, his throws across the diamond sail, and his bat feels heavy. In the other version he has breakfast at nine, a rice bowl with chicken at about half past ten, a banana and water at noon, and a few crackers in the dugout mid-game. He is still sharp on the last ground ball. Same player, different tank." = "土曜の午後1時に始まり、日差しの中でほぼ3時間続く試合に出るショートを思い浮かべてください。あるバージョンの彼は、11時にベッドから出て、車の中でシリアルバーを食べるだけです。7回には、ボールへの足が遅くなり、ダイヤモンドを横切る送球は浮き、バットも重く感じます。もう1つのバージョンでは、9時に朝食をとり、10時半ごろにチキン入りの丼を食べ、正午にバナナと水、試合中のダグアウトでクラッカーを少し食べます。最後のゴロでも切れがあります。同じ選手で、タンクが違うのです。";
 "Picture a slalom skier who makes one bad turn on the steep section of her first run, nearly loses the line and finishes well down the order. She has the ride back up before her second run. On the chairlift, she breathes out slowly, taps her poles together twice and says “gone.” Then she names the job: “early pressure, fast hands.” At the start gate she runs her normal routine. Her second run is clean and aggressive, and she moves up the results. The first run waits for the video session." = "第1ランの急斜面で1つのターンをミスし、ラインを外しかけて、順位を大きく落としたスラロームのスキーヤーを思い浮かべてください。第2ランの前に、リフトで上へ戻ります。リフトの上で、彼女はゆっくり息を吐き、ポールを2回合わせ、「終わり」と言います。そして役割に名前をつけます。「早く圧をかけて、手は速く」。スタートゲートでは、いつものルーティンを行います。第2ランはクリーンで攻めたもので、順位を上げます。第1ランは、ビデオを見る時間まで待たせておきます。";
 "Picture a snowboarder at the top of her last run in a slopestyle final, needing a big score to reach the podium. Her mind replays her fall on the previous run. She notices it, breathes out long, taps her board twice and runs through the line in her head one feature at a time. Her cue: “look ahead, commit.” She drops in with the run she has practised all season, not a new trick she hopes will work. She wants this run, because she knows what is in it." = "スロープスタイル決勝の最後のランのトップにいるスノーボーダーを思い浮かべてください。表彰台に届くには高い得点が必要です。頭は、前のランでの転倒を再生します。彼女はそれに気づき、長く息を吐き、ボードを2回たたき、頭の中でラインを1つずつのフィーチャーごとにたどります。キューは「先を見て、コミット」。うまくいくかもしれない新しい技ではなく、シーズン中ずっと練習してきたランで滑り出します。何が入っているか分かっているから、このランを望むのです。";
 "Picture a soccer player walking up for the fifth penalty in a shootout. Score it and her team goes through; miss it and the season ends. Her mind jumps to the outcome. Then her routine takes over, the same one she uses at the end of every practice: ball placed, four steps back, one long breath out, a look at her spot, the cue “firm and low”. Her attention is now on a ball and a target, not a season. She can’t control the goalkeeper. She can control a clean strike, and that is all she asks of herself." = "PK戦の5人目のキッカーとして歩み出るサッカー選手を思い浮かべてください。決めればチームは勝ち上がり、外せばシーズンが終わります。頭は結果へ飛びます。そこで、ルーティンが引き受けます。毎回練習の最後に使っているのと同じものです。ボールを置き、4歩下がり、長く息を吐き、自分のスポットを見て、キューは「強く、低く」。注意は、シーズンではなく、ボールとターゲットに向かいます。ゴールキーパーはコントロールできません。きれいにボールを打ち抜くことはコントロールできます。自分に求めるのはそれだけです。";
@@ -7251,11 +7391,13 @@
 "Picture a tennis player serving at four-five, break point down, in the deciding set. A year ago she would have hoped for a long rally and a mistake from her opponent. Now she bounces the ball the same number of times she always does, breathes out and picks one cue: “high toss, through.” She goes for a first serve she has hit hundreds of times in practice tiebreaks, and she commits fully. Whatever happens on this point, she has chosen to want it rather than survive it." = "最終セットの4-5、ブレークポイントを握られた場面でサーブを打つテニス選手を思い浮かべてください。1年前の彼女は、長いラリーと相手のミスを期待していたでしょう。今は、いつもと同じ回数だけボールをバウンドさせ、息を吐き、キューを1つ選びます。「高いトスで、振り抜く」。練習のタイブレークで何百回も打ってきたファーストサーブへ、全力でコミットします。このポイントがどうなっても、彼女はやり過ごすのではなく、望むことを選んだのです。";
 "Picture a tennis player who double-faults on break point to go a set and a break down. Her first instinct is to stare at the racket and replay the toss. Instead she turns away, walks to the back fence, breathes out long and straightens her strings — her anchor. “Here,” she says quietly, then names the job for the return game: “deep and through the middle.” She loses the next point anyway, but plays it with free arms. Two games later she breaks back." = "ブレークポイントでダブルフォルトをして、1セットとブレークを落としたテニス選手を思い浮かべてください。最初の本能は、ラケットを見つめて、トスを再生することです。そうせずに、彼女は背を向け、後ろのフェンスまで歩き、長く息を吐き、ガットを整えます。これが彼女のアンカーです。「ここ」と静かに言い、リターンゲームの役割に名前をつけます。「深く、センターを通す」。結局次のポイントは落としますが、腕は自由に振れています。2ゲーム後、ブレークを取り返します。";
 "Picture a tennis player who wins a three-set match on a hard court on Thursday evening, with her next round on Saturday. One version of her skips dinner because she is not hungry, scrolls through match stats in bed and spends Friday lying around the hotel. On Saturday her legs are heavy and her first-step reaction feels slow. The other version eats within the hour even without much appetite, sleeps by eleven, and on Friday hits lightly for twenty minutes, walks and does mobility for her hips and shoulder. She is still a little sore, but she warms up into her footwork quickly. Same match, same legs, very different next round." = "木曜の夜にハードコートで3セットの試合に勝ち、次のラウンドが土曜のテニス選手を思い浮かべてください。あるバージョンの彼女は、お腹が空いていないからと夕食を抜き、ベッドで試合のスタッツをスクロールし、金曜はホテルでごろごろして過ごします。土曜には脚が重く、最初の一歩の反応も遅く感じます。もう1つのバージョンでは、食欲があまりなくても1時間以内に食べ、11時までに眠り、金曜は20分軽く打ち、歩いて、股関節と肩のモビリティを行います。まだ少し痛みはありますが、フットワークにはすぐにウォームアップで入れます。同じ試合、同じ脚で、次のラウンドはまるで違います。";
+"Picture a tennis player with a ten o’clock match that goes to a third-set tiebreak. In one version she wakes at eight, is too nervous to eat, and has only water. She leads by a set, then her legs go, her serve drops short and she loses the last four games. In the other version she has porridge with banana and milk at seven, toast with honey around half past eight, and at the changeovers sips her drink and eats a few pieces of banana once the second set gets long. In the tiebreak she is still moving to the wide ball. Same player, different tank." = "10時に始まり、第3セットのタイブレークまでいく試合に出るテニス選手を思い浮かべてください。あるバージョンの彼女は、8時に起き、緊張して食べられず、水だけです。1セットリードしたあと、脚が動かなくなり、サーブが短くなり、最後の4ゲームを落とします。もう1つのバージョンでは、7時にバナナと牛乳入りのポリッジ、8時半ごろにはちみつトーストを食べ、チェンジオーバーでは飲み物を少しずつ飲み、第2セットが長引いたらバナナを数切れ食べます。タイブレークでも、ワイドのボールに動けています。同じ選手で、タンクが違うのです。";
 "Picture a volleyball outside hitter who plays three matches across a Saturday tournament, jumping and landing hundreds of times. One version of her eats chips from the vending machine between matches, gets home late, watches clips until one and stays on the sofa all Sunday. On Monday her knees and calves feel stiff and her approach jump is flat. The other version eats proper food between matches, has dinner and is asleep before midnight, then takes an easy bike ride and does mobility for her hips and ankles on Sunday. She is still sore on Monday, but she moves freely by the end of the warm-up. Same tournament, same legs, very different week." = "土曜の大会で3試合に出て、何百回も跳んで着地するバレーボールのアウトサイドヒッターを思い浮かべてください。あるバージョンの彼女は、試合の合間に自動販売機のポテトチップスを食べ、遅く帰宅し、1時まで動画を見て、日曜はずっとソファにいます。月曜には膝とふくらはぎが固く、助走のジャンプも平らです。もう1つのバージョンでは、試合の合間にきちんと食べ、夕食をとって真夜中前に眠り、日曜は楽な自転車と、股関節と足首のモビリティを行います。月曜もまだ痛みはありますが、ウォームアップの終わりには自由に動けます。同じ大会、同じ脚で、その週はまるで違います。";
 "Picture a volleyball setter at fourteen-all in a deciding set. Her mind jumps to the outcome: if this goes wrong, the season ends. Then her routine takes over. She glances at her hitter, breathes out, says “high and hittable” to herself and settles her feet. Her attention is now on a ball and a target, not a season. She can’t control whether the hitter scores. She can control a good set — and she wants the next ball, because she has given that exact set thousands of times." = "最終セットの14-14の場面のバレーボールのセッターを思い浮かべてください。頭は結果へ飛びます。これが外れたら、シーズンが終わる。そこで、ルーティンが引き受けます。彼女はヒッターをちらっと見て、息を吐き、自分に「高く、打ちやすく」と言って、足を落ち着けます。注意は、シーズンではなく、ボールとターゲットに向かいます。ヒッターが決めるかどうかはコントロールできません。良いトスはコントロールできます。そして彼女は次のボールを望みます。まさにそのトスを、何千回も上げてきたからです。";
 "Picture a weightlifter who misses her second snatch, losing it out in front. She has a few minutes before her final attempt, and every part of her wants to replay it. Walking off the platform she breathes out long, presses her thumbs into her palms — her anchor — and says “reset.” Her coach gives her one cue: “stay over the bar longer.” She repeats it, chalks up exactly as she always does, and walks out. The final attempt goes up. The miss gets reviewed on video next week." = "2本目のスナッチを前に落として失敗したウエイトリフターを思い浮かべてください。最後の試技まで数分あり、彼女の全身が、それを再生したがっています。プラットフォームを降りながら、彼女は長く息を吐き、親指を手のひらに押しつけ(アンカーです)、「リセット」と言います。コーチはキューを1つ渡します。「バーの上に長く乗る」。彼女はそれを繰り返し、いつもどおりにチョークをつけて、歩いて出ます。最後の試技は上がります。失敗は、来週ビデオで振り返ります。";
 "Picture a winger who plays all ninety minutes on a Saturday afternoon. One version of her has nothing but a bag of crisps on the bus, scrolls until two in the morning and spends Sunday on the sofa. On Monday her calves are tight and her first sprints feel heavy. The other version eats a proper dinner, is asleep by eleven and goes for a forty-minute walk with some mobility work on Sunday. She is sore too, but by Monday she feels close to herself again. Same game, same legs, very different start to the week." = "土曜の午後に90分フル出場するウイングを思い浮かべてください。あるバージョンの彼女は、バスの中でポテトチップスを1袋食べただけで、夜中の2時までスクロールし、日曜はソファで過ごします。月曜にはふくらはぎが固く、最初のスプリントも重く感じます。もう1つのバージョンでは、きちんと夕食をとり、11時までに眠り、日曜は40分歩いて少しモビリティを行います。彼女も痛みはありますが、月曜には自分に近い感覚に戻っています。同じ試合、同じ脚で、週の始まりはまるで違います。";
 "Picture a wrestler who gets caught on a quick single-leg in the first period and goes down by two. His instinct is to rush straight back in with a wild shot. Instead, as the referee resets the action, he breathes out long, touches his headgear and says “next” under his breath. The job: “hands first, then the shot.” He wins the hand fight in the next exchange, sets up his own attack and scores. The mistake is still there — it just doesn’t get to choose his next move." = "第1ピリオドで速い片足タックルに捕まり、2点を先行されたレスラーを思い浮かべてください。彼の本能は、すぐに無茶なシュート(タックル)で飛び込むことです。そうせずに、レフェリーが再開するとき、彼は長く息を吐き、ヘッドギアに触れ、小さな声で「次」と言います。役割は「まず手、それからシュート」。次の攻防で手の争いに勝ち、自分の攻めを作ってポイントを取ります。ミスはまだそこにありますが、次の動きを決めさせてはいません。";
+"Picture a young weightlifter whose session starts at two: snatch first, then clean and jerk well over an hour later. In one version she has a light breakfast, nothing at lunch because she is nervous, and by the clean and jerk she feels flat and slow under the bar and misses her final attempt. In the other version she eats a familiar lunch of pasta and chicken at about eleven, a banana around half past twelve, and between the snatch and the clean and jerk has a few crackers and keeps sipping. Her last attempt is fast and sharp. Same lifter, different tank." = "2時に始まり、まずスナッチ、そのあと1時間以上たってクリーン&ジャークを行う、若いウエイトリフターを思い浮かべてください。あるバージョンの彼女は、軽い朝食をとり、緊張して昼食は抜き、クリーン&ジャークのころには、バーの下で力が抜けて遅く、最後の試技を失敗します。もう1つのバージョンでは、11時ごろにパスタとチキンの慣れた昼食をとり、12時半ごろにバナナ、スナッチとクリーン&ジャークの間にはクラッカーを少し食べて、飲み続けます。最後の試技は速く、鋭く入ります。同じリフターで、タンクが違うのです。";
 "Picture two BMX racers who both start lifting in the off-season. The first adds long, grinding sessions on the bike until his legs are empty. The second keeps his strength work and adds short, explosive jumps and full-effort gate starts with long rests, early in sessions when he is fresh. By the first race of spring both are stronger. Only the second is clearly first to the opening jump and into the first turn, because only he trained his gate start at full speed." = "オフシーズンにどちらもリフティングを始めた、2人のBMXレーサーを思い浮かべてください。1人目は、脚が空になるまで、長くきつい自転車のセッションを足します。2人目は、筋力トレーニングを続けたうえで、体がフレッシュなセッションの序盤に、短く爆発的なジャンプと、長い休憩をはさんだ全力のゲートスタートを足します。春の最初のレースまでに、2人とも強くなっています。でも、最初のジャンプと最初のコーナーに明らかに先に入るのは2人目だけです。ゲートスタートを全速力で練習したのは、彼だけだからです。";
 "Picture two badminton players who both start strength training in the autumn. The first adds long, exhausting footwork drills at the end of every session, moving around the court until he can barely lift his racket. The second keeps his strength work and, early in a couple of sessions a week, adds sharp split steps, explosive lunges and quick pushes to each corner with full recovery between efforts. By the new year both are stronger. Only the second is clearly earlier to the shuttle, because only he trained speed at speed." = "秋にどちらも筋力トレーニングを始めた、2人のバドミントン選手を思い浮かべてください。1人目は、毎回のセッションの最後に、ラケットをほとんど上げられなくなるまでコートを動き回る、長くて消耗するフットワークドリルを足します。2人目は、筋力トレーニングを続けたうえで、週に数回のセッションの序盤に、鋭いスプリットステップ、爆発的なランジ、各コーナーへの素早い押し出しを、毎回十分に回復をはさんで足します。年明けまでに、2人とも強くなっています。でも、シャトルに明らかに早く着くのは2人目だけです。スピードをスピードで練習したのは、彼だけだからです。";
 "Picture two basketball guards who both lift through the summer. The first finishes every workout with suicides and endless defensive slides until his legs are burning. The second keeps his strength work, but at the start of a couple of sessions a week adds a short block of crisp jumps, quick lateral bounds and first-step starts from a stance, with full rest between each. By the first game both are stronger. Only the second blows past his defender off the dribble and gets up for rebounds he used to miss, because only he trained his first step at full speed." = "夏のあいだ、どちらもリフティングをしている、2人のバスケットボールのガードを思い浮かべてください。1人目は、毎回のワークアウトを、サドンデスのダッシュと終わりのないディフェンスのスライドで、脚が燃えるまで締めくくります。2人目は、筋力トレーニングを続けたうえで、週に数回のセッションの最初に、切れのあるジャンプ、素早い横方向のバウンド、構えからの最初の一歩のスタートを短いブロックで足し、毎回十分に休みます。最初の試合までに、2人とも強くなっています。でも、ドリブルでディフェンスを抜き去り、以前は取れなかったリバウンドに跳べるようになるのは2人目だけです。最初の一歩を全速力で練習したのは、彼だけだからです。";
@@ -7471,6 +7613,7 @@
 "Practise matching arm swing and cadence, starting from walking to strides over 60 m." = "腕振りとケイデンスを合わせる練習をします。歩きから始め、60mの流しへ進みます。";
 "Practise the approach and hurdle step, driving the knee and arms up into a tall take-off." = "アプローチとハードルステップを練習し、膝と腕を上へ振り上げて、背の高い踏み切りにします。";
 "Practise the same five shots every session so your instructions become quick and exact." = "毎回のセッションで同じ5つのショットを練習し、指示が素早く正確になるようにします。";
+"Practise the whole routine in a training week first, and write down what sat well and what did not." = "まず練習の週に、全体のルーティンを通してやり、しっくりきたところとそうでなかったところを書き出します。";
 "Practise them with purpose." = "目的をもって練習しましょう。";
 "Practise with purpose" = "目的をもって練習する";
 "Practising balance, strength and landing improved control and jumping in young athletes." = "バランス、筋力、着地を練習すると、若い選手のコントロールとジャンプが良くなりました。";
@@ -7680,6 +7823,7 @@
 "Punch up and sit under" = "突き上げて、下に入る";
 "Punch, don't throw" = "パンチする。投げない";
 "Push Press" = "プッシュプレス";
+"Push Press (dumbbell)" = "プッシュプレス(ダンベル)";
 "Push and pull are a pair. Train both directions and the shoulder has a strong base on every side." = "押すと引くは対です。両方向を鍛えると、肩にはどの側にも強い土台ができます。";
 "Push and pull work opposite sides of the shoulder and its base; pairing them trains the whole team, while one favourite lift leaves part of it behind." = "押すと引くは、肩とその土台の反対側を使います。組み合わせるとチーム全体が鍛えられ、お気に入りの1つの種目だけだと、一部が置き去りになります。";
 "Push and pull, in pairs" = "押すと引くを、ペアで";
@@ -7812,6 +7956,7 @@
 "Putting weight on the sliding skate, which spins you out." = "滑っているスケートに体重を乗せてしまうこと。スピンして外れてしまいます。";
 "Quality attempts" = "質の高い試技";
 "Quality over quantity: short, fast sessions; strength maintained; less training before big meets." = "量より質：短く速い練習。筋力は維持。大きな大会の前は練習を減らす。";
+"Quality over quantity: short, fast sessions; strength maintained; taper before big meets." = "量より質。短く速いセッション。筋力は維持。大きな大会の前にテーパリング。";
 "Quality reps, then rest" = "質の高いレップ、それから休む";
 "Quality that matters" = "大切な質";
 "Quarterback" = "クォーターバック";
@@ -7830,6 +7975,7 @@
 "Quick first step in the circle, deflections and finishing from reverse stick." = "サークルでの素早い最初の一歩、ディフレクション、リバーススティックからのフィニッシュ。";
 "Quick first step, soft hands and fast, accurate throws." = "素早い最初の一歩、やわらかい手、速くて正確なスロー。";
 "Quick hands and feet, fast throws and reaction to hard-hit balls." = "素早い手と足、速いスロー、強い打球への反応。";
+"Quick lateral steps; balance training helps." = "素早い横のステップ。バランストレーニングが役立ちます。";
 "Quick off the floor" = "床から素早く";
 "Quick off the ground" = "地面から素早く";
 "Quick repositioning under tacks" = "タックの下での素早いポジション修正";
@@ -7858,10 +8004,12 @@
 "Race every weekend" = "毎週末レースに出る";
 "Race pace, not faster" = "それより速くではなく、レースペースで";
 "Race preparation, strength maintained, less training before regattas." = "レースの準備、筋力の維持、レガッタ前は練習を減らす。";
+"Race preparation, strength maintained, taper for regattas." = "レースへの準備、筋力は維持、レガッタに向けてテーパリング。";
 "Race smart" = "賢くレースする";
 "Race tactics" = "レース戦術";
 "Race your plan, not the person next to you." = "隣の人ではなく、自分のプランでレースする。";
 "Race-Loop Pacing" = "レースループのペース配分";
+"Race-pace sets, dryland maintained, taper before championships." = "レースペースのセット、陸上トレーニングは維持、選手権の前にテーパリング。";
 "Race-pace sets, strength on land maintained, less training before championships." = "レースペースのセット、陸上の筋力は維持、選手権の前は練習を減らす。";
 "Races" = "レース";
 "Races and recovery; short strength sessions." = "レースと回復。短い筋力セッション。";
@@ -7873,6 +8021,7 @@
 "Racing through the flow and skipping the positions." = "流れを急いで、ポジションを飛ばしてしまうこと。";
 "Racing-Chair Push Starts" = "レーシングチェア・プッシュスタート";
 "Racket sports are built for resets. You have a short window between every point and a longer one at each change of ends, which is enough for the full sequence: turn away from the net, breath out, cue word, anchor — the towel, the strings, the grip — and the next job. Many players make the walk to the back of the court their reset, so that by the time they face the net again, the last point is behind them." = "ラケット競技は、リセットのために作られています。ポイントごとに短い時間があり、エンドチェンジのたびにもう少し長い時間があり、それは全体のシーケンスに十分です。ネットから背を向け、息を吐き、キューワードを言い、アンカー(タオル、ガット、グリップ)に触れ、次の役割へ。多くの選手は、コートの後ろまで歩くことを自分のリセットにして、ネットに向き直るころには、前のポイントが後ろに置かれているようにします。";
+"Racket sports give you the changeover, the break between sets or games, and short intervals within them. Sip at every changeover, even early on, because by the time you feel thirsty you are already behind. In long matches, a little quick carbohydrate pays off: a few pieces of banana, a handful of dried fruit, a sip of sports drink once the second set gets long. In badminton, table tennis and squash the breaks are shorter, so keep a bottle ready and use the gap between games. Keep it small and familiar." = "ラケット競技には、チェンジオーバー、セットやゲームの間の休憩、そしてその中の短い間隔があります。早いうちからでも、チェンジオーバーのたびに少しずつ飲みましょう。のどが渇いたと感じるころには、もう遅れているからです。長い試合では、少しの素早い炭水化物が効きます。バナナを数切れ、ドライフルーツをひとつかみ、第2セットが長引いたらスポーツドリンクを一口。バドミントン、卓球、スカッシュは休憩が短いので、ボトルを用意しておいて、ゲームの間を使いましょう。量は少なく、慣れたものにします。";
 "Racket up early" = "ラケットを早く上げる";
 "Racquetball" = "ラケットボール";
 "Raise the arms into a Y shape and hold briefly." = "腕を上げてY字にして、短く保ちます。";
@@ -7979,6 +8128,7 @@
 "Reading a still" = "静止画を読む";
 "Reading a study is how you work out how much confidence a claim deserves, so that idea comes first." = "研究を読むことで、主張をどこまで信頼してよいかが分かります。だからその考え方が先にきます。";
 "Reading again makes the words familiar, so it feels known. Recalling without looking shows what you can actually bring back, and where the gaps are." = "読み返すと、言葉が見慣れたものになるので、分かっているように感じます。見ずに思い出すことで、実際に取り出せるものと、抜けているところが分かります。";
+"Reading and reacting, lateral speed and tackling power." = "読んで反応すること、横方向のスピード、タックルのパワー。";
 "Reading and reacting, speed to the side and tackling power." = "読みと反応、横へのスピード、タックルのパワー。";
 "Reading cues goes with skill" = "キューを読むことは、スキルと関連する";
 "Reading on a device, not scrolling or messaging" = "スクロールやメッセージではなく、端末で読む";
@@ -8089,6 +8239,8 @@
 "Relative strength" = "相対的筋力";
 "Relative strength wins." = "相対筋力が勝つ。";
 "Relative strength — how strong you are for your bodyweight — underpins speed, blocking and tackling. Squats, deadlifts, presses and rows are the base." = "相対筋力(体重に対してどれだけ強いか)は、スピード、ブロック、タックルの土台です。スクワット、デッドリフト、プレス、ロウが基本です。";
+"Relative strength, grip, hip power, neck strength" = "相対筋力、握力、股関節のパワー、首の筋力";
+"Relative strength, power, flexibility, body control" = "相対筋力、パワー、柔軟性、ボディコントロール";
 "Relative, not personal" = "個人ではなく、相対的";
 "Relax and repeat." = "力を抜いて、繰り返します。";
 "Relax back into the hang slowly." = "ゆっくりとハングに力を抜いて戻ります。";
@@ -8152,11 +8304,14 @@
 "Repeated efforts — sprint, tackle, get up — match the game." = "繰り返される努力(スプリント、タックル、起き上がる)は、試合に近いです。";
 "Repeated efforts; Short rest; Meant to get hard" = "繰り返しの努力。短い休憩。きつくなることを狙う";
 "Repeated high-intensity efforts" = "繰り返しの高強度の努力";
+"Repeated high-intensity rallies" = "繰り返しの高強度ラリー";
 "Repeated lunges and jumps. Build load slowly and keep calves and quads strong." = "繰り返しのランジとジャンプ。負荷はゆっくり積み上げ、ふくらはぎと太ももを強く保ちましょう。";
 "Repeated measurements of the same person vary randomly, and the average can shift between trials through learning, motivation or fatigue; judging a test’s noise well needs about 50 participants and at least 3 trials." = "同じ人を繰り返し測っても、ランダムにばらつき、平均は学習、やる気、疲労によって試行の間でずれることがあります。テストのノイズをきちんと判断するには、約50人の参加者と、少なくとも3回の試行が必要です。";
+"Repeated sprint ability" = "反復スプリント能力";
 "Repeated sprints" = "繰り返しのスプリント";
 "Repeated sprints with short rest" = "短い休憩での反復スプリント";
 "Repeated sprints, agility, game-speed skill work." = "反復スプリント、アジリティ、試合のスピードでのスキル練習。";
+"Repeated sprints, agility, trunk endurance" = "反復スプリント、アジリティ、体幹の持久力";
 "Repeated sprints, shifts" = "反復スプリント、シフト";
 "Repeated-sprint training in teenagers" = "10代の反復スプリントトレーニング";
 "Repetition feels like truth" = "繰り返されると、真実のように感じる";
@@ -8239,6 +8394,7 @@
 "Rest to sprint fast" = "速くスプリントするために休む";
 "Rest two minutes between sets." = "セット間は2分休みます。";
 "Rest two minutes; repeat." = "2分休んで、繰り返します。";
+"Rest, and tell the app you’re ill." = "休んで、アプリに具合が悪いと伝える。";
 "Rest, repeat; try a towel over the bar for a sheet-like grip." = "休んで、繰り返します。シートのような握りにするために、バーにタオルをかけてみましょう。";
 "Rest, tell a parent or your coach, and tell the app you’re ill." = "休んで、保護者かコーチに伝え、アプリに体調が悪いことを伝えます。";
 "Rest, then go the other direction." = "休んでから、反対方向へ行います。";
@@ -8282,6 +8438,7 @@
 "Returner: stay deep" = "リターナー:深く構える";
 "Returning to the next task after a mistake means steering attention back to one useful cue." = "ミスのあと次の課題に戻るとは、注意を一つの役に立つ合図へ引き戻すことです。";
 "Reverse Lunge" = "リバースランジ";
+"Reverse Lunge (bodyweight)" = "リバースランジ(自重)";
 "Reverse Lunge (explosive)" = "リバースランジ(爆発的)";
 "Reverse Lunge (isometric hold)" = "リバースランジ(アイソメトリックホールド)";
 "Reverse Lunge (slow eccentric)" = "リバースランジ(ゆっくりしたエキセントリック)";
@@ -8317,6 +8474,7 @@
 "Ride at a steady, sustainable effort, walking anything beyond your skill level." = "安定して続けられる強度でライドし、自分の技術を超えるところは歩きます。";
 "Ride at conversational effort the whole way." = "ずっと、会話ができる強度でライドします。";
 "Ride easy back down." = "楽に下ってきます。";
+"Ride hard for 30 seconds, then pedal easily for 90 seconds." = "30秒間きつくこぎ、その後90秒、楽にペダルを回します。";
 "Ride hard for each interval, then pedal easily until the next one." = "各インターバルは強く、次まではゆっくりこぎます。";
 "Ride laps without pedalling, pushing the bike down the backsides of rollers to gain speed." = "ペダルをこがずにラップを走り、ローラーの背側でバイクを押し下げて速度をつけます。";
 "Ride three laps with the goal of every lap within 30 seconds of the others." = "どのラップも他のラップの30秒以内に収めることを目標に、3周走ります。";
@@ -8370,6 +8528,8 @@
 "Rolling slowly on your board on smooth ground, a chalk line or flat stick on the ground ahead. Wear a helmet." = "平らな地面で、ボードをゆっくり転がし、前方の地面にあるチョークの線か平らな棒を見ます。ヘルメットをかぶります。";
 "Rolling the top hip backwards." = "上側の腰を後ろへ回してしまうこと。";
 "Romanian Deadlift" = "ルーマニアンデッドリフト";
+"Romanian Deadlift (band)" = "ルーマニアンデッドリフト(バンド)";
+"Romanian Deadlift (dumbbell)" = "ルーマニアンデッドリフト(ダンベル)";
 "Romanian Deadlift (explosive)" = "ルーマニアンデッドリフト(爆発的)";
 "Romanian Deadlift (isometric hold)" = "ルーマニアンデッドリフト(アイソメトリックホールド)";
 "Romanian Deadlift (slow eccentric)" = "ルーマニアンデッドリフト(ゆっくりしたエキセントリック)";
@@ -8421,9 +8581,15 @@
 "Rotational Step-Through Throw (slow eccentric)" = "回旋ステップスルー・スロー(ゆっくりしたエキセントリック)";
 "Rotational Throw Shot Prep" = "回旋投げのショット準備";
 "Rotational air awareness" = "回転しながらの空中感覚";
+"Rotational and full-body power" = "回旋と全身のパワー";
+"Rotational control" = "回旋のコントロール";
 "Rotational mechanics" = "回旋のメカニクス";
 "Rotational mobility" = "回旋の可動性";
 "Rotational power transfer" = "回旋パワーの伝達";
+"Rotational power, arm health, first-step speed" = "回旋パワー、腕の健康、最初の一歩のスピード";
+"Rotational power, mobility, focus" = "回旋パワー、可動性、集中";
+"Rotational power, reaction, first-step speed" = "回旋パワー、反応、最初の一歩のスピード";
+"Rotational power, shoulder care and quick feet in the pocket." = "回旋パワー、肩のケア、ポケットでの素早い足。";
 "Rotational sequencing" = "回旋のシークエンス";
 "Rotational turn power" = "回旋ターンのパワー";
 "Round" = "ラウンド";
@@ -8467,6 +8633,7 @@
 "Routines in experiments: the average effect" = "実験でのルーティン:平均の効果";
 "Routines, not rituals" = "儀式ではなくルーティン";
 "Row 250 m at 2K pace, then take 20 strokes all-out at a raised rate." = "2Kペースで250m漕ぎ、それからレートを上げて、全力で20ストローク漕ぎます。";
+"Row 250 metres hard, then 1 minute easy." = "250mを強く漕ぎ、それから1分、楽に漕ぎます。";
 "Row 30 minutes at rate 18–20 at a pace you can talk at." = "話せるペースで、レート18〜20で30分漕ぎます。";
 "Row 500 m at goal 2K split, rating 30–32 strokes per minute." = "目標の2Kスプリットで、毎分30〜32ストロークのレートで500m漕ぎます。";
 "Row arms only for 10 strokes, then arms and body, then half slide, then full strokes." = "まず腕だけで10ストローク、次に腕と体、次に半スライド、次にフルストロークで漕ぎます。";
@@ -8546,6 +8713,7 @@
 "Running Form Drill Circuit" = "ランニングフォーム・ドリルのサーキット";
 "Running down the stairs." = "階段を走り降りること。";
 "Running economy" = "ランニングエコノミー";
+"Running economy (strides, hills)" = "ランニングエコノミー(ストライド、坂)";
 "Running full routines builds competition fitness." = "ルーティンを通しで走ると、大会のための体力が作れます。";
 "Running out too fast so you can't come back quicker." = "出だしが速すぎて、戻りを速くできないこと。";
 "Running recovery days too fast, which ruins the next hard day." = "回復日のランが速すぎて、次のきつい日を台なしにすること。";
@@ -8704,6 +8872,7 @@
 "Seated Band Rows" = "シーテッドバンドロウ";
 "Seated Block Reach Series" = "シーテッドブロックのリーチ・シリーズ";
 "Seated Cable Row" = "シーテッドケーブルロウ";
+"Seated Cable Row (band)" = "シーテッドケーブルロウ(バンド)";
 "Seated Dig Reaction" = "シーテッドでのディグ反応";
 "Seated Form Shooting" = "シーテッドでのフォームシューティング";
 "Seated Hill Climb Repeats" = "シーテッドでのヒルクライム反復";
@@ -8775,6 +8944,7 @@
 "Serving at break point" = "ブレークポイントでのサーブ";
 "Serving at break point in the deciding set. The final lift of the day, the one that decides the meet. The last routine, with the team score resting on it. The anchor leg, taking the baton in second place. The last minute, one point down, and the play coming your way. Some athletes feel their stomach drop and quietly hope the moment passes them by. Others step towards it. From the outside it looks like a personality difference, as if some people were simply born with nerve. It mostly isn’t. Wanting the moment is something that is built, and it can be built on purpose." = "最終セットのブレークポイントでのサーブ。その日の最後のリフト、大会の行方を決める一本。チームの得点がかかった最後のルーティン。2位でバトンを受け取るアンカー。残り1分、1点ビハインドで、プレーが自分のところに来る場面。おなかが沈むように感じて、その瞬間が通り過ぎてくれることをひそかに願うアスリートもいます。一方で、その瞬間に向かって踏み出すアスリートもいます。外から見ると、生まれつき度胸がある人がいるという性格の違いのように見えます。でも、たいていはそうではありません。その瞬間を望めるようになることは、育てるものであり、意図して育てることができます。";
 "Serving is an overhead throw: strengthen the back of the shoulder and the shoulder blade." = "サーブは頭上から投げる動きです。肩の後ろ側と肩甲骨まわりを鍛えましょう。";
+"Serving is an overhead throw: strengthen the external rotators and shoulder blade." = "サーブはオーバーヘッドの投げる動作です。外旋筋と肩甲骨を強くしましょう。";
 "Serving strengthens the front of the shoulder; train the back of the shoulder and the shoulder blade to balance it." = "サーブは肩の前側を強くします。そのバランスを取るために、肩の後ろ側と肩甲骨を鍛えましょう。";
 "Serving the same way both directions and missing long with the wind." = "どちらの方向にも同じようにサーブを打ち、追い風でロングになってしまうこと。";
 "Serving to the middle, which gives an easy return." = "真ん中にサーブを打ち、簡単なリターンを許してしまうこと。";
@@ -8879,6 +9049,7 @@
 "Short and fast, then long" = "短く速く、それから長く";
 "Short arm, fast snap" = "短い腕、速いスナップ";
 "Short backswing on big serves" = "強いサーブでは小さいバックスイング";
+"Short break, then aerobic base, technique and dryland strength." = "短い休みのあと、有酸素のベース、テクニック、陸上のストレングス。";
 "Short break, then endurance, technique and strength on land." = "短い休みの後、持久力、技術、陸上での筋力。";
 "Short bursts with rest in between." = "短い全力の動きと、その間の休み。";
 "Short bursts — so conditioning should be short, fast efforts with rest." = "短い全力の動き。だからコンディショニングは、休みをはさんだ短くて速い動きにします。";
@@ -8953,12 +9124,16 @@
 "Shorter version" = "短いバージョン";
 "Shot accuracy" = "ショットの正確さ";
 "Shot deception" = "ショットのフェイント";
+"Shot put and weight throw: full-body power and rotational technique." = "砲丸投げとハンマー投げ(ウェイトスロー):全身のパワーと回転のテクニック。";
 "Shot put and weight throw: full-body power and turning technique." = "砲丸投げと重量投げ：全身のパワーと回転の技術。";
 "Shot put power" = "砲丸投げのパワー";
 "Shot release quickness" = "ショットを放つ素早さ";
+"Shot speed comes from the hips and trunk turning, like a throw. Rotational power training helps." = "ショットのスピードは、投てきと同じように、腰と体幹の回旋から生まれます。回旋パワーのトレーニングが役立ちます。";
 "Shot speed comes from the hips and trunk turning, like a throw. Training power from turning your body helps." = "シュートの速さは、投げる動きのように腰と胴体の回転から生まれます。体をひねるパワーのトレーニングが役立ちます。";
 "Shot velocity" = "ショットの速度";
 "Shoulder" = "肩";
+"Shoulder (rotator cuff and shoulder blade)" = "肩(ローテーターカフと肩甲骨)";
+"Shoulder (rotator cuff) strength" = "肩(ローテーターカフ)の筋力";
 "Shoulder and back overuse are common; track pitches and rest." = "肩と背中の使いすぎはよくあります。投球数を記録して、休みましょう。";
 "Shoulder and elbow care" = "肩と肘のケア";
 "Shoulder and wrist" = "肩と手首";
@@ -9048,6 +9223,7 @@
 "Single toss on count one, catch on count four; progress to double and triple tosses." = "カウント1でシングルトス、カウント4でキャッチ。ダブルトス、トリプルトスへと進めます。";
 "Single-Arm Band Row" = "シングルアーム・バンドロウ";
 "Single-Arm Dumbbell Row" = "シングルアーム・ダンベルロウ";
+"Single-Arm Dumbbell Row (band)" = "シングルアーム・ダンベルロウ(バンド)";
 "Single-Arm Dumbbell Row (explosive)" = "シングルアーム・ダンベルロウ(エクスプローシブ)";
 "Single-Arm Dumbbell Row (isometric hold)" = "シングルアーム・ダンベルロウ(アイソメトリックホールド)";
 "Single-Arm Dumbbell Row (slow eccentric)" = "シングルアーム・ダンベルロウ(スロー・エキセントリック)";
@@ -9062,6 +9238,7 @@
 "Single-Leg RDL" = "シングルレッグRDL";
 "Single-Leg Reach RDL" = "シングルレッグ・リーチRDL";
 "Single-Leg Romanian Deadlift" = "シングルレッグ・ルーマニアンデッドリフト";
+"Single-Leg Romanian Deadlift (bodyweight)" = "シングルレッグ・ルーマニアンデッドリフト(自重)";
 "Single-Leg Romanian Deadlift (explosive)" = "シングルレッグ・ルーマニアンデッドリフト(エクスプローシブ)";
 "Single-Leg Romanian Deadlift (isometric hold)" = "シングルレッグ・ルーマニアンデッドリフト(アイソメトリックホールド)";
 "Single-Leg Romanian Deadlift (slow eccentric)" = "シングルレッグ・ルーマニアンデッドリフト(スロー・エキセントリック)";
@@ -9073,6 +9250,7 @@
 "Single-leg strength" = "片脚の筋力";
 "Single-leg strength and balance" = "片脚の筋力とバランス";
 "Single-leg strength and braking" = "片脚の筋力とブレーキ";
+"Single-leg strength for sprinting, cutting and shooting" = "スプリント、カッティング、シュートのための片脚の筋力";
 "Single-leg tasks take the squat pattern further by adding balance and side-to-side control." = "片脚の課題は、スクワットのパターンにバランスと左右のコントロールを加えて、さらに一歩進めます。";
 "Single-leg work and balance both depend on controlling the body over a small base of support." = "片脚の練習もバランスも、小さな支持面の上で体をコントロールすることにかかっています。";
 "Single-side Bench Press" = "片側ベンチプレス";
@@ -9160,9 +9338,12 @@
 "Skate through the lane, pulling the puck around each cone with a toe drag." = "レーンを滑り抜けながら、トードラッグで各コーンのまわりにパックを引き寄せます。";
 "Skateboarding" = "スケートボード";
 "Skater Hops" = "スケーターホップ";
+"Skating loads the adductors. Strengthen them before and during the season." = "スケートは内転筋に負荷をかけます。シーズン前とシーズン中に強くしておきましょう。";
 "Skating power, efforts as long as a shift, inner thigh training." = "滑りのパワー、シフトと同じ長さの運動、内もものトレーニング。";
 "Skating power, repeated sprints, body contact" = "スケーティングのパワー、リピートスプリント、ボディコンタクト";
+"Skating power, shift conditioning, adductor programme." = "スケーティングのパワー、シフトのコンディショニング、内転筋プログラム。";
 "Skating speed" = "スケーティングのスピード";
+"Skating speed comes from pushing sideways and back from a deep knee bend. Single-leg and lateral strength build it." = "スケーティングのスピードは、深い膝の曲げから、横と後ろへ押すことで生まれます。片脚と横方向の筋力がそれを作ります。";
 "Skating speed comes from pushing sideways and back from a deep knee bend. Strength on one leg and to the side builds it." = "滑る速さは、ひざを深く曲げて横後ろへ押すことで生まれます。片脚と横方向の強さがそれを作ります。";
 "Skating works the inner thigh hard. Strengthen it before and during the season." = "スケートは内ももに大きな負担をかけます。シーズン前と期間中に鍛えましょう。";
 "Ski racing is strength and control at speed: strong legs hold the edge, and a strong core keeps you balanced." = "スキーレースは、スピードの中での筋力とコントロールです。強い脚がエッジを保ち、強い体幹がバランスを保ちます。";
@@ -9409,6 +9590,7 @@
 "Something familiar for the evening" = "夜のための、なじみのあること";
 "Something hurts" = "痛みがある";
 "Something hurts → Stop and get checked" = "どこかが痛い → やめて、診てもらう";
+"Something small" = "何か小さなこと";
 "Something to react to: an opponent, a teammate or a signal. Without it, you practise the movement but not the decision of when and where to use it." = "反応する相手:対戦相手、チームメイト、合図。それがないと、動きは練習できても、いつ、どこで使うかの判断は練習できません。";
 "Something you can do even on a flat day, like packing your bag or doing the warm-up and then deciding. If you’re ill or hurt, the useful action is rest and telling the app." = "調子が平らな日でもできること。バッグを準備する、ウォームアップをしてから決める、など。病気やケガのときに役に立つ行動は、休むこととアプリに伝えることです。";
 "Something you see decides the direction" = "見たものが、方向を決める";
@@ -9537,6 +9719,7 @@
 "Sprint and touch each line across the court and back: singles sideline, centre line, far singles line, far doubles line." = "コートを横切って各ラインにスプリントしてタッチし、戻ります。シングルスのサイドライン、センターライン、向こう側のシングルスライン、向こう側のダブルスライン。";
 "Sprint baseline to baseline twice, then shoot two free throws using your full pre-shot routine." = "ベースラインからベースラインまで2回スプリントし、それからいつものシュート前のルーティンを使って、フリースローを2本打ちます。";
 "Sprint carrying your stick from one restraining line to the other." = "スティックを持ったまま、一方の制限ラインからもう一方までスプリントします。";
+"Sprint drills (A-skips, B-skips, wickets) teach an efficient stride. Good mechanics are free speed." = "スプリントドリル(Aスキップ、Bスキップ、ウィケット)は、効率のよいストライドを教えます。良いメカニクスは、タダで手に入るスピードです。";
 "Sprint drills (A-skips, B-skips, wickets) teach an efficient stride. Good technique is free speed." = "スプリントドリル（Aスキップ、Bスキップ、ウィケット）で効率のよい走りを学びます。よい技術は、それだけでスピードになります。";
 "Sprint finish power" = "スプリントでのフィニッシュのパワー";
 "Sprint forward 10–15 metres while your partner gives steady resistance." = "パートナーが一定の抵抗をかけるなか、前へ10〜15メートルスプリントします。";
@@ -9550,6 +9733,7 @@
 "Sprint hard up the hill for the full length." = "坂道を全長にわたって全力でスプリントします。";
 "Sprint head-up to half court, turn to eggbeater for 5 seconds, then sprint the rest." = "顔を上げたままハーフコートまでスプリントし、5秒間エッグビーターに切り替えて、残りをスプリントします。";
 "Sprint in and take exactly three steps between each hurdle." = "スプリントで入り、各ハードルの間でちょうど3歩を刻みます。";
+"Sprint mechanics" = "スプリントのメカニクス";
 "Sprint out a set distance, turn, and sprint back to the start." = "決められた距離をスプリントで出て、ターンし、スタートまでスプリントで戻ります。";
 "Sprint performance" = "スプリントのパフォーマンス";
 "Sprint power" = "スプリントのパワー";
@@ -9584,7 +9768,9 @@
 "Sprinting all-out so form breaks down." = "全力でスプリントして、フォームが崩れてしまうこと。";
 "Sprinting and stopping." = "スプリントと止まること。";
 "Sprinting flat out from the start, which turns a stride into a tiring sprint." = "スタートから全力で飛ばして、ストライドが疲れるスプリントになってしまうこと。";
+"Sprinting injuries — keep eccentric hamstring strength up all season." = "スプリントでのケガ:シーズンを通して、エキセントリックのハムストリングの筋力を保ちましょう。";
 "Sprinting injuries — keep the back of the thigh strong all season." = "スプリントのけが。シーズンを通して太もも裏を強く保ちましょう。";
+"Sprinting out of the box; keep eccentric hamstring strength up." = "ボックスからスプリントで出る動き。エキセントリックのハムストリングの筋力を保ちましょう。";
 "Sprinting out of the box; keep the back of the thigh strong." = "バッターボックスからのスプリント。太もも裏の強さを保ちましょう。";
 "Sprinting the first run minute and blowing up." = "ランの最初の1分をスプリントして、バテてしまうこと。";
 "Sprints" = "スプリント";
@@ -9621,8 +9807,10 @@
 "Squat; Sprint; Lunge" = "スクワット;スプリント;ランジ";
 "Squats and hinges both bend hips and knees, and comparing them shows where each puts its emphasis." = "スクワットもヒンジも股関節と膝を曲げます。比べると、それぞれがどこに重点を置くかが分かります。";
 "Squats are safe to learn with a qualified coach and sensible loads." = "スクワットは、資格のあるコーチと、適切な重さであれば、安全に学べます。";
+"Squats, hinges and single-leg work add power and help you absorb rough terrain." = "スクワット、ヒンジ、片脚の取り組みは、パワーを加え、荒れた地形を吸収するのに役立ちます。";
 "Squats, lifts from the hips and single-leg work add power and help you absorb rough terrain." = "スクワット、股関節から持ち上げる種目、片脚の種目はパワーを増し、荒れた路面の衝撃を吸収する助けになります。";
 "Squats, presses and core strength make lifts safer and cleaner." = "スクワット、プレス、体幹の筋力が、リフトをより安全で、よりきれいにします。";
+"Squats, split squats and hinges build the base for jumping higher and changing direction." = "スクワット、スプリットスクワット、ヒンジは、より高く跳び、方向転換するための土台を築きます。";
 "Squats, split squats and lifts from the hips build the base for jumping higher and changing direction." = "スクワット、スプリットスクワット、股関節から持ち上げる種目が、高く跳び、方向を変える土台になります。";
 "Squats, split squats and wall-sits build the strength to hold a low, powerful position through turns." = "スクワット、スプリットスクワット、ウォールシットは、ターンの間じゅう、低くて力強い姿勢を保つための筋力を築きます。";
 "Squatting the swing and lifting with the arms." = "スイングをスクワットで迎えて、腕で持ち上げてしまうこと。";
@@ -9800,6 +9988,7 @@
 "Standing Calf Raise (slow eccentric)" = "スタンディング・カーフレイズ(スロー・エキセントリック)";
 "Standing Climb Bursts" = "立ちこぎクライム・バースト";
 "Standing Dumbbell Overhead Press" = "スタンディング・ダンベルオーバーヘッドプレス";
+"Standing Dumbbell Overhead Press (band)" = "スタンディング・ダンベルオーバーヘッドプレス(バンド)";
 "Standing Dumbbell Overhead Press (explosive)" = "スタンディング・ダンベルオーバーヘッドプレス(エクスプローシブ)";
 "Standing Dumbbell Overhead Press (isometric hold)" = "スタンディング・ダンベルオーバーヘッドプレス(アイソメトリックホールド)";
 "Standing Dumbbell Overhead Press (slow eccentric)" = "スタンディング・ダンベルオーバーヘッドプレス(スロー・エキセントリック)";
@@ -10022,6 +10211,7 @@
 "Steady power, no stomping" = "安定したパワー、踏みつけない";
 "Steady rhythm" = "安定したリズム";
 "Steady rowing builds endurance." = "一定のペースでこぐと持久力がつきます。";
+"Steady rowing builds the aerobic base." = "安定したローイングは有酸素の土台を作ります。";
 "Steady squeeze" = "安定して締める";
 "Steady, not surging" = "安定して、急に上げない";
 "Steady-State Erg" = "定常エルゴ";
@@ -10075,6 +10265,7 @@
 "Step-Behind Med-Ball Side Toss" = "ステップビハインド・メディシンボール・サイドトス";
 "Step-Through Drill" = "ステップスルー・ドリル";
 "Step-Up" = "ステップアップ";
+"Step-Up (bodyweight)" = "ステップアップ（自重）";
 "Stepping and swinging at the same time, which removes the sequence the drill is teaching." = "踏み出しとスイングを同時に行い、ドリルが教えている順序がなくなってしまう。";
 "Stepping back can be a good decision, but deciding while drained is hard. Talk it through first; the option stays open." = "一歩引くことはよい判断になりえますが、疲れ切っているときに決めるのは難しいものです。まず話し合いましょう。その選択肢はなくなりません。";
 "Stepping back can be the right choice, but deciding in the middle of a low patch is hard. Talking first keeps options open." = "一歩引くことが正しい選択の場合もありますが、落ち込んでいる最中に決めるのは難しいものです。先に話すことで選択肢を残せます。";
@@ -10203,15 +10394,22 @@
 "Streamline Dolphin Kick" = "ストリームライン・ドルフィンキック";
 "Streamline to 5 m before the first stroke." = "最初のストロークの前に、ストリームラインで5mまで進みます。";
 "Strength & Conditioning Team" = "ストレングス＆コンディショニングチーム";
+"Strength (hinge, single-leg), back endurance, aerobic base." = "筋力（ヒンジ、片脚）、背中の持久力、有酸素の土台。";
 "Strength (legs, grip, shoulder) and technique changes." = "筋力（脚、握力、肩）と技術の改善。";
+"Strength (legs, trunk, shoulder), aerobic base, technique changes." = "筋力（脚、体幹、肩）、有酸素の土台、技術の改善。";
 "Strength (legs, trunk, shoulder), endurance, technique changes." = "筋力（脚、胴体、肩）、持久力、技術の修正。";
 "Strength (lifts from the hips, on one leg), a back that lasts, endurance." = "筋力（股関節から持ち上げる種目、片脚）、疲れにくい背中、持久力。";
 "Strength (on one leg, lifts from the hips), sprint technique, lots of catching." = "筋力（片脚、股関節から持ち上げる種目）、スプリント技術、たくさんのキャッチ。";
 "Strength (on one leg, to the side), power, endurance; rest from skating for a few weeks." = "筋力（片脚、横方向）、パワー、持久力。数週間は氷から離れて休む。";
+"Strength (single-leg and hinge), sprint technique, lots of catching." = "筋力（片脚とヒンジ）、スプリント技術、たくさんのキャッチ。";
+"Strength (single-leg, lateral), power, aerobic base; rest from skating for a few weeks." = "筋力（片脚、横方向）、パワー、有酸素の土台。数週間はスケートを休みます。";
 "Strength and body mass help you win collisions, but only if you can move them fast. Lift heavy and sprint." = "筋力と体重は接触に勝つ助けになりますが、それを速く動かせてこそです。重く挙げて、スプリントしましょう。";
+"Strength and jump training, skill work (shooting, handles), aerobic base." = "筋力とジャンプトレーニング、スキル練習（シュート、ハンドリング）、有酸素の土台。";
 "Strength and jump training, skill work (shooting, handles), endurance." = "筋力とジャンプのトレーニング、技術練習（シュート、ハンドリング）、持久力。";
 "Strength and power out of the water improve starts and turns and protect the shoulder." = "陸上での筋力とパワーは、スタートとターンを向上させ、肩を守ります。";
+"Strength and power, arm care, aerobic base." = "筋力とパワー、腕のケア、有酸素の土台。";
 "Strength and power, arm care, endurance." = "筋力とパワー、腕のケア、持久力。";
+"Strength and size (if needed), speed, aerobic base." = "筋力と体格（必要なら）、スピード、有酸素の土台。";
 "Strength and size (if needed), speed, endurance." = "筋力と体の大きさ（必要なら）、スピード、持久力。";
 "Strength and size phase, freestyle/Greco, conditioning base." = "筋力と体格の期間、フリースタイル／グレコ、コンディショニングの土台。";
 "Strength and skill are two answers to a stimulus, so the adaptation cycle comes first." = "筋力とスキルは刺激への二つの答えなので、適応のサイクルが先にきます。";
@@ -10249,17 +10447,20 @@
 "Strength vs no exercise" = "筋力トレーニング vs 運動なし";
 "Strength work went with fewer injuries; stretching alone didn’t." = "筋力トレーニングはケガの少なさと結びついていましたが、ストレッチだけではそうではありませんでした。";
 "Strength, adults only: heavy multi-set training 3+ times a week vs not training (the strength network had 5,097 adults; this comparison used a part of them). A credible interval from a Bayesian model. Not a youth program and not “the best” for everyone." = "筋力、成人のみ：週3回以上の高負荷・複数セットのトレーニング vs トレーニングなし（筋力のネットワークには成人5,097人が含まれ、この比較はその一部を使いました）。ベイズモデルによる信用区間。若者向けのプログラムではなく、すべての人にとって「最善」でもありません。";
+"Strength, balance and aerobic fitness help every athlete play longer and safer." = "筋力、バランス、有酸素能力は、どのアスリートにとっても長く安全にプレーする助けになります。";
 "Strength, balance and endurance help every athlete play longer and safer." = "筋力、バランス、持久力は、どの選手もより長く安全にプレーする助けになります。";
 "Strength, balance, trampoline and skateboard for air awareness." = "空中感覚のための筋力、バランス、トランポリン、スケートボード。";
 "Strength, flexibility and tumbling progressions." = "筋力、柔軟性、タンブリングの段階的な練習。";
 "Strength, jump training, shoulder programme." = "筋力、ジャンプトレーニング、肩のプログラム。";
 "Strength, power from turning your body, wall ball and endurance." = "筋力、体のひねりのパワー、壁打ち、持久力。";
 "Strength, power, repeated efforts" = "筋力、パワー、反復する努力";
+"Strength, rotational power, wall ball and aerobic base." = "筋力、回旋パワー、ウォールボール、有酸素の土台。";
 "Strength, speed training and swing changes." = "筋力、スピードトレーニング、スイングの改善。";
 "Strength, swimming base and shoulder programme." = "筋力、水泳の土台、肩のプログラム。";
 "Strength-controlled range is safer." = "筋力でコントロールできる可動域のほうが安全です。";
 "Strength-training trials" = "筋力トレーニングの試験";
 "Strength-training trials: Risk ratio" = "筋力トレーニングの試験：リスク比";
+"Strengthen the cuff and shoulder blade muscles; cut swing volume if it starts to hurt." = "回旋腱板と肩甲骨の筋肉を強化します。痛み始めたらスイングの量を減らしましょう。";
 "Strengthen the small muscles around the shoulder and the shoulder blade; cut the number of swings if it starts to hurt." = "肩と肩甲骨まわりの小さな筋肉を鍛えましょう。痛み始めたら打つ回数を減らします。";
 "Strengthen the wrist extensors and check technique." = "手首の伸筋を強化し、技術を確認します。";
 "Stress, recover, repeat" = "負荷をかけ、回復し、繰り返す";
@@ -10340,7 +10541,9 @@
 "Success often arrives ready-made: a scholarship, a ranking, a follower count. You can borrow a definition, or write one that still makes sense when nobody is watching." = "成功はよく、出来上がった形でやってきます。奨学金、ランキング、フォロワー数。定義を借りることもできますし、誰も見ていなくても意味の通る定義を自分で書くこともできます。";
 "Suicide Sprints (Self-Paced)" = "スーサイドスプリント（自分のペースで）";
 "Suitcase Carry" = "スーツケースキャリー";
+"Suitcase Carry (dumbbell)" = "スーツケースキャリー（ダンベル）";
 "Summer base mileage, strides and strength." = "夏の基礎走行距離、流し、筋力。";
+"Summer: strength, power and aerobic base; mountain biking and agility work." = "夏：筋力、パワー、有酸素の土台。マウンテンバイクとアジリティの練習。";
 "Summer: strength, power and endurance; mountain biking and agility work." = "夏：筋力、パワー、持久力。マウンテンバイクと敏しょう性の練習。";
 "Superman Hold" = "スーパーマンホールド";
 "Supervised Dry-Fire Trigger Control" = "監督下でのドライファイアのトリガーコントロール";
@@ -10397,6 +10600,7 @@
 "Swim-to-bike transition speed" = "スイムからバイクへのトランジションのスピード";
 "Swimmer Shoulder Band Routine" = "スイマーの肩のバンドルーティン";
 "Swimmer's shoulder is mostly a tendon overuse problem linked to how much you swim. Strengthen the small muscles around the shoulder and the shoulder blade, and manage the distance." = "水泳肩の多くは腱の使いすぎで、泳ぐ量と関係しています。肩と肩甲骨まわりの小さな筋肉を鍛え、泳ぐ距離を管理しましょう。";
+"Swimmer's shoulder is mostly a tendon overuse problem linked to volume. Strengthen the cuff and shoulder blade, and manage yardage." = "スイマーズショルダーは主に、練習量に関連した腱の使いすぎの問題です。回旋腱板と肩甲骨を強化し、泳ぐ距離を管理しましょう。";
 "Swimming" = "水泳";
 "Swimming is technique first — the most efficient stroke wins — and the shoulder is the joint to look after." = "水泳はまず技術です — 最も効率のよいストロークが勝ちます — そして気をつけるべき関節は肩です。";
 "Swimming plus throwing." = "水泳と投てき。";
@@ -10472,6 +10676,7 @@
 "Tackle technique and neck strength matter. The Activate programme reduced concussions in schoolboy rugby." = "タックル技術と首の筋力が大切です。Activateプログラムは学校のラグビーで脳しんとうを減らしました。";
 "Tackle technique first" = "まずタックル技術";
 "Tackle with your head up and strengthen the neck. Any suspected concussion: out for the day, see a doctor, return step by step." = "頭を上げてタックルし、首を鍛えます。脳しんとうの疑いがあれば、その日はプレーをやめ、医師に診てもらい、段階的に復帰します。";
+"Tackling loads the shoulder; strengthen the cuff and upper back." = "タックルは肩に負担がかかります。回旋腱板と上背部を強化しましょう。";
 "Tackling power" = "タックルのパワー";
 "Tackling timing" = "タックルのタイミング";
 "Tackling timing, jab tackles and long, accurate hits out of defence." = "タックルのタイミング、ジャブタックル、守備からの長く正確なヒット。";
@@ -10511,6 +10716,7 @@
 "Take-off power, air awareness, core control" = "踏み切りのパワー、空中感覚、体幹のコントロール";
 "Take-off power, body control in the air and a tight entry." = "踏み切りのパワー、空中での体のコントロール、締まった入水。";
 "Takedown power" = "テイクダウンのパワー";
+"Takedowns and scrambles; strengthen the cuff and legs." = "テイクダウンとスクランブル。回旋腱板と脚を強化します。";
 "Takedowns and scrambles; strengthen the legs and the small muscles around the shoulder." = "テイクダウンともみ合い。脚と肩まわりの小さな筋肉を鍛えましょう。";
 "Taken at face value, studies of letting learners choose part of their own practice showed a moderate average benefit for motor learning." = "そのまま受け取れば、学習者に練習の一部を自分で選ばせた研究では、運動学習に中程度の平均的な効果が示されました。";
 "Takes it personally" = "個人的に受け止める";
@@ -10567,6 +10773,7 @@
 "Tap the opposite shoulder with one hand while keeping the hips as still as possible." = "腰をできるだけ動かさずに、片手で反対の肩をタッチします。";
 "Tap, don't step" = "タップする、踏み出さない";
 "Tap-Swing Drill" = "タップスイング・ドリル";
+"Taper before meets; practise attempt selection." = "試合前にテーパーし、試技の選び方を練習します。";
 "Tapering and rest days both reduce fatigue on purpose so that preparation can show." = "テーパリングも休養日も、準備の成果が出るように意図的に疲労を減らします。";
 "Tapering makes sense once you see that fatigue fades during recovery while preparation stays." = "回復中に疲労は消えていく一方で準備は残ると分かると、テーパリングの意味が分かります。";
 "Target Shooting" = "ターゲットシューティング";
@@ -10811,6 +11018,7 @@
 "The most common golf injury. Turn from the hips and upper back, keep the core strong, and don't overdo range sessions." = "ゴルフで最も多いケガです。股関節と上背部から回し、体幹を強く保ち、打ちっぱなしの練習をやりすぎないようにしましょう。";
 "The most common snowboard injury, from falling onto an outstretched hand. Wear wrist guards and learn to fall." = "スノーボードで最も多いケガで、手を伸ばして転ぶことで起こります。リストガードをつけ、転び方を覚えましょう。";
 "The most jumps: quick block moves to the side and fast attacks." = "いちばん多く跳びます。横への素早いブロック移動と速い攻撃。";
+"The most jumps: quick lateral block moves and fast attacks." = "ジャンプが最も多い：素早い横方向のブロックの動きと速い攻撃。";
 "The movement pattern (and usually the direction), so the session still trains what it was meant to train." = "動作パターン（そしてたいてい方向も）。セッションが本来鍛えるべきものを鍛え続けられるように。";
 "The newest analysis doesn’t support “always”. Effects vary." = "最新の分析は「いつも」を支持していません。効果はさまざまです。";
 "The next play" = "次のプレー";
@@ -10907,6 +11115,7 @@
 "The third is your nervous system. Fast, powerful movement depends on your brain and nerves firing muscles hard and in the right order. After a {event}, that system is tired too. Research on soccer players shows that jump height and sprint speed can stay below normal for two or three days after a match, even when the player says they feel fine. Add any contact or falls, from bruises to a knock on the hip, and it is easy to see why the day after can feel worse than the {event} itself." = "三つ目は神経系です。速く力強い動きは、脳と神経が筋肉を強く、正しい順序で動かすことにかかっています。{event}のあと、その神経系も疲れています。サッカー選手の研究では、本人は大丈夫だと言っていても、試合後2〜3日はジャンプの高さとスプリントのスピードが普段より低いままのことがあると示されています。あざから腰の打撲まで、接触や転倒があればなおさらで、翌日が{event}そのものよりつらく感じることがあるのも分かります。";
 "The third is your nervous system. Lifting the heaviest weight you can depends on your brain and nerves recruiting as much muscle as possible, as hard and as fast as possible. After a meet, that system is often more tired than your muscles. Many lifters feel flat, slow and oddly heavy for a few days, even with little soreness. Add the long day of waiting, warming up and staying keyed up, and it makes sense that the day after can feel worse than the meet itself." = "三つ目は神経系です。挙げられる最大の重さを挙げるには、脳と神経ができるだけ多くの筋肉を、できるだけ強く速く動員する必要があります。大会のあと、その神経系は筋肉よりも疲れていることがよくあります。多くのリフターは、筋肉痛はほとんどなくても、数日間だるく、遅く、妙に重く感じます。待ち時間、ウォームアップ、気持ちを張り詰め続けた長い一日も加わるので、翌日が大会そのものよりつらく感じるのも当然です。";
 "The thought can come along while your attention goes to the next task." = "その考えはついてきてもかまいません。その間に注意は次の課題へ向かいます。";
+"The top sprint injury. Eccentric strength (Nordics) and good warm-ups." = "スプリントで最も多いケガ。エキセントリック筋力（ノルディック）とよいウォームアップ。";
 "The top sprint injury. Keep the back of the thigh strong and warm up well." = "スプリントでいちばん多いけがです。太もも裏を強く保ち、しっかりウォームアップしましょう。";
 "The training schedule" = "練習スケジュール";
 "The trouble starts when the revving goes too far. Muscles tighten, fine skills get clumsy, decisions rush, and attention narrows onto the scoreboard, the clock or the crowd. Most athletes have a band where they perform their best: switched on but not frantic. Where that band sits differs from person to person, and from sport to sport. An archer’s or a golfer’s ideal state is calmer than a rugby forward’s or a powerlifter’s." = "問題は、気持ちの高まりが行き過ぎたときに始まります。筋肉がこわばり、細かいスキルがぎこちなくなり、判断が急ぎ、注意がスコアボード、時計、観客に狭まります。ほとんどのアスリートには最高のパフォーマンスを発揮できる幅があります。スイッチは入っているけれど慌ててはいない状態です。その幅がどこにあるかは人によって、競技によって違います。アーチェリーやゴルフの選手の理想の状態は、ラグビーのフォワードやパワーリフターより落ち着いています。";
@@ -11012,6 +11221,7 @@
 "This should feel easy. If you cannot hold a conversation, slow down." = "楽に感じるはずです。会話ができないなら、ペースを落としましょう。";
 "Thoracic Open Book" = "胸椎のオープンブック";
 "Thoracic Rotation Flow" = "胸椎回旋のフロー";
+"Thoracic mobility" = "胸椎の可動性";
 "Those symptoms need a person, not a number." = "そうした症状には、数値ではなく人が必要です。";
 "Thousands of reps with both hands build the skill." = "両手での何千回もの反復がスキルを作ります。";
 "Thousands of shoulder rotations a week" = "週に何千回もの肩の回旋";
@@ -11114,6 +11324,7 @@
 "Throwing" = "投てき";
 "Throwing accuracy" = "投げの正確さ";
 "Throwing all arm with square hips, which costs velocity and strains the shoulder." = "腰を正対させたまま腕だけで投げ、球速を失い肩に負担をかける。";
+"Throwing and windmill pitching load the shoulder. Strengthen the cuff and shoulder blade." = "投球とウインドミル投法は肩に負担をかけます。回旋腱板と肩甲骨を強化しましょう。";
 "Throwing and windmill pitching work the shoulder hard. Strengthen the small muscles around the shoulder and the shoulder blade." = "送球とウインドミル投法は肩に大きな負担をかけます。肩と肩甲骨まわりの小さな筋肉を鍛えましょう。";
 "Throwing every rep at 100% and never learning control." = "毎回100%で投げて、コントロールを身につけない。";
 "Throwing flat-footed after the catch, which loses all the run-up." = "キャッチのあと足を止めたまま投げ、助走の勢いをすべて失う。";
@@ -11124,6 +11335,7 @@
 "Throwing on the way down, which lets the block catch up." = "落ちながら投げてしまい、ブロックに追いつかれる。";
 "Throwing only with the arms without loading the hips first." = "先に腰にためずに、腕だけで投げる。";
 "Throwing plus swimming is a lot of work for the shoulder. Train the shoulder blade and the small muscles around the shoulder every week." = "投げることと泳ぐことは、肩に多くの負担をかけます。肩甲骨と肩まわりの小さな筋肉を毎週鍛えましょう。";
+"Throwing plus swimming means a lot of shoulder load. Cuff and shoulder blade training every week." = "投げと泳ぎで肩への負担は大きくなります。回旋腱板と肩甲骨のトレーニングを毎週行いましょう。";
 "Throwing power" = "投げのパワー";
 "Throwing release speed" = "投げのリリーススピード";
 "Throwing side-arm with a dropped elbow, which strains the shoulder." = "肘を下げたサイドスローで投げ、肩に負担をかける。";
@@ -11326,6 +11538,9 @@
 "Transition-Zone Split Steps" = "トランジションゾーンのスプリットステップ";
 "Trap it dead" = "ぴたりと止める";
 "Trap-Bar Deadlift" = "トラップバー・デッドリフト";
+"Trap-Bar Deadlift (band)" = "トラップバー・デッドリフト（バンド）";
+"Trap-Bar Deadlift (bodyweight squat)" = "トラップバー・デッドリフト（自重スクワット）";
+"Trap-Bar Deadlift (dumbbell)" = "トラップバー・デッドリフト（ダンベル）";
 "Trap-Bar Deadlift (explosive)" = "トラップバー・デッドリフト（爆発的）";
 "Trap-Bar Deadlift (isometric hold)" = "トラップバー・デッドリフト（アイソメトリック・ホールド）";
 "Trap-Bar Deadlift (slow eccentric)" = "トラップバー・デッドリフト（ゆっくりエキセントリック）";
@@ -11342,12 +11557,14 @@
 "Trials overlap across the meta-analyses" = "試験はメタ分析の間で重なっている";
 "Triathlon" = "トライアスロン";
 "Triceps Pressdown" = "トライセプス・プレスダウン";
+"Triceps Pressdown (band)" = "トライセプス・プレスダウン（バンド）";
 "Trigger-pull consistency" = "引き金を引く動作の安定性";
 "Triple Broad Jump" = "3段立ち幅跳び";
 "Trophy-Position Serve Drill" = "トロフィーポジションのサーブドリル";
 "True failure vs stopping short" = "本当の限界 vs 手前でやめる";
 "True, and a good plan trains both resisting and producing movement." = "その通りです。そしてよいプランは、動きに抵抗することと動きを生み出すことの両方を鍛えます。";
 "True, and it is fine to want it, but it doesn’t tell you what to do on the next play." = "その通りですし、それを望むのはかまいません。でも次のプレーで何をすべきかは教えてくれません。";
+"Trunk rotation" = "体幹の回旋";
 "Trunk stays more upright" = "胴体がより起きている";
 "Trunk steady over the leg" = "体幹を脚の上で安定させる";
 "Trunk tips forward as one piece" = "胴体がひとかたまりで前に傾く";
@@ -11531,6 +11748,7 @@
 "Two short sessions a week keep you strong; skip only the day before a game." = "週2回の短いセッションで強さを保てます。休むのは試合の前日だけ。";
 "Two short sessions: power, shoulder, knee care." = "短いセッション2回：パワー、肩、膝のケア。";
 "Two short strength sessions a week, never the day before a game. Exercises for the back and the inside of the thigh all season long." = "短い筋力トレーニングを週2回、試合前日は避ける。太もも裏と内ももの種目をシーズン中ずっと。";
+"Two short strength sessions a week, never the day before a game. Nordic curls and Copenhagen planks all season long." = "週2回の短い筋力セッション、試合の前日は行わない。ノルディックカールとコペンハーゲンプランクはシーズン中ずっと。";
 "Two short strength sessions, landing and balance drills in the warm-up, recovery after back-to-back games." = "短い筋力セッション2回、ウォームアップでの着地とバランスのドリル、連戦後の回復。";
 "Two short strength sessions; back and hamstring care." = "短い筋力セッション2回。背中とハムストリングのケア。";
 "Two short strength sessions; groin and hip care." = "短い筋力セッション2回。内転筋と股関節のケア。";
@@ -11687,7 +11905,10 @@
 "Vertical jump for contested discs" = "競り合うディスクのための垂直跳び";
 "Vertical power out of the water" = "水中からの垂直方向のパワー";
 "Vertical power plus a fast arm. Jump training and overhead power exercises help." = "垂直方向のパワーと速い腕。ジャンプトレーニングと頭上のパワー種目が役に立ちます。";
+"Vertical power, agility, repeated sprints" = "垂直方向のパワー、アジリティ、反復スプリント";
+"Vertical power, shoulder strength, reaction" = "垂直方向のパワー、肩の筋力、反応";
 "Very hard the whole match" = "試合中ずっととてもきつい";
+"Very high intensity, both aerobic and anaerobic" = "とても高い強度、有酸素と無酸素の両方";
 "Very large differences between studies" = "研究間の差がとても大きい";
 "Very large heterogeneity" = "とても大きな異質性";
 "Very little about your progress: you never get good enough at one lift to load it more, and a better number might just mean an easier exercise." = "進歩についてはほとんど分かりません。一つのリフトで負荷を増やせるほど上達することがなく、数値がよくなっても、単に種目が簡単だっただけかもしれません。";
@@ -12195,6 +12416,7 @@
 "Which drill in your practice could you make more game-like, and what cue would you add?" = "練習のどのドリルをもっと試合に近づけられますか。どんな手がかりを加えますか。";
 "Which exercise best protects against hamstring strains?" = "ハムストリングの肉離れを一番防ぐ種目はどれですか。";
 "Which exercise builds strength for holding a low position?" = "低い姿勢を保つための筋力をつける種目はどれですか。";
+"Which exercise builds the hip hinge for staying low?" = "低い姿勢を保つためのヒップヒンジを身につける種目はどれですか。";
 "Which exercise builds the strength to bend at the hips and stay low?" = "股関節から曲げて低い姿勢を保つ力をつける種目は？";
 "Which exercise protects the groin?" = "股関節の内側（鼠径部）を守る種目はどれですか。";
 "Which is the most serious common skiing knee injury?" = "スキーで一般的なひざのケガのうち、最も深刻なのはどれですか。";
@@ -12359,6 +12581,7 @@
 "Work with your coach and the Workout tab" = "コーチとワークアウトタブと一緒に取り組む";
 "Working on one clear technique cue is the feedback-conversation skill applied to a movement." = "はっきりした技術の合図を一つ練習することは、フィードバックの会話のスキルを動きに応用することです。";
 "Workouts and races; keep easy days easy; less training before championships." = "練習とレース。軽い日は軽く。選手権の前は練習を減らす。";
+"Workouts and races; keep easy days easy; taper for championships." = "ワークアウトとレース。楽な日は楽に。選手権に向けてテーパーする。";
 "World's Greatest Stretch" = "ワールズグレイテストストレッチ";
 "Worn out, not weak: burnout signals" = "弱いのではなく、すり減っている：燃え尽きのサイン";
 "Worry that keeps going and gets in the way of daily life deserves support beyond an app lesson. Getting that support is a professional’s job, not a test you pass alone." = "心配が続いて日常生活の妨げになっているなら、アプリのレッスン以上の支えが必要です。その支えを得ることは専門家の仕事で、一人で合格しなければならないテストではありません。";
@@ -12678,6 +12901,7 @@
 "cable" = "ケーブル";
 "cadence" = "ケイデンス";
 "carving" = "カービング";
+"checkin" = "checkin";
 "cm" = "cm";
 "combat" = "格闘技";
 "confidence" = "自信";
@@ -12741,6 +12965,7 @@
 "spins" = "スピン";
 "sprints" = "スプリント";
 "strength" = "筋力";
+"support" = "サポート";
 "throws" = "投げ";
 "track" = "トラック";
 "trap bar" = "トラップバー";

@@ -254,10 +254,12 @@ struct LivingMarkView: View {
 /// What the edges mean, only as long as both kinds are on the page.
 struct LivingLegend: View {
     var open = false
+    /// Days a calendar answered are the athlete's week too, but they didn't say them here.
+    var fromCalendar = false
 
     var body: some View {
         WrapLayout(spacing: Space.m) {
-            entry("You said it") { RoundedRectangle(cornerRadius: 4).fill(AppTheme.ink.opacity(0.75)) }
+            entry(fromCalendar ? "Your week" : "You said it") { RoundedRectangle(cornerRadius: 4).fill(AppTheme.ink.opacity(0.75)) }
             entry("ATHLE suggests it") { RoundedRectangle(cornerRadius: 4).strokeBorder(AppTheme.brand, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2])) }
             if open { entry("Can still change") { Image(systemName: "questionmark").font(.system(size: 11, weight: .medium)).foregroundStyle(AppTheme.brand) } }
         }

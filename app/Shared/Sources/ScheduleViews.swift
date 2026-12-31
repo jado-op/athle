@@ -74,7 +74,7 @@ struct ScheduleSheet: View {
             .sheetBar(onClose: { dismiss() })
             .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .moreCalendars, onUnlocked: { addingCalendar = true })
             .sheet(isPresented: $addingCalendar) {
-                AddCalendarSheet(sportName: AthleteStats.sportName(athlete)) { feed, events in
+                AddCalendarSheet(sportName: AthleteStats.sportName(athlete), sport: athlete.activeSport?.sportSlug, words: words) { feed, events in
                     feeds.append(feed)
                     ScheduleStore.feeds = feeds
                     imported.byFeed[feed.id] = events
@@ -296,7 +296,7 @@ struct ScheduleSheet: View {
 
     private func feedRow(_ feed: CalendarFeed) -> some View {
         let events = (imported.byFeed[feed.id] ?? []).filter { !$0.cancelled }
-        let parts = ScheduleCounts.lines(events, short: true)
+        let parts = ScheduleCounts.lines(events, words)
         return HStack(spacing: Self.rowGap) {
             // V9: the glyph stands on its own, no tinted tile (ListRow's glyph column).
             Image(systemName: feed.role == .team ? "sportscourt" : "graduationcap")
@@ -485,7 +485,7 @@ struct ScheduleSheet: View {
             SectionHeader("Coming up from your calendars")
             VStack(spacing: 0) {
                 ForEach(Array(upcoming.enumerated()), id: \.element.id) { index, event in
-                    ScheduleEventRow(event: event)
+                    ScheduleEventRow(event: event, sport: athlete.activeSport?.sportSlug, words: words)
                     if index < upcoming.count - 1 {
                         // The divider starts at the text, never under the glyph.
                         Divider().overlay(AppTheme.hairline).padding(.leading, 28 + Space.s)
@@ -497,14 +497,16 @@ struct ScheduleSheet: View {
     }
 }
 
-/// One calendar event: what it is, when, and home/away or cancelled.
+/// One calendar event: what it is, when, and away or cancelled. The marks are the week's own.
 struct ScheduleEventRow: View {
     let event: ScheduleEvent
+    let sport: String?
+    let words: SportLanguage
 
     private var icon: String {
         switch event.kind {
-        case .game: "sportscourt.fill"
-        case .practice: "figure.run"
+        case .game: "trophy"
+        case .practice: SportIcon.name(for: sport ?? "")
         case .exam: "book.closed.fill"
         case .other: "calendar"
         }
@@ -536,8 +538,8 @@ struct ScheduleEventRow: View {
             Spacer(minLength: 0)
             if event.cancelled {
                 Tag("Cancelled", color: AppTheme.danger)
-            } else if event.kind == .game {
-                Tag(event.isAway ? "Away" : "Home", color: event.isAway ? AppTheme.orange : AppTheme.green)
+            } else if event.kind == .game, event.isAway, words.hasAway {
+                Tag("Away", color: AppTheme.orange)
             }
         }
         .padding(.vertical, Space.xs)
@@ -557,12 +559,12 @@ extension View {
 
 /// Counts as short lines, from `ScheduleCountWords` (B168).
 enum ScheduleCounts {
-    static func lines(_ events: [ScheduleEvent], short: Bool = false) -> [String] {
+    static func lines(_ events: [ScheduleEvent], _ language: SportLanguage) -> [String] {
         let live = events.filter { !$0.cancelled }
         let games = live.filter { $0.kind == .game }
         return ScheduleCountWords.lines(games: games.count, away: games.filter(\.isAway).count,
                                         practices: live.filter { $0.kind == .practice }.count,
-                                        exams: live.filter { $0.kind == .exam }.count, short: short)
+                                        exams: live.filter { $0.kind == .exam }.count, language: language)
     }
 }
 
@@ -570,6 +572,9 @@ enum ScheduleCounts {
 /// the phone; the result shows what was found with the next three events. "I have a link" opens the app-by-app steps.
 struct AddCalendarSheet: View {
     let sportName: String
+    /// Whose mark and words the calendar's events get.
+    let sport: String?
+    let words: SportLanguage
     /// The question was asked where the sheet was opened (the setup's week): straight to the calendars on the phone.
     var startsOnPhone = false
     let onAdd: (CalendarFeed, [ScheduleEvent]) -> Void
@@ -649,8 +654,10 @@ struct AddCalendarSheet: View {
         }
     }
 
-    init(sportName: String, startsOnPhone: Bool = false, onAdd: @escaping (CalendarFeed, [ScheduleEvent]) -> Void) {
+    init(sportName: String, sport: String?, words: SportLanguage, startsOnPhone: Bool = false, onAdd: @escaping (CalendarFeed, [ScheduleEvent]) -> Void) {
         self.sportName = sportName
+        self.sport = sport
+        self.words = words
         self.startsOnPhone = startsOnPhone
         self.onAdd = onAdd
         _mode = State(initialValue: startsOnPhone ? .phone : .ask)
@@ -858,7 +865,7 @@ struct AddCalendarSheet: View {
                 let sport = coming.filter { $0.kind == .game || $0.kind == .practice }
                 guard !sport.isEmpty else { continue }
                 counts[choice.id] = sport.count
-                holds[choice.id] = ScheduleCounts.lines(sport, short: true).joined(separator: " · ")
+                holds[choice.id] = ScheduleCounts.lines(sport, words).joined(separator: " · ")
                 await Task.yield()
             }
             phoneHolds = holds
@@ -908,7 +915,7 @@ struct AddCalendarSheet: View {
     // MARK: Result
 
     private func foundSummary(_ events: [ScheduleEvent]) -> some View {
-        let lines = ScheduleCounts.lines(events)
+        let lines = ScheduleCounts.lines(events, words)
         let today = Calendar.current.startOfDay(for: .now)
         let next = events.filter { !$0.cancelled && $0.start >= today && $0.kind != .other }.sorted { $0.start < $1.start }.prefix(3)
         return VStack(alignment: .leading, spacing: Space.s) {
@@ -928,7 +935,7 @@ struct AddCalendarSheet: View {
                 Text("Next up").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
                 VStack(spacing: 0) {
                     ForEach(Array(next.enumerated()), id: \.element.id) { index, event in
-                        ScheduleEventRow(event: event)
+                        ScheduleEventRow(event: event, sport: sport, words: words)
                         if index < next.count - 1 { Divider().overlay(AppTheme.hairline).padding(.leading, 28 + Space.s) }
                     }
                 }

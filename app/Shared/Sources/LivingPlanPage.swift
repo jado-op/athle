@@ -125,7 +125,7 @@ struct LivingPlanPage: View {
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { selected = selected == date ? nil : date }
             })
             if days.contains(where: { $0.workout != nil }) {
-                LivingLegend(open: days.contains { $0.open != nil })
+                LivingLegend(open: days.contains { $0.open != nil }, fromCalendar: week.linked != nil)
             }
             if week.notSure {
                 Text("You're not sure of your practice days yet. Workouts move once you add them.")
