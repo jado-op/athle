@@ -140,8 +140,8 @@ final class LivingWeekPicturesUITests: XCTestCase {
 
     func testShortOnTime() {
         let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
-        // Only what changed since the last pictures (run 52969352968); empty = all of them.
-        let only: Set<String> = ["short-large", "soon-en", "soon-de", "soon-large"]
+        // Only what changed since the last pictures (run 52981903978); empty = all of them.
+        let only: Set<String> = ["soon-en", "soon-large"]
         for (name, words, extra) in [("short-en", Words.en, [String]()), ("short-dark", .en, ["-ui.darkMode", "YES"]), ("short-large", .en, large),
                                      ("short-de", .de, []), ("short-ja", .ja, []), ("one-en", .en, ["-sheet", "live"]), ("soon-en", .en, ["-demoPracticeSoon"]), ("soon-de", .de, ["-demoPracticeSoon", "-ui.darkMode", "YES"]),
                                      ("soon-large", .en, large + ["-demoPracticeSoon"])] where only.isEmpty || only.contains(name) {
@@ -152,7 +152,11 @@ final class LivingWeekPicturesUITests: XCTestCase {
                                    "-AppleLanguages", "(\(words.rawValue))", "-AppleLocale", locale] + extra + (extra.contains("-sheet") ? [] : ["-sheet", "liveGym"])
             if let zone = env["AOS_TZ"] { app.launchEnvironment["TZ"] = zone }
             app.launch(); wait(9)
-            if extra.contains("-demoPracticeSoon") { shot("\(name)-0-said"); tap("live.nextUp"); wait(1.6); shot("\(name)-1-ready"); tap("short.accept"); wait(1); shot("\(name)-2-taken"); continue }
+            if extra.contains("-demoPracticeSoon") { shot("\(name)-0-said"); tap("live.nextUp"); wait(1.6); shot("\(name)-1-ready"); tap("short.accept"); wait(1); shot("\(name)-2-taken")
+                // On to the first rest: does its clock stand clear of the buttons?
+                for _ in 0..<4 where !app.buttons["Skip rest"].exists { tap("live.action"); wait(2) }
+                shot("\(name)-3-rest"); continue
+            }
             // One set first, as somebody in the middle of a workout.
             tap("live.action"); wait(2); shot("\(name)-0-workout")
             tapLabel(["en": "Swap or skip", "de": "Geht nicht?", "ja": "替える・とばす"][words.rawValue] ?? ""); wait(1.2)

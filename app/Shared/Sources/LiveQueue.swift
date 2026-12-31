@@ -291,7 +291,7 @@ extension LiveQueue {
         public let start: Date
         /// About when the workout ends as it is now.
         public let end: Date
-        /// The most that is over before it starts; nil when even the shortest isn't.
+        /// The most that leaves the ten minutes before it starts, else what leaves the most time; nil when even the shortest isn't over by then.
         public let fits: Int?
     }
 
@@ -301,12 +301,15 @@ extension LiveQueue {
         guard let next = starts.filter({ $0.start > now }).min(by: { $0.start < $1.start }) else { return nil }
         let choices = shorterMinutes(plan, loaded: loaded)
         let end = now.addingTimeInterval(Double(secondsLeft(plan, loaded: loaded) + restSeconds))
-        guard !choices.isEmpty, end > next.start.addingTimeInterval(-600) else { return nil }
-        let fits = choices.last { minutes in
+        // The same ten minutes for the warning and for the answer: a version that ends as practice starts isn't in time either.
+        let inTime = next.start.addingTimeInterval(-600)
+        guard !choices.isEmpty, end > inTime else { return nil }
+        let ends = choices.compactMap { minutes -> (minutes: Int, end: Date)? in
             let shorter = shortened(to: minutes, plan, loaded: loaded)
-            return shorter.fits && now.addingTimeInterval(Double(shorter.seconds + restSeconds)) <= next.start
+            return shorter.fits ? (minutes, now.addingTimeInterval(Double(shorter.seconds + restSeconds))) : nil
         }
-        return NextUp(isGame: next.isGame, start: next.start, end: end, fits: fits)
+        let fits = ends.last { $0.end <= inTime } ?? ends.first { $0.end <= next.start }
+        return NextUp(isGame: next.isGame, start: next.start, end: end, fits: fits?.minutes)
     }
 
     /// The best use of the minutes there are: the least important goes until it fits, then whatever still fits comes back, the

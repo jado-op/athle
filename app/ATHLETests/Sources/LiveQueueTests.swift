@@ -241,6 +241,24 @@ final class LiveQueueTests: XCTestCase {
         XCTAssertNil(try XCTUnwrap(next([(false, now.addingTimeInterval(120))])).fits)
     }
 
+    /// The warning speaks up under ten minutes, so the version it has ready leaves those ten minutes itself whenever one can:
+    /// "practice at 10:14, done around 10:14" is not in time (seen in the pictures of 31 December 2026).
+    func testTheReadyVersionLeavesTheTenMinutesItWarnsAbout() throws {
+        let q = long(), now = Date(timeIntervalSince1970: 1_800_000_000)
+        let options = q.shorterMinutes(.init(nil)) { _ in false }.map { (minutes: $0, result: short(q, $0)) }.filter { $0.result.fits }
+        XCTAssertGreaterThan(options.count, 1)
+        var left10 = 0, closer = 0
+        for minutes in 1...(q.secondsLeft(.init(nil)) { _ in false } / 60 + 9) {
+            let start = minutes * 60
+            guard let next = q.nextUp([(false, now.addingTimeInterval(Double(start)))], now: now, .init(nil), loaded: { _ in false }) else { continue }
+            let calm = options.filter { $0.result.seconds + 600 <= start }, close = options.filter { $0.result.seconds <= start }
+            XCTAssertEqual(next.fits, calm.last?.minutes ?? close.first?.minutes, "practice in \(minutes) min")
+            if !calm.isEmpty { left10 += 1 } else if !close.isEmpty { closer += 1 }
+        }
+        XCTAssertGreaterThan(left10, 0)
+        XCTAssertGreaterThan(closer, 0, "too late for ten minutes: the version that leaves the most is ready")
+    }
+
     /// A long run is the workout itself on a running day, and the finisher on a strength day.
     func testEnduranceStaysWhereItIsTheWorkout() {
         var run = item("run", sets: 1, .conditioning)

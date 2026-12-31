@@ -165,8 +165,8 @@ whoever ran out of time skipped exercises one by one, or left.
 - **What goes first** is the planner's own order (`SessionBuilder`): extras before the main lift. The main lift, the last two warm-up moves and one calm
   end always stay. Nothing is added: no weight, no shorter rest, no exercise. What hurts stays out. What is saved stays saved.
 - **When even the shortest doesn't fit**, the page says so and offers to save what is done.
-- **Practice or a game soon:** when the workout would end less than ten minutes before it, or later, one line says both times by itself and has the version that ends
-  before it ready. Only with a known time; ATHLE doesn't know the way there. Put away or answered, it isn't said again.
+- **Practice or a game soon:** when the workout would end less than ten minutes before it, or later, one line says both times by itself and has the version that
+  leaves those ten minutes ready (when none does, the one that leaves the most). Only with a known time; ATHLE doesn't know the way there. Put away or answered, it isn't said again.
 - **Said out loud** with the microphone on: "I have ten minutes", "I'm running late" open the page with the minutes ready. Voice never shortens the workout
   itself, "noch zwei Minuten" isn't two more sets, and pain in the same sentence still wins. English and German, like everything said in the workout;
   the microphone itself has not been tried on a phone.
@@ -181,8 +181,9 @@ What the pictures showed ([first run](https://github.com/jado-op/athle/actions/r
 | --- | --- |
 | A ten-minute workout asked "How long do you have?" with one answer, "5 min", and then said the shortest takes 6 | One shorter version is shown, not asked for. Seen in the pictures |
 | "-15 s" broke in two at large text | One line. Seen in the pictures |
-| "Practice at 10:07. This takes until about 10:04." doesn't say what the problem is | "This won't end until about 10:04." Not seen on a screen yet |
-| Very large text, small phone: Undo and the rest clock started under the buttons | Undo stands above the buttons, the set or the rest comes before the picture. Not seen on a screen yet |
+| "Practice at 10:07. This takes until about 10:04." doesn't say what the problem is | "This won't end until about 10:04." [Seen in the pictures](https://github.com/jado-op/athle/actions/runs/52981903978), English and German |
+| Practice at 10:14, and the version that was ready ended "around 10:14" | The ready version leaves the same ten minutes the warning is about. Tested, not seen on a screen yet |
+| Very large text, small phone: Undo and the rest clock started under the buttons | Undo stands above the buttons, the set comes before the picture. Seen in the pictures; the rest clock itself was not photographed |
 
 The first full UI test run failed on all four tests here: the safety tests before them leave the sample athlete ill for the day, and ATHLE rightly starts no
 workout for an ill athlete. The tests now ask for a healthy sample athlete (`-demoWell`, only together with `-demoData`); the safety rule is unchanged.
