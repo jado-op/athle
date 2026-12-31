@@ -34,6 +34,8 @@ Kept for later, found while asking the three questions ([P16](DECISIONS.md)):
   by itself, so nothing would leave the phone. Not built yet: a schedule is a table, and a time read into the wrong day is worse than typing it. First step:
   about twenty real, anonymous schedules from different sports, to see how often every day is right. The result is read back like a sentence, never just saved.
 - **A teammate's week.** One athlete sets the team's days, the others get them with a link or a code. Needs Jacob: it shares data between people.
+- **A team invite answers the first two questions.** Someone who opens a coach's invite is still asked for their sport, because a team has no sport on the
+  server, only a name. With the sport (and later the team's days) on the team, the athlete would only confirm. Needs Jacob: a new field on the server.
 - **More than one sport in one week**, each with its own practice words and its own load. Today all practice counts as the main sport's.
 
 Beside it, on its own: the safety corrections as a small package for testers (Jacob's OK, one review).
