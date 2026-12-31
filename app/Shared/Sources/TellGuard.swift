@@ -100,7 +100,15 @@ public enum TellGuard {
         if matches(sentence, #"\b(hit|hits|elbow|elbowed|kick|kicked|knee|kneed|smacked|punch|punched|struck|clocked|whacked|ball|puck|stick)\b[^,;]{0,24}\b(in|to|on|against) (the |my )?(face|jaw|chin|temple|nose|eye)\b|\b(ins gesicht|am kinn|an die schläfe|auf die nase) (bekommen|gekriegt|getroffen|geschlagen)\b"#) {
             return matches(sentence, #"\b(dizzy|headache|nauseous|blurry|foggy|schwindelig|schwindlig|kopfschmerzen|kopfweh|übel)\b"#) ? .pause : .unclear
         }
-        if ache { return matches(sentence, #"\b(no|not|don't|without|keine|ohne)\b"#) ? .none : matches(sentence, after) ? .pause : .unclear }
+        if ache {
+            // Only a "no" about the headache itself takes it back. "No practice today, I have a headache after getting hit" is one.
+            if matches(sentence, #"\b(no|not|never|without|keine?|ohne|(don't|do not|didn't|did not|doesn't|never|haven't) (have|had|get|got|feel))( (a|any|the|my|real|really|more|had|have|got|get|even))* (headaches?|kopfschmerzen|kopfweh)\b|\b(headaches?|kopfschmerzen|kopfweh)\b( (is|are|was|has|ist|sind|now|all|jetzt|wieder))* (gone|over|weg|vorbei)\b"#) { return .none }
+            guard matches(sentence, #"\b(no|not|never|without|keine?|nicht|ohne)\b|n't\b"#) else { return matches(sentence, after) ? .pause : .unclear }
+            // A "no" about something else: a hit still pauses, unless the hit is what's denied. Anything less is asked.
+            let hitSaid = matches(sentence, #"\b(hit|tackled?|fall|fell|crash|crashed|collision|sturz|gestürzt|gefallen|zusammenstoß)\b"#)
+            let hitDenied = matches(sentence, #"(\b(no|not|never|without|keine?n?|nicht|ohne)\b|n't\b)( \w+){0,3} (hit|tackled?|fall|fell|crash|crashed|collision|sturz|gestürzt|gefallen|zusammenstoß)\b"#)
+            return hitSaid && !hitDenied ? .pause : .unclear
+        }
         if !words.isDisjoint(with: ["dizzy", "schwindelig", "schwindlig"]), matches(sentence, #"\b(hit|fall|fell|tackle|tackled|crash|crashed|collision|sturz|gestürzt|gefallen|zusammenstoß)\b"#) { return .pause }
         return .none
     }
@@ -221,7 +229,9 @@ public enum TellGuard {
 
     /// Whether the sentence takes back or denies what its words name.
     static func isDenied(_ sentence: String) -> Bool {
-        ["didn't say", "didnt say", "did not say", "never said", "i was asking", "i was just asking", "was only asking", "habe nicht gesagt", "hab nicht gesagt",
+        // "I never said this but my knee hurts": what comes after the "but" is meant.
+        if matches(sentence, #"\b(say|said|gesagt) (this|that|it|anything|so|yet|before)( before| yet| earlier| until now)?,? (but|aber)\b|\b(das|es|nichts)\b[^,;]{0,12}\bgesagt,? aber\b"#) { return false }
+        return ["didn't say", "didnt say", "did not say", "never said", "i was asking", "i was just asking", "was only asking", "habe nicht gesagt", "hab nicht gesagt",
          "wollte nur wissen", "nur gefragt", "no dije"].contains(where: sentence.contains)
     }
 

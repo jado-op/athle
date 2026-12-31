@@ -304,6 +304,8 @@ public enum TellParser {
         var gymOpen: [(day: Date, sentence: String, corrects: Bool)] = []
         /// The days the clause before was about, inside one sentence.
         var lastDays: (sentence: Int, days: [Date])?
+        /// The one place on the body the clause before named, inside one sentence ("my neck is stiff and hurts after the game").
+        var placeBefore: (sentence: Int, areas: [String])?
         /// The sentence that said practice is on: a bare length beside it is practice's own.
         var practiceOnIn: Int?
         /// The sentence whose last clause was about a practice that takes place.
@@ -377,6 +379,15 @@ public enum TellParser {
             if let meant = TellGuard.meantDay(sentence), let to = date(in: meant.to), to >= today {
                 shift(to: to, from: meant.notDay.flatMap { date(in: $0) }, said: said)
                 return
+            }
+
+            // The place the part before named is known here; the place this part names is known to the next.
+            if placeBefore?.sentence != whole { placeBefore = nil }
+            let places = painAreas(words, sentence)
+            defer {
+                let mine = places.count == 1 && TellGuard.matches(sentence, #"\b(my|mein|meine|meinen|meinem|meiner)\b"#)
+                    && !TellGuard.matches(sentence, #"\b(fine|good|great|ok|okay|better|strong|gut|besser|super)\b"#)
+                placeBefore = mine ? (whole, places) : nil
             }
 
             // "Games on Friday and Saturday": the plural only beside a day ("I love my games" is none).
@@ -829,6 +840,8 @@ public enum TellParser {
             if TellGuard.painIsOver(sentence), !headSaid { note(.painOver) }
             guard mentionsPain(sentence, words) else { return }
             var areas = painAreas(words, sentence)
+            // "My neck is stiff and hurts after the game": already said where, so it isn't asked again.
+            if areas.isEmpty, !headSaid, let before = placeBefore?.areas, before != ["head"], !TellGuard.matches(sentence, #"\b(my|mein\w*|something|etwas|else)\b"#) { areas = before }
             // The head has its own path; other places in the same sentence are kept.
             if headSaid, areas.isEmpty { return }
             if !headSaid, containsAny(words, TellGuard.withoutHeadIdioms(sentence), head) {
@@ -2083,6 +2096,10 @@ public enum TellParser {
             && !painAreas(words, sentence).isEmpty && !containsAny(words, sentence, fatigueWords)
             || TellGuard.matches(sentence, #"\b(couldn't|could barely|could hardly|can't even|can't really)\b[^,;]{0,16}\b(lift|bend|straighten|move|feel|turn|put weight on|step on) my\b|\b(kann|konnte)\b[^,;]{0,24}\b(kaum|nicht( mehr| richtig)?) (heben|beugen|bewegen|strecken|belasten|spüren)\b"#)
             && !painAreas(words, sentence).isEmpty && !containsAny(words, sentence, fatigueWords)
+            // "My knee is sore": a joint isn't a tired muscle, so it is asked about on the pain page. Sore legs and shoulders stay tired.
+            || TellGuard.matches(sentence, #"\b(knees?|kneecap|ankles?|achilles|heels?|foot|feet|toes?|shins?|elbows?|wrists?|fingers?|thumb|ribs?)\b( \w+){0,3} (sore|tender)\b|\b(sore|tender) (\w+ )?(knees?|kneecap|ankles?|achilles|heels?|foot|feet|toes?|shins?|elbows?|wrists?|fingers?|thumb|ribs?)\b"#)
+            // "My knee is bothering me", "my calf cramped up", "mein Oberschenkel zieht".
+            || TellGuard.matches(sentence, #"\b(bothering|bugging) me\b|\b(acting|playing|acted) up\b|\bcramped\b|\bzieht\b|\bmacht( mir)?( \w+)? probleme\b"#) && !painAreas(words, sentence).isEmpty
             // "Got elbowed in the ribs", "hit my knee on the door", "my ankle feels weird" — but "hit legs yesterday" is a workout.
             || TellGuard.matches(sentence, #"\b(elbowed|kicked|kick|kneed|banged|bumped|smashed|slammed|stubbed|crushed|fell on|landed on|hit|got hit|knock)\b[^,;]{0,12}\b(my|the|in my|on my)\b\s+(\w+\s+)?(knee|knees|ankle|elbow|shin|shins|hand|wrist|finger|thumb|shoulder|foot|toe|hip|rib|ribs|neck|tailbone|kneecap|forearm|thigh|calf|groin|spine)\b"#)
             || TellGuard.matches(sentence, #"\bmy (\w+ )?(knee|ankle|elbow|shin|hand|wrist|finger|thumb|arm|leg|shoulder|foot|toe|hip|neck|back) (hit|slammed|banged|smashed) (the|into|a|on)\b"#)

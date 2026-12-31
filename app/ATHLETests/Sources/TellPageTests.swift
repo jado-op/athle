@@ -252,6 +252,47 @@ final class TellPageTests: XCTestCase {
         }
     }
 
+    /// "No practice, I have a headache after getting hit": the "no" was read as "no headache", and nothing at all was said about the head.
+    func testANoAboutSomethingElseNeverTakesAHeadacheBack() {
+        for text in ["No practice today, I have a headache after getting hit", "I'm not playing because I have a headache after getting hit", "Kein Training, ich habe Kopfschmerzen nach dem Sturz",
+                     "I have a headache after getting hit not sure if I can play on Saturday"] {
+            XCTAssertTrue(parse(text).proposals.contains(.headKnock), text)
+        }
+        for text in ["I have a headache but no practice today", "I didn't get hit but I have a headache"] {
+            XCTAssertTrue(parse(text).asks.contains(.headHit), text)
+            XCTAssertFalse(parse(text).proposals.contains(.headKnock), text)
+        }
+        for text in ["No headache today", "I don't have a headache", "My headache is gone, practice was fun", "Keine Kopfschmerzen mehr nach dem Training"] {
+            XCTAssertFalse(parse(text).proposals.contains(.headKnock), text)
+            XCTAssertFalse(parse(text).asks.contains(.headHit), text)
+        }
+    }
+
+    /// The words athletes really use. A sore joint is asked about on the pain page; sore muscles stay tired muscles.
+    func testEverydayWordsForAKneeThatIsNotRight() {
+        func pain(_ text: String) -> [String] { parse(text).proposals.compactMap { if case .pain(let areas, let level) = $0 { areas.joined(separator: "+") + " " + level } else { nil } } }
+        for (text, wanted) in [("My knee is sore", "knee some"), ("My ankle is a bit sore after practice", "ankle little"), ("sore achilles", "ankle some"), ("My knee is bothering me", "knee some"),
+                               ("My knee is acting up again", "knee some"), ("My calf cramped up", "leg some"), ("Mein Oberschenkel zieht", "leg some"), ("Mein Knie macht mir Probleme", "knee some")] {
+            XCTAssertEqual(pain(text), [wanted], text)
+        }
+        for text in ["My legs are sore", "My shoulders are sore", "My little brother is bothering me", "My knee isn't sore anymore", "My quads are sore from squats"] {
+            XCTAssertEqual(pain(text), [], text)
+        }
+    }
+
+    /// Where it hurts was said in the same sentence: never asked again. And "I never said this but …" is said now.
+    func testThePlaceIsNotAskedTwice() {
+        func pain(_ text: String) -> [String] { parse(text).proposals.compactMap { if case .pain(let areas, _) = $0 { areas.joined(separator: "+") } else { nil } } }
+        for (text, wanted) in [("My neck is stiff and hurts after the game", "neck"), ("My hamstring feels tight and hurts so I'm skipping practice", "leg"),
+                               ("I never said this but my knee hurts", "knee"), ("I didn't say that, but I rolled my ankle", "ankle")] {
+            XCTAssertEqual(pain(text), [wanted], text)
+            XCTAssertFalse(parse(text).asks.contains { if case .painPlace = $0 { true } else { false } }, text)
+        }
+        XCTAssertEqual(pain("I never said my knee hurts"), [])
+        // Another place that isn't named is still asked about.
+        XCTAssertEqual(pain("My neck is stiff. Something hurts."), [])
+    }
+
     /// A game, a "no" or a moved practice in the same sentence used to end the reading before the body was read.
     func testTheBodyIsReadWhateverElseTheSentenceSays() {
         func pain(_ text: String) -> [String] { parse(text).proposals.compactMap { if case .pain(let areas, let level) = $0 { areas.joined(separator: "+") + " " + level } else { nil } } }

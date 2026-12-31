@@ -62,3 +62,6 @@ So picking commit by commit is slow under A. Under C, safety should come across 
 - With Apple Intelligence, removed ticks can come back and a pain report can vanish (B208).
 - Stretching while ill is allowed until a doctor decides (DEC07). DEC08, DEC09, S6 and S11 are open too.
 - The chest rule and the new health texts have not been read by a doctor (NP02).
+- **Pain said beside something else, in Tell** (found 31 December, fixed on `claude/project-2c-native-living-week` only). The foundation lost
+  some sentences `master` still reads; both miss a headache after a hit when the sentence also has a "no". Belongs in the first safety package:
+  [what and how it was checked](../native-living-week/README.md).

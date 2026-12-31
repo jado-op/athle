@@ -242,15 +242,22 @@ Two more on the page "What's different?":
   "wahrscheinlich" and "if it rains" were read as if practice were really off, and "I might not get to the gym" was asked "What did you
   train?". Now a maybe never becomes a change. Tell says "Not certain yet. No practice", leaves the plan alone and offers the day as it would
   be, through the same page as every other change. It offers whichever day differs from the plan, and nothing when two days are possible or
-  something else was said with it. **Found on the way, and also on `master`:** "I might have hurt my knee at practice" was set aside as a maybe
+  something else was said with it. **Found on the way (`master` reads it; the rewrite of Tell in `1a401d1` lost it):** "I might have hurt my knee at practice" was set aside as a maybe
   about practice. Pain is now read first; the athlete still confirms it.
 
 - **The body is read whatever else the sentence says.** Tell stopped reading as soon as a sentence was about a game, a "no" or a moved
-  practice. "I can't put weight on my foot after the game" and "Practice moved to 7 my knee hurts" got no answer about the foot or the knee,
-  and "My knee hurts when I practice on Mondays" only saved the Mondays. "I can barely walk after practice" got "ATHLE didn't get that". Now the
-  existing pain page opens, or its question "where does it hurt?". "Barely" next to walk, lift or bend no longer counts as "a little" pain;
-  barely walking counts like "can't walk", which already meant "a lot". No new rule about training, and the athlete confirms as before. The
-  same gaps are on `master`: this is safety text reading, so it needs Jacob's recorded OK and a review before it goes there.
+  practice. Three kinds of gap, checked by running the same sentences through `master` (`382dd00`) and this branch:
+  - **Lost by our own rewrite of Tell (`1a401d1`), fine on `master`:** "Practice moved to 7 my knee hurts", "My knee hurts when I practice on
+    Mondays", "I might have hurt my knee at practice", "I never said this but my knee hurts". Read again here. So the foundation still has them.
+  - **Missing in both, serious:** "No practice today, I have a headache after getting hit" said nothing about the head, because the "no" was
+    taken for "no headache". Now the pause comes as without the "no". `master` doesn't know "a headache after getting hit" at all.
+  - **Missing in both, everyday:** "I can't put weight on my foot after the game", "I can barely walk after practice", "My knee is sore", "My
+    knee is bothering me", "My calf cramped up". On `master` "I can barely lift my arm" is even offered as a workout.
+  "Barely" next to walk, lift or bend no longer means "a little" pain. A place said in the same sentence isn't asked for again.
+  1,170 made-up sentences (43 ways to say pain, two sets of everyday contexts) went through both versions: every one is heard here, and none that `master`
+  hears is lost. "My head hurts" asks whether there was a hit, where `master` pauses at once; that was decided earlier. The sentences are made
+  up by us, not collected from athletes. No new rule about training: everything ends on the existing pain page, question or head pause, and the
+  athlete confirms as before. **For Jacob and the review:** reading a sore joint as pain, and all of the above before it goes to `master`.
 
 - **What was checked, 31 December (state `f4b8330`, both phone sizes, simulator).** All pictures of the change page, Workout, Home and Tell in
   English, German, very large text and dark, plus Japanese on the small phone: the Workout card right after keeping reads the same as after a
