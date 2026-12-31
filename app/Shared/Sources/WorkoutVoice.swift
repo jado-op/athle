@@ -8,7 +8,7 @@ import Foundation
 public enum WorkoutVoiceCommand: Equatable, Sendable {
     /// What can be said, in the words the app understands (English and German only, whatever the app's language).
     public static var example: String {
-        AppLanguage.current == "de" ? "das war schwer, noch zwei, überspringen, fertig." : "that was heavy, two more, skip, done."
+        AppLanguage.current == "de" ? "das war schwer, noch zwei, ich habe zehn Minuten, fertig." : "that was heavy, two more, I have ten minutes, done."
     }
 
     /// "That was heavy", "too hard", "lighter".
@@ -19,6 +19,8 @@ public enum WorkoutVoiceCommand: Equatable, Sendable {
     case moreSets(Int)
     /// "Skip", "next exercise".
     case skip
+    /// "I have ten minutes", "I'm short on time": opens the shorter versions, never changes the workout by itself.
+    case shortOnTime(Int?)
     /// "Done", "set done", "log it".
     case logSet
     /// "My knee hurts": stop that exercise and get it checked (never a diagnosis).
@@ -32,6 +34,7 @@ public enum WorkoutVoiceCommand: Equatable, Sendable {
         case .moreSets(let n): n == 1 ? "One more set" : tr("\(n) more sets")
         case .skip: "Skipped"
         case .logSet: "Set logged"
+        case .shortOnTime: "I'm short on time"
         case .pain(let area): area == .other ? "Pain: stop this exercise" : tr("Pain (\(AppLanguage.t(area.title))): stop this exercise")
         }
     }
@@ -52,7 +55,14 @@ public enum WorkoutVoiceCommand: Equatable, Sendable {
             return .pain(area(in: lower) ?? .other)
         }
         if has(["skip", "skip it", "skip this", "next exercise", "überspringen", "nächste übung"]) { return .skip }
-        if let n = more(in: lower) { return .moreSets(n) }
+        // Before "two more": "noch zwei Minuten" is time, not two sets.
+        let spoken = minutes(in: lower)
+        if let spoken, has(["have", "got", "only", "just", "left", "habe", "hab", "nur", "bleiben"]), !has(["rest", "pause", "break"]) { return .shortOnTime(spoken) }
+        if has(["short on time", "running late", "i'm late", "in a hurry", "no time", "not much time", "run out of time", "running out of time",
+                "wenig zeit", "keine zeit", "kaum zeit", "nicht viel zeit", "in eile", "spät dran", "zu spät"]) {
+            return .shortOnTime(spoken)
+        }
+        if spoken == nil, let n = more(in: lower) { return .moreSets(n) }
         if has(["too heavy", "that was heavy", "was heavy", "so heavy", "really heavy", "heavy", "too hard", "lighter", "less weight",
                 "go lighter", "zu schwer", "schwer", "leichter", "weniger gewicht"]) {
             return .lighter
@@ -61,6 +71,21 @@ public enum WorkoutVoiceCommand: Equatable, Sendable {
             return .heavier
         }
         if has(["done", "set done", "log it", "log set", "finished", "fertig", "satz fertig", "geschafft"]) { return .logSet }
+        return nil
+    }
+
+    /// "ten minutes", "25 min", "eine halbe Stunde": how many minutes were said.
+    static func minutes(in lower: String) -> Int? {
+        for half in ["half an hour", "half hour", "halbe stunde"] where lower.contains(" \(half) ") { return 30 }
+        let numbers = ["one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "ten": 10, "fifteen": 15, "twenty": 20, "thirty": 30, "forty": 40, "sixty": 60,
+                       "eine": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "zehn": 10, "fünfzehn": 15, "zwanzig": 20, "dreißig": 30, "vierzig": 40, "sechzig": 60]
+        let words = lower.split(separator: " ").map(String.init)
+        for (index, word) in words.enumerated() where index > 0 && ["minute", "minutes", "min", "mins", "minuten"].contains(word) {
+            // "five more minutes": the number may stand one word further back.
+            for back in [1, 2] where index >= back {
+                if let n = Int(words[index - back]) ?? numbers[words[index - back]], (1...180).contains(n) { return n }
+            }
+        }
         return nil
     }
 

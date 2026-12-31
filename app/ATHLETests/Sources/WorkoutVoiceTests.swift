@@ -22,6 +22,20 @@ final class WorkoutVoiceTests: XCTestCase {
         XCTAssertEqual(WorkoutVoiceCommand.parse("ouch my shoulder"), .pain(.shoulder))
     }
 
+    /// Time that is said opens the shorter versions; minutes are never read as sets, and pain still wins.
+    func testShortOnTime() {
+        for (said, minutes) in [("I have ten minutes", 10), ("I've only got 25 min", 25), ("just five more minutes", 5), ("half an hour left", 30),
+                                ("I'm running late", nil), ("I'm short on time", nil), ("Ich habe nur noch zehn Minuten", 10),
+                                ("Ich habe noch zwei Minuten", 2), ("ich hab wenig Zeit", nil), ("ich bin spät dran", nil)] as [(String, Int?)] {
+            XCTAssertEqual(WorkoutVoiceCommand.parse(said), .shortOnTime(minutes), said)
+        }
+        XCTAssertNil(WorkoutVoiceCommand.parse("noch zwei Minuten"))
+        XCTAssertNil(WorkoutVoiceCommand.parse("two more minutes"))
+        XCTAssertNil(WorkoutVoiceCommand.parse("I have two minutes rest"))
+        XCTAssertEqual(WorkoutVoiceCommand.parse("I have ten minutes but my knee hurts"), .pain(.knee))
+        XCTAssertEqual(WorkoutVoiceCommand.parse("I have two more"), .moreSets(2))
+    }
+
     func testGerman() {
         XCTAssertEqual(WorkoutVoiceCommand.parse("Das war zu schwer"), .lighter)
         XCTAssertEqual(WorkoutVoiceCommand.parse("zu leicht"), .heavier)

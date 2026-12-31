@@ -136,6 +136,8 @@ public struct LiveSessionView: View {
     /// "I'm short on time": the minutes to choose from, worked out when a page that offers it opens.
     @State private var timeChoices: [Int] = []
     @State private var showingShort = false
+    /// The minutes said out loud, ready on the page that opens.
+    @State private var saidMinutes: Int?
     /// Practice or a game today that this workout would run into, and whether the athlete has put that line away.
     @State private var nextUp: LiveQueue.NextUp?
     @State private var nextUpClosed = false
@@ -287,7 +289,7 @@ public struct LiveSessionView: View {
                     .presentationDragIndicator(.visible)
             }
         }
-        .sheet(isPresented: $showingShort) { shortOnTimeSheet }
+        .sheet(isPresented: $showingShort, onDismiss: { saidMinutes = nil }) { shortOnTimeSheet }
         .sheet(item: $picker) { purpose in pickerSheet(purpose) }
         .sheet(isPresented: $showingCues) {
             HowToSheet(item: currentItem, planned: entry?.item) { showingCues = false }
@@ -1572,7 +1574,7 @@ public struct LiveSessionView: View {
 
     private var shortOnTimeSheet: some View {
         ShortOnTimeSheet(choices: timeChoices, minutesLeft: max(1, (queue.secondsLeft(timePlan, loaded: isLoaded) + 59) / 60),
-                         restSeconds: restOnTop, nextUp: nextUp.map { nextUpWords($0) }, suggested: nextUp?.fits, name: name,
+                         restSeconds: restOnTop, nextUp: nextUp.map { nextUpWords($0) }, suggested: saidMinutes ?? nextUp?.fits, name: name,
                          shortened: { queue.shortened(to: $0, timePlan, loaded: isLoaded) },
                          onAccept: { showingShort = false; shorten(to: $0) },
                          onFinish: queue.totalLogged > 0 ? { showingShort = false; soon { finishWorkout() } } : nil,
@@ -2043,6 +2045,17 @@ public struct LiveSessionView: View {
             default: overThePage { painHeard = area }
             }
             show(command.heard)
+        case .shortOnTime(let minutes):
+            // Never over a question about pain or a value that is being typed.
+            guard !showingShort, picker == nil, painHeard == nil, confirm == nil, typing == nil else { return }
+            readTimeChoices()
+            guard !timeChoices.isEmpty else {
+                show(tr("What's left takes about \(max(1, (queue.secondsLeft(timePlan, loaded: isLoaded) + 59) / 60)) min."))
+                return
+            }
+            // Twelve minutes said: the version for ten. Less than the least there is, or none said: the athlete picks.
+            saidMinutes = minutes.flatMap { said in timeChoices.last { $0 <= said } }
+            overThePage { showingShort = true }
         case .skip:
             skipCurrent()
         case .logSet:

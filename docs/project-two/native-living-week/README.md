@@ -155,6 +155,26 @@ Pictures of `de0dd09` ([run 52940819353](https://github.com/jado-op/athle/action
 
 Every correction was looked at again on both phones, in German and in Japanese ([run 52949418607](https://github.com/jado-op/athle/actions/runs/52949418607)). Still so: on the large phone the row "From your calendar" starts half behind Continue and has to be scrolled to; at the largest text size the week page is long and shows little at once. The calendars in these pictures are invented (`SampleCalendars`); the iPhone's own permission question and a real team calendar have not been tried.
 
+## Short on time in the middle of a workout (31 December 2026)
+
+The question was: what helps somebody who is late, tired or holding the phone in one hand? Before, a workout had one length;
+whoever ran out of time skipped exercises one by one, or left.
+
+- **"I'm short on time"** (swap or skip, and when leaving): one tap on the minutes there are, and the page shows what stays, what gets fewer
+  sets, what goes, and when it ends. "Do this" takes it, Undo brings it back.
+- **What goes first** is the planner's own order (`SessionBuilder`): extras before the main lift. The main lift, the last two warm-up moves and one calm
+  end always stay. Nothing is added: no weight, no shorter rest, no exercise. What hurts stays out. What is saved stays saved.
+- **When even the shortest doesn't fit**, the page says so and offers to save what is done.
+- **Practice or a game soon:** when the workout would end less than ten minutes before it, or later, one line says both times by itself and has the version that ends
+  before it ready. Only with a known time; ATHLE doesn't know the way there. Put away or answered, it isn't said again.
+- **Said out loud** with the microphone on: "I have ten minutes", "I'm running late" open the page with the minutes ready. Voice never shortens the workout
+  itself, "noch zwei Minuten" isn't two more sets, and pain in the same sentence still wins. English and German, like everything said in the workout;
+  the microphone itself has not been tried on a phone.
+- Not for a coach's workout or the athlete's own list: ATHLE doesn't know what matters in them.
+
+Files: `LiveQueue.swift` (rules, tested on Linux), `ShortOnTimeSheet` in `LiveParts.swift`, `LiveSessionView.swift`, `DayFactsBuilder.starts`,
+`ShortOnTimeUITests.swift`.
+
 ## Known limits
 
 - Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page with the days now says where the other sport's days go.
