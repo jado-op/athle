@@ -316,7 +316,7 @@ struct DayChangeView: View {
                     .buttonStyle(.pressable)
             } }
             row { ForEach(whats, id: \.self) { option($0) } }
-            if !holds(.cantTrain) {
+            if !holds(.cantTrain), !minutes.isEmpty {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     Text("How many minutes do you have?")
                         .font(.subheadline)
@@ -360,15 +360,24 @@ struct DayChangeView: View {
         for change in said + starting where change.what.isGame && calendar.isDate(change.day, inSameDayAs: day) && !games.contains(change.what) {
             games.append(change.what)
         }
-        return [practice?.what ?? .practice(on: !PracticeSchedule.hasPractice(on: day, calendar: calendar))] + games + Array(kit.prefix(1)) + [.noGym, .cantTrain]
+        let aboutWorkout: [DayChange.What] = [.noGym, .cantTrain]
+        return [practice?.what ?? .practice(on: !PracticeSchedule.hasPractice(on: day, calendar: calendar))] + games + Array(kit.prefix(1))
+            + aboutWorkout.filter { !over || wasSaid($0) }
     }
 
     private var minutes: [Int] {
-        let told = (said + starting).compactMap { change -> Int? in
+        let told = (said + starting + (kept?.changes ?? [])).compactMap { change -> Int? in
             if case .minutes(let count) = change.what, calendar.isDate(change.day, inSameDayAs: day) { return count }
             return nil
         }
-        return Array(Set([15, 25, 35, 45, 60] + told)).sorted()
+        return Array(Set((over ? [] : [15, 25, 35, 45, 60]) + told)).sorted()
+    }
+
+    /// Today's workout is done or under way: only what can still make a difference is asked, and what was said stays to be taken back.
+    private var over: Bool { calendar.isDateInToday(day) && DayChanges.todayIsOver(athlete) }
+
+    private func wasSaid(_ what: DayChange.What) -> Bool {
+        (said + starting + (kept?.changes ?? [])).contains { $0.what == what && calendar.isDate($0.day, inSameDayAs: day) }
     }
 
     private func holds(_ what: DayChange.What) -> Bool {

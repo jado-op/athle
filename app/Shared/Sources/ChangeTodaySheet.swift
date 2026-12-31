@@ -41,8 +41,9 @@ struct ChangeTodaySheet: View {
     private var status: DayFacts.Status { _ = revision; return DayFactsBuilder.status(DayStatusStore.status()) }
     private var ill: Bool { _ = revision; return IllnessStore.answer() == .yes }
     private var cantTrain: Bool { _ = revision; return BusyDays.contains(.now) }
-    private var rows: [ChangeToday.Row] { ChangeToday.rows(status: status, ill: ill, cantTrain: cantTrain, workoutPending: workoutPending, held: held) }
+    private var rows: [ChangeToday.Row] { ChangeToday.rows(status: status, ill: ill, cantTrain: cantTrain, workoutPending: workoutPending, held: held, over: over) }
     private var held: Bool { _ = revision; return DayChanges.staysClosed }
+    private var over: Bool { _ = revision; return DayChanges.todayIsOver(athlete) }
     private var workoutPending: Bool {
         PlanStore.shared.record?.day(on: .now)?.items.contains { $0.kind == .workout && $0.state == .planned } ?? true
     }

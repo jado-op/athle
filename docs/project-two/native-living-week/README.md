@@ -234,6 +234,10 @@ Two more on the page "What's different?":
   picked day in calendars, now have their own colour (`AppTheme.controlOn`): unchanged charcoal in light mode, lilac in dark mode
   (white on it 3.7 : 1). `tools/switches.test.mjs` finds a switch that forgets it. The same colours are on `master`.
 
+- **After the workout, nothing asks about it.** With today's workout done or under way, "Change today" still offered "Less time today" and "No
+  gym today", and the page asked "How many minutes do you have?" for a workout that can't change any more. Those are gone for today; what
+  was already said stays there to be taken back, practice and games can still be changed, and tomorrow offers everything.
+
 ## Known limits
 
 - Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page with the days now says where the other sport's days go.

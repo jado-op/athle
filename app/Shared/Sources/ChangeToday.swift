@@ -28,8 +28,9 @@ public enum ChangeToday {
     public static var lengths: [Int] { twentyMinutesReady ? [20, 30] : [30] }
 
     /// The rows that make sense now. Paused: none, only the head injury page. `held`: nothing may lead into training
-    /// (`DayFacts.isHeld`), so nothing that changes a workout is offered either.
-    public static func rows(status: DayFacts.Status, ill: Bool = false, cantTrain: Bool = false, workoutPending: Bool = true, held: Bool = false) -> [Row] {
+    /// (`DayFacts.isHeld`), so nothing that changes a workout is offered either. `over`: today's workout is done or under way,
+    /// and neither less time nor another place can change it.
+    public static func rows(status: DayFacts.Status, ill: Bool = false, cantTrain: Bool = false, workoutPending: Bool = true, held: Bool = false, over: Bool = false) -> [Row] {
         switch status {
         case .paused: return []
         case .sick: return [.backToNormal, .practiceOrGame, .somethingElse, .anotherDay]
@@ -41,8 +42,8 @@ public enum ChangeToday {
                 switch row {
                 case .backToNormal: cantTrain
                 case .cantTrain: !cantTrain
-                case .lessTime: !cantTrain && workoutPending && !held
-                case .noGym: !cantTrain && !held
+                case .lessTime: !cantTrain && workoutPending && !held && !over
+                case .noGym: !cantTrain && !held && !over
                 default: true
                 }
             }

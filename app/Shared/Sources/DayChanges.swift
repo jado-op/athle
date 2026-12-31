@@ -164,6 +164,9 @@ enum DayChanges {
         return .ahead
     }
 
+    /// Today's workout is done or under way: what is said now can't change it any more.
+    static func todayIsOver(_ athlete: Athlete) -> Bool { [.done, .underWay].contains(today(athlete)) }
+
     // MARK: Keep
 
     enum Outcome: Equatable {

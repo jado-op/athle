@@ -36,6 +36,13 @@ final class ChangeTodayTests: XCTestCase {
         XCTAssertTrue(ChangeToday.rows(status: .normal, workoutPending: false).contains(.noGym), "practice days and tomorrow need it too")
     }
 
+    /// The workout is done or under way: "How many minutes do you have?" could only be answered for nothing.
+    func testAfterTheWorkoutNothingAsksAboutIt() {
+        let rows = ChangeToday.rows(status: .normal, over: true)
+        XCTAssertFalse(rows.contains(.lessTime) || rows.contains(.noGym))
+        XCTAssertTrue(rows.contains(.practiceOrGame) && rows.contains(.trained) && rows.contains(.sick) && rows.contains(.anotherDay))
+    }
+
     func testTwentyMinutesWaitForTheSimulation() {
         XCTAssertEqual(ChangeToday.lengths, ChangeToday.twentyMinutesReady ? [20, 30] : [30])
     }
