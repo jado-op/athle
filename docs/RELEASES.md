@@ -47,6 +47,13 @@ Check the current state, including changes to release inputs, before considering
 
 ## Backend and content evidence
 
+Deployed 2026-12-31 09:51 UTC by the server session with Jacob's OK ([#43](https://github.com/jado-op/athle/issues/43)):
+2b642504, before it cb3ac52. Node 24, Express 4.22.3. 22 migrations, none pending. Campus 6 with the same SHA-256 as below,
+signed; animations 11. Public `/ready` 200, no errors in the log. [Check run](https://github.com/jado-op/athle/actions/runs/52942707926)
+green on all four jobs, but it finished after the deployment; backend tests had passed on Node 24 before it.
+Rollback target cb3ac52 (contains d6be15c), dump taken before. Not tested: the iPhone app against this backend, and the
+plaintext refusal with a live test account (covered by the backend tests only).
+
 Public reads 2026-12-16 UTC confirmed Campus 6, schema 1, content 1.0.0, 816807 bytes, valid Ed25519 manifest
 and SHA-256 07711253470e27b84c5f5894201e30b418d72dbe4eec034b779609b9c15dc328 matching the source payload.
 requires=[] and minimumAppBuild=0. FEATURE_FIRST_BUILD=280 is an assumption under investigation (#19–21).
