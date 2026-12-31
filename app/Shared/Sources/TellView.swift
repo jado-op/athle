@@ -157,7 +157,8 @@ struct TellView: View {
         guard text.isEmpty else { return }
         takeSaid()
         if text.isEmpty, page == .write, let draft = TellPage.draft() { text = draft }
-        if messages >= 3, page == .write { writing = true }
+        // Words from Siri or search are already being read: the keyboard would come up over the answer.
+        if messages >= 3, page == .write, !reading { writing = true }
     }
 
     /// The words from Siri or search: into the field, on a new line when there is text already. A bare beginning

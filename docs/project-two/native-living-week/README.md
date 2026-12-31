@@ -222,6 +222,9 @@ Two more on the page "What's different?":
   tried one by one). Workout, Home and the calendar now read the one current plan and keep no copy. A new tap-through test compares the
   card right after keeping with the card after a restart.
 
+- **Tell's answer isn't covered.** Words that came from Siri or search were read at once, and then the keyboard opened over the answer
+  (on the smallest phone with very large text it hid "Nothing was changed today, so there is nothing to take back."). It stays closed now.
+
 ## Known limits
 
 - Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page with the days now says where the other sport's days go.
