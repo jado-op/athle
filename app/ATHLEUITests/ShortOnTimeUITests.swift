@@ -7,10 +7,11 @@ final class ShortOnTimeUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// `-demoWell`: the safety walks before these leave the athlete ill for the day, and an ill athlete gets no workout.
     private func launch(_ sheet: String = "liveGym", _ more: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.terminate()
-        app.launchArguments = ["-demoData", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "workout", "-sheet", sheet] + more
+        app.launchArguments = ["-demoData", "-demoWell", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "workout", "-sheet", sheet] + more
         app.launch()
         return app
     }

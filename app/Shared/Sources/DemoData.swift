@@ -54,6 +54,7 @@ public enum DemoData {
     public static func seedIfNeeded(context: ModelContext, now: Date = .now) {
         guard isEnabled else { return }
         let calendar = Calendar.current
+        well()
         defer { practiceToday(now: now, calendar: calendar) }
         guard ((try? context.fetchCount(FetchDescriptor<Athlete>())) ?? 0) == 0 else { return }
 
@@ -164,6 +165,15 @@ public enum DemoData {
             state = AcademyStore.recording("Bench press", unit: "kg", higherIsBetter: true, value: kg, at: day(back), in: state)
         }
         AcademyStore.save(state)
+    }
+
+    /// `-demoWell`: the made-up athlete is neither ill nor paused, whatever an earlier walk on this simulator told the app
+    /// ("sick, just today" outlasts a restart on purpose). Only ever the demo athlete: `seedIfNeeded` asks for `-demoData` first.
+    private static func well() {
+        guard isEnabled, ProcessInfo.processInfo.arguments.contains("-demoWell") else { return }
+        DayStatusStore.clearHeadInjury()
+        DayStatusStore.set(.active, days: nil)
+        for key in [IllnessStore.key, IllnessReturn.key] { UserDefaults.standard.removeObject(forKey: key) }
     }
 
     /// For pictures and films: practice today, whatever weekday it is. On every launch that asks for it, also when the demo
