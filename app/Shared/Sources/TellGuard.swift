@@ -185,6 +185,9 @@ public enum TellGuard {
             (#"\b(not|don't|no) (sure|know|idea|clue)( yet)? (what|which|when|who|where|how)( time)?\b"#, " "), (#"\b(weiß|weiss) (noch )?nicht,? (wann|wer|wo|wie|gegen wen)\b"#, " "), (#"\bkeine ahnung,? (wann|wer|wo|wie|gegen wen)\b"#, " "),
             (#"\b(don't have|do not have|have no|got no|no|without|there's no|there is no|habe keine|haben keine|keine|ohne) (school|schule|unterricht|homework|hausaufgaben)\b"#, " "),
             (#"\b(keine angst vor|keine sorge wegen)\b"#, " "), (#"\b(not|isn't|nicht) (really |so |at all )?(nervous|scared|worried|afraid|stressed|excited|easy|nervös|aufgeregt)\b"#, " "), (#"\b(not at all|no problem|no worries|no matter|no big deal|kein problem|not bad)\b"#, " "),
+            // "Practice was a pain", "foam rolled my back": nobody is hurt. "Rolled my ankle" stays an ankle.
+            (#"\b(practice|training|school|homework|traffic|the (bus|drive|trip|weather)|my (schedule|week|exam)) (was|is) (such |just |really )?a (real |huge |total |big )?pain\b(?! (in|under|behind|on))"#, " "),
+            (#"\bfoam[- ]?roll(ed|ing)?\b|\broll(ed|ing) out\b(?= (my |the )?(calf|calves|quads?|hamstrings?|glutes?|back|lats|legs?|it band|hips?)\b)"#, " "),
         ] { s = replacing(s, idiom, with: new) }
         return replacing(s, #"\s{2,}"#, with: " ").trimmingCharacters(in: .whitespaces)
     }
@@ -215,12 +218,17 @@ public enum TellGuard {
                       "coach", "roommate", "grandma", "grandpa", "dog", "schwester", "bruder", "mutter", "mama", "vater", "papa", "freund", "freundin", "mitspieler",
                       "mitspielerin", "trainer", "oma", "opa", "hermana", "hermano", "madre", "padre", "amigo", "amiga"]
         let mine = ["my", "our", "a", "one", "the", "mein", "meine", "unser", "unsere", "ein", "eine", "der", "mi", "nuestro", "nuestra"]
-        guard words.count >= 2, let at = words.prefix(5).firstIndex(where: people.contains),
-              at > 0 ? mine.contains(words[at - 1]) : ["coach", "trainer", "mom", "mum", "dad", "mama", "papa"].contains(words[0]) else { return false }
+        // "Our goalie got hit in the head": a role is somebody else only as "our" or "my" one.
+        let roles = ["goalie", "goalkeeper", "keeper", "captain", "quarterback", "striker", "torwart", "torhüter", "kapitän"]
+        // "My little brother", "my best friend".
+        let kinds: Set<String> = ["little", "big", "older", "younger", "best", "twin", "baby", "good", "other", "kleiner", "kleine", "großer", "große", "bester", "beste", "guter", "gute", "älterer", "jüngerer"]
+        func whose(_ at: Int) -> String? { at > 1 && kinds.contains(words[at - 1]) ? words[at - 2] : at > 0 ? words[at - 1] : nil }
+        guard words.count >= 2, let at = words.prefix(6).indices.first(where: { people.contains(words[$0]) || roles.contains(words[$0]) && ["our", "my", "unser", "mein"].contains(whose($0) ?? "") }),
+              at > 0 ? mine.contains(whose(at) ?? "") : ["coach", "trainer", "mom", "mum", "dad", "mama", "papa"].contains(words[0]) else { return false }
         // The athlete turns up later: read it as usual.
         let own: Set<String> = ["i", "im", "me", "my", "we", "us", "our", "ich", "mir", "mich", "mein", "meine", "wir", "uns", "yo", "mi"]
         guard !words.suffix(from: at + 1).contains(where: own.contains) else { return false }
-        let state = #"\b(sick|ill|flu|fever|cold|hurt|hurts|injured|injury|pain|tired|sore|exhausted|concussion|concussed|broke|broken|tore|torn|sprained|hit|elbowed|fainted|collapsed|passed out|away|travell?ing|holiday|vacation|exam|exams|test|krank|erkältet|fieber|verletzt|schmerzen|müde|gehirnerschütterung|gebrochen|gestoßen|verreist|urlaub|prüfung|klausur|enfermo|enferma)\b"#
+        let state = #"\b(headaches?|kopfschmerzen|kopfweh|dizzy|sick|ill|flu|fever|cold|hurt|hurts|injured|injury|pain|tired|sore|exhausted|concussion|concussed|broke|broken|tore|torn|sprained|hit|elbowed|fainted|collapsed|passed out|away|travell?ing|holiday|vacation|exam|exams|test|krank|erkältet|fieber|verletzt|schmerzen|müde|gehirnerschütterung|gebrochen|gestoßen|verreist|urlaub|prüfung|klausur|enfermo|enferma)\b"#
         let owns = #"\b(has|have|had|got|hat|hatte|plays?|played|spielt|spielte|is playing|is racing|läuft|tiene)\b[^,;]{0,16}\b"#
         // "Coach says…", "has cancelled": news about the athlete's own plan.
         if matches(sentence, #"\b(says?|said|told|texted|wrote|meint|sagt|sagte|hat gesagt|schreibt|cancell?ed|canceled|called off|moved|abgesagt|verschoben|verlegt)\b"#) { return matches(sentence, state) && !matches(sentence, event + "|practice|training") }

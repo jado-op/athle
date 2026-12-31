@@ -280,6 +280,20 @@ final class TellPageTests: XCTestCase {
         }
     }
 
+    /// Words that sound like pain and aren't, and somebody else's.
+    func testNobodyIsHurtHere() {
+        func body(_ text: String) -> Bool {
+            let r = parse(text)
+            return r.proposals.contains { switch $0 { case .pain, .headKnock: true; default: false } } || r.asks.contains { switch $0 { case .painPlace, .headHit: true; default: false } }
+        }
+        for text in ["Practice was a pain today", "Foam rolled my back", "I rolled out my calves", "My little brother hurt his knee", "My best friend is injured", "Mom has a headache", "Our goalie got hit in the head"] {
+            XCTAssertFalse(body(text), text)
+        }
+        for text in ["I rolled my ankle", "Foam rolled my back because it hurts", "My knee is a pain", "There is a pain in my knee", "Our goalie kneed me in the head", "My little brother hit my knee", "The goalie got me in the head", "Practice was a pain in my knee"] {
+            XCTAssertTrue(body(text), text)
+        }
+    }
+
     /// Where it hurts was said in the same sentence: never asked again. And "I never said this but …" is said now.
     func testThePlaceIsNotAskedTwice() {
         func pain(_ text: String) -> [String] { parse(text).proposals.compactMap { if case .pain(let areas, _) = $0 { areas.joined(separator: "+") } else { nil } } }

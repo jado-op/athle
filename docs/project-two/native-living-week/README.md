@@ -255,7 +255,10 @@ Two more on the page "What's different?":
     knee is bothering me", "My calf cramped up". On `master` "I can barely lift my arm" is even offered as a workout.
   "Barely" next to walk, lift or bend no longer means "a little" pain. A place said in the same sentence isn't asked for again.
   1,170 made-up sentences (43 ways to say pain, two sets of everyday contexts) went through both versions: every one is heard here, and none that `master`
-  hears is lost. "My head hurts" asks whether there was a hit, where `master` pauses at once; that was decided earlier. The sentences are made
+  hears is lost. "My head hurts" asks whether there was a hit, where `master` pauses at once; that was decided earlier. The other way round,
+  380 made-up sentences where the athlete isn't hurt: "Practice was a pain", "Foam rolled my back" and "My little brother hurt his knee" no longer
+  open the pain page, and "Our goalie got hit in the head" no longer pauses the athlete's training (the safety line still shows). One is
+  still read too carefully: "Practice moved to 7 and mom has a headache". The sentences are made
   up by us, not collected from athletes. No new rule about training: everything ends on the existing pain page, question or head pause, and the
   athlete confirms as before. **For Jacob and the review:** reading a sore joint as pain, and all of the above before it goes to `master`.
 
