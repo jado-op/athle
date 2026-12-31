@@ -85,7 +85,7 @@ struct SetupJoinPage: View {
         Toggle("I'm OK with that", isOn: $agreed)
             .font(.body.weight(.medium))
             .foregroundStyle(AppTheme.ink)
-            .tint(AppTheme.accent)
+            .tint(AppTheme.controlOn)
             .frame(minHeight: 44)
         if let message {
             Text(message)

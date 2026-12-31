@@ -306,7 +306,7 @@ struct DoseEditorSheet: View {
                                 value: Binding(get: { item.dose.reps ?? 10 }, set: { item.dose.reps = $0 }), in: 1...100)
                     }
                     Toggle("Each side", isOn: Binding(get: { item.dose.perSide == true }, set: { item.dose.perSide = $0 ? true : nil }))
-                        .tint(AppTheme.accent)
+                        .tint(AppTheme.controlOn)
                 } footer: {
                     Text(DoseFormatter.text(item.dose))
                 }

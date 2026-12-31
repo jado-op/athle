@@ -337,6 +337,7 @@ struct SleepPage: View {
                     if let bedtime { PlainRow(title: "Bedtime", value: bedtime, opens: false) {}.allowsHitTesting(false) }
                     if offersReminder {
                         Toggle(isOn: $remind) { Text("Remind me at bedtime").font(.body).foregroundStyle(AppTheme.ink) }
+                            .tint(AppTheme.controlOn)
                             .frame(minHeight: 48)
                     }
                 }

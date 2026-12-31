@@ -309,7 +309,7 @@ struct MyTeamView: View {
             } else {
                 Toggle("I'm OK with that", isOn: $agreed)
                     .font(.subheadline.weight(.medium))
-                    .tint(AppTheme.accent)
+                    .tint(AppTheme.controlOn)
                 Button(working ? "Joining…" : "Join") { Task { await join() } }
                     .buttonStyle(.primary)
                     .disabled(working || !agreed || nickname.trimmingCharacters(in: .whitespaces).count < 2)
@@ -1246,6 +1246,7 @@ struct AssignWorkoutSheet: View {
                     ScreenTitle("Send a workout", subtitle: "It appears on your athletes' Home screen on that day.")
                         .padding(.bottom, Space.s)
                     DatePicker("Day", selection: $date, in: Date.now..., displayedComponents: .date)
+                        .tint(AppTheme.controlOn)
                         .font(.body.weight(.medium))
                     field("Title, e.g. Recovery day", text: $title)
                     field("Note for the team (optional)", text: $note)
@@ -1758,7 +1759,7 @@ struct ShareHealthToggle: View {
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
             }
-            .tint(AppTheme.accent)
+            .tint(AppTheme.controlOn)
             Text(failed ? "Couldn't save — check your connection." : tr("\(team.name)'s coach and athletic trainer see where it hurts, how much, and if a head injury stopped your training. Never what you write."))
                 .font(.caption)
                 .foregroundStyle(failed ? AppTheme.danger : AppTheme.secondaryText)

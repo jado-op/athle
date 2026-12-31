@@ -624,7 +624,7 @@ struct AddGameForm: View {
                             DatePicker("Day", selection: Binding(get: { day }, set: { day = $0; dayChosen = true }), in: earliestDay..., displayedComponents: .date)
                                 .labelsHidden()
                                 .calendarDatePickerStyle()
-                                .tint(AppTheme.accent)
+                                .tint(AppTheme.controlOn)
                                 .padding(Layout.tile)
                                 .glassSurface()
                         }
@@ -635,7 +635,7 @@ struct AddGameForm: View {
                         Toggle("I know the start time", isOn: $knowsTime)
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.ink)
-                            .tint(AppTheme.accent)
+                            .tint(AppTheme.controlOn)
                             .frame(minHeight: 44)
                         if knowsTime {
                             DatePicker("Starts at", selection: $time, displayedComponents: .hourAndMinute)

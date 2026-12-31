@@ -171,11 +171,11 @@ struct TellQuestionView: View {
         }
         if picking {
             DatePicker(selection: $picked, in: today..., displayedComponents: .date) { Text("Day") }
-                .tint(AppTheme.accent)
+                .tint(AppTheme.controlOn)
                 .onChange(of: picked) { days = [calendar.startOfDay(for: picked)] }
         }
         Toggle("I know the time", isOn: $hasTime)
-            .tint(AppTheme.accent)
+            .tint(AppTheme.controlOn)
         if hasTime {
             DatePicker(selection: $time, displayedComponents: .hourAndMinute) { Text("Start time") }
                 .tint(AppTheme.accent)
@@ -229,7 +229,7 @@ struct TellQuestionView: View {
         QuestionTitle(part == "pre" ? "When does pre-season start?" : part == "end" ? "When did the season end, or when will it?" : "When does the season start?")
         DatePicker(selection: $picked, displayedComponents: .date) { Text("Day") }
             .calendarDatePickerStyle()
-            .tint(AppTheme.accent)
+            .tint(AppTheme.controlOn)
     }
 
     // MARK: Pieces

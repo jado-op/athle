@@ -39,6 +39,9 @@ public enum AppTheme {
     /// (white on a dark card).
     public static let accent = Color.dynamic(light: 0x1C1B22, dark: 0xFFFFFF)
     public static let starlight = accent
+    /// A switch that is on, and the picked day in a calendar. iOS draws the knob and the day's number white, so this
+    /// can't be `accent`: in dark mode that is white too, and a switch that is on was a blank white pill.
+    public static let controlOn = Color.dynamic(light: 0x1C1B22, dark: 0x8474E6)
     /// Text and glyphs drawn on `accent`.
     public static let onAccent = Color.dynamic(light: 0xFFFFFF, dark: 0x111014)
     public static let secondaryText = Color.dynamic(light: 0x1A1820, lightAlpha: 0.68, dark: 0xFFFFFF, darkAlpha: 0.92)

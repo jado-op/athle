@@ -229,6 +229,11 @@ Two more on the page "What's different?":
   reading. The limit did not hold when the model didn't stop by itself: a test case with a limit of half a second took the full
   3 seconds of the work. Now it does (`TimeLimit`, `TimeLimitTests`). Not tried with the real model on an iPhone.
 
+- **A switch in dark mode shows whether it is on.** The dark pictures showed "Remind me on those days" as a blank white pill: iOS draws the
+  knob white, and the app's accent colour is white in dark mode as well. Nearly every switch in the app had this. Switches, and the
+  picked day in calendars, now have their own colour (`AppTheme.controlOn`): unchanged charcoal in light mode, lilac in dark mode
+  (white on it 3.7 : 1). `tools/switches.test.mjs` finds a switch that forgets it. The same colours are on `master`.
+
 ## Known limits
 
 - Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page with the days now says where the other sport's days go.

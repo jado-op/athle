@@ -191,6 +191,7 @@ struct AddPerformanceSheet: View {
                     field(fixedUnit == "kg" || (fixedUnit == nil && unit == "weight") ? tr("Result (\(WeightUnit.current.rawValue))") : "Result",
                           valueField)
                     DatePicker("Day", selection: $date, in: ...Date.now, displayedComponents: .date)
+                        .tint(AppTheme.controlOn)
                         .foregroundStyle(AppTheme.ink)
                     Button(action: save) { HeroCTALabel("Save") }
                         .buttonStyle(.primary)

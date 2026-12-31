@@ -892,7 +892,7 @@ struct LivingDaysSheet: View {
             if picksDate {
                 DatePicker("Date", selection: $newDate, in: Calendar.current.startOfDay(for: .now)..., displayedComponents: .date)
                     .datePickerStyle(.graphical)
-                    .tint(AppTheme.accent)
+                    .tint(AppTheme.controlOn)
                 Button("Add") {
                     week.setGame(true, on: newDate)
                     picksDate = false

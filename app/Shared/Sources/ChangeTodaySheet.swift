@@ -304,6 +304,7 @@ private struct MovedGamePage: View {
                     #else
                     DatePicker("Day and time", selection: $date, in: days)
                         .datePickerStyle(.graphical)
+                        .tint(AppTheme.controlOn)
                         .labelsHidden()
                     #endif
                 }

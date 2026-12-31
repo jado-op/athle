@@ -88,6 +88,19 @@ final class ReviewPicturesUITests: XCTestCase {
                 pages("\(look.name)-6-tell-\(name)", 2)
             }
         }
+        // iOS draws a switch's knob and a calendar's picked day in white: both must show in the dark too.
+        launch(Look(name: "en-dark", arguments: Self.english + ["-ui.darkMode", "YES"]), ["-tab", "today", "-sheet", "addGame"])
+        let other = app.buttons["Other day"].firstMatch
+        XCTAssertTrue(other.waitForExistence(timeout: 40), "no way to pick another day")
+        if other.exists { other.tap() }
+        Thread.sleep(forTimeInterval: 2)
+        pages("en-dark-7-day", 1)
+        let knows = app.switches["I know the start time"].firstMatch
+        for _ in 0..<4 where !knows.isHittable { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(knows.isHittable, "no switch for the time")
+        if knows.isHittable { knows.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap() }
+        Thread.sleep(forTimeInterval: 1)
+        pages("en-dark-7-switch", 1)
     }
 
     /// Apple's own check (contrast, touch size, names, text that is cut off or doesn't grow), written down for a person to

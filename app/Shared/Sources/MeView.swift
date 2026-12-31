@@ -442,7 +442,7 @@ struct ExperienceEditorSheet: View {
                 if athlete != nil {
                     VStack(alignment: .leading, spacing: Space.xs) {
                         Toggle("A coach watches me lift", isOn: $coachWatches)
-                            .tint(AppTheme.accent)
+                            .tint(AppTheme.controlOn)
                             .frame(minHeight: 44)
                         Text("Adds lifts that need a coach next to you.")
                             .font(.footnote)

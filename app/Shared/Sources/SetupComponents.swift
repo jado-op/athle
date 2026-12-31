@@ -310,7 +310,7 @@ struct SeasonEditor: View {
                 Divider().overlay(AppTheme.hairline)
                 dateRow("Season ends", icon: "flag.checkered", date: $end, range: start ... .distantFuture)
             }
-            .tint(AppTheme.accent)
+            .tint(AppTheme.controlOn)
             .cardStyle()
             // A start after the end takes the end along: a season is never saved as over before it begins (B046).
             .onChange(of: start) { _, new in if end < new { end = new } }

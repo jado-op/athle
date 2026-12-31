@@ -253,7 +253,7 @@ struct MeSettingsView: View {
                 #if os(iOS) && !APP_EXTENSION
                 .onChange(of: darkMode) { _, dark in AppAppearance.apply(dark: dark) }
                 #endif
-                .tint(AppTheme.accent)
+                .tint(AppTheme.controlOn)
         }
     }
 
@@ -269,7 +269,7 @@ struct MeSettingsView: View {
                 }
             ))
             .labelsHidden()
-            .tint(AppTheme.accent)
+            .tint(AppTheme.controlOn)
             .onAppear { winterIcon = WinterIcon.enabled }
         }
     }

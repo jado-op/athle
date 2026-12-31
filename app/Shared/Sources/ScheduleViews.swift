@@ -474,7 +474,7 @@ struct ScheduleSheet: View {
                 .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                 .foregroundStyle(AppTheme.ink)
         }
-        .tint(AppTheme.accent)
+        .tint(AppTheme.controlOn)
         .frame(minHeight: 56)
     }
 
@@ -1062,7 +1062,7 @@ struct PracticeDaySheet: View {
                 Toggle("Use for all days", isOn: $forAll)
                     .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                     .foregroundStyle(AppTheme.ink)
-                    .tint(AppTheme.accent)
+                    .tint(AppTheme.controlOn)
                     .frame(minHeight: 44)
             }
             if words.hasKinds {
@@ -1135,7 +1135,7 @@ struct ExtraPracticeSheet: View {
             }
             .scaledFont(size: 17, weight: .medium, relativeTo: .body)
             .foregroundStyle(AppTheme.ink)
-            .tint(AppTheme.accent)
+            .tint(AppTheme.controlOn)
             .scheduleRowCard()
         }
     }

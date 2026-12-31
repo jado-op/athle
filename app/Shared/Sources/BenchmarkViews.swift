@@ -202,6 +202,7 @@ struct BenchmarkHistoryView: View {
                            onMinus: { target = max(test.unit.goalStep(near: target), target - test.unit.goalStep(near: target)) },
                            onPlus: { target += test.unit.goalStep(near: target) })
                 DatePicker("By", selection: $targetDate, in: Date.now..., displayedComponents: .date)
+                    .tint(AppTheme.controlOn)
                     .font(.headline)
                 ButtonRow {
                     Button("Cancel") { editingGoal = false }.buttonStyle(.secondary)

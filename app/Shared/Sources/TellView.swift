@@ -648,7 +648,7 @@ struct TellView: View {
                 Toggle("Remind me on those days", isOn: $remind)
                     .font(.body)
                     .foregroundStyle(AppTheme.ink)
-                    .tint(AppTheme.accent)
+                    .tint(AppTheme.controlOn)
             }
             ForEach(reasons, id: \.self) { hint($0) }
             notUsed

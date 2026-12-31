@@ -193,7 +193,7 @@ struct WeekBendView: View {
         Toggle(isOn: Binding(get: { isOn }, set: { value in if value != isOn { set(value) } })) {
             Text(verbatim: title).font(.body).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
         }
-        .tint(AuraTone.training.mark)
+        .tint(AppTheme.controlOn)
         .frame(minHeight: 48)
     }
 

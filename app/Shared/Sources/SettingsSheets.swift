@@ -160,7 +160,7 @@ struct RemindersSheet: View {
             Spacer(minLength: Space.xs)
             Toggle(title, isOn: isOn)
                 .labelsHidden()
-                .tint(AppTheme.accent)
+                .tint(AppTheme.controlOn)
         }
         .padding(.vertical, Space.s)
         .frame(minHeight: 56)

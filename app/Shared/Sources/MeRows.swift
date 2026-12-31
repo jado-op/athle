@@ -124,7 +124,7 @@ struct MeToggleRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             MeRowBody(title: title, value: "", icon: icon) {
-                Toggle(title, isOn: $isOn).labelsHidden().tint(AppTheme.accent)
+                Toggle(title, isOn: $isOn).labelsHidden().tint(AppTheme.controlOn)
             }
             if let line {
                 Text(line)
