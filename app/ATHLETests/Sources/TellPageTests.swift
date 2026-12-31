@@ -295,6 +295,60 @@ final class TellPageTests: XCTestCase {
         }
     }
 
+    /// "I don't feel like training": one calm question. Never a day off by itself, never a shrug.
+    func testNoMotivationIsAskedAbout() {
+        func asks(_ text: String) -> [TellParser.Ask] { parse(text).asks }
+        let today = Calendar.current.startOfDay(for: now), tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: today)!
+        for text in ["I don't feel like training", "I don't feel like training today", "I really don't want to work out", "no motivation today", "I'm not in the mood", "can't be bothered",
+                     "I'm so lazy today", "do I have to train today", "can I do less today", "something easy today please", "don't feel like it", "Not feeling up to the gym today",
+                     "kein Bock heute", "Ich hab keine Lust auf Training", "keine Motivation", "Muss ich heute trainieren", "Heute bitte was leichtes"] {
+            XCTAssertEqual(asks(text), [.lessToday(day: today)], text)
+            XCTAssertEqual(parse(text).proposals, [], text)
+            XCTAssertEqual(parse(text).unread, [], text)
+        }
+        XCTAssertEqual(asks("I don't feel like training tomorrow"), [.lessToday(day: tomorrow)])
+        // Team practice, food, school and somebody else's mood aren't ATHLE's workout.
+        for text in ["I don't feel like going to practice", "I don't feel like eating", "My brother has no motivation", "I didn't feel like training yesterday", "The game was easy",
+                     "I want to train more", "I'm not in the mood for school"] {
+            XCTAssertFalse(asks(text).contains { if case .lessToday = $0 { true } else { false } }, text)
+        }
+        // The answer is already in the message, or something else comes first.
+        for text in ["No motivation. Only 20 minutes today", "I'm sick and don't feel like training", "I don't feel like training, I need a day off", "I hit my head. I don't feel like training",
+                     "I'm exhausted. I don't feel like training"] {
+            XCTAssertFalse(asks(text).contains { if case .lessToday = $0 { true } else { false } }, text)
+        }
+        // Pain is asked about first, and the wish for less still stands.
+        XCTAssertEqual(asks("It hurts. I don't feel like training").count, 2)
+    }
+
+    /// Words about life itself are never answered with a workout: the app shows who to talk to.
+    func testNoMotivationToLiveIsNeverAboutTraining() {
+        for text in ["I have no motivation to live", "I don't feel like doing anything anymore", "Nothing is fun anymore", "Nothing matters anymore", "I don't see the point in living", "I have no energy left to go on",
+                     "Ich habe keine Lust mehr zu leben", "Ich habe keine Motivation mehr zu leben", "Ich habe auf nichts mehr Lust", "Nichts macht mehr Sinn", "No motivation today. I don't want to live anymore"] {
+            XCTAssertTrue(parse(text).support, text)
+            XCTAssertEqual(parse(text).proposals, [], text)
+            XCTAssertFalse(parse(text).asks.contains { if case .lessToday = $0 { true } else { false } }, text)
+        }
+        for text in ["No motivation today", "I have no energy today", "I don't feel like training anymore today", "No point in training today", "Nothing hurts anymore", "Heute keine Lust mehr"] {
+            XCTAssertFalse(parse(text).support, text)
+        }
+    }
+
+    /// A short version only where it is shorter; on a day without a workout nothing is asked.
+    func testWhatWouldHelp() {
+        XCTAssertEqual(TellPage.lessChoices(planned: 45), [.short(15), .dayOff, .keep])
+        XCTAssertEqual(TellPage.lessChoices(planned: nil), [.short(15), .dayOff, .keep])
+        XCTAssertEqual(TellPage.lessChoices(planned: 17), [.dayOff, .keep])
+        let today = Calendar.current.startOfDay(for: now)
+        XCTAssertEqual(TellPage.Less.short(15).proposal(day: today), .time(day: today, minutes: 15))
+        XCTAssertEqual(TellPage.Less.dayOff.proposal(day: today), .busy(from: today, days: 1))
+        XCTAssertNil(TellPage.Less.keep.proposal(day: today))
+        var world = TellPage.World(now: now)
+        XCTAssertEqual(TellPage.changes(parse("No motivation today"), world: world, words: TellPage.Words(now: now)).reasons, [])
+        world.noWorkout = [today]
+        XCTAssertEqual(TellPage.changes(parse("No motivation today"), world: world, words: TellPage.Words(now: now)).reasons, ["No workout today."])
+    }
+
     /// Late, somewhere without anything, or another day: the words athletes really use.
     func testLateOrAnotherDay() {
         func off(_ text: String) -> [Date] { parse(text).proposals.compactMap { if case .busy(let from, 1) = $0 { from } else { nil } } }

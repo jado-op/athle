@@ -51,6 +51,33 @@ public enum TellPage {
         }
     }
 
+    /// "I don't feel like training": what can be picked. No option is better than another, and none is chosen beforehand.
+    public enum Less: Hashable, Sendable {
+        case short(Int), dayOff, keep
+
+        public var title: String {
+            switch self {
+            case .short(let minutes): tr("Only \(minutes) min")
+            case .dayOff: "Day off"
+            case .keep: "Keep my plan"
+            }
+        }
+
+        /// nil: the plan stays.
+        public func proposal(day: Date) -> TellParser.Proposal? {
+            switch self {
+            case .short(let minutes): .time(day: day, minutes: minutes)
+            case .dayOff: .busy(from: day, days: 1)
+            case .keep: nil
+            }
+        }
+    }
+
+    /// A short version is offered only where it is clearly shorter than the plan (`planned`: its minutes, nil when unknown).
+    public static func lessChoices(planned: Int?) -> [Less] {
+        (planned.map { $0 > 20 } ?? true ? [.short(15)] : []) + [.dayOff, .keep]
+    }
+
     public static func workout(day: Date, parts: [Part], level: Int, minutes: Int?) -> TellParser.Proposal {
         var draft = TellParser.WorkoutDraft(day: day)
         for part in Part.allCases where parts.contains(part) { draft.add(part.reading) }
@@ -101,6 +128,8 @@ public enum TellPage {
         public var sick: Bool
         public var paused: Bool
         public var openPain: Bool
+        /// Days the plan knows and has no workout of ATHLE's still to come on.
+        public var noWorkout: Set<Date> = []
         public init(now: Date = .now, games: [TellParser.Known] = [], busy: Set<Date> = [], saidGame: Set<Date> = [], practiceWeekdays: Set<Int> = [],
                     sick: Bool = false, paused: Bool = false, openPain: Bool = false) {
             self.now = now; self.games = games; self.busy = busy; self.saidGame = saidGame; self.practiceWeekdays = practiceWeekdays
@@ -132,6 +161,10 @@ public enum TellPage {
         let known = world.games.map { (date: $0.date, kind: $0.kind ?? .game) }
         for off in result.off {
             if let gone = TellParser.calledOff(off, known: known, now: world.now, calendar: calendar) { all.append(gone) } else { say(tr("You have no \(words.event) saved, so there is nothing to change.")) }
+        }
+        // "I don't feel like training" on a day without a workout: nothing to shorten, so nothing is asked.
+        for case .lessToday(let day) in result.asks where world.noWorkout.contains(calendar.startOfDay(for: day)) {
+            say(calendar.isDate(day, inSameDayAs: world.now) ? "No workout today." : "No workout that day.")
         }
         all += result.proposals
         for proposal in all {

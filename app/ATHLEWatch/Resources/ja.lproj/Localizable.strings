@@ -3601,6 +3601,7 @@
 "Keep learning" = "学び続ける";
 "Keep learning after today's three new lessons." = "今日の新しいレッスン3本のあとも学び続けましょう。";
 "Keep learning · Pro" = "学び続ける · Pro";
+"Keep my plan" = "今のプランのまま";
 "Keep notifications from people who matter; mute the rest." = "大切な人からの通知は残し、ほかはミュートしましょう。";
 "Keep one thing in your week that's just for joy. Notice when the sport stops feeling like yours, and talk about it before you walk away." = "週に1つ、ただ楽しみのためのことを持ちましょう。競技が自分のものでなくなってきたと気づいたら、離れる前に話しましょう。";
 "Keep reading" = "読み続ける";
@@ -4498,6 +4499,7 @@
 "No workout has that code. Check it and try again." = "そのコードのワークアウトはありません。確認してもう一度お試しください。";
 "No workout planned" = "予定のワークアウトなし";
 "No workout planned today. Rest is part of the plan." = "今日はワークアウトの予定はありません。休むこともプランの一部です。";
+"No workout that day." = "その日はワークアウトなし。";
 "No workout today" = "今日はワークアウトなし";
 "No workout today." = "今日はワークアウトなし。";
 "No workout today. Save your energy." = "今日はワークアウトなし。体力をとっておこう。";
@@ -4797,6 +4799,7 @@
 "One-time practice" = "単発の練習";
 "One-way: the team reads them on Home. No replies." = "一方向：チームはホームでそれを読みます。返信はありません。";
 "Only %@" = "%@のみ";
+"Only %@ min" = "%@分だけ";
 "Only %@ min today" = "今日は%@分だけ";
 "Only a few words" = "数語しか話せない";
 "Only appetite" = "食欲だけ";
@@ -7754,6 +7757,7 @@
 "What weight do you want next time?" = "次回はどの重量にしますか？";
 "What went well? What went wrong that I can control — preparation, effort, decisions? What wasn't in my control? One or two lessons are enough." = "何がうまくいった？自分でコントロールできる中で何がうまくいかなかった：準備、努力、判断？自分でコントロールできなかったことは？学びは1つか2つで十分です。";
 "What works" = "効くもの";
+"What would help?" = "どうしますか？";
 "What would you do?" = "あなたならどうする？";
 "What you build now sets up your best years." = "今つくるものが、最高の年月の土台になります。";
 "What you can train with" = "何で鍛えられるか";

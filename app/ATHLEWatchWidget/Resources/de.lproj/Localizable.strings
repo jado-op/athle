@@ -3601,6 +3601,7 @@
 "Keep learning" = "Weiterlernen";
 "Keep learning after today's three new lessons." = "Lern weiter nach den drei neuen Lektionen von heute.";
 "Keep learning · Pro" = "Weiterlernen · Pro";
+"Keep my plan" = "Meinen Plan behalten";
 "Keep notifications from people who matter; mute the rest." = "Behalte Benachrichtigungen von Menschen, die wichtig sind; stell den Rest stumm.";
 "Keep one thing in your week that's just for joy. Notice when the sport stops feeling like yours, and talk about it before you walk away." = "Behalte etwas in deiner Woche, das nur Freude macht. Merk, wenn sich der Sport nicht mehr wie deiner anfühlt, und sprich darüber, bevor du gehst.";
 "Keep reading" = "Weiterlesen";
@@ -4498,6 +4499,7 @@
 "No workout has that code. Check it and try again." = "Kein Workout hat diesen Code. Prüf ihn und versuch es noch einmal.";
 "No workout planned" = "Kein Workout geplant";
 "No workout planned today. Rest is part of the plan." = "Heute ist kein Workout geplant. Pause gehört zum Plan.";
+"No workout that day." = "Kein Workout an dem Tag.";
 "No workout today" = "Heute kein Workout";
 "No workout today." = "Heute kein Workout.";
 "No workout today. Save your energy." = "Heute kein Workout. Spar dir die Kraft.";
@@ -4797,6 +4799,7 @@
 "One-time practice" = "Einmaliges Training";
 "One-way: the team reads them on Home. No replies." = "Nur in eine Richtung: Das Team liest sie auf Home. Keine Antworten.";
 "Only %@" = "Nur %@";
+"Only %@ min" = "Nur %@ min";
 "Only %@ min today" = "Heute nur %@ Min.";
 "Only a few words" = "Nur ein paar Wörter";
 "Only appetite" = "Nur Appetit";
@@ -7754,6 +7757,7 @@
 "What weight do you want next time?" = "Welches Gewicht willst du nächstes Mal?";
 "What went well? What went wrong that I can control — preparation, effort, decisions? What wasn't in my control? One or two lessons are enough." = "Was lief gut? Was lief schief, das ich beeinflussen kann — Vorbereitung, Einsatz, Entscheidungen? Was lag nicht in meiner Hand? Ein oder zwei Lehren reichen.";
 "What works" = "Was funktioniert";
+"What would help?" = "Was würde helfen?";
 "What would you do?" = "Was würdest du tun?";
 "What you build now sets up your best years." = "Was du jetzt aufbaust, legt den Grundstein für deine besten Jahre.";
 "What you can train with" = "Womit du trainieren kannst";

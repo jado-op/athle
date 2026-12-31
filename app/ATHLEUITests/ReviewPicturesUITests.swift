@@ -87,6 +87,20 @@ final class ReviewPicturesUITests: XCTestCase {
                 launch(look, ["-tab", "academy", "-sheet", "tell", "-demo.tellText", words])
                 pages("\(look.name)-6-tell-\(name)", 2)
             }
+            // The question about less is open now: one tap shows the day as it would be, and "Keep my plan" changes nothing.
+            if look.name == "en" {
+                let short = app.buttons["Only 15 min"].firstMatch
+                XCTAssertTrue(short.exists, "no short version offered")
+                if short.exists { short.tap() }
+                Thread.sleep(forTimeInterval: 12)
+                pages("en-6-tell-less-short", 2)
+                launch(look, ["-tab", "academy", "-sheet", "tell", "-demo.tellText", "I don’t feel like training"])
+                let stays = app.buttons["Keep my plan"].firstMatch
+                XCTAssertTrue(stays.waitForExistence(timeout: 20), "no way to leave the plan alone")
+                if stays.exists { stays.tap() }
+                Thread.sleep(forTimeInterval: 2)
+                pages("en-6-tell-less-kept", 1)
+            }
         }
         // iOS draws a switch's knob and a calendar's picked day in white: both must show in the dark too.
         launch(Look(name: "en-dark", arguments: Self.english + ["-ui.darkMode", "YES"]), ["-tab", "today", "-sheet", "addGame"])
@@ -188,11 +202,12 @@ final class ReviewPicturesUITests: XCTestCase {
     /// What an athlete says at once, half understood, contradicting or about an earlier change.
     private func told(_ look: String) -> [(String, String)] {
         switch look {
-        case "de": [("two", "Das Training fällt aus und ich habe nur 25 Minuten."), ("moved", "Das Spiel morgen wurde verschoben."), ("maybe", "Das Training fällt heute vielleicht aus.")]
-        case "ja": [("two", "I have 20 minutes and no equipment."), ("moved", "Tomorrow’s game was moved.")]
+        case "de": [("two", "Das Training fällt aus und ich habe nur 25 Minuten."), ("moved", "Das Spiel morgen wurde verschoben."), ("maybe", "Das Training fällt heute vielleicht aus."), ("less", "Kein Bock heute")]
+        case "ja": [("two", "I have 20 minutes and no equipment."), ("moved", "Tomorrow’s game was moved."), ("less", "I don’t feel like training")]
         default: [("two", "My practice was cancelled and I only have 25 minutes."), ("part", "I have 20 minutes and no equipment. The coach was weird."),
                   ("moved", "Practice finished early and tomorrow’s game was moved."), ("against", "The gym is closed. The gym is open. I have 30 minutes."),
-                  ("trained", "I already trained today."), ("maybe", "Practice might be cancelled today."), ("forget", "Forget the last change.")]
+                  ("trained", "I already trained today."), ("maybe", "Practice might be cancelled today."), ("forget", "Forget the last change."),
+                  ("talk", "I have no motivation to live"), ("less", "I don’t feel like training")]
         }
     }
 

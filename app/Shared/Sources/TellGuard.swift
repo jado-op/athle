@@ -167,6 +167,12 @@ public enum TellGuard {
             #"\b(will|möchte|wollte|würde)\b[^.]{0,20}\b(sterben|tot sein|nicht mehr leben|nicht mehr da sein|mich umbringen|mir was antun|mir etwas antun|mein leben beenden)\b"#, #"\b(bringe? mich um|(mich|sich) (selbst )?umbringen|umbringen will)\b"#,
             #"\b(i'm|i am|feel|feeling|been|bin|fühle mich) (\w+ )?(depressed|hopeless|worthless|depressiv|hoffnungslos|wertlos)\b"#, #"\b(i hate myself|hasse mich( selbst)?|panic attacks?|panikattacken?)\b"#,
             #"\b(ritze|ritzen|ritz) (mich|mir)\b|\bmich (zu )?ritzen\b|\bmich ritze\b"#, #"\b(verletze|verletzen) (ich )?mich selbst\b|\bmich selbst (zu )?(verletzen|verletze)\b"#, #"\b(nicht mehr leben|keinen sinn mehr (im leben|zu leben)|lieber tot|wäre ich (nur )?tot|will nicht mehr da sein)\b"#,
+            // "I have no motivation to live", "nothing matters anymore": never an answer about a workout.
+            #"\bno (more |real )?(motivation|will|desire|energy|strength|reason|point)( left)? (to (live|exist|be alive|go on|keep going)|for (life|living)|in (life|living))\b"#,
+            #"\b(don't|dont|do not|can't|cannot|no longer) see (a|any|the|much) (point|reason|sense)( left)? (in|of|to|for) (living|life|live|anything|going on|being here)\b"#,
+            #"\bnothing (really )?(is fun|matters|makes sense|is worth it|makes me happy)( to me)? (anymore|any more)\b"#, #"\b(don't|dont|do not|can't|cannot) (feel like|want to|wanna|enjoy|care about) (do |doing )?anything (at all )?(anymore|any more)\b"#,
+            #"\b(keine|null|keinerlei) (lust|motivation|kraft|energie|grund) (mehr )?(zu leben|zum leben|am leben|aufs leben|auf das leben|auf mein leben|weiterzuleben)\b"#, #"\b(auf|zu) (gar )?nichts mehr (lust|bock|motivation|kraft)\b"#,
+            #"\bnichts (macht|hat|ergibt) (für mich )?(noch|mehr|keinen) (mehr )?(sinn|spaß|freude)\b"#,
             #"\b(suicidarme|quitarme la vida|quiero morir|me quiero morir|no quiero vivir|hacerme daño|suicidio)\b"#, #"\b(me suicider|me tuer|envie de mourir|veux mourir|plus envie de vivre|me faire du mal)\b"#,
             #"\b(me matar|quero morrer|não quero (mais )?viver|me machucar de propósito|suicídio)\b"#, #"\b(uccidermi|voglio morire|non voglio (più )?vivere|farmi del male|suicidarmi)\b"#,
         ].contains { matches(s, $0) } || ["死にたい", "自殺", "消えたい", "リスカ", "リストカット", "自傷"].contains(where: s.contains)
@@ -459,6 +465,20 @@ public enum TellGuard {
             || matches(sentence, #"^(i'm |i am |ich )?(still )?(stuck|sitze|hänge|stecke)\b[^,;]*\b(until|till|til|bis)( about| around| ca| etwa)? \d{1,2}([:.]\d{2})?( ?(am|pm|uhr|o'clock))?( (in|auf|bei) (der|dem|den) \w+| (im|beim) \w+)?( today| tonight| fest| heute)*$"#)
             || sentence.range(of: #"\b(less|not much|not a lot of|weniger|wenig|kaum|nicht viel|nicht so viel) (time|zeit)\b|\b(don't|dont|do not) have (much|a lot of|lots of) time\b|\b(make|keep|do) (it|this|today|today's workout|the workout) (a bit |a little |much )?short(er)?\b|\b(short|low|tight) on time\b|\b(something|etwas|bitte|mach es|machs) (kürzer|kürzeres|shorter|short|quick)\b"#,
                        options: .regularExpression) != nil
+    }
+
+    /// "I don't feel like training", "no motivation today", "do I have to train?", "something easy today": less is wanted, how much isn't
+    /// said. Team practice isn't ATHLE's to shorten, so a sentence about it stays out.
+    static func wantsLess(_ sentence: String) -> Bool {
+        guard !matches(sentence, #"\b(practice|game|match|race|meet|spiel|rennen|wettkampf|eat|eating|food|essen|live|alive|exist|(it|that|es|das) (was|were|war)|did|had|hatte|school|schule|anything|living|nothing|nichts|life|leben|he|she|brother|sister|friends?|teammates?|coach|bruder|schwester|freund(in)?|trainer)\b"#) else { return false }
+        let own = "(training|train|work ?out|working out|a workout|the gym|gym|lift|lifting|exercising|exercise|it|moving|doing (it|much|a lot))"
+        let end = "( today| tonight| tomorrow| at all| right now| anymore| this morning| this evening)*$"
+        let soft = "(really |just |honestly |kinda |so |totally |at all )*"
+        return matches(sentence, "\\b(don't|dont|do not|not) " + soft + "(feel|feeling) (like |up (to|for) )(going to |doing |hitting )?(the |a |my )?" + own + end)
+            || matches(sentence, "\\b(don't|dont|do not) " + soft + "want to (go to |do )?(the |a |my )?" + own + end)
+            || matches(sentence, #"\b(no|zero|not much|lost my|lack of|not) (motivation|motivated|energy to train)\b|\bnot in the mood\b|\b(can't|cant|cannot) be (bothered|arsed)\b|\b(so|too|really|feeling|feel|just|am|i'm) lazy\b"#)
+            || matches(sentence, #"\bdo i (really )?(have|need) to (train|work ?out|go to the gym|lift)\b|\b(can|could) i (please )?(do|train) (less|a bit less|a little less)\b|\bsomething (easy|easier|light|lighter)( today| tonight| tomorrow| please| instead| for today)*$|^(something|an|a) (easy|easier|light|lighter) (day|one|workout|session)( today| please| tomorrow)*$"#)
+            || matches(sentence, #"\b(kein|null|keinen) bock\b|\b(keine|null|wenig) (lust|motivation)\b|\b(unmotiviert|bin (so |zu |total |heute )*faul)\b|\bmuss ich (heute |morgen |wirklich )*(trainieren|ins gym|zum training)\b|\b(was|etwas) (leichtes|leichteres|lockeres|einfaches)\b"#)
     }
 
     /// "Move today's workout to tomorrow", "I'll train tomorrow instead": the day it can't happen, in the athlete's words. The

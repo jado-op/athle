@@ -3601,6 +3601,7 @@
 "Keep learning" = "Continue à apprendre";
 "Keep learning after today's three new lessons." = "Continue à apprendre après les trois nouvelles leçons du jour.";
 "Keep learning · Pro" = "Continuer à apprendre · Pro";
+"Keep my plan" = "Garder mon plan";
 "Keep notifications from people who matter; mute the rest." = "Garde les notifications des personnes qui comptent ; coupe le reste.";
 "Keep one thing in your week that's just for joy. Notice when the sport stops feeling like yours, and talk about it before you walk away." = "Garde une chose dans ta semaine qui est juste pour le plaisir. Remarque quand le sport cesse de te sembler à toi, et parles-en avant de partir.";
 "Keep reading" = "Continue à lire";
@@ -4498,6 +4499,7 @@
 "No workout has that code. Check it and try again." = "Aucune séance n'a ce code. Vérifie-le et réessaie.";
 "No workout planned" = "Aucune séance prévue";
 "No workout planned today. Rest is part of the plan." = "Pas de séance prévue aujourd'hui. Le repos fait partie du plan.";
+"No workout that day." = "Pas de séance ce jour-là.";
 "No workout today" = "Pas de séance aujourd'hui";
 "No workout today." = "Pas de workout aujourd'hui.";
 "No workout today. Save your energy." = "Pas de séance aujourd'hui. Garde ton énergie.";
@@ -4797,6 +4799,7 @@
 "One-time practice" = "Entraînement ponctuel";
 "One-way: the team reads them on Home. No replies." = "À sens unique : l'équipe les lit sur Accueil. Pas de réponses.";
 "Only %@" = "Seulement %@";
+"Only %@ min" = "Seulement %@ min";
 "Only %@ min today" = "Seulement %@ min aujourd'hui";
 "Only a few words" = "Juste quelques mots";
 "Only appetite" = "Seulement l'appétit";
@@ -7754,6 +7757,7 @@
 "What weight do you want next time?" = "Quel poids veux-tu la prochaine fois ?";
 "What went well? What went wrong that I can control — preparation, effort, decisions? What wasn't in my control? One or two lessons are enough." = "Qu'est-ce qui a bien marché ? Qu'est-ce qui a mal tourné que je peux contrôler — préparation, effort, décisions ? Qu'est-ce qui ne dépendait pas de moi ? Une ou deux leçons suffisent.";
 "What works" = "Ce qui marche";
+"What would help?" = "Qu'est-ce qui t'aiderait ?";
 "What would you do?" = "Que ferais-tu ?";
 "What you build now sets up your best years." = "Ce que tu construis maintenant prépare tes meilleures années.";
 "What you can train with" = "Avec quoi tu peux t'entraîner";

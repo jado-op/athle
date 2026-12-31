@@ -239,6 +239,7 @@ enum TellModelReader {
             case .gameDay: !seen.contains { if case .competition = $0 { true } else { false } }
             case .seasonDay: !seen.contains { if case .season = $0 { true } else { false } }
             case .headHit: true
+            case .lessToday: !seen.contains { switch $0 { case .time, .busy, .dayStatus, .headKnock, .fatigue: true; default: false } }
             }
         }
         result.needs = rules.needs.filter { need in

@@ -11142,5 +11142,7 @@
  "How long do you have?": "時間はどのくらいある？",
  "Not certain yet.": "まだ決まっていません。",
  "See how the day would look": "その日がどうなるか見る",
- "Your plan stays as it is. Once you know, tell ATHLE.": "プランはそのままです。わかったらATHLEに伝えてください。"
+ "Your plan stays as it is. Once you know, tell ATHLE.": "プランはそのままです。わかったらATHLEに伝えてください。",
+ "Only %@ min": "%@分だけ",
+ "What would help?": "どうしますか？"
 }

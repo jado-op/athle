@@ -256,9 +256,24 @@ struct TellView: View {
             messages += 1
             result = read
             off = []
-            questions = read.support ? [] : read.asks.map { TellQuestion($0) } + read.needs.map { TellQuestion($0) }
+            questions = missing(in: read)
             next()
         }
+    }
+
+    /// What is left to ask. Whether to do less is only asked where the plan has a workout that day, and knows how long it is.
+    private func missing(in read: TellParser.Result) -> [TellQuestion] {
+        guard !read.support else { return [] }
+        let empty = world.noWorkout
+        var out: [TellQuestion] = []
+        for ask in read.asks {
+            if case .lessToday(let day) = ask {
+                if !empty.contains(Calendar.current.startOfDay(for: day)) { out.append(.less(day: day, planned: PlanStore.shared.day(on: day)?.minutes)) }
+            } else {
+                out.append(TellQuestion(ask))
+            }
+        }
+        return out + read.needs.map { TellQuestion($0) }
     }
 
     private static func modelReading(_ said: String) async -> TellParser.Result? {
@@ -324,10 +339,14 @@ struct TellView: View {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: .now)
         let ahead = (0..<60).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
-        return TellPage.World(games: athlete.competitions.map { TellParser.Known(date: $0.date, kind: $0.kind == .tournament ? .tournament : $0.kind == .meet ? .meet : .game, note: $0.notes) },
+        var world = TellPage.World(games: athlete.competitions.map { TellParser.Known(date: $0.date, kind: $0.kind == .tournament ? .tournament : $0.kind == .meet ? .meet : .game, note: $0.notes) },
                               busy: Set(ahead.filter { BusyDays.contains($0) }), saidGame: Set(ahead.prefix(2).filter { DayChoiceStore.saysGame(on: $0) == true }),
                               practiceWeekdays: PracticeSchedule.weekdays, sick: DayStatusStore.status() == .sick, paused: DayStatusStore.status() == .concussion,
                               openPain: PainStore.report() != nil)
+        world.noWorkout = Set(ahead.filter { day in
+            PlanStore.shared.day(on: day).map { !$0.items.contains { $0.kind == .workout && $0.state == .planned } } ?? false
+        })
+        return world
     }
 
     // MARK: Write

@@ -8,6 +8,8 @@ enum TellQuestion: Hashable, Identifiable {
     case game(kind: TellParser.CompetitionWord, note: String?, hour: Int?, minute: Int?)
     case gameMoved(kind: TellParser.CompetitionWord, from: Date?)
     case minutes(day: Date)
+    /// `planned`: the minutes the plan holds that day, nil when unknown.
+    case less(day: Date, planned: Int?)
     case pain(level: String?)
     case headHit
     case cannotTrain
@@ -26,6 +28,7 @@ enum TellQuestion: Hashable, Identifiable {
         case .gameDay(let kind, let note, let hour, let minute): self = .game(kind: kind, note: note, hour: hour, minute: minute)
         case .seasonDay(let part): self = .season(part)
         case .headHit: self = .headHit
+        case .lessToday(let day): self = .less(day: day, planned: nil)
         }
     }
 
@@ -86,6 +89,17 @@ struct TellQuestionView: View {
             case .minutes(let day):
                 QuestionTitle("How many minutes do you have?", hint: words.When(day))
                 chips([15, 25, 35, 45, 60].map { ($0, tr("\($0) min")) }, selection: $minutes)
+            case .less(let day, let planned):
+                QuestionTitle("What would help?", hint: words.When(day))
+                VStack(spacing: Space.xs) {
+                    // One tap each: nothing is saved before the page that shows the day as it would be.
+                    ForEach(TellPage.lessChoices(planned: planned), id: \.self) { choice in
+                        Button { onAnswer(TellAnswer(proposals: choice.proposal(day: day).map { [$0] } ?? [])) } label: {
+                            Text(choice.title).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.secondary)
+                    }
+                }
             case .pain: pain
             case .headHit: headHit
             case .cannotTrain: QuestionTitle("Which days can't you train?"); dayChips(count: 7)
@@ -95,17 +109,23 @@ struct TellQuestionView: View {
             case .season(let part): season(part)
             case .extraPractice: QuestionTitle("Which day is the extra practice?"); dayChips(count: 7)
             }
-            if question != .headHit {
+            if !answersInOneTap {
                 Button { finish() } label: { HeroCTALabel("Next") }
                     .buttonStyle(.primary)
                     .disabled(!ready)
             }
-            Button("Skip", action: onSkip)
-                .buttonStyle(.quiet)
-                .frame(maxWidth: .infinity)
+            // "Keep my plan" is the way past that question.
+            if !isLess {
+                Button("Skip", action: onSkip)
+                    .buttonStyle(.quiet)
+                    .frame(maxWidth: .infinity)
+            }
         }
         .onAppear(perform: startWithWhatWasSaid)
     }
+
+    private var isLess: Bool { if case .less = question { true } else { false } }
+    private var answersInOneTap: Bool { question == .headHit || isLess }
 
     private func startWithWhatWasSaid() {
         switch question {
@@ -305,7 +325,7 @@ struct TellQuestionView: View {
         case .pain: head || chest || (!areas.isEmpty && painLevel != nil)
         case .sick: length != nil
         case .exams: week != nil
-        case .season, .headHit: true
+        case .season, .headHit, .less: true
         }
     }
 
@@ -340,7 +360,7 @@ struct TellQuestionView: View {
         case .sick: answer.proposals = [.dayStatus("sick", from: today, days: length ?? 1)]
         case .exams: answer.proposals = [.examWeek(calendar.date(byAdding: .day, value: 7 * (week ?? 0), to: today) ?? today)]
         case .season(let part): answer.proposals = [.season(part, from: calendar.startOfDay(for: picked))]
-        case .headHit: break
+        case .headHit, .less: break
         }
         onAnswer(answer)
     }

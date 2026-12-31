@@ -70,6 +70,8 @@ public enum TellParser {
         case seasonDay(String)
         /// A headache, or "I don't know if I have a concussion": was there a hit to the head?
         case headHit
+        /// "I don't feel like training": shorter, a day off, or as planned? Never decided for them, never argued with.
+        case lessToday(day: Date)
     }
 
     /// Something understood that changes nothing, said in one quiet line.
@@ -585,7 +587,7 @@ public enum TellParser {
             }
             // Push-ups alone aren't also a workout (they would count twice).
             let onlyPushUps = pushUps != nil && workoutParts(sentence).names.allSatisfy { PushUpWords.contains($0) }
-            let startsWorkout = !emergency && !onlyPushUps && !mentionsNoGym(sentence) && startsOwn
+            let startsWorkout = !emergency && !onlyPushUps && !mentionsNoGym(sentence) && startsOwn && !TellGuard.wantsLess(sentence)
             if startsWorkout, let open = session, open.day != (past ?? open.day) {
                 // Another day's workout: the first one is complete.
                 close(open)
@@ -692,6 +694,12 @@ public enum TellParser {
             remember(from: before.0, said: said, corrects: corrects, whole: whole, guessedDays: range == nil && forDays(sentence) == nil)
 
             // Understood, but one thing is missing: asked for, not guessed.
+            // "I don't feel like training", "kein Bock heute": asked what would help. Never a day off by itself.
+            if !changed(self), session == nil, !emergency, !condition, (past ?? today) >= today, (dayHere ?? today) >= today, TellGuard.wantsLess(sentence) {
+                ask(.lessToday(day: dayHere ?? today))
+                return
+            }
+
             if !changed(self), session == nil, !emergency, !condition {
                 if TellGuard.trainedAlready(sentence) {
                     need(Need(kind: .whatWasTrained, sentence: said, day: past ?? today))
@@ -993,6 +1001,8 @@ public enum TellParser {
             if result.proposals.contains(.headKnock) { result.asks.removeAll { $0 == .headHit } }
             if result.proposals.contains(where: { if case .fatigue = $0 { true } else { false } }) { result.asks.removeAll { if case .tiredPlace = $0 { true } else { false } } }
             // The answer is known after all: nothing left to ask.
+            let settled = result.proposals.contains { switch $0 { case .time, .busy, .dayStatus, .headKnock, .fatigue: true; default: false } }
+            if settled || result.support || result.emergency || result.asks.contains(where: { switch $0 { case .headHit, .tiredPlace: true; default: false } }) { result.asks.removeAll { if case .lessToday = $0 { true } else { false } } }
             if result.proposals.contains(where: { if case .time = $0 { true } else { false } }) { result.needs.removeAll { $0.kind == .minutesNow } }
             if result.proposals.contains(where: { if case .workout = $0 { true } else { false } }) { result.needs.removeAll { $0.kind == .whatWasTrained } }
             if result.emergency {

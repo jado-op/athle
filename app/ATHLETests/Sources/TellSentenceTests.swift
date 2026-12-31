@@ -662,6 +662,7 @@ final class TellSentenceTests: XCTestCase {
             case .gameDay(let kind, let note, let hour, _): return "ask which day \(kind.rawValue)" + (note.map { " " + $0 } ?? "") + (hour.map { " \($0)h" } ?? "")
             case .seasonDay(let part): return "ask when season \(part)"
             case .headHit: return "ask head hit"
+            case .lessToday(let day): return "ask what would help \(d(day))"
             }
         }
         out += r.needs.map { need in

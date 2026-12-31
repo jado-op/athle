@@ -245,6 +245,13 @@ Two more on the page "What's different?":
   the setup page stays with easy movement. A first workout a whole week away shows its date, because "Friday" on a Friday read as today.
 - **Not knowing is an answer.** "It depends on my coach" in the setup was answered with "No days found in that". It now reads as "Not sure
   yet" (seven languages), "maybe practice on Friday" as a maybe on that day. Both are confirmed first and never replace days already said.
+- **No motivation is an answer too.** "I don't feel like training", "kein Bock heute", "do I have to train today?" used to get "ATHLE
+  didn't get that". Now one calm question: *Only 15 min · Day off · Keep my plan* (the short version only where the plan is longer than
+  20 minutes; on a day without a workout nothing is asked). Nothing is chosen for the athlete, nothing is argued with, and the usual
+  page shows the day before anything is saved. "Not feeling up to the gym today" was even read as a workout already done.
+  **Words about life itself never get a workout answer**: "I have no motivation to live", "nothing matters anymore", "auf nichts mehr
+  Lust" open "Need to talk to someone?" (they got "didn't get that" before). This widens what the existing safety path recognises, in
+  English and German, not what it says; it belongs to the safety package Jacob has to approve before master.
 - **Late, without equipment, or another day.** "Running late", "practice ran long" and "I'm stuck at school until 6" now ask how many minutes there are. "Move today's workout to tomorrow"
   and "I'll train tomorrow instead" open the day without a workout, with the days ahead that change: the planner picks the next day that fits,
   which may not be the one named, and nothing is kept before the athlete says so. "I'm at my grandparents without any equipment" is a day
