@@ -452,8 +452,31 @@ public enum TellGuard {
 
     /// "Less time today", "make it shorter", "bin knapp dran": there is a limit, but how much isn't said.
     static func wantsShorter(_ sentence: String) -> Bool {
-        sentence.range(of: #"\b(less|not much|not a lot of|weniger|wenig|kaum|nicht viel|nicht so viel) (time|zeit)\b|\b(don't|dont|do not) have (much|a lot of|lots of) time\b|\b(make|keep|do) (it|this|today|today's workout|the workout) (a bit |a little |much )?short(er)?\b|\b(short|low|tight) on time\b|\b(something|etwas|bitte|mach es|machs) (kürzer|kürzeres|shorter|short|quick)\b"#,
+        // "Running late": less time, how much isn't said. "Late for practice" is about practice, not the workout.
+        matches(sentence, #"^(sorry |hey |ugh |so )*(i'm |i am |we're |ich bin |bin )?(running |already )?(really |so |very |super |a bit |a little |bit |heute |etwas |zu |viel zu )*(late|spät dran|zu spät)( today| again| heute| for (the |my )?(gym|workout))?$|\bshort on time\b"#)
+            || sentence.range(of: #"\b(less|not much|not a lot of|weniger|wenig|kaum|nicht viel|nicht so viel) (time|zeit)\b|\b(don't|dont|do not) have (much|a lot of|lots of) time\b|\b(make|keep|do) (it|this|today|today's workout|the workout) (a bit |a little |much )?short(er)?\b|\b(short|low|tight) on time\b|\b(something|etwas|bitte|mach es|machs) (kürzer|kürzeres|shorter|short|quick)\b"#,
                        options: .regularExpression) != nil
+    }
+
+    /// "Move today's workout to tomorrow", "I'll train tomorrow instead": the day it can't happen, in the athlete's words. The
+    /// planner looks for the next free day itself, and the preview shows which one it is. nil: nothing like that was said.
+    static func workoutLeaves(_ sentence: String) -> String? {
+        let day = "(today|tomorrow|heute|morgen|" + weekday + ")"
+        let own = "(workout|session|lift|lifting|gym|gym day|strength|krafttraining|gym workout|leg day)"
+        guard !matches(sentence, #"\b(practice|game|match|race|meet|spiel|rennen|not|don't|never|nicht)\b|\binstead of\b|\bstatt\b"#) else { return nil }
+        // "Move Friday's workout to Saturday": the first day named belongs to the workout, the one after "to" is where it goes.
+        // "My lift moved up to 100 kg" and "I pushed my workout hard" go nowhere: a day or "later" has to be said, or "postpone".
+        let whither = "\\b(to|until|till|auf)\\b( the| den)?( next| nächsten?)? (" + day + "|another day|some other day|the next day|next week|einen anderen tag|nächste woche)\\b"
+        let moves = matches(sentence, "\\b(move|push|shift|switch|verschieb\\w*|moved|pushed|verschoben)\\b") && (matches(sentence, whither) || matches(sentence, "\\bmove (my |the |today's )*" + own + "($|,)"))
+        let puts = matches(sentence, "\\b(postponed?|reschedule|verschieb\\w*|verschoben)\\b")
+        if moves || puts, matches(sentence, "\\b" + own + "\\b") {
+            guard let regex = pattern("\\b" + day + "('s)?\\b(?= " + own + "\\b)|\\b" + own + " (from |on |von |am )?" + day + "\\b(?= (to|until|auf)\\b)"),
+                  let hit = regex.firstMatch(in: sentence, range: NSRange(sentence.startIndex..., in: sentence)), let range = Range(hit.range, in: sentence) else { return "today" }
+            return String(sentence[range])
+        }
+        let later = "\\b(train|work out|lift|do (it|this|the workout|my workout)|go to the gym|trainiere|trainieren)\\b[^,;]{0,14}\\b" + day + "( (morning|evening|night))? (instead|stattdessen)\\b"
+        // "Train tonight instead" is still today.
+        return matches(sentence, later) && !matches(sentence, "\\b(today|tonight|heute)\\b[^,;]{0,12}\\b(instead|stattdessen)\\b") ? "today" : nil
     }
 
     private static let lengthPattern = #"(?:only |just |about |nur |etwa |noch )*(?:\d{1,3} ?(?:minutes|minute|mins|min|minuten|hours|hour|h|stunden|stunde)\b|half an hour|an hour|(?:eine )?halbe stunde|eine stunde)"#
@@ -554,13 +577,30 @@ public enum TellGuard {
     }
 
     /// "Could have been harder" looks back and "could be better" wishes: neither is a maybe about the day.
-    private static let maybeVerb = #"\b(may|could)( still| also| even| well)? (be|get|have|not be|not have|not happen)\b(?! (been|better|worse|harder|easier)\b)"#
+    private static let maybeVerb = #"\b(may|could)( still| also| even| well)? (be|get|have|not be|not have|not happen|not train|not lift|not work out)\b(?! (been|better|worse|harder|easier)\b)"#
     private static let weatherClause = #"\b(if|when|wenn|falls) (it|there's|es) (\w+ )?(rains?|raining|snows?|snowing|storms?|storming|lightning|thunder|regnet|schneit|gewittert|stürmt)\b( (today|tomorrow|tonight|heute|morgen)\b)?"#
-    private static let notKnowing = #"\b(not sure|unsure|don't know|dont know|no idea|ich weiß nicht|weiß nicht|weiß noch nicht|keine ahnung|nicht sicher),? (if|whether|ob)\b"#
+    private static let notKnowing = #"\b(not sure|unsure|don't know|dont know|no idea|ich weiß nicht|weiß nicht|weiß noch nicht|keine ahnung|nicht sicher),? (if|whether|ob)\b|\b(hasn't|haven't|has not|have not) (told|said|decided|texted|heard|let)\b[^,;]{0,16}\b(if|whether)\b"#
 
     /// "Might not get to the gym": not a workout that was done, and not a day without a gym yet.
     static func mayMissTheGym(_ sentence: String) -> Bool {
         matches(sentence, #"\b(might|may|maybe|probably)\b[^,;]{0,12}\b(not|won't|can't)( be able to)? (get|make it|go|come) to (the |a )?gym\b"#)
+    }
+
+    /// "Maybe no gym tomorrow", "I might not be able to train on Friday", "only 20 minutes, maybe": the maybe is about the day
+    /// without a gym, without training or with little time. "The gym is closed, maybe until Friday" is certain about the gym.
+    static func maybeAboutTraining(_ sentence: String) -> Bool {
+        let maybe = "(maybe|might|may|perhaps|possibly|probably|likely|vielleicht|eventuell|wahrscheinlich|womöglich|könnte)"
+        let thing = "(no gym|without a gym|gym (is |be |being )?closed|no equipment|((not be able to|can't|cannot|won't|not) (train|work ?out|lift))|no time|busy|((have |got )?(only|just) (have |got )?\\d{1,3} ?(min|mins|minutes|minuten))|(train|work ?out|lift)\\b[^,;]{0,14}\\binstead|kein gym|gym zu|nicht (trainieren|ins gym)|keine zeit|nur \\d{1,3} ?(min|minuten))"
+        return matches(sentence, "\\b" + maybe + "\\b[^,;]{0,24}\\b" + thing + "\\b") || matches(sentence, "\\b" + thing + "\\b[^,;]{0,16},? (maybe|perhaps|possibly|probably|vielleicht|eventuell|wahrscheinlich)$")
+            || matches(sentence, "\\bgym\\b[^,;]{0,8}\\b" + maybe + "\\b( be)? closed\\b")
+    }
+
+    /// "I won't train tomorrow", "not training today": the whole day. "I won't train legs tomorrow" is only about legs.
+    static func wontTrain(_ sentence: String) -> Bool {
+        let day = "( (on )?(" + weekday + ")| today| tomorrow| tonight| heute| morgen| am (" + weekday + "))"
+        return matches(sentence, "\\b(won't|will not|not going to|not gonna|i'm not|i am not|we're not)( be)? (train|training|work ?out|working out|lift|lifting)" + day + "?($|,| because)")
+            || matches(sentence, "^not (training|working out|lifting)" + day + "($|,)")
+            || matches(sentence, "\\bich trainiere" + day + " nicht($|,)|\\b" + "trainiere ich" + "( nicht)($|,)")
     }
 
     /// "I might be too sick for practice": the practice is the maybe. "Might be a sick game" is praise.

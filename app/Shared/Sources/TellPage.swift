@@ -210,7 +210,7 @@ public enum TellPage {
             if games.contains(where: { calendar.isDate($0, inSameDayAs: day) }) { return .competitionOff(date: calendar.startOfDay(for: day)) }
             if case .competition = maybe { return maybe }
             return nil
-        case .noGym(_, 1): return maybe
+        case .noGym(_, 1), .busy(_, 1), .time: return maybe
         default: return nil
         }
     }

@@ -213,6 +213,21 @@ final class TellPageTests: XCTestCase {
         let gym = parse("I might not get to the gym today")
         XCTAssertEqual(gym.needs, [], "a gym visit that may not happen was read as a workout that did")
         XCTAssertEqual(offered("I might not get to the gym today"), .noGym(from: day(16), days: 1))
+        for text in ["Maybe no gym tomorrow", "No gym tomorrow maybe", "Might be no gym tomorrow", "Vielleicht kein Gym morgen"] {
+            XCTAssertEqual(parse(text).proposals, [], text)
+            XCTAssertEqual(offered(text), .noGym(from: day(17), days: 1), text)
+        }
+        for text in ["I might not be able to train tomorrow", "I probably can't train tomorrow", "I may not train tomorrow", "Vielleicht kann ich morgen nicht trainieren"] {
+            XCTAssertEqual(parse(text).proposals, [], text)
+            XCTAssertEqual(offered(text), .busy(from: day(17), days: 1), text)
+        }
+        XCTAssertEqual(offered("I might only have 20 minutes today"), .time(day: day(16), minutes: 20))
+        XCTAssertEqual(offered("Maybe I'll train tomorrow instead"), .busy(from: day(16), days: 1))
+        // Certain about the gym: only how long it lasts isn't.
+        XCTAssertFalse(parse("Gym is closed, maybe until Friday").proposals.isEmpty)
+        // The body goes first, whatever is a maybe beside it.
+        XCTAssertTrue(parse("Maybe I can't train because my knee hurts").proposals.contains(.pain(areas: ["knee"], level: "some")))
+        XCTAssertNil(offered("Might not train today, feeling dizzy"))
     }
 
     /// Two possible days, a longer practice, a second fact beside it: nothing certain enough to show.
@@ -278,6 +293,31 @@ final class TellPageTests: XCTestCase {
         for text in ["My legs are sore", "My shoulders are sore", "My little brother is bothering me", "My knee isn't sore anymore", "My quads are sore from squats"] {
             XCTAssertEqual(pain(text), [], text)
         }
+    }
+
+    /// Late, somewhere without anything, or another day: the words athletes really use.
+    func testLateOrAnotherDay() {
+        func off(_ text: String) -> [Date] { parse(text).proposals.compactMap { if case .busy(let from, 1) = $0 { from } else { nil } } }
+        for text in ["Running late", "I'm late", "Sorry I'm running late", "I'm running late for the gym", "Bin spät dran"] {
+            XCTAssertEqual(parse(text).needs.map(\.kind), [.minutesNow], text)
+        }
+        XCTAssertTrue(parse("I'm late for practice").needs.isEmpty, "late for practice says nothing about the workout")
+        let today = parse("Can't train today").proposals
+        for text in ["Move today's workout to tomorrow", "Move my workout to another day", "Postpone my workout", "Can I train tomorrow instead", "I'll train tomorrow instead",
+                     "Push the gym session to tomorrow", "Verschieb mein Workout auf morgen", "Ich trainiere morgen stattdessen"] {
+            XCTAssertEqual(parse(text).proposals, today, text)
+        }
+        XCTAssertEqual(off("Move my workout from Friday to Saturday"), off("Can't train Friday"))
+        for text in ["I won't train tomorrow", "Not training tomorrow", "Ich trainiere morgen nicht"] { XCTAssertEqual(off(text), off("Can't train tomorrow"), text) }
+        for text in ["I'm not training enough", "I won't train legs tomorrow", "I didn't train today"] { XCTAssertEqual(off(text), [], text) }
+        XCTAssertFalse(parse("Not training this week").proposals.isEmpty)
+        // Pain said beside it is still heard.
+        XCTAssertTrue(parse("Move my workout, my back hurts").proposals.contains(.pain(areas: ["back"], level: "some")))
+        for text in ["My lift moved up to 100 kg", "I want to push my lift to 100 kg", "I pushed my workout really hard", "I moved my gym bag", "Don't move my workout",
+                     "Practice moved to tomorrow", "I'll train tonight instead"] {
+            XCTAssertEqual(off(text), [], text)
+        }
+        XCTAssertTrue(parse("I'm at my grandparents without any equipment").proposals.contains { if case .noGym = $0 { true } else { false } })
     }
 
     /// Words that sound like pain and aren't, and somebody else's.

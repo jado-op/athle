@@ -401,7 +401,7 @@ public enum TellParser {
             let playsSomething = TellGuard.matches(sentence, #"\b(we|wir) (\w+ )?(play|race|compete|spielen)\b|\bwe('re| are) (playing|racing)\b|^(play|playing|vs|against|gegen) |\b(kick-?off|kick off|tip-?off|anpfiff|anstoß|double ?-?header|doubleheader)\b|\bscrimmage\b.*\b(against|vs)\b"#)
                 && TellGuard.saysADay(sentence) && !TellGuard.matches(sentence, #"\b(cards|video|fortnite|minecraft|karten|was|were|yesterday|gestern)\b|n't\b|\bnot\b|\bnicht\b"#)
             let playing = kindNamed ?? (playsSomething ? .game : nil)
-            if playing != nil || practiceNamed || TellGuard.mayMissTheGym(sentence), TellGuard.isUnsure(words, sentence) {
+            if playing != nil || practiceNamed || TellGuard.mayMissTheGym(sentence) || TellGuard.maybeAboutTraining(sentence), TellGuard.isUnsure(words, sentence) {
                 guard head == .none else { return }
                 // "I might have hurt my knee at practice": the practice is the maybe, the body is never set aside.
                 setAside(said, sentence, words, emergency: emergency)
@@ -422,6 +422,10 @@ public enum TellParser {
             // The day this part is about: its own, else the one the part before named in the same sentence.
             let carried = lastDays.flatMap { $0.sentence == whole && found == nil && range == nil && listed.isEmpty ? $0.days : nil } ?? []
             let dayHere = found ?? carried.first
+            if let leaving = TellGuard.workoutLeaves(sentence), let day = date(in: leaving), day >= today {
+                result.proposals.append(.busy(from: day, days: 1))
+                return
+            }
             let time = findTime(sentence)
             let corrects = TellGuard.isCorrection(sentence)
             var understood = emergency || (head != .none)
@@ -680,7 +684,7 @@ public enum TellParser {
 
             // Days with no training at all: "can't train Thursday", "rest day tomorrow", "keine Zeit am Freitag".
             let cannotTrain = containsAny(words, sentence, busyWords) || TellGuard.matches(sentence, #"\b(can't|cannot|kann|können)\b[^,;]{0,40}\b(train|work out|nicht trainieren)\b"#) && !TellGuard.matches(sentence, #"\bkann\b[^,;]*(?<!nicht )\btrainieren\b"#)
-            if !hasStatus, !exams, practiceHere == nil, !report, !condition, cannotTrain,
+            if !hasStatus, !exams, practiceHere == nil, !report, !condition, cannotTrain || TellGuard.wontTrain(sentence), !TellGuard.matches(sentence, #"\bnot training (that |very |as |so )?(enough|hard|much|well|properly|right|legs|upper|core|my )"#),
                !containsAny(words, sentence, ["yesterday", "last night", "gestern", "vorgestern", "was a rest day", "war ein ruhetag"]) {
                 for span in spans(1) where span.from >= today { result.proposals.append(.busy(from: span.from, days: span.days)) }
             }
@@ -1222,7 +1226,7 @@ public enum TellParser {
     static let noGymPhrasesBuiltIn = [
         "no gym", "no real gym", "no proper gym", "not a real gym", "don't have a gym", "dont have a gym", "don't have a real gym",
         "dont have a real gym", "do not have a gym", "don't have access to a gym", "no access to a gym", "without a gym", "can't go to the gym",
-        "cant go to the gym", "gym is closed", "gym closed", "no equipment", "without equipment", "no weights", "bodyweight only",
+        "cant go to the gym", "gym is closed", "gym closed", "no equipment", "without equipment", "without any equipment", "don't have any equipment", "don't have equipment", "dont have equipment", "no weights", "bodyweight only",
         "only bodyweight", "just bodyweight", "body weight only", "only my bodyweight", "own bodyweight", "hotel gym",
         "kein gym", "kein richtiges gym", "kein fitnessstudio", "kein studio", "keine geräte", "ohne geräte", "keine hanteln", "nur eigengewicht",
         "mit eigengewicht", "ohne gym", "fitnessstudio zu", "gym zu", "gym hat zu", "studio hat zu",
