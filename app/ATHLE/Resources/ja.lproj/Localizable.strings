@@ -4544,6 +4544,7 @@
 "Not because you saw it often. Ten copies of one post are still one source." = "何度も見たから本当とは限りません。同じ投稿が10回出ても、出どころは1つです。";
 "Not before 13" = "13歳になってから";
 "Not before you're older" = "もう少し大きくなってから";
+"Not certain yet." = "まだ決まっていません。";
 "Not checked in yet" = "まだチェックインしていません";
 "Not counted yet" = "まだカウントされていません";
 "Not counted: under %@ min" = "カウントされません：%@分未満";
@@ -5790,6 +5791,7 @@
 "See Pro" = "Proを見る";
 "See a doctor." = "医師に診てもらってください。";
 "See exercises" = "種目を見る";
+"See how the day would look" = "その日がどうなるか見る";
 "See more" = "もっと見る";
 "See my week" = "週の予定を見る";
 "See the place" = "場所を見る";
@@ -8563,6 +8565,7 @@
 "Your plan is paused. A light workout is optional." = "プランは一時停止中です。軽いワークアウトは任意です。";
 "Your plan is ready." = "プランができました。";
 "Your plan only ever uses what you pick here." = "プランは、ここで選んだものだけを使います。";
+"Your plan stays as it is. Once you know, tell ATHLE." = "プランはそのままです。わかったらATHLEに伝えてください。";
 "Your plan still keeps %@ days between hard leg days." = "それでもプランは、きつい脚の日の間を%@日空けます。";
 "Your plan stops using it." = "プランでは使わなくなります。";
 "Your plan switches to the new sport." = "プランが新しい競技に切り替わります。";

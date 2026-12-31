@@ -238,10 +238,17 @@ Two more on the page "What's different?":
   gym today", and the page asked "How many minutes do you have?" for a workout that can't change any more. Those are gone for today; what
   was already said stays there to be taken back, practice and games can still be changed, and tomorrow offers everything.
 
+- **A maybe gets an answer.** "Practice might be cancelled today" was answered with "ATHLE didn't get that", while "could be", "may be",
+  "wahrscheinlich" and "if it rains" were read as if practice were really off, and "I might not get to the gym" was asked "What did you
+  train?". Now a maybe never becomes a change. Tell says "Not certain yet. No practice", leaves the plan alone and offers the day as it would
+  be, through the same page as every other change. It offers whichever day differs from the plan, and nothing when two days are possible or
+  something else was said with it. **Found on the way, and also on `master`:** "I might have hurt my knee at practice" was set aside as a maybe
+  about practice. Pain is now read first; the athlete still confirms it.
+
 - **What was checked, 31 December (state `f4b8330`, both phone sizes, simulator).** All pictures of the change page, Workout, Home and Tell in
   English, German, very large text and dark, plus Japanese on the small phone: the Workout card right after keeping reads the same as after a
   restart in every look, and Tell's answer is readable. App tests of `e47db71`: 1,705, 4 skipped, 0 failures
-  ([run](https://github.com/jado-op/athle/actions/runs/53028133494)). Apple's check of Home on the usual phone finds no cut-off text, no unnamed
+  ([run](https://github.com/jado-op/athle/actions/runs/53028133494)); tap-through tests of the same state: 50, 25 skipped, 0 failures. Apple's check of Home on the usual phone finds no cut-off text, no unnamed
   or too small button. Its contrast warnings don't hold up (it warns about black on white), so contrast was measured in the pictures: of 948
   texts, those in full view reach about 4.5 : 1 or more; the lower ones are lines passing under the card while scrolling. Not
   checked: VoiceOver used by a person, a real iPhone or Watch, athletes, native readers.

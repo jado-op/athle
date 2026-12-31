@@ -508,6 +508,14 @@ struct TellView: View {
         // Something else in the message was understood: the rest is named, not the whole message.
         if !reasons.isEmpty || !result.conflicts.isEmpty || result.undo || result.redirect != nil {
             notUsed
+        } else if let maybe = justInCase {
+            VStack(alignment: .leading, spacing: Space.m) {
+                Headline([.soft(tr("Not certain yet.")), .soft(" "), .strong(DayChanges.facts(maybe))], size: 28)
+                Button { look(maybe) } label: { HeroCTALabel("See how the day would look") }
+                    .buttonStyle(.primary)
+                    .accessibilityIdentifier("tell-look")
+                hint("Your plan stays as it is. Once you know, tell ATHLE.")
+            }
         } else if !unused.isEmpty, !result.support {
             VStack(alignment: .leading, spacing: Space.s) {
                 Text("ATHLE didn't get that. Nothing was saved. Try one of these:")
@@ -526,6 +534,11 @@ struct TellView: View {
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.ink)
         }
+    }
+
+    /// "Practice might be cancelled": the day as it would be then, through the same page as every change. Never while it stays closed.
+    private var justInCase: [DayChange]? {
+        TellPage.justInCase(result, games: athlete.competitions.map(\.date), hasPractice: { PracticeSchedule.hasPractice(on: $0) }).flatMap { dayChanges([$0]) }
     }
 
     /// §16: a question changes nothing — Campus may have the answer.

@@ -102,6 +102,8 @@ public enum TellParser {
         public var moves: [Move] = []
         /// Sentences left out on purpose, because their meaning could be the reverse. Also in `unread`.
         public var unsure: [String] = []
+        /// What a "maybe" would mean if it came true ("practice might be cancelled today"). Changes nothing: the day can be looked at.
+        public var maybes: [Proposal] = []
         /// What to ask, at most one of each kind.
         public var asks: [Ask] = []
         public var notes: [Note] = []
@@ -262,7 +264,16 @@ public enum TellParser {
         var reading = Reading(now: now, calendar: calendar, locale: locale, result: result)
         for (sentence, whole) in zip(sentences, sameSentence) { reading.read(sentence, in: whole) }
         reading.finish()
-        return reading.result
+        result = reading.result
+        if !result.emergency, !result.support {
+            result.maybes = result.unsure.flatMap { sentence -> [Proposal] in
+                guard let certain = TellGuard.supposed(sentence) else { return [] }
+                // One plain fact about one day, or nothing is offered.
+                let read = parse(certain + ".", now: now, calendar: calendar, locale: locale)
+                return read.proposals.count == 1 && read.unread.isEmpty && read.asks.isEmpty && read.safety == nil ? read.proposals : []
+            }
+        }
+        return result
     }
 
     /// Short days again once spelling is right ("satuday morgn" → "saturday morgen").
@@ -379,8 +390,12 @@ public enum TellParser {
             let playsSomething = TellGuard.matches(sentence, #"\b(we|wir) (\w+ )?(play|race|compete|spielen)\b|\bwe('re| are) (playing|racing)\b|^(play|playing|vs|against|gegen) |\b(kick-?off|kick off|tip-?off|anpfiff|anstoß|double ?-?header|doubleheader)\b|\bscrimmage\b.*\b(against|vs)\b"#)
                 && TellGuard.saysADay(sentence) && !TellGuard.matches(sentence, #"\b(cards|video|fortnite|minecraft|karten|was|were|yesterday|gestern)\b|n't\b|\bnot\b|\bnicht\b"#)
             let playing = kindNamed ?? (playsSomething ? .game : nil)
-            if playing != nil || practiceNamed, TellGuard.isUnsure(words, sentence) {
-                if head == .none { leave(said) }
+            if playing != nil || practiceNamed || TellGuard.mayMissTheGym(sentence), TellGuard.isUnsure(words, sentence) {
+                guard head == .none else { return }
+                // "I might have hurt my knee at practice": the practice is the maybe, the knee is never set aside.
+                let before = (result.proposals.count, result.asks.count)
+                readPain(sentence, words, emergency: emergency, headSaid: false)
+                if before == (result.proposals.count, result.asks.count) { leave(said) }
                 return
             }
             let found = findDate(sentence, words: words, now: now, calendar: calendar, monthFirst: monthFirst)?.day

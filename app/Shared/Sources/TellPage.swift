@@ -199,6 +199,22 @@ public enum TellPage {
         }
     }
 
+    /// "Practice might be cancelled today", alone in the message: the day that would differ from the plan, to look at before anybody
+    /// knows. With practice in the plan that is the day without it, and the other way round. nil: nothing certain enough to show.
+    public static func justInCase(_ reading: TellParser.Result, games: [Date], hasPractice: (Date) -> Bool, calendar: Calendar = .current) -> TellParser.Proposal? {
+        guard reading.maybes.count == 1, reading.unread.count == 1, let maybe = reading.maybes.first, reading.proposals.isEmpty, reading.moves.isEmpty,
+              reading.off.isEmpty, reading.asks.isEmpty, reading.needs.isEmpty, reading.safety == nil, !reading.emergency, !reading.support else { return nil }
+        switch maybe {
+        case .practice(let day, 1, _): return .practice(from: day, days: 1, happening: !hasPractice(day))
+        case .competition(let day, _, _, _), .competitionOff(let day):
+            if games.contains(where: { calendar.isDate($0, inSameDayAs: day) }) { return .competitionOff(date: calendar.startOfDay(for: day)) }
+            if case .competition = maybe { return maybe }
+            return nil
+        case .noGym(_, 1): return maybe
+        default: return nil
+        }
+    }
+
     // MARK: Words
 
     /// Every sentence of the page's rows, in the sport's own words. A row is a fact and one short line; no sentence is built

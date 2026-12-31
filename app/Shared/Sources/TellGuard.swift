@@ -527,11 +527,39 @@ public enum TellGuard {
                               options: .regularExpression) != nil
     }
 
-    /// "Maybe", "might", "Tuesday or Wednesday": not a fact yet.
+    /// "Maybe", "might", "could be cancelled", "off if it rains", "Tuesday or Wednesday": not a fact yet.
     static func isUnsure(_ words: [String], _ sentence: String) -> Bool {
-        !Set(words).isDisjoint(with: ["maybe", "might", "benched", "either", "entweder", "perhaps", "possibly", "probably", "vielleicht", "eventuell", "quizás", "quizá"])
+        !Set(words).isDisjoint(with: ["maybe", "might", "benched", "either", "entweder", "perhaps", "possibly", "probably", "likely", "vielleicht", "eventuell", "wahrscheinlich",
+                                      "womöglich", "könnte", "quizás", "quizá"])
             || matches(sentence, "\\b(" + weekday + "|today|tomorrow|heute|morgen) (or|oder)( on| am)? (" + weekday + "|tomorrow|today|morgen)\\b")
-            || sentence.contains("not sure if") || sentence.contains("don't know if") || sentence.contains("weiß nicht ob") || sentence.contains("weiß nicht, ob")
+            || matches(sentence, maybeVerb) || matches(sentence, weatherClause) || matches(sentence, notKnowing)
+    }
+
+    /// "Could have been harder" looks back and "could be better" wishes: neither is a maybe about the day.
+    private static let maybeVerb = #"\b(may|could)( still| also| even| well)? (be|get|have|not be|not have|not happen)\b(?! (been|better|worse|harder|easier)\b)"#
+    private static let weatherClause = #"\b(if|when|wenn|falls) (it|there's|es) (\w+ )?(rains?|raining|snows?|snowing|storms?|storming|lightning|thunder|regnet|schneit|gewittert|stürmt)\b( (today|tomorrow|tonight|heute|morgen)\b)?"#
+    private static let notKnowing = #"\b(not sure|unsure|don't know|dont know|no idea|ich weiß nicht|weiß nicht|weiß noch nicht|keine ahnung|nicht sicher),? (if|whether|ob)\b"#
+
+    /// "Might not get to the gym": not a workout that was done, and not a day without a gym yet.
+    static func mayMissTheGym(_ sentence: String) -> Bool {
+        matches(sentence, #"\b(might|may|maybe|probably)\b[^,;]{0,12}\b(not|won't|can't)( be able to)? (get|make it|go|come) to (the |a )?gym\b"#)
+    }
+
+    /// The same sentence as if it were certain: "practice might be cancelled today" → "practice is cancelled today". Only so that
+    /// the day can be looked at, never to change anything. nil: there is no maybe that can be taken out ("Tuesday or Wednesday").
+    static func supposed(_ sentence: String) -> String? {
+        var text = sentence
+        for (from, to) in [
+            (weatherClause, " "), (notKnowing, " "),
+            (#"\b(might|may|could)( still| also| even| well)? not (be able to )?(get|make it|go|come) to (the |a )?gym\b"#, "no gym"),
+            (#"\b(might|may|could)( still| also| even| well)? not (happen|take place)\b"#, "is off"),
+            (#"\b(might|may|could)( still| also| even| well)? not be\b"#, "is not"), (#"\b(might|may|could)( still| also| even| well)? not\b"#, "won't"),
+            (#"\b(might|may|could)( still| also| even| well)? (be|get)\b"#, "is"), (#"\b(might|may|could)( still| also| even| well)?\b"#, " "),
+            (#"\bkönnte\b([^,;]*)\bausge?fallen\b"#, "fällt$1aus"),
+            (#"\b(maybe|perhaps|possibly|probably|(most |very )?likely|vielleicht|eventuell|wahrscheinlich|womöglich|quizás|quizá)\b"#, " "),
+        ] { text = replacing(text, from, with: to) }
+        text = replacing(text, #"\s+"#, with: " ").trimmingCharacters(in: CharacterSet(charactersIn: " ,"))
+        return text == sentence || text.isEmpty || isUnsure(TellParser.tokens(text), text) ? nil : text
     }
 
     // MARK: Several changes in one sentence

@@ -4544,6 +4544,7 @@
 "Not because you saw it often. Ten copies of one post are still one source." = "No porque lo hayas visto muchas veces. Diez copias de una publicación siguen siendo una sola fuente.";
 "Not before 13" = "No antes de los 13";
 "Not before you're older" = "Cuando seas mayor";
+"Not certain yet." = "Aún no es seguro.";
 "Not checked in yet" = "Aún sin check-in";
 "Not counted yet" = "Aún sin contar";
 "Not counted: under %@ min" = "No cuenta: menos de %@ min";
@@ -5790,6 +5791,7 @@
 "See Pro" = "Ver Pro";
 "See a doctor." = "Ve a un médico.";
 "See exercises" = "Ver ejercicios";
+"See how the day would look" = "Ver cómo sería el día";
 "See more" = "Ver más";
 "See my week" = "Ver mi semana";
 "See the place" = "Ver el lugar";
@@ -8563,6 +8565,7 @@
 "Your plan is paused. A light workout is optional." = "Tu plan está en pausa. Un entrenamiento ligero es opcional.";
 "Your plan is ready." = "Tu plan está listo.";
 "Your plan only ever uses what you pick here." = "Tu plan solo usa lo que eliges aquí.";
+"Your plan stays as it is. Once you know, tell ATHLE." = "Tu plan sigue igual. Cuando lo sepas, díselo a ATHLE.";
 "Your plan still keeps %@ days between hard leg days." = "Tu plan mantiene igualmente %@ días entre días duros de piernas.";
 "Your plan stops using it." = "Tu plan deja de usarla.";
 "Your plan switches to the new sport." = "Tu plan cambia al nuevo deporte.";

@@ -187,6 +187,55 @@ final class TellPageTests: XCTestCase {
     }
 
     /// "The game is cancelled" without a day takes the next one off, and names it.
+    // MARK: A maybe
+
+    private func offered(_ text: String, practice: Bool = true, games: [Date] = []) -> TellParser.Proposal? {
+        TellPage.justInCase(parse(text), games: games, hasPractice: { _ in practice }, calendar: calendar)
+    }
+
+    /// Nobody knows yet: nothing is saved or asked, and the day that differs from the plan can be looked at.
+    func testAMaybeChangesNothingAndOffersTheOtherDay() {
+        for text in ["Practice might be cancelled today", "Practice could be cancelled today", "Practice may be cancelled today", "Practice is probably off today", "Maybe practice is cancelled",
+                     "Practice is likely cancelled today", "Practice might not happen today", "We might not have practice today", "If it rains practice is off today", "Practice is off if it rains",
+                     "Not sure if practice is on today", "I might not make it to practice today", "Training fällt heute wahrscheinlich aus", "Training könnte heute ausfallen",
+                     "Wenn es regnet fällt das Training heute aus", "Ich weiß nicht ob heute Training ist", "Quizás no hay entrenamiento hoy"] {
+            XCTAssertEqual(parse(text).proposals, [], text)
+            XCTAssertEqual(offered(text), .practice(from: day(16), days: 1, happening: false), text)
+            XCTAssertEqual(offered(text, practice: false), .practice(from: day(16), days: 1, happening: true), text)
+        }
+        XCTAssertEqual(offered("Practice might be cancelled tomorrow"), .practice(from: day(17), days: 1, happening: false))
+        let game = TellParser.Proposal.competition(date: day(19), kind: .game, note: nil, hasTime: false)
+        XCTAssertEqual(offered("We might have a game on Saturday"), game)
+        XCTAssertEqual(offered("Vielleicht haben wir am Samstag ein Spiel"), game)
+        XCTAssertEqual(offered("The game on Saturday might be cancelled", games: [day(19, 16)]), .competitionOff(date: day(19)))
+        // Not in the list: there is no day without it to show.
+        XCTAssertNil(offered("The game on Saturday might be cancelled"))
+        let gym = parse("I might not get to the gym today")
+        XCTAssertEqual(gym.needs, [], "a gym visit that may not happen was read as a workout that did")
+        XCTAssertEqual(offered("I might not get to the gym today"), .noGym(from: day(16), days: 1))
+    }
+
+    /// Two possible days, a longer practice, a second fact beside it: nothing certain enough to show.
+    func testAMaybeThatIsntOnePlainFactOffersNothing() {
+        for text in ["Practice Tuesday or Wednesday", "Practice might be longer today", "Practice might be cancelled today and the gym is closed", "Practice could have been harder today",
+                     "Practice is cancelled today", "Maybe I should drink more"] {
+            XCTAssertNil(offered(text), text)
+        }
+    }
+
+    /// The practice may be a maybe, the body never is.
+    func testPainBesideAMaybeIsNeverSetAside() {
+        func hurts(_ text: String) -> [String] { parse(text).proposals.flatMap { if case .pain(let areas, _) = $0 { areas } else { [String]() } } }
+        for text in ["My knee could be hurt from practice", "I might have hurt my knee at practice", "Vielleicht hab ich mir beim Training das Knie verletzt", "Mein Knie könnte vom Training verletzt sein"] {
+            XCTAssertEqual(hurts(text), ["knee"], text)
+            XCTAssertNil(offered(text), text)
+        }
+        XCTAssertEqual(hurts("My shoulder hurts so I might skip practice today"), ["shoulder"])
+        XCTAssertNil(offered("My shoulder hurts so I might skip practice today"))
+        XCTAssertTrue(parse("I could have a concussion from practice").proposals.contains(.headKnock))
+        XCTAssertNil(offered("I might miss practice today because I'm sick"))
+    }
+
     func testACalledOffGameWithoutADayIsTheNextOne() {
         XCTAssertEqual(changes("The game is cancelled") { $0.games = [.init(date: self.day(26, 15), kind: .game), .init(date: self.day(19, 15), kind: .game)] }.rows, [.competitionOff(date: day(19))])
     }

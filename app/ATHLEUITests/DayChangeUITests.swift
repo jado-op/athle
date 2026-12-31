@@ -163,6 +163,23 @@ final class DayChangeUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter().wait(for: [only], timeout: 20), .completed, "the other answer should stay alone")
     }
 
+    /// "Practice might be cancelled": the other day can be looked at, and closing it leaves everything as it was.
+    func testAMaybeCanBeLookedAtAndSavesNothing() {
+        var app = launch(["-tab", "academy", "-sheet", "tell", "-demo.tellText", "Practice might be cancelled tomorrow."])
+        let look = app.buttons["tell-look"].firstMatch
+        XCTAssertTrue(look.waitForExistence(timeout: 30), "the maybe got no answer; on screen: \(onScreen(app))")
+        screenshot(app, "maybe")
+        for _ in 0..<6 where !look.isHittable { app.swipeUp() }
+        look.tap()
+        let keep = app.buttons["day-change-keep"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: 15), "the preview did not open; on screen: \(onScreen(app))")
+        waitUntilEnabled(keep, "the day as it would be")
+        screenshot(app, "maybe-day")
+        app = launch()
+        XCTAssertTrue(app.descendants(matching: .any)["now.card"].firstMatch.waitForExistence(timeout: 30))
+        XCTAssertFalse(app.buttons["day-change-edit"].firstMatch.exists, "looking saved something")
+    }
+
     private func waitUntilEnabled(_ button: XCUIElement, _ why: String, line: UInt = #line) {
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: button)
         XCTAssertEqual(XCTWaiter().wait(for: [ready], timeout: 40), .completed, "\(why) never came", line: line)

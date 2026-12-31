@@ -11139,5 +11139,8 @@
  "%@. This won't end until about %@.": "%@。このままだと終わるのは%@ごろです。",
  "Make it shorter": "短くする",
  "Keep the workout as it is": "このままにする",
- "How long do you have?": "時間はどのくらいある？"
+ "How long do you have?": "時間はどのくらいある？",
+ "Not certain yet.": "まだ決まっていません。",
+ "See how the day would look": "その日がどうなるか見る",
+ "Your plan stays as it is. Once you know, tell ATHLE.": "プランはそのままです。わかったらATHLEに伝えてください。"
 }
