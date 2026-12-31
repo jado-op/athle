@@ -245,6 +245,13 @@ Two more on the page "What's different?":
   something else was said with it. **Found on the way, and also on `master`:** "I might have hurt my knee at practice" was set aside as a maybe
   about practice. Pain is now read first; the athlete still confirms it.
 
+- **The body is read whatever else the sentence says.** Tell stopped reading as soon as a sentence was about a game, a "no" or a moved
+  practice. "I can't put weight on my foot after the game" and "Practice moved to 7 my knee hurts" got no answer about the foot or the knee,
+  and "My knee hurts when I practice on Mondays" only saved the Mondays. "I can barely walk after practice" got "ATHLE didn't get that". Now the
+  existing pain page opens, or its question "where does it hurt?". "Barely" next to walk, lift or bend no longer counts as "a little" pain;
+  barely walking counts like "can't walk", which already meant "a lot". No new rule about training, and the athlete confirms as before. The
+  same gaps are on `master`: this is safety text reading, so it needs Jacob's recorded OK and a review before it goes there.
+
 - **What was checked, 31 December (state `f4b8330`, both phone sizes, simulator).** All pictures of the change page, Workout, Home and Tell in
   English, German, very large text and dark, plus Japanese on the small phone: the Workout card right after keeping reads the same as after a
   restart in every look, and Tell's answer is readable. App tests of `e47db71`: 1,705, 4 skipped, 0 failures

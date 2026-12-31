@@ -392,12 +392,13 @@ public enum TellParser {
             let playing = kindNamed ?? (playsSomething ? .game : nil)
             if playing != nil || practiceNamed || TellGuard.mayMissTheGym(sentence), TellGuard.isUnsure(words, sentence) {
                 guard head == .none else { return }
-                // "I might have hurt my knee at practice": the practice is the maybe, the knee is never set aside.
-                let before = (result.proposals.count, result.asks.count)
-                readPain(sentence, words, emergency: emergency, headSaid: false)
-                if before == (result.proposals.count, result.asks.count) { leave(said) }
+                // "I might have hurt my knee at practice": the practice is the maybe, the body is never set aside.
+                setAside(said, sentence, words, emergency: emergency)
                 return
             }
+            // "Practice moved to 7, my knee hurts": whatever ends the reading early, the body in the sentence is still read.
+            var bodyRead = false
+            defer { if !bodyRead, head == .none { readPain(sentence, words, emergency: emergency, headSaid: false) } }
             let found = findDate(sentence, words: words, now: now, calendar: calendar, monthFirst: monthFirst)?.day
             // "Friday until Monday", "this weekend", "next week": a span of days. "Tuesday and Thursday": each of them.
             var range = findRange(sentence, words: words, now: now, calendar: calendar, monthFirst: monthFirst)
@@ -479,7 +480,11 @@ public enum TellParser {
             // "We won 3-1", "lost in the final", "came 2nd": how a competition went.
             let outcome = gameOutcome(words, sentence)
             let denied = outcome == nil && TellGuard.resultIsDenied(sentence)
-            if denied, found == nil || (found ?? today) <= today, !practiceNamed { leave(said); return }
+            if denied, found == nil || (found ?? today) <= today, !practiceNamed {
+                bodyRead = true
+                if head == .none { setAside(said, sentence, words, emergency: emergency) } else { leave(said) }
+                return
+            }
 
             // "The game on Saturday got cancelled", "Spiel fällt aus": a competition taken off, never added.
             if kindNamed != nil, TellGuard.cancelIsDenied(sentence) {
@@ -503,7 +508,9 @@ public enum TellParser {
             }
             // A "no" nobody could place: a competition is never added from such a sentence.
             if !called, outcome == nil, !report, kindNamed != nil, !mentionsNoGym(sentence), TellGuard.negates(sentence, TellGuard.event) {
-                if !changed(self) { leave(said) }
+                // "I can't put weight on my foot after the game": the "no" is about the foot.
+                bodyRead = true
+                if !changed(self) { if head == .none { setAside(said, sentence, words, emergency: emergency) } else { leave(said) } }
                 return
             }
             let ahead = days.filter { $0 >= today }
@@ -532,6 +539,7 @@ public enum TellParser {
             }
 
             // Pain: a place, or the question where. A sore or tired muscle isn't pain.
+            bodyRead = true
             readPain(sentence, words, emergency: emergency, headSaid: head != .none)
 
             // How the body feels, what training gave, the athlete's own workout,
@@ -806,6 +814,17 @@ public enum TellParser {
             }
         }
 
+        /// A sentence about practice or a game that changes nothing: not used, unless it says how the body is.
+        private mutating func setAside(_ said: String, _ sentence: String, _ words: [String], emergency: Bool) {
+            let before = (result.proposals.count, result.asks.count)
+            readPain(sentence, words, emergency: emergency, headSaid: false)
+            let tired = fatigue(sentence)
+            for (regions, level) in tired { result.proposals.append(.fatigue(day: today, regions: regions, level: level)) }
+            if tired.isEmpty, let level = tiredAllOver(words, sentence) { ask(.tiredPlace(day: today, level: level)) }
+            if TellGuard.mayBeSick(sentence) { result.proposals.append(.dayStatus("sick", from: today, days: 2)) }
+            if before == (result.proposals.count, result.asks.count) { leave(said) }
+        }
+
         private mutating func readPain(_ sentence: String, _ words: [String], emergency: Bool, headSaid: Bool) {
             if TellGuard.painIsOver(sentence), !headSaid { note(.painOver) }
             guard mentionsPain(sentence, words) else { return }
@@ -826,7 +845,7 @@ public enum TellParser {
                 // Not body words ("that loss hurts", "we got pulled over") are only asked about when they say pain.
                 guard containsAny(words, sentence, ["hurt", "hurts", "hurting", "pain", "painful", "injured", "injury", "sprained", "strained", "torn", "tore", "dislocated", "ache", "aches", "aching",
                                                     "cramp", "cramps", "cramping", "swollen", "swelling", "weh", "schmerz", "schmerzen", "schmerzt", "verletzt", "verletzung", "gezerrt", "zerrung", "geprellt",
-                                                    "prellung", "verstaucht", "umgeknickt", "krampf", "krämpfe", "geschwollen"]),
+                                                    "prellung", "verstaucht", "umgeknickt", "krampf", "krämpfe", "geschwollen"]) || TellGuard.barelyWalks(sentence),
                       !TellGuard.matches(sentence, #"\b(loss|losing|niederlage|feelings|progress|gains|performance|chances|pride|our team|the team|gefühle)\b"#), !emergency else { return }
                 ask(.painPlace(level: level))
                 result.safety = result.safety ?? TellSafety.pain
@@ -2057,8 +2076,12 @@ public enum TellParser {
         // "No pain", "doesn't hurt": not pain — unless something else in the same part does hurt.
         guard !TellGuard.painIsOver(sentence) else { return false }
         if containsAny(words, sentence, painWords) { return true }
+        // "I can barely walk after practice" names no place and no pain: it is asked about. "So sore I could barely walk" is tired.
+        if TellGuard.barelyWalks(sentence), !containsAny(words, sentence, fatigueWords) { return true }
         // "I can barely lift my arm": a place that doesn't work, said without a pain word. Dead legs after practice are tired.
         return TellGuard.matches(sentence, #"\b(can't|cannot|can barely|can hardly|kann kaum|kann nicht)\b[^,;]{0,16}\b(lift|bend|straighten|move|feel|turn|put weight on|step on|heben|beugen|bewegen|strecken|auftreten)\b"#)
+            && !painAreas(words, sentence).isEmpty && !containsAny(words, sentence, fatigueWords)
+            || TellGuard.matches(sentence, #"\b(couldn't|could barely|could hardly|can't even|can't really)\b[^,;]{0,16}\b(lift|bend|straighten|move|feel|turn|put weight on|step on) my\b|\b(kann|konnte)\b[^,;]{0,24}\b(kaum|nicht( mehr| richtig)?) (heben|beugen|bewegen|strecken|belasten|spüren)\b"#)
             && !painAreas(words, sentence).isEmpty && !containsAny(words, sentence, fatigueWords)
             // "Got elbowed in the ribs", "hit my knee on the door", "my ankle feels weird" — but "hit legs yesterday" is a workout.
             || TellGuard.matches(sentence, #"\b(elbowed|kicked|kick|kneed|banged|bumped|smashed|slammed|stubbed|crushed|fell on|landed on|hit|got hit|knock)\b[^,;]{0,12}\b(my|the|in my|on my)\b\s+(\w+\s+)?(knee|knees|ankle|elbow|shin|shins|hand|wrist|finger|thumb|shoulder|foot|toe|hip|rib|ribs|neck|tailbone|kneecap|forearm|thigh|calf|groin|spine)\b"#)
@@ -2081,8 +2104,10 @@ public enum TellParser {
         // "Not too bad", "nicht so schlimm": little, whatever the strong word next to it.
         if TellGuard.matches(sentence, #"\b(not|isn't|nicht)\s+(too |that |so |very |really |sehr |ganz so )?(bad|badly|much|painful|schlimm|stark|viel)\b"#) { return "little" }
         // Whole words: "every time I run" is not "very".
-        if containsAny(words, sentence, lot) { return "lot" }
-        if containsAny(words, sentence, little) { return "little" }
+        if containsAny(words, sentence, lot) || TellGuard.barelyWalks(sentence) { return "lot" }
+        // "I can barely lift my arm" says how little works, not how little it hurts.
+        let hurts = TellGuard.replacing(sentence, #"\b(can|could|kann|konnte)\b[^,;]{0,24}\b(barely|hardly|kaum)\b"#, with: " ")
+        if containsAny(tokens(hurts), hurts, little) { return "little" }
         return "some"
     }
 

@@ -545,6 +545,16 @@ public enum TellGuard {
         matches(sentence, #"\b(might|may|maybe|probably)\b[^,;]{0,12}\b(not|won't|can't)( be able to)? (get|make it|go|come) to (the |a )?gym\b"#)
     }
 
+    /// "I might be too sick for practice": the practice is the maybe. "Might be a sick game" is praise.
+    static func mayBeSick(_ sentence: String) -> Bool {
+        matches(sentence, #"\b(i|i'm|i'll)\b.*\b((too|be|get|getting|am|i'm|feel|feeling) (sick|ill))\b(?! (of|and tired))|\bich\b.*\b(zu krank|krank (bin|werde|bleibe))\b"#)
+    }
+
+    /// "I can barely walk", "I could hardly stand up", "ich kann kaum laufen". "Can't walk to practice" is about the way there.
+    static func barelyWalks(_ sentence: String) -> Bool {
+        matches(sentence, #"\b(i|ich)\b.*\b((can|could|can't|cannot) (barely|hardly|even|really|properly)|kaum|nicht (richtig|mehr)) (walk|stand|laufen|gehen|stehen|auftreten)\b(?! (to|home|over|there|the dog|my|this|that|nach|zu|zum|zur))|\bich kann\b.*\bnicht auftreten\b|\bi (can't|cannot|couldn't) walk\b(?! (to|home|over|there|the dog|my|this|that))"#)
+    }
+
     /// The same sentence as if it were certain: "practice might be cancelled today" → "practice is cancelled today". Only so that
     /// the day can be looked at, never to change anything. nil: there is no maybe that can be taken out ("Tuesday or Wednesday").
     static func supposed(_ sentence: String) -> String? {

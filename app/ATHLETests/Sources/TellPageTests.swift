@@ -234,6 +234,36 @@ final class TellPageTests: XCTestCase {
         XCTAssertNil(offered("My shoulder hurts so I might skip practice today"))
         XCTAssertTrue(parse("I could have a concussion from practice").proposals.contains(.headKnock))
         XCTAssertNil(offered("I might miss practice today because I'm sick"))
+        for text in ["I'm tired so maybe no practice today", "I'm exhausted, might not go to practice", "Ich bin müde, also vielleicht kein Training heute"] {
+            XCTAssertTrue(parse(text).asks.contains { if case .tiredPlace = $0 { true } else { false } }, text)
+        }
+        XCTAssertEqual(parse("I might be too sick for practice today").proposals, [.dayStatus("sick", from: day(16), days: 2)])
+        XCTAssertEqual(parse("That might be a sick game on Saturday").proposals, [])
+    }
+
+    /// Nothing is guessed from "I can barely walk": it is asked where it hurts, like any pain without a place.
+    func testBarelyWalkingIsAskedAbout() {
+        func asked(_ text: String) -> Bool { parse(text).asks.contains { if case .painPlace = $0 { true } else { false } } }
+        for text in ["I can barely walk", "I can barely walk after practice", "I could barely walk after practice today", "I can hardly stand", "I can't walk", "I couldn't walk after the game", "Ich kann kaum laufen", "Ich kann nach dem Spiel nicht auftreten", "Ich kann nicht mehr auftreten"] {
+            XCTAssertTrue(asked(text), text)
+        }
+        for text in ["I can't walk to practice", "I can't stand my coach", "My legs were so sore I could barely walk", "I can walk again", "Ich kann nicht mehr nach Hause laufen", "My coach can barely walk", "My teammate couldn't walk after the game"] {
+            XCTAssertFalse(asked(text), text)
+        }
+    }
+
+    /// A game, a "no" or a moved practice in the same sentence used to end the reading before the body was read.
+    func testTheBodyIsReadWhateverElseTheSentenceSays() {
+        func pain(_ text: String) -> [String] { parse(text).proposals.compactMap { if case .pain(let areas, let level) = $0 { areas.joined(separator: "+") + " " + level } else { nil } } }
+        for (text, wanted) in [("I can't put weight on my foot after the game", "ankle lot"), ("I couldn't move my arm after the game", "arm some"), ("Practice moved to 7 my knee hurts", "knee some"),
+                               ("My knee hurts when I practice on Mondays", "knee some"), ("Ich kann mein Knie kaum beugen", "knee some"),
+                               // How little works isn't how little it hurts.
+                               ("I can barely lift my arm", "arm some"), ("My knee barely hurts", "knee little")] {
+            XCTAssertEqual(pain(text), [wanted], text)
+        }
+        for text in ["My brother might have hurt his knee at practice", "That loss hurt, we never win", "I couldn't lift legs yesterday"] {
+            XCTAssertEqual(pain(text), [], text)
+        }
     }
 
     func testACalledOffGameWithoutADayIsTheNextOne() {
