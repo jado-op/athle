@@ -104,6 +104,36 @@ final class GymFocusTests: XCTestCase {
         }
     }
 
+    /// "Short on time" on workouts the planner really builds, at every point of them: each way is shorter than the one before,
+    /// keeps a main lift that was still to do, and leaves warm-up moves only as the planner would.
+    func testARunningWorkoutCanEndEarlierInThePlannersOrder() {
+        let loaded: (String) -> Bool = { Self.catalogue.item($0).map(SessionDuration.isLoaded) ?? false }
+        for length in GymLength.allCases {
+            for focus in [GymFocus.upper, .lower, .full, .core] {
+                let (decision, session) = build(day(gym: request(focus, length)))
+                let plan = LiveQueue.Plan(session.decision ?? decision)
+                var queue = LiveQueue(items: session.items)
+                XCTAssertEqual(queue.secondsLeft(plan, loaded: loaded), session.duration?.totalSeconds, "\(focus) \(length)")
+                for _ in 0..<80 {
+                    let full = queue.secondsLeft(plan, loaded: loaded)
+                    let lifts = queue.entries.contains { $0.item.block == .primaryStrength && !$0.isClosed }
+                    let choices = queue.shorterMinutes(plan, loaded: loaded)
+                    for minutes in choices {
+                        let way = queue.shortened(to: minutes, plan, loaded: loaded)
+                        XCTAssertLessThan(way.seconds, full)
+                        XCTAssertTrue(way.stays.contains { $0.part == .workout }, "\(focus) \(length)")
+                        if lifts { XCTAssertTrue(way.stays.contains { $0.item.block == .primaryStrength }, "\(focus) \(length)") }
+                        // Never the finisher in the place of strength work that had to give a set.
+                        if way.stays.contains(where: { $0.item.block == .conditioning }) { XCTAssertTrue(way.fewerSets.isEmpty, "\(focus) \(length) \(minutes)") }
+                    }
+                    guard let next = queue.entries.first(where: { !$0.isClosed }) else { break }
+                    queue.log(next.id)
+                }
+                XCTAssertTrue(queue.allClosed)
+            }
+        }
+    }
+
     func testAnchorsStayAcrossSessionsAndAccessoriesRotate() {
         let first = build(day(gym: request(.upper, .standard)), seed: "monday").1
         let later = Calendar.current.date(byAdding: .day, value: 3, to: date)!

@@ -205,6 +205,7 @@
 "%@ more nights and ATHLE knows your usual sleep." = "Mais %@ noites e o ATHLE sabe quanto você costuma dormir.";
 "%@ more rated games and ATHLE looks for what your best games share." = "Mais %@ jogos avaliados e o ATHLE procura o que os seus melhores têm em comum.";
 "%@ more rated practices and ATHLE knows how hard yours usually are." = "Mais %@ treinos avaliados e o ATHLE sabe como os seus costumam ser.";
+"%@ more sets" = "mais %@ séries";
 "%@ more tips" = "mais %@ dicas";
 "%@ more. Last time you did more than planned." = "Mais %@. Da última vez você fez mais que o planejado.";
 "%@ more. Your last two workouts were steady." = "Mais %@. Seus dois últimos treinos foram firmes.";
@@ -475,6 +476,7 @@
 "1 minute" = "1 minuto";
 "1 mobility session" = "1 sessão de mobilidade";
 "1 month" = "1 mês";
+"1 more set" = "mais 1 série";
 "1 more tip" = "mais 1 dica";
 "1 morning" = "1 manhã";
 "1 new lesson left today." = "Hoje resta 1 lição nova.";
@@ -884,6 +886,7 @@
 "About %@" = "Cerca de %@";
 "About %@ min" = "Cerca de %@ min";
 "About %@ min · %@ exercises" = "Cerca de %@ min · %@ exercícios";
+"About %@ min. Done around %@." = "Cerca de %@ min. Termina por volta das %@.";
 "About %@ minutes." = "Cerca de %@ minutos.";
 "About %@ minutes. Up to %@ would fit today; the exercises picked and their rest need less." = "Cerca de %@ minutos. Hoje caberiam até %@; os exercícios escolhidos e seus descansos precisam de menos.";
 "About %@ minutes: " = "Cerca de %@ minutos: ";
@@ -2065,6 +2068,7 @@
 "Do the set, then tap Done. Rest starts by itself. You can swap or skip any exercise." = "Faça a série e toque em Concluído. O descanso começa sozinho. Você pode trocar ou pular qualquer exercício.";
 "Do the skipped exercise" = "Fazer o exercício pulado";
 "Do them from the knees if full push-ups aren't possible yet — and always test the same way." = "Faça com os joelhos apoiados se flexões completas ainda não forem possíveis, e sempre teste do mesmo jeito.";
+"Do this" = "Fazer assim";
 "Do what the card says" = "Faça o que o cartão diz";
 "Do with a coach" = "Fazer com um treinador";
 "Do you feel well again?" = "Você já está bem de novo?";
@@ -3278,6 +3282,7 @@
 "I'm a coach" = "Sou treinador";
 "I'm back" = "Voltei";
 "I'm new to it" = "Sou iniciante";
+"I'm short on time" = "Estou com pouco tempo";
 "I'm sick" = "Estou doente";
 "I'm the athletic trainer" = "Sou o fisioterapeuta / a equipe médica";
 "I'm the best player here." = "Sou o melhor jogador aqui.";
@@ -4188,6 +4193,7 @@
 "More sleep" = "Mais do sono";
 "More strength" = "Mais força";
 "More than 2 years" = "Mais de 2 anos";
+"More time after all? Open one again under All exercises." = "Tem mais tempo, afinal? Abra um de novo em Todos os exercícios.";
 "More time? %@ min" = "Mais tempo? %@ min";
 "More tips" = "Mais dicas";
 "More tomorrow. Read ones stay open." = "Mais amanhã. As lidas continuam abertas.";
@@ -5933,6 +5939,7 @@
 "Short, very hard efforts with long easy recoveries." = "Esforços curtos e muito intensos com recuperações longas e leves.";
 "Short-term fatigue" = "Fadiga de curto prazo";
 "Shorter after short nights" = "Mais curto depois de noites curtas";
+"Shorter now · Undo" = "Mais curto · Desfazer";
 "Shorter today, you slept %@." = "Mais curto hoje, você dormiu %@.";
 "Shorter today, you've slept about %@ a night lately." = "Mais curto hoje, você tem dormido cerca de %@ por noite.";
 "Shorter workouts, so you're fresh to compete." = "Treinos mais curtos, para competir descansado.";
@@ -6937,6 +6944,7 @@
 "The season is where you perform. The off-season is where you improve." = "A temporada é onde você rende. A entressafra é onde você melhora.";
 "The second half of the night breaks up and REM sleep drops." = "A segunda metade da noite fica fragmentada e o sono REM diminui.";
 "The shape" = "A forma";
+"The shortest version takes about %@ min. Done around %@." = "A versão mais curta leva cerca de %@ min. Termina por volta das %@.";
 "The shoulders" = "Os ombros";
 "The simple correct play" = "A jogada simples e correta";
 "The snow icon from December to February" = "O ícone de neve de dezembro a fevereiro";
@@ -7774,6 +7782,7 @@
 "What's going on" = "O que está acontecendo";
 "What's going on?" = "O que está acontecendo?";
 "What's in the tub isn't always what's on the label" = "O que tem no pote nem sempre é o que está no rótulo";
+"What's left takes about %@ min." = "O que falta leva cerca de %@ min.";
 "What's my plan today" = "Qual é meu plano hoje";
 "What's my plan today in ATHLE" = "Qual é meu plano hoje no ATHLE";
 "What's on today, and why — on your Lock Screen." = "O que tem hoje, e por quê, na sua tela de bloqueio.";
@@ -9081,6 +9090,7 @@
 "on-water practice" = "treino na água";
 "one dumbbell" = "um halter";
 "one weight" = "um peso";
+"only %@" = "só %@";
 "out of 10" = "de 10";
 "outer hamstring" = "posterior externo";
 "outer hips" = "quadris externos";

@@ -205,6 +205,7 @@
 "%@ more nights and ATHLE knows your usual sleep." = "あと%@晩で、いつもの睡眠時間がわかります。";
 "%@ more rated games and ATHLE looks for what your best games share." = "あと%@試合を評価すると、よかった試合の共通点を探します。";
 "%@ more rated practices and ATHLE knows how hard yours usually are." = "あと%@回練習を評価すると、いつものきつさがわかります。";
+"%@ more sets" = "あと%@セット";
 "%@ more tips" = "ほかに%@件のヒント";
 "%@ more. Last time you did more than planned." = "%@アップ。前回は予定より多くできました。";
 "%@ more. Your last two workouts were steady." = "%@アップ。直近2回のワークアウトが安定していました。";
@@ -475,6 +476,7 @@
 "1 minute" = "1分";
 "1 mobility session" = "モビリティ1回";
 "1 month" = "1か月";
+"1 more set" = "あと1セット";
 "1 more tip" = "ほかに1件のヒント";
 "1 morning" = "1日分の朝";
 "1 new lesson left today." = "今日の新しいレッスンは残り1つです。";
@@ -884,6 +886,7 @@
 "About %@" = "約%@";
 "About %@ min" = "約%@分";
 "About %@ min · %@ exercises" = "約%@分 · %@種目";
+"About %@ min. Done around %@." = "約%@分。%@ごろに終わります。";
 "About %@ minutes." = "約%@分。";
 "About %@ minutes. Up to %@ would fit today; the exercises picked and their rest need less." = "約%@分。今日は最大%@分まで可能ですが、選んだ種目と休憩はそれより短く済みます。";
 "About %@ minutes: " = "約%@分： ";
@@ -2065,6 +2068,7 @@
 "Do the set, then tap Done. Rest starts by itself. You can swap or skip any exercise." = "セットをやって「完了」をタップ。休憩は自動で始まります。どの種目も入れ替えたり飛ばしたりできます。";
 "Do the skipped exercise" = "とばした種目をやる";
 "Do them from the knees if full push-ups aren't possible yet — and always test the same way." = "通常の腕立て伏せがまだ難しければ、膝をついて行いましょう。そして、テストはいつも同じやり方で。";
+"Do this" = "これでいく";
 "Do what the card says" = "カードに書いてあることをやろう";
 "Do with a coach" = "コーチと一緒に行う";
 "Do you feel well again?" = "もう元気になりましたか？";
@@ -3278,6 +3282,7 @@
 "I'm a coach" = "コーチです";
 "I'm back" = "戻りました";
 "I'm new to it" = "はじめて";
+"I'm short on time" = "時間があまりない";
 "I'm sick" = "体調が悪い";
 "I'm the athletic trainer" = "私はアスレティックトレーナー（医療担当）です";
 "I'm the best player here." = "ここでいちばんうまいのは自分だ。";
@@ -4188,6 +4193,7 @@
 "More sleep" = "睡眠をもっと見る";
 "More strength" = "筋力をもう少し";
 "More than 2 years" = "2年以上";
+"More time after all? Open one again under All exercises." = "やっぱり時間がある？「すべての種目」からまた開けます。";
 "More time? %@ min" = "時間がある？ %@分";
 "More tips" = "もっとコツを見る";
 "More tomorrow. Read ones stay open." = "続きは明日。読んだレッスンはいつでも開けます。";
@@ -5933,6 +5939,7 @@
 "Short, very hard efforts with long easy recoveries." = "短くてとてもきつい全力と、長く楽な回復。";
 "Short-term fatigue" = "短期的な疲労";
 "Shorter after short nights" = "睡眠が短かった後は短めに";
+"Shorter now · Undo" = "短くしました · 取り消す";
 "Shorter today, you slept %@." = "今日は短めに。睡眠は%@だったから。";
 "Shorter today, you've slept about %@ a night lately." = "今日は短めに。最近の睡眠は一晩約%@だから。";
 "Shorter workouts, so you're fresh to compete." = "試合に疲れを残さない短めのワークアウト。";
@@ -6937,6 +6944,7 @@
 "The season is where you perform. The off-season is where you improve." = "シーズンは発揮する場、オフシーズンは伸ばす場。";
 "The second half of the night breaks up and REM sleep drops." = "夜の後半が途切れ、レム睡眠が減ります。";
 "The shape" = "形";
+"The shortest version takes about %@ min. Done around %@." = "いちばん短くても約%@分かかります。%@ごろに終わります。";
 "The shoulders" = "肩";
 "The simple correct play" = "シンプルで正しいプレー";
 "The snow icon from December to February" = "12月から2月までの雪のアイコン";
@@ -7774,6 +7782,7 @@
 "What's going on" = "何が起きているか";
 "What's going on?" = "何が起きていますか？";
 "What's in the tub isn't always what's on the label" = "容器の中身が、ラベルどおりとは限らない";
+"What's left takes about %@ min." = "残りは約%@分です。";
 "What's my plan today" = "今日のプランは";
 "What's my plan today in ATHLE" = "ATHLEで今日のプランは";
 "What's on today, and why — on your Lock Screen." = "今日の予定とその理由を、ロック画面に。";
@@ -9081,6 +9090,7 @@
 "on-water practice" = "水上練習";
 "one dumbbell" = "ダンベル1つ";
 "one weight" = "重り1つ";
+"only %@" = "%@だけ";
 "out of 10" = "10点満点中";
 "outer hamstring" = "外側ハムストリング";
 "outer hips" = "外側の股関節";

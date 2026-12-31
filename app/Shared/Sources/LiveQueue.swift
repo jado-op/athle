@@ -215,3 +215,168 @@ public struct LiveQueue: Equatable, Sendable {
         for id in ids { change(id) { if !$0.setsDone { $0.leftOut = reason } } }
     }
 }
+
+// MARK: - Short on time
+
+/// The bus comes earlier than the workout ends. What goes first is the order the planner itself uses for a day with less time
+/// (`SessionBuilder.fit`), applied to what is still open. It only ever takes away: whole exercises, or a set of the strength
+/// work (never under two). Rest, weight and what is already saved stay as they are, and nothing is deleted: what goes is
+/// skipped like by hand, so the list still opens it.
+extension LiveQueue {
+    /// What the planner knows about this workout and the running list doesn't.
+    public struct Plan: Sendable {
+        /// The light session on the day before a game: its sharp drill outlives the light lift.
+        var isPrimer = false
+        /// Endurance or easy movement is the workout itself here, not its finisher.
+        var keepsConditioning = false
+        var isCore = false
+        var conditioningMinutes: Int?
+
+        public init(_ decision: SessionDecision?) {
+            guard let decision else { return }
+            isPrimer = decision.sessionType == .primer
+            keepsConditioning = [.conditioning, .recovery].contains(decision.sessionType)
+            isCore = decision.gymFocus == .core
+            conditioningMinutes = decision.conditioningMinutes > 0 ? decision.conditioningMinutes : nil
+        }
+    }
+
+    /// The rest of the workout for the minutes there are.
+    public struct Shorter: Equatable, Sendable {
+        public let queue: LiveQueue
+        public let seconds: Int
+        /// False when even the shortest that is still this workout takes longer: said, never hidden.
+        public let fits: Bool
+        /// Still to do, in its order.
+        public let stays: [Entry]
+        /// Was still to do and goes, in its order.
+        public let goes: [Entry]
+        /// Strength work that stays with fewer sets than before.
+        public let fewerSets: Set<Int>
+        public var minutes: Int { max(1, (seconds + 59) / 60) }
+    }
+
+    /// About how long the open rest takes, by the one model every plan uses (`SessionDuration`).
+    public func secondsLeft(_ plan: Plan, loaded: (String) -> Bool) -> Int {
+        let open = entries.filter { !$0.isClosed }
+        let lifted = entries.contains { $0.item.block == .primaryStrength && $0.logged > 0 }
+        let items = open.map { entry in
+            var item = entry.item
+            item.dose.sets = entry.sets - entry.logged
+            // The lighter sets before a heavy lift are behind somebody who has done the first one.
+            if entry.logged > 0 { item.rampSets = 0 }
+            // Not the first lift of the workout any more, only of what is left: one lighter set, like planned.
+            else if item.rampSets == nil, lifted { item.rampSets = 1 }
+            return item
+        }
+        let started = open.filter { $0.logged > 0 }.reduce(0) { $0 + $1.item.restSec }
+        return SessionDuration.of(items, loaded: loaded, conditioningMinutes: plan.conditioningMinutes).totalSeconds + started
+    }
+
+    /// The minutes to choose from: less than what is left takes, and at most one that is too short for this workout (then the
+    /// answer says so). Empty when there is nothing to shorten: an own list or a coach's workout (theirs to cut), or little left.
+    public func shorterMinutes(_ plan: Plan, loaded: (String) -> Bool) -> [Int] {
+        guard hasParts, !allClosed else { return [] }
+        let full = secondsLeft(plan, loaded: loaded)
+        let least = shortened(to: 0, plan, loaded: loaded).seconds
+        guard full - least >= 150 else { return [] }
+        let choices = [5, 10, 15, 20, 30, 45, 60, 75].filter { $0 * 60 < full }
+        let tooShort = choices.filter { $0 * 60 < least }
+        return Array(choices.dropFirst(max(0, tooShort.count - 1)))
+    }
+
+    /// The best use of the minutes there are: the least important goes until it fits, then whatever still fits comes back, the
+    /// most important first.
+    public func shortened(to minutes: Int, _ plan: Plan, loaded: (String) -> Bool) -> Shorter {
+        var queue = self
+        var lighter: Set<SessionBlock> = []
+        var steps: [[Entry]] = []
+        for _ in 0..<64 where queue.secondsLeft(plan, loaded: loaded) > minutes * 60 {
+            let before = queue.entries
+            guard queue.takeLeastImportant(plan, lighter: &lighter) else { break }
+            steps.append(zip(before, queue.entries).filter { $0 != $1 }.map(\.0))
+        }
+        let fits = queue.secondsLeft(plan, loaded: loaded) <= minutes * 60
+        if fits {
+            for step in steps.reversed() {
+                var more = queue
+                for old in step { more.change(old.id) { $0 = Self.back(old, $0) } }
+                if more.secondsLeft(plan, loaded: loaded) <= minutes * 60 { queue = more }
+            }
+        }
+        let pairs = Array(zip(entries, queue.entries))
+        return Shorter(queue: queue, seconds: queue.secondsLeft(plan, loaded: loaded), fits: fits,
+                       stays: queue.entries.filter { !$0.isClosed },
+                       goes: pairs.filter { !$0.isClosed && $1.skipped }.map(\.0),
+                       fewerSets: Set(pairs.filter { !$1.isClosed && $1.sets < $0.sets }.map(\.0.id)))
+    }
+
+    /// One step taken back: a skipped exercise is open again as it is now, a lighter one has its set again.
+    private static func back(_ old: Entry, _ now: Entry) -> Entry {
+        var entry = now
+        if now.skipped, !old.skipped { entry.skipped = false } else { entry.item.dose.sets = max(now.sets, old.sets) }
+        return entry
+    }
+
+    /// One step of the planner's order. `lighter`: the strength work that has given its one set already. False when nothing
+    /// more can go without taking the workout itself away.
+    private mutating func takeLeastImportant(_ plan: Plan, lighter: inout Set<SessionBlock>) -> Bool {
+        // Finished exercises count: with two of three warm-up moves done, the third isn't one of "the last two".
+        func count(_ block: SessionBlock) -> Int { entries.filter { $0.item.block == block && ($0.setsDone || !$0.isClosed) }.count }
+        func lastOpen(_ block: SessionBlock) -> Int? { entries.last { $0.item.block == block && !$0.isClosed }?.id }
+
+        if count(.cooldown) > 1, let id = lastOpen(.cooldown), leave(id) { return true }
+        if plan.isCore, let id = lastOpen(.skill), leave(id) { return true }
+        if let id = entries.first(where: { $0.item.block == .skill && !$0.isClosed && $0.item.dose.kind == "time" && ($0.item.dose.seconds ?? 0) >= 600 })?.id,
+           leave(id) { return true }
+        if count(.accessory) > 2, let id = leastAccessory, leave(id) { return true }
+        if count(.power) > 1, let id = lastOpen(.power), leave(id) { return true }
+        if count(.prep) > 3, let id = lastOpen(.prep), leave(id) { return true }
+        if count(.secondaryStrength) > 1, let id = lastOpen(.secondaryStrength), leave(id) { return true }
+        // The planner puts no finisher on a short strength day (`SessionPlanner`: under 50 minutes), so it goes before the
+        // strength work gives anything.
+        if !plan.keepsConditioning, let id = lastOpen(.conditioning), leave(id) { return true }
+        if count(.accessory) > 1, let id = leastAccessory, leave(id) { return true }
+        for block in [SessionBlock.secondaryStrength, .primaryStrength] where lighter.insert(block).inserted {
+            if oneSetFewer(block) { return true }
+        }
+        if let id = lastOpen(.secondaryStrength), leave(id) { return true }
+        if let id = lastOpen(.power), leave(id) { return true }
+        if count(.prep) > 2, let id = lastOpen(.prep), leave(id) { return true }
+        if let id = leastAccessory, leave(id) { return true }
+        // The athlete's own additions go after ATHLE's smaller work, never before it.
+        if let id = entries.last(where: { $0.item.block == nil && !$0.isClosed })?.id, leave(id) { return true }
+        if plan.isPrimer {
+            if let id = lastOpen(.primaryStrength), leave(id) { return true }
+        } else {
+            if let id = lastOpen(.skill), leave(id) { return true }
+            if count(.primaryStrength) > 1, let id = lastOpen(.primaryStrength), leave(id) { return true }
+        }
+        if count(.mobility) > 1, let id = lastOpen(.mobility), leave(id) { return true }
+        return oneSetFewer(.primaryStrength)
+    }
+
+    /// The pulling that balances the pressing goes last, like in the planner.
+    private var leastAccessory: Int? {
+        let open = entries.filter { $0.item.block == .accessory && !$0.isClosed }
+        return (open.last { !$0.item.rationale.hasPrefix("A bit more pulling than pushing") } ?? open.last)?.id
+    }
+
+    /// Skips it, unless it is the last open exercise of the workout itself: then "Save what I did" is the honest end.
+    private mutating func leave(_ id: Int) -> Bool {
+        guard let entry = entry(id) else { return false }
+        if entry.part == .workout, !entries.contains(where: { $0.id != id && $0.part == .workout && !$0.isClosed }) { return false }
+        skip(id)
+        return true
+    }
+
+    /// One set less on every open exercise of the block, never under two and never under what is saved.
+    private mutating func oneSetFewer(_ block: SessionBlock) -> Bool {
+        var changed = false
+        for entry in entries where entry.item.block == block && !entry.isClosed && entry.sets > max(2, entry.logged + 1) {
+            setSets(entry.id, to: entry.sets - 1)
+            changed = true
+        }
+        return changed
+    }
+}

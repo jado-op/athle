@@ -11125,5 +11125,15 @@
  "1 round": "1 ronda",
  "%@ rounds": "%@ rondas",
  "1 show": "1 concurso",
- "%@ shows": "%@ concursos"
+ "%@ shows": "%@ concursos",
+ "%@ more sets": "%@ series más",
+ "1 more set": "1 serie más",
+ "About %@ min. Done around %@.": "Unos %@ min. Terminas hacia las %@.",
+ "Do this": "Hacer esto",
+ "I'm short on time": "Tengo poco tiempo",
+ "More time after all? Open one again under All exercises.": "¿Al final tienes más tiempo? Vuelve a abrir uno en Todos los ejercicios.",
+ "Shorter now · Undo": "Más corto · Deshacer",
+ "The shortest version takes about %@ min. Done around %@.": "La versión más corta dura unos %@ min. Terminas hacia las %@.",
+ "What's left takes about %@ min.": "Lo que queda dura unos %@ min.",
+ "only %@": "solo %@"
 }

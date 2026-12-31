@@ -136,6 +136,33 @@ final class LivingWeekPicturesUITests: XCTestCase {
         finish(place: "place.gym"); plan("\(name)-4-plan")
     }
 
+    // MARK: Short on time in the middle of a workout
+
+    func testShortOnTime() {
+        let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+        for (name, words, extra) in [("short-en", Words.en, [String]()), ("short-dark", .en, ["-ui.darkMode", "YES"]), ("short-large", .en, large),
+                                     ("short-de", .de, []), ("short-ja", .ja, [])] {
+            app.terminate()
+            app = XCUIApplication()
+            let locale = ["en": "en_US", "de": "de_DE", "ja": "ja_JP"][words.rawValue] ?? "en_US"
+            app.launchArguments = ["-demoData", "-tab", "workout", "-sheet", "live", "-ui.language", words.rawValue,
+                                   "-AppleLanguages", "(\(words.rawValue))", "-AppleLocale", locale] + extra
+            if let zone = env["AOS_TZ"] { app.launchEnvironment["TZ"] = zone }
+            app.launch(); wait(9)
+            // One set first, as somebody in the middle of a workout.
+            tap("live.action"); wait(2); shot("\(name)-0-workout")
+            tapLabel(["en": "Swap or skip", "de": "Geht nicht?", "ja": "替える・とばす"][words.rawValue] ?? ""); wait(1.2)
+            reach("live.shortOnTime"); shot("\(name)-1-door"); tap("live.shortOnTime"); wait(1.6); shot("\(name)-2-question")
+            let choices = buttons().map(\.identifier).filter { $0.hasPrefix("short.") && $0 != "short.accept" }
+            for choice in choices where choice == choices.first || choice == "short.20" || choice == choices.last {
+                tap(choice); wait(0.8); shot("\(name)-3-\(choice.dropFirst(6))")
+            }
+            if choices.contains("short.20") { tap("short.20"); wait(0.6) }
+            if words == .en { pages("\(name)-4-page", 3) }
+            tap("short.accept"); wait(1); shot("\(name)-5-taken")
+        }
+    }
+
     // MARK: Filmed by the workflow
 
     func testFilmNew() {

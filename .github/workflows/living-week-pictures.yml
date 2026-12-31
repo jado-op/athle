@@ -13,6 +13,10 @@ on:
 permissions:
   contents: read
 
+# One walk only, on both phones and without the films; empty = everything.
+env:
+  ONLY: testShortOnTime
+
 concurrency:
   group: living-week-pictures-${{ github.ref }}
   cancel-in-progress: true
@@ -65,6 +69,15 @@ jobs:
               -destination "id=$id" -derivedDataPath build "$@" CODE_SIGNING_ALLOWED=NO | grep -E 'error:|passed|failed|Executed|crash' | tail -40); }
           ALL=ATHLEUITests/LivingWeekPicturesUITests
           BIG=$(phone big iPhone-17-Pro iPhone-16-Pro)
+          if [ -n "${ONLY:-}" ]; then
+            walk "$BIG" -resultBundlePath ../big.xcresult -only-testing:$ALL/$ONLY || FAILED=1
+            xcrun xcresulttool export attachments --path big.xcresult --output-path out/big || FAILED=1
+            xcrun simctl shutdown "$BIG" || true
+            SMALL=$(phone small iPhone-SE-3rd-generation iPhone-13-mini iPhone-17e iPhone-16e)
+            walk "$SMALL" -resultBundlePath ../small.xcresult -only-testing:$ALL/$ONLY || FAILED=1
+            xcrun xcresulttool export attachments --path small.xcresult --output-path out/small || FAILED=1
+            exit $FAILED
+          fi
           for F in New Old; do
             xcrun simctl io "$BIG" recordVideo --codec h264 --force out/film-$F.mp4 & REC=$!
             walk "$BIG" -only-testing:$ALL/testFilm$F || FAILED=1

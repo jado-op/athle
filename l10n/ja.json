@@ -11125,5 +11125,15 @@
  "1 round": "ラウンド1回",
  "%@ rounds": "ラウンド%@回",
  "1 show": "競技会1回",
- "%@ shows": "競技会%@回"
+ "%@ shows": "競技会%@回",
+ "%@ more sets": "あと%@セット",
+ "1 more set": "あと1セット",
+ "About %@ min. Done around %@.": "約%@分。%@ごろに終わります。",
+ "Do this": "これでいく",
+ "I'm short on time": "時間があまりない",
+ "More time after all? Open one again under All exercises.": "やっぱり時間がある？「すべての種目」からまた開けます。",
+ "Shorter now · Undo": "短くしました · 取り消す",
+ "The shortest version takes about %@ min. Done around %@.": "いちばん短くても約%@分かかります。%@ごろに終わります。",
+ "What's left takes about %@ min.": "残りは約%@分です。",
+ "only %@": "%@だけ"
 }

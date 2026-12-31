@@ -131,4 +131,104 @@ final class LiveQueueTests: XCTestCase {
         XCTAssertEqual(q.keptOutCount, 2)
         XCTAssertEqual(q.skippedByChoice.map(\.id), [3])
     }
+
+    // MARK: Short on time
+
+    private func long() -> LiveQueue {
+        LiveQueue(items: [
+            item("w1", sets: 1, .prep), item("w2", sets: 1, .prep), item("w3", sets: 1, .prep), item("w4", sets: 1, .prep),
+            item("jump", sets: 3, .power), item("squat", sets: 4), item("row", sets: 3, .secondaryStrength),
+            item("curl", sets: 3, .accessory), item("raise", sets: 3, .accessory), item("face", sets: 3, .accessory),
+            item("c1", sets: 1, .cooldown), item("c2", sets: 1, .cooldown),
+        ])
+    }
+
+    private func short(_ q: LiveQueue, _ minutes: Int, _ plan: LiveQueue.Plan = .init(nil)) -> LiveQueue.Shorter {
+        q.shortened(to: minutes, plan) { _ in false }
+    }
+    private func slugs(_ entries: [LiveQueue.Entry]) -> [String] { entries.map(\.item.itemSlug) }
+
+    /// The main lift, the last two warm-up moves and one calm end stay, also when no time would be enough.
+    func testTheShortestKeepsTheMainLiftAndItsWarmUp() {
+        let least = short(long(), 0)
+        XCTAssertFalse(least.fits)
+        XCTAssertEqual(slugs(least.stays), ["w1", "w2", "squat", "c1"])
+        XCTAssertEqual(least.queue.entry(5)?.sets, 2)
+        XCTAssertEqual(least.fewerSets, [5])
+        XCTAssertEqual(least.goes.count, 8)
+    }
+
+    /// Every chosen minute is used: more time never means less of the workout, and it ends in time.
+    func testMoreTimeKeepsMoreAndItEndsInTime() {
+        let q = long()
+        let full = q.secondsLeft(.init(nil)) { _ in false }
+        var before = 0
+        for minutes in 1...(full / 60 + 1) {
+            let way = short(q, minutes)
+            if way.fits { XCTAssertLessThanOrEqual(way.seconds, minutes * 60) }
+            XCTAssertGreaterThanOrEqual(way.seconds + 60, before, "\(minutes)")
+            before = way.seconds
+        }
+        XCTAssertEqual(short(q, full / 60 + 1).queue, q, "enough time changes nothing")
+    }
+
+    /// Only ever less: no rest, weight, set or exercise is added, and nothing saved is touched.
+    func testShorterOnlyTakesAwayAndKeepsWhatIsSaved() {
+        var q = long()
+        for id in 0..<5 { q.log(id) }
+        for _ in 0..<4 { q.log(5) }
+        q.log(6)
+        for minutes in 0..<40 {
+            for (old, new) in zip(q.entries, short(q, minutes).queue.entries) {
+                XCTAssertEqual(old.id, new.id)
+                XCTAssertEqual(old.logged, new.logged)
+                XCTAssertEqual(old.item.restSec, new.item.restSec)
+                XCTAssertLessThanOrEqual(new.sets, old.sets)
+                XCTAssertGreaterThanOrEqual(new.sets, new.logged)
+                if old.setsDone { XCTAssertFalse(new.skipped) }
+            }
+        }
+    }
+
+    func testWhatWentCanBeOpenedAgain() {
+        var q = short(long(), 0).queue
+        XCTAssertEqual(q.skippedByChoice.count, 8)
+        XCTAssertTrue(q.select(7))
+        XCTAssertEqual(q.current?.item.itemSlug, "curl")
+    }
+
+    /// Something that hurts, or was skipped by hand, stays out whatever time there is.
+    func testShorterNeverOpensWhatHurtsOrWasSkipped() {
+        var q = long()
+        q.stop(5, hurt: .knee)
+        q.skip(7)
+        for minutes in 0..<40 {
+            let way = short(q, minutes)
+            XCTAssertEqual(way.queue.entry(5)?.hurt, .knee)
+            XCTAssertEqual(way.queue.entry(7)?.skipped, true)
+            XCTAssertTrue(Set(way.stays.map(\.id) + way.goes.map(\.id)).isDisjoint(with: [5, 7]))
+            XCTAssertTrue(way.stays.contains { $0.part == .workout })
+        }
+    }
+
+    func testNoMinutesToChooseWhereNoneIsHonest() {
+        func minutes(_ q: LiveQueue) -> [Int] { q.shorterMinutes(.init(nil)) { _ in false } }
+        XCTAssertFalse(minutes(long()).isEmpty)
+        // An own list or a coach's workout: ATHLE doesn't know what matters in it.
+        XCTAssertEqual(minutes(LiveQueue(items: [item("a", sets: 5, nil), item("b", sets: 5, nil)])), [])
+        // Short already.
+        XCTAssertEqual(minutes(LiveQueue(items: [item("w", sets: 1, .prep), item("a", sets: 2)])), [])
+    }
+
+    /// A long run is the workout itself on a running day, and the finisher on a strength day.
+    func testEnduranceStaysWhereItIsTheWorkout() {
+        var run = item("run", sets: 1, .conditioning)
+        run.dose = Dose(kind: "time", sets: 1, seconds: 1200)
+        let q = LiveQueue(items: [item("w1", sets: 1, .prep), item("a", sets: 4), item("b", sets: 4), run])
+        var plan = LiveQueue.Plan(nil)
+        XCTAssertEqual(slugs(short(q, 0, plan).stays), ["w1", "a"])
+        XCTAssertEqual(slugs(short(q, 16, plan).goes), ["run"])
+        plan.keepsConditioning = true
+        XCTAssertTrue(slugs(short(q, 0, plan).stays).contains("run"))
+    }
 }

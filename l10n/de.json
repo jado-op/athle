@@ -11134,5 +11134,15 @@
  "1 round": "1 Spiel",
  "%@ rounds": "%@ Spiele",
  "1 show": "1 Turnier",
- "%@ shows": "%@ Turniere"
+ "%@ shows": "%@ Turniere",
+ "%@ more sets": "noch %@ Sätze",
+ "1 more set": "noch 1 Satz",
+ "About %@ min. Done around %@.": "Etwa %@ Min. Fertig gegen %@.",
+ "Do this": "So machen",
+ "I'm short on time": "Ich habe wenig Zeit",
+ "More time after all? Open one again under All exercises.": "Doch mehr Zeit? Unter „Alle Übungen“ kannst du eine wieder öffnen.",
+ "Shorter now · Undo": "Jetzt kürzer · Rückgängig",
+ "The shortest version takes about %@ min. Done around %@.": "Die kürzeste Version dauert etwa %@ Min. Fertig gegen %@.",
+ "What's left takes about %@ min.": "Der Rest dauert noch etwa %@ Min.",
+ "only %@": "nur %@"
 }

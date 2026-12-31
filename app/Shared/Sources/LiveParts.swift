@@ -195,7 +195,7 @@ struct LivePainSheet: View {
 
 /// Two taps for "the bench is taken" (CH18). Every row closes the sheet; the workout does the rest.
 struct SwapOrSkipSheet: View {
-    enum Choice: Equatable { case later, swap, lessWeight, fewer, easier(String), skip, hurts }
+    enum Choice: Equatable { case later, swap, lessWeight, fewer, easier(String), skip, shortOnTime, hurts }
 
     let name: String
     /// False for the last exercise of its part: there is nowhere to move it.
@@ -204,6 +204,8 @@ struct SwapOrSkipSheet: View {
     /// The exercise's own easier version, when one is noted and allowed today: slug and name.
     let easier: (slug: String, name: String)?
     let isCoachWorkout: Bool
+    /// The workout can still end earlier in a sensible way (`LiveQueue.shorterMinutes`).
+    var canBeShorter = false
     let onChoice: (Choice) -> Void
     let onClose: () -> Void
     @State private var tooHard = false
@@ -235,6 +237,12 @@ struct SwapOrSkipSheet: View {
                         line
                         row("Skip it today") { onChoice(.skip) }
                         line
+                        if canBeShorter {
+                            // Skipping one by one is what somebody does whose time runs out: here is the whole answer.
+                            row("I'm short on time", opens: true) { onChoice(.shortOnTime) }
+                                .accessibilityIdentifier("live.shortOnTime")
+                            line
+                        }
                         row("Something hurts", opens: true) { onChoice(.hurts) }
                             .padding(.top, Space.l)
                     }
@@ -275,5 +283,132 @@ struct SwapOrSkipSheet: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
+    }
+}
+
+// MARK: - Short on time
+
+/// "How many minutes do you have?" One tap shows what the rest of the workout becomes and when it ends, a second one takes it.
+/// The answers sit at the bottom, where a thumb reaches them. Nothing is picked beforehand and nothing changes before "Do this".
+struct ShortOnTimeSheet: View {
+    let choices: [Int]
+    /// What is left now, in minutes.
+    let minutesLeft: Int
+    /// Rest that is still running comes on top of the time the workout takes.
+    let restSeconds: Int
+    let name: (String) -> String
+    let shortened: (Int) -> LiveQueue.Shorter
+    let onAccept: (Int) -> Void
+    /// Only when something is saved already.
+    let onFinish: (() -> Void)?
+    let onClose: () -> Void
+    @State private var picked: Int?
+    @State private var result: LiveQueue.Shorter?
+    /// Worked out when it was picked: the time doesn't move while somebody reads it.
+    @State private var end = Date.now
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: onClose)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.l) {
+                    ScreenTitle("How many minutes do you have?")
+                    if let result {
+                        answer(result)
+                    } else {
+                        Text(verbatim: tr("What's left takes about \(minutesLeft) min."))
+                            .font(.body)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .pageMargins()
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.l)
+            }
+            .scrollIndicators(.hidden)
+            VStack(alignment: .leading, spacing: Space.m) {
+                WrapLayout(spacing: Space.xs) {
+                    ForEach(choices, id: \.self) { minutes in
+                        Button { pick(minutes) } label: { Chip("\(minutes)", isSelected: picked == minutes) }
+                            .buttonStyle(.pressable)
+                            .accessibilityLabel(tr("\(minutes) min"))
+                            .accessibilityIdentifier("short.\(minutes)")
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Button("Do this") { if let picked { onAccept(picked) } }
+                    .buttonStyle(.primary)
+                    .disabled(picked == nil)
+                    .accessibilityIdentifier("short.accept")
+                if let onFinish, result?.fits == false {
+                    Button("Save what I did", action: onFinish)
+                        .buttonStyle(.secondary)
+                }
+            }
+            .pageMargins()
+            .padding(.top, Space.s)
+            .padding(.bottom, Layout.actionBottom)
+        }
+        .background(AppTheme.background.ignoresSafeArea())
+        .animation(.easeOut(duration: 0.2), value: picked)
+    }
+
+    private func pick(_ minutes: Int) {
+        let answer = shortened(minutes)
+        picked = minutes
+        result = answer
+        end = Date.now.addingTimeInterval(Double(answer.seconds + restSeconds))
+    }
+
+    @ViewBuilder
+    private func answer(_ result: LiveQueue.Shorter) -> some View {
+        let time = DayCard.clock(end)
+        let warmUp = result.stays.filter { $0.part == .warmUp }.count, calm = result.stays.filter { $0.part == .coolDown }.count
+        Text(verbatim: result.fits ? tr("About \(result.minutes) min. Done around \(time).")
+                                   : tr("The shortest version takes about \(result.minutes) min. Done around \(time)."))
+            .font(.title3)
+            .foregroundStyle(AppTheme.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("short.answer")
+        VStack(alignment: .leading, spacing: 0) {
+            if warmUp > 0 { row(AppLanguage.t("Warm-up"), countedNoun(warmUp, "exercise")) }
+            ForEach(result.stays.filter { $0.part == .workout }) { entry in
+                row(name(entry.item.itemSlug), sets(entry, fewer: result.fewerSets.contains(entry.id)))
+            }
+            if calm > 0 { row(AppLanguage.t("Cool-down"), countedNoun(calm, "exercise")) }
+        }
+        if !result.goes.isEmpty {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text(verbatim: tr("Not today: \(result.goes.map { name($0.item.itemSlug) }.joined(separator: ", "))."))
+                Text("More time after all? Open one again under All exercises.")
+            }
+            .font(.subheadline)
+            .foregroundStyle(AppTheme.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func sets(_ entry: LiveQueue.Entry, fewer: Bool) -> String {
+        let left = entry.sets - entry.logged
+        if entry.logged > 0 { return left == 1 ? tr("1 more set") : tr("\(left) more sets") }
+        let text = countedNoun(left, "set")
+        return fewer ? tr("only \(text)") : text
+    }
+
+    private func row(_ title: String, _ detail: String) -> some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.m) {
+                Text(verbatim: title).foregroundStyle(AppTheme.ink).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Text(verbatim: detail).font(.subheadline).foregroundStyle(AppTheme.secondaryText).multilineTextAlignment(.trailing)
+            }
+            .font(.body)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, Space.s)
+            Rectangle().fill(AppTheme.hairline).frame(height: 1)
+        }
+        .accessibilityElement(children: .combine)
     }
 }

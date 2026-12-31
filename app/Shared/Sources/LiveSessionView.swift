@@ -47,6 +47,7 @@ public struct LiveSessionView: View {
         case set(entry: Int, set: SetLog, wasBest: Bool)
         case skip(LiveQueue)
         case later(LiveQueue, name: String)
+        case shorter(LiveQueue)
     }
 
     @Environment(\.modelContext) private var modelContext
@@ -132,6 +133,9 @@ public struct LiveSessionView: View {
     @State private var picker: Picker?
     @State private var showingSwap = false
     @State private var swapChoice: SwapOrSkipSheet.Choice?
+    /// "I'm short on time": the minutes to choose from, worked out when a page that offers it opens.
+    @State private var timeChoices: [Int] = []
+    @State private var showingShort = false
     @State private var painSheet: LivePainSheet.Start?
     /// Picked in the pain sheet; acted on once it has gone.
     @State private var painPicked: PainArea?
@@ -274,12 +278,13 @@ public struct LiveSessionView: View {
             if let entry {
                 SwapOrSkipSheet(name: name(entry.item.itemSlug), canDoLater: queue.laterPosition(entry.id) != nil,
                                 hasWeight: weightKg > 0 && showsWeightRow(entry.item), easier: easierVersion(entry.item),
-                                isCoachWorkout: kind == .coach, onChoice: { swapChoice = $0; showingSwap = false },
+                                isCoachWorkout: kind == .coach, canBeShorter: !timeChoices.isEmpty, onChoice: { swapChoice = $0; showingSwap = false },
                                 onClose: { showingSwap = false })
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
             }
         }
+        .sheet(isPresented: $showingShort) { shortOnTimeSheet }
         .sheet(item: $picker) { purpose in pickerSheet(purpose) }
         .sheet(isPresented: $showingCues) {
             HowToSheet(item: currentItem, planned: entry?.item) { showingCues = false }
@@ -298,10 +303,13 @@ public struct LiveSessionView: View {
         .confirmationDialog(AppLanguage.t(queue.totalLogged > 0 ? "Stop here?" : "Nothing done yet."), isPresented: $showingLeave, titleVisibility: .visible) {
             if queue.totalLogged > 0 {
                 Button("Save what I did") { finishWorkout() }
+                // Whoever leaves early may only have to be somewhere: the rest can be shorter instead of gone.
+                if !timeChoices.isEmpty { Button("I'm short on time") { openShortOnTime() } }
                 // The clock stops at once; the page after the dialog has gone, so it always shows.
                 Button("Something hurts") { cancelHold(); soon { openPain() } }
                 Button("Delete workout", role: .destructive) { soon { askDelete = true } }
             } else {
+                if !timeChoices.isEmpty { Button("I'm short on time") { openShortOnTime() } }
                 Button("Leave", role: .destructive) { discard() }
             }
             Button("Keep going", role: .cancel) {}
@@ -494,7 +502,7 @@ public struct LiveSessionView: View {
                                                  : AnyLayout(HStackLayout(alignment: .top, spacing: Space.m))
         return VStack(spacing: Space.xs) {
             sides {
-                Button { cancelHoldBeforeSwap(); showingSwap = true } label: { sideLabel("Swap or skip") }
+                Button { cancelHoldBeforeSwap(); readTimeChoices(); showingSwap = true } label: { sideLabel("Swap or skip") }
                     .buttonStyle(.pressable)
                     // Its place stays when everything is done; there is nothing left to swap.
                     .opacity(entry.isClosed ? 0 : 1)
@@ -539,7 +547,7 @@ public struct LiveSessionView: View {
     @ViewBuilder
     private func mainButton(_ entry: LiveQueue.Entry) -> some View {
         if allDone {
-            Button("Finish") { tapped { if queue.totalLogged > 0 { finishWorkout() } else { showingLeave = true } } }
+            Button("Finish") { tapped { if queue.totalLogged > 0 { finishWorkout() } else { timeChoices = []; showingLeave = true } } }
                 .buttonStyle(.primary)
         } else if restRemaining > 0 {
             // Quiet on purpose: the strong button never means less rest.
@@ -730,6 +738,7 @@ public struct LiveSessionView: View {
         case .set: help.newToWorkouts && help.finishedWorkouts == 0 && queue.totalLogged == 1 ? tr("First set done · Undo") : tr("Saved · Undo")
         case .skip: tr("Skipped · Undo")
         case .later(_, let name): tr("\(name) comes later · Undo")
+        case .shorter: tr("Shorter now · Undo")
         }
     }
 
@@ -1286,6 +1295,7 @@ public struct LiveSessionView: View {
         endActivity()
         picker = nil
         showingList = false
+        showingShort = false
         stopListening()
     }
 
@@ -1300,7 +1310,7 @@ public struct LiveSessionView: View {
     /// Pain said out loud while another page is open: that page goes first, or the prompt would never show.
     private func overThePage(_ action: @escaping @MainActor () -> Void) {
         cancelHold()
-        guard showingList || showingCues || showingSwap || picker != nil || showingLeave || askDelete || confirm != nil || typing != nil else {
+        guard showingList || showingCues || showingSwap || showingShort || picker != nil || showingLeave || askDelete || confirm != nil || typing != nil else {
             action()
             return
         }
@@ -1308,6 +1318,7 @@ public struct LiveSessionView: View {
         showingCues = false
         swapChoice = nil
         showingSwap = false
+        showingShort = false
         picker = nil
         showingLeave = false
         askDelete = false
@@ -1490,6 +1501,43 @@ public struct LiveSessionView: View {
         offer(.later(before, name: name(slug)))
     }
 
+    // MARK: - Short on time
+
+    private var timePlan: LiveQueue.Plan { LiveQueue.Plan(planned?.decision) }
+    private func isLoaded(_ slug: String) -> Bool { catalogue.item(slug).map(SessionDuration.isLoaded) ?? false }
+
+    /// Never for a coach's workout: what matters most in it is the coach's call.
+    private func readTimeChoices() {
+        timeChoices = kind == .coach || safety?.isBlocked == true ? [] : queue.shorterMinutes(timePlan, loaded: isLoaded)
+    }
+
+    /// The clock stops at once; the page comes after the dialog has gone, so it always shows.
+    private func openShortOnTime() {
+        cancelHold()
+        soon { showingShort = true }
+    }
+
+    private var shortOnTimeSheet: some View {
+        ShortOnTimeSheet(choices: timeChoices, minutesLeft: max(1, (queue.secondsLeft(timePlan, loaded: isLoaded) + 59) / 60),
+                         restSeconds: restRemaining, name: name,
+                         shortened: { queue.shortened(to: $0, timePlan, loaded: isLoaded) },
+                         onAccept: { showingShort = false; shorten(to: $0) },
+                         onFinish: queue.totalLogged > 0 ? { showingShort = false; soon { finishWorkout() } } : nil,
+                         onClose: { showingShort = false })
+            .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
+    }
+
+    /// The rest of the workout for the minutes there are. A rest that is running goes on: it isn't what makes a workout long.
+    private func shorten(to minutes: Int) {
+        guard isTraining, safety?.isBlocked != true else { return }
+        let before = queue
+        queue = queue.shortened(to: minutes, timePlan, loaded: isLoaded).queue
+        guard queue != before else { return }
+        if let entry, entry.isClosed, let next = queue.next(after: nil) { move(to: next.id, keepsRest: true) } else { updateActivity() }
+        offer(.shorter(before))
+    }
+
     /// A running clock ends before a swap, so the pick can't land on the next exercise (B076).
     private func cancelHoldBeforeSwap() { cancelHold() }
 
@@ -1514,6 +1562,7 @@ public struct LiveSessionView: View {
             show(tr("Next: \(valuesText(entry.item))"))
         case .easier(let slug): if let item = catalogue.item(slug) { swap(entry.id, to: item, isEasier: true) }
         case .skip: skipCurrent()
+        case .shortOnTime: showingShort = true
         case .hurts: openPain()
         }
         updateActivity()
@@ -1896,7 +1945,7 @@ public struct LiveSessionView: View {
         guard let step = undo else { return }
         clearUndo()
         switch step {
-        case .skip(let before), .later(let before, _):
+        case .skip(let before), .later(let before, _), .shorter(let before):
             queue = before
             if let id = before.currentID { move(to: id) }
             recheck()
@@ -2022,6 +2071,7 @@ public struct LiveSessionView: View {
         if safety?.isBlocked == true, queue.totalLogged == 0 {
             if session == nil { dismiss() } else { discard() }
         } else {
+            readTimeChoices()
             showingLeave = true
         }
     }
@@ -2038,7 +2088,7 @@ public struct LiveSessionView: View {
     private func finishWorkout() {
         if hold != nil { finishHold(at: .now) }
         stopClocks()
-        guard queue.totalLogged > 0 else { showingLeave = true; return }
+        guard queue.totalLogged > 0 else { timeChoices = []; showingLeave = true; return }
         // From this workout's start, so that its own answer already counts.
         EffortProvenance.markOpenQuestion(session?.startedAt ?? startedAt)
         stage = .effort

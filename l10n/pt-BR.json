@@ -11125,5 +11125,15 @@
  "1 round": "1 rodada",
  "%@ rounds": "%@ rodadas",
  "1 show": "1 prova",
- "%@ shows": "%@ provas"
+ "%@ shows": "%@ provas",
+ "%@ more sets": "mais %@ séries",
+ "1 more set": "mais 1 série",
+ "About %@ min. Done around %@.": "Cerca de %@ min. Termina por volta das %@.",
+ "Do this": "Fazer assim",
+ "I'm short on time": "Estou com pouco tempo",
+ "More time after all? Open one again under All exercises.": "Tem mais tempo, afinal? Abra um de novo em Todos os exercícios.",
+ "Shorter now · Undo": "Mais curto · Desfazer",
+ "The shortest version takes about %@ min. Done around %@.": "A versão mais curta leva cerca de %@ min. Termina por volta das %@.",
+ "What's left takes about %@ min.": "O que falta leva cerca de %@ min.",
+ "only %@": "só %@"
 }
