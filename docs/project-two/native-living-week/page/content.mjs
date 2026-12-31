@@ -61,7 +61,8 @@ export const TABLE = [
   ['What if I change my mind?', 'Back through the pages.', 'Straight to that answer. The rest stays.'],
 ];
 export const DETAILS = [
-  ['The best way to type a week is not to', 'We asked whether this question could be left out. For athletes with a team calendar, it can. Nothing is connected until the plan is built, and Undo takes it all back.', 'big/calendar-4-line'],
+  ['The best way to type a week is not to', 'We asked whether this question could be left out. For athletes with a team calendar, it can. Nothing is connected until the plan is built, and Undo takes it all back.', 'small/calendar-4-line'],
+  ['A skier has races, not games', 'The pages for the calendar counted “4 games” for a ski racer and called every one “Home”, though the calendar never said where. Now each sport reads its own words, and ATHLE says only what it knows.', 'big/calendar-3-found'],
   ['The words you typed are never thrown away', 'If someone types “my head hurts” and goes straight to Continue, ATHLE reads it first. Before the review, that sentence was lost.', 'big/asked-4-head'],
   ['A maybe looks like a maybe', 'While practice days aren’t known, suggested workouts carry a “?” instead of looking settled.', 'big/unsure-2-plan-1'],
   ['“Not right” gives your sentence back', 'Nobody types the whole thing again to fix one day.', 'big/new-07-not-right'],

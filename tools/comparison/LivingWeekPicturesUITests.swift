@@ -252,8 +252,8 @@ final class LivingWeekPicturesUITests: XCTestCase {
         reach("living.try")
         guard tap("living.try") else { return }
         wait(2.5); if let shots { shot("\(shots)-1-open") }
-        // What happens most often: the coach calls practice for today. Then another amount of time on top.
-        if tapLabel("There is training") || tapLabel("There is practice") { wait(3); if let shots { shot("\(shots)-2-changed") } else { wait(1.5) } }
+        // What happens most often: the coach calls practice for today, or calls it off when today has it (the week starts on the real day). Then another amount of time on top.
+        if ["There is training", "There is practice", "Training is off", "Practice is off"].contains(where: { tapLabel($0) }) { wait(3); if let shots { shot("\(shots)-2-changed") } else { wait(1.5) } }
         if let shots, tapLabel("25 minutes") { wait(3); shot("\(shots)-2-minutes") }
         closeSheet(); if let shots { shot("\(shots)-3-week-untouched") }
     }

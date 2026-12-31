@@ -12,8 +12,8 @@ Nothing is on master, released or deployed. Pictures and both films, old and new
 | Logic implemented | Yes |
 | UI implemented | Yes, in seven languages (machine translated) |
 | Interaction verified | In the simulator, by scripted taps |
-| Automated tests passed | On `ae69247`, everything ([run 52777406768](https://github.com/jado-op/athle/actions/runs/52777406768)): Linux checks, 1,658 app tests on the simulator (4 skipped, 0 failures), the Watch build, and the screen tests (18 ran, 25 skipped, 22 of those only make pictures or films). The iPhone build was dropped three times because GitHub had no Mac, then ran |
-| Visually inspected | Every picture and both films of `3a647a6`; of `ae69247` ([run 52777406652](https://github.com/jado-op/athle/actions/runs/52777406652)) both films and the pictures that changed, the two small corrections among them |
+| Automated tests passed | On `810c97b`, everything ([run 52949418813](https://github.com/jado-op/athle/actions/runs/52949418813)): Linux checks, 1,684 app tests on the simulator (4 skipped, 0 failures), the Watch build, and the screen tests (19 passed, 25 skipped, most of those only make pictures or films). **The screen tests needed a second try:** in the first, one tap on Undo after a restart of the app did nothing. Seen once; the app did no work after the tap, so it probably never received it. Not proven. The test now says what was on screen if it happens again |
+| Visually inspected | Every picture and both films of `3a647a6`; later runs: the pictures that changed, last the calendar's of `810c97b` ([run 52949418607](https://github.com/jado-op/athle/actions/runs/52949418607)), not its two films |
 | Accessibility checked | Large text, dark and the smallest iPhone in pictures. **VoiceOver: no** |
 | Device verified | No |
 | Athlete validated | No |
@@ -140,6 +140,20 @@ The slow steps after the plan came from the test Mac: the longest pause in the n
 | On the smallest iPhone the keyboard cut the lower edge of the typing field | The whole field comes into view |
 | `testTellTwoThingsKeepThemThenTakeOneBack` failed again, with the sentence twice in the field | The test's fault, not the app's: launch arguments can't be removed by an app, so a slow start took the words a second time. They now wait like Siri's words, which are removed. The earlier change for this treated a wrong cause and is taken back |
 | The German walk on the small phone stopped halfway | A banner of iOS itself came up during a tap; the repeated walk went through to the plan |
+
+## What the calendar's pictures showed (31 December 2026)
+
+Pictures of `de0dd09` ([run 52940819353](https://github.com/jado-op/athle/actions/runs/52940819353)), every automatic test green ([run 52940819375](https://github.com/jado-op/athle/actions/runs/52940819375)):
+
+| Found | Now |
+| --- | --- |
+| A ski racer's calendar read "4 games (0 away) · 24 practices", with a football pitch as the mark | "4 races · 24 training sessions", with the marks of the week. Every sport counts in its own words, on the Schedule page too |
+| "Home" beside a race, and beside any game whose calendar says nothing about the place | Gone. "Away" is said only where a sport has it and the calendar says so |
+| More than three dates ended in "+1" | "4 races" and the next date; a tap shows them all |
+| Days from the calendar were labelled "You said it" | "Your week" |
+| One exercise was English in the Japanese plan | The app had loaded the live server's older exercise list, whose name the translations had dropped. Translations of texts the content no longer has now stay in the app |
+
+Every correction was looked at again on both phones, in German and in Japanese ([run 52949418607](https://github.com/jado-op/athle/actions/runs/52949418607)). Still so: on the large phone the row "From your calendar" starts half behind Continue and has to be scrolled to; at the largest text size the week page is long and shows little at once. The calendars in these pictures are invented (`SampleCalendars`); the iPhone's own permission question and a real team calendar have not been tried.
 
 ## Known limits
 

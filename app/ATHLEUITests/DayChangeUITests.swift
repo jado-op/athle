@@ -95,7 +95,8 @@ final class DayChangeUITests: XCTestCase {
         XCTAssertTrue(again.waitForExistence(timeout: 30), "after a restart the change can no longer be taken back")
         screenshot(app, "after-restart")
         tapAboveTabBar(again, app)
-        XCTAssertTrue(app.staticTexts["Taken back. Your plan is as it was."].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["Taken back. Your plan is as it was."].waitForExistence(timeout: 20),
+                      "Undo said nothing; it is \(again.exists ? "still there at \(again.frame)" : "gone"); on screen: \(onScreen(app))")
         XCTAssertFalse(again.exists)
     }
 
