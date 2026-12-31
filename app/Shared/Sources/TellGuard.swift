@@ -454,6 +454,9 @@ public enum TellGuard {
     static func wantsShorter(_ sentence: String) -> Bool {
         // "Running late": less time, how much isn't said. "Late for practice" is about practice, not the workout.
         matches(sentence, #"^(sorry |hey |ugh |so )*(i'm |i am |we're |ich bin |bin )?(running |already )?(really |so |very |super |a bit |a little |bit |heute |etwas |zu |viel zu )*(late|spät dran|zu spät)( today| again| heute| for (the |my )?(gym|workout))?$|\bshort on time\b"#)
+            // The day got shorter: practice ran over, or somewhere until a time today.
+            || matches(sentence, #"\b(practice|training) (just )?(ran|went|is running|runs|hat) (really |way |so |a bit |a little )*(long|late|over|länger gedauert|überzogen)( today| tonight| heute)?$|\b(training|practice) hat (heute )?(länger gedauert|überzogen)( heute)?$"#)
+            || matches(sentence, #"^(i'm |i am |ich )?(still )?(stuck|sitze|hänge|stecke)\b[^,;]*\b(until|till|til|bis)( about| around| ca| etwa)? \d{1,2}([:.]\d{2})?( ?(am|pm|uhr|o'clock))?( (in|auf|bei) (der|dem|den) \w+| (im|beim) \w+)?( today| tonight| fest| heute)*$"#)
             || sentence.range(of: #"\b(less|not much|not a lot of|weniger|wenig|kaum|nicht viel|nicht so viel) (time|zeit)\b|\b(don't|dont|do not) have (much|a lot of|lots of) time\b|\b(make|keep|do) (it|this|today|today's workout|the workout) (a bit |a little |much )?short(er)?\b|\b(short|low|tight) on time\b|\b(something|etwas|bitte|mach es|machs) (kürzer|kürzeres|shorter|short|quick)\b"#,
                        options: .regularExpression) != nil
     }

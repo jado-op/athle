@@ -238,12 +238,12 @@ Two more on the page "What's different?":
   gym today", and the page asked "How many minutes do you have?" for a workout that can't change any more. Those are gone for today; what
   was already said stays there to be taken back, practice and games can still be changed, and tomorrow offers everything.
 
-- **Late, without equipment, or another day.** "Running late" and "I'm late" now ask how many minutes there are. "Move today's workout to tomorrow"
+- **Late, without equipment, or another day.** "Running late", "practice ran long" and "I'm stuck at school until 6" now ask how many minutes there are. "Move today's workout to tomorrow"
   and "I'll train tomorrow instead" open the day without a workout, with the days ahead that change: the planner picks the next day that fits,
   which may not be the one named, and nothing is kept before the athlete says so. "I'm at my grandparents without any equipment" is a day
   without a gym. A maybe about the gym, about training at all or about the minutes was offered as a certain change; now it gets the
   "Not certain yet" answer below. "I'm not training enough" no longer clears the day. Engine tests only; not seen on a phone yet. The sentences are
-  ours, not from athletes. Still not understood: "I'm late for practice", "practice ran long", "stuck at school until 6".
+  ours, not from athletes. Still not understood: "I'm late for practice", "practice runs until 8 today".
 - **A maybe gets an answer.** "Practice might be cancelled today" was answered with "ATHLE didn't get that", while "could be", "may be",
   "wahrscheinlich" and "if it rains" were read as if practice were really off, and "I might not get to the gym" was asked "What did you
   train?". Now a maybe never becomes a change. Tell says "Not certain yet. No practice", leaves the plan alone and offers the day as it would

@@ -298,10 +298,12 @@ final class TellPageTests: XCTestCase {
     /// Late, somewhere without anything, or another day: the words athletes really use.
     func testLateOrAnotherDay() {
         func off(_ text: String) -> [Date] { parse(text).proposals.compactMap { if case .busy(let from, 1) = $0 { from } else { nil } } }
-        for text in ["Running late", "I'm late", "Sorry I'm running late", "I'm running late for the gym", "Bin spät dran"] {
+        for text in ["Running late", "I'm late", "Sorry I'm running late", "I'm running late for the gym", "Bin spät dran", "Practice ran long", "Practice is running late today", "I'm stuck at school until 6",
+                     "Training hat heute überzogen", "Ich sitze bis 18 Uhr in der Schule fest"] {
             XCTAssertEqual(parse(text).needs.map(\.kind), [.minutesNow], text)
         }
         XCTAssertTrue(parse("I'm late for practice").needs.isEmpty, "late for practice says nothing about the workout")
+        for text in ["I'm stuck at 60 kg", "Practice ran long yesterday", "Stuck at school until Friday"] { XCTAssertTrue(parse(text).needs.isEmpty, text) }
         let today = parse("Can't train today").proposals
         for text in ["Move today's workout to tomorrow", "Move my workout to another day", "Postpone my workout", "Can I train tomorrow instead", "I'll train tomorrow instead",
                      "Push the gym session to tomorrow", "Verschieb mein Workout auf morgen", "Ich trainiere morgen stattdessen"] {
