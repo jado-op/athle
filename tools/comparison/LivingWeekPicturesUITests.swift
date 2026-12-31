@@ -141,13 +141,13 @@ final class LivingWeekPicturesUITests: XCTestCase {
     func testShortOnTime() {
         let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         for (name, words, extra) in [("short-en", Words.en, [String]()), ("short-dark", .en, ["-ui.darkMode", "YES"]), ("short-large", .en, large),
-                                     ("short-de", .de, []), ("short-ja", .ja, []), ("soon-en", .en, ["-demoPracticeSoon"]), ("soon-de", .de, ["-demoPracticeSoon", "-ui.darkMode", "YES"]),
+                                     ("short-de", .de, []), ("short-ja", .ja, []), ("one-en", .en, ["-sheet", "live"]), ("soon-en", .en, ["-demoPracticeSoon"]), ("soon-de", .de, ["-demoPracticeSoon", "-ui.darkMode", "YES"]),
                                      ("soon-large", .en, large + ["-demoPracticeSoon"])] {
             app.terminate()
             app = XCUIApplication()
             let locale = ["en": "en_US", "de": "de_DE", "ja": "ja_JP"][words.rawValue] ?? "en_US"
-            app.launchArguments = ["-demoData", "-tab", "workout", "-sheet", "live", "-ui.language", words.rawValue,
-                                   "-AppleLanguages", "(\(words.rawValue))", "-AppleLocale", locale] + extra
+            app.launchArguments = ["-demoData", "-tab", "workout", "-ui.language", words.rawValue,
+                                   "-AppleLanguages", "(\(words.rawValue))", "-AppleLocale", locale] + extra + (extra.contains("-sheet") ? [] : ["-sheet", "liveGym"])
             if let zone = env["AOS_TZ"] { app.launchEnvironment["TZ"] = zone }
             app.launch(); wait(9)
             if extra.contains("-demoPracticeSoon") { shot("\(name)-0-said"); tap("live.nextUp"); wait(1.6); shot("\(name)-1-ready"); tap("short.accept"); wait(1); shot("\(name)-2-taken"); continue }

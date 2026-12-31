@@ -957,6 +957,8 @@ public struct LiveSessionView: View {
         } label: {
             Text(verbatim: delta < 0 ? "\u{2212}15 s" : "+15 s")
                 .font(.subheadline.weight(.semibold).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(AppTheme.ink)
                 .padding(.horizontal, Space.s)
                 .frame(minWidth: 60, minHeight: 44)

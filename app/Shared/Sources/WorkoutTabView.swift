@@ -548,7 +548,7 @@ struct WorkoutTabView: View {
             && !now.enoughForToday && !now.cantTrain && now.games.isEmpty && now.open == nil && now.coach == nil && now.status == .normal
     }
 
-    /// `-tab workout -sheet gym|live|preview|week|other|mine|day`.
+    /// `-tab workout -sheet gym|live|liveGym|preview|week|other|mine|day`.
     private func openForScreenshots() {
         guard DemoData.initialTab == .workout, page == nil, liveLaunch == nil else { return }
         switch DemoData.initialSheet {
@@ -562,6 +562,11 @@ struct WorkoutTabView: View {
         case "preview": if let pick { open(.preview(box(pick.session, mode: pick.mode))) }
         case "live":
             if let session = TodayEngine.session(.gymDevelopment, athlete: athlete, sessions: athlete.sessions, catalogue: catalogue, plannedGymDay: true) {
+                liveLaunch = LiveSessionLaunch(planned: session, kind: .gym)
+            }
+        case "liveGym":
+            // An hour for the upper body, the same as picked on the gym page: long enough to run out of time.
+            if let session = TodayEngine.gymPreview(.init(focus: .upper, length: .standard), athlete: athlete, catalogue: catalogue) {
                 liveLaunch = LiveSessionLaunch(planned: session, kind: .gym)
             }
         default: break

@@ -290,7 +290,7 @@ struct SwapOrSkipSheet: View {
 
 /// "How long do you have?" One tap shows what the rest of the workout becomes and when it ends, a second one takes it.
 /// The answers sit at the bottom, where a thumb reaches them. Only a practice or game at a known time picks
-/// minutes beforehand, and nothing changes before "Do this".
+/// minutes beforehand, and nothing changes before "Do this". A workout with only one shorter version shows it instead of asking.
 struct ShortOnTimeSheet: View {
     let choices: [Int]
     /// What is left now, in minutes.
@@ -316,21 +316,20 @@ struct ShortOnTimeSheet: View {
             SheetTopBar(onLeading: onClose)
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.l) {
-                    ScreenTitle("How long do you have?")
+                    ScreenTitle(asks ? "How long do you have?" : "Make it shorter")
                     if let nextUp {
                         Text(verbatim: nextUp)
                             .font(.body)
                             .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    if let result {
-                        answer(result)
-                    } else {
+                    if result == nil || !asks {
                         Text(verbatim: tr("What's left takes about \(minutesLeft) min."))
                             .font(.body)
                             .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    if let result { answer(result) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .pageMargins()
@@ -339,14 +338,16 @@ struct ShortOnTimeSheet: View {
             }
             .scrollIndicators(.hidden)
             VStack(alignment: .leading, spacing: Space.m) {
-                WrapLayout(spacing: Space.xs) {
-                    ForEach(choices, id: \.self) { minutes in
-                        Button { pick(minutes) } label: { Chip(tr("\(minutes) min"), isSelected: picked == minutes) }
-                            .buttonStyle(.pressable)
-                            .accessibilityIdentifier("short.\(minutes)")
+                if asks {
+                    WrapLayout(spacing: Space.xs) {
+                        ForEach(choices, id: \.self) { minutes in
+                            Button { pick(minutes) } label: { Chip(tr("\(minutes) min"), isSelected: picked == minutes) }
+                                .buttonStyle(.pressable)
+                                .accessibilityIdentifier("short.\(minutes)")
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
                 Button("Do this") { if let picked { onAccept(picked) } }
                     .buttonStyle(.primary)
                     .disabled(picked == nil)
@@ -363,8 +364,13 @@ struct ShortOnTimeSheet: View {
         .background(AppTheme.background.ignoresSafeArea())
         .animation(.easeOut(duration: 0.2), value: picked)
         // What ends before practice stands there already; nothing changes before "Do this".
-        .onAppear { if picked == nil, let suggested, choices.contains(suggested) { pick(suggested) } }
+        .onAppear {
+            guard picked == nil else { return }
+            if !asks, let only = choices.first { pick(only) } else if let suggested, choices.contains(suggested) { pick(suggested) }
+        }
     }
+
+    private var asks: Bool { choices.count > 1 }
 
     private func pick(_ minutes: Int) {
         let answer = shortened(minutes)

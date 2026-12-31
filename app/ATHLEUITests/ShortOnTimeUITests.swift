@@ -7,10 +7,10 @@ final class ShortOnTimeUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch(_ more: [String] = []) -> XCUIApplication {
+    private func launch(_ sheet: String = "liveGym", _ more: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.terminate()
-        app.launchArguments = ["-demoData", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "workout", "-sheet", "live"] + more
+        app.launchArguments = ["-demoData", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "workout", "-sheet", sheet] + more
         app.launch()
         return app
     }
@@ -40,10 +40,9 @@ final class ShortOnTimeUITests: XCTestCase {
         if !app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Practice at")).firstMatch.exists {
             XCTAssertFalse(accept.isEnabled, "something is picked before the athlete picked it")
         }
-        // A button is there for what can still be saved: at least one choice, whatever the demo workout is that day.
         let choices = app.buttons.matching(NSPredicate(format: "identifier MATCHES %@", "short\\.[0-9]+"))
-        XCTAssertGreaterThan(choices.count, 0, "no minutes to choose from")
-        choices.element(boundBy: choices.count > 1 ? 1 : 0).tap()
+        XCTAssertGreaterThan(choices.count, 1, "an hour in the gym and no minutes to choose from")
+        choices.element(boundBy: 1).tap()
         XCTAssertTrue(app.staticTexts["short.answer"].firstMatch.waitForExistence(timeout: 10), "picking minutes shows nothing")
         screenshot(app, "picked")
         XCTAssertTrue(accept.isEnabled)
@@ -60,7 +59,7 @@ final class ShortOnTimeUITests: XCTestCase {
     /// Practice in half an hour: ATHLE says it by itself and has what fits ready; one tap takes it, and it isn't said again.
     func testPracticeSoonIsSaidWithWhatFits() throws {
         try XCTSkipIf(Calendar.current.component(.hour, from: .now) >= 22, "half an hour from now has to be today")
-        let app = launch(["-demoPracticeSoon"])
+        let app = launch("liveGym", ["-demoPracticeSoon"])
         let line = app.buttons["live.nextUp"].firstMatch
         XCTAssertTrue(line.waitForExistence(timeout: 40), "the workout runs into practice and nobody says so")
         XCTAssertTrue(line.label.contains("Practice at"), "it doesn't say what comes: \(line.label)")
@@ -73,6 +72,24 @@ final class ShortOnTimeUITests: XCTestCase {
         accept.tap()
         XCTAssertTrue(accept.waitForNonExistence(timeout: 10), "the page doesn't close")
         XCTAssertFalse(line.exists, "answered, and still said")
+    }
+
+    /// A ten-minute workout has one shorter version at most: it is shown, not asked for with a single button.
+    func testAShortWorkoutIsNeverAskedWithOneChoice() throws {
+        let app = launch("live")
+        let swap = app.buttons["Swap or skip"].firstMatch
+        XCTAssertTrue(swap.waitForExistence(timeout: 40), "no workout is open")
+        swap.tap()
+        XCTAssertTrue(app.buttons["Skip it today"].firstMatch.waitForExistence(timeout: 10))
+        let short = app.buttons["live.shortOnTime"].firstMatch
+        try XCTSkipUnless(short.exists, "the demo workout is too short to be shortened today")
+        short.tap()
+        let accept = app.buttons["short.accept"].firstMatch
+        XCTAssertTrue(accept.waitForExistence(timeout: 10), "the page doesn't open")
+        let choices = app.buttons.matching(NSPredicate(format: "identifier MATCHES %@", "short\\.[0-9]+")).count
+        XCTAssertNotEqual(choices, 1, "asked, with one answer to give")
+        if choices == 0 { XCTAssertTrue(accept.isEnabled, "the shorter version isn't ready") }
+        screenshot(app, "one-version")
     }
 
     /// Whoever taps the X may only have to be somewhere.
