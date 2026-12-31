@@ -175,6 +175,18 @@ whoever ran out of time skipped exercises one by one, or left.
 Files: `LiveQueue.swift` (rules, tested on Linux), `ShortOnTimeSheet` in `LiveParts.swift`, `LiveSessionView.swift`, `DayFactsBuilder.starts`,
 `ShortOnTimeUITests.swift`.
 
+What the pictures showed ([first run](https://github.com/jado-op/athle/actions/runs/52963628793), [second run](https://github.com/jado-op/athle/actions/runs/52969352968); two phones, light, dark, large text, German, Japanese):
+
+| What | State |
+| --- | --- |
+| A ten-minute workout asked "How long do you have?" with one answer, "5 min", and then said the shortest takes 6 | One shorter version is shown, not asked for. Seen in the pictures |
+| "-15 s" broke in two at large text | One line. Seen in the pictures |
+| "Practice at 10:07. This takes until about 10:04." doesn't say what the problem is | "This won't end until about 10:04." Not seen on a screen yet |
+| Very large text, small phone: Undo and the rest clock started under the buttons | Undo stands above the buttons, the set or the rest comes before the picture. Not seen on a screen yet |
+
+The first full UI test run failed on all four tests here: the safety tests before them leave the sample athlete ill for the day, and ATHLE rightly starts no
+workout for an ill athlete. The tests now ask for a healthy sample athlete (`-demoWell`, only together with `-demoData`); the safety rule is unchanged.
+
 ## Known limits
 
 - Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page with the days now says where the other sport's days go.

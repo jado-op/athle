@@ -11136,7 +11136,7 @@
  "The shortest version takes about %@ min. Done around %@.": "いちばん短くても約%@分かかります。%@ごろに終わります。",
  "What's left takes about %@ min.": "残りは約%@分です。",
  "only %@": "%@だけ",
- "%@. This takes until about %@.": "%@。このままだと%@ごろまでかかります。",
+ "%@. This won't end until about %@.": "%@。このままだと終わるのは%@ごろです。",
  "Make it shorter": "短くする",
  "Keep the workout as it is": "このままにする",
  "How long do you have?": "時間はどのくらいある？"

@@ -400,7 +400,7 @@
 "%@, today" = "%@, oggi";
 "%@, usually %@" = "%@, di solito %@";
 "%@. Just warm up." = "%@. Solo riscaldamento.";
-"%@. This takes until about %@." = "%@. Questo dura fino alle %@ circa.";
+"%@. This won't end until about %@." = "%@. Questo finisce solo verso le %@.";
 "%@/%@ · %@ kcal" = "%@/%@ · %@ kcal";
 "%@: %@ hard sets this week." = "%@: %@ serie dure questa settimana.";
 "%@: %@ in %@" = "%@: %@ in %@";

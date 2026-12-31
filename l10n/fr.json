@@ -11136,7 +11136,7 @@
  "The shortest version takes about %@ min. Done around %@.": "La version la plus courte dure environ %@ min. Fini vers %@.",
  "What's left takes about %@ min.": "Il reste environ %@ min.",
  "only %@": "seulement %@",
- "%@. This takes until about %@.": "%@. Ceci dure jusqu'à %@ environ.",
+ "%@. This won't end until about %@.": "%@. Ceci ne finit que vers %@.",
  "Make it shorter": "Raccourcir",
  "Keep the workout as it is": "Garder la séance telle quelle",
  "How long do you have?": "Combien de temps as-tu ?"

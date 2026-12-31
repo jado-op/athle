@@ -565,7 +565,7 @@ struct WorkoutTabView: View {
                 liveLaunch = LiveSessionLaunch(planned: session, kind: .gym)
             }
         case "liveGym":
-            // An hour for the upper body, the same as picked on the gym page: long enough to run out of time.
+            // The hour for the upper body from the gym page. The planner still decides: on a practice day it is less than half of that.
             if let session = TodayEngine.gymPreview(.init(focus: .upper, length: .standard), athlete: athlete, catalogue: catalogue) {
                 liveLaunch = LiveSessionLaunch(planned: session, kind: .gym)
             }

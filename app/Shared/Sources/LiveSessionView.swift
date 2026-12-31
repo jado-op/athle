@@ -370,12 +370,14 @@ public struct LiveSessionView: View {
         VStack(alignment: .leading, spacing: Space.s) {
             itemHeader(entry)
             if let nextUp, !nextUpClosed { nextUpLine(nextUp) }
-            figurePanel(entry, picture: picture)
+            // At the largest text sizes the picture pushed the reps and the rest clock under the buttons: there it comes after them.
+            if !typeSize.isAccessibilitySize { figurePanel(entry, picture: picture) }
             statusCard(entry)
             if editingDose, !allDone, hold == nil, !findsWeight(entry) {
                 doseControls(entry.item)
                     .transition(.moving(.opacity.combined(with: .move(edge: .top))))
             }
+            if typeSize.isAccessibilitySize { figurePanel(entry, picture: picture) }
         }
         .pageMargins()
         .padding(.bottom, Space.xs)
@@ -507,6 +509,8 @@ public struct LiveSessionView: View {
         let sides = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
                                                  : AnyLayout(HStackLayout(alignment: .top, spacing: Space.m))
         return VStack(spacing: Space.xs) {
+            // Above the others, so nothing moves under a finger while it is there.
+            if typeSize.isAccessibilitySize { undoPill.frame(maxWidth: .infinity, alignment: .leading) }
             sides {
                 Button { cancelHoldBeforeSwap(); readTimeChoices(); showingSwap = true } label: { sideLabel("Swap or skip") }
                     .buttonStyle(.pressable)
@@ -531,6 +535,7 @@ public struct LiveSessionView: View {
                 .buttonStyle(.pressable)
                 .accessibilityIdentifier("live.hurts")
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             mainButton(entry)
                 .opacity(actionDimmed ? 0.5 : 1)
                 .accessibilityIdentifier("live.action")
@@ -729,14 +734,20 @@ public struct LiveSessionView: View {
                 if let entry { SetMarks(done: entry.logged, sets: entry.sets) }
             }
             Spacer(minLength: 0)
-            if let undo {
-                Button { undoLast() } label: { pill { Text(verbatim: undoText(undo)).multilineTextAlignment(.leading) } }
-                    .buttonStyle(.pressable)
-                    .transition(.opacity)
-                    .accessibilityIdentifier("live.undo")
-            }
+            // At the largest text sizes the card can start under the buttons: there Undo stands with them (`bottomBar`).
+            if !typeSize.isAccessibilitySize { undoPill }
         }
         .animation(.easeInOut(duration: 0.2), value: undo != nil)
+    }
+
+    @ViewBuilder
+    private var undoPill: some View {
+        if let undo {
+            Button { undoLast() } label: { pill { Text(verbatim: undoText(undo)).multilineTextAlignment(.leading) } }
+                .buttonStyle(.pressable)
+                .transition(.opacity)
+                .accessibilityIdentifier("live.undo")
+        }
     }
 
     private func undoText(_ undo: Undo) -> String {
@@ -1542,7 +1553,7 @@ public struct LiveSessionView: View {
         HStack(alignment: .center, spacing: Space.xs) {
             Button { cancelHoldBeforeSwap(); readTimeChoices(); showingShort = true } label: {
                 VStack(alignment: .leading, spacing: Space.xxs) {
-                    Text(verbatim: tr("\(nextUpWords(next)). This takes until about \(DayCard.clock(next.end))."))
+                    Text(verbatim: tr("\(nextUpWords(next)). This won't end until about \(DayCard.clock(next.end))."))
                         .foregroundStyle(AppTheme.secondaryText)
                     Text("Make it shorter")
                         .fontWeight(.semibold)

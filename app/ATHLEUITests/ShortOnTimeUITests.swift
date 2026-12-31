@@ -42,7 +42,7 @@ final class ShortOnTimeUITests: XCTestCase {
             XCTAssertFalse(accept.isEnabled, "something is picked before the athlete picked it")
         }
         let choices = app.buttons.matching(NSPredicate(format: "identifier MATCHES %@", "short\\.[0-9]+"))
-        XCTAssertGreaterThan(choices.count, 1, "an hour in the gym and no minutes to choose from")
+        XCTAssertGreaterThan(choices.count, 1, "a gym session and no minutes to choose from")
         choices.element(boundBy: 1).tap()
         XCTAssertTrue(app.staticTexts["short.answer"].firstMatch.waitForExistence(timeout: 10), "picking minutes shows nothing")
         screenshot(app, "picked")
@@ -57,9 +57,9 @@ final class ShortOnTimeUITests: XCTestCase {
         XCTAssertGreaterThan(choices.count, 0, "taking it back didn't bring the workout back")
     }
 
-    /// Practice in half an hour: ATHLE says it by itself and has what fits ready; one tap takes it, and it isn't said again.
+    /// Practice in twenty minutes: ATHLE says it by itself and has what fits ready; one tap takes it, and it isn't said again.
     func testPracticeSoonIsSaidWithWhatFits() throws {
-        try XCTSkipIf(Calendar.current.component(.hour, from: .now) >= 22, "half an hour from now has to be today")
+        try XCTSkipIf(Calendar.current.component(.hour, from: .now) >= 22, "practice and its end have to be today")
         let app = launch("liveGym", ["-demoPracticeSoon"])
         let line = app.buttons["live.nextUp"].firstMatch
         XCTAssertTrue(line.waitForExistence(timeout: 40), "the workout runs into practice and nobody says so")
@@ -73,6 +73,21 @@ final class ShortOnTimeUITests: XCTestCase {
         accept.tap()
         XCTAssertTrue(accept.waitForNonExistence(timeout: 10), "the page doesn't close")
         XCTAssertFalse(line.exists, "answered, and still said")
+    }
+
+    /// At the largest text sizes the card can start under the buttons: Undo stands with them and can be tapped at once.
+    func testUndoIsInReachWithVeryLargeText() {
+        let app = launch("liveGym", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        let action = app.buttons["live.action"].firstMatch
+        XCTAssertTrue(action.waitForExistence(timeout: 40), "no workout is open")
+        openFromSwap(app)
+        app.buttons.matching(NSPredicate(format: "identifier MATCHES %@", "short\\.[0-9]+")).firstMatch.tap()
+        app.buttons["short.accept"].firstMatch.tap()
+        let undo = app.buttons["live.undo"].firstMatch
+        XCTAssertTrue(undo.waitForExistence(timeout: 5), "a shorter workout can't be taken back")
+        XCTAssertTrue(undo.isHittable, "Undo is there and can't be tapped")
+        XCTAssertLessThanOrEqual(undo.frame.maxY, action.frame.minY, "Undo lies on the button")
+        screenshot(app, "undo-large-text")
     }
 
     /// A ten-minute workout has one shorter version at most: it is shown, not asked for with a single button.

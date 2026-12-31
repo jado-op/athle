@@ -11145,7 +11145,7 @@
  "The shortest version takes about %@ min. Done around %@.": "Die kürzeste Version dauert etwa %@ Min. Fertig gegen %@.",
  "What's left takes about %@ min.": "Der Rest dauert noch etwa %@ Min.",
  "only %@": "nur %@",
- "%@. This takes until about %@.": "%@. Das hier dauert bis etwa %@.",
+ "%@. This won't end until about %@.": "%@. Das hier geht noch bis etwa %@.",
  "Make it shorter": "Kürzer machen",
  "Keep the workout as it is": "Workout so lassen",
  "How long do you have?": "Wie lange hast du Zeit?"

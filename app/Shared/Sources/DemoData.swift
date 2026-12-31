@@ -180,9 +180,9 @@ public enum DemoData {
     /// athlete is already there.
     private static func practiceToday(now: Date, calendar: Calendar) {
         let today = calendar.component(.weekday, from: now)
-        // Half an hour from now, for a workout that would run into it.
+        // Twenty minutes from now, for a workout that would run into it.
         if ProcessInfo.processInfo.arguments.contains("-demoPracticeSoon") {
-            let start = calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now) + 30
+            let start = calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now) + 20
             PracticeSchedule.weekdays.insert(today)
             PracticeTimes.all[today] = PracticeTime(start: min(start, 23 * 60 + 58), end: min(start + 90, 23 * 60 + 59))
             return
