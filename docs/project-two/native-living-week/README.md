@@ -3,7 +3,7 @@
 Project 2C, asked for by Dominik on 30 December 2026. Branch `claude/project-2c-native-living-week`, from the approved [foundation](../../FOUNDATION.md).
 The behaviour was worked out in a browser ([2B](../living-week/README.md)); here it is rebuilt for a real iPhone, not copied.
 
-**State (30 December 2026):** the whole way from the first page to Home works in the iPhone simulator, behind a switch that is **off**.
+**State (31 December 2026):** the whole way from the first page to Home works in the iPhone simulator, behind a switch that is **off**.
 Nothing is on master, released or deployed. Pictures and both films, old and new for the same invented ski racer:
 [private page](https://claude.ai/artifact/V7kHuBod2zaE23KnvHshCU), its source is in [page/](page/).
 
@@ -12,7 +12,7 @@ Nothing is on master, released or deployed. Pictures and both films, old and new
 | Logic implemented | Yes |
 | UI implemented | Yes, in seven languages (machine translated) |
 | Interaction verified | In the simulator, by scripted taps |
-| Automated tests passed | On `810c97b`, everything ([run 52949418813](https://github.com/jado-op/athle/actions/runs/52949418813)): Linux checks, 1,684 app tests on the simulator (4 skipped, 0 failures), the Watch build, and the screen tests (19 passed, 25 skipped, most of those only make pictures or films). **The screen tests needed a second try:** in the first, one tap on Undo after a restart of the app did nothing. Seen once; the app did no work after the tap, so it probably never received it. Not proven. The test now says what was on screen if it happens again |
+| Automated tests passed | On `e31521c`, everything ([run 52981904170](https://github.com/jado-op/athle/actions/runs/52981904170)): Linux checks, 1,694 app tests on the simulator (4 skipped, 0 failures), the Watch build, and the screen tests (24 passed, 25 skipped, most of those only make pictures or films). After it came only the ten-minute correction (`33c5ce3`): [run 52988578560](https://github.com/jado-op/athle/actions/runs/52988578560). Before that, on `810c97b`, everything ([run 52949418813](https://github.com/jado-op/athle/actions/runs/52949418813)): Linux checks, 1,684 app tests on the simulator (4 skipped, 0 failures), the Watch build, and the screen tests (19 passed, 25 skipped, most of those only make pictures or films). **The screen tests needed a second try:** in the first, one tap on Undo after a restart of the app did nothing. Seen once; the app did no work after the tap, so it probably never received it. Not proven. The test now says what was on screen if it happens again |
 | Visually inspected | Every picture and both films of `3a647a6`; later runs: the pictures that changed, last the calendar's of `810c97b` ([run 52949418607](https://github.com/jado-op/athle/actions/runs/52949418607)), not its two films |
 | Accessibility checked | Large text, dark and the smallest iPhone in pictures. **VoiceOver: no** |
 | Device verified | No |
@@ -182,8 +182,9 @@ What the pictures showed ([first run](https://github.com/jado-op/athle/actions/r
 | A ten-minute workout asked "How long do you have?" with one answer, "5 min", and then said the shortest takes 6 | One shorter version is shown, not asked for. Seen in the pictures |
 | "-15 s" broke in two at large text | One line. Seen in the pictures |
 | "Practice at 10:07. This takes until about 10:04." doesn't say what the problem is | "This won't end until about 10:04." [Seen in the pictures](https://github.com/jado-op/athle/actions/runs/52981903978), English and German |
-| Practice at 10:14, and the version that was ready ended "around 10:14" | The ready version leaves the same ten minutes the warning is about. Tested, not seen on a screen yet |
-| Very large text, small phone: Undo and the rest clock started under the buttons | Undo stands above the buttons, the set comes before the picture. Seen in the pictures; the rest clock itself was not photographed |
+| Practice at 10:14, and the version that was ready ended "around 10:14" | The ready version leaves the same ten minutes the warning is about. [Seen in the pictures](https://github.com/jado-op/athle/actions/runs/52988578600): practice at 10:02, done around 9:51 |
+| Very large text, small phone, while the practice line shows: the reps are half hidden until the page is scrolled or the line is put away | Open. Accepted for now: the line is said once, and what to do about it is in view |
+| Very large text, small phone: Undo and the rest clock started under the buttons | Undo stands above the buttons, the set comes before the picture. Seen in the pictures, the rest clock too |
 
 The first full UI test run failed on all four tests here: the safety tests before them leave the sample athlete ill for the day, and ATHLE rightly starts no
 workout for an ill athlete. The tests now ask for a healthy sample athlete (`-demoWell`, only together with `-demoData`); the safety rule is unchanged.
