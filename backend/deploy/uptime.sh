@@ -8,7 +8,8 @@ set -u
 OPS=/root/.config/fitness-ops
 TO=$(cat "$OPS/alert-email")
 STATE="$OPS/uptime-state"
-URL=https://api.lejacob.dev/athle/health
+# /ready asks the database too; /health only says the process is up.
+URL=https://api.lejacob.dev/athle/ready
 mail() {
   printf 'From: ATHLE monitor <noreply@lejacob.dev>\nTo: %s\nSubject: %s\n\n%s\n' "$TO" "$1" "$2" | /usr/sbin/sendmail -t -f noreply@lejacob.dev
 }

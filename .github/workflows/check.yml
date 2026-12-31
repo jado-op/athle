@@ -29,7 +29,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24' # the same as backend/Dockerfile
 
       - name: Backend tests
         working-directory: backend

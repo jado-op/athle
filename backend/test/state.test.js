@@ -134,6 +134,43 @@ test('state: bad keys, missing timestamps and anonymous requests are refused', a
   }
 });
 
+test('state: one document that is too large leaves the others alone', async () => {
+  const prisma = signedUp(fakePrisma());
+  const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));
+  try {
+    const put = (states) => fetch(`${url}/sync/state`, { method: 'PUT', headers: auth('athlete-1'), body: JSON.stringify({ states }) });
+    const updatedAt = '2026-09-25T10:00:00.000Z';
+    const big = { value: 'x'.repeat(600 * 1024), updatedAt };
+    const res = await put({ sports: { value: 1, updatedAt }, campus: big });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.deepEqual(body.errors, { campus: 'value_too_large' });
+    assert.deepEqual(Object.keys(body.states), ['sports']);
+    assert.equal(prisma._states.has('athlete-1|campus'), false);
+    assert.equal((await put({ campus: big })).status, 400, 'nothing valid in it');
+    // More than 1 MB together, each within its own limit.
+    const doc = { value: 'x'.repeat(400 * 1024), updatedAt };
+    assert.equal((await put({ a: doc, b: doc, c: doc, d: doc })).status, 200);
+    assert.equal((await fetch(`${url}/sync/state`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: '{' })).status, 401, 'signed in before the body is read');
+  } finally {
+    await close();
+  }
+});
+
+test('state: a phone clock in the future is stored as now and locks nobody out', async () => {
+  const prisma = signedUp(fakePrisma());
+  const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));
+  try {
+    const put = (value, at) => fetch(`${url}/sync/state`, { method: 'PUT', headers: auth('athlete-1'), body: JSON.stringify({ states: { campus: { value, updatedAt: new Date(at).toISOString() } } }) }).then((r) => r.json());
+    const first = await put('ahead', Date.now() + 86_400_000);
+    assert.ok(Date.parse(first.states.campus.updatedAt) <= Date.now());
+    const second = await put('right clock', Date.now() + 1000);
+    assert.equal(second.states.campus.value, 'right clock');
+  } finally {
+    await close();
+  }
+});
+
 test('state: deleting a document removes it for real, only the owner\'s', async () => {
   const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));

@@ -1,10 +1,10 @@
-# Node 20 per §3 — the stack shape that is already proven end to end.
+# Node 24 LTS (security fixes until April 2028). Node 20 gets none since April 2026.
 #
 # Build context is the REPO ROOT (see docker-compose.yml), not backend/,
 # specifically so this stage can reach the sibling content/ directory to
 # build the packs it serves — §3's "content packs" responsibility needs the
 # actual pack files, not just the route that serves them.
-FROM node:20-bookworm-slim AS content-packs
+FROM node:24-bookworm-slim AS content-packs
 
 WORKDIR /content
 COPY content/package.json content/package-lock.json ./
@@ -16,7 +16,7 @@ COPY app/Shared/Sources/ /app/Shared/Sources/
 RUN npm run build
 
 
-FROM node:20-bookworm-slim AS deps
+FROM node:24-bookworm-slim AS deps
 
 WORKDIR /app
 RUN apt-get update \
@@ -30,7 +30,7 @@ COPY backend/prisma ./prisma
 RUN npx prisma generate
 
 
-FROM node:20-bookworm-slim AS runtime
+FROM node:24-bookworm-slim AS runtime
 
 WORKDIR /app
 RUN apt-get update \

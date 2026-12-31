@@ -80,17 +80,7 @@ export function authRouter({
     const { birthDate, authorizationCode, athleteId: proposedId, consent, region } = req.body ?? {};
     let athlete = await prisma.athlete.findUnique({ where: { appleUserId: sub } });
 
-    // Under 16 in the EU/EEA/CH (the phone's region, which the app sends): no account and
-    // no sign-in without a parent's yes (GDPR Art. 8). The app already holds everything
-    // back until then; this is the server not trusting the client on it. Same answer
-    // as the app's own hold-back (451 parent_consent_needed).
-    const knownBirth = athlete?.birthDate ?? (typeof birthDate === 'string' && !Number.isNaN(Date.parse(birthDate)) ? new Date(birthDate) : null);
-    if (knownBirth && needsParentConsent(knownBirth, region)
-      && !(await hasParentConsent(prisma, consent, athlete?.id ?? null))) {
-      res.status(451).json({ error: 'parent_consent_needed' });
-      return;
-    }
-
+    let parsedBirthDate = null;
     if (!athlete) {
       // §2: the age gate happens client-side before an account is ever
       // created, so a first sign-in always carries the athlete's birth date.
@@ -100,7 +90,7 @@ export function authRouter({
         res.status(400).json({ error: 'missing_birth_date' });
         return;
       }
-      const parsedBirthDate = new Date(birthDate);
+      parsedBirthDate = new Date(birthDate);
       const age = ageInYears(parsedBirthDate);
       if (age < 13) {
         // §2/§23: under-13 has no account path in this app at all. The
@@ -110,6 +100,24 @@ export function authRouter({
         res.status(403).json({ error: 'under_minimum_age' });
         return;
       }
+    }
+
+    // Under 16 in the EU/EEA/CH (the phone's region, which the app sends): no account and
+    // no sign-in without a parent's yes (GDPR Art. 8). The app already holds everything
+    // back until then; this is the server not trusting the client on it. Same answer
+    // as the app's own hold-back (451 parent_consent_needed).
+    const knownBirth = athlete?.birthDate ?? parsedBirthDate;
+    // An app that sends no region: Cloudflare's country for this request (read here, never stored). A new account
+    // with neither is held back too, so leaving the region out is no way around the question. An existing account
+    // was checked when it was made and isn't locked out over it.
+    const where = typeof region === 'string' && region ? region : (athlete ? null : requestCountry(req));
+    if (knownBirth && needsParentConsent(knownBirth, where, { unknownNeedsConsent: !athlete })
+      && !(await hasParentConsent(prisma, consent, athlete?.id ?? null))) {
+      res.status(451).json({ error: 'parent_consent_needed' });
+      return;
+    }
+
+    if (!athlete) {
       // Someone who used the app without an account keeps their id, so what
       // they bought as a guest (App Store purchases carry it) stays theirs.
       const keepId = typeof proposedId === 'string' && UUID.test(proposedId)
@@ -174,10 +182,17 @@ export async function linkConsent(prisma, consent, athleteId) {
   }
 }
 
-/** True when the phone's region asks for a parent's yes and the athlete is under 16. */
-export function needsParentConsent(birthDate, region, now = new Date()) {
-  if (typeof region !== 'string' || !CONSENT_REGIONS.has(region.toUpperCase())) return false;
+/** Under 16 where the region asks for a parent's yes; `unknownNeedsConsent` decides when the region isn't known. */
+export function needsParentConsent(birthDate, region, { now = new Date(), unknownNeedsConsent = false } = {}) {
+  const known = typeof region === 'string' && /^([A-Z]{2}|[0-9]{3})$/i.test(region);
+  if (known ? !CONSENT_REGIONS.has(region.toUpperCase()) : !unknownNeedsConsent) return false;
   return ageInYears(birthDate, now) < AGE_OF_CONSENT;
+}
+
+/** The country Cloudflare saw the request from; null without one (XX = unknown, T1 = Tor). */
+function requestCountry(req) {
+  const country = req.get('cf-ipcountry');
+  return typeof country === 'string' && /^[A-Z]{2}$/.test(country) && country !== 'XX' ? country : null;
 }
 
 /** A yes already linked to this account, or the approved, not yet linked request the app holds. */

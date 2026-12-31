@@ -286,7 +286,12 @@ test('parent email: confirmed by the parent first, stopped with one link', async
     assert.equal((await dueParentEmails(prisma, wednesday)).length, 0, 'asked once');
 
     const token = prisma._db.parentEmail[0].token;
-    assert.equal((await fetch(`${url}/parent-email/confirm/${token}`)).status, 200);
+    const opened = await fetch(`${url}/parent-email/confirm/${token}`);
+    assert.equal(opened.status, 200);
+    assert.match(await opened.text(), /<form method="post"/);
+    assert.equal(prisma._db.parentEmail[0].confirmed, false, 'a mail scanner opening the link confirms nothing');
+    assert.equal((await fetch(`${url}/parent-email/confirm/${token}`, { method: 'POST' })).status, 200);
+    assert.equal((await fetch(`${url}/parent-email/confirm/${'x'.repeat(32)}`, { method: 'POST' })).status, 404);
     assert.deepEqual(await (await call('ath1', 'GET', '/parent-email')).json(), { email: 'parent@example.com', confirmed: true });
 
     const sunday = new Date('2026-10-04T17:00:00Z');

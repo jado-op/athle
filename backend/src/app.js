@@ -50,6 +50,8 @@ export function createApp({
   appleRevoker = createAppleRevoker(),
   webDir = process.env.WEB_DIR ?? new URL('../web', import.meta.url).pathname,
   apns = createApns(),
+  // Under the container check's own 5 s limit.
+  readyTimeoutMs = 3000,
   notifier = prisma ? createNotifier({ prisma, apns }) : null,
 } = {}) {
   const app = express();
@@ -58,7 +60,6 @@ export function createApp({
   app.set('trust proxy', 1);
   // Request numbers for the admin panel: route patterns, status classes, timings — never paths, bodies or users.
   app.use(metricsMiddleware);
-  app.use(express.json({ limit: '1mb' }));
   // Every response: no MIME sniffing, never framed (the consent and parent pages can't be clickjacked), no referrer.
   app.use((_req, res, next) => {
     res.set('X-Content-Type-Options', 'nosniff');
@@ -69,7 +70,11 @@ export function createApp({
 
   // Flood control per client (CF-Connecting-IP): a generous ceiling for
   // everything, tighter ones where a request guesses a code or signs in.
+  // It runs before any body is read, so a flood costs no parsing.
   app.use(rateLimit({ name: 'all', max: 600 }));
+  // The backup write brings its own parser, after sign-in and with more room (routes/state.js).
+  const json = express.json({ limit: '1mb' });
+  app.use((req, res, next) => (req.method === 'PUT' && req.path === '/sync/state' ? next() : json(req, res, next)));
   const guess = rateLimit({ name: 'codes', max: 30 });
   app.get(['/codes/:code', '/team/:code', '/workout/:code', '/c/:code', '/workouts/shared/:code'], guess);
   app.post(['/teams/join', '/teams/join-staff', '/partner/:code/join'], guess);
@@ -94,14 +99,27 @@ export function createApp({
   });
 
   // Readiness: touches the database, so a redeploy against an unmigrated or
-  // unreachable database fails the check instead of serving errors.
+  // unreachable database fails the check instead of serving errors. The container
+  // check and both uptime checks read this one. A database that hangs counts as down.
   app.get('/ready', async (_req, res) => {
+    res.set('Cache-Control', 'no-store');
     if (!prisma) {
       res.status(503).json({ ok: false, error: 'no_database' });
       return;
     }
-    await prisma.$queryRaw`SELECT 1`;
-    res.json({ ok: true });
+    let timer;
+    try {
+      await Promise.race([
+        prisma.$queryRaw`SELECT 1`,
+        new Promise((_resolve, reject) => { timer = setTimeout(() => reject(new Error('timeout')), readyTimeoutMs); }),
+      ]);
+      res.json({ ok: true });
+    } catch (err) {
+      console.error('[ready] database', err?.code ?? err?.name ?? 'unknown');
+      res.status(503).json({ ok: false, error: 'database_unavailable' });
+    } finally {
+      clearTimeout(timer);
+    }
   });
 
   app.use(legalRouter());

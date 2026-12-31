@@ -62,7 +62,7 @@ Apache is not touched by a backend deploy. If its config changed: `systemctl res
 
 ## Verify
 
-1. `GET /health` answers 200 (through the public API path).
+1. `GET /ready` answers 200 (through the public API path): the process and its database. `/health` is the process alone.
 2. `GET /packs/campus/manifest.json` answers with `release` = the target Campus release, a `signature`, and
    `minimumAppBuild` / `requires` as in step 4.
 3. `GET /packs/animations.json` matches the target release and hash.

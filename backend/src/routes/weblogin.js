@@ -50,7 +50,8 @@ export function deviceName(userAgent = '') {
  */
 export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), publicBase = 'https://api.lejacob.dev/athle' }) {
   const router = express.Router();
-  const auth = requireAuth({ sessionSecret, prisma, allowDashboard: true });
+  // The phone only: a dashboard session that could approve the next sign-in would renew itself forever past its 12 hours.
+  const auth = requireAuth({ sessionSecret, prisma });
   const created = new Map();
 
   function limited(ip) {

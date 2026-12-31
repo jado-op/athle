@@ -192,11 +192,14 @@ test('under 16 with an EU/EEA/CH phone region needs a parent; elsewhere or at 16
   const now = new Date('2026-12-14T12:00:00Z');
   const fifteen = new Date('2011-06-01T00:00:00Z');
   const sixteen = new Date('2010-12-14T00:00:00Z');
-  assert.equal(needsParentConsent(fifteen, 'DE', now), true);
-  assert.equal(needsParentConsent(fifteen, 'ch', now), true);
-  assert.equal(needsParentConsent(fifteen, 'US', now), false);
-  assert.equal(needsParentConsent(fifteen, undefined, now), false);
-  assert.equal(needsParentConsent(sixteen, 'DE', now), false);
+  assert.equal(needsParentConsent(fifteen, 'DE', { now }), true);
+  assert.equal(needsParentConsent(fifteen, 'ch', { now }), true);
+  assert.equal(needsParentConsent(fifteen, 'US', { now }), false);
+  assert.equal(needsParentConsent(fifteen, undefined, { now }), false);
+  assert.equal(needsParentConsent(fifteen, undefined, { now, unknownNeedsConsent: true }), true, 'a new account without a region is held back');
+  assert.equal(needsParentConsent(fifteen, 'US', { now, unknownNeedsConsent: true }), false);
+  assert.equal(needsParentConsent(sixteen, undefined, { now, unknownNeedsConsent: true }), false);
+  assert.equal(needsParentConsent(sixteen, 'DE', { now }), false);
 });
 
 test('a withdrawn yes deletes the account it was linked to; a plain no deletes nothing', async () => {
