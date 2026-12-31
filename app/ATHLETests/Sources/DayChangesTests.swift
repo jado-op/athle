@@ -630,6 +630,37 @@ final class DayChangesTests: XCTestCase {
         XCTAssertNil(PainStore.report())
     }
 
+    /// "25 minutes" kept in the morning, "No gym today" at noon: both stand together, and one Undo is the way back for both.
+    func testALaterAnswerJoinsWhatWasKeptToday() async throws {
+        let library = try library(), athlete = try athlete(), original = plan(athlete, library)
+        let morning = await DayChanges.preview([DayChange(.minutes(25), day: day(0))], athlete: athlete, catalogue: library)
+        _ = await DayChanges.confirm(morning, athlete: athlete, catalogue: library)
+        let kept = try XCTUnwrap(DayChanges.toJoin), both = DayChanges.adding(DayChange(.noGym, day: day(0)), to: kept.changes)
+        let noon = await DayChanges.preview(both, instead: kept, athlete: athlete, catalogue: library)
+        XCTAssertEqual(noon.before, morning.after, "it is compared with the day as it is now")
+        guard case .kept = await DayChanges.confirm(noon, athlete: athlete, catalogue: library) else { return XCTFail("not kept") }
+        XCTAssertEqual(DayChanges.last?.changes.map(\.what), [.minutes(25), .noGym])
+        XCTAssertTrue(DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete))
+        XCTAssertNil(DayChanges.last)
+        XCTAssertEqual(plan(athlete, library), original)
+    }
+
+    func testAKeptCompetitionIsNeverSavedAgainByALaterAnswer() throws {
+        let athlete = try athlete(), at = day(3).addingTimeInterval(15 * 3600)
+        DayChanges.keep([DayChange(.game(.init(kind: CompetitionKind.game.rawValue, word: "Match", at: at, hasTime: true)), day: day(3))], athlete: athlete)
+        XCTAssertNotNil(DayChanges.last, "it can still be taken back")
+        XCTAssertNil(DayChanges.toJoin)
+    }
+
+    func testCantTrainSaysItAllForItsDayOnly() {
+        let day = day(0), time = DayChange(.minutes(25), day: day), off = DayChange(.practice(on: false), day: day)
+        let tomorrow = DayChange(.noGym, day: self.day(1)), cant = DayChange(.cantTrain, day: day)
+        let all = DayChanges.adding(cant, to: [time, off, tomorrow])
+        XCTAssertEqual(all.map(\.what), [.practice(on: false), .noGym, .cantTrain], "practice is a fact of its own, tomorrow another day")
+        XCTAssertEqual(DayChanges.adding(time, to: all).map(\.what), [.practice(on: false), .noGym, .minutes(25)], "time to train is the later word")
+        XCTAssertEqual(DayChanges.adding(DayChange(.practice(on: true), day: day), to: all).map(\.what), [.noGym, .cantTrain, .practice(on: true)])
+    }
+
     /// The time as a workout's own page says it: the notes for today go, a new one comes.
     private func timeOnTheWorkoutPage(_ minutes: Int?) {
         for event in told(.time, on: .now) { AthleteContextStore.remove(event.id) }

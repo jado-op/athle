@@ -121,6 +121,17 @@ enum DayChanges {
         return out
     }
 
+    /// One more answer next to those already said. "Can't train" says it all for its day; every other answer means there is
+    /// something to plan. Practice and competitions are facts of their own and stay beside both.
+    static func adding(_ change: DayChange, to said: [DayChange]) -> [DayChange] {
+        func isFact(_ what: DayChange.What) -> Bool { if case .practice = what { true } else { what.isGame } }
+        return said.filter { other in
+            if other.id == change.id { return false }
+            guard other.day == change.day, !isFact(other.what) else { return true }
+            return change.what != .cantTrain && (other.what != .cantTrain || isFact(change.what))
+        } + [change]
+    }
+
     /// The plan with `changes`, on a copy of the day's answers.
     private static func plan(with changes: [DayChange], instead record: Record? = nil, athlete: Athlete, catalogue: Catalogue) -> PlanSnapshot {
         DaySandbox.run {
@@ -361,6 +372,10 @@ enum DayChanges {
         for record in records.reversed() { if let left = current(record) { return left } }
         return nil
     }
+
+    /// What a later answer joins. Never a change with a competition in it: saving that again would write over what the athlete
+    /// did with the competition since.
+    static var toJoin: Record? { last.flatMap { $0.changes.contains(where: \.what.isGame) ? nil : $0 } }
 
     /// `record` without what the athlete said differently since, wherever they said it: read from the answers themselves, so no
     /// page has to report it here. Nil when nothing of it is left.

@@ -21,6 +21,8 @@ struct DayChangeView: View {
     @State private var catalogue: Catalogue?
     @State private var day = Calendar.current.startOfDay(for: .now)
     @State private var said: [DayChange] = []
+    /// What was kept earlier today: it stands here already, and one Undo stays the way back for all of it.
+    @State private var kept: DayChanges.Record?
     @State private var preview: DayChanges.Preview?
     /// Which answers the shown preview belongs to: the button waits for the plan the athlete is about to accept.
     @State private var shownFor: Ask?
@@ -93,11 +95,13 @@ struct DayChangeView: View {
 
     private func open() {
         guard catalogue == nil, said.isEmpty else { return }
-        said = starting
+        kept = replacing ?? DayChanges.toJoin
+        said = replacing != nil ? starting : starting.reduce(kept?.changes ?? []) { DayChanges.adding($1, to: $0) }
         if starting.isEmpty, DemoData.initialSheet == "dayPreview" {
             said = [DayChange(.practice(on: false), day: .now), DayChange(.minutes(25), day: .now), DayChange(.noGym, day: .now)]
         }
-        day = said.map(\.day).min() ?? day
+        // What was just said, not a day kept earlier.
+        day = (starting.isEmpty && kept == nil ? said : starting).map(\.day).min() ?? day
     }
 
     private func work(_ asked: Ask) async {
@@ -110,7 +114,7 @@ struct DayChangeView: View {
         // A short breath: the tapped answer lights up first, and quick taps become one calculation.
         try? await Task.sleep(for: .milliseconds(preview == nil ? 50 : 180))
         guard !Task.isCancelled else { return }
-        let whole = await DayChanges.look(asked.said, instead: replacing, on: asked.day, tried: tried, athlete: athlete, catalogue: catalogue) { plan in
+        let whole = await DayChanges.look(asked.said, instead: kept, on: asked.day, tried: tried, athlete: athlete, catalogue: catalogue) { plan in
             show(plan, for: asked, explained: asked.said.count < 2)
         }
         guard let whole, !Task.isCancelled, !keeping else { return }
@@ -254,8 +258,8 @@ struct DayChangeView: View {
 
     /// Something here isn't kept yet.
     private var isNew: Bool {
-        guard let replacing else { return !said.isEmpty }
-        return Set(said.map(\.what)) != Set(replacing.changes.map(\.what)) || Set(said.map(\.id)) != Set(replacing.changes.map(\.id))
+        guard let kept else { return !said.isEmpty }
+        return Set(said.map(\.what)) != Set(kept.changes.map(\.what)) || Set(said.map(\.id)) != Set(kept.changes.map(\.id))
     }
 
     private var eyebrow: String {
@@ -397,19 +401,7 @@ struct DayChangeView: View {
         refreshed = false
         let change = DayChange(what, day: day)
         if holds(what) { said.removeAll { $0.id == change.id }; return }
-        // Can't train says it all; every other answer means there is something to plan.
-        said.removeAll { other in
-            guard calendar.isDate(other.day, inSameDayAs: day) else { return false }
-            if other.what.isGame { return other.id == change.id }
-            if case .practice = other.what { return other.id == change.id }
-            return other.id == change.id || what == .cantTrain || (other.what == .cantTrain && !isPractice(what) && !what.isGame)
-        }
-        said.append(change)
-    }
-
-    private func isPractice(_ what: DayChange.What) -> Bool {
-        if case .practice = what { return true }
-        return false
+        said = DayChanges.adding(change, to: said)
     }
 
     // MARK: What it changes, and why
@@ -594,7 +586,7 @@ struct DayChangeView: View {
 
     private var action: some View {
         Button { Task { await keep() } } label: {
-            HeroCTALabel(said.isEmpty && replacing != nil ? "Take it back" : (missing != nil || preview?.changesNothing == true) && !said.isEmpty && !working ? "Remember it" : "Use this plan")
+            HeroCTALabel(said.isEmpty && kept != nil ? "Take it back" : (missing != nil || preview?.changesNothing == true) && !said.isEmpty && !working ? "Remember it" : "Use this plan")
         }
         .buttonStyle(.primary)
         .disabled(!isNew || working || keeping)

@@ -105,7 +105,8 @@ struct ChangeTodaySheet: View {
     private func rowView(_ row: ChangeToday.Row) -> some View {
         switch row {
         case .lessTime, .noGym:
-            PlainRow(title: row.title) { look([]) }
+            // "No gym" is already said with the tap; how much time there is isn't.
+            PlainRow(title: row.title) { look(row == .noGym ? [DayChange(.noGym, day: .now)] : []) }
                 .accessibilityIdentifier("change.\(row.rawValue)")
         case .sick:
             VStack(alignment: .leading, spacing: Space.xs) {

@@ -60,9 +60,7 @@ final class DayChangeUITests: XCTestCase {
 
         let keep = app.buttons["day-change-keep"].firstMatch
         XCTAssertTrue(keep.waitForExistence(timeout: 15), "the page did not open; on screen: \(onScreen(app))")
-        XCTAssertFalse(keep.isEnabled, "nothing is said yet, so there is nothing to accept")
-        tap(app, "No gym", "the answers are listed")
-        waitUntilEnabled(keep, "the plan for one answer")
+        waitUntilEnabled(keep, "the plan for \"No gym today\", which the tap already said")
         tap(app, "No gym", "an answer can be taken back where it was given")
         XCTAssertFalse(keep.isEnabled, "everything was taken back, so there is nothing to accept")
         tap(app, "No gym", "and given again")
@@ -78,7 +76,6 @@ final class DayChangeUITests: XCTestCase {
 
         // Closing the page leads back to Change today, the one door.
         app.buttons["change.noGym"].firstMatch.tap()
-        tap(app, "No gym", "the page opens again")
         tap(app, "25 minutes", "the times are listed")
         waitUntilEnabled(keep, "the plan for both, again")
         keep.tap()

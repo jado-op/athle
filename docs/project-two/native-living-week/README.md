@@ -204,6 +204,14 @@ The line "Changed today" used to be corrected by hand from each page that could 
 the list of remembered notes). It now reads the answers themselves, so whatever no longer counts leaves the line by itself. Two
 special cases in the code went with it. Still open: a competition in that line is only checked at the Undo.
 
+Two more on the page "What's different?":
+
+- **A later answer joins the earlier one.** "25 minutes" kept in the morning, "No gym today" at noon: the page used to open empty, and
+  the line over the workout then named and undid only the second answer. Now the earlier answer already stands there, and one Undo takes both back.
+  A kept change with a competition in it is left alone: saving it again could write over what was done with the competition since.
+- **"No gym today" is one tap less.** The row opened a page where "No gym" had to be tapped again. It is now picked, and nothing is
+  saved before "Use this plan".
+
 ## Known limits
 
 - Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page with the days now says where the other sport's days go.
