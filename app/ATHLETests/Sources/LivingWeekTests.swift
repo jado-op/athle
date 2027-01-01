@@ -343,6 +343,14 @@ final class LivingWeekTests: XCTestCase {
         XCTAssertEqual(reading.added(to: LivingWeek(), everyWeek: false, calendar: calendar).weekly, [3, 5])
     }
 
+    /// A week or a weekend is no day: setup adds no game nobody named, and says that something is left.
+    func testAGameWithoutADayIsNotPlaced() {
+        for text in ["I have a game next week", "we have a match this weekend", "Nächste Woche haben wir ein Spiel"] {
+            XCTAssertEqual(read(text).games, [], text)
+            XCTAssertTrue(read(text).leftSomething, text)
+        }
+    }
+
     func testNotKnowingIsAnAnswer() {
         for text in ["it depends on my coach", "not sure yet", "I don't know yet", "it changes every week", "every week is different", "idk",
                      "kommt drauf an", "hängt vom Trainer ab", "weiß ich noch nicht", "jede Woche anders", "depende del entrenador", "todavía no lo sé",

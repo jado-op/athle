@@ -545,6 +545,14 @@ final class TellSentenceTests: XCTestCase {
             ("Spiel nächste Woche Freitag um 19 Uhr", "game 12-25 19:00"),
             ("Training Dienstag und Donnerstag fällt aus", "practice off 12-17 | practice off 12-22"),
             ("Kein Spiel am Sonntag", "remove 12-20"),
+            ("I have a game next week", "ask which day game of 12-21 x7"),
+            ("My race is next week", "ask which day meet of 12-21 x7"),
+            ("Tryouts are next week", "ask which day game of 12-21 x7"),
+            ("Nächste Woche ist Turnier", "ask which day tournament of 12-21 x7"),
+            ("We have a game this weekend at 3pm", "ask which day game 15h of 12-19 x2"),
+            ("Two games this weekend", "game 12-19 | game 12-20"),
+            ("I have a game this week", "ask which day game of 12-16 x5"),
+            ("I have a game next week on Friday", "game 12-25"),
             ("Turnier am Wochenende", "tournament 12-19 | tournament 12-20"),
             ("Tournament this weekend", "tournament 12-19 | tournament 12-20"),
             ("Wir haben 3:1 gewonnen", "result win 12-16 3–1"),
@@ -758,7 +766,7 @@ final class TellSentenceTests: XCTestCase {
             switch ask {
             case .painPlace(let level): return "ask where it hurts \(level)"
             case .tiredPlace(_, let level): return "ask what is tired \(level)"
-            case .gameDay(let kind, let note, let hour, _): return "ask which day \(kind.rawValue)" + (note.map { " " + $0 } ?? "") + (hour.map { " \($0)h" } ?? "")
+            case .gameDay(let kind, let note, let hour, _, let among): return "ask which day \(kind.rawValue)" + (note.map { " " + $0 } ?? "") + (hour.map { " \($0)h" } ?? "") + (among.isEmpty ? "" : " of \(d(among[0])) x\(among.count)")
             case .seasonDay(let part): return "ask when season \(part)"
             case .headHit: return "ask head hit"
             case .lessToday(let day): return "ask what would help \(d(day))"

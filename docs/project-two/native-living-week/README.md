@@ -514,6 +514,14 @@ that are already in the app stand below it: the breathing exercise (nerves and s
   Jacob's recorded OK before master.**
 - Tests: `TellPageTests.testAFeelingGetsACalmAnswerAndChangesNothing`, `testAFeelingNeverHidesWhatElseWasSaid`. Not seen on a phone yet.
 
+### "I have a game next week": which day? (1 January 2027)
+
+ATHLE made the day up. "I have a game next week" offered a game on Sunday, "I have a game this week" a game on every day that was left, and "a game
+this weekend" one on both days. Whoever saved it had days planned around games that don't exist. Now a week or a weekend without a day is asked:
+"Which day is the game?" with the days it can be, more than one can be picked. "Two games this weekend" and a tournament still take both days. Apple's
+on-device model may not guess the day either. Setup never placed such a game and says that something is left.
+Tests: nine sentences in `TellSentenceTests`, `LivingWeekTests.testAGameWithoutADayIsNotPlaced`. Not seen on a phone yet.
+
 ## Finish is the end, not the answer after it (1 January 2027)
 
 After Finish comes "How hard was the workout?". Until now the workout was only saved with the answer (or Skip). Whoever put the phone into the

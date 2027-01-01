@@ -71,7 +71,8 @@ public enum TellParser {
         /// "I'm so tired": where, and how much?
         case tiredPlace(day: Date, level: Int)
         /// "We have a game": which day? The time and opponent already said are kept.
-        case gameDay(kind: CompetitionWord, note: String?, hour: Int?, minute: Int?)
+        /// `among`: the days the words leave open ("a game next week"), empty when they named no time at all.
+        case gameDay(kind: CompetitionWord, note: String?, hour: Int?, minute: Int?, among: [Date] = [])
         /// "Season is over", "pre-season starts soon": when?
         case seasonDay(String)
         /// A headache, or "I don't know if I have a concussion": was there a hit to the head?
@@ -581,7 +582,10 @@ public enum TellParser {
                                                 rating: playedRating(words, sentence)))
                 understood = true
             }
-            if let kind = competition, let range, range.days > 1, range.days <= 4 {
+            if let kind = competition, let range, case let open = openDays(range, kind: kind, sentence, words), open.count > 1 {
+                // "A game next week", "this weekend": one game, and the words don't say on which day.
+                ask(.gameDay(kind: kind, note: opponent(sentence), hour: time?.0, minute: time?.1, among: open))
+            } else if let kind = competition, let range, range.days > 1, range.days <= 4 {
                 // "Tournament Friday to Sunday": one competition a day, the time on the first.
                 for offset in 0..<range.days {
                     guard let day = calendar.date(byAdding: .day, value: offset, to: range.from) else { continue }
@@ -924,6 +928,15 @@ public enum TellParser {
             if tired.isEmpty, let level = tiredAllOver(words, sentence) { ask(.tiredPlace(day: today, level: level)) }
             if TellGuard.mayBeSick(sentence) { result.proposals.append(.dayStatus("sick", from: today, days: 2)) }
             if before == (result.proposals.count, result.asks.count) { leave(said) }
+        }
+
+        /// The days a competition could be on when only a week or a weekend was said. Empty where the words settle it: a tournament
+        /// fills its weekend, and "games this weekend" are more than one.
+        func openDays(_ range: (from: Date, days: Int), kind: CompetitionWord, _ sentence: String, _ words: [String]) -> [Date] {
+            guard let loose = TellParser.looseRange(sentence, words: words, now: now, calendar: calendar), loose == range, range.days > 1 else { return [] }
+            if range.days == 2, TellGuard.matches(sentence, #"\b(weekend|wochenende)\b"#),
+               kind == .tournament || TellGuard.matches(sentence, #"\b(games|matches|races|meets|both|two|2|beide|zwei|spiele|rennen|wettkämpfe)\b"#) { return [] }
+            return (0..<range.days).compactMap { calendar.date(byAdding: .day, value: $0, to: range.from) }
         }
 
         private mutating func readPain(_ sentence: String, _ words: [String], emergency: Bool, headSaid: Bool) {
@@ -1439,6 +1452,12 @@ public enum TellParser {
                 return found
             }
         }
+        return looseRange(sentence, words: words, now: now, calendar: calendar)
+    }
+
+    /// "This weekend", "this week", "next week": days without one of them being named.
+    static func looseRange(_ sentence: String, words: [String], now: Date, calendar: Calendar) -> (from: Date, days: Int)? {
+        let today = calendar.startOfDay(for: now)
         let next = containsAny(words, sentence, ["next weekend", "nächstes wochenende", "nächsten wochenende"])
         if next || containsAny(words, sentence, ["this weekend", "over the weekend", "the weekend", "on the weekend", "at the weekend",
                                                  "übers wochenende", "über das wochenende", "am wochenende", "dieses wochenende", "kommendes wochenende", "wochenende", "weekend"]), weekdayNumbers(in: sentence).isEmpty {
@@ -1450,7 +1469,7 @@ public enum TellParser {
         // "This week", "diese Woche": from today to Sunday.
         if containsAny(words, sentence, ["this week", "diese woche", "the rest of the week", "rest of the week", "den rest der woche"]), weekdayNumbers(in: sentence).isEmpty {
             let end = calendar.dateInterval(of: .weekOfYear, for: today).map { calendar.date(byAdding: .day, value: -1, to: $0.end) ?? today } ?? today
-            if let found = span(today, end) { return found }
+            return (today, max(1, (calendar.dateComponents([.day], from: today, to: end).day ?? 0) + 1))
         }
         if containsAny(words, sentence, ["next week", "nächste woche", "nächsten woche", "nächster woche", "kommende woche", "die ganze nächste woche"]), weekdayNumbers(in: sentence).isEmpty {
             return (nextWeekStart(today, calendar), 7)

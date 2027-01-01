@@ -305,7 +305,8 @@ final class ReviewPicturesUITests: XCTestCase {
                   ("moved", "Practice finished early and tomorrow’s game was moved."), ("against", "The gym is closed. The gym is open. I have 30 minutes."),
                   ("trained", "I already trained today."), ("maybe", "Practice might be cancelled today."), ("forget", "Forget the last change."),
                   ("talk", "I have no motivation to live"), ("less", "I don’t feel like training"),
-                  ("nerves", "I’m so nervous"), ("nervesGame", "I’m nervous about tomorrow’s game"), ("hard", "I got benched today")]
+                  ("nerves", "I’m so nervous"), ("nervesGame", "I’m nervous about tomorrow’s game"), ("hard", "I got benched today"),
+                  ("gameWeek", "I have a game next week")]
         }
     }
 

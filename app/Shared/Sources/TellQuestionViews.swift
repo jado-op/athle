@@ -5,7 +5,7 @@ enum TellQuestion: Hashable, Identifiable {
     case workout(day: Date, level: Int?, minutes: Int?)
     case practice(day: Date)
     case tired(day: Date)
-    case game(kind: TellParser.CompetitionWord, note: String?, hour: Int?, minute: Int?)
+    case game(kind: TellParser.CompetitionWord, note: String?, hour: Int?, minute: Int?, among: [Date] = [])
     case gameMoved(kind: TellParser.CompetitionWord, from: Date?)
     case minutes(day: Date)
     case less(day: Date, choices: [TellPage.Less])
@@ -24,7 +24,7 @@ enum TellQuestion: Hashable, Identifiable {
         switch ask {
         case .painPlace(let level): self = .pain(level: level == "some" ? nil : level)
         case .tiredPlace(let day, _): self = .tired(day: day)
-        case .gameDay(let kind, let note, let hour, let minute): self = .game(kind: kind, note: note, hour: hour, minute: minute)
+        case .gameDay(let kind, let note, let hour, let minute, let among): self = .game(kind: kind, note: note, hour: hour, minute: minute, among: among)
         case .seasonDay(let part): self = .season(part)
         case .headHit: self = .headHit
         case .lessToday(let day): self = .less(day: day, choices: TellPage.lessChoices(planned: nil))
@@ -131,7 +131,7 @@ struct TellQuestionView: View {
     private func startWithWhatWasSaid() {
         switch question {
         case .workout(_, let said, let length): level = said; minutes = length
-        case .game(_, _, let hour?, let minute):
+        case .game(_, _, let hour?, let minute, _):
             hasTime = true
             time = calendar.date(bySettingHour: hour, minute: minute ?? 0, second: 0, of: .now) ?? time
         case .pain(let said): painLevel = said.flatMap(PainLevel.init(rawValue:))
@@ -171,7 +171,7 @@ struct TellQuestionView: View {
     }
 
     @ViewBuilder private var game: some View {
-        if case .game(let kind, let note, _, _) = question {
+        if case .game(let kind, let note, _, _, _) = question {
             QuestionTitle(tr("Which day is the \(words.kindWord(kind))?"), hint: note)
         }
         whenPicker
@@ -184,8 +184,15 @@ struct TellQuestionView: View {
         // The day it was on is no answer to "which day is it now?".
         let was: Date? = if case .gameMoved(_, let from) = question { from.map { calendar.startOfDay(for: $0) } } else { nil }
         let near = ([today, tomorrow] + (saturday > tomorrow ? [saturday] : [])).filter { $0 != was }
+        // "A game next week": the days of that week, and more than one of them if it is more than one game.
+        let among: [Date] = if case .game(_, _, _, _, let open) = question { open } else { [] }
         FlowLayout(spacing: Space.xs) {
-            ForEach(near, id: \.self) { day in
+            ForEach(among, id: \.self) { day in
+                chip(words.When(day), on: !picking && days.contains(day)) {
+                    if picking { picking = false; days = [day] } else if days.contains(day) { days.remove(day) } else { days.insert(day) }
+                }
+            }
+            ForEach(among.isEmpty ? near : [], id: \.self) { day in
                 chip(words.When(day), on: !picking && days == [day]) { days = [day]; picking = false }
             }
             chip("Pick a day", on: picking) { picking = true; days = [picked] }
@@ -341,7 +348,7 @@ struct TellQuestionView: View {
             answer.proposals = [TellPage.practice(day: day, level: level ?? 2, running: running, jumping: jumping)]
         case .tired(let day):
             answer.proposals = [.fatigue(day: day, regions: Array(regions), level: level ?? 2)]
-        case .game(let kind, let note, _, _):
+        case .game(let kind, let note, _, _, _):
             answer.proposals = chosen.map { TellPage.game(day: $0, kind: kind, note: note, hour: hasTime ? clock.hour : nil, minute: hasTime ? clock.minute : nil) }
         case .gameMoved(let kind, let from):
             if let day = chosen.first {
