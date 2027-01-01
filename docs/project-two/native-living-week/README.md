@@ -267,8 +267,8 @@ Two more on the page "What's different?":
   day without a gym workout the page says so, where it would have claimed "It already fits what you said". Only for today: "no legs
   tomorrow" and two parts at once ("no legs and arms") stay "not used" instead of being guessed. A told focus never sends somebody who
   starts at home to the gym. Engine and app tests pass (seen, kept and taken back with Undo). Seen in the simulator (English, German, dark,
-  small phone), but only on a day that already had upper body ("It already fits what you said."); a picture of a workout that really changes is
-  still missing.
+  small phone): a day that already had upper body ("It already fits what you said.") and one that really changes ("I want to train legs today":
+  Upper body 55 min → Legs 48 min, 2 exercises stay, 7 are new).
 - **"I barely slept" is said once.** "I slept 4 hours", "Hab kaum geschlafen" got "ATHLE didn't get that"; "got like 3 hours of sleep" was
   even read as three hours to train. Now Tell says that sleep counts through the morning check-in and opens it, with the hours already
   shown as picked; only the check-in's own Next makes them an answer. No new rule: the check-in decides what sleep changes, as before.
@@ -278,7 +278,7 @@ Two more on the page "What's different?":
 - **"Coach said no lifting today"** and "no workout today" were asked "What did you train?". Now they are a day without a workout, confirmed
   before it is saved; "light workout today" gets the calm question (short, day off, keep it), and "upper body today" shows that workout.
   "Legs today" alone may be a report, so it stays unread. Engine tests pass. The question with its three answers was seen in the simulator
-  (English, German, Japanese, small phone, very large text); the dark page isn't pictured yet, and no sentence here was typed on a real phone.
+  (English, German, Japanese, dark, small phone, very large text). No sentence here was typed on a real phone.
 - **"I have to study tonight"** and other full days (homework, a job, babysitting, school that runs late) got "ATHLE didn't get that". Now they get
   the question "I don't feel like training" gets: only 15 min, day off or keep my plan, one tap. Nothing changes by itself, more exact words
   ("but I can do 20 minutes", "can't train", "my knee hurts") win, and without a day nothing is asked. Engine tests pass; not seen on a phone yet.
@@ -287,7 +287,9 @@ Two more on the page "What's different?":
   Practice, minutes, a day off and what to train, said alone about one day, now open that page directly; closing it leads back to the question or
   the words. The confirm page stays for everything it is needed for: several things, a sentence that wasn't used, a competition, the kit, days
   without a gym (reminders), pain and illness, and whatever Apple's on-device model read differently from our own rules
-  (`TellPage.needsNoConfirming`). Engine tests pass; the app test and pictures are still to come.
+  (`TellPage.needsNoConfirming`). Engine tests and the app test pass
+  ([check](https://github.com/jado-op/athle/actions/runs/53088139339)): looking saves nothing, closing leads back to the words. Seen in the
+  simulator (English, dark, small phone). On a day that already fits, the button still says "Remember it".
 - **"No legs tomorrow"** and other later days got "ATHLE didn't get that". Nothing is saved for them on purpose (a later workout depends on what
   happens until then), and now the answer says so: "ATHLE picks what you train on the day itself. Say it again that day." Engine tests pass.
   Open question: remembering the wish until that day would be better than asking the athlete to say it twice. It needs a rule for two days in
