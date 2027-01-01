@@ -278,6 +278,10 @@ Two more on the page "What's different?":
 - **"I have to study tonight"** and other full days (homework, a job, babysitting, school that runs late) got "ATHLE didn't get that". Now they get
   the question "I don't feel like training" gets: only 15 min, day off or keep my plan, one tap. Nothing changes by itself, more exact words
   ("but I can do 20 minutes", "can't train", "my knee hurts") win, and without a day nothing is asked. Engine tests pass; not seen on a phone yet.
+- **"No legs tomorrow"** and other later days got "ATHLE didn't get that". Nothing is saved for them on purpose (a later workout depends on what
+  happens until then), and now the answer says so: "ATHLE picks what you train on the day itself. Say it again that day." Engine tests pass.
+  Open question: remembering the wish until that day would be better than asking the athlete to say it twice. It needs a rule for two days in
+  a row with the same focus, so it isn't built.
 - **On a day without a workout** these sentences answered "No workout today.", which reads as if ATHLE had just cancelled one (seen in the
   pictures of 1 January). Now: "Your plan has no workout to do today, so nothing changes."
 - **A maybe gets an answer.** "Practice might be cancelled today" was answered with "ATHLE didn't get that", while "could be", "may be",

@@ -88,6 +88,8 @@ public enum TellParser {
         case painOver
         /// "I barely slept", "I slept 4 hours": last night belongs to the morning check-in, which already knows what sleep changes.
         case slept(hours: Double?)
+        /// "No legs tomorrow": what a later workout trains is picked that day, after what happens until then.
+        case focusLater(day: Date)
     }
 
     public enum CompetitionWord: String, Sendable { case game, tournament, meet }
@@ -577,7 +579,8 @@ public enum TellParser {
 
             let practiceHere = practiceChange(words, sentence)
             // "No legs today", "can I do upper body": another workout, never one already done and never the whole day off.
-            let focus = (past ?? today) >= today && !emergency && !condition ? TellGuard.focusWanted(sentence) : nil
+            // "No legs on Friday" on a Wednesday is the coming one: a wish is never about last Friday.
+            let focus = !saidPast && (found ?? today) >= today && !emergency && !condition ? TellGuard.focusWanted(sentence) : nil
             let startsOwn = focus == nil && startsOwnWorkout(words, sentence)
             // The athlete's own run or lift is a workout, not what practice was like.
             if report, !emergency, !startsOwn || practiceNamed || kindNamed != nil, practiceHere != false, let (qualities, level) = trainingReport(words, sentence) {
@@ -701,10 +704,13 @@ public enum TellParser {
             }
 
             if let focus {
-                // Only today: for a later day the plan is still made from what happens until then, so it stays said as not used.
+                // Only today: a later day's workout is still made from what happens until then, and the answer says so.
                 if range == nil, dayHere.map({ calendar.isDate($0, inSameDayAs: today) }) ?? true {
                     result.proposals.removeAll { if case .focus = $0 { true } else { false } }
                     result.proposals.append(.focus(day: today, focus))
+                    understood = true
+                } else if range == nil, let day = dayHere, day > today {
+                    note(.focusLater(day: day))
                     understood = true
                 } else {
                     leave(said)

@@ -11151,5 +11151,6 @@
  "This isn't a gym workout, so what it trains can't be picked.": "Ce n'est pas un workout de musculation, tu ne peux donc pas choisir ce qu'il travaille.",
  "Change my check-in": "Modifier mon check-in",
  "Your sleep counts through the morning check-in.": "Ton sommeil compte grâce au check-in du matin.",
- "Your sleep counts through this morning's check-in. You can change it there.": "Ton sommeil compte grâce au check-in de ce matin. Tu peux le modifier là."
+ "Your sleep counts through this morning's check-in. You can change it there.": "Ton sommeil compte grâce au check-in de ce matin. Tu peux le modifier là.",
+ "ATHLE picks what you train on the day itself. Say it again that day.": "ATHLE choisit ce que tu travailles le jour même. Redis-le ce jour-là."
 }

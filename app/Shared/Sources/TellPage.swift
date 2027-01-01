@@ -202,6 +202,8 @@ public enum TellPage {
             case .clearedElsewhere: say("A pause after a head injury ends in the Safety Center, once a doctor cleared you.")
             case .asPlanned: say("It stays in your plan. Nothing to change.")
             case .painOver: say(world.openPain ? "Good. Say it's gone in your check-in too. Training then comes back step by step." : "Good. Nothing to change.")
+            case .focusLater(let day) where world.noWorkout.contains(calendar.startOfDay(for: day)): say("Your plan has no workout that day, so nothing changes.")
+            case .focusLater: say("ATHLE picks what you train on the day itself. Say it again that day.")
             case .slept: say(world.checkedIn ? "Your sleep counts through this morning's check-in. You can change it there." : "Your sleep counts through the morning check-in.")
             }
         }

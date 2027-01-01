@@ -11151,5 +11151,6 @@
  "This isn't a gym workout, so what it trains can't be picked.": "これはジムのワークアウトではないため、鍛える部位は選べません。",
  "Change my check-in": "チェックインを変更",
  "Your sleep counts through the morning check-in.": "睡眠は朝のチェックインで計画に反映されます。",
- "Your sleep counts through this morning's check-in. You can change it there.": "睡眠は今朝のチェックインで反映されます。そこで変更できます。"
+ "Your sleep counts through this morning's check-in. You can change it there.": "睡眠は今朝のチェックインで反映されます。そこで変更できます。",
+ "ATHLE picks what you train on the day itself. Say it again that day.": "何を鍛えるかは当日にATHLEが決めます。その日にもう一度伝えてください。"
 }

@@ -385,6 +385,20 @@ final class TellPageTests: XCTestCase {
         }
     }
 
+    /// "No legs tomorrow": nothing is saved for a later day, and the answer says why instead of "not understood".
+    func testAFocusForALaterDayIsAnswered() {
+        for (text, later) in [("No legs tomorrow", 17), ("I can't train legs tomorrow", 17), ("I want to skip legs on Friday", 18), ("Morgen keine Beine", 17), ("No legs on Friday", 18), ("Friday no legs", 18), ("Am Freitag keine Beine", 18),
+                              ("Can I do upper body tomorrow?", 17)] {
+            XCTAssertEqual(parse(text).notes, [.focusLater(day: day(later))], text)
+            XCTAssertEqual(parse(text).proposals, [], text)
+            XCTAssertEqual(parse(text).unread, [], text)
+        }
+        XCTAssertEqual(changes("No legs tomorrow").reasons, ["ATHLE picks what you train on the day itself. Say it again that day."])
+        XCTAssertEqual(changes("No legs tomorrow") { $0.noWorkout = [self.day(17)] }.reasons, ["Your plan has no workout that day, so nothing changes."])
+        // What was said for today still counts next to it.
+        XCTAssertEqual(parse("Only 20 minutes today, no legs tomorrow").proposals, [.time(day: day(16), minutes: 20)])
+    }
+
     func testAFocusSaidInTwoWords() {
         func focus(_ text: String) -> GymFocus? { parse(text).proposals.compactMap { if case .focus(_, let focus) = $0 { focus } else { nil } }.first }
         for text in ["Upper body today", "Heute Oberkörper", "Nur Arme heute"] { XCTAssertEqual(focus(text), .upper, text) }
@@ -437,8 +451,8 @@ final class TellPageTests: XCTestCase {
         XCTAssertTrue(parse("No legs today, my knee hurts").proposals.contains(.pain(areas: ["knee"], level: "some")))
         XCTAssertFalse(TellPage.opensDayPage(changes("No legs today, my knee hurts").rows, reading: parse("No legs today, my knee hurts"), held: false))
         for text in ["I have a concussion, can I do upper body?", "I'm sick, can I do upper body today?", "I can't feel my legs", "I can't move my legs"] { XCTAssertNil(focus(text), text) }
-        // Another day, two parts at once, or only talk about legs: nothing is guessed, and never a day off.
-        for text in ["No legs tomorrow", "I can't train legs tomorrow", "I want to skip legs on Friday", "no legs and arms", "no legs, no arms", "I never do legs", "my legs don't work today", "I did no legs today"] {
+        // Two parts at once, or only talk about legs: nothing is guessed, and never a day off.
+        for text in ["no legs and arms", "no legs, no arms", "I never do legs", "my legs don't work today", "I did no legs today"] {
             XCTAssertEqual(parse(text).proposals, [], text)
             XCTAssertFalse(parse(text).unread.isEmpty, text)
         }

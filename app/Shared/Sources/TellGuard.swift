@@ -544,7 +544,7 @@ public enum TellGuard {
         let end = "( day| workout)?( on| am| next)?( " + weekday + "| tomorrow| morgen| today| tonight| please| this time| for today| for once| heute| bitte| mal| diesmal)*$"
         let day = "(heute |bitte |diesmal |mal )*"
         func leavesOut(_ part: String) -> Bool {
-            matches(sentence, start + "(today |heute |bitte |can we |can i |could i |could we |i want to |i'd like to |i'll |let's |lass |lieber )*(no|not|skip|without|kein|keine|ohne)( more| the)? " + part + end)
+            matches(sentence, start + "(today |heute |(on |am )?" + weekday + " |tomorrow |morgen |bitte |can we |can i |could i |could we |i want to |i'd like to |i'll |let's |lass |lieber )*(no|not|skip|without|kein|keine|ohne)( more| the)? " + part + end)
                 || matches(sentence, "\\b(don't|dont|do not|can't|cant|cannot|rather not|won't) (really |feel like |want to |want |wanna |like to )*(do |doing |train |training |hit |hitting )?(the )?" + part + end)
                 || matches(sentence, "\\b(anything|everything|all) (but|except) " + part + end)
                 || matches(sentence, "\\b(will|möchte|mag|kann) (ich )?" + day + "(keine?|nicht) " + part + "( machen| trainieren)?" + end)
@@ -552,7 +552,7 @@ public enum TellGuard {
         }
         if leavesOut(legs) { return .upper }
         if leavesOut(upper) { return .lower }
-        let wants = start + "(today |heute )?(can (i|we) (please |just )?(do|train|hit|work) |could (i|we) (do|train|hit) |(i'd|i would|i) (much |really |just )?(rather|prefer to|prefer|like to|want to|wanna|want)( just)? (do |train |hit |work )?|let's (do|train|hit) |make it |switch to |change (it|today) to |kann ich |lass uns |ich (will|möchte|würde|mache|trainiere) |lieber )" + day + "(lieber |gerne |gern )?(my |an? )?"
+        let wants = start + "(today |heute |(on |am )?" + weekday + " |tomorrow |morgen )?(can (i|we) (please |just )?(do|train|hit|work) |could (i|we) (do|train|hit) |(i'd|i would|i) (much |really |just )?(rather|prefer to|prefer|like to|want to|wanna|want)( just)? (do |train |hit |work )?|let's (do|train|hit) |make it |switch to |change (it|today) to |kann ich |lass uns |ich (will|möchte|würde|mache|trainiere) |lieber )" + day + "(lieber |gerne |gern )?(my |an? )?"
         let instead = "( day| workout)?( on| am| next)?( " + weekday + "| tomorrow| morgen)?" + #"( instead| today| tonight| please| for today| heute| bitte| stattdessen| lieber| machen| trainieren)*( (instead of|not|statt|anstatt|rather than) \w+( \w+)?)?( today| please| heute)*$"#
         let parts: [(GymFocus, String)] = [
             (.upper, "(upper body|upper|arms|arm|chest|back|shoulders|oberkörper|arme|brust|rücken|schultern)"),
