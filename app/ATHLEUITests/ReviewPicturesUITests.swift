@@ -283,7 +283,8 @@ final class ReviewPicturesUITests: XCTestCase {
 
     /// Filmed by the workflow: every answer tapped, one taken back, two in quick succession. Only what a film can show.
     func testDayChangeFilm() {
-        launch(Look(name: "film", arguments: Self.english + ["-demoPracticeToday"]), ["-tab", "workout", "-sheet", "dayChange"])
+        // The tests before it may have finished today's workout: then there is nothing left to shorten.
+        launch(Look(name: "film", arguments: Self.english + ["-demoWell", "-demoFreshDay", "-demoPracticeToday"]), ["-tab", "workout", "-sheet", "dayChange"])
         XCTAssertTrue(app.buttons["25 minutes"].firstMatch.waitForExistence(timeout: 60), "the answers never came")
         Thread.sleep(forTimeInterval: 8)
         for (name, pause) in [("Practice is off", 3.0), ("25 minutes", 3), ("No gym", 3), ("15 minutes", 3), ("Practice is off", 3), ("45 minutes", 0), ("No gym", 4)] {

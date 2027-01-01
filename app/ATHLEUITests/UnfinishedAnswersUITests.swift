@@ -53,8 +53,8 @@ final class UnfinishedAnswersUITests: XCTestCase {
     func testACheckInClosedHalfwayGoesOnWhereItStopped() {
         let app = XCUIApplication()
         app.terminate()
-        // No sore spot open: the check-in starts with the same question, whichever test ran before.
-        app.launchArguments = ["-demoData", "-demoWell", "-demoWorkoutToday", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "today"]
+        // No sore spot open and a fresh day: the check-in starts with the same question, whichever test ran before.
+        app.launchArguments = ["-demoData", "-demoWell", "-demoFreshDay", "-demoWorkoutToday", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "today"]
         app.launchEnvironment["TZ"] = morning
         app.launch()
 
@@ -84,7 +84,7 @@ final class UnfinishedAnswersUITests: XCTestCase {
     func testAnEveningClosedHalfwayGoesOnWhereItStopped() {
         let app = XCUIApplication()
         app.terminate()
-        app.launchArguments = ["-demoData", "-demoWell", "-demoPracticeToday", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "today"]
+        app.launchArguments = ["-demoData", "-demoWell", "-demoFreshDay", "-demoPracticeToday", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "today"]
         app.launchEnvironment["TZ"] = lateEvening
         app.launch()
 
@@ -115,7 +115,7 @@ final class UnfinishedAnswersUITests: XCTestCase {
     func testAChangedWorkoutAsksBeforeItCloses() {
         let app = XCUIApplication()
         app.terminate()
-        app.launchArguments = ["-demoData", "-demoWell", "-demoWorkoutToday", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "today", "-sheet", "preview"]
+        app.launchArguments = ["-demoData", "-demoWell", "-demoFreshDay", "-demoWorkoutToday", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "today", "-sheet", "preview"]
         app.launchEnvironment["TZ"] = morning
         app.launch()
 
@@ -186,7 +186,7 @@ final class UnfinishedAnswersUITests: XCTestCase {
     private func open(_ sheet: String) -> XCUIApplication {
         let app = XCUIApplication()
         app.terminate()
-        app.launchArguments = ["-demoData", "-demoWell", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "today", "-sheet", sheet]
+        app.launchArguments = ["-demoData", "-demoWell", "-demoFreshDay", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "today", "-sheet", sheet]
         app.launch()
         return app
     }

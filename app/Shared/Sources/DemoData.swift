@@ -55,6 +55,7 @@ public enum DemoData {
         guard isEnabled else { return }
         let calendar = Calendar.current
         well()
+        freshDay(context: context, now: now, calendar: calendar)
         defer { practiceToday(context: context, now: now, calendar: calendar) }
         guard ((try? context.fetchCount(FetchDescriptor<Athlete>())) ?? 0) == 0 else { return }
 
@@ -174,6 +175,27 @@ public enum DemoData {
         DayStatusStore.clearHeadInjury()
         DayStatusStore.set(.active, days: nil)
         for key in [IllnessStore.key, IllnessReturn.key] { UserDefaults.standard.removeObject(forKey: key) }
+    }
+
+    /// `-demoFreshDay`: nothing is answered or trained yet today, and yesterday's practice asks nothing. An earlier walk may
+    /// have finished today's workout, and the demo athlete may have been made in a time zone where it was already tomorrow:
+    /// their "yesterday evening" is then today's. Only ever the demo athlete, like `-demoWell`.
+    private static func freshDay(context: ModelContext, now: Date, calendar: Calendar) {
+        guard isEnabled, ProcessInfo.processInfo.arguments.contains("-demoFreshDay") else { return }
+        for session in (try? context.fetch(FetchDescriptor<Session>())) ?? [] where calendar.isDate(session.startedAt, inSameDayAs: now) {
+            context.delete(session)
+        }
+        for checkIn in (try? context.fetch(FetchDescriptor<CheckIn>())) ?? [] where calendar.isDate(checkIn.date, inSameDayAs: now) {
+            context.delete(checkIn)
+        }
+        try? context.save()
+        let today = DayKey.of(now, calendar: calendar)
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: now).map { DayKey.of($0, calendar: calendar) }
+        PracticeLogStore.logs = PracticeLogStore.logs.filter { $0.day != today && $0.day != yesterday }
+        MindsetStore.reflections = MindsetStore.reflections.filter { $0.day != today }
+        DayChoiceStore.forget(on: now, calendar: calendar)
+        AthleteContextStore.clear()
+        OpenWorkoutStore.clear()
     }
 
     /// For pictures and films: practice today, whatever weekday it is. On every launch that asks for it, also when the demo
