@@ -490,6 +490,25 @@ public enum TellGuard {
             || matches(sentence, #"\b(kein|null|keinen) bock\b|\b(keine|null|wenig) (lust|motivation)\b|\b(unmotiviert|bin (so |zu |total |heute )*faul)\b|\bmuss ich (heute |morgen |wirklich )*(trainieren|ins gym|zum training)\b|\b(was|etwas) (leichtes|leichteres|lockeres|einfaches)\b"#)
     }
 
+    /// "I don't feel like going to practice", "do I have to go to practice today": a wish, not news about practice. Only when the
+    /// sentence says nothing else: "…because my knee hurts" and "I'm not going to practice" are read for what they say.
+    static func wantsNoPractice(_ sentence: String) -> Bool {
+        let start = "^(sorry |hey |ugh |but |so |and |honestly |today |tonight |tomorrow )*"
+        let soft = "(really |just |honestly |kinda |so |totally |at all )*"
+        let practice = "(the |my |our |a )?(team |soccer |football |basketball |volleyball |swim |track )?practice( practice)?( today| tonight| tomorrow| at all| right now| anymore| this morning| this afternoon| this evening)*$"
+        return matches(sentence, start + "(i |i'm |im |i am )?" + soft + "(don't|dont|do not|not) " + soft + "(feel|feeling) (like |up (to|for) )(going to |doing |having )?" + practice)
+            || matches(sentence, start + "(i )?" + soft + "(don't|dont|do not) " + soft + "want (to (go to |do |have ))?" + practice)
+            || matches(sentence, start + "(i have |i've got |i got )?(no|zero|not much) (motivation|energy) (for|to go to) " + practice)
+            || matches(sentence, start + "(i'm |im |i am )?" + soft + "(not motivated for|not in the mood for|dreading) " + practice)
+            || matches(sentence, start + "do i (really )?(have|need) to (go to |do |be at )" + practice)
+    }
+
+    /// "Do I have to train today?": with or without its question mark a wish for less, not a question about training.
+    static func asksForLess(_ sentence: String) -> Bool {
+        matches(sentence, #"^do i (really )?(have|need) to (train|work ?out|go to the gym|lift)( today| tonight| tomorrow| now| this evening)*$|^muss ich (heute |morgen |wirklich )*(trainieren|ins gym|zum training)( heute| morgen)*$"#)
+            || matches(sentence, #"^(can i|could i|may i|kann ich) "#) && wantsLess(sentence) || wantsNoPractice(sentence)
+    }
+
     /// "I have to study tonight", "I work until 8 today", "ich muss heute lernen": the day is full, and what that means for the
     /// workout is theirs to say. Gets the same one-tap question, never a changed plan. Needs a day, so "I have homework" alone stays talk.
     static func dayIsFull(_ sentence: String) -> Bool {

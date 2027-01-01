@@ -260,7 +260,7 @@ public enum TellParser {
             // "Guten Morgen", "good morning": a greeting, never "tomorrow".
             let sentence = withoutGreetings(raw.replacingOccurrences(of: questionMark, with: "").trimmingCharacters(in: .whitespaces))
             guard !sentence.isEmpty else { continue }
-            guard questionsChangeNothing, isQuestion(tokens(sentence), asked: asked), !TellGuard.asksForFocus(sentence) else {
+            guard questionsChangeNothing, isQuestion(tokens(sentence), asked: asked), !TellGuard.asksForFocus(sentence), !TellGuard.asksForLess(sentence) else {
                 let clauses = TellGuard.clauses(sentence)
                 sentences += clauses
                 sameSentence += Array(repeating: (sameSentence.last ?? 0) + 1, count: clauses.count)
@@ -697,7 +697,7 @@ public enum TellParser {
             // Team practice off or on, on a day, a span, or each day said.
             // "On Friday practice and a game": both on that day.
             let both = competition != nil && practiceHere == true && TellGuard.matches(sentence, "\\b(practice|training)\\b.*\\b(and|und)\\b.*" + TellGuard.event + "|" + TellGuard.event + "\\b.*\\b(and|und)\\b.*\\b(practice|training)\\b")
-            if competition == nil || both, !called, !emergency, !condition, let happening = practiceHere, !(happening && report) {
+            if competition == nil || both, !called, !emergency, !condition, let happening = practiceHere, !(happening && report), !TellGuard.wantsNoPractice(sentence) {
                 if range != nil || dayHere != nil {
                     for span in spans(1) where span.from >= today || span.days > 1 { result.proposals.append(.practice(from: span.from, days: span.days, happening: happening)) }
                     understood = true
@@ -738,7 +738,7 @@ public enum TellParser {
             }
             // Understood, but one thing is missing: asked for, not guessed.
             // "I don't feel like training", "kein Bock heute": asked what would help. Never a day off by itself.
-            if !changed(self), session == nil, !emergency, !condition, (past ?? today) >= today, (dayHere ?? today) >= today, TellGuard.wantsLess(sentence) || TellGuard.dayIsFull(sentence) {
+            if !changed(self), session == nil, !emergency, !condition, (past ?? today) >= today, (dayHere ?? today) >= today, TellGuard.wantsLess(sentence) || TellGuard.wantsNoPractice(sentence) || TellGuard.dayIsFull(sentence) {
                 ask(.lessToday(day: dayHere ?? today))
                 return
             }

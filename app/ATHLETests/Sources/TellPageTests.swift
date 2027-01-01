@@ -380,8 +380,23 @@ final class TellPageTests: XCTestCase {
             XCTAssertEqual(parse(text).unread, [], text)
         }
         XCTAssertEqual(asks("I don't feel like training tomorrow"), [.lessToday(day: tomorrow)])
-        // Team practice, food, school and somebody else's mood aren't ATHLE's workout.
-        for text in ["I don't feel like going to practice", "I don't feel like eating", "My brother has no motivation", "I didn't feel like training yesterday", "The game was easy",
+        // Practice too: a wish, not news that it is on or off.
+        for text in ["I don't feel like going to practice", "I don't feel like practice today", "I really don't want to go to practice", "No motivation for practice", "I'm not in the mood for practice today",
+                     "Do I have to go to practice today", "I'm dreading practice", "Kein Bock auf Training heute"] {
+            XCTAssertEqual(asks(text), [.lessToday(day: today)], text)
+            XCTAssertEqual(parse(text).proposals, [], text)
+            XCTAssertEqual(parse(text).unread, [], text)
+        }
+        XCTAssertEqual(asks("I don't want to go to practice tomorrow"), [.lessToday(day: tomorrow)])
+        // Decided, or a pain beside it: read for what it says.
+        XCTAssertEqual(parse("I'm not going to practice today").proposals, [.practice(from: today, days: 1, happening: false)])
+        XCTAssertEqual(parse("I don't want to go to practice because my knee hurts").proposals, [.pain(areas: ["knee"], level: "some")])
+        // The same with its question mark; a real question about training stays one.
+        for text in ["Do I have to train today?", "Do I have to go to practice today?", "Muss ich heute trainieren?", "Can I do less today?"] { XCTAssertEqual(asks(text), [.lessToday(day: today)], text) }
+        for text in ["Do I have to train every day to get better?", "Do I have practice today?", "When do I have to go to practice?"] { XCTAssertEqual(asks(text), [], text) }
+        XCTAssertFalse(asks("I didn't feel like practice yesterday").contains { if case .lessToday = $0 { true } else { false } })
+        // Food, school and somebody else's mood aren't about training.
+        for text in ["I don't feel like eating", "My brother has no motivation", "I didn't feel like training yesterday", "The game was easy",
                      "I want to train more", "I'm not in the mood for school", "My coach is not feeling it", "I'm not feeling it in my chest when I bench", "super Stimmung beim Training heute"] {
             XCTAssertFalse(asks(text).contains { if case .lessToday = $0 { true } else { false } }, text)
         }

@@ -248,7 +248,8 @@ Two more on the page "What's different?":
 - **No motivation is an answer too.** "I don't feel like training", "kein Bock heute", "do I have to train today?" used to get "ATHLE
   didn't get that". Now one calm question: *Only 15 min · Day off · Keep my plan* (the short version only where the plan is longer than
   20 minutes; on a day with only practice *Day off · Keep my plan*, because the coach decides how long practice is; on a free day
-  nothing is asked). A day without training is called "Day off" afterwards: somebody who
+  nothing is asked). "I don't feel like going to practice" and "do I have to
+  train today?" with its question mark ask the same. A day without training is called "Day off" afterwards: somebody who
   would rather rest never said they can't train. Nothing is chosen for the athlete, nothing is argued with, and the usual
   page shows the day before anything is saved. "Not feeling up to the gym today" was even read as a workout already done.
   "I'm not feeling it today" asks the same; "Bin heute nicht in Stimmung" was even read as a swim already done. "I'm not feeling my left
