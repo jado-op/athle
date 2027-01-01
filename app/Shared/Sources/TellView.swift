@@ -591,7 +591,7 @@ struct TellView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 FlowLayout(spacing: Space.xs) {
                     ForEach(meanings) { meaning in
-                        pill(title(meaning)) { take(meaning) }
+                        pill(title(meaning)) { choose(meaning) }
                             .accessibilityIdentifier("tell.meaning.\(meaning.rawValue)")
                     }
                 }
@@ -620,7 +620,7 @@ struct TellView: View {
         }
     }
 
-    private func take(_ meaning: TellPage.Meaning) {
+    private func choose(_ meaning: TellPage.Meaning) {
         if let tile = meaning.tile { start(tile); return }
         result = TellParser.Result(proposals: [])
         readByModel = false
