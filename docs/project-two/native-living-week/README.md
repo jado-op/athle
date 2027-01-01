@@ -498,7 +498,7 @@ So do three more pages that lost everything the same way: changing a workout alr
 season review. With something still missing for a save (the practice log needs "How hard?") the question is "Close without
 saving?". One shared piece, `AskToSave`, carries it. In the practice log, picking the other sport no longer empties the form when
 neither sport has a log that day; only the sport's own words go. Test: `PracticeLogDraftTests.testAnotherSportKeepsWhatWasSaid`.
-Setup and Tell ATHLE already kept what was written. Not seen on a phone yet: these three pages.
+Setup and Tell ATHLE already kept what was written. All four checks are green on `12dc5f3`. Not seen on a phone yet: these three pages.
 
 ### "I'm so nervous": an answer, not a question back (1 January 2027)
 
