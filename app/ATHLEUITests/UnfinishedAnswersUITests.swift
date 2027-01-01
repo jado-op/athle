@@ -44,7 +44,7 @@ final class UnfinishedAnswersUITests: XCTestCase {
         XCTAssertTrue(checkIn.waitForExistence(timeout: 10), "an unfinished check-in counts as done")
         XCTAssertTrue(illness.waitForNonExistence(timeout: 10), "the swipe doesn't close the check-in")
         // The sheet is still on its way down.
-        for _ in 0..<10 where !checkIn.isHittable { _ = app.wait(for: .unknown, timeout: 0.5) }
+        for _ in 0..<10 where !checkIn.isHittable { RunLoop.current.run(until: Date().addingTimeInterval(0.5)) }
         checkIn.tap()
         XCTAssertTrue(illness.waitForExistence(timeout: 15), "the check-in starts over")
         screenshot(app, "checkin-goes-on")
@@ -52,5 +52,33 @@ final class UnfinishedAnswersUITests: XCTestCase {
         app.buttons["Back"].firstMatch.tap()
         XCTAssertTrue(no.waitForExistence(timeout: 10), "Back doesn't lead to the pain question")
         XCTAssertTrue(no.isSelected, "the answer given before is gone")
+    }
+
+    /// Changes to a workout aren't thrown away by the ✕: it asks first.
+    func testAChangedWorkoutAsksBeforeItCloses() {
+        let app = XCUIApplication()
+        app.terminate()
+        app.launchArguments = ["-demoData", "-demoWell", "-demoWorkoutToday", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "today", "-sheet", "preview"]
+        app.launchEnvironment["TZ"] = morning
+        app.launch()
+
+        let edit = app.buttons["Edit exercises"].firstMatch
+        XCTAssertTrue(edit.waitForExistence(timeout: 40), "the workout's page doesn't open")
+        for _ in 0..<6 where !edit.isHittable { app.swipeUp() }
+        edit.tap()
+        let name = app.textFields.firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 15), "the editor doesn't open")
+        name.tap()
+        name.typeText(" A")
+
+        // The page below has its own ✕: the editor's is the one that can be tapped.
+        let close = app.buttons.matching(identifier: "Close").allElementsBoundByIndex.last { $0.isHittable }
+        XCTAssertNotNil(close, "the editor has no ✕")
+        close?.tap()
+        let leave = app.buttons["Don't save"].firstMatch
+        XCTAssertTrue(leave.waitForExistence(timeout: 10), "the change is thrown away without asking")
+        screenshot(app, "editor-asks")
+        leave.tap()
+        XCTAssertTrue(name.waitForNonExistence(timeout: 10), "the editor stays open")
     }
 }

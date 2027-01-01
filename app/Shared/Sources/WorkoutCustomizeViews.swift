@@ -17,6 +17,9 @@ struct WorkoutEditorView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var draft: CustomWorkout
+    /// As it was opened: closing asks only when something changed.
+    @State private var opened: CustomWorkout
+    @State private var askSave = false
     @State private var catalogue = Catalogue()
     @State private var picking: Picking?
     @State private var dosing: CustomItem?
@@ -41,6 +44,17 @@ struct WorkoutEditorView: View {
         self.onReset = onReset
         self.onSave = onSave
         _draft = State(initialValue: workout)
+        _opened = State(initialValue: workout)
+    }
+
+    /// Something would be lost by closing now.
+    private var hasUnsaved: Bool { draft != opened }
+
+    private func save() {
+        var saved = draft
+        saved.title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "My workout" : draft.title
+        onSave(saved)
+        dismiss()
     }
 
     var body: some View {
@@ -149,13 +163,15 @@ struct WorkoutEditorView: View {
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
-            .sheetBar(heading, onClose: { dismiss() }) {
-                ConfirmCircleButton(enabled: !draft.items.isEmpty) {
-                    var saved = draft
-                    saved.title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "My workout" : draft.title
-                    onSave(saved)
-                    dismiss()
-                }
+            .sheetBar(heading, onClose: { if hasUnsaved { askSave = true } else { dismiss() } }) {
+                ConfirmCircleButton(enabled: !draft.items.isEmpty) { save() }
+            }
+            // Ten exercises picked are not lost to a swipe or the ✕.
+            .interactiveDismissDisabled(hasUnsaved)
+            .confirmationDialog("Save this first?", isPresented: $askSave, titleVisibility: .visible) {
+                if !draft.items.isEmpty { Button("Save") { save() } }
+                Button("Don't save", role: .destructive) { dismiss() }
+                Button("Cancel", role: .cancel) {}
             }
             .task { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
             .proFeature(isPresented: $showingPaywall, athlete: context?.athlete, feature: .workoutEditor)

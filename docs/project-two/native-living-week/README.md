@@ -491,6 +491,9 @@ same page with the answers in place, and Back still leads to every one of them.
   the Watch, a practice or game rated): an older answer never stands over a newer one. Pain keeps being saved on its own page.
 - Log out and delete forget them.
 
+The workout editor threw every change away on ✕ or a swipe, without a word. With something changed it now asks "Save this
+first?", like the pain page; with nothing changed it just closes.
+
 ## Finish is the end, not the answer after it (1 January 2027)
 
 After Finish comes "How hard was the workout?". Until now the workout was only saved with the answer (or Skip). Whoever put the phone into the
