@@ -275,15 +275,30 @@ public enum TellPage {
 
     /// Whether "Did we get this right?" is left out: one plain thing about one day, all of it understood, and the next page shows it
     /// again beside the workout and saves nothing by itself. Everything that page is there for keeps it: several things, a sentence
-    /// that wasn't used, a competition (its date and time), the kit, days without a gym (reminders), a reason to read.
-    public static func needsNoConfirming(_ changes: Changes, reading: TellParser.Result) -> Bool {
+    /// that wasn't used, a competition (its date and time), the kit, days without a gym still ahead (reminders), a reason to read.
+    public static func needsNoConfirming(_ changes: Changes, reading: TellParser.Result, now: Date = .now, calendar: Calendar = .current) -> Bool {
         guard changes.rows.count == 1, changes.reasons.isEmpty, reading.unread.isEmpty, reading.conflicts.isEmpty, reading.questions.isEmpty,
               reading.maybes.isEmpty, reading.moves.isEmpty, reading.off.isEmpty, reading.notes.isEmpty, reading.redirect == nil, !reading.undo,
               reading.safety == nil, !reading.emergency, !reading.support else { return false }
         return switch changes.rows[0] {
         case .practice, .time, .busy, .focus: true
+        case .noGym(_, let days): days == 1 && !isRemindable(changes.rows[0], now: now, calendar: calendar)
         default: false
         }
+    }
+
+    /// Days away or without a gym that a reminder can still help with: at least one is after today. Nobody needs to be reminded of
+    /// the day they are talking about, and the phone isn't asked for notifications for it.
+    public static func isRemindable(_ proposal: TellParser.Proposal, now: Date = .now, calendar: Calendar = .current) -> Bool {
+        let from: Date, days: Int
+        switch proposal {
+        case .dayStatus(let status, let day, let count) where status == "holiday" || status == "travel": (from, days) = (day, count)
+        case .noGym(let day, let count): (from, days) = (day, count)
+        default: return false
+        }
+        guard let last = calendar.date(byAdding: .day, value: max(1, days) - 1, to: calendar.startOfDay(for: from)),
+              let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) else { return false }
+        return last >= tomorrow
     }
 
     /// "Practice might be cancelled today", alone in the message: the day that would differ from the plan, to look at before anybody

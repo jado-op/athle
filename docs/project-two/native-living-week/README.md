@@ -407,3 +407,12 @@ Setup, Home (light, dark, large text, German), the evening, the live workout, Te
 | "How did your body feel?" gives "Something hurt" the fullest bar, as if it were the most of something | Fixed on this branch |
 | On the Twin, "Very much" (trained today) runs into the figure's legs | Fixed on this branch |
 | "Edit today's practice" is the strongest button on the calendar page although it is already logged | Fixed on this branch |
+
+### "No gym today" without an extra page (1 January 2027)
+
+Seen in the pictures: "20 minutes, no gym" today showed "Remind me on those days", switched on, although both were about today. Saving then
+asked for permission to send notifications, for a reminder whose time had mostly passed. A reminder now needs a day after today: the switch
+only stands for those, today is never scheduled, and without such a day the phone isn't asked. "From tomorrow" is no longer sent the evening
+before when it already holds today. With the switch gone, a plain "No gym today" has nothing left to confirm: it opens the day's page at once,
+like "No practice today". Tests: `TellPageTests.testRemindersAreOnlyForDaysAhead`, `testOnePlainThingIsNotAskedTwice`. Not checked: real
+notifications on a phone.

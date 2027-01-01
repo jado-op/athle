@@ -755,7 +755,7 @@ struct TellView: View {
             }
             contradictions
             corrections
-            if chosen.contains(where: { awayKind($0) != nil }) {
+            if chosen.contains(where: { TellPage.isRemindable($0) }) {
                 Toggle("Remind me on those days", isOn: $remind)
                     .font(.body)
                     .foregroundStyle(AppTheme.ink)
@@ -859,7 +859,7 @@ struct TellView: View {
         let day = dayChanges(chosen)
         return Button {
             // Asked again at the tap: what was just told elsewhere (sick, strong pain) counts.
-            if let changes = dayChanges(chosen) { look(changes, away: chosen.contains { awayKind($0) != nil }) } else { save() }
+            if let changes = dayChanges(chosen) { look(changes, away: chosen.contains { TellPage.isRemindable($0) }) } else { save() }
         } label: { HeroCTALabel(day == nil ? "Save" : "See what changes") }
             .buttonStyle(.primary)
             .accessibilityIdentifier(day == nil ? "tell-save" : "tell-look")
@@ -961,15 +961,6 @@ struct TellView: View {
             choice("It was another one", on: (joins[row] ?? "") == "") { joins[row] = "" }
         }
         .padding(.bottom, Space.s)
-    }
-
-    /// "holiday", "travel" or "noGym" for a day that gets a workout without equipment (and a reminder).
-    private func awayKind(_ proposal: TellParser.Proposal) -> String? {
-        switch proposal {
-        case .dayStatus(let status, _, _) where status == "holiday" || status == "travel": return status
-        case .noGym: return "noGym"
-        default: return nil
-        }
     }
 
     // MARK: Done

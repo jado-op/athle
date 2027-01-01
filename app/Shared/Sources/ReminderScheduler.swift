@@ -388,7 +388,9 @@ public enum AwayReminders {
     }
 
     public static func schedule(days: [(day: Date, kind: String)], now: Date = .now, calendar: Calendar = .current) async {
-        let sorted = days.filter { ["holiday", "travel", "noGym"].contains($0.kind) }.sorted { $0.day < $1.day }
+        let said = days.filter { ["holiday", "travel", "noGym"].contains($0.kind) }.sorted { $0.day < $1.day }
+        // Today was just said: only the days after it, and without one the phone isn't asked for notifications.
+        let sorted = said.filter { calendar.startOfDay(for: $0.day) > calendar.startOfDay(for: now) }
         guard let first = sorted.first, await ReminderScheduler.requestAuthorization() else { return }
         let center = UNUserNotificationCenter.current()
         func add(_ id: String, at date: Date, title: String, body: String) async {
@@ -405,7 +407,8 @@ public enum AwayReminders {
         let body = first.kind == "noGym"
             ? "Your workouts switch to bodyweight — same plan, no equipment. Do as much as you like."
             : "Bodyweight workouts are ready, 15–20 minutes. All optional."
-        if let eve = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: first.day)),
+        // "From tomorrow" only when it doesn't already hold today.
+        if said.count == sorted.count, let eve = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: first.day)),
            let at = calendar.date(bySettingHour: 19, minute: 30, second: 0, of: eve) {
             await add(prefix + "eve." + DayKey.of(first.day, calendar: calendar), at: at, title: tr("\(title(first.kind)) from tomorrow"), body: body)
         }

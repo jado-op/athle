@@ -195,9 +195,9 @@ final class TellPageTests: XCTestCase {
 
     /// One plain thing about one day goes straight to the day as it would be; everything "Did we get this right?" is there for keeps it.
     func testOnePlainThingIsNotAskedTwice() {
-        func straight(_ text: String) -> Bool { TellPage.needsNoConfirming(changes(text) { $0.games = [.init(date: self.day(19, 15))] }, reading: parse(text)) }
-        for text in ["No practice today", "Practice is cancelled on Friday", "I only have 25 minutes", "Can't train tomorrow", "No legs today", "Heute keine Beine"] { XCTAssertTrue(straight(text), text) }
-        for text in ["Practice is cancelled and I only have 25 minutes", "Can't train for 3 days", "Game on Friday at 5", "The game is cancelled", "No gym tomorrow",
+        func straight(_ text: String) -> Bool { TellPage.needsNoConfirming(changes(text) { $0.games = [.init(date: self.day(19, 15))] }, reading: parse(text), now: self.now, calendar: self.calendar) }
+        for text in ["No practice today", "No gym today", "Kein Gym heute", "Practice is cancelled on Friday", "I only have 25 minutes", "Can't train tomorrow", "No legs today", "Heute keine Beine"] { XCTAssertTrue(straight(text), text) }
+        for text in ["Practice is cancelled and I only have 25 minutes", "Can't train for 3 days", "Game on Friday at 5", "The game is cancelled", "No gym tomorrow", "No gym for 3 days",
                      "I have no barbell today", "No practice today. Blorp the fizz", "No practice today and why are rest days important?", "Practice might be cancelled today",
                      "My knee hurts", "My knee hurts and no practice today", "I hit my head, no practice today", "I'm sick", "I only slept 4 hours, no practice today", "Did legs today", "ok"] {
             XCTAssertFalse(straight(text), text)
@@ -212,6 +212,18 @@ final class TellPageTests: XCTestCase {
             said.proposals.append(answer)
             XCTAssertTrue(TellPage.needsNoConfirming(TellPage.changes(said, world: TellPage.World(now: now), words: words, calendar: calendar), reading: said), "\(answer)")
         }
+    }
+
+    /// A reminder helps with a day still ahead, never with the one the athlete is talking about.
+    func testRemindersAreOnlyForDaysAhead() {
+        func remindable(_ proposal: TellParser.Proposal) -> Bool { TellPage.isRemindable(proposal, now: now, calendar: calendar) }
+        XCTAssertFalse(remindable(.noGym(from: day(16), days: 1)))
+        XCTAssertFalse(remindable(.dayStatus("travel", from: day(16), days: 1)))
+        XCTAssertTrue(remindable(.noGym(from: day(17), days: 1)))
+        XCTAssertTrue(remindable(.noGym(from: day(16), days: 2)), "today and tomorrow: tomorrow is still ahead")
+        XCTAssertTrue(remindable(.dayStatus("holiday", from: day(20), days: 7)))
+        XCTAssertFalse(remindable(.dayStatus("sick", from: day(17), days: 2)))
+        XCTAssertFalse(remindable(.practice(from: day(17), days: 1, happening: false)))
     }
 
     /// Sick, paused, a head injury, strong or chest pain never lead to "See what changes"; the message is saved the ordinary way.
