@@ -271,10 +271,15 @@ Two more on the page "What's different?":
   even read as three hours to train. Now Tell says that sleep counts through the morning check-in and opens it, with the hours already
   shown as picked; only the check-in's own Next makes them an answer. No new rule: the check-in decides what sleep changes, as before.
   The hours stay in memory for that day only. "I usually sleep 6 hours", "I haven't slept in days", "my brother barely slept" aren't last
-  night and stay unread. Engine tests pass; not seen on a phone yet.
+  night and stay unread. Seen in the simulator (English, German, dark): the answer and the first page of the check-in; the page with the hours not yet.
 - **"Coach said no lifting today"** and "no workout today" were asked "What did you train?". Now they are a day without a workout, confirmed
   before it is saved; "light workout today" gets the calm question (short, day off, keep it), and "upper body today" shows that workout.
   "Legs today" alone may be a report, so it stays unread. Engine tests pass; not seen on a phone yet.
+- **"I have to study tonight"** and other full days (homework, a job, babysitting, school that runs late) got "ATHLE didn't get that". Now they get
+  the question "I don't feel like training" gets: only 15 min, day off or keep my plan, one tap. Nothing changes by itself, more exact words
+  ("but I can do 20 minutes", "can't train", "my knee hurts") win, and without a day nothing is asked. Engine tests pass; not seen on a phone yet.
+- **On a day without a workout** these sentences answered "No workout today.", which reads as if ATHLE had just cancelled one (seen in the
+  pictures of 1 January). Now: "Your plan has no workout to do today, so nothing changes."
 - **A maybe gets an answer.** "Practice might be cancelled today" was answered with "ATHLE didn't get that", while "could be", "may be",
   "wahrscheinlich" and "if it rains" were read as if practice were really off, and "I might not get to the gym" was asked "What did you
   train?". Now a maybe never becomes a change. Tell says "Not certain yet. No practice", leaves the plan alone and offers the day as it would

@@ -719,7 +719,7 @@ public enum TellParser {
             }
             // Understood, but one thing is missing: asked for, not guessed.
             // "I don't feel like training", "kein Bock heute": asked what would help. Never a day off by itself.
-            if !changed(self), session == nil, !emergency, !condition, (past ?? today) >= today, (dayHere ?? today) >= today, TellGuard.wantsLess(sentence) {
+            if !changed(self), session == nil, !emergency, !condition, (past ?? today) >= today, (dayHere ?? today) >= today, TellGuard.wantsLess(sentence) || TellGuard.dayIsFull(sentence) {
                 ask(.lessToday(day: dayHere ?? today))
                 return
             }

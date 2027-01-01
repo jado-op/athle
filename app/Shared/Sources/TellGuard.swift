@@ -488,6 +488,21 @@ public enum TellGuard {
             || matches(sentence, #"\b(kein|null|keinen) bock\b|\b(keine|null|wenig) (lust|motivation)\b|\b(unmotiviert|bin (so |zu |total |heute )*faul)\b|\bmuss ich (heute |morgen |wirklich )*(trainieren|ins gym|zum training)\b|\b(was|etwas) (leichtes|leichteres|lockeres|einfaches)\b"#)
     }
 
+    /// "I have to study tonight", "I work until 8 today", "ich muss heute lernen": the day is full, and what that means for the
+    /// workout is theirs to say. Gets the same one-tap question, never a changed plan. Needs a day, so "I have homework" alone stays talk.
+    static func dayIsFull(_ sentence: String) -> Bool {
+        let filler = "(really |so |very |just |still |also |lots of |a lot of |a ton of |tons of |so much |too much |much |some |a |an |my |the )*"
+        let day = "( (until|till|til) \\d{1,2}([:.]\\d{2})?( ?(am|pm))?| late| all (day|evening|night)| at \\w+| after (school|practice))*( (today|tonight|tomorrow|this (afternoon|evening)))( (until|till|til) \\d{1,2}([:.]\\d{2})?( ?(am|pm))?| late| after (school|practice))*$"
+        let start = "^(sorry |hey |ugh |but |so |and |today |tonight |tomorrow )*"
+        return matches(sentence, start + "(i |we |i've |ive )" + filler + "(have|got|have got|need|gotta|must)( to)? " + filler
+                       + "(do )?" + filler + "(homework|schoolwork|study|studying|work|shift|babysit|babysitting|dentist appointment|orthodontist appointment|help (at home|my (mom|dad|mum|parents)))( for \\w+| for my \\w+)?" + day)
+            || matches(sentence, start + "i (work|get home|get back|am at school|am at work|am at my job)" + day) && matches(sentence, #"\b(until|till|til|late|all|at (school|work|my job))\b"#)
+            || matches(sentence, start + "(school|class|work) (runs|goes|is running|is going) (late|long|until \\d{1,2})( today| tonight| tomorrow)$")
+            || matches(sentence, #"^(sorry |aber |und )*(heute |morgen )?(ich )?(muss|habe|hab) (ich )?(heute |morgen |heute abend )?((noch|so|sehr|viel|viele|lange|abend|bis \d{1,2}( uhr)?|für \w+|für die \w+) )*(lernen|arbeiten|babysitten|hausaufgaben( machen)?|schicht|einen zahnarzttermin|zahnarzt)( heute| morgen| heute abend)?$"#) && matches(sentence, #"\b(heute|morgen)\b"#)
+            || matches(sentence, #"^(heute |morgen )?(ich )?(bin|komme) (ich )?(heute |morgen )?((noch|erst|sehr|so|lange|abend|bis \d{1,2}( uhr)?) )*(in der schule|auf der arbeit|arbeiten|spät nach hause|spät heim|später nach hause|später heim)$"#) && matches(sentence, #"\b(heute|morgen)\b"#)
+                && matches(sentence, #"\b(lange|bis|spät|später)\b"#)
+    }
+
     /// What was named to be left out: "no legs", "without squats", "skipped leg day", "keine Kniebeugen".
     private static let leftOut = #"\b(no|not|without|skip|skipped|skipping|hate|kein|keine|keinen|ohne)( any| more| another| a| the| my| doing| to do| mehr)* \w+(-\w+)?( (day|body|press|work|curls|raises|squats|ups|downs))?( (or|oder|and|und) \w+( (day|body))?)?"#
 

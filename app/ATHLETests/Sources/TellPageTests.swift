@@ -366,6 +366,25 @@ final class TellPageTests: XCTestCase {
         }
     }
 
+    /// School, a job, family: the day is full, and what helps is asked in one tap. Nothing is changed, nothing assumed.
+    func testAFullDayGetsTheCalmQuestion() {
+        for text in ["I have to study tonight", "I have to study tonight after practice", "I need to study tonight", "I have a lot of homework today", "I have homework tonight", "I have to do homework tonight", "I have to work tonight",
+                     "I have work tonight", "I work until 8 today", "I have to work until 8 today", "I have to babysit tonight", "School runs late today", "I get home late today",
+                     "I have a dentist appointment today", "I've got a shift tonight", "Ich muss heute arbeiten", "Ich muss heute viel lernen", "Ich muss heute Abend noch lernen",
+                     "Ich habe heute viele Hausaufgaben", "Ich bin heute lange in der Schule", "Ich komme heute spät nach Hause", "Heute muss ich lernen"] {
+            let read = parse(text)
+            XCTAssertEqual(read.asks, [.lessToday(day: day(16))], text)
+            XCTAssertEqual(read.proposals, [], text)
+            XCTAssertEqual(read.unread, [], text)
+        }
+        XCTAssertEqual(parse("I have to work tomorrow").asks, [.lessToday(day: day(17))])
+        // Training, a doctor, yesterday, somebody else, or no day at all: not this question.
+        for text in ["I have to work on my shot tonight", "I have to work out tonight", "I need to work legs today", "I have a doctor's appointment for my knee today", "I had to work yesterday",
+                     "My brother has to work tonight", "I have homework", "I did my homework today", "I get home late", "I finished my homework today", "Ich muss heute trainieren", "Ich muss heute an meiner Technik arbeiten"] {
+            XCTAssertFalse(parse(text).asks.contains { if case .lessToday = $0 { true } else { false } }, text)
+        }
+    }
+
     func testAFocusSaidInTwoWords() {
         func focus(_ text: String) -> GymFocus? { parse(text).proposals.compactMap { if case .focus(_, let focus) = $0 { focus } else { nil } }.first }
         for text in ["Upper body today", "Heute Oberkörper", "Nur Arme heute"] { XCTAssertEqual(focus(text), .upper, text) }
