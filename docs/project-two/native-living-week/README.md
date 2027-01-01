@@ -254,6 +254,10 @@ Two more on the page "What's different?":
   before the day off: after "I don't feel like training" → "Day off" it still read "Team practice · It already fits what you said". It now uses
   the calendar's order (`PlannedDay.main`), and a day that changes without a workout before or after is told as a change. Found by the picture
   test, not by the unit tests.
+- **Midnight doesn't lose a workout.** Started at 23:40 and interrupted (a dead battery, a call), it was kept for six hours but no longer
+  offered after 0:00. Home's night card now has a quiet "Finish your workout", the Workout tab its usual card; four copies of the rule became
+  one (`DayFactsBuilder.openSession`). Not offered again when it was stopped for a lot of pain, the chest or the head: those reports hold for
+  their day only, and midnight is no reason to go on. Not yet seen on a screen.
 - **No motivation is an answer too.** "I don't feel like training", "kein Bock heute", "do I have to train today?" used to get "ATHLE
   didn't get that". Now one calm question: *Only 15 min · Day off · Keep my plan* (the short version only where the plan is longer than
   20 minutes; on a day with only practice *Day off · Keep my plan*, because the coach decides how long practice is; on a free day

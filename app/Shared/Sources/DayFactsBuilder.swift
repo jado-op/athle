@@ -59,7 +59,7 @@ enum DayFactsBuilder {
                                                     plannedGymDay: false)?.knownMinutes
             }
             f.coach = coach(athlete, today: today, catalogue: catalogue)
-            f.open = open(today, athlete: athlete, catalogue: catalogue)
+            f.open = open(sessions, athlete: athlete, catalogue: catalogue, now: now, calendar: calendar)
         }
 
         // The athlete.
@@ -164,13 +164,21 @@ enum DayFactsBuilder {
                                      minutes: session.estimatedMinutes, partLoadsPain: !check.leftOut.isEmpty, blocked: check.isBlocked)
     }
 
-    /// A workout of today with sets in it that was never finished.
-    static func openSession(_ today: [Session]) -> Session? {
-        today.first { $0.endedAt == nil && !$0.sets.isEmpty }
+    /// The workout with sets in it that was never finished: one of today, or one the app hasn't filed yet
+    /// (`SessionLogger.keptOpen`). Started at 23:40, it is still the one to finish at 0:10.
+    static func openSession(_ sessions: [Session], now: Date = .now, calendar: Calendar = .current) -> Session? {
+        let since = min(calendar.startOfDay(for: now), now.addingTimeInterval(-SessionLogger.keptOpen))
+        guard let open = sessions.filter({ $0.startedAt >= since && $0.endedAt == nil && !$0.sets.isEmpty }).max(by: { $0.startedAt < $1.startedAt })
+        else { return nil }
+        // Pain that ended training yesterday holds only for yesterday: midnight is no reason to go on with that workout.
+        // (A sore spot said then stays out of it anyway: `TodaysPain.areas`.)
+        if !calendar.isDate(open.startedAt, inSameDayAs: now), let pain = PainStore.report(on: open.startedAt, calendar: calendar),
+           pain.level == .lot || pain.areas.contains(.chest) || pain.areas.contains(.head) { return nil }
+        return open
     }
 
-    private static func open(_ today: [Session], athlete: Athlete, catalogue: Catalogue) -> DayFacts.OpenWorkoutFacts? {
-        guard let session = openSession(today) else { return nil }
+    private static func open(_ sessions: [Session], athlete: Athlete, catalogue: Catalogue, now: Date, calendar: Calendar) -> DayFacts.OpenWorkoutFacts? {
+        guard let session = openSession(sessions, now: now, calendar: calendar) else { return nil }
         let logged = Dictionary(grouping: session.sets, by: \.itemSlug).mapValues(\.count)
         guard let kept = OpenWorkoutStore.load(sessionID: session.clientId), !kept.items.isEmpty else {
             return DayFacts.OpenWorkoutFacts(title: tr("Workout"), done: logged.count, total: logged.count)

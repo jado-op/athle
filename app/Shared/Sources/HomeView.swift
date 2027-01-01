@@ -310,7 +310,7 @@ struct HomeView: View {
     }
 
     private var openWorkout: Session? {
-        DayFactsBuilder.openSession(athlete.sessions.filter { calendar.isDateInToday($0.startedAt) })
+        DayFactsBuilder.openSession(athlete.sessions, calendar: calendar)
     }
 
     /// The workout as it was when the app closed; from before it was kept, today's plan if it still fits.

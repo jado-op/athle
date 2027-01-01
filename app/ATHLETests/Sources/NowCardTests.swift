@@ -70,6 +70,16 @@ final class NowCardTests: XCTestCase {
         }
     }
 
+    /// A phone that died at 23:50: at 0:10 Home says "Sleep well" and still knows the way back.
+    func testAWorkoutInterruptedAtNightKeepsItsWayBack() {
+        let open = DayFacts.OpenWorkoutFacts(title: "Upper body", done: 3, total: 6)
+        let card = NowCard.decide(facts(10) { $0.open = open; $0.yesterdayOpen = true })
+        XCTAssertEqual(card.state, .night)
+        XCTAssertEqual(card.link?.action, .continueWorkout)
+        XCTAssertEqual(NowCard.decide(facts(10) { $0.open = open; $0.yesterdayOpen = true; $0.pain = .init(today: [.knee], level: .lot) }).link?.action, .yesterdayEvening)
+        XCTAssertEqual(NowCard.decide(facts(10) { $0.yesterdayOpen = true }).link?.action, .yesterdayEvening)
+    }
+
     func testNothingLeadsIntoTrainingWhileHeld() {
         let starts: Set<NowCard.Action> = [.start, .startCoach, .continueWorkout, .easyMovement, .seeExercises, .seeCoachWorkout, .wantMore, .getReady, .trainAfterAll]
         let holds: [(inout DayFacts) -> Void] = [

@@ -53,6 +53,9 @@ public struct SessionLogger {
         try modelContext.save()
     }
 
+    /// How long a workout left open can still be carried on, across midnight too.
+    public static let keptOpen: TimeInterval = 6 * 3600
+
     /// Workouts left open (a crash, a force-quit, a dead phone), after six
     /// hours: without a set they're removed (never "training"); with sets
     /// they're closed as they were, so the work counts and gets backed up.
@@ -60,7 +63,7 @@ public struct SessionLogger {
     public static var openOnScreen: PersistentIdentifier?
 
     public func removeAbandoned(now: Date = .now) {
-        let cutoff = now.addingTimeInterval(-6 * 3600)
+        let cutoff = now.addingTimeInterval(-Self.keptOpen)
         let descriptor = FetchDescriptor<Session>(predicate: #Predicate { $0.endedAt == nil && $0.startedAt < cutoff })
         guard let open = try? modelContext.fetch(descriptor) else { return }
         for session in open where session.persistentModelID != Self.openOnScreen {

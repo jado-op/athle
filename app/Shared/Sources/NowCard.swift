@@ -85,8 +85,11 @@ public struct NowCard: Sendable, Equatable {
 
         case .night:
             guard now < nightEnd else { return nil }
+            // A workout interrupted at night keeps its way back, quietly: the night still says sleep.
+            let goOn = f.open?.nothingLeft == false && !f.isHeld
             return NowCard(state, .calm, tr("Sleep well"), tr("Everything else can wait."), [],
-                           f.yesterdayOpen && !f.isResting ? Choice(tr("Answer about yesterday"), .yesterdayEvening) : nil)
+                           goOn ? Choice(tr("Finish your workout"), .continueWorkout)
+                               : f.yesterdayOpen && !f.isResting ? Choice(tr("Answer about yesterday"), .yesterdayEvening) : nil)
 
         case .sick:
             guard f.isResting else { return nil }

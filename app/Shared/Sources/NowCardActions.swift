@@ -28,8 +28,7 @@ enum NowCardActions {
         case .noPracticeToday: PracticeSkip.set()
         case .backToNormal, .trainAfterAll: DayReset.backToNormal()
         case .finishWorkout:
-            let today = athlete.sessions.filter { Calendar.current.isDateInToday($0.startedAt) }
-            guard let open = DayFactsBuilder.openSession(today) else { return false }
+            guard let open = DayFactsBuilder.openSession(athlete.sessions) else { return false }
             try? SessionLogger(modelContext: context).close(open)
         default:
             return false

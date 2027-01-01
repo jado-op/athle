@@ -118,6 +118,25 @@ final class AthleteJourneyTests: XCTestCase {
         XCTAssertEqual(session.endedAt.map { $0.timeIntervalSince(session.startedAt) } ?? 0, 1800, accuracy: 1)
     }
 
+    /// Started at 23:40, the phone dies, back at 0:10: still the workout to finish, until the app files it after six hours.
+    func testAWorkoutInterruptedBeforeMidnightCanStillBeFinished() throws {
+        let context = try makeContext(), athlete = athlete(context, sport: "basketball")
+        let midnight = calendar.startOfDay(for: .now), started = midnight.addingTimeInterval(-20 * 60)
+        let session = Session(startedAt: started, source: .phone, athlete: athlete)
+        context.insert(session)
+        XCTAssertNil(DayFactsBuilder.openSession([session], now: midnight.addingTimeInterval(600)), "nothing was done yet")
+        try SessionLogger(modelContext: context).logSet(session: session, itemSlug: "goblet-squat", setIndex: 0, reps: 8)
+        XCTAssertNotNil(DayFactsBuilder.openSession([session], now: midnight.addingTimeInterval(600)))
+        XCTAssertNil(DayFactsBuilder.openSession([session], now: midnight.addingTimeInterval(6 * 3600)), "filed by now")
+        // Stopped because it hurt a lot: midnight is no reason to go on.
+        PainStore.set(PainReport(day: DayKey.of(started), areas: [.knee], level: .lot), on: started)
+        XCTAssertNil(DayFactsBuilder.openSession([session], now: midnight.addingTimeInterval(600)))
+        PainStore.set(PainReport(day: DayKey.of(started), areas: [.knee], level: .little), on: started)
+        XCTAssertNotNil(DayFactsBuilder.openSession([session], now: midnight.addingTimeInterval(600)), "a sore spot only leaves exercises out")
+        session.endedAt = midnight
+        XCTAssertNil(DayFactsBuilder.openSession([session], now: midnight.addingTimeInterval(600)))
+    }
+
     // 8
     func testASkippedEffortRatingStaysUnknown() throws {
         let context = try makeContext(), athlete = athlete(context, sport: "basketball"), logger = SessionLogger(modelContext: context)
