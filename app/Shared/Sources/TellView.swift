@@ -398,7 +398,7 @@ struct TellView: View {
                     .foregroundStyle(AppTheme.ink)
                     .focused($writing)
                     .padding(.vertical, Space.xs)
-                Button(action: send) {
+                Button { send() } label: {
                     ZStack {
                         Circle().fill(text.isEmpty ? AppTheme.ink.opacity(0.12) : AppTheme.accent)
                         if reading {
