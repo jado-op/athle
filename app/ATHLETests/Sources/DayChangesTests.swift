@@ -984,6 +984,7 @@ final class DayChangesTests: XCTestCase {
         let done = await DayChanges.preview(brief(), athlete: athlete, catalogue: library)
         XCTAssertEqual(done.today, .done)
         XCTAssertNil(done.after.day(.now)?.workout)
+        XCTAssertFalse(done.differences.contains { calendar.isDateInToday($0.day) }, "a day with a workout in it was called a rest day: \(done.differences)")
     }
 
     // MARK: 11 · safety holds, whatever is tried

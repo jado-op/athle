@@ -76,11 +76,15 @@ enum DayChanges {
         if Task.isCancelled { return nil }
         let after = plan(with: changes, instead: record, tried: tried, athlete: athlete, catalogue: catalogue)
         let about = Array(Set((changes + (record?.changes ?? [])).map(\.day)))
+        let now = today(athlete)
+        // A day that stays as it is (workout done or under way, training paused) has one line of its own. Practice being off
+        // doesn't turn it into a "Rest day".
         let found = PlanComparison.differences(before, after, about: about)
+            .filter { now == .ahead || $0.kind != .otherDay || !Calendar.current.isDateInToday($0.day) }
         let event = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game"
         var shown = Preview(changes: changes, instead: record, before: before, after: after, differences: found,
                             stillCounts: PlanComparison.stillCounts(before, after, about: day.map { [$0] } ?? about, event: event, pain: openPain),
-                            today: today(athlete))
+                            today: now)
         first?(shown)
         var without: [PlanSnapshot] = []
         // Which of several things did it: the plan again without each one. Not needed when nothing moved.
