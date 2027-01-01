@@ -43,18 +43,27 @@ final class UnfinishedAnswersUITests: XCTestCase {
         return behind == 0 ? "Etc/GMT" : "Etc/GMT\(behind > 0 ? "+" : "-")\(abs(behind))"
     }
 
+    /// Fails with what is on the screen in the log: a picture of a failed run isn't kept.
+    private func waits(for element: XCUIElement, _ timeout: TimeInterval, _ app: XCUIApplication, _ message: String) {
+        let found = element.waitForExistence(timeout: timeout)
+        if !found { print("ON SCREEN: \(app.debugDescription)") }
+        XCTAssertTrue(found, message)
+    }
+
     func testACheckInClosedHalfwayGoesOnWhereItStopped() {
         let app = XCUIApplication()
         app.terminate()
-        app.launchArguments = ["-demoData", "-demoWell", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "today"]
+        // No sore spot open: the check-in starts with the same question, whichever test ran before.
+        app.launchArguments = ["-demoData", "-demoWell", "-demoWorkoutToday", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "today"]
         app.launchEnvironment["TZ"] = morning
         app.launch()
 
-        let checkIn = app.buttons["now.checkIn"].firstMatch
-        XCTAssertTrue(checkIn.waitForExistence(timeout: 40), "Home doesn't offer the check-in")
+        // With a usual day known, Home offers the one tap, and the questions behind "Something's different".
+        let checkIn = app.buttons.matching(NSPredicate(format: "identifier == 'now.checkIn' OR label == %@", "Something's different")).firstMatch
+        waits(for: checkIn, 40, app, "Home doesn't offer the check-in")
         checkIn.tap()
         let no = app.buttons["No"].firstMatch
-        XCTAssertTrue(no.waitForExistence(timeout: 15), "the pain question isn't first")
+        waits(for: no, 15, app, "the pain question isn't first")
         no.tap()
         app.buttons["Next"].firstMatch.tap()
         let illness = app.staticTexts["Are you ill, or told to hold back?"].firstMatch
@@ -67,7 +76,7 @@ final class UnfinishedAnswersUITests: XCTestCase {
         XCTAssertTrue(illness.waitForExistence(timeout: 15), "the check-in starts over")
         screenshot(app, "checkin-goes-on")
 
-        app.buttons["Back"].firstMatch.tap()
+        app.buttons["Go back"].firstMatch.tap()
         XCTAssertTrue(no.waitForExistence(timeout: 10), "Back doesn't lead to the pain question")
         XCTAssertTrue(no.isSelected, "the answer given before is gone")
     }
@@ -80,7 +89,7 @@ final class UnfinishedAnswersUITests: XCTestCase {
         app.launch()
 
         let evening = app.buttons["now.evening"].firstMatch
-        XCTAssertTrue(evening.waitForExistence(timeout: 40), "Home doesn't offer the evening questions")
+        waits(for: evening, 40, app, "Home doesn't offer the evening questions")
         tapWhenFree(evening)
 
         let good = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Good'")).firstMatch
@@ -97,7 +106,7 @@ final class UnfinishedAnswersUITests: XCTestCase {
         XCTAssertTrue(effort.waitForExistence(timeout: 15), "the evening starts over")
         screenshot(app, "evening-goes-on")
 
-        app.buttons["Back"].firstMatch.tap()
+        app.buttons["Go back"].firstMatch.tap()
         XCTAssertTrue(good.waitForExistence(timeout: 10), "Back doesn't lead to the first question")
         XCTAssertTrue(good.isSelected, "the answer given before is gone")
     }
@@ -111,11 +120,13 @@ final class UnfinishedAnswersUITests: XCTestCase {
         app.launch()
 
         let edit = app.buttons["Edit exercises"].firstMatch
-        XCTAssertTrue(edit.waitForExistence(timeout: 40), "the workout's page doesn't open")
-        for _ in 0..<6 where !edit.isHittable { app.swipeUp() }
+        waits(for: edit, 40, app, "the workout's page doesn't open")
+        // The row can lie behind the fixed button at the foot and still count as hittable: scroll until it stands clear of it.
+        let start = app.buttons["preview.start"].firstMatch
+        for _ in 0..<6 where !edit.isHittable || (start.exists && edit.frame.maxY > start.frame.minY) { app.swipeUp() }
         edit.tap()
         let name = app.textFields.firstMatch
-        XCTAssertTrue(name.waitForExistence(timeout: 15), "the editor doesn't open")
+        waits(for: name, 15, app, "the editor doesn't open")
         name.tap()
         name.typeText(" A")
 
