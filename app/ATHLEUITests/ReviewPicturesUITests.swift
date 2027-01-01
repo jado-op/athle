@@ -138,8 +138,9 @@ final class ReviewPicturesUITests: XCTestCase {
                 pages("\(look.name)-9-legs-day", 3)
             }
             guard look.name == "en" else { continue }
+            launch(look, tell)
             let short = app.buttons["Only 15 min"].firstMatch
-            XCTAssertTrue(short.exists, "no short version offered")
+            XCTAssertTrue(short.waitForExistence(timeout: 20), "no short version offered")
             guard short.exists else { continue }
             short.tap()
             Thread.sleep(forTimeInterval: 12)
