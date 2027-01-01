@@ -94,6 +94,8 @@ public enum TellParser {
         case slept(hours: Double?)
         /// "No legs tomorrow": what a later workout trains is picked that day, after what happens until then.
         case focusLater(day: Date)
+        /// "I didn't go to the gym yesterday": nothing to make up for.
+        case missedBefore
     }
 
     public enum CompetitionWord: String, Sendable { case game, tournament, meet }
@@ -166,6 +168,10 @@ public enum TellParser {
         var s = text.replacingOccurrences(of: "’", with: "'").replacingOccurrences(of: "‘", with: "'").replacingOccurrences(of: "\u{00A0}", with: " ")
         func change(_ pattern: String, _ new: String) { s = TellGuard.replacing(s, pattern, with: new) }
         change(#"(?i)\bvs\.\s*"#, "vs ")
+        // "Skipping practice and the gym", "not going to the gym or practice": one sentence about both, cut at no "and".
+        let leaving = #"(?i)\b(not going to|not gonna go to|won't go to|can't go to|cannot go to|can't make it to|skip|skipping|skipped) "#
+        change(leaving + #"(the |my )?practice (?:and|or|nor) (?:to )?(?:the |my )?(gym|workout)\b"#, "$1 practice or the $3")
+        change(leaving + #"(the |my )?(gym|workout) (?:and|or|nor) (?:to )?(?:the |my )?practice\b"#, "$1 practice or the $3")
         // "16時半", "16時" and "alle 16" (never "alle 2 Tage").
         change(#"(\d{1,2})時半"#, " at $1:30 ")
         change(#"(\d{1,2})時(\d{1,2})分"#, " at $1:$2 ")
@@ -607,9 +613,10 @@ public enum TellParser {
                 result.proposals.append(.pushUps(day: past ?? min(found ?? today, today), count: pushUps))
                 understood = true
             }
+            let missedOwn = TellGuard.missedWorkout(sentence)
             // Push-ups alone aren't also a workout (they would count twice).
             let onlyPushUps = pushUps != nil && workoutParts(sentence).names.allSatisfy { PushUpWords.contains($0) }
-            let startsWorkout = !emergency && !onlyPushUps && !mentionsNoGym(sentence) && startsOwn && !TellGuard.wantsLess(sentence)
+            let startsWorkout = !emergency && !onlyPushUps && !mentionsNoGym(sentence) && startsOwn && !missedOwn && !TellGuard.wantsLess(sentence)
             if startsWorkout, let open = session, open.day != (past ?? open.day) {
                 // Another day's workout: the first one is complete.
                 close(open)
@@ -709,7 +716,7 @@ public enum TellParser {
             }
 
             // Days with no training at all: "can't train Thursday", "rest day tomorrow", "keine Zeit am Freitag".
-            let cannotTrain = containsAny(words, sentence, busyWords) || TellGuard.matches(sentence, #"\b(can't|cannot|kann|können)\b[^,;]{0,40}\b(train|work out|nicht trainieren)\b"#) && !TellGuard.matches(sentence, #"\bkann\b[^,;]*(?<!nicht )\btrainieren\b"#)
+            let cannotTrain = containsAny(words, sentence, busyWords) && !TellGuard.restsSomethingElse(sentence) || TellGuard.matches(sentence, #"\b(can't|cannot|kann|können)\b[^,;]{0,40}\b(train|work out|nicht trainieren)\b"#) && !TellGuard.matches(sentence, #"\bkann\b[^,;]*(?<!nicht )\btrainieren\b"#)
             let alsoNoWorkout = practiceHere == false && TellGuard.wontTrain(sentence)
             if !hasStatus, !exams, alsoNoWorkout || (practiceHere == nil && !report), !condition, focus == nil, cannotTrain || TellGuard.wontTrain(sentence), !TellGuard.matches(sentence, #"\bnot training (that |very |as |so )?(enough|hard|much|well|properly|right|legs|upper|core|my )"#),
                !containsAny(words, sentence, ["yesterday", "last night", "gestern", "vorgestern", "was a rest day", "war ein ruhetag"]) {
@@ -736,9 +743,13 @@ public enum TellParser {
             if !emergency, dayHere.map({ $0 <= today && $0 >= (calendar.date(byAdding: .day, value: -1, to: today) ?? today) }) ?? true, TellGuard.saysHowTheNightWas(sentence), !TellGuard.isAboutSomeoneElse(words, sentence) {
                 nightSaid.append(.slept(hours: TellGuard.hoursSlept(sentence)))
             }
+            if missedOwn, !changed(self), !emergency, !condition, let past, past < today {
+                note(.missedBefore)
+                understood = true
+            }
             // Understood, but one thing is missing: asked for, not guessed.
             // "I don't feel like training", "kein Bock heute": asked what would help. Never a day off by itself.
-            if !changed(self), session == nil, !emergency, !condition, (past ?? today) >= today, (dayHere ?? today) >= today, TellGuard.wantsLess(sentence) || TellGuard.wantsNoPractice(sentence) || TellGuard.dayIsFull(sentence) {
+            if !changed(self), session == nil, !emergency, !condition, (past ?? today) >= today, (dayHere ?? today) >= today, TellGuard.wantsLess(sentence) || TellGuard.wantsNoPractice(sentence) || TellGuard.dayIsFull(sentence) || missedOwn {
                 ask(.lessToday(day: dayHere ?? today))
                 return
             }

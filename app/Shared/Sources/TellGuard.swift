@@ -469,9 +469,20 @@ public enum TellGuard {
                        options: .regularExpression) != nil
     }
 
+    /// "I just want to chill today", "can I take a break", "ich will heute nur chillen": a day to do nothing. The whole sentence, so
+    /// "I want to rest between sets" and "rest my knee" stay out.
+    static func wantsToRest(_ sentence: String) -> Bool {
+        matches(sentence, #"^(today |tonight |honestly |so )*(i |i'd )(really |just |honestly |would |kinda )*(want|wanna|need|like|rather|prefer)( to)?( just)? (chill|rest|relax|do nothing|stay home|stay in bed|take it easy|lie down)( today| tonight| tomorrow| for today| instead)*$|^(can|could|may) i (please |just )*((skip|take|have|get) (today|tonight|tomorrow|(a|the) (break|day off|rest day))( off)?|skip (the |my |today's )?(gym|workout|training|session|lift))( today| tonight| tomorrow| please)*$"#)
+            || matches(sentence, #"^(heute |morgen )?(ich )?(will|möchte|würde) (ich )?(mich |heute |morgen |gern |gerne |lieber |einfach |nur )*(chillen|ausruhen|entspannen|nichts machen|nichts tun)( heute)*$|^(kann|darf) ich (heute |morgen |bitte |mal )*(pausieren|aussetzen|(eine )?pause machen|(einen tag )?frei (machen|haben|nehmen))( heute| bitte)*$"#)
+    }
+
+    /// "I want to rest between sets", "rest my knee": not a day off.
+    static func restsSomethingElse(_ sentence: String) -> Bool { matches(sentence, #"\bwant to rest (between|my|the|it)\b"#) }
+
     /// "I don't feel like training", "no motivation today", "do I have to train?", "something easy today": less is wanted, how much isn't
     /// said. Team practice isn't ATHLE's to shorten, so a sentence about it stays out.
     static func wantsLess(_ sentence: String) -> Bool {
+        if wantsToRest(sentence) { return true }
         guard !matches(sentence, #"\b(practice|game|match|race|meet|spiel|rennen|wettkampf|eat|eating|food|essen|live|alive|exist|(it|that|es|das) (was|were|war)|did|had|hatte|school|schule|anything|living|nothing|nichts|life|leben|he|she|brother|sister|friends?|teammates?|coach|bruder|schwester|freund(in)?|trainer)\b"#) else { return false }
         let own = "(training|train|work ?out|working out|a workout|the gym|gym|lift|lifting|exercising|exercise|it|moving|doing (it|much|a lot))"
         let end = "( today| tonight| tomorrow| at all| right now| anymore| this morning| this evening)*$"
@@ -496,6 +507,9 @@ public enum TellGuard {
         let start = "^(sorry |hey |ugh |but |so |and |honestly |today |tonight |tomorrow )*"
         let soft = "(really |just |honestly |kinda |so |totally |at all )*"
         let practice = "(the |my |our |a )?(team |soccer |football |basketball |volleyball |swim |track )?practice( practice)?( today| tonight| tomorrow| at all| right now| anymore| this morning| this afternoon| this evening)*$"
+        // "Practice or the gym", in either order: both are meant, and the calm question covers the day.
+        let sentence = sentence.replacingOccurrences(of: #"\bpractice (or|and|nor) (going )?(to )?(the |my |a )?(gym|workout|training|lifting|weights)\b|\b(gym|training|lifting|weights) (or|and|nor) (going )?(to )?(the |my )?practice\b"#,
+                                                     with: "practice", options: .regularExpression)
         return matches(sentence, start + "(i |i'm |im |i am )?" + soft + "(don't|dont|do not|not) " + soft + "(feel|feeling) (like |up (to|for) )(going to |doing |having )?" + practice)
             || matches(sentence, start + "(i )?" + soft + "(don't|dont|do not) " + soft + "want (to (go to |do |have ))?" + practice)
             || matches(sentence, start + "(i have |i've got |i got )?(no|zero|not much) (motivation|energy) (for|to go to) " + practice)
@@ -793,11 +807,24 @@ public enum TellGuard {
             || matches(sentence, "\\bgym\\b[^,;]{0,8}\\b" + maybe + "\\b( be)? closed\\b")
     }
 
+    /// "I didn't go to the gym yesterday", "missed my workout today": a workout that didn't happen, never one to log.
+    static func missedWorkout(_ sentence: String) -> Bool {
+        let day = "( today| yesterday| tonight| last night| this morning| (on |last )?(" + weekday + ")| heute| gestern)?$"
+        let start = "^(sorry |hey |so |and |but |ugh |today |yesterday |last night )*"
+        return matches(sentence, start + "(i )?(just |totally |completely )?(missed|forgot|didn't (go to|make it to|get to|do|hit)|did not (go to|make it to|do)|couldn't (go to|make it to|do)|haven't (been to|done)) (the |my |my planned |today's |yesterday's )?(gym|workout|lift|weights)" + day)
+            || matches(sentence, start + "i (didn't|did not|couldn't|haven't) (train|trained|work out|worked out|lift|lifted)" + day)
+            || matches(sentence, start + "i skipped (the |my |yesterday's )?(gym|workout|lift)( yesterday| last night| (on |last )?(" + weekday + "))$")
+            || matches(sentence, "^(gestern |heute )?(ich )?(war|habe|hab|konnte) (ich )?(gestern |heute )?nicht (im gym|trainiert|trainieren)( gestern| heute)?$")
+    }
+
     /// "I won't train tomorrow", "not training today": the whole day. "I won't train legs tomorrow" is only about legs.
     static func wontTrain(_ sentence: String) -> Bool {
         let day = "( (on )?(" + weekday + ")| today| tomorrow| tonight| heute| morgen| am (" + weekday + "))"
         return matches(sentence, "\\b(won't|will not|not going to|not gonna|i'm not|i am not|we're not)( be)? (train|training|work ?out|working out|lift|lifting)" + day + "?($|,| because)")
             || matches(sentence, "^not (training|working out|lifting)" + day + "($|,)")
+            // "I'm not going to the gym today", "skipping practice and the gym": the workout is off, whatever happens to practice.
+            || matches(sentence, "^(sorry |hey |so |and |but |today |tonight |tomorrow )*(i'm |i am |im |i'll |i )?(not going to|not gonna go to|skip|won't go to|will not go to|can't go to|cannot go to|can't make it to|skipping|skipped|will skip) "
+                       + "(practice (and|or|nor) (to )?)?(the |my )?(gym|workout|training session)( (and|or|nor) (to )?(the |my )?practice)?" + day + "?($|,| because)")
             // "No workout today", "coach said no lifting today": the day, never a workout they did.
             || matches(sentence, "^(.*(,|\\b(said|says|wants|want|told (us|me)|sagt|sagte|hat gesagt|and|but|so|und|aber)) |)(there's |there is |i'm doing |doing |please |bitte |heute |morgen )*(no|kein) (workout|lifting|strength training|krafttraining)( for me| please| bitte)*" + day + "?($|,| because| please| weil)") && saysADay(sentence)
             || matches(sentence, "\\b(told|asked|wants) (us|me) (not to|to not) (train|lift|work ?out)" + day + "($|,| because)")

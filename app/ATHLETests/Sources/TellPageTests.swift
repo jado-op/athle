@@ -366,6 +366,36 @@ final class TellPageTests: XCTestCase {
     }
 
     /// "I don't feel like training": one calm question. Never a day off by itself, never a shrug.
+    func testADayWithoutTrainingIsNeverAskedWhatWasTrained() {
+        let today = Calendar.current.startOfDay(for: now)
+        func asks(_ text: String) -> [TellParser.Ask] { parse(text).asks }
+        // Both named, a day to do nothing, a break: the same calm question.
+        for text in ["I don't feel like going to practice or the gym", "I don't want to go to practice or to the gym today", "I don't feel like going to the gym or practice",
+                     "I just want to chill today", "I'd rather stay home today", "Can I skip today?", "Can I skip the gym today", "Ich will heute einfach nur chillen",
+                     "I missed my workout today", "I haven't trained today", "Ich habe heute nicht trainiert"] {
+            XCTAssertEqual(asks(text), [.lessToday(day: today)], text)
+            XCTAssertEqual(parse(text).proposals, [], text)
+            XCTAssertEqual(parse(text).needs.count, 0, text)
+        }
+        // Said as a fact: the day off, and practice too when both are named, in either order.
+        for text in ["I'm not going to the gym today", "I skipped the gym today"] {
+            XCTAssertEqual(parse(text).proposals, [.busy(from: today, days: 1)], text)
+        }
+        for text in ["I'm not going to practice or the gym today", "I'm not going to the gym or practice today", "I'm skipping practice and the gym today"] {
+            XCTAssertEqual(parse(text).proposals, [.practice(from: today, days: 1, happening: false), .busy(from: today, days: 1)], text)
+        }
+        // Over: nothing to log and nothing to make up for.
+        for text in ["I didn't go to the gym yesterday", "I skipped my workout yesterday", "I missed the gym on Monday", "I didn't train yesterday", "Ich war gestern nicht im Gym"] {
+            XCTAssertEqual(parse(text).notes, [.missedBefore], text)
+            XCTAssertEqual(parse(text).proposals, [], text)
+            XCTAssertEqual(parse(text).needs.count, 0, text)
+        }
+        // Pain in the same sentence is still read, and resting between sets is no day off.
+        XCTAssertEqual(parse("I'm skipping the gym because my knee hurts").proposals, [.busy(from: today, days: 1), .pain(areas: ["knee"], level: "some")])
+        XCTAssertEqual(parse("I want to rest between sets").proposals, [])
+        XCTAssertEqual(parse("I'm not going to the gym anymore").proposals, [])
+    }
+
     func testNoMotivationIsAskedAbout() {
         func asks(_ text: String) -> [TellParser.Ask] { parse(text).asks }
         let today = Calendar.current.startOfDay(for: now), tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: today)!

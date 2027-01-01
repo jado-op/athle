@@ -258,6 +258,11 @@ Two more on the page "What's different?":
   offered after 0:00. Home's night card now has a quiet "Finish your workout", the Workout tab its usual card; four copies of the rule became
   one (`DayFactsBuilder.openSession`). Not offered again when it was stopped for a lot of pain, the chest or the head: those reports hold for
   their day only, and midnight is no reason to go on. Not yet seen on a screen.
+- **A workout that didn't happen isn't asked about.** "I didn't go to the gym yesterday" used to get "What did you train?". Now: "There's
+  nothing to catch up on. Your plan only counts what you did." About today it gets the calm question below. "I'm not going to practice or
+  the gym today" only took practice out and left the gym in the plan without a word; now both are off, in either order. "I just want to
+  chill today" and "can I skip today?" get the calm question; "I want to rest between sets" is no longer a day off. "Can I take a break
+  this week?" is still not read.
 - **No motivation is an answer too.** "I don't feel like training", "kein Bock heute", "do I have to train today?" used to get "ATHLE
   didn't get that". Now one calm question: *Only 15 min · Day off · Keep my plan* (the short version only where the plan is longer than
   20 minutes; on a day with only practice *Day off · Keep my plan*, because the coach decides how long practice is; on a free day
