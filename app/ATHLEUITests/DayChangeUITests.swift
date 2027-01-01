@@ -141,6 +141,8 @@ final class DayChangeUITests: XCTestCase {
         XCTAssertTrue(noGym.waitForExistence(timeout: 40), "no way to say there is no gym; on screen: \(onScreen(app))")
         noGym.tap()
         XCTAssertTrue(app.staticTexts["Which days have no gym?"].firstMatch.waitForExistence(timeout: 10), "the tap leads nowhere; on screen: \(onScreen(app))")
+        let said = app.staticTexts["tell-said"].firstMatch
+        XCTAssertTrue(said.exists && said.label.contains("The bus is stuck in the snow"), "the question doesn't say what it is about; on screen: \(onScreen(app))")
     }
 
     /// The words on today's card, in order.

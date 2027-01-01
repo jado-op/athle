@@ -416,3 +416,9 @@ only stands for those, today is never scheduled, and without such a day the phon
 before when it already holds today. With the switch gone, a plain "No gym today" has nothing left to confirm: it opens the day's page at once,
 like "No practice today". Tests: `TellPageTests.testRemindersAreOnlyForDaysAhead`, `testOnePlainThingIsNotAskedTwice`. Not checked: real
 notifications on a phone.
+
+### A question says what it is about (1 January 2027)
+
+"Practice finished early and tomorrow's game was moved" was answered with "How many minutes do you have?" and nothing else: two things said,
+one question, no link between them. Every question in Tell now carries the athlete's own words above it, small and at most two lines. No
+new sentence to read or translate. After a tapped answer without words nothing stands there. Test: `DayChangeUITests.testWordsItCantReadAskWhatTheyChange`.

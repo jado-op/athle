@@ -143,8 +143,19 @@ struct TellView: View {
         case .write: writePage
         case .ask(let question):
             safety(result)
-            TellQuestionView(question: question, words: words, onAnswer: take) { next(skipping: true) }
-                .id(question)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                // Their own words over the question: why it is asked, without another sentence to read.
+                let said = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !said.isEmpty {
+                    Text(verbatim: "“\(said)”")
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .lineLimit(2)
+                        .accessibilityIdentifier("tell-said")
+                }
+                TellQuestionView(question: question, words: words, onAnswer: take) { next(skipping: true) }
+                    .id(question)
+            }
         case .confirm: confirmPage
         case .done: donePage
         }
