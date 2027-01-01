@@ -635,4 +635,12 @@ final class TellPageTests: XCTestCase {
         XCTAssertEqual(TellPage.starter("Extra practice on "), .extraPractice)
         XCTAssertNil(TellPage.starter("I did a workout: legs"))
     }
+
+    /// Words nobody taught it ("the bus is late"): the athlete says what they change. Only answers that can change something.
+    func testWordsItCantReadAreAskedForWhatTheyChange() {
+        XCTAssertEqual(TellPage.meanings(workoutToday: true, closed: false), [.lessTime, .noGym, .cannotTrain, .pain, .nothing])
+        XCTAssertEqual(TellPage.meanings(workoutToday: false, closed: false), [.noGym, .cannotTrain, .pain, .nothing])
+        // Sick, paused or too sore to train: the plan stays closed, pain can always be said.
+        XCTAssertEqual(TellPage.meanings(workoutToday: true, closed: true), [.pain, .nothing])
+    }
 }

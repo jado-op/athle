@@ -459,7 +459,10 @@ struct TellView: View {
             let timed = calendar.component(.hour, from: game.date) != 0
             return timed ? game.date.addingTimeInterval(2 * 3600) < .now : calendar.component(.hour, from: .now) >= 18
         }
-        return TellPage.tiles(gameToRate: toRate, practiceToday: PracticeSchedule.hasPractice(on: .now))
+        let all = TellPage.tiles(gameToRate: toRate, practiceToday: PracticeSchedule.hasPractice(on: .now))
+        guard asksMeaning else { return all }
+        let asked = meanings.compactMap(\.tile)
+        return (all.first.filter { !asked.contains($0) }, all.more.filter { !asked.contains($0) })
     }
 
     private func title(_ tile: TellPage.Tile) -> String {
@@ -582,14 +585,14 @@ struct TellView: View {
             }
         } else if !unused.isEmpty, !result.support {
             VStack(alignment: .leading, spacing: Space.s) {
-                Text("ATHLE didn't get that. Nothing was saved. Try one of these:")
+                Text("ATHLE didn't get that, and nothing was saved. What does it change?")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 FlowLayout(spacing: Space.xs) {
-                    if TellParser.containsAny(TellParser.tokens(text.lowercased()), text.lowercased(), TellParser.painWords) { pill("Something hurts") { start(.pain) } }
-                    ForEach([tr("\(family.tokens["Event"] ?? "Game") on Saturday"), AppLanguage.t("My legs are tired"), AppLanguage.t("Exams next week")], id: \.self) { example in
-                        pill(example) { text = example }
+                    ForEach(meanings) { meaning in
+                        pill(title(meaning)) { take(meaning) }
+                            .accessibilityIdentifier("tell.meaning.\(meaning.rawValue)")
                     }
                 }
             }
@@ -597,6 +600,37 @@ struct TellView: View {
             Text("Got it. Nothing in your plan changes.")
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.ink)
+        }
+    }
+
+    /// The reply that asks what the words change is open.
+    private var asksMeaning: Bool {
+        answered && !unused.isEmpty && !result.support && reasons.isEmpty && result.conflicts.isEmpty && !result.undo && result.redirect == nil && justInCase == nil
+    }
+
+    private var meanings: [TellPage.Meaning] {
+        TellPage.meanings(workoutToday: !world.noWorkout.contains(Calendar.current.startOfDay(for: .now)), closed: DayChanges.staysClosed)
+    }
+
+    private func title(_ meaning: TellPage.Meaning) -> String {
+        switch meaning {
+        case .lessTime: "Less time today"
+        case .nothing: "Nothing"
+        case .noGym, .cannotTrain, .pain: meaning.tile.map { title($0) } ?? ""
+        }
+    }
+
+    private func take(_ meaning: TellPage.Meaning) {
+        if let tile = meaning.tile { start(tile); return }
+        result = TellParser.Result(proposals: [])
+        readByModel = false
+        off = []
+        if meaning == .lessTime {
+            ask(.minutes(day: Calendar.current.startOfDay(for: .now)))
+        } else {
+            // "Nothing": said and answered, so the words don't wait as a draft.
+            writing = false
+            TellPage.keepDraft("")
         }
     }
 

@@ -36,6 +36,9 @@ Kept for later, found while asking the three questions ([P16](DECISIONS.md)):
 - **A teammate's week.** One athlete sets the team's days, the others get them with a link or a code. Needs Jacob: it shares data between people.
 - **A team invite answers the first two questions.** Someone who opens a coach's invite is still asked for their sport, because a team has no sport on the
   server, only a name. With the sport (and later the team's days) on the team, the athlete would only confirm. Needs Jacob: a new field on the server.
+- **ATHLE learns an athlete's own words.** When it can't read a sentence, it asks what the words change. The answer could be remembered on
+  the phone, so "bus is late again" leads straight to "less time" next time. Only if athletes really repeat themselves; words about pain or the
+  head never become a shortcut, and what was learned must be visible and removable.
 - **ATHLE remembers a maybe.** "Practice might be cancelled today" is answered with the other day to look at, then forgotten. Kept for that day only, it could
   become one question at the right moment ("Is practice on?") with both plans ready. Setup already does this for days marked "not sure".
 - **Short on time, on the Watch.** The phone shortens the rest of a workout and says when practice comes first; a workout run from the Watch can't do either yet.

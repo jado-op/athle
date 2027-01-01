@@ -146,6 +146,9 @@ final class ReviewPicturesUITests: XCTestCase {
                 Thread.sleep(forTimeInterval: 10)
                 pages("\(look.name)-9-swap-day", 2)
             }
+            // Words it can't read: what do they change? One tap leads on.
+            launch(look, ["-tab", "academy", "-sheet", "tell", "-demo.tellText", look.name == "de" ? "Der Bus steckt im Schnee" : "The bus is stuck in the snow"])
+            pages("\(look.name)-11-unread", 2)
             // "I slept 4 hours": straight to the check-in, the hours already there.
             if ["en", "de", "en-dark"].contains(look.name) {
                 launch(look, ["-tab", "academy", "-sheet", "tell", "-demo.tellText", look.name == "de" ? "Hab nur 4 Stunden geschlafen" : "I only slept 4 hours"])

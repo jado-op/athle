@@ -183,7 +183,7 @@ What the pictures showed ([first run](https://github.com/jado-op/athle/actions/r
 | "-15 s" broke in two at large text | One line. Seen in the pictures |
 | "Practice at 10:07. This takes until about 10:04." doesn't say what the problem is | "This won't end until about 10:04." [Seen in the pictures](https://github.com/jado-op/athle/actions/runs/52981903978), English and German |
 | Practice at 10:14, and the version that was ready ended "around 10:14" | The ready version leaves the same ten minutes the warning is about. [Seen in the pictures](https://github.com/jado-op/athle/actions/runs/52988578600): practice at 10:02, done around 9:51 |
-| Very large text, small phone, while the practice line shows: the reps were half hidden until the page was scrolled or the line was put away | At those sizes the line only says what comes ("Practice at 10:02") and "Make it shorter", and stands in for "Warm-up · 1 of 2", which the bars above say too. VoiceOver is given the whole sentence. App test and pictures still to come |
+| Very large text, small phone, while the practice line shows: the reps were half hidden until the page was scrolled or the line was put away | At those sizes the line only says what comes ("Practice at 10:02") and "Make it shorter", and stands in for "Warm-up · 1 of 2", which the bars above say too. VoiceOver is given the whole sentence. Seen in the pictures of 1 January 2027 ([run 53096939637](https://github.com/jado-op/athle/actions/runs/53096939637)), both phones |
 | Very large text, small phone: Undo and the rest clock started under the buttons | Undo stands above the buttons, the set comes before the picture. Seen in the pictures, the rest clock too |
 
 The first full UI test run failed on all four tests here: the safety tests before them leave the sample athlete ill for the day, and ATHLE rightly starts no
@@ -369,6 +369,17 @@ day's own page say: "Planned as if nothing hurts. If it still does, the workout 
 that really loads the sore place (the same rule that keeps it out of today's workout): a sore knee says nothing over an upper
 body day. Not for a head hit, which pauses training, and not once the pain is gone. Nothing is replanned; no rule changed.
 Tests: `NowCardTests` (when the line stands), `DayChangesTests.testLaterDaysThatLoadASoreSpotAreKnown` (which days; iPhone only).
+
+### Words ATHLE can't read: "What does it change?" (1 January 2027)
+
+"The gym is packed", "the bus is late", "I overslept", "Ich habe verschlafen": 27 of 30 made-up everyday sentences changed nothing,
+and the answer was three examples that had nothing to do with them ("Game on Saturday"). Teaching it one phrase after another
+never ends, and not in seven languages. Now ATHLE asks the only thing it needs: **What does it change?** *Less time today · No gym · I can't
+train · Something hurts · Nothing.* One tap leads to the question that already exists for it, and nothing is saved on the way.
+Less time is offered only when there is a workout today; while training is paused or the athlete is ill, only pain and "Nothing".
+The same answers aren't repeated among the tiles below. Works for any sentence in any language, because the athlete says what it means.
+Tests: `TellPageTests.testWordsItCantReadAreAskedForWhatTheyChange`, `DayChangeUITests.testWordsItCantReadAskWhatTheyChange`.
+Kept for later, not built: remembering on this phone what an athlete's own words meant last time.
 
 ## Known limits
 

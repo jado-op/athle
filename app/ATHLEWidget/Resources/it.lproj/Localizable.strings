@@ -245,7 +245,6 @@
 "%@ older sessions" = "%@ sessioni precedenti";
 "%@ on" = "%@ attivi";
 "%@ on %@" = "%@ di %@";
-"%@ on Saturday" = "%@ sabato";
 "%@ on Saturday at 4" = "%@ sabato alle 16";
 "%@ only get a little work, as a helper in other exercises.%@" = "%@: solo un po’ di lavoro, come aiuto in altri esercizi.%@";
 "%@ only gets a little work, as a helper in other exercises.%@" = "%@: solo un po’ di lavoro, come aiuto in altri esercizi.%@";
@@ -863,7 +862,7 @@
 "ATHLE can't read your calendars. Allow it in Settings → ATHLE → Calendars, or use a link." = "ATHLE non può leggere i tuoi calendari. Consenti l'accesso in Impostazioni → ATHLE → Calendari o usa un link.";
 "ATHLE connects to no watch maker directly. It reads what your devices write to Apple Health, only on this phone, and never sends it to our server, to coaches or to parents." = "ATHLE non si collega direttamente a nessun produttore di orologi. Legge ciò che i tuoi dispositivi scrivono su Apple Health, solo su questo telefono, e non lo invia mai al nostro server, agli allenatori o ai genitori.";
 "ATHLE counts it" = "ATHLE lo conta";
-"ATHLE didn't get that. Nothing was saved. Try one of these:" = "ATHLE non ha capito. Non è stato salvato nulla. Prova uno di questi:";
+"ATHLE didn't get that, and nothing was saved. What does it change?" = "ATHLE non ha capito e non è stato salvato nulla. Che cosa cambia?";
 "ATHLE doesn't change these any more." = "ATHLE non li modifica più.";
 "ATHLE doesn't know enough about this exercise yet" = "ATHLE non sa ancora abbastanza su questo esercizio";
 "ATHLE export" = "Esportazione ATHLE";
@@ -4296,7 +4295,6 @@
 "My best" = "Il mio meglio";
 "My body is getting used to it." = "Il mio corpo si sta abituando.";
 "My data" = "I miei dati";
-"My legs are tired" = "Ho le gambe stanche";
 "My role is unclear" = "Il mio ruolo non è chiaro";
 "My sport" = "Il mio sport";
 "My sport's skills" = "Abilità del mio sport";

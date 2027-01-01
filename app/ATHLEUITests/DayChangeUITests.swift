@@ -125,6 +125,24 @@ final class DayChangeUITests: XCTestCase {
         XCTAssertTrue(undo.waitForNonExistence(timeout: 20))
     }
 
+    /// Words nobody taught ATHLE: one tap says what they change, and "Nothing" is an answer too.
+    func testWordsItCantReadAskWhatTheyChange() {
+        let tell = ["-demoWell", "-tab", "academy", "-sheet", "tell", "-demo.tellText", "The bus is stuck in the snow"]
+        var app = launch(tell)
+        let nothing = app.buttons["tell.meaning.nothing"].firstMatch
+        XCTAssertTrue(nothing.waitForExistence(timeout: 40), "it doesn't ask what the words change; on screen: \(onScreen(app))")
+        XCTAssertTrue(app.buttons["tell.meaning.pain"].firstMatch.exists, "pain can't be said here")
+        screenshot(app, "what-does-it-change")
+        nothing.tap()
+        XCTAssertTrue(app.staticTexts["Got it. Nothing in your plan changes."].firstMatch.waitForExistence(timeout: 10), "no answer to Nothing; on screen: \(onScreen(app))")
+
+        app = launch(tell)
+        let noGym = app.buttons["tell.meaning.noGym"].firstMatch
+        XCTAssertTrue(noGym.waitForExistence(timeout: 40), "no way to say there is no gym; on screen: \(onScreen(app))")
+        noGym.tap()
+        XCTAssertTrue(app.staticTexts["Which days have no gym?"].firstMatch.waitForExistence(timeout: 10), "the tap leads nowhere; on screen: \(onScreen(app))")
+    }
+
     /// The words on today's card, in order.
     private func card(_ app: XCUIApplication) -> [String] {
         let card = app.descendants(matching: .any)["now.card"].firstMatch

@@ -25,6 +25,27 @@ public enum TellPage {
         return (first, more)
     }
 
+    /// Words ATHLE can't read ("the bus is late", in any language): the athlete says with one tap what they change.
+    public enum Meaning: String, CaseIterable, Sendable, Identifiable {
+        case lessTime, noGym, cannotTrain, pain, nothing
+        public var id: String { rawValue }
+        /// The tile that asks the same: not shown twice.
+        public var tile: Tile? {
+            switch self {
+            case .noGym: .noGym
+            case .cannotTrain: .cannotTrain
+            case .pain: .pain
+            case .lessTime, .nothing: nil
+            }
+        }
+    }
+
+    /// Only what can change something: less time needs a workout today, and while training stays closed only pain is asked.
+    public static func meanings(workoutToday: Bool, closed: Bool) -> [Meaning] {
+        if closed { return [.pain, .nothing] }
+        return Meaning.allCases.filter { $0 != .lessTime || workoutToday }
+    }
+
     // MARK: Answers
 
     /// What a workout trained, as one tap. The same words and patterns the reader gives "I did legs".

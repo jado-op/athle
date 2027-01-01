@@ -245,7 +245,6 @@
 "%@ older sessions" = "古いセッション%@件";
 "%@ on" = "%@件オン";
 "%@ on %@" = "%2$@の%1$@";
-"%@ on Saturday" = "土曜日に%@";
 "%@ on Saturday at 4" = "土曜日16時に%@";
 "%@ only get a little work, as a helper in other exercises.%@" = "%@はほかの種目の補助として少し鍛えられるだけです。%@";
 "%@ only gets a little work, as a helper in other exercises.%@" = "%@はほかの種目の補助として少し鍛えられるだけです。%@";
@@ -863,7 +862,7 @@
 "ATHLE can't read your calendars. Allow it in Settings → ATHLE → Calendars, or use a link." = "ATHLEはカレンダーを読み取れません。設定 → ATHLE → カレンダーで許可するか、リンクを使ってください。";
 "ATHLE connects to no watch maker directly. It reads what your devices write to Apple Health, only on this phone, and never sends it to our server, to coaches or to parents." = "ATHLEはウォッチのメーカーに直接接続しません。あなたの機器がApple Healthに書き込んだ内容を、このスマホ上でのみ読み取り、サーバー、コーチ、保護者には送りません。";
 "ATHLE counts it" = "ATHLEが記録に入れます";
-"ATHLE didn't get that. Nothing was saved. Try one of these:" = "ATHLEは理解できませんでした。何も保存されていません。次から試してみてください：";
+"ATHLE didn't get that, and nothing was saved. What does it change?" = "ATHLEには伝わりませんでした。何も保存していません。何が変わりますか？";
 "ATHLE doesn't change these any more." = "ATHLEはこれらをもう変更しません。";
 "ATHLE doesn't know enough about this exercise yet" = "ATHLE はまだこの種目について十分に知りません";
 "ATHLE export" = "ATHLEエクスポート";
@@ -4296,7 +4295,6 @@
 "My best" = "自己ベスト";
 "My body is getting used to it." = "体が慣れてきている。";
 "My data" = "自分のデータ";
-"My legs are tired" = "脚が疲れた";
 "My role is unclear" = "自分の役割がはっきりしない";
 "My sport" = "私の競技";
 "My sport's skills" = "自分の競技のスキル";
