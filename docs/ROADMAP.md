@@ -44,6 +44,10 @@ Kept for later, found while asking the three questions ([P16](DECISIONS.md)):
 - **Practice is cancelled while the app is closed.** ATHLE reads the calendar when it is opened. Until then the Lock Screen still shows the old plan. iOS can
   wake an app now and then to read again, but decides itself when, so it can't be promised. First step: see on a real iPhone how often that happens before
   practice. Then the Lock Screen follows; a message only if practice or a game *today* changed, once, and only for athletes who want it. Needs Jacob: a background permission in the build.
+- **"Less this week" has no honest answer yet.** An athlete can ask for a day or a week off, but not for a lighter week. The only lighter week ATHLE has is
+  the exam week. What a lighter week takes out (sets, days, hard running) is a training rule, so it needs a source and professional review first.
+- **"I'm nervous about the game tomorrow."** Tell ATHLE only reads the game in it. The mental skills in Campus are the answer and already exist; Tell
+  could lead to one. It must never be read as a mood record, and words that sound like more than nerves keep leading to "Need to talk to someone?".
 - **Short on time, on the Watch.** The phone shortens the rest of a workout and says when practice comes first; a workout run from the Watch can't do either yet.
 - **More than one sport in one week**, each with its own practice words and its own load. Today all practice counts as the main sport's.
 
