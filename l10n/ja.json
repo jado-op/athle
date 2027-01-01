@@ -11156,5 +11156,10 @@
  "Back home": "帰宅しました",
  "You're marked as sick. Once you're well, tap “I feel better” on Home.": "病気として記録されています。良くなったら、ホームの「良くなった」をタップしてください。",
  "You're not marked as away. Nothing to change.": "不在として記録されていません。変更はありません。",
- "Your normal workouts are back from today.": "今日からいつものワークアウトに戻ります。"
+ "Your normal workouts are back from today.": "今日からいつものワークアウトに戻ります。",
+ "Exams are over": "試験は終わりました",
+ "No exams": "試験なし",
+ "Your calendar has exams that week, so it stays lighter.": "その週はカレンダーに試験があるため、軽めのままです。",
+ "That week isn't marked as an exam week. Nothing to change.": "その週は試験週間として登録されていません。変更はありません。",
+ "Your normal workouts that week.": "その週はいつものワークアウトです。"
 }

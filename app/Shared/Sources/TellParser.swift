@@ -52,6 +52,8 @@ public enum TellParser {
         case competitionOff(date: Date)
         /// Not sick anymore: back to training, eased in (`IllnessReturn`).
         case wellAgain
+        /// No exams (any more) in the week of this day: it is a usual one.
+        case examsOver(Date)
         /// Home again from a holiday or a trip: the days away end now.
         case backHome
         /// What a game (race, match…) was like on a day: the same as `training`, but never saved as a practice.
@@ -678,8 +680,10 @@ public enum TellParser {
             let deniedStatus = TellGuard.statusIsDenied(sentence)
             let schoolTest = TellGuard.matches(sentence, #"\b(have|got|and|big|math|chem) (a |my |the |another )?(\w+ )?tests?\b|^(a|my|the) (\w+ )?test\b"#) && !TellGuard.matches(sentence, #"\b(jump|sprint|fitness|strength|speed|beep|cooper|field|yo-?yo|max|drug|covid|blood|conditioning|concussion|agility|bench) tests?\b"#)
             let examDone = TellGuard.matches(sentence, #"\b(was|were|done|finished|over|passed|failed|behind me|war|waren|vorbei|geschafft|hinter mir|geschrieben)\b"#)
-            let exams = !deniedStatus && !examDone && (containsAny(words, sentence, examWords) || schoolTest)
+            let examsOver = TellGuard.examsAreOver(sentence), noExams = TellGuard.noExamsThatWeek(sentence)
+            let exams = !examsOver && !noExams && !deniedStatus && !examDone && (containsAny(words, sentence, examWords) || schoolTest || TellGuard.saysSchoolFinals(sentence))
             if exams { result.proposals.append(.examWeek(found ?? today)) }
+            if examsOver || noExams { result.proposals.append(.examsOver(noExams ? found ?? today : today)) }
 
             readStatus(sentence, words, denied: deniedStatus, spans: { spans($0, carrying: false) }, practiceDenied: practiceHere == false, seasonSaid: part != nil,
                        competitionSaid: kindNamed != nil)
@@ -1410,10 +1414,16 @@ public enum TellParser {
             if let found = span(today, end) { return found }
         }
         if containsAny(words, sentence, ["next week", "nächste woche", "nächsten woche", "nächster woche", "kommende woche", "die ganze nächste woche"]), weekdayNumbers(in: sentence).isEmpty {
-            let monday = calendar.dateInterval(of: .weekOfYear, for: calendar.date(byAdding: .day, value: 7, to: today) ?? today)?.start ?? today
-            return (monday, 7)
+            return (nextWeekStart(today, calendar), 7)
         }
         return nil
+    }
+
+    /// "Next week". Said on a Sunday it starts tomorrow, also where the calendar's week begins on Sunday (the US).
+    static func nextWeekStart(_ today: Date, _ calendar: Calendar) -> Date {
+        func add(_ days: Int) -> Date { calendar.date(byAdding: .day, value: days, to: today) ?? today }
+        if calendar.component(.weekday, from: today) == 1 { return add(1) }
+        return calendar.dateInterval(of: .weekOfYear, for: add(7))?.start ?? add(7)
     }
 
     // MARK: Context: body, training, equipment, time
@@ -1909,7 +1919,7 @@ public enum TellParser {
     static let examWordsBuiltIn = ["exam", "exams", "midterm", "midterms", "finals week", "final exam", "final exams", "quiz", "quizzes", "test at school",
         "tests at school", "school test", "big test", "math test", "chem test", "bio test", "history test", "english test", "ap exam", "ap exams",
         "sat test", "the sat", "the act", "standardized test", "dead week", "study week", "studying", "busy with school", "school is busy",
-        "school is crazy", "lots of homework", "busy week at school", "project due", "essay due", "study for", "studying for", "history final",
+        "school is crazy", "school stress", "schulstress", "stress in der schule", "lots of homework", "busy week at school", "project due", "essay due", "study for", "studying for", "history final",
         "so much homework", "tons of homework", "presentation at school", "school presentation", "math final", "english final", "science final", "chem final", "bio final",
         "prüfung", "prüfungen", "prüfungswoche", "prüfungsphase", "klausur", "klausuren", "klausurenphase", "schularbeit", "schularbeiten",
         "klassenarbeit", "klassenarbeiten", "abitur", "abi", "abiprüfung", "lernphase", "test in der schule", "viel schule", "viel zu lernen",
@@ -2137,7 +2147,7 @@ public enum TellParser {
         // "Finals" at school are exams, not a final.
         let schoolFinals = containsAny(words, sentence, ["finals", "final"]) && containsAny(words, sentence, ["exam", "exams", "school", "week", "study", "studying",
             "class", "classes", "history", "math", "english", "science", "chemistry", "biology", "physics", "spanish", "french", "test"])
-        if schoolFinals { return nil }
+        if schoolFinals || TellGuard.saysSchoolFinals(sentence) || TellGuard.examsAreOver(sentence) { return nil }
         if containsAny(words, sentence, list("game", ["game", "match", "bout", "final", "finals", "playoff", "playoffs", "semifinal", "semifinals", "semis",
                                          "quarterfinal", "quarterfinals", "derby", "double header", "doubleheader", "double-header", "doppelspieltag", "spiel", "finale", "halbfinale", "viertelfinale", "tryout", "tryouts",
                                          "probetraining", "friendly", "home game", "away game", "league game", "testspiel", "freundschaftsspiel",
@@ -2330,8 +2340,7 @@ public enum TellParser {
         if containsAny(words, sentence, ["next week", "nächste woche", "nächsten woche", "nächster woche", "kommende woche"]) {
             // "Friday next week", "nächste Woche Freitag": that day of it.
             if let number = weekdayNumbers(in: sentence).first { return FoundDate(day: add((number + 5) % 7 + 7 - mondayIndex(today, calendar))) }
-            let start = calendar.dateInterval(of: .weekOfYear, for: add(7))?.start ?? add(7)
-            return FoundDate(day: start)
+            return FoundDate(day: nextWeekStart(today, calendar))
         }
         if containsAny(words, sentence, ["this week", "diese woche"]), weekdayNumbers(in: sentence).isEmpty { return FoundDate(day: today) }
         if containsAny(words, sentence, ["weekend", "wochenende"]) {

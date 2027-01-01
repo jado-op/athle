@@ -2409,6 +2409,7 @@
 "Example: Today: Strength · 40 min" = "Ejemplo: Hoy: fuerza · 40 min";
 "Example: Tomorrow: Strength · 40 min" = "Ejemplo: Mañana: fuerza · 40 min";
 "Exams" = "Exámenes";
+"Exams are over" = "Exámenes terminados";
 "Exams next week" = "Exámenes la semana que viene";
 "Exams or a busy school week: two shorter gym sessions at most, and the twin won't compare that week's sleep with your usual." = "Exámenes o una semana de colegio muy ocupada: como mucho dos sesiones de gimnasio más cortas, y el Twin no comparará el sueño de esa semana con tu habitual.";
 "Exams or busy with school" = "Exámenes o muy ocupado con el colegio";
@@ -4435,6 +4436,7 @@
 "No equipment, anywhere" = "Sin equipamiento, en cualquier sitio";
 "No equipment, anywhere." = "Sin equipamiento, en cualquier sitio.";
 "No equipment." = "Sin material.";
+"No exams" = "Sin exámenes";
 "No exercise belongs to one muscle. A squat uses almost all of you." = "Ningún ejercicio es de un solo músculo. Una sentadilla usa casi todo el cuerpo.";
 "No exercise-specific guarantee." = "Sin garantía específica para cada ejercicio.";
 "No exercises logged yet." = "Todavía no hay ejercicios registrados.";
@@ -6808,6 +6810,7 @@
 "That video couldn't be opened." = "No se pudo abrir ese vídeo.";
 "That was a big one. Strength can wait." = "Fue mucho. La fuerza puede esperar.";
 "That was today's %@ new lessons." = "Esas eran las %@ lecciones nuevas de hoy.";
+"That week isn't marked as an exam week. Nothing to change." = "Esa semana no está marcada como semana de exámenes. No hay nada que cambiar.";
 "That works too" = "Eso también sirve";
 "That's %@ s in the air — check the frames. (A Slo-mo video from the Photos app plays slowed down; film in the app instead.)" = "Son %@ s en el aire: revisa los fotogramas. (Un vídeo en cámara lenta de la app Fotos se reproduce ralentizado; grábalo en la app.)";
 "That's %@. Tap one to swap it." = "Son %@. Toca uno para cambiarlo.";
@@ -8389,6 +8392,7 @@
 "Your brain keeps developing into your mid-twenties." = "Tu cerebro sigue desarrollándose hasta mediados de los veinte.";
 "Your brain needs a runway to slow down." = "Tu cerebro necesita una pista para frenar.";
 "Your brain timing your muscles: the right ones, in the right order, with the right amount of force. It's learned through practice — lots of quality repetitions." = "Tu cerebro sincronizando tus músculos: los correctos, en el orden correcto, con la cantidad de fuerza correcta. Se aprende con la práctica: muchas repeticiones de calidad.";
+"Your calendar has exams that week, so it stays lighter." = "Tu calendario tiene exámenes esa semana, así que sigue siendo más ligera.";
 "Your changes go; the workout is built for you again each week." = "Tus cambios se aplican; el entrenamiento se vuelve a construir para ti cada semana.";
 "Your check-in" = "Tu check-in";
 "Your check-in and reflection let the plan adjust with you, so tomorrow fits today." = "Tu check-in y tu reflexión permiten que el plan se ajuste contigo, así que mañana encaja con hoy.";
@@ -8545,6 +8549,7 @@
 "Your normal is the middle of your last 4 weeks, on one watch. It needs 14 nights." = "Lo normal para ti es la mitad de tus últimas 4 semanas, con un mismo reloj. Hacen falta 14 noches.";
 "Your normal is what counts." = "Lo que cuenta es tu normalidad.";
 "Your normal workouts are back from today." = "Tus workouts normales vuelven desde hoy.";
+"Your normal workouts that week." = "Tus workouts normales esa semana.";
 "Your other sports" = "Tus otros deportes";
 "Your own nights are the best test." = "Tus propias noches son la mejor prueba.";
 "Your own nights are the test." = "Tus propias noches son la prueba.";

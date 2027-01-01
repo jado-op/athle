@@ -373,6 +373,8 @@ struct TellView: View {
         })
         world.checkedIn = AthleteStats.todaysCheckIn(athlete) != nil
         world.away = DayStatusStore.status().isAway
+        world.examWeek = Set(ahead.filter { ScheduleStore.isManualExamWeek($0) })
+        world.calendarExams = Set(ahead.filter { ScheduleStore.hasCalendarExams($0) })
         return world
     }
 
@@ -1235,6 +1237,8 @@ struct TellView: View {
                 ToldHealth.saveHeadKnock()
             case .examWeek(let date):
                 ScheduleStore.setManualExamWeek(date, true)
+            case .examsOver(let date):
+                ScheduleStore.endExams(from: date)
             case .dayStatus(let status, let from, let days):
                 guard !paused else {
                     done("Training stays paused until a doctor clears you")

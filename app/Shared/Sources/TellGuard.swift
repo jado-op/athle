@@ -643,6 +643,31 @@ public enum TellGuard {
 
     private static let away = #"(vacation|holidays?|trip|travell?ing|travels|break|urlaub|ferien|reise|klassenfahrt|ausflug)"#
 
+    private static let schoolExams = #"(?:exams|finals|midterms|final exams|exam (?:week|weeks|period|season|phase)|finals week|prüfungen|prüfungs(?:woche|phase|zeit)|klausuren|klausur(?:en)?(?:woche|phase)|klassenarbeiten|abitur|abi)"#
+
+    /// "Finals next week", "finals start Monday", "I have finals": school. "The finals are on Saturday", "we're in the finals": a game.
+    static func saysSchoolFinals(_ sentence: String) -> Bool {
+        guard matches(sentence, #"\bfinals\b"#),
+              !matches(sentence, #"\b(the|our|in|to|for|state|city|county|national|regional|district|sectional|conference|league|cup|tournament|playoffs?|world|club|swim|track) finals\b|\b(game|match|meet|team|heats?|prelims?|race|swim|bracket|opponent|against|vs|coach)\b"#) else { return false }
+        return matches(sentence, #"\bfinals (start|starts|begin|begins|are coming|coming up|next week|this week|all week|in (a|one|two|three|\d) weeks?)\b"#)
+            || matches(sentence, #"\b(have|got|taking|my|with) (\w+ )?finals\b"#) && !matches(sentence, #"\b(today|tonight|tomorrow|this weekend|at \d)\b|\b"# + weekday + #"\b"#)
+    }
+
+    /// "Exams are over", "I'm done with finals", "Prüfungen sind geschafft": school is lighter from now on. Never "until exams are over".
+    static func examsAreOver(_ sentence: String) -> Bool {
+        guard !matches(sentence, #"\b(until|till|til|when|once|if|after|before|almost|nearly|soon|not|aren't|will|tomorrow|next|bis|wenn|sobald|nach|fast|bald|nicht|noch|morgen|nächste\w*|the finals)\b|\b"# + weekday + #"\b"#) else { return false }
+        return matches(sentence, #"\b"# + schoolExams + #"('re| are| is| sind| ist)? ((now|finally|all|already|jetzt|schon|endlich|alle) )*(over|done|finished|behind (?:me|us)|vorbei|rum|geschafft|durch|hinter mir)\b"#)
+            || matches(sentence, #"\b(done|finished|through|fertig|durch) (with |mit )?((all|my|the|our|meinen|den|allen) )*"# + schoolExams + #"\b"#)
+            || matches(sentence, #"\b(no more|keine) "# + schoolExams + #"( mehr)?[.!]*$"#) && matches(sentence, #"\b(more|mehr)\b"#)
+    }
+
+    /// "No exams next week after all", "keine Klausuren diese Woche": that week is a usual one.
+    static func noExamsThatWeek(_ sentence: String) -> Bool {
+        matches(sentence, #"\b(no|not any|don't have( any)?|keine) (more )?"# + schoolExams + #"\b"#) && matches(sentence, #"\b(this|next) week\b|\b(diese|nächste) woche\b"#)
+            // "No exams this week but next week": which week is free isn't clear enough to change one.
+            && !matches(sentence, #"\b(but|only|until|till|aber|sondern|erst|nur|bis)\b"#)
+    }
+
     /// "I'm back from vacation", "the trip is over", "bin wieder da": coming home, whenever that is.
     static func saysTheReturn(_ sentence: String) -> Bool {
         [#"\b(back|home|return|returning|returned) (home )?(again )?(from|after) ((the|my|our|a|being) )?(\w+ )?"# + away + #"\b"#,

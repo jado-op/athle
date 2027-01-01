@@ -61,6 +61,32 @@ final class TellPageTests: XCTestCase {
         XCTAssertEqual(changes("I'm back") { $0.paused = true }.reasons.count, 1)
     }
 
+    /// Exams that are over change something only in a week marked as an exam week; an exam in the calendar stays one.
+    func testExamsAreOverOnlyInAMarkedWeek() {
+        XCTAssertEqual(changes("Exams are over") { $0.examWeek = [self.day(16)] }.rows, [.examsOver(day(16))])
+        XCTAssertEqual(words.fact(.examsOver(day(16))), "Exams are over")
+        XCTAssertNil(words.days(.examsOver(day(16))))
+        XCTAssertEqual(words.fact(.examsOver(day(21))), "No exams")
+        XCTAssertEqual(changes("Exams are over").rows, [])
+        XCTAssertEqual(changes("Exams are over").reasons, ["That week isn't marked as an exam week. Nothing to change."])
+        let both = changes("Exams are over") { $0.examWeek = [self.day(16)]; $0.calendarExams = [self.day(16)] }
+        XCTAssertEqual(both.rows, [])
+        XCTAssertEqual(both.reasons, ["Your calendar has exams that week, so it stays lighter."])
+    }
+
+    /// In the US a calendar's week begins on Sunday. "Next week" names the Monday after it, as the exam week is saved, and said on a Sunday it starts tomorrow.
+    func testNextWeekWhereWeeksBeginOnSunday() {
+        var us = calendar
+        us.firstWeekday = 1
+        func exams(_ now: Date) -> TellParser.Proposal? { TellParser.parse("Exams next week", now: now, calendar: us, locale: Locale(identifier: "en_US")).proposals.first }
+        let wednesday = TellPage.Words(event: "game", now: now, calendar: us)
+        XCTAssertEqual(exams(now), .examWeek(day(20)))
+        XCTAssertEqual(wednesday.days(.examWeek(day(20))), wednesday.days(.examWeek(day(21))))
+        XCTAssertEqual(wednesday.days(.examWeek(day(20))), words.days(.examWeek(day(21))))
+        XCTAssertNotEqual(wednesday.days(.examWeek(day(20))), wednesday.days(.examWeek(day(16))))
+        XCTAssertEqual(exams(day(20, 14)), .examWeek(day(21)))
+    }
+
     func testTheHeadComesFirstAndPainNext() {
         let rows = changes("We won 3-1 and my knee hurts but I hit my head").rows
         XCTAssertEqual(rows.first, .headKnock)

@@ -671,6 +671,19 @@ final class DayChangesTests: XCTestCase {
         XCTAssertNil(PainStore.report())
     }
 
+    /// "Exams are over" ends this week and the marked ones right after it; a later exam week stays.
+    func testExamsOverEndsTheMarkedWeeksInARow() {
+        func week(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: 7 * n, to: .now)! }
+        DaySandbox.run {
+            for n in [0, 1, 3] { ScheduleStore.setManualExamWeek(week(n), true) }
+            ScheduleStore.endExams(from: .now)
+            XCTAssertEqual((0...3).map { ScheduleStore.isManualExamWeek(week($0)) }, [false, false, false, true])
+            ScheduleStore.setManualExamWeek(.now, true)
+            ScheduleStore.endExams(from: week(3))
+            XCTAssertEqual((0...3).map { ScheduleStore.isManualExamWeek(week($0)) }, [true, false, false, false])
+        }
+    }
+
     /// "25 minutes" kept in the morning, "No gym today" at noon: both stand together, and one Undo is the way back for both.
     func testALaterAnswerJoinsWhatWasKeptToday() async throws {
         let library = try library(), athlete = try athlete(), original = plan(athlete, library)

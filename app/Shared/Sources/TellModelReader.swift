@@ -197,7 +197,7 @@ enum TellModelReader {
             case .time where !out.contains(where: { if case .time = $0 { true } else { false } }): out.append(proposal)
             case .result where !out.contains(where: { if case .result = $0 { true } else { false } }): out.append(proposal)
             // Kinds only the rules read (days off, push-ups, a cancelled competition, well again): always kept.
-            case .busy, .focus, .pushUps, .competitionOff, .wellAgain, .backHome, .gameReport, .fatigueOver: if !out.contains(proposal) { out.append(proposal) }
+            case .busy, .focus, .pushUps, .competitionOff, .wellAgain, .backHome, .examsOver, .gameReport, .fatigueOver: if !out.contains(proposal) { out.append(proposal) }
             default: break
             }
         }
@@ -208,6 +208,10 @@ enum TellModelReader {
         // "Back from vacation" is never a new one.
         if rules.proposals.contains(.backHome) {
             out.removeAll { if case .dayStatus(let kind, _, _) = $0 { kind != "sick" } else { false } }
+        }
+        // "Exams are over" is never a new exam week.
+        if rules.proposals.contains(where: { if case .examsOver = $0 { true } else { false } }) {
+            out.removeAll { if case .examWeek = $0 { true } else { false } }
         }
         let off = rules.proposals.compactMap { if case .competitionOff(let date) = $0 { calendar.startOfDay(for: date) } else { nil } }
         if !off.isEmpty {
@@ -261,7 +265,7 @@ enum TellModelReader {
     /// The kinds that change the days of the plan.
     private static func planned(_ proposal: TellParser.Proposal) -> Bool {
         switch proposal {
-        case .practice, .competition, .competitionOff, .dayStatus, .examWeek, .busy: true
+        case .practice, .competition, .competitionOff, .dayStatus, .examWeek, .examsOver, .busy: true
         default: false
         }
     }

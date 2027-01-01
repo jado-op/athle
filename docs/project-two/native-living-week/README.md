@@ -343,6 +343,18 @@ Two more on the page "What's different?":
 The "I'm back" button on Home had the same gap: of a holiday told in advance it ended only today, so the holiday was back the next morning, and its
 reminders kept coming. Button and sentence now end the time away in the same way, reminders included.
 
+## School finals are not a game (1 January 2027)
+
+| Said | Before | Now |
+| --- | --- | --- |
+| "Finals start Monday" | A game on Monday | Exams that week: fewer, shorter workouts |
+| "Finals next week", "I have finals next week" | Not understood | Exams next week |
+| "Exams are over", "I'm done with finals", "Prüfungen sind vorbei" | Not understood, the lighter weeks went on | The exam week ends, with the marked weeks right after it. If no week is marked, or the school calendar has exams, it says so and changes nothing |
+| "Exams next week" on a phone whose week starts on Sunday (US) | The right week was saved, the page named the week before | Both name the same week. Said on a Sunday, "next week" starts tomorrow |
+
+"The finals are on Saturday", "We're in the finals" and "swim finals tonight" stay sport. "I have finals on Friday" can mean either: it is still read as a
+game and shown as a row before anything is saved. Checked by rules on Linux only; the saving itself has an app test that runs on the Mac.
+
 Coming home never lifts a head-injury pause or a sick day. Somebody marked as sick is pointed to "I feel better" on Home, a button that works in every
 language. "I'm back from the flu" counts as feeling better: this is health reading and needs Jacob's recorded OK before master, like the pain changes.
 

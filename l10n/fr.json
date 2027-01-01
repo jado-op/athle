@@ -11156,5 +11156,10 @@
  "Back home": "De retour à la maison",
  "You're marked as sick. Once you're well, tap “I feel better” on Home.": "Tu es noté comme malade. Une fois guéri, touche « Je me sens mieux » sur l'accueil.",
  "You're not marked as away. Nothing to change.": "Tu n'es pas noté comme absent. Rien à changer.",
- "Your normal workouts are back from today.": "Tes workouts habituels reprennent dès aujourd'hui."
+ "Your normal workouts are back from today.": "Tes workouts habituels reprennent dès aujourd'hui.",
+ "Exams are over": "Examens terminés",
+ "No exams": "Pas d'examens",
+ "Your calendar has exams that week, so it stays lighter.": "Ton calendrier a des examens cette semaine-là, elle reste donc plus légère.",
+ "That week isn't marked as an exam week. Nothing to change.": "Cette semaine n'est pas marquée comme semaine d'examens. Rien à changer.",
+ "Your normal workouts that week.": "Tes workouts habituels cette semaine-là."
 }

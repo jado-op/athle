@@ -132,6 +132,8 @@ public enum TellPage {
         public var noWorkout: Set<Date> = []
         /// This morning's check-in is saved.
         public var checkedIn = false
+        /// Days in a week marked as an exam week, and days in a week with exams in the calendar.
+        public var examWeek: Set<Date> = [], calendarExams: Set<Date> = []
         /// On holiday or travelling today.
         public var away = false
         public init(now: Date = .now, games: [TellParser.Known] = [], busy: Set<Date> = [], saidGame: Set<Date> = [], practiceWeekdays: Set<Int> = [],
@@ -188,6 +190,10 @@ public enum TellPage {
             case .focus(let day, _) where world.noWorkout.contains(calendar.startOfDay(for: day)): say("Your plan has no workout to do today, so nothing changes.")
             case .wellAgain where world.paused, .backHome where world.paused:
                 say("Training stays paused until a doctor clears you")
+            case .examsOver(let date) where world.calendarExams.contains(calendar.startOfDay(for: date)):
+                say("Your calendar has exams that week, so it stays lighter.")
+            case .examsOver(let date) where !world.examWeek.contains(calendar.startOfDay(for: date)):
+                say("That week isn't marked as an exam week. Nothing to change.")
             case .backHome where world.sick:
                 say("You're marked as sick. Once you're well, tap “I feel better” on Home.")
             case .backHome where !world.away:
@@ -382,6 +388,8 @@ public enum TellPage {
         }
 
         /// The fact without its day: what "ATHLE remembers" keeps, so a stored "today" is never wrong tomorrow.
+        private func isThisWeek(_ date: Date) -> Bool { calendar.isDate(date, equalTo: now, toGranularity: .weekOfYear) }
+
         public func fact(_ proposal: TellParser.Proposal) -> String {
             switch proposal {
             case .competition(_, let word, let note, _): return note.map { tr("\(capital(kind(word))) \($0)") } ?? AppLanguage.t(capital(kind(word)))
@@ -420,6 +428,7 @@ public enum TellPage {
             case .competitionOff: return tr("Remove: \(Event)")
             case .wellAgain: return "Feeling better"
             case .backHome: return "Back home"
+            case .examsOver(let date): return isThisWeek(date) ? "Exams are over" : "No exams"
             }
         }
 
@@ -431,8 +440,11 @@ public enum TellPage {
             }
             switch proposal {
             case .competition(let date, _, _, let time): return when(date, time: time)
-            case .examWeek(let date):
-                let monday = calendar.date(byAdding: .day, value: -((calendar.component(.weekday, from: date) + 5) % 7), to: calendar.startOfDay(for: date)) ?? date
+            case .examsOver(let date) where isThisWeek(date): return nil
+            case .examWeek(let date), .examsOver(let date):
+                // The Monday in the calendar's own week, as the exam week is saved: where weeks begin on Sunday it comes after that Sunday.
+                let start = calendar.dateInterval(of: .weekOfYear, for: date)?.start ?? calendar.startOfDay(for: date)
+                let monday = calendar.date(byAdding: .day, value: (9 - calendar.component(.weekday, from: start)) % 7, to: start) ?? start
                 return tr("week of \(day(monday))")
             case .dayStatus(_, let from, let count), .noGym(let from, let count), .practice(let from, let count, _), .equipment(let from, let count, _), .busy(let from, let count): return span(from, count)
             case .season(_, let date), .fatigue(let date, _, _), .training(let date, _, _), .gameReport(let date, _, _), .workout(let date, _, _, _, _, _), .time(let date, _),
@@ -483,6 +495,7 @@ public enum TellPage {
             case .competitionOff: return "The days around it train normally again."
             case .wellAgain: return "Easy first days. Still feeling off? Rest longer."
             case .backHome: return "Your normal workouts are back from today."
+            case .examsOver(let date): return isThisWeek(date) ? "Your normal workouts are back from today." : "Your normal workouts that week."
             }
         }
     }

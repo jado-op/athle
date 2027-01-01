@@ -586,6 +586,52 @@ final class TellSentenceTests: XCTestCase {
         ])
     }
 
+    /// School finals are exams, a team's finals stay a game; exams that are over end the lighter week.
+    func test16f() {
+        check([
+            ("Finals next week", "exams 12-21"),
+            ("I have finals next week", "exams 12-21"),
+            ("Finals start Monday", "exams 12-21"),
+            ("I've got finals", "exams 12-16"),
+            ("It's finals week", "exams 12-16"),
+            ("I have finals and my knee hurts", "pain knee some | exams 12-16"),
+            ("Ich habe diese Woche viel Schulstress", "exams 12-16"),
+            ("The finals are on Saturday", "game 12-19"),
+            ("We have finals on Saturday against Central", "game 12-19 vs. Central"),
+            ("I have swim finals tonight", "game 12-16"),
+            ("We're in the finals next week", "not used"),
+            ("We made the finals", "not used"),
+            ("The finals are over", "not used"),
+            ("Exams are over", "exams over 12-16"),
+            ("I'm done with finals", "exams over 12-16"),
+            ("Finals week is over", "exams over 12-16"),
+            ("I finally finished my exams", "exams over 12-16"),
+            ("No more exams", "exams over 12-16"),
+            ("Prüfungen sind vorbei", "exams over 12-16"),
+            ("Keine Klausuren mehr", "exams over 12-16"),
+            ("No exams next week", "exams over 12-21"),
+            ("Keine Klausuren nächste Woche", "exams over 12-21"),
+            ("Exams are almost over", "not used"),
+            ("Exams are over on Friday", "not used"),
+            ("When exams are over I want to lift more", "goals strength"),
+            ("Are exams over?", "question"),
+            ("Exams are over but I'm sick", "exams over 12-16 | sick 12-16 x2"),
+            ("Exams are over and my knee hurts", "exams over 12-16 | pain knee some"),
+            ("Exams next week, finals are over", "not used"),
+            ("Busy until exams are over", "not used"),
+            ("No exams this week but next week", "not used"),
+            ("No exams next week after all", "exams over 12-21"),
+            ("Exams are done, finally back to training", "exams over 12-16 | not used"),
+            ("Two weeks of exams are over", "exams over 12-16"),
+            ("Exams next week", "exams 12-21"),
+            ("I failed my exams", "not used"),
+            ("Training fertig, Klausuren nächste Woche", "exams 12-21"),
+            ("I have finals on Friday", "game 12-18"),
+            ("My finals are on Friday", "game 12-18"),
+            ("I have finals tomorrow", "game 12-17"),
+        ])
+    }
+
     /// Mixed, German, other languages.
     /// Coming home ends the days away and never books new ones; a gym that closes early is still open; a film session is no practice.
     func test16e() {
@@ -684,6 +730,7 @@ final class TellSentenceTests: XCTestCase {
             case .pain(let areas, let level): return "pain \(areas.joined(separator: "+")) \(level)"
             case .headKnock: return "HEAD"
             case .examWeek(let date): return "exams \(d(date))"
+            case .examsOver(let date): return "exams over \(d(date))"
             case .dayStatus(let status, let from, let days): return "\(status) \(d(from))\(n(days))"
             case .noGym(let from, let days): return "no gym \(d(from))\(n(days))"
             case .practice(let from, let days, let on): return "practice \(on ? "on" : "off") \(d(from))\(n(days))"

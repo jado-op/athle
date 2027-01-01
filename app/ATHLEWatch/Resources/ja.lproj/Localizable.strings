@@ -2409,6 +2409,7 @@
 "Example: Today: Strength · 40 min" = "例：今日：筋力・40分";
 "Example: Tomorrow: Strength · 40 min" = "例：明日：筋力・40分";
 "Exams" = "試験";
+"Exams are over" = "試験は終わりました";
 "Exams next week" = "来週は試験";
 "Exams or a busy school week: two shorter gym sessions at most, and the twin won't compare that week's sleep with your usual." = "試験、または学校が忙しい週：ジムのセッションは多くても短めの2回で、ツインはその週の睡眠を普段と比べません。";
 "Exams or busy with school" = "試験または学校が忙しい";
@@ -4435,6 +4436,7 @@
 "No equipment, anywhere" = "器具なし、どこでも";
 "No equipment, anywhere." = "器具なし、どこでも。";
 "No equipment." = "器具なし。";
+"No exams" = "試験なし";
 "No exercise belongs to one muscle. A squat uses almost all of you." = "1つの筋肉だけの種目はありません。スクワットは体のほぼ全体を使います。";
 "No exercise-specific guarantee." = "特定の種目についての保証はありません。";
 "No exercises logged yet." = "種目の記録はまだありません。";
@@ -6808,6 +6810,7 @@
 "That video couldn't be opened." = "その動画は開けませんでした。";
 "That was a big one. Strength can wait." = "たくさんやりました。筋力はまた今度。";
 "That was today's %@ new lessons." = "今日の新しいレッスン%@つはこれで終わりです。";
+"That week isn't marked as an exam week. Nothing to change." = "その週は試験週間として登録されていません。変更はありません。";
 "That works too" = "それでも大丈夫";
 "That's %@ s in the air — check the frames. (A Slo-mo video from the Photos app plays slowed down; film in the app instead.)" = "空中%@秒です。フレームを確認してください。（写真アプリのスローモーション動画はゆっくり再生されます。代わりにアプリ内で撮影してください。）";
 "That's %@. Tap one to swap it." = "%@です。タップして入れ替えます。";
@@ -8389,6 +8392,7 @@
 "Your brain keeps developing into your mid-twenties." = "脳は20代半ばまで発達を続けます。";
 "Your brain needs a runway to slow down." = "脳がスローダウンするには、助走が必要です。";
 "Your brain timing your muscles: the right ones, in the right order, with the right amount of force. It's learned through practice — lots of quality repetitions." = "脳が筋肉のタイミングを合わせること：正しい筋肉を、正しい順番で、正しい力で。練習、つまり質の高い反復を重ねて身につきます。";
+"Your calendar has exams that week, so it stays lighter." = "その週はカレンダーに試験があるため、軽めのままです。";
 "Your changes go; the workout is built for you again each week." = "変更は反映されます。ワークアウトは、毎週あなたのためにつくり直されます。";
 "Your check-in" = "あなたのチェックイン";
 "Your check-in and reflection let the plan adjust with you, so tomorrow fits today." = "チェックインと振り返りで、プランはあなたに合わせて調整されるので、明日が今日に合います。";
@@ -8545,6 +8549,7 @@
 "Your normal is the middle of your last 4 weeks, on one watch. It needs 14 nights." = "あなたの普段は、同じウォッチで測った直近4週間の真ん中の値です。14夜分が必要です。";
 "Your normal is what counts." = "大切なのは、あなたの普段です。";
 "Your normal workouts are back from today." = "今日からいつものワークアウトに戻ります。";
+"Your normal workouts that week." = "その週はいつものワークアウトです。";
 "Your other sports" = "ほかのスポーツ";
 "Your own nights are the best test." = "最高のテストは、あなた自身の夜です。";
 "Your own nights are the test." = "テストは、あなた自身の夜です。";

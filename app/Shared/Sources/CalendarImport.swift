@@ -538,9 +538,23 @@ public enum ScheduleStore {
 
     /// An exam week: marked by hand, or a school/team calendar has an exam in it.
     public static func isExamWeek(_ date: Date, calendar: Calendar = .current) -> Bool {
-        if isManualExamWeek(date, calendar: calendar) { return true }
+        isManualExamWeek(date, calendar: calendar) || hasCalendarExams(date, calendar: calendar)
+    }
+
+    /// The school or team calendar has an exam in that week.
+    public static func hasCalendarExams(_ date: Date, calendar: Calendar = .current) -> Bool {
         guard let week = calendar.dateInterval(of: .weekOfYear, for: date) else { return false }
         return !imported.exams(in: week).isEmpty
+    }
+
+    /// Exams are over: that week is a usual one again. Over today also ends the marked weeks that follow without a break.
+    public static func endExams(from date: Date, now: Date = .now, calendar: Calendar = .current) {
+        setManualExamWeek(date, false, calendar: calendar)
+        guard calendar.isDate(date, equalTo: now, toGranularity: .weekOfYear) else { return }
+        for week in 1..<9 {
+            guard let day = calendar.date(byAdding: .day, value: 7 * week, to: date), isManualExamWeek(day, calendar: calendar) else { return }
+            setManualExamWeek(day, false, calendar: calendar)
+        }
     }
 
     private static func decode<T: Decodable>(_ type: T.Type, _ data: Data?) -> T? {
