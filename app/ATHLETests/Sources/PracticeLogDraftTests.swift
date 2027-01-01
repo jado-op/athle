@@ -93,6 +93,21 @@ final class PracticeLogDraftTests: XCTestCase {
         XCTAssertNil(draft.log(over: log, day: log.day, sportSlug: log.sportSlug, typeOrder: []).note)
     }
 
+    /// The wrong sport picked first: what was said about the practice stays, the other sport's own words don't.
+    func testAnotherSportKeepsWhatWasSaid() {
+        var draft = PracticeLogDraft(log: nil, scheduledMinutes: 90)
+        draft.hard = 4
+        draft.went = 3
+        draft.note = "New coach"
+        draft.types = ["Passing"]
+        draft.ratings = ["Passing": 2]
+        let other = draft.forAnotherSport
+        XCTAssertEqual([other.hard, other.went, other.minutes], [4, 3, 90])
+        XCTAssertEqual(other.note, "New coach")
+        XCTAssertTrue(other.types.isEmpty && other.ratings.isEmpty)
+        XCTAssertEqual(other.log(over: nil, day: "2026-12-30", sportSlug: "basketball", typeOrder: []).note, "New coach")
+    }
+
     func testTheSummaryIsWords() {
         XCTAssertEqual(PracticeEffort.summary(hard: 3, hardSaid: true, went: 4), "medium effort, went well")
         XCTAssertEqual(PracticeEffort.summary(hard: 3, hardSaid: false, went: 0), "")

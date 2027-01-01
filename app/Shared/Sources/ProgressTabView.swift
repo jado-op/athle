@@ -789,6 +789,9 @@ struct PracticeLogSheet: View {
     @State private var sportSlug: String
     @State private var showingPaywall = false
     @State private var draft: PracticeLogDraft
+    /// The form as it opened: closing asks only when something changed.
+    @State private var opened: PracticeLogDraft
+    @State private var askSave = false
     @State private var existing: PracticeLog?
     @State private var showMore: Bool
 
@@ -799,7 +802,9 @@ struct PracticeLogSheet: View {
         _sportSlug = State(initialValue: sport)
         let log = PracticeLogStore.log(on: DayKey.of(date), sportSlug: sport)
         _existing = State(initialValue: log)
-        _draft = State(initialValue: Self.draft(for: log, date: date))
+        let draft = Self.draft(for: log, date: date)
+        _draft = State(initialValue: draft)
+        _opened = State(initialValue: draft)
         _showMore = State(initialValue: log.map { $0.mood > 0 || $0.intent != nil || $0.enjoyment != nil || !$0.types.isEmpty || $0.note != nil } ?? false)
     }
 
@@ -809,13 +814,18 @@ struct PracticeLogSheet: View {
         return PracticeLogDraft(log: log, scheduledMinutes: time.map { max(15, $0.end - $0.start) })
     }
 
-    /// A different sport's chip (B091): that sport's own log of the day is the one edited, deleted or started.
+    private var hasUnsaved: Bool { draft != opened }
+
+    /// A different sport's chip (B091): that sport's own log of the day is the one edited, deleted or started. With
+    /// nothing logged for either, what was answered so far comes along: the wrong sport costs one tap, not the answers.
     private func switchSport(to slug: String) {
         guard slug != sportSlug else { return }
         sportSlug = slug
         let log = PracticeLogStore.log(on: DayKey.of(date), sportSlug: slug)
+        let fresh = Self.draft(for: log, date: date)
+        draft = existing == nil && log == nil ? draft.forAnotherSport : fresh
+        opened = fresh
         existing = log
-        draft = Self.draft(for: log, date: date)
     }
 
     var body: some View {
@@ -823,7 +833,7 @@ struct PracticeLogSheet: View {
             title: SportLanguage.of(sportSlug).practiceDay,
             subtitle: date.formatted(.dateTime.weekday(.wide).month().day()),
             buttonEnabled: draft.canSave(over: existing),
-            onClose: { dismiss() },
+            onClose: { if hasUnsaved { askSave = true } else { dismiss() } },
             onConfirm: save
         ) {
             if athlete.sports.count > 1 {
@@ -874,6 +884,7 @@ struct PracticeLogSheet: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
         }
+        .asksToSave($askSave, unsaved: hasUnsaved, canSave: draft.canSave(over: existing), save: save, leave: { dismiss() })
         .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .detailedTracking)
     }
 

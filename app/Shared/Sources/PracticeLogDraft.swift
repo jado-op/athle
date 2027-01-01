@@ -87,6 +87,14 @@ public struct PracticeLogDraft: Equatable, Sendable {
         openedNote = note
     }
 
+    /// The same practice, but another sport's: what was worked on and each part's rating are that sport's own words.
+    public var forAnotherSport: PracticeLogDraft {
+        var draft = self
+        draft.types = []
+        draft.ratings = [:]
+        return draft
+    }
+
     /// Saving needs an answer to "How hard?" (the log always carries one), or a saved log whose effort stays. Saying how a
     /// watch's practice went asks for it too: with "went" said, the log's `hard` reads as the athlete's word, and a guess isn't.
     public func canSave(over existing: PracticeLog?) -> Bool {

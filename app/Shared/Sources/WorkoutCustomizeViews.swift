@@ -167,12 +167,7 @@ struct WorkoutEditorView: View {
                 ConfirmCircleButton(enabled: !draft.items.isEmpty) { save() }
             }
             // Ten exercises picked are not lost to a swipe or the ✕.
-            .interactiveDismissDisabled(hasUnsaved)
-            .confirmationDialog("Save this first?", isPresented: $askSave, titleVisibility: .visible) {
-                if !draft.items.isEmpty { Button("Save") { save() } }
-                Button("Don't save", role: .destructive) { dismiss() }
-                Button("Cancel", role: .cancel) {}
-            }
+            .asksToSave($askSave, unsaved: hasUnsaved, canSave: !draft.items.isEmpty, save: save, leave: { dismiss() })
             .task { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
             .proFeature(isPresented: $showingPaywall, athlete: context?.athlete, feature: .workoutEditor)
             .sheet(item: $picking) { picking in

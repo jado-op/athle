@@ -59,11 +59,25 @@ struct SeasonReviewSheet: View {
     @State private var tooMuch: Set<String> = []
     @State private var next = ""
     @State private var savedAt: Date?
+    /// The answers as last saved: closing asks only when something was written since.
+    @State private var opened = Answers()
+    @State private var prefilled = false
+    @State private var askSave = false
     @State private var reviews = SeasonReviewStore.all
     #if os(iOS)
     @State private var details = RecruitingDetails.saved
     @State private var showingPaywall = false
     #endif
+
+    private struct Answers: Equatable {
+        var learned = ""
+        var enjoyed: Set<String> = []
+        var tooMuch: Set<String> = []
+        var next = ""
+    }
+
+    private var answers: Answers { Answers(learned: learned, enjoyed: enjoyed, tooMuch: tooMuch, next: next) }
+    private var hasUnsaved: Bool { answers != opened }
 
     private var sport: AthleteSport? { athlete.activeSport }
     private var sportName: String { sport.flatMap { allSportsBySlug[$0.sportSlug]?.name } ?? "Your sport" }
@@ -121,7 +135,8 @@ struct SeasonReviewSheet: View {
             }
             .scrollIndicators(.hidden)
             .appScreen()
-            .sheetBar(onClose: { dismiss() })
+            .sheetBar(onClose: { if hasUnsaved { askSave = true } else { dismiss() } })
+            .asksToSave($askSave, unsaved: hasUnsaved, save: { save(); dismiss() }, leave: { dismiss() })
             .onAppear(perform: prefill)
             #if os(iOS)
             .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .recruitingProfile)
@@ -130,12 +145,28 @@ struct SeasonReviewSheet: View {
     }
 
     private func prefill() {
+        // Once: coming back from another page keeps what was written since.
+        guard !prefilled else { return }
+        prefilled = true
         guard let currentSeason, let existing = reviews.first(where: { $0.season == currentSeason }) else { return }
         learned = existing.learned
         enjoyed = Set(existing.enjoyed)
         tooMuch = Set(existing.tooMuch)
         next = existing.next
         savedAt = existing.writtenAt
+        opened = Answers(learned: existing.learned, enjoyed: Set(existing.enjoyed), tooMuch: Set(existing.tooMuch), next: existing.next)
+    }
+
+    private func save() {
+        guard let sport else { return }
+        let review = SeasonReview(season: SeasonReviewStore.season(for: sport), learned: learned.trimmingCharacters(in: .whitespacesAndNewlines),
+                                  enjoyed: SeasonReviewStore.enjoyedOptions.filter { enjoyed.contains($0) },
+                                  tooMuch: SeasonReviewStore.tooMuchOptions.filter { tooMuch.contains($0) },
+                                  next: next.trimmingCharacters(in: .whitespacesAndNewlines), writtenAt: .now)
+        SeasonReviewStore.save(review)
+        reviews = SeasonReviewStore.all
+        savedAt = review.writtenAt
+        opened = answers
     }
 
     // MARK: Numbers
@@ -173,13 +204,7 @@ struct SeasonReviewSheet: View {
                 chips("What felt like too much?", SeasonReviewStore.tooMuchOptions, $tooMuch)
                 question("What do you want next?", text: $next, hint: "A goal, a break, another sport — anything.")
                 Button {
-                    let review = SeasonReview(season: SeasonReviewStore.season(for: sport), learned: learned.trimmingCharacters(in: .whitespacesAndNewlines),
-                                              enjoyed: SeasonReviewStore.enjoyedOptions.filter { enjoyed.contains($0) },
-                                              tooMuch: SeasonReviewStore.tooMuchOptions.filter { tooMuch.contains($0) },
-                                              next: next.trimmingCharacters(in: .whitespacesAndNewlines), writtenAt: .now)
-                    SeasonReviewStore.save(review)
-                    reviews = SeasonReviewStore.all
-                    savedAt = review.writtenAt
+                    save()
                 } label: {
                     HeroCTALabel(savedAt == nil ? "Save my review" : "Save changes")
                 }

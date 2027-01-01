@@ -986,12 +986,8 @@ struct CompetitionResultForm: View {
                 thenEdit = false
                 if hasUnsaved { askSave = true } else { dismiss() }
             })
-            .interactiveDismissDisabled(hasUnsaved)
-            .confirmationDialog("Save this first?", isPresented: $askSave, titleVisibility: .visible) {
-                if canSave { Button("Save") { save(); if thenEdit { onEditGame?() } } }
-                Button("Don't save", role: .destructive) { if thenEdit { onEditGame?() } else { dismiss() } }
-                Button("Cancel", role: .cancel) {}
-            }
+            .asksToSave($askSave, unsaved: hasUnsaved, canSave: canSave, save: { save(); if thenEdit { onEditGame?() } },
+                        leave: { if thenEdit { onEditGame?() } else { dismiss() } })
             // After the values below are in.
             .task { if opened == nil { opened = filled } }
             .onAppear {

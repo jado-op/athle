@@ -14,6 +14,9 @@ struct SessionEditSheet: View {
     @State private var effort: Int?
     @State private var minutes: Int
     @State private var rows: [Row]
+    /// As it was logged: closing asks only when something changed.
+    @State private var opened: Filled
+    @State private var askSave = false
     @FocusState private var focused: Bool
     private let unit = WeightUnit.current
     /// The clientId from when the sheet opened: read without touching a workout that is being removed.
@@ -40,6 +43,17 @@ struct SessionEditSheet: View {
         var isNew = false
     }
 
+    private struct Filled: Equatable {
+        var effort: Int?
+        var minutes: Int
+        var rows: [Row]
+    }
+
+    private var hasUnsaved: Bool {
+        // A set added and taken out again changes nothing.
+        Filled(effort: effort, minutes: minutes, rows: rows.filter { !($0.isNew && $0.removed) }) != opened
+    }
+
     /// A workout from Apple Health or told: it stays on this phone (never synced).
     private var imported: Bool { HealthWorkoutInbox.isImported(session) }
     /// From Apple Health (not told): what it was and what it trained can be changed (owner, 2026-12-08: "watch workouts
@@ -54,7 +68,9 @@ struct SessionEditSheet: View {
         let unit = WeightUnit.current
         _effort = State(initialValue: session.sessionRPE)
         _minutes = State(initialValue: session.minutes)
-        _rows = State(initialValue: Self.rows(of: session, unit: unit))
+        let rows = Self.rows(of: session, unit: unit)
+        _rows = State(initialValue: rows)
+        _opened = State(initialValue: Filled(effort: session.sessionRPE, minutes: session.minutes, rows: rows))
     }
 
     static func rows(of session: Session, unit: WeightUnit) -> [Row] {
@@ -128,10 +144,11 @@ struct SessionEditSheet: View {
                 }
                 #endif
             }
-            // The popup rule: ✕ closes without saving, ✓ saves.
-            .sheetBar("Edit workout", onClose: { dismiss() }) {
+            // The popup rule: ✓ saves, ✕ closes, and asks first when something was changed.
+            .sheetBar("Edit workout", onClose: { if hasUnsaved { askSave = true } else { dismiss() } }) {
                 ConfirmCircleButton { save() }
             }
+            .asksToSave($askSave, unsaved: hasUnsaved, save: save, leave: { dismiss() })
             .sheet(isPresented: $changingWhat) {
                 let sport = session.athlete.flatMap { $0.activeSport ?? $0.sports.first }
                 WorkoutCheckSheet(session: session, catalogue: catalogue,
@@ -184,6 +201,7 @@ struct SessionEditSheet: View {
         let fresh = Self.rows(of: session, unit: unit)
         let typed = Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let slugs = Set(fresh.map(\.slug))
+        opened = Filled(effort: session.sessionRPE, minutes: session.minutes, rows: fresh)
         rows = fresh.map { typed[$0.id] ?? $0 } + rows.filter { row in row.isNew && slugs.contains(row.slug) }
     }
 
