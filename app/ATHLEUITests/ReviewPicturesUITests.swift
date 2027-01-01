@@ -99,6 +99,8 @@ final class ReviewPicturesUITests: XCTestCase {
         // (The app runs in another time zone than this test, so the day is found by iOS's own "Today, …".)
         let cell = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Today, '")).firstMatch
         XCTAssertTrue(cell.waitForExistence(timeout: 5), "today isn't in the calendar")
+        // Taking a picture scrolls the page on: back up until the day is clear of the header.
+        for _ in 0..<4 where cell.exists && cell.frame.minY < 130 { app.swipeDown(velocity: .slow) }
         if cell.exists { cell.tap() }
         Thread.sleep(forTimeInterval: 1)
         XCTAssertFalse(app.buttons["Pick a day"].exists, "a tap on today picks nothing")
