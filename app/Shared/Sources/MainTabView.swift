@@ -336,6 +336,8 @@ public struct MainTabView: View {
         .task {
             _ = RatingMoment.firstUse
             StreakFreeze.protectTodayIfResting()
+            // Finished, but the app was closed on the effort question: done before the first plan is made.
+            SessionLogger(modelContext: modelContext).endFinished()
             // This week's plan first, before anything waits for the network (B036).
             if week == nil, !athlete.isDeleted { regenerate() }
             if !DemoData.isEnabled {

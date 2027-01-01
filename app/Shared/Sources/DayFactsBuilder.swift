@@ -170,6 +170,8 @@ enum DayFactsBuilder {
         let since = min(calendar.startOfDay(for: now), now.addingTimeInterval(-SessionLogger.keptOpen))
         guard let open = sessions.filter({ $0.startedAt >= since && $0.endedAt == nil && !$0.sets.isEmpty }).max(by: { $0.startedAt < $1.startedAt })
         else { return nil }
+        // Finish was tapped: done, also when the effort question was never answered (`SessionLogger.endFinished` files it).
+        if OpenWorkoutStore.load(sessionID: open.clientId)?.finishedAt != nil { return nil }
         // Pain that ended training yesterday holds only for yesterday: midnight is no reason to go on with that workout.
         // (A sore spot said then stays out of it anyway: `TodaysPain.areas`.)
         if !calendar.isDate(open.startedAt, inSameDayAs: now), let pain = PainStore.report(on: open.startedAt, calendar: calendar),

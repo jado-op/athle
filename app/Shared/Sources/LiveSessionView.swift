@@ -69,6 +69,8 @@ public struct LiveSessionView: View {
     @State private var startedAt = Date.now
     /// Seconds the app was gone during this workout (`OpenWorkout`).
     @State private var awaySeconds = 0.0
+    /// Finish was tapped: the minutes stop here, not when the effort question is answered.
+    @State private var finishedAt: Date?
 
     // The set at hand
     @State private var reps = 8
@@ -200,7 +202,7 @@ public struct LiveSessionView: View {
             case .training: training
             case .effort:
                 LiveEffortPage(rpe: $rpe, estimate: effortHint, breath: planned?.decision?.sessionType == .conditioning,
-                               onBack: { stage = .training; checkAgain() }, onSave: { save(rating: rpe) }, onSkip: { save(rating: nil) })
+                               onBack: { backToTraining() }, onSave: { save(rating: rpe) }, onSkip: { save(rating: nil) })
                     .task { await readHeart() }
             case .result(let result):
                 LiveResultPage(result: result, heartRate: heartRate, onAnswer: { question, level in
@@ -2184,12 +2186,27 @@ public struct LiveSessionView: View {
         guard queue.totalLogged > 0 else { timeChoices = []; showingLeave = true; return }
         // From this workout's start, so that its own answer already counts.
         EffortProvenance.markOpenQuestion(session?.startedAt ?? startedAt)
+        // The workout is over here, whatever happens to the question: the phone may go into the bag now.
+        finishedAt = .now
+        saveOpenWorkout()
+        endActivity()
+        setIdleTimerDisabled(false)
         stage = .effort
+    }
+
+    /// A mistaken Finish: the workout goes on as it was.
+    private func backToTraining() {
+        finishedAt = nil
+        stage = .training
+        saveOpenWorkout()
+        setIdleTimerDisabled(safety?.isBlocked != true)
+        updateActivity()
+        checkAgain()
     }
 
     private func readHeart() async {
         guard let session, heartRate == nil else { return }
-        heartRate = await HealthKitManager.shared.heartRate(from: session.startedAt, to: .now)
+        heartRate = await HealthKitManager.shared.heartRate(from: session.startedAt, to: finishedAt ?? .now)
         // A watch saw the effort: a line beside the question, how it felt decides.
         guard let heartRate else { return }
         effortHint = WearableLoad.effort(averageHeartRate: Double(heartRate.average), minutes: activeMinutes,
@@ -2208,7 +2225,7 @@ public struct LiveSessionView: View {
         endActivity()
         setIdleTimerDisabled(false)
         guard let session else { return }
-        try? SessionLogger(modelContext: modelContext).finishSession(session, sessionRPE: rating, awaySeconds: awaySeconds)
+        try? SessionLogger(modelContext: modelContext).finishSession(session, sessionRPE: rating, awaySeconds: awaySeconds, now: finishedAt ?? .now)
         OpenWorkoutStore.clear()
         // Home says what it means for the legs ("ready again Sunday").
         TwinPulse.afterWorkout(athlete, session: session, catalogue: catalogue)
@@ -2328,7 +2345,8 @@ public struct LiveSessionView: View {
 
     /// Minutes on the workout so far, without the time the app was closed and long breaks.
     private var activeMinutes: Int {
-        Int(OpenWorkout.activeSeconds(start: session?.startedAt ?? startedAt, now: .now, away: LiveSupport.away(session, closed: awaySeconds)) / 60)
+        let end = finishedAt ?? .now
+        return Int(OpenWorkout.activeSeconds(start: session?.startedAt ?? startedAt, now: end, away: LiveSupport.away(session, closed: awaySeconds, now: end)) / 60)
     }
 
     private func elapsedText(_ now: Date) -> String {
@@ -2339,7 +2357,7 @@ public struct LiveSessionView: View {
     private func saveOpenWorkout() {
         guard isTraining, let session, session.endedAt == nil else { return }
         OpenWorkoutStore.save(OpenWorkout(sessionID: session.clientId, title: planned?.title ?? "", items: queue.items, skipped: queue.skippedPositions,
-                                          decision: planned?.decision, lastActive: .now, awaySeconds: awaySeconds))
+                                          decision: planned?.decision, lastActive: .now, awaySeconds: awaySeconds, finishedAt: finishedAt))
     }
 
     /// "Set 3 of 4 · 8 reps · 60 kg": the next set for the Lock Screen and the rest alarm. Never a word about the body.

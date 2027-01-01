@@ -137,6 +137,29 @@ final class AthleteJourneyTests: XCTestCase {
         XCTAssertNil(DayFactsBuilder.openSession([session], now: midnight.addingTimeInterval(600)))
     }
 
+    /// Finish, the phone into the bag, and iOS closes the app on the effort question: that workout is done, never "Continue".
+    func testAFinishedWorkoutIsDoneWithoutAnAnswer() throws {
+        let context = try makeContext(), athlete = athlete(context, sport: "basketball"), logger = SessionLogger(modelContext: context)
+        let now = Date.now, started = now.addingTimeInterval(-50 * 60)
+        let session = Session(startedAt: started, source: .phone, athlete: athlete)
+        context.insert(session)
+        try logger.logSet(session: session, itemSlug: "push-up", setIndex: 0, reps: 8)
+        WorkoutClockStore.save(.logging(nil, sessionID: session.clientId, start: started, at: started.addingTimeInterval(20 * 60), seconds: nil, distanceM: nil))
+        defer { OpenWorkoutStore.clear() }
+        var kept = OpenWorkout(sessionID: session.clientId, lastActive: started.addingTimeInterval(38 * 60))
+        OpenWorkoutStore.save(kept)
+        XCTAssertNotNil(DayFactsBuilder.openSession([session], now: now), "left in the middle: still the one to finish")
+        XCTAssertFalse(logger.endFinished())
+        kept.finishedAt = started.addingTimeInterval(38 * 60)
+        OpenWorkoutStore.save(kept)
+        XCTAssertNil(DayFactsBuilder.openSession([session], now: now))
+        XCTAssertTrue(logger.endFinished())
+        XCTAssertEqual(session.minutes, 38, "its real length, not three minutes a set")
+        XCTAssertEqual(session.endedAt, started.addingTimeInterval(38 * 60))
+        XCTAssertNil(session.sessionRPE, "nobody said how hard it was")
+        XCTAssertNil(OpenWorkoutStore.load(sessionID: session.clientId))
+    }
+
     // 8
     func testASkippedEffortRatingStaysUnknown() throws {
         let context = try makeContext(), athlete = athlete(context, sport: "basketball"), logger = SessionLogger(modelContext: context)

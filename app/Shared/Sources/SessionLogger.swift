@@ -72,13 +72,31 @@ public struct SessionLogger {
         try? modelContext.save()
     }
 
-    /// Closes an interrupted workout without the effort question: about three
-    /// minutes a set, at most 90 minutes.
+    /// Finish was tapped and then the app was closed on the effort question: that workout is over, not open. Filed as it
+    /// was at Finish, without a rating (the athlete can still give one).
+    @discardableResult
+    public func endFinished() -> Bool {
+        let descriptor = FetchDescriptor<Session>(predicate: #Predicate { $0.endedAt == nil })
+        guard let open = try? modelContext.fetch(descriptor) else { return false }
+        var ended = false
+        for session in open where session.persistentModelID != Self.openOnScreen && !session.sets.isEmpty {
+            guard OpenWorkoutStore.load(sessionID: session.clientId)?.finishedAt != nil else { continue }
+            if (try? close(session)) != nil { ended = true }
+        }
+        return ended
+    }
+
+    /// Closes a workout without the effort question, as long as it really was. Only when this phone kept no times for it
+    /// (an older version, another phone): about three minutes a set, at most 90 minutes.
     public func close(_ session: Session) throws {
-        let minutes = min(90, max(5, session.sets.count * 3))
+        var length = Double(min(90, max(5, session.sets.count * 3))) * 60
+        if let kept = OpenWorkoutStore.load(sessionID: session.clientId) {
+            length = max(60, kept.length(start: session.startedAt,
+                                         away: WorkoutClockStore.away(sessionID: session.clientId, closed: kept.awaySeconds, now: kept.end)))
+        }
         OpenWorkoutStore.clear()
-        session.endedAt = session.startedAt.addingTimeInterval(Double(minutes) * 60)
-        session.minutes = minutes
+        session.endedAt = session.startedAt.addingTimeInterval(length)
+        session.minutes = Int(length / 60)
         session.syncedAt = nil
         try modelContext.save()
     }

@@ -176,6 +176,19 @@ final class CorrectnessTests: XCTestCase {
         XCTAssertEqual(OpenWorkout.activeSeconds(start: start, now: resumed.lastActive.addingTimeInterval(600), away: resumed.awaySeconds), 1800)
     }
 
+    func testAWorkoutEndsAtFinishNotWhenTheQuestionIsAnswered() throws {
+        let start = Date(timeIntervalSince1970: 10_000)
+        var open = OpenWorkout(sessionID: "a", lastActive: start.addingTimeInterval(41 * 60), awaySeconds: 60)
+        XCTAssertEqual(open.length(start: start, away: open.awaySeconds), 2400, "left open: until it was last on screen")
+        open.finishedAt = start.addingTimeInterval(46 * 60)
+        XCTAssertEqual(open.length(start: start, away: open.awaySeconds), 2700)
+        XCTAssertEqual(try JSONDecoder().decode(OpenWorkout.self, from: JSONEncoder().encode(open)), open)
+        // Kept by a version that didn't know Finish: still read, still open.
+        var old = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(open)) as? [String: Any])
+        old["finishedAt"] = nil
+        XCTAssertNil(try JSONDecoder().decode(OpenWorkout.self, from: JSONSerialization.data(withJSONObject: old)).finishedAt)
+    }
+
     // MARK: B · What the app says
 
     func testTheCheckInIsOnlyCalledGoodWhenItWas() {

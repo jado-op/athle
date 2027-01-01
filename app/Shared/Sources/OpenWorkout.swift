@@ -16,9 +16,11 @@ public struct OpenWorkout: Codable, Equatable, Sendable {
     public var lastActive: Date
     /// Seconds the app was gone, over every interruption so far.
     public var awaySeconds: Double
+    /// The athlete tapped Finish. Only the effort question was left, and that one needs no answer: nothing to carry on with.
+    public var finishedAt: Date?
 
     public init(sessionID: String, title: String = "", items: [GeneratedPlannedItem] = [], skipped: [Int] = [],
-                decision: SessionDecision? = nil, lastActive: Date, awaySeconds: Double = 0) {
+                decision: SessionDecision? = nil, lastActive: Date, awaySeconds: Double = 0, finishedAt: Date? = nil) {
         self.sessionID = sessionID
         self.title = title
         self.items = items
@@ -26,7 +28,14 @@ public struct OpenWorkout: Codable, Equatable, Sendable {
         self.decision = decision
         self.lastActive = lastActive
         self.awaySeconds = awaySeconds
+        self.finishedAt = finishedAt
     }
+
+    /// When the workout ended, as far as this phone knows: at Finish, else when it was last on screen or a set was logged.
+    public var end: Date { finishedAt ?? lastActive }
+
+    /// Its real length in seconds, for a workout nobody is coming back to. `away`: closed time and breaks up to `end`.
+    public func length(start: Date, away: Double) -> Double { Self.activeSeconds(start: start, now: end, away: away) }
 
     /// Coming back at `now`: the time since it was last on screen joins the time away.
     public func resumed(at now: Date) -> OpenWorkout {

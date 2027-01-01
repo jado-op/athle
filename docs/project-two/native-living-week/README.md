@@ -477,3 +477,17 @@ button exactly the width of its text, and a rounding error was enough to cut it.
 
 On setup's last page "More time? 16 min" stood beside a 14-minute workout. The line is only there when the other workout is at least five minutes longer
 (or shorter, for "Less time?"). Test: `SetupPlanTests.testAFreeDay`.
+
+### Finish is the end, not the answer after it (1 January 2027)
+
+After Finish comes "How hard was the workout?". Until now the workout was only saved with the answer (or Skip). Whoever put the phone into the
+bag there had a screen that stayed on, a workout still on the Lock Screen and minutes that kept counting. If iOS closed the app, Home offered
+to "Continue" a workout that was over, and after six hours it was filed with three minutes a set instead of its length. Found by reading the
+code with the question "what if nobody answers?", not by a report.
+
+Now Finish itself ends it: the minutes stop, the screen may lock, the Lock Screen card goes, and the phone remembers the moment. If the app is
+closed on the question, the next start files the workout as done with its real length and without a rating; nobody's effort is made up, and
+it can still be given later. "Go back" on the question opens the workout again as it was. "End it here" on Home uses the real
+length too; the estimate is left only for a workout this phone kept no times for. The moment is kept on this phone only, no stored format changed.
+Tests: `CorrectnessTests.testAWorkoutEndsAtFinishNotWhenTheQuestionIsAnswered`, `AthleteJourneyTests.testAFinishedWorkoutIsDoneWithoutAnAnswer`,
+`WorkoutEndUITests`. Known limit, as before for every workout ended without the question: it isn't written to Apple Health.
