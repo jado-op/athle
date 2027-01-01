@@ -148,7 +148,7 @@ final class LivingWeekPicturesUITests: XCTestCase {
     func testShortOnTime() {
         let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         // Names here take only those pictures; empty = all of them.
-        let only: Set<String> = ["soon-large", "soon-en"]
+        let only: Set<String> = []
         for (name, words, extra) in [("short-en", Words.en, [String]()), ("short-dark", .en, ["-ui.darkMode", "YES"]), ("short-large", .en, large),
                                      ("short-de", .de, []), ("short-ja", .ja, []), ("one-en", .en, ["-sheet", "live"]), ("soon-en", .en, ["-demoPracticeSoon"]), ("soon-de", .de, ["-demoPracticeSoon", "-ui.darkMode", "YES"]),
                                      ("soon-large", .en, large + ["-demoPracticeSoon"])] where only.isEmpty || only.contains(name) {

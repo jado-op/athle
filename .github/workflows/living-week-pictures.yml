@@ -15,7 +15,7 @@ permissions:
 
 # One walk only, on both phones and without the films; empty = everything.
 env:
-  ONLY: "testShortOnTime"
+  ONLY: ""
 
 concurrency:
   group: living-week-pictures-${{ github.ref }}
