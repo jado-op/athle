@@ -111,12 +111,12 @@ final class NowCardTests: XCTestCase {
         // A later workout that loads the sore spot says that it doesn't know about it yet; the others say nothing.
         let thursday = Date(timeIntervalSince1970: 1_797_465_600), friday = thursday.addingTimeInterval(86_400)
         func ahead(_ pain: DayFacts.Pain, _ days: Set<Date> = [thursday]) -> DayFacts { facts { $0.pain = pain; $0.sorelyPlanned = days } }
-        XCTAssertNotNil(ahead(.init(today: [.knee], level: .some)).painAheadLine())
+        XCTAssertNotNil(ahead(.init(today: [.knee], level: .some)).painAheadLine(on: thursday))
         XCTAssertNotNil(ahead(.init(open: [.knee])).painAheadLine(on: thursday))
         XCTAssertNil(ahead(.init(open: [.knee])).painAheadLine(on: friday))
-        XCTAssertNil(ahead(.init(open: [.knee]), []).painAheadLine())
-        XCTAssertNil(ahead(.init(easing: [.knee: 3])).painAheadLine())
-        XCTAssertNil(ahead(.init(today: [.head, .knee], level: .some)).painAheadLine())
+        XCTAssertNil(ahead(.init(open: [.knee]), []).painAheadLine(on: thursday))
+        XCTAssertNil(ahead(.init(easing: [.knee: 3])).painAheadLine(on: thursday))
+        XCTAssertNil(ahead(.init(today: [.head, .knee], level: .some)).painAheadLine(on: thursday))
     }
 
     func testPracticeAndGameWithPainOrAfterIllnessKeepTheTitle() {

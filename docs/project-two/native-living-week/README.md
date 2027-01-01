@@ -364,11 +364,14 @@ pictures yet. The sentences are our own, not athletes'. After Undo the away remi
 ### The week knows that something hurts (1 January 2027)
 
 A gap from the first review (docs/project-two/living-week): with a sore knee, Thursday still said "Legs · 48 min" without a word. Nothing unsafe could start (the
-question comes again each morning), but the week promised something it couldn't know. Now the Workout tab's week and that
+question comes again each morning), but the week promised something it couldn't know. Now the "Next" row in the Workout tab and that
 day's own page say: "Planned as if nothing hurts. If it still does, the workout changes that day." Only for a later workout
 that really loads the sore place (the same rule that keeps it out of today's workout): a sore knee says nothing over an upper
 body day. Not for a head hit, which pauses training, and not once the pain is gone. Nothing is replanned; no rule changed.
 Tests: `NowCardTests` (when the line stands), `DayChangesTests.testLaterDaysThatLoadASoreSpotAreKnown` (which days; iPhone only).
+The first version stood under the week whenever any later day was meant. The pictures showed the fault: under "Next: Saturday · Upper body"
+it read as if it were about Saturday. It now stands only beside the day it means.
+With very large text "Calendar" broke into "Calen-dar" beside "This week"; the two now stand under each other when they don't fit.
 
 ### Words ATHLE can't read: "What does it change?" (1 January 2027)
 

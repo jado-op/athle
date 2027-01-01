@@ -248,37 +248,53 @@ struct WorkoutTabView: View {
 
     private var weekSection: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            HStack(spacing: Space.s) {
-                Text("This week")
-                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
-                    .foregroundStyle(AppTheme.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: Space.xs)
-                Button { navigation.showingCalendar = true } label: {
-                    HStack(spacing: Space.xxs) {
-                        Text("Calendar")
-                        Image(systemName: "chevron.right").font(.footnote.weight(.medium)).accessibilityHidden(true)
-                    }
-                    .font(.body)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+            // Very large text: under each other instead of a word broken in two.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Space.s) {
+                    weekTitle
+                    Spacer(minLength: Space.xs)
+                    calendarLink
                 }
-                .buttonStyle(.pressable)
-                .accessibilityIdentifier("workout.calendar")
+                VStack(alignment: .leading, spacing: 0) {
+                    weekTitle
+                    calendarLink
+                }
             }
             WeekStrip(days: strip, sport: athlete.activeSport?.sportSlug) { open(.day($0)) }
             if let next = WeekStripDay.next(PlanStore.shared.record?.days ?? [], after: .now, calendar: calendar) {
                 PlainRow(title: tr("Next: \(WeekStrip.weekday(next.date, .wide)) · \(next.title)")) { open(.day(next.date)) }
-            }
-            if let line = facts?.painAheadLine() {
-                Text(verbatim: line).font(.footnote).foregroundStyle(AppTheme.secondaryText).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("week.painAhead")
+                // Only about the day named above it; every other day says it on its own page.
+                if let line = facts?.painAheadLine(on: calendar.startOfDay(for: next.date)) {
+                    Text(verbatim: line).font(.footnote).foregroundStyle(AppTheme.secondaryText).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("week.painAhead")
+                }
             }
             if let week, Deload.isDeloadWeek(weekStart: week.weekStart, anchor: athlete.createdAt, phase: week.phase) {
                 Text("A lighter week, on purpose.").font(.footnote).foregroundStyle(AppTheme.secondaryText)
             }
         }
+    }
+
+    private var weekTitle: some View {
+        Text("This week")
+            .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+            .foregroundStyle(AppTheme.ink)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var calendarLink: some View {
+        Button { navigation.showingCalendar = true } label: {
+            HStack(spacing: Space.xxs) {
+                Text("Calendar")
+                Image(systemName: "chevron.right").font(.footnote.weight(.medium)).accessibilityHidden(true)
+            }
+            .font(.body)
+            .foregroundStyle(AppTheme.secondaryText)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressable)
+        .accessibilityIdentifier("workout.calendar")
     }
 
     private func items(on date: Date) -> [TrainingCalendar.Item] {

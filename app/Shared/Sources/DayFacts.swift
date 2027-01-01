@@ -277,9 +277,9 @@ public struct DayFacts: Sendable, Equatable {
 
     /// Under a later day's workout while something hurts: pain counts on the day itself, so the days ahead are planned without it
     /// and the week must not look as if it had forgotten. Never with the head: that pauses training.
-    /// Only for a workout that loads the sore spot; `day` nil: any of them.
-    public func painAheadLine(on day: Date? = nil) -> String? {
-        pain.any && !pain.head && !isPaused && (day.map(sorelyPlanned.contains) ?? !sorelyPlanned.isEmpty) ? AppLanguage.t("Planned as if nothing hurts. If it still does, the workout changes that day.") : nil
+    /// Only for a workout that loads the sore spot, and always beside the day it means.
+    public func painAheadLine(on day: Date) -> String? {
+        pain.any && !pain.head && !isPaused && sorelyPlanned.contains(day) ? AppLanguage.t("Planned as if nothing hurts. If it still does, the workout changes that day.") : nil
     }
 
     /// The small line at the top of Home's card: the day, and the one thing coming that changes it. "Next" stands further
