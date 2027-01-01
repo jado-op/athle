@@ -260,6 +260,13 @@ Two more on the page "What's different?":
   without a gym. A maybe about the gym, about training at all or about the minutes was offered as a certain change; now it gets the
   "Not certain yet" answer below. "I'm not training enough" no longer clears the day. Engine tests only; not seen on a phone yet. The sentences are
   ours, not from athletes. Still not understood: "I'm late for practice", "practice runs until 8 today".
+- **"No legs today" trains something else.** "No legs today", "can I do upper body?", "Kein Bock auf Beine" open the day with an
+  upper-body workout, the one the gym page would build, before anything is saved; Legs, Core and Full body are one tap away. Before,
+  "I can't train legs today" took the whole day off, and "please no leg day" or "I skipped leg day" was saved as a **finished** leg workout
+  (`master` still does that). Said beside pain, the pain page comes first; ill or with a head injury nothing else is offered. On a
+  day without a gym workout the page says so, where it would have claimed "It already fits what you said". Only for today: "no legs
+  tomorrow" and two parts at once ("no legs and arms") stay "not used" instead of being guessed. A told focus never sends somebody who
+  starts at home to the gym. Engine tests pass; not seen on a phone yet.
 - **A maybe gets an answer.** "Practice might be cancelled today" was answered with "ATHLE didn't get that", while "could be", "may be",
   "wahrscheinlich" and "if it rains" were read as if practice were really off, and "I might not get to the gym" was asked "What did you
   train?". Now a maybe never becomes a change. Tell says "Not certain yet. No practice", leaves the plan alone and offers the day as it would
