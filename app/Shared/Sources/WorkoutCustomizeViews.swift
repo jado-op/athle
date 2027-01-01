@@ -441,8 +441,12 @@ struct ExercisePickerView: View {
 /// How many gym days, on which days, and how long — or let the app decide.
 struct PlanSettingsSheet: View {
     let onChanged: () -> Void
+    /// Said to Tell ATHLE ("3 days a week", "only on weekends"): already picked here, saved only with the tick.
+    var count: Int? = nil
+    var pickedDays: [Int] = []
     @Environment(\.dismiss) private var dismiss
     @State private var settings = PlanCustomizationStore.load().settings
+    @State private var presetDone = false
     @State private var chooseDays = !PlanCustomizationStore.load().settings.weekdays.isEmpty
 
     /// Monday first.
@@ -517,6 +521,11 @@ struct PlanSettingsSheet: View {
                 .pageMargins()
                 .padding(.top, Space.xs)
                 .padding(.bottom, Space.xl)
+            }
+            .onAppear {
+                guard !presetDone else { return }
+                presetDone = true
+                if !pickedDays.isEmpty { (chooseDays, settings.weekdays) = (true, pickedDays) } else if let count { (chooseDays, settings.sessionsPerWeek) = (false, count) }
             }
             .appScreen()
             .sheetBar(onClose: { dismiss() }) {

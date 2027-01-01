@@ -44,6 +44,12 @@ enum EquipmentCatalog {
         (.full, equipmentLevelByTag.filter { $0.value == .full }.map(\.key).sorted()),
     ]
 
+    /// What "Full gym" stands for: everything but other sports' gear.
+    static func fullGym(sportSlug: String?) -> [String] {
+        let others = SportKit.others(sportSlug: sportSlug)
+        return options.flatMap(\.tags).filter { !others.contains($0) }
+    }
+
     static func title(for level: EquipmentLevel) -> String {
         switch level {
         case .none: "Bodyweight"
@@ -336,6 +342,8 @@ struct EquipmentChooser: View {
     @Binding var selection: Set<String>
     /// The athlete's sport: its own gear leads, other sports' gear sits under "Other sports" (N006).
     var sportSlug: String? = nil
+    /// Something was picked before the page opened: the list is open, so it can be seen.
+    var opensList = false
     @State private var showList = false
     @State private var showOthers = false
 
@@ -352,7 +360,7 @@ struct EquipmentChooser: View {
             // Three big answers first (F237): the long list is one tap behind.
             VStack(spacing: Space.s) {
                 answer("Full gym", detail: "Racks, barbells, benches, machines", icon: "dumbbell.fill") {
-                    selection.formUnion(allTags.filter { !others.contains($0) })
+                    selection.formUnion(EquipmentCatalog.fullGym(sportSlug: sportSlug))
                 }
                 answer("Some things at home", detail: "Dumbbells, bands, a bar", icon: "house.fill") {
                     // Room to move and their sport's own gear stay as said; the list opens, so nothing is assumed unseen.
@@ -423,6 +431,7 @@ struct EquipmentChooser: View {
                 }
             }
         }
+        .onAppear { if opensList { showList = true } }
     }
 
     private func answer(_ title: String, detail: String, icon: String, action: @escaping () -> Void) -> some View {

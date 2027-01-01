@@ -99,6 +99,8 @@ public enum TellParser {
         case missedBefore
         /// "I'm so nervous", "I got benched": a feeling, not a change. Answered calmly, never stored, and the plan stays as it is.
         case feeling(Feeling)
+        /// "I joined a gym", "I want to train 3 days a week": for good, so it has its own page. Changes nothing from here.
+        case lasting(Lasting)
     }
 
     /// What kind of moment it is: it only picks which page that is already in the app fits.
@@ -186,6 +188,9 @@ public enum TellParser {
         func change(_ pattern: String, _ new: String) { s = TellGuard.replacing(s, pattern, with: new) }
         change(#"(?i)\bvs\.\s*"#, "vs ")
         change(#"(?i)\b(gave|gives|giving) us the (?:whole |entire )?week off\b"#, "$1 us this week off")
+        // "Change my workout to 20 minutes": today's length, not a workout that was done.
+        change(#"(?i)\b(?:change|make|cut|shorten|keep|set|limit|get) (?:my |the |today's |this )?(?:workout|session)(?: today)?(?: down)?(?: to| at| under| only| just)* (?=(?:\d{1,3} ?(?:min|mins|minutes)\b|half an hour|an hour))"#, "only ")
+        change(#"(?i)\b(?:kürze?|ändere?|stell|stelle|mach) (?:mein |das |mir das )?(?:workout|training)(?: heute)? (?:auf |nur )+(?=\d{1,3} ?(?:min|minuten)\b)"#, "nur ")
         // "Skipping practice and the gym", "not going to the gym or practice": one sentence about both, cut at no "and".
         let leaving = #"(?i)\b(not going to|not gonna go to|won't go to|can't go to|cannot go to|can't make it to|skip|skipping|skipped) "#
         change(leaving + #"(the |my )?practice (?:and|or|nor) (?:to )?(?:the |my )?(gym|workout)\b"#, "$1 practice or the $3")
@@ -284,7 +289,7 @@ public enum TellParser {
             // "Guten Morgen", "good morning": a greeting, never "tomorrow".
             let sentence = withoutGreetings(raw.replacingOccurrences(of: questionMark, with: "").trimmingCharacters(in: .whitespaces))
             guard !sentence.isEmpty else { continue }
-            guard questionsChangeNothing, isQuestion(tokens(sentence), asked: asked), !TellGuard.asksForFocus(sentence), !TellGuard.asksForLess(sentence) else {
+            guard questionsChangeNothing, isQuestion(tokens(sentence), asked: asked), !TellGuard.asksForFocus(sentence), !TellGuard.asksForLess(sentence), TellLasting.read(sentence) == nil else {
                 let clauses = TellGuard.clauses(sentence)
                 sentences += clauses
                 sameSentence += Array(repeating: (sameSentence.last ?? 0) + 1, count: clauses.count)
@@ -421,6 +426,8 @@ public enum TellParser {
             guard !words.isEmpty else { if !isSmallTalk(allWords) { leave(said, unsure: false) }; return }
 
             if TellGuard.isUndo(sentence) { takeBackWhatWasSaid(); return }
+            // The whole clause says it, so there is nothing else to read in it.
+            if !emergency, head == .none, let lasting = TellLasting.read(sentence) { note(.lasting(lasting)); return }
             // "I meant tomorrow, not today".
             if let meant = TellGuard.meantDay(sentence), let to = date(in: meant.to), to >= today {
                 shift(to: to, from: meant.notDay.flatMap { date(in: $0) }, said: said)

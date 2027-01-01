@@ -40,6 +40,12 @@ public enum TellPage {
         }
     }
 
+    /// "I joined a gym" and nothing else: read in full, so nothing is left to guess at.
+    public static func isOnlyLasting(_ read: TellParser.Result) -> Bool {
+        let lasting = read.notes.contains { if case .lasting = $0 { true } else { false } }
+        return lasting && read.unread.isEmpty && read.proposals.isEmpty && read.questions.isEmpty
+    }
+
     /// One short lesson that is already there; for a setback none, because a lesson isn't what helps then.
     public static func lesson(for feeling: TellParser.Feeling) -> String? {
         switch feeling {
@@ -261,6 +267,8 @@ public enum TellPage {
             case .feeling(.nervous): say("Nerves are normal. They mean you care.")
             case .feeling: say("That sounds hard.")
             case .focusLater: say("ATHLE picks what you train on the day itself. Say it again that day.")
+            case .lasting(.exercises): say("You can swap or take out any exercise in the workout itself.")
+            case .lasting: say("That stays, so it has its own page. Look it over and save it there.")
             case .slept: say(world.checkedIn ? "Your sleep counts through this morning's check-in. You can change it there." : "Your sleep counts through the morning check-in.")
             }
         }

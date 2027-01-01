@@ -60,11 +60,13 @@ struct TellView: View {
     @State private var savingPainFirst = false
     @State private var sheet: Sheet?
     @State private var breathing = false
+    /// Lasting changes of this message that were saved on their own page.
+    @State private var settled: Set<TellParser.Lasting> = []
     @FocusState private var writing: Bool
     /// Messages written so far: after three the field comes first.
     @AppStorage("tell.messages") private var messages = 0
 
-    private enum Sheet: String, Identifiable { case games, workouts, support, whenToStop, checkIn; var id: String { rawValue } }
+    private enum Sheet: String, Identifiable { case games, workouts, support, whenToStop, checkIn, equipment, gymDays, sport; var id: String { rawValue } }
     /// A saved line and where it went.
     private struct Line: Identifiable { let id = UUID(); let text: String; var opens: Sheet? }
 
@@ -103,6 +105,8 @@ struct TellView: View {
                 // The check-in they came for is saved: back to the day, not to a sentence that is already answered.
                 if wasCheckedIn == false, page == .write, world.checkedIn { TellPage.keepDraft(""); dismiss() }
                 wasCheckedIn = nil
+                // Everything that was said is saved on its page: nothing is left to do here.
+                if !settled.isEmpty, page == .write, lasting.allSatisfy({ settled.contains($0) }), !hasMore { TellPage.keepDraft(""); dismiss() }
             }) { opened($0) }
             .fullScreenCover(isPresented: $breathing) { BreathingView() }
             // Pain and a head knock are never lost by closing (a swipe only bounces while one is unsaved).
@@ -208,6 +212,16 @@ struct TellView: View {
         case .workouts: SessionHistoryView()
         case .support: SupportSheet()
         case .checkIn: CheckInSheet(athlete: athlete)
+        // Their own pages, with what was said already picked. Saved there or not at all.
+        case .equipment:
+            if case .equipment(let gym, let adds)? = lasting.first(where: { ownPage($0) == .equipment }) {
+                EquipmentEditorSheet(athlete: athlete, onSaved: { settle(.equipment) }, fullGym: gym, adds: adds)
+            }
+        case .gymDays:
+            if case .gymDays(let count, let weekdays)? = lasting.first(where: { ownPage($0) == .gymDays }) {
+                PlanSettingsSheet(onChanged: { settle(.gymDays) }, count: count, pickedDays: weekdays)
+            }
+        case .sport: SportsManagerSheet(athlete: athlete, onChanged: { settle(.sport) })
         case .whenToStop: NavigationStack { SafetyTopicView(topic: .whenToStop).sheetBar(onClose: { sheet = nil }) }
         }
     }
@@ -310,7 +324,7 @@ struct TellView: View {
         Task {
             let rules = await Task.detached(priority: .userInitiated) { TellParser.parse(said) }.value
             var read = rules
-            if TellModelReader.isAvailable, said.count > 8, !rules.support, !rules.emergency {
+            if TellModelReader.isAvailable, said.count > 8, !rules.support, !rules.emergency, !TellPage.isOnlyLasting(rules) {
                 read = await Self.modelReading(said) ?? rules
             }
             if opening { try? await Task.sleep(for: .milliseconds(700)) }
@@ -321,6 +335,7 @@ struct TellView: View {
             result = read
             readByModel = read != rules
             off = []
+            settled = []
             questions = missing(in: read)
             if questions.isEmpty, openDay() { result = TellParser.Result(proposals: []) } else { next() }
         }
@@ -463,6 +478,70 @@ struct TellView: View {
             Button { writing = false; sheet = .support } label: { Text("Need to talk to someone?") }
                 .buttonStyle(.quiet)
                 .accessibilityIdentifier("tell-talk")
+        }
+    }
+
+    // MARK: For good
+
+    private var lasting: [TellParser.Lasting] {
+        result.notes.compactMap { if case .lasting(let said) = $0 { said } else { nil } }
+    }
+
+    /// Something else in the message still wants an answer on this page.
+    private var hasMore: Bool { !unused.isEmpty || !result.conflicts.isEmpty || !result.questions.isEmpty || night.said || feeling != nil || result.support || result.safety != nil }
+
+    private func ownPage(_ said: TellParser.Lasting) -> Sheet? {
+        switch said {
+        case .equipment: .equipment
+        case .gymDays: .gymDays
+        case .sport: .sport
+        case .exercises: nil
+        }
+    }
+
+    private func settle(_ saved: Sheet) {
+        settled.formUnion(lasting.filter { ownPage($0) == saved })
+        onChanged()
+    }
+
+    /// The page where it is set, one tap away. `leads`: nothing else on this page wants to be the main button.
+    private func ownPages(leads: Bool) -> some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            ForEach(lasting, id: \.self) { said in
+                if settled.contains(said) {
+                    ListRow(systemImage: "checkmark", color: AppTheme.secondaryText, title: title(said)) { EmptyView() }
+                } else if leads, said == lasting.first(where: { !settled.contains($0) }) {
+                    if opens(said) { Button { openPage(said) } label: { HeroCTALabel(title(said)) }.buttonStyle(.primary).accessibilityIdentifier("tell-lasting") }
+                } else if opens(said) {
+                    Button { openPage(said) } label: { Text(title(said)) }.buttonStyle(.secondary).accessibilityIdentifier("tell-lasting")
+                }
+            }
+        }
+    }
+
+    /// An exercise is swapped in the workout: without one today there is nothing to open.
+    private func opens(_ said: TellParser.Lasting) -> Bool {
+        said != .exercises || !world.noWorkout.contains(Calendar.current.startOfDay(for: .now))
+    }
+
+    private func title(_ said: TellParser.Lasting) -> String {
+        switch said {
+        case .equipment: "Equipment"
+        case .gymDays: "Gym days"
+        case .sport: "Sports"
+        case .exercises: "Open today's workout"
+        }
+    }
+
+    private func openPage(_ said: TellParser.Lasting) {
+        writing = false
+        if let page = ownPage(said) { sheet = page; return }
+        TellPage.keepDraft("")
+        dismiss()
+        // Once this page is gone, or the tab would change under it.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(600))
+            NotificationCenter.default.post(name: IntentRoute.didChange, object: IntentRoute.workout.rawValue)
         }
     }
 
@@ -657,6 +736,7 @@ struct TellView: View {
             hint("Your plan stays as it is.")
             calm(feeling)
         }
+        if !lasting.isEmpty { ownPages(leads: !night.said) }
         if !result.questions.isEmpty { lessons }
         // Something else in the message was understood: the rest is named, not the whole message.
         if !reasons.isEmpty || !result.conflicts.isEmpty || result.undo || result.redirect != nil {
@@ -854,6 +934,7 @@ struct TellView: View {
             }
             ForEach(reasons, id: \.self) { hint($0) }
             if let feeling { calm(feeling) }
+            if !lasting.isEmpty { ownPages(leads: false) }
             notUsed
             if !result.questions.isEmpty { lessons }
         }

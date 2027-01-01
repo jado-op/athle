@@ -401,6 +401,9 @@ struct SeasonEditorSheet: View {
 struct EquipmentEditorSheet: View {
     let athlete: Athlete
     let onSaved: () -> Void
+    /// Said to Tell ATHLE ("I joined a gym", "I bought dumbbells"): already picked here, saved only with the button.
+    var fullGym = false
+    var adds: [String] = []
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @State private var selection: Set<String> = []
@@ -408,9 +411,12 @@ struct EquipmentEditorSheet: View {
     var body: some View {
         StepScaffold(title: "What can you train with?", subtitle: "Your plan only ever uses what you pick here.", 
                      onClose: { dismiss() }, onConfirm: save) {
-            EquipmentChooser(selection: $selection, sportSlug: athlete.activeSport?.sportSlug)
+            EquipmentChooser(selection: $selection, sportSlug: athlete.activeSport?.sportSlug, opensList: !adds.isEmpty)
         }
-        .onAppear { selection = Set(athlete.equipmentAvailable) }
+        .onAppear {
+            selection = Set(athlete.equipmentAvailable).union(adds)
+            if fullGym { selection.formUnion(EquipmentCatalog.fullGym(sportSlug: athlete.activeSport?.sportSlug)) }
+        }
     }
 
     private func save() {

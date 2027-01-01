@@ -539,6 +539,32 @@ final class TellSentenceTests: XCTestCase {
             ("My knee gave out", "pain knee lot | pain line"),
             ("Knie knackt", "pain knee some"),
             ("My ankle feels weird", "pain ankle some"),
+            // For good: the page where it is set, with what was said. Never a change from the words alone.
+            ("I joined a gym", "page equipment gym"),
+            ("We have a home gym now", "page equipment gym"),
+            ("I bought dumbbells", "page equipment dumbbell"),
+            ("Ich habe mir Hanteln gekauft", "page equipment dumbbell"),
+            ("I don't have a gym anymore", "page equipment"),
+            ("I cancelled my gym membership", "page equipment"),
+            ("I want to train 3 days a week", "page gym days 3"),
+            ("Ich will 3 mal pro Woche trainieren", "page gym days 3"),
+            ("I can only train on weekends", "page gym days on 1+7"),
+            ("I only lift on mondays and thursdays", "page gym days on 2+5"),
+            ("My workouts are too long", "page gym days"),
+            ("I want to change my plan", "page gym days"),
+            ("I switched to lacrosse", "page sport"),
+            ("I also play tennis", "page sport"),
+            ("How do I change my sport?", "page sport"),
+            ("I hate burpees", "page exercises"),
+            ("Can I swap squats for something else", "page exercises"),
+            ("Ich hasse Kniebeugen", "page exercises"),
+            ("Change my workout to 20 minutes", "time 20 12-16"),
+            // One day, pain and team practice stay what they are.
+            ("I don't have a gym today", "no gym 12-16"),
+            ("I hate squats, my knee hurts", "pain knee some"),
+            ("I can't do squats", "not used"),
+            ("we only practice 3 times a week", "not used"),
+            ("I bought new shoes", "not used"),
             ("I'm nervous about Saturday", "note feeling nervous"),
             ("Season starts on Monday", "season in 12-21"),
             ("Die Saison endet Ende März", "season end 2027-03-22"),
@@ -781,7 +807,14 @@ final class TellSentenceTests: XCTestCase {
         }
         if r.undo { out.append("undo") }
         if let to = r.redirect?.to { out.append("meant \(d(to))") }
-        out += r.notes.map { note in if case .feeling(let feeling) = note { "note feeling \(feeling.rawValue)" } else { "note \(note)" } }
+        out += r.notes.map { note in switch note {
+        case .feeling(let feeling): "note feeling \(feeling.rawValue)"
+        case .lasting(.equipment(let gym, let adds)): "page equipment" + (gym ? " gym" : "") + adds.map { " " + $0 }.joined()
+        case .lasting(.gymDays(let count, let days)): "page gym days" + (count.map { " \($0)" } ?? "") + (days.isEmpty ? "" : " on " + days.map(String.init).joined(separator: "+"))
+        case .lasting(.sport): "page sport"
+        case .lasting(.exercises): "page exercises"
+        default: "note \(note)"
+        } }
         if r.support { out.append("TALK") }
         if r.emergency { out.append("EMERGENCY") } else if r.safety == TellSafety.head { out.append("head line") } else if r.safety != nil { out.append("pain line") }
         if !r.questions.isEmpty { out.append("question") }

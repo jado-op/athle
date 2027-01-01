@@ -522,6 +522,19 @@ this weekend" one on both days. Whoever saved it had days planned around games t
 on-device model may not guess the day either. Setup never placed such a game and says that something is left.
 Tests: nine sentences in `TellSentenceTests`, `LivingWeekTests.testAGameWithoutADayIsNotPlaced`. Not seen on a phone yet.
 
+### "I joined a gym": the page where it is set (1 January 2027)
+
+What changes for good has a page of its own in the app, and Tell ATHLE didn't know it. "I joined a gym", "I want to train 3 days a week", "I play
+lacrosse now" and "I hate burpees" were asked "What does it change?", and "I don't have a gym anymore" counted for one day. Now one sentence says
+that it has its own page, and one button opens it with what was said already picked: the full gym, the dumbbells, three days, Saturday and Sunday.
+The athlete sees it there and saves it there; the words alone change nothing. An exercise is swapped in today's workout, so that opens instead.
+
+- Only a clause that says nothing else counts. "I don't have a gym today" stays one day, "I can't do squats" may be pain and is asked about,
+  "we practice 3 times a week" is the team's. English and German so far; the other languages still get the question back.
+- Left out on purpose: food and weight.
+- Found on the way: "Change my workout to 20 minutes" was saved as a finished workout. It is now today's time.
+- Tests: 24 sentences in `TellSentenceTests`, `TellPageTests.testALastingChangeIsSentToItsPage`. Not seen on a phone yet.
+
 ## Finish is the end, not the answer after it (1 January 2027)
 
 After Finish comes "How hard was the workout?". Until now the workout was only saved with the answer (or Skip). Whoever put the phone into the

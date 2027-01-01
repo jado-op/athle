@@ -470,6 +470,21 @@ final class TellPageTests: XCTestCase {
         XCTAssertEqual(trained("leg day was brutal"), [["leg day"]])
     }
 
+    /// "I joined a gym" has its own page: one line says so, nothing is offered to save here and nothing is asked back.
+    func testALastingChangeIsSentToItsPage() {
+        for text in ["I joined a gym", "I want to train 3 days a week", "I switched to lacrosse"] {
+            XCTAssertEqual(changes(text).reasons, ["That stays, so it has its own page. Look it over and save it there."], text)
+            XCTAssertTrue(changes(text).rows.isEmpty, text)
+            XCTAssertTrue(TellPage.isOnlyLasting(TellParser.parse(text)), text)
+        }
+        XCTAssertEqual(changes("I hate burpees").reasons, ["You can swap or take out any exercise in the workout itself."])
+        // Whatever else was said is still read.
+        let both = TellParser.parse("I joined a gym and practice is off today")
+        XCTAssertEqual(both.proposals.count, 1)
+        XCTAssertFalse(TellPage.isOnlyLasting(both))
+        XCTAssertFalse(TellParser.parse("I hate squats, my knee hurts").proposals.isEmpty)
+    }
+
     /// Nerves and hard days: a calm answer and what is already in the app, never "What does it change?" and never a change by itself.
     func testAFeelingGetsACalmAnswerAndChangesNothing() {
         let said: [(String, TellParser.Feeling)] = [

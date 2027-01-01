@@ -229,7 +229,7 @@ public enum TellSpelling {
     spain france italy germany austria swiss brazil japan paris london berlin rome madrid pasta dying lonely worthless hopeless depressed panic anxiety attack asthma \
     lose loses losing geworden beim zum vom couldn wouldn shouldn didn doesn isn wasn weren hasn haven hadn don won aren ain mustn needn \
     nearly almost really early year yearly wait waiting trainers clear cleared pushed myself yourself kill die died \
-    brace braces small sided the a an and or but if then than that this these those there their they them we us our you your yours he she him her his \
+    brace braces sport sports small sided the a an and or but if then than that this these those there their they them we us our you your yours he she him her his \
     it its i me my mine was were is are am be been being have has had having do does did doing done will would shall should can \
     could may might must not no yes yeah yep nope ok okay so too very really just only also still even ever never always often \
     about above after again against all almost alone along already although among another any anyone anything anyway around as \

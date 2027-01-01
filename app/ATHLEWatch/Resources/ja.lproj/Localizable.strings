@@ -4856,6 +4856,7 @@
 "Open my check-in" = "チェックインを開く";
 "Open the Health app" = "ヘルスケアアプリを開く";
 "Open the source" = "ソースを開く";
+"Open today's workout" = "今日のワークアウトを開く";
 "Open your device's own app and turn on Apple Health there, then allow it to write." = "お使いの機器の専用アプリを開き、Appleヘルスケアをオンにして書き込みを許可してください。";
 "Open your team's page in SportsEngine (app or website) and go to Schedule." = "SportsEngine（アプリまたはウェブサイト）でチームのページを開き、スケジュールに進んでください。";
 "Opening an app because you're bored" = "退屈だからとアプリを開く";
@@ -6816,6 +6817,7 @@
 "That often goes with getting fitter." = "体力がついてきたときによく見られます。";
 "That something changed, not what. One reading is a question, not an answer." = "何かが変わったことは分かりますが、何が変わったかは分かりません。1回の測定は問いであって、答えではありません。";
 "That sounds hard." = "それはつらいですね。";
+"That stays, so it has its own page. Look it over and save it there." = "これからずっと続くことなので、専用のページがあります。そこで確認して保存してください。";
 "That stays, whatever you change here." = "ここで何を変えても、これは変わりません。";
 "That team is full (80 athletes). Ask your coach." = "そのチームは満員です（80人）。コーチに聞いてください。";
 "That video couldn't be opened." = "その動画は開けませんでした。";
@@ -8134,6 +8136,7 @@
 "You can start now. Your training stays on this phone unless a parent says yes." = "今すぐ始められます。保護者が同意しない限り、トレーニングはこのiPhoneに残ります。";
 "You can still look at every exercise and everything you've logged." = "すべての種目と、これまでの記録は引き続き見られます。";
 "You can still look at every exercise." = "すべての種目は引き続き見られます。";
+"You can swap or take out any exercise in the workout itself." = "ワークアウトの中で、どの種目も入れ替えたり外したりできます。";
 "You can't control referees, weather or opponents. You can control effort, attitude, preparation and your next action. Put your energy there." = "審判、天気、相手はコントロールできません。努力、姿勢、準備、次の行動はコントロールできます。エネルギーはそこに注ぎましょう。";
 "You can't control winning" = "勝つことはコントロールできない";
 "You can't force sleep. Your usual bedtime does more." = "睡眠は無理に取れません。いつもの時間に寝るほうが役立ちます。";
