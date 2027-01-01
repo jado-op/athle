@@ -39,6 +39,19 @@ extension DailyLoop {
 /// one tap each — what's on today, sleep, energy, soreness, pain, mood —
 /// then today's readiness in words. Checking in again the same day edits
 /// the day's answers (one check-in per day).
+/// "I slept 4 hours", told to ATHLE: the check-in asks about sleep and shows the hours as picked; only its own Next makes
+/// them an answer. Kept in memory until the check-in is saved, for that day only.
+@MainActor
+enum ToldSleep {
+    private static var night: (day: String, hours: Double?)?
+    private static var today: (day: String, hours: Double?)? { night.flatMap { $0.day == DayKey.of(.now) ? $0 : nil } }
+    static var isSaid: Bool { today != nil }
+    static var hours: Double? { today?.hours }
+    /// "I slept 4 hours" and then "I slept badly": the hours stay.
+    static func say(_ hours: Double?) { night = (DayKey.of(.now), hours ?? self.hours) }
+    static func clear() { night = nil }
+}
+
 struct CheckInSheet: View {
     let athlete: Athlete
 
@@ -146,9 +159,9 @@ struct CheckInSheet: View {
         let answeredToday: Set<String> = existing == nil ? [] : Set(OneTapCheckIns.itemNames).subtracting(assumedToday)
         _answeredItems = State(initialValue: answeredToday)
         // "What's different this morning?" shows what was already said.
-        _different = State(initialValue: Set(Different.allCases.filter { $0.answerName.map(answeredToday.contains) ?? false }))
+        _different = State(initialValue: Set(Different.allCases.filter { ($0 == .sleep && ToldSleep.isSaid) || $0.answerName.map(answeredToday.contains) ?? false }))
         func kept(_ item: String, _ value: Int?) -> Double? { assumedToday.contains(item) ? nil : value.map(Double.init) }
-        _sleepHours = State(initialValue: CheckInOptions.nearest(existing?.sleepHours, in: CheckInOptions.sleepHours))
+        _sleepHours = State(initialValue: CheckInOptions.nearest(ToldSleep.hours ?? existing?.sleepHours, in: CheckInOptions.sleepHours))
         _sleepQuality = State(initialValue: CheckInOptions.nearest(kept("sleepQuality", existing?.sleepQuality), in: CheckInOptions.sleepQuality))
         _energy = State(initialValue: CheckInOptions.nearest(kept("energy", existing?.energy), in: CheckInOptions.energy))
         _soreness = State(initialValue: CheckInOptions.nearest(kept("soreness", existing?.soreness), in: CheckInOptions.soreness))
@@ -174,7 +187,7 @@ struct CheckInSheet: View {
             if different.contains(.today) { steps.append(.today) }
             if different.contains(.sleep) {
                 // "Fill in from Apple Health" answers this page while it's open: it stays until the athlete moves on.
-                if healthHours == nil || step == .sleepHours { steps.append(.sleepHours) }
+                if healthHours == nil || step == .sleepHours || ToldSleep.hours != nil { steps.append(.sleepHours) }
                 steps.append(.sleepQuality)
             }
             if different.contains(.energy) || heartSign { steps.append(.energy) }
@@ -479,6 +492,7 @@ struct CheckInSheet: View {
         if let name = item.answerName { answeredItems.remove(name) }
         switch item {
         case .sleep:
+            ToldSleep.clear()
             sleepQuality = nil
             sleepHours = CheckInOptions.nearest(healthHours, in: CheckInOptions.sleepHours)
         case .energy: energy = nil
@@ -797,6 +811,7 @@ struct CheckInSheet: View {
         let hours = healthHours.flatMap { CheckInOptions.nearest($0, in: CheckInOptions.sleepHours) == sleepHours ? $0 : nil }
             ?? sleepHours.flatMap { $0.value > 0 ? $0.value : nil }
         OneTapCheckIns.set(false, on: .now)
+        ToldSleep.clear()
         _ = try? CheckInStore(modelContext: modelContext).submit(
             athlete: athlete, sleepQuality: sleepQuality.scale, sleepHours: hours,
             soreness: soreness.scale, energy: energy.scale, stress: mood.scale
@@ -935,6 +950,7 @@ enum QuickCheckIn {
         ReminderScheduler.markDone(checkIn: true)
         let twinBefore = TwinPulse.before(athlete)
         OneTapCheckIns.set(true, on: .now)
+        ToldSleep.clear()
         _ = try? CheckInStore(modelContext: context).submit(
             athlete: athlete, sleepQuality: values.sleepQuality, sleepHours: MeasuredSleepStore.recent()?.lastNight,
             soreness: values.soreness, energy: values.energy, stress: values.stress

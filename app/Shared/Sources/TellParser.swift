@@ -86,6 +86,8 @@ public enum TellParser {
         case asPlanned
         /// "My knee doesn't hurt anymore": the check-in's "Gone" brings training back step by step.
         case painOver
+        /// "I barely slept", "I slept 4 hours": last night belongs to the morning check-in, which already knows what sleep changes.
+        case slept(hours: Double?)
     }
 
     public enum CompetitionWord: String, Sendable { case game, tournament, meet }
@@ -334,6 +336,8 @@ public enum TellParser {
             if unsure { result.unsure.append(sentence) }
         }
         mutating func ask(_ ask: Ask) { if !result.asks.contains(ask) { result.asks.append(ask) } }
+        /// How last night was, kept apart until the end: it never stops another question about the same sentence.
+        var nightSaid: [Note] = []
         mutating func note(_ note: Note) { if !result.notes.contains(note) { result.notes.append(note) } }
         mutating func need(_ need: Need) { if !result.needs.contains(need) { result.needs.append(need) } }
 
@@ -709,6 +713,9 @@ public enum TellParser {
 
             remember(from: before.0, said: said, corrects: corrects, whole: whole, guessedDays: range == nil && forDays(sentence) == nil)
 
+            if !emergency, dayHere.map({ $0 <= today && $0 >= (calendar.date(byAdding: .day, value: -1, to: today) ?? today) }) ?? true, TellGuard.saysHowTheNightWas(sentence), !TellGuard.isAboutSomeoneElse(words, sentence) {
+                nightSaid.append(.slept(hours: TellGuard.hoursSlept(sentence)))
+            }
             // Understood, but one thing is missing: asked for, not guessed.
             // "I don't feel like training", "kein Bock heute": asked what would help. Never a day off by itself.
             if !changed(self), session == nil, !emergency, !condition, (past ?? today) >= today, (dayHere ?? today) >= today, TellGuard.wantsLess(sentence) {
@@ -751,7 +758,7 @@ public enum TellParser {
             }
 
             if !changed(self), !understood, TellGuard.matches(sentence, #"\b(fine|better|good|ok|okay|gut|besser) (now|again)\b|\bwieder (gut|besser|ok|okay|in ordnung)\b"#), !painAreas(words, sentence).isEmpty { note(.painOver) }
-            if !changed(self), !understood, !isSmallTalk(words), !feelsFine(words, sentence) { leave(said, unsure: false) }
+            if !changed(self), !understood, !isSmallTalk(words), !feelsFine(words, sentence), !(TellGuard.saysHowTheNightWas(sentence) && !nightSaid.isEmpty) { leave(said, unsure: false) }
         }
 
         /// "Forget the last change": what this message said so far, else the last thing kept. Pain and a knock to the head
@@ -1011,7 +1018,7 @@ public enum TellParser {
             let offDays = result.proposals.compactMap { if case .competitionOff(let date) = $0 { date } else { nil } }
             result.proposals.removeAll { if case .competition(let date, _, _, _) = $0 { offDays.contains { calendar.isDate($0, inSameDayAs: date) } } else { false } }
             // Raw words in another language read as "Need to talk to someone?": the rest isn't called "not used".
-            if result.support { result.unread = [] }
+            if result.support { result.unread = [] } else if !result.emergency, let night = nightSaid.last(where: { $0 != .slept(hours: nil) }) ?? nightSaid.last { note(night) }
             // The place was said in another sentence ("It hurts a lot. My knee."): no need to ask.
             if result.proposals.contains(where: { if case .pain = $0 { true } else { false } }) { result.asks.removeAll { if case .painPlace = $0 { true } else { false } } }
             if result.proposals.contains(.headKnock) { result.asks.removeAll { $0 == .headHit } }

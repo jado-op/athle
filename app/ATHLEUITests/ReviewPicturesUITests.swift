@@ -137,6 +137,16 @@ final class ReviewPicturesUITests: XCTestCase {
                 Thread.sleep(forTimeInterval: 12)
                 pages("\(look.name)-9-legs-day", 3)
             }
+            // "I slept 4 hours": straight to the check-in, the hours already there.
+            if ["en", "de", "en-dark"].contains(look.name) {
+                launch(look, ["-tab", "academy", "-sheet", "tell", "-demo.tellText", look.name == "de" ? "Hab nur 4 Stunden geschlafen" : "I only slept 4 hours"])
+                pages("\(look.name)-10-slept", 1)
+                let checkIn = app.buttons["tell-checkin"].firstMatch
+                XCTAssertTrue(checkIn.waitForExistence(timeout: 20), "nothing leads to the check-in")
+                if checkIn.exists { checkIn.tap() }
+                Thread.sleep(forTimeInterval: 4)
+                pages("\(look.name)-10-slept-checkin", 1)
+            }
             guard look.name == "en" else { continue }
             launch(look, tell)
             let short = app.buttons["Only 15 min"].firstMatch

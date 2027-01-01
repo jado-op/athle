@@ -809,6 +809,26 @@ public enum TellGuard {
     /// "20 minutes trained", said the German way: over, not free time.
     static func isTimeSpent(_ sentence: String) -> Bool {
         sentence.range(of: #"\b(min\w*|h|stunden?)\b.*\b(trainiert|gemacht|gelaufen|gefahren|geschwommen|gespielt|geschlafen|gehoben)\b"#, options: .regularExpression) != nil
+            || matches(sentence, #"^[^,;]*\b(h|hrs?|hours?|stunden?) ((of )?sleep|schlaf)\b[^\d]*$"#)
+    }
+
+    /// "I barely slept", "hab nur 4 Stunden geschlafen": last night. Not a habit ("I usually sleep 6 hours"), not weeks of it
+    /// ("I haven't slept in days"), and not the other slepts ("slept in", "slept through practice", "slept on my neck").
+    static func saysHowTheNightWas(_ sentence: String) -> Bool {
+        guard !matches(sentence, #"\b(usually|normally|always|never|every|most|often|lately|anymore|days|weeks|months|years|nights|next|tomorrow|immer|nie|normalerweise|meistens|oft|jede\w*|tagen|wochen|monaten|nächten|morgen|mehr)\b"#),
+              !matches(sentence, #"\bslept (in|over|through|with|on|at|past)\b"#) else { return false }
+        return matches(sentence, #"(\bi |^)(only |just |barely |hardly |really |basically |maybe |like )*slept\b"#)
+            || matches(sentence, #"(^|\bi |\band |\bbut |\bso |\bbecause |\bjust |\breally )(barely|hardly|only|didn't|did not|couldn't|could not) (really |even )?(slept|sleep|(got|get|had) (any|much|enough|a lot of) sleep)\b"#)
+            || matches(sentence, #"(\b(got|had|with|on) |^)(only |just |about |like |maybe )*([\d.,]+ ?(h|hrs?|hours?) (of )?|no |zero |little |barely any |bad |terrible |great |good )sleep\b"#)
+            || matches(sentence, #"\b(kaum|nicht|nicht gut|schlecht|gut|super|wenig|zu wenig|gar nicht|nur [\d.,]+ ?(h|std|stunden?)|[\d.,]+ ?(h|std|stunden?)) geschlafen\b"#)
+            || matches(sentence, #"\b(kaum|wenig|zu wenig|keinen|nur [\d.,]+ ?(h|std|stunden?)) schlaf\b"#)
+    }
+
+    /// The hours said for the night; nil when there are none or they can't be one night.
+    static func hoursSlept(_ sentence: String) -> Double? {
+        guard let range = sentence.range(of: #"\d{1,2}([.,]\d)?(?= ?(h|hrs?|hours?|std|stunden?)\b)"#, options: .regularExpression),
+              let hours = Double(sentence[range].replacingOccurrences(of: ",", with: ".")), hours > 0, hours <= 14 else { return nil }
+        return hours
     }
 
     static func saysTimeLeft(_ text: String) -> Bool {

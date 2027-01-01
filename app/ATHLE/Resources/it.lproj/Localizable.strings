@@ -1620,6 +1620,7 @@
 "Change days" = "Cambia giorni";
 "Change every exercise, set and rep in your plan" = "Cambia ogni esercizio, serie e ripetizione nel tuo piano";
 "Change it" = "Cambialo";
+"Change my check-in" = "Modifica il mio check-in";
 "Change of direction" = "Cambio di direzione";
 "Change one thing at a time with one simple cue — \"tall hips\" or \"elbow high\". Too many cues at once makes movement stiff." = "Cambia una cosa alla volta con un’indicazione semplice, come «anche alte» o «gomito alto». Troppe indicazioni insieme rendono il movimento rigido.";
 "Change or take back one of these" = "Cambia o annulla una di queste";
@@ -8628,6 +8629,8 @@
 "Your shoulder hurt again: %@." = "La spalla ti ha fatto di nuovo male: %@.";
 "Your skills" = "Le tue abilità";
 "Your skin temperature overnight against your own usual. Illness, your cycle, travel and the room all move it." = "La temperatura della tua pelle di notte rispetto al tuo solito. La influenzano malattia, ciclo, viaggi e la stanza.";
+"Your sleep counts through the morning check-in." = "Il tuo sonno conta attraverso il check-in del mattino.";
+"Your sleep counts through this morning's check-in. You can change it there." = "Il tuo sonno conta attraverso il check-in di stamattina. Puoi cambiarlo lì.";
 "Your sleep fills in by itself now." = "Ora il tuo sonno si inserisce da solo.";
 "Your sleep is irregular." = "Il tuo sonno è irregolare.";
 "Your sleep is steady." = "Il tuo sonno è regolare.";

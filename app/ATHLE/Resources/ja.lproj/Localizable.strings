@@ -1620,6 +1620,7 @@
 "Change days" = "曜日を変える";
 "Change every exercise, set and rep in your plan" = "プランのすべての種目、セット、レップを変更";
 "Change it" = "変更する";
+"Change my check-in" = "チェックインを変更";
 "Change of direction" = "方向転換";
 "Change one thing at a time with one simple cue — \"tall hips\" or \"elbow high\". Too many cues at once makes movement stiff." = "一度に1つだけ、「腰を高く」や「肘を上げて」のような簡単な合図で変えましょう。一度に合図が多すぎると、動きが硬くなります。";
 "Change or take back one of these" = "このうち1つを変更または取り消す";
@@ -8628,6 +8629,8 @@
 "Your shoulder hurt again: %@." = "肩がまた痛みました：%@。";
 "Your skills" = "あなたのスキル";
 "Your skin temperature overnight against your own usual. Illness, your cycle, travel and the room all move it." = "夜間の皮膚温を、あなた自身の普段と比べます。病気、周期、移動、部屋の環境で動きます。";
+"Your sleep counts through the morning check-in." = "睡眠は朝のチェックインで計画に反映されます。";
+"Your sleep counts through this morning's check-in. You can change it there." = "睡眠は今朝のチェックインで反映されます。そこで変更できます。";
 "Your sleep fills in by itself now." = "これからは睡眠が自動で入ります。";
 "Your sleep is irregular." = "睡眠が不規則です。";
 "Your sleep is steady." = "睡眠は安定しています。";

@@ -28,6 +28,8 @@ struct TellView: View {
     @State private var reasons: [String] = []
     /// A sent message with nothing to confirm: the answer stands under the field.
     @State private var answered = false
+    /// Whether the day was checked in when the check-in opened from here.
+    @State private var wasCheckedIn: Bool?
     /// The safety signs in what is being typed; everything else waits for the arrow.
     @State private var typed = TellParser.Result(proposals: [])
     @State private var reading = false
@@ -59,7 +61,7 @@ struct TellView: View {
     /// Messages written so far: after three the field comes first.
     @AppStorage("tell.messages") private var messages = 0
 
-    private enum Sheet: String, Identifiable { case games, workouts, support, whenToStop; var id: String { rawValue } }
+    private enum Sheet: String, Identifiable { case games, workouts, support, whenToStop, checkIn; var id: String { rawValue } }
     /// A saved line and where it went.
     private struct Line: Identifiable { let id = UUID(); let text: String; var opens: Sheet? }
 
@@ -93,7 +95,12 @@ struct TellView: View {
             .onChange(of: scenePhase) { _, phase in if phase == .active { takeSaid() } }
             .onChange(of: text) { answered = false; TellPage.keepDraft(text) }
             .task(id: text) { await watchForSafety() }
-            .sheet(item: $sheet, onDismiss: { if undo?.isOutdated == true { undo = nil } }) { opened($0) }
+            .sheet(item: $sheet, onDismiss: {
+                if undo?.isOutdated == true { undo = nil }
+                // The check-in they came for is saved: back to the day, not to a sentence that is already answered.
+                if wasCheckedIn == false, page == .write, world.checkedIn { TellPage.keepDraft(""); dismiss() }
+                wasCheckedIn = nil
+            }) { opened($0) }
             // Pain and a head knock are never lost by closing (a swipe only bounces while one is unsaved).
             .interactiveDismissDisabled(unsavedSafety)
             .confirmationDialog(AppLanguage.t(unsavedHead ? "Pause your training first?" : "Save the pain first?"), isPresented: $savingPainFirst, titleVisibility: .visible) {
@@ -146,6 +153,7 @@ struct TellView: View {
         case .games: CompetitionHubView(athlete: athlete, onChanged: onChanged)
         case .workouts: SessionHistoryView()
         case .support: SupportSheet()
+        case .checkIn: CheckInSheet(athlete: athlete)
         case .whenToStop: NavigationStack { SafetyTopicView(topic: .whenToStop).sheetBar(onClose: { sheet = nil }) }
         }
     }
@@ -320,6 +328,7 @@ struct TellView: View {
             page = .ask(questions.removeFirst())
             return
         }
+        if night.said { ToldSleep.say(night.hours) }
         let changes = TellPage.changes(result, world: world, words: words)
         rows = changes.rows
         reasons = changes.reasons
@@ -346,7 +355,14 @@ struct TellView: View {
         world.noWorkout = Set(ahead.filter { day in
             PlanStore.shared.day(on: day).map { !$0.items.contains { $0.kind == .workout && $0.state == .planned } } ?? false
         })
+        world.checkedIn = AthleteStats.todaysCheckIn(athlete) != nil
         return world
+    }
+
+    /// The night said in the message: the hours, if any were.
+    private var night: (hours: Double?, said: Bool) {
+        for case .slept(let hours) in result.notes { return (hours, true) }
+        return (nil, false)
     }
 
     // MARK: Write
@@ -522,6 +538,16 @@ struct TellView: View {
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+        if night.said {
+            // The hours are in the check-in already: said once.
+            Button {
+                writing = false
+                wasCheckedIn = world.checkedIn
+                sheet = .checkIn
+            } label: { HeroCTALabel(world.checkedIn ? "Change my check-in" : "Check in") }
+                .buttonStyle(.primary)
+                .accessibilityIdentifier("tell-checkin")
         }
         if !result.questions.isEmpty { lessons }
         // Something else in the message was understood: the rest is named, not the whole message.

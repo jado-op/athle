@@ -335,6 +335,29 @@ final class TellPageTests: XCTestCase {
         XCTAssertEqual(trained("leg day was brutal"), [["leg day"]])
     }
 
+    /// "I barely slept": last night leads to the check-in, which already knows what sleep changes. Never training time, never a change by itself.
+    func testLastNightLeadsToTheCheckIn() {
+        let nights: [(String, Double?)] = [("I slept 4 hours", 4), ("I only slept five hours", 5), ("slept 4.5 hours last night", 4.5), ("got like 3 hours of sleep lol", 3), ("Hab nur 4 Stunden geschlafen", 4),
+                                           ("Nur 4 Stunden Schlaf", 4), ("I barely slept", nil), ("Couldn't sleep last night", nil), ("no sleep last night", nil), ("I slept great", nil), ("Hab kaum geschlafen", nil)]
+        for (text, hours) in nights {
+            XCTAssertEqual(parse(text).notes, [.slept(hours: hours)], text)
+            XCTAssertEqual(parse(text).proposals, [], text)
+            XCTAssertEqual(parse(text).unread, [], text)
+        }
+        // Said next to something else, nothing of it is lost: the time, the pain, the question what would help.
+        XCTAssertEqual(parse("I only slept 4 hours so only 20 min today").proposals, [.time(day: day(16), minutes: 20)])
+        XCTAssertEqual(parse("I slept 4 hours and my knee hurts").proposals, [.pain(areas: ["knee"], level: "some")])
+        XCTAssertEqual(parse("I barely slept, I don't feel like training").asks, [.lessToday(day: day(16))])
+        XCTAssertFalse(parse("I'm tired because I slept 4 hours").asks.isEmpty)
+        for text in ["I only slept 4 hours so only 20 min today", "I barely slept, I don't feel like training", "I'm tired because I slept 4 hours"] { XCTAssertFalse(parse(text).notes.isEmpty, text) }
+        // A habit, weeks of it, somebody else or another kind of "slept": not last night.
+        for text in ["I usually sleep 6 hours", "I haven't slept in days", "I can't sleep anymore", "I slept through practice", "I slept on my neck wrong", "My brother barely slept", "I won't sleep enough tonight", "I slept 4 hours and I want to hurt myself"] {
+            XCTAssertEqual(parse(text).notes, [], text)
+        }
+        XCTAssertEqual(changes("I slept 4 hours").reasons, ["Your sleep counts through the morning check-in."])
+        XCTAssertEqual(changes("I slept 4 hours") { $0.checkedIn = true }.reasons, ["Your sleep counts through this morning's check-in. You can change it there."])
+    }
+
     /// "No legs today", "can I do upper body": what today's workout trains, never the whole day off and never one already done.
     func testWhatTodaysWorkoutTrains() {
         func focus(_ text: String) -> GymFocus? { parse(text).proposals.compactMap { if case .focus(_, let focus) = $0 { focus } else { nil } }.first }

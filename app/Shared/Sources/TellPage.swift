@@ -130,6 +130,8 @@ public enum TellPage {
         public var openPain: Bool
         /// Days the plan knows and has no workout of ATHLE's still to come on.
         public var noWorkout: Set<Date> = []
+        /// This morning's check-in is saved.
+        public var checkedIn = false
         public init(now: Date = .now, games: [TellParser.Known] = [], busy: Set<Date> = [], saidGame: Set<Date> = [], practiceWeekdays: Set<Int> = [],
                     sick: Bool = false, paused: Bool = false, openPain: Bool = false) {
             self.now = now; self.games = games; self.busy = busy; self.saidGame = saidGame; self.practiceWeekdays = practiceWeekdays
@@ -199,6 +201,7 @@ public enum TellPage {
             case .clearedElsewhere: say("A pause after a head injury ends in the Safety Center, once a doctor cleared you.")
             case .asPlanned: say("It stays in your plan. Nothing to change.")
             case .painOver: say(world.openPain ? "Good. Say it's gone in your check-in too. Training then comes back step by step." : "Good. Nothing to change.")
+            case .slept: say(world.checkedIn ? "Your sleep counts through this morning's check-in. You can change it there." : "Your sleep counts through the morning check-in.")
             }
         }
         var seen: [TellParser.Proposal] = []

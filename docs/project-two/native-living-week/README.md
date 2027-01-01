@@ -267,6 +267,11 @@ Two more on the page "What's different?":
   day without a gym workout the page says so, where it would have claimed "It already fits what you said". Only for today: "no legs
   tomorrow" and two parts at once ("no legs and arms") stay "not used" instead of being guessed. A told focus never sends somebody who
   starts at home to the gym. Engine tests pass; not seen on a phone yet.
+- **"I barely slept" is said once.** "I slept 4 hours", "Hab kaum geschlafen" got "ATHLE didn't get that"; "got like 3 hours of sleep" was
+  even read as three hours to train. Now Tell says that sleep counts through the morning check-in and opens it, with the hours already
+  shown as picked; only the check-in's own Next makes them an answer. No new rule: the check-in decides what sleep changes, as before.
+  The hours stay in memory for that day only. "I usually sleep 6 hours", "I haven't slept in days", "my brother barely slept" aren't last
+  night and stay unread. Engine tests pass; not seen on a phone yet.
 - **A maybe gets an answer.** "Practice might be cancelled today" was answered with "ATHLE didn't get that", while "could be", "may be",
   "wahrscheinlich" and "if it rains" were read as if practice were really off, and "I might not get to the gym" was asked "What did you
   train?". Now a maybe never becomes a change. Tell says "Not certain yet. No practice", leaves the plan alone and offers the day as it would
