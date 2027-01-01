@@ -170,7 +170,7 @@ final class DayChangeUITests: XCTestCase {
         XCTAssertTrue(keep.waitForExistence(timeout: 30), "the day did not open; on screen: \(onScreen(app))")
         waitUntilEnabled(keep, "the day as it would be")
         screenshot(app, "straight-to-the-day")
-        let close = app.buttons["Close"].allElementsBoundByIndex.last { $0.isHittable }
+        let close = app.buttons.matching(NSPredicate(format: "label == 'Close'")).allElementsBoundByIndex.last { $0.isHittable }
         XCTAssertNotNil(close, "no way back; on screen: \(onScreen(app))")
         close?.tap()
         XCTAssertTrue(keep.waitForNonExistence(timeout: 15))
