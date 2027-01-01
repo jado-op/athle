@@ -83,6 +83,19 @@ final class ShortOnTimeUITests: XCTestCase {
         XCTAssertFalse(line.exists, "answered, and still said")
     }
 
+    /// Said at the largest text sizes too, and what the set asks still stands clear of the buttons.
+    func testPracticeSoonLeavesTheRepsInViewWithVeryLargeText() throws {
+        try XCTSkipIf(Calendar.current.component(.hour, from: .now) >= 22, "practice and its end have to be today")
+        let app = launch("liveGym", ["-demoPracticeSoon", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        let line = app.buttons["live.nextUp"].firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: 40), "the workout runs into practice and nobody says so")
+        XCTAssertTrue(line.label.contains("won't end until"), "VoiceOver doesn't get the whole sentence: \(line.label)")
+        let values = app.buttons["live.values"].firstMatch
+        XCTAssertTrue(values.waitForExistence(timeout: 10), "the card doesn't say what to do")
+        XCTAssertLessThanOrEqual(values.frame.maxY, app.buttons["Swap or skip"].firstMatch.frame.minY, "the reps lie under the buttons")
+        screenshot(app, "practice-soon-large-text")
+    }
+
     /// At the largest text sizes the card can start under the buttons: Undo stands with them and can be tapped at once.
     func testUndoIsInReachWithVeryLargeText() {
         let app = launch("liveGym", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])

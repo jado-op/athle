@@ -183,7 +183,7 @@ What the pictures showed ([first run](https://github.com/jado-op/athle/actions/r
 | "-15 s" broke in two at large text | One line. Seen in the pictures |
 | "Practice at 10:07. This takes until about 10:04." doesn't say what the problem is | "This won't end until about 10:04." [Seen in the pictures](https://github.com/jado-op/athle/actions/runs/52981903978), English and German |
 | Practice at 10:14, and the version that was ready ended "around 10:14" | The ready version leaves the same ten minutes the warning is about. [Seen in the pictures](https://github.com/jado-op/athle/actions/runs/52988578600): practice at 10:02, done around 9:51 |
-| Very large text, small phone, while the practice line shows: the reps are half hidden until the page is scrolled or the line is put away | Open. Accepted for now: the line is said once, and what to do about it is in view |
+| Very large text, small phone, while the practice line shows: the reps were half hidden until the page was scrolled or the line was put away | At those sizes the line only says what comes ("Practice at 10:02") and "Make it shorter", and stands in for "Warm-up · 1 of 2", which the bars above say too. VoiceOver is given the whole sentence. App test and pictures still to come |
 | Very large text, small phone: Undo and the rest clock started under the buttons | Undo stands above the buttons, the set comes before the picture. Seen in the pictures, the rest clock too |
 
 The first full UI test run failed on all four tests here: the safety tests before them leave the sample athlete ill for the day, and ATHLE rightly starts no

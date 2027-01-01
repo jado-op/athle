@@ -369,7 +369,7 @@ public struct LiveSessionView: View {
     private func middle(_ entry: LiveQueue.Entry, picture: Bool) -> some View {
         VStack(alignment: .leading, spacing: Space.s) {
             itemHeader(entry)
-            if let nextUp, !nextUpClosed { nextUpLine(nextUp) }
+            if let nextUp, saysNextUp { nextUpLine(nextUp) }
             // At the largest text sizes the picture pushed the reps and the rest clock under the buttons: there it comes after them.
             if !typeSize.isAccessibilitySize { figurePanel(entry, picture: picture) }
             statusCard(entry)
@@ -617,9 +617,12 @@ public struct LiveSessionView: View {
     /// "Warm-up · 1 of 3" and the name. The part of the workout, not the trained quality (F150).
     private func itemHeader(_ entry: LiveQueue.Entry) -> some View {
         VStack(alignment: .leading, spacing: Space.xxs) {
-            Text(verbatim: placeLine(entry))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(AppTheme.secondaryText)
+            // At the largest text sizes the line about practice needs this room; the bars above say where the workout is.
+            if !typeSize.isAccessibilitySize || !saysNextUp {
+                Text(verbatim: placeLine(entry))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(AppTheme.secondaryText)
+            }
             Text(verbatim: name(entry.item.itemSlug))
                 .scaledFont(size: 30, weight: .regular, relativeTo: .largeTitle)
                 .tracking(-0.7)
@@ -846,6 +849,7 @@ public struct LiveSessionView: View {
         .animation(.smooth(duration: 0.2), value: text)
         .accessibilityLabel(text)
         .accessibilityHint(AppLanguage.t(editingDose ? "Hides the controls" : "Change it"))
+        .accessibilityIdentifier("live.values")
     }
 
     /// First moment of a new exercise with weight: get it. Only with the coach's OK (`WeightHelp.isApprovedByCoach`).
@@ -1541,6 +1545,8 @@ public struct LiveSessionView: View {
         nextUp = queue.nextUp(DayFactsBuilder.starts(athlete), now: .now, restSeconds: restOnTop, timePlan, loaded: isLoaded)
     }
 
+    private var saysNextUp: Bool { nextUp != nil && !nextUpClosed }
+
     private func nextUpWords(_ next: LiveQueue.NextUp) -> String {
         let sport = athlete.activeSport ?? athlete.sports.first
         let words = SportLanguage.of(sport?.sportSlug, format: sport?.formatSlug)
@@ -1549,11 +1555,14 @@ public struct LiveSessionView: View {
     }
 
     /// One line, only when it matters: both times, and one tap to what fits. Put away with the x, it stays away.
+    /// At the largest text sizes only what comes and the way out: the whole sentence pushed the reps under the buttons on a small
+    /// phone. VoiceOver reads all of it at every size.
     private func nextUpLine(_ next: LiveQueue.NextUp) -> some View {
-        HStack(alignment: .center, spacing: Space.xs) {
+        let sentence = tr("\(nextUpWords(next)). This won't end until about \(DayCard.clock(next.end)).")
+        return HStack(alignment: .center, spacing: Space.xs) {
             Button { cancelHoldBeforeSwap(); readTimeChoices(); showingShort = true } label: {
                 VStack(alignment: .leading, spacing: Space.xxs) {
-                    Text(verbatim: tr("\(nextUpWords(next)). This won't end until about \(DayCard.clock(next.end))."))
+                    Text(verbatim: typeSize.isAccessibilitySize ? nextUpWords(next) : sentence)
                         .foregroundStyle(AppTheme.secondaryText)
                     Text("Make it shorter")
                         .fontWeight(.semibold)
@@ -1566,6 +1575,7 @@ public struct LiveSessionView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.pressable)
+            .accessibilityLabel(Text(verbatim: sentence + " " + AppLanguage.t("Make it shorter")))
             .accessibilityIdentifier("live.nextUp")
             Button { nextUpClosed = true; nextUp = nil } label: {
                 Image(systemName: "xmark")
