@@ -493,6 +493,7 @@ same page with the answers in place, and Back still leads to every one of them.
 
 The workout editor threw every change away on ✕ or a swipe, without a word. With something changed it now asks "Save this
 first?", like the pain page; with nothing changed it just closes.
+The form for a game's result does the same. Adding a game stays as it was: two taps, nothing much to lose.
 
 ## Finish is the end, not the answer after it (1 January 2027)
 

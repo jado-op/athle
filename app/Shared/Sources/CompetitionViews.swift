@@ -858,6 +858,22 @@ struct CompetitionResultForm: View {
     @State private var showDetails = false
     /// The evening already answered "how did it go": one line with Edit instead of asking again.
     @State private var ratingSaid = false
+    /// What the form held when it opened: closing asks only when something changed.
+    @State private var opened: Filled?
+    @State private var askSave = false
+
+    private struct Filled: Equatable {
+        var outcome: CompetitionResult.Outcome?
+        var typed: [String]
+        var rating: Int
+        var areas: [Set<String>]
+    }
+
+    private var filled: Filled {
+        Filled(outcome: outcome, typed: [placeText, score, us, them, note], rating: rating, areas: [wentWell, toImprove])
+    }
+
+    private var hasUnsaved: Bool { opened.map { $0 != filled } ?? false }
 
     /// Why Save is grey, in the words the chips really have.
     private var missing: String { shape.outcomes.contains(.draw) ? "Pick Won, Draw or Lost" : "Pick Won or Lost" }
@@ -961,8 +977,18 @@ struct CompetitionResultForm: View {
             .background(AppBackground(.subtle).ignoresSafeArea())
             .navigationTitle(tr("Your \(family.event)"))
             .navigationBarTitleDisplayModeInline()
-            .sheetBar(tr("Your \(family.event)"), onClose: { dismiss() })
+            .sheetBar(tr("Your \(family.event)"), onClose: { if hasUnsaved { askSave = true } else { dismiss() } })
+            .interactiveDismissDisabled(hasUnsaved)
+            .confirmationDialog("Save this first?", isPresented: $askSave, titleVisibility: .visible) {
+                if canSave { Button("Save") { save() } }
+                Button("Don't save", role: .destructive) { dismiss() }
+                Button("Cancel", role: .cancel) {}
+            }
+            // After the values below are in.
+            .task { if opened == nil { opened = filled } }
             .onAppear {
+                // Once: coming back from another page keeps what was typed since.
+                guard opened == nil else { return }
                 guard let existing else {
                     // Said the evening after: shown here, not asked again.
                     if let evening = CompetitionStore.evenings()[competition.id] {
