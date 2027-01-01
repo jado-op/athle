@@ -146,6 +146,15 @@ final class ReviewPicturesUITests: XCTestCase {
                 if checkIn.exists { checkIn.tap() }
                 Thread.sleep(forTimeInterval: 4)
                 pages("\(look.name)-10-slept-checkin", 1)
+                // On to the page with the hours: what was said stands there picked, and nothing else is.
+                for step in 2...4 where look.name == "en" {
+                    let no = app.buttons["No"].firstMatch, next = app.buttons["Next"].firstMatch
+                    if no.exists { no.tap() }
+                    guard next.exists, next.isEnabled else { break }
+                    next.tap()
+                    Thread.sleep(forTimeInterval: 1)
+                    pages("en-10-slept-checkin-step\(step)", 1)
+                }
             }
             guard look.name == "en" else { continue }
             launch(look, tell)

@@ -55,7 +55,7 @@ public enum DemoData {
         guard isEnabled else { return }
         let calendar = Calendar.current
         well()
-        defer { practiceToday(now: now, calendar: calendar) }
+        defer { practiceToday(context: context, now: now, calendar: calendar) }
         guard ((try? context.fetchCount(FetchDescriptor<Athlete>())) ?? 0) == 0 else { return }
 
         // The demo athlete finished the setup, whatever a test left open on this phone.
@@ -178,7 +178,7 @@ public enum DemoData {
 
     /// For pictures and films: practice today, whatever weekday it is. On every launch that asks for it, also when the demo
     /// athlete is already there.
-    private static func practiceToday(now: Date, calendar: Calendar) {
+    private static func practiceToday(context: ModelContext, now: Date, calendar: Calendar) {
         let today = calendar.component(.weekday, from: now)
         // Twenty minutes from now, for a workout that would run into it.
         if ProcessInfo.processInfo.arguments.contains("-demoPracticeSoon") {
@@ -187,10 +187,16 @@ public enum DemoData {
             PracticeTimes.all[today] = PracticeTime(start: min(start, 23 * 60 + 58), end: min(start + 90, 23 * 60 + 59))
             return
         }
-        // A free day between practices and no sore spot: the planner has a normal workout for today.
+        // Off-season, no practice, no sore spot, an experienced athlete: the planner has a gym workout every day but Sunday.
+        // (In season, with practice on the six other days, it rightly gave the free one as a rest day.)
         if ProcessInfo.processInfo.arguments.contains("-demoWorkoutToday") {
-            PracticeSchedule.weekdays = Set(1...7).subtracting([today])
-            PracticeTimes.all[today] = nil
+            TrainingExperience.saved = .experienced
+            for sport in (try? context.fetch(FetchDescriptor<AthleteSport>())) ?? [] {
+                sport.seasonStart = calendar.date(byAdding: .day, value: 120, to: now) ?? now
+                sport.seasonEnd = calendar.date(byAdding: .day, value: 210, to: now) ?? now
+            }
+            try? context.save()
+            PracticeSchedule.weekdays = []
             UserDefaults.day.removeObject(forKey: PainStore.key)
             return
         }

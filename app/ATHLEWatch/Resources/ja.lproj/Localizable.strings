@@ -4500,7 +4500,6 @@
 "No workout has that code. Check it and try again." = "そのコードのワークアウトはありません。確認してもう一度お試しください。";
 "No workout planned" = "予定のワークアウトなし";
 "No workout planned today. Rest is part of the plan." = "今日はワークアウトの予定はありません。休むこともプランの一部です。";
-"No workout that day." = "その日はワークアウトなし。";
 "No workout today" = "今日はワークアウトなし";
 "No workout today." = "今日はワークアウトなし。";
 "No workout today. Save your energy." = "今日はワークアウトなし。体力をとっておこう。";
@@ -8569,6 +8568,8 @@
 "Your plan goes back to the usual 3 days of rest for your legs." = "プランは脚の休養を通常の3日に戻します。";
 "Your plan goes back to what it was" = "プランが元に戻ります";
 "Your plan has intervals, but practice was full of running. What now?" = "プランにはインターバルがありますが、練習でたくさん走りました。どうしますか？";
+"Your plan has no workout that day, so nothing changes." = "その日のプランにワークアウトはないので、何も変わりません。";
+"Your plan has no workout to do today, so nothing changes." = "今日のプランに残っているワークアウトはないので、何も変わりません。";
 "Your plan is changed." = "プランを変更しました。";
 "Your plan is paused. A light workout is optional." = "プランは一時停止中です。軽いワークアウトは任意です。";
 "Your plan is ready." = "プランができました。";

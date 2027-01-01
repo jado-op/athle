@@ -427,7 +427,7 @@ final class TellPageTests: XCTestCase {
         XCTAssertNil(focus("Should I skip legs today?"))
         XCTAssertNil(focus("I did upper body today"))
         // Nothing planned: nothing to train instead.
-        XCTAssertEqual(changes("No legs today") { $0.noWorkout = [self.day(16)] }.reasons, ["No workout today."])
+        XCTAssertEqual(changes("No legs today") { $0.noWorkout = [self.day(16)] }.reasons, ["Your plan has no workout to do today, so nothing changes."])
     }
 
     /// "Not feeling it" is a mood; "not feeling my foot" is numb and "nicht gut" is ill. None of them is a workout already done.
@@ -464,7 +464,7 @@ final class TellPageTests: XCTestCase {
         var world = TellPage.World(now: now)
         XCTAssertEqual(TellPage.changes(parse("No motivation today"), world: world, words: TellPage.Words(now: now)).reasons, [])
         world.noWorkout = [today]
-        XCTAssertEqual(TellPage.changes(parse("No motivation today"), world: world, words: TellPage.Words(now: now)).reasons, ["No workout today."])
+        XCTAssertEqual(TellPage.changes(parse("No motivation today"), world: world, words: TellPage.Words(now: now)).reasons, ["Your plan has no workout to do today, so nothing changes."])
     }
 
     /// Late, somewhere without anything, or another day: the words athletes really use.

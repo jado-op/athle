@@ -4500,7 +4500,6 @@
 "No workout has that code. Check it and try again." = "Nessun workout ha quel codice. Controllalo e riprova.";
 "No workout planned" = "Nessun workout in programma";
 "No workout planned today. Rest is part of the plan." = "Oggi nessun workout in programma. Il riposo fa parte del piano.";
-"No workout that day." = "Nessun allenamento quel giorno.";
 "No workout today" = "Oggi niente allenamento";
 "No workout today." = "Oggi niente workout.";
 "No workout today. Save your energy." = "Oggi niente allenamento. Risparmia le energie.";
@@ -8569,6 +8568,8 @@
 "Your plan goes back to the usual 3 days of rest for your legs." = "Il tuo piano torna ai soliti 3 giorni di riposo per le gambe.";
 "Your plan goes back to what it was" = "Il tuo piano torna com’era";
 "Your plan has intervals, but practice was full of running. What now?" = "Il piano ha gli intervalli, ma l'allenamento era pieno di corsa. E adesso?";
+"Your plan has no workout that day, so nothing changes." = "Il tuo piano non ha workout quel giorno, quindi non cambia nulla.";
+"Your plan has no workout to do today, so nothing changes." = "Il tuo piano non ha workout da fare oggi, quindi non cambia nulla.";
 "Your plan is changed." = "Il tuo piano è cambiato.";
 "Your plan is paused. A light workout is optional." = "Il tuo piano è in pausa. Un workout leggero è facoltativo.";
 "Your plan is ready." = "Il tuo piano è pronto.";

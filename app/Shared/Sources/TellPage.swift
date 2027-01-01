@@ -164,9 +164,10 @@ public enum TellPage {
         for off in result.off {
             if let gone = TellParser.calledOff(off, known: known, now: world.now, calendar: calendar) { all.append(gone) } else { say(tr("You have no \(words.event) saved, so there is nothing to change.")) }
         }
-        // "I don't feel like training" on a day without a workout: nothing to shorten, so nothing is asked.
+        // "I don't feel like training" on a day without a workout: nothing to shorten, so nothing is asked. The words hold for a
+        // rest day and after a finished workout, and can't be read as ATHLE having just cancelled one.
         for case .lessToday(let day) in result.asks where world.noWorkout.contains(calendar.startOfDay(for: day)) {
-            say(calendar.isDate(day, inSameDayAs: world.now) ? "No workout today." : "No workout that day.")
+            say(calendar.isDate(day, inSameDayAs: world.now) ? "Your plan has no workout to do today, so nothing changes." : "Your plan has no workout that day, so nothing changes.")
         }
         all += result.proposals
         for proposal in all {
@@ -182,7 +183,7 @@ public enum TellPage {
                     if world.busy.contains(day) { say(tr("\(words.When(day)) is already a day off.")) } else { out.rows.append(.busy(from: day, days: 1)) }
                 }
             // Nothing planned that day: there is nothing to train instead.
-            case .focus(let day, _) where world.noWorkout.contains(calendar.startOfDay(for: day)): say("No workout today.")
+            case .focus(let day, _) where world.noWorkout.contains(calendar.startOfDay(for: day)): say("Your plan has no workout to do today, so nothing changes.")
             case .wellAgain where world.paused:
                 say("Training stays paused until a doctor clears you")
             case .wellAgain where !world.sick:
