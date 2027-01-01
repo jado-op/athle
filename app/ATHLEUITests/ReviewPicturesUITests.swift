@@ -207,6 +207,16 @@ final class ReviewPicturesUITests: XCTestCase {
             if stays.exists { stays.tap() }
             Thread.sleep(forTimeInterval: 2)
             pages("en-8-less-kept", 1)
+            // Only practice today: the same question without a length, and the day off is seen before it is saved.
+            launch(Look(name: "en", arguments: look.arguments.filter { !free.contains($0) } + ["-demoPracticeToday"]), tell)
+            let skip = app.buttons["Day off"].firstMatch
+            XCTAssertTrue(skip.waitForExistence(timeout: 20), "practice today and no answer to not feeling like it")
+            XCTAssertFalse(app.buttons["Only 15 min"].firstMatch.exists, "the coach decides how long practice is")
+            pages("en-8-less-practice", 1)
+            if skip.exists { skip.tap() }
+            XCTAssertTrue(app.buttons["day-change-keep"].firstMatch.waitForExistence(timeout: 20), "the day without practice isn't shown")
+            Thread.sleep(forTimeInterval: 8)
+            pages("en-8-less-practice-off", 1)
         }
     }
 

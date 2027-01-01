@@ -324,14 +324,15 @@ struct TellView: View {
         }
     }
 
-    /// What is left to ask. Whether to do less is only asked where the plan has a workout that day, and knows how long it is.
+    /// What is left to ask. Whether to do less is only asked where that day has a workout or a practice still to come.
     private func missing(in read: TellParser.Result) -> [TellQuestion] {
         guard !read.support else { return [] }
-        let empty = world.noWorkout
+        let known = world
         var out: [TellQuestion] = []
         for ask in read.asks {
             if case .lessToday(let day) = ask {
-                if !empty.contains(Calendar.current.startOfDay(for: day)) { out.append(.less(day: day, planned: PlanStore.shared.day(on: day)?.minutes)) }
+                let choices = TellPage.lessChoices(on: day, planned: PlanStore.shared.day(on: day)?.minutes, world: known)
+                if !choices.isEmpty { out.append(.less(day: day, choices: choices)) }
             } else {
                 out.append(TellQuestion(ask))
             }
@@ -420,6 +421,13 @@ struct TellView: View {
                               openPain: PainStore.report() != nil)
         world.noWorkout = Set(ahead.filter { day in
             PlanStore.shared.day(on: day).map { !$0.items.contains { $0.kind == .workout && $0.state == .planned } } ?? false
+        })
+        var now = DayFacts(minute: calendar.component(.hour, from: .now) * 60 + calendar.component(.minute, from: .now))
+        now.practice = DayFactsBuilder.practice(athlete)
+        let practiceOver = now.practice == nil || HomeList.practiceIsOver(now)
+        world.practiceAhead = Set(ahead.filter { day in
+            guard let items = PlanStore.shared.day(on: day)?.items, !items.contains(where: { $0.kind == .off }) else { return false }
+            return items.contains { $0.kind == .practice && $0.state == .planned } && !(day == today && practiceOver)
         })
         world.checkedIn = AthleteStats.todaysCheckIn(athlete) != nil
         world.away = DayStatusStore.status().isAway

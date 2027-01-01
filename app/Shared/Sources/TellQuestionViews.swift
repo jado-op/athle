@@ -8,8 +8,7 @@ enum TellQuestion: Hashable, Identifiable {
     case game(kind: TellParser.CompetitionWord, note: String?, hour: Int?, minute: Int?)
     case gameMoved(kind: TellParser.CompetitionWord, from: Date?)
     case minutes(day: Date)
-    /// `planned`: the minutes the plan holds that day, nil when unknown.
-    case less(day: Date, planned: Int?)
+    case less(day: Date, choices: [TellPage.Less])
     case pain(level: String?)
     case headHit
     case cannotTrain
@@ -28,7 +27,7 @@ enum TellQuestion: Hashable, Identifiable {
         case .gameDay(let kind, let note, let hour, let minute): self = .game(kind: kind, note: note, hour: hour, minute: minute)
         case .seasonDay(let part): self = .season(part)
         case .headHit: self = .headHit
-        case .lessToday(let day): self = .less(day: day, planned: nil)
+        case .lessToday(let day): self = .less(day: day, choices: TellPage.lessChoices(planned: nil))
         }
     }
 
@@ -89,11 +88,11 @@ struct TellQuestionView: View {
             case .minutes(let day):
                 QuestionTitle("How long can you train?", hint: words.When(day))
                 chips([15, 25, 35, 45, 60].map { ($0, tr("\($0) min")) }, selection: $minutes)
-            case .less(let day, let planned):
+            case .less(let day, let choices):
                 QuestionTitle("What would help?", hint: words.When(day))
                 VStack(spacing: Space.xs) {
                     // One tap each: nothing is saved before the page that shows the day as it would be.
-                    ForEach(TellPage.lessChoices(planned: planned), id: \.self) { choice in
+                    ForEach(choices, id: \.self) { choice in
                         Button { onAnswer(TellAnswer(proposals: choice.proposal(day: day).map { [$0] } ?? [])) } label: {
                             Text(choice.title).frame(maxWidth: .infinity)
                         }

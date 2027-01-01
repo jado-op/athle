@@ -99,6 +99,14 @@ public enum TellPage {
         (planned.map { $0 > 20 } ?? true ? [.short(15)] : []) + [.dayOff, .keep]
     }
 
+    /// The same for one day of the plan. Practice alone has no short version, its length is the coach's; a day without either
+    /// has nothing to choose, so nothing is asked.
+    public static func lessChoices(on day: Date, planned: Int?, world: World, calendar: Calendar = .current) -> [Less] {
+        let day = calendar.startOfDay(for: day)
+        guard world.noWorkout.contains(day) else { return lessChoices(planned: planned) }
+        return world.practiceAhead.contains(day) ? [.dayOff, .keep] : []
+    }
+
     public static func workout(day: Date, parts: [Part], level: Int, minutes: Int?) -> TellParser.Proposal {
         var draft = TellParser.WorkoutDraft(day: day)
         for part in Part.allCases where parts.contains(part) { draft.add(part.reading) }
@@ -151,6 +159,8 @@ public enum TellPage {
         public var openPain: Bool
         /// Days the plan knows and has no workout of ATHLE's still to come on.
         public var noWorkout: Set<Date> = []
+        /// Days with a practice still to come and not called off.
+        public var practiceAhead: Set<Date> = []
         /// This morning's check-in is saved.
         public var checkedIn = false
         /// Days in a week marked as an exam week, and days in a week with exams in the calendar.
@@ -189,9 +199,9 @@ public enum TellPage {
         for off in result.off {
             if let gone = TellParser.calledOff(off, known: known, now: world.now, calendar: calendar) { all.append(gone) } else { say(tr("You have no \(words.event) saved, so there is nothing to change.")) }
         }
-        // "I don't feel like training" on a day without a workout: nothing to shorten, so nothing is asked. The words hold for a
+        // "I don't feel like training" on a day without a workout or practice: nothing to shorten, so nothing is asked. The words hold for a
         // rest day and after a finished workout, and can't be read as ATHLE having just cancelled one.
-        for case .lessToday(let day) in result.asks where world.noWorkout.contains(calendar.startOfDay(for: day)) {
+        for case .lessToday(let day) in result.asks where lessChoices(on: day, planned: nil, world: world, calendar: calendar).isEmpty {
             say(calendar.isDate(day, inSameDayAs: world.now) ? "Your plan has no workout to do today, so nothing changes." : "Your plan has no workout that day, so nothing changes.")
         }
         all += result.proposals

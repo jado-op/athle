@@ -568,6 +568,13 @@ final class TellPageTests: XCTestCase {
         XCTAssertEqual(TellPage.changes(parse("No motivation today"), world: world, words: TellPage.Words(now: now)).reasons, [])
         world.noWorkout = [today]
         XCTAssertEqual(TellPage.changes(parse("No motivation today"), world: world, words: TellPage.Words(now: now)).reasons, ["Your plan has no workout to do today, so nothing changes."])
+        XCTAssertEqual(TellPage.lessChoices(on: now, planned: nil, world: world), [], "nothing to choose on a free day")
+        // Practice alone: the same calm question, without a length only the coach decides, and never "nothing to do today".
+        world.practiceAhead = [today]
+        XCTAssertEqual(TellPage.lessChoices(on: now, planned: nil, world: world), [.dayOff, .keep])
+        XCTAssertEqual(TellPage.changes(parse("No motivation today"), world: world, words: TellPage.Words(now: now)).reasons, [])
+        world.noWorkout = []
+        XCTAssertEqual(TellPage.lessChoices(on: now, planned: 45, world: world), [.short(15), .dayOff, .keep], "a workout beside practice can be shorter")
     }
 
     /// Late, somewhere without anything, or another day: the words athletes really use.
