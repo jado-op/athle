@@ -41,6 +41,9 @@ Kept for later, found while asking the three questions ([P16](DECISIONS.md)):
   head never become a shortcut, and what was learned must be visible and removable.
 - **ATHLE remembers a maybe.** "Practice might be cancelled today" is answered with the other day to look at, then forgotten. Kept for that day only, it could
   become one question at the right moment ("Is practice on?") with both plans ready. Setup already does this for days marked "not sure".
+- **Practice is cancelled while the app is closed.** ATHLE reads the calendar when it is opened. Until then the Lock Screen still shows the old plan. iOS can
+  wake an app now and then to read again, but decides itself when, so it can't be promised. First step: see on a real iPhone how often that happens before
+  practice. Then the Lock Screen follows; a message only if practice or a game *today* changed, once, and only for athletes who want it. Needs Jacob: a background permission in the build.
 - **Short on time, on the Watch.** The phone shortens the rest of a workout and says when practice comes first; a workout run from the Watch can't do either yet.
 - **More than one sport in one week**, each with its own practice words and its own load. Today all practice counts as the main sport's.
 
