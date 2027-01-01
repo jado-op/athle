@@ -11170,5 +11170,6 @@
  "New today: %@ at %@": "Nuevo hoy: %@, %@",
  "%@ has no time yet today": "%@: hoy, todavía sin hora",
  "%@ is at %@ today": "%@: hoy, %@",
- "%@ is at %@ today, not %@": "%@: hoy, %@ en vez de %@"
+ "%@ is at %@ today, not %@": "%@: hoy, %@ en vez de %@",
+ "How long can you train?": "¿Cuánto tiempo puedes entrenar?"
 }

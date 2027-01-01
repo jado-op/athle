@@ -143,6 +143,12 @@ final class DayChangeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Which days have no gym?"].firstMatch.waitForExistence(timeout: 10), "the tap leads nowhere; on screen: \(onScreen(app))")
         let said = app.staticTexts["tell-said"].firstMatch
         XCTAssertTrue(said.exists && said.label.contains("The bus is stuck in the snow"), "the question doesn't say what it is about; on screen: \(onScreen(app))")
+
+        // Understood, but how long isn't said: the way past the question keeps the plan and says so.
+        app = launch(["-demoWell", "-tab", "academy", "-sheet", "tell", "-demo.tellText", "Practice finished early"])
+        XCTAssertTrue(app.staticTexts["How long can you train?"].firstMatch.waitForExistence(timeout: 40), "how long isn't asked; on screen: \(onScreen(app))")
+        app.buttons["Keep my plan"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Got it. Nothing in your plan changes."].firstMatch.waitForExistence(timeout: 10), "no answer to Keep my plan; on screen: \(onScreen(app))")
     }
 
     /// The words on today's card, in order.

@@ -11179,5 +11179,6 @@
  "New today: %@ at %@": "Heute neu: %@ um %@",
  "%@ has no time yet today": "%@ hat heute noch keine Uhrzeit",
  "%@ is at %@ today": "%@ ist heute um %@",
- "%@ is at %@ today, not %@": "%@ ist heute um %@, nicht um %@"
+ "%@ is at %@ today, not %@": "%@ ist heute um %@, nicht um %@",
+ "How long can you train?": "Wie lange kannst du trainieren?"
 }

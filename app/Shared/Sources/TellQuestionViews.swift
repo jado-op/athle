@@ -87,7 +87,7 @@ struct TellQuestionView: View {
             case .game: game
             case .gameMoved: QuestionTitle("Which day is it now?"); whenPicker
             case .minutes(let day):
-                QuestionTitle("How many minutes do you have?", hint: words.When(day))
+                QuestionTitle("How long can you train?", hint: words.When(day))
                 chips([15, 25, 35, 45, 60].map { ($0, tr("\($0) min")) }, selection: $minutes)
             case .less(let day, let planned):
                 QuestionTitle("What would help?", hint: words.When(day))
@@ -116,7 +116,8 @@ struct TellQuestionView: View {
             }
             // "Keep my plan" is the way past that question.
             if !isLess {
-                Button("Skip", action: onSkip)
+                // Skipping the minutes leaves the workout as it is: the button says so.
+                Button(isMinutes ? AppLanguage.t("Keep my plan") : AppLanguage.t("Skip"), action: onSkip)
                     .buttonStyle(.quiet)
                     .frame(maxWidth: .infinity)
             }
@@ -125,6 +126,7 @@ struct TellQuestionView: View {
     }
 
     private var isLess: Bool { if case .less = question { true } else { false } }
+    private var isMinutes: Bool { if case .minutes = question { true } else { false } }
     private var answersInOneTap: Bool { question == .headHit || isLess }
 
     private func startWithWhatWasSaid() {
