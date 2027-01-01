@@ -163,6 +163,24 @@ final class DayChangeUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter().wait(for: [only], timeout: 20), .completed, "the other answer should stay alone")
     }
 
+    /// One plain thing isn't asked twice: the day opens at once, nothing is saved by looking, and closing it leads back to the words.
+    func testOneThingOpensTheDayAtOnceAndSavesNothing() {
+        var app = launch(["-tab", "academy", "-sheet", "tell", "-demo.tellText", "I only have 25 minutes today."])
+        let keep = app.buttons["day-change-keep"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: 30), "the day did not open; on screen: \(onScreen(app))")
+        waitUntilEnabled(keep, "the day as it would be")
+        screenshot(app, "straight-to-the-day")
+        let close = app.buttons["Close"].allElementsBoundByIndex.last { $0.isHittable }
+        XCTAssertNotNil(close, "no way back; on screen: \(onScreen(app))")
+        close?.tap()
+        XCTAssertTrue(keep.waitForNonExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Send"].firstMatch.waitForExistence(timeout: 15), "the words are gone; on screen: \(onScreen(app))")
+        XCTAssertFalse(app.buttons["tell-look"].firstMatch.exists, "asked a second time")
+        app = launch()
+        XCTAssertTrue(app.descendants(matching: .any)["now.card"].firstMatch.waitForExistence(timeout: 30))
+        XCTAssertFalse(app.buttons["day-change-edit"].firstMatch.exists, "looking saved something")
+    }
+
     /// "Practice might be cancelled": the other day can be looked at, and closing it leaves everything as it was.
     func testAMaybeCanBeLookedAtAndSavesNothing() {
         var app = launch(["-tab", "academy", "-sheet", "tell", "-demo.tellText", "Practice might be cancelled tomorrow."])

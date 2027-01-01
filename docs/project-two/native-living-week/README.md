@@ -282,6 +282,12 @@ Two more on the page "What's different?":
 - **"I have to study tonight"** and other full days (homework, a job, babysitting, school that runs late) got "ATHLE didn't get that". Now they get
   the question "I don't feel like training" gets: only 15 min, day off or keep my plan, one tap. Nothing changes by itself, more exact words
   ("but I can do 20 minutes", "can't train", "my knee hurts") win, and without a day nothing is asked. Engine tests pass; not seen on a phone yet.
+- **One plain thing is not asked twice.** After "Only 15 min" ATHLE asked "Did we get this right?" about the button just pressed, and "No legs
+  today" went through the same page, although the day's own page shows what was understood beside the workout and saves nothing by itself.
+  Practice, minutes, a day off and what to train, said alone about one day, now open that page directly; closing it leads back to the question or
+  the words. The confirm page stays for everything it is needed for: several things, a sentence that wasn't used, a competition, the kit, days
+  without a gym (reminders), pain and illness, and whatever Apple's on-device model read differently from our own rules
+  (`TellPage.needsNoConfirming`). Engine tests pass; the app test and pictures are still to come.
 - **"No legs tomorrow"** and other later days got "ATHLE didn't get that". Nothing is saved for them on purpose (a later workout depends on what
   happens until then), and now the answer says so: "ATHLE picks what you train on the day itself. Say it again that day." Engine tests pass.
   Open question: remembering the wish until that day would be better than asking the athlete to say it twice. It needs a rule for two days in

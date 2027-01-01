@@ -135,20 +135,15 @@ final class ReviewPicturesUITests: XCTestCase {
             // "No legs today": another workout, seen before it is saved, and the other parts one tap away.
             if ["en", "de", "en-dark"].contains(look.name) {
                 launch(look, ["-tab", "academy", "-sheet", "tell", "-demo.tellText", look.name == "de" ? "Heute keine Beine" : "No legs today"])
-                pages("\(look.name)-9-legs", 1)
-                let see = app.buttons[look.name == "de" ? "Ansehen, was sich ändert" : "See what changes"].firstMatch
-                XCTAssertTrue(see.exists, "nothing leads to the new workout")
-                if see.exists { see.tap() }
-                Thread.sleep(forTimeInterval: 12)
+                XCTAssertTrue(app.buttons["day-change-keep"].firstMatch.waitForExistence(timeout: 20), "nothing leads to the new workout")
+                Thread.sleep(forTimeInterval: 10)
                 pages("\(look.name)-9-legs-day", 3)
             }
             // The demo plan already has upper body that day, so "No legs" changes nothing: "legs" shows a workout that really changes.
             if ["en", "en-dark"].contains(look.name) {
                 launch(look, ["-tab", "academy", "-sheet", "tell", "-demo.tellText", "I want to train legs today"])
-                let see = app.buttons["See what changes"].firstMatch
-                XCTAssertTrue(see.waitForExistence(timeout: 20), "nothing leads to the leg workout")
-                if see.exists { see.tap() }
-                Thread.sleep(forTimeInterval: 12)
+                XCTAssertTrue(app.buttons["day-change-keep"].firstMatch.waitForExistence(timeout: 20), "nothing leads to the leg workout")
+                Thread.sleep(forTimeInterval: 10)
                 pages("\(look.name)-9-swap-day", 2)
             }
             // "I slept 4 hours": straight to the check-in, the hours already there.

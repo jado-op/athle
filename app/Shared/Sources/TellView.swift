@@ -45,6 +45,8 @@ struct TellView: View {
     /// What the message says about a day, shown as "what would change" before it is kept.
     @State private var trying: Trying?
     @State private var keptDay = false
+    /// Apple's on-device model read more or something else than the rules did: then what it read is always confirmed first.
+    @State private var readByModel = false
     private struct Trying: Identifiable {
         let id = UUID()
         let changes: [DayChange]
@@ -182,7 +184,7 @@ struct TellView: View {
             // On the confirm page or a question the open message comes back first, so nothing of it is lost.
             if page != .write { page = .write }
             // Nothing written yet: the words are already here, so they are read at once. Nothing is saved by that.
-            if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { text = said; send() } else { text += "\n" + said }
+            if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { text = said; send(opening: true) } else { text += "\n" + said }
         }
     }
 
@@ -245,9 +247,10 @@ struct TellView: View {
 
     // MARK: Reading
 
-    /// The arrow: read once, ask what is missing, then one page to confirm. Apple's on-device model helps where it is there
+    /// The arrow: read once, ask what is missing, then one page to confirm (one plain thing goes straight to the day). Apple's on-device model helps where it is there
     /// (never in an emergency or when somebody needs to talk) and has a few seconds; the rules' reading always stands.
-    private func send() {
+    /// `opening`: this page is only just coming up, and the next one can't open over it before it stands.
+    private func send(opening: Bool = false) {
         let said = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !said.isEmpty, !reading else { return }
         writing = false
@@ -258,14 +261,16 @@ struct TellView: View {
             if TellModelReader.isAvailable, said.count > 8, !rules.support, !rules.emergency {
                 read = await Self.modelReading(said) ?? rules
             }
+            if opening { try? await Task.sleep(for: .milliseconds(700)) }
             reading = false
             // The words changed while reading: they get their own turn.
             guard page == .write, text.trimmingCharacters(in: .whitespacesAndNewlines) == said else { return }
             messages += 1
             result = read
+            readByModel = read != rules
             off = []
             questions = missing(in: read)
-            next()
+            if questions.isEmpty, openDay() { result = TellParser.Result(proposals: []) } else { next() }
         }
     }
 
@@ -299,6 +304,7 @@ struct TellView: View {
         let today = Calendar.current.startOfDay(for: .now)
         if tile == .result { sheet = .games; return }
         result = TellParser.Result(proposals: [])
+        readByModel = false
         off = []
         switch tile {
         case .workout: ask(.workout(day: today, level: nil, minutes: nil))
@@ -315,11 +321,21 @@ struct TellView: View {
     }
 
     private func take(_ answer: TellAnswer) {
+        let before = result
         result.proposals += answer.proposals
         result.moves += answer.moves
         if answer.emergency { result.emergency = true; result.safety = TellSafety.emergency }
         if answer.proposals.contains(.headKnock), result.safety == nil { result.safety = TellSafety.head }
-        next()
+        // Closing the day's page leads back to the question, with nothing answered yet.
+        if questions.isEmpty, openDay() { result = before } else { next() }
+    }
+
+    /// One plain thing about one day: straight to the day as it would be. This page stays as it is behind it.
+    private func openDay() -> Bool {
+        let changes = TellPage.changes(result, world: world, words: words)
+        guard !readByModel, TellPage.needsNoConfirming(changes, reading: result), let day = dayChanges(changes.rows) else { return false }
+        look(day)
+        return true
     }
 
     /// The next question, the confirm page, or back to the field with an answer.

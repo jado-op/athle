@@ -156,6 +156,27 @@ final class TellPageTests: XCTestCase {
         XCTAssertTrue(TellPage.sameWorkout(toldRegions: [], toldCardio: false, savedRegions: ["upper"], savedCardio: false))
     }
 
+    /// One plain thing about one day goes straight to the day as it would be; everything "Did we get this right?" is there for keeps it.
+    func testOnePlainThingIsNotAskedTwice() {
+        func straight(_ text: String) -> Bool { TellPage.needsNoConfirming(changes(text) { $0.games = [.init(date: self.day(19, 15))] }, reading: parse(text)) }
+        for text in ["No practice today", "Practice is cancelled on Friday", "I only have 25 minutes", "Can't train tomorrow", "No legs today", "Heute keine Beine"] { XCTAssertTrue(straight(text), text) }
+        for text in ["Practice is cancelled and I only have 25 minutes", "Can't train for 3 days", "Game on Friday at 5", "The game is cancelled", "No gym tomorrow",
+                     "I have no barbell today", "No practice today. Blorp the fizz", "No practice today and why are rest days important?", "Practice might be cancelled today",
+                     "My knee hurts", "My knee hurts and no practice today", "I hit my head, no practice today", "I'm sick", "I only slept 4 hours, no practice today", "Did legs today", "ok"] {
+            XCTAssertFalse(straight(text), text)
+        }
+        // A day that is already off has a reason to read, not a page to look at.
+        XCTAssertFalse(TellPage.needsNoConfirming(changes("Can't train tomorrow") { $0.busy = [self.day(17)] }, reading: parse("Can't train tomorrow")))
+        // The answers to "What would help?".
+        let calm = parse("I don't feel like training")
+        for choice in TellPage.lessChoices(planned: 50) {
+            guard let answer = choice.proposal(day: day(16)) else { continue }
+            var said = calm
+            said.proposals.append(answer)
+            XCTAssertTrue(TellPage.needsNoConfirming(TellPage.changes(said, world: TellPage.World(now: now), words: words, calendar: calendar), reading: said), "\(answer)")
+        }
+    }
+
     /// Sick, paused, a head injury, strong or chest pain never lead to "See what changes"; the message is saved the ordinary way.
     func testTheDaysPageStaysClosedWhileTrainingIsHeld() {
         func opens(_ text: String, held: Bool = false) -> Bool { TellPage.opensDayPage(changes(text) { $0.games = [.init(date: self.day(19, 15))] }.rows, reading: parse(text), held: held) }

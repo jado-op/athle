@@ -240,6 +240,19 @@ public enum TellPage {
         }
     }
 
+    /// Whether "Did we get this right?" is left out: one plain thing about one day, all of it understood, and the next page shows it
+    /// again beside the workout and saves nothing by itself. Everything that page is there for keeps it: several things, a sentence
+    /// that wasn't used, a competition (its date and time), the kit, days without a gym (reminders), a reason to read.
+    public static func needsNoConfirming(_ changes: Changes, reading: TellParser.Result) -> Bool {
+        guard changes.rows.count == 1, changes.reasons.isEmpty, reading.unread.isEmpty, reading.conflicts.isEmpty, reading.questions.isEmpty,
+              reading.maybes.isEmpty, reading.moves.isEmpty, reading.off.isEmpty, reading.notes.isEmpty, reading.redirect == nil, !reading.undo,
+              reading.safety == nil, !reading.emergency, !reading.support else { return false }
+        return switch changes.rows[0] {
+        case .practice, .time, .busy, .focus: true
+        default: false
+        }
+    }
+
     /// "Practice might be cancelled today", alone in the message: the day that would differ from the plan, to look at before anybody
     /// knows. With practice in the plan that is the day without it, and the other way round. nil: nothing certain enough to show.
     public static func justInCase(_ reading: TellParser.Result, games: [Date], hasPractice: (Date) -> Bool, calendar: Calendar = .current) -> TellParser.Proposal? {
