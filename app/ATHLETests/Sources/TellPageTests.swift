@@ -50,6 +50,17 @@ final class TellPageTests: XCTestCase {
         XCTAssertEqual(changes("I'm sick for 3 days").rows, [16, 17, 18].map { .dayStatus("sick", from: day($0), days: 1) })
     }
 
+    /// Home again is a change only for somebody who is away; being sick or paused is never lifted by it.
+    func testBackHomeEndsOnlyATimeAway() {
+        XCTAssertEqual(changes("I'm back from vacation") { $0.away = true }.rows, [.backHome])
+        XCTAssertEqual(changes("I'm back from vacation").rows, [])
+        XCTAssertEqual(changes("I'm back from vacation").reasons, ["You're not marked as away. Nothing to change."])
+        XCTAssertEqual(changes("I'm back") { $0.sick = true }.rows, [])
+        XCTAssertEqual(changes("I'm back") { $0.sick = true }.reasons.count, 1)
+        XCTAssertEqual(changes("I'm back") { $0.paused = true; $0.away = true }.rows, [])
+        XCTAssertEqual(changes("I'm back") { $0.paused = true }.reasons.count, 1)
+    }
+
     func testTheHeadComesFirstAndPainNext() {
         let rows = changes("We won 3-1 and my knee hurts but I hit my head").rows
         XCTAssertEqual(rows.first, .headKnock)

@@ -11152,5 +11152,9 @@
  "Change my check-in": "Modifier mon check-in",
  "Your sleep counts through the morning check-in.": "Ton sommeil compte grâce au check-in du matin.",
  "Your sleep counts through this morning's check-in. You can change it there.": "Ton sommeil compte grâce au check-in de ce matin. Tu peux le modifier là.",
- "ATHLE picks what you train on the day itself. Say it again that day.": "ATHLE choisit ce que tu travailles le jour même. Redis-le ce jour-là."
+ "ATHLE picks what you train on the day itself. Say it again that day.": "ATHLE choisit ce que tu travailles le jour même. Redis-le ce jour-là.",
+ "Back home": "De retour à la maison",
+ "You're marked as sick. Once you're well, tap “I feel better” on Home.": "Tu es noté comme malade. Une fois guéri, touche « Je me sens mieux » sur l'accueil.",
+ "You're not marked as away. Nothing to change.": "Tu n'es pas noté comme absent. Rien à changer.",
+ "Your normal workouts are back from today.": "Tes workouts habituels reprennent dès aujourd'hui."
 }

@@ -197,13 +197,17 @@ enum TellModelReader {
             case .time where !out.contains(where: { if case .time = $0 { true } else { false } }): out.append(proposal)
             case .result where !out.contains(where: { if case .result = $0 { true } else { false } }): out.append(proposal)
             // Kinds only the rules read (days off, push-ups, a cancelled competition, well again): always kept.
-            case .busy, .focus, .pushUps, .competitionOff, .wellAgain, .gameReport, .fatigueOver: if !out.contains(proposal) { out.append(proposal) }
+            case .busy, .focus, .pushUps, .competitionOff, .wellAgain, .backHome, .gameReport, .fatigueOver: if !out.contains(proposal) { out.append(proposal) }
             default: break
             }
         }
         // "Not sick anymore" is never a sick day; a cancelled game is never added again.
         if rules.proposals.contains(.wellAgain) {
             out.removeAll { if case .dayStatus("sick", _, _) = $0 { true } else { false } }
+        }
+        // "Back from vacation" is never a new one.
+        if rules.proposals.contains(.backHome) {
+            out.removeAll { if case .dayStatus(let kind, _, _) = $0 { kind != "sick" } else { false } }
         }
         let off = rules.proposals.compactMap { if case .competitionOff(let date) = $0 { calendar.startOfDay(for: date) } else { nil } }
         if !off.isEmpty {

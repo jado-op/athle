@@ -1290,6 +1290,7 @@
 "Back flat against a wall, thighs parallel to the floor, knees over ankles." = "Costas totalmente apoiadas na parede, coxas paralelas ao chão, joelhos sobre os tornozelos.";
 "Back from being sick" = "De volta de uma doença";
 "Back from the lighter week: your last normal weight." = "De volta da semana mais leve: seu último peso normal.";
+"Back home" = "De volta para casa";
 "Back squat" = "Agachamento livre";
 "Back to games" = "De volta aos jogos";
 "Back to my first plan" = "Voltar ao meu primeiro plano";
@@ -8267,8 +8268,10 @@
 "You're in %@." = "Você está em %@.";
 "You're in." = "Você entrou.";
 "You're just back from being sick, so today is easy movement." = "Você acabou de voltar de uma doença, então hoje é movimento leve.";
+"You're marked as sick. Once you're well, tap “I feel better” on Home." = "Você está marcado como doente. Quando melhorar, toque em “Estou melhor” no Início.";
 "You're more than your sport" = "Você é mais que seu esporte";
 "You're not at the gym, so it needs nothing." = "Você não está na academia, então não precisa de nada.";
+"You're not marked as away. Nothing to change." = "Você não está marcado como fora. Nada a mudar.";
 "You're not marked as sick. Nothing to change." = "Você não está marcado como doente. Nada a mudar.";
 "You're not signed in on this phone" = "Você não está conectado neste iPhone";
 "You're not sure if you're ill, so today stays light." = "Você não tem certeza se está doente, então hoje fica leve.";
@@ -8541,6 +8544,7 @@
 "Your normal is the middle of your last 28 nights. Short means at least an hour less." = "Seu normal é o meio das suas últimas 28 noites. Curta significa pelo menos uma hora a menos.";
 "Your normal is the middle of your last 4 weeks, on one watch. It needs 14 nights." = "Seu normal é o meio das suas últimas 4 semanas, no mesmo relógio. São necessárias 14 noites.";
 "Your normal is what counts." = "O seu normal é o que conta.";
+"Your normal workouts are back from today." = "Seus treinos normais voltam a partir de hoje.";
 "Your other sports" = "Seus outros esportes";
 "Your own nights are the best test." = "Suas próprias noites são o melhor teste.";
 "Your own nights are the test." = "Suas próprias noites são o teste.";

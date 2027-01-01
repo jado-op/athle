@@ -587,6 +587,55 @@ final class TellSentenceTests: XCTestCase {
     }
 
     /// Mixed, German, other languages.
+    /// Coming home ends the days away and never books new ones; a gym that closes early is still open; a film session is no practice.
+    func test16e() {
+        check([
+            ("I'm back from my trip", "back home"),
+            ("We're back from vacation", "back home"),
+            ("I got back from holiday yesterday", "back home"),
+            ("Vacation is over", "back home"),
+            ("Spring break is over", "back home"),
+            ("I'm home again", "back home"),
+            ("Back in town", "back home"),
+            ("I'm not on vacation anymore", "back home"),
+            ("I'm back", "back home"),
+            ("We're back home and I have 30 minutes", "back home | time 30 12-16"),
+            ("Bin zurück aus dem Urlaub", "back home"),
+            ("Ich bin wieder zuhause", "back home"),
+            ("Urlaub ist vorbei", "back home"),
+            ("Nicht mehr im Urlaub", "back home"),
+            ("I come back from vacation on Sunday", "not used"),
+            ("When I'm back from vacation I want to get stronger", "goals strength"),
+            ("Komme Sonntag aus dem Urlaub zurück", "not used"),
+            ("I'm back from vacation but sick", "sick 12-16 x2"),
+            ("I'm back but still sick", "sick 12-16 x2"),
+            ("I'm back from the flu", "well again"),
+            ("I'm back from being sick and my knee hurts", "well again | pain knee some"),
+            ("I'm on vacation, back on Sunday", "holiday 12-16 x5"),
+            ("I'm away, back tomorrow", "travel 12-16 x2"),
+            ("I'm away Friday, home Sunday", "travel 12-18 x3"),
+            ("I'm on vacation and come back Monday", "holiday 12-16 x6"),
+            ("Bin im Urlaub, komme Sonntag zurück", "holiday 12-16 x5"),
+            ("Bin weg, morgen wieder da", "travel 12-16 x2"),
+            ("I'm on vacation until Sunday, back Monday", "holiday 12-16 x5"),
+            ("I'm away from home on Sunday", "travel 12-20"),
+            ("I'm travelling home on Friday", "travel 12-18"),
+            ("I'm back in the gym today", "ask what was trained 12-16"),
+            ("I'm going back to the gym tomorrow", "not used"),
+            ("Did back and biceps", "workout back+biceps 2 12-16"),
+            ("My back hurts", "pain back some"),
+            ("Back pain", "pain back some"),
+            ("Back squats felt heavy", "not used"),
+            ("Gym closes at 9 tomorrow", "ask minutes 12-17"),
+            ("The gym closes at 9 tonight", "ask minutes 12-16"),
+            ("Gym macht um 20 Uhr zu", "ask minutes 12-16"),
+            ("Gym closed until Monday", "no gym 12-16 x6"),
+            ("We watched film instead of practice yesterday", "not used"),
+            ("Team dinner instead of practice on Thursday", "practice off 12-17"),
+            ("Videoanalyse statt Training", "practice off 12-16"),
+        ])
+    }
+
     func test16d() {
         check([
             ("We lost", "result loss 12-16"),
@@ -654,6 +703,7 @@ final class TellSentenceTests: XCTestCase {
             case .pushUps(let day, let count): return "push-ups \(count) \(d(day))"
             case .competitionOff(let date): return "remove \(d(date))"
             case .wellAgain: return "well again"
+            case .backHome: return "back home"
             }
         }
         out += r.asks.map { ask in

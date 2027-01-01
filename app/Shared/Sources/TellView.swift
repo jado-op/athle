@@ -372,6 +372,7 @@ struct TellView: View {
             PlanStore.shared.day(on: day).map { !$0.items.contains { $0.kind == .workout && $0.state == .planned } } ?? false
         })
         world.checkedIn = AthleteStats.todaysCheckIn(athlete) != nil
+        world.away = DayStatusStore.status().isAway
         return world
     }
 
@@ -1358,6 +1359,12 @@ struct TellView: View {
             case .wellAgain:
                 guard !paused, DayStatusStore.status() == .sick else { continue }
                 DayStatusStore.set(.active, days: nil)
+            case .backHome:
+                let days = DayStatusStore.comeHome()
+                guard !days.isEmpty else { continue }
+                #if canImport(UserNotifications)
+                AwayReminders.cancel(days: days)
+                #endif
             }
             done(words.title(proposal))
         }

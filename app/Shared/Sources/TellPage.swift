@@ -132,6 +132,8 @@ public enum TellPage {
         public var noWorkout: Set<Date> = []
         /// This morning's check-in is saved.
         public var checkedIn = false
+        /// On holiday or travelling today.
+        public var away = false
         public init(now: Date = .now, games: [TellParser.Known] = [], busy: Set<Date> = [], saidGame: Set<Date> = [], practiceWeekdays: Set<Int> = [],
                     sick: Bool = false, paused: Bool = false, openPain: Bool = false) {
             self.now = now; self.games = games; self.busy = busy; self.saidGame = saidGame; self.practiceWeekdays = practiceWeekdays
@@ -184,8 +186,12 @@ public enum TellPage {
                 }
             // Nothing planned that day: there is nothing to train instead.
             case .focus(let day, _) where world.noWorkout.contains(calendar.startOfDay(for: day)): say("Your plan has no workout to do today, so nothing changes.")
-            case .wellAgain where world.paused:
+            case .wellAgain where world.paused, .backHome where world.paused:
                 say("Training stays paused until a doctor clears you")
+            case .backHome where world.sick:
+                say("You're marked as sick. Once you're well, tap “I feel better” on Home.")
+            case .backHome where !world.away:
+                say("You're not marked as away. Nothing to change.")
             case .wellAgain where !world.sick:
                 say("You're not marked as sick. Nothing to change.")
             case .competitionOff(let date) where !world.games.contains(where: { calendar.isDate($0.date, inSameDayAs: date) }) && !world.saidGame.contains(calendar.startOfDay(for: date)):
@@ -413,6 +419,7 @@ public enum TellPage {
             case .pushUps(_, let count): return tr("\(count) push-ups")
             case .competitionOff: return tr("Remove: \(Event)")
             case .wellAgain: return "Feeling better"
+            case .backHome: return "Back home"
             }
         }
 
@@ -433,7 +440,7 @@ public enum TellPage {
             case .practiceDays(let weekdays):
                 let symbols = calendarSymbols
                 return weekdays.sorted { ($0 + 5) % 7 < ($1 + 5) % 7 }.compactMap { symbols.indices.contains($0 - 1) ? symbols[$0 - 1] : nil }.joined(separator: ", ")
-            case .pain, .headKnock, .goals, .fatigueOver, .wellAgain: return nil
+            case .pain, .headKnock, .goals, .fatigueOver, .wellAgain, .backHome: return nil
             }
         }
 
@@ -475,6 +482,7 @@ public enum TellPage {
             case .pushUps: return "Added to your push-ups."
             case .competitionOff: return "The days around it train normally again."
             case .wellAgain: return "Easy first days. Still feeling off? Rest longer."
+            case .backHome: return "Your normal workouts are back from today."
             }
         }
     }

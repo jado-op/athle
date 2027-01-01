@@ -122,7 +122,7 @@ public enum TellSpelling {
     bumped bunch burned burnt busy but bye bänder bänderriss cable cables calf called calves came camp can cancel canceled \
     cancelled cannot cant car cardio cards career carries carry catch caught challenge championship championships chances \
     change chem chemistry chest chill chills chin chinups choke christmas ciao class classes cleans clicking climber clock \
-    closed coach cold collarbone collision combine coming compete competing competition completely concentrate \
+    closed closes closing opens opening coach cold collarbone collision combine coming compete competing competition completely concentrate \
     concentration concussed concussion conditioning conference confidence confident contest cooked cool cooper copenhagen \
     core corona could court covid cramp cramping cramps crash crazy crunches crushed cuff cup curl curls cutting cycled \
     cycling dafür daily danke dann darf darm das daumen day days dbs dead deadlift deadlifts dec december decent defeated \

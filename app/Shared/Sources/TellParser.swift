@@ -52,6 +52,8 @@ public enum TellParser {
         case competitionOff(date: Date)
         /// Not sick anymore: back to training, eased in (`IllnessReturn`).
         case wellAgain
+        /// Home again from a holiday or a trip: the days away end now.
+        case backHome
         /// What a game (race, match…) was like on a day: the same as `training`, but never saved as a practice.
         case gameReport(day: Date, qualities: [String], level: Int)
         /// Body regions that aren't tired anymore ("my legs aren't sore anymore").
@@ -196,6 +198,13 @@ public enum TellParser {
         change("\\b(\(TellGuard.weekday)|gestern|vorgestern|übermorgen|jeden|am|diesen|every) morgen\\b", "$1 früh")
         // "Flying on Friday, back Tuesday": until Tuesday.
         change("\\b(flying|fly|travel|travell?ing|away|going|gone|leaving|fliege|fliegen|fahre|fahren|weg|verreist)\\b([^.;!?]*?),? (?:and |und )?(?:i'm |we're |i'll be |bin |sind )?(?:back|zurück|home again)(?: on| am| by)? (\(TellGuard.weekday))\\b", "$1$2 until $3")
+        // "I'm on vacation, home on Sunday", "bin im Urlaub, komme Sonntag zurück": the same, never a holiday that starts on Sunday.
+        // "Away from home on Sunday" and "travelling home on Friday" aren't a return, so "home" needs a pause or "be", "come" before it.
+        let gone = #"(?<!not )(?<!nicht )\b(on vacation|on holiday|on a trip|away|travell?ing|im urlaub|in den ferien|verreist|unterwegs|(?<=bin |sind )weg)\b((?:(?!\b(?:until|till|til|bis)\b)[^.;!?])*?)"#
+        let link = #"(?:and|und|i'm|i am|i'll|we'll|we're|we|i|be|will|come|coming|get|getting|wieder|erst|ich|wir|komme|kommen|bin|sind)"#
+        let home = "(tomorrow|morgen|\(TellGuard.weekday))"
+        change(gone + "(?:,? (?:\(link) )*(?:back|zurück)|(?:, (?:\(link) )*| (?:\(link) )+)(?:back home|home|wieder da))(?: again)?(?: on| am| by)? \(home)\\b", "$1$2 until $3")
+        change(gone + ",? (?:\(link) )*(?:am )?\(home) (?:wieder )?(?:zurück|da|zuhause|daheim)\\b", "$1$2 until $3")
         change("\\bheute morgen\\b(?!\\s*(,|und|bis))", "heute früh")
         return s
     }
@@ -737,7 +746,7 @@ public enum TellParser {
                 }
                 // "I can train today after all": how long isn't said.
                 let ended = TellGuard.practiceEndedEarly(sentence)
-                if ended || (TellGuard.canTrain(sentence) && (dayHere != nil || corrects)) || TellGuard.wantsShorter(sentence) {
+                if ended || TellGuard.gymClosesLater(sentence) || (TellGuard.canTrain(sentence) && (dayHere != nil || corrects)) || TellGuard.wantsShorter(sentence) {
                     need(Need(kind: .minutesNow, sentence: said, day: ended ? today : dayHere ?? today))
                     return
                 }
@@ -924,7 +933,7 @@ public enum TellParser {
             let ill = TellGuard.replacing(bumped, #"\bsick (game|play|goal|shot|workout|practice|win|moves?|save|dunk|catch|pass|session|race|jump)\b"#, with: " ")
             let sick = containsAny(tokens(ill), ill, sickWords)
             let stillUnwell = ["not feeling better", "not better", "not feeling any better", "don't feel better", "don't feel any better", "nicht besser", "noch krank", "still sick", "still ill", "still feel sick", "immer noch krank", "not over my cold"].contains(where: sentence.contains)
-            let well = !stillUnwell && (containsAny(words, sentence, wellAgainWords) || (denied && sick) || (sick && TellGuard.isFineNow(sentence)))
+            let well = !stillUnwell && (containsAny(words, sentence, wellAgainWords) || TellGuard.isBackFromIllness(sentence) || (denied && sick) || (sick && TellGuard.isFineNow(sentence)))
             func add(_ status: String, _ fallback: Int) { for span in spans(fallback) { result.proposals.append(.dayStatus(status, from: max(span.from, status == "sick" ? min(today, span.from) : span.from), days: span.days)) } }
             statusRead = true
             if well {
@@ -933,6 +942,9 @@ public enum TellParser {
                 add("sick", 2)
             } else if sick, TellGuard.sicknessIsPast(sentence) {
                 note(.sickBefore)
+            } else if !sick, TellGuard.saysTheReturn(sentence) {
+                // "Back from vacation" is never a new week of it. A return still to come changes nothing and is shown as not read.
+                if TellGuard.isBackNow(sentence) { if !result.proposals.contains(.backHome) { result.proposals.append(.backHome) } } else { statusRead = false }
             } else if denied {
                 // "The trip got cancelled": nothing to add.
             } else if sick {
@@ -1670,7 +1682,7 @@ public enum TellParser {
     /// Body parts and exercises a workout trained, from the clauses that aren't
     /// about tiredness or pain ("legs are cooked" isn't what was trained).
     static func workoutParts(_ sentence: String) -> (patterns: [String], qualities: [String], names: [String]) {
-        let clauses = TellGuard.withoutLeftOut(sentence)
+        let clauses = TellGuard.withoutComingBack(TellGuard.withoutLeftOut(sentence))
             .replacingOccurrences(of: #"\b(but|aber)\b|,"#, with: "|", options: .regularExpression)
             // "I ran 20 min" is a run; "we ran out of time" isn't.
             .replacingOccurrences(of: #"\bran (for )?(?=\d|an hour|half an hour)(?!\d+([.,]\d+)? miles?\b)"#, with: "run ", options: .regularExpression)

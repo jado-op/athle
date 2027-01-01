@@ -103,6 +103,34 @@ final class SafetyGateTests: XCTestCase {
         XCTAssertEqual(check(items, athlete, library).hold?.reason, .backFromIllness)
     }
 
+    /// "I'm back from vacation": today and the rest of that time away are normal again; a later trip stays, a pause or a sick day is never lifted.
+    func testComingHomeEndsOnlyThisTimeAway() {
+        func day(_ offset: Int) -> Date { calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: .now))! }
+        DayStatusStore.set(.holiday, days: 5)
+        DayStatusStore.schedule(.travel, from: day(10), days: 2)
+        XCTAssertEqual(DayStatusStore.comeHome(), (0..<5).map(day))
+        XCTAssertEqual(DayStatusStore.status(), .active)
+        XCTAssertEqual(DayStatusStore.status(on: day(3)), .active)
+        XCTAssertEqual(DayStatusStore.status(on: day(10)), .travel, "the later trip was lost")
+        XCTAssertEqual(DayStatusStore.comeHome(), [], "not away any more")
+
+        // Told before it began: told two days ago, it began today and has six days.
+        DayStatusStore.set(.active, days: nil)
+        DayStatusStore.schedule(.holiday, from: day(0), days: 6, now: day(-2).addingTimeInterval(3600))
+        XCTAssertEqual(DayStatusStore.status(), .holiday)
+        XCTAssertEqual(DayStatusStore.comeHome().count, 6)
+        XCTAssertEqual(DayStatusStore.status(on: day(5)), .active)
+
+        DayStatusStore.set(.sick, days: 3)
+        XCTAssertEqual(DayStatusStore.comeHome(), [])
+        XCTAssertEqual(DayStatusStore.status(), .sick)
+        DayStatusStore.set(.active, days: nil)
+        DayStatusStore.set(.holiday, days: 3)
+        DayStatusStore.set(.concussion, days: nil)
+        XCTAssertEqual(DayStatusStore.comeHome(), [])
+        XCTAssertEqual(DayStatusStore.status(), .concussion, "coming home lifted a head-injury pause")
+    }
+
     /// Sick for five days, a head knock on the first, cleared on the third: two sick days are left, then the easier days begin.
     func testAHeadKnockWhileSickKeepsTheRestOfTheSickDays() {
         DayStatusStore.set(.sick, days: 5, now: day(-2))

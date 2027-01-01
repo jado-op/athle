@@ -1290,6 +1290,7 @@
 "Back flat against a wall, thighs parallel to the floor, knees over ankles." = "背中を壁にぴったりつけ、太ももは床と平行、膝は足首の真上に。";
 "Back from being sick" = "体調不良から復帰";
 "Back from the lighter week: your last normal weight." = "軽めの週から戻りました：前回の通常の重さです。";
+"Back home" = "帰宅しました";
 "Back squat" = "バックスクワット";
 "Back to games" = "試合に戻る";
 "Back to my first plan" = "最初のプランに戻す";
@@ -8267,8 +8268,10 @@
 "You're in %@." = "%@に参加しました。";
 "You're in." = "参加しました。";
 "You're just back from being sick, so today is easy movement." = "病み上がりなので、今日は軽い運動。";
+"You're marked as sick. Once you're well, tap “I feel better” on Home." = "病気として記録されています。良くなったら、ホームの「良くなった」をタップしてください。";
 "You're more than your sport" = "あなたは、競技だけの存在ではない";
 "You're not at the gym, so it needs nothing." = "ジムにいないので、何もいらないメニュー。";
+"You're not marked as away. Nothing to change." = "不在として記録されていません。変更はありません。";
 "You're not marked as sick. Nothing to change." = "病気として記録されていません。変更はありません。";
 "You're not signed in on this phone" = "このiPhoneではサインインしていません";
 "You're not sure if you're ill, so today stays light." = "体調が悪いかどうかはっきりしないので、今日は軽めのままです。";
@@ -8541,6 +8544,7 @@
 "Your normal is the middle of your last 28 nights. Short means at least an hour less." = "あなたの普段は、直近28夜の真ん中の値です。「短い」は1時間以上少ないことを指します。";
 "Your normal is the middle of your last 4 weeks, on one watch. It needs 14 nights." = "あなたの普段は、同じウォッチで測った直近4週間の真ん中の値です。14夜分が必要です。";
 "Your normal is what counts." = "大切なのは、あなたの普段です。";
+"Your normal workouts are back from today." = "今日からいつものワークアウトに戻ります。";
 "Your other sports" = "ほかのスポーツ";
 "Your own nights are the best test." = "最高のテストは、あなた自身の夜です。";
 "Your own nights are the test." = "テストは、あなた自身の夜です。";

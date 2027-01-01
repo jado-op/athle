@@ -11152,5 +11152,9 @@
  "Change my check-in": "チェックインを変更",
  "Your sleep counts through the morning check-in.": "睡眠は朝のチェックインで計画に反映されます。",
  "Your sleep counts through this morning's check-in. You can change it there.": "睡眠は今朝のチェックインで反映されます。そこで変更できます。",
- "ATHLE picks what you train on the day itself. Say it again that day.": "何を鍛えるかは当日にATHLEが決めます。その日にもう一度伝えてください。"
+ "ATHLE picks what you train on the day itself. Say it again that day.": "何を鍛えるかは当日にATHLEが決めます。その日にもう一度伝えてください。",
+ "Back home": "帰宅しました",
+ "You're marked as sick. Once you're well, tap “I feel better” on Home.": "病気として記録されています。良くなったら、ホームの「良くなった」をタップしてください。",
+ "You're not marked as away. Nothing to change.": "不在として記録されていません。変更はありません。",
+ "Your normal workouts are back from today.": "今日からいつものワークアウトに戻ります。"
 }

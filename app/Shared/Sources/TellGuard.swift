@@ -274,6 +274,8 @@ public enum TellGuard {
         if matches(sentence, #"\b(there won't be|there will not be|won't be) (any |a )?(practice|training)\b|\btraining\b[^,;]{0,20}\bnicht$"#) { return true }
         let p = #"(practice|training|the practice|team practice|teamtraining|mannschaftstraining)"#
         return [
+            // "Film session instead of practice": the team meets, but nobody trains. A lift or a scrimmage instead is still training.
+            #"\b(meeting|film|video\w*|movie|dinner|lunch|bonding|party|theory|analysis|photos?|pictures|besprechung|teambesprechung|mannschaftsbesprechung|theorie\w*|analyse|essen|teamessen|fotos?)\b[^,;]{0,20}\b(instead of|rather than|statt|anstatt|anstelle von)( the| our| dem| unserem)? \#(p)\b"#,
             #"\b(can't|cant|cannot|can not|won't|wont|not|couldn't|unable to)( be able to| able to)? (make( it)?( to)?|go( to)?|going( to)?|come( to)?|coming( to)?|attend(ing)?|be at|at|do|doing|have|having|train at)( the| our| my)? \#(p)\b"#,
             #"\b(don't|dont|do not|didn't|won't|wont|not) (have|got|having)( any| a| the| our)? (\w+ )?\#(p)\b"#, #"\b(miss|missing|skip|skipping|missed|skipped)( the| our| my| tomorrow's| today's| team)* \#(p)\b"#,
             #"\b(there's|there is|we have|we got|got)? ?no (more )?(team )?\#(p)\b"#, #"\b(isn't|is not|there isn't) (any )?\#(p)\b"#, #"\b\#(p)\b[^,;]{0,24}\b(isn't|is not|not) (happening|on|taking place)\b"#,
@@ -629,6 +631,45 @@ public enum TellGuard {
     /// "Gym's packed", "gym is open again", "Gym ist voll": how the gym is, not a workout done there.
     static func saysHowTheGymIs(_ sentence: String) -> Bool {
         sentence.range(of: #"\bgym('s| is| ist| war| was)? (\w+ ){0,2}(packed|full|busy|crowded|open|closed|shut|voll|überfüllt|offen|geschlossen|zu)\b"#, options: .regularExpression) != nil
+            || matches(sentence, #"\b(gym|weight ?room|fitnessstudio|studio|kraftraum)( only)? (opens?|closes|closing|opening|is (opening|closing)|öffnet|schließt|macht)\b"#)
+    }
+
+    /// "The gym closes at 9", "Gym schließt um 20 Uhr": open until then, so the time that is left is what counts.
+    static func gymClosesLater(_ sentence: String) -> Bool {
+        let gym = #"\b(gym|weight ?room|fitnessstudio|studio|kraftraum)"#
+        return matches(sentence, gym + #" (closes|is closing|schließt)\b[^,;]*\b(at|in|um|early|earlier|soon|früher|gleich|bald|\d{1,2})\b"#)
+            || matches(sentence, gym + #" macht\b[^,;]*\b(um|in|früher|gleich|bald)\b[^,;]*\b(zu|dicht)$"#)
+    }
+
+    private static let away = #"(vacation|holidays?|trip|travell?ing|travels|break|urlaub|ferien|reise|klassenfahrt|ausflug)"#
+
+    /// "I'm back from vacation", "the trip is over", "bin wieder da": coming home, whenever that is.
+    static func saysTheReturn(_ sentence: String) -> Bool {
+        [#"\b(back|home|return|returning|returned) (home )?(again )?(from|after) ((the|my|our|a|being) )?(\w+ )?"# + away + #"\b"#,
+         #"\b"# + away + #"('s| is| are| ist| sind)? ((now|finally|already|jetzt|schon|endlich|leider) )?(over|done|finished|vorbei|zu ende|rum)\b"#,
+         #"\b(no longer|not|nicht mehr)( on| in| im| auf)? (vacation|holiday|away|travell?ing|urlaub|unterwegs|verreist)( anymore| any more)\b|\b(no longer|nicht mehr)( on| in| im)? (vacation|holiday|away|travell?ing|urlaub|unterwegs|verreist)\b"#,
+         #"\b(zurück|wieder (da|zuhause|zu hause|daheim|hier)) (aus|von|vom)( dem| der| den| unserem| unserer| meinem| meiner)? "# + away + #"\b"#,
+         #"\b(aus|von|vom)( dem| der| den| unserem| unserer| meinem| meiner)? "# + away + #" (zurück|wieder (da|zuhause|zu hause|daheim|hier))\b"#,
+         #"^((i'm|i am|im|we're|we are|ich bin|bin|wir sind|sind) )?((finally|just|now|wieder|endlich|jetzt|got) )*(back home|home again|back in town|back|wieder da|da|zuhause|zu hause|daheim|zurück)( again| now| today| wieder| jetzt| heute)?[.!]*$"#,
+        ].contains { matches(sentence, $0) } && !matches(sentence, #"^(da|back|zuhause|zu hause|daheim)$"#)
+    }
+
+    /// Already home: not "when I'm back", "I'll be back Sunday", "komme Sonntag zurück".
+    static func isBackNow(_ sentence: String) -> Bool {
+        saysTheReturn(sentence)
+            && !matches(sentence, #"\b(when|once|if|until|till|before|after i|as soon as|will|i'll|we'll|won't|going|gonna|not back|be back|(come|coming|get|getting|fly|flying) back|tomorrow|soon|next|wenn|sobald|bis|bevor|werde|werden|komme|kommen|fliege|fliegen|morgen|bald|nächste\w*|noch)\b"#)
+            && !matches(sentence, #"\b(on|am|this|diesen) "# + weekday + #"\b|^[^,;]*\bback "# + weekday + #"\b"#)
+    }
+
+    /// "I'm back from being sick", "back after the flu": well again, said as a return.
+    static func isBackFromIllness(_ sentence: String) -> Bool {
+        matches(sentence, #"\bback (from|after) ((being|a|the|my) )*((bad|nasty|little) )?(sick|ill|flu|cold|covid|stomach bug|sickness|illness)\b"#)
+            && !matches(sentence, #"\b(will|i'll|when|once|if|until|before|hope|hopefully|soon|tomorrow|still|not|be back)\b"#)
+    }
+
+    /// "I'm back in the gym", "went back to training": a return, not a back workout.
+    static func withoutComingBack(_ sentence: String) -> String {
+        replacing(sentence, #"\b(i'm|i am|im|we're|we are|be|been|being|am|is|are|was|get|gets|getting|got|go|going|goes|went|come|coming|came|finally|glad|good|happy|great|straight|right) back (?=(in|at|to|on|into|from|home|after|with|for|again|here|now|today|lifting|training)\b)"#, with: "$1 ")
     }
 
     /// "We play Sunday", "wir spielen am Samstag": a game, without the word.

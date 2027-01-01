@@ -1290,6 +1290,7 @@
 "Back flat against a wall, thighs parallel to the floor, knees over ankles." = "Dos à plat contre un mur, cuisses parallèles au sol, genoux au-dessus des chevilles.";
 "Back from being sick" = "De retour après une maladie";
 "Back from the lighter week: your last normal weight." = "Retour de la semaine plus légère : ton dernier poids normal.";
+"Back home" = "De retour à la maison";
 "Back squat" = "Squat arrière";
 "Back to games" = "Retour aux matchs";
 "Back to my first plan" = "Retour à mon premier plan";
@@ -8267,8 +8268,10 @@
 "You're in %@." = "Tu fais partie de %@.";
 "You're in." = "Tu es dans l'équipe.";
 "You're just back from being sick, so today is easy movement." = "Tu sors de maladie, donc aujourd'hui c'est du mouvement facile.";
+"You're marked as sick. Once you're well, tap “I feel better” on Home." = "Tu es noté comme malade. Une fois guéri, touche « Je me sens mieux » sur l'accueil.";
 "You're more than your sport" = "Tu es plus que ton sport";
 "You're not at the gym, so it needs nothing." = "Tu n'es pas à la salle, donc il ne faut rien.";
+"You're not marked as away. Nothing to change." = "Tu n'es pas noté comme absent. Rien à changer.";
 "You're not marked as sick. Nothing to change." = "Tu n'es pas noté comme malade. Rien à changer.";
 "You're not signed in on this phone" = "Tu n'es pas connecté sur ce téléphone";
 "You're not sure if you're ill, so today stays light." = "Tu ne sais pas si tu es malade, donc aujourd'hui reste léger.";
@@ -8541,6 +8544,7 @@
 "Your normal is the middle of your last 28 nights. Short means at least an hour less." = "Ta normale est le milieu de tes 28 dernières nuits. Court veut dire au moins une heure de moins.";
 "Your normal is the middle of your last 4 weeks, on one watch. It needs 14 nights." = "Ta normale est le milieu de tes 4 dernières semaines, sur une même montre. Il faut 14 nuits.";
 "Your normal is what counts." = "Ta normale, c'est ce qui compte.";
+"Your normal workouts are back from today." = "Tes workouts habituels reprennent dès aujourd'hui.";
 "Your other sports" = "Tes autres sports";
 "Your own nights are the best test." = "Tes propres nuits sont le meilleur test.";
 "Your own nights are the test." = "Tes propres nuits sont le test.";

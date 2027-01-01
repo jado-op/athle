@@ -328,6 +328,24 @@ Two more on the page "What's different?":
   texts, those in full view reach about 4.5 : 1 or more; the lower ones are lines passing under the card while scrolling. Not
   checked: VoiceOver used by a person, a real iPhone or Watch, athletes, native readers.
 
+## Home again, and a gym that closes early (1 January 2027)
+
+111 everyday sentences about coming back and about the gym were read by the real parser. These were wrong:
+
+| Said | Before | Now |
+| --- | --- | --- |
+| "I'm back from vacation", "Vacation is over", "I'm home again" | A new week of holiday, or nothing | The time away ends today. A later trip stays. Somebody who isn't away is told so, and nothing changes |
+| "I'm on vacation, back on Sunday" | A holiday that starts on Sunday | Away from today until Sunday, the day of the journey included |
+| "I'm back in the gym" | A finished back workout | Asks what was trained |
+| "The gym closes at 9 tonight" | No gym all day | Asks how many minutes there are |
+| "Film instead of practice on Thursday" | Practice on Thursday | No practice on Thursday |
+
+Coming home never lifts a head-injury pause or a sick day. Somebody marked as sick is pointed to "I feel better" on Home, a button that works in every
+language. "I'm back from the flu" counts as feeling better: this is health reading and needs Jacob's recorded OK before master, like the pain changes.
+
+Checked: 1,285 engine tests on Linux, the pain sentences read exactly as before. The stored days away have an app test that runs on the Mac only. Not seen in
+pictures yet. The sentences are our own, not athletes'. After Undo the away reminders that were cancelled don't come back.
+
 ## Known limits
 
 - Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page with the days now says where the other sport's days go.

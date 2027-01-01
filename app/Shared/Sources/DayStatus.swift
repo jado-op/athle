@@ -48,6 +48,8 @@ public enum DayStatus: String, CaseIterable, Codable, Sendable, Identifiable {
 
     /// Whether workouts are planned and reminded as usual.
     public var trainsAsPlanned: Bool { self == .active }
+    /// On holiday or travelling.
+    public var isAway: Bool { self == .holiday || self == .travel }
 
     /// The day types an athlete picks from. A head injury isn't a kind of
     /// day — it's reported in the Safety Center, which pauses training.
@@ -196,6 +198,23 @@ public enum DayStatusStore {
         let until = days.flatMap { calendar.date(byAdding: .day, value: max(0, $0 - 1), to: today) }
         stored = Stored(status: status, until: until, from: today, illness: noted)
         StreakFreeze.protect(today, calendar: calendar)
+    }
+
+    /// Home from a holiday or a trip: today and the rest of the days away in one go are normal again, also those told ahead.
+    /// A later trip stays. The days that aren't away any more (none: the athlete wasn't away).
+    @discardableResult
+    public static func comeHome(now: Date = .now, calendar: Calendar = .current) -> [Date] {
+        guard status(on: now, calendar: calendar).isAway else { return [] }
+        let today = calendar.startOfDay(for: now)
+        var days: [Date] = []
+        for offset in 0..<60 {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: today), status(on: day, calendar: calendar).isAway else { break }
+            days.append(day)
+        }
+        guard let last = days.last else { return [] }
+        planned = planned.filter { !$0.status.isAway || calendar.startOfDay(for: $0.from) > last || calendar.startOfDay(for: $0.until) < today }
+        set(.active, days: nil, now: now, calendar: calendar)
+        return days
     }
 
     /// Being sick today, chosen or told ahead: since when and until when.

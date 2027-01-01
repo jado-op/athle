@@ -1290,6 +1290,7 @@
 "Back flat against a wall, thighs parallel to the floor, knees over ankles." = "Schiena piatta contro un muro, cosce parallele al pavimento, ginocchia sopra le caviglie.";
 "Back from being sick" = "Di ritorno dalla malattia";
 "Back from the lighter week: your last normal weight." = "Di ritorno dalla settimana più leggera: il tuo ultimo peso normale.";
+"Back home" = "Di nuovo a casa";
 "Back squat" = "Back squat";
 "Back to games" = "Di nuovo alle partite";
 "Back to my first plan" = "Torna al mio primo piano";
@@ -8267,8 +8268,10 @@
 "You're in %@." = "Sei in %@.";
 "You're in." = "Ci sei dentro.";
 "You're just back from being sick, so today is easy movement." = "Sei appena guarito, quindi oggi movimento leggero.";
+"You're marked as sick. Once you're well, tap “I feel better” on Home." = "Risulti malato. Quando stai bene, tocca «Sto meglio» nella Home.";
 "You're more than your sport" = "Sei più del tuo sport";
 "You're not at the gym, so it needs nothing." = "Non sei in palestra, quindi non serve niente.";
+"You're not marked as away. Nothing to change." = "Non risulti in viaggio. Non cambia nulla.";
 "You're not marked as sick. Nothing to change." = "Non risulti malato. Non cambia nulla.";
 "You're not signed in on this phone" = "Non hai effettuato l'accesso su questo telefono";
 "You're not sure if you're ill, so today stays light." = "Non sai se stai male, quindi oggi resta leggero.";
@@ -8541,6 +8544,7 @@
 "Your normal is the middle of your last 28 nights. Short means at least an hour less." = "Il tuo normale è il valore centrale delle ultime 28 notti. Corta vuol dire almeno un'ora in meno.";
 "Your normal is the middle of your last 4 weeks, on one watch. It needs 14 nights." = "Il tuo normale è il valore centrale delle ultime 4 settimane, con un solo orologio. Servono 14 notti.";
 "Your normal is what counts." = "Conta la tua normalità.";
+"Your normal workouts are back from today." = "I tuoi allenamenti normali riprendono da oggi.";
 "Your other sports" = "I tuoi altri sport";
 "Your own nights are the best test." = "Le tue notti sono il test migliore.";
 "Your own nights are the test." = "Le tue notti sono il test.";
