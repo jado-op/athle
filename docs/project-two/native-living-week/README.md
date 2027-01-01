@@ -500,6 +500,20 @@ saving?". One shared piece, `AskToSave`, carries it. In the practice log, pickin
 neither sport has a log that day; only the sport's own words go. Test: `PracticeLogDraftTests.testAnotherSportKeepsWhatWasSaid`.
 Setup and Tell ATHLE already kept what was written. Not seen on a phone yet: these three pages.
 
+### "I'm so nervous": an answer, not a question back (1 January 2027)
+
+Nerves before a race, a coach who shouted, a place on the bench: an athlete writes that into the one field that says "Tell ATHLE", and was asked
+"What does it change?". Most of the time it changes nothing. Now one calm sentence answers, it says that the plan stays as it is, and three things
+that are already in the app stand below it: the breathing exercise (nerves and stress), one short lesson, and "Need to talk to someone?".
+
+- Nothing is stored, nothing goes to the twin, the plan doesn't move. ATHLE doesn't guess what somebody should feel or do about it.
+- Whatever else the message says is read as always: "I'm nervous about tomorrow's game" still offers the game, pain stays pain, "too stressed to
+  train today" gets the question about less today, and "I want to be less nervous" is saved as a goal.
+- Only the athlete's own feeling counts ("my brother is nervous" doesn't). Seven languages; the word list has version 6.
+- Sadness that lasts ("sad all the time", "sad for weeks") and "I hate my life" open "Need to talk to someone?" at once. **Safety content: needs
+  Jacob's recorded OK before master.**
+- Tests: `TellPageTests.testAFeelingGetsACalmAnswerAndChangesNothing`, `testAFeelingNeverHidesWhatElseWasSaid`. Not seen on a phone yet.
+
 ## Finish is the end, not the answer after it (1 January 2027)
 
 After Finish comes "How hard was the workout?". Until now the workout was only saved with the answer (or Skip). Whoever put the phone into the
