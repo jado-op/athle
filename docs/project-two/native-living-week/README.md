@@ -494,6 +494,11 @@ same page with the answers in place, and Back still leads to every one of them.
 The workout editor threw every change away on ✕ or a swipe, without a word. With something changed it now asks "Save this
 first?", like the pain page; with nothing changed it just closes.
 The form for a game's result does the same. Adding a game stays as it was: two taps, nothing much to lose.
+So do three more pages that lost everything the same way: changing a workout already done, the practice log with its note, and the
+season review. With something still missing for a save (the practice log needs "How hard?") the question is "Close without
+saving?". One shared piece, `AskToSave`, carries it. In the practice log, picking the other sport no longer empties the form when
+neither sport has a log that day; only the sport's own words go. Test: `PracticeLogDraftTests.testAnotherSportKeepsWhatWasSaid`.
+Setup and Tell ATHLE already kept what was written. Not seen on a phone yet: these three pages.
 
 ## Finish is the end, not the answer after it (1 January 2027)
 
