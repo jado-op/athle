@@ -1284,6 +1284,7 @@ struct HomeView: View {
         case "history": open(.history)
         case "safety": open(.help)
         case "seasonReview": open(.season)
+        case "practice": open(.practice(.now))
         case "tournament": open(.travelTips)
         case "dayStatus", "todayPlan": doors?.change()
         case "preview": perform(.seeExercises)

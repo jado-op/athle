@@ -130,14 +130,71 @@ final class UnfinishedAnswersUITests: XCTestCase {
         name.tap()
         name.typeText(" A")
 
-        // The page below has its own ✕: the editor's is the one that can be tapped.
-        let close = app.buttons.matching(identifier: "Close").allElementsBoundByIndex.last { $0.isHittable }
-        XCTAssertNotNil(close, "the editor has no ✕")
-        close?.tap()
+        closeTop(app)
         let leave = app.buttons["Don't save"].firstMatch
         XCTAssertTrue(leave.waitForExistence(timeout: 10), "the change is thrown away without asking")
         screenshot(app, "editor-asks")
         leave.tap()
         XCTAssertTrue(name.waitForNonExistence(timeout: 10), "the editor stays open")
+    }
+
+    /// The pages that change something already logged, or look back, ask the same way.
+    func testLoggedThingsAskBeforeTheyClose() {
+        // A past workout, five minutes longer.
+        var app = open("history")
+        let pencil = app.buttons["Edit this workout"].firstMatch
+        waits(for: pencil, 40, app, "no past workout can be edited")
+        pencil.tap()
+        let more = app.buttons["Increase minutes"].firstMatch
+        waits(for: more, 15, app, "the workout's form doesn't open")
+        // Unchanged, it just closes.
+        closeTop(app)
+        XCTAssertTrue(more.waitForNonExistence(timeout: 10), "an unchanged workout asks or stays open")
+        tapWhenFree(pencil)
+        waits(for: more, 15, app, "the workout's form doesn't open again")
+        more.tap()
+        closeTop(app)
+        waits(for: app.buttons["Don't save"].firstMatch, 10, app, "the changed workout is thrown away without asking")
+        screenshot(app, "past-workout-asks")
+        app.buttons["Don't save"].firstMatch.tap()
+        XCTAssertTrue(more.waitForNonExistence(timeout: 10), "the workout's form stays open")
+
+        // A practice without "How hard?" can't be saved yet: only closing is offered.
+        app = open("practice")
+        let longer = app.buttons["Increase minutes"].firstMatch
+        waits(for: longer, 40, app, "the practice log doesn't open")
+        longer.tap()
+        closeTop(app)
+        waits(for: app.buttons["Don't save"].firstMatch, 10, app, "the practice log is thrown away without asking")
+        screenshot(app, "practice-log-asks")
+        app.buttons["Don't save"].firstMatch.tap()
+        XCTAssertTrue(longer.waitForNonExistence(timeout: 10), "the practice log stays open")
+
+        // The season looked back on.
+        app = open("seasonReview")
+        let team = app.buttons["My team"].firstMatch
+        waits(for: team, 40, app, "the season review doesn't ask")
+        for _ in 0..<6 where !team.isHittable { app.swipeUp() }
+        team.tap()
+        closeTop(app)
+        waits(for: app.buttons["Don't save"].firstMatch, 10, app, "the season review is thrown away without asking")
+        screenshot(app, "season-review-asks")
+        app.buttons["Don't save"].firstMatch.tap()
+        XCTAssertTrue(team.waitForNonExistence(timeout: 10), "the season review stays open")
+    }
+
+    private func open(_ sheet: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.terminate()
+        app.launchArguments = ["-demoData", "-demoWell", "-AppleLanguages", "(en)", "-ui.language", "en", "-tab", "today", "-sheet", sheet]
+        app.launch()
+        return app
+    }
+
+    /// The ✕ of the page on top: one below it may have its own.
+    private func closeTop(_ app: XCUIApplication) {
+        let close = app.buttons.matching(identifier: "Close").allElementsBoundByIndex.last { $0.isHittable }
+        XCTAssertNotNil(close, "the page has no ✕")
+        close?.tap()
     }
 }
