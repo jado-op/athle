@@ -7074,6 +7074,7 @@
 "This is me right now: someone to talk to" = "Sono io adesso: qualcuno con cui parlare";
 "This is my" = "Questo è il mio";
 "This is the time for longer gym sessions, more sets, and building strength, power and fitness — usually three sessions a week with real progression." = "È il momento per sessioni di palestra più lunghe, più serie e per costruire forza, potenza e condizione, di solito tre sessioni a settimana con vera progressione.";
+"This isn't a gym workout, so what it trains can't be picked." = "Non è un workout in palestra, quindi non puoi scegliere cosa allena.";
 "This isn't right for me." = "Per me non è così.";
 "This lesson is being reviewed" = "Questa lezione è in verifica";
 "This morning" = "Stamattina";
@@ -7785,6 +7786,7 @@
 "What your coach sees" = "Cosa vede il tuo allenatore";
 "What your resting heart rate tells you" = "Che cosa ti dice il battito a riposo";
 "What your watch tells you" = "Che cosa ti dice l'orologio";
+"What your workout trains today." = "Cosa allena il tuo workout oggi.";
 "What's a fair swap for a back squat?" = "Qual è una sostituzione equa dello squat?";
 "What's different this morning?" = "Cosa è diverso stamattina?";
 "What's different today?" = "Cosa cambia oggi?";
@@ -8396,6 +8398,7 @@
 "Your check-ins, workouts and sets, practice logs, games, sports, pain reports and why each day's plan looked as it did, in a file you own. Not in the file: reflections, results, push-ups and your twin." = "I tuoi check-in, allenamenti e serie, registri degli allenamenti di squadra, partite, sport, segnalazioni di dolore e perché ogni piano giornaliero era così, in un file tuo. Non nel file: riflessioni, risultati, flessioni e il tuo gemello.";
 "Your chest has hurt on and off since %@." = "Il petto ti fa male a tratti dal %@.";
 "Your chest hurt again: %@." = "Il petto ti ha fatto di nuovo male: %@.";
+"Your choice: %@." = "La tua scelta: %@.";
 "Your coach" = "Il tuo allenatore";
 "Your coach can't read your mind" = "Il tuo allenatore non può leggerti nel pensiero";
 "Your coach gives it to you. It's 6 letters and numbers." = "Te lo dà il tuo allenatore. Sono 6 lettere e numeri.";

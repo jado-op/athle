@@ -179,6 +179,8 @@ public enum TellPage {
                 for day in days(from, count) {
                     if world.busy.contains(day) { say(tr("\(words.When(day)) is already a day off.")) } else { out.rows.append(.busy(from: day, days: 1)) }
                 }
+            // Nothing planned that day: there is nothing to train instead.
+            case .focus(let day, _) where world.noWorkout.contains(calendar.startOfDay(for: day)): say("No workout today.")
             case .wellAgain where world.paused:
                 say("Training stays paused until a doctor clears you")
             case .wellAgain where !world.sick:
@@ -225,7 +227,7 @@ public enum TellPage {
         guard !held, !rows.isEmpty, !reading.emergency, !reading.support, reading.safety == nil, !reading.proposals.contains(where: unwell) else { return false }
         return rows.allSatisfy { row in
             switch row {
-            case .practice, .time, .noGym, .busy, .competition, .competitionOff: true
+            case .practice, .time, .noGym, .busy, .competition, .competitionOff, .focus: true
             case .equipment(_, let days, _): days == 1
             default: false
             }
@@ -388,6 +390,7 @@ public enum TellPage {
             case .result(_, let outcome, let score, let placement, let rating):
                 return CompetitionResult(id: "", outcome: CompetitionResult.Outcome(rawValue: outcome) ?? .win, placement: placement, score: score, rating: rating ?? 0).summary
             case .busy: return "Day off"
+            case .focus(_, let focus): return focus.title
             case .pushUps(_, let count): return tr("\(count) push-ups")
             case .competitionOff: return tr("Remove: \(Event)")
             case .wellAgain: return "Feeling better"
@@ -407,7 +410,7 @@ public enum TellPage {
                 return tr("week of \(day(monday))")
             case .dayStatus(_, let from, let count), .noGym(let from, let count), .practice(let from, let count, _), .equipment(let from, let count, _), .busy(let from, let count): return span(from, count)
             case .season(_, let date), .fatigue(let date, _, _), .training(let date, _, _), .gameReport(let date, _, _), .workout(let date, _, _, _, _, _), .time(let date, _),
-                 .result(let date, _, _, _, _), .pushUps(let date, _), .competitionOff(let date): return when(date)
+                 .result(let date, _, _, _, _), .pushUps(let date, _), .competitionOff(let date), .focus(let date, _): return when(date)
             case .practiceDays(let weekdays):
                 let symbols = calendarSymbols
                 return weekdays.sorted { ($0 + 5) % 7 < ($1 + 5) % 7 }.compactMap { symbols.indices.contains($0 - 1) ? symbols[$0 - 1] : nil }.joined(separator: ", ")
@@ -449,6 +452,7 @@ public enum TellPage {
             case .time(_, let minutes): return minutes >= 90 ? "Room for the full workout." : "Your workout fits that time."
             case .result: return tr("Saved with your \(event) results.")
             case .busy: return "Workouts move to other days."
+            case .focus: return "What your workout trains today."
             case .pushUps: return "Added to your push-ups."
             case .competitionOff: return "The days around it train normally again."
             case .wellAgain: return "Easy first days. Still feeling off? Rest longer."

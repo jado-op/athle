@@ -502,6 +502,53 @@ public enum TellGuard {
             && !matches(withoutLeftOut(sentence), #"\b(did|trained|hit|lifted|finished|trainiert|gemacht)\b"#)
     }
 
+    /// What the workout should train instead: "no legs today" and "can I do upper body" both mean upper body. Only a wish for
+    /// what comes, never a report, and only parts a gym workout can be picked by. "No squats" is one exercise, so it isn't read.
+    /// Each part between commas on its own ("no legs please, only 30 minutes"); two different wishes are not guessed between.
+    static func focusWanted(_ sentence: String) -> GymFocus? {
+        let parts = sentence.replacingOccurrences(of: #"\b(and|so|(?<!anything )(?<!everything )but|und|also|aber)\b"#, with: ",", options: .regularExpression).split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        let wishes = Set(parts.compactMap(focusWish))
+        // "No legs and arms", "no legs, no chest": more than one part, so nothing is picked for them.
+        let more = parts.contains {
+            focusWish($0) == nil && matches($0, #"^(no |not |keine?n? )?(the |my )?(legs?|arms?|chest|back|shoulders|push|pull|core|abs|upper body|lower body|beine|arme|brust|rücken|schultern|bauch|oberkörper)( today| please| heute)*$"#)
+        }
+        return wishes.count == 1 && !more ? wishes.first : nil
+    }
+
+    /// "My legs are dead, can I do upper body?": said as a question, meant as a wish for today.
+    static func asksForFocus(_ sentence: String) -> Bool {
+        matches(sentence, #"^(.*, ?(so |also |dann )?)?(can i|can we|could i|could we|kann ich|könnte ich) "#) && focusWanted(sentence) != nil
+    }
+
+    private static func focusWish(_ sentence: String) -> GymFocus? {
+        guard !matches(sentence, #"\b(did|done|was|were|had|trained|finished|yesterday|practice|game|match|race|coach|gestern|war|hatte|gemacht|trainiert|spiel|rennen|every|always|never|immer|nie|jeden|week|weeks|woche)\b"#) else { return nil }
+        let legs = "(legs?|leg day|leg workout|leg training|lower body|beine|beintag|beintraining|unterkörper)"
+        let upper = "(upper body|upper body day|oberkörper|oberkörpertraining)"
+        let start = #"^(.*\b(and|but|so|then|und|aber|dann|also) |)(please |bitte |maybe |just |vielleicht |einfach )*"#
+        let end = "( day| workout)?( on| am| next)?( " + weekday + "| tomorrow| morgen| today| tonight| please| this time| for today| for once| heute| bitte| mal| diesmal)*$"
+        let day = "(heute |bitte |diesmal |mal )*"
+        func leavesOut(_ part: String) -> Bool {
+            matches(sentence, start + "(today |heute |bitte |can we |can i |could i |could we |i want to |i'd like to |i'll |let's |lass |lieber )*(no|not|skip|without|kein|keine|ohne)( more| the)? " + part + end)
+                || matches(sentence, "\\b(don't|dont|do not|can't|cant|cannot|rather not|won't) (really |feel like |want to |want |wanna |like to )*(do |doing |train |training |hit |hitting )?(the )?" + part + end)
+                || matches(sentence, "\\b(anything|everything|all) (but|except) " + part + end)
+                || matches(sentence, "\\b(will|möchte|mag|kann) (ich )?" + day + "(keine?|nicht) " + part + "( machen| trainieren)?" + end)
+                || matches(sentence, "\\b(alles )?(außer|bloß keine|kein bock auf|keine lust auf|null bock auf) " + part + "( machen| trainieren)?" + end)
+        }
+        if leavesOut(legs) { return .upper }
+        if leavesOut(upper) { return .lower }
+        let wants = start + "(today |heute )?(can (i|we) (please |just )?(do|train|hit|work) |could (i|we) (do|train|hit) |(i'd|i would|i) (much |really |just )?(rather|prefer to|prefer|like to|want to|wanna|want)( just)? (do |train |hit |work )?|let's (do|train|hit) |make it |switch to |change (it|today) to |kann ich |lass uns |ich (will|möchte|würde|mache|trainiere) |lieber )" + day + "(lieber |gerne |gern )?(my |an? )?"
+        let instead = "( day| workout)?( on| am| next)?( " + weekday + "| tomorrow| morgen)?" + #"( instead| today| tonight| please| for today| heute| bitte| stattdessen| lieber| machen| trainieren)*( (instead of|not|statt|anstatt|rather than) \w+( \w+)?)?( today| please| heute)*$"#
+        let parts: [(GymFocus, String)] = [
+            (.upper, "(upper body|upper|arms|arm|chest|back|shoulders|oberkörper|arme|brust|rücken|schultern)"),
+            (.lower, legs), (.core, "(core|abs|bauch|rumpf)"), (.full, "(full body|whole body|ganzkörper|ganzkörpertraining)")
+        ]
+        for (focus, part) in parts where matches(sentence, wants + part + instead)
+            || matches(sentence, #"^(maybe|vielleicht|rather|lieber) (just |only |nur |do |train )*"# + part + instead)
+            || matches(sentence, start + part + "( day| workout)?( instead| statt| anstatt| stattdessen| lieber)( of)?( \\w+( body)?)?( today| please| heute| bitte)*$") { return focus }
+        return nil
+    }
+
     /// "Move today's workout to tomorrow", "I'll train tomorrow instead": the day it can't happen, in the athlete's words. The
     /// planner looks for the next free day itself, and the preview shows which one it is. nil: nothing like that was said.
     static func workoutLeaves(_ sentence: String) -> String? {
@@ -683,6 +730,7 @@ public enum TellGuard {
         let text = sentence as NSString
         guard let regex = pattern(#",\s+(?:and |but |und |aber |also |y |pero |because |weil |denn |then |dann |danach |after that |so )?|\s+(?:and|but|so|because|then|while|und|aber|also|weil|denn|dann|pero|y)\s+"#) else { return [sentence] }
         var parts: [String] = [], joins: [String] = [], from = 0
+        let wishes = focusWanted(sentence) != nil
         for match in regex.matches(in: sentence, range: NSRange(location: 0, length: text.length)) {
             let left = text.substring(with: NSRange(location: from, length: match.range.location - from))
             let rest = text.substring(from: match.range.location + match.range.length)
@@ -695,7 +743,9 @@ public enum TellGuard {
             }
             let right = firstClause(rest)
             // "Dry land was brutal and I have 20 minutes left": what somebody has left is always its own thing.
-            guard namesOwnThing(left) && namesOwnThing(right) || twoWorkouts(left, right) || saysTimeLeft(right), !isOneLength(left, rest), !sharesTheDay(left, right),
+            // "Game tomorrow, no legs today", "20 minutes and no legs": what the workout should train is its own thing.
+            let wish = wishes && (focusWish(left) != nil || focusWish(right) != nil)
+            guard namesOwnThing(left) && namesOwnThing(right) || twoWorkouts(left, right) || saysTimeLeft(right) || wish, !isOneLength(left, rest), !sharesTheDay(left, right),
                   !(TellParser.mentionsNoGym(left) && saysADay(left) && !saysADay(right) && matches(right, #"\b(on holiday|on vacation|vacation|away|travell?ing|traveling|urlaub|verreist|unterwegs)\b"#)) else { continue }
             joins.append(text.substring(with: match.range))
             parts.append(left)

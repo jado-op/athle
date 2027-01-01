@@ -7074,6 +7074,7 @@
 "This is me right now: someone to talk to" = "Sou eu agora: alguém para conversar";
 "This is my" = "Este é o meu";
 "This is the time for longer gym sessions, more sets, and building strength, power and fitness — usually three sessions a week with real progression." = "Este é o momento para sessões de academia mais longas, mais séries e para construir força, potência e condicionamento — geralmente três sessões por semana com progressão real.";
+"This isn't a gym workout, so what it trains can't be picked." = "Este não é um treino de academia, então não dá para escolher o que ele trabalha.";
 "This isn't right for me." = "Isso não vale para mim.";
 "This lesson is being reviewed" = "Esta lição está em revisão";
 "This morning" = "Esta manhã";
@@ -7785,6 +7786,7 @@
 "What your coach sees" = "O que seu treinador vê";
 "What your resting heart rate tells you" = "O que a frequência cardíaca em repouso diz";
 "What your watch tells you" = "O que o seu relógio diz";
+"What your workout trains today." = "O que seu treino trabalha hoje.";
 "What's a fair swap for a back squat?" = "Qual é uma troca justa para o agachamento livre?";
 "What's different this morning?" = "O que está diferente esta manhã?";
 "What's different today?" = "O que mudou hoje?";
@@ -8396,6 +8398,7 @@
 "Your check-ins, workouts and sets, practice logs, games, sports, pain reports and why each day's plan looked as it did, in a file you own. Not in the file: reflections, results, push-ups and your twin." = "Seus check-ins, treinos e séries, registros de prática, jogos, esportes, relatos de dor e por que cada plano do dia foi assim, em um arquivo que é seu. Não inclui: reflexões, resultados, flexões e seu gêmeo.";
 "Your chest has hurt on and off since %@." = "Seu peito dói de vez em quando desde %@.";
 "Your chest hurt again: %@." = "Seu peito doeu de novo: %@.";
+"Your choice: %@." = "Sua escolha: %@.";
 "Your coach" = "Seu treinador";
 "Your coach can't read your mind" = "Seu treinador não lê mentes";
 "Your coach gives it to you. It's 6 letters and numbers." = "Seu treinador te dá. São 6 letras e números.";

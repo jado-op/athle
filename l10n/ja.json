@@ -11144,5 +11144,8 @@
  "See how the day would look": "その日がどうなるか見る",
  "Your plan stays as it is. Once you know, tell ATHLE.": "プランはそのままです。わかったらATHLEに伝えてください。",
  "Only %@ min": "%@分だけ",
- "What would help?": "どうしますか？"
+ "What would help?": "どうしますか？",
+ "Your choice: %@.": "あなたの選択：%@。",
+ "What your workout trains today.": "今日のワークアウトで鍛える部位。",
+ "This isn't a gym workout, so what it trains can't be picked.": "これはジムのワークアウトではないため、鍛える部位は選べません。"
 }

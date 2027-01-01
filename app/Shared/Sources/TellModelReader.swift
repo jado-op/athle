@@ -197,7 +197,7 @@ enum TellModelReader {
             case .time where !out.contains(where: { if case .time = $0 { true } else { false } }): out.append(proposal)
             case .result where !out.contains(where: { if case .result = $0 { true } else { false } }): out.append(proposal)
             // Kinds only the rules read (days off, push-ups, a cancelled competition, well again): always kept.
-            case .busy, .pushUps, .competitionOff, .wellAgain, .gameReport, .fatigueOver: if !out.contains(proposal) { out.append(proposal) }
+            case .busy, .focus, .pushUps, .competitionOff, .wellAgain, .gameReport, .fatigueOver: if !out.contains(proposal) { out.append(proposal) }
             default: break
             }
         }
@@ -239,7 +239,7 @@ enum TellModelReader {
             case .gameDay: !seen.contains { if case .competition = $0 { true } else { false } }
             case .seasonDay: !seen.contains { if case .season = $0 { true } else { false } }
             case .headHit: true
-            case .lessToday: !seen.contains { switch $0 { case .time, .busy, .dayStatus, .headKnock, .fatigue: true; default: false } }
+            case .lessToday: !seen.contains { switch $0 { case .time, .busy, .dayStatus, .headKnock, .fatigue, .focus: true; default: false } }
             }
         }
         result.needs = rules.needs.filter { need in

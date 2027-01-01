@@ -1132,6 +1132,7 @@ struct TellView: View {
         case .time(let date, let minutes): each(date, 1, .minutes(minutes))
         case .noGym(let from, let days): each(from, days, .noGym)
         case .busy(let from, let days): each(from, days, .cantTrain)
+        case .focus(let date, let focus): each(date, 1, .focus(focus))
         case .equipment(let from, let days, let tags) where days == 1: each(from, 1, .equipment(tags))
         case .competition(let date, let kind, let note, let hasTime):
             each(date, 1, .game(.init(kind: (kind == .game ? CompetitionKind.game : kind == .tournament ? .tournament : .meet).rawValue,
@@ -1292,6 +1293,8 @@ struct TellView: View {
                 continue
             case .time(let date, let minutes):
                 DayChanges.apply(DayChange(.minutes(minutes), day: date, source: .tellATHLE), calendar: calendar)
+            case .focus(let date, let focus):
+                DayChanges.apply(DayChange(.focus(focus), day: date, source: .tellATHLE), calendar: calendar)
             case .busy(let from, let days):
                 for offset in 0..<max(1, min(days, 31)) {
                     if let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)),

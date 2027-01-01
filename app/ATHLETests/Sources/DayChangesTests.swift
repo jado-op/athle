@@ -153,6 +153,44 @@ final class DayChangesTests: XCTestCase {
         }
     }
 
+    /// "No legs today": the gym workout trains something else, looked at before it is saved, and Undo brings the old one back.
+    func testAnotherFocusIsSeenKeptAndTakenBack() async throws {
+        let library = try library(), athlete = try athlete(), today = day(0)
+        // A normal gym day: no practice today, practice on the other days.
+        PracticeSchedule.weekdays = Set(1...7).subtracting([calendar.component(.weekday, from: today)])
+        let usual = plan(athlete, library), before = stored()
+        var seen: [GymFocus: DayChanges.Preview] = [:]
+        for focus in GymFocus.choices { seen[focus] = await DayChanges.preview([DayChange(.focus(focus), day: today)], athlete: athlete, catalogue: library) }
+        XCTAssertEqual(stored(), before, "looking saves nothing")
+        try XCTSkipIf(seen[.upper]?.after.day(today)?.workout?.focus == nil, "no gym workout today")
+        for (focus, shown) in seen { XCTAssertEqual(shown.after.day(today)?.workout?.focus, focus) }
+        func legs(_ focus: GymFocus) -> Int {
+            (seen[focus]?.after.day(today)?.workout?.exercises ?? []).filter { $0.counts && ["squat", "hinge", "unilateral-lower"].contains(library.item($0.slug)?.planProfile.pattern ?? "") }.count
+        }
+        XCTAssertLessThan(legs(.upper), legs(.lower), "an upper-body day has as much leg work as a leg day")
+
+        let shown = try XCTUnwrap(seen.values.first { !$0.changesNothing })
+        guard case .focus(let wanted)? = shown.changes.first?.what else { return XCTFail("the change got lost") }
+        let outcome = await DayChanges.confirm(shown, athlete: athlete, catalogue: library)
+        XCTAssertEqual(outcome, .kept)
+        XCTAssertEqual(plan(athlete, library).day(today)?.workout?.focus, wanted)
+        XCTAssertFalse(GymChoiceStore.pickedOnGymPage(on: today, calendar: calendar), "said in words: nobody went to the gym page")
+        XCTAssertTrue(DayChanges.undo(try XCTUnwrap(DayChanges.last), athlete: athlete))
+        XCTAssertNil(GymChoiceStore.choice(on: today, calendar: calendar))
+        XCTAssertEqual(plan(athlete, library), usual)
+    }
+
+    /// The length picked on the gym page stays when only the focus is told, and Undo puts the whole pick back.
+    func testAToldFocusKeepsThePickedLength() throws {
+        _ = try athlete()
+        GymChoiceStore.save(.init(focus: .lower, length: .quick), on: day(0), calendar: calendar)
+        DayChanges.keep([DayChange(.focus(.upper), day: day(0))])
+        XCTAssertEqual(GymChoiceStore.choice(on: day(0), calendar: calendar), .init(focus: .upper, length: .quick))
+        DayChanges.takeBack(try XCTUnwrap(DayChanges.last))
+        XCTAssertEqual(GymChoiceStore.choice(on: day(0), calendar: calendar), .init(focus: .lower, length: .quick))
+        XCTAssertTrue(GymChoiceStore.pickedOnGymPage(on: day(0), calendar: calendar))
+    }
+
     // MARK: 16 · looking saves nothing
 
     func testAPreviewSavesNothingAndGivesTheSameAnswerTwice() async throws {

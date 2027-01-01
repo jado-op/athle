@@ -144,6 +144,29 @@ enum GymChoiceStore {
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
     }
 
+    /// What was told for that day ("no legs today"), kept next to a length already picked. It says nothing about where they
+    /// train, unlike a pick on the gym page.
+    static func tell(_ focus: GymFocus, on date: Date, calendar: Calendar = .current) {
+        let length = choice(on: date, calendar: calendar)?.length
+        kept = ([DayKey.of(date, calendar: calendar), focus.rawValue] + (length.map { ["\($0.rawValue)"] } ?? []) + [toldMark]).joined(separator: "|")
+    }
+
+    private static let toldMark = "told"
+    /// Picked on the gym page that day, so the athlete is going there.
+    static func pickedOnGymPage(on date: Date, calendar: Calendar = .current) -> Bool {
+        choice(on: date, calendar: calendar) != nil && kept?.hasSuffix("|" + toldMark) != true
+    }
+
+    /// The choice as it is stored, for the undo.
+    static var kept: String? {
+        get { UserDefaults.day.string(forKey: key) }
+        set { UserDefaults.day.set(newValue, forKey: key) }
+    }
+    /// The same, only when it is about that day.
+    static func kept(on date: Date, calendar: Calendar = .current) -> String? {
+        choice(on: date, calendar: calendar) == nil ? nil : kept
+    }
+
     /// The length the athlete picked last time (nil: never picked).
     static var lastLength: GymLength? {
         let raw = UserDefaults.day.integer(forKey: lengthKey)

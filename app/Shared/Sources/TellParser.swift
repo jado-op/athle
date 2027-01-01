@@ -44,6 +44,8 @@ public enum TellParser {
         case result(day: Date, outcome: String, score: String?, placement: Int?, rating: Int?)
         /// Days the athlete can't train at all (busy, a family day, "rest day tomorrow"): `BusyDays`.
         case busy(from: Date, days: Int)
+        /// What today's workout should train instead ("no legs today", "can I do upper body").
+        case focus(day: Date, GymFocus)
         /// Push-ups done on a day, for the push-up counter.
         case pushUps(day: Date, count: Int)
         /// A competition on that day is off (cancelled, called off, postponed).
@@ -243,7 +245,7 @@ public enum TellParser {
             // "Guten Morgen", "good morning": a greeting, never "tomorrow".
             let sentence = withoutGreetings(raw.replacingOccurrences(of: questionMark, with: "").trimmingCharacters(in: .whitespaces))
             guard !sentence.isEmpty else { continue }
-            guard questionsChangeNothing, isQuestion(tokens(sentence), asked: asked) else {
+            guard questionsChangeNothing, isQuestion(tokens(sentence), asked: asked), !TellGuard.asksForFocus(sentence) else {
                 let clauses = TellGuard.clauses(sentence)
                 sentences += clauses
                 sameSentence += Array(repeating: (sameSentence.last ?? 0) + 1, count: clauses.count)
@@ -570,7 +572,9 @@ public enum TellParser {
             if tired.isEmpty, recovered.isEmpty, let level = tiredAllOver(words, sentence) { ask(.tiredPlace(day: tiredDay, level: level)) }
 
             let practiceHere = practiceChange(words, sentence)
-            let startsOwn = startsOwnWorkout(words, sentence)
+            // "No legs today", "can I do upper body": another workout, never one already done and never the whole day off.
+            let focus = (past ?? today) >= today && !emergency && !condition ? TellGuard.focusWanted(sentence) : nil
+            let startsOwn = focus == nil && startsOwnWorkout(words, sentence)
             // The athlete's own run or lift is a workout, not what practice was like.
             if report, !emergency, !startsOwn || practiceNamed || kindNamed != nil, practiceHere != false, let (qualities, level) = trainingReport(words, sentence) {
                 let day = past ?? today
@@ -686,9 +690,21 @@ public enum TellParser {
 
             // Days with no training at all: "can't train Thursday", "rest day tomorrow", "keine Zeit am Freitag".
             let cannotTrain = containsAny(words, sentence, busyWords) || TellGuard.matches(sentence, #"\b(can't|cannot|kann|können)\b[^,;]{0,40}\b(train|work out|nicht trainieren)\b"#) && !TellGuard.matches(sentence, #"\bkann\b[^,;]*(?<!nicht )\btrainieren\b"#)
-            if !hasStatus, !exams, practiceHere == nil, !report, !condition, cannotTrain || TellGuard.wontTrain(sentence), !TellGuard.matches(sentence, #"\bnot training (that |very |as |so )?(enough|hard|much|well|properly|right|legs|upper|core|my )"#),
+            if !hasStatus, !exams, practiceHere == nil, !report, !condition, focus == nil, cannotTrain || TellGuard.wontTrain(sentence), !TellGuard.matches(sentence, #"\bnot training (that |very |as |so )?(enough|hard|much|well|properly|right|legs|upper|core|my )"#),
                !containsAny(words, sentence, ["yesterday", "last night", "gestern", "vorgestern", "was a rest day", "war ein ruhetag"]) {
                 for span in spans(1) where span.from >= today { result.proposals.append(.busy(from: span.from, days: span.days)) }
+            }
+
+            if let focus {
+                // Only today: for a later day the plan is still made from what happens until then, so it stays said as not used.
+                if range == nil, dayHere.map({ calendar.isDate($0, inSameDayAs: today) }) ?? true {
+                    result.proposals.removeAll { if case .focus = $0 { true } else { false } }
+                    result.proposals.append(.focus(day: today, focus))
+                    understood = true
+                } else {
+                    leave(said)
+                    return
+                }
             }
 
             remember(from: before.0, said: said, corrects: corrects, whole: whole, guessedDays: range == nil && forDays(sentence) == nil)
@@ -1000,8 +1016,12 @@ public enum TellParser {
             if result.proposals.contains(where: { if case .pain = $0 { true } else { false } }) { result.asks.removeAll { if case .painPlace = $0 { true } else { false } } }
             if result.proposals.contains(.headKnock) { result.asks.removeAll { $0 == .headHit } }
             if result.proposals.contains(where: { if case .fatigue = $0 { true } else { false } }) { result.asks.removeAll { if case .tiredPlace = $0 { true } else { false } } }
+            // No training today: nothing to train instead.
+            if result.proposals.contains(where: { switch $0 { case .headKnock, .dayStatus("sick", _, _): true; default: false } }) {
+                result.proposals.removeAll { if case .focus = $0 { true } else { false } }
+            }
             // The answer is known after all: nothing left to ask.
-            let settled = result.proposals.contains { switch $0 { case .time, .busy, .dayStatus, .headKnock, .fatigue: true; default: false } }
+            let settled = result.proposals.contains { switch $0 { case .time, .busy, .dayStatus, .headKnock, .fatigue, .focus: true; default: false } }
             if settled || result.support || result.emergency || result.asks.contains(where: { switch $0 { case .headHit, .tiredPlace: true; default: false } }) { result.asks.removeAll { if case .lessToday = $0 { true } else { false } } }
             if result.proposals.contains(where: { if case .time = $0 { true } else { false } }) { result.needs.removeAll { $0.kind == .minutesNow } }
             if result.proposals.contains(where: { if case .workout = $0 { true } else { false } }) { result.needs.removeAll { $0.kind == .whatWasTrained } }
@@ -1017,7 +1037,7 @@ public enum TellParser {
                 result.proposals.removeAll { proposal in
                     switch proposal {
                     case .practice(let from, _, true): calendar.isDate(from, inSameDayAs: today)
-                    case .training, .workout, .time, .gameReport: true
+                    case .training, .workout, .time, .gameReport, .focus: true
                     case .competition(let date, _, _, _): calendar.isDate(date, inSameDayAs: today)
                     default: false
                     }
@@ -1094,7 +1114,7 @@ public enum TellParser {
         let (from, days): (Date, Int) = switch proposal {
         case .practice(let from, let days, _), .noGym(let from, let days), .busy(let from, let days), .equipment(let from, let days, _): (from, days)
         case .dayStatus(_, let from, let days): (from, days)
-        case .time(let day, _): (day, 1)
+        case .time(let day, _), .focus(let day, _): (day, 1)
         default: (.distantPast, 0)
         }
         let first = calendar.startOfDay(for: from)

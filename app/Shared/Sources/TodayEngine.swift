@@ -124,7 +124,7 @@ enum TodayEngine {
         case .gym?: return false
         case nil:
             // A focus picked on the gym page means the athlete is going there.
-            guard GymChoiceStore.choice(on: date, calendar: calendar) == nil else { return false }
+            guard !GymChoiceStore.pickedOnGymPage(on: date, calendar: calendar) else { return false }
             return StarterRules.startsRightHere(finishedWorkouts: finishedWorkouts(sessions, before: date, calendar: calendar), experience: experience,
                                                 daysSinceJoining: JoinDay.daysSince(joinDay(athlete, calendar: calendar), today: date, calendar: calendar),
                                                 daysToNextGame: daysToNextGame)

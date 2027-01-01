@@ -127,6 +127,16 @@ final class ReviewPicturesUITests: XCTestCase {
             }
             launch(look, tell)
             pages("\(look.name)-8-less", 2)
+            // "No legs today": another workout, seen before it is saved, and the other parts one tap away.
+            if ["en", "de", "en-dark"].contains(look.name) {
+                launch(look, ["-tab", "academy", "-sheet", "tell", "-demo.tellText", look.name == "de" ? "Heute keine Beine" : "No legs today"])
+                pages("\(look.name)-9-legs", 1)
+                let see = app.buttons[look.name == "de" ? "Ansehen, was sich ändert" : "See what changes"].firstMatch
+                XCTAssertTrue(see.exists, "nothing leads to the new workout")
+                if see.exists { see.tap() }
+                Thread.sleep(forTimeInterval: 12)
+                pages("\(look.name)-9-legs-day", 3)
+            }
             guard look.name == "en" else { continue }
             let short = app.buttons["Only 15 min"].firstMatch
             XCTAssertTrue(short.exists, "no short version offered")

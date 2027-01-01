@@ -248,6 +248,8 @@ enum DayChanges {
             equipment(tags, change, day: day, calendar: calendar)
         case .cantTrain:
             if !BusyDays.contains(day, calendar: calendar) { BusyDays.toggle(day, calendar: calendar) }
+        case .focus(let focus):
+            GymChoiceStore.tell(focus, on: day, calendar: calendar)
         case .game(let game):
             guard let athlete else { return }
             DayChoiceStore.told(day, game: true)
@@ -318,12 +320,14 @@ enum DayChanges {
         var busy: Bool
         /// The evening said "Didn't go" (nil: no).
         var skipped: Bool?
+        /// What the gym trains that day, as stored (nil: left to ATHLE, or kept before this was noted).
+        var gym: String?
 
         @MainActor static func now(_ day: String) -> DayState {
             let date = DayChanges.date(day)
             return DayState(day: day, practice: PracticeOverride.hasPractice(on: day), answer: DayChoiceStore.answer(on: date)?.encoded,
                             noGym: NoGymDays.contains(date), busy: BusyDays.contains(date),
-                            skipped: EveningPractice.skipped(on: day, .day) ? true : nil)
+                            skipped: EveningPractice.skipped(on: day, .day) ? true : nil, gym: GymChoiceStore.kept(on: date))
         }
     }
 
@@ -403,6 +407,7 @@ enum DayChanges {
         case .noGym: NoGymDays.contains(change.day)
         case .equipment(let tags): told { $0.kind == .equipment && $0.equipment == tags }
         case .cantTrain: BusyDays.contains(change.day)
+        case .focus(let focus): GymChoiceStore.choice(on: change.day)?.focus == focus
         // Competitions belong to the athlete, not to a day's answers: the undo itself sees whether they changed.
         case .game, .noGame: true
         }
@@ -477,6 +482,7 @@ enum DayChanges {
             if old.answer != new.answer { if now.answer == new.answer { DayChoiceStore.restore(old.answer, forDay: old.day) } else { whole = false } }
             if old.noGym != new.noGym { if now.noGym == new.noGym { NoGymDays.remove(date) } else { whole = false } }
             if old.skipped != new.skipped { if now.skipped == new.skipped { EveningPractice.setSkipped(old.skipped == true, on: old.day, .day) } else { whole = false } }
+            if old.gym != new.gym { if now.gym == new.gym { GymChoiceStore.kept = old.gym } else { whole = false } }
             if old.busy != new.busy { if now.busy == new.busy { BusyDays.toggle(date) } }
         }
         // Time and equipment each on its own: a time said again since doesn't keep "No gym" from being taken back.

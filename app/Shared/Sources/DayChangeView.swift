@@ -184,8 +184,8 @@ struct DayChangeView: View {
                             .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    if let short = tooShort(preview) {
-                        Text(short)
+                    if let honest = tooShort(preview) ?? notPossible(preview) {
+                        Text(honest)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(AppTheme.ink)
                             .fixedSize(horizontal: false, vertical: true)
@@ -276,6 +276,7 @@ struct DayChangeView: View {
         if preview.changesNothing {
             // Never "it fits" about a workout that is longer than the time there is.
             if let minutesSaid, let now, now.minutes > minutesSaid { return tooShort(preview) == nil ? tr("Your plan as it is") : nil }
+            if notPossible(preview) != nil { return tr("Your plan as it is") }
             return tr("It already fits what you said.")
         }
         guard moved else { return tr("Only the days ahead change.") }
@@ -288,6 +289,13 @@ struct DayChangeView: View {
     private func tooShort(_ preview: DayChanges.Preview) -> String? {
         guard todayNote(preview) == nil, let now, let said = now.timeSaid else { return nil }
         return tr("You said \(said) minutes. The shortest useful version takes about \(now.minutes).")
+    }
+
+    /// "No legs" on a day without a gym workout (a run, easy movement before a game): said plainly, never "it already fits".
+    private func notPossible(_ preview: DayChanges.Preview) -> String? {
+        guard todayNote(preview) == nil, let now, now.focus == nil,
+              said.contains(where: { if case .focus = $0.what { calendar.isDate($0.day, inSameDayAs: day) } else { false } }) else { return nil }
+        return tr("This isn't a gym workout, so what it trains can't be picked.")
     }
 
     /// A day that can't move, said before the athlete wonders why.
@@ -304,7 +312,7 @@ struct DayChangeView: View {
     private func spokenPlan(_ preview: DayChanges.Preview) -> String {
         if let missing { return missing }
         let plan = todayNote(preview) ?? ([dayTitle(preview)] + (now.map { [tr("\($0.minutes) min")] } ?? [])).joined(separator: ", ")
-        return [plan, earlierLine(preview), tooShort(preview)].compactMap { $0 }.joined(separator: ". ")
+        return [plan, earlierLine(preview), tooShort(preview) ?? notPossible(preview)].compactMap { $0 }.joined(separator: ". ")
     }
 
     // MARK: The answers
@@ -360,7 +368,9 @@ struct DayChangeView: View {
         for change in said + starting where change.what.isGame && calendar.isDate(change.day, inSameDayAs: day) && !games.contains(change.what) {
             games.append(change.what)
         }
-        let aboutWorkout: [DayChange.What] = [.noGym, .cantTrain]
+        // What to train instead is offered next to what was said, so the answer ATHLE understood can be changed in place.
+        let trains = (said + starting).contains { if case .focus = $0.what { calendar.isDate($0.day, inSameDayAs: day) } else { false } }
+        let aboutWorkout: [DayChange.What] = (trains ? GymFocus.choices.map { .focus($0) } : []) + [.noGym, .cantTrain]
         return [practice?.what ?? .practice(on: !PracticeSchedule.hasPractice(on: day, calendar: calendar))] + games + Array(kit.prefix(1))
             + aboutWorkout.filter { !over || wasSaid($0) }
     }

@@ -7074,6 +7074,7 @@
 "This is me right now: someone to talk to" = "Das bin ich gerade: jemand zum Reden";
 "This is my" = "Das ist mein";
 "This is the time for longer gym sessions, more sets, and building strength, power and fitness — usually three sessions a week with real progression." = "Das ist die Zeit für längere Gym-Einheiten, mehr Sätze und den Aufbau von Kraft, Schnellkraft und Fitness — meist drei Einheiten pro Woche mit echter Steigerung.";
+"This isn't a gym workout, so what it trains can't be picked." = "Das ist kein Gym-Workout, deshalb kannst du nicht wählen, was es trainiert.";
 "This isn't right for me." = "Stimmt für mich nicht.";
 "This lesson is being reviewed" = "Diese Lektion wird geprüft";
 "This morning" = "Heute Morgen";
@@ -7785,6 +7786,7 @@
 "What your coach sees" = "Was dein Coach sieht";
 "What your resting heart rate tells you" = "Was dein Ruhepuls dir sagt";
 "What your watch tells you" = "Was deine Uhr dir sagt";
+"What your workout trains today." = "Das trainiert dein Workout heute.";
 "What's a fair swap for a back squat?" = "Was ist ein fairer Ersatz für Kniebeugen mit der Langhantel?";
 "What's different this morning?" = "Was ist heute Morgen anders?";
 "What's different today?" = "Was ist heute anders?";
@@ -8396,6 +8398,7 @@
 "Your check-ins, workouts and sets, practice logs, games, sports, pain reports and why each day's plan looked as it did, in a file you own. Not in the file: reflections, results, push-ups and your twin." = "Deine Check-ins, Workouts und Sätze, Trainingsprotokolle, Spiele, Sportarten, Schmerzmeldungen und warum jeder Tagesplan so aussah, in einer Datei, die dir gehört. Nicht in der Datei: Rückblicke, Ergebnisse, Liegestütze und dein Twin.";
 "Your chest has hurt on and off since %@." = "Deine Brust tut seit %@ immer wieder weh.";
 "Your chest hurt again: %@." = "Deine Brust hat wieder wehgetan: %@.";
+"Your choice: %@." = "Deine Wahl: %@.";
 "Your coach" = "Dein Coach";
 "Your coach can't read your mind" = "Dein Coach kann keine Gedanken lesen";
 "Your coach gives it to you. It's 6 letters and numbers." = "Deine Trainerin oder dein Trainer gibt ihn dir. Er besteht aus 6 Buchstaben und Zahlen.";

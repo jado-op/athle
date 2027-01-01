@@ -7074,6 +7074,7 @@
 "This is me right now: someone to talk to" = "C'est moi en ce moment : quelqu'un à qui parler";
 "This is my" = "C'est mon";
 "This is the time for longer gym sessions, more sets, and building strength, power and fitness — usually three sessions a week with real progression." = "C'est le moment pour des séances plus longues à la salle, plus de séries, et pour construire force, puissance et condition physique — en général trois séances par semaine avec une vraie progression.";
+"This isn't a gym workout, so what it trains can't be picked." = "Ce n'est pas un workout de musculation, tu ne peux donc pas choisir ce qu'il travaille.";
 "This isn't right for me." = "Ce n'est pas vrai pour moi.";
 "This lesson is being reviewed" = "Cette leçon est en cours de vérification";
 "This morning" = "Ce matin";
@@ -7785,6 +7786,7 @@
 "What your coach sees" = "Ce que ton coach voit";
 "What your resting heart rate tells you" = "Ce que te dit ta fréquence cardiaque au repos";
 "What your watch tells you" = "Ce que te dit ta montre";
+"What your workout trains today." = "Ce que ton workout travaille aujourd'hui.";
 "What's a fair swap for a back squat?" = "Quel est un bon remplacement du squat arrière ?";
 "What's different this morning?" = "Qu'est-ce qui est différent ce matin ?";
 "What's different today?" = "Qu'est-ce qui change aujourd'hui ?";
@@ -8396,6 +8398,7 @@
 "Your check-ins, workouts and sets, practice logs, games, sports, pain reports and why each day's plan looked as it did, in a file you own. Not in the file: reflections, results, push-ups and your twin." = "Tes bilans, séances et séries, journaux d'entraînement, matchs, sports, signalements de douleur et pourquoi chaque plan du jour était ainsi, dans un fichier qui t'appartient. Pas dans le fichier : bilans du soir, résultats, pompes et ton jumeau.";
 "Your chest has hurt on and off since %@." = "Ta poitrine fait mal par moments depuis le %@.";
 "Your chest hurt again: %@." = "Ta poitrine a refait mal : %@.";
+"Your choice: %@." = "Ton choix : %@.";
 "Your coach" = "Ton coach";
 "Your coach can't read your mind" = "Ton coach ne lit pas dans tes pensées";
 "Your coach gives it to you. It's 6 letters and numbers." = "Ton coach te le donne. Ce sont 6 lettres et chiffres.";

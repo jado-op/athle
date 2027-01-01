@@ -7074,6 +7074,7 @@
 "This is me right now: someone to talk to" = "今の自分だ：話せる相手";
 "This is my" = "これは私の";
 "This is the time for longer gym sessions, more sets, and building strength, power and fitness — usually three sessions a week with real progression." = "ジムのセッションを長く、セットを増やし、筋力、パワー、体力をつくる時期です。たいてい週3回で、しっかり進歩を求めます。";
+"This isn't a gym workout, so what it trains can't be picked." = "これはジムのワークアウトではないため、鍛える部位は選べません。";
 "This isn't right for me." = "自分には当てはまらない。";
 "This lesson is being reviewed" = "このレッスンは確認中です";
 "This morning" = "今朝";
@@ -7785,6 +7786,7 @@
 "What your coach sees" = "コーチに見える内容";
 "What your resting heart rate tells you" = "安静時心拍数が教えてくれること";
 "What your watch tells you" = "ウォッチが教えてくれること";
+"What your workout trains today." = "今日のワークアウトで鍛える部位。";
 "What's a fair swap for a back squat?" = "バックスクワットの代わりとして妥当なものは？";
 "What's different this morning?" = "今朝は何が違いますか？";
 "What's different today?" = "今日は何が違う？";
@@ -8396,6 +8398,7 @@
 "Your check-ins, workouts and sets, practice logs, games, sports, pain reports and why each day's plan looked as it did, in a file you own. Not in the file: reflections, results, push-ups and your twin." = "チェックイン、ワークアウトとセット、練習記録、試合、競技、痛みの報告、各日のプランがそうなった理由を、あなたのファイルとして。含まれないもの：振り返り、結果、腕立て伏せ、ツイン。";
 "Your chest has hurt on and off since %@." = "胸が%@からときどき痛んでいます。";
 "Your chest hurt again: %@." = "胸がまた痛みました：%@。";
+"Your choice: %@." = "あなたの選択：%@。";
 "Your coach" = "あなたのコーチ";
 "Your coach can't read your mind" = "コーチは心を読めない";
 "Your coach gives it to you. It's 6 letters and numbers." = "コーチが教えてくれます。英数字6文字です。";

@@ -12,6 +12,8 @@ public struct DayChange: Codable, Equatable, Sendable, Identifiable {
         /// Only this equipment (`equipmentLevelByTag` keys).
         case equipment([String])
         case cantTrain
+        /// What today's workout trains instead ("no legs today"): the same pick as on the gym page, for today only.
+        case focus(GymFocus)
         /// A competition that day.
         case game(Game)
         /// The competition that day is off. The word is the sport's own ("Match").
@@ -70,6 +72,7 @@ public struct DayChange: Codable, Equatable, Sendable, Identifiable {
         case .minutes: "minutes"
         case .noGym, .equipment: "equipment"
         case .cantTrain: "cantTrain"
+        case .focus: "focus"
         case .game, .noGame: "game"
         }
         return "\(kind)-\(day.timeIntervalSince1970)"
@@ -83,6 +86,7 @@ public struct DayChange: Codable, Equatable, Sendable, Identifiable {
         case .noGym: tr("No gym")
         case .equipment(let tags): tr("Only \(PlanExplanation.list(Self.names(of: tags)))")
         case .cantTrain: tr("Can't train")
+        case .focus(let focus): AppLanguage.t(focus.title)
         case .game(let game):
             game.hasTime ? tr("\(AppLanguage.t(game.word)) at \(game.at.formatted(date: .omitted, time: .shortened))") : AppLanguage.t(game.word)
         case .noGame(let word, _): tr("\(AppLanguage.t(word)) is off")
@@ -107,6 +111,7 @@ public struct DayChange: Codable, Equatable, Sendable, Identifiable {
         case .noGym: tr("Because you have no gym.")
         case .equipment: tr("Because of the equipment you have.")
         case .cantTrain: tr("Because you can't train.")
+        case .focus(let focus): tr("Your choice: \(AppLanguage.t(focus.title)).")
         case .game(let game): tr("Because of the new day: \(AppLanguage.t(game.word)).")
         case .noGame(let word, _): tr("Because it is off: \(AppLanguage.t(word)).")
         }
@@ -149,6 +154,8 @@ public struct PlanSnapshot: Equatable, Sendable {
         public var timeSaid: Int?
         /// The planner's own "Why this plan?" for this workout.
         public var explanation: PlanExplanation?
+        /// What a gym workout trains. nil: not a gym workout, so a focus can't be picked for it.
+        public var focus: GymFocus?
 
         public init(title: String, minutes: Int, exercises: [Exercise], needsEquipment: Bool = false, lightOnLegs: Bool = false, reasons: [PlanReason] = []) {
             self.title = title
@@ -178,6 +185,7 @@ public struct PlanSnapshot: Equatable, Sendable {
                 timeSaid = decision.durationTarget
             }
             explanation = session.explanation
+            focus = session.decision?.gymFocus
         }
 
         /// Where the minutes go: each exercise's part of the workout as start and length in minutes, end to end.

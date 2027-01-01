@@ -11153,5 +11153,8 @@
  "See how the day would look": "Ansehen, wie der Tag wäre",
  "Your plan stays as it is. Once you know, tell ATHLE.": "Dein Plan bleibt, wie er ist. Sag es ATHLE, sobald du es weißt.",
  "Only %@ min": "Nur %@ min",
- "What would help?": "Was würde helfen?"
+ "What would help?": "Was würde helfen?",
+ "Your choice: %@.": "Deine Wahl: %@.",
+ "What your workout trains today.": "Das trainiert dein Workout heute.",
+ "This isn't a gym workout, so what it trains can't be picked.": "Das ist kein Gym-Workout, deshalb kannst du nicht wählen, was es trainiert."
 }

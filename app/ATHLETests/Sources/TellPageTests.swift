@@ -335,6 +335,38 @@ final class TellPageTests: XCTestCase {
         XCTAssertEqual(trained("leg day was brutal"), [["leg day"]])
     }
 
+    /// "No legs today", "can I do upper body": what today's workout trains, never the whole day off and never one already done.
+    func testWhatTodaysWorkoutTrains() {
+        func focus(_ text: String) -> GymFocus? { parse(text).proposals.compactMap { if case .focus(_, let focus) = $0 { focus } else { nil } }.first }
+        for text in ["No legs today", "I can't train legs today", "skip leg day today", "anything but legs today", "I don't feel like doing leg day", "Can I do upper body?", "upper body instead of legs today",
+                     "let's do arms today", "Heute keine Beine", "Kein Bock auf Beine", "Lieber Oberkörper statt Beine", "Kann ich heute Oberkörper machen?"] {
+            XCTAssertEqual(parse(text).proposals, [.focus(day: day(16), .upper)], text)
+            XCTAssertEqual(parse(text).unread, [], text)
+        }
+        for text in ["No upper body today", "I want to train legs today", "Can I do legs instead of upper body", "Ich mache heute Beine"] { XCTAssertEqual(focus(text), .lower, text) }
+        XCTAssertEqual(focus("Can I do core today?"), .core)
+        XCTAssertEqual(focus("I'd rather do full body"), .full)
+        // Said next to something else, both count, each on its own day.
+        XCTAssertEqual(parse("Only 20 minutes and no legs").proposals, [.time(day: day(16), minutes: 20), .focus(day: day(16), .upper)])
+        XCTAssertTrue(parse("Game tomorrow, no legs today").proposals.contains(.competition(date: day(17), kind: .game, note: nil, hasTime: false)))
+        XCTAssertEqual(focus("Practice is off and no legs today"), .upper)
+        XCTAssertEqual(parse("My legs are dead, can I do upper body?").proposals, [.fatigue(day: day(16), regions: ["legs"], level: 3), .focus(day: day(16), .upper)])
+        // Pain beside it is always heard, and nobody trains something else with a head injury or ill.
+        XCTAssertTrue(parse("No legs today, my knee hurts").proposals.contains(.pain(areas: ["knee"], level: "some")))
+        XCTAssertFalse(TellPage.opensDayPage(changes("No legs today, my knee hurts").rows, reading: parse("No legs today, my knee hurts"), held: false))
+        for text in ["I have a concussion, can I do upper body?", "I'm sick, can I do upper body today?", "I can't feel my legs", "I can't move my legs"] { XCTAssertNil(focus(text), text) }
+        // Another day, two parts at once, or only talk about legs: nothing is guessed, and never a day off.
+        for text in ["No legs tomorrow", "I can't train legs tomorrow", "I want to skip legs on Friday", "no legs and arms", "no legs, no arms", "I never do legs", "my legs don't work today", "I did no legs today"] {
+            XCTAssertEqual(parse(text).proposals, [], text)
+            XCTAssertFalse(parse(text).unread.isEmpty, text)
+        }
+        // A question to learn from stays one; a report stays a report.
+        XCTAssertNil(focus("Should I skip legs today?"))
+        XCTAssertNil(focus("I did upper body today"))
+        // Nothing planned: nothing to train instead.
+        XCTAssertEqual(changes("No legs today") { $0.noWorkout = [self.day(16)] }.reasons, ["No workout today."])
+    }
+
     /// "Not feeling it" is a mood; "not feeling my foot" is numb and "nicht gut" is ill. None of them is a workout already done.
     func testNotFeelingItIsNotNotFeelingAFoot() {
         func pain(_ text: String) -> Bool { parse(text).proposals.contains { if case .pain = $0 { true } else { false } } }

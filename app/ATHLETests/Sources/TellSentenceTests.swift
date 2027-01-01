@@ -650,6 +650,7 @@ final class TellSentenceTests: XCTestCase {
             case .time(let day, let minutes): return "time \(minutes) \(d(day))"
             case .result(let day, let outcome, let score, let place, let rating): return "result \(outcome) \(d(day))" + (score.map { " " + $0 } ?? "") + (place.map { " place \($0)" } ?? "") + (rating.map { " played \($0)" } ?? "")
             case .busy(let from, let days): return "day off \(d(from))\(n(days))"
+            case .focus(let day, let focus): return "train \(focus.rawValue) \(d(day))"
             case .pushUps(let day, let count): return "push-ups \(count) \(d(day))"
             case .competitionOff(let date): return "remove \(d(date))"
             case .wellAgain: return "well again"
