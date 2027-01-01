@@ -1,8 +1,6 @@
 import XCTest
 #if canImport(Engine)
 @testable import Engine
-#else
-@testable import ATHLE
 #endif
 
 /// The calendar changes today while the athlete isn't looking: one line says what.

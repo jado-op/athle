@@ -168,7 +168,7 @@ public struct MainTabView: View {
         .onReceive(NotificationCenter.default.publisher(for: ExternalWorkoutStore.changed)) { _ in
             if !DemoData.isEnabled, !athlete.isDeleted, HealthWorkoutInbox.importNew(athlete: athlete, context: modelContext) > 0 { regenerate() }
         }
-        // The coach changed something while the app is open.
+        // A calendar on the phone changed while the app is open.
         .onReceive(NotificationCenter.default.publisher(for: PhoneCalendars.changed).receive(on: RunLoop.main)) { _ in
             Task { await readPhoneCalendars() }
         }
