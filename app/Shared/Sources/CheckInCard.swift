@@ -251,12 +251,87 @@ struct CheckInSheet: View {
             fromWatch = healthHours != nil || energyFromWatch
             // One question at a time (easier check-ins): the long summary page is gone.
             hasSummary = false
-            withAnimation(.easeInOut(duration: 0.2)) { step = steps.first ?? .today }
+            let page = resumeUnfinished()
+            withAnimation(.easeInOut(duration: 0.2)) { step = page.flatMap { steps.contains($0) ? $0 : nil } ?? steps.first ?? .today }
         }
         .sheet(isPresented: $showingSafety) { SafetyCenterView() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, !isStillToday { dismiss() }
         }
+        .onDisappear { keepUnfinished() }
+    }
+
+    // MARK: Closed halfway
+
+    /// Everything the athlete has answered so far.
+    private struct Answers: Equatable {
+        var different: Set<Different>, answeredItems: Set<String>
+        var sleepHours, sleepQuality, energy, soreness, mood: CheckInOption?
+        var hasPain: Bool?, painAreas: Set<PainArea>, painLevel: PainLevel?, painAnswer: PainAnswer, openPain: [PainArea: Bool]
+        var illness: IllnessAnswer?
+        var day: DayAnswer
+        var context: [UUID: ContextQuestion.Answer]
+    }
+
+    /// What was already said when the questions were asked. Anything new (pain in a workout, hours in Tell ATHLE, a
+    /// check-in on the Watch) and they start over, so an older answer never stands over a newer one.
+    private struct Basis: Equatable {
+        var pain: PainReport?, openPain: [PainArea], status: DayStatus?, illness: IllnessAnswer?
+        var checkIn: [Int]?, sleep: Double?, oneTap: Bool
+        var day: DayAnswer, questions: [ContextQuestion]
+
+        @MainActor
+        init(_ athlete: Athlete, day: DayAnswer) {
+            pain = PainStore.report()
+            openPain = PainFollowUp.pending()?.areas ?? []
+            status = DayStatusStore.status()
+            illness = IllnessStore.answer()
+            checkIn = AthleteStats.todaysCheckIn(athlete).map { [$0.sleepQuality, $0.energy, $0.soreness, $0.stress] }
+            sleep = ToldSleep.hours
+            oneTap = OneTapCheckIns.isWholeDay(.now)
+            self.day = day
+            questions = AthleteContextStore.questions(athlete: athlete)
+        }
+    }
+
+    @MainActor private static var unfinished: UnfinishedAnswers<Step, Answers, Basis>?
+    /// How a body feels doesn't stay true all morning.
+    private static let unfinishedFor: TimeInterval = 3600
+    @MainActor static func forgetUnfinished() { unfinished = nil }
+
+    private func keepUnfinished() {
+        guard saveCount == 0, step != .result, isStillToday else { Self.unfinished = nil; return }
+        // Closed before the first page came up: what was kept before still counts.
+        guard step != .loading else { return }
+        Self.unfinished = UnfinishedAnswers(
+            athleteID: athlete.id, day: openedDay, page: step,
+            answers: Answers(different: different, answeredItems: answeredItems, sleepHours: sleepHours, sleepQuality: sleepQuality, energy: energy,
+                             soreness: soreness, mood: mood, hasPain: hasPain, painAreas: painAreas, painLevel: painLevel, painAnswer: painAnswer,
+                             openPain: openPainAnswers, illness: illness, day: dayAnswer, context: contextAnswers),
+            basis: Basis(athlete, day: startingAnswer), at: .now)
+    }
+
+    /// The page to go on with after the check-in was closed halfway, its answers back in place (nil: start at the first).
+    private func resumeUnfinished() -> Step? {
+        guard let kept = Self.unfinished?.resume(athleteID: athlete.id, day: openedDay, basis: Basis(athlete, day: startingAnswer),
+                                                 within: Self.unfinishedFor) else { return nil }
+        let given = kept.answers
+        different = given.different
+        answeredItems = given.answeredItems
+        sleepHours = given.sleepHours ?? sleepHours
+        sleepQuality = given.sleepQuality
+        energy = given.energy ?? energy
+        soreness = given.soreness
+        mood = given.mood
+        hasPain = given.hasPain
+        painAreas = given.painAreas
+        painLevel = given.painLevel
+        painAnswer = given.painAnswer
+        openPainAnswers = given.openPain
+        illness = given.illness
+        dayAnswer = given.day
+        contextAnswers = given.context
+        return kept.page
     }
 
     private var isStillToday: Bool { DayKey.of(.now) == openedDay }

@@ -64,6 +64,8 @@ public enum LocalWipe {
         WidgetCenter.shared.reloadAllTimelines()
         #endif
         PlanStore.shared.reset()
+        CheckInSheet.forgetUnfinished()
+        ReflectionSheet.forgetUnfinished()
         DataExport.clear()
         #if os(iOS) && !APP_EXTENSION
         ProStore.shared.signedOut()

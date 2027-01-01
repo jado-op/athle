@@ -259,6 +259,86 @@ struct ReflectionSheet: View {
         // Only the question moves between steps; the bar and the button stay where they are.
         .questionFlowHost(step)
         .sensoryFeedback(trigger: step == .done) { _, isDone in isDone ? (bodyFeel == 4 && !painAreas.isEmpty ? Haptics.attention : Haptics.done) : nil }
+        .onAppear { resumeUnfinished() }
+        .onDisappear { keepUnfinished() }
+    }
+
+    // MARK: Closed halfway
+
+    /// Everything the athlete has answered so far.
+    private struct Answers: Equatable {
+        var hardness, body, practice, practiceRPE: Int?
+        var changingEffort: Bool
+        var minutes: Int, minutesSource: String?, minutesKnown: Bool, kind: String?
+        var gameRating: Int?, gamePlayed: GameEvening.Played?, gameRPE: Int?
+        var busyNextWeek: Bool?
+        var wentWell, needsWork: Set<String>
+        var improveNote, learned: String
+        var painAreas: Set<PainArea>, painLevel: PainLevel?, painAnswer: PainAnswer
+    }
+
+    /// What was already known when the questions were asked. Anything new (practice told to ATHLE, a game rated in the
+    /// hub, pain) and they start over, so an older answer never stands over a newer one.
+    private struct Basis: Equatable {
+        var practice: Bool, game: String?
+        var reflection: Reflection?, log: PracticeLog?, gameEvening: GameEvening?, pain: PainReport?, skippedPractice: Bool
+
+        @MainActor
+        init(_ evening: Evening) {
+            practice = evening.practiceToday
+            game = evening.gameToRate?.id
+            reflection = MindsetStore.reflection(on: evening.day)
+            log = PracticeLogStore.log(on: DayKey.of(evening.day), sportSlug: evening.sportSlug)
+            gameEvening = game.flatMap { CompetitionStore.evenings()[$0] }
+            pain = PainStore.report(on: evening.day)
+            skippedPractice = EveningPractice.skipped(on: DayKey.of(evening.day))
+        }
+    }
+
+    @MainActor private static var unfinished: UnfinishedAnswers<Step, Answers, Basis>?
+    private static let unfinishedFor: TimeInterval = 4 * 3600
+    @MainActor static func forgetUnfinished() { unfinished = nil }
+
+    private func keepUnfinished() {
+        guard !saved, let athlete else { Self.unfinished = nil; return }
+        Self.unfinished = UnfinishedAnswers(
+            athleteID: athlete.id, day: DayKey.of(day), page: step,
+            answers: Answers(hardness: hardness, body: bodyFeel, practice: practice, practiceRPE: practiceRPE, changingEffort: changingEffort,
+                             minutes: practiceMinutes, minutesSource: minutesSource, minutesKnown: minutesKnown, kind: practiceKindName,
+                             gameRating: gameRating, gamePlayed: gamePlayed, gameRPE: gameRPE, busyNextWeek: busyNextWeek,
+                             wentWell: wentWell, needsWork: needsWork, improveNote: improveNote, learned: learned,
+                             painAreas: painAreas, painLevel: painLevel, painAnswer: painAnswer),
+            basis: Basis(evening), at: .now)
+    }
+
+    /// Closed halfway a moment ago: the same page again, its answers back in place.
+    private func resumeUnfinished() {
+        guard !saved, let athlete,
+              let kept = Self.unfinished?.resume(athleteID: athlete.id, day: DayKey.of(day), basis: Basis(evening), within: Self.unfinishedFor)
+        else { return }
+        let given = kept.answers
+        hardness = given.hardness
+        bodyFeel = given.body
+        practice = given.practice
+        practiceRPE = given.practiceRPE
+        changingEffort = given.changingEffort
+        practiceMinutes = given.minutes
+        minutesSource = given.minutesSource
+        minutesKnown = given.minutesKnown
+        practiceKindName = given.kind
+        gameRating = given.gameRating
+        gamePlayed = given.gamePlayed
+        gameRPE = given.gameRPE
+        busyNextWeek = given.busyNextWeek
+        wentWell = given.wentWell
+        needsWork = given.needsWork
+        improveNote = given.improveNote
+        learned = given.learned
+        painAreas = given.painAreas
+        painLevel = given.painLevel
+        painAnswer = given.painAnswer
+        // A page that no longer belongs to this evening (a workout was rated since): the first one.
+        if steps.contains(kept.page) { step = kept.page }
     }
 
     @ViewBuilder
@@ -624,6 +704,7 @@ struct ReflectionSheet: View {
 
     /// "Nothing to review today": the day counts as reflected, nothing asked.
     private func saveNothing() {
+        saved = true
         if bodyFeel != 4 { takeBackPain() }
         // An evening already saved (the Watch, earlier tonight) is never wiped by skipping.
         if MindsetStore.reflection(on: day) == nil {

@@ -478,7 +478,20 @@ button exactly the width of its text, and a rounding error was enough to cut it.
 On setup's last page "More time? 16 min" stood beside a 14-minute workout. The line is only there when the other workout is at least five minutes longer
 (or shorter, for "Less time?"). Test: `SetupPlanTests.testAFreeDay`.
 
-### Finish is the end, not the answer after it (1 January 2027)
+### Questions closed halfway go on where they stopped (1 January 2027)
+
+The morning check-in and the evening questions kept nothing but pain until their last page. From the second page on the
+only way out is a swipe down, so one swipe too far, or the phone ringing, meant starting over. Now they open again at the
+same page with the answers in place, and Back still leads to every one of them.
+
+- Kept **in memory only** (`UnfinishedAnswers`): nothing half answered is stored, backed up, sent or read by the plan. If
+  iOS closes the app, the questions start over.
+- For an hour in the morning and four in the evening, the same athlete and the same day. How a body feels doesn't stay true.
+- They start over as soon as something was said elsewhere in between (pain in a workout, hours in Tell ATHLE, a check-in on
+  the Watch, a practice or game rated): an older answer never stands over a newer one. Pain keeps being saved on its own page.
+- Log out and delete forget them.
+
+## Finish is the end, not the answer after it (1 January 2027)
 
 After Finish comes "How hard was the workout?". Until now the workout was only saved with the answer (or Skip). Whoever put the phone into the
 bag there had a screen that stayed on, a workout still on the Lock Screen and minutes that kept counting. If iOS closed the app, Home offered
