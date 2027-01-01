@@ -23,14 +23,22 @@ final class ShortOnTimeUITests: XCTestCase {
         add(attachment)
     }
 
+    /// The page after "I'm short on time" stayed away once on CI, and the log didn't say what was there instead.
+    private func onScreen(_ app: XCUIApplication, _ short: XCUIElement, at frame: CGRect) -> String {
+        let buttons = app.buttons.allElementsBoundByIndex.prefix(40).map { $0.identifier.isEmpty ? $0.label : $0.identifier }
+        return "tapped at \(frame), window \(app.windows.firstMatch.frame), first page still open: \(short.exists), buttons: \(buttons)"
+    }
+
     private func openFromSwap(_ app: XCUIApplication, line: UInt = #line) {
         let swap = app.buttons["Swap or skip"].firstMatch
         XCTAssertTrue(swap.waitForExistence(timeout: 40), "no workout is open", line: line)
         swap.tap()
         let short = app.buttons["live.shortOnTime"].firstMatch
         XCTAssertTrue(short.waitForExistence(timeout: 10), "the page for \"this doesn't work\" doesn't offer less time", line: line)
+        let frame = short.frame
         short.tap()
-        XCTAssertTrue(app.buttons["short.accept"].firstMatch.waitForExistence(timeout: 10), "the question about the minutes doesn't open", line: line)
+        XCTAssertTrue(app.buttons["short.accept"].firstMatch.waitForExistence(timeout: 10),
+                      "the question about the minutes doesn't open: \(onScreen(app, short, at: frame))", line: line)
     }
 
     func testTheRestOfTheWorkoutFitsTheTimeAndCanBeTakenBack() {
@@ -99,9 +107,10 @@ final class ShortOnTimeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Skip it today"].firstMatch.waitForExistence(timeout: 10))
         let short = app.buttons["live.shortOnTime"].firstMatch
         try XCTSkipUnless(short.exists, "the demo workout is too short to be shortened today")
+        let frame = short.frame
         short.tap()
         let accept = app.buttons["short.accept"].firstMatch
-        XCTAssertTrue(accept.waitForExistence(timeout: 10), "the page doesn't open")
+        XCTAssertTrue(accept.waitForExistence(timeout: 10), "the page doesn't open: \(onScreen(app, short, at: frame))")
         let choices = app.buttons.matching(NSPredicate(format: "identifier MATCHES %@", "short\\.[0-9]+")).count
         XCTAssertNotEqual(choices, 1, "asked, with one answer to give")
         if choices == 0 { XCTAssertTrue(accept.isEnabled, "the shorter version isn't ready") }
