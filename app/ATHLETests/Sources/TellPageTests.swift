@@ -352,6 +352,20 @@ final class TellPageTests: XCTestCase {
         XCTAssertNotEqual(parse("I did a light workout today").asks, [.lessToday(day: day(16))])
     }
 
+    /// The workout that replaced a cancelled practice was dropped without a word.
+    func testWhatWasDoneInsteadOfPracticeCounts() {
+        func workout(_ text: String) -> (day: Date, names: [String])? { parse(text).proposals.compactMap { if case .workout(let day, _, _, let names, _, _) = $0 { (day, names) } else { nil } }.first }
+        XCTAssertEqual(workout("Practice was cancelled so I did legs")?.names, ["legs"])
+        XCTAssertEqual(workout("Practice was cancelled so I went for a run")?.day, day(16))
+        XCTAssertEqual(workout("Practice was cancelled yesterday so I did upper body")?.day, day(15))
+        XCTAssertEqual(parse("Practice was cancelled so I did a workout").needs.map(\.kind), [.whatWasTrained])
+        XCTAssertEqual(parse("Training fiel aus, ich war im Gym").needs.map(\.kind), [.whatWasTrained])
+        for text in ["Practice was cancelled so I went home", "Practice was cancelled and I did nothing"] {
+            XCTAssertEqual(parse(text).proposals, [.practice(from: day(16), days: 1, happening: false)], text)
+            XCTAssertTrue(parse(text).needs.isEmpty, text)
+        }
+    }
+
     func testAFocusSaidInTwoWords() {
         func focus(_ text: String) -> GymFocus? { parse(text).proposals.compactMap { if case .focus(_, let focus) = $0 { focus } else { nil } }.first }
         for text in ["Upper body today", "Heute Oberkörper", "Nur Arme heute"] { XCTAssertEqual(focus(text), .upper, text) }

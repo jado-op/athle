@@ -156,13 +156,16 @@ final class DayChangesTests: XCTestCase {
     /// "No legs today": the gym workout trains something else, looked at before it is saved, and Undo brings the old one back.
     func testAnotherFocusIsSeenKeptAndTakenBack() async throws {
         let library = try library(), athlete = try athlete(), today = day(0)
-        // A normal gym day: no practice today, practice on the other days.
-        PracticeSchedule.weekdays = Set(1...7).subtracting([calendar.component(.weekday, from: today)])
+        // Off-season without practice: an experienced athlete lifts Monday to Saturday, so only a Sunday has nothing to change.
+        PracticeSchedule.weekdays = []
+        let played = try XCTUnwrap(athlete.sports.first)
+        played.seasonStart = day(120)
+        played.seasonEnd = day(210)
         let usual = plan(athlete, library), before = stored()
         var seen: [GymFocus: DayChanges.Preview] = [:]
         for focus in GymFocus.choices { seen[focus] = await DayChanges.preview([DayChange(.focus(focus), day: today)], athlete: athlete, catalogue: library) }
         XCTAssertEqual(stored(), before, "looking saves nothing")
-        try XCTSkipIf(seen[.upper]?.after.day(today)?.workout?.focus == nil, "no gym workout today")
+        try XCTSkipIf(calendar.component(.weekday, from: today) == 1, "Sunday: no gym workout to change")
         for (focus, shown) in seen { XCTAssertEqual(shown.after.day(today)?.workout?.focus, focus) }
         func legs(_ focus: GymFocus) -> Int {
             (seen[focus]?.after.day(today)?.workout?.exercises ?? []).filter { $0.counts && ["squat", "hinge", "unilateral-lower"].contains(library.item($0.slug)?.planProfile.pattern ?? "") }.count

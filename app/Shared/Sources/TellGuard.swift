@@ -755,13 +755,17 @@ public enum TellGuard {
             // "Dry land was brutal and I have 20 minutes left": what somebody has left is always its own thing.
             // "Game tomorrow, no legs today", "20 minutes and no legs": what the workout should train is its own thing.
             let wish = wishes && (focusWish(left) != nil || focusWish(right) != nil)
-            guard namesOwnThing(left) && namesOwnThing(right) || twoWorkouts(left, right) || saysTimeLeft(right) || wish, !isOneLength(left, rest), !sharesTheDay(left, right),
+            guard namesOwnThing(left) && namesOwnThing(right) || twoWorkouts(left, right) || saysTimeLeft(right) || wish || trainedInstead(left, right), !isOneLength(left, rest), !sharesTheDay(left, right),
                   !(TellParser.mentionsNoGym(left) && saysADay(left) && !saysADay(right) && matches(right, #"\b(on holiday|on vacation|vacation|away|travell?ing|traveling|urlaub|verreist|unterwegs)\b"#)) else { continue }
             joins.append(text.substring(with: match.range))
             parts.append(left)
             from = match.range.location + match.range.length
         }
         parts.append(text.substring(from: from))
+        // "Practice was cancelled yesterday so I did legs": the legs were yesterday too.
+        for index in parts.indices.dropFirst() where trainedInstead(parts[index - 1], parts[index]) && !saysADay(parts[index]) {
+            if let day = ["yesterday", "gestern"].first(where: { matches(parts[index - 1], "\\b" + $0 + "\\b") }) { parts[index] += " " + day }
+        }
         var out = parts.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         guard out.count == joins.count + 1 else { return out }
         for index in out.indices.dropFirst() {
@@ -792,6 +796,12 @@ public enum TellGuard {
 
     private static func twoWorkouts(_ left: String, _ right: String) -> Bool {
         saysADay(left) && saysADay(right) && matches(left, #"\b(did|trained|hit|lifted|gemacht|trainiert)\b"#) && !TellParser.workoutParts(left).names.isEmpty && !TellParser.workoutParts(right).names.isEmpty
+    }
+
+    /// "Practice was cancelled so | I did a workout": what they did instead is its own thing.
+    private static func trainedInstead(_ left: String, _ right: String) -> Bool {
+        matches(left, #"\b(practice|training)\b.*\b(off|cancell?ed|called off|rained out|abgesagt|ausgefallen|aus|gestrichen)\b|^no (team )?practice\b|\bkein training\b"#)
+            && matches(right, #"^(so |then |dann )?(i |ich )?(just |still |then |habe? |bin |dann |einfach )*(did (?!nothing|not\b|n't)|lifted|trained|worked out|ran (?!late|out|into)|biked|cycled|swam|rode|went (for a |to the gym|to the pool|running|swimming|biking|cycling|lifting)|hit the (gym|weights)|war (ich )?(im gym|laufen|joggen|schwimmen)|\w+ (trainiert|gemacht)|gelaufen|joggen gegangen)"#)
     }
 
     /// "I have a game | a test on Friday", "On Friday practice | a game": two things on the one day that is said.

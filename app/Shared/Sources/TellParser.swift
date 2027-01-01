@@ -1288,7 +1288,7 @@ public enum TellParser {
                    "kein training", "kein mannschaftstraining", "training fällt aus", "training ist abgesagt", "training abgesagt",
                    "fällt das training aus", "trainingsfrei", "kein vereinstraining", "coach cancelled practice",
                    "coach canceled practice", "practice is cancelled", "no prac", "practice rained out", "kein training mit der mannschaft",
-                   "trainer hat abgesagt", "training wurde abgesagt"])
+                   "trainer hat abgesagt", "training fiel aus", "training fiel heute aus", "training wurde abgesagt"])
         if containsAny(words, sentence, off) { return false }
         // "Training fällt morgen aus", "practice tomorrow is cancelled".
         if containsAny(words, sentence, ["training", "practice"]),
