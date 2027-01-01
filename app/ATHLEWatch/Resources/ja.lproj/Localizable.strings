@@ -74,6 +74,7 @@
 "%@ and %@" = "%@と%@";
 "%@ and season for this sport." = "%@、そしてこの競技のシーズン。";
 "%@ at %@" = "%@ %@";
+"%@ at %@ is off today" = "%@（%@）は今日は中止です";
 "%@ at %@." = "%1$@ %2$@。";
 "%@ at %@. Just warm up." = "%@ %@。ウォームアップだけ。";
 "%@ at %@. That's today's training." = "%@ %@。これが今日のトレーニングです。";
@@ -136,6 +137,7 @@
 "%@ has come up as needing work %@ times this week. Pick one small thing to try in the next practice." = "%@は今週、改善が必要なこととして%@回挙がりました。次の練習で試す小さなことを一つ選びましょう。";
 "%@ has keyframes for another rig" = "%@には別のリグのキーフレームがあります";
 "%@ has no keyframes" = "%@にはキーフレームがありません";
+"%@ has no time yet today" = "%@：今日の時間はまだ決まっていません";
 "%@ higher" = "%@高い";
 "%@ hour %@. A few days before you leave, go to bed and get up about an hour %@ each day. When you arrive, get outside in daylight in the morning and eat at local times." = "%@時間%@。出発の数日前から、毎日1時間ほど%@寝て起きるようにしましょう。到着したら、朝は屋外で日光を浴び、現地の時間に食事をとります。";
 "%@ hours %@. A few days before you leave, go to bed and get up about an hour %@ each day. When you arrive, get outside in daylight in the morning and eat at local times." = "%@時間%@。出発の数日前から、毎日1時間ほど%@寝て起きるようにしましょう。到着したら、朝は屋外で日光を浴び、現地の時間に食事をとります。";
@@ -150,8 +152,11 @@
 "%@ in two days: stop each set with 3 reps left." = "%@まであと2日：各セットは3回余力を残して終える。";
 "%@ instead of %@. Is that right?" = "%2$@ではなく%1$@。合っていますか？";
 "%@ is already a day off." = "%@はすでに休みの日です。";
+"%@ is at %@ today" = "%@は今日%@からです";
+"%@ is at %@ today, not %@" = "%@は今日%@からです（%@ではありません）";
 "%@ is done. The next exercise stays as planned." = "%@は終わりました。次の種目は予定どおりです。";
 "%@ is off" = "%@は中止";
+"%@ is off today" = "%@は今日は中止です";
 "%@ is usually the hardest." = "たいてい%@がいちばんきつい。";
 "%@ items" = "%@点";
 "%@ jumps" = "ジャンプ%@回";
@@ -4372,6 +4377,8 @@
 "New to lifting and no coach supervising: coached lifts stay out; familiar exercises only." = "筋トレが初めてで、コーチの監督がない場合：コーチ指導が必要なリフトは外し、慣れた種目だけにします。";
 "New to the heat? Your body takes a week or two to get used to it — go easier at first." = "暑さに慣れていませんか？ 体が慣れるには1〜2週間かかるので、最初は楽に。";
 "New to you? See how it works" = "はじめて？やり方を見る";
+"New today: %@" = "今日の新しい予定：%@";
+"New today: %@ at %@" = "今日の新しい予定：%@（%@）";
 "New workout" = "新しいワークアウト";
 "New: a normal day is one tap now." = "新機能：いつも通りの日はワンタップ。";
 "Next" = "次へ";

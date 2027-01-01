@@ -168,6 +168,10 @@ public struct MainTabView: View {
         .onReceive(NotificationCenter.default.publisher(for: ExternalWorkoutStore.changed)) { _ in
             if !DemoData.isEnabled, !athlete.isDeleted, HealthWorkoutInbox.importNew(athlete: athlete, context: modelContext) > 0 { regenerate() }
         }
+        // The coach changed something while the app is open.
+        .onReceive(NotificationCenter.default.publisher(for: PhoneCalendars.changed).receive(on: RunLoop.main)) { _ in
+            Task { await readPhoneCalendars() }
+        }
         // A check-in answered on the Watch: filed as today's when the phone has none, then the day is planned again.
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name("WatchCheckInInbox.arrived"))) { _ in fileWatchCheckIn() }
         // A "why" from the twin, tapped anywhere: its home is the Twin page.
@@ -301,6 +305,8 @@ public struct MainTabView: View {
                 case nil: break
                 }
                 regenerateIfNewDay()
+                // Before anything that waits for the network: is practice still on?
+                Task { await readPhoneCalendars() }
                 takePushRoute()
                 StreakFreeze.protectTodayIfResting()
                 fileWatchCheckIn()
@@ -411,6 +417,11 @@ public struct MainTabView: View {
         await TeamSharing.refresh(apiClient: apiClient)
         await PushSettings.syncIfNeeded(apiClient: apiClient)
         if !athlete.isDeleted, scenePhase != .background { regenerate() }
+    }
+
+    private func readPhoneCalendars() async {
+        guard !DemoData.isEnabled, !athlete.isDeleted, athlete.modelContext != nil else { return }
+        await CalendarSync.refresh(athlete: athlete, context: modelContext, phoneOnly: true)
     }
 
     private func pollLiveUpdates() async {

@@ -11163,5 +11163,12 @@
  "That week isn't marked as an exam week. Nothing to change.": "その週は試験週間として登録されていません。変更はありません。",
  "Your normal workouts that week.": "その週はいつものワークアウトです。",
  "Planned as if nothing hurts. If it still does, the workout changes that day.": "痛みがない前提の予定です。まだ痛むときは、その日にワークアウトが変わります。",
- "ATHLE didn't get that, and nothing was saved. What does it change?": "ATHLEには伝わりませんでした。何も保存していません。何が変わりますか？"
+ "ATHLE didn't get that, and nothing was saved. What does it change?": "ATHLEには伝わりませんでした。何も保存していません。何が変わりますか？",
+ "%@ at %@ is off today": "%@（%@）は今日は中止です",
+ "%@ is off today": "%@は今日は中止です",
+ "New today: %@": "今日の新しい予定：%@",
+ "New today: %@ at %@": "今日の新しい予定：%@（%@）",
+ "%@ has no time yet today": "%@：今日の時間はまだ決まっていません",
+ "%@ is at %@ today": "%@は今日%@からです",
+ "%@ is at %@ today, not %@": "%@は今日%@からです（%@ではありません）"
 }

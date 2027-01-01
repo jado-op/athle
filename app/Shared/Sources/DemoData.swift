@@ -200,6 +200,17 @@ public enum DemoData {
             UserDefaults.day.removeObject(forKey: PainStore.key)
             return
         }
+        // The coach took today's practice out of the team calendar since this morning.
+        if ProcessInfo.processInfo.arguments.contains("-demoPracticeOff") {
+            PracticeSchedule.weekdays.remove(today)
+            PracticeOverride.set(nil, on: DayKey.of(now, calendar: calendar))
+            let hour = max(16, min(calendar.component(.hour, from: now) + 1, 23))
+            let start = calendar.date(bySettingHour: hour, minute: 30, second: 0, of: now) ?? now
+            let seen = CalendarToday(day: DayKey.of(now, calendar: calendar), seen: ["demo-team": [.init(isGame: false, start: start)]])
+            UserDefaults.standard.set(try? JSONEncoder().encode(seen), forKey: CalendarSync.todayKey)
+            ScheduleStore.imported = ImportedSchedule(byFeed: ["demo-team": []], fetchedAt: now)
+            return
+        }
         guard ProcessInfo.processInfo.arguments.contains("-demoPracticeToday") else { return }
         PracticeSchedule.weekdays.insert(today)
         PracticeTimes.all[today] = PracticeTime(start: 16 * 60, end: 18 * 60)

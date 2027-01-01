@@ -23,6 +23,8 @@ public enum PhoneCalendars {
 
     #if os(iOS) && !APP_EXTENSION
     @MainActor private static let store = EKEventStore()
+    /// Something in the phone's calendars is different: a coach's change just arrived.
+    public static let changed = Notification.Name.EKEventStoreChanged
 
     /// Asks once; true when the app may read the calendars.
     @MainActor
@@ -73,6 +75,7 @@ public enum PhoneCalendars {
         .sorted { $0.start < $1.start }
     }
     #else
+    public static let changed = Notification.Name("PhoneCalendars.changed")
     @MainActor public static func requestAccess() async -> Bool { false }
     @MainActor public static func choices() -> [Choice] { [] }
     @MainActor public static func events(for feed: CalendarFeed, now: Date = .now, calendar: Calendar = .current) throws -> [ScheduleEvent] {

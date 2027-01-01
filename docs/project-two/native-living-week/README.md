@@ -422,3 +422,21 @@ notifications on a phone.
 "Practice finished early and tomorrow's game was moved" was answered with "How many minutes do you have?" and nothing else: two things said,
 one question, no link between them. Every question in Tell now carries the athlete's own words above it, small and at most two lines. No
 new sentence to read or translate. After a tapped answer without words nothing stands there. Test: `DayChangeUITests.testWordsItCantReadAskWhatTheyChange`.
+
+### The calendar changed today (1 January 2027)
+
+Read in the code: every calendar, also one on this phone, was read at most every three hours, and the plan was only made again after
+everything else that waits for the network. Practice cancelled at two could still stand there at four, with the workout that belongs to a
+practice day. Now a calendar on the phone is read each time the app comes up and whenever iOS says it changed; a linked one after half an hour;
+and the plan, Home and the workout follow at once.
+
+Right under the main card, on Home and on the Workout page, one line says what it was, where the athlete's own changes of the day stand too
+(not in "Plan changed", which is off the first screen): "Practice at 4:00 PM is off today", "Practice is at 6:00 PM today, not 4:00 PM", "New today: Game
+at 5:00 PM". Only for what hasn't started, only compared with a calendar the athlete had before, never for a game they had put in themselves, and
+never against their own word about the day ("we do have practice"). Off and on again before they look is no change. Closing the line is
+having read it. The days after today keep `PlanChanges`. The comparison is one day's practice and game times, on this phone only
+(`week.calendarToday`).
+
+Tests: `CalendarTodayTests` (Linux), `CalendarSyncTodayTests` (app, no network). Not checked: a real calendar on a real phone, and how often
+team apps update their links (a link can be hours behind by itself; the app can't change that). While the app stays closed nothing is read, so
+no message comes.

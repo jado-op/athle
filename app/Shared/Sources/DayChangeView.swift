@@ -695,6 +695,7 @@ private struct PlanStrip: View {
 
 /// "Changed today: practice is off · 25 minutes · no gym" with Undo, over the workout it changed. There from the moment the
 /// athlete keeps a plan until the day ends, after a restart too.
+/// What the athlete's own calendar changed about today stands there as well ("Practice at 4:00 PM is off today"), until it is closed.
 /// Hidden while the athlete is sick, paused or has pain that stops training: those pages say what counts (`DayChanges.staysClosed`).
 struct DayChangedLine: View {
     let athlete: Athlete
@@ -706,12 +707,14 @@ struct DayChangedLine: View {
     @State private var undone: String?
     @State private var undos = 0
     @State private var changing: DayChanges.Record?
+    @State private var fromCalendar: [String] = []
 
     var body: some View {
         // The stack is always there, so the line can appear on a page that was already open.
         VStack(alignment: .leading, spacing: 0) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
             .onReceive(NotificationCenter.default.publisher(for: WeeklyPlan.inputsChanged)) { _ in
+                readCalendar()
                 let last = DayChanges.last
                 guard last != record else { return }
                 withAnimation(Motion.reduced ? nil : .easeOut(duration: 0.25)) {
@@ -719,14 +722,18 @@ struct DayChangedLine: View {
                     record = last
                 }
             }
+            // Closed on the other page.
+            .onReceive(NotificationCenter.default.publisher(for: CalendarSync.todayWasSeen)) { _ in readCalendar() }
+            .onAppear { fromCalendar = calendarLines }
             .sensoryFeedback(Haptics.saved, trigger: undos)
             .sheet(item: $changing) { DayChangeView(athlete: athlete, starting: $0.changes, replacing: $0) }
     }
 
     @ViewBuilder
     private var content: some View {
-        if record != nil || undone != nil, !(facts?.isHeld ?? DayChanges.staysClosed) {
+        if record != nil || undone != nil || !fromCalendar.isEmpty, !(facts?.isHeld ?? DayChanges.staysClosed) {
             VStack(alignment: .leading, spacing: Space.xs) {
+                if !fromCalendar.isEmpty { calendarRow }
                 if let undone {
                     Text(undone)
                         .font(.subheadline)
@@ -777,6 +784,40 @@ struct DayChangedLine: View {
             .padding(.bottom, Space.s)
             .transition(.opacity)
         }
+    }
+
+    private var calendarRow: some View {
+        HStack(alignment: .top, spacing: Space.s) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                Text("From your calendar")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
+                ForEach(fromCalendar, id: \.self) { line in
+                    Text(verbatim: line)
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("day-change-calendar")
+            NoticeCloseButton(accessibilityLabel: "Close") { CalendarSync.todaySeen() }
+                .accessibilityIdentifier("day-change-calendar-close")
+        }
+    }
+
+    /// Only on Home and the Workout page, not in Tell.
+    private var calendarLines: [String] {
+        guard facts != nil else { return [] }
+        let sport = athlete.activeSport
+        return CalendarSync.todayLines(athlete: athlete, words: SportLanguage.of(sport?.sportSlug, format: sport?.formatSlug))
+    }
+
+    private func readCalendar() {
+        let lines = calendarLines
+        guard lines != fromCalendar else { return }
+        withAnimation(Motion.reduced ? nil : .easeOut(duration: 0.25)) { fromCalendar = lines }
     }
 
     private func undo(_ record: DayChanges.Record) {

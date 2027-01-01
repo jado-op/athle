@@ -11172,5 +11172,12 @@
  "That week isn't marked as an exam week. Nothing to change.": "Diese Woche ist nicht als Prüfungswoche markiert. Es gibt nichts zu ändern.",
  "Your normal workouts that week.": "In der Woche gelten deine normalen Workouts.",
  "Planned as if nothing hurts. If it still does, the workout changes that day.": "Geplant, als täte nichts weh. Tut es dann noch weh, ändert sich das Workout an dem Tag.",
- "ATHLE didn't get that, and nothing was saved. What does it change?": "Das hat ATHLE nicht verstanden, und nichts wurde gespeichert. Was ändert sich dadurch?"
+ "ATHLE didn't get that, and nothing was saved. What does it change?": "Das hat ATHLE nicht verstanden, und nichts wurde gespeichert. Was ändert sich dadurch?",
+ "%@ at %@ is off today": "%@ um %@ fällt heute aus",
+ "%@ is off today": "%@ fällt heute aus",
+ "New today: %@": "Heute neu: %@",
+ "New today: %@ at %@": "Heute neu: %@ um %@",
+ "%@ has no time yet today": "%@ hat heute noch keine Uhrzeit",
+ "%@ is at %@ today": "%@ ist heute um %@",
+ "%@ is at %@ today, not %@": "%@ ist heute um %@, nicht um %@"
 }

@@ -74,6 +74,7 @@
 "%@ and %@" = "%@ y %@";
 "%@ and season for this sport." = "%@ y temporada para este deporte.";
 "%@ at %@" = "%@ a las %@";
+"%@ at %@ is off today" = "%@, %@: hoy no hay";
 "%@ at %@." = "%1$@ a las %2$@.";
 "%@ at %@. Just warm up." = "%@ a las %@. Solo calienta.";
 "%@ at %@. That's today's training." = "%@ a las %@. Ese es el entrenamiento de hoy.";
@@ -136,6 +137,7 @@
 "%@ has come up as needing work %@ times this week. Pick one small thing to try in the next practice." = "%@ ha salido como algo a trabajar %@ veces esta semana. Elige una cosa pequeña para probar en el próximo entrenamiento.";
 "%@ has keyframes for another rig" = "%@ tiene fotogramas clave para otro rig";
 "%@ has no keyframes" = "%@ no tiene fotogramas clave";
+"%@ has no time yet today" = "%@: hoy, todavía sin hora";
 "%@ higher" = "%@ más alto";
 "%@ hour %@. A few days before you leave, go to bed and get up about an hour %@ each day. When you arrive, get outside in daylight in the morning and eat at local times." = "%@ hora %@. Unos días antes de viajar, acuéstate y levántate cada día aproximadamente una hora %@. Al llegar, sal a la luz del día por la mañana y come en horario local.";
 "%@ hours %@. A few days before you leave, go to bed and get up about an hour %@ each day. When you arrive, get outside in daylight in the morning and eat at local times." = "%@ horas %@. Unos días antes de viajar, acuéstate y levántate cada día aproximadamente una hora %@. Al llegar, sal a la luz del día por la mañana y come en horario local.";
@@ -150,8 +152,11 @@
 "%@ in two days: stop each set with 3 reps left." = "%@ en dos días: termina cada serie con 3 repeticiones en reserva.";
 "%@ instead of %@. Is that right?" = "%@ en vez de %@. ¿Es correcto?";
 "%@ is already a day off." = "%@ ya es un día libre.";
+"%@ is at %@ today" = "%@: hoy, %@";
+"%@ is at %@ today, not %@" = "%@: hoy, %@ en vez de %@";
 "%@ is done. The next exercise stays as planned." = "%@ está hecho. El siguiente ejercicio queda como estaba.";
 "%@ is off" = "%@: cancelado";
+"%@ is off today" = "%@: hoy no hay";
 "%@ is usually the hardest." = "%@ suele ser el día más duro.";
 "%@ items" = "%@ elementos";
 "%@ jumps" = "%@ saltos";
@@ -4372,6 +4377,8 @@
 "New to lifting and no coach supervising: coached lifts stay out; familiar exercises only." = "Nuevo en el levantamiento y sin un entrenador que supervise: los levantamientos técnicos se quedan fuera; solo ejercicios conocidos.";
 "New to the heat? Your body takes a week or two to get used to it — go easier at first." = "¿Nuevo con el calor? Tu cuerpo tarda una o dos semanas en acostumbrarse: ve más suave al principio.";
 "New to you? See how it works" = "¿Es nuevo para ti? Mira cómo se hace";
+"New today: %@" = "Nuevo hoy: %@";
+"New today: %@ at %@" = "Nuevo hoy: %@, %@";
 "New workout" = "Entrenamiento nuevo";
 "New: a normal day is one tap now." = "Nuevo: un día normal ahora es un toque.";
 "Next" = "Siguiente";

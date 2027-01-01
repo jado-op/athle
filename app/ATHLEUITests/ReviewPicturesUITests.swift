@@ -112,6 +112,25 @@ final class ReviewPicturesUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         pages("en-dark-7-switch", 1)
         less(looks)
+        practiceOff(looks)
+    }
+
+    /// The calendar took today's practice out: Home says so until it is closed.
+    private func practiceOff(_ looks: [Look]) {
+        for look in looks {
+            let look = Look(name: look.name, arguments: look.arguments.filter { $0 != "-demoPracticeToday" } + ["-demoWell", "-demoPracticeOff"])
+            launch(look, ["-tab", "today"])
+            pages("\(look.name)-12-practice-off", 2)
+            let close = app.buttons["day-change-calendar-close"].firstMatch
+            XCTAssertTrue(close.waitForExistence(timeout: 10), "Home doesn't say that practice is off")
+            guard look.name == "en", close.exists else { continue }
+            for _ in 0..<4 where !close.isHittable { app.swipeDown() }
+            close.tap()
+            Thread.sleep(forTimeInterval: 1)
+            XCTAssertFalse(close.exists, "closed, and still there")
+            launch(look, ["-tab", "workout"])
+            pages("en-12-practice-off-workout", 1)
+        }
     }
 
     /// "I don't feel like training" on a day with a normal workout: three answers, one tap each. Last, because it changes the
