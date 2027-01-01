@@ -366,6 +366,26 @@ final class TellPageTests: XCTestCase {
     }
 
     /// "I don't feel like training": one calm question. Never a day off by itself, never a shrug.
+    func testSeveralDaysOffAreUnderstood() {
+        let today = Calendar.current.startOfDay(for: now)
+        for (text, days) in [("I need a week off", 7), ("Ich brauche eine Woche Pause", 7), ("I'm taking two days off", 2), ("I need a few days off", 3)] {
+            XCTAssertEqual(parse(text).proposals, [.busy(from: today, days: days)], text)
+        }
+        func isBusy(_ text: String) -> Bool { if case .busy? = parse(text).proposals.first { true } else { false } }
+        for text in ["Can I take a break this week", "I'm taking this week off", "I want to take next week off", "Ich mache diese Woche Pause", "I'm taking the weekend off"] {
+            XCTAssertTrue(isBusy(text), text)
+        }
+        // Practice is off, the athlete's own workouts aren't.
+        guard case .practice(today, let days, false)? = parse("Coach gave us the week off").proposals.first else { return XCTFail() }
+        XCTAssertGreaterThan(days, 1)
+        // Off school isn't off training, and which two days isn't said.
+        for text in ["I need a week off from school", "I have this week off", "I need 2 rest days this week", "I have two days off work"] {
+            XCTAssertEqual(parse(text).proposals, [], text)
+        }
+        // Pain in the sentence: the pain path, no days off by itself.
+        XCTAssertEqual(parse("I need a week off because my knee hurts").proposals, [.pain(areas: ["knee"], level: "some")])
+    }
+
     func testADayWithoutTrainingIsNeverAskedWhatWasTrained() {
         let today = Calendar.current.startOfDay(for: now)
         func asks(_ text: String) -> [TellParser.Ask] { parse(text).asks }

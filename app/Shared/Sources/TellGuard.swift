@@ -476,6 +476,18 @@ public enum TellGuard {
             || matches(sentence, #"^(heute |morgen )?(ich )?(will|möchte|würde) (ich )?(mich |heute |morgen |gern |gerne |lieber |einfach |nur )*(chillen|ausruhen|entspannen|nichts machen|nichts tun)( heute)*$|^(kann|darf) ich (heute |morgen |bitte |mal )*(pausieren|aussetzen|(eine )?pause machen|(einen tag )?frei (machen|haben|nehmen))( heute| bitte)*$"#)
     }
 
+    /// "I need a week off", "taking two days off", "can I take a break this week", "ich brauche eine Woche Pause": several days to
+    /// rest. The whole sentence; how many days is read like any other span and seen before it is saved.
+    static func wantsDaysOff(_ sentence: String) -> Bool {
+        let start = "^(sorry |hey |so |and |but |honestly |please )*"
+        // "I have this week off" may be school: only asked for or taken.
+        let want = "((i |i'm |i am |im |i'll |i'd |can i |could i |may i )(just |really |think i |please |probably )*(need|want|wanna|would like|like|(?<=can i |could i |may i )have|take|taking|am taking|gonna take|going to take|will take|get|be taking)( to)?( take| have| get)? )"
+        let end = "( (from|off|of) (training|working out|lifting|the gym|everything|sports?))?( please| now| to rest| to recover)*$"
+        return matches(sentence, start + want + "((this|next|the|a) (whole |full )?(week|weekend)|(the next )?[2-9] days)( off| of rest)" + end)
+            || matches(sentence, start + want + "a (short |little )?break( from (training|working out|lifting|the gym|everything|sports?))? (this|next) (week|weekend)" + end)
+            || matches(sentence, "^(ich )?(brauche|mache|will|möchte|nehme|nehm|brauch|mach|kann ich|darf ich) (ich )?(mir )?(bitte |mal |jetzt )*(diese woche|nächste woche|eine (ganze )?woche|[2-9] tage)( lang)? (eine )?(pause|frei|ruhe|trainingspause)( machen| haben| nehmen)?( vom (training|gym))?$")
+    }
+
     /// "I want to rest between sets", "rest my knee": not a day off.
     static func restsSomethingElse(_ sentence: String) -> Bool { matches(sentence, #"\bwant to rest (between|my|the|it)\b"#) }
 

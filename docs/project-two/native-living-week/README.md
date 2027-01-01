@@ -261,8 +261,11 @@ Two more on the page "What's different?":
 - **A workout that didn't happen isn't asked about.** "I didn't go to the gym yesterday" used to get "What did you train?". Now: "There's
   nothing to catch up on. Your plan only counts what you did." About today it gets the calm question below. "I'm not going to practice or
   the gym today" only took practice out and left the gym in the plan without a word; now both are off, in either order. "I just want to
-  chill today" and "can I skip today?" get the calm question; "I want to rest between sets" is no longer a day off. "Can I take a break
-  this week?" is still not read.
+  chill today" and "can I skip today?" get the calm question; "I want to rest between sets" is no longer a day off.
+- **More than one day of rest can be asked for.** "I need a week off", "can I take a break this week", "ich brauche ein paar Tage Pause" were
+  not understood at all; now they are days off, every day shown before anything is saved. "Coach gave us the week off" takes out practice
+  only. "I have this week off" may mean school, and "two rest days this week" doesn't say which, so both are asked about. Still open: "less
+  this week" — the only lighter week ATHLE has is the exam week, and calling it that would be wrong.
 - **No motivation is an answer too.** "I don't feel like training", "kein Bock heute", "do I have to train today?" used to get "ATHLE
   didn't get that". Now one calm question: *Only 15 min · Day off · Keep my plan* (the short version only where the plan is longer than
   20 minutes; on a day with only practice *Day off · Keep my plan*, because the coach decides how long practice is; on a free day

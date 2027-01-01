@@ -168,6 +168,7 @@ public enum TellParser {
         var s = text.replacingOccurrences(of: "’", with: "'").replacingOccurrences(of: "‘", with: "'").replacingOccurrences(of: "\u{00A0}", with: " ")
         func change(_ pattern: String, _ new: String) { s = TellGuard.replacing(s, pattern, with: new) }
         change(#"(?i)\bvs\.\s*"#, "vs ")
+        change(#"(?i)\b(gave|gives|giving) us the (?:whole |entire )?week off\b"#, "$1 us this week off")
         // "Skipping practice and the gym", "not going to the gym or practice": one sentence about both, cut at no "and".
         let leaving = #"(?i)\b(not going to|not gonna go to|won't go to|can't go to|cannot go to|can't make it to|skip|skipping|skipped) "#
         change(leaving + #"(the |my )?practice (?:and|or|nor) (?:to )?(?:the |my )?(gym|workout)\b"#, "$1 practice or the $3")
@@ -718,7 +719,7 @@ public enum TellParser {
             // Days with no training at all: "can't train Thursday", "rest day tomorrow", "keine Zeit am Freitag".
             let cannotTrain = containsAny(words, sentence, busyWords) && !TellGuard.restsSomethingElse(sentence) || TellGuard.matches(sentence, #"\b(can't|cannot|kann|können)\b[^,;]{0,40}\b(train|work out|nicht trainieren)\b"#) && !TellGuard.matches(sentence, #"\bkann\b[^,;]*(?<!nicht )\btrainieren\b"#)
             let alsoNoWorkout = practiceHere == false && TellGuard.wontTrain(sentence)
-            if !hasStatus, !exams, alsoNoWorkout || (practiceHere == nil && !report), !condition, focus == nil, cannotTrain || TellGuard.wontTrain(sentence), !TellGuard.matches(sentence, #"\bnot training (that |very |as |so )?(enough|hard|much|well|properly|right|legs|upper|core|my )"#),
+            if !hasStatus, !exams, alsoNoWorkout || (practiceHere == nil && !report), !condition, focus == nil, cannotTrain || TellGuard.wontTrain(sentence) || TellGuard.wantsDaysOff(sentence), !TellGuard.matches(sentence, #"\bnot training (that |very |as |so )?(enough|hard|much|well|properly|right|legs|upper|core|my )"#),
                !containsAny(words, sentence, ["yesterday", "last night", "gestern", "vorgestern", "was a rest day", "war ein ruhetag"]) {
                 for span in spans(1) where span.from >= today { result.proposals.append(.busy(from: span.from, days: span.days)) }
             }
@@ -1314,6 +1315,8 @@ public enum TellParser {
     static func practiceChange(_ words: [String], _ sentence: String) -> Bool? {
         if containsAny(words, sentence, ["practice", "training", "teamtraining", "mannschaftstraining"]), TellGuard.cancelIsDenied(sentence) { return true }
         if TellGuard.practiceIsMissed(sentence) { return false }
+        // "Coach gave us the week off": practice, not the athlete's own workouts.
+        if TellGuard.matches(sentence, #"\b(gave|gives|giving) us (this|next) week off\b"#) { return false }
         // "Coach gave us tomorrow off".
         if TellGuard.matches(sentence, "\\b(gave|gives|giving) us (the |" + TellGuard.weekday + "|today|tomorrow)( day)? ?off\\b") { return false }
         let off = list("practiceOff", ["no practice", "no team practice", "practice is cancelled", "practice is canceled", "practice cancelled", "practice canceled",
@@ -2251,7 +2254,7 @@ public enum TellParser {
                 if let days = Int(digits), (1...30).contains(days) { return days }
             }
         }
-        if sentence.contains("for a week") || sentence.contains("eine woche") { return 7 }
+        if sentence.contains("for a week") || sentence.contains("a week off") || sentence.contains("eine woche") { return 7 }
         return nil
     }
 
