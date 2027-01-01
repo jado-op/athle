@@ -336,6 +336,32 @@ final class TellPageTests: XCTestCase {
     }
 
     /// "I barely slept": last night leads to the check-in, which already knows what sleep changes. Never training time, never a change by itself.
+    /// "Coach said no lifting today" was asked "What did you train?": it is the day without a workout, never one they did.
+    func testNoWorkoutTodayIsNeverAWorkout() {
+        for text in ["Coach said no lifting today", "No workout today", "Coach told us not to lift today", "Heute kein Krafttraining", "Trainer sagt heute kein Krafttraining", "Not lifting today"] {
+            XCTAssertEqual(parse(text).proposals, [.busy(from: day(16), days: 1)], text)
+            XCTAssertTrue(parse(text).needs.isEmpty, text)
+        }
+        XCTAssertEqual(parse("No workout today, practice is cancelled").proposals, parse("Practice was cancelled, no workout today").proposals)
+        for text in ["No workout yesterday", "I had no workout today"] { XCTAssertTrue(parse(text).proposals.isEmpty && parse(text).needs.isEmpty, text) }
+        // What they did stays theirs.
+        for text in ["No workout today but I ran 5k", "Did legs, no lifting"] {
+            XCTAssertTrue(parse(text).proposals.contains { if case .workout = $0 { true } else { false } }, text)
+        }
+        for text in ["Light workout today", "Easy day today"] { XCTAssertEqual(parse(text).asks, [.lessToday(day: day(16))], text) }
+        XCTAssertNotEqual(parse("I did a light workout today").asks, [.lessToday(day: day(16))])
+    }
+
+    func testAFocusSaidInTwoWords() {
+        func focus(_ text: String) -> GymFocus? { parse(text).proposals.compactMap { if case .focus(_, let focus) = $0 { focus } else { nil } }.first }
+        for text in ["Upper body today", "Heute Oberkörper", "Nur Arme heute"] { XCTAssertEqual(focus(text), .upper, text) }
+        XCTAssertEqual(focus("Just core today"), .core)
+        XCTAssertEqual(focus("Full body today please"), .full)
+        XCTAssertEqual(focus("Only legs today"), .lower)
+        // A report, a pain, another day, or too little to go by.
+        for text in ["Legs today", "Just back today", "Upper body hurts today", "Upper body yesterday", "Upper body tomorrow", "I lifted upper body today"] { XCTAssertNil(focus(text), text) }
+    }
+
     func testLastNightLeadsToTheCheckIn() {
         let nights: [(String, Double?)] = [("I slept 4 hours", 4), ("I only slept five hours", 5), ("slept 4.5 hours last night", 4.5), ("got like 3 hours of sleep lol", 3), ("Hab nur 4 Stunden geschlafen", 4),
                                            ("Nur 4 Stunden Schlaf", 4), ("I barely slept", nil), ("Couldn't sleep last night", nil), ("no sleep last night", nil), ("I slept great", nil), ("Hab kaum geschlafen", nil)]

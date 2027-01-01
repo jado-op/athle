@@ -480,7 +480,7 @@ public enum TellGuard {
             || matches(sentence, "\\b(don't|dont|do not|not) " + soft + "(feel|feeling) (like |up (to|for) )(going to |doing |hitting )?(the |a |my )?" + own + end)
             || matches(sentence, "\\b(don't|dont|do not) " + soft + "want to (go to |do )?(the |a |my )?" + own + end)
             || matches(sentence, #"\b(no|zero|not much|lost my|lack of|not) (motivation|motivated|energy to train)\b|\bnot in the mood\b|\b(can't|cant|cannot) be (bothered|arsed)\b|\b(so|too|really|feeling|feel|just|am|i'm) lazy\b"#)
-            || matches(sentence, #"\bdo i (really )?(have|need) to (train|work ?out|go to the gym|lift)\b|\b(can|could) i (please )?(do|train) (less|a bit less|a little less)\b|\bsomething (easy|easier|light|lighter)( today| tonight| tomorrow| please| instead| for today)*$|^(something|an|a) (easy|easier|light|lighter) (day|one|workout|session)( today| please| tomorrow)*$"#)
+            || matches(sentence, #"\bdo i (really )?(have|need) to (train|work ?out|go to the gym|lift)\b|\b(can|could) i (please )?(do|train) (less|a bit less|a little less)\b|\bsomething (easy|easier|light|lighter)( today| tonight| tomorrow| please| instead| for today)*$|^((something|an|a|just|only|maybe|please) )*(easy|easier|light|lighter) (day|one|workout|session)( today| please| tomorrow)*$"#)
             || matches(sentence, #"\b(can|could|may) (i|we) (please )?(go|train|do it|take it|make it|make today|keep it) (a bit |a little |much )?(light|lighter|easy|easier|slower)( today| tonight| tomorrow| please)*$|\b(want|need|like|prefer) (an?|something) (bit |little )?(easy|easier|light|lighter|chill) (day|one|workout|session)( today| tonight| tomorrow| please)*$|^(please )?(make|keep|take) (it|this|today|(today's|the|my) workout) (a bit |a little |really |nice and )?(easy|easier|light|lighter|chill)( today| tonight| tomorrow| please)*$"#)
             || matches(sentence, #"\bkann ich (heute |bitte |morgen )*(etwas |was |ein bisschen |bisschen )*(leichter?|lockerer?|weniger) (trainieren|machen)\b|^(heute |bitte |morgen )*(lieber|nur) (was |etwas )?(locker|leicht|ruhig)( heute| bitte)*$"#)
             // The joy is gone: the same calm question, never a pep talk.
@@ -498,8 +498,8 @@ public enum TellGuard {
 
     /// "Please no leg day", "skip leg day": a workout they don't want, never one they did.
     static func refusesWorkout(_ sentence: String) -> Bool {
-        matches(sentence, #"\b(no|not|skip|skipped|skipping|hate|kein|keinen)( \w+)? (leg|legs|upper|push|pull|arm|back|chest|core) (day|workout)\b"#)
-            && !matches(withoutLeftOut(sentence), #"\b(did|trained|hit|lifted|finished|trainiert|gemacht)\b"#)
+        matches(sentence, #"\b(no|not|skip|skipped|skipping|hate|kein|keinen)( \w+)? (leg|legs|upper|push|pull|arm|back|chest|core) (day|workout)\b|\b(no|kein) (workout|lifting|krafttraining)\b"#)
+            && !matches(withoutLeftOut(sentence), #"\b(did|ran|rode|swam|biked|cycled|rowed|went|gelaufen|gefahren|geschwommen|trained|hit|lifted|finished|trainiert|gemacht)\b"#)
     }
 
     /// What the workout should train instead: "no legs today" and "can I do upper body" both mean upper body. Only a wish for
@@ -543,6 +543,13 @@ public enum TellGuard {
             (.upper, "(upper body|upper|arms|arm|chest|back|shoulders|oberkörper|arme|brust|rücken|schultern)"),
             (.lower, legs), (.core, "(core|abs|bauch|rumpf)"), (.full, "(full body|whole body|ganzkörper|ganzkörpertraining)")
         ]
+        // "Upper body today", "just legs today". "Legs today" alone may be what they did, so it isn't read.
+        let bare = "( day| workout)?( today| tonight| please| heute| bitte)*$"
+        let wished = matches(sentence, #"\b(today|tonight|please|heute|bitte)\b"#)
+        let whole: [(GymFocus, String)] = [(.upper, "(upper body|oberkörper)"), parts[2], parts[3]]
+        for (focus, part) in whole where wished && matches(sentence, "^(heute |bitte |please )*" + part + bare) { return focus }
+        for (focus, part) in [whole[0], (.upper, "(arms|chest|arme|brust)"), parts[1], parts[2], parts[3]]
+        where wished && matches(sentence, "^(heute |bitte |please )*(just|only|nur) " + part + bare) { return focus }
         for (focus, part) in parts where matches(sentence, wants + part + instead)
             || matches(sentence, #"^(maybe|vielleicht|rather|lieber) (just |only |nur |do |train )*"# + part + instead)
             || matches(sentence, start + part + "( day| workout)?( instead| statt| anstatt| stattdessen| lieber)( of)?( \\w+( body)?)?( today| please| heute| bitte)*$") { return focus }
@@ -691,6 +698,9 @@ public enum TellGuard {
         let day = "( (on )?(" + weekday + ")| today| tomorrow| tonight| heute| morgen| am (" + weekday + "))"
         return matches(sentence, "\\b(won't|will not|not going to|not gonna|i'm not|i am not|we're not)( be)? (train|training|work ?out|working out|lift|lifting)" + day + "?($|,| because)")
             || matches(sentence, "^not (training|working out|lifting)" + day + "($|,)")
+            // "No workout today", "coach said no lifting today": the day, never a workout they did.
+            || matches(sentence, "^(.*(,|\\b(said|says|wants|want|told (us|me)|sagt|sagte|hat gesagt|and|but|so|und|aber)) |)(there's |there is |i'm doing |doing |please |bitte |heute |morgen )*(no|kein) (workout|lifting|strength training|krafttraining)( for me| please| bitte)*" + day + "?($|,| because| please| weil)") && saysADay(sentence)
+            || matches(sentence, "\\b(told|asked|wants) (us|me) (not to|to not) (train|lift|work ?out)" + day + "($|,| because)")
             || matches(sentence, "\\bich trainiere" + day + " nicht($|,)|\\b" + "trainiere ich" + "( nicht)($|,)")
     }
 

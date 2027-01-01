@@ -694,7 +694,8 @@ public enum TellParser {
 
             // Days with no training at all: "can't train Thursday", "rest day tomorrow", "keine Zeit am Freitag".
             let cannotTrain = containsAny(words, sentence, busyWords) || TellGuard.matches(sentence, #"\b(can't|cannot|kann|können)\b[^,;]{0,40}\b(train|work out|nicht trainieren)\b"#) && !TellGuard.matches(sentence, #"\bkann\b[^,;]*(?<!nicht )\btrainieren\b"#)
-            if !hasStatus, !exams, practiceHere == nil, !report, !condition, focus == nil, cannotTrain || TellGuard.wontTrain(sentence), !TellGuard.matches(sentence, #"\bnot training (that |very |as |so )?(enough|hard|much|well|properly|right|legs|upper|core|my )"#),
+            let alsoNoWorkout = practiceHere == false && TellGuard.wontTrain(sentence)
+            if !hasStatus, !exams, alsoNoWorkout || (practiceHere == nil && !report), !condition, focus == nil, cannotTrain || TellGuard.wontTrain(sentence), !TellGuard.matches(sentence, #"\bnot training (that |very |as |so )?(enough|hard|much|well|properly|right|legs|upper|core|my )"#),
                !containsAny(words, sentence, ["yesterday", "last night", "gestern", "vorgestern", "was a rest day", "war ein ruhetag"]) {
                 for span in spans(1) where span.from >= today { result.proposals.append(.busy(from: span.from, days: span.days)) }
             }
@@ -1631,7 +1632,7 @@ public enum TellParser {
         let intent = ["want", "wanna", "will", "going to", "gonna", "plan", "should", "need to", "tomorrow", "möchte", "werde", "morgen", "remind", "can you", "could you", "kannst du", "move", "next", "need a"]
         guard !containsAny(words, sentence, intent),
               !containsAny(words, sentence, ["practice", "teamtraining", "mannschaftstraining", "game", "match", "spiel", "scrimmage", "no gym", "kein gym", "no real gym"]) else { return false }
-        if TellGuard.saysWhatIsPossible(sentence) || TellGuard.refusesWorkout(sentence) { return false }
+        if TellGuard.saysWhatIsPossible(sentence) || TellGuard.refusesWorkout(sentence) || TellGuard.wontTrain(sentence) { return false }
         if ownWorkout(words, sentence) != nil { return true }
         let named = ["workout", "work out", "worked out", "gym session", "went to the gym", "hit the gym", "was at the gym", "at the gym", "in the gym",
                      "lifted", "lifting", "leg day", "upper day", "push day", "pull day", "lift today", "weights", "krafttraining", "im gym",
