@@ -1466,6 +1466,7 @@
 "Breath out, cue word, next job — practise it in training first." = "Espira, parola chiave, compito successivo: provalo prima in allenamento.";
 "Breathe" = "Respira";
 "Breathe all the way out through your mouth." = "Butta fuori tutta l'aria dalla bocca.";
+"Breathe for two minutes" = "Respira per due minuti";
 "Breathe in" = "Inspira";
 "Breathe in for 4, out slowly for 6. The long breath out slows your heart and settles nerves." = "Inspira per 4, espira lentamente per 6. Il lungo respiro in uscita rallenta il cuore e calma i nervi.";
 "Breathe in through your nose." = "Inspira dal naso.";
@@ -4345,6 +4346,7 @@
 "Nerves and excitement feel the same in the body." = "Nervosismo ed entusiasmo si sentono allo stesso modo nel corpo.";
 "Nerves are normal" = "Il nervosismo è normale";
 "Nerves are normal — they mean you care. These get you calm and sharp." = "Il nervosismo è normale: significa che ci tieni. Questi ti rendono calmo e lucido.";
+"Nerves are normal. They mean you care." = "Il nervosismo è normale. Vuol dire che ci tieni.";
 "Nerves are your body preparing to perform. You can use them." = "Il nervosismo è il tuo corpo che si prepara a rendere. Puoi usarlo.";
 "Nerves can go with playing well." = "Il nervosismo può andare insieme al giocare bene.";
 "Nerves or excitement? Same feeling, your call" = "Nervosismo o entusiasmo? Stessa sensazione, scegli tu";
@@ -6813,6 +6815,7 @@
 "That often comes with hard training, short sleep, stress or a cold starting. How do you feel?" = "Spesso accompagna allenamenti duri, sonno corto, stress o un raffreddore in arrivo. Come ti senti?";
 "That often goes with getting fitter." = "Spesso va insieme a una forma migliore.";
 "That something changed, not what. One reading is a question, not an answer." = "Che qualcosa è cambiato, non che cosa. Una misura è una domanda, non una risposta.";
+"That sounds hard." = "Sembra dura.";
 "That stays, whatever you change here." = "Resta così, qualunque cosa cambi qui.";
 "That team is full (80 athletes). Ask your coach." = "Quella squadra è piena (80 atleti). Chiedi al tuo allenatore.";
 "That video couldn't be opened." = "Non è stato possibile aprire quel video.";
@@ -8593,6 +8596,7 @@
 "Your plan is paused. A light workout is optional." = "Il tuo piano è in pausa. Un workout leggero è facoltativo.";
 "Your plan is ready." = "Il tuo piano è pronto.";
 "Your plan only ever uses what you pick here." = "Il tuo piano usa solo ciò che scegli qui.";
+"Your plan stays as it is." = "Il tuo piano resta com’è.";
 "Your plan stays as it is. Once you know, tell ATHLE." = "Il tuo piano resta com'è. Quando lo sai, dillo ad ATHLE.";
 "Your plan still keeps %@ days between hard leg days." = "Il tuo piano lascia comunque %@ giorni tra i giorni duri per le gambe.";
 "Your plan stops using it." = "Il tuo piano non la usa più.";

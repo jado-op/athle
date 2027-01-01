@@ -96,6 +96,22 @@ public enum TellParser {
         case focusLater(day: Date)
         /// "I didn't go to the gym yesterday": nothing to make up for.
         case missedBefore
+        /// "I'm so nervous", "I got benched": a feeling, not a change. Answered calmly, never stored, and the plan stays as it is.
+        case feeling(Feeling)
+    }
+
+    /// What kind of moment it is: it only picks which page that is already in the app fits.
+    public enum Feeling: String, Hashable, Sendable {
+        /// Before something big.
+        case nervous
+        /// "So much stress at school".
+        case stressed
+        /// "I played terrible."
+        case badGame
+        /// "Coach yelled at me."
+        case coach
+        /// "I got benched", "rough day".
+        case setback
     }
 
     public enum CompetitionWord: String, Sendable { case game, tournament, meet }
@@ -358,6 +374,7 @@ public enum TellParser {
         mutating func ask(_ ask: Ask) { if !result.asks.contains(ask) { result.asks.append(ask) } }
         /// How last night was, kept apart until the end: it never stops another question about the same sentence.
         var nightSaid: [Note] = []
+        var feelingSaid: Feeling?
         mutating func note(_ note: Note) { if !result.notes.contains(note) { result.notes.append(note) } }
         mutating func need(_ need: Need) { if !result.needs.contains(need) { result.needs.append(need) } }
 
@@ -576,7 +593,7 @@ public enum TellParser {
             } else if let kind = competition, !ahead.isEmpty {
                 // Midnight means "time not known": the app uses the usual start time.
                 for day in ahead { result.proposals.append(.competition(date: at(day, time), kind: kind, note: opponent(sentence), hasTime: time != nil)) }
-            } else if let kind = competition, kindNamed != nil, found == nil, range == nil, !report, !understood,
+            } else if let kind = competition, kindNamed != nil, found == nil, range == nil, !report, !understood, TellGuard.feeling(sentence) != .nervous,
                       TellGuard.matches(sentence, #"\b(have|having|got|has|there's|there is|haben|habe|hab|gibt|next|nächstes|nächste|nächster|upcoming|big|play|spielen|vs|against|gegen|add|coming up|steht an)\b"#) {
                 ask(.gameDay(kind: kind, note: opponent(sentence), hour: time?.0, minute: time?.1))
             }
@@ -744,6 +761,10 @@ public enum TellParser {
             if !emergency, dayHere.map({ $0 <= today && $0 >= (calendar.date(byAdding: .day, value: -1, to: today) ?? today) }) ?? true, TellGuard.saysHowTheNightWas(sentence), !TellGuard.isAboutSomeoneElse(words, sentence) {
                 nightSaid.append(.slept(hours: TellGuard.hoursSlept(sentence)))
             }
+            // Nerves stand beside the game they are about ("nervous about tomorrow's game"); everything else only where the
+            // sentence says nothing more.
+            let feeling = emergency || TellGuard.isAboutSomeoneElse(words, sentence) ? nil : TellGuard.feeling(sentence)
+            if feeling == .nervous { feelingSaid = .nervous }
             if missedOwn, !changed(self), !emergency, !condition, let past, past < today {
                 note(.missedBefore)
                 understood = true
@@ -790,7 +811,9 @@ public enum TellParser {
             }
 
             if !changed(self), !understood, TellGuard.matches(sentence, #"\b(fine|better|good|ok|okay|gut|besser) (now|again)\b|\bwieder (gut|besser|ok|okay|in ordnung)\b"#), !painAreas(words, sentence).isEmpty { note(.painOver) }
-            if !changed(self), !understood, !isSmallTalk(words), !feelsFine(words, sentence), !(TellGuard.saysHowTheNightWas(sentence) && !nightSaid.isEmpty) { leave(said, unsure: false) }
+            if !changed(self), !understood, !isSmallTalk(words), !feelsFine(words, sentence), !TellGuard.saysCalm(said), !(TellGuard.saysHowTheNightWas(sentence) && !nightSaid.isEmpty) {
+                if let feeling { feelingSaid = feelingSaid ?? feeling } else { leave(said, unsure: false) }
+            }
         }
 
         /// "Forget the last change": what this message said so far, else the last thing kept. Pain and a knock to the head
@@ -1054,6 +1077,8 @@ public enum TellParser {
             result.proposals.removeAll { if case .competition(let date, _, _, _) = $0 { offDays.contains { calendar.isDate($0, inSameDayAs: date) } } else { false } }
             // Raw words in another language read as "Need to talk to someone?": the rest isn't called "not used".
             if result.support { result.unread = [] } else if !result.emergency, let night = nightSaid.last(where: { $0 != .slept(hours: nil) }) ?? nightSaid.last { note(night) }
+            // "I want to be less nervous" is a goal, and saved as one.
+            if !result.support, !result.emergency, !goals.contains("confidence"), let feelingSaid { note(.feeling(feelingSaid)) }
             // The place was said in another sentence ("It hurts a lot. My knee."): no need to ask.
             if result.proposals.contains(where: { if case .pain = $0 { true } else { false } }) { result.asks.removeAll { if case .painPlace = $0 { true } else { false } } }
             if result.proposals.contains(.headKnock) { result.asks.removeAll { $0 == .headHit } }

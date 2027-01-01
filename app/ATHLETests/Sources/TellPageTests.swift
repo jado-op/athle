@@ -470,6 +470,47 @@ final class TellPageTests: XCTestCase {
         XCTAssertEqual(trained("leg day was brutal"), [["leg day"]])
     }
 
+    /// Nerves and hard days: a calm answer and what is already in the app, never "What does it change?" and never a change by itself.
+    func testAFeelingGetsACalmAnswerAndChangesNothing() {
+        let said: [(String, TellParser.Feeling)] = [
+            ("I'm so nervous", .nervous), ("I'm nervvous", .nervous), ("nervous for the race", .nervous), ("I was so nervous today", .nervous), ("I can't calm down before the match", .nervous), ("I have game anxiety", .nervous),
+            ("I'm scared I'll mess up", .nervous), ("I can't sleep before games", .nervous), ("Ich bin so nervös", .nervous), ("estoy muy nervioso", .nervous), ("緊張している", .nervous),
+            ("I'm stressed", .stressed), ("so much pressure from my coach", .stressed), ("I can't handle the pressure", .stressed), ("Ich bin gestresst", .stressed), ("je suis stressé", .stressed),
+            ("I played terrible today", .badGame), ("I missed the penalty", .badGame), ("Ich hab richtig schlecht gespielt", .badGame), ("ho giocato malissimo", .badGame),
+            ("coach yelled at me", .coach), ("Trainer hat mich angeschrien", .coach),
+            ("I got benched", .setback), ("I didn't make the team", .setback), ("I had a rough day", .setback), ("I'm sad", .setback)]
+        for (text, feeling) in said {
+            let read = parse(text)
+            XCTAssertEqual(read.notes, [.feeling(feeling)], text)
+            XCTAssertTrue(read.proposals.isEmpty && read.unread.isEmpty && read.asks.isEmpty && read.needs.isEmpty && !read.support, text)
+            XCTAssertEqual(changes(text).reasons, [feeling == .nervous ? "Nerves are normal. They mean you care." : "That sounds hard."], text)
+        }
+        // The lessons it leads to exist.
+        for feeling in [TellParser.Feeling.nervous, .stressed, .badGame, .coach] {
+            XCTAssertNotNil(TellPage.lesson(for: feeling).flatMap { LessonPicker.lesson($0) }, feeling.rawValue)
+        }
+    }
+
+    /// What else the message says is read as always; the nerves stand beside it.
+    func testAFeelingNeverHidesWhatElseWasSaid() {
+        let game = parse("I'm nervous about tomorrow's game")
+        XCTAssertEqual(game.notes, [.feeling(.nervous)])
+        XCTAssertEqual(game.proposals, [.competition(date: day(17), kind: .game, note: nil, hasTime: false)])
+        XCTAssertFalse(TellPage.needsNoConfirming(changes("I'm nervous about tomorrow's game"), reading: game))
+        XCTAssertEqual(parse("I'm nervous and my knee hurts").proposals, [.pain(areas: ["knee"], level: "some")])
+        XCTAssertEqual(parse("I'm stressed, no gym today").proposals, [.noGym(from: day(16), days: 1)])
+        XCTAssertEqual(parse("I'm too stressed to train today").asks, [.lessToday(day: day(16))])
+        XCTAssertEqual(parse("I want to be less nervous").proposals, [.goals(["confidence"])])
+        // Somebody to talk to comes before any of this.
+        for text in ["I have panic attacks before games", "I hate my life", "I'm nervous and I want to hurt myself"] {
+            XCTAssertTrue(parse(text).support, text)
+            XCTAssertEqual(parse(text).notes, [], text)
+        }
+        // Not a feeling of their own.
+        for text in ["I'm not nervous", "My brother is nervous", "nerve pain in my leg", "I had a bad practice", "I'm worried about my knee"] { XCTAssertEqual(parse(text).notes, [], text) }
+        XCTAssertEqual(parse("I'm not nervous").unread, [])
+    }
+
     /// "I barely slept": last night leads to the check-in, which already knows what sleep changes. Never training time, never a change by itself.
     /// "Coach said no lifting today" was asked "What did you train?": it is the day without a workout, never one they did.
     func testNoWorkoutTodayIsNeverAWorkout() {

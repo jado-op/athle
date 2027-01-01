@@ -1466,6 +1466,7 @@
 "Breath out, cue word, next job — practise it in training first." = "Expire, mot-clé, tâche suivante — entraîne-toi d'abord à l'entraînement.";
 "Breathe" = "Respire";
 "Breathe all the way out through your mouth." = "Expire à fond par la bouche.";
+"Breathe for two minutes" = "Respire deux minutes";
 "Breathe in" = "Inspire";
 "Breathe in for 4, out slowly for 6. The long breath out slows your heart and settles nerves." = "Inspire sur 4, expire lentement sur 6. La longue expiration ralentit ton cœur et apaise le stress.";
 "Breathe in through your nose." = "Inspire par le nez.";
@@ -4345,6 +4346,7 @@
 "Nerves and excitement feel the same in the body." = "Le stress et l'excitation se ressentent pareil dans le corps.";
 "Nerves are normal" = "Le stress est normal";
 "Nerves are normal — they mean you care. These get you calm and sharp." = "Le stress est normal — il veut dire que ça compte pour toi. Ceux-ci te rendent calme et vif.";
+"Nerves are normal. They mean you care." = "Le trac est normal. Il montre que ça compte pour toi.";
 "Nerves are your body preparing to perform. You can use them." = "Le stress, c'est ton corps qui se prépare à performer. Tu peux t'en servir.";
 "Nerves can go with playing well." = "Le trac peut aller avec de bons matchs.";
 "Nerves or excitement? Same feeling, your call" = "Stress ou excitation ? Même sensation, c'est toi qui choisis";
@@ -6813,6 +6815,7 @@
 "That often comes with hard training, short sleep, stress or a cold starting. How do you feel?" = "Cela vient souvent avec un entraînement intense, un sommeil court, du stress ou un rhume qui démarre. Comment te sens-tu ?";
 "That often goes with getting fitter." = "Ça va souvent avec une meilleure forme.";
 "That something changed, not what. One reading is a question, not an answer." = "Que quelque chose a changé, pas quoi. Une mesure est une question, pas une réponse.";
+"That sounds hard." = "Ça a l’air dur.";
 "That stays, whatever you change here." = "Cela reste ainsi, quoi que tu changes ici.";
 "That team is full (80 athletes). Ask your coach." = "Cette équipe est complète (80 athlètes). Demande à ton coach.";
 "That video couldn't be opened." = "Cette vidéo n'a pas pu être ouverte.";
@@ -8593,6 +8596,7 @@
 "Your plan is paused. A light workout is optional." = "Ton plan est en pause. Une séance légère est facultative.";
 "Your plan is ready." = "Ton plan est prêt.";
 "Your plan only ever uses what you pick here." = "Ton plan n'utilise que ce que tu choisis ici.";
+"Your plan stays as it is." = "Ton plan reste comme il est.";
 "Your plan stays as it is. Once you know, tell ATHLE." = "Ton plan reste tel quel. Dès que tu sais, dis-le à ATHLE.";
 "Your plan still keeps %@ days between hard leg days." = "Ton plan garde quand même %@ jours entre deux grosses séances de jambes.";
 "Your plan stops using it." = "Ton plan ne l'utilise plus.";

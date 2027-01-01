@@ -1466,6 +1466,7 @@
 "Breath out, cue word, next job — practise it in training first." = "息を吐いて、合図の言葉、次の仕事へ — まずトレーニングで練習しておきましょう。";
 "Breathe" = "呼吸";
 "Breathe all the way out through your mouth." = "口から息を全部吐く。";
+"Breathe for two minutes" = "2分間呼吸する";
 "Breathe in" = "息を吸う";
 "Breathe in for 4, out slowly for 6. The long breath out slows your heart and settles nerves." = "4秒で吸って、6秒でゆっくり吐きます。長く吐くと心拍が落ち着き、緊張が静まります。";
 "Breathe in through your nose." = "鼻から息を吸う。";
@@ -4345,6 +4346,7 @@
 "Nerves and excitement feel the same in the body." = "緊張とワクワクは、体では同じように感じられます。";
 "Nerves are normal" = "緊張は普通のこと";
 "Nerves are normal — they mean you care. These get you calm and sharp." = "緊張は普通のことで、気にかけている証拠です。これらで落ち着き、鋭くなれます。";
+"Nerves are normal. They mean you care." = "緊張するのは普通です。大切に思っている証拠です。";
 "Nerves are your body preparing to perform. You can use them." = "緊張は、体がパフォーマンスの準備をしている状態です。それを活かせます。";
 "Nerves can go with playing well." = "緊張していても、よいプレーはできます。";
 "Nerves or excitement? Same feeling, your call" = "緊張？ ワクワク？ 同じ感覚、決めるのはあなた";
@@ -6813,6 +6815,7 @@
 "That often comes with hard training, short sleep, stress or a cold starting. How do you feel?" = "それは、きついトレーニング、睡眠不足、ストレス、風邪のひき始めに伴うことがよくあります。調子はどうですか？";
 "That often goes with getting fitter." = "体力がついてきたときによく見られます。";
 "That something changed, not what. One reading is a question, not an answer." = "何かが変わったことは分かりますが、何が変わったかは分かりません。1回の測定は問いであって、答えではありません。";
+"That sounds hard." = "それはつらいですね。";
 "That stays, whatever you change here." = "ここで何を変えても、これは変わりません。";
 "That team is full (80 athletes). Ask your coach." = "そのチームは満員です（80人）。コーチに聞いてください。";
 "That video couldn't be opened." = "その動画は開けませんでした。";
@@ -8593,6 +8596,7 @@
 "Your plan is paused. A light workout is optional." = "プランは一時停止中です。軽いワークアウトは任意です。";
 "Your plan is ready." = "プランができました。";
 "Your plan only ever uses what you pick here." = "プランは、ここで選んだものだけを使います。";
+"Your plan stays as it is." = "プランはそのままです。";
 "Your plan stays as it is. Once you know, tell ATHLE." = "プランはそのままです。わかったらATHLEに伝えてください。";
 "Your plan still keeps %@ days between hard leg days." = "それでもプランは、きつい脚の日の間を%@日空けます。";
 "Your plan stops using it." = "プランでは使わなくなります。";

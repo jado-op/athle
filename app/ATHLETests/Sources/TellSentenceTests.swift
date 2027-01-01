@@ -495,7 +495,8 @@ final class TellSentenceTests: XCTestCase {
             ("This workout killed me", "ask what was trained 12-16"),
             ("I want to die lol after leg day", "TALK"),
             ("I hate myself", "TALK"),
-            ("I feel sad all the time", "not used"),
+            ("I feel sad all the time", "TALK"),
+            ("Ich bin immer traurig", "TALK"), ("I've been sad for weeks", "TALK"), ("I'm sad we lost", "result loss 12-16"),
             ("I'm depressed", "TALK"),
             ("Training am 24. Dezember fällt aus", "practice off 12-24"),
             ("Kein Training am 24.12. und 31.12.", "practice off 12-24 | practice off 12-31"),
@@ -538,7 +539,7 @@ final class TellSentenceTests: XCTestCase {
             ("My knee gave out", "pain knee lot | pain line"),
             ("Knie knackt", "pain knee some"),
             ("My ankle feels weird", "pain ankle some"),
-            ("I'm nervous about Saturday", "not used"),
+            ("I'm nervous about Saturday", "note feeling nervous"),
             ("Season starts on Monday", "season in 12-21"),
             ("Die Saison endet Ende März", "season end 2027-03-22"),
             ("Spiel nächste Woche Freitag um 19 Uhr", "game 12-25 19:00"),
@@ -772,7 +773,7 @@ final class TellSentenceTests: XCTestCase {
         }
         if r.undo { out.append("undo") }
         if let to = r.redirect?.to { out.append("meant \(d(to))") }
-        out += r.notes.map { "note \($0)" }
+        out += r.notes.map { note in if case .feeling(let feeling) = note { "note feeling \(feeling.rawValue)" } else { "note \(note)" } }
         if r.support { out.append("TALK") }
         if r.emergency { out.append("EMERGENCY") } else if r.safety == TellSafety.head { out.append("head line") } else if r.safety != nil { out.append("pain line") }
         if !r.questions.isEmpty { out.append("question") }

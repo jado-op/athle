@@ -59,6 +59,7 @@ struct TellView: View {
     @State private var showingPrivacy = false
     @State private var savingPainFirst = false
     @State private var sheet: Sheet?
+    @State private var breathing = false
     @FocusState private var writing: Bool
     /// Messages written so far: after three the field comes first.
     @AppStorage("tell.messages") private var messages = 0
@@ -103,6 +104,7 @@ struct TellView: View {
                 if wasCheckedIn == false, page == .write, world.checkedIn { TellPage.keepDraft(""); dismiss() }
                 wasCheckedIn = nil
             }) { opened($0) }
+            .fullScreenCover(isPresented: $breathing) { BreathingView() }
             // Pain and a head knock are never lost by closing (a swipe only bounces while one is unsaved).
             .interactiveDismissDisabled(unsavedSafety)
             .confirmationDialog(AppLanguage.t(unsavedHead ? "Pause your training first?" : "Save the pain first?"), isPresented: $savingPainFirst, titleVisibility: .visible) {
@@ -442,6 +444,28 @@ struct TellView: View {
         return (nil, false)
     }
 
+    /// How they said they feel, if they did. Never saved.
+    private var feeling: TellParser.Feeling? {
+        for case .feeling(let said) in result.notes { return said }
+        return nil
+    }
+
+    /// What is already in the app for such a moment: the breathing exercise, one short lesson, somebody to talk to. All of it only offered.
+    private func calm(_ feeling: TellParser.Feeling) -> some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            if feeling == .nervous || feeling == .stressed {
+                // The one thing to do now; with a change to keep on the page that one stays the main button.
+                Button { writing = false; breathing = true } label: { Label("Breathe for two minutes", systemImage: "wind") }
+                    .buttonStyle(.secondary)
+                    .accessibilityIdentifier("tell-breathe")
+            }
+            if let lesson = TellPage.lesson(for: feeling).flatMap({ LessonPicker.lesson($0)?.lesson }) { lessonRow(lesson) }
+            Button { writing = false; sheet = .support } label: { Text("Need to talk to someone?") }
+                .buttonStyle(.quiet)
+                .accessibilityIdentifier("tell-talk")
+        }
+    }
+
     // MARK: Write
 
     private var writePage: some View {
@@ -629,6 +653,10 @@ struct TellView: View {
                 .buttonStyle(.primary)
                 .accessibilityIdentifier("tell-checkin")
         }
+        if let feeling {
+            hint("Your plan stays as it is.")
+            calm(feeling)
+        }
         if !result.questions.isEmpty { lessons }
         // Something else in the message was understood: the rest is named, not the whole message.
         if !reasons.isEmpty || !result.conflicts.isEmpty || result.undo || result.redirect != nil {
@@ -706,22 +734,24 @@ struct TellView: View {
             Text(found.isEmpty ? "That's a question. There is no lesson on it yet." : "That's a question. This can help:")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
-            ForEach(Array(found)) { lesson in
-                Button {
-                    let id = lesson.id
-                    dismiss()
-                    // Asked for once this page is gone: a cover can't open over a closing one.
-                    Task { @MainActor in
-                        try? await Task.sleep(for: .milliseconds(600))
-                        CampusLaunch.shared.pendingLessonID = id
-                        AcademyNavigation.shared.showingLessons = true
-                    }
-                } label: {
-                    ListRow(systemImage: "book", color: AppTheme.secondaryText, title: lesson.title, detail: tr("Campus · \(lesson.minutes) min"))
-                }
-                .buttonStyle(.pressable)
-            }
+            ForEach(Array(found)) { lessonRow($0) }
         }
+    }
+
+    private func lessonRow(_ lesson: CampusLesson) -> some View {
+        Button {
+            let id = lesson.id
+            dismiss()
+            // Asked for once this page is gone: a cover can't open over a closing one.
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(600))
+                CampusLaunch.shared.pendingLessonID = id
+                AcademyNavigation.shared.showingLessons = true
+            }
+        } label: {
+            ListRow(systemImage: "book", color: AppTheme.secondaryText, title: lesson.title, detail: tr("Campus · \(lesson.minutes) min"))
+        }
+        .buttonStyle(.pressable)
     }
 
     // MARK: What ATHLE remembers
@@ -823,6 +853,7 @@ struct TellView: View {
                     .tint(AppTheme.controlOn)
             }
             ForEach(reasons, id: \.self) { hint($0) }
+            if let feeling { calm(feeling) }
             notUsed
             if !result.questions.isEmpty { lessons }
         }

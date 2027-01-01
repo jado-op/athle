@@ -165,7 +165,9 @@ public enum TellGuard {
             #"\b(cut|cutting|cuts|hurt|hurting|harm|harming|burn|burning) (myself|himself|herself)\b[^.]{0,20}\b(on purpose|deliberately|again to feel)\b"#,
             #"\b(want|wanna|wants|urge|thinking|think|thoughts|started|keep|kept|feel like)\b[^.]{0,16}\b(cut|cutting|hurt|hurting|harm|harming) (myself|himself|herself)\b"#, #"\b(i've been|i'm|been) (cutting|harming) myself\b"#,
             #"\b(will|möchte|wollte|würde)\b[^.]{0,20}\b(sterben|tot sein|nicht mehr leben|nicht mehr da sein|mich umbringen|mir was antun|mir etwas antun|mein leben beenden)\b"#, #"\b(bringe? mich um|(mich|sich) (selbst )?umbringen|umbringen will)\b"#,
-            #"\b(i'm|i am|feel|feeling|been|bin|fühle mich) (\w+ )?(depressed|hopeless|worthless|depressiv|hoffnungslos|wertlos)\b"#, #"\b(i hate myself|hasse mich( selbst)?|panic attacks?|panikattacken?)\b"#,
+            #"\b(i'm|i am|feel|feeling|been|bin|fühle mich) (\w+ )?(depressed|hopeless|worthless|depressiv|hoffnungslos|wertlos)\b"#, #"\b(i hate (myself|my life)|hasse mein leben|hasse mich( selbst)?|panic attacks?|panikattacken?)\b"#,
+            // Sad for a long time, not after one bad day.
+            #"\b(sad|unhappy|empty|traurig|unglücklich) (all the time|every ?day|for (weeks|months|so long)|die ganze zeit|jeden tag|seit (wochen|monaten))\b|\b(always|constantly|immer|ständig) (so |nur |feel |feeling )?(sad|unhappy|empty|traurig|unglücklich)\b"#,
             #"\b(ritze|ritzen|ritz) (mich|mir)\b|\bmich (zu )?ritzen\b|\bmich ritze\b"#, #"\b(verletze|verletzen) (ich )?mich selbst\b|\bmich selbst (zu )?(verletzen|verletze)\b"#, #"\b(nicht mehr leben|keinen sinn mehr (im leben|zu leben)|lieber tot|wäre ich (nur )?tot|will nicht mehr da sein)\b"#,
             // "I have no motivation to live", "nothing matters anymore": never an answer about a workout.
             #"\bno (more |real )?(motivation|will|desire|energy|strength|reason|point)( left)? (to (live|exist|be alive|go on|keep going)|for (life|living)|in (life|living))\b"#,
@@ -176,6 +178,39 @@ public enum TellGuard {
             #"\b(suicidarme|quitarme la vida|quiero morir|me quiero morir|no quiero vivir|hacerme daño|suicidio)\b"#, #"\b(me suicider|me tuer|envie de mourir|veux mourir|plus envie de vivre|me faire du mal)\b"#,
             #"\b(me matar|quero morrer|não quero (mais )?viver|me machucar de propósito|suicídio)\b"#, #"\b(uccidermi|voglio morire|non voglio (più )?vivere|farmi del male|suicidarmi)\b"#,
         ].contains { matches(s, $0) } || ["死にたい", "自殺", "消えたい", "リスカ", "リストカット", "自傷"].contains(where: s.contains)
+    }
+
+    /// "I'm not nervous": good to hear, nothing to ask about.
+    static func saysCalm(_ said: String) -> Bool {
+        matches(said, #"^(i'm |i’m |i am |im |ich bin |bin )?(really |actually |gar |überhaupt )?(not|nicht) (really |so |very |at all |even |mehr )*(nervous|scared|worried|afraid|stressed|anxious|nervös|aufgeregt|gestresst)( at all| anymore| today| mehr| heute)*[.!]?$"#)
+    }
+
+    /// How somebody feels about their sport or their day. Only plain statements about oneself: "not nervous" isn't one, and words about
+    /// not wanting to live are read before this (`needsSomeoneToTalkTo`).
+    static func feeling(_ sentence: String) -> TellParser.Feeling? {
+        let s = sentence.replacingOccurrences(of: "’", with: "'")
+        let cope = matches(s, #"\b(can't|cant|cannot|can not) (really |even )?(handle|take|deal with|cope with)\b[^.]{0,20}\b(stress|pressure)\b"#)
+        if !cope, matches(s, #"(\b(not|never|no|without|less|no longer|nicht|kein\w*|nie|weniger|ohne)|n't)\b( \w+){0,2} (nervous|anxious|scared|afraid|worried|stress\w*|pressure|nerves|nervös|aufgeregt|angst|druck|gestresst)\b"#) { return nil }
+        let soft = "( (so|very|super|really|pretty|a bit|a little|kinda|too|just|always|getting|feeling|extremely|sehr|total|mega|echt|richtig|etwas|ein bisschen|immer))*"
+        let events = #"game|match|race|meet|tournament|tryouts?|competition|regatta|bout|final|finals|spiel|rennen|wettkampf|turnier|finale"#
+        let event = "(" + events + ")"
+        if matches(s, "\\b(i'm|i am|im|i was|i feel|feel|feeling|i get|get|getting|been|bin|ich|war|werde|fühle mich|fühl mich)" + soft + " (nervous|anxious|jittery|nervös|aufgeregt)\\b")
+            || matches(s, #"^(so |very |super |really |too |sehr |total |mega |echt )*(nervous|anxious|nervös|aufgeregt)\b"#)
+            || matches(s, "\\b(pre-?)?" + event + "( day)? (anxiety|nerves|jitters)\\b|\\b(have|got|my|such) (bad |big |so many )?nerves\\b|\\b(butterflies|lampenfieber)\\b|\\b(freaking|freaked) out\\b")
+            || matches(s, #"\b(can't|cant|cannot|can not) (seem to |really )?calm (myself )?down\b|\bkann mich (\w+ )?nicht beruhigen\b"#)
+            || matches(s, "\\b(scared|afraid|terrified|worried|panicking)\\b[^.]{0,30}\\b(mess(ing)? (it |this )?up|fail\\w*|los(e|ing)|chok(e|ing)|mistakes?|" + events + ")\\b")
+            || matches(s, "\\b(angst|schiss|bammel)\\b[^.]{0,30}\\b(versag\\w*|fehlern?|verlier\\w*|" + events + ")\\b")
+            || matches(s, "\\b(can't|cant|cannot) (ever |really )?sleep\\b[^.]{0,20}\\bbefore (a |the |my |our |big )*(" + events + "|games|matches|races|meets)\\b") { return .nervous }
+        if cope || matches(s, #"\b(stressed|overwhelmed|gestresst|überfordert)\b|\b(so much|a lot of|too much|so viel|zu viel|viel|lots of) (\w+ )?(stress|pressure|druck)\b|\bstress (at|with|from|in|mit|bei|wegen)\b|\b(under|unter) (so much |a lot of |so viel )?(pressure|druck)\b"#) { return .stressed }
+        if matches(s, #"\b(coach|trainer|trainerin)\b"#), matches(s, #"\b(me|us|i|mich|mir|uns)\b"#),
+           matches(s, #"\b(yell\w*|scream\w*|shout\w*|mad|angry|hates?|ignor\w*|unfair|disappointed|doesn't (like|trust|believe)|angeschrien|angeschrieen|sauer|enttäuscht)\b"#) { return .coach }
+        if matches(s, #"\b(played|performed|raced|swam|ran|shot|threw|wrestled|gespielt|spielte)( \w+){0,2} (terrible|terribly|awful|awfully|horrible|horribly|bad|badly|poorly|like (trash|crap|garbage|shit)|schlecht|furchtbar|mies|scheiße)\b|\b(schlecht|furchtbar|mies|scheiße|beschissen) (gespielt|geworfen|geschossen|gelaufen|geschwommen)\b"#)
+            || matches(s, "\\b(my )?worst " + event + "\\b|\\b(bad|terrible|awful|horrible|rough) " + event + "\\b|\\b(schlechtes|furchtbares|schlechter) " + event + "\\b")
+            || matches(s, #"\bi (really |totally |completely |kinda )?(sucked|choked|messed (it |everything )?up|blew it)\b|\b(lost (all )?my|have no|got no|zero) confidence\b|\bi missed (the|a|my) (\w+ )?(penalty|free throws?|shot|kick|putt)\b|\bselbstvertrauen (verloren|weg)\b"#) { return .badGame }
+        if matches(s, #"\b(got|been|being|was|am|i'm) (benched|cut|dropped)\b|\b(benched me|cut me)\b|\b(didn't|did not|didnt|won't|not) make (the|varsity|jv|our|my) ?(\w+ )?(team|varsity|jv|roster|squad|cut|lineup|final|finals)?\b|\blost my (starting )?(spot|position|place)\b|\bon the bench\b|\bauf der bank\b|\bnicht (im|in den) kader\b|\bnicht nominiert\b"#)
+            || matches(s, #"\b(bad|rough|terrible|awful|horrible|hard|tough) (day|week)\b|\b(schlechten|harten|blöden|miesen) tag\b"#)
+            || matches(s, #"\b(i'm|i am|im|i feel|feeling|bin)( (so|very|really|just|pretty|super|kinda|sehr|total|echt))* (sad|angry|frustrated|upset|discouraged|lonely|traurig|wütend|frustriert|enttäuscht)\b|\bi (really )?suck( at \w+)?$|\b(i'm|i am|im) (just )?not good enough\b|\bbin nicht gut genug\b"#) { return .setback }
+        return nil
     }
 
     // MARK: What a sentence means before its words count
@@ -193,6 +228,8 @@ public enum TellGuard {
             (#"\b(keine angst vor|keine sorge wegen)\b"#, " "), (#"\b(not|isn't|nicht) (really |so |at all )?(nervous|scared|worried|afraid|stressed|excited|easy|nervös|aufgeregt)\b"#, " "), (#"\b(not at all|no problem|no worries|no matter|no big deal|kein problem|not bad)\b"#, " "),
             // "Practice was a pain", "foam rolled my back": nobody is hurt. "Rolled my ankle" stays an ankle.
             (#"\b(practice|training|school|homework|traffic|the (bus|drive|trip|weather)|my (schedule|week|exam)) (was|is) (such |just |really )?a (real |huge |total |big )?pain\b(?! (in|under|behind|on))"#, " "),
+            // "Game anxiety" has no game in it, and "can't calm down before the match" calls none off.
+            (#"\b(pre-?)?(game|match|race|meet|tournament|competition)( day)? (anxiety|nerves|jitters)\b|\b(can't|cant|cannot) (seem to |really )?calm (myself )?down\b"#, " have nerves "),
             (#"\bfoam[- ]?roll(ed|ing)?\b|\broll(ed|ing) out\b(?= (my |the )?(calf|calves|quads?|hamstrings?|glutes?|back|lats|legs?|it band|hips?)\b)"#, " "),
         ] { s = replacing(s, idiom, with: new) }
         return replacing(s, #"\s{2,}"#, with: " ").trimmingCharacters(in: .whitespaces)
@@ -504,6 +541,7 @@ public enum TellGuard {
             || matches(sentence, #"\b(nicht|null) in (der )?stimmung\b|\bfühl('s|e? es) (heute |gerade |einfach |grad )*nicht( heute)?$"#)
             || matches(sentence, "\\b(don't|dont|do not|not) " + soft + "(feel|feeling) (like |up (to|for) )(going to |doing |hitting )?(the |a |my )?" + own + end)
             || matches(sentence, "\\b(don't|dont|do not) " + soft + "want to (go to |do )?(the |a |my )?" + own + end)
+            || matches(sentence, "\\btoo (stressed|nervous|sad|upset|angry|overwhelmed|gestresst) (to|for) (go to |do |hit )?(the |a |my )?" + own + end)
             || matches(sentence, #"\b(no|zero|not much|lost my|lack of|not) (motivation|motivated|energy to train)\b|\bnot in the mood\b|\b(can't|cant|cannot) be (bothered|arsed)\b|\b(so|too|really|feeling|feel|just|am|i'm) lazy\b"#)
             || matches(sentence, #"\bdo i (really )?(have|need) to (train|work ?out|go to the gym|lift)\b|\b(can|could) i (please )?(do|train) (less|a bit less|a little less)\b|\bsomething (easy|easier|light|lighter)( today| tonight| tomorrow| please| instead| for today)*$|^((something|an|a|just|only|maybe|please) )*(easy|easier|light|lighter) (day|one|workout|session)( today| please| tomorrow)*$"#)
             || matches(sentence, #"\b(can|could|may) (i|we) (please )?(go|train|do it|take it|make it|make today|keep it) (a bit |a little |much )?(light|lighter|easy|easier|slower)( today| tonight| tomorrow| please)*$|\b(want|need|like|prefer) (an?|something) (bit |little )?(easy|easier|light|lighter|chill) (day|one|workout|session)( today| tonight| tomorrow| please)*$|^(please )?(make|keep|take) (it|this|today|(today's|the|my) workout) (a bit |a little |really |nice and )?(easy|easier|light|lighter|chill)( today| tonight| tomorrow| please)*$"#)

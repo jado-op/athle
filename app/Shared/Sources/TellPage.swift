@@ -40,6 +40,17 @@ public enum TellPage {
         }
     }
 
+    /// One short lesson that is already there; for a setback none, because a lesson isn't what helps then.
+    public static func lesson(for feeling: TellParser.Feeling) -> String? {
+        switch feeling {
+        case .nervous: "ps-nerves-excitement"
+        case .stressed: "ps-emotions"
+        case .badGame: "ps-bad-games"
+        case .coach: "coach"
+        case .setback: nil
+        }
+    }
+
     /// Only what can change something: less time needs a workout today, and while training stays closed only pain is asked.
     public static func meanings(workoutToday: Bool, closed: Bool) -> [Meaning] {
         if closed { return [.pain, .nothing] }
@@ -247,6 +258,8 @@ public enum TellPage {
             case .painOver: say(world.openPain ? "Good. Say it's gone in your check-in too. Training then comes back step by step." : "Good. Nothing to change.")
             case .focusLater(let day) where world.noWorkout.contains(calendar.startOfDay(for: day)): say("Your plan has no workout that day, so nothing changes.")
             case .missedBefore: say("There's nothing to catch up on. Your plan only counts what you did.")
+            case .feeling(.nervous): say("Nerves are normal. They mean you care.")
+            case .feeling: say("That sounds hard.")
             case .focusLater: say("ATHLE picks what you train on the day itself. Say it again that day.")
             case .slept: say(world.checkedIn ? "Your sleep counts through this morning's check-in. You can change it there." : "Your sleep counts through the morning check-in.")
             }
