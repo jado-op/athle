@@ -143,7 +143,7 @@ struct TellView: View {
         case .write: writePage
         case .ask(let question):
             safety(result)
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 ownWords
                 TellQuestionView(question: question, words: words, onAnswer: take) { next(skipping: true) }
                     .id(question)
@@ -181,7 +181,7 @@ struct TellView: View {
                 .accessibilityIdentifier("tell-said")
             } else {
                 quote(said)
-                    .padding(.bottom, Space.xs)
+                    .padding(.bottom, Space.xxs)
                     .accessibilityIdentifier("tell-said")
             }
         }
@@ -192,7 +192,7 @@ struct TellView: View {
             .font(.footnote)
             .foregroundStyle(AppTheme.secondaryText)
             .multilineTextAlignment(.leading)
-            .lineLimit(2)
+            .lineLimit(3)
     }
 
     /// Pain that was tapped and doesn't stand in the words would be gone with this page.
@@ -792,7 +792,7 @@ struct TellView: View {
 
     private var confirmPage: some View {
         VStack(alignment: .leading, spacing: Space.l) {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 ownWords
                 QuestionTitle("Did we get this right?")
             }
