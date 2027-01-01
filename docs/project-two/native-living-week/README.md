@@ -340,6 +340,9 @@ Two more on the page "What's different?":
 | "The gym closes at 9 tonight" | No gym all day | Asks how many minutes there are |
 | "Film instead of practice on Thursday" | Practice on Thursday | No practice on Thursday |
 
+The "I'm back" button on Home had the same gap: of a holiday told in advance it ended only today, so the holiday was back the next morning, and its
+reminders kept coming. Button and sentence now end the time away in the same way, reminders included.
+
 Coming home never lifts a head-injury pause or a sick day. Somebody marked as sick is pointed to "I feel better" on Home, a button that works in every
 language. "I'm back from the flu" counts as feeling better: this is health reading and needs Jacob's recorded OK before master, like the pain changes.
 

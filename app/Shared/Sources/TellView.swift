@@ -1362,9 +1362,7 @@ struct TellView: View {
             case .backHome:
                 let days = DayStatusStore.comeHome()
                 guard !days.isEmpty else { continue }
-                #if canImport(UserNotifications)
-                AwayReminders.cancel(days: days)
-                #endif
+                DayChanges.cancelReminders(days)
             }
             done(words.title(proposal))
         }

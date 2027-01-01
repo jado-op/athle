@@ -248,7 +248,9 @@ enum DayReset {
     static func backToNormal() {
         let status = DayStatusStore.status()
         guard status != .concussion, status != .sick else { return }
-        if status != .active { DayStatusStore.set(.active, days: nil) }
+        // A holiday told ahead ends whole, not only today, and its reminders with it.
+        let home = DayStatusStore.comeHome()
+        if !home.isEmpty { DayChanges.cancelReminders(home) }
         if BusyDays.contains(.now) {
             BusyDays.toggle(.now)
             MovedWorkoutStore.save(nil)

@@ -765,6 +765,16 @@ final class DayChangesTests: XCTestCase {
         XCTAssertFalse(BusyDays.contains(.now))
     }
 
+    /// "I'm back" on Home: a holiday told ahead doesn't come back tomorrow, and none of its reminders arrives any more.
+    func testImBackEndsAHolidayToldAhead() throws {
+        _ = try athlete()
+        DayStatusStore.schedule(.holiday, from: day(0), days: 4, now: day(-3))
+        XCTAssertEqual(DayStatusStore.status(), .holiday)
+        DayReset.backToNormal()
+        for offset in 0...3 { XCTAssertEqual(DayStatusStore.status(on: day(offset)), .active, "away again on day +\(offset)") }
+        XCTAssertEqual(cancelled.map { DayKey.of($0) }, (0...3).map { DayKey.of(day($0)) })
+    }
+
     /// Practice comes back with "I can train after all" only when "Can't train today" had skipped it, and as it was before.
     func testTrainingAfterAllBringsBackOnlyThePracticeItSkipped() throws {
         _ = try athlete()
