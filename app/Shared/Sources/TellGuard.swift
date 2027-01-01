@@ -481,7 +481,25 @@ public enum TellGuard {
             || matches(sentence, "\\b(don't|dont|do not) " + soft + "want to (go to |do )?(the |a |my )?" + own + end)
             || matches(sentence, #"\b(no|zero|not much|lost my|lack of|not) (motivation|motivated|energy to train)\b|\bnot in the mood\b|\b(can't|cant|cannot) be (bothered|arsed)\b|\b(so|too|really|feeling|feel|just|am|i'm) lazy\b"#)
             || matches(sentence, #"\bdo i (really )?(have|need) to (train|work ?out|go to the gym|lift)\b|\b(can|could) i (please )?(do|train) (less|a bit less|a little less)\b|\bsomething (easy|easier|light|lighter)( today| tonight| tomorrow| please| instead| for today)*$|^(something|an|a) (easy|easier|light|lighter) (day|one|workout|session)( today| please| tomorrow)*$"#)
+            || matches(sentence, #"\b(can|could|may) (i|we) (please )?(go|train|do it|take it|make it|make today|keep it) (a bit |a little |much )?(light|lighter|easy|easier|slower)( today| tonight| tomorrow| please)*$|\b(want|need|like|prefer) (an?|something) (bit |little )?(easy|easier|light|lighter|chill) (day|one|workout|session)( today| tonight| tomorrow| please)*$|^(please )?(make|keep|take) (it|this|today|(today's|the|my) workout) (a bit |a little |really |nice and )?(easy|easier|light|lighter|chill)( today| tonight| tomorrow| please)*$"#)
+            || matches(sentence, #"\bkann ich (heute |bitte |morgen )*(etwas |was |ein bisschen |bisschen )*(leichter?|lockerer?|weniger) (trainieren|machen)\b|^(heute |bitte |morgen )*(lieber|nur) (was |etwas )?(locker|leicht|ruhig)( heute| bitte)*$"#)
+            // The joy is gone: the same calm question, never a pep talk.
+            || matches(sentence, #"\b(don't|dont|do not|no longer) (really |even |just )*(enjoy|like|love) (training|working out|lifting|the gym|it) (anymore|any more|at all)\b|\b(i'm|i am|im|feel|feeling) (so |just |totally |really |completely |kinda )*(burned|burnt) out( today| right now)*$|\bbin (so |total |völlig |echt |einfach )*ausgebrannt\b|\b(training|gym|krafttraining) macht (mir )?(gerade |einfach |echt |heute )*keinen spaß\b"#)
             || matches(sentence, #"\b(kein|null|keinen) bock\b|\b(keine|null|wenig) (lust|motivation)\b|\b(unmotiviert|bin (so |zu |total |heute )*faul)\b|\bmuss ich (heute |morgen |wirklich )*(trainieren|ins gym|zum training)\b|\b(was|etwas) (leichtes|leichteres|lockeres|einfaches)\b"#)
+    }
+
+    /// What was named to be left out: "no legs", "without squats", "skipped leg day", "keine Kniebeugen".
+    private static let leftOut = #"\b(no|not|without|skip|skipped|skipping|hate|kein|keine|keinen|ohne)( any| more| another| a| the| my| doing| to do| mehr)* \w+(-\w+)?( (day|body|press|work|curls|raises|squats|ups|downs))?( (or|oder|and|und) \w+( (day|body))?)?"#
+
+    /// The sentence without what wasn't trained: "I did legs, no upper body" trained legs.
+    static func withoutLeftOut(_ sentence: String) -> String {
+        sentence.replacingOccurrences(of: leftOut, with: " ", options: .regularExpression)
+    }
+
+    /// "Please no leg day", "skip leg day": a workout they don't want, never one they did.
+    static func refusesWorkout(_ sentence: String) -> Bool {
+        matches(sentence, #"\b(no|not|skip|skipped|skipping|hate|kein|keinen)( \w+)? (leg|legs|upper|push|pull|arm|back|chest|core) (day|workout)\b"#)
+            && !matches(withoutLeftOut(sentence), #"\b(did|trained|hit|lifted|finished|trainiert|gemacht)\b"#)
     }
 
     /// "Move today's workout to tomorrow", "I'll train tomorrow instead": the day it can't happen, in the athlete's words. The

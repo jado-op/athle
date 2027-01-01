@@ -302,6 +302,8 @@ final class TellPageTests: XCTestCase {
         for text in ["I don't feel like training", "I don't feel like training today", "I really don't want to work out", "no motivation today", "I'm not in the mood", "can't be bothered",
                      "I'm so lazy today", "do I have to train today", "can I do less today", "something easy today please", "don't feel like it", "Not feeling up to the gym today",
                      "I'm not feeling it today", "Just not feeling it", "Bin heute nicht in Stimmung", "Ich fühl's heute nicht",
+                     "can I go lighter today", "I want an easy workout today", "make it easier today", "I need an easier day", "I don't enjoy training anymore", "I'm burned out",
+                     "Kann ich heute etwas leichter trainieren", "heute lieber locker", "ich bin ausgebrannt", "Training macht mir keinen Spaß mehr",
                      "kein Bock heute", "Ich hab keine Lust auf Training", "keine Motivation", "Muss ich heute trainieren", "Heute bitte was leichtes"] {
             XCTAssertEqual(asks(text), [.lessToday(day: today)], text)
             XCTAssertEqual(parse(text).proposals, [], text)
@@ -320,6 +322,17 @@ final class TellPageTests: XCTestCase {
         }
         // Pain is asked about first, and the wish for less still stands.
         XCTAssertEqual(asks("It hurts. I don't feel like training").count, 2)
+    }
+
+    /// "No leg day" is a wish, never a leg workout already done, and "I did legs, no upper body" trained legs only.
+    func testWhatWasLeftOutWasNotTrained() {
+        func trained(_ text: String) -> [[String]] { parse(text).proposals.compactMap { if case .workout(_, _, _, let names, _, _) = $0 { names } else { nil } } }
+        for text in ["please no leg day", "no leg day today", "not leg day again", "skip leg day", "I hate leg day", "no more leg day", "I skipped leg day", "bitte kein Beintag"] {
+            XCTAssertEqual(trained(text), [], text)
+        }
+        XCTAssertEqual(trained("I did legs, no upper body"), [["legs"]])
+        XCTAssertEqual(trained("did leg day"), [["leg day"]])
+        XCTAssertEqual(trained("leg day was brutal"), [["leg day"]])
     }
 
     /// "Not feeling it" is a mood; "not feeling my foot" is numb and "nicht gut" is ill. None of them is a workout already done.

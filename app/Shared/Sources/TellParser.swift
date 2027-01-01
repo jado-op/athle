@@ -1604,7 +1604,7 @@ public enum TellParser {
         let intent = ["want", "wanna", "will", "going to", "gonna", "plan", "should", "need to", "tomorrow", "möchte", "werde", "morgen", "remind", "can you", "could you", "kannst du", "move", "next", "need a"]
         guard !containsAny(words, sentence, intent),
               !containsAny(words, sentence, ["practice", "teamtraining", "mannschaftstraining", "game", "match", "spiel", "scrimmage", "no gym", "kein gym", "no real gym"]) else { return false }
-        if TellGuard.saysWhatIsPossible(sentence) { return false }
+        if TellGuard.saysWhatIsPossible(sentence) || TellGuard.refusesWorkout(sentence) { return false }
         if ownWorkout(words, sentence) != nil { return true }
         let named = ["workout", "work out", "worked out", "gym session", "went to the gym", "hit the gym", "was at the gym", "at the gym", "in the gym",
                      "lifted", "lifting", "leg day", "upper day", "push day", "pull day", "lift today", "weights", "krafttraining", "im gym",
@@ -1636,7 +1636,7 @@ public enum TellParser {
     /// Body parts and exercises a workout trained, from the clauses that aren't
     /// about tiredness or pain ("legs are cooked" isn't what was trained).
     static func workoutParts(_ sentence: String) -> (patterns: [String], qualities: [String], names: [String]) {
-        let clauses = sentence
+        let clauses = TellGuard.withoutLeftOut(sentence)
             .replacingOccurrences(of: #"\b(but|aber)\b|,"#, with: "|", options: .regularExpression)
             // "I ran 20 min" is a run; "we ran out of time" isn't.
             .replacingOccurrences(of: #"\bran (for )?(?=\d|an hour|half an hour)(?!\d+([.,]\d+)? miles?\b)"#, with: "run ", options: .regularExpression)
