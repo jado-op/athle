@@ -101,7 +101,7 @@ enum WidgetSnapshotWriter {
             let off = day.kind == .off
             snapshot.tomorrowTitle = off ? "Rest day" : day.isGame ? tr("\(day.title) day") : day.title
             snapshot.tomorrowMinutes = day.minutes
-            snapshot.tomorrowWhy = off && day.title != PlanRecord.cantTrain ? nil : day.publicBecause
+            snapshot.tomorrowWhy = off && !PlanRecord.isOwnDayOff(day.title) ? nil : day.publicBecause
             snapshot.tomorrowPracticeTitle = day.items.first { $0.kind == .practice }?.title
         }
         return snapshot

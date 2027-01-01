@@ -57,8 +57,11 @@ public struct PlannedDay: Codable, Equatable, Sendable {
 }
 
 public struct PlanRecord: Codable, Equatable, Sendable {
-    /// The calendar's word for a day the athlete said they can't train.
-    public static let cantTrain = "Can't train"
+    /// The calendar's word for a day without training by the athlete's own word: "I can't" and "I'd rather not" both end here,
+    /// so it says neither.
+    public static let dayOff = "Day off"
+    /// The same day by its word today, or by the one a record saved before an update still holds.
+    public static func isOwnDayOff(_ title: String) -> Bool { title == dayOff || title == "Can't train" }
 
     public var builtAt: Date
     /// Today first, then the next seven days.
@@ -83,7 +86,7 @@ public struct PlanRecord: Codable, Equatable, Sendable {
         case .workout: return main.state == .planned ? workoutBecause : nil
         case .practice: return main.state == .planned ? "Practice day" : nil
         case .mobility: return nil
-        case .off: return main.state == .planned && main.title == cantTrain ? "You said you can't train" : nil
+        case .off: return main.state == .planned && isOwnDayOff(main.title) ? "You said no training" : nil
         }
     }
 }

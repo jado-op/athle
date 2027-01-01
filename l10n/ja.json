@@ -11171,5 +11171,7 @@
  "%@ has no time yet today": "%@：今日の時間はまだ決まっていません",
  "%@ is at %@ today": "%@は今日%@からです",
  "%@ is at %@ today, not %@": "%@は今日%@からです（%@ではありません）",
- "How long can you train?": "どのくらいトレーニングできますか？"
+ "How long can you train?": "どのくらいトレーニングできますか？",
+ "You said no training": "トレーニングなしと答えました",
+ "Because it is a day off.": "休みの日だからです。"
 }

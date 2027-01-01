@@ -551,7 +551,7 @@ struct LivingWeekPage: View {
                                 }
                             }
                         } header: { Text("Remove") }
-                    } label: { SetupAnswerFace(title: PlanRecord.cantTrain, value: busy, symbol: "chevron.up.chevron.down") }
+                    } label: { SetupAnswerFace(title: "Can't train", value: busy, symbol: "chevron.up.chevron.down") }
                         .accessibilityIdentifier("living.edit.busy")
                 }
             }
@@ -1022,7 +1022,7 @@ extension LivingWords {
         if !off.isEmpty { out.append(tr("No practice: \(list(off.map(date)))")) }
         if !reading.maybe.isEmpty { out.append(tr("Maybe: \(list(days(reading.maybe).map(date)))")) }
         if reading.notSure { out.append("\(name): " + AppLanguage.t("Not sure yet")) }
-        if !reading.busy.isEmpty { out.append("\(AppLanguage.t(PlanRecord.cantTrain)): \(list(days(reading.busy).map(date)))") }
+        if !reading.busy.isEmpty { out.append("\(AppLanguage.t("Can't train")): \(list(days(reading.busy).map(date)))") }
         if !games.isEmpty { out.append("\(AppLanguage.t(language.Event)): \(list(games.map(date)))") }
         return out
     }
@@ -1034,7 +1034,7 @@ extension LivingWords {
         else if week.noFixedDays { lines.append(AppLanguage.t("No fixed days")) }
         else if week.notSure { lines.append(AppLanguage.t("Not sure yet")) }
         if let games = games(week, language) { lines.append(games) }
-        if let busy = busy(week) { lines.append("\(AppLanguage.t(PlanRecord.cantTrain)): \(busy.replacingOccurrences(of: "\n", with: ", "))") }
+        if let busy = busy(week) { lines.append("\(AppLanguage.t("Can't train")): \(busy.replacingOccurrences(of: "\n", with: ", "))") }
         return lines.joined(separator: "\n")
     }
 }

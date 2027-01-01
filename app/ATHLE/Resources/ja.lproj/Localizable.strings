@@ -1338,6 +1338,7 @@
 "Beaten up" = "ボロボロ";
 "Beats a minute, the middle of your last %@ nights from Apple Health." = "1分あたりの拍数。Apple Healthの直近%@晩の真ん中の値。";
 "Because in most sports you run, cut and land on one leg at a time." = "ほとんどのスポーツでは、走る・曲がる・着地するを片脚ずつ行うからです。";
+"Because it is a day off." = "休みの日だからです。";
 "Because it is off: %@." = "中止になったため：%@。";
 "Because of the equipment you have." = "使える器具に合わせたためです。";
 "Because of the new day: %@." = "日程が変わったため：%@。";
@@ -1349,7 +1350,6 @@
 "Because there is practice." = "練習があるためです。";
 "Because there is training." = "練習があるためです。";
 "Because training is off." = "練習がないためです。";
-"Because you can't train." = "トレーニングできないためです。";
 "Because you have %@ minutes." = "使える時間が%@分のためです。";
 "Because you have no gym." = "ジムが使えないためです。";
 "Because you reported pain, work that loads that area is left out today." = "痛みを報告したため、その部位に負荷がかかる種目は今日は外れています。";
@@ -8224,6 +8224,7 @@
 "You said it didn't help." = "役に立たなかったと答えました。";
 "You said it was your practice" = "あなたの練習だったと答えました";
 "You said it wasn't training" = "トレーニングではなかったと答えました";
+"You said no training" = "トレーニングなしと答えました";
 "You said so" = "あなたの回答";
 "You said something hurt last night, so today is gentle movement only. If it still hurts, tell a coach or athletic trainer." = "昨夜、痛みがあったと答えたので、今日は穏やかな動きだけです。まだ痛むなら、コーチかアスレティックトレーナーに伝えてください。";
 "You said something hurt. Tomorrow's plan stays gentle until you say it's gone — and if it's sharp, swelling or getting worse, tell an adult tonight." = "痛みがあったと答えました。治ったと言うまで、明日のプランは穏やかなままです。鋭い、腫れている、悪化している場合は、今夜大人に伝えてください。";
@@ -8231,7 +8232,6 @@
 "You said they're tired" = "疲れていると答えました";
 "You said two different things" = "2つの違うことを言っています";
 "You said yesterday's %@ was hard." = "昨日の%@はきつかったと答えました。";
-"You said you can't train" = "トレーニングできないと答えました";
 "You said you have %@ minutes. The shortest useful version takes about %@, warm-up included." = "%@分あると答えました。効果のある最短の内容は、ウォームアップを含めて約%@分です。";
 "You said your legs are tired" = "脚が疲れていると言っていたね";
 "You said your legs are tired, so they get less today." = "脚が疲れていると言っていたので、今日は少なめに。";

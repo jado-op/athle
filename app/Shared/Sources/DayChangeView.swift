@@ -404,6 +404,8 @@ struct DayChangeView: View {
 
     /// The answer in the sport's own word: a ski racer has training, not practice.
     private func words(_ what: DayChange.What) -> String {
+        // The button is what somebody says, the page then says what the day is.
+        if what == .cantTrain { return tr("Can't train") }
         guard case .practice(let on) = what, saysTraining else { return DayChange(what, day: day).title }
         return on ? tr("There is training") : tr("Training is off")
     }

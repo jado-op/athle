@@ -1338,6 +1338,7 @@
 "Beaten up" = "Moído";
 "Beats a minute, the middle of your last %@ nights from Apple Health." = "Batimentos por minuto, o valor do meio das suas últimas %@ noites no Apple Health.";
 "Because in most sports you run, cut and land on one leg at a time." = "Porque na maioria dos esportes você corre, muda de direção e aterrissa em uma perna de cada vez.";
+"Because it is a day off." = "Porque é um dia de folga.";
 "Because it is off: %@." = "Porque foi cancelado: %@.";
 "Because of the equipment you have." = "Por causa do equipamento que você tem.";
 "Because of the new day: %@." = "Por causa do novo dia: %@.";
@@ -1349,7 +1350,6 @@
 "Because there is practice." = "Porque tem treino da equipe.";
 "Because there is training." = "Porque tem treino.";
 "Because training is off." = "Porque não tem treino.";
-"Because you can't train." = "Porque você não pode treinar.";
 "Because you have %@ minutes." = "Porque você tem %@ minutos.";
 "Because you have no gym." = "Porque você está sem academia.";
 "Because you reported pain, work that loads that area is left out today." = "Como você relatou dor, o trabalho que sobrecarrega essa área fica de fora hoje.";
@@ -8224,6 +8224,7 @@
 "You said it didn't help." = "Você disse que não ajudou.";
 "You said it was your practice" = "Você disse que foi o seu treino";
 "You said it wasn't training" = "Você disse que não foi treino";
+"You said no training" = "Você disse que não vai treinar";
 "You said so" = "Você disse";
 "You said something hurt last night, so today is gentle movement only. If it still hurts, tell a coach or athletic trainer." = "Você disse que algo doeu ontem à noite, então hoje é só movimento leve. Se ainda doer, avise um treinador ou fisioterapeuta esportivo.";
 "You said something hurt. Tomorrow's plan stays gentle until you say it's gone — and if it's sharp, swelling or getting worse, tell an adult tonight." = "Você disse que algo doeu. O plano de amanhã fica leve até você dizer que passou — e se for aguda, houver inchaço ou piorar, conte a um adulto esta noite.";
@@ -8231,7 +8232,6 @@
 "You said they're tired" = "Você disse que estão cansados";
 "You said two different things" = "Você disse duas coisas diferentes";
 "You said yesterday's %@ was hard." = "Você disse que seu %@ de ontem foi puxado.";
-"You said you can't train" = "Você disse que não pode treinar";
 "You said you have %@ minutes. The shortest useful version takes about %@, warm-up included." = "Você disse que tem %@ minutos. A versão útil mais curta leva cerca de %@, com o aquecimento incluído.";
 "You said your legs are tired" = "Você disse que suas pernas estão cansadas";
 "You said your legs are tired, so they get less today." = "Você disse que suas pernas estão cansadas, então hoje elas trabalham menos.";

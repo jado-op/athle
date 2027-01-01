@@ -46,11 +46,15 @@ final class PlanRecordTests: XCTestCase {
         XCTAssertEqual(PlanRecord.because(for: items(practice), workoutBecause: "ignored"), "Practice day")
 
         var busy = TrainingCalendar.Facts(when: .future)
-        busy.off = "Can't train"
+        busy.off = PlanRecord.dayOff
         busy.plannedWorkout = ("Upper body", 30)
         let list = items(busy)
         XCTAssertEqual(list.map(\.kind), [.off], "a busy day never shows a workout")
-        XCTAssertEqual(PlanRecord.because(for: list, workoutBecause: nil), "You said you can't train")
+        XCTAssertEqual(PlanRecord.because(for: list, workoutBecause: nil), "You said no training")
+        busy.off = "Can't train"
+        XCTAssertEqual(PlanRecord.because(for: items(busy), workoutBecause: nil), "You said no training", "a record saved before the word changed")
+        busy.off = "Sick"
+        XCTAssertNil(PlanRecord.because(for: items(busy), workoutBecause: nil))
     }
 
     func testADoneWorkoutHasNoBecause() {

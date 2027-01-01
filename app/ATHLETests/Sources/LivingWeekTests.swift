@@ -555,7 +555,7 @@ final class LivingWeekTests: XCTestCase {
         XCTAssertFalse(reading.leftSomething)
         let week = reading.added(to: LivingWeek(), everyWeek: true, calendar: calendar)
         XCTAssertEqual(week.busy, [key(2)])
-        XCTAssertEqual(LivingDay.week(week, now: now, calendar: calendar)[2].off, PlanRecord.cantTrain)
+        XCTAssertEqual(LivingDay.week(week, now: now, calendar: calendar)[2].off, PlanRecord.dayOff)
         XCTAssertEqual(LivingSave(week, now: now, calendar: calendar).busy, [key(2)])
 
         let alone = read("I can't train Friday")

@@ -137,7 +137,7 @@ struct CalendarSource {
             facts.plannedWorkout = (title: session.title, minutes: session.knownMinutes)
         }
         if BusyDays.contains(date, calendar: calendar) {
-            facts.off = PlanRecord.cantTrain
+            facts.off = PlanRecord.dayOff
         } else {
             switch DayStatusStore.status(on: date, calendar: calendar) {
             case .sick: facts.off = "Sick"

@@ -1338,6 +1338,7 @@
 "Beaten up" = "Épuisé";
 "Beats a minute, the middle of your last %@ nights from Apple Health." = "Battements par minute, la valeur du milieu de tes %@ dernières nuits dans Apple Health.";
 "Because in most sports you run, cut and land on one leg at a time." = "Parce que dans la plupart des sports, tu cours, tournes et te réceptionnes sur une jambe à la fois.";
+"Because it is a day off." = "Parce que c'est un jour off.";
 "Because it is off: %@." = "Parce que c'est annulé : %@.";
 "Because of the equipment you have." = "À cause du matériel que tu as.";
 "Because of the new day: %@." = "À cause du nouveau jour : %@.";
@@ -1349,7 +1350,6 @@
 "Because there is practice." = "Parce qu’il y a entraînement.";
 "Because there is training." = "Parce qu’il y a entraînement.";
 "Because training is off." = "Parce que l’entraînement est annulé.";
-"Because you can't train." = "Parce que tu ne peux pas t’entraîner.";
 "Because you have %@ minutes." = "Parce que tu as %@ minutes.";
 "Because you have no gym." = "Parce que tu n’as pas de salle.";
 "Because you reported pain, work that loads that area is left out today." = "Comme tu as signalé une douleur, le travail qui sollicite cette zone est retiré aujourd'hui.";
@@ -8224,6 +8224,7 @@
 "You said it didn't help." = "Tu as dit que ça n'a pas aidé.";
 "You said it was your practice" = "Tu as dit que c'était ton entraînement";
 "You said it wasn't training" = "Tu as dit que ce n'était pas de l'entraînement";
+"You said no training" = "Tu as dit : pas d'entraînement";
 "You said so" = "C'est toi qui l'as dit";
 "You said something hurt last night, so today is gentle movement only. If it still hurts, tell a coach or athletic trainer." = "Tu as dit que quelque chose avait fait mal hier soir, donc aujourd'hui, seulement du mouvement doux. Si ça fait toujours mal, préviens un coach ou un kiné du sport.";
 "You said something hurt. Tomorrow's plan stays gentle until you say it's gone — and if it's sharp, swelling or getting worse, tell an adult tonight." = "Tu as dit que quelque chose faisait mal. Le plan de demain reste doux jusqu'à ce que tu dises que c'est passé — et si c'est vif, gonflé ou que ça empire, préviens un adulte ce soir.";
@@ -8231,7 +8232,6 @@
 "You said they're tired" = "Tu as dit qu'ils sont fatigués";
 "You said two different things" = "Tu as dit deux choses différentes";
 "You said yesterday's %@ was hard." = "Tu as dit que ton %@ d'hier était dur.";
-"You said you can't train" = "Tu as dit que tu ne peux pas t'entraîner";
 "You said you have %@ minutes. The shortest useful version takes about %@, warm-up included." = "Tu as dit que tu as %@ minutes. La version utile la plus courte prend environ %@, échauffement compris.";
 "You said your legs are tired" = "Tu as dit que tes jambes sont fatiguées";
 "You said your legs are tired, so they get less today." = "Tu as dit que tes jambes sont fatiguées, donc elles en font moins aujourd'hui.";

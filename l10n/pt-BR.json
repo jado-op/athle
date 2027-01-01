@@ -11171,5 +11171,7 @@
  "%@ has no time yet today": "%@: hoje, ainda sem horário",
  "%@ is at %@ today": "%@: hoje, %@",
  "%@ is at %@ today, not %@": "%@: hoje, %@ em vez de %@",
- "How long can you train?": "Quanto tempo você pode treinar?"
+ "How long can you train?": "Quanto tempo você pode treinar?",
+ "You said no training": "Você disse que não vai treinar",
+ "Because it is a day off.": "Porque é um dia de folga."
 }

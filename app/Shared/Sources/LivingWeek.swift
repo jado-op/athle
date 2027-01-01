@@ -699,7 +699,7 @@ public struct LivingDay: Equatable, Identifiable, Sendable {
             case .off?, nil: day.practice = nil
             }
             day.game = week.hasGame(on: date, calendar: calendar)
-            if week.busy.contains(key) { day.off = PlanRecord.cantTrain }
+            if week.busy.contains(key) { day.off = PlanRecord.dayOff }
             day.readsPractice = day.practice != .yes && (reading?.practice.contains(key) ?? false)
             day.readsGame = !day.game && (reading?.games.contains(key) ?? false)
             return day

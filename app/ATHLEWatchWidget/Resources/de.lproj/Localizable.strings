@@ -1338,6 +1338,7 @@
 "Beaten up" = "Zerschlagen";
 "Beats a minute, the middle of your last %@ nights from Apple Health." = "Schläge pro Minute, die Mitte deiner letzten %@ Nächte aus Apple Health.";
 "Because in most sports you run, cut and land on one leg at a time." = "Weil du in den meisten Sportarten immer auf einem Bein läufst, abbiegst und landest.";
+"Because it is a day off." = "Weil es ein freier Tag ist.";
 "Because it is off: %@." = "Weil es ausfällt: %@.";
 "Because of the equipment you have." = "Wegen der Geräte, die du hast.";
 "Because of the new day: %@." = "Wegen des neuen Tages: %@.";
@@ -1349,7 +1350,6 @@
 "Because there is practice." = "Weil Training ist.";
 "Because there is training." = "Weil Training ist.";
 "Because training is off." = "Weil das Training ausfällt.";
-"Because you can't train." = "Weil du nicht trainieren kannst.";
 "Because you have %@ minutes." = "Weil du %@ Minuten hast.";
 "Because you have no gym." = "Weil du kein Gym hast.";
 "Because you reported pain, work that loads that area is left out today." = "Weil du Schmerzen gemeldet hast, fällt Arbeit, die diesen Bereich belastet, heute weg.";
@@ -8224,6 +8224,7 @@
 "You said it didn't help." = "Du hast gesagt, es hat nicht geholfen.";
 "You said it was your practice" = "Du hast gesagt, es war dein Teamtraining";
 "You said it wasn't training" = "Du hast gesagt, es war kein Training";
+"You said no training" = "Du hast gesagt: kein Training";
 "You said so" = "Du hast es gesagt";
 "You said something hurt last night, so today is gentle movement only. If it still hurts, tell a coach or athletic trainer." = "Du hast gesagt, dass dir gestern Abend etwas wehgetan hat, deshalb gibt es heute nur sanfte Bewegung. Wenn es noch wehtut, sag es einem Coach oder Athletiktrainer.";
 "You said something hurt. Tomorrow's plan stays gentle until you say it's gone — and if it's sharp, swelling or getting worse, tell an adult tonight." = "Du hast gesagt, dass dir etwas wehtut. Der Plan für morgen bleibt sanft, bis du sagst, dass es weg ist – und wenn es stechend ist, anschwillt oder schlimmer wird, sag es heute Abend einem Erwachsenen.";
@@ -8231,7 +8232,6 @@
 "You said they're tired" = "Du hast gesagt, sie sind müde";
 "You said two different things" = "Du hast zwei verschiedene Dinge gesagt";
 "You said yesterday's %@ was hard." = "Du hast gesagt, dein %@ gestern war hart.";
-"You said you can't train" = "Du hast gesagt, dass du nicht trainieren kannst";
 "You said you have %@ minutes. The shortest useful version takes about %@, warm-up included." = "Du hast gesagt, dass du %@ Minuten hast. Die kürzeste sinnvolle Version dauert etwa %@, Aufwärmen inklusive.";
 "You said your legs are tired" = "Du hast gesagt, deine Beine sind müde";
 "You said your legs are tired, so they get less today." = "Du hast gesagt, deine Beine sind müde, darum bekommen sie heute weniger.";

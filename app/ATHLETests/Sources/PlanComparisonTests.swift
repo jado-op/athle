@@ -148,6 +148,6 @@ final class PlanComparisonTests: XCTestCase {
         let practice = PlanSnapshot.Day(date: .now, items: [.init(kind: .practice, state: .planned, title: "Team practice")])
         XCTAssertEqual(practice.title, "Team practice")
         XCTAssertFalse(practice.isRest)
-        XCTAssertEqual(PlanSnapshot.Day(date: .now, items: [.init(kind: .off, state: .planned, title: PlanRecord.cantTrain)]).title, "Can't train")
+        XCTAssertEqual(PlanSnapshot.Day(date: .now, items: [.init(kind: .off, state: .planned, title: PlanRecord.dayOff)]).title, "Day off")
     }
 }

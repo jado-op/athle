@@ -85,7 +85,7 @@ public struct DayChange: Codable, Equatable, Sendable, Identifiable {
         case .minutes(let minutes): tr("\(minutes) minutes")
         case .noGym: tr("No gym")
         case .equipment(let tags): tr("Only \(PlanExplanation.list(Self.names(of: tags)))")
-        case .cantTrain: tr("Can't train")
+        case .cantTrain: tr("Day off")
         case .focus(let focus): AppLanguage.t(focus.title)
         case .game(let game):
             game.hasTime ? tr("\(AppLanguage.t(game.word)) at \(game.at.formatted(date: .omitted, time: .shortened))") : AppLanguage.t(game.word)
@@ -110,7 +110,7 @@ public struct DayChange: Codable, Equatable, Sendable, Identifiable {
         case .minutes(let minutes): tr("Because you have \(minutes) minutes.")
         case .noGym: tr("Because you have no gym.")
         case .equipment: tr("Because of the equipment you have.")
-        case .cantTrain: tr("Because you can't train.")
+        case .cantTrain: tr("Because it is a day off.")
         case .focus(let focus): tr("Your choice: \(AppLanguage.t(focus.title)).")
         case .game(let game): tr("Because of the new day: \(AppLanguage.t(game.word)).")
         case .noGame(let word, _): tr("Because it is off: \(AppLanguage.t(word)).")
