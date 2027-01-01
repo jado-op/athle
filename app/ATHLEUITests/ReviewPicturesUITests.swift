@@ -87,20 +87,6 @@ final class ReviewPicturesUITests: XCTestCase {
                 launch(look, ["-tab", "academy", "-sheet", "tell", "-demo.tellText", words])
                 pages("\(look.name)-6-tell-\(name)", 2)
             }
-            // The question about less is open now: one tap shows the day as it would be, and "Keep my plan" changes nothing.
-            if look.name == "en" {
-                let short = app.buttons["Only 15 min"].firstMatch
-                XCTAssertTrue(short.exists, "no short version offered")
-                if short.exists { short.tap() }
-                Thread.sleep(forTimeInterval: 12)
-                pages("en-6-tell-less-short", 2)
-                launch(look, ["-tab", "academy", "-sheet", "tell", "-demo.tellText", "I don’t feel like training"])
-                let stays = app.buttons["Keep my plan"].firstMatch
-                XCTAssertTrue(stays.waitForExistence(timeout: 20), "no way to leave the plan alone")
-                if stays.exists { stays.tap() }
-                Thread.sleep(forTimeInterval: 2)
-                pages("en-6-tell-less-kept", 1)
-            }
         }
         // iOS draws a switch's knob and a calendar's picked day in white: both must show in the dark too.
         launch(Look(name: "en-dark", arguments: Self.english + ["-ui.darkMode", "YES"]), ["-tab", "today", "-sheet", "addGame"])
@@ -110,8 +96,8 @@ final class ReviewPicturesUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 2)
         pages("en-dark-7-day", 1)
         // Nothing is marked before a tap, and today can be tapped like any other day.
-        let today = Date.now.formatted(Date.FormatStyle(locale: Locale(identifier: "en_US")).weekday(.wide).month(.wide).day())
-        let cell = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", today)).firstMatch
+        // (The app runs in another time zone than this test, so the day is found by iOS's own "Today, …".)
+        let cell = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Today, '")).firstMatch
         XCTAssertTrue(cell.waitForExistence(timeout: 5), "today isn't in the calendar")
         if cell.exists { cell.tap() }
         Thread.sleep(forTimeInterval: 1)
@@ -123,6 +109,42 @@ final class ReviewPicturesUITests: XCTestCase {
         if knows.isHittable { knows.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap() }
         Thread.sleep(forTimeInterval: 1)
         pages("en-dark-7-switch", 1)
+        less(looks)
+    }
+
+    /// "I don't feel like training" on a day with a normal workout: three answers, one tap each. Last, because it changes the
+    /// demo athlete's practice days and takes the sore knee away.
+    private func less(_ looks: [Look]) {
+        let free = ["-demoWell", "-demoWorkoutToday"]
+        for look in looks {
+            let look = Look(name: look.name, arguments: look.arguments.filter { $0 != "-demoPracticeToday" } + free)
+            let tell = ["-tab", "academy", "-sheet", "tell", "-demo.tellText", look.name == "de" ? "Kein Bock heute" : "I don’t feel like training"]
+            if look.name == "en" {
+                launch(look, ["-tab", "workout"])
+                pages("en-8-less-before", 1)
+            }
+            launch(look, tell)
+            pages("\(look.name)-8-less", 2)
+            guard look.name == "en" else { continue }
+            let short = app.buttons["Only 15 min"].firstMatch
+            XCTAssertTrue(short.exists, "no short version offered")
+            guard short.exists else { continue }
+            short.tap()
+            Thread.sleep(forTimeInterval: 12)
+            pages("en-8-less-short", 2)
+            launch(look, tell)
+            let off = app.buttons["Day off"].firstMatch
+            XCTAssertTrue(off.waitForExistence(timeout: 20), "no day off offered")
+            if off.exists { off.tap() }
+            Thread.sleep(forTimeInterval: 12)
+            pages("en-8-less-off", 2)
+            launch(look, tell)
+            let stays = app.buttons["Keep my plan"].firstMatch
+            XCTAssertTrue(stays.waitForExistence(timeout: 20), "no way to leave the plan alone")
+            if stays.exists { stays.tap() }
+            Thread.sleep(forTimeInterval: 2)
+            pages("en-8-less-kept", 1)
+        }
     }
 
     /// Apple's own check (contrast, touch size, names, text that is cut off or doesn't grow), written down for a person to

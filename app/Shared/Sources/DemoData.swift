@@ -187,6 +187,13 @@ public enum DemoData {
             PracticeTimes.all[today] = PracticeTime(start: min(start, 23 * 60 + 58), end: min(start + 90, 23 * 60 + 59))
             return
         }
+        // A free day between practices and no sore spot: the planner has a normal workout for today.
+        if ProcessInfo.processInfo.arguments.contains("-demoWorkoutToday") {
+            PracticeSchedule.weekdays = Set(1...7).subtracting([today])
+            PracticeTimes.all[today] = nil
+            UserDefaults.day.removeObject(forKey: PainStore.key)
+            return
+        }
         guard ProcessInfo.processInfo.arguments.contains("-demoPracticeToday") else { return }
         PracticeSchedule.weekdays.insert(today)
         PracticeTimes.all[today] = PracticeTime(start: 16 * 60, end: 18 * 60)
