@@ -1642,7 +1642,7 @@
 "Change this practice" = "Mudar este treino do time";
 "Change today" = "Mudar hoje";
 "Change today: no time, sick, already trained" = "Mudar hoje: sem tempo, doente, já treinei";
-"Change what I wrote" = "Mudar o que escrevi";
+"Change what I wrote: %@" = "Mudar o que escrevi: %@";
 "Change workout" = "Mudar treino";
 "Change your week" = "Mudar sua semana";
 "Changed today" = "Alterado hoje";

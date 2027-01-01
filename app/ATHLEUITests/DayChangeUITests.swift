@@ -141,8 +141,12 @@ final class DayChangeUITests: XCTestCase {
         XCTAssertTrue(noGym.waitForExistence(timeout: 40), "no way to say there is no gym; on screen: \(onScreen(app))")
         noGym.tap()
         XCTAssertTrue(app.staticTexts["Which days have no gym?"].firstMatch.waitForExistence(timeout: 10), "the tap leads nowhere; on screen: \(onScreen(app))")
-        let said = app.staticTexts["tell-said"].firstMatch
+        let said = app.buttons["tell-said"].firstMatch
         XCTAssertTrue(said.exists && said.label.contains("The bus is stuck in the snow"), "the question doesn't say what it is about; on screen: \(onScreen(app))")
+        said.tap()
+        XCTAssertTrue(app.staticTexts["What's up?"].firstMatch.waitForExistence(timeout: 10), "a tap on the words doesn't lead back to them; on screen: \(onScreen(app))")
+        let field = app.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS 'The bus is stuck in the snow'")).firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the words are gone; on screen: \(onScreen(app))")
 
         // Understood, but how long isn't said: the way past the question keeps the plan and says so.
         app = launch(["-demoWell", "-tab", "academy", "-sheet", "tell", "-demo.tellText", "Practice finished early"])

@@ -422,7 +422,9 @@ notifications on a phone.
 "Practice finished early and tomorrow's game was moved" was answered with "How many minutes do you have?" and nothing else: two things said,
 one question, no link between them. Every question in Tell now carries the athlete's own words above it, small and at most two lines. No
 new sentence to read or translate. After a tapped answer without words nothing stands there. Seen in the pictures afterwards: "How many minutes
-do you have?" still didn't say what for. It asks "How long can you train?" now, and the way past it says what it does: "Keep my plan", not "Skip". Test: `DayChangeUITests.testWordsItCantReadAskWhatTheyChange`.
+do you have?" still didn't say what for. It asks "How long can you train?" now, and the way past it says what it does: "Keep my plan", not "Skip". The words now also stand over "Did we get this right?", and a tap on them leads
+back to the field (also from a question, where a misread sentence had no way back). That replaced the button "Change what I wrote", which stood half
+behind the bottom button with very large text. Pain that was only tapped can't be lost that way: then the words are plain text. Test: `DayChangeUITests.testWordsItCantReadAskWhatTheyChange`.
 
 ### The calendar changed today (1 January 2027)
 

@@ -1642,7 +1642,7 @@
 "Change this practice" = "この練習を変更";
 "Change today" = "今日を変更";
 "Change today: no time, sick, already trained" = "今日を変更：時間がない、体調不良、もうやった";
-"Change what I wrote" = "書いた内容を変える";
+"Change what I wrote: %@" = "書いた内容を変える：%@";
 "Change workout" = "ワークアウトを変更";
 "Change your week" = "1週間を変更";
 "Changed today" = "今日の変更";

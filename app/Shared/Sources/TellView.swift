@@ -143,22 +143,61 @@ struct TellView: View {
         case .write: writePage
         case .ask(let question):
             safety(result)
-            VStack(alignment: .leading, spacing: Space.xs) {
-                // Their own words over the question: why it is asked, without another sentence to read.
-                let said = text.trimmingCharacters(in: .whitespacesAndNewlines)
-                if !said.isEmpty {
-                    Text(verbatim: "“\(said)”")
-                        .font(.footnote)
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .lineLimit(2)
-                        .accessibilityIdentifier("tell-said")
-                }
+            VStack(alignment: .leading, spacing: 0) {
+                ownWords
                 TellQuestionView(question: question, words: words, onAnswer: take) { next(skipping: true) }
                     .id(question)
             }
         case .confirm: confirmPage
         case .done: donePage
         }
+    }
+
+    /// Their own words over what ATHLE made of them: why it is asked, and read wrong, a tap changes them.
+    @ViewBuilder private var ownWords: some View {
+        let said = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !said.isEmpty {
+            if canChangeWords {
+                Button {
+                    page = .write
+                    // The field has to stand before it can take the keyboard.
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(150))
+                        if page == .write { writing = true }
+                    }
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
+                        quote(said)
+                        Image(systemName: "pencil")
+                            .font(.footnote)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(minHeight: Layout.barButton, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.pressable)
+                .accessibilityLabel(tr("Change what I wrote: \(said)"))
+                .accessibilityIdentifier("tell-said")
+            } else {
+                quote(said)
+                    .padding(.bottom, Space.xs)
+                    .accessibilityIdentifier("tell-said")
+            }
+        }
+    }
+
+    private func quote(_ said: String) -> some View {
+        Text(verbatim: "“\(said)”")
+            .font(.footnote)
+            .foregroundStyle(AppTheme.secondaryText)
+            .multilineTextAlignment(.leading)
+            .lineLimit(2)
+    }
+
+    /// Pain that was tapped and doesn't stand in the words would be gone with this page.
+    private var canChangeWords: Bool {
+        !tappedPain || TellPage.mustNotBeLost(typed.proposals) || typed.asks.contains { if case .painPlace = $0 { true } else { false } }
     }
 
     @ViewBuilder private func opened(_ place: Sheet) -> some View {
@@ -753,7 +792,10 @@ struct TellView: View {
 
     private var confirmPage: some View {
         VStack(alignment: .leading, spacing: Space.l) {
-            QuestionTitle("Did we get this right?")
+            VStack(alignment: .leading, spacing: 0) {
+                ownWords
+                QuestionTitle("Did we get this right?")
+            }
             safety(result)
             VStack(spacing: 0) {
                 ForEach(rows, id: \.self) { row in
@@ -775,10 +817,6 @@ struct TellView: View {
             ForEach(reasons, id: \.self) { hint($0) }
             notUsed
             if !result.questions.isEmpty { lessons }
-            if !text.isEmpty {
-                Button("Change what I wrote") { page = .write; writing = true }
-                    .buttonStyle(.quiet)
-            }
         }
     }
 
