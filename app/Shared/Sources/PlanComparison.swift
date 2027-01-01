@@ -216,9 +216,10 @@ public struct PlanSnapshot: Equatable, Sendable {
             self.workout = workout
         }
 
-        /// What the day is, in the calendar's words: the workout, else practice, a game or why it's off, else a rest day.
+        /// What the day is, in the calendar's words: the workout, else a game, why it's off, practice, else a rest day. The order is the
+        /// plan's own (`PlannedDay.main`): with one of its own, a day off with practice on the schedule still read "Team practice".
         public var title: String {
-            workout?.title ?? items.first { $0.kind != .mobility && $0.kind != .workout }?.title ?? "Rest day"
+            workout?.title ?? PlannedDay(date: date, items: items.filter { $0.kind != .mobility && $0.kind != .workout }).title
         }
 
         /// Nothing on it: no workout, practice or game, and no reason it's off.
@@ -237,7 +238,7 @@ public struct PlanSnapshot: Equatable, Sendable {
 public struct PlanDifference: Equatable, Sendable, Identifiable {
     public enum Kind: String, Sendable, CaseIterable {
         case workout, minutes, equipment, exercises, sets, amounts, legs
-        /// Another day of the coming week.
+        /// Another day of the coming week, or the day itself when it becomes another one without a workout on either side.
         case otherDay
     }
     public enum Cause: Equatable, Sendable {
@@ -280,6 +281,8 @@ public enum PlanComparison {
             }
             guard let a = old.workout, let b = new.workout else {
                 if (old.workout == nil) != (new.workout == nil) { add(.workout, line(old), line(new)) }
+                // No workout before or after, and still another day: practice becomes a day off, or is called off.
+                else if old.title != new.title { add(.otherDay, old.title, new.title) }
                 continue
             }
             if a.title != b.title { add(.workout, a.title, b.title) }
@@ -400,7 +403,7 @@ public enum PlanComparison {
         case .sets: workout.map { "\($0.sets)" } ?? "none"
         case .amounts: workout.map { $0.working.map { $0.slug + $0.amount }.sorted().joined(separator: ",") } ?? "none"
         case .legs: workout.map { "\($0.lightOnLegs)" } ?? "none"
-        case .otherDay: line(day)
+        case .otherDay: workout == nil ? day.title : line(day)
         }
     }
 }

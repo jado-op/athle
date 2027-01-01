@@ -983,7 +983,7 @@ extension LivingWords {
         let weekly = dates.filter { week.weekly.contains(Calendar.current.component(.weekday, from: $0)) && (!week.isCovered($0) || week.days[DayKey.of($0)] == .once) }
         let planned = dates.filter { week.isFromCalendar($0) }
         let once = days([.once]).filter { !planned.contains($0) && !weekly.contains($0) }, maybe = days([.unsure]), off = days([.off])
-        if weekly.count == 7 { lines.append(tr("Every day")) } else if !weekly.isEmpty { lines.append(tr("Every week: \(shortDays(weekly))")) }
+        if weekly.count == 7 { lines.append(tr("Every day")) } else if !weekly.isEmpty { lines.append(tr("Every week: \(shortDays(LivingWeek.inWeekOrder(weekly)))")) }
         if !planned.isEmpty { lines.append(tr("In your calendar: \(shortDays(planned))")) }
         if !once.isEmpty { lines.append(tr("Only this week: \(shortDays(once))")) }
         if !maybe.isEmpty { lines.append(tr("Maybe: \(shortDays(maybe))")) }
@@ -1016,7 +1016,7 @@ extension LivingWords {
         if !practice.isEmpty {
             // Days after this week keep their date: "Mon" alone would be the wrong Monday.
             let last = LivingWeek.dates(from: .now).last ?? .now
-            let text = practice.contains { $0 > last } ? list(practice.map(date)) : shortDays(practice)
+            let text = practice.contains { $0 > last } ? list(practice.map(date)) : shortDays(reading.saidWeekly ? LivingWeek.inWeekOrder(practice) : practice)
             out.append(reading.saidWeekly ? tr("\(name), every week: \(text)") : "\(name): \(text)")
         }
         if !off.isEmpty { out.append(tr("No practice: \(list(off.map(date)))")) }

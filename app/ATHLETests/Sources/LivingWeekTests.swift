@@ -18,6 +18,12 @@ final class LivingWeekTests: XCTestCase {
         XCTAssertEqual(Set(dates.map { calendar.component(.weekday, from: $0) }).count, 7)
     }
 
+    /// The page starts with today, a Wednesday here. "Every week: Wed, Mon" is still not how a week is said.
+    func testWeeklyDaysAreListedFromMonday() {
+        XCTAssertEqual(LivingWeek.inWeekOrder(dates, calendar: calendar).map { calendar.component(.weekday, from: $0) }, [2, 3, 4, 5, 6, 7, 1])
+        XCTAssertEqual(LivingWeek.inWeekOrder([dates[0], dates[5]], calendar: calendar), [dates[5], dates[0]])
+    }
+
     func testAnEmptyWeekIsNoAnswer() {
         let week = LivingWeek()
         XCTAssertFalse(week.isAnswered)
@@ -370,6 +376,33 @@ final class LivingWeekTests: XCTestCase {
         }
     }
 
+    /// Answered "No days found" before, although a day was named and the page has an answer for it.
+    func testNotKnowingAboutADayIsAMaybe() {
+        for text in ["I don't know about Friday", "not sure about Friday", "I'm not sure if I have practice on Friday", "Friday depends", "Friday depends on my coach", "No idea about Friday yet",
+                     "Freitag weiß ich noch nicht", "bei Freitag bin ich mir nicht sicher", "am Freitag kommt es drauf an", "no sé el viernes", "je sais pas pour vendredi", "não sei na sexta", "não sei na sexta-feira", "non so venerdì"] {
+            let reading = read(text)
+            XCTAssertEqual(reading.maybe, [key(2)], text)
+            XCTAssertEqual(reading.practice, [], text)
+            XCTAssertFalse(reading.notSure, text)
+            XCTAssertFalse(reading.leftSomething, text)
+            XCTAssertEqual(reading.added(to: LivingWeek(), everyWeek: false, calendar: calendar).practice(on: dates[2], calendar: calendar), .unsure, text)
+        }
+        XCTAssertEqual(read("I don't know about Friday or Saturday").maybe, [key(2), key(3)])
+        XCTAssertEqual(read("not sure about tomorrow").maybe, [key(1)])
+        XCTAssertEqual(read("I don't know about the weekend").maybe, [key(3), key(4)])
+        // Beside something known: both are read.
+        for text in ["practice on Monday, not sure about Friday", "practice on Monday but I don't know about Friday", "practice on Monday and I'm not sure about Friday", "Training am Montag, Freitag weiß ich noch nicht"] {
+            let reading = read(text)
+            XCTAssertEqual(reading.practice, [key(5)], text)
+            XCTAssertEqual(reading.maybe, [key(2)], text)
+        }
+        // Anything more in it is read for what it says.
+        let knee = read("not sure about Friday, my knee hurts")
+        XCTAssertFalse(knee.mustNotBeLost.isEmpty && knee.asks.isEmpty)
+        XCTAssertEqual(knee.maybe, [key(2)])
+        for text in ["I don't know if I can walk on Friday", "I don't know who plays on Friday", "practice on Friday"] { XCTAssertEqual(read(text).maybe, [], text) }
+    }
+
     func testNamedDaysAreAskedHowOften() {
         let reading = read("practice on Monday and Friday, game on Saturday")
         XCTAssertEqual(reading.practice, [key(2), key(5)])
@@ -379,6 +412,20 @@ final class LivingWeekTests: XCTestCase {
         XCTAssertTrue(once.weekly.isEmpty)
         XCTAssertEqual(once.days.count, 2)
         XCTAssertEqual(reading.added(to: LivingWeek(), everyWeek: true, calendar: calendar).weekly, [2, 6])
+    }
+
+    /// Every weekday in every language: the Portuguese Friday was missing from the word list, so "treino na sexta" found nothing.
+    func testEveryWeekdayIsKnownInEveryLanguage() {
+        let days = ["es": "domingo lunes martes miércoles jueves viernes sábado", "fr": "dimanche lundi mardi mercredi jeudi vendredi samedi", "pt": "domingo segunda terça quarta quinta sexta sábado",
+                    "pt-feira": "domingo segunda-feira terça-feira quarta-feira quinta-feira sexta-feira sábado", "it": "domenica lunedì martedì mercoledì giovedì venerdì sabato",
+                    "ja": "日曜 月曜 火曜 水曜 木曜 金曜 土曜"]
+        let word = ["es": "entrenamiento", "fr": "entraînement", "pt": "treino", "pt-feira": "treino", "it": "allenamento", "ja": "練習"]
+        for (language, list) in days {
+            for (index, day) in list.split(separator: " ").enumerated() {
+                let text = language == "ja" ? day + "日に" + word[language]! : word[language]! + " " + day
+                XCTAssertEqual(read(text).practice.compactMap { LivingWeek.date($0, calendar: calendar) }.map { calendar.component(.weekday, from: $0) }, [index + 1], text)
+            }
+        }
     }
 
     /// The shortest way to say it.

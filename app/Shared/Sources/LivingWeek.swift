@@ -42,6 +42,11 @@ public struct LivingWeek: Codable, Equatable, Sendable {
 
     // MARK: Reading a day
 
+    /// Days that come back every week, Monday first: the page starts today, but nobody says "every week: Fri, Mon and Wed".
+    public static func inWeekOrder(_ dates: [Date], calendar: Calendar = .current) -> [Date] {
+        dates.sorted { (calendar.component(.weekday, from: $0) + 5) % 7 < (calendar.component(.weekday, from: $1) + 5) % 7 }
+    }
+
     /// Today and the next six days: every weekday once.
     public static func dates(from now: Date, calendar: Calendar = .current) -> [Date] {
         let today = calendar.startOfDay(for: now)
@@ -521,6 +526,12 @@ public struct LivingReading: Equatable, Sendable {
         func reading(_ words: String) -> LivingReading {
             of(TellParser.parse(words, now: now, calendar: calendar, locale: locale), now: now, calendar: calendar)
         }
+        let (unsure, rest) = unsureDays(text, now: now, calendar: calendar)
+        if !unsure.isEmpty {
+            var out = rest.isEmpty ? LivingReading() : read(rest, now: now, calendar: calendar, locale: locale)
+            out.maybe.formUnion(unsure.subtracting(out.practice).subtracting(out.off))
+            return out
+        }
         let written = WeekdayList.written(text)
         var plain = reading(written)
         if !plain.isOpen, saysNotSure(text) { (plain.notSure, plain.leftSomething) = (true, false) }
@@ -543,10 +554,46 @@ public struct LivingReading: Equatable, Sendable {
         return words.range(of: notSureWords, options: .regularExpression) != nil
     }
 
+    /// "I don't know about Friday", "Friday depends", "practice Monday, not sure about Thursday": those days are a maybe, and what
+    /// else was said is read on its own. Only when the part says nothing more: "not sure about Friday, my knee hurts" keeps the knee.
+    private static func unsureDays(_ text: String, now: Date, calendar: Calendar) -> (days: Set<String>, rest: String) {
+        let breaks = #"[,;!?]+|\.(?=\s|$)|\b(but|aber)\b|\b(and|und)\b(?= (i'm|im|i|not|ich|bei|am)\b)"#
+        let whole = (WeekdayList.inEnglish(text) ?? text).replacingOccurrences(of: "’", with: "'")
+        let parts = whole.replacingOccurrences(of: breaks, with: "\n", options: [.regularExpression, .caseInsensitive])
+            .split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        var days = Set<String>(), rest: [String] = []
+        for part in parts {
+            let words = part.lowercased()
+            var found: [Date] = []
+            let onlyThat = words.range(of: notSureWords, options: .regularExpression).map { range in
+                func named(_ side: Substring) -> [Date] { tokens(side).flatMap { WeekdayList.dates($0, from: now, calendar: calendar) } }
+                let before = named(words[..<range.lowerBound]), after = named(words[range.upperBound...])
+                found = before + after
+                // "Practice Monday not sure about Friday": two facts in one breath, left to the reader.
+                return before.isEmpty != after.isEmpty && (tokens(words[..<range.lowerBound]) + tokens(words[range.upperBound...]))
+                    .allSatisfy { $0.range(of: aroundNotSure, options: .regularExpression) != nil || !WeekdayList.dates($0, from: now, calendar: calendar).isEmpty }
+            } ?? false
+            if onlyThat { days.formUnion(found.map { DayKey.of($0, calendar: calendar) }) } else { rest.append(part) }
+        }
+        return (days, rest.joined(separator: ", "))
+    }
+
+    private static func tokens(_ text: Substring) -> [String] {
+        text.split { !$0.isLetter && $0 != "'" }.map(String.init)
+    }
+
+    /// Words that add nothing to "not sure about Friday".
+    private static let aroundNotSure = [
+        #"^(i|i'm|im|am|about|on|for|if|whether|yet|still|really|just|have|there's|there|is|it|we|got|practice|training)$"#,
+        #"^(or|and|the|my|coach|with|this|next|well|so|honestly|as|ich|bin|mir|ob|noch|für|den|das|der|es)$"#,
+        #"^(bei|habe|hab|ist|wir|haben|oder|und|vom|von|trainer|ab|ganz|da|el|le|il|na|no|de|para|por)$"#,
+        #"^(pour|per|sobre|si|je|ne|se|todavía|aún|encore|ainda|ancora)$"#,
+    ].joined(separator: "|")
+
     private static let notSureWords = [
         #"\b(it |that |this )?(all )?(depends|varies)\b|\b(not|never) (really |quite )?sure\b|\bunsure\b|\bno idea\b|\bi?dk\b|\b(don't|dont|do not) (really )?know\b|\bno clue\b"#,
         #"\b(changes|different|differs) (every|each|from) week\b|\b(every|each) week (is|looks|'s) different\b"#,
-        #"\bkommt (ganz )?(drauf|darauf) an\b|\bhängt (davon|vom|von)\b|\bweiß (ich )?(es )?(noch )?nicht\b|\bweiss (ich )?(es )?(noch )?nicht\b|\bnicht sicher\b|\bkeine ahnung\b|\bjede woche anders\b|\bunterschiedlich\b"#,
+        #"\bkommt (es )?(ganz )?(drauf|darauf) an\b|\bhängt (davon|vom|von)\b|\bweiß (ich )?(es )?(noch )?nicht\b|\bweiss (ich )?(es )?(noch )?nicht\b|\bnicht sicher\b|\bkeine ahnung\b|\bjede woche anders\b|\bunterschiedlich\b"#,
         #"\bdepende\b|\bno (lo )?sé\b|\bno estoy segur[oa]\b|\bni idea\b|\bcada semana (es )?(distint[oa]|diferente)\b"#,
         #"\bça dépend\b|\bcela dépend\b|\bsais pas\b|\bpas sûre?\b|\baucune idée\b"#,
         #"\bnão sei\b|\bnão tenho certeza\b|\bsem ideia\b|\btoda semana (é )?diferente\b"#,

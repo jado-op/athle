@@ -245,6 +245,15 @@ Two more on the page "What's different?":
   the setup page stays with easy movement. A first workout a whole week away shows its date, because "Friday" on a Friday read as today.
 - **Not knowing is an answer.** "It depends on my coach" in the setup was answered with "No days found in that". It now reads as "Not sure
   yet" (seven languages), "maybe practice on Friday" as a maybe on that day. Both are confirmed first and never replace days already said.
+- **Not knowing about one day.** "I don't know about Friday", "Friday depends", "Freitag weiß ich noch nicht" in the setup marked nothing.
+  It is now a maybe on that day, also beside something known ("practice on Monday, not sure about Friday"); anything more in the
+  sentence (a sore knee) is still read for what it says. Days that come every week are listed from Monday, not from today. The Portuguese
+  Friday was missing from Tell's word list (version 5); every weekday in every language now has a test. On the day page the mark for the
+  minutes said is gone when no workout is left.
+- **A practice day that becomes a day off says so.** The day page had its own rule for naming a day and put practice
+  before the day off: after "I don't feel like training" → "Day off" it still read "Team practice · It already fits what you said". It now uses
+  the calendar's order (`PlannedDay.main`), and a day that changes without a workout before or after is told as a change. Found by the picture
+  test, not by the unit tests.
 - **No motivation is an answer too.** "I don't feel like training", "kein Bock heute", "do I have to train today?" used to get "ATHLE
   didn't get that". Now one calm question: *Only 15 min · Day off · Keep my plan* (the short version only where the plan is longer than
   20 minutes; on a day with only practice *Day off · Keep my plan*, because the coach decides how long practice is; on a free day

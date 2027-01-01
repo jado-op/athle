@@ -53,6 +53,26 @@ final class PlanComparisonTests: XCTestCase {
         XCTAssertEqual(PlanComparison.differences(a, b, about: [today]).map(\.kind), [.amounts])
     }
 
+    /// "I don't feel like training" on a practice day, "Day off": the card said "Team practice · It already fits what you said".
+    func testPracticeThatBecomesADayOffOrIsCalledOffIsAChange() {
+        func day(_ items: [TrainingCalendar.Item]) -> PlanSnapshot { PlanSnapshot(days: [.init(date: today, items: items)]) }
+        let practice = TrainingCalendar.Item(kind: .practice, state: .planned, title: "Team practice")
+        let off = TrainingCalendar.Item(kind: .off, state: .planned, title: PlanRecord.dayOff)
+        let game = TrainingCalendar.Item(kind: .game, state: .planned, title: "Match")
+        XCTAssertEqual(day([practice, off]).days[0].title, "Day off")
+        XCTAssertEqual(day([game, practice, off]).days[0].title, "Match", "a game leads, as in the calendar")
+        let told = PlanComparison.differences(day([practice]), day([practice, off]), about: [today])
+        XCTAssertEqual(told.map(\.kind), [.otherDay])
+        XCTAssertEqual(told[0].before, "Team practice")
+        XCTAssertEqual(told[0].after, "Day off")
+        XCTAssertEqual(PlanComparison.differences(day([practice]), day([]), about: [today]).first?.after, "Rest day")
+        XCTAssertEqual(PlanComparison.differences(day([practice]), day([practice]), about: [today]), [])
+        // Of two things said, the one that did it is named.
+        let (gym, free) = (said(.noGym), said(.cantTrain))
+        let why = PlanComparison.explain(told, in: day([practice, off]), changes: [gym, free], without: [day([practice, off]), day([practice])])
+        XCTAssertEqual(why[0].cause, .because(free))
+    }
+
     func testAWorkoutThatComesOrGoes() {
         let gone = PlanComparison.differences(plan(workout()), plan(nil), about: [today])
         XCTAssertEqual(gone.map(\.kind), [.workout])

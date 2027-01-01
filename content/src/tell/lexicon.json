@@ -1,5 +1,5 @@
 {
- "version": 4,
+ "version": 5,
  "_readme": "Tell ATHLE's words from the server. Built into the app at build time (complete offline from the first launch) and downloaded again at every app start when it changed; it only ever ADDS to the English and German built in. words/areas/regions/goals/equipment/workout: more English phrases for a meaning. languages: a whole language as lowercase phrases -> the English the app reads (longest phrase wins). Raise 'version' on every change. Ship: edit, push, redeploy the backend (docker compose up -d --build). Keys: content/scripts/tellLexicon.mjs.",
  "words": {
   "tournament": [
@@ -2665,6 +2665,12 @@
     "sala de musculação": "gym",
     "salto na caixa": "box",
     "seg": "monday",
+    "6a feira": "friday",
+    "6ª feira": "friday",
+    "sexta": "friday",
+    "sexta feira": "friday",
+    "sexta-feira": "friday",
+    "sextafeira": "friday",
     "segunda": "monday",
     "segunda feira": "monday",
     "segunda-feira": "monday",

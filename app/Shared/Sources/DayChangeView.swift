@@ -175,7 +175,8 @@ struct DayChangeView: View {
                         }
                     }
                     if todayNote(preview) == nil, now != nil || was != nil {
-                        PlanStrip(workout: now, before: was?.minutes, limit: minutesSaid).padding(.top, Space.xxs)
+                        // Without a workout there is nothing the time could be measured against.
+                        PlanStrip(workout: now, before: was?.minutes, limit: now == nil ? nil : minutesSaid).padding(.top, Space.xxs)
                     }
                     // What it was, or that it stays. There before anything is said too, so the card doesn't jump.
                     if let earlier = earlierLine(preview) {
@@ -548,7 +549,8 @@ struct DayChangeView: View {
         case .sets: "Sets"
         case .amounts: "Reps"
         case .legs: "Legs"
-        case .otherDay: difference.day.formatted(.dateTime.weekday(.wide))
+        // The day asked about in the page's own word ("Today"), the others by their name.
+        case .otherDay: calendar.isDate(difference.day, inSameDayAs: day) ? DayChanges.dayName(day) : difference.day.formatted(.dateTime.weekday(.wide))
         }
     }
 

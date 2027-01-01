@@ -180,6 +180,8 @@ public enum DemoData {
     /// athlete is already there.
     private static func practiceToday(context: ModelContext, now: Date, calendar: Calendar) {
         let today = calendar.component(.weekday, from: now)
+        // The plan was already worked out when the app came up: like any other input, this one says that it changed.
+        defer { NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil) }
         // Twenty minutes from now, for a workout that would run into it.
         if ProcessInfo.processInfo.arguments.contains("-demoPracticeSoon") {
             let start = calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now) + 20

@@ -216,6 +216,7 @@ final class ReviewPicturesUITests: XCTestCase {
             if skip.exists { skip.tap() }
             XCTAssertTrue(app.buttons["day-change-keep"].firstMatch.waitForExistence(timeout: 20), "the day without practice isn't shown")
             Thread.sleep(forTimeInterval: 8)
+            XCTAssertFalse(texts().contains { $0.contains("It already fits") }, "practice became a day off and the page says nothing changes")
             pages("en-8-less-practice-off", 1)
         }
     }

@@ -43,6 +43,15 @@ enum WeekdayList {
         text.lowercased().split(whereSeparator: { !$0.isLetter }).contains { names[String($0)] != nil || relative.contains(String($0)) }
     }
 
+    /// The days a word names, seen from `today`: "Friday" the next one, "tomorrow", "weekend" both of its days. Whole words only.
+    static func dates(_ word: String, from today: Date, calendar: Calendar) -> [Date] {
+        let word = word.lowercased(), week = LivingWeek.dates(from: today, calendar: calendar)
+        if let day = names[word] { return week.filter { calendar.component(.weekday, from: $0) == day } }
+        if ["weekend", "wochenende"].contains(word) { return week.filter { [1, 7].contains(calendar.component(.weekday, from: $0)) } }
+        let ahead = ["today": 0, "tonight": 0, "heute": 0, "tomorrow": 1, "morgen": 1, "übermorgen": 2]
+        return ahead[word].map { [week[$0]] } ?? []
+    }
+
     private static let relative: Set<String> = ["today", "tonight", "tomorrow", "weekend", "heute", "morgen", "übermorgen", "wochenende"]
 
     static func written(_ text: String) -> String {
