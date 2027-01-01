@@ -428,7 +428,7 @@ public struct FirstWorkoutPage: Equatable, Sendable {
         let name = AppLanguage.t(workout.title), minutes = workout.minutes
         return FirstWorkoutPage(title: tr("Your first workout"), line: line(f, workout), card: tr("\(name) · \(minutes) min"),
                                 button: tr("Start"), action: .start, link: tr("Look around first"),
-                                otherRow: f.offline ? nil : f.otherMinutes.map { other(f, workout, minutes: $0) })
+                                otherRow: f.offline ? nil : f.otherMinutes.flatMap { other(f, workout, minutes: $0) })
     }
 
     private static func line(_ f: Facts, _ workout: Workout) -> String {
@@ -438,7 +438,9 @@ public struct FirstWorkoutPage: Equatable, Sendable {
         return f.experience == .beginner ? tr("Right here, no equipment. It starts light.") : tr("Right here, no equipment. A bit of everything.")
     }
 
-    private static func other(_ f: Facts, _ workout: Workout, minutes: Int) -> String {
+    /// Without a gym or equipment the other version is only about time: two minutes more or less is no choice.
+    private static func other(_ f: Facts, _ workout: Workout, minutes: Int) -> String? {
+        if f.place == .none, (workout.rightHere ? minutes - workout.minutes : workout.minutes - minutes) < 5 { return nil }
         if workout.rightHere {
             switch f.place {
             case .gym: return tr("At the gym right now? \(minutes) min")

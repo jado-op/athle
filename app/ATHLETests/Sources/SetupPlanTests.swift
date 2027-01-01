@@ -194,6 +194,12 @@ final class SetupPlanTests: XCTestCase {
         XCTAssertEqual(FirstWorkoutPage.decide(facts(.intermediate, place: .home)).line, "Right here, no equipment. A bit of everything.")
         XCTAssertEqual(FirstWorkoutPage.decide(facts(.intermediate, place: .home)).otherRow, "Got your equipment there? 30 min")
         XCTAssertEqual(FirstWorkoutPage.decide(facts(place: .none)).otherRow, "More time? 30 min")
+        // "More time? 16 min" beside 15 minutes is no choice; with a gym the other version is about the equipment.
+        var close = facts(place: .none)
+        close.otherMinutes = 16
+        XCTAssertNil(FirstWorkoutPage.decide(close).otherRow)
+        close.place = .gym
+        XCTAssertEqual(FirstWorkoutPage.decide(close).otherRow, "At the gym right now? 16 min")
         var regular = facts(.experienced)
         regular.workout?.minutes = 30
         regular.otherMinutes = 15
