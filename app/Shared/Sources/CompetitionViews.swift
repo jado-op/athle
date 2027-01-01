@@ -861,6 +861,8 @@ struct CompetitionResultForm: View {
     /// What the form held when it opened: closing asks only when something changed.
     @State private var opened: Filled?
     @State private var askSave = false
+    /// Asked on the way to "Edit game": that page opens after the answer.
+    @State private var thenEdit = false
 
     private struct Filled: Equatable {
         var outcome: CompetitionResult.Outcome?
@@ -961,7 +963,10 @@ struct CompetitionResultForm: View {
                             .foregroundStyle(AppTheme.secondaryText)
                     }
                     if let onEditGame {
-                        Button(action: onEditGame) {
+                        Button {
+                            thenEdit = true
+                            if hasUnsaved { askSave = true } else { onEditGame() }
+                        } label: {
                             Text(tr("Edit \(family.event)"))
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
@@ -977,11 +982,14 @@ struct CompetitionResultForm: View {
             .background(AppBackground(.subtle).ignoresSafeArea())
             .navigationTitle(tr("Your \(family.event)"))
             .navigationBarTitleDisplayModeInline()
-            .sheetBar(tr("Your \(family.event)"), onClose: { if hasUnsaved { askSave = true } else { dismiss() } })
+            .sheetBar(tr("Your \(family.event)"), onClose: {
+                thenEdit = false
+                if hasUnsaved { askSave = true } else { dismiss() }
+            })
             .interactiveDismissDisabled(hasUnsaved)
             .confirmationDialog("Save this first?", isPresented: $askSave, titleVisibility: .visible) {
-                if canSave { Button("Save") { save() } }
-                Button("Don't save", role: .destructive) { dismiss() }
+                if canSave { Button("Save") { save(); if thenEdit { onEditGame?() } } }
+                Button("Don't save", role: .destructive) { if thenEdit { onEditGame?() } else { dismiss() } }
                 Button("Cancel", role: .cancel) {}
             }
             // After the values below are in.

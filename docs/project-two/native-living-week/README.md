@@ -507,4 +507,5 @@ closed on the question, the next start files the workout as done with its real l
 it can still be given later. "Go back" on the question opens the workout again as it was. "End it here" on Home uses the real
 length too; the estimate is left only for a workout this phone kept no times for. The moment is kept on this phone only, no stored format changed.
 Tests: `CorrectnessTests.testAWorkoutEndsAtFinishNotWhenTheQuestionIsAnswered`, `AthleteJourneyTests.testAFinishedWorkoutIsDoneWithoutAnAnswer`,
-`WorkoutEndUITests`. Known limit, as before for every workout ended without the question: it isn't written to Apple Health.
+`WorkoutEndUITests`. It is written to Apple Health at the next start of
+the app, with its real length, like one that was rated. Not tried with a real Apple Health.

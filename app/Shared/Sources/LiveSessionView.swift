@@ -2235,17 +2235,8 @@ public struct LiveSessionView: View {
         let sessionRef = session
         let sportSlug = athlete.activeSport?.sportSlug
         Task {
-            // One Apple Health workout per session, never a duplicate: saveWorkout returns the existing id if one is stored.
-            let id = await HealthKitManager.shared.saveWorkout(
-                start: sessionRef.startedAt, end: sessionRef.endedAt ?? .now,
-                sportSlug: sportSlug, existingId: sessionRef.healthKitWorkoutId
-            )
+            await SessionLogger(modelContext: modelContext).writeToHealth(sessionRef, sportSlug: sportSlug)
             guard !sessionRef.isDeleted, sessionRef.modelContext != nil else { return }
-            if let id, sessionRef.healthKitWorkoutId == nil {
-                sessionRef.healthKitWorkoutId = id
-                sessionRef.syncedAt = nil
-                try? modelContext.save()
-            }
             await SyncQueue(apiClient: apiClient, tokenStore: KeychainTokenStore(), modelContext: modelContext).drainPendingSessions()
         }
     }

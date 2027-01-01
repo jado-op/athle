@@ -73,17 +73,28 @@ public struct SessionLogger {
     }
 
     /// Finish was tapped and then the app was closed on the effort question: that workout is over, not open. Filed as it
-    /// was at Finish, without a rating (the athlete can still give one).
+    /// was at Finish, without a rating (the athlete can still give one). Returns what it ended: Apple Health doesn't have it yet.
     @discardableResult
-    public func endFinished() -> Bool {
+    public func endFinished() -> [Session] {
         let descriptor = FetchDescriptor<Session>(predicate: #Predicate { $0.endedAt == nil })
-        guard let open = try? modelContext.fetch(descriptor) else { return false }
-        var ended = false
+        guard let open = try? modelContext.fetch(descriptor) else { return [] }
+        var ended: [Session] = []
         for session in open where session.persistentModelID != Self.openOnScreen && !session.sets.isEmpty {
             guard OpenWorkoutStore.load(sessionID: session.clientId)?.finishedAt != nil else { continue }
-            if (try? close(session)) != nil { ended = true }
+            if (try? close(session)) != nil { ended.append(session) }
         }
         return ended
+    }
+
+    /// One Apple Health workout per session, never a duplicate: `saveWorkout` returns the existing id if one is stored.
+    public func writeToHealth(_ session: Session, sportSlug: String?) async {
+        let id = await HealthKitManager.shared.saveWorkout(start: session.startedAt, end: session.endedAt ?? .now,
+                                                           sportSlug: sportSlug, existingId: session.healthKitWorkoutId)
+        guard !session.isDeleted, session.modelContext != nil else { return }
+        guard let id, session.healthKitWorkoutId == nil else { return }
+        session.healthKitWorkoutId = id
+        session.syncedAt = nil
+        try? modelContext.save()
     }
 
     /// Closes a workout without the effort question, as long as it really was. Only when this phone kept no times for it
