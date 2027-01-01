@@ -118,6 +118,11 @@ final class ReviewPicturesUITests: XCTestCase {
     /// demo athlete's practice days and takes the sore knee away.
     private func less(_ looks: [Look]) {
         let free = ["-demoWell", "-demoWorkoutToday"]
+        // Once without a picture: the plan of the day is made again for the changed demo athlete before Tell reads it.
+        if let first = looks.first {
+            launch(first, ["-tab", "workout"] + free)
+            Thread.sleep(forTimeInterval: 8)
+        }
         for look in looks {
             let look = Look(name: look.name, arguments: look.arguments.filter { $0 != "-demoPracticeToday" } + free)
             let tell = ["-tab", "academy", "-sheet", "tell", "-demo.tellText", look.name == "de" ? "Kein Bock heute" : "I don’t feel like training"]
@@ -136,6 +141,15 @@ final class ReviewPicturesUITests: XCTestCase {
                 if see.exists { see.tap() }
                 Thread.sleep(forTimeInterval: 12)
                 pages("\(look.name)-9-legs-day", 3)
+            }
+            // The demo plan already has upper body that day, so "No legs" changes nothing: "legs" shows a workout that really changes.
+            if ["en", "en-dark"].contains(look.name) {
+                launch(look, ["-tab", "academy", "-sheet", "tell", "-demo.tellText", "I want to train legs today"])
+                let see = app.buttons["See what changes"].firstMatch
+                XCTAssertTrue(see.waitForExistence(timeout: 20), "nothing leads to the leg workout")
+                if see.exists { see.tap() }
+                Thread.sleep(forTimeInterval: 12)
+                pages("\(look.name)-9-swap-day", 2)
             }
             // "I slept 4 hours": straight to the check-in, the hours already there.
             if ["en", "de", "en-dark"].contains(look.name) {
