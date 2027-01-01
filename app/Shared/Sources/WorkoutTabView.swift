@@ -271,6 +271,10 @@ struct WorkoutTabView: View {
             if let next = WeekStripDay.next(PlanStore.shared.record?.days ?? [], after: .now, calendar: calendar) {
                 PlainRow(title: tr("Next: \(WeekStrip.weekday(next.date, .wide)) · \(next.title)")) { open(.day(next.date)) }
             }
+            if let line = facts?.painAheadLine() {
+                Text(verbatim: line).font(.footnote).foregroundStyle(AppTheme.secondaryText).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("week.painAhead")
+            }
             if let week, Deload.isDeloadWeek(weekStart: week.weekStart, anchor: athlete.createdAt, phase: week.phase) {
                 Text("A lighter week, on purpose.").font(.footnote).foregroundStyle(AppTheme.secondaryText)
             }
@@ -415,7 +419,7 @@ struct WorkoutTabView: View {
         let isPast = calendar.startOfDay(for: date) < calendar.startOfDay(for: .now)
         let ahead = calendar.dateComponents([.day], from: calendar.startOfDay(for: .now), to: calendar.startOfDay(for: date)).day ?? 0
         let workout = plannedWorkout(on: date)
-        return WorkoutDaySheet(athlete: athlete, date: date, items: items(on: date),
+        return WorkoutDaySheet(athlete: athlete, date: date, items: items(on: date), painAhead: facts?.painAheadLine(on: calendar.startOfDay(for: date)),
                                onExercises: workout.map { box in { open(.preview(box)) } },
                                onChange: isPast || ahead > 6 ? nil : { open(.week(date)) },
                                onPractice: { open(.practice(date)) })

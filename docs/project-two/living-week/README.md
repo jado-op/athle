@@ -96,7 +96,7 @@ Seen along the way, not changed: a beginner with four practices and a game gets 
 
 | New, also not changed | What happens | Where it belongs |
 |---|---|---|
-| Later days ignore pain | An open sore spot counts for today only. Thursday still says "Legs · 48 min". Nothing unsafe can be started, because the question comes again each morning, but the week promises something it can't know. The prototype shows "Workout?" instead | Display only: week strip and Tomorrow, with the living week |
+| Later days ignore pain | An open sore spot counts for today only. Thursday still says "Legs · 48 min". Nothing unsafe can be started, because the question comes again each morning, but the week promises something it can't know. The prototype shows "Workout?" instead | Display only: week strip and Tomorrow, with the living week. **Done on the 2C branch (1 January 2027)**: a later workout that loads the sore place says it was planned without the pain |
 | Later days repeat themselves | The week ahead doesn't assume that the workouts in between happen. 22 of 68 invented athletes see the same title every day, mostly "Full body" | Project 3, [what goals change](../goal-intelligence/README.md) |
 | "Change today" after the workout is done | Still offers "Less time" and "No gym" for a finished workout | With the Home screen |
 

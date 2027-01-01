@@ -361,6 +361,15 @@ language. "I'm back from the flu" counts as feeling better: this is health readi
 Checked: 1,285 engine tests on Linux, the pain sentences read exactly as before. The stored days away have an app test that runs on the Mac only. Not seen in
 pictures yet. The sentences are our own, not athletes'. After Undo the away reminders that were cancelled don't come back.
 
+### The week knows that something hurts (1 January 2027)
+
+A gap from the first review (docs/project-two/living-week): with a sore knee, Thursday still said "Legs · 48 min" without a word. Nothing unsafe could start (the
+question comes again each morning), but the week promised something it couldn't know. Now the Workout tab's week and that
+day's own page say: "Planned as if nothing hurts. If it still does, the workout changes that day." Only for a later workout
+that really loads the sore place (the same rule that keeps it out of today's workout): a sore knee says nothing over an upper
+body day. Not for a head hit, which pauses training, and not once the pain is gone. Nothing is replanned; no rule changed.
+Tests: `NowCardTests` (when the line stands), `DayChangesTests.testLaterDaysThatLoadASoreSpotAreKnown` (which days; iPhone only).
+
 ## Known limits
 
 - Athletes in several sports: all practice goes into the one week and counts as the main sport's. The app plans that way everywhere; the page with the days now says where the other sport's days go.

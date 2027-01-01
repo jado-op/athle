@@ -240,6 +240,8 @@ public struct DayFacts: Sendable, Equatable {
     public var isFirstDay = false
     public var firstWorkoutFinished = false
     public var nextWorkout: Ahead?
+    /// Later days (their start) whose planned workout loads a place that hurts now.
+    public var sorelyPlanned: Set<Date> = []
     public var tomorrow: Ahead?
     /// A game, race or meet is tomorrow.
     public var eventTomorrow = false
@@ -271,6 +273,13 @@ public struct DayFacts: Sendable, Equatable {
         let names = pain.places.map { AppLanguage.t($0.title) }.joined(separator: ", ")
         // An earlier pain still open says so, also when something new came today.
         return pain.open.isEmpty ? tr("Hurts: \(names)") : tr("Still hurts: \(names)")
+    }
+
+    /// Under a later day's workout while something hurts: pain counts on the day itself, so the days ahead are planned without it
+    /// and the week must not look as if it had forgotten. Never with the head: that pauses training.
+    /// Only for a workout that loads the sore spot; `day` nil: any of them.
+    public func painAheadLine(on day: Date? = nil) -> String? {
+        pain.any && !pain.head && !isPaused && (day.map(sorelyPlanned.contains) ?? !sorelyPlanned.isEmpty) ? AppLanguage.t("Planned as if nothing hurts. If it still does, the workout changes that day.") : nil
     }
 
     /// The small line at the top of Home's card: the day, and the one thing coming that changes it. "Next" stands further

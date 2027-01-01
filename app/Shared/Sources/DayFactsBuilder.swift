@@ -65,7 +65,7 @@ enum DayFactsBuilder {
         // The athlete.
         f.isFirstDay = isFirstDay(athlete, sessions: sessions, now: now, calendar: calendar)
         f.firstWorkoutFinished = f.isFirstDay && today.contains { $0.endedAt != nil && !HealthWorkoutInbox.isImported($0) }
-        ahead(&f, now: now, calendar: calendar)
+        ahead(&f, catalogue: catalogue, now: now, calendar: calendar)
         f.eventTomorrow = calendar.date(byAdding: .day, value: 1, to: now).map { TodayEngine.gameOn(athlete, date: $0, calendar: calendar) } ?? false
 
         // The body line.
@@ -196,10 +196,11 @@ enum DayFactsBuilder {
             && !sessions.contains { $0.startedAt < start } && !athlete.checkIns.contains { $0.date < start }
     }
 
-    private static func ahead(_ f: inout DayFacts, now: Date, calendar: Calendar) {
+    private static func ahead(_ f: inout DayFacts, catalogue: Catalogue, now: Date, calendar: Calendar) {
         guard let record = PlanStore.shared.record else { return }
         let start = calendar.startOfDay(for: now)
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: start) ?? start
+        let sore = Set(f.pain.places)
         for day in record.days where day.date > start {
             let isTomorrow = calendar.isDate(day.date, inSameDayAs: tomorrow)
             if isTomorrow {
@@ -207,6 +208,11 @@ enum DayFactsBuilder {
             }
             if f.nextWorkout == nil, let item = day.items.first(where: { $0.kind == .workout && $0.state == .planned }) {
                 f.nextWorkout = DayFacts.Ahead(date: day.date, title: item.title, minutes: day.minutes, isTomorrow: isTomorrow)
+            }
+            if f.pain.any, day.items.contains(where: { $0.kind == .workout && $0.state == .planned }),
+               let planned = PlanStore.shared.planned(on: day.date, calendar: calendar),
+               planned.items.contains(where: { catalogue.item($0.itemSlug).map { PainFilter.loads($0, areas: sore) } ?? false }) {
+                f.sorelyPlanned.insert(calendar.startOfDay(for: day.date))
             }
         }
     }

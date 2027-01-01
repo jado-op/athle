@@ -931,7 +931,7 @@ struct HomeView: View {
                                     ahead: PlanStore.shared.weeks.flatMap(\.sessions))
         let items = source.items(on: date)
         let workout = items.contains { $0.kind == .workout && $0.state == .planned } ? plannedWorkout(on: date) : nil
-        return WorkoutDaySheet(athlete: athlete, date: date, items: items,
+        return WorkoutDaySheet(athlete: athlete, date: date, items: items, painAhead: facts?.painAheadLine(on: calendar.startOfDay(for: date)),
                                onExercises: workout.map { box in { open(.preview(box)) } },
                                onChange: ahead < 0 || ahead > 6 ? nil : { open(.week(date)) },
                                onPractice: { open(.practice(date)) })

@@ -1128,4 +1128,27 @@ final class DayChangesTests: XCTestCase {
         print("DAY-CHANGE preview of three changes: \(String(format: "%.2f", seconds)) s")
         XCTAssertLessThan(seconds, 8, "a preview of three changes took \(seconds) s on the test machine")
     }
+
+    /// Something hurts today: the later days whose workouts load that place are known, the others stay quiet, and the plan
+    /// itself isn't touched.
+    func testLaterDaysThatLoadASoreSpotAreKnown() throws {
+        let library = try installedLibrary(), athlete = try athlete()
+        PlanStore.shared.rebuild(for: athlete, announce: false)
+        let before = PlanStore.shared.record?.days
+        func facts() -> DayFacts { DayFactsBuilder.build(athlete: athlete, week: PlanStore.shared.thisWeek, catalogue: library) }
+        XCTAssertNil(facts().painAheadLine(), "nothing hurts, and the week speaks of pain")
+
+        let sore: Set<PainArea> = [.knee, .hip, .back, .shoulder]
+        PainStore.set(PainReport(day: DayKey.of(.now), areas: Array(sore), level: .little), on: .now)
+        let told = facts()
+        for offset in 1...6 {
+            let date = day(offset)
+            let workout = PlanStore.shared.record?.day(on: date, calendar: calendar)?.items.contains { $0.kind == .workout && $0.state == .planned } ?? false
+            let items = PlanStore.shared.planned(on: date, calendar: calendar)?.items ?? []
+            let loads = workout && items.contains { library.item($0.itemSlug).map { PainFilter.loads($0, areas: sore) } ?? false }
+            XCTAssertEqual(told.painAheadLine(on: date) != nil, loads, "day \(offset)")
+        }
+        XCTAssertNotNil(told.painAheadLine(), "knee, hip, back and shoulder hurt, and no workout ahead is said to load them")
+        XCTAssertEqual(PlanStore.shared.record?.days, before, "looking changed the plan")
+    }
 }

@@ -94,6 +94,8 @@ struct WorkoutDaySheet: View {
     let athlete: Athlete
     let date: Date
     let items: [TrainingCalendar.Item]
+    /// A later day's workout while something hurts today (`DayFacts.painAheadLine`).
+    var painAhead: String? = nil
     /// The workout planned for this day; nil: none.
     let onExercises: (() -> Void)?
     /// Nil on a past day: it stays as it was.
@@ -122,6 +124,9 @@ struct WorkoutDaySheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         VStack(alignment: .leading, spacing: Space.m) { ForEach(items) { row($0) } }
+                    }
+                    if let painAhead {
+                        Text(verbatim: painAhead).font(.subheadline).foregroundStyle(AppTheme.secondaryText).fixedSize(horizontal: false, vertical: true)
                     }
                     RowGroup {
                         if let onExercises {
