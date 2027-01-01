@@ -35,10 +35,6 @@ extension DailyLoop {
     }
 }
 
-/// The morning check-in (V3): about thirty seconds, one question at a time,
-/// one tap each — what's on today, sleep, energy, soreness, pain, mood —
-/// then today's readiness in words. Checking in again the same day edits
-/// the day's answers (one check-in per day).
 /// "I slept 4 hours", told to ATHLE: the check-in asks about sleep and shows the hours as picked; only its own Next makes
 /// them an answer. Kept in memory until the check-in is saved, for that day only.
 @MainActor
@@ -52,6 +48,10 @@ enum ToldSleep {
     static func clear() { night = nil }
 }
 
+/// The morning check-in (V3): about thirty seconds, one question at a time,
+/// one tap each — what's on today, sleep, energy, soreness, pain, mood —
+/// then today's readiness in words. Checking in again the same day edits
+/// the day's answers (one check-in per day).
 struct CheckInSheet: View {
     let athlete: Athlete
 
@@ -916,6 +916,8 @@ enum QuickCheckIn {
     static func isOffered(_ athlete: Athlete, now: Date = .now) -> Bool {
         DayStatusStore.status() == .active
             && PainStore.report() == nil
+            // "I barely slept" was told today: asked, never saved as a usual morning.
+            && !ToldSleep.isSaid
             // Open pain from an earlier day is asked area by area, never closed by one tap.
             && PainFollowUp.pending(on: now) == nil
             && AthleteContextStore.questions(athlete: athlete, now: now).isEmpty

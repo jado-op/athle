@@ -9,6 +9,28 @@ final class CheckInStoreTests: XCTestCase {
         ModelContext(try AthleteStore.makeContainer(inMemory: true))
     }
 
+    /// "I barely slept" told to ATHLE: the one tap "Feeling normal" would save a usual night over it, so it isn't offered.
+    func testANightToldTakesTheOneTapAway() throws {
+        PainStore.set(nil)
+        ToldSleep.clear()
+        defer { ToldSleep.clear() }
+        let context = try makeContext()
+        let athlete = Athlete(appleUserId: "sub-night", birthDate: .now)
+        context.insert(athlete)
+        for back in 1...4 {
+            let day = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -back, to: Calendar.current.startOfDay(for: .now)))
+            context.insert(CheckIn(date: day, sleepQuality: 4, soreness: 2, energy: 4, stress: 2, athlete: athlete))
+        }
+        XCTAssertTrue(QuickCheckIn.isOffered(athlete))
+        ToldSleep.say(4)
+        XCTAssertFalse(QuickCheckIn.isOffered(athlete))
+        // "I slept badly" after "I slept 4 hours": the hours stay, until the check-in is saved.
+        ToldSleep.say(nil)
+        XCTAssertEqual(ToldSleep.hours, 4)
+        ToldSleep.clear()
+        XCTAssertFalse(ToldSleep.isSaid)
+    }
+
     func testFirstCheckInOfTheDayInsertsANewRow() throws {
         let context = try makeContext()
         let athlete = Athlete(appleUserId: "sub-1", birthDate: .now)
