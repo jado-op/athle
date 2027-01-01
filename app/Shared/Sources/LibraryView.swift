@@ -537,7 +537,9 @@ struct FlowLayout: SwiftUI.Layout {
     /// A chip wider than the row (large text, long words) gets the row's width and wraps, instead of running off the screen.
     static func size(_ subview: LayoutSubview, within width: CGFloat) -> CGSize {
         let ideal = subview.sizeThatFits(.unspecified)
-        return ideal.width > width ? subview.sizeThatFits(ProposedViewSize(width: width, height: nil)) : ideal
+        if ideal.width > width { return subview.sizeThatFits(ProposedViewSize(width: width, height: nil)) }
+        // Up to a whole point: in exactly its own width a short text can lose a fraction to rounding, and "45" becomes "…".
+        return CGSize(width: min(width, ideal.width.rounded(.up)), height: ideal.height)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

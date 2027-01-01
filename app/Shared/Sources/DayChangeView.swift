@@ -174,9 +174,9 @@ struct DayChangeView: View {
                             if let now { BigFigure("\(now.minutes)", unit: "min", size: 56).fixedSize() }
                         }
                     }
-                    if todayNote(preview) == nil, now != nil || was != nil {
-                        // Without a workout there is nothing the time could be measured against.
-                        PlanStrip(workout: now, before: was?.minutes, limit: now == nil ? nil : minutesSaid).padding(.top, Space.xxs)
+                    // Without a workout there is nothing to measure: the pale bar alone looks like something still loading.
+                    if todayNote(preview) == nil, let now {
+                        PlanStrip(workout: now, before: was?.minutes, limit: minutesSaid).padding(.top, Space.xxs)
                     }
                     // What it was, or that it stays. There before anything is said too, so the card doesn't jump.
                     if let earlier = earlierLine(preview) {
@@ -412,7 +412,9 @@ struct DayChangeView: View {
     }
 
     /// The reason says the same word as the answer that was tapped.
-    private func because(_ what: DayChange.What) -> String {
+    private func because(_ what: DayChange.What) -> String? {
+        // "Day off, because it is a day off" says nothing.
+        if what == .cantTrain { return nil }
         guard case .practice(let on) = what, saysTraining else { return DayChange(what, day: day).because }
         return on ? tr("Because there is training.") : tr("Because training is off.")
     }
@@ -642,13 +644,13 @@ struct DayChangeView: View {
 /// time the athlete has. On a change the blocks that stay glide, the others leave and arrive.
 /// Chosen from three versions: docs/project-one/signature.
 private struct PlanStrip: View {
-    let workout: PlanSnapshot.Workout?
+    let workout: PlanSnapshot.Workout
     var before: Int?
     var limit: Int?
 
     var body: some View {
-        let parts = workout?.timeline ?? []
-        let longest = Double(max(workout?.minutes ?? 0, before ?? 0, limit ?? 0, 1))
+        let parts = workout.timeline
+        let longest = Double(max(workout.minutes, before ?? 0, limit ?? 0, 1))
         VStack(spacing: Space.xxs) {
             // The place is kept, so the card doesn't jump when a time is picked.
             Text(verbatim: " ")

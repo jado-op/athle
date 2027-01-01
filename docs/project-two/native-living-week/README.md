@@ -467,3 +467,13 @@ having read it. The days after today keep `PlanChanges`. The comparison is one d
 Tests: `CalendarTodayTests` (Linux), `CalendarSyncTodayTests` (app, no network). Not checked: a real calendar on a real phone, and how often
 team apps update their links (a link can be hours behind by itself; the app can't change that). While the app stays closed nothing is read, so
 no message comes.
+
+### Three things only the pictures showed (1 January 2027)
+
+All tests were green, and the day page still had three faults. On a day off the yellow card kept the pale bar of the old workout with nothing in front of
+it, which looks like something still loading: the bar is now only there with a workout. Under it stood "Because it is a day off." over "Upper body → Day off":
+a reason that repeats the result is left out. And one button for the minutes read "…" where "45" belongs: the shared row of buttons gave every
+button exactly the width of its text, and a rounding error was enough to cut it. It now rounds up to a whole point, on every page that uses the row.
+
+On setup's last page "More time? 16 min" stood beside a 14-minute workout. The line is only there when the other workout is at least five minutes longer
+(or shorter, for "Less time?"). Test: `SetupPlanTests.testAFreeDay`.
