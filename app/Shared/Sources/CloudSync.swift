@@ -113,14 +113,14 @@ public enum CloudSync {
         if guest?.gameIDs.isEmpty == true, let theirs = remote["competitions"] {
             guest?.gameIDs = GuestMerge.sameGames(phone: export("competitions", athlete: athlete, now: now), account: theirs.json)
         }
+        // One key seals every private group. While any of them is on the server sealed, this phone waits for that key: a new
+        // one under the same Keychain name could replace it on all the athlete's phones, and nothing sealed would open again.
+        let anySealed = remote.values.contains { CloudSeal.isEnvelope($0.json) }
         var toPush: [String: APIClient.SyncedDoc] = [:]
         for (key, local) in exportAll(athlete: athlete, now: now) {
             // Private groups go up sealed (CloudSeal); without a key they stay on this phone.
-            // A sealed backup already on the server: wait for its key (iCloud
-            // Keychain may still be bringing it) rather than making a new one.
-            let sealedOnServer = remote[key].map { CloudSeal.isEnvelope($0.json) } ?? false
             let seals = CloudSeal.isSealed(documentKey: key, onServer: remote[key]?.json)
-            let sealKey = seals ? CloudSeal.key(createIfMissing: !sealedOnServer) : nil
+            let sealKey = seals ? CloudSeal.key(createIfMissing: !anySealed) : nil
             if seals, sealKey == nil { continue }
             var server = remote[key]
             var serverIsPlain = false
@@ -173,7 +173,7 @@ public enum CloudSync {
         var outgoing: [String: APIClient.SyncedDoc] = [:]
         for (key, doc) in toPush {
             if CloudSeal.isSealed(documentKey: key, onServer: remote[key]?.json) {
-                guard let sealKey = CloudSeal.key(), let sealed = CloudSeal.seal(doc.json, key: sealKey) else { continue }
+                guard let sealKey = CloudSeal.key(createIfMissing: false), let sealed = CloudSeal.seal(doc.json, key: sealKey) else { continue }
                 outgoing[key] = .init(json: sealed, updatedAt: doc.updatedAt)
             } else {
                 outgoing[key] = doc
