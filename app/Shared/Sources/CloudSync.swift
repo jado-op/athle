@@ -79,6 +79,7 @@ public enum CloudSync {
     ) async -> Bool {
         guard !DemoData.isEnabled, let token = try? tokenStore.read() else { return false }
         retireMealsBackupOnce()
+        let workoutsDeleted = await sendSessionDeletes(apiClient: apiClient, tokenStore: tokenStore)
         // Deletions first ("Delete twin" made offline), so they can't come back.
         for key in deletesWaiting(for: athlete) {
             if (try? await apiClient.deleteState(key, sessionToken: token)) != nil {
@@ -289,6 +290,9 @@ public enum CloudSync {
               !athlete.isDeleted, athlete.modelContext != nil else { return }
         mergeCheckIns(checkIns, into: athlete, context: context, now: now)
         mergeSessions(sessions, into: athlete, context: context, now: now)
+        // Deleted here, but the server still has it (an upload crossed the deletion, the Watch sent it later): once more.
+        let discarded = Set(discardedSessionIDs)
+        for row in sessions where discarded.contains(row.clientId) { queueSessionDelete(row.clientId) }
         // A new phone isn't a new athlete: easier weeks and the first-week letter count from their real start (F295).
         let earliest = (athlete.sessions.map(\.startedAt) + athlete.checkIns.map(\.date)).min()
         if let earliest, earliest < athlete.createdAt { athlete.createdAt = earliest }
@@ -324,6 +328,41 @@ public enum CloudSync {
         var ids = UserDefaults.standard.stringArray(forKey: discardedSessionsKey) ?? []
         if !ids.contains(sessionClientId) { ids.append(sessionClientId) }
         UserDefaults.standard.set(Array(ids.suffix(200)), forKey: discardedSessionsKey)
+        // Without an account nothing was ever uploaded.
+        if (try? KeychainTokenStore().read()) != nil { queueSessionDelete(sessionClientId) }
+    }
+
+    private static let sessionDeletesKey = "cloud.sessionDeletes"
+
+    /// Deleted workouts the server hasn't confirmed yet: sent at once when online, else first thing in the next sync.
+    private static var sessionDeletes: [String] {
+        get { UserDefaults.standard.stringArray(forKey: sessionDeletesKey) ?? [] }
+        set { UserDefaults.standard.set(newValue, forKey: sessionDeletesKey) }
+    }
+
+    private static func queueSessionDelete(_ clientId: String) {
+        if !sessionDeletes.contains(clientId) { sessionDeletes = Array((sessionDeletes + [clientId]).suffix(200)) }
+    }
+
+    /// Returns whether none is left. Saying it twice is harmless. One the server refuses is dropped, one it can't do now
+    /// waits; neither ever holds up the others or the backup.
+    @discardableResult
+    static func sendSessionDeletes(apiClient: APIClient, tokenStore: any TokenStore = KeychainTokenStore()) async -> Bool {
+        guard !DemoData.isEnabled, let token = try? tokenStore.read() else { return false }
+        for clientId in sessionDeletes {
+            do {
+                try await apiClient.deleteSession(clientId: clientId, sessionToken: token)
+            } catch APIClient.APIError.http(let status, _) {
+                if HealthOutbox.answer(status: status) == .later {
+                    if status >= 500 { continue }
+                    return false
+                }
+            } catch {
+                return false
+            }
+            sessionDeletes.removeAll { $0 == clientId }
+        }
+        return sessionDeletes.isEmpty
     }
 
     static func mergeSessions(_ remote: [APIClient.RemoteSession], into athlete: Athlete, context: ModelContext, now: Date) {

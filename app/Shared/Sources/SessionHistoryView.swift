@@ -103,10 +103,9 @@ struct SessionDetailView: View {
     @State private var leaving = false
 
     /// Deletes the workout here, keeps a restore from bringing it back, and
-    /// removes the server copy when online (best effort; a restore still skips it).
+    /// removes the server copy, now or with the next backup (`CloudSync.discard` remembers it).
     private func deleteSession() {
         let clientId = clientId
-        let wasBackedUp = session.syncedAt != nil
         let context = modelContext
         let doomed = session
         CloudSync.discard(sessionClientId: clientId)
@@ -121,8 +120,7 @@ struct SessionDetailView: View {
             try? context.save()
             // The plan, the calendar and the push-up row read the day again without it.
             NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
-            guard wasBackedUp, let token = try? KeychainTokenStore().read() else { return }
-            try? await APIClient(baseURL: AppConfig.backendBaseURL).deleteSession(clientId: clientId, sessionToken: token)
+            await CloudSync.sendSessionDeletes(apiClient: APIClient(baseURL: AppConfig.backendBaseURL))
         }
     }
 
