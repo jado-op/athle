@@ -124,6 +124,21 @@ public enum TellPage {
         return world.practiceAhead.contains(day) ? [.dayOff, .keep] : []
     }
 
+    /// Today's planned workout as one answer to "What did you train?": ATHLE knows what it planned, so nobody has to say it again.
+    public struct PlannedWorkout: Equatable, Sendable {
+        public var parts: [Part]
+        public var minutes: Int?
+
+        /// nil when nothing in it is one of the answers (easy movement, stretching).
+        public init?(regions: Set<GymRegion>, cardio: Bool, minutes: Int?) {
+            let strength: [Part] = regions.count == GymRegion.allCases.count ? [.fullBody]
+                : (regions.contains(.lower) ? [.legs] : []) + (regions.contains(.upper) ? [.upperBody] : []) + (regions.contains(.core) ? [.core] : [])
+            parts = strength + (cardio ? [.cardio] : [])
+            self.minutes = minutes
+            if parts.isEmpty { return nil }
+        }
+    }
+
     public static func workout(day: Date, parts: [Part], level: Int, minutes: Int?) -> TellParser.Proposal {
         var draft = TellParser.WorkoutDraft(day: day)
         for part in Part.allCases where parts.contains(part) { draft.add(part.reading) }

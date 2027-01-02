@@ -149,6 +149,10 @@ final class TellPageTests: XCTestCase {
     // MARK: Tiles, words, draft
 
     func testAnswersBecomeTheSameChangesAsWords() {
+        // "I already did my workout": today's plan answers what and how long.
+        XCTAssertEqual(TellPage.PlannedWorkout(regions: [.core, .lower], cardio: false, minutes: 35)?.parts, [.legs, .core])
+        XCTAssertEqual(TellPage.PlannedWorkout(regions: [.core, .lower, .upper], cardio: true, minutes: nil)?.parts, [.fullBody, .cardio])
+        XCTAssertNil(TellPage.PlannedWorkout(regions: [], cardio: false, minutes: 20), "easy movement is none of the answers")
         XCTAssertEqual(TellPage.workout(day: day(16), parts: [.legs], level: 3, minutes: 60), parse("Did legs today, brutal, 1 hour").proposals.first)
         XCTAssertEqual(TellPage.game(day: day(19), kind: .game, note: nil, hour: 16, minute: 0, calendar: calendar), parse("Game on Saturday at 4").proposals.first)
         XCTAssertEqual(TellPage.practice(day: day(16), level: 2, running: false, jumping: false), parse("Practice was good").proposals.first)

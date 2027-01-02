@@ -555,6 +555,9 @@ don't say, so one question does: "School or sport?", answered with one tap. Skip
 - The pages lasting changes open, looked at on both phones (light, dark, very large text; state `237bda7`). Two faults found: after "I joined a gym"
   the equipment page added the whole gym without showing that "Full gym" is picked, and the week page's introduction pushed the choice below the
   screen with very large text. The picked answer now has its check, the introduction is one short sentence. New pictures still to be taken.
+- "I already did my workout": the question "What did you train?" leads with "As planned" and what the plan had (for example "Legs · Core · 35 min").
+  One tap answers what and how long; how hard it was is still asked, because only the athlete knows. Shown only while today's workout is still to come;
+  nothing is chosen beforehand. Test: `TellPageTests`. Not seen on a phone yet.
 
 ## Finish is the end, not the answer after it (1 January 2027)
 

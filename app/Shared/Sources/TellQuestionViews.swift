@@ -55,10 +55,13 @@ struct TellAnswer {
 struct TellQuestionView: View {
     let question: TellQuestion
     let words: TellPage.Words
+    /// Today's workout from the plan, when it is still to come.
+    var plannedWorkout: () -> TellPage.PlannedWorkout? = { nil }
     let onAnswer: (TellAnswer) -> Void
     let onSkip: () -> Void
 
     @State private var parts: Set<TellPage.Part> = []
+    @State private var planned: TellPage.PlannedWorkout?
     @State private var level: Int?
     @State private var minutes: Int?
     @State private var running = false
@@ -134,7 +137,10 @@ struct TellQuestionView: View {
 
     private func startWithWhatWasSaid() {
         switch question {
-        case .workout(_, let said, let length): level = said; minutes = length
+        case .workout(let day, let said, let length):
+            level = said
+            minutes = length
+            if calendar.isDateInToday(day) { planned = plannedWorkout() }
         case .game(_, _, let hour?, let minute, _):
             hasTime = true
             time = calendar.date(bySettingHour: hour, minute: minute ?? 0, second: 0, of: .now) ?? time
@@ -147,6 +153,14 @@ struct TellQuestionView: View {
 
     @ViewBuilder private func workout(_ day: Date) -> some View {
         QuestionTitle("What did you train?", hint: words.When(day))
+        // One tap says what and how long; how hard it was only they know.
+        if let planned {
+            let on = parts == Set(planned.parts) && minutes == planned.minutes
+            row("As planned", detail: (planned.parts.map { AppLanguage.t($0.title) } + (planned.minutes.map { [tr("\($0) min")] } ?? [])).joined(separator: " · "), on: on) {
+                parts = on ? [] : Set(planned.parts)
+                minutes = on ? nil : planned.minutes
+            }
+        }
         ChoiceGrid(TellPage.Part.allCases, title: \.title, isSelected: { parts.contains($0) }) { part in
             if parts.contains(part) { parts.remove(part) } else { parts.insert(part) }
         }
@@ -308,14 +322,21 @@ struct TellQuestionView: View {
         }
     }
 
-    private func row(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+    private func row(_ title: String, detail: String? = nil, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: Space.s) {
-                Text(title)
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(AppTheme.ink)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    Text(title)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(AppTheme.ink)
+                    if let detail {
+                        Text(verbatim: detail)
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: Space.xs)
                 CheckPuck(on: on)
             }

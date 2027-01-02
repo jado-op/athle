@@ -151,7 +151,7 @@ struct TellView: View {
             safety(result)
             VStack(alignment: .leading, spacing: Space.xxs) {
                 ownWords
-                TellQuestionView(question: question, words: words, onAnswer: take) { next(skipping: true) }
+                TellQuestionView(question: question, words: words, plannedWorkout: plannedWorkout, onAnswer: take) { next(skipping: true) }
                     .id(question)
             }
         case .confirm: confirmPage
@@ -339,6 +339,17 @@ struct TellView: View {
             questions = missing(in: read)
             if questions.isEmpty, openDay() { result = TellParser.Result(proposals: []) } else { next() }
         }
+    }
+
+    /// What today's workout would have trained, from its own exercises. nil once it is done, or on a day without one.
+    private func plannedWorkout() -> TellPage.PlannedWorkout? {
+        guard let today = PlanStore.shared.day(on: .now), today.items.contains(where: { $0.kind == .workout && $0.state == .planned }),
+              let session = TodayEngine.todaysPick(athlete: athlete, week: PlanStore.shared.thisWeek, catalogue: catalogue)?.session else { return nil }
+        let strength: Set<SessionBlock> = [.power, .primaryStrength, .secondaryStrength, .accessory]
+        let regions = session.items.filter { $0.block.map { block in strength.contains(block) } ?? false }
+            .compactMap { catalogue.itemsBySlug[$0.itemSlug] }
+            .reduce(into: Set<GymRegion>()) { $0.formUnion(WorkoutCheckSheet.regions(of: $1)) }
+        return TellPage.PlannedWorkout(regions: regions, cardio: session.items.contains { $0.block == .conditioning }, minutes: session.knownMinutes)
     }
 
     /// What is left to ask. Whether to do less is only asked where that day has a workout or a practice still to come.
